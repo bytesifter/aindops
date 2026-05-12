@@ -1,0 +1,21 @@
+#!/bin/sh
+
+ALLOWED_PATTERNS="^(AGENTS\.md|AGENTS-[A-Za-z0-9_-]+\.md|README\.md|\.gitignore|\.githooks/.*)$"
+
+violations=0
+files=$(git diff --cached --name-only)
+for file in $files; do
+    [ -z "$file" ] && continue
+    if ! echo "$file" | grep -qE "$ALLOWED_PATTERNS"; then
+        echo "ERROR: 文件 '$file' 不在白名单中，禁止提交。"
+        echo "只允许提交: AGENTS*.md, README.md, .gitignore, .githooks/"
+        violations=$((violations + 1))
+    fi
+done
+
+if [ "$violations" -gt 0 ]; then
+    echo ""
+    echo "提交被拒绝：发现 $violations 个违规文件。"
+    echo "提示：如确需提交，请使用 git commit --no-verify（视为故意违规）"
+    exit 1
+fi
