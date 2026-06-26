@@ -23,14 +23,15 @@ LLM 进入目录后，按照以下流程判定项目形态：
 
 **构建配置文件对应关系：**
 
-| 配置文件 | 语言/技术栈 | 备注 |
-|---------|------------|------|
-| `build.gradle` / `build.gradle.kts` | Java / Kotlin | Gradle 项目 |
-| `pom.xml` | Java | Maven 项目（不推荐，提示迁移） |
-| `package.json` | TypeScript / JavaScript | Bun / npm 项目 |
-| `pyproject.toml` | Python | uv 项目 |
-| `go.mod` | Go | Go 模块 |
-| `Cargo.toml` | Rust | （扩展预留） |
+
+| 配置文件                            | 语言/技术栈             | 备注                           |
+| ----------------------------------- | ----------------------- | ------------------------------ |
+| `build.gradle` / `build.gradle.kts` | Java / Kotlin           | Gradle 项目                    |
+| `pom.xml`                           | Java                    | Maven 项目（不推荐，提示迁移） |
+| `package.json`                      | TypeScript / JavaScript | Bun / npm 项目                 |
+| `pyproject.toml`                    | Python                  | uv 项目                        |
+| `go.mod`                            | Go                      | Go 模块                        |
+| `Cargo.toml`                        | Rust                    | （扩展预留）                   |
 
 ### 1.2 多配置冲突处理
 
@@ -47,12 +48,13 @@ LLM 进入目录后，按照以下流程判定项目形态：
 
 根据判定结果选择对应规范：
 
-| 项目形态 | 行为 |
-|---------|------|
-| 单一项目 | 应用对应语言规范 |
+
+| 项目形态   | 行为                                          |
+| ---------- | --------------------------------------------- |
+| 单一项目   | 应用对应语言规范                              |
 | 多项目仓库 | 应用 ./AGENTS-project.md 并报告子项目给人确认 |
-| 无法识别 | 报错退出 |
-| 程序错误 | 报告给人 |
+| 无法识别   | 报错退出                                      |
+| 程序错误   | 报告给人                                      |
 
 ## 二、多项目仓库规范
 
@@ -135,18 +137,19 @@ LLM 进入多项目仓库根目录后：
 
 ### 3.2 规范映射
 
-| 检测到 | 应用的规范 |
-|--------|-----------|
-| `build.gradle.kts` + Nacos 依赖 | ./AGENTS-java.md + ./AGENTS-java-spring-cloud.md |
-| `build.gradle.kts`（无 Nacos） | ./AGENTS-java.md |
-| `package.json` + `bun.lock` + `.vue` 文件 | ./AGENTS-ts.md + ./AGENTS-ts-vue.md |
-| `package.json` + `bun.lock` | ./AGENTS-ts.md |
-| `pyproject.toml` + `uv.lock` | ./AGENTS-python.md |
-| `go.mod` | ./AGENTS-go.md |
+
+| 检测到                                    | 应用的规范                                       |
+| ----------------------------------------- | ------------------------------------------------ |
+| `build.gradle.kts` + Nacos 依赖           | ./AGENTS-java.md + ./AGENTS-java-spring-cloud.md |
+| `build.gradle.kts`（无 Nacos）            | ./AGENTS-java.md                                 |
+| `package.json` + `bun.lock` + `.vue` 文件 | ./AGENTS-ts.md + ./AGENTS-ts-vue.md              |
+| `package.json` + `bun.lock`               | ./AGENTS-ts.md                                   |
+| `pyproject.toml` + `uv.lock`              | ./AGENTS-python.md                               |
+| `go.mod`                                  | ./AGENTS-go.md                                   |
 
 ## 四、LLM 工作流与检查清单
 
-### 5.1 项目形态声明
+### 4.1 项目形态声明
 
 LLM 进入项目后，必须按以下格式声明：
 
@@ -155,28 +158,30 @@ LLM 进入项目后，必须按以下格式声明：
 ```
 
 **示例：**
+
 - "检测到 Java 单一项目，应用 ./AGENTS-java.md 规范"
 - "检测到多项目仓库，共发现 3 个子项目（Java/TS/Python），建议 cd 到对应子目录操作"
 
-
-### 5.2 检查清单
+### 4.2 检查清单
 
 #### 进入项目时检查
-- [ ] **构建配置检测**：扫描当前目录的构建配置文件
-- [ ] **项目形态判定**：根据配置数量判定 单一项目/多项目仓库/冲突
 
-- [ ] **规范选择声明**：明确声明应用的规范组合
+- [ ]  **构建配置检测**：扫描当前目录的构建配置文件
+- [ ]  **项目形态判定**：根据配置数量判定 单一项目/多项目仓库/冲突
+- [ ]  **规范选择声明**：明确声明应用的规范组合
 
 #### 多项目仓库专项检查
-- [ ] **子项目扫描**：扫描所有子目录并统计项目计数
-- [ ] **技术栈识别**：识别每个子项目的技术栈
-- [ ] **报告给人**：输出子项目列表并等待确认
+
+- [ ]  **子项目扫描**：扫描所有子目录并统计项目计数
+- [ ]  **技术栈识别**：识别每个子项目的技术栈
+- [ ]  **报告给人**：输出子项目列表并等待确认
 
 #### 任务执行时检查
-- [ ] **构建目录确认**：确认在子目录内执行构建命令
-- [ ] **规范符合性**：检查工作是否符合对应语言规范
+
+- [ ]  **构建目录确认**：确认在子目录内执行构建命令
+- [ ]  **规范符合性**：检查工作是否符合对应语言规范
 
 **最后更新**：2026-06-26
-**版本**：2.0  
-**相关文件**：./AGENTS.md（主索引）  
+**版本**：2.0
+**相关文件**：./AGENTS.md（主索引）
 **参考规范**：./AGENTS-java.md、./AGENTS-python.md、./AGENTS-ts.md、./AGENTS-go.md
