@@ -299,38 +299,6 @@ bun run dev
 }
 ```
 
-## 九、LLM 工作流与检查
-
-### 9.1 Vue 项目识别
-
-LLM 进入项目后，在确认 TypeScript 项目的基础上，进一步识别 Vue 项目特征：
-- 检查是否存在 `.vue` 文件
-- 检查是否存在 `vite.config.ts`
-- 检查 `package.json` 是否包含 `vue` 依赖
-
-### 9.2 规范应用声明
-
-- **Vue 项目**："检测到 Vue + TypeScript 项目，应用 ./AGENTS-ts-vue.md 规范"
-
-### 9.3 Vue 项目检查清单
-
-#### 进入项目时检查
-- [ ] **项目类型识别**：正确识别 Vue + TypeScript 项目
-- [ ] **规范选择**：选择 ./AGENTS-ts.md + ./AGENTS-ts-vue.md
-- [ ] **声明规范**：明确声明应用的规范
-
-#### Vue 特定检查
-- [ ] **Bun 使用检查**：确认使用 Bun，禁止 npm
-- [ ] **目录结构检查**：确认使用功能自治方案A + shared/兜底
-- [ ] **组件结构检查**：确认使用 `<script setup lang="ts">`，禁止 Options API
-- [ ] **Props 类型检查**：确认使用纯类型声明
-- [ ] **状态管理检查**：确认使用 Pinia，禁止 Vuex
-- [ ] **样式检查**：确认默认使用 scoped
-
-#### 任务完成时检查
-- [ ] **规范符合性**：检查工作是否符合本规范
-- [ ] **质量验证**：运行 `bun run build` 构建成功，`bun test` 测试通过
-
 **相关文件**：./AGENTS.md（主索引）、./AGENTS-ts.md（TypeScript 通用规范）
 **版本**：1.0
 **前置规范**：./AGENTS-ts.md（必须同时应用）

@@ -264,83 +264,7 @@ public String getUserName(User user) {
 
 对于 getter/setter 等自解释方法，如果逻辑简单且命名清晰，可不添加 Javadoc 注释。
 
-## 六、LLM工作流与检查
-
-### 6.1 Java项目识别
-LLM进入项目后，必须识别Java项目特征：
-- 检查是否存在 `build.gradle` 或 `build.gradle.kts` 文件
-- 检查是否存在 `pom.xml`（Maven项目，提示迁移到Gradle）
-
-
-```bash
-# LLM识别Java项目示例
-if [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-  echo "检测到Java项目"
-fi
-```
-
-### 6.2 规范应用声明
-根据识别结果，LLM必须明确声明应用的规范：
-- **Java项目**："检测到Java项目，应用 `./AGENTS-java.md` 规范"
-- **Java Spring Cloud项目**："检测到Java Spring Cloud项目，同时应用 `./AGENTS-java.md` 和 `./AGENTS-java-spring-cloud.md` 规范"
-
-> **Monorepo 环境**：当在 Monorepo 根目录操作时，优先遵循 `./AGENTS-project.md` 的项目形态判定流程，先确认子项目归属再应用对应规范。
-
-### 6.3 Java项目检查清单
-
-#### 进入项目时检查
-- [ ] **项目类型识别**：正确识别Java项目类型
-- [ ] **构建工具检查**：确认使用Gradle，禁止Maven
-- [ ] **规范选择**：选择./AGENTS-java.md及配套规范
-- [ ] **规范声明**：明确声明应用Java规范
-
-#### Java特定约束检查
-- [ ] **Gradle使用检查**：确认使用Gradle，禁止Maven
-- [ ] **项目结构检查**：检查标准Java项目结构
-- [ ] **代码规范检查**：检查代码是否符合Java风格指南
-- [ ] **依赖管理检查**：检查依赖管理是否规范
-- [ ] **仓库配置检查**：检查 repositories 是否为 mavenLocal() → 阿里云镜像 → mavenCentral()
-
-#### 任务完成时检查
-- [ ] **规范符合性**：检查工作是否符合本规范要求
-- [ ] **构建验证**：运行`./gradlew build`验证构建
-- [ ] **测试验证**：运行`./gradlew test`验证测试
-
-### 6.4 Java项目执行示例
-
-#### 场景：正式Java项目开发
-```text
-用户：开发一个新的Spring Boot微服务
-
-LLM执行：
-1. 检查项目名称：user-service
-2. 识别技术栈：Java项目（包含.java文件和build.gradle）
-3. 选择规范：./AGENTS-java.md
-4. 声明规范："检测到Java项目，应用./AGENTS-java.md规范"
-5. 检查关键约束：
-   - 必须使用Gradle：检查现有命令，替换任何Maven使用
-   - 遵循Java代码规范
-   - 使用标准项目结构
-6. 执行开发，持续验证规范符合性
-```
-
-#### 场景：Java+Spring Cloud项目开发
-```
-用户：开发一个订单服务 order-service，使用Nacos和Feign
-
-LLM执行：
-1. 检查项目名称：order-service
-2. 识别技术栈：Java+Spring Cloud项目（包含Nacos/Feign依赖）
-3. 选择规范：./AGENTS-java.md + ./AGENTS-java-spring-cloud.md
-4. 声明规范："检测到Java Spring Cloud项目，同时应用./AGENTS-java.md和./AGENTS-java-spring-cloud.md规范"
-5. 检查关键约束：
-   - 必须使用Gradle：检查现有命令，替换任何Maven使用
-   - 遵循Spring Cloud规范（配置管理、Feign调用、统一异常处理等）
-6. 执行开发，持续验证规范符合性
-```
-
-
-## 七、开发实践与示例
+## 六、开发实践与示例
 
 ### 7.1 新项目初始化
 ```bash
@@ -382,7 +306,7 @@ gradle init --type pom
 - 测试覆盖率不低于80%
 - 集成测试与单元测试分离
 
-## 八、质量保障
+## 七、质量保障
 
 ### 8.1 代码质量工具
 - **静态分析**：使用Checkstyle、PMD、SpotBugs

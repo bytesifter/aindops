@@ -301,68 +301,9 @@ public Result<Long> createOrder(@Valid @RequestBody CreateOrderDTO dto) { }
 - **必须**使用 `@Valid` 或 `@Validated` 触发参数校验
 - 校验错误信息**必须**提供有业务含义的描述，而非默认英文提示
 
-## 七、LLM 工作流与检查
+## 七、开发实践
 
-### 7.1 Spring Cloud 项目识别
-
-LLM 进入项目后，在确认 Java 项目（检测到 `build.gradle.kts`）的基础上，进一步识别是否使用 Spring Cloud：
-- 检查是否存在 `spring-cloud-starter-alibaba-nacos-discovery` 等 Nacos 依赖
-- 检查是否存在 `@SpringBootApplication` + `@EnableDiscoveryClient`（或自动配置）
-- 检查是否存在 Nacos 配置（`bootstrap.yml` 中的 `spring.cloud.nacos.config`）
-
-```bash
-# LLM识别Spring Cloud项目
-if grep -q "nacos" "build.gradle" 2>/dev/null || grep -q "nacos" "pom.xml" 2>/dev/null; then
-  echo "检测到Spring Cloud项目（Nacos）"
-fi
-```
-
-### 7.2 规范应用声明
-
-- **Spring Cloud 项目**："检测到 Java Spring Cloud 项目，同时应用 `./AGENTS-java.md` 和 `./AGENTS-java-spring-cloud.md` 规范"
-- **普通 Spring Boot 项目**："检测到 Java Spring Boot 项目，应用 `./AGENTS-java.md` 规范"
-
-### 7.3 检查清单
-
-#### 进入项目时检查
-- [ ] **项目类型识别**：正确识别Spring Cloud项目（Nacos依赖或配置）
-- [ ] **技术栈识别**：确认使用 Spring Boot + Spring Cloud + Nacos
-- [ ] **规范选择**：选择 ./AGENTS-java.md + ./AGENTS-java-spring-cloud.md
-- [ ] **规范声明**：明确声明应用Spring Cloud规范
-
-#### Spring Cloud 专项检查
-- [ ] **配置检查**：确认使用 @ConfigurationProperties，无散落 @Value
-- [ ] **Nacos 配置检查**：确认 Data ID/Group/命名空间命名合规
-- [ ] **Feign 检查**：确认 Feign 接口有 fallback 降级
-- [ ] **异常检查**：确认存在统一异常处理（@RestControllerAdvice）
-- [ ] **返回体检查**：确认所有接口返回 Result\<T\>
-- [ ] **DTO 检查**：确认 Controller 使用 DTO 而非 Entity 作为入参
-
-#### 任务完成时检查
-- [ ] **构建验证**：运行 `./gradlew build` 通过
-- [ ] **配置验证**：确认 Nacos 配置可正常加载
-- [ ] **规范符合性**：检查工作是否符合本规范和 ./AGENTS-java.md 要求
-
-### 7.4 执行示例
-
-```
-用户：开发订单服务 order-service，集成Nacos和Feign
-
-LLM执行：
-1. 检测到 nacos 依赖，识别为 Spring Cloud 项目
-2. 选择规范：./AGENTS-java.md + ./AGENTS-java-spring-cloud.md
-3. 声明规范："检测到Java Spring Cloud项目，同时应用./AGENTS-java.md和./AGENTS-java-spring-cloud.md规范"
-4. 检查关键约束：
-   - 使用 @ConfigurationProperties 管理配置
-   - Nacos Data ID 按命名规则：service-order-dev.yml
-   - Feign 接口配置 fallback 降级
-   - Controller 返回 Result<T> 统一格式
-5. 执行开发，持续验证规范符合性
-```
-
-## 八、开发实践
-
-### 8.1 项目初始化
+### 7.1 项目初始化
 
 ```bash
 # 初始化 Gradle 多模块项目
@@ -371,7 +312,7 @@ gradle init --type java-application
 # build.gradle.kts 中添加 Nacos 依赖
 ```
 
-### 8.2 bootstrap.yml 配置模板
+### 7.2 bootstrap.yml 配置模板
 
 ```yaml
 spring:

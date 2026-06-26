@@ -197,47 +197,15 @@ def get_name(user):
 | 同步依赖 | `uv sync` | `pip install -r requirements.txt` |
 | 生成锁文件 | `uv lock` | `pip freeze > requirements.txt` |
 
-## 五、LLM工作流与检查
+## 五、质量门禁
 
-### 5.1 Python项目识别
-LLM进入项目后，必须识别Python项目特征：
-- 检查是否存在 `pyproject.toml` 配置文件
-- 检查是否存在 `uv.lock` 锁文件
+以下检查项为 Python 项目特化，通用门禁见 `./AGENTS-openspec.md` §二：
 
+| 检查类别 | 检查内容 | 失败处理 |
+|---------|---------|---------|
+| 版本一致性 | 新增/修改代码中的版本号是否与 pyproject.toml 一致 | 统一到 pyproject.toml 单一来源 |
 
-```bash
-# LLM识别Python项目示例
-if [ -f "pyproject.toml" ]; then
-  echo "检测到Python项目"
-fi
-```
-
-### 5.2 规范应用声明
-根据识别结果，LLM必须明确声明应用的规范：
-- **Python项目**："检测到Python项目，应用 `./AGENTS-python.md` 规范"
-
-> **Monorepo 环境**：当在 Monorepo 根目录操作时，优先遵循 `./AGENTS-project.md` 的项目形态判定流程，先确认子项目归属再应用对应规范。
-
-### 5.3 Python项目检查清单
-
-#### 进入项目时检查
-- [ ] **项目类型识别**：正确识别Python项目类型
-- [ ] **规范选择声明**：明确声明应用的Python规范
-
-#### Python特定约束检查
-- [ ] **uv使用检查**：确认使用uv，禁止pip
-- [ ] **配置文件检查**：确认使用`pyproject.toml`，禁止`requirements.txt`
-- [ ] **Python版本检查**：确认使用Python 3.10+语法
-- [ ] **布局合规性检查**：确认使用 src-layout，`src/` 下为嵌套包目录 `src/<package_name>/`
-- [ ] **代码风格检查**：确认遵循PEP 8规范
-- [ ] **类型注解检查**：强制要求
-- [ ] **文档字符串检查**：确认函数和类有文档字符串
-
-#### 任务完成时检查
-- [ ] **规范符合性**：检查工作是否符合本规范要求
-- [ ] **质量验证**：运行Python项目的lint/test等质量检查
-
-**最后更新**：2026-05-10
-**版本**：2.0  
+**最后更新**：2026-06-26
+**版本**：2.1  
 **相关文件**：./AGENTS.md（主索引）  
 **参考规范**：PEP 8、PEP 484（类型注解）、PEP 517（构建系统）

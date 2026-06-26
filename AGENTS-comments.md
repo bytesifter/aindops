@@ -121,8 +121,8 @@ counter++;
 |------|---------|---------|
 | Java | Javadoc (`/** ... */`) | `./AGENTS-java.md` §5.6 |
 | Python | docstring (`"""..."""`) | `./AGENTS-python.md` §3.2 |
-| TypeScript | JSDoc (`/** ... */`) | `./AGENTS-ts.md` §注释格式 |
-| Go | godoc (`//`) | `./AGENTS-go.md` §注释格式 |
+| TypeScript | JSDoc (`/** ... */`) | `./AGENTS-ts.md` §文档注释 |
+| Go | godoc (`//`) | `./AGENTS-go.md` §文档注释 |
 
 ## 七、AI 生成代码的注释策略
 

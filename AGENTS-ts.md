@@ -263,72 +263,9 @@ export function getUserName(user: User): string {
 | 运行测试 | `bun test` | `npx jest` |
 | 类型检查 | `bunx tsc --noEmit` | `npx tsc` |
 
-## 五、LLM 工作流与检查
+## 五、开发实践与示例
 
-### 5.1 TypeScript 项目识别
-
-LLM 进入项目后，必须识别 TypeScript 项目特征：
-- 检查是否存在 `package.json` 文件
-- 检查是否存在 `bun.lock` 或 `bun.lockb` 文件
-- 检查是否存在 `tsconfig.json` 配置文件
-
-```bash
-# LLM 识别 TypeScript 项目示例
-if [ -f "package.json" ] && [ -f "tsconfig.json" ]; then
-  echo "检测到 TypeScript 项目"
-fi
-```
-
-### 5.2 规范应用声明
-
-根据识别结果，LLM 必须明确声明应用的规范：
-- **TypeScript 正式项目**："检测到正式 TypeScript 项目，应用 ./AGENTS-ts.md 规范"
-- **TypeScript + Vue 项目**："检测到 TypeScript + Vue 项目，应用 ./AGENTS-ts.md 和 ./AGENTS-ts-vue.md 规范"
-
-> **Monorepo 环境**：当在 Monorepo 根目录操作时，优先遵循 `./AGENTS-project.md` 的项目形态判定流程，先确认子项目归属再应用对应规范。
-
-### 5.3 TypeScript 项目检查清单
-
-#### 进入项目时检查
-- [ ] **项目类型识别**：正确识别 TypeScript 项目类型
-- [ ] **规范文件存在**：检查相关规范文件是否存在
-- [ ] **规范选择声明**：明确声明应用的规范
-
-#### TypeScript 特定约束检查
-- [ ] **Bun 使用检查**：确认使用 Bun，禁止 npm/pnpm/yarn
-- [ ] **ESM 检查**：确认使用 ES Module，禁止 CommonJS
-- [ ] **tsconfig 检查**：确认 `strict: true` 开启
-- [ ] **布局合规性检查**：确认使用 `src/` 并为扁平模块结构
-- [ ] **代码风格检查**：确认遵循 ESLint + Prettier 规范
-- [ ] **类型安全检查**：确认无 `any` 滥用，无 `@ts-ignore`
-
-#### 任务完成时检查
-- [ ] **规范符合性**：检查工作是否符合本规范要求
-- [ ] **质量验证**：运行 `bun test` 通过，`bunx tsc --noEmit` 无类型错误
-- [ ] **覆盖率验证**：确认达到 80% 以上测试覆盖率
-
-### 5.4 TypeScript 项目执行示例
-
-#### 场景：命令行工具开发
-
-```
-用户：开发一个 JSON 格式化工具
-
-LLM 执行：
-1. 检查项目文件：tsconfig.json 存在，检测到 TypeScript 项目
-2. 检查工具链：bun.lock 存在，确认使用 Bun
-3. 选择规范：./AGENTS-ts.md
-4. 声明规范："检测到正式 TypeScript 项目，应用 ./AGENTS-ts.md 规范"
-5. 检查关键约束：
-   - 必须使用 Bun：使用 `bun install`，禁止 `npm install`
-   - 必须使用 ESM：使用 `import/export`，禁止 `require()`
-   - 必须开启 strict: true
-6. 执行开发，持续验证规范符合性
-```
-
-## 六、开发实践与示例
-
-### 6.1 新项目初始化
+### 5.1 新项目初始化
 
 ```bash
 # 创建新 TypeScript 项目
@@ -343,7 +280,7 @@ bun add express
 bun add -d @types/express
 ```
 
-### 6.2 目录结构初始化命令
+### 5.2 目录结构初始化命令
 
 ```bash
 # 创建标准目录结构
@@ -356,7 +293,7 @@ console.log(greeting);
 EOF
 ```
 
-### 6.3 常用脚本配置
+### 5.3 常用脚本配置
 
 ```json
 // package.json scripts
@@ -372,7 +309,7 @@ EOF
 }
 ```
 
-### 6.4 最佳实践
+### 5.4 最佳实践
 
 1. **依赖管理**：使用 `bun add` 添加依赖，保持 `package.json` 整洁
 2. **版本控制**：将 `bun.lock` 文件加入版本控制
