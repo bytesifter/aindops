@@ -2,8 +2,7 @@
 !.gitignore
 !README.md
 !AGENTS.md
-!AGENTS-*.md
+!agents/
+!agents/**
 !.githooks/
 !.githooks/**
-!openspec/
-!openspec/**
