@@ -1,12 +1,14 @@
-# AGENTS-worknotebook.md 纯文档项目规范
+# AGENTS-notebook.md 文档项目规范
+
+> 本规范归属于**文档项目层**，仅文档项目（.pd-notebook 标志）加载。
 
 ## 一、概述
 
-本规范适用于**纯文档项目**（学习笔记、文章创作、知识库等以文档为产物的项目），定义项目结构、临时文件管理和加载规范。与 `./AGENTS-docs.md`（代码项目的文档编写规范）职责不同。
+本规范适用于**文档项目**（学习笔记、文章创作、知识库等以文档为产物的项目），定义项目结构、临时文件管理和加载规范。与 `./AGENTS-docs.md`（代码项目的文档编写规范）职责不同。
 
 ### 与 AGENTS-docs.md 的职责区分
 
-| 维度 | AGENTS-docs.md | AGENTS-worknotebook.md |
+| 维度 | AGENTS-docs.md | AGENTS-notebook.md |
 |------|---------------|----------------------|
 | 面向 | 代码项目的文档 | 文档项目本身 |
 | 产物 | 代码在 `src/`，文档在 `docs/` | 文档就是产物 |
@@ -18,7 +20,7 @@
 ### 2.1 推荐结构
 
 ```text
-worknotebook/
+notebook/
 ├── <topic>/              # 按主题分类，一层子目录
 │   ├── note-1.md         # 笔记平铺，不嵌套
 │   └── note-2.md
@@ -65,19 +67,23 @@ temp/
 
 ## 四、加载规范
 
-纯文档项目 SHALL 加载以下规范：
+文档项目应加载以下规范：
 
-| 文件 | 用途 | 是否必须 |
+| 层级 | 文件 | 是否必须 |
 |------|------|---------|
-| `./AGENTS-openspec.md` | OpenSpec 开发流程 | 必须 |
-| `./AGENTS-comments.md` | 代码注释规范 | 必须 |
-| `./AGENTS-feishu.md` | 飞书 CLI 集成规范 | 可选 |
+| 横切层 | `./AGENTS.md` | 必须 |
+| 横切层 | `./AGENTS-language.md` | 必须 |
+| 横切层 | `./AGENTS-project.md` | 必须 |
+| 文档项目层 | `./AGENTS-notebook.md`（本文件） | 必须 |
+| 工具层 | `./AGENTS-feishu.md` | 按需（遇到飞书链接时） |
+| 工具层 | `./AGENTS-openspec.md` | 按需（执行 openspec 操作时） |
 
 **不加载的规范：**
 - 所有语言规范（`AGENTS-java.md`、`AGENTS-ts.md`、`AGENTS-python.md`、`AGENTS-go.md` 等）
-- `AGENTS-docs.md`（面向代码项目的文档规范，与纯文档项目语义不同）
+- `AGENTS-comments.md`（代码注释规范，归程序项目层）
+- `AGENTS-docs.md`（面向代码项目的文档规范，与文档项目语义不同）
 
-**最后更新**：2026-06-26
-**版本**：1.0
-**相关文件**：./AGENTS.md（路由表）、./AGENTS-project.md（项目形态判定）
+**最后更新**：2026-07-18
+**版本**：2.0
+**相关文件**：./AGENTS.md（路由表）、./AGENTS-project.md（项目类型判定）
 **参考规范**：./AGENTS-docs.md（职责区分）、./AGENTS-openspec.md（流程规范）
