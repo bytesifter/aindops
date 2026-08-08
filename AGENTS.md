@@ -27,6 +27,7 @@
 |------|------|----------|
 | **./AGENTS-comments.md** | 代码注释规范（原则、场景、格式、AI 策略） | 程序项目 |
 | **./AGENTS-docs.md** | 文档、README 编写规范 + 变更-文档映射规则 | 程序项目 |
+| **./AGENTS-article.md** | 技术文章写作规范（写作规划 + 文章规范，标题内容化） | 程序项目 |
 | **./AGENTS-java.md** | Java 编码规范、工程结构、DDD、安全 | Java 项目 |
 | **./AGENTS-java-spring-cloud.md** | Spring Cloud + Nacos 微服务技术栈规范 | Java Spring Cloud 项目 |
 | **./AGENTS-ts.md** | TypeScript 代码规范、Bun 工具链、类型系统 | TypeScript 项目 |

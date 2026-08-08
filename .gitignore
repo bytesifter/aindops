@@ -5,3 +5,5 @@
 !AGENTS-*.md
 !.githooks/
 !.githooks/**
+!skills/
+!skills/**
