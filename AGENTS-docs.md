@@ -9,6 +9,7 @@
 | 优先级 | 文件 | 要求 |
 |--------|------|------|
 | [必须] | `README.md` | 项目入口：简介、特性、快速开始 |
+| [必须] | `AGENTS.md` | 规范体系项目级入口：指针式，指向用户级规范与项目权威源 |
 | [必须] | `LICENSE` | 明确开源许可证 |
 | [必须] | `.gitignore` | Git 忽略文件 |
 | [推荐] | `CONTRIBUTING.md` | 贡献指南 |
@@ -22,20 +23,40 @@
 
 技术文档存放在 `docs/` 目录，宣传文章存放在 `articles/` 目录：
 
-**[必须] 文档目录结构：**
+**[必须] 文档目录结构（docs/ 与 getting-started/ 无条件必建；其余子目录按文档类型有无决定）：**
 
 ```
 docs/                  # 技术文档
-├── getting-started/   # 安装和快速上手（installation.md, quick-start.md）
-├── user-guide/        # 核心概念、教程、最佳实践（concepts.md, tutorials.md）
-├── api-reference/     # API 接口文档（overview.md, endpoints.md）
-├── developer-guide/   # 架构和开发贡献（architecture.md, development.md）
-└── assets/            # 图片等静态资源（images/, diagrams/）
+├── getting-started/   # 安装和快速上手（installation.md, quick-start.md）[必须]
+├── roadmap.md         # 愿景/路线图（有升级迭代则必须）
+├── architecture/      # 架构文档（有升级迭代则必须；类型枚举见下）
+├── technical/         # 技术方案（有升级迭代则必须）
+├── user-guide/        # 核心概念、教程、最佳实践（有用户文档则必须）
+├── api-reference/     # API 接口文档（有对外 API 则必须）
+├── developer-guide/   # 开发贡献/本地开发（有开发贡献文档则必须）
+└── assets/            # 图片等静态资源（有图片资源则必须）
 
-articles/              # 宣传文章
+articles/              # 宣传文章（有宣传文章则必须）
 ├── assets/            # 文章配图等静态资源
 └── *.md               # 文章文件（kebab-case 命名）
 ```
+
+**架构文档类型枚举**（`docs/architecture/` 内的文档 SHALL 采用以下枚举类型）：
+
+| 类别 | 必备/可选 | 覆盖内容 |
+|------|----------|---------|
+| 业务 | 必备 | 业务域、能力、业务流程 |
+| 应用 | 必备 | 系统组件、模块、编排、组合根 |
+| 部署 | 必备 | 部署拓扑、环境、运行时依赖 |
+| 数据 | 必备 | 数据模型、存储、数据流转 |
+| 技术 | 必备 | 技术选型、技术栈、基础设施 |
+| 安全 | 可选 | 认证授权、威胁模型、数据安全 |
+| 集成与开放 | 可选 | 系统集成、开放接口、生态接入 |
+
+- **枚举外类型不属架构**（如接口契约类文档不是架构文档）
+- 前端架构归入应用架构、领域架构归入业务架构，不单列
+
+**未定义文档类型规则**：文档类型 SHALL 有规范落点/枚举归属；出现规范未定义的文档类型时，审计标注「需人工确认归属（归档/迁移/新增类型）」——规范定义的文档体系理论上不应存在未定义类型。
 
 ### 1.3 文档类型定位
 
@@ -70,6 +91,19 @@ articles/              # 宣传文章
 
 文档的**修改时机**（什么变更需要同步什么文档）由本文件 §三 变更-文档映射规则定义，本章节仅规定文档的**编写格式和内容标准**。
 
+### 1.7 技术方案落点
+
+技术方案文档存放在 `docs/technical/<topic>/`，是细化链（愿景→架构→技术方案→openspec change→代码）上 openspec change 的直接上游设计边界：
+
+| 文件 | 要求 |
+|------|------|
+| `docs/technical/<topic>/README.md` | 方案总览（含决策摘要） |
+| `docs/technical/<topic>/<detail>.md` | 复杂方案按需拆篇，保持单一主题 |
+
+- 每篇**必须**引用其上游架构文档章节
+- **升级类 change 必须有**对应技术方案文档；常规修正（bugfix 等）允许显式标注「该层不存在」
+- 技术方案由升级迭代从愿景逐层向下细化时产出，**不得以 change 的 design.md 临时充当**
+
 ## 二、LLM 工作流指南
 
 ### 2.1 项目识别
@@ -86,7 +120,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 
 **文档结构：**
-- [ ] 目录结构符合规范（docs/、articles/）
+- [ ] 目录结构符合规范（docs/ 必建；子目录按文档类型有无）
 - [ ] articles/ 目录结构符合规范（如有宣传文章）
 
 **文档质量：**
@@ -114,7 +148,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | README.md | 简介、特性、快速开始、安装、使用示例 |
 | API 文档 | 端点说明、参数说明、请求示例、响应示例 |
 | 教程文档 | 步骤说明、代码示例、预期结果 |
-| 架构文档 | 系统概览、组件说明、数据流、部署说明 |
+| 架构文档（docs/architecture/ 按枚举分篇） | 架构文档族整体覆盖系统概览/组件说明/数据流/部署说明；单篇按枚举类型含相应组成 |
 
 ## 三、变更-文档映射规则
 
@@ -125,9 +159,11 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 新增/修改 API 端点 | "接口""API""端点""路由" | `docs/api-reference/` 对应文件 |
 | 新增功能/用户可见特性 | "新增""功能""特性""feature" | `README.md` + `docs/user-guide/` 对应文件 |
 | 新增/修改配置项 | "配置""参数""选项""config" | `docs/getting-started/` 或 `docs/user-guide/` 配置章节 |
-| 架构/模块结构调整 | "架构""模块""重构结构""拆分" | `docs/developer-guide/architecture.md` |
+| 架构/模块结构调整 | "架构""模块""重构结构""拆分" | `docs/architecture/` 对应文件 |
+| 愿景/路线图变更 | "roadmap""愿景""路线图""北极星" | `docs/roadmap.md` |
 | 安装/部署/构建变更 | Dockerfile/docker-compose/构建脚本 | `docs/getting-started/installation.md` |
 | 破坏性变更 | "breaking""不兼容""移除""废弃" | `CHANGELOG.md` + 所有受影响文档 |
+| 技术方案/设计决策变更 | "技术方案""设计决策""技术文档""docs/technical" | `docs/technical/<topic>/` 对应文件 |
 
 **规则说明：**
 
@@ -137,7 +173,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-07-18
-**版本**：2.0
+**最后更新**：2026-08-30
+**版本**：2.4
 **适用范围**：程序项目文档编写和维护
 **参考规范**：./AGENTS.md（总规范）、./AGENTS-project.md（通用开发规范）

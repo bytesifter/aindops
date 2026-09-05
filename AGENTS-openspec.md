@@ -22,6 +22,7 @@
 | tasks.md 创建完成后 | 文档影响分析：分析 proposal/design 变更范围，对照映射表（见 `./AGENTS-docs.md` 变更-文档映射章节）判断是否影响文档。命中则生成精确到文件+章节的具体文档任务；未命中则要求 tasks.md 写入豁免声明 `> 本文档变更无需更新：[原因]` | 补充文档任务或豁免声明后重试 |
 | tasks.md 创建完成后 | 验证 tasks.md 通过关键词可归出三类任务（代码实现/测试编写/文档更新）各至少一项 | 自动补充缺失任务后告知用户 |
 | tasks.md 创建完成后 | 校验程序项目 `openspec/config.yaml` 的 `context` 含目录结构描述 | 阻止 propose 完成，提示补充目录结构到 context |
+| tasks.md 创建完成后 | 上游引用完整性：proposal 的 Why/Impact 引用三层上游——① 愿景/路线图（docs/roadmap.md + 任务 ID）；② 架构文档（docs/architecture/ 对应章节）；③ 技术方案（docs/technical/<topic>/，升级类必须）。缺失层须显式标注该层不存在 | 提示补充上游引用或标注缺失层后重试 |
 
 ### openspec-apply-change 阶段
 
@@ -95,6 +96,6 @@ openspec skills 位于 `.opencode/skills/openspec-*/`：
 | openspec-archive-change | 归档变更 |
 | openspec-explore | 探索模式 |
 
-**最后更新**：2026-07-18
-**版本**：2.0
+**最后更新**：2026-08-30
+**版本**：2.3
 **相关文件**：./AGENTS.md（主索引）、./AGENTS-project.md（TDD、质量门禁）、./AGENTS-docs.md（变更-文档映射）
