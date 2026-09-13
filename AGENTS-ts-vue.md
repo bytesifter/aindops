@@ -2,39 +2,13 @@
 
 ## 一、Vue 项目规范概述
 
-本规范适用于所有基于 Vue 3 + TypeScript 的前端项目，**所有 Vue 项目必须严格遵守**，适用于人工开发及 AI 辅助开发全流程。使用本规范前请确保已阅读并遵守 `./AGENTS-ts.md`（TypeScript 通用规范）。
+本规范适用于所有基于 Vue 3 + TypeScript 的前端项目，所有 Vue 项目必须严格遵守，适用于人工开发及 AI 辅助开发全流程。使用本规范前请确保已阅读并遵守 `./AGENTS-ts.md`（TypeScript 通用规范）。
 
 ## 二、项目结构与组织
 
-### 2.1 目录规范（功能自治方案A）
+### 2.1 目录规范
 
-Vue 项目采用**功能自治**的目录组织方式。每个功能模块包含该功能所需的所有文件（页面、组件、composable、store），实现高内聚。
-
-```text
-src/
-├── auth/                       # 功能：认证
-│   ├── Login.vue               # 页面（PascalCase）
-│   ├── Register.vue
-│   ├── useAuth.ts              # composable（kebab-case）
-│   └── auth-store.ts           # Pinia store（kebab-case）
-├── product/                    # 功能：商品
-│   ├── ProductList.vue
-│   ├── ProductDetail.vue
-│   ├── ProductCard.vue         # 功能内组件
-│   ├── useProduct.ts
-│   └── product-store.ts
-├── shared/                     # 纯公共：UI 组件、工具
-│   ├── components/
-│   │   ├── AppHeader.vue       # 纯 UI 组件，不含业务逻辑
-│   │   ├── ConfirmDialog.vue
-│   │   └── LoadingSpinner.vue
-│   ├── composables/
-│   │   └── useDebounce.ts      # 通用工具 composable
-│   └── types/
-│       └── common.ts           # 通用类型定义
-├── App.vue                     # 根组件
-└── main.ts                     # 入口文件
-```
+Vue 项目采用**功能自治**的目录组织方式，默认结构见 `./agents-defaults.yaml` 的 `layout.typescript-vue`（`structure`）。每个功能模块包含该功能所需的所有文件（页面、组件、composable、store），实现高内聚。
 
 ### 2.2 目录命名规则
 
@@ -65,7 +39,7 @@ src/
 
 ### 3.1 组件文件命名
 
-Vue 组件文件**必须**使用 **PascalCase** 命名：
+Vue 组件文件[必须]使用 **PascalCase** 命名：
 
 | 文件类型 | 命名规则 | 示例 |
 |---------|---------|------|
@@ -74,7 +48,7 @@ Vue 组件文件**必须**使用 **PascalCase** 命名：
 
 ### 3.2 组件结构（Composition API + `<script setup>` 强制）
 
-所有 Vue 组件**必须**使用 Composition API 和 `<script setup lang="ts">` 语法，**禁止**使用 Options API。
+所有 Vue 组件[必须]使用 Composition API 和 `<script setup lang="ts">` 语法，[禁止]使用 Options API。
 
 ```vue
 <script setup lang="ts">
@@ -100,7 +74,7 @@ const double = computed(() => count.value * 2)
 
 ### 3.3 Props 类型声明
 
-Props**必须**使用纯类型声明方式：
+Props[必须]使用纯类型声明方式：
 
 ```typescript
 // ✅ 正确：纯类型声明
@@ -119,7 +93,7 @@ defineProps({
 
 ### 3.4 Emits 类型声明
 
-Emits**必须**使用纯类型声明方式：
+Emits[必须]使用纯类型声明方式：
 
 ```typescript
 // ✅ 正确：类型声明
@@ -137,31 +111,31 @@ defineEmits<{
 
 ### 3.5 组件大小约束
 
-- 单个 `.vue` 文件**不得超过 300 行**
-- 超过 300 行时**必须**拆分为子组件或 composable
-- 可复用逻辑**必须**抽取为 composable
+- [禁止] 单个 `.vue` 文件超过 300 行
+- 超过 300 行时[必须]拆分为子组件或 composable
+- 可复用逻辑[必须]抽取为 composable
 
 ### 3.6 模板规范
 
-- 模板**必须**保持简洁，复杂渲染逻辑移至 computed 或函数
+- 模板[必须]保持简洁，复杂渲染逻辑移至 computed 或函数
 - 禁止在模板中编写复杂表达式（三元嵌套、复杂运算等）
-- `v-for` 使用时**必须**绑定 `:key`
+- `v-for` 使用时[必须]绑定 `:key`
 - 条件渲染优先使用 `v-if` / `v-else-if` / `v-else`
 
 ## 四、Composable 规范
 
 ### 4.1 命名规则
-- composable 函数名**必须**以 `use` 开头：`useAuth`、`useDebounce`
-- composable 文件名**必须**使用 **kebab-case**：`use-auth.ts`、`use-debounce.ts`
+- composable 函数名[必须]以 `use` 开头：`useAuth`、`useDebounce`
+- composable 文件名[必须]使用 **kebab-case**：`use-auth.ts`、`use-debounce.ts`
 
 ### 4.2 组织位置
-- 功能相关的 composable 放在对应功能目录：`auth/useAuth.ts`
-- 跨功能通用的 composable 放在 `shared/composables/`：`shared/composables/useDebounce.ts`
+- 功能相关的 composable 放在对应功能目录：`auth/use-auth.ts`
+- 跨功能通用的 composable 放在 `shared/composables/`：`shared/composables/use-debounce.ts`
 
 ### 4.3 编写规范
-- composable**必须**返回对象，便于解构
-- composable 内部逻辑**必须**保持纯函数风格，避免副作用
-- 副作用（如 API 调用、定时器）**必须**在 `onUnmounted` 中清理
+- composable[必须]返回对象，便于解构
+- composable 内部逻辑[必须]保持纯函数风格，避免副作用
+- 副作用（如 API 调用、定时器）[必须]在 `onUnmounted` 中清理
 
 ```typescript
 // shared/composables/use-debounce.ts
@@ -186,7 +160,7 @@ export function useDebounce<T extends (...args: unknown[]) => void>(
 
 ### 5.1 统一使用 Pinia
 
-所有 Vue 项目**必须**使用 Pinia 进行状态管理，**禁止**使用 Vuex。
+所有 Vue 项目[必须]使用 Pinia 进行状态管理，[禁止]使用 Vuex。
 
 ```typescript
 // stores/counter-store.ts
@@ -206,9 +180,9 @@ export const useCounterStore = defineStore('counter', () => {
 ```
 
 ### 5.2 Store 规范
-- Store 名称**必须**使用 **kebab-case** 文件名：`user-store.ts`、`product-store.ts`
-- Store 定义**必须**使用 Composition API 风格（setup store）
-- 每个 store 文件**不超过 200 行**
+- Store 名称[必须]使用 **kebab-case** 文件名：`user-store.ts`、`product-store.ts`
+- Store 定义[必须]使用 Composition API 风格（setup store）
+- [禁止] 每个 store 文件超过 200 行
 
 ### 5.3 组织位置
 - 功能相关的 store 放在对应功能目录：`auth/auth-store.ts`
@@ -218,7 +192,7 @@ export const useCounterStore = defineStore('counter', () => {
 
 ### 6.1 路由文件组织
 - 路由配置文件统一放在 `src/router/index.ts`
-- 路由路径**必须**使用 **kebab-case**
+- 路由路径[必须]使用 **kebab-case**
 - 页面组件导入使用动态导入（懒加载）
 
 ```typescript
@@ -246,7 +220,7 @@ const router = createRouter({
 
 ### 7.1 作用域样式
 
-所有组件样式**默认使用 `scoped`**：
+[必须] 所有组件样式默认使用 `scoped`：
 
 ```vue
 <style scoped>
@@ -255,7 +229,7 @@ const router = createRouter({
 </style>
 ```
 
-- 全局样式**必须**统一在一个入口文件管理：`src/assets/global.css`
+- 全局样式[必须]统一在一个入口文件管理：`src/assets/global.css`
 - 禁止在组件中使用非 scoped 样式（除非有明确理由并注释说明）
 
 ### 7.2 CSS 预处理器
@@ -284,6 +258,8 @@ bun install
 bun run dev
 ```
 
+> 以上命令为 Unix shell（bash）示例；Windows PowerShell 环境需使用等价命令。
+
 ### 8.3 常用脚本配置
 
 ```json
@@ -299,7 +275,9 @@ bun run dev
 }
 ```
 
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-ts.md（TypeScript 通用规范）
-**版本**：1.0
+> 纯逻辑测试用 `bun test`；组件（`.vue`）测试使用 **Vitest**（`bun test` 不编译 SFC）。
+
+**最后更新**：2026-09-12
+**版本**：1.1
 **前置规范**：./AGENTS-ts.md（必须同时应用）
 **相关文件**：./AGENTS.md（主索引）、./AGENTS-ts.md（TypeScript 通用规范）

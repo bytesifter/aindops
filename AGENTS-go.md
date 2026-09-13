@@ -2,13 +2,13 @@
 
 ## 一、Go 项目规范概述
 
-本规范适用于所有 Go 项目开发，**所有 Go 项目必须严格遵守**，适用于人工开发及 AI 辅助开发全流程。
+本规范适用于所有 Go 项目开发，所有 Go 项目必须严格遵守，适用于人工开发及 AI 辅助开发全流程。
 
 ## 二、工具链规范（强制使用 Go 原生工具链）
 
 ### 2.1 工具链选择
 
-所有 Go 项目必须使用 Go 原生工具链进行构建和管理，**禁止使用第三方构建工具**。
+所有 Go 项目必须使用 Go 原生工具链进行构建和管理，[禁止] 使用第三方构建工具；**静态检查**可用 `golangci-lint`。
 
 ### 2.2 命令规范
 
@@ -36,41 +36,21 @@
 | 操作 | 正确命令（Go 原生） | 错误命令（禁止使用） |
 |------|-------------------|-------------------|
 | 构建项目 | `go build ./...` | `make build`（无 Makefile 时） |
-| 运行测试 | `go test ./...` | 任何第三方测试框架代替 |
+| 运行测试 | `go test ./...` | 禁止以第三方测试框架替代 |
 | 添加依赖 | `go get <pkg>` | 手动编辑 go.mod |
 | 更新依赖 | `go mod tidy` | `go mod vendor` 代替 tidy |
 
 ## 三、项目结构与命名
 
-### 3.1 标准项目结构
+### 3.1 标准项目结构（默认）
 
-Go 项目遵循 Go 官方推荐的布局：
-
-```text
-go-project/
-├── cmd/                   # 可执行程序入口
-│   └── myapp/
-│       └── main.go
-├── internal/              # 私有包（外部不可导入）
-│   ├── handler/
-│   ├── service/
-│   └── repository/
-├── pkg/                   # 公开包（可供外部导入）
-│   └── utils/
-├── api/                   # API 定义（protobuf / OpenAPI）
-├── configs/               # 配置文件
-├── scripts/               # 构建/部署脚本
-├── go.mod
-├── go.sum
-├── Makefile               # （可选）常用命令快捷方式
-└── README.md
-```
+Go 项目遵循 Go 官方推荐的布局；默认结构见 `./agents-defaults.yaml` 的 `layout.go`（`structure`）。
 
 **规则：**
 - `cmd/`：每个可执行程序一个子目录，`main` 函数仅放在这里
 - `internal/`：外部不可导入的私有代码，Go 编译器强制检查
 - `pkg/`：可以被外部项目导入的公开库代码
-- **禁止**在项目根目录放 `main.go`
+- [禁止]在项目根目录放 `main.go`
 
 ### 3.2 文件命名规范
 
@@ -96,22 +76,21 @@ go-project/
 
 ### 4.1 语言版本
 
-- 项目**必须**使用 Go 1.21 及以上版本
-- `go.mod` 中的 `go` 指令**必须**设为 `>=1.21`
+- 语言版本默认见 `./agents-defaults.yaml`，以项目 `go.mod` 的 `go` 指令声明为准
 
 ### 4.2 代码规范
 
-- **必须**使用 `gofmt` 格式化代码（行宽无限制，Go 标准）
-- **推荐**使用 `golangci-lint` 进行代码静态分析
+- [必须]使用 `gofmt` 格式化代码（行宽无限制，Go 标准）
+- [推荐]使用 `golangci-lint` 进行代码静态分析
 - 导入顺序：标准库 → 第三方库 → 本地包，每类之间空行分隔
-- 错误处理：**必须**检查所有返回 `error` 的调用
+- 错误处理：[必须]检查所有返回 `error` 的调用
 
 ### 4.3 类型系统
 
-- **优先**使用强类型，避免过度使用 `interface{}`
-- 使用 `any`（Go 1.18+）替代 `interface{}`
-- **推荐**使用 Go 1.18+ 泛型简化重复代码
-- **推荐**定义类型别名提高可读性：`type UserID string`
+- [推荐] 使用强类型，避免过度使用 `interface{}`
+- 使用 `any` 替代 `interface{}`
+- [推荐]使用泛型简化重复代码
+- [推荐]定义类型别名提高可读性：`type UserID string`
 
 ### 4.4 错误处理
 
@@ -131,29 +110,27 @@ if err != nil {
 }
 ```
 
-- **必须**使用 `%w` 包装错误以保留错误链
-- **禁止**使用 `panic` / `recover` 作为常规错误处理
-- **推荐**定义哨兵错误：`var ErrNotFound = errors.New("not found")`
+- [必须]使用 `%w` 包装错误以保留错误链
+- [禁止]使用 `panic` / `recover` 作为常规错误处理
+- [推荐]定义哨兵错误：`var ErrNotFound = errors.New("not found")`
 
 ### 4.5 并发安全
 
-- 共享内存访问**必须**使用 `sync.Mutex` 或 `sync.RWMutex`
-- **优先**使用 Channel 进行 goroutine 间通信
+- 共享内存访问[必须]使用 `sync.Mutex` 或 `sync.RWMutex`
+- [推荐] 使用 Channel 进行 goroutine 间通信
 - 使用 `sync.WaitGroup` 或 `errgroup` 管理 goroutine 生命周期
-- **禁止**使用 `time.Sleep` 进行同步
+- [禁止]使用 `time.Sleep` 进行同步
 
 ### 4.6 代码质量
 
-- 保持函数简短，单一职责原则
-- 使用有意义的变量和函数名
-- 避免过度复杂的嵌套和逻辑
-- `context.Context` **必须**作为函数的第一个参数传递
+- `context.Context` [必须]作为函数的第一个参数传递
+- 通用代码规范（命名、复杂度等）见 `./AGENTS-code.md`
 
 ### 4.7 测试规范
 
-- 使用 Go 原生 `testing` 包，**禁止**引入第三方测试框架作为主要测试工具
-- 测试覆盖率**不低于 80%**
+- 使用 Go 原生 `testing` 包，[禁止]引入第三方测试框架作为主要测试工具
 - 测试文件放置在与被测代码相同的包中
+- 通用测试要求见 `./AGENTS-code.md`
 - 表驱动测试（Table Driven Test）为推荐模式：
 
 ```go
@@ -250,6 +227,8 @@ EOF
 go build ./...
 ```
 
+> 以上命令为 Unix shell（bash）示例；Windows PowerShell 环境需使用等价命令。
+
 ### 5.2 常用脚本配置
 
 ```makefile
@@ -277,7 +256,7 @@ clean:
 4. **错误链**：使用 `fmt.Errorf("context: %w", err)` 传递错误上下文
 5. **并发控制**：使用 `errgroup` 管理 goroutine 组的错误传播
 
-**参考规范**：Go 官方规范、Effective Go、Go 标准布局  
-**版本**：1.0  
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-project.md  
+**最后更新**：2026-09-12
+**版本**：1.1
+**相关文件**：./AGENTS.md（主索引）、./AGENTS-project.md
 **参考规范**：Go 官方规范、Effective Go、Go 标准布局

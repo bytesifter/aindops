@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
-"""audit-openspec L1 上游引用完整性检查器
+"""audit-openspec L1 上游引用完整性检查器（确定性）
 
-确定性检查 openspec change 的 proposal.md 是否沿细化链引用三层上游：
-  ① 愿景/路线图（roadmap + 任务 ID）
-  ② 架构文档（docs/*-architecture.md 对应章节）
-  ③ 技术方案（docs/technical/<topic>/，升级类必须）
+确定性检查 openspec change 的 proposal.md 是否引用其上游各层文档：
+  - 收集 proposal 中引用的、且仓库中真实存在的上游文档锚点
+  - 按运行时抽取的层定义（由规范定位步骤提供）判定各层是否被引用
+  - 未引用但已显式声明缺位 -> warning；未引用且未声明 -> error
 
-判定原则：以 **实际存在的上游文件锚点** 为准——proposal 中引用的路径必须是
-仓库中真实存在的对应文件，而非仅概念性提及（如只出现「架构文档」「docs/*-architecture.md」
-通配符或 `<topic>` 占位符不算引用，它们是规范描述而非锚点）。
-
-规则源自：openspec/changes/add-doc-lifecycle-flow 的 specs：
-  - openspec-upstream-audit：proposal 引用完整性、缺失层显式标注
-  - doc-lifecycle-flow：细化链、技术方案为升级类必须层
+层定义由调用方以 JSON 提供（--layers），本脚本**不写死任何层名、路径或关键字**。
 纯标准库实现，无外部依赖。
 
 用法:
-    python lint.py <change-dir>                  # 检查，输出 JSON
-    python lint.py <change-dir> --format text    # 文本格式输出
+    python lint.py <change-dir> [--layers <layers.json>] [--format json|text]
 
-输入 <change-dir> 为 change 根目录（须含 proposal.md）。输出 JSON 字段名英文，问题描述值中文。
+<change-dir> 须含 proposal.md。--layers 为 JSON 数组：
+    [{"id": "vision", "label": "愿景层", "patterns": ["roadmap"]}, ...]
+patterns 为对锚点路径的大小写不敏感子串匹配。输出 JSON 字段名英文，问题描述值中文。
 """
 
 import sys
@@ -28,14 +23,8 @@ import re
 import argparse
 from pathlib import Path
 
-# 上游锚点路径提取：docs/ 或 roadmap 下的 .md 路径（去掉通配符/占位符后须存在）
-RE_PATH = re.compile(r"(?:docs|roadmap)[\w./-]*\.md")
-
-# 缺失层显式声明（须是 change 对自身的声明，而非规范描述）
-ABSENT_PATTERNS = [
-    r"本(?:change|变更).{0,16}(?:不存在|缺位|无(?:对应)?(?:愿景|架构|技术方案))",
-    r"(?:愿景层|架构层|技术方案层).{0,8}不存在",
-]
+# 通用 markdown 路径引用（不限定目录；具体层由 --layers 定义）
+RE_MD_PATH = re.compile(r"[\w./-]+\.md")
 
 
 def make_finding(layer, label, issue, severity="error"):
@@ -50,82 +39,72 @@ def make_finding(layer, label, issue, severity="error"):
 
 def find_proposal(change_dir: Path):
     """定位 proposal.md（change 根目录）。"""
-    candidates = [change_dir / "proposal.md"]
-    for c in candidates:
-        if c.is_file():
-            return c
-    return None
+    candidate = change_dir / "proposal.md"
+    return candidate if candidate.is_file() else None
 
 
 def find_repo_root(proposal: Path):
-    """从 proposal 路径反推仓库根：openspec/changes/<name>/proposal.md 的 parents[3]。"""
+    """从 proposal 路径反推仓库根：change 目录向上三级即仓库根。"""
     return proposal.parents[3]
 
 
-def classify_anchor(anchor: str):
-    """按路径特征归类上游层。"""
-    if "roadmap" in anchor.lower():
-        return "vision"
-    if "architecture" in anchor.lower():
-        return "architecture"
-    if "technical" in anchor.lower():
-        return "technical"
-    return None
-
-
 def collect_anchors(text: str, repo_root: Path):
-    """收集 proposal 中引用的、且仓库中真实存在的上游文件锚点。"""
+    """收集 proposal 中引用的、且仓库中真实存在的 markdown 文档锚点。"""
     anchors = []
     seen = set()
-    for m in RE_PATH.finditer(text):
+    for m in RE_MD_PATH.finditer(text):
         p = m.group(0).strip(".,;:，。；：")
-        if "*" in p or "<" in p or ">" in p:
+        if p in seen:
             continue
-        full = repo_root / p
-        if full.is_file() and p not in seen:
+        if (repo_root / p).is_file():
             seen.add(p)
             anchors.append(p)
     return anchors
 
 
-def check_proposal(text: str, repo_root: Path):
-    """逐层检查三层上游锚点 + 缺失层声明。"""
-    anchors = collect_anchors(text, repo_root)
-    anchored_layers = {classify_anchor(a) for a in anchors} - {None}
+def match_layer(anchor: str, patterns):
+    """锚点是否命中某层的落点模式（大小写不敏感子串）。"""
+    low = anchor.lower()
+    return any(bool(p) and p.lower() in low for p in patterns)
 
+
+def check_layers(text: str, anchors, layers):
+    """按抽取的层定义逐层检查引用与缺位声明。"""
     findings = []
-    layers = [
-        ("vision", "愿景层"),
-        ("architecture", "架构层"),
-        ("technical", "技术方案层"),
-    ]
-    for layer, label in layers:
-        if layer in anchored_layers:
-            ref = next(a for a in anchors if classify_anchor(a) == layer)
+    for layer in layers:
+        lid = layer.get("id") or layer.get("label")
+        label = layer.get("label") or lid
+        patterns = layer.get("patterns") or []
+        matched = next((a for a in anchors if match_layer(a, patterns)), None)
+        if matched:
             findings.append(make_finding(
-                layer, label,
-                f"{label}已引用上游锚点「{ref}」",
+                lid, label,
+                f"{label}已引用上游锚点「{matched}」",
                 severity="ok",
             ))
             continue
-        absent_declared = any(re.search(p, text, re.I) for p in ABSENT_PATTERNS)
-        if absent_declared:
+        # 缺位声明：proposal 显式声明该层不存在
+        absent = re.search(
+            rf"{re.escape(label)}[^。\n]{{0,12}}(不存在|缺位|无(?:对应)?)", text
+        )
+        if absent:
             findings.append(make_finding(
-                layer, label,
+                lid, label,
                 f"{label}引用缺失，但 proposal 已显式声明缺位（声明缺位但已说明）",
                 severity="warning",
             ))
         else:
             findings.append(make_finding(
-                layer, label,
+                lid, label,
                 f"{label}引用缺失，且未声明该层不存在——判存在性缺失",
             ))
-    return findings, anchors
+    return findings
 
 
 def main():
     ap = argparse.ArgumentParser(description="L1 上游引用完整性检查（存在性维度）")
     ap.add_argument("change_dir", help="待审计的 openspec change 目录（须含 proposal.md）")
+    ap.add_argument("--layers", help="运行时抽取的层定义 JSON（缺省则只收集锚点）")
     ap.add_argument("--format", choices=["json", "text"], default="json")
     args = ap.parse_args()
 
@@ -141,7 +120,16 @@ def main():
 
     repo_root = find_repo_root(proposal)
     text = proposal.read_text(encoding="utf-8")
-    findings, anchors = check_proposal(text, repo_root)
+    anchors = collect_anchors(text, repo_root)
+
+    layers = None
+    note = None
+    if args.layers:
+        layers = json.loads(Path(args.layers).read_text(encoding="utf-8"))
+    else:
+        note = "未提供层定义（--layers），仅收集锚点，不做层完整性判定"
+
+    findings = check_layers(text, anchors, layers) if layers else []
 
     errors = sum(1 for f in findings if f["severity"] == "error")
     warnings = sum(1 for f in findings if f["severity"] == "warning")
@@ -150,12 +138,15 @@ def main():
         "repo_root": str(repo_root),
         "anchors": anchors,
         "findings": findings,
+        "note": note,
         "summary": {"errors": errors, "warnings": warnings},
     }
 
     if args.format == "text":
         print(f"proposal: {proposal}")
         print(f"锚点: {anchors or '无'}")
+        if note:
+            print(f"提示: {note}")
         print(f"错误 {errors}  警告 {warnings}")
         for f in findings:
             print(f"  [{f['severity']}] {f['layer']}: {f['issue']}")

@@ -51,15 +51,15 @@
 
 ### 3.1 文档使用中文
 
-所有文档（README.md、docs/ 目录、articles/ 目录、API 文档、设计文档等）应使用中文撰写。文档语言的详细规则详见 `./AGENTS-docs.md`。
+所有文档（README.md、docs/ 目录、articles/ 目录、API 文档、设计文档等）应使用中文撰写。
 
 ### 3.2 代码注释使用中文
 
-所有代码注释（行内注释、文档注释、TODO 标记等）应使用中文。注释语言的详细规则详见 `./AGENTS-comments.md`。
+所有代码注释（行内注释、文档注释、TODO 标记等）应使用中文。
 
 ### 3.3 提交信息使用中文
 
-git 提交信息的描述部分应使用中文，格式遵循 Conventional Commits 规范（type 和 scope 保留英文）。
+git 提交信息的描述部分应使用中文，type 和 scope 保留英文；提交信息格式见 `./AGENTS-project.md` §5.1。
 
 ```
 ✅ 正确：feat(auth): 新增用户登录失败重试机制
@@ -83,8 +83,8 @@ def get_user_score(user_id: str) -> float:
     return scores[user_id]
 
 # ❌ 错误：翻译代码标识符
-def 获取用户分数(用户ID: str) -> float:
-    return 分数[用户ID]
+def 获取用户分数(用户 ID: str) -> float:
+    return 分数[用户 ID]
 ```
 
 ## 四、禁止中英文夹杂
@@ -303,6 +303,6 @@ LLM 进入项目后，在声明项目类型的同时应声明应用 AGENTS-langu
 - [ ] **对照参考**：高频词已翻译为中文（参考 §七，按原则扩展）
 - [ ] **首次提及**：重要概念首次出现附英文（文档中）
 
-**最后更新**：2026-07-18
-**版本**：1.1
-**相关文件**：./AGENTS.md（主索引，§一 语言规则）、./AGENTS-comments.md（代码注释）、./AGENTS-docs.md（文档编写）、./AGENTS-openspec.md（提交信息/产物语言）
+**最后更新**：2026-09-12
+**版本**：1.2
+**相关文件**：./AGENTS.md（主索引，§一 语言规则）、./AGENTS-project.md（提交信息格式）

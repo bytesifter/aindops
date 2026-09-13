@@ -2,55 +2,26 @@
 
 ## 一、概述
 
-本规范适用于所有基于 Spring Boot + Spring Cloud + Nacos 的 Java 微服务项目，**所有 Spring Cloud 项目必须同时遵守本规范和 `./AGENTS-java.md`**。本规范聚焦微服务技术栈的编码实践，不涉及基础设施层面（链路追踪、容器编排、CI/CD 等）。
+本规范适用于所有基于 Spring Boot + Spring Cloud + Nacos 的 Java 微服务项目，所有 Spring Cloud 项目必须同时遵守本规范和 `./AGENTS-java.md`。本规范聚焦微服务技术栈的编码实践，不涉及基础设施层面（链路追踪、容器编排、CI/CD 等）。
 
 ## 二、工程结构
 
 ### 2.1 多模块工程结构
 
-对于微服务项目，推荐使用多模块 Gradle 工程：
-
-```text
-spring-cloud-project/
-├── common/                    # 公共模块：DTO、工具类、统一返回体
-│   └── src/main/java/
-├── gateway/                   # 网关服务（如Spring Cloud Gateway）
-│   └── src/main/java/
-├── service-user/              # 用户服务
-│   └── src/main/java/
-├── service-order/             # 订单服务
-│   └── src/main/java/
-├── build.gradle.kts           # 根构建文件
-├── settings.gradle.kts        # 模块声明
-└── gradle.properties
-```
+对于微服务项目，推荐使用多模块 Gradle 工程；默认结构见 `./agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）。
 
 **模块间依赖原则：**
-- `common` 模块可被所有服务模块依赖，但 `common` 自身**禁止**依赖任何服务模块
-- 服务模块之间**禁止**直接依赖，通过 Feign 接口解耦
+- `common` 模块可被所有服务模块依赖，但 `common` 自身[禁止]依赖任何服务模块
+- 服务模块之间[禁止]直接依赖，通过 Feign 接口解耦
 - Feign 接口可抽取为独立 API 模块或放在调用方模块中
 
 ### 2.2 包结构规范
 
-每个服务模块内部，推荐按分层组织：
-
-```text
-com.company.service.order/
-├── controller/          # Controller 层（仅做参数校验和路由转发）
-├── service/             # 应用服务/领域服务
-├── repository/          # 数据访问
-├── model/
-│   ├── dto/             # 数据传输对象（接口入参/出参）
-│   ├── entity/          # 数据实体
-│   └── vo/              # 值对象（业务概念）
-├── config/              # 配置类（@Configuration）
-├── nacos/               # Nacos 配置监听器（可选）
-└── common/              # 该服务私有的常量、异常、工具类
-```
+每个服务模块内部的结构见 `./agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）。
 
 ### 2.3 配置属性规范
 
-**强制使用 @ConfigurationProperties，禁止散落 @Value：**
+[必须] 使用 @ConfigurationProperties，[禁止] 散落 @Value：
 
 ```java
 // ✅ 正确：集中管理配置
@@ -68,10 +39,10 @@ private int maxRetryCount;
 ```
 
 **规则：**
-- 每个领域模块**至少**有一个对应的 `@ConfigurationProperties` 类
-- `prefix` **必须**与模块名一致（如 `order`、`user`、`payment`）
-- 配置类**必须**在启动类或专用配置类上使用 `@EnableConfigurationProperties` 启用
-- 所有配置项**必须**提供合理的默认值
+- [必须] 每个领域模块至少有一个对应的 `@ConfigurationProperties` 类
+- `prefix` [必须]与模块名一致（如 `order`、`user`、`payment`）
+- 配置类[必须]在启动类或专用配置类上使用 `@EnableConfigurationProperties` 启用
+- 所有配置项[必须]提供合理的默认值
 
 ## 三、Nacos 配置管理规范
 
@@ -97,7 +68,7 @@ private int maxRetryCount;
 
 - **命名空间**按环境划分：开发、测试、预发、生产各一个命名空间
 - **Group** 按业务域划分，同一业务域的服务共享同一 Group
-- 敏感配置（数据库密码、密钥）**必须**使用 Nacos 配置加密或独立 namespace 隔离
+- 敏感配置（数据库密码、密钥）[必须]使用 Nacos 配置加密或独立 namespace 隔离
 
 ### 3.3 配置热更新
 
@@ -119,9 +90,9 @@ public class OrderConfigListener {
 ```
 
 **规则：**
-- 需要动态刷新的配置**优先**使用 `@RefreshScope` + `@ConfigurationProperties`
+- [推荐] 需要动态刷新的配置优先使用 `@RefreshScope` + `@ConfigurationProperties`
 - `@NacosConfigListener` 仅用于需要在配置变更时执行额外逻辑的场景
-- 配置变更**必须**兼容旧值格式，避免消费者反序列化失败
+- 配置变更[必须]兼容旧值格式，避免消费者反序列化失败
 
 ## 四、Nacos 服务发现与调用规范
 
@@ -132,9 +103,9 @@ public class OrderConfigListener {
 示例：service-order、service-user、service-payment、gateway
 ```
 
-- 服务名**必须**全小写，单词间用 `-` 分隔
-- 服务名**必须**与 `spring.application.name` 一致
-- 服务名**禁止**包含环境标识（环境通过 Nacos 命名空间区分）
+- 服务名[必须]全小写，单词间用 `-` 分隔
+- 服务名[必须]与 `spring.application.name` 一致
+- 服务名[禁止]包含环境标识（环境通过 Nacos 命名空间区分）
 
 ### 4.2 健康检查配置
 
@@ -144,14 +115,12 @@ spring:
   cloud:
     nacos:
       discovery:
-        health-check-interval: 5000      # 健康检查间隔（毫秒）
-        health-check-timeout: 3000       # 健康检查超时
         metadata:
           version: 1.0                   # 版本号，用于灰度发布
 ```
 
-- **必须**配置 `spring.boot.admin.client` 或 Actuator 健康端点
-- **推荐**自定义健康指示器检查关键依赖（数据库、Redis、Nacos 配置加载状态）
+- [必须]配置 `spring.boot.admin.client` 或 Actuator 健康端点
+- [推荐]自定义健康指示器检查关键依赖（数据库、Redis、Nacos 配置加载状态）
 
 ### 4.3 OpenFeign 声明式调用
 
@@ -189,9 +158,9 @@ public class BadController {
 ```
 
 **规则：**
-- 服务间调用**必须**使用 OpenFeign，**禁止**裸 RestTemplate（无 `@LoadBalanced`）
-- 每个 Feign 接口**必须**配置 `fallback` 或 `fallbackFactory`，提供降级逻辑
-- Feign 接口的返回值**必须**使用统一返回体 `Result<T>`
+- 服务间调用[必须]使用 OpenFeign，[禁止]裸 RestTemplate（无 `@LoadBalanced`）
+- 每个 Feign 接口[必须]配置 `fallback` 或 `fallbackFactory`，提供降级逻辑
+- Feign 接口的返回值[必须]使用统一返回体 `Result<T>`
 
 ## 五、统一异常处理与返回体规范
 
@@ -222,9 +191,9 @@ public class Result<T> {
 ```
 
 **规则：**
-- 所有 Controller 接口**必须**返回 `Result<T>`，**禁止**直接返回实体对象
-- 错误码**必须**有业务含义（200=成功、400=参数错误、500=服务端错误）
-- 错误信息**禁止**暴露堆栈信息或数据库细节
+- 所有 Controller 接口[必须]返回 `Result<T>`，[禁止]直接返回实体对象
+- 错误码[必须]有业务含义（200=成功、400=参数错误、500=服务端错误）
+- 错误信息[禁止]暴露堆栈信息或数据库细节
 
 ### 5.2 统一异常处理
 
@@ -233,8 +202,16 @@ public class Result<T> {
 @Slf4j
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ValidationException.class)
-    public Result<Void> handleValidation(ValidationException e) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public Result<Void> handleValidation(MethodArgumentNotValidException e) {
+        String msg = e.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        return Result.error(400, msg);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public Result<Void> handleConstraint(ConstraintViolationException e) {
         return Result.error(400, e.getMessage());
     }
 
@@ -253,16 +230,16 @@ public class GlobalExceptionHandler {
 ```
 
 **规则：**
-- **必须**只有一个 `@RestControllerAdvice`（全局异常处理类）
-- 业务异常**必须**使用自定义 `BusinessException`，而非直接抛出 `RuntimeException`
-- 未知异常**禁止**暴露原始异常信息给前端
+- [必须]只有一个 `@RestControllerAdvice`（全局异常处理类）
+- 业务异常[必须]使用自定义 `BusinessException`，而非直接抛出 `RuntimeException`
+- 未知异常[禁止]暴露原始异常信息给前端
 
 ## 六、代码质量规范
 
 ### 6.1 Controller 规范
-- Controller **只做**参数校验和路由转发，**禁止**包含业务逻辑
-- Controller 方法签名**必须**使用 DTO 作为入参，**禁止**直接使用 Entity
-- 所有分页查询**必须**使用统一分页参数对象
+- Controller 只做参数校验和路由转发，[禁止]包含业务逻辑
+- Controller 方法签名[必须]使用 DTO 作为入参，[禁止]直接使用 Entity
+- 所有分页查询[必须]使用统一分页参数对象
 
 ### 6.2 DTO/PO/VO 分层使用
 
@@ -270,12 +247,12 @@ public class GlobalExceptionHandler {
 |------|------|------|------|
 | PO（Persistent Object） | `model/entity/` | 数据库映射 | 与表结构一一对应 |
 | DTO（Data Transfer Object） | `model/dto/` | 接口入参/出参 | Controller ↔ Service |
-| VO（Value Object） | `model/vo/` | 业务概念值对象 | 聚合计算结果、组合数据 |
+| VO（View Object） | `model/vo/` | 接口出参视图 | 面向展示的组合数据（与领域层 Value Object 区分） |
 
 **规则：**
-- PO **禁止**直接暴露给 Controller 层（使用 DTO 转换）
-- DTO **必须**包含 `jakarta.validation` 校验注解
-- DTO 到 PO 的转换**必须**使用 MapStruct 或手动转换，**禁止**直接赋值
+- PO [禁止]直接暴露给 Controller 层（使用 DTO 转换）
+- DTO [必须]包含 `jakarta.validation` 校验注解
+- DTO 到 PO 的转换[必须]使用 MapStruct 或手动转换，[禁止]直接赋值
 
 ### 6.3 参数校验
 
@@ -298,26 +275,32 @@ public class CreateOrderDTO {
 public Result<Long> createOrder(@Valid @RequestBody CreateOrderDTO dto) { }
 ```
 
-- **必须**使用 `@Valid` 或 `@Validated` 触发参数校验
-- 校验错误信息**必须**提供有业务含义的描述，而非默认英文提示
+- [必须]使用 `@Valid` 或 `@Validated` 触发参数校验
+- 校验错误信息[必须]提供有业务含义的描述，而非默认英文提示
 
 ## 七、开发实践
 
 ### 7.1 项目初始化
 
 ```bash
-# 初始化 Gradle 多模块项目
-gradle init --type java-application
-
-# build.gradle.kts 中添加 Nacos 依赖
+# Gradle 无原生多模块脚手架：先生成基础工程
+gradle init --type java-application --dsl kotlin
+# 再在 settings.gradle.kts 中 include 各子模块，并为子模块添加 Nacos 依赖
 ```
 
-### 7.2 bootstrap.yml 配置模板
+> 以上命令为 Unix shell（bash）示例；Windows PowerShell 环境需使用等价命令。
+
+### 7.2 配置模板（application.yml + spring.config.import）
+
+Spring Cloud 2021.0.1.0 起推荐用 `spring.config.import` 引入 Nacos 配置；沿用 `bootstrap.yml` 需额外依赖 `spring-cloud-starter-bootstrap`：
 
 ```yaml
 spring:
   application:
     name: service-order
+  config:
+    import:
+      - optional:nacos:service-order.yml
   cloud:
     nacos:
       config:
@@ -329,7 +312,7 @@ spring:
         namespace: ${NACOS_NAMESPACE:dev}
 ```
 
-**参考规范**：Spring Boot 官方文档、Spring Cloud Alibaba 官方文档、Feign 官方文档  
-**版本**：1.0  
-**相关文件**：./AGENTS.md、./AGENTS-java.md  
+**最后更新**：2026-09-12
+**版本**：1.1
+**相关文件**：./AGENTS.md、./AGENTS-java.md
 **参考规范**：Spring Boot 官方文档、Spring Cloud Alibaba 官方文档、Feign 官方文档

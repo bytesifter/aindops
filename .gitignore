@@ -3,7 +3,10 @@
 !README.md
 !AGENTS.md
 !AGENTS-*.md
+!agents-defaults.yaml
 !.githooks/
 !.githooks/**
 !skills/
 !skills/**
+skills/**/__pycache__/
+skills/**/*.pyc

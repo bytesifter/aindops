@@ -1,0 +1,141 @@
+# agents-defaults.yaml —— 规范默认值（可迭代）
+#
+# 规范文件（AGENTS-*.md）通过「默认值见 ./agents-defaults.yaml」引用本文件。
+# 本文件承载会随迭代变化的默认值；规范本身保持稳定。
+# 项目以其自身声明文件（go.mod / pyproject.toml / package.json / build.gradle* 等）为准，
+# 本文件的值为项目未声明时的兜底默认。
+
+toolchain:
+  go: "1.27"
+  java: "25" # LTS
+  typescript: "7.x"
+  python: "3.14"
+  bun: "1.4.x"
+  node: "26.x"
+
+layout:
+  java:
+    base_package: "com.tech"
+    structure: |
+      <base_package>.<project>/
+      ├── interfaces/          # 接口层：Controller、DTO、请求/响应对象
+      │   └── controller/
+      ├── application/         # 应用层：应用服务、任务调度、DTO转换
+      │   └── service/
+      ├── domain/              # 领域层：实体、值对象、聚合根、领域服务、Repository接口
+      │   ├── entity/
+      │   ├── vo/
+      │   ├── aggregate/
+      │   ├── service/
+      │   └── repository/
+      └── infrastructure/      # 基础设施层：Repository实现、消息、持久化、外部集成
+          ├── repository/
+          ├── message/
+          └── config/
+    gradle_project: |
+      java-project/
+      ├── src/main/java/       # Java 源码
+      ├── src/main/resources/  # 资源文件
+      ├── src/test/java/       # 测试代码
+      ├── src/test/resources/  # 测试资源
+      ├── build.gradle(.kts)   # Gradle 构建文件
+      ├── settings.gradle(.kts)
+      ├── gradlew / gradlew.bat
+      └── README.md
+    spring_cloud: |
+      spring-cloud-project/            # Gradle 多模块
+      ├── common/                      # 公共模块：DTO、工具、统一返回体
+      ├── gateway/                     # 网关服务
+      ├── service-<name>/              # 各微服务模块
+      │   └── src/main/java/<base>/<svc>/
+      │       ├── controller/          # 仅参数校验与路由转发
+      │       ├── service/             # 应用服务/领域服务
+      │       ├── repository/          # 数据访问
+      │       ├── model/{dto,entity,vo}/
+      │       ├── config/              # @Configuration
+      │       └── common/              # 服务私有的常量、异常、工具类
+      ├── settings.gradle.kts          # 模块声明
+      └── build.gradle.kts
+  go:
+    structure: |
+      go-project/
+      ├── cmd/<app>/main.go    # 可执行程序入口（每程序一子目录）
+      ├── internal/            # 私有包（外部不可导入）：handler/service/repository
+      ├── pkg/                 # 公开可复用包
+      ├── api/                 # API 定义（protobuf / OpenAPI）
+      ├── configs/             # 配置文件
+      ├── scripts/             # 构建/部署脚本
+      ├── go.mod / go.sum
+      └── Makefile             # （可选）
+  typescript:
+    structure: |
+      project/
+      ├── src/                 # .ts 源码；可扁平或按功能组织子目录
+      ├── tests/
+      ├── package.json
+      ├── tsconfig.json
+      ├── eslint.config.js
+      └── bun.lock
+  typescript-vue:
+    structure: |
+      src/
+      ├── <feature>/           # 功能自治：页面、组件、composable、store 同居
+      │   ├── *.vue            # 页面/组件（PascalCase）
+      │   ├── use-<name>.ts    # composable（文件名 kebab-case）
+      │   └── <name>-store.ts  # Pinia store（kebab-case）
+      ├── shared/              # 纯公共：UI 组件、工具
+      │   ├── components/
+      │   ├── composables/
+      │   └── types/
+      ├── App.vue
+      └── main.ts
+  python:
+    structure: |
+      project/
+      ├── src/<package_name>/  # src-layout：与 pyproject 项目名一致，含 __init__.py
+      ├── tests/
+      ├── scripts/
+      ├── docs/
+      ├── pyproject.toml       # 包发现 where=["src"]
+      └── uv.lock
+      # 禁止 flat-layout（代码直接放项目根目录）
+  docs: |
+    # 链相关目录（roadmap.md / architecture/ / technical/）为强制落点，权威见 AGENTS-project.md §6.3，非可覆盖默认
+    docs/                  # 技术文档
+    ├── getting-started/   # 安装和快速上手（installation.md, quick-start.md）
+    ├── roadmap.md         # 愿景/路线图
+    ├── architecture/      # 架构文档（类型枚举见 AGENTS-docs.md §1.2）
+    ├── technical/         # 技术方案
+    ├── user-guide/        # 核心概念、教程、最佳实践
+    ├── api-reference/     # API 接口文档
+    ├── developer-guide/   # 开发贡献/本地开发
+    └── assets/            # 图片等静态资源
+    articles/              # 宣传文章
+    ├── assets/            # 文章配图等静态资源
+    └── *.md               # 文章文件（kebab-case 命名）
+  notebook: |
+    notebook/
+    ├── <topic>/           # 按主题分类，一层子目录
+    │   ├── note-1.md      # 笔记平铺，不嵌套
+    │   └── note-2.md
+    ├── articles/          # 正式文章
+    │   ├── drafts/        # 草稿
+    │   └── published/     # 已发布
+    ├── temp/              # 临时文件（草稿、摘录、待整理）
+    ├── README.md          # 目录索引
+    └── openspec/          # 变更记录
+  monorepo: |
+    monorepo-root/
+    ├── services/          # Java 微服务
+    │   ├── user-svc/
+    │   ├── order-svc/
+    │   └── payment-svc/
+    ├── apps/              # 前端/CLI 应用
+    │   ├── web/           # TypeScript + Vue
+    │   └── cli/           # Go CLI 工具
+    ├── workers/           # Python 数据处理
+    │   └── analytics/
+    ├── packages/          # 共享库
+    │   ├── shared-types/  # TS 共享类型
+    │   └── common-utils/  # Java 公共工具
+    └── docs/              # 项目文档

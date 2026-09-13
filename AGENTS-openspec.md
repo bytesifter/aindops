@@ -2,44 +2,38 @@
 
 ## 一、tasks.md 组织规则
 
-每个 OpenSpec 变更的 tasks.md **必须**以功能点为单位，按 TDD 循环顺序排列任务（TDD 详细规则见 `./AGENTS-project.md` §6.1）：
-
-| 任务模式 | 说明 | 示例 |
-|---------|------|------|
-| `编写测试` -> `实现代码` | 同一功能点的测试先于实现 | 登录编写测试 -> 登录实现代码 |
-| 测试直接写入 `tests/` | 测试是持久资产，不经过临时目录 | `tests/user-auth.test.ts` |
-| 无需改动归类 | 三类任务（代码实现/测试编写/文档更新）通过任务文本关键词自动归类 | `实现`->代码实现、`测试`->测试编写、`文档`->文档更新 |
+tasks.md 组织规则（功能点配对、测试落位、三类任务归类）见 `./AGENTS-project.md` §6.1。
 
 ## 二、Skill 协作规范
 
-以下钩子点定义了各 openspec skill 阶段必须执行的检查动作。执行 openspec skill 时，必须在对应阶段完成检查。
+以下钩子点定义各 openspec skill 阶段必须执行的检查。执行 openspec skill 时必须在对应阶段完成检查；检查所依据的规则正文见「依据」列所指文件，本节不复述。
 
 ### openspec-propose 阶段
 
-| 触发时机 | 检查动作 | 失败处理 |
-|----------|----------|----------|
-| tasks.md 创建完成后 | 验证 tasks.md 按"编写测试->实现代码"功能点配对排列 | 提示用户改用功能点配对结构 |
-| tasks.md 创建完成后 | 文档影响分析：分析 proposal/design 变更范围，对照映射表（见 `./AGENTS-docs.md` 变更-文档映射章节）判断是否影响文档。命中则生成精确到文件+章节的具体文档任务；未命中则要求 tasks.md 写入豁免声明 `> 本文档变更无需更新：[原因]` | 补充文档任务或豁免声明后重试 |
-| tasks.md 创建完成后 | 验证 tasks.md 通过关键词可归出三类任务（代码实现/测试编写/文档更新）各至少一项 | 自动补充缺失任务后告知用户 |
-| tasks.md 创建完成后 | 校验程序项目 `openspec/config.yaml` 的 `context` 含目录结构描述 | 阻止 propose 完成，提示补充目录结构到 context |
-| tasks.md 创建完成后 | 上游引用完整性：proposal 的 Why/Impact 引用三层上游——① 愿景/路线图（docs/roadmap.md + 任务 ID）；② 架构文档（docs/architecture/ 对应章节）；③ 技术方案（docs/technical/<topic>/，升级类必须）。缺失层须显式标注该层不存在 | 提示补充上游引用或标注缺失层后重试 |
+| 触发时机 | 检查 | 依据 |
+|----------|------|------|
+| tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | `./AGENTS-project.md` §6.1 |
+| tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./AGENTS-docs.md` §三 |
+| tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | `./AGENTS-project.md` §6.1 |
+| tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./AGENTS-openspec.md` §3.1 |
+| tasks.md 创建后 | 上游引用完整性（愿景/架构/技术方案，缺层显式标注） | `./AGENTS-project.md` §6.3 |
 
 ### openspec-apply-change 阶段
 
-| 触发时机 | 检查动作 | 失败处理 |
-|----------|----------|----------|
-| 开始实施前 | 读取 tasks.md，通过关键词统计三类任务（含"实现"->代码实现、含"测试"->测试编写、含"文档"->文档更新），验证每类至少 1 项 | 提示用户补充缺失类别后重试 |
-| 所有任务完成后 | 按关键词分类统计已勾选任务，确认三类各有至少一项已标记完成 | 报告缺失的类别，暂停归档流程 |
-| 每项"实现代码"任务完成后 | 立即运行对应测试文件，确认新增测试通过 | 排查并解决失败问题后继续 |
+| 触发时机 | 检查 | 依据 |
+|----------|------|------|
+| 开始实施前 | 三类任务各至少一项 | `./AGENTS-project.md` §6.1 |
+| 每项「实现代码」完成后 | 运行对应测试并确认新增测试通过 | `./AGENTS-project.md` §6.2 |
+| 所有任务完成后 | 三类已勾选任务各有至少一项 | `./AGENTS-project.md` §6.1 |
 
 ### openspec-archive-change 阶段
 
-| 触发时机 | 检查动作 | 失败处理 |
-|----------|----------|----------|
-| 归档操作前 | 最终确认 tasks.md 中所有三类任务均已勾选完成 | 阻止归档，提示先完成缺失任务 |
-| 归档操作前 | 文档差异验证：若 tasks.md 包含文档任务（非豁免），执行 `git diff --name-only` 确认文档文件出现在差异中；若有豁免声明则确认声明仍有效 | 阻止归档，列出缺失文件 |
-| 归档操作前 | 确认 `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | 阻止归档，提示先更新 context |
-| 归档操作前 | 确认 `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | 阻止归档，提示先更新 config.yaml |
+| 触发时机 | 检查 | 依据 |
+|----------|------|------|
+| 归档前 | 三类任务均已勾选完成 | `./AGENTS-project.md` §6.1 |
+| 归档前 | 文档差异验证，或确认豁免声明仍有效 | `./AGENTS-docs.md` §三 |
+| 归档前 | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | `./AGENTS-project.md` §6.2 |
+| 归档前 | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | `./AGENTS-project.md` §6.2 |
 
 ## 三、项目配置要求与模板
 
@@ -47,7 +41,7 @@
 
 ### 3.1 必须配置
 
-每个程序项目的 `openspec/config.yaml` **必须**包含 `context`，且 `context` **必须**含目录结构描述（顶层目录职责、放置规则、禁止区）。
+每个程序项目的 `openspec/config.yaml` [必须]包含 `context`，且 `context` [必须]含目录结构描述（顶层目录职责、放置规则、禁止区）。
 
 ### 3.2 config.yaml 模板
 
@@ -74,28 +68,12 @@ operations:
 
 ### 3.3 遗留 project.md 迁移
 
-已存在 `openspec/project.md` 的项目：将其有用内容迁至 `openspec/config.yaml` 的 `context` 后删除该文件。openspec v1.7 已将 `openspec/project.md` 标记为遗留文件，明确推荐迁移至 `context`（「在每次 openspec 请求时注入，比旧 project.md 方式更可靠」）。
+已存在 `openspec/project.md` 的项目：将其有用内容迁至 `openspec/config.yaml` 的 `context` 后删除该文件。openspec 已将 `project.md` 视为遗留，推荐迁移至 `context`（`context` 会在每次请求时注入，比旧 `project.md` 方式更可靠）。
 
 ## 四、工具用法
 
-OpenSpec 工具详细用法见 openspec 自带 skills：
+OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspec --help` 为准；本仓库不固化具体 skill 名与子命令（随工具版本变化）。
 
-- `openspec list --json`：查看所有变更
-- `openspec status --change "<name>" --json`：查看变更状态
-- `openspec instructions <artifact-id> --change "<name>" --json`：获取 artifact 构建指令
-
-openspec skills 位于 `.opencode/skills/openspec-*/`：
-
-| Skill | 用途 |
-|-------|------|
-| openspec-new-change | 新建变更 |
-| openspec-propose | 生成提案 |
-| openspec-continue-change | 继续变更 |
-| openspec-apply-change | 实施变更 |
-| openspec-verify-change | 验证变更 |
-| openspec-archive-change | 归档变更 |
-| openspec-explore | 探索模式 |
-
-**最后更新**：2026-08-30
-**版本**：2.3
+**最后更新**：2026-09-12
+**版本**：2.4
 **相关文件**：./AGENTS.md（主索引）、./AGENTS-project.md（TDD、质量门禁）、./AGENTS-docs.md（变更-文档映射）

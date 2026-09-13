@@ -24,10 +24,12 @@ metadata:
 
 | 源 | 抽取内容 | 定位依据 |
 |----|---------|---------|
-| ① openspec | `openspec/config.yaml` 的 `context` 目录结构（第一声明源）+ change 产物声明 | AGENTS-openspec.md §三 |
-| ② 规范 | 适用语言规范（AGENTS-<lang>.md）的命名/格式化/注释/常量规则 | 对应 AGENTS-<lang>.md |
-| ③ 架构 | `docs/architecture/` 的模块划分/技术选型/数据模型/部署/安全/集成声明 | AGENTS-docs.md §1.2 |
-| ④ 技术方案 | `docs/technical/<topic>/` 的包名规范/实现决策 | AGENTS-docs.md §1.7 |
+| ① openspec | `openspec/config.yaml` 的 `context` 目录结构（第一声明源）+ change 产物声明 | openspec 标准位置 |
+| ② 规范 | 适用语言规范的命名/格式化/注释/常量规则 | 运行时经项目根 `AGENTS.md` 定位的适用规范 |
+| ③ 架构 | 模块划分/技术选型/数据模型/部署/安全/集成声明 | 运行时经规范定位的架构类文档 |
+| ④ 技术方案 | 包名规范/实现决策 | 运行时经规范定位的技术方案类文档 |
+
+**各声明源的具体文件与路径在运行时经项目根 `AGENTS.md` 定位规范后确定，skill 不写死任何声明类型或路径。**
 
 每条抽取必引「声明源文件+位置」，供人工覆核。源缺失按「该层不存在」缺位处理，不误报存在性缺失。
 

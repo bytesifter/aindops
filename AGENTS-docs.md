@@ -1,6 +1,6 @@
 # AGENTS-docs.md 项目文档编写规范
 
-> 本规范归属于**程序项目层**，仅程序项目加载。配置项目和文档项目不加载本规范。
+> 本规范归属于**程序项目层**（层归属与加载条件见 `./AGENTS.md` §二）；仅程序项目加载。
 
 ## 一、规范
 
@@ -25,23 +25,9 @@
 
 **[必须] 文档目录结构（docs/ 与 getting-started/ 无条件必建；其余子目录按文档类型有无决定）：**
 
-```
-docs/                  # 技术文档
-├── getting-started/   # 安装和快速上手（installation.md, quick-start.md）[必须]
-├── roadmap.md         # 愿景/路线图（有升级迭代则必须）
-├── architecture/      # 架构文档（有升级迭代则必须；类型枚举见下）
-├── technical/         # 技术方案（有升级迭代则必须）
-├── user-guide/        # 核心概念、教程、最佳实践（有用户文档则必须）
-├── api-reference/     # API 接口文档（有对外 API 则必须）
-├── developer-guide/   # 开发贡献/本地开发（有开发贡献文档则必须）
-└── assets/            # 图片等静态资源（有图片资源则必须）
+各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./AGENTS-project.md` §6.3。完整布局见 `./agents-defaults.yaml` 的 `layout.docs`。
 
-articles/              # 宣传文章（有宣传文章则必须）
-├── assets/            # 文章配图等静态资源
-└── *.md               # 文章文件（kebab-case 命名）
-```
-
-**架构文档类型枚举**（`docs/architecture/` 内的文档 SHALL 采用以下枚举类型）：
+**架构文档类型枚举**（`docs/architecture/` 内的文档 [必须] 采用以下枚举类型）：
 
 | 类别 | 必备/可选 | 覆盖内容 |
 |------|----------|---------|
@@ -56,7 +42,7 @@ articles/              # 宣传文章（有宣传文章则必须）
 - **枚举外类型不属架构**（如接口契约类文档不是架构文档）
 - 前端架构归入应用架构、领域架构归入业务架构，不单列
 
-**未定义文档类型规则**：文档类型 SHALL 有规范落点/枚举归属；出现规范未定义的文档类型时，审计标注「需人工确认归属（归档/迁移/新增类型）」——规范定义的文档体系理论上不应存在未定义类型。
+**未定义文档类型规则**：文档类型 [必须] 有规范落点/枚举归属；出现规范未定义的文档类型时，审计标注「需人工确认归属（归档/迁移/新增类型）」——规范定义的文档体系理论上不应存在未定义类型。
 
 ### 1.3 文档类型定位
 
@@ -77,15 +63,12 @@ articles/              # 宣传文章（有宣传文章则必须）
 - [必须] 代码块必须标注语言类型
 - [推荐] 列表符号统一使用 `-`
 - [推荐] 表格展示结构化数据，引用块突出重要信息
-- [参考] 用 Mermaid 绘制流程图、时序图
+- [推荐] 用 Mermaid 绘制流程图、时序图
 
 ### 1.5 语言规范
 
-- [必须] 所有文档（README.md、docs/ 目录、articles/ 目录、API 文档、设计文档等）统一使用**中文**撰写
-- [必须] 代码注释使用中文，注释规范详见 `./AGENTS-comments.md`
-- [参考] 技术专有名词（如 REST API、JSON、SSE、HTTP 等）和代码标识符（变量名、函数名、类名）可保留英文原样
-- [参考] 中英文混排时，中英文之间建议保留一个空格以提高可读性
-- [必须] 完整语言规则（对话、翻译对照表、保留清单、首次提及约定等）详见 `./AGENTS-language.md`
+- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./AGENTS-language.md`
+- [必须] 代码注释格式见 `./AGENTS-comments.md`
 
 ### 1.6 职责边界
 
@@ -93,16 +76,15 @@ articles/              # 宣传文章（有宣传文章则必须）
 
 ### 1.7 技术方案落点
 
-技术方案文档存放在 `docs/technical/<topic>/`，是细化链（愿景→架构→技术方案→openspec change→代码）上 openspec change 的直接上游设计边界：
+技术方案文档存放在 `docs/technical/<topic>/`：
 
 | 文件 | 要求 |
 |------|------|
 | `docs/technical/<topic>/README.md` | 方案总览（含决策摘要） |
 | `docs/technical/<topic>/<detail>.md` | 复杂方案按需拆篇，保持单一主题 |
 
-- 每篇**必须**引用其上游架构文档章节
-- **升级类 change 必须有**对应技术方案文档；常规修正（bugfix 等）允许显式标注「该层不存在」
-- 技术方案由升级迭代从愿景逐层向下细化时产出，**不得以 change 的 design.md 临时充当**
+- 每篇[必须]引用其上游架构文档章节
+- 技术方案在细化链中的位置、升级类强制要求、上游确认流程见 `./AGENTS-project.md` §6.3
 
 ## 二、LLM 工作流指南
 
@@ -173,7 +155,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-08-30
-**版本**：2.4
+**最后更新**：2026-09-12
+**版本**：2.6
 **适用范围**：程序项目文档编写和维护
 **参考规范**：./AGENTS.md（总规范）、./AGENTS-project.md（通用开发规范）

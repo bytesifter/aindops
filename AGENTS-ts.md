@@ -2,27 +2,13 @@
 
 ## 一、TypeScript 项目规范概述
 
-本规范适用于所有 TypeScript 项目开发，**所有 TypeScript 项目必须严格遵守**，适用于人工开发及 AI 辅助开发全流程。
+本规范适用于所有 TypeScript 项目开发，所有 TypeScript 项目必须严格遵守，适用于人工开发及 AI 辅助开发全流程。
 
 ## 二、项目结构与命名
 
 ### 2.1 项目结构规范
 
-**布局标准：** 所有 TypeScript 项目统一使用 `src/` 作为源代码目录，`src/` 下直接放置 `.ts` 源文件（扁平模块结构），无需嵌套包目录。
-
-```text
-project/
-├── src/                # TypeScript 源码目录（.ts 文件）
-│   ├── main.ts         # 入口文件
-│   ├── utils.ts        # 工具模块
-│   └── api.ts          # API 模块
-├── tests/              # 测试目录
-├── package.json
-├── tsconfig.json
-├── eslint.config.js
-├── .prettierrc
-└── bun.lock
-```
+**布局默认：** 默认结构见 `./agents-defaults.yaml` 的 `layout.typescript`（`structure`）。默认扁平放置 `.ts` 文件，也可按功能组织子目录；框架专项规范可按框架特征组织（见 `./AGENTS-ts-vue.md`）。
 
 - **src/**：TypeScript 源码目录，所有 `.ts` 文件直接放在此目录或按功能子目录组织
 - **tests/**：测试目录，文件命名 `*.test.ts` 或 `*.spec.ts`
@@ -54,12 +40,11 @@ project/
 ## 三、代码风格与类型系统
 
 ### 3.1 语言版本
-- 项目**必须**使用 TypeScript 5.0 及以上版本
-- `package.json` 中 `devDependencies` **必须**包含 `typescript` 且版本 `>=5.0`
+- 语言版本默认见 `./agents-defaults.yaml`，以项目 `package.json` 中 `typescript` 声明为准
 
 ### 3.2 类型安全（strict 模式强制）
 
-`tsconfig.json` **必须**开启严格模式：
+`tsconfig.json` [必须]开启严格模式：
 
 ```json
 {
@@ -75,14 +60,14 @@ project/
 ```
 
 - **strict: true**：启用所有严格类型检查选项
-- **禁止**使用 `any` 类型，必要时使用 `unknown` 替代
-- **禁止**使用 `@ts-ignore` 或 `@ts-expect-error`（除非有明确理由并注释说明）
-- **推荐**使用 `as const` 确保字面量类型推断
-- **推荐**使用 ` satisfies ` 操作符进行类型推导验证
+- [禁止]使用 `any` 类型，必要时使用 `unknown` 替代
+- [禁止]使用 `@ts-ignore` 或 `@ts-expect-error`（除非有明确理由并注释说明）
+- [推荐]使用 `as const` 确保字面量类型推断
+- [推荐]使用 `satisfies` 操作符进行类型推导验证
 
 ### 3.3 模块系统（ESM 强制）
 
-所有 TypeScript 项目**必须**使用 ES Module 系统：
+所有 TypeScript 项目[必须]使用 ES Module 系统：
 
 ```json
 // package.json
@@ -91,9 +76,9 @@ project/
 }
 ```
 
-- **必须**使用 `import` / `export` 语法
-- **禁止**使用 CommonJS：`require()`、`module.exports`
-- **禁止**在 `.ts` 文件中使用 `.js` 扩展名导入（Bun 原生支持无扩展名导入）
+- [必须]使用 `import` / `export` 语法
+- [禁止]使用 CommonJS：`require()`、`module.exports`
+- [禁止]在 `.ts` 文件中使用 `.js` 扩展名导入（Bun 原生支持无扩展名导入）
 
 ### 3.4 代码规范
 - 使用 ESLint + `@typescript-eslint` 严格规则集进行代码检查
@@ -125,18 +110,16 @@ project/
 }
 ```
 
-- **推荐**：`import { getUser } from '@/api/user'`
-- **不推荐**：`import { getUser } from '../../api/user'`
-- **禁止**：使用三层以上相对路径（`../../../`）
+- [推荐]：`import { getUser } from '@/api/user'`
+- 不推荐：`import { getUser } from '../../api/user'`
+- [禁止]：使用三层以上相对路径（`../../../`）
 
 ### 3.6 函数与组件设计
-- 保持函数简短，单一职责原则
 - 函数参数超过 3 个时使用 options 对象模式
-- 使用有意义的变量和函数名
-- 删除未使用的导入和代码
+- 通用代码规范（命名、复杂度、死代码等）见 `./AGENTS-code.md`
 
 ### 3.7 类型与接口定义
-- **优先使用 `interface`** 定义对象类型（更好的类型检查和错误提示）
+- [推荐] 优先使用 `interface` 定义对象类型（更好的类型检查和错误提示）
 - **使用 `type`** 定义联合类型、交叉类型、工具类型
 - 导出类型时使用 `export type` 确保编译时被擦除
 
@@ -153,14 +136,12 @@ export type UserWithRole = User & { role: string };
 ```
 
 ### 3.8 常量与魔术数字
-- 模块级别常量使用 `UPPER_SNAKE_CASE` 命名
-- 所有非 0/1/-1 的数字字面量**必须**定义为常量
-- 业务魔术数字（如超时时间、重试次数、分页大小）**必须**有注释说明含义
+- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./AGENTS-code.md`
 
 ### 3.9 测试覆盖率
-- 单元测试覆盖率**必须**达到 80% 以上
-- 新增功能模块对应测试覆盖率 ≥80%，修改区域同标准
-- **必须**使用 `bun test` 运行测试
+- 默认使用 `bun test` 运行测试（覆盖 `.ts` / `.tsx` 逻辑）
+- 框架组件测试（如 `.vue` SFC）由框架专项规范规定方案（`bun test` 不直接编译 SFC）
+- 通用测试要求见 `./AGENTS-code.md`
 
 ### 3.10 文档注释（JSDoc）
 
@@ -217,17 +198,19 @@ export function getUserName(user: User): string {
 
 ### 4.1 统一使用 Bun
 
-所有 TypeScript 项目**必须**使用 Bun 作为运行时和包管理器，**禁止使用 npm、pnpm、yarn**。
+所有 TypeScript 项目[必须]使用 Bun 作为运行时和包管理器，[禁止] 使用 npm、pnpm、yarn。
 
 ### 4.2 命令规范
 
 | 操作 | 正确命令（使用 Bun） | 错误命令（禁止使用） |
 |------|---------------------|-------------------|
-| 安装依赖 | `bun install` | `npm install`、`pnpm install` |
+| 初始化项目 | `bun init` | `npm init` |
+| 安装依赖 | `bun install` | `npm install`、`pnpm install`、`yarn` |
 | 添加包 | `bun add express` | `npm install express` |
 | 添加开发依赖 | `bun add -d typescript` | `npm install -D typescript` |
+| 移除依赖 | `bun remove <pkg>` | `npm uninstall <pkg>` |
 | 运行 TypeScript | `bun run index.ts` | `tsc && node index.js` |
-| 运行测试 | `bun test` | `jest`、`vitest`、`mocha` |
+| 运行测试 | `bun test` | `jest`、`mocha`（框架组件测试见框架专项） |
 | 构建/打包 | `bun build ./src/main.ts` | `webpack`、`rollup` |
 | 运行脚本 | `bun run <script>` | `npm run <script>` |
 | 类型检查 | `bunx tsc --noEmit` | 不检查类型直接运行 |
@@ -251,18 +234,6 @@ export function getUserName(user: User): string {
 - `eslint` + `@typescript-eslint`（代码检查）
 - `prettier`（代码格式化）
 
-### 4.6 命令对比表
-
-| 操作 | Bun 命令 | 禁止使用的命令 |
-|------|---------|---------------|
-| 初始化项目 | `bun init` | `npm init` |
-| 安装依赖 | `bun install` | `npm install`、`pnpm install`、`yarn` |
-| 添加依赖 | `bun add <pkg>` | `npm install <pkg>` |
-| 移除依赖 | `bun remove <pkg>` | `npm uninstall <pkg>` |
-| 运行脚本 | `bun run dev` | `npm run dev` |
-| 运行测试 | `bun test` | `npx jest` |
-| 类型检查 | `bunx tsc --noEmit` | `npx tsc` |
-
 ## 五、开发实践与示例
 
 ### 5.1 新项目初始化
@@ -280,6 +251,8 @@ bun add express
 bun add -d @types/express
 ```
 
+> 以上命令为 Unix shell（bash）示例；Windows PowerShell 环境需使用等价命令。
+
 ### 5.2 目录结构初始化命令
 
 ```bash
@@ -292,6 +265,8 @@ const greeting: string = 'Hello, TypeScript!';
 console.log(greeting);
 EOF
 ```
+
+> 以上命令为 Unix shell（bash）示例；Windows PowerShell 环境需使用等价命令。
 
 ### 5.3 常用脚本配置
 
@@ -317,7 +292,7 @@ EOF
 4. **代码质量**：配置 ESLint + Prettier，提交前检查
 5. **持续类型检查**：在 CI 中运行 `bunx tsc --noEmit` 确保无类型错误
 
-**参考规范**：TypeScript 官方规范、Bun 官方文档、ESLint + @typescript-eslint 规则集
-**版本**：1.0
+**最后更新**：2026-09-12
+**版本**：1.1
 **相关文件**：./AGENTS.md（主索引）、./AGENTS-ts-vue.md（Vue 框架规范）
 **参考规范**：TypeScript 官方规范、Bun 官方文档、ESLint + @typescript-eslint 规则集
