@@ -1,31 +1,16 @@
 # MyAgents.md — 团队规范中心
 
-本仓库统一托管团队使用的 `AGENTS*.md` 规范文件，供所有项目拉取和引用。
+本仓库统一托管团队使用的 `AGENTS*.md` 规范文件与配套技能（`skills/`），供所有项目拉取和引用。
 
-## 仓库约束
+## 仓库内容
 
-本仓库 **只接受以下文件**：
-
-- `AGENTS.md` — 规范索引
+- `AGENTS.md` — 规范体系路由表（层归属与加载的唯一权威源）
 - `AGENTS-*.md` — 各技术栈/领域专项规范
-- `README.md` — 本文件
-- `.gitignore` — 白名单规则
-- `.githooks/` — 客户端 hook
-
-其他任何文件均不允许提交。
-
-## 首次使用配置
-
-克隆后执行以下命令启用 pre-commit hook：
-
-```bash
-git config core.hooksPath .githooks
-```
-
-此后每次 `git commit` 会自动检查提交的文件是否符合白名单。
+- `agents-defaults.yaml` — 可迭代默认值
+- `skills/` — 配套审计/校验技能（audit-norms、validate-article 等）
+- `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）
 
 ## 协作约定
 
-- `git commit --no-verify` 可跳过 hook 检查，请仅在你清楚后果时使用
-- 有意绕过 hook 提交非白名单文件视为 **故意违规**
-- 如需增加新的白名单条目，请先更新 `.gitignore` 和 `.githooks/pre-commit` 中的 `ALLOWED_PATTERNS`
+- 规范文件遵循 `AGENTS.md` §二 的层归属与加载规则；修改 `AGENTS-*.md` 前对照既有规范体例，规范质量由 `audit-norms` 等 AI 审计技能按需校验。
+- 工具依赖目录（`.opencode/`、`node_modules/`）与敏感文件（`.env*`、`*.pem`、`*.key` 等）不入版本库，见 `.gitignore`。

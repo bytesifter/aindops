@@ -1,12 +1,22 @@
-*
-!.gitignore
-!README.md
-!AGENTS.md
-!AGENTS-*.md
-!agents-defaults.yaml
-!.githooks/
-!.githooks/**
-!skills/
-!skills/**
-skills/**/__pycache__/
-skills/**/*.pyc
+# opencode 配置与依赖（工具依赖，不进版本库）
+.opencode/
+node_modules/
+
+# 敏感文件（防密钥/凭据误提交）
+.env
+.env.*
+*.pem
+*.key
+credentials*
+
+# Python 缓存（skills/ 含 Python 代码）
+__pycache__/
+*.pyc
+
+# 临时与日志
+temp/
+*.log
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
