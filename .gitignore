@@ -1,5 +1,4 @@
 # opencode 配置与依赖（工具依赖，不进版本库）
-.opencode/
 node_modules/
 
 # 敏感文件（防密钥/凭据误提交）
