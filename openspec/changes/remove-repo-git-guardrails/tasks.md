@@ -18,4 +18,4 @@
 ## 4. 清理过期示例与收尾验证
 
 - [x] 4.1 移除 `AGENTS-project.md` 工具依赖示例中的 `.githooks/` 提及，验证该文件不再出现 `.githooks`
-- [ ] 4.2 提交验证：`git add` 一个合规新增文件（如文档）并 `git commit`，确认不再被白名单 hook 拒绝（删除 `.githooks` 后无 hook 拦截），验证提交成功
+- [x] 4.2 提交验证：`git add` 一个合规新增文件（如文档）并 `git commit`，确认不再被白名单 hook 拒绝（删除 `.githooks` 后无 hook 拦截），验证提交成功

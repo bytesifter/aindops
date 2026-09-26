@@ -9,6 +9,7 @@
 - `agents-defaults.yaml` — 可迭代默认值
 - `skills/` — 配套审计/校验技能（audit-norms、validate-article 等）
 - `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）
+- `docs/` — 团队愿景与流程文档（如产研流程愿景）
 
 ## 协作约定
 

@@ -16,11 +16,13 @@
 
 ### New Capabilities
 
-- `process-vision`: 团队级 AI-native 产研流程愿景文档的契约——愿景文档 SHALL 确立的内容（定位、两张地图、核心命题、角色分工、范围边界、成熟度演进、治理约定）与约束（去项目化、与产品路线图分开演进）。
+无。
 
 ### Modified Capabilities
 
 无。
+
+> 本 change 为团队级愿景文档变更（文档/规范层，非 skill 行为契约）。按 `AGENTS.md` §六.9（规范内容变更走 `skip_specs`，`openspec/specs` 仅保留 skill 行为契约）在 `.openspec.yaml` 声明 `skip_specs: true`，不建行为 spec。
 
 ## Impact
 
