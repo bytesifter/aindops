@@ -12,6 +12,23 @@
 - `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）
 - `docs/` — 团队愿景与流程文档（如产研流程愿景）
 
+## 快速开始（把 AndOps 部署到你的项目）
+
+```bash
+# 1. 安装 CLI（开发模式）
+cd <本仓库>/cli && npm link
+
+# 2. 到目标项目执行
+cd <你的项目>
+and install --repo D:/code/myagents.md
+# 生成 AGENTS.md 指针、部署 and-* 命令、配置 skills 数组
+
+# 3. 更新
+and update
+```
+
+详见 `cli/README.md`（安装、使用、模板自定义、注意事项）。
+
 ## 协作约定
 
 - 规范文件遵循 `AGENTS.md` §二 的层归属与加载规则；修改 `AGENTS-*.md` 前对照既有规范体例，规范质量由 `and-norm-audit` 等 AI 审计技能按需校验。
