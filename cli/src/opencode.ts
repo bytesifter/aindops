@@ -74,6 +74,9 @@ export async function copyAgentsMd(opts: DeployOptions): Promise<string> {
   const content = template
     .replaceAll("{{PROJECT_NAME}}", projectName)
     .replaceAll("{{ANDOPS_REPO}}", repoPath);
+  // 写操作确认门禁：无 --yes 时请求确认
+  const ok = await confirm(`将在 ${dst} 生成 AndOps 指针，确认？`, opts.yes);
+  if (!ok) return `AGENTS.md：未确认，跳过生成`;
   await fs.mkdir(opts.targetDir, { recursive: true });
   await fs.writeFile(dst, content, "utf8");
   return `AGENTS.md：已生成指针 ${dst}（指向 ${repoPath}/AGENTS.md）`;
@@ -105,6 +108,40 @@ export async function deployCommands(opts: DeployOptions): Promise<string[]> {
 
 // ---- skills 数组配置 ----
 
+/** 写后验证：确认 skills 字段仍存在且数组闭合（轻量，避免 JSONC 注释/URL 干扰） */
+async function isValidJsonc(file: string): Promise<boolean> {
+  try {
+    const raw = await fs.readFile(file, "utf8");
+    // 验证 skills 数组结构：存在且数组闭合（不整体解析，避免 // 在 URL 中被误剥）
+    const skillsRe = /"skills"\s*:\s*\[[\s\S]*?\]/;
+    if (!skillsRe.test(raw)) return false;
+    // 简单括号平衡检查：确保大括号/方括号配对（防明显损坏）
+    let depth = 0;
+    for (const ch of raw) {
+      if (ch === "{" || ch === "[") depth++;
+      else if (ch === "}" || ch === "]") depth--;
+      if (depth < 0) return false;
+    }
+    return depth === 0;
+  } catch {
+    return false;
+  }
+}
+
+/** 写配置（含确认门禁 + 写后验证回滚）：conflict 为 null 表示追加场景，确认信息单独给 */
+async function writeConfigSafely(opts: DeployOptions, cfg: string, updated: string, backup: string, msg: string): Promise<string> {
+  const ok = await confirm(`将修改 opencode 全局配置 ${cfg}（${msg}），确认？`, opts.yes);
+  if (!ok) return `skills：未确认，跳过配置修改`;
+  await fs.writeFile(backup, await fs.readFile(cfg, "utf8"), "utf8");
+  await fs.writeFile(cfg, updated, "utf8");
+  if (!(await isValidJsonc(cfg))) {
+    // 写后损坏：回滚备份
+    await fs.writeFile(cfg, await fs.readFile(backup, "utf8"), "utf8");
+    return `skills：配置写入后校验失败，已回滚备份（${backup}）`;
+  }
+  return `${msg}（备份 ${backup}）`;
+}
+
 export async function configureSkills(opts: DeployOptions): Promise<string> {
   const cfg = await opencodeConfigFile();
   if (!cfg) return `skills：未找到 opencode 全局配置（${opencodeConfigDir()}/opencode.json(c)），跳过`;
@@ -115,10 +152,8 @@ export async function configureSkills(opts: DeployOptions): Promise<string> {
   if (!m) {
     // 顶层无 skills 字段：在首个 { 后插入
     const backup = `${cfg}.bak`;
-    await fs.writeFile(backup, raw, "utf8");
     const inserted = raw.replace(/^\s*\{/, `{\n  "skills": ["${repoSkillsPath}"],`);
-    await fs.writeFile(cfg, inserted, "utf8");
-    return `skills：已在 ${cfg} 顶层添加 ["${repoSkillsPath}"]（备份 ${backup}）`;
+    return writeConfigSafely(opts, cfg, inserted, backup, `已在 ${cfg} 顶层添加 ["${repoSkillsPath}"]`);
   }
   const arrayText = m[1];
   if (arrayText.includes(`"${repoSkillsPath}"`)) {
@@ -130,10 +165,8 @@ export async function configureSkills(opts: DeployOptions): Promise<string> {
   const comma = inner.endsWith(",") || inner === "[" ? "" : ",";
   const newArray = `${inner}${comma}\n    "${repoSkillsPath}"\n  ]`;
   const backup = `${cfg}.bak`;
-  await fs.writeFile(backup, raw, "utf8");
   const updated = raw.replace(skillsKeyRe, `"skills": ${newArray}`);
-  await fs.writeFile(cfg, updated, "utf8");
-  return `skills：已向 ${cfg} 追加 "${repoSkillsPath}"（备份 ${backup}）`;
+  return writeConfigSafely(opts, cfg, updated, backup, `已向 ${cfg} 追加 "${repoSkillsPath}"`);
 }
 
 // ---- target 校验 ----

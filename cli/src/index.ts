@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // AndOps CLI 入口：命令分发
 import * as path from "node:path";
+import { promises as fs } from "node:fs";
 import { deploy, assertTarget, type DeployOptions } from "./opencode.js";
 
-const REPO_DEFAULT = "D:/code/myagents.md";
+const ANDOPS_REPO_ENV = "ANDOPS_REPO";
 
 interface CliArgs {
   command: string;
-  targetDir: string | null;
   target: string;
-  repo: string;
+  repo: string | null;
   yes: boolean;
 }
 
@@ -25,13 +25,13 @@ function usage(): string {
 
 选项:
   --target <agent>  目标 agent（默认 opencode；多 agent 扩展预留）
-  --repo <path>     AndOps 仓库根目录（默认 ${REPO_DEFAULT}）
+  --repo <path>     AndOps 仓库根目录（缺省读环境变量 ${ANDOPS_REPO_ENV}）
   --yes             跳过交互确认
 `;
 }
 
 function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { command: "", targetDir: null, target: "opencode", repo: REPO_DEFAULT, yes: false };
+  const args: CliArgs = { command: "", target: "opencode", repo: null, yes: false };
   const positional: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -45,8 +45,65 @@ function parseArgs(argv: string[]): CliArgs {
     else positional.push(a);
   }
   if (positional.length > 0) args.command = positional[0];
-  if (positional.length > 1) args.targetDir = positional[1];
   return args;
+}
+
+/** 解析 AndOps 仓库根：--repo 优先，缺省读环境变量 ANDOPS_REPO，皆缺报错 */
+function resolveRepo(args: CliArgs): string {
+  if (args.repo) return path.resolve(args.repo);
+  const envRepo = process.env[ANDOPS_REPO_ENV];
+  if (envRepo) return path.resolve(envRepo);
+  throw new Error(`缺少 AndOps 仓库路径：请传 --repo <path> 或设置环境变量 ${ANDOPS_REPO_ENV}`);
+}
+
+/** 目标目录有效性校验：存在 / 是目录 / 可读可写 */
+async function assertValidTarget(targetDir: string): Promise<void> {
+  let stat;
+  try {
+    stat = await fs.stat(targetDir);
+  } catch {
+    throw new Error(`目标目录不存在或不可访问：${targetDir}`);
+  }
+  if (!stat.isDirectory()) {
+    throw new Error(`目标不是目录：${targetDir}`);
+  }
+  // 可写探测：尝试在目录内创建临时文件
+  const probe = path.join(targetDir, `.andops-write-test-${Date.now()}`);
+  try {
+    await fs.writeFile(probe, "", "utf8");
+    await fs.unlink(probe);
+  } catch {
+    throw new Error(`目标目录不可写：${targetDir}`);
+  }
+}
+
+/** AndOps 仓库可信度校验：须含 cli/templates/AGENTS.md.template */
+async function assertValidRepo(repoRoot: string): Promise<void> {
+  const marker = path.join(repoRoot, "cli", "templates", "AGENTS.md.template");
+  try {
+    await fs.access(marker);
+  } catch {
+    throw new Error(`不是有效的 AndOps 仓库（缺 ${marker}）：${repoRoot}`);
+  }
+}
+
+/** 源仓库防护：目标 == AndOps 仓库根时拒绝 */
+function assertNotSourceRepo(targetDir: string, repoRoot: string): void {
+  if (path.resolve(targetDir) === path.resolve(repoRoot)) {
+    throw new Error(`这是 AndOps 源仓库，无需 install；请到目标项目目录执行`);
+  }
+}
+
+async function runDeploy(args: CliArgs): Promise<void> {
+  assertTarget(args.target);
+  const repoRoot = resolveRepo(args);
+  const targetDir = path.resolve(process.cwd());
+  await assertValidRepo(repoRoot);
+  await assertValidTarget(targetDir);
+  assertNotSourceRepo(targetDir, repoRoot);
+  const opts: DeployOptions = { repoRoot, targetDir, yes: args.yes };
+  const results = await deploy(opts);
+  results.forEach((r) => process.stdout.write(`  ✓ ${r}\n`));
 }
 
 async function main(): Promise<void> {
@@ -59,31 +116,12 @@ async function main(): Promise<void> {
       case "version":
         process.stdout.write("0.1.0\n");
         return;
-      case "install": {
-        assertTarget(args.target);
-        const repoRoot = path.resolve(args.repo);
-        const opts: DeployOptions = {
-          repoRoot,
-          targetDir: process.cwd(),
-          yes: args.yes,
-        };
-        const results = await deploy(opts);
-        results.forEach((r) => process.stdout.write(`  ✓ ${r}\n`));
+      case "install":
+        await runDeploy(args);
         return;
-      }
-      case "update": {
-        assertTarget(args.target);
-        // update 以当前目录为目标（已安装环境刷新）
-        const repoRoot = path.resolve(args.repo);
-        const opts: DeployOptions = {
-          repoRoot,
-          targetDir: path.resolve(process.cwd()),
-          yes: args.yes,
-        };
-        const results = await deploy(opts);
-        results.forEach((r) => process.stdout.write(`  ✓ ${r}\n`));
+      case "update":
+        await runDeploy(args);
         return;
-      }
       default:
         process.stdout.write(usage());
         process.exitCode = 1;
