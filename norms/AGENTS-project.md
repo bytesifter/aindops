@@ -120,7 +120,7 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ```text
 根目录发现 build.gradle.kts
--> "检测到 Java 单一项目，应用 ./norms/AGENTS-java.md 规范"
+-> "检测到 Java 单一项目，应用 ./norms/AGENTS-code.md §3.3 规范"
 -> 正常执行后续开发流程
 ```
 
@@ -129,12 +129,12 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 | 检测到                                    | 应用的规范                                       |
 | ----------------------------------------- | ------------------------------------------------ |
-| `build.gradle.kts` + Nacos 依赖           | ./norms/AGENTS-java.md + ./norms/AGENTS-java-spring-cloud.md |
-| `build.gradle.kts`（无 Nacos）            | ./norms/AGENTS-java.md                                 |
-| `package.json` + `bun.lock` + `.vue` 文件 | ./norms/AGENTS-ts.md + ./norms/AGENTS-ts-vue.md              |
-| `package.json` + `bun.lock`               | ./norms/AGENTS-ts.md                                   |
-| `pyproject.toml` + `uv.lock`              | ./norms/AGENTS-python.md                               |
-| `go.mod`                                  | ./norms/AGENTS-go.md                                   |
+| `build.gradle.kts` + Nacos 依赖           | ./norms/AGENTS-code.md §3.4（Spring Cloud）              |
+| `build.gradle.kts`（无 Nacos）            | ./norms/AGENTS-code.md §3.3（Java）                      |
+| `package.json` + `bun.lock` + `.vue` 文件 | ./norms/AGENTS-code.md §3.1 + §3.2（TS + Vue）           |
+| `package.json` + `bun.lock`               | ./norms/AGENTS-code.md §3.1（TS）                        |
+| `pyproject.toml` + `uv.lock`              | ./norms/AGENTS-code.md §3.5（Python）                    |
+| `go.mod`                                  | ./norms/AGENTS-code.md §3.6（Go）                        |
 
 ### 4.3 多项目仓库目录结构
 
@@ -289,7 +289,7 @@ LLM 进入项目后，必须按以下格式声明：
 
 - "检测到配置项目，应用横切层规范"
 - "检测到文档项目，应用 AGENTS-notebook.md 规范"
-- "检测到 Java 单一项目，应用 ./norms/AGENTS-java.md 规范"
+- "检测到 Java 单一项目，应用 ./norms/AGENTS-code.md §3.3 规范"
 - "检测到多项目仓库，共发现 3 个子项目（Java/TS/Python），建议 cd 到对应子目录操作"
 
 ### 7.2 检查清单
@@ -320,4 +320,4 @@ LLM 进入项目后，必须按以下格式声明：
 **最后更新**：2026-09-27
 **版本**：4.2
 **相关文件**：../AGENTS.md（主索引）
-**参考规范**：./norms/AGENTS-java.md、./norms/AGENTS-python.md、./norms/AGENTS-ts.md、./norms/AGENTS-go.md、./norms/AGENTS-notebook.md
+**参考规范**：./norms/AGENTS-code.md、./norms/AGENTS-docs.md、./norms/AGENTS-notebook.md
