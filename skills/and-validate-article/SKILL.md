@@ -1,5 +1,5 @@
 ---
-name: validate-article
+name: and-validate-article
 version: 0.3.0
 description: "技术文章校验（多源独立评审）：默认依项目本地规范校验（运行时经项目根 AGENTS.md 抽取规则集），可选按配置注册的外部平台标准（CSDN 等网页）独立评审打分。每源独立报告、不混合分数。当用户要检查/校验/审查一篇技术文章（markdown）质量、发布前自检、或按指定平台标准做发布评审时使用。反触发：非 markdown 文档、纯代码文件、配置文件不校验。"
 metadata:
@@ -8,7 +8,7 @@ metadata:
   cliHelp: "python3 engine.py <file.md> --ruleset <ruleset.json>"
 ---
 
-# validate-article 技术文章校验（多源独立评审）
+# and-validate-article 技术文章校验（多源独立评审）
 
 本 skill 校验一篇技术文章（markdown）的发布就绪度。**判定标准不在本文件内**：所有判定来源——本地规范或外部平台标准——都在运行时抽取（**规范驱动**）。默认仅基于项目本地规范校验（findings + 红线 hard-fail，无外部评分）；可按配置注册的外部平台标准做独立评审打分。
 
@@ -82,7 +82,7 @@ python3 <本skill目录>/cache.py put <抽取输入文件...> <tmp-ruleset.json>
 - `mode=machine`：须映射到下方**原语目录**中的 `primitive` + `params`
 - `mode=llm`：语义规则，作为 AI 判定清单项（携带规范依据指针）
 - **回落**：无法映射到任何原语的规则，标 `mode=llm` 并追加到 `coverage_gaps`（`{id, reason, norm}`），报告显式列出，**不静默丢弃**
-- **缓存说明**：key = sha256(各抽取输入文件内容 + `SKILL.md` 哈希 + 同目录 `engine.py` 的 `ISA_VERSION`)，由 `cache.py` 计算，LLM 无需手工算；内容或抽取器/原语版本一变自动重抽。缓存根为 `~/.cache/opencode/skill-cache/validate-article/`（`$XDG_CACHE_HOME` 优先），不写 skill 目录
+- **缓存说明**：key = sha256(各抽取输入文件内容 + `SKILL.md` 哈希 + 同目录 `engine.py` 的 `ISA_VERSION`)，由 `cache.py` 计算，LLM 无需手工算；内容或抽取器/原语版本一变自动重抽。缓存根为 `~/.cache/opencode/skill-cache/and-validate-article/`（`$XDG_CACHE_HOME` 优先），不写 skill 目录
 
 ### Step 2：L1 格式合规（确定性，机械执行）
 

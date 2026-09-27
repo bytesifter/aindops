@@ -1,15 +1,15 @@
 ---
-name: audit-implementation
+name: and-implementation-audit
 version: 0.1.0
-description: "audit-implementation 程序项目实现侧审计：对照真实代码与设计声明的自洽性。从四类声明源（openspec/config.yaml、规范 AGENTS-*.md、架构文档、技术方案）运行时抽取声明与规则清单，双向对照代码证据（目录树/包结构/依赖/import/格式化工具），输出自洽/空头设计/无依据/跑偏四种判定态的只读报告。当用户要检查/审计/体检一个程序项目的实现是否落地设计、代码结构/依赖/命名与设计声明是否一致时使用。反触发：审计 openspec change 是否满足上游设计（走 audit-openspec）、审计设计文档体系（走 audit-design-system）、校验技术文章（走 validate-article）。"
+description: "and-implementation-audit 程序项目实现侧审计：对照真实代码与设计声明的自洽性。从四类声明源（openspec/config.yaml、规范 AGENTS-*.md、架构文档、技术方案）运行时抽取声明与规则清单，双向对照代码证据（目录树/包结构/依赖/import/格式化工具），输出自洽/空头设计/无依据/跑偏四种判定态的只读报告。当用户要检查/审计/体检一个程序项目的实现是否落地设计、代码结构/依赖/命名与设计声明是否一致时使用。反触发：审计 openspec change 是否满足上游设计（走 and-openspec-upstream-audit）、审计设计文档体系（走 and-design-system-audit）、校验技术文章（走 and-validate-article）。"
 metadata:
   requires:
     bins: []
 ---
 
-# audit-implementation 程序项目实现侧审计
+# and-implementation-audit 程序项目实现侧审计
 
-本 skill 校验程序项目**实现侧设计自洽**：判定标准全部在审计执行时从四类声明源（openspec/规范/架构/技术方案）运行时抽取，skill 不写死任何声明类型或路径。作为 audit-design-system（审设计文档体系）与 audit-openspec（审 change 与上游）的实现侧补充，回答「代码是否兑现设计、设计是否被代码落地」。
+本 skill 校验程序项目**实现侧设计自洽**：判定标准全部在审计执行时从四类声明源（openspec/规范/架构/技术方案）运行时抽取，skill 不写死任何声明类型或路径。作为 and-design-system-audit（审设计文档体系）与 and-openspec-upstream-audit（审 change 与上游）的实现侧补充，回答「代码是否兑现设计、设计是否被代码落地」。
 
 **本 skill 目录**：即本 `SKILL.md` 所在目录。`references/` 在此目录下。
 
@@ -18,7 +18,7 @@ metadata:
 - 面向**程序项目**，由用户**手动触发**（输入为项目根目录），审计对象为项目整体实现侧设计自洽
 - 判定为 **AI 语义判断 + 可机检规则确定性验证**，判定标准从四类声明源**运行时抽取**，skill **不发明规范、不裁决声明冲突**
 - **只读不自动修**：审计只报告问题，不自动修改代码或文档
-- **边界**：不审代码质量（风格/性能/坏味道本身，除非规范或设计有条款）；不审计 openspec change 的 diff 落地（openspec 流程职责）；不审计设计文档体系（audit-design-system）；不校验技术文章（validate-article）
+- **边界**：不审代码质量（风格/性能/坏味道本身，除非规范或设计有条款）；不审计 openspec change 的 diff 落地（openspec 流程职责）；不审计设计文档体系（and-design-system-audit）；不校验技术文章（and-validate-article）
 
 ## 四类声明源
 

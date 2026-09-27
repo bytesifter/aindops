@@ -1,13 +1,13 @@
 ---
-name: audit-norms
+name: and-norm-audit
 version: 0.1.0
-description: "规范体系自审计：当用户要检查/审计/体检 AGENTS-*.md 规范体系（八维度：归属与加载、交叉引用、边界与重复、内部一致性、可执行性、元数据、语言政策、时效性）时使用。只读审计，确定性项由脚本检查、语义项由 AI 判定，输出可分维度定位的问题清单。反触发：审计项目设计文档（走 audit-design-system）、代码 vs 设计（走 audit-implementation）、change 上游（走 audit-openspec）、技术文章（走 validate-article）。"
+description: "规范体系自审计：当用户要检查/审计/体检 AGENTS-*.md 规范体系（八维度：归属与加载、交叉引用、边界与重复、内部一致性、可执行性、元数据、语言政策、时效性）时使用。只读审计，确定性项由脚本检查、语义项由 AI 判定，输出可分维度定位的问题清单。反触发：审计项目设计文档（走 and-design-system-audit）、代码 vs 设计（走 and-implementation-audit）、change 上游（走 and-openspec-upstream-audit）、技术文章（走 and-validate-article）。"
 metadata:
   requires:
     bins: []
 ---
 
-# audit-norms 规范体系自审计
+# and-norm-audit 规范体系自审计
 
 本 skill 对 `AGENTS-*.md` 规范体系做**八维度只读审计**：确定性项由脚本检查、语义项由 AI 判定，输出可按维度定位的问题清单，供人工决策。判定依据**规范体系既有元规则**，不发明规范外标准。
 
@@ -26,7 +26,7 @@ metadata:
 - 审计对象为**规范体系自身**：`AGENTS-*.md` 与 `agents-defaults.yaml`
 - 用户**手动触发**，输入为规范体系所在目录
 - **只读不自动修**：只报告问题，不修改规范文件或配置
-- **边界**：不审项目设计文档（`audit-design-system`）、不审代码 vs 设计（`audit-implementation`）、不审 change 上游（`audit-openspec`）、不校验技术文章（`validate-article`）
+- **边界**：不审项目设计文档（`and-design-system-audit`）、不审代码 vs 设计（`and-implementation-audit`）、不审 change 上游（`and-openspec-upstream-audit`）、不校验技术文章（`and-validate-article`）
 
 ## 八维度（权威源：references/audit-dimensions.md）
 
