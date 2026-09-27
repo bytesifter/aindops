@@ -1,6 +1,6 @@
 # AGENTS-comments.md 代码注释规范
 
-> 本规范归属于**程序项目层**（层归属与加载条件见 `./AGENTS.md` §二）；仅程序项目加载。
+> 本规范归属于**程序项目层**（层归属与加载条件见 `../AGENTS.md` §二）；仅程序项目加载。
 
 ## 一、概述
 
@@ -34,7 +34,7 @@ for (Order order : orders) {
 
 ### 2.3 注释使用中文
 
-注释语言规则见 `./AGENTS-language.md`。
+注释语言规则见 `./norms/AGENTS-language.md`。
 
 ## 三、必须写注释的场景
 
@@ -59,7 +59,7 @@ if (n & 1) == 0:
 
 ### 3.4 魔法数字
 
-魔法数字的处置规则见 `./AGENTS-code.md` §二。
+魔法数字的处置规则见 `./norms/AGENTS-code.md` §二。
 
 ## 四、禁止的注释模式
 
@@ -121,10 +121,10 @@ counter++;
 
 | 语言 | 注释格式 | 参考章节 |
 |------|---------|---------|
-| Java | Javadoc (`/** ... */`) | `./AGENTS-java.md` §5.6 |
-| Python | docstring (`"""..."""`) | `./AGENTS-python.md` §3.2 |
-| TypeScript | JSDoc (`/** ... */`) | `./AGENTS-ts.md` §3.10 |
-| Go | godoc (`//`) | `./AGENTS-go.md` §4.8 |
+| Java | Javadoc (`/** ... */`) | `./norms/AGENTS-java.md` §5.6 |
+| Python | docstring (`"""..."""`) | `./norms/AGENTS-python.md` §3.2 |
+| TypeScript | JSDoc (`/** ... */`) | `./norms/AGENTS-ts.md` §3.10 |
+| Go | godoc (`//`) | `./norms/AGENTS-go.md` §4.8 |
 
 ## 七、AI 生成代码的注释策略
 
@@ -151,7 +151,7 @@ LLM 进入程序项目后，在声明项目类型的同时应声明应用 AGENTS
 #### 生成代码时检查
 - [ ] **公共 API 注释**：所有 public/export 的类、函数、接口、类型有文档注释
 - [ ] **复杂逻辑注释**：复杂算法、非直观逻辑有行内注释
-- [ ] **魔法数字**：已按 `./AGENTS-code.md` §二 处置
+- [ ] **魔法数字**：已按 `./norms/AGENTS-code.md` §二 处置
 
 #### 修改代码时检查
 - [ ] **注释同步**：修改代码后相关注释已同步更新
@@ -164,4 +164,4 @@ LLM 进入程序项目后，在声明项目类型的同时应声明应用 AGENTS
 
 **最后更新**：2026-09-12
 **版本**：1.3
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-language.md（语言政策）、./AGENTS-java.md、./AGENTS-python.md、./AGENTS-ts.md、./AGENTS-go.md
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-language.md（语言政策）、./norms/AGENTS-java.md、./norms/AGENTS-python.md、./norms/AGENTS-ts.md、./norms/AGENTS-go.md

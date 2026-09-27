@@ -5,8 +5,7 @@
 ## 仓库内容
 
 - `AGENTS.md` — 规范体系路由表（层归属与加载的唯一权威源）
-- `AGENTS-*.md` — 各技术栈/领域专项规范
-- `agents-defaults.yaml` — 可迭代默认值
+- `norms/` — 规范正文（`AGENTS-*.md` 各技术栈/领域专项规范 + `agents-defaults.yaml` 可迭代默认值）
 - `skills/` — 配套审计/校验技能（and-norm-audit、and-validate-article 等）
 - `cli/` — AndOps 自举安装器（`and install` / `and update`，npm 包 `@andops/cli`）
 - `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）

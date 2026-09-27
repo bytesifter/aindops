@@ -1,10 +1,10 @@
 # AGENTS-notebook.md 文档项目结构规范
 
-> 本规范归属于**文档项目层**，仅文档项目（.pd-notebook 标志）加载。本规范是**项目结构规范**，只定义主题目录 / `temp/` / 目录布局等结构规则，**不承载文章内容质量**——文章内容质量遵循触发层 `./AGENTS-article.md`。
+> 本规范归属于**文档项目层**，仅文档项目（.pd-notebook 标志）加载。本规范是**项目结构规范**，只定义主题目录 / `temp/` / 目录布局等结构规则，**不承载文章内容质量**——文章内容质量遵循触发层 `./norms/AGENTS-article.md`。
 
 ## 一、概述
 
-本规范适用于**文档项目**（学习笔记、文章创作、知识库等以文档为产物的项目），定义项目结构、临时文件管理和加载规范。与 `./AGENTS-docs.md`（代码项目的文档编写规范）职责不同。
+本规范适用于**文档项目**（学习笔记、文章创作、知识库等以文档为产物的项目），定义项目结构、临时文件管理和加载规范。与 `./norms/AGENTS-docs.md`（代码项目的文档编写规范）职责不同。
 
 ### 与 AGENTS-docs.md 的职责区分
 
@@ -19,12 +19,12 @@
 
 ### 2.1 推荐结构
 
-结构见 `./agents-defaults.yaml` 的 `layout.notebook`。
+结构见 `./norms/agents-defaults.yaml` 的 `layout.notebook`。
 
 **规则：**
 - 根目录[必须]只放子目录和配置文件，[禁止]在根目录散落 `.md` 文件（`README.md` 目录索引除外）
 - 笔记按主题分目录，子目录内[禁止]嵌套更深层级（一层到底）
-- `articles/` 目录结构按本文件 §二 布局；文章内容质量遵循触发层 `./AGENTS-article.md`
+- `articles/` 目录结构按本文件 §二 布局；文章内容质量遵循触发层 `./norms/AGENTS-article.md`
 - `temp/` 统一管理临时文件
 
 ### 2.2 子目录命名
@@ -40,7 +40,7 @@
 
 ### 3.1 存放规则
 
-临时文件的通用存放规则与根目录禁令见 `./AGENTS-project.md` §5.2；文档项目的草稿、摘录、待整理材料均放入 `temp/` 目录。
+临时文件的通用存放规则与根目录禁令见 `./norms/AGENTS-project.md` §5.2；文档项目的草稿、摘录、待整理材料均放入 `temp/` 目录。
 
 ```
 temp/
@@ -56,12 +56,12 @@ temp/
 
 ## 四、加载规范
 
-文档项目按 `./AGENTS.md` §二 加载：横切层 + 文档项目层 + 触发层命中项（存在 `articles/` 类文章时加载 `./AGENTS-article.md`）。
+文档项目按 `../AGENTS.md` §二 加载：横切层 + 文档项目层 + 触发层命中项（存在 `articles/` 类文章时加载 `./norms/AGENTS-article.md`）。
 
 **不加载的规范：**
-- 程序项目层文件（层成员见 `./AGENTS.md` §二）
+- 程序项目层文件（层成员见 `../AGENTS.md` §二）
 
 **最后更新**：2026-09-12
 **版本**：3.1
-**相关文件**：./AGENTS.md（路由表）、./AGENTS-project.md（项目类型判定）
-**参考规范**：./AGENTS-article.md（文章内容质量）、./AGENTS-docs.md（职责区分）、./AGENTS-openspec.md（流程规范）
+**相关文件**：../AGENTS.md（路由表）、./norms/AGENTS-project.md（项目类型判定）
+**参考规范**：./norms/AGENTS-article.md（文章内容质量）、./norms/AGENTS-docs.md（职责区分）、./norms/AGENTS-openspec.md（流程规范）

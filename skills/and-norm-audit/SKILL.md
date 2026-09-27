@@ -47,8 +47,8 @@ metadata:
 
 ### Step 0：定位与输入
 
-1. 输入为规范体系目录；确认存在 `AGENTS.md` 与 `AGENTS-*.md`
-2. 读取元规则（`AGENTS.md` §六）与相关主 spec，作为判定依据
+1. 输入为规范体系所在项目（含根 `AGENTS.md` 的项目根）；**读根 `AGENTS.md` 路由表（§二 层归属表）**，经其声明的路径定位各 `AGENTS-*.md` 与 `agents-defaults.yaml`（如 `norms/AGENTS-x.md`、`norms/agents-defaults.yaml`）；不假设规范文件与根 `AGENTS.md` 同目录
+2. 读取元规则（根 `AGENTS.md` §六）与相关主 spec，作为判定依据
 
 ### Step 1：确定性检查（脚本）
 

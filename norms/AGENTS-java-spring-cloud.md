@@ -2,13 +2,13 @@
 
 ## 一、概述
 
-本规范适用于所有基于 Spring Boot + Spring Cloud + Nacos 的 Java 微服务项目，所有 Spring Cloud 项目必须同时遵守本规范和 `./AGENTS-java.md`。本规范聚焦微服务技术栈的编码实践，不涉及基础设施层面（链路追踪、容器编排、CI/CD 等）。
+本规范适用于所有基于 Spring Boot + Spring Cloud + Nacos 的 Java 微服务项目，所有 Spring Cloud 项目必须同时遵守本规范和 `./norms/AGENTS-java.md`。本规范聚焦微服务技术栈的编码实践，不涉及基础设施层面（链路追踪、容器编排、CI/CD 等）。
 
 ## 二、工程结构
 
 ### 2.1 多模块工程结构
 
-对于微服务项目，推荐使用多模块 Gradle 工程；默认结构见 `./agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）。
+对于微服务项目，推荐使用多模块 Gradle 工程；默认结构见 `./norms/agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）。
 
 **模块间依赖原则：**
 - `common` 模块可被所有服务模块依赖，但 `common` 自身[禁止]依赖任何服务模块
@@ -17,7 +17,7 @@
 
 ### 2.2 包结构规范
 
-每个服务模块内部的结构见 `./agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）。
+每个服务模块内部的结构见 `./norms/agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）。
 
 ### 2.3 配置属性规范
 
@@ -314,5 +314,5 @@ spring:
 
 **最后更新**：2026-09-12
 **版本**：1.1
-**相关文件**：./AGENTS.md、./AGENTS-java.md
+**相关文件**：../AGENTS.md、./norms/AGENTS-java.md
 **参考规范**：Spring Boot 官方文档、Spring Cloud Alibaba 官方文档、Feign 官方文档

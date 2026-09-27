@@ -8,7 +8,7 @@
 
 ### 2.1 项目结构规范
 
-**布局默认：** 默认结构见 `./agents-defaults.yaml` 的 `layout.typescript`（`structure`）。默认扁平放置 `.ts` 文件，也可按功能组织子目录；框架专项规范可按框架特征组织（见 `./AGENTS-ts-vue.md`）。
+**布局默认：** 默认结构见 `./norms/agents-defaults.yaml` 的 `layout.typescript`（`structure`）。默认扁平放置 `.ts` 文件，也可按功能组织子目录；框架专项规范可按框架特征组织（见 `./norms/AGENTS-ts-vue.md`）。
 
 - **src/**：TypeScript 源码目录，所有 `.ts` 文件直接放在此目录或按功能子目录组织
 - **tests/**：测试目录，文件命名 `*.test.ts` 或 `*.spec.ts`
@@ -40,7 +40,7 @@
 ## 三、代码风格与类型系统
 
 ### 3.1 语言版本
-- 语言版本默认见 `./agents-defaults.yaml`，以项目 `package.json` 中 `typescript` 声明为准
+- 语言版本默认见 `./norms/agents-defaults.yaml`，以项目 `package.json` 中 `typescript` 声明为准
 
 ### 3.2 类型安全（strict 模式强制）
 
@@ -116,7 +116,7 @@
 
 ### 3.6 函数与组件设计
 - 函数参数超过 3 个时使用 options 对象模式
-- 通用代码规范（命名、复杂度、死代码等）见 `./AGENTS-code.md`
+- 通用代码规范（命名、复杂度、死代码等）见 `./norms/AGENTS-code.md`
 
 ### 3.7 类型与接口定义
 - [推荐] 优先使用 `interface` 定义对象类型（更好的类型检查和错误提示）
@@ -136,16 +136,16 @@ export type UserWithRole = User & { role: string };
 ```
 
 ### 3.8 常量与魔术数字
-- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./AGENTS-code.md`
+- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./norms/AGENTS-code.md`
 
 ### 3.9 测试覆盖率
 - 默认使用 `bun test` 运行测试（覆盖 `.ts` / `.tsx` 逻辑）
 - 框架组件测试（如 `.vue` SFC）由框架专项规范规定方案（`bun test` 不直接编译 SFC）
-- 通用测试要求见 `./AGENTS-code.md`
+- 通用测试要求见 `./norms/AGENTS-code.md`
 
 ### 3.10 文档注释（JSDoc）
 
-注释通用原则详见 `./AGENTS-comments.md`，本节定义 TypeScript 特有的 JSDoc 格式规范。
+注释通用原则详见 `./norms/AGENTS-comments.md`，本节定义 TypeScript 特有的 JSDoc 格式规范。
 
 **格式要求：**
 
@@ -294,5 +294,5 @@ EOF
 
 **最后更新**：2026-09-12
 **版本**：1.1
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-ts-vue.md（Vue 框架规范）
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-ts-vue.md（Vue 框架规范）
 **参考规范**：TypeScript 官方规范、Bun 官方文档、ESLint + @typescript-eslint 规则集

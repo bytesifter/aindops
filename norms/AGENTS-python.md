@@ -8,7 +8,7 @@
 
 ### 2.1 项目结构规范
 
-**布局默认：** 默认使用 **src-layout**（源代码置于 `src/` 目录下），默认结构见 `./agents-defaults.yaml` 的 `layout.python`（`structure`）。src-layout 能有效分离源代码与项目配置文件，避免导入路径冲突，符合 PEP 517/518 现代 Python 项目实践。
+**布局默认：** 默认使用 **src-layout**（源代码置于 `src/` 目录下），默认结构见 `./norms/agents-defaults.yaml` 的 `layout.python`（`structure`）。src-layout 能有效分离源代码与项目配置文件，避免导入路径冲突，符合 PEP 517/518 现代 Python 项目实践。
 
 - **src/**：源代码目录，包含所有业务逻辑。正式项目必须使用嵌套包目录结构，即 `src/<package_name>/`，其中 `<package_name>` 与 `pyproject.toml` 中的项目名称一致，且包目录内必须包含 `__init__.py` 文件
 - **tests/**：测试目录，按功能模块组织测试文件
@@ -39,7 +39,7 @@ where = ["src"]
 ## 三、代码风格与质量
 
 ### 3.1 语言版本
-- 语言版本默认见 `./agents-defaults.yaml`，以项目 `pyproject.toml` 的 `requires-python` 声明为准
+- 语言版本默认见 `./norms/agents-defaults.yaml`，以项目 `pyproject.toml` 的 `requires-python` 声明为准
 
 ### 3.2 代码规范
 - 严格遵循 PEP 8 规范
@@ -49,7 +49,7 @@ where = ["src"]
 
 **文档字符串（docstring）格式规范：**
 
-注释通用原则详见 `./AGENTS-comments.md`，本节定义 Python 特有的 docstring 格式。
+注释通用原则详见 `./norms/AGENTS-comments.md`，本节定义 Python 特有的 docstring 格式。
 
 **格式要求：**
 
@@ -97,7 +97,7 @@ def get_name(user):
 对于属性访问、简单的 getter/setter 等自解释方法，如果逻辑简单且命名清晰，可不添加 docstring。
 
 ### 3.3 代码质量
-- 通用代码规范（命名、复杂度、死代码等）见 `./AGENTS-code.md`
+- 通用代码规范（命名、复杂度、死代码等）见 `./norms/AGENTS-code.md`
 
 ### 3.4 单一真相来源（元信息）
 - 项目版本号[必须]通过 `importlib.metadata.version("project_name")` 读取，禁止在 `__init__.py`、`cli.py` 或 banner 中定义副本
@@ -108,17 +108,17 @@ def get_name(user):
 - 禁止在不同模块中复制同一份列表
 
 ### 3.6 常量与魔法数字
-- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./AGENTS-code.md`
+- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./norms/AGENTS-code.md`
 
 ### 3.7 模块去重
-- 创建新模块前搜索 `src/` 是否存在相同功能；通用规则见 `./AGENTS-code.md`
+- 创建新模块前搜索 `src/` 是否存在相同功能；通用规则见 `./norms/AGENTS-code.md`
 
 ### 3.8 类型注解与 mypy 严格模式
 - 所有函数参数和返回值[必须]包含完整类型注解
 - mypy [必须]使用严格模式（strict），[禁止]产生类型检查错误
 
 ### 3.9 测试覆盖率
-- 通用测试要求见 `./AGENTS-code.md`
+- 通用测试要求见 `./norms/AGENTS-code.md`
 
 ### 3.10 禁止 print() 代替 logging
 - 禁止使用 `print()` 输出程序运行状态信息
@@ -163,7 +163,7 @@ def get_name(user):
 
 ## 五、质量门禁
 
-以下检查项为 Python 项目特化，通用门禁见 `./AGENTS-project.md` §6.2：
+以下检查项为 Python 项目特化，通用门禁见 `./norms/AGENTS-project.md` §6.2：
 
 | 检查类别 | 检查内容 | 失败处理 |
 |---------|---------|---------|
@@ -171,5 +171,5 @@ def get_name(user):
 
 **最后更新**：2026-09-12
 **版本**：2.2  
-**相关文件**：./AGENTS.md（主索引）  
+**相关文件**：../AGENTS.md（主索引）  
 **参考规范**：PEP 8、PEP 484（类型注解）、PEP 517（构建系统）

@@ -220,4 +220,4 @@ LLM 进入有文章写作需求的项目后，声明应用 AGENTS-article.md 规
 **最后更新**：2026-09-12
 **版本**：4.0
 **适用范围**：所有项目的 `articles/` 类文章（触发层）
-**参考规范**：./AGENTS.md（总规范）、./AGENTS-docs.md（文档格式规范）、./AGENTS-language.md（语言规范）
+**参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-docs.md（文档格式规范）、./norms/AGENTS-language.md（语言规范）

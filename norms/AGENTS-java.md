@@ -71,7 +71,7 @@ repositories {
 
 ### 3.1 标准项目结构（默认）
 
-默认结构见 `./agents-defaults.yaml` 的 `layout.java`（`gradle_project`），可按项目调整。
+默认结构见 `./norms/agents-defaults.yaml` 的 `layout.java`（`gradle_project`），可按项目调整。
 
 ### 3.2 文件命名规范
 
@@ -92,7 +92,7 @@ repositories {
 
 ### 4.1 DDD 四层包结构
 
-对于采用领域驱动设计的项目，推荐使用四层包结构；默认结构见 `./agents-defaults.yaml` 的 `layout.java`（`structure`）。
+对于采用领域驱动设计的项目，推荐使用四层包结构；默认结构见 `./norms/agents-defaults.yaml` 的 `layout.java`（`structure`）。
 
 **分层依赖原则**：依赖方向由外向内，外层依赖内层，内层不依赖外层。
 - interfaces → application → domain ← infrastructure
@@ -147,12 +147,12 @@ public class OrderRepositoryImpl implements OrderRepository {
 ## 五、代码风格与质量
 
 ### 5.1 语言版本
-- 语言版本默认见 `./agents-defaults.yaml`，以项目 `build.gradle*` 的 Java 版本声明为准
+- 语言版本默认见 `./norms/agents-defaults.yaml`，以项目 `build.gradle*` 的 Java 版本声明为准
 - 优先使用新版本特性，但保持生产环境兼容性
 
 ### 5.2 代码规范
 - 遵循 Google Java Style Guide 或团队约定
-- 通用代码规范（命名、复杂度、常量等）见 `./AGENTS-code.md`
+- 通用代码规范（命名、复杂度、常量等）见 `./norms/AGENTS-code.md`
 
 ### 5.3 类型系统
 - 使用强类型，避免过度使用`Object`
@@ -161,12 +161,12 @@ public class OrderRepositoryImpl implements OrderRepository {
 - 使用`Optional`避免空指针异常
 
 ### 5.4 常量与魔法数字
-- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./AGENTS-code.md`
+- 命名风格使用 `UPPER_SNAKE_CASE`；通用规则见 `./norms/AGENTS-code.md`
 
 ### 5.5 异常处理
 - 使用受检异常（checked exceptions）处理可恢复错误
 - 使用非受检异常（unchecked exceptions）处理编程错误
-- 通用错误处理原则见 `./AGENTS-code.md`
+- 通用错误处理原则见 `./norms/AGENTS-code.md`
 
 ### 5.6 文档注释
 
@@ -175,7 +175,7 @@ public class OrderRepositoryImpl implements OrderRepository {
 - 保持注释与代码同步更新
 - 避免无意义的注释
 
-**注释通用原则**：详见 `./AGENTS-comments.md`，本节仅定义 Java 特有的 Javadoc 格式规范。
+**注释通用原则**：详见 `./norms/AGENTS-comments.md`，本节仅定义 Java 特有的 Javadoc 格式规范。
 
 **格式要求：**
 
@@ -270,7 +270,7 @@ gradle init --type pom
 - 使用 JUnit 5 进行单元测试
 - 使用 Mockito 进行模拟测试
 - 集成测试与单元测试分离
-- 通用测试要求见 `./AGENTS-code.md`
+- 通用测试要求见 `./norms/AGENTS-code.md`
 
 ## 七、质量保障
 
@@ -294,5 +294,5 @@ gradle init --type pom
 
 **最后更新**：2026-09-12
 **版本**：3.1
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-comments.md
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-comments.md
 **参考规范**：Google Java Style Guide、Gradle 官方文档、Effective Java、Domain-Driven Design

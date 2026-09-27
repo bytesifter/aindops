@@ -44,7 +44,7 @@
 
 ### 3.1 标准项目结构（默认）
 
-Go 项目遵循 Go 官方推荐的布局；默认结构见 `./agents-defaults.yaml` 的 `layout.go`（`structure`）。
+Go 项目遵循 Go 官方推荐的布局；默认结构见 `./norms/agents-defaults.yaml` 的 `layout.go`（`structure`）。
 
 **规则：**
 - `cmd/`：每个可执行程序一个子目录，`main` 函数仅放在这里
@@ -76,7 +76,7 @@ Go 项目遵循 Go 官方推荐的布局；默认结构见 `./agents-defaults.ya
 
 ### 4.1 语言版本
 
-- 语言版本默认见 `./agents-defaults.yaml`，以项目 `go.mod` 的 `go` 指令声明为准
+- 语言版本默认见 `./norms/agents-defaults.yaml`，以项目 `go.mod` 的 `go` 指令声明为准
 
 ### 4.2 代码规范
 
@@ -124,13 +124,13 @@ if err != nil {
 ### 4.6 代码质量
 
 - `context.Context` [必须]作为函数的第一个参数传递
-- 通用代码规范（命名、复杂度等）见 `./AGENTS-code.md`
+- 通用代码规范（命名、复杂度等）见 `./norms/AGENTS-code.md`
 
 ### 4.7 测试规范
 
 - 使用 Go 原生 `testing` 包，[禁止]引入第三方测试框架作为主要测试工具
 - 测试文件放置在与被测代码相同的包中
-- 通用测试要求见 `./AGENTS-code.md`
+- 通用测试要求见 `./norms/AGENTS-code.md`
 - 表驱动测试（Table Driven Test）为推荐模式：
 
 ```go
@@ -155,7 +155,7 @@ func TestAdd(t *testing.T) {
 
 ### 4.8 文档注释（godoc）
 
-注释通用原则详见 `./AGENTS-comments.md`，本节定义 Go 特有的 godoc 格式规范。
+注释通用原则详见 `./norms/AGENTS-comments.md`，本节定义 Go 特有的 godoc 格式规范。
 
 **格式要求：**
 
@@ -258,5 +258,5 @@ clean:
 
 **最后更新**：2026-09-12
 **版本**：1.1
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-project.md
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md
 **参考规范**：Go 官方规范、Effective Go、Go 标准布局
