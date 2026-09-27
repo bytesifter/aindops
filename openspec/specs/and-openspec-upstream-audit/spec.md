@@ -6,25 +6,25 @@
 
 ### Requirement: proposal 上游引用完整性
 
-openspec change 的 proposal.md SHALL 在 Why 或 Impact 中引用其上游三层：① 愿景/路线图（`docs/roadmap.md` 及对应任务 ID）；② 架构文档（`docs/architecture/` 对应章节）；③ 技术方案（`docs/technical/<topic>/`）。技术方案对升级类 change 为必须层；仅常规修正（bugfix 等）允许显式标注"该层不存在"（而非静默忽略）。
+openspec change 的 proposal.md SHALL 在 Why 或 Impact 中引用其上游各层；**细化链的层数与各层定义、各层文档的落点、以及哪一层对某类 change 为必须**，SHALL 由审计在运行时经项目根 `AGENTS.md` 定位规范体系后抽取确定。本 spec SHALL NOT 写死任何具体上游文档路径或文件名。仅常规修正（bugfix 等）允许显式标注"该层不存在"（而非静默忽略），缺位声明规则 SHALL 来自抽取的规范。
 
 #### Scenario: 三层引用完整
 
 - **WHEN** 检查一个 proposal 的上游引用
-- **THEN** Why/Impact 引用了愿景（任务 ID）、架构章节、技术方案，无缺失
+- **THEN** Why/Impact 引用了抽取细化链中的各上游层（及其任务 ID / 章节），无缺失
 
 #### Scenario: 常规修正层缺位
 
-- **WHEN** change 属常规修正且无技术方案层
+- **WHEN** change 属常规修正且按抽取规则无需某上游层
 - **THEN** proposal 明确标注"该层不存在"，审计不判缺失而判"声明缺位但已说明"
 
 ### Requirement: 审计四维检查
 
-审计 skill SHALL 对每个新生成的 openspec change 沿细化链做四维检查，并输出每维 通过/缺失/偏差 及依据：
+审计 skill SHALL 对每个新生成的 openspec change 沿**运行时抽取的细化链**做四维检查，并输出每维 通过/缺失/偏差 及依据：
 
-- **存在性**：上游三层（愿景/架构/技术方案）是否都有对应。
+- **存在性**：抽取细化链中的各上游层是否都有对应。
 - **清晰度**：每层是否比上层更具体（而非重复或模糊）。
-- **粒度**：细化粒度是否递增（愿景讲方向→架构讲原则→技术方案讲形态→change 讲改动）。
+- **粒度**：细化粒度是否递增（方向→原则→形态→改动，具体分层以抽取规则为准）。
 - **偏差**：change 是否超出或冲突上游设计（change 改了上游未说过的，或上游说了 change 未对齐的）。
 
 #### Scenario: 存在性缺失
