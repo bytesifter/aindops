@@ -1,6 +1,6 @@
 # @andops/cli — AndOps 自举安装器
 
-AndOps（AI Native for DevOps）的安装器：一键把团队规范入口（AGENTS.md 指针）、and-* skill 命令、skills 源配置部署到目标项目。
+AndOps（AI Native for DevOps）的安装器：一键把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的 `.opencode/`，随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
 
 ## 安装
 
@@ -20,30 +20,30 @@ npm pack && npm install -g ./andops-cli-*.tgz
 
 ```bash
 cd <你的项目>
-and install --repo D:/code/myagents.md
+and init --repo D:/code/andops
 # 或设环境变量后省略 --repo
-export ANDOPS_REPO=D:/code/myagents.md
-and install
+export ANDOPS_REPO=D:/code/andops
+and init
 ```
 
-`and install` 在**当前目录**（目标项目）执行，做三件事：
+`and init` 在**当前目录**（目标项目）执行，做三件事：
 
 1. **生成 AGENTS.md 指针**：读 `cli/templates/AGENTS.md.template`，替换 `{{PROJECT_NAME}}`（当前目录名）与 `{{ANDOPS_REPO}}`（AndOps 仓库路径），生成项目的 `AGENTS.md`——一行指针指向 AndOps 规范体系
-2. **部署 command**：为每个已注册 skill 生成 `and-*.md` 到 opencode 全局 commands 目录（`/and-<skill>` 触发）
-3. **配置 skills 数组**：确保 opencode 全局配置的 `skills` 指向 AndOps 仓库 `skills/`
+2. **部署 command**：为每个已注册 skill 生成 `and-*.md` 到目标项目 `.opencode/commands/`（`/and-<skill>` 触发）
+3. **拷贝 skills**：把 AndOps 仓库 `skills/` 下全部 `and-*` skill 与 `_shared/` 拷贝到目标项目 `.opencode/skills/`（副本，随 git 走）
 
 ```bash
 # 更新到最新
-and update          # 重跑部署，刷新 AGENTS.md 指针 / command / skills 配置
+and update          # 重跑部署：刷新 AGENTS.md 指针（经确认）/ command / skills 副本
 ```
 
 ## 注意
 
-- **目标已有 AGENTS.md → 中断**：CLI 不会自动覆盖项目已有 AGENTS.md，报错提示人工先处理（防止覆盖项目自定义规范声明）
-- **源仓库防护**：在 AndOps 源仓库内执行 `and install` 会报错"这是 AndOps 源仓库，无需 install"——源仓库不需要指向自己的指针；请到目标项目目录执行
+- **目标已有 AGENTS.md → init 中断**：`and init` 不会自动覆盖项目已有 AGENTS.md，报错提示人工先处理（防止覆盖项目自定义规范声明）；`and update` 则会经确认后刷新覆盖
+- **源仓库场景**：在 AndOps 源仓库内执行 `and init`/`and update` 会**跳过 AGENTS.md**（源仓库已有权威路由表，不生成指向自己的指针），但 command/skills 照常部署到源仓库 `.opencode/`——源仓库自身也需要 and-* 的 `/` 入口
 - **`--repo` 来源**：`--repo <path>` 优先；缺省读环境变量 `ANDOPS_REPO`；两者皆缺报错（无硬编码默认路径）
-- **写操作确认门禁**：无 `--yes` 时，AGENTS.md 生成与 skills 配置改写前会请求确认；脚本/CI 场景加 `--yes` 跳过
-- **配置写后校验**：skills 配置写入后会验证合法性，损坏则回滚备份
+- **写操作确认门禁**：无 `--yes` 时，AGENTS.md 生成/刷新与 skills 拷贝前会请求确认；脚本/CI 场景加 `--yes` 跳过
+- **存量全局配置**：本版本起 CLI 不再写入 opencode 全局配置（`~/.config/opencode/commands/` 与全局 `skills` 数组）。历史版本残留的全局 `and-*.md` 命令与全局 `skills` 数组不影响新机制（项目级 `.opencode/` 优先），可按需手动清理
 - **单 worktree 边界**：只部署当前目录，不跨项目
 - **多 agent 扩展**：`--target opencode`（默认），未来支持 Claude Code / Codex 等
 

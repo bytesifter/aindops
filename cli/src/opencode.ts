@@ -1,7 +1,6 @@
-// opencode 目标适配器：AGENTS.md 拷贝、command 部署、skills 数组配置
+// opencode 目标适配器：AGENTS.md 指针、command 部署、skills 拷贝（部署到目标项目 .opencode/）
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
-import { homedir } from "node:os";
 import { createInterface } from "node:readline";
 import { SKILLS } from "./registry.js";
 
@@ -12,31 +11,23 @@ export interface DeployOptions {
   targetDir: string;
   /** 是否跳过确认（非交互） */
   yes: boolean;
+  /** 部署模式：init（全新接入）或 update（幂等刷新） */
+  mode: "init" | "update";
 }
 
-/** opencode 全局配置目录 */
-export function opencodeConfigDir(): string {
-  return path.join(homedir(), ".config", "opencode");
+/** 目标项目 .opencode 目录 */
+function projectOpendir(targetDir: string): string {
+  return path.join(targetDir, ".opencode");
 }
 
-/** opencode 全局 commands 目录 */
-export function opencodeCommandsDir(): string {
-  return path.join(opencodeConfigDir(), "commands");
+/** 目标项目 .opencode/commands 目录 */
+function projectCommandsDir(targetDir: string): string {
+  return path.join(projectOpendir(targetDir), "commands");
 }
 
-/** opencode 全局配置文件名（json 或 jsonc） */
-async function opencodeConfigFile(): Promise<string | null> {
-  const dir = opencodeConfigDir();
-  for (const name of ["opencode.jsonc", "opencode.json"]) {
-    const p = path.join(dir, name);
-    try {
-      await fs.access(p);
-      return p;
-    } catch {
-      /* 继续 */
-    }
-  }
-  return null;
+/** 目标项目 .opencode/skills 目录 */
+function projectSkillsDir(targetDir: string): string {
+  return path.join(projectOpendir(targetDir), "skills");
 }
 
 /** 交互确认（非交互时按 yes 决定） */
@@ -51,9 +42,33 @@ async function confirm(question: string, yes: boolean): Promise<boolean> {
   });
 }
 
+/** 递归拷贝目录（副本非符号链接） */
+async function copyDir(src: string, dst: string): Promise<void> {
+  await fs.mkdir(dst, { recursive: true });
+  const entries = await fs.readdir(src, { withFileTypes: true });
+  for (const entry of entries) {
+    const srcPath = path.join(src, entry.name);
+    const dstPath = path.join(dst, entry.name);
+    if (entry.isDirectory()) {
+      await copyDir(srcPath, dstPath);
+    } else {
+      await fs.copyFile(srcPath, dstPath);
+    }
+  }
+}
+
+/** 是否 AndOps 源仓库：目标目录 == 仓库根 */
+function isSourceRepo(targetDir: string, repoRoot: string): boolean {
+  return path.resolve(targetDir) === path.resolve(repoRoot);
+}
+
 // ---- AGENTS.md 指针生成（模板渲染） ----
 
 export async function copyAgentsMd(opts: DeployOptions): Promise<string> {
+  // 源仓库跳过：源仓库已有权威 AGENTS.md，不生成指向自己的指针（不 throw、不覆盖）
+  if (isSourceRepo(opts.targetDir, opts.repoRoot)) {
+    return `AGENTS.md：源仓库跳过（目标即 AndOps 源仓库，已有权威路由表）`;
+  }
   const templatePath = path.join(opts.repoRoot, "cli", "templates", "AGENTS.md.template");
   let template: string;
   try {
@@ -66,7 +81,8 @@ export async function copyAgentsMd(opts: DeployOptions): Promise<string> {
     .access(dst)
     .then(() => true)
     .catch(() => false);
-  if (exists) {
+  if (exists && opts.mode === "init") {
+    // init：中断该步骤，提示人工处理（不覆盖、不询问、不合并）
     throw new Error(`目标 ${dst} 已存在 AGENTS.md，请人工先处理（本 CLI 不自动覆盖）；处理后可重试`);
   }
   const projectName = path.basename(opts.targetDir);
@@ -74,15 +90,16 @@ export async function copyAgentsMd(opts: DeployOptions): Promise<string> {
   const content = template
     .replaceAll("{{PROJECT_NAME}}", projectName)
     .replaceAll("{{ANDOPS_REPO}}", repoPath);
-  // 写操作确认门禁：无 --yes 时请求确认
-  const ok = await confirm(`将在 ${dst} 生成 AndOps 指针，确认？`, opts.yes);
-  if (!ok) return `AGENTS.md：未确认，跳过生成`;
+  // 写操作确认门禁：无 --yes 时请求确认（update 已存在时提示覆盖）
+  const action = exists && opts.mode === "update" ? "刷新覆盖" : "生成";
+  const ok = await confirm(`将在 ${dst} ${action} AndOps 指针，确认？`, opts.yes);
+  if (!ok) return `AGENTS.md：未确认，跳过${action}`;
   await fs.mkdir(opts.targetDir, { recursive: true });
   await fs.writeFile(dst, content, "utf8");
-  return `AGENTS.md：已生成指针 ${dst}（指向 ${repoPath}/AGENTS.md）`;
+  return `AGENTS.md：已${action}指针 ${dst}（指向 ${repoPath}/AGENTS.md）`;
 }
 
-// ---- command 生成与部署 ----
+// ---- command 生成与部署（目标项目 .opencode/commands/） ----
 
 export async function deployCommands(opts: DeployOptions): Promise<string[]> {
   const templatePath = path.join(opts.repoRoot, "cli", "templates", "command.md");
@@ -92,7 +109,7 @@ export async function deployCommands(opts: DeployOptions): Promise<string[]> {
   } catch {
     return ["command：模板缺失（cli/templates/command.md），跳过"];
   }
-  const dir = opencodeCommandsDir();
+  const dir = projectCommandsDir(opts.targetDir);
   await fs.mkdir(dir, { recursive: true });
   const results: string[] = [];
   for (const skill of SKILLS) {
@@ -106,67 +123,30 @@ export async function deployCommands(opts: DeployOptions): Promise<string[]> {
   return results;
 }
 
-// ---- skills 数组配置 ----
+// ---- skills 拷贝部署（目标项目 .opencode/skills/） ----
 
-/** 写后验证：确认 skills 字段仍存在且数组闭合（轻量，避免 JSONC 注释/URL 干扰） */
-async function isValidJsonc(file: string): Promise<boolean> {
+export async function copySkills(opts: DeployOptions): Promise<string[]> {
+  const srcDir = path.join(opts.repoRoot, "skills");
+  const dstDir = projectSkillsDir(opts.targetDir);
+  let entries: string[];
   try {
-    const raw = await fs.readFile(file, "utf8");
-    // 验证 skills 数组结构：存在且数组闭合（不整体解析，避免 // 在 URL 中被误剥）
-    const skillsRe = /"skills"\s*:\s*\[[\s\S]*?\]/;
-    if (!skillsRe.test(raw)) return false;
-    // 简单括号平衡检查：确保大括号/方括号配对（防明显损坏）
-    let depth = 0;
-    for (const ch of raw) {
-      if (ch === "{" || ch === "[") depth++;
-      else if (ch === "}" || ch === "]") depth--;
-      if (depth < 0) return false;
-    }
-    return depth === 0;
+    entries = (await fs.readdir(srcDir, { withFileTypes: true }))
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
   } catch {
-    return false;
+    return ["skills：仓库 skills/ 目录不可访问，跳过"];
   }
-}
-
-/** 写配置（含确认门禁 + 写后验证回滚）：conflict 为 null 表示追加场景，确认信息单独给 */
-async function writeConfigSafely(opts: DeployOptions, cfg: string, updated: string, backup: string, msg: string): Promise<string> {
-  const ok = await confirm(`将修改 opencode 全局配置 ${cfg}（${msg}），确认？`, opts.yes);
-  if (!ok) return `skills：未确认，跳过配置修改`;
-  await fs.writeFile(backup, await fs.readFile(cfg, "utf8"), "utf8");
-  await fs.writeFile(cfg, updated, "utf8");
-  if (!(await isValidJsonc(cfg))) {
-    // 写后损坏：回滚备份
-    await fs.writeFile(cfg, await fs.readFile(backup, "utf8"), "utf8");
-    return `skills：配置写入后校验失败，已回滚备份（${backup}）`;
+  // 拷贝全部 and-* 目录与共享模块 _shared/
+  const targets = entries.filter((n) => n.startsWith("and-") || n === "_shared");
+  await fs.mkdir(dstDir, { recursive: true });
+  const results: string[] = [];
+  for (const name of targets) {
+    const src = path.join(srcDir, name);
+    const dst = path.join(dstDir, name);
+    await copyDir(src, dst);
+    results.push(`skills：${name}/ 已拷贝到 ${dst}`);
   }
-  return `${msg}（备份 ${backup}）`;
-}
-
-export async function configureSkills(opts: DeployOptions): Promise<string> {
-  const cfg = await opencodeConfigFile();
-  if (!cfg) return `skills：未找到 opencode 全局配置（${opencodeConfigDir()}/opencode.json(c)），跳过`;
-  const raw = await fs.readFile(cfg, "utf8");
-  const repoSkillsPath = path.join(opts.repoRoot, "skills").replace(/\\/g, "/");
-  const skillsKeyRe = /"skills"\s*:\s*(\[[\s\S]*?\])/;
-  const m = raw.match(skillsKeyRe);
-  if (!m) {
-    // 顶层无 skills 字段：在首个 { 后插入
-    const backup = `${cfg}.bak`;
-    const inserted = raw.replace(/^\s*\{/, `{\n  "skills": ["${repoSkillsPath}"],`);
-    return writeConfigSafely(opts, cfg, inserted, backup, `已在 ${cfg} 顶层添加 ["${repoSkillsPath}"]`);
-  }
-  const arrayText = m[1];
-  if (arrayText.includes(`"${repoSkillsPath}"`)) {
-    return `skills：${cfg} 已含 ${repoSkillsPath}，跳过`;
-  }
-  // 数组已存在但缺路径：在数组末尾追加
-  const lastBracket = arrayText.lastIndexOf("]");
-  const inner = arrayText.slice(0, lastBracket).trimEnd();
-  const comma = inner.endsWith(",") || inner === "[" ? "" : ",";
-  const newArray = `${inner}${comma}\n    "${repoSkillsPath}"\n  ]`;
-  const backup = `${cfg}.bak`;
-  const updated = raw.replace(skillsKeyRe, `"skills": ${newArray}`);
-  return writeConfigSafely(opts, cfg, updated, backup, `已向 ${cfg} 追加 "${repoSkillsPath}"`);
+  return results;
 }
 
 // ---- target 校验 ----
@@ -179,11 +159,11 @@ export function assertTarget(target: string): void {
   }
 }
 
-/** 部署主流程（install 与 update 共用） */
+/** 部署主流程（init 与 update 共用） */
 export async function deploy(opts: DeployOptions): Promise<string[]> {
   const results: string[] = [];
   results.push(await copyAgentsMd(opts));
   results.push(...(await deployCommands(opts)));
-  results.push(await configureSkills(opts));
+  results.push(...(await copySkills(opts)));
   return results;
 }

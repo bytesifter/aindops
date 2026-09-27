@@ -8,8 +8,8 @@ function usage() {
     return `AndOps — AI Native for DevOps 自举安装器
 
 用法:
-  and install [--target opencode] [--repo <path>] [--yes]
-      在【当前目录】（目标项目内）执行：生成 AGENTS.md 指针、部署 and-* skill 命令、配置 skills 数组
+  and init [--target opencode] [--repo <path>] [--yes]
+      在【当前目录】（目标项目内）执行：生成 AGENTS.md 指针、部署 and-* skill 命令与 skills 副本到项目 .opencode/
   and update [--target opencode] [--repo <path>] [--yes]
       重跑部署逻辑，更新到仓库最新状态
   and --help / --version
@@ -87,20 +87,14 @@ async function assertValidRepo(repoRoot) {
         throw new Error(`不是有效的 AndOps 仓库（缺 ${marker}）：${repoRoot}`);
     }
 }
-/** 源仓库防护：目标 == AndOps 仓库根时拒绝 */
-function assertNotSourceRepo(targetDir, repoRoot) {
-    if (path.resolve(targetDir) === path.resolve(repoRoot)) {
-        throw new Error(`这是 AndOps 源仓库，无需 install；请到目标项目目录执行`);
-    }
-}
 async function runDeploy(args) {
     assertTarget(args.target);
     const repoRoot = resolveRepo(args);
     const targetDir = path.resolve(process.cwd());
     await assertValidRepo(repoRoot);
     await assertValidTarget(targetDir);
-    assertNotSourceRepo(targetDir, repoRoot);
-    const opts = { repoRoot, targetDir, yes: args.yes };
+    // 源仓库场景由 copyAgentsMd 内部处理（跳过 AGENTS.md），其余步骤照常
+    const opts = { repoRoot, targetDir, yes: args.yes, mode: args.command === "init" ? "init" : "update" };
     const results = await deploy(opts);
     results.forEach((r) => process.stdout.write(`  ✓ ${r}\n`));
 }
@@ -114,11 +108,11 @@ async function main() {
             case "version":
                 process.stdout.write("0.1.0\n");
                 return;
-            case "install":
-                await runDeploy(args);
+            case "init":
+                await runDeploy({ ...args, command: "init" });
                 return;
             case "update":
-                await runDeploy(args);
+                await runDeploy({ ...args, command: "update" });
                 return;
             default:
                 process.stdout.write(usage());
