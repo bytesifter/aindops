@@ -1,4 +1,4 @@
-# opencode API 契约（and-stale-cleanup 数据源）
+# opencode API 契约（and-worktree-cleanup / and-worktree-solidify 数据源）
 
 本文件记录本 skill 依赖的 opencode server API 端点契约（2026-09 实测），作为 `SKILL.md` 的实现参考。端点变化时更新本文件并在 skill 内回退。
 
@@ -16,6 +16,7 @@
 
 - 用 `opencode api <METHOD> <path>` 调用（`--param key=value` 传参失败时，直接拼 URL query，如 `GET "/api/worktree?projectID=<id>"`）
 - 会话清单经 `session.list` 返回的 `location.directory` 与会话 `projectID` 是映射与过滤的权威字段
+- 共享盘点模块（`../_shared/worktree_inventory.py`）已封装会话/worktree 清单获取，skill 优先调用共享模块而非手写 API 调用
 
 ## CLI 回退（API 失败时）
 
@@ -30,4 +31,4 @@ git 命令（`worktree list/remove`、`branch -d`、`merge-base --is-ancestor`�
 
 ## 版本记录
 
-- 2026-09-27：实测记录（当前 opencode 版本下 `session`/`worktree` 端点可用；`/api/vcs/branch` 仅只读、无分支删除端点）。
+- 2026-09-27：由旧 `and-stale-cleanup/references/api-contract.md` 迁移；补充共享盘点模块封装说明。

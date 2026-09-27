@@ -1,6 +1,6 @@
-# 分支名接口契约（worktree-manage 分支名规则权威源）
+# 分支名接口契约（and-worktree-solidify 分支名规则权威源）
 
-本文件是 worktree-manage skill 分支名规则的**权威源**：`SKILL.md` 只引用本文件，不内嵌分支命名规则常量。
+本文件是 and-worktree-solidify skill 分支名规则的**权威源**：`SKILL.md` 只引用本文件，不内嵌分支命名规则常量。
 
 ## 当前：AI 会话总结生成候选 → 人确认
 
