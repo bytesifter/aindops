@@ -1,6 +1,6 @@
 # AGENTS-docs.md 项目文档编写规范
 
-> 本规范归属于**程序项目层**（层归属与加载条件见 `./AGENTS.md` §二）；仅程序项目加载。
+> 本规范归属于**程序项目层**（层归属与加载条件见 `../AGENTS.md` §二）；仅程序项目加载。
 
 ## 一、规范
 
@@ -25,7 +25,7 @@
 
 **[必须] 文档目录结构（docs/ 与 getting-started/ 无条件必建；其余子目录按文档类型有无决定）：**
 
-各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./AGENTS-project.md` §6.3。完整布局见 `./agents-defaults.yaml` 的 `layout.docs`。
+各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。
 
 **架构文档类型枚举**（`docs/architecture/` 内的文档 [必须] 采用以下枚举类型）：
 
@@ -67,8 +67,8 @@
 
 ### 1.5 语言规范
 
-- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./AGENTS-language.md`
-- [必须] 代码注释格式见 `./AGENTS-comments.md`
+- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./norms/AGENTS-language.md`
+- [必须] 代码注释格式见 `./norms/AGENTS-comments.md`
 
 ### 1.6 职责边界
 
@@ -84,7 +84,7 @@
 | `docs/technical/<topic>/<detail>.md` | 复杂方案按需拆篇，保持单一主题 |
 
 - 每篇[必须]引用其上游架构文档章节
-- 技术方案在细化链中的位置、升级类强制要求、上游确认流程见 `./AGENTS-project.md` §6.3
+- 技术方案在细化链中的位置、升级类强制要求、上游确认流程见 `./norms/AGENTS-project.md` §6.3
 
 ## 二、LLM 工作流指南
 
@@ -158,4 +158,4 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 **最后更新**：2026-09-12
 **版本**：2.6
 **适用范围**：程序项目文档编写和维护
-**参考规范**：./AGENTS.md（总规范）、./AGENTS-project.md（通用开发规范）
+**参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）

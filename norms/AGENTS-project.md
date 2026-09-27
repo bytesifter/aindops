@@ -76,7 +76,7 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 | 无法识别   | 无              | 报错退出                                                     |
 | 程序错误   | 无              | 报告给人                                                     |
 
-层成员清单与触发条件见 `./AGENTS.md` §二；本节只表达「项目类型 → 加载哪些层」。
+层成员清单与触发条件见 `../AGENTS.md` §二；本节只表达「项目类型 → 加载哪些层」。
 
 ## 二、配置项目规范（.pd-config）
 
@@ -94,7 +94,7 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ### 2.3 加载规范
 
-配置项目按 `./AGENTS.md` §二 加载：横切层 + 触发层命中项。
+配置项目按 `../AGENTS.md` §二 加载：横切层 + 触发层命中项。
 
 **不加载**：程序项目层、文档项目层文件。
 
@@ -106,11 +106,11 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ### 3.2 加载规范
 
-文档项目按 `./AGENTS.md` §二 加载：横切层 + 文档项目层 + 触发层命中项。
+文档项目按 `../AGENTS.md` §二 加载：横切层 + 文档项目层 + 触发层命中项。
 
 **不加载**：程序项目层文件。
 
-文档项目的目录结构详见 `./AGENTS-notebook.md` §二。
+文档项目的目录结构详见 `./norms/AGENTS-notebook.md` §二。
 
 ## 四、程序项目规范
 
@@ -120,7 +120,7 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ```text
 根目录发现 build.gradle.kts
--> "检测到 Java 单一项目，应用 ./AGENTS-java.md 规范"
+-> "检测到 Java 单一项目，应用 ./norms/AGENTS-java.md 规范"
 -> 正常执行后续开发流程
 ```
 
@@ -129,18 +129,18 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 | 检测到                                    | 应用的规范                                       |
 | ----------------------------------------- | ------------------------------------------------ |
-| `build.gradle.kts` + Nacos 依赖           | ./AGENTS-java.md + ./AGENTS-java-spring-cloud.md |
-| `build.gradle.kts`（无 Nacos）            | ./AGENTS-java.md                                 |
-| `package.json` + `bun.lock` + `.vue` 文件 | ./AGENTS-ts.md + ./AGENTS-ts-vue.md              |
-| `package.json` + `bun.lock`               | ./AGENTS-ts.md                                   |
-| `pyproject.toml` + `uv.lock`              | ./AGENTS-python.md                               |
-| `go.mod`                                  | ./AGENTS-go.md                                   |
+| `build.gradle.kts` + Nacos 依赖           | ./norms/AGENTS-java.md + ./norms/AGENTS-java-spring-cloud.md |
+| `build.gradle.kts`（无 Nacos）            | ./norms/AGENTS-java.md                                 |
+| `package.json` + `bun.lock` + `.vue` 文件 | ./norms/AGENTS-ts.md + ./norms/AGENTS-ts-vue.md              |
+| `package.json` + `bun.lock`               | ./norms/AGENTS-ts.md                                   |
+| `pyproject.toml` + `uv.lock`              | ./norms/AGENTS-python.md                               |
+| `go.mod`                                  | ./norms/AGENTS-go.md                                   |
 
 ### 4.3 多项目仓库目录结构
 
 多项目仓库推荐使用以下目录结构，按技术栈和应用类型组织：
 
-结构见 `./agents-defaults.yaml` 的 `layout.monorepo`。
+结构见 `./norms/agents-defaults.yaml` 的 `layout.monorepo`。
 
 - `services/`：Java 后端微服务
 - `apps/`：可部署的前端或 CLI 应用
@@ -197,7 +197,7 @@ LLM 进入多项目仓库根目录后：
 - 禁止使用 `temp`、`tmp`、`wip`、`测试`、`优化` 等无语义提交信息
 - 格式：`<type>(<scope>): <具体描述>`，type 必须使用 Conventional Commits 规范
 - scope 必须是实际变更的模块名或目录名
-- 提交信息与 OpenSpec 产物的语言规则见 `./AGENTS-language.md`
+- 提交信息与 OpenSpec 产物的语言规则见 `./norms/AGENTS-language.md`
 
 ### 5.2 临时文件管理
 
@@ -232,7 +232,7 @@ LLM 进入多项目仓库根目录后：
 | 重复模块检查 | 新建文件前 grep 现有代码是否存在相似功能 | 合并而非新建 |
 | 废弃清理 | 新增功能后旧模块应标记废弃或删除 | 补充清理任务 |
 | 硬编码路径 | 代码中不包含 `"./data/"`、`"config/"` 等文件系统路径 | 改为从项目配置模块读取 |
-| 魔法数字 | 魔法数字是否已按 `./AGENTS-code.md` §二 处置 | 提取为模块级常量 |
+| 魔法数字 | 魔法数字是否已按 `./norms/AGENTS-code.md` §二 处置 | 提取为模块级常量 |
 | 提交信息 | 提交信息是否语义化、不包含无意义词 | 拒绝提交，要求重写 |
 | 归档一致性（归档前） | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | 阻止归档，提示先更新 context |
 | 归档一致性（归档前） | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | 阻止归档，提示先更新 config.yaml |
@@ -281,7 +281,7 @@ LLM 进入项目后，必须按以下格式声明：
 
 - "检测到配置项目，应用横切层规范"
 - "检测到文档项目，应用 AGENTS-notebook.md 规范"
-- "检测到 Java 单一项目，应用 ./AGENTS-java.md 规范"
+- "检测到 Java 单一项目，应用 ./norms/AGENTS-java.md 规范"
 - "检测到多项目仓库，共发现 3 个子项目（Java/TS/Python），建议 cd 到对应子目录操作"
 
 ### 7.2 检查清单
@@ -311,5 +311,5 @@ LLM 进入项目后，必须按以下格式声明：
 
 **最后更新**：2026-09-12
 **版本**：4.1
-**相关文件**：./AGENTS.md（主索引）
-**参考规范**：./AGENTS-java.md、./AGENTS-python.md、./AGENTS-ts.md、./AGENTS-go.md、./AGENTS-notebook.md
+**相关文件**：../AGENTS.md（主索引）
+**参考规范**：./norms/AGENTS-java.md、./norms/AGENTS-python.md、./norms/AGENTS-ts.md、./norms/AGENTS-go.md、./norms/AGENTS-notebook.md

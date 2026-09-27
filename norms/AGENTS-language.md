@@ -59,7 +59,7 @@
 
 ### 3.3 提交信息使用中文
 
-git 提交信息的描述部分应使用中文，type 和 scope 保留英文；提交信息格式见 `./AGENTS-project.md` §5.1。
+git 提交信息的描述部分应使用中文，type 和 scope 保留英文；提交信息格式见 `./norms/AGENTS-project.md` §5.1。
 
 ```
 ✅ 正确：feat(auth): 新增用户登录失败重试机制
@@ -305,4 +305,4 @@ LLM 进入项目后，在声明项目类型的同时应声明应用 AGENTS-langu
 
 **最后更新**：2026-09-12
 **版本**：1.2
-**相关文件**：./AGENTS.md（主索引，§一 语言规则）、./AGENTS-project.md（提交信息格式）
+**相关文件**：../AGENTS.md（主索引，§一 语言规则）、./norms/AGENTS-project.md（提交信息格式）

@@ -17,8 +17,8 @@ function usage(): string {
   return `AndOps — AI Native for DevOps 自举安装器
 
 用法:
-  and install <target-project> [--target opencode] [--repo <path>] [--yes]
-      将 AGENTS.md、and-* skill 命令、skills 配置部署到目标项目
+  and install [--target opencode] [--repo <path>] [--yes]
+      在【当前目录】（目标项目内）执行：生成 AGENTS.md 指针、部署 and-* skill 命令、配置 skills 数组
   and update [--target opencode] [--repo <path>] [--yes]
       重跑部署逻辑，更新到仓库最新状态
   and --help / --version
@@ -61,13 +61,10 @@ async function main(): Promise<void> {
         return;
       case "install": {
         assertTarget(args.target);
-        if (!args.targetDir) {
-          throw new Error("install 需要目标项目路径：and install <target-project>");
-        }
         const repoRoot = path.resolve(args.repo);
         const opts: DeployOptions = {
           repoRoot,
-          targetDir: path.resolve(args.targetDir),
+          targetDir: process.cwd(),
           yes: args.yes,
         };
         const results = await deploy(opts);

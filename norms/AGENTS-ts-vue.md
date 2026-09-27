@@ -2,13 +2,13 @@
 
 ## 一、Vue 项目规范概述
 
-本规范适用于所有基于 Vue 3 + TypeScript 的前端项目，所有 Vue 项目必须严格遵守，适用于人工开发及 AI 辅助开发全流程。使用本规范前请确保已阅读并遵守 `./AGENTS-ts.md`（TypeScript 通用规范）。
+本规范适用于所有基于 Vue 3 + TypeScript 的前端项目，所有 Vue 项目必须严格遵守，适用于人工开发及 AI 辅助开发全流程。使用本规范前请确保已阅读并遵守 `./norms/AGENTS-ts.md`（TypeScript 通用规范）。
 
 ## 二、项目结构与组织
 
 ### 2.1 目录规范
 
-Vue 项目采用**功能自治**的目录组织方式，默认结构见 `./agents-defaults.yaml` 的 `layout.typescript-vue`（`structure`）。每个功能模块包含该功能所需的所有文件（页面、组件、composable、store），实现高内聚。
+Vue 项目采用**功能自治**的目录组织方式，默认结构见 `./norms/agents-defaults.yaml` 的 `layout.typescript-vue`（`structure`）。每个功能模块包含该功能所需的所有文件（页面、组件、composable、store），实现高内聚。
 
 ### 2.2 目录命名规则
 
@@ -279,5 +279,5 @@ bun run dev
 
 **最后更新**：2026-09-12
 **版本**：1.1
-**前置规范**：./AGENTS-ts.md（必须同时应用）
-**相关文件**：./AGENTS.md（主索引）、./AGENTS-ts.md（TypeScript 通用规范）
+**前置规范**：./norms/AGENTS-ts.md（必须同时应用）
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-ts.md（TypeScript 通用规范）

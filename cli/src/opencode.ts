@@ -51,27 +51,32 @@ async function confirm(question: string, yes: boolean): Promise<boolean> {
   });
 }
 
-// ---- AGENTS.md 拷贝 ----
+// ---- AGENTS.md 指针生成（模板渲染） ----
 
 export async function copyAgentsMd(opts: DeployOptions): Promise<string> {
-  const src = path.join(opts.repoRoot, "AGENTS.md");
-  const dst = path.join(opts.targetDir, "AGENTS.md");
+  const templatePath = path.join(opts.repoRoot, "cli", "templates", "AGENTS.md.template");
+  let template: string;
   try {
-    await fs.access(src);
+    template = await fs.readFile(templatePath, "utf8");
   } catch {
-    return "AGENTS.md：仓库根无 AGENTS.md，跳过";
+    throw new Error(`AGENTS.md 模板缺失（${templatePath}），请确认 AndOps 仓库包含 cli/templates/AGENTS.md.template`);
   }
+  const dst = path.join(opts.targetDir, "AGENTS.md");
   const exists = await fs
     .access(dst)
     .then(() => true)
     .catch(() => false);
   if (exists) {
-    const ok = await confirm(`目标 ${dst} 已存在，覆盖？`, opts.yes);
-    if (!ok) return `AGENTS.md：已存在且未确认覆盖，保留原文件`;
+    throw new Error(`目标 ${dst} 已存在 AGENTS.md，请人工先处理（本 CLI 不自动覆盖）；处理后可重试`);
   }
+  const projectName = path.basename(opts.targetDir);
+  const repoPath = path.resolve(opts.repoRoot).replace(/\\/g, "/");
+  const content = template
+    .replaceAll("{{PROJECT_NAME}}", projectName)
+    .replaceAll("{{ANDOPS_REPO}}", repoPath);
   await fs.mkdir(opts.targetDir, { recursive: true });
-  await fs.copyFile(src, dst);
-  return `AGENTS.md：已拷贝 ${src} -> ${dst}`;
+  await fs.writeFile(dst, content, "utf8");
+  return `AGENTS.md：已生成指针 ${dst}（指向 ${repoPath}/AGENTS.md）`;
 }
 
 // ---- command 生成与部署 ----
