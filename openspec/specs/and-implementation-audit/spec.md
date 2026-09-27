@@ -8,12 +8,12 @@
 
 ### Requirement: 四类声明源运行时抽取
 
-审计 skill SHALL 在审计执行时从四类声明源抽取声明与规则清单，每条抽取必引「声明源文件+位置」：① openspec（`openspec/config.yaml` 的 `context` 目录结构描述 + change 产物）；② 规范（AGENTS-*.md 语言规范中的命名/格式化/注释/常量规则）；③ 架构文档（`docs/architecture/` 的模块划分/技术选型/数据模型/部署/安全/集成声明）；④ 技术方案（`docs/technical/<topic>/` 的包名规范/实现决策）。skill SHALL NOT 写死任何声明类型或路径。
+审计 skill SHALL 在审计执行时从四类声明源抽取声明与规则清单，每条抽取必引「声明源文件+位置」：① openspec（`openspec/config.yaml` 的 `context` 目录结构描述 + change 产物）；② 规范（适用语言规范中的命名/格式化/注释/常量规则）；③ 架构文档（模块划分/技术选型/数据模型/部署/安全/集成声明）；④ 技术方案（包名规范/实现决策）。**各声明源的具体文件与路径 SHALL 在运行时经项目根 `AGENTS.md` 定位规范体系后抽取确定**，skill SHALL NOT 写死任何声明类型、规范文件名或项目文档路径。
 
 #### Scenario: 抽取四类声明源
 
 - **WHEN** 审计一个程序项目
-- **THEN** skill 读取 config.yaml context、适用语言规范、架构文档与技术方案，抽取声明/规则清单，每条附声明源位置
+- **THEN** skill 经项目根 `AGENTS.md` 定位适用规范，确定并读取各声明源，抽取声明/规则清单，每条附声明源位置
 
 #### Scenario: 声明源缺失时缺位处理
 
