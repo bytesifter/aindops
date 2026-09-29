@@ -117,6 +117,12 @@ layout:
     articles/              # 宣传文章
     ├── assets/            # 文章配图等静态资源
     └── *.md               # 文章文件（kebab-case 命名）
+  test: |
+    # 测试目录分层（权威见 AGENTS-test.md §二）
+    tests/
+    ├── unit/         # 单元测试
+    ├── integration/  # 系统内测试
+    └── e2e/          # 端到端测试
   notebook: |
     notebook/
     ├── <topic>/           # 按主题分类，一层子目录

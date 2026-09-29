@@ -33,9 +33,7 @@
 
 ### 1.5 测试
 
-- [必须] 新增功能须有对应测试
-- [必须] 修复缺陷时补充回归测试
-- [推荐] 测试覆盖率目标不低于 80%（语言规范可细化）
+测试分层、目录、测试计划、过程与语言专项见 `./norms/AGENTS-test.md`（测试主题唯一权威源）。
 
 ### 1.6 重复实现检查
 
@@ -127,12 +125,12 @@
 ### 3.6 Go
 
 - 代码风格遵循 Go 官方（https://go.dev/doc/effective_go）与 Effective Go
-- [必须] 使用 Go 原生工具链 + `golangci-lint` 静态检查；测试用 Go 原生 `testing` 包（[禁止] 第三方测试框架替代）
+- [必须] 使用 Go 原生工具链 + `golangci-lint` 静态检查；测试约定见 `./norms/AGENTS-test.md` §五（Go 原生 `testing` 包）
 - [必须] 布局：`cmd/`（每可执行程序一目录，main 仅放此处）+ `internal/`（私有）+ `pkg/`（公开）；错误用 `%w` 包装保留错误链（[禁止] panic 作常规错误处理）
 - 注释格式：godoc（`//` 行注释，注释以标识符名开头），原则见 §二
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.go`
 
-**最后更新**：2026-09-27
-**版本**：1.0
-**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-language.md（语言政策）、./norms/AGENTS-project.md（开发流程）、./norms/AGENTS-docs.md（文档规范）
+**最后更新**：2026-09-29
+**版本**：1.1
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-language.md（语言政策）、./norms/AGENTS-project.md（开发流程）、./norms/AGENTS-docs.md（文档规范）、./norms/AGENTS-test.md（测试规范）
 **参考规范**：TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

@@ -1,13 +1,19 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# 项目上下文（注入 AI 的项目事实）
+context: |
+  # 目录结构
+  norms/    团队规范体系（AGENTS-*.md + agents-defaults.yaml）
+  skills/   技能定义（and-* 审计与运维 skill）
+  cli/      AndOps CLI 工具（TypeScript）
+  docs/     团队级文档（process-vision.md 等）
+  articles/ 技术文章产物
+  openspec/ 变更与 skill 行为契约
+  # 放置规则
+  规范正文放 norms/，根目录只留 AGENTS.md 路由表
+  新增 skill 放 skills/<name>/（含 SKILL.md + references/）
+  # 禁止区
+  根目录不散落规范文件（AGENTS-*.md 一律在 norms/ 下）
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
