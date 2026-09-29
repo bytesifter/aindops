@@ -2,7 +2,7 @@
 
 ## Context
 
-`openspec archive` 的副作用：change 移至 `archive/` + **spec delta 合并进主 spec**（`openspec/specs/`）。feature worktree 上归档使主 spec 变更只存在于 feature 短命分支——未合入 master 时其他人（从 master 拉）的 spec 是旧版（分叉），feature 被回收（§5.3 + and-worktree-cleanup）时 spec 变更丢失。归档是内置 openspec skill，`openspec/specs/` 无其行为契约。动机与范围见 proposal.md。
+`openspec archive` 的副作用：change 移至 `archive/` + **spec delta 合并进主 spec**（`openspec/specs/`）。feature worktree 上归档使主 spec 变更只存在于 feature 短命分支——未合入 master 时其他人（从 master 拉）的 spec 是旧版（分叉），feature 被回收（§5.3 + and-worktree-governance）时 spec 变更丢失。归档是内置 openspec skill，`openspec/specs/` 无其行为契约。动机与范围见 proposal.md。
 
 ## Goals / Non-Goals
 
