@@ -3,7 +3,7 @@
 
 以项目为治理锚点，盘点四类对象并建立关联，输出 JSON：
   - changes:        openspec `list --json` 的 change 清单（name/status）
-  - sessions:       opencode `GET /api/session?project=` 的会话（含 location、time.updated）
+  - sessions:       opencode `GET /api/session?project=` 的会话（含 location、time.updated、category: master/attached/orphan）
   - worktrees_api:  opencode `GET /api/worktree?projectID=` 的已保存 worktree
   - git_worktrees:  `git worktree list --porcelain` 的仓库 worktree
                     （含 branch/detached + dirty/in_merge/is_master/merged_to_master）
@@ -204,18 +204,29 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
     master_dir_n = normalize(master_dir)
     change_by_name = {c["name"]: c for c in changes}
 
-    # 会话归一化
+    # worktree 目录集合（会话归属判定：master / attached / orphan）
+    wt_dirs = {normalize(w.get("directory", "")) for w in git_worktrees if w.get("directory")}
+
+    # 会话归一化（category: master=master worktree 目录 / attached=其他 worktree / orphan=无有效归属含空目录）
     normalized_sessions = []
     for s in sessions:
         loc = s.get("location") or {}
         t = s.get("time") or {}
+        directory = normalize(loc.get("directory", ""))
+        if directory and directory == master_dir_n:
+            category = "master"
+        elif directory and directory in wt_dirs:
+            category = "attached"
+        else:
+            category = "orphan"
         normalized_sessions.append({
             "id": s.get("id", ""),
             "title": s.get("title", ""),
             "projectID": s.get("projectID", project),
             "time_updated": t.get("updated"),
             "time_created": t.get("created"),
-            "directory": normalize(loc.get("directory", "")),
+            "directory": directory,
+            "category": category,
         })
 
     # worktree API 归一化
@@ -282,7 +293,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
     wt_dirs = {w["directory"] for w in enriched_git_wt}
     orphan_sessions = [
         s["id"] for s in normalized_sessions
-        if s.get("directory") and s["directory"] not in wt_dirs
+        if s.get("category") == "orphan"
     ]
 
     correlations = {

@@ -27,4 +27,4 @@
 
 ## 5. spec 归档同步
 
-- [ ] 5.1 归档本 change 后同步 `openspec/specs/andops-cli/spec.md` 主 spec：命令改名、部署目录、源仓库语义、移除 skills 数组配置与写后验证两个 Requirement，验证 `openspec list --specs` 中 andops-cli 的 requirement 数符合预期（10 个中删 2 个，6 个改写，计为新增/移除后的最终数）
+- [x] 5.1 归档本 change 后同步 `openspec/specs/andops-cli/spec.md` 主 spec：命令改名、部署目录、源仓库语义、移除 skills 数组配置与写后验证两个 Requirement，验证 `openspec list --specs` 中 andops-cli 的 requirement 数符合预期（10 个中删 2 个，6 个改写，计为新增/移除后的最终数）

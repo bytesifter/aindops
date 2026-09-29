@@ -18,6 +18,18 @@ Start a new change using the experimental artifact-driven approach.
 
 **Steps**
 
+0. **worktree 门禁（强制，先于一切步骤）**
+
+   执行前先判定当前会话所在 worktree 是否处于 master 分支：
+
+   ```bash
+   python <本skill目录>/../_shared/worktree_ops_gate.py --dir <当前工作目录>
+   ```
+
+   解析 JSON 输出的 `allowed` 字段：
+   - `allowed=false`（master 分支 / 非 git 仓库）→ **停下**，报告 `reason`，提示「新 change 生成与实施须在 feature worktree 执行」，不执行后续任何步骤。
+   - `allowed=true` → 继续后续步骤。
+
 1. **If no clear input provided, ask what they want to build**
 
    Ask the user (open-ended, no preset options):

@@ -2,7 +2,7 @@
 
 ## 一、tasks.md 组织规则
 
-tasks.md 组织规则（功能点配对、测试落位、三类任务归类）见 `./norms/AGENTS-project.md` §6.1。
+tasks.md 组织规则（功能点配对、测试落位、三类任务归类）见 `./norms/AGENTS-test.md` §四.1。
 
 ## 二、Skill 协作规范
 
@@ -12,9 +12,9 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | `./norms/AGENTS-project.md` §6.1 |
+| tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | `./norms/AGENTS-test.md` §四.1 |
 | tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./norms/AGENTS-docs.md` §三 |
-| tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | `./norms/AGENTS-project.md` §6.1 |
+| tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | `./norms/AGENTS-test.md` §四.1 |
 | tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/AGENTS-openspec.md` §3.1 |
 | tasks.md 创建后 | 上游引用完整性（愿景/架构/技术方案，缺层显式标注） | `./norms/AGENTS-project.md` §6.3 |
 
@@ -22,18 +22,18 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 开始实施前 | 三类任务各至少一项 | `./norms/AGENTS-project.md` §6.1 |
-| 每项「实现代码」完成后 | 运行对应测试并确认新增测试通过 | `./norms/AGENTS-project.md` §6.2 |
-| 所有任务完成后 | 三类已勾选任务各有至少一项 | `./norms/AGENTS-project.md` §6.1 |
+| 开始实施前 | 三类任务各至少一项 | `./norms/AGENTS-test.md` §四.1 |
+| 每项「实现代码」完成后 | 运行对应测试并确认新增测试通过 | `./norms/AGENTS-test.md` §四.2 |
+| 所有任务完成后 | 三类已勾选任务各有至少一项 | `./norms/AGENTS-test.md` §四.1 |
 
 ### openspec-archive-change 阶段
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 归档前 | 三类任务均已勾选完成 | `./norms/AGENTS-project.md` §6.1 |
+| 归档前 | 三类任务均已勾选完成 | `./norms/AGENTS-test.md` §四.1 |
 | 归档前 | 文档差异验证，或确认豁免声明仍有效 | `./norms/AGENTS-docs.md` §三 |
-| 归档前 | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | `./norms/AGENTS-project.md` §6.2 |
-| 归档前 | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | `./norms/AGENTS-project.md` §6.2 |
+| 归档前 | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | `./norms/AGENTS-test.md` §四.2 |
+| 归档前 | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | `./norms/AGENTS-test.md` §四.2 |
 | 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/AGENTS-openspec.md` §五 |
 
 ## 三、项目配置要求与模板
@@ -75,11 +75,18 @@ operations:
 
 OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspec --help` 为准；本仓库不固化具体 skill 名与子命令（随工具版本变化）。
 
-## 五、归档时机
+## 五、worktree 分治
+
+### 生成与实施（feature worktree）
+
+- [禁止] 在 master worktree 执行 `openspec new change` / `openspec propose` / `openspec apply-change`
+- [必须] 新 change 的生成与实施在 feature worktree（opencode 沙箱 / feature 分支 worktree）执行
+
+### 归档时机（master 分支）
 
 - [必须] 归档（含 spec 合并进主 spec）在 **master 分支**上执行
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
 
-**最后更新**：2026-09-28
-**版本**：2.5
-**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）
+**最后更新**：2026-09-29
+**版本**：2.7
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）

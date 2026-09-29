@@ -9,5 +9,5 @@
 ## 2. 验证与归档
 
 - [x] 2.1 验证 `AGENTS-project.md` 未被修改（无 openspec 归档规则混入）、`AGENTS.md` §二 路由表无需变更（无新规范文件）；验证：git diff 确认 AGENTS-project.md 无本 change 相关改动
-- [ ] 2.2 运行 `openspec validate --all` 通过；验证：validate 全绿（skip_specs 不建 spec）
+- [x] 2.2 运行 `openspec validate --all` 通过；验证：validate 全绿（skip_specs 不建 spec）
 - [ ] 2.3 归档本 change（**在 master worktree 执行**，遵守新规则）后再次 `openspec validate --all` 通过；验证：validate 全绿

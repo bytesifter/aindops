@@ -56,3 +56,14 @@
 ## Open Questions
 
 无——目录名（norms/）、移动范围、skill/cli 不动均已确认。
+
+## 归档时现状记录（2026-09-29）
+
+本 change 的物理工作已于 `3512f6b` 在 master 完成（15 个 `AGENTS-*.md` + `agents-defaults.yaml` 移入 `norms/`、路由表与交叉引用更新、根目录仅留 `AGENTS.md`）。tasks.md 勾选在归档时补记。
+
+归档时 norms/ 实际为 11 个文件（10 个 `AGENTS-*.md` + 1 个 `agents-defaults.yaml`），与 proposal「15 个」存在偏差，成因是后续两个 change 的独立演进（非本 change 动作）：
+
+- `consolidate-language-norms`（6c80e0d）：合并 7 个语言专项规范（comments/go/java/java-spring-cloud/python/ts/ts-vue）进 `AGENTS-code.md`，15 → 8 个 `AGENTS-*.md`
+- norms 迭代（717523a）：新增 `AGENTS-test.md`，8 → 10 个 `AGENTS-*.md`
+
+本 change 的目录收拢动作本身不受影响：`norms/` 存在、根目录仅留 `AGENTS.md`、引用全部带 `norms/` 前缀（已 grep 验证）。
