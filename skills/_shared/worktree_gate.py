@@ -5,23 +5,25 @@
   - G1 master 执行入口: 当前会话（--session）worktree 必须 checkout 在 master 分支
     （当前会话目录对应 git worktree 的 branch == master），否则拒绝治理并给出原因
   - G2 当前应用限定: 只处理盘点 projectID 内对象（盘点已按 projectID 过滤，此处复核）
-  - G3 自保护（元数据）: 计算排除集——执行入口（master worktree）目录、活跃会话 worktree、
-    **change in-progress 的关联分支/worktree**；排除集供报告「保留区」与 SKILL 执行参考，
-    盘点数据 SHALL 完整透传（保护对象由 classify 标 keep，保证项目总览完整）
+  - G3 自保护（元数据）: 计算排除集——执行入口（master worktree）目录、**活跃会话** worktree
+    （按 `--idle-days` 闲置阈值判定，闲置会话可回收不入保留区）、**change in-progress 的关联分支/worktree**；
+    排除集供报告「保留区」与 SKILL 执行参考，盘点数据 SHALL 完整透传（保护对象由 classify 标 keep，
+    保证项目总览完整）
 
 与 spec「master worktree 执行入口」「change 状态门控处置」「自保护」一致：
   非 master 会话调用治理 SHALL 被拒绝；master worktree 自身、活跃会话 worktree、
   in-progress change 的关联资产 SHALL NOT 进入处置。
 
 用法:
-    python worktree_gate.py --inventory inventory.json --session <session-id>
+    python worktree_gate.py --inventory inventory.json --session <session-id> [--idle-days 15]
     python worktree_inventory.py --project <id> --master-dir <dir> --json \
-        | python worktree_gate.py --stdin --session <id>
+        | python worktree_gate.py --stdin --session <id> [--idle-days 15]
 
 输入:
     --inventory <file>  盘点 JSON 文件
     --stdin             从 stdin 读盘点 JSON
     --session <id>      调用会话 id（判定执行入口 + 自保护）
+    --idle-days <int>   会话闲置阈值天数（默认 15，SKILL 从 agents-defaults.yaml 读取传入）
     --exclude <dir>     额外排除的 worktree 目录（可多次）
 
 输出: JSON —— 原盘点（完整透传）+ 门禁结果 gate：
@@ -33,6 +35,7 @@
 import argparse
 import json
 import sys
+import time
 
 
 def normalize(p: str) -> str:
@@ -42,12 +45,28 @@ def normalize(p: str) -> str:
     return p.replace("\\", "/").rstrip("/")
 
 
+def session_active(session, idle_days):
+    """会话是否活跃：time_updated 距今 < idle_days；缺失/异常时间戳视为过期。"""
+    if not session:
+        return False
+    t = session.get("time_updated")
+    if not t:
+        return False
+    try:
+        t = int(t)
+        if t > 10 ** 12:  # 毫秒转秒
+            t //= 1000
+    except (TypeError, ValueError):
+        return False
+    return t >= int(time.time()) - idle_days * 86400
+
+
 def _wt_by_dir(git_worktrees):
     """git worktree 目录 -> 条目（已归一化匹配）。"""
     return {normalize(w.get("directory", "")): w for w in git_worktrees if w.get("directory")}
 
 
-def apply_gate(inventory, session_id, extra_exclude_dirs):
+def apply_gate(inventory, session_id, extra_exclude_dirs, idle_days=15):
     """施加门禁：master 执行入口判定 + 当前应用复核 + 自保护/change 门控排除。"""
     project = inventory.get("projectID", "")
     sessions = inventory.get("sessions", [])
@@ -86,10 +105,12 @@ def apply_gate(inventory, session_id, extra_exclude_dirs):
     if master_dir:
         exclude_dirs.add(normalize(master_dir))
 
-    # 活跃会话 worktree：存在会话指向的目录（排除执行入口会话外仍活跃者）
+    # 活跃会话 worktree：仅活跃会话目录进入排除集（闲置会话可回收，不入保留区；
+    # 纯会话对象处置由 classify 判定，此处自保护仅护活跃会话与执行入口）
     for s in sessions:
         if s.get("id") != session_id and s.get("directory"):
-            exclude_dirs.add(normalize(s["directory"]))
+            if session_active(s, idle_days):
+                exclude_dirs.add(normalize(s["directory"]))
 
     # in-progress change 门控：排除其关联分支与 worktree
     excluded_branches = set()
@@ -122,6 +143,7 @@ def main():
     ap.add_argument("--inventory", help="盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
     ap.add_argument("--session", required=True, help="调用会话 id（判定入口 + 自保护）")
+    ap.add_argument("--idle-days", type=int, default=15, help="会话闲置阈值天数（默认 15，SKILL 从 agents-defaults.yaml 读取传入）")
     ap.add_argument("--exclude", action="append", default=[], help="额外排除目录（可多次）")
     a = ap.parse_args()
 
@@ -134,7 +156,7 @@ def main():
         print("需要 --inventory <file> 或 --stdin", file=sys.stderr)
         return 2
 
-    result = apply_gate(inventory, a.session, a.exclude)
+    result = apply_gate(inventory, a.session, a.exclude, a.idle_days)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

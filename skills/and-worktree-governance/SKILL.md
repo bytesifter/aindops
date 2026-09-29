@@ -1,7 +1,7 @@
 ---
 name: and-worktree-governance
-version: 0.3.0
-description: "项目级 worktree 治理（单 skill，AI 自主执行，双信号模型）：以项目（projectID）为治理锚点，一次盘点关联 openspec change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——固化无条件（有可固化内容每次治理就固化，含游离态落分支）→ 代码终端态清理（已合并+干净+change 完成态，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，对话内容 git 不可见故以闲置时间为代理）；change 状态门控分支（in-progress 不清理）；合并 feature→master 属审核能力不在治理范围（只标注待合并）；git 拒绝即停，治理报告落盘；标准运行时从规范体系抽取（./norms/AGENTS-worktree-governance.md）。当用户要求治理/看清项目 worktree 状态、收尾固化、回收残留与过期会话、快速对齐并行迭代时使用。反触发：worktree 创建（opencode 内置）、合并 feature→master 审核、普通 git 操作。"
+version: 0.4.0
+description: "项目级 worktree 治理（单 skill，AI 自主执行，双信号模型）：以项目（projectID）为治理锚点，一次盘点关联 openspec change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——固化无条件（有可固化内容每次治理就固化，含游离态落分支）→ 代码终端态清理（已合并+干净+change 完成态，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收——仅删会话、豁免先固化、当前会话 id 级保护；对话内容 git 不可见故以闲置时间为代理）；change 状态门控分支（in-progress 不清理）；合并 feature→master 属审核能力不在治理范围（只标注待合并）；git 拒绝即停，治理报告落盘；标准运行时从规范体系抽取（./norms/AGENTS-worktree-governance.md）。当用户要求治理/看清项目 worktree 状态、收尾固化、回收残留与过期会话、快速对齐并行迭代时使用。反触发：worktree 创建（opencode 内置）、合并 feature→master 审核、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -27,7 +27,7 @@ metadata:
 - **合并边界**：[禁止] 执行 feature→master 合并（审核能力，人守出口）；仅将「待合并」列为建议动作。
 - **change 门控**：change in-progress 的关联**分支** SHALL NOT 清理（迭代在飞）。
 - **固化无条件**：有可固化内容 SHALL 每次治理即固化，不等会话过期。
-- **会话删除不可逆**：回收会话前 SHALL 保证其代码工作已入 git（先固化后回收）。
+- **会话删除不可逆**：回收会话前 SHALL 保证其代码工作已入 git（先固化后回收）；纯会话回收（仅删会话记录、不删 worktree/分支，无代码载体）豁免该前提。
 - **git 拒绝即停**：[禁止] `git branch -D`、`git worktree remove --force`；git 拒绝 / 冲突 / 失败 SHALL 停下报告。
 - **无异常连续执行**：治理链 SHALL 在无异常时连续执行至完成，不逐操作等待确认。
 
@@ -51,7 +51,7 @@ python <本skill目录>/../_shared/worktree_inventory.py --project <projectID> -
 
 ```bash
 python <本skill目录>/../_shared/worktree_inventory.py --project <projectID> --master-dir <当前会话目录> --json \
-  | python <本skill目录>/../_shared/worktree_gate.py --stdin --session <当前会话ID>
+  | python <本skill目录>/../_shared/worktree_gate.py --stdin --session <当前会话ID> --idle-days <session_idle_days>
 ```
 
 - 检查 `gate.allowed`：`false` → **停下**，报告 `gate.reason`。
@@ -60,12 +60,13 @@ python <本skill目录>/../_shared/worktree_inventory.py --project <projectID> -
 ### Step 3 处置判定（调用共享模块）
 
 ```bash
-python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --session <当前会话ID> \
+python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --session <当前会话ID> --idle-days <session_idle_days> \
   | python <本skill目录>/../_shared/worktree_classify.py --stdin --idle-days <session_idle_days>
 ```
 
-- `session_idle_days` 从 `./norms/agents-defaults.yaml` §worktree_governance 读取（默认 15），经 `--idle-days` 传入，本 skill 不内嵌常量。
-- 从 `objects` 取每对象的处置：`solidify`（无条件固化）/ `cleanup`（代码终端态）/ `recycle`（回收沙箱会话保留分支）/ `keep` / `stuck`，及 `pending_merge`、孤儿、会话闲置标注。
+- `session_idle_days` 从 `./norms/agents-defaults.yaml` §worktree_governance 读取（默认 15），经 `--idle-days` 传入 gate 与 classify，本 skill 不内嵌常量。
+- 从 `objects` 取每对象的处置：`solidify`（无条件固化）/ `cleanup`（代码终端态）/ `recycle`（回收沙箱会话保留分支；**纯会话对象仅删会话**）/ `keep` / `stuck`，及 `pending_merge`、孤儿、会话闲置标注。
+- 会话对象（`object_type=session`）：master 非当前会话与游离会话（directory 为空或无 worktree 归属）按闲置判定——闲置超阈值 → 纯会话回收（仅删会话），活跃 → 保留；当前会话（`gate.current_session`）无条件保留。
 
 ### Step 4 项目总览（只读，看清）
 
@@ -80,6 +81,9 @@ python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --s
 | <孤儿分支>        | -        | 未合并  | -       | -      | 保留   | 待合并(交审核) |
 | <游离残留>        | 孤儿     | -      | <dir>   | 闲置   | 清理   | 回收           |
 | <游离有工作>      | 孤儿     | -      | <dir>   | 活跃   | 固化   | 落分支保工作    |
+| <当前会话>        | master   | -      | master  | 活跃   | 保留   | 执行入口保护    |
+| <master 会话>     | master   | -      | master  | 闲置   | 回收   | 纯会话回收(仅删会话) |
+| <游离会话>        | 游离     | -      | -       | 闲置   | 回收   | 纯会话回收(仅删会话) |
 +------------------+----------+--------+---------+--------+--------+---------------+
 ```
 
@@ -122,8 +126,15 @@ R2 opencode session delete <会话 id>
    (分支保留待合并/进行中, 不删)
 ```
 
-- **先固化后回收（产物守恒）**：回收/清理前保证对象工作已入 git；`git worktree remove` 因脏被拒 → 该对象转为「卡死」，停下报告，不 `--force`。
-- 会话删除不可逆，删除前 SHALL 确认其代码工作已固化（对话内容 git 不可见，闲置>15 天是其"无新内容"代理）。
+4. 对每个 `disposal == recycle` 且 `object_type == "session"` 的**纯会话对象**（master 非当前会话 / 游离会话），执行**纯会话回收**（仅删会话，无 worktree/分支可删）：
+
+```
+S1 opencode session delete <会话 id>
+   (豁免「先固化后回收」前提；master worktree/分支/沙箱均不动)
+```
+
+- **先固化后回收（产物守恒）**：回收/清理前保证对象工作已入 git；`git worktree remove` 因脏被拒 → 该对象转为「卡死」，停下报告，不 `--force`。纯会话回收（仅删会话记录）无代码载体，豁免该前提。
+- 会话删除不可逆，删除前 SHALL 确认其代码工作已固化（对话内容 git 不可见，闲置>15 天是其"无新内容"代理）；纯会话对象无代码载体，直接按闲置判定。
 
 ### Step 7 治理报告落盘
 
@@ -145,6 +156,8 @@ R2 opencode session delete <会话 id>
 | 对象类型 | 标识 | 结果 |
 ### 回收（会话闲置, recycle）
 | 对象 | 沙箱 | 会话 | 分支(保留) |
+### 纯会话回收（master/游离会话, 仅删会话）
+| 类别 | 会话 | 闲置 | 结果 |
 ### 保留
 | 对象 | 原因 |
 ### 卡死

@@ -38,6 +38,13 @@ import sys
 import time
 
 
+def normalize(p: str) -> str:
+    """路径归一化：统一为正斜杠（与 inventory/gate 口径一致）。"""
+    if not p:
+        return p
+    return p.replace("\\", "/").rstrip("/")
+
+
 def git(dirpath, *args):
     """git -C <dirpath> <args...>：显式锁定仓库目录。"""
     try:
@@ -138,7 +145,8 @@ def decide(inventory, idle_days=15):
         dirty = w.get("dirty", False)
         in_merge = w.get("in_merge", False)
         is_master = w.get("is_master", False)
-        sess = session_by_dir.get(d)
+        # master worktree 对象不吸收会话（master 会话独立成纯会话对象，见会话循环）
+        sess = session_by_dir.get(d) if not is_master else None
         active = session_active(sess, now_sec, idle_days)
 
         obj = make_obj(d, branch, detached, dirty, in_merge, is_master, active, sess)
@@ -223,6 +231,85 @@ def decide(inventory, idle_days=15):
         else:
             obj["reason"] = "未合并 master，待合并（建议交审核）"
             obj["pending_merge"] = True
+        objects.append(obj)
+
+    # ---- 3) 纯会话对象（master 非当前会话 + 游离会话）----
+    current_session_id = inventory.get("gate", {}).get("current_session", "")
+    all_wt_dirs = set()
+    non_master_wt_dirs = set()
+    for w in git_wt:
+        wd = normalize(w.get("directory", ""))
+        if not wd:
+            continue
+        all_wt_dirs.add(wd)
+        if not w.get("is_master"):
+            non_master_wt_dirs.add(wd)
+    master_dir_n = normalize(master_dir)
+
+    for s in sessions:
+        sid = s.get("id", "")
+        sd = normalize(s.get("directory", ""))
+        category = s.get("category", "")
+
+        # 当前会话：无条件保留（会话 id 级保护，执行入口自保护）
+        if sid and sid == current_session_id:
+            objects.append({
+                "object_type": "session",
+                "directory": sd,
+                "branch": "",
+                "detached": False,
+                "dirty": False,
+                "in_merge": False,
+                "is_master": False,
+                "active_session": bool(session_active(s, now_sec, idle_days)),
+                "session_id": sid,
+                "change": None,
+                "change_status": None,
+                "orphan": False,
+                "merged_to_master": None,
+                "disposal": "keep",
+                "reason": "执行入口会话，保留（会话 id 级保护）",
+                "pending_merge": False,
+            })
+            continue
+
+        # 非 master worktree 会话：已由 worktree 对象处置，不重复成行
+        if sd and sd in non_master_wt_dirs:
+            continue
+
+        # 归类：master 目录非当前会话 / 游离会话（空目录或无 worktree 归属）
+        if category == "master" or sd == master_dir_n:
+            label = "master 会话"
+        elif category == "orphan" or not sd or sd not in all_wt_dirs:
+            label = "游离会话"
+        else:
+            # 其他 worktree 会话（防御，正常由 worktree 对象处置）
+            continue
+
+        active = session_active(s, now_sec, idle_days)
+        obj = {
+            "object_type": "session",
+            "directory": sd,
+            "branch": "",
+            "detached": False,
+            "dirty": False,
+            "in_merge": False,
+            "is_master": False,
+            "active_session": bool(active),
+            "session_id": sid,
+            "change": None,
+            "change_status": None,
+            "orphan": label == "游离会话",
+            "merged_to_master": None,
+            "disposal": "keep",
+            "reason": "",
+            "pending_merge": False,
+        }
+        if active:
+            obj["reason"] = f"{label}，会话活跃，保留"
+        else:
+            obj["disposal"] = "recycle"
+            obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
         objects.append(obj)
 
     return {"objects": objects}

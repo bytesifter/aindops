@@ -14,8 +14,8 @@
 |------|------|------|
 | `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送 |
 | `cleanup` | 代码终端态：分支已合并+干净+change 非 in-progress（或孤儿已合并）；游离纯残留（干净+HEAD 已入 master + 会话过期/无会话） | 删 worktree + 删分支（+ 会话） |
-| `recycle` | 未合并干净分支 + 会话过期/无会话 | 回收沙箱+会话，**保留分支**（待合并/进行中） |
-| `keep` | 执行入口自保护 / change in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 | 保留，报告原因 |
+| `recycle` | 未合并干净分支 + 会话过期/无会话；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
+| `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
 | `stuck` | 合并冲突未解决（dirty + in_merge） | 卡死，不处置，需人工介入 |
 | `pending_merge` | 未合并干净分支（keep/recycle 的标注位） | 待合并（建议交审核），治理不执行 feature→master 合并 |
 
@@ -30,6 +30,13 @@
   4. **代码终端态层（git 驱动，不等会话）**：游离纯残留（会话过期/无）→ `cleanup`；分支已合并+干净+非 in-progress（或孤儿已合并）→ `cleanup`
   5. **change 门控**：in-progress → `keep`（分支保留）
   6. **未合并干净分支**：会话活跃 → `keep` + pending_merge；会话过期/无 → `recycle` + pending_merge
+- **纯会话对象**（第三类对象，`object_type="session"`）：worktree 与 feature 分支循环之后单独判定，仅 `keep`/`recycle` 两态——
+  1. 当前会话（`gate.current_session` 会话 id 级）→ `keep`（无条件保护，即使闲置超阈值）
+  2. master 目录非当前会话（`category="master"`）→ 闲置判定
+  3. 游离会话（`category="orphan"` 或 directory 空 / 不属于任何 git worktree）→ 闲置判定
+  - 非 master worktree 会话（`category="attached"`）不重复成行，由 worktree 对象处置
+  - 闲置超阈值 → `recycle`（**纯会话回收**：仅 `opencode session delete`，不删 worktree/分支，豁免「先固化后回收」前提）；活跃 → `keep`
+  - master worktree 对象保持 `keep` 且不再挂接会话（master 会话独立成行，解除 first-wins）
 - **会话活跃判定**：`session_active(session)` = time_updated 距今 < `session_idle_days`（毫秒>10^12 自动转秒）；缺失/异常时间戳视为过期
 - **孤儿分支**（无 change）：已合并 → 代码终端态 cleanup；未合并 → keep/recycle + pending_merge
 - **游离态**：视为 feature 前置状态（落分支核心动作）；有提交未入主干 → solidify（落分支保提交）
@@ -47,7 +54,7 @@
 {
   objects: [
     {
-      object_type: "worktree" | "branch",
+      object_type: "worktree" | "branch" | "session",
       directory, branch, detached, dirty, in_merge,
       is_master, active_session, session_id,
       change, change_status,      # 关联 change 及状态（孤儿为 null）
@@ -61,9 +68,12 @@
 }
 ```
 
+- `object_type="session"`：纯会话对象（master 非当前会话 / 游离会话），`is_master=false`、`branch=""`、`merged_to_master=null`；`orphan=true` 表示游离会话；仅 `keep`/`recycle` 两态。
+
 ## 版本记录
 
 - 2026-09-27：初版（五类分组 + 时间维度超龄）
 - 2026-09-28：治理化改造（处置判定 solidify/cleanup/keep/stuck，去除年龄阈值）
 - 2026-09-28：项目锚点改造（对象状态机、change 门控、pending_merge、孤儿标注）
 - 2026-09-29：双信号模型改造（会话闲置判定、固化无条件、代码终端态分治、recycle 处置）
+- 2026-09-29：纯会话治理（`object_type="session"`、会话 id 级当前会话保护、纯会话回收豁免固化前提、master 对象不吸收会话）
