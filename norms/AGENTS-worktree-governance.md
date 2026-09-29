@@ -87,4 +87,4 @@
 
 **最后更新**：2026-09-30
 **版本**：0.7
-**相关文件**：基线 0.5，HEAD 侧独立升到 0.6（归档 change），master 侧也独立升到 0.6（报告落盘 change）——两侧各是一次独立变更，合并后应再进一档为 0.7
+**相关文件**：../AGENTS.md（主索引 §二 触发层）、./norms/agents-defaults.yaml（默认值）、./norms/AGENTS-docs.md（§1.8 四层分层）、../openspec/specs/and-worktree-governance（skill 行为契约）、./norms/AGENTS-openspec.md（归档钩子表 §二）
