@@ -120,7 +120,7 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ```text
 根目录发现 build.gradle.kts
--> "检测到 Java 单一项目，应用 ./norms/AGENTS-java.md 规范"
+-> "检测到 Java 单一项目，应用 ./norms/AGENTS-code.md §3.3 规范"
 -> 正常执行后续开发流程
 ```
 
@@ -129,12 +129,12 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 | 检测到                                    | 应用的规范                                       |
 | ----------------------------------------- | ------------------------------------------------ |
-| `build.gradle.kts` + Nacos 依赖           | ./norms/AGENTS-java.md + ./norms/AGENTS-java-spring-cloud.md |
-| `build.gradle.kts`（无 Nacos）            | ./norms/AGENTS-java.md                                 |
-| `package.json` + `bun.lock` + `.vue` 文件 | ./norms/AGENTS-ts.md + ./norms/AGENTS-ts-vue.md              |
-| `package.json` + `bun.lock`               | ./norms/AGENTS-ts.md                                   |
-| `pyproject.toml` + `uv.lock`              | ./norms/AGENTS-python.md                               |
-| `go.mod`                                  | ./norms/AGENTS-go.md                                   |
+| `build.gradle.kts` + Nacos 依赖           | ./norms/AGENTS-code.md §3.4（Spring Cloud）              |
+| `build.gradle.kts`（无 Nacos）            | ./norms/AGENTS-code.md §3.3（Java）                      |
+| `package.json` + `bun.lock` + `.vue` 文件 | ./norms/AGENTS-code.md §3.1 + §3.2（TS + Vue）           |
+| `package.json` + `bun.lock`               | ./norms/AGENTS-code.md §3.1（TS）                        |
+| `pyproject.toml` + `uv.lock`              | ./norms/AGENTS-code.md §3.5（Python）                    |
+| `go.mod`                                  | ./norms/AGENTS-code.md §3.6（Go）                        |
 
 ### 4.3 多项目仓库目录结构
 
@@ -207,11 +207,12 @@ LLM 进入多项目仓库根目录后：
 
 ### 5.3 分支管理
 
-- 采用 GitHub Flow：单一长期分支 `master`（集成分支 + 测试分支，时刻保持可部署）+ `feature/*` 短分支开发；参考：GitHub 官方 Guide（https://docs.github.com/en/get-started/using-github/github-flow）
-- 开发分支 `feature/<kebab-case 动词短语>`：唯一开发分支，经 worktree 承载，合并 master 后即回收
-- [禁止] 直接向 master 提交开发工作；[禁止] 维护旧版本线（只向前修复，修复同样走 `feature/*` → master → 新 tag）
-- 合并 master 保留合并提交（--no-ff），一 feature 一 merge 节点；master 测试失败快速恢复（就地修或 revert）
-- 发布：master 测试通过后打 tag `v<主>.<次>.<补>`（semver），事件驱动，由人工/CI 执行
+- 分支策略遵循 GitHub Flow（参考：https://docs.github.com/en/get-started/using-github/github-flow）：单一长期分支 `master`（集成分支 + 测试分支）+ `feature/*` 短分支开发
+- 团队约定：
+  - 开发分支 `feature/<kebab-case 动词短语>`：唯一开发分支，经 worktree 承载，合并 master 后即回收
+  - [禁止] 直接向 master 提交开发工作；[禁止] 维护旧版本线（只向前修复，修复同样走 `feature/*` → master → 新 tag）
+  - 合并 master 保留合并提交（--no-ff），一 feature 一 merge 节点；master 测试失败快速恢复（就地修或 revert）
+- 发布：遵循 semver（参考：https://semver.org/），master 测试通过后打 tag `v<主>.<次>.<补>`，事件驱动，由人工/CI 执行
 
 ## 六、程序项目开发流程
 
@@ -219,37 +220,11 @@ LLM 进入多项目仓库根目录后：
 
 ### 6.1 TDD 原则
 
-每个 OpenSpec 变更的 tasks.md [必须]以功能点为单位，按 TDD 循环顺序排列任务：
-
-| 任务模式 | 说明 | 示例 |
-|---------|------|------|
-| `编写测试` -> `实现代码` | 同一功能点的测试先于实现 | 登录编写测试 -> 登录实现代码 |
-| 测试直接写入 `tests/` | 测试是持久资产，不经过临时目录 | `tests/user-auth.test.ts` |
-| 无需改动归类 | 三类任务（代码实现/测试编写/文档更新）通过任务文本关键词自动归类 | `实现`->代码实现、`测试`->测试编写、`文档`->文档更新 |
-
-★ 每项"实现代码"任务完成后[必须]运行对应测试命令确认通过；归档前[必须]运行全量测试确认无回归。
+TDD 原则（测试先于实现、测试落位、三类任务归类）见 `./norms/AGENTS-test.md` §四.1。
 
 ### 6.2 质量门禁（AI Quality Gate）
 
-所有变更在 **openspec-apply-change** 阶段，AI 在输出代码前[必须]通过以下质量检查（替代 pre-commit 等本地检查工具，原 pre-commit 中的 ruff、mypy 等改为 CI 兜底）：
-
-#### 检查项
-
-| 检查类别 | 检查内容 | 失败处理 |
-|---------|---------|---------|
-| 重复模块检查 | 新建文件前 grep 现有代码是否存在相似功能 | 合并而非新建 |
-| 废弃清理 | 新增功能后旧模块应标记废弃或删除 | 补充清理任务 |
-| 硬编码路径 | 代码中不包含 `"./data/"`、`"config/"` 等文件系统路径 | 改为从项目配置模块读取 |
-| 魔法数字 | 魔法数字是否已按 `./norms/AGENTS-code.md` §二 处置 | 提取为模块级常量 |
-| 提交信息 | 提交信息是否语义化、不包含无意义词 | 拒绝提交，要求重写 |
-| 归档一致性（归档前） | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | 阻止归档，提示先更新 context |
-| 归档一致性（归档前） | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | 阻止归档，提示先更新 config.yaml |
-| 测试运行（实现代码时） | 运行对应任务的测试文件，确认新增测试通过 | 排查并解决失败问题后重试 |
-| 测试运行（归档前） | 运行项目全量测试命令，确认无新增失败 | 无新增失败即通过；既有失败记录不阻断 |
-
-#### 提交粒度约束
-
-单个任务的代码变更范围[必须]限制在一个关注域内。
+质量门禁（检查项、测试运行时机、提交粒度约束）见 `./norms/AGENTS-test.md` §四.2。
 
 ### 6.3 文档产物生命周期流程
 
@@ -289,7 +264,7 @@ LLM 进入项目后，必须按以下格式声明：
 
 - "检测到配置项目，应用横切层规范"
 - "检测到文档项目，应用 AGENTS-notebook.md 规范"
-- "检测到 Java 单一项目，应用 ./norms/AGENTS-java.md 规范"
+- "检测到 Java 单一项目，应用 ./norms/AGENTS-code.md §3.3 规范"
 - "检测到多项目仓库，共发现 3 个子项目（Java/TS/Python），建议 cd 到对应子目录操作"
 
 ### 7.2 检查清单
@@ -317,7 +292,7 @@ LLM 进入项目后，必须按以下格式声明：
 - [ ]  **规范符合性**：检查工作是否符合对应语言规范
 - [ ]  **临时文件管理**：临时文件存放于 `temp/`，提交前清理
 
-**最后更新**：2026-09-27
-**版本**：4.2
+**最后更新**：2026-09-29
+**版本**：4.4
 **相关文件**：../AGENTS.md（主索引）
-**参考规范**：./norms/AGENTS-java.md、./norms/AGENTS-python.md、./norms/AGENTS-ts.md、./norms/AGENTS-go.md、./norms/AGENTS-notebook.md
+**参考规范**：./norms/AGENTS-code.md、./norms/AGENTS-docs.md、./norms/AGENTS-test.md、./norms/AGENTS-notebook.md

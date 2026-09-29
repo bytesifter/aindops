@@ -25,7 +25,7 @@
 
 **[必须] 文档目录结构（docs/ 与 getting-started/ 无条件必建；其余子目录按文档类型有无决定）：**
 
-各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。
+各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。文档体系四层结构（对外层 / 顶层规划层 / 迭代层 / 落地层）见 §1.8。
 
 **架构文档类型枚举**（`docs/architecture/` 内的文档 [必须] 采用以下枚举类型）：
 
@@ -68,7 +68,7 @@
 ### 1.5 语言规范
 
 - [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./norms/AGENTS-language.md`
-- [必须] 代码注释格式见 `./norms/AGENTS-comments.md`
+- [必须] 代码注释格式见 `./norms/AGENTS-code.md` §二
 
 ### 1.6 职责边界
 
@@ -85,6 +85,25 @@
 
 - 每篇[必须]引用其上游架构文档章节
 - 技术方案在细化链中的位置、升级类强制要求、上游确认流程见 `./norms/AGENTS-project.md` §6.3
+- `docs/technical/` 承载**全局技术方案/流程**；**迭代技术方案**（本次迭代实际执行的方案）落 `dev-notes/proposals/`（见 §1.8）
+
+### 1.8 文档体系分层
+
+程序项目的文档产物按四层组织，本小节是分层结构的**唯一权威源**（层清单 / 各层目录 / 各层定位）；各层子目录的细化规则见对应文件：
+
+```
+层 1  对外层        articles/                   宣传文章
+层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ user-guide / api-reference / getting-started
+层 3  迭代层        dev-notes/                  governance / requirements / proposals / test-plans / test-reports
+层 4  落地层        openspec/                   proposal / specs / design / tasks
+```
+
+- **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
+- **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
+- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划与测试报告均在此层，规则见 `./norms/AGENTS-worktree-governance.md` §八 与 `./norms/AGENTS-test.md` §三
+- **落地层**：openspec 变更契约，独立目录不动，见 `./norms/AGENTS-openspec.md`
+
+完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`。
 
 ## 二、LLM 工作流指南
 
@@ -155,7 +174,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-09-12
-**版本**：2.6
+**最后更新**：2026-09-29
+**版本**：2.7
 **适用范围**：程序项目文档编写和维护
-**参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）
+**参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

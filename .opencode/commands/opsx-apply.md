@@ -11,6 +11,18 @@ Implement tasks from an OpenSpec change.
 
 **Steps**
 
+0. **worktree 门禁（强制，先于一切步骤）**
+
+   执行前先判定当前会话所在 worktree 是否处于 master 分支：
+
+   ```bash
+   python skills/_shared/worktree_ops_gate.py --dir <当前工作目录>
+   ```
+
+   解析 JSON 输出的 `allowed` 字段：
+   - `allowed=false`（master 分支 / 非 git 仓库）→ **停下**，报告 `reason`，提示「change 实施（apply）须在 feature worktree 执行」，不执行后续任何步骤。
+   - `allowed=true` → 继续后续步骤。
+
 1. **Select the change**
 
    If a name is provided, use it. Otherwise:
