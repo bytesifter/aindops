@@ -89,6 +89,25 @@ python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --s
 
 - 总览回答"做到哪 / 做完没 / 合并没 / 会话闲没闲"；`pending_merge` 对象列为「待合并（建议交审核）」，**不执行**。
 
+### Step 5a change 归档（openspec 归档流程）
+
+对 classify 输出 `archives` 中每个 `archive_ready == true` 的 change，执行 **openspec 归档流程**（change 生命周期闭环：complete → 归档 → spec 合并进主 spec）：
+
+```
+A0 前置检查：按 ./norms/AGENTS-openspec.md §二 归档钩子表逐项核验 5 项
+   (1 三类任务均已勾选完成 / 2 文档差异验证或豁免声明有效 /
+    3 config.yaml 目录结构一致 / 4 config.yaml 协议与技术栈一致 /
+    5 当前 worktree 处于 master 分支——门禁 G1 天然满足)
+A1 openspec archive <change> -y
+   (openspec 原生流程：change 移入 archive/ + spec delta 合并进主 spec；
+    openspec 自身的任务完成校验作第二道防线)
+A2 结果记录进治理报告「归档」小节
+```
+
+- 任一前置检查未过 → **停下**，报告未过项，进入「异常」，[禁止] 跳过检查强行归档。
+- `openspec archive` 报错 → **停下**，报告错误，进入「异常」，保留归档现场（change 已在 archive/ 或 spec 已合并），下次治理重新盘点可见。
+- 分支未合并的 complete change（`archive_ready == false` + pending_merge）→ 不归档，标注「待合并（建议交审核）」，归档等待分支合入 master 后由下次治理执行。
+
 ### Step 5 固化逻辑（无条件）
 
 对每个 `disposal == solidify` 的对象，按固化链连续执行（全程 `git -C <目录>`）。固化 **SHALL 无条件执行**：有可固化内容即固化（每次治理都做），SHALL NOT 等待会话过期或 change 状态。**按 `master_commit` 标记分派**：`master_commit == true` 走 M 链（master 工作区提交，见下），其余走 B 链（游离态/feature）。
@@ -120,6 +139,8 @@ M3 git -C <master worktree> push origin master
 
 - **合并边界**：B3 只同步主干进分支，[禁止] 合并 feature→master（审核能力）；M 链提交直接进 master 主干，是「master 工作区提交」需求的唯一例外，不改变 master worktree 目录自保护。
 - 固化只保工作入 git，不回收沙箱；沙箱是否回收由 Step 6 会话闲置判定决定。
+
+**时序**：Step 5a 归档（A 链，openspec 归档产物：change 移入 archive/ + spec 合并进主 spec）→ Step 5b 固化 B 链（游离/feature 落分支）→ Step 5c master 提交 M 链。归档产物（archive/ 移动 + spec 变更）进入 M 链 `git -C <master worktree> add -A` 范围，随 master 提交一并收口入库。
 
 ### Step 6 清理与回收（代码终端态 + 会话闲置）
 
@@ -192,6 +213,7 @@ S1 opencode session delete <会话 id>
 
 - **门禁不过**：非 master 会话 / 应用不符 → 停下报告 `gate.reason`。
 - **git 命令失败**：commit / merge / push / worktree remove / branch -d 任一报错 → 停下报告，不用 `-D` / `--force`。**master 提交链（M1 add / M2 commit / M3 push）任一失败同样停下报告进入「异常」，[禁止] `--force` 重推**。
+- **归档失败**：归档前置 5 项钩子检查任一未过 → 停下报告未过项；`openspec archive` 报错 → 停下报告错误，[禁止] 跳过检查强行归档。
 - **合并冲突**：合并 master→feature 冲突 → 停下报告冲突文件清单（`git -C <目录> diff --name-only --diff-filter=U`），给出解决建议，经用户确认后按其方案解决并重新合并，SHALL NOT 自动决定冲突解法。
 - **卡死对象**：既有未固化工作又无法清理（冲突态 / 删脏被拒）→ 停下报告，指引人工介入。
 - **规范未覆盖**：治理规范缺失或抽取失败 → 停下报告，不臆断标准执行删除。

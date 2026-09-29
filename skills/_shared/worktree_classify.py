@@ -332,7 +332,41 @@ def decide(inventory, idle_days=15):
             obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
         objects.append(obj)
 
-    return {"objects": objects}
+    # ---- 4) change 归档判定（archive_ready，供 skill Step 5a 归档执行）----
+    archive_list = []
+    change_to_branch_map = {c.get("change"): c for c in correlations.get("change_to_branch", [])}
+    for c in changes:
+        if c.get("status") != "complete":
+            continue  # in-progress 等非 complete 不标（迭代在飞 / 未终结）
+        name = c.get("name", "")
+        c2b = change_to_branch_map.get(name, {})
+        branch = c2b.get("branch") or None
+        merged = None
+        if branch:
+            # 优先复用 inventory 已探测的 merged_to_master；缺失时回退 git 实时判定
+            merged = branch_meta.get(branch, {}).get("merged_to_master")
+            if merged is None:
+                merged = merged_into_master(branch, master_dir)
+        entry = {
+            "change": name,
+            "status": c.get("status"),
+            "branch": branch,
+            "merged_to_master": merged,
+            "archive_ready": True,
+            "pending_merge": False,
+            "reason": "",
+        }
+        if branch and merged is False:
+            entry["archive_ready"] = False
+            entry["pending_merge"] = True
+            entry["reason"] = "complete 但分支未合并 master，待合并（建议交审核），归档等待分支合入"
+        elif branch:
+            entry["reason"] = "complete 且分支已合并 master，可归档"
+        else:
+            entry["reason"] = "complete 且无关联分支，可归档"
+        archive_list.append(entry)
+
+    return {"objects": objects, "archives": archive_list}
 
 
 def main():

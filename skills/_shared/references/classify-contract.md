@@ -40,6 +40,11 @@
 - **会话活跃判定**：`session_active(session)` = time_updated 距今 < `session_idle_days`（毫秒>10^12 自动转秒）；缺失/异常时间戳视为过期
 - **孤儿分支**（无 change）：已合并 → 代码终端态 cleanup；未合并 → keep/recycle + pending_merge
 - **游离态**：视为 feature 前置状态（落分支核心动作）；有提交未入主干 → solidify（落分支保提交）
+- **change 归档判定**（第四类对象，`archives` 字段，供 skill Step 5a 归档执行）：
+  - 仅 `inventory.changes` 中 `status=complete` 的 change 进入归档判定；in-progress 等非 complete 不标
+  - 关联分支（`correlations.change_to_branch` 的 branch）已合并 master（复用 `feature_branches[].merged_to_master`，缺失回退 git `merged_into_master`）或无关联分支 → `archive_ready: true`（可归档）
+  - 关联分支未合并 master → `archive_ready: false` + `pending_merge: true`（待合并，建议交审核，归档等待分支合入）
+  - 判定数据复用 inventory 已有字段，不新增数据源
 
 ## git 命令约束
 
@@ -65,11 +70,23 @@
       pending_merge: bool,         # 待合并（建议交审核）
       master_commit: bool          # master 工作区提交（solidify 且 is_master 时为 true，skill 走 M 链）
     }
+  ],
+  archives: [                      # change 归档判定（第四类对象，供 skill Step 5a）
+    {
+      change: string,              # change 名
+      status: "complete",          # 仅 complete 进入（in-progress 不标）
+      branch: "feature/<change>" | null,   # 关联分支（无则 null）
+      merged_to_master: bool | null,       # 分支合并状态（无分支为 null）
+      archive_ready: bool,         # true=可归档；false=分支未合并不归档
+      pending_merge: bool,         # 分支未合并标注（待合并，建议交审核）
+      reason: string
+    }
   ]
 }
 ```
 
 - `object_type="session"`：纯会话对象（master 非当前会话 / 游离会话），`is_master=false`、`branch=""`、`merged_to_master=null`；`orphan=true` 表示游离会话；仅 `keep`/`recycle` 两态。
+- `archives`：独立于 `objects` 返回（不混入 worktree/branch/session 处置），change 归档判定数据复用 inventory 已有字段（changes / change_to_branch / feature_branches.merged_to_master），不新增数据源。
 
 ## 版本记录
 
@@ -79,3 +96,4 @@
 - 2026-09-29：双信号模型改造（会话闲置判定、固化无条件、代码终端态分治、recycle 处置）
 - 2026-09-29：纯会话治理（`object_type="session"`、会话 id 级当前会话保护、纯会话回收豁免固化前提、master 对象不吸收会话）
 - 2026-09-29：master 工作区提交（is_master 分支脏判定 + 项目级 change 门控 + complete 锚点 → solidify/master_commit）
+- 2026-09-29：change 归档执行（archives 字段：complete + 分支已合并/无分支 → archive_ready；未合并 → pending_merge；in-progress 不标）

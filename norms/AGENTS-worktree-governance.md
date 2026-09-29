@@ -51,6 +51,10 @@
 
 [必须] 以 openspec change 状态门控**分支**处置：change in-progress → 其关联分支 [禁止] 清理（迭代在飞）；complete / archived → 分支可进入终端态 / 待合并判定。孤儿对象（无 change）按代码状态判定（已合并=完成可清理，未合并=待合并保留），会话仍按 §五 闲置单独判定。
 
+[必须] **change 归档执行**（change 生命周期闭环，治理动作）：complete 状态 change 且其关联分支已合并 master（或无关联分支）→ 执行 **openspec 归档流程**——归档前按 `./norms/AGENTS-openspec.md` §二 归档钩子表逐项核验 5 项前置检查（master 分支项由治理门禁天然满足），通过后 `openspec archive <change>` 归档（change 移入 archive/ + spec delta 合并进主 spec）。归档产物（archive/ 移动 + spec 合并）纳入「master 工作区提交」M 链收口入库。
+
+[必须] 归档触发门控：change in-progress [禁止] 归档（迭代在飞）；complete 但关联分支未合并 master [禁止] 归档（待合并，建议交审核，归档等待分支合入后由下次治理执行）。归档前置 5 项检查任一未过或 `openspec archive` 报错 → 停下报告进入「异常」，[禁止] 跳过检查强行归档。归档动作本身属 openspec 流程，本规范只收治理口径，5 项检查正文见 `./norms/AGENTS-openspec.md` §二（主题单一权威，不复述）。
+
 ## 七、合并边界与停止纪律
 
 [必须] feature→master 合并不是本治理职责（审核能力，人守出口）：治理 [禁止] 执行 feature→master 合并，SHALL 将「待合并」分支作为建议动作列于总览与报告，交审核流程处理。固化链内「合并 master→feature 同步主干」是治理动作，在范围内。
@@ -59,8 +63,9 @@
 
 1. git 命令失败（删脏 worktree 被拒、删 checkout 中分支被拒、其他命令报错）
 2. 合并冲突（停下报告冲突文件清单，经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法）
-3. 治理规范未覆盖某对象（停下报告，[禁止] 自行臆断标准执行删除）
-4. 调用者显式中断
+3. 归档前置检查未过或 `openspec archive` 报错（停下报告未过项/错误，[禁止] 跳过检查强行归档）
+4. 治理规范未覆盖某对象（停下报告，[禁止] 自行臆断标准执行删除）
+5. 调用者显式中断
 
 [禁止] 使用 `git branch -D`、`git worktree remove --force` 等强制手段绕过 git 拒绝。
 
@@ -77,6 +82,6 @@
 
 可迭代默认值（报告目录、会话闲置阈值等）见 `./norms/agents-defaults.yaml` §worktree_governance。
 
-**最后更新**：2026-09-29
-**版本**：0.5
-**相关文件**：../AGENTS.md（主索引 §二 触发层）、./norms/agents-defaults.yaml（默认值）、../openspec/specs/and-worktree-governance（skill 行为契约）
+**最后更新**：2026-09-30
+**版本**：0.6
+**相关文件**：../AGENTS.md（主索引 §二 触发层）、./norms/agents-defaults.yaml（默认值）、../openspec/specs/and-worktree-governance（skill 行为契约）、./norms/AGENTS-openspec.md（归档钩子表 §二）
