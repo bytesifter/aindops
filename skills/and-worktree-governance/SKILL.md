@@ -91,7 +91,9 @@ python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --s
 
 ### Step 5 固化逻辑（无条件）
 
-对每个 `disposal == solidify` 的对象，按固化链连续执行（全程 `git -C <目录>`）。固化 **SHALL 无条件执行**：有可固化内容即固化（每次治理都做），SHALL NOT 等待会话过期或 change 状态。
+对每个 `disposal == solidify` 的对象，按固化链连续执行（全程 `git -C <目录>`）。固化 **SHALL 无条件执行**：有可固化内容即固化（每次治理都做），SHALL NOT 等待会话过期或 change 状态。**按 `master_commit` 标记分派**：`master_commit == true` 走 M 链（master 工作区提交，见下），其余走 B 链（游离态/feature）。
+
+**B 链（游离态 / feature 分支）**：
 
 ```
 B1 有未提交工作 -> git -C <目录> add -A && git -C <目录> commit -m "<message>"
@@ -104,7 +106,19 @@ B4 推送远端 -> git -C <目录> push -u origin <当前分支>（已有跟踪�
    (推送失败 -> 停下报告)
 ```
 
-- **合并边界**：B3 只同步主干进分支，[禁止] 合并 feature→master（审核能力）。
+**M 链（master 工作区提交，`master_commit == true`）**——master 脏且项目级无 in-progress change、存在 complete/archived change 锚点时的收口提交：
+
+```
+M0 先落盘治理报告  -> 写入 <master worktree>/.and-governance/reports/<YYYYmmdd-HHMMSS>.md
+   (报告先于提交落盘，随本次提交入库；报告不记录本次提交 hash，由 git log 提供)
+M1 git -C <master worktree> add -A
+M2 git -C <master worktree> commit -m "governance: <关联 change 主题> master 收口"
+   (关联 change = inventory.changes 中 complete/archived 的 change，多个取清单首个；主题取 change name)
+M3 git -C <master worktree> push origin master
+   (推送失败 -> 停下报告，见停止纪律；[禁止] --force)
+```
+
+- **合并边界**：B3 只同步主干进分支，[禁止] 合并 feature→master（审核能力）；M 链提交直接进 master 主干，是「master 工作区提交」需求的唯一例外，不改变 master worktree 目录自保护。
 - 固化只保工作入 git，不回收沙箱；沙箱是否回收由 Step 6 会话闲置判定决定。
 
 ### Step 6 清理与回收（代码终端态 + 会话闲置）
@@ -140,6 +154,10 @@ S1 opencode session delete <会话 id>
 
 将治理结果写入报告：`<master worktree>/.and-governance/reports/<YYYYmmdd-HHMMSS>.md`。
 
+**报告时序**：
+- **默认时序**（无 master 提交）：Step 7 末尾落盘报告。
+- **master 提交场景**（存在 `master_commit == true` 对象）：报告 **M0 先落盘**（在 M1 `add -A` 之前写入），随 master 提交入库，成为版本化治理证据；报告不记录本次 master 提交的 hash（自指），hash 由 `git log` 提供。
+
 报告含两部分（见治理规范 §六 / 报告模板）：
 
 ```
@@ -173,7 +191,7 @@ S1 opencode session delete <会话 id>
 治理链在**无异常时连续执行、不停顿**，仅在以下情形停下并报告（记录进报告「异常」）：
 
 - **门禁不过**：非 master 会话 / 应用不符 → 停下报告 `gate.reason`。
-- **git 命令失败**：commit / merge / push / worktree remove / branch -d 任一报错 → 停下报告，不用 `-D` / `--force`。
+- **git 命令失败**：commit / merge / push / worktree remove / branch -d 任一报错 → 停下报告，不用 `-D` / `--force`。**master 提交链（M1 add / M2 commit / M3 push）任一失败同样停下报告进入「异常」，[禁止] `--force` 重推**。
 - **合并冲突**：合并 master→feature 冲突 → 停下报告冲突文件清单（`git -C <目录> diff --name-only --diff-filter=U`），给出解决建议，经用户确认后按其方案解决并重新合并，SHALL NOT 自动决定冲突解法。
 - **卡死对象**：既有未固化工作又无法清理（冲突态 / 删脏被拒）→ 停下报告，指引人工介入。
 - **规范未覆盖**：治理规范缺失或抽取失败 → 停下报告，不臆断标准执行删除。

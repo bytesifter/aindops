@@ -27,6 +27,10 @@
 
 [推荐] commit message 基于关联会话内容总结生成（主题化一句话）；执行后不满意可 `git commit --amend` 事后修改。
 
+[必须] **master 工作区提交**（master worktree 收口提交，与游离/feature 固化并列）：当 master 工作区存在未提交改动时，按三重门控判定——①master 脏；②项目级无 in-progress change（存在任一 in-progress 视为迭代在飞，master 不收口）；③存在终结 change 锚点（`inventory.changes` 中 complete/archived 状态，多个取清单首个）。三条件全满足时执行提交链：**先落盘治理报告**（报告随本次提交入库，不记录本次提交 hash）→ `git -C <master worktree> add -A` → commit 到 master（message 格式 `governance: <关联 change 主题> master 收口`）→ `push origin master`。
+
+[必须] master 提交以关联 change 为语义锚点：有 complete/archived change 才提交（有业务上下文），[禁止] 无 change 锚点时臆断提交 master 主干。提交链任一 git 命令失败（add/commit/push）→ 停下报告进入「异常」，[禁止] 使用 `--force` 重推。master worktree 目录自身保持自保护（执行入口，永不清理），提交仅针对工作区代码。
+
 ## 四、代码对象终端态清理
 
 [必须] 对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象执行清理：`git worktree remove <目录>` → `git branch -d <分支>`。git 状态足以判定代码终端态，[禁止] 因会话未闲置推迟代码对象清理；脏则先固化（先固化后清理）。
@@ -74,5 +78,5 @@
 可迭代默认值（报告目录、会话闲置阈值等）见 `./norms/agents-defaults.yaml` §worktree_governance。
 
 **最后更新**：2026-09-29
-**版本**：0.4
+**版本**：0.5
 **相关文件**：../AGENTS.md（主索引 §二 触发层）、./norms/agents-defaults.yaml（默认值）、../openspec/specs/and-worktree-governance（skill 行为契约）

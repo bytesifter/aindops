@@ -96,8 +96,17 @@ def decide(inventory, idle_days=15):
     git_wt = inventory.get("git_worktrees", [])
     feature_branches = inventory.get("feature_branches", [])
     correlations = inventory.get("correlations", {})
+    changes = inventory.get("changes", [])
     master_dir = inventory.get("master_dir", "")
     now_sec = int(time.time())
+
+    # 项目级 change 状态门控（master 工作区提交锚点）：
+    # 存在任一 in-progress change = 迭代在飞，master 不收口；
+    # 存在 complete/archived change = 可关联终结锚点，master 提交有业务上下文
+    has_in_progress_change = any(c.get("status") == "in-progress" for c in changes)
+    master_commit_anchor = next(
+        (c for c in changes if c.get("status") in ("complete", "archived")), None
+    )
 
     session_by_dir = {}
     for s in sessions:
@@ -134,6 +143,7 @@ def decide(inventory, idle_days=15):
             "disposal": "keep",
             "reason": "",
             "pending_merge": False,
+            "master_commit": False,
         }
         return obj
 
@@ -151,9 +161,19 @@ def decide(inventory, idle_days=15):
 
         obj = make_obj(d, branch, detached, dirty, in_merge, is_master, active, sess)
 
-        # 执行入口自保护
+        # 执行入口自保护 + master 工作区提交（双信号扩展）
         if is_master:
-            obj["reason"] = "master worktree 执行入口，自保护"
+            if dirty:
+                if has_in_progress_change:
+                    obj["reason"] = "master 工作区脏，项目有 in-progress change，迭代在飞，master 不收口"
+                elif master_commit_anchor is not None:
+                    obj["disposal"] = "solidify"
+                    obj["master_commit"] = True
+                    obj["reason"] = f"master 工作区脏，无 in-progress change，基于 change「{master_commit_anchor.get('name', '')}」终结收口提交"
+                else:
+                    obj["reason"] = "master 工作区脏，无 change 锚点，不臆断提交 master"
+            else:
+                obj["reason"] = "master worktree 执行入口，自保护"
             objects.append(obj)
             continue
         # 合并冲突未解决

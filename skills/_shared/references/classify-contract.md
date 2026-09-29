@@ -12,7 +12,7 @@
 
 | 处置 | 判定 | 动作（skill 执行） |
 |------|------|------|
-| `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送 |
+| `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理）；**或 master 工作区脏 + 项目级无 in-progress change + 存在 complete/archived change 锚点**（`master_commit=true`） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送；**master 分支走 M 链：先落盘报告 → add -A → commit 到 master（message 引用锚点 change 主题）→ push origin master** |
 | `cleanup` | 代码终端态：分支已合并+干净+change 非 in-progress（或孤儿已合并）；游离纯残留（干净+HEAD 已入 master + 会话过期/无会话） | 删 worktree + 删分支（+ 会话） |
 | `recycle` | 未合并干净分支 + 会话过期/无会话；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
 | `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
@@ -24,7 +24,7 @@
 ## 判定规则
 
 - **判定顺序**（每 worktree）：
-  1. 执行入口（is_master）→ `keep`
+  1. 执行入口（is_master）→ 干净 `keep`；**脏时按 master 工作区提交判定：有 in-progress change → keep「迭代在飞」；无 in-progress 且有 complete/archived 锚点 → `solidify`（`master_commit=true`）；无锚点 → keep「不臆断提交」**
   2. 合并冲突（dirty + in_merge）→ `stuck`
   3. **固化层（无条件）**：未提交工作或游离未入主干 → `solidify`
   4. **代码终端态层（git 驱动，不等会话）**：游离纯残留（会话过期/无）→ `cleanup`；分支已合并+干净+非 in-progress（或孤儿已合并）→ `cleanup`
@@ -62,7 +62,8 @@
       merged_to_master,           # None 未判定 / bool
       disposal: "solidify"|"cleanup"|"recycle"|"keep"|"stuck",
       reason: string,
-      pending_merge: bool         # 待合并（建议交审核）
+      pending_merge: bool,         # 待合并（建议交审核）
+      master_commit: bool          # master 工作区提交（solidify 且 is_master 时为 true，skill 走 M 链）
     }
   ]
 }
@@ -77,3 +78,4 @@
 - 2026-09-28：项目锚点改造（对象状态机、change 门控、pending_merge、孤儿标注）
 - 2026-09-29：双信号模型改造（会话闲置判定、固化无条件、代码终端态分治、recycle 处置）
 - 2026-09-29：纯会话治理（`object_type="session"`、会话 id 级当前会话保护、纯会话回收豁免固化前提、master 对象不吸收会话）
+- 2026-09-29：master 工作区提交（is_master 分支脏判定 + 项目级 change 门控 + complete 锚点 → solidify/master_commit）
