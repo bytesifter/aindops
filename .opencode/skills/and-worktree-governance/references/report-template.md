@@ -1,6 +1,6 @@
 # 治理报告模板（and-worktree-governance）
 
-本模板定义治理报告的结构（项目总览 + 动作结果），供 skill 每次治理落盘使用。报告写入 `<master worktree>/.and-governance/reports/<YYYYmmdd-HHMMSS>.md`。
+本模板定义治理报告的结构（项目总览 + 动作结果），供 skill 每次治理落盘使用。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
 ```markdown
 # worktree 治理报告
