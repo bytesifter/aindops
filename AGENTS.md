@@ -40,6 +40,7 @@
 | **./norms/AGENTS-article.md** | 技术文章写作规范（写作规划 + 文章规范，标题内容化） | 存在 `articles/` 产物，或撰写/校验 articles 类文章时 |
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
+| **./norms/AGENTS-worktree-governance.md** | worktree 治理标准（清理/固化/报告/停止纪律） | 执行 and-worktree-governance 治理时 |
 
 ## 三、使用方式
 
