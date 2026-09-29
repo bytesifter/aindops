@@ -2,7 +2,7 @@
 
 ## Why
 
-master worktree 是稳定入口，已由治理 skill 强制为唯一执行入口（`worktree_gate.py` G1），归档也规定必须在其上执行；但「生成 change（new/propose）」与「实施（apply）」目前没有任何约束，导致 change 直接在 master 上生成与实施，污染稳定主干。活证据：`openspec/changes/master-worktree-commit/` 当前正以未提交状态躺在 master worktree。需要与「治理必须 master」对称的反向门禁：**new/propose/apply 禁止在 master worktree 执行，必须在 feature worktree 执行**。
+master worktree 是稳定入口，已由治理 skill 强制为唯一执行入口（`worktree_gate.py` G1），归档也规定必须在其上执行；但「生成 change（new/propose）」与「实施（apply）」目前没有任何约束，导致 change 直接在 master 上生成与实施，污染稳定主干。活证据：`master-worktree-commit` change 曾在 master worktree 直接生成（现作为反例归档于 `openspec/changes/archive/2026-09-29-master-worktree-commit/`，正是缺门禁导致的污染）。需要与「治理必须 master」对称的反向门禁：**new/propose/apply 禁止在 master worktree 执行，必须在 feature worktree 执行**。
 
 ## What Changes
 
@@ -35,4 +35,4 @@ master worktree 是稳定入口，已由治理 skill 强制为唯一执行入口
 - `.opencode/commands/opsx-new.md` / `opsx-apply.md` / `opsx-propose.md`：Step 0 门禁
 - `.opencode/skills/openspec-new-change/SKILL.md` / `openspec-apply-change/SKILL.md` / `openspec-propose/SKILL.md`：Step 0 门禁
 - `skills/_shared/`（权威源）与 `.opencode/skills/_shared/`：共享脚本归属确认
-- 无依赖与数据迁移；上线前需先完成并归档 master worktree 存量 change（`master-worktree-commit`）
+- 无依赖与数据迁移；存量反例已处理：`master-worktree-commit` 已在 master 完成并归档（c76bcbb 收口），`session-governance-scope` 完成但未归档（收尾残留，不阻塞本 change）

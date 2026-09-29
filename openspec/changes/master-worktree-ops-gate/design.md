@@ -73,12 +73,12 @@ opencode 会话 cwd 即所在 worktree 根，`--dir` 传会话工作目录即可
 - **命令模板是 AI 提示层，AI 可能跳过 Step 0** → 缓解：规范 `[必须]` 条款 + gate 确定性输出；与治理门禁同强度（AI 自觉 + 提示），接受为软拦上限；不引入插件级硬拦（成本不匹配）。
 - **linked worktree 误伤（checkout 到 master 的分支被禁）** → 符合语义（master 分支不做 ops），不视为缺陷。
 - **双副本漂移** → 缓解：D5 验证任务 + 两处同步。
-- **存量 master change 卡死** → 缓解：上线前 Phase 0 完成 `master-worktree-commit` 与 `session-governance-scope` 归档；门禁不追溯。
+- **存量 master change 卡死** → 缓解：Phase 0 已归档 `master-worktree-commit`；`session-governance-scope` 完成未归档，仅收尾残留不阻塞（skip_specs 不依赖其归档）；门禁不追溯。
 - **非 git 目录拒绝** → 保守拒绝，命令模板在会话内运行必为 git 仓库，实际不触发。
 
 ## Migration Plan
 
-1. **Phase 0（master 上）**：完成并归档 `master-worktree-commit`（含归档 `session-governance-scope`），确保 master 无在途 change。
+1. **Phase 0（master 上）**：已完成——`master-worktree-commit` 完成并归档（c76bcbb 收口，含 delta 合入主 spec 与规范/脚本同步）；`session-governance-scope` 完成未归档，待后续归档收尾（不阻塞本 change）。
 2. **Phase 1（本 feature worktree）**：实现本 change——规范条款 → 门禁脚本 → 命令/SKILL 接线 → 单测 → 验证双副本。
 3. **Phase 2（master 上）**：合并 feature→master → 归档本 change → 门禁生效。此后 new/propose/apply 必须在 feature worktree 执行。
 4. **回滚**：规范条款还原文本即可；脚本与模板改动可单独 revert；门禁未生效期间无行为差异。
