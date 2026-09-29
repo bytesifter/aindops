@@ -78,10 +78,13 @@
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。
 
+[必须] 报告落盘至项目根 `dev-notes/governance/`（迭代层治理报告子域，见 `./norms/AGENTS-docs.md` §1.8），文件名 `<YYYYmmdd-HHMMSS>.md`；master 收口提交（M 链）场景下报告先落盘、随 master 提交入库（见 §三 master 工作区提交）。
+
 ## 默认值
 
 可迭代默认值（报告目录、会话闲置阈值等）见 `./norms/agents-defaults.yaml` §worktree_governance。
 
+
 **最后更新**：2026-09-30
-**版本**：0.6
-**相关文件**：../AGENTS.md（主索引 §二 触发层）、./norms/agents-defaults.yaml（默认值）、../openspec/specs/and-worktree-governance（skill 行为契约）、./norms/AGENTS-openspec.md（归档钩子表 §二）
+**版本**：0.7
+**相关文件**：基线 0.5，HEAD 侧独立升到 0.6（归档 change），master 侧也独立升到 0.6（报告落盘 change）——两侧各是一次独立变更，合并后应再进一档为 0.7

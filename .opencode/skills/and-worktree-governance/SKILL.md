@@ -127,7 +127,7 @@ R2 opencode session delete <会话 id>
 
 ### Step 7 治理报告落盘
 
-将治理结果写入报告：`<master worktree>/.and-governance/reports/<YYYYmmdd-HHMMSS>.md`。
+将治理结果写入报告：`<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
 报告含两部分（见治理规范 §六 / 报告模板）：
 
