@@ -31,16 +31,30 @@ tests/
 - 测试直接写入 `tests/` 对应层级目录，不经过临时目录
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
-## 三、测试计划（Test Plan）
+## 三、测试计划与测试报告
+
+测试计划与测试报告是测试主题的两类文档产物，同属迭代层（`dev-notes/`，见 `./norms/AGENTS-docs.md` §1.8），但分离存放：计划=事前方案、报告=事后证据。
+
+### 3.1 测试计划（Test Plan）
 
 测试计划是测试方案的文档载体，属于测试主题的文档类型。
 
 - **文档类型遵循 IEEE 829（测试文档标准）与 ISO/IEC 29119（测试标准）**：引用权威源（https://standards.ieee.org/standard/829-2008.html · https://www.iso.org/standard/79428.html），不复述官方章节
-- **落点**：`docs/testing/<topic>/`——README.md（总览 + 决策摘要）+ 按需拆篇（复杂方案单一主题一篇）
+- **落点**：`dev-notes/test-plans/<feature>/`——README.md（总览 + 决策摘要）+ 按需拆篇（复杂方案单一主题一篇）；按 feature 分目录
 - **团队增量**（规范价值，写全）：
   - 分层映射：按 §一 三层表组织测试计划（单元 / 系统内 / 端到端）
   - **通过标准先于实现**：测试计划在技术方案阶段与实现方案互锁，验证标准先于实现（对齐愿景「方案互锁」）
   - 覆盖取舍：按「验证成本 x 风险」决定各层范围
+
+### 3.2 测试报告（Test Report）
+
+测试报告是测试执行的**成果物**，记录测试结果并作为验收/审计证据留存；不进 openspec（openspec 是变更过程产物），落迭代层。
+
+- **落点**：`dev-notes/test-reports/<feature>/`——按 feature（一次迭代/change）分目录，三阶段各一份
+- **文件**：`unit-report.md`（单元测试）/ `integration-report.md`（系统内测试）/ `e2e-report.md`（端到端测试）
+- **内容要点**（每份报告）：用例数 / 通过 / 失败 / 覆盖率 / 关键风险
+- 未执行阶段（如 e2e 按需未跑）：该阶段报告记「未执行」或缺省，不阻塞其他阶段
+- 三阶段执行时机对应 §一 分层表（开发时即时 / 构建 CI / 发布前），各阶段报告在对应时点产出
 
 ## 四、测试过程
 
@@ -96,6 +110,6 @@ tests/
 > 语言测试约定默认见 `./norms/agents-defaults.yaml` 各语言 layout；项目以自身声明为准。
 
 **最后更新**：2026-09-29
-**版本**：1.0
-**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型）
+**版本**：1.1
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

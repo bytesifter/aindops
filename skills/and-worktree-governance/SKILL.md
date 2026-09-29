@@ -109,7 +109,7 @@ B4 推送远端 -> git -C <目录> push -u origin <当前分支>（已有跟踪�
 **M 链（master 工作区提交，`master_commit == true`）**——master 脏且项目级无 in-progress change、存在 complete/archived change 锚点时的收口提交：
 
 ```
-M0 先落盘治理报告  -> 写入 <master worktree>/.and-governance/reports/<YYYYmmdd-HHMMSS>.md
+M0 先落盘治理报告  -> 写入 <master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md
    (报告先于提交落盘，随本次提交入库；报告不记录本次提交 hash，由 git log 提供)
 M1 git -C <master worktree> add -A
 M2 git -C <master worktree> commit -m "governance: <关联 change 主题> master 收口"
@@ -152,7 +152,7 @@ S1 opencode session delete <会话 id>
 
 ### Step 7 治理报告落盘
 
-将治理结果写入报告：`<master worktree>/.and-governance/reports/<YYYYmmdd-HHMMSS>.md`。
+将治理结果写入报告：`<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
 **报告时序**：
 - **默认时序**（无 master 提交）：Step 7 末尾落盘报告。

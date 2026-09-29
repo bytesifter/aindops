@@ -77,7 +77,8 @@ dev-notes/test-reports/<feature>/
 
 - 规范：`AGENTS-worktree-governance.md` §八 报告要求落点改 `dev-notes/governance/`；`agents-defaults.yaml` §worktree_governance.reports_dir 改
 - 行为契约：`openspec/specs/and-worktree-governance/spec.md`「治理报告落盘」Requirement 落点改（delta spec 已含）
-- skill 实现：`skills/and-worktree-governance/SKILL.md` 硬编码路径、`references/report-template.md` 路径同步改
+- skill 实现：`skills/and-worktree-governance/SKILL.md` 硬编码路径（**含 M 链 M0 落盘 + Step 7 落盘两处**）、`references/report-template.md` 路径同步改
+- **master 收口（M 链）对齐**：master 已引入「master 工作区提交」Requirement（master 收口提交，报告先落盘随提交入库）。该 Requirement 在 spec 层不写死报告路径（路径在 SKILL.md 层），落点迁移经 SKILL.md 两处路径覆盖即完整；M 链报告「随 master 提交入库」的版本化证据性质不因落点迁移改变
 - **备选**：保留 `.and-governance/` 只迁测试——否决：用户明确「治理文档也需要移动过来」，且四层模型下治理报告属迭代层证据
 
 ### D6 规范变更 vs spec 变更的边界
@@ -99,9 +100,9 @@ dev-notes/test-reports/<feature>/
 纯规范文档 + 行为契约变更，分四步：
 
 1. 规范正文与默认值：AGENTS-docs.md（四层）、AGENTS-test.md（测试报告 + 测试计划落点）、AGENTS-worktree-governance.md（报告落点）、agents-defaults.yaml（layout.dev_notes + reports_dir）、AGENTS.md（§二 层表如涉及）
-2. 行为契约：and-worktree-governance delta spec + skill 文件路径（SKILL.md / report-template.md）
-3. 存量迁移：`.and-governance/reports/*` → `dev-notes/governance/`；`docs/testing/` 如存在 → `dev-notes/test-plans/`
-4. 验证：`openspec validate --all` 全绿；grep 确认无残留 `.and-governance/reports` / `docs/testing` 旧引用；`and-norm-audit` 抽查（重点 ① 归属加载 / ③ 边界重复 / ④ 内部一致性）；各文件版本号与「最后更新」更新
+2. 行为契约：and-worktree-governance delta spec + skill 文件路径（SKILL.md 两处：M 链 M0 + Step 7；report-template.md）
+3. 存量迁移：`.and-governance/reports/*`（含 master 收口新增 `20260929-233557.md`）→ `dev-notes/governance/`；`docs/testing/` 如存在 → `dev-notes/test-plans/`
+4. 验证：`openspec validate --all` 全绿；grep 确认无残留 `.and-governance/reports` / `docs/testing` 旧引用；`and-norm-audit` 抽查（重点 ① 归属加载 / ③ 边界重复 / ④ 内部一致性）；各文件版本号与「最后更新」更新（AGENTS-worktree-governance 基于 master 0.5 → 0.6）
 
 无部署、无回滚（git 可追溯）。
 
