@@ -24,4 +24,5 @@
 
 - [x] 5.1 全仓 grep 验证：`.opencode/skills/` 下无 and-*（and-worktree-governance / and-norm-audit）路径引用残留，`skills/_shared/` 与 `.opencode/skills/_shared/` 保留文件一致。验证：grep 零命中，fc 对比两处 _shared 保留文件无差异
 - [x] 5.2 确认 `git diff --name-only --diff-filter=U` 为空（全部冲突已解决），`git status` 无未合并路径。验证：无 UU/UD 标记
-- [ ] 5.3 提交 merge：`git add -A` + `git commit -m "merge master: 单一来源化删除 and-* 副本，保留治理标准指针化 spec"`。验证：`git log -1` 显示 merge 提交，工作区干净无未合并路径
+- [x] 5.3 提交 merge：`git add -A` + `git commit -m "merge master: 单一来源化删除 and-* 副本，保留治理标准指针化 spec"`。验证：`git log -1` 显示 merge 提交，工作区干净无未合并路径
+- [x] 5.4 额外处理（实现中发现）：删除 `.opencode/skills/and-worktree-governance/references/governance-standards.md` 副本残留（本分支同步副本时新增，不在 master 删除清单，按单一来源化收尾），提交修正 `829cf84`。验证：`.opencode/skills/` 无 and-* 目录，工作区干净
