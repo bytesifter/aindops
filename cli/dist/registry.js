@@ -20,15 +20,7 @@ export const SKILLS = [
         description: "技术文章校验（多源独立评审，发布前自检）",
     },
     {
-        id: "and-worktree-analyze",
-        description: "worktree 分析（只读盘点当前应用 worktree/会话/分支并分类展示）",
-    },
-    {
-        id: "and-worktree-cleanup",
-        description: "worktree 清理（依赖 analyze，对超龄 feature 分支确认后级联清理）",
-    },
-    {
-        id: "and-worktree-solidify",
-        description: "worktree 固化（提交、落分支、合并 master、推送远端收尾链）",
+        id: "and-worktree-governance",
+        description: "项目级 worktree 治理（单 skill：盘点 worktree/分支/会话，固化→清理→回收）",
     },
 ];
