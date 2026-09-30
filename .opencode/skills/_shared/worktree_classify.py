@@ -38,6 +38,13 @@ import sys
 import time
 
 
+def normalize(p: str) -> str:
+    """路径归一化：统一为正斜杠（与 inventory/gate 口径一致）。"""
+    if not p:
+        return p
+    return p.replace("\\", "/").rstrip("/")
+
+
 def git(dirpath, *args):
     """git -C <dirpath> <args...>：显式锁定仓库目录。"""
     try:
@@ -89,8 +96,17 @@ def decide(inventory, idle_days=15):
     git_wt = inventory.get("git_worktrees", [])
     feature_branches = inventory.get("feature_branches", [])
     correlations = inventory.get("correlations", {})
+    changes = inventory.get("changes", [])
     master_dir = inventory.get("master_dir", "")
     now_sec = int(time.time())
+
+    # 项目级 change 状态门控（master 工作区提交锚点）：
+    # 存在任一 in-progress change = 迭代在飞，master 不收口；
+    # 存在 complete/archived change = 可关联终结锚点，master 提交有业务上下文
+    has_in_progress_change = any(c.get("status") == "in-progress" for c in changes)
+    master_commit_anchor = next(
+        (c for c in changes if c.get("status") in ("complete", "archived")), None
+    )
 
     session_by_dir = {}
     for s in sessions:
@@ -127,6 +143,7 @@ def decide(inventory, idle_days=15):
             "disposal": "keep",
             "reason": "",
             "pending_merge": False,
+            "master_commit": False,
         }
         return obj
 
@@ -138,14 +155,25 @@ def decide(inventory, idle_days=15):
         dirty = w.get("dirty", False)
         in_merge = w.get("in_merge", False)
         is_master = w.get("is_master", False)
-        sess = session_by_dir.get(d)
+        # master worktree 对象不吸收会话（master 会话独立成纯会话对象，见会话循环）
+        sess = session_by_dir.get(d) if not is_master else None
         active = session_active(sess, now_sec, idle_days)
 
         obj = make_obj(d, branch, detached, dirty, in_merge, is_master, active, sess)
 
-        # 执行入口自保护
+        # 执行入口自保护 + master 工作区提交（双信号扩展）
         if is_master:
-            obj["reason"] = "master worktree 执行入口，自保护"
+            if dirty:
+                if has_in_progress_change:
+                    obj["reason"] = "master 工作区脏，项目有 in-progress change，迭代在飞，master 不收口"
+                elif master_commit_anchor is not None:
+                    obj["disposal"] = "solidify"
+                    obj["master_commit"] = True
+                    obj["reason"] = f"master 工作区脏，无 in-progress change，基于 change「{master_commit_anchor.get('name', '')}」终结收口提交"
+                else:
+                    obj["reason"] = "master 工作区脏，无 change 锚点，不臆断提交 master"
+            else:
+                obj["reason"] = "master worktree 执行入口，自保护"
             objects.append(obj)
             continue
         # 合并冲突未解决
@@ -225,7 +253,120 @@ def decide(inventory, idle_days=15):
             obj["pending_merge"] = True
         objects.append(obj)
 
-    return {"objects": objects}
+    # ---- 3) 纯会话对象（master 非当前会话 + 游离会话）----
+    current_session_id = inventory.get("gate", {}).get("current_session", "")
+    all_wt_dirs = set()
+    non_master_wt_dirs = set()
+    for w in git_wt:
+        wd = normalize(w.get("directory", ""))
+        if not wd:
+            continue
+        all_wt_dirs.add(wd)
+        if not w.get("is_master"):
+            non_master_wt_dirs.add(wd)
+    master_dir_n = normalize(master_dir)
+
+    for s in sessions:
+        sid = s.get("id", "")
+        sd = normalize(s.get("directory", ""))
+        category = s.get("category", "")
+
+        # 当前会话：无条件保留（会话 id 级保护，执行入口自保护）
+        if sid and sid == current_session_id:
+            objects.append({
+                "object_type": "session",
+                "directory": sd,
+                "branch": "",
+                "detached": False,
+                "dirty": False,
+                "in_merge": False,
+                "is_master": False,
+                "active_session": bool(session_active(s, now_sec, idle_days)),
+                "session_id": sid,
+                "change": None,
+                "change_status": None,
+                "orphan": False,
+                "merged_to_master": None,
+                "disposal": "keep",
+                "reason": "执行入口会话，保留（会话 id 级保护）",
+                "pending_merge": False,
+            })
+            continue
+
+        # 非 master worktree 会话：已由 worktree 对象处置，不重复成行
+        if sd and sd in non_master_wt_dirs:
+            continue
+
+        # 归类：master 目录非当前会话 / 游离会话（空目录或无 worktree 归属）
+        if category == "master" or sd == master_dir_n:
+            label = "master 会话"
+        elif category == "orphan" or not sd or sd not in all_wt_dirs:
+            label = "游离会话"
+        else:
+            # 其他 worktree 会话（防御，正常由 worktree 对象处置）
+            continue
+
+        active = session_active(s, now_sec, idle_days)
+        obj = {
+            "object_type": "session",
+            "directory": sd,
+            "branch": "",
+            "detached": False,
+            "dirty": False,
+            "in_merge": False,
+            "is_master": False,
+            "active_session": bool(active),
+            "session_id": sid,
+            "change": None,
+            "change_status": None,
+            "orphan": label == "游离会话",
+            "merged_to_master": None,
+            "disposal": "keep",
+            "reason": "",
+            "pending_merge": False,
+        }
+        if active:
+            obj["reason"] = f"{label}，会话活跃，保留"
+        else:
+            obj["disposal"] = "recycle"
+            obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
+        objects.append(obj)
+
+    # ---- 4) change 归档判定（archive_ready，供 skill Step 5a 归档执行）----
+    archive_list = []
+    change_to_branch_map = {c.get("change"): c for c in correlations.get("change_to_branch", [])}
+    for c in changes:
+        if c.get("status") != "complete":
+            continue  # in-progress 等非 complete 不标（迭代在飞 / 未终结）
+        name = c.get("name", "")
+        c2b = change_to_branch_map.get(name, {})
+        branch = c2b.get("branch") or None
+        merged = None
+        if branch:
+            # 优先复用 inventory 已探测的 merged_to_master；缺失时回退 git 实时判定
+            merged = branch_meta.get(branch, {}).get("merged_to_master")
+            if merged is None:
+                merged = merged_into_master(branch, master_dir)
+        entry = {
+            "change": name,
+            "status": c.get("status"),
+            "branch": branch,
+            "merged_to_master": merged,
+            "archive_ready": True,
+            "pending_merge": False,
+            "reason": "",
+        }
+        if branch and merged is False:
+            entry["archive_ready"] = False
+            entry["pending_merge"] = True
+            entry["reason"] = "complete 但分支未合并 master，待合并（建议交审核），归档等待分支合入"
+        elif branch:
+            entry["reason"] = "complete 且分支已合并 master，可归档"
+        else:
+            entry["reason"] = "complete 且无关联分支，可归档"
+        archive_list.append(entry)
+
+    return {"objects": objects, "archives": archive_list}
 
 
 def main():
