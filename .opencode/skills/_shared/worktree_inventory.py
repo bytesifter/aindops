@@ -3,7 +3,7 @@
 
 以项目为治理锚点，盘点四类对象并建立关联，输出 JSON：
   - changes:        openspec `list --json` 的 change 清单（name/status）
-  - sessions:       opencode `GET /api/session?project=` 的会话（含 location、time.updated）
+  - sessions:       opencode `GET /api/session?project=` 的会话（含 location、time.updated、category: master/attached/orphan）
   - worktrees_api:  opencode `GET /api/worktree?projectID=` 的已保存 worktree
   - git_worktrees:  `git worktree list --porcelain` 的仓库 worktree
                     （含 branch/detached + dirty/in_merge/is_master/merged_to_master）
@@ -75,9 +75,9 @@ def opencode_api(method, path, opencode_bin="opencode"):
         return False, {"error": "invalid json: " + out[:200]}
 
 
-def fetch_changes(opencode_bin="openspec"):
+def fetch_changes(openspec_bin="openspec"):
     """openspec change 清单：`openspec list --json` -> [{name, status}]。"""
-    code, out, err = run([opencode_bin, "list", "--json"])
+    code, out, err = run([openspec_bin, "list", "--json"])
     if code != 0:
         return [], "cli-failed:" + (out + err)[:200]
     try:
@@ -195,7 +195,7 @@ def merged_into_master(branch, master_dir):
 
 def build_inventory(project, master_dir, opencode_bin="opencode"):
     """组装项目盘点 JSON（四对象 + 关联）。master_dir 为执行入口（当前会话，须 master 分支）。"""
-    changes, changes_source = fetch_changes(opencode_bin)
+    changes, changes_source = fetch_changes()
     sessions, session_source = fetch_sessions(project, opencode_bin)
     worktrees_api = fetch_worktrees_api(project, opencode_bin)
     git_worktrees = fetch_git_worktrees(master_dir)
@@ -204,18 +204,29 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
     master_dir_n = normalize(master_dir)
     change_by_name = {c["name"]: c for c in changes}
 
-    # 会话归一化
+    # worktree 目录集合（会话归属判定：master / attached / orphan）
+    wt_dirs = {normalize(w.get("directory", "")) for w in git_worktrees if w.get("directory")}
+
+    # 会话归一化（category: master=master worktree 目录 / attached=其他 worktree / orphan=无有效归属含空目录）
     normalized_sessions = []
     for s in sessions:
         loc = s.get("location") or {}
         t = s.get("time") or {}
+        directory = normalize(loc.get("directory", ""))
+        if directory and directory == master_dir_n:
+            category = "master"
+        elif directory and directory in wt_dirs:
+            category = "attached"
+        else:
+            category = "orphan"
         normalized_sessions.append({
             "id": s.get("id", ""),
             "title": s.get("title", ""),
             "projectID": s.get("projectID", project),
             "time_updated": t.get("updated"),
             "time_created": t.get("created"),
-            "directory": normalize(loc.get("directory", "")),
+            "directory": directory,
+            "category": category,
         })
 
     # worktree API 归一化
@@ -244,13 +255,14 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
 
     # ---- 关联 ----
     session_by_dir = {s["directory"]: s for s in normalized_sessions if s["directory"]}
+    all_branch_names = {b["name"] for b in enriched_branches}
     branch_checked_out = {w.get("branch"): w.get("directory") for w in enriched_git_wt if w.get("branch")}
 
-    # change -> branch（按命名 feature/<change>）
+    # change -> branch（按命名 feature/<change>，对全部本地 feature 分支匹配，不要求被 checkout）
     change_to_branch = []
     for c in changes:
         cand = "feature/" + c["name"]
-        if cand in branch_checked_out:
+        if cand in all_branch_names:
             change_to_branch.append({"change": c["name"], "status": c["status"], "branch": cand})
         else:
             change_to_branch.append({"change": c["name"], "status": c["status"], "branch": None})
@@ -281,7 +293,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
     wt_dirs = {w["directory"] for w in enriched_git_wt}
     orphan_sessions = [
         s["id"] for s in normalized_sessions
-        if s.get("directory") and s["directory"] not in wt_dirs
+        if s.get("category") == "orphan"
     ]
 
     correlations = {

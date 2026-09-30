@@ -16,7 +16,7 @@
 | 数据 | 来源 | 调用 | 备注 |
 |------|------|------|------|
 | change 清单 | openspec CLI | `openspec list --json` | `[{name, status}]`，in-progress/complete 等 |
-| 会话清单 | opencode API | `GET /api/session?project=<id>&limit=1000` | 含 `location.directory`、`time.updated`（毫秒） |
+| 会话清单 | opencode API | `GET /api/session?project=<id>&limit=1000` | 含 `location.directory`、`time.updated`（毫秒）、`category`（master/attached/orphan） |
 | worktree 清单（已保存） | opencode API | `GET /api/worktree?projectID=<id>` | 响应 `{value:[{directory,strategy}]}` 或数组 |
 | 仓库 worktree | git | `git -C <master-dir> worktree list --porcelain` | 含 branch/detached/bare |
 | 脏检测 | git | `git -C <dir> status --porcelain` | 非空 = dirty（有未提交/未跟踪改动） |
@@ -41,7 +41,7 @@
 {
   projectID, master_dir, changes_source, session_source,
   changes: [{name, status}],
-  sessions: [{id, title, projectID, time_updated, time_created, directory}],
+  sessions: [{id, title, projectID, time_updated, time_created, directory, category}],
   worktrees_api: [{directory, strategy}],
   git_worktrees: [{directory, head, branch?, detached?, bare?,
                    dirty, in_merge, is_master, merged_to_master}],
@@ -56,10 +56,12 @@
 ```
 
 - `git_worktrees[].dirty`：是否有未提交/未跟踪改动；`in_merge`：合并冲突中；`is_master`：执行入口
-- `correlations`：change↔分支按命名（`feature/<change>`）、分支↔worktree 按 checkout、worktree↔会话按 location；孤儿区标记未关联对象
+- `sessions[].category`：会话归属类别——`master`（directory 等于 master worktree 目录）/ `attached`（属于其他 git worktree）/ `orphan`（directory 为空，或不属于任何 git worktree；即游离会话，供纯会话治理）
+- `correlations`：change↔分支按命名（`feature/<change>`）、分支↔worktree 按 checkout、worktree↔会话按 location；孤儿区标记未关联对象——`orphans.sessions` 含 directory 为空或无 worktree 归属的会话（含空目录会话）
 
 ## 版本记录
 
 - 2026-09-27：初版（三 skill 共用盘点）
 - 2026-09-28：治理化改造（dirty/in_merge/is_master、`-C` 锁定）
 - 2026-09-28：项目锚点改造（openspec changes 数据源、四对象关联、orphan 标记、merged_to_master 前置）
+- 2026-09-29：纯会话治理（会话增加 `category` 标记；orphan 定义扩展至空 directory）
