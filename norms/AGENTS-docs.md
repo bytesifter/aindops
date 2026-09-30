@@ -100,7 +100,7 @@
 
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
-- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划与测试报告均在此层，规则见 `./norms/AGENTS-worktree-governance.md` §八 与 `./norms/AGENTS-test.md` §三
+- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划与测试报告均在此层，规则见 `skills/and-worktree-governance/references/governance-standards.md` §八 与 `./norms/AGENTS-test.md` §三
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/AGENTS-openspec.md`
 
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`。

@@ -1,7 +1,7 @@
 ---
 name: and-worktree-governance
 version: 0.4.0
-description: "项目级 worktree 治理（单 skill，AI 自主执行，双信号模型）：以项目（projectID）为治理锚点，一次盘点关联 openspec change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——固化无条件（有可固化内容每次治理就固化，含游离态落分支）→ 代码终端态清理（已合并+干净+change 完成态，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收——仅删会话、豁免先固化、当前会话 id 级保护；对话内容 git 不可见故以闲置时间为代理）；change 状态门控分支（in-progress 不清理）；合并 feature→master 属审核能力不在治理范围（只标注待合并）；git 拒绝即停，治理报告落盘；标准运行时从规范体系抽取（./norms/AGENTS-worktree-governance.md）。当用户要求治理/看清项目 worktree 状态、收尾固化、回收残留与过期会话、快速对齐并行迭代时使用。反触发：worktree 创建（opencode 内置）、合并 feature→master 审核、普通 git 操作。"
+description: "项目级 worktree 治理（单 skill，AI 自主执行，双信号模型）：以项目（projectID）为治理锚点，一次盘点关联 openspec change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——固化无条件（有可固化内容每次治理就固化，含游离态落分支）→ 代码终端态清理（已合并+干净+change 完成态，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收——仅删会话、豁免先固化、当前会话 id 级保护；对话内容 git 不可见故以闲置时间为代理）；change 状态门控分支（in-progress 不清理）；合并 feature→master 属审核能力不在治理范围（只标注待合并）；git 拒绝即停，治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、收尾固化、回收残留与过期会话、快速对齐并行迭代时使用。反触发：worktree 创建（opencode 内置）、合并 feature→master 审核、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -15,8 +15,8 @@ metadata:
 - **代码对象**（分支/worktree）由 git 状态驱动：已合并 master + 工作区干净 = 代码终端态，直接清理，不等会话闲置。
 - **会话对象**（对话内容对 git 不可见）由会话闲置时间驱动：`time_updated` 距今 > `session_idle_days` = 会话过期，回收沙箱/会话；闲置时间是其"没有新内容"的代理信号。
 
-**治理标准权威源**：`./norms/AGENTS-worktree-governance.md`（经项目根 `AGENTS.md` §二 触发层定位，运行时抽取双信号模型 / change 门控 / 合并边界 / 报告要求）。
-**默认值权威源**：`./norms/agents-defaults.yaml` §worktree_governance（报告目录、`session_idle_days` 会话闲置阈值）。
+**治理标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发，运行时引用双信号模型 / change 门控 / 合并边界 / 停止纪律 / 报告要求）。
+**默认值**：skill 内置（`session_idle_days` 默认 15、报告目录默认 `dev-notes/governance`），执行时可经 `--idle-days` 等参数手动输入覆盖，不依赖项目配置。
 **共享引擎**：`../_shared/`（inventory / gate / classify 三模块 + references 契约，均只读判定）。
 
 ## 硬边界
@@ -64,7 +64,7 @@ python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --s
   | python <本skill目录>/../_shared/worktree_classify.py --stdin --idle-days <session_idle_days>
 ```
 
-- `session_idle_days` 从 `./norms/agents-defaults.yaml` §worktree_governance 读取（默认 15），经 `--idle-days` 传入 gate 与 classify，本 skill 不内嵌常量。
+- `session_idle_days` 为 skill 内置默认（15），执行时可经 `--idle-days` 手动输入覆盖，经该参数传入 gate 与 classify。
 - 从 `objects` 取每对象的处置：`solidify`（无条件固化）/ `cleanup`（代码终端态）/ `recycle`（回收沙箱会话保留分支；**纯会话对象仅删会话**）/ `keep` / `stuck`，及 `pending_merge`、孤儿、会话闲置标注。
 - 会话对象（`object_type=session`）：master 非当前会话与游离会话（directory 为空或无 worktree 归属）按闲置判定——闲置超阈值 → 纯会话回收（仅删会话），活跃 → 保留；当前会话（`gate.current_session`）无条件保留。
 
@@ -216,13 +216,13 @@ S1 opencode session delete <会话 id>
 - **归档失败**：归档前置 5 项钩子检查任一未过 → 停下报告未过项；`openspec archive` 报错 → 停下报告错误，[禁止] 跳过检查强行归档。
 - **合并冲突**：合并 master→feature 冲突 → 停下报告冲突文件清单（`git -C <目录> diff --name-only --diff-filter=U`），给出解决建议，经用户确认后按其方案解决并重新合并，SHALL NOT 自动决定冲突解法。
 - **卡死对象**：既有未固化工作又无法清理（冲突态 / 删脏被拒）→ 停下报告，指引人工介入。
-- **规范未覆盖**：治理规范缺失或抽取失败 → 停下报告，不臆断标准执行删除。
+- **标准未覆盖**：skill 内部标准（references/governance-standards.md）缺失或引用失败 → 停下报告，不臆断标准执行删除。
 - **调用者显式中断**：用户要求停止 → 停下报告已完成部分。
 
-## 规范驱动
+## 标准驱动
 
-- 对象状态机（Change/Branch/Worktree/Session 到最终态）、change 门控、合并边界、报告要求 SHALL 运行时从 `./norms/AGENTS-worktree-governance.md` 抽取（经项目根 `AGENTS.md` §二 触发层定位）。
-- 可迭代默认值（报告目录等）SHALL 从 `./norms/agents-defaults.yaml` §worktree_governance 读取，本 skill 不内嵌固定常量。
+- 对象状态机（Change/Branch/Worktree/Session 到最终态）、change 门控、合并边界、报告要求 SHALL 运行时引用 `references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
+- 可迭代默认值（`session_idle_days` 默认 15、报告目录默认 `dev-notes/governance`）为 skill 内置常量，执行时可手动输入覆盖，本 skill 不依赖项目配置文件。
 
 ## 反触发
 

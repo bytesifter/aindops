@@ -5,10 +5,6 @@
 # 项目以其自身声明文件（go.mod / pyproject.toml / package.json / build.gradle* 等）为准，
 # 本文件的值为项目未声明时的兜底默认。
 
-worktree_governance:
-  reports_dir: "dev-notes/governance"  # 治理报告落盘相对路径（master worktree 根下，迭代层治理报告子域）
-  session_idle_days: 15  # 会话闲置阈值（time_updated 距今超过即视为会话过期，回收沙箱/会话）
-
 toolchain:
   go: "1.27"
   java: "25" # LTS

@@ -1,12 +1,12 @@
-# AGENTS-worktree-governance.md 项目 worktree 治理标准
+# and-worktree-governance 项目 worktree 治理标准（skill 内部权威）
 
-本规范定义项目级 worktree 治理（`and-worktree-governance` skill）的治理口径：双信号模型、change 状态门控、固化/清理/回收标准、合并边界、停止纪律与报告要求。skill 运行时经项目根 `AGENTS.md` 定位并抽取本规范执行治理；可迭代默认值见 `./norms/agents-defaults.yaml` §worktree_governance，规范不写死。
+本文档是 `and-worktree-governance` skill 的**行为标准唯一权威**：定义项目级 worktree 治理的判定规则——双信号模型、change 状态门控、固化/清理/回收标准、合并边界、停止纪律与报告要求。本文件随 skill 分发（位于 `skills/and-worktree-governance/references/`），skill 运行时直接引用本文件执行治理，不依赖项目规范体系。
 
 ## 一、定位与加载
 
-- 归属层：触发层（层成员唯一权威源见 `./AGENTS.md` §二）
+- 归属：skill 内部参考文件（随 `and-worktree-governance` skill 分发）
 - 加载条件：执行 `and-worktree-governance` 治理时加载
-- 边界：本规范只收治理约定；skill 行为契约在 `openspec/specs/and-worktree-governance`，本规范不复述
+- 边界：本文件只收治理约定（skill 私有执行标准）；`openspec/specs/and-worktree-governance` 仅保留采用声明与指针，不复述行为正文
 
 ## 二、双信号模型
 
@@ -53,18 +53,18 @@
 
 [必须] **change 归档执行**（change 生命周期闭环，治理动作）：complete 状态 change 且其关联分支已合并 master（或无关联分支）→ 执行 **openspec 归档流程**——归档前按 `./norms/AGENTS-openspec.md` §二 归档钩子表逐项核验 5 项前置检查（master 分支项由治理门禁天然满足），通过后 `openspec archive <change>` 归档（change 移入 archive/ + spec delta 合并进主 spec）。归档产物（archive/ 移动 + spec 合并）纳入「master 工作区提交」M 链收口入库。
 
-[必须] 归档触发门控：change in-progress [禁止] 归档（迭代在飞）；complete 但关联分支未合并 master [禁止] 归档（待合并，建议交审核，归档等待分支合入后由下次治理执行）。归档前置 5 项检查任一未过或 `openspec archive` 报错 → 停下报告进入「异常」，[禁止] 跳过检查强行归档。归档动作本身属 openspec 流程，本规范只收治理口径，5 项检查正文见 `./norms/AGENTS-openspec.md` §二（主题单一权威，不复述）。
+[必须] 归档触发门控：change in-progress [禁止] 归档（迭代在飞）；complete 但关联分支未合并 master [禁止] 归档（待合并，建议交审核，归档等待分支合入后由下次治理执行）。归档前置 5 项检查任一未过或 `openspec archive` 报错 → 停下报告进入「异常」，[禁止] 跳过检查强行归档。归档动作本身属 openspec 流程，本文件只收治理口径，5 项检查正文见 `./norms/AGENTS-openspec.md` §二（主题单一权威，不复述）。
 
 ## 七、合并边界与停止纪律
 
-[必须] feature→master 合并不是本治理职责（审核能力，人守出口）：治理 [禁止] 执行 feature→master 合并，SHALL 将「待合并」分支作为建议动作列于总览与报告，交审核流程处理。固化链内「合并 master→feature 同步主干」是治理动作，在范围内。
+[必须] feature→master 合并不是本治理职责（审核能力，人守出口）：治理 [禁止] 执行 feature→master 合并，[必须] 将「待合并」分支作为建议动作列于总览与报告，交审核流程处理。固化链内「合并 master→feature 同步主干」是治理动作，在范围内。
 
 [必须] 仅在以下情形停下并报告，其余情形无异常连续执行、不停顿等待确认：
 
 1. git 命令失败（删脏 worktree 被拒、删 checkout 中分支被拒、其他命令报错）
 2. 合并冲突（停下报告冲突文件清单，经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法）
 3. 归档前置检查未过或 `openspec archive` 报错（停下报告未过项/错误，[禁止] 跳过检查强行归档）
-4. 治理规范未覆盖某对象（停下报告，[禁止] 自行臆断标准执行删除）
+4. 治理标准未覆盖某对象（停下报告，[禁止] 自行臆断标准执行删除）
 5. 调用者显式中断
 
 [禁止] 使用 `git branch -D`、`git worktree remove --force` 等强制手段绕过 git 拒绝。
@@ -80,11 +80,16 @@
 
 [必须] 报告落盘至项目根 `dev-notes/governance/`（迭代层治理报告子域，见 `./norms/AGENTS-docs.md` §1.8），文件名 `<YYYYmmdd-HHMMSS>.md`；master 收口提交（M 链）场景下报告先落盘、随 master 提交入库（见 §三 master 工作区提交）。
 
-## 默认值
+## 默认值（skill 内置）
 
-可迭代默认值（报告目录、会话闲置阈值等）见 `./norms/agents-defaults.yaml` §worktree_governance。
+治理默认值作为 skill 内置常量，不依赖项目配置文件：
+
+- `session_idle_days`：**15**（会话闲置阈值，`time_updated` 距今超过即视为会话过期）
+- 报告目录：**`dev-notes/governance`**（master worktree 根下相对路径）
+
+[推荐] 执行治理时可按需手动输入覆盖（如经 `--idle-days <天数>` 参数传入闲置阈值），未输入时使用上述内置默认值。
 
 
 **最后更新**：2026-09-30
-**版本**：0.7
-**相关文件**：../AGENTS.md（主索引 §二 触发层）、./norms/agents-defaults.yaml（默认值）、./norms/AGENTS-docs.md（§1.8 四层分层）、../openspec/specs/and-worktree-governance（skill 行为契约）、./norms/AGENTS-openspec.md（归档钩子表 §二）
+**版本**：0.8
+**相关文件**：../SKILL.md（执行步骤）、./norms/AGENTS-docs.md（§1.8 四层分层）、./norms/AGENTS-openspec.md（归档钩子表 §二）、../openspec/specs/and-worktree-governance（采用声明指针）
