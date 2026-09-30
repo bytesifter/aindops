@@ -22,7 +22,7 @@
 - [x] 4.1 应用本 change delta：`openspec/specs/and-worktree-governance/spec.md` 删除 17 条需求正文，替换为「行为标准权威指针」需求（采用声明 + 指向 skill 内 references/governance-standards.md），保留 Purpose 并注明「行为标准唯一权威见 skill 内部」。验证：spec.md 仅含采用声明与指针需求，无行为规则正文
 - [x] 4.2 运行 `openspec validate --all` 确认全绿。验证：validate 无报错
 
-## 5. 副本同步与集成验证
+## 5. 副本清理与集成验证
 
-- [x] 5.1 同步 `.opencode/skills/` 副本：`and-worktree-governance/`（含新增 references/governance-standards.md）与 `_shared/` 与仓库 `skills/` 源一致。验证：fc 对比两份 SKILL.md/standards 无差异
-- [x] 5.2 集成验证：在无 norms/agents-defaults.yaml 的空目录模拟 skill 复制，运行 skill 入口 dry-run（或 Step 1 盘点），确认自包含可执行不因规范缺失卡死。验证：dry-run 无「治理规范缺失」停止
+- [x] 5.1 删除 `.opencode/skills/` 副本（跟随 master 单一来源化，`and-skills-single-source` 已确立 `skills/` 为唯一权威源）：`and-worktree-governance/` 副本不再同步，`.opencode/skills/` 仅保留 openspec-* 官方 skill 与 `_shared` 保留文件（worktree_ops_gate.py / skill_cache.py）。验证：`.opencode/skills/` 下无 and-* 目录，治理标准唯一权威在 `skills/`
+- [x] 5.2 集成验证：在无 norms/agents-defaults.yaml 的空目录模拟 skill 复制，运行 skill 入口 dry-run（或 Step 1 盘点），确认自包含可执行不因规范缺失卡死。验证：dry-run 无「治理规范缺失」停止；`.opencode/skills/` 不再承载 and-*（单一来源化一致）

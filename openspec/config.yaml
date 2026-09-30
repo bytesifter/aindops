@@ -8,10 +8,13 @@ context: |
   cli/      AndOps CLI 工具（TypeScript）
   docs/     团队级文档（process-vision.md 等）
   articles/ 技术文章产物
+  dev-notes/ 迭代层文档（governance/ requirements/ proposals/ test-plans/ test-reports/，权威见 AGENTS-docs.md §1.8）
   openspec/ 变更与 skill 行为契约
+  .opencode/ opencode 工具目录（commands/ 命令、skills/ 技能挂载）
   # 放置规则
   规范正文放 norms/，根目录只留 AGENTS.md 路由表
   新增 skill 放 skills/<name>/（含 SKILL.md + references/）
+  治理报告落盘 dev-notes/governance/（见 AGENTS-worktree-governance.md §八）
   # 禁止区
   根目录不散落规范文件（AGENTS-*.md 一律在 norms/ 下）
 
