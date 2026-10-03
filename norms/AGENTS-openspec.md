@@ -1,10 +1,20 @@
 # AGENTS-openspec.md OpenSpec Skill 协作契约
 
-## 一、tasks.md 组织规则
+## 一、openspec 与规范体系的边界
+
+openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边界表述的唯一权威源（§六.7 主题单一权威）：
+
+- **定位**：openspec 是变更加工的**执行引擎**（new / propose / apply / archive）；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 产物语言）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）
+- **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / specs / design / tasks）是加工过程，非成果物
+- **规范内容变更 [必须] 走 skip_specs**：AGENTS-*.md 变更不建行为 spec（§六.9）；`openspec/specs/` 只保留 skill 行为契约
+- **关系继承**：其他项目通过 `AGENTS.md` 指针继承本边界；项目内 openspec 加工项目代码，同样遵守指针指向的 AGENTS-*.md
+- **自指闭环**：本规范（及整个 AGENTS-*.md）的修改也走 openspec 加工——修宪走修宪程序
+
+## 二、tasks.md 组织规则
 
 tasks.md 组织规则（功能点配对、测试落位、三类任务归类）见 `./norms/AGENTS-test.md` §四.1。
 
-## 二、Skill 协作规范
+## 三、Skill 协作规范
 
 以下钩子点定义各 openspec skill 阶段必须执行的检查。执行 openspec skill 时必须在对应阶段完成检查；检查所依据的规则正文见「依据」列所指文件，本节不复述。
 
@@ -15,7 +25,7 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 | tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | `./norms/AGENTS-test.md` §四.1 |
 | tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./norms/AGENTS-docs.md` §三 |
 | tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | `./norms/AGENTS-test.md` §四.1 |
-| tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/AGENTS-openspec.md` §3.1 |
+| tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/AGENTS-openspec.md` §4.1 |
 | tasks.md 创建后 | 上游引用完整性（愿景/架构/技术方案，缺层显式标注） | `./norms/AGENTS-project.md` §6.3 |
 
 ### openspec-apply-change 阶段
@@ -34,17 +44,17 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 | 归档前 | 文档差异验证，或确认豁免声明仍有效 | `./norms/AGENTS-docs.md` §三 |
 | 归档前 | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | `./norms/AGENTS-test.md` §四.2 |
 | 归档前 | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | `./norms/AGENTS-test.md` §四.2 |
-| 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/AGENTS-openspec.md` §五 |
+| 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/AGENTS-openspec.md` §六 |
 
-## 三、项目配置要求与模板
+## 四、项目配置要求与模板
 
 程序项目的 `openspec/config.yaml` 是目录结构的唯一权威源（取代已废弃的 `openspec/project.md`）。openspec 在 propose 与 apply 阶段自动将 `context` 注入 AI 上下文（`<project_context>` 块），使放置规则在写代码时即可见。
 
-### 3.1 必须配置
+### 4.1 必须配置
 
 每个程序项目的 `openspec/config.yaml` [必须]包含 `context`，且 `context` [必须]含目录结构描述（顶层目录职责、放置规则、禁止区）。
 
-### 3.2 config.yaml 模板
+### 4.2 config.yaml 模板
 
 公共规范仓库只提供模板（占位符），不含任何具体目录名或技术栈；具体内容由每个项目自填：
 
@@ -67,15 +77,15 @@ operations:
       - 新建文件后自检路径符合 context 描述；不符则移动修正
 ```
 
-### 3.3 遗留 project.md 迁移
+### 4.3 遗留 project.md 迁移
 
 已存在 `openspec/project.md` 的项目：将其有用内容迁至 `openspec/config.yaml` 的 `context` 后删除该文件。openspec 已将 `project.md` 视为遗留，推荐迁移至 `context`（`context` 会在每次请求时注入，比旧 `project.md` 方式更可靠）。
 
-## 四、工具用法
+## 五、工具用法
 
 OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspec --help` 为准；本仓库不固化具体 skill 名与子命令（随工具版本变化）。
 
-## 五、worktree 分治
+## 六、worktree 分治
 
 ### 生成与实施（feature worktree）
 

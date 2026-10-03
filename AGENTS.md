@@ -111,7 +111,7 @@
 8. **规范准入**（内容纪律族）：规范收录范围见 §六.6（约定 + 已核实事实）；可迭代默认值走 `./norms/agents-defaults.yaml`（见 §六.5）；项目特定信息（目录 / 约定 / 放置规则）走项目 `openspec/config.yaml` 的 `context`；代码 / 脚本 / 测试 / 密钥 / 数据不进规范；项目根 `AGENTS.md` 保持指针式（见 §三）。
    **规范准入三问**：一条规则要进入规范，依次过三问——
    - **Q1 归属**：跨项目通用 → 收进规范；项目特有（目录 / 技术栈 / 放置规则 / 禁止区）→ 走项目 `openspec/config.yaml` 的 `context`
-   - **Q2 注入**：违反代价高、需硬保证 → 摘要进根 `AGENTS.md`；代价中等 → openspec 钩子表（见 `./norms/AGENTS-openspec.md` §二）检查；代价低 → 路由表指向即可
+   - **Q2 注入**：违反代价高、需硬保证 → 摘要进根 `AGENTS.md`；代价中等 → openspec 钩子表（见 `./norms/AGENTS-openspec.md` §三）检查；代价低 → 路由表指向即可
    - **Q3 引用**：官方 / 开源标准正文 → 一行引用 + 链接（见 §六.10）；团队增量 → 写全
    三问判据给方向与示例，具体裁决由人定。
 9. **规范与 spec 边界**（流程边界族）：规范内容（`AGENTS-*.md`）是文档，其变更走 `skip_specs`，不建行为 spec；`openspec/specs` 只保留 skill 行为契约（如 `validate-article`、`*-audit`）。

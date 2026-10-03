@@ -27,7 +27,7 @@
 |--------|--------------|----------|-----------|--------------------|
 | <change 名> | 通过 / 未过(<未过项>) | 已归档 / 失败(<错误>) | 已合并进主 spec | 是 / 否(原因) |
 
-- 归档前置 5 项钩子检查按 `./norms/AGENTS-openspec.md` §二 执行；任一未过或 `openspec archive` 报错 → 记入「异常」，治理停下，不强行归档。
+- 归档前置 5 项钩子检查按 `./norms/AGENTS-openspec.md` §三 执行；任一未过或 `openspec archive` 报错 → 记入「异常」，治理停下，不强行归档。
 - 归档（Step 5a）先于 master 提交 M 链执行：change 移入 archive/ + spec 合并进主 spec 的工作区改动随 M 链 `git add -A` 一并提交入库。
 - complete 但分支未合并的 change 不归档，列入「待合并（建议交审核）」。
 

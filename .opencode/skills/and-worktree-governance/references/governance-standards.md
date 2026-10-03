@@ -51,9 +51,9 @@
 
 [必须] 以 openspec change 状态门控**分支**处置：change in-progress → 其关联分支 [禁止] 清理（迭代在飞）；complete / archived → 分支可进入终端态 / 待合并判定。孤儿对象（无 change）按代码状态判定（已合并=完成可清理，未合并=待合并保留），会话仍按 §五 闲置单独判定。
 
-[必须] **change 归档执行**（change 生命周期闭环，治理动作）：complete 状态 change 且其关联分支已合并 master（或无关联分支）→ 执行 **openspec 归档流程**——归档前按 `./norms/AGENTS-openspec.md` §二 归档钩子表逐项核验 5 项前置检查（master 分支项由治理门禁天然满足），通过后 `openspec archive <change>` 归档（change 移入 archive/ + spec delta 合并进主 spec）。归档产物（archive/ 移动 + spec 合并）纳入「master 工作区提交」M 链收口入库。
+[必须] **change 归档执行**（change 生命周期闭环，治理动作）：complete 状态 change 且其关联分支已合并 master（或无关联分支）→ 执行 **openspec 归档流程**——归档前按 `./norms/AGENTS-openspec.md` §三 归档钩子表逐项核验 5 项前置检查（master 分支项由治理门禁天然满足），通过后 `openspec archive <change>` 归档（change 移入 archive/ + spec delta 合并进主 spec）。归档产物（archive/ 移动 + spec 合并）纳入「master 工作区提交」M 链收口入库。
 
-[必须] 归档触发门控：change in-progress [禁止] 归档（迭代在飞）；complete 但关联分支未合并 master [禁止] 归档（待合并，建议交审核，归档等待分支合入后由下次治理执行）。归档前置 5 项检查任一未过或 `openspec archive` 报错 → 停下报告进入「异常」，[禁止] 跳过检查强行归档。归档动作本身属 openspec 流程，本文件只收治理口径，5 项检查正文见 `./norms/AGENTS-openspec.md` §二（主题单一权威，不复述）。
+[必须] 归档触发门控：change in-progress [禁止] 归档（迭代在飞）；complete 但关联分支未合并 master [禁止] 归档（待合并，建议交审核，归档等待分支合入后由下次治理执行）。归档前置 5 项检查任一未过或 `openspec archive` 报错 → 停下报告进入「异常」，[禁止] 跳过检查强行归档。归档动作本身属 openspec 流程，本文件只收治理口径，5 项检查正文见 `./norms/AGENTS-openspec.md` §三（主题单一权威，不复述）。
 
 ## 七、合并边界与停止纪律
 
