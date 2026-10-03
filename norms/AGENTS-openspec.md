@@ -40,11 +40,9 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 归档前 | 三类任务均已勾选完成 | `./norms/AGENTS-test.md` §四.1 |
-| 归档前 | 文档差异验证，或确认豁免声明仍有效 | `./norms/AGENTS-docs.md` §三 |
-| 归档前 | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | `./norms/AGENTS-test.md` §四.2 |
-| 归档前 | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | `./norms/AGENTS-test.md` §四.2 |
 | 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/AGENTS-openspec.md` §六 |
+
+> 归档动作前，原 5 项前置检查中的 4 项质量判据（三类任务均已勾选完成 / 文档差异验证或豁免 / `config.yaml` 目录结构一致 / `config.yaml` 协议与技术栈一致）已**前移至合并门禁**（治理 Step 5b，在 feature worktree 侧执行，见 `skills/and-worktree-governance/references/governance-standards.md` §七）；归档动作保留「master 分支」位置约束，openspec 工具原生 validate 作第二道防线。
 
 ## 四、项目配置要求与模板
 
@@ -96,7 +94,8 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 
 - [必须] 归档（含 spec 合并进主 spec）在 **master 分支**上执行
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
+- [必须] 归档动作在 feature 分支合并进 master **之后**执行（治理合并门禁通过后自动合并，归档随合并后执行）；合并门禁未过 → 不归档，未合并原因记治理报告
 
-**最后更新**：2026-09-29
-**版本**：2.7
+**最后更新**：2026-10-03
+**版本**：2.8
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）

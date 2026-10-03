@@ -2,7 +2,7 @@
 
 ## Purpose
 
-本项目采用 `and-worktree-governance` skill（项目级 worktree 治理）。治理行为的**唯一权威标准**为 skill 内部文件 `skills/and-worktree-governance/references/governance-standards.md`（随 skill 分发，双信号模型：代码对象由 git 状态驱动、会话对象由闲置时间驱动；固化无条件、合并 feature→master 划出、git 拒绝即停、报告落盘）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
+本项目采用 `and-worktree-governance` skill（项目级 worktree 治理）。治理行为的**唯一权威标准**为 skill 内部文件 `skills/and-worktree-governance/references/governance-standards.md`（随 skill 分发，双信号模型：代码对象由 git 状态驱动、会话对象由闲置时间驱动；固化无条件、合并 feature→master 门禁自动执行、git 拒绝即停、报告落盘）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 
