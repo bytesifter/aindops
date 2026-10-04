@@ -2,7 +2,6 @@
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { createInterface } from "node:readline";
-import { SKILLS } from "./registry.js";
 
 export interface DeployOptions {
   /** AndOps 仓库根目录 */
@@ -11,7 +10,7 @@ export interface DeployOptions {
   targetDir: string;
   /** 是否跳过确认（非交互） */
   yes: boolean;
-  /** 部署模式：init（全新接入）或 update（幂等刷新） */
+  /** 部署模式：init（全新接入）或 update（同步刷新） */
   mode: "init" | "update";
 }
 
@@ -62,6 +61,33 @@ function isSourceRepo(targetDir: string, repoRoot: string): boolean {
   return path.resolve(targetDir) === path.resolve(repoRoot);
 }
 
+// ---- skill 清单（单一权威：AndOps 仓库 skills/ 目录） ----
+
+/** 源仓库 skills/ 目录下的 and-* skill 目录名清单（command 生成与反向清理的单一基准） */
+async function listSourceSkills(repoRoot: string): Promise<string[]> {
+  const srcDir = path.join(repoRoot, "skills");
+  const entries = (await fs.readdir(srcDir, { withFileTypes: true }))
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+  return entries.filter((n) => n.startsWith("and-"));
+}
+
+/** 读取 skill 目录 SKILL.md frontmatter 的 description（无则空串） */
+async function readSkillDescription(skillDir: string): Promise<string> {
+  try {
+    const content = await fs.readFile(path.join(skillDir, "SKILL.md"), "utf8");
+    const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!match) return "";
+    const fm = match[1];
+    const line = fm.split(/\r?\n/).find((l) => /^description\s*:/.test(l));
+    if (!line) return "";
+    const raw = line.replace(/^description\s*:\s*/, "").trim();
+    return raw.replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+  } catch {
+    return "";
+  }
+}
+
 // ---- AGENTS.md 指针生成（模板渲染） ----
 
 export async function copyAgentsMd(opts: DeployOptions): Promise<string> {
@@ -109,16 +135,23 @@ export async function deployCommands(opts: DeployOptions): Promise<string[]> {
   } catch {
     return ["command：模板缺失（cli/templates/command.md），跳过"];
   }
+  let skillIds: string[];
+  try {
+    skillIds = await listSourceSkills(opts.repoRoot);
+  } catch {
+    return ["command：仓库 skills/ 目录不可访问，跳过"];
+  }
   const dir = projectCommandsDir(opts.targetDir);
   await fs.mkdir(dir, { recursive: true });
   const results: string[] = [];
-  for (const skill of SKILLS) {
+  for (const id of skillIds) {
+    const description = await readSkillDescription(path.join(opts.repoRoot, "skills", id));
     const content = template
-      .replaceAll("{{SKILL_ID}}", skill.id)
-      .replaceAll("{{DESCRIPTION}}", skill.description);
-    const dst = path.join(dir, `${skill.id}.md`);
+      .replaceAll("{{SKILL_ID}}", id)
+      .replaceAll("{{DESCRIPTION}}", description);
+    const dst = path.join(dir, `${id}.md`);
     await fs.writeFile(dst, content, "utf8");
-    results.push(`command：${skill.id}.md 已部署到 ${dst}`);
+    results.push(`command：${id}.md 已部署到 ${dst}`);
   }
   return results;
 }
@@ -149,6 +182,81 @@ export async function copySkills(opts: DeployOptions): Promise<string[]> {
   return results;
 }
 
+// ---- update 反向清理（prune：仅 and- 命名空间） ----
+
+/** update 反向清理：删除目标侧已退役的 and-* command/skill（仅 and- 前缀与 _shared 跟随，其余一律跳过） */
+async function pruneStale(opts: DeployOptions): Promise<string[]> {
+  if (opts.mode !== "update") return [];
+  let skillIds: string[];
+  try {
+    skillIds = await listSourceSkills(opts.repoRoot);
+  } catch {
+    return ["prune：仓库 skills/ 目录不可访问，跳过"];
+  }
+  const sourceSet = new Set(skillIds);
+  const sourceHasShared = await fs
+    .access(path.join(opts.repoRoot, "skills", "_shared"))
+    .then(() => true)
+    .catch(() => false);
+
+  // 先收集待删项，再统一确认与删除（避免半途状态）
+  interface StaleItem {
+    kind: "command" | "skill" | "shared";
+    label: string;
+    fullPath: string;
+  }
+  const stale: StaleItem[] = [];
+
+  // commands：目标 and-*.md，id 不在源清单
+  const cmdsDir = projectCommandsDir(opts.targetDir);
+  try {
+    const cmdFiles = (await fs.readdir(cmdsDir, { withFileTypes: true }))
+      .filter((e) => e.isFile() && e.name.startsWith("and-") && e.name.endsWith(".md"))
+      .map((e) => e.name);
+    for (const name of cmdFiles) {
+      const id = name.slice(0, -3);
+      if (!sourceSet.has(id)) {
+        stale.push({ kind: "command", label: `command ${name}`, fullPath: path.join(cmdsDir, name) });
+      }
+    }
+  } catch {
+    // commands 目录不存在则无可清理
+  }
+
+  // skills：目标 and-*/ 目录不在源清单；_shared/ 源无则删
+  const skillsDir = projectSkillsDir(opts.targetDir);
+  try {
+    const skillDirs = (await fs.readdir(skillsDir, { withFileTypes: true }))
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
+    for (const name of skillDirs) {
+      if (name.startsWith("and-") && !sourceSet.has(name)) {
+        stale.push({ kind: "skill", label: `skill ${name}/`, fullPath: path.join(skillsDir, name) });
+      } else if (name === "_shared" && !sourceHasShared) {
+        stale.push({ kind: "shared", label: `共享模块 _shared/`, fullPath: path.join(skillsDir, name) });
+      }
+    }
+  } catch {
+    // skills 目录不存在则无可清理
+  }
+
+  if (stale.length === 0) {
+    return ["prune：无已退役 and-* 项"];
+  }
+
+  // 确认门禁：无 --yes 时列出将删项请求确认，未确认不删
+  const list = stale.map((s) => s.label).join("、");
+  const ok = await confirm(`发现 ${stale.length} 个已退役 and-* 项（${list}），删除？`, opts.yes);
+  if (!ok) return [`prune：未确认，跳过清理 ${stale.length} 项`];
+
+  const results: string[] = [];
+  for (const item of stale) {
+    await fs.rm(item.fullPath, { recursive: true, force: true });
+    results.push(`prune：已清理 ${item.label}`);
+  }
+  return results;
+}
+
 // ---- target 校验 ----
 
 export const SUPPORTED_TARGETS = ["opencode"] as const;
@@ -159,11 +267,12 @@ export function assertTarget(target: string): void {
   }
 }
 
-/** 部署主流程（init 与 update 共用） */
+/** 部署主流程（init 与 update 共用；update 额外执行反向清理） */
 export async function deploy(opts: DeployOptions): Promise<string[]> {
   const results: string[] = [];
   results.push(await copyAgentsMd(opts));
   results.push(...(await deployCommands(opts)));
   results.push(...(await copySkills(opts)));
+  results.push(...(await pruneStale(opts)));
   return results;
 }

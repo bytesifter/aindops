@@ -1,35 +1,3 @@
-// skill 注册清单（单一权威）：CLI 据此生成本地 command 入口
-// 新 skill 加入时在此登记，and init/update 自动为其生成 command。
-export interface SkillEntry {
-  /** skill 目录名（= SKILL.md name = openspec spec ID） */
-  id: string;
-  /** command 描述，出现在 /and-<id> 命令目录 */
-  description: string;
-}
-
-export const SKILLS: SkillEntry[] = [
-  {
-    id: "and-design-system-audit",
-    description: "设计文档体系审计（程序项目设计文档合理性校验，规范驱动只读报告）",
-  },
-  {
-    id: "and-implementation-audit",
-    description: "实现侧审计（对照真实代码与设计声明的自洽性，四态判定只读报告）",
-  },
-  {
-    id: "and-norm-audit",
-    description: "规范体系自审计（AGENTS-*.md 八维度只读体检）",
-  },
-  {
-    id: "and-openspec-upstream-audit",
-    description: "openspec change 上游引用审计（校验 change 不脱离上游、不越界）",
-  },
-  {
-    id: "and-validate-article",
-    description: "技术文章校验（多源独立评审，发布前自检）",
-  },
-  {
-    id: "and-worktree-governance",
-    description: "项目级 worktree 治理（单 skill：盘点 worktree/分支/会话，固化→清理→回收）",
-  },
-];
+// skill 集合单一权威：AndOps 仓库 skills/ 目录（and-* 子目录）
+// command 生成与反向清理均由 cli/src/opencode.ts 遍历该目录派生（见 listSourceSkills），
+// 本文件不再维护独立清单，避免双清单漂移。新增 skill 只需在 skills/ 下建目录（含 SKILL.md）。
