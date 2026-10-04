@@ -50,7 +50,7 @@
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
 
-> worktree 治理标准属 `and-worktree-governance` skill 私有执行标准（唯一权威见 `skills/and-worktree-governance/references/governance-standards.md`，随 skill 分发），不列入规范体系路由表。
+> 运维 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-local-governance/references/governance-standards.md`、集成收口标准见 `skills/and-integrate/references/integration-standards.md`、验证标准见 `skills/and-verify/references/verify-standards.md`（均随 skill 分发）。
 
 ## 三、程序项目根 AGENTS.md 角色
 
@@ -117,5 +117,5 @@
 9. **规范与 spec 边界**（流程边界族）：规范内容（`AGENTS-*.md`）是文档，其变更走 `skip_specs`，不建行为 spec；`openspec/specs` 只保留 skill 行为契约（如 `validate-article`、`*-audit`）。
 10. **引用化原则**（单一权威族）：[禁止]复述开源 / 官方标准正文，须引用权威源（附链接）+ 只收团队增量；工具已强制的规则不写进规范。
 
-**最后更新**：2026-09-29
-**版本**：4.4
+**最后更新**：2026-10-04
+**版本**：4.5

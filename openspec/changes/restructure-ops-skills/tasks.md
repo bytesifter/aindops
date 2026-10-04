@@ -1,0 +1,56 @@
+# Tasks
+
+> 本 change 的交付物：三个 skill 的实现（`and-verify` / `and-integrate` / `and-local-governance`）+ 一份迭代需求文档（`dev-notes/requirements/restructure-ops-skills/`）。proposal / specs / design / tasks 是过程契约，不是交付物本身。
+> 执行（`/opsx-apply`）顺序按依赖：先产出迭代需求文档（需求基线），再拆行为标准与共享引擎落点，再建/改三个 skill，再同步规范引用，再做命名对齐落地 + CLI 重生成，最后在 `myagent` 实战集成验证（组 8 为**手动验证**，需 `myagent` + 101 环境）。
+> 注：组 1-6 的实现此前的物理落地以旧名 `and-worktree-governance` 完成，组 7「命名对齐落地」将其重命名为 `and-local-governance`（与 spec 能力名一致）。
+
+## 1. 产出迭代需求文档（交付物）
+
+- [x] 1.1 产出 `dev-notes/requirements/restructure-ops-skills/README.md`（迭代需求体例见 `norms/AGENTS-docs.md` §1.8：需求清单 + 优先级 + 判据摘要），覆盖三个 skill 的职责需求（`and-verify` 验证闭环 / `and-integrate` 集成收口 / `and-local-governance` 环境看管）、执行上下文门禁镜像、冲突解决判定、固化归属、部署驱动；验证文件存在且需求清单与 proposal / specs 一致
+- [x] 1.2 在 `proposal.md` 与 `design.md` 引用该需求文档（§1.8「落地层引用迭代层文档而非替代」）；验证引用路径有效
+
+## 2. 拆分治理行为标准与共享引擎落点
+
+- [x] 2.1 拆分 `skills/and-local-governance/references/governance-standards.md`：环境看管规则（双信号模型、清理/回收、游离态固化、报告）留在 `and-local-governance`，feature→master 合并门禁规则（G3 测试完整性等）与 master 收口提交（M 链）、变更归档移出到 `and-integrate`；验证三份 references 无重复行为正文、公共判定改为指针引用 `_shared/references/`
+- [x] 2.2 确定公共判定（双信号模型等）的落点（`_shared/references/` 或共享 `references/`，见 design Open Questions），并验证三份 skill 的 references 均以指针引用该落点、无正文复制
+- [x] 2.3 核对 `skills/_shared/` 契约：`worktree_merge_check.py` 归 `and-integrate` 消费，`inventory`/`gate`/`classify` 归 `and-local-governance` 消费，验证无模块被两 skill 以不一致参数调用
+
+## 3. 新建 and-verify skill（feature 侧）
+
+- [x] 3.1 创建 `skills/and-verify/SKILL.md`：定义执行上下文门禁（非 master）、验证闭环（固化 → 同步主干 → 冲突解决 → 部署 → 测试 → 报告 → 推送）、固化归属，验证 frontmatter 合法且可被 `listSourceSkills` 识别
+- [x] 3.2 创建 `skills/and-verify/references/`（验证流程标准、冲突判定标准、报告体例），验证报告体例对齐 `norms/AGENTS-test.md` §3.2 分层落点、可被 `and-integrate` 门禁消费
+- [x] 3.3 实现并验证执行上下文门禁：在 master worktree 调用 SHALL 拒绝并报告，在 feature worktree SHALL 放行（用 `skills/_shared/worktree_ops_gate.py` 判定）
+
+## 4. 新建 and-integrate skill（master 侧）
+
+- [x] 4.1 创建 `skills/and-integrate/SKILL.md`：定义执行上下文门禁（master）、收口闭环（合并门禁 → feature→master 合并 → 变更归档 → 固化 master（M 链）），验证 frontmatter 合法
+- [x] 4.2 创建 `skills/and-integrate/references/`（合并门禁判据、执行细则）并接入 `skills/_shared/worktree_merge_check.py`，验证门禁读 `dev-notes/test-plans|test-reports/<feature>/` 判定「计划承诺 → 报告兑现」
+- [x] 4.3 验证门禁未过时不合并且记录原因、合并后才归档（`openspec archive`）；验证非 master worktree 调用被拒绝
+
+## 5. 收窄 and-local-governance（master 侧环境看管）
+
+- [x] 5.1 收窄 `skills/and-local-governance/SKILL.md`：移除 **feature 态固化**与 feature→master 合并步骤，改为「盘点 → 门禁 → 判定 → **游离态固化（落分支保工作）** → 清理/回收（仅干净对象）→ 报告」，feature 态脏对象 SHALL 保留报告（归 `and-verify`）；验证无 feature 态固化/合并动作残留、游离态固化保留
+- [x] 5.2 收窄 `skills/and-local-governance/references/`（环境看管域），验证与 `and-integrate` 的 references 无重复正文、公共判定指针引用
+- [x] 5.3 验证：游离态脏 → 固化（落分支保工作）；feature 态脏 → 不碰、保留报告（归 `and-verify`）；非 master worktree 调用被拒绝
+
+## 6. 同步规范引用
+
+- [x] 6.1 更新 `AGENTS.md` 中治理 skill 的指针，验证指向新拆分后的 skill 与 `_shared` 落点
+- [x] 6.2 更新 `norms/AGENTS-docs.md` §1.8 对治理报告规则的指针，验证路径有效
+- [x] 6.3 更新 `norms/AGENTS-openspec.md` §三 归档钩子对治理的引用（归档归 `and-integrate`），验证引用一致
+- [x] 6.4 更新 `norms/agents-defaults.yaml` 的 `dev_notes` 描述中对治理 skill 的引用，验证与规范一致
+- [x] 6.5 全仓 grep 旧引用，验证无失效链接或指向已迁出职责
+
+## 7. 命名对齐落地（and-worktree-governance → and-local-governance）
+
+> 此前的物理实现以旧名 `and-worktree-governance` 落地；本组将其与 spec 能力名对齐。
+
+- [x] 7.1 将 `skills/and-worktree-governance/` 目录重命名为 `skills/and-local-governance/`，并把 `SKILL.md` 的 `name` 字段与内部 `and-worktree-governance` 引用改为 `and-local-governance`；验证目录名与 frontmatter `name` 一致、内部无旧名残留
+- [x] 7.2 更新外部引用中的 `and-worktree-governance` → `and-local-governance`（`AGENTS.md`、`norms/AGENTS-docs.md`、`norms/agents-defaults.yaml`、`openspec/specs/andops-cli/spec.md` 举例、`dev-notes/requirements/restructure-ops-skills/README.md`、本 change 的 proposal/design/tasks）；全仓 grep 验证无残留（历史治理报告 `dev-notes/governance/*.md` 除外）
+- [x] 7.3 执行 `and update`（源仓库场景）重生成 `.opencode/commands/` 与 `.opencode/skills/`，验证生成 `and-local-governance.md`、旧 `and-worktree-governance.md` 被 prune；验证 `.opencode/skills/` 含 `and-local-governance/`、无旧目录
+
+## 8. 集成验证（myagent 实战，手动验证——需 myagent + 101 环境）
+
+- [ ] 8.1 在 `myagent` 的 feature worktree 跑 `and-verify`：固化 → 同步主干 → 部署 101 → 测试 → 出报告 → 推送，验证报告落 `dev-notes/test-reports/<feature>/` 且分支已推送
+- [ ] 8.2 在 `myagent` master worktree 跑 `and-integrate`：门禁消费 8.1 的报告 → 合并 → 归档，验证门禁通过才合并、合并后 change 归档
+- [ ] 8.3 在 `myagent` master worktree 跑 `and-local-governance`：盘点 → 清理/回收（仅干净对象），验证遇脏对象停下报告、干净对象被清理、报告落 `dev-notes/governance/`

@@ -1,0 +1,131 @@
+# Design
+
+## Context
+
+See `proposal.md` - Why for motivation；迭代需求（权威）见 `dev-notes/requirements/restructure-ops-skills/README.md`。Current state（已在 `andops` 仓库核对）：
+
+- 单 skill `skills/and-worktree-governance/` 的行为标准 `references/governance-standards.md` 同时定义了「固化」「feature→master 合并」「环境清理回收」三类规则，全部以 master worktree 为执行入口。
+- 共享引擎 `skills/_shared/`（inventory / gate / classify / merge_check）被治理 skill 调用，完成四类对象（change / worktree / feature 分支 / 会话）的盘点与判定。
+- 测试规范 `norms/AGENTS-test.md` §三 已定义测试计划与测试报告的落点（`dev-notes/test-plans|test-reports/<feature>/`）；治理合并门禁 G3 已在 `governance-standards.md` §7.3 定义「计划承诺 → 报告兑现」判据。
+- `openspec/specs/and-worktree-governance/` 采用「采用声明 + 指针」体例（不复述行为正文）。
+- 工作流脚本 `/opsx-propose` 的 Step 0 已用 `skills/_shared/worktree_ops_gate.py` 强制「change 生成/实施须在 feature worktree 执行」，证实执行上下文门禁是可落地的。
+
+**两个需对齐的概念（grounded in `worktree_classify.py` / inventory）**：
+
+- **游离 worktree**：`git_worktrees[].detached == true`（HEAD 游离、无 checkout 分支）。来源是 opencode 新建 worktree 的初始态（先建 HEAD 型 worktree，`feature/<change>` 分支是后落的分支）或残留。特征：无分支绑定，不能直接走合并门禁；代码里视为「feature 的前置状态」。
+- **feature worktree**：`detached == false` 且 `branch` 属 `feature/*`（绑定 change、有开发会话、有代码修改）。这是 `and-verify` 的执行现场。
+- 命名警示：代码里的「**活跃**」指**会话活跃**（`time_updated` 距今 < `session_idle_days`），是会话维度信号；与 worktree「有无代码修改」不是同一维度。本文档统一用「**游离态 / feature 态**」指 worktree 状态，避免「活跃」撞车。
+
+## Goals / Non-Goals
+
+**Goals:**
+- 把三类职责拆成三个执行上下文明确、职责单一的 skill。
+- 补齐「开发后验证」空白：让测试证据的生产（`and-verify`）与消费（`and-integrate` 门禁）形成闭环。
+- 保持共享引擎 `_shared/` 单一来源，避免判定逻辑跨 skill 漂移。
+
+**Non-Goals:**
+- 不改 `and-*` 审计类 skill（design-system / implementation / norm / openspec-upstream audit / validate-article）的行为。
+- 不引入新的外部依赖或服务。
+- 不改变治理的处置语义（双信号模型、change 门控、git 拒绝即停），只重新归属。
+
+## Decisions
+
+### D1: 按执行入口拆分（feature 侧 vs master 侧），而非按对象类型
+
+拆分边界取「当前会话所在 worktree」：feature 侧生产证据、master 侧收口与看管。理由：现有 skill 的痛点是「三类职责挤在 master 侧执行」，按上下文拆能直接消除上下文错位；按对象类型拆（worktree / 分支 / change）反而会让同一 master 会话要切换多个 skill。
+Alternatives: 按对象类型拆（worktree-skill / branch-skill / change-skill）——被否，同一执行入口下多个 skill 切换成本高。
+
+### D2: 命名——`and-verify` / `and-integrate` / `and-local-governance`
+
+`integrate`（CI 术语）涵盖「门禁 + 并入主线」，无 merge 的方向歧义；环境 skill 命名为 `and-local-governance`——`worktree` 偏窄（它还管分支/会话/change 门控），`local` 指开发机本地环境（区别于「部署环境 101/115」，避开 `env` 撞车），`governance` 保留「看管既有对象、纠偏收敛」语义。
+Alternatives: `and-worktree-governance`（`worktree` 偏窄）；`and-env-governance`（`env` 与部署环境撞车）；`and-local-gov`（缩写不符命名规范）。
+
+**改名并进本 change（不另开 change）**：`and-worktree-governance` 是**已存在能力**，OpenSpec 无原生能力改名；若另开 change，两个未归档 change 同时改同一能力同一批需求会互相撞（归档先后必有一失败）。故在本 change 内以 `REMOVED`(旧能力) + `ADDED`(新能力 `and-local-governance`) 落地，趁 delta 未合并一次做干净。
+
+### D3: 执行入口 与 操作对象 是两个正交维度
+
+「执行入口」= 当前会话所在 worktree 的分支（决定 skill 能否启动）；「操作对象」= `git -C <目录>` 定向的目标（决定 skill 作用于谁）。两者分离——`and-local-governance` **在 master 执行**，但**操作对象含游离 worktree**（`git -C <游离目录>` 固化/清理），执行入口不变。
+理由：把「在哪执行」误当「对谁操作」会导致 skill 边界错乱；显式区分后，三个 skill 的执行上下文才可精确描述。
+Alternatives: 把操作对象并入执行入口（会导致「在游离目录执行治理」的错误理解）。
+
+### D4: 固化归属按 worktree 状态分（能力不唯一）
+
+固化（把未提交工作 / 游离未入主干提交入库）按**对象**分属三个 skill，而非唯一归属：
+
+| worktree 状态 | 固化归属 | 说明 |
+|--------------|---------|------|
+| 游离（`detached`）有工作/未入主干提交 | `and-local-governance` | 无分支归属、无会话认领，由环境看管兜底落 `feature/<change>` 分支 |
+| feature 态有未提交工作（有代码修改） | `and-verify` | 开发者自己的 worktree 收尾 |
+| master 工作区脏 | `and-integrate` | M 链收口提交（归档后、写主干） |
+
+Alternatives: 固化唯一归某 skill——被否，与「能力可不唯一」冲突，且游离态无 `and-verify` 执行上下文。
+
+### D5: 执行上下文门禁镜像
+
+`and-verify` 拒绝 master worktree；`and-integrate` / `and-local-governance` 拒绝非 master worktree。复用 `skills/_shared/worktree_ops_gate.py` 的判定模式。
+理由：三个 skill 的动作在错误上下文执行会产生「污染 master 的验证」或「在 feature 里做收口」两类错误。
+
+三 skill 执行上下文对照：
+
+| skill | 执行入口 | 操作对象 |
+|-------|---------|---------|
+| `and-verify` | feature worktree（非 master） | 当前 feature worktree（有代码修改） |
+| `and-integrate` | master worktree | feature 分支（合并）、master（M 链）、change（归档） |
+| `and-local-governance` | master worktree | 全量 worktree/分支/会话（含游离，`git -C` 定向） |
+
+### D6: 冲突解决以业务逻辑判定，尽可能 AI-native
+
+`and-verify` 同步主干产生冲突时：机械冲突（无业务冲突）尝试自动解决；语义冲突（业务冲突）停下、给建议、交人工。判定锚定**业务逻辑**而非纯文本。
+Alternatives: 全部交人工（不够 AI-native）；全部自动解决（语义冲突误合风险）——取分层折中。
+
+### D7: 先合并 master、再验证
+
+`and-verify` 流程为「固化 → 同步主干 → 冲突 → 部署 → 测试 → 报告 → 推送」。理由：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
+Alternatives: 先验证后同步（会导致测过的分支与推送的分支不一致）。
+
+### D8: 合并门禁、M 链与归档归 `and-integrate`
+
+`worktree_merge_check.py`（含 G3 测试完整性判定）、feature→master 合并、master 工作区收口提交（M 链）、change 归档归 master 侧 `and-integrate`；`and-verify` 只生产报告。
+理由：门禁是「收口决策」、M 链是「写主干」、归档是「生命周期闭环」，三者必须与合并动作在同一上下文（master），且 `and-integrate` 是唯一写主干的 skill。
+
+### D9: 每个 skill 产出自己的报告
+
+- `and-verify` → 测试报告（`dev-notes/test-reports/<feature>/`，按分层）。
+- `and-integrate` → 合并/归档结果记录（`dev-notes/governance/`）。
+- `and-local-governance` → 环境治理报告（`dev-notes/governance/`）。
+理由：报告随执行上下文归属，避免一个 skill 遥写另一个 skill 的报告。
+
+### D10: 能力可不唯一（skill 是场景化编排）
+
+skill 允许共享底层能力（提交 / 合并 / 部署 / 盘点），不追求「每个能力唯一归属」。共享判定逻辑集中在 `_shared/`，各 skill 按场景编排。固化即典型例（D4）。
+
+### D11: 报告体例对齐消费方
+
+`and-verify` 产出的测试报告按 `norms/AGENTS-test.md` §3.2 分层落点产出（`unit-report.md` / `integration-report.md` / `e2e-report.md`），直接作为 `and-integrate` 门禁输入。
+
+## Risks / Trade-offs
+
+- **[`governance-standards.md` 拆分漂移]** → 拆分后三份 `references/` 若各自维护，双信号模型等公共规则可能漂移。Mitigation: 公共判定（盘点/门禁/处置）留在 `_shared/` 契约；各 skill 的 `references/` 只收本域行为，公共规则指针引用 `_shared/references/`。
+- **[固化按对象分，规则分散在三 skill]** → 同一「固化」动作出现在三处，可能有行为不一致风险。Mitigation: 固化底层动作（提交 / 落分支 / 同步 / 推送）的公共约定收在 `_shared/` 或统一引用；三 skill 只在「对哪个对象、什么时机」上不同。
+- **[游离态固化从「停下报告」改为「兜底固化」]** → `and-local-governance` 会碰游离 worktree 的内容（落分支）。Mitigation: 仅限 `detached` 无分支归属的游离态；feature 态脏对象仍不碰（归 `and-verify`）。
+- **[跨 skill 依赖（且合并门禁读 feature 侧产物）]** → `and-integrate` 依赖 `and-verify` 已推送的分支与报告。Mitigation: 门禁在数据缺失时判「未过」，不阻塞其他对象；报告缺失记「未合并原因」。
+- **[spec 采用声明的迁移]** → `and-local-governance` spec 的「合并能力采用声明」需移除并迁到 `and-integrate`。Mitigation: 在 change 内以 MODIFIED + REMOVED delta 显式迁移，归档时自动合并。
+
+## Migration Plan
+
+本 change 产出规划 artifact（proposal / specs / design / tasks），实现走后续 `/opsx-apply`。实现顺序（see `tasks.md`）：
+
+1. 按域拆分 `governance-standards.md`（环境看管 + 游离态固化留在 `and-local-governance`，合并门禁 + M 链 + 归档移入 `and-integrate`，公共判定指针 `_shared`）。
+2. 新建 `skills/and-verify/`（SKILL.md + references）。
+3. 新建 `skills/and-integrate/`（SKILL.md + references），迁移 `worktree_merge_check.py` 调用与 M 链。
+4. 收窄并改名 `skills/and-local-governance/`（原 `and-worktree-governance`）：去掉 feature 态固化/合并，保留游离态固化，遇 feature 态脏保留报告；同步改目录名、SKILL.md name 字段与内外引用。
+5. 同步规范引用（`AGENTS.md`、`AGENTS-docs.md` §1.8、`AGENTS-openspec.md` 归档钩子、`agents-defaults.yaml`）。
+6. CLI 派生验证（`and update` 生成新 command）。
+7. 手动验证（需 `myagent` + 101 环境）：跑 `and-verify → and-integrate → and-local-governance`。
+
+Rollback: 复原 `skills/` 三个目录与 `references/` 布局、回滚规范引用与 spec；无数据迁移。
+
+## Open Questions
+
+- `governance-standards.md` 拆分后公共判定（双信号模型）的落点：留在 `_shared/references/` 还是抽一份共享 `references/`——实施时定。
+- `and-verify` 的部署步骤如何在「引导实现」与「驱动项目既有入口」之间取默认——实施时结合 `myagent` 实践定默认。

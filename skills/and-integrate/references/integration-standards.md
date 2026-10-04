@@ -1,0 +1,78 @@
+# and-integrate 集成收口标准（skill 内部权威）
+
+本文档是 `and-integrate` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交（M 链）、变更归档。本文件随 skill 分发（位于 `skills/and-integrate/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+
+**边界**：本 skill 是唯一写主干的 skill；环境看管与游离态固化归 `and-local-governance`，feature 侧验证与固化归 `and-verify`。
+
+## 一、定位与加载
+
+- 归属：skill 内部参考文件（随 `and-integrate` skill 分发）
+- 执行入口：**master worktree**（非 master 会话拒绝）
+- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）
+- 加载条件：执行 `and-integrate` 时加载
+- 边界：本文件只收集成收口约定；`openspec/specs/and-integrate` 仅保留采用声明与指针
+
+## 二、执行入口与操作对象
+
+[必须] 执行入口为 master worktree；非 master 会话 [必须] 拒绝并报告。[必须] 全部 git 命令显式 `git -C <目录>` 锁定。
+
+## 三、合并门禁判据（G1-G3，档位分治）
+
+[必须] feature→master 合并前执行合并门禁判定，按 **change 是否含「代码实现」任务**分档（三类任务归类见 `./norms/AGENTS-test.md` §四.1），档位由 `_shared/worktree_merge_check.py` 确定性输出：
+
+- **档位 1（基础质量）**：无代码实现任务。判据：归档质量判据前移（三类任务勾选 / 文档差异或豁免 / config 目录结构一致 / config 协议技术栈一致）。
+- **档位 2（+ 测试完整性）**：含代码实现任务。档位 1 判据 + **G3 测试完整性**。
+
+### G3 测试完整性判据（计划承诺 → 报告兑现）
+
+[必须] 按「测试计划承诺 → 测试报告兑现」逐层判定（unit / integration / e2e），数据源为 `dev-notes/test-plans/<feature>/`（事前方案）与 `dev-notes/test-reports/<feature>/`（事后证据，见 `./norms/AGENTS-test.md` §三）：
+
+| 层状态 | 计划声明「需要该层」 | 计划声明「不需要该层」 |
+|--------|---------------------|------------------------|
+| 报告存在 + 0 失败 | 通过 | 通过（超承诺，不拦） |
+| 报告存在 + 有失败 | 阻断：有失败 | 通过（层未承诺） |
+| 报告缺失 / 记「未执行」 | 阻断：承诺未兑现 | 通过（按需豁免） |
+
+[必须] 测试计划缺失（`test-plans/<feature>/` 无声明）→ 视为声明全部三层需要，缺失即阻断。
+
+[必须] e2e 豁免由 change 测试计划声明决定，[禁止] 门禁硬编码「e2e 不阻断」。
+
+[必须] 门禁未过 → [禁止] 合并，[必须] 将未合并原因（`reasons`）记入报告「未合并（原因）」区，不阻断其他对象。
+
+## 四、feature→master 合并
+
+[必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit` → `push origin master`。
+
+[必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
+
+## 五、变更归档
+
+[必须] complete 状态 change 且其关联分支已合并 master（或无关联分支）→ 执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）。归档动作前质量判据已由合并门禁核验，openspec 工具原生 validate 作第二道防线。
+
+[必须] 归档触发门控：change in-progress [禁止] 归档；complete 但关联分支未合并 master [禁止] 归档（先走门禁合并）。`openspec archive` 报错 → 停下报告，[禁止] 跳过检查强行归档。
+
+## 六、master 收口提交（M 链）
+
+[必须] 当 master 工作区存在未提交改动时，按三重门控判定——①master 脏；②项目级无 in-progress change（存在任一 in-progress 视为迭代在飞，master 不收口）；③存在终结 change 锚点（`inventory.changes` 中 complete/archived 状态）。三条件全满足时执行提交链：先落盘报告 → `git -C <master worktree> add -A` → commit 到 master（message 格式 `integrate: <关联 change 主题> master 收口`）→ `push origin master`。
+
+[必须] master 提交以关联 change 为语义锚点：有 complete/archived change 才提交，[禁止] 无 change 锚点时臆断提交 master 主干。提交链任一 git 命令失败（add/commit/push）→ 停下报告进入「异常」，[禁止] 使用 `--force` 重推。master worktree 目录自身保持自保护（执行入口，永不清理），提交仅针对工作区代码。
+
+## 七、停止纪律
+
+[必须] 仅在以下情形停下并报告，其余情形无异常连续执行：
+
+1. git 命令失败（merge / push / commit 报错）
+2. 合并冲突（停下报告冲突文件清单，经确认后解决，[禁止] 自动决定解法）
+3. 合并门禁未过或 `openspec archive` 报错（门禁未过 → 不合并，记原因；归档报错 → 停下报告）
+4. 集成标准未覆盖某对象
+5. 调用者显式中断
+
+## 八、报告要求
+
+[必须] `and-integrate` 产出**集成收口报告**（合并 / 归档 / M 链结果 + 未合并原因），落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+
+**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/报告缺失、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
+
+**最后更新**：2026-10-04
+**版本**：1.0
+**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

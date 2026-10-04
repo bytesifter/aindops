@@ -122,7 +122,7 @@ layout:
   dev_notes: |
     # 迭代层目录（权威见 AGENTS-docs.md §1.8 四层分层）
     dev-notes/
-    ├── governance/       # 治理报告（权威见 AGENTS-worktree-governance.md §八）
+    ├── governance/       # 治理报告（环境治理见 and-local-governance/references/governance-standards.md §八；集成收口见 and-integrate/references/integration-standards.md §八）
     ├── requirements/     # 迭代需求（按 feature 分目录 + README 拆篇，权威见 AGENTS-docs.md §1.8）
     ├── proposals/        # 迭代技术方案（区别于 docs/technical/ 全局技术方案；按 feature 分目录 + README 拆篇，权威见 AGENTS-docs.md §1.8）
     ├── test-plans/       # 测试计划（按 feature 分目录，权威见 AGENTS-test.md §3.1）

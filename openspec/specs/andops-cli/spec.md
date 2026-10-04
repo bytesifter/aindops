@@ -54,8 +54,8 @@ CLI SHALL 为每个已注册 skill 生成 opencode command 文件（`.opencode/c
 
 #### Scenario: 生成并部署 command
 
-- **WHEN** CLI 部署某 skill（如 `and-worktree-governance`）到目标项目
-- **THEN** SHALL 生成 `and-worktree-governance.md` 到目标项目 `.opencode/commands/`，内容含描述与"加载对应 skill 执行"指令
+- **WHEN** CLI 部署某 skill（如 `and-local-governance`）到目标项目
+- **THEN** SHALL 生成 `and-local-governance.md` 到目标项目 `.opencode/commands/`，内容含描述与"加载对应 skill 执行"指令
 
 #### Scenario: command 已存在
 
