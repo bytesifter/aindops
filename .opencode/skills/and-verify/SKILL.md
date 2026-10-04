@@ -1,26 +1,26 @@
 ---
 name: and-verify
 version: 0.1.0
-description: "feature 侧开发后验证（执行入口=feature worktree，单 skill，AI 自主执行）：在有代码修改的 feature worktree 内完成验证闭环——固化（提交本次代码修改）→ 同步主干（merge master）→ 冲突解决（业务逻辑判定，尽可能 AI-native：无冲突自动解决、有冲突停下交人工）→ 部署目标环境（驱动项目声明的部署入口）→ 分层测试（unit 本地 / 系统内+e2e 环境）→ 生成测试报告（dev-notes/test-reports/<feature>/，供 and-integrate 合并门禁消费）→ 推送 feature 分支。执行入口为 feature worktree（非 master；master 会话拒绝），操作对象为当前 feature worktree。当开发者完成一轮开发、需要验证并推送可合并分支时使用。反触发：master 侧合并/归档（走 and-integrate）、环境看管与游离态固化（走 and-local-governance）、普通 git 操作。"
+description: "feature 侧开发后验证（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在有代码修改的当前会话 worktree（feature 分支或游离态，非 master）内完成验证闭环——固化（游离态先落 feature/<change> 分支，再提交本次代码修改）→ 同步主干（merge master）→ 冲突解决（业务逻辑判定，尽可能 AI-native：无冲突自动解决、有冲突停下交人工）→ 部署目标环境（驱动项目声明的部署入口）→ 分层测试（unit 本地 / 系统内+e2e 环境）→ 生成测试报告（dev-notes/test-reports/<feature>/，供 and-integrate 合并门禁消费）→ 推送 feature 分支。执行入口为当前会话 worktree（非 master；master 会话拒绝），操作对象为当前 worktree。当开发者完成一轮开发、需要验证并推送可合并分支时使用。反触发：master 侧合并/归档（走 and-integrate）、环境看管与其他/无会话游离态固化（走 and-local-governance）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
 ---
 
-# and-verify 开发后验证（执行入口=feature worktree · 先合并后验证 · 冲突看业务逻辑）
+# and-verify 开发后验证（执行入口=当前会话 worktree · 先合并后验证 · 冲突看业务逻辑）
 
-本 skill 是 **feature 侧开发后验证的唯一入口**：在**有代码修改的 feature worktree** 内，把一轮开发收口为「已固化、含最新主干、已验证、已推送」的可合并分支，并产出分层测试报告供 `and-integrate` 合并门禁消费。
+本 skill 是 **feature 侧开发后验证的唯一入口**：在**有代码修改的当前会话 worktree（非 master，feature 分支或游离态）**内，把一轮开发收口为「已固化、含最新主干、已验证、已推送」的可合并分支，并产出分层测试报告供 `and-integrate` 合并门禁消费。
 
-**执行入口 vs 操作对象**：执行入口 = 当前会话所在的 **feature worktree**（非 master）；操作对象 = **当前 feature worktree**。
+**执行入口 vs 操作对象**：执行入口 = 当前会话所在的 **worktree（非 master；`feature/<change>` 或游离态）**；操作对象 = **当前 worktree**。
 
 **验证标准权威源**：`references/verify-standards.md`（skill 内部唯一权威，随 skill 分发，定义执行入口、验证闭环、冲突判定、部署驱动、报告体例）。
 **共享引擎**：`../_shared/worktree_ops_gate.py`（执行入口门禁判定）。
 
 ## 硬边界
 
-- **执行入口**：仅当当前会话 checkout 在**非 master** 的 feature worktree（`feature/<change>`）时执行；master 会话 SHALL 拒绝并报告「验证须在 feature worktree 执行」。
+- **执行入口**：仅当当前会话位于**非 master** 的 worktree（`feature/<change>` 或游离态）时执行；master 会话 SHALL 拒绝并报告「验证须在非 master worktree 执行」。固化归属决策（分支状态 × 会话归属）唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
 - **隐含前提**：当前 worktree 有代码修改（本次开发产物）；无代码修改时停下报告，不空跑。
-- **固化范围**：只固化**当前 feature worktree** 的代码修改；游离态固化归 `and-local-governance`。
+- **固化范围**：只固化**当前 worktree** 的代码修改；**游离态先落 `feature/<change>` 分支**再提交；其他会话 / 无会话的游离态固化归 `and-local-governance`。
 - **先合并后验证**：先 merge master（可信基线）再验证，保证「测试通过的内容 = 最终要合并的内容」。
 - **冲突判定**：以业务逻辑为判定依据、尽可能 AI-native——无业务冲突自动解决，有业务冲突停下交人工（AI 给建议），SHALL NOT 自动决定语义冲突解法。
 - **部署驱动**：驱动项目声明的部署入口（引导实现）；无声明则停下报告。
@@ -30,21 +30,30 @@ metadata:
 
 ## 执行步骤
 
-### Step 0 门禁（feature worktree 执行入口）
+### Step 0 门禁（当前会话 worktree 执行入口）
 
 1. 从当前会话获取会话 ID 与所在 worktree 目录。
-2. 校验执行入口：当前会话 worktree 的分支为 feature 分支（非 master）。用 `python ../_shared/worktree_ops_gate.py --dir <目录>` 判定当前上下文（该模块判 master 拒绝——本 skill 语义相反：非 master 放行）。
-3. master / 游离态 → **停下**，报告「验证须在 feature worktree 且当前 worktree 有代码修改」。
-4. 无代码修改（工作区干净且无本次迭代提交）→ 停下报告。
+2. 判定执行入口（固化归属决策唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7）。用 `python ../_shared/worktree_ops_gate.py --dir <目录>` 作机械门禁（该模块判 master 拒绝——本 skill 语义相反：非 master 放行，含游离态）：
 
-### Step 1 固化（当前 feature worktree）
+| 当前会话 worktree 状态 | 放行 | 动作 |
+|----------------------|------|------|
+| `master` | 否 | 停下，报告「验证须在非 master worktree 执行」 |
+| `feature/<change>` | 是 | 继续 |
+| 游离态（`detached`） | 是 | 继续；固化第一步落 `feature/<change>` 分支（见 Step 1） |
+
+3. 无代码修改（工作区干净且无本次迭代提交）→ 停下报告。
+
+### Step 1 固化（当前 worktree）
 
 ```bash
-git -C <feature worktree> add -A && git -C <feature worktree> commit -m "<message>"
+# 游离态（detached）先落分支；feature 分支跳过本行
+git -C <worktree> switch -c feature/<change>
+git -C <worktree> add -A && git -C <worktree> commit -m "<message>"
 ```
 
+- 游离态落分支名取 `feature/<关联 change>`（分支已存在则用 `git -C <worktree> switch <分支>`）。
 - commit message 基于本轮开发主题化总结；不满意可 `--amend`。
-- 固化只针对当前 feature worktree 的代码修改。
+- 固化只针对当前 worktree 的代码修改。
 
 ### Step 2 同步主干
 

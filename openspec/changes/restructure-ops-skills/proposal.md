@@ -10,7 +10,7 @@
 
 ## What Changes
 
-- 新增 `and-verify`（feature 侧）：在 feature worktree 内完成「固化 → 同步主干（merge master）→ 冲突解决 → 部署目标环境 → 分层测试 → 生成测试报告 → 推送分支」的验证闭环。部署经项目声明的部署入口驱动（skill 引导实现，`myagent/deploy` 为实践样例）。
+- 新增 `and-verify`（feature 侧）：在当前会话所在 worktree（非 master，feature 分支或游离态）内完成「固化（游离态先落 `feature/<change>` 分支）→ 同步主干（merge master）→ 冲突解决 → 部署目标环境 → 分层测试 → 生成测试报告 → 推送分支」的验证闭环。部署经项目声明的部署入口驱动（skill 引导实现，`myagent/deploy` 为实践样例）。
 - 新增 `and-integrate`（master 侧）：在 master worktree 内完成「合并门禁（消费测试报告）→ feature→master 合并 → 推送 master → 变更归档 → master 收口提交（M 链）」的集成收口。
 - **重命名并收窄** `and-worktree-governance` → `and-local-governance`（master 侧）：本地环境看管——盘点 → 门禁 → 处置判定 → 游离态固化 → 清理/回收（仅干净对象）→ 报告；不再拥有 feature 态固化与 feature→master 合并。
 - 执行上下文门禁镜像：`and-verify` 拒绝在 master worktree 执行；`and-integrate` / `and-local-governance` 拒绝在非 master worktree 执行。

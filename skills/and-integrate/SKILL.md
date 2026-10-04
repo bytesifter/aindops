@@ -14,7 +14,7 @@ metadata:
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = feature 分支（合并）、master（收口提交）、change（归档）。
 
 **集成标准权威源**：`references/integration-standards.md`（skill 内部唯一权威，随 skill 分发，定义门禁判据、合并、归档、M 链、报告）。
-**共享引擎**：`../_shared/worktree_merge_check.py`（合并门禁 G3 判定）、`../_shared/worktree_inventory.py`（盘点 changes / master 脏）、`../_shared/worktree_ops_gate.py`（执行入口门禁）。
+**共享引擎**：`../_shared/worktree_merge_check.py`（合并门禁 G3 判定）、`../_shared/worktree_inventory.py`（盘点 changes / master 脏）、`../_shared/worktree_gate.py`（执行入口门禁 G1，`inventory → gate → classify`）、`../_shared/worktree_classify.py`（处置判定）。
 
 ## 硬边界
 
@@ -31,15 +31,21 @@ metadata:
 
 ### Step 0 门禁（master 执行入口）
 
-1. 从当前会话获取会话 ID 与所在 worktree 目录。
-2. 校验执行入口：`python ../_shared/worktree_ops_gate.py --dir <目录>`，要求 checkout 在 master。
-3. 非 master / 游离态 → **停下**，报告「集成须在 master worktree 执行」。
+1. 从当前会话获取会话 ID（`OPENCODE_SESSION_ID`）、projectID 与执行入口目录。
+2. 走共享门禁管线校验执行入口（master 侧 G1，`inventory → gate`）：
+
+```bash
+python ../_shared/worktree_inventory.py --project <projectID> --master-dir <master 目录> --json \
+  | python ../_shared/worktree_gate.py --stdin --session <OPENCODE_SESSION_ID> --idle-days <session_idle_days> \
+  > <gated.json>
+```
+
+3. 检查 `gate.allowed`：`false` → **停下**，报告 `gate.reason`（非 master / 游离态报告「集成须在 master worktree 执行」）。
 
 ### Step 1 盘点与合并门禁
 
 ```bash
-python ../_shared/worktree_inventory.py --project <projectID> --master-dir <master 目录> --json \
-  | python ../_shared/worktree_classify.py --stdin --idle-days <session_idle_days>
+python ../_shared/worktree_classify.py --inventory <gated.json> --idle-days <session_idle_days>
 ```
 
 - 从 classify 输出取 `pending_merge` 对象与 `archives`。
@@ -112,5 +118,6 @@ git -C <master worktree> push origin master
 ## 与共享模块的协作边界
 
 - 门禁判定经 `../_shared/worktree_merge_check.py`（只读确定性判定）+ AI 层语义判定。
+- 执行入口门禁经 `../_shared/worktree_gate.py` G1 判定（只读，`inventory → gate`）。
 - 盘点经 `../_shared/worktree_inventory.py` / `worktree_classify.py`（只读）。
 - 本 skill 负责编排、合并、归档、M 链收口与报告。

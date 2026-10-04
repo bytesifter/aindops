@@ -8,7 +8,7 @@
 
 ### Requirement: 验证 skill 采用声明
 
-本项目采用 `and-verify` skill：在 feature worktree 内完成开发后验证闭环——固化（提交当前 feature worktree 的代码修改）、同步主干（merge master）、冲突解决、部署目标环境、分层测试、生成测试报告、推送分支。其隐含前提是当前 worktree 有代码修改（本次开发的产物）。执行上下文门禁、验证流程与冲突判定标准的唯一权威为 skill 内部文件（`references/`，随 skill 分发），本 spec SHALL NOT 复述行为规则正文，仅保留采用声明与指针。
+本项目采用 `and-verify` skill：在**当前会话所在 worktree（非 master）**内完成开发后验证闭环——固化（游离态先落 `feature/<change>` 分支，再提交当前 worktree 的代码修改）、同步主干（merge master）、冲突解决、部署目标环境、分层测试、生成测试报告、推送分支。其隐含前提是当前 worktree 有代码修改（本次开发的产物）。执行上下文门禁、验证流程与冲突判定标准的唯一权威为 skill 内部文件（`references/`，随 skill 分发），本 spec SHALL NOT 复述行为规则正文，仅保留采用声明与指针。
 
 #### Scenario: spec 作为采用声明
 
@@ -17,7 +17,7 @@
 
 #### Scenario: 有代码修改才进入验证闭环
 
-- **WHEN** 在 feature worktree 调用 and-verify 且该 worktree 有代码修改
+- **WHEN** 在当前会话所在 worktree（非 master）调用 and-verify 且该 worktree 有代码修改
 - **THEN** skill SHALL 执行验证闭环（固化 → 同步主干 → 冲突解决 → 部署 → 测试 → 报告 → 推送）
 
 #### Scenario: 行为正文变更不同步 spec
@@ -27,17 +27,22 @@
 
 ### Requirement: 执行上下文门禁
 
-`and-verify` 的执行入口为当前会话所在的 **feature worktree**（`feature/<change>`，非 master），操作对象为**当前 feature worktree**。当前会话位于 master worktree 时 SHALL 拒绝执行并报告，SHALL NOT 产生写操作。
+`and-verify` 的执行入口为**当前会话所在的 worktree（非 master）**——`feature/<change>` 分支或游离态（`detached`）均可；操作对象为**当前 worktree**。当前会话位于 master worktree 时 SHALL 拒绝执行并报告，SHALL NOT 产生写操作。游离态下，固化第一步 SHALL 落 `feature/<change>` 分支后再提交与验证。固化归属决策（分支状态 × 会话归属）的唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
 
 #### Scenario: master worktree 拒绝
 
 - **WHEN** 在 master worktree 的会话中调用 and-verify
-- **THEN** skill SHALL 停下并报告「验证须在 feature worktree 执行」，不执行后续步骤
+- **THEN** skill SHALL 停下并报告「验证须在非 master worktree 执行」，不执行后续步骤
 
 #### Scenario: feature worktree 放行
 
-- **WHEN** 在 feature worktree（非 master 分支）的会话中调用 and-verify
+- **WHEN** 在当前会话的 feature worktree（`feature/<change>`）中调用 and-verify
 - **THEN** skill SHALL 继续执行验证流程
+
+#### Scenario: 当前会话游离态落分支后放行
+
+- **WHEN** 在当前会话所在的游离态 worktree（`detached`，有本次开发改动）中调用 and-verify
+- **THEN** skill SHALL 先落 `feature/<change>` 分支，再继续固化与验证流程
 
 ### Requirement: 验证闭环产物
 

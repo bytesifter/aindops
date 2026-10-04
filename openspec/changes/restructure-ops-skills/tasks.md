@@ -1,7 +1,7 @@
 # Tasks
 
 > 本 change 的交付物：三个 skill 的实现（`and-verify` / `and-integrate` / `and-local-governance`）+ 一份迭代需求文档（`dev-notes/requirements/restructure-ops-skills/`）。proposal / specs / design / tasks 是过程契约，不是交付物本身。
-> 执行（`/opsx-apply`）顺序按依赖：先产出迭代需求文档（需求基线），再拆行为标准与共享引擎落点，再建/改三个 skill，再同步规范引用，再做命名对齐落地 + CLI 重生成，最后在 `myagent` 实战集成验证（组 8 为**手动验证**，需 `myagent` + 101 环境）。
+> 执行（`/opsx-apply`）顺序按依赖：先产出迭代需求文档（需求基线），再拆行为标准与共享引擎落点，再建/改三个 skill，再同步规范引用，再做命名对齐落地 + CLI 重生成，最后在 `myagent` 实战集成验证（组 10 为**手动验证**，需 `myagent` + 101 环境）。
 > 注：组 1-6 的实现此前的物理落地以旧名 `and-worktree-governance` 完成，组 7「命名对齐落地」将其重命名为 `and-local-governance`（与 spec 能力名一致）。
 
 ## 1. 产出迭代需求文档（交付物）
@@ -49,8 +49,24 @@
 - [x] 7.2 更新外部引用中的 `and-worktree-governance` → `and-local-governance`（`AGENTS.md`、`norms/AGENTS-docs.md`、`norms/agents-defaults.yaml`、`openspec/specs/andops-cli/spec.md` 举例、`dev-notes/requirements/restructure-ops-skills/README.md`、本 change 的 proposal/design/tasks）；全仓 grep 验证无残留（历史治理报告 `dev-notes/governance/*.md` 除外）
 - [x] 7.3 执行 `and update`（源仓库场景）重生成 `.opencode/commands/` 与 `.opencode/skills/`，验证生成 `and-local-governance.md`、旧 `and-worktree-governance.md` 被 prune；验证 `.opencode/skills/` 含 `and-local-governance/`、无旧目录
 
-## 8. 集成验证（myagent 实战，手动验证——需 myagent + 101 环境）
+## 8. 修正执行入口门禁接线（回归修复）
 
-- [ ] 8.1 在 `myagent` 的 feature worktree 跑 `and-verify`：固化 → 同步主干 → 部署 101 → 测试 → 出报告 → 推送，验证报告落 `dev-notes/test-reports/<feature>/` 且分支已推送
-- [ ] 8.2 在 `myagent` master worktree 跑 `and-integrate`：门禁消费 8.1 的报告 → 合并 → 归档，验证门禁通过才合并、合并后 change 归档
-- [ ] 8.3 在 `myagent` master worktree 跑 `and-local-governance`：盘点 → 清理/回收（仅干净对象），验证遇脏对象停下报告、干净对象被清理、报告落 `dev-notes/governance/`
+> 发现：`and-integrate` Step 0 误接 `worktree_ops_gate.py`（该模块 master 拒绝），与 master 侧入口门禁反相；正身见 design D5。
+
+- [x] 8.1 修正 `skills/and-integrate/SKILL.md`：Step 0 改为 `inventory → worktree_gate.py G1 → classify` 管线（判 `gate.allowed`，`--session` 取 `OPENCODE_SESSION_ID`），共享引擎条目由 `worktree_ops_gate.py` 改为 `worktree_gate.py`；验证文档不再出现「master 入口用 ops_gate」的接线
+- [x] 8.2 清理 `skills/and-local-governance/SKILL.md` Step 0 对 `worktree_ops_gate.py` 的备选引用（master 侧统一走 G1）；`and-verify` 保留 `worktree_ops_gate.py`（feature 侧语义正确）
+- [x] 8.3 重生成 `.opencode/skills/` 与 `.opencode/commands/`（`and update`），验证生成物与 `skills/` 源一致、全仓无 ops_gate 错接残留（`and-verify` 除外）
+
+## 9. 收敛游离态归属（按会话切分，策略 A）
+
+> 背景：原「游离态一刀切归 and-local-governance」会把 opencode 新建 worktree（有当前会话、开发中）误判为残留，导致开发者收尾无归属（实测：游离 worktree 跑 and-verify 被拒）。决策表唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
+
+- [x] 9.1 修改 `skills/and-verify/SKILL.md`：入口放宽为「当前会话 worktree 非 master（feature 或游离）」；固化第一步「游离则 `git switch -c feature/<change>` 落分支」；Step 0 边界枚举指向 R7 决策表，不再一刀切拒绝游离态
+- [x] 9.2 修改 `skills/and-local-governance/SKILL.md` 与 `skills/and-local-governance/references/governance-standards.md` §三：游离态固化范围收敛为「非当前会话的游离态」；当前会话游离态保留、报告并给「归 and-verify」指引
+- [x] 9.3 重生成 `.opencode/skills/`（`and update`），验证生成物与 `skills/` 源一致
+
+## 10. 集成验证（myagent 实战，手动验证——需 myagent + 101 环境）
+
+- [ ] 10.1 在 `myagent` 的 feature worktree 跑 `and-verify`：固化 → 同步主干 → 部署 101 → 测试 → 出报告 → 推送，验证报告落 `dev-notes/test-reports/<feature>/` 且分支已推送
+- [ ] 10.2 在 `myagent` master worktree 跑 `and-integrate`：门禁消费 10.1 的报告 → 合并 → 归档，验证门禁通过才合并、合并后 change 归档
+- [ ] 10.3 在 `myagent` master worktree 跑 `and-local-governance`：盘点 → 清理/回收（仅干净对象），验证遇脏对象停下报告、干净对象被清理、报告落 `dev-notes/governance/`

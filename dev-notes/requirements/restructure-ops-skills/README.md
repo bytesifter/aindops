@@ -6,8 +6,9 @@
 
 ## 一、概念对齐
 
-- **游离 worktree**：git `detached == true`（HEAD 游离、无 checkout 分支）；opencode 新建 worktree 的初始态或残留，无分支归属。
-- **feature worktree**：checkout 在 `feature/<change>`，绑定 change、有开发会话、有代码修改；`and-verify` 的执行现场。
+- **游离 worktree**：git `detached == true`（HEAD 游离、无 checkout 分支）；opencode 新建 worktree 的初始态。**须按会话归属再分**：当前会话正在其中开发的（初始态）归 `and-verify`；其他会话 / 无会话的（残留）归 `and-local-governance`。
+- **feature worktree**：checkout 在 `feature/<change>`，绑定 change、有开发会话、有代码修改。
+- **and-verify 的执行现场**：当前会话所在 worktree（非 master）——`feature/<change>` 分支或游离态均可；游离态由 and-verify 固化第一步落 `feature/<change>` 分支再验证。
 - **执行入口 vs 操作对象**：执行入口 = 当前会话所在 worktree 的分支（决定 skill 能否启动）；操作对象 = `git -C <目录>` 定向的目标（决定 skill 作用于谁）。两者正交。
 - 命名警示：代码里的「活跃」指**会话活跃**（闲置时间维度），与 worktree「有无代码修改」不是同一维度；文档统一用「游离态 / feature 态」。
 
@@ -36,7 +37,7 @@
 
 ### R2 feature 侧验证闭环（and-verify）
 
-**需求**：`and-verify` 在 feature worktree 内完成「固化（提交当前 feature worktree 的代码修改）→ 同步主干（merge master）→ 冲突解决 → 部署目标环境 → 分层测试 → 生成测试报告 → 推送分支」。隐含前提：当前 worktree 有代码修改。
+**需求**：`and-verify` 在**当前会话所在 worktree（非 master）**内完成「固化（游离态先落 `feature/<change>` 分支，再提交本次代码修改）→ 同步主干（merge master）→ 冲突解决 → 部署目标环境 → 分层测试 → 生成测试报告 → 推送分支」。隐含前提：当前 worktree 有代码修改。
 
 **判据**：
 - 流程顺序为「先合并 master、再验证」（master 为可信基线）。
@@ -67,7 +68,7 @@
 **需求**：`and-verify` 拒绝在 master worktree 执行；`and-integrate` / `and-local-governance` 拒绝在非 master worktree 执行。执行入口与操作对象分离（D3）。
 
 **判据**（执行入口 / 操作对象）：
-- `and-verify`：入口 = feature worktree；操作对象 = 当前 feature worktree。
+- `and-verify`：入口 = 当前会话所在 worktree（非 master；`feature/<change>` 或游离态）；操作对象 = 当前 worktree（游离态固化第一步落分支）。
 - `and-integrate`：入口 = master；操作对象 = feature 分支、master、change。
 - `and-local-governance`：入口 = master；操作对象 = 全量 worktree/分支/会话（含游离）。
 
@@ -75,17 +76,19 @@
 
 （同前）无业务冲突的机械冲突尝试自动解决；有业务冲突的语义冲突停下、给建议、交人工。
 
-### R7 固化归属按 worktree 状态分
+### R7 固化归属按「worktree 状态 × 会话归属」分（单一权威决策表）
 
-**需求**：固化（能力不唯一）按对象分属三个 skill：
+**需求**：固化（能力不唯一）按「worktree 分支状态 × 会话归属」分属三个 skill。下表是本规则**唯一权威**，其余文档（design / SKILL.md / spec）只指针引用、不复述：
 
-| worktree 状态 | 固化归属 |
-|--------------|---------|
-| 游离（detached）有工作/未入主干提交 | `and-local-governance` |
-| feature 态有未提交工作 | `and-verify` |
-| master 工作区脏 | `and-integrate`（M 链） |
+| worktree 分支状态 | 会话归属 | 固化/验证归属 | 说明 |
+|------------------|---------|--------------|------|
+| `master` | 当前会话 | `and-integrate` | M 链收口提交 |
+| `feature/<change>` | 当前会话 | `and-verify` | 提交本次 feature worktree 改动 |
+| 游离（`detached`，无 checkout 分支） | **当前会话** | `and-verify` | 固化第一步落 `feature/<change>` 分支，再提交/验证 |
+| 游离（`detached`） | 其他会话 / 无会话 | `and-local-governance` | 残留兜底：落分支保工作 |
+| `feature/<change>` | 其他会话 | 保留（`and-local-governance` 报告） | 待其持有者 `and-verify` |
 
-**判据**：三处固化在「对哪个对象、什么时机」上不同，底层动作约定统一（见 R10）。
+**判据**：判据变量是「**是否当前会话所在的 worktree**」（可直接观测），而非「是否游离」——游离只是 opencode 新建 worktree 的初始态，不代表无人认领。三处固化在「对哪个对象、什么时机」上不同，底层动作（落分支 / 提交 / 合并 / 推送）约定统一（见 R10）。
 
 ### R8 部署引导实现
 

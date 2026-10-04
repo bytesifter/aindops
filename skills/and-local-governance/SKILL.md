@@ -1,7 +1,7 @@
 ---
 name: and-local-governance
 version: 0.6.0
-description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（detached worktree 有工作即落 feature 分支保工作）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管与游离态固化：feature 态脏对象保留报告不碰，git 拒绝即停，治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
+description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管与其他/无会话游离态固化：feature 态脏对象保留报告不碰，git 拒绝即停，治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -30,7 +30,7 @@ metadata:
 
 - **执行入口**：仅当当前会话 checkout 在 master 分支时执行；非 master 会话 SHALL 拒绝并报告「治理需在 master worktree 执行」。
 - **操作对象**：项目全部 worktree / 分支 / 会话；[禁止] 使用无目录 git 命令，全部 git 命令 SHALL 显式 `git -C <目录>`。
-- **固化边界**：只固化**游离态**（detached）worktree；[禁止] 对 feature 态 worktree 固化（归 `and-verify`）。
+- **固化边界**：只固化**其他会话 / 无会话的游离态**（detached）worktree；[禁止] 对 feature 态 worktree 固化（归 `and-verify`）；**当前会话所在的游离态**归 `and-verify`（本 skill 保留、报告，给「归 and-verify」指引）。
 - **合并/归档边界**：本 skill [禁止] 执行 feature→master 合并、M 链收口、变更归档（归 `and-integrate`）；只标注分支待合并。
 - **change 门控**：change in-progress 的关联**分支** SHALL NOT 清理（迭代在飞）。
 - **清理只针对干净对象**：代码终端态 = 已合并 + 干净；脏对象不删。
@@ -43,7 +43,7 @@ metadata:
 ### Step 0 门禁（master 执行入口）
 
 1. 从当前会话上下文获取：当前会话 ID 与 projectID、执行入口目录。
-2. 校验 `git -C <目录> symbolic-ref --short HEAD` 解析为 `master`（或经 `python ../_shared/worktree_ops_gate.py --dir <目录>`）。
+2. 校验 `git -C <目录> symbolic-ref --short HEAD` 解析为 `master`。
 3. 非 master / 游离态 → **停下**，报告「治理需在 master worktree 的会话中执行」。
 
 ### Step 1 项目盘点（调用共享模块）
@@ -76,7 +76,7 @@ python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --s
 
 将 `objects` 组织为项目总览展示（不落盘前先呈现），每 change/对象一行，回答「做到哪 / 做完没 / 合并没 / 会话闲没闲」。
 
-### Step 5 游离态固化（无条件）
+### Step 5 游离态固化（无条件，限非当前会话）
 
 对每个 `disposal == solidify` 且 **游离态（detached）** 的对象，按固化链连续执行（全程 `git -C <目录>`）：
 
@@ -88,6 +88,7 @@ B4 推送远端    -> git -C <目录> push -u origin <当前分支>
 ```
 
 - feature 态（有分支）的 `solidify` **不执行**——归 `and-verify`，保留报告。
+- **当前会话所在的游离态**不固化——归 `and-verify`（由其落分支后验证）；本 skill 保留、报告，给「归 and-verify」指引。决策表唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
 - 固化只保工作入 git，不回收沙箱。
 
 ### Step 6 清理与回收
@@ -128,7 +129,7 @@ D3 opencode session delete <会话 id>                 (有则删)
 
 ## 反触发
 
-- feature 侧开发后验证与 feature 态固化 → `and-verify`，不在本 skill 范围。
+- feature 侧开发后验证、feature 态固化、**当前会话游离态固化** → `and-verify`，不在本 skill 范围。
 - feature→master 合并 / master 收口提交（M 链）/ 变更归档 → `and-integrate`，不在本 skill 范围。
 - worktree 创建（`git worktree add`）→ opencode 内置，不处理。
 - 普通 git 操作（改文件、rebase 等）不涉及环境看管 → 不触发本 skill。

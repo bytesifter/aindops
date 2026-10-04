@@ -24,3 +24,8 @@
 
 - **WHEN** 查看本能力与 feature→master 合并能力的关系
 - **THEN** 本 spec SHALL 声明范围为本地环境看管与游离态固化，feature 态固化归 `and-verify`、合并/归档/M 链归 `and-integrate`，SHALL NOT 声明 feature 态固化或合并能力
+
+#### Scenario: 游离态固化限非当前会话
+
+- **WHEN** 判定一个游离态（`detached`）worktree 的固化归属
+- **THEN** 当前会话所在的游离态 SHALL 归 `and-verify`（落分支后验证）；本能力 SHALL 只固化其他会话 / 无会话的游离态残留
