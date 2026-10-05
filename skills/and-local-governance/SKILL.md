@@ -1,7 +1,7 @@
 ---
 name: and-local-governance
 version: 0.6.0
-description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管（含派生 ns 回收）与其他/无会话游离态固化：feature 态脏对象保留报告不碰，git 拒绝即停，治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
+description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先落报告总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（闲置超 `session_idle_days` 删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管（含派生 ns 回收）与其他/无会话游离态固化：feature 态脏对象保留报告不碰，少用阻断（记账号续），治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -9,7 +9,7 @@ metadata:
 
 # and-local-governance 本地环境看管（执行入口=master · 游离态固化 · 双信号驱动）
 
-本 skill 是**项目级本地环境看管的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先出项目总览（只读，看清）**再快速处理（游离态固化 → 代码终端态清理 → 会话闲置回收），最后产出环境治理报告落盘。
+本 skill 是**项目级本地环境看管的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 代码终端态清理 → 会话闲置回收），最后向同一报告补落结果节。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部 worktree / 分支 / 会话（含游离态，`git -C <目录>` 定向）。
 
@@ -23,7 +23,7 @@ metadata:
 - **会话对象**由会话闲置时间驱动：`time_updated` 距今 > `session_idle_days` = 会话过期。
 
 **环境看管标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
-**默认值**：skill 内置（`session_idle_days` 默认 15、报告目录默认 `dev-notes/governance`），执行时可经 `--idle-days` 手动覆盖。
+**默认值**：`session_idle_days` 见 `./norms/agents-defaults.yaml`（运行时读取，可经 `--idle-days` 覆盖）；报告目录默认 `dev-notes/governance`。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
 
 ## 硬边界
@@ -62,9 +62,9 @@ python <本skill目录>/../_shared/worktree_classify.py --inventory <gated.json>
 
 - 从 `objects` 取处置。**注意职责过滤**：`solidify` 中 **feature 态（有分支）** 与 **`is_current_session == true` 的游离态** 归 `and-verify`——本 skill 只执行 **非当前会话的游离态（detached）** 的 solidify；feature 态与当前会话游离态脏对象按 `keep`（保留、报告）。
 
-### Step 2 项目总览（只读，看清）
+### Step 2 报告·总览节先落盘（动手前）
 
-将 `objects` 组织为项目总览展示（不落盘前先呈现），每 change/对象一行，回答「做到哪 / 做完没 / 合并没 / 会话闲没闲」。
+[必须] 在动手（固化 / 清理 / 回收）**之前**，先把报告的**总览节**落盘：将 `objects` 组织为项目总览写进 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md` 的「## 项目总览」节（每 change/对象一行：状态 / 合并? / 沙箱 / 会话 / 处置 / 建议动作；含孤儿区），回答「做到哪 / 做完没 / 合并没 / 会话闲没闲」。**先落盘保证「会话删除前总览已在盘上」**（报告 [必须] 独立于被删除的会话存在）。
 
 ### Step 3 游离态固化（无条件，限非当前会话）
 
@@ -89,27 +89,25 @@ B4 推送远端    -> git -C <目录> push -u origin <当前分支>
 D1 git -C <master worktree> worktree remove <目录>   (有沙箱则删)
 D2 git -C <master worktree> branch -d <分支>         (已合并分支)
 D3 opencode session delete <会话 id>                 (有则删)
-D4 <项目部署入口> clean <env> <分支>                  (回收该分支的派生 ns；seed=分支，前缀由部署入口合成)
+D4 <项目部署入口> clean <env> <分支>                  (回收该分支的派生 ns；seed=分支；见 `../_shared/references/deploy-contract.md`)
 ```
 
 对 `disposal == recycle` 的对象（未合并分支 + 会话过期）：回收沙箱与会话，保留分支。对纯会话对象（master 非当前会话 / 游离会话）：仅删会话。
 
-- **环境回收（第 5 类）**：退役 worktree / 清理 feature 分支时，[必须] 顺带回收其派生 namespace `ns=<项目前缀>-<分支>`（`clean` 类入口）；**前缀属项目部署配置、由部署入口合成**，本 skill [禁止] 读取/拼接前缀；未声明部署入口 → 跳过并记原因。
+- **环境回收（第 5 类）**：退役 worktree / 清理 feature 分支时，[必须] **兜底**回收其派生 namespace（`clean` 类入口；seed = 被清理对象的分支；**主回收在 and-integrate 合并该分支时**）。集群操作与 ns 约定见 `../_shared/references/deploy-contract.md`；未声明部署入口 → 跳过并记原因。
 - **先固化后回收**：回收/清理前保证工作已入 git；`git worktree remove` 因脏被拒 → 停下报告，不 `--force`。
 
-### Step 5 环境治理报告落盘
+### Step 5 报告·结果节补落
 
-写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`，含项目总览 + 动作结果（游离态固化 / 清理 / **环境回收** / 回收 / 保留 / 卡死 / 异常 / 待合并清单）。报告体例见 `references/governance-standards.md` §八。
+总览节已在 Step2 落盘；动手完成后，向**同一报告文件**补落「## 动作结果」节（游离态固化 / 清理 / **环境回收** / 回收 / 保留 / 卡死 / 异常 / 待合并清单）。报告体例见 `references/governance-standards.md` §八。
 
-## 停止纪律（git 拒绝即停 · 无异常不停止）
+## 停止纪律（少用阻断 · 无异常不停止）
 
-无异常时连续执行、不停顿，仅在以下情形停下并报告：
+无异常时连续执行、不停顿，**少用阻断**：
 
-- **门禁不过**：非 master 会话 / 应用不符 → 停下报告 `gate.reason`。
-- **git 命令失败**：commit / merge / push / worktree remove / branch -d 任一报错 → 停下报告，不用 `-D` / `--force`。
-- **卡死对象**：既有未固化工作又无法清理（冲突态 / 删脏被拒）→ 停下报告，指引人工介入。
-- **标准未覆盖**：skill 内部标准缺失或引用失败 → 停下报告，不臆断标准执行删除。
-- **调用者显式中断**。
+- **停下（目标塌）**：非 master 会话 / 应用不符（门禁）→ 停；单对象 git 拒绝（删脏被拒 / 删 checkout 分支被拒）→ 该对象停、继续其他对象；标准未覆盖某对象 → 停、不臆断；调用者显式中断。
+- **记账 + 继续**：环境回收（ns clean）失败 → 记原因继续。
+- [禁止] 使用 `-D` / `--force` 绕过 git 拒绝。
 
 > 合并冲突、合并门禁未过、归档报错由 `and-integrate` 处理，不在本 skill 范围。
 
@@ -117,7 +115,7 @@ D4 <项目部署入口> clean <env> <分支>                  (回收该分支�
 
 - 双信号模型、游离态固化、清理、回收、change 分支门控、报告要求 SHALL 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
 - 双信号模型机制（会话活跃计算、处置分类）指针引用 `../_shared/references/classify-contract.md`。
-- 可迭代默认值（`session_idle_days` 默认 15、报告目录默认 `dev-notes/governance`）为 skill 内置常量，执行时可手动覆盖。
+- 可迭代默认值：`session_idle_days` 见 `./norms/agents-defaults.yaml`（运行时读取）；报告目录默认 `dev-notes/governance`；执行时可手动覆盖。
 
 ## 反触发
 

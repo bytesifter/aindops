@@ -13,6 +13,10 @@ toolchain:
   bun: "1.4.x"
   node: "26.x"
 
+governance:
+  # 会话闲置阈值（天）；超过则回收会话（and-local-governance；运行时读取，可 --idle-days 覆盖）
+  session_idle_days: 2
+
 layout:
   java:
     base_package: "com.tech"

@@ -24,13 +24,13 @@
 「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」及治理规范一致。
 
 git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir，游离 HEAD 祖先判定用 worktree 目录。
-`session_idle_days` 由 `--idle-days` 传入（SKILL 内置默认 15，可覆盖），
-本模块不内嵌常量（默认 15 仅作参数缺失兜底）。
+`session_idle_days` 由 `--idle-days` 传入（默认见项目 `agents-defaults.yaml`，可覆盖），
+本模块不内嵌常量（兜底默认 2 仅作参数缺失兜底）。
 
 用法:
-    python worktree_classify.py --inventory inventory.json [--idle-days 15]
+    python worktree_classify.py --inventory inventory.json [--idle-days 2]
     python worktree_inventory.py --project <id> --master-dir <dir> --json \
-        | python worktree_classify.py --stdin [--idle-days 15]
+        | python worktree_classify.py --stdin [--idle-days 2]
 
 输出: JSON（stdout）。objects 为项目总览 + 处置清单，供 skill 执行并写入治理报告。
 """
@@ -94,7 +94,7 @@ def session_active(session, now_sec, idle_days):
     return t >= now_sec - idle_days * 86400
 
 
-def decide(inventory, idle_days=15):
+def decide(inventory, idle_days=2):
     """对项目盘点做双信号模型处置判定，返回 objects（项目总览 + 处置清单）。"""
     sessions = inventory.get("sessions", [])
     git_wt = inventory.get("git_worktrees", [])
@@ -115,8 +115,9 @@ def decide(inventory, idle_days=15):
 
     change_by_branch = {}
     for c in correlations.get("change_to_branch", []):
-        if c.get("branch"):
-            change_by_branch[c["branch"]] = (c["change"], c.get("status", ""))
+        b = c.get("branch")
+        if b:
+            change_by_branch.setdefault(b, []).append((c["change"], c.get("status", "")))
 
     checked_out = {w.get("branch") for w in git_wt if w.get("branch")}
     branch_meta = {b["name"]: b for b in feature_branches}
@@ -124,7 +125,8 @@ def decide(inventory, idle_days=15):
     objects = []
 
     def make_obj(d, branch, detached, dirty, in_merge, is_master, active_session, sess):
-        change, change_status = change_by_branch.get(branch, (None, None))
+        primary = change_by_branch.get(branch, [])
+        change, change_status = (primary[0] if primary else (None, None))
         obj = {
             "object_type": "worktree" if d else "branch",
             "directory": d,
@@ -138,7 +140,8 @@ def decide(inventory, idle_days=15):
             "is_current_session": bool(current_session_id and (sess or {}).get("id", "") == current_session_id),
             "change": change,
             "change_status": change_status,
-            "orphan": change is None,
+            "changes": [{"change": n, "status": s} for n, s in primary],
+            "orphan": not primary,
             "merged_to_master": None,
             "disposal": "keep",
             "reason": "",
@@ -200,14 +203,16 @@ def decide(inventory, idle_days=15):
         if branch:
             merged = merged_into_master(branch, master_dir)
             obj["merged_to_master"] = merged
-            if merged and change_by_branch.get(branch, (None, ""))[1] != "in-progress":
+            carried = change_by_branch.get(branch, [])
+            incomplete = [n for n, s in carried if s == "in-progress"]
+            if merged and not incomplete:
                 obj["disposal"] = "cleanup"
                 obj["reason"] = "代码终端态：已合并 master 且工作区干净"
                 objects.append(obj)
                 continue
-            # change in-progress 门控（分支保留）
-            if change_by_branch.get(branch, (None, ""))[1] == "in-progress":
-                obj["reason"] = f"change {change_by_branch[branch][0]} in-progress，迭代在飞，保留分支"
+            # change in-progress 门控（任一未完成即保留分支，不 pending_merge）
+            if incomplete:
+                obj["reason"] = f"change {'、'.join(incomplete)} in-progress，迭代在飞，保留分支"
                 objects.append(obj)
                 continue
             # 非 feature 分支
@@ -233,10 +238,11 @@ def decide(inventory, idle_days=15):
     for b in feature_branches:
         if b["name"] in checked_out:
             continue
-        change, change_status = change_by_branch.get(b["name"], (None, None))
+        carried = change_by_branch.get(b["name"], [])
         obj = make_obj("", b["name"], False, False, False, False, False, None)
-        if change_status == "in-progress":
-            obj["reason"] = f"change {change} in-progress，迭代在飞，保留分支"
+        incomplete = [n for n, s in carried if s == "in-progress"]
+        if incomplete:
+            obj["reason"] = f"change {'、'.join(incomplete)} in-progress，迭代在飞，保留分支"
             objects.append(obj)
             continue
         merged = merged_into_master(b["name"], master_dir)
@@ -374,8 +380,8 @@ def main():
     ap = argparse.ArgumentParser(description="项目治理共享处置判定引擎")
     ap.add_argument("--inventory", help="项目盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
-    ap.add_argument("--idle-days", type=int, default=15,
-                    help="会话闲置阈值天数（默认 15，SKILL 内置默认、可覆盖）")
+    ap.add_argument("--idle-days", type=int, default=2,
+                    help="会话闲置阈值天数（兜底默认 2，正常由项目 agents-defaults.yaml 的 session_idle_days 提供）")
     a = ap.parse_args()
 
     if a.inventory:

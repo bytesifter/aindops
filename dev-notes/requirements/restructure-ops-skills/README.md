@@ -2,6 +2,7 @@
 
 > 本迭代把运维类 skill 从「单 skill 职责过载」重构为「三个职责单一、执行上下文明确的 skill」，补齐「开发后验证」空白，并接起「验证证据生产 → 消费」闭环。
 > 本文件是**迭代层需求文档（权威）**；openspec change `restructure-ops-skills` 的 proposal / design 引用本文档（见 `norms/AGENTS-docs.md` §1.8「落地层引用迭代层文档而非替代」）。
+> ⚠️ 修订：本迭代**部分需求已被后续迭代修订**——`converge-ops-skill-contracts`（集群操作契约 / 验证三态 / change 完整性门禁 / 保留阈值）与 `harden-ops-skill-flow`（见 `dev-notes/requirements/harden-ops-skill-flow/README.md`）。**R7（固化归属决策表）未被修订**，仍为 skill 引用的权威；涉及部署驱动（R8）、验证闭环（R2/R9）的口径以后续迭代为准。
 > 最后更新：2026-10-04
 
 ## 一、概念对齐

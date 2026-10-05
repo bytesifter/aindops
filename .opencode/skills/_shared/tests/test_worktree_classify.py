@@ -190,3 +190,46 @@ def test_clean_master_no_commit():
     assert obj["is_master"] is True
     assert obj["master_commit"] is False
     assert obj["disposal"] == "keep"
+
+
+def test_multi_change_branch_with_in_progress_not_pending_merge():
+    """一分支多 change，含 in-progress -> 不 pending_merge（任一未完成即保留）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": False}],
+        changes=[{"name": "x", "status": "complete"}, {"name": "y", "status": "in-progress"}],
+        correlations={"change_to_branch": [
+            {"change": "x", "branch": "feature/x", "status": "complete"},
+            {"change": "y", "branch": "feature/x", "status": "in-progress"},
+        ]},
+    )
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["pending_merge"] is False
+    assert "y" in obj["reason"]
+    assert len(obj["changes"]) == 2
+
+
+def test_multi_change_branch_all_complete_pending_merge():
+    """一分支多 change 全 complete -> pending_merge=true。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": False}],
+        changes=[{"name": "x", "status": "complete"}, {"name": "y", "status": "complete"}],
+        correlations={"change_to_branch": [
+            {"change": "x", "branch": "feature/x", "status": "complete"},
+            {"change": "y", "branch": "feature/x", "status": "complete"},
+        ]},
+    )
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["pending_merge"] is True
+    assert len(obj["changes"]) == 2

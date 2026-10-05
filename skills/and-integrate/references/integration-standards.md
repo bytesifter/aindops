@@ -8,7 +8,7 @@
 
 - 归属：skill 内部参考文件（随 `and-integrate` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
-- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）
+- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）、环境 ns（合并后回收）
 - 加载条件：执行 `and-integrate` 时加载
 - 边界：本文件只收集成收口约定；`openspec/specs/and-integrate` 仅保留采用声明与指针
 
@@ -20,8 +20,10 @@
 
 [必须] feature→master 合并前执行合并门禁判定，按 **change 是否含「代码实现」任务**分档（三类任务归类见 `./norms/AGENTS-test.md` §四.1），档位由 `_shared/worktree_merge_check.py` 确定性输出：
 
-- **档位 1（基础质量）**：无代码实现任务。判据：归档质量判据前移（三类任务勾选 / 文档差异或豁免 / config 目录结构一致 / config 协议技术栈一致）。
+- **档位 1（基础质量）**：无代码实现任务。判据：**change 任务完整性（`tasks.md` 任务全勾，由 `worktree_merge_check.py` 的 `task_completeness` 确定性判定）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致。
 - **档位 2（+ 测试完整性）**：含代码实现任务。档位 1 判据 + **G3 测试完整性**。
+
+[必须] change 任务完整性（`tasks.md` 任务全勾）由 `worktree_merge_check.py` 确定性判定，**两档共用**；有未勾选任务即阻断（`reasons` 含「change 任务未完成」）。
 
 ### G3 测试完整性判据（计划承诺 → 报告兑现）
 
@@ -41,7 +43,7 @@
 
 ## 四、feature→master 合并
 
-[必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit` → `push origin master`。
+[必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。[必须] 合并后回收该分支派生 ns（`<项目部署入口> clean <env> <分支>`；集群操作与 ns 约定见 `../../_shared/references/deploy-contract.md`）。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
 
@@ -55,7 +57,7 @@
 
 [必须] 收口按「提交」与「发布」两件独立的事判定——收口（merge / archive / commit / push）视为一次**原子事务**：合并只本地，发布统一在收口末步。
 
-**提交（由「脏」决定）**：[必须] 当 master 工作区存在未提交改动时，先落盘报告 → `git -C <master worktree> add -A` → commit 到 master（message 格式 `integrate: <本轮处理 change 主题> master 收口`；本轮无处理对象（历史滞留）时记 `integrate: 历史滞留收口`）。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
+**提交（仅本次运行产物）**：[必须] 收口提交范围限定**本次运行产物**（归档产物 + 集成报告）；[禁止] 用裸 `git add -A` 扫全工作区。[必须] 收口前校验工作区改动仅限本次产物；出现超出本次产物的改动（master 历史滞留 / 他人改动）→ 停下报告，不擅自纳入。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
 
 **发布（由「领先」决定）**：[必须] 当 `git -C <master worktree> rev-list --count origin/master..master` > 0 时，`git -C <master worktree> push origin master`。[必须] 与提交解耦：`merge --no-ff` 本身是提交、合并后工作区可能干净，故发布 [禁止] 挂靠在「提交」条件上（否则合并推不出去）。
 
@@ -63,15 +65,20 @@
 
 [必须] 提交链任一 git 命令失败（add / commit / push）→ 停下报告进入「异常」，[禁止] 使用 `--force` 重推。master worktree 目录自身保持自保护（执行入口，永不清理），提交仅针对工作区代码。
 
-## 七、停止纪律
+## 七、停止纪律（少用阻断）
 
-[必须] 仅在以下情形停下并报告，其余情形无异常连续执行：
+[必须] 仅在「目标塌」时停下；其余失败 [必须] 记账后尽量走到报告：
 
-1. git 命令失败（merge / push / commit 报错）
-2. 合并冲突（停下报告冲突文件清单，经确认后解决，[禁止] 自动决定解法）
-3. 合并门禁未过或 `openspec archive` 报错（门禁未过 → 不合并，记原因；归档报错 → 停下报告）
-4. 集成标准未覆盖某对象
-5. 调用者显式中断
+**停下（目标塌）**：
+1. 合并冲突（停下报告冲突文件清单，经确认后解决，[禁止] 自动决定解法）
+2. git 命令失败（merge / push / commit 报错）
+3. 调用者显式中断
+
+**记账 + 继续（不阻断收口，落报告对应区）**：
+- 合并门禁未过 → 不合并该对象，记原因
+- `openspec archive` 报错 → 记「异常」，继续收口（不跳过检查强行归档）
+- 集成验证失败 → 出报告，不阻断收口
+- 集成标准未覆盖某对象 → 记原因、跳过该对象
 
 ## 八、报告要求
 
@@ -81,7 +88,9 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：部署 master（seed=`master`；ns=`<项目前缀>-master`，前缀由项目部署入口合成）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：经项目部署入口部署 master（seed=`master`）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。集群变更与 seed / 命名空间约定见 `../../_shared/references/deploy-contract.md`。
+
+[必须] **三层全跑、不因单分支轮次收窄**——集成测试是发现「多变更集成问题」的唯一手段；与 `and-verify` 的重复部署 / 测试代价接受。
 
 [必须] 集成验证置于收口**末步**；因镜像**从推送的代码构建**，部署必在推送之后。
 

@@ -82,9 +82,9 @@
 
 只记录**真实现状**；未核实项标「未验证」。
 
-- **已建（规范 + 执行 + 证据闭环）**：实现环节（`AGENTS-code` + `/opsx-apply`）；验证环节（`AGENTS-test` + `and-verify` 出报告 + `and-integrate` G3 门禁）。
-- **半建**：需求 / 方案环节有落点（`dev-notes/requirements`、`proposals`、`test-plans`）但无生产者规范 + skill；运维仅开发机本地环境看管（`and-local-governance`），生产侧未建。
-- **未建**：交付 / 部署环节无规范、无 skill、无证据落点。
+- **已建（规范 + 执行 + 证据闭环）**：实现环节（`AGENTS-code` + `/opsx-apply`）；验证环节（`AGENTS-test` + `and-verify` 出报告 + `and-integrate` G3 门禁 + master 集成验证三层全跑）；运维三件套（`and-verify` / `and-integrate` / `and-local-governance`）与集群操作契约（`skills/_shared/references/deploy-contract.md`）。
+- **半建**：需求 / 方案环节有落点（`dev-notes/requirements`、`proposals`、`test-plans`）但无生产者规范 + skill；发布能力有**占位桩** `and-release`（未实现）；环境生命周期含派生 ns 回收（`and-integrate` 合并主回收 + `and-local-governance` 兜底）。
+- **未建**：交付 / 部署 / 发布的**完整**规范 + 执行 + 证据闭环（`and-release` 未实现；生产侧运维未建）。
 - **整体档位（未验证）**：据团队实践观察，端到端软件任务大多处于"人监督的辅助 / 条件自动化"（对应 L2-L3），接近"运行域内全自主"（L4）的只有定义清晰的窄切片；该判断为团队自评，未做外部基准。
 - **运营**：作为规划态，暂无内容（正常）。
 

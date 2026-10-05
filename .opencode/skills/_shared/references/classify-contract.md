@@ -17,7 +17,7 @@
 | `recycle` | 未合并干净分支 + 会话过期/无会话；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
 | `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
 | `stuck` | 合并冲突未解决（dirty + in_merge） | 卡死，不处置，需人工介入 |
-| `pending_merge` | 未合并干净分支（keep/recycle 的标注位） | 待合并门禁判定；门禁通过后治理自动执行 feature→master 合并，未通过原因记入 `reasons` |
+| `pending_merge` | 未合并干净分支（keep/recycle 的标注位），且携带的 changes 全为 `complete` | 待合并门禁判定；门禁通过后治理自动执行 feature→master 合并，未通过原因记入 `reasons` |
 
 判定依据：spec「双信号驱动模型」「change 状态门控处置」「固化逻辑（无条件）」「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」。
 
@@ -28,8 +28,8 @@
   2. 合并冲突（dirty + in_merge）→ `stuck`
   3. **固化层（无条件）**：未提交工作或游离未入主干 → `solidify`
   4. **代码终端态层（git 驱动，不等会话）**：游离纯残留（会话过期/无）→ `cleanup`；分支已合并+干净+非 in-progress（或孤儿已合并）→ `cleanup`
-  5. **change 门控**：in-progress → `keep`（分支保留）
-  6. **未合并干净分支**：会话活跃 → `keep` + pending_merge；会话过期/无 → `recycle` + pending_merge
+  5. **change 门控**：分支**携带的任一 change** 为 in-progress → `keep`（分支保留，不 pending_merge）
+  6. **未合并干净分支**：携带的 changes 全为 complete（或无携带）→ 会话活跃 `keep` + pending_merge；会话过期/无 `recycle` + pending_merge
 - **纯会话对象**（第三类对象，`object_type="session"`）：worktree 与 feature 分支循环之后单独判定，仅 `keep`/`recycle` 两态——
   1. 当前会话（`gate.current_session` 会话 id 级）→ `keep`（无条件保护，即使闲置超阈值）
   2. master 目录非当前会话（`category="master"`）→ 闲置判定
@@ -53,7 +53,7 @@
 ## 输入输出
 
 - 输入：项目盘点 JSON（inventory 输出，含 `git_worktrees[].dirty/in_merge/is_master/merged_to_master`、`sessions[].time_updated`、`correlations.change_to_branch`）
-- `--idle-days`：会话闲置阈值（默认 15，SKILL 内置默认、可覆盖；本模块不内嵌常量）
+- `--idle-days`：会话闲置阈值（默认见项目 `agents-defaults.yaml` 的 `session_idle_days`；本模块不内嵌常量）
 
 ```
 {
@@ -63,7 +63,8 @@
       directory, branch, detached, dirty, in_merge,
       is_master, active_session, session_id,
       is_current_session,         # 是否当前会话所在（R7 游离态切分依据）
-      change, change_status,      # 关联 change 及状态（孤儿为 null）
+      change, change_status,      # 主 change 及状态（首个；孤儿为 null）
+      changes: [{change, status}], # 携带的 changes 列表（命名匹配 ∪ diff；支持一分支多 change）
       orphan: bool,
       merged_to_master,           # None 未判定 / bool
       disposal: "solidify"|"cleanup"|"recycle"|"keep"|"stuck",
@@ -102,3 +103,4 @@
 - 2026-09-29：change 归档执行（archives 字段：complete + 分支已合并/无分支 → archive_ready；未合并 → pending_merge；in-progress 不标）
 - 2026-10-03：合并能力（pending_merge 标注新增 `reasons` 字段默认空，由合并门禁判定回填；归档等待分支合入口径更新）
 - 2026-10-05：master 收口解耦（脏即 `master_commit=true`，退役 in-progress / 锚点硬门控；提交与发布分离：脏则 commit、领先则 push）
+- 2026-10-05：多 change 门控（`change_by_branch` 单值→列表；分支携带任一 in-progress 即不 pending_merge；对象新增 `changes` 字段）

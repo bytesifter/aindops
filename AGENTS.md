@@ -51,7 +51,7 @@
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
 
-> 运维 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-local-governance/references/governance-standards.md`、集成收口标准见 `skills/and-integrate/references/integration-standards.md`、验证标准见 `skills/and-verify/references/verify-standards.md`（均随 skill 分发）。
+> 运维 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-local-governance/references/governance-standards.md`、集成收口标准见 `skills/and-integrate/references/integration-standards.md`、验证标准见 `skills/and-verify/references/verify-standards.md`、集群操作契约见 `skills/_shared/references/deploy-contract.md`（均随 skill 分发）。发布能力见 `skills/and-release/SKILL.md`（**占位 · 未实现**）。
 
 ## 三、程序项目根 AGENTS.md 角色
 
