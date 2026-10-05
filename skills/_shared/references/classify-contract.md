@@ -12,7 +12,7 @@
 
 | 处置 | 判定 | 动作（skill 执行） |
 |------|------|------|
-| `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理）；**或 master 工作区脏 + 项目级无 in-progress change + 存在 complete/archived change 锚点**（`master_commit=true`） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送；**master 分支走 M 链：先落盘报告 → add -A → commit 到 master（message 引用锚点 change 主题）→ push origin master** |
+| `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理）；**或 master 工作区脏**（`master_commit=true`；in-progress change 不门控、无锚点要求） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送；**master 分支走收口：先落盘报告 → add -A → 若脏则 commit（message 锚定本轮处理对象）→ 若 HEAD 领先 origin/master 则 push** |
 | `cleanup` | 代码终端态：分支已合并+干净+change 非 in-progress（或孤儿已合并）；游离纯残留（干净+HEAD 已入 master + 会话过期/无会话） | 删 worktree + 删分支（+ 会话） |
 | `recycle` | 未合并干净分支 + 会话过期/无会话；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
 | `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
@@ -24,7 +24,7 @@
 ## 判定规则
 
 - **判定顺序**（每 worktree）：
-  1. 执行入口（is_master）→ 干净 `keep`；**脏时按 master 工作区提交判定：有 in-progress change → keep「迭代在飞」；无 in-progress 且有 complete/archived 锚点 → `solidify`（`master_commit=true`）；无锚点 → keep「不臆断提交」**
+  1. 执行入口（is_master）→ 干净 `keep`；**脏 → `solidify`（`master_commit=true`，收口提交；in-progress change 不门控、无锚点要求）**
   2. 合并冲突（dirty + in_merge）→ `stuck`
   3. **固化层（无条件）**：未提交工作或游离未入主干 → `solidify`
   4. **代码终端态层（git 驱动，不等会话）**：游离纯残留（会话过期/无）→ `cleanup`；分支已合并+干净+非 in-progress（或孤儿已合并）→ `cleanup`
@@ -70,7 +70,7 @@
       reason: string,
       pending_merge: bool,         # 待合并（门禁判定）
       reasons: [],                 # 未合并原因（默认空=待合并门禁判定回填；由 worktree_merge_check 判定结果填充）
-      master_commit: bool          # master 工作区提交（solidify 且 is_master 时为 true，skill 走 M 链）
+      master_commit: bool          # master 工作区提交（solidify 且 is_master 时为 true，skill 走收口提交）
     }
   ],
   archives: [                      # change 归档判定（第四类对象，供 `and-integrate`）
@@ -101,3 +101,4 @@
 - 2026-09-29：master 工作区提交（is_master 分支脏判定 + 项目级 change 门控 + complete 锚点 → solidify/master_commit）
 - 2026-09-29：change 归档执行（archives 字段：complete + 分支已合并/无分支 → archive_ready；未合并 → pending_merge；in-progress 不标）
 - 2026-10-03：合并能力（pending_merge 标注新增 `reasons` 字段默认空，由合并门禁判定回填；归档等待分支合入口径更新）
+- 2026-10-05：master 收口解耦（脏即 `master_commit=true`，退役 in-progress / 锚点硬门控；提交与发布分离：脏则 commit、领先则 push）

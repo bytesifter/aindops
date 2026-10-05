@@ -1,6 +1,6 @@
 # 集成收口报告模板（and-integrate）
 
-本模板定义**集成收口报告**的结构（合并 / 归档 / M 链 / 未合并原因），供 `and-integrate` 每次收口落盘使用。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
+本模板定义**集成收口报告**的结构（合并 / 归档 / 收口提交与发布 / 未合并原因），供 `and-integrate` 每次收口落盘使用。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
 ```markdown
 # 集成收口报告 <时间戳>
@@ -25,15 +25,15 @@
 |--------|--------------|----------|-----------|--------------------|
 | <change 名> | 过(档位 1/2) / 未过(<未过项>) | 已归档 / 失败(<错误>) | 已合并进主 spec | 是 / 否(原因) |
 
-- 归档先于 M 链执行；归档产物随 M 链 `git add -A` 提交入库。`openspec archive` 报错 → 记「异常」，停下。
+- 归档先于收口提交执行；归档产物随收口提交 `git add -A` 提交入库。`openspec archive` 报错 → 记「异常」，停下。
 
-## master 收口提交（M 链）
+## master 收口提交与发布
 
 | 目录 | commit message | 推送 | 备注 |
 |------|----------------|------|------|
 | <master worktree> | integrate: <关联 change 主题> master 收口 | 成功 / 失败(原因) | 报告先落盘随提交入库；hash 由 git log 提供，不写入报告 |
 
-- 三条件（master 脏 + 无 in-progress change + 有 complete/archived 锚点）不全满足 → 不收口，记原因。
+- 收口判定：master 脏 → 提交（message 锚定本轮处理对象）；HEAD 领先 `origin/master` → 发布；两者解耦，in-progress change 不门控。
 
 ## 未合并（原因）
 
@@ -45,14 +45,14 @@
 
 | 停止点 | 原因 |
 |--------|------|
-| <门禁/合并/归档/M 链> | <git 失败 / 合并冲突 / 归档报错 / 标准缺失 / 显式中断> |
+| <门禁/合并/归档/收口提交与发布> | <git 失败 / 合并冲突 / 归档报错 / 标准缺失 / 显式中断> |
 ```
 
 ## 填写规则
 
 - **合并**：门禁通过的 `pending_merge` 对象一行，记录门禁结果与合并/推送。
 - **归档**：`archives` 中 `archive_ready` 的 change 一行，如实记录；报错 → 「异常」。
-- **M 链**：master 收口提交结果；未执行记原因。
+- **收口提交与发布**：master 提交 / 发布结果；未执行记原因。
 - **未合并（原因）**：只列门禁拦下的质量类原因（`reasons` 多项）。
 - 报告 SHALL 独立于被删除的会话存在。
 

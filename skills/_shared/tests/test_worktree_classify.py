@@ -142,3 +142,51 @@ def test_detached_other_session_not_marked():
     assert obj["detached"] is True
     assert obj["is_current_session"] is False
     assert obj["disposal"] == "solidify"
+
+
+def test_dirty_master_commit_despite_in_progress_change():
+    """脏 master + 存在 in-progress change -> 仍 master_commit=true（in-progress 不门控）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo", "branch": "master",
+            "detached": False, "dirty": True, "in_merge": False,
+            "is_master": True,
+        }],
+        changes=[{"name": "blueprint", "status": "in-progress"}],
+    )
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["is_master"] is True
+    assert obj["master_commit"] is True
+    assert obj["disposal"] == "solidify"
+
+
+def test_dirty_master_commit_without_any_change():
+    """脏 master、无任何 change（历史滞留）-> 仍 master_commit=true（无锚点要求）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo", "branch": "master",
+            "detached": False, "dirty": True, "in_merge": False,
+            "is_master": True,
+        }],
+    )
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["master_commit"] is True
+    assert obj["disposal"] == "solidify"
+
+
+def test_clean_master_no_commit():
+    """干净 master -> 不自保护提交（master_commit=false, disposal=keep）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo", "branch": "master",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": True,
+        }],
+    )
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["is_master"] is True
+    assert obj["master_commit"] is False
+    assert obj["disposal"] == "keep"

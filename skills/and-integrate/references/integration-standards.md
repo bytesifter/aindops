@@ -1,6 +1,6 @@
 # and-integrate 集成收口标准（skill 内部权威）
 
-本文档是 `and-integrate` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交（M 链）、变更归档。本文件随 skill 分发（位于 `skills/and-integrate/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+本文档是 `and-integrate` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-integrate/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
 **边界**：本 skill 是唯一写主干的 skill；环境看管与游离态固化归 `and-local-governance`，feature 侧验证与固化归 `and-verify`。
 
@@ -51,11 +51,17 @@
 
 [必须] 归档触发门控：change in-progress [禁止] 归档；complete 但关联分支未合并 master [禁止] 归档（先走门禁合并）。`openspec archive` 报错 → 停下报告，[禁止] 跳过检查强行归档。
 
-## 六、master 收口提交（M 链）
+## 六、master 收口提交与发布
 
-[必须] 当 master 工作区存在未提交改动时，按三重门控判定——①master 脏；②项目级无 in-progress change（存在任一 in-progress 视为迭代在飞，master 不收口）；③存在终结 change 锚点（`inventory.changes` 中 complete/archived 状态）。三条件全满足时执行提交链：先落盘报告 → `git -C <master worktree> add -A` → commit 到 master（message 格式 `integrate: <关联 change 主题> master 收口`）→ `push origin master`。
+[必须] 收口按「提交」与「发布」两件独立的事判定——收口（merge / archive / commit / push）视为一次**原子事务**：合并只本地，发布统一在收口末步。
 
-[必须] master 提交以关联 change 为语义锚点：有 complete/archived change 才提交，[禁止] 无 change 锚点时臆断提交 master 主干。提交链任一 git 命令失败（add/commit/push）→ 停下报告进入「异常」，[禁止] 使用 `--force` 重推。master worktree 目录自身保持自保护（执行入口，永不清理），提交仅针对工作区代码。
+**提交（由「脏」决定）**：[必须] 当 master 工作区存在未提交改动时，先落盘报告 → `git -C <master worktree> add -A` → commit 到 master（message 格式 `integrate: <本轮处理 change 主题> master 收口`；本轮无处理对象（历史滞留）时记 `integrate: 历史滞留收口`）。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
+
+**发布（由「领先」决定）**：[必须] 当 `git -C <master worktree> rev-list --count origin/master..master` > 0 时，`git -C <master worktree> push origin master`。[必须] 与提交解耦：`merge --no-ff` 本身是提交、合并后工作区可能干净，故发布 [禁止] 挂靠在「提交」条件上（否则合并推不出去）。
+
+[必须] 锚点是**提交信息锚点**，[禁止] 作硬门控：来源 = 本轮 Step 2 / Step 3 处理的对象（本轮已知）。[禁止] 以 post-archive 的 `openspec list` 作锚点或门控——`openspec archive` 把 complete change 移出 `changes/`（进 `archive/`，不再被 list），据此判定会自毁锚点、导致收口永不收敛。
+
+[必须] 提交链任一 git 命令失败（add / commit / push）→ 停下报告进入「异常」，[禁止] 使用 `--force` 重推。master worktree 目录自身保持自保护（执行入口，永不清理），提交仅针对工作区代码。
 
 ## 七、停止纪律
 
@@ -69,13 +75,13 @@
 
 ## 八、报告要求
 
-[必须] `and-integrate` 产出**集成收口报告**（合并 / 归档 / M 链 / **master 集成验证**结果 + 未合并原因），落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+[必须] `and-integrate` 产出**集成收口报告**（合并 / 归档 / 收口提交与发布 / **master 集成验证**结果 + 未合并原因），落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（测试计划/报告缺失、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
-## 九、master 集成验证（收口末步，接 §六 M 链之后）
+## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] 在 feature→master 合并、推送、归档、M 链收口**之后**，[必须] 对 master 执行**集成验证**：部署 master（seed=`master`；ns=`<项目前缀>-master`，前缀由项目部署入口合成）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：部署 master（seed=`master`；ns=`<项目前缀>-master`，前缀由项目部署入口合成）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。
 
 [必须] 集成验证置于收口**末步**；因镜像**从推送的代码构建**，部署必在推送之后。
 
@@ -84,5 +90,5 @@
 [必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层三份）；其结论摘要并入 §八 集成收口报告。
 
 **最后更新**：2026-10-05
-**版本**：1.1
+**版本**：1.2
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）
