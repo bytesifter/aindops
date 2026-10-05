@@ -8,7 +8,7 @@
 
 ### Requirement: 集成 skill 采用声明
 
-本项目采用 `and-integrate` skill：在 master worktree 内完成变更收口闭环——合并门禁判定、feature→master 合并、固化 master（M 链收口提交）、change 归档。它是唯一写主干的 skill。执行上下文门禁、合并门禁判据与执行细则的唯一权威为 skill 内部文件（`references/`，随 skill 分发），本 spec SHALL NOT 复述行为规则正文，仅保留采用声明与指针。
+本项目采用 `and-integrate` skill：在 master worktree 内完成变更收口闭环——合并门禁判定、feature→master 合并、推送 master、change 归档、固化 master（M 链收口提交）。它是唯一写主干的 skill。执行上下文门禁、合并门禁判据与执行细则的唯一权威为 skill 内部文件（`references/`，随 skill 分发），本 spec SHALL NOT 复述行为规则正文，仅保留采用声明与指针。
 
 #### Scenario: spec 作为采用声明
 

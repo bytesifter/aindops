@@ -15,6 +15,7 @@
 - **重命名并收窄** `and-worktree-governance` → `and-local-governance`（master 侧）：本地环境看管——盘点 → 门禁 → 处置判定 → 游离态固化 → 清理/回收（仅干净对象）→ 报告；不再拥有 feature 态固化与 feature→master 合并。
 - 执行上下文门禁镜像：`and-verify` 拒绝在 master worktree 执行；`and-integrate` / `and-local-governance` 拒绝在非 master worktree 执行。
 - 冲突解决原则（`and-verify`）：判定锚定业务逻辑、尽可能 AI-native——无冲突尝试自动解决，有冲突停下由人工解决（AI 给建议）。
+- **回归修复**：修复组 8-9 收敛后复核发现的逻辑接缝——`and-verify` 游离态口径未对齐 R7、`and-local-governance` master 侧入口接线断链与手写门禁、`and-integrate` 归档时序沿用合并前快照、`and-verify` 报告未随分支入库、游离态归属未落 `_shared` 引擎、共享模块注释与 `andops-cli` spec 旧名残留（详见 `tasks.md` 组 11）。
 - **BREAKING**：`and-worktree-governance` 能力重命名（采用声明与指针迁至 `and-local-governance`）；其行为边界改变——feature 态固化移出、feature→master 合并移出、遇 feature 态脏对象保留报告。
 
 ## Capabilities

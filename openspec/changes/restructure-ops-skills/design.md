@@ -111,6 +111,22 @@ skill 允许共享底层能力（提交 / 合并 / 部署 / 盘点），不追�
 
 `and-verify` 产出的测试报告按 `norms/AGENTS-test.md` §3.2 分层落点产出（`unit-report.md` / `integration-report.md` / `e2e-report.md`），直接作为 `and-integrate` 门禁输入。
 
+### D12: 归档资格在合并后重算，不沿用合并前快照
+
+`and-integrate` 的归档判定 SHALL 在 feature→master 合并后重新求值（complete + 关联分支「当前」已合并 master，含本轮刚合并），SHALL NOT 直接复用合并前 `classify.archives` 的 `archive_ready`。理由：`classify` 是合并前快照，未合并分支的 `archive_ready` 必为 false，沿用会导致本轮刚合并的 change 当轮不归档、需二次运行才闭环。
+
+### D13: 验证产物随分支入库
+
+`and-verify` 的验证产物（冲突解决结果 + 分层测试报告）SHALL 在推送前提交进 feature 分支，使 `dev-notes/test-reports/<feature>/` 成为分支的一部分（证据留存 + 远端可消费）。理由：报告在固化提交之后生成，不补提交则 push 不带、沙箱回收即失；`dev-notes/` 既有产物（governance/requirements）本身入库，报告应一致。
+
+### D14: 游离态归属由引擎输出，不靠散文判定
+
+`_shared/worktree_classify.py` SHALL 对 worktree 对象显式输出「是否当前会话所在」（依据 `gate.current_session`），使 R7「游离态按会话切分」在共享引擎内可机械判定；各 skill SHALL 据此过滤。理由：R10 要求公共判定集中 `_shared`；当前 `classify` 对所有 detached 一律出 `solidify`，切分只存在于 SKILL 文字，易漂移。
+
+### D15: 执行入口门禁按侧单一权威
+
+master 侧两个 skill 的执行入口门禁 SHALL 统一消费 `worktree_gate.py` G1（`inventory → gate`），SHALL NOT 各自实现入口判断（如手写 `symbolic-ref`）。理由：D5 已定「master 侧统一 G1」；双实现会漂移。
+
 ## Risks / Trade-offs
 
 - **[`governance-standards.md` 拆分漂移]** → 拆分后三份 `references/` 若各自维护，双信号模型等公共规则可能漂移。Mitigation: 公共判定（盘点/门禁/处置）留在 `_shared/` 契约；各 skill 的 `references/` 只收本域行为，公共规则指针引用 `_shared/references/`。
@@ -119,6 +135,7 @@ skill 允许共享底层能力（提交 / 合并 / 部署 / 盘点），不追�
 - **[跨 skill 依赖（且合并门禁读 feature 侧产物）]** → `and-integrate` 依赖 `and-verify` 已推送的分支与报告。Mitigation: 门禁在数据缺失时判「未过」，不阻塞其他对象；报告缺失记「未合并原因」。
 - **[spec 采用声明的迁移]** → `and-local-governance` spec 的「合并能力采用声明」需移除并迁到 `and-integrate`。Mitigation: 在 change 内以 MODIFIED + REMOVED delta 显式迁移，归档时自动合并。
 - **[执行入口门禁按侧接线对调]** → 两个门禁语义相反（`worktree_ops_gate.py` 拒绝 master、`worktree_gate.py` G1 拒绝非 master），接线时易把 master 侧错接 ops_gate，导致门禁反相（master 误停 / feature 误放行）。Mitigation: D5 以「按侧接线」映射固定；master 侧统一 `worktree_gate.py` G1 单一权威。
+- **[组 8-9 收敛残留]** → 游离态口径在 SKILL/references/停止纪律间未完全对齐、master 侧入口双实现、归档快照时序、报告未入库、`_shared` 注释滞后、`andops-cli` 旧名残留。Mitigation: 组 11 逐项修复，并以 D12-D15 固化判定避免再漂移。
 
 ## Migration Plan
 

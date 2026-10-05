@@ -2,37 +2,39 @@
 
 本文档是 `and-verify` skill 的**行为标准唯一权威**：定义 feature 侧开发后验证的判定规则——固化、同步主干、冲突解决、部署、分层测试、报告、推送。本文件随 skill 分发（位于 `skills/and-verify/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
-**边界**：本 skill 只在 feature worktree 执行；环境看管与游离态固化归 `and-local-governance`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-integrate`。
+**边界**：本 skill 在**当前会话所在 worktree（非 master；`feature/<change>` 或游离态）**内执行；**其他会话 / 无会话的游离态**固化与环境看管归 `and-local-governance`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-integrate`。
 
 ## 一、定位与加载
 
 - 归属：skill 内部参考文件（随 `and-verify` skill 分发）
-- 执行入口：**feature worktree**（`feature/<change>`，非 master；master 会话拒绝）
-- 操作对象：**当前 feature worktree**（隐含前提：有代码修改）
+- 执行入口：**当前会话所在 worktree（非 master）**（`feature/<change>` 或游离态；master 会话拒绝）
+- 操作对象：**当前 worktree**（游离态先落 `feature/<change>` 分支；隐含前提：有代码修改）
 - 加载条件：执行 `and-verify` 时加载
 - 边界：本文件只收验证约定；`openspec/specs/and-verify` 仅保留采用声明与指针
 
 ## 二、执行入口与操作对象
 
-[必须] 执行入口为当前会话所在的 feature worktree（非 master）；当前会话位于 master worktree 时 [必须] 拒绝并报告「验证须在 feature worktree 执行」。操作对象为当前 feature worktree。[必须] 全部 git 命令显式 `git -C <目录>` 锁定。
+[必须] 执行入口为当前会话所在 worktree（非 master；`feature/<change>` 或游离态）；当前会话位于 master worktree 时 [必须] 拒绝并报告「验证须在非 master worktree 执行」。操作对象为当前 worktree（游离态先落 `feature/<change>` 分支）。[必须] 全部 git 命令显式 `git -C <目录>` 锁定。
 
 ## 三、验证闭环流程
 
 [必须] 按以下顺序执行验证闭环：
 
 ```
-1. 固化      git -C <feature worktree> add -A && commit（提交本次代码修改；message 主题化）
-2. 同步主干  git -C <feature worktree> merge master --no-edit
+1. 固化      游离态先 git switch -c feature/<change> 落分支；再 git -C <当前 worktree> add -A && commit（提交本次代码修改；message 主题化）
+2. 同步主干  git -C <当前 worktree> merge master --no-edit
 3. 冲突解决  见 §四
 4. 部署      驱动项目声明的部署入口（见 §五），部署当前分支到目标环境
 5. 测试      按分层执行（unit 本地 / integration+e2e 环境；见 §六）
 6. 报告      产出分层测试报告（见 §六）
-7. 推送      git -C <feature worktree> push -u origin <当前分支>
+7. 提交并推送 先提交验证产物（冲突解决结果 + 分层测试报告），再 git -C <当前 worktree> push -u origin <当前分支>
 ```
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
 
-[必须] 固化只提交**当前 feature worktree** 的代码修改（feature 态固化归本 skill）；游离态固化归 `and-local-governance`。
+[必须] 固化只提交**当前 worktree** 的代码修改；**当前会话所在的游离态**由本 skill 先落 `feature/<change>` 分支再提交；**其他会话 / 无会话的游离态**固化归 `and-local-governance`。
+
+[必须] 验证产物（冲突解决结果 + 分层测试报告）[必须] 在推送前提交进当前分支，使 `dev-notes/test-reports/<feature>/` 成为分支的一部分（证据留存 + 远端可消费），[禁止] 以未提交状态推送。
 
 ## 四、冲突解决判定（业务逻辑锚定，尽可能 AI-native）
 
@@ -46,6 +48,10 @@
 ## 五、部署驱动
 
 [必须] 部署时驱动**项目声明的部署入口**（引导实现，不绑定具体项目实现）——如项目声明的环境配置 + 部署编排脚本。
+
+[必须] 部署前 [必须] 派生**部署 seed = 当前分支名（剥 `feature/`）**（`git -C <当前 worktree> branch --show-current`），随部署入口驱动一并传入。
+
+[必须] 部署命名空间命名 = **`<项目前缀>-<seed>`**：**前缀属项目部署配置**（如 `deploy/envs/<env>.local.env` 的 `NS_PREFIX`，per-person）、**由项目部署入口合成**；本 skill [禁止] 读取或拼接前缀，只提供 seed。
 
 [必须] 项目未声明部署入口时 [必须] 停下报告，[禁止] 臆断部署方式。
 

@@ -70,3 +70,17 @@
 - [ ] 10.1 在 `myagent` 的 feature worktree 跑 `and-verify`：固化 → 同步主干 → 部署 101 → 测试 → 出报告 → 推送，验证报告落 `dev-notes/test-reports/<feature>/` 且分支已推送
 - [ ] 10.2 在 `myagent` master worktree 跑 `and-integrate`：门禁消费 10.1 的报告 → 合并 → 归档，验证门禁通过才合并、合并后 change 归档
 - [ ] 10.3 在 `myagent` master worktree 跑 `and-local-governance`：盘点 → 清理/回收（仅干净对象），验证遇脏对象停下报告、干净对象被清理、报告落 `dev-notes/governance/`
+
+## 11. 逻辑接缝回归修复（restructure-ops-skills 自身残留）
+
+> 背景：组 8-9 收敛后复核三个 skill 逻辑，发现 9 处接缝（游离态口径、master 侧接线、归档时序、报告入库、R7 落引擎、外部指针）。均为本次重构自身残留，随本 change 一并修复；实现走后续 `/opsx-apply`。
+
+- [x] 11.1 对齐 `and-verify` 游离态口径：`references/verify-standards.md` §一/§二/§三/§五 与 `SKILL.md` 停止纪律改为「入口=当前会话 worktree 非 master（feature 或游离态），游离态第一步落 `feature/<change>`」；删「游离态固化归 and-local-governance」旧句；拒绝理由统一为「验证须在非 master worktree 执行」。验证：全文无「仅 feature worktree」与「游离态停下」残留
+- [x] 11.2 统一 `and-local-governance` master 侧接线：Step 0 改为 `inventory → gate G1` 并落 `<gated.json>`，Step 3 消费该产物（`classify --inventory <gated.json>`）；删除手写 `symbolic-ref` 入口判断。验证：`gated.json` 有落盘来源、无重复门禁、与 D5 单一权威一致
+- [x] 11.3 修正 `and-integrate` 归档时序：合并后在 Step 3 重新判定归档资格（complete + 关联分支当前已合并，含本轮刚合并），不沿用合并前 `classify.archives` 的旧 `archive_ready`；同步 `integration-standards.md` §五。验证：本轮合并的 complete change 当轮可归档
+- [x] 11.4 补 `and-verify` 报告入库时序：推送前提交验证产物（冲突解决结果 + 分层测试报告），保证 `test-reports/` 随分支推送、证据留存；同步 `verify-standards.md` §三。验证：推送后远端 feature 分支含报告
+- [x] 11.5 R7 游离态切分落引擎：`_shared/worktree_classify.py` 对 worktree 对象输出「是否当前会话」标记，`and-local-governance` 据此机械过滤 solidify（当前会话游离态归 `and-verify`）；补/改 `tests/test_worktree_classify.py`。验证：pytest 通过 + 当前会话游离态不被本 skill 固化
+- [x] 11.6 收尾共享模块注释口径：`worktree_merge_check.py`（G3 指向 `integration-standards.md §三`）、`worktree_classify.py`（合并归 `and-integrate`；删已不存在的 `agents-defaults.yaml §worktree_governance`）、`worktree_gate.py`（`--idle-days` 来源）。验证：注释与现行权威源一致
+- [x] 11.7 补 `andops-cli` spec delta：把主 spec 示例名 `and-worktree-governance` 经 MODIFIED 更新为 `and-local-governance`，归档时合并（修复组 7 未兑现项）。验证：change 内 `specs/andops-cli/spec.md` 存在且归档后主 spec 无旧名
+- [x] 11.8 修正 `and-integrate` spec 采用声明顺序为「门禁 → 合并 → 推送 master → 归档 → M 链」。验证：与 SKILL/标准流程顺序一致
+- [x] 11.9 重生成 `.opencode/skills` 与 `.opencode/commands`（`and update`），验证生成物与源一致、无旧接线残留

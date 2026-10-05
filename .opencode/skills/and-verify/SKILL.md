@@ -58,7 +58,7 @@ git -C <worktree> add -A && git -C <worktree> commit -m "<message>"
 ### Step 2 同步主干
 
 ```bash
-git -C <feature worktree> merge master --no-edit
+git -C <当前 worktree> merge master --no-edit
 ```
 
 - master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前。
@@ -70,11 +70,14 @@ git -C <feature worktree> merge master --no-edit
 
 ### Step 4 部署
 
+部署前取**当前分支名（剥 `feature/`）**作为部署 **seed**（`git -C <当前 worktree> branch --show-current`），驱动项目声明的部署入口时一并传入（传参形态随项目入口声明）：
+
 ```bash
 # 驱动项目声明的部署入口（示例：项目提供 deploy 编排）
-<项目部署入口> <env>
+<项目部署入口> <env> <seed>      # seed = 当前分支名（剥 feature/）
 ```
 
+- 部署命名空间 ns = `<项目前缀>-<seed>`：**前缀属项目部署配置、由部署入口合成**；本 skill **不读、不管前缀**。
 - 项目未声明部署入口 → 停下报告，不臆断。
 
 ### Step 5 测试（分层）
@@ -86,20 +89,23 @@ git -C <feature worktree> merge master --no-edit
 
 - 落 `dev-notes/test-reports/<feature>/`：`unit-report.md` / `integration-report.md` / `e2e-report.md`。
 - 每份含：用例数 / 通过 / 失败 / 覆盖率 / 关键风险；失败字段格式 `失败：<数字>`；未执行记「未执行」。
+- 报告生成后 [必须] 将验证产物（冲突解决结果 + 分层测试报告）一并提交到当前分支，使 `dev-notes/test-reports/<feature>/` 随分支入库、证据留存。
 
-### Step 7 推送分支
+### Step 7 提交并推送分支
 
 ```bash
-git -C <feature worktree> push -u origin <当前分支>
+# 若存在未提交的验证产物（报告 / 冲突解决结果）先提交
+git -C <当前 worktree> add -A && git -C <当前 worktree> commit -m "test: <change> 验证产物"
+git -C <当前 worktree> push -u origin <当前分支>
 ```
 
-- 推送失败 → 停下报告（[禁止] `--force`）；推送成功后分支供 `and-integrate` 合并门禁消费。
+- 推送失败 → 停下报告（[禁止] `--force`）；推送成功后分支（含验证产物）供 `and-integrate` 合并门禁消费。
 
 ## 停止纪律（git 拒绝即停 · 无异常不停止）
 
 无异常时连续执行、不停顿，仅在以下情形停下并报告：
 
-- **门禁不过**：master 会话 / 游离态 / 无代码修改 → 停下报告。
+- **门禁不过**：master 会话 / 无代码修改 → 停下报告。
 - **git 命令失败**：commit / merge / push 任一报错 → 停下报告，不用 `--force`。
 - **语义冲突**：停下给出建议，交人工解决。
 - **部署入口缺失 / 部署失败**：停下报告。
@@ -114,7 +120,7 @@ git -C <feature worktree> push -u origin <当前分支>
 ## 反触发
 
 - master 侧合并 / 归档 / M 链收口 → `and-integrate`，不在本 skill 范围。
-- 环境看管 / 游离态固化 / 会话回收 → `and-local-governance`，不在本 skill 范围。
+- 环境看管 / **其他与无会话**游离态固化 / 会话回收 → `and-local-governance`，不在本 skill 范围。
 - 普通 git 操作（改文件、rebase 等）不涉及开发后验证 → 不触发本 skill。
 
 ## 与共享模块的协作边界

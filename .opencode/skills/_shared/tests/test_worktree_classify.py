@@ -6,6 +6,7 @@
 """
 
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -104,3 +105,40 @@ def test_non_pending_objects_have_reasons_field():
     assert obj["is_master"] is True
     assert "reasons" in obj
     assert obj["reasons"] == []
+
+
+def test_detached_current_session_marked():
+    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-verify）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/wt", "branch": "", "detached": True,
+            "dirty": True, "in_merge": False, "is_master": False,
+        }],
+        sessions=[{"id": "ses_cur", "directory": "D:/repo/wt",
+                   "time_updated": int(time.time())}],
+    )
+    inv["gate"] = {"current_session": "ses_cur"}
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["detached"] is True
+    assert obj["is_current_session"] is True
+    # 引擎仍出 solidify；归属过滤由 skill 依据 is_current_session 执行（D14/R7）
+    assert obj["disposal"] == "solidify"
+
+
+def test_detached_other_session_not_marked():
+    """其他会话的游离态 -> is_current_session=false（归环境看管 skill）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/wt", "branch": "", "detached": True,
+            "dirty": True, "in_merge": False, "is_master": False,
+        }],
+        sessions=[{"id": "ses_other", "directory": "D:/repo/wt",
+                   "time_updated": int(time.time())}],
+    )
+    inv["gate"] = {"current_session": "ses_cur"}
+    result = worktree_classify.decide(inv, idle_days=15)
+    obj = result["objects"][0]
+    assert obj["detached"] is True
+    assert obj["is_current_session"] is False
+    assert obj["disposal"] == "solidify"

@@ -14,13 +14,16 @@
   - recycle:  未合并分支 + 会话过期/无会话 -> 回收沙箱+会话，保留分支（待合并/进行中）
   - keep:     执行入口自保护 / in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支
   - stuck:    合并冲突未解决（dirty + in_merge）
-  - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后治理自动执行 feature→master 合并）
+  - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后由 `and-integrate` 执行 feature→master 合并）
+
+每个 worktree/会话对象含 `is_current_session`（是否当前会话所在，依据 `gate.current_session`），
+供 R7「游离态按会话切分」机械判定：当前会话游离态归 `and-verify`，非当前会话游离态归环境看管 skill。
 
 判定依据与 spec「双信号驱动模型」「change 状态门控处置」「固化逻辑（无条件）」
 「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」及治理规范一致。
 
 git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir，游离 HEAD 祖先判定用 worktree 目录。
-`session_idle_days` 由 `--idle-days` 传入（SKILL 从 ./norms/agents-defaults.yaml §worktree_governance 读取），
+`session_idle_days` 由 `--idle-days` 传入（SKILL 内置默认 15，可覆盖），
 本模块不内嵌常量（默认 15 仅作参数缺失兜底）。
 
 用法:
@@ -98,6 +101,7 @@ def decide(inventory, idle_days=15):
     correlations = inventory.get("correlations", {})
     changes = inventory.get("changes", [])
     master_dir = inventory.get("master_dir", "")
+    current_session_id = inventory.get("gate", {}).get("current_session", "")
     now_sec = int(time.time())
 
     # 项目级 change 状态门控（master 工作区提交锚点）：
@@ -136,6 +140,7 @@ def decide(inventory, idle_days=15):
             "is_master": bool(is_master),
             "active_session": bool(active_session),
             "session_id": (sess or {}).get("id", ""),
+            "is_current_session": bool(current_session_id and (sess or {}).get("id", "") == current_session_id),
             "change": change,
             "change_status": change_status,
             "orphan": change is None,
@@ -284,6 +289,7 @@ def decide(inventory, idle_days=15):
                 "is_master": False,
                 "active_session": bool(session_active(s, now_sec, idle_days)),
                 "session_id": sid,
+                "is_current_session": True,
                 "change": None,
                 "change_status": None,
                 "orphan": False,
@@ -319,6 +325,7 @@ def decide(inventory, idle_days=15):
             "is_master": False,
             "active_session": bool(active),
             "session_id": sid,
+            "is_current_session": bool(current_session_id and sid == current_session_id),
             "change": None,
             "change_status": None,
             "orphan": label == "游离会话",
@@ -335,7 +342,7 @@ def decide(inventory, idle_days=15):
             obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
         objects.append(obj)
 
-    # ---- 4) change 归档判定（archive_ready，供 skill Step 5a 归档执行）----
+    # ---- 4) change 归档判定（archive_ready，供 and-integrate 归档执行）----
     archive_list = []
     change_to_branch_map = {c.get("change"): c for c in correlations.get("change_to_branch", [])}
     for c in changes:
@@ -378,7 +385,7 @@ def main():
     ap.add_argument("--inventory", help="项目盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
     ap.add_argument("--idle-days", type=int, default=15,
-                    help="会话闲置阈值天数（默认 15，SKILL 从 agents-defaults.yaml 读取传入）")
+                    help="会话闲置阈值天数（默认 15，SKILL 内置默认、可覆盖）")
     a = ap.parse_args()
 
     if a.inventory:

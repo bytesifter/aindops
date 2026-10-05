@@ -1,0 +1,47 @@
+# AGENTS-glossary.md 体系名词索引
+
+> 本文件是**体系名词的唯一索引**（**指针式**）：每条只写「术语 + 概念类型 + 一句话辨识 + 权威指针（文件 + §锚）」，**不复述定义正文**（§六.7 主题单一权威）。定义正文一律在各自权威文件内维护。
+> 归属：**横切层**（所有项目无条件加载）；层归属见 `../AGENTS.md` §二。
+
+## 一、概念类型
+
+- **轴**：可切分流程 / 结构的维度（阶段 / 环节 / 分层 / 回边 / 细化链）。
+- **实体**：有生命周期与状态的对象（change / worktree / 会话 / 分支）。
+- **状态**：实体的取值（in-progress / complete / archived）。
+- **角色**：环路参与者（需求方 / 交付方 / AI / 系统）。
+- **概念**：其余专有名词（技能 / 承载者 / 深度 / 运行域 / 后备 / 交接 / 证据 / 门禁 / 人工测试）。
+
+## 二、名词索引
+
+| 术语 | 类型 | 一句话辨识 | 权威指针 |
+|------|------|-----------|---------|
+| 阶段 | 轴（流程·粗） | 全流程的 4 个大段 | `./docs/process-vision.md` §三 |
+| 环节 | 轴（流程·细） | 阶段内的 7 个执行步骤 | `./docs/process-vision.md` §三 |
+| 回边 | 轴（流程·机制） | 反馈 / 演进，闭合环路 | `./docs/process-vision.md` §三 |
+| 分层 | 轴（结构·放置） | 东西放在哪一类（加载 / 文档 / 测试 / 文章） | `./norms/AGENTS-docs.md` §1.8、`../AGENTS.md` §二、`./norms/AGENTS-test.md` §一 |
+| 细化链 | 轴（产物·顺序） | 愿景→架构→技术方案→change→代码 | `./norms/AGENTS-project.md` §6.3 |
+| 人工测试 | 概念 | 验证环节的非自动子层 | `./docs/process-vision.md` §三 |
+| 技能 | 概念 | 可承载的工程能力颗粒 | `./docs/process-vision.md` §四 |
+| 承载者 | 概念 | 承载技能者（人 / AI） | `./docs/process-vision.md` §四 |
+| 深度 | 概念 | 同一技能的深浅 | `./docs/process-vision.md` §四 |
+| 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/process-vision.md` §四 |
+| 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/process-vision.md` §四 |
+| 证据 | 概念 | 每个环节的可审产出 | `./docs/process-vision.md` §三 |
+| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-integrate/references/integration-standards.md` §三 |
+| change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
+| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-local-governance/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
+| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-integrate/references/integration-standards.md` §五 |
+| 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/process-vision.md` §七 |
+
+## 三、分层 ≠ 链（关键区分）
+
+**分层**回答"放在哪一类"（结构 / 放置），**细化链**回答"从抽象到具体的顺序"（产物 · 顺序）——两者是**不同坐标**，不可互称：
+
+- **分层权威**：`./norms/AGENTS-docs.md` §1.8（文档分层）、`../AGENTS.md` §二（加载分层）。
+- **细化链权威**：`./norms/AGENTS-project.md` §6.3（愿景→架构→技术方案→change→代码）。
+
+例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
+
+**最后更新**：2026-10-05
+**版本**：0.1
+**相关文件**：../AGENTS.md（路由表）、./docs/process-vision.md（环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md

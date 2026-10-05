@@ -47,7 +47,7 @@
 
 ## 五、变更归档
 
-[必须] complete 状态 change 且其关联分支已合并 master（或无关联分支）→ 执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）。归档动作前质量判据已由合并门禁核验，openspec 工具原生 validate 作第二道防线。
+[必须] 归档资格 [必须] 在 feature→master 合并**之后重新求值**——complete 且关联分支「当前」已合并 master（含本轮刚合并的分支）或无关联分支，方可执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）。[禁止] 沿用合并前 `classify.archives` 快照的 `archive_ready`。归档动作前质量判据已由合并门禁核验，openspec 工具原生 validate 作第二道防线。
 
 [必须] 归档触发门控：change in-progress [禁止] 归档；complete 但关联分支未合并 master [禁止] 归档（先走门禁合并）。`openspec archive` 报错 → 停下报告，[禁止] 跳过检查强行归档。
 
@@ -69,10 +69,20 @@
 
 ## 八、报告要求
 
-[必须] `and-integrate` 产出**集成收口报告**（合并 / 归档 / M 链结果 + 未合并原因），落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+[必须] `and-integrate` 产出**集成收口报告**（合并 / 归档 / M 链 / **master 集成验证**结果 + 未合并原因），落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（测试计划/报告缺失、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
-**最后更新**：2026-10-04
-**版本**：1.0
+## 九、master 集成验证（收口末步，接 §六 M 链之后）
+
+[必须] 在 feature→master 合并、推送、归档、M 链收口**之后**，[必须] 对 master 执行**集成验证**：部署 master（seed=`master`；ns=`<项目前缀>-master`，前缀由项目部署入口合成）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。
+
+[必须] 集成验证置于收口**末步**；因镜像**从推送的代码构建**，部署必在推送之后。
+
+[禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
+
+[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层三份）；其结论摘要并入 §八 集成收口报告。
+
+**最后更新**：2026-10-05
+**版本**：1.1
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

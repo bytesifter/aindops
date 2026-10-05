@@ -1,7 +1,7 @@
 ---
 name: and-local-governance
 version: 0.6.0
-description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管与其他/无会话游离态固化：feature 态脏对象保留报告不碰，git 拒绝即停，治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
+description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先出项目总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（>15 天删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管（含派生 ns 回收）与其他/无会话游离态固化：feature 态脏对象保留报告不碰，git 拒绝即停，治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -29,8 +29,8 @@ metadata:
 ## 硬边界
 
 - **执行入口**：仅当当前会话 checkout 在 master 分支时执行；非 master 会话 SHALL 拒绝并报告「治理需在 master worktree 执行」。
-- **操作对象**：项目全部 worktree / 分支 / 会话；[禁止] 使用无目录 git 命令，全部 git 命令 SHALL 显式 `git -C <目录>`。
-- **固化边界**：只固化**其他会话 / 无会话的游离态**（detached）worktree；[禁止] 对 feature 态 worktree 固化（归 `and-verify`）；**当前会话所在的游离态**归 `and-verify`（本 skill 保留、报告，给「归 and-verify」指引）。
+- **操作对象**：项目全部 worktree / 分支 / 会话 / **派生环境（ns）**；[禁止] 使用无目录 git 命令，全部 git 命令 SHALL 显式 `git -C <目录>`。
+- **固化边界**：只固化**其他会话 / 无会话的游离态**（`detached` 且 `is_current_session == false`）worktree；[禁止] 对 feature 态 worktree 固化（归 `and-verify`）；**当前会话所在的游离态**（`is_current_session == true`）归 `and-verify`（本 skill 保留、报告，给「归 and-verify」指引）。
 - **合并/归档边界**：本 skill [禁止] 执行 feature→master 合并、M 链收口、变更归档（归 `and-integrate`）；只标注分支待合并。
 - **change 门控**：change in-progress 的关联**分支** SHALL NOT 清理（迭代在飞）。
 - **清理只针对干净对象**：代码终端态 = 已合并 + 干净；脏对象不删。
@@ -40,43 +40,33 @@ metadata:
 
 ## 执行步骤
 
-### Step 0 门禁（master 执行入口）
+### Step 0 门禁与盘点（master 执行入口，inventory → gate G1）
 
-1. 从当前会话上下文获取：当前会话 ID 与 projectID、执行入口目录。
-2. 校验 `git -C <目录> symbolic-ref --short HEAD` 解析为 `master`。
-3. 非 master / 游离态 → **停下**，报告「治理需在 master worktree 的会话中执行」。
-
-### Step 1 项目盘点（调用共享模块）
-
-```bash
-python <本skill目录>/../_shared/worktree_inventory.py --project <projectID> --master-dir <当前会话目录> --json
-```
-
-- 输出含四对象：changes / sessions / git_worktrees（dirty/detached/in_merge/is_master/merged）/ feature_branches + correlations。
-
-### Step 2 门禁检查（调用共享模块）
+1. 从当前会话上下文获取：当前会话 ID（`OPENCODE_SESSION_ID`）、projectID、执行入口目录。
+2. 走共享门禁管线校验执行入口（master 侧 G1）并落盘盘点结果，供后续处置判定复用（D5/D15 单一权威，[禁止] 自行实现入口判断）：
 
 ```bash
 python <本skill目录>/../_shared/worktree_inventory.py --project <projectID> --master-dir <当前会话目录> --json \
-  | python <本skill目录>/../_shared/worktree_gate.py --stdin --session <当前会话ID> --idle-days <session_idle_days>
+  | python <本skill目录>/../_shared/worktree_gate.py --stdin --session <OPENCODE_SESSION_ID> --idle-days <session_idle_days> \
+  > <gated.json>
 ```
 
-- 检查 `gate.allowed`：`false` → **停下**，报告 `gate.reason`。
+- 输出含四对象：changes / sessions / git_worktrees（dirty/detached/in_merge/is_master/merged）/ feature_branches + correlations，并含 `gate` 结果。
+3. 检查 `gate.allowed`：`false` → **停下**，报告 `gate.reason`（非 master / 游离态报告「治理需在 master worktree 的会话中执行」）。
 
-### Step 3 处置判定（调用共享模块）
+### Step 1 处置判定（调用共享模块）
 
 ```bash
-python <本skill目录>/../_shared/worktree_gate.py --inventory <gated.json> --session <当前会话ID> --idle-days <session_idle_days> \
-  | python <本skill目录>/../_shared/worktree_classify.py --stdin --idle-days <session_idle_days>
+python <本skill目录>/../_shared/worktree_classify.py --inventory <gated.json> --idle-days <session_idle_days>
 ```
 
-- 从 `objects` 取处置。**注意职责过滤**：`solidify` 中 **feature 态（有分支）** 的归 `and-verify`——本 skill 只执行 **游离态（detached）** 的 solidify；feature 态脏对象按 `keep`（保留、报告）。
+- 从 `objects` 取处置。**注意职责过滤**：`solidify` 中 **feature 态（有分支）** 与 **`is_current_session == true` 的游离态** 归 `and-verify`——本 skill 只执行 **非当前会话的游离态（detached）** 的 solidify；feature 态与当前会话游离态脏对象按 `keep`（保留、报告）。
 
-### Step 4 项目总览（只读，看清）
+### Step 2 项目总览（只读，看清）
 
 将 `objects` 组织为项目总览展示（不落盘前先呈现），每 change/对象一行，回答「做到哪 / 做完没 / 合并没 / 会话闲没闲」。
 
-### Step 5 游离态固化（无条件，限非当前会话）
+### Step 3 游离态固化（无条件，限非当前会话）
 
 对每个 `disposal == solidify` 且 **游离态（detached）** 的对象，按固化链连续执行（全程 `git -C <目录>`）：
 
@@ -88,26 +78,28 @@ B4 推送远端    -> git -C <目录> push -u origin <当前分支>
 ```
 
 - feature 态（有分支）的 `solidify` **不执行**——归 `and-verify`，保留报告。
-- **当前会话所在的游离态**不固化——归 `and-verify`（由其落分支后验证）；本 skill 保留、报告，给「归 and-verify」指引。决策表唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
+- **当前会话所在的游离态**（`is_current_session == true`）不固化——归 `and-verify`（由其落分支后验证）；本 skill 保留、报告，给「归 and-verify」指引。决策表唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
 - 固化只保工作入 git，不回收沙箱。
 
-### Step 6 清理与回收
+### Step 4 清理与回收
 
-对 `disposal == cleanup` 的代码终端态对象，级联清理：
+对 `disposal == cleanup` 的代码终端态对象，级联清理（**清理对象共 5 类：`change` 门控 / worktree / feature 分支 / 会话 / 环境 ns**）：
 
 ```
 D1 git -C <master worktree> worktree remove <目录>   (有沙箱则删)
 D2 git -C <master worktree> branch -d <分支>         (已合并分支)
 D3 opencode session delete <会话 id>                 (有则删)
+D4 <项目部署入口> clean <env> <分支>                  (回收该分支的派生 ns；seed=分支，前缀由部署入口合成)
 ```
 
 对 `disposal == recycle` 的对象（未合并分支 + 会话过期）：回收沙箱与会话，保留分支。对纯会话对象（master 非当前会话 / 游离会话）：仅删会话。
 
+- **环境回收（第 5 类）**：退役 worktree / 清理 feature 分支时，[必须] 顺带回收其派生 namespace `ns=<项目前缀>-<分支>`（`clean` 类入口）；**前缀属项目部署配置、由部署入口合成**，本 skill [禁止] 读取/拼接前缀；未声明部署入口 → 跳过并记原因。
 - **先固化后回收**：回收/清理前保证工作已入 git；`git worktree remove` 因脏被拒 → 停下报告，不 `--force`。
 
-### Step 7 环境治理报告落盘
+### Step 5 环境治理报告落盘
 
-写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`，含项目总览 + 动作结果（游离态固化 / 清理 / 回收 / 保留 / 卡死 / 异常 / 待合并清单）。报告体例见 `references/governance-standards.md` §八。
+写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`，含项目总览 + 动作结果（游离态固化 / 清理 / **环境回收** / 回收 / 保留 / 卡死 / 异常 / 待合并清单）。报告体例见 `references/governance-standards.md` §八。
 
 ## 停止纪律（git 拒绝即停 · 无异常不停止）
 

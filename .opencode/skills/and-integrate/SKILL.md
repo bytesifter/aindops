@@ -1,15 +1,15 @@
 ---
 name: and-integrate
 version: 0.1.0
-description: "master 侧集成收口（执行入口=master worktree，唯一写主干的 skill）：对开发完成、已推送的 feature 分支执行收口闭环——① 合并门禁判定（消费 and-verify 产出的 dev-notes/test-reports/<feature>/ 与 test-plans，档位分治 + G3 测试完整性「计划承诺→报告兑现」）② feature→master 合并（--no-ff）③ 推送 master ④ 变更归档（openspec archive）⑤ master 收口提交（M 链，无 in-progress change 时）。执行入口为 master worktree（非 master 会话拒绝），操作对象为 feature 分支 / master / change。执行入口与操作对象分离；合并冲突停下交人工、门禁未过不合并、归档报错即停。当需要把已验证分支并入主干并归档 change 时使用。反触发：feature 侧开发后验证（走 and-verify）、环境看管与游离态固化 + 会话回收（走 and-local-governance）、普通 git 操作。"
+description: "master 侧集成收口（执行入口=master worktree，唯一写主干的 skill）：对开发完成、已推送的 feature 分支执行收口闭环——① 合并门禁判定（消费 and-verify 产出的 dev-notes/test-reports/<feature>/ 与 test-plans，档位分治 + G3 测试完整性「计划承诺→报告兑现」）② feature→master 合并（--no-ff）③ 推送 master ④ 变更归档（openspec archive）⑤ master 收口提交（M 链，无 in-progress change 时）⑥ master 集成验证（部署 master + 完整测试 unit/系统内/e2e → 报告，非门禁）。执行入口为 master worktree（非 master 会话拒绝），操作对象为 feature 分支 / master / change。执行入口与操作对象分离；合并冲突停下交人工、门禁未过不合并、归档报错即停。当需要把已验证分支并入主干并归档 change 时使用。反触发：feature 侧开发后验证（走 and-verify）、环境看管与游离态固化 + 会话回收（走 and-local-governance）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
 ---
 
-# and-integrate 集成收口（执行入口=master worktree · 门禁 → 合并 → 归档 → M 链）
+# and-integrate 集成收口（执行入口=master worktree · 门禁 → 合并 → 归档 → M 链 → 集成验证）
 
-本 skill 是 **master 侧集成收口的唯一入口**，也是**唯一写主干的 skill**：对开发完成、已推送的 feature 分支执行「合并门禁 → feature→master 合并 → 推送 → 归档 → M 链收口」闭环。
+本 skill 是 **master 侧集成收口的唯一入口**，也是**唯一写主干的 skill**：对开发完成、已推送的 feature 分支执行「合并门禁 → feature→master 合并 → 推送 → 归档 → M 链收口 → master 集成验证」闭环。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = feature 分支（合并）、master（收口提交）、change（归档）。
 
@@ -48,7 +48,7 @@ python ../_shared/worktree_inventory.py --project <projectID> --master-dir <mast
 python ../_shared/worktree_classify.py --inventory <gated.json> --idle-days <session_idle_days>
 ```
 
-- 从 classify 输出取 `pending_merge` 对象与 `archives`。
+- 从 classify 输出取 `pending_merge` 对象；`archives` 仅作初筛，归档资格在 Step 3 合并后复判（见 D12）。
 - 对每个待合并分支执行门禁：
 ```bash
 python ../_shared/worktree_merge_check.py --dir <feature worktree> --change <change名>
@@ -73,7 +73,8 @@ git -C <master worktree> push origin master
 openspec archive <change> -y
 ```
 
-- 仅对 `archive_ready == true`（complete + 分支已合并/无分支）的 change 归档。
+- 归档资格 [必须] 在 Step 2 合并**之后重新判定**：complete 且关联分支「当前」已合并 master（含本轮 Step 2 刚合并的分支）或无关联分支。
+- [禁止] 沿用 Step 1 `classify.archives` 合并前快照的 `archive_ready`（未合并分支在快照中必为 false，会导致本轮刚合并的 change 当轮不归档）。合并后重新盘点/复判（重跑 inventory+classify，或直接以当前 master 判定各 complete change 的关联分支合并态）。
 - 归档产物（archive/ 移动 + spec 合并）进入 M 链 `add -A` 范围。
 
 ### Step 4 master 收口提交（M 链）
@@ -88,10 +89,24 @@ git -C <master worktree> push origin master
 - 三条件（master 脏 + 无 in-progress change + 有 complete/archived 锚点）全满足才执行；否则跳过并记原因。
 - 任一 git 命令失败 → 停下报告，[禁止] `--force`。
 
-### Step 5 报告
+### Step 5 master 集成验证（部署 master + 完整测试 · 非门禁）
+
+因镜像**从推送的代码构建**，本步在推送之后执行，置于收口**末步**（Step 4 M 链之后）：
+
+```bash
+# 部署 master（seed=master；ns=<项目前缀>-master，前缀由部署入口合成）→ 完整测试
+<项目部署入口> <env> master
+# 完整测试：unit + 系统内 + e2e（三层全跑）
+```
+
+- **完整测试** = unit + 系统内 + e2e；产出**集成验证报告**，落 `dev-notes/test-reports/<master>/`。
+- **非门禁**：失败 [禁止] 阻断收口、[禁止] 自动回滚；失败**仅出报告**，由报告驱动**新迭代**。
+- 项目未声明部署入口 → 跳过并记原因。
+
+### Step 6 报告
 
 - 产出集成收口报告，落 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。
-- 含：合并结果、归档结果、M 链结果、未合并（原因）区。
+- 含：合并结果、归档结果、M 链结果、**master 集成验证结果**、未合并（原因）区。
 
 ## 停止纪律（git 拒绝即停 · 无异常不停止）
 
@@ -101,12 +116,13 @@ git -C <master worktree> push origin master
 - **git 命令失败**：merge / push / commit 报错 → 停下报告，不用 `--force`。
 - **合并冲突**：停下报告冲突文件清单，交人工。
 - **门禁未过 / 归档报错**：门禁未过 → 不合并记原因；归档报错 → 停下报告，不跳过检查。
+- **master 集成验证失败**：出报告（非门禁），不阻断收口、不自动回滚。
 - **标准未覆盖某对象**：停下报告。
 - **调用者显式中断**。
 
 ## 标准驱动
 
-- 门禁判据（档位分治 / G3 测试完整性）、合并、归档、M 链、报告 SHALL 运行时引用 `references/integration-standards.md`（skill 内部唯一权威，随 skill 分发）。
+- 门禁判据（档位分治 / G3 测试完整性）、合并、归档、M 链、master 集成验证、报告 SHALL 运行时引用 `references/integration-standards.md`（skill 内部唯一权威，随 skill 分发）。
 - 归档钩子遵循 `./norms/AGENTS-openspec.md` §三；测试证据遵循 `./norms/AGENTS-test.md` §三。
 
 ## 反触发

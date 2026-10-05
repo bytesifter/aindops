@@ -4,9 +4,9 @@
 对「合并 feature→master」施加门禁判定：在 feature worktree 侧读取 change 的
 测试计划（`dev-notes/test-plans/<feature>/`）声明与测试报告
 （`dev-notes/test-reports/<feature>/`），按「计划承诺 -> 报告兑现」逐层判定
-（design D2/D3）。
+（G3 测试完整性）。
 
-判定口径（与 governance-standards.md §七 G3 一致）：
+判定口径（与 `and-integrate/references/integration-standards.md` §三 G3 一致）：
   - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
   - 档位 2（含代码实现任务）：
       - 测试计划缺失 -> 视为声明全部三层需要，缺失即阻断（D3 从严）
@@ -16,7 +16,7 @@
       - 计划声明「不需要该层」：报告缺失 -> 通过（按需豁免）
 
 本模块只做**确定性判定**（文件存在性 + 报告失败数解析）；
-语义性检查（技术方案内容完整、文档豁免有效性、OCR）由治理 AI 门禁层补充（D7）。
+语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-integrate` AI 门禁层补充（D7）。
 
 用法:
     python worktree_merge_check.py --dir <feature worktree> --change <name>
