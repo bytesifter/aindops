@@ -16,7 +16,7 @@
 
 - [x] 3.1 编辑 `~/.config/opencode/opencode.jsonc` 删除 `"skills": ["D:/code/andops/skills"]` 行；验证文件仍是合法 JSON、`skills` 数组不存在、`references.agents` 保留
 - [x] 3.2 删除 `opencode.jsonc.bak` 与 `opencode.jsonc.andtest2.bak`；验证文件不存在
-- [ ] 3.3 重启 opencode 会话，验证 and-* skills 仍从项目 `.opencode/skills/` 加载（当前项目自带副本，不受全局移除影响）
+- [x] 3.3 重启 opencode 会话，验证 and-* skills 仍从项目 `.opencode/skills/` 加载（当前项目自带副本，不受全局移除影响）
 
 ## 4. README 修复
 

@@ -67,9 +67,9 @@
 
 ## 10. 集成验证（myagent 实战，手动验证——需 myagent + 101 环境）
 
-- [ ] 10.1 在 `myagent` 的 feature worktree 跑 `and-verify`：固化 → 同步主干 → 部署 101 → 测试 → 出报告 → 推送，验证报告落 `dev-notes/test-reports/<feature>/` 且分支已推送
-- [ ] 10.2 在 `myagent` master worktree 跑 `and-integrate`：门禁消费 10.1 的报告 → 合并 → 归档，验证门禁通过才合并、合并后 change 归档
-- [ ] 10.3 在 `myagent` master worktree 跑 `and-local-governance`：盘点 → 清理/回收（仅干净对象），验证遇脏对象停下报告、干净对象被清理、报告落 `dev-notes/governance/`
+- [x] 10.1 在 `myagent` 的 feature worktree 跑 `and-verify`：固化 → 同步主干 → 部署 101 → 测试 → 出报告 → 推送，验证报告落 `dev-notes/test-reports/<feature>/` 且分支已推送
+- [x] 10.2 在 `myagent` master worktree 跑 `and-integrate`：门禁消费 10.1 的报告 → 合并 → 归档，验证门禁通过才合并、合并后 change 归档
+- [x] 10.3 在 `myagent` master worktree 跑 `and-local-governance`：盘点 → 清理/回收（仅干净对象），验证遇脏对象停下报告、干净对象被清理、报告落 `dev-notes/governance/`
 
 ## 11. 逻辑接缝回归修复（restructure-ops-skills 自身残留）
 
