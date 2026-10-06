@@ -1,7 +1,7 @@
 ---
 name: and-integrate
-version: 0.1.0
-description: "master 侧集成收口（执行入口=master worktree，唯一写主干的 skill）：对开发完成、已推送的 feature 分支执行收口闭环——① 合并门禁判定（消费 and-verify 产出的 dev-notes/test-reports/<feature>/ 与 test-plans，档位分治 + G3 测试完整性「计划承诺→报告兑现」）② feature→master 合并（--no-ff）③ 变更归档（openspec archive）④ master 收口提交与发布（仅本次运行产物；领先则发布）⑤ master 集成验证（部署 master + 完整测试 unit/系统内/e2e → 报告，非门禁）。执行入口为 master worktree（非 master 会话拒绝），操作对象为 feature 分支 / master / change。执行入口与操作对象分离；合并冲突停下交人工、门禁未过不合并、归档报错记异常继续。当需要把已验证分支并入主干并归档 change 时使用。反触发：feature 侧开发后验证（走 and-verify）、环境看管与游离态固化 + 会话回收（走 and-local-governance）、普通 git 操作。"
+version: 0.2.0
+description: "master 侧集成收口（执行入口=master worktree，唯一写主干的 skill）：对开发完成、已推送的 feature 分支执行收口闭环——① 合并门禁判定（消费 and-verify 产出的 dev-notes/test-reports/<feature>/ 与 test-plans，档位分治 + G3 测试完整性「计划承诺→报告兑现」）② feature→master 合并（--no-ff）③ 变更归档（openspec archive）④ master 收口提交与发布（仅本次运行产物；领先则发布）⑤ master 集成验证（部署 master + 完整测试 unit/系统内/e2e → 报告，非门禁）。执行入口为 master worktree（非 master 会话拒绝），操作对象为 feature 分支 / master / change。执行入口与操作对象分离；合并冲突停下交人工、门禁未过不合并、归档报错记异常继续。当需要把已验证分支并入主干并归档 change 时使用。反触发：feature 侧开发后验证（走 and-verify）、环境看管与游离态固化 + 会话回收（走 and-dev-governance）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
@@ -20,12 +20,12 @@ metadata:
 
 - **执行入口**：仅当当前会话 checkout 在 **master** 分支时执行；非 master 会话 SHALL 拒绝并报告「集成须在 master worktree 执行」。
 - **执行上下文强制锁定**：[禁止] 使用无目录 git 命令；全部 git 命令 SHALL 显式 `git -C <目录>`。
-- **门禁先行**：feature→master 合并前 [必须] 执行合并门禁判定；门禁未过 [禁止] 合并，未过原因记报告。
+- **门禁先行**：feature→master 合并前 [必须] 执行合并门禁判定；G3 测试完整性未过 [禁止] 合并，未过原因记报告；change 存在未完成任务 → 列出 + 交人判（不自动阻断）。
 - **合并冲突**：`git merge` 冲突 SHALL 停下报告冲突文件清单，经确认后按其方案解决，[禁止] 自动决定冲突解法。
-- **归档门控**：change in-progress [禁止] 归档；complete 但分支未合并 master [禁止] 归档；`openspec archive` 报错 → 停下报告。
+- **归档门控**：分支未合并 master [禁止] 归档；change 存在未完成任务 → 列出 + 交人判并留痕；**归档组任务 = `openspec archive` 通过即达成**；`openspec archive` 报错 → 停下报告。
 - **收口提交与发布**：提交仅限**本次运行产物**（归档产物 + 集成报告）；HEAD 领先 `origin/master` → 发布；两者解耦。锚点为提交信息锚点（取自本轮处理对象），in-progress change 不门控。
 - **git 拒绝即停**：[禁止] `--force` / `branch -D` / `worktree remove --force`；git 命令失败 SHALL 停下报告。
-- **只产集成报告**：本 skill 产集成收口报告；测试报告归 `and-verify`、环境治理报告归 `and-local-governance`。
+- **只产集成报告**：本 skill 产集成收口报告；测试报告归 `and-verify`、环境治理报告归 `and-dev-governance`。
 
 ## 执行步骤
 
@@ -122,7 +122,7 @@ openspec archive <change> -y
 ## 反触发
 
 - feature 侧开发后验证 / 固化 / 推送 → `and-verify`，不在本 skill 范围。
-- 环境看管 / 游离态固化 / 清理回收 / 会话回收 → `and-local-governance`，不在本 skill 范围。
+- 环境看管 / 游离态固化 / 清理回收 / 会话回收 → `and-dev-governance`，不在本 skill 范围。
 - 普通 git 操作（改文件、rebase 等）不涉及集成收口 → 不触发本 skill。
 
 ## 与共享模块的协作边界

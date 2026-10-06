@@ -233,3 +233,44 @@ def test_multi_change_branch_all_complete_pending_merge():
     obj = result["objects"][0]
     assert obj["pending_merge"] is True
     assert len(obj["changes"]) == 2
+
+
+def test_merged_in_progress_idle_session_recycles(monkeypatch):
+    """已合并 master + 干净 + change in-progress + 会话闲置 -> recycle（保留分支）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": True}],
+        changes=[{"name": "x", "status": "in-progress"}],
+        correlations={"change_to_branch": [{"change": "x", "branch": "feature/x", "status": "in-progress"}]},
+        sessions=[{"id": "ses_old", "directory": "D:/repo/feat",
+                   "time_updated": int(time.time()) - 10 * 86400}],
+    )
+    monkeypatch.setattr(worktree_classify, "merged_into_master", lambda b, m: True)
+    result = worktree_classify.decide(inv, idle_days=2)
+    obj = result["objects"][0]
+    assert obj["merged_to_master"] is True
+    assert obj["disposal"] == "recycle"
+
+
+def test_merged_in_progress_active_session_keeps(monkeypatch):
+    """已合并 master + 干净 + change in-progress + 会话活跃 -> keep。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": True}],
+        changes=[{"name": "x", "status": "in-progress"}],
+        correlations={"change_to_branch": [{"change": "x", "branch": "feature/x", "status": "in-progress"}]},
+        sessions=[{"id": "ses_now", "directory": "D:/repo/feat",
+                   "time_updated": int(time.time())}],
+    )
+    monkeypatch.setattr(worktree_classify, "merged_into_master", lambda b, m: True)
+    result = worktree_classify.decide(inv, idle_days=2)
+    obj = result["objects"][0]
+    assert obj["disposal"] == "keep"

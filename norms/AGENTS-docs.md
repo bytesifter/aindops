@@ -100,7 +100,7 @@
 
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
-- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划与测试报告均在此层，规则见 `skills/and-local-governance/references/governance-standards.md` §八（环境治理报告）、`skills/and-integrate/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
+- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划与测试报告均在此层，规则见 `skills/and-dev-governance/references/governance-standards.md` §八（环境治理报告）、`skills/and-integrate/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
   - `dev-notes/requirements/<feature>/` 迭代需求：按 feature（一次迭代/change 的功能点）分目录，目录名 kebab-case；目录内 `README.md`（需求总览：需求清单 + 优先级 + 判据摘要）+ 按需拆篇（复杂需求单一主题一篇）
   - `dev-notes/proposals/<feature>/` 迭代技术方案（区别于 `docs/technical/` 全局技术方案）：按 feature 分目录，目录名 kebab-case；目录内 `README.md`（方案总览：决策摘要）+ 按需拆篇（复杂方案单一主题一篇）
   - `dev-notes/test-plans/<feature>/` 与 `dev-notes/test-reports/<feature>/` 见 `./norms/AGENTS-test.md` §三

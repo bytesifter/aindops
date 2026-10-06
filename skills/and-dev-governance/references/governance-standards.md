@@ -1,16 +1,16 @@
-# and-local-governance 环境看管标准（skill 内部权威）
+# and-dev-governance 环境看管标准（skill 内部权威）
 
-本文档是 `and-local-governance` skill 的**行为标准唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-local-governance/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+本文档是 `and-dev-governance` skill 的**行为标准唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-dev-governance/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
 **边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）与**游离态固化**；feature 态固化归 `and-verify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-integrate`。本文件 SHALL NOT 定义 feature 态固化或合并规则。
 
 ## 一、定位与加载
 
-- 归属：skill 内部参考文件（随 `and-local-governance` skill 分发）
+- 归属：skill 内部参考文件（随 `and-dev-governance` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
 - 操作对象：项目全部 worktree / feature 分支 / 会话（含游离态，`git -C <目录>` 定向）
-- 加载条件：执行 `and-local-governance` 时加载
-- 边界：本文件只收环境看管约定；`openspec/specs/and-local-governance` 仅保留采用声明与指针
+- 加载条件：执行 `and-dev-governance` 时加载
+- 边界：本文件只收环境看管约定；`openspec/specs/and-dev-governance` 仅保留采用声明与指针
 
 ## 二、双信号模型
 
@@ -69,10 +69,9 @@
 
 ## 八、报告要求
 
-[必须] 每次治理产出**环境治理报告**并落盘，含两部分。[必须] 报告**分两次写同一文件**：**总览节**在动手前先落盘 → 固化/清理 → **结果节**动手后补落（保证「会话删除前总览已在盘上」）：
+[必须] 每次治理产出**环境治理报告**并落盘。[必须] 报告**分两次写同一文件**：**总览节**在动手前先落盘 → 固化/清理 → **结果节**动手后补落（保证「会话删除前总览已在盘上」）。
 
-1. **项目总览**：每 change/对象一行（change 状态 / 分支合并 / 沙箱 / 会话活跃或闲置 + 建议动作），含孤儿区；回答"做到哪 / 做完没 / 合并没 / 会话闲没闲"。
-2. **动作结果**：游离态固化（目录 / 分支 / 提交 hash / 合并同步 / 推送）、清理（代码终端态：worktree / 分支 / 会话）、**环境回收（派生 ns）**、回收（会话闲置 recycle；纯会话回收）、保留（对象 + 原因）、卡死（对象 + 原因 + 建议）、异常（停止点 + 原因）、待合并（分支清单，交 `and-integrate` 门禁判定）。
+[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/`（迭代层治理报告子域，见 `./norms/AGENTS-docs.md` §1.8），文件名 `<YYYYmmdd-HHMMSS>.md`。
 

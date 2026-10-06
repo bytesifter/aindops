@@ -210,9 +210,16 @@ def decide(inventory, idle_days=2):
                 obj["reason"] = "代码终端态：已合并 master 且工作区干净"
                 objects.append(obj)
                 continue
-            # change in-progress 门控（任一未完成即保留分支，不 pending_merge）
+            # change in-progress：复合判定（并入会话信号）——
+            #   已合并 master + 干净 + 会话闲置/无 → 回收沙箱+会话（保留分支）
+            #   否则（会话活跃 / 未合并）→ 保留
             if incomplete:
-                obj["reason"] = f"change {'、'.join(incomplete)} in-progress，迭代在飞，保留分支"
+                names = "、".join(incomplete)
+                if merged and not active:
+                    obj["disposal"] = "recycle"
+                    obj["reason"] = f"change {names} in-progress 但已合并 master 且会话闲置/无 → 回收沙箱+会话（保留分支）"
+                else:
+                    obj["reason"] = f"change {names} in-progress，迭代在飞，保留分支"
                 objects.append(obj)
                 continue
             # 非 feature 分支

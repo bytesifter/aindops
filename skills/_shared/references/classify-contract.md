@@ -14,8 +14,8 @@
 |------|------|------|
 | `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理）；**或 master 工作区脏**（`master_commit=true`；in-progress change 不门控、无锚点要求） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送；**master 分支走收口：先落盘报告 → add -A → 若脏则 commit（message 锚定本轮处理对象）→ 若 HEAD 领先 origin/master 则 push** |
 | `cleanup` | 代码终端态：分支已合并+干净+change 非 in-progress（或孤儿已合并）；游离纯残留（干净+HEAD 已入 master + 会话过期/无会话） | 删 worktree + 删分支（+ 会话） |
-| `recycle` | 未合并干净分支 + 会话过期/无会话；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
-| `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
+| `recycle` | 未合并干净分支 + 会话过期/无会话；**或已合并+干净但 change in-progress 且会话过期/无会话**（复合判定，见「判定顺序」5）；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
+| `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支（会话活跃）/ 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
 | `stuck` | 合并冲突未解决（dirty + in_merge） | 卡死，不处置，需人工介入 |
 | `pending_merge` | 未合并干净分支（keep/recycle 的标注位），且携带的 changes 全为 `complete` | 待合并门禁判定；门禁通过后治理自动执行 feature→master 合并，未通过原因记入 `reasons` |
 
@@ -28,7 +28,7 @@
   2. 合并冲突（dirty + in_merge）→ `stuck`
   3. **固化层（无条件）**：未提交工作或游离未入主干 → `solidify`
   4. **代码终端态层（git 驱动，不等会话）**：游离纯残留（会话过期/无）→ `cleanup`；分支已合并+干净+非 in-progress（或孤儿已合并）→ `cleanup`
-  5. **change 门控**：分支**携带的任一 change** 为 in-progress → `keep`（分支保留，不 pending_merge）
+  5. **change 门控（复合）**：分支**携带的任一 change** 为 in-progress → 并入会话信号：**已合并 master + 干净 + 会话过期/无会话 → `recycle`（保留分支）**；否则 `keep`（不 pending_merge）
   6. **未合并干净分支**：携带的 changes 全为 complete（或无携带）→ 会话活跃 `keep` + pending_merge；会话过期/无 `recycle` + pending_merge
 - **纯会话对象**（第三类对象，`object_type="session"`）：worktree 与 feature 分支循环之后单独判定，仅 `keep`/`recycle` 两态——
   1. 当前会话（`gate.current_session` 会话 id 级）→ `keep`（无条件保护，即使闲置超阈值）
@@ -104,3 +104,4 @@
 - 2026-10-03：合并能力（pending_merge 标注新增 `reasons` 字段默认空，由合并门禁判定回填；归档等待分支合入口径更新）
 - 2026-10-05：master 收口解耦（脏即 `master_commit=true`，退役 in-progress / 锚点硬门控；提交与发布分离：脏则 commit、领先则 push）
 - 2026-10-05：多 change 门控（`change_by_branch` 单值→列表；分支携带任一 in-progress 即不 pending_merge；对象新增 `changes` 字段）
+- 2026-10-06：复合处置（已合并+干净+in-progress+会话闲置 → `recycle`；change 门控并入会话信号；见 change compound-verdict-gates）

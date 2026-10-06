@@ -1,7 +1,7 @@
 ---
 name: and-release
 version: 0.0.0
-description: "【占位·未实现】发布能力（未来规划）。本 skill 尚未实现；被调用时[必须]立即停下并报告「and-release 尚未实现，属未来规划」，不执行任何动作。反触发：集成收口（走 and-integrate）、开发后验证（走 and-verify）、环境看管（走 and-local-governance）。"
+description: "【占位·未实现】发布能力（未来规划）。本 skill 尚未实现；被调用时[必须]立即停下并报告「and-release 尚未实现，属未来规划」，不执行任何动作。反触发：集成收口（走 and-integrate）、开发后验证（走 and-verify）、环境看管（走 and-dev-governance）。"
 metadata:
   requires:
     bins: []
@@ -21,7 +21,7 @@ metadata:
 
 ## 边界
 
-- 不做集成收口（归 `and-integrate`）、不做开发后验证（归 `and-verify`）、不做环境看管（归 `and-local-governance`）。
+- 不做集成收口（归 `and-integrate`）、不做开发后验证（归 `and-verify`）、不做环境看管（归 `and-dev-governance`）。
 
 **最后更新**：2026-10-05
 **版本**：0.0.0（占位）

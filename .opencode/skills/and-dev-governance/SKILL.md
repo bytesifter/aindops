@@ -1,15 +1,15 @@
 ---
-name: and-local-governance
-version: 0.6.0
-description: "项目级本地环境看管 + 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先落报告总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（闲置超 `session_idle_days` 删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管（含派生 ns 回收）与其他/无会话游离态固化：feature 态脏对象保留报告不碰，少用阻断（记账号续），治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
+name: and-dev-governance
+version: 0.7.0
+description: "项目级开发环境看管（dev=开发环境，非 dev 分支）+ 游离态固化（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话（含 time_updated），先落报告总览（看清：做到哪/做完没/合并没/会话闲没闲）再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落 feature 分支保工作；当前会话游离态归 and-verify）→ 代码终端态清理（已合并+干净，git 状态足够不等会话）→ 会话闲置回收（闲置超 `session_idle_days` 删会话，含 master 非当前会话与游离会话的纯会话回收）。feature 态固化与当前会话游离态固化归 and-verify、feature→master 合并与 master 收口提交（M 链）与变更归档归 and-integrate，本 skill 只做环境看管（含派生 ns 回收）与其他/无会话游离态固化：feature 态脏对象保留报告不碰，少用阻断（记账号续），治理报告落盘；标准随 skill 内部权威文件（references/governance-standards.md）。当用户要求治理/看清项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧验证与固化、当前会话游离态固化（走 and-verify）、feature→master 合并 / 归档（走 and-integrate）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
 ---
 
-# and-local-governance 本地环境看管（执行入口=master · 游离态固化 · 双信号驱动）
+# and-dev-governance 开发环境看管（执行入口=master · 游离态固化 · 双信号驱动）
 
-本 skill 是**项目级本地环境看管的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 代码终端态清理 → 会话闲置回收），最后向同一报告补落结果节。
+本 skill 是**项目级开发环境看管的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 代码终端态清理 → 会话闲置回收），最后向同一报告补落结果节。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部 worktree / 分支 / 会话（含游离态，`git -C <目录>` 定向）。
 

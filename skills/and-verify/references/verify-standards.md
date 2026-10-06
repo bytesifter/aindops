@@ -2,7 +2,7 @@
 
 本文档是 `and-verify` skill 的**行为标准唯一权威**：定义 feature 侧开发后验证的判定规则——固化、同步主干、冲突解决、部署、分层测试、报告、推送。本文件随 skill 分发（位于 `skills/and-verify/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
-**边界**：本 skill 在**当前会话所在 worktree（非 master；`feature/<change>` 或游离态）**内执行；**其他会话 / 无会话的游离态**固化与环境看管归 `and-local-governance`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-integrate`。
+**边界**：本 skill 在**当前会话所在 worktree（非 master；`feature/<change>` 或游离态）**内执行；**其他会话 / 无会话的游离态**固化与环境看管归 `and-dev-governance`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-integrate`。
 
 ## 一、定位与加载
 
@@ -16,7 +16,7 @@
 
 [必须] 执行入口为当前会话所在 worktree（非 master；`feature/<change>` 或游离态）；当前会话位于 master worktree 时 [必须] 拒绝并报告「验证须在非 master worktree 执行」。操作对象为当前 worktree（游离态先落 `feature/<change>` 分支）。[必须] 全部 git 命令显式 `git -C <目录>` 锁定。
 
-[必须] 执行入口放行后、进入验证闭环前，[必须] 先判 **change 完整性前置门禁**：当前分支携带的 changes（命名匹配 `feature/<change>` ∪ 分支相对 master 的 diff 命中 `openspec/changes/<name>/`）**全部 `complete`**（`_shared/worktree_merge_check.py` 确定性判定，`--completeness-only`）。存在未完成 → [必须] 停下报告「change <名> 未完成（n/m 任务待办），完成后重跑」；[禁止] 对未完成 change 继续验证或推送。
+[必须] 执行入口放行后、进入验证闭环前，[必须] 先判 **change 完整性前置门禁**：当前分支携带的 changes（命名匹配 `feature/<change>` ∪ 分支相对 master 的 diff 命中 `openspec/changes/<name>/`）**全部 `complete`**（`_shared/worktree_merge_check.py` 确定性判定，`--completeness-only`）。存在未完成 → [必须] **列出未完成任务 + 交人判**：判为 apply 未完成 → 停下报告「change <名> 未完成（n/m 任务待办）」；判为 archive 阶段任务（如「归档后确认主 spec 已合并」）→ 放行。[必须] 将判定与理由留痕（写入验证报告）。[禁止] 未经人判即对未完成 change 继续验证或推送。
 
 ## 三、验证闭环流程
 
@@ -44,7 +44,7 @@
 
 [必须] 「不适用」[禁止] 被当作「阻塞」——不得因某步骤无内容而中断整个闭环（含报告与推送）。
 
-[必须] 固化只提交**当前 worktree** 的代码修改；**当前会话所在的游离态**由本 skill 先落 `feature/<change>` 分支再提交；**其他会话 / 无会话的游离态**固化归 `and-local-governance`。
+[必须] 固化只提交**当前 worktree** 的代码修改；**当前会话所在的游离态**由本 skill 先落 `feature/<change>` 分支再提交；**其他会话 / 无会话的游离态**固化归 `and-dev-governance`。
 
 [必须] 验证产物（冲突解决结果 + 分层测试报告）[必须] 在推送前提交进当前分支，使 `dev-notes/test-reports/<feature>/` 成为分支的一部分（证据留存 + 远端可消费），[禁止] 以未提交状态推送。
 
@@ -84,7 +84,7 @@
 [必须] 仅在「**目标塌**」时停下并报告；其余失败 [必须] **记账后尽量走到报告**（[禁止] 因可记账的失败中断闭环）：
 
 **停下（目标塌）**：
-1. 门禁不过（master 会话 / 无代码修改 / 关联 change 未完成）
+1. 门禁不过（master 会话 / 无代码修改）；未完成任务经人判为 apply 未完成
 2. 语义冲突（停下给出建议，交人工）
 3. 推送失败 / git 写命令失败（分支不可用、交付不出）
 4. 调用者显式中断
@@ -97,8 +97,8 @@
 
 ## 八、报告要求
 
-[必须] `and-verify` 产出分层测试报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-local-governance`）或集成收口报告（归 `and-integrate`）。
+[必须] `and-verify` 产出分层测试报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-dev-governance`）或集成收口报告（归 `and-integrate`）。
 
-**最后更新**：2026-10-04
-**版本**：1.0
+**最后更新**：2026-10-06
+**版本**：1.1
 **相关文件**：../SKILL.md（执行步骤）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）
