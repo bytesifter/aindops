@@ -2,7 +2,7 @@
 
 本文档是 `and-integrate` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-integrate/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
-**边界**：本 skill 是唯一写主干的 skill；环境看管与游离态固化归 `and-local-governance`，feature 侧验证与固化归 `and-verify`。
+**边界**：本 skill 是唯一写主干的 skill；环境看管与游离态固化归 `and-dev-governance`，feature 侧验证与固化归 `and-verify`。
 
 ## 一、定位与加载
 
@@ -20,10 +20,10 @@
 
 [必须] feature→master 合并前执行合并门禁判定，按 **change 是否含「代码实现」任务**分档（三类任务归类见 `./norms/AGENTS-test.md` §四.1），档位由 `_shared/worktree_merge_check.py` 确定性输出：
 
-- **档位 1（基础质量）**：无代码实现任务。判据：**change 任务完整性（`tasks.md` 任务全勾，由 `worktree_merge_check.py` 的 `task_completeness` 确定性判定）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致。
+- **档位 1（基础质量）**：无代码实现任务。判据：**change 任务完整性（`task_completeness`，只报数、交人判，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致。
 - **档位 2（+ 测试完整性）**：含代码实现任务。档位 1 判据 + **G3 测试完整性**。
 
-[必须] change 任务完整性（`tasks.md` 任务全勾）由 `worktree_merge_check.py` 确定性判定，**两档共用**；有未勾选任务即阻断（`reasons` 含「change 任务未完成」）。
+[必须] change 任务完整性由 `worktree_merge_check.py` **只报数**（`task_completeness`，**两档共用**），**不据此自动阻断**：存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），并将判定与理由留痕（写入收口报告）。
 
 ### G3 测试完整性判据（计划承诺 → 报告兑现）
 
@@ -49,9 +49,9 @@
 
 ## 五、变更归档
 
-[必须] 归档资格 [必须] 在 feature→master 合并**之后重新求值**——complete 且关联分支「当前」已合并 master（含本轮刚合并的分支）或无关联分支，方可执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）。[禁止] 沿用合并前 `classify.archives` 快照的 `archive_ready`。归档动作前质量判据已由合并门禁核验，openspec 工具原生 validate 作第二道防线。
+[必须] 归档资格 [必须] 在 feature→master 合并**之后重新求值**——关联分支「当前」已合并 master（含本轮刚合并的分支）或无关联分支；change 存在未完成任务时经人判放行（见 §三）。[禁止] 沿用合并前 `classify.archives` 快照的 `archive_ready`。执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）；openspec 工具原生 validate 作第二道防线。
 
-[必须] 归档触发门控：change in-progress [禁止] 归档；complete 但关联分支未合并 master [禁止] 归档（先走门禁合并）。`openspec archive` 报错 → 停下报告，[禁止] 跳过检查强行归档。
+[必须] 归档触发门控：关联分支未合并 master [禁止] 归档（先走门禁合并）。change 存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），判定与理由留痕（写入收口报告）。**归档组任务 = `openspec archive` 通过即达成**（不要求逐条勾选；`-y` 下 openspec 对未完成任务仅警告）。`openspec archive` 报错 → 停下报告，[禁止] 跳过检查强行归档。
 
 ## 六、master 收口提交与发布
 
@@ -82,7 +82,9 @@
 
 ## 八、报告要求
 
-[必须] `and-integrate` 产出**集成收口报告**（合并 / 归档 / 收口提交与发布 / **master 集成验证**结果 + 未合并原因），落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+[必须] `and-integrate` 产出**集成收口报告**，落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+
+[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（测试计划/报告缺失、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
@@ -98,6 +100,6 @@
 
 [必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层三份）；其结论摘要并入 §八 集成收口报告。
 
-**最后更新**：2026-10-05
-**版本**：1.2
+**最后更新**：2026-10-06
+**版本**：1.3
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

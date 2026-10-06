@@ -9,6 +9,7 @@
   - 测试计划目录缺失 -> 按默认需全部层从严阻断
   - 报告记「未执行」-> 阻断（承诺未兑现）
   - 无代码任务 change（档位 1）-> 跳过 G3 不阻断
+  - change 任务未完成 -> 只报数、不阻断（人判）
 """
 
 import sys
@@ -167,8 +168,8 @@ def test_has_code_tasks_detects_checked_and_unchecked():
         assert worktree_merge_check.has_code_tasks(root / "openspec" / "changes" / "c4") is False
 
 
-def test_incomplete_tasks_block():
-    """change 任务未完成 -> 阻断（档位 1「任务勾选」判据，两档共用）。"""
+def test_incomplete_tasks_reported_not_blocking():
+    """change 任务未完成 -> 只报数、不阻断（人判；见 change compound-verdict-gates）。"""
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
@@ -176,10 +177,10 @@ def test_incomplete_tasks_block():
         change_dir.mkdir(parents=True)
         (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
         r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=False, change_dir=change_dir)
-        assert r["allowed"] is False
+        assert r["allowed"] is True
         assert r["tier"] == 1
         assert r["task_completeness"]["incomplete"] == 1
-        assert any("任务未完成" in reason for reason in r["reasons"])
+        assert r["reasons"] == []
 
 
 def test_all_tasks_done_pass():

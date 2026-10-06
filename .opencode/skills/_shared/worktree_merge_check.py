@@ -7,7 +7,7 @@
 （G3 测试完整性）。
 
 判定口径（与 `and-integrate/references/integration-standards.md` §三 G3 一致）：
-  - change 任务完整性（档位 1「三类任务勾选」，两档共用）：tasks.md 有未勾选任务 -> 阻断
+  - change 任务完整性（`task_completeness`）：**只报数，不据此阻断**（未完成任务交人判，见 change compound-verdict-gates）
   - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
   - 档位 2（含代码实现任务）：
       - 测试计划缺失 -> 视为声明全部三层需要，缺失即阻断（D3 从严）
@@ -113,7 +113,7 @@ def task_completeness(change_dir):
     """change 任务完整性：读 change 目录下 `tasks.md`，统计 done/total。
 
     计数全部任务行（`- [x]` / `- [ ]`）。返回 `{total, done, incomplete}`。
-    供门禁「档位 1 三类任务勾选」判据与 and-verify 前置门禁同源消费。
+    供 and-verify 前置门禁与 and-integrate 判定**读取**（只报数，不阻断；是否阻断由 SKILL 层人判）。
     """
     tasks_file = Path(change_dir) / "tasks.md"
     if not tasks_file.is_file():
@@ -135,7 +135,7 @@ def task_completeness(change_dir):
 def judge(dirpath, feature, has_code_tasks, change_dir=None):
     """门禁判定：change 任务完整性（档位 1）+ G3 测试完整性（档位 2）。
 
-    `change_dir` 给定时附带任务完整性判定（两档共用）；未给定时只判 G3（向后兼容）。
+    `change_dir` 给定时附带任务完整性**报数**（`task_completeness`；不据此阻断）；未给定时只判 G3（向后兼容）。
     """
     dirpath = Path(dirpath)
     report_dir = dirpath / "dev-notes" / "test-reports" / feature
@@ -143,14 +143,11 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None):
 
     reasons = []
 
-    # change 任务完整性（档位 1「三类任务勾选」判据；两档共用）
+    # change 任务完整性：只报数（`task_completeness`），不据此阻断——未完成任务交人判
+    # （apply 没做完=停 / archive 阶段=放行；见 change compound-verdict-gates）
     task_comp = None
     if change_dir is not None:
         task_comp = task_completeness(change_dir)
-        if task_comp["incomplete"] > 0:
-            reasons.append(
-                f"change 任务未完成（{task_comp['done']}/{task_comp['total']}，缺 {task_comp['incomplete']}）"
-            )
 
     # 档位 1：无代码实现任务，跳过 G3（D1）
     if not has_code_tasks:

@@ -1,7 +1,7 @@
 ---
 name: and-verify
-version: 0.1.0
-description: "feature 侧开发后验证（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在有代码修改的当前会话 worktree（feature 分支或游离态，非 master）内，校验分支携带的 change 全部完成后，完成验证闭环——固化（游离态先落 feature/<change> 分支，再提交本次代码修改）→ 同步主干（merge master）→ 冲突解决（业务逻辑判定，尽可能 AI-native：无冲突自动解决、有冲突停下交人工）→ 部署目标环境（三态：无运行时产物记「未执行」，不阻断）→ 分层测试（unit 本地 / 系统内+e2e 环境）→ 生成测试报告（dev-notes/test-reports/<feature>/，供 and-integrate 合并门禁消费）→ 推送 feature 分支。执行入口为当前会话 worktree（非 master；master 会话拒绝），操作对象为当前 worktree。当开发者完成一轮开发、需要验证并推送可合并分支时使用。反触发：master 侧合并/归档（走 and-integrate）、环境看管与其他/无会话游离态固化（走 and-local-governance）、普通 git 操作。"
+version: 0.2.0
+description: "feature 侧开发后验证（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在有代码修改的当前会话 worktree（feature 分支或游离态，非 master）内，校验分支携带的 change 完成度（未完成任务列出交人判定，不机械硬停）后，完成验证闭环——固化（游离态先落 feature/<change> 分支，再提交本次代码修改）→ 同步主干（merge master）→ 冲突解决（业务逻辑判定，尽可能 AI-native：无冲突自动解决、有冲突停下交人工）→ 部署目标环境（三态：无运行时产物记「未执行」，不阻断）→ 分层测试（unit 本地 / 系统内+e2e 环境）→ 生成测试报告（dev-notes/test-reports/<feature>/，供 and-integrate 合并门禁消费）→ 推送 feature 分支。执行入口为当前会话 worktree（非 master；master 会话拒绝），操作对象为当前 worktree。当开发者完成一轮开发、需要验证并推送可合并分支时使用。反触发：master 侧合并/归档（走 and-integrate）、环境看管与其他/无会话游离态固化（走 and-dev-governance）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
@@ -20,12 +20,12 @@ metadata:
 
 - **执行入口**：仅当当前会话位于**非 master** 的 worktree（`feature/<change>` 或游离态）时执行；master 会话 SHALL 拒绝并报告「验证须在非 master worktree 执行」。固化归属决策（分支状态 × 会话归属）唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7。
 - **隐含前提**：当前 worktree 有代码修改（本次开发产物）；无代码修改时停下报告，不空跑。
-- **固化范围**：只固化**当前 worktree** 的代码修改；**游离态先落 `feature/<change>` 分支**再提交；其他会话 / 无会话的游离态固化归 `and-local-governance`。
+- **固化范围**：只固化**当前 worktree** 的代码修改；**游离态先落 `feature/<change>` 分支**再提交；其他会话 / 无会话的游离态固化归 `and-dev-governance`。
 - **先合并后验证**：先 merge master（可信基线）再验证，保证「测试通过的内容 = 最终要合并的内容」。
 - **冲突判定**：以业务逻辑为判定依据、尽可能 AI-native——无业务冲突自动解决，有业务冲突停下交人工（AI 给建议），SHALL NOT 自动决定语义冲突解法。
 - **部署驱动（三态）**：集群变更经项目部署入口（规则见 `../_shared/references/deploy-contract.md`）；无运行时产物 → 不适用（记「未执行」）；有产物但入口缺失 / 部署失败 → 阻塞（停）。
 - **执行上下文强制锁定**：[禁止] 使用无目录 git 命令；全部 git 命令 SHALL 显式 `git -C <目录>`。
-- **只产测试报告**：本 skill 只产分层测试报告；环境治理报告归 `and-local-governance`、集成收口报告归 `and-integrate`。
+- **只产测试报告**：本 skill 只产分层测试报告；环境治理报告归 `and-dev-governance`、集成收口报告归 `and-integrate`。
 - **git 拒绝即停**：[禁止] `git push --force`；git 命令失败 SHALL 停下报告。
 
 ## 执行步骤
@@ -50,7 +50,7 @@ python ../_shared/worktree_branch_changes.py --dir <当前 worktree> --base mast
 python ../_shared/worktree_merge_check.py --dir <当前 worktree> --change <change名> --completeness-only
 ```
 
-   `incomplete > 0` → **停下**，报告「change <名> 未完成（n/m 任务待办），完成后重跑」；全部 `complete` → 继续 Step 1。
+   `incomplete > 0` → **列出未完成任务 + 交人判**：判为 apply 未完成 → 停下报告「change <名> 未完成（n/m 任务待办）」；判为 archive 阶段任务 → 放行继续 Step 1。[必须] 将判定与理由留痕（写入验证报告）。全部 `complete` → 直接继续 Step 1。
 
 ### Step 1 固化（当前 worktree）
 
@@ -123,7 +123,7 @@ git -C <当前 worktree> push -u origin <当前分支>
 
 无异常时连续执行、不停顿，**少用阻断**（能走到报告就走到报告）：
 
-- **停下（目标塌）**：门禁不过（master 会话 / 无代码修改 / 关联 change 未完成）；语义冲突（交人工）；推送失败 / git 写命令失败；调用者显式中断。
+- **停下（目标塌）**：门禁不过（master 会话 / 无代码修改）；未完成任务经人判为 apply 未完成；语义冲突（交人工）；推送失败 / git 写命令失败；调用者显式中断。
 - **记账 + 继续（落报告对应区）**：部署失败 / 入口缺失（有产物）→ 记「部署失败」+ 环境层「未执行」；部署「不适用」→ 记「未执行」；测试失败 / 未执行 → 记录；commit 无改动 → 跳过。
 - [禁止] 使用 `--force`。
 
@@ -135,7 +135,7 @@ git -C <当前 worktree> push -u origin <当前分支>
 ## 反触发
 
 - master 侧合并 / 归档 / M 链收口 → `and-integrate`，不在本 skill 范围。
-- 环境看管 / **其他与无会话**游离态固化 / 会话回收 → `and-local-governance`，不在本 skill 范围。
+- 环境看管 / **其他与无会话**游离态固化 / 会话回收 → `and-dev-governance`，不在本 skill 范围。
 - 普通 git 操作（改文件、rebase 等）不涉及开发后验证 → 不触发本 skill。
 
 ## 与共享模块的协作边界

@@ -9,7 +9,7 @@
 - `skills/` — 配套审计/校验技能（and-norm-audit、and-validate-article 等）
 - `cli/` — AndOps 自举安装器（`and init` / `and update`，npm 包 `@andops/cli`）
 - `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）
-- `docs/` — 团队愿景与流程文档（如产研流程愿景）
+- `docs/` — 团队愿景与流程文档（`process-vision.md` 产研流程愿景、`ops-skills-manual.md` 运维三件套操作手册）
 
 ## 快速开始（把 AndOps 部署到你的项目）
 

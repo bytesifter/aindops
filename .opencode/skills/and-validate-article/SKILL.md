@@ -14,6 +14,8 @@ metadata:
 
 **本 skill 目录**：即本 `SKILL.md` 所在目录。`engine.py`、`sources.yaml` 与 `references/` 均在此目录下。调用 `engine.py` 时须用本目录的绝对路径（运行时工作目录是用户项目，不是 skill 目录）。
 
+**红线映射**：发布红线 → hard-fail 的映射机制（判定来源、machine/L2 分工、超范围不查）见 `references/red-lines.md`。
+
 ## 源模型（权威源：本目录 sources.yaml）
 
 ```
