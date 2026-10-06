@@ -21,6 +21,14 @@
 - 系统内与端到端测试依赖的基础设施 [推荐] 以声明式配置提供（如 docker-compose.test.yml）
 - 基础设施缺失时测试 [必须] 显式跳过或快速失败，[禁止] 无限等待 / 挂死（如连接重试无超时）
 
+### 1.2 守卫 / 结构测试
+
+测试除按运行成本分层（§一 表）外，还有一个正交维度——**被测对象**：多数测试测**产品行为**，另有一类测**仓库结构与契约**（层级依赖方向、禁用依赖、目录与装配约定、入口指针形态等），称为**守卫测试**（结构测试 / 架构适应度）。
+
+- 守卫测试按运行成本归**单元层**（零依赖、本地即跑），不属系统内 / 端到端测试
+- [必须] 守卫测试只断言**结构 / 契约 / 指针**；[禁止] 以规范正文（`AGENTS-*.md` 内容）为断言对象——规范正文的唯一权威在规范文件，测试复述其正文即形成**第二权威**，正文演进后必致守卫过时（见 `../AGENTS.md` §六.1、§六.7）
+- [推荐] 守卫测试与产品行为测试**分开组织**（独立子目录或标记），可单独运行、单独维护，不与行为测试同权
+
 ## 二、测试目录
 
 测试目录按层分子目录，测试是**持久资产**（不经过临时目录 `temp/`）：
@@ -113,9 +121,9 @@ tests/
 | Python | 测试用 pytest（跟随 PEP 8 / Google Python Style Guide，https://peps.python.org/pep-0008/），落 `tests/unit/` |
 | Go | [必须] 测试用 Go 原生 `testing` 包（[禁止] 第三方测试框架替代），遵循 Go 官方 + Effective Go（https://go.dev/doc/effective_go） |
 
-> 语言测试约定默认见 `./norms/agents-defaults.yaml` 各语言 layout；项目以自身声明为准。
+> 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-09-30
-**版本**：1.2
+**最后更新**：2026-10-06
+**版本**：1.3
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
