@@ -54,8 +54,8 @@ CLI SHALL 以 AndOps 仓库 `skills/` 目录为 skill 集合的**单一权威清
 
 #### Scenario: 生成并部署 command
 
-- **WHEN** CLI 部署某 skill（如 `and-worktree-governance`）到目标项目
-- **THEN** SHALL 生成 `and-worktree-governance.md` 到目标项目 `.opencode/commands/`，内容含描述与"加载对应 skill 执行"指令
+- **WHEN** CLI 部署某 skill（如 `and-local-governance`）到目标项目
+- **THEN** SHALL 生成 `and-local-governance.md` 到目标项目 `.opencode/commands/`，内容含描述与"加载对应 skill 执行"指令
 
 #### Scenario: command 已存在
 
