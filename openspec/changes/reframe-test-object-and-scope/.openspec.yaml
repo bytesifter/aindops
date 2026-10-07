@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-07
+skip_specs: true
+goal: 在 AGENTS-test.md 立测试对象与范围框架（对象=运行时行为），删除 §1.2 守卫/结构测试，同步路由表与 §一 主题措辞
