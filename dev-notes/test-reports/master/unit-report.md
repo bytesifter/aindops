@@ -1,10 +1,11 @@
 # 单元测试报告（master 集成验证）
 
-- 时间：2026-10-07 15:57:18
+- 时间：2026-10-07 16:01:59
 - 应用：3381949a6a784e6d7ad92b28025c45963eec03d0
 - 执行入口：D:/code/andops（master）
 - 层级：单元测试（unit）
 - 执行状态：已执行
+- 档位（profile）：smoke（master 集成验证仅 unit）
 
 ## 执行命令
 
@@ -18,7 +19,7 @@ python -m pytest skills/_shared/tests skills/and-validate-article/tests -q
 |------|---------|------|------|------|--------|
 | skills/_shared/tests + skills/and-validate-article/tests | 68 | 68 | 0 | 0.52s | 0 |
 
-覆盖：`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_ops_gate` / `worktree_branch_changes` 共享引擎；`check_norms` 规范一致性检查器（本轮合并变更 `restore-norm-consistency-gate` 新增）；`and-validate-article` 缓存与引擎。
+覆盖：共享引擎（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_ops_gate` / `worktree_branch_changes`）、`check_norms` 规范一致性检查器、`and-validate-article` 缓存与引擎。
 
 ## 契约一致性校验（确定性）
 
