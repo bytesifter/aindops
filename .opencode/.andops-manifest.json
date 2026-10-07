@@ -1,0 +1,33 @@
+{
+  "cliVersion": "0.1.0",
+  "schema": 1,
+  "faces": {
+    "agentsMd": true,
+    "commands": [
+      "and-admit",
+      "and-design-system-audit",
+      "and-implementation-audit",
+      "and-norm-audit",
+      "and-openspec-upstream-audit",
+      "and-qualify",
+      "and-release",
+      "and-tidy",
+      "and-validate-article"
+    ],
+    "skills": [
+      "and-admit",
+      "and-design-system-audit",
+      "and-implementation-audit",
+      "and-norm-audit",
+      "and-openspec-upstream-audit",
+      "and-qualify",
+      "and-release",
+      "and-tidy",
+      "and-validate-article",
+      "_shared"
+    ],
+    "declarations": [
+      "andops.yaml"
+    ]
+  }
+}

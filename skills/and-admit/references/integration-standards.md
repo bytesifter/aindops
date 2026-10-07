@@ -59,6 +59,8 @@
 
 [必须] 收口按「提交」与「发布」两件独立的事判定——收口（merge / archive / commit / push）视为一次**原子事务**：合并只本地，发布统一在收口末步。
 
+[必须] master 收口的**动作**（提交范围 / 超范围停下 / 发布）在本文件**唯一定义**；共享引擎（`worktree_classify`）只出状态与归属（`owner="and-admit"`），[禁止] 复述动作。
+
 **提交（仅本次运行产物）**：[必须] 收口提交范围限定**本次运行产物**（归档产物 + 集成报告）；[禁止] 用裸 `git add -A` 扫全工作区。[必须] 收口前校验工作区改动仅限本次产物；出现超出本次产物的改动（master 历史滞留 / 他人改动）→ 停下报告，不擅自纳入。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
 
 **发布（由「领先」决定）**：[必须] 当 `git -C <master worktree> rev-list --count origin/master..master` > 0 时，`git -C <master worktree> push origin master`。[必须] 与提交解耦：`merge --no-ff` 本身是提交、合并后工作区可能干净，故发布 [禁止] 挂靠在「提交」条件上（否则合并推不出去）。

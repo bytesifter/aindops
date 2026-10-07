@@ -39,7 +39,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - 执行入口为 **master worktree**；只有本 skill 可写主干。
 - 集群 / 部署变更 [必须] 经**标准入口 `deploy/deploy.sh`**（识别与就绪判定见 `../_shared/references/deploy-contract.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] 自行 clone / init / 搬运源码 / 诊断环境。
 - 不可逆动作（push master / 合并）失败即停；[禁止] `--force`。
-- 语义冲突 [禁止] 自动决定解法；收口提交仅限**本次运行产物**。
+- 语义冲突 [禁止] 自动决定解法；收口提交范围见 `references/integration-standards.md` §六。
 
 （共享块见 `../_shared/references/safety-redlines.md`。）
 
@@ -50,7 +50,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[义务]** feature→master 合并（`--no-ff`，只本地）；冲突：机械自动解 / 语义停下交人。
 - **[义务]** 合并后回收获分支派生对象（生命终点）：经标准入口回收派生 ns，并删除该 feature 的 **worktree + 分支**，再核查删除结果（worktree 已注销 / 分支已删 / ns 已回收）；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。
 - **[义务]** 归档资格【合并后复判】+ 归档。
-- **[义务]** 收口提交（仅本次运行产物）；`origin/master..master` > 0 则发布。
+- **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §六，不复述）。
 - **[义务][非门禁]** 经标准入口部署 master 到目标测试环境（git 级接口：`--env <active> --seed master`；[必须] 先 **ensure-ready**）并跑完整测试（`delivery` 三层全跑 / `smoke` 仅 unit）→ 出报告；未就绪处置见 deploy-contract §五（提示 + 环境层测试记「未执行」，不阻断收口）。
 
 ## 停止（目标塌）
