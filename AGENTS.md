@@ -50,6 +50,7 @@
 | **./norms/AGENTS-article.md** | 技术文章写作规范（写作规划 + 文章规范，标题内容化） | 存在 `articles/` 产物，或撰写/校验 articles 类文章时 |
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
+| **./norms/AGENTS-skill.md** | Skill 开发规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 开发 / 修改 `skills/` 下 skill 时 |
 
 > 收口与看管 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-admit/references/integration-standards.md`、验证标准见 `skills/and-qualify/references/verify-standards.md`、集群操作契约见 `skills/_shared/references/deploy-contract.md`（均随 skill 分发）。发布能力见 `skills/and-release/SKILL.md`（**占位 · 未实现**）。
 
@@ -71,7 +72,7 @@
 2. **Step 2 - 规范加载**：按 §二 层归属表加载
    - 横切层：所有项目无条件加载
    - 程序项目层 / 文档项目层：按判定结果加载
-   - 触发层：命中触发条件时加载（articles/ 类文章 / 飞书链接 / openspec 操作）
+   - 触发层：命中触发条件时加载（articles/ 类文章 / 飞书链接 / openspec 操作 / skill 开发）
 3. **Step 3 - 冲突处理**：遇规范冲突按本文件 §五 冲突处理原则裁决
 
 ## 五、冲突处理原则

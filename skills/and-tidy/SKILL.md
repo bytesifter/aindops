@@ -29,10 +29,11 @@ metadata:
 | 参数 | 含义 | 默认 |
 |------|------|------|
 | `profile` | 操作档：`apply` / `report-only` | `apply` |
-| `idle_days` | 会话闲置阈值（天） | `2` |
+| `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2（见下） |
 | `recycle_scope` | 回收范围（会话 / 沙箱 / 分支） | 见 `references/governance-standards.md` |
 
-- 活跃环境取项目声明 `.opencode/andops.yaml` 的 `active`；skill 参数默认来源：**本次输入 > 项目声明（可选覆盖）> skill 默认**。
+- 活跃环境取项目声明 `.opencode/andops.yaml` 的 `active`；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
+- `idle_days` 解析链：**本次输入 > `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。项目未声明该键 → 用兜底并提示「未声明」。
 - `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
 
 ## 安全红线（永久 · 不随档位放宽）

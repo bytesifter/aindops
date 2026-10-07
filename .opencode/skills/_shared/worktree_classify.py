@@ -9,7 +9,7 @@
 处置值：
   - solidify: 有可固化内容（未提交工作 / 游离未入主干提交）-> 无条件固化
               （提交 -> 游离态落分支 -> 合并 master→feature 同步 -> 推送）；
-              master worktree 脏亦归此：master_commit=true（收口提交；in-progress 不门控）
+              master worktree 脏亦归此：owner="and-admit"（收口动作见 and-admit 标准；in-progress 不门控）
   - cleanup:  代码终端态（已合并+干净+change 非 in-progress 或孤儿已合并）-> 删 worktree+分支；
               游离纯残留（干净+HEAD 已入 master）-> 删沙箱+会话
   - recycle:  未合并分支 + 会话过期/无会话 -> 回收沙箱+会话，保留分支（待合并/进行中）
@@ -24,13 +24,13 @@
 「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」及治理规范一致。
 
 git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir，游离 HEAD 祖先判定用 worktree 目录。
-`session_idle_days` 由 `--idle-days` 传入（默认见项目 `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days`，可覆盖），
+`session_idle_days` 由 `--idle-days` 传入（**必传**；解析链：本次输入 > 项目 `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days` > 兜底 2），
 本模块不内嵌常量（兜底默认 2 仅作参数缺失兜底）。
 
 用法:
-    python worktree_classify.py --inventory inventory.json [--idle-days 2]
+    python worktree_classify.py --inventory inventory.json --idle-days <days>
     python worktree_inventory.py --project <id> --master-dir <dir> --json \
-        | python worktree_classify.py --stdin [--idle-days 2]
+        | python worktree_classify.py --stdin --idle-days <days>
 
 输出: JSON（stdout）。objects 为项目总览 + 处置清单，供 skill 执行并写入治理报告。
 """
@@ -94,7 +94,7 @@ def session_active(session, now_sec, idle_days):
     return t >= now_sec - idle_days * 86400
 
 
-def decide(inventory, idle_days=2):
+def decide(inventory, idle_days):
     """对项目盘点做双信号模型处置判定，返回 objects（项目总览 + 处置清单）。"""
     sessions = inventory.get("sessions", [])
     git_wt = inventory.get("git_worktrees", [])
@@ -147,7 +147,7 @@ def decide(inventory, idle_days=2):
             "reason": "",
             "pending_merge": False,
             "reasons": [],
-            "master_commit": False,
+            "owner": None,
         }
         return obj
 
@@ -169,7 +169,7 @@ def decide(inventory, idle_days=2):
         if is_master:
             if dirty:
                 obj["disposal"] = "solidify"
-                obj["master_commit"] = True
+                obj["owner"] = "and-admit"
                 obj["reason"] = "master 工作区脏，收口提交（归档产物 / 历史滞留）"
             else:
                 obj["reason"] = "master worktree 执行入口，自保护"
@@ -387,8 +387,8 @@ def main():
     ap = argparse.ArgumentParser(description="项目治理共享处置判定引擎")
     ap.add_argument("--inventory", help="项目盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
-    ap.add_argument("--idle-days", type=int, default=2,
-                    help="会话闲置阈值天数（兜底默认 2，正常由项目 .opencode/andops.yaml 的 skills.and-tidy.idle_days 提供）")
+    ap.add_argument("--idle-days", type=int, required=True,
+                    help="会话闲置阈值天数（必传；由调用方从项目 .opencode/andops.yaml 的 skills.and-tidy.idle_days 解析，缺则兜底 2）")
     a = ap.parse_args()
 
     if a.inventory:

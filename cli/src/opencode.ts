@@ -29,6 +29,26 @@ function projectSkillsDir(targetDir: string): string {
   return path.join(projectOpendir(targetDir), "skills");
 }
 
+/** 目标项目 .opencode/andops.yaml（项目声明面） */
+function projectDeclPath(targetDir: string): string {
+  return path.join(projectOpendir(targetDir), "andops.yaml");
+}
+
+/** 目标项目 .opencode/.andops-manifest.json（部署清单） */
+function projectManifestPath(targetDir: string): string {
+  return path.join(projectOpendir(targetDir), ".andops-manifest.json");
+}
+
+/** CLI 版本（写入部署清单） */
+export const CLI_VERSION = "0.1.0";
+
+async function pathExists(p: string): Promise<boolean> {
+  return fs
+    .access(p)
+    .then(() => true)
+    .catch(() => false);
+}
+
 /** 交互确认（非交互时按 yes 决定） */
 async function confirm(question: string, yes: boolean): Promise<boolean> {
   if (yes) return true;
@@ -257,6 +277,87 @@ async function pruneStale(opts: DeployOptions): Promise<string[]> {
   return results;
 }
 
+// ---- 项目声明面投递 + 部署清单（init scaffold / update backfill+键校验；行式解析，不引 YAML 依赖） ----
+
+/** 声明面待校验键：点路径 + 行式判据 + 可补齐判据 + 补齐片段 */
+interface DeclKey {
+  path: string;
+  present: (text: string) => boolean;
+  canBackfill: (text: string) => boolean;
+  snippet: string;
+}
+
+const DECL_KEYS: DeclKey[] = [
+  {
+    path: "skills.and-tidy.idle_days",
+    present: (t) => /(^|\n)[^\S\n]*idle_days\s*:/.test(t),
+    canBackfill: (t) => !/(^|\n)skills\s*:/.test(t),
+    snippet: "skills:\n  and-tidy:\n    idle_days: 2\n",
+  },
+];
+
+/** 项目声明面：不存在则 scaffold；存在则仅键校验（空头键补齐，不覆盖项目值） */
+export async function deployDeclaration(opts: DeployOptions): Promise<string[]> {
+  const dst = projectDeclPath(opts.targetDir);
+  if (!(await pathExists(dst))) {
+    const tmplPath = path.join(opts.repoRoot, "cli", "templates", "andops.yaml.template");
+    let content: string;
+    try {
+      content = await fs.readFile(tmplPath, "utf8");
+    } catch {
+      return ["声明面：模板缺失（cli/templates/andops.yaml.template），跳过生成"];
+    }
+    const ok = await confirm(`将生成项目声明面 ${dst}，确认？`, opts.yes);
+    if (!ok) return ["声明面：未确认，跳过生成"];
+    await fs.mkdir(path.dirname(dst), { recursive: true });
+    await fs.writeFile(dst, content, "utf8");
+    return [`声明面：已生成 ${dst}`];
+  }
+  let text: string;
+  try {
+    text = await fs.readFile(dst, "utf8");
+  } catch {
+    return ["声明面：读取失败，跳过校验"];
+  }
+  const results: string[] = [];
+  for (const key of DECL_KEYS) {
+    if (key.present(text)) continue;
+    if (!key.canBackfill(text)) {
+      results.push(`声明面：空头键 ${key.path}（已有 skills 段，未自动补，请人工确认）`);
+      continue;
+    }
+    const ok = await confirm(`声明面缺键 ${key.path}（空头键），补齐？`, opts.yes);
+    if (!ok) {
+      results.push(`声明面：空头键 ${key.path} 未确认补齐`);
+      continue;
+    }
+    text = text.replace(/\s*$/, "\n") + key.snippet;
+    await fs.writeFile(dst, text, "utf8");
+    results.push(`声明面：已补齐空头键 ${key.path}`);
+  }
+  if (results.length === 0) results.push("声明面：存在且键齐全（不覆盖项目值）");
+  return results;
+}
+
+/** 部署清单：写 .opencode/.andops-manifest.json（部署面 + CLI 版本 + 清单结构版本） */
+export async function deployManifest(opts: DeployOptions): Promise<string[]> {
+  const dst = projectManifestPath(opts.targetDir);
+  const skills = await listSourceSkills(opts.repoRoot).catch(() => [] as string[]);
+  const manifest = {
+    cliVersion: CLI_VERSION,
+    schema: 1,
+    faces: {
+      agentsMd: true,
+      commands: skills,
+      skills: [...skills, "_shared"],
+      declarations: ["andops.yaml"],
+    },
+  };
+  await fs.mkdir(path.dirname(dst), { recursive: true });
+  await fs.writeFile(dst, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  return [`部署清单：已写入 ${dst}`];
+}
+
 // ---- target 校验 ----
 
 export const SUPPORTED_TARGETS = ["opencode"] as const;
@@ -273,6 +374,8 @@ export async function deploy(opts: DeployOptions): Promise<string[]> {
   results.push(await copyAgentsMd(opts));
   results.push(...(await deployCommands(opts)));
   results.push(...(await copySkills(opts)));
+  results.push(...(await deployDeclaration(opts)));
+  results.push(...(await deployManifest(opts)));
   results.push(...(await pruneStale(opts)));
   return results;
 }

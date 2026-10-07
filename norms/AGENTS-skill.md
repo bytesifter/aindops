@@ -1,0 +1,51 @@
+# AGENTS-skill.md Skill 产物规范
+
+> 本文件是 AndOps skill **产物形态**的规则正文**唯一权威**（`../AGENTS.md` §六.7）。归属：触发层（开发 / 修改 `skills/` 下 skill 时加载，见 `../AGENTS.md` §二）。
+> 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2025-12-18 起为跨平台开放标准）；只收 AndOps 团队增量，标准正文不复述（§六.10）。
+> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/ops-skills-manual.md`。
+
+## 一、产物形态（引用标准）
+
+- 一个 skill = 一个**文件夹**，内含 `SKILL.md`；`SKILL.md` [必须] 以 YAML frontmatter 起。
+- **渐进披露**：agent 启动只加载每个 skill 的 `name` 与 `description`（L1）；命中后读 `SKILL.md` 正文（L2）；正文引用的 `references/` 与脚本按需加载（L3）。
+- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://skill.md/>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>。本规范不复述。
+
+## 二、目录与命名（团队增量）
+
+- **目录**：skill 放 `skills/<name>/`，含 `SKILL.md` + `references/`；共享代码与契约放 `skills/_shared/`。
+- **命名**：`and-<name>`（`and-` 为 AndOps 保留前缀）。
+- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。
+
+## 三、`SKILL.md` 结构（团队增量）
+
+- **frontmatter** [必须] 含：`name`、`version`、`description`；可含 `metadata.requires.bins`（运行依赖）。
+- **`description`** [必须] 为**面向搜索的摘要**：说清做什么 / 输入 / 输出，并含**反触发**（「不要用于 X / 走其它 skill」）。
+- **正文** [必须] 含章：执行入口、入参、安全红线、义务、停止纪律、标准驱动（指针引用 `references/`）、反触发、与共享模块协作边界。
+- **篇幅**：正文 [推荐] ≤500 行（标准）；超出时把细节拆入 `references/`。
+
+## 四、`references/` 与脚本（团队增量）
+
+- `references/` 承载**行为标准 / 契约**（本 skill 的规则正文）；引用 [推荐] 一层深。
+- **脚本 vs LLM 边界**：机械层（取数 / 格式化 / 校验）交脚本；推理层（判断 / 边缘情况）留 LLM 指令。
+
+## 五、采用声明与分发（团队增量 + 指针）
+
+- **采用声明**：skill 的 `openspec/specs/<s>/spec.md` [必须] 为**指针式**（规则见 `./norms/AGENTS-openspec.md`）。
+- **分发副本**：`.opencode/skills/<name>/` 由 `and update` 同步（机制见 `openspec/specs/andops-cli`）。
+
+## 六、归属与落点（团队增量）
+
+| 产物 | 落点 |
+|------|------|
+| 团队规范 | `./norms/AGENTS-*.md` |
+| skill 策略标准 | `skills/<s>/references/*-standards.md` |
+| 共享契约 | `skills/_shared/references/` |
+| 共享机制 | `skills/_shared/*.py` |
+| 编排 | `skills/<s>/SKILL.md` |
+| 项目声明 | `.opencode/andops.yaml` |
+| 项目实现 | `deploy/deploy.sh` |
+
+**最后更新**：2026-10-07
+**版本**：2.0
+**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）
+**参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

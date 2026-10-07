@@ -144,8 +144,8 @@ def test_detached_other_session_not_marked():
     assert obj["disposal"] == "solidify"
 
 
-def test_dirty_master_commit_despite_in_progress_change():
-    """脏 master + 存在 in-progress change -> 仍 master_commit=true（in-progress 不门控）。"""
+def test_dirty_master_owner_despite_in_progress_change():
+    """脏 master + 存在 in-progress change -> owner=and-admit（in-progress 不门控）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -157,12 +157,12 @@ def test_dirty_master_commit_despite_in_progress_change():
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
     assert obj["is_master"] is True
-    assert obj["master_commit"] is True
+    assert obj["owner"] == "and-admit"
     assert obj["disposal"] == "solidify"
 
 
-def test_dirty_master_commit_without_any_change():
-    """脏 master、无任何 change（历史滞留）-> 仍 master_commit=true（无锚点要求）。"""
+def test_dirty_master_owner_without_any_change():
+    """脏 master、无任何 change（历史滞留）-> owner=and-admit（无锚点要求）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -172,12 +172,12 @@ def test_dirty_master_commit_without_any_change():
     )
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
-    assert obj["master_commit"] is True
+    assert obj["owner"] == "and-admit"
     assert obj["disposal"] == "solidify"
 
 
-def test_clean_master_no_commit():
-    """干净 master -> 不自保护提交（master_commit=false, disposal=keep）。"""
+def test_clean_master_no_owner():
+    """干净 master -> 无归属标记（owner=None, disposal=keep）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -188,7 +188,7 @@ def test_clean_master_no_commit():
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
     assert obj["is_master"] is True
-    assert obj["master_commit"] is False
+    assert obj["owner"] is None
     assert obj["disposal"] == "keep"
 
 
