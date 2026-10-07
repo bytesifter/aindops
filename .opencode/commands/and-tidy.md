@@ -1,5 +1,5 @@
 ---
-description: 项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-qualify）→ 代码终端态清理（已合并+干净）→ 会话闲置回收。feature 态固化与当前会话游离态固化归 and-qualify，feature→master 合并与 master 收口提交与变更归档归 and-admit，本 skill 只做环境看管与其他/无会话游离态固化。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-qualify）、feature→master 合并 / 归档（走 and-admit）、worktree 创建（opencode 内置）、普通 git 操作。
+description: 项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-qualify）→ 清理审计 + 兜底（已合并 + 干净）→ 会话闲置回收。feature 态固化与当前会话游离态固化归 and-qualify，feature→master 合并与 master 收口提交与变更归档归 and-admit，本 skill 只做环境看管与其他/无会话游离态固化。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-qualify）、feature→master 合并 / 归档（走 and-admit）、worktree 创建（opencode 内置）、普通 git 操作。
 ---
 
 按 and-tidy skill 执行任务。
