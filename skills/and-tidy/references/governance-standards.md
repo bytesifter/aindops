@@ -31,13 +31,17 @@
 
 [禁止] 本 skill 对 **feature 态**（有 checkout 分支）或**当前会话所在的游离态**的 worktree 执行固化——两者固化均归 `and-qualify`。遇此类脏对象 [必须] 保留、报告（不删除、不落分支、不提交），报告显式给出「归 and-qualify 固化」指引。
 
-## 四、代码对象终端态清理
+## 四、清理审计与兜底（代码对象）
 
-[必须] 对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象执行清理：`git worktree remove <目录>` → `git branch -d <分支>`。git 状态足以判定代码终端态，[禁止] 因会话未闲置推迟代码对象清理。
+[必须] worktree / 分支的**删除**归 `and-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
+
+[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其 worktree 是否已注销、分支是否已删；发现**残留** → [必须] **兜底**执行 `git worktree remove <目录>` → `git branch -d <分支>`。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
 
-[必须] 清理代码对象时 [必须] **兜底**回收其**派生环境（namespace）**：经项目部署入口的 `clean` 类命令回收（seed = 被清理对象的分支）。**主回收在 `and-admit` 合并该分支时执行**（见其 `references/integration-standards.md`），本 skill 兜底防漏。集群操作与 seed / 命名空间约定见 `../../_shared/references/deploy-contract.md`。回收点与 worktree / 分支退役同点；未声明部署入口 → 跳过并记原因。
+[必须] 审计与兜底时 [必须] **兜底**回收其**派生环境（namespace）**：经**标准入口** `clean` 类命令回收（seed = 被清理对象的分支）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。集群操作与 ns / worktree / 分支归属见 `../../_shared/references/deploy-contract.md` §四；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
+
+[禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
 
 ## 五、会话闲置回收与未合并对象
 
@@ -90,6 +94,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-05
-**版本**：1.1
+**最后更新**：2026-10-07
+**版本**：1.2
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、./norms/AGENTS-docs.md（§1.8 四层分层）

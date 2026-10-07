@@ -1,7 +1,7 @@
 ---
 name: and-qualify
 version: 0.3.0
-description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经项目部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-admit）、环境看管与其他/无会话游离态固化（走 and-tidy）、普通 git 操作。"
+description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-admit）、环境看管与其他/无会话游离态固化（走 and-tidy）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
@@ -31,13 +31,13 @@ metadata:
 | `profile` | 验收档：`delivery` / `smoke` | `delivery` |
 | `layers` | 要跑的测试层 | 按 `./norms/AGENTS-test.md` §一（unit 必跑） |
 
-- 默认三级来源：**本次输入 > 项目声明（`.opencode/andops.yaml`）> skill 默认**。
+- 活跃环境取项目声明 `.opencode/andops.yaml` 的 `active`；其余参数默认来源：**本次输入 > skill 默认**。
 - `smoke` 只放宽「证据强度」（档位差异见 `references/verify-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为**非 master** 的当前会话 worktree；[禁止] 写 master。
-- 集群 / 部署变更 [必须] 经**项目声明的部署入口**（`.opencode/andops.yaml` 的 `deploy.entry`）；[禁止] 直连 `kubectl` / `helm` / 集群 API。
+- 集群 / 部署变更 [必须] 经**标准入口 `deploy/deploy.sh`**（识别与就绪判定见 `../_shared/references/deploy-contract.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] 自行 clone / init / 搬运源码 / 诊断环境。
 - 不可逆动作失败即停；[禁止] `--force`。
 - 只写**当前 worktree**；其他 / 无会话游离态固化归 `and-tidy`。
 
@@ -50,7 +50,7 @@ metadata:
 - **[义务]** 分支携带 change 的完成度已判（存在未完成 → 列出未完成任务交人判并留痕）。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
-- **[条件性义务]** 经项目入口部署分支到目标测试环境（seed = 分支名）；三态：不适用 / 执行 / 失败。
+- **[条件性义务]** 经标准入口部署到目标测试环境（git 级接口：`--env <active> --seed <当前分支>`）；[必须] 先 **ensure-ready**（探就绪读面 `check`；未就绪驱动入口 `init`）；未就绪处置见 deploy-contract §五（② 未就绪 → 提示 + 环境层测试记「未执行」，不阻断闭环）。
 - **[义务]** 按 `layers` 跑分层测试（`delivery` 全层 / `smoke` 关键路径）；报告落 `dev-notes/test-reports/<feature>/`。
 - **[义务]** 验证产物随分支提交。
 - **[义务]** 推送分支。

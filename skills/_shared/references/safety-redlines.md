@@ -10,7 +10,7 @@
 
 ## 二、集群 / 部署变更
 
-- [必须] 经**项目声明的部署入口**（`.opencode/andops.yaml` 的 `deploy.entry`）。
+- [必须] 经**标准入口 `deploy/deploy.sh`**（识别与就绪判定见 `./deploy-contract.md`）。
 - [禁止] 直连 `kubectl` / `helm` / 集群 API 执行变更动作。
 - 测试验证类只读访问（读状态 / 探针 / 日志）可直连，不受本约束。
 
@@ -23,6 +23,6 @@
 
 - `and-qualify` 不写 master；`and-admit` 不碰他人脏工作；`and-tidy` 不碰 feature 态、不做合并 / 归档。
 
-**最后更新**：2026-10-06
-**版本**：1.0
+**最后更新**：2026-10-07
+**版本**：1.1
 **相关文件**：`./deploy-contract.md`、`../../and-qualify/references/verify-standards.md`、`../../and-admit/references/integration-standards.md`、`../../and-tidy/references/governance-standards.md`

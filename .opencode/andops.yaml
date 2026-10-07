@@ -1,31 +1,9 @@
 # 项目声明面（AndOps）
 
-> 项目对 skill 的声明：**部署入口 / 环境 seed / 测试命令 / skill 参数**。
-> 消费方为收口与看管三件套（`and-qualify` / `and-admit` / `and-tidy`）；skill 以指针引用本文件，本文件是**项目声明面的唯一权威**。
-> 本文件由项目维护；缺项时 skill 按"未声明"处理（记原因 / 停下报告，不臆断）。
+> 项目对收口 / 看管三件套（`and-qualify` / `and-admit` / `and-tidy`）的**唯一声明**：活跃测试节点。
+> 其余能力由 skill **识别标准入口** `deploy/deploy.sh` 获得（动词经 `--help` 识别；就绪读面 `check --json`）；
+> 契约见 skill 内置 `skills/_shared/references/deploy-contract.md`。
+> 本文件由项目维护；缺项时 skill 按"未声明"处理（提示 / 记原因，不臆断）。
 
-deploy:
-  # 项目声明的部署入口：skill 传 <env> <seed> 驱动；[禁止] skill 直连集群
-  entry: "<如 ./deploy.sh；或项目提供的部署编排命令>"
-  clean: "<如 ./deploy.sh clean；用于回收派生 namespace>"
-
-env:
-  # 部署 seed → namespace 约定：ns = <项目前缀>-<seed>；seed 默认取分支名（剥 feature/）
-  seed_source: "branch-name"
-  default_env: "dev"
-
-test:
-  # 测试命令；skill 按 profile 选择层
-  unit: "<unit 测试命令>"
-  integration: "<系统内测试命令>"
-  e2e: "<e2e 测试命令>"
-
-skills:
-  # skill 参数的项目级覆盖（本次输入 > 本文件 > skill 默认）
-  and-qualify:
-    profile: "delivery"     # delivery | smoke
-  and-admit:
-    profile: "delivery"
-  and-tidy:
-    idle_days: 2
-    profile: "apply"        # apply | report-only
+# 活跃测试节点名（标准入口 `--env` 的取值）
+active: "<环境名，如 dev>"
