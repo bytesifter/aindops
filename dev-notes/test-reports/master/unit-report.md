@@ -1,6 +1,6 @@
 # 单元测试报告（master 集成验证）
 
-- 时间：2026-10-07 11:34:42
+- 时间：2026-10-07 14:34:53
 - 应用：3381949a6a784e6d7ad92b28025c45963eec03d0
 - 执行入口：D:/code/andops（master）
 - 层级：单元测试（unit）
@@ -16,9 +16,18 @@ python -m pytest skills/_shared/tests skills/and-validate-article/tests -q
 
 | 目录 | 用例总数 | 通过 | 失败 | 耗时 | 退出码 |
 |------|---------|------|------|------|--------|
-| skills/_shared/tests + skills/and-validate-article/tests | 67 | 67 | 0 | 0.43s | 0 |
+| skills/_shared/tests + skills/and-validate-article/tests | 67 | 67 | 0 | 0.42s | 0 |
 
 覆盖：`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_ops_gate` / `worktree_branch_changes` 共享引擎；`and-validate-article` 缓存与引擎。
+
+## 契约一致性校验（确定性，本轮合并变更新增）
+
+| 脚本 | 结果 |
+|------|------|
+| `check_no_action_verbs.py` | 通过（共享契约动作动词 0 命中） |
+| `check_no_loose_defaults.py` | 通过（默认常量散落 0 命中，扫 27 文件） |
+| `check_declaration_keys.py` | 通过（声明面空头键 0 缺失） |
+| `check_skill_copy_sync.py` | 通过（`skills/` 与 `.opencode/skills/` 副本 0 不一致） |
 
 ## 结论
 

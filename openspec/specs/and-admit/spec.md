@@ -48,20 +48,6 @@
 - **WHEN** 合并门禁判定未通过（如测试报告缺失 / 有失败）
 - **THEN** skill SHALL NOT 合并，并记录未合并原因
 
-### Requirement: master 收口提交（M 链）
-
-`and-admit` SHALL 在 feature→master 合并与 change 归档完成后，对 master 工作区执行收口提交（M 链）：master 工作区存在未提交改动且项目级无 in-progress change（存在 complete/archived change 锚点）时，SHALL 提交 master 工作区并推送 master。
-
-#### Scenario: 归档后 master 收口
-
-- **WHEN** 合并与归档完成、master 工作区有未提交改动、且项目无 in-progress change
-- **THEN** skill SHALL 提交 master 工作区并推送 master
-
-#### Scenario: 有 in-progress change 不收口
-
-- **WHEN** 项目存在 in-progress change（迭代在飞）
-- **THEN** skill SHALL NOT 提交 master 主干，并记录不收口原因
-
 ### Requirement: 合并后归档
 
 `and-admit` SHALL 在 feature 分支合并进 master 后执行 change 归档（openspec 归档流程）；合并未完成 SHALL NOT 归档。
@@ -75,3 +61,22 @@
 
 - **WHEN** feature 分支尚未合并进 master
 - **THEN** skill SHALL NOT 归档该 change
+
+### Requirement: master 收口提交（本次产物限定）
+
+`and-admit` SHALL 在 feature→master 合并与 change 归档完成后，对 master 工作区执行收口提交（M 链）。master 工作区脏的处置动作唯一归 `and-admit`：[必须] 收口提交范围限定**本次运行产物**（归档产物 + 集成报告），[禁止] 以 `git add -A` 扫描全工作区；出现超出本次产物的改动（master 历史滞留 / 他人改动）→ SHALL 停下报告、[禁止] 擅自纳入。收口 SHALL NOT 以 change 的 in-progress 状态门控；HEAD 领先 origin/master 时 SHALL 推送 master。
+
+#### Scenario: 归档后按本次产物收口
+
+- **WHEN** 合并与归档完成且 master 工作区的改动仅限本次运行产物
+- **THEN** skill SHALL 提交本次运行产物，并在 HEAD 领先 origin/master 时推送 master
+
+#### Scenario: 超出本次产物停下
+
+- **WHEN** master 工作区含非本次运行产物的改动（历史滞留 / 他人改动）
+- **THEN** skill SHALL 停下报告该改动，SHALL NOT 将其纳入本次收口
+
+#### Scenario: in-progress change 不阻断收口
+
+- **WHEN** master 上存在 in-progress change
+- **THEN** skill SHALL NOT 因该状态阻断收口
