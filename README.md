@@ -1,6 +1,6 @@
-# AndOps — AI Native for DevOps
+# AndOps — AI 原生产研工具
 
-本仓库统一托管团队使用的 `AGENTS*.md` 规范文件与配套技能（`skills/`）及自举安装器（`cli/`），供所有项目拉取和引用。AndOps = AI Native for DevOps（A·N·D）。
+本仓库统一托管团队使用的 `AGENTS*.md` 规范文件与配套技能（`skills/`）及自举安装器（`cli/`），供所有项目拉取和引用。AndOps = AI Native Dev（A·N·D，AI 原生产研工具）。
 
 ## 仓库内容
 
@@ -9,7 +9,7 @@
 - `skills/` — 配套审计/校验技能（and-norm-audit、and-validate-article 等）
 - `cli/` — AndOps 自举安装器（`and init` / `and update`，npm 包 `@andops/cli`）
 - `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）
-- `docs/` — 团队愿景与流程文档（`process-vision.md` 产研流程愿景、`ops-skills-manual.md` 运维三件套操作手册）
+- `docs/` — 团队愿景与流程文档（`process-vision.md` 产研流程愿景、`ops-skills-manual.md` 收口与看管 skill 操作手册）
 
 ## 快速开始（把 AndOps 部署到你的项目）
 

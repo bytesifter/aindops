@@ -40,10 +40,10 @@
 - **会话活跃判定**：`session_active(session)` = time_updated 距今 < `session_idle_days`（毫秒>10^12 自动转秒）；缺失/异常时间戳视为过期
 - **孤儿分支**（无 change）：已合并 → 代码终端态 cleanup；未合并 → keep/recycle + pending_merge
 - **游离态**：视为 feature 前置状态（落分支核心动作）；有提交未入主干 → solidify（落分支保提交）
-- **change 归档判定**（第四类对象，`archives` 字段，供 `and-integrate` 归档执行）：
+- **change 归档判定**（第四类对象，`archives` 字段，供 `and-admit` 归档执行）：
   - 仅 `inventory.changes` 中 `status=complete` 的 change 进入归档判定；in-progress 等非 complete 不标
   - 关联分支（`correlations.change_to_branch` 的 branch）已合并 master（复用 `feature_branches[].merged_to_master`，缺失回退 git `merged_into_master`）或无关联分支 → `archive_ready: true`（可归档）
-  - 关联分支未合并 master → `archive_ready: false` + `pending_merge: true`（待合并门禁判定，门禁通过后由 `and-integrate` 合并，归档等待分支合入）
+  - 关联分支未合并 master → `archive_ready: false` + `pending_merge: true`（待合并门禁判定，门禁通过后由 `and-admit` 合并，归档等待分支合入）
   - 判定数据复用 inventory 已有字段，不新增数据源
 
 ## git 命令约束
@@ -53,7 +53,7 @@
 ## 输入输出
 
 - 输入：项目盘点 JSON（inventory 输出，含 `git_worktrees[].dirty/in_merge/is_master/merged_to_master`、`sessions[].time_updated`、`correlations.change_to_branch`）
-- `--idle-days`：会话闲置阈值（默认见项目 `agents-defaults.yaml` 的 `session_idle_days`；本模块不内嵌常量）
+- `--idle-days`：会话闲置阈值（默认见项目 `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days`；本模块不内嵌常量）
 
 ```
 {
@@ -74,7 +74,7 @@
       master_commit: bool          # master 工作区提交（solidify 且 is_master 时为 true，skill 走收口提交）
     }
   ],
-  archives: [                      # change 归档判定（第四类对象，供 `and-integrate`）
+  archives: [                      # change 归档判定（第四类对象，供 `and-admit`）
     {
       change: string,              # change 名
       status: "complete",          # 仅 complete 进入（in-progress 不标）

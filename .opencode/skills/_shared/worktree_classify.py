@@ -15,16 +15,16 @@
   - recycle:  未合并分支 + 会话过期/无会话 -> 回收沙箱+会话，保留分支（待合并/进行中）
   - keep:     执行入口自保护 / in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支
   - stuck:    合并冲突未解决（dirty + in_merge）
-  - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后由 `and-integrate` 执行 feature→master 合并）
+  - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后由 `and-admit` 执行 feature→master 合并）
 
 每个 worktree/会话对象含 `is_current_session`（是否当前会话所在，依据 `gate.current_session`），
-供 R7「游离态按会话切分」机械判定：当前会话游离态归 `and-verify`，非当前会话游离态归环境看管 skill。
+供 R7「游离态按会话切分」机械判定：当前会话游离态归 `and-qualify`，非当前会话游离态归环境看管 skill。
 
 判定依据与 spec「双信号驱动模型」「change 状态门控处置」「固化逻辑（无条件）」
 「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」及治理规范一致。
 
 git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir，游离 HEAD 祖先判定用 worktree 目录。
-`session_idle_days` 由 `--idle-days` 传入（默认见项目 `agents-defaults.yaml`，可覆盖），
+`session_idle_days` 由 `--idle-days` 传入（默认见项目 `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days`，可覆盖），
 本模块不内嵌常量（兜底默认 2 仅作参数缺失兜底）。
 
 用法:
@@ -106,7 +106,7 @@ def decide(inventory, idle_days=2):
     now_sec = int(time.time())
 
     # master 工作区提交判定不再依赖 change 状态门控（in-progress 不阻断、无锚点要求）：
-    # 工作区脏即收口提交（master 的未提交改动只来自 and-integrate 自身）。
+    # 工作区脏即收口提交（master 的未提交改动只来自 and-admit 自身）。
     session_by_dir = {}
     for s in sessions:
         d = s.get("directory", "")
@@ -345,7 +345,7 @@ def decide(inventory, idle_days=2):
             obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
         objects.append(obj)
 
-    # ---- 4) change 归档判定（archive_ready，供 and-integrate 归档执行）----
+    # ---- 4) change 归档判定（archive_ready，供 and-admit 归档执行）----
     archive_list = []
     change_to_branch_map = {c.get("change"): c for c in correlations.get("change_to_branch", [])}
     for c in changes:
@@ -388,7 +388,7 @@ def main():
     ap.add_argument("--inventory", help="项目盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
     ap.add_argument("--idle-days", type=int, default=2,
-                    help="会话闲置阈值天数（兜底默认 2，正常由项目 agents-defaults.yaml 的 session_idle_days 提供）")
+                    help="会话闲置阈值天数（兜底默认 2，正常由项目 .opencode/andops.yaml 的 skills.and-tidy.idle_days 提供）")
     a = ap.parse_args()
 
     if a.inventory:

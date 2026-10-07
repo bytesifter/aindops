@@ -1,7 +1,7 @@
 {
   "name": "@andops/cli",
   "version": "0.1.0",
-  "description": "AndOps — AI Native for DevOps 自举安装器：部署 AGENTS.md 规范入口、and-* skill 命令与 skills 配置到目标环境",
+  "description": "AndOps — AI 原生产研工具 自举安装器：部署 AGENTS.md 规范入口、and-* skill 命令与 skills 配置到目标环境",
   "type": "module",
   "bin": {
     "and": "bin/and.js"

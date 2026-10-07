@@ -1,6 +1,6 @@
-# 集成收口报告模板（and-integrate）
+# 集成收口报告模板（and-admit）
 
-本模板是**集成收口报告结构的唯一权威**（`and-integrate` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
+本模板是**集成收口报告结构的唯一权威**（`and-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
 ```markdown
 # 集成收口报告 <时间戳>
@@ -8,6 +8,7 @@
 - 时间：<YYYY-mm-dd HH:MM:SS>
 - 应用：<projectID>
 - 执行入口：<master worktree 目录>
+- 档位（profile）：delivery / smoke
 - 集成标准版本：<references/integration-standards.md 版本>
 
 ## 合并门禁与合并
@@ -70,5 +71,5 @@
 
 ## 版本记录
 
-- 2026-10-04：初版（从 `and-local-governance` 的合并/归档/M 链报告小节拆出）
+- 2026-10-04：初版（从 `and-tidy` 的合并/归档/M 链报告小节拆出）
 - 2026-10-06：迁入 `_shared/templates/`（报告结构唯一权威），补「master 集成验证结果」小节

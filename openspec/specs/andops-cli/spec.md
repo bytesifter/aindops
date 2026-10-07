@@ -54,8 +54,8 @@ CLI SHALL 以 AndOps 仓库 `skills/` 目录为 skill 集合的**单一权威清
 
 #### Scenario: 生成并部署 command
 
-- **WHEN** CLI 部署某 skill（如 `and-dev-governance`）到目标项目
-- **THEN** SHALL 生成 `and-dev-governance.md` 到目标项目 `.opencode/commands/`，内容含描述与"加载对应 skill 执行"指令
+- **WHEN** CLI 部署某 skill（如 `and-tidy`）到目标项目
+- **THEN** SHALL 生成 `and-tidy.md` 到目标项目 `.opencode/commands/`，内容含描述与"加载对应 skill 执行"指令
 
 #### Scenario: command 已存在
 
@@ -191,8 +191,8 @@ CLI 的 skill 集合以 AndOps 仓库 `skills/` 目录为**单一权威**（该�
 
 #### Scenario: registry 生成现行 skill 命令
 
-- **WHEN** 执行 `and update` 且 AndOps 仓库 `skills/` 含 `and-dev-governance`
-- **THEN** 目标项目 `.opencode/commands/` SHALL 生成 `and-dev-governance.md` 命令文件
+- **WHEN** 执行 `and update` 且 AndOps 仓库 `skills/` 含 `and-tidy`
+- **THEN** 目标项目 `.opencode/commands/` SHALL 生成 `and-tidy.md` 命令文件
 
 #### Scenario: registry 不生成已退役 skill 命令
 

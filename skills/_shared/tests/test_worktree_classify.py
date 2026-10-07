@@ -108,7 +108,7 @@ def test_non_pending_objects_have_reasons_field():
 
 
 def test_detached_current_session_marked():
-    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-verify）。"""
+    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-qualify）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo/wt", "branch": "", "detached": True,

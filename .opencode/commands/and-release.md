@@ -1,5 +1,5 @@
 ---
-description: 【占位·未实现】发布能力（未来规划）。本 skill 尚未实现；被调用时[必须]立即停下并报告「and-release 尚未实现，属未来规划」，不执行任何动作。反触发：集成收口（走 and-integrate）、开发后验证（走 and-verify）、环境看管（走 and-dev-governance）。
+description: "【占位·未实现】发布能力（未来规划）。本 skill 尚未实现；被调用时[必须]立即停下并报告「and-release 尚未实现，属未来规划」，不执行任何动作。反触发：集成收口（走 and-admit）、开发后验证（走 and-qualify）、环境看管（走 and-tidy）。"
 ---
 
 按 and-release skill 执行任务。

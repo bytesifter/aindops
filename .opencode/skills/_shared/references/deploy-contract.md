@@ -1,10 +1,10 @@
 # 部署驱动契约（共享权威）
 
-本文件是 `and-*` 运维类 skill 驱动**集群 / 部署**操作的**单一权威**：定义「哪些动作必须经项目部署入口、哪些可直接访问」。`and-verify` / `and-integrate` / `and-dev-governance` 以指针引用本文件，不复述正文。
+本文件是 `and-*` 收口与看管 skill 驱动**集群 / 部署**操作的**单一权威**：定义「哪些动作必须经项目部署入口、哪些可直接访问」。`and-qualify` / `and-admit` / `and-tidy` 以指针引用本文件，不复述正文。
 
 ## 一、规则
 
-`[必须]` 运维**变更类**动作——**集群部署 / 应用部署 / 应用升级**——`[必须]` 经**项目声明的部署入口**（如项目提供的环境配置 + 部署编排命令）。
+`[必须]` 集群**变更类**动作——**集群部署 / 应用部署 / 应用升级**——`[必须]` 经**项目声明的部署入口**（`.opencode/andops.yaml` 的 `deploy.entry`）。
 
 `[禁止]` skill 直接**变更**集群（如直接调用 `kubectl` / `helm` / 集群 API 执行部署、升级、删除等变更操作）。
 
@@ -29,8 +29,8 @@
 
 `[必须]` 分支退役时 `[必须]` 回收其派生 namespace（`clean` 类入口，seed = 该分支）：
 
-- **主**：`and-integrate` 合并该分支时回收（分支生命终点）。
-- **兜底**：`and-dev-governance` 清理该分支 / 其 worktree 时回收（防漏）。
+- **主**：`and-admit` 合并该分支时回收（分支生命终点）。
+- **兜底**：`and-tidy` 清理该分支 / 其 worktree 时回收（防漏）。
 
 ## 五、无部署入口时
 
@@ -38,4 +38,4 @@
 
 **最后更新**：2026-10-05
 **版本**：1.0
-**相关文件**：../../and-verify/references/verify-standards.md（§五）、../../and-integrate/references/integration-standards.md（§九）、../../and-dev-governance/references/governance-standards.md（§四）
+**相关文件**：../../and-qualify/references/verify-standards.md（§五）、../../and-admit/references/integration-standards.md（§九）、../../and-tidy/references/governance-standards.md（§四）

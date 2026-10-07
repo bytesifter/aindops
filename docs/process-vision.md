@@ -1,4 +1,4 @@
-# AI-native DevOps 愿景
+# AI 原生产研愿景
 
 > 团队级愿景地图，回答"团队怎么用 AI 原生方式完成研发、交付与运维全链路"。与各项目的产品路线图（回答"产品要变成什么"）分开演进。
 > 本文件承载「AI-native 全流程环路」模型，分三段：**环路骨架（稳定）· 人机分工（成熟度双档）· 能力现状（事实）**。名词定义见 `./norms/AGENTS-glossary.md`。
@@ -12,7 +12,7 @@
 ## 二、两张地图
 
 - **产品路线图（项目级）**：各项目自持，回答"这个产品要变成什么"。
-- **AI-native DevOps 愿景（团队级，本文件）**：回答"团队怎么用 AI 原生方式完成任何项目的开发、交付与运维"。
+- **AI 原生产研愿景（团队级，本文件）**：回答"团队怎么用 AI 原生方式完成任何项目的开发、交付与运维"。
 
 两张地图分开演进；项目引用本愿景作为流程参照系，但不改写它。
 
@@ -82,8 +82,8 @@
 
 只记录**真实现状**；未核实项标「未验证」。
 
-- **已建（规范 + 执行 + 证据闭环）**：实现环节（`AGENTS-code` + `/opsx-apply`）；验证环节（`AGENTS-test` + `and-verify` 出报告 + `and-integrate` G3 门禁 + master 集成验证三层全跑）；运维三件套（`and-verify` / `and-integrate` / `and-dev-governance`）与集群操作契约（`skills/_shared/references/deploy-contract.md`）。
-- **半建**：需求 / 方案环节有落点（`dev-notes/requirements`、`proposals`、`test-plans`）但无生产者规范 + skill；发布能力有**占位桩** `and-release`（未实现）；环境生命周期含派生 ns 回收（`and-integrate` 合并主回收 + `and-dev-governance` 兜底）。
+- **已建（规范 + 执行 + 证据闭环）**：实现环节（`AGENTS-code` + `/opsx-apply`）；验证环节（`AGENTS-test` + `and-qualify` 出报告 + `and-admit` G3 门禁 + master 集成验证三层全跑）；收口与看管（`and-qualify` / `and-admit` / `and-tidy`）与集群操作契约（`skills/_shared/references/deploy-contract.md`）。
+- **半建**：需求 / 方案环节有落点（`dev-notes/requirements`、`proposals`、`test-plans`）但无生产者规范 + skill；发布能力有**占位桩** `and-release`（未实现）；环境生命周期含派生 ns 回收（`and-admit` 合并主回收 + `and-tidy` 兜底）。
 - **未建**：交付 / 部署 / 发布的**完整**规范 + 执行 + 证据闭环（`and-release` 未实现；生产侧运维未建）。
 - **整体档位（未验证）**：据团队实践观察，端到端软件任务大多处于"人监督的辅助 / 条件自动化"（对应 L2-L3），接近"运行域内全自主"（L4）的只有定义清晰的窄切片；该判断为团队自评，未做外部基准。
 - **运营**：作为规划态，暂无内容（正常）。

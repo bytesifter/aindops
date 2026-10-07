@@ -4,7 +4,7 @@ schema: spec-driven
 context: |
   # 目录结构
   norms/    团队规范体系（AGENTS-*.md + agents-defaults.yaml）
-  skills/   技能定义（and-* 审计与运维 skill）
+  skills/   技能定义（and-* 审计与收口看管 skill）
   cli/      AndOps CLI 工具（TypeScript）
   docs/     团队级文档（process-vision.md 等）
   articles/ 技术文章产物

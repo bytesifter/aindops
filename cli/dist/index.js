@@ -5,7 +5,7 @@ import { promises as fs } from "node:fs";
 import { deploy, assertTarget } from "./opencode.js";
 const ANDOPS_REPO_ENV = "ANDOPS_REPO";
 function usage() {
-    return `AndOps — AI Native for DevOps 自举安装器
+    return `AndOps — AI 原生产研工具 自举安装器
 
 用法:
   and init [--target opencode] [--repo <path>] [--yes]

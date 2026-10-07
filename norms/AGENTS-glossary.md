@@ -27,10 +27,10 @@
 | 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/process-vision.md` §四 |
 | 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/process-vision.md` §四 |
 | 证据 | 概念 | 每个环节的可审产出 | `./docs/process-vision.md` §三 |
-| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-integrate/references/integration-standards.md` §三 |
+| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §三 |
 | change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
-| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-dev-governance/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
-| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-integrate/references/integration-standards.md` §五 |
+| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
+| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/process-vision.md` §七 |
 
 ## 三、分层 ≠ 链（关键区分）

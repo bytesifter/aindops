@@ -6,7 +6,7 @@
   - **diff 派生**：分支相对 `--base` 的 diff 命中的 `openspec/changes/<name>/`（排除 `archive/`）
 合并去重后，附各 change 当前状态（`openspec list --json`）。
 
-供 `and-verify` 前置门禁消费（判定「分支携带的 changes 是否全部 complete」），
+供 `and-qualify` 前置门禁消费（判定「分支携带的 changes 是否全部 complete」），
 与 `worktree_inventory.py` 的关联口径一致（命名匹配 ∪ diff 派生）。
 
 用法:

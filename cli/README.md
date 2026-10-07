@@ -1,6 +1,6 @@
 # @andops/cli — AndOps 自举安装器
 
-AndOps（AI Native for DevOps）的安装器：一键把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的 `.opencode/`，随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
+AndOps（AI 原生产研工具）的安装器：一键把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的 `.opencode/`，随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
 
 ## 安装
 
