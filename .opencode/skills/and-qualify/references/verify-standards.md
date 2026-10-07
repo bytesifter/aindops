@@ -26,10 +26,11 @@
 1. 固化      游离态先 git switch -c feature/<change> 落分支；再 git -C <当前 worktree> add -A && commit（提交本次代码修改；message 主题化）
 2. 同步主干  git -C <当前 worktree> merge master --no-edit
 3. 冲突解决  见 §四
-4. 部署      ensure-ready 后驱动标准入口（见 §五）：以 seed=当前分支 构建并部署到目标环境
-5. 测试      按分层执行（unit 本地 / integration+e2e 环境；见 §六）
-6. 报告      产出分层测试报告（见 §六）
-7. 提交并推送 先提交验证产物（冲突解决结果 + 分层测试报告），再 git -C <当前 worktree> push -u origin <当前分支>
+4. 推送      git -C <当前 worktree> push -u origin <当前分支>（使目标机可 fetch；先推后拉）
+5. 供给+部署 ensure-ready（探 `check --json`，见 §五）后驱动入口 `provision`（seed=当前分支）→ 构建 → 部署
+6. 测试      单元在本地跑；系统内 / 端到端经驱动入口动词（见 §六）
+7. 报告      产出分层测试报告（见 §六）
+8. 提交并推送 提交验证产物（冲突解决结果 + 分层测试报告）→ 再次 git -C <当前 worktree> push
 ```
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
@@ -59,15 +60,15 @@
 
 ## 五、部署驱动（git 级接口 + ensure-ready）
 
-[必须] 集群变更类操作（集群部署 / 应用部署 / 应用升级）[必须] 经**标准入口 `deploy/deploy.sh`**（固定路径；动词经 `--help` 识别；就绪动词 `check --json`）；测试验证类访问（读状态 / 探针 / 日志）可直连。识别 / 就绪 / seed / 命名空间 / 未就绪三态的**单一权威**见 `../../_shared/references/deploy-contract.md`，本文件不复述。
+[必须] 目标域写操作（供给 / 部署 / 升级 / 回收）[必须] 经**标准入口 `deploy/deploy.sh`**；测试验证类只读访问（读状态 / 探针 / 日志）可直连。入口约定、必须动词、就绪 / 清单两读面、就绪三态的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
-[必须] 接口是 **git 级**：部署时只传 `--env <活跃环境> --seed <当前分支>`；「以该 ref 构建并部署」归入口；[禁止] skill 自行 clone / init / 搬运源码 / 诊断环境。
+[必须] 接口是 **git 级**：只传 `--env <活跃环境> --seed <当前分支>`；「以该 ref 建目标机工作树、构建并部署」全归入口；[禁止] skill 直接操作目标机 git / 文件 / 容器。
 
-[必须] 部署前 [必须] 派生**部署 seed = 当前分支名（剥 `feature/`）**（`git -C <当前 worktree> branch --show-current`），随标准入口驱动一并传入。
+[必须] **ensure-ready**：[必须] 驱动前先探入口就绪读面（`check --env <活跃环境> --json`，含 `credentials-missing` reason）；未就绪 → 驱动入口初始化；仍不就绪 / 入口不会自举 → 记「未就绪」并提示（不阻断闭环，见 §七）。
 
-[必须] **ensure-ready**：[必须] 驱动部署前先探入口就绪读面（`check --env <活跃环境> --json`）；未就绪 → 驱动入口 `init`；仍不就绪 / 入口不会自举 → 记「未就绪」并提示（不阻断闭环，见 §七）。
+[必须] 驱动入口**供给** `provision`（`--env <活跃环境> --seed <当前分支>`）后再构建 / 部署；seed 原样传、变换归入口（见 `./norms/AGENTS-deploy.md` §四）。
 
-[必须] 标准入口缺失 / 未声明活跃环境（deploy-contract §五 ①）→ 有运行时产物 → 阻塞（停下报告 + 提示）；无运行时产物 → 不适用（记「未执行」，继续）。无运行时（缺 bash / ssh，deploy-contract §五 ③）→ 记账 + 提示换机。
+[必须] 标准入口缺失 / 未声明活跃环境（`./norms/AGENTS-deploy.md` §七 ①）→ 有运行时产物 → 阻塞（停下报告 + 提示）；无运行时产物 → 不适用（记「未执行」，继续）。无运行时（缺 bash / ssh，`./norms/AGENTS-deploy.md` §七 ③）→ 记账 + 提示换机。
 
 ## 六、分层测试与报告体例
 
@@ -95,8 +96,8 @@
 
 **记账 + 继续（不阻断闭环，落报告对应区）**：
 - 部署失败 / 标准入口缺失（有运行时产物）→ 记「部署失败」，后续环境层测试记「未执行」
-- 未就绪（deploy-contract §五 ②）→ 记「未就绪」+ 提示，环境层测试记「未执行」，不判目标塌
-- 无运行时（deploy-contract §五 ③）→ 记「未执行」+ 提示换机
+- 未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层测试记「未执行」，不判目标塌
+- 无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 记「未执行」+ 提示换机
 - 部署「不适用」（无运行时产物）→ 记「未执行」
 - 某层测试失败 / 未执行 → 报告记录
 - commit 无改动 → 跳过
@@ -115,5 +116,5 @@
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
 **最后更新**：2026-10-07
-**版本**：1.2
-**相关文件**：../SKILL.md（执行步骤）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）
+**版本**：1.3
+**相关文件**：../SKILL.md（执行步骤）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）

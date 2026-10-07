@@ -39,7 +39,7 @@
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
 
-[必须] 审计与兜底时 [必须] **兜底**回收其**派生环境（namespace）**：经**标准入口** `clean` 类命令回收（seed = 被清理对象的分支）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。集群操作与 ns / worktree / 分支归属见 `../../_shared/references/deploy-contract.md` §四；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
+[必须] 审计与兜底时 [必须] **兜底**回收 **seed 三派生对象（目标机工作树 + ns + 镜像 tag）**：经**标准入口** `recycle --seed <分支>`（幂等）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 已供给对象的枚举经入口**清单读面**（`--json`），[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §六、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
 
 [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
 
@@ -95,5 +95,5 @@
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
 **最后更新**：2026-10-07
-**版本**：1.2
-**相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、./norms/AGENTS-docs.md（§1.8 四层分层）
+**版本**：1.3
+**相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）
