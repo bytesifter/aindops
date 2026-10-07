@@ -42,11 +42,17 @@ async function confirm(question, yes) {
         });
     });
 }
-/** 递归拷贝目录（副本非符号链接） */
+/** 生成物排除判据：`__pycache__` 目录与 `*.pyc` 文件不纳入拷贝与比对 */
+function isIgnoredEntry(name) {
+    return name === "__pycache__" || name.endsWith(".pyc");
+}
+/** 递归拷贝目录（副本非符号链接；跳过生成物） */
 async function copyDir(src, dst) {
     await fs.mkdir(dst, { recursive: true });
     const entries = await fs.readdir(src, { withFileTypes: true });
     for (const entry of entries) {
+        if (isIgnoredEntry(entry.name))
+            continue;
         const srcPath = path.join(src, entry.name);
         const dstPath = path.join(dst, entry.name);
         if (entry.isDirectory()) {
@@ -55,6 +61,57 @@ async function copyDir(src, dst) {
         else {
             await fs.copyFile(srcPath, dstPath);
         }
+    }
+}
+/** 递归收集目录下相对文件路径（跳过生成物），供受管子树比对 */
+async function listRelFiles(root) {
+    const out = new Set();
+    async function walk(cur, rel) {
+        let entries;
+        try {
+            entries = await fs.readdir(cur, { withFileTypes: true });
+        }
+        catch {
+            return;
+        }
+        for (const entry of entries) {
+            if (isIgnoredEntry(entry.name))
+                continue;
+            const relPath = rel ? `${rel}/${entry.name}` : entry.name;
+            if (entry.isDirectory()) {
+                await walk(path.join(cur, entry.name), relPath);
+            }
+            else if (entry.isFile()) {
+                out.add(relPath);
+            }
+        }
+    }
+    await walk(root, "");
+    return out;
+}
+/** 自底向上清理空目录（仅删真正空目录），用于回收删除文件后留下的空壳 */
+async function removeEmptyDirs(root) {
+    let entries;
+    try {
+        entries = await fs.readdir(root, { withFileTypes: true });
+    }
+    catch {
+        return;
+    }
+    for (const entry of entries) {
+        if (entry.isDirectory()) {
+            await removeEmptyDirs(path.join(root, entry.name));
+        }
+    }
+    let remaining;
+    try {
+        remaining = await fs.readdir(root);
+    }
+    catch {
+        return;
+    }
+    if (remaining.length === 0) {
+        await fs.rmdir(root).catch(() => undefined);
     }
 }
 /** 是否 AndOps 源仓库：目标目录 == 仓库根 */
@@ -194,10 +251,6 @@ async function pruneStale(opts) {
         return ["prune：仓库 skills/ 目录不可访问，跳过"];
     }
     const sourceSet = new Set(skillIds);
-    const sourceHasShared = await fs
-        .access(path.join(opts.repoRoot, "skills", "_shared"))
-        .then(() => true)
-        .catch(() => false);
     const stale = [];
     // commands：目标 and-*.md，id 不在源清单
     const cmdsDir = projectCommandsDir(opts.targetDir);
@@ -215,18 +268,34 @@ async function pruneStale(opts) {
     catch {
         // commands 目录不存在则无可清理
     }
-    // skills：目标 and-*/ 目录不在源清单；_shared/ 源无则删
+    // skills：受管子树（and-*/ 与 _shared/）内递归比对，目标侧独有的文件即 stale；
+    // 源侧不存在该顶层名则整棵子树 stale。命名空间外的兄弟目录（openspec-*/用户自建）一律不碰。
+    const srcSkillsDir = path.join(opts.repoRoot, "skills");
     const skillsDir = projectSkillsDir(opts.targetDir);
+    const managedSubtrees = [];
     try {
         const skillDirs = (await fs.readdir(skillsDir, { withFileTypes: true }))
             .filter((e) => e.isDirectory())
             .map((e) => e.name);
         for (const name of skillDirs) {
-            if (name.startsWith("and-") && !sourceSet.has(name)) {
-                stale.push({ kind: "skill", label: `skill ${name}/`, fullPath: path.join(skillsDir, name) });
+            const managed = name.startsWith("and-") || name === "_shared";
+            if (!managed)
+                continue; // 命名空间外不碰
+            const dstSub = path.join(skillsDir, name);
+            const srcSub = path.join(srcSkillsDir, name);
+            if (!(await pathExists(srcSub))) {
+                // 源侧无该顶层名 → 整棵子树 stale（沿用旧语义，含 _shared）
+                const label = name === "_shared" ? "共享模块 _shared/" : `skill ${name}/`;
+                stale.push({ kind: name === "_shared" ? "shared" : "skill", label, fullPath: dstSub });
+                continue;
             }
-            else if (name === "_shared" && !sourceHasShared) {
-                stale.push({ kind: "shared", label: `共享模块 _shared/`, fullPath: path.join(skillsDir, name) });
+            managedSubtrees.push({ dst: dstSub });
+            const srcFiles = await listRelFiles(srcSub);
+            const dstFiles = await listRelFiles(dstSub);
+            for (const rel of dstFiles) {
+                if (!srcFiles.has(rel)) {
+                    stale.push({ kind: "file", label: `${name}/${rel}`, fullPath: path.join(dstSub, rel) });
+                }
             }
         }
     }
@@ -245,6 +314,10 @@ async function pruneStale(opts) {
     for (const item of stale) {
         await fs.rm(item.fullPath, { recursive: true, force: true });
         results.push(`prune：已清理 ${item.label}`);
+    }
+    // 删除文件后回收受管子树内的空壳目录
+    for (const sub of managedSubtrees) {
+        await removeEmptyDirs(sub.dst);
     }
     return results;
 }
