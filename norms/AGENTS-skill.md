@@ -38,6 +38,7 @@
 | 产物 | 落点 |
 |------|------|
 | 团队规范 | `./norms/AGENTS-*.md` |
+| 项目接口规范（跨项目标准，如部署） | `./norms/AGENTS-*.md`（如 `./norms/AGENTS-deploy.md`） |
 | skill 策略标准 | `skills/<s>/references/*-standards.md` |
 | 共享契约 | `skills/_shared/references/` |
 | 共享机制 | `skills/_shared/*.py` |
@@ -46,6 +47,6 @@
 | 项目实现 | `deploy/deploy.sh` |
 
 **最后更新**：2026-10-07
-**版本**：2.0
+**版本**：2.1
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

@@ -10,8 +10,8 @@
 
 ## 二、集群 / 部署变更
 
-- [必须] 经**标准入口 `deploy/deploy.sh`**（识别与就绪判定见 `./deploy-contract.md`）。
-- [禁止] 直连 `kubectl` / `helm` / 集群 API 执行变更动作。
+- `[必须]` 集群 / 部署变更与**目标域写操作**（供给 · 目标机工作树 · 环境初始化 · 部署 · 回收）经**标准入口 `deploy/deploy.sh`**；接口、动词与就绪判定的**单一权威**见 `./norms/AGENTS-deploy.md`，本节不复述其正文。
+- `[禁止]` 直连 `kubectl` / `helm` / 集群 API 执行变更动作；`[禁止]` skill 直接操作**目标机** git / 文件 / 容器。
 - 测试验证类只读访问（读状态 / 探针 / 日志）可直连，不受本约束。
 
 ## 三、不可逆动作
@@ -24,5 +24,5 @@
 - `and-qualify` 不写 master；`and-admit` 不碰他人脏工作；`and-tidy` 不碰 feature 态、不做合并 / 归档。
 
 **最后更新**：2026-10-07
-**版本**：1.1
-**相关文件**：`./deploy-contract.md`、`../../and-qualify/references/verify-standards.md`、`../../and-admit/references/integration-standards.md`、`../../and-tidy/references/governance-standards.md`
+**版本**：1.2
+**相关文件**：`./norms/AGENTS-deploy.md`、`../../and-qualify/references/verify-standards.md`、`../../and-admit/references/integration-standards.md`、`../../and-tidy/references/governance-standards.md`
