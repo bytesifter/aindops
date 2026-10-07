@@ -1,7 +1,7 @@
 ---
 name: and-tidy
 version: 0.8.0
-description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-qualify）→ 代码终端态清理（已合并+干净）→ 会话闲置回收。feature 态固化与当前会话游离态固化归 and-qualify，feature→master 合并与 master 收口提交与变更归档归 and-admit，本 skill 只做环境看管与其他/无会话游离态固化。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-qualify）、feature→master 合并 / 归档（走 and-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
+description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-qualify）→ 清理审计 + 兜底（已合并 + 干净）→ 会话闲置回收。feature 态固化与当前会话游离态固化归 and-qualify，feature→master 合并与 master 收口提交与变更归档归 and-admit，本 skill 只做环境看管与其他/无会话游离态固化。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-qualify）、feature→master 合并 / 归档（走 and-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -9,7 +9,7 @@ metadata:
 
 # and-tidy 环境收敛（执行入口=master · 游离态固化 · 双信号驱动）
 
-本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 代码终端态清理 → 会话闲置回收），最后向同一报告补落结果节。
+本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计 + 兜底 → 会话闲置回收），最后向同一报告补落结果节。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部 worktree / 分支 / 会话（含游离态，`git -C <目录>` 定向）。
 
@@ -32,7 +32,7 @@ metadata:
 | `idle_days` | 会话闲置阈值（天） | `2` |
 | `recycle_scope` | 回收范围（会话 / 沙箱 / 分支） | 见 `references/governance-standards.md` |
 
-- 默认三级来源：**本次输入 > 项目声明（`.opencode/andops.yaml`）> skill 默认**。
+- 活跃环境取项目声明 `.opencode/andops.yaml` 的 `active`；skill 参数默认来源：**本次输入 > 项目声明（可选覆盖）> skill 默认**。
 - `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -41,7 +41,7 @@ metadata:
 - 只固化**其他 / 无会话**的游离态；[禁止] 对 feature 态固化（归 `and-qualify`）；当前会话游离态归 `and-qualify`。
 - 会话删除不可逆：回收前 [必须] 保证其代码工作已入 git（纯会话回收豁免）。
 - [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停。
-- 环境 ns 回收经**项目声明的部署入口**（`.opencode/andops.yaml` 的 `deploy.entry`）。
+- 环境 ns 回收 / 清理核查经**标准入口 `deploy/deploy.sh`**（识别与就绪判定见 `../_shared/references/deploy-contract.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API。
 
 （共享块见 `../_shared/references/safety-redlines.md`。）
 
@@ -50,7 +50,7 @@ metadata:
 - **[门禁]** 执行入口 = master worktree。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
-- **[义务]** 代码终端态清理（已合并 + 干净）：worktree / branch / session + ns 兜底回收。
+- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-admit` 合并后应删的 worktree / 分支是否真删、派生 ns 是否回收；发现残留 → **兜底清理**。
 - **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
 - **[义务]** 结果节补落同一报告。
 
@@ -60,7 +60,7 @@ metadata:
 
 ## 标准驱动
 
-- 双信号模型、游离态固化、清理、回收、change 分支门控、报告要求 [必须] 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
+- 双信号模型、游离态固化、清理审计与兜底、回收、change 分支门控、报告要求 [必须] 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
 - 双信号模型机制（会话活跃计算、处置分类）指针引用 `../_shared/references/classify-contract.md`。
 
 ## 反触发

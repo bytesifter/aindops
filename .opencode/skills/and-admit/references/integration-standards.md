@@ -43,7 +43,9 @@
 
 ## 四、feature→master 合并
 
-[必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。[必须] 合并后回收该分支派生 ns（`<项目部署入口> clean <env> <分支>`；集群操作与 ns 约定见 `../../_shared/references/deploy-contract.md`）。
+[必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
+
+[必须] 合并后回收获分支派生对象（分支生命终点）：经**标准入口**回收派生 ns（`deploy/deploy.sh clean --env <活跃环境> --seed <分支> --yes`），并删除该 feature 的 **worktree（`git worktree remove`）与分支（`git branch -d`）**。[必须] 删除后**核查**删除结果（worktree 已注销 / 分支已删 / ns 已回收）并记入收口报告；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。集群操作与 ns / worktree / 分支归属见 `../../_shared/references/deploy-contract.md` §四。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
 
@@ -76,7 +78,9 @@
 
 **记账 + 继续（不阻断收口，落报告对应区）**：
 - 合并门禁未过 → 不合并该对象，记原因
+- 清理核查残留 / 删除被拒 → 记原因，交 `and-tidy` 兜底（不 `--force` / `-D`）
 - `openspec archive` 报错 → 记「异常」，继续收口（不跳过检查强行归档）
+- 集成验证未就绪（deploy-contract §五 ②）→ 记「未就绪」+ 提示，环境层测试记「未执行」，不阻断收口
 - 集成验证失败 → 出报告，不阻断收口
 - 集成标准未覆盖某对象 → 记原因、跳过该对象
 
@@ -90,7 +94,7 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：经项目部署入口部署 master（seed=`master`）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。集群变更与 seed / 命名空间约定见 `../../_shared/references/deploy-contract.md`。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：经**标准入口**部署 master（git 级接口：`--env <活跃环境> --seed master`；[必须] 先 **ensure-ready**）并运行**完整测试**（unit + 系统内 + e2e，三层全跑）。标准入口 / 就绪 / 未就绪三态见 `../../_shared/references/deploy-contract.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
 
 [必须] **三层全跑、不因单分支轮次收窄**——集成测试是发现「多变更集成问题」的唯一手段；与 `and-qualify` 的重复部署 / 测试代价接受。
 
@@ -110,6 +114,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-06
-**版本**：1.3
+**最后更新**：2026-10-07
+**版本**：1.4
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）
