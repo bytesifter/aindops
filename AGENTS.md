@@ -51,7 +51,7 @@
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
 | **./norms/AGENTS-skill.md** | Skill 开发规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 开发 / 修改 `skills/` 下 skill 时 |
-| **./norms/AGENTS-deploy.md** | 开发/测试机部署接口规范（入口约定 / 必须动词与读面 / git 级身份与 seed / 目标机基线 / skill↔入口边界 / 就绪三态） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 skill 时 |
+| **./norms/AGENTS-deploy.md** | 开发/测试机部署接口规范（git 归 skill / runtime 归入口 · 入口目标机本地执行 · seed 派生 / 目录约定 / 就绪三态） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 skill 时 |
 
 > 收口与看管 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-admit/references/integration-standards.md`、验证标准见 `skills/and-qualify/references/verify-standards.md`（均随 skill 分发）。发布能力见 `skills/and-release/SKILL.md`（**占位 · 未实现**）。
 
@@ -122,5 +122,5 @@
 9. **规范与 spec 边界**（流程边界族）：规范内容（`AGENTS-*.md`）是文档，其变更走 `skip_specs`，不建行为 spec；`openspec/specs` 只保留 skill 行为契约（如 `validate-article`、`*-audit`）。
 10. **引用化原则**（单一权威族）：[禁止]复述开源 / 官方标准正文，须引用权威源（附链接）+ 只收团队增量；工具已强制的规则不写进规范。
 
-**最后更新**：2026-10-07
-**版本**：4.6
+**最后更新**：2026-10-08
+**版本**：4.7

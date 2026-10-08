@@ -8,7 +8,7 @@
 
 - 归属：skill 内部参考文件（随 `and-tidy` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
-- 操作对象：项目全部 worktree / feature 分支 / 会话（含游离态，`git -C <目录>` 定向）
+- 操作对象：项目全部本地工作树 / feature 分支 / 会话（含游离态，`git -C <目录>` 定向）
 - 加载条件：执行 `and-tidy` 时加载
 - 边界：本文件只收环境看管约定；`openspec/specs/and-tidy` 仅保留采用声明与指针
 
@@ -33,13 +33,13 @@
 
 ## 四、清理审计与兜底（代码对象）
 
-[必须] worktree / 分支的**删除**归 `and-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
+[必须] **本地工作树 / 分支**的**删除**归 `and-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
 
-[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其 worktree 是否已注销、分支是否已删；发现**残留** → [必须] **兜底**执行 `git worktree remove <目录>` → `git branch -d <分支>`。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
+[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其**本地工作树**是否已注销、分支是否已删；发现**残留** → [必须] **兜底**执行 `git worktree remove <目录>` → `git branch -d <分支>`。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
 
-[必须] 审计与兜底时 [必须] **兜底**回收 **seed 三派生对象（目标机工作树 + ns + 镜像 tag）**：经**标准入口** `recycle --seed <分支>`（幂等）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 已供给对象的枚举经入口**清单读面**（`--json`），[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §六、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
+[必须] 审计与兜底时 [必须] **兜底**回收 **seed 三派生对象（目标机工作树 + ns + 镜像 tag）**，按操作类型分属两侧：**目标机工作树**归本 skill——经 ssh 直驱目标机 git `git worktree list` 求差得孤儿，执行 `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，拒绝即停）；**ns + 镜像 tag** 归**标准入口** `recycle --env <活跃环境> --seed <分支>`（幂等）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 目标机工作树路径为 `seed` 的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
 
 [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
 
@@ -67,7 +67,7 @@
 2. 治理标准未覆盖某对象 → 停下报告，[禁止] 自行臆断标准执行删除
 3. 调用者显式中断
 
-[必须] **环境回收（ns clean）失败 → 记原因，继续**（不阻断治理链）。
+[必须] **环境回收（入口 `recycle`）失败 → 记原因，继续**（不阻断治理链）。
 
 [禁止] 使用 `git branch -D`、`git worktree remove --force` 等强制手段绕过 git 拒绝。合并冲突与归档错误由 `and-admit` 处理，不在本 skill 范围。
 
@@ -94,6 +94,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-07
-**版本**：1.3
+**最后更新**：2026-10-08
+**版本**：1.4
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）
