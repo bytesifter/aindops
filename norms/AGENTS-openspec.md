@@ -26,6 +26,7 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 | tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | `./norms/AGENTS-test.md` §四.1 |
 | tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./norms/AGENTS-docs.md` §三 |
 | tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | `./norms/AGENTS-test.md` §四.1 |
+| tasks.md 创建后 | tasks.md 无收口/归档指派任务（只装迭代任务） | `./norms/AGENTS-test.md` §四.1 |
 | tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/AGENTS-openspec.md` §4.1 |
 | tasks.md 创建后 | 上游引用完整性（愿景/架构/技术方案，缺层显式标注） | `./norms/AGENTS-project.md` §6.3 |
 
@@ -43,7 +44,7 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 |----------|------|------|
 | 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/AGENTS-openspec.md` §六 |
 
-> 归档动作前，原 5 项前置检查中的 4 项质量判据（三类任务均已勾选完成 / 文档差异验证或豁免 / `config.yaml` 目录结构一致 / `config.yaml` 协议与技术栈一致）已**前移至合并门禁**（`and-admit` 合并门禁，读取 feature 侧产物，见 `skills/and-admit/references/integration-standards.md` §三）；归档动作保留「master 分支」位置约束，openspec 工具原生 validate 作第二道防线。
+> 归档动作保留「master 分支」位置约束；openspec 工具原生 `validate` 作第二道防线。
 
 ## 四、项目配置要求与模板
 
@@ -95,7 +96,7 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 
 - [必须] 归档（含 spec 合并进主 spec）在 **master 分支**上执行
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
-- [必须] 归档动作在 feature 分支合并进 master **之后**执行（`and-admit` 合并门禁通过后自动合并，归档随合并后执行）；合并门禁未过 → 不归档，未合并原因记集成收口报告
+- [必须] 归档动作在 feature 分支合并进 master **之后**执行；未合并 → 不归档
 
 **最后更新**：2026-10-04
 **版本**：2.10
