@@ -51,7 +51,7 @@
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
 | **./norms/AGENTS-skill.md** | Skill 开发规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 开发 / 修改 `skills/` 下 skill 时 |
-| **./norms/AGENTS-deploy.md** | 开发/测试机部署接口规范（入口约定 / 必须动词与读面 / git 级身份与 seed / 目标机基线 / skill↔入口边界 / 就绪三态） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 skill 时 |
+| **./norms/AGENTS-deploy.md** | 开发/测试机部署接口规范（入口约定 / 必须动词与读面 / git 级身份与分支 / 目标机基线 / skill↔入口边界 / 就绪三态） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 skill 时 |
 
 > 收口与看管 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-admit/references/integration-standards.md`、验证标准见 `skills/and-qualify/references/verify-standards.md`（均随 skill 分发）。发布能力见 `skills/and-release/SKILL.md`（**占位 · 未实现**）。
 

@@ -30,9 +30,9 @@
 | 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §三 |
 | change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
-| 部署接口规范 | 概念 | 开发/测试机部署的能力契约（入口动词 / 读面 / seed 派生） | `./norms/AGENTS-deploy.md` §二、§三 |
+| 部署接口规范 | 概念 | 开发/测试机部署的能力契约（入口动词 / 读面 / 分支派生） | `./norms/AGENTS-deploy.md` §二、§三 |
 | 目标机工作树 | 实体 | 目标机上由入口供给的 git worktree（≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §三、§四 |
-| seed 派生三对象 | 概念 | 目标机工作树 / 命名空间 / 镜像 tag | `./norms/AGENTS-deploy.md` §三、§四 |
+| 分支派生对象 | 概念 | 目标机工作树 / 命名空间 / 镜像 tag | `./norms/AGENTS-deploy.md` §三、§四 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/process-vision.md` §七 |
 

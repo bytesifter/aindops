@@ -50,7 +50,7 @@ metadata:
 - **[义务]** 分支携带 change 的完成度已判（存在未完成 → 列出未完成任务交人判并留痕）。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
-- **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再驱动入口**供给** `provision`（git 级接口：`--env <active> --seed <当前分支>`）与构建 / 部署；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层测试记「未执行」，不阻断闭环）。
+- **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再驱动入口**供给** `provision`（git 级接口：`--env <active> --branch <当前分支>`）与构建 / 部署；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层测试记「未执行」，不阻断闭环）。
 - **[义务]** 按 `layers` 分层测试：单元在本地跑；系统内 / 端到端经**驱动入口动词**（如 `check` / `smoke`）执行，不在 skill 内自跑环境测试；报告落 `dev-notes/test-reports/<feature>/`。
 - **[义务]** 验证产物随分支提交。
 - **[义务]** 推送分支。
