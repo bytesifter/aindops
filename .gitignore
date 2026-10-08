@@ -12,6 +12,10 @@ credentials*
 __pycache__/
 *.pyc
 
+# 机器配置明文（age 加密文件 `.secrets.env.age` 入库；明文密钥与 per-person 覆盖不入库）
+.opencode/machines/*.secrets.env
+.opencode/machines/*.local.env
+
 # 临时与日志
 temp/
 *.log

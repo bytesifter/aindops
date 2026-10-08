@@ -32,7 +32,7 @@
 
 ### D1 承载 = 公共层专属 skill（实现体）
 
-机器域能力落一个 `and-*` skill（暂定名 `and-machine`），**脚本随 skill 目录**（`SKILL.md` 薄 ≤500 行；脚本为 L3 文件）。该 skill **仅 andops 安装/使用**，其他项目不可用。这使机器域有唯一物理家，且不与 v2.0 的"git 归 skill / runtime 归入口"冲突——本 skill 承担的是**第三段：机器供给与回收**。
+机器域能力落一个 `and-*` skill（暂定名 `and-machine`），**脚本随 skill 目录**（`SKILL.md` 薄 ≤500 行；脚本为 L3 文件）。该 skill **仅 andops 安装/使用**，其他项目不可用。这使机器域有唯一物理家，且不与 v2.0 的"git 归 skill / runtime 归入口"冲突——本 skill 承担的是**第三段：机器供给与回收**。脚本**独立实现**（编写时**参考** `ops-tools/k8s` 与 `myagent/deploy/env-*`——二者仅为素材，非依赖，本 change 不处置它们）。
 
 ### D2 能力面（机器供给 / 修复 / 回收）
 
@@ -61,9 +61,14 @@ git（base clone / fetch / worktree 建删）    项目侧 skill（三件套） 
 
 入口动词 = `build / up / check / smoke / recycle`（v2.0 已定）；项目侧**不再承担机器供给/回收**。红线据此重述：**只读访问自由；git 写归项目侧 skill；应用 runtime 写归入口；机器供给/回收归 `and-machine`**。
 
-### D5 机器清单与供给参数落 andops 声明面
+### D5 机器配置 = 本项目 `.opencode/machines/`（各填各的），`deploy/envs/` 留业务
 
-机器参数**项目无关**（`configure-runtime/k8s/monitor` 入参只有 `NODE_IP/REGISTRY/PROXY/网段/版本`，不含项目名）。故：机器清单/参数落 andops 声明面（`.opencode/andops.yaml` 引 `machines/` 或等价），密钥走 age。原 `myagent/deploy/envs/<env>.env` 拆：**机器半 → andops**；**应用半 → 留项目**（外仓承接）。
+机器参数**项目无关**（`configure-runtime/k8s/monitor` 入参只有 `NODE_IP/REGISTRY/PROXY/网段/版本`，不含项目名），且**项目内部闭环、禁止跨仓依赖**（Q1）。故：
+
+- **机器配置**落**本项目的** `.opencode/machines/<machine>.env`（非密参数）+ `<machine>.secrets.env.age`（age 密钥）。
+- **业务配置**留 `deploy/envs/<env>.env`（保留）。
+- 每个项目只填**自己闭环需要的那份**（同一台机器可在多处按"用途"各填一份）：andops 的 machines/ 用途 = **机器层面**（+ 未来自身测试）；非-andops 项目 = **业务自身**。
+- **值迁移不在本 change**：把现有项目（如 myagent）的机器参数搬进其本项目 `.opencode/machines/` 属**项目侧动作**，本 change 不承接。
 
 ### D6 master 的派生对象常驻保留；回收用户输入驱动
 
@@ -98,9 +103,51 @@ git（base clone / fetch / worktree 建删）    项目侧 skill（三件套） 
 
 **备选**：沿用 v2.0（环境初始化归入口）→ 否决（与"公共层"定位矛盾，且机器 skill 失去主体）。
 
+### D12 「仅本仓」标记机制 = `SKILL.md` frontmatter（Q2）
+
+`and-machine` 仅 andops 安装 / 使用。判定机制 = `SKILL.md` frontmatter 增键 `metadata.distribute: false`（缺省 `true` = 可分发）；CLI（`and init` / `and update`）读该键决定是否为该 skill 生成 command / 拷贝副本。理由：frontmatter 已是 skill 声明面（CLI 已在读 `description`），加一个键、CLI 读它，改动最小。**备选**：skill 目录放独立标记文件 → 否决（多一个文件约定，不如声明面自然）。
+
+### D13 `.opencode/machines/` 作为标准声明面（CLI，Q1 连带）
+
+`.opencode/machines/` 是**所有项目都有**的标准声明面。按 `andops-cli` 的「部署面准入」，它需要两条通道：`and init` **创建** + `and update` **backfill** + 写入 `.andops-manifest.json`。此为 CLI 面的新增工作（归本 change 的 CLI 组）。
+
+### D14 「机器面 vs 项目面」判据 + 制品销毁口径（alpha）
+
+**判据（三问）**——一个参数 / 清单该落**机器面**（`.opencode/machines/`）还是**项目面**（项目自身配置）：
+
+- **Q1** 换一台机器，值变吗？变 → 机器面。
+- **Q2** 换一个项目（同一台机器），值变吗？**变 → 项目面**。
+- **Q3** 它是"机器基线"还是"项目派生"？派生 → 项目面。
+
+**裁决（alpha）**：
+
+- **机器面只装 Q2-不变项**：`CARRIER / HOST / SSH_USER / REGISTRY / REGISTRY_REPO / K8S_VERSION / HELM_VERSION / BUILD_HOST / PROXY_ENABLE / PROXY / MONITOR`（已落 `101.env`）+ 机器落点 `CACHE_DIR` / `REGISTRY_DATA_DIR`。
+- **`APP_IMAGE_PREFIX`（如 `myagent-`）[禁止] 进机器面**：它是项目派生的（参考实现里硬编码在 `purge`）；进机器面既错层，又引入跨仓耦合（andops 声明别的项目的镜像名）。
+- **制品销毁 = 机器自证（回基线）**：清二进制缓存 + 清 registry 中**不在机器基线清单**的镜像；**不需要任何应用前缀**。这是参考实现"保留 seeded 镜像"规则的**推广**（把 `myagent-*` 这个项目字面量换成机器自己的基线判据）。
+  **口径 = 命名空间首段**（如 `library` / `calico` / `ingress-nginx`）：判据与声明同粒度，使"registry 文件系统一级目录"与"`nerdctl` 镜像名"两侧推导一致（否则会出现"文件系统半边对、rmi 半边错"的粒度错配，误删基线镜像）。
+- **应用镜像的清理归项目自身**（项目知道自己的镜像名），不属本 skill。
+
+**连带强制结论（gamma）**：机器基线清单（二进制 / 集群镜像 / **基础镜像**）**必须**落机器面（`skills/and-machine/scripts/lib/baseline.env`，随 skill 走）。理由：本 skill **仅 andops 安装** → 非-andops 项目**无法**把"我的基础镜像清单"传进来，故基线只能由机器主人（andops）自定。**代价**：项目新增基础镜像 → 需改 andops 的基线清单（一处维护耦合，由"仅本仓"约束导出）。
+
+### D15 prepare = 备料（best-effort），configure = 硬要求（首验暴露）
+
+5.1 首验实测：101 的外网**下不动**制品（github release 资产直连 000；加速器 gh-proxy ~13–60KB/s），
+但机器**本身已具备**（二进制全装 / `/srv/registry` blobs 3.0G / manifests 已缓存）。若 prepare 对每个制品
+"下载失败即停"，一台**已供给 / 待修的机器**就永远无法再走一遍供给。
+
+**契约**：
+
+- **prepare = 备料**（best-effort，只增不清）：逐制品 → ① 已缓存 → 跳过；② **机器已具备**（`bl_satisfied`：
+  对应二进制 / 目录在机上）→ 免下载；③ 否则下载，**失败只记警告、不阻断**。段收尾只报"缓存 n/total"，不 die。
+- **configure = 硬要求**：从缓存取货缺件即 `die`（明确报"制品缓存缺少 X"）→ 缺件变成**可定位错误**，
+  而不是在 prepare 段模糊失败。
+- 实现：`lib/baseline.env` 的 `bl_satisfied`；`am_dl` 加断点续传（`-C -`）+ 低速护栏（<20KB/s 持续 30s 中止）。
+- **理由**：供给目标是"机器就绪"（5.1 验收：节点 Ready / 默认 StorageClass / registry 可达 / 重启自恢复），
+  这些**不依赖缓存齐全**；缓存补齐是渐进目标，不该阻断供给。
+
 ## Risks / Trade-offs
 
-- **[跨仓协同]** 规范 + skill + CLI 在 andops，实现瘦身在 `myagent` 外仓 → 依赖 `#1` 与 v2.0 已落地。
+- **[范围纪律]** 规范 / skill / CLI **全在 andops**；myagent 侧实现瘦身是**另一仓的另一 change**，不在本 change。
 - **[规范二次 BREAKING]** v2.0→v2.1 在一天内第二次改动 → 缓解：只动 §二/§六 + 红线 §二 三处。
 - **[红线是共享块]** 改 `safety-redlines.md` 波及三件套 → 必须三件套回归。
 - **[机器就绪=人工前置]** 项目侧不能自愈机器 → §七 三态需承认"机器未就绪只报告"。
@@ -111,15 +158,13 @@ git（base clone / fetch / worktree 建删）    项目侧 skill（三件套） 
 
 1. 前置：`#1`（已在 v2.0 重放）+ v2.0 已合入。
 2. 本 change：规范补刀（v2.0→v2.1）+ 新 skill（脚本/标准）+ CLI 不分发 + 声明面。
-3. 外仓 `myagent`：去机器写 / 留检测 / envs 拆分 / 路径迁移（另 change，消费本 change）。
+3. 外仓 `myagent` 的调整（去机器写 / 留检测 / envs 拆分 / 路径迁移）**不在本 change**——本 change 只交付 **andops 侧**（规范 / skill / CLI）；myagent 侧属另一仓的另一 change。
 4. 验收：对 `101` 执行修复 + 清理，产出证据。
 5. 回滚：纯文本 + skill/CLI 变更可 revert；`101` 侧回收不可逆，回滚以"再供给"实现。
 
 ## Open Questions
 
 - **skill 最终名**：本 change 用 `and-machine` 为暂定（决定 spec 路径与 CLI）。
-- **机器清单 schema 与 age 密钥落点**、`andops/.gitignore` 补丁。
-- **"仅本仓"标记机制**（`SKILL.md` frontmatter 还是独立标记文件）。
-- **`ops-tools/k8s` 去向**（收编 or 保留）。
-- **`check` 拆分的具体形态**（机器层只读判定留项目 or 两侧共享读面）。
+- **`check` 拆分的具体形态**（机器层只读判定留项目 or 两侧共享读面）。倾向：**双读**（项目侧最小只读 + skill 权威只读）——因"仅本仓"使项目无法引用本 skill 的读面。
 - **master 常驻部署的 `ns` 形态**。
+- **`CACHE_DIR` 的共享性**：同一机器被多项目共享时，制品缓存是"每项目一份"还是"机器共享一份"？倾向共享（k8s 二进制 / 基础镜像同源）；牵动 101 上既有 `/var/cache/myagent-prep` 的迁移（属外仓另 change）。

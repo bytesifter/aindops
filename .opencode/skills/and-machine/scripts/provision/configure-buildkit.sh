@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine/provision/configure-buildkit
+# @desc:      配置·buildkit：从制品缓存安装 buildkitd/buildctl + systemd 服务（OCI worker，
+#             复用 containerd；network.host / security.insecure entitlement）+ DNS 自愈（init 型幂等）。
+#             零下载。目标侧 payload：由 provision.sh / repair.sh 经 am_pipe_payload 注入。
+# @type:      configure（纯配置，零下载）
+# ================================================================
+set -euo pipefail
+
+BUILDKIT_VERSION="${BUILDKIT_VERSION:-v0.20.0}"
+BUILDKITD_ADDR="${BUILDKITD_ADDR:-unix:///run/buildkit/buildkitd.sock}"
+DNS_FALLBACK="${DNS_FALLBACK:-223.5.5.5 119.29.29.29}"
+DNS_PROBE_DOMAIN="${DNS_PROBE_DOMAIN:-mirrors.aliyun.com}"
+[ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
+case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
+[ "$(id -u)" -eq 0 ] || die "需要 root 权限"
+command -v tar >/dev/null || die "缺少 tar"
+command -v systemctl >/dev/null || die "缺少 systemd"
+command -v docker >/dev/null 2>&1 && die "检测到 docker（要求单一 containerd 运行时；先做脏机器收敛）"
+true
+
+from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可能以变体命名，如 buildkit 的点/杠）
+    local src="${CACHE_DIR}/${1}" alt
+    if [ ! -s "${src}" ]; then
+        alt="$(ls "${CACHE_DIR}/${1%%[-_.]*}"*"${1##*.}" 2>/dev/null | head -1)"
+        [ -n "${alt}" ] && src="${alt}"
+    fi
+    [ -s "${src}" ] || die "制品缓存缺少 ${1}（先执行 provision 的 prepare 段）"
+    cp -f "${src}" "${2}"
+}
+
+# DNS 自愈（systemd-resolved；与 prepare 段共用 lib/netprep.lib.sh，幂等）
+netprep_heal_dns
+
+command -v buildkitd >/dev/null 2>&1 && \
+    log "[configure-buildkit] 已装 buildkitd，收敛到 ${BUILDKIT_VERSION}"
+
+extract="/root/buildkit-extract"
+rm -rf "${extract}"; mkdir -p "${extract}"
+tarball="buildkit-${BUILDKIT_VERSION}.linux-${ARCH}.tar.gz"
+log "[configure-buildkit] 从缓存安装 buildkit ${BUILDKIT_VERSION} ..."
+from_cache "${tarball}" "/root/${tarball}"
+tar -xzf "/root/${tarball}" -C "${extract}"
+install -m 0755 "${extract}/bin/buildkitd" /usr/local/bin/buildkitd
+install -m 0755 "${extract}/bin/buildctl"  /usr/local/bin/buildctl
+rm -rf "${extract}" "/root/${tarball}"
+
+mkdir -p /var/lib/buildkit
+cat > /etc/systemd/system/buildkitd.service <<EOF
+[Unit]
+Description=BuildKit (OCI worker)
+Documentation=https://github.com/moby/buildkit
+After=network-online.target containerd.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/buildkitd --oci-worker=true --addr=${BUILDKITD_ADDR} --allow-insecure-entitlement network.host --allow-insecure-entitlement security.insecure
+Restart=always
+RestartSec=5
+Environment="HTTP_PROXY=${PROXY}" "HTTPS_PROXY=${PROXY}" "NO_PROXY=127.0.0.1,localhost,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8"
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable --now buildkitd
+systemctl restart buildkitd
+sleep 3
+
+systemctl is-active --quiet buildkitd || die "buildkitd 服务未运行"
+command -v buildctl >/dev/null || die "buildctl 未就绪"
+log "[configure-buildkit] 完成：$(buildkitd --version 2>/dev/null | tr -d '\n' | head -c 40)"

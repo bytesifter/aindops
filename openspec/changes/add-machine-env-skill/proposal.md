@@ -14,10 +14,10 @@
   - **供给**：运行时 + registry → k8s 集群 → 集群验证 → 监控 → buildkit → age → 基础镜像 seed。
   - **修复**：制品归位补齐 → 集群重建 → 自启保证（`kubelet enable`）→ 就绪判定。
   - **回收**（显式，用户输入驱动）：集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / **孤儿回收**（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿目标机工作树）。
-- **该 skill 仅 andops 安装 / 使用**：其他项目即使装了也不能用；`and init` / `and update` 只在 andops 安装它（新增"不分发"标记）。
-- **机器清单与供给参数**落 andops 声明面（机器参数项目无关，见 design）。
+- **该 skill 仅 andops 安装 / 使用**：其他项目即使装了也不能用；判定 = `SKILL.md` frontmatter **`metadata.distribute: false`**，`and init` / `and update` 据此**跳过**分发。
+- **机器配置**落**本项目的** `.opencode/machines/<machine>.env`（非密）+ `<machine>.secrets.env.age`（age）；`deploy/envs/` 保留为**业务配置**。`.opencode/machines/` 作为**标准声明面**（所有项目都有），由 CLI（`and init` / `and update`）交付（见 design D5/D13）。
 - **机器域标准**放该 skill 的 `references/`（按 `AGENTS-skill.md §六` 落点）。
-- **项目侧职责收敛**：保留**机器检测（只读）**，去掉机器**写**能力（外仓 `myagent` 承接，另 change）。
+- **项目侧职责收敛**：项目侧保留**机器检测（只读）**、去掉机器**写**能力——属**各项目侧**的调整，**不在本 change**。
 - **规范补刀（`AGENTS-deploy.md` v2.0 → v2.1）**：把【环境初始化】从入口 runtime 划出、**归本 skill**——改 `§二 分工` + `§六 基线` + `skills/_shared/references/safety-redlines.md §二`（依据：v2.0 的 design 未把环境初始化列入 runtime，属顺笔带过）。
 
 ## Capabilities
@@ -33,9 +33,9 @@
 ## Impact
 
 - **新增**：`skills/and-machine/`（`SKILL.md` + `references/machine-standards.md` + 机器脚本）、`openspec/specs/and-machine/spec.md`。
-- **CLI**：`cli/`（per-skill"不分发"标记 + `and init/update` 仅 andops 安装）、`openspec/specs/andops-cli/spec.md`。
+- **CLI**：`cli/`（`SKILL.md` frontmatter 的「仅本仓」判定 + `.opencode/machines/` 声明面 init/update/清单）、`openspec/specs/andops-cli/spec.md`。
 - **规范**：`norms/AGENTS-deploy.md`（v2.0→v2.1：§二 分工 + §六 基线 补机器供给归属）、`norms/AGENTS-skill.md`（如涉及）、`norms/AGENTS-glossary.md`、`skills/_shared/references/safety-redlines.md §二`；`.opencode/`（安装面）。
-- **声明面**：`.opencode/andops.yaml` 增机器清单段 + `machines/`（参数与 age 密钥）。
-- **外仓 `myagent`**：去机器写 / 留检测、`envs` 拆分（另 change 承接）。
+- **声明面**：本项目 `.opencode/machines/<machine>.env`（非密）+ `.secrets.env.age`；`.opencode/andops.yaml` 指针。
+- **外仓 `myagent`**：其调整（去机器写 / envs 拆分）**不在本 change**（另仓另 change）。
 - **101（首个执行环境）**：执行一次修复 + 清理，产出证据，作为本 change 验收。
-- **非目标**：不改 `myagent/deploy`（外仓）；不设计生产部署；不做多机编排；不迁移 `ops-tools/k8s`（其去向记 Open Questions）。
+- **非目标**：不改 `myagent/deploy`（外仓）；不设计生产部署；不做多机编排；**不处置 `ops-tools/k8s`**（`and-machine` 独立实现、仅参考它）。

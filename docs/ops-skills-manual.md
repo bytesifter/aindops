@@ -3,13 +3,14 @@
 > 面向**运行者**（团队开发者 / AI agent）：如何用 `and-qualify` → `and-admit` → `and-tidy`（+ 发布占位 `and-release`）完成一轮「开发 → 验证 → 集成 → 环境看管」。
 > 行为标准（权威）在各 skill 内部的 `references/`；本手册只讲**怎么用、何时用、交接什么**。
 
-## 一、四件套一览
+## 一、skill 一览
 
 | skill | 执行入口 | 操作对象 | 产物 |
 |-------|----------|----------|------|
 | `and-qualify` | **非 master** worktree（`feature/<change>` 或游离态） | 当前 worktree | `dev-notes/test-reports/<feature>/`；已推 feature 分支 |
 | `and-admit` | master worktree（唯一写主干） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
+| `and-machine` | **仅 andops**（`.opencode/skills/and-machine/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 回收**（显式、用户输入驱动） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
 | `and-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
