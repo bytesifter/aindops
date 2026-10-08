@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine/provision/configure-k8s
+# @desc:      配置·k8s：从制品缓存安装 kubeadm/kubelet/kubectl，用本地 registry 作为唯一
+#             镜像源初始化 kubeadm 单节点集群（calico CNI + ingress-nginx hostNetwork +
+#             local-path 动态卷，并将 local-path 设为默认 StorageClass）——init 型幂等，零下载。
+#             目标侧 payload：由 provision/repair 经 am_pipe_payload 注入。
+# @type:      configure（纯配置，零下载）
+# ================================================================
+set -euo pipefail
+
+NODE_IP="${NODE_IP:-${HOST:-}}"
+REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
+REGISTRY_REPO="${REGISTRY_REPO:-library}"
+IMAGE_REPOSITORY="${REGISTRY}/${REGISTRY_REPO}"
+K8S_VERSION="${K8S_VERSION:-v1.37.0}"
+CALICO_VERSION="${CALICO_VERSION:-v3.32.2}"
+INGRESS_CONTROLLER_TAG="${INGRESS_CONTROLLER_TAG:-v1.15.1}"
+INGRESS_WEBHOOK_TAG="${INGRESS_WEBHOOK_TAG:-v1.6.9}"
+LPP_VERSION="${LPP_VERSION:-v0.0.37}"
+K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:-m.daocloud.io/registry.k8s.io}"
+POD_SUBNET="${POD_SUBNET:-192.168.57.0/24}"
+SERVICE_CIDR="${SERVICE_CIDR:-192.168.58.0/24}"
+CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
+STAGE_DIR="/root/andops-k8s"
+[ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
+
+case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
+[ "$(id -u)" -eq 0 ] || die "需要 root 权限"
+command -v nerdctl >/dev/null || die "缺少 nerdctl（先跑 configure-runtime）"
+systemctl is-active --quiet containerd || die "containerd 未运行（先跑 configure-runtime）"
+curl -fsS -o /dev/null "http://${REGISTRY}/v2/" || die "本地 registry 不可达（先跑 configure-runtime）"
+
+cache_of() { # $1=组件名
+    local line name ver cf
+    for line in "${BIN_ARTIFACTS[@]}"; do
+        IFS='|' read -r name ver _u cf _d _n <<< "${line}"
+        [ "${name}" = "$1" ] || continue
+        cf="${cf//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
+        printf '%s' "${cf}"; return 0
+    done
+    return 1
+}
+from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可能以变体命名）
+    local src="${CACHE_DIR}/${1}" alt
+    if [ ! -s "${src}" ]; then
+        alt="$(ls "${CACHE_DIR}/${1%%[-_.]*}"*"${1##*.}" 2>/dev/null | head -1)"
+        [ -n "${alt}" ] && src="${alt}"
+    fi
+    [ -s "${src}" ] || die "制品缓存缺少 ${1}（先执行 provision 的 prepare 段）"
+    cp -f "${src}" "${2}"
+}
+
+# ---- init 型幂等：已有集群则 reset 后重建（registry 数据不动） ----
+mt_reset_k8s
+mkdir -p "${STAGE_DIR}"
+
+# ---- 安装 k8s 二进制（版本一致则跳过） ----
+if command -v kubeadm >/dev/null 2>&1 && [ "$(kubeadm version -o short 2>/dev/null)" = "${K8S_VERSION}" ] \
+    && command -v kubectl >/dev/null 2>&1; then
+    log "[configure-k8s] kubeadm/kubelet/kubectl 已存在（${K8S_VERSION}），跳过安装"
+else
+    log "[configure-k8s] 从缓存安装 kubeadm/kubelet/kubectl（${K8S_VERSION}）..."
+    from_cache "$(cache_of kubeadm)" "${STAGE_DIR}/kubeadm"
+    from_cache "$(cache_of kubelet)" "${STAGE_DIR}/kubelet"
+    from_cache "$(cache_of kubectl)" "${STAGE_DIR}/kubectl"
+    install -m 755 "${STAGE_DIR}/kubeadm" /usr/local/bin/kubeadm
+    install -m 755 "${STAGE_DIR}/kubelet" /usr/local/bin/kubelet
+    install -m 755 "${STAGE_DIR}/kubectl" /usr/local/bin/kubectl
+fi
+
+# ---- 校验本地库已 seed 核心/组件镜像（prepare-k8s 完成；configure 零下载） ----
+missing=0
+for img in $(kubeadm config images list --kubernetes-version "${K8S_VERSION}"); do
+    base="${img##*/}"; tag="${base##*:}"; repo="${base%%:*}"
+    curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/${repo}/tags/list" 2>/dev/null | grep -q "${tag}" \
+        || { log "[configure-k8s]  本地库缺 ${base}"; missing=1; }
+done
+for spec in "calico/cni:${CALICO_VERSION}" "calico/node:${CALICO_VERSION}" "calico/kube-controllers:${CALICO_VERSION}" \
+            "ingress-nginx/controller:${INGRESS_CONTROLLER_TAG}" "ingress-nginx/kube-webhook-certgen:${INGRESS_WEBHOOK_TAG}" \
+            "rancher/local-path-provisioner:${LPP_VERSION}"; do
+    repo="${spec%:*}"; tag="${spec##*:}"
+    curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/${repo}/tags/list" 2>/dev/null | grep -q "${tag}" \
+        || { log "[configure-k8s]  本地库缺组件镜像 ${spec}"; missing=1; }
+done
+[ "${missing}" = "0" ] || die "本地库缺镜像（prepare 未完成）"
+
+# ---- kubeadm init ----
+log "[configure-k8s] kubeadm init（单节点，Pod ${POD_SUBNET} / Service ${SERVICE_CIDR}）..."
+cat > "${STAGE_DIR}/kubeadm-config.yaml" <<EOF
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: ${NODE_IP}
+nodeRegistration:
+  criSocket: ${CONTAINERD_ENDPOINT}
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: ${K8S_VERSION}
+imageRepository: ${IMAGE_REPOSITORY}
+networking:
+  podSubnet: ${POD_SUBNET}
+  serviceSubnet: ${SERVICE_CIDR}
+EOF
+kubeadm init --config "${STAGE_DIR}/kubeadm-config.yaml"
+
+mkdir -p /root/.kube
+cp -f /etc/kubernetes/admin.conf /root/.kube/config
+kubectl taint nodes --all node-role.kubernetes.io/control-plane- 2>/dev/null || true
+
+# 自启保证：kubeadm init【不会】enable kubelet（会给出 warning）——显式 enable，
+# 否则重启后 kubelet 不自起 → 集群不自恢复（见 5.1 的"重启后自动恢复"）
+systemctl enable kubelet >/dev/null 2>&1 || log "[configure-k8s] 警告：kubelet enable 失败"
+
+log "[configure-k8s] 等待 apiserver 就绪 ..."
+ok=0
+for _ in $(seq 1 60); do
+    if kubectl get --raw='/readyz' >/dev/null 2>&1; then ok=1; break; fi
+    sleep 2
+done
+[ "${ok}" = "1" ] || die "apiserver 未在 120s 内就绪"
+
+# ---- 组件清单（镜像改写为本地库；经 kubectl apply） ----
+log "[configure-k8s] 部署 calico / ingress-nginx / local-path-provisioner ..."
+from_cache "manifests/calico.yaml" "${STAGE_DIR}/calico.yaml"
+sed -i "s|docker.io/calico/|${IMAGE_REPOSITORY}/|g; s|quay.io/calico/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/calico.yaml"
+kubectl apply -f "${STAGE_DIR}/calico.yaml"
+
+from_cache "manifests/ingress-nginx.yaml" "${STAGE_DIR}/ingress-nginx.yaml"
+sed -i "s|registry.k8s.io/ingress-nginx/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/ingress-nginx.yaml"
+sed -i 's|@sha256:[a-f0-9]\{64\}||g' "${STAGE_DIR}/ingress-nginx.yaml"
+kubectl apply -f "${STAGE_DIR}/ingress-nginx.yaml"
+kubectl patch deployment ingress-nginx-controller -n ingress-nginx \
+    -p '{"spec":{"template":{"spec":{"hostNetwork":true}}}}'
+kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --timeout=120s >/dev/null 2>&1 \
+    || log "[configure-k8s] 提示：ingress-nginx rollout 未完成（可后续重跑收敛）"
+
+from_cache "manifests/local-path-storage.yaml" "${STAGE_DIR}/local-path-storage.yaml"
+sed -i "s|docker.io/rancher/local-path-provisioner:${LPP_VERSION}|${IMAGE_REPOSITORY}/local-path-provisioner:${LPP_VERSION}|g" "${STAGE_DIR}/local-path-storage.yaml"
+kubectl apply -f "${STAGE_DIR}/local-path-storage.yaml"
+kubectl annotate storageclass local-path storageclass.kubernetes.io/is-default-class=true --overwrite >/dev/null
+
+# ---- 验证 ----
+kubectl get nodes 2>/dev/null | grep -q Ready || die "节点未 Ready"
+kubectl get sc 2>/dev/null | grep -q local-path || die "local-path StorageClass 缺失"
+log "[configure-k8s] 完成（节点 Ready / 默认 StorageClass local-path）"

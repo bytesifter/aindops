@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine/provision/configure-runtime
+# @desc:      配置·运行时：从制品缓存安装 containerd/nerdctl/crictl/runc/cni + age；
+#             建本地 registry:2（host 网络，容器自启）+ 可选 UI；containerd certs.d
+#             （本地 registry insecure + docker.io 加速 + 构建基础镜像 mirror）；宿主基线
+#             自愈（/etc/hosts 回环 + 清理旧版遗留 registry 单元）——init 型幂等。
+#             目标侧 payload：由 provision/repair 经 am_pipe_payload 注入（前置 baseline.env + teardown.lib.sh）。
+# @type:      configure（纯配置，零下载；registry 引导镜像除外）
+# ================================================================
+set -euo pipefail
+
+NODE_IP="${NODE_IP:-${HOST:-}}"
+REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
+REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
+REGISTRY_PORT="${REGISTRY_PORT:-5000}"
+REGISTRY_UI_PORT="${REGISTRY_UI_PORT:-5001}"
+REGISTRY_IMAGE="${REGISTRY_IMAGE:-registry:2}"
+REGISTRY_UI_IMAGE="${REGISTRY_UI_IMAGE:-joxit/docker-registry-ui:latest}"
+REGISTRY_TITLE="${REGISTRY_TITLE:-andops registry}"
+DOCKER_MIRROR="${DOCKER_MIRROR:-https://docker.m.daocloud.io}"
+POD_SUBNET="${POD_SUBNET:-192.168.57.0/24}"
+SERVICE_CIDR="${SERVICE_CIDR:-192.168.58.0/24}"
+CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
+DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:-/root/.ssh/id_rsa}"
+HAS_SECRETS="${HAS_SECRETS:-0}"
+[ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
+NO_PROXY_LIST="127.0.0.1,localhost,${NODE_IP},${SERVICE_CIDR},${POD_SUBNET}"
+
+case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
+[ "$(id -u)" -eq 0 ] || die "需要 root 权限"
+for c in curl tar ss systemctl; do command -v "${c}" >/dev/null || die "缺少 ${c}"; done
+command -v docker >/dev/null 2>&1 && die "检测到 docker（要求单一 containerd 运行时；先做脏机器收敛）"
+true
+
+# 缓存文件名（版本来自基线清单，单源）
+cache_of() { # $1=组件名
+    local line name ver cf
+    for line in "${BIN_ARTIFACTS[@]}"; do
+        IFS='|' read -r name ver _u cf _d _n <<< "${line}"
+        [ "${name}" = "$1" ] || continue
+        cf="${cf//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
+        printf '%s' "${cf}"; return 0
+    done
+    return 1
+}
+from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可能以变体命名）
+    local src="${CACHE_DIR}/${1}" alt
+    if [ ! -s "${src}" ]; then
+        alt="$(ls "${CACHE_DIR}/${1%%[-_.]*}"*"${1##*.}" 2>/dev/null | head -1)"
+        [ -n "${alt}" ] && src="${alt}"
+    fi
+    [ -s "${src}" ] || die "制品缓存缺少 ${1}（先执行 provision 的 prepare 段）"
+    cp -f "${src}" "${2}"
+}
+
+# ---- 部署密钥校验（仅当本机存在该机器密钥文件时） ----
+if [ "${HAS_SECRETS}" = "1" ]; then
+    [ -e "${DEPLOY_KEY_PATH}" ] || die "部署私钥不存在：${DEPLOY_KEY_PATH}（机器密钥解密前置）"
+    perm="$(stat -c '%a' "${DEPLOY_KEY_PATH}" 2>/dev/null || echo '?')"
+    [ "${perm}" = "600" ] || die "${DEPLOY_KEY_PATH} 权限 = ${perm}（要求 600）"
+    ssh-keygen -y -f "${DEPLOY_KEY_PATH}" >/dev/null 2>&1 || die "${DEPLOY_KEY_PATH} 无法解析为有效私钥"
+    log "[configure-runtime] 部署密钥校验通过"
+else
+    log "[configure-runtime] 本机无该机器密钥文件，跳过部署密钥校验"
+fi
+
+# ---- 宿主基线：/etc/hosts 回环解析（幂等） ----
+hosts=/etc/hosts
+hn="$(hostname 2>/dev/null || echo localhost)"
+[ -f "${hosts}" ] || : > "${hosts}"
+need=0
+grep -qE '^[[:space:]]*127\.0\.0\.1[[:space:]]+[^#]*\blocalhost\b' "${hosts}" || need=1
+grep -qE '^[[:space:]]*::1[[:space:]]+[^#]*\blocalhost\b' "${hosts}" || need=1
+grep -qE '^[[:space:]]*127\.0\.1\.1[[:space:]]' "${hosts}" || need=1
+if [ "${need}" = "0" ]; then
+    log "[configure-runtime] /etc/hosts 回环基线已就绪"
+else
+    [ -f "${hosts}.andops.bak" ] || cp -f "${hosts}" "${hosts}.andops.bak"
+    grep -qE '^[[:space:]]*127\.0\.0\.1[[:space:]]+[^#]*\blocalhost\b' "${hosts}" || printf '127.0.0.1\tlocalhost\n' >> "${hosts}"
+    grep -qE '^[[:space:]]*::1[[:space:]]+[^#]*\blocalhost\b' "${hosts}" || printf '::1\tlocalhost ip6-localhost ip6-loopback\n' >> "${hosts}"
+    grep -qE '^[[:space:]]*127\.0\.1\.1[[:space:]]' "${hosts}" || printf '127.0.1.1\t%s\n' "${hn}" >> "${hosts}"
+    log "[configure-runtime] 已补全 /etc/hosts 回环基线（备份 ${hosts}.andops.bak）"
+fi
+
+# ---- 清理旧版遗留 registry systemd 单元（幂等） ----
+found=0
+for u in registry.service registry-ui.service; do
+    if [ -e "/etc/systemd/system/${u}" ]; then
+        systemctl disable --now "${u}" >/dev/null 2>&1 || true
+        rm -f "/etc/systemd/system/${u}"; found=1
+    fi
+done
+if [ "${found}" = "1" ]; then systemctl daemon-reload; log "[configure-runtime] 已清理旧版 registry 单元"; fi
+
+# ---- init 型幂等：停旧运行时（保留 registry 数据 = 镜像缓存） ----
+mt_stop_runtime
+
+# ---- 从缓存安装运行时二进制 ----
+if command -v containerd >/dev/null 2>&1 && command -v nerdctl >/dev/null 2>&1 \
+    && command -v crictl >/dev/null 2>&1 && [ -x /usr/local/sbin/runc ]; then
+    log "[configure-runtime] 运行时二进制已存在，跳过安装"
+else
+    log "[configure-runtime] 从缓存安装运行时二进制 ..."
+    tmp="$(mktemp -d /root/andops-runtime.XXXXXX)"
+    from_cache "$(cache_of containerd)" "${tmp}/containerd.tgz"; tar -C /usr/local -xzf "${tmp}/containerd.tgz"
+    from_cache "$(cache_of runc)" "${tmp}/runc"; install -m 755 "${tmp}/runc" /usr/local/sbin/runc
+    from_cache "$(cache_of cni-plugins)" "${tmp}/cni.tgz"; mkdir -p /opt/cni/bin; tar -C /opt/cni/bin -xzf "${tmp}/cni.tgz"
+    from_cache "$(cache_of nerdctl)" "${tmp}/nerdctl.tgz"; tar -C /usr/local/bin -xzf "${tmp}/nerdctl.tgz" nerdctl
+    from_cache "$(cache_of crictl)" "${tmp}/crictl.tgz"; tar -C /usr/local/bin -xzf "${tmp}/crictl.tgz"
+    rm -rf "${tmp}"
+fi
+
+# ---- age（secrets 加密/解密） ----
+if command -v age >/dev/null 2>&1 && command -v age-keygen >/dev/null 2>&1; then
+    log "[configure-runtime] age 已存在，跳过安装"
+else
+    tmp="$(mktemp -d /root/andops-age.XXXXXX)"
+    from_cache "$(cache_of age)" "${tmp}/age.tgz"
+    tar -xzf "${tmp}/age.tgz" -C "${tmp}"
+    install -m 0755 "${tmp}/age/age" /usr/local/bin/age
+    install -m 0755 "${tmp}/age/age-keygen" /usr/local/bin/age-keygen
+    rm -rf "${tmp}"
+fi
+
+# ---- containerd 配置 + certs.d ----
+mkdir -p /etc/containerd
+containerd config default > /etc/containerd/config.toml
+sed -i 's|SystemdCgroup = false|SystemdCgroup = true|' /etc/containerd/config.toml
+sed -i 's|config_path = ""|config_path = "/etc/containerd/certs.d"|' /etc/containerd/config.toml
+mkdir -p "/etc/containerd/certs.d/${REGISTRY}"
+cat > "/etc/containerd/certs.d/${REGISTRY}/hosts.toml" <<EOF
+server = "http://${REGISTRY}"
+
+[host."http://${REGISTRY}"]
+  capabilities = ["pull", "resolve", "push"]
+  skip_verify = true
+EOF
+mkdir -p "/etc/containerd/certs.d/docker.io"
+cat > "/etc/containerd/certs.d/docker.io/hosts.toml" <<EOF
+server = "https://registry-1.docker.io"
+
+[host."${DOCKER_MIRROR}"]
+  capabilities = ["pull", "resolve"]
+EOF
+# 构建基础镜像的源域 → 本地 registry（使项目构建 FROM 命中本地库；源域从基线清单派生）
+for line in "${BASE_IMAGES[@]}"; do
+    IFS='|' read -r src _local <<< "${line}"
+    host="${src%%/*}"
+    [ -n "${host}" ] || continue
+    mkdir -p "/etc/containerd/certs.d/${host}"
+    cat > "/etc/containerd/certs.d/${host}/hosts.toml" <<EOF
+server = "https://${host}"
+
+[host."http://${REGISTRY}"]
+  capabilities = ["pull", "resolve"]
+  skip_verify = true
+EOF
+done
+if [ -n "${PROXY}" ]; then
+    mkdir -p /etc/systemd/system/containerd.service.d
+    cat > /etc/systemd/system/containerd.service.d/proxy.conf <<EOF
+[Service]
+Environment="HTTP_PROXY=${PROXY}" "HTTPS_PROXY=${PROXY}" "NO_PROXY=${NO_PROXY_LIST}"
+EOF
+else
+    rm -f /etc/systemd/system/containerd.service.d/proxy.conf
+fi
+
+# ---- containerd systemd 服务 ----
+cat > /etc/systemd/system/containerd.service <<'EOF'
+[Unit]
+Description=containerd container runtime
+Documentation=https://containerd.io
+After=network.target local-fs.target
+
+[Service]
+ExecStartPre=-/sbin/modprobe overlay
+ExecStart=/usr/local/bin/containerd
+Restart=always
+RestartSec=5
+Delegate=yes
+KillMode=process
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable --now containerd
+sock="${CONTAINERD_ENDPOINT#unix://}"
+for _ in $(seq 1 30); do [ -S "${sock}" ] && break; sleep 1; done
+[ -S "${sock}" ] || die "containerd socket 未就绪（${sock}）"
+
+# ---- registry:2（host 网络；UI 尽力而为）；带等待循环 + 显式报错 ----
+log "[configure-runtime] 启动本地 registry ${REGISTRY} ..."
+_reg_up() { curl -fsS -m 3 "http://127.0.0.1:${REGISTRY_PORT}/v2/" >/dev/null 2>&1; }
+nerdctl rm -f registry registry-ui registry-prep 2>/dev/null || true
+nerdctl image inspect "${REGISTRY_IMAGE}" >/dev/null 2>&1 \
+    || nerdctl pull "${REGISTRY_IMAGE}" \
+    || log "[configure-runtime] 警告：${REGISTRY_IMAGE} 拉取失败（本地已有副本则忽略）"
+nerdctl run -d --name registry --hostname registry --restart=always -p "${REGISTRY_PORT}:5000" \
+    -e REGISTRY_STORAGE_DELETE_ENABLED=true -v "${REGISTRY_DATA_DIR}:/var/lib/registry" "${REGISTRY_IMAGE}" \
+    || die "registry 容器启动失败（见上）"
+for _ in $(seq 1 30); do _reg_up && break; sleep 2; done
+_reg_up || die "registry API 未就绪（http://${REGISTRY}/v2/）"
+if nerdctl image inspect "${REGISTRY_UI_IMAGE}" >/dev/null 2>&1 \
+    || timeout 60 nerdctl pull "${REGISTRY_UI_IMAGE}" >/dev/null 2>&1; then
+    nerdctl run -d --name registry-ui --hostname registry-ui --restart=always -p "${REGISTRY_UI_PORT}:80" \
+        -e REGISTRY_TITLE="${REGISTRY_TITLE}" -e SINGLE_REGISTRY=true -e REGISTRY_URL="http://${REGISTRY}" \
+        "${REGISTRY_UI_IMAGE}" >/dev/null 2>&1 || true
+else
+    log "[configure-runtime] registry UI 镜像不可得，跳过（不影响 registry）"
+fi
+
+# ---- 验证 ----
+systemctl is-active --quiet containerd || die "containerd 未运行"
+nerdctl ps 2>/dev/null | grep -q registry || die "registry 容器不在运行"
+curl -fsS -o /dev/null "http://${REGISTRY}/v2/" || die "registry API 不可达"
+command -v age >/dev/null 2>&1 || die "age 未就绪"
+log "[configure-runtime] 完成：http://${REGISTRY}/v2/（UI: http://${NODE_IP}:${REGISTRY_UI_PORT}）"

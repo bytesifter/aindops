@@ -11,7 +11,7 @@ metadata:
 
 本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计 + 兜底 → 会话闲置回收），最后向同一报告补落结果节。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机 seed 派生对象（审计）。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计）。
 
 **标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
@@ -51,7 +51,7 @@ metadata:
 - **[门禁]** 执行入口 = master worktree。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
-- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-admit` 合并后应删的**本地工作树 / 分支**是否真删；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --seed <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（`git worktree remove` / 入口 `recycle`，均幂等）。
+- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-admit` 合并后应删的**本地工作树 / 分支**是否真删；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --branch <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（`git worktree remove` / 入口 `recycle`，均幂等）。
 - **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
 - **[义务]** 结果节补落同一报告。
 

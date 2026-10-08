@@ -14,6 +14,10 @@ function projectCommandsDir(targetDir) {
 function projectSkillsDir(targetDir) {
     return path.join(projectOpendir(targetDir), "skills");
 }
+/** 目标项目 .opencode/machines 目录（机器配置标准声明面） */
+function projectMachinesDir(targetDir) {
+    return path.join(projectOpendir(targetDir), "machines");
+}
 /** 目标项目 .opencode/andops.yaml（项目声明面） */
 function projectDeclPath(targetDir) {
     return path.join(projectOpendir(targetDir), "andops.yaml");
@@ -145,6 +149,48 @@ async function readSkillDescription(skillDir) {
         return "";
     }
 }
+/**
+ * 读取 skill 是否**可分发**：SKILL.md frontmatter 的 `metadata.distribute`。
+ * 缺省 true（可分发）；显式 `distribute: false`（metadata 下的缩进键）= 仅本仓。
+ */
+async function readSkillDistributable(skillDir) {
+    try {
+        const content = await fs.readFile(path.join(skillDir, "SKILL.md"), "utf8");
+        const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        if (!match)
+            return true;
+        // 仅匹配带缩进的 distribute 行（metadata 子键），避免误判顶层键
+        const line = match[1].split(/\r?\n/).find((l) => /^\s+distribute\s*:/.test(l));
+        if (!line)
+            return true;
+        const raw = line
+            .replace(/^\s+distribute\s*:\s*/, "")
+            .trim()
+            .replace(/^"(.*)"$/, "$1")
+            .replace(/^'(.*)'$/, "$1");
+        return raw.toLowerCase() !== "false";
+    }
+    catch {
+        return true;
+    }
+}
+/** 源仓库 skills/ 下【可分发】的 and-* skill（剔除 `metadata.distribute:false` 的仅本仓 skill） */
+async function listDistributableSkills(repoRoot) {
+    const all = await listSourceSkills(repoRoot);
+    const out = [];
+    for (const id of all) {
+        if (await readSkillDistributable(path.join(repoRoot, "skills", id)))
+            out.push(id);
+    }
+    return out;
+}
+/** 目标期望 skill 集：**源仓库** = 全部 and-*（含仅本仓，源仓库内照常安装）；**其他项目** = 仅可分发 and-* */
+async function listExpectedSkills(opts) {
+    if (isSourceRepo(opts.targetDir, opts.repoRoot)) {
+        return listSourceSkills(opts.repoRoot);
+    }
+    return listDistributableSkills(opts.repoRoot);
+}
 // ---- AGENTS.md 指针生成（模板渲染） ----
 export async function copyAgentsMd(opts) {
     // 源仓库跳过：源仓库已有权威 AGENTS.md，不生成指向自己的指针（不 throw、不覆盖）
@@ -194,7 +240,7 @@ export async function deployCommands(opts) {
     }
     let skillIds;
     try {
-        skillIds = await listSourceSkills(opts.repoRoot);
+        skillIds = await listExpectedSkills(opts);
     }
     catch {
         return ["command：仓库 skills/ 目录不可访问，跳过"];
@@ -217,17 +263,17 @@ export async function deployCommands(opts) {
 export async function copySkills(opts) {
     const srcDir = path.join(opts.repoRoot, "skills");
     const dstDir = projectSkillsDir(opts.targetDir);
-    let entries;
+    let expected;
     try {
-        entries = (await fs.readdir(srcDir, { withFileTypes: true }))
-            .filter((e) => e.isDirectory())
-            .map((e) => e.name);
+        expected = await listExpectedSkills(opts);
     }
     catch {
         return ["skills：仓库 skills/ 目录不可访问，跳过"];
     }
-    // 拷贝全部 and-* 目录与共享模块 _shared/
-    const targets = entries.filter((n) => n.startsWith("and-") || n === "_shared");
+    // 拷贝期望集 and-* 目录与共享模块 _shared/（非源仓库不含仅本仓 skill）
+    const targets = [...expected];
+    if (await pathExists(path.join(srcDir, "_shared")))
+        targets.push("_shared");
     await fs.mkdir(dstDir, { recursive: true });
     const results = [];
     for (const name of targets) {
@@ -243,14 +289,14 @@ export async function copySkills(opts) {
 async function pruneStale(opts) {
     if (opts.mode !== "update")
         return [];
-    let skillIds;
+    let expected;
     try {
-        skillIds = await listSourceSkills(opts.repoRoot);
+        expected = await listExpectedSkills(opts);
     }
     catch {
         return ["prune：仓库 skills/ 目录不可访问，跳过"];
     }
-    const sourceSet = new Set(skillIds);
+    const sourceSet = new Set(expected);
     const stale = [];
     // commands：目标 and-*.md，id 不在源清单
     const cmdsDir = projectCommandsDir(opts.targetDir);
@@ -283,8 +329,10 @@ async function pruneStale(opts) {
                 continue; // 命名空间外不碰
             const dstSub = path.join(skillsDir, name);
             const srcSub = path.join(srcSkillsDir, name);
-            if (!(await pathExists(srcSub))) {
-                // 源侧无该顶层名 → 整棵子树 stale（沿用旧语义，含 _shared）
+            // 期望面判定：_shared 看源侧是否存在；and-* 看是否在期望集（非源仓库剔除仅本仓 skill）
+            const inExpected = name === "_shared" ? await pathExists(srcSub) : sourceSet.has(name);
+            if (!inExpected || !(await pathExists(srcSub))) {
+                // 源侧无该顶层名 / 不在期望面（如非源仓库中的仅本仓 skill）→ 整棵子树 stale
                 const label = name === "_shared" ? "共享模块 _shared/" : `skill ${name}/`;
                 stale.push({ kind: name === "_shared" ? "shared" : "skill", label, fullPath: dstSub });
                 continue;
@@ -376,10 +424,37 @@ export async function deployDeclaration(opts) {
         results.push("声明面：存在且键齐全（不覆盖项目值）");
     return results;
 }
+/** 机器配置声明面（`.opencode/machines/`）：不存在则创建；存在且为空则补 `.gitkeep` 占位（不覆盖项目机器配置） */
+export async function deployMachinesFace(opts) {
+    const dst = projectMachinesDir(opts.targetDir);
+    const keep = path.join(dst, ".gitkeep");
+    if (await pathExists(dst)) {
+        let entries;
+        try {
+            entries = await fs.readdir(dst);
+        }
+        catch {
+            return ["机器配置面：存在但不可读，跳过"];
+        }
+        if (entries.length > 0)
+            return ["机器配置面：已存在（不覆盖项目机器配置）"];
+        const ok = await confirm(`机器配置面 ${dst} 为空，补 .gitkeep 占位？`, opts.yes);
+        if (!ok)
+            return ["机器配置面：空面补占位未确认"];
+        await fs.writeFile(keep, "", "utf8");
+        return [`机器配置面：已补占位 ${keep}`];
+    }
+    const ok = await confirm(`将创建机器配置面 ${dst}（机器供给声明面），确认？`, opts.yes);
+    if (!ok)
+        return ["机器配置面：未确认，跳过创建"];
+    await fs.mkdir(dst, { recursive: true });
+    await fs.writeFile(keep, "", "utf8");
+    return [`机器配置面：已创建 ${dst}`];
+}
 /** 部署清单：写 .opencode/.andops-manifest.json（部署面 + CLI 版本 + 清单结构版本） */
 export async function deployManifest(opts) {
     const dst = projectManifestPath(opts.targetDir);
-    const skills = await listSourceSkills(opts.repoRoot).catch(() => []);
+    const skills = await listExpectedSkills(opts).catch(() => []);
     const manifest = {
         cliVersion: CLI_VERSION,
         schema: 1,
@@ -388,6 +463,7 @@ export async function deployManifest(opts) {
             commands: skills,
             skills: [...skills, "_shared"],
             declarations: ["andops.yaml"],
+            machines: true,
         },
     };
     await fs.mkdir(path.dirname(dst), { recursive: true });
@@ -408,6 +484,7 @@ export async function deploy(opts) {
     results.push(...(await deployCommands(opts)));
     results.push(...(await copySkills(opts)));
     results.push(...(await deployDeclaration(opts)));
+    results.push(...(await deployMachinesFace(opts)));
     results.push(...(await deployManifest(opts)));
     results.push(...(await pruneStale(opts)));
     return results;

@@ -8,9 +8,10 @@
 - `and-admit` / `and-tidy` / `and-discard`：仅 **master worktree**。
 - [禁止] 在错误入口执行；入口不符即停。
 
-## 二、目标机写操作（git 归 skill · runtime 归入口）
+## 二、目标机写操作（git 归 skill · runtime 归入口 · 机器供给归 and-machine）
 
-- `[必须]` 目标机写操作按**操作类型**分属：**git 归 skill**（base clone / `fetch` / worktree 建删），**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / 升级 / 环境初始化 / `recycle`）。接口、动词与就绪判定的**单一权威**见 `./norms/AGENTS-deploy.md`，本节不复述其正文。
+- `[必须]` 目标机写操作按**操作类型**分属：**git 归 skill**（base clone / `fetch` / worktree 建删），**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / 升级 / `recycle`），**机器供给归 andops `and-machine`**（环境初始化 / 机器回收）。接口、动词与就绪判定的**单一权威**见 `./norms/AGENTS-deploy.md`，本节不复述其正文。
+- `[禁止]` 三件套管**机器供给**（直连 `kubectl` / `helm` / `containerd` 装机器 / 建集群 / 回收）；机器供给须经 andops `and-machine`（显式、用户输入驱动）。
 - `[禁止]` 直连 `kubectl` / `helm` / 集群 API 执行变更动作；`[禁止]` skill 操作目标机**非 git 文件 / 容器**。
 - `[必须]` 目标机 **git** 破坏性动作（worktree 移除）由 **skill 自守**：`[禁止]` `-D` / `--force`，git 拒绝即停、记原因继续。
 - 测试验证类只读访问（读状态 / 探针 / 日志）可直连，不受本约束。
