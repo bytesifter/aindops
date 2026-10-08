@@ -35,7 +35,9 @@
 
 [必须] **本地工作树 / 分支**的**删除**归 `and-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
 
-[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其**本地工作树**是否已注销、分支是否已删；发现**残留** → [必须] **兜底**执行 `git worktree remove <目录>` → `git branch -d <分支>`。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
+[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其**本地工作树**是否已注销、分支是否已删；发现**残留** → [必须] **兜底**执行 `git worktree remove <目录>` → **删本地分支**（序列见下条）。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
+
+[必须] **删本地分支序列（已合并对象）**：`git branch -d <分支>` 在分支配有 upstream 时按 **upstream** 判「是否全并入」，上游落后 / 分叉即**误拒**——即使该分支已并入 master（活样本：`feature/deploy-monitoring-init` 已并入 master，仅因领先上游 1 提交被拒）。故 [必须] **先去误因再删**：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有上游则 `git branch --unset-upstream <分支>` 摘除该过期配置 → `git branch -d <分支>`（此时判据回退为 HEAD = master）。无上游则跳过摘除、直接 `-d`。该序列 [禁止] 视为「绕过 git 拒绝」：`-d` 仍把关（未并入 master 即拒、拒绝即停），全程 [禁止] `-D` / `--force`。
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
 
@@ -95,5 +97,5 @@
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
 **最后更新**：2026-10-08
-**版本**：1.4
+**版本**：1.5
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

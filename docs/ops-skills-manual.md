@@ -1,15 +1,16 @@
-# 收口与看管 skill 操作手册
+# 收口、看管与废弃 skill 操作手册
 
-> 面向**运行者**（团队开发者 / AI agent）：如何用 `and-qualify` → `and-admit` → `and-tidy`（+ 发布占位 `and-release`）完成一轮「开发 → 验证 → 集成 → 环境看管」。
+> 面向**运行者**（团队开发者 / AI agent）：如何用 `and-qualify` → `and-admit` → `and-tidy` →（受控废弃 `and-discard`）（+ 发布占位 `and-release`）完成一轮「开发 → 验证 → 集成 → 环境看管 → 受控废弃」。
 > 行为标准（权威）在各 skill 内部的 `references/`；本手册只讲**怎么用、何时用、交接什么**。
 
-## 一、四件套一览
+## 一、skill 一览
 
 | skill | 执行入口 | 操作对象 | 产物 |
 |-------|----------|----------|------|
 | `and-qualify` | **非 master** worktree（`feature/<change>` 或游离态） | 当前 worktree | `dev-notes/test-reports/<feature>/`；已推 feature 分支 |
 | `and-admit` | master worktree（唯一写主干） | feature 分支 / master / change / **seed 三派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机 seed 派生对象（审计） | `dev-notes/governance/<ts>.md` |
+| `and-discard` | master worktree（硬顺序于 `and-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / seed 派生） | `dev-notes/governance/<ts>.md` |
 | `and-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
@@ -28,10 +29,14 @@
    v
 [and-tidy]  盘点 -> 落报告总览(动手前) -> 游离态固化 -> 清理审计 + 兜底(git worktree list 求差 + recycle ns/镜像) -> 补报告结果
    |  证据: dev-notes/governance/<ts>.md
+   v
+[and-discard]  读 tidy 报告(候选) -> 逐个归纳(丢什么/是否已被取代) -> 人挑选 -> 逐对象复验 -> 受控删未合并分支/远端 + seed 派生
+   |  证据: dev-notes/governance/<ts>.md
 ```
 
-- 交接只有一处：**verify → integrate**（`test-reports/<feature>/` + 已推分支）。
+- **交接两处**：**verify → integrate**（`test-reports/<feature>/` + 已推分支）；**tidy → discard**（tidy 治理报告 = discard 候选来源）。
 - **governance 是旁路**：不接在链上，随时可跑（看管本地残留、回收过期会话）。
+- **受控废弃须在 tidy 之后**：无 tidy 报告 → discard 停、提示先跑 tidy；报告是菜单，删前逐对象复验。
 
 ## 三、各步要点
 
@@ -61,11 +66,19 @@
 
 - 未实现；被调用即停下报告。未来管「master 发布：版本 / tag」。
 
+### and-discard（master 侧，受控废弃）
+
+1. 入口：master worktree 会话；**硬顺序**——须存在一份 `and-tidy` 治理报告（无 → 停、提示先跑 tidy）。
+2. 读 tidy 报告取候选（**未合并**对象；已合并对象归 tidy / admit）→ **逐个归纳**（主要内容 + 丢失清单 + 是否已被 master 取代）→ **交人逐对象挑选**。
+3. **删前逐对象复验实时状态**（报告是菜单非通行证，状态漂移即停）→ 本地先行（worktree → 本地分支）、**远端单独确认后置** → seed 派生（目标机 worktree 归 skill；ns + 镜像 tag 归入口 `recycle`）→ 报告。
+4. `[禁止]` 自主发现并删除；强制删除（`-D` / `--force` / `push --delete`）仅用于**经授权的未合并对象**；`[禁止]` 碰已合并对象、`[禁止]` 删当前会话 worktree。
+
 ## 四、停止纪律（少用阻断）
 
-- **只在「目标塌」时停**：入口不对 / 前置不满足 / 语义冲突 / git 写失败 / 调用者中断。
+- **只在「目标塌」时停**：入口不对 / 前置不满足 / 语义冲突 / git 写失败 / 对象复验不一致 / 调用者中断。
 - **其余失败记账 + 继续到出报告**：部署失败、测试失败 / 未执行、门禁未过、归档报错、集成验证失败、环境回收失败。
 - 原则：**能走到报告就走到报告**——失败也是证据。
+- **例外（and-discard）**：受控废弃 [必须] 逐对象等人工挑选与确认——破坏性动作是唯一按设计阻断「连续执行」的地方。
 
 ## 五、目标机操作与 ns
 
@@ -80,9 +93,9 @@
 
 ## 六、与共享引擎的关系
 
-- 三件套的判定经 `skills/_shared/`（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_branch_changes`，均**只读**）；skill 负责编排与写操作。
+- 收口 / 看管 / 废弃 skill 的判定经 `skills/_shared/`（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_branch_changes`，均**只读**）；skill 负责编排与写操作。
 - 契约见 `skills/_shared/references/`（inventory / gate / classify）；部署接口规范见 `norms/AGENTS-deploy.md`。
 
 **最后更新**：2026-10-08
-**版本**：1.4
+**版本**：1.5
 **相关文件**：./process-vision.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署接口规范）、../skills/and-qualify/SKILL.md 等

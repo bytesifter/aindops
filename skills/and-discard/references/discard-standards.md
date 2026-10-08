@@ -1,0 +1,98 @@
+# and-discard 受控废弃标准（skill 内部权威）
+
+本文档是 `and-discard` skill 的**行为标准唯一权威**：定义环境收敛中**受控废弃未合并迭代对象**的判定规则。本文件随 skill 分发（位于 `skills/and-discard/references/`），skill 运行时直接引用本文件执行。
+
+**边界**：本 skill 只废弃**未合并**的迭代对象；已合并对象的删除归 `and-tidy`（审计兜底）/ `and-admit`（合并后删），扫描与环境看管归 `and-tidy`。本文件 SHALL NOT 定义已合并对象删除、扫描盘点或主干退出规则。
+
+## 一、定位与加载
+
+- 归属：skill 内部参考文件（随 `and-discard` skill 分发）
+- 执行入口：**master worktree**（非 master 会话拒绝）
+- 操作对象：候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 seed 派生，`git -C <目录>` 定向）
+- 加载条件：执行 `and-discard` 时加载
+- 边界：本文件只收受控废弃约定；`openspec/specs/and-discard` 仅保留采用声明与指针
+
+## 二、候选来源与报告定位（硬顺序）
+
+[必须] 候选**只来自**最近一份 `and-tidy` 治理报告；无报告 → 停、提示「先执行 and-tidy」。
+
+[必须] 报告定位：在项目根 `dev-notes/governance/` 取**时间戳最新**且头部标识为 `and-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）的报告文件。该目录混有 `and-admit` 报告，[禁止] 误用。若当前上下文已有 `and-tidy` 贴出的报告链接，[推荐] 用它精确定位。
+
+[必须] **报告 = 菜单，非通行证**：报告是 `and-tidy` 那一刻的快照，只用于**指明看哪些对象**；[禁止] 把报告里的处置结论当作删除许可。删除决策 [必须] 经本 skill 逐对象复验（§四）+ 人工授权。
+
+## 三、候选清单与归纳
+
+[必须] 从报告「保留 / 待合并 / 异常」等节中取**未合并 master** 的对象作为候选（已合并对象 [禁止] 入候选，见 §五）。
+
+[必须] 对每个候选**逐个归纳**并展示：
+
+1. **主要内容**：分支名 / 关联 change（若有）及其状态 / 最后提交与日期 / 与 master 的差异概述（相对 `master...<分支>` 的改动文件与主题）/ 未跟踪文件 / 关联会话。
+2. **删除会丢什么（丢失清单）**：[必须] 列出未入 master 的提交、未跟踪文件、仅在本地存在的对象、远端分支 ref，以及 seed 派生（目标机 worktree / ns / 镜像 tag）。
+3. **是否已被 master 取代**：[推荐] 检查该迭代的 spec delta / 改动是否已被 master 上其它 change 覆盖，作为「为何可弃」的依据。
+
+[禁止] 归纳中臆造对象内容；以 git 实读为准。
+
+## 四、人挑选、复验与删除
+
+[必须] **人挑选**：把候选（含归纳与丢失清单）呈现给人，由人**逐对象**授权（对象 + 理由）。未授权对象 [必须] 保留、不处置。
+
+[必须] **逐对象复验（删前）**：对每个被授权对象，删除前 [必须] 以 git 实读复验其**实时**状态与报告/归纳时一致：
+
+- 本地分支仍存在；
+- `merged_to_master` 仍为**假**（若已为真 → 停、归 `and-tidy` / `and-admit`）；
+- 工作树脏否 / 提交 tip 无未预期新增（有变化 → 停、重报）；
+- 远端 ref 存在且 sha 未变；
+- 会话仍存在。
+
+任一不符 → 该对象**停**、报告；[禁止] 按过时信息删除。
+
+[必须] **删除序列**（每个对象；[必须] 本地先行、远端后置）：
+
+```
+1. 本地 worktree（如有）：git worktree remove <目录>
+     —— 脏 / 未跟踪导致拒绝时，经授权方可 --force
+2. 本地分支：git branch -D <分支>            （未合并 → 需授权，见红线 §四）
+3. 远端分支：git push <remote> --delete <分支>  （[必须] 单独确认，见下）
+4. 会话（如有）：opencode session delete <id>
+5. seed 派生对象：目标机 worktree 归 skill（ssh 直驱目标机 git worktree remove）；
+   ns + 镜像 tag 归标准入口 recycle --env <active> --seed <分支>（幂等，见 ./norms/AGENTS-deploy.md）
+```
+
+[必须] **远端删除单独确认**：第 3 步 [必须] 在本地删除完成后、单独向人确认；[禁止] 与本地删除合并为一次授权。
+
+[禁止] 删除**当前会话**所在的 worktree；[禁止] 未经授权使用 `-D` / `--force` 绕过 git 拒绝。
+
+## 五、对象清单与归属
+
+| 对象 | 归属 | 说明 |
+|------|------|------|
+| 本地 worktree | **本 skill** | `git worktree remove`；未合并/脏经授权强制 |
+| 本地分支 | **本 skill** | 未合并对象，经授权删除 |
+| 远端分支 | **本 skill** | 单独确认后 `push --delete` |
+| 会话 | **本 skill** | `opencode session delete`（经授权，不再要求「先固化」） |
+| 目标机 worktree（seed 派生） | **本 skill** | ssh 直驱目标机 git `worktree remove`（经授权可强制） |
+| ns + 镜像 tag（seed 派生） | **标准入口** | `recycle --env <active> --seed <分支>` |
+
+[禁止] 本 skill 触碰**已合并**对象（归 `and-tidy` / `and-admit`）。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
+
+## 六、报告要求
+
+[必须] 每次受控废弃产出**废弃报告**并落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。[必须] 分两次写同一文件：**总览节**（候选 + 逐个归纳 + 丢失清单）先落盘 → 删除 → **结果节**（授权 / 删除结果 / 保留 / 停）补落。
+
+[必须] 报告结构以 `../../_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节。报告作为证据留存，[必须] 独立于被删除的会话存在。
+
+## 七、停止纪律
+
+[必须] 仅「目标塌」时停：入口不符 / 无 `and-tidy` 报告 / 单对象复验不一致 / git 写失败 / 调用者中断。其余失败记账 + 继续到出报告（[禁止] 因单对象失败丢弃整套流程的记录）。
+
+## 八、默认值与档位
+
+- 报告目录：**`dev-notes/governance`**（skill 内置）
+- 报告保鲜期：**不设**（由 §四 逐对象复验兜底）
+- `profile`：`apply`（默认，盘点 + 人挑选 + 删除）/ `report-only`（只盘点、只归纳、不动手）
+
+两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
+
+**最后更新**：2026-10-08
+**版本**：1.0
+**相关文件**：../SKILL.md（执行步骤）、../../and-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、./norms/AGENTS-deploy.md（对象归属 / seed 派生）

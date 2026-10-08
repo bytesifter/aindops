@@ -50,7 +50,7 @@
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
 - **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --seed <分支>`（**幂等**，主回收后可安全重入）。
 
-[必须] 另删除该 feature 的**本地工作树（`git worktree remove`）与分支（`git branch -d`）**。[必须] 删除后**核查**删除结果（目标机工作树已移除 / ns 已回收 / 镜像 tag 已清 / 本地工作树已注销 / 分支已删）并记入收口报告；删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
+[必须] 另删除该 feature 的**本地工作树（`git worktree remove <目录>`）与本地分支**。删本地分支 [必须] 先去除 upstream 误拒：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有则 `git branch --unset-upstream <分支>` → `git branch -d <分支>`（`-d` 仍把关：未并入 master 即拒、拒绝即停；全程 [禁止] `-D` / `--force`）。[必须] 删除后**核查**删除结果（目标机工作树已移除 / ns 已回收 / 镜像 tag 已清 / 本地工作树已注销 / 分支已删）并记入收口报告；删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
 
@@ -122,5 +122,5 @@
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
 **最后更新**：2026-10-08
-**版本**：1.6
+**版本**：1.7
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

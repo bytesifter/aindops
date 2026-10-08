@@ -6,6 +6,7 @@
     "commands": [
       "and-admit",
       "and-design-system-audit",
+      "and-discard",
       "and-implementation-audit",
       "and-norm-audit",
       "and-openspec-upstream-audit",
@@ -17,6 +18,7 @@
     "skills": [
       "and-admit",
       "and-design-system-audit",
+      "and-discard",
       "and-implementation-audit",
       "and-norm-audit",
       "and-openspec-upstream-audit",

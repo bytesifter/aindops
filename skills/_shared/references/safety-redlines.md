@@ -1,11 +1,11 @@
-# 安全红线（收口与看管共享权威）
+# 安全红线（收口、看管与废弃共享权威）
 
-本文件是收口与看管三件套（`and-qualify` / `and-admit` / `and-tidy`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。三 skill 以指针引用本文件，不复述正文。
+本文件是收口、看管与废弃 skill（`and-qualify` / `and-admit` / `and-tidy` / `and-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。
 
 ## 一、执行入口
 
 - `and-qualify`：仅**非 master** 的当前会话 worktree（`feature/<change>` 或游离态）。
-- `and-admit` / `and-tidy`：仅 **master worktree**。
+- `and-admit` / `and-tidy` / `and-discard`：仅 **master worktree**。
 - [禁止] 在错误入口执行；入口不符即停。
 
 ## 二、目标机写操作（git 归 skill · runtime 归入口）
@@ -17,13 +17,23 @@
 
 ## 三、不可逆动作
 
-- 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`。
+- 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`（`and-discard` 经逐对象授权的**未合并**对象例外，见 §四）。
 - 会话删除前 [必须] 保证其代码工作已入 git（纯会话回收豁免该前提）。
+- **已合并本地分支**（已证并入 master）：`git branch` 删除在分支配有 upstream 时按 upstream 判定，上游落后 / 分叉会**误拒**；[必须] 先摘除该过期上游追踪配置（有上游时 `git branch --unset-upstream`）再去误因删除。该序列 [禁止] 视为「绕过 git 拒绝」——删除子命令仍把关（未并入 master 即拒），全程 [禁止] `-D` / `--force`。
 
-## 四、只写自己该写的对象
+## 四、废弃破坏性红线（`and-discard` 专属）
 
-- `and-qualify` 不写 master；`and-admit` 不碰他人脏工作；`and-tidy` 不碰 feature 态、不做合并 / 归档。
+- `[禁止]` 自主发现并删除：候选 `[必须]` 来自 `and-tidy` 治理报告；本 skill 不自行重扫。
+- `[必须]` 逐对象人工授权（对象 + 理由），删除前展示**丢失清单**（未入 master 的提交 / 未跟踪文件 / 远端 ref）。
+- `[必须]` 仅**经授权的未合并对象**才可使用强制删除（本地分支 / 远端分支 / 脏 worktree 的强制移除）——此处 git 的拒绝是「未经授权」信号；`[禁止]` 未经授权使用强制删除。
+- `[必须]` **远端**删除单独确认（本地先行、远端后置）。
+- `[禁止]` 触碰**已合并**对象（归 `and-tidy` / `and-admit`）。
+- `[必须]` 删前复验对象**实时**状态与报告一致，不一致即停。
+
+## 五、只写自己该写的对象
+
+- `and-qualify` 不写 master；`and-admit` 不碰他人脏工作；`and-tidy` 不碰 feature 态、不做合并 / 归档；`and-discard` 只废弃**未合并**对象、不自动发现。
 
 **最后更新**：2026-10-08
-**版本**：1.3
-**相关文件**：`./norms/AGENTS-deploy.md`、`../../and-qualify/references/verify-standards.md`、`../../and-admit/references/integration-standards.md`、`../../and-tidy/references/governance-standards.md`
+**版本**：1.4
+**相关文件**：`./norms/AGENTS-deploy.md`、`../../and-qualify/references/verify-standards.md`、`../../and-admit/references/integration-standards.md`、`../../and-tidy/references/governance-standards.md`、`../../and-discard/references/`
