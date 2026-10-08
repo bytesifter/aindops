@@ -45,10 +45,10 @@
 
 [必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
 
-[必须] 合并后回收获分支 **seed 三派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点），按操作类型分属两侧：
+[必须] 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点），按操作类型分属两侧：
 
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
-- **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --seed <分支>`（**幂等**，主回收后可安全重入）。
+- **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --branch <分支>`（**幂等**，主回收后可安全重入）。
 
 [必须] 另删除该 feature 的**本地工作树（`git worktree remove`）与分支（`git branch -d`）**。[必须] 删除后**核查**删除结果（目标机工作树已移除 / ns 已回收 / 镜像 tag 已清 / 本地工作树已注销 / 分支已删）并记入收口报告；删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
 

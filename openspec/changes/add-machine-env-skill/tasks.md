@@ -1,16 +1,19 @@
 # Tasks
 
-## 1. 规范与落点
+> 口径已按 **`AGENTS-deploy.md` v2.0**（git 归 skill / runtime 归入口）+ **B 裁决**（环境初始化归 `and-machine`）重定。
 
-- [ ] 1.1 `norms/AGENTS-deploy.md` 新增**机器域指针一节**：声明机器域能力归 `and-machine` skill（本 skill 即机器域入口），只给指针、不复述正文（验证：新增节存在且正文只含指针，无机器域规则复述）
-- [ ] 1.2 `norms/AGENTS-skill.md` 记录**「仅本仓 skill」分发例外**（默认可分发；仅本仓仅 andops 安装/使用）（验证：§二 分发与 §六 落点含该例外）
-- [ ] 1.3 `norms/AGENTS-glossary.md` 登记新术语：机器域 / 孤儿回收（无主口径）/ 仅本仓 skill（验证：glossary 含三条且各指向权威文件）
+## 1. 规范与落点（对齐 v2.0，补机器供给一段）
 
-## 2. 新 skill `and-machine`（供给 / 修复 / 回收）
+- [x] 1.1 `norms/AGENTS-deploy.md`（v2.0→v2.1）：§二 分工加"**机器供给归 andops `and-machine`**"、并从"runtime 归入口"清单删【环境初始化】；§六 基线同步去【环境初始化】；版本 2.0→2.1（验证：文件版本为 2.1；§二/§六 不再把环境初始化归入口，且给了机器供给的归属）
+- [x] 1.2 `norms/AGENTS-skill.md` 记录**「仅本仓 skill」分发例外**（默认可分发；仅本仓仅 andops 安装/使用）（验证：§二 分发与 §六 落点含该例外）
+- [x] 1.3 `norms/AGENTS-glossary.md` 登记新术语：机器域 / 孤儿回收（无主口径）/ 仅本仓 skill（验证：glossary 含三条且各指向权威文件）
+- [x] 1.4 `skills/_shared/references/safety-redlines.md §二`：删【环境初始化】、补"**机器供给归 `and-machine`**；[禁止] 三件套管机器供给（直连 kubectl/helm/containerd）"（验证：红线 §二 无"环境初始化归入口"、含机器供给归属）
+
+## 2. 新 skill `and-machine`（机器供给 / 修复 / 回收）
 
 - [ ] 2.1 建 `skills/and-machine/SKILL.md`（薄：执行入口 / 入参 / 安全红线 / 义务 / 停止纪律 / 标准驱动 / 反触发 / 协作边界）（验证：`SKILL.md` ≤500 行；frontmatter 含 `name`/`version`/`description`（含反触发））
-- [ ] 2.2 建 `skills/and-machine/references/machine-standards.md`（行为标准：供给 / 修复 / 回收四档 + 孤儿回收 / 显式用户输入驱动 / 域边界与协调顺序）（验证：标准覆盖 proposal 能力面，且声明"仅本仓""显式驱动""孤儿=无主"）
-- [ ] 2.3 迁入机器脚本：由 `myagent/deploy/env-prep + env-config` 与 `ops-tools/k8s/04` 提炼，落 skill 目录下（供给 / 修复 / 回收 / 孤儿）（验证：脚本就位于 skill 目录、被 `SKILL.md` 引用；无 `myagent` 私有路径硬编码；只读判定与写动作分离）
+- [ ] 2.2 建 `skills/and-machine/references/machine-standards.md`（行为标准：机器供给 / 修复 / 回收四档 + 孤儿回收 / **显式用户输入驱动** / 三段分工与协调顺序）（验证：标准覆盖 proposal 能力面，且声明"仅本仓""显式驱动""孤儿=无主"）
+- [ ] 2.3 迁入机器脚本：由 `myagent/deploy/env-prep + env-config` 与 `ops-tools/k8s/04` 提炼，落 skill 目录下（机器供给 / 修复 / 回收 / 孤儿）（验证：脚本就位于 skill 目录、被 `SKILL.md` 引用；无 `myagent` 私有路径硬编码；只读判定与写动作分离）
 - [ ] 2.4 声明面：`.opencode/andops.yaml` 机器清单段 + `machines/`（非密参数）+ age 密钥 + `.gitignore` 补丁（验证：一台机器可仅凭声明面被 skill 识别；密钥不入明文；`machines/` 与忽略规则一致）
 - [ ] 2.5 `docs/ops-skills-manual.md` 登记 `and-machine`（执行入口 / 操作对象 / 报告落点 / 仅本仓）（验证：手册含该 skill 条目）
 
@@ -26,7 +29,7 @@
 
 ## 5. 101 首验（验收）
 
-- [ ] 5.1 对 101 执行**供给 / 修复**（制品齐备 → 集群重建 → 自启保证 → 就绪判定）（验证：节点 Ready、默认 StorageClass 存在、本地 registry 可达；重启后自动恢复）
+- [ ] 5.1 对 101 执行**机器供给 / 修复**（制品齐备 → 集群重建 → 自启保证 → 就绪判定）（验证：节点 Ready、默认 StorageClass 存在、本地 registry 可达；重启后自动恢复）
 - [ ] 5.2 对 101 执行**孤儿回收**（显式触发）（验证：无主 ns / PVC 宿主目录 / 孤儿镜像清零；基线对象保留）
 - [ ] 5.3 产出首验证据（修复前后基线对照 + 清理清单含保留原因）（验证：证据落 `dev-notes/test-reports/`，逐项区分已回收与因属基线而保留）
 

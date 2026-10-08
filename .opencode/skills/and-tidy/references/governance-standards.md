@@ -39,7 +39,7 @@
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
 
-[必须] 审计与兜底时 [必须] **兜底**回收 **seed 三派生对象（目标机工作树 + ns + 镜像 tag）**，按操作类型分属两侧：**目标机工作树**归本 skill——经 ssh 直驱目标机 git `git worktree list` 求差得孤儿，执行 `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，拒绝即停）；**ns + 镜像 tag** 归**标准入口** `recycle --env <活跃环境> --seed <分支>`（幂等）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 目标机工作树路径为 `seed` 的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
+[必须] 审计与兜底时 [必须] **兜底**回收 **分支派生对象（目标机工作树 + ns + 镜像 tag）**，按操作类型分属两侧：**目标机工作树**归本 skill——经 ssh 直驱目标机 git `git worktree list` 求差得孤儿，执行 `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，拒绝即停）；**ns + 镜像 tag** 归**标准入口** `recycle --env <活跃环境> --branch <分支>`（幂等）。**主回收在 `and-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 目标机工作树路径为 `分支` 的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
 
 [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
 

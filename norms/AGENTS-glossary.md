@@ -31,8 +31,11 @@
 | change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
 | 部署接口规范 | 概念 | 开发/测试机部署的能力契约（git 归 skill / runtime 归入口） | `./norms/AGENTS-deploy.md` §二、§三 |
-| 目标机工作树 | 实体 | 目标机上按 seed 检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
-| seed 派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/AGENTS-deploy.md` §四、§八 |
+| 目标机工作树 | 实体 | 目标机上按分支检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
+| 分支派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/AGENTS-deploy.md` §四、§八 |
+| 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit/基础镜像），归 andops `and-machine`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
+| 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine/references/machine-standards.md` |
+| 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/process-vision.md` §七 |
 

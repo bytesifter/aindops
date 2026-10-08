@@ -18,6 +18,7 @@
 - **机器清单与供给参数**落 andops 声明面（机器参数项目无关，见 design）。
 - **机器域标准**放该 skill 的 `references/`（按 `AGENTS-skill.md §六` 落点）。
 - **项目侧职责收敛**：保留**机器检测（只读）**，去掉机器**写**能力（外仓 `myagent` 承接，另 change）。
+- **规范补刀（`AGENTS-deploy.md` v2.0 → v2.1）**：把【环境初始化】从入口 runtime 划出、**归本 skill**——改 `§二 分工` + `§六 基线` + `skills/_shared/references/safety-redlines.md §二`（依据：v2.0 的 design 未把环境初始化列入 runtime，属顺笔带过）。
 
 ## Capabilities
 
@@ -33,7 +34,7 @@
 
 - **新增**：`skills/and-machine/`（`SKILL.md` + `references/machine-standards.md` + 机器脚本）、`openspec/specs/and-machine/spec.md`。
 - **CLI**：`cli/`（per-skill"不分发"标记 + `and init/update` 仅 andops 安装）、`openspec/specs/andops-cli/spec.md`。
-- **规范**：`norms/AGENTS-deploy.md`（加机器域指针一节）、`norms/AGENTS-skill.md`（如涉及）、`norms/AGENTS-glossary.md`；`.opencode/`（安装面）。
+- **规范**：`norms/AGENTS-deploy.md`（v2.0→v2.1：§二 分工 + §六 基线 补机器供给归属）、`norms/AGENTS-skill.md`（如涉及）、`norms/AGENTS-glossary.md`、`skills/_shared/references/safety-redlines.md §二`；`.opencode/`（安装面）。
 - **声明面**：`.opencode/andops.yaml` 增机器清单段 + `machines/`（参数与 age 密钥）。
 - **外仓 `myagent`**：去机器写 / 留检测、`envs` 拆分（另 change 承接）。
 - **101（首个执行环境）**：执行一次修复 + 清理，产出证据，作为本 change 验收。

@@ -14,7 +14,7 @@
 
 - **目录**：skill 放 `skills/<name>/`，含 `SKILL.md` + `references/`；共享代码与契约放 `skills/_shared/`。
 - **命名**：`and-<name>`（`and-` 为 AndOps 保留前缀）。
-- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。
+- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：标记为**「仅本仓」**的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine`）。
 
 ## 三、`SKILL.md` 结构（团队增量）
 
@@ -46,7 +46,9 @@
 | 项目声明 | `.opencode/andops.yaml` |
 | 项目实现 | `deploy/deploy.sh` |
 
+> **仅本仓 skill**：个别公共层 skill（如 `and-machine`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
+
 **最后更新**：2026-10-07
-**版本**：2.1
+**版本**：2.2
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）
