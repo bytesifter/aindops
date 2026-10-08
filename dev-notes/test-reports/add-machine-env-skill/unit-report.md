@@ -16,6 +16,8 @@
 | 规范一致性套件 | `python -m pytest skills/_shared/tests` | 42 | 42 | 0 |
 | 契约校验 | `openspec validate add-machine-env-skill` | 1 | 1 | 0 |
 
+**合计：用例 84，通过 84，失败：0。**
+
 ## 覆盖率
 
 - **脚本语法覆盖**：26/26 脚本（100%）。

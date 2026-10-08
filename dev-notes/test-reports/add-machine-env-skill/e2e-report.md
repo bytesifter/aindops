@@ -69,6 +69,16 @@
 - **结论**：101 从"软拆态 + 历史残留"恢复为**机器就绪**（registry / k8s 单节点 / 默认 StorageClass / 监控 / buildkit），并具备**重启自恢复**；历史无主残留清零。
 - **[已修] 判据过宽根因**：孤儿回收的图像轴原按"非基线 + 无 pod 引用"，会误收**未运行的应用镜像**；已收窄为"悬空镜像"。
 - **[待办] containerd 沙箱镜像未改指本地库**（kubeadm warning）；本机已有故可运行。
-- **[未执行]** `reset-cluster` / `decommission` / `purge` / `cleanup-legacy` 四档未在本轮触发（见集成层报告）。
+- **[本轮未触发]** `reset-cluster` / `decommission` / `purge` / `cleanup-legacy` 四档未在本轮触发（见集成层报告）。
+
+**合计：端到端首验 4 项（供给 / 修复 / 重启自恢复 / 孤儿回收），通过 4，失败：0。**
+
+## 六、准出门禁留痕（and-qualify）
+
+- **执行入口门禁**：`worktree_ops_gate.py` → `allowed: true`（branch `feature/add-machine-env-skill`，非 master）。
+- **change 完整性前置门禁**：`worktree_merge_check.py --completeness-only` → `add-machine-env-skill` 19/19、`rename-seed-to-branch` 12/12，**均 complete** → 无需人判，直接放行。
+- **同步主干**：`git merge master --no-edit` → `Already up to date`（master 为本分支祖先，无冲突）。
+- **项目部署层**：andops **无 `deploy/` 标准入口**（§七 ①）→ 本项目**不适用**（无运行时产物）；环境层证据改由 `and-machine` 对 101 的首验承担（见上）。
+- **推送**：`feature/add-machine-env-skill` 已推送（含本报告）。
 
 **最后更新**：2026-10-08 ｜ **版本**：1.0

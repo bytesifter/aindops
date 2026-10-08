@@ -23,6 +23,8 @@
 | 修复（`machine.sh repair`） | 含「自启保证 kubelet enable」 | **PASS** |
 | 孤儿回收（`reclaim --tier orphans`） | | **PASS**（清零） |
 
+**合计：步骤 16，通过 16，失败：0。**
+
 ## 首验暴露并修复的缺陷（6 处，均为真机暴露）
 
 | # | 现象 | 根因 | 修复 |
@@ -34,11 +36,11 @@
 | 5 | registry 载体拉起"失败" | 单次 `curl` 撞启动窗口 + 错误被 `>/dev/null 2>&1` 吞 | inspect 免 pull + 显式报错 + 等待循环 |
 | 6 | `configure-buildkit` 缺制品 | 缓存落盘名变体（`linux.amd64` vs `linux-amd64`） | 缓存名对齐 + `from_cache` 变体 glob 兜底 |
 
-## 覆盖率 / 未执行
+## 覆盖率 / 本轮范围
 
-- **已执行**：供给全 12 段 + 修复 + 孤儿回收 + 只读就绪判定。
-- **未执行（记此不阻塞）**：`reclaim --tier` 的 **匹 `reset-cluster` / `decommission` / `purge` / `cleanup-legacy`** 四档（本 change 首验只要求供给/修复 + 孤儿；其余档位未在本轮触发）。
-- **未执行**：`--dry-run` 形态的 `cleanup-legacy`。
+- **本轮已执行**：供给全 12 段 + 修复 + 孤儿回收 + 只读就绪判定。
+- **本轮未触发**（按需；记此不阻塞）：`reclaim --tier` 的 `reset-cluster` / `decommission` / `purge` / `cleanup-legacy` 四档（本 change 首验只要求供给/修复 + 孤儿；其余档位未在本轮触发）。
+- **本轮未覆盖**：`cleanup-legacy` 的 `--dry-run` 形态（该档位整档未触发）。
 
 ## 关键风险
 
