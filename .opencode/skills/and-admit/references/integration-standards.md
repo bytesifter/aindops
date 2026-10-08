@@ -8,7 +8,7 @@
 
 - 归属：skill 内部参考文件（随 `and-admit` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
-- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）、环境 ns（合并后回收）
+- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）、目标机三派生对象（合并后回收）
 - 加载条件：执行 `and-admit` 时加载
 - 边界：本文件只收集成收口约定；`openspec/specs/and-admit` 仅保留采用声明与指针
 
@@ -45,7 +45,12 @@
 
 [必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
 
-[必须] 合并后回收获分支 **seed 三派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点）：经**标准入口** `recycle --env <活跃环境> --seed <分支>`（**幂等**，主回收后可安全重入）。[必须] 另删除该 feature 的**本地工作树（`git worktree remove`）与分支（`git branch -d`）**。[必须] 删除后**核查**删除结果（目标机工作树已移除 / ns 已回收 / 镜像 tag 已清 / 本地工作树已注销 / 分支已删）并记入收口报告；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §六、§八。
+[必须] 合并后回收获分支 **seed 三派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点），按操作类型分属两侧：
+
+- **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
+- **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --seed <分支>`（**幂等**，主回收后可安全重入）。
+
+[必须] 另删除该 feature 的**本地工作树（`git worktree remove`）与分支（`git branch -d`）**。[必须] 删除后**核查**删除结果（目标机工作树已移除 / ns 已回收 / 镜像 tag 已清 / 本地工作树已注销 / 分支已删）并记入收口报告；删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
 
@@ -96,7 +101,7 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：经**标准入口**先 **ensure-ready**、驱动 `provision`（`--env <活跃环境> --seed master`）与构建 / 部署，再运行**完整测试**（unit + 系统内 + e2e，三层全跑）。入口约定 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口 `build` / `up`，再运行**完整测试**（unit + 系统内 + e2e，三层全跑）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
 
 [必须] **三层全跑、不因单分支轮次收窄**——集成测试是发现「多变更集成问题」的唯一手段；与 `and-qualify` 的重复部署 / 测试代价接受。
 
@@ -116,6 +121,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-07
-**版本**：1.5
+**最后更新**：2026-10-08
+**版本**：1.6
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

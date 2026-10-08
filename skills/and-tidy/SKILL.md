@@ -1,6 +1,6 @@
 ---
 name: and-tidy
-version: 0.9.0
+version: 0.9.1
 description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-qualify）→ 清理审计 + 兜底（已合并 + 干净）→ 会话闲置回收。feature 态固化与当前会话游离态固化归 and-qualify，feature→master 合并与 master 收口提交与变更归档归 and-admit，本 skill 只做环境看管与其他/无会话游离态固化。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-qualify）、feature→master 合并 / 归档（走 and-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
@@ -9,16 +9,16 @@ metadata:
 
 # and-tidy 环境收敛（执行入口=master · 游离态固化 · 双信号驱动）
 
-本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / worktree / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计 + 兜底 → 会话闲置回收），最后向同一报告补落结果节。
+本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计 + 兜底 → 会话闲置回收），最后向同一报告补落结果节。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部 worktree / 分支 / 会话（含游离态，`git -C <目录>` 定向）。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机 seed 派生对象（审计）。
 
 **标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
 
 ## 目标（终态，AI 判定）
 
-环境收敛为——**无常驻的「可回收」对象**（游离工作 / 终端态 worktree / 闲置会话）；已固化的工作都入 git；产出治理报告。
+环境收敛为——**无常驻的「可回收」对象**（游离工作 / 终端态本地工作树 / 闲置会话）；已固化的工作都入 git；产出治理报告。
 
 ## 执行入口
 
@@ -42,7 +42,7 @@ metadata:
 - 只固化**其他 / 无会话**的游离态；[禁止] 对 feature 态固化（归 `and-qualify`）；当前会话游离态归 `and-qualify`。
 - 会话删除不可逆：回收前 [必须] 保证其代码工作已入 git（纯会话回收豁免）。
 - [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停。
-- 目标域（集群 / 部署 / 供给 / 回收）的一切写 [必须] 经**标准入口 `deploy/deploy.sh`**（接口与就绪判定见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 直接操作**目标机** git / 文件 / 容器。
+- 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 操作目标机**非 git 文件 / 容器**。
 
 （共享块见 `../_shared/references/safety-redlines.md`。）
 
@@ -51,7 +51,7 @@ metadata:
 - **[门禁]** 执行入口 = master worktree。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
-- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-admit` 合并后应删的**本地工作树 / 分支**是否真删；并消费入口**清单读面**（`--json` 枚举已供给 seed）求差得孤儿，核查其 **seed 三派生对象（目标机工作树 + ns + 镜像 tag）**是否回收；发现残留 → **兜底** `recycle --env <active> --seed <分支>`（幂等）。
+- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-admit` 合并后应删的**本地工作树 / 分支**是否真删；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --seed <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（`git worktree remove` / 入口 `recycle`，均幂等）。
 - **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
 - **[义务]** 结果节补落同一报告。
 
@@ -68,7 +68,7 @@ metadata:
 
 - feature 侧准出、feature 态固化、**当前会话游离态固化** → `and-qualify`，不在本 skill 范围。
 - feature→master 合并 / master 收口提交 / 变更归档 → `and-admit`，不在本 skill 范围。
-- worktree 创建（`git worktree add`）→ opencode 内置，不处理。
+- 本地工作树创建（`git worktree add`）→ opencode 内置，不处理。
 - 普通 git 操作（改文件、rebase 等）不涉及环境收敛 → 不触发本 skill。
 - 非当前项目（其他 projectID）的对象 → 不处理。
 
