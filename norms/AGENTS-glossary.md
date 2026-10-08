@@ -30,9 +30,9 @@
 | 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §三 |
 | change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
-| 部署接口规范 | 概念 | 开发/测试机部署的能力契约（入口动词 / 读面 / 分支派生） | `./norms/AGENTS-deploy.md` §二、§三 |
-| 目标机工作树 | 实体 | 目标机上由入口供给的 git worktree（≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §三、§四 |
-| 分支派生对象 | 概念 | 目标机工作树 / 命名空间 / 镜像 tag | `./norms/AGENTS-deploy.md` §三、§四 |
+| 部署接口规范 | 概念 | 开发/测试机部署的能力契约（git 归 skill / runtime 归入口） | `./norms/AGENTS-deploy.md` §二、§三 |
+| 目标机工作树 | 实体 | 目标机上按 seed 检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
+| seed 派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/AGENTS-deploy.md` §四、§八 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/process-vision.md` §七 |
 
@@ -45,6 +45,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-10-07
-**版本**：0.2
+**最后更新**：2026-10-08
+**版本**：0.3
 **相关文件**：../AGENTS.md（路由表）、./docs/process-vision.md（环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md

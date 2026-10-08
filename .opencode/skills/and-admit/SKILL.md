@@ -1,6 +1,6 @@
 ---
 name: and-admit
-version: 0.4.0
+version: 0.4.1
 description: "master 侧准入收口（执行入口=master worktree，唯一写主干的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费 and-qualify 产出的 test-reports 与 test-plans，档位分治 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-qualify）、环境看管与游离态固化 + 会话回收（走 and-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -37,7 +37,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；只有本 skill 可写主干。
-- 目标域（集群 / 部署 / 供给 / 回收）的一切写 [必须] 经**标准入口 `deploy/deploy.sh`**（接口与就绪判定见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 直接操作**目标机** git / 文件 / 容器。
+- 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 操作目标机**非 git 文件 / 容器**。
 - 不可逆动作（push master / 合并）失败即停；[禁止] `--force`。
 - 语义冲突 [禁止] 自动决定解法；收口提交范围见 `references/integration-standards.md` §六。
 
@@ -48,10 +48,10 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[门禁]** 执行入口 = master worktree。
 - **[门禁]** 每个待合并对象通过合并门禁（档位 + G3 测试完整性）；未过 → 记「未合并（原因）」，不合并。
 - **[义务]** feature→master 合并（`--no-ff`，只本地）；冲突：机械自动解 / 语义停下交人。
-- **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：经标准入口 `recycle --env <active> --branch <分支>`，并删除该 feature 的**本地工作树 + 分支**，再核查删除结果（目标机工作树已移除 / ns 已回收 / 本地工作树已注销 / 分支已删）；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。
+- **[义务]** 合并后回收获分支 **seed 三派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --seed <分支>`（幂等），并删除该 feature 的**本地工作树 + 分支**，再核查删除结果（目标机工作树已移除 / ns 已回收 / 本地工作树已注销 / 分支已删）；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-tidy` 兜底。
 - **[义务]** 归档资格【合并后复判】+ 归档。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §六，不复述）。
-- **[义务][非门禁]** 经标准入口对 master 做集成验证：先 **ensure-ready**，驱动 `provision`（`--env <active> --branch master`）→ build / up，再跑完整测试（`delivery` 三层全跑 / `smoke` 仅 unit）→ 出报告；未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层测试记「未执行」，不阻断收口）。
+- **[义务][非门禁]** 经标准入口对 master 做集成验证：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：base clone → `git worktree add <master worktree>` → `cd <worktree>/deploy`）并驱动入口 `build` / `up`，再跑完整测试（`delivery` 三层全跑 / `smoke` 仅 unit）→ 出报告；未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层测试记「未执行」，不阻断收口）。
 
 ## 停止（目标塌）
 
