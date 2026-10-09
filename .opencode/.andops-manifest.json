@@ -32,6 +32,7 @@
     ],
     "declarations": [
       "andops.yaml"
-    ]
+    ],
+    "machines": true
   }
 }

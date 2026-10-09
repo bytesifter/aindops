@@ -95,7 +95,7 @@
 
 [必须] `and-admit` 产出**集成收口报告**，落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
-[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。
+[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 + 各动作小节）可自由排布；契约字段/列语义稳定、[禁止] 改动。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（测试计划/报告缺失、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
@@ -121,6 +121,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-08
-**版本**：1.7
+**最后更新**：2026-10-09
+**版本**：1.8
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

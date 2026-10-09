@@ -2,6 +2,8 @@
 
 本模板是**集成收口报告结构的唯一权威**（`and-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
+**双面结构**：报告分**人读层**（要点 + 各动作小节——可自由重排）+ **契约层**（各动作小节内的固定列语义）。人读层可重排，固定列语义 [禁止] 随意改动。
+
 ```markdown
 # 集成收口报告 <时间戳>
 
@@ -10,6 +12,12 @@
 - 执行入口：<master worktree 目录>
 - 档位（profile）：delivery / smoke
 - 集成标准版本：<references/integration-standards.md 版本>
+
+## 要点（先看这里）
+
+- 本轮合并：<N> 个分支（<change 列表>）；未合并：<M> 个
+- 归档：<N> 个 change；收口提交 / 发布：<已提交 / 已推送 | 无>
+- 需要你处理 / 异常：<无 / 摘要>
 
 ## 合并门禁与合并
 
@@ -32,7 +40,7 @@
 
 | 目录 | commit message | 推送 | 备注 |
 |------|----------------|------|------|
-| <master worktree> | integrate: <关联 change 主题> master 收口 | 成功 / 失败(原因) | 报告先落盘随提交入库；hash 由 git log 提供，不写入报告 |
+| <M 或 master worktree> | integrate: <关联 change 主题> master 收口 | 成功 / 失败(原因) | 报告先落盘随提交入库；hash 由 git log 提供，不写入报告 |
 
 - 收口判定：提交仅限**本次运行产物**（归档产物 + 集成报告）；HEAD 领先 `origin/master` → 发布；两者解耦，in-progress change 不门控。
 
@@ -58,18 +66,25 @@
 | 停止点 | 原因 |
 |--------|------|
 | <门禁/合并/归档/收口提交与发布/集成验证> | <git 失败 / 合并冲突 / 归档报错 / 标准缺失 / 显式中断> |
+
+## 图例
+
+- 短把手：M = <master worktree 完整路径>（完整路径只在图例出现一次）。
 ```
 
 ## 填写规则
 
+- **要点**：结论先行，3 条以内；汇总合并 / 归档 / 收口发布 / 待处理异常。
 - **合并**：门禁通过的 `pending_merge` 对象一行，记录门禁结果与合并/推送。
 - **归档**：`archives` 中 `archive_ready` 的 change 一行，如实记录；报错 → 「异常」。
 - **收口提交与发布**：master 提交 / 发布结果；未执行记原因。
 - **master 集成验证结果**：部署 + 三层测试（unit / 系统内 / e2e）结果；未执行记原因（三态）。
 - **未合并（原因）**：只列门禁拦下的质量类原因（`reasons` 多项）。
+- **短把手**：worktree 用 `M` = master；完整路径只在「图例」出现一次。
 - 报告 [必须] 独立于被删除的会话存在。
 
 ## 版本记录
 
 - 2026-10-04：初版（从 `and-tidy` 的合并/归档/M 链报告小节拆出）
 - 2026-10-06：迁入 `_shared/templates/`（报告结构唯一权威），补「master 集成验证结果」小节
+- 2026-10-09：双面重构（结论先行「要点」节；worktree 短把手 `M` + 图例）
