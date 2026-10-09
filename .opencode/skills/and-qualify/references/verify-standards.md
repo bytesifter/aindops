@@ -60,6 +60,8 @@
 
 ## 五、部署驱动（skill 直驱目标机 git + 入口 runtime 动词）
 
+[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍本地必跑），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
+
 [必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
 [必须] **供给归 skill**：经 ssh 直驱目标机 git——确保 base clone（`~/.andops/repos/<project>.git`，缺则 `clone --bare`、否则 `fetch`）→ `git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支>` → `cd <worktree>/deploy`。[必须] 目标机工作树路径为 `分支`（当前分支名）的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] skill 直连目标机**非 git 文件 / 容器 / 集群**。
@@ -95,6 +97,7 @@
 4. 调用者显式中断
 
 **记账 + 继续（不阻断闭环，落报告对应区）**：
+- 环境层「已声明 skip」（`.opencode/andops.yaml` 的 `env: skip`）→ 记「不适用（已声明）」，跳过部署与环境层测试（unit 照跑）
 - 部署失败 / 标准入口缺失（有运行时产物）→ 记「部署失败」，后续环境层测试记「未执行」
 - 未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层测试记「未执行」，不判目标塌
 - 无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 记「未执行」+ 提示换机

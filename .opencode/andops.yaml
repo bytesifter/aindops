@@ -8,6 +8,10 @@
 # 同时也是标准入口 `--env` 的取值（本仓无 deploy 入口时仅前者生效）。
 active: "101"
 
+# 环境层适用性：本仓为规范 / 工具仓，无部署、无环境层测试 → skip。
+# 由 and-doctor 诊 / 修；ops 三件套（and-qualify / and-admit / and-tidy）读取。
+env: "skip"
+
 # skill 可迭代默认值（缺项时 skill 用兜底并提示「未声明」）
 skills:
   and-tidy:
