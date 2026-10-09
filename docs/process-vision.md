@@ -83,6 +83,7 @@
 只记录**真实现状**；未核实项标「未验证」。
 
 - **已建（规范 + 执行 + 证据闭环）**：实现环节（`AGENTS-code` + `/opsx-apply`）；验证环节（`AGENTS-test` + `and-qualify` 出报告 + `and-admit` G3 门禁 + master 集成验证三层全跑）；收口、看管与受控废弃（`and-qualify` / `and-admit` / `and-tidy` / `and-discard`）与**开发/测试机部署接口规范**（`norms/AGENTS-deploy.md`：git 归 skill / runtime 归入口 · 分支派生 / 目录约定 / 就绪三态）。
+- **配置层就绪 / 智能修复（已建）**：`and-doctor` skill（**可分发** · 智能层）——对 AndOps 在一个项目里的 **`.opencode` 配置层**做**只读自检**（工具面/漂移 · 指针面 · 声明面（`active` / `env`）· 机器声明面）+ **智能修复**（AI 生成 / 修正声明，经确认 · 幂等 · 复检为绿），产出**就绪度报告**；填上"工具装好 → 配置完成"之间缺失的承重件。行为标准 `skills/and-doctor/references/doctor-standards.md`；机械动作归 `and` CLI、**部署环境归 ops 三件套**、机器写归 `and-machine`。
 - **部署形态（开发 / 测试机）**：目标机代码以 **git 供给** 为准——**skill 用 `git worktree` 在目标机检出迭代分支**，进入该 worktree 的 `deploy/` 由**入口在目标机本地执行**（`build` / `up` / `check` / `smoke` / `recycle`）；镜像身份绑定 rev。写操作分属 **git 归 skill / runtime 归入口**。生产部署未建（归发布能力）。
 - **半建**：需求 / 方案环节有落点（`dev-notes/requirements`、`proposals`、`test-plans`）但无生产者规范 + skill；发布能力有**占位桩** `and-release`（未实现）；环境生命周期含派生 ns 回收（`and-admit` 合并主回收 + `and-tidy` 兜底）。
 - **未建**：交付 / 部署 / 发布的**完整**规范 + 执行 + 证据闭环（`and-release` 未实现；生产侧运维未建）。
@@ -122,5 +123,5 @@
 - **闭环红线**：本愿景对应的能力以「`AGENTS-*.md` 规范 + `skills/` 执行 + 证据落点」三件闭环为准；对外文章（`articles/`）可引用本愿景，但不作为权威来源承重。
 - 名词定义见 `./norms/AGENTS-glossary.md`（体系名词索引，指针式）。
 
-**最后更新**：2026-10-08
-**版本**：0.5
+**最后更新**：2026-10-09
+**版本**：0.7

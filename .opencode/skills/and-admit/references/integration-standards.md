@@ -101,6 +101,8 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
+[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑）；`auto`（缺省）→ 按下条执行。
+
 [必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再运行**完整测试**（unit + 系统内 + e2e，三层全跑）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
 
 [必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**应用侧**（本 skill 驱动入口），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
