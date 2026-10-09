@@ -1,6 +1,6 @@
 ---
 name: and-discard
-version: 0.1.0
+version: 0.1.1
 description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 and-tidy 之后）：以最近一份 and-tidy 治理报告为候选清单，逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 seed 派生）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端时使用。反触发：已合并对象的删除（走 and-tidy / and-admit）、迭代退出主干（走 and-qualify / and-admit）、扫描盘点与环境看管（走 and-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -42,7 +42,7 @@ metadata:
 - [必须] **远端**删除单独确认（本地先行、远端后置）。
 - 不可逆动作失败即停；强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**。
 - [禁止] 删除**当前会话**所在的 worktree；[禁止] `--force` 绕过未经授权的 git 拒绝。
-- （共享块见 `../_shared/references/safety-redlines.md`；破坏性条款见其 §四。）
+- （共享块见 `../_shared/references/safety-redlines.md`；破坏性条款见其 §四；运行时基础定义见 `../_shared/references/base-definition.md`。）
 
 ## 需要做的事（义务）
 
@@ -53,6 +53,7 @@ metadata:
 - **[义务]** 删前**逐对象复验实时状态**；与报告不符 → 停、重报。
 - **[义务]** 受控删除（顺序与归属见 `references/discard-standards.md` §四）。
 - **[义务]** 报告落盘（总览先落、结果补落）。
+- **[义务]** 运行末提交并推送本轮废弃报告（见 `references/discard-standards.md` §六）。
 
 ## 停止（目标塌）
 

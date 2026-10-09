@@ -1,7 +1,7 @@
 ---
 name: and-admit
-version: 0.4.1
-description: "master 侧准入收口（执行入口=master worktree，唯一写主干的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费 and-qualify 产出的 test-reports 与 test-plans，档位分治 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-qualify）、环境看管与游离态固化 + 会话回收（走 and-tidy）、普通 git 操作。"
+version: 0.4.2
+description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费 and-qualify 产出的 test-reports 与 test-plans，档位分治 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-qualify）、环境看管与游离态固化 + 会话回收（走 and-tidy）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
@@ -9,7 +9,7 @@ metadata:
 
 # and-admit 准入收口（执行入口=master worktree · 门禁 → 合并 → 归档 → 收口提交与发布 → 集成验证）
 
-本 skill 是 master 侧**准入收口**的唯一入口，也是**唯一写主干的 skill**：对已准出、已推送的 feature 分支执行「合并门禁 → feature→master 合并 → 归档 → 收口提交与发布 → master 集成验证」闭环。
+本 skill 是 master 侧**准入收口**的唯一入口，也是**唯一合并 / 归档 / 收口主干结构**的 skill（**证据类产物**由各产出 skill 各自提交推送，见 `../_shared/references/base-definition.md` §二）：对已准出、已推送的 feature 分支执行「合并门禁 → feature→master 合并 → 归档 → 收口提交与发布 → master 集成验证」闭环。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = feature 分支（合并）、master（收口提交）、change（归档）。
 
@@ -36,12 +36,12 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 安全红线（永久 · 不随档位放宽）
 
-- 执行入口为 **master worktree**；只有本 skill 可写主干。
+- 执行入口为 **master worktree**；主干**结构**变更（合并 / 归档 / 收口结构提交）只有本 skill 可写；证据类产物由各产出 skill 各自提交推送。
 - 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 操作目标机**非 git 文件 / 容器**。
 - 不可逆动作（push master / 合并）失败即停；[禁止] `--force`。
 - 语义冲突 [禁止] 自动决定解法；收口提交范围见 `references/integration-standards.md` §六。
 
-（共享块见 `../_shared/references/safety-redlines.md`。）
+（共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。）
 
 ## 需要做的事（义务）
 

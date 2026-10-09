@@ -81,6 +81,8 @@
 
 [必须] 报告结构以 `../../_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
+[必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的废弃报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断流程。
+
 ## 七、停止纪律
 
 [必须] 仅「目标塌」时停：入口不符 / 无 `and-tidy` 报告 / 单对象复验不一致 / git 写失败 / 调用者中断。其余失败记账 + 继续到出报告（[禁止] 因单对象失败丢弃整套流程的记录）。
@@ -93,6 +95,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-10-08
-**版本**：1.0
-**相关文件**：../SKILL.md（执行步骤）、../../and-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、./norms/AGENTS-deploy.md（对象归属 / seed 派生）
+**最后更新**：2026-10-09
+**版本**：1.1
+**相关文件**：../SKILL.md（执行步骤）、../../and-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / seed 派生）

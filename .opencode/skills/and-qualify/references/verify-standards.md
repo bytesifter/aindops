@@ -104,7 +104,7 @@
 
 ## 八、报告要求
 
-[必须] `and-qualify` 产出分层测试报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-tidy`）或集成收口报告（归 `and-admit`）。
+[必须] `and-qualify` 产出分层测试报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-tidy`）或集成收口报告（归 `and-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 8），使其成为分支的一部分。
 
 ## 档位（profile）
 
@@ -115,6 +115,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-08
-**版本**：1.4
-**相关文件**：../SKILL.md（执行步骤）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）
+**最后更新**：2026-10-09
+**版本**：1.5
+**相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）
