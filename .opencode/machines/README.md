@@ -13,7 +13,7 @@
 
 ## 键（机器层面 · 非密）
 
-`CARRIER` / `HOST` / `SSH_USER` / `REGISTRY` / `REGISTRY_REPO` / `K8S_VERSION` / `HELM_VERSION` / `BUILD_HOST` / `PROXY_ENABLE` / `PROXY` / `MONITOR`
+`CARRIER` / `HOST` / `SSH_USER` / `REGISTRY` / `REGISTRY_REPO` / `K8S_VERSION` / `HELM_VERSION` / `BUILD_HOST` / `PROXY_ENABLE` / `PROXY` / `MONITOR` / `CACHE_DIR` / `REGISTRY_DATA_DIR`
 
 > **项目特有项不属本声明面**：目标机仓库目录（`REPO_DIR_ON_TARGET`）、业务 / seed 配置等留在项目自身配置（`deploy/envs/`）。
 > 同一台机器可在多个项目各填一份（按用途）——各项目内部闭环、互不依赖。

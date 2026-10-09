@@ -4,7 +4,7 @@
 # @desc:      孤儿回收（回收档）——只收**无主**残留（无对应分支 / 项目锚点的对象）。
 #             判据以"机器自证"为主（**不读别的项目仓**，见 design D14 / 标准 §五）：
 #               · PVC 宿主目录 无对应 PV            （机器自证，始终判定）
-#               · 非基线镜像   无任何 pod 引用       （机器自证，始终判定）
+#               · 悬空镜像（无 tag）  无任何 pod 引用       （机器自证，始终判定）
 #               · 无主 ns      不在活锚点清单        （须 --live 显式给；否则 SKIP，不臆断）
 #               · 孤儿目标机工作树                  （须 --worktrees 显式给）
 #             **有主**（分支仍在）的对象归分支生命周期（收口 / 看管三件套），本 skill 不碰。
@@ -62,7 +62,7 @@ if command -v kubectl >/dev/null 2>&1 && kubectl get pv >/dev/null 2>&1; then
         case " ${pvs} " in *" ${n} "*) ;; *) printf 'hostdir|%s|PVC 宿主目录无对应 PV\n' "${d}" ;; esac
     done
 fi
-# 2) 非基线镜像无任何 pod 引用（机器自证）
+# 2) 悬空镜像无任何 pod 引用（机器自证）
 if command -v nerdctl >/dev/null 2>&1; then
     used=""
     if command -v kubectl >/dev/null 2>&1; then
@@ -70,8 +70,9 @@ if command -v nerdctl >/dev/null 2>&1; then
     fi
     for img in $(nerdctl -n k8s.io images --format '{{.Name}}' 2>/dev/null); do
         # 只收"悬空镜像"（无 tag 的 <none>，报告为 sha256:<digest>）：客观垃圾，机器自证成立。
-        # 有 tag 的非基线镜像属**项目制品**（如 pgvector:pg18），"无 pod 引用"并不能证明它无主
-        # （fresh 集群里任何应用镜像都"无 pod 引用"）——[禁止] 在此回收，归 `purge`（显式、机器回基线）。
+        # 有 tag 的非基线镜像属**应用制品**（"无 pod 引用"不能证明它无主——fresh 集群里任何
+        # 应用镜像都"无 pod 引用"）——[禁止] 在此回收；其清理归**应用侧**（经入口、人工确认后），
+        # 机器域 [禁止] 选择性删除应用镜像（见 change relocate-app-artifacts-out-of-machine）。
         case "${img}" in sha256:*) ;; *) continue ;; esac
         printf 'image|%s|悬空镜像（无 tag）\n' "${img}"
     done

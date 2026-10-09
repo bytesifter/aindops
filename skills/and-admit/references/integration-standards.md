@@ -101,7 +101,9 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口 `build` / `up`，再运行**完整测试**（unit + 系统内 + e2e，三层全跑）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再运行**完整测试**（unit + 系统内 + e2e，三层全跑）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
+
+[必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**应用侧**（本 skill 驱动入口），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
 [必须] **三层全跑、不因单分支轮次收窄**——集成测试是发现「多变更集成问题」的唯一手段；与 `and-qualify` 的重复部署 / 测试代价接受。
 
@@ -121,6 +123,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-08
-**版本**：1.7
+**最后更新**：2026-10-09
+**版本**：1.8
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

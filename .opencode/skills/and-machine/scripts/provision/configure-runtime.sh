@@ -3,7 +3,7 @@
 # @component: and-machine/provision/configure-runtime
 # @desc:      配置·运行时：从制品缓存安装 containerd/nerdctl/crictl/runc/cni + age；
 #             建本地 registry:2（host 网络，容器自启）+ 可选 UI；containerd certs.d
-#             （本地 registry insecure + docker.io 加速 + 构建基础镜像 mirror）；宿主基线
+#             （本地 registry insecure + docker.io 加速）；宿主基线
 #             自愈（/etc/hosts 回环 + 清理旧版遗留 registry 单元）——init 型幂等。
 #             目标侧 payload：由 provision/repair 经 am_pipe_payload 注入（前置 baseline.env + teardown.lib.sh）。
 # @type:      configure（纯配置，零下载；registry 引导镜像除外）
@@ -143,20 +143,6 @@ server = "https://registry-1.docker.io"
 [host."${DOCKER_MIRROR}"]
   capabilities = ["pull", "resolve"]
 EOF
-# 构建基础镜像的源域 → 本地 registry（使项目构建 FROM 命中本地库；源域从基线清单派生）
-for line in "${BASE_IMAGES[@]}"; do
-    IFS='|' read -r src _local <<< "${line}"
-    host="${src%%/*}"
-    [ -n "${host}" ] || continue
-    mkdir -p "/etc/containerd/certs.d/${host}"
-    cat > "/etc/containerd/certs.d/${host}/hosts.toml" <<EOF
-server = "https://${host}"
-
-[host."http://${REGISTRY}"]
-  capabilities = ["pull", "resolve"]
-  skip_verify = true
-EOF
-done
 if [ -n "${PROXY}" ]; then
     mkdir -p /etc/systemd/system/containerd.service.d
     cat > /etc/systemd/system/containerd.service.d/proxy.conf <<EOF

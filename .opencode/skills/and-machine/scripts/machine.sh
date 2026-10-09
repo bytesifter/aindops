@@ -20,7 +20,7 @@ usage() {
 and-machine <action> [选项]
 
 action:
-  provision   机器供给（runtime+registry → k8s → 集群验证 → 监控 → buildkit → age → 基础镜像 seed）
+  provision   机器供给（runtime+registry → k8s → 集群验证 → 监控 → buildkit → age）
   repair      修复（制品补齐 → 集群重建 → 自启保证 → 就绪判定）
   reclaim     机器回收（显式，破坏性）—— 须 --tier
 
@@ -28,7 +28,7 @@ action:
   --tier <档>     reclaim 档位：reset-cluster | decommission | purge | cleanup-legacy | orphans
   --machine <名>  机器名（缺省取 .opencode/andops.yaml 的 active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
-  --cache|--images  制品销毁（purge）的靶子；缺省两者
+  --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归应用侧）
   --live <文件>     孤儿回收（orphans）的活锚点清单（分支 / ns）
   --worktrees <目录> 孤儿回收的目标机工作树搜索根（可选）
   --yes           跳过交互确认（破坏性动作必需）
@@ -48,7 +48,7 @@ main() {
             -h|--help)   usage; return 0 ;;
             --yes|-y)    AM_YES=1; shift ;;
             --json)      AM_JSON=1; shift ;;
-            --cache|--images) extra+=("$1"); shift ;;
+            --cache)     extra+=("$1"); shift ;;
             --live)      extra+=("$1" "${2:-}"); shift 2 ;;
             --worktrees) extra+=("$1" "${2:-}"); shift 2 ;;
             *) am_die "未知参数：$1（用 --help）" ;;

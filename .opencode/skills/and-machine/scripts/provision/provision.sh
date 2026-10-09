@@ -66,7 +66,7 @@ am_step() { # $1=名称  $2=payload 路径
 }
 
 # ---- prepare 段 ----
-for p in prepare-runtime prepare-k8s prepare-helm prepare-buildkit prepare-monitor prepare-base-images; do
+for p in prepare-runtime prepare-k8s prepare-helm prepare-buildkit prepare-monitor; do
     am_step "prepare:${p}" "${SCRIPT_DIR}/${p}.sh" || break
 done
 

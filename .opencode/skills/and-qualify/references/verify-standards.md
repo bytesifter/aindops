@@ -27,7 +27,7 @@
 2. 同步主干  git -C <当前 worktree> merge master --no-edit
 3. 冲突解决  见 §四
 4. 推送      git -C <当前 worktree> push -u origin <当前分支>（使目标机可 fetch；先推后拉）
-5. 检出+部署 ensure-ready（探 `check --json`，见 §五）→ skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy → 驱动入口 build / up（`--branch`=<当前分支>）
+5. 检出+部署 ensure-ready（探 `check --json`，见 §五）→ skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy → 驱动入口（入口暴露 `warm` 时先预热）build / up（`--branch`=<当前分支>）
 6. 测试      单元在本地跑；系统内 / 端到端经驱动入口动词（见 §六）
 7. 报告      产出分层测试报告（见 §六）
 8. 提交并推送 提交验证产物（冲突解决结果 + 分层测试报告）→ 再次 git -C <当前 worktree> push
@@ -60,13 +60,15 @@
 
 ## 五、部署驱动（skill 直驱目标机 git + 入口 runtime 动词）
 
-[必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
+[必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle` / 可选 `warm`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
 [必须] **供给归 skill**：经 ssh 直驱目标机 git——确保 base clone（`~/.andops/repos/<project>.git`，缺则 `clone --bare`、否则 `fetch`）→ `git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支>` → `cd <worktree>/deploy`。[必须] 目标机工作树路径为 `分支`（当前分支名）的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] skill 直连目标机**非 git 文件 / 容器 / 集群**。
 
 [必须] **ensure-ready**：驱动入口前先探入口就绪读面（`check --env <活跃环境> --json`，含凭据缺失 reason）；未就绪 → 驱动入口初始化；仍不就绪 / 入口不会自举 → 记「未就绪」并提示（不阻断闭环，见 §七）。
 
 [必须] 在检出后的目标机工作树内驱动入口 `build` / `up` / `check` / `smoke`；`分支` 原样传，`ns` / 镜像 tag 变换归入口（见 `./norms/AGENTS-deploy.md` §四）。
+
+[必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手使构建基础镜像就绪；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**应用侧**（本 skill 驱动入口），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
 [必须] 标准入口缺失 / 未声明活跃环境（`./norms/AGENTS-deploy.md` §七 ①）→ 有运行时产物 → 阻塞（停下报告 + 提示）；无运行时产物 → 不适用（记「未执行」，继续）。无运行时（缺 bash / ssh，`./norms/AGENTS-deploy.md` §七 ③）→ 记账 + 提示换机。
 
@@ -115,6 +117,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-08
-**版本**：1.4
+**最后更新**：2026-10-09
+**版本**：1.5
 **相关文件**：../SKILL.md（执行步骤）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）

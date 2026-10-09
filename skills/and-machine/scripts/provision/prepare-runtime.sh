@@ -81,15 +81,6 @@ server = "https://registry-1.docker.io"
 [host."${DOCKER_MIRROR}"]
   capabilities = ["pull", "resolve"]
 EOF
-    # 构建基础镜像 mirror → 本地 registry（使项目构建 FROM 命中本地库）
-    mkdir -p "/etc/containerd/certs.d/docker.m.daocloud.io"
-    cat > "/etc/containerd/certs.d/docker.m.daocloud.io/hosts.toml" <<EOF
-server = "${DOCKER_MIRROR}"
-
-[host."http://${REGISTRY}"]
-  capabilities = ["pull", "resolve"]
-  skip_verify = true
-EOF
     systemctl daemon-reload
     systemctl enable --now containerd
     sock="${CONTAINERD_ENDPOINT#unix://}"
