@@ -14,7 +14,7 @@
 | 层 | 是否验证 | 通过标准 |
 |----|---------|---------|
 | 单元（unit） | 需要 | 全量共享单测套件通过（`pytest skills/_shared/tests`）；规范一致性检查器 `check_norms.py` errors=0；副本同步 `check_skill_copy_sync.py` 0 不一致；机器 skill 脚本 `bash -n` 全通过；精确 grep 无 `BASE_IMAGES` / `基础镜像`；101 只读 `check.sh` 全 PASS |
-| 环境相关层（系统内 / 端到端） | 不适用（无运行时产物 / 无目标环境入口） | — |
+| 环境相关层 | 不适用（无运行时产物 / 无目标环境） | — |
 
 ## 覆盖取舍
 
