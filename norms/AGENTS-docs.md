@@ -94,16 +94,17 @@
 ```
 层 1  对外层        articles/                   宣传文章
 层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ user-guide / api-reference / getting-started
-层 3  迭代层        dev-notes/                  governance / requirements / proposals / test-plans / test-reports
+层 3  迭代层        dev-notes/                  governance / requirements / proposals / test-plans / test-reports / analysis
 层 4  落地层        openspec/                   proposal / specs / design / tasks
 ```
 
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
-- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划与测试报告均在此层，规则见 `skills/and-tidy/references/governance-standards.md` §八（环境治理报告）、`skills/and-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
+- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划、测试报告与分析报告均在此层，规则见 `skills/and-tidy/references/governance-standards.md` §八（环境治理报告）、`skills/and-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
   - `dev-notes/requirements/<feature>/` 迭代需求：按 feature（一次迭代/change 的功能点）分目录，目录名 kebab-case；目录内 `README.md`（需求总览：需求清单 + 优先级 + 判据摘要）+ 按需拆篇（复杂需求单一主题一篇）
   - `dev-notes/proposals/<feature>/` 迭代技术方案（区别于 `docs/technical/` 全局技术方案）：按 feature 分目录，目录名 kebab-case；目录内 `README.md`（方案总览：决策摘要）+ 按需拆篇（复杂方案单一主题一篇）
   - `dev-notes/test-plans/<feature>/` 与 `dev-notes/test-reports/<feature>/` 见 `./norms/AGENTS-test.md` §三
+  - `dev-notes/analysis/<topic>/` 分析报告：对内、过程产物、数据证据（与 test-reports 同族）；按 topic 分目录，目录名 kebab-case；目录内 `README.md`（报告主体）+ 按需拆篇（复杂数据单一主题一篇）；基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/AGENTS-openspec.md`
 
