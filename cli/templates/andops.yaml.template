@@ -8,6 +8,12 @@
 # 活跃测试节点名（标准入口 --env 的取值）
 active: ""
 
+# 环境层适用性（可选）：
+#   auto（默认，缺省不写）= 由 ops 三件套按标准入口推断
+#   skip              = 本项目无环境层（不部署、不跑环境层测试）
+# 由 and-doctor 诊 / 修；ops 三件套（and-qualify / and-admit / and-tidy）读取。
+# env: "skip"
+
 # skill 可迭代默认值（缺项时 skill 用兜底并提示「未声明」）
 skills:
   and-tidy:
