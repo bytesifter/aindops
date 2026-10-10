@@ -1,7 +1,7 @@
 ---
 name: and-machine
-version: 0.1.0
-description: "公共层机器域治理（仅 andops · 用户输入驱动）：对测试机执行【机器供给 / 修复 / 回收】——装机器（runtime+registry → k8s 集群 → 集群验证 → 监控 → buildkit → 基础镜像）、把被拆/半装/制品缺失的机器恢复到就绪（含重启自恢复）、以及显式回收（集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / 孤儿回收）。回收须用户输入驱动、不自动触发。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
+version: 0.2.0
+description: "公共层机器域治理（仅 andops · 用户输入驱动）：对测试机执行【机器供给 / 修复 / 回收】——装机器（runtime+registry → k8s 集群 → 集群验证 → 监控 → buildkit）、把被拆/半装/制品缺失的机器恢复到就绪（含重启自恢复）、以及显式回收（集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / 孤儿回收）。回收须用户输入驱动、不自动触发。应用制品（构建镜像预热 / 应用镜像）的生产与清理归应用侧，不在本 skill。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -36,7 +36,7 @@ metadata:
 
 ## 义务
 
-- **机器供给 `provision`**：制品齐备 → runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → 基础镜像 seed → 就绪判定。
+- **机器供给 `provision`**：制品齐备 → runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → 就绪判定。
 - **修复 `repair`**：制品归位 / 补齐 → 集群重建 → 自启保证（`kubelet enable`）→ 就绪判定。
 - **回收 `reclaim`（显式）**：集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / 孤儿回收（"无主"口径，见标准）。
 - 每个动作 [必须] 产出**机器可读结果**。
@@ -61,11 +61,11 @@ metadata:
 | `scripts/lib/` | 公共层：`common.sh`（仓库根 / 机器配置 / 确认门禁 / 机器可读结果）、`ssh.sh`（目标机 ssh 原语，脚本经 stdin 执行）、`teardown.lib.sh`（回收原语 `mt_*`）、`baseline.env`（**机器基线清单**——供给要下载/seed 什么、回收要保留什么） |
 | `scripts/checks/check.sh` | **只读**就绪判定（机器层 / 运行时层 / 监控层）——与写动作**物理分离** |
 | `scripts/reclaim/` | 五档回收（显式、须 `--yes`）：`reset-cluster` / `decommission` / `purge` / `cleanup-legacy` / `orphans` |
-| `scripts/provision/` | 机器供给 / 修复**编排**（`provision.sh` / `repair.sh`）+ payload：`prepare-*`（6 段：制品下载 + 镜像 seed）+ `configure-*`（6 段：运行时 / 集群 / 集群验证 / helm / buildkit / 监控） |
+| `scripts/provision/` | 机器供给 / 修复**编排**（`provision.sh` / `repair.sh`）+ payload：`prepare-*`（5 段：制品下载）+ `configure-*`（6 段：运行时 / 集群 / 集群验证 / helm / buildkit / 监控） |
 
 用法：`bash scripts/machine.sh <provision|repair|reclaim> [--tier <档>] [--machine <名>] [--yes] [--json]`
 
-> 边界：机器面只装**机器作用域**参数（`Q2` 判据见 design D14）；制品销毁以**机器基线清单**为判据，[禁止] 引入应用镜像前缀。
+> 边界：机器面只装**机器作用域**参数（`Q2` 判据见 design D14）；机器域**不生产、不选择性删除应用制品**（构建镜像预热 / 应用镜像归应用侧）；制品销毁只清机器自证制品缓存。
 
 ## 反触发
 

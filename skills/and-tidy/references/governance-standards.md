@@ -2,13 +2,13 @@
 
 本文档是 `and-tidy` skill 的**行为标准唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-tidy/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
-**边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）与**游离态固化**；feature 态固化归 `and-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-admit`。本文件 SHALL NOT 定义 feature 态固化或合并规则。
+**边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）、**游离态固化**与应用制品 / 缓存占用分析（经入口清理）；feature 态固化归 `and-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-admit`，**基础镜像预热归 `and-qualify` / `and-admit`**。本文件 SHALL NOT 定义 feature 态固化、合并规则或预热规则。
 
 ## 一、定位与加载
 
 - 归属：skill 内部参考文件（随 `and-tidy` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
-- 操作对象：项目全部本地工作树 / feature 分支 / 会话（含游离态，`git -C <目录>` 定向）
+- 操作对象：项目全部本地工作树 / feature 分支 / 会话（含游离态，`git -C <目录>` 定向）+ 目标机应用制品 / 缓存（经入口）
 - 加载条件：执行 `and-tidy` 时加载
 - 边界：本文件只收环境看管约定；`openspec/specs/and-tidy` 仅保留采用声明与指针
 
@@ -47,6 +47,10 @@
 
 [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
 
+[必须] **应用制品 / 缓存占用分析**：审计时 [必须] 合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节（结构见报告模板）：给出各命名空间 / 仓库的 tag 数、占用、活跃分支引用与建议。
+
+[必须] **应用制品清理经入口、人工确认为前提**：应用制品（应用镜像 tag / 构建基础镜像缓存）的清理 [必须] 经**标准入口 `prune`** 执行（入口未暴露 → 记原因，[禁止] 直连集群 / registry 改）；[必须] 以治理报告的**人工确认**为前提，本 skill [禁止] 自动删除应用制品。本 skill **不承担预热**（基础镜像预热归 `and-qualify` / `and-admit`）。
+
 ## 五、会话闲置回收与未合并对象
 
 [必须] 会话 `time_updated` 距今超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 删除会话（先固化后回收）；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。
@@ -73,6 +77,8 @@
 
 [必须] **环境回收（入口 `recycle`）失败 → 记原因，继续**（不阻断治理链）。
 
+[必须] **应用制品清理（入口 `prune`）失败 / 入口未暴露 → 记原因，继续**（不阻断治理链）；[禁止] 以直接操作集群 / registry 替代。
+
 [禁止] 使用 `git branch -D`、`git worktree remove --force` 等强制手段绕过 git 拒绝。合并冲突与归档错误由 `and-admit` 处理，不在本 skill 范围。
 
 ## 八、报告要求
@@ -98,6 +104,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-08
-**版本**：1.5
+**最后更新**：2026-10-09
+**版本**：1.6
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）
