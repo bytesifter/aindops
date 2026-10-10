@@ -41,7 +41,7 @@ metadata:
 - 不可逆动作失败即停；[禁止] `--force`。
 - 只写**当前 worktree**；其他 / 无会话游离态固化归 `and-tidy`。
 
-（共享块见 `../_shared/references/safety-redlines.md`。）
+（共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。）
 
 ## 需要做的事（义务）
 

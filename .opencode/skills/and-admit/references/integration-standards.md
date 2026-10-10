@@ -2,7 +2,7 @@
 
 本文档是 `and-admit` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-admit/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
-**边界**：本 skill 是唯一写主干的 skill；环境看管与游离态固化归 `and-tidy`，feature 侧验证与固化归 `and-qualify`。
+**边界**：本 skill 是唯一**合并 / 归档 / 收口主干结构**的 skill（**证据类产物**由各产出 skill 各自提交推送，见 `../_shared/references/base-definition.md` §二）；环境看管与游离态固化归 `and-tidy`，feature 侧验证与固化归 `and-qualify`。
 
 ## 一、定位与加载
 
@@ -62,11 +62,13 @@
 
 ## 六、master 收口提交与发布
 
-[必须] 收口按「提交」与「发布」两件独立的事判定——收口（merge / archive / commit / push）视为一次**原子事务**：合并只本地，发布统一在收口末步。
+[必须] 收口按「提交」与「发布」两件独立的事判定，并按「**结构先、证据后**」两段提交（见下）：合并只本地，发布统一在收口末步。
 
 [必须] master 收口的**动作**（提交范围 / 超范围停下 / 发布）在本文件**唯一定义**；共享引擎（`worktree_classify`）只出状态与归属（`owner="and-admit"`），[禁止] 复述动作。
 
-**提交（仅本次运行产物）**：[必须] 收口提交范围限定**本次运行产物**（归档产物 + 集成报告）；[禁止] 用裸 `git add -A` 扫全工作区。[必须] 收口前校验工作区改动仅限本次产物；出现超出本次产物的改动（master 历史滞留 / 他人改动）→ 停下报告，不擅自纳入。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
+**提交（仅本次运行产物）**：[必须] 收口提交范围限定**本次运行产物**；[禁止] 用裸 `git add -A` 扫全工作区。[必须] 收口前校验工作区改动仅限本次产物；出现**非证据类**的超出改动（他人代码改动 / 历史滞留实现）→ 停下报告，不擅自纳入；**证据类**产物（各 skill 产出的报告）由产出 skill 各自提交推送（`../_shared/references/base-definition.md` §二 产物必达），不构成「超出本次产物」、[禁止] 因此停下问人。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
+
+**两段提交（结构先、证据后）**：[必须] 收口提交分两段——**T1 结构**：合并 + 归档 + 收口结构提交 + 推送（使目标机可 `fetch`）；**T2 证据**：§九 集成验证产出证据后，提交集成报告 + `dev-notes/test-reports/master/` 并推送。两段各自「提交 → 领先 `origin/master` 时 push」，均限本次运行产物、[禁止] `git add -A`。
 
 **发布（由「领先」决定）**：[必须] 当 `git -C <master worktree> rev-list --count origin/master..master` > 0 时，`git -C <master worktree> push origin master`。[必须] 与提交解耦：`merge --no-ff` 本身是提交、合并后工作区可能干净，故发布 [禁止] 挂靠在「提交」条件上（否则合并推不出去）。
 
@@ -113,7 +115,7 @@
 
 [禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
 
-[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层三份）；其结论摘要并入 §八 集成收口报告。
+[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层三份）；其结论摘要并入 §八 集成收口报告。[必须] 这些证据经 **T2 证据提交**（§六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
 
 ## 档位（profile）
 
@@ -127,4 +129,4 @@
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
 **最后更新**：2026-10-09
 **版本**：1.8
-**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）
+**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）

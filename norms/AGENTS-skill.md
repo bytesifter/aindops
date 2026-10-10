@@ -27,6 +27,13 @@
 
 - `references/` 承载**行为标准 / 契约**（本 skill 的规则正文）；引用 [推荐] 一层深。
 - **脚本 vs LLM 边界**：机械层（取数 / 格式化 / 校验）交脚本；推理层（判断 / 边缘情况）留 LLM 指令。
+- **不变量 / 流程 / 手段三分**（[必须]）——skill 每处规定按此归类：
+  - **不变量**：永远成立、AI 无裁量权 → 写为 `[必须]` / `[禁止]`，并配**确定性校验**（脚本 / 显式命令）。
+  - **流程**：顺序关乎安全 / 正确 → 写为步骤。
+  - **手段**：无对应不变量的选择 → [禁止] 写死，交 AI 依「目标 + 共享基础定义」决定并留痕。
+- [必须] 每条 `[必须]` / `[禁止]` 能回答「它守护哪条不变量 / 安全红线」；答不出即为**手段**，[必须] 降级为 AI 裁量（或提炼出真正的不变量再写死）。
+- [禁止] 为单个边缘情况追加条款（**规则增生**）；边缘情况 [必须] 落原则 / 委托边界裁决。
+- **运行时裁决依据**：AI 在未写死处自主决定的依据为共享**基础定义** `./skills/_shared/references/base-definition.md`（价值序 + 不变量 + 委托边界；安全地板见其 §四所指 `./skills/_shared/references/safety-redlines.md`）。
 
 ## 五、采用声明与分发（团队增量 + 指针）
 
@@ -48,7 +55,7 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-10-07
-**版本**：2.2
-**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）
+**最后更新**：2026-10-09
+**版本**：2.3
+**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

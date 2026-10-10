@@ -44,7 +44,7 @@ metadata:
 - [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停。
 - 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle` / 可选 `prune`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 / registry 执行变更；[禁止] skill 操作目标机**非 git 文件 / 容器**。**应用制品清理 [必须] 经入口且以治理报告人工确认为前提**；本 skill **不承担预热**。
 
-（共享块见 `../_shared/references/safety-redlines.md`。）
+（共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。）
 
 ## 需要做的事（义务）
 
@@ -55,6 +55,7 @@ metadata:
 - **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
 - **[义务]** **应用制品 / 缓存占用分析**：合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节；人工从报告确认后 [必须] 经**入口 `prune`** 清理（入口未暴露 → 记原因；[禁止] 直连集群 / registry 改）；本 skill **不承担预热**。
 - **[义务]** 结果节补落同一报告。
+- **[义务]** 运行末以**显式路径**提交并推送本轮治理报告（见 `references/governance-standards.md` §八）。
 
 ## 停止（目标塌）
 

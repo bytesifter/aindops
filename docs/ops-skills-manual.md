@@ -9,13 +9,15 @@
 |-------|----------|----------|------|
 | `and-doctor` | **当前项目**（源仓库 / 下游，可分发） | 当前项目的**配置层**（工具面 / 指针 / `.opencode` 声明：`active` / `env` / `machines/`） | 就绪度报告（读面）；`.opencode` 声明的智能修复 |
 | `and-qualify` | **非 master** worktree（`feature/<change>` 或游离态） | 当前 worktree | `dev-notes/test-reports/<feature>/`；已推 feature 分支 |
-| `and-admit` | master worktree（唯一写主干） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
+| `and-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
 | `and-discard` | master worktree（硬顺序于 `and-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>.md` |
 | `and-machine` | **仅 andops**（`.opencode/skills/and-machine/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 回收**（显式、用户输入驱动） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
 | `and-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
+
+> **报告归属（产物必达）**：每个 skill 运行末以**显式路径**提交并推送**本轮自己产出的报告**——`and-qualify` 推送前随分支提交；`and-tidy` / `and-discard` 提交并（领先则）push master；`and-admit` 收口分**两段提交**（T1 结构 → 集成验证 → T2 证据）。[禁止] `git add -A`。共享不变量见 `../skills/_shared/references/base-definition.md` §二。
 
 ## 二、生命周期
 
@@ -66,7 +68,7 @@
 1. 入口：master worktree 会话。
 2. 门禁：消费 `test-reports/<feature>/` + `test-plans/`（档位分治 + G3）；多 change 分支**逐个** change 判；change 未完成任务 → 列出 + 交人判并留痕；G3 未过记「未合并（原因）」。
 3. 合并（`--no-ff`，只本地）→ 回收该分支 **分支派生对象**（**目标机工作树**归 skill `git worktree remove`；**ns + 镜像 tag** 归入口 `recycle --env <active> --branch <分支>`）+ 删该 feature 的**本地工作树 / 分支** + 核查 → 归档 → 收口提交 / 发布（**仅本次运行产物**；领先则 push）→ **集成验证**（skill 检出 master 的迭代分支 worktree → `cd <worktree>/deploy` → 入口 `build` / `up`，先 ensure-ready + 完整测试 **三层全跑**，非门禁）。
-4. 唯一写主干；不碰 master 历史滞留。
+4. 唯一**合并 / 归档 / 收口主干结构**的 skill；收口分**两段提交**（T1 结构 → 集成验证 → T2 证据），发布与提交解耦。[禁止] 碰**非证据类**的 master 历史滞留（他人代码改动 / 历史滞留实现 → 停下报告）；**证据类**残渣（各 skill 产出报告）由产出者各自提交推送、不再问人。
 
 ### and-tidy（master 侧，环境）
 
