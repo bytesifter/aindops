@@ -1,0 +1,4 @@
+# 当前目标机（机器层指针）
+# 内容为 `.opencode/machines/` 下的机器名；消费方（收口 / 看管三件套）据此选目标机。
+# 机器层文件：与应用 / 技能层的 `.opencode/andops.yaml` 分开（见 norms/AGENTS-deploy.md 声明面）。
+101

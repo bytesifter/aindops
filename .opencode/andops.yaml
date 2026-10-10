@@ -1,12 +1,12 @@
 # 项目声明面（AndOps）
 
-# 项目对收口 / 看管三件套（`and-qualify` / `and-admit` / `and-tidy`）的**唯一声明**：活跃测试节点。
+# 项目对收口 / 看管三件套（`and-qualify` / `and-admit` / `and-tidy`）的**唯一声明**。
 # 其余能力由 skill **识别标准入口** `deploy/deploy.sh` 获得（动词经 `--help` 识别；就绪读面 `check --json`）。
 # 本文件由项目维护；缺项时 skill 按"未声明"处理（提示 / 记原因，不臆断）。
 
-# 活跃机器名：本仓机器域（`and-machine`）读 `.opencode/machines/<active>.env`；
-# 同时也是标准入口 `--env` 的取值（本仓无 deploy 入口时仅前者生效）。
-active: "101"
+# 机器（当前目标机）不再在此声明：其归属**机器层** `.opencode/machines/`（指针文件 `machines/active`），
+# 与应用 / 技能层分开（见 `./norms/AGENTS-deploy.md`）。机器供给/回收（runtime / registry / k8s /
+# 监控 / buildkit / 基础镜像）归 andops `and-machine`。
 
 # 环境层适用性：本仓为规范 / 工具仓，无部署、无环境层测试 → skip。
 # 由 and-doctor 诊 / 修；ops 三件套（and-qualify / and-admit / and-tidy）读取。

@@ -31,7 +31,7 @@ metadata:
 | `profile` | 验收档：`delivery` / `smoke` | `delivery` |
 | `layers` | 要跑的测试层 | 按 `./norms/AGENTS-test.md` §一（unit 必跑） |
 
-- 活跃环境取项目声明 `.opencode/andops.yaml` 的 `active`；其余参数默认来源：**本次输入 > skill 默认**。
+- 当前机器取机器层 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `smoke` 只放宽「证据强度」（档位差异见 `references/verify-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）

@@ -20,7 +20,7 @@
 |----|----|--------|--------|--------|
 | L0 | 工具面/漂移 | `.opencode/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；manifest 列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
 | L1 | 指针面 | 根 `AGENTS.md`；源仓库模式识别 | 源仓库：路由表存在；下游：指针可解析且源可达 | 缺 `AGENTS.md`；指针无法解析 / 源不可达 |
-| L2 | 声明面 | `.opencode/andops.yaml` 的 `active` 与 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 为空；`env` 取值非法 |
+| L2 | 声明面 | `.opencode/machines/active`（当前机器）与 `.opencode/andops.yaml` 的 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 未声明；`env` 取值非法 |
 | L3 | 机器声明面 | `.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`） | env 缺；必填键缺 |
 
 [必须] 本 skill 只判**配置层**（上述四面）。部署环境（本分支部署环境就绪）归 **ops 三件套**（`and-qualify` / `and-admit` / `and-tidy`）、机器（底座）归 **`and-machine`**——[禁止] 本 skill 审 `deploy/*` 实现、[禁止] 判执行前置 / 运行时、[禁止] 直连集群 / 机器。
@@ -46,6 +46,16 @@
 
 > 原「C 契约质量」已移除：审 `deploy/*` 实现不在本 skill 对象内（部署实现归项目；入口问题由 ops 三件套驱动时暴露，非审计）。
 
+### C 机器键 schema（机器面字段契约）
+
+[必须] `machines/<machine>.env` 的键按以下分档（判据：**换机器变吗** + **谁消费**）：
+
+- **必填**：`HOST`。
+- **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `REGISTRY_REPO` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR`。
+- **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（载体属应用 runtime）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
+
+> schema 权威**在本文件**（随 and-doctor 分发）；[禁止] 依赖项目侧的 `machines/README.md`（该文件已取消）。
+
 ## 四、智能修复（配置层）
 
 [必须] 对红项按强度递增三档处置：
@@ -58,7 +68,7 @@
 
 [必须] **修复白名单**（唯一可写面）：`.opencode/andops.yaml`（`active` / `env` / 可迭代默认值）、`.opencode/machines/<machine>.env`。[禁止] 本 skill 写白名单外的任何文件。
 
-[必须] **事实来源顺序**：已有配置（不臆改）> 项目 context / `AGENTS.md` 指针 > 机器键 schema（`machines/README.md`）> 问用户。
+[必须] **事实来源顺序**：已有配置（不臆改）> 项目 context / `AGENTS.md` 指针 > 机器键 schema（本文件 §三 C）> 问用户。
 
 [必须] **只补缺 / 纠错**：[禁止] 覆盖项目**已有**值（缺则生成、错则经确认后修正）；[禁止] 机械安装动作（装文件 / 删退役 / 刷指针 → `and` CLI）；[禁止] 机器写（→ `and-machine`）；[禁止] 破坏性动作（机器回收 / 重建等）。
 
@@ -95,6 +105,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `and-qualify`）纳入 `dev-notes/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-10-09
-**版本**：0.2
+**最后更新**：2026-10-10
+**版本**：0.3
 **相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态）、`../and-machine/references/machine-standards.md`（机器域边界）

@@ -139,17 +139,18 @@ fi
 # ---- L1 指针面 ----
 ad_rec L1 指针面 "${PTR_STATUS}" "${PTR_DETAIL}"
 
-# ---- L2 声明面（active + env）----
+# ---- L2 声明面（机器 active + env 适用性）----
 YAML="${ROOT}/.opencode/andops.yaml"
+ACTIVE_FILE="${ROOT}/.opencode/machines/active"
 ACTIVE=""; ENV_VAL=""
 if [ ! -f "${YAML}" ]; then
     ad_rec L2 声明面 FAIL "缺 .opencode/andops.yaml（跑 and update 生成）"
 else
-    ACTIVE="$(ad_kv "${YAML}" active)"
+    [ -f "${ACTIVE_FILE}" ] && ACTIVE="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${ACTIVE_FILE}" | head -n1)"
     ENV_VAL="$(ad_kv "${YAML}" env)"
     [ -n "${ENV_VAL}" ] || ENV_VAL="auto"
     if [ -z "${ACTIVE}" ]; then
-        ad_rec L2 声明面 FAIL "active 未声明（空值）——填 .opencode/andops.yaml 的 active"
+        ad_rec L2 声明面 FAIL "未声明当前机器——填 .opencode/machines/active（内容 = 机器名）"
     elif [ "${ENV_VAL}" != "auto" ] && [ "${ENV_VAL}" != "skip" ]; then
         ad_rec L2 声明面 FAIL "env 取值非法：${ENV_VAL}（应为 auto|skip）"
     else
@@ -167,16 +168,16 @@ else
     else
         req=""; opt=""; der=""
         grep -qE '^[[:space:]]*HOST[[:space:]]*=' "${ENVF}" || req="${req} HOST"
-        for k in CARRIER SSH_USER REGISTRY BUILD_HOST; do
+        for k in SSH_USER REGISTRY REGISTRY_REPO BUILD_HOST K8S_VERSION HELM_VERSION DNS_SERVERS PROXY_ENABLE; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${ENVF}" || opt="${opt} ${k}"
         done
-        for k in REPO_DIR_ON_TARGET APP_IMAGE_PREFIX IMAGE_PREFIX PROJECT_NAME; do
+        for k in CARRIER REPO_DIR_ON_TARGET APP_IMAGE_PREFIX IMAGE_PREFIX PROJECT_NAME; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${ENVF}" && der="${der} ${k}"
         done
         if [ -n "${req}" ]; then
-            ad_rec L3 机器声明面 FAIL "machines/${ACTIVE}.env 必填键缺:${req}（补机器作用域键，见 machines/README.md）"
+            ad_rec L3 机器声明面 FAIL "machines/${ACTIVE}.env 必填键缺:${req}（补机器作用域键，见 references/doctor-standards.md 机器键 schema）"
         elif [ -n "${der}" ]; then
-            ad_rec L3 机器声明面 FAIL "机器面混入项目派生项:${der}（移出机器面，只留机器作用域）"
+            ad_rec L3 机器声明面 FAIL "机器面混入应用/项目键:${der}（移出机器面：载体 / 项目派生项归应用侧）"
         elif [ -n "${opt}" ]; then
             ad_rec L3 机器声明面 PASS "machines/${ACTIVE}.env 就绪（建议补:${opt}）"
         else
