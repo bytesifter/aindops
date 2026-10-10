@@ -8,11 +8,11 @@
 
 - 归属：skill 内部参考文件（随 `and-doctor` skill 分发）
 - 执行入口：**当前项目**（源仓库或下游项目均可；可分发，与仅本仓的 `and-machine` 相反）
-- 操作对象：当前项目的**配置层**落地——工具面 / 指针 / `.opencode` 声明面（`active` / `env` / `machines/`）
+- 操作对象：当前项目的**配置层**落地——工具面 / 指针 / `.opencode` 声明面（`active` / `env` / `machines/` / `exec-env.local.env`）
 - 加载条件：执行 `and-doctor` 时加载
 - 边界：本文件只收自理域约定；`openspec/specs/and-doctor` 仅保留采用声明与指针
 
-## 二、只读自检阶梯（L0–L3 · 配置层）
+## 二、只读自检阶梯（L0–L4 · 配置层）
 
 [必须] 自检 [必须]**只读**（不发任何写动作），逐面产出**绿（PASS）/ 红（FAIL）/ 跳过（SKIP） + 原因**。
 
@@ -22,8 +22,9 @@
 | L1 | 指针面 | 根 `AGENTS.md`；源仓库模式识别 | 源仓库：路由表存在；下游：指针可解析且源可达 | 缺 `AGENTS.md`；指针无法解析 / 源不可达 |
 | L2 | 声明面 | `.opencode/andops.yaml` 的 `active` 与 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 为空；`env` 取值非法 |
 | L3 | 机器声明面 | `.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`） | env 缺；必填键缺 |
+| L4 | 执行环境面 | `.opencode/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 
-[必须] 本 skill 只判**配置层**（上述四面）。部署环境（本分支部署环境就绪）归 **ops 三件套**（`and-qualify` / `and-admit` / `and-tidy`）、机器（底座）归 **`and-machine`**——[禁止] 本 skill 审 `deploy/*` 实现、[禁止] 判执行前置 / 运行时、[禁止] 直连集群 / 机器。
+[必须] 本 skill 只判**配置层**（上述五面）。**A 部署运行时 / 环境就绪**归 **ops 三件套**（`and-qualify` / `and-admit` / `and-tidy`）、机器（底座）归 **`and-machine`**——[禁止] 本 skill 审 `deploy/*` 实现、[禁止] 判部署运行时就绪、[禁止] 直连集群 / 机器。**B 执行环境（本机 shell / 工具链）**以**声明**归本 skill（写 / 诊该面），[禁止] 判其运行态、[禁止] 动机器。
 
 ## 三、语义判定（配置层）
 
@@ -56,7 +57,9 @@
 | **智能修复** | AI 读项目与机器 schema → **生成 / 修正** `.opencode` 声明 | 白名单内 · 经确认 · 幂等 · [必须] 复检为绿 |
 | 人工清单 | 输出「要填什么 / 放哪里」 | 密钥 / 机器事实（不可推断项）由人做 |
 
-[必须] **修复白名单**（唯一可写面）：`.opencode/andops.yaml`（`active` / `env` / 可迭代默认值）、`.opencode/machines/<machine>.env`。[禁止] 本 skill 写白名单外的任何文件。
+[必须] **修复白名单**（唯一可写面）：`.opencode/andops.yaml`（`active` / `env` / 可迭代默认值）、`.opencode/machines/<machine>.env`、`.opencode/exec-env.local.env`。[禁止] 本 skill 写白名单外的任何文件。
+
+[必须] **执行环境面**（`.opencode/exec-env.local.env`）：缺失即合法（回退 `bash`）；需配置时由本 skill **探测候选 → 用户选 → 写入**（[必须] 该文件被 `.gitignore` 忽略；[禁止] 把本机解析值入库）。
 
 [必须] **事实来源顺序**：已有配置（不臆改）> 项目 context / `AGENTS.md` 指针 > 机器键 schema（`machines/README.md`）> 问用户。
 
@@ -79,7 +82,7 @@
 
 - [禁止] 机器写动作（供给 / 修复 / 回收）→ `and-machine`。
 - [禁止] 机械安装动作（装文件 / 删退役 / 刷指针 / 回填空头键）→ `and` CLI。
-- [禁止] 直连集群 / 机器；[禁止] 审 `deploy/*` 实现 / 判运行时（归 ops 三件套 / `and-machine`）。
+- [禁止] 直连集群 / 机器；[禁止] 审 `deploy/*` 实现；[禁止] 判 **A 部署运行时 / 环境就绪**（归 ops 三件套 / `and-machine`）。**B 执行环境**以**声明**归本 skill（写 / 诊该面，[禁止] 判其运行态、[禁止] 动机器）。
 - [禁止] 跨项目读其他项目仓的机器配置；按指针**只读**源仓版本 / 清单用于漂移比对。
 - 与审计类 skill 的分工：本 skill 只判 **配置层落地**（`.opencode` 声明）；文档体系 / 实现自洽审计归 `and-norm-audit` / `and-implementation-audit` / `and-design-system-audit`（[禁止] 复述其判据）。
 
@@ -87,7 +90,7 @@
 
 [必须] 产出**就绪度报告**（人读；`--json` 机器读面），含：
 
-- 逐面（L0–L3）**绿 / 红 / 跳过 + 原因**；
+- 逐面（L0–L4）**绿 / 红 / 跳过 + 原因**；
 - 语义判定结论（适用性 A（`env`）、自洽 B）；
 - **整体结论**（就绪 / 未就绪）与 **`env` 声明**（`auto` / `skip`）；
 - 红项的**下一步引导**（诊断 / 智能修复 / 人工清单）。
@@ -95,6 +98,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `and-qualify`）纳入 `dev-notes/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-10-09
-**版本**：0.2
+**最后更新**：2026-10-10
+**版本**：0.3
 **相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态）、`../and-machine/references/machine-standards.md`（机器域边界）

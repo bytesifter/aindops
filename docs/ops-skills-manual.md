@@ -7,7 +7,7 @@
 
 | skill | 执行入口 | 操作对象 | 产物 |
 |-------|----------|----------|------|
-| `and-doctor` | **当前项目**（源仓库 / 下游，可分发） | 当前项目的**配置层**（工具面 / 指针 / `.opencode` 声明：`active` / `env` / `machines/`） | 就绪度报告（读面）；`.opencode` 声明的智能修复 |
+| `and-doctor` | **当前项目**（源仓库 / 下游，可分发） | 当前项目的**配置层**（工具面 / 指针 / `.opencode` 声明：`active` / `env` / `machines/` / `exec-env.local.env`） | 就绪度报告（读面）；`.opencode` 声明的智能修复 |
 | `and-qualify` | **非 master** worktree（`feature/<change>` 或游离态） | 当前 worktree | `dev-notes/test-reports/<feature>/`；已推 feature 分支 |
 | `and-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
@@ -22,7 +22,7 @@
 ## 二、生命周期
 
 ```
-[and-doctor]  自检 AndOps 配置层(工具面/指针/声明 active+env/机器声明) -> 智能修复 .opencode 声明 -> 复检为绿 -> 就绪度报告
+[and-doctor]  自检 AndOps 配置层(工具面/指针/声明 active+env/机器声明/执行环境) -> 智能修复 .opencode 声明 -> 复检为绿 -> 就绪度报告
    |            （前置·项目侧：and init/update 之后、进入环路之前；可随时重跑，幂等）
    v
 开发(feature worktree)
@@ -50,8 +50,8 @@
 ### and-doctor（项目侧，配置层自检与智能修复）
 
 1. 入口：**当前项目**（源仓库 / 下游均可，可分发）；`and init` / `and update` 之后运行，使其他 and-* skill 可用。
-2. **只读自检阶梯（配置层）**：L0 工具面/漂移 · L1 指针面 · L2 声明面（`active` / `env`）· L3 机器声明面——逐面绿 / 红 / 跳过 + 原因，产出**就绪度报告**。
-3. **语义判定**：A 适用性（以声明 `env` 为准，不再存在性推断）· B 自洽（`active` ↔ `machines/<active>.env`、机器键）。部署环境归 ops 三件套、机器归 `and-machine`——本 skill **不审 `deploy/*` 实现、不判运行时**。
+2. **只读自检阶梯（配置层）**：L0 工具面/漂移 · L1 指针面 · L2 声明面（`active` / `env`）· L3 机器声明面 · L4 执行环境面——逐面绿 / 红 / 跳过 + 原因，产出**就绪度报告**。
+3. **语义判定**：A 适用性（以声明 `env` 为准，不再存在性推断）· B 自洽（`active` ↔ `machines/<active>.env`、机器键）。部署环境（A 部署运行时 / 环境就绪）归 ops 三件套、机器归 `and-machine`——本 skill **不审 `deploy/*` 实现、不判 A 运行时就绪**；**B 执行环境**以**声明**归本 skill（[禁止] 判其运行态）。
 4. **智能修复**：对红项，AI 生成 / 修正 `.opencode` 声明（白名单内 · 经确认 · 幂等），**复检为绿**才算完成；机械安装归 `and` CLI、机器写归 `and-machine`（本 skill 不碰）。
 5. 只读脚本：`bash skills/and-doctor/scripts/checks/check.sh [--json]`；标准权威 `skills/and-doctor/references/doctor-standards.md`。
 

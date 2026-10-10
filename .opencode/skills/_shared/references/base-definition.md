@@ -34,6 +34,10 @@
 
 安全底线（执行入口 / 目标机写入分工 / 不可逆动作 / 废弃破坏性 / 只写自己该写的对象）的唯一权威为 `./safety-redlines.md`（本定义的安全地板一节，正文不复述）。
 
-**最后更新**：2026-10-09
-**版本**：1.0
+## 五、执行环境声明
+
+需要 POSIX shell 的 skill [必须] 读**执行环境声明** `.opencode/exec-env.local.env` 的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-doctor`（配置层），[禁止] 各 skill 自行按名探测。
+
+**最后更新**：2026-10-10
+**版本**：1.1
 **相关文件**：`./safety-redlines.md`（安全地板）、`./norms/AGENTS-skill.md` §四（写死 / 交 AI 的边界）
