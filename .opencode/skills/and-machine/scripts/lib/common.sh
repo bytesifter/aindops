@@ -59,7 +59,7 @@ am_load_machine() { # $1=仓库根  $2=机器名
     # 机器落点默认（可被机器配置覆盖）
     CACHE_DIR="${CACHE_DIR:-/var/cache/andops-prep}"
     REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
-    # 应用宿主数据落点（孤儿回收判定用；属应用侧、这里只读不写）
+    # 应用宿主数据落点（孤儿回收判定用；属应用域、这里只读不写）
     LOCAL_PATH_DIR="${LOCAL_PATH_DIR:-/opt/local-path-provisioner}"
     CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
     export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY REGISTRY_REPO
@@ -78,7 +78,7 @@ am_confirm() { # $1=动作描述
 
 # ---- 目标机 ssh 原语（见 lib/ssh.sh）----
 # 把「机器基线清单 + 网络预处理 + 回收原语 + 目标侧脚本（stdin）」合成后送目标机执行。
-# 目标机无需仓库 checkout：清单/原语随脚本走（对比参考实现的 `cd REPO_DIR_ON_TARGET`，此处刻意省去）。
+# 目标机无需仓库 checkout：清单/原语随脚本走（不依赖目标机上的固定 checkout）。
 am_pipe_payload() { # $1=env 前缀  < 目标侧脚本（stdin）
     am_ssh_pipe "${1:-}" < <(cat "${AM_LIB_DIR}/baseline.env"; printf '\n'; \
         cat "${AM_LIB_DIR}/netprep.lib.sh"; printf '\n'; \

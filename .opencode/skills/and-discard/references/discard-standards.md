@@ -8,7 +8,7 @@
 
 - 归属：skill 内部参考文件（随 `and-discard` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
-- 操作对象：候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 seed 派生，`git -C <目录>` 定向）
+- 操作对象：候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机分支派生，`git -C <目录>` 定向）
 - 加载条件：执行 `and-discard` 时加载
 - 边界：本文件只收受控废弃约定；`openspec/specs/and-discard` 仅保留采用声明与指针
 
@@ -27,7 +27,7 @@
 [必须] 对每个候选**逐个归纳**并展示：
 
 1. **主要内容**：分支名 / 关联 change（若有）及其状态 / 最后提交与日期 / 与 master 的差异概述（相对 `master...<分支>` 的改动文件与主题）/ 未跟踪文件 / 关联会话。
-2. **删除会丢什么（丢失清单）**：[必须] 列出未入 master 的提交、未跟踪文件、仅在本地存在的对象、远端分支 ref，以及 seed 派生（目标机 worktree / ns / 镜像 tag）。
+2. **删除会丢什么（丢失清单）**：[必须] 列出未入 master 的提交、未跟踪文件、仅在本地存在的对象、远端分支 ref，以及分支派生（目标机 worktree / ns / 镜像 tag）。
 3. **是否已被 master 取代**：[推荐] 检查该迭代的 spec delta / 改动是否已被 master 上其它 change 覆盖，作为「为何可弃」的依据。
 
 [禁止] 归纳中臆造对象内容；以 git 实读为准。
@@ -54,8 +54,8 @@
 2. 本地分支：git branch -D <分支>            （未合并 → 需授权，见红线 §四）
 3. 远端分支：git push <remote> --delete <分支>  （[必须] 单独确认，见下）
 4. 会话（如有）：opencode session delete <id>
-5. seed 派生对象：目标机 worktree 归 skill（ssh 直驱目标机 git worktree remove）；
-   ns + 镜像 tag 归标准入口 recycle --env <active> --seed <分支>（幂等，见 ./norms/AGENTS-deploy.md）
+5. 分支派生对象：目标机 worktree 归 skill（ssh 直驱目标机 git worktree remove）；
+   ns + 镜像 tag 归标准入口 recycle --env <active> --branch <分支>（幂等，见 ./norms/AGENTS-deploy.md）
 ```
 
 [必须] **远端删除单独确认**：第 3 步 [必须] 在本地删除完成后、单独向人确认；[禁止] 与本地删除合并为一次授权。
@@ -70,8 +70,8 @@
 | 本地分支 | **本 skill** | 未合并对象，经授权删除 |
 | 远端分支 | **本 skill** | 单独确认后 `push --delete` |
 | 会话 | **本 skill** | `opencode session delete`（经授权，不再要求「先固化」） |
-| 目标机 worktree（seed 派生） | **本 skill** | ssh 直驱目标机 git `worktree remove`（经授权可强制） |
-| ns + 镜像 tag（seed 派生） | **标准入口** | `recycle --env <active> --seed <分支>` |
+| 目标机 worktree（分支派生） | **本 skill** | ssh 直驱目标机 git `worktree remove`（经授权可强制） |
+| ns + 镜像 tag（分支派生） | **标准入口** | `recycle --env <active> --branch <分支>` |
 
 [禁止] 本 skill 触碰**已合并**对象（归 `and-tidy` / `and-admit`）。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
 
@@ -97,4 +97,4 @@
 
 **最后更新**：2026-10-09
 **版本**：1.1
-**相关文件**：../SKILL.md（执行步骤）、../../and-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / seed 派生）
+**相关文件**：../SKILL.md（执行步骤）、../../and-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

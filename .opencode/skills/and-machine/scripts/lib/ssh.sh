@@ -3,8 +3,8 @@
 # @component: and-machine/lib/ssh
 # @desc:      目标机 ssh 原语（HOST / SSH_USER 由机器配置注入）。
 #             脚本经 stdin 在目标机底座 bash 执行——**不依赖目标机上的仓库 checkout**
-#             （机器域脚本随 skill 走；对比参考实现的 `cd REPO_DIR_ON_TARGET`，此处刻意省去，
-#              以满足 2.3 的"无项目私有路径硬编码"）。
+#             （机器域脚本随 skill 走，不依赖目标机上的固定 checkout，
+#              以满足"无项目私有路径硬编码"）。
 # @type:      lib（定义函数，不执行动作；不设 set -e）
 # ================================================================
 

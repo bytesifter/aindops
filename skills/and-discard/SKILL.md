@@ -1,7 +1,7 @@
 ---
 name: and-discard
 version: 0.1.1
-description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 and-tidy 之后）：以最近一份 and-tidy 治理报告为候选清单，逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 seed 派生）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端时使用。反触发：已合并对象的删除（走 and-tidy / and-admit）、迭代退出主干（走 and-qualify / and-admit）、扫描盘点与环境看管（走 and-tidy）、普通 git 操作。"
+description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 and-tidy 之后）：以最近一份 and-tidy 治理报告为候选清单，逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端时使用。反触发：已合并对象的删除（走 and-tidy / and-admit）、迭代退出主干（走 and-qualify / and-admit）、扫描盘点与环境看管（走 and-tidy）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -11,14 +11,14 @@ metadata:
 
 本 skill 是**受控废弃**的唯一入口：把「已判无价值且未合并」的迭代对象受控删除——读 `and-tidy` 报告为候选 → 逐个归纳 → 人挑选 → 逐对象复验 → 受控删除 → 报告。它是 `and-tidy` 的**破坏性半边**：同 master 入口、共享对象与机械，但自带一条**独立红线**（逐对象人工授权）。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 seed 派生，`git -C <目录>` 定向）。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生，`git -C <目录>` 定向）。
 
 **标准权威源**：`references/discard-standards.md`（skill 内部唯一权威，随 skill 分发）。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
 
 ## 目标（终态，AI 判定）
 
-候选清单中**经人授权**的未合并对象已受控删除（本地 + 远端 + seed 派生的按归属处置）；**已合并对象未被动过**；产出废弃报告。
+候选清单中**经人授权**的未合并对象已受控删除（本地 + 远端 + 分支派生的按归属处置）；**已合并对象未被动过**；产出废弃报告。
 
 ## 执行入口
 

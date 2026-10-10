@@ -1,7 +1,7 @@
 ---
 name: and-machine
-version: 0.2.0
-description: "公共层机器域治理（仅 andops · 用户输入驱动）：对测试机执行【机器供给 / 修复 / 回收】——装机器（runtime+registry → k8s 集群 → 集群验证 → 监控 → buildkit）、把被拆/半装/制品缺失的机器恢复到就绪（含重启自恢复）、以及显式回收（集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / 孤儿回收）。回收须用户输入驱动、不自动触发。应用制品（构建镜像预热 / 应用镜像）的生产与清理归应用侧，不在本 skill。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
+version: 0.2.1
+description: "公共层机器域治理（仅 andops · 用户输入驱动）：对测试机执行【机器供给 / 修复 / 回收】——装机器（runtime+registry → k8s 集群 → 集群验证 → 监控 → buildkit）、把被拆/半装/制品缺失的机器恢复到就绪（含重启自恢复）、以及显式回收（集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / 孤儿回收）。回收须用户输入驱动、不自动触发。应用制品（构建镜像预热 / 应用镜像）的生产与清理归入口（应用 runtime），不在本 skill。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -13,14 +13,14 @@ metadata:
 本 skill 是**机器域**（测试机的**机器供给 / 修复 / 回收**）的唯一入口。它 **仅 andops 安装 / 使用**（`metadata.distribute: false`，不分发）；机器供给与回收一律经本 skill、且**须用户输入驱动**。
 
 **执行入口**：仅 **andops 仓库**内（`.opencode/skills/and-machine/`）。
-**操作对象**：`.opencode/machines/` 声明的机器（当前取 `.opencode/andops.yaml` 的 `active`）。
+**操作对象**：`.opencode/machines/` 声明的机器（由显式 `--machine` 指定；缺省列出 `machines/*.env` 供选）。
 **标准权威源**：`references/machine-standards.md`（skill 内部唯一权威，随 skill 分发）。
 
 ## 入参
 
 | 参数 | 含义 | 默认 |
 |------|------|------|
-| `machine` | 目标机器名 | `.opencode/andops.yaml` 的 `active` |
+| `machine` | 目标机器名 | 无（须显式；缺省列出 `machines/*.env` 供选） |
 | `action` | `provision` / `repair` / `reclaim` | 无（须显式） |
 | `tier` | 回收档位（`reclaim` 时） | 无（须显式） |
 
@@ -31,7 +31,7 @@ metadata:
 
 - **仅 andops 使用**：本 skill [禁止] 在非-andops 项目执行；[禁止] 分发（`distribute: false`）。
 - **显式驱动**：机器供给 / 回收 [必须] 用户输入驱动；[禁止] 自动触发（无隐式巡检 / 无定时）。
-- **本仓闭环**：只读本仓 `.opencode/machines/` 与 `.opencode/andops.yaml`；[禁止] 读其他项目仓。
+- **本仓闭环**：只读本仓 `.opencode/machines/`；[禁止] 读其他项目仓。
 - **破坏性动作** [必须] 显式确认（如 `--yes`）。
 
 ## 义务
@@ -49,7 +49,7 @@ metadata:
 
 ## 标准驱动
 
-- 三段分工、能力面、显式驱动、孤儿="无主" 口径、机器配置（`.opencode/machines/`）、协调顺序 [必须] 运行时引用 `references/machine-standards.md`（skill 内部唯一权威）。
+- 分工边界、能力面、显式驱动、孤儿="无主" 口径、机器配置（`.opencode/machines/`）、协调顺序 [必须] 运行时引用 `references/machine-standards.md`（skill 内部唯一权威）。
 
 ## 脚本（实现体）
 
@@ -65,7 +65,7 @@ metadata:
 
 用法：`bash scripts/machine.sh <provision|repair|reclaim> [--tier <档>] [--machine <名>] [--yes] [--json]`
 
-> 边界：机器面只装**机器作用域**参数（`Q2` 判据见 design D14）；机器域**不生产、不选择性删除应用制品**（构建镜像预热 / 应用镜像归应用侧）；制品销毁只清机器自证制品缓存。
+> 边界：机器面只装**机器作用域**参数（`Q2` 判据见 design D14）；机器域**不生产、不选择性删除应用制品**（构建镜像预热 / 应用镜像归入口）；制品销毁只清机器自证制品缓存。
 
 ## 反触发
 

@@ -8,26 +8,20 @@
 
 - 归属：skill 内部参考文件（随 `and-machine` skill 分发）
 - 执行入口：**仅 andops 仓库**（`.opencode/skills/and-machine/`）；非 andops [必须] 拒绝
-- 操作对象：`.opencode/machines/` 声明的机器（当前取 `.opencode/andops.yaml` 的 `active`）
+- 操作对象：`.opencode/machines/` 声明的机器（由显式 `--machine` 指定）
 - 加载条件：执行 `and-machine` 时加载
 - 边界：本文件只收机器域约定；`openspec/specs/and-machine` 仅保留采用声明与指针
 
-## 二、三段分工与协调顺序
+## 二、分工边界与协调顺序
 
-[必须] 目标机（开发 / 测试机）的写操作按**操作类型**分三段：
-
-| 段 | 归谁 | 内容 |
-|----|------|------|
-| git | 项目侧 skill（收口 / 看管三件套） | base clone / `fetch` / worktree 建删 |
-| 应用 runtime | 项目入口 `deploy/deploy.sh` | `build` / `up` / ns / 镜像 tag / `check` / `smoke` / `recycle` |
-| **机器供给（环境初始化）** | **本 skill** | runtime / registry / k8s / 监控 / buildkit + 机器回收 |
+[必须] 目标机写操作的**分工**（git 归 skill / runtime 归入口 / 机器供给归 and-machine）的**单一权威**见 `./norms/AGENTS-deploy.md` §二、§三，本文件不复述。
 
 协调顺序：**机器就绪（本 skill，人工触发）→ 目标机 git worktree（项目侧 skill）→ 应用 runtime（入口）**。
 
 ## 三、机器配置（`.opencode/machines/`）
 
 - [必须] 机器配置落**本仓** `.opencode/machines/<machine>.env`（非密）+ `<machine>.secrets.env.age`（密钥，age 加密）。
-- [必须] 机器名取 `.opencode/andops.yaml` 的 `active`。
+- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省时列出 `machines/*.env` 供选。[禁止] 默认绑定单一「当前机」。
 - [禁止] 读其他项目仓的机器配置（项目内部闭环、禁止跨仓依赖）。
 - [必须] 密钥在**目标机**解密；明文 [禁止] 入库。
 - [禁止] 把**项目派生项**（如应用镜像前缀 `myagent-`、项目仓库路径、业务配置）写进 `.opencode/machines/`——机器面只装**机器作用域**参数（判据：换一台机器变/换一个项目也变；见 design D14）。
@@ -49,7 +43,7 @@ runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → a
 |----|------|------|
 | 集群档重置 | 只重建控制面 / CNI / Ingress / 默认 StorageClass | 不碰 runtime / 制品缓存 / 监控 |
 | 机器软拆 | 停 `kubelet`/监控/运行时 + `kubeadm reset` | 保留制品缓存 / registry |
-| 制品销毁 | **只清二进制缓存**（机器自证制品缓存） | [禁止] 选择性删除 registry 镜像；**应用镜像清理归应用侧**（经入口、人工确认后） |
+| 制品销毁 | **只清二进制缓存**（机器自证制品缓存） | [禁止] 选择性删除 registry 镜像；**应用镜像清理归入口**（应用制品，经人工确认后） |
 | 脏机器收敛 | 卸 docker / 旧监控 / GPU 桥接 / ollama / apt 残留 | 收敛为单一 containerd 基线 |
 | 孤儿回收 | 无主残留（见 §五） | 只收"无主" |
 
@@ -67,7 +61,7 @@ runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → a
 - [必须] 孤儿回收只收**无主**残留：无对应分支 / 项目锚点的对象（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿目标机工作树）。
 - [必须] **有主**（分支仍在）的对象归**分支生命周期**（收口 / 看管三件套），[禁止] 本 skill 回收。
 - [必须] **机器自建对象视为基线、不算无主**：套件供给出的 ns（`ingress-nginx` / `calico-*` / `local-path-storage` / `monitoring` / `kube-*`）与 **CRI 沙箱镜像**（`pause`，不在 pod spec 里、"无 pod 引用"判据覆盖不到）[禁止] 回收。
-- [必须] **孤儿镜像 = 悬空镜像（无 tag）**：有 tag 的非基线镜像属**应用制品**（"无 pod 引用"不能证明它无主——fresh 集群里任何应用镜像都"无 pod 引用"），其清理归**应用侧**（经入口、人工确认后），机器域 [禁止] 选择性删除应用镜像。
+- [必须] **孤儿镜像 = 悬空镜像（无 tag）**：有 tag 的非基线镜像属**应用制品**（"无 pod 引用"不能证明它无主——fresh 集群里任何应用镜像都"无 pod 引用"），其清理归**入口**（经人工确认后），机器域 [禁止] 选择性删除应用镜像。
 - 意义：直接覆盖测试机（如 `101`）的历史遗漏（无主残留无人收）。
 
 ## 六、停止纪律
@@ -77,6 +71,6 @@ runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → a
 - [必须] 回收失败 → 记原因、继续其他对象（不阻断）。
 - [禁止] 用不可逆手段绕过失败（如强制删主机数据）。
 
-**最后更新**：2026-10-09
-**版本**：0.2
-**相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 三段分工）
+**最后更新**：2026-10-10
+**版本**：0.3
+**相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）

@@ -28,7 +28,7 @@ action:
   --tier <档>     reclaim 档位：reset-cluster | decommission | purge | cleanup-legacy | orphans
   --machine <名>  机器名（缺省取 .opencode/andops.yaml 的 active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
-  --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归应用侧）
+  --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
   --live <文件>     孤儿回收（orphans）的活锚点清单（分支 / ns）
   --worktrees <目录> 孤儿回收的目标机工作树搜索根（可选）
   --yes           跳过交互确认（破坏性动作必需）

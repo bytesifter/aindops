@@ -71,7 +71,7 @@ if command -v nerdctl >/dev/null 2>&1; then
     for img in $(nerdctl -n k8s.io images --format '{{.Name}}' 2>/dev/null); do
         # 只收"悬空镜像"（无 tag 的 <none>，报告为 sha256:<digest>）：客观垃圾，机器自证成立。
         # 有 tag 的非基线镜像属**应用制品**（"无 pod 引用"不能证明它无主——fresh 集群里任何
-        # 应用镜像都"无 pod 引用"）——[禁止] 在此回收；其清理归**应用侧**（经入口、人工确认后），
+        # 应用镜像都"无 pod 引用"）——[禁止] 在此回收；其清理归**入口**（经人工确认后），
         # 机器域 [禁止] 选择性删除应用镜像（见 change relocate-app-artifacts-out-of-machine）。
         case "${img}" in sha256:*) ;; *) continue ;; esac
         printf 'image|%s|悬空镜像（无 tag）\n' "${img}"
