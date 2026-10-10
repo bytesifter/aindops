@@ -19,10 +19,9 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     u="${url//\{VERSION\}/${ver}}"; u="${u//\{ARCH\}/${ARCH}}"
     cf="${cachefile//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
     dest="${CACHE_DIR}/${cf}"
-    if [ -s "${dest}" ]; then log "[prepare-buildkit] 已缓存，跳过下载"; exit 0; fi
-    if bl_satisfied buildkit; then log "[prepare-buildkit] buildkitd 机器已具备，免下载"; exit 0; fi
+    if bl_cache_has "${cf}"; then log "[prepare-buildkit] 已缓存，跳过下载"; exit 0; fi
     log "[prepare-buildkit] 下载 buildkit ${ver} ..."
-    am_dl "${u}" "${dest}" || { log "[prepare-buildkit] 警告：下载失败（机器已具备则可忽略）"; exit 0; }
+    am_dl "${u}" "${dest}" || { log "[prepare-buildkit] 警告：下载失败（configure 段将因缺缓存失败）"; exit 0; }
     log "[prepare-buildkit] 完成（${dest}）"
     exit 0
 done

@@ -11,6 +11,12 @@
 # ---- 本文件所在目录（lib/）----
 AM_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# ---- 机器出网事实：DNS 解析器键（声明面键，可被 .opencode/machines/<machine>.env 覆盖）----
+# 默认值为空格分隔的多值；出网/网络预处理（DNS 自愈）应用的唯一权威在本 skill
+# （见 references/machine-standards.md §四）。
+: "${DNS_SERVERS:=223.5.5.5 114.114.114.114}"
+export DNS_SERVERS
+
 # ---- 日志 ----
 am_log()  { printf '[and-machine] %s\n' "$*"; }
 am_warn() { printf '[and-machine][WARN] %s\n' "$*" >&2; }
@@ -58,7 +64,7 @@ am_load_machine() { # $1=仓库根  $2=机器名
     CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
     export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY REGISTRY_REPO
     export CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR CONTAINERD_ENDPOINT
-    export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR
+    export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR DNS_SERVERS
 }
 
 # ---- 确认门禁：破坏性动作须 AM_YES=1；否则需 TTY 输入 yes ----

@@ -33,18 +33,21 @@ from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可�
 # DNS 自愈（systemd-resolved；与 prepare 段共用 lib/netprep.lib.sh，幂等）
 netprep_heal_dns
 
-command -v buildkitd >/dev/null 2>&1 && \
-    log "[configure-buildkit] 已装 buildkitd，收敛到 ${BUILDKIT_VERSION}"
-
-extract="/root/buildkit-extract"
-rm -rf "${extract}"; mkdir -p "${extract}"
 tarball="buildkit-${BUILDKIT_VERSION}.linux-${ARCH}.tar.gz"
-log "[configure-buildkit] 从缓存安装 buildkit ${BUILDKIT_VERSION} ..."
-from_cache "${tarball}" "/root/${tarball}"
-tar -xzf "/root/${tarball}" -C "${extract}"
-install -m 0755 "${extract}/bin/buildkitd" /usr/local/bin/buildkitd
-install -m 0755 "${extract}/bin/buildctl"  /usr/local/bin/buildctl
-rm -rf "${extract}" "/root/${tarball}"
+if bl_cache_has "${tarball}"; then
+    log "[configure-buildkit] 从缓存安装 buildkit ${BUILDKIT_VERSION} ..."
+    extract="/root/buildkit-extract"
+    rm -rf "${extract}"; mkdir -p "${extract}"
+    from_cache "${tarball}" "/root/${tarball}"
+    tar -xzf "/root/${tarball}" -C "${extract}"
+    install -m 0755 "${extract}/bin/buildkitd" /usr/local/bin/buildkitd
+    install -m 0755 "${extract}/bin/buildctl"  /usr/local/bin/buildctl
+    rm -rf "${extract}" "/root/${tarball}"
+elif bl_satisfied buildkit; then
+    log "[configure-buildkit] 缓存缺包但 buildkitd 机器已具备，保留现版本：$(buildkitd --version 2>/dev/null | tr -d '\n' | head -c 40)"
+else
+    die "[configure-buildkit] 制品缓存缺 ${tarball} 且机器未具备——先执行 provision/repair 的 prepare 段"
+fi
 
 mkdir -p /var/lib/buildkit
 cat > /etc/systemd/system/buildkitd.service <<EOF

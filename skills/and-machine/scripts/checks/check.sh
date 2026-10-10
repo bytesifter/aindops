@@ -54,7 +54,7 @@ for c in curl tar ss systemctl; do command -v "${c}" >/dev/null 2>&1 || miss="${
 if command -v getent >/dev/null 2>&1 && timeout 8 getent hosts mirrors.aliyun.com >/dev/null 2>&1; then
     p "DNS" PASS "mirrors.aliyun.com 可解析"
 else
-    p "DNS" FAIL "mirrors.aliyun.com 不可解析"
+    p "DNS" FAIL "mirrors.aliyun.com 不可解析（可经 repair 触发 DNS 自愈修复）"
 fi
 if command -v chronyc >/dev/null 2>&1; then
     off="$(chronyc tracking 2>/dev/null | awk -F': ' '/System time/{gsub(/[^0-9.-]/,"",$2); print $2}')"

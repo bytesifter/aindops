@@ -29,10 +29,9 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     u="${url//\{VERSION\}/${ver}}"; u="${u//\{ARCH\}/${ARCH}}"
     cf="${cachefile//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
     dest="${CACHE_DIR}/${cf}"
-    if [ -s "${dest}" ]; then log "已缓存 ${name}，跳过下载"; continue; fi
-    if bl_satisfied "${name}"; then log "${name} 机器已具备，免下载"; continue; fi
+    if bl_cache_has "${cf}"; then log "已缓存 ${name}，跳过下载"; continue; fi
     log "下载 ${name} ${ver} ..."
-    am_dl "${u}" "${dest}" || log "[prepare-monitor] 警告：${name} 下载失败（机器已具备则可忽略）"
+    am_dl "${u}" "${dest}" || log "[prepare-monitor] 警告：${name} 下载失败（configure 段将因缺缓存失败）"
 done
 
 # ---- 下载 grafana deb（与 configure-monitor 的安装方式一致） ----
@@ -45,13 +44,13 @@ for line in "${BIN_ARTIFACTS[@]}"; do
 done
 [ -n "${gver}" ] || { log "[prepare-monitor] 警告：BIN_ARTIFACTS 无 grafana 条目"; gver="13.2.2"; }
 gdest="${CACHE_DIR}/grafana_${gver}_amd64.deb"
-if [ -s "${gdest}" ]; then
+if bl_cache_has "grafana_${gver}_amd64.deb"; then
     log "已缓存 grafana deb，跳过"
 elif bl_satisfied grafana; then
-    log "grafana 机器已具备，免下载"
+    log "grafana 机器已具备且 deb 体积大（~376MB），免下载（configure 段保留现版本）"
 else
     log "下载 grafana deb ${gver} ..."
-    am_dl "https://dl.grafana.com/oss/release/grafana_${gver}_amd64.deb" "${gdest}" || log "[prepare-monitor] 警告：grafana deb 下载失败（机器已具备则可忽略）"
+    am_dl "https://dl.grafana.com/oss/release/grafana_${gver}_amd64.deb" "${gdest}" || log "[prepare-monitor] 警告：grafana deb 下载失败（configure 段将因缺缓存失败）"
 fi
 
 # ---- seed KSM 镜像 ----
