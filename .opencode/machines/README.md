@@ -13,7 +13,9 @@
 
 ## 键（机器层面 · 非密）
 
-`CARRIER` / `HOST` / `SSH_USER` / `REGISTRY` / `REGISTRY_REPO` / `K8S_VERSION` / `HELM_VERSION` / `BUILD_HOST` / `PROXY_ENABLE` / `PROXY` / `MONITOR` / `CACHE_DIR` / `REGISTRY_DATA_DIR`
+`CARRIER` / `HOST` / `SSH_USER` / `REGISTRY` / `REGISTRY_REPO` / `K8S_VERSION` / `HELM_VERSION` / `BUILD_HOST` / `PROXY_ENABLE` / `PROXY` / `DNS_SERVERS` / `MONITOR` / `CACHE_DIR` / `REGISTRY_DATA_DIR`
+
+> **出网（DNS / 代理）**：`DNS_SERVERS`（非密，默认 `223.5.5.5 114.114.114.114`，空格分隔多值）声明机器可达的 DNS 解析器；`PROXY_ENABLE` / `PROXY` 声明是否经代理出网。二者是**机器出网事实**（判据"换机器即变"），其**应用**（DNS 持久化自愈、出网代理注入）归 andops `and-machine`，本声明面只声明。
 
 > **项目特有项不属本声明面**：目标机仓库目录（`REPO_DIR_ON_TARGET`）、业务 / seed 配置等留在项目自身配置（`deploy/envs/`）。
 > 同一台机器可在多个项目各填一份（按用途）——各项目内部闭环、互不依赖。

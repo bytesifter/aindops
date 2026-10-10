@@ -90,13 +90,18 @@ id -u prometheus >/dev/null 2>&1 || useradd --system --no-create-home --shell /s
 id -u node_exporter >/dev/null 2>&1 || useradd --system --no-create-home --shell /sbin/nologin node_exporter
 
 # ---- [5/9] Node Exporter ----
-log "[configure-monitor] [5/9] 安装 Node Exporter（从缓存）..."
+log "[configure-monitor] [5/9] 安装 Node Exporter（缓存优先）..."
 ne_tar="$(cache_of node_exporter)"
-from_cache "${ne_tar}" "${STAGE_DIR}/${ne_tar}" || die "缺少 node_exporter 制品"
-tar xf "${STAGE_DIR}/${ne_tar}" -C "${STAGE_DIR}"
-cp -f "${STAGE_DIR}/${ne_tar%.tar.gz}/node_exporter" /usr/local/bin/
-chmod +x /usr/local/bin/node_exporter
-chown node_exporter:node_exporter /usr/local/bin/node_exporter
+if from_cache "${ne_tar}" "${STAGE_DIR}/${ne_tar}"; then
+    tar xf "${STAGE_DIR}/${ne_tar}" -C "${STAGE_DIR}"
+    cp -f "${STAGE_DIR}/${ne_tar%.tar.gz}/node_exporter" /usr/local/bin/
+    chmod +x /usr/local/bin/node_exporter
+    chown node_exporter:node_exporter /usr/local/bin/node_exporter
+elif bl_satisfied node_exporter; then
+    log "[configure-monitor]   缓存缺包但 node_exporter 机器已具备，保留现版本"
+else
+    die "[configure-monitor] 制品缓存缺 node_exporter 且机器未具备——先执行 provision/repair 的 prepare 段"
+fi
 cat > /etc/systemd/system/node_exporter.service <<'EOF'
 [Unit]
 Description=Node Exporter
@@ -113,13 +118,18 @@ WantedBy=multi-user.target
 EOF
 
 # ---- [6/9] Prometheus ----
-log "[configure-monitor] [6/9] 安装 Prometheus（从缓存）..."
+log "[configure-monitor] [6/9] 安装 Prometheus（缓存优先）..."
 pm_tar="$(cache_of prometheus)"
-from_cache "${pm_tar}" "${STAGE_DIR}/${pm_tar}" || die "缺少 prometheus 制品"
-tar xf "${STAGE_DIR}/${pm_tar}" -C "${STAGE_DIR}"
 mkdir -p /etc/prometheus /var/lib/prometheus
-cp -f "${STAGE_DIR}/${pm_tar%.tar.gz}/prometheus" /usr/local/bin/
-cp -f "${STAGE_DIR}/${pm_tar%.tar.gz}/promtool" /usr/local/bin/
+if from_cache "${pm_tar}" "${STAGE_DIR}/${pm_tar}"; then
+    tar xf "${STAGE_DIR}/${pm_tar}" -C "${STAGE_DIR}"
+    cp -f "${STAGE_DIR}/${pm_tar%.tar.gz}/prometheus" /usr/local/bin/
+    cp -f "${STAGE_DIR}/${pm_tar%.tar.gz}/promtool" /usr/local/bin/
+elif bl_satisfied prometheus; then
+    log "[configure-monitor]   缓存缺包但 prometheus 机器已具备，保留现版本"
+else
+    die "[configure-monitor] 制品缓存缺 prometheus 且机器未具备——先执行 provision/repair 的 prepare 段"
+fi
 cat > /etc/prometheus/prometheus.yml <<'EOF'
 global:
   scrape_interval: 15s
@@ -162,8 +172,13 @@ for line in "${BIN_ARTIFACTS[@]}"; do
 done
 [ -n "${gver}" ] || die "基线清单无 grafana 条目"
 gdeb="grafana_${gver}_amd64.deb"
-from_cache "${gdeb}" "${STAGE_DIR}/${gdeb}" || die "缺少 grafana deb"
-dpkg -i "${STAGE_DIR}/${gdeb}" >/dev/null 2>&1 || apt-get install -yf >/dev/null 2>&1 || die "grafana 安装失败"
+if from_cache "${gdeb}" "${STAGE_DIR}/${gdeb}"; then
+    dpkg -i "${STAGE_DIR}/${gdeb}" >/dev/null 2>&1 || apt-get install -yf >/dev/null 2>&1 || die "grafana 安装失败"
+elif bl_satisfied grafana; then
+    log "[configure-monitor]   缓存缺包但 grafana 机器已具备，保留现版本"
+else
+    die "[configure-monitor] 制品缓存缺 ${gdeb} 且机器未具备——先执行 provision/repair 的 prepare 段"
+fi
 
 # ---- [8/9] 启用服务 ----
 log "[configure-monitor] [8/9] 启动服务并设置开机自启 ..."

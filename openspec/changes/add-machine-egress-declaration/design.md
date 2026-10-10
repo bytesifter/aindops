@@ -8,7 +8,7 @@
 - DNS 自愈现状：`scripts/lib/netprep.lib.sh` 的 `netprep_heal_dns()` 探测 `NETPREP_PROBE_DOMAIN`（默认 `mirrors.aliyun.com`）不可解析时执行 `resolvectl dns <dev> <NETPREP_DNS_FALLBACK>`（默认 `223.5.5.5 119.29.29.29`）——**运行时生效、不持久**；调用点仅 `provision/prepare-runtime.sh`（首个出网段）与 `provision/configure-buildkit.sh`。
 - 代理现状：`baseline.env` 的下载助手在 `PROXY_ENABLE=on` 时先经代理、失败回落直连（带警告）；`configure-runtime.sh` / `configure-buildkit.sh` 以 systemd drop-in 注入 containerd / buildkitd 代理（`PROXY` 为空则移除 drop-in）。
 - 就绪判定：`checks/check.sh` 已有 DNS 探针（`mirrors.aliyun.com 可解析`）。
-- 标准现状：`references/machine-standards.md` §二能力面（runtime / registry / k8s / 验证 / 监控 / buildkit / age / 基础镜像 seed / 就绪判定）与 §三键清单（`CARRIER … PROXY_ENABLE / PROXY / MONITOR`）**都没有"出网 / DNS"**。
+- 标准现状：`references/machine-standards.md` §四能力面（runtime / registry / k8s / 验证 / 监控 / buildkit / age / 基础镜像 seed / 就绪判定）与 §三机器配置（`CARRIER … PROXY_ENABLE / PROXY / MONITOR`）**都没有"出网 / DNS"**。
 - 被测机为 Ubuntu（netplan + systemd-resolved）。
 
 ## Goals / Non-Goals
@@ -50,7 +50,7 @@
 
 ### D4：键与标准
 
-`DNS_SERVERS`（单数键、空格分隔多值、默认 `223.5.5.5 114.114.114.114`）进 §三键清单与 `.opencode/machines/README.md`；§二能力面补"出网 / 网络预处理（DNS 自愈 + 代理注入）"。
+`DNS_SERVERS`（单数键、空格分隔多值、默认 `223.5.5.5 114.114.114.114`）进 §三（机器配置）与 `.opencode/machines/README.md`；§四（能力面）补"出网 / 网络预处理（DNS 自愈 + 代理注入）"。
 
 - 理由：键清单是声明面的契约面；能力面缺席会让"出网"成为标准外的暗行为。
 - 备选"沿用 `NETPREP_DNS_FALLBACK` 环境变量名"——否决：它是**实现内**变量名（`netprep` 内部约定），不是声明面契约；保留为可覆盖的内部默认即可。
@@ -69,3 +69,10 @@
 ## Open Questions
 
 - 是否需要支持多 DNS 的 `search` 域或 DoT/DoH（现方案只声明解析器地址列表）——不影响 spec、方案与任务分解，实现期按需再定。
+
+## 验证与遗留（2026-10-09 实现期补充）
+
+- **已在共享测试机 101 验证**：2.1（`netprep_heal_dns` 写入独立 netplan 文件 `/etc/netplan/99-andops-dns.yaml`；`systemctl restart systemd-networkd` 后 `resolvectl dns enp0s3` 仍含 `DNS_SERVERS`，`getent` 恢复）与 2.3（DNS 指坏 → `check` 报 `FAIL` 且提示可经 `repair` 修复）。
+- **2.2 / 3.1 已解除并验证（2026-10-10，101）**：阻塞根因（既有 `configure-helm` 缓存口径缺陷）已由 change `fix-and-machine-provision-cache-contract` 修复；并新增 `resolvectl revert <dev>`（任务 2.4）在持久化应用后清除陈旧运行时 per-link override。实测：指坏 DNS → `repair` "DNS 自愈生效" + `就绪判定` PASS；重复 `repair` → "DNS 正常" + `就绪判定` PASS。
+- **验证手法注记**：以运行时 `resolvectl dns` 模拟死 DNS 时，其 per-link override 会被 2.4 的 `resolvectl revert` 清除，故 repair 后即恢复；真实故障在 DHCP 层，`netplan apply` 本就会覆盖。
+- **环境注记**：Windows 下 `core.autocrlf=true` 会把仓库 LF 脚本检出为 CRLF，直接管道至目标机 bash 触发 `$'\r'` 语法错误；本次验证经"LF 归一化临时副本"完成（未改仓库）。

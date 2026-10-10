@@ -22,16 +22,19 @@ from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可�
     cp -f "${src}" "${2}"
 }
 
-if command -v helm >/dev/null 2>&1; then
-    log "[configure-helm] 已装 helm $(helm version --short 2>/dev/null)，收敛到 ${HELM_VERSION}"
-fi
-tmp="$(mktemp -d /root/andops-helm.XXXXXX)"
 tarball="helm-${HELM_VERSION}-linux-${ARCH}.tar.gz"
-log "[configure-helm] 从缓存安装 helm ${HELM_VERSION} ..."
-from_cache "${tarball}" "${tmp}/${tarball}"
-tar -C "${tmp}" -xzf "${tmp}/${tarball}"
-install -m 755 "${tmp}/linux-${ARCH}/helm" /usr/local/bin/helm
-rm -rf "${tmp}"
+if bl_cache_has "${tarball}"; then
+    log "[configure-helm] 从缓存安装 helm ${HELM_VERSION} ..."
+    tmp="$(mktemp -d /root/andops-helm.XXXXXX)"
+    from_cache "${tarball}" "${tmp}/${tarball}"
+    tar -C "${tmp}" -xzf "${tmp}/${tarball}"
+    install -m 755 "${tmp}/linux-${ARCH}/helm" /usr/local/bin/helm
+    rm -rf "${tmp}"
+elif bl_satisfied helm; then
+    log "[configure-helm] 缓存缺包但 helm 机器已具备，保留现版本：$(helm version --short 2>/dev/null)"
+else
+    die "[configure-helm] 制品缓存缺 ${tarball} 且机器未具备——先执行 provision/repair 的 prepare 段"
+fi
 
 helm version --short >/dev/null 2>&1 || die "helm 不可用"
 log "[configure-helm] 完成：$(helm version --short)"

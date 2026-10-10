@@ -45,7 +45,7 @@ HAS_SECRETS=0
 AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' REGISTRY_REPO='${REGISTRY_REPO}' ARCH='${ARCH:-amd64}' \
 CACHE_DIR='${CACHE_DIR}' REGISTRY_DATA_DIR='${REGISTRY_DATA_DIR}' CONTAINERD_ENDPOINT='${CONTAINERD_ENDPOINT}' \
 K8S_VERSION='${K8S_VERSION:-}' HELM_VERSION='${HELM_VERSION:-}' MONITOR='${MONITOR:-on}' \
-PROXY_ENABLE='${PROXY_ENABLE:-off}' PROXY='${PROXY:-}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS}'"
+PROXY_ENABLE='${PROXY_ENABLE:-off}' PROXY='${PROXY:-}' DNS_SERVERS='${DNS_SERVERS:-}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS}'"
 
 am_step() { # $1=名称  $2=payload 路径
     local name="$1" payload="$2"
@@ -60,6 +60,13 @@ am_step() { # $1=名称  $2=payload 路径
         return 1
     fi
 }
+
+# ---- 网络预处理（DNS 自愈，持久化；幂等）：先于任何下载，保证"发现不可解析 → 可修"闭环 ----
+if am_pipe_payload "${AM_EXPORT}" < <(printf 'netprep_heal_dns\n'); then
+    am_record "网络预处理:DNS自愈" PASS "完成（不可解析时持久化注入 DNS_SERVERS）"
+else
+    am_record "网络预处理:DNS自愈" FAIL "目标机执行失败（见上方输出）"
+fi
 
 # ---- 制品归位/补齐（只增不清；缺则补） ----
 for p in prepare-runtime prepare-k8s prepare-helm prepare-buildkit prepare-monitor prepare-base-images; do

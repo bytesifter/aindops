@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- 声明面新增 `DNS_SERVERS`（非密，默认 `223.5.5.5 114.114.114.114`）：`scripts/lib/common.sh` 导出、`.opencode/machines/README.md` 键清单登记、行为标准 §三（机器配置键）与 §二（能力面）补"出网 / 网络预处理"。
+- 声明面新增 `DNS_SERVERS`（非密，默认 `223.5.5.5 114.114.114.114`）：`scripts/lib/common.sh` 导出、`.opencode/machines/README.md` 键清单登记、行为标准 §三（机器配置）与 §四（能力面）补"出网 / 网络预处理"。
 - `netprep` 的 DNS 自愈改为**持久化 + 可重复触发**：持久化落目标机网络配置（netplan `nameservers` 或等价），保留"先探测、不可解析才注入、幂等"语义；`repair` 与就绪判定纳入该动作，形成「发现不可解析 → 可修」的闭环。
 - 出网策略写入行为标准：DNS 取 `DNS_SERVERS`；代理维持显式开关 `PROXY_ENABLE` + 下载助手"代理失败回落直连"（现存行为），二者均可按机器覆盖。
 - **非目标**：不改宿主 hypervisor 的 NAT DHCP 配置（那是最小的一处人工修复，另记文档）；不引入默认网关声明（`GATEWAY`）与"宿主即默认网关 / DNS"架构。
@@ -23,6 +23,6 @@
 
 ## Impact
 
-- **改动**：`.opencode/skills/and-machine/scripts/lib/common.sh`（导出 `DNS_SERVERS`）、`scripts/lib/netprep.lib.sh`（持久化 + 幂等）、`scripts/provision/repair.sh`（纳入自愈触发）、`scripts/checks/check.sh`（DNS 探针语义与提示）、`references/machine-standards.md`（§二 / §三）、`.opencode/machines/README.md`（键清单）。
+- **改动**：`.opencode/skills/and-machine/scripts/lib/common.sh`（导出 `DNS_SERVERS`）、`scripts/lib/netprep.lib.sh`（持久化 + 幂等）、`scripts/provision/repair.sh`（纳入自愈触发）、`scripts/checks/check.sh`（DNS 探针语义与提示）、`references/machine-standards.md`（§四能力面 / §三机器配置）、`.opencode/machines/README.md`（键清单）。
 - **依赖**：被测机为 Ubuntu（netplan / systemd-resolved）；配套项目侧 change `add-egress-declaration`（myagent 仓）以键名与取值对齐。
 - 无破坏性变更；`skip_specs: true`。

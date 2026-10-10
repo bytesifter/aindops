@@ -19,10 +19,9 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     u="${url//\{VERSION\}/${ver}}"; u="${u//\{ARCH\}/${ARCH}}"
     cf="${cachefile//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
     dest="${CACHE_DIR}/${cf}"
-    if [ -s "${dest}" ]; then log "[prepare-helm] 已缓存，跳过下载"; exit 0; fi
-    if bl_satisfied helm; then log "[prepare-helm] helm 机器已具备，免下载"; exit 0; fi
+    if bl_cache_has "${cf}"; then log "[prepare-helm] 已缓存，跳过下载"; exit 0; fi
     log "[prepare-helm] 下载 helm ${ver} ..."
-    am_dl "${u}" "${dest}" || { log "[prepare-helm] 警告：下载失败（机器已具备则可忽略）"; exit 0; }
+    am_dl "${u}" "${dest}" || { log "[prepare-helm] 警告：下载失败（configure 段将因缺缓存失败）"; exit 0; }
     log "[prepare-helm] 完成（${dest}）"
     exit 0
 done
