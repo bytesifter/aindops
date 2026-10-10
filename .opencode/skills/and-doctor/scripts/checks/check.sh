@@ -3,7 +3,7 @@
 # @component: and-doctor/checks/check
 # @desc:      只读就绪判定——对 AndOps 在一个项目里的**配置层**落地逐面判定
 #             （L0 工具面/漂移 · L1 指针面 · L2 声明面（active + env）·
-#              L3 机器声明面），逐面产出 绿(PASS)/红(FAIL)/跳过(SKIP) + 原因，支持 --json。
+#              L3 机器声明面 · L4 执行环境面），逐面产出 绿(PASS)/红(FAIL)/跳过(SKIP) + 原因，支持 --json。
 #             **只读**：不发任何写动作、不判运行态。
 #             边界：只判配置层（.opencode 声明）；部署环境归 ops 三件套、机器归 and-machine，
 #             [禁止] 本脚本审 deploy/* 实现、[禁止] 直连集群 / 机器。
@@ -58,8 +58,14 @@ ad_manifest_array() {
         | grep -v '^$'
 }
 
-ad_kv() { # 行式取键值：ad_kv <文件> <键>
+ad_kv() { # 行式取键值（KEY: VALUE）：ad_kv <文件> <键>
     sed -n "s/^[[:space:]]*$2[[:space:]]*:[[:space:]]*//p" "$1" | head -n1 \
+        | sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+        | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
+}
+
+ad_env() { # 行式取环境键值（KEY=VALUE）：ad_env <文件> <键>
+    sed -n "s/^[[:space:]]*$2[[:space:]]*=[[:space:]]*//p" "$1" | head -n1 \
         | sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
         | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
 }
@@ -183,6 +189,23 @@ else
         else
             ad_rec L3 机器声明面 PASS "machines/${ACTIVE}.env 就绪"
         fi
+    fi
+fi
+
+# ---- L4 执行环境面 ----
+EXECF="${ROOT}/.opencode/exec-env.local.env"
+if [ ! -f "${EXECF}" ]; then
+    ad_rec L4 执行环境面 PASS "未声明（回退 bash）"
+else
+    PSHELL="$(ad_env "${EXECF}" POSIX_SHELL)"
+    if [ -z "${PSHELL}" ]; then
+        ad_rec L4 执行环境面 FAIL "POSIX_SHELL 为空（填运行命令，或删文件回退 bash）"
+    elif ! git -C "${ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        ad_rec L4 执行环境面 PASS "POSIX_SHELL 已声明（非 git 仓，跳过忽略校验）"
+    elif git -C "${ROOT}" check-ignore -q ".opencode/exec-env.local.env" 2>/dev/null; then
+        ad_rec L4 执行环境面 PASS "POSIX_SHELL 已声明且被 gitignore"
+    else
+        ad_rec L4 执行环境面 FAIL "exec-env.local.env 未被 .gitignore 忽略（可能误入库）"
     fi
 fi
 

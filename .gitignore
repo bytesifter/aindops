@@ -17,6 +17,8 @@ __pycache__/
 .opencode/machines/*.local.env
 # 机器层指针 `machines/active`（当前目标机）入库 —— 非密钥
 !.opencode/machines/active
+# 执行环境声明（本机解析，per-person；不入库）
+.opencode/exec-env.local.env
 
 # 临时与日志
 temp/
