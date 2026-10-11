@@ -33,14 +33,21 @@ am_repo_root() {
     return 1
 }
 
-# ---- 活跃机器名：`.opencode/andops.yaml` 的 active（行式解析，去引号/注释） ----
+# ---- 活跃机器名：优先 `.opencode/machines/active`（机器声明面指针），回退 `.opencode/andops.yaml` 的 active ----
 am_machine_name() {
-    local file="${1}/.opencode/andops.yaml" name
-    [ -f "${file}" ] || return 1
-    name="$(sed -n 's/^[[:space:]]*active[[:space:]]*:[[:space:]]*//p' "${file}" | head -n1)"
-    name="${name%%#*}"
-    name="$(printf '%s' "${name}" | tr -d '[:space:]')"
-    name="${name%\"}"; name="${name#\"}"; name="${name%\'}"; name="${name#\'}"
+    local root="$1" name="" f
+    f="${root}/.opencode/machines/active"
+    if [ -f "${f}" ]; then
+        name="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${f}" | head -n1)"
+    fi
+    if [ -z "${name}" ]; then
+        f="${root}/.opencode/andops.yaml"
+        [ -f "${f}" ] || return 1
+        name="$(sed -n 's/^[[:space:]]*active[[:space:]]*:[[:space:]]*//p' "${f}" | head -n1)"
+        name="${name%%#*}"
+        name="$(printf '%s' "${name}" | tr -d '[:space:]')"
+        name="${name%\"}"; name="${name#\"}"; name="${name%\'}"; name="${name#\'}"
+    fi
     [ -n "${name}" ] || return 1
     printf '%s' "${name}"
 }

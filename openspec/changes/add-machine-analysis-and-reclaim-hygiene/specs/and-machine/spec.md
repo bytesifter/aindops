@@ -1,0 +1,96 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: 机器域 skill 采用声明
+
+本项目采用 `and-machine` skill，覆盖四类行为——**供给**（运行时 + registry / k8s 集群 / 集群验证 / 监控 / buildkit / 部署密钥 age）、**修复**（制品归位补齐 / 集群重建 / 自启保证 / 就绪判定）、**回收**（集群档重置 / 机器软拆 / 制品销毁 / 脏机器收敛 / 孤儿回收 / **机器自建中间物回收** / **构建缓存回收**）、**分析**（只读：以机器写地点为锚判定可清理候选）。机器域 SHALL NOT 生产或清理应用制品：供给 SHALL NOT seed 应用构建基础镜像（基础镜像归应用侧预热）；`制品销毁` SHALL 仅清机器自证制品缓存（二进制缓存 / 悬空镜像），SHALL NOT 以命名空间启发式选择性删除应用镜像。执行上下文门禁与行为标准的唯一权威为 skill 内部 `references/`（随 skill 分发），本 spec SHALL NOT 复述行为正文。
+
+#### Scenario: spec 作为采用声明
+
+- **WHEN** 查看本项目是否采用机器域能力
+- **THEN** 本 spec 存在且声明采用 `and-machine` skill，行为标准正文指向 skill 内部 `references/`
+
+#### Scenario: 行为标准变更不同步 spec
+
+- **WHEN** skill 行为标准（`references/`）变更（不改变采用声明的范围枚举）
+- **THEN** 本 spec 本体 SHALL 保持指针声明不变，行为规则变更只维护在 skill 内部文件，不产生 spec delta
+
+#### Scenario: 机器不生产应用基础镜像
+
+- **WHEN** 机器域供给（`provision`）执行
+- **THEN** skill SHALL NOT 拉取 / seed 任何应用构建基础镜像，SHALL NOT 写应用镜像源域到本地 registry 的 mirror 映射
+
+#### Scenario: 机器不选择性删应用镜像
+
+- **WHEN** 机器域回收（`reclaim`）执行
+- **THEN** 制品销毁 SHALL 仅清机器自证对象（二进制缓存 / 无 tag 的悬空镜像），SHALL NOT 按命名空间判据删除应用镜像
+
+#### Scenario: 采用声明含分析层与新增回收档
+
+- **WHEN** 查看本项目是否采用机器域分析能力与扩充后的回收范围
+- **THEN** 本 spec SHALL 声明"分析"（只读、以写地点为锚）行为，且回收枚举 SHALL 含**机器自建中间物回收**与**构建缓存回收**两项
+
+## ADDED Requirements
+
+### Requirement: 机器域只读分析层
+
+`and-machine` SHALL 提供只读分析能力：以机器**写地点全集**为锚（静态根与服务自证根），对对象判定「域（机器 / 应用 / git）→ 类型 → 建议原语」，产出候选清单（机器域候选 + 应用域只读清单）。分析 SHALL NOT 发起任何写动作；应用域 / 目标机 git / 机器基线 SHALL 只进只读清单，交付走线下报告 + 人。
+
+#### Scenario: 分析只读
+
+- **WHEN** 执行机器域分析
+- **THEN** skill SHALL NOT 对目标机发起任何写动作
+
+#### Scenario: 以写地点为锚穷举
+
+- **WHEN** 分析目标机的可清理对象
+- **THEN** skill SHALL 以写地点全集为锚，SHALL 覆盖机器自建暂存 / 历史 prep / 构建缓存等非运行态对象，SHALL NOT 只依赖固定的对象类型枚举
+
+#### Scenario: 应用域只读
+
+- **WHEN** 分析命中应用对象（应用镜像 tag / 应用 ns / 应用宿主数据 / 应用源码）
+- **THEN** skill SHALL 将其列入只读清单并经线下报告交人，SHALL NOT 清理
+
+#### Scenario: 未归类停下
+
+- **WHEN** 某对象无法判定域
+- **THEN** skill SHALL 停下报告，SHALL NOT 臆断
+
+### Requirement: 机器自建中间物与构建缓存回收
+
+`and-machine` SHALL 提供回收档覆盖机器**自建**对象：**机器自建中间物**（provision 暂存 / 历史 prep 等一次性对象，白名单路径）与**构建缓存**。构建缓存回收 SHALL 经组件语义操作完成，[禁止] 绕过组件直删底层数据目录。两档 SHALL 为显式、用户输入驱动，破坏性动作 SHALL 显式确认；SHALL NOT 触及机器运行态基线（套件供给的 ns / 沙箱镜像）。
+
+#### Scenario: 回收机器自建中间物
+
+- **WHEN** 用户显式请求回收机器自建中间物
+- **THEN** skill SHALL 只清白名单内的机器自建暂存 / prep 路径，SHALL NOT 触碰白名单外路径
+
+#### Scenario: 构建缓存经组件原语回收
+
+- **WHEN** 用户显式请求回收构建缓存
+- **THEN** skill SHALL 经构建组件的垃圾回收接口执行，SHALL NOT 直接删除其底层数据目录
+
+#### Scenario: 不碰运行态基线
+
+- **WHEN** 上述任一回收档执行
+- **THEN** skill SHALL NOT 回收套件供给的命名空间 / 沙箱镜像等运行态基线对象
+
+#### Scenario: 显式且确认
+
+- **WHEN** 无用户显式触发
+- **THEN** skill SHALL NOT 执行上述回收动作
+
+### Requirement: buildkit GC 策略自管理
+
+`and-machine` 的供给（`provision`）SHALL 为构建组件写入 GC 策略（用量上限与保留龄期），使构建缓存自管理收敛；策略值以机器声明面为准，缺省为上限 10GB、保留 14 天。策略的应用 [必须] 幂等。
+
+#### Scenario: 供给写入 GC 策略
+
+- **WHEN** 机器域供给（`provision`）执行
+- **THEN** skill SHALL 写入构建组件的 GC 策略（上限 / 龄期），使其无需人工即可收敛缓存占用
+
+#### Scenario: 就绪判定不改配置
+
+- **WHEN** 机器域就绪判定（`check`）执行
+- **THEN** skill SHALL 只判定与提示，SHALL NOT 修改 GC 策略配置

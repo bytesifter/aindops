@@ -472,4 +472,6 @@ fi
     && log "[configure-monitor]   OK  Grafana 数据源已配置" \
     || { log "[configure-monitor]   FAIL Grafana 数据源缺失"; ok=0; }
 [ "${ok}" = "1" ] || die "监控验证失败（见上）"
+# 供给卫生：清理本段暂存（用完即弃；对齐 configure-buildkit / configure-helm / configure-runtime）
+rm -rf "${STAGE_DIR}"
 log "[configure-monitor] 完成（Grafana: http://${SERVER_IP}:3000 admin/admin；Prometheus: http://${SERVER_IP}:9090）"
