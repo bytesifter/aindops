@@ -19,6 +19,7 @@ REGISTRY_IMAGE="${REGISTRY_IMAGE:-registry:2}"
 REGISTRY_UI_IMAGE="${REGISTRY_UI_IMAGE:-joxit/docker-registry-ui:latest}"
 REGISTRY_TITLE="${REGISTRY_TITLE:-andops registry}"
 DOCKER_MIRROR="${DOCKER_MIRROR:-https://docker.m.daocloud.io}"
+K8S_VERSION="${K8S_VERSION:-v1.37.0}"
 POD_SUBNET="${POD_SUBNET:-192.168.57.0/24}"
 SERVICE_CIDR="${SERVICE_CIDR:-192.168.58.0/24}"
 CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
@@ -128,6 +129,24 @@ mkdir -p /etc/containerd
 containerd config default > /etc/containerd/config.toml
 sed -i 's|SystemdCgroup = false|SystemdCgroup = true|' /etc/containerd/config.toml
 sed -i 's|config_path = ""|config_path = "/etc/containerd/certs.d"|' /etc/containerd/config.toml
+# CRI 沙箱镜像本地化：containerd 默认 sandbox_image 指向公网 registry.k8s.io/pause，
+# 改指向本地 registry（本地名 <REGISTRY>/<规范路径>），tag 与 kubeadm 清单对齐
+# （否则「镜像已在本地」仍会运行期去公网现拉）。
+SANDBOX_VERSION="${SANDBOX_VERSION:-}"
+if [ -z "${SANDBOX_VERSION}" ]; then
+    kubeadm_cached="$(ls "${CACHE_DIR}"/kubeadm-v* 2>/dev/null | head -1 || true)"
+    if [ -n "${kubeadm_cached}" ] && [ -x "${kubeadm_cached}" ]; then
+        SANDBOX_VERSION="$("${kubeadm_cached}" config images list --kubernetes-version "${K8S_VERSION}" 2>/dev/null | sed -n 's|.*/pause:||p' | head -1 || true)"
+    fi
+fi
+if [ -z "${SANDBOX_VERSION}" ]; then
+    # 缓存无 kubeadm：回退取本地 registry 已 seed 的 pause tag
+    SANDBOX_VERSION="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/pause/tags/list" 2>/dev/null | sed -n 's/.*"tags":\["\([^"]*\)".*/\1/p' | head -1 || true)"
+fi
+[ -n "${SANDBOX_VERSION}" ] || SANDBOX_VERSION="3.10"
+sed -i "s|^\([[:space:]]*sandbox_image[[:space:]]*=[[:space:]]*\).*|\1\"${REGISTRY}/pause:${SANDBOX_VERSION}\"|" /etc/containerd/config.toml
+grep -q "sandbox_image = \"${REGISTRY}/pause:${SANDBOX_VERSION}\"" /etc/containerd/config.toml \
+    || die "containerd sandbox_image 未指向本地 registry（${REGISTRY}/pause:${SANDBOX_VERSION}）"
 mkdir -p "/etc/containerd/certs.d/${REGISTRY}"
 cat > "/etc/containerd/certs.d/${REGISTRY}/hosts.toml" <<EOF
 server = "http://${REGISTRY}"

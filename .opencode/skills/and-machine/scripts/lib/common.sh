@@ -3,7 +3,7 @@
 # @component: and-machine/lib/common
 # @desc:      公共层：仓库根定位 / 机器配置加载 / 日志 / 确认门禁 / 机器可读结果。
 #             被 machine.sh、checks/*、reclaim/*、provision/* source。
-#             机器名取 `.opencode/andops.yaml` 的 active；机器参数取
+#             机器名取机器层 `.opencode/machines/active`（回退 andops.yaml 的 active）；机器参数取
 #             `.opencode/machines/<machine>.env`（机器面；[禁止] 项目派生项，见 design D14）。
 # @type:      lib（定义函数与变量，不执行动作；不设 set -e）
 # ================================================================
@@ -55,21 +55,20 @@ am_machine_name() {
 # ---- 加载机器配置（机器面）到环境 ----
 am_load_machine() { # $1=仓库根  $2=机器名
     local root="$1" machine="$2" envf="${1}/.opencode/machines/${2}.env"
-    [ -f "${envf}" ] || am_die "机器配置不存在：${envf}（机器名取自 .opencode/andops.yaml 的 active）"
+    [ -f "${envf}" ] || am_die "机器配置不存在：${envf}（机器名取自机器层 .opencode/machines/active）"
     # shellcheck disable=SC1090
     . "${envf}"
     AM_ROOT="${root}"; AM_MACHINE="${machine}"
     [ -n "${HOST:-}" ] || am_die "机器配置 ${envf} 缺 HOST"
     SSH_USER="${SSH_USER:-root}"
     REGISTRY="${REGISTRY:-${HOST}:5000}"
-    REGISTRY_REPO="${REGISTRY_REPO:-library}"
     # 机器落点默认（可被机器配置覆盖）
     CACHE_DIR="${CACHE_DIR:-/var/cache/andops-prep}"
     REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
     # 应用宿主数据落点（孤儿回收判定用；属应用域、这里只读不写）
     LOCAL_PATH_DIR="${LOCAL_PATH_DIR:-/opt/local-path-provisioner}"
     CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
-    export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY REGISTRY_REPO
+    export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY
     export CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR CONTAINERD_ENDPOINT
     export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR DNS_SERVERS
 }

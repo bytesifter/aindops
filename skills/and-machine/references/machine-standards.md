@@ -62,6 +62,16 @@ runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → a
 
 以机器**写地点全集**为锚 → 判定「域 / 类型 / 建议原语」→ 候选清单（机器域候选 + 应用域只读清单）。判据与白名单、原语映射见 §七。[禁止] 分析发任何写动作。
 
+### 4.6 镜像本地化供给（运行期 / 构建期 / CRI 沙箱）
+
+以**本地 registry** 为运行期 / 构建期镜像的**唯一来源**；机器镜像**本地名 = `<REGISTRY>/<规范路径>`**（把镜像规范引用的源域换成 `<REGISTRY>`、其余路径不变）。三条行为：
+
+- **运行期镜像本地化供给**：k8s 组件 / CNI / ingress 等运行期镜像 [必须] 预置于本地 registry，本地名 `<REGISTRY>/<规范路径>`；运行期 [禁止] 访问公网镜像源，[禁止] 再带额外仓库前缀（仓库前缀机器键已退役）。
+- **CRI 沙箱镜像本地化**：containerd `sandbox_image` [必须] 指向本地 registry（tag 与 kubeadm 清单对齐）；[禁止] 令其默认指向公网镜像源（如 `registry.k8s.io/pause`）。
+- **构建期镜像本地化供给（buildkit）**：`buildkitd` 配置 [必须] 声明自建 registry 为 plain HTTP（`[registry."<REGISTRY>"] http = true`）；buildkit [禁止] 依赖 containerd 的 `certs.d`（无 `configPath`），[必须] 在 `buildkitd.toml` 自行重申，否则构建期 `FROM <REGISTRY>/…` 按 HTTPS 解析失败。
+
+机器镜像源为**单一权威**：运行期（containerd `certs.d`）与构建期（`buildkitd.toml`）两处 registry 配置 [必须] 从同一机器镜像源派生。
+
 ## 五、孤儿回收口径 = 「无主」
 
 - [必须] 孤儿回收只收**无主**残留：无对应分支 / 项目锚点的对象（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿目标机工作树）。
@@ -126,5 +136,5 @@ runtime + registry → k8s 集群 → 集群验证 → 监控 → buildkit → a
 - [必须] 分析层候选 [必须] 携带「建议原语 / 档位」；「类型 → 原语」为**固化映射**，[禁止] 由 AI 自由发挥。
 
 **最后更新**：2026-10-11
-**版本**：0.4
+**版本**：0.5
 **相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）

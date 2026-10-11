@@ -12,8 +12,7 @@ set -euo pipefail
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
 ARCH="${ARCH:-amd64}"
-REGISTRY_REPO="${REGISTRY_REPO:-library}"
-IMAGE_REPOSITORY="${REGISTRY}/${REGISTRY_REPO}"
+IMAGE_REPOSITORY="${REGISTRY}"
 K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:-m.daocloud.io/registry.k8s.io}"
 K8S_VERSION="${K8S_VERSION:-v1.37.0}"
 CALICO_VERSION="${CALICO_VERSION:-v3.32.2}"
@@ -47,10 +46,10 @@ else
     die "无 kubeadm（缓存与系统均缺失）"
 fi
 
-seed_one() { # $1=拉取源 $2=本地目标(repo/tag)；本地落点 = ${REGISTRY_REPO}/<target>
+seed_one() { # $1=拉取源 $2=本地目标(repo/tag)；本地落点 = <REGISTRY>/<target>
     local src="$1" target="$2" repo="${2%:*}" tag="${2##*:}"
     case "${src}" in registry.k8s.io/*) src="${K8S_IMAGE_MIRROR}/${src#registry.k8s.io/}" ;; esac
-    if curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/${repo}/tags/list" 2>/dev/null | grep -q "${tag}"; then
+    if curl -fsS -m 3 "http://127.0.0.1:5000/v2/${repo}/tags/list" 2>/dev/null | grep -q "${tag}"; then
         log "seed 已存在 ${target}，跳过"; return 0
     fi
     log "seed ${target}（拉取 ${src}）..."

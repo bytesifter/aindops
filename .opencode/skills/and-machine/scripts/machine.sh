@@ -27,7 +27,7 @@ action:
 
 选项:
   --tier <档>     reclaim 档位：reset-cluster | decommission | purge | cleanup-legacy | orphans | hygiene | buildcache
-  --machine <名>  机器名（缺省取 .opencode/andops.yaml 的 active）
+  --machine <名>  机器名（缺省取机器层 .opencode/machines/active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
   --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
   --live <文件>     孤儿回收（orphans）的活锚点清单（分支 / ns）
@@ -60,7 +60,7 @@ main() {
     [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
     AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（缺 .opencode/andops.yaml）；用 --repo 指定"
     [ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" \
-        || am_die "未从 ${AM_ROOT}/.opencode/andops.yaml 读到 active（机器名）"
+        || am_die "未从 ${AM_ROOT}/.opencode/machines/active 读到当前机器（机器名）"
     am_load_machine "${AM_ROOT}" "${machine}"
     export AM_YES="${AM_YES:-0}" AM_JSON="${AM_JSON:-0}" AM_ACTION="${action}"
 
