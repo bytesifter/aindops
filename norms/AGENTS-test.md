@@ -34,13 +34,6 @@
 
 结构默认见 `./norms/agents-defaults.yaml` 的 `layout.test`。
 
-```
-tests/
-├── unit/         # 单元测试
-├── integration/  # 系统内测试
-└── e2e/          # 端到端测试
-```
-
 - 测试直接写入 `tests/` 对应层级目录，不经过临时目录
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
@@ -128,7 +121,7 @@ tests/
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-10-07
-**版本**：1.4
+**最后更新**：2026-10-11
+**版本**：1.5
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
