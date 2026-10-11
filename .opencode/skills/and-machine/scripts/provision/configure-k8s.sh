@@ -144,4 +144,6 @@ kubectl annotate storageclass local-path storageclass.kubernetes.io/is-default-c
 # ---- 验证 ----
 kubectl get nodes 2>/dev/null | grep -q Ready || die "节点未 Ready"
 kubectl get sc 2>/dev/null | grep -q local-path || die "local-path StorageClass 缺失"
+# 供给卫生：清理本段暂存（用完即弃；对齐 configure-buildkit / configure-helm / configure-runtime）
+rm -rf "${STAGE_DIR}"
 log "[configure-k8s] 完成（节点 Ready / 默认 StorageClass local-path）"

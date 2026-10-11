@@ -22,10 +22,11 @@ and-machine <action> [选项]
 action:
   provision   机器供给（runtime+registry → k8s → 集群验证 → 监控 → buildkit → age）
   repair      修复（制品补齐 → 集群重建 → 自启保证 → 就绪判定）
+  analyze     机器域只读分析（写地点锚 → 域 / 类型 / 建议原语 → 候选清单；无写动作）
   reclaim     机器回收（显式，破坏性）—— 须 --tier
 
 选项:
-  --tier <档>     reclaim 档位：reset-cluster | decommission | purge | cleanup-legacy | orphans
+  --tier <档>     reclaim 档位：reset-cluster | decommission | purge | cleanup-legacy | orphans | hygiene | buildcache
   --machine <名>  机器名（缺省取 .opencode/andops.yaml 的 active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
   --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
@@ -41,7 +42,7 @@ main() {
     local action="" tier="" repo="" machine="" extra=()
     while [ $# -gt 0 ]; do
         case "$1" in
-            provision|repair|reclaim) action="$1"; shift ;;
+            provision|repair|analyze|reclaim) action="$1"; shift ;;
             --tier)      tier="${2:-}"; shift 2 ;;
             --machine)   machine="${2:-}"; shift 2 ;;
             --repo)      repo="${2:-}"; shift 2 ;;
@@ -65,33 +66,28 @@ main() {
 
     am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)（检查 HOST/网络/ssh 密钥）"
 
+    # 分派到子脚本：透传 --machine / --repo（否则子脚本回退解析会丢机器名），再附本档特有参数
+    local fwd=(--machine "${machine}" --repo "${AM_ROOT}")
     case "${action}" in
         provision)
             [ -f "${SCRIPT_DIR}/provision/provision.sh" ] \
-                || am_die "provision 层尚未落地（本 change 当前交付：只读判定 checks/ + 回收 reclaim/）"
-            if [ "${#extra[@]}" -gt 0 ]; then
-                bash "${SCRIPT_DIR}/provision/provision.sh" "${extra[@]}"
-            else
-                bash "${SCRIPT_DIR}/provision/provision.sh"
-            fi
+                || am_die "provision 层尚未落地"
+            bash "${SCRIPT_DIR}/provision/provision.sh" "${fwd[@]}" "${extra[@]}"
             ;;
         repair)
             [ -f "${SCRIPT_DIR}/provision/repair.sh" ] \
-                || am_die "repair 层尚未落地（本 change 当前交付：只读判定 checks/ + 回收 reclaim/）"
-            if [ "${#extra[@]}" -gt 0 ]; then
-                bash "${SCRIPT_DIR}/provision/repair.sh" "${extra[@]}"
-            else
-                bash "${SCRIPT_DIR}/provision/repair.sh"
-            fi
+                || am_die "repair 层尚未落地"
+            bash "${SCRIPT_DIR}/provision/repair.sh" "${fwd[@]}" "${extra[@]}"
+            ;;
+        analyze)
+            [ -f "${SCRIPT_DIR}/analyze/analyze.sh" ] \
+                || am_die "analyze 层尚未落地"
+            bash "${SCRIPT_DIR}/analyze/analyze.sh" "${fwd[@]}" "${extra[@]}"
             ;;
         reclaim)
-            [ -n "${tier}" ] || am_die "reclaim 须显式 --tier（reset-cluster|decommission|purge|cleanup-legacy|orphans）"
+            [ -n "${tier}" ] || am_die "reclaim 须显式 --tier（reset-cluster|decommission|purge|cleanup-legacy|orphans|hygiene|buildcache）"
             [ -f "${SCRIPT_DIR}/reclaim/${tier}.sh" ] || am_die "未知 reclaim 档位：${tier}"
-            if [ "${#extra[@]}" -gt 0 ]; then
-                bash "${SCRIPT_DIR}/reclaim/${tier}.sh" "${extra[@]}"
-            else
-                bash "${SCRIPT_DIR}/reclaim/${tier}.sh"
-            fi
+            bash "${SCRIPT_DIR}/reclaim/${tier}.sh" "${fwd[@]}" "${extra[@]}"
             ;;
     esac
 }

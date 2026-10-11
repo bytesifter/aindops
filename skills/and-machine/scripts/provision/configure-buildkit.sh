@@ -66,6 +66,19 @@ Environment="HTTP_PROXY=${PROXY}" "HTTPS_PROXY=${PROXY}" "NO_PROXY=127.0.0.1,loc
 [Install]
 WantedBy=multi-user.target
 EOF
+
+# GC 策略（自管理）：写默认配置。rootful buildkitd 默认读 /etc/buildkit/buildkitd.toml。
+# 上限 + 保留龄期（机器声明面可覆盖；默认 10GB / 336h=14天）。
+# [禁止] 直删 /var/lib/buildkit（daemon 独占 + 引用一致）；回收经组件 GC（buildctl prune）。
+mkdir -p /etc/buildkit
+cat > /etc/buildkit/buildkitd.toml <<EOF
+# 由 and-machine 写入：构建缓存自管理 GC 策略
+[[worker.oci.gcpolicy]]
+  maxUsedSpace = "${BUILDKIT_MAX_USED_SPACE:-10GB}"
+  keepDuration = "${BUILDKIT_KEEP_DURATION:-336h}"
+  reservedSpace = "${BUILDKIT_RESERVED_SPACE:-512MB}"
+EOF
+
 systemctl daemon-reload
 systemctl enable --now buildkitd
 systemctl restart buildkitd
