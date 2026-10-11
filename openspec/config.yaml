@@ -6,7 +6,7 @@ context: |
   norms/    团队规范体系（AGENTS-*.md + agents-defaults.yaml）
   skills/   技能定义（and-* 审计与收口看管 skill）
   cli/      AndOps CLI 工具（TypeScript）
-  docs/     团队级文档（process-vision.md 等）
+  docs/     项目文档（roadmap.md 愿景 / 路线图、architecture/ 系统概览、ops-skills-manual.md 操作手册等）
   articles/ 技术文章产物
   dev-notes/ 迭代层文档（governance/ requirements/ proposals/ test-plans/ test-reports/，权威见 AGENTS-docs.md §1.8）
   openspec/ 变更与 skill 行为契约

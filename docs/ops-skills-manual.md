@@ -113,4 +113,4 @@
 
 **最后更新**：2026-10-11
 **版本**：1.8
-**相关文件**：./process-vision.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署接口规范）、../skills/and-qualify/SKILL.md 等
+**相关文件**：./roadmap.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署接口规范）、../skills/and-qualify/SKILL.md 等
