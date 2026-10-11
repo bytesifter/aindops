@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
 AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
-[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到 active"
+[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器层 .opencode/machines/active）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="repair"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION AM_YES="${AM_YES:-0}"
@@ -42,7 +42,7 @@ am_ssh_is_root || am_die "目标机需 root：$(am_ssh_target)"
 HAS_SECRETS=0
 [ -f "${AM_ROOT}/.opencode/machines/${AM_MACHINE}.secrets.env.age" ] && HAS_SECRETS=1
 
-AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' REGISTRY_REPO='${REGISTRY_REPO}' ARCH='${ARCH:-amd64}' \
+AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' ARCH='${ARCH:-amd64}' \
 CACHE_DIR='${CACHE_DIR}' REGISTRY_DATA_DIR='${REGISTRY_DATA_DIR}' CONTAINERD_ENDPOINT='${CONTAINERD_ENDPOINT}' \
 K8S_VERSION='${K8S_VERSION:-}' HELM_VERSION='${HELM_VERSION:-}' MONITOR='${MONITOR:-on}' \
 PROXY_ENABLE='${PROXY_ENABLE:-off}' PROXY='${PROXY:-}' DNS_SERVERS='${DNS_SERVERS:-}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS}'"

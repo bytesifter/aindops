@@ -7,7 +7,7 @@
 
 | skill | 执行入口 | 操作对象 | 产物 |
 |-------|----------|----------|------|
-| `and-doctor` | **当前项目**（源仓库 / 下游，可分发） | 当前项目的**配置层**（工具面 / 指针 / `.opencode` 声明：`active` / `env` / `machines/` / `exec-env.local.env`） | 就绪度报告（读面）；`.opencode` 声明的智能修复 |
+| `and-readiness` | **当前项目**（源仓库 / 下游，可分发） | 当前项目的**五个面**（配置 / skill / 机器 / 项目实现 / 制品） | 就绪度报告（读面）；配置声明的智能修复；整备（经入口预热 + 生成声明） |
 | `and-qualify` | **非 master** worktree（`feature/<change>` 或游离态） | 当前 worktree | `dev-notes/test-reports/<feature>/`；已推 feature 分支 |
 | `and-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
@@ -22,7 +22,7 @@
 ## 二、生命周期
 
 ```
-[and-doctor]  自检 AndOps 配置层(工具面/指针/声明 active+env/机器声明/执行环境) -> 智能修复 .opencode 声明 -> 复检为绿 -> 就绪度报告
+[and-readiness] 五面只读诊断(配置/skill/机器/项目实现/制品) -> 智能修复配置声明 -> 整备(经入口 warm/生成声明) -> 复检为绿 -> 就绪度报告
    |            （前置·项目侧：and init/update 之后、进入环路之前；可随时重跑，幂等）
    v
 开发(feature worktree)
@@ -47,13 +47,13 @@
 
 ## 三、各步要点
 
-### and-doctor（项目侧，配置层自检与智能修复）
+### and-readiness（项目侧，智能诊断与配置自理）
 
-1. 入口：**当前项目**（源仓库 / 下游均可，可分发）；`and init` / `and update` 之后运行，使其他 and-* skill 可用。
-2. **只读自检阶梯（配置层）**：L0 工具面/漂移 · L1 指针面 · L2 声明面（`active` / `env`）· L3 机器声明面 · L4 执行环境面——逐面绿 / 红 / 跳过 + 原因，产出**就绪度报告**。
-3. **语义判定**：A 适用性（以声明 `env` 为准，不再存在性推断）· B 自洽（`active` ↔ `machines/<active>.env`、机器键）。部署环境（A 部署运行时 / 环境就绪）归 ops 三件套、机器归 `and-machine`——本 skill **不审 `deploy/*` 实现、不判 A 运行时就绪**；**B 执行环境**以**声明**归本 skill（[禁止] 判其运行态）。
-4. **智能修复**：对红项，AI 生成 / 修正 `.opencode` 声明（白名单内 · 经确认 · 幂等），**复检为绿**才算完成；机械安装归 `and` CLI、机器写归 `and-machine`（本 skill 不碰）。
-5. 只读脚本：`bash skills/and-doctor/scripts/checks/check.sh [--json]`；标准权威 `skills/and-doctor/references/doctor-standards.md`。
+1. 入口：**当前项目**（源仓库 / 下游均可，可分发）；`and init` / `and update` 之后运行，使其他 and-* skill 与项目入口可用。
+2. **只读五面诊断**：配置（指针 / 声明面 `active`+`env` / 机器层面 / 执行环境面 / 项目层面 `deploy/envs/` + `deploy/project.yaml`）· skill（工具面 / 漂移）· 机器（经**只读面**入口 `check --json`）· 项目实现（入口契约的**可观测形态**）· 制品（镜像清单齐备 / 命名合规）——逐面绿 / 红 / 跳过 + 原因，产出**就绪度报告**。
+3. **语义判定**：适用性（以声明 `env` 为准，不再存在性推断）· 自洽（`active` ↔ `machines/<active>.env`、机器键 schema）· **线画在性质**——配置问题可修，能力问题（实现 / 运行态）只报告 + 引导；机器与项目实现**只读诊断形态**、[禁止] 改实现 / 动机器。
+4. **智能修复 / 整备**：对红项，AI 生成 / 修正声明（白名单内 · 经确认 · 幂等），**复检为绿**才算完成；**整备**经**入口**驱动（制品红项 `warm`、缺失声明 `machines/active` + `deploy/project.yaml` 生成），[禁止] 自行推镜像 / 动机器；机械安装归 `and` CLI、机器写归 `and-machine`、**制品清理归 `and-tidy`**（本 skill 不碰）。
+5. 只读脚本：`bash skills/and-readiness/scripts/checks/check.sh [--json]`；命名空间派生 `skills/and-readiness/scripts/declaration/derive-namespace.sh`；标准权威 `skills/and-readiness/references/readiness-standards.md`。
 
 ### and-qualify（feature 侧）
 
@@ -111,6 +111,6 @@
 - 收口 / 看管 / 废弃 skill 的判定经 `skills/_shared/`（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_branch_changes`，均**只读**）；skill 负责编排与写操作。
 - 契约见 `skills/_shared/references/`（inventory / gate / classify）；部署接口规范见 `norms/AGENTS-deploy.md`。
 
-**最后更新**：2026-10-09
-**版本**：1.7
+**最后更新**：2026-10-11
+**版本**：1.8
 **相关文件**：./process-vision.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署接口规范）、../skills/and-qualify/SKILL.md 等

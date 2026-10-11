@@ -9,7 +9,7 @@
 # 监控 / buildkit / 基础镜像）归 andops `and-machine`。
 
 # 环境层适用性：本仓为规范 / 工具仓，无部署、无环境层测试 → skip。
-# 由 and-doctor 诊 / 修；ops 三件套（and-qualify / and-admit / and-tidy）读取。
+# 由 and-readiness 诊 / 修；ops 三件套（and-qualify / and-admit / and-tidy）读取。
 env: "skip"
 
 # skill 可迭代默认值（缺项时 skill 用兜底并提示「未声明」）

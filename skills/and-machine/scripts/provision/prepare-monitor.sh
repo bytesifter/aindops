@@ -12,8 +12,7 @@ set -euo pipefail
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
 ARCH="${ARCH:-amd64}"
-REGISTRY_REPO="${REGISTRY_REPO:-library}"
-IMAGE_REPOSITORY="${REGISTRY}/${REGISTRY_REPO}"
+IMAGE_REPOSITORY="${REGISTRY}"
 K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:-m.daocloud.io/registry.k8s.io}"
 
 command -v curl >/dev/null || die "缺少 curl"
@@ -59,7 +58,7 @@ if command -v nerdctl >/dev/null 2>&1 && curl -fsS -m 3 "http://127.0.0.1:5000/v
         IFS='|' read -r src target <<< "${line}"
         case "${src}" in *kube-state-metrics*) ;; *) continue ;; esac
         repo="${target%:*}"; tag="${target##*:}"
-        if curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/${repo}/tags/list" 2>/dev/null | grep -q "${tag}"; then
+        if curl -fsS -m 3 "http://127.0.0.1:5000/v2/${repo}/tags/list" 2>/dev/null | grep -q "${tag}"; then
             log "KSM 镜像已存在，跳过"
             break
         fi

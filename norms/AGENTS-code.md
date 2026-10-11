@@ -40,6 +40,12 @@
 - [必须] 新建文件 / 模块前搜索现有实现是否存在相同或高度相似功能
 - [推荐] 重叠 >90% 合并到现有；50%–90% 重构提取公共部分；<50% 可新建并说明理由
 
+### 1.7 依赖镜像源（出网策略）
+
+- [必须] 依赖获取（包管理安装 / 拉取）默认走**加速镜像源或内网代理**，[禁止] 默认直连官方源；具体源取值见 §三 各语言小节
+- [必须] 变更镜像源 / 加速源时，连带重锁受影响的锁文件（如包管理器锁文件中的源登记），保证「锁文件与配置」一致
+- 容器镜像依赖的本地化与「零公网」不变量见 `./norms/AGENTS-deploy.md` §十（机器半归 `and-machine`、应用半归入口）
+
 ## 二、注释原则
 
 ### 2.1 核心原则
@@ -86,6 +92,7 @@
 - 代码风格 / 命名 / 类型系统遵循 TypeScript 官方规范 + ESLint / Prettier 社区标准（https://www.typescriptlang.org/docs/ · https://eslint.org/）
 - [必须] 工具链统一 Bun（[禁止] npm / pnpm / yarn）；tsconfig [必须]开启 `strict`
 - [推荐] 使用 `@/` 路径别名映射 `src/`，避免深层相对路径
+- [必须] 依赖安装经 npm 加速镜像源（如 `https://registry.npmmirror.com`），[禁止] 默认直连 `registry.npmjs.org`
 - 注释格式：JSDoc（`/** ... */`，`@param` / `@returns`），原则见 §二
 - 项目结构 / 文件命名默认见 `./norms/agents-defaults.yaml` 的 `layout.typescript`
 
@@ -119,6 +126,7 @@
 - [必须] 工具链统一 uv（[禁止] pip / `uv pip install`）；采用 src-layout（`src/<package_name>/`，与 `pyproject.toml` 项目名一致）
 - [必须] 禁止 `print()` 代替 `logging`；函数参数与返回值[必须]完整类型注解，mypy [必须]strict
 - 版本号单一真相来源（`importlib.metadata.version`）；敏感字段列表（token / password / secret 等）[必须]在唯一模块定义
+- [必须] 依赖安装经 PyPI 加速镜像源（如 `https://mirrors.aliyun.com/pypi/simple/`），[禁止] 默认直连 `pypi.org`
 - 注释格式：docstring（Google 风格，`Args:` / `Returns:` / `Raises:`），原则见 §二
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.python`
 
@@ -127,10 +135,11 @@
 - 代码风格遵循 Go 官方（https://go.dev/doc/effective_go）与 Effective Go
 - [必须] 使用 Go 原生工具链 + `golangci-lint` 静态检查；测试约定见 `./norms/AGENTS-test.md` §五（Go 原生 `testing` 包）
 - [必须] 布局：`cmd/`（每可执行程序一目录，main 仅放此处）+ `internal/`（私有）+ `pkg/`（公开）；错误用 `%w` 包装保留错误链（[禁止] panic 作常规错误处理）
+- [必须] 模块下载经 `GOPROXY` 加速镜像源（如 `https://goproxy.cn,direct`），[禁止] 默认直连官方 `proxy.golang.org`
 - 注释格式：godoc（`//` 行注释，注释以标识符名开头），原则见 §二
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.go`
 
-**最后更新**：2026-09-29
-**版本**：1.1
+**最后更新**：2026-10-11
+**版本**：1.2
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-language.md（语言政策）、./norms/AGENTS-project.md（开发流程）、./norms/AGENTS-docs.md（文档规范）、./norms/AGENTS-test.md（测试规范）
 **参考规范**：TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

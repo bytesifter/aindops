@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
 AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
-[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到 active"
+[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器层 .opencode/machines/active）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="reclaim:reset-cluster"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION AM_YES="${AM_YES:-0}"
@@ -51,7 +51,7 @@ if ! am_ssh_pipe "export CONTAINERD_ENDPOINT='${CONTAINERD_ENDPOINT}'" \
     exit 1
 fi
 # 复用 provision 的集群配置段重建（同一 payload 契约：经 am_pipe_payload 注入基线清单）
-AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' REGISTRY_REPO='${REGISTRY_REPO}' ARCH='${ARCH:-amd64}' \
+AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' ARCH='${ARCH:-amd64}' \
 CACHE_DIR='${CACHE_DIR}' REGISTRY_DATA_DIR='${REGISTRY_DATA_DIR}' CONTAINERD_ENDPOINT='${CONTAINERD_ENDPOINT}' \
 K8S_VERSION='${K8S_VERSION:-}' HELM_VERSION='${HELM_VERSION:-}' MONITOR='${MONITOR:-on}' \
 PROXY_ENABLE='${PROXY_ENABLE:-off}' PROXY='${PROXY:-}' BUILD_HOST='${BUILD_HOST:-${HOST}}'"

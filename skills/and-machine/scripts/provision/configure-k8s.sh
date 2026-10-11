@@ -11,8 +11,7 @@ set -euo pipefail
 
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
-REGISTRY_REPO="${REGISTRY_REPO:-library}"
-IMAGE_REPOSITORY="${REGISTRY}/${REGISTRY_REPO}"
+IMAGE_REPOSITORY="${REGISTRY}"
 K8S_VERSION="${K8S_VERSION:-v1.37.0}"
 CALICO_VERSION="${CALICO_VERSION:-v3.32.2}"
 INGRESS_CONTROLLER_TAG="${INGRESS_CONTROLLER_TAG:-v1.15.1}"
@@ -73,14 +72,14 @@ fi
 missing=0
 for img in $(kubeadm config images list --kubernetes-version "${K8S_VERSION}"); do
     base="${img##*/}"; tag="${base##*:}"; repo="${base%%:*}"
-    curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/${repo}/tags/list" 2>/dev/null | grep -q "${tag}" \
+    curl -fsS -m 3 "http://127.0.0.1:5000/v2/${repo}/tags/list" 2>/dev/null | grep -q "${tag}" \
         || { log "[configure-k8s]  本地库缺 ${base}"; missing=1; }
 done
 for spec in "calico/cni:${CALICO_VERSION}" "calico/node:${CALICO_VERSION}" "calico/kube-controllers:${CALICO_VERSION}" \
             "ingress-nginx/controller:${INGRESS_CONTROLLER_TAG}" "ingress-nginx/kube-webhook-certgen:${INGRESS_WEBHOOK_TAG}" \
             "rancher/local-path-provisioner:${LPP_VERSION}"; do
     repo="${spec%:*}"; tag="${spec##*:}"
-    curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/${repo}/tags/list" 2>/dev/null | grep -q "${tag}" \
+    curl -fsS -m 3 "http://127.0.0.1:5000/v2/${repo}/tags/list" 2>/dev/null | grep -q "${tag}" \
         || { log "[configure-k8s]  本地库缺组件镜像 ${spec}"; missing=1; }
 done
 [ "${missing}" = "0" ] || die "本地库缺镜像（prepare 未完成）"

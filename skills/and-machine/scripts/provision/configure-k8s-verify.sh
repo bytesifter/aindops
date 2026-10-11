@@ -10,14 +10,13 @@ set -euo pipefail
 
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
-REGISTRY_REPO="${REGISTRY_REPO:-library}"
-IMAGE_REPOSITORY="${REGISTRY}/${REGISTRY_REPO}"
+IMAGE_REPOSITORY="${REGISTRY}"
 NS="${VERIFY_NS:-k8s-verify}"
 
 [ "$(id -u)" -eq 0 ] || die "需要 root 权限"
 command -v kubectl >/dev/null || die "缺少 kubectl（先跑 configure-k8s）"
 kubectl get nodes >/dev/null 2>&1 || die "集群不可达（kubeconfig 检查）"
-curl -fsS -m 3 "http://127.0.0.1:5000/v2/${REGISTRY_REPO}/whoami/tags/list" 2>/dev/null | grep -q "v1.10" \
+curl -fsS -m 3 "http://127.0.0.1:5000/v2/whoami/tags/list" 2>/dev/null | grep -q "v1.10" \
     || die "本地库缺 whoami:v1.10（prepare 未完成）"
 
 log "[configure-k8s-verify] 部署验证样例（ns ${NS}）..."

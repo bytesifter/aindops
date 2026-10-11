@@ -12,9 +12,11 @@ BUILDKIT_VERSION="${BUILDKIT_VERSION:-v0.20.0}"
 BUILDKITD_ADDR="${BUILDKITD_ADDR:-unix:///run/buildkit/buildkitd.sock}"
 DNS_FALLBACK="${DNS_FALLBACK:-223.5.5.5 119.29.29.29}"
 DNS_PROBE_DOMAIN="${DNS_PROBE_DOMAIN:-mirrors.aliyun.com}"
+REGISTRY="${REGISTRY:-}"
 [ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
 case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
 [ "$(id -u)" -eq 0 ] || die "需要 root 权限"
+[ -n "${REGISTRY}" ] || die "未设置 REGISTRY（构建期镜像本地化需要机器镜像源）"
 command -v tar >/dev/null || die "缺少 tar"
 command -v systemctl >/dev/null || die "缺少 systemd"
 command -v docker >/dev/null 2>&1 && die "检测到 docker（要求单一 containerd 运行时；先做脏机器收敛）"
@@ -77,6 +79,11 @@ cat > /etc/buildkit/buildkitd.toml <<EOF
   maxUsedSpace = "${BUILDKIT_MAX_USED_SPACE:-10GB}"
   keepDuration = "${BUILDKIT_KEEP_DURATION:-336h}"
   reservedSpace = "${BUILDKIT_RESERVED_SPACE:-512MB}"
+
+# 构建期镜像本地化：自建 registry 为 plain HTTP；buildkit 不读 containerd 的 certs.d
+# （无 configPath），必须在此自行重申，否则构建期 FROM <REGISTRY>/… 会按 HTTPS 解析失败
+[registry."${REGISTRY}"]
+  http = true
 EOF
 
 systemctl daemon-reload
