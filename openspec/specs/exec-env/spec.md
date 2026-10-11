@@ -36,4 +36,4 @@
 #### Scenario: 探测收敛到单一处
 
 - **WHEN** 需要发现 / 确认本机可用的 POSIX shell
-- **THEN** 该探测 SHALL 仅发生在 `and-doctor`（配置层），[禁止] 散落在各 skill
+- **THEN** 该探测 SHALL 仅发生在 `and-readiness`（配置层），[禁止] 散落在各 skill
