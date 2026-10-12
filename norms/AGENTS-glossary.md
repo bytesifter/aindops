@@ -15,18 +15,18 @@
 
 | 术语 | 类型 | 一句话辨识 | 权威指针 |
 |------|------|-----------|---------|
-| 阶段 | 轴（流程·粗） | 全流程的 4 个大段 | `./docs/process-vision.md` §三 |
-| 环节 | 轴（流程·细） | 阶段内的 7 个执行步骤 | `./docs/process-vision.md` §三 |
-| 回边 | 轴（流程·机制） | 反馈 / 演进，闭合环路 | `./docs/process-vision.md` §三 |
+| 阶段 | 轴（流程·粗） | 全流程的 4 个大段 | `./docs/roadmap.md` §三 |
+| 环节 | 轴（流程·细） | 阶段内的 7 个执行步骤 | `./docs/roadmap.md` §三 |
+| 回边 | 轴（流程·机制） | 反馈 / 演进，闭合环路 | `./docs/roadmap.md` §三 |
 | 分层 | 轴（结构·放置） | 东西放在哪一类（加载 / 文档 / 测试 / 文章） | `./norms/AGENTS-docs.md` §1.8、`../AGENTS.md` §二、`./norms/AGENTS-test.md` §一 |
 | 细化链 | 轴（产物·顺序） | 愿景→架构→技术方案→change→代码 | `./norms/AGENTS-project.md` §6.3 |
-| 人工测试 | 概念 | 验证环节的非自动子层 | `./docs/process-vision.md` §三 |
-| 技能 | 概念 | 可承载的工程能力颗粒 | `./docs/process-vision.md` §四 |
-| 承载者 | 概念 | 承载技能者（人 / AI） | `./docs/process-vision.md` §四 |
-| 深度 | 概念 | 同一技能的深浅 | `./docs/process-vision.md` §四 |
-| 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/process-vision.md` §四 |
-| 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/process-vision.md` §四 |
-| 证据 | 概念 | 每个环节的可审产出 | `./docs/process-vision.md` §三 |
+| 人工测试 | 概念 | 验证环节的非自动子层 | `./docs/roadmap.md` §三 |
+| 技能 | 概念 | 可承载的工程能力颗粒 | `./docs/roadmap.md` §四 |
+| 承载者 | 概念 | 承载技能者（人 / AI） | `./docs/roadmap.md` §四 |
+| 深度 | 概念 | 同一技能的深浅 | `./docs/roadmap.md` §四 |
+| 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/roadmap.md` §四 |
+| 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/roadmap.md` §四 |
+| 证据 | 概念 | 每个环节的可审产出 | `./docs/roadmap.md` §三 |
 | 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §三 |
 | change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
@@ -37,7 +37,7 @@
 | 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine/references/machine-standards.md` |
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §五 |
-| 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/process-vision.md` §七 |
+| 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/roadmap.md` §八 |
 
 ## 三、分层 ≠ 链（关键区分）
 
@@ -48,6 +48,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-10-09
-**版本**：0.4
-**相关文件**：../AGENTS.md（路由表）、./docs/process-vision.md（环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md
+**最后更新**：2026-10-11
+**版本**：0.5
+**相关文件**：../AGENTS.md（路由表）、./docs/roadmap.md（愿景 / 环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md
