@@ -6,7 +6,8 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 - **定位**：openspec 是变更加工的**执行引擎**（new / propose / apply / archive）；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 产物语言）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）
 - **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / specs / design / tasks）是加工过程，非成果物
-- **规范内容变更 [必须] 走 skip_specs**：AGENTS-*.md 变更不建行为 spec（§六.9）；`openspec/specs/` 只保留 skill 行为契约
+- **规范内容变更 [必须] 走 skip_specs**（规则正文见 `../AGENTS.md` §六.9）
+- **change 主题边界 [必须] 单主题**：一个 change 只承载**同一主题**（同一目标 / 同一能力面），出现跨主题内容时 [必须] 拆分为多个 change；本条是 **change** 主题判据的唯一权威（与 `../AGENTS.md` §六.7「主题单一权威」对象不同——后者针对**规范文件**主题，本条针对 change 主题）
 - **关系继承**：其他项目通过 `AGENTS.md` 指针继承本边界；项目内 openspec 加工项目代码，同样遵守指针指向的 AGENTS-*.md
 - **skill 采用声明 [必须] 为指针式**：以 `openspec/specs/<s>/spec.md` 采用 skill 时，[必须] 只声明采用与指向，[禁止] 复述 skill 内部 `references/` 的行为正文（该规则由 `./norms/AGENTS-skill.md` 委派至本规范）
 - **自指闭环**：本规范（及整个 AGENTS-*.md）的修改也走 openspec 加工——修宪走修宪程序
@@ -98,6 +99,6 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
 - [必须] 归档动作在 feature 分支合并进 master **之后**执行；未合并 → 不归档
 
-**最后更新**：2026-10-04
-**版本**：2.10
+**最后更新**：2026-10-11
+**版本**：2.12
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）

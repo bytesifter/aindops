@@ -101,7 +101,8 @@
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
 - **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划、测试报告与分析报告均在此层，规则见 `skills/and-tidy/references/governance-standards.md` §八（环境治理报告）、`skills/and-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
-  - `dev-notes/requirements/<feature>/` 迭代需求：按 feature（一次迭代/change 的功能点）分目录，目录名 kebab-case；目录内 `README.md`（需求总览：需求清单 + 优先级 + 判据摘要）+ 按需拆篇（复杂需求单一主题一篇）
+  - `dev-notes/requirements/<feature>/` 迭代需求：按 feature（一次迭代/change 的功能点）分目录，目录名 kebab-case；目录内 `README.md`（需求总览：需求清单 + 优先级 + 判据摘要 + **下游承接项**）+ 按需拆篇（复杂需求单一主题一篇）
+    - **下游承接项**（[必须]）：记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - `dev-notes/proposals/<feature>/` 迭代技术方案（区别于 `docs/technical/` 全局技术方案）：按 feature 分目录，目录名 kebab-case；目录内 `README.md`（方案总览：决策摘要）+ 按需拆篇（复杂方案单一主题一篇）
   - `dev-notes/test-plans/<feature>/` 与 `dev-notes/test-reports/<feature>/` 见 `./norms/AGENTS-test.md` §三
   - `dev-notes/analysis/<topic>/` 分析报告：对内、过程产物、数据证据（与 test-reports 同族）；按 topic 分目录，目录名 kebab-case；目录内 `README.md`（报告主体）+ 按需拆篇（复杂数据单一主题一篇）；基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点
@@ -169,6 +170,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 愿景/路线图变更 | "roadmap""愿景""路线图""北极星" | `docs/roadmap.md` |
 | 安装/部署/构建变更 | Dockerfile/docker-compose/构建脚本 | `docs/getting-started/installation.md` |
 | 破坏性变更 | "breaking""不兼容""移除""废弃" | `CHANGELOG.md` + 所有受影响文档 |
+| 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/requirements/<feature>/README.md`（下游承接项） |
 | 技术方案/设计决策变更 | "技术方案""设计决策""技术文档""docs/technical" | `docs/technical/<topic>/` 对应文件 |
 
 **规则说明：**
@@ -176,10 +178,11 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 - 目标文档文件不存在时，文档任务应包含创建该文件及必要的父目录
 - 映射表依赖关键词匹配，用户可手动调整 tasks.md 中的文档任务，映射表仅作兜底
 - 纯内部变更（对外接口、行为、配置无变化）允许豁免声明：`> 本文档变更无需更新：[原因]`
+- 「契约 / 破坏性变更影响下游项目」面向下游项目的承接记录（见 §1.8），与本项目对外文档的「破坏性变更」行（`CHANGELOG.md`）并行、互不替代
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-10-04
-**版本**：2.9
+**最后更新**：2026-10-11
+**版本**：3.0
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）
