@@ -1,10 +1,10 @@
 # 端到端测试报告 master
 
-- 时间：2026-10-12 08:52:49
+- 时间：2026-10-13 08:51:14
 - 应用：3381949a6a784e6d7ad92b28025c45963eec03d0
 - 分支：master
 - 档位（profile）：delivery
-- 标准版本：1.5（skill 内部 `references/verify-standards.md`）
+- 标准版本：1.8（skill 内部 `references/integration-standards.md`）
 
 ## 摘要
 
