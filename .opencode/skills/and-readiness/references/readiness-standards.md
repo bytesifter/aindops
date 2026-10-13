@@ -26,11 +26,13 @@
 | 配置 | 执行环境面：`.opencode/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |
 | skill | 工具面 / 漂移：`.opencode/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
-| 机器 | 目标机就绪（**只读**）：经**只读面**（入口 `check --json`） | 入口 `check --json` 退出 0（就绪读面 PASS） | 入口 `check --json` 非零（含凭据缺失 reason）；[禁止] 本 skill 自愈 |
+| 机器 | 环境就绪（**只读**）：经**就绪读面**（入口 `check --json`） | 入口 `check --json` 退出 0（**环境就绪**，含应用 / 镜像） | 入口 `check --json` 非零（**环境未就绪**）；入口**未产出**就绪读面 JSON（执行机非目标机）→ 跳过（位置态） |
 | 项目实现 | 入口契约的**可观测形态**：入口存在 / 标准动词具备 / 就绪读面形态 | `deploy/deploy.sh` 存在；`--help` 含标准动词（`build` / `up` / `check` / `smoke` / `recycle`）；`check` 就绪读面形态具备 | 缺入口（`env: auto` 下）；缺标准动词；`check` 形态缺 |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 | 命名合规（不可变 tag / digest；应用镜像落在项目命名空间）；清单齐备（⊆ 本地 registry，经入口判） | 浮动 tag（`latest` / 省 tag）；清单缺项 |
 
-[必须] 机器面 [必须] 经**只读面**（入口 `check --json`）诊断，[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
+[必须] 机器面 [必须] 经**就绪读面**（入口 `check --json`）诊断，[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
+
+[必须] 就绪面判据 = **环境就绪**（入口 `check --json` 退出码；含应用层与镜像），[禁止] 判「机器底座就绪」——后者权威归 `and-machine`（机器域）。入口**未产出**就绪读面 JSON（取不到 `overall`）即「执行机无法驱动入口」：判**跳过（位置态 / 无运行时）** + 原因 + 引导「须在目标机 worktree 内执行」，[禁止] 记成就绪红项（依据 `./norms/AGENTS-deploy.md` §七③）。
 
 ## 三、语义判定
 
@@ -85,7 +87,7 @@
 
 [必须] **生成项目级声明**：`deploy/project.yaml` 缺失时，生成之；其 `namespace` 由 **git remote 派生**（`scripts/declaration/derive-namespace.sh`），[禁止] 用工作目录名。
 
-[必须] **整备 [必须] 经入口**：制品 / 就绪红项 [必须] 经**入口**驱动 `warm`（预热）/ `check`（读面），[禁止] 本 skill 直接动机器 / registry。[禁止] 本 skill **清理**制品（清理由 `and-tidy` 经入口 `prune` · 人工确认驱动）。
+[必须] **整备 [必须] 经入口**：制品 / 就绪**红项** [必须] 经**入口**驱动 `warm`（预热）/ `check`（读面），[禁止] 本 skill 直接动机器 / registry；就绪面的**位置态（跳过）不是红项**，[禁止] 纳入整备，只引导「须在目标机 worktree 内执行」。[禁止] 本 skill **清理**制品（清理由 `and-tidy` 经入口 `prune` · 人工确认驱动）。
 
 [必须] **执行环境面**（`.opencode/exec-env.local.env`）：缺失即合法（回退 `bash`）；需配置时由本 skill **探测候选 → 用户选 → 写入**（[必须] 该文件被 `.gitignore` 忽略；[禁止] 把本机解析值入库）。
 
@@ -128,6 +130,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `and-qualify`）纳入 `dev-notes/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-10-11
-**版本**：1.0
+**最后更新**：2026-10-12
+**版本**：1.1
 **相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../and-machine/references/machine-standards.md`（机器域边界）

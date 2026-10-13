@@ -5,7 +5,7 @@
 #               配置（指针 / 声明面 active+env / 机器层面 machines/<active>.env /
 #                     执行环境面 exec-env.local.env / 项目层面 deploy 环境配置 + project.yaml）·
 #               skill（工具面 / 副本 / 版本漂移）·
-#               机器（目标机就绪，**只读**经入口 check --json）·
+#               机器（环境就绪，**只读**经入口 check --json）·
 #               项目实现（入口契约的**可观测形态**：入口存在 / 标准动词具备 / check 形态）·
 #               制品（镜像命名合规 / 清单齐备）。
 #             逐面产出 绿(PASS)/红(FAIL)/跳过(SKIP) + 原因，支持 --json。**只读**：不发任何写动作。
@@ -316,24 +316,29 @@ else
 fi
 
 # ================================================================
-# 机器面（目标机就绪，只读：经入口 check --json）
+# 机器面（环境就绪，只读：经入口 check --json 就绪读面）
 # ================================================================
 if [ "${ENV_VAL}" = "skip" ]; then
-    ad_rec 机器 M0 目标机就绪 SKIP "env=skip（本项目未声明环境层）"
+    ad_rec 机器 M0 环境就绪 SKIP "env=skip（本项目未声明环境层）"
 elif [ ! -f "${ENTRY}" ]; then
-    ad_rec 机器 M0 目标机就绪 SKIP "无标准入口（deploy/deploy.sh），机器面不适用"
+    ad_rec 机器 M0 环境就绪 SKIP "无标准入口（deploy/deploy.sh），就绪面不适用"
 elif [ -z "${ACTIVE}" ]; then
-    ad_rec 机器 M0 目标机就绪 SKIP "未声明当前机器（.opencode/machines/active）"
+    ad_rec 机器 M0 环境就绪 SKIP "未声明当前机器（.opencode/machines/active）"
 elif [ "${JSON_BAD}" = 1 ]; then
-    ad_rec 机器 M0 目标机就绪 SKIP "入口 check --json 不可用（形态非法，见项目实现面）→ 机器面无法读取"
+    ad_rec 机器 M0 环境就绪 SKIP "入口 check --json 不可用（形态非法，见项目实现面）→ 就绪面无法读取"
 else
     overall="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"overall"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
-    if [ "${ENTRY_RC}" = 0 ]; then
-        ad_rec 机器 M0 目标机就绪 PASS "入口 check 就绪（env=${CAND:-default}${overall:+ overall=${overall}}）"
+    if [ -z "${overall}" ]; then
+        # 无合法 JSON：执行机无法驱动入口（位置态 / 无运行时）——[禁止] 记成才就绪红项
+        reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
+        [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
+        ad_rec 机器 M0 环境就绪 SKIP "入口未产出就绪读面 JSON（rc=${ENTRY_RC:-?}${reason:+ :: ${reason}}）—— 疑似执行机非目标机：须在目标机 worktree 内执行（入口本地执行模型）；若已在目标机仍失败，属入口 / 实现问题，交人"
+    elif [ "${ENTRY_RC}" = 0 ]; then
+        ad_rec 机器 M0 环境就绪 PASS "入口 check 通过：环境就绪（含应用 / 镜像）；env=${CAND:-default} overall=${overall}"
     else
         reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
-        ad_rec 机器 M0 目标机就绪 FAIL "入口 check 非零（env=${CAND:-default} rc=${ENTRY_RC}${overall:+ overall=${overall}}${reason:+ :: ${reason}}）—— 机器未就绪；整备经入口（check / warm）、机器归 and-machine（本 skill 不自愈、不自推镜像）"
+        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine（本 skill 不自愈、不自推镜像）"
     fi
 fi
 
