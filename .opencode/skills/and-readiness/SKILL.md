@@ -1,7 +1,7 @@
 ---
 name: and-readiness
-version: 0.4.0
-description: "AndOps 项目智能诊断与配置自理（执行入口=当前项目，可分发，AI 智能判定）：对当前项目做只读五面诊断——配置（.opencode 声明 / 机器层面 machines/ / 项目层面 deploy/ 配置与 deploy/project.yaml）· skill（工具面 / 漂移）· 机器（目标机就绪，经只读面）· 项目实现（入口契约的可观测形态）· 制品（镜像清单齐备与命名）——并对配置问题做智能修复（缺补 / 错正，经确认 · 幂等 · 复检为绿），提供整备（经入口驱动制品预热 warm + 生成缺失声明）与就绪度报告，使其他 and-* skill 与项目入口可用。当用户要求检查 / 修复 AndOps 在本项目的配置与就绪、或 and init/update 后上手时使用。反触发：部署环境诊断 / 引导（走 and-qualify / and-admit / and-tidy）、机器供给 / 修复 / 回收（走 and-machine）、机械安装 / 更新 / 回滚（走 and CLI）、实现缺陷修复（走项目自身）、制品清理（走 and-tidy）、文档体系 / 实现自洽审计（走 and-*-audit）、普通 git 操作。"
+version: 0.5.0
+description: "AndOps 项目智能诊断与配置自理（执行入口=当前项目，可分发，AI 智能判定）：对当前项目做只读五面诊断——配置（.opencode 声明 / 机器层面 machines/ / 项目层面 deploy/ 配置与 deploy/project.yaml）· skill（工具面 / 漂移）· 机器（环境就绪，经入口就绪读面）· 项目实现（入口契约的可观测形态）· 制品（镜像清单齐备与命名）——并对配置问题做智能修复（缺补 / 错正，经确认 · 幂等 · 复检为绿），提供整备（经入口驱动制品预热 warm + 生成缺失声明）与就绪度报告，使其他 and-* skill 与项目入口可用。当用户要求检查 / 修复 AndOps 在本项目的配置与就绪、或 and init/update 后上手时使用。反触发：部署环境诊断 / 引导（走 and-qualify / and-admit / and-tidy）、机器供给 / 修复 / 回收（走 and-machine）、机械安装 / 更新 / 回滚（走 and CLI）、实现缺陷修复（走项目自身）、制品清理（走 and-tidy）、文档体系 / 实现自洽审计（走 and-*-audit）、普通 git 操作。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -21,7 +21,7 @@ metadata:
 |----|--------------|
 | 配置 | `.opencode`（`andops.yaml` / `exec-env.local.env` / manifest/副本）· 机器层面 `machines/<m>.env` 与 `machines/active` · 项目层面 `deploy/envs/<env>.env` 与 `deploy/project.yaml` |
 | skill | 工具面 / 副本一致性 / 版本漂移 |
-| 机器 | 目标机就绪（**只读**，经入口 `check --json` / 只读面） |
+| 机器 | 环境就绪（**只读**，经入口 `check --json` 就绪读面；未产出 JSON → 位置态跳过） |
 | 项目实现 | 入口契约的**可观测形态**（入口存在 / 标准动词具备 / 就绪读面形态） |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 |
 
@@ -31,7 +31,7 @@ metadata:
   面       对象                          诊断 / 修复
   配置     .opencode + 机器层面 + 项目层面  and-readiness（本 skill）——诊断 + 修复（仅配置问题）
   skill    工具面 / 副本 / 漂移           and-readiness——诊断（修复 = 机械安装，归 and CLI）
-  机器     机器底座（runtime/k8s/…）       and-machine——诊断 + 修复；readiness 只读诊断（经只读面）
+  机器     机器底座（runtime/k8s/…）       and-machine——诊断 + 修复；readiness 只读诊断环境就绪（经入口 `check --json`）
   项目实现 deploy/* 实现（语义）           项目自身——readiness 只读诊断形态、[禁止] 改实现
   制品     应用制品（镜像）                入口——预热；readiness 判缺口 + 经入口驱动 warm；清理由 and-tidy
 ```
@@ -66,7 +66,7 @@ metadata:
 
 ## 需要做的事（义务）
 
-- **[义务] 只读五面诊断**：配置 / skill / 机器 / 项目实现 / 制品。逐面产出**绿 / 红 / 跳过 + 原因**。机器面经**只读面**（入口 `check --json`），不自行动机器。
+- **[义务] 只读五面诊断**：配置 / skill / 机器 / 项目实现 / 制品。逐面产出**绿 / 红 / 跳过 + 原因**。机器面经**就绪读面**（入口 `check --json`）判**环境就绪**（含应用 / 镜像）；入口**未产出** JSON（执行机非目标机）→ **跳过（位置态）** + 引导「须在目标机 worktree 内执行」，[禁止] 记为未就绪红项、不自行动机器。
 - **[义务] 语义判定**：适用性（读声明 `env`，[禁止] 存在性推断）、自洽（`active` ↔ `machines/<active>.env`）、机器键 schema。
 - **[义务] 智能修复（仅配置问题）**：对红项，AI 读项目与机器 schema → **生成 / 修正**声明（白名单内 · 经确认 · 幂等）；**复检为绿**才算"配置完成"，仍红 → 停下交人。能力问题只报告 + 引导。
 - **[义务] 整备**：红项 [必须] 经**入口**驱动（`warm` / `check`），[禁止] 自行推镜像 / 动机器；缺失声明（`machines/active`、`deploy/project.yaml`）**生成**之。
@@ -75,6 +75,7 @@ metadata:
 ## 停止（目标塌）
 
 - 源仓库指针**不可达** → 记「源不可达，跳过源比对」；其余失败**记账 + 继续到出报告**。
+- 就绪面**位置态**（执行机非目标机，入口未产出 JSON）→ **跳过 + 引导**「须在目标机 worktree 内执行」，[禁止] 记为未就绪红项。
 - 复检仍红 / 语义存疑 / 遇能力问题（无修复能力） → **报告 + 引导**，[禁止] 假装完成、[禁止] 臆断。
 - 标准未覆盖某对象 → 停、不臆断。
 
