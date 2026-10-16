@@ -123,11 +123,11 @@ done
 # ---- 组件清单（镜像改写为本地库；经 kubectl apply） ----
 log "[configure-k8s] 部署 calico / ingress-nginx / local-path-provisioner ..."
 from_cache "manifests/calico.yaml" "${STAGE_DIR}/calico.yaml"
-sed -i "s|docker.io/calico/|${IMAGE_REPOSITORY}/|g; s|quay.io/calico/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/calico.yaml"
+sed -i "s|docker.io/|${IMAGE_REPOSITORY}/|g; s|quay.io/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/calico.yaml"
 kubectl apply -f "${STAGE_DIR}/calico.yaml"
 
 from_cache "manifests/ingress-nginx.yaml" "${STAGE_DIR}/ingress-nginx.yaml"
-sed -i "s|registry.k8s.io/ingress-nginx/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/ingress-nginx.yaml"
+sed -i "s|registry.k8s.io/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/ingress-nginx.yaml"
 sed -i 's|@sha256:[a-f0-9]\{64\}||g' "${STAGE_DIR}/ingress-nginx.yaml"
 kubectl apply -f "${STAGE_DIR}/ingress-nginx.yaml"
 kubectl patch deployment ingress-nginx-controller -n ingress-nginx \
@@ -136,7 +136,7 @@ kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --ti
     || log "[configure-k8s] 提示：ingress-nginx rollout 未完成（可后续重跑收敛）"
 
 from_cache "manifests/local-path-storage.yaml" "${STAGE_DIR}/local-path-storage.yaml"
-sed -i "s|docker.io/rancher/local-path-provisioner:${LPP_VERSION}|${IMAGE_REPOSITORY}/local-path-provisioner:${LPP_VERSION}|g" "${STAGE_DIR}/local-path-storage.yaml"
+sed -i "s|docker.io/rancher/local-path-provisioner:${LPP_VERSION}|${IMAGE_REPOSITORY}/rancher/local-path-provisioner:${LPP_VERSION}|g" "${STAGE_DIR}/local-path-storage.yaml"
 kubectl apply -f "${STAGE_DIR}/local-path-storage.yaml"
 kubectl annotate storageclass local-path storageclass.kubernetes.io/is-default-class=true --overwrite >/dev/null
 

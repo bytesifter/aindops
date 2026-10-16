@@ -12,7 +12,7 @@
 | `and-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
 | `and-discard` | master worktree（硬顺序于 `and-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>.md` |
-| `and-machine` | **仅 andops**（`.opencode/skills/and-machine/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 回收**（显式、用户输入驱动） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
+| `and-machine` | **仅 andops**（`.opencode/skills/and-machine/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
 | `and-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。

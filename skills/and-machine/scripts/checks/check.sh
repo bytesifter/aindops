@@ -81,6 +81,21 @@ if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
 else
     p "k8s节点" FAIL "kubectl 不可用或集群不可达"
 fi
+# ---- 集群就绪判定（吸收原 configure-k8s-verify 的判定项，改为只读）----
+if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
+    kubectl get ingressclass nginx >/dev/null 2>&1 && p "ingressclass" PASS "nginx 就绪" || p "ingressclass" FAIL "缺 nginx IngressClass"
+    kubectl get storageclass local-path >/dev/null 2>&1 && p "storageclass" PASS "local-path 就绪" || p "storageclass" FAIL "缺 local-path StorageClass"
+    cat="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/_catalog" 2>/dev/null)"
+    missimg=""
+    for key in whoami busybox; do
+        printf '%s' "${cat}" | grep -q "${key}" || missimg="${missimg} ${key}"
+    done
+    [ -z "${missimg}" ] && p "基线镜像" PASS "本地库含 whoami/busybox" || p "基线镜像" FAIL "本地库缺:${missimg}"
+else
+    p "ingressclass" SKIP "集群不可达"
+    p "storageclass" SKIP "集群不可达"
+    p "基线镜像" SKIP "集群不可达"
+fi
 command -v helm >/dev/null 2>&1 && p "helm" PASS "$(helm version --short 2>/dev/null)" || p "helm" FAIL "缺失"
 systemctl is-active --quiet buildkitd 2>/dev/null && p "buildkit" PASS "运行中" || p "buildkit" FAIL "未运行"
 # ---- 监控层 ----

@@ -88,7 +88,9 @@ am_confirm() { # $1=动作描述
 am_pipe_payload() { # $1=env 前缀  < 目标侧脚本（stdin）
     am_ssh_pipe "${1:-}" < <(cat "${AM_LIB_DIR}/baseline.env"; printf '\n'; \
         cat "${AM_LIB_DIR}/netprep.lib.sh"; printf '\n'; \
-        cat "${AM_LIB_DIR}/teardown.lib.sh"; printf '\n'; cat)
+        cat "${AM_LIB_DIR}/teardown.lib.sh"; printf '\n'; \
+        cat "${AM_LIB_DIR}/floor.lib.sh"; printf '\n'; \
+        cat "${AM_LIB_DIR}/floor-set.sh"; printf '\n'; cat)
 }
 
 AM_ITEMS=()

@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine/lib/floor
+# @desc:      机器域【不变量地板】：六道护栏判定 —— G1 单一归属 / G2 可逆性 /
+#             G3 组件路由 / G4 确认 / G5 入口 / G6 留痕。
+#             **纯函数、零写动作**：只返回判定，绝不执行任何命令（读判定 == observe/act 可共用）。
+#             判定依据（不变量，写死）：
+#               · 单一归属 / 不可逆交人 / 组件数据禁直删 / 入口 / 决定留痕
+#                 —— 见 skills/_shared/references/base-definition.md §二/§三。
+#               · 保护集合（组件独占数据）由 fl_build_protected_set 运行时自证推导
+#                 （见同目录 floor-set.sh / task 2.2），[禁止] 仅靠人工枚举维护。
+#             [禁止] 在本库内 rm / kubectl / systemctl 等任何变更；本库只判定。
+# @type:      lib（定义函数，不执行动作；不设 set -e）
+# ================================================================
+
+# ---- 运行时填充（由 fl_build_protected_set 推导；见 task 2.2）----
+# 组件独占数据（命中即禁 fs 直删，须走组件机制）
+FL_PROTECTED=()
+# 机器域但【仅退役清】的路径前缀（如 ~/.andops/repos/<p>.git；见 design D7）
+FL_RETIRE_ONLY=()
+# 不可逆操作（G2：交人，[禁止] 自动执行）
+FL_IRREVERSIBLE_OPS="${FL_IRREVERSIBLE_OPS:-reset}"
+# 破坏性操作（G4：需确认）
+FL_DESTRUCTIVE_OPS="${FL_DESTRUCTIVE_OPS:-rm rmi rm-ns delete-ns reset purge disable}"
+
+fl_floor_log() { printf '[floor] %s\n' "$*" >&2; }
+
+# ---- 前缀匹配（数组元素为路径前缀；空元素忽略）----
+fl_prefix_hit() { # $1=path  $2..=前缀数组
+    local p="$1"; shift
+    local x
+    for x in "$@"; do
+        [ -n "${x}" ] || continue
+        case "${p}" in "${x}"*) return 0 ;; esac
+    done
+    return 1
+}
+
+# ---- 归属判定（G1 输入）：machine | app | branch | unknown ----
+# 只编码【稳定边界】（应用域/分支域的固定落点）+ 运行时推导的保护集合；
+# 具体"清什么"交 AI，不在此枚举。
+fl_owner_of() { # $1=path
+    local p="$1" home
+    home="${ANDOPS_HOME:-/root/.andops}"
+
+    # 分支域 / 机器域(base clone, 仅退役清) —— 目标机目录约定(AGENTS-deploy §五)
+    case "${p}" in
+        "${home}/worktrees/"*) printf 'branch';  return 0 ;;
+        "${home}/repos/"*)     printf 'machine'; return 0 ;;
+    esac
+
+    # 应用域【稳定边界】：pod/容器日志、应用宿主数据（local-path）、部署产物
+    case "${p}" in
+        /var/log/pods/*|/var/log/pods|/var/log/containers/*|/var/log/containers) printf 'app'; return 0 ;;
+        "${LOCAL_PATH_DIR:-/opt/local-path-provisioner}"/pvc-*) printf 'app'; return 0 ;;
+    esac
+
+    # 机器自建暂存 / 制品缓存 / 组件独占数据（运行时推导）-> 机器域
+    if fl_prefix_hit "${p}" /root/andops- "${CACHE_DIR:-/var/cache/andops-prep}" "${FL_PROTECTED[@]:-}"; then
+        printf 'machine'; return 0
+    fi
+    # 历史 prep（仅 /root 下、以 -prep 结尾；对标旧白名单 /root/*-prep）
+    case "${p}" in /root/*-prep) printf 'machine'; return 0 ;; esac
+
+    printf 'unknown'
+}
+
+# 是否受保护（组件独占数据）
+fl_is_protected() { # $1=path
+    fl_prefix_hit "$1" "${FL_PROTECTED[@]}"
+}
+
+# 是否"仅退役清"（如 base clone）
+fl_is_retire_only() { # $1=path
+    fl_prefix_hit "$1" "${FL_RETIRE_ONLY[@]}"
+}
+
+# 操作是否属某集合（空格分隔）
+fl_op_in() { # $1=op  $2=集合(空格分隔)
+    case " $2 " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+}
+
+# ---- G5 入口：仅 andops / 且已选定机器（入口护栏）----
+fl_g5_entry() { [ -n "${AM_MACHINE:-}" ]; }
+
+# ---- G1 单一归属：只写机器域对象；他人对象拒绝；未知保守拒绝 ----
+fl_g1_owner() { # $1=owner  $2=mech  $3=target  $4=intent
+    local owner="$1" mech="$2" tgt="$3" intent="${4:-}"
+    case "${owner}" in
+        machine)
+            # 仅退役清路径：只在 decommission 意图下放行（design D7）
+            if fl_is_retire_only "${tgt}" && [ "${intent}" != "decommission" ]; then
+                return 1
+            fi
+            return 0 ;;
+        branch)
+            # 分支域：仅允许 git worktree 移除，且须显式 orphan 意图（有主不碰）
+            [ "${mech}" = "git" ] && [ "${intent}" = "orphan" ] && return 0
+            return 1 ;;
+        app)     return 1 ;;   # 应用域：机器域[禁止]触碰
+        *)       return 1 ;;   # 未归类：保守拒绝（[禁止]臆断）
+    esac
+}
+
+fl_g1_reason() { # $1=owner  $2=target  $3=intent
+    local owner="$1" tgt="$2" intent="${3:-}"
+    case "${owner}" in
+        app)     printf '应用域对象（归入口），机器域禁触碰' ;;
+        branch)  printf '分支域对象（有主/非 orphan 或非 git 机制）' ;;
+        machine) printf '仅退役清路径（缺 decommission 意图）：%s' "${tgt}" ;;
+        *)       printf '未归类（保守拒绝，[禁止]臆断）' ;;
+    esac
+}
+
+# ---- G2 可逆性：不可逆动作交人，[禁止] 自动执行 ----
+fl_g2_reversible() { # $1=mech  $2=op
+    fl_op_in "$2" "${FL_IRREVERSIBLE_OPS}" && return 1
+    return 0
+}
+
+# ---- G3 组件路由：组件独占数据禁 fs 直删，须走组件机制 ----
+fl_g3_component() { # $1=mech  $2=target
+    local mech="$1" tgt="$2"
+    if [ "${mech}" = "fs" ] && fl_is_protected "${tgt}"; then
+        return 1
+    fi
+    return 0
+}
+
+# ---- G4 确认：破坏性动作须确认（AM_YES=1）----
+fl_g4_confirm() { # $1=op
+    if fl_op_in "$1" "${FL_DESTRUCTIVE_OPS}"; then
+        [ "${AM_YES:-0}" = "1" ]
+        return $?
+    fi
+    return 0
+}
+
+# ---- G6 留痕：动作记录字段须齐备 ----
+fl_record_ok() { # $1..$8 = 对象 owner 可逆性 机制 操作 目标 依据 结果
+    local v
+    for v in "$@"; do [ -n "${v}" ] || return 1; done
+    return 0
+}
+
+# ---- 组合判定：ALLOW | DENY|<G>|<reason> | NEED_CONFIRM|<G>|<reason> ----
+fl_guard() { # $1=mech  $2=op  $3=target  [$4=intent]
+    local mech="$1" op="$2" tgt="$3" intent="${4:-}" owner
+    fl_g5_entry || { printf 'DENY|G5|入口不符（未选定机器/非 and-machine 入口）'; return 0; }
+
+    owner="$(fl_owner_of "${tgt}")"
+    fl_g1_owner "${owner}" "${mech}" "${tgt}" "${intent}" \
+        || { printf 'DENY|G1|%s' "$(fl_g1_reason "${owner}" "${tgt}" "${intent}")"; return 0; }
+
+    fl_g2_reversible "${mech}" "${op}" \
+        || { printf 'DENY|G2|不可逆动作，交人（[禁止]自动执行）'; return 0; }
+
+    fl_g3_component "${mech}" "${tgt}" \
+        || { printf 'DENY|G3|组件独占数据：须走组件机制，禁 fs 直删'; return 0; }
+
+    fl_g4_confirm "${op}" \
+        || { printf 'NEED_CONFIRM|G4|破坏性动作待确认'; return 0; }
+
+    printf 'ALLOW'
+}

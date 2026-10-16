@@ -2,8 +2,9 @@
 # ================================================================
 # @component: and-machine/lib/netprep
 # @desc:      目标机网络预处理：DNS 自愈——机器 DNS 不可解析时**持久化**注入声明面
-#             `DNS_SERVERS`（独立 netplan 文件声明 nameservers；无 netplan 退化 networkd
-#             drop-in；两者皆无退化运行时 `resolvectl` 并警告）。保持"先探测、不可解析才注入、
+#             `DNS_SERVERS`（独立 netplan 文件声明 nameservers + `dhcp4-overrides.use-dns: false`
+#             压制 DHCP 下发的 DNS；无 netplan 退化 networkd drop-in；两者皆无退化运行时
+#             `resolvectl` 并警告）。保持"先探测、不可解析才注入、
 #             幂等"语义：目标文件与期望一致即跳过写入；可解析时不改机器既有 DNS。
 #             参考实现把这段埋在 configure-buildkit，但 prepare 段就要出网，
 #             故独立成库、由需要出网的 payload 显式调用。定义函数、不执行动作。
@@ -31,7 +32,7 @@ netprep_default_dev() {
 
 # 期望的 netplan 内容：独立文件、只声明该网卡的 nameservers（不碰地址/路由）
 netprep_netplan_content() { # $1=dev
-    printf '# 由 and-machine netprep 持久化注入（DNS 自愈）；请勿手工编辑\nnetwork:\n  version: 2\n  ethernets:\n    %s:\n      nameservers:\n        addresses: [%s]\n' \
+    printf '# 由 and-machine netprep 持久化注入（DNS 自愈）；请勿手工编辑\nnetwork:\n  version: 2\n  ethernets:\n    %s:\n      dhcp4-overrides:\n        use-dns: false\n      dhcp6-overrides:\n        use-dns: false\n      nameservers:\n        addresses: [%s]\n' \
         "$1" "$(printf '%s' "${DNS_SERVERS}" | sed 's/[[:space:]]\+/, /g')"
 }
 
@@ -45,7 +46,7 @@ netprep_persist_netplan() { # $1=dev
         printf '[netprep] netplan 已就绪（内容一致，跳过写入）\n'
         return 0
     fi
-    printf '%s\n' "${want}" > "${NETPREP_NETPLAN_FILE}" || return 1
+    ( umask 077; printf '%s\n' "${want}" > "${NETPREP_NETPLAN_FILE}" ) || return 1
     if netplan apply 2>/dev/null; then
         printf '[netprep] 已写入并应用 netplan：%s（nameservers=%s）\n' "${NETPREP_NETPLAN_FILE}" "${DNS_SERVERS}"
         return 0
@@ -56,14 +57,14 @@ netprep_persist_netplan() { # $1=dev
     return 1
 }
 
-# 持久化·兜底：networkd drop-in（挂在既有 *.network 文件下；无则返回 1）
+# 持久化·兜底：networkd drop-in（挂在既有 *.network 文件下；UseDNS=no 压制 DHCP 下发的 DNS；无则返回 1）
 netprep_persist_networkd() { # $1=dev
     [ -d /etc/systemd/network ] || return 1
     local dev="$1" base want f
     base="$(ls /etc/systemd/network/*.network 2>/dev/null | head -1)"
     [ -n "${base}" ] || return 1
     f="${base}.d/99-andops-dns.conf"
-    want="$(printf '[Network]\nDNS=%s\n' "${DNS_SERVERS}")"
+    want="$(printf '[Network]\nDNS=%s\n\n[DHCPv4]\nUseDNS=no\n\n[DHCPv6]\nUseDNS=no\n' "${DNS_SERVERS}")"
     if [ -f "${f}" ] && [ "$(cat "${f}")" = "${want}" ]; then
         printf '[netprep] networkd drop-in 已就绪（内容一致，跳过写入）\n'
         return 0

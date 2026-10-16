@@ -134,16 +134,27 @@ sed -i 's|config_path = ""|config_path = "/etc/containerd/certs.d"|' /etc/contai
 # （否则「镜像已在本地」仍会运行期去公网现拉）。
 SANDBOX_VERSION="${SANDBOX_VERSION:-}"
 if [ -z "${SANDBOX_VERSION}" ]; then
+    # 优先用 kubeadm 清单（缓存优先，回退系统 kubeadm）确定 pause tag
     kubeadm_cached="$(ls "${CACHE_DIR}"/kubeadm-v* 2>/dev/null | head -1 || true)"
+    kubeadm_bin=""
     if [ -n "${kubeadm_cached}" ] && [ -x "${kubeadm_cached}" ]; then
-        SANDBOX_VERSION="$("${kubeadm_cached}" config images list --kubernetes-version "${K8S_VERSION}" 2>/dev/null | sed -n 's|.*/pause:||p' | head -1 || true)"
+        kubeadm_bin="${kubeadm_cached}"
+    elif command -v kubeadm >/dev/null 2>&1; then
+        kubeadm_bin="$(command -v kubeadm)"
+    fi
+    if [ -n "${kubeadm_bin}" ]; then
+        SANDBOX_VERSION="$("${kubeadm_bin}" config images list --kubernetes-version "${K8S_VERSION}" 2>/dev/null | sed -n 's|.*/pause:||p' | head -1 || true)"
     fi
 fi
 if [ -z "${SANDBOX_VERSION}" ]; then
-    # 缓存无 kubeadm：回退取本地 registry 已 seed 的 pause tag
-    SANDBOX_VERSION="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/pause/tags/list" 2>/dev/null | sed -n 's/.*"tags":\["\([^"]*\)".*/\1/p' | head -1 || true)"
+    # 回退取本地 registry 已 seed 的 pause tag（registry 可能刚起，重试）
+    for _ in 1 2 3 4 5; do
+        SANDBOX_VERSION="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/pause/tags/list" 2>/dev/null | sed -n 's/.*"tags":\["\([^"]*\)".*/\1/p' | head -1 || true)"
+        [ -n "${SANDBOX_VERSION}" ] && break
+        sleep 2
+    done
 fi
-[ -n "${SANDBOX_VERSION}" ] || SANDBOX_VERSION="3.10"
+[ -n "${SANDBOX_VERSION}" ] || die "无法确定 pause tag（kubeadm 清单与本地 registry 均不可用）；[禁止] 猜测以默认值"
 sed -i "s|^\([[:space:]]*sandbox_image[[:space:]]*=[[:space:]]*\).*|\1\"${REGISTRY}/pause:${SANDBOX_VERSION}\"|" /etc/containerd/config.toml
 grep -q "sandbox_image = \"${REGISTRY}/pause:${SANDBOX_VERSION}\"" /etc/containerd/config.toml \
     || die "containerd sandbox_image 未指向本地 registry（${REGISTRY}/pause:${SANDBOX_VERSION}）"

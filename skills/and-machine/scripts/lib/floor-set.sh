@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine/lib/floor-set
+# @desc:      保护集合的【机器自证推导】—— 只读命令，运行时填充 floor.lib.sh 的
+#             FL_PROTECTED（组件独占数据）/ FL_RETIRE_ONLY（仅退役清路径），
+#             并暴露运行时事实（活 ns / 载入镜像）供归属判定。
+#             [必须] 与声明面叠加：[禁止] 仅靠人工枚举维护（design D4）。
+#             [禁止] 本库发任何写动作（纯只读）。
+# @type:      lib（定义 + 只读推导；不设 set -e）
+# ================================================================
+
+# ---- 组件独占数据：来自 systemd 单元自证的目录声明 ----
+# systemd 约定：StateDirectory/DataDirectory 相对 /var/lib，LogsDirectory 相对 /var/log，
+# CacheDirectory 相对 /var/cache；已是绝对路径者原样采用。
+fl_protected_systemd() {
+    command -v systemctl >/dev/null 2>&1 || return 0
+    local u prop val name
+    for u in $(systemctl list-units --type=service --all --no-legend --no-pager 2>/dev/null | awk '{print $1}'); do
+        systemctl show "${u}" -p StateDirectory -p DataDirectory -p LogsDirectory -p CacheDirectory 2>/dev/null
+    done | while IFS='=' read -r prop val; do
+        [ -n "${val}" ] || continue
+        for name in ${val}; do
+            [ "${name}" = "-" ] && continue
+            case "${name}" in
+                /*) printf '%s\n' "${name}" ;;
+                *)
+                    case "${prop}" in
+                        StateDirectory|DataDirectory) printf '/var/lib/%s\n'  "${name}" ;;
+                        LogsDirectory)               printf '/var/log/%s\n'  "${name}" ;;
+                        CacheDirectory)              printf '/var/cache/%s\n' "${name}" ;;
+                    esac ;;
+            esac
+        done
+    done
+}
+
+# ---- 组件独占数据：由 and-machine 供给的组件落点（声明面推导）----
+fl_protected_declared() {
+    printf '%s\n' \
+        "${REGISTRY_DATA_DIR:-/srv/registry}" \
+        /var/lib/containerd \
+        /var/lib/buildkit \
+        /var/lib/etcd \
+        /var/lib/kubelet \
+        /etc/kubernetes \
+        /var/log/journal
+}
+
+# ---- 构建保护集合（去重；只读）----
+fl_build_protected_set() {
+    local line
+    FL_PROTECTED=()
+    while IFS= read -r line; do
+        [ -n "${line}" ] || continue
+        FL_PROTECTED+=("${line}")
+    done < <( { fl_protected_systemd; fl_protected_declared; } | sort -u )
+
+    FL_RETIRE_ONLY=("${ANDOPS_HOME:-/root/.andops}/repos/")
+}
+
+# ---- 运行时事实：活 ns（应用/系统之外的命名空间视为可能有主）----
+fl_live_ns() {
+    command -v kubectl >/dev/null 2>&1 || return 0
+    kubectl get ns -o name 2>/dev/null | sed 's|^namespace/||'
+}
+
+# ---- 打印保护集合（供验证）----
+fl_show_protected_set() { printf '%s\n' "${FL_PROTECTED[@]:-}"; }

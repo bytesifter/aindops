@@ -51,7 +51,7 @@ flowchart TD
 |------|------|----------|--------|
 | 机械层（非 skill） | `and` CLI | `and init` / `and update`：装配 + 退役清理 + 刷指针 | `cli/README.md` |
 | 就绪 · 机器 | `and-readiness` | 项目配置五面**只读**诊断 + 智能修复 + 整备 | `skills/and-readiness/SKILL.md` |
-| | `and-machine` | 机器域供给 / 修复 / 回收 / 只读分析（**仅 andops**） | `skills/and-machine/SKILL.md` |
+| | `and-machine` | 机器域供给 / 修复 / 观测 / 执行（**仅 andops**） | `skills/and-machine/SKILL.md` |
 | 环路执行 | `and-qualify` | feature 侧准出（固化 → 测试 → 证据 → 推送） | `skills/and-qualify/SKILL.md` |
 | | `and-admit` | master 侧准入（合并门禁 → 合并 → 归档 → 集成验证） | `skills/and-admit/SKILL.md` |
 | | `and-tidy` | 环境看管（游离态固化 / 会话回收 / 制品分析） | `skills/and-tidy/SKILL.md` |

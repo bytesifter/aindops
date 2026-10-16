@@ -236,7 +236,7 @@ if has_k8s; then
     log "[configure-monitor] [9/9] 配置 K8s 集群监控 ..."
     node_name="$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')"
     [ -n "${node_name}" ] || die "无法获取节点名"
-    curl -fsS --max-time 5 "http://127.0.0.1:5000/v2/kube-state-metrics/tags/list" 2>/dev/null | grep -q "${KSM_VERSION}" \
+    curl -fsS --max-time 5 "http://127.0.0.1:5000/v2/kube-state-metrics/kube-state-metrics/tags/list" 2>/dev/null | grep -q "${KSM_VERSION}" \
         || die "本地库缺 KSM 镜像（prepare 未完成）"
     kubectl create namespace "${MONITOR_NS}" >/dev/null 2>&1 || true
 
@@ -297,7 +297,7 @@ spec:
       serviceAccountName: kube-state-metrics
       containers:
         - name: kube-state-metrics
-          image: ${IMAGE_REPOSITORY}/kube-state-metrics:${KSM_VERSION}
+          image: ${IMAGE_REPOSITORY}/kube-state-metrics/kube-state-metrics:${KSM_VERSION}
           ports:
             - { containerPort: 8080, name: http-metrics }
             - { containerPort: 8081, name: telemetry }

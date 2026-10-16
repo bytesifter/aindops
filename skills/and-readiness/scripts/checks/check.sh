@@ -316,7 +316,9 @@ else
 fi
 
 # ================================================================
-# 机器面（环境就绪，只读：经入口 check --json 就绪读面）
+# 机器面（环境就绪 + 机器底座只读转述；只读、不抢判者）
+#   M0 环境就绪 ：经入口 check --json 就绪读面（含应用 / 镜像）
+#   M1 机器底座 ：只读转述 and-machine check 的结论（仅 andops；下游 SKIP）
 # ================================================================
 if [ "${ENV_VAL}" = "skip" ]; then
     ad_rec 机器 M0 环境就绪 SKIP "env=skip（本项目未声明环境层）"
@@ -339,6 +341,31 @@ else
         reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine（本 skill 不自愈、不自推镜像）"
+    fi
+fi
+
+# ---- M1 机器底座只读转述面（只读、不抢判者）：转述 and-machine check，[禁止] 重判 / 动写 ----
+# and-machine 为「仅本仓」skill：本仓可用（源或副本）；下游项目不安装 -> 跳过（不适用）。
+AM_SKILL=""
+for _cand in "${ROOT}/skills/and-machine" "${ROOT}/.opencode/skills/and-machine"; do
+    if [ -f "${_cand}/scripts/checks/check.sh" ]; then AM_SKILL="${_cand}"; break; fi
+done
+if [ -z "${AM_SKILL}" ]; then
+    ad_rec 机器 M1 机器底座 SKIP "不适用：无 and-machine（仅本仓 skill，下游项目不安装）"
+elif [ -z "${ACTIVE}" ]; then
+    ad_rec 机器 M1 机器底座 SKIP "未声明当前机器（.opencode/machines/active）→ 无从定位机器底座"
+else
+    AM_OUT="$(${RUNNER} "${AM_SKILL}/scripts/checks/check.sh" --machine "${ACTIVE}" --repo "${ROOT}" --json 2>/dev/null)"; AM_RC=$?
+    if printf '%s' "${AM_OUT}" | grep -q '"items"'; then
+        AM_TOTAL="$(printf '%s' "${AM_OUT}" | grep -o '"name":"' | wc -l | tr -d ' ')"
+        AM_FAIL="$(printf '%s' "${AM_OUT}" | grep -o '"result":"FAIL"' | wc -l | tr -d ' ')"
+        if [ "${AM_RC}" = 0 ]; then
+            ad_rec 机器 M1 机器底座 PASS "转述 and-machine check：机器底座就绪（${AM_TOTAL} 项全通过）"
+        else
+            ad_rec 机器 M1 机器底座 FAIL "转述 and-machine check：机器底座未就绪（${AM_TOTAL} 项中 ${AM_FAIL} 项 FAIL）—— 修复经 and-machine（本 skill 只读转述、不动机器）"
+        fi
+    else
+        ad_rec 机器 M1 机器底座 SKIP "and-machine check 未产出可转述结果（rc=${AM_RC}）—— 只读转述不可得，交人"
     fi
 fi
 

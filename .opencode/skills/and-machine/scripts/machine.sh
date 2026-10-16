@@ -21,12 +21,11 @@ and-machine <action> [选项]
 
 action:
   provision   机器供给（runtime+registry → k8s → 集群验证 → 监控 → buildkit → age）
-  repair      修复（制品补齐 → 集群重建 → 自启保证 → 就绪判定）
-  analyze     机器域只读分析（写地点锚 → 域 / 类型 / 建议原语 → 候选清单；无写动作）
-  reclaim     机器回收（显式，破坏性）—— 须 --tier
+  repair      修复（= 按同一能力集重新规划供给；见 capabilities.tsv）
+  observe     机器域只读观测（写地点锚 → 关系图 → 域/owner/机制 → 候选 + 只读清单；无写动作）
+  act         机器域执行（结构化 机制/操作/目标 + 护栏；破坏性须 --yes）
 
 选项:
-  --tier <档>     reclaim 档位：reset-cluster | decommission | purge | cleanup-legacy | orphans | hygiene | buildcache
   --machine <名>  机器名（缺省取机器层 .opencode/machines/active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
   --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
@@ -39,19 +38,19 @@ EOF
 }
 
 main() {
-    local action="" tier="" repo="" machine="" extra=()
+    local action="" repo="" machine="" extra=()
     while [ $# -gt 0 ]; do
         case "$1" in
-            provision|repair|analyze|reclaim) action="$1"; shift ;;
-            --tier)      tier="${2:-}"; shift 2 ;;
+            provision|repair|observe|act) action="$1"; shift ;;
             --machine)   machine="${2:-}"; shift 2 ;;
             --repo)      repo="${2:-}"; shift 2 ;;
-            -h|--help)   usage; return 0 ;;
+            -h|--help)   if [ -z "${action}" ]; then usage; return 0; else extra+=("$1"); shift; fi ;;
             --yes|-y)    AM_YES=1; shift ;;
             --json)      AM_JSON=1; shift ;;
             --cache)     extra+=("$1"); shift ;;
             --live)      extra+=("$1" "${2:-}"); shift 2 ;;
             --worktrees) extra+=("$1" "${2:-}"); shift 2 ;;
+            --mech|--op|--target|--intent|--arg) extra+=("$1" "${2:-}"); shift 2 ;;
             *) am_die "未知参数：$1（用 --help）" ;;
         esac
     done
@@ -75,19 +74,20 @@ main() {
             bash "${SCRIPT_DIR}/provision/provision.sh" "${fwd[@]}" "${extra[@]}"
             ;;
         repair)
-            [ -f "${SCRIPT_DIR}/provision/repair.sh" ] \
-                || am_die "repair 层尚未落地"
-            bash "${SCRIPT_DIR}/provision/repair.sh" "${fwd[@]}" "${extra[@]}"
+            # 修复 = 按同一能力集重新规划供给（幂等）；provision/repair 已合并
+            [ -f "${SCRIPT_DIR}/provision/provision.sh" ] \
+                || am_die "provision 层尚未落地"
+            bash "${SCRIPT_DIR}/provision/provision.sh" "${fwd[@]}" "${extra[@]}"
             ;;
-        analyze)
-            [ -f "${SCRIPT_DIR}/analyze/analyze.sh" ] \
-                || am_die "analyze 层尚未落地"
-            bash "${SCRIPT_DIR}/analyze/analyze.sh" "${fwd[@]}" "${extra[@]}"
+        observe)
+            [ -f "${SCRIPT_DIR}/observe/observe.sh" ] \
+                || am_die "observe 层尚未落地"
+            bash "${SCRIPT_DIR}/observe/observe.sh" "${fwd[@]}" "${extra[@]}"
             ;;
-        reclaim)
-            [ -n "${tier}" ] || am_die "reclaim 须显式 --tier（reset-cluster|decommission|purge|cleanup-legacy|orphans|hygiene|buildcache）"
-            [ -f "${SCRIPT_DIR}/reclaim/${tier}.sh" ] || am_die "未知 reclaim 档位：${tier}"
-            bash "${SCRIPT_DIR}/reclaim/${tier}.sh" "${fwd[@]}" "${extra[@]}"
+        act)
+            [ -f "${SCRIPT_DIR}/act/act.sh" ] \
+                || am_die "act 层尚未落地"
+            bash "${SCRIPT_DIR}/act/act.sh" "${fwd[@]}" "${extra[@]}"
             ;;
     esac
 }
