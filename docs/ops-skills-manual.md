@@ -28,7 +28,7 @@
 开发(feature worktree)
    |
    v
-[and-qualify]  固化 -> 合 master -> 冲突 -> 推送分支 -> 检出+部署(三态) -> 测试(三态) -> 报告 -> 再次推送
+[and-qualify]  固化 -> 合 master -> 冲突 -> 一致性核对 -> 推送分支 -> 检出+部署(三态) -> 测试(三态) -> 报告 -> 再次推送
    |  证据: dev-notes/test-reports/<feature>/  +  已推分支
    v
 [and-admit]  门禁(消费报告) -> merge --no-ff -> 回收(目标机 worktree 归 skill + recycle(ns+镜像)) + 删本地工作树/分支 + 核查 -> 归档 -> 收口提交/发布 -> master 集成验证(检出 master + 部署)
@@ -59,9 +59,10 @@
 
 1. 入口：当前会话在**非 master** worktree，且有代码修改。
 2. **前置门禁**：分支携带的 changes（命名匹配 ∪ diff 派生，由 `_shared/worktree_branch_changes.py` 取）**列出未完成任务 + 交人判**（apply 没做完=停 / archive 阶段=放行），判定与理由留痕。
-3. 闭环：固化（游离态先落分支；仅当有改动才 commit）→ merge master → 冲突（机械自动 / 语义停）→ **推送分支** → 检出+部署（**三态**）→ 测试（**三态**）→ 报告 → **再次推送**。
-4. **检出 + 部署三态**：先 **ensure-ready**（探就绪读面 `check --json`，含凭据缺失 reason；未就绪驱动入口初始化）→ **skill 直驱目标机 git**：确保 base clone（缺则 clone、否则 fetch）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → `cd <worktree>/deploy` → 在**目标机本地**执行入口（**入口本地执行**）`build` / `up`。无运行时产物 → 记「未执行」；有产物且就绪 → 部署；未声明 / 未就绪 / 无运行时 → 提示 + 环境层「未执行」，**继续**。
-5. 产物必须随分支入库（`test-reports/` 在推送前提交）。
+3. 闭环：固化（游离态先落分支；仅当有改动才 commit）→ merge master → 冲突（机械自动 / 语义停）→ **change↔代码一致性核对** → **推送分支** → 检出+部署（**三态**）→ 测试（**三态**）→ 报告 → **再次推送**。
+4. **一致性核对（三态）**：入参 = 前置门禁**口径**的 change 列表（**本步重取**；宿主逐个喂入，不交互选择）；**仅带 `<file>:<lines>` 证据的 CRITICAL 停下**（停下 = 停 + 报告 + 不推分支 + 交人消解），其余 finding 记账继续；无关联 change → 记「不适用」继续。报告落 `dev-notes/test-reports/<feature>/consistency-report.md`，**不作为 `and-admit` 合并门禁输入**。档位：`delivery` 按上判、`smoke` 照跑不停。
+5. **检出 + 部署三态**：先 **ensure-ready**（探就绪读面 `check --json`，含凭据缺失 reason；未就绪驱动入口初始化）→ **skill 直驱目标机 git**：确保 base clone（缺则 clone、否则 fetch）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → `cd <worktree>/deploy` → 在**目标机本地**执行入口（**入口本地执行**）`build` / `up`。无运行时产物 → 记「未执行」；有产物且就绪 → 部署；未声明 / 未就绪 / 无运行时 → 提示 + 环境层「未执行」，**继续**。
+6. 产物必须随分支入库（`test-reports/` 在推送前提交）。
 
 ### and-admit（master 侧）
 

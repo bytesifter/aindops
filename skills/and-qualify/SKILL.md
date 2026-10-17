@@ -1,6 +1,6 @@
 ---
 name: and-qualify
-version: 0.4.2
+version: 0.4.3
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-admit）、环境看管与其他/无会话游离态固化（走 and-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -18,7 +18,7 @@ metadata:
 
 ## 目标（终态，AI 判定）
 
-存在一个**已推送**的 `feature/<change>` 分支：其内容 = 最新 master + 本轮改动；已在目标测试环境验证；携带 `dev-notes/test-reports/<feature>/` 分层证据；本轮改动已入 git 提交。
+存在一个**已推送**的 `feature/<change>` 分支：其内容 = 最新 master + 本轮改动；已在目标测试环境验证；携带 `dev-notes/test-reports/<feature>/` 分层证据与一致性核对报告；本轮改动已入 git 提交。
 
 ## 执行入口
 
@@ -50,6 +50,7 @@ metadata:
 - **[义务]** 分支携带 change 的完成度已判（存在未完成 → 列出未完成任务交人判并留痕）。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
+- **[条件性义务]** **change↔代码一致性核对**（见 standards §三）：入参 = 前置门禁**口径**的 change 列表（本步**重取**，不复用前置门禁时刻快照；宿主逐个喂入，不交互选择）；按 finding 的**证据强度**判定——仅**带 `<file>:<lines>` 证据的 CRITICAL** 停下，其余 finding 记账继续；列表为空 → 判「不适用（无关联 change）」并继续；核对报告落 `dev-notes/test-reports/<feature>/`，[禁止] 作为 `and-admit` 门禁输入。
 - **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add <迭代分支 worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层测试记「未执行」，不阻断闭环）。
 - **[义务]** 按 `layers` 分层测试：单元在本地跑；系统内 / 端到端经**驱动入口动词**（如 `check` / `smoke`）执行，不在 skill 内自跑环境测试；报告落 `dev-notes/test-reports/<feature>/`。
 - **[义务]** 验证产物随分支提交。
@@ -59,11 +60,11 @@ metadata:
 
 ## 停止（目标塌）
 
-入口不符 / 无改动 / 未完成经人判为 apply 未完成 / 语义冲突交人 / 推送或 git 写失败。其余失败记账 + 继续。
+入口不符 / 无改动 / 未完成经人判为 apply 未完成 / 语义冲突交人 / **一致性核对报出带 `<file>:<lines>` 证据的 CRITICAL** / 推送或 git 写失败。其余失败记账 + 继续。
 
 ## 标准驱动
 
-- 执行入口、验证闭环、档位差异、冲突判定、部署驱动、报告体例 [必须] 运行时引用 `references/verify-standards.md`（skill 内部唯一权威）。
+- 执行入口、验证闭环、档位差异、冲突判定、change↔代码一致性核对、部署驱动、报告体例 [必须] 运行时引用 `references/verify-standards.md`（skill 内部唯一权威）。
 - 分层测试与报告落点遵循 `./norms/AGENTS-test.md` §一 / §三。
 
 ## 反触发
