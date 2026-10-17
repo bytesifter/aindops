@@ -74,6 +74,20 @@ fi
 systemctl is-active --quiet containerd 2>/dev/null && p "containerd" PASS "运行中" || p "containerd" FAIL "未运行"
 command -v nerdctl >/dev/null 2>&1 && p "nerdctl" PASS "$(nerdctl version 2>/dev/null | grep -m1 -oP 'version \K[0-9.]+' || echo 就绪)" || p "nerdctl" FAIL "缺失"
 curl -fsS -m 3 "http://127.0.0.1:5000/v2/" >/dev/null 2>&1 && p "registry" PASS "127.0.0.1:5000/v2/ 可达" || p "registry" FAIL "registry 不可达"
+# registry UI（人面向浏览器表面）：同源代理构造 ⇒ 本机回环判定 ⇔ 消费方（浏览器）判定。
+# 判「功能性」（能否取到目录），非仅容器活性——HTTP 直连模式下这里必然假绿，故为回归点。
+ui_on="${REGISTRY_UI:-on}"; ui_port="${REGISTRY_UI_PORT:-5001}"
+if [ "${ui_on}" != "on" ]; then
+    p "registry-ui" SKIP "REGISTRY_UI=off（该面未启用）"
+elif ! curl -fsS -m 3 "http://127.0.0.1:5000/v2/" >/dev/null 2>&1; then
+    p "registry-ui" SKIP "registry 未就绪（载体不可达）"
+elif curl -fsS -m 3 "http://127.0.0.1:${ui_port}/v2/_catalog" >/dev/null 2>&1; then
+    p "registry-ui" PASS "同源代理就绪（:${ui_port}/v2/_catalog 可取目录）"
+elif curl -fsS -m 3 -o /dev/null "http://127.0.0.1:${ui_port}/" 2>/dev/null; then
+    p "registry-ui" FAIL "容器活性在、同源代理取目录失败（:${ui_port}）"
+else
+    p "registry-ui" FAIL "不可达（:${ui_port}）"
+fi
 if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
     ready="$(kubectl get nodes --no-headers 2>/dev/null | grep -c Ready || true)"
     notready="$(kubectl get nodes --no-headers 2>/dev/null | grep -cv Ready || true)"
@@ -112,7 +126,7 @@ fi
 PROBE
 )"
 
-probe_out="$(am_ssh_pipe "export CLOCK_OFFSET_THRESHOLD='${CLOCK_OFFSET_THRESHOLD}' MONITOR='${MONITOR:-on}'" <<<"${probe}")"
+probe_out="$(am_ssh_pipe "export CLOCK_OFFSET_THRESHOLD='${CLOCK_OFFSET_THRESHOLD}' MONITOR='${MONITOR:-on}' REGISTRY_UI='${REGISTRY_UI:-on}' REGISTRY_UI_PORT='${REGISTRY_UI_PORT:-5001}'" <<<"${probe}")"
 probe_rc=$?
 if [ "${probe_rc}" -ne 0 ]; then
     am_record "目标机探测" FAIL "探测执行失败（rc=${probe_rc}；检查 ssh 前缀/连接）"

@@ -2,7 +2,7 @@
 # ================================================================
 # @component: and-machine/provision/configure-runtime
 # @desc:      配置·运行时：从制品缓存安装 containerd/nerdctl/crictl/runc/cni + age；
-#             建本地 registry:2（host 网络，容器自启）+ 可选 UI；containerd certs.d
+#             建本地 registry:2（端口发布，容器自启）；containerd certs.d
 #             （本地 registry insecure + docker.io 加速）；宿主基线
 #             自愈（/etc/hosts 回环 + 清理旧版遗留 registry 单元）——init 型幂等。
 #             目标侧 payload：由 provision/repair 经 am_pipe_payload 注入（前置 baseline.env + teardown.lib.sh）。
@@ -14,10 +14,7 @@ NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
 REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
 REGISTRY_PORT="${REGISTRY_PORT:-5000}"
-REGISTRY_UI_PORT="${REGISTRY_UI_PORT:-5001}"
 REGISTRY_IMAGE="${REGISTRY_IMAGE:-registry:2}"
-REGISTRY_UI_IMAGE="${REGISTRY_UI_IMAGE:-joxit/docker-registry-ui:latest}"
-REGISTRY_TITLE="${REGISTRY_TITLE:-andops registry}"
 DOCKER_MIRROR="${DOCKER_MIRROR:-https://docker.m.daocloud.io}"
 K8S_VERSION="${K8S_VERSION:-v1.37.0}"
 POD_SUBNET="${POD_SUBNET:-192.168.57.0/24}"
@@ -208,7 +205,9 @@ sock="${CONTAINERD_ENDPOINT#unix://}"
 for _ in $(seq 1 30); do [ -S "${sock}" ] && break; sleep 1; done
 [ -S "${sock}" ] || die "containerd socket 未就绪（${sock}）"
 
-# ---- registry:2（host 网络；UI 尽力而为）；带等待循环 + 显式报错 ----
+# ---- registry:2（端口发布）；带等待循环 + 显式报错 ----
+# 注：registry UI（人面向浏览器面）不在此段——归独立能力单元 ensure-registry-ui
+# （同源代理构造 + 判定 + 条件播报）。
 log "[configure-runtime] 启动本地 registry ${REGISTRY} ..."
 _reg_up() { curl -fsS -m 3 "http://127.0.0.1:${REGISTRY_PORT}/v2/" >/dev/null 2>&1; }
 nerdctl rm -f registry registry-ui registry-prep 2>/dev/null || true
@@ -220,18 +219,10 @@ nerdctl run -d --name registry --hostname registry --restart=always -p "${REGIST
     || die "registry 容器启动失败（见上）"
 for _ in $(seq 1 30); do _reg_up && break; sleep 2; done
 _reg_up || die "registry API 未就绪（http://${REGISTRY}/v2/）"
-if nerdctl image inspect "${REGISTRY_UI_IMAGE}" >/dev/null 2>&1 \
-    || timeout 60 nerdctl pull "${REGISTRY_UI_IMAGE}" >/dev/null 2>&1; then
-    nerdctl run -d --name registry-ui --hostname registry-ui --restart=always -p "${REGISTRY_UI_PORT}:80" \
-        -e REGISTRY_TITLE="${REGISTRY_TITLE}" -e SINGLE_REGISTRY=true -e REGISTRY_URL="http://${REGISTRY}" \
-        "${REGISTRY_UI_IMAGE}" >/dev/null 2>&1 || true
-else
-    log "[configure-runtime] registry UI 镜像不可得，跳过（不影响 registry）"
-fi
 
 # ---- 验证 ----
 systemctl is-active --quiet containerd || die "containerd 未运行"
 nerdctl ps 2>/dev/null | grep -q registry || die "registry 容器不在运行"
 curl -fsS -o /dev/null "http://${REGISTRY}/v2/" || die "registry API 不可达"
 command -v age >/dev/null 2>&1 || die "age 未就绪"
-log "[configure-runtime] 完成：http://${REGISTRY}/v2/（UI: http://${NODE_IP}:${REGISTRY_UI_PORT}）"
+log "[configure-runtime] 完成：http://${REGISTRY}/v2/"

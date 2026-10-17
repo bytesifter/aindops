@@ -12,7 +12,7 @@
 | `and-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
 | `and-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
 | `and-discard` | master worktree（硬顺序于 `and-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>.md` |
-| `and-machine` | **仅 andops**（`.opencode/skills/and-machine/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
+| `and-machine` | **仅 andops**（`.opencode/skills/and-machine/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
 | `and-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
@@ -111,6 +111,6 @@
 - 收口 / 看管 / 废弃 skill 的判定经 `skills/_shared/`（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_branch_changes`，均**只读**）；skill 负责编排与写操作。
 - 契约见 `skills/_shared/references/`（inventory / gate / classify）；部署接口规范见 `norms/AGENTS-deploy.md`。
 
-**最后更新**：2026-10-11
-**版本**：1.8
+**最后更新**：2026-10-17
+**版本**：1.9
 **相关文件**：./roadmap.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署接口规范）、../skills/and-qualify/SKILL.md 等

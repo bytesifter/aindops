@@ -1,6 +1,6 @@
 ---
 name: and-machine
-version: 0.3.0
+version: 0.5.0
 description: "公共层机器域治理（仅 andops · 用户输入驱动 · AI-native）：对测试机执行【机器供给 / 修复 / 观测 / 执行】。供给 = 一组带前置条件（pre）与幂等的能力单元，由 AI 拓扑排序收敛到基线；观测（只读）以写地点全集为锚采关系图证据，判定域/owner/机制；执行以【机制闭集 + 不变量地板护栏】的结构化动作（fs/service/package/runtime/cluster/git）落地。判断交 AI（依 base-definition + safety-redlines）。应用制品（构建镜像预热 / 应用镜像）的生产与清理归入口（应用 runtime），不在本 skill。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:
@@ -35,6 +35,7 @@ metadata:
 - `act` 另需：`--mech <机制> --op <操作> --target <对象> [--intent <文本>] [--arg <值>] [--yes]`。
 - `provision` / `repair` 支持 `--plan`（只打印拓扑序）。
 - 机器参数取自 `.opencode/machines/<machine>.env`；密钥取自 `<machine>.secrets.env.age`（在目标机解密）。
+- **声明面开关**：`MONITOR`（监控栈）、`REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI，人面向浏览器面）取自机器配置，缺省 `on` / `5001`；off = 该面**整体 no-op 且不播报地址**（语义见 `references/machine-standards.md` §三、§四.7）。
 - 目标机可达性：本机需 `ssh`；目标机需 `~/.ssh` 密钥就位。
 
 ## 安全红线
@@ -47,6 +48,8 @@ metadata:
 ## 义务
 
 - **供给 `provision` / 修复 `repair`**：按能力单元集与 `pre` 拓扑序收敛到机器基线（幂等）；末段跑只读就绪判定。
+- **对外面四闭合**：任何对外可达端点 [必须] 四闭合（声明 / 构造 / 判定 / 播报）；人面向面（`REGISTRY_UI`，本地 registry UI）以**同源代理**构造、按**功能性**判定、**条件播报**（规则见 `references/machine-standards.md` §四.7）。
+- **prepare↔configure 契约**：准备段失败 [必须] 使其能力单元 FAIL（[禁止] 静默降级），由 `单步失败即停` 阻断其后的 configure；配置段的破坏性动作 [必须] 在其稳定性校验之后（规则见 `references/machine-standards.md` §四.8）。
 - **观测 `observe`（只读）**：以写地点全集为锚采关系图 → 域 / owner / 建议机制 + 可逆性 → 候选（机器域候选 + 非机器域只读清单，带 owner 标签）。
 - **执行 `act`（写）**：结构化（机制, 操作, 目标）经六道护栏落地；破坏性须确认；留痕。
 - 每个动作 [必须] 产出**机器可读结果**；每个写动作 [必须] 留痕（G6）。
@@ -75,9 +78,9 @@ metadata:
 | `scripts/lib/netprep.lib.sh` / `ssh.sh` / `teardown.lib.sh` | DNS 自愈 / ssh 原语 / teardown 原语 |
 | `scripts/observe/observe.sh` | **观测**（只读：关系图 → 域/owner/机制） |
 | `scripts/act/act.sh` | **执行**（机制闭集 + 护栏 + 留痕） |
-| `scripts/checks/check.sh` | **只读**就绪判定（机器层 / 运行时层 / 集群层 / 监控层） |
-| `scripts/provision/provision.sh` + `capabilities.tsv` + `prepare-*` / `configure-*` | 供给 / 修复：能力单元与 payload（含 `configure-logging`） |
-| `tests/` | 地板 / 观测只读 / 供给 DAG 测试 |
+| `scripts/checks/check.sh` | **只读**就绪判定（机器层 / 运行时层 / 集群层 / 监控层 / **人面向面**：`registry-ui` 功能性判定） |
+| `scripts/provision/provision.sh` + `capabilities.tsv` + `prepare-*` / `configure-*` | 供给 / 修复：能力单元与 payload（含 `configure-logging`、人面向面 `configure-registry-ui`） |
+| `tests/` | 地板 / 观测只读 / 供给 DAG / **四闭合守卫**（`registry-ui-surface`）/ **契约守卫**（`prepare-configure-contract`）测试 |
 
 用法：`bash scripts/machine.sh <provision|repair|observe|act> [--machine <名>] [--yes] [--json]`
 

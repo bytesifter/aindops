@@ -5,6 +5,7 @@
 ensure-network||netprep
 ensure-artifacts|ensure-network|prepare-runtime prepare-k8s prepare-helm prepare-buildkit prepare-monitor
 ensure-runtime|ensure-network|configure-runtime
+ensure-registry-ui|ensure-runtime|configure-registry-ui
 ensure-k8s|ensure-runtime|configure-k8s
 ensure-logging|ensure-runtime|configure-logging
 ensure-helm|ensure-runtime|configure-helm

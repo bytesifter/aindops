@@ -33,8 +33,8 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     if [ -s "${dest}" ]; then log "已缓存 ${name}，跳过下载"; continue; fi
     if bl_satisfied "${name}"; then log "${name} 机器已具备，免下载"; continue; fi
     log "下载 ${name} ${ver} ..."
-    am_dl "${u}" "${dest}" && chmod +x "${dest}" \
-        || log "[prepare-k8s] 警告：${name} 下载失败（机器已具备则可忽略；configure 段兜底校验）"
+    am_dl "${u}" "${dest}" || die "prepare-k8s：${name} 下载失败（configure 段硬依赖缓存；[禁止] 静默降级）"
+    chmod +x "${dest}"
 done
 
 # 本地 kubeadm（缓存优先，其次系统）用于导出镜像清单
@@ -65,21 +65,21 @@ for img in $("${KUBEADM}" config images list --kubernetes-version "${K8S_VERSION
     seed_one "${img}" "${base}"
 done
 
-# ---- seed 组件镜像（KSM 属监控段，跳过） ----
+# ---- seed 组件镜像（KSM 属监控段；registry UI 属运行时人面向面 —— 均由各自 prepare 段落库）----
 for line in "${DEPLOY_IMAGES[@]}"; do
     IFS='|' read -r src target <<< "${line}"
-    case "${src}" in *kube-state-metrics*) continue ;; esac
+    case "${src}" in *kube-state-metrics*) continue ;; *joxit/docker-registry-ui*) continue ;; esac
     seed_one "${src}" "${target}"
 done
 
-# ---- 缓存组件 manifest（configure-k8s 零下载读取；缺则由 configure 段明确报错） ----
+# ---- 缓存组件 manifest（configure-k8s 零下载读取；缺则本段即 die，[禁止] 留给 configure） ----
 mkdir -p "${CACHE_DIR}/manifests"
 [ -s "${CACHE_DIR}/manifests/calico.yaml" ] || \
-    am_dl "${GH_MIRROR}/https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests/calico.yaml" "${CACHE_DIR}/manifests/calico.yaml" || log "[prepare-k8s] 警告：calico manifest 未缓存"
+    am_dl "${GH_MIRROR}/https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests/calico.yaml" "${CACHE_DIR}/manifests/calico.yaml" || die "prepare-k8s：calico manifest 未缓存（configure 段零下载读取；[禁止] 静默降级）"
 [ -s "${CACHE_DIR}/manifests/ingress-nginx.yaml" ] || \
-    am_dl "${GH_MIRROR}/https://raw.githubusercontent.com/kubernetes/ingress-nginx/${INGRESS_VERSION}/deploy/static/provider/baremetal/deploy.yaml" "${CACHE_DIR}/manifests/ingress-nginx.yaml" || log "[prepare-k8s] 警告：ingress-nginx manifest 未缓存"
+    am_dl "${GH_MIRROR}/https://raw.githubusercontent.com/kubernetes/ingress-nginx/${INGRESS_VERSION}/deploy/static/provider/baremetal/deploy.yaml" "${CACHE_DIR}/manifests/ingress-nginx.yaml" || die "prepare-k8s：ingress-nginx manifest 未缓存（configure 段零下载读取；[禁止] 静默降级）"
 [ -s "${CACHE_DIR}/manifests/local-path-storage.yaml" ] || \
-    am_dl "${GH_MIRROR}/https://raw.githubusercontent.com/rancher/local-path-provisioner/${LPP_VERSION}/deploy/local-path-storage.yaml" "${CACHE_DIR}/manifests/local-path-storage.yaml" || log "[prepare-k8s] 警告：local-path manifest 未缓存"
+    am_dl "${GH_MIRROR}/https://raw.githubusercontent.com/rancher/local-path-provisioner/${LPP_VERSION}/deploy/local-path-storage.yaml" "${CACHE_DIR}/manifests/local-path-storage.yaml" || die "prepare-k8s：local-path manifest 未缓存（configure 段零下载读取；[禁止] 静默降级）"
 log "[prepare-k8s] 组件 manifest：$(ls "${CACHE_DIR}/manifests" 2>/dev/null | wc -l) 个在缓存"
 
 # ---- 验证 ----

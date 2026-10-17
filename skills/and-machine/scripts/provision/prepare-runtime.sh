@@ -13,6 +13,7 @@ NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
 ARCH="${ARCH:-amd64}"
 REGISTRY_IMAGE="${REGISTRY_IMAGE:-registry:2}"
+REGISTRY_UI="${REGISTRY_UI:-on}"
 REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
 DOCKER_MIRROR="${DOCKER_MIRROR:-https://docker.m.daocloud.io}"
 CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
@@ -45,7 +46,7 @@ for line in "${BIN_ARTIFACTS[@]}"; do
         continue
     fi
     log "下载 ${name} ${ver} ..."
-    am_dl "${u}" "${dest}" || log "[prepare-runtime] 警告：${name} 下载失败（机器已具备则可忽略；configure 段兜底校验）"
+    am_dl "${u}" "${dest}" || die "prepare-runtime：${name} 下载失败（configure 段硬依赖缓存；[禁止] 静默降级）"
 done
 [ "${found}" = "1" ] || die "BIN_ARTIFACTS 无运行时条目"
 
@@ -108,6 +109,26 @@ if ! _reg_up; then
     log "registry 载体就绪"
 else
     log "registry 载体就绪（已存在）"
+fi
+
+# ---- UI 镜像本地化（声明 REGISTRY_UI=on）----
+# 与运行期镜像同源：本地名 = <REGISTRY>/<规范路径>，运行期 [禁止] 现拉公网（machine-standards §4.5）。
+if [ "${REGISTRY_UI}" != "on" ]; then
+    log "[prepare-runtime] REGISTRY_UI=off，跳过 UI 镜像本地化"
+elif ui_entry="$(am_registry_ui_entry)"; then
+    ui_src="${ui_entry%%|*}"; ui_tgt="${ui_entry#*|}"; ui_repo="${ui_tgt%:*}"; ui_tag="${ui_tgt##*:}"
+    if curl -fsS -m 3 "http://127.0.0.1:5000/v2/${ui_repo}/tags/list" 2>/dev/null | grep -q "${ui_tag}"; then
+        log "[prepare-runtime] UI 镜像已本地化（${ui_tgt}），跳过"
+    else
+        log "[prepare-runtime] 本地化 UI 镜像：${ui_src} -> ${REGISTRY}/${ui_tgt}"
+        nerdctl pull "${ui_src}" \
+            || die "UI 镜像拉取失败：${ui_src}（[禁止] 静默跳过；该机不可得请声明 REGISTRY_UI=off）"
+        nerdctl tag "${ui_src}" "${REGISTRY}/${ui_tgt}"
+        nerdctl push "${REGISTRY}/${ui_tgt}" \
+            || die "UI 镜像推送本地 registry 失败：${REGISTRY}/${ui_tgt}"
+    fi
+else
+    die "REGISTRY_UI=${REGISTRY_UI} 但基线清单未声明 registry UI 镜像（am_registry_ui_entry 无条目）"
 fi
 
 # ---- 验证 ----
