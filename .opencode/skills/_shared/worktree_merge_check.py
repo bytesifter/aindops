@@ -8,6 +8,9 @@
 
 判定口径（与 `and-feature-admit/references/integration-standards.md` §三 G3 一致）：
   - change 任务完整性（`task_completeness`）：**只报数，不据此阻断**（未完成任务交人判，见 change compound-verdict-gates）
+  - change 任务完整性**三态**（`completeness_verdict`，供 `and-feature-qualify` 前置门禁）：
+    `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
+    `incomplete > 0` -> `incomplete`；否则 `complete`。`task_completeness` 报数字段保持不变。
   - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
   - 档位 2（含代码实现任务）：
       - 测试计划缺失 -> 视为声明全部三层需要，缺失即阻断（D3 从严）
@@ -132,6 +135,31 @@ def task_completeness(change_dir):
     return {"total": total, "done": done, "incomplete": total - done}
 
 
+def completeness_verdict(change_dir):
+    """change 完整性三态判定（供 `and-feature-qualify` 前置门禁消费）。
+
+    在 `task_completeness` 的报数之上补 `verdict` / `reason`（**增量字段**，报数不变）：
+      - `total == 0`（tasks.md 缺失或为空）-> `undecidable`：任务数不可信，
+        [禁止] 表达为 complete（否则「零集恒真」会静默绕过门禁）；
+      - `incomplete > 0` -> `incomplete`（列出未完成，交人判）；
+      - 否则 -> `complete`。
+    """
+    tc = task_completeness(change_dir)
+    if tc["total"] <= 0:
+        return {
+            **tc,
+            "verdict": "undecidable",
+            "reason": "tasks.md 缺失或为空，任务数不可信（total 0）",
+        }
+    if tc["incomplete"] > 0:
+        return {
+            **tc,
+            "verdict": "incomplete",
+            "reason": f"存在未完成任务（{tc['incomplete']}/{tc['total']}）",
+        }
+    return {**tc, "verdict": "complete", "reason": "全部任务完成"}
+
+
 def judge(dirpath, feature, has_code_tasks, change_dir=None):
     """门禁判定：change 任务完整性（档位 1）+ G3 测试完整性（档位 2）。
 
@@ -226,13 +254,13 @@ def main():
     ap.add_argument("--changes-dir", default="openspec/changes",
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
-                    help="只输出 change 任务完整性判定（供 and-feature-qualify 前置门禁消费）")
+                    help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
     a = ap.parse_args()
 
     dirpath = Path(a.dir)
     change_dir = dirpath / a.changes_dir / a.change
     if a.completeness_only:
-        print(json.dumps(task_completeness(change_dir), ensure_ascii=False, indent=2))
+        print(json.dumps(completeness_verdict(change_dir), ensure_ascii=False, indent=2))
         return 0
     result = judge(a.dir, a.change, has_code_tasks(change_dir), change_dir=change_dir)
     print(json.dumps(result, ensure_ascii=False, indent=2))

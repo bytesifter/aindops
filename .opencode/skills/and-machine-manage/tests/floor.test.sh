@@ -24,6 +24,8 @@ starts() { case "$3" in "$2"*) return 0 ;; *) return 1 ;; esac; }
 FL_PROTECTED=("/var/lib/buildkit" "/var/lib/containerd" "/var/log/journal")
 FL_RETIRE_ONLY=("/root/.andops/repos/")
 export AM_MACHINE="101"
+# 落点输入（新契约：由机器面声明、经 payload 注入；本测试模拟注入后的状态）
+export ANDOPS_HOME="/root/.andops" LOCAL_PATH_DIR="/opt/local-path-provisioner" CACHE_DIR="/var/cache/andops-prep"
 
 echo "G5 入口"
 t "未选定机器 -> 拒" "DENY|G5|入口不符（未选定机器/非 and-machine-manage 入口）" \
@@ -53,6 +55,22 @@ t "base clone + decommission -> 过 G1(authorized)" "NEED_CONFIRM|G4|破坏性�
 echo "G6 留痕"
 t "记录字段齐备 -> 通过" "0" "$( fl_record_ok obj machine reversible fs rm /x why ok; echo $? )"
 t "记录缺字段 -> 失败" "1" "$( fl_record_ok obj machine '' fs rm /x why ok; echo $? )"
+
+echo "D3 落点输入缺失 -> fail-safe（判据不可得，保守拒绝；[禁止]回落内置默认）"
+t "LOCAL_PATH_DIR 缺失 -> 拒" "DENY|G1|未归类（保守拒绝，[禁止]臆断）" \
+    "$( unset LOCAL_PATH_DIR; fl_guard fs rm /opt/local-path-provisioner/pvc-abc )"
+t "CACHE_DIR 缺失 -> 拒" "DENY|G1|未归类（保守拒绝，[禁止]臆断）" \
+    "$( unset CACHE_DIR; fl_guard fs rm /var/cache/andops-prep/foo )"
+t "ANDOPS_HOME 缺失 -> 拒" "DENY|G1|未归类（保守拒绝，[禁止]臆断）" \
+    "$( unset ANDOPS_HOME; fl_guard fs rm /root/.andops/worktrees/p/br )"
+
+echo "D3 落点按声明归类（内置默认不再兜底）"
+t "LOCAL_PATH_DIR 声明 -> 应用域" "DENY|G1|应用域对象（归入口），机器域禁触碰" \
+    "$( LOCAL_PATH_DIR=/data/local-path fl_guard fs rm /data/local-path/pvc-abc )"
+t "声明改后，内置默认路径不再算应用域 -> 拒" "DENY|G1|未归类（保守拒绝，[禁止]臆断）" \
+    "$( LOCAL_PATH_DIR=/data/local-path fl_guard fs rm /opt/local-path-provisioner/pvc-abc )"
+t "CACHE_DIR 声明 -> 机器域" "ALLOW" \
+    "$( CACHE_DIR=/data/cache fl_guard runtime prune /data/cache/foo )"
 
 echo
 printf 'floor.test: pass=%d fail=%d\n' "$pass" "$fail"

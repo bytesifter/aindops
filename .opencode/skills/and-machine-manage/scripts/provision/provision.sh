@@ -97,10 +97,8 @@ am_ssh_is_root || am_die "目标机需 root：$(am_ssh_target)"
 
 HAS_SECRETS=0
 [ -f "${AM_ROOT}/.opencode/machines/${AM_MACHINE}.secrets.env.age" ] && HAS_SECRETS=1
-AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' ARCH='${ARCH:-amd64}' \
-CACHE_DIR='${CACHE_DIR}' REGISTRY_DATA_DIR='${REGISTRY_DATA_DIR}' CONTAINERD_ENDPOINT='${CONTAINERD_ENDPOINT}' \
-K8S_VERSION='${K8S_VERSION:-}' HELM_VERSION='${HELM_VERSION:-}' MONITOR='${MONITOR:-on}' \
-PROXY_ENABLE='${PROXY_ENABLE:-off}' PROXY='${PROXY:-}' DNS_SERVERS='${DNS_SERVERS:-}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS:-0}'"
+AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS:-0}' \
+$(am_machine_env_prefix)"
 
 am_step() { # $1=名称  $2=payload 路径
     if [ ! -f "$2" ]; then

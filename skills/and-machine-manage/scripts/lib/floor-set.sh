@@ -35,9 +35,10 @@ fl_protected_systemd() {
 }
 
 # ---- 组件独占数据：由 and-machine-manage 供给的组件落点（声明面推导）----
+# 落点键由机器面声明（缺则【不列入】，该子树归入未归类 → 保守拒绝）
 fl_protected_declared() {
+    [ -n "${REGISTRY_DATA_DIR:-}" ] && printf '%s\n' "${REGISTRY_DATA_DIR}"
     printf '%s\n' \
-        "${REGISTRY_DATA_DIR:-/srv/registry}" \
         /var/lib/containerd \
         /var/lib/buildkit \
         /var/lib/etcd \
@@ -55,7 +56,8 @@ fl_build_protected_set() {
         FL_PROTECTED+=("${line}")
     done < <( { fl_protected_systemd; fl_protected_declared; } | sort -u )
 
-    FL_RETIRE_ONLY=("${ANDOPS_HOME:-/root/.andops}/repos/")
+    FL_RETIRE_ONLY=()
+    [ -n "${ANDOPS_HOME:-}" ] && FL_RETIRE_ONLY=("${ANDOPS_HOME}/repos/")
 }
 
 # ---- 运行时事实：活 ns（应用/系统之外的命名空间视为可能有主）----

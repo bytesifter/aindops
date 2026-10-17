@@ -1,15 +1,80 @@
 #!/usr/bin/env python3
 """worktree_branch_changes.py 单元测试（pytest）。
 
-覆盖：命名匹配 ∪ diff 派生、archive 排除、非 feature 分支返回空。
+覆盖「worktree 携带的 changes」识别口径与三态结论：
+  - 游离态 + 未跟踪 change 目录 -> 命中（原缺陷：命名 ∪ diff 皆空 -> []）
+  - `archive/` 排除；无 `.openspec.yaml` 目录不命中
+  - 基线带来的**干净** change 不计入（避免把 master 滞留的未完成 change 误判为本 worktree 携带）
+  - verdict：空集 -> undecidable；total 0 -> undecidable；未完成 -> incomplete；全完成 -> complete
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import worktree_branch_changes as wbc  # noqa: E402
+
+
+def _git(repo, *args):
+    subprocess.run(
+        ["git", "-C", str(repo), *args],
+        check=True, capture_output=True, text=True, encoding="utf-8",
+    )
+
+
+def _init_repo(root):
+    _git(root, "init", "-q")
+    _git(root, "config", "user.email", "t@example.com")
+    _git(root, "config", "user.name", "t")
+    (root / "README.md").write_text("x", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "init")
+
+
+def _mk_change(root, name, tracked=False, with_yaml=True):
+    d = root / "openspec" / "changes" / name
+    d.mkdir(parents=True, exist_ok=True)
+    if with_yaml:
+        (d / ".openspec.yaml").write_text("schema: spec-driven\n", encoding="utf-8")
+    (d / "tasks.md").write_text("- [ ] 1.1 实现\n", encoding="utf-8")
+    if tracked:
+        _git(root, "add", "-A")
+        _git(root, "commit", "-q", "-m", f"add {name}")
+    return d
+
+
+def test_untracked_change_hit_in_detached_worktree(tmp_path):
+    """游离态 + 未跟踪 change 目录 -> 命中（原缺陷：返回空集）。"""
+    _init_repo(tmp_path)
+    _git(tmp_path, "checkout", "-q", "--detach", "HEAD")
+    _mk_change(tmp_path, "foo", tracked=False)
+
+    assert wbc.branch_name(str(tmp_path)) == ""          # 游离态
+    assert wbc.diff_changes(str(tmp_path), "HEAD") == set()
+    assert wbc.worktree_changes(tmp_path) == {"foo"}     # 工作树来源命中
+
+
+def test_archive_excluded(tmp_path):
+    """`archive/` 目录不命中。"""
+    _init_repo(tmp_path)
+    _mk_change(tmp_path, "archive/2026-01-01-old", tracked=False)
+    assert wbc.worktree_changes(tmp_path) == set()
+
+
+def test_dir_without_openspec_yaml_not_hit(tmp_path):
+    """无 `.openspec.yaml` 的目录不命中（避免误命中同名普通目录）。"""
+    _init_repo(tmp_path)
+    _mk_change(tmp_path, "bar", tracked=False, with_yaml=False)
+    assert wbc.worktree_changes(tmp_path) == set()
+
+
+def test_clean_tracked_change_not_counted(tmp_path):
+    """基线带来且干净的 change 不计入（不把 master 滞留 change 误判为本 worktree 携带）。"""
+    _init_repo(tmp_path)
+    _mk_change(tmp_path, "inherited", tracked=True)   # 已提交、工作区干净
+    assert wbc.worktree_changes(tmp_path) == set()
 
 
 def test_diff_changes_parses_and_excludes_archive(monkeypatch):
@@ -27,32 +92,83 @@ def test_diff_changes_parses_and_excludes_archive(monkeypatch):
     assert wbc.diff_changes("D:/wt", "master") == {"foo", "bar"}
 
 
+def test_collect_non_feature_no_diff_is_undecidable(monkeypatch):
+    """非 feature 分支且无 diff / 无工作树改动 -> 空集 -> undecidable（非「全部 complete」）。"""
+    monkeypatch.setattr(wbc, "branch_name", lambda d: "master")
+    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
+    monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
+    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {})
+    r = wbc.collect("D:/wt", "master")
+    assert r["changes"] == []
+    assert r["verdict"] == "undecidable"
+
+
+def test_collect_unknown_status_is_undecidable(monkeypatch):
+    """change 不在 openspec list 中 -> status unknown -> undecidable。"""
+    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/z")
+    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
+    monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
+    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {})
+    r = wbc.collect("D:/wt", "master")
+    assert r["changes"] == [{
+        "change": "z", "status": "unknown",
+        "total": 0, "done": 0, "incomplete": 0, "source": "branch",
+    }]
+    assert r["verdict"] == "undecidable"
+
+
 def test_named_change():
-    assert wbc.named_change("feature/foo") == "foo"
+    """命名匹配：仅 `feature/<change>` 取值。"""
+    assert wbc.named_change("feature/add-dark-mode") == "add-dark-mode"
     assert wbc.named_change("master") is None
     assert wbc.named_change("") is None
 
 
-def test_collect_union_named_and_diff(monkeypatch):
-    """命名匹配 feature/x ∪ diff 命中 y -> {x, y}，附状态。"""
-    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/x")
-    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: {"y"})
-    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {"x": "complete", "y": "in-progress"})
-    r = wbc.collect("D:/wt", "master")
-    assert r == [{"change": "x", "status": "complete"}, {"change": "y", "status": "in-progress"}]
+def test_verdict_empty_is_undecidable():
+    """空集 -> undecidable（[禁止] 以空集表达「全部 complete」）。"""
+    v, reason = wbc.verdict_of([])
+    assert v == "undecidable"
+    assert "空集" in reason
 
 
-def test_collect_non_feature_no_diff(monkeypatch):
-    """非 feature 分支且无 diff -> 空。"""
-    monkeypatch.setattr(wbc, "branch_name", lambda d: "master")
-    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
-    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {})
-    assert wbc.collect("D:/wt", "master") == []
+def test_verdict_zero_total_is_undecidable():
+    """tasks.md 缺失（total 0）-> undecidable，而非 complete。"""
+    v, _ = wbc.verdict_of([
+        {"change": "c", "status": "complete", "total": 0, "done": 0, "incomplete": 0},
+    ])
+    assert v == "undecidable"
 
 
-def test_collect_unknown_status(monkeypatch):
-    """change 不在 openspec list 中 -> status unknown。"""
-    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/z")
-    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
-    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {})
-    assert wbc.collect("D:/wt", "master") == [{"change": "z", "status": "unknown"}]
+def test_verdict_incomplete_and_complete():
+    """未完成 -> incomplete；全完成 -> complete。"""
+    v, _ = wbc.verdict_of([
+        {"change": "a", "status": "in-progress", "total": 3, "done": 1, "incomplete": 2},
+    ])
+    assert v == "incomplete"
+    v, _ = wbc.verdict_of([
+        {"change": "a", "status": "complete", "total": 3, "done": 3, "incomplete": 0},
+        {"change": "b", "status": "complete", "total": 1, "done": 1, "incomplete": 0},
+    ])
+    assert v == "complete"
+
+
+def test_collect_merges_sources(tmp_path, monkeypatch):
+    """collect 合并命名 / diff / 工作树三来源并附 verdict。"""
+    _init_repo(tmp_path)
+    _git(tmp_path, "checkout", "-q", "-b", "feature/named")
+    _mk_change(tmp_path, "named", tracked=True)       # 命名 + diff 来源
+    _mk_change(tmp_path, "loose", tracked=False)      # 工作树来源（未跟踪）
+
+    monkeypatch.setattr(
+        wbc, "change_statuses",
+        lambda d, b="openspec": {
+            "named": {"status": "complete", "total": 2, "done": 2},
+            "loose": {"status": "in-progress", "total": 4, "done": 1},
+        },
+    )
+    r = wbc.collect(str(tmp_path), base="HEAD")
+    got = {c["change"]: c for c in r["changes"]}
+    assert set(got) == {"named", "loose"}
+    assert got["named"]["incomplete"] == 0
+    assert got["loose"]["incomplete"] == 3
+    assert r["verdict"] == "incomplete"

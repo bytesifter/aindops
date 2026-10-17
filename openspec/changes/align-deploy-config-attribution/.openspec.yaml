@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-17
+skip_specs: true
+goal: 部署契约的声明面与配置归属自洽：消除 §四/§九/§10.1 的互斥归属，补 deploy/project.yaml 档与个人项判别线，§10.1 收敛为指针

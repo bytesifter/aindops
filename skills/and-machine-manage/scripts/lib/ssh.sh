@@ -13,7 +13,7 @@
 
 AM_SSH_OPTS="${AM_SSH_OPTS:--o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10}"
 
-am_ssh_target() { printf '%s@%s' "${SSH_USER:-root}" "${HOST:?HOST 未设置}"; }
+am_ssh_target() { printf '%s@%s' "${SSH_USER:?缺 SSH_USER：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" "${HOST:?HOST 未设置}"; }
 
 # 剥 CR：目标机为 Linux，本地 CRLF 检出送过去会污染脚本/命令
 am_strip_cr() { tr -d '\r'; }

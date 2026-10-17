@@ -2,7 +2,7 @@
 # ================================================================
 # @component: and-machine-manage/provision/configure-runtime
 # @desc:      配置·运行时：从制品缓存安装 containerd/nerdctl/crictl/runc/cni + age；
-#             建本地 registry:2（host 网络，容器自启）+ 可选 UI；containerd certs.d
+#             建本地 registry（host 网络，容器自启）+ 可选 UI；containerd certs.d
 #             （本地 registry insecure + docker.io 加速）；宿主基线
 #             自愈（/etc/hosts 回环 + 清理旧版遗留 registry 单元）——init 型幂等。
 #             目标侧 payload：由 provision/repair 经 am_pipe_payload 注入（前置 baseline.env + teardown.lib.sh）。
@@ -12,20 +12,20 @@ set -euo pipefail
 
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
-REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
-REGISTRY_PORT="${REGISTRY_PORT:-5000}"
-REGISTRY_UI_PORT="${REGISTRY_UI_PORT:-5001}"
-REGISTRY_IMAGE="${REGISTRY_IMAGE:-registry:2}"
-REGISTRY_UI_IMAGE="${REGISTRY_UI_IMAGE:-joxit/docker-registry-ui:latest}"
-REGISTRY_TITLE="${REGISTRY_TITLE:-andops registry}"
-DOCKER_MIRROR="${DOCKER_MIRROR:-https://docker.m.daocloud.io}"
-K8S_VERSION="${K8S_VERSION:-v1.37.0}"
-POD_SUBNET="${POD_SUBNET:-192.168.57.0/24}"
-SERVICE_CIDR="${SERVICE_CIDR:-192.168.58.0/24}"
-CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
-DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:-/root/.ssh/id_rsa}"
+REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:?缺 REGISTRY_DATA_DIR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+REGISTRY_PORT="${REGISTRY_PORT:?缺 REGISTRY_PORT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+REGISTRY_UI_PORT="${REGISTRY_UI_PORT:?缺 REGISTRY_UI_PORT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+REGISTRY_IMAGE="${REGISTRY_IMAGE:?缺 REGISTRY_IMAGE：见 norms/agents-defaults.yaml 的 machine.registry_image（由调用方注入）}"
+REGISTRY_UI_IMAGE="${REGISTRY_UI_IMAGE:?缺 REGISTRY_UI_IMAGE：见 norms/agents-defaults.yaml 的 machine.registry_ui_image（由调用方注入）}"
+REGISTRY_TITLE="${REGISTRY_TITLE:?缺 REGISTRY_TITLE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+DOCKER_MIRROR="${DOCKER_MIRROR:?缺 DOCKER_MIRROR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+K8S_VERSION="${K8S_VERSION:?缺 K8S_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.k8s（由调用方注入）}"
+POD_SUBNET="${POD_SUBNET:?缺 POD_SUBNET：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+SERVICE_CIDR="${SERVICE_CIDR:?缺 SERVICE_CIDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:?缺 DEPLOY_KEY_PATH：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 HAS_SECRETS="${HAS_SECRETS:-0}"
-[ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
+[ "${PROXY_ENABLE:?缺 PROXY_ENABLE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ] || PROXY=""
 NO_PROXY_LIST="127.0.0.1,localhost,${NODE_IP},${SERVICE_CIDR},${POD_SUBNET}"
 
 case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
@@ -208,7 +208,7 @@ sock="${CONTAINERD_ENDPOINT#unix://}"
 for _ in $(seq 1 30); do [ -S "${sock}" ] && break; sleep 1; done
 [ -S "${sock}" ] || die "containerd socket 未就绪（${sock}）"
 
-# ---- registry:2（host 网络；UI 尽力而为）；带等待循环 + 显式报错 ----
+# ---- 本地 registry（host 网络；UI 尽力而为）；带等待循环 + 显式报错 ----
 log "[configure-runtime] 启动本地 registry ${REGISTRY} ..."
 _reg_up() { curl -fsS -m 3 "http://127.0.0.1:${REGISTRY_PORT}/v2/" >/dev/null 2>&1; }
 nerdctl rm -f registry registry-ui registry-prep 2>/dev/null || true

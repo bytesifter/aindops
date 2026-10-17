@@ -25,7 +25,7 @@ mt_stop_monitor() {
 mt_reset_k8s() {
     if command -v kubeadm >/dev/null 2>&1; then
         mt_log "kubeadm reset 清理集群 ..."
-        kubeadm reset -f --cri-socket "${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}" 2>/dev/null || true
+        kubeadm reset -f --cri-socket "${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" 2>/dev/null || true
         rm -rf /root/.kube /etc/kubernetes /var/lib/kubelet /var/lib/etcd
     fi
 }

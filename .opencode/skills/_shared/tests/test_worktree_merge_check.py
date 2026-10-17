@@ -201,3 +201,39 @@ def test_task_completeness_missing_file():
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         assert worktree_merge_check.task_completeness(Path(td)) == {"total": 0, "done": 0, "incomplete": 0}
+
+
+def test_completeness_verdict_missing_tasks_undecidable():
+    """tasks.md 缺失（total 0）-> verdict undecidable，而非 complete（零集恒真短路）。"""
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        change_dir = Path(td) / "openspec" / "changes" / "c1"
+        change_dir.mkdir(parents=True)
+        r = worktree_merge_check.completeness_verdict(change_dir)
+        assert r["verdict"] == "undecidable"
+        assert r["total"] == 0
+        assert "total 0" in r["reason"]
+
+
+def test_completeness_verdict_incomplete():
+    """存在未完成任务 -> verdict incomplete，且报数不变。"""
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        change_dir = Path(td) / "openspec" / "changes" / "c1"
+        change_dir.mkdir(parents=True)
+        (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
+        r = worktree_merge_check.completeness_verdict(change_dir)
+        assert r["verdict"] == "incomplete"
+        assert (r["total"], r["done"], r["incomplete"]) == (2, 1, 1)
+
+
+def test_completeness_verdict_complete():
+    """全部任务勾完 -> verdict complete。"""
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        change_dir = Path(td) / "openspec" / "changes" / "c1"
+        change_dir.mkdir(parents=True)
+        (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [x] 1.2 实现更多\n", encoding="utf-8")
+        r = worktree_merge_check.completeness_verdict(change_dir)
+        assert r["verdict"] == "complete"
+        assert r["incomplete"] == 0

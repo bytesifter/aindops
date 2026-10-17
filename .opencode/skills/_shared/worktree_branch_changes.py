@@ -1,17 +1,40 @@
 #!/usr/bin/env python3
-"""worktree_branch_changes —— 分支携带的 changes 判定（共享权威，纯标准库）
+"""worktree_branch_changes —— worktree 携带的 changes 判定（共享权威，纯标准库）
 
-输出某个 worktree/分支**携带哪些 openspec change**：
+输出某个 worktree **实际携带哪些 openspec change**，并给出三态结论：
+
+识别来源（合并去重）：
   - **命名匹配**：分支名 `feature/<change>` -> `<change>`
-  - **diff 派生**：分支相对 `--base` 的 diff 命中的 `openspec/changes/<name>/`（排除 `archive/`）
-合并去重后，附各 change 当前状态（`openspec list --json`）。
+  - **diff 派生**：分支相对 `--base` 的三点 diff（`base...HEAD`）命中的
+    `openspec/changes/<name>/`（排除 `archive/`）
+  - **工作树未提交 / 未跟踪**：`git status --porcelain` 命中、且目录实有并含
+    `.openspec.yaml` 的 `openspec/changes/<name>/`（排除 `archive/`）——覆盖
+    「游离态（无分支名）+ change 目录未跟踪」这一状态：此时命名匹配与 diff 皆空，
+    唯有工作树改动可见。
 
-供 `and-feature-qualify` 前置门禁消费（判定「分支携带的 changes 是否全部 complete」），
-与 `worktree_inventory.py` 的关联口径一致（命名匹配 ∪ diff 派生）。
+  只认「本 worktree 引入或改动」的 change：相对基线已存在且未被触碰的 change 不算
+  携带（那是基线带来的），否则会把基线（master）上滞留的未完成 change 误判为本
+  worktree 携带，令门禁对所有新 worktree 恒判未完成。
+
+结论三态（`verdict`）：
+  - `complete`    实有 changes 非空，且全部 `done == total`（`total > 0`）；
+  - `incomplete`  存在未完成 change（`incomplete > 0`）；
+  - `undecidable` 无法确定——空集，或某 change 任务数不可信 / 不可得
+                  （如 `tasks.md` 缺失，`total == 0`）。
+
+[必须] `incomplete` 与 `undecidable` 均**不得放行**（交人判）；[禁止] 以空集表达
+「全部 complete」（空集的「全部」恒真，会静默绕过完整性门禁）。
+
+与 `worktree_inventory.py` 的分工（口径**有意不同**）：
+  - inventory 的 `branch_touched_changes` 用「命名 ∪ 三点 diff」，语义是「某**分支**
+    触及过哪些 change」，用于治理盘点（分支↔change 关联）。
+  - 本模块用「命名 ∪ diff ∪ **工作树未提交 / 未跟踪**」，语义是「这个 **worktree 现在**
+    携带什么」，供 `and-feature-qualify` 前置门禁消费。故本模块**不**声称与 inventory 口径一致。
 
 用法:
     python worktree_branch_changes.py --dir <worktree> [--base master] [--openspec openspec]
-输出: JSON —— [{change, status}]
+
+输出: JSON —— { verdict, reason, changes: [{change, status, total, done, incomplete, source}] }
 """
 
 import argparse
@@ -19,6 +42,10 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
+
+
+CHANGES_REL = "openspec/changes"
 
 
 def git(dirpath, *args):
@@ -47,12 +74,44 @@ def named_change(branch):
 
 
 def diff_changes(dirpath, base):
-    """分支相对 `--base` 的 diff 命中 `openspec/changes/<name>/` 的集合（排除 `archive/`）。"""
+    """分支相对 `--base` 的三点 diff 命中的 `openspec/changes/<name>/`（排除 `archive/`）。"""
     code, out, _ = git(dirpath, "diff", "--name-only", f"{base}...HEAD")
+    if code != 0:
+        return set()
+    return _names_from_paths(out.splitlines())
+
+
+def worktree_changes(dirpath, changes_rel=CHANGES_REL):
+    """工作树**未提交 / 未跟踪**的 change 目录（含 `.openspec.yaml`，排除 `archive/`）。
+
+    用 `git status --porcelain` 取「本 worktree 引入或改动」的路径；相对基线已存在且
+    未被触碰的 change 不算携带（那是基线带来的）。再以目录实有 + `.openspec.yaml`
+    现状校验，兼作删除态（`D`）过滤。
+    """
+    code, out, _ = git(
+        dirpath, "status", "--porcelain", "--untracked-files=all", "--", changes_rel,
+    )
     if code != 0:
         return set()
     names = set()
     for line in out.splitlines():
+        if len(line) < 4:
+            continue
+        status = line[:2]
+        if "D" in status:
+            continue
+        path = line[3:].strip().strip('"')
+        names |= _names_from_paths([path])
+    return {
+        n for n in names
+        if (Path(dirpath) / changes_rel / n / ".openspec.yaml").is_file()
+    }
+
+
+def _names_from_paths(lines):
+    """从 git 输出路径行提取 `openspec/changes/<name>/` 的 `<name>`（排除 `archive/`）。"""
+    names = set()
+    for line in lines:
         m = re.match(r"openspec/changes/([^/]+)/", line.strip().replace("\\", "/"))
         if m:
             seg = m.group(1)
@@ -62,7 +121,7 @@ def diff_changes(dirpath, base):
 
 
 def change_statuses(dirpath, openspec_bin="openspec"):
-    """worktree 内 `openspec list --json` 的 name -> status（失败返回空）。"""
+    """worktree 内 `openspec list --json` 的 name -> {status, total, done}（失败返回空）。"""
     try:
         p = subprocess.run(
             [openspec_bin, "list", "--json"],
@@ -74,22 +133,88 @@ def change_statuses(dirpath, openspec_bin="openspec"):
         return {}
     if isinstance(data, dict):
         data = data.get("changes", [])
-    return {c.get("name", ""): c.get("status", "") for c in data if c.get("name")}
+    out = {}
+    for c in data:
+        nm = c.get("name", "")
+        if not nm:
+            continue
+        try:
+            total = int(c.get("totalTasks") or 0)
+            done = int(c.get("completedTasks") or 0)
+        except (TypeError, ValueError):
+            total = done = 0
+        out[nm] = {"status": c.get("status", ""), "total": total, "done": done}
+    return out
+
+
+def verdict_of(changes):
+    """由 changes 报数推出三态结论 -> (verdict, reason)。"""
+    if not changes:
+        return (
+            "undecidable",
+            "空集：无法解析出该 worktree 携带的 changes"
+            "（无分支名、无 diff 命中、工作树亦无未提交 / 未跟踪 change 目录）",
+        )
+    untrusted = [c["change"] for c in changes if c["total"] <= 0]
+    if untrusted:
+        return (
+            "undecidable",
+            "任务数不可信（tasks.md 缺失或为空，total 0）：" + "、".join(untrusted),
+        )
+    unknown = [c["change"] for c in changes if c["status"] == "unknown"]
+    if unknown:
+        return (
+            "undecidable",
+            "change 未在 openspec 登记或状态不可得：" + "、".join(unknown),
+        )
+    incomplete = [c["change"] for c in changes if c["incomplete"] > 0]
+    if incomplete:
+        return "incomplete", "存在未完成 change：" + "、".join(incomplete)
+    return "complete", "全部 change 已完成"
 
 
 def collect(dirpath, base="master", openspec_bin="openspec"):
-    """分支携带的 changes：命名匹配 ∪ diff 派生，附状态，按名排序。"""
+    """worktree 携带的 changes（命名 ∪ diff ∪ 工作树未提交/未跟踪）+ 三态结论。"""
+    dirpath = Path(dirpath)
+    sources = {}
     names = set()
-    n = named_change(branch_name(dirpath))
+
+    n = named_change(branch_name(str(dirpath)))
     if n:
         names.add(n)
-    names |= diff_changes(dirpath, base)
+        sources.setdefault(n, "branch")
+    for x in diff_changes(str(dirpath), base):
+        names.add(x)
+        sources.setdefault(x, "diff")
+    for x in worktree_changes(dirpath):
+        names.add(x)
+        sources.setdefault(x, "worktree")
+
     statuses = change_statuses(dirpath, openspec_bin)
-    return [{"change": x, "status": statuses.get(x, "unknown")} for x in sorted(names)]
+
+    changes = []
+    for name in sorted(names):
+        st = statuses.get(name)
+        if st is None:
+            changes.append({
+                "change": name, "status": "unknown",
+                "total": 0, "done": 0, "incomplete": 0,
+                "source": sources.get(name, ""),
+            })
+        else:
+            total, done = st["total"], st["done"]
+            changes.append({
+                "change": name, "status": st["status"],
+                "total": total, "done": done, "incomplete": total - done,
+                "source": sources.get(name, ""),
+            })
+
+    verdict, reason = verdict_of(changes)
+    return {"verdict": verdict, "reason": reason, "changes": changes}
 
 
 def main():
-    ap = argparse.ArgumentParser(description="分支携带的 changes 判定")
+    ap = argparse.ArgumentParser(description="worktree 携带的 changes 判定（三态）")
     ap.add_argument("--dir", required=True, help="worktree 目录")
     ap.add_argument("--base", default="master", help="diff 基线分支（默认 master）")
     ap.add_argument("--openspec", default="openspec", help="openspec 可执行文件")

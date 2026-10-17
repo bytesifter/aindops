@@ -154,3 +154,74 @@ layout:
     │   ├── shared-types/  # TS 共享类型
     │   └── common-utils/  # Java 公共工具
     └── docs/              # 项目文档
+
+# ================================================================
+# machine —— 机器域可迭代默认值（机械基线）
+#
+# 用途：机器域（`.opencode/machines/<machine>.env` 那张面）的**缺省值**的唯一落点。
+#       项目/机器以自身声明面覆盖；本段只提供缺省，[禁止] 在此写项目特有值。
+# 消费者：`and-machine-manage`（口径见 norms/AGENTS-deploy.md §九 与
+#       skills/and-machine-manage/references/machine-standards.md）。
+# 读取：`norms/` 不随安装分发到项目，故由**调用方（AI）读本段后经 env 注入**；
+#       供给脚本不再自带版本默认，缺失即报错（见 change align-machine-domain-value-flow）。
+# 纪律：[禁止] 在本段写**派生式**（值含变量的表达式，如 `${HOST}:5000`）——
+#       派生表达式留在脚本，只有其**字面分量**进本段（如 `registry_port`）。
+# ================================================================
+machine:
+  # ---- 画像（落点 / 端口 / 架构 / 出网事实）----
+  ssh_user: root
+  arch: amd64
+  registry_port: 5000
+  registry_ui_port: 5001
+  cache_dir: /var/cache/andops-prep
+  registry_data_dir: /srv/registry
+  local_path_dir: /opt/local-path-provisioner
+  storage_class: local-path
+  andops_home: /root/.andops
+  containerd_endpoint: unix:///run/containerd/containerd.sock
+  buildkitd_addr: unix:///run/buildkit/buildkitd.sock
+  deploy_key_path: /root/.ssh/id_rsa
+  monitor_ns: monitoring
+  grafana_datasource_url: http://127.0.0.1:9090
+  grafana_dashboards_dir: /var/lib/grafana/dashboards
+  proxy_enable: off
+  monitor: on
+  pod_subnet: 192.168.57.0/24
+  service_cidr: 192.168.58.0/24
+
+  # ---- 版本与镜像引用（外部件）----
+  versions:
+    k8s: v1.37.0
+    calico: v3.32.2
+    helm: v4.3.0
+    buildkit: v0.20.0
+    local_path_provisioner: v0.0.37
+    ingress_controller: v1.15.1
+    ingress_webhook: v1.6.9
+    ingress: controller-v1.15.1
+    ksm: v2.20.0
+    sandbox: "" # 空默认＝可选覆盖口
+  registry_image: registry:2
+  # 注：`:latest` 违反 norms/AGENTS-deploy.md §十「镜像引用不可变」——独立缺陷，另案处理，本处按现状登记
+  registry_ui_image: joxit/docker-registry-ui:latest
+  registry_title: andops registry
+
+  # ---- 阈值与策略 ----
+  clock_offset_threshold: 1
+  journal_max_use: 500M
+  buildkit_gc:
+    max_used_space: 10GB
+    keep_duration: 336h
+    reserved_space: 512MB
+
+  # ---- 出网解析与加速源 ----
+  dns_servers: "223.5.5.5 114.114.114.114"
+  netprep_dns_fallback: "223.5.5.5 119.29.29.29"
+  netprep_probe_domain: mirrors.aliyun.com
+  netprep_netplan_file: /etc/netplan/99-andops-dns.yaml
+  # 注：以下两项与 netprep_* 同值（现存三处重复，按现状登记，不合并）
+  dns_fallback: "223.5.5.5 119.29.29.29"
+  dns_probe_domain: mirrors.aliyun.com
+  gh_mirror: https://gh-proxy.com
+  docker_mirror: https://docker.m.daocloud.io
+  k8s_image_mirror: m.daocloud.io/registry.k8s.io

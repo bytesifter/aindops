@@ -11,10 +11,10 @@
 # ---- 本文件所在目录（lib/）----
 AM_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# ---- 机器出网事实：DNS 解析器键（声明面键，可被 .opencode/machines/<machine>.env 覆盖）----
-# 默认值为空格分隔的多值；出网/网络预处理（DNS 自愈）应用的唯一权威在本 skill
-# （见 references/machine-standards.md §四）。
-: "${DNS_SERVERS:=223.5.5.5 114.114.114.114}"
+# ---- 机器出网事实：DNS 解析器键（声明面键，由调用方经 agents-defaults.yaml 注入）----
+# 出网/网络预处理（DNS 自愈）应用的唯一权威在本 skill（见 references/machine-standards.md §四）。
+# [禁止] 在此提供兜底字面值：值来源唯一在 norms/agents-defaults.yaml 的 machine 段。
+: "${DNS_SERVERS:?缺 DNS_SERVERS：见 norms/agents-defaults.yaml 的 machine.dns_servers（由调用方注入）}"
 export DNS_SERVERS
 
 # ---- 日志 ----
@@ -60,18 +60,34 @@ am_load_machine() { # $1=仓库根  $2=机器名
     . "${envf}"
     AM_ROOT="${root}"; AM_MACHINE="${machine}"
     [ -n "${HOST:-}" ] || am_die "机器配置 ${envf} 缺 HOST"
-    SSH_USER="${SSH_USER:-root}"
-    REGISTRY="${REGISTRY:-${HOST}:5000}"
-    # 机器落点默认（可被机器配置覆盖）
-    CACHE_DIR="${CACHE_DIR:-/var/cache/andops-prep}"
-    REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:-/srv/registry}"
+    # 机器域其余值：来源唯一在 norms/agents-defaults.yaml 的 machine 段（由调用方注入）；
+    # [禁止] 在此提供兜底字面值（那会把"值来源"变成两处）。
+    SSH_USER="${SSH_USER:?缺 SSH_USER：见 norms/agents-defaults.yaml 的 machine.ssh_user（由调用方注入）}"
+    REGISTRY="${REGISTRY:-${HOST}:${REGISTRY_PORT:?缺 REGISTRY_PORT：见 norms/agents-defaults.yaml 的 machine.registry_port（由调用方注入）}}"
+    CACHE_DIR="${CACHE_DIR:?缺 CACHE_DIR：见 norms/agents-defaults.yaml 的 machine.cache_dir（由调用方注入）}"
+    REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:?缺 REGISTRY_DATA_DIR：见 norms/agents-defaults.yaml 的 machine.registry_data_dir（由调用方注入）}"
     # 应用宿主数据落点（孤儿回收判定用；属应用域、这里只读不写）
-    LOCAL_PATH_DIR="${LOCAL_PATH_DIR:-/opt/local-path-provisioner}"
-    CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
+    LOCAL_PATH_DIR="${LOCAL_PATH_DIR:?缺 LOCAL_PATH_DIR：见 norms/agents-defaults.yaml 的 machine.local_path_dir（由调用方注入）}"
+    CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine.containerd_endpoint（由调用方注入）}"
+    STORAGE_CLASS="${STORAGE_CLASS:?缺 STORAGE_CLASS：见 norms/agents-defaults.yaml 的 machine.storage_class（由调用方注入）}"
     export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY
     export CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR CONTAINERD_ENDPOINT
     export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR DNS_SERVERS
 }
+
+# ---- 机器域值的 env 前缀（payload / AM_EXPORT 统一复用）----
+# 单一来源：值由调用方（AI）自 norms/agents-defaults.yaml 的 machine 段读入、经 env 注入宿主侧；
+# 本函数只做【转发】——把机器域键原样带给**目标机侧**（守卫 floor*.sh / 供给脚本 provision/*）。
+# [禁止] 在本函数提供兜底字面值：那会把"值来源"变成两处（见 change align-machine-domain-value-flow）。
+AM_MACHINE_ENV_KEYS="SSH_USER ARCH REGISTRY_PORT REGISTRY_UI_PORT CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR ANDOPS_HOME CONTAINERD_ENDPOINT BUILDKITD_ADDR DEPLOY_KEY_PATH MONITOR_NS GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR PROXY_ENABLE PROXY MONITOR POD_SUBNET SERVICE_CIDR STORAGE_CLASS CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS DNS_FALLBACK DNS_PROBE_DOMAIN NETPREP_DNS_FALLBACK NETPREP_PROBE_DOMAIN NETPREP_NETPLAN_FILE GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION SANDBOX_VERSION BUILDKIT_MAX_USED_SPACE BUILDKIT_KEEP_DURATION BUILDKIT_RESERVED_SPACE REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE"
+am_machine_env_prefix() { # 输出 `NAME='value' NAME='value'`（未设者输出空值，由目标机侧 fail-safe 处理）
+    local k out=""
+    for k in ${AM_MACHINE_ENV_KEYS}; do
+        out="${out}${k}='${!k:-}' "
+    done
+    printf '%s' "${out% }"
+}
+export AM_MACHINE_ENV_KEYS
 
 # ---- 确认门禁：破坏性动作须 AM_YES=1；否则需 TTY 输入 yes ----
 am_confirm() { # $1=动作描述

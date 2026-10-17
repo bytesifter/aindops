@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine-manage/tests/machine-env-prefix
+# @desc:      机器域值 env 前缀单元测试：断言 `am_machine_env_prefix` 覆盖全部机器域
+#             落点 / 版本 / 镜像键（取自 norms/agents-defaults.yaml 的 machine 段，经注入），
+#             不含机制与护栏键，且【两个转发点的四处调用】均已复用它。
+#             失败=0 方为通过。
+# @type:      test
+# ================================================================
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# 注入面先行：common.sh 现要求机器域键【由调用方注入】（见 agents-defaults.yaml 的 machine 段）；
+# 本测试模拟"注入已发生"的状态。
+export DNS_SERVERS="223.5.5.5 114.114.114.114"
+# shellcheck source=../scripts/lib/common.sh
+. "${HERE}/../scripts/lib/common.sh"
+
+pass=0; fail=0
+t() { # $1=desc  $2=期望  $3=实际
+    if [ "$2" = "$3" ]; then
+        printf '  PASS  %s\n' "$1"; pass=$((pass+1))
+    else
+        printf '  FAIL  %s\n        expect: %s\n        actual: %s\n' "$1" "$2" "$3"; fail=$((fail+1))
+    fi
+}
+has_key() { case "$2" in *"$1='"*) echo 1 ;; *) echo 0 ;; esac; }
+
+# ---- 注入样本（模拟"AI 读 agents-defaults.yaml.machine 后经 env 注入"）----
+export LOCAL_PATH_DIR="/data/local-path" CACHE_DIR="/data/cache" \
+    REGISTRY_DATA_DIR="/data/registry" ANDOPS_HOME="/data/andops" STORAGE_CLASS="longhorn" \
+    K8S_VERSION="v1.99.0" LPP_VERSION="v9.9.9" REGISTRY_UI_IMAGE="registry-ui:v9"
+
+pfx="$(am_machine_env_prefix)"
+
+echo "落点键（守卫消费）"
+for k in LOCAL_PATH_DIR CACHE_DIR REGISTRY_DATA_DIR ANDOPS_HOME STORAGE_CLASS; do
+    t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
+done
+
+echo "版本 / 镜像键（供给消费）"
+for k in K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION \
+    INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION \
+    REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE; do
+    t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
+done
+
+echo "阈值 / 网络 / 加速源键"
+for k in CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS NETPREP_DNS_FALLBACK \
+    POD_SUBNET SERVICE_CIDR GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR ARCH PROXY_ENABLE MONITOR; do
+    t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
+done
+
+echo "取值：注入值原样透传（不被兜底覆盖）"
+t "LOCAL_PATH_DIR" "LOCAL_PATH_DIR='/data/local-path'" "$(printf '%s' "${pfx}" | tr ' ' '\n' | grep '^LOCAL_PATH_DIR=')"
+t "STORAGE_CLASS" "STORAGE_CLASS='longhorn'" "$(printf '%s' "${pfx}" | tr ' ' '\n' | grep '^STORAGE_CLASS=')"
+t "K8S_VERSION" "K8S_VERSION='v1.99.0'" "$(printf '%s' "${pfx}" | tr ' ' '\n' | grep '^K8S_VERSION=')"
+
+echo "不含机制 / 护栏键（D1 排除类）"
+for k in FL_IRREVERSIBLE_OPS FL_DESTRUCTIVE_OPS AM_YES AM_JSON AM_MACHINE HAS_SECRETS HOST; do
+    t "${k} 不在前缀中" "0" "$(has_key "${k}" "${pfx}")"
+done
+
+echo "两个转发点（四处调用）均已复用"
+for f in act/act.sh checks/check.sh observe/observe.sh provision/provision.sh; do
+    n="$(grep -c 'am_machine_env_prefix' "${HERE}/../scripts/${f}" || true)"
+    t "${f}" "1" "$([ "${n}" -gt 0 ] && echo 1 || echo 0)"
+done
+
+echo
+printf 'machine-env-prefix.test: pass=%d fail=%d\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]

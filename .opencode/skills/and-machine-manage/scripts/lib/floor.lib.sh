@@ -40,23 +40,31 @@ fl_prefix_hit() { # $1=path  $2..=前缀数组
 # 只编码【稳定边界】（应用域/分支域的固定落点）+ 运行时推导的保护集合；
 # 具体"清什么"交 AI，不在此枚举。
 fl_owner_of() { # $1=path
-    local p="$1" home
-    home="${ANDOPS_HOME:-/root/.andops}"
+    local p="$1" home="${ANDOPS_HOME:-}"   # 不回落字面值：缺失即不归类（→ 保守拒绝）
 
     # 分支域 / 机器域(base clone, 仅退役清) —— 目标机目录约定(AGENTS-deploy §五)
-    case "${p}" in
-        "${home}/worktrees/"*) printf 'branch';  return 0 ;;
-        "${home}/repos/"*)     printf 'machine'; return 0 ;;
-    esac
+    if [ -n "${home}" ]; then
+        case "${p}" in
+            "${home}/worktrees/"*) printf 'branch';  return 0 ;;
+            "${home}/repos/"*)     printf 'machine'; return 0 ;;
+        esac
+    fi
 
-    # 应用域【稳定边界】：pod/容器日志、应用宿主数据（local-path）、部署产物
+    # 应用域【稳定边界】：pod/容器日志
     case "${p}" in
         /var/log/pods/*|/var/log/pods|/var/log/containers/*|/var/log/containers) printf 'app'; return 0 ;;
-        "${LOCAL_PATH_DIR:-/opt/local-path-provisioner}"/pvc-*) printf 'app'; return 0 ;;
     esac
+    # 应用宿主数据（local-path）：落点由机器面声明；缺失则【不归类】（判据不可得 → 保守拒绝）
+    if [ -n "${LOCAL_PATH_DIR:-}" ]; then
+        case "${p}" in "${LOCAL_PATH_DIR}"/pvc-*) printf 'app'; return 0 ;; esac
+    fi
 
-    # 机器自建暂存 / 制品缓存 / 组件独占数据（运行时推导）-> 机器域
-    if fl_prefix_hit "${p}" /root/andops- "${CACHE_DIR:-/var/cache/andops-prep}" "${FL_PROTECTED[@]:-}"; then
+    # 机器自建暂存 / 组件独占数据（运行时推导）-> 机器域
+    if fl_prefix_hit "${p}" /root/andops- "${FL_PROTECTED[@]:-}"; then
+        printf 'machine'; return 0
+    fi
+    # 制品缓存：落点由机器面声明；缺失则【不归类】
+    if [ -n "${CACHE_DIR:-}" ] && fl_prefix_hit "${p}" "${CACHE_DIR}"; then
         printf 'machine'; return 0
     fi
     # 历史 prep（仅 /root 下、以 -prep 结尾；对标旧白名单 /root/*-prep）
