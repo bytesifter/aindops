@@ -51,7 +51,8 @@ metadata:
 - **[门禁]** 执行入口 = master worktree。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
-- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**是否真删；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --branch <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（`git worktree remove` / 入口 `recycle`，均幂等）。
+- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**是否真删（判据：**OpenCode 记录已消失**——`GET /api/worktree` 不再含该目录）；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --branch <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（本地工作树经 **`DELETE /api/worktree`**、目标机工作树经 ssh git `worktree remove`、ns/镜像 tag 经入口 `recycle`，均幂等）。
+- **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（OpenCode 记录在、git 无）——空且非活跃 / 当前会话落点 → 记可处置并给受控一次性指引；被引用 / 非空 → 保留标注（见 `references/governance-standards.md` §四）。
 - **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
 - **[义务]** **应用制品 / 缓存占用分析**：合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节；人工从报告确认后 [必须] 经**入口 `prune`** 清理（入口未暴露 → 记原因；[禁止] 直连集群 / registry 改）；本 skill **不承担预热**。
 - **[义务]** 结果节补落同一报告。

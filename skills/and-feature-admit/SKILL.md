@@ -48,7 +48,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[门禁]** 执行入口 = master worktree。
 - **[门禁]** 每个待合并对象通过合并门禁（档位 + G3 测试完整性）；未过 → 记「未合并（原因）」，不合并。
 - **[义务]** feature→master 合并（`--no-ff`，只本地）；冲突：机械自动解 / 语义停下交人。
-- **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --branch <分支>`（幂等），并删除该 feature 的**本地工作树 + 分支**，再核查删除结果（目标机工作树已移除 / ns 已回收 / 本地工作树已注销 / 分支已删）；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-env-tidy` 兜底。
+- **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --branch <分支>`（幂等），并删除该 feature 的**本地工作树（经 OpenCode `DELETE /api/worktree`）+ 分支**，再核查删除结果（目标机工作树已移除 / ns 已回收 / **OpenCode 记录已消失**（`GET /api/worktree` 不再含该目录）/ 目录已移除 / 分支已删）；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-env-tidy` 兜底。
 - **[义务]** 归档资格【合并后复判】+ 归档。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §六，不复述）。
 - **[义务][非门禁]** 经标准入口对 master 做集成验证：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：base clone → `git worktree add <master worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再跑完整测试（`delivery` 三层全跑 / `smoke` 仅 unit）→ 出报告；未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层测试记「未执行」，不阻断收口）。

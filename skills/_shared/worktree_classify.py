@@ -15,6 +15,8 @@
   - recycle:  未合并分支 + 会话过期/无会话 -> 回收沙箱+会话，保留分支（待合并/进行中）
   - keep:     执行入口自保护 / in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支
   - stuck:    合并冲突未解决（dirty + in_merge）
+  - purge:    OpenCode 孤儿记录（记录在、git 无、目录空**或缺失**、非会话落点）→ 经 OpenCode 记录对账处置
+              （object_type="orphan_record"，owner="and-env-tidy"；被活跃/当前会话落点或非空则 keep）
   - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后由 `and-feature-admit` 执行 feature→master 合并）
 
 每个 worktree/会话对象含 `is_current_session`（是否当前会话所在，依据 `gate.current_session`），
@@ -37,6 +39,7 @@ git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir�
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -76,6 +79,21 @@ def head_ancestor_of_master(worktree_dir, master_dir):
         return False
     code, _, _ = git(worktree_dir, "merge-base", "--is-ancestor", "HEAD", "master")
     return code == 0
+
+
+def dir_state(path):
+    """目录三态：`missing`（不存在）/ `empty`（存在且 0 条目）/ `nonempty`。
+
+    不可读 → `nonempty`（保守：不据此处置）。缺失与空**都可处置**（缺失 = record-only）。
+    """
+    if not path:
+        return "missing"
+    try:
+        if not os.path.isdir(path):
+            return "missing"
+        return "empty" if not os.listdir(path) else "nonempty"
+    except OSError:
+        return "nonempty"
 
 
 def session_active(session, now_sec, idle_days):
@@ -239,6 +257,58 @@ def decide(inventory, idle_days):
             continue
 
         obj["reason"] = "无分支归属，保留"
+        objects.append(obj)
+
+    # ---- 1b) OpenCode 孤儿记录（记录在、git 无；D3 判据）----
+    git_dirs_n = {normalize(w.get("directory", "")) for w in git_wt if w.get("directory")}
+    session_dirs_blocking = set()
+    for s in sessions:
+        sd = normalize(s.get("directory", ""))
+        if not sd:
+            continue
+        if (current_session_id and s.get("id") == current_session_id) or session_active(s, now_sec, idle_days):
+            session_dirs_blocking.add(sd)
+
+    for r in inventory.get("orphan_records", []):
+        d = normalize(r.get("directory", ""))
+        obj = {
+            "object_type": "orphan_record",
+            "directory": d,
+            "branch": "",
+            "detached": False,
+            "dirty": False,
+            "in_merge": False,
+            "is_master": False,
+            "active_session": bool(d and d in session_dirs_blocking),
+            "session_id": "",
+            "is_current_session": False,
+            "change": None,
+            "change_status": None,
+            "changes": [],
+            "orphan": True,
+            "merged_to_master": None,
+            "disposal": "keep",
+            "reason": "",
+            "pending_merge": False,
+            "reasons": [],
+            "owner": None,
+        }
+        state = dir_state(d)
+        if not d:
+            obj["reason"] = "孤儿记录无目录，保留"
+        elif d in git_dirs_n:
+            obj["reason"] = "存在 git worktree，非孤儿记录，保留"
+        elif d in session_dirs_blocking:
+            obj["reason"] = "孤儿记录被活跃 / 当前会话落点引用，保留"
+        elif state == "nonempty":
+            obj["reason"] = "孤儿记录目录非空，保留（不臆断删除）"
+        else:
+            obj["disposal"] = "purge"
+            obj["owner"] = "and-env-tidy"
+            obj["reason"] = (
+                "OpenCode 记录在、git 无、目录空、非会话落点 → 可处置（删目录，记录由 OpenCode 回收）"
+                if state == "empty" else
+                "OpenCode 记录在、git 无、目录缺失、非会话落点 → 可处置（记录待 OpenCode 回收）")
         objects.append(obj)
 
     # ---- 2) 无沙箱 feature 分支 ----
