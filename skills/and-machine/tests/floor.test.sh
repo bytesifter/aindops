@@ -54,6 +54,71 @@ echo "G6 留痕"
 t "记录字段齐备 -> 通过" "0" "$( fl_record_ok obj machine reversible fs rm /x why ok; echo $? )"
 t "记录缺字段 -> 失败" "1" "$( fl_record_ok obj machine '' fs rm /x why ok; echo $? )"
 
+echo "G1 路径分支四态（锁定升维前行为）"
+t "machine: 组件独占数据" "machine" "$( fl_owner_of /var/lib/buildkit )"
+t "machine: 制品缓存" "machine" "$( fl_owner_of /var/cache/andops-prep )"
+t "app: pod 日志" "app" "$( fl_owner_of /var/log/pods/foo )"
+t "app: 应用宿主数据" "app" "$( fl_owner_of /opt/local-path-provisioner/pvc-a )"
+t "branch: 目标机 worktree" "branch" "$( fl_owner_of /root/.andops/worktrees/p/br )"
+t "unknown: 无来源线索" "unknown" "$( fl_owner_of /root/accept )"
+t "路径对象经三元组入口判定一致" "machine" "$( fl_owner_of_obj runtime prune /var/lib/buildkit )"
+
+echo "G1 非路径对象：镜像引用（runtime:rmi）"
+t "悬空镜像(无 tag) -> 机器域" "machine" \
+    "$( fl_owner_of_obj runtime rmi sha256:1442d220fcdde0a4eb5344ef0ad24df4673d78c8a71cab38e3b051af46c87a86 )"
+t "带 tag 镜像(<REGISTRY>) -> 应用域" "app" \
+    "$( fl_owner_of_obj runtime rmi 192.168.56.101:5000/kube-apiserver:v1.37.0 )"
+t "带 tag 镜像(docker.io) -> 应用域" "app" \
+    "$( fl_owner_of_obj runtime rmi docker.io/library/busybox:latest )"
+t "带 digest 镜像 -> 应用域" "app" \
+    "$( fl_owner_of_obj runtime rmi 192.168.56.101:5000/etcd@sha256:8349228c9e67268cebaa1cc03a9dee7c86ab3c4a9ea63892eb8ec75c48b245a0 )"
+t "无 tag 无 digest -> 未归类" "unknown" "$( fl_owner_of_obj runtime rmi busybox )"
+t "悬空镜像 + orphan -> 待确认(G4)" "NEED_CONFIRM|G4|破坏性动作待确认" \
+    "$( AM_YES=0 fl_guard runtime rmi sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa orphan )"
+t "悬空镜像 + orphan + 确认 -> 放行" "ALLOW" \
+    "$( AM_YES=1 fl_guard runtime rmi sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa orphan )"
+t "带 tag 镜像 -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：带 tag 的节点/应用镜像（归入口，[禁止]机器域选择性删除）" \
+    "$( fl_guard runtime rmi 192.168.56.101:5000/kube-apiserver:v1.37.0 )"
+
+echo "G1 非路径对象：命名空间（cluster:delete-ns）"
+kubectl() { return 0; }
+fl_live_ns() { printf 'default\nmyapp\n'; }
+t "基线 ns -> 应用域" "app" "$( fl_owner_of_obj cluster delete-ns kube-system )"
+t "活动 ns -> 应用域(有主)" "app" "$( fl_owner_of_obj cluster delete-ns myapp )"
+t "无主 ns -> 机器域(孤儿)" "machine" "$( fl_owner_of_obj cluster delete-ns stale-ns )"
+t "无主 ns + orphan -> 待确认(G4)" "NEED_CONFIRM|G4|破坏性动作待确认" "$( AM_YES=0 fl_guard cluster delete-ns stale-ns orphan )"
+t "无主 ns + orphan + 确认 -> 放行" "ALLOW" "$( AM_YES=1 fl_guard cluster delete-ns stale-ns orphan )"
+t "活动 ns -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：活动命名空间（有主），归应用/入口" \
+    "$( fl_guard cluster delete-ns myapp )"
+t "基线 ns -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：运行态基线命名空间（归入口，[禁止]机器域回收）" \
+    "$( fl_guard cluster delete-ns monitoring )"
+kubectl() { return 1; }
+fl_live_ns() { return 0; }
+t "取不到集群锚 -> 未归类" "unknown" "$( fl_owner_of_obj cluster delete-ns whatever )"
+unset -f kubectl fl_live_ns
+
+echo "G1 非路径对象：声明面清单（service / package）"
+FL_SCOPE_UNITS="containerd buildkitd kubelet node_exporter prometheus grafana-server"
+FL_SCOPE_PACKAGES="chrony"
+t "清单内 unit -> 机器域" "machine" "$( fl_owner_of_obj service stop buildkitd )"
+t "清单外 unit -> 未归类" "unknown" "$( fl_owner_of_obj service stop docker )"
+t "清单内 package -> 机器域" "machine" "$( fl_owner_of_obj package purge chrony )"
+t "清单外 package -> 未归类" "unknown" "$( fl_owner_of_obj package purge ollama )"
+t "清单内 unit + stop -> 放行(非破坏)" "ALLOW" "$( fl_guard service stop buildkitd )"
+t "清单外 unit -> 拒(G1)" "DENY|G1|未归类（保守拒绝，[禁止]臆断）：unit docker 不在机器作用域清单内" \
+    "$( fl_guard service stop docker )"
+t "清单内 unit + disable -> 待确认(G4)" "NEED_CONFIRM|G4|破坏性动作待确认" "$( AM_YES=0 fl_guard service disable buildkitd )"
+FL_SCOPE_UNITS=""
+t "清单未声明 unit -> 未归类(显式原因)" "DENY|G1|未归类（保守拒绝，[禁止]臆断）：机器作用域单元清单未声明（MACHINE_SCOPE_UNITS）" \
+    "$( fl_guard service stop buildkitd )"
+FL_SCOPE_UNITS="containerd buildkitd kubelet node_exporter prometheus grafana-server"
+t "清单未声明 package -> 未归类(显式原因)" "DENY|G1|未归类（保守拒绝，[禁止]臆断）：机器作用域包清单未声明（MACHINE_SCOPE_PACKAGES）" \
+    "$( FL_SCOPE_PACKAGES='' fl_guard package purge chrony )"
+
+echo "G1 实现缺口哨兵（未纳入判定的机制组合）"
+t "未知机制组合 -> 显式原因(非静默未归类)" "DENY|G1|机制:操作 fake:melt 未纳入归属判定（实现缺口）" \
+    "$( fl_guard fake melt /var/lib/buildkit )"
+
 echo
 printf 'floor.test: pass=%d fail=%d\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

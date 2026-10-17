@@ -10,6 +10,9 @@
 #               · 保护集合（组件独占数据）由 fl_build_protected_set 运行时自证推导
 #                 （见同目录 floor-set.sh / task 2.2），[禁止] 仅靠人工枚举维护。
 #             [禁止] 在本库内 rm / kubectl / systemctl 等任何变更；本库只判定。
+#             [不变量] G1 [必须] 能判定机制闭集可表达的**每个** (机制, 操作, 目标) 组合：
+#             归属判定按三元组判域，覆盖路径对象与非路径对象（镜像 / 命名空间 / 单元 / 包）；
+#             判不出即实现缺口（返回 FL_OWNER_UNHANDLED），[禁止] 以「未归类」掩盖。
 # @type:      lib（定义函数，不执行动作；不设 set -e）
 # ================================================================
 
@@ -22,6 +25,16 @@ FL_RETIRE_ONLY=()
 FL_IRREVERSIBLE_OPS="${FL_IRREVERSIBLE_OPS:-reset}"
 # 破坏性操作（G4：需确认）
 FL_DESTRUCTIVE_OPS="${FL_DESTRUCTIVE_OPS:-rm rmi rm-ns delete-ns reset purge disable}"
+# 机器作用域清单（声明面 · 机器层键；空 = 未声明 → 该类目标判未归类，不猜）
+FL_SCOPE_UNITS="${MACHINE_SCOPE_UNITS:-}"
+FL_SCOPE_PACKAGES="${MACHINE_SCOPE_PACKAGES:-}"
+# 套件供给基线命名空间（运行态基线，[禁止] 机器域回收；可被声明面覆盖）
+FL_BASELINE_NS="${MACHINE_BASELINE_NS:-default kube-system kube-public kube-node-lease ingress-nginx monitoring local-path-storage}"
+# 归属判定未覆盖该 (机制, 操作) —— 实现缺口哨兵（G1 据此拒绝并给出显式原因）
+FL_OWNER_UNHANDLED="__unhandled__"
+# 最近一次归属判定的域与依据（可观测记录；由 fl_owner_classify 写入，供 G1 拒绝原因引用）
+FL_OWNER=""
+FL_OWNER_REASON=""
 
 fl_floor_log() { printf '[floor] %s\n' "$*" >&2; }
 
@@ -65,6 +78,105 @@ fl_owner_of() { # $1=path
     printf 'unknown'
 }
 
+# ---- 对象归属判定：按 (机制, 操作, 目标) 判域（G1 输入）----
+# 四态 machine|branch|app|unknown；未纳入判定的 (机制,操作) → FL_OWNER_UNHANDLED。
+# [不变量] 机制闭集可表达的每个组合 [必须] 落在四态之一（守卫 tests/owner-coverage.test.sh）。
+# 判定 [必须] 与调用方同 shell 执行（写 FL_OWNER / FL_OWNER_REASON 全局）；
+# [禁止] 放进命令替换捕获 —— 依据（FL_OWNER_REASON）会随子 shell 丢失。
+fl_owner_classify() { # $1=机制 $2=操作 $3=目标 → 写 FL_OWNER / FL_OWNER_REASON
+    local mech="$1" op="$2" tgt="$3"
+    FL_OWNER_REASON=""
+    case "${mech}:${op}" in
+        runtime:rmi)                  fl_owner_image "${tgt}" ;;
+        cluster:delete-ns)            fl_owner_ns "${tgt}" ;;
+        cluster:reset)
+            # 目标 = 节点集群状态（本 skill 供给 → 机器域）；不可逆由 G2 交人，不由 G1 拦
+            FL_OWNER_REASON="节点集群状态（本 skill 供给，机器域）；不可逆交人由 G2 处置"
+            FL_OWNER="machine" ;;
+        service:stop|service:disable) fl_owner_declared "${tgt}" unit "${FL_SCOPE_UNITS}" ;;
+        package:purge)                fl_owner_declared "${tgt}" package "${FL_SCOPE_PACKAGES}" ;;
+        fs:*|git:*|runtime:prune|service:vacuum-journal)
+            # 路径锚定对象：沿用路径归属（保护集合 / 应用域 / 分支域 / 未归类）
+            FL_OWNER="$(fl_owner_of "${tgt}")" ;;
+        *)
+            FL_OWNER_REASON="机制:操作 ${mech}:${op} 未纳入归属判定（实现缺口）"
+            FL_OWNER="${FL_OWNER_UNHANDLED}" ;;
+    esac
+}
+
+# 打印版（供直接调用 / 测试）：只输出域
+fl_owner_of_obj() { fl_owner_classify "$@"; printf '%s' "${FL_OWNER}"; }
+
+# 镜像引用归属（runtime:rmi）：无 tag 的悬空镜像 = 机器自证；带 tag / digest = 节点·应用镜像归入口
+fl_owner_image() { # $1=镜像引用
+    case "$1" in
+        sha256:*)
+            FL_OWNER_REASON="悬空镜像（无 tag），机器自证；回收经组件原语"
+            FL_OWNER="machine" ;;
+        *@sha256:*)
+            FL_OWNER_REASON="带 digest 的节点/应用镜像（归入口）"
+            FL_OWNER="app" ;;
+        *:*)
+            FL_OWNER_REASON="带 tag 的节点/应用镜像（归入口，[禁止]机器域选择性删除）"
+            FL_OWNER="app" ;;
+        *)
+            FL_OWNER_REASON="镜像引用形态无法判定（缺 tag / digest）"
+            FL_OWNER="unknown" ;;
+    esac
+}
+
+# 命名空间归属（cluster:delete-ns）：基线或活动 = 应用域（有主）；非活非基线 = 无主孤儿（机器域）；
+# 取不到集群锚 = 未归类（保守拒绝，不臆断）
+fl_owner_ns() { # $1=命名空间名
+    local ns="$1" x live=""
+    command -v kubectl >/dev/null 2>&1 || {
+        FL_OWNER_REASON="无 kubectl，取不到集群命名空间锚"
+        FL_OWNER="unknown"; return 0
+    }
+    if command -v fl_live_ns >/dev/null 2>&1; then
+        live="$(fl_live_ns 2>/dev/null)"
+    else
+        live="$(kubectl get ns -o name 2>/dev/null | sed 's|^namespace/||')"
+    fi
+    if [ -z "${live}" ] && ! kubectl get ns >/dev/null 2>&1; then
+        FL_OWNER_REASON="取不到集群命名空间锚（集群不可达）"
+        FL_OWNER="unknown"; return 0
+    fi
+    for x in ${FL_BASELINE_NS}; do
+        [ "${x}" = "${ns}" ] && {
+            FL_OWNER_REASON="运行态基线命名空间（归入口，[禁止]机器域回收）"
+            FL_OWNER="app"; return 0
+        }
+    done
+    if printf '%s\n' "${live}" | grep -qx -- "${ns}" 2>/dev/null; then
+        FL_OWNER_REASON="活动命名空间（有主），归应用/入口"
+        FL_OWNER="app"; return 0
+    fi
+    FL_OWNER_REASON="无主命名空间（非活动、非基线）→ 机器域孤儿"
+    FL_OWNER="machine"
+}
+
+# 声明面清单归属（service / package）：命中 = 机器域；清单未声明 = 未归类（显式原因）；未命中 = 未归类
+fl_owner_declared() { # $1=对象名 $2=类目(unit|package) $3=清单值
+    local name="$1" kind="$2" list="$3" x
+    if [ -z "${list}" ]; then
+        case "${kind}" in
+            unit)    FL_OWNER_REASON="机器作用域单元清单未声明（MACHINE_SCOPE_UNITS）" ;;
+            package) FL_OWNER_REASON="机器作用域包清单未声明（MACHINE_SCOPE_PACKAGES）" ;;
+            *)       FL_OWNER_REASON="机器作用域清单未声明" ;;
+        esac
+        FL_OWNER="unknown"; return 0
+    fi
+    for x in ${list}; do
+        [ "${x}" = "${name}" ] && {
+            FL_OWNER_REASON="${kind} ${name} 在机器作用域清单内"
+            FL_OWNER="machine"; return 0
+        }
+    done
+    FL_OWNER_REASON="${kind} ${name} 不在机器作用域清单内"
+    FL_OWNER="unknown"
+}
+
 # 是否受保护（组件独占数据）
 fl_is_protected() { # $1=path
     fl_prefix_hit "$1" "${FL_PROTECTED[@]}"
@@ -103,13 +215,18 @@ fl_g1_owner() { # $1=owner  $2=mech  $3=target  $4=intent
 }
 
 fl_g1_reason() { # $1=owner  $2=target  $3=intent
-    local owner="$1" tgt="$2" intent="${3:-}"
+    local owner="$1" tgt="$2" intent="${3:-}" base
     case "${owner}" in
-        app)     printf '应用域对象（归入口），机器域禁触碰' ;;
-        branch)  printf '分支域对象（有主/非 orphan 或非 git 机制）' ;;
-        machine) printf '仅退役清路径（缺 decommission 意图）：%s' "${tgt}" ;;
-        *)       printf '未归类（保守拒绝，[禁止]臆断）' ;;
+        app)     base='应用域对象（归入口），机器域禁触碰' ;;
+        branch)  base='分支域对象（有主/非 orphan 或非 git 机制）' ;;
+        machine) base="仅退役清路径（缺 decommission 意图）：${tgt}" ;;
+        *)       base='未归类（保守拒绝，[禁止]臆断）' ;;
     esac
+    if [ -n "${FL_OWNER_REASON:-}" ]; then
+        printf '%s：%s' "${base}" "${FL_OWNER_REASON}"
+    else
+        printf '%s' "${base}"
+    fi
 }
 
 # ---- G2 可逆性：不可逆动作交人，[禁止] 自动执行 ----
@@ -148,7 +265,14 @@ fl_guard() { # $1=mech  $2=op  $3=target  [$4=intent]
     local mech="$1" op="$2" tgt="$3" intent="${4:-}" owner
     fl_g5_entry || { printf 'DENY|G5|入口不符（未选定机器/非 and-machine 入口）'; return 0; }
 
-    owner="$(fl_owner_of "${tgt}")"
+    # 同 shell 判定（不经子 shell，保住 FL_OWNER_REASON）
+    fl_owner_classify "${mech}" "${op}" "${tgt}"
+    owner="${FL_OWNER}"
+    if [ "${owner}" = "${FL_OWNER_UNHANDLED}" ]; then
+        # 实现缺口：机制集能表达、归属判定覆盖不到 —— 拒绝并给出显式原因（不静默）
+        printf 'DENY|G1|%s' "${FL_OWNER_REASON}"
+        return 0
+    fi
     fl_g1_owner "${owner}" "${mech}" "${tgt}" "${intent}" \
         || { printf 'DENY|G1|%s' "$(fl_g1_reason "${owner}" "${tgt}" "${intent}")"; return 0; }
 
