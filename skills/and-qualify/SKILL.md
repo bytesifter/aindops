@@ -47,7 +47,7 @@ metadata:
 
 - **[门禁]** 入口为非 master 的当前会话 worktree。
 - **[门禁]** 存在改动（相对 master 有 diff 或未提交改动；含文档 / 配置，非仅代码）；否则停下报告，不空跑。
-- **[义务]** 分支携带 change 的完成度已判（存在未完成 → 列出未完成任务交人判并留痕）。
+- **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
 - **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add <迭代分支 worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层测试记「未执行」，不阻断闭环）。

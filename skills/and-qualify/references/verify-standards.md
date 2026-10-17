@@ -16,7 +16,13 @@
 
 [必须] 执行入口为当前会话所在 worktree（非 master；`feature/<change>` 或游离态）；当前会话位于 master worktree 时 [必须] 拒绝并报告「验证须在非 master worktree 执行」。操作对象为当前 worktree（游离态先落 `feature/<change>` 分支）。[必须] 全部 git 命令显式 `git -C <目录>` 锁定。
 
-[必须] 执行入口放行后、进入验证闭环前，[必须] 先判 **change 完整性前置门禁**：当前分支携带的 changes（命名匹配 `feature/<change>` ∪ 分支相对 master 的 diff 命中 `openspec/changes/<name>/`）**全部 `complete`**（`_shared/worktree_merge_check.py` 确定性判定，`--completeness-only`）。存在未完成 → [必须] **列出未完成任务 + 交人判**：判为 apply 未完成 → 停下报告「change <名> 未完成（n/m 任务待办）」；判为 archive 阶段任务（如「归档后确认主 spec 已合并」）→ 放行。[必须] 将判定与理由留痕（写入验证报告）。[禁止] 未经人判即对未完成 change 继续验证或推送。
+[必须] 执行入口放行后、进入验证闭环前，[必须] 先判 **change 完整性前置门禁**：先取当前 worktree **携带的 changes**（命名匹配 `feature/<change>` ∪ 分支相对 master 的 diff 命中 ∪ **工作树未提交 / 未跟踪** 的 `openspec/changes/<name>/`，由 `_shared/worktree_branch_changes.py` 取），再由 `_shared/worktree_merge_check.py --completeness-only` 判**三态**：
+
+- `complete` → 放行；
+- `incomplete` → [必须] **列出未完成任务 + 交人判**：判为 apply 未完成 → 停下报告「change <名> 未完成（n/m 任务待办）」；判为 archive 阶段任务（如「归档后确认主 spec 已合并」）→ 放行；
+- `undecidable`（口径解析为空集，或某 change 任务数不可信 / 不可得，如 `tasks.md` 缺失，`total == 0`）→ [必须] **交人判**，[禁止] 以空集表达「全部 complete」而放行。
+
+[必须] 将判定与理由留痕（写入验证报告）。[禁止] 未经人判即对未完成 / 不可判定 change 继续验证或推送。
 
 ## 三、验证闭环流程
 

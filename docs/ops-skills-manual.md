@@ -58,7 +58,7 @@
 ### and-qualify（feature 侧）
 
 1. 入口：当前会话在**非 master** worktree，且有代码修改。
-2. **前置门禁**：分支携带的 changes（命名匹配 ∪ diff 派生，由 `_shared/worktree_branch_changes.py` 取）**列出未完成任务 + 交人判**（apply 没做完=停 / archive 阶段=放行），判定与理由留痕。
+2. **前置门禁**：当前 worktree 携带的 changes（命名匹配 ∪ diff 派生 ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取）判**三态**（`_shared/worktree_merge_check.py --completeness-only`）——`complete` 放行；`incomplete` **列出未完成任务 + 交人判**（apply 没做完=停 / archive 阶段=放行）；`undecidable`（空集，或任务数不可信）**交人判、不得空集放行**；判定与理由留痕。
 3. 闭环：固化（游离态先落分支；仅当有改动才 commit）→ merge master → 冲突（机械自动 / 语义停）→ **推送分支** → 检出+部署（**三态**）→ 测试（**三态**）→ 报告 → **再次推送**。
 4. **检出 + 部署三态**：先 **ensure-ready**（探就绪读面 `check --json`，含凭据缺失 reason；未就绪驱动入口初始化）→ **skill 直驱目标机 git**：确保 base clone（缺则 clone、否则 fetch）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → `cd <worktree>/deploy` → 在**目标机本地**执行入口（**入口本地执行**）`build` / `up`。无运行时产物 → 记「未执行」；有产物且就绪 → 部署；未声明 / 未就绪 / 无运行时 → 提示 + 环境层「未执行」，**继续**。
 5. 产物必须随分支入库（`test-reports/` 在推送前提交）。
