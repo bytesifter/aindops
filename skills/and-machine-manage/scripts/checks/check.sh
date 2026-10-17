@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine-manage/checks/check
+# @desc:      只读就绪判定——机器层（OS/架构/依赖/DNS/时钟）+ 运行时层
+#             （containerd/nerdctl/registry/k8s/helm/buildkit）+ 监控层
+#             （prometheus/node_exporter/grafana）。目标机侧探测经 ssh 执行；
+#             本侧收集为机器可读结果。**只读**：不发任何写动作（与 provision/reclaim 分离）。
+#             应用层（业务）判定**不在此**（归项目侧）。
+# @type:      check（判定，只读）
+# ================================================================
+set -uo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/common.sh
+. "${SCRIPT_DIR}/../lib/common.sh"
+# shellcheck source=../lib/ssh.sh
+. "${SCRIPT_DIR}/../lib/ssh.sh"
+
+repo="" machine=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --machine) machine="${2:-}"; shift 2 ;;
+        --repo)    repo="${2:-}"; shift 2 ;;
+        --json)    AM_JSON=1; shift ;;
+        --yes|-y)  AM_YES=1; shift ;;
+        -h|--help) printf '用法: check.sh [--machine <名>] [--repo <路径>] [--json]\n'; exit 0 ;;
+        *) am_die "未知参数：$1" ;;
+    esac
+done
+[ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
+AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
+[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器层 .opencode/machines/active）"
+am_load_machine "${AM_ROOT}" "${machine}"
+AM_ACTION="check"
+export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION
+export CLOCK_OFFSET_THRESHOLD="${CLOCK_OFFSET_THRESHOLD:-1}"
+
+am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
+
+# 目标机侧只读探测：逐项输出 `name|PASS|FAIL|SKIP|detail`
+probe="$(cat <<'PROBE'
+p() { printf '%s|%s|%s\n' "$1" "$2" "$3"; }
+os="$(grep -E '^(ID|VERSION_ID)=' /etc/os-release 2>/dev/null | tr '\n' ' ')"
+if grep -qE '^ID="?ubuntu"?$' /etc/os-release 2>/dev/null \
+   && grep -qE '^VERSION_ID="?(24\.04|26\.04)"?$' /etc/os-release 2>/dev/null; then
+    p "OS版本" PASS "${os}"
+else
+    p "OS版本" FAIL "${os}"
+fi
+arch="$(uname -m)"
+[ "${arch}" = "x86_64" ] && p "架构" PASS "${arch}" || p "架构" FAIL "${arch}"
+miss=""
+for c in curl tar ss systemctl; do command -v "${c}" >/dev/null 2>&1 || miss="${miss} ${c}"; done
+[ -z "${miss}" ] && p "基础依赖" PASS "curl/tar/ss/systemctl 齐全" || p "基础依赖" FAIL "缺失:${miss}"
+if command -v getent >/dev/null 2>&1 && timeout 8 getent hosts mirrors.aliyun.com >/dev/null 2>&1; then
+    p "DNS" PASS "mirrors.aliyun.com 可解析"
+else
+    p "DNS" FAIL "mirrors.aliyun.com 不可解析（可经 repair 触发 DNS 自愈修复）"
+fi
+if command -v chronyc >/dev/null 2>&1; then
+    off="$(chronyc tracking 2>/dev/null | awk -F': ' '/System time/{gsub(/[^0-9.-]/,"",$2); print $2}')"
+    if [ -n "${off}" ]; then
+        if awk "BEGIN{exit !( ${off#-} <= ${CLOCK_OFFSET_THRESHOLD:-1} )}" 2>/dev/null; then
+            p "时钟偏移" PASS "${off}s"
+        else
+            p "时钟偏移" FAIL "${off}s（阈值 ${CLOCK_OFFSET_THRESHOLD:-1}s）"
+        fi
+    else
+        p "时钟偏移" FAIL "chronyc 无输出"
+    fi
+else
+    p "时钟偏移" FAIL "无 chrony（未做时钟同步）"
+fi
+# ---- 运行时层 ----
+systemctl is-active --quiet containerd 2>/dev/null && p "containerd" PASS "运行中" || p "containerd" FAIL "未运行"
+command -v nerdctl >/dev/null 2>&1 && p "nerdctl" PASS "$(nerdctl version 2>/dev/null | grep -m1 -oP 'version \K[0-9.]+' || echo 就绪)" || p "nerdctl" FAIL "缺失"
+curl -fsS -m 3 "http://127.0.0.1:5000/v2/" >/dev/null 2>&1 && p "registry" PASS "127.0.0.1:5000/v2/ 可达" || p "registry" FAIL "registry 不可达"
+if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
+    ready="$(kubectl get nodes --no-headers 2>/dev/null | grep -c Ready || true)"
+    notready="$(kubectl get nodes --no-headers 2>/dev/null | grep -cv Ready || true)"
+    [ "${notready}" = "0" ] && p "k8s节点" PASS "${ready} Ready" || p "k8s节点" FAIL "${ready} Ready / ${notready} 非 Ready"
+else
+    p "k8s节点" FAIL "kubectl 不可用或集群不可达"
+fi
+# ---- 集群就绪判定（吸收原 configure-k8s-verify 的判定项，改为只读）----
+if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
+    kubectl get ingressclass nginx >/dev/null 2>&1 && p "ingressclass" PASS "nginx 就绪" || p "ingressclass" FAIL "缺 nginx IngressClass"
+    kubectl get storageclass local-path >/dev/null 2>&1 && p "storageclass" PASS "local-path 就绪" || p "storageclass" FAIL "缺 local-path StorageClass"
+    cat="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/_catalog" 2>/dev/null)"
+    missimg=""
+    for key in whoami busybox; do
+        printf '%s' "${cat}" | grep -q "${key}" || missimg="${missimg} ${key}"
+    done
+    [ -z "${missimg}" ] && p "基线镜像" PASS "本地库含 whoami/busybox" || p "基线镜像" FAIL "本地库缺:${missimg}"
+else
+    p "ingressclass" SKIP "集群不可达"
+    p "storageclass" SKIP "集群不可达"
+    p "基线镜像" SKIP "集群不可达"
+fi
+command -v helm >/dev/null 2>&1 && p "helm" PASS "$(helm version --short 2>/dev/null)" || p "helm" FAIL "缺失"
+systemctl is-active --quiet buildkitd 2>/dev/null && p "buildkit" PASS "运行中" || p "buildkit" FAIL "未运行"
+# ---- 监控层 ----
+if [ "${MONITOR:-on}" = "on" ]; then
+    for s in prometheus node_exporter grafana-server; do
+        systemctl is-active --quiet "${s}" 2>/dev/null && p "监控:${s}" PASS "运行中" || p "监控:${s}" FAIL "未运行"
+    done
+    for port in 9090 9100 3000; do
+        curl -fsS -m 3 "http://127.0.0.1:${port}/" >/dev/null 2>&1 && p "监控端口:${port}" PASS "可达" || p "监控端口:${port}" FAIL "不可达"
+    done
+else
+    p "监控层" SKIP "MONITOR=off（未启用）"
+fi
+PROBE
+)"
+
+probe_out="$(am_ssh_pipe "export CLOCK_OFFSET_THRESHOLD='${CLOCK_OFFSET_THRESHOLD}' MONITOR='${MONITOR:-on}'" <<<"${probe}")"
+probe_rc=$?
+if [ "${probe_rc}" -ne 0 ]; then
+    am_record "目标机探测" FAIL "探测执行失败（rc=${probe_rc}；检查 ssh 前缀/连接）"
+else
+    while IFS='|' read -r name result detail; do
+        [ -n "${name}" ] || continue
+        am_record "${name}" "${result}" "${detail}"
+    done <<<"${probe_out}"
+    # 空结果 = 探测没跑成，[禁止] 当成"零 FAIL 即达标"
+    if [ "${#AM_ITEMS[@]}" -eq 0 ]; then
+        am_record "目标机探测" FAIL "探测无输出（probe 未执行？）"
+    fi
+fi
+
+am_emit
+am_overall || exit 1

@@ -18,7 +18,7 @@
   - 执行入口目录（`master_dir`）+ `--exclude` 追加目录
   - 活跃会话 worktree：`inventory.sessions` 中其他会话指向的目录，**且会话活跃**（判定口径见 `./classify-contract.md`「会话活跃判定」，本模块不复述）；闲置会话可回收，不入排除集
   - in-progress change：`correlations.change_to_branch` 中 status=in-progress 的分支及其 worktree（经 `branch_to_worktree`）
-- `--idle-days`：会话闲置阈值天数（**必传**；解析链见 and-tidy skill：本次输入 > 项目 `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
+- `--idle-days`：会话闲置阈值天数（**必传**；解析链见 and-env-tidy skill：本次输入 > 项目 `.opencode/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
 - **盘点数据完整透传**（`**inventory`）：classify 需全量对象做项目总览，保护对象由 classify 标 keep，不从盘点中剥离
 
 ## 输出 JSON 结构

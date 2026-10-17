@@ -371,10 +371,10 @@ async function pruneStale(opts) {
 }
 const DECL_KEYS = [
     {
-        path: "skills.and-tidy.idle_days",
+        path: "skills.and-env-tidy.idle_days",
         present: (t) => /(^|\n)[^\S\n]*idle_days\s*:/.test(t),
         canBackfill: (t) => !/(^|\n)skills\s*:/.test(t),
-        snippet: "skills:\n  and-tidy:\n    idle_days: 2\n",
+        snippet: "skills:\n  and-env-tidy:\n    idle_days: 2\n",
     },
 ];
 /** 项目声明面：不存在则 scaffold；存在则仅键校验（空头键补齐，不覆盖项目值） */

@@ -6,9 +6,9 @@
 （`dev-notes/test-reports/<feature>/`），按「计划承诺 -> 报告兑现」逐层判定
 （G3 测试完整性）。
 
-判定口径（与 `and-admit/references/integration-standards.md` §三 G3 一致）：
+判定口径（与 `and-feature-admit/references/integration-standards.md` §三 G3 一致）：
   - change 任务完整性（`task_completeness`）：**只报数，不据此阻断**（未完成任务交人判，见 change compound-verdict-gates）
-  - change 任务完整性**三态**（`completeness_verdict`，供 `and-qualify` 前置门禁）：
+  - change 任务完整性**三态**（`completeness_verdict`，供 `and-feature-qualify` 前置门禁）：
     `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
     `incomplete > 0` -> `incomplete`；否则 `complete`。`task_completeness` 报数字段保持不变。
   - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
@@ -20,7 +20,7 @@
       - 计划声明「不需要该层」：报告缺失 -> 通过（按需豁免）
 
 本模块只做**确定性判定**（文件存在性 + 报告失败数解析）；
-语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-admit` AI 门禁层补充（D7）。
+语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
 
 用法:
     python worktree_merge_check.py --dir <feature worktree> --change <name>
@@ -116,7 +116,7 @@ def task_completeness(change_dir):
     """change 任务完整性：读 change 目录下 `tasks.md`，统计 done/total。
 
     计数全部任务行（`- [x]` / `- [ ]`）。返回 `{total, done, incomplete}`。
-    供 and-qualify 前置门禁与 and-admit 判定**读取**（只报数，不阻断；是否阻断由 SKILL 层人判）。
+    供 and-feature-qualify 前置门禁与 and-feature-admit 判定**读取**（只报数，不阻断；是否阻断由 SKILL 层人判）。
     """
     tasks_file = Path(change_dir) / "tasks.md"
     if not tasks_file.is_file():
@@ -136,7 +136,7 @@ def task_completeness(change_dir):
 
 
 def completeness_verdict(change_dir):
-    """change 完整性三态判定（供 `and-qualify` 前置门禁消费）。
+    """change 完整性三态判定（供 `and-feature-qualify` 前置门禁消费）。
 
     在 `task_completeness` 的报数之上补 `verdict` / `reason`（**增量字段**，报数不变）：
       - `total == 0`（tasks.md 缺失或为空）-> `undecidable`：任务数不可信，
@@ -254,7 +254,7 @@ def main():
     ap.add_argument("--changes-dir", default="openspec/changes",
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
-                    help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-qualify 前置门禁消费）")
+                    help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
     a = ap.parse_args()
 
     dirpath = Path(a.dir)

@@ -108,7 +108,7 @@ def test_non_pending_objects_have_reasons_field():
 
 
 def test_detached_current_session_marked():
-    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-qualify）。"""
+    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-feature-qualify）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo/wt", "branch": "", "detached": True,
@@ -145,7 +145,7 @@ def test_detached_other_session_not_marked():
 
 
 def test_dirty_master_owner_despite_in_progress_change():
-    """脏 master + 存在 in-progress change -> owner=and-admit（in-progress 不门控）。"""
+    """脏 master + 存在 in-progress change -> owner=and-feature-admit（in-progress 不门控）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -157,12 +157,12 @@ def test_dirty_master_owner_despite_in_progress_change():
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
     assert obj["is_master"] is True
-    assert obj["owner"] == "and-admit"
+    assert obj["owner"] == "and-feature-admit"
     assert obj["disposal"] == "solidify"
 
 
 def test_dirty_master_owner_without_any_change():
-    """脏 master、无任何 change（历史滞留）-> owner=and-admit（无锚点要求）。"""
+    """脏 master、无任何 change（历史滞留）-> owner=and-feature-admit（无锚点要求）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -172,7 +172,7 @@ def test_dirty_master_owner_without_any_change():
     )
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
-    assert obj["owner"] == "and-admit"
+    assert obj["owner"] == "and-feature-admit"
     assert obj["disposal"] == "solidify"
 
 

@@ -9,22 +9,22 @@
 处置值：
   - solidify: 有可固化内容（未提交工作 / 游离未入主干提交）-> 无条件固化
               （提交 -> 游离态落分支 -> 合并 master→feature 同步 -> 推送）；
-              master worktree 脏亦归此：owner="and-admit"（收口动作见 and-admit 标准；in-progress 不门控）
+              master worktree 脏亦归此：owner="and-feature-admit"（收口动作见 and-feature-admit 标准；in-progress 不门控）
   - cleanup:  代码终端态（已合并+干净+change 非 in-progress 或孤儿已合并）-> 删 worktree+分支；
               游离纯残留（干净+HEAD 已入 master）-> 删沙箱+会话
   - recycle:  未合并分支 + 会话过期/无会话 -> 回收沙箱+会话，保留分支（待合并/进行中）
   - keep:     执行入口自保护 / in-progress 分支 / 未合并干净+会话活跃 / 非 feature 分支
   - stuck:    合并冲突未解决（dirty + in_merge）
-  - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后由 `and-admit` 执行 feature→master 合并）
+  - pending_merge: 未合并干净分支的标注（待合并门禁判定，门禁通过后由 `and-feature-admit` 执行 feature→master 合并）
 
 每个 worktree/会话对象含 `is_current_session`（是否当前会话所在，依据 `gate.current_session`），
-供 R7「游离态按会话切分」机械判定：当前会话游离态归 `and-qualify`，非当前会话游离态归环境看管 skill。
+供 R7「游离态按会话切分」机械判定：当前会话游离态归 `and-feature-qualify`，非当前会话游离态归环境看管 skill。
 
 判定依据与 spec「双信号驱动模型」「change 状态门控处置」「固化逻辑（无条件）」
 「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」及治理规范一致。
 
 git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir，游离 HEAD 祖先判定用 worktree 目录。
-`session_idle_days` 由 `--idle-days` 传入（**必传**；解析链：本次输入 > 项目 `.opencode/andops.yaml` 的 `skills.and-tidy.idle_days` > 兜底 2），
+`session_idle_days` 由 `--idle-days` 传入（**必传**；解析链：本次输入 > 项目 `.opencode/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2），
 本模块不内嵌常量（兜底默认 2 仅作参数缺失兜底）。
 
 用法:
@@ -106,7 +106,7 @@ def decide(inventory, idle_days):
     now_sec = int(time.time())
 
     # master 工作区提交判定不再依赖 change 状态门控（in-progress 不阻断、无锚点要求）：
-    # 工作区脏即收口提交（master 的未提交改动只来自 and-admit 自身）。
+    # 工作区脏即收口提交（master 的未提交改动只来自 and-feature-admit 自身）。
     session_by_dir = {}
     for s in sessions:
         d = s.get("directory", "")
@@ -169,7 +169,7 @@ def decide(inventory, idle_days):
         if is_master:
             if dirty:
                 obj["disposal"] = "solidify"
-                obj["owner"] = "and-admit"
+                obj["owner"] = "and-feature-admit"
                 obj["reason"] = "master 工作区脏，收口提交（归档产物 / 历史滞留）"
             else:
                 obj["reason"] = "master worktree 执行入口，自保护"
@@ -345,7 +345,7 @@ def decide(inventory, idle_days):
             obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
         objects.append(obj)
 
-    # ---- 4) change 归档判定（archive_ready，供 and-admit 归档执行）----
+    # ---- 4) change 归档判定（archive_ready，供 and-feature-admit 归档执行）----
     archive_list = []
     change_to_branch_map = {c.get("change"): c for c in correlations.get("change_to_branch", [])}
     for c in changes:
@@ -388,7 +388,7 @@ def main():
     ap.add_argument("--inventory", help="项目盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
     ap.add_argument("--idle-days", type=int, required=True,
-                    help="会话闲置阈值天数（必传；由调用方从项目 .opencode/andops.yaml 的 skills.and-tidy.idle_days 解析，缺则兜底 2）")
+                    help="会话闲置阈值天数（必传；由调用方从项目 .opencode/andops.yaml 的 skills.and-env-tidy.idle_days 解析，缺则兜底 2）")
     a = ap.parse_args()
 
     if a.inventory:
