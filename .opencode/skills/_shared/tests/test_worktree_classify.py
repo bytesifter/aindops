@@ -274,3 +274,48 @@ def test_merged_in_progress_active_session_keeps(monkeypatch):
     result = worktree_classify.decide(inv, idle_days=2)
     obj = result["objects"][0]
     assert obj["disposal"] == "keep"
+
+
+def _orphan_inv(sessions=None):
+    inv = _inventory(sessions=sessions)
+    inv["orphan_records"] = [{"directory": "D:/wt/orphan", "strategy": "git"}]
+    return inv
+
+
+def _orphan_obj(result):
+    return next(o for o in result["objects"] if o["object_type"] == "orphan_record")
+
+
+def test_orphan_record_empty_non_session_purges(monkeypatch):
+    """空 + 无 git + 非会话落点 -> purge（owner=and-env-tidy）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "empty")
+    result = worktree_classify.decide(_orphan_inv(), idle_days=15)
+    obj = _orphan_obj(result)
+    assert obj["disposal"] == "purge"
+    assert obj["owner"] == "and-env-tidy"
+
+
+def test_orphan_record_active_session_keeps(monkeypatch):
+    """被活跃会话落点引用 -> keep（不臆断删除）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "empty")
+    inv = _orphan_inv(sessions=[{"id": "ses_a", "directory": "D:/wt/orphan",
+                                 "time_updated": int(time.time())}])
+    obj = _orphan_obj(worktree_classify.decide(inv, idle_days=15))
+    assert obj["disposal"] == "keep"
+    assert "落点" in obj["reason"]
+
+
+def test_orphan_record_nonempty_keeps(monkeypatch):
+    """目录非空 -> keep（保守）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "nonempty")
+    obj = _orphan_obj(worktree_classify.decide(_orphan_inv(), idle_days=15))
+    assert obj["disposal"] == "keep"
+    assert "非空" in obj["reason"]
+
+
+def test_orphan_record_missing_dir_purges(monkeypatch):
+    """目录缺失（记录在、git 无）-> purge（record-only，待 OpenCode 回收）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "missing")
+    obj = _orphan_obj(worktree_classify.decide(_orphan_inv(), idle_days=15))
+    assert obj["disposal"] == "purge"
+    assert obj["owner"] == "and-env-tidy"

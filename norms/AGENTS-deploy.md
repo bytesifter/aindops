@@ -28,6 +28,8 @@
 
 [必须] **术语消歧**：**本地工作树** = 会话工作树（消费方侧）；**目标机工作树** = 目标机上按分支检出的 git worktree（skill 检出）。凡用"工作树"必带限定语。
 
+[必须] **本地工作树**由 **OpenCode** 创建与管理：其**创建 / 删除**均经 OpenCode（删除经 `DELETE /api/worktree {projectID, directory, force}`，[必须] 在 worktree 仍可用时执行）；[禁止] 用 `git worktree remove` 删除本地工作树（git 先删会使 OpenCode 记录成为不可删的孤儿）。**目标机工作树**（分支派生）的建 / 删仍归 skill（`git worktree add/remove`，见 §二）。
+
 [必须] **跨域只读**：机器域与项目域之间[禁止] 传递写指令；机器域可输出**只读观测**（如 registry 占用画像），其交付经**线下报告 + 人**，[禁止] 机器域直接操作应用对象。
 
 ## 三、入口契约
@@ -141,6 +143,6 @@
 
 [必须] 本文件与被删除的 `deploy/.env` **不同 scope**：后者是 env 默认别名（第二配置源），本文件 env 无关、与 `deploy/envs/<env>.env` 正交，[禁止] 视其为第二配置源。
 
-**最后更新**：2026-10-12
-**版本**：2.9
+**最后更新**：2026-10-17
+**版本**：2.10
 **相关文件**：../AGENTS.md（路由表）、./norms/AGENTS-skill.md（skill 产物落点）、./norms/AGENTS-openspec.md（规范与 spec 边界）

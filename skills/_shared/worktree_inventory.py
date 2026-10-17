@@ -32,6 +32,7 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -119,6 +120,31 @@ def fetch_worktrees_api(project, opencode_bin="opencode"):
     if isinstance(data, dict):
         return data.get("value", data.get("data", []))
     return data if isinstance(data, list) else []
+
+
+_FULL_PROJECT_ID = re.compile(r"[0-9a-f]{40}\Z")
+
+
+def is_full_project_id(value):
+    """projectID 是否完整（40 位十六进制）。路径目录名前缀（如 `338194`）不是合法 projectID。"""
+    return bool(value) and bool(_FULL_PROJECT_ID.match(str(value)))
+
+
+def resolve_project_id(master_dir, opencode_bin="opencode"):
+    """按 master_dir 的 canonical 解析**完整** projectID（[禁止] 用路径前缀）。
+
+    返回 (project_id, source)：source ∈ `resolved` / `api-failed:<...>` / `not-found`。
+    """
+    ok, data = opencode_api("GET", "/api/project", opencode_bin)
+    if not ok:
+        err = str((data or {}).get("error", ""))[:120] if isinstance(data, dict) else ""
+        return "", "api-failed:" + err
+    projects = data if isinstance(data, list) else (data or {}).get("data", [])
+    target = normalize(master_dir)
+    for p in projects if isinstance(projects, list) else []:
+        if normalize(p.get("canonical", "")) == target:
+            return str(p.get("id", "")), "resolved"
+    return "", "not-found"
 
 
 def fetch_git_worktrees(master_dir):
@@ -215,11 +241,19 @@ def branch_touched_changes(branch, master_dir):
     return names
 
 
-def build_inventory(project, master_dir, opencode_bin="opencode"):
-    """组装项目盘点 JSON（四对象 + 关联）。master_dir 为执行入口（当前会话，须 master 分支）。"""
+def build_inventory(project, master_dir, opencode_bin="opencode", project_source="arg"):
+    """组装项目盘点 JSON（四对象 + 关联）。master_dir 为执行入口（当前会话，须 master 分支）。
+
+    `project` 为**完整 projectID**（经 `resolve_project_id` 解析；[禁止] 路径前缀）；
+    为空时跳过 OpenCode 侧对象（会话 / 已保存 worktree）并记 `project_id_source` 原因。
+    """
     changes, changes_source = fetch_changes()
-    sessions, session_source = fetch_sessions(project, opencode_bin)
-    worktrees_api = fetch_worktrees_api(project, opencode_bin)
+    if project:
+        sessions, session_source = fetch_sessions(project, opencode_bin)
+        worktrees_api = fetch_worktrees_api(project, opencode_bin)
+    else:
+        sessions, session_source = [], "skipped:projectID-unresolved"
+        worktrees_api = []
     git_worktrees = fetch_git_worktrees(master_dir)
     feature_branches = fetch_feature_branches(master_dir)
 
@@ -339,8 +373,17 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
         },
     }
 
+    # OpenCode 孤儿记录：已保存 worktree 中「不在 git worktrees」的目录（记录在、git 无）
+    git_dirs_n = {normalize(w["directory"]) for w in enriched_git_wt if w.get("directory")}
+    orphan_records = [
+        {"directory": w["directory"], "strategy": w.get("strategy", "")}
+        for w in normalized_wt_api
+        if w.get("directory") and normalize(w["directory"]) not in git_dirs_n
+    ]
+
     return {
         "projectID": project,
+        "project_id_source": project_source,
         "master_dir": master_dir_n,
         "changes": changes,
         "changes_source": changes_source,
@@ -349,19 +392,30 @@ def build_inventory(project, master_dir, opencode_bin="opencode"):
         "worktrees_api": normalized_wt_api,
         "git_worktrees": enriched_git_wt,
         "feature_branches": enriched_branches,
+        "orphan_records": orphan_records,
         "correlations": correlations,
     }
 
 
 def main():
     ap = argparse.ArgumentParser(description="项目治理共享盘点模块")
-    ap.add_argument("--project", required=True, help="当前应用 projectID")
+    ap.add_argument("--project", required=True, help="当前应用 projectID（完整 id；仅为回退，优先按 master-dir 的 canonical 解析）")
     ap.add_argument("--master-dir", required=True, help="执行入口 worktree 目录（当前会话，须 master 分支）")
     ap.add_argument("--opencode", default="opencode", help="opencode 可执行文件路径")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     a = ap.parse_args()
 
-    inv = build_inventory(a.project, a.master_dir, a.opencode)
+    # projectID 解析：以 master-dir 的 canonical 为准（[禁止] 用路径前缀）；
+    # 解析失败回退完整 id 入参；再失败则跳过 OpenCode 侧对象并记 project_id_source。
+    resolved, source = resolve_project_id(a.master_dir, a.opencode)
+    if resolved:
+        project = resolved
+    elif is_full_project_id(a.project):
+        project, source = a.project, "arg"
+    else:
+        project = ""
+
+    inv = build_inventory(project, a.master_dir, a.opencode, project_source=source)
     if a.json:
         print(json.dumps(inv, ensure_ascii=False, indent=2))
     else:

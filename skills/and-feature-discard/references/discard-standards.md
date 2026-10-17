@@ -49,8 +49,10 @@
 [必须] **删除序列**（每个对象；[必须] 本地先行、远端后置）：
 
 ```
-1. 本地 worktree（如有）：git worktree remove <目录>
-     —— 脏 / 未跟踪导致拒绝时，经授权方可 --force
+1. 本地 worktree（如有）：DELETE /api/worktree {projectID, directory, force:false}
+     —— 本地工作树归 OpenCode 管理（projectID 为完整 id，见 ../_shared/references/inventory-contract.md）
+     —— [禁止] 用 git worktree remove 删 OpenCode 工作树（会制造不可删孤儿）
+     —— 脏 / 未跟踪导致拒绝时，经授权方可 force:true
 2. 本地分支：git branch -D <分支>            （未合并 → 需授权，见红线 §四）
 3. 远端分支：git push <remote> --delete <分支>  （[必须] 单独确认，见下）
 4. 会话（如有）：opencode session delete <id>
@@ -66,7 +68,7 @@
 
 | 对象 | 归属 | 说明 |
 |------|------|------|
-| 本地 worktree | **本 skill** | `git worktree remove`；未合并/脏经授权强制 |
+| 本地 worktree | **本 skill** | `DELETE /api/worktree {projectID,directory,force}`（OpenCode 管理）；未合并/脏经授权 `force:true` |
 | 本地分支 | **本 skill** | 未合并对象，经授权删除 |
 | 远端分支 | **本 skill** | 单独确认后 `push --delete` |
 | 会话 | **本 skill** | `opencode session delete`（经授权，不再要求「先固化」） |
@@ -95,6 +97,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-10-09
-**版本**：1.1
+**最后更新**：2026-10-17
+**版本**：1.2
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

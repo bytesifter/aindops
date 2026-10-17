@@ -20,6 +20,7 @@
 ## 三、不可逆动作
 
 - 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`（`and-feature-discard` 经逐对象授权的**未合并**对象例外，见 §四）。
+- `[必须]` **本地工作树**（会话工作树，消费方侧；术语见 `./norms/AGENTS-deploy.md` §五）归 **OpenCode**（管理方），其**删除**经 **`DELETE /api/worktree {projectID, directory, force}`**（[必须] 在 worktree 仍可用时执行）；`[禁止]` 用 `git worktree remove` 删本地工作树（git 先删会使 OpenCode 记录成为不可删孤儿）；`[禁止]` 无授权 `force:true`；失败即停、记原因，`[禁止]` 回落 git。目标机工作树（分支派生）仍归 skill（ssh 直驱目标机 git）。
 - 会话删除前 [必须] 保证其代码工作已入 git（纯会话回收豁免该前提）。
 - **已合并本地分支**（已证并入 master）：`git branch` 删除在分支配有 upstream 时按 upstream 判定，上游落后 / 分叉会**误拒**；[必须] 先摘除该过期上游追踪配置（有上游时 `git branch --unset-upstream`）再去误因删除。该序列 [禁止] 视为「绕过 git 拒绝」——删除子命令仍把关（未并入 master 即拒），全程 [禁止] `-D` / `--force`。
 
@@ -36,6 +37,6 @@
 
 - `and-feature-qualify` 不写 master；`and-feature-admit` 不碰他人脏工作；`and-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-feature-discard` 只废弃**未合并**对象、不自动发现。
 
-**最后更新**：2026-10-09
-**版本**：1.5
+**最后更新**：2026-10-17
+**版本**：1.6
 **相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`
