@@ -1,7 +1,7 @@
 # 端到端测试报告 master
 
-- 时间：2026-10-17 14:05:03
-- 应用：3381949a6a784e6d7ad92b28025c45963eec03d0
+- 时间：2026-10-17 23:10:03
+- 应用：andops
 - 分支：master
 - 档位（profile）：delivery
 - 标准版本：1.8（skill 内部 `references/integration-standards.md`）
@@ -11,15 +11,15 @@
 - 用例数：0
 - 通过：0
 - 失败：0
-- 覆盖率：不适用
-- 结论：未执行
+- 覆盖率：未测量
+- 结论：未执行（不适用：已声明 `env: skip`）
 
-## 明细
+## 说明
 
-| 用例 | 结果 | 备注 |
-|------|------|------|
-| 端到端测试 | 未执行 | 不适用：`.opencode/andops.yaml` 声明 `env: skip`（本仓为规范 / 工具仓，无环境层、无 `deploy/` 标准入口，不部署） |
+- `.opencode/andops.yaml` 声明 `env: "skip"` → 无环境层：不部署、不跑端到端（见 `references/integration-standards.md` §九）。
+- 无 `deploy/deploy.sh` 标准入口 → 供给 / 预热 / `build` / `up` 均无对象（[禁止] 臆断预热方式）；目标机 `101` 无本项目 base clone，无目标机工作树。
+- 端到端层面的替代证据：`openspec validate --all`（16 passed / 0 failed）+ 合并门禁 / 归档的确定性判定结果，见集成收口报告。
 
 ## 关键风险
 
-- 无环境层对象；本轮风险集中在 skill 行为契约与改名联动，已由单元层证据与集成收口报告「异常」区覆盖。
+- 真机端到端未执行；本仓无运行时产物，首次具备环境层时需按入口契约重新验证并补齐 `env: auto` 声明。
