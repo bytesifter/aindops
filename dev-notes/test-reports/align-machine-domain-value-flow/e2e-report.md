@@ -56,3 +56,9 @@
 ## 备注
 
 - 真机端到端（部署到测试机 → 供给 → 就绪判定）未执行；按 `./norms/AGENTS-deploy.md` §七 记为「未执行」，首次真机供给时由「缺失即硬失败」的提示兜住未注入键。
+
+## 本轮准出复核（and-feature-qualify · 2026-10-17）
+
+- 环境层适用性：`.opencode/andops.yaml` 声明 `env: "skip"` → 记「**未执行（不适用：已声明 skip）**」；本仓为规范 / 工具仓，无部署产物、无目标测试环境。
+- 闭环门禁本轮重跑：`openspec validate align-machine-domain-value-flow` → valid（0 issues）；`check_norms.py .` → exit 0（errors 0 / warnings 0）。
+- 结论：未执行（不适用：已声明 skip）；上表「6.6」交集处置结论不变。

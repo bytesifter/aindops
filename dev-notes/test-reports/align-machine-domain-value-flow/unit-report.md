@@ -57,3 +57,23 @@
 ## 备注
 
 - 环境：无目标机、无 k8s 集群 → 上述用例均为**静态 + 合成行为**断言（不含真机供给），真机供给归系统内 / 端到端层。
+
+## 本轮准出复跑（and-feature-qualify · 2026-10-17）
+
+- 分支：`feature/align-machine-domain-value-flow`（提交 `1d6e2d9`）
+- 用例数：178（shell 121 + Python 57）
+- 通过：178
+- 失败：0
+- 覆盖率：未测量
+- 结论：pass
+
+| 套件 | 用例 | 结果 |
+|------|------|------|
+| `skills/and-machine-manage/tests/floor.test.sh` | 19 | pass=19 fail=0 |
+| `skills/and-machine-manage/tests/machine-env-prefix.test.sh` | 43 | pass=43 fail=0 |
+| `skills/and-machine-manage/tests/version-defaults.test.sh` | 49 | pass=49 fail=0 |
+| `skills/and-machine-manage/tests/storage-class.test.sh` | 10 | pass=10 fail=0 |
+| `skills/_shared/tests`（pytest） | 57 | 57 passed |
+| `bash -n`（`skills/and-machine-manage/scripts/**/*.sh`） | — | 0 个语法失败 |
+
+> 复跑结论与首轮一致（shell 121 例全绿）；Python 侧 57 例为本轮补录，覆盖 `_shared` 的 worktree 三件套与检查器。

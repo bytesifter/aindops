@@ -35,3 +35,19 @@
 
 - 真机未测：`configure-*` / `prepare-*` 在真实机器上的取值注入（尤其 `DEPLOY_KEY_PATH` / `GRAFANA_DASHBOARDS_DIR` 这类路径必须预先存在的键）未在真机验证 → 风险由「缺失即硬失败」的提示兜住（首次真机供给会立即暴露未注入键，而非静默错值）。
 - 与 `align-machine-image-reclaim-guard` 的文件交集见 e2e 报告「6.6」。
+
+## 本轮准出复核（and-feature-qualify · 2026-10-17）
+
+- 环境层适用性：`.opencode/andops.yaml` 声明 `env: "skip"` → 按 `references/verify-standards.md` §五 记「**不适用（已声明 skip）**」，不部署、不跑系统内测试（unit 已在本地跑，见 `unit-report.md`）。
+- 只读复算（本地可判，非环境层测试）：
+
+| 复核项 | 复算命令 | 本轮结果 |
+|--------|----------|----------|
+| `machine:` 段叶子键 | `yaml.safe_load` 遍历计数 | **46**（与上表一致） |
+| `:?` 站点（机制甲硬失败面） | 逐文件计数 `$\{[A-Z0-9_]+:\?` | **76**（上表记 75，差 1，见 `consistency-report.md` SUGGESTION-1） |
+| 两条转发链共用键表 | `provision.sh:100-101` 复用 `$(am_machine_env_prefix)` | ✓ 不变 |
+| 副本同步 | `python3 skills/_shared/tests/check_skill_copy_sync.py` | exit 0（0 处不一致） |
+| 声明面键校验 | `python3 skills/_shared/tests/check_declaration_keys.py` | exit 0（0 处缺失） |
+| 默认常量散落 | `python3 skills/_shared/tests/check_no_loose_defaults.py` | exit 0（0 处命中，扫 34 文件） |
+
+- 结论：**不适用（已声明 skip）**；上表既有转发链核对结论本轮复核不变。
