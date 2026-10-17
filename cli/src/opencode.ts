@@ -143,13 +143,29 @@ function isSourceRepo(targetDir: string, repoRoot: string): boolean {
 
 // ---- skill 清单（单一权威：AndOps 仓库 skills/ 目录） ----
 
-/** 源仓库 skills/ 目录下的 and-* skill 目录名清单（command 生成与反向清理的单一基准） */
+/** skill 存在判据：`skills/<name>/` 目录且含 `SKILL.md`。
+ *
+ * 仅「目录 + `and-` 前缀」不足以判定 skill——改名 / 退役后可能残留只含被忽略产物
+ * （如 `__pycache__/`）的空壳目录，`git mv` 删不掉被忽略文件。缺 `SKILL.md` 的目录
+ * SHALL NOT 视为 skill（注册清单 / command / 副本 / 反向清理的单一基准）。
+ * `_shared` 无 `SKILL.md`，不经此处（走各调用点的独立分支）。
+ */
+async function isSkillDir(repoRoot: string, name: string): Promise<boolean> {
+  return pathExists(path.join(repoRoot, "skills", name, "SKILL.md"));
+}
+
+/** 源仓库 skills/ 目录下的 and-* skill 目录名清单（含 `SKILL.md` 者为 skill；command 生成与反向清理的单一基准） */
 async function listSourceSkills(repoRoot: string): Promise<string[]> {
   const srcDir = path.join(repoRoot, "skills");
   const entries = (await fs.readdir(srcDir, { withFileTypes: true }))
     .filter((e) => e.isDirectory())
-    .map((e) => e.name);
-  return entries.filter((n) => n.startsWith("and-"));
+    .map((e) => e.name)
+    .filter((n) => n.startsWith("and-"));
+  const out: string[] = [];
+  for (const name of entries) {
+    if (await isSkillDir(repoRoot, name)) out.push(name);
+  }
+  return out;
 }
 
 /** 读取 skill 目录 SKILL.md frontmatter 的 description（无则空串） */

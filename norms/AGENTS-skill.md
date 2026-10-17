@@ -19,6 +19,10 @@
   - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词）。
   - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-manage`（对象 `machine` + 动作 `manage`）。
 - **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：标记为**「仅本仓」**的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
+- **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
+  - **旧名终检 [必须] 前移到 merge 之后**：覆盖「skill 目录名 = `SKILL.md` name = spec ID = command 名 = `.opencode/skills/` 副本目录名」五面的旧名终检，[必须] 在 **merge（及携带 change 归档）之后**复跑；[禁止] 只以 feature worktree 的终检为准——被忽略产物占住的空壳目录、与归档写回的旧名 spec，都只在长期 worktree / 归档**之后**出现，干净 feature worktree 结构性地看不见。
+  - **在飞 change 的旧名引用 [必须] 在合并前处置**：引用被改名对象、或携带其**旧名 spec delta** 的**在飞 change**，[必须] 在合并前同步改名（或收敛其 delta 目标）；[禁止] 留到归档时按旧名写回、复活旧名能力 spec。
+  - **守护**：`skills/_shared/tests/check_skill_residue.py` 报「空壳 skill 目录」（缺 `SKILL.md` 的 `and-*` 目录）与「悬空 `and-*` 能力 spec」（无对应 skill）。
 
 ## 三、`SKILL.md` 结构（团队增量）
 
@@ -60,6 +64,6 @@
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
 **最后更新**：2026-10-17
-**版本**：2.4
+**版本**：2.5
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）
