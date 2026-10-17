@@ -13,8 +13,12 @@
 ## 二、目录与命名（团队增量）
 
 - **目录**：skill 放 `skills/<name>/`，含 `SKILL.md` + `references/`；共享代码与契约放 `skills/_shared/`。
-- **命名**：`and-<name>`（`and-` 为 AndOps 保留前缀）。
-- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：标记为**「仅本仓」**的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine`）。
+- **命名**：`and-<对象>-<动作>`（`and-` 为 AndOps 保留前缀）：
+  - **段2 = 作用对象**（对谁做）；**段3 = 施动动作**（做什么）。
+  - **两段 [必须] 都在**，**段序固定**（对象在前、动作在后）；禁止段序倒置、禁止缺段。
+  - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词）。
+  - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-manage`（对象 `machine` + 动作 `manage`）。
+- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：标记为**「仅本仓」**的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
 
 ## 三、`SKILL.md` 结构（团队增量）
 
@@ -53,9 +57,9 @@
 | 项目声明 | `.opencode/andops.yaml` |
 | 项目实现 | `deploy/deploy.sh` |
 
-> **仅本仓 skill**：个别公共层 skill（如 `and-machine`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
+> **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-10-09
-**版本**：2.3
+**最后更新**：2026-10-17
+**版本**：2.4
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

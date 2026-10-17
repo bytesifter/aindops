@@ -1,17 +1,17 @@
 # 安全地板（收口、看管与废弃共享权威）
 
-本文件是 AndOps skill **基础定义（`./base-definition.md`）的安全地板**，也是收口、看管与废弃 skill（`and-qualify` / `and-admit` / `and-tidy` / `and-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。
+本文件是 AndOps skill **基础定义（`./base-definition.md`）的安全地板**，也是收口、看管与废弃 skill（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。
 
 ## 一、执行入口
 
-- `and-qualify`：仅**非 master** 的当前会话 worktree（`feature/<change>` 或游离态）。
-- `and-admit` / `and-tidy` / `and-discard`：仅 **master worktree**。
+- `and-feature-qualify`：仅**非 master** 的当前会话 worktree（`feature/<change>` 或游离态）。
+- `and-feature-admit` / `and-env-tidy` / `and-feature-discard`：仅 **master worktree**。
 - [禁止] 在错误入口执行；入口不符即停。
 
-## 二、目标机写操作（git 归 skill · runtime 归入口 · 机器供给归 and-machine）
+## 二、目标机写操作（git 归 skill · runtime 归入口 · 机器供给归 and-machine-manage）
 
-- `[必须]` 目标机写操作按**操作类型**分属：**git 归 skill**（base clone / `fetch` / worktree 建删），**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / 升级 / `recycle` / 可选 `warm` / 可选 `prune`），**机器供给归 andops `and-machine`**（环境初始化 / 机器回收）。**应用制品**（基础镜像 / 应用镜像）的生产 / 清理归**入口**（应用 runtime；预热由收口 / 准入 skill 驱动、清理由看管 skill 经人工确认驱动），`[禁止]` 机器域生产或选择性删除应用制品。接口、动词与就绪判定的**单一权威**见 `./norms/AGENTS-deploy.md`，本节不复述其正文。
-- `[禁止]` 三件套管**机器供给**（直连 `kubectl` / `helm` / `containerd` 装机器 / 建集群 / 回收）；机器供给须经 andops `and-machine`（显式、用户输入驱动）。
+- `[必须]` 目标机写操作按**操作类型**分属：**git 归 skill**（base clone / `fetch` / worktree 建删），**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / 升级 / `recycle` / 可选 `warm` / 可选 `prune`），**机器供给归 andops `and-machine-manage`**（环境初始化 / 机器回收）。**应用制品**（基础镜像 / 应用镜像）的生产 / 清理归**入口**（应用 runtime；预热由收口 / 准入 skill 驱动、清理由看管 skill 经人工确认驱动），`[禁止]` 机器域生产或选择性删除应用制品。接口、动词与就绪判定的**单一权威**见 `./norms/AGENTS-deploy.md`，本节不复述其正文。
+- `[禁止]` 三件套管**机器供给**（直连 `kubectl` / `helm` / `containerd` 装机器 / 建集群 / 回收）；机器供给须经 andops `and-machine-manage`（显式、用户输入驱动）。
 - `[禁止]` 直连 `kubectl` / `helm` / 集群 API 执行变更动作；`[禁止]` skill 操作目标机**非 git 文件 / 容器**。
 - `[必须]` 目标机 **git** 破坏性动作（worktree 移除）由 **skill 自守**：`[禁止]` `-D` / `--force`，git 拒绝即停、记原因继续。
 - 测试验证类只读访问（读状态 / 探针 / 日志）可直连，不受本约束。
@@ -19,23 +19,23 @@
 
 ## 三、不可逆动作
 
-- 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`（`and-discard` 经逐对象授权的**未合并**对象例外，见 §四）。
+- 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`（`and-feature-discard` 经逐对象授权的**未合并**对象例外，见 §四）。
 - 会话删除前 [必须] 保证其代码工作已入 git（纯会话回收豁免该前提）。
 - **已合并本地分支**（已证并入 master）：`git branch` 删除在分支配有 upstream 时按 upstream 判定，上游落后 / 分叉会**误拒**；[必须] 先摘除该过期上游追踪配置（有上游时 `git branch --unset-upstream`）再去误因删除。该序列 [禁止] 视为「绕过 git 拒绝」——删除子命令仍把关（未并入 master 即拒），全程 [禁止] `-D` / `--force`。
 
-## 四、废弃破坏性红线（`and-discard` 专属）
+## 四、废弃破坏性红线（`and-feature-discard` 专属）
 
-- `[禁止]` 自主发现并删除：候选 `[必须]` 来自 `and-tidy` 治理报告；本 skill 不自行重扫。
+- `[禁止]` 自主发现并删除：候选 `[必须]` 来自 `and-env-tidy` 治理报告；本 skill 不自行重扫。
 - `[必须]` 逐对象人工授权（对象 + 理由），删除前展示**丢失清单**（未入 master 的提交 / 未跟踪文件 / 远端 ref）。
 - `[必须]` 仅**经授权的未合并对象**才可使用强制删除（本地分支 / 远端分支 / 脏 worktree 的强制移除）——此处 git 的拒绝是「未经授权」信号；`[禁止]` 未经授权使用强制删除。
 - `[必须]` **远端**删除单独确认（本地先行、远端后置）。
-- `[禁止]` 触碰**已合并**对象（归 `and-tidy` / `and-admit`）。
+- `[禁止]` 触碰**已合并**对象（归 `and-env-tidy` / `and-feature-admit`）。
 - `[必须]` 删前复验对象**实时**状态与报告一致，不一致即停。
 
 ## 五、只写自己该写的对象
 
-- `and-qualify` 不写 master；`and-admit` 不碰他人脏工作；`and-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-discard` 只废弃**未合并**对象、不自动发现。
+- `and-feature-qualify` 不写 master；`and-feature-admit` 不碰他人脏工作；`and-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-feature-discard` 只废弃**未合并**对象、不自动发现。
 
 **最后更新**：2026-10-09
 **版本**：1.5
-**相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-qualify/references/verify-standards.md`、`../../and-admit/references/integration-standards.md`、`../../and-tidy/references/governance-standards.md`、`../../and-discard/references/`
+**相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`

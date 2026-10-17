@@ -12,12 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "skills" / "_shared" / "references" / "base-definition.md"
-SKILLS = ["and-qualify", "and-admit", "and-tidy", "and-discard"]
+SKILLS = ["and-feature-qualify", "and-feature-admit", "and-env-tidy", "and-feature-discard"]
 REPORT_STANDARDS = [
-    "and-tidy/references/governance-standards.md",
-    "and-discard/references/discard-standards.md",
-    "and-admit/references/integration-standards.md",
-    "and-qualify/references/verify-standards.md",
+    "and-env-tidy/references/governance-standards.md",
+    "and-feature-discard/references/discard-standards.md",
+    "and-feature-admit/references/integration-standards.md",
+    "and-feature-qualify/references/verify-standards.md",
 ]
 BASE_SECTIONS = ["一、价值序", "二、不变量", "三、委托边界"]
 

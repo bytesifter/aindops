@@ -90,7 +90,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | 交付 | **制品**（构建 / 镜像） | 已建（入口 `build`） |
 | 部署 | **开发 / 测试机**部署 | 已建（生产部署未建） |
 | 运维 | 生产运维 / 运营 | 未建 |
-| （收口） | 验证 → 交付之间的**集成机制**（合主干 + 归档） | 已建（`and-admit` 等） |
+| （收口） | 验证 → 交付之间的**集成机制**（合主干 + 归档） | 已建（`and-feature-admit` 等） |
 
 注：现「7 环节」词汇不含**收口**，但它是团队最重机制，位置在**验证与交付之间**；本文件显式补记，避免语义漂移。
 
@@ -101,14 +101,14 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 **已建（规范 + 执行 + 证据闭环）**
 
 - **实现环节**：`norms/AGENTS-code.md` + `/opsx-apply`。
-- **验证环节**：`norms/AGENTS-test.md` + `and-qualify`（报告）+ `and-admit` G3 门禁 + master 三层集成验证。
-- **收口 / 看管 / 受控废弃**：`and-qualify` / `and-admit` / `and-tidy` / `and-discard`。
+- **验证环节**：`norms/AGENTS-test.md` + `and-feature-qualify`（报告）+ `and-feature-admit` G3 门禁 + master 三层集成验证。
+- **收口 / 看管 / 受控废弃**：`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`。
 - **部署（开发 / 测试机）**：`norms/AGENTS-deploy.md`（git 归 skill / runtime 归入口 · 分支派生 · 目录约定 · 就绪三态）。
-- **项目就绪与配置自理**：`and-readiness`（五面**只读**诊断 + 配置修复 + 整备）。
-- **机器域**：`and-machine`（供给 / 修复 / 观测 / 执行；**仅 andops**）。
-- **审计 / 校验族（5）**：`and-norm-audit` / `and-implementation-audit` / `and-design-system-audit` / `and-openspec-upstream-audit` / `and-validate-article`（只读报告，不自动修）。
+- **项目就绪与配置自理**：`and-env-ready`（五面**只读**诊断 + 配置修复 + 整备）。
+- **机器域**：`and-machine-manage`（供给 / 修复 / 观测 / 执行；**仅 andops**）。
+- **审计 / 校验族（5）**：`and-norm-audit` / `and-implementation-audit` / `and-design-system-audit` / `and-openspec-upstream-audit` / `and-article-validate`（只读报告，不自动修）。
 - **自举安装器**：`@andops/cli`（`and init` / `and update`）→ 部署到项目 `.opencode/`（行为契约见 `openspec/specs/andops-cli`）。
-- **环境生命周期（派生 ns 回收）**：`and-admit` 合并时主回收 + `and-tidy` 审计兜底。
+- **环境生命周期（派生 ns 回收）**：`and-feature-admit` 合并时主回收 + `and-env-tidy` 审计兜底。
 
 **半建**
 
@@ -117,7 +117,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 **未建**
 
-- **发布能力**：`and-release` 为**占位桩**（未实现）。
+- **发布能力**：`and-version-release` 为**占位桩**（未实现）。
 - **生产部署**：审批 / 回滚 / 生产密钥 / 高可用。
 - **生产运维 / 运营**：监控 / 事故 / 运营。
 
@@ -129,7 +129,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 1. **需求环节**：生产者规范 + skill。
 2. **方案环节**：生产者规范 + skill（启用 `dev-notes/proposals/` 落点）。
-3. **发布能力**：`and-release` 实现（版本 / tag / 发布流水线）。
+3. **发布能力**：`and-version-release` 实现（版本 / tag / 发布流水线）。
 4. **生产部署**：审批 / 回滚 / 生产密钥 / 高可用。
 5. **运维 + 运营**：监控 / 事故 / 运营。
 

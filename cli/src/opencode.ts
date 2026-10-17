@@ -407,10 +407,10 @@ interface DeclKey {
 
 const DECL_KEYS: DeclKey[] = [
   {
-    path: "skills.and-tidy.idle_days",
+    path: "skills.and-env-tidy.idle_days",
     present: (t) => /(^|\n)[^\S\n]*idle_days\s*:/.test(t),
     canBackfill: (t) => !/(^|\n)skills\s*:/.test(t),
-    snippet: "skills:\n  and-tidy:\n    idle_days: 2\n",
+    snippet: "skills:\n  and-env-tidy:\n    idle_days: 2\n",
   },
 ];
 
