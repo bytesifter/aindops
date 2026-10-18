@@ -115,16 +115,28 @@ am_pipe_payload() { # $1=env 前缀  < 目标侧脚本（stdin）
 AM_ITEMS=()
 am_record() { AM_ITEMS+=("${1}|${2}|${3}"); }
 
+# JSON 字符串转义（detail 里可能出现引号：如 OS版本 的 VERSION_ID="26.04"）；
+# 不转义会让 --json 输出不是合法 JSON，机器侧无法直接解析。
+_am_json_esc() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\n'/\\n}"
+    s="${s//$'\r'/\\r}"
+    s="${s//$'\t'/\\t}"
+    printf '%s' "${s}"
+}
+
 am_emit() {
     if [ "${AM_JSON:-0}" = "1" ]; then
-        printf '{"machine":"%s","action":"%s","items":[' "${AM_MACHINE:-}" "${AM_ACTION:-}"
+        printf '{"machine":"%s","action":"%s","items":[' "$(_am_json_esc "${AM_MACHINE:-}")" "$(_am_json_esc "${AM_ACTION:-}")"
         if [ "${#AM_ITEMS[@]}" -gt 0 ]; then
             local first=1 i n r d
             for i in "${AM_ITEMS[@]}"; do
                 n="${i%%|*}"; r="${i#*|}"; r="${r%%|*}"; d="${i##*|}"
                 [ "${first}" = "1" ] || printf ','
                 first=0
-                printf '{"name":"%s","result":"%s","detail":"%s"}' "${n}" "${r}" "${d}"
+                printf '{"name":"%s","result":"%s","detail":"%s"}' "$(_am_json_esc "${n}")" "$(_am_json_esc "${r}")" "$(_am_json_esc "${d}")"
             done
         fi
         printf ']}\n'
