@@ -28,6 +28,7 @@
 - [禁止] 把**项目派生项**写进 `.opencode/machines/`——机器面只装**机器作用域**参数。
 - [必须] 机器**出网事实**在声明面声明：`DNS_SERVERS` 与 `PROXY_ENABLE` / `PROXY`；其**应用**的唯一权威见 §四.4。
 - [必须] **面向人的服务面开关**在声明面声明：`MONITOR`（监控栈）与 `REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI）；缺省 `on` / `5001`，off = 该面**整体 no-op 且不播报地址**。对外可达端点 [必须] 满足 §四.7 四闭合。
+- [必须] 机器**外部入口寻址**在声明面声明：`BASE_DOMAIN`（基域名）；其**应用**（`*.<基域名>` → 本机地址）的唯一权威见 §四.10。缺声明即**不就绪**，[禁止] 回落项目声明面（`deploy/envs/`）或内置默认。
 - [必须] **声明面是护栏锚**：`lib/baseline.env`（机器基线）与 `AGENTS-deploy.md` §五（目录约定）是护栏判定的输入，[必须] 准确（schema 齐、禁项目派生项）。
 
 ## 四、能力面
@@ -108,6 +109,14 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 > 后果：写死后任何一次 skill 改名都会让测试指向不存在的目录——实测在 `and-machine` → `and-machine-manage` 一次改名中，**2 个新增测试即因此双红**（`grep: …/skills/and-machine/…: No such file or directory`），另有 7 处只是被 git 的目录改名顺带映射过去（下次改名同样会断）。**守卫自身 [必须] 遵守本条**（自推导根路径），否则它会被下一次改名一并打坏。
 
 确定性校验：`skills/_shared/tests/check_skill_self_ref.py`（射程：`skills/and-*/tests/*.test.sh`；含负向用例）。已知覆盖边界：不覆盖 `.py` 用例中以假名做的断言夹具、以及非 `tests/` 的脚本。
+### 4.10 外部入口寻址供给（基域名泛解析）
+
+[必须] 供给以声明面 `BASE_DOMAIN` 使 `*.<基域名>` 解析到**本机地址**，令该机全部项目 / 分支的环境名（`host = <ns>.<基域名>`，派生规则见 `./norms/AGENTS-deploy.md`）在无逐条 hosts 记录的客户机上可解析。
+
+- [必须] 缺失 / 非法 `BASE_DOMAIN` → 供给与就绪判定**报告并失败**（原因含键名），[禁止] 回落项目声明面或内置默认。
+- [必须] 幂等：配置内容一致即跳过写入与服务重启；重复执行结果一致。
+- [禁止] 把基域名写进项目声明面（`deploy/envs/`）——基域名是**机器事实**。
+- [必须] 判据只看**结果**：`*.<基域名>` 解析到本机地址；解析服务与监听方式（**手段**）不写死，交 AI 依目标决定并留痕。
 
 ## 五、不变量地板（确定性，写死 + 可校验）
 
@@ -121,7 +130,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 | G6 留痕 | 无记录 → 动作失败 | 决定留痕 |
 
 - [必须] 组件独占数据的**保护集合**由**机器自证推导**（`systemctl show … StateDirectory/DataDirectory/LogsDirectory`）叠加声明面，[禁止] 仅靠人工枚举维护。
-- [必须] 路径归属只编码**稳定边界**：`~/.andops/worktrees/*` = **分支域**（有主不碰、无主交孤儿）；`~/.andops/repos/*` = **机器域，仅 `decommission` 清**（D7）；应用域边界含 `/var/log/pods`、`/var/log/containers`、`LOCAL_PATH_DIR/pvc-*`。
+- [必须] 路径归属只编码**稳定边界**：`~/.andops/worktrees/*` = **分支域**（有主不碰、无主交孤儿）；`~/.andops/repos/*` = **机器域，仅 `decommission` 清**（D7）；`~/.andops/tmp/*` = **一次性域**（项目的一次性工作产物：验证用日志 / 脚本 / 临时 env；用后即清，机器域可整体清）；应用域边界含 `/var/log/pods`、`/var/log/containers`、`LOCAL_PATH_DIR/pvc-*`。
 - [禁止] 机器域选择性删除应用制品（应用镜像）。
 
 ## 六、停止纪律
@@ -147,6 +156,6 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 依据来源：**目标（用户意图）+ base-definition（价值序 / 不变量 / 委托边界）+ safety-redlines**。**意图与 `pre`** 见 `./intents.md`。
 
-**最后更新**：2026-10-17
+**最后更新**：2026-10-18
 **版本**：0.8
 **相关文件**：../SKILL.md、./intents.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`

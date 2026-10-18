@@ -81,6 +81,12 @@
 
 [必须] **供给归 skill**：经 ssh 直驱目标机 git——确保 base clone（`~/.andops/repos/<project>.git`，缺则 `clone --bare`、否则 `fetch`）→ `git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支>` → `cd <worktree>/deploy`。[必须] 目标机工作树路径为 `分支`（当前分支名）的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] skill 直连目标机**非 git 文件 / 容器 / 集群**。
 
+[必须] **工作面落点与用后即清**：验证 / 部署过程产生的**一次性工作产物**（运行日志、临时脚本、临时 env 文件）[必须] 落 `~/.andops/tmp/<project>/`（落点约定见 `./norms/AGENTS-deploy.md` §五）；[禁止] 落 home 根等无归属位置。验证结束 [必须] **先归档、后清理**——先把需留存的证据写进分层测试报告，再清一次性域（[禁止] 先清后归档）。
+
+[必须] 验证用的**工作副本** [必须] 复用**迭代分支工作树**（上条 `git worktree add` 的那一份）；[禁止] 另建「验证装置 / 沙箱」一类副本，[禁止] 在目标机上直接 clone 一份仓库替代工作树。工作树移除按 `./norms/AGENTS-deploy.md` §八（分支生命终点回收）执行，[禁止] `--force`。
+
+[必须] **外部入口地址取值**：驱动入口前，消费方 [必须] 读所选**机器声明面**的基域名并作为入口运行时参数传入（`host = <ns>.<基域名>`，规则见 `./norms/AGENTS-deploy.md` §四.1）；[禁止] 从项目声明面取值，[禁止] 自行拼接 host；基域名缺失 → 记「不就绪 + 原因」并按 §七 不阻断闭环。
+
 [必须] **ensure-ready**：驱动入口前先探入口就绪读面（`check --env <活跃环境> --json`，含凭据缺失 reason）；未就绪 → 驱动入口初始化；仍不就绪 / 入口不会自举 → 记「未就绪」并提示（不阻断闭环，见 §七）。
 
 [必须] 在检出后的目标机工作树内驱动入口 `build` / `up` / `check` / `smoke`；`分支` 原样传，`ns` / 镜像 tag 变换归入口（见 `./norms/AGENTS-deploy.md` §四）。
@@ -150,6 +156,6 @@
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
-**最后更新**：2026-10-17
-**版本**：1.6
+**最后更新**：2026-10-18
+**版本**：1.7
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）

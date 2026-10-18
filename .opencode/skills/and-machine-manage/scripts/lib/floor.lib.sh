@@ -43,10 +43,11 @@ fl_owner_of() { # $1=path
     local p="$1" home
     home="${ANDOPS_HOME:-/root/.andops}"
 
-    # 分支域 / 机器域(base clone, 仅退役清) —— 目标机目录约定(AGENTS-deploy §五)
+    # 分支域 / 机器域(base clone, 仅退役清) / 一次性域 —— 目标机目录约定(AGENTS-deploy §五)
     case "${p}" in
         "${home}/worktrees/"*) printf 'branch';  return 0 ;;
         "${home}/repos/"*)     printf 'machine'; return 0 ;;
+        "${home}/tmp/"*)       printf 'machine'; return 0 ;;  # 一次性域（用后即清；机器域可整体清）
     esac
 
     # 应用域【稳定边界】：pod/容器日志、应用宿主数据（local-path）、部署产物

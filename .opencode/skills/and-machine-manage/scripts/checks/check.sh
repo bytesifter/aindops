@@ -123,10 +123,17 @@ if [ "${MONITOR:-on}" = "on" ]; then
 else
     p "监控层" SKIP "MONITOR=off（未启用）"
 fi
+# ---- 外部入口泛解析（机器面基域名：*.<基域名> -> 本机）----
+if reason="$(addressing_ready 2>&1)"; then
+    p "外部入口泛解析" PASS "*.${BASE_DOMAIN} 解析到 ${HOST}"
+else
+    p "外部入口泛解析" FAIL "${reason}"
+fi
 PROBE
 )"
 
-probe_out="$(am_ssh_pipe "export CLOCK_OFFSET_THRESHOLD='${CLOCK_OFFSET_THRESHOLD}' MONITOR='${MONITOR:-on}' REGISTRY_UI='${REGISTRY_UI:-on}' REGISTRY_UI_PORT='${REGISTRY_UI_PORT:-5001}'" <<<"${probe}")"
+probe_input="$(cat "${SCRIPT_DIR}/../lib/addressing.lib.sh"; printf '\n'; printf '%s\n' "${probe}")"
+probe_out="$(am_ssh_pipe "export CLOCK_OFFSET_THRESHOLD='${CLOCK_OFFSET_THRESHOLD}' MONITOR='${MONITOR:-on}' REGISTRY_UI='${REGISTRY_UI:-on}' REGISTRY_UI_PORT='${REGISTRY_UI_PORT:-5001}' HOST='${HOST}' BASE_DOMAIN='${BASE_DOMAIN:-}'" <<<"${probe_input}")"
 probe_rc=$?
 if [ "${probe_rc}" -ne 0 ]; then
     am_record "目标机探测" FAIL "探测执行失败（rc=${probe_rc}；检查 ssh 前缀/连接）"
