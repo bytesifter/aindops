@@ -1,6 +1,6 @@
 # and-feature-qualify 验证标准（skill 内部权威）
 
-本文档是 `and-feature-qualify` skill 的**行为标准唯一权威**：定义 feature 侧开发后验证的判定规则——固化、同步主干、冲突解决、change↔代码一致性核对、部署、分层测试、报告、推送。本文件随 skill 分发（位于 `skills/and-feature-qualify/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+本文档是 `and-feature-qualify` skill 的**行为标准唯一权威**：定义 feature 侧开发后验证的判定规则——固化、同步主干、冲突解决、change↔代码一致性核对、部署、分层测试、证据、推送。本文件随 skill 分发（位于 `skills/and-feature-qualify/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
 
 **边界**：本 skill 在**当前会话所在 worktree（非 master；`feature/<change>` 或游离态）**内执行；**其他会话 / 无会话的游离态**固化与环境看管归 `and-env-tidy`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`。
 
@@ -35,9 +35,9 @@
 4. 一致性核对 change↔代码一致性核对（入参 = 前置门禁口径的 change 列表，本步重取；判定与三态见本节下文；报告体例见 §六）
 5. 推送      git -C <当前 worktree> push -u origin <当前分支>（使目标机可 fetch；先推后拉）
 6. 检出+部署 ensure-ready（探 `check --json`，见 §五）→ skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy → 驱动入口（入口暴露 `warm` 时先预热）build / up（`--branch`=<当前分支>）
-7. 测试      单元在本地跑；系统内 / 端到端经驱动入口动词（见 §六）
-8. 报告      产出分层测试报告与 change↔代码一致性核对报告（见 §六）
-9. 提交并推送 提交验证产物（冲突解决结果 + 分层测试报告 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
+7. 测试      单元在本地跑（构建前，失败即停）；系统内 / 端到端经入口动词 `test --layer`（见 §六）
+8. 证据      产出分层测试证据与 change↔代码一致性核对报告（见 §六）
+9. 提交并推送 提交验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
 ```
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
@@ -47,14 +47,14 @@
 | 结局 | 条件 | 动作 |
 |------|------|------|
 | 执行 | 该步骤对本次变更有内容可做 | 执行并在报告记录结果 |
-| 不适用 | 该步骤对本次变更无内容（如无运行时产物 → 部署 / 系统内 / e2e 无对象；e2e 按需未跑） | 报告记「未执行」，**继续**下一步 |
+| 不适用 | 该步骤对本次变更无内容（如无运行时产物 → 部署 / 系统内 / e2e 无对象；e2e 由计划声明不需要） | 证据记 `not_executed` 并写原因，**继续**下一步 |
 | 阻塞 | **目标依赖该步骤**且做不成（无它则「可合并分支 + 证据」目标不成立） | 停下报告 |
 
 [必须] 「不适用」[禁止] 被当作「阻塞」——不得因某步骤无内容而中断整个闭环（含报告与推送）。
 
 [必须] 固化只提交**当前 worktree** 的代码修改；**当前会话所在的游离态**由本 skill 先落 `feature/<change>` 分支再提交；**其他会话 / 无会话的游离态**固化归 `and-env-tidy`。
 
-[必须] 验证产物（冲突解决结果 + 分层测试报告 + 一致性核对报告）[必须] 在推送前提交进当前分支，使 `dev-notes/test-reports/<feature>/` 成为分支的一部分（证据留存 + 远端可消费），[禁止] 以未提交状态推送。
+[必须] 验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）[必须] 在推送前提交进当前分支，使 `dev-notes/test-reports/<feature>/` 成为分支的一部分（证据留存 + 远端可消费），[禁止] 以未提交状态推送。
 
 **change↔代码一致性核对（步骤 4）**：
 
@@ -77,11 +77,11 @@
 
 [必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍本地必跑），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
 
-[必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle` / 可选 `warm`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
+[必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
 [必须] **供给归 skill**：经 ssh 直驱目标机 git——确保 base clone（`~/.andops/repos/<project>.git`，缺则 `clone --bare`、否则 `fetch`）→ `git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支>` → `cd <worktree>/deploy`。[必须] 目标机工作树路径为 `分支`（当前分支名）的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] skill 直连目标机**非 git 文件 / 容器 / 集群**。
 
-[必须] **工作面落点与用后即清**：验证 / 部署过程产生的**一次性工作产物**（运行日志、临时脚本、临时 env 文件）[必须] 落 `~/.andops/tmp/<project>/`（落点约定见 `./norms/AGENTS-deploy.md` §五）；[禁止] 落 home 根等无归属位置。验证结束 [必须] **先归档、后清理**——先把需留存的证据写进分层测试报告，再清一次性域（[禁止] 先清后归档）。
+[必须] **工作面落点与用后即清**：验证 / 部署过程产生的**一次性工作产物**（运行日志、临时脚本、临时 env 文件）[必须] 落 `~/.andops/tmp/<project>/`（落点约定见 `./norms/AGENTS-deploy.md` §五）；[禁止] 落 home 根等无归属位置。验证结束 [必须] **先归档、后清理**——先把需留存的证据写进分层测试证据（`summary.json` + `report.md`），再清一次性域（[禁止] 先清后归档）。
 
 [必须] 验证用的**工作副本** [必须] 复用**迭代分支工作树**（上条 `git worktree add` 的那一份）；[禁止] 另建「验证装置 / 沙箱」一类副本，[禁止] 在目标机上直接 clone 一份仓库替代工作树。工作树移除按 `./norms/AGENTS-deploy.md` §八（分支生命终点回收）执行，[禁止] `--force`。
 
@@ -89,25 +89,27 @@
 
 [必须] **ensure-ready**：驱动入口前先探入口就绪读面（`check --env <活跃环境> --json`，含凭据缺失 reason）；未就绪 → 驱动入口初始化；仍不就绪 / 入口不会自举 → 记「未就绪」并提示（不阻断闭环，见 §七）。
 
-[必须] 在检出后的目标机工作树内驱动入口 `build` / `up` / `check` / `smoke`；`分支` 原样传，`ns` / 镜像 tag 变换归入口（见 `./norms/AGENTS-deploy.md` §四）。
+[必须] 在检出后的目标机工作树内驱动入口 `build` / `up` / `check` / `test` / `smoke`；`分支` 原样传，`ns` / 镜像 tag 变换归入口（见 `./norms/AGENTS-deploy.md` §四）。
 
 [必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手使构建基础镜像就绪；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**入口**（本 skill 驱动），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
-[必须] 标准入口缺失 / 未声明活跃环境（`./norms/AGENTS-deploy.md` §七 ①）→ 有运行时产物 → 阻塞（停下报告 + 提示）；无运行时产物 → 不适用（记「未执行」，继续）。无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 记账 + 提示换机。
+[必须] 标准入口缺失 / 未声明活跃环境（`./norms/AGENTS-deploy.md` §七 ①）→ 有运行时产物 → 阻塞（停下报告 + 提示）；无运行时产物 → 不适用（证据记 `not_executed`，继续）。无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 记账 + 提示换机。
 
-## 六、分层测试与报告体例
+## 六、分层测试与证据体例
 
-[必须] 按 `./norms/AGENTS-test.md` §一 分层执行测试，报告落 `dev-notes/test-reports/<feature>/`（§3.2）：
+[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落 `dev-notes/test-reports/<feature>/latest/<层>/[<应用>/]`（§3.2）：
 
-| 层 | 文件 | 运行位置 |
-|----|------|---------|
-| 单元 | `unit-report.md` | 本地（零依赖） |
-| 系统内 | `integration-report.md` | 目标环境 |
-| 端到端 | `e2e-report.md` | 目标环境（按需） |
+| 层 | 入口动词 | 证据落点 | 运行位置与时机 |
+|----|---------|---------|---------------|
+| 单元 | `test --layer unit --app <应用>` | `latest/unit/<应用>/` | 本地（零依赖）；构建前，失败即停 |
+| 系统内 | `test --layer systest --app <应用>` | `latest/systest/<应用>/` | 目标环境；跑在构建产物上 |
+| 端到端 | `test --layer e2e` | `latest/e2e/` | 目标环境；整项目一份 |
 
-- 每份报告含：用例数 / 通过 / 失败 / 覆盖率 / 关键风险。
-- 报告「失败」字段格式为 `失败：<数字>`（供 `and-feature-admit` 门禁解析）；未执行阶段的标记 [必须] 用以下之一（与 `_shared/worktree_merge_check.py` 的 `NOT_EXECUTED_MARKERS` 一致）：`未执行` / `未跑` / `not executed`。
-- 这三份报告 SHALL 作为 `and-feature-admit` 合并门禁（G3 测试完整性）的输入。
+- 每份证据 [必须] 含 `summary.json`（机器读）+ `report.md`（人读，由 `summary.json` 渲染），体例见 `../_shared/templates/test-report.md`。
+- [必须] 覆盖 **2N+1** 义务（N = 应用数）：每应用单元 + 系统内各一份、项目端到端一份；不具备的 [必须] 在计划中声明「不需要 + 理由」，并在证据中记 `not_executed` + 原因。
+- [禁止] 手写 / 手抄 `summary.json`：由**收集方**从 junit 与 Job 结果派生；容器只报事实，`status` 不由被执行的容器写。
+- 证据 [必须] 绑定代码指纹（排除证据目录自身）：改任一字即失效，须重跑；[禁止] 复用上一版证据。
+- 这三类证据（`summary.json`）SHALL 作为 `and-feature-admit` 合并门禁（G3）的输入；门禁 [禁止] 解析 `report.md` 正文。
 
 **change↔代码一致性核对报告（步骤 4 产物）**：
 
@@ -118,7 +120,7 @@
 - 报告 [必须] 含**结论字段**：本核对的退出判定（`可复核 CRITICAL 数：<数字>`），供人与后续读者直读。
 - 报告 [必须] 分组列出 finding（CRITICAL / WARNING / SUGGESTION），每条附**判定依据**：引用位置的给 `<file>:<lines>`；无位置证据的 [必须] 显式写「无位置证据」，[禁止] 让读者误以为它可直接复核。
 - 报告 [必须] 记录本次判定的**档位**（`profile`），使事后可判「为何没停下」（档位见本文末「档位（profile）」节）。
-- 该报告 [禁止] 作为 `and-feature-admit` 合并门禁（G3 测试完整性）的输入——G3 只消费上述三份分层报告。
+- 该报告 [禁止] 作为 `and-feature-admit` 合并门禁（G3 测试完整性）的输入——G3 只消费分层证据的 `summary.json`。
 
 ## 七、停止纪律（少用阻断）
 
@@ -133,29 +135,29 @@
 
 **记账 + 继续（不阻断闭环，落报告对应区）**：
 - 环境层「已声明 skip」（`.opencode/andops.yaml` 的 `env: skip`）→ 记「不适用（已声明）」，跳过部署与环境层测试（unit 照跑）
-- 部署失败 / 标准入口缺失（有运行时产物）→ 记「部署失败」，后续环境层测试记「未执行」
-- 未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层测试记「未执行」，不判目标塌
-- 无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 记「未执行」+ 提示换机
-- 部署「不适用」（无运行时产物）→ 记「未执行」
-- 某层测试失败 / 未执行 → 报告记录
+- 部署失败 / 标准入口缺失（有运行时产物）→ 记「部署失败」，后续环境层证据记 `not_executed`
+- 未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层证据记 `not_executed`，不判目标塌
+- 无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 证据记 `not_executed` + 提示换机
+- 部署「不适用」（无运行时产物）→ 证据记 `not_executed`
+- 某层测试失败 / 未执行 → 证据按实际状态记 `fail` / `not_executed`
 - 一致性核对报出**无位置证据**的 finding（CRITICAL / WARNING / SUGGESTION）→ 记入核对报告，继续
-- 一致性核对「不适用（无关联 change）」→ 记「未执行」，继续
+- 一致性核对「不适用（无关联 change）」→ 记「不适用」，继续
 - commit 无改动 → 跳过
 
 ## 八、报告要求
 
-[必须] `and-feature-qualify` 产出分层测试报告与 change↔代码一致性核对报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 9），使其成为分支的一部分。
+[必须] `and-feature-qualify` 产出分层测试证据与 change↔代码一致性核对报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 9），使其成为分支的一部分。
 
 ## 档位（profile）
 
 | 检查项 | delivery（默认） | smoke |
 |--------|------------------|-------|
 | 安全红线（入口 / 标准部署入口 / 不可逆） | 全查 | 全查（[禁止] 放宽） |
-| 分层测试 | 全层（unit + 系统内 + e2e） | 仅关键路径（unit + 冒烟） |
+| 分层测试 | 全层（2N+1 全跑） | 仅关键路径（unit + 系统内关键路径）；未跑的层 [必须] 在计划声明「不需要」或证据记 `not_executed`，[禁止] 省略证据 |
 | change↔代码一致性核对 | 按 §三 判定：带 `<file>:<lines>` 的 CRITICAL 停下 | 照跑核对，全部 finding 记账继续（不停下） |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
 **最后更新**：2026-10-18
-**版本**：1.7
-**相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/报告）、./norms/AGENTS-docs.md（§1.8 四层分层）
+**版本**：1.8
+**相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据）、./norms/AGENTS-docs.md（§1.8 四层分层）

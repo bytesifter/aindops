@@ -37,7 +37,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；主干**结构**变更（合并 / 归档 / 收口结构提交）只有本 skill 可写；证据类产物由各产出 skill 各自提交推送。
-- 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle` / 可选 `warm`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 操作目标机**非 git 文件 / 容器**。
+- 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 API；[禁止] skill 操作目标机**非 git 文件 / 容器**。
 - 不可逆动作（push master / 合并）失败即停；[禁止] `--force`。
 - 语义冲突 [禁止] 自动决定解法；收口提交范围见 `references/integration-standards.md` §六。
 
@@ -51,7 +51,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --branch <分支>`（幂等），并删除该 feature 的**本地工作树（经 OpenCode `DELETE /api/worktree`）+ 分支**，再核查删除结果（目标机工作树已移除 / ns 已回收 / **OpenCode 记录已消失**（`GET /api/worktree` 不再含该目录）/ 目录已移除 / 分支已删）；入口缺失 / 删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-env-tidy` 兜底。
 - **[义务]** 归档资格【合并后复判】+ 归档。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §六，不复述）。
-- **[义务][非门禁]** 经标准入口对 master 做集成验证：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：base clone → `git worktree add <master worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再跑完整测试（`delivery` 三层全跑 / `smoke` 仅 unit）→ 出报告；未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层测试记「未执行」，不阻断收口）。
+- **[义务][非门禁]** 经标准入口对 master 做集成验证：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：base clone → `git worktree add <master worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再经 `test --layer` 跑完整测试（`delivery` 三层全跑 / `smoke` 仅 unit）→ 出 `summary.json` 证据与报告；未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层证据记 `not_executed`，不阻断收口）。
 
 ## 停止（目标塌）
 

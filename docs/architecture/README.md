@@ -95,7 +95,7 @@ flowchart LR
 | `worktree_inventory.py` | 盘点 worktree / 分支 / 会话 |
 | `worktree_classify.py` | 归类游离态 vs feature 态 |
 | `worktree_gate.py` · `worktree_ops_gate.py` | 准入 / 收口门禁判定 |
-| `worktree_merge_check.py` | 合并可行性（机械冲突判定） |
+| `worktree_merge_check.py` | 合并门禁 G3（测试证据兑现 + 代码指纹） |
 | `worktree_branch_changes.py` | 分支变更集 |
 | `iteration_metrics.py` | 迭代速率度量 |
 | `skill_cache.py` | skill 运行缓存 |
@@ -114,7 +114,8 @@ flowchart LR
 
 | 产物 | 落点 | 产者 |
 |------|------|------|
-| 测试报告（单元 / 系统内 / 端到端） | `dev-notes/test-reports/<feature>/`（`unit-report.md` · `integration-report.md` · `e2e-report.md`） | `and-feature-qualify` |
+| 测试证据（单元 / 系统内 / 端到端） | `dev-notes/test-reports/<feature>/latest/<层>/<应用>/`（`summary.json` + `report.md`；端到端 `latest/e2e/`） | `and-feature-qualify` |
+| 测试证据留档 | `dev-notes/test-reports/<feature>/runs/<时间戳>-<指纹前 7 位>/` | `and-feature-qualify` |
 | 集成收口报告 | `dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-feature-admit` |
 | 环境治理报告 | `dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-env-tidy` |
 | 测试计划 | `dev-notes/test-plans/` | 需求 / 方案环节（待建） |

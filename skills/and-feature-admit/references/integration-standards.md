@@ -25,15 +25,21 @@
 
 [必须] change 任务完整性由 `worktree_merge_check.py` **只报数**（`task_completeness`，**两档共用**），**不据此自动阻断**：存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），并将判定与理由留痕（写入收口报告）。
 
-### G3 测试完整性判据（计划承诺 → 报告兑现）
+### G3 测试完整性判据（计划承诺 → 证据兑现）
 
-[必须] 按「测试计划承诺 → 测试报告兑现」逐层判定（unit / integration / e2e），数据源为 `dev-notes/test-plans/<feature>/`（事前方案）与 `dev-notes/test-reports/<feature>/`（事后证据，见 `./norms/AGENTS-test.md` §三）：
+[必须] 按「测试计划承诺 → 测试证据兑现」逐层判定（unit / systest / e2e），数据源为 `dev-notes/test-plans/<feature>/`（事前声明）与 `dev-notes/test-reports/<feature>/latest/`（事后证据，见 `./norms/AGENTS-test.md` §3.2）：
 
 | 层状态 | 计划声明「需要该层」 | 计划声明「不需要该层」 |
 |--------|---------------------|------------------------|
-| 报告存在 + 0 失败 | 通过 | 通过（超承诺，不拦） |
-| 报告存在 + 有失败 | 阻断：有失败 | 通过（层未承诺） |
-| 报告缺失 / 记「未执行」 | 阻断：承诺未兑现 | 通过（按需豁免） |
+| 证据齐备且 `status=pass`、代码指纹一致 | 通过 | 通过（超承诺，不拦） |
+| 证据 `status=fail`（含 `invalid_skips>0`） | 阻断：有失败 | 通过（层未承诺） |
+| 证据 `status=not_executed` / 证据缺失 / 指纹过期 | 阻断：承诺未兑现 | 通过（按需豁免） |
+
+[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。
+
+[必须] 同层多应用：任一应用的证据非 `pass` 即该层阻断。应用齐全性由准出侧按部署声明自检（门禁只判存在的证据，不猜缺席的应用）。
+
+[必须] 代码指纹与待合并代码不一致 → 该证据视同未执行（过期），[禁止] 以「之前跑过」放行。
 
 [必须] 测试计划缺失（`test-plans/<feature>/` 无声明）→ 视为声明全部三层需要，缺失即阻断。
 
@@ -89,7 +95,7 @@
 - 合并门禁未过 → 不合并该对象，记原因
 - 清理核查残留 / 删除被拒 → 记原因，交 `and-env-tidy` 兜底（不 `--force` / `-D`）
 - `openspec archive` 报错 → 记「异常」，继续收口（不跳过检查强行归档）
-- 集成验证未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层测试记「未执行」，不阻断收口
+- 集成验证未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层证据记 `not_executed`，不阻断收口
 - 集成验证失败 → 出报告，不阻断收口
 - 集成标准未覆盖某对象 → 记原因、跳过该对象
 
@@ -99,13 +105,13 @@
 
 [必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 + 各动作小节）可自由排布；契约字段/列语义稳定、[禁止] 改动。
 
-**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/报告缺失、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
+**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失、证据过期、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
 [必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑）；`auto`（缺省）→ 按下条执行。
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再运行**完整测试**（unit + 系统内 + e2e，三层全跑）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层测试记「未执行」（不阻断收口）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再经入口 `test --layer` 运行**完整测试**（unit + 系统内 + e2e，三层全跑，产出 `summary.json` 证据）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
 
 [必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**入口**（本 skill 驱动），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
@@ -115,18 +121,18 @@
 
 [禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
 
-[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层三份）；其结论摘要并入 §八 集成收口报告。[必须] 这些证据经 **T2 证据提交**（§六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
+[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层证据：`latest/<层>/<应用>/` + `latest/e2e/`，每份 `summary.json` + `report.md`）；其结论摘要并入 §八 集成收口报告。[必须] 这些证据经 **T2 证据提交**（§六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
 
 ## 档位（profile）
 
 | 检查项 | delivery（默认） | smoke |
 |--------|------------------|-------|
 | 安全红线（入口 / 部署入口 / 不可逆） | 全查 | 全查（[禁止] 放宽） |
-| 合并门禁 G3（测试报告兑现） | 全查 | 不看报告（按报告实有层判） |
+| 合并门禁 G3（证据兑现） | 全查 | 全查（[禁止] 放宽；激活哪些层由测试计划声明决定） |
 | master 集成验证 | 三层全跑 | 仅 unit |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-17
-**版本**：1.9
-**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/报告）
+**最后更新**：2026-10-18
+**版本**：2.0
+**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
