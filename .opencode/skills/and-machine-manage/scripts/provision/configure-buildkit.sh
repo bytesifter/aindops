@@ -10,6 +10,8 @@ set -euo pipefail
 
 BUILDKIT_VERSION="${BUILDKIT_VERSION:-v0.20.0}"
 BUILDKITD_ADDR="${BUILDKITD_ADDR:-unix:///run/buildkit/buildkitd.sock}"
+# 算力容量策略（见 machine-standards.md §4.7）：值以机器声明面为准，缺省 400%（8 核机约合 4 核）。
+BUILDKIT_CPU_QUOTA="${BUILDKIT_CPU_QUOTA:-400%}"
 DNS_FALLBACK="${DNS_FALLBACK:-223.5.5.5 119.29.29.29}"
 DNS_PROBE_DOMAIN="${DNS_PROBE_DOMAIN:-mirrors.aliyun.com}"
 REGISTRY="${REGISTRY:-}"
@@ -63,6 +65,9 @@ Wants=network-online.target
 ExecStart=/usr/local/bin/buildkitd --oci-worker=true --addr=${BUILDKITD_ADDR} --allow-insecure-entitlement network.host --allow-insecure-entitlement security.insecure
 Restart=always
 RestartSec=5
+# 算力容量策略（自管理，见 machine-standards.md §4.7）：CPUQuota 作用于**整个 unit 子树**
+# （含 buildkit 的 executor 子 cgroup），故不只是守护进程本身；值以机器声明面为准。
+CPUQuota=${BUILDKIT_CPU_QUOTA}
 Environment="HTTP_PROXY=${PROXY}" "HTTPS_PROXY=${PROXY}" "NO_PROXY=127.0.0.1,localhost,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8"
 
 [Install]
@@ -92,5 +97,10 @@ systemctl restart buildkitd
 sleep 3
 
 systemctl is-active --quiet buildkitd || die "buildkitd 服务未运行"
+# 算力限额已生效（供给自证；只读判定见 checks/check.sh，见 machine-standards.md §4.7）
+q="$(systemctl show buildkitd -p CPUQuotaPerSecUSec 2>/dev/null | awk -F= '{print $2}')"
+if [ -z "${q}" ] || [ "${q}" = "infinity" ]; then
+    die "buildkitd CPUQuota 未生效（期望 ${BUILDKIT_CPU_QUOTA}）"
+fi
 command -v buildctl >/dev/null || die "buildctl 未就绪"
 log "[configure-buildkit] 完成：$(buildkitd --version 2>/dev/null | tr -d '\n' | head -c 40)"

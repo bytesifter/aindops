@@ -46,6 +46,26 @@ if AM_CAPABILITIES="${TMP}/dangling.tsv" bash "${PROV}" --plan --machine 101 >/d
 else
     echo "PASS  (b) 悬空前置被拒绝"
 fi
+# (c) 监控不依赖 k8s：移除 k8s 单元后仍能排出 ensure-monitor
+#     守卫 design D5（"监控与 k8s 本无依赖却被迫排队"）；把 pre 改回 ensure-k8s 时本项必失败。
+grep -vE '^ensure-k8s\||^ensure-kubelet-autostart\|' "${MAN}" > "${TMP}/no-k8s.tsv"
+if AM_CAPABILITIES="${TMP}/no-k8s.tsv" bash "${PROV}" --plan --machine 101 >/dev/null 2>&1; then
+    echo "PASS  (c) 移除 k8s 单元后仍能排出拓扑序"
+else
+    echo "FAIL  (c) 移除 k8s 单元后无法排出——监控仍被 k8s 前置锁死"; fail=1
+fi
+if AM_CAPABILITIES="${TMP}/no-k8s.tsv" bash "${PROV}" --plan --machine 101 2>/dev/null | grep -q 'ensure-monitor'; then
+    echo "PASS  (c) 无 k8s 清单已排出 ensure-monitor"
+else
+    echo "FAIL  (c) 无 k8s 清单未排出 ensure-monitor"; fail=1
+fi
+mon_pre="$(awk -F'|' '$1=="ensure-monitor"{print $2}' "${MAN}")"
+case " ${mon_pre} " in
+    *" ensure-k8s "*)
+        echo "FAIL  (c) ensure-monitor 仍直接依赖 ensure-k8s"; fail=1 ;;
+    *)
+        echo "PASS  (c) ensure-monitor 不再直接依赖 ensure-k8s（pre=${mon_pre}）" ;;
+esac
 rm -rf "${TMP}"
 
 [ "${fail}" -eq 0 ] && { echo "provision-dag.test: PASS"; exit 0; }
