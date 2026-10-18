@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/args.test.mjs test/agents.test.mjs test/installs.test.mjs test/opencode.test.mjs test/cli.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {

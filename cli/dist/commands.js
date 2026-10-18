@@ -1,0 +1,749 @@
+// 命令编排：init / update / update --all / list / forget
+import * as path from "node:path";
+import { promises as fs } from "node:fs";
+import { isInstalledProject, detectLinkedWorktree } from "./project.js";
+import { checkSourceDirty, checkTargetDirty } from "./git.js";
+import { normalizePath, pathExists, pathKey, samePath } from "./paths.js";
+import { CLI_VERSION } from "./version.js";
+import { applyUpdate, assertTarget, buildUpdatePlan, confirm, deployInit, planStatus, } from "./opencode.js";
+import * as installs from "./installs.js";
+class Reporter {
+    json;
+    command;
+    constructor(json, command) {
+        this.json = json;
+        this.command = command;
+    }
+    info(message) {
+        const stream = this.json ? process.stderr : process.stdout;
+        stream.write(message.endsWith("\n") ? message : `${message}\n`);
+    }
+    warn(message) {
+        process.stderr.write(`! ${message}\n`);
+    }
+    error(message) {
+        process.stderr.write(`✗ ${message}\n`);
+    }
+    jsonOut(value) {
+        process.stdout.write(JSON.stringify(value, null, 2) + "\n");
+    }
+    fatal(message) {
+        if (this.json)
+            this.jsonOut({ command: this.command, ok: false, error: { message } });
+        this.error(message);
+    }
+}
+function nowIso() {
+    return new Date().toISOString();
+}
+function dedupeWarnings(warnings) {
+    return [...new Set(warnings)];
+}
+function zeroSummary() {
+    return {
+        total: 0,
+        updated: 0,
+        unchanged: 0,
+        partial: 0,
+        blocked: 0,
+        missing: 0,
+        notInstalled: 0,
+        skipped: 0,
+        failed: 0,
+    };
+}
+function summarize(items) {
+    const summary = zeroSummary();
+    summary.total = items.length;
+    for (const item of items) {
+        switch (item.status) {
+            case "updated":
+                summary.updated++;
+                break;
+            case "unchanged":
+                summary.unchanged++;
+                break;
+            case "partial":
+                summary.partial++;
+                break;
+            case "blocked":
+                summary.blocked++;
+                break;
+            case "missing":
+                summary.missing++;
+                break;
+            case "not-installed":
+                summary.notInstalled++;
+                break;
+            case "skipped":
+                summary.skipped++;
+                break;
+            case "failed":
+                summary.failed++;
+                break;
+        }
+    }
+    return summary;
+}
+function actionsOfPlan(plan) {
+    const actions = [{ face: "agents", action: plan.agents.action }];
+    const commandCount = plan.commands.filter((command) => command.changed).length;
+    if (commandCount > 0)
+        actions.push({ face: "commands", action: "write", count: commandCount });
+    const skillCount = plan.skills.reduce((sum, skill) => sum + skill.files.filter((file) => file.changed).length, 0);
+    if (skillCount > 0)
+        actions.push({ face: "skills", action: "write", count: skillCount });
+    if (plan.stale.length > 0)
+        actions.push({ face: "prune", action: "remove", count: plan.stale.length });
+    actions.push({ face: "declaration", action: plan.declaration.action });
+    actions.push({ face: "machines", action: plan.machines.action });
+    actions.push({ face: "manifest", action: plan.manifest.changed ? "write" : "noop" });
+    return actions;
+}
+function agentsLabel(action) {
+    switch (action) {
+        case "create":
+            return "创建";
+        case "refresh":
+            return "刷新";
+        case "noop":
+            return "无变更";
+        case "blocked":
+            return "阻止（未覆盖）";
+        case "skip":
+            return "源仓库跳过";
+        default:
+            return action;
+    }
+}
+function formatPlanLines(plan) {
+    const lines = [];
+    lines.push(`AGENTS.md：${agentsLabel(plan.agents.action)}（${plan.agents.reason}）`);
+    const commandCount = plan.commands.filter((command) => command.changed).length;
+    lines.push(`command：${commandCount > 0 ? `${commandCount} 项变更` : "无变更"}`);
+    const skillCount = plan.skills.reduce((sum, skill) => sum + skill.files.filter((file) => file.changed).length, 0);
+    lines.push(`skills：${skillCount > 0 ? `${skillCount} 个文件变更` : "无变更"}`);
+    lines.push(`清理：${plan.stale.length > 0 ? `${plan.stale.length} 项` : "无"}`);
+    const declaration = plan.declaration.action === "create"
+        ? "生成"
+        : plan.declaration.action === "backfill"
+            ? `补齐 ${plan.declaration.keys.join("、")}`
+            : plan.declaration.action === "validate"
+                ? "校验通过"
+                : "跳过";
+    lines.push(`声明面：${declaration}`);
+    const machines = plan.machines.action === "create"
+        ? "创建"
+        : plan.machines.action === "gitkeep"
+            ? "补 .gitkeep 占位"
+            : "无变更";
+    lines.push(`机器配置面：${machines}`);
+    lines.push(`部署清单：${plan.manifest.changed ? "更新" : "无变更"}`);
+    for (const warning of plan.warnings)
+        lines.push(`警告：${warning}`);
+    for (const blocker of plan.blockers)
+        lines.push(`阻止：${blocker}`);
+    return lines;
+}
+function validateRepoRoot(repoRoot) {
+    const marker = path.join(repoRoot, "cli", "templates", "AGENTS.md.template");
+    return pathExists(marker).then((exists) => {
+        if (!exists) {
+            throw new Error(`不是有效的 AndOps 仓库（缺 ${marker}）：${repoRoot}`);
+        }
+    });
+}
+async function assertTargetDir(targetDir) {
+    let stat;
+    try {
+        stat = await fs.stat(targetDir);
+    }
+    catch {
+        throw new Error(`目标目录不存在或不可访问：${targetDir}`);
+    }
+    if (!stat.isDirectory())
+        throw new Error(`目标不是目录：${targetDir}`);
+}
+function resolveInitSource(args) {
+    if (args.repo)
+        return normalizePath(args.repo);
+    const envRepo = process.env.ANDOPS_REPO;
+    if (envRepo && envRepo.trim().length > 0)
+        return normalizePath(envRepo.trim());
+    throw new Error("缺少 AndOps 仓库路径：请传 --repo <path> 或设置环境变量 ANDOPS_REPO");
+}
+async function resolveUpdateSource(args, record) {
+    if (args.repo)
+        return { repoRoot: await normalizePath(args.repo), pinnedBy: "flag" };
+    const envRepo = process.env.ANDOPS_REPO;
+    if (envRepo && envRepo.trim().length > 0) {
+        return { repoRoot: await normalizePath(envRepo.trim()), pinnedBy: "env" };
+    }
+    if (record)
+        return { repoRoot: record.repoRoot, pinnedBy: "registry" };
+    throw new Error("缺少 AndOps 仓库路径：请传 --repo <path>、设置环境变量 ANDOPS_REPO，或先将项目登记到安装登记表");
+}
+// ---- init ----
+export async function runInit(args) {
+    const reporter = new Reporter(false, "init");
+    try {
+        assertTarget(args.target);
+        const targetDir = path.resolve(process.cwd());
+        const repoRoot = await resolveInitSource(args);
+        await validateRepoRoot(repoRoot);
+        await assertTargetDir(targetDir);
+        if (await isInstalledProject(targetDir)) {
+            reporter.warn("目标已安装 AndOps，建议使用 and update；继续首次安装流程");
+        }
+        if (!args.noRegister) {
+            const read = await installs.readRegistry();
+            for (const warning of read.warnings)
+                reporter.warn(warning);
+            // 预检可写，避免部署完成但登记失败
+            await installs.preflightRegistry();
+        }
+        const dirty = await checkSourceDirty(repoRoot);
+        if (dirty.dirty) {
+            reporter.warn("源仓库 skills/ 有未提交改动（init 仅警告，继续部署）");
+        }
+        else if (dirty.unavailable && dirty.warning) {
+            reporter.warn(dirty.warning);
+        }
+        const result = await deployInit({ repoRoot, targetDir, yes: args.yes });
+        for (const line of result.results)
+            reporter.info(`  ✓ ${line}`);
+        if (!args.noRegister && (await isInstalledProject(targetDir))) {
+            try {
+                await installs.upsert({
+                    path: targetDir,
+                    repoRoot,
+                    at: nowIso(),
+                    cliVersion: CLI_VERSION,
+                });
+            }
+            catch (err) {
+                reporter.error(`安装登记失败：${err.message}`);
+                return 1;
+            }
+        }
+        return 0;
+    }
+    catch (err) {
+        reporter.fatal(err.message);
+        return 1;
+    }
+}
+// ---- update（单项目） ----
+async function runUpdateOne(args) {
+    const reporter = new Reporter(args.json, "update");
+    try {
+        assertTarget(args.target);
+        const targetDir = await normalizePath(process.cwd());
+        if (args.json && !args.dryRun && !args.yes) {
+            throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
+        }
+        if (!(await isInstalledProject(targetDir))) {
+            throw new Error(`目标项目未安装 AndOps：${targetDir}（请先执行 and init）`);
+        }
+        const warnings = [];
+        let record = null;
+        if (args.noRegister) {
+            try {
+                const read = await installs.readRegistry();
+                warnings.push(...read.warnings);
+                record = await installs.findInstall(read.registry, targetDir);
+            }
+            catch {
+                warnings.push("安装登记表损坏，--no-register 按未登记处理");
+            }
+        }
+        else {
+            const read = await installs.readRegistry();
+            warnings.push(...read.warnings);
+            record = await installs.findInstall(read.registry, targetDir);
+            if (!args.dryRun)
+                await installs.preflightRegistry();
+        }
+        const source = await resolveUpdateSource(args, record);
+        await validateRepoRoot(source.repoRoot);
+        const blockers = [];
+        if (!samePath(source.repoRoot, targetDir)) {
+            const dirty = await checkSourceDirty(source.repoRoot);
+            if (dirty.dirty && !args.allowDirtySource) {
+                blockers.push("源仓库 skills/ 有未提交改动，已阻止 apply（可加 --allow-dirty-source 放行）");
+            }
+            else if (dirty.unavailable && dirty.warning) {
+                warnings.push(dirty.warning);
+            }
+        }
+        const targetDirty = await checkTargetDirty(targetDir);
+        if (targetDirty.dirty) {
+            warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
+        }
+        const plan = await buildUpdatePlan({
+            repoRoot: source.repoRoot,
+            targetDir,
+            forceAgents: args.forceAgents,
+        });
+        plan.warnings.unshift(...warnings);
+        plan.blockers.push(...blockers);
+        const predicted = planStatus(plan);
+        reporter.info(`AndOps update：${targetDir}`);
+        reporter.info(`源仓库：${source.repoRoot}（${source.pinnedBy}）`);
+        for (const line of formatPlanLines(plan))
+            reporter.info(`  ${line}`);
+        const project = {
+            path: targetDir,
+            repoRoot: source.repoRoot,
+            status: predicted,
+            actions: actionsOfPlan(plan),
+            warnings: dedupeWarnings(plan.warnings),
+            error: null,
+        };
+        if (args.dryRun) {
+            if (args.json) {
+                reporter.jsonOut({
+                    command: "update",
+                    dryRun: true,
+                    registry: installs.registryPath(),
+                    projects: [project],
+                    summary: summarize([project]),
+                });
+            }
+            else {
+                reporter.info("dry-run：未写入任何内容");
+            }
+            return args.strict && (predicted === "blocked" || predicted === "partial") ? 1 : 0;
+        }
+        if (predicted === "blocked") {
+            reporter.warn("计划存在阻止项，未执行任何写入");
+            reporter.info("结果：blocked");
+            if (args.json) {
+                reporter.jsonOut({
+                    command: "update",
+                    dryRun: false,
+                    registry: installs.registryPath(),
+                    projects: [project],
+                    summary: summarize([project]),
+                });
+            }
+            return args.strict ? 1 : 0;
+        }
+        if ((predicted === "updated" || predicted === "partial") && !args.yes) {
+            const ok = await confirm("执行以上计划？", false);
+            if (!ok) {
+                reporter.info("已取消，未写入任何内容");
+                if (args.json) {
+                    reporter.jsonOut({
+                        command: "update",
+                        dryRun: false,
+                        canceled: true,
+                        registry: installs.registryPath(),
+                        projects: [project],
+                        summary: summarize([project]),
+                    });
+                }
+                return 0;
+            }
+        }
+        const result = await applyUpdate(plan, { forceAgents: args.forceAgents });
+        if (!args.noRegister && result.status !== "blocked") {
+            try {
+                if (record) {
+                    await installs.touch(targetDir, {
+                        at: nowIso(),
+                        cliVersion: CLI_VERSION,
+                        repoRoot: source.pinnedBy === "flag" ? source.repoRoot : null,
+                    });
+                }
+                else {
+                    await installs.upsert({
+                        path: targetDir,
+                        repoRoot: source.repoRoot,
+                        at: nowIso(),
+                        cliVersion: CLI_VERSION,
+                    });
+                }
+            }
+            catch (err) {
+                const message = `安装登记失败：${err.message}`;
+                reporter.error(message);
+                if (args.json) {
+                    reporter.jsonOut({
+                        command: "update",
+                        dryRun: false,
+                        registry: installs.registryPath(),
+                        projects: [{ ...project, status: result.status, warnings: result.warnings, error: message }],
+                        summary: summarize([{ ...project, status: result.status, error: message }]),
+                    });
+                }
+                return 1;
+            }
+        }
+        for (const action of result.actions)
+            reporter.info(`  ✓ ${action}`);
+        for (const warning of result.warnings.filter((warning) => !plan.warnings.includes(warning))) {
+            reporter.warn(warning);
+        }
+        reporter.info(`结果：${result.status}`);
+        if (args.json) {
+            const finalProject = {
+                ...project,
+                status: result.status,
+                actions: actionsOfPlan(plan),
+                warnings: dedupeWarnings(result.warnings),
+            };
+            reporter.jsonOut({
+                command: "update",
+                dryRun: false,
+                registry: installs.registryPath(),
+                projects: [finalProject],
+                summary: summarize([finalProject]),
+            });
+        }
+        return args.strict && (result.status === "blocked" || result.status === "partial") ? 1 : 0;
+    }
+    catch (err) {
+        reporter.fatal(err.message);
+        return 1;
+    }
+}
+async function getSourceState(repoRoot, cache) {
+    const key = pathKey(repoRoot);
+    const cached = cache.get(key);
+    if (cached)
+        return cached;
+    try {
+        await validateRepoRoot(repoRoot);
+    }
+    catch (err) {
+        const state = { valid: false, error: err.message };
+        cache.set(key, state);
+        return state;
+    }
+    const dirty = await checkSourceDirty(repoRoot);
+    const state = {
+        valid: true,
+        dirty: dirty.dirty,
+        unavailable: dirty.unavailable,
+        warning: dirty.warning,
+    };
+    cache.set(key, state);
+    return state;
+}
+async function runUpdateAll(args) {
+    const reporter = new Reporter(args.json, "update");
+    try {
+        assertTarget(args.target);
+        if (args.json && !args.dryRun && !args.yes) {
+            throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
+        }
+        const read = await installs.readRegistry();
+        if (!args.noRegister && !args.dryRun)
+            await installs.preflightRegistry();
+        const records = [...read.registry.installs].sort((a, b) => pathKey(a.path).localeCompare(pathKey(b.path)));
+        if (records.length === 0) {
+            if (args.json) {
+                reporter.jsonOut({
+                    command: "update",
+                    dryRun: args.dryRun,
+                    registry: installs.registryPath(),
+                    projects: [],
+                    summary: zeroSummary(),
+                });
+            }
+            else {
+                reporter.info("安装登记表为空：没有可更新的项目（--all 不扫描目录）");
+            }
+            return 0;
+        }
+        let override = null;
+        if (args.repo)
+            override = { repoRoot: await normalizePath(args.repo), pinnedBy: "flag" };
+        else if (process.env.ANDOPS_REPO && process.env.ANDOPS_REPO.trim().length > 0) {
+            override = { repoRoot: await normalizePath(process.env.ANDOPS_REPO.trim()), pinnedBy: "env" };
+        }
+        const sourceCache = new Map();
+        const items = [];
+        for (const record of records) {
+            const item = {
+                record,
+                path: record.path,
+                repoRoot: override?.repoRoot ?? record.repoRoot,
+                status: "unchanged",
+                actions: [],
+                warnings: [...read.warnings],
+                error: null,
+                plan: null,
+                writable: false,
+            };
+            items.push(item);
+            if (!(await pathExists(record.path))) {
+                item.status = "missing";
+                continue;
+            }
+            if (args.skipWorktrees) {
+                const worktree = await detectLinkedWorktree(record.path);
+                if (worktree.warning)
+                    item.warnings.push(worktree.warning);
+                if (worktree.linked) {
+                    item.status = "skipped";
+                    continue;
+                }
+            }
+            if (!(await isInstalledProject(record.path))) {
+                item.status = "not-installed";
+                continue;
+            }
+            const repoRoot = item.repoRoot ?? record.repoRoot;
+            item.repoRoot = repoRoot;
+            const sourceState = await getSourceState(repoRoot, sourceCache);
+            if (!sourceState.valid) {
+                item.status = "blocked";
+                item.error = sourceState.error ?? "源仓库无效";
+                continue;
+            }
+            if (!samePath(repoRoot, record.path)) {
+                if (sourceState.dirty && !args.allowDirtySource) {
+                    item.status = "blocked";
+                    item.error = "源仓库 skills/ 有未提交改动，已阻止 apply（可加 --allow-dirty-source 放行）";
+                    continue;
+                }
+                if (sourceState.unavailable && sourceState.warning) {
+                    item.warnings.push(sourceState.warning);
+                }
+            }
+            const targetDirty = await checkTargetDirty(record.path);
+            if (targetDirty.dirty) {
+                item.warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
+            }
+            const plan = await buildUpdatePlan({
+                repoRoot,
+                targetDir: record.path,
+                forceAgents: args.forceAgents,
+            });
+            item.plan = plan;
+            item.warnings.push(...plan.warnings);
+            item.actions = actionsOfPlan(plan);
+            item.status = planStatus(plan);
+            item.writable = item.status === "updated" || item.status === "partial";
+        }
+        const writable = items.filter((item) => item.writable);
+        if (args.dryRun) {
+            if (args.json) {
+                reporter.jsonOut({
+                    command: "update",
+                    dryRun: true,
+                    registry: installs.registryPath(),
+                    projects: items.map((item) => ({
+                        path: item.path,
+                        repoRoot: item.repoRoot,
+                        status: item.status,
+                        actions: item.actions,
+                        warnings: dedupeWarnings(item.warnings),
+                        error: item.error,
+                    })),
+                    summary: summarize(items),
+                });
+            }
+            else {
+                reporter.info(`AndOps update --all（dry-run）：${items.length} 项登记`);
+                for (const item of items)
+                    reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+                reporter.info(`汇总：${formatSummary(summarize(items))}`);
+            }
+            return strictFailure(args, items) ? 1 : 0;
+        }
+        if (writable.length > 0 && !args.yes) {
+            reporter.info(`AndOps update --all：${items.length} 项登记，${writable.length} 项待更新`);
+            for (const item of items)
+                reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+            const ok = await confirm(`将更新 ${writable.length} 个项目，确认执行？`, false);
+            if (!ok) {
+                reporter.info("已取消，未写入任何项目");
+                if (args.json) {
+                    reporter.jsonOut({
+                        command: "update",
+                        dryRun: false,
+                        canceled: true,
+                        registry: installs.registryPath(),
+                        projects: items.map((item) => ({
+                            path: item.path,
+                            repoRoot: item.repoRoot,
+                            status: item.status,
+                            actions: item.actions,
+                            warnings: dedupeWarnings(item.warnings),
+                            error: item.error,
+                        })),
+                        summary: summarize(items),
+                    });
+                }
+                return 0;
+            }
+        }
+        let registrationFailed = false;
+        for (const item of items) {
+            if (registrationFailed) {
+                if (item.writable || item.status === "unchanged") {
+                    item.status = "skipped";
+                    item.warnings.push("登记表写入失败，未执行后续项目");
+                }
+                continue;
+            }
+            if (item.status === "missing" || item.status === "not-installed" || item.status === "skipped" || item.status === "blocked") {
+                continue;
+            }
+            if (!item.plan)
+                continue;
+            if (item.writable) {
+                try {
+                    const result = await applyUpdate(item.plan, { forceAgents: args.forceAgents });
+                    item.status = result.status;
+                    item.warnings.push(...result.warnings);
+                    item.error = null;
+                }
+                catch (err) {
+                    item.status = "failed";
+                    item.error = `apply 失败：${err.message}`;
+                    continue;
+                }
+            }
+            if (!args.noRegister && item.status !== "blocked" && item.status !== "failed") {
+                try {
+                    await installs.touch(item.record.path, {
+                        at: nowIso(),
+                        cliVersion: CLI_VERSION,
+                    });
+                }
+                catch (err) {
+                    item.error = `安装登记失败：${err.message}`;
+                    registrationFailed = true;
+                }
+            }
+        }
+        if (args.json) {
+            reporter.jsonOut({
+                command: "update",
+                dryRun: false,
+                registry: installs.registryPath(),
+                projects: items.map((item) => ({
+                    path: item.path,
+                    repoRoot: item.repoRoot,
+                    status: item.status,
+                    actions: item.actions,
+                    warnings: dedupeWarnings(item.warnings),
+                    error: item.error,
+                })),
+                summary: summarize(items),
+            });
+        }
+        else {
+            reporter.info(`AndOps update --all：${items.length} 项登记`);
+            for (const item of items) {
+                reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+                if (item.error)
+                    reporter.warn(`${item.path}：${item.error}`);
+                for (const warning of dedupeWarnings(item.warnings))
+                    reporter.warn(`${item.path}：${warning}`);
+            }
+            reporter.info(`汇总：${formatSummary(summarize(items))}`);
+        }
+        const failed = items.some((item) => item.status === "failed") || registrationFailed;
+        if (failed)
+            return 1;
+        return strictFailure(args, items) ? 1 : 0;
+    }
+    catch (err) {
+        reporter.fatal(err.message);
+        return 1;
+    }
+}
+function formatSummary(summary) {
+    return Object.entries(summary)
+        .filter(([key]) => key !== "total")
+        .map(([key, value]) => `${key} ${value}`)
+        .join("，");
+}
+function strictFailure(args, items) {
+    if (!args.strict)
+        return false;
+    return items.some((item) => item.status === "blocked" ||
+        item.status === "partial" ||
+        item.status === "missing" ||
+        item.status === "not-installed" ||
+        item.status === "failed");
+}
+export async function runUpdate(args) {
+    return args.all ? runUpdateAll(args) : runUpdateOne(args);
+}
+// ---- list ----
+export async function runList(args) {
+    const reporter = new Reporter(args.json, "list");
+    try {
+        const read = await installs.readRegistry();
+        for (const warning of read.warnings)
+            reporter.warn(warning);
+        const records = [...read.registry.installs].sort((a, b) => pathKey(a.path).localeCompare(pathKey(b.path)));
+        const result = [];
+        for (const record of records) {
+            const exists = await pathExists(record.path);
+            const status = !exists ? "missing" : (await isInstalledProject(record.path)) ? "ok" : "not-installed";
+            const warnings = [];
+            try {
+                await validateRepoRoot(record.repoRoot);
+            }
+            catch (err) {
+                warnings.push(err.message);
+            }
+            result.push({ ...record, status, warnings });
+        }
+        if (args.json) {
+            reporter.jsonOut({ command: "list", registry: installs.registryPath(), installs: result });
+            return 0;
+        }
+        if (result.length === 0) {
+            reporter.info("安装登记表为空");
+            return 0;
+        }
+        reporter.info(`安装登记表：${installs.registryPath()}`);
+        for (const item of result) {
+            reporter.info(`${item.status.padEnd(12)} ${item.path}`);
+            reporter.info(`  repoRoot：${item.repoRoot}`);
+            reporter.info(`  registeredAt：${item.registeredAt}  lastUpdatedAt：${item.lastUpdatedAt}  cliVersion：${item.cliVersion}`);
+            for (const warning of item.warnings)
+                reporter.warn(`${item.path}：${warning}`);
+        }
+        return 0;
+    }
+    catch (err) {
+        reporter.fatal(err.message);
+        return 1;
+    }
+}
+// ---- forget ----
+export async function runForget(args) {
+    const reporter = new Reporter(args.json, "forget");
+    try {
+        const result = await installs.remove(args.paths);
+        if (args.json) {
+            reporter.jsonOut({
+                command: "forget",
+                removed: result.removed,
+                notFound: result.notFound,
+            });
+            return 0;
+        }
+        for (const removed of result.removed)
+            reporter.info(`已移除登记：${removed}`);
+        for (const notFound of result.notFound)
+            reporter.info(`未登记（no-op）：${notFound}`);
+        if (result.removed.length === 0)
+            reporter.info("未移除任何登记项");
+        return 0;
+    }
+    catch (err) {
+        reporter.fatal(err.message);
+        return 1;
+    }
+}
+export { formatPlanLines, formatSummary, summarize };
