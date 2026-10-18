@@ -2,7 +2,7 @@
 # ================================================================
 # @component: and-env-ready/checks/check
 # @desc:      只读五面诊断——对当前项目逐面判定：
-#               配置（指针 / 声明面 active+env / 机器层面 machines/<active>.env /
+#               配置（指针 / 声明面 active+env / 机器声明面 machines/<active>.env /
 #                     执行环境面 exec-env.local.env / 项目层面 deploy 环境配置 + project.yaml）·
 #               skill（工具面 / 副本 / 版本漂移）·
 #               机器（环境就绪，**只读**经入口 check --json）·
@@ -131,30 +131,36 @@ else
     fi
 fi
 
-# ---- 机器层面（machines/<active>.env 键 schema）----
+# ---- 机器声明面（machines/<active>.env 键 schema）----
 if [ -z "${ACTIVE}" ]; then
-    ad_rec 配置 C2 机器层面 SKIP "依赖声明面（active 未声明）"
+    ad_rec 配置 C2 机器声明面 SKIP "依赖声明面（active 未声明）"
 else
     ENVF="${ROOT}/.opencode/machines/${ACTIVE}.env"
     if [ ! -f "${ENVF}" ]; then
-        ad_rec 配置 C2 机器层面 FAIL "active=${ACTIVE} 无对应 machines/${ACTIVE}.env（建该文件并填机器作用域键）"
+        ad_rec 配置 C2 机器声明面 FAIL "active=${ACTIVE} 无对应 machines/${ACTIVE}.env（建该文件并填机器作用域键）"
     else
         req=""; opt=""; der=""
         grep -qE '^[[:space:]]*HOST[[:space:]]*=' "${ENVF}" || req="${req} HOST"
-        for k in SSH_USER REGISTRY BUILD_HOST K8S_VERSION HELM_VERSION DNS_SERVERS PROXY_ENABLE PROXY CACHE_DIR REGISTRY_DATA_DIR MONITOR; do
+        for k in SSH_USER REGISTRY BUILD_HOST K8S_VERSION HELM_VERSION DNS_SERVERS PROXY_ENABLE PROXY CACHE_DIR REGISTRY_DATA_DIR MONITOR BASE_DOMAIN; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${ENVF}" || opt="${opt} ${k}"
         done
         for k in CARRIER REPO_DIR_ON_TARGET APP_IMAGE_PREFIX IMAGE_PREFIX PROJECT_NAME; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${ENVF}" && der="${der} ${k}"
         done
+        # 外部入口启用信号：项目侧引用 BASE_DOMAIN（模板 / 声明）时，机器面必须声明
+        ext_ref=""
+        grep -rqE '\$\{?BASE_DOMAIN\}?|^[[:space:]]*BASE_DOMAIN[[:space:]]*=' "${DEPLOY_DIR}" 2>/dev/null && ext_ref=1
+        if [ -n "${ext_ref}" ] && ! grep -qE '^[[:space:]]*BASE_DOMAIN[[:space:]]*=' "${ENVF}"; then
+            req="${req} BASE_DOMAIN"
+        fi
         if [ -n "${req}" ]; then
-            ad_rec 配置 C2 机器层面 FAIL "machines/${ACTIVE}.env 必填键缺:${req}（见 references/readiness-standards.md §三 C）"
+            ad_rec 配置 C2 机器声明面 FAIL "machines/${ACTIVE}.env 必填键缺:${req}（见 references/readiness-standards.md §三 C）"
         elif [ -n "${der}" ]; then
-            ad_rec 配置 C2 机器层面 FAIL "机器面混入应用/项目键:${der}（移出机器面：载体 / 项目派生项归应用侧）"
+            ad_rec 配置 C2 机器声明面 FAIL "机器面混入应用/项目键:${der}（移出机器面：载体 / 项目派生项归应用侧）"
         elif [ -n "${opt}" ]; then
-            ad_rec 配置 C2 机器层面 PASS "machines/${ACTIVE}.env 就绪（建议补:${opt}）"
+            ad_rec 配置 C2 机器声明面 PASS "machines/${ACTIVE}.env 就绪（建议补:${opt}）"
         else
-            ad_rec 配置 C2 机器层面 PASS "machines/${ACTIVE}.env 就绪"
+            ad_rec 配置 C2 机器声明面 PASS "machines/${ACTIVE}.env 就绪"
         fi
     fi
 fi
@@ -192,7 +198,7 @@ else
     for f in "${DEPLOY_DIR}/envs"/*.env; do
         [ -e "${f}" ] || continue
         keys=""
-        for k in HOST REGISTRY BUILD_HOST PROXY PROXY_ENABLE NODE_IP K8S_VERSION HELM_VERSION MONITOR; do
+        for k in HOST REGISTRY BUILD_HOST PROXY PROXY_ENABLE NODE_IP K8S_VERSION HELM_VERSION MONITOR BASE_DOMAIN; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${f}" && keys="${keys} ${k}"
         done
         [ -n "${keys}" ] && misplaced="${misplaced} $(basename "${f}"):${keys}"
@@ -330,17 +336,20 @@ elif [ "${JSON_BAD}" = 1 ]; then
     ad_rec 机器 M0 环境就绪 SKIP "入口 check --json 不可用（形态非法，见项目实现面）→ 就绪面无法读取"
 else
     overall="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"overall"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+    jreason="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"reason"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+    jhost="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"host"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
     if [ -z "${overall}" ]; then
-        # 无合法 JSON：执行机无法驱动入口（位置态 / 无运行时）——[禁止] 记成才就绪红项
+        # 无 overall：执行机无法驱动入口（位置态 / 无运行时）——[禁止] 记成才就绪红项
         reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
-        ad_rec 机器 M0 环境就绪 SKIP "入口未产出就绪读面 JSON（rc=${ENTRY_RC:-?}${reason:+ :: ${reason}}）—— 疑似执行机非目标机：须在目标机 worktree 内执行（入口本地执行模型）；若已在目标机仍失败，属入口 / 实现问题，交人"
+        ad_rec 机器 M0 环境就绪 SKIP "入口未产出就绪读面 JSON（缺 overall；rc=${ENTRY_RC:-?}${reason:+ :: ${reason}}）—— 疑似执行机非目标机：须在目标机 worktree 内执行（入口本地执行模型）；若已在目标机仍失败，属入口 / 实现问题，交人"
     elif [ "${ENTRY_RC}" = 0 ]; then
-        ad_rec 机器 M0 环境就绪 PASS "入口 check 通过：环境就绪（含应用 / 镜像）；env=${CAND:-default} overall=${overall}"
+        ad_rec 机器 M0 环境就绪 PASS "入口 check 通过：环境就绪（含应用 / 镜像）；env=${CAND:-default} overall=${overall}${jhost:+ host=${jhost}}"
     else
-        reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
+        reason="${jreason}"
+        [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
-        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine-manage（本 skill 不自愈、不自推镜像）"
+        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${jhost:+ host=${jhost}}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine-manage（本 skill 不自愈、不自推镜像）"
     fi
 fi
 

@@ -109,7 +109,7 @@
 以下为**不变输入**，本 change 的改动面**不含**之（供后续步骤对照；task 1.2）：
 
 - **就绪读面**：`check` 退出 0 = 就绪、非 0 = 未就绪；`scripts/checks/check.sh` 的对外语义保持（内部可吸收原 `configure-k8s-verify` 的判定项）。
-- **机器层声明面**：`.opencode/machines/active`（机器指针）与 `.opencode/machines/<machine>.env`（非密参数）schema 保持；密钥仍走 `.opencode/machines/<machine>.secrets.env.age`。
+- **机器声明面**：`.opencode/machines/active`（机器指针）与 `.opencode/machines/<machine>.env`（非密参数）schema 保持；密钥仍走 `.opencode/machines/<machine>.secrets.env.age`。
 - **目标机目录约定**：`~/.andops/repos/<project>.git`（base clone）与 `~/.andops/worktrees/<project>/<分支>`（迭代分支 worktree），权威见 `./norms/AGENTS-deploy.md` §五。
 
 ## 改造面盘点（现有 → 目标形态）

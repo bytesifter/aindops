@@ -22,7 +22,7 @@ CAPS="${AM_RUI_CAPS:-${SKILL}/scripts/provision/capabilities.tsv}"
 CHECK="${AM_RUI_CHECK:-${SKILL}/scripts/checks/check.sh}"
 BASELINE="${AM_RUI_BASELINE:-${SKILL}/scripts/lib/baseline.env}"
 
-# 机器声明面：由机器层指针 machines/active 解析当前机器名
+# 机器声明面：由机器声明面指针 machines/active 解析当前机器名
 MACHINES_DIR="${AM_RUI_MACHINES:-${ROOT}/.opencode/machines}"
 fail=0
 

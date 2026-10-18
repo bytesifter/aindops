@@ -25,7 +25,7 @@ FL_RETIRE_ONLY=()
 FL_IRREVERSIBLE_OPS="${FL_IRREVERSIBLE_OPS:-reset}"
 # 破坏性操作（G4：需确认）
 FL_DESTRUCTIVE_OPS="${FL_DESTRUCTIVE_OPS:-rm rmi rm-ns delete-ns reset purge disable}"
-# 机器作用域清单（声明面 · 机器层键；空 = 未声明 → 该类目标判未归类，不猜）
+# 机器作用域清单（声明面 · 机器声明面键；空 = 未声明 → 该类目标判未归类，不猜）
 FL_SCOPE_UNITS="${MACHINE_SCOPE_UNITS:-}"
 FL_SCOPE_PACKAGES="${MACHINE_SCOPE_PACKAGES:-}"
 # 套件供给基线命名空间（运行态基线，[禁止] 机器域回收；可被声明面覆盖）

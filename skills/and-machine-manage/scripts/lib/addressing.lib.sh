@@ -2,9 +2,11 @@
 # ================================================================
 # @component: and-machine-manage/lib/addressing
 # @desc:      外部入口「基域名」泛解析：**机器面**键 `BASE_DOMAIN` 的声明守卫、
-#             解析配置内容生成、"内容一致即跳过"幂等判据、本机侧就绪判定。
+#             解析配置内容生成、"内容一致即跳过"幂等判据、**配置内容**就绪判定，
+#             以及不参与退出码的解析 advisory。
 #             语义：`*.<BASE_DOMAIN>` -> 本机地址（`HOST`），使该机全部项目与分支的
-#             环境名 `<ns>.<基域名>` 无需逐条 hosts 记录即可解析。
+#             环境名 `<ns>.<基域名>` 在配置层可按名寻址。
+#             保障边界：配置在界内、解析结果在界外（见 norms/AGENTS-deploy.md §1.1）。
 #             缺 `BASE_DOMAIN` 即**不就绪**，[禁止] 回落项目声明面
 #             （`deploy/envs/`）或内置默认（见 norms/AGENTS-deploy.md §四「外部入口」）。
 #             定义函数、不执行动作；经 am_pipe_payload 前置注入（与 netprep 同流）。
@@ -93,11 +95,31 @@ addressing_probe_resolves() {
     [ "${ip}" = "${HOST:-}" ]
 }
 
-# 就绪读面：基域名已声明 且 泛解析可用；否则非零 + 可读原因
+# 配置内容判定：映射行（address=/<基域名>/<HOST>）已落盘 -> 0；缺失 -> 1
+addressing_config_in_place() {
+    local expected
+    expected="$(addressing_mapping_content)"
+    [ -n "${expected}" ] || return 1
+    [ -f "${ADDR_CONF_FILE}" ] || return 1
+    grep -qxF "${expected}" "${ADDR_CONF_FILE}" 2>/dev/null
+}
+
+# advisory：解析探测（DNS / 网络属基础设施结果，[禁止] 改变就绪结论）
+addressing_ready_advisory() {
+    [ -n "${BASE_DOMAIN:-}" ] || return 0
+    if addressing_probe_resolves; then
+        printf '[addressing] advisory: %s 解析到本机地址 %s\n' "$(addressing_probe_name)" "${HOST:-}"
+    else
+        printf '[addressing] advisory: %s 未解析到本机地址 %s（DNS / 网络属基础设施结果，不影响就绪）\n' "$(addressing_probe_name)" "${HOST:-}"
+    fi
+    return 0
+}
+
+# 就绪读面：基域名已声明 且 泛解析**配置内容**就位；否则非零 + 可读原因
 addressing_ready() {
     addressing_require_base_domain || return 1
-    if ! addressing_probe_resolves; then
-        printf '[addressing] 泛解析不可用：%s 未解析到本机地址 %s\n' "$(addressing_probe_name)" "${HOST:-}" >&2
+    if ! addressing_config_in_place; then
+        printf '[addressing] 泛解析配置未就位：%s 缺映射行 %s\n' "${ADDR_CONF_FILE}" "$(addressing_mapping_content)" >&2
         return 1
     fi
     return 0

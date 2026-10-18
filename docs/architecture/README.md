@@ -38,7 +38,7 @@ flowchart TD
 | 项 | 作用 |
 |----|------|
 | `andops.yaml` | 项目对收口 / 看管三件套的**唯一声明**（如 `env`、skill 可迭代默认值）；缺项按「未声明」处理 |
-| `machines/active` + `<id>.env` | 机器层指针（当前目标机），与应用 / 技能层分开 |
+| `machines/active` + `<id>.env` | 机器声明面（当前目标机），与应用 / 技能层分开 |
 | `commands/*.md` | `/and-*`（AndOps）与 `/opsx-*`（OpenSpec）入口 |
 | `skills/` | `and-*` 技能副本 + `_shared`（随 git 走） |
 | `.andops-manifest.json` | 已部署文件清单（`and update` 增量与反向清理依据） |
@@ -142,7 +142,7 @@ flowchart LR
 | 代码规范 | `norms/AGENTS-code.md` |
 | 测试规范 | `norms/AGENTS-test.md` |
 | 文档 / README 规范 | `norms/AGENTS-docs.md` |
-| 部署接口规范 | `norms/AGENTS-deploy.md` |
+| 部署域规范 | `norms/AGENTS-deploy.md` |
 | skill 开发规范 | `norms/AGENTS-skill.md` |
 | 名词定义（指针式） | `norms/AGENTS-glossary.md` |
 | skill 运行手册 | `docs/ops-skills-manual.md` |
@@ -151,5 +151,5 @@ flowchart LR
 | 行为契约 | `openspec/specs/` |
 
 **最后更新**：2026-10-18
-**版本**：1.3
+**版本**：1.4
 **相关文件**：../roadmap.md（愿景 / 未完成清单）、../norms/AGENTS-docs.md §1.2（架构文档枚举）、../norms/AGENTS-project.md §6.3（细化链）

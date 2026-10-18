@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ================================================================
 # @component: and-machine-manage/lib/teardown
-# @desc:      机器层 teardown 原语（mt_*）。供 reclaim（软拆）与 provision 的 init 型
+# @desc:      主机层 teardown 原语（mt_*）。供 reclaim（软拆）与 provision 的 init 型
 #             幂等清理共用，避免拆解逻辑分散。定义函数、不执行动作、不设 set -e。
 #             经 am_ssh_pipe 前缀注入后在目标机执行。
 # @type:      lib
@@ -40,7 +40,7 @@ mt_stop_runtime() {
     systemctl stop containerd 2>/dev/null || true
 }
 
-# 机器层软拆：停控制面 / 监控 / 运行时，重置集群。
+# 主机层软拆：停控制面 / 监控 / 运行时，重置集群。
 # 保留制品缓存与二进制；不清应用宿主数据（${LOCAL_PATH_DIR}，归应用层回收）。
 mt_teardown_machine() {
     mt_stop_kubelet

@@ -3,7 +3,7 @@
 # @component: and-machine-manage/tests/addressing
 # @desc:      外部入口泛解析供给单元测试（离线，不需目标机）：
 #               (1) 基域名缺声明 -> 守卫非零且原因含键名，且**不回落**内置默认；
-#               (2) 就绪判定在泛解析不可用时非零；
+#               (2) 就绪判定只看**配置内容**；解析失败不改变就绪结论（advisory）；
 #               (3) 幂等：配置生成确定、内容一致即跳过写、conf-dir 含行只补一次；
 #               (4) 解析判定按 getent 结果与本机地址比对（getent 以函数桩替换）。
 #             失败=0 方为通过。
@@ -45,14 +45,23 @@ t "连续点 -> 守卫非零" "1" "$(rc_of addressing_require_base_domain)"
 BASE_DOMAIN="m101.lo"; export BASE_DOMAIN
 t "合法 -> 守卫放行" "0" "$(rc_of addressing_require_base_domain)"
 
-echo "(2) 就绪判定：泛解析不可用即非零"
+echo "(2) 就绪判定：配置内容在界内，解析结果只作 advisory"
+TMP="$(mktemp -d)"
+ADDR_CONF_FILE="${TMP}/99-andops-addressing.conf"
+printf 'address=/%s/%s\n' "${BASE_DOMAIN}" "${HOST}" > "${ADDR_CONF_FILE}"
+t "配置含映射行 -> 配置判定通过" "0" "$(rc_of addressing_config_in_place)"
 addressing_resolve_hosts() { printf '10.0.0.9  probe.m101.lo\n'; }   # 桩：解析到别的地址
-t "解析到非本机 -> 就绪非零" "1" "$(rc_of addressing_ready)"
-t "解析到非本机 -> 原因含泛解析" "1" "$( addressing_ready 2>&1 | grep -c '泛解析' )"
+t "配置对 + 解析到非本机 -> 就绪仍通过" "0" "$(rc_of addressing_ready)"
+t "配置对 + 解析到非本机 -> advisory 含未命中" "1" "$( addressing_ready_advisory 2>&1 | grep -c 'advisory.*未解析' )"
 addressing_resolve_hosts() { return 2; }                             # 桩：NXDOMAIN
-t "不可解析 -> 就绪非零" "1" "$(rc_of addressing_ready)"
+t "配置对 + 不可解析 -> 就绪仍通过" "0" "$(rc_of addressing_ready)"
 addressing_resolve_hosts() { printf '192.168.56.101  probe.m101.lo\n'; }
-t "解析到本机 -> 就绪通过" "0" "$(rc_of addressing_ready)"
+t "配置对 + 解析到本机 -> 就绪通过" "0" "$(rc_of addressing_ready)"
+t "配置对 + 解析到本机 -> advisory 含命中" "1" "$( addressing_ready_advisory 2>&1 | grep -c 'advisory.*解析到本机' )"
+rm -f "${ADDR_CONF_FILE}"
+t "配置缺 -> 就绪非零" "1" "$(rc_of addressing_ready)"
+t "配置缺 -> 原因含缺映射行" "1" "$( addressing_ready 2>&1 | grep -c '缺映射行' )"
+rm -rf "${TMP}"
 
 echo "(3) 幂等：配置确定 + 内容一致即跳过 + 含行只补一次"
 c1="$(addressing_conf_content)"; c2="$(addressing_conf_content)"

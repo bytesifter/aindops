@@ -22,13 +22,13 @@
 ## 三、机器配置（`.opencode/machines/`）
 
 - [必须] 机器配置落**本仓** `.opencode/machines/<machine>.env`（非密）+ `<machine>.secrets.env.age`（密钥，age 加密）。
-- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省取机器层指针 `.opencode/machines/active`。[禁止] 默认绑定单一「当前机」以外的隐式选择。
+- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省取机器声明面指针 `.opencode/machines/active`。[禁止] 默认绑定单一「当前机」以外的隐式选择。
 - [禁止] 读其他项目仓的机器配置（项目内部闭环、禁止跨仓依赖）。
 - [必须] 密钥在**目标机**解密；明文 [禁止] 入库。
 - [禁止] 把**项目派生项**写进 `.opencode/machines/`——机器面只装**机器作用域**参数。
 - [必须] 机器**出网事实**在声明面声明：`DNS_SERVERS` 与 `PROXY_ENABLE` / `PROXY`；其**应用**的唯一权威见 §四.4。
 - [必须] **面向人的服务面开关**在声明面声明：`MONITOR`（监控栈）与 `REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI）；缺省 `on` / `5001`，off = 该面**整体 no-op 且不播报地址**。对外可达端点 [必须] 满足 §四.7 四闭合。
-- [必须] 机器**外部入口寻址**在声明面声明：`BASE_DOMAIN`（基域名）；其**应用**（`*.<基域名>` → 本机地址）的唯一权威见 §四.10。缺声明即**不就绪**，[禁止] 回落项目声明面（`deploy/envs/`）或内置默认。
+- [必须] 机器**外部入口寻址**在声明面声明：`BASE_DOMAIN`（基域名）；其**配置供给**（`*.<基域名>` → 本机地址）的唯一权威见 §四.10。缺声明即**不就绪**，[禁止] 回落项目声明面（`deploy/envs/`）或内置默认。
 - [必须] **声明面是护栏锚**：`lib/baseline.env`（机器基线）与 `AGENTS-deploy.md` §五（目录约定）是护栏判定的输入，[必须] 准确（schema 齐、禁项目派生项）。
 - [必须] **键集与默认值落点**：本面装**覆盖**；**缺省值**的唯一点是 `./norms/agents-defaults.yaml` 的 **`machine` 段**（按五节组织：`images` / `versions` / `dirs` / `net` / `thresholds`，对应 design D7 的 A–D 四类：画像 / 版本与镜像引用 / 出网解析与加速源 / 阈值与策略；完整键集以该段为准）。调用方（AI）[必须] 读该段并**经 env 注入**。
 - [禁止] **脚本自带字面默认**：供给脚本（`scripts/provision/*`）与守卫（`scripts/lib/floor*.sh`）[禁止] 为机器域键提供兜底字面值——缺失即报错（`${X:?…}`）或**不归类**（守卫 fail-safe，见 §五）。值来源唯一在 `agents-defaults.yaml` 的 `machine` 段。
@@ -117,12 +117,13 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 确定性校验：`skills/_shared/tests/check_skill_self_ref.py`（射程：`skills/and-*/tests/*.test.sh`；含负向用例）。已知覆盖边界：不覆盖 `.py` 用例中以假名做的断言夹具、以及非 `tests/` 的脚本。
 ### 4.10 外部入口寻址供给（基域名泛解析）
 
-[必须] 供给以声明面 `BASE_DOMAIN` 使 `*.<基域名>` 解析到**本机地址**，令该机全部项目 / 分支的环境名（`host = <ns>.<基域名>`，派生规则见 `./norms/AGENTS-deploy.md`）在无逐条 hosts 记录的客户机上可解析。
+[必须] 供给以声明面 `BASE_DOMAIN` 生成 `*.<基域名>` -> **本机地址**的**泛解析配置**，令该机全部项目 / 分支的环境名（`host = <ns>.<基域名>`，派生规则见 `./norms/AGENTS-deploy.md`）在配置层可按名寻址。
 
 - [必须] 缺失 / 非法 `BASE_DOMAIN` → 供给与就绪判定**报告并失败**（原因含键名），[禁止] 回落项目声明面或内置默认。
 - [必须] 幂等：配置内容一致即跳过写入与服务重启；重复执行结果一致。
 - [禁止] 把基域名写进项目声明面（`deploy/envs/`）——基域名是**机器事实**。
-- [必须] 判据只看**结果**：`*.<基域名>` 解析到本机地址；解析服务与监听方式（**手段**）不写死，交 AI 依目标决定并留痕。
+- [必须] 判据只看**配置内容**：配置含 `*.<基域名>` -> 本机地址；解析服务与监听方式（**手段**）不写死，交 AI 依目标决定并留痕。
+- [必须] 解析服务运行态与 `getent` / `dig` 解析结果只作 **advisory**，[禁止] 改变就绪结论——DNS 解析与网络可达属基础设施结果（保障边界见 `./norms/AGENTS-deploy.md` §1.1）。
 
 ### 4.11 算力容量策略自管理
 
@@ -162,7 +163,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - [必须] 非路径对象的归属与路径同源——**能自证的自证，不能自证的要求声明，声明缺失即未归类**：
   - **镜像引用**（`runtime:rmi`）：**无 tag** 的悬空镜像（`sha256:<digest>`）= 机器域（机器自证）；**带 tag / digest** = 应用域（节点 / 应用镜像归入口，[禁止] 机器域选择性删除）。
   - **命名空间**（`cluster:delete-ns`）：**基线或活动**（有主）= 应用域；**非活动、非基线** = 无主孤儿 = 机器域；**取不到集群锚** = 未归类。
-  - **单元 / 包**（`service:stop` / `service:disable` / `package:purge`）：命中**机器作用域清单**（机器层声明面键 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`）= 机器域；清单**缺失或未命中** = 未归类（保守拒绝，[禁止] 猜）。
+  - **单元 / 包**（`service:stop` / `service:disable` / `package:purge`）：命中**机器作用域清单**（机器声明面键 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`）= 机器域；清单**缺失或未命中** = 未归类（保守拒绝，[禁止] 猜）。
   - **集群档**（`cluster:reset`）：目标 = 节点集群状态（本 skill 供给）= 机器域；不可逆由 G2 交人处置，不由 G1 拦。
 - [禁止] 把域规则写在调用方（观测面 / 执行面各留一份）；域判定 [必须] **单一权威** = `lib/floor.lib.sh` 的 `fl_owner_classify`，观测面与执行面 [必须] 共用。
 
@@ -196,5 +197,5 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 依据来源：**目标（用户意图）+ base-definition（价值序 / 不变量 / 委托边界）+ safety-redlines**。**意图与 `pre`** 见 `./intents.md`。
 
 **最后更新**：2026-10-18
-**版本**：0.10
+**版本**：0.11
 **相关文件**：../SKILL.md、./intents.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`
