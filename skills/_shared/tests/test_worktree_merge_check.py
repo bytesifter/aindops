@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """worktree_merge_check.py 单元测试（pytest）。
 
-覆盖 G3 测试完整性判据（计划承诺 -> 报告兑现，design D2/D3/D1）：
-  - 计划声明需 unit/integration/e2e 且报告 0 失败 -> 通过
-  - 声明层报告缺失 -> 阻断且 reasons 含该层
-  - 报告存在但有失败 -> 阻断
-  - 计划声明不需要的层报告缺失 -> 通过（按需豁免）
+覆盖 G3 测试完整性判据（计划承诺 -> 证据兑现）：
+  - 计划声明需 unit/systest/e2e 且各层证据 status=pass、指纹一致 -> 通过
+  - 声明层证据缺失 -> 阻断且 reasons 含该层
+  - 证据 status=fail -> 阻断
+  - 证据 status=not_executed -> 阻断（承诺未兑现）
+  - 证据指纹与待合并代码不一致 -> 记为过期，阻断
+  - invalid_skips>0 -> 判 fail
+  - 同层多应用：任一非 pass -> 阻断
+  - summary.json 无法解析 -> 阻断（不静默放行）
+  - 计划声明不需要的层证据缺失 -> 通过（按需豁免）
   - 测试计划目录缺失 -> 按默认需全部层从严阻断
-  - 报告记「未执行」-> 阻断（承诺未兑现）
+  - 计划只读本 feature 目录，不被其他 feature 污染
   - 无代码任务 change（档位 1）-> 跳过 G3 不阻断
   - change 任务未完成 -> 只报数、不阻断（人判）
+  - 代码指纹：改代码即变，只改证据目录不变
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -30,210 +37,297 @@ def _write(tmp_path, rel, content=""):
 
 
 PLAN = "dev-notes/test-plans/feature-x/README.md"
-REPORT = "dev-notes/test-reports/feature-x"
+EVIDENCE = "dev-notes/test-reports/feature-x/latest"
+FP = "fp-test"
 
 
-def test_all_declared_layers_pass():
-    """计划声明 unit/integration/e2e，三层报告均 0 失败 -> 通过。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        _write(root, PLAN, "分层映射：单元测试、系统内测试、端到端测试\n")
-        for layer in ("unit", "integration", "e2e"):
-            _write(root, f"{REPORT}/{layer}-report.md", "用例数 10 / 通过 10 / 失败: 0\n")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=True)
-        assert r["allowed"] is True
-        assert r["tier"] == 2
-        assert r["reasons"] == []
-        assert r["per_layer"]["unit"] == "pass"
-        assert r["per_layer"]["integration"] == "pass"
-        assert r["per_layer"]["e2e"] == "pass"
+def _counts(**over):
+    c = {"tests": 10, "passed": 10, "failures": 0, "errors": 0, "skipped": 0, "invalid_skips": 0}
+    c.update(over)
+    return c
 
 
-def test_declared_layer_missing_report_blocks():
-    """计划声明需要 unit，unit-report 缺失 -> 阻断且 reasons 含该层。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        _write(root, PLAN, "分层映射：单元测试\n")
-        _write(root, f"{REPORT}/integration-report.md", "失败: 0\n")
-        _write(root, f"{REPORT}/e2e-report.md", "失败: 0\n")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=True)
-        assert r["allowed"] is False
-        assert r["per_layer"]["unit"] == "missing"
-        assert any("unit" in reason and "缺失" in reason for reason in r["reasons"])
+def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason=""):
+    """在 <EVIDENCE>/<layer>[/<app>]/summary.json 写一份证据。"""
+    rel = f"{EVIDENCE}/{layer}"
+    if app:
+        rel = f"{rel}/{app}"
+    root_path = Path(root)
+    target = root_path / rel / "summary.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "layer": layer,
+        "app": app,
+        "status": status,
+        "reason": reason,
+        "code_fingerprint": fp,
+        "counts": counts if counts is not None else _counts(),
+    }
+    import json
+    target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return target
 
 
-def test_report_with_failures_blocks():
-    """声明层报告存在但有失败 -> 阻断。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        _write(root, PLAN, "分层映射：单元测试\n")
-        _write(root, f"{REPORT}/unit-report.md", "用例数 10 / 通过 8 / 失败: 2\n")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=True)
-        assert r["allowed"] is False
-        assert r["per_layer"]["unit"] == "fail"
-        assert any("失败" in reason for reason in r["reasons"])
+def _judge(root):
+    return worktree_merge_check.judge(root, "feature-x", has_code_tasks=True, expected_fingerprint=FP)
 
 
-def test_undeclared_layer_missing_report_allowed():
-    """计划只声明 unit，integration/e2e 报告缺失 -> 通过（按需豁免）。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        _write(root, PLAN, "分层映射：单元测试\n")
-        _write(root, f"{REPORT}/unit-report.md", "失败: 0\n")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=True)
-        assert r["allowed"] is True
-        assert r["per_layer"]["integration"] == "skipped"
-        assert r["per_layer"]["e2e"] == "skipped"
+def test_all_declared_layers_pass(tmp_path):
+    """计划声明三层，各层证据 status=pass 且指纹一致 -> 通过。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试、系统内测试、端到端测试\n")
+    _evidence(tmp_path, "unit", app="svc-a")
+    _evidence(tmp_path, "systest", app="svc-a")
+    _evidence(tmp_path, "e2e")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["tier"] == 2
+    assert r["reasons"] == []
+    assert r["per_layer"]["unit"] == "pass"
+    assert r["per_layer"]["systest"] == "pass"
+    assert r["per_layer"]["e2e"] == "pass"
 
 
-def test_missing_plan_blocks_all_layers():
-    """测试计划目录缺失 -> 默认需全部层，缺报告即阻断。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        _write(root, f"{REPORT}/unit-report.md", "失败: 0\n")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=True)
-        assert r["allowed"] is False
-        assert r["per_layer"]["unit"] == "pass"
-        assert r["per_layer"]["integration"] == "missing"
-        assert r["per_layer"]["e2e"] == "missing"
-        assert any("测试计划缺失" in reason for reason in r["reasons"])
+def test_declared_layer_missing_evidence_blocks(tmp_path):
+    """计划声明需要 unit，unit 证据缺失 -> 阻断且 reasons 含该层。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _evidence(tmp_path, "systest", app="svc-a")
+    _evidence(tmp_path, "e2e")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "missing"
+    assert any("unit" in reason and "缺失" in reason for reason in r["reasons"])
 
 
-def test_not_executed_report_blocks():
-    """报告记「未执行」-> 阻断（承诺未兑现，design D2 判定表）。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        _write(root, PLAN, "分层映射：单元测试、端到端测试\n")
-        _write(root, f"{REPORT}/unit-report.md", "失败: 0\n")
-        _write(root, f"{REPORT}/e2e-report.md", "未执行（环境未就绪）\n")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=True)
-        assert r["allowed"] is False
-        assert r["per_layer"]["e2e"] == "not_executed"
+def test_evidence_with_fail_blocks(tmp_path):
+    """声明层证据 status=fail -> 阻断。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _evidence(tmp_path, "unit", status="fail", app="svc-a", counts=_counts(passed=8, failures=2))
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "fail"
+    assert any("fail" in reason or "失败" in reason for reason in r["reasons"])
 
 
-def test_no_code_tasks_tier1_skips_g3():
-    """无代码实现任务（档位 1）-> 跳过 G3，无报告也不阻断。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=False)
-        assert r["allowed"] is True
-        assert r["tier"] == 1
-        assert r["reasons"] == []
-        assert r["per_layer"] == {}
+def test_not_executed_evidence_blocks(tmp_path):
+    """证据 status=not_executed -> 阻断（承诺未兑现）。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试、端到端测试\n")
+    _evidence(tmp_path, "unit", app="svc-a")
+    _evidence(tmp_path, "e2e", status="not_executed", reason="环境未就绪")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["e2e"] == "not_executed"
+    assert any("not_executed" in reason or "未执行" in reason for reason in r["reasons"])
 
 
-def test_parse_failures_helpers():
-    """parse_failures 四态：pass / fail / not_executed / unknown。"""
-    assert worktree_merge_check.parse_failures("失败: 0") == "pass"
-    assert worktree_merge_check.parse_failures("失败: 3") == "fail"
-    assert worktree_merge_check.parse_failures("失败：0") == "pass"  # 中文冒号
-    assert worktree_merge_check.parse_failures("未执行") == "not_executed"
-    assert worktree_merge_check.parse_failures("通过 10 条") == "unknown"
+def test_stale_fingerprint_blocks(tmp_path):
+    """证据指纹与待合并代码不一致 -> 记为过期并阻断。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _evidence(tmp_path, "unit", app="svc-a", fp="fp-old")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "stale"
+    assert any("指纹" in reason for reason in r["reasons"])
 
 
-def test_has_code_tasks_detects_checked_and_unchecked():
+def test_invalid_skips_marks_fail(tmp_path):
+    """跳过未写理由（invalid_skips>0）-> 判 fail，即使 status 自称 pass。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _evidence(tmp_path, "unit", app="svc-a", counts=_counts(skipped=2, invalid_skips=2))
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "fail"
+    assert any("跳过" in reason for reason in r["reasons"])
+
+
+def test_any_app_fail_blocks_layer(tmp_path):
+    """同层多应用：任一应用非 pass -> 该层阻断。"""
+    _write(tmp_path, PLAN, "分层映射：系统内测试\n")
+    _evidence(tmp_path, "systest", app="svc-a")
+    _evidence(tmp_path, "systest", app="svc-b", status="fail", counts=_counts(failures=1))
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["systest"] == "fail"
+    assert any("svc-b" in reason for reason in r["reasons"])
+
+
+def test_malformed_summary_blocks(tmp_path):
+    """summary.json 无法解析 -> 阻断（不静默放行）。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _write(tmp_path, f"{EVIDENCE}/unit/svc-a/summary.json", "{not json")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "fail"
+    assert any("解析" in reason for reason in r["reasons"])
+
+
+def test_undeclared_layer_missing_evidence_allowed(tmp_path):
+    """计划只声明 unit，systest/e2e 证据缺失 -> 通过（按需豁免）。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["per_layer"]["systest"] == "skipped"
+    assert r["per_layer"]["e2e"] == "skipped"
+
+
+def test_missing_plan_blocks_all_layers(tmp_path):
+    """测试计划目录缺失 -> 默认需全部层，缺证据即阻断。"""
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "pass"
+    assert r["per_layer"]["systest"] == "missing"
+    assert r["per_layer"]["e2e"] == "missing"
+    assert any("测试计划缺失" in reason for reason in r["reasons"])
+
+
+def test_plan_text_scoped_to_feature(tmp_path):
+    """计划目录只读本 feature，其他 feature 的计划不得改变本 feature 的声明。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _write(tmp_path, "dev-notes/test-plans/other-feature/README.md", "端到端测试\n")
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["per_layer"]["e2e"] == "skipped"
+    assert r["allowed"] is True
+
+
+def test_missing_expected_fingerprint_blocks(tmp_path):
+    """无法计算被测代码指纹 -> 阻断（unknown 不得当通过）。"""
+    _write(tmp_path, PLAN, "分层映射：单元测试\n")
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = worktree_merge_check.judge(
+        tmp_path, "feature-x", has_code_tasks=True, expected_fingerprint=None
+    )
+    assert r["allowed"] is False
+    assert any("指纹" in reason for reason in r["reasons"])
+
+
+def test_no_code_tasks_tier1_skips_g3(tmp_path):
+    """无代码实现任务（档位 1）-> 跳过 G3，无证据也不阻断。"""
+    r = worktree_merge_check.judge(tmp_path, "feature-x", has_code_tasks=False)
+    assert r["allowed"] is True
+    assert r["tier"] == 1
+    assert r["reasons"] == []
+    assert r["per_layer"] == {}
+
+
+def test_code_fingerprint_ignores_evidence_dir(tmp_path):
+    """代码指纹：改代码后变、只改证据目录不变（证据入库不自毁）。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    src = tmp_path / "src" / "a.py"
+    src.parent.mkdir(parents=True)
+    src.write_text("x = 1\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "init")
+
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+    assert isinstance(fp1, str) and len(fp1) == 64
+
+    _write(tmp_path, f"{EVIDENCE}/unit/svc-a/summary.json", "{}")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    src.write_text("x = 2\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "change")
+    assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
+
+
+def test_code_fingerprint_no_repo_returns_none(tmp_path):
+    """非 git 仓库 -> 指纹为 None（由判定层阻断）。"""
+    assert worktree_merge_check.code_fingerprint(tmp_path) is None
+
+
+def test_has_code_tasks_detects_checked_and_unchecked(tmp_path):
     """has_code_tasks 统计全部任务行（含已勾选 [x]，complete change 常态）。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        # 已勾选代码实现任务（complete change）
-        p = root / "openspec" / "changes" / "c1" / "tasks.md"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("- [x] 1.1 实现登录功能\n- [x] 1.2 编写登录测试\n", encoding="utf-8")
-        assert worktree_merge_check.has_code_tasks(p.parent) is True
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        # 未勾选代码实现任务
-        p = root / "openspec" / "changes" / "c2" / "tasks.md"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("- [ ] 1.1 实现导出功能\n", encoding="utf-8")
-        assert worktree_merge_check.has_code_tasks(p.parent) is True
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        # 纯文档任务（无代码实现）-> 档位 1
-        p = root / "openspec" / "changes" / "c3" / "tasks.md"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("- [x] 1.1 更新 README 文档\n- [x] 1.2 修订规范引用\n", encoding="utf-8")
-        assert worktree_merge_check.has_code_tasks(p.parent) is False
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        # tasks.md 缺失 -> 无代码任务（档位 1）
-        assert worktree_merge_check.has_code_tasks(root / "openspec" / "changes" / "c4") is False
+    d = tmp_path / "c1"
+    d.mkdir()
+    (d / "tasks.md").write_text("- [x] 1.1 实现登录功能\n- [x] 1.2 编写登录测试\n", encoding="utf-8")
+    assert worktree_merge_check.has_code_tasks(d) is True
+
+    d = tmp_path / "c2"
+    d.mkdir()
+    (d / "tasks.md").write_text("- [ ] 1.1 实现导出功能\n", encoding="utf-8")
+    assert worktree_merge_check.has_code_tasks(d) is True
+
+    d = tmp_path / "c3"
+    d.mkdir()
+    (d / "tasks.md").write_text("- [x] 1.1 更新 README 文档\n- [x] 1.2 修订规范引用\n", encoding="utf-8")
+    assert worktree_merge_check.has_code_tasks(d) is False
+
+    assert worktree_merge_check.has_code_tasks(tmp_path / "c4") is False
 
 
-def test_incomplete_tasks_reported_not_blocking():
+def test_incomplete_tasks_reported_not_blocking(tmp_path):
     """change 任务未完成 -> 只报数、不阻断（人判；见 change compound-verdict-gates）。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        change_dir = root / "openspec" / "changes" / "c1"
-        change_dir.mkdir(parents=True)
-        (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=False, change_dir=change_dir)
-        assert r["allowed"] is True
-        assert r["tier"] == 1
-        assert r["task_completeness"]["incomplete"] == 1
-        assert r["reasons"] == []
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
+    r = worktree_merge_check.judge(
+        tmp_path, "feature-x", has_code_tasks=False, change_dir=change_dir
+    )
+    assert r["allowed"] is True
+    assert r["tier"] == 1
+    assert r["task_completeness"]["incomplete"] == 1
+    assert r["reasons"] == []
 
 
-def test_all_tasks_done_pass():
+def test_all_tasks_done_pass(tmp_path):
     """change 任务全勾 -> 不因完整性阻断。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        change_dir = root / "openspec" / "changes" / "c1"
-        change_dir.mkdir(parents=True)
-        (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [x] 1.2 实现更多\n", encoding="utf-8")
-        r = worktree_merge_check.judge(root, "feature-x", has_code_tasks=False, change_dir=change_dir)
-        assert r["allowed"] is True
-        assert r["task_completeness"] == {"total": 2, "done": 2, "incomplete": 0}
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [x] 1.2 实现更多\n", encoding="utf-8")
+    r = worktree_merge_check.judge(
+        tmp_path, "feature-x", has_code_tasks=False, change_dir=change_dir
+    )
+    assert r["allowed"] is True
+    assert r["task_completeness"] == {"total": 2, "done": 2, "incomplete": 0}
 
 
-def test_task_completeness_missing_file():
+def test_task_completeness_missing_file(tmp_path):
     """tasks.md 缺失 -> total/done/incomplete 均 0（不误阻断）。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        assert worktree_merge_check.task_completeness(Path(td)) == {"total": 0, "done": 0, "incomplete": 0}
+    assert worktree_merge_check.task_completeness(tmp_path) == {
+        "total": 0,
+        "done": 0,
+        "incomplete": 0,
+    }
 
 
-def test_completeness_verdict_missing_tasks_undecidable():
+def test_completeness_verdict_missing_tasks_undecidable(tmp_path):
     """tasks.md 缺失（total 0）-> verdict undecidable，而非 complete（零集恒真短路）。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        change_dir = Path(td) / "openspec" / "changes" / "c1"
-        change_dir.mkdir(parents=True)
-        r = worktree_merge_check.completeness_verdict(change_dir)
-        assert r["verdict"] == "undecidable"
-        assert r["total"] == 0
-        assert "total 0" in r["reason"]
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    r = worktree_merge_check.completeness_verdict(change_dir)
+    assert r["verdict"] == "undecidable"
+    assert r["total"] == 0
+    assert "total 0" in r["reason"]
 
 
-def test_completeness_verdict_incomplete():
+def test_completeness_verdict_incomplete(tmp_path):
     """存在未完成任务 -> verdict incomplete，且报数不变。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        change_dir = Path(td) / "openspec" / "changes" / "c1"
-        change_dir.mkdir(parents=True)
-        (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
-        r = worktree_merge_check.completeness_verdict(change_dir)
-        assert r["verdict"] == "incomplete"
-        assert (r["total"], r["done"], r["incomplete"]) == (2, 1, 1)
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
+    r = worktree_merge_check.completeness_verdict(change_dir)
+    assert r["verdict"] == "incomplete"
+    assert (r["total"], r["done"], r["incomplete"]) == (2, 1, 1)
 
 
-def test_completeness_verdict_complete():
+def test_completeness_verdict_complete(tmp_path):
     """全部任务勾完 -> verdict complete。"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        change_dir = Path(td) / "openspec" / "changes" / "c1"
-        change_dir.mkdir(parents=True)
-        (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [x] 1.2 实现更多\n", encoding="utf-8")
-        r = worktree_merge_check.completeness_verdict(change_dir)
-        assert r["verdict"] == "complete"
-        assert r["incomplete"] == 0
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [x] 1.2 实现更多\n", encoding="utf-8")
+    r = worktree_merge_check.completeness_verdict(change_dir)
+    assert r["verdict"] == "complete"
+    assert r["incomplete"] == 0
