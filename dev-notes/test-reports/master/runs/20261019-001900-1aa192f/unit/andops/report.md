@@ -5,7 +5,7 @@
 - 应用：andops（本仓无部署域 → 整个项目视为 1 个单位，见 `./norms/AGENTS-test.md` §1.1 退化规则）
 - 分支：master
 - 档位（profile）：delivery
-- 代码指纹：55a2933f859a
+- 代码指纹：1aa192fc2dd3
 - 标准版本：verify-standards 1.8 / AGENTS-test 2.0
 
 ## 摘要

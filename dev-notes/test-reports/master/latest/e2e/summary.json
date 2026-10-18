@@ -3,7 +3,7 @@
   "app": null,
   "status": "not_executed",
   "reason": "已声明 env: \"skip\"（无部署域、无运行时产物），且浏览器级链路的承接方在外仓；端到端无对象",
-  "code_fingerprint": "55a2933f859a8c626abf9ff854b03802592d3f5803df9e83fae75718efbe1eff",
+  "code_fingerprint": "1aa192fc2dd3ba4b3002c8a672850896a16c91e0c61e9d60080f9da23ca784fd",
   "started_at": null,
   "finished_at": null,
   "counts": {
