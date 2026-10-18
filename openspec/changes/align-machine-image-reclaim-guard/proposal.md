@@ -2,7 +2,7 @@
 
 ## Why
 
-`and-machine` 的执行面（`act`）声明了机制闭集（`fs` / `service` / `package` / `runtime` / `cluster` / `git`），但归属判定（G1 的输入）只认**文件系统路径**：判定函数对任何不是路径的目标一律返回「未归类」，而 G1 对未归类**保守拒绝**。于是机制闭集里凡目标不是路径的操作——**单元名、包名、镜像引用、命名空间名**——都被恒定拒绝：
+`and-machine-manage` 的执行面（`act`）声明了机制闭集（`fs` / `service` / `package` / `runtime` / `cluster` / `git`），但归属判定（G1 的输入）只认**文件系统路径**：判定函数对任何不是路径的目标一律返回「未归类」，而 G1 对未归类**保守拒绝**。于是机制闭集里凡目标不是路径的操作——**单元名、包名、镜像引用、命名空间名**——都被恒定拒绝：
 
 - `intents.md` 里写明的「脏机器收敛」（组合 `package` / `service` / `fs` 卸 docker / 旧监控）**整条不可达**；
 - `cluster:delete-ns`（应用命名空间回收）不可达；
@@ -39,7 +39,7 @@
 
 ### Modified Capabilities
 
-无。本次为 skill 内部**行为标准 + 实现**变更，不改变采用声明的范围枚举（悬空镜像 / 孤儿回收本已在册）。按 `openspec/specs/and-machine/spec.md` 的 `Scenario: 行为标准变更不同步 spec`，本变更 SHALL NOT 产生 spec delta；`.openspec.yaml` 声明 `skip_specs: true`。
+无。本次为 skill 内部**行为标准 + 实现**变更，不改变采用声明的范围枚举（悬空镜像 / 孤儿回收本已在册）。按 `openspec/specs/and-machine-manage/spec.md` 的 `Scenario: 行为标准变更不同步 spec`，本变更 SHALL NOT 产生 spec delta；`.openspec.yaml` 声明 `skip_specs: true`。
 
 ## Impact
 
@@ -47,13 +47,13 @@
 
 | 文件 | 改动 |
 |------|------|
-| `skills/and-machine/scripts/lib/floor.lib.sh` | 归属判定改为按 `(机制, 操作, 目标)` 判定；补非路径对象规则 |
-| `skills/and-machine/scripts/lib/floor-set.sh` | 运行时自省输入（镜像引用、命名空间）与设计 D4 对齐 |
-| `skills/and-machine/scripts/act/act.sh` | 按机制传递归属判定所需的上下文（如适用） |
-| `skills/and-machine/references/machine-standards.md` | §五 G1 / §七 判定循环：写明「对象类型无关」与「机制闭集全覆盖」不变量 |
-| `skills/and-machine/references/intents.md` | 明确非路径对象的 target 形态（镜像 / 单元 / 包 / 命名空间） |
-| `skills/and-machine/tests/` | 新增归属判定用例（机制闭集覆盖守卫） |
-| `.opencode/skills/and-machine/**` | 部署副本同步（`check_skill_copy_sync.py` 守护） |
+| `skills/and-machine-manage/scripts/lib/floor.lib.sh` | 归属判定改为按 `(机制, 操作, 目标)` 判定；补非路径对象规则 |
+| `skills/and-machine-manage/scripts/lib/floor-set.sh` | 运行时自省输入（镜像引用、命名空间）与设计 D4 对齐 |
+| `skills/and-machine-manage/scripts/act/act.sh` | 按机制传递归属判定所需的上下文（如适用） |
+| `skills/and-machine-manage/references/machine-standards.md` | §五 G1 / §七 判定循环：写明「对象类型无关」与「机制闭集全覆盖」不变量 |
+| `skills/and-machine-manage/references/intents.md` | 明确非路径对象的 target 形态（镜像 / 单元 / 包 / 命名空间） |
+| `skills/and-machine-manage/tests/` | 新增归属判定用例（机制闭集覆盖守卫） |
+| `.opencode/skills/and-machine-manage/**` | 部署副本同步（`check_skill_copy_sync.py` 守护） |
 
 **不改**：CLI（`cli/`）、`openspec/specs/**`、其他 skill、机器声明面（`.opencode/machines/`）。
 

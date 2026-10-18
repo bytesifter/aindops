@@ -6,7 +6,8 @@
 #             对每个对象判定「域(机器/应用/git/未归类) → owner → 建议机制 + 可逆性」，
 #             产出候选（机器域候选 + 非机器域只读清单，带 owner 标签）。
 #             **只读**：全程不发任何写动作。[禁止] 依赖固定对象类型枚举；
-#             未归类对象 [必须] 停下报告（[禁止] 臆断）。判定依据为 floor.lib.sh。
+#             未归类对象 [必须] 停下报告（[禁止] 臆断）。域判定 [必须] 复用 floor.lib.sh 的
+#             `fl_owner_of_obj`（单一权威；[禁止] 本文件自带域规则，见 design D3）。
 #             [禁止] 出口固定类型清单；起始根为"配方提示"，可扩。
 # @type:      observe（只读）
 # ================================================================
@@ -98,12 +99,13 @@ repos="$(printf '%s' "$cat" | sed -n 's/.*"repositories"[[:space:]]*:[[:space:]]
 for repo in ${repos}; do
     emit app registry "registry:${repo}" "" 入口 - - "registry 仓库(镜像清理归入口)"
 done
-# 7) 悬空镜像（无 tag）——机器域；有 tag 非基线 = 应用制品
+# 7) 镜像引用 —— 域判定 [必须] 复用执行面同一函数（单一权威 floor.lib.sh，见 design D3）
 if command -v nerdctl >/dev/null 2>&1; then
     for img in $(nerdctl -n k8s.io images --format '{{.Name}}' 2>/dev/null); do
-        case "${img}" in
-            sha256:*) emit machine image "${img}" "" 机器 runtime yes "悬空镜像(无 tag)" ;;
-            *)        emit app image "${img}" "" 入口 - - "节点镜像(应用/基线;清理归入口)" ;;
+        case "$(fl_owner_of_obj runtime rmi "${img}")" in
+            machine) emit machine image "${img}" "" 机器 runtime yes "悬空镜像(无 tag;机器自证)" ;;
+            app)     emit app image "${img}" "" 入口 - - "节点镜像(应用/基线;清理归入口)" ;;
+            *)       emit unknown unknown "${img}" "" 人 - ? "镜像引用无法判定域(未归类->停下报告)" ;;
         esac
     done
 fi

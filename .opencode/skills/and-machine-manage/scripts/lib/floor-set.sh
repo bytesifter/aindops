@@ -58,6 +58,10 @@ fl_build_protected_set() {
 
     FL_RETIRE_ONLY=()
     [ -n "${ANDOPS_HOME:-}" ] && FL_RETIRE_ONLY=("${ANDOPS_HOME}/repos/")
+    # 机器作用域清单 / 基线命名空间（声明面键；随目标机环境传入）
+    FL_SCOPE_UNITS="${MACHINE_SCOPE_UNITS:-}"
+    FL_SCOPE_PACKAGES="${MACHINE_SCOPE_PACKAGES:-}"
+    FL_BASELINE_NS="${MACHINE_BASELINE_NS:-${FL_BASELINE_NS:-default kube-system kube-public kube-node-lease ingress-nginx monitoring local-path-storage}}"
 }
 
 # ---- 运行时事实：活 ns（应用/系统之外的命名空间视为可能有主）----

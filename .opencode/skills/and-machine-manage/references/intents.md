@@ -16,8 +16,21 @@
 | 回收系统日志 | `act service vacuum-journal /var/log/journal --arg <尺寸>` | 经组件原语；`/var/log/pods`、`/var/log/containers` 属应用域，[禁止] 触碰 |
 | 清理机器预留 | observe 出 `machine/intermediate` 项 → 逐个 `act fs rm <path>` | 白名单由 observe 依来源线索判定，非人工枚举 |
 | 制品销毁 | `act fs rm <CACHE_DIR>` | 只清机器自证二进制缓存 |
-| 孤儿回收 | 悬空镜像 `act runtime rmi <img>`；无主 worktree `act git worktree-remove <wt> --intent orphan` | 只收**无主**；有主（分支在）[禁止] 触碰 |
-| 脏机器收敛 | 组合 `package` / `service` / `fs`（卸 docker / 旧监控 / GPU 桥接 / ollama …） | 对象与顺序由 AI 依机器现状判断 |
+| 孤儿回收 | 悬空镜像 `act runtime rmi sha256:<digest> --intent orphan --yes`；无主 ns `act cluster delete-ns <ns> --intent orphan --yes`；无主 worktree `act git worktree-remove <wt> --intent orphan` | 只收**无主**；有主（分支在 / 镜像带 tag / ns 活动或基线）[禁止] 触碰 |
+| 脏机器收敛 | 组合 `package` / `service` / `fs`（卸 docker / 旧监控 / GPU 桥接 / ollama …） | 单元 / 包 [必须] 在**机器作用域清单**（`MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`）内；对象与顺序由 AI 依机器现状判断 |
+
+### target 形态（非路径对象）
+
+`act` 的目标不都是路径。归属判定按 `(机制, 操作, 目标)` 三元组判域（唯一权威 `./machine-standards.md` §五.1）：
+
+| 机制:操作 | target 形态 | 归属 |
+|-----------|-------------|------|
+| `runtime:rmi` | `sha256:<digest>`（无 tag 的悬空镜像） | 机器域（可回收；破坏性须 `--yes`） |
+| `runtime:rmi` | 带 tag / digest 的镜像引用（`<REGISTRY>/…` / `docker.io/…`） | 应用域（归入口，[禁止] 机器域回收） |
+| `cluster:delete-ns` | 命名空间名 | 基线或活动 = 应用域；非活动非基线 = 机器域（孤儿）；取不到锚 = 未归类 |
+| `service:stop` / `service:disable` | 单元名 | 命中机器作用域清单 = 机器域；否则未归类 |
+| `package:purge` | 包名 | 同上 |
+| `fs:*` / `git:*` / `runtime:prune` / `service:vacuum-journal` | 路径 / worktree | 按稳定边界（保护集合 / 应用域 / 分支域 / 未归类） |
 
 > 例：`machine.sh act --mech runtime --op prune --target /var/lib/buildkit --yes`
 > 报告以**机制字段**呈现（owner / 可逆性 / 机制 / 操作 / 目标 / 依据 / 结果）。
