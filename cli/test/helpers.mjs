@@ -1,0 +1,142 @@
+// 测试辅助：临时项目 / fake AndOps 源仓库 / 临时 ANDOPS_HOME / CLI spawn / 目录快照
+import { execFile } from "node:child_process";
+import { promises as fs } from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+
+export const CLI_DIR = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+export const BIN = path.join(CLI_DIR, "bin", "and.js");
+export const TEMPLATES_DIR = path.join(CLI_DIR, "templates");
+
+export async function tempDir(prefix = "andops-test-") {
+  return fs.mkdtemp(path.join(os.tmpdir(), prefix));
+}
+
+export async function cleanup(...dirs) {
+  await Promise.all(dirs.map((dir) => fs.rm(dir, { recursive: true, force: true }).catch(() => undefined)));
+}
+
+/** fake AndOps 源仓库：模板 + skills/and-foo + skills/_shared */
+export async function makeFakeRepo(root) {
+  const templates = path.join(root, "cli", "templates");
+  await fs.mkdir(templates, { recursive: true });
+  for (const name of ["AGENTS.md.template", "command.md", "andops.yaml.template"]) {
+    await fs.copyFile(path.join(TEMPLATES_DIR, name), path.join(templates, name));
+  }
+  await fs.mkdir(path.join(root, "skills", "and-foo"), { recursive: true });
+  await fs.writeFile(
+    path.join(root, "skills", "and-foo", "SKILL.md"),
+    "---\ndescription: foo skill\n---\n\n# foo\n",
+    "utf8",
+  );
+  await fs.mkdir(path.join(root, "skills", "_shared", "references"), { recursive: true });
+  await fs.writeFile(path.join(root, "skills", "_shared", "util.md"), "shared\n", "utf8");
+  await fs.writeFile(path.join(root, "skills", "_shared", "references", "contract.md"), "contract\n", "utf8");
+  return root;
+}
+
+export async function makeProject(root) {
+  await fs.mkdir(root, { recursive: true });
+  return root;
+}
+
+export async function makeHome(root) {
+  await fs.mkdir(root, { recursive: true });
+  return root;
+}
+
+export function cleanEnv(extra = {}) {
+  const env = { ...process.env };
+  delete env.ANDOPS_REPO;
+  delete env.ANDOPS_HOME;
+  return { ...env, ...extra };
+}
+
+/** spawn CLI（不依赖全局 and），显式清理 ANDOPS_* 环境变量 */
+export async function runCli(args, options = {}) {
+  const env = cleanEnv({
+    ...(options.home ? { ANDOPS_HOME: options.home } : {}),
+    ...(options.env ?? {}),
+  });
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      process.execPath,
+      [BIN, ...args],
+      { cwd: options.cwd ?? CLI_DIR, env, windowsHide: true, timeout: 30000 },
+      (error, stdout, stderr) => {
+        if (error && typeof error.code === "string") {
+          reject(error);
+          return;
+        }
+        resolve({ code: error ? error.code : 0, stdout, stderr });
+      },
+    );
+    if (options.input !== undefined) {
+      child.stdin?.end(options.input);
+    }
+  });
+}
+
+export async function readJsonFile(file) {
+  return JSON.parse(await fs.readFile(file, "utf8"));
+}
+
+export async function readRegistry(home) {
+  return readJsonFile(path.join(home, "installs.json"));
+}
+
+export async function writeRegistry(home, value) {
+  await fs.mkdir(home, { recursive: true });
+  await fs.writeFile(path.join(home, "installs.json"), JSON.stringify(value, null, 2) + "\n", "utf8");
+}
+
+/** 递归目录快照：路径 → 文件内容（目录记 `<dir>`），用于断言零写入 */
+export async function snapshotTree(root) {
+  const out = {};
+  async function walk(dir, rel) {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const relative = rel ? `${rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        out[`${relative}/`] = "<dir>";
+        await walk(path.join(dir, entry.name), relative);
+      } else {
+        out[relative] = await fs.readFile(path.join(dir, entry.name), "utf8").catch(() => "<binary>");
+      }
+    }
+  }
+  await walk(root, "");
+  return out;
+}
+
+export async function git(cwd, args) {
+  const { stdout } = await execFileAsync("git", ["-C", cwd, ...args], { windowsHide: true });
+  return stdout;
+}
+
+export async function initGit(dir) {
+  await git(dir, ["init"]);
+  await git(dir, ["config", "user.email", "test@example.com"]);
+  await git(dir, ["config", "user.name", "AndOps Test"]);
+  await git(dir, ["add", "."]);
+  await git(dir, ["commit", "-m", "init"]);
+}
+
+export async function gitAvailable() {
+  try {
+    await execFileAsync("git", ["--version"], { windowsHide: true });
+    return true;
+  } catch {
+    return false;
+  }
+}

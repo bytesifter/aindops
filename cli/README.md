@@ -1,6 +1,8 @@
 # @andops/cli — AndOps 自举安装器
 
-AndOps（AI 原生产研工具）的安装器：一键把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的 `.opencode/`，随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
+AndOps（AI 原生产研工具）的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的 `.opencode/`，随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
+
+同时维护一份**用户级安装登记表**，让 `and update --all` 能反复更新全部已安装项目，而不做目录扫描或自动采纳。
 
 ## 安装
 
@@ -16,7 +18,7 @@ npm install -g @andops/cli
 npm pack && npm install -g ./andops-cli-*.tgz
 ```
 
-## 使用（在目标项目内执行）
+## 快速开始
 
 ```bash
 cd <你的项目>
@@ -24,30 +26,185 @@ and init --repo D:/code/andops
 # 或设环境变量后省略 --repo
 export ANDOPS_REPO=D:/code/andops
 and init
+
+# 之后反复更新
+and update --yes
+
+# 查看登记与安装状态
+and list
+
+# 批量更新全部登记项目（先计划，再一次确认）
+and update --all --dry-run
+and update --all
 ```
 
-`and init` 在**当前目录**（目标项目）执行，做三件事：
+## 命令表
 
-1. **生成 AGENTS.md 指针**：读 `cli/templates/AGENTS.md.template`，替换 `{{PROJECT_NAME}}`（当前目录名）与 `{{ANDOPS_REPO}}`（AndOps 仓库路径），生成项目的 `AGENTS.md`——一行指针指向 AndOps 规范体系
-2. **部署 command**：按 AndOps 仓库 `skills/` 目录下的 and-* skill 生成 `and-*.md` 到目标项目 `.opencode/commands/`（`/and-<skill>` 触发），description 取自各 `SKILL.md` frontmatter
-3. **拷贝 skills**：把 AndOps 仓库 `skills/` 下全部 `and-*` skill 与 `_shared/` 拷贝到目标项目 `.opencode/skills/`（副本，随 git 走）
+| 命令 | 作用 |
+|------|------|
+| `and init` | 在**当前目录**首次安装：AGENTS.md 指针（已有则严格中断）、command、skills、声明面、机器配置面、部署清单，并登记到安装登记表 |
+| `and update` | 更新**当前目录**的已安装项目；自动登记“已安装但未登记”的存量项目 |
+| `and update --all` | 遍历安装登记表，先为全部登记项出计划，再一次确认后逐个更新 |
+| `and list` | 只读列出登记项、安装状态与源仓库有效性 |
+| `and forget <path>...` | 只从登记表移除索引；不删项目文件，不是排除态 |
+| `and --help` / `and --version` | 帮助 / 版本 |
+
+通用参数：
+
+| 参数 | 适用 | 说明 |
+|------|------|------|
+| `--target <agent>` | init / update | 目标 agent，当前仅 `opencode` |
+| `--repo <path>` | init / update | AndOps 仓库根；优先于 `ANDOPS_REPO` |
+| `--yes`, `-y` | init / update | 跳过交互确认 |
+| `--no-register` | init / update | 本次不写登记表（仍可读取登记表解析源） |
+| `--force-agents` | update | 覆盖被判为 blocked 的 AGENTS.md |
+| `--strict` | update | blocked / partial / missing / not-installed / failed 时退出 1 |
+| `--json` | update / list / forget | stdout 只输出一个 JSON 文档；进度与警告走 stderr |
+| `--dry-run` | update | 只生成计划，零写入（不确认） |
+| `--allow-dirty-source` | update | 源仓库 `skills/` 有未提交改动时仍允许 apply |
+| `--all` | update | 更新安装登记表中的全部项目 |
+| `--skip-worktrees` | update --all | 跳过 linked worktree |
+
+> `and update` 只作用于当前目录；全量更新必须显式使用 `and update --all`，不提供目录扫描，也没有 `-g` / `--workspace`。
+> `and update all` 不是合法写法，会提示改用 `and update --all`。
+
+## `and init` 做什么
+
+在**当前目录**（目标项目）执行：
+
+1. **生成 AGENTS.md 指针**：读 `cli/templates/AGENTS.md.template`，替换 `{{PROJECT_NAME}}`（当前目录名）与 `{{ANDOPS_REPO}}`（AndOps 仓库路径），生成项目 `AGENTS.md`
+2. **部署 command**：按 AndOps 仓库 `skills/` 下的可分发 and-* skill 生成 `and-*.md` 到 `.opencode/commands/`
+3. **拷贝 skills**：把可分发 and-* skill 与 `_shared/` 拷贝到 `.opencode/skills/`（副本，随 git 走）
+4. **声明面 / 机器配置面**：缺 `andops.yaml` 时按模板生成；缺 `.opencode/machines/` 时创建并补 `.gitkeep`
+5. **部署清单**：写 `.opencode/.andops-manifest.json`，记录 faces、CLI 版本、schema 与 `agentsMdSha256`
+6. **登记**：部署成功且目标满足“已安装”判据时，写入安装登记表（`--no-register` 除外）
+
+已有 `AGENTS.md` 时 **init 严格中断**，不覆盖、不登记，提示人工先处理。
+
+## `and update` 与 `and update --all`
+
+单项目 `and update`：
+
+- 目标未安装 → 报错退出 1（先 `and init`）
+- 已安装但未登记 → 更新并自动登记（除非 `--no-register`）
+- 已登记 → 更新并刷新 `lastUpdatedAt` / `cliVersion`；保留 `registeredAt`
+- 默认先出计划，再一次确认；`--yes` 跳过确认
+- 单项失败不自动回滚已写入内容；登记失败退出 1
+
+批量 `and update --all`：
+
+- 只遍历登记表，不扫描目录；空登记表直接退出 0
+- 先为全部登记项出计划，再一次确认；`--yes` 跳过确认
+- 只 apply 可写项；单项 apply 失败隔离，后续继续
+- `updated` / `unchanged` / `partial` 后刷新登记时间戳；登记表写入失败则停止后续 apply 并退出 1
+- 状态：`updated` / `unchanged` / `partial` / `blocked` / `missing` / `not-installed` / `skipped` / `failed`
+- `--strict` 命中 `blocked` / `partial` / `missing` / `not-installed` / `failed` 退出 1；仅 `skipped` 或空清单退出 0
+- `--skip-worktrees` 跳过 linked worktree；默认包含（登记表本身就是显式清单）
+- `--repo` / `ANDOPS_REPO` 对本次批量一次性覆盖，不回写登记项 `repoRoot`
+
+## `and list` 与 `and forget`
 
 ```bash
-# 更新到最新
-and update          # 同步到源的最新状态：刷新 AGENTS.md 指针（经确认）/ command / skills 副本，
-                    # 并清理目标侧已退役的 and-* 命令与 skill（经确认）
+and list
+and list --json
+
+and forget D:/code/old-project
+and forget D:/code/a D:/code/b --json
 ```
 
-## 注意
+`and list` 只读，状态：
 
-- **目标已有 AGENTS.md → init 中断**：`and init` 不会自动覆盖项目已有 AGENTS.md，报错提示人工先处理（防止覆盖项目自定义规范声明）；`and update` 则会经确认后刷新覆盖
-- **源仓库场景**：在 AndOps 源仓库内执行 `and init`/`and update` 会**跳过 AGENTS.md**（源仓库已有权威路由表，不生成指向自己的指针），但 command/skills 照常部署到源仓库 `.opencode/`——源仓库自身也需要 and-* 的 `/` 入口
-- **`--repo` 来源**：`--repo <path>` 优先；缺省读环境变量 `ANDOPS_REPO`；两者皆缺报错（无硬编码默认路径）
-- **写操作确认门禁**：无 `--yes` 时，AGENTS.md 生成/刷新、skills 拷贝与 update 反向清理前会请求确认；脚本/CI 场景加 `--yes` 跳过
-- **`and-` 命名空间保留**：`and-` 前缀为 AndOps 保留命名空间，`and update` 只管理该前缀（覆盖/清理），项目内自定义 skill/command 请勿使用 `and-` 前缀，避免被反向清理误删
-- **存量全局配置**：本版本起 CLI 不再写入 opencode 全局配置（`~/.config/opencode/commands/` 与全局 `skills` 数组）。历史版本残留的全局 `and-*.md` 命令与全局 `skills` 数组不影响新机制（项目级 `.opencode/` 优先），可按需手动清理
-- **单 worktree 边界**：只部署当前目录，不跨项目
-- **多 agent 扩展**：`--target opencode`（默认），未来支持 Claude Code / Codex 等
+- `ok`：路径存在且满足已安装判据
+- `missing`：登记路径不存在
+- `not-installed`：路径存在但已不满足安装判据
+
+`and forget` 只移除索引：
+
+- 路径按规范化绝对路径精确匹配（Windows 大小写不敏感）
+- 未匹配路径 no-op，不报错
+- 不删除项目文件、`.opencode/`、manifest，也不写“排除态”
+- 之后在项目内执行 `and update` 会**自动重新登记**；若不想登记，用 `and update --no-register`
+
+## 安装登记表
+
+默认位置：`~/.andops/installs.json`；设置 `ANDOPS_HOME=<dir>` 可整体覆盖到 `<dir>/installs.json`。
+
+```json
+{
+  "version": 1,
+  "installs": [
+    {
+      "path": "D:/code/my-project",
+      "repoRoot": "D:/code/andops",
+      "registeredAt": "2026-10-18T08:00:00.000Z",
+      "lastUpdatedAt": "2026-10-18T09:00:00.000Z",
+      "cliVersion": "0.1.0"
+    }
+  ]
+}
+```
+
+- 登记表只做索引，不复制项目 `.opencode/.andops-manifest.json` 的部署面
+- 目录尽力 `0700`、文件尽力 `0600`；写入走独占锁 + 同目录临时文件 `rename`，并发登记不丢项
+- 文件缺失 = 空登记；不是合法 JSON、结构非法或 `version` 不受支持 → 报错停止，**不会静默重建**
+- 登记表在用户目录，**不进项目 git**
+- `ANDOPS_HOME` 只影响登记表位置，不改变项目侧部署位置
+
+## 源仓库解析
+
+| 场景 | 优先级 |
+|------|--------|
+| `and update`（单项目） | `--repo` > `ANDOPS_REPO` > 登记项 `repoRoot` > 报错 |
+| `and init` | `--repo` > `ANDOPS_REPO` > 报错（不回退登记表） |
+| `and update --all` | `--repo` / `ANDOPS_REPO` 一次性覆盖；否则逐项用登记项 `repoRoot` |
+
+重钉规则：
+
+- 单项目显式 `--repo` 成功 → 更新该登记项的 `repoRoot`
+- `ANDOPS_REPO`、`--dry-run`、`--no-register` → 不写回 `repoRoot`
+- `--all --repo` → 本次覆盖，不回写任何登记项
+
+## 安全边界
+
+- **脏源默认阻止**：`and update` 检测源仓库 `skills/` 是否有未提交改动（`git status --porcelain -- skills`）；有则 blocked，`--allow-dirty-source` 放行
+- **源仓库自身豁免**：目标就是源仓库时不做脏源阻止（避免无法更新自己）
+- **git 不可用 / 非 git 工作树**：警告并继续
+- **目标项目脏**：仅警告，不阻止；CLI 不执行 `git commit` / `git push`
+- **linked worktree**：`and update --all` 默认包含；`--skip-worktrees` 跳过（检测 `.git` 文件 → `gitdir:` → `commondir`）
+- **不触碰** `openspec-*` / `opsx-*`；不提交、不推送任何项目改动
+- **`and-` 命名空间保留**：CLI 只管理 `.opencode/commands/and-*.md` 与 `.opencode/skills/and-*` / `_shared/`，其余内容不清理
+
+## AGENTS.md 归属
+
+模板首行带 `<!-- andops:pointer -->` 标记；部署清单顶层记录 `agentsMdSha256`。
+
+update 的分类：
+
+| 情况 | 动作 |
+|------|------|
+| AGENTS.md 不存在 | `create`（写入模板渲染结果） |
+| 规范化后内容与模板等价 | `noop`（不写文件；缺哈希则补 manifest 哈希） |
+| 含标记 + 哈希匹配 | `refresh` |
+| 含标记但 manifest 无哈希 | `refresh`（旧版安装） |
+| 旧版指针结构（去标题、去 AGENTS.md 指针行后仅剩旧模板两句正文） | `refresh` |
+| 含标记但哈希不匹配 | `blocked`（用户改过，不覆盖） |
+| 无标记且含自定义内容 | `blocked` |
+| 目标即源仓库 | `skip`（manifest 哈希为 `null`） |
+
+- `blocked` 不阻塞其他面；其他面有更新时整体报告 `partial`，否则 `blocked`
+- `blocked` 时保留 manifest 原哈希
+- `--force-agents` 仅 update 可用：把 `blocked` 转为 `refresh` 并写新哈希；`and init --force-agents` 报错
+- `and init` 遇已有 AGENTS.md 仍严格中断，不做智能判断
+
+内容规范化：去 BOM、CRLF/CR → LF、逐行去尾随空白、折叠尾部空行、保留一个结尾换行；因此仅换行符或尾随空白差异不会触发刷新或 blocked。
+
+## 输出与退出码
+
+- `--json`：stdout 只输出一个 JSON 文档，进度与警告走 stderr；`and update --json` 非 `--dry-run` 时必须同时 `--yes`
+- 致命错误在 `--json` 下也以 JSON 输出（`{"command": ..., "ok": false, "error": {"message": ...}}`）
+- `--dry-run`：只 plan、不确认、不写项目 / 登记表，也不创建 `ANDOPS_HOME`
+- `--strict`：单项目与批量都在 `blocked` / `partial`（批量另含 `missing` / `not-installed` / `failed`）时退出 1
+- apply 失败或登记失败退出 1；空登记表 / 仅 `skipped` 退出 0
 
 ## 模板自定义
 
@@ -56,6 +213,48 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 | 占位符 | 替换为 |
 |--------|--------|
 | `{{PROJECT_NAME}}` | 目标项目目录名 |
-| `{{ANDOPS_REPO}}` | AndOps 仓库路径（`--repo`） |
+| `{{ANDOPS_REPO}}` | AndOps 仓库路径（规范化绝对路径） |
 
-修改模板后执行 `and update` 重新生成。
+修改模板后执行 `and update` 重新生成。command 模板为 `cli/templates/command.md`，声明面模板为 `cli/templates/andops.yaml.template`。
+
+## 迁移存量项目（`D:\code` 示例）
+
+迁移只操作项目侧 `.opencode/` 与用户级登记表；**不执行 git commit/push**，产生的项目改动由用户自行提交。
+
+1. **构建当前 CLI**：在 AndOps 主 checkout 的 `cli/` 执行 `npm run build`（`bin/and.js` 加载 `dist/index.js`）
+2. **核对清单**：
+   ```bash
+   and list
+   and update --all --dry-run
+   ```
+3. **已安装项目逐个登记**（在项目内执行）：
+   ```bash
+   cd D:/code/myagent
+   and update --repo D:/code/andops --yes
+   ```
+   对每个已安装项目重复；成功后自动登记。
+4. **`py-example`**：其 `AGENTS.md` 指向已删除的 worktree。先人工处理 `AGENTS.md`（备份/删除），再：
+   ```bash
+   cd D:/code/py-example
+   and init --repo D:/code/andops --yes
+   ```
+5. **`go-example`**：自定义 `AGENTS.md`，暂缓接入；如要接入，先人工确认是否保留自定义内容，再按 blocked / `--force-agents` 策略处理。
+6. **`offline_models`**：无 AndOps 标记，排除，不登记。
+7. **批量复核与执行**：
+   ```bash
+   and update --all --dry-run
+   and update --all --yes
+   ```
+
+## 回滚
+
+- **只移除登记**：`and forget <path>`；项目文件保持不变
+- **恢复某个项目的部署面**：用项目自己的 git 回退 `.opencode/` 与 `AGENTS.md`，再按需重新 `and init` / `and update`
+- **回退 CLI 版本**：切回上一版代码，在 `cli/` 重新 `npm run build` / `npm link`；登记表 schema 版本仍为 `1`，无需迁移
+- 如需重置登记表，先备份 `~/.andops/installs.json`，再删除；CLI 下次写入会重新创建（损坏文件不会被自动重建）
+
+## 注意
+
+- **多 agent 扩展**：`--target opencode`（默认），未来支持 Claude Code / Codex 等
+- **存量全局配置**：CLI 不写 opencode 全局配置；历史全局 `and-*.md` 与全局 `skills` 数组可按需手动清理
+- **项目侧副本**：`.opencode/skills/` 是副本，随项目 git 走；更新由 `and update` 负责

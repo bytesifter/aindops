@@ -1,0 +1,274 @@
+// CLI 参数解析：按命令限定合法 flag，拒绝未知参数与不适用组合
+import { CLI_VERSION } from "./version.js";
+
+export type CommandName = "init" | "update" | "list" | "forget" | "help" | "version";
+
+export interface ParsedArgs {
+  command: CommandName;
+  target: string;
+  repo: string | null;
+  yes: boolean;
+  noRegister: boolean;
+  all: boolean;
+  skipWorktrees: boolean;
+  forceAgents: boolean;
+  strict: boolean;
+  dryRun: boolean;
+  json: boolean;
+  allowDirtySource: boolean;
+  /** forget 的目标路径 */
+  paths: string[];
+  /** 本次显式出现过的 flag（便于测试与诊断） */
+  seen: Set<string>;
+}
+
+export class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+const VALUE_FLAGS = new Set(["--target", "--repo"]);
+
+const BOOL_FLAGS = new Map<string, string>([
+  ["--yes", "--yes"],
+  ["-y", "--yes"],
+  ["--no-register", "--no-register"],
+  ["--all", "--all"],
+  ["--skip-worktrees", "--skip-worktrees"],
+  ["--force-agents", "--force-agents"],
+  ["--strict", "--strict"],
+  ["--dry-run", "--dry-run"],
+  ["--json", "--json"],
+  ["--allow-dirty-source", "--allow-dirty-source"],
+  ["--help", "--help"],
+  ["-h", "--help"],
+  ["--version", "--version"],
+  ["-v", "--version"],
+]);
+
+const ALLOWED: Record<CommandName, Set<string>> = {
+  init: new Set(["--target", "--repo", "--yes", "--no-register"]),
+  update: new Set([
+    "--target",
+    "--repo",
+    "--yes",
+    "--no-register",
+    "--all",
+    "--skip-worktrees",
+    "--force-agents",
+    "--strict",
+    "--dry-run",
+    "--json",
+    "--allow-dirty-source",
+  ]),
+  list: new Set(["--json"]),
+  forget: new Set(["--json"]),
+  help: new Set(["--help"]),
+  version: new Set(["--version"]),
+};
+
+function takeValue(flag: string, argv: string[], index: number): { value: string; next: number } {
+  const next = index + 1;
+  if (next >= argv.length) throw new UsageError(`参数 ${flag} 缺少值`);
+  const value = argv[next];
+  if (value.startsWith("--") || (value.startsWith("-") && value !== "-")) {
+    throw new UsageError(`参数 ${flag} 缺少值（下一个 token 是 ${value}）`);
+  }
+  return { value, next };
+}
+
+/** 解析参数；抛 UsageError 表示用法错误（退出 1） */
+export function parseArgs(argv: string[]): ParsedArgs {
+  const args: ParsedArgs = {
+    command: "help",
+    target: "opencode",
+    repo: null,
+    yes: false,
+    noRegister: false,
+    all: false,
+    skipWorktrees: false,
+    forceAgents: false,
+    strict: false,
+    dryRun: false,
+    json: false,
+    allowDirtySource: false,
+    paths: [],
+    seen: new Set(),
+  };
+
+  const positional: string[] = [];
+  let helpRequested = false;
+  let versionRequested = false;
+  let endOfFlags = false;
+
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (endOfFlags) {
+      positional.push(token);
+      continue;
+    }
+    if (token === "--") {
+      endOfFlags = true;
+      continue;
+    }
+    if (token.startsWith("--")) {
+      const eq = token.indexOf("=");
+      const flag = eq >= 0 ? token.slice(0, eq) : token;
+      const inlineValue = eq >= 0 ? token.slice(eq + 1) : null;
+
+      if (VALUE_FLAGS.has(flag)) {
+        let value: string;
+        if (inlineValue !== null) {
+          if (inlineValue.length === 0) throw new UsageError(`参数 ${flag} 缺少值`);
+          value = inlineValue;
+        } else {
+          const taken = takeValue(flag, argv, i);
+          value = taken.value;
+          i = taken.next;
+        }
+        args.seen.add(flag);
+        if (flag === "--repo") args.repo = value;
+        else args.target = value;
+        continue;
+      }
+
+      const canonical = BOOL_FLAGS.get(flag);
+      if (canonical) {
+        if (inlineValue !== null) throw new UsageError(`参数 ${flag} 不接受 = 值`);
+        args.seen.add(canonical);
+        switch (canonical) {
+          case "--yes":
+            args.yes = true;
+            break;
+          case "--no-register":
+            args.noRegister = true;
+            break;
+          case "--all":
+            args.all = true;
+            break;
+          case "--skip-worktrees":
+            args.skipWorktrees = true;
+            break;
+          case "--force-agents":
+            args.forceAgents = true;
+            break;
+          case "--strict":
+            args.strict = true;
+            break;
+          case "--dry-run":
+            args.dryRun = true;
+            break;
+          case "--json":
+            args.json = true;
+            break;
+          case "--allow-dirty-source":
+            args.allowDirtySource = true;
+            break;
+          case "--help":
+            helpRequested = true;
+            break;
+          case "--version":
+            versionRequested = true;
+            break;
+        }
+        continue;
+      }
+
+      throw new UsageError(`未知参数：${flag}`);
+    }
+
+    if (token.startsWith("-") && token !== "-") {
+      const canonical = BOOL_FLAGS.get(token);
+      if (!canonical) throw new UsageError(`未知参数：${token}`);
+      args.seen.add(canonical);
+      if (canonical === "--help") helpRequested = true;
+      else if (canonical === "--version") versionRequested = true;
+      else if (canonical === "--yes") args.yes = true;
+      continue;
+    }
+
+    positional.push(token);
+  }
+
+  if (helpRequested) {
+    args.command = "help";
+    return args;
+  }
+  if (versionRequested) {
+    args.command = "version";
+    return args;
+  }
+
+  const [commandToken, ...rest] = positional;
+  if (!commandToken) throw new UsageError("缺少命令（可用：init / update / list / forget）");
+  if (!(commandToken in ALLOWED)) {
+    throw new UsageError(`未知命令：${commandToken}（可用：init / update / list / forget）`);
+  }
+  const command = commandToken as CommandName;
+  args.command = command;
+
+  if (command === "update" && rest[0] === "all") {
+    throw new UsageError("不支持 `and update all`，请改用 `and update --all`");
+  }
+
+  if (command === "forget") {
+    args.paths = rest;
+    if (args.paths.length === 0) throw new UsageError("and forget 需要至少一个路径");
+  } else if (command === "init" || command === "update" || command === "list") {
+    if (rest.length > 0) {
+      throw new UsageError(`and ${command} 不接受位置参数：${rest.join(" ")}`);
+    }
+  }
+
+  const allowed = ALLOWED[command];
+  for (const flag of args.seen) {
+    if (!allowed.has(flag)) {
+      throw new UsageError(`参数 ${flag} 不适用于 and ${command}`);
+    }
+  }
+
+  if (args.skipWorktrees && !args.all) {
+    throw new UsageError("--skip-worktrees 只能与 --all 一起使用");
+  }
+
+  return args;
+}
+
+export function usage(): string {
+  return `AndOps — AI 原生产研工具 自举安装器（v${CLI_VERSION}）
+
+用法:
+  and init [--target opencode] [--repo <path>] [--yes] [--no-register]
+      在【当前目录】首次安装：生成 AGENTS.md 指针、部署 and-* command 与 skills 副本
+  and update [--target opencode] [--repo <path>] [--yes] [--no-register]
+             [--force-agents] [--strict] [--json] [--dry-run] [--allow-dirty-source]
+      更新当前已安装项目到仓库最新状态（必须先 and init）
+  and update --all [--repo <path>] [--yes] [--skip-worktrees] [--force-agents]
+             [--strict] [--json] [--dry-run] [--allow-dirty-source] [--no-register]
+      遍历用户级安装登记表，先计划全部再一次确认后逐个更新
+  and list [--json]
+      只读列出安装登记与安装状态
+  and forget <path>... [--json]
+      从安装登记表移除指定项目（不删除项目文件，不是排除态）
+  and --help / --version
+
+选项:
+  --target <agent>         目标 agent（默认 opencode；多 agent 扩展预留）
+  --repo <path>            AndOps 仓库根目录（缺省读环境变量 ANDOPS_REPO；update 还可回退登记项）
+  --yes, -y                跳过交互确认
+  --no-register            本次不写安装登记表（仍可读取登记表解析源）
+  --all                    更新安装登记表中的全部项目
+  --skip-worktrees         与 --all 连用，跳过 linked worktree
+  --force-agents           覆盖被判为 blocked 的 AGENTS.md（仅 update）
+  --strict                 存在 blocked / partial / missing / not-installed / failed 时退出 1
+  --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
+  --dry-run                只生成计划，零写入（不确认）
+  --allow-dirty-source     源仓库 skills/ 有未提交改动时仍允许 apply
+
+环境变量:
+  ANDOPS_REPO              AndOps 仓库根目录（--repo 优先）
+  ANDOPS_HOME              安装登记表目录（默认 ~/.andops）
+`;
+}
