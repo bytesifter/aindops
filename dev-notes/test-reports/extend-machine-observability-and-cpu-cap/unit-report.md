@@ -1,10 +1,10 @@
 # 单元测试报告 extend-machine-observability-and-cpu-cap
 
-- 时间：2026-10-18 15:37:11
+- 时间：2026-10-18 17:31:13
 - 应用：andops
 - 分支：feature/extend-machine-observability-and-cpu-cap
 - 档位（profile）：delivery
-- 标准版本：references/verify-standards.md 1.5
+- 标准版本：references/verify-standards.md 1.7
 
 ## 摘要
 
@@ -13,6 +13,12 @@
 - 失败：0
 - 覆盖率：不适用（bash 断言式测试，未接覆盖率工具）
 - 结论：通过（含机器域只读取证）
+
+### 收口轮复跑（2026-10-18 17:26–17:31）
+
+- 全量一条命令跑完：`pass=14 fail=0`（逐项计时见下，最长为 `observe-readonly` 283 s——它会对 `101` 连做两次真实观测）。
+- 本轮修掉一处**测试自身**的偶发假红：`provision-dag.test.sh` 原用 `provision.sh --plan | grep -q`，`grep -q` 命中即退出会让写端收 `SIGPIPE`，在 `set -o pipefail` 下被判失败（本会话内出现过 2 次）。改为「命令替换后匹配」，并**连续 30 次复跑 30/30 通过**作反证。
+- 该修复只动测试断言的写法，不改被测行为；`check_skill_copy_sync` 仍 0 处不一致。
 
 ## 前置：声明面注入
 
@@ -37,7 +43,7 @@
 | observe-readonly | PASS | 两法：静态无变更动词 + 连续两次观测的候选集一致；目标机 `101` 可达 |
 | owner-coverage | PASS | |
 | prepare-configure-contract | PASS | |
-| provision-dag | PASS | 依赖 `DNS_SERVERS` 注入 |
+| provision-dag | PASS | 依赖 `DNS_SERVERS` 注入；收口轮修掉 `grep -q` + `pipefail` 的假红（改命令替换后匹配），30 次复跑 30/30 |
 | registry-ui-surface | PASS | 四闭合守卫 |
 | storage-class | PASS | |
 | version-defaults | PASS | |

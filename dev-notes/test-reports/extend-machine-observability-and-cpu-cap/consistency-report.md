@@ -63,6 +63,11 @@
 | `openspec/changes/extend-machine-observability-and-cpu-cap/design.md:94` | 限额是否在咬由 `container_cpu_nr_throttled_total` 给出 | 改由 `/buildkit/cpu.stat` 的 `nr_throttled` / `throttled_usec`；并注明 `container_*` 不含 executor（3.1 / 7.3 实测） |
 | `skills/and-machine-manage/scripts/provision/configure-monitor.sh:153` | 「临时文件以 `.` 开头，textfile collector 会跳过」 | 实测 collector **会读**点开头文件；实现已改 `.tmp/` 子目录（同文件 158-161 行），注释随实现更正 |
 
+## 核对后变更（不涉及本 change 的需求 / 设计）
+
+- 测试健壮性修复：`skills/and-machine-manage/tests/provision-dag.test.sh:64` 由「`provision.sh --plan | grep -q`」改为「命令替换后匹配」——原写法在 `set -o pipefail` 下会因 `grep -q` 提前退出触发 `SIGPIPE(141)`，造成偶发假红（复跑 30 次 30/30 通过作反证）。仅改测试断言，不改被测行为。
+- 该变更在核对执行之后发生，不改变上表任何检查的结论。
+
 ## 最终判定
 
 No critical issues or warnings. 2 suggestion(s) to consider. Ready for archive (with noted improvements).

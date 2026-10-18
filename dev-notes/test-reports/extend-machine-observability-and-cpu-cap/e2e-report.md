@@ -1,10 +1,10 @@
 # 端到端测试报告 extend-machine-observability-and-cpu-cap
 
-- 时间：2026-10-18 15:37:11
+- 时间：2026-10-18 17:31:13
 - 应用：andops
 - 分支：feature/extend-machine-observability-and-cpu-cap
 - 档位（profile）：delivery
-- 标准版本：references/verify-standards.md 1.5
+- 标准版本：references/verify-standards.md 1.7
 
 ## 摘要
 
