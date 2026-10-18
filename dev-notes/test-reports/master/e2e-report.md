@@ -1,10 +1,10 @@
 # 端到端测试报告 master
 
-- 时间：2026-10-17 23:10:03
+- 时间：2026-10-18 12:01:20
 - 应用：andops
 - 分支：master
 - 档位（profile）：delivery
-- 标准版本：1.8（skill 内部 `references/integration-standards.md`）
+- 标准版本：1.9（skill 内部 `references/integration-standards.md`）
 
 ## 摘要
 
