@@ -162,7 +162,7 @@ fi
 sed -i "s|^\([[:space:]]*sandbox_image[[:space:]]*=[[:space:]]*\).*|\1\"${REGISTRY}/pause:${SANDBOX_VERSION}\"|" /etc/containerd/config.toml
 grep -q "sandbox_image = \"${REGISTRY}/pause:${SANDBOX_VERSION}\"" /etc/containerd/config.toml \
     || die "containerd sandbox_image 未指向本地 registry（${REGISTRY}/pause:${SANDBOX_VERSION}）"
-# 组件自证指标（消费者级归因来源，见 machine-standards.md §4.8）：default 配置的
+# 组件自证指标（消费者级归因来源，见 machine-standards.md §4.12）：default 配置的
 # [metrics] address 为空 => 不监听。置为回环；该监听**无鉴权**，[禁止] 暴露到网络。
 # 用 awk **只在 [metrics] 段内**替换，避免误伤其它段的同名 address 键（sed 的地址范围在同段时会失配）。
 awk -v a="${CONTAINERD_METRICS_ADDR}" '
@@ -255,16 +255,18 @@ http:
   addr: :5000
   headers:
     X-Content-Type-Options: [nosniff]
+  # debug/prometheus 是 http 的子段（官方 schema）；[禁止] 写成顶层 debug：
+  # registry 对未知顶层键静默忽略，表现为"容器正常起、但 debug 端口无监听"。
+  debug:
+    addr: 0.0.0.0:5001
+    prometheus:
+      enabled: true
+      path: /metrics
 health:
   storagedriver:
     enabled: true
     interval: 10s
     threshold: 3
-debug:
-  addr: 0.0.0.0:5001
-  prometheus:
-    enabled: true
-    path: /metrics
 EOF
 nerdctl run -d --name registry --hostname registry --restart=always \
     -p "${REGISTRY_PORT}:5000" -p "127.0.0.1:${REGISTRY_METRICS_PORT}:5001" \

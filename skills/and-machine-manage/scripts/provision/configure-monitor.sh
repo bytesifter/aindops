@@ -131,11 +131,100 @@ After=network.target
 [Service]
 User=node_exporter
 Group=node_exporter
-ExecStart=/usr/local/bin/node_exporter
+# textfile collector：消费供给写入的 /var/lib/node_exporter/textfile/*.prom
+# （非容器消费者如 buildkit executor 的 cgroup 读数，见 §4.12；零新组件）
+ExecStart=/usr/local/bin/node_exporter --collector.textfile.directory=/var/lib/node_exporter/textfile
 Restart=on-failure
 
 [Install]
 WantedBy=multi-user.target
+EOF
+
+# ---- 执行器 cgroup 采样（buildkit executor 不在 containerd 命名空间内，见 §4.12）----
+# 由 systemd timer 周期性把 /buildkit/cpu.stat 写成 textfile，node_exporter 抓取时读取。
+# [禁止] 期望 containerd 的 container_* 覆盖它：executor 是根级 cgroup，两者视野不相交。
+TEXTFILE_DIR=/var/lib/node_exporter/textfile
+mkdir -p "${TEXTFILE_DIR}"
+chown node_exporter:node_exporter "${TEXTFILE_DIR}" 2>/dev/null || true
+
+cat > /usr/local/lib/andops/buildkit-exec-cpu-metrics.sh <<'EOF'
+#!/bin/sh
+# 把 buildkit executor 根 cgroup（/buildkit）的读数导出为 Prometheus 文本指标。
+# 幂等：整文件重写后原子替换（临时文件放子目录，替代方案见下方说明）。
+set -eu
+dir="${1:-/var/lib/node_exporter/textfile}"
+src=/sys/fs/cgroup/buildkit
+out="$dir/buildkit_executor.prom"
+# 临时文件 [必须] 落在子目录：textfile collector 读目录内所有文件（含 "." 开头的，
+# 已实测），但不下钻子目录；同一文件系统内 mv 是原子替换，抓取不会读到半截文件。
+mkdir -p "$dir/.tmp"
+tmp="$dir/.tmp/buildkit_executor.prom.$$"
+
+if [ -r "$src/cpu.stat" ]; then
+    usage=$(awk '$1=="usage_usec"{print $2}' "$src/cpu.stat")
+    throttled=$(awk '$1=="throttled_usec"{print $2}' "$src/cpu.stat")
+    periods=$(awk '$1=="nr_periods"{print $2}' "$src/cpu.stat")
+    tperiods=$(awk '$1=="nr_throttled"{print $2}' "$src/cpu.stat")
+    quota_cores=0
+    if [ -r "$src/cpu.max" ]; then
+        # shellcheck disable=SC2046
+        set -- $(cat "$src/cpu.max")
+        if [ "${1:-max}" != "max" ] && [ "${2:-0}" -gt 0 ]; then
+            quota_cores=$(awk -v q="$1" -v p="$2" 'BEGIN{printf "%.2f", q/p}')
+        fi
+    fi
+    {
+        echo '# HELP andops_buildkit_executor_cpu_present 执行器 cgroup 是否存在'
+        echo '# TYPE andops_buildkit_executor_cpu_present gauge'
+        echo 'andops_buildkit_executor_cpu_present 1'
+        echo '# HELP andops_buildkit_executor_cpu_seconds_total 构建执行器 cgroup 累计 CPU 用量（秒）'
+        echo '# TYPE andops_buildkit_executor_cpu_seconds_total counter'
+        awk -v v="${usage:-0}" 'BEGIN{printf "andops_buildkit_executor_cpu_seconds_total %.6f\n", v/1e6}'
+        echo '# HELP andops_buildkit_executor_cpu_throttled_seconds_total 累计被限流时长（秒）'
+        echo '# TYPE andops_buildkit_executor_cpu_throttled_seconds_total counter'
+        awk -v v="${throttled:-0}" 'BEGIN{printf "andops_buildkit_executor_cpu_throttled_seconds_total %.6f\n", v/1e6}'
+        echo '# HELP andops_buildkit_executor_cpu_periods_total 累计周期数'
+        echo '# TYPE andops_buildkit_executor_cpu_periods_total counter'
+        printf 'andops_buildkit_executor_cpu_periods_total %s\n' "${periods:-0}"
+        echo '# HELP andops_buildkit_executor_cpu_throttled_periods_total 累计被限流周期数'
+        echo '# TYPE andops_buildkit_executor_cpu_throttled_periods_total counter'
+        printf 'andops_buildkit_executor_cpu_throttled_periods_total %s\n' "${tperiods:-0}"
+        echo '# HELP andops_buildkit_executor_cpu_quota_cores 声明上限（核；0=未设）'
+        echo '# TYPE andops_buildkit_executor_cpu_quota_cores gauge'
+        printf 'andops_buildkit_executor_cpu_quota_cores %s\n' "${quota_cores}"
+    } > "${tmp}"
+else
+    {
+        echo '# HELP andops_buildkit_executor_cpu_present 执行器 cgroup 是否存在'
+        echo '# TYPE andops_buildkit_executor_cpu_present gauge'
+        echo 'andops_buildkit_executor_cpu_present 0'
+    } > "${tmp}"
+fi
+mv -f "${tmp}" "$out"
+EOF
+chmod +x /usr/local/lib/andops/buildkit-exec-cpu-metrics.sh
+
+cat > /etc/systemd/system/buildkit-exec-metrics.service <<'EOF'
+[Unit]
+Description=导出 buildkit executor cgroup 读数到 node_exporter textfile（§4.12）
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/andops/buildkit-exec-cpu-metrics.sh /var/lib/node_exporter/textfile
+EOF
+
+cat > /etc/systemd/system/buildkit-exec-metrics.timer <<'EOF'
+[Unit]
+Description=周期性刷新 buildkit executor 读数（15s）
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=15s
+AccuracySec=1s
+Unit=buildkit-exec-metrics.service
+
+[Install]
+WantedBy=timers.target
 EOF
 
 # ---- [6/9] Prometheus ----
@@ -216,8 +305,13 @@ fi
 log "[configure-monitor] [8/9] 启动服务并设置开机自启 ..."
 systemctl daemon-reload
 systemctl enable --now node_exporter
+# 单元内容变更后 [必须] 让运行中的进程跟着声明走（enable --now 不重启已运行单元）
+systemctl restart node_exporter
 systemctl enable --now prometheus
 systemctl enable --now grafana-server
+# 执行器读数：先落一次文件，再交给 timer 周期刷新（幂等）
+systemctl enable --now buildkit-exec-metrics.timer
+systemctl start buildkit-exec-metrics.service || true
 
 # ---- Grafana provisioning：数据源 + 看板 ----
 ds_file="/etc/grafana/provisioning/datasources/prometheus.yaml"
@@ -258,7 +352,7 @@ fi
 
 # ---- 供给生成面板（第二类来源：本仓采集项；来源说明见 prepare-monitor 的注释）----
 # 面板内容由我们自己的采集面决定 => 属**配置**而非第三方资产；固定 uid/title 覆盖式写入（幂等）。
-# [禁止] 引用本机不存在的指标名（如 node_systemd_unit_cpu_*）——unit 级 CPU 不可得（见 §4.8）。
+# [禁止] 引用本机不存在的指标名（如 node_systemd_unit_cpu_*）——unit 级 CPU 不可得（见 §4.12）。
 mkdir -p "${GRAFANA_DASHBOARDS_DIR}"
 cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
 {
@@ -296,8 +390,23 @@ cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
       "targets": [ { "refId": "A", "expr": "sum by (namespace) (rate(container_cpu_nr_throttled_total[5m]))", "legendFormat": "{{namespace}}" } ]
     },
     {
-      "id": 5, "type": "timeseries", "title": "采集端点存活",
-      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 16 },
+      "id": 5, "type": "timeseries", "title": "构建执行器 CPU（核）与声明上限",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "rate(andops_buildkit_executor_cpu_seconds_total[1m])", "legendFormat": "执行器实际" },
+        { "refId": "B", "expr": "andops_buildkit_executor_cpu_quota_cores", "legendFormat": "声明上限" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "构建执行器限流（次/秒）",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "rate(andops_buildkit_executor_cpu_throttled_periods_total[1m])", "legendFormat": "被限流周期" } ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "采集端点存活",
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 24 },
       "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 1 }, "overrides": [] },
       "targets": [ { "refId": "A", "expr": "up{job=~\"containerd|registry|node_exporter|prometheus\"}", "legendFormat": "{{job}}" } ]
     }

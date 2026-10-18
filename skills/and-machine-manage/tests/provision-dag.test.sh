@@ -61,11 +61,15 @@ if AM_CAPABILITIES="${TMP}/no-k8s.tsv" bash "${PROV}" --plan --machine 101 >/dev
 else
     echo "FAIL  (c) 移除 k8s 单元后无法排出——监控仍被 k8s 前置锁死"; fail=1
 fi
-if AM_CAPABILITIES="${TMP}/no-k8s.tsv" bash "${PROV}" --plan --machine 101 2>/dev/null | grep -q 'ensure-monitor'; then
-    echo "PASS  (c) 无 k8s 清单已排出 ensure-monitor"
-else
-    echo "FAIL  (c) 无 k8s 清单未排出 ensure-monitor"; fail=1
-fi
+# 注：命令替换后再匹配，不用 `provision.sh | grep -q`——`grep -q` 命中即退出，
+#     写端会收到 SIGPIPE(141)，在 `set -o pipefail` 下被误判为失败（偶发假红）。
+plan_nok8s="$(AM_CAPABILITIES="${TMP}/no-k8s.tsv" bash "${PROV}" --plan --machine 101 2>/dev/null)"
+case "${plan_nok8s}" in
+    *ensure-monitor*)
+        echo "PASS  (c) 无 k8s 清单已排出 ensure-monitor" ;;
+    *)
+        echo "FAIL  (c) 无 k8s 清单未排出 ensure-monitor"; fail=1 ;;
+esac
 mon_pre="$(awk -F'|' '$1=="ensure-monitor"{print $2}' "${MAN}")"
 case " ${mon_pre} " in
     *" ensure-k8s "*)

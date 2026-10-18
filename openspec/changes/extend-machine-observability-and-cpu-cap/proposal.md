@@ -12,16 +12,16 @@
 ## What Changes
 
 - **监控供给解耦**：`ensure-monitor` 的 `pre` 由 `ensure-k8s` 改为其**真依赖**（制品缓存），使 k8s 不可用时监控仍能供给（走既有降级分支）。
-- **unit 级归因采集**：为 `node_exporter` 启用 systemd collector，使整机占用可归属到 unit（`buildkitd` / `containerd` / `kubelet` / …），兑现"谁在吃机器"的最小可用答案。
+- **归因采集**：容器消费者经 **containerd 自证指标**（`container_*`，按命名空间分面）；构建执行器不在 containerd 视野内（实测 `namespace` 无 `buildkit`），经**自建 cgroup 采样 + `node_exporter` textfile**补这一格（零新组件，见 design D6）。unit 级 CPU 不可得（`node_exporter` 的 systemd collector 不含 CPU），不作为承诺。
 - **组件自证端点与拉取**：为被供给组件开放并拉取其**自证指标端点**——containerd `[metrics] address`、registry `debug: prometheus`——并写入 `prometheus.yml` 对应 job。
 - **监控面板**：为新增指标提供 Grafana 面板。面板**由供给以配置方式生成**（与既有 `prometheus.yml` / datasource / dashboard provider 同构），**不引入外置面板资产**。
-- **算力容量策略**：供给为 `buildkitd` 写入 **CPU 限额**（systemd `CPUQuota`），与 §4.6 形成「磁盘容量策略 / 算力容量策略」对称；策略值以**机器声明面**为准，可覆盖。
+- **算力容量策略**：供给为 `buildkitd` 写入 **CPU 限额**——unit `CPUQuota`（守护进程）+ 执行器 cgroup `/buildkit/cpu.max`（真正执行构建的那一层），与 §4.6 形成「磁盘容量策略 / 算力容量策略」对称；策略值以**机器声明面**为准，可覆盖。
 - **就绪判定扩展**：`check` 增判定项（新采集端点可达、CPU 限额已生效），**只判定不改配置**。
 - **行为标准同步**：`references/machine-standards.md` §四 能力面补「**运行期观测（消费者 / 占用归因）**」与「**算力容量策略自管理**」。
 
 **非目标（Non-goals）**：
 
-- 不引入消费者级（cgroup / 容器）统一归因采集组件（cAdvisor / Grafana Alloy）——本轮只到 **unit 级 + 组件自证端点**。
+- 不引入消费者级（cgroup / 容器）统一归因采集组件（cAdvisor / Grafana Alloy）——本轮 = **组件自证端点 + 一条只读自建采样**，不铺统一归因层。
 - **不动 buildkit 版本**（归 `upgrade-buildkit-and-realign-gc-policy`）；因此 `buildkitd --debugaddr` 的**构建级**指标不在本轮（`v0.20.0` 上该端点只有进程 / API 指标）。
 - 不补 k8s 侧 `metrics-server`（独立的集群缺口）。
 - 不改回收面 / 执行面 / 应用域边界；不引入机器 → 项目的写通道。
@@ -45,7 +45,7 @@
 | 文件 | 改动 |
 |------|------|
 | `skills/and-machine-manage/scripts/provision/capabilities.tsv` | `ensure-monitor` 的 `pre`：`ensure-k8s` → `ensure-artifacts` |
-| `skills/and-machine-manage/scripts/provision/configure-monitor.sh` | `node_exporter.service` 加 systemd collector（含读权限处置）；`prometheus.yml` 加组件自证 job；新增**面板生成段**（幂等） |
+| `skills/and-machine-manage/scripts/provision/configure-monitor.sh` | `node_exporter.service` 开 textfile 采集面；执行器 cgroup 采样脚本 + 15s timer；`prometheus.yml` 加组件自证 job；新增**面板生成段**（幂等） |
 | `skills/and-machine-manage/scripts/provision/configure-runtime.sh` | containerd `[metrics] address` 指向受控回环；registry 以配置文件启用 `debug: prometheus` 并暴露指标端口 |
 | `skills/and-machine-manage/scripts/provision/configure-buildkit.sh` | `buildkitd.service` `[Service]` 加 CPU 限额 |
 | `skills/and-machine-manage/scripts/checks/check.sh` | 新增只读判定项（采集端点可达 / 限额生效） |

@@ -112,20 +112,36 @@ else
 fi
 command -v helm >/dev/null 2>&1 && p "helm" PASS "$(helm version --short 2>/dev/null)" || p "helm" FAIL "缺失"
 systemctl is-active --quiet buildkitd 2>/dev/null && p "buildkit" PASS "运行中" || p "buildkit" FAIL "未运行"
-# 算力容量策略（只判定，不改配置；见 §4.7）
+# 算力容量策略（只判定，不改配置；见 §4.11）。上限须落在**执行构建的** cgroup：
+# buildkit 的 executor 自建根级 /buildkit（不在 buildkitd.service 子树内），
+# unit 的 CPUQuota 只约束守护进程，故单位置通过不代表构建受约束（实测）。
 bq="$(systemctl show buildkitd -p CPUQuotaPerSecUSec 2>/dev/null | awk -F= '{print $2}')"
-if [ -n "${bq}" ] && [ "${bq}" != "infinity" ]; then
-    p "算力限额:buildkitd" PASS "CPUQuotaPerSecUSec=${bq}"
+bq_exec="$(cat /sys/fs/cgroup/buildkit/cpu.max 2>/dev/null || true)"
+case "${bq_exec}" in ''|"max "*) bq_exec="" ;; esac
+if { [ -z "${bq}" ] || [ "${bq}" = "infinity" ]; } && [ -z "${bq_exec}" ]; then
+    p "算力限额:buildkitd" FAIL "未设限额（unit 与 executor cgroup 均无上限；供给未写入或未生效）"
+elif [ -z "${bq_exec}" ]; then
+    p "算力限额:buildkitd" FAIL "executor cgroup 无上限（/buildkit/cpu.max=${bq_exec:-不可读}）；unit 配额约束不到构建负载"
 else
-    p "算力限额:buildkitd" FAIL "未设 CPUQuota（供给未写入或未生效）"
+    p "算力限额:buildkitd" PASS "unit=${bq:-未设} executor=/buildkit ${bq_exec}"
 fi
-# ---- 供给自证端点（消费者级归因 / 制品统计；由 configure-runtime 开启，仅回环；见 §4.8）----
+# ---- 供给自证端点（消费者级归因 / 制品统计；由 configure-runtime 开启，仅回环；见 §4.12）----
 curl -fsS -m 3 "http://127.0.0.1:1338/v1/metrics" >/dev/null 2>&1 \
     && p "自证:containerd指标" PASS "127.0.0.1:1338/v1/metrics 可达" \
     || p "自证:containerd指标" FAIL "不可达（[metrics] 未开启或未监听回环）"
 curl -fsS -m 3 "http://127.0.0.1:5002/metrics" >/dev/null 2>&1 \
     && p "自证:registry指标" PASS "127.0.0.1:5002/metrics 可达" \
     || p "自证:registry指标" FAIL "不可达（registry 未启用 debug: prometheus）"
+# 执行器级归因：configure-monitor 落盘的 textfile + node_exporter 抓取（见 §4.12 / design D6）。
+# builder executor 不在 containerd 命名空间内，只有这条链能看见它。
+_ne_metrics="$(curl -fsS -m 3 "http://127.0.0.1:9100/metrics" 2>/dev/null || true)"
+_exec_present="$(printf '%s\n' "${_ne_metrics}" | awk '$1=="andops_buildkit_executor_cpu_present"{print $2}')"
+_exec_quota="$(printf '%s\n' "${_ne_metrics}" | awk '$1=="andops_buildkit_executor_cpu_quota_cores"{print $2}')"
+if [ "${_exec_present:-0}" = "1" ]; then
+    p "自证:执行器指标" PASS "9100 暴露 andops_buildkit_executor_*（quota=${_exec_quota:-?}核）"
+else
+    p "自证:执行器指标" FAIL "未暴露或 present=${_exec_present:-无}（textfile 采集面 / 采样 timer 未就绪）"
+fi
 # ---- 监控层 ----
 if [ "${MONITOR:?缺 MONITOR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ]; then
     for s in prometheus node_exporter grafana-server; do
