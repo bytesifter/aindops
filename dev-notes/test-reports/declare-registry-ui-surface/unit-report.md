@@ -32,4 +32,24 @@
 2. **[低] 守卫为实例级**：通用判据（"还有没有别的未声明表面"）不在确定性校验内，依 `base-definition` 交 AI 裁决——已在 `design.md` D8 显式声明为已知覆盖边界。
 3. **[低] `observe-readonly.test.sh` 本轮未执行**：其依赖目标机 `101`，与并行运行的真机供给验收争用同一台机器，为避免污染证据顺延至集成/端到端层核对。
 
-**最后更新**：2026-10-17 ｜ **版本**：1.0
+## 本轮复跑（收尾 6.2–6.4 前，2026-10-17）
+
+真机验收前复跑确定性门禁，确认工作区无漂移：
+
+| 项 | 本轮实测 | 结果 |
+|----|----------|------|
+| `tests/registry-ui-surface.test.sh` | 8 项（6 正向 + 2 负向） | 全 PASS |
+| `tests/invariants.test.sh` | 11 | pass=11 fail=0 |
+| `tests/floor.test.sh` | 13 | pass=13 fail=0 |
+| `tests/provision-dag.test.sh` | 套件级 | PASS |
+| `tests/image-name-align.test.sh` | 套件级 | PASS |
+| `tests/prepare-configure-contract.test.sh` | 套件级 | PASS |
+| `tests/observe-readonly.test.sh` | 套件级 | PASS（补跑上轮顺延项） |
+| `bash -n`（`skills/**` + `.opencode/skills/**` 的 `*.sh` / `*.env`） | 66 个 | 失败 0 |
+| `diff -rq skills/and-machine .opencode/skills/and-machine` | — | IDENTICAL |
+| `check_norms.py` / `check_skill_copy_sync.py` / `check_declaration_keys.py` | — | 均 exit 0 |
+| `openspec validate declare-registry-ui-surface` | — | valid |
+
+结论：与上轮一致，未出现回归；上轮顺延的 `observe-readonly.test.sh` 已补跑通过。
+
+**最后更新**：2026-10-17 ｜ **版本**：1.1

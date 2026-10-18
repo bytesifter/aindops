@@ -25,7 +25,7 @@
 - 不改 `am_dl` 的速度护栏阈值 / 重试 / 代理回落策略，也不新增"加速器→上游直连"回退（属**手段**；劣质加速器是上游条件，非本次根因）。
 - 不改 `configure-k8s` 的集群重置语义与 provision 的破坏半径表达（**另一主题**：护栏一致性）。
 - 不改观测视点（判定只测目标机回环）——**另一主题**。
-- 不把"恢复 `101` 监控"作为交付物（属**环境收敛**，经 `and-machine repair` 显式驱动）；本次只保证**不倒退**。
+- 不把"恢复 `101` 监控"作为交付物（属**环境收敛**，经 `and-machine-manage repair` 显式驱动）；本次只保证**不倒退**。
 
 ## Decisions
 
@@ -70,7 +70,7 @@ configure 的安装路径只从**缓存**读（`from_cache`）。故 configure �
 
 ### D6 · spec 边界：`skip_specs: true`
 
-本 change 是**把实现拉回既有声明**的合规修复（`and-machine` spec 已声明「不可逆动作交人（失败即停）」；`base-definition` §二 已声明「产物必达」），**不改变采用范围枚举**；行为标准变更按该 spec 自身场景「行为标准变更不同步 spec」**不产生 spec delta**。
+本 change 是**把实现拉回既有声明**的合规修复（`and-machine-manage` spec 已声明「不可逆动作交人（失败即停）」；`base-definition` §二 已声明「产物必达」），**不改变采用范围枚举**；行为标准变更按该 spec 自身场景「行为标准变更不同步 spec」**不产生 spec delta**。
 **替代**：新增"prepare↔configure 契约"行为 requirement——与该 spec 的**指针式**定位（「仅保留采用声明与指针，不复述行为规则正文」）冲突，故不采用。（先例：`align-machine-component-image-names` 同为合规修复并设 `skip_specs: true`。）
 
 ## Risks / Trade-offs

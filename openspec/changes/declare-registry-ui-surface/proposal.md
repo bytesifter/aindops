@@ -27,14 +27,14 @@
 
 ### Modified Capabilities
 
-- `and-machine`：**采用声明的供给范围枚举**扩展——纳入人面向浏览器表面（`registry-ui`），与既有「监控」并列；**行为正文不复述**（维持本 spec 指针式，遵循其自身场景「行为标准变更不同步 spec」）。
+- `and-machine-manage`：**采用声明的供给范围枚举**扩展——纳入人面向浏览器表面（`registry-ui`），与既有「监控」并列；**行为正文不复述**（维持本 spec 指针式，遵循其自身场景「行为标准变更不同步 spec」）。
 
 > 故本 change **不设 `skip_specs`**（采用范围枚举变化 → 产生 spec delta）。
 
 ## Impact
 
-- **skill 源**：`skills/and-machine/scripts/provision/configure-runtime.sh`（移出 UI 段）、新增 `scripts/provision/configure-registry-ui.sh`、`scripts/provision/capabilities.tsv`（新增单元）、`scripts/checks/check.sh`（增判定项 + 与播报对齐）、`references/machine-standards.md`（补不变量）、`SKILL.md`（脚本表 + 义务）、`tests/`（新增确定性守卫 + 负向用例，并核对 `provision-dag.test.sh` 期望）。
-- **部署副本**：`.opencode/skills/and-machine/**`（由 `and update` 同步，须 IDENTICAL）。
+- **skill 源**：`skills/and-machine-manage/scripts/provision/configure-runtime.sh`（移出 UI 段）、新增 `scripts/provision/configure-registry-ui.sh`、`scripts/provision/capabilities.tsv`（新增单元）、`scripts/checks/check.sh`（增判定项 + 与播报对齐）、`references/machine-standards.md`（补不变量）、`SKILL.md`（脚本表 + 义务）、`tests/`（新增确定性守卫 + 负向用例，并核对 `provision-dag.test.sh` 期望）。
+- **部署副本**：`.opencode/skills/and-machine-manage/**`（由 `and update` 同步，须 IDENTICAL）。
 - **机器声明面**：`.opencode/machines/101.env`（增 `REGISTRY_UI`）。
 - **规范 / 文档**：`norms/AGENTS-deploy.md` §二；`docs/architecture/README.md`；`docs/ops-skills-manual.md`。
 - **目标机验收（`101`）**：`REGISTRY_UI=on` 重跑供给后，浏览器（或等价的同源请求）能取到 registry 目录；`check` 的 `registry-ui` 项为绿；关掉开关时该面 no-op 且**不播报**；重复执行幂等。

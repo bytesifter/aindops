@@ -6,7 +6,7 @@
 - 现状 `configure-runtime.sh`：registry 容器只设 `REGISTRY_STORAGE_DELETE_ENABLED`（**无 CORS 头**）；UI 容器设 `REGISTRY_URL="http://${REGISTRY}"`（**直连模式**）+ `SINGLE_REGISTRY=true`。UI 的 nginx **不代理 `/v2/`**（实测 `GET :5001/v2/_catalog` → `404`），其 `index.html` 内嵌 `registry-url="http://<NODE_IP>:5000"`，由**浏览器**跨源拉 API。
 - 实测 `101`：registry `/v2/` 带 `Origin` 请求返回 `200` 但**无 `Access-Control-Allow-Origin`** → 浏览器丢弃响应 → UI「不能访问」。UI 步骤为**尽力而为**（`|| true` + 「镜像不可得即跳过」），`check` **无 UI 项**，收尾却**无条件播报** UI 地址。
 - 机器域能力形态：能力单元（`capabilities.tsv`，带 `pre` + 幂等）+ 只读判定（`check`）+ 行为标准（`references/`）。对照面「监控」四环齐备（`MONITOR` 声明 → `ensure-monitor` 单元 → `check` 服务/端口项）。
-- 约束：`and-machine` 为**仅本仓** skill；行为标准唯一权威为 `references/machine-standards.md`；`and-machine` spec 为**指针式**（行为正文不同步 spec，仅采用范围枚举变化才产生 delta）。权威源索引见 `proposal.md`。
+- 约束：`and-machine-manage` 为**仅本仓** skill；行为标准唯一权威为 `references/machine-standards.md`；`and-machine-manage` spec 为**指针式**（行为正文不同步 spec，仅采用范围枚举变化才产生 delta）。权威源索引见 `proposal.md`。
 
 ## Goals / Non-Goals
 

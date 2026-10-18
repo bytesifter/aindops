@@ -6,7 +6,7 @@
 
 ## 1. 准备段失败语义（fail-closed）与判据一致
 
-- [x] 1.1 编写测试 `skills/and-machine/tests/prepare-configure-contract.test.sh`：断言各 `prepare-*.sh` 中 `am_dl` 失败**不被吞**（[禁止] `|| log` 与 `|| { log …; exit 0; }` 形态），且 `prepare-monitor` 的 `node_exporter` / `prometheus` 具备"已缓存 / 机器已具备"**合法豁免**分支；对当前仓执行应**失败**（验证：测试落 `tests/`，退出非零＝预期红）
+- [x] 1.1 编写测试 `skills/and-machine-manage/tests/prepare-configure-contract.test.sh`：断言各 `prepare-*.sh` 中 `am_dl` 失败**不被吞**（[禁止] `|| log` 与 `|| { log …; exit 0; }` 形态），且 `prepare-monitor` 的 `node_exporter` / `prometheus` 具备"已缓存 / 机器已具备"**合法豁免**分支；对当前仓执行应**失败**（验证：测试落 `tests/`，退出非零＝预期红）
 - [x] 1.2 实现：`prepare-runtime` / `prepare-k8s` / `prepare-helm` / `prepare-buildkit` / `prepare-monitor` 的制品准备失败改为 `die`（[禁止] 以警告吞掉），保留"已缓存 / 已具备"豁免（验证：1.1 对应断言转绿；`bash -n` 全量通过）
 - [x] 1.3 实现：`prepare-monitor` 的 `node_exporter` / `prometheus` 补 `bl_satisfied` 判据（对齐同文件 `grafana` 与 `prepare-runtime` / `prepare-k8s`）（验证：1.1 的豁免分支断言转绿）
 
@@ -24,7 +24,7 @@
 
 ## 4. 集成验收（101）
 
-- [x] 4.1 同步部署副本：`and update --yes` + `diff -rq skills/and-machine .opencode/skills/and-machine`（验证：IDENTICAL）；全量 `bash -n`（验证：失败=0）；全量 `tests/`（验证：失败=0）
+- [x] 4.1 同步部署副本：`and update --yes` + `diff -rq skills/and-machine-manage .opencode/skills/and-machine-manage`（验证：IDENTICAL）；全量 `bash -n`（验证：失败=0）；全量 `tests/`（验证：失败=0）
 - [x] 4.2 不倒退验证（受控故障注入）：令制品不可得（空缓存 + 断源）跑 `provision`，断言准备段 **FAIL 即停**、其后的 configure **未执行**（能力日志无对应项）、`101` 监控三件套状态**与运行前一致**（验证：能力日志与运行前后 `systemctl is-active prometheus node_exporter grafana-server` 一致）
 - [x] 4.3 正常路径：制品可得时跑通 `provision`（验证：`ensure-monitor` PASS、监控三件套 `active`；二次执行幂等 no-op）
 - [x] 4.4 出测试计划与报告（`dev-notes/test-plans/align-prepare-configure-contract/` 与 `dev-notes/test-reports/align-prepare-configure-contract/`）（验证：计划与报告齐备、失败=0）

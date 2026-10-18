@@ -27,7 +27,7 @@
 
 这不是孤例：**fail-open 在 prepare 段是系统性的**（7 处 `am_dl` 吞失败，其中 `prepare-buildkit` / `prepare-helm` 还显式 `exit 0` 强化之）；而"破坏性前置 + 判据自洽性"的问题在 `configure-monitor` 上表现为**倒退**（在 `configure-k8s` 上表现为集群重置，属另一主题）。
 
-这违反**既有声明**：`and-machine` spec「机器域不变量地板」已声明「不可逆动作交人（失败即停）」与「决定留痕」；`base-definition` §二 声明「产物必达 / 正确」。**本次是把实现拉回既有声明**，不改变行为契约。
+这违反**既有声明**：`and-machine-manage` spec「机器域不变量地板」已声明「不可逆动作交人（失败即停）」与「决定留痕」；`base-definition` §二 声明「产物必达 / 正确」。**本次是把实现拉回既有声明**，不改变行为契约。
 
 ## What Changes
 
@@ -46,15 +46,15 @@
 
 ### Modified Capabilities
 
-无 —— 本次**不改变** `and-machine` spec 的**采用范围枚举**（供给面集合不变：运行时 / registry / 人面向 UI / k8s / 集群验证 / 监控 / buildkit / 部署密钥 age），只改 skill 内部**行为标准**（`references/`）与实现体；该 spec 自身场景「行为标准变更不同步 spec」适用。故 `.openspec.yaml` 设 **`skip_specs: true`**。
+无 —— 本次**不改变** `and-machine-manage` spec 的**采用范围枚举**（供给面集合不变：运行时 / registry / 人面向 UI / k8s / 集群验证 / 监控 / buildkit / 部署密钥 age），只改 skill 内部**行为标准**（`references/`）与实现体；该 spec 自身场景「行为标准变更不同步 spec」适用。故 `.openspec.yaml` 设 **`skip_specs: true`**。
 
 ## Impact
 
 - **skill 源**：`scripts/provision/prepare-runtime.sh` / `prepare-k8s.sh` / `prepare-helm.sh` / `prepare-buildkit.sh` / `prepare-monitor.sh`（失败语义 + 判据）、`scripts/provision/configure-monitor.sh`（校验前置 + 判据自洽）、`references/machine-standards.md`（契约不变量）、`SKILL.md`（义务与脚本表）、`tests/`（新增守卫 + 负向用例）。
-- **部署副本**：`.opencode/skills/and-machine/**`（由 `and update` 同步，须 IDENTICAL）。
+- **部署副本**：`.opencode/skills/and-machine-manage/**`（由 `and update` 同步，须 IDENTICAL）。
 - **目标机验收（`101`）**：① 受控故障注入 → 断言准备段 **FAIL 即停**、其后的 configure **未执行**（能力日志无对应项）、机器状态**与运行前一致**（不倒退）；② 正常路径（制品可得）跑通 → 监控三件套恢复 `active`、`check` 全绿。
 - **非目标**：
   - 不改 `am_dl` 的速度护栏阈值 / 重试 / 镜像源回退策略——属**手段**，且非根因（劣质加速器是**上游条件**；本次是"上游不稳时不得倒退"）。
   - 不动 `configure-k8s` 的**集群重置语义**（`mt_reset_k8s` 无条件执行 / provision 的破坏半径未表达）——**另一主题**（护栏一致性），另开 change。
   - 不动「观测视点」缺口（判定只测目标机回环）——**另一主题**，另开 change。
-  - 不承担「恢复 101 监控」本身（属**环境收敛**，经 `and-machine repair` 显式驱动）；但本次验收**必须**证明机器不倒退。
+  - 不承担「恢复 101 监控」本身（属**环境收敛**，经 `and-machine-manage repair` 显式驱动）；但本次验收**必须**证明机器不倒退。

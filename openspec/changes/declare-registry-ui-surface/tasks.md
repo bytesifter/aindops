@@ -6,9 +6,9 @@
 
 ## 1. 声明面转正（开关 + 镜像清单）
 
-- [x] 1.1 编写测试 `skills/and-machine/tests/registry-ui-surface.test.sh`：断言机器声明面含 `REGISTRY_UI` 开关（语义对齐 `MONITOR`），且 `lib/baseline.env` 镜像清单含 UI 镜像并 **pin 到具体 tag（[禁止] `:latest`）**；对当前仓执行应**失败**（未实现）（验证：测试文件落 `tests/`，执行退出非零＝预期红）
-- [x] 1.2 实现声明面：`.opencode/machines/101.env` 增 `REGISTRY_UI=on`；`skills/and-machine/scripts/lib/baseline.env` 纳入 UI 镜像（pin）；`prepare-runtime` 随制品预取（验证：1.1 断言转绿；`bash -n` 全量通过）
-- [x] 1.3 文档：在 `skills/and-machine/references/intents.md` 登记 `REGISTRY_UI` 开关语义（on/off 行为）并同步 `SKILL.md` 声明面（验证：两文档均含 `REGISTRY_UI` 的 on/off 语义）
+- [x] 1.1 编写测试 `skills/and-machine-manage/tests/registry-ui-surface.test.sh`：断言机器声明面含 `REGISTRY_UI` 开关（语义对齐 `MONITOR`），且 `lib/baseline.env` 镜像清单含 UI 镜像并 **pin 到具体 tag（[禁止] `:latest`）**；对当前仓执行应**失败**（未实现）（验证：测试文件落 `tests/`，执行退出非零＝预期红）
+- [x] 1.2 实现声明面：`.opencode/machines/101.env` 增 `REGISTRY_UI=on`；`skills/and-machine-manage/scripts/lib/baseline.env` 纳入 UI 镜像（pin）；`prepare-runtime` 随制品预取（验证：1.1 断言转绿；`bash -n` 全量通过）
+- [x] 1.3 文档：在 `skills/and-machine-manage/references/intents.md` 登记 `REGISTRY_UI` 开关语义（on/off 行为）并同步 `SKILL.md` 声明面（验证：两文档均含 `REGISTRY_UI` 的 on/off 语义）
 
 ## 2. 同源代理构造（能力单元拆分）
 
@@ -34,7 +34,7 @@
 
 ## 6. 集成验收（101）
 
-- [x] 6.1 同步部署副本：`and update --yes` + `diff -rq skills/and-machine .opencode/skills/and-machine`（验证：IDENTICAL）；全量 `bash -n`（验证：失败=0）
-- [ ] 6.2 目标机验收：`101` 重跑供给（验证：全能力 PASS；二次执行幂等 no-op）→ `check` 的 `registry-ui` 为绿（验证：读面带 `registry-ui` PASS）→ 同源取目录成功（验证：`curl 127.0.0.1:5001/v2/_catalog` 返回仓库列表）
-- [ ] 6.3 开关验证：以 `REGISTRY_UI=off` 重跑，该面 no-op **且不播报**（验证：无 UI 容器与地址输出；判定记 SKIP + 原因）
-- [ ] 6.4 出测试计划与报告（`dev-notes/test-plans/declare-registry-ui-surface/` 与 `dev-notes/test-reports/declare-registry-ui-surface/`）（验证：计划与报告齐备、失败=0）
+- [x] 6.1 同步部署副本：`and update --yes` + `diff -rq skills/and-machine-manage .opencode/skills/and-machine-manage`（验证：IDENTICAL）；全量 `bash -n`（验证：失败=0）
+- [x] 6.2 目标机验收：`101` 重跑供给（验证：全能力 PASS；二次执行幂等 no-op）→ `check` 的 `registry-ui` 为绿（验证：读面带 `registry-ui` PASS）→ 同源取目录成功（验证：`curl 127.0.0.1:5001/v2/_catalog` 返回仓库列表）
+- [x] 6.3 开关验证：以 `REGISTRY_UI=off` 重跑，该面 no-op **且不播报**（验证：无 UI 容器与地址输出；判定记 SKIP + 原因）
+- [x] 6.4 出测试计划与报告（`dev-notes/test-plans/declare-registry-ui-surface/` 与 `dev-notes/test-reports/declare-registry-ui-surface/`）（验证：计划与报告齐备、失败=0）
