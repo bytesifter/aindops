@@ -1,6 +1,7 @@
 {
   "cliVersion": "0.1.0",
   "schema": 1,
+  "agentsMdSha256": null,
   "faces": {
     "agentsMd": true,
     "commands": [
