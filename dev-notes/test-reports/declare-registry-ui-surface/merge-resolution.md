@@ -41,10 +41,15 @@
 
 `.opencode/andops.yaml` 声明 `env: "skip"` → 环境层记「**不适用（已声明 skip）**」：不部署、不跑环境层测试（unit 照跑）。
 
-## 六、unit 层覆盖口径（诚实说明）
+## 六、unit 层覆盖口径与一次并发失败（诚实说明）
 
-本仓 `and-machine-manage/tests/` 共 **7** 个测试。本轮 unit 复跑在合并后内容上覆盖其中 **6** 个（见各 change 的 `unit-report.md`「合并后复跑」节）：`floor`(13/13) · `image-name-align`(3/3) · `invariants`(11/11) · `provision-dag`(3/3) · `registry-ui-surface`(8/8) · `prepare-configure-contract`(6/6)。
+本仓 `and-machine-manage/tests/` 共 **7** 个测试。本轮 unit 复跑覆盖其中 **6** 个（见各 change 的 `unit-report.md`「合并后复跑」节）：`floor`(13/13) · `image-name-align`(3/3) · `invariants`(11/11) · `provision-dag`(3/3) · `registry-ui-surface`(8/8) · `prepare-configure-contract`(6/6)。
 
-第 7 个 `observe-readonly`（**真机只读性**：需对 `101` 连跑两次完整观测，单次数分钟）本轮**后台复跑中**；其前两轮执行（本仓 2026-10-18 与并行会话）均为 `PASS`（含 `PASS 行为：两次观测对象集合一致（无状态改变）`）。
+**第 7 个 `observe-readonly`（真机只读性：对 `101` 连跑两次完整观测）本轮首跑 FAIL —— 已定性为共享目标机上的并发写者所致，非本分支内容：**
 
-**最后更新**：2026-10-18 ｜ **版本**：1.1
+- **现象**：两次观测的对象集合不一致 —— 首次含 **15 个悬空镜像**（`"path":"sha256:…"`），第二次**全无**；测试判据「对象集合变化 ⇒ 疑有写动作」故 FAIL。
+- **排他**：① 该测试**静态段 PASS**（`观测模块无变更动词`）；② 本分支**未触机**（无部署、无 runtime 写；`env: skip`）；③ 本分支未改 `observe.sh` / `floor.lib.sh`。
+- **定性依据（只读复核）**：101 上悬空镜像数现为 **0**（`15 → 0` 且保持）；另一会话的 change `align-machine-image-reclaim-guard` 的任务 6.2 恰为「悬空镜像经 `act --mech runtime --op rmi --target sha256:… --intent orphan --yes` **放行并回收成功**（回收前后 `observe` 计数下降）」——与 `15 → 0` 完全吻合；该 change 的 proposal 亦记「观测面把 **14 个**悬空镜像列为机器域可回收候选」。
+- **处置**：按 §七「某层测试失败 → 报告记录」**记账 + 继续**（不判目标塌）；已启动**复跑**，结果补记于本节。
+
+**最后更新**：2026-10-18 ｜ **版本**：1.2
