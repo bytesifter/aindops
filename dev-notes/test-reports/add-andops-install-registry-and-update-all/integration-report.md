@@ -1,45 +1,38 @@
-# 系统内测试报告：add-andops-install-registry-and-update-all
+# 系统内测试报告 —— add-andops-install-registry-and-update-all
 
-- **层**：系统内（临时项目 + fake 源仓库 + 临时 `ANDOPS_HOME`，真实 CLI 进程）
-- **命令**：`npm test` 中的 `cli/test/cli.test.mjs`
+- **层**：系统内（本地进程级；目标环境不适用）
+- **档位（profile）**：delivery
+- **标准版本**：1.7
+- **分支**：feature/add-andops-install-registry-and-update-all
+- **命令**：`npm test` 中的 `node --test test/cli.test.mjs`（spawn 真实 CLI 进程 `cli/bin/and.js`）
 - **用例数**：24
 - **通过**：24
 - **失败**：0
+- 失败：0（门禁解析字段）
 - **跳过**：0
-- **覆盖率**：未测量（未配置覆盖率工具）
-- **关键风险**：真实 TTY 交互未覆盖（仅用 stdin 覆盖取消路径）；登记表写入失败导致批量停止的场景由原子写单元测试与代码路径保证，未做进程级故障注入。
+- **覆盖率**：不适用（进程级行为断言，未测量代码覆盖率）
+- **结论**：通过（本地进程级）
+
+## 环境说明
+
+本仓 `.opencode/andops.yaml` 声明 `env: "skip"`（规范 / 工具仓，无部署、无目标环境）。按测试计划，系统内层以**真实 CLI 进程**在临时项目 / 假源仓库 / 临时 `ANDOPS_HOME` 中执行，验证跨进程与命令接口；它不依赖部署环境，也不冒充目标环境系统内层。目标环境系统内层不适用（已声明 skip）。
 
 ## 明细
 
-| 用例 | 结果 |
-|------|------|
-| init 成功部署并登记 | passed |
-| init 遇已有 AGENTS 中断且不登记 | passed |
-| init 对已安装项目提示并继续；`--no-register` 不登记 | passed |
-| init 遇损坏登记表在部署前失败 | passed |
-| update 未安装报错；已装未登记自动登记；已登记保留 `registeredAt` | passed |
-| update `--no-register` 不写登记表 | passed |
-| update `--dry-run` 零写入且不创建 `ANDOPS_HOME`；JSON 可解析 | passed |
-| update `--json` 非 dry-run 缺 `--yes` 报错；有 `--yes` 输出单一 JSON | passed |
-| blocked AGENTS：非 strict 0 / strict 1 | passed |
-| 来源解析：`--repo` / env / 登记项优先级与重钉 | passed |
-| 脏源阻止与 `--allow-dirty-source` | passed |
-| `--all` 状态：updated / unchanged / missing / not-installed / skipped | passed |
-| `--all --repo` 一次性覆盖不回写；`--no-register` 零写入 | passed |
-| 空登记表 `--all` 退出 0 | passed |
-| `and list` / `list --json` 状态与 JSON | passed |
-| `and forget` 多项、未知路径 no-op、项目文件保留 | passed |
-| `and forget` 后 update 自动重新登记；`--no-register` 不登记 | passed |
-| 单项目 update 取消后零写入 | passed |
-| `update --all` 取消后零写入 | passed |
-| `update --all` 单项 apply 失败隔离，其他项继续 | passed |
-| init 对脏源仅警告并继续 | passed |
-| `update --all` 多源脏检查按源隔离 | passed |
-| 目标项目脏仅警告，不阻止 update | passed |
-| list 对无效源仓库给出警告 | passed |
+| 用例组 | 用例数 | 结果 | 覆盖 |
+|--------|--------|------|------|
+| init 与登记 | 5 | 5 passed | 成功部署并登记；已有 AGENTS 中断且不登记；已安装提示继续；`--no-register`；损坏登记表部署前失败；脏源仅警告 |
+| 单项目 update | 9 | 9 passed | 未安装拒绝；已装未登记自动登记；保留 `registeredAt`；`--no-register`；`--dry-run` 零写入且不建 home；`--json` 缺 `--yes` 报错；blocked / strict / `--force-agents`；源解析与重钉；脏源阻止 / 放行 / 源仓库豁免；取消零写入；目标脏仅警告 |
+| update --all | 6 | 6 passed | 只遍历登记项；missing / not-installed / skipped / 汇总 / strict；`--repo` 一次性覆盖不回写；`--no-register`；空登记表退出 0 且不扫描；取消零写入；单项 apply 失败隔离；多源脏检查按源隔离 |
+| list | 2 | 2 passed | ok / missing / not-installed；JSON 可解析且零写入；无效源仓库警告 |
+| forget | 1 | 1 passed | 移除登记不删项目；重新 update 自动登记；`--no-register` 不登记 |
+| 命令面参数 | 1 | 1 passed | `update all` 报错提示 `--all`；init 拒绝批量参数 |
 
-## 结果
+## 关键风险
 
-`npm test` 共 74 个用例全部通过；本层 24 个用例失败 0、跳过 0。批量取消与单项失败隔离均验证为零写入 / 后续继续。
+- 本地进程级用例覆盖命令接口与文件副作用，但不等同于部署环境中的跨机、网络、权限与并发压力验证。
+- Windows 路径 / 大小写 / 原子 rename 差异已由专项用例覆盖；非 Windows 平台未在本轮执行。
+- 未测量代码覆盖率；高风险失败路径（登记失败、批量中途停止、致命错误 JSON）的自动化覆盖缺口已记入 `consistency-report.md` W4。
+- 真实 `D:\code` 多项目迁移不在本次验证范围（按 change 边界由人工迁移步骤与 dry-run 复核承担）。
 
-**最后更新**：2026-10-18
+**最后更新**：2026-10-18 ｜ **版本**：1.1
