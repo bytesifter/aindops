@@ -10,6 +10,9 @@ set -euo pipefail
 
 BUILDKIT_VERSION="${BUILDKIT_VERSION:?缺 BUILDKIT_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.buildkit（由调用方注入）}"
 BUILDKITD_ADDR="${BUILDKITD_ADDR:?缺 BUILDKITD_ADDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+# 算力容量策略（见 machine-standards.md §4.11）：值以机器声明面为准。
+# 缺省权威在 norms/agents-defaults.yaml 的 machine.buildkit_cpu_quota（[禁止] 在此写死字面兜底）。
+BUILDKIT_CPU_QUOTA="${BUILDKIT_CPU_QUOTA:?缺 BUILDKIT_CPU_QUOTA：见 norms/agents-defaults.yaml 的 machine.buildkit_cpu_quota（由调用方注入）}"
 DNS_FALLBACK="${DNS_FALLBACK:?缺 DNS_FALLBACK：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 DNS_PROBE_DOMAIN="${DNS_PROBE_DOMAIN:?缺 DNS_PROBE_DOMAIN：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 REGISTRY="${REGISTRY:-}"
@@ -63,6 +66,9 @@ Wants=network-online.target
 ExecStart=/usr/local/bin/buildkitd --oci-worker=true --addr=${BUILDKITD_ADDR} --allow-insecure-entitlement network.host --allow-insecure-entitlement security.insecure
 Restart=always
 RestartSec=5
+# 算力容量策略（自管理，见 machine-standards.md §4.7）：CPUQuota 作用于**整个 unit 子树**
+# （含 buildkit 的 executor 子 cgroup），故不只是守护进程本身；值以机器声明面为准。
+CPUQuota=${BUILDKIT_CPU_QUOTA}
 Environment="HTTP_PROXY=${PROXY}" "HTTPS_PROXY=${PROXY}" "NO_PROXY=127.0.0.1,localhost,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8"
 
 [Install]
@@ -92,5 +98,10 @@ systemctl restart buildkitd
 sleep 3
 
 systemctl is-active --quiet buildkitd || die "buildkitd 服务未运行"
+# 算力限额已生效（供给自证；只读判定见 checks/check.sh，见 machine-standards.md §4.7）
+q="$(systemctl show buildkitd -p CPUQuotaPerSecUSec 2>/dev/null | awk -F= '{print $2}')"
+if [ -z "${q}" ] || [ "${q}" = "infinity" ]; then
+    die "buildkitd CPUQuota 未生效（期望 ${BUILDKIT_CPU_QUOTA}）"
+fi
 command -v buildctl >/dev/null || die "buildctl 未就绪"
 log "[configure-buildkit] 完成：$(buildkitd --version 2>/dev/null | tr -d '\n' | head -c 40)"

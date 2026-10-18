@@ -173,6 +173,9 @@ machine:
   arch: amd64
   registry_port: 5000
   registry_ui_port: 5001
+  # 组件自证指标（消费者级归因；仅回环，见 skills/and-machine-manage/references/machine-standards.md §4.12）
+  containerd_metrics_addr: 127.0.0.1:1338
+  registry_metrics_port: 5002
   cache_dir: /var/cache/andops-prep
   registry_data_dir: /srv/registry
   local_path_dir: /opt/local-path-provisioner
@@ -218,6 +221,8 @@ machine:
     max_used_space: 10GB
     keep_duration: 336h
     reserved_space: 512MB
+  # 构建组件算力上限（systemd CPUQuota；见 skills/and-machine-manage/references/machine-standards.md §4.11）
+  buildkit_cpu_quota: 400%
 
   # ---- 出网解析与加速源 ----
   dns_servers: "223.5.5.5 114.114.114.114"

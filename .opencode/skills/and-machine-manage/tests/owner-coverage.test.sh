@@ -11,10 +11,10 @@
 # ================================================================
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "${HERE}/../../.." && pwd)"
-ACT="${ROOT}/skills/and-machine-manage/scripts/act/act.sh"
+SKILL="$(cd "${HERE}/.." && pwd)"
+ACT="${SKILL}/scripts/act/act.sh"
 # shellcheck source=../scripts/lib/floor.lib.sh
-. "${ROOT}/skills/and-machine-manage/scripts/lib/floor.lib.sh"
+. "${SKILL}/scripts/lib/floor.lib.sh"
 
 FL_PROTECTED=("/var/lib/buildkit" "/var/lib/containerd" "/var/log/journal")
 FL_RETIRE_ONLY=("/root/.andops/repos/")

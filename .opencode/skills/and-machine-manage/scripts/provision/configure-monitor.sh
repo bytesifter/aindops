@@ -165,6 +165,16 @@ scrape_configs:
   - job_name: 'node_exporter'
     static_configs:
       - targets: ['localhost:9100']
+
+  # 组件自证指标（由供给开启，全部仅回环）——消费者级归因 / 制品统计的来源
+  - job_name: 'containerd'
+    metrics_path: /v1/metrics
+    static_configs:
+      - targets: ['127.0.0.1:1338']
+
+  - job_name: 'registry'
+    static_configs:
+      - targets: ['127.0.0.1:5002']
 EOF
 chown -R prometheus:prometheus /etc/prometheus /var/lib/prometheus
 chmod -R 755 /var/lib/prometheus
@@ -245,6 +255,57 @@ if [ -d "${DASHBOARDS_DIR}" ] && ls "${DASHBOARDS_DIR}"/*.json >/dev/null 2>&1; 
 else
     log "[configure-monitor]   警告：无看板缓存（${DASHBOARDS_DIR}），降级为仅数据源"
 fi
+
+# ---- 供给生成面板（第二类来源：本仓采集项；来源说明见 prepare-monitor 的注释）----
+# 面板内容由我们自己的采集面决定 => 属**配置**而非第三方资产；固定 uid/title 覆盖式写入（幂等）。
+# [禁止] 引用本机不存在的指标名（如 node_systemd_unit_cpu_*）——unit 级 CPU 不可得（见 §4.8）。
+mkdir -p "${GRAFANA_DASHBOARDS_DIR}"
+cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
+{
+  "uid": "andops-observability",
+  "title": "AndOps · 消费者占用与端点",
+  "tags": ["andops", "machine"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "整机 CPU 使用率 (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "legendFormat": "整机" } ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "消费者 CPU（按命名空间，核）",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (namespace) (rate(container_cpu_usage_usec_microseconds[5m])) / 1e6", "legendFormat": "{{namespace}}" } ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "消费者 CPU（Top10 容器，核）",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "topk(10, sum by (namespace, container_id) (rate(container_cpu_usage_usec_microseconds[5m])) / 1e6)", "legendFormat": "{{namespace}}/{{container_id}}" } ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "CPU 限流（配额在咬，次/秒）",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (namespace) (rate(container_cpu_nr_throttled_total[5m]))", "legendFormat": "{{namespace}}" } ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "采集端点存活",
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 1 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "up{job=~\"containerd|registry|node_exporter|prometheus\"}", "legendFormat": "{{job}}" } ]
+    }
+  ]
+}
+EOF
+log "[configure-monitor]   已写入供给生成面板 andops-observability（本仓采集项）"
+
 systemctl restart grafana-server
 
 # ---- [9/9] K8s 集群监控（可选） ----

@@ -76,6 +76,11 @@ else
 fi
 
 # ---- 下载监控自带看板（grafana.com，latest 修订；失败不致命，configure 段降级为仅数据源） ----
+# 面板来源有两类，勿混淆：
+#   [1] 社区大盘（本节）：按 grafana.com id 公网下载（如 node-exporter-full / k8s 系列）。
+#   [2] 本仓采集项的自绘面板：由 configure-monitor 以**配置方式**生成（见该脚本的面板段），
+#       不在本节下载——本仓自有的采集项在上游没有对应大盘。
+# [禁止] 误以为所有面板都来自 grafana.com（新增采集项的面板不适用该路径）。
 mkdir -p "${CACHE_DIR}/dashboards"
 DASHBOARDS_FETCHED=0
 for pair in "1860:node-exporter-full" "13332:kube-state-metrics-v2" "16367:kubernetes-compute-resources-node-pods"; do

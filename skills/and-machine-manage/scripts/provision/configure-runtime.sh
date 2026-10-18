@@ -24,6 +24,10 @@ POD_SUBNET="${POD_SUBNET:?缺 POD_SUBNET：见 norms/agents-defaults.yaml 的 ma
 SERVICE_CIDR="${SERVICE_CIDR:?缺 SERVICE_CIDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:?缺 DEPLOY_KEY_PATH：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+# 组件自证指标（消费者级归因来源，见 machine-standards.md §4.12）：仅回环。
+# containerd 的指标监听**无鉴权**，[禁止] 暴露到网络；registry 的 debug 监听同理。
+CONTAINERD_METRICS_ADDR="${CONTAINERD_METRICS_ADDR:?缺 CONTAINERD_METRICS_ADDR：见 norms/agents-defaults.yaml 的 machine.containerd_metrics_addr（由调用方注入）}"
+REGISTRY_METRICS_PORT="${REGISTRY_METRICS_PORT:?缺 REGISTRY_METRICS_PORT：见 norms/agents-defaults.yaml 的 machine.registry_metrics_port（由调用方注入）}"
 HAS_SECRETS="${HAS_SECRETS:-0}"
 [ "${PROXY_ENABLE:?缺 PROXY_ENABLE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ] || PROXY=""
 NO_PROXY_LIST="127.0.0.1,localhost,${NODE_IP},${SERVICE_CIDR},${POD_SUBNET}"
@@ -158,6 +162,21 @@ fi
 sed -i "s|^\([[:space:]]*sandbox_image[[:space:]]*=[[:space:]]*\).*|\1\"${REGISTRY}/pause:${SANDBOX_VERSION}\"|" /etc/containerd/config.toml
 grep -q "sandbox_image = \"${REGISTRY}/pause:${SANDBOX_VERSION}\"" /etc/containerd/config.toml \
     || die "containerd sandbox_image 未指向本地 registry（${REGISTRY}/pause:${SANDBOX_VERSION}）"
+# 组件自证指标（消费者级归因来源，见 machine-standards.md §4.8）：default 配置的
+# [metrics] address 为空 => 不监听。置为回环；该监听**无鉴权**，[禁止] 暴露到网络。
+# 用 awk **只在 [metrics] 段内**替换，避免误伤其它段的同名 address 键（sed 的地址范围在同段时会失配）。
+awk -v a="${CONTAINERD_METRICS_ADDR}" '
+    /^\[metrics\]/ { inm = 1; print; next }
+    /^\[/          { inm = 0 }
+    inm && /^[[:space:]]*address[[:space:]]*=/ { sub(/=.*/, "= \"" a "\""); print; next }
+    { print }
+' /etc/containerd/config.toml > /etc/containerd/config.toml.new \
+    && mv -f /etc/containerd/config.toml.new /etc/containerd/config.toml
+grep -q '^\[metrics\]' /etc/containerd/config.toml \
+    || die "containerd 配置无 [metrics] 段（版本不符？无法开启消费者级指标）"
+awk '/^\[metrics\]/{f=1} f && /^[[:space:]]*address/{print; exit}' /etc/containerd/config.toml \
+    | grep -q "${CONTAINERD_METRICS_ADDR}" \
+    || die "containerd [metrics] address 未指向 ${CONTAINERD_METRICS_ADDR}"
 mkdir -p "/etc/containerd/certs.d/${REGISTRY}"
 cat > "/etc/containerd/certs.d/${REGISTRY}/hosts.toml" <<EOF
 server = "http://${REGISTRY}"
@@ -217,11 +236,48 @@ nerdctl rm -f registry registry-ui registry-prep 2>/dev/null || true
 nerdctl image inspect "${REGISTRY_IMAGE}" >/dev/null 2>&1 \
     || nerdctl pull "${REGISTRY_IMAGE}" \
     || log "[configure-runtime] 警告：${REGISTRY_IMAGE} 拉取失败（本地已有副本则忽略）"
-nerdctl run -d --name registry --hostname registry --restart=always -p "${REGISTRY_PORT}:5000" \
-    -e REGISTRY_STORAGE_DELETE_ENABLED=true -v "${REGISTRY_DATA_DIR}:/var/lib/registry" "${REGISTRY_IMAGE}" \
+# registry 制品自证指标（debug: prometheus）。镜像内 default 配置**无 debug 段**，
+# 故以挂载配置文件补齐（保留原 log/storage/http/health 四段与既有 env 覆盖语义）；
+# debug 监听仅回环暴露（宿主 127.0.0.1:${REGISTRY_METRICS_PORT}）。
+REGISTRY_CONF_DIR="/etc/andops/registry"
+mkdir -p "${REGISTRY_CONF_DIR}"
+cat > "${REGISTRY_CONF_DIR}/config.yml" <<'EOF'
+version: 0.1
+log:
+  fields:
+    service: registry
+storage:
+  cache:
+    blobdescriptor: inmemory
+  filesystem:
+    rootdirectory: /var/lib/registry
+http:
+  addr: :5000
+  headers:
+    X-Content-Type-Options: [nosniff]
+health:
+  storagedriver:
+    enabled: true
+    interval: 10s
+    threshold: 3
+debug:
+  addr: 0.0.0.0:5001
+  prometheus:
+    enabled: true
+    path: /metrics
+EOF
+nerdctl run -d --name registry --hostname registry --restart=always \
+    -p "${REGISTRY_PORT}:5000" -p "127.0.0.1:${REGISTRY_METRICS_PORT}:5001" \
+    -e REGISTRY_STORAGE_DELETE_ENABLED=true \
+    -v "${REGISTRY_DATA_DIR}:/var/lib/registry" \
+    -v "${REGISTRY_CONF_DIR}/config.yml:/etc/docker/registry/config.yml:ro" \
+    "${REGISTRY_IMAGE}" \
     || die "registry 容器启动失败（见上）"
 for _ in $(seq 1 30); do _reg_up && break; sleep 2; done
 _reg_up || die "registry API 未就绪（http://${REGISTRY}/v2/）"
+_reg_metrics() { curl -fsS -m 3 "http://127.0.0.1:${REGISTRY_METRICS_PORT}/metrics" >/dev/null 2>&1; }
+for _ in $(seq 1 15); do _reg_metrics && break; sleep 2; done
+_reg_metrics || die "registry 指标端点不可达（127.0.0.1:${REGISTRY_METRICS_PORT}/metrics；检查 debug.prometheus 配置）"
 
 # ---- 验证 ----
 systemctl is-active --quiet containerd || die "containerd 未运行"

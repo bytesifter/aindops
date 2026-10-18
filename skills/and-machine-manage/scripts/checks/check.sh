@@ -112,6 +112,20 @@ else
 fi
 command -v helm >/dev/null 2>&1 && p "helm" PASS "$(helm version --short 2>/dev/null)" || p "helm" FAIL "缺失"
 systemctl is-active --quiet buildkitd 2>/dev/null && p "buildkit" PASS "运行中" || p "buildkit" FAIL "未运行"
+# 算力容量策略（只判定，不改配置；见 §4.7）
+bq="$(systemctl show buildkitd -p CPUQuotaPerSecUSec 2>/dev/null | awk -F= '{print $2}')"
+if [ -n "${bq}" ] && [ "${bq}" != "infinity" ]; then
+    p "算力限额:buildkitd" PASS "CPUQuotaPerSecUSec=${bq}"
+else
+    p "算力限额:buildkitd" FAIL "未设 CPUQuota（供给未写入或未生效）"
+fi
+# ---- 供给自证端点（消费者级归因 / 制品统计；由 configure-runtime 开启，仅回环；见 §4.8）----
+curl -fsS -m 3 "http://127.0.0.1:1338/v1/metrics" >/dev/null 2>&1 \
+    && p "自证:containerd指标" PASS "127.0.0.1:1338/v1/metrics 可达" \
+    || p "自证:containerd指标" FAIL "不可达（[metrics] 未开启或未监听回环）"
+curl -fsS -m 3 "http://127.0.0.1:5002/metrics" >/dev/null 2>&1 \
+    && p "自证:registry指标" PASS "127.0.0.1:5002/metrics 可达" \
+    || p "自证:registry指标" FAIL "不可达（registry 未启用 debug: prometheus）"
 # ---- 监控层 ----
 if [ "${MONITOR:?缺 MONITOR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ]; then
     for s in prometheus node_exporter grafana-server; do
