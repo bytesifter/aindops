@@ -12,8 +12,9 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
-MODULE="${ROOT}/skills/and-machine-manage/scripts/observe/observe.sh"
-ENTRY="${ROOT}/skills/and-machine-manage/scripts/machine.sh"
+SKILL="$(cd "${HERE}/.." && pwd)"
+MODULE="${SKILL}/scripts/observe/observe.sh"
+ENTRY="${SKILL}/scripts/machine.sh"
 MACHINE="${AM_TEST_MACHINE:-101}"
 fail=0
 

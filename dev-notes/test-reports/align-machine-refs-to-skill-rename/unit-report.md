@@ -32,4 +32,20 @@
 3. **[低] `observe-readonly.test.sh` 行为层耗时** —— 需对 `101` 连跑两次完整观测，本轮后台跑通（`PASS 行为：两次观测对象集合一致`）；耗时特性非本 change 引入。
 4. **[低] 本 change 修改了两个"已 complete"的 change 产物（16 处）** —— 理由见 `proposal.md` / `design.md` D3：不改则二者无法归档（硬失败已证）。
 
-**最后更新**：2026-10-18 ｜ **版本**：1.0
+## 合并后复跑（本轮准出，2026-10-18）
+
+> 依据「先合再验」：下列为**同步主干后**（merge `96978ed`）在合并后内容上的复跑结果；上文原始记录保留。
+
+| 项 | 结果 |
+|----|------|
+| `and-machine-manage` 6 个测试 | 全绿（floor 13/13 · image-name-align 3/3 · invariants 11/11 · provision-dag 3/3 · registry-ui-surface 8/8 · prepare-configure-contract 6/6） |
+| `skills/_shared/tests` 套件（pytest） | **84 passed** |
+| 全量 `bash -n`（skills + `.opencode/skills`） | 66 / 0 失败 |
+| 守卫 | 自引用 0 命中 · 残留 0 命中 |
+| 规范一致性 | `check_norms` errors=0 warnings=0 |
+| 副本同步 | `check_skill_copy_sync` 0 处不一致（`and update` 再生后） |
+| 契约 | `openspec validate` ×3 全 valid |
+
+**合计（合并后复跑）：失败：0。**
+
+**最后更新**：2026-10-18 ｜ **版本**：1.1

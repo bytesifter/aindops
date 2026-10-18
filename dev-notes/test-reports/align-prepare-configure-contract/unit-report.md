@@ -34,4 +34,20 @@
 2. **[低] 守卫为形态/实例级**：泛化判据（"还有没有别的段间契约缺口"）不在确定性校验内，交 AI 依 `base-definition` 裁决——已在 `design.md` D5 显式声明为已知覆盖边界。
 3. **[低] `observe-readonly.test.sh` 未纳入本轮**：其依赖目标机 `101`，与本轮真机验收争用同一台机器，顺延至集成层核对。
 
-**最后更新**：2026-10-17 ｜ **版本**：1.0
+## 合并后复跑（本轮准出，2026-10-18）
+
+> 依据「先合再验」：下列为**同步主干后**（merge `96978ed`）在合并后内容上的复跑结果；上文原始记录保留。
+
+| 项 | 结果 |
+|----|------|
+| `and-machine-manage` 6 个测试 | 全绿（floor 13/13 · image-name-align 3/3 · invariants 11/11 · provision-dag 3/3 · registry-ui-surface 8/8 · prepare-configure-contract 6/6） |
+| `skills/_shared/tests` 套件（pytest） | **84 passed** |
+| 全量 `bash -n`（skills + `.opencode/skills`） | 66 / 0 失败 |
+| 守卫 | 自引用 0 命中 · 残留 0 命中 |
+| 规范一致性 | `check_norms` errors=0 warnings=0 |
+| 副本同步 | `check_skill_copy_sync` 0 处不一致（`and update` 再生后） |
+| 契约 | `openspec validate` ×3 全 valid |
+
+**合计（合并后复跑）：失败：0。**
+
+**最后更新**：2026-10-18 ｜ **版本**：1.1

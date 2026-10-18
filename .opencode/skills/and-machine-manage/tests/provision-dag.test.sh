@@ -10,8 +10,9 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
-PROV="${ROOT}/skills/and-machine-manage/scripts/provision/provision.sh"
-MAN="${ROOT}/skills/and-machine-manage/scripts/provision/capabilities.tsv"
+SKILL="$(cd "${HERE}/.." && pwd)"
+PROV="${SKILL}/scripts/provision/provision.sh"
+MAN="${SKILL}/scripts/provision/capabilities.tsv"
 cd "${ROOT}" || exit 2
 fail=0
 

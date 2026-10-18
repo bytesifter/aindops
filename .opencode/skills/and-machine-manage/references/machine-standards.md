@@ -94,7 +94,20 @@
 
 > 后果：两段失败语义错配（prepare fail-open × configure fail-closed + 破坏性前置）会使幂等从「收敛到基线」退化为「**能力倒退**」——缓存缺时，先拆掉机器上活着的组件，再 `die`。
 
-确定性校验：`tests/prepare-configure-contract.test.sh`（准备段不吞失败 / 清单缺条目即 die / 校验先于破坏，含负向用例）。
+确定性校验：`tests/prepare-configure-contract.test.sh`（准备段不吞失败 / 清单条目即 die / 校验先于破坏，含负向用例）。
+
+### 4.9 测试/守卫不得写死自身 skill 名（不变量）
+
+skill 内的**测试 / 守卫** [禁止] 以字面量写死 skill 目录路径（如 `${ROOT}/skills/<名>/…`、`.opencode/skills/<名>/…`）；[必须] **由自身位置推导**：
+
+```bash
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL="$(cd "${HERE}/.." && pwd)"
+```
+
+> 后果：写死后任何一次 skill 改名都会让测试指向不存在的目录——实测在 `and-machine` → `and-machine-manage` 一次改名中，**2 个新增测试即因此双红**（`grep: …/skills/and-machine/…: No such file or directory`），另有 7 处只是被 git 的目录改名顺带映射过去（下次改名同样会断）。**守卫自身 [必须] 遵守本条**（自推导根路径），否则它会被下一次改名一并打坏。
+
+确定性校验：`skills/_shared/tests/check_skill_self_ref.py`（射程：`skills/and-*/tests/*.test.sh`；含负向用例）。已知覆盖边界：不覆盖 `.py` 用例中以假名做的断言夹具、以及非 `tests/` 的脚本。
 
 ## 五、不变量地板（确定性，写死 + 可校验）
 
