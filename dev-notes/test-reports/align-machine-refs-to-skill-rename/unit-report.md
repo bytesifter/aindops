@@ -48,4 +48,6 @@
 
 **合计（合并后复跑）：失败：0。**
 
-**最后更新**：2026-10-18 ｜ **版本**：1.1
+> 本层共 7 个测试：第 7 个 `observe-readonly`（真机只读性）首跑 FAIL（共享目标机上的并发写者）→ **复跑 PASS**；本层**终态 7/7 PASS**。详见 `dev-notes/test-reports/declare-registry-ui-surface/merge-resolution.md` §六。
+
+**最后更新**：2026-10-18 ｜ **版本**：1.2
