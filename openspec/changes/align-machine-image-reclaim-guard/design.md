@@ -4,9 +4,9 @@
 
 动机见 `proposal.md` - Why。本设计只补齐「怎么做」，现状约束如下（均为实读代码/实测结论）：
 
-- 归属判定实现在 `skills/and-machine/scripts/lib/floor.lib.sh`：`fl_owner_of()` 输入是**单个路径**，输出四态 `machine | branch | app | unknown`；`fl_guard()` 用它喂 G1。凡目标不是路径，`fl_owner_of()` 必回 `unknown`，G1 必拒。
-- 机制闭集与操作表在 `skills/and-machine/scripts/act/act.sh`（`MECH_OPS`）：`fs:rm` / `service:{stop,disable,vacuum-journal}` / `package:purge` / `runtime:{rmi,prune}` / `cluster:{delete-ns,reset}` / `git:worktree-remove`。其中 `service:stop`、`service:disable`、`package:purge`、`runtime:rmi`、`cluster:delete-ns` 的 target **不是路径**。
-- 观测面 `skills/and-machine/scripts/observe/observe.sh` **自带一份**镜像分类（硬编码 `sha256:* -> machine`），与 `floor.lib.sh` 的判定**不共用**——同一对象在两面可得出相反结论（101 实测：观测判机器域可回收，执行 14/14 `DENY|G1|未归类`）。
+- 归属判定实现在 `skills/and-machine-manage/scripts/lib/floor.lib.sh`：`fl_owner_of()` 输入是**单个路径**，输出四态 `machine | branch | app | unknown`；`fl_guard()` 用它喂 G1。凡目标不是路径，`fl_owner_of()` 必回 `unknown`，G1 必拒。
+- 机制闭集与操作表在 `skills/and-machine-manage/scripts/act/act.sh`（`MECH_OPS`）：`fs:rm` / `service:{stop,disable,vacuum-journal}` / `package:purge` / `runtime:{rmi,prune}` / `cluster:{delete-ns,reset}` / `git:worktree-remove`。其中 `service:stop`、`service:disable`、`package:purge`、`runtime:rmi`、`cluster:delete-ns` 的 target **不是路径**。
+- 观测面 `skills/and-machine-manage/scripts/observe/observe.sh` **自带一份**镜像分类（硬编码 `sha256:* -> machine`），与 `floor.lib.sh` 的判定**不共用**——同一对象在两面可得出相反结论（101 实测：观测判机器域可回收，执行 14/14 `DENY|G1|未归类`）。
 - 保护集合已由**机器自证 + 声明面**推导（`scripts/lib/floor-set.sh`：`systemctl show -p StateDirectory/DataDirectory/LogsDirectory/CacheDirectory` + `fl_protected_declared`）。
 - 上游设计已声明本能力：`recast-and-machine-into-ai-native-capability` D4（保护集合须由机器自证 + 声明面 + **运行时自省（`kubectl` ns/pv、`nerdctl` 镜像引用、`git` 分支存在性）** 合成）、`add-machine-analysis-and-reclaim-hygiene` D3（`nerdctl rmi` 是镜像的正确原语）。
 
@@ -46,12 +46,12 @@
 |-----------|-------------|------|------|
 | `runtime:rmi` | `sha256:<digest>`（**无 tag** 悬空镜像） | **机器域** | 无主 / 机器自证（观测面已如此判）；回收走组件原语 |
 | `runtime:rmi` | 带 tag（`<REGISTRY>/…`、`127.0.0.1:5000/…`、`docker.io/…`） | **应用域** | 节点 / 应用镜像归入口，机器域 [禁止] 选择性删除 |
-| `cluster:delete-ns` | 命名空间名 | **无主 → 机器域**（孤儿）；**有主 / 套件供给基线 → 应用域** | 孤儿口径 = 「无主」（`and-machine` spec）；运行态基线 [禁止] 回收 |
+| `cluster:delete-ns` | 命名空间名 | **非活动且非基线 → 机器域**（无主孤儿）；**基线或活动 → 应用域**；**取不到集群锚 → 未归类** | 孤儿口径 = 「无主」（`and-machine-manage` spec）；运行态基线 [禁止] 回收；**目标机无 ns↔项目锚点**，故以「活动 / 基线」为「有主」的可判据（见下） |
 | `service:stop` / `service:disable` | 单元名 | 在**机器作用域清单**（声明面）内 → 机器域；否则 **未归类 → 拒** | 机器面只装机器作用域参数；不猜 |
 | `package:purge` | 包名 | 同上 | 同上 |
 | `*` | 解析不出域 | **未归类 → 拒**（不变） | 保守语义保留 |
 
-- **机器作用域清单**：新增声明面键（`machines/<machine>.env`，机器层、非密），列出机器域单元 / 包名；供给期由 capabilities 同步。清单为空 / 缺失 → 该类目标判未归类（**保守拒绝，不猜**），与现状行为一致但不误导。
+- **机器作用域清单**：新增声明面键 **`MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`**（`machines/<machine>.env`，机器层、非密），列出机器域单元 / 包名，与供给能力（`provision/capabilities.tsv` 的 `configure-*` 段）对应，由**机器面声明维护**。清单为空 / 缺失 → 该类目标判未归类（**保守拒绝，不猜**）并给出显式原因。**机制侧的自动同步不在本 change 范围**：机器域值的集中与「覆盖必达」归 `align-machine-domain-value-flow` 一条线，本清单届时纳入其统一值集（避免同一事实两处写）。
 - **无主判定**（镜像 / 命名空间）走运行时自省：`nerdctl -n k8s.io images`（无 tag）与 `kubectl get ns` + 基线集合比对。
 
 ### D3 · 判定规则单一权威：观测面与执行面共用
@@ -72,15 +72,15 @@
 
 **选择**：新增规则一律以**无主 / 无 tag** 为前提；有 tag 镜像、活命名空间、未声明单元 / 包一律**不进**机器域。
 
-**理由**：跨仓红线（`safety-redlines.md` §二）与 `and-machine` spec 都要求机器域不选择性删除应用制品。放宽判定维度时，安全边界必须靠**对象形态**收紧，而不是靠调用方自觉。
+**理由**：跨仓红线（`safety-redlines.md` §二）与 `and-machine-manage` spec 都要求机器域不选择性删除应用制品。放宽判定维度时，安全边界必须靠**对象形态**收紧，而不是靠调用方自觉。
 
 ## Risks / Trade-offs
 
 - **[误删应用镜像]** → 仅 `sha256:*`（无 tag）判机器域；带 tag 一律应用域；每个判定分支配用例，含 `<REGISTRY>/…` 与 `docker.io/…` 反例。
-- **[误删活命名空间]** → 命名空间判定必须叠加「有主 / 基线」事实；有主一律应用域。若机器上取不到 owner 锚，则判未归类（保守拒绝）。
+- **[误删活命名空间]** → 命名空间判定 [必须] 叠加「活动 / 基线」事实：**活动或基线一律应用域**；仅**非活动且非基线**判无主孤儿。目标机取不到集群锚（`kubectl` 不可用 / 集群不可达）→ 未归类（保守拒绝）。**已知口径局限**：目标机没有 ns↔项目锚点，「无主」实际退化为「不存在或已回收」，该分支的实操价值有限——本 change 只保证它**判得出域**（不误拒、更不误删），不承诺「可回收无主 ns」。
 - **[声明面缺失导致新规则静默失效]** → 清单缺失时判未归类并**留下可观测记录**（不静默放行也不静默拒绝），由 `and-readiness` 的声明面校验面暴露。
 - **[放宽判定维度被误读为放宽安全]** → 在 `machine-standards.md` §五 G1 明确写「判定维度放宽 ≠ 归属放宽；未归类仍拒」，并把「机制闭集全覆盖」写成不变量。
-- **[部署副本漂移]** → `.opencode/skills/and-machine/**` 与 `skills/and-machine/**` 由 `check_skill_copy_sync.py` 守护，必须同步（历史 change 已把副本同步列为风险项）。
+- **[部署副本漂移]** → `.opencode/skills/and-machine-manage/**` 与 `skills/and-machine-manage/**` 由 `check_skill_copy_sync.py` 守护，必须同步（历史 change 已把副本同步列为风险项）。
 - **[不影响既有可达路径]** → `fs:rm` / `runtime:prune` / `service:vacuum-journal` / `git:worktree-remove` 的判定分支不动，回归由现有 `tests/` 守住。
 
 ## Migration Plan
@@ -88,11 +88,11 @@
 1. 改源：`floor.lib.sh`（判定签名升维 + 非路径分支）、`floor-set.sh`（运行时自省输入）、`act.sh`（按机制传上下文）、`observe.sh`（去硬编码、改共用判定）。
 2. 改标准：`references/machine-standards.md`（§五 G1 / §七 判定循环口径）、`references/intents.md`（非路径对象的 target 形态）。
 3. 补守卫：`tests/` 新增机制闭集覆盖用例 + 非路径对象正反例。
-4. 同步部署副本 `.opencode/skills/and-machine/**`。
+4. 同步部署副本 `.opencode/skills/and-machine-manage/**`。
 5. 复验（在 101）：`observe` 输出的机器域候选可被 `act` 放行（悬空镜像），且 `prune` / `vacuum-journal` / `fs:rm` 无回归。
 
 **回滚**：纯 skill 内文件改动，回退 commit 即可；无数据不可逆动作，无声明面迁移。
 
 ## Open Questions
 
-无（机器作用域清单的键名等落点细节在实现期定，不改变本设计的方法与任务分解）。
+无。（机器作用域清单键名已定为 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`，见 D2；不再作为待定项。）

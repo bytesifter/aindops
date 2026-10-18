@@ -27,16 +27,17 @@
 | 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/roadmap.md` §四 |
 | 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/roadmap.md` §四 |
 | 证据 | 概念 | 每个环节的可审产出 | `./docs/roadmap.md` §三 |
-| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §三 |
-| change | 实体 | openspec 变更单元 | `./norms/AGENTS-openspec.md` §一 |
-| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
+| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-feature-admit/references/integration-standards.md` §三 |
+| change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/AGENTS-openspec.md` §一 |
+| feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/AGENTS-skill.md` §二 |
+| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-env-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
 | 部署接口规范 | 概念 | 开发/测试机部署的能力契约（git 归 skill / runtime 归入口） | `./norms/AGENTS-deploy.md` §二、§三 |
 | 目标机工作树 | 实体 | 目标机上按分支检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
 | 分支派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/AGENTS-deploy.md` §四、§八 |
-| 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
-| 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine/references/machine-standards.md` |
+| 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine-manage`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
+| 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine-manage/references/machine-standards.md` |
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
-| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-admit/references/integration-standards.md` §五 |
+| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-feature-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/roadmap.md` §八 |
 
 ## 三、分层 ≠ 链（关键区分）
@@ -48,6 +49,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-10-11
-**版本**：0.5
+**最后更新**：2026-10-17
+**版本**：0.6
 **相关文件**：../AGENTS.md（路由表）、./docs/roadmap.md（愿景 / 环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md
