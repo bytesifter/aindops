@@ -10,8 +10,9 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
-PROV="${ROOT}/skills/and-machine-manage/scripts/provision/provision.sh"
-MAN="${ROOT}/skills/and-machine-manage/scripts/provision/capabilities.tsv"
+SKILL="$(cd "${HERE}/.." && pwd)"
+PROV="${SKILL}/scripts/provision/provision.sh"
+MAN="${SKILL}/scripts/provision/capabilities.tsv"
 cd "${ROOT}" || exit 2
 fail=0
 
@@ -30,7 +31,13 @@ while IFS='|' read -r name pre _; do
         fi
     done
 done < "${MAN}"
-[ "${bad}" -eq 0 ] && echo "PASS  (a) 拓扑序满足全部 pre（${i} 能力）" || fail=1
+# (a2) 人面向面 [必须] 在序中且其依赖边成立（防「面被漏挂」——本 change 的回归点）
+if [ -z "${POS[ensure-registry-ui]:-}" ]; then
+    echo "FAIL  (a) 拓扑序缺 ensure-registry-ui（人面向面未挂载）"; bad=1
+elif [ "${POS[ensure-registry-ui]}" -le "${POS[ensure-runtime]:-999}" ]; then
+    echo "FAIL  (a) ensure-registry-ui 未晚于 ensure-runtime"; bad=1
+fi
+[ "${bad}" -eq 0 ] && echo "PASS  (a) 拓扑序满足全部 pre（${i} 能力，含 ensure-registry-ui）" || fail=1
 
 # (b) 坏清单：环 + 悬空前置
 TMP="$(mktemp -d)"

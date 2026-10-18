@@ -29,8 +29,9 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     cf="${cachefile//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
     dest="${CACHE_DIR}/${cf}"
     if bl_cache_has "${cf}"; then log "已缓存 ${name}，跳过下载"; continue; fi
+    if bl_satisfied "${name}"; then log "${name} 机器已具备，免下载"; continue; fi
     log "下载 ${name} ${ver} ..."
-    am_dl "${u}" "${dest}" || log "[prepare-monitor] 警告：${name} 下载失败（configure 段将因缺缓存失败）"
+    am_dl "${u}" "${dest}" || die "prepare-monitor：${name} 下载失败（configure 段硬依赖缓存；[禁止] 静默降级）"
 done
 
 # ---- 下载 grafana deb（与 configure-monitor 的安装方式一致） ----
@@ -41,7 +42,7 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     gver="${ver#v}"
     break
 done
-[ -n "${gver}" ] || { log "[prepare-monitor] 警告：BIN_ARTIFACTS 无 grafana 条目"; gver="13.2.2"; }
+[ -n "${gver}" ] || die "BIN_ARTIFACTS 无 grafana 条目（清单是版本单一来源；[禁止] 写死默认版本）"
 gdest="${CACHE_DIR}/grafana_${gver}_amd64.deb"
 if bl_cache_has "grafana_${gver}_amd64.deb"; then
     log "已缓存 grafana deb，跳过"
@@ -49,7 +50,7 @@ elif bl_satisfied grafana; then
     log "grafana 机器已具备且 deb 体积大（~376MB），免下载（configure 段保留现版本）"
 else
     log "下载 grafana deb ${gver} ..."
-    am_dl "https://dl.grafana.com/oss/release/grafana_${gver}_amd64.deb" "${gdest}" || log "[prepare-monitor] 警告：grafana deb 下载失败（configure 段将因缺缓存失败）"
+    am_dl "https://dl.grafana.com/oss/release/grafana_${gver}_amd64.deb" "${gdest}" || die "prepare-monitor：grafana deb 下载失败（configure 段硬依赖缓存；[禁止] 静默降级）"
 fi
 
 # ---- seed KSM 镜像 ----
@@ -92,16 +93,17 @@ for pair in "1860:node-exporter-full" "13332:kube-state-metrics-v2" "16367:kuber
 done
 log "[prepare-monitor] 自带看板 ${DASHBOARDS_FETCHED}/3 已缓存（${CACHE_DIR}/dashboards）"
 
-# ---- 验证 ----
+# ---- 验证（就绪 = 已缓存 或 机器已具备；两者皆无即 die——[禁止] 把「未就绪」当「完成」）----
 n=0; total=0
 for line in "${BIN_ARTIFACTS[@]}"; do
     IFS='|' read -r name ver _url cachefile _instdir _instname <<< "${line}"
     case "${name}" in node_exporter|prometheus) ;; *) continue ;; esac
     total=$((total+1))
     cf="${cachefile//\{VERSION\}/${ver}}"; cf="${cf//\{ARCH\}/${ARCH}}"
-    [ -s "${CACHE_DIR}/${cf}" ] && n=$((n+1))
+    if [ -s "${CACHE_DIR}/${cf}" ] || bl_satisfied "${name}"; then n=$((n+1)); fi
 done
-[ -s "${gdest}" ] && n=$((n+1)); total=$((total+1))
-log "[prepare-monitor] 缓存监控制品 ${n}/${total} 已就绪"
-[ "${n}" = "${total}" ] || log "[prepare-monitor] 警告：监控制品缓存未齐（机器已具备者不影响供给）"
+total=$((total+1))
+if [ -s "${gdest}" ] || bl_satisfied grafana; then n=$((n+1)); fi
+log "[prepare-monitor] 监控制品 ${n}/${total} 已就绪（已缓存 或 机器已具备）"
+[ "${n}" = "${total}" ] || die "监控制品未就绪（缓存缺且机器不具备）——[禁止] 静默降级"
 log "[prepare-monitor] 完成"

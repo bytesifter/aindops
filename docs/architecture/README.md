@@ -73,13 +73,13 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  A["A 机器初始化<br/>and-machine-manage<br/>裸机 → 运行时 + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-env-ready<br/>目标项目 → .opencode 装配 + 就绪"]
+  A["A 机器初始化<br/>and-machine-manage<br/>裸机 → 运行时 + registry UI + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-env-ready<br/>目标项目 → .opencode 装配 + 就绪"]
   B --> C["C 目标机代码供给<br/>norms/AGENTS-deploy.md<br/>git 派生 worktree + 标准入口部署"]
 ```
 
 | 线 | 从 | 到 | 归属（权威源） |
 |----|----|----|----------------|
-| A 机器初始化 | 裸机 / 半装 | runtime + registry → k8s → 监控 → buildkit 就绪 | `and-machine-manage` |
+| A 机器初始化 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-manage` |
 | B 项目接入 | 目标项目（空 `.opencode`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-ready` |
 | C 目标机代码供给 | 已接入项目 + 已就绪机器 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `norms/AGENTS-deploy.md`） |
 
@@ -108,6 +108,7 @@ flowchart LR
 - **部署缝**：git 归 skill、runtime 归入口；入口在**目标机本地执行**（`deploy/deploy.sh`，动词经 `--help` 识别、就绪读 `check --json`）。正文见 `norms/AGENTS-deploy.md`。
 - **声明面缝**：skill 读 `.opencode/andops.yaml`（唯一声明）；缺项按「未声明」处理，不臆断。
 - **委托缝**：skill 经子 agent 执行；子 agent 不读父上下文（契约见 `skills/_shared/references/base-definition.md`）。
+- **制品准备缝**：机器域 prepare 段保证制品缓存就绪，configure 段硬依赖缓存；准备失败即令能力单元失败（不静默），破坏性动作在稳定性校验之后。契约见 `skills/and-machine/references/machine-standards.md` §四.8。
 
 ## 6. 证据与产物落点
 
@@ -149,6 +150,6 @@ flowchart LR
 | 安装器 | `cli/README.md` |
 | 行为契约 | `openspec/specs/` |
 
-**最后更新**：2026-10-11
-**版本**：1.0
+**最后更新**：2026-10-18
+**版本**：1.3
 **相关文件**：../roadmap.md（愿景 / 未完成清单）、../norms/AGENTS-docs.md §1.2（架构文档枚举）、../norms/AGENTS-project.md §6.3（细化链）

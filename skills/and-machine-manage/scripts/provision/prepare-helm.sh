@@ -21,9 +21,8 @@ for line in "${BIN_ARTIFACTS[@]}"; do
     dest="${CACHE_DIR}/${cf}"
     if bl_cache_has "${cf}"; then log "[prepare-helm] 已缓存，跳过下载"; exit 0; fi
     log "[prepare-helm] 下载 helm ${ver} ..."
-    am_dl "${u}" "${dest}" || { log "[prepare-helm] 警告：下载失败（configure 段将因缺缓存失败）"; exit 0; }
+    am_dl "${u}" "${dest}" || die "prepare-helm：helm 下载失败（configure 段硬依赖缓存；[禁止] 静默降级）"
     log "[prepare-helm] 完成（${dest}）"
     exit 0
 done
-log "[prepare-helm] 警告：BIN_ARTIFACTS 无 helm 条目"
-exit 0
+die "BIN_ARTIFACTS 无 helm 条目（清单是版本单一来源）"

@@ -51,12 +51,33 @@ from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可�
 }
 ARCH="amd64"
 
-# ---- [1/9] 清理历史残留 ----
+# ---- 稳定性校验（[必须] 先于任何破坏性动作）----
+# 三态：① 缓存就绪 -> 允许清理并重建（收敛到声明版本）；② 缓存缺但机器已具备 -> 保留现版本；
+#       ③ 两者皆无 -> die，且【不动任何东西】。
+# 理由：configure 的安装路径只从缓存读（from_cache），故「缓存有 或 已具备」不是安装前提本身；
+#       而破坏性清理 [禁止] 先于本校验——否则机器会从「有」被打成「无」（实测事故）。
+PM_TAR="$(cache_of prometheus)" || die "[configure-monitor] BIN_ARTIFACTS 无 prometheus 条目"
+NE_TAR="$(cache_of node_exporter)" || die "[configure-monitor] BIN_ARTIFACTS 无 node_exporter 条目"
+PM_CACHED=0; NE_CACHED=0; PM_HAVE=0; NE_HAVE=0
+if bl_cache_has "${PM_TAR}"; then PM_CACHED=1; fi
+if bl_cache_has "${NE_TAR}"; then NE_CACHED=1; fi
+if bl_satisfied prometheus; then PM_HAVE=1; fi
+if bl_satisfied node_exporter; then NE_HAVE=1; fi
+if [ "${PM_CACHED}" = "0" ] && [ "${PM_HAVE}" = "0" ]; then
+    die "[configure-monitor] 制品缓存缺 prometheus 且机器未具备——先执行 provision/repair 的 prepare 段（[禁止] 先拆后判）"
+fi
+if [ "${NE_CACHED}" = "0" ] && [ "${NE_HAVE}" = "0" ]; then
+    die "[configure-monitor] 制品缓存缺 node_exporter 且机器未具备——先执行 provision/repair 的 prepare 段（[禁止] 先拆后判）"
+fi
+log "[configure-monitor] 稳定性校验通过（prometheus 缓存=${PM_CACHED} 已具备=${PM_HAVE}；node_exporter 缓存=${NE_CACHED} 已具备=${NE_HAVE}）"
+
+# ---- [1/9] 清理历史残留（破坏性；仅在稳定性校验通过后）----
+# 注：此处只清【可再生】对象（单元 / 配置 / TSDB）。**二进制是「保留现版本」的唯一载体**，
+#     由各安装段在【已拿到可装包之后】再移除（见 [5/9] / [6/9]）——先取后拆。
 log "[configure-monitor] [1/9] 清理历史残留 ..."
 mt_stop_monitor
 rm -f /etc/systemd/system/prometheus.service /etc/systemd/system/node_exporter.service
 rm -rf /etc/prometheus /var/lib/prometheus
-rm -f /usr/local/bin/prometheus /usr/local/bin/promtool /usr/local/bin/node_exporter
 mkdir -p "${STAGE_DIR}"
 systemctl daemon-reload 2>/dev/null || true
 
@@ -92,6 +113,7 @@ id -u node_exporter >/dev/null 2>&1 || useradd --system --no-create-home --shell
 log "[configure-monitor] [5/9] 安装 Node Exporter（缓存优先）..."
 ne_tar="$(cache_of node_exporter)"
 if from_cache "${ne_tar}" "${STAGE_DIR}/${ne_tar}"; then
+    rm -f /usr/local/bin/node_exporter        # 已拿到可装包，方移除旧物（先取后拆）
     tar xf "${STAGE_DIR}/${ne_tar}" -C "${STAGE_DIR}"
     cp -f "${STAGE_DIR}/${ne_tar%.tar.gz}/node_exporter" /usr/local/bin/
     chmod +x /usr/local/bin/node_exporter
@@ -121,6 +143,7 @@ log "[configure-monitor] [6/9] 安装 Prometheus（缓存优先）..."
 pm_tar="$(cache_of prometheus)"
 mkdir -p /etc/prometheus /var/lib/prometheus
 if from_cache "${pm_tar}" "${STAGE_DIR}/${pm_tar}"; then
+    rm -f /usr/local/bin/prometheus /usr/local/bin/promtool   # 已拿到可装包，方移除旧物（先取后拆）
     tar xf "${STAGE_DIR}/${pm_tar}" -C "${STAGE_DIR}"
     cp -f "${STAGE_DIR}/${pm_tar%.tar.gz}/prometheus" /usr/local/bin/
     cp -f "${STAGE_DIR}/${pm_tar%.tar.gz}/promtool" /usr/local/bin/

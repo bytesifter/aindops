@@ -11,8 +11,9 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
-RFILE="${ROOT}/skills/and-machine-manage/scripts/provision/configure-k8s.sh"
-BASELINE="${ROOT}/skills/and-machine-manage/scripts/lib/baseline.env"
+SKILL="$(cd "${HERE}/.." && pwd)"
+RFILE="${SKILL}/scripts/provision/configure-k8s.sh"
+BASELINE="${SKILL}/scripts/lib/baseline.env"
 SCRIPT="${AM_K8S_SCRIPT:-${RFILE}}"
 R="192.168.56.101:5000"
 fail=0

@@ -13,7 +13,8 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
-. "${ROOT}/skills/and-machine-manage/scripts/lib/floor.lib.sh"
+SKILL="$(cd "${HERE}/.." && pwd)"
+. "${SKILL}/scripts/lib/floor.lib.sh"
 FL_PROTECTED=("/var/lib/buildkit" "/var/lib/containerd" "/var/log/journal")
 FL_RETIRE_ONLY=("/root/.andops/repos/")
 export AM_MACHINE="101"
