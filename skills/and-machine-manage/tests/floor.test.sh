@@ -34,6 +34,7 @@ t "未归类 -> 保守拒绝" "DENY|G1|未归类（保守拒绝，[禁止]臆断
 t "应用域(pod 日志) -> 拒" "DENY|G1|应用域对象（归入口），机器域禁触碰" "$( fl_guard fs rm /var/log/pods/foo )"
 t "分支域(fs) -> 拒" "DENY|G1|分支域对象（有主/非 orphan 或非 git 机制）" "$( fl_guard fs rm /root/.andops/worktrees/p/br )"
 t "base clone 无 decommission -> 拒" "DENY|G1|仅退役清路径（缺 decommission 意图）：/root/.andops/repos/a.git" "$( fl_guard fs rm /root/.andops/repos/a.git )"
+t "一次性域(tmp) -> 机器域（放行至确认）" "NEED_CONFIRM|G4|破坏性动作待确认" "$( AM_YES=0 fl_guard fs rm /root/.andops/tmp/myagent/x )"
 
 echo "G2 可逆性"
 t "cluster reset -> 交人" "DENY|G2|不可逆动作，交人（[禁止]自动执行）" "$( fl_guard cluster reset /root/andops-reset )"

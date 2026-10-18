@@ -68,9 +68,11 @@ am_load_machine() { # $1=仓库根  $2=机器名
     # 应用宿主数据落点（孤儿回收判定用；属应用域、这里只读不写）
     LOCAL_PATH_DIR="${LOCAL_PATH_DIR:-/opt/local-path-provisioner}"
     CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
+    # 外部入口基域名（机器面键）：[禁止] 内置默认（未声明即不就绪，见 lib/addressing.lib.sh）
+    BASE_DOMAIN="${BASE_DOMAIN:-}"
     export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY
     export CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR CONTAINERD_ENDPOINT
-    export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR DNS_SERVERS
+    export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR DNS_SERVERS BASE_DOMAIN
 }
 
 # ---- 确认门禁：破坏性动作须 AM_YES=1；否则需 TTY 输入 yes ----
@@ -88,6 +90,7 @@ am_confirm() { # $1=动作描述
 am_pipe_payload() { # $1=env 前缀  < 目标侧脚本（stdin）
     am_ssh_pipe "${1:-}" < <(cat "${AM_LIB_DIR}/baseline.env"; printf '\n'; \
         cat "${AM_LIB_DIR}/netprep.lib.sh"; printf '\n'; \
+        cat "${AM_LIB_DIR}/addressing.lib.sh"; printf '\n'; \
         cat "${AM_LIB_DIR}/teardown.lib.sh"; printf '\n'; \
         cat "${AM_LIB_DIR}/floor.lib.sh"; printf '\n'; \
         cat "${AM_LIB_DIR}/floor-set.sh"; printf '\n'; cat)

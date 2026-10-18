@@ -3,6 +3,7 @@
 #   payload 取值：脚本名（空格分隔，位于本目录）或内置关键词 netprep / kubelet-autostart
 # 顺序 [必须] 由 pre 表达（偏序）；执行顺序由拓扑排序得到，[禁止] 固化为线性脚本。
 ensure-network||netprep
+ensure-addressing|ensure-network|configure-addressing
 ensure-artifacts|ensure-network|prepare-runtime prepare-k8s prepare-helm prepare-buildkit prepare-monitor
 ensure-runtime|ensure-network|configure-runtime
 ensure-k8s|ensure-runtime|configure-k8s

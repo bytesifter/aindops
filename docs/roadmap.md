@@ -103,7 +103,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **实现环节**：`norms/AGENTS-code.md` + `/opsx-apply`。
 - **验证环节**：`norms/AGENTS-test.md` + `and-feature-qualify`（报告）+ `and-feature-admit` G3 门禁 + master 三层集成验证。
 - **收口 / 看管 / 受控废弃**：`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`。
-- **部署（开发 / 测试机）**：`norms/AGENTS-deploy.md`（git 归 skill / runtime 归入口 · 分支派生 · 目录约定 · 就绪三态）。
+- **部署（开发 / 测试机）**：`norms/AGENTS-deploy.md`（git 归 skill / runtime 归入口 · 分支派生 · 工作面落点 · `ns` 归一 · 外部入口 host · 就绪三态）。
 - **项目就绪与配置自理**：`and-env-ready`（五面**只读**诊断 + 配置修复 + 整备）。
 - **机器域**：`and-machine-manage`（供给 / 修复 / 观测 / 执行；**仅 andops**）。
 - **审计 / 校验族（5）**：`and-norm-audit` / `and-implementation-audit` / `and-design-system-audit` / `and-openspec-upstream-audit` / `and-article-validate`（只读报告，不自动修）。
