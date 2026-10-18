@@ -5,7 +5,8 @@
 #               (1) 基域名缺声明 -> 守卫非零且原因含键名，且**不回落**内置默认；
 #               (2) 就绪判定只看**配置内容**；解析失败不改变就绪结论（advisory）；
 #               (3) 幂等：配置生成确定、内容一致即跳过写、conf-dir 含行只补一次；
-#               (4) 解析判定按 getent 结果与本机地址比对（getent 以函数桩替换）。
+#               (4) 解析判定按 getent 结果与本机地址比对（getent 以函数桩替换）
+#               (5) 自指一致性：地址型基域名编码的地址 [必须] 等于 HOST（失配即不就绪）。
 #             失败=0 方为通过。
 # @type:      test
 # ================================================================
@@ -85,6 +86,18 @@ rm -rf "${TMP}"
 echo "(4) 探针名与映射行"
 t "探针名形态" "${ADDR_PROBE_HOST}.m101.lo" "$(addressing_probe_name)"
 t "映射行含泛名与本机地址" "1" "$(addressing_mapping_content | grep -c "^address=/${BASE_DOMAIN}/${HOST}\$")"
+
+echo "(5) 自指一致性：地址型基域名编码的地址须等于 HOST"
+BASE_DOMAIN="192.168.56.101.nip.io"; HOST="192.168.56.101"; export BASE_DOMAIN HOST
+t "地址型基域名与 HOST 一致 -> 放行" "0" "$(rc_of addressing_require_base_domain)"
+
+BASE_DOMAIN="192.168.56.101.nip.io"; HOST="192.168.56.102"; export BASE_DOMAIN HOST
+out="$(addressing_ready 2>&1)"; rc=$?
+t "失配 -> 非零 + 原因含两值 + 不降级 advisory" "1|1|1|0" \
+    "$( printf '%s|%s|%s|%s' "${rc}" \
+        "$( printf '%s\n' "${out}" | grep -c '192\.168\.56\.101\.nip\.io' )" \
+        "$( printf '%s\n' "${out}" | grep -c '192\.168\.56\.102' )" \
+        "$( printf '%s\n' "${out}" | grep -c 'advisory' )" )"
 
 echo
 printf 'addressing.test: pass=%d fail=%d\n' "${pass}" "${fail}"
