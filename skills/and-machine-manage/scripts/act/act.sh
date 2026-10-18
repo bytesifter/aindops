@@ -116,7 +116,7 @@ printf 'DONE|%s\n' "${rc:-1}"
 PROBE
 )"
 
-out="$(am_pipe_payload "export AM_MACHINE='${machine}' AM_YES='${AM_YES:-0}' MECH='${mech}' OP='${op}' TGT='${target}' INTENT='${intent}' ARG='${arg}'" <<<"${payload}")"
+out="$(am_pipe_payload "export AM_MACHINE='${machine}' AM_YES='${AM_YES:-0}' MECH='${mech}' OP='${op}' TGT='${target}' INTENT='${intent}' ARG='${arg}' $(am_machine_env_prefix)" <<<"${payload}")"
 prc=$?
 [ "${prc}" -eq 0 ] || am_die "目标机执行失败（rc=${prc}）"
 

@@ -12,17 +12,18 @@ set -euo pipefail
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
 IMAGE_REPOSITORY="${REGISTRY}"
-K8S_VERSION="${K8S_VERSION:-v1.37.0}"
-CALICO_VERSION="${CALICO_VERSION:-v3.32.2}"
-INGRESS_CONTROLLER_TAG="${INGRESS_CONTROLLER_TAG:-v1.15.1}"
-INGRESS_WEBHOOK_TAG="${INGRESS_WEBHOOK_TAG:-v1.6.9}"
-LPP_VERSION="${LPP_VERSION:-v0.0.37}"
-K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:-m.daocloud.io/registry.k8s.io}"
-POD_SUBNET="${POD_SUBNET:-192.168.57.0/24}"
-SERVICE_CIDR="${SERVICE_CIDR:-192.168.58.0/24}"
-CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:-unix:///run/containerd/containerd.sock}"
+K8S_VERSION="${K8S_VERSION:?缺 K8S_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.k8s（由调用方注入）}"
+CALICO_VERSION="${CALICO_VERSION:?缺 CALICO_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.calico（由调用方注入）}"
+INGRESS_CONTROLLER_TAG="${INGRESS_CONTROLLER_TAG:?缺 INGRESS_CONTROLLER_TAG：见 norms/agents-defaults.yaml 的 machine.versions.ingress_controller（由调用方注入）}"
+INGRESS_WEBHOOK_TAG="${INGRESS_WEBHOOK_TAG:?缺 INGRESS_WEBHOOK_TAG：见 norms/agents-defaults.yaml 的 machine.versions.ingress_webhook（由调用方注入）}"
+LPP_VERSION="${LPP_VERSION:?缺 LPP_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.local_path_provisioner（由调用方注入）}"
+K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:?缺 K8S_IMAGE_MIRROR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+POD_SUBNET="${POD_SUBNET:?缺 POD_SUBNET：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+SERVICE_CIDR="${SERVICE_CIDR:?缺 SERVICE_CIDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+STORAGE_CLASS="${STORAGE_CLASS:?缺 STORAGE_CLASS：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 STAGE_DIR="/root/andops-k8s"
-[ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
+[ "${PROXY_ENABLE:?缺 PROXY_ENABLE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ] || PROXY=""
 
 case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
 [ "$(id -u)" -eq 0 ] || die "需要 root 权限"
@@ -138,11 +139,11 @@ kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --ti
 from_cache "manifests/local-path-storage.yaml" "${STAGE_DIR}/local-path-storage.yaml"
 sed -i "s|docker.io/rancher/local-path-provisioner:${LPP_VERSION}|${IMAGE_REPOSITORY}/rancher/local-path-provisioner:${LPP_VERSION}|g" "${STAGE_DIR}/local-path-storage.yaml"
 kubectl apply -f "${STAGE_DIR}/local-path-storage.yaml"
-kubectl annotate storageclass local-path storageclass.kubernetes.io/is-default-class=true --overwrite >/dev/null
+kubectl annotate storageclass "${STORAGE_CLASS}" storageclass.kubernetes.io/is-default-class=true --overwrite >/dev/null
 
 # ---- 验证 ----
 kubectl get nodes 2>/dev/null | grep -q Ready || die "节点未 Ready"
-kubectl get sc 2>/dev/null | grep -q local-path || die "local-path StorageClass 缺失"
+kubectl get sc 2>/dev/null | grep -q "${STORAGE_CLASS}" || die "${STORAGE_CLASS} StorageClass 缺失"
 # 供给卫生：清理本段暂存（用完即弃；对齐 configure-buildkit / configure-helm / configure-runtime）
 rm -rf "${STAGE_DIR}"
-log "[configure-k8s] 完成（节点 Ready / 默认 StorageClass local-path）"
+log "[configure-k8s] 完成（节点 Ready / 默认 StorageClass ${STORAGE_CLASS}）"

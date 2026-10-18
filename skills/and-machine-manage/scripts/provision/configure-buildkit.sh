@@ -8,12 +8,12 @@
 # ================================================================
 set -euo pipefail
 
-BUILDKIT_VERSION="${BUILDKIT_VERSION:-v0.20.0}"
-BUILDKITD_ADDR="${BUILDKITD_ADDR:-unix:///run/buildkit/buildkitd.sock}"
-DNS_FALLBACK="${DNS_FALLBACK:-223.5.5.5 119.29.29.29}"
-DNS_PROBE_DOMAIN="${DNS_PROBE_DOMAIN:-mirrors.aliyun.com}"
+BUILDKIT_VERSION="${BUILDKIT_VERSION:?缺 BUILDKIT_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.buildkit（由调用方注入）}"
+BUILDKITD_ADDR="${BUILDKITD_ADDR:?缺 BUILDKITD_ADDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+DNS_FALLBACK="${DNS_FALLBACK:?缺 DNS_FALLBACK：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+DNS_PROBE_DOMAIN="${DNS_PROBE_DOMAIN:?缺 DNS_PROBE_DOMAIN：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 REGISTRY="${REGISTRY:-}"
-[ "${PROXY_ENABLE:-off}" = "on" ] || PROXY=""
+[ "${PROXY_ENABLE:?缺 PROXY_ENABLE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ] || PROXY=""
 case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
 [ "$(id -u)" -eq 0 ] || die "需要 root 权限"
 [ -n "${REGISTRY}" ] || die "未设置 REGISTRY（构建期镜像本地化需要机器镜像源）"
@@ -70,15 +70,15 @@ WantedBy=multi-user.target
 EOF
 
 # GC 策略（自管理）：写默认配置。rootful buildkitd 默认读 /etc/buildkit/buildkitd.toml。
-# 上限 + 保留龄期（机器声明面可覆盖；默认 10GB / 336h=14天）。
+# 上限 + 保留龄期（机器声明面可覆盖；缺省值见 norms/agents-defaults.yaml 的 machine 段）。
 # [禁止] 直删 /var/lib/buildkit（daemon 独占 + 引用一致）；回收经组件 GC（buildctl prune）。
 mkdir -p /etc/buildkit
 cat > /etc/buildkit/buildkitd.toml <<EOF
 # 由 and-machine-manage 写入：构建缓存自管理 GC 策略
 [[worker.oci.gcpolicy]]
-  maxUsedSpace = "${BUILDKIT_MAX_USED_SPACE:-10GB}"
-  keepDuration = "${BUILDKIT_KEEP_DURATION:-336h}"
-  reservedSpace = "${BUILDKIT_RESERVED_SPACE:-512MB}"
+  maxUsedSpace = "${BUILDKIT_MAX_USED_SPACE:?缺 BUILDKIT_MAX_USED_SPACE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+  keepDuration = "${BUILDKIT_KEEP_DURATION:?缺 BUILDKIT_KEEP_DURATION：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+  reservedSpace = "${BUILDKIT_RESERVED_SPACE:?缺 BUILDKIT_RESERVED_SPACE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 # 构建期镜像本地化：自建 registry 为 plain HTTP；buildkit 不读 containerd 的 certs.d
 # （无 configPath），必须在此自行重申，否则构建期 FROM <REGISTRY>/… 会按 HTTPS 解析失败

@@ -30,6 +30,10 @@
 - [必须] **面向人的服务面开关**在声明面声明：`MONITOR`（监控栈）与 `REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI）；缺省 `on` / `5001`，off = 该面**整体 no-op 且不播报地址**。对外可达端点 [必须] 满足 §四.7 四闭合。
 - [必须] 机器**外部入口寻址**在声明面声明：`BASE_DOMAIN`（基域名）；其**应用**（`*.<基域名>` → 本机地址）的唯一权威见 §四.10。缺声明即**不就绪**，[禁止] 回落项目声明面（`deploy/envs/`）或内置默认。
 - [必须] **声明面是护栏锚**：`lib/baseline.env`（机器基线）与 `AGENTS-deploy.md` §五（目录约定）是护栏判定的输入，[必须] 准确（schema 齐、禁项目派生项）。
+- [必须] **键集与默认值落点**：本面装**覆盖**；**缺省值**的唯一点是 `./norms/agents-defaults.yaml` 的 **`machine` 段**（按五节组织：`images` / `versions` / `dirs` / `net` / `thresholds`，对应 design D7 的 A–D 四类：画像 / 版本与镜像引用 / 出网解析与加速源 / 阈值与策略；完整键集以该段为准）。调用方（AI）[必须] 读该段并**经 env 注入**。
+- [禁止] **脚本自带字面默认**：供给脚本（`scripts/provision/*`）与守卫（`scripts/lib/floor*.sh`）[禁止] 为机器域键提供兜底字面值——缺失即报错（`${X:?…}`）或**不归类**（守卫 fail-safe，见 §五）。值来源唯一在 `agents-defaults.yaml` 的 `machine` 段。
+- [必须] **分发契约（两条转发链）**：机器域值经 `am_machine_env_prefix`（守卫 / act / observe 的 payload）与 `provision.sh` 的 `AM_EXPORT`（供给）到达目标机；[禁止] 只补其一。
+- [必须] **画像键归本面**：含 `SSH_USER` / `ARCH` / `REGISTRY_PORT` / `REGISTRY_UI_PORT` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `LOCAL_PATH_DIR` / `ANDOPS_HOME` / `CONTAINERD_ENDPOINT` / `BUILDKITD_ADDR` / `DEPLOY_KEY_PATH` / `MONITOR` / `MONITOR_NS` / `GRAFANA_DATASOURCE_URL` / `GRAFANA_DASHBOARDS_DIR` / `PROXY_ENABLE` / `POD_SUBNET` / `SERVICE_CIDR` / **`STORAGE_CLASS`**。
 
 ## 四、能力面
 

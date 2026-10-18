@@ -32,7 +32,7 @@ AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="check"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION
-export CLOCK_OFFSET_THRESHOLD="${CLOCK_OFFSET_THRESHOLD:-1}"
+export CLOCK_OFFSET_THRESHOLD="${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
 
@@ -59,10 +59,10 @@ fi
 if command -v chronyc >/dev/null 2>&1; then
     off="$(chronyc tracking 2>/dev/null | awk -F': ' '/System time/{gsub(/[^0-9.-]/,"",$2); print $2}')"
     if [ -n "${off}" ]; then
-        if awk "BEGIN{exit !( ${off#-} <= ${CLOCK_OFFSET_THRESHOLD:-1} )}" 2>/dev/null; then
+        if awk "BEGIN{exit !( ${off#-} <= ${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）} )}" 2>/dev/null; then
             p "时钟偏移" PASS "${off}s"
         else
-            p "时钟偏移" FAIL "${off}s（阈值 ${CLOCK_OFFSET_THRESHOLD:-1}s）"
+            p "时钟偏移" FAIL "${off}s（阈值 ${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}s）"
         fi
     else
         p "时钟偏移" FAIL "chronyc 无输出"
@@ -98,7 +98,7 @@ fi
 # ---- 集群就绪判定（吸收原 configure-k8s-verify 的判定项，改为只读）----
 if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
     kubectl get ingressclass nginx >/dev/null 2>&1 && p "ingressclass" PASS "nginx 就绪" || p "ingressclass" FAIL "缺 nginx IngressClass"
-    kubectl get storageclass local-path >/dev/null 2>&1 && p "storageclass" PASS "local-path 就绪" || p "storageclass" FAIL "缺 local-path StorageClass"
+    kubectl get storageclass "${STORAGE_CLASS}" >/dev/null 2>&1 && p "storageclass" PASS "${STORAGE_CLASS} 就绪" || p "storageclass" FAIL "缺 ${STORAGE_CLASS} StorageClass"
     cat="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/_catalog" 2>/dev/null)"
     missimg=""
     for key in whoami busybox; do
@@ -113,7 +113,7 @@ fi
 command -v helm >/dev/null 2>&1 && p "helm" PASS "$(helm version --short 2>/dev/null)" || p "helm" FAIL "缺失"
 systemctl is-active --quiet buildkitd 2>/dev/null && p "buildkit" PASS "运行中" || p "buildkit" FAIL "未运行"
 # ---- 监控层 ----
-if [ "${MONITOR:-on}" = "on" ]; then
+if [ "${MONITOR:?缺 MONITOR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ]; then
     for s in prometheus node_exporter grafana-server; do
         systemctl is-active --quiet "${s}" 2>/dev/null && p "监控:${s}" PASS "运行中" || p "监控:${s}" FAIL "未运行"
     done
@@ -133,7 +133,7 @@ PROBE
 )"
 
 probe_input="$(cat "${SCRIPT_DIR}/../lib/addressing.lib.sh"; printf '\n'; printf '%s\n' "${probe}")"
-probe_out="$(am_ssh_pipe "export CLOCK_OFFSET_THRESHOLD='${CLOCK_OFFSET_THRESHOLD}' MONITOR='${MONITOR:-on}' REGISTRY_UI='${REGISTRY_UI:-on}' REGISTRY_UI_PORT='${REGISTRY_UI_PORT:-5001}' HOST='${HOST}' BASE_DOMAIN='${BASE_DOMAIN:-}'" <<<"${probe_input}")"
+probe_out="$(am_ssh_pipe "export $(am_machine_env_prefix) HOST='${HOST}'" <<<"${probe_input}")"
 probe_rc=$?
 if [ "${probe_rc}" -ne 0 ]; then
     am_record "目标机探测" FAIL "探测执行失败（rc=${probe_rc}；检查 ssh 前缀/连接）"

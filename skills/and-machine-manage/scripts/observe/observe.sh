@@ -43,7 +43,7 @@ set -uo pipefail
 fl_build_protected_set
 emit() { printf '%s|%s|%s|%s|%s|%s|%s|%s\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8"; }
 szof() { du -sh "$1" 2>/dev/null | awk '{print $1}'; }
-DIR="${ANDOPS_HOME:-/root/.andops}"
+DIR="${ANDOPS_HOME:?缺 ANDOPS_HOME：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 # 1) 组件独占数据（保护集合；机器自证）——机器域
 for d in "${FL_PROTECTED[@]:-}"; do
@@ -57,7 +57,7 @@ for d in /root/andops-* /root/*-prep; do
     emit machine intermediate "$d" "$(szof "$d")" 机器 fs yes "机器自建暂存/prep(用完即弃)"
 done
 # 3) 制品缓存（二进制）+ 构建缓存（组件 GC）
-if [ -d "${CACHE_DIR:-/var/cache/andops-prep}" ]; then
+if [ -d "${CACHE_DIR:?缺 CACHE_DIR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" ]; then
     emit machine cache "${CACHE_DIR}" "$(szof "${CACHE_DIR}")" 机器 fs yes "二进制制品缓存"
 fi
 if command -v buildctl >/dev/null 2>&1; then
@@ -130,7 +130,7 @@ done
 PROBE
 )"
 
-out="$(am_pipe_payload "export CACHE_DIR='${CACHE_DIR}' LOCAL_PATH_DIR='${LOCAL_PATH_DIR}' REGISTRY_DATA_DIR='${REGISTRY_DATA_DIR}' ANDOPS_HOME='${ANDOPS_HOME:-/root/.andops}'" <<<"${probe}")"
+out="$(am_pipe_payload "export $(am_machine_env_prefix)" <<<"${probe}")"
 rc=$?
 [ "${rc}" -eq 0 ] || am_die "目标机观测失败（rc=${rc}）"
 

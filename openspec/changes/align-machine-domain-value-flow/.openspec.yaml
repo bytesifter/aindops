@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-10-17
+goal: 机器域的值从声明到消费一致：可迭代默认值集中到
+  norms/agents-defaults.yaml.machine；机器面覆盖必达目标机（守卫与覆盖同源）；StorageClass 归机器面；floor
+  机制闭集不混入默认值

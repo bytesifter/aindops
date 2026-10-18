@@ -11,9 +11,9 @@ set -euo pipefail
 
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
-ARCH="${ARCH:-amd64}"
+ARCH="${ARCH:?缺 ARCH：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 IMAGE_REPOSITORY="${REGISTRY}"
-K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:-m.daocloud.io/registry.k8s.io}"
+K8S_IMAGE_MIRROR="${K8S_IMAGE_MIRROR:?缺 K8S_IMAGE_MIRROR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 command -v curl >/dev/null || die "缺少 curl"
 command -v tar  >/dev/null || die "缺少 tar"
