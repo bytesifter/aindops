@@ -65,6 +65,31 @@
 - **不适用**：本仓 `.opencode/andops.yaml` 声明 `env: skip`，且无 `deploy/deploy.sh` 标准入口 → 无环境层对象（不部署、不跑系统内 / 端到端）。
 - 后果：本 change 的机器侧供给（`configure-addressing`）**未经真实目标机执行验证**；其可验证部分已由离线单测覆盖（配置生成 / 幂等判据 / 就绪判据），**真实执行**需在具备目标机的环境按 `and-machine-manage` 供给流程人工触发（登记为承接，见下）。
 
+## 关键风险
+
+- **真机未执行**：机器侧供给（`configure-addressing`：dnsmasq 安装 / 绑定 / `systemd-resolved` 本域路由）**未在目标机实测**；若目标 systemd 版本的全局 `Domains=` 路由不生效，回退为 per-link（`resolvectl domain <dev> ~<基域名>`）——回退前 [必须] 让 `check` 的「外部入口泛解析」项变红，[禁止] 静默跳过。
+- **环境层不适用**：本仓 `env: skip`、无标准入口 → 系统内 / 端到端无对象（见 `integration-report.md` / `e2e-report.md`，均记「未执行」）。
+
+## 本轮准出复核（and-feature-qualify · 2026-10-18）
+
+- 入口门禁：`worktree_ops_gate.py` → `allowed: true`（非 master 的会话 worktree）。
+- 完成度前置门禁：`worktree_merge_check.py --completeness-only` → `complete`（20/20）。
+- 同步主干：`git merge master` → Already up to date（无冲突 → 冲突解决「不适用」）。
+- 环境层适用性：`.opencode/andops.yaml` 声明 `env: "skip"` → 记「**不适用（已声明 skip）**」，不部署、不跑环境层测试。
+- 本轮单元层复跑（本地）：
+
+| 脚本 | 本轮结果 |
+|------|----------|
+| `addressing.test.sh` | pass=27 fail=0 |
+| `floor.test.sh` | pass=14 fail=0 |
+| `provision-dag.test.sh` | PASS（10 能力） |
+| `invariants.test.sh` | pass=11 fail=0 |
+| `image-name-align.test.sh` | PASS |
+| `check_norms.py .` | exit 0（findings 0 / warnings 0） |
+| `check_declaration_keys.py` | exit 0（0 处缺失） |
+| `check_skill_copy_sync.py` | exit 0（0 处不一致） |
+| `check_ns_normalization.py` | exit 0（55 分支 × 2 前缀，0 处不符） |
+
 ## 承接与未决
 
 1. **机器侧真机执行**：`provision` 下 `ensure-addressing`（dnsmasq 安装 / 绑定 / systemd-resolved 本域路由）未在目标机实测；若全局 `Domains=` 路由在目标 systemd 版本上不生效，回退路径为 per-link（`resolvectl domain <dev> ~<基域名>`）——回退前 [必须] 先让 `check` 的「外部入口泛解析」项变红，[禁止] 静默跳过。
