@@ -1,0 +1,81 @@
+---
+name: and-env-tidy
+version: 0.10.0
+description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-feature-qualify）→ 清理审计 + 兜底（已合并 + 干净）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 and-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 and-feature-admit，基础镜像预热归 and-feature-qualify / and-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-feature-qualify）、feature→master 合并 / 归档（走 and-feature-admit）、基础镜像预热（走 and-feature-qualify / and-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
+metadata:
+  requires:
+    bins: [git, python, opencode, openspec]
+---
+
+# and-env-tidy 环境收敛（执行入口=master · 游离态固化 · 双信号驱动）
+
+本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计 + 兜底 → 会话闲置回收），最后向同一报告补落结果节。
+
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计）。
+
+**标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
+**共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
+
+## 目标（终态，AI 判定）
+
+环境收敛为——**无常驻的「可回收」对象**（游离工作 / 终端态本地工作树 / 闲置会话）；已固化的工作都入 git；产出治理报告。
+
+## 执行入口
+
+**master worktree**。
+
+## 入参
+
+| 参数 | 含义 | 默认 |
+|------|------|------|
+| `profile` | 操作档：`apply` / `report-only` | `apply` |
+| `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2（见下） |
+| `recycle_scope` | 回收范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/governance-standards.md` |
+
+- 当前机器取机器层 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
+- `idle_days` 解析链：**本次输入 > `.opencode/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。项目未声明该键 → 用兜底并提示「未声明」。
+- `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
+
+## 安全红线（永久 · 不随档位放宽）
+
+- 执行入口为 **master worktree**；[禁止] 合并、归档、M 链收口（归 `and-feature-admit`）。
+- 只固化**其他 / 无会话**的游离态；[禁止] 对 feature 态固化（归 `and-feature-qualify`）；当前会话游离态归 `and-feature-qualify`。
+- 会话删除不可逆：回收前 [必须] 保证其代码工作已入 git（纯会话回收豁免）。
+- [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停。
+- 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle` / 可选 `prune`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 / registry 执行变更；[禁止] skill 操作目标机**非 git 文件 / 容器**。**应用制品清理 [必须] 经入口且以治理报告人工确认为前提**；本 skill **不承担预热**。
+
+（共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。）
+
+## 需要做的事（义务）
+
+- **[门禁]** 执行入口 = master worktree。
+- **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
+- **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
+- **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**是否真删（判据：**OpenCode 记录已消失**——`GET /api/worktree` 不再含该目录）；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --branch <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（本地工作树经 **`DELETE /api/worktree`**、目标机工作树经 ssh git `worktree remove`、ns/镜像 tag 经入口 `recycle`，均幂等）。
+- **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（OpenCode 记录在、git 无）——空且非活跃 / 当前会话落点 → 记可处置并给受控一次性指引；被引用 / 非空 → 保留标注（见 `references/governance-standards.md` §四）。
+- **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
+- **[义务]** **应用制品 / 缓存占用分析**：合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节；人工从报告确认后 [必须] 经**入口 `prune`** 清理（入口未暴露 → 记原因；[禁止] 直连集群 / registry 改）；本 skill **不承担预热**。
+- **[义务]** 结果节补落同一报告。
+- **[义务]** 运行末以**显式路径**提交并推送本轮治理报告（见 `references/governance-standards.md` §八）。
+
+## 停止（目标塌）
+
+非 master（门禁）→ 停；单对象 git 拒绝 → 该对象停、继续其他对象；标准未覆盖某对象 → 停、不臆断；调用者显式中断。其余记账 + 继续。
+
+## 标准驱动
+
+- 双信号模型、游离态固化、清理审计与兜底、回收、change 分支门控、报告要求 [必须] 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
+- 双信号模型机制（会话活跃计算、处置分类）指针引用 `../_shared/references/classify-contract.md`。
+
+## 反触发
+
+- feature 侧准出、feature 态固化、**当前会话游离态固化** → `and-feature-qualify`，不在本 skill 范围。
+- feature→master 合并 / master 收口提交 / 变更归档 → `and-feature-admit`，不在本 skill 范围。
+- 本地工作树创建（`git worktree add`）→ opencode 内置，不处理。
+- 普通 git 操作（改文件、rebase 等）不涉及环境收敛 → 不触发本 skill。
+- 非当前项目（其他 projectID）的对象 → 不处理。
+
+## 与共享模块的协作边界
+
+- 盘点 / 门禁 / 处置判定全部经 `../_shared/` 模块执行（只读判定），本 skill 负责编排、项目总览与写操作执行。
+- 契约文档：`../_shared/references/`（inventory / gate / classify-contract）。

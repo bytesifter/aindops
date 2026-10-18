@@ -36,7 +36,7 @@
 
 ## 五、执行环境声明
 
-需要 POSIX shell 的 skill [必须] 读**执行环境声明** `.opencode/exec-env.local.env` 的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-readiness`（配置层），[禁止] 各 skill 自行按名探测。
+需要 POSIX shell 的 skill [必须] 读**执行环境声明** `.opencode/exec-env.local.env` 的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-env-ready`（配置层），[禁止] 各 skill 自行按名探测。
 
 **最后更新**：2026-10-11
 **版本**：1.2

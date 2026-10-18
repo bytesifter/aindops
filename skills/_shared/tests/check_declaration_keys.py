@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 DECL = ROOT / ".opencode" / "andops.yaml"
-REQUIRED = ["skills.and-tidy.idle_days"]
+REQUIRED = ["skills.and-env-tidy.idle_days"]
 
 
 def has_key(text, dotted):

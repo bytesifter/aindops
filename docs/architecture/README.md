@@ -50,22 +50,22 @@ flowchart TD
 | 家族 | 成员 | 一句辨识 | 权威源 |
 |------|------|----------|--------|
 | 机械层（非 skill） | `and` CLI | `and init` / `and update`：装配 + 退役清理 + 刷指针 | `cli/README.md` |
-| 就绪 · 机器 | `and-readiness` | 项目配置五面**只读**诊断 + 智能修复 + 整备 | `skills/and-readiness/SKILL.md` |
-| | `and-machine` | 机器域供给 / 修复 / 观测 / 执行（**仅 andops**） | `skills/and-machine/SKILL.md` |
-| 环路执行 | `and-qualify` | feature 侧准出（固化 → 测试 → 证据 → 推送） | `skills/and-qualify/SKILL.md` |
-| | `and-admit` | master 侧准入（合并门禁 → 合并 → 归档 → 集成验证） | `skills/and-admit/SKILL.md` |
-| | `and-tidy` | 环境看管（游离态固化 / 会话回收 / 制品分析） | `skills/and-tidy/SKILL.md` |
-| | `and-discard` | 受控废弃（未合并迭代对象的删除） | `skills/and-discard/SKILL.md` |
-| | `and-release` | **占位 · 未实现** | `skills/and-release/SKILL.md` |
+| 就绪 · 机器 | `and-env-ready` | 项目配置五面**只读**诊断 + 智能修复 + 整备 | `skills/and-env-ready/SKILL.md` |
+| | `and-machine-manage` | 机器域供给 / 修复 / 观测 / 执行（**仅 andops**） | `skills/and-machine-manage/SKILL.md` |
+| 环路执行 | `and-feature-qualify` | feature 侧准出（固化 → 测试 → 证据 → 推送） | `skills/and-feature-qualify/SKILL.md` |
+| | `and-feature-admit` | master 侧准入（合并门禁 → 合并 → 归档 → 集成验证） | `skills/and-feature-admit/SKILL.md` |
+| | `and-env-tidy` | 环境看管（游离态固化 / 会话回收 / 制品分析） | `skills/and-env-tidy/SKILL.md` |
+| | `and-feature-discard` | 受控废弃（未合并迭代对象的删除） | `skills/and-feature-discard/SKILL.md` |
+| | `and-version-release` | **占位 · 未实现** | `skills/and-version-release/SKILL.md` |
 | 审计校验 | `and-norm-audit` | 规范体系八维自审计（只读） | `skills/and-norm-audit/SKILL.md` |
 | | `and-implementation-audit` | 实现 vs 设计自洽（只读） | `skills/and-implementation-audit/SKILL.md` |
 | | `and-design-system-audit` | 设计文档体系合理性（只读） | `skills/and-design-system-audit/SKILL.md` |
 | | `and-openspec-upstream-audit` | change 上游引用完整性（只读） | `skills/and-openspec-upstream-audit/SKILL.md` |
-| | `and-validate-article` | 技术文章校验（只读） | `skills/and-validate-article/SKILL.md` |
+| | `and-article-validate` | 技术文章校验（只读） | `skills/and-article-validate/SKILL.md` |
 
 - **运行者视角**（怎么用 / 何时用 / 交接什么）：`docs/ops-skills-manual.md`；**编写者视角**：`norms/AGENTS-skill.md`。
 - 另有 OpenSpec 自带的 `opsx-*` 命令与 `openspec-*` skill（vendored，非 AndOps 作者维护）。
-- 每个 skill 的行为契约见 `openspec/specs/<skill>/`；`and-release` 无 spec（占位）。
+- 每个 skill 的行为契约见 `openspec/specs/<skill>/`；`and-version-release` 无 spec（占位）。
 
 ## 4. 三条时间线
 
@@ -73,14 +73,14 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  A["A 机器初始化<br/>and-machine<br/>裸机 → 运行时 + registry UI + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-readiness<br/>目标项目 → .opencode 装配 + 就绪"]
+  A["A 机器初始化<br/>and-machine-manage<br/>裸机 → 运行时 + registry UI + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-env-ready<br/>目标项目 → .opencode 装配 + 就绪"]
   B --> C["C 目标机代码供给<br/>norms/AGENTS-deploy.md<br/>git 派生 worktree + 标准入口部署"]
 ```
 
 | 线 | 从 | 到 | 归属（权威源） |
 |----|----|----|----------------|
-| A 机器初始化 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine` |
-| B 项目接入 | 目标项目（空 `.opencode`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-readiness` |
+| A 机器初始化 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-manage` |
+| B 项目接入 | 目标项目（空 `.opencode`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-ready` |
 | C 目标机代码供给 | 已接入项目 + 已就绪机器 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `norms/AGENTS-deploy.md`） |
 
 - 三条线**单向依赖**：C 依赖 B 依赖 A；A 未就绪则 B 无法验证环境、C 无法部署。
@@ -114,9 +114,9 @@ flowchart LR
 
 | 产物 | 落点 | 产者 |
 |------|------|------|
-| 测试报告（单元 / 系统内 / 端到端） | `dev-notes/test-reports/<feature>/`（`unit-report.md` · `integration-report.md` · `e2e-report.md`） | `and-qualify` |
-| 集成收口报告 | `dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-admit` |
-| 环境治理报告 | `dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-tidy` |
+| 测试报告（单元 / 系统内 / 端到端） | `dev-notes/test-reports/<feature>/`（`unit-report.md` · `integration-report.md` · `e2e-report.md`） | `and-feature-qualify` |
+| 集成收口报告 | `dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-feature-admit` |
+| 环境治理报告 | `dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-env-tidy` |
 | 测试计划 | `dev-notes/test-plans/` | 需求 / 方案环节（待建） |
 | 迭代需求 / 方案 | `dev-notes/requirements/` · `dev-notes/proposals/`（**零填充**） | 需求 / 方案环节（待建） |
 | 迭代分析 | `dev-notes/analysis/` | 团队 |
@@ -150,6 +150,6 @@ flowchart LR
 | 安装器 | `cli/README.md` |
 | 行为契约 | `openspec/specs/` |
 
-**最后更新**：2026-10-17
-**版本**：1.2
+**最后更新**：2026-10-18
+**版本**：1.3
 **相关文件**：../roadmap.md（愿景 / 未完成清单）、../norms/AGENTS-docs.md §1.2（架构文档枚举）、../norms/AGENTS-project.md §6.3（细化链）

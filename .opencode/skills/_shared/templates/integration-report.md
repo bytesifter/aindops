@@ -1,6 +1,6 @@
-# 集成收口报告模板（and-admit）
+# 集成收口报告模板（and-feature-admit）
 
-本模板是**集成收口报告结构的唯一权威**（`and-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
+本模板是**集成收口报告结构的唯一权威**（`and-feature-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
 
 **双面结构**：报告分**人读层**（要点 + 各动作小节——可自由重排）+ **契约层**（各动作小节内的固定列语义）。人读层可重排，固定列语义 [禁止] 随意改动。
 
@@ -85,6 +85,6 @@
 
 ## 版本记录
 
-- 2026-10-04：初版（从 `and-tidy` 的合并/归档/M 链报告小节拆出）
+- 2026-10-04：初版（从 `and-env-tidy` 的合并/归档/M 链报告小节拆出）
 - 2026-10-06：迁入 `_shared/templates/`（报告结构唯一权威），补「master 集成验证结果」小节
 - 2026-10-09：双面重构（结论先行「要点」节；worktree 短把手 `M` + 图例）

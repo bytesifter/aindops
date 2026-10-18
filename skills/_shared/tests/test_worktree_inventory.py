@@ -73,3 +73,82 @@ def test_correlation_name_match_wins(monkeypatch):
     inv = worktree_inventory.build_inventory("proj", "D:/repo")
     mapping = {c["change"]: c["branch"] for c in inv["correlations"]["change_to_branch"]}
     assert mapping == {"foo": "feature/foo"}
+
+
+def _stub_fetchers(monkeypatch, worktrees_api, git_worktrees):
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory, "fetch_sessions", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: worktrees_api)
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda *a, **k: git_worktrees)
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "probe_worktree_state",
+                        lambda *a, **k: {"dirty": False, "in_merge": False})
+    monkeypatch.setattr(worktree_inventory, "merged_into_master", lambda *a, **k: False)
+
+
+def test_orphan_records_detects_records_without_git_worktree(monkeypatch):
+    """记录在、git 无 -> 进入 orphan_records；git 已覆盖的记录不进入。"""
+    _stub_fetchers(
+        monkeypatch,
+        worktrees_api=[{"directory": "D:/repo/main", "strategy": "git"},
+                       {"directory": "D:/wt/orphan", "strategy": "git"}],
+        git_worktrees=[{"directory": "D:/repo/main", "branch": "master"}],
+    )
+    inv = worktree_inventory.build_inventory("proj", "D:/repo")
+    assert inv["orphan_records"] == [{"directory": "D:/wt/orphan", "strategy": "git"}]
+
+
+def test_orphan_records_empty_when_all_covered(monkeypatch):
+    """全部记录都有 git worktree -> orphan_records 为空。"""
+    _stub_fetchers(
+        monkeypatch,
+        worktrees_api=[{"directory": "D:/repo/main", "strategy": "git"}],
+        git_worktrees=[{"directory": "D:/repo/main", "branch": "master"}],
+    )
+    inv = worktree_inventory.build_inventory("proj", "D:/repo")
+    assert inv["orphan_records"] == []
+
+
+def test_build_inventory_empty_project_skips_opencode_side(monkeypatch):
+    """projectID 未解析（空）-> 跳过 OpenCode 侧对象并记来源，不外呼。"""
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda *a, **k: [])
+
+    def boom(*a, **k):
+        raise AssertionError("projectID 未解析时不应调用 OpenCode 侧接口")
+
+    monkeypatch.setattr(worktree_inventory, "fetch_sessions", boom)
+    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", boom)
+
+    inv = worktree_inventory.build_inventory("", "D:/repo", project_source="not-found")
+    assert inv["projectID"] == ""
+    assert inv["project_id_source"] == "not-found"
+    assert inv["session_source"] == "skipped:projectID-unresolved"
+    assert inv["worktrees_api"] == []
+
+
+def test_is_full_project_id():
+    """40 位十六进制为完整 id；目录名前缀不是。"""
+    assert worktree_inventory.is_full_project_id("3381949a6a784e6d7ad92b28025c45963eec03d0")
+    assert not worktree_inventory.is_full_project_id("338194")
+    assert not worktree_inventory.is_full_project_id("")
+
+
+def test_resolve_project_id_matches_canonical(monkeypatch):
+    """按 master_dir 的 canonical 匹配出完整 id（归一化反斜杠）。"""
+    full = "a" * 40
+    monkeypatch.setattr(worktree_inventory, "opencode_api",
+                        lambda method, path, bin="opencode": (True, [
+                            {"id": "b" * 40, "canonical": "D:\\other"},
+                            {"id": full, "canonical": "D:\\repo"},
+                        ]))
+    pid, source = worktree_inventory.resolve_project_id("D:/repo")
+    assert pid == full and source == "resolved"
+
+
+def test_resolve_project_id_not_found(monkeypatch):
+    """无 canonical 匹配 -> 空 id + not-found。"""
+    monkeypatch.setattr(worktree_inventory, "opencode_api", lambda *a, **k: (True, []))
+    pid, source = worktree_inventory.resolve_project_id("D:/repo")
+    assert pid == "" and source == "not-found"

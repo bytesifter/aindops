@@ -108,7 +108,7 @@ def test_non_pending_objects_have_reasons_field():
 
 
 def test_detached_current_session_marked():
-    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-qualify）。"""
+    """当前会话所在的游离态 -> is_current_session=true（R7：归 and-feature-qualify）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo/wt", "branch": "", "detached": True,
@@ -145,7 +145,7 @@ def test_detached_other_session_not_marked():
 
 
 def test_dirty_master_owner_despite_in_progress_change():
-    """脏 master + 存在 in-progress change -> owner=and-admit（in-progress 不门控）。"""
+    """脏 master + 存在 in-progress change -> owner=and-feature-admit（in-progress 不门控）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -157,12 +157,12 @@ def test_dirty_master_owner_despite_in_progress_change():
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
     assert obj["is_master"] is True
-    assert obj["owner"] == "and-admit"
+    assert obj["owner"] == "and-feature-admit"
     assert obj["disposal"] == "solidify"
 
 
 def test_dirty_master_owner_without_any_change():
-    """脏 master、无任何 change（历史滞留）-> owner=and-admit（无锚点要求）。"""
+    """脏 master、无任何 change（历史滞留）-> owner=and-feature-admit（无锚点要求）。"""
     inv = _inventory(
         git_worktrees=[{
             "directory": "D:/repo", "branch": "master",
@@ -172,7 +172,7 @@ def test_dirty_master_owner_without_any_change():
     )
     result = worktree_classify.decide(inv, idle_days=15)
     obj = result["objects"][0]
-    assert obj["owner"] == "and-admit"
+    assert obj["owner"] == "and-feature-admit"
     assert obj["disposal"] == "solidify"
 
 
@@ -274,3 +274,48 @@ def test_merged_in_progress_active_session_keeps(monkeypatch):
     result = worktree_classify.decide(inv, idle_days=2)
     obj = result["objects"][0]
     assert obj["disposal"] == "keep"
+
+
+def _orphan_inv(sessions=None):
+    inv = _inventory(sessions=sessions)
+    inv["orphan_records"] = [{"directory": "D:/wt/orphan", "strategy": "git"}]
+    return inv
+
+
+def _orphan_obj(result):
+    return next(o for o in result["objects"] if o["object_type"] == "orphan_record")
+
+
+def test_orphan_record_empty_non_session_purges(monkeypatch):
+    """空 + 无 git + 非会话落点 -> purge（owner=and-env-tidy）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "empty")
+    result = worktree_classify.decide(_orphan_inv(), idle_days=15)
+    obj = _orphan_obj(result)
+    assert obj["disposal"] == "purge"
+    assert obj["owner"] == "and-env-tidy"
+
+
+def test_orphan_record_active_session_keeps(monkeypatch):
+    """被活跃会话落点引用 -> keep（不臆断删除）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "empty")
+    inv = _orphan_inv(sessions=[{"id": "ses_a", "directory": "D:/wt/orphan",
+                                 "time_updated": int(time.time())}])
+    obj = _orphan_obj(worktree_classify.decide(inv, idle_days=15))
+    assert obj["disposal"] == "keep"
+    assert "落点" in obj["reason"]
+
+
+def test_orphan_record_nonempty_keeps(monkeypatch):
+    """目录非空 -> keep（保守）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "nonempty")
+    obj = _orphan_obj(worktree_classify.decide(_orphan_inv(), idle_days=15))
+    assert obj["disposal"] == "keep"
+    assert "非空" in obj["reason"]
+
+
+def test_orphan_record_missing_dir_purges(monkeypatch):
+    """目录缺失（记录在、git 无）-> purge（record-only，待 OpenCode 回收）。"""
+    monkeypatch.setattr(worktree_classify, "dir_state", lambda p: "missing")
+    obj = _orphan_obj(worktree_classify.decide(_orphan_inv(), idle_days=15))
+    assert obj["disposal"] == "purge"
+    assert obj["owner"] == "and-env-tidy"

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: and-machine-manage/tests/provision-dag
+# @desc:      供给 DAG 校验：
+#             (a) 真实能力清单的拓扑序 [必须] 满足全部 pre；
+#             (b) 含环 / 悬空前置的清单 [必须] 被 provision 拒绝（非零）。
+#             离线，不需目标机。
+# @type:      test
+# ================================================================
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "${HERE}/../../.." && pwd)"
+PROV="${ROOT}/skills/and-machine-manage/scripts/provision/provision.sh"
+MAN="${ROOT}/skills/and-machine-manage/scripts/provision/capabilities.tsv"
+cd "${ROOT}" || exit 2
+fail=0
+
+# (a) 真实清单：--plan 输出拓扑序，逐条断言 pre 先于自身
+plan="$(AM_CAPABILITIES="${MAN}" bash "${PROV}" --plan --machine 101 2>/dev/null)"
+[ -n "${plan}" ] || { echo "FAIL  --plan 无输出"; exit 1; }
+order="$(printf '%s\n' "${plan}" | sed -n 's/^  \([^ ]*\) .*/\1/p')"
+declare -A POS
+i=0; for c in ${order}; do POS[$c]=$i; i=$((i+1)); done
+bad=0
+while IFS='|' read -r name pre _; do
+    case "${name}" in ''|\#*) continue ;; esac
+    for p in ${pre}; do
+        if [ "${POS[$p]:- -1}" -ge "${POS[$name]:- -1}" ]; then
+            echo "FAIL  pre 违序：${p} 未先于 ${name}"; bad=1
+        fi
+    done
+done < "${MAN}"
+# (a2) 人面向面 [必须] 在序中且其依赖边成立（防「面被漏挂」——本 change 的回归点）
+if [ -z "${POS[ensure-registry-ui]:-}" ]; then
+    echo "FAIL  (a) 拓扑序缺 ensure-registry-ui（人面向面未挂载）"; bad=1
+elif [ "${POS[ensure-registry-ui]}" -le "${POS[ensure-runtime]:-999}" ]; then
+    echo "FAIL  (a) ensure-registry-ui 未晚于 ensure-runtime"; bad=1
+fi
+[ "${bad}" -eq 0 ] && echo "PASS  (a) 拓扑序满足全部 pre（${i} 能力，含 ensure-registry-ui）" || fail=1
+
+# (b) 坏清单：环 + 悬空前置
+TMP="$(mktemp -d)"
+printf 'a|b|\nb|a|\n' > "${TMP}/cycle.tsv"
+if AM_CAPABILITIES="${TMP}/cycle.tsv" bash "${PROV}" --plan --machine 101 >/dev/null 2>&1; then
+    echo "FAIL  (b) 含环清单未被拒绝"; fail=1
+else
+    echo "PASS  (b) 含环清单被拒绝"
+fi
+printf 'x|nosuch|\n' > "${TMP}/dangling.tsv"
+if AM_CAPABILITIES="${TMP}/dangling.tsv" bash "${PROV}" --plan --machine 101 >/dev/null 2>&1; then
+    echo "FAIL  (b) 悬空前置未被拒绝"; fail=1
+else
+    echo "PASS  (b) 悬空前置被拒绝"
+fi
+rm -rf "${TMP}"
+
+[ "${fail}" -eq 0 ] && { echo "provision-dag.test: PASS"; exit 0; }
+echo "provision-dag.test: FAIL"; exit 1
