@@ -91,7 +91,7 @@
 
 **与既有 §4.6 对称**：磁盘容量策略（用量上限 + 保留龄期）↔ 算力容量策略（CPU 上限）。
 
-**可验证性**：限额是否真的在咬，由 `container_cpu_nr_throttled_total` / `container_cpu_throttled_usec_microseconds` 直接给出（比读 `cpu.max` 更硬）。
+**可验证性**：限额是否真的在咬，由 `/buildkit/cpu.stat` 的 `nr_throttled` / `throttled_usec` 直接给出（`container_*` **不含** executor，不能作判据——见 3.1 / 7.3 的实测）；`check` 侧只断言两层参数（unit `CPUQuota` 与 `/buildkit/cpu.max`）与声明值一致。
 
 ### D5 · `ensure-monitor` 的前置取「真依赖」
 

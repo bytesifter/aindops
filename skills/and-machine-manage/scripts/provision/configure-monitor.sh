@@ -150,7 +150,7 @@ chown node_exporter:node_exporter "${TEXTFILE_DIR}" 2>/dev/null || true
 cat > /usr/local/lib/andops/buildkit-exec-cpu-metrics.sh <<'EOF'
 #!/bin/sh
 # 把 buildkit executor 根 cgroup（/buildkit）的读数导出为 Prometheus 文本指标。
-# 幂等：整文件重写后原子替换；临时文件以 "." 开头，textfile collector 会跳过。
+# 幂等：整文件重写后原子替换（临时文件放子目录，替代方案见下方说明）。
 set -eu
 dir="${1:-/var/lib/node_exporter/textfile}"
 src=/sys/fs/cgroup/buildkit
