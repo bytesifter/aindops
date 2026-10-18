@@ -2,7 +2,7 @@
 
 - 时间：2026-10-18
 - 应用：andops
-- 分支：游离 HEAD（opencode 沙箱 worktree，未具名分支）
+- 分支：`feature/switch-base-domain-to-host-ip-nip-io`
 - 档位（profile）：delivery
 - 标准版本：1.2
 
@@ -42,7 +42,7 @@
 | `check_base_definition.py` | 通过（0 处违规） |
 | `check_skill_self_ref.py` | 通过（0 处命中） |
 | `check_no_action_verbs.py` | 通过（0 处命中） |
-| `check_ns_normalization.py` | 通过（58 分支 × 2 前缀，0 处不符） |
+| `check_ns_normalization.py` | 通过（60 分支 × 2 前缀，0 处不符） |
 | `check_skill_residue.py` | 通过（0 处命中） |
 | `openspec validate switch-base-domain-to-host-ip-nip-io --strict` | 通过（`Change ... is valid`） |
 
@@ -50,7 +50,28 @@
 
 编排机（Windows）无可用 POSIX shell（未装 Git bash，WSL 无发行版），故全部 `.test.sh` 在目标机 101 的 LF 副本上执行（同一脚本、同一依赖布局）。为避免环境差异造成假红，另用 `git archive HEAD` 生成**未改动基线树**，两棵树以同一 `env.sh` 注入执行，逐脚本比对结果。
 
+## 本轮准出复核（and-feature-qualify · 2026-10-18）
+
+- 入口门禁：`worktree_ops_gate.py` → `allowed: true`（非 master 的会话 worktree；固化为 `feature/switch-base-domain-to-host-ip-nip-io`）。
+- 前置门禁：`worktree_branch_changes.py` → `complete`（1 个 change，13/13）；`worktree_merge_check.py --completeness-only` → `complete`。
+- 同步主干：`git merge master --no-edit` → `Already up to date`（无冲突 → 冲突解决「不适用」）。
+- 推进：`git push -u origin feature/switch-base-domain-to-host-ip-nip-io` → 新分支建立，tracking 已设。
+- 本轮单元层复跑（101，当前分支内容）：
+
+| 脚本 | 本轮结果 |
+|------|----------|
+| `addressing.test.sh` | pass=33 fail=0 |
+| `floor.test.sh` | pass=53 fail=0 |
+| `machine-env-prefix.test.sh` | pass=43 fail=0 |
+| `owner-coverage.test.sh` | pass=26 fail=0 |
+| `version-defaults.test.sh` | pass=49 fail=0 |
+| `invariants.test.sh` | pass=11 fail=0 |
+| `storage-class.test.sh` | pass=10 fail=0 |
+| `observe-consistency.test.sh` | pass=6 fail=0 |
+| `cpu-quota-default` / `image-name-align` / `observe-readonly` / `prepare-configure-contract` / `provision-dag` | PASS（exit 0） |
+| `registry-ui-surface.test.sh` | FAIL（预存，基线复现） |
+
 ## 关键风险
 
-- **`registry-ui-surface.test.sh` 预存失败**：本仓缺 `.opencode/machines/active`（机器声明面指针未声明），该测试 (a) 项直接判 FAIL。(b)–(f) 及两条负向全 PASS。基线树复现，故不阻塞本 change；修复归该测试的属主（需在仓库内声明 `active` 或让该测试接受「未声明」）。
-- **真机口径**：单元层不覆盖 dnsmasq 安装与 `systemd-resolved` 路由，真机证据见 `integration-report.md`。
+- **`registry-ui-surface.test.sh` 预存失败**：本仓缺 `.opencode/machines/active`（机器声明面指针未声明），该测试 (a) 项直接判 FAIL；(b)–(f) 及两条负向全 PASS。基线树复现，故不阻塞本 change；修复归该测试的属主（需在仓库内声明 `active` 或让该测试接受「未声明」）。
+- **真机口径**：单元层不覆盖 dnsmasq 安装与 `systemd-resolved` 路由，真机证据见 `integration-report.md` 的「机器侧真机核对」。
