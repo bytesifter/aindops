@@ -58,7 +58,7 @@
 
 ## 关键风险
 
-1. **[中] 判定依赖声明面**：单元 / 包归属以机器层 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES` 为唯一来源；清单缺失 → 判未归类（保守，不猜），会使 `service:*` / `package:purge` 不可达。
+1. **[中] 判定依赖声明面**：单元 / 包归属以机器声明面 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES` 为唯一来源；清单缺失 → 判未归类（保守，不猜），会使 `service:*` / `package:purge` 不可达。
 2. **[中] `cluster:delete-ns` 的「无主」口径**：目标机无 ns↔项目锚点，实际以「非活动且非基线」判无主 → 对不存在的 ns 放行一次 no-op；已在 `machine-standards.md` §五.1 与 design D2/风险节落文。
 3. **[中] 既有留痕缺陷（非本次引入）**：`act.sh` 把远端非零 rc 记为 `result=PASS` + `detail=执行失败(rc=N)`，削弱留痕可信度；未在本次任务范围，未修（建议单开 change）。
 

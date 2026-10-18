@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ================================================================
 # @component: and-machine-manage/checks/check
-# @desc:      只读就绪判定——机器层（OS/架构/依赖/DNS/时钟）+ 运行时层
+# @desc:      只读就绪判定——主机层（OS/架构/依赖/DNS/时钟）+ 运行时层
 #             （containerd/nerdctl/registry/k8s/helm/buildkit）+ 监控层
 #             （prometheus/node_exporter/grafana）。目标机侧探测经 ssh 执行；
 #             本侧收集为机器可读结果。**只读**：不发任何写动作（与 provision/reclaim 分离）。
@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
 AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
-[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器层 .opencode/machines/active）"
+[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器声明面 .opencode/machines/active）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="check"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION
@@ -137,11 +137,16 @@ if [ "${MONITOR:?缺 MONITOR：见 norms/agents-defaults.yaml 的 machine 段（
 else
     p "监控层" SKIP "MONITOR=off（未启用）"
 fi
-# ---- 外部入口泛解析（机器面基域名：*.<基域名> -> 本机）----
+# ---- 外部入口泛解析（机器面基域名：配置在界内、解析结果在界外）----
 if reason="$(addressing_ready 2>&1)"; then
-    p "外部入口泛解析" PASS "*.${BASE_DOMAIN} 解析到 ${HOST}"
+    p "外部入口泛解析" PASS "配置就位：*.${BASE_DOMAIN} -> ${HOST}"
 else
     p "外部入口泛解析" FAIL "${reason}"
+fi
+if addressing_probe_resolves; then
+    p "外部入口泛解析:advisory" PASS "解析探测命中 ${HOST}（advisory，不参与就绪）"
+else
+    p "外部入口泛解析:advisory" SKIP "解析未命中（DNS / 网络属基础设施结果，不影响就绪）"
 fi
 PROBE
 )"

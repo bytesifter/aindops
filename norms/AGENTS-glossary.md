@@ -31,7 +31,12 @@
 | change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/AGENTS-openspec.md` §一 |
 | feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/AGENTS-skill.md` §二 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-env-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
-| 部署接口规范 | 概念 | 开发/测试机部署的能力契约（git 归 skill / runtime 归入口） | `./norms/AGENTS-deploy.md` §二、§三 |
+| 部署域规范 | 概念 | 开发/测试机部署域的规则正文（对象模型 / 写权 / 接口 / 边界） | `./norms/AGENTS-deploy.md` §一、§二、§三 |
+| 实体层级（D1） | 轴（结构） | 部署域的五层实体：主机 / 平台服务 / 项目 / 环境 / 应用 | `./norms/AGENTS-deploy.md` §2.1 |
+| 写权域（D2） | 概念 | 跨层的写所有权：机器域 / 项目 git 域 / 应用 runtime 域 | `./norms/AGENTS-deploy.md` §2.2 |
+| 观测面（D3） | 轴（观测） | 诊断入口的五个面；面 ≠ 层 | `./skills/and-env-ready/references/readiness-standards.md` §二 |
+| 参数来源（D4） | 轴（输入） | 键类 → 声明面 → 消费者 | `./norms/AGENTS-deploy.md` §九 |
+| 保障边界（D5） | 概念 | 界内实现交付物 / 界外基础设施结果 | `./norms/AGENTS-deploy.md` §1.1 |
 | 目标机工作树 | 实体 | 目标机上按分支检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
 | 分支派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/AGENTS-deploy.md` §四、§八 |
 | 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine-manage`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
@@ -49,6 +54,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-10-17
-**版本**：0.6
+**最后更新**：2026-10-18
+**版本**：0.7
 **相关文件**：../AGENTS.md（路由表）、./docs/roadmap.md（愿景 / 环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md

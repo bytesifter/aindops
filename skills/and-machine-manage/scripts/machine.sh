@@ -26,7 +26,7 @@ action:
   act         机器域执行（结构化 机制/操作/目标 + 护栏；破坏性须 --yes）
 
 选项:
-  --machine <名>  机器名（缺省取机器层 .opencode/machines/active）
+  --machine <名>  机器名（缺省取机器声明面 .opencode/machines/active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
   --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
   --live <文件>     孤儿回收（orphans）的活锚点清单（分支 / ns）

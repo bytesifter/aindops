@@ -1,6 +1,6 @@
 ---
 name: and-feature-qualify
-version: 0.4.3
+version: 0.4.4
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-feature-admit）、环境看管与其他/无会话游离态固化（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -31,7 +31,7 @@ metadata:
 | `profile` | 验收档：`delivery` / `smoke` | `delivery` |
 | `layers` | 要跑的测试层 | 按 `./norms/AGENTS-test.md` §一（unit 必跑） |
 
-- 当前机器取机器层 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
+- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `smoke` 只放宽「证据强度」（档位差异见 `references/verify-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）

@@ -1,6 +1,6 @@
 ---
 name: and-feature-admit
-version: 0.4.2
+version: 0.4.3
 description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费 and-feature-qualify 产出的 test-reports 与 test-plans，档位分治 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -31,7 +31,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 | `profile` | 验收档：`delivery` / `smoke` | `delivery` |
 | `only` | 只处理指定 change / 分支 | 全部待合并对象 |
 
-- 当前机器取机器层 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
+- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `smoke` 只放宽「证据强度」（见 `references/integration-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）

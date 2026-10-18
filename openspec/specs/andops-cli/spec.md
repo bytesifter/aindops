@@ -231,7 +231,7 @@ CLI 的 skill 集合以 AndOps 仓库 `skills/` 目录为**单一权威**（该�
 
 ### Requirement: 项目声明面 scaffold（init）
 
-`and init` SHALL 在目标项目生成项目声明面 `.opencode/andops.yaml`（读取 `cli/templates/andops.yaml.template`），含 `env`（环境层适用性，可选）与 `skills.and-env-tidy.idle_days` 默认值——作为项目**可迭代默认值与环境层适用性**的声明。**当前机器指针 SHALL NOT 出现在本文件**：其唯一归属为机器层 `.opencode/machines/active`。目标项目已存在该文件时 SHALL NOT 覆盖（其内容归项目所有），仅报告。模板缺失时 SHALL 跳过该步骤并报告，[禁止] 臆断生成。
+`and init` SHALL 在目标项目生成项目声明面 `.opencode/andops.yaml`（读取 `cli/templates/andops.yaml.template`），含 `env`（环境层适用性，可选）与 `skills.and-env-tidy.idle_days` 默认值——作为项目**可迭代默认值与环境层适用性**的声明。**当前机器指针 SHALL NOT 出现在本文件**：其唯一归属为机器声明面 `.opencode/machines/active`。目标项目已存在该文件时 SHALL NOT 覆盖（其内容归项目所有），仅报告。模板缺失时 SHALL 跳过该步骤并报告，[禁止] 臆断生成。
 
 #### Scenario: 全新项目 init 生成声明面
 

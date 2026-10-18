@@ -22,7 +22,7 @@
 |----|--------|--------|--------|
 | 配置 | 指针面：根 `AGENTS.md`；源仓库模式识别 | 源仓库：路由表存在；下游：指针可解析且源可达 | 缺 `AGENTS.md`；指针无法解析 / 源不可达 |
 | 配置 | 声明面：`.opencode/machines/active`（当前机器）与 `.opencode/andops.yaml` 的 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 未声明；`env` 取值非法 |
-| 配置 | 机器层面：`.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
+| 配置 | 机器声明面：`.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
 | 配置 | 执行环境面：`.opencode/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |
 | skill | 工具面 / 漂移：`.opencode/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
@@ -59,7 +59,7 @@
 [必须] `machines/<machine>.env` 的键按以下分档（判据：**换机器变吗** + **谁消费**）：
 
 - **必填**：`HOST`。
-- **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR`。
+- **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR` / `BASE_DOMAIN`。启用外部入口且项目侧引用 `BASE_DOMAIN` 时，机器面缺该键判**错位缺口**（红）。
 - **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（载体属应用 runtime）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
 
 > `REGISTRY_REPO` **已退役**（镜像命名空间改由 `deploy/project.yaml` 的 `namespace` 承载），[禁止] 列为机器面键。schema 权威**在本文件**（随 skill 分发）；[禁止] 依赖项目侧的 `machines/README.md`（该文件已取消）。
@@ -68,7 +68,7 @@
 
 [必须] `env: auto` 时，项目层面配置 [必须] 满足：
 
-- **环境配置**：`deploy/envs/<env>.env` 齐（至少 `example.env`）；文件 [禁止] 混入**机器作用域键**（`HOST` / `REGISTRY` / `BUILD_HOST` / `PROXY*` / `NODE_IP` / `K8S_VERSION` / `HELM_VERSION` / `MONITOR`）—— 那是**错位**（机器作用域参数归 `.opencode/machines/<machine>.env`）。
+- **环境配置**：`deploy/envs/<env>.env` 齐（至少 `example.env`）；文件 [禁止] 混入**机器作用域键**（`HOST` / `REGISTRY` / `BUILD_HOST` / `PROXY*` / `NODE_IP` / `K8S_VERSION` / `HELM_VERSION` / `MONITOR` / `BASE_DOMAIN`）—— 那是**错位**（机器作用域参数归 `.opencode/machines/<machine>.env`）。入口需要的机器事实（如 `BASE_DOMAIN` / `HOST`）[必须] 经**运行时参数**接收；[禁止] 为传值在 `deploy/envs/` 复制一份。
 - **项目级声明**：`deploy/project.yaml` 存在，**首键 = `namespace`**（项目应用制品的本地命名前缀；默认**自 git remote 派生**，可显式覆盖）。派生规则：`git remote get-url origin | basename | 去 .git | 归一化`（小写、非字母数字转 `-`、折叠 / 去首尾 `-`）；[禁止] 用工作目录名派生。只读派生脚本：`scripts/declaration/derive-namespace.sh`。
 
 ## 五、智能修复与整备
@@ -131,6 +131,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `and-feature-qualify`）纳入 `dev-notes/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-10-13
-**版本**：1.2
+**最后更新**：2026-10-18
+**版本**：1.3
 **相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../and-machine-manage/references/machine-standards.md`（机器域边界）

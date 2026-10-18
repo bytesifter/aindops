@@ -3,7 +3,7 @@
 # @component: and-machine-manage/lib/common
 # @desc:      公共层：仓库根定位 / 机器配置加载 / 日志 / 确认门禁 / 机器可读结果。
 #             被 machine.sh、checks/*、reclaim/*、provision/* source。
-#             机器名取机器层 `.opencode/machines/active`（回退 andops.yaml 的 active）；机器参数取
+#             机器名取机器声明面 `.opencode/machines/active`（回退 andops.yaml 的 active）；机器参数取
 #             `.opencode/machines/<machine>.env`（机器面；[禁止] 项目派生项，见 design D14）。
 # @type:      lib（定义函数与变量，不执行动作；不设 set -e）
 # ================================================================
@@ -55,7 +55,7 @@ am_machine_name() {
 # ---- 加载机器配置（机器面）到环境 ----
 am_load_machine() { # $1=仓库根  $2=机器名
     local root="$1" machine="$2" envf="${1}/.opencode/machines/${2}.env"
-    [ -f "${envf}" ] || am_die "机器配置不存在：${envf}（机器名取自机器层 .opencode/machines/active）"
+    [ -f "${envf}" ] || am_die "机器配置不存在：${envf}（机器名取自机器声明面 .opencode/machines/active）"
     # shellcheck disable=SC1090
     . "${envf}"
     AM_ROOT="${root}"; AM_MACHINE="${machine}"

@@ -50,7 +50,7 @@
 ### and-env-ready（项目侧，智能诊断与配置自理）
 
 1. 入口：**当前项目**（源仓库 / 下游均可，可分发）；`and init` / `and update` 之后运行，使其他 and-* skill 与项目入口可用。
-2. **只读五面诊断**：配置（指针 / 声明面 `active`+`env` / 机器层面 / 执行环境面 / 项目层面 `deploy/envs/` + `deploy/project.yaml`）· skill（工具面 / 漂移）· 机器（经**只读面**入口 `check --json`）· 项目实现（入口契约的**可观测形态**）· 制品（镜像清单齐备 / 命名合规）——逐面绿 / 红 / 跳过 + 原因，产出**就绪度报告**。
+2. **只读五面诊断**：配置（指针 / 声明面 `active`+`env` / 机器声明面 / 执行环境面 / 项目层面 `deploy/envs/` + `deploy/project.yaml`）· skill（工具面 / 漂移）· 机器（经**只读面**入口 `check --json`）· 项目实现（入口契约的**可观测形态**）· 制品（镜像清单齐备 / 命名合规）——逐面绿 / 红 / 跳过 + 原因，产出**就绪度报告**。
 3. **语义判定**：适用性（以声明 `env` 为准，不再存在性推断）· 自洽（`active` ↔ `machines/<active>.env`、机器键 schema）· **线画在性质**——配置问题可修，能力问题（实现 / 运行态）只报告 + 引导；机器与项目实现**只读诊断形态**、[禁止] 改实现 / 动机器。
 4. **智能修复 / 整备**：对红项，AI 生成 / 修正声明（白名单内 · 经确认 · 幂等），**复检为绿**才算完成；**整备**经**入口**驱动（制品红项 `warm`、缺失声明 `machines/active` + `deploy/project.yaml` 生成），[禁止] 自行推镜像 / 动机器；机械安装归 `and` CLI、机器写归 `and-machine-manage`、**制品清理归 `and-env-tidy`**（本 skill 不碰）。
 5. 只读脚本：`bash skills/and-env-ready/scripts/checks/check.sh [--json]`；命名空间派生 `skills/and-env-ready/scripts/declaration/derive-namespace.sh`；标准权威 `skills/and-env-ready/references/readiness-standards.md`。
@@ -99,7 +99,7 @@
 ## 五、目标机操作与 ns
 
 - **范围**：本手册的部署能力**仅用于开发 / 测试机器**；生产部署（发布 / 审批 / 回滚 / 生产密钥）归发布能力，另定。
-- **分工**：目标机写操作按操作类型分属——**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`）；变更类经标准入口，**测试验证类**只读访问可直连（契约见 `norms/AGENTS-deploy.md`）。
+- **分工**：目标机写操作按操作类型分属——**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle`）、**机器供给归 `and-machine-manage`**；变更类经标准入口，**测试验证类**只读访问可直连；配置归属（含「机器作用域键只在机器声明面」）见 `norms/AGENTS-deploy.md` §九。
 - **部署驱动**：skill **直驱目标机 git**——确保 base clone（缺则 clone、否则 fetch）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → `cd <worktree>/deploy`，在目标机本地执行该 worktree 自带的入口（**入口本地执行**）`build` / `up`；目录约定 / 契约的单一权威见 `norms/AGENTS-deploy.md`。
 - **分支**：`分支` = 被部署的分支名（原样传）；`ns = <项目前缀>-<分支>` 与镜像 tag 由入口派生，同生共死；前缀由入口合成，skill 只传分支。
 - **目标机基线 = 人做两件事**：① origin 有该仓且可克隆；② `~/.ssh` 放该机密钥；其余（base clone / 迭代分支 worktree / 环境初始化 / 构建 / 部署 / 回收）自动。
@@ -110,8 +110,8 @@
 ## 六、与共享引擎的关系
 
 - 收口 / 看管 / 废弃 skill 的判定经 `skills/_shared/`（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_branch_changes`，均**只读**）；skill 负责编排与写操作。
-- 契约见 `skills/_shared/references/`（inventory / gate / classify）；部署接口规范见 `norms/AGENTS-deploy.md`。
+- 契约见 `skills/_shared/references/`（inventory / gate / classify）；部署域规范见 `norms/AGENTS-deploy.md`。
 
 **最后更新**：2026-10-18
-**版本**：1.10
-**相关文件**：./roadmap.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署接口规范）、../skills/and-feature-qualify/SKILL.md 等
+**版本**：1.11
+**相关文件**：./roadmap.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署域规范）、../skills/and-feature-qualify/SKILL.md 等
