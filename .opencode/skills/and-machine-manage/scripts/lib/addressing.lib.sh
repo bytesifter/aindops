@@ -4,6 +4,8 @@
 # @desc:      外部入口「基域名」泛解析：**机器面**键 `BASE_DOMAIN` 的声明守卫、
 #             解析配置内容生成、"内容一致即跳过"幂等判据、**配置内容**就绪判定，
 #             以及不参与退出码的解析 advisory。
+#             声明守卫含**自指一致性**：基域名若编码机器地址（如 <HOST>.nip.io），
+#             所编码地址 [必须] 等于 `HOST`（规则见 norms/AGENTS-deploy.md §4.1）。
 #             语义：`*.<BASE_DOMAIN>` -> 本机地址（`HOST`），使该机全部项目与分支的
 #             环境名 `<ns>.<基域名>` 在配置层可按名寻址。
 #             保障边界：配置在界内、解析结果在界外（见 norms/AGENTS-deploy.md §1.1）。
@@ -21,6 +23,12 @@ ADDR_RESOLVED_FILE="${ADDR_RESOLVED_FILE:-/etc/systemd/resolved.conf.d/99-andops
 ADDR_CONFDIR_LINE='conf-dir=/etc/dnsmasq.d/,*.conf'
 ADDR_CONFDIR_MATCH='^[[:space:]]*conf-dir=/etc/dnsmasq\.d/,\*\.conf'
 
+# ---- 自指一致性：基域名若编码了目标机地址（以点分 IPv4 打头）-> 输出该地址；未编码 -> 空 ----
+addressing_bound_address() { # $1=基域名
+    printf '%s\n' "${1:-}" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}(\.|$)' || return 0
+    printf '%s\n' "${1:-}" | sed -E 's/^(([0-9]{1,3}\.){3}[0-9]{1,3})(\.|$).*/\1/'
+}
+
 # ---- 声明守卫：基域名存在且合法；缺失即非零并给可操作原因（[禁止] 回落）----
 addressing_require_base_domain() {
     if [ -z "${BASE_DOMAIN:-}" ]; then
@@ -32,6 +40,13 @@ addressing_require_base_domain() {
             printf '[addressing] BASE_DOMAIN 非法：%s（只允许小写字母 / 数字 / 点 / 连字符，且不以点起止、无连续点）\n' "${BASE_DOMAIN}" >&2
             return 1 ;;
     esac
+    local bound
+    bound="$(addressing_bound_address "${BASE_DOMAIN}")"
+    if [ -n "${bound}" ] && [ -n "${HOST:-}" ] && [ "${bound}" != "${HOST}" ]; then
+        printf '[addressing] 基域名自指不一致：BASE_DOMAIN=%s 编码地址 %s，HOST=%s；属声明失配，按不就绪处理\n' \
+            "${BASE_DOMAIN}" "${bound}" "${HOST}" >&2
+        return 1
+    fi
     return 0
 }
 
