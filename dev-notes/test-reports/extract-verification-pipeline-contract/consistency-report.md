@@ -9,6 +9,11 @@
 
 判定：可继续准出闭环；无目标塌，无 WARNING，2 条 SUGGESTION 记账。
 
+## 合并与冲突
+
+- 从 master 落 `feature/extract-verification-pipeline-contract`。
+- `git merge master --no-edit` → `Already up to date.`；**无冲突**，无冲突解决产物。
+
 ## 核对范围
 
 - change 产物：`proposal.md` / `design.md` / `tasks.md`；`specs` 由 `.openspec.yaml` 的 `skip_specs: true` 声明为 skipped。
