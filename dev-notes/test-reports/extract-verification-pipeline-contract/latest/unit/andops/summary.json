@@ -1,0 +1,17 @@
+{
+  "layer": "unit",
+  "app": "andops",
+  "status": "pass",
+  "reason": "",
+  "code_fingerprint": "d71fee5905bd8bf671d0145a89087d64916b92ad94bd148fd1aec9959950206f",
+  "started_at": "2026-10-19 23:41:00",
+  "finished_at": "2026-10-19 23:41:54",
+  "counts": {
+    "tests": 101,
+    "passed": 101,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "invalid_skips": 0
+  }
+}
