@@ -1,6 +1,8 @@
 # and-env-tidy 环境看管标准（skill 内部权威）
 
-本文档是 `and-env-tidy` skill 的**行为标准唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-env-tidy/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+本文档是 `and-env-tidy` skill 的**行为标准唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-env-tidy/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）、**游离态固化**与应用制品 / 缓存占用分析（经入口清理）；feature 态固化归 `and-feature-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`，**基础镜像预热归 `and-feature-qualify` / `and-feature-admit`**。本文件 SHALL NOT 定义 feature 态固化、合并规则或预热规则。
 
@@ -110,6 +112,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-18
-**版本**：1.8
+**最后更新**：2026-10-19
+**版本**：1.9
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

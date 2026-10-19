@@ -130,6 +130,7 @@ flowchart LR
 - **新增 skill**：建 `skills/<name>/SKILL.md`（+ 可选 `references/`），遵循 `norms/AGENTS-skill.md`；`and update` 自动生成 `/and-<name>` 命令并拷贝副本。
 - **新增命令**：CLI 遍历 `skills/` 自动生成，无需手改命令文件。
 - **修改规范**：改 `norms/AGENTS-*.md`，用 `skills/_shared/tests/check_norms.py` 自检一致性。
+- **验证流水线**：顺序契约在 `skills/_shared/references/verification-pipeline.md`，用 `skills/_shared/tests/check_verification_pipeline.py` 自检契约、档位与引用。
 - **升级 CLI**：改 `cli/src/`，同步 `cli/package.json` 版本与 `cli/templates/`，`npm link` 本地验证。
 - **常见漂移**：`.opencode/skills/` 副本与源不同步（`check_skill_copy_sync.py`）· `manifest` 过期 · `andops.yaml` 缺项。
 
@@ -144,6 +145,7 @@ flowchart LR
 | 测试规范 | `norms/AGENTS-test.md` |
 | 文档 / README 规范 | `norms/AGENTS-docs.md` |
 | 部署域规范 | `norms/AGENTS-deploy.md` |
+| 验证执行顺序 | `skills/_shared/references/verification-pipeline.md` |
 | skill 开发规范 | `norms/AGENTS-skill.md` |
 | 名词定义（指针式） | `norms/AGENTS-glossary.md` |
 | skill 运行手册 | `docs/ops-skills-manual.md` |

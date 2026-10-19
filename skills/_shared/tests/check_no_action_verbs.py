@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""4.1 共享契约一致性：L3 契约（skills/_shared/references/*.md）不得出现**执行动作**动词。
+"""4.1 共享契约危险动作字面量：L3 契约（skills/_shared/references/*.md）不得出现下列危险动作。
 
 判据：命中 `add -A` / `branch -d` / `merge --no-ff` / `kubectl` 之一即违规；
 例外：含 `[禁止]` 的行（禁止条款合法点名动作 / 工具），跳过。
+
+本检查**不是**「禁止所有动作动词」：`build` / `up` / `test` 等步骤身份可合法出现；
+危险动作字面量清单仅以上述四串为准。
 """
 import sys
 from pathlib import Path
