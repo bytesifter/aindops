@@ -44,8 +44,8 @@ and update --all
 |------|------|
 | `and init` | 在**当前目录**首次安装：AGENTS.md 指针（已有则严格中断）、command、skills、声明面、机器配置面、部署清单，并登记到安装登记表 |
 | `and update` | 更新**当前目录**的已安装项目；自动登记“已安装但未登记”的存量项目 |
-| `and update --all` | 遍历安装登记表，先为全部登记项出计划，再一次确认后逐个更新 |
-| `and list` | 只读列出登记项、安装状态与源仓库有效性 |
+| `and update --all` | 遍历安装登记表，先为全部登记项出计划，再一次确认后逐个更新，并清理失效登记项 |
+| `and list` | 只读列出登记表结构版本、全局源、登记项与安装状态 |
 | `and forget <path>...` | 只从登记表移除索引；不删项目文件，不是排除态 |
 | `and --help` / `and --version` | 帮助 / 版本 |
 
@@ -56,9 +56,9 @@ and update --all
 | `--target <agent>` | init / update | 目标 agent，当前仅 `opencode` |
 | `--repo <path>` | init / update | AndOps 仓库根；优先于 `ANDOPS_REPO` |
 | `--yes`, `-y` | init / update | 跳过交互确认 |
-| `--no-register` | init / update | 本次不写登记表（仍可读取登记表解析源） |
+| `--no-register` | init / update | 本次不写登记表（不新增、不刷时间戳、不写全局源、不清理失效项） |
 | `--force-agents` | update | 覆盖被判为 blocked 的 AGENTS.md |
-| `--strict` | update | blocked / partial / missing / not-installed / failed 时退出 1 |
+| `--strict` | update | blocked / partial / unreachable / failed 时退出 1 |
 | `--json` | update / list / forget | stdout 只输出一个 JSON 文档；进度与警告走 stderr |
 | `--dry-run` | update | 只生成计划，零写入（不确认） |
 | `--allow-dirty-source` | update | 源仓库 `skills/` 有未提交改动时仍允许 apply |
@@ -94,13 +94,14 @@ and update --all
 批量 `and update --all`：
 
 - 只遍历登记表，不扫描目录；空登记表直接退出 0
-- 先为全部登记项出计划，再一次确认；`--yes` 跳过确认
+- 先为全部登记项出计划，再一次确认（含将清理项）；`--yes` 跳过确认
 - 只 apply 可写项；单项 apply 失败隔离，后续继续
-- `updated` / `unchanged` / `partial` 后刷新登记时间戳；登记表写入失败则停止后续 apply 并退出 1
-- 状态：`updated` / `unchanged` / `partial` / `blocked` / `missing` / `not-installed` / `skipped` / `failed`
-- `--strict` 命中 `blocked` / `partial` / `missing` / `not-installed` / `failed` 退出 1；仅 `skipped` 或空清单退出 0
+- **顺手清理**：`missing`（路径不存在且卷可达）与 `not-installed`（路径存在但无部署面）在确认后从登记表批量移除（单次写）
+- **保留**：`unreachable`（路径不存在且卷根不存在，如 `D:` 未挂载）、`blocked`（源无效 / 源脏）、`skipped`（`--skip-worktrees`）
+- 状态：`updated` / `unchanged` / `partial` / `blocked` / `pruned` / `unreachable` / `missing` / `not-installed` / `skipped` / `failed`（`missing` / `not-installed` 仅在 `--no-register` 抑制清理时出现）
+- `--strict` 命中 `blocked` / `partial` / `unreachable` / `failed` 退出 1；`pruned` 与 `skipped` 不算失败
 - `--skip-worktrees` 跳过 linked worktree；默认包含（登记表本身就是显式清单）
-- `--repo` / `ANDOPS_REPO` 对本次批量一次性覆盖，不回写登记项 `repoRoot`
+- `--repo` / `ANDOPS_REPO` 对本次批量一次性覆盖，不回写全局源
 
 ## `and list` 与 `and forget`
 
@@ -112,11 +113,14 @@ and forget D:/code/old-project
 and forget D:/code/a D:/code/b --json
 ```
 
-`and list` 只读，状态：
+`and list` 只读，报告登记表结构版本、全局源与逐项状态：
 
 - `ok`：路径存在且满足已安装判据
-- `missing`：登记路径不存在
+- `missing`：登记路径不存在（卷可达）
 - `not-installed`：路径存在但已不满足安装判据
+- `unreachable`：路径所在卷根不存在（如 `D:` 未挂载）
+
+v1 登记表按 v1 语义展示（含各项 `repoRoot`），**不会触发迁移**。
 
 `and forget` 只移除索引：
 
@@ -131,11 +135,11 @@ and forget D:/code/a D:/code/b --json
 
 ```json
 {
-  "version": 1,
+  "version": 2,
+  "source": { "repoRoot": "D:/code/andops" },
   "installs": [
     {
       "path": "D:/code/my-project",
-      "repoRoot": "D:/code/andops",
       "registeredAt": "2026-10-18T08:00:00.000Z",
       "lastUpdatedAt": "2026-10-18T09:00:00.000Z",
       "cliVersion": "0.1.0"
@@ -144,6 +148,9 @@ and forget D:/code/a D:/code/b --json
 }
 ```
 
+- **源只存一份**（`source.repoRoot`），登记项不再各存 `repoRoot`
+- v1（逐条 `repoRoot`）仍可读：`and list` 按 v1 展示且不迁移；任何写操作一律落 v2
+- v1→v2 迁移：取数组顺序中第一条"有效且非 linked worktree"的 `repoRoot` 作为全局源；无则 `null`
 - 登记表只做索引，不复制项目 `.opencode/.andops-manifest.json` 的部署面
 - 目录尽力 `0700`、文件尽力 `0600`；写入走独占锁 + 同目录临时文件 `rename`，并发登记不丢项
 - 文件缺失 = 空登记；不是合法 JSON、结构非法或 `version` 不受支持 → 报错停止，**不会静默重建**
@@ -152,17 +159,54 @@ and forget D:/code/a D:/code/b --json
 
 ## 源仓库解析
 
+登记表只维护**一个全局源**（`source.repoRoot`），登记项不再各存一份。
+
 | 场景 | 优先级 |
 |------|--------|
-| `and update`（单项目） | `--repo` > `ANDOPS_REPO` > 登记项 `repoRoot` > 报错 |
-| `and init` | `--repo` > `ANDOPS_REPO` > 报错（不回退登记表） |
-| `and update --all` | `--repo` / `ANDOPS_REPO` 一次性覆盖；否则逐项用登记项 `repoRoot` |
+| `and update`（单项目） | `--repo` > `ANDOPS_REPO` > 全局 `source.repoRoot` > 报错 |
+| `and init` | `--repo` > `ANDOPS_REPO` > 报错（不回退全局源） |
+| `and update --all` | `--repo` / `ANDOPS_REPO` 一次性覆盖；否则使用全局源 |
 
-重钉规则：
+写入规则：
 
-- 单项目显式 `--repo` 成功 → 更新该登记项的 `repoRoot`
-- `ANDOPS_REPO`、`--dry-run`、`--no-register` → 不写回 `repoRoot`
-- `--all --repo` → 本次覆盖，不回写任何登记项
+| 动作 | 何时写 | 结果 |
+|------|--------|------|
+| 种子 | `and init`、`and update` 的自动登记，且全局源为空 | 写入本次源（`--repo` 或 `ANDOPS_REPO` 均可） |
+| 重钉 | 单项目显式 `and update --repo <path>` | 覆盖全局源（影响全部登记项） |
+| 不写 | `ANDOPS_REPO` 覆盖、`--all --repo`、`--no-register`、`--dry-run` | 保持原值 |
+
+- `and init` 已有全局源时**不覆盖**；本次源不同会警告，并提示用 `and update --repo <本次源>` 切换
+- 写入前校验：源必须是**主 checkout**；linked worktree 不会被写成全局源
+  - `and init` 需要种子而源是 worktree → 直接报错（`--no-register` 可只安装不登记）
+  - `and update --repo <worktree>` → 照常更新，但跳过写源并警告
+- 换源后，各项目 `AGENTS.md` 指针里的源路径由下一次 `and update` 刷新（blocked 的项目不会自动跟随）
+
+## 多项目接入与日常更新
+
+首次接入（N 个项目、一个稳定 checkout）：
+
+```bash
+export ANDOPS_REPO=D:/code/andops
+cd D:/code/myagent   && and init --yes      # 第一次 init 种下全局源
+cd D:/code/mynewapi  && and init --yes      # 源已相同：静默
+cd D:/code/legacy    && and update --repo D:/code/andops --yes   # 存量已装项目：更新并自动登记
+and list
+and update --all --dry-run
+and update --all
+```
+
+日常：
+
+```bash
+and update --all                   # 计划 -> 确认 -> 清理失效项 -> 逐个更新
+and update --all --skip-worktrees  # 跳过 linked worktree
+```
+
+新增一个项目：源相同静默；源不同则保留原源并警告——切换全局源用 `and update --repo <新源>`，一次性安装用 `--no-register`。
+
+换源：`and update --repo <新>` 重钉全局源；`--all --repo` / `ANDOPS_REPO` 只覆盖本轮。换源后各项目 `AGENTS.md` 指针在下一次 update 时刷新。
+
+worktree：批量用 `--skip-worktrees`；worktree 内自同步用 `and update --repo . --no-register`（不带 `--no-register` 时只跳过写源，不会污染全局源）。
 
 ## 安全边界
 
@@ -203,7 +247,7 @@ update 的分类：
 - `--json`：stdout 只输出一个 JSON 文档，进度与警告走 stderr；`and update --json` 非 `--dry-run` 时必须同时 `--yes`
 - 致命错误在 `--json` 下也以 JSON 输出（`{"command": ..., "ok": false, "error": {"message": ...}}`）
 - `--dry-run`：只 plan、不确认、不写项目 / 登记表，也不创建 `ANDOPS_HOME`
-- `--strict`：单项目与批量都在 `blocked` / `partial`（批量另含 `missing` / `not-installed` / `failed`）时退出 1
+- `--strict`：单项目与批量都在 `blocked` / `partial`（批量另含 `unreachable` / `failed`）时退出 1；`pruned` 与 `skipped` 不算失败
 - apply 失败或登记失败退出 1；空登记表 / 仅 `skipped` 退出 0
 
 ## 模板自定义
@@ -250,7 +294,7 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 
 - **只移除登记**：`and forget <path>`；项目文件保持不变
 - **恢复某个项目的部署面**：用项目自己的 git 回退 `.opencode/` 与 `AGENTS.md`，再按需重新 `and init` / `and update`
-- **回退 CLI 版本**：切回上一版代码，在 `cli/` 重新 `npm run build` / `npm link`；登记表 schema 版本仍为 `1`，无需迁移
+- **回退 CLI 版本**：切回上一版代码，在 `cli/` 重新 `npm run build` / `npm link`。若上一版不认识 v2 登记表，先备份 `~/.andops/installs.json`，再把 `source.repoRoot` 回填到各登记项的 `repoRoot`（或删除登记表后逐个 `and update --repo <源>`）
 - 如需重置登记表，先备份 `~/.andops/installs.json`，再删除；CLI 下次写入会重新创建（损坏文件不会被自动重建）
 
 ## 注意

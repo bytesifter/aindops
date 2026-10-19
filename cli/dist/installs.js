@@ -1,14 +1,18 @@
 // 用户级安装登记表：~/.andops/installs.json（ANDOPS_HOME 可覆盖）
 //
-// 设计约束（openspec change: add-andops-install-registry-and-update-all）：
-// - 登记表只做索引，不复制项目 manifest 的部署面；
+// 设计约束（openspec change: rework-installs-registry）：
+// - v2：源提升为顶层唯一 `source.repoRoot`，登记项不再存 `repoRoot`；
+// - 读兼容 v1（逐条 repoRoot），写一律落 v2；
 // - 缺失 = 空登记；损坏 / 版本不支持 = 报错，绝不静默重建；
+// - 全局源写入分 none / seed / pin 三态（见 SourceIntent）；
 // - 写操作走独占锁 + 同目录临时文件 rename（Windows 下尽力保证 0600）。
 import { promises as fs } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { normalizePath, pathKey, toSlash } from "./paths.js";
-export const REGISTRY_VERSION = 1;
+import { detectLinkedWorktree, isValidRepoRoot } from "./project.js";
+export const REGISTRY_VERSION = 2;
+export const LEGACY_REGISTRY_VERSION = 1;
 export const REGISTRY_FILE = "installs.json";
 export const LOCK_FILE = "installs.lock";
 const LOCK_STALE_MS = 10 * 60 * 1000;
@@ -34,7 +38,7 @@ function resolveHome(home) {
     return home && home.trim().length > 0 ? path.resolve(home) : resolveAndopsHome();
 }
 function emptyRegistry() {
-    return { version: REGISTRY_VERSION, installs: [] };
+    return { version: REGISTRY_VERSION, source: { repoRoot: null }, installs: [] };
 }
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -46,6 +50,13 @@ function newerThan(a, b) {
         return a.lastUpdatedAt > b.lastUpdatedAt;
     return ta > tb;
 }
+/** 可作为全局源的目录：有效 AndOps 仓库且不是 linked worktree */
+async function isStableRepoRoot(candidate) {
+    if (!(await isValidRepoRoot(candidate)))
+        return false;
+    const worktree = await detectLinkedWorktree(candidate);
+    return !worktree.linked;
+}
 async function loadRegistry(home) {
     const file = path.join(home, REGISTRY_FILE);
     let raw;
@@ -54,8 +65,15 @@ async function loadRegistry(home) {
     }
     catch (err) {
         const code = err.code;
-        if (code === "ENOENT")
-            return { registry: emptyRegistry(), warnings: [], exists: false };
+        if (code === "ENOENT") {
+            return {
+                registry: emptyRegistry(),
+                warnings: [],
+                exists: false,
+                fileVersion: null,
+                legacyRepoRoots: {},
+            };
+        }
         throw new RegistryError(`读取安装登记表失败：${toSlash(file)}（${err.message}）`);
     }
     let parsed;
@@ -69,64 +87,105 @@ async function loadRegistry(home) {
         throw new RegistryError(`安装登记表结构非法：${toSlash(file)}（应为对象）`);
     }
     const obj = parsed;
-    if (obj.version !== REGISTRY_VERSION) {
-        throw new RegistryError(`安装登记表版本不受支持：${String(obj.version)}（当前仅支持 ${REGISTRY_VERSION}）`);
+    const fileVersion = obj.version;
+    if (fileVersion !== LEGACY_REGISTRY_VERSION && fileVersion !== REGISTRY_VERSION) {
+        throw new RegistryError(`安装登记表版本不受支持：${String(fileVersion)}（当前支持 ${LEGACY_REGISTRY_VERSION}、${REGISTRY_VERSION}）`);
     }
     if (!Array.isArray(obj.installs)) {
         throw new RegistryError(`安装登记表结构非法：${toSlash(file)}（installs 应为数组）`);
     }
+    let sourceRepoRoot = null;
+    if (fileVersion === REGISTRY_VERSION) {
+        const source = obj.source;
+        if (typeof source !== "object" || source === null || Array.isArray(source)) {
+            throw new RegistryError(`安装登记表结构非法：${toSlash(file)}（source 应为对象）`);
+        }
+        const value = source.repoRoot;
+        if (value !== null && !isNonEmptyString(value)) {
+            throw new RegistryError(`安装登记表结构非法：${toSlash(file)}（source.repoRoot 应为非空字符串或 null）`);
+        }
+        sourceRepoRoot = value === null ? null : await normalizePath(value);
+    }
     const warnings = [];
-    const records = [];
+    const entries = [];
     for (const [index, item] of obj.installs.entries()) {
         if (typeof item !== "object" || item === null || Array.isArray(item)) {
             throw new RegistryError(`安装登记表条目非法（第 ${index + 1} 项：应为对象）`);
         }
         const entry = item;
-        for (const field of ["path", "repoRoot", "registeredAt", "lastUpdatedAt", "cliVersion"]) {
+        const fields = fileVersion === LEGACY_REGISTRY_VERSION
+            ? ["path", "repoRoot", "registeredAt", "lastUpdatedAt", "cliVersion"]
+            : ["path", "registeredAt", "lastUpdatedAt", "cliVersion"];
+        for (const field of fields) {
             if (!isNonEmptyString(entry[field])) {
                 throw new RegistryError(`安装登记表条目非法（第 ${index + 1} 项：${field} 缺失或为空）`);
             }
         }
-        records.push({
-            path: await normalizePath(entry.path),
-            repoRoot: await normalizePath(entry.repoRoot),
-            registeredAt: entry.registeredAt,
-            lastUpdatedAt: entry.lastUpdatedAt,
-            cliVersion: entry.cliVersion,
+        entries.push({
+            record: {
+                path: await normalizePath(entry.path),
+                registeredAt: entry.registeredAt,
+                lastUpdatedAt: entry.lastUpdatedAt,
+                cliVersion: entry.cliVersion,
+            },
+            repoRoot: fileVersion === LEGACY_REGISTRY_VERSION
+                ? await normalizePath(entry.repoRoot)
+                : undefined,
         });
+    }
+    // v1 -> v2：取数组顺序中第一条"有效仓库且非 linked worktree"的 repoRoot
+    if (fileVersion === LEGACY_REGISTRY_VERSION) {
+        for (const entry of entries) {
+            if (!entry.repoRoot)
+                continue;
+            if (await isStableRepoRoot(entry.repoRoot)) {
+                sourceRepoRoot = entry.repoRoot;
+                break;
+            }
+        }
     }
     // 去重：同路径保留 lastUpdatedAt 较新者并警告
     const byKey = new Map();
-    for (const record of records) {
-        const key = pathKey(record.path);
+    for (const entry of entries) {
+        const key = pathKey(entry.record.path);
         const previous = byKey.get(key);
         if (!previous) {
-            byKey.set(key, record);
+            byKey.set(key, entry);
             continue;
         }
-        const keep = newerThan(record, previous) ? record : previous;
+        const keep = newerThan(entry.record, previous.record) ? entry : previous;
         byKey.set(key, keep);
-        warnings.push(`安装登记表存在重复项 ${record.path}，已保留最近更新的一条`);
+        warnings.push(`安装登记表存在重复项 ${entry.record.path}，已保留最近更新的一条`);
+    }
+    const legacyRepoRoots = {};
+    for (const [key, entry] of byKey) {
+        if (entry.repoRoot)
+            legacyRepoRoots[key] = entry.repoRoot;
     }
     return {
-        registry: { version: REGISTRY_VERSION, installs: [...byKey.values()] },
+        registry: {
+            version: REGISTRY_VERSION,
+            source: { repoRoot: sourceRepoRoot },
+            installs: [...byKey.values()].map((entry) => entry.record),
+        },
         warnings,
         exists: true,
+        fileVersion,
+        legacyRepoRoots,
     };
 }
-/** 读取登记表（不创建目录、不写文件） */
+/** 读取登记表（不创建目录、不写文件、不触发迁移） */
 export async function readRegistry(home) {
     return loadRegistry(resolveHome(home));
 }
 function serializeRegistry(registry) {
     const installs = registry.installs.map((record) => ({
         path: record.path,
-        repoRoot: record.repoRoot,
         registeredAt: record.registeredAt,
         lastUpdatedAt: record.lastUpdatedAt,
         cliVersion: record.cliVersion,
     }));
-    return JSON.stringify({ version: REGISTRY_VERSION, installs }, null, 2) + "\n";
+    return (JSON.stringify({ version: REGISTRY_VERSION, source: { repoRoot: registry.source.repoRoot }, installs }, null, 2) + "\n");
 }
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -213,20 +272,40 @@ async function mutate(home, fn) {
         await release();
     }
 }
+/** 应用源写入意图（已规范化）；返回是否发生变化 */
+function applySource(registry, intent) {
+    if (!intent || intent.mode === "none" || !intent.repoRoot)
+        return false;
+    if (intent.mode === "pin") {
+        registry.source.repoRoot = intent.repoRoot;
+        return true;
+    }
+    if (registry.source.repoRoot === null) {
+        registry.source.repoRoot = intent.repoRoot;
+        return true;
+    }
+    return false;
+}
+async function normalizeIntent(intent) {
+    if (!intent || intent.mode === "none")
+        return null;
+    if (!intent.repoRoot || intent.repoRoot.trim().length === 0)
+        return null;
+    return { mode: intent.mode, repoRoot: await normalizePath(intent.repoRoot) };
+}
 /** 新增或更新登记项：保留 registeredAt，刷新 lastUpdatedAt / cliVersion */
 export async function upsert(input, home) {
     const at = input.at ?? new Date().toISOString();
     const cliVersion = input.cliVersion ?? "0.0.0";
     const recordPath = await normalizePath(input.path);
-    const repoRoot = await normalizePath(input.repoRoot);
     const key = pathKey(recordPath);
+    const intent = await normalizeIntent(input.source);
     return mutate(home, (registry) => {
+        applySource(registry, intent);
         const index = registry.installs.findIndex((record) => pathKey(record.path) === key);
         if (index >= 0) {
-            const existing = registry.installs[index];
             const updated = {
-                ...existing,
-                repoRoot: input.updateRepoRoot === false ? existing.repoRoot : repoRoot,
+                ...registry.installs[index],
                 lastUpdatedAt: at,
                 cliVersion,
             };
@@ -235,7 +314,6 @@ export async function upsert(input, home) {
         }
         const record = {
             path: recordPath,
-            repoRoot,
             registeredAt: at,
             lastUpdatedAt: at,
             cliVersion,
@@ -254,15 +332,14 @@ export async function touch(recordPath, options = {}, home) {
         return false;
     const at = options.at ?? new Date().toISOString();
     const cliVersion = options.cliVersion ?? "0.0.0";
-    const repoRoot = options.repoRoot ? await normalizePath(options.repoRoot) : null;
+    const intent = await normalizeIntent(options.source);
     return mutate(resolved, (current) => {
         const index = current.installs.findIndex((record) => pathKey(record.path) === key);
         if (index < 0)
             return { changed: false, value: false };
-        const existing = current.installs[index];
+        applySource(current, intent);
         current.installs[index] = {
-            ...existing,
-            repoRoot: repoRoot ?? existing.repoRoot,
+            ...current.installs[index],
             lastUpdatedAt: at,
             cliVersion,
         };

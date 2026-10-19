@@ -29,6 +29,20 @@ export async function isInstalledProject(targetDir) {
     return false;
 }
 /**
+ * AndOps 仓库判定：含 `cli/templates/AGENTS.md.template`。
+ * 仅做存在性判定，供登记表迁移筛选源时复用。
+ */
+export async function isValidRepoRoot(repoRoot) {
+    return pathExists(path.join(repoRoot, "cli", "templates", "AGENTS.md.template"));
+}
+/** 校验并抛错；报错文案被 CLI 与测试依赖 */
+export async function validateRepoRoot(repoRoot) {
+    const marker = path.join(repoRoot, "cli", "templates", "AGENTS.md.template");
+    if (!(await pathExists(marker))) {
+        throw new Error(`不是有效的 AndOps 仓库（缺 ${marker}）：${repoRoot}`);
+    }
+}
+/**
  * linked worktree 检测（纯 fs，不调用 git）：
  * `.git` 为文件 → 读 `gitdir:` → 该 gitdir 下存在 `commondir` 即 linked worktree。
  * submodule 通常无 `commondir`，不跳过；检测失败按非 worktree 处理并警告。

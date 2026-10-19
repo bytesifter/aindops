@@ -247,7 +247,7 @@ export function usage(): string {
       更新当前已安装项目到仓库最新状态（必须先 and init）
   and update --all [--repo <path>] [--yes] [--skip-worktrees] [--force-agents]
              [--strict] [--json] [--dry-run] [--allow-dirty-source] [--no-register]
-      遍历用户级安装登记表，先计划全部再一次确认后逐个更新
+      遍历用户级安装登记表，先计划全部再一次确认后逐个更新，并清理失效登记项
   and list [--json]
       只读列出安装登记与安装状态
   and forget <path>... [--json]
@@ -256,19 +256,23 @@ export function usage(): string {
 
 选项:
   --target <agent>         目标 agent（默认 opencode；多 agent 扩展预留）
-  --repo <path>            AndOps 仓库根目录（缺省读环境变量 ANDOPS_REPO；update 还可回退登记项）
+  --repo <path>            AndOps 仓库根目录（缺省读环境变量 ANDOPS_REPO；update 还可回退登记表全局源）
   --yes, -y                跳过交互确认
-  --no-register            本次不写安装登记表（仍可读取登记表解析源）
+  --no-register            本次不写安装登记表（不新增、不刷新时间戳、不写全局源、不清理失效项）
   --all                    更新安装登记表中的全部项目
   --skip-worktrees         与 --all 连用，跳过 linked worktree
   --force-agents           覆盖被判为 blocked 的 AGENTS.md（仅 update）
-  --strict                 存在 blocked / partial / missing / not-installed / failed 时退出 1
+  --strict                 存在 blocked / partial / unreachable / failed 时退出 1
   --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
   --dry-run                只生成计划，零写入（不确认）
   --allow-dirty-source     源仓库 skills/ 有未提交改动时仍允许 apply
 
 环境变量:
-  ANDOPS_REPO              AndOps 仓库根目录（--repo 优先）
+  ANDOPS_REPO              AndOps 仓库根目录（--repo 优先；仅空源时用于建立全局源）
   ANDOPS_HOME              安装登记表目录（默认 ~/.andops）
+
+全局源:
+  and init 与自动登记在全局源为空时种下；仅 and update --repo <path> 重钉。
+  linked worktree 不会被写成全局源（需要自同步时加 --no-register）。
 `;
 }

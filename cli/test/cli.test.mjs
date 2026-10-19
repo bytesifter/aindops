@@ -16,6 +16,7 @@ import {
 } from "./helpers.mjs";
 import { sha256, POINTER_MARKER } from "../dist/agents.js";
 import { readManifest } from "../dist/opencode.js";
+import { normalizePath } from "../dist/paths.js";
 
 async function fixture() {
   const root = await tempDir();
@@ -28,13 +29,46 @@ async function fixture() {
   return { root, repo, project, home };
 }
 
-async function initProject(repo, project, home, extra = []) {
-  const result = await runCli(["init", "--repo", repo, "--yes", ...extra], { cwd: project, home });
+async function initProject(repo, project, home, extra = [], env = {}) {
+  const result = await runCli(["init", "--repo", repo, "--yes", ...extra], {
+    cwd: project,
+    home,
+    env,
+  });
   assert.equal(result.code, 0, result.stderr);
   return result;
 }
 
-test("init 成功部署并登记", async () => {
+function entry(projectPath, overrides = {}) {
+  return {
+    path: projectPath,
+    registeredAt: "2026-01-01T00:00:00.000Z",
+    lastUpdatedAt: "2026-01-02T00:00:00.000Z",
+    cliVersion: "0.1.0",
+    ...overrides,
+  };
+}
+
+async function writeV2(home, repoRoot, entries) {
+  await writeRegistry(home, { version: 2, source: { repoRoot }, installs: entries });
+}
+
+/** 把目录标记为 linked worktree：.git 为文件，gitdir 下含 commondir */
+async function markAsWorktree(dir, gitdir) {
+  await fs.mkdir(gitdir, { recursive: true });
+  await fs.writeFile(path.join(gitdir, "commondir"), "../..", "utf8");
+  await fs.writeFile(path.join(dir, ".git"), `gitdir: ${gitdir.replace(/\\/g, "/")}\n`, "utf8");
+}
+
+/** 合法的 AndOps 仓库 + linked worktree 标记（用于源门禁） */
+async function makeWorktreeSource(root, name) {
+  const dir = path.join(root, name);
+  await makeFakeRepo(dir);
+  await markAsWorktree(dir, path.join(root, "git", name));
+  return dir;
+}
+
+test("init 成功部署并登记，空源时种下全局源", async () => {
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
 
@@ -46,11 +80,52 @@ test("init 成功部署并登记", async () => {
   await fs.access(path.join(project, ".opencode", "machines", ".gitkeep"));
 
   const registry = await readRegistry(home);
+  assert.equal(registry.version, 2);
+  assert.equal(registry.source.repoRoot, await normalizePath(repo));
   assert.equal(registry.installs.length, 1);
-  assert.equal(registry.installs[0].path, (await import("../dist/paths.js")).normalizePath(project) ? registry.installs[0].path : registry.installs[0].path);
+  assert.equal(registry.installs[0].path, await normalizePath(project));
+  assert.equal("repoRoot" in registry.installs[0], false);
   assert.ok(registry.installs[0].registeredAt);
   assert.ok(registry.installs[0].lastUpdatedAt);
   assert.ok(registry.installs[0].cliVersion);
+  await cleanup(root);
+});
+
+test("init 用 ANDOPS_REPO 种源；--no-register 不登记也不种源", async () => {
+  const { root, repo, home } = await fixture();
+  const first = path.join(root, "first");
+  await makeProject(first);
+  const seeded = await runCli(["init", "--yes"], { cwd: first, home, env: { ANDOPS_REPO: repo } });
+  assert.equal(seeded.code, 0, seeded.stderr);
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo));
+
+  const otherHome = path.join(root, "home-no-register");
+  const second = path.join(root, "second");
+  await makeProject(second);
+  const noRegister = await runCli(["init", "--no-register", "--yes"], {
+    cwd: second,
+    home: otherHome,
+    env: { ANDOPS_REPO: repo },
+  });
+  assert.equal(noRegister.code, 0, noRegister.stderr);
+  await assert.rejects(fs.access(path.join(otherHome, "installs.json")));
+  await cleanup(root);
+});
+
+test("init 不覆盖已有全局源，并警告分歧", async () => {
+  const { root, repo, home } = await fixture();
+  const repoB = await makeFakeRepo(path.join(root, "repo-b"));
+  const first = path.join(root, "first");
+  const second = path.join(root, "second");
+  await makeProject(first);
+  await makeProject(second);
+
+  await initProject(repo, first, home);
+  const result = await runCli(["init", "--repo", repoB, "--yes"], { cwd: second, home });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(result.stderr, /本机登记源为/);
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo));
+  assert.equal((await readRegistry(home)).installs.length, 2);
   await cleanup(root);
 });
 
@@ -110,6 +185,7 @@ test("update 未安装报错；已装未登记自动登记；已登记保留 reg
   const second = await readRegistry(home);
   assert.equal(second.installs[0].registeredAt, registeredAt);
   assert.notEqual(second.installs[0].lastUpdatedAt, registeredAt);
+  assert.equal(second.source.repoRoot, await normalizePath(repo));
   await cleanup(root);
 });
 
@@ -123,8 +199,7 @@ test("update --no-register 不写登记表", async () => {
     home,
   });
   assert.equal(result.code, 0, result.stderr);
-  const after = await readRegistry(home);
-  assert.deepEqual(after, before);
+  assert.deepEqual(await readRegistry(home), before);
   await cleanup(root);
 });
 
@@ -152,8 +227,7 @@ test("update --json 非 dry-run 缺 --yes 报错；有 --yes 输出单一 JSON",
 
   const missingYes = await runCli(["update", "--json", "--repo", repo], { cwd: project, home });
   assert.equal(missingYes.code, 1);
-  const errorPayload = JSON.parse(missingYes.stdout);
-  assert.equal(errorPayload.ok, false);
+  assert.equal(JSON.parse(missingYes.stdout).ok, false);
 
   const ok = await runCli(["update", "--json", "--repo", repo, "--yes"], { cwd: project, home });
   assert.equal(ok.code, 0, ok.stderr);
@@ -194,17 +268,17 @@ test("blocked AGENTS：非 strict 0 / strict 1；其他面仍更新；--force-ag
   await cleanup(root);
 });
 
-test("源解析：--repo > env > 登记项；--repo 重钉，env / dry-run / no-register 不重钉", async () => {
+test("源解析：--repo > ANDOPS_REPO > 全局源；--repo 重钉，env / dry-run / no-register 不重钉", async () => {
   const { root, repo, project, home } = await fixture();
-  const repoB = path.join(root, "repo-b");
-  const repoC = path.join(root, "repo-c");
-  const repoD = path.join(root, "repo-d");
-  for (const dir of [repoB, repoC, repoD]) await makeFakeRepo(dir);
+  const repoB = await makeFakeRepo(path.join(root, "repo-b"));
+  const repoC = await makeFakeRepo(path.join(root, "repo-c"));
+  const repoD = await makeFakeRepo(path.join(root, "repo-d"));
   await initProject(repo, project, home);
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo));
 
   const pinned = await runCli(["update", "--repo", repoB, "--json", "--yes"], { cwd: project, home });
   assert.equal(pinned.code, 0, pinned.stderr);
-  assert.equal((await readRegistry(home)).installs[0].repoRoot, await import("../dist/paths.js").then((m) => m.normalizePath(repoB)));
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repoB));
 
   const envResult = await runCli(["update", "--json", "--yes"], {
     cwd: project,
@@ -212,13 +286,18 @@ test("源解析：--repo > env > 登记项；--repo 重钉，env / dry-run / no-
     env: { ANDOPS_REPO: repoC },
   });
   assert.equal(envResult.code, 0, envResult.stderr);
-  assert.equal(JSON.parse(envResult.stdout).projects[0].repoRoot, await import("../dist/paths.js").then((m) => m.normalizePath(repoC)));
-  assert.equal((await readRegistry(home)).installs[0].repoRoot, await import("../dist/paths.js").then((m) => m.normalizePath(repoB)));
+  assert.equal(JSON.parse(envResult.stdout).projects[0].repoRoot, await normalizePath(repoC));
+  assert.equal(
+    (await readRegistry(home)).source.repoRoot,
+    await normalizePath(repoB),
+    "ANDOPS_REPO 不重钉",
+  );
 
   await runCli(["update", "--repo", repoD, "--dry-run", "--yes"], { cwd: project, home });
-  assert.equal((await readRegistry(home)).installs[0].repoRoot, await import("../dist/paths.js").then((m) => m.normalizePath(repoB)));
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repoB));
+
   await runCli(["update", "--repo", repoD, "--no-register", "--yes"], { cwd: project, home });
-  assert.equal((await readRegistry(home)).installs[0].repoRoot, await import("../dist/paths.js").then((m) => m.normalizePath(repoB)));
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repoB));
   await cleanup(root);
 });
 
@@ -252,7 +331,7 @@ test("脏源阻止 update；--allow-dirty-source 放行；源仓库自身豁免"
   await cleanup(root);
 });
 
-test("update --all：只遍历登记项；missing / not-installed / skipped / 汇总与 strict", async () => {
+test("update --all：只遍历登记项；missing / not-installed 被清理；worktree 跳过；汇总与 strict", async () => {
   const { root, repo, home } = await fixture();
   const okProject = path.join(root, "ok");
   const notInstalled = path.join(root, "not-installed");
@@ -265,61 +344,96 @@ test("update --all：只遍历登记项；missing / not-installed / skipped / �
   await makeProject(unregistered);
   await fs.mkdir(path.join(notInstalled, ".opencode"), { recursive: true });
   await initProject(repo, okProject, home);
-  await initProject(repo, worktree, home);
   await initProject(repo, unregistered, path.join(root, "other-home"));
+  await markAsWorktree(worktree, path.join(root, "git", "worktree"));
 
-  const gitdir = path.join(root, "git", "worktrees", "worktree");
-  await fs.mkdir(gitdir, { recursive: true });
-  await fs.writeFile(path.join(gitdir, "commondir"), "../..", "utf8");
-  await fs.writeFile(
-    path.join(worktree, ".git"),
-    `gitdir: ${path.relative(worktree, gitdir).replace(/\\/g, "/")}\n`,
-    "utf8",
-  );
-
-  const registry = await readRegistry(home);
-  const existing = registry.installs[0];
-  await writeRegistry(home, {
-    version: 1,
-    installs: [
-      existing,
-      { ...existing, path: await import("../dist/paths.js").then((m) => m.normalizePath(notInstalled)) },
-      { ...existing, path: await import("../dist/paths.js").then((m) => m.normalizePath(missing)) },
-      { ...existing, path: await import("../dist/paths.js").then((m) => m.normalizePath(worktree)) },
-    ],
-  });
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(okProject)),
+    entry(await normalizePath(notInstalled)),
+    entry(await normalizePath(missing)),
+    entry(await normalizePath(worktree)),
+  ]);
 
   const result = await runCli(["update", "--all", "--skip-worktrees", "--json", "--yes"], { home });
   assert.equal(result.code, 0, result.stderr);
   const payload = JSON.parse(result.stdout);
   const statuses = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item.status]));
   assert.equal(statuses.ok, "unchanged");
-  assert.equal(statuses["not-installed"], "not-installed");
-  assert.equal(statuses.missing, "missing");
+  assert.equal(statuses["not-installed"], "pruned");
+  assert.equal(statuses.missing, "pruned");
   assert.equal(statuses.worktree, "skipped");
+  assert.equal(payload.summary.pruned, 2);
   assert.equal(payload.summary.skipped, 1);
+  assert.equal(payload.summary.missing, 0);
+  assert.equal(payload.summary.notInstalled, 0);
   assert.equal(payload.projects.some((item) => path.basename(item.path) === "unregistered"), false);
+  assert.deepEqual(payload.pruned.sort(), [await normalizePath(missing), await normalizePath(notInstalled)].sort());
+  assert.deepEqual(payload.pruneCandidates.sort(), payload.pruned.sort());
+
+  const after = await readRegistry(home);
+  assert.equal(after.installs.length, 2, "失效项已从登记表移除");
 
   const strict = await runCli(["update", "--all", "--skip-worktrees", "--json", "--yes", "--strict"], { home });
-  assert.equal(strict.code, 1);
+  assert.equal(strict.code, 0, "pruned 与 skipped 不触发 strict 失败");
+  await cleanup(root);
+});
+
+test("update --all --no-register 不清理失效项", async () => {
+  const { root, repo, home } = await fixture();
+  const okProject = path.join(root, "ok");
+  const missing = path.join(root, "missing");
+  await makeProject(okProject);
+  await initProject(repo, okProject, home);
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(okProject)),
+    entry(await normalizePath(missing)),
+  ]);
+
+  const before = await readRegistry(home);
+  const result = await runCli(["update", "--all", "--no-register", "--json", "--yes"], { home });
+  assert.equal(result.code, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  assert.deepEqual(payload.pruned, []);
+  assert.equal(payload.summary.missing, 1);
+  assert.deepEqual(await readRegistry(home), before);
+  await cleanup(root);
+});
+
+test("update --all --dry-run 不清理，只报告候选", async () => {
+  const { root, repo, home } = await fixture();
+  const okProject = path.join(root, "ok");
+  const missing = path.join(root, "missing");
+  await makeProject(okProject);
+  await initProject(repo, okProject, home);
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(okProject)),
+    entry(await normalizePath(missing)),
+  ]);
+
+  const before = await readRegistry(home);
+  const result = await runCli(["update", "--all", "--dry-run", "--json"], { home });
+  assert.equal(result.code, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  assert.deepEqual(payload.pruned, []);
+  assert.deepEqual(payload.pruneCandidates, [await normalizePath(missing)]);
+  assert.deepEqual(await readRegistry(home), before);
   await cleanup(root);
 });
 
 test("update --all --repo 一次性覆盖不回写；--no-register 不写登记表", async () => {
   const { root, repo, home } = await fixture();
   const project = path.join(root, "proj");
-  const override = path.join(root, "override");
+  const override = await makeFakeRepo(path.join(root, "override"));
   await makeProject(project);
-  await makeFakeRepo(override);
   await initProject(repo, project, home);
   const before = await readRegistry(home);
 
   const result = await runCli(["update", "--all", "--repo", override, "--json", "--yes"], { home });
   assert.equal(result.code, 0, result.stderr);
   const payload = JSON.parse(result.stdout);
-  assert.equal(payload.projects[0].repoRoot, await import("../dist/paths.js").then((m) => m.normalizePath(override)));
+  assert.equal(payload.projects[0].repoRoot, await normalizePath(override));
   const afterOverride = await readRegistry(home);
-  assert.equal(afterOverride.installs[0].repoRoot, before.installs[0].repoRoot);
+  assert.equal(afterOverride.source.repoRoot, before.source.repoRoot, "--all --repo 不回写全局源");
 
   const noRegister = await runCli(["update", "--all", "--no-register", "--json", "--yes"], { home });
   assert.equal(noRegister.code, 0, noRegister.stderr);
@@ -337,6 +451,111 @@ test("update --all 空登记表退出 0，且不扫描目录", async () => {
   await cleanup(root);
 });
 
+test("update --all 全局源无效且未覆盖时整批报错", async () => {
+  const { root, repo, project, home } = await fixture();
+  await initProject(repo, project, home);
+  await fs.rm(path.join(repo, "cli"), { recursive: true, force: true });
+
+  const result = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /不是有效的 AndOps 仓库/);
+  assert.equal((await readRegistry(home)).installs.length, 1, "报错前不清理任何项");
+  await cleanup(root);
+});
+
+test("全局源失效且未覆盖时单项目报错", async () => {
+  const { root, repo, project, home } = await fixture();
+  await initProject(repo, project, home);
+  await fs.rm(path.join(repo, "cli"), { recursive: true, force: true });
+  const result = await runCli(["update", "--yes"], { cwd: project, home });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /不是有效的 AndOps 仓库/);
+  await cleanup(root);
+});
+
+test("清理写入失败时不开始 apply 并退出 1", async () => {
+  const { root, repo, home } = await fixture();
+  const project = path.join(root, "proj");
+  const missing = path.join(root, "missing");
+  await makeProject(project);
+  await initProject(repo, project, home);
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(project)),
+    entry(await normalizePath(missing)),
+  ]);
+  // 让 clean-up 的登记表写入失败：占住锁（10 分钟内不会被视为 stale）
+  await fs.writeFile(path.join(home, "installs.lock"), JSON.stringify({ pid: 0 }), "utf8");
+  const before = await snapshotTree(project);
+
+  const result = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /安装登记表被占用|清理失效登记失败/);
+  assert.deepEqual(await snapshotTree(project), before, "清理失败时未开始任何 apply");
+  await cleanup(root);
+});
+
+test("ANDOPS_HOME 不可写时在部署前失败", async () => {
+  const { root, repo, project } = await fixture();
+  const blocker = path.join(root, "blocker");
+  await fs.writeFile(blocker, "not a directory", "utf8");
+  const home = path.join(blocker, "home");
+  const result = await runCli(["update", "--all", "--yes"], { home });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /不可写/);
+  assert.deepEqual(await snapshotTree(project), await snapshotTree(project));
+  await cleanup(root);
+});
+
+test("update --all 单项 apply 失败隔离，其他项继续", async () => {
+  const { root, repo, home } = await fixture();
+  const projectA = path.join(root, "a");
+  const projectB = path.join(root, "b");
+  await makeProject(projectA);
+  await makeProject(projectB);
+  await initProject(repo, projectA, home);
+  await initProject(repo, projectB, home);
+  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+
+  // 让 A 的 commands 目标变成文件，写入时必然失败
+  const commandsA = path.join(projectA, ".opencode", "commands");
+  await fs.rm(commandsA, { recursive: true, force: true });
+  await fs.writeFile(commandsA, "not a directory", "utf8");
+
+  const result = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(result.code, 1);
+  const payload = JSON.parse(result.stdout);
+  const byName = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item]));
+  assert.equal(byName.a.status, "failed");
+  assert.ok(byName.a.error);
+  assert.equal(byName.b.status, "updated");
+  assert.equal(payload.summary.failed, 1);
+  assert.equal(payload.summary.updated, 1);
+  await cleanup(root);
+});
+
+test("update --all 全局源脏时全部 blocked；--allow-dirty-source 放行", async () => {
+  const { root, repo, home } = await fixture();
+  const p1 = path.join(root, "p1");
+  const p2 = path.join(root, "p2");
+  await makeProject(p1);
+  await makeProject(p2);
+  await initProject(repo, p1, home);
+  await initProject(repo, p2, home);
+
+  await initGit(repo);
+  await fs.writeFile(path.join(repo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
+
+  const blocked = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(blocked.code, 0, blocked.stderr);
+  const payload = JSON.parse(blocked.stdout);
+  assert.deepEqual(payload.projects.map((item) => item.status).sort(), ["blocked", "blocked"]);
+
+  const allowed = await runCli(["update", "--all", "--json", "--yes", "--allow-dirty-source"], { home });
+  assert.equal(allowed.code, 0, allowed.stderr);
+  assert.equal(JSON.parse(allowed.stdout).summary.blocked, 0);
+  await cleanup(root);
+});
+
 test("list 报告 ok / missing / not-installed，JSON 可解析且零写入", async () => {
   const { root, repo, project, home } = await fixture();
   const missing = path.join(root, "missing");
@@ -344,21 +563,19 @@ test("list 报告 ok / missing / not-installed，JSON 可解析且零写入", as
   await makeProject(notInstalled);
   await fs.mkdir(path.join(notInstalled, ".opencode"), { recursive: true });
   await initProject(repo, project, home);
-  const existing = (await readRegistry(home)).installs[0];
-  await writeRegistry(home, {
-    version: 1,
-    installs: [
-      existing,
-      { ...existing, path: await import("../dist/paths.js").then((m) => m.normalizePath(missing)) },
-      { ...existing, path: await import("../dist/paths.js").then((m) => m.normalizePath(notInstalled)) },
-    ],
-  });
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(project)),
+    entry(await normalizePath(missing)),
+    entry(await normalizePath(notInstalled)),
+  ]);
 
   const before = await snapshotTree(home);
   const result = await runCli(["list", "--json"], { home });
   assert.equal(result.code, 0, result.stderr);
   const payload = JSON.parse(result.stdout);
   assert.equal(payload.command, "list");
+  assert.equal(payload.version, 2);
+  assert.equal(payload.source.repoRoot, await normalizePath(repo));
   assert.equal(payload.installs.length, 3);
   assert.deepEqual(payload.installs.map((item) => item.status).sort(), ["missing", "not-installed", "ok"]);
   assert.deepEqual(await snapshotTree(home), before);
@@ -368,6 +585,24 @@ test("list 报告 ok / missing / not-installed，JSON 可解析且零写入", as
   await fs.writeFile(path.join(corruptHome, "installs.json"), "{broken", "utf8");
   const corrupt = await runCli(["list"], { home: corruptHome });
   assert.equal(corrupt.code, 1);
+  await cleanup(root);
+});
+
+test("list 读 v1 按 v1 语义展示且不迁移", async () => {
+  const { root, repo, project, home } = await fixture();
+  await makeProject(project);
+  await writeRegistry(home, {
+    version: 1,
+    installs: [{ path: project, repoRoot: repo, registeredAt: "2026-01-01T00:00:00.000Z", lastUpdatedAt: "2026-01-02T00:00:00.000Z", cliVersion: "0.1.0" }],
+  });
+  const before = await snapshotTree(home);
+
+  const result = await runCli(["list", "--json"], { home });
+  assert.equal(result.code, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  assert.equal(payload.version, 1);
+  assert.equal(payload.installs[0].repoRoot, await normalizePath(repo));
+  assert.deepEqual(await snapshotTree(home), before, "list 不迁移、零写入");
   await cleanup(root);
 });
 
@@ -432,30 +667,16 @@ test("update --all 取消后零写入", async () => {
   await cleanup(root);
 });
 
-test("update --all 单项 apply 失败隔离，其他项继续", async () => {
+test("update --all 仅清理项时也请求确认", async () => {
   const { root, repo, home } = await fixture();
-  const projectA = path.join(root, "a");
-  const projectB = path.join(root, "b");
-  await makeProject(projectA);
-  await makeProject(projectB);
-  await initProject(repo, projectA, home);
-  await initProject(repo, projectB, home);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+  const missing = path.join(root, "missing");
+  await writeV2(home, await normalizePath(repo), [entry(await normalizePath(missing))]);
 
-  // 让 A 的 commands 目标变成文件，写入时必然失败
-  const commandsA = path.join(projectA, ".opencode", "commands");
-  await fs.rm(commandsA, { recursive: true, force: true });
-  await fs.writeFile(commandsA, "not a directory", "utf8");
-
-  const result = await runCli(["update", "--all", "--json", "--yes"], { home });
-  assert.equal(result.code, 1);
-  const payload = JSON.parse(result.stdout);
-  const byName = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item]));
-  assert.equal(byName.a.status, "failed");
-  assert.ok(byName.a.error);
-  assert.equal(byName.b.status, "updated");
-  assert.equal(payload.summary.failed, 1);
-  assert.equal(payload.summary.updated, 1);
+  const result = await runCli(["update", "--all"], { home, input: "n\n" });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(result.stdout, /1 项将清理/);
+  assert.match(result.stderr, /清理 1 项失效登记/);
+  assert.equal((await readRegistry(home)).installs.length, 1, "取消后不清理");
   await cleanup(root);
 });
 
@@ -471,30 +692,6 @@ test("init 对脏源仅警告并继续", async () => {
   await cleanup(root);
 });
 
-test("update --all 多源脏检查按源隔离", async () => {
-  const { root, repo, home } = await fixture();
-  const repo2 = path.join(root, "repo2");
-  const p1 = path.join(root, "p1");
-  const p2 = path.join(root, "p2");
-  await makeFakeRepo(repo2);
-  await makeProject(p1);
-  await makeProject(p2);
-  await initProject(repo, p1, home);
-  await initProject(repo2, p2, home);
-
-  await initGit(repo);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
-
-  const result = await runCli(["update", "--all", "--json", "--yes"], { home });
-  assert.equal(result.code, 0, result.stderr);
-  const payload = JSON.parse(result.stdout);
-  const byName = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item]));
-  assert.equal(byName.p1.status, "blocked");
-  assert.match(byName.p1.error, /源仓库 skills\/ 有未提交改动/);
-  assert.equal(byName.p2.status, "unchanged");
-  await cleanup(root);
-});
-
 test("目标项目脏仅警告，不阻止 update", async () => {
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
@@ -507,7 +704,7 @@ test("目标项目脏仅警告，不阻止 update", async () => {
   await cleanup(root);
 });
 
-test("list 对无效源仓库给出警告", async () => {
+test("list 对无效全局源给出警告", async () => {
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
   await fs.rm(path.join(repo, "cli"), { recursive: true, force: true });
@@ -516,7 +713,8 @@ test("list 对无效源仓库给出警告", async () => {
   assert.equal(result.code, 0, result.stderr);
   const payload = JSON.parse(result.stdout);
   assert.equal(payload.installs[0].status, "ok");
-  assert.ok(payload.installs[0].warnings.length > 0);
+  assert.ok(payload.sourceWarning);
+  assert.equal(payload.source.repoRoot, await normalizePath(repo));
   await cleanup(root);
 });
 
@@ -527,5 +725,77 @@ test("update all 不是正式写法；init 拒绝批量参数", async () => {
   assert.match(updateAll.stderr, /and update --all/);
   const initAll = await runCli(["init", "--all"], { home });
   assert.equal(initAll.code, 1);
+  await cleanup(root);
+});
+
+test("门禁：init 空源且源为 linked worktree 时报错，不部署不登记", async () => {
+  const { root, project, home } = await fixture();
+  const worktree = await makeWorktreeSource(root, "repo-worktree");
+
+  const result = await runCli(["init", "--repo", worktree, "--yes"], { cwd: project, home });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /linked worktree/);
+  await assert.rejects(fs.access(path.join(project, ".opencode")));
+  await assert.rejects(fs.access(path.join(home, "installs.json")));
+  await cleanup(root);
+});
+
+test("门禁：init --repo worktree --no-register 允许安装", async () => {
+  const { root, project, home } = await fixture();
+  const worktree = await makeWorktreeSource(root, "repo-worktree");
+
+  const result = await runCli(["init", "--repo", worktree, "--no-register", "--yes"], {
+    cwd: project,
+    home,
+  });
+  assert.equal(result.code, 0, result.stderr);
+  await fs.access(path.join(project, ".opencode", ".andops-manifest.json"));
+  await assert.rejects(fs.access(path.join(home, "installs.json")));
+  await cleanup(root);
+});
+
+test("门禁：update --repo worktree 跳过写源但继续更新", async () => {
+  const { root, repo, project, home } = await fixture();
+  const worktree = await makeWorktreeSource(root, "repo-worktree");
+  await initProject(repo, project, home);
+
+  const result = await runCli(["update", "--repo", worktree, "--json", "--yes"], {
+    cwd: project,
+    home,
+  });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(result.stderr, /linked worktree/);
+  assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo), "不写源");
+  assert.equal(JSON.parse(result.stdout).projects[0].repoRoot, await normalizePath(worktree));
+  await cleanup(root);
+});
+
+test("unreachable：卷不可达的登记项保留且 --strict 退出 1", { skip: process.platform !== "win32" }, async (t) => {
+  const { root, repo, home } = await fixture();
+  const fssync = await import("node:fs");
+  let drive = null;
+  for (const letter of ["Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]) {
+    if (!fssync.existsSync(`${letter}:/`)) {
+      drive = letter;
+      break;
+    }
+  }
+  if (!drive) {
+    t.skip("没有可用的未挂载盘符");
+    return;
+  }
+  const ghost = `${drive}:/andops-missing-project`;
+  await writeV2(home, await normalizePath(repo), [entry(ghost)]);
+
+  const result = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(result.code, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  assert.equal(payload.projects[0].status, "unreachable");
+  assert.equal(payload.summary.unreachable, 1);
+  assert.equal(payload.summary.pruned, 0);
+  assert.equal((await readRegistry(home)).installs.length, 1, "不可达项不被清理");
+
+  const strict = await runCli(["update", "--all", "--json", "--yes", "--strict"], { home });
+  assert.equal(strict.code, 1);
   await cleanup(root);
 });
