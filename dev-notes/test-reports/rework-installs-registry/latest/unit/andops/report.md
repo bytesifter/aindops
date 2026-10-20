@@ -1,11 +1,11 @@
 # 单元测试证据 rework-installs-registry / andops
 
-- 时间：2026-10-20 09:31:36 ~ 09:38:25
+- 时间：2026-10-20 21:45:34 ~ 21:53:10
 - 层：unit
 - 应用：andops（未启用部署域 → 整个项目视为 1 个单位）
 - 分支：feature/rework-installs-registry
 - 档位（profile）：delivery
-- 代码指纹：17400b01ca14
+- 代码指纹：25c50afb2b02
 - 标准版本：verify-standards 1.8 / AGENTS-test 2.0
 
 ## 摘要
@@ -25,7 +25,7 @@
 
 ## 用例数变化
 
-- 相对上一轮：首轮（同一分支的上一份证据因新增测试计划改变代码树指纹而作废重跑，见 `runs/20261020-092848-fb0d305`）
+- 相对上一轮：用例数与上一轮一致（226）；本轮为**第三次执行**——前两份证据分别因「新增测试计划」与「勾选 6.2」改变代码树指纹而失效，均保留在 `runs/` 下作历史。
 
 ## 明细
 
@@ -39,5 +39,5 @@
 ## 关键风险
 
 - 15 个 shell 套件中 `observe-readonly.test.sh` 与 `provision-dag.test.sh` 依赖活的 101 目标机与 machine 段注入；注入不全时硬失败。属既有套件的外部依赖，非本 change 引入，已在准出记录中登记。
-- 6.2「本机真实迁移核对」的写入半步经人判留到合并并在主 checkout 重建后执行；本证据不覆盖该操作步骤。
-- 本证据绑定的是含 `dev-notes/test-plans/rework-installs-registry/` 的代码树（指纹不排除 test-plans）；上一份以 `fb0d3052` 为指纹的证据因此失效并已重跑。
+- 6.2「本机真实迁移核对」已执行：真实登记表已迁至 v2（5 项、`shiny-squid` 已清理）。在 master 合入并重建主 checkout 之前，全局 `and`（旧构建）会读不懂 v2 并报「版本不受支持」。
+- 代码指纹口径只排除 `dev-notes/test-reports/`，不排除 `openspec/changes/` 与 `dev-notes/test-plans/`；本轮已因此重跑两次，建议后续收窄或扩大排除（已记入一致性核对报告 SUGGESTION）。

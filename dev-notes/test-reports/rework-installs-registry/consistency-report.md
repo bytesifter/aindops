@@ -10,16 +10,13 @@
 
 | 维度 | 结果 |
 |------|------|
-| Completeness | 22/23 tasks（1 项经人判留到合并后执行）；13/13 requirements 有实现 |
+| Completeness | 23/23 tasks（6.2 已于 2026-10-20 12:47 执行：v1→v2 迁移完成，5 项登记，`shiny-squid` pruned=1）；13/13 requirements 有实现 |
 | Correctness | 13/13 requirements 有实现锚点；delta 中无 REMOVED / RENAMED |
 | Coherence | 12 项 design 决策与实现一致，无矛盾 |
 
 ## CRITICAL
 
-1. **任务未完成：6.2 本机真实迁移核对**
-   - 事实：22/23，`worktree_merge_check --completeness-only` 判 `incomplete`。
-   - 判定依据：**无位置证据**（任务清单项，不引用任何 `<file>:<lines>`）。
-   - 处置：已按 `verify-standards.md` §二 交人判；人判为「合并后执行的操作性步骤」，放行。该任务只读与 `--dry-run` 部分已通过（dry-run：5 项登记、0 项可写、1 项待清理），未执行的是改写真实 `~/.andops/installs.json` 的半步。
+无。
 
 ## WARNING
 
@@ -54,4 +51,4 @@
 
 ## 结论
 
-可复核 CRITICAL 数：0。1 条 CRITICAL 无位置证据且已人判放行；2 条 WARNING、2 条 SUGGESTION 记账。按 `verify-standards.md` §三，不构成停下条件，闭环继续。
+可复核 CRITICAL 数：0。本轮无 CRITICAL；2 条 WARNING、3 条 SUGGESTION 记账，不构成停下条件，闭环继续。
