@@ -97,7 +97,7 @@ am_ssh_is_root || am_die "目标机需 root：$(am_ssh_target)"
 
 HAS_SECRETS=0
 [ -f "${AM_ROOT}/.opencode/machines/${AM_MACHINE}.secrets.env.age" ] && HAS_SECRETS=1
-AM_EXPORT="export NODE_IP='${HOST}' REGISTRY='${REGISTRY}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS:-0}' \
+AM_EXPORT="export NODE_IP='${HOST}' HOST='${HOST}' REGISTRY='${REGISTRY}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS:-0}' \
 REGISTRY_UI='${REGISTRY_UI:-on}' \
 $(am_machine_env_prefix)"
 

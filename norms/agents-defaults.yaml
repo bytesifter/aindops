@@ -197,11 +197,11 @@ machine:
   pod_subnet: 192.168.57.0/24
   service_cidr: 192.168.58.0/24
 
-  # ---- 外部入口寻址（基域名；机器面键）----
-  # `host = <ns>.<基域名>`（规范见 ../norms/AGENTS-deploy.md）；空 = 未声明：机器不就绪
-  # （[禁止] 回落内置默认或项目声明面）；各机器在自身声明面给值——命名域（如 m101.lo）或
-  # 地址型（如 <HOST>.nip.io；编码的地址 [必须] 与 HOST 一致，见 ../norms/AGENTS-deploy.md §4.1）。
-  base_domain: ""
+  # ---- 外部入口寻址（基域名由 HOST 派生；机器面不再声明）----
+  # `BASE_DOMAIN = <HOST>.nip.io`（规范见 ../norms/AGENTS-deploy.md §4.1）；
+  # [禁止] 在机器面声明 base_domain（键已退役）；命名域形态已删除。
+  # 机器寻址清单落点（机器域供给发布；消费方只依赖清单，不依赖解析机制）。
+  addressing_manifest: /etc/andops/addressing.json
 
   # ---- 版本与镜像引用（外部件）----
   versions:
