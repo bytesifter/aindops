@@ -35,6 +35,22 @@ export async function pathExists(p) {
         return false;
     }
 }
+/**
+ * 判定登记项路径的可达性：
+ * 存在 -> present；不存在但所在卷根存在 -> missing；卷根也不存在 -> unreachable。
+ * `fs.access` 对"卷未挂载"与"目录已删"同样返回 ENOENT，故需向上取卷根。
+ */
+export async function inspectPath(p) {
+    if (await pathExists(p))
+        return "present";
+    const absolute = path.resolve(p);
+    const root = path.parse(absolute).root;
+    if (!root)
+        return "missing";
+    if (!(await pathExists(root)))
+        return "unreachable";
+    return "missing";
+}
 /** 去掉文件名末尾的 `.md`（command 文件 → skill id） */
 export function commandIdFromFile(name) {
     return name.endsWith(".md") ? name.slice(0, -3) : name;
