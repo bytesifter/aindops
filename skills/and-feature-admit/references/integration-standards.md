@@ -1,6 +1,8 @@
 # and-feature-admit 集成收口标准（skill 内部权威）
 
-本文档是 `and-feature-admit` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-feature-admit/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+本文档是 `and-feature-admit` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-feature-admit/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 是唯一**合并 / 归档 / 收口主干结构**的 skill（**证据类产物**由各产出 skill 各自提交推送，见 `../_shared/references/base-definition.md` §二）；环境看管与游离态固化归 `and-env-tidy`，feature 侧验证与固化归 `and-feature-qualify`。
 
@@ -111,7 +113,7 @@
 
 [必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑）；`auto`（缺省）→ 按下条执行。
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：先 **ensure-ready**，再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`，再经入口 `test --layer` 运行**完整测试**（unit + 系统内 + e2e，三层全跑，产出 `summary.json` 证据）。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：按 `../_shared/references/verification-pipeline.md` 的偏序执行（unit 先在 master worktree 本地跑；环境步再 **ensure-ready**、**供给**——skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`——并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up` / `test --layer`）。三层全跑，产出 `summary.json` 证据。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
 
 [必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**入口**（本 skill 驱动），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
@@ -125,14 +127,19 @@
 
 ## 档位（profile）
 
-| 检查项 | delivery（默认） | smoke |
-|--------|------------------|-------|
+| 检查项 | delivery（默认） | unit-only |
+|--------|------------------|-----------|
 | 安全红线（入口 / 部署入口 / 不可逆） | 全查 | 全查（[禁止] 放宽） |
 | 合并门禁 G3（证据兑现） | 全查 | 全查（[禁止] 放宽；激活哪些层由测试计划声明决定） |
 | master 集成验证 | 三层全跑 | 仅 unit |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
-`smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-18
-**版本**：2.0
+| 档位 | 步骤状态 |
+|------|----------|
+| delivery | `unit` / `build` / `up` / `systest` / `e2e` 全选；三层全跑 |
+| unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
+
+`unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
+**最后更新**：2026-10-19
+**版本**：2.1
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）

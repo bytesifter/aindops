@@ -2,6 +2,8 @@
 
 本文档是 `and-feature-discard` skill 的**行为标准唯一权威**：定义环境收敛中**受控废弃未合并迭代对象**的判定规则。本文件随 skill 分发（位于 `skills/and-feature-discard/references/`），skill 运行时直接引用本文件执行。
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 **边界**：本 skill 只废弃**未合并**的迭代对象；已合并对象的删除归 `and-env-tidy`（审计兜底）/ `and-feature-admit`（合并后删），扫描与环境看管归 `and-env-tidy`。本文件 SHALL NOT 定义已合并对象删除、扫描盘点或主干退出规则。
 
 ## 一、定位与加载
@@ -97,6 +99,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-10-17
-**版本**：1.2
+**最后更新**：2026-10-19
+**版本**：1.3
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

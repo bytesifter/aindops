@@ -1,6 +1,8 @@
 # and-machine-manage 机器域行为标准（skill 内部唯一权威）
 
-本文档是 `and-machine-manage` skill 的**行为标准唯一权威**：定义**机器域**（测试机的**机器供给 / 修复 / 观测 / 执行**）的判定与动作规则。本文件随 skill 分发，运行时直接引用执行，不依赖项目规范体系。
+本文档是 `and-machine-manage` skill 的**行为标准唯一权威**：定义**机器域**（测试机的**机器供给 / 修复 / 观测 / 执行**）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做**机器域**（机器供给 / 修复 / 观测 / 执行）；项目侧部署归项目 `deploy/deploy.sh`；目标机 git / worktree 的建删归收口 / 看管三件套。本文件 SHALL NOT 定义项目部署或本地对象规则。
 
@@ -202,6 +204,6 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 依据来源：**目标（用户意图）+ base-definition（价值序 / 不变量 / 委托边界）+ safety-redlines**。**意图与 `pre`** 见 `./intents.md`。
 
-**最后更新**：2026-10-18
-**版本**：0.11
+**最后更新**：2026-10-19
+**版本**：0.12
 **相关文件**：../SKILL.md、./intents.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`

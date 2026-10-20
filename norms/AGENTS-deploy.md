@@ -80,7 +80,7 @@
 - `build`：构建镜像。
 - `up`：部署 / 升级集群与应用。
 - `check --json`：**就绪读面**——退出 0 = 就绪、非 0 = 未就绪；[必须] 含**凭据缺失** reason，并 [必须] 可判**镜像就绪**（本地 registry ⊇ 镜像清单全集）；[必须] 暴露该环境的**外部入口 host**（启用外部入口时），使消费方与人可读「这个环境叫什么、怎么访问」。镜像清单 [禁止] 含测试镜像（见下）。
-- `test --layer <unit|systest|e2e> [--app <应用>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/AGENTS-test.md` §3.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--layer unit` 不依赖环境，[推荐] 在构建生产镜像**之前**执行（失败即停，见 `./norms/AGENTS-test.md` §4.3）。
+- `test --layer <unit|systest|e2e> [--app <应用>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/AGENTS-test.md` §3.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--layer unit` 不依赖环境。
 - `smoke`：载体感知的**快速档读面**——只回答「环境与主链路活着吗」，供消费方快速确认；[禁止] 作为测试证据使用（证据一律经 `test` 产出并入 `summary.json`）。
 - `recycle --env <活跃环境> --branch <分支>`：回收该分支的 **命名空间 `ns` + 镜像 tag**（**幂等**，主回收后兜底可安全重入）。目标机 worktree 不由入口回收（见 §八）。
 - `warm`（**可选**）：**镜像预热**抓手；入口暴露时 [必须] 覆盖**镜像清单全集**（构建 base + 运行期镜像），供消费方（收口 / 准入 skill）于构建前驱动，未暴露按「不适用」处理。
@@ -235,6 +235,6 @@
 
 [必须] 本文件与被删除的 `deploy/.env` **不同 scope**：后者是 env 默认别名（第二配置源），本文件 env 无关、与 `deploy/envs/<env>.env` 正交，[禁止] 视其为第二配置源。
 
-**最后更新**：2026-10-18
-**版本**：3.2
+**最后更新**：2026-10-19
+**版本**：3.3
 **相关文件**：../AGENTS.md（路由表）、./norms/AGENTS-skill.md（skill 产物落点）、./norms/AGENTS-openspec.md（规范与 spec 边界）
