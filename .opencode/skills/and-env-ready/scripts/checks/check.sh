@@ -139,30 +139,34 @@ else
     if [ ! -f "${ENVF}" ]; then
         ad_rec 配置 C2 机器声明面 FAIL "active=${ACTIVE} 无对应 machines/${ACTIVE}.env（建该文件并填机器作用域键）"
     else
-        req=""; opt=""; der=""
+        req=""; opt=""; der=""; retired=""
         grep -qE '^[[:space:]]*HOST[[:space:]]*=' "${ENVF}" || req="${req} HOST"
-        for k in SSH_USER REGISTRY BUILD_HOST K8S_VERSION HELM_VERSION DNS_SERVERS PROXY_ENABLE PROXY CACHE_DIR REGISTRY_DATA_DIR MONITOR BASE_DOMAIN; do
+        for k in SSH_USER REGISTRY BUILD_HOST K8S_VERSION HELM_VERSION DNS_SERVERS PROXY_ENABLE PROXY CACHE_DIR REGISTRY_DATA_DIR MONITOR; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${ENVF}" || opt="${opt} ${k}"
         done
         for k in CARRIER REPO_DIR_ON_TARGET APP_IMAGE_PREFIX IMAGE_PREFIX PROJECT_NAME; do
             grep -qE "^[[:space:]]*${k}[[:space:]]*=" "${ENVF}" && der="${der} ${k}"
         done
-        # 外部入口启用信号：项目侧引用 BASE_DOMAIN（模板 / 声明）时，机器面必须声明
-        ext_ref=""
-        grep -rqE '\$\{?BASE_DOMAIN\}?|^[[:space:]]*BASE_DOMAIN[[:space:]]*=' "${DEPLOY_DIR}" 2>/dev/null && ext_ref=1
-        if [ -n "${ext_ref}" ] && ! grep -qE '^[[:space:]]*BASE_DOMAIN[[:space:]]*=' "${ENVF}"; then
-            req="${req} BASE_DOMAIN"
-        fi
+        # 外部入口基域名已退役：由 HOST 派生；机器面出现该键即错位
+        grep -qE '^[[:space:]]*BASE_DOMAIN[[:space:]]*=' "${ENVF}" && retired=" BASE_DOMAIN"
         if [ -n "${req}" ]; then
             ad_rec 配置 C2 机器声明面 FAIL "machines/${ACTIVE}.env 必填键缺:${req}（见 references/readiness-standards.md §三 C）"
         elif [ -n "${der}" ]; then
             ad_rec 配置 C2 机器声明面 FAIL "机器面混入应用/项目键:${der}（移出机器面：载体 / 项目派生项归应用侧）"
+        elif [ -n "${retired}" ]; then
+            ad_rec 配置 C2 机器声明面 FAIL "机器面出现已退役键:${retired}（基域名由 HOST 派生，删除该键）"
         elif [ -n "${opt}" ]; then
             ad_rec 配置 C2 机器声明面 PASS "machines/${ACTIVE}.env 就绪（建议补:${opt}）"
         else
             ad_rec 配置 C2 机器声明面 PASS "machines/${ACTIVE}.env 就绪"
         fi
     fi
+fi
+
+# ---- 机器面 HOST（M0 核对 host 的基域名用；从声明面解析，不 source）----
+MF_HOST=""
+if [ -n "${ACTIVE:-}" ] && [ -f "${ROOT}/.opencode/machines/${ACTIVE}.env" ]; then
+    MF_HOST="$(sed -n 's/^[[:space:]]*HOST[[:space:]]*=[[:space:]]*//p' "${ROOT}/.opencode/machines/${ACTIVE}.env" | head -n1 | tr -d '"'"'"'')"
 fi
 
 # ---- 执行环境面（exec-env.local.env）----
@@ -204,7 +208,7 @@ else
         [ -n "${keys}" ] && misplaced="${misplaced} $(basename "${f}"):${keys}"
     done
     if [ -n "${misplaced}" ]; then
-        ad_rec 配置 C4 项目环境配置 FAIL "deploy/envs/ 混入机器作用域键:${misplaced}（归 .opencode/machines/<machine>.env）"
+        ad_rec 配置 C4 项目环境配置 FAIL "deploy/envs/ 混入机器作用域键 / 已退役键:${misplaced}（机器事实归 .opencode/machines/<machine>.env；BASE_DOMAIN 已退役，由 HOST 派生）"
     elif [ ! -f "${DEPLOY_DIR}/envs/example.env" ]; then
         ad_rec 配置 C4 项目环境配置 PASS "envs 就绪（${env_cnt} 个环境；缺 example.env 模板）"
     else
@@ -338,18 +342,47 @@ else
     overall="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"overall"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
     jreason="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"reason"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
     jhost="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"host"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+    # 外部入口寻址核对（消费方兜底）：入口 host 必须落在机器寻址清单的 base_domain 之下。
+    # 只比**配置内容**（界内），不判解析结果；清单缺位 fail-closed（见 norms/AGENTS-deploy.md §4.1）。
+    ADDR_MANIFEST="${ADDR_MANIFEST_FILE:-/etc/andops/addressing.json}"
+    manifest_problem=""; manifest_mbd=""
+    if [ -n "${jhost}" ]; then
+        exp_bd="${MF_HOST}.nip.io"
+        if [ -z "${MF_HOST}" ]; then
+            manifest_problem="机器面缺 HOST，无法核对 host=${jhost}"
+        elif [ ! -f "${ADDR_MANIFEST}" ]; then
+            manifest_problem="机器寻址清单缺位（${ADDR_MANIFEST}）：无法核对 host=${jhost}；机器未重新供给"
+        else
+            manifest_host="$(sed -n 's/.*"host"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${ADDR_MANIFEST}" | head -n1)"
+            manifest_mbd="$(sed -n 's/.*"base_domain"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${ADDR_MANIFEST}" | head -n1)"
+            if [ -z "${manifest_mbd}" ]; then
+                manifest_problem="机器寻址清单缺 base_domain（${ADDR_MANIFEST}）"
+            elif [ -n "${manifest_host}" ] && [ "${manifest_host}" != "${MF_HOST}" ]; then
+                manifest_problem="寻址清单 host=${manifest_host} ≠ 机器面 HOST=${MF_HOST}"
+            elif [ "${manifest_mbd}" != "${exp_bd}" ]; then
+                manifest_problem="寻址清单 base_domain=${manifest_mbd} ≠ 派生值 ${exp_bd}（HOST=${MF_HOST}）"
+            else
+                case "${jhost}" in
+                    *."${manifest_mbd}") ;;
+                    *) manifest_problem="入口 host=${jhost} 不在寻址清单 base_domain=${manifest_mbd} 之下" ;;
+                esac
+            fi
+        fi
+    fi
     if [ -z "${overall}" ]; then
         # 无 overall：执行机无法驱动入口（位置态 / 无运行时）——[禁止] 记成才就绪红项
         reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         ad_rec 机器 M0 环境就绪 SKIP "入口未产出就绪读面 JSON（缺 overall；rc=${ENTRY_RC:-?}${reason:+ :: ${reason}}）—— 疑似执行机非目标机：须在目标机 worktree 内执行（入口本地执行模型）；若已在目标机仍失败，属入口 / 实现问题，交人"
+    elif [ -n "${manifest_problem}" ]; then
+        ad_rec 机器 M0 环境就绪 FAIL "外部入口寻址核对失败：${manifest_problem}；env=${CAND:-default} rc=${ENTRY_RC} host=${jhost:-缺}${manifest_mbd:+ manifest_base_domain=${manifest_mbd}} —— 基域名由 HOST 派生；修机器面 HOST / 机器供给清单，或改入口取值（本 skill 不自愈）"
     elif [ "${ENTRY_RC}" = 0 ]; then
-        ad_rec 机器 M0 环境就绪 PASS "入口 check 通过：环境就绪（含应用 / 镜像）；env=${CAND:-default} overall=${overall}${jhost:+ host=${jhost}}"
+        ad_rec 机器 M0 环境就绪 PASS "入口 check 通过：环境就绪（含应用 / 镜像）；env=${CAND:-default} overall=${overall}${jhost:+ host=${jhost}}${manifest_mbd:+ base_domain=${manifest_mbd}}"
     else
         reason="${jreason}"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
-        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${jhost:+ host=${jhost}}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine-manage（本 skill 不自愈、不自推镜像）"
+        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${jhost:+ host=${jhost}}${manifest_mbd:+ base_domain=${manifest_mbd}}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine-manage（本 skill 不自愈、不自推镜像）"
     fi
 fi
 

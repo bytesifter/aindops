@@ -5,8 +5,8 @@
 - 应用：andops
 - 分支：master
 - 档位（profile）：delivery
-- 代码指纹：1aa192fc2dd3
-- 标准版本：verify-standards 1.8 / AGENTS-test 2.0
+- 代码指纹：27d709868272
+- 标准版本：verify-standards 1.9 / AGENTS-test 2.1
 
 ## 摘要
 
@@ -23,15 +23,14 @@
 
 ## 用例数变化
 
-- 相对上一轮：首轮
+- 相对上一轮：无变化（环境层两轮均不适用）
 
 ## 明细（smoke 档可省略）
 
 | 用例 | 结果 | 备注 |
 |------|------|------|
-| — | 未执行 | 无环境层对象（`env: "skip"`） |
+| — | 未执行 | 本仓无部署域与运行时产物（`env: "skip"`） |
 
 ## 关键风险
 
-- 环境层缺位是**声明性**的（`.opencode/andops.yaml` 的 `env: "skip"`），不是漏跑；作用域变化时由 `and-env-ready` 诊 / 修声明面。
-- 单元层证据见 `latest/unit/andops/`（206 用例全通过）。
+- 仓内无标准部署入口，系统内验证无对象；一旦引入部署域须先补 `deploy/deploy.sh` 与 `deploy/envs/`。

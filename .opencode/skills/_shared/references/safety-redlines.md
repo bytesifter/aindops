@@ -2,6 +2,8 @@
 
 本文件是 AndOps skill **基础定义（`./base-definition.md`）的安全地板**，也是收口、看管与废弃 skill（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 ## 一、执行入口
 
 - `and-feature-qualify`：仅**非 master** 的当前会话 worktree（`feature/<change>` 或游离态）。
@@ -37,6 +39,6 @@
 
 - `and-feature-qualify` 不写 master；`and-feature-admit` 不碰他人脏工作；`and-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-feature-discard` 只废弃**未合并**对象、不自动发现。
 
-**最后更新**：2026-10-17
-**版本**：1.6
+**最后更新**：2026-10-19
+**版本**：1.7
 **相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`

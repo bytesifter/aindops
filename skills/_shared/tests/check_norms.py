@@ -135,8 +135,8 @@ def heading_index(path: Path):
     return keys
 
 
-def resolve_ref(root: Path, base_dir: Path, ref: str) -> Path:
-    """规范引用路径归一：./norms/X 与 ../AGENTS.md 均按规范体系根解析（对齐审计口径）。"""
+def resolve_ref(root: Path, ref: str) -> Path:
+    """规范引用路径归一：./norms/X 与 ../AGENTS.md 均按规范体系根解析（根相对，对齐审计口径）。"""
     r = ref.strip("`").lstrip("./")
     return (root / r).resolve()
 
@@ -171,7 +171,7 @@ def check_ref_exists(root: Path, files, findings):
             for ref in RE_NORM_REF.findall(line):
                 if ref.endswith("AGENTS-x.md"):
                     continue  # 元规则里的占位符
-                target = resolve_ref(root, f.parent, ref)
+                target = resolve_ref(root, ref)
                 if not target.is_file():
                     add(findings, "norm-ref-exists", f, root, n,
                         f"引用不存在的规范文件：{ref}", "error")

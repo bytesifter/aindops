@@ -2,6 +2,8 @@
 
 本文件是 AndOps skill 的**共享基础定义唯一权威**：所有 skill 运行时遵守本定义，用以裁决**未被写死**的「手段」选择（写死与交 AI 的边界见 `./norms/AGENTS-skill.md` §四）。安全底线由 `./safety-redlines.md` 单列（见 §四），本文件不复述其正文。各 skill 以指针引用本文件。
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 ## 一、价值序
 
 冲突时以序在前的为准：
@@ -38,6 +40,6 @@
 
 需要 POSIX shell 的 skill [必须] 读**执行环境声明** `.opencode/exec-env.local.env` 的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-env-ready`（配置层），[禁止] 各 skill 自行按名探测。
 
-**最后更新**：2026-10-11
-**版本**：1.2
-**相关文件**：`./safety-redlines.md`（安全地板）、`./norms/AGENTS-skill.md` §四（写死 / 交 AI 的边界）
+**最后更新**：2026-10-19
+**版本**：1.3
+**相关文件**：`./safety-redlines.md`（安全地板）、`./verification-pipeline.md`（验证执行顺序契约）、`./norms/AGENTS-skill.md` §四（写死 / 交 AI 的边界）

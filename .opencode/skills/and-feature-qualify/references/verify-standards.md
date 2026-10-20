@@ -1,6 +1,8 @@
 # and-feature-qualify 验证标准（skill 内部权威）
 
-本文档是 `and-feature-qualify` skill 的**行为标准唯一权威**：定义 feature 侧开发后验证的判定规则——固化、同步主干、冲突解决、change↔代码一致性核对、部署、分层测试、证据、推送。本文件随 skill 分发（位于 `skills/and-feature-qualify/references/`），skill 运行时直接引用本文件执行，不依赖项目规范体系。
+本文档是 `and-feature-qualify` skill 的**行为标准唯一权威**：定义 feature 侧开发后验证的判定规则——固化、同步主干、冲突解决、change↔代码一致性核对、部署、分层测试、证据、推送。本文件随 skill 分发（位于 `skills/and-feature-qualify/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 在**当前会话所在 worktree（非 master；`feature/<change>` 或游离态）**内执行；**其他会话 / 无会话的游离态**固化与环境看管归 `and-env-tidy`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`。
 
@@ -26,6 +28,8 @@
 
 ## 三、验证闭环流程
 
+[必须] 验证步骤的身份、偏序、前置闭包与失败即停按 `../../_shared/references/verification-pipeline.md` 执行；下表只给本 skill 的编排顺序。
+
 [必须] 按以下顺序执行验证闭环：
 
 ```
@@ -34,10 +38,11 @@
 3. 冲突解决  见 §四
 4. 一致性核对 change↔代码一致性核对（入参 = 前置门禁口径的 change 列表，本步重取；判定与三态见本节下文；报告体例见 §六）
 5. 推送      git -C <当前 worktree> push -u origin <当前分支>（使目标机可 fetch；先推后拉）
-6. 检出+部署 ensure-ready（探 `check --json`，见 §五）→ skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy → 驱动入口（入口暴露 `warm` 时先预热）build / up（`--branch`=<当前分支>）
-7. 测试      单元在本地跑（构建前，失败即停）；系统内 / 端到端经入口动词 `test --layer`（见 §六）
-8. 证据      产出分层测试证据与 change↔代码一致性核对报告（见 §六）
-9. 提交并推送 提交验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
+6. 单元测试  在当前 worktree 本地跑（不等待目标机检出 / 就绪）；失败即停，[禁止] 继续构建任何生产镜像
+7. 检出+部署 ensure-ready（探 `check --json`，见 §五）→ skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy → 驱动入口（入口暴露 `warm` 时先预热）build / up（`--branch`=<当前分支>）
+8. 系统内 / 端到端  按验证流水线契约的偏序执行；经入口动词 `test --layer systest` / `test --layer e2e`（见 §六）
+9. 证据      产出分层测试证据与 change↔代码一致性核对报告（见 §六）
+10. 提交并推送 提交验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
 ```
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
@@ -85,7 +90,7 @@
 
 [必须] 验证用的**工作副本** [必须] 复用**迭代分支工作树**（上条 `git worktree add` 的那一份）；[禁止] 另建「验证装置 / 沙箱」一类副本，[禁止] 在目标机上直接 clone 一份仓库替代工作树。工作树移除按 `./norms/AGENTS-deploy.md` §八（分支生命终点回收）执行，[禁止] `--force`。
 
-[必须] **外部入口地址取值**：驱动入口前，消费方 [必须] 读所选**机器声明面**的基域名并作为入口运行时参数传入（`host = <ns>.<基域名>`，规则见 `./norms/AGENTS-deploy.md` §四.1）；[禁止] 从项目声明面取值，[禁止] 自行拼接 host；基域名缺失 → 记「不就绪 + 原因」并按 §七 不阻断闭环。
+[必须] **外部入口地址取值**：基域名由机器面 `HOST` 派生（`BASE_DOMAIN = <HOST>.nip.io`，规则见 `./norms/AGENTS-deploy.md` §四.1）；消费方 [禁止] 再传基域名、[禁止] 从项目声明面取值、[禁止] 自行拼接 host；入口 [必须] 从**机器寻址清单**取 `base_domain` 并核对 `host = <ns>.<base_domain>`。清单缺位 / `host` 不在清单下 → 记「不就绪 + 原因」并按 §七 不阻断闭环。
 
 [必须] **ensure-ready**：驱动入口前先探入口就绪读面（`check --env <活跃环境> --json`，含凭据缺失 reason）；未就绪 → 驱动入口初始化；仍不就绪 / 入口不会自举 → 记「未就绪」并提示（不阻断闭环，见 §七）。
 
@@ -146,7 +151,7 @@
 
 ## 八、报告要求
 
-[必须] `and-feature-qualify` 产出分层测试证据与 change↔代码一致性核对报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 9），使其成为分支的一部分。
+[必须] `and-feature-qualify` 产出分层测试证据与 change↔代码一致性核对报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 10），使其成为分支的一部分。
 
 ## 档位（profile）
 
@@ -157,7 +162,9 @@
 | change↔代码一致性核对 | 按 §三 判定：带 `<file>:<lines>` 的 CRITICAL 停下 | 照跑核对，全部 finding 记账继续（不停下） |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
+`layers` 映射到契约步骤：unit → `unit`；systest → `systest`；e2e → `e2e`。选中子集必须对 `../../_shared/references/verification-pipeline.md` 的偏序封闭；某层不适用记 `not_applicable`（含理由），不删节点、不以缺省表达。
+
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
-**最后更新**：2026-10-18
-**版本**：1.8
+**最后更新**：2026-10-19
+**版本**：1.9
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据）、./norms/AGENTS-docs.md（§1.8 四层分层）

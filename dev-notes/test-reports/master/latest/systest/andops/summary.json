@@ -3,7 +3,7 @@
   "app": "andops",
   "status": "not_executed",
   "reason": "已声明 env: \"skip\"（无部署域、无 deploy/deploy.sh 标准入口、无运行时产物），环境层不适用；单元层证据见 latest/unit/andops/",
-  "code_fingerprint": "1aa192fc2dd3ba4b3002c8a672850896a16c91e0c61e9d60080f9da23ca784fd",
+  "code_fingerprint": "27d7098682724dc7c1a9d6f3e632864502caf3193e59a5fa17f4c5371c7fd51f",
   "started_at": null,
   "finished_at": null,
   "counts": {

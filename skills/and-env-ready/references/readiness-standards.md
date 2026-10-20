@@ -1,6 +1,8 @@
 # and-env-ready 行为标准（skill 内部唯一权威）
 
-本文档是 `and-env-ready` skill 的**行为标准唯一权威**：定义**项目智能诊断器**（**诊断宽**五面 · **修复窄**仅配置 · **整备**经入口）的判定与动作规则。本文件随 skill 分发，运行时直接引用执行，不依赖项目规范体系。
+本文档是 `and-env-ready` skill 的**行为标准唯一权威**：定义**项目智能诊断器**（**诊断宽**五面 · **修复窄**仅配置 · **整备**经入口）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做**诊断**（配置 / skill / 机器 / 项目实现 / 制品，只读）+ **修复配置问题** + **整备**（经入口驱动 / 生成声明）。机械安装归 `and` CLI；机器写动作归 `and-machine-manage`；部署实现归项目入口；制品清理归 `and-env-tidy`（经入口）。本文件 SHALL NOT 复述上述四者的规则正文（只可指针）。
 
@@ -26,12 +28,12 @@
 | 配置 | 执行环境面：`.opencode/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |
 | skill | 工具面 / 漂移：`.opencode/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
-| 机器 | 环境就绪（**只读**）：经**就绪读面**（入口 `check --json`） | 入口 `check --json` 退出 0（**环境就绪**，含应用 / 镜像） | 入口 `check --json` 非零（**环境未就绪**）；入口**未产出**就绪读面 JSON（执行机非目标机）→ 跳过（位置态） |
+| 机器 | 环境就绪（**只读**）：经**就绪读面**（入口 `check --json`）+ **机器寻址清单**核对 | 入口 `check --json` 退出 0，且 `host` 落在清单 `base_domain` 之下；清单存在且 `base_domain = <HOST>.nip.io` | 入口 `check --json` 非零；清单缺位 / `host` 不在清单下（fail-closed）；入口**未产出**就绪读面 JSON（执行机非目标机）→ 跳过（位置态） |
 | 机器 | 机器底座（**只读转述**）：转述 `and-machine-manage check` 的结论（**仅在 andops 可用**；下游 SKIP） | `and-machine-manage check` 退出 0（**机器底座就绪**） | `and-machine-manage check` 非零（**机器底座未就绪**，如出网 / 解析）；下游无 `and-machine-manage` → 跳过（不适用）；未产出可转述结果 → 跳过（交人） |
 | 项目实现 | 入口契约的**可观测形态**：入口存在 / 标准动词具备 / 就绪读面形态 | `deploy/deploy.sh` 存在；`--help` 含标准动词（`build` / `up` / `check` / `smoke` / `recycle`）；`check` 就绪读面形态具备 | 缺入口（`env: auto` 下）；缺标准动词；`check` 形态缺 |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 | 命名合规（不可变 tag / digest；应用镜像落在项目命名空间）；清单齐备（⊆ 本地 registry，经入口判） | 浮动 tag（`latest` / 省 tag）；清单缺项 |
 
-[必须] 机器面 [必须] 经**就绪读面**（入口 `check --json`）诊断，并 [必须] **只读转述**机器底座判定（`and-machine-manage check`；「仅本仓」skill，**仅 andops 可用、下游项目跳过**），[禁止] 重新判定机器底座、[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
+[必须] 机器面 [必须] 经**就绪读面**（入口 `check --json`）诊断；入口给出 `host` 时，[必须] 读目标机**机器寻址清单**（默认 `/etc/andops/addressing.json`）并核对 `host` 落在清单 `base_domain` 之下；清单缺位或不在其下 → **环境就绪红项**（fail-closed），[禁止] 以入口退出码为唯一判据。并 [必须] **只读转述**机器底座判定（`and-machine-manage check`；「仅本仓」skill，**仅 andops 可用、下游项目跳过**），[禁止] 重新判定机器底座、[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
 
 [必须] 就绪面判据 = **环境就绪**（入口 `check --json` 退出码；含应用层与镜像），[禁止] 判「机器底座就绪」——后者权威归 `and-machine-manage`（机器域）；本 skill 只 [必须] **转述** `and-machine-manage check` 的结论（不重新判定、不动写）。入口**未产出**就绪读面 JSON（取不到 `overall`）即「执行机无法驱动入口」：判**跳过（位置态 / 无运行时）** + 原因 + 引导「须在目标机 worktree 内执行」，[禁止] 记成就绪红项（依据 `./norms/AGENTS-deploy.md` §七③）。
 
@@ -59,7 +61,8 @@
 [必须] `machines/<machine>.env` 的键按以下分档（判据：**换机器变吗** + **谁消费**）：
 
 - **必填**：`HOST`。
-- **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR` / `BASE_DOMAIN`。启用外部入口且项目侧引用 `BASE_DOMAIN` 时，机器面缺该键判**错位缺口**（红）。
+- **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR`。
+- **已退役（出现即红）**：`BASE_DOMAIN` —— 由 `HOST` 派生（`<HOST>.nip.io`）；机器面出现该键判**已退役键**（红）。机器寻址清单由机器域供给发布（默认 `/etc/andops/addressing.json`），消费方只核对清单，不读 `BASE_DOMAIN`。
 - **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（载体属应用 runtime）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
 
 > `REGISTRY_REPO` **已退役**（镜像命名空间改由 `deploy/project.yaml` 的 `namespace` 承载），[禁止] 列为机器面键。schema 权威**在本文件**（随 skill 分发）；[禁止] 依赖项目侧的 `machines/README.md`（该文件已取消）。
@@ -68,7 +71,7 @@
 
 [必须] `env: auto` 时，项目层面配置 [必须] 满足：
 
-- **环境配置**：`deploy/envs/<env>.env` 齐（至少 `example.env`）；文件 [禁止] 混入**机器作用域键**（`HOST` / `REGISTRY` / `BUILD_HOST` / `PROXY*` / `NODE_IP` / `K8S_VERSION` / `HELM_VERSION` / `MONITOR` / `BASE_DOMAIN`）—— 那是**错位**（机器作用域参数归 `.opencode/machines/<machine>.env`）。入口需要的机器事实（如 `BASE_DOMAIN` / `HOST`）[必须] 经**运行时参数**接收；[禁止] 为传值在 `deploy/envs/` 复制一份。
+- **环境配置**：`deploy/envs/<env>.env` 齐（至少 `example.env`）；文件 [禁止] 混入**机器作用域键**（`HOST` / `REGISTRY` / `BUILD_HOST` / `PROXY*` / `NODE_IP` / `K8S_VERSION` / `HELM_VERSION` / `MONITOR` / `BASE_DOMAIN`）—— 那是**错位**（机器作用域参数归 `.opencode/machines/<machine>.env`）。入口需要的机器事实（如 `HOST`）[必须] 经**运行时参数**接收；`BASE_DOMAIN` 已退役、由 `HOST` 派生，[禁止] 为传值在 `deploy/envs/` 复制一份。
 - **项目级声明**：`deploy/project.yaml` 存在，**首键 = `namespace`**（项目应用制品的本地命名前缀；默认**自 git remote 派生**，可显式覆盖）。派生规则：`git remote get-url origin | basename | 去 .git | 归一化`（小写、非字母数字转 `-`、折叠 / 去首尾 `-`）；[禁止] 用工作目录名派生。只读派生脚本：`scripts/declaration/derive-namespace.sh`。
 
 ## 五、智能修复与整备
@@ -131,6 +134,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `and-feature-qualify`）纳入 `dev-notes/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-10-18
-**版本**：1.3
+**最后更新**：2026-10-19
+**版本**：1.4
 **相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../and-machine-manage/references/machine-standards.md`（机器域边界）

@@ -5,8 +5,8 @@
 - 应用：整个项目
 - 分支：master
 - 档位（profile）：delivery
-- 代码指纹：1aa192fc2dd3
-- 标准版本：verify-standards 1.8 / AGENTS-test 2.0
+- 代码指纹：27d709868272
+- 标准版本：verify-standards 1.9 / AGENTS-test 2.1
 
 ## 摘要
 
@@ -23,7 +23,7 @@
 
 ## 用例数变化
 
-- 相对上一轮：首轮
+- 相对上一轮：无变化（环境层两轮均不适用）
 
 ## 明细（smoke 档可省略）
 

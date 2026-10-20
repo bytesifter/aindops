@@ -153,9 +153,9 @@ if [ "${MONITOR:?缺 MONITOR：见 norms/agents-defaults.yaml 的 machine 段（
 else
     p "监控层" SKIP "MONITOR=off（未启用）"
 fi
-# ---- 外部入口泛解析（机器面基域名：配置在界内、解析结果在界外）----
+# ---- 外部入口泛解析（基域名由 HOST 派生：配置在界内、解析结果在界外）----
 if reason="$(addressing_ready 2>&1)"; then
-    p "外部入口泛解析" PASS "配置就位：*.${BASE_DOMAIN} -> ${HOST}"
+    p "外部入口泛解析" PASS "配置就位：*.$(addressing_derive_base_domain) -> ${HOST}"
 else
     p "外部入口泛解析" FAIL "${reason}"
 fi
