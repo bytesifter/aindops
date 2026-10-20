@@ -1,0 +1,17 @@
+{
+  "layer": "systest",
+  "app": "andops",
+  "status": "not_executed",
+  "reason": "已声明 env: \"skip\"（无部署域、无 deploy/deploy.sh 标准入口、无运行时产物），环境层不适用；单元层证据见 latest/unit/andops/",
+  "code_fingerprint": "9fbc1b597b3a2e52c4fb446c8ea9b4a55a7c5b7a5d03eed0240355aeb3766ea4",
+  "started_at": null,
+  "finished_at": null,
+  "counts": {
+    "tests": null,
+    "passed": null,
+    "failures": null,
+    "errors": null,
+    "skipped": null,
+    "invalid_skips": null
+  }
+}
