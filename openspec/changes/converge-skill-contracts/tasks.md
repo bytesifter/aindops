@@ -27,7 +27,7 @@
 
 ## 4. 守卫与单测
 
-- [x] 4.1 新增 `skills/_shared/tests/check_skill_contracts.py`：五面一致性、旧名扫描、指针式检查，并显式跳过 `and-version-release` 占位与 `_shared` 非 skill；验证：脚本在临时 fixture 上运行并输出 `0 处命中`
+- [x] 4.1 实现 `skills/_shared/tests/check_skill_contracts.py`：五面一致性、旧名扫描、指针式检查，并显式跳过 `and-version-release` 占位与 `_shared` 非 skill；验证：脚本在临时 fixture 上运行并输出 `0 处命中`
 - [x] 4.2 新增 `skills/_shared/tests/test_check_skill_contracts.py`：覆盖 clean / 旧名命中 / allow 豁免 / 非指针 spec / 五面不一致 / 占位跳过六类 fixture；验证：`python -m pytest skills/_shared/tests/test_check_skill_contracts.py -q` 全绿
 - [x] 4.3 在根 `AGENTS.md` §六 的检查器声明处登记 `check_skill_contracts.py`；验证：`python skills/_shared/tests/check_norms.py` 退出 0（声明格式与既有检查器一致）
 - [x] 4.4 将 guard 接入 `_shared` 测试套件（pytest 收集或 `check_*` 约定）；验证：`python -m pytest skills/_shared/tests -q` 全绿
