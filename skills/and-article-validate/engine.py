@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""validate-article 固定解释器（engine）
+"""and-article-validate 固定解释器（engine）
 
 执行由 LLM 从规范抽取的规则集（ruleset.json）中的机械规则（mode=machine）；
 语义规则（mode=llm）原样输出为待判清单；无法映射到原语的规则记入
@@ -326,7 +326,7 @@ def apply_fixes(text, findings):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="validate-article 固定解释器")
+    ap = argparse.ArgumentParser(description="and-article-validate 固定解释器")
     ap.add_argument("file", help="待校验的 markdown 文件")
     ap.add_argument("--ruleset", required=True, help="规则集 JSON 路径")
     ap.add_argument("--fix", action="store_true", help="执行安全项修复")

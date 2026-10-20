@@ -1,7 +1,7 @@
-# norm-audit Specification
+# and-norm-audit Specification
 
 ## Purpose
-定义规范体系（`AGENTS-*.md`）的自审计能力：按八维度做只读审计，确定性项由脚本检查、语义项由 AI 判定，输出可分维度定位的问题清单，作为规范维护与复盘的依据。
+本项目采用 `and-norm-audit` skill（规范体系自审计）。其行为标准唯一权威为 skill 内部文件 `skills/and-norm-audit/references/audit-dimensions.md`（随 skill 分发）；确定性检查由 `skills/_shared/tests/check_norms.py` 承担。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 

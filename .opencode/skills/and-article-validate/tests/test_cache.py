@@ -26,7 +26,7 @@ class CacheTestCase(unittest.TestCase):
             os.environ["XDG_CACHE_HOME"] = self._old_xdg
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def make_skill(self, skill_md="v1", isa="1", name="validate-article"):
+    def make_skill(self, skill_md="v1", isa="1", name="and-article-validate"):
         d = self.tmp / name
         d.mkdir(parents=True, exist_ok=True)
         (d / "SKILL.md").write_text(skill_md, encoding="utf-8")
@@ -79,30 +79,30 @@ class StoreTest(CacheTestCase):
         norms = self.make_norms()
         key = skill_cache.compute_key(d, norms)
         data = json.dumps({"rules": []}).encode("utf-8")
-        path = skill_cache.put("validate-article", key, data)
+        path = skill_cache.put("and-article-validate", key, data)
         self.assertTrue(path.is_file())
-        self.assertEqual(skill_cache.get("validate-article", key), data)
+        self.assertEqual(skill_cache.get("and-article-validate", key), data)
 
     def test_miss_when_absent(self):
-        self.assertIsNone(skill_cache.get("validate-article", "deadbeef"))
+        self.assertIsNone(skill_cache.get("and-article-validate", "deadbeef"))
 
     def test_corrupt_entry_is_miss(self):
         d = self.make_skill()
         key = skill_cache.compute_key(d, self.make_norms())
-        path = skill_cache.entry_path("validate-article", key)
+        path = skill_cache.entry_path("and-article-validate", key)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{ not json", encoding="utf-8")
-        self.assertIsNone(skill_cache.get("validate-article", key))
+        self.assertIsNone(skill_cache.get("and-article-validate", key))
 
 
 class PathTest(CacheTestCase):
     def test_skill_name_from_module_file(self):
-        p = Path("/x/skills/validate-article/cache.py")
-        self.assertEqual(skill_cache.skill_name_from(p), "validate-article")
+        p = Path("/x/skills/and-article-validate/cache.py")
+        self.assertEqual(skill_cache.skill_name_from(p), "and-article-validate")
 
     def test_cache_dir_under_skill_cache(self):
-        d = skill_cache.cache_dir("validate-article")
-        self.assertEqual(d.name, "validate-article")
+        d = skill_cache.cache_dir("and-article-validate")
+        self.assertEqual(d.name, "and-article-validate")
         self.assertEqual(d.parent.name, "skill-cache")
         self.assertEqual(d.parent.parent.name, "opencode")
         self.assertEqual(d.parent.parent.parent, self.tmp / "cache")

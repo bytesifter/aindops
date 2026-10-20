@@ -1,7 +1,7 @@
 # and-env-ready Specification
 
 ## Purpose
-`and-env-ready` 是当前项目的**智能诊断 + 配置自理**能力：宽诊断项目的五个面（配置 / skill / 机器 / 项目实现 / 制品），对配置问题做修复，并提供整备（制品预热与声明生成）与就绪度报告，使其他 and-* skill 与项目入口可用。本能力取代 `and-doctor`。
+本项目采用 `and-env-ready` skill（项目智能诊断与配置自理）。其行为标准唯一权威为 skill 内部文件 `skills/and-env-ready/references/readiness-standards.md`（随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 

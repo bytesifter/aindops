@@ -1,6 +1,6 @@
 ## Purpose
 
-定义规范驱动的程序项目设计文档体系合理性校验：skill 在审计执行时读规范引导、从规范文本自动抽取文档模型（文档类型及各自的位置/结构/内容），再对照模型校验实际文档；规范冲突或空缺即中断只报事实。判定标准全部运行时抽取，skill 不写死文档类型与路径。
+本项目采用 `and-design-system-audit` skill（程序项目设计文档体系合理性校验）。其行为标准唯一权威为 skill 内部文件 `skills/and-design-system-audit/references/audit-criteria.md`（随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 

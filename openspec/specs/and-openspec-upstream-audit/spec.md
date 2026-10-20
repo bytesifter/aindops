@@ -1,6 +1,6 @@
 ## Purpose
 
-定义对 openspec change 的上游引用审计：proposal 须引用三层上游（愿景/架构/技术方案），审计 skill 沿细化链对新生成的 change 做四维检查（存在性/清晰度/粒度/偏差），由用户在 change 生成后手动执行，在实施前发现 change 脱离上游或超出上游设计的问题。
+本项目采用 `and-openspec-upstream-audit` skill（openspec change 上游引用审计）。其行为标准唯一权威为 skill 内部文件 `skills/and-openspec-upstream-audit/references/audit-criteria.md`（随 skill 分发）；L1 上游引用完整性由同目录 `lint.py` 确定性检查。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 

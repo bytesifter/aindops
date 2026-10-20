@@ -1,8 +1,8 @@
-# implementation-audit Specification
+# and-implementation-audit Specification
 
 ## Purpose
 
-定义程序项目实现侧审计：从四类声明源（openspec/规范/架构/技术方案）运行时抽取声明与规则清单，对照真实代码的结构、依赖与命名，判定代码与设计是否自洽，输出只读报告。作为设计侧审计（audit-design-system）与 change 审计（audit-openspec）的实现侧补充，回答「代码是否兑现设计、设计是否被代码落地」。
+本项目采用 `and-implementation-audit` skill（程序项目实现侧审计）。其行为标准唯一权威为 skill 内部文件 `skills/and-implementation-audit/references/audit-criteria.md`（随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 
