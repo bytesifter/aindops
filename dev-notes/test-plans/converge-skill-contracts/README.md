@@ -1,32 +1,25 @@
 # 测试计划 —— converge-skill-contracts
 
 > 对象：`norms/retired-names.yaml`、`skills/_shared/tests/check_skill_contracts.py`、6 份 skill spec、根 `AGENTS.md` / `norms/` / `docs/` 旧名。
-> 分支/入口：`feature/converge-skill-contracts`（本 worktree）；`.opencode/` 副本由 `and update` 同步。
-> 环境：本仓（`env: skip`，无部署域、无目标机）。
+> 分支：`feature/converge-skill-contracts`；应用：andops（未启用部署域 → 整个项目视为 1 个单位，见 `AGENTS-test.md` §1.1 退化规则）。
+> 档位（profile）：delivery。
 
-## 一、范围与分层
+## 决策摘要
 
-| 层 | 覆盖 | 手段 |
-|----|------|------|
-| **单元层** | guard 五面 / 旧名 / allow / 指针式 / 占位跳过；article-validate 既有用例；规范一致性 | `pytest skills/_shared/tests`、`pytest skills/and-article-validate/tests`、`check_norms.py .` |
-| **系统内层（integration）** | change 校验、活面旧名扫描、副本同步、manifest faces | `openspec validate --strict`、`check_skill_contracts.py`、`check_skill_copy_sync.py`、`and update` |
-| **端到端（e2e）** | 不适用（`env: skip`，无运行时 / 目标机） | — |
+本变更改 6 份 skill spec 的契约形态（行为正文 → 采用声明与指针）、旧名台账、契约守卫；`.opencode/andops.yaml` 声明 `env: "skip"`（无部署域、无运行时产物、无目标环境）。因此本轮证据只有**单元层**一份；其余义务按「不适用」声明。
 
-## 二、用例（对应 tasks）
+## 分层映射与通过标准
 
-- 单元：`test_check_skill_contracts.py` 六类 fixture（clean / 旧名命中 / allow 豁免 / 非指针 spec / 五面不一致 / 占位跳过）；`and-article-validate/tests` 26 例；`_shared/tests` 既有用例。
-- 系统内：`openspec validate converge-skill-contracts --strict`；guard 五面 / 旧名 / 指针式；`check_skill_copy_sync.py`；`and update --no-register`。
-- 端到端：不适用。
+| 层 × 应用 | 是否验证 | 通过标准 |
+|-----------|---------|---------|
+| 单元 × andops | 需要 | 受本 change 影响的 Python 套件：`pytest skills/_shared/tests`（107）+ `pytest skills/and-article-validate/tests`（26）= 133；零失败、零错误、无空理由跳过 |
+| 环境层（其余两份义务） | 不适用（`env: "skip"`：无部署域 → 无运行时产物与目标环境） | — |
 
-## 三、判定与证据落点
+## 覆盖取舍
 
-- 证据落点：`dev-notes/test-reports/converge-skill-contracts/`。
-- 通过标准：单元 / 系统内 0 失败；guard 五面 0、指针式 0、旧名 4（3 份待归档 spec，归档后归零）；副本同步 0；`openspec validate --strict` 通过。
-- 端到端：`not_executed`（`env: skip`）。
+- 风险集中在 spec 契约形态（6 份）、旧名台账与守卫；由新增 6 类 guard fixture、既有 article 套件与 `_shared` 套件覆盖。
+- shell 15 个套件与 CLI 94 用例：本 change 未改动 `skills/*/tests/*.test.sh` 与 `cli/`，不激活；本 worktree 亦无 Git Bash 与 `cli/node_modules`（`tsc` 缺失），在 `report.md` 记 `not_executed` + 原因。
+- 静态检查（`check_norms.py`、`check_skill_contracts.py`、`openspec validate`、副本同步）不计入 `summary.json` 计数，作为附加检查记入 `report.md` 的「关键风险」。
+- `and update` 在源仓库跳过 `AGENTS.md`，`agentsMdSha256` 按设计保持 `null`。
 
-## 四、说明
-
-- `and update` 在源仓库跳过 `AGENTS.md`，`agentsMdSha256` 按设计保持 `null`；副本一致性以 `check_skill_copy_sync.py` 为准。
-- 归档后 [必须] 复跑 `check_skill_contracts.py`，确认 4 行旧名随 delta 消失、指针式检查全绿。
-
-**最后更新**：2026-10-20 ｜ **版本**：1.0
+**最后更新**：2026-10-20 ｜ **版本**：1.1
