@@ -1,11 +1,11 @@
 # 单元测试证据 rework-installs-registry / andops
 
-- 时间：2026-10-20 09:21:15 ~ 09:28:48
+- 时间：2026-10-20 09:31:36 ~ 09:38:25
 - 层：unit
 - 应用：andops（未启用部署域 → 整个项目视为 1 个单位）
 - 分支：feature/rework-installs-registry
 - 档位（profile）：delivery
-- 代码指纹：fb0d3052a658
+- 代码指纹：17400b01ca14
 - 标准版本：verify-standards 1.8 / AGENTS-test 2.0
 
 ## 摘要
@@ -25,7 +25,7 @@
 
 ## 用例数变化
 
-- 相对上一轮：首轮
+- 相对上一轮：首轮（同一分支的上一份证据因新增测试计划改变代码树指纹而作废重跑，见 `runs/20261020-092848-fb0d305`）
 
 ## 明细
 
@@ -40,3 +40,4 @@
 
 - 15 个 shell 套件中 `observe-readonly.test.sh` 与 `provision-dag.test.sh` 依赖活的 101 目标机与 machine 段注入；注入不全时硬失败。属既有套件的外部依赖，非本 change 引入，已在准出记录中登记。
 - 6.2「本机真实迁移核对」的写入半步经人判留到合并并在主 checkout 重建后执行；本证据不覆盖该操作步骤。
+- 本证据绑定的是含 `dev-notes/test-plans/rework-installs-registry/` 的代码树（指纹不排除 test-plans）；上一份以 `fb0d3052` 为指纹的证据因此失效并已重跑。
