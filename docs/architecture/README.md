@@ -108,7 +108,7 @@ flowchart LR
 - **部署缝**：git 归 skill、runtime 归入口；入口在**目标机本地执行**（`deploy/deploy.sh`，动词经 `--help` 识别、就绪读 `check --json`）。正文见 `norms/AGENTS-deploy.md`。
 - **声明面缝**：skill 读 `.opencode/andops.yaml`（唯一声明）；缺项按「未声明」处理，不臆断。
 - **委托缝**：skill 经子 agent 执行；子 agent 不读父上下文（契约见 `skills/_shared/references/base-definition.md`）。
-- **制品准备缝**：机器域 prepare 段保证制品缓存就绪，configure 段硬依赖缓存；准备失败即令能力单元失败（不静默），破坏性动作在稳定性校验之后。契约见 `skills/and-machine/references/machine-standards.md` §四.8。
+- **制品准备缝**：机器域 prepare 段保证制品缓存就绪，configure 段硬依赖缓存；准备失败即令能力单元失败（不静默），破坏性动作在稳定性校验之后。契约见 `skills/and-machine-manage/references/machine-standards.md` §四.8。
 
 ## 6. 证据与产物落点
 

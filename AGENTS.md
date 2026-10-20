@@ -63,7 +63,7 @@
 - [禁止] 复制权威源内容：不得复制规范体系或 config.yaml context 已有内容（目录结构、放置规则、约定、禁止模式等）
 - **保持精简**：仅含权威源指向与权威源未覆盖的项目特有信息
 
-对根 `AGENTS.md` 的合规校验由 `audit-design-system` skill 按本条款执行。
+对根 `AGENTS.md` 的合规校验由 `and-design-system-audit` skill 按本条款执行。
 
 ## 四、使用方式
 
@@ -104,7 +104,7 @@
 | 表述规范 | §六.2 元数据 · §六.3 模态 · §六.4 引用格式 | 文件怎么写 |
 | 流程边界 | §六.9 规范与 spec | 规范 vs spec |
 
-> **规范一致性检查器**：本节规则的机器可判定部分由规范体系自带检查器 `skills/_shared/tests/check_norms.py` 守护（供 `and-norm-audit` Step1 与收口套件按绝对路径调用；检查项与其规范依据见脚本内）。本行为检查器位置的**唯一声明处**。
+> **规范一致性检查器**：本节规则的机器可判定部分由规范体系自带检查器 `skills/_shared/tests/check_norms.py` 与 skill 契约守卫 `skills/_shared/tests/check_skill_contracts.py` 守护（供 `and-norm-audit` Step1 与收口套件按绝对路径调用；检查项与其规范依据见脚本内）。本行为检查器位置的**唯一声明处**。
 
 1. **层归属单一权威**（单一权威族）：层成员与触发条件仅在 §二 维护；其他文件不得复制清单，只可指针引用 §二。
 2. **元数据标准**（表述规范族）：每个文件结尾必备「最后更新」（YYYY-MM-DD）与「版本」（x.y）字段；可选归属层、相关文件、参考规范；禁止重复行。
@@ -119,7 +119,7 @@
    - **Q2 注入**：违反代价高、需硬保证 → 摘要进根 `AGENTS.md`；代价中等 → openspec 钩子表（见 `./norms/AGENTS-openspec.md` §三）检查；代价低 → 路由表指向即可
    - **Q3 引用**：官方 / 开源标准正文 → 一行引用 + 链接（见 §六.10）；团队增量 → 写全
    三问判据给方向与示例，具体裁决由人定。
-9. **规范与 spec 边界**（流程边界族）：规范内容（`AGENTS-*.md`）是文档，其变更走 `skip_specs`，不建行为 spec；`openspec/specs` 只保留 skill 行为契约（如 `validate-article`、`*-audit`）。
+9. **规范与 spec 边界**（流程边界族）：规范内容（`AGENTS-*.md`）是文档，其变更走 `skip_specs`，不建行为 spec；`openspec/specs` 只保留 skill 行为契约（如 `and-article-validate`、`*-audit`）。
 10. **引用化原则**（单一权威族）：[禁止]复述开源 / 官方标准正文，须引用权威源（附链接）+ 只收团队增量；工具已强制的规则不写进规范。
 
 **最后更新**：2026-10-18
