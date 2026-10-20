@@ -39,7 +39,7 @@
 ## 6. 端到端验收
 
 - [x] 6.1 临时目录 smoke：`ANDOPS_HOME` 指向临时目录，跑通 `init → update → list → update --all --dry-run → update --all` 全链路并核对退出码；验证：命令输出与预期状态一一对应
-- [ ] 6.2 本机真实迁移核对（只读 + 一次显式确认）：`and list` 确认 v1 只读展示 → `and update --all --dry-run` 确认计划报出失效项 → `and update --all` 后确认登记表为 v2、失效项被清理、汇总为 `pruned`；验证：`~/.andops/installs.json` 内容与 `and list` 输出一致
+- [x] 6.2 本机真实迁移核对（只读 + 一次显式确认）：`and list` 确认 v1 只读展示 → `and update --all --dry-run` 确认计划报出失效项 → `and update --all` 后确认登记表为 v2、失效项被清理、汇总为 `pruned`；验证：`~/.andops/installs.json` 内容与 `and list` 输出一致
 
 ## Workflow follow-up
 
