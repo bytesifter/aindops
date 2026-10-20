@@ -1,6 +1,6 @@
 ## Purpose
 
-校验技术文章（markdown）的发布就绪度：默认依项目本地规范校验，可选按配置注册的外部平台标准独立评审打分，从格式合规、内部质量、事实核查三个层面输出独立报告，供大模型批量产出的文章在发布前自检。
+本项目采用 `and-article-validate` skill（技术文章校验）。其行为标准唯一权威为 skill 内部文件 `skills/and-article-validate/references/red-lines.md` 与 `sources.yaml`（随 skill 分发）；确定性执行由同目录 `engine.py` 承担。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
 ## Requirements
 

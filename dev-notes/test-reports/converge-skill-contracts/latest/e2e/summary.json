@@ -1,0 +1,17 @@
+{
+  "layer": "e2e",
+  "app": null,
+  "status": "not_executed",
+  "reason": "已声明 env: \"skip\"（无部署域、无运行时产物），且浏览器级链路的承接方在外仓；端到端无对象",
+  "code_fingerprint": "c7acf5b1f24e9cfec671d563c81d69d5e3deb6b38d61e9734f6c5ab08c1dbb3a",
+  "started_at": null,
+  "finished_at": null,
+  "counts": {
+    "tests": null,
+    "passed": null,
+    "failures": null,
+    "errors": null,
+    "skipped": null,
+    "invalid_skips": null
+  }
+}

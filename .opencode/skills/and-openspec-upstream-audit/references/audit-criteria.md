@@ -1,6 +1,6 @@
-# audit-openspec 四维审计判定标准
+# and-openspec-upstream-audit 四维审计判定标准
 
-本文件是 audit-openspec skill 的判定权威源，L2/L3 判断以此为据。
+本文件是 and-openspec-upstream-audit skill 的判定权威源，L2/L3 判断以此为据。
 
 **判定标准全部在审计执行时经项目根 `AGENTS.md` 定位规范后抽取**：细化链的层数、各层定义、各层文档落点、缺位规则均以运行时读到的适用规范为准。本文件只含抽取方法论、四维判定框架、红线框架与报告口径，**不含任何写死的层名、文档路径或关键字**。
 
