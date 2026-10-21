@@ -39,3 +39,9 @@
 - **部署副本**：`.opencode/skills/and-machine/**`（由 `and update` 同步）、`.opencode/commands/and-machine.md`（若引用档位）。
 - **spec**：`openspec/specs/and-machine/spec.md`（归档时合入 delta）。
 - **非目标**：不改项目侧 `deploy/`；不改 `./norms/AGENTS-deploy.md` 契约（只在 design 引用）；不在本 change 对 `101` 执行实际清理（运行期动作）；不实现应用域清理（归入口）。
+
+## 归档裁定（2026-10-21）
+
+- **裁定**：delta 目标 capability 已退役，且内容已被后续**已归档** change 覆盖 → **已被 `align-skill-naming` 取代**，delta **不应用**（`openspec archive --skip-specs` 归档）。
+- **依据**：① 本 delta 的目标 capability `and-machine` 已随 skill 改名退役（`and-machine` → `and-machine-manage`），`openspec/specs/and-machine/` 不复存在；② 现行 `openspec/specs/and-machine-manage/spec.md` 由已归档 change `align-skill-naming`（commit `f2b54e3`）重建为指针式采用声明，并经 `align-machine-refs-to-skill-rename` / `extend-machine-observability-and-cpu-cap` 等已归档 change 持续细化；③ 本 change 的行为内容（能力单元 + 观测 + 执行 + 不变量地板、判断交 AI）已落实现行 `skills/and-machine-manage/SKILL.md` §形态，由该 spec 的「行为标准唯一权威为 skill 内部 `references/`」承接。
+- **禁止**：不改写本 delta 指向 `and-machine-manage`（会把更旧正文写回现行 spec，造成降级）。

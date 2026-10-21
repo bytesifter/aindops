@@ -36,3 +36,9 @@
 - `docs/ops-skills-manual.md`：前置门禁条目复述的口径。
 - 间接：`and-admit` 合并门禁复用同源模块，口径变化会传导到准入侧的完整性判定，需一并核对（不改其契约）。
 - 无 API / 依赖 / 数据模型变更；纯 skill 行为契约与共享模块口径。
+
+## 归档裁定（2026-10-21）
+
+- **裁定**：delta 目标 capability 已退役，且内容已被后续**已归档** change 覆盖 → **已被 `align-skill-naming` 取代**，delta **不应用**（`openspec archive --skip-specs` 归档）。
+- **依据**：① 本 delta 的目标 capability `and-qualify` 已随 skill 改名退役（`and-qualify` → `and-feature-qualify`），`openspec/specs/and-qualify/` 不复存在；② 现行 `openspec/specs/and-feature-qualify/spec.md` 由已归档 change `align-skill-naming`（commit `f2b54e3`）重建为指针式 spec，其「行为正文变更不同步 spec」scenario 明确**行为规则变更只维护在 skill 内部、不产生 spec delta**；③ 本 change 的行为内容（完整性门禁三态：complete / incomplete / undecidable，空集与 `tasks.md` 缺失不得静默放行）已落实现行 `skills/and-feature-qualify/references/verify-standards.md` §二 与共享模块 `skills/_shared/worktree_branch_changes.py` / `worktree_merge_check.py`。
+- **禁止**：不改写本 delta 指向 `and-feature-qualify`（会把与现行指针式 spec 冲突的正文写回，造成降级）。
