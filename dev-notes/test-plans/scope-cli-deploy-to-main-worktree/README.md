@@ -16,8 +16,7 @@
 | 层 × 应用 | 是否验证 | 通过标准 |
 |-----------|---------|---------|
 | 单元 × andops | 需要 | 仓库运行时用例全通过：pytest 两组（`skills/_shared/tests`、`skills/and-article-validate/tests`）、全部 shell 套件（`skills/*/tests/*.test.sh`，按机器声明面注入 env）、CLI `cd cli && npm test`；零失败、零错误、无无理由跳过 |
-| 系统内 × andops | 不适用（`.opencode/andops.yaml` 的 `env: "skip"`：无部署域 → 无运行时产物与目标环境） | — |
-| 端到端 × 整个项目 | 不适用（同上；且浏览器级链路承接方在外仓） | — |
+| 环境层（其余两份义务） | 不适用（`.opencode/andops.yaml` 的 `env: "skip"`：无部署域 → 无运行时产物与目标环境） | — |
 
 ## 覆盖取舍
 
