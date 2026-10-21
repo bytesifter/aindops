@@ -331,7 +331,7 @@ test("脏源阻止 update；--allow-dirty-source 放行；源仓库自身豁免"
   await cleanup(root);
 });
 
-test("update --all：只遍历登记项；missing / not-installed 被清理；worktree 跳过；汇总与 strict", async () => {
+test("update --all：只遍历登记项；missing / not-installed / linked worktree 被清理；strict 不失败", async () => {
   const { root, repo, home } = await fixture();
   const okProject = path.join(root, "ok");
   const notInstalled = path.join(root, "not-installed");
@@ -344,8 +344,10 @@ test("update --all：只遍历登记项；missing / not-installed 被清理；wo
   await makeProject(unregistered);
   await fs.mkdir(path.join(notInstalled, ".opencode"), { recursive: true });
   await initProject(repo, okProject, home);
+  await initProject(repo, worktree, home);
   await initProject(repo, unregistered, path.join(root, "other-home"));
   await markAsWorktree(worktree, path.join(root, "git", "worktree"));
+  const worktreeBefore = await snapshotTree(worktree);
 
   await writeV2(home, await normalizePath(repo), [
     entry(await normalizePath(okProject)),
@@ -354,27 +356,144 @@ test("update --all：只遍历登记项；missing / not-installed 被清理；wo
     entry(await normalizePath(worktree)),
   ]);
 
-  const result = await runCli(["update", "--all", "--skip-worktrees", "--json", "--yes"], { home });
-  assert.equal(result.code, 0, result.stderr);
+  const result = await runCli(["update", "--all", "--json", "--yes", "--strict"], { home });
+  assert.equal(result.code, 0, "strict 下 worktree 迁移不计为失败");
   const payload = JSON.parse(result.stdout);
   const statuses = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item.status]));
   assert.equal(statuses.ok, "unchanged");
   assert.equal(statuses["not-installed"], "pruned");
   assert.equal(statuses.missing, "pruned");
-  assert.equal(statuses.worktree, "skipped");
-  assert.equal(payload.summary.pruned, 2);
-  assert.equal(payload.summary.skipped, 1);
+  assert.equal(statuses.worktree, "pruned");
+  assert.equal(payload.summary.pruned, 3);
+  assert.equal(payload.summary.skipped, 0);
   assert.equal(payload.summary.missing, 0);
   assert.equal(payload.summary.notInstalled, 0);
   assert.equal(payload.projects.some((item) => path.basename(item.path) === "unregistered"), false);
-  assert.deepEqual(payload.pruned.sort(), [await normalizePath(missing), await normalizePath(notInstalled)].sort());
+  assert.deepEqual(
+    payload.pruned.sort(),
+    [await normalizePath(missing), await normalizePath(notInstalled), await normalizePath(worktree)].sort(),
+  );
   assert.deepEqual(payload.pruneCandidates.sort(), payload.pruned.sort());
+  assert.deepEqual(await snapshotTree(worktree), worktreeBefore, "worktree 零写入");
 
   const after = await readRegistry(home);
-  assert.equal(after.installs.length, 2, "失效项已从登记表移除");
+  assert.equal(after.installs.length, 1, "失效项与 worktree 项已从登记表移除");
+  const list = await runCli(["list", "--json"], { home });
+  const listed = JSON.parse(list.stdout).installs.map((item) => item.path);
+  assert.equal(listed.includes(await normalizePath(worktree)), false);
 
-  const strict = await runCli(["update", "--all", "--skip-worktrees", "--json", "--yes", "--strict"], { home });
+  const strict = await runCli(["update", "--all", "--json", "--yes", "--strict"], { home });
   assert.equal(strict.code, 0, "pruned 与 skipped 不触发 strict 失败");
+  await cleanup(root);
+});
+
+test("update --all --include-worktrees 纳入 worktree 并保留登记项", async () => {
+  const { root, repo, home } = await fixture();
+  const okProject = path.join(root, "ok");
+  const worktree = path.join(root, "worktree");
+  await makeProject(okProject);
+  await makeProject(worktree);
+  await initProject(repo, okProject, home);
+  await initProject(repo, worktree, home);
+  await markAsWorktree(worktree, path.join(root, "git", "worktree"));
+
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(okProject)),
+    entry(await normalizePath(worktree)),
+  ]);
+
+  const result = await runCli(["update", "--all", "--include-worktrees", "--json", "--yes"], { home });
+  assert.equal(result.code, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  const statuses = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item.status]));
+  assert.equal(statuses.worktree, "unchanged");
+  assert.deepEqual(payload.pruned, []);
+  assert.equal((await readRegistry(home)).installs.length, 2, "登记项保留");
+  await cleanup(root);
+});
+
+test("init / update 在 linked worktree 内拒绝且零写入", async () => {
+  const { root, repo, project, home } = await fixture();
+  const worktree = path.join(root, "worktree");
+  await makeProject(worktree);
+  await markAsWorktree(worktree, path.join(root, "git", "worktree"));
+  const initBefore = await snapshotTree(worktree);
+  const init = await runCli(["init", "--repo", repo, "--yes"], { cwd: worktree, home });
+  assert.equal(init.code, 1);
+  assert.match(init.stderr, /linked worktree/);
+  assert.match(init.stderr, /主工作树/);
+  assert.deepEqual(await snapshotTree(worktree), initBefore, "init 零写入");
+  await assert.rejects(fs.access(path.join(home, "installs.json")));
+
+  await initProject(repo, project, home);
+  await markAsWorktree(project, path.join(root, "git", "project"));
+  const updateBefore = await snapshotTree(project);
+  const update = await runCli(["update", "--yes"], { cwd: project, home });
+  assert.equal(update.code, 1);
+  assert.match(update.stderr, /linked worktree/);
+  assert.match(update.stderr, /主工作树/);
+  assert.deepEqual(await snapshotTree(project), updateBefore, "update 零写入");
+  await cleanup(root);
+});
+
+test("update --all --dry-run 默认跳过 worktree：零写入并报告候选与原因", async () => {
+  const { root, repo, home } = await fixture();
+  const okProject = path.join(root, "ok");
+  const worktree = path.join(root, "worktree");
+  await makeProject(okProject);
+  await makeProject(worktree);
+  await initProject(repo, okProject, home);
+  await initProject(repo, worktree, home);
+  await markAsWorktree(worktree, path.join(root, "git", "worktree"));
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(okProject)),
+    entry(await normalizePath(worktree)),
+  ]);
+  const registryBefore = await readRegistry(home);
+  const worktreeBefore = await snapshotTree(worktree);
+
+  const json = await runCli(["update", "--all", "--dry-run", "--json"], { home });
+  assert.equal(json.code, 0, json.stderr);
+  const payload = JSON.parse(json.stdout);
+  const wtPath = await normalizePath(worktree);
+  const item = payload.projects.find((project) => project.path === wtPath);
+  assert.equal(item.status, "skipped");
+  assert.ok(item.warnings.some((warning) => /linked worktree/.test(warning)), "JSON 含跳过原因");
+  assert.equal(payload.summary.skipped, 1);
+  assert.ok(payload.pruneCandidates.includes(wtPath));
+  assert.deepEqual(await readRegistry(home), registryBefore, "dry-run 不写登记表");
+  assert.deepEqual(await snapshotTree(worktree), worktreeBefore, "dry-run 不写 worktree");
+
+  const text = await runCli(["update", "--all", "--dry-run"], { home });
+  assert.equal(text.code, 0, text.stderr);
+  assert.match(text.stdout, /linked worktree/);
+  assert.match(text.stdout, /项将清理/);
+  await cleanup(root);
+});
+
+test("update --all worktree 迁移幂等：第二次不再产生候选", async () => {
+  const { root, repo, home } = await fixture();
+  const okProject = path.join(root, "ok");
+  const worktree = path.join(root, "worktree");
+  await makeProject(okProject);
+  await makeProject(worktree);
+  await initProject(repo, okProject, home);
+  await initProject(repo, worktree, home);
+  await markAsWorktree(worktree, path.join(root, "git", "worktree"));
+  await writeV2(home, await normalizePath(repo), [
+    entry(await normalizePath(okProject)),
+    entry(await normalizePath(worktree)),
+  ]);
+
+  const first = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(first.code, 0, first.stderr);
+  assert.equal((await readRegistry(home)).installs.length, 1);
+
+  const second = await runCli(["update", "--all", "--json", "--yes"], { home });
+  assert.equal(second.code, 0, second.stderr);
+  const payload = JSON.parse(second.stdout);
+  assert.deepEqual(payload.pruneCandidates, []);
+  assert.equal((await readRegistry(home)).installs.length, 1, "规模稳定");
   await cleanup(root);
 });
 
