@@ -22,8 +22,9 @@
 ## 三、不可逆动作
 
 - 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`（`and-feature-discard` 经逐对象授权的**未合并**对象例外，见 §四）。
-- `[必须]` **本地工作树**（会话工作树，消费方侧；术语见 `./norms/AGENTS-deploy.md` §五）归 **OpenCode**（管理方），其**删除**经 **`DELETE /api/worktree {projectID, directory, force}`**（[必须] 在 worktree 仍可用时执行）；`[禁止]` 用 `git worktree remove` 删本地工作树（git 先删会使 OpenCode 记录成为不可删孤儿）；`[禁止]` 无授权 `force:true`；失败即停、记原因，`[禁止]` 回落 git。目标机工作树（分支派生）仍归 skill（ssh 直驱目标机 git）。
-- 会话删除前 [必须] 保证其代码工作已入 git（纯会话回收豁免该前提）。
+- `[必须]` **本地工作树**（会话工作树，消费方侧；术语见 `./norms/AGENTS-deploy.md` §五）归 **OpenCode**（管理方），其**删除**经 **`DELETE /api/worktree {projectID, directory, force}`**（[必须] 在 worktree 仍可用时执行）；`[禁止]` 用 `git worktree remove` 删本地工作树（git 先删会使 OpenCode 记录成为不可删孤儿）；`[禁止]` 无授权 `force:true`；删除失败 [必须] 按本节「删除终态四项核查」处置，`[禁止]` 回落 git。目标机工作树（分支派生）仍归 skill（ssh 直驱目标机 git）。
+- 会话 / 工作树删除前 [必须] 证明其内容**可完全由 git 还原**。可判定口径（三条全满足才可删）：① 无未跟踪文件；② 每个修改文件的工作区内容等于某 **ref 可达** 的 blob（**例外**：在对应 spec 中声明由**工具拥有且不承载人工改动**的生成物——如 `.opencode/.andops-manifest.json`（归 `andops-cli`）——不计入本条；删除前 [必须] 在报告中列明该文件与判定依据）；③ 被删除的文件在 HEAD 中受跟踪。**「脏」不构成阻断**；任一不满足 → 保留并记原因。纯会话回收豁免该前提。
+- `[必须]` **删除终态四项核查**：删除（或删除尝试）后 [必须] 核查 **git 注册 / 目录内容 / 目录节点 / OpenCode 记录**，并按下述三态处置——**已收敛**（注册已移除 + 目录不存在 + 记录不含该目录）→ 终态达成；**空壳残留**（注册已移除 + 目录为空 + 记录仍含该目录）→ [必须] 删除空目录（普通目录删除，非 git 动作），随后核验记录（目录不存在后由 OpenCode 重启回收；未重启记「记录待回收」）；**删除未生效**（目录非空）→ 保留 + 记原因，交 `and-env-tidy` 兜底。`[禁止]` 清理非空目录；`[禁止]` 以 `git worktree remove` / `--force` 作为任何残留的兜底（制造孤儿）。
 - **已合并本地分支**（已证并入 master）：`git branch` 删除在分支配有 upstream 时按 upstream 判定，上游落后 / 分叉会**误拒**；[必须] 先摘除该过期上游追踪配置（有上游时 `git branch --unset-upstream`）再去误因删除。该序列 [禁止] 视为「绕过 git 拒绝」——删除子命令仍把关（未并入 master 即拒），全程 [禁止] `-D` / `--force`。
 
 ## 四、废弃破坏性红线（`and-feature-discard` 专属）
@@ -39,6 +40,6 @@
 
 - `and-feature-qualify` 不写 master；`and-feature-admit` 不碰他人脏工作；`and-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-feature-discard` 只废弃**未合并**对象、不自动发现。
 
-**最后更新**：2026-10-19
-**版本**：1.7
+**最后更新**：2026-10-20
+**版本**：1.9
 **相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`

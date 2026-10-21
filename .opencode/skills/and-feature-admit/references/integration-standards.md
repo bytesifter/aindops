@@ -58,7 +58,7 @@
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
 - **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --branch <分支>`（**幂等**，主回收后可安全重入）。
 
-[必须] 另删除该 feature 的**本地工作树与本地分支**。**本地工作树**归 OpenCode（管理方）——经 **`DELETE /api/worktree {projectID, directory, force:false}`**（`projectID` 为完整 id，见 `../../_shared/references/inventory-contract.md`），[必须] 在 worktree **仍可用**时执行；[禁止] 对 OpenCode 工作树用 `git worktree remove`（git 先删会使 OpenCode 记录成为不可删的孤儿）。删除失败（opencode 拒绝 / 服务不可用）→ **保留原状 + 记原因**，[禁止] 回落 `git worktree remove`（回落即制造孤儿），并**跳过其本地分支删除**（分支仍被 checkout）。**本地分支**删除 [必须] 先去除 upstream 误拒：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有则 `git branch --unset-upstream <分支>` → `git branch -d <分支>`（`-d` 仍把关：未并入 master 即拒、拒绝即停；全程 [禁止] `-D` / `--force`）。[必须] 删除后**核查**删除结果（目标机工作树已移除 / ns 已回收 / 镜像 tag 已清 / **OpenCode 记录已消失**（`GET /api/worktree` 不再含该目录）/ 目录已移除 / 分支已删）并记入收口报告；删除被拒 → 记原因（不 `--force` / `-D`），残留交 `and-env-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
+[必须] 另删除该 feature 的**本地工作树与本地分支**。删除前置判据与删除终态核查的**唯一权威**见 `../../_shared/references/safety-redlines.md` §三（内容可由 git 还原的三条判据 + 删除终态四项核查），本文件不复述。编排：[必须] 先按 §三 判据证明工作树内容可由 git 还原（不满足 → 保留 + 记原因，交 `and-env-tidy`）；再经 **`DELETE /api/worktree {projectID, directory, force:false}`** 删除本地工作树（`projectID` 为完整 id，见 `../../_shared/references/inventory-contract.md`；[必须] 在 worktree **仍可用**时执行），并按 §三 处置终态（空壳 → 清空目录 + 核验记录；未生效 → 保留 + 交看管）。**本地分支**删除 [必须] 先去除 upstream 误拒：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有则 `git branch --unset-upstream <分支>` → `git branch -d <分支>`（`-d` 仍把关：未并入 master 即拒、拒绝即停；全程 [禁止] `-D` / `--force`）。分支删除的**前提是它已不被 checkout**：git 注册已随工作树删除移除 → 正常删除；工作树删除未生效（分支仍被 checkout）→ 跳过并记原因。删除结果（目标机工作树 / ns / 镜像 tag / **OpenCode 记录是否已消失** / 目录 / 分支）记入收口报告；未收敛项记原因，交 `and-env-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
 
@@ -66,7 +66,15 @@
 
 [必须] 归档资格 [必须] 在 feature→master 合并**之后重新求值**——关联分支「当前」已合并 master（含本轮刚合并的分支）或无关联分支；change 存在未完成任务时经人判放行（见 §三）。[禁止] 沿用合并前 `classify.archives` 快照的 `archive_ready`。执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）；openspec 工具原生 validate 作第二道防线。
 
-[必须] 归档触发门控：关联分支未合并 master [禁止] 归档（先走门禁合并）。change 存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），判定与理由留痕（写入收口报告）。**归档组任务 = `openspec archive` 通过即达成**（不要求逐条勾选；`-y` 下 openspec 对未完成任务仅警告）。`openspec archive` 报错 → 停下报告，[禁止] 跳过检查强行归档。
+[必须] 归档触发门控：关联分支未合并 master [禁止] 归档（先走门禁合并）。change 存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），判定与理由留痕（写入收口报告）。**归档组任务 = `openspec archive` 通过即达成**（不要求逐条勾选；`-y` 下 openspec 对未完成任务仅警告）。
+
+[必须] **delta 目标 capability 已退役时的归档裁定**（三态；裁定与理由留痕，写入收口报告）：
+
+- **被取代**：delta 内容已被后续（已归档）change 覆盖 → 以 `openspec archive <change> --skip-specs` 归档（不应用 delta；该参数跳过整个 spec 更新分支，不再校验目标 spec 是否存在），并在该 change 内记「归档裁定：已被 `<change>` 取代，delta 不应用」。
+- **未覆盖**：delta 描述的行为仍未落地 → [必须] 停下交人，[禁止] 自动 `--skip-specs`。
+- **其他报错** → 记「异常」，不阻断收口（见 §七）。
+
+[禁止] 为归档而把旧 delta 改写指向新 capability（会把更旧的正文写回现行 spec，造成降级）；[禁止] 在保留 `specs/` delta 的同时置 `skip_specs: true`（`openspec validate` 判 `CHANGE_SKIP_SPECS_CONFLICT`，须先移除 delta 目录）。`openspec archive` 报错 → 按上述三态裁定处置；无裁定路径的报错记「异常」、不阻断收口（见 §七），[禁止] 跳过检查强行归档。
 
 ## 六、master 收口提交与发布
 
@@ -140,6 +148,6 @@
 | unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-19
-**版本**：2.1
+**最后更新**：2026-10-20
+**版本**：2.2
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）

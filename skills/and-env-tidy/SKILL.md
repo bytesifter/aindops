@@ -1,6 +1,6 @@
 ---
 name: and-env-tidy
-version: 0.10.2
+version: 0.10.3
 description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-feature-qualify）→ 清理审计 + 兜底（已合并 + 干净）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 and-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 and-feature-admit，基础镜像预热归 and-feature-qualify / and-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-feature-qualify）、feature→master 合并 / 归档（走 and-feature-admit）、基础镜像预热（走 and-feature-qualify / and-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
@@ -52,7 +52,7 @@ metadata:
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计**（已合并 + 干净对象）：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**是否真删（判据：**OpenCode 记录已消失**——`GET /api/worktree` 不再含该目录）；并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与本 skill / 入口 `recycle --env <active> --branch <分支>` 回收的 **ns + 镜像 tag** 是否回收；发现残留 → **兜底**（本地工作树经 **`DELETE /api/worktree`**、目标机工作树经 ssh git `worktree remove`、ns/镜像 tag 经入口 `recycle`，均幂等）。
-- **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（OpenCode 记录在、git 无）——空且非活跃 / 当前会话落点 → 记可处置并给受控一次性指引；被引用 / 非空 → 保留标注（见 `references/governance-standards.md` §四）。
+- **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（OpenCode 记录在、git 无）——空且非活跃 / 当前会话落点 → 清空壳（删除空目录并核验目录消失；判据与终态见 `../_shared/references/safety-redlines.md` §三，细则见 `references/governance-standards.md` §四）；被引用 / 非空 → 保留标注。
 - **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
 - **[义务]** **应用制品 / 缓存占用分析**：合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节；人工从报告确认后 [必须] 经**入口 `prune`** 清理（入口未暴露 → 记原因；[禁止] 直连集群 / registry 改）；本 skill **不承担预热**。
 - **[义务]** 结果节补落同一报告。
