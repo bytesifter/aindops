@@ -5,7 +5,7 @@
 - 应用：andops（本仓无部署域 → 整个项目视为 1 个单位，见 `./norms/AGENTS-test.md` §1.1 退化规则）
 - 分支：feature/admit-report-first
 - 档位（profile）：delivery
-- 代码指纹：e5ca4beb2623
+- 代码指纹：3668b92b2e4e
 - 标准版本：verify-standards 1.9 / AGENTS-test 2.1
 
 ## 摘要
