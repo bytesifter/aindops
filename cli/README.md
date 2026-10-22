@@ -63,7 +63,7 @@ and update --all
 | `--dry-run` | update | 只生成计划，零写入（不确认） |
 | `--allow-dirty-source` | update | 源仓库 `skills/` 有未提交改动时仍允许 apply |
 | `--all` | update | 更新安装登记表中的全部项目 |
-| `--skip-worktrees` | update --all | 跳过 linked worktree |
+| `--include-worktrees` | update --all | 把 linked worktree 纳入部署（默认跳过并移出登记表） |
 
 > `and update` 只作用于当前目录；全量更新必须显式使用 `and update --all`，不提供目录扫描，也没有 `-g` / `--workspace`。
 > `and update all` 不是合法写法，会提示改用 `and update --all`。
@@ -96,11 +96,11 @@ and update --all
 - 只遍历登记表，不扫描目录；空登记表直接退出 0
 - 先为全部登记项出计划，再一次确认（含将清理项）；`--yes` 跳过确认
 - 只 apply 可写项；单项 apply 失败隔离，后续继续
-- **顺手清理**：`missing`（路径不存在且卷可达）与 `not-installed`（路径存在但无部署面）在确认后从登记表批量移除（单次写）
-- **保留**：`unreachable`（路径不存在且卷根不存在，如 `D:` 未挂载）、`blocked`（源无效 / 源脏）、`skipped`（`--skip-worktrees`）
+- **顺手清理**：`missing`（路径不存在且卷可达）、`not-installed`（路径存在但无部署面）与 **linked worktree** 在确认后从登记表批量移除（单次写）
+- **保留**：`unreachable`（路径不存在且卷根不存在，如 `D:` 未挂载）、`blocked`（源无效 / 源脏）、`skipped`（`--no-register` 抑制清理时的 linked worktree）
 - 状态：`updated` / `unchanged` / `partial` / `blocked` / `pruned` / `unreachable` / `missing` / `not-installed` / `skipped` / `failed`（`missing` / `not-installed` 仅在 `--no-register` 抑制清理时出现）
 - `--strict` 命中 `blocked` / `partial` / `unreachable` / `failed` 退出 1；`pruned` 与 `skipped` 不算失败
-- `--skip-worktrees` 跳过 linked worktree；默认包含（登记表本身就是显式清单）
+- **BREAKING**：linked worktree 默认**不部署**（其 `.opencode/` 由 git 检出提供，外部部署会与分支状态竞争），并在确认后移出登记表；确需批量写入时显式传 `--include-worktrees`。`--skip-worktrees` 已退役，出现即报错
 - `--repo` / `ANDOPS_REPO` 对本次批量一次性覆盖，不回写全局源
 
 ## `and list` 与 `and forget`
@@ -199,14 +199,14 @@ and update --all
 
 ```bash
 and update --all                   # 计划 -> 确认 -> 清理失效项 -> 逐个更新
-and update --all --skip-worktrees  # 跳过 linked worktree
+and update --all --include-worktrees  # 显式纳入 linked worktree（默认跳过）
 ```
 
 新增一个项目：源相同静默；源不同则保留原源并警告——切换全局源用 `and update --repo <新源>`，一次性安装用 `--no-register`。
 
 换源：`and update --repo <新>` 重钉全局源；`--all --repo` / `ANDOPS_REPO` 只覆盖本轮。换源后各项目 `AGENTS.md` 指针在下一次 update 时刷新。
 
-worktree：批量用 `--skip-worktrees`；worktree 内自同步用 `and update --repo . --no-register`（不带 `--no-register` 时只跳过写源，不会污染全局源）。
+worktree：不能作为安装目标——`.opencode/` 由 git 检出提供，部署会覆盖分支状态。批量默认跳过并移出登记表；确需批量写入时用 `--include-worktrees`。worktree 内需要最新 `.opencode` 时，在主工作树更新后由 git 传递。
 
 ## 安全边界
 
@@ -214,7 +214,7 @@ worktree：批量用 `--skip-worktrees`；worktree 内自同步用 `and update -
 - **源仓库自身豁免**：目标就是源仓库时不做脏源阻止（避免无法更新自己）
 - **git 不可用 / 非 git 工作树**：警告并继续
 - **目标项目脏**：仅警告，不阻止；CLI 不执行 `git commit` / `git push`
-- **linked worktree**：`and update --all` 默认包含；`--skip-worktrees` 跳过（检测 `.git` 文件 → `gitdir:` → `commondir`）
+- **linked worktree 不是安装目标**：`and init` / `and update` 在 linked worktree 内直接报错退出 1、零写入；`and update --all` 默认跳过并在确认后移出登记表（检测 `.git` 文件 → `gitdir:` → `commondir`）；仅 `--include-worktrees` 显式纳入
 - **不触碰** `openspec-*` / `opsx-*`；不提交、不推送任何项目改动
 - **`and-` 命名空间保留**：CLI 只管理 `.opencode/commands/and-*.md` 与 `.opencode/skills/and-*` / `_shared/`，其余内容不清理
 

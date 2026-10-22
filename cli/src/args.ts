@@ -10,7 +10,7 @@ export interface ParsedArgs {
   yes: boolean;
   noRegister: boolean;
   all: boolean;
-  skipWorktrees: boolean;
+  includeWorktrees: boolean;
   forceAgents: boolean;
   strict: boolean;
   dryRun: boolean;
@@ -36,7 +36,7 @@ const BOOL_FLAGS = new Map<string, string>([
   ["-y", "--yes"],
   ["--no-register", "--no-register"],
   ["--all", "--all"],
-  ["--skip-worktrees", "--skip-worktrees"],
+  ["--include-worktrees", "--include-worktrees"],
   ["--force-agents", "--force-agents"],
   ["--strict", "--strict"],
   ["--dry-run", "--dry-run"],
@@ -56,7 +56,7 @@ const ALLOWED: Record<CommandName, Set<string>> = {
     "--yes",
     "--no-register",
     "--all",
-    "--skip-worktrees",
+    "--include-worktrees",
     "--force-agents",
     "--strict",
     "--dry-run",
@@ -88,7 +88,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     yes: false,
     noRegister: false,
     all: false,
-    skipWorktrees: false,
+    includeWorktrees: false,
     forceAgents: false,
     strict: false,
     dryRun: false,
@@ -117,6 +117,12 @@ export function parseArgs(argv: string[]): ParsedArgs {
       const eq = token.indexOf("=");
       const flag = eq >= 0 ? token.slice(0, eq) : token;
       const inlineValue = eq >= 0 ? token.slice(eq + 1) : null;
+
+      if (flag === "--skip-worktrees") {
+        throw new UsageError(
+          "--skip-worktrees 已退役：and update --all 默认跳过 linked worktree；如需纳入请改用 --include-worktrees",
+        );
+      }
 
       if (VALUE_FLAGS.has(flag)) {
         let value: string;
@@ -148,8 +154,8 @@ export function parseArgs(argv: string[]): ParsedArgs {
           case "--all":
             args.all = true;
             break;
-          case "--skip-worktrees":
-            args.skipWorktrees = true;
+          case "--include-worktrees":
+            args.includeWorktrees = true;
             break;
           case "--force-agents":
             args.forceAgents = true;
@@ -229,8 +235,8 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
   }
 
-  if (args.skipWorktrees && !args.all) {
-    throw new UsageError("--skip-worktrees 只能与 --all 一起使用");
+  if (args.includeWorktrees && !args.all) {
+    throw new UsageError("--include-worktrees 只能与 --all 一起使用");
   }
 
   return args;
@@ -245,9 +251,10 @@ export function usage(): string {
   and update [--target opencode] [--repo <path>] [--yes] [--no-register]
              [--force-agents] [--strict] [--json] [--dry-run] [--allow-dirty-source]
       更新当前已安装项目到仓库最新状态（必须先 and init）
-  and update --all [--repo <path>] [--yes] [--skip-worktrees] [--force-agents]
+  and update --all [--repo <path>] [--yes] [--include-worktrees] [--force-agents]
              [--strict] [--json] [--dry-run] [--allow-dirty-source] [--no-register]
       遍历用户级安装登记表，先计划全部再一次确认后逐个更新，并清理失效登记项
+      （linked worktree 默认跳过并移出登记表；仅在主工作树更新）
   and list [--json]
       只读列出安装登记与安装状态
   and forget <path>... [--json]
@@ -260,7 +267,7 @@ export function usage(): string {
   --yes, -y                跳过交互确认
   --no-register            本次不写安装登记表（不新增、不刷新时间戳、不写全局源、不清理失效项）
   --all                    更新安装登记表中的全部项目
-  --skip-worktrees         与 --all 连用，跳过 linked worktree
+  --include-worktrees      与 --all 连用，把 linked worktree 纳入部署（默认跳过并移出登记表）
   --force-agents           覆盖被判为 blocked 的 AGENTS.md（仅 update）
   --strict                 存在 blocked / partial / unreachable / failed 时退出 1
   --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
@@ -273,6 +280,6 @@ export function usage(): string {
 
 全局源:
   and init 与自动登记在全局源为空时种下；仅 and update --repo <path> 重钉。
-  linked worktree 不会被写成全局源（需要自同步时加 --no-register）。
+  linked worktree 不会被写成全局源，也不能作为部署目标（请在主工作树执行）。
 `;
 }

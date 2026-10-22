@@ -44,6 +44,7 @@
 - **交接两处**：**verify → integrate**（`test-reports/<feature>/` + 已推分支）；**tidy → discard**（tidy 治理报告 = discard 候选来源）。
 - **governance 是旁路**：不接在链上，随时可跑（看管本地残留、回收过期会话）。
 - **受控废弃须在 tidy 之后**：无 tidy 报告 → discard 停、提示先跑 tidy；报告是菜单，删前逐对象复验。
+- **worktree 的 `.opencode/` 由 git 提供**：`and init` / `and update` 在 linked worktree 内拒绝，`and update --all` 默认跳过并移出登记表（`--include-worktrees` 为显式逃生口）；feature worktree 的 CLI 面随分支检出与合并天然一致。
 
 ## 三、各步要点
 

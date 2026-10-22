@@ -211,6 +211,22 @@ async function assertTargetDir(targetDir: string): Promise<void> {
   if (!stat.isDirectory()) throw new Error(`目标不是目录：${targetDir}`);
 }
 
+const LINKED_WORKTREE_SKIP_REASON =
+  "linked worktree 不是部署目标（其 .opencode 由 git 提供）；已跳过并将移出登记表";
+
+/**
+ * 目标侧准入（design D1/D2）：linked worktree 的 `.opencode/` 由 git 检出提供，
+ * 外部部署会与分支状态竞争，故单项目模式直接拒绝、不产生任何写入。
+ * 检测失败沿用既有行为：按非 worktree 处理并保留 warning（design D5）。
+ */
+async function rejectLinkedWorktreeTarget(targetDir: string, reporter: Reporter): Promise<void> {
+  const worktree = await detectLinkedWorktree(targetDir);
+  if (worktree.warning) reporter.warn(worktree.warning);
+  if (worktree.linked) {
+    throw new Error(`linked worktree 不是安装目标，请在主工作树执行：${targetDir}`);
+  }
+}
+
 function resolveInitSource(args: ParsedArgs): Promise<string> {
   if (args.repo) return normalizePath(args.repo);
   const envRepo = process.env.ANDOPS_REPO;
@@ -309,6 +325,7 @@ export async function runInit(args: ParsedArgs): Promise<number> {
   try {
     assertTarget(args.target);
     const targetDir = path.resolve(process.cwd());
+    await rejectLinkedWorktreeTarget(targetDir, reporter);
     const repoRoot = await resolveInitSource(args);
     await validateRepoRoot(repoRoot);
     await assertTargetDir(targetDir);
@@ -377,6 +394,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
   try {
     assertTarget(args.target);
     const targetDir = await normalizePath(process.cwd());
+    await rejectLinkedWorktreeTarget(targetDir, reporter);
 
     if (args.json && !args.dryRun && !args.yes) {
       throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
@@ -583,6 +601,8 @@ interface BatchItem extends ProjectResult {
   record: installs.InstallRecord;
   plan: UpdatePlan | null;
   writable: boolean;
+  /** 目标为 linked worktree：默认跳过并移出登记表 */
+  worktree: boolean;
 }
 
 interface SourceState {
@@ -675,6 +695,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         error: null,
         plan: null,
         writable: false,
+        worktree: false,
       };
       items.push(item);
 
@@ -689,11 +710,13 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         continue;
       }
 
-      if (args.skipWorktrees) {
+      if (!args.includeWorktrees) {
         const worktree = await detectLinkedWorktree(record.path);
         if (worktree.warning) item.warnings.push(worktree.warning);
         if (worktree.linked) {
           item.status = "skipped";
+          item.worktree = true;
+          item.warnings.push(LINKED_WORKTREE_SKIP_REASON);
           continue;
         }
       }
@@ -734,7 +757,10 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
     const writable = items.filter((item) => item.writable);
     const prunable = args.noRegister
       ? []
-      : items.filter((item) => item.status === "missing" || item.status === "not-installed");
+      : items.filter(
+          (item) =>
+            item.status === "missing" || item.status === "not-installed" || item.worktree,
+        );
     const prunePaths = prunable.map((item) => item.path);
 
     if (args.dryRun) {
@@ -762,7 +788,10 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
             prunable.length > 0 ? `，${prunable.length} 项将清理` : ""
           }`,
         );
-        for (const item of items) reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+        for (const item of items) {
+          reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+          if (item.worktree) reporter.info(`               ${LINKED_WORKTREE_SKIP_REASON}`);
+        }
         if (prunable.length > 0) reporter.info(`将清理：${prunePaths.join("、")}`);
         reporter.info(`汇总：${formatSummary(summarize(items))}`);
       }
@@ -776,7 +805,10 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
           prunable.length > 0 ? `，${prunable.length} 项将清理` : ""
         }`,
       );
-      for (const item of items) reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+      for (const item of items) {
+        reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+        if (item.worktree) reporter.info(`               ${LINKED_WORKTREE_SKIP_REASON}`);
+      }
       if (prunable.length > 0) reporter.info(`将清理：${prunePaths.join("、")}`);
       const prompt =
         writable.length > 0
