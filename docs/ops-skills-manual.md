@@ -17,7 +17,7 @@
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
 
-> **报告归属（产物必达）**：每个 skill 运行末以**显式路径**提交并推送**本轮自己产出的报告**——`and-feature-qualify` 推送前随分支提交；`and-env-tidy` / `and-feature-discard` 提交并（领先则）push master；`and-feature-admit` 收口分**两段提交**（T1 结构 → 集成验证 → T2 证据）。[禁止] `git add -A`。共享不变量见 `../skills/_shared/references/base-definition.md` §二。
+> **报告归属（产物必达）**：每个 skill 运行末以**显式路径**提交并推送**本轮自己产出的报告**——`and-feature-qualify` 推送前随分支提交；`and-env-tidy` / `and-feature-discard` 提交并（领先则）push master；`and-feature-admit` 收口分**两段提交**（T1 结构 + 报告骨架 → 集成验证 → T2 追加证据）。[禁止] `git add -A`。共享不变量见 `../skills/_shared/references/base-definition.md` §二。
 
 ## 二、生命周期
 
@@ -69,7 +69,7 @@
 1. 入口：master worktree 会话。
 2. 门禁：消费 `test-reports/<feature>/` + `test-plans/`（档位分治 + G3）；多 change 分支**逐个** change 判；change 未完成任务 → 列出 + 交人判并留痕；G3 未过记「未合并（原因）」。
 3. 合并（`--no-ff`，只本地）→ 回收该分支 **分支派生对象**（**目标机工作树**归 skill `git worktree remove`；**ns + 镜像 tag** 归入口 `recycle --env <active> --branch <分支>`）+ 删该 feature 的**本地工作树 / 分支** + 核查 → 归档 → 收口提交 / 发布（**仅本次运行产物**；领先则 push）→ **集成验证**（skill 检出 master 的迭代分支 worktree → `cd <worktree>/deploy` → 入口 `build` / `up`，先 ensure-ready + 完整测试 **三层全跑**，非门禁）。
-4. 唯一**合并 / 归档 / 收口主干结构**的 skill；收口分**两段提交**（T1 结构 → 集成验证 → T2 证据），发布与提交解耦。[禁止] 碰**非证据类**的 master 历史滞留（他人代码改动 / 历史滞留实现 → 停下报告）；**证据类**残渣（各 skill 产出报告）由产出者各自提交推送、不再问人。
+4. 唯一**合并 / 归档 / 收口主干结构**的 skill；收口分**两段提交**（T1 结构 + 报告骨架 → 集成验证 → T2 追加证据），发布与提交解耦。[禁止] 碰**非证据类**的 master 历史滞留（他人代码改动 / 历史滞留实现 → 停下报告）；**证据类**残渣（各 skill 产出报告）由产出者各自提交推送、不再问人。
 
 ### and-env-tidy（master 侧，环境）
 

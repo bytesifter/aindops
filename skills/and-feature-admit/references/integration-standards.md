@@ -84,7 +84,7 @@
 
 **提交（仅本次运行产物）**：[必须] 收口提交范围限定**本次运行产物**；[禁止] 用裸 `git add -A` 扫全工作区。[必须] 收口前校验工作区改动仅限本次产物；出现**非证据类**的超出改动（他人代码改动 / 历史滞留实现）→ 停下报告，不擅自纳入；**证据类**产物（各 skill 产出的报告）由产出 skill 各自提交推送（`../_shared/references/base-definition.md` §二 产物必达），不构成「超出本次产物」、[禁止] 因此停下问人。[禁止] 以 change 的 in-progress 状态门控收口——master 上的 in-progress change [禁止] 阻断收口。
 
-**两段提交（结构先、证据后）**：[必须] 收口提交分两段——**T1 结构**：合并 + 归档 + 收口结构提交 + 推送（使目标机可 `fetch`）；**T2 证据**：§九 集成验证产出证据后，提交集成报告 + `dev-notes/test-reports/master/` 并推送。两段各自「提交 → 领先 `origin/master` 时 push」，均限本次运行产物、[禁止] `git add -A`。
+**两段提交（结构先、证据后）**：[必须] 收口提交分两段——**T1 结构**：合并 + 归档 + 收口结构提交 + **集成收口报告骨架提交** + 推送（使目标机可 `fetch`）。骨架 [必须] 已含门禁档位与 `reasons`、每分支合并结果、归档结果、收口提交与发布判定；§九 集成验证四行记 `未执行(待 T2)` 并留原因位；无合并对象时同样产出骨架（只含「未合并（原因）」与「异常」）。**T2 证据**：§九 集成验证后，**只允许填空与追加**报告，并由后续证据提交入库并推送；[禁止] 改写 T1 已记录的判定，确需修正时追加「更正」行并写明原因；报告文件名沿用 T1 时刻的时间戳。两段各自「提交 → 领先 `origin/master` 时 push」，均限本次运行产物、[禁止] `git add -A`。
 
 **发布（由「领先」决定）**：[必须] 当 `git -C <master worktree> rev-list --count origin/master..master` > 0 时，`git -C <master worktree> push origin master`。[必须] 与提交解耦：`merge --no-ff` 本身是提交、合并后工作区可能干净，故发布 [禁止] 挂靠在「提交」条件上（否则合并推不出去）。
 
@@ -148,6 +148,6 @@
 | unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-20
-**版本**：2.2
+**最后更新**：2026-10-21
+**版本**：2.3
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
