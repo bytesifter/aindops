@@ -597,50 +597,6 @@ CLI SHALL 维护用户级安装登记表 `<ANDOPS_HOME 或 ~/.andops>/installs.j
 - **WHEN** 登记表全局源不通过源可信度校验，执行 `and update --all` 且未传 `--repo`、未设 `ANDOPS_REPO`
 - **THEN** CLI SHALL 报错并以 1 退出，SHALL NOT 逐个 apply
 
-### Requirement: and update --all 批量遍历
-
-`and update --all` SHALL 只遍历安装登记表，SHALL NOT 扫描目录或纳入未登记项目；对每个登记项解析源、判定可达性与安装状态并生成计划。`--all` SHALL 默认包含登记表中的 worktree，`--skip-worktrees` SHALL 跳过 linked worktree。`--all` SHALL 修复登记表不变式：`missing` 与 `not-installed` SHALL 被清除（见「登记表不变式自愈」）；`unreachable`（见「登记项可达性判定」）SHALL NOT 被清除。无登记项 SHALL 报告空清单并退出 0。`and update all` SHALL 报错并提示改用 `--all`。
-
-#### Scenario: 只遍历登记项
-
-- **WHEN** 某项目已安装但未登记，另一个项目已登记
-- **THEN** `and update --all` SHALL 只遍历已登记项目，SHALL NOT 更新未登记项目
-
-#### Scenario: 登记路径缺失
-
-- **WHEN** 登记项路径不存在且其所在卷根存在
-- **THEN** CLI SHALL 标记该项为 `missing`、SHALL NOT 写入该项目，并 SHALL 在确认后将其移出登记表
-
-#### Scenario: 登记路径未安装
-
-- **WHEN** 登记项路径存在但未安装 AndOps
-- **THEN** CLI SHALL 标记该项为 `not-installed`、SHALL NOT 写入该项目，并 SHALL 在确认后将其移出登记表
-
-#### Scenario: 卷不可达项不清理
-
-- **WHEN** 登记项路径不存在且卷根亦不存在
-- **THEN** CLI SHALL 标记该项为 `unreachable`、SHALL NOT 将其移出登记表、SHALL 继续处理其余项
-
-#### Scenario: worktree 默认包含
-
-- **WHEN** 登记表含 linked worktree 路径，执行 `and update --all`
-- **THEN** CLI SHALL 默认更新该 worktree
-
-#### Scenario: --skip-worktrees 跳过
-
-- **WHEN** 登记表含 linked worktree 路径，执行 `and update --all --skip-worktrees`
-- **THEN** CLI SHALL 将其标记为 `skipped`，SHALL NOT 写入该 worktree，且 SHALL NOT 将其移出登记表
-
-#### Scenario: 空登记表
-
-- **WHEN** 登记表不存在或 `installs` 为空，执行 `and update --all`
-- **THEN** CLI SHALL 报告空清单并退出 0，SHALL NOT 扫描当前目录
-
-#### Scenario: and update all 不是正式写法
-
-- **WHEN** 用户执行 `and update all`
-- **THEN** CLI SHALL 报错并提示改用 `and update --all`，SHALL NOT 把 `all` 静默忽略或当作项目路径
-
 ### Requirement: 批量计划与一次性确认
 
 `and update --all` SHALL 在写入前完成全部登记项的计划，并以一次确认覆盖本轮全部写操作；未确认 SHALL 不写任何项目或登记表。`--yes` SHALL 跳过确认；`--dry-run` SHALL 不请求确认。计划 SHALL 报告每项的路径、源、状态与将执行的部署面，并 SHALL 报告将清理的失效登记项数与路径。
@@ -989,7 +945,7 @@ AGENTS.md 指针模板 SHALL 含 `<!-- andops:pointer -->` 标记；项目 manif
 
 ### Requirement: 命令面参数校验
 
-CLI SHALL 拒绝未定义参数与不适用组合：`and update all` SHALL 报错提示 `--all`；`--all` / `--skip-worktrees` / `--force-agents` / `--strict` / `--dry-run` / `--allow-dirty-source` SHALL 仅用于 `and update`；`--json` SHALL 用于 `and update` / `and list` / `and forget`；`--no-register` SHALL 仅用于 `init` / `update`；`--yes` 与 `--repo` / `--target` SHALL 仅用于 `init` / `update`；`and init` SHALL NOT 接受 `--all` / `--dry-run` / `--strict` / `--json`。未知参数 SHALL 报错退出 1。
+CLI SHALL 拒绝未定义参数与不适用组合：`and update all` SHALL 报错提示 `--all`；`--all` / `--include-worktrees` / `--force-agents` / `--strict` / `--dry-run` / `--allow-dirty-source` SHALL 仅用于 `and update`；`--json` SHALL 用于 `and update` / `and list` / `and forget`；`--no-register` SHALL 仅用于 `init` / `update`；`--yes` 与 `--repo` / `--target` SHALL 仅用于 `init` / `update`；`and init` SHALL NOT 接受 `--all` / `--dry-run` / `--strict` / `--json`。`--skip-worktrees` SHALL 视为已退役参数并报错。未知参数 SHALL 报错退出 1。
 
 #### Scenario: update all 报错
 
@@ -1005,6 +961,16 @@ CLI SHALL 拒绝未定义参数与不适用组合：`and update all` SHALL 报�
 
 - **WHEN** 用户执行 `and update --skip-worktrees` 而未传 `--all`
 - **THEN** CLI SHALL 报错退出 1
+
+#### Scenario: --include-worktrees 仅用于 --all
+
+- **WHEN** 用户执行 `and update --include-worktrees` 而未传 `--all`
+- **THEN** CLI SHALL 报错退出 1
+
+#### Scenario: --skip-worktrees 已退役
+
+- **WHEN** 用户执行 `and update --all --skip-worktrees`
+- **THEN** CLI SHALL 报错说明该参数已退役（默认即跳过 worktree，反选请用 `--include-worktrees`），退出 1
 
 #### Scenario: --force-agents 仅用于 update
 
@@ -1023,7 +989,7 @@ CLI SHALL 拒绝未定义参数与不适用组合：`and update all` SHALL 报�
 
 #### Scenario: 合法组合可用
 
-- **WHEN** 用户执行 `and update --all --yes --json --dry-run --skip-worktrees --strict`
+- **WHEN** 用户执行 `and update --all --yes --json --dry-run --include-worktrees --strict`
 - **THEN** CLI SHALL 接受组合并按各参数语义执行
 
 ### Requirement: 登记表不变式自愈
@@ -1141,3 +1107,80 @@ CLI SHALL 在 `--all` 遍历时区分"路径不存在"的两种成因：路径�
 
 - **WHEN** 用户执行 `and init --repo <linked worktree> --no-register`
 - **THEN** CLI SHALL 正常部署并 SHALL NOT 写登记表或全局源
+
+### Requirement: linked worktree 不作部署目标
+
+`and init` / `and update` 的目标目录为 linked worktree 时 SHALL 拒绝执行并退出非 0，提示在主工作树更新，SHALL NOT 产生任何写入（含 command / skills / 声明面 / 部署清单）。`and update --all` SHALL 默认跳过 linked worktree。仅在显式传入 `--include-worktrees`（只可与 `--all` 连用）时才把 linked worktree 纳入部署。
+
+#### Scenario: init 在 linked worktree 内拒绝
+
+- **WHEN** 用户在 linked worktree 目录内执行 `and init`
+- **THEN** CLI SHALL 报错说明「linked worktree 不是安装目标，请在主工作树执行」，退出非 0，SHALL NOT 写入任何文件
+
+#### Scenario: update 在 linked worktree 内拒绝
+
+- **WHEN** 用户在 linked worktree 目录内执行 `and update`
+- **THEN** CLI SHALL 报错并退出非 0，SHALL NOT 刷新 command / skills，SHALL NOT 更新部署清单
+
+#### Scenario: --all 默认跳过 linked worktree
+
+- **WHEN** 登记表含 linked worktree 路径，执行 `and update --all` 且未传 `--include-worktrees`
+- **THEN** CLI SHALL 跳过该路径、SHALL NOT 写入该 worktree，并在计划与报告中给出跳过原因
+
+#### Scenario: --include-worktrees 显式纳入
+
+- **WHEN** 登记表含 linked worktree 路径，执行 `and update --all --include-worktrees`
+- **THEN** CLI SHALL 按常规部署面更新该 worktree，并保留其登记项
+
+### Requirement: 登记表 worktree 项迁移
+
+`and update --all` 未传 `--include-worktrees` 时 SHALL 把登记表中的 linked worktree 项移出登记表，口径与 `missing` / `not-installed` 一致（先计划、经确认后清理），并在计划与报告中单列数量与路径。迁移 SHALL 幂等：移除后不再产生新的 worktree 登记项。
+
+#### Scenario: 默认迁移移除 worktree 项
+
+- **WHEN** 登记表含 linked worktree 项，执行 `and update --all --yes`
+- **THEN** CLI SHALL 在计划中报告该项将被移出登记表，执行后 `and list` SHALL NOT 再列出该路径
+
+#### Scenario: --include-worktrees 不迁移
+
+- **WHEN** 登记表含 linked worktree 项，执行 `and update --all --include-worktrees`
+- **THEN** CLI SHALL NOT 移除该登记项
+
+### Requirement: and update --all 批量遍历与 worktree 跳过
+
+`and update --all` SHALL 只遍历安装登记表，SHALL NOT 扫描目录或纳入未登记项目；对每个登记项解析源、判定可达性与安装状态并生成计划。linked worktree 项 SHALL 默认跳过（见「linked worktree 不作部署目标」），仅 `--include-worktrees` 时纳入部署。`--all` SHALL 修复登记表不变式：`missing` / `not-installed` / linked worktree 项 SHALL 被清除（见「登记表不变式自愈」与「登记表 worktree 项迁移」）；`unreachable`（见「登记项可达性判定」）SHALL NOT 被清除。无登记项 SHALL 报告空清单并退出 0。`and update all` SHALL 报错并提示改用 `--all`。
+
+#### Scenario: 只遍历登记项
+
+- **WHEN** 某项目已安装但未登记，另一个项目已登记
+- **THEN** `and update --all` SHALL 只遍历已登记项目，SHALL NOT 更新未登记项目
+
+#### Scenario: 登记路径缺失
+
+- **WHEN** 登记项路径不存在且其所在卷根存在
+- **THEN** CLI SHALL 标记该项为 `missing`、SHALL NOT 写入该项目，并 SHALL 在确认后将其移出登记表
+
+#### Scenario: 登记路径未安装
+
+- **WHEN** 登记项路径存在但未安装 AndOps
+- **THEN** CLI SHALL 标记该项为 `not-installed`、SHALL NOT 写入该项目，并 SHALL 在确认后将其移出登记表
+
+#### Scenario: 卷不可达项不清理
+
+- **WHEN** 登记项路径不存在且卷根亦不存在
+- **THEN** CLI SHALL 标记该项为 `unreachable`、SHALL NOT 将其移出登记表、SHALL 继续处理其余项
+
+#### Scenario: linked worktree 默认跳过
+
+- **WHEN** 登记表含 linked worktree 路径，执行 `and update --all`
+- **THEN** CLI SHALL 跳过该 worktree、SHALL NOT 写入，并按「登记表 worktree 项迁移」移出登记表
+
+#### Scenario: 空登记表
+
+- **WHEN** 登记表不存在或 `installs` 为空，执行 `and update --all`
+- **THEN** CLI SHALL 报告空清单并退出 0，SHALL NOT 扫描当前目录
+
+#### Scenario: and update all 不是正式写法
+
+- **WHEN** 用户执行 `and update all`
+- **THEN** CLI SHALL 报错并提示改用 `and update --all`，SHALL NOT 把 `all` 静默忽略或当作项目路径
