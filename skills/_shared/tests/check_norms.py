@@ -27,7 +27,7 @@ CHECKS = [
     ("norm-layer-membership", "① 层归属双向一致", "根 AGENTS.md §六.1 层归属单一权威"),
     ("norm-ref-exists", "② 规范引用目标存在", "根 AGENTS.md §六.4 引用格式"),
     ("norm-anchor-resolves", "② 章节锚可解析", "根 AGENTS.md §六.4 引用格式"),
-    ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 and-norm-audit references/audit-dimensions.md）"),
+    ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 and-norm-audit references/audit-standards.md）"),
     ("norm-metadata", "⑥ 元数据齐全且不重复", "根 AGENTS.md §六.2 元数据标准"),
     ("norm-bold-modal", "⑦ 无加粗承担模态", "根 AGENTS.md §六.3 模态标记统一"),
     ("norm-shall-must", "⑦ 散文无 SHALL/MUST", "根 AGENTS.md §六.3 模态标记统一"),
