@@ -18,7 +18,7 @@
   - **两段 [必须] 都在**，**段序固定**（对象在前、动作在后）；禁止段序倒置、禁止缺段。
   - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词）。
   - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-manage`（对象 `machine` + 动作 `manage`）。
-- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：标记为**「仅本仓」**的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
+- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
 - **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
   - **旧名终检 [必须] 前移到 merge 之后**：覆盖「skill 目录名 = `SKILL.md` name = spec ID = command 名 = `.opencode/skills/` 副本目录名」五面的旧名终检，[必须] 在 **merge（及携带 change 归档）之后**复跑；[禁止] 只以 feature worktree 的终检为准——被忽略产物占住的空壳目录、与归档写回的旧名 spec，都只在长期 worktree / 归档**之后**出现，干净 feature worktree 结构性地看不见。
   - **在飞 change 的旧名引用 [必须] 在合并前处置**：引用被改名对象、或携带其**旧名 spec delta** 的**在飞 change**，[必须] 在合并前同步改名（或收敛其 delta 目标）；[禁止] 留到归档时按旧名写回、复活旧名能力 spec。
@@ -37,6 +37,7 @@
 - **脚本 vs LLM 边界**：机械层（取数 / 格式化 / 校验）交脚本；推理层（判断 / 边缘情况）留 LLM 指令。
 - **不变量 / 流程 / 手段三分**（[必须]）——skill 每处规定按此归类：
   - **不变量**：永远成立、AI 无裁量权 → 写为 `[必须]` / `[禁止]`，并配**确定性校验**（脚本 / 显式命令）。
+  - **替代守护**：不变量守护对象为 LLM 自身裁量行为、无动作路径可卡时（如审计类 skill 的「只读不自动修」），以「显式 `[禁止]` + 判定标准进 `references/` + 报告留痕供人工覆核」替代确定性校验；技术上可配校验的不变量仍 [必须] 配校验。
   - **流程**：顺序关乎安全 / 正确 → 写为步骤。
   - **手段**：无对应不变量的选择 → [禁止] 写死，交 AI 依「目标 + 共享基础定义」决定并留痕。
 - [必须] 每条 `[必须]` / `[禁止]` 能回答「它守护哪条不变量 / 安全红线」；答不出即为**手段**，[必须] 降级为 AI 裁量（或提炼出真正的不变量再写死）。
@@ -63,7 +64,7 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-10-17
-**版本**：2.5
+**最后更新**：2026-10-24
+**版本**：2.6
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）
