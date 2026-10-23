@@ -1,0 +1,17 @@
+{
+  "layer": "unit",
+  "app": "andops",
+  "status": "fail",
+  "reason": "shell 套件 observe-readonly 失败（rc=1：第二次观测执行失败/为空；目标机 101 网络可达，属既有观测抖动）——15 个 shell 套件中 14 通过；其余 pytest 138 / CLI 100 全通过",
+  "code_fingerprint": "1240a90d0e9184674368ab1353acac77df68aaa481be4d22cf0ec129e844315a",
+  "started_at": "2026-10-23 09:04:20",
+  "finished_at": "2026-10-23 09:39:45",
+  "counts": {
+    "tests": 253,
+    "passed": 252,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "invalid_skips": 0
+  }
+}
