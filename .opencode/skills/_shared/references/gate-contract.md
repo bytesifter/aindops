@@ -37,7 +37,7 @@
 }
 ```
 
-- `allowed=false` 表示门禁未过（非 master 会话 / 应用不符），调用方 SHALL 停下报告，不执行治理
+- `allowed=false` 表示门禁未过（非 master 会话 / 应用不符），调用方 [必须] 停下报告，不执行治理
 - 执行顺序建议：inventory → gate（入口检查）→ classify（全量对象状态机处置 + 项目总览）
 
 ## 版本记录

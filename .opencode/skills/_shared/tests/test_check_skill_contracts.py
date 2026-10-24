@@ -64,6 +64,8 @@ def test_clean(monkeypatch, tmp_path):
     assert guard.five_surface_issues() == []
     assert guard.old_name_hits(ledger) == []
     assert guard.pointer_issues() == []
+    assert guard.modality_issues() == []
+    assert guard.spec_alignment_issues() == []
 
 
 def test_old_name_hit(monkeypatch, tmp_path):
@@ -112,3 +114,110 @@ def test_placeholder_skipped(monkeypatch, tmp_path):
     write(root / ".opencode" / "skills" / "and-version-release" / "SKILL.md", "placeholder\n")
     issues = guard.five_surface_issues() + guard.pointer_issues()
     assert not any("and-version-release" in issue for issue in issues)
+
+
+CONTRACT_SPEC = """# and-demo Specification
+
+## Purpose
+
+本项目采用 `and-demo` skill。其行为标准唯一权威为 skill 内部文件（随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
+
+{align_line}
+
+## Requirements
+
+### Requirement: 行为标准权威指针
+
+本 spec 仅保留采用声明与指针，不复述行为规则正文。
+
+### Requirement: 执行门禁
+
+入口不符即停。
+"""
+
+
+def contract_spec(align_line: str) -> str:
+    return CONTRACT_SPEC.format(align_line=align_line)
+
+
+def test_modality_md_hit(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(
+        root / "skills" / "and-demo" / "references" / "std.md",
+        "调用方 SHALL 停下报告。\n",
+    )
+    issues = guard.modality_issues()
+    assert len(issues) == 1
+    assert "SHALL" in issues[0]
+
+
+def test_modality_md_code_span_and_fence_exempt(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(
+        root / "skills" / "and-demo" / "references" / "std.md",
+        "提及 `SHALL` 词表本身不算；\n\n"
+        "```text\n"
+        "MUST inside fence\n"
+        "```\n",
+    )
+    assert guard.modality_issues() == []
+
+
+def test_modality_py_hit_and_tests_exempt(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(
+        root / "skills" / "_shared" / "worktree_x.py",
+        '"""docstring\n\n    调用方 SHALL 停下报告。\n"""\n',
+    )
+    write(
+        root / "skills" / "_shared" / "tests" / "check_x.py",
+        'RE = ("SHALL", "MUST")  # 守卫脚本自指，豁免\n',
+    )
+    issues = guard.modality_issues()
+    assert len(issues) == 1
+    assert "worktree_x.py" in issues[0]
+
+
+def test_alignment_missing_reported(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(
+        root / "openspec" / "specs" / "and-demo" / "spec.md",
+        contract_spec(align_line=""),
+    )
+    issues = guard.spec_alignment_issues()
+    assert len(issues) == 1
+    assert "缺「对齐版本:」行" in issues[0]
+
+
+def test_alignment_equal_passes(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(
+        root / "openspec" / "specs" / "and-demo" / "spec.md",
+        contract_spec(align_line="对齐版本: 0.1.0"),
+    )
+    assert guard.spec_alignment_issues() == []
+
+
+def test_alignment_mismatch_reported(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(
+        root / "openspec" / "specs" / "and-demo" / "spec.md",
+        contract_spec(align_line="对齐版本: 9.9.9"),
+    )
+    issues = guard.spec_alignment_issues()
+    assert len(issues) == 1
+    assert "9.9.9" in issues[0] and "0.1.0" in issues[0]
+
+
+def test_pointer_spec_without_line_passes(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "openspec" / "specs" / "and-demo" / "spec.md", POINTER_SPEC)
+    assert guard.spec_alignment_issues() == []
+
+
+def test_placeholder_spec_skipped(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "openspec" / "specs" / "and-version-release" / "spec.md", POINTER_SPEC.replace("and-demo", "and-version-release"))
+    assert not any(
+        "and-version-release" in issue for issue in guard.spec_alignment_issues()
+    )

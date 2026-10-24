@@ -60,6 +60,8 @@
 
 **收敛判据**：供给后 `buildctl du` 的 Total 在**一个 GC 周期内**回落至 ≤ 上限。
 
+**实施期补充（实证涌现，2026-10-24）**：策略重校的前提是**策略文件被 daemon 读取**——现场发现 unit 的 ExecStart 从未显式传 config（v0.20.0 与初版 v0.33.1 皆然），v0.33.1 又无 `--config-file` flag（正确名 `--config`），策略实际从未生效（默认策略按磁盘 10% 空闲 ≈50GB 门槛，永不触发——22.29GB 异常的完整根因）。故本决策落地为两件事：① 移除 keepDuration（判据 A 的叠加层）；② **ExecStart 显式 `--config=/etc/buildkit/buildkitd.toml`**（加载链修复）。收敛实测：显式加载后启动即削峰 14.49GB → 9.32GB ≤ 上限。
+
 ### D4 · 构建级指标走**原生** `--debugaddr`，不引入第三方 exporter
 
 **选择**：开放 `debugAddress` + Prometheus job；面板由供给生成（配置即代码）。

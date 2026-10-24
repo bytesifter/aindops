@@ -4,7 +4,7 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 只做**机器域**（机器供给 / 修复 / 观测 / 执行）；项目侧部署归项目 `deploy/deploy.sh`；目标机 git / worktree 的建删归收口 / 看管三件套。本文件 SHALL NOT 定义项目部署或本地对象规则。
+**边界**：本 skill 只做**机器域**（机器供给 / 修复 / 观测 / 执行）；项目侧部署归项目 `deploy/deploy.sh`；目标机 git / worktree 的建删归收口 / 看管三件套。[禁止] 在本文件定义项目部署或本地对象规则。
 
 > **形态**：本 skill 是**能力单元 + 观测 + 执行 + 不变量地板**，判断交 AI。判定依据还包括 `../../../.opencode/skills/_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）与 `safety-redlines.md`。规则按 **不变量 / 流程 / 手段** 三分（见 `./AGENTS-skill.md` §四）：不变量写死并配确定性校验；**手段 [禁止] 写死**，交 AI 依「目标 + 基础定义」决定并留痕。
 
@@ -78,7 +78,7 @@
 
 ### 4.6 无界增长对象策略自管理
 
-[必须] 供给为**无界增长对象**写入容量策略：**构建缓存** GC 策略（`buildkitd.toml` 的 `[[worker.oci.gcpolicy]]`）与**系统日志**容量上限（`journald` 的 `SystemMaxUse`）。策略应用 [必须] 幂等；回收经组件语义操作（见 §五 G3）。
+[必须] 供给为**无界增长对象**写入容量策略：**构建缓存** GC 策略（`buildkitd.toml` 的 `[[worker.oci.gcpolicy]]`）与**系统日志**容量上限（`journald` 的 `SystemMaxUse`）。策略应用 [必须] 幂等；回收经组件语义操作（见 §五 G3）。[必须] **策略正确性随组件版本重校**：策略值 [禁止] 脱离组件版本单独调对——GC 策略语义随版本演进（上游 `#7209` 修复误配触发 panic；旧版本上 `keepDuration` 保护期曾架空用量上限、GC 无物可收，实测见 `upgrade-buildkit-and-realign-gc-policy` 判据报告），版本推进 [必须] 连带重校策略，收敛由就绪判定断言（`check` 的「GC策略:收敛」项）。
 
 ### 4.7 对外可达端点四闭合（不变量）
 
@@ -152,6 +152,21 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - 消费者级观测端点 [必须] 仅监听**回环**（组件监听多无鉴权）。
 - 跨域交付仍按安全红线：机器域只读观测经**线下报告 + 人**，[禁止] 传递写指令。
 
+### 4.13 构建级观测（buildkitd 原生 instrument）
+
+[必须] **构建级观测**走 buildkitd 原生 OTel 端点（`--debugaddr`，[必须] 仅回环；`v0.31.0` 起提供，上游 `#6736`）：
+
+| instrument（OTel 名） | Prometheus 导出名 | 类型 / 标签 | 语义 |
+|------|------|------|------|
+| `buildkit.builds` | `buildkit_builds_total` | counter；status, error_code | 构建完成数（成败归因） |
+| `buildkit.builds.steps` | `buildkit_builds_steps_total` | counter；kind | 构建步数（completed / cached / total / warnings） |
+| `buildkit.build.duration` | `buildkit_build_duration_seconds` | Base2 指数直方图；status | 构建耗时（导出为 native histogram；文本端点呈 classic buckets） |
+
+- 名称权威 = 上游 `#6736`（`docs/metrics.md` 运营指南为未合并 follow-up，以 PR 内定义为准）。
+- [禁止] 引入第三方构建指标 exporter（自有指标名与原生 instrument 不兼容，另需常驻组件）。
+- 构建级面板 [必须] 由**供给生成**（配置即代码；固定 `uid` / `title` 幂等覆盖）；duration 面板经 classic buckets 表达式可绘（`histogram_quantile` / `_sum` ÷ `_count`），[禁止] 留空 panel。
+- 端点消费者仅本机 Prometheus；[禁止] 监听公网。
+
 ## 五、不变量地板（确定性，写死 + 可校验）
 
 | 护栏 | 内容 | 守护不变量 |
@@ -207,6 +222,6 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 依据来源：**目标（用户意图）+ base-definition（价值序 / 不变量 / 委托边界）+ safety-redlines**。**意图与 `pre`** 见 `./intents.md`。
 
-**最后更新**：2026-10-19
-**版本**：0.12
+**最后更新**：2026-10-24
+**版本**：0.13
 **相关文件**：../SKILL.md、./intents.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`

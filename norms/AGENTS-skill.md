@@ -41,12 +41,14 @@
   - **手段**：无对应不变量的选择 → [禁止] 写死，交 AI 依「目标 + 共享基础定义」决定并留痕。
 - [必须] 每条 `[必须]` / `[禁止]` 能回答「它守护哪条不变量 / 安全红线」；答不出即为**手段**，[必须] 降级为 AI 裁量（或提炼出真正的不变量再写死）。
 - [禁止] 为单个边缘情况追加条款（**规则增生**）；边缘情况 [必须] 落原则 / 委托边界裁决。
+- **模态统一（skill 产物）**：SKILL.md 与 `references/` 的模态标记 [必须] 只用 `[必须]` / `[禁止]` / `[推荐]` 三档；[禁止] 出现 `SHALL` / `MUST`（含 `SHALL NOT` / `MUST NOT`）。守护：`skills/_shared/tests/check_skill_contracts.py`（I4）。
 - **运行时裁决依据**：AI 在未写死处自主决定的依据为共享**基础定义** `./skills/_shared/references/base-definition.md`（价值序 + 不变量 + 委托边界；安全地板见其 §四所指 `./skills/_shared/references/safety-redlines.md`）。
 
 ## 五、采用声明与分发（团队增量 + 指针）
 
 - **采用声明**：skill 的 `openspec/specs/<s>/spec.md` [必须] 为**指针式**（规则见 `./norms/AGENTS-openspec.md`）。
-- **分发副本**：`.opencode/skills/<name>/` 由 `and update` 同步（机制见 `openspec/specs/andops-cli`）。
+- **对齐版本**：行为契约式 spec（requirement 数 >1）[必须] 在 Purpose 段末携带「对齐版本: <v>」，值与 `SKILL.md` frontmatter `version` 一致；行为正文变更 [必须] 提升 `version` 并同步受影响 spec 的对齐行（守护：`check_skill_contracts.py` I5；纯指针式 spec 可选携带，携带即校验）。
+- **分发副本**：master 侧 `.opencode/skills/<name>/` 由 `and update` 再生（机制见 `openspec/specs/andops-cli`）；feature worktree 侧由本地镜像自举——`skills/_shared/local_copy_sync.py` 把当前 worktree `skills/` 镜像到同 worktree 副本（验证前 [必须] 同步，口径与义务见各 skill 内部验证标准），使会话运行期读到本轮改动；[禁止] 跨 worktree 取源；`.opencode/commands/` 仍归 CLI 生成。
 
 ## 六、归属与落点（团队增量）
 
@@ -63,7 +65,7 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-10-17
-**版本**：2.5
+**最后更新**：2026-10-24
+**版本**：2.7
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

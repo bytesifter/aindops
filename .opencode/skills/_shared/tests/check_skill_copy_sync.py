@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """4.4 副本同步：运行期副本 `.opencode/skills/` 必须与 `skills/` 源一致（源仓库自举）。
 
-不一致 -> 运行期读的是旧契约（等于没改）。修复：在仓库根跑 `and update`。
+不一致 -> 运行期读的是旧契约（等于没改）。修复按层分场景：
+- feature worktree：`python skills/_shared/local_copy_sync.py`（本地镜像，当前 worktree 自举）
+- master 主工作树：`and update`（正源再生）
 """
 import filecmp
 import sys

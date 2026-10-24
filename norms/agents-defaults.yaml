@@ -208,7 +208,7 @@ machine:
     k8s: v1.37.0
     calico: v3.32.2
     helm: v4.3.0
-    buildkit: v0.20.0
+    buildkit: v0.33.1
     local_path_provisioner: v0.0.37
     ingress_controller: v1.15.1
     ingress_webhook: v1.6.9
@@ -225,8 +225,9 @@ machine:
   journal_max_use: 500M
   buildkit_gc:
     max_used_space: 10GB
-    keep_duration: 336h
     reserved_space: 512MB
+  # buildkitd --debugaddr（构建级指标端点；[必须] 仅回环，见 machine-standards.md §4.13）
+  buildkit_debug_addr: 127.0.0.1:6060
   # 构建组件算力上限（systemd CPUQuota；见 skills/and-machine-manage/references/machine-standards.md §4.11）
   buildkit_cpu_quota: 400%
 

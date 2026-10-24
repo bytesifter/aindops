@@ -4,7 +4,7 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）、**游离态固化**与应用制品 / 缓存占用分析（经入口清理）；feature 态固化归 `and-feature-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`，**基础镜像预热归 `and-feature-qualify` / `and-feature-admit`**。本文件 SHALL NOT 定义 feature 态固化、合并规则或预热规则。
+**边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）、**游离态固化**与应用制品 / 缓存占用分析（经入口清理）；feature 态固化归 `and-feature-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`，**基础镜像预热归 `and-feature-qualify` / `and-feature-admit`**。[禁止] 在本文件定义 feature 态固化、合并规则或预热规则。
 
 ## 一、定位与加载
 

@@ -33,7 +33,7 @@
     --change <name>    change 名（feature 目录名 = change 名）
 
 输出: JSON（stdout）—— { allowed, tier, reasons[], per_layer: {...} }
-    allowed=false 表示门禁未过，调用方 SHALL 停下报告 reasons，不执行合并。
+    allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
 """
 
 import argparse

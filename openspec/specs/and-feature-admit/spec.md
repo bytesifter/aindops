@@ -4,6 +4,8 @@
 
 本项目采用 `and-feature-admit` skill（master 侧集成收口）。集成行为的唯一权威标准为 skill 内部文件（`references/`，随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
+对齐版本: 0.4.5
+
 ## Requirements
 
 ### Requirement: 集成 skill 采用声明

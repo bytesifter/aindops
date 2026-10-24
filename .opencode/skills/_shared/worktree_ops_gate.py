@@ -18,7 +18,7 @@
     feature/* / HEAD(detached) / 其他分支 -> allowed=true
 
 输出: JSON（stdout）—— { allowed, branch, worktree_dir, reason }
-    allowed=false 表示门禁未过，调用方 SHALL 停下报告 reason，不执行后续操作。
+    allowed=false 表示门禁未过，调用方 [必须] 停下报告 reason，不执行后续操作。
 """
 
 import argparse

@@ -264,6 +264,11 @@ scrape_configs:
   - job_name: 'registry'
     static_configs:
       - targets: ['127.0.0.1:5002']
+
+  # 构建级指标（buildkitd 原生 instrument，v0.31.0 起 / 上游 #6736；端点仅回环，见 machine-standards.md §4.13）
+  - job_name: 'buildkitd'
+    static_configs:
+      - targets: ['127.0.0.1:6060']
 EOF
 chown -R prometheus:prometheus /etc/prometheus /var/lib/prometheus
 chmod -R 755 /var/lib/prometheus
@@ -408,12 +413,67 @@ cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
       "id": 7, "type": "timeseries", "title": "采集端点存活",
       "gridPos": { "h": 6, "w": 24, "x": 0, "y": 24 },
       "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 1 }, "overrides": [] },
-      "targets": [ { "refId": "A", "expr": "up{job=~\"containerd|registry|node_exporter|prometheus\"}", "legendFormat": "{{job}}" } ]
+      "targets": [ { "refId": "A", "expr": "up{job=~\"containerd|registry|node_exporter|prometheus|buildkitd\"}", "legendFormat": "{{job}}" } ]
     }
   ]
 }
 EOF
 log "[configure-monitor]   已写入供给生成面板 andops-observability（本仓采集项）"
+
+# ---- 供给生成面板（构建级）：buildkitd 原生 instrument（v0.31.0 起 / #6736；见 machine-standards.md §4.13）----
+# duration 为 native histogram，文本端点呈 classic buckets => 经 histogram_quantile / _sum÷_count 可绘；
+# [禁止] 留空 panel。固定 uid/title 幂等覆盖。
+cat > "${GRAFANA_DASHBOARDS_DIR}/andops-buildkit.json" <<'EOF'
+{
+  "uid": "andops-buildkit",
+  "title": "AndOps · 构建级指标（buildkitd 原生）",
+  "tags": ["andops", "machine", "buildkit"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "构建完成数（按状态，次/分）",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (status) (rate(buildkit_builds_total[5m])) * 60", "legendFormat": "{{status}}" } ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "构建步数（按类型，次/分）",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (kind) (rate(buildkit_builds_steps_total[5m])) * 60", "legendFormat": "{{kind}}" } ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "构建耗时 p95（秒）",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(buildkit_build_duration_seconds_bucket[5m])))", "legendFormat": "p95" } ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "构建平均耗时（秒）",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum(rate(buildkit_build_duration_seconds_sum[5m])) / sum(rate(buildkit_build_duration_seconds_count[5m]))", "legendFormat": "均值" } ]
+    },
+    {
+      "id": 5, "type": "stat", "title": "构建总数（累计）",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum(buildkit_builds_total)", "legendFormat": "总数" } ]
+    },
+    {
+      "id": 6, "type": "stat", "title": "采集端点（buildkitd）",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "up{job=\"buildkitd\"}", "legendFormat": "{{job}}" } ]
+    }
+  ]
+}
+EOF
+log "[configure-monitor]   已写入供给生成面板 andops-buildkit（构建级 instrument）"
 
 systemctl restart grafana-server
 
