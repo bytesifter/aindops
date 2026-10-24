@@ -99,22 +99,15 @@ t "悬空镜像 + orphan + 确认 -> 放行" "ALLOW" \
 t "带 tag 镜像 -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：带 tag 的节点/应用镜像（归入口，[禁止]机器域选择性删除）" \
     "$( fl_guard runtime rmi 192.168.56.101:5000/kube-apiserver:v1.37.0 )"
 
-echo "G1 非路径对象：命名空间（cluster:delete-ns）"
-kubectl() { return 0; }
-fl_live_ns() { printf 'default\nmyapp\n'; }
-t "基线 ns -> 应用域" "app" "$( fl_owner_of_obj cluster delete-ns kube-system )"
-t "活动 ns -> 应用域(有主)" "app" "$( fl_owner_of_obj cluster delete-ns myapp )"
-t "无主 ns -> 机器域(孤儿)" "machine" "$( fl_owner_of_obj cluster delete-ns stale-ns )"
-t "无主 ns + orphan -> 待确认(G4)" "NEED_CONFIRM|G4|破坏性动作待确认" "$( AM_YES=0 fl_guard cluster delete-ns stale-ns orphan )"
-t "无主 ns + orphan + 确认 -> 放行" "ALLOW" "$( AM_YES=1 fl_guard cluster delete-ns stale-ns orphan )"
-t "活动 ns -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：活动命名空间（有主），归应用/入口" \
+echo "G1 非路径对象：命名空间（ns 非机器域，选择性删除恒拒；不依赖集群锚）"
+t "现存 ns -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：ns 非机器域（归应用 runtime 域，机器域对环境层只读；选择性删除恒拒）" \
     "$( fl_guard cluster delete-ns myapp )"
-t "基线 ns -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：运行态基线命名空间（归入口，[禁止]机器域回收）" \
-    "$( fl_guard cluster delete-ns monitoring )"
-kubectl() { return 1; }
-fl_live_ns() { return 0; }
-t "取不到集群锚 -> 未归类" "unknown" "$( fl_owner_of_obj cluster delete-ns whatever )"
-unset -f kubectl fl_live_ns
+t "基线 ns -> 拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：ns 非机器域（归应用 runtime 域，机器域对环境层只读；选择性删除恒拒）" \
+    "$( fl_guard cluster delete-ns kube-system )"
+t "确认 + orphan 意图 -> 仍拒(G1，授权不越域)" "DENY|G1|应用域对象（归入口），机器域禁触碰：ns 非机器域（归应用 runtime 域，机器域对环境层只读；选择性删除恒拒）" \
+    "$( AM_YES=1 fl_guard cluster delete-ns stale-ns orphan )"
+t "取不到集群锚 -> 仍拒(G1)" "DENY|G1|应用域对象（归入口），机器域禁触碰：ns 非机器域（归应用 runtime 域，机器域对环境层只读；选择性删除恒拒）" \
+    "$( fl_guard cluster delete-ns whatever )"
 
 echo "G1 非路径对象：声明面清单（service / package）"
 FL_SCOPE_UNITS="containerd buildkitd kubelet node_exporter prometheus grafana-server"

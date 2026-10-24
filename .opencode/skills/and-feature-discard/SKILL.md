@@ -1,7 +1,7 @@
 ---
 name: and-feature-discard
-version: 0.1.1
-description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 and-env-tidy 之后）：以最近一份 and-env-tidy 治理报告为候选清单，逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端时使用。反触发：已合并对象的删除（走 and-env-tidy / and-feature-admit）、迭代退出主干（走 and-feature-qualify / and-feature-admit）、扫描盘点与环境看管（走 and-env-tidy）、普通 git 操作。"
+version: 0.2.0
+description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 and-env-tidy 之后）：以最近一份 and-env-tidy 治理报告为候选清单（稳定小节「候选对象（未合并）」+「派生残留（无主）」），逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生）与回收【已合并对象的派生残留】（ns / 镜像 tag，仅经标准入口 recycle --ns --branch，git 载体不碰）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端、回收无主派生残留时使用。反触发：已合并对象的 git 载体删除（走 and-env-tidy / and-feature-admit）、迭代退出主干（走 and-feature-qualify / and-feature-admit）、扫描盘点与环境看管（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -11,14 +11,14 @@ metadata:
 
 本 skill 是**受控废弃**的唯一入口：把「已判无价值且未合并」的迭代对象受控删除——读 `and-env-tidy` 报告为候选 → 逐个归纳 → 人挑选 → 逐对象复验 → 受控删除 → 报告。它是 `and-env-tidy` 的**破坏性半边**：同 master 入口、共享对象与机械，但自带一条**独立红线**（逐对象人工授权）。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生，`git -C <目录>` 定向）。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生，`git -C <目录>` 定向）与**已合并派生残留**（ns / 镜像 tag，仅经标准入口 `recycle --ns --branch` 回收，`git -C` 不适用）。
 
 **标准权威源**：`references/discard-standards.md`（skill 内部唯一权威，随 skill 分发）。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
 
 ## 目标（终态，AI 判定）
 
-候选清单中**经人授权**的未合并对象已受控删除（本地 + 远端 + 分支派生的按归属处置）；**已合并对象未被动过**；产出废弃报告。
+候选清单中**经人授权**的未合并对象已受控删除（本地 + 远端 + 分支派生的按归属处置）；**已合并派生残留**中经人授权的 ns / 镜像 tag 已受控回收（仅经入口）；已合并对象的 **git 载体**未被动过；产出废弃报告。
 
 ## 执行入口
 
@@ -37,7 +37,7 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；[禁止] 自主发现并删除——候选 [必须] 来自 `and-env-tidy` 治理报告。
-- [禁止] 触碰**已合并**对象（归 `and-env-tidy` / `and-feature-admit`）；本 skill 只废弃**未合并**对象。
+- [禁止] 触碰已合并对象的 **git 载体**（分支 / worktree，归 `and-env-tidy` / `and-feature-admit`）；其**派生残留**（ns / 镜像 tag）仅经入口 `recycle --ns --branch` 回收（载体 / 残留二分，见 `references/discard-standards.md` §五）；本 skill 废弃**未合并**对象与**已合并派生残留**。
 - [必须] 逐对象**人工授权**（对象 + 理由）；删除前展示**丢失清单**。
 - [必须] **远端**删除单独确认（本地先行、远端后置）。
 - 不可逆动作失败即停；强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**。
@@ -47,7 +47,7 @@ metadata:
 ## 需要做的事（义务）
 
 - **[门禁]** 执行入口 = master worktree；[必须] 存在 `and-env-tidy` 报告（无 → 停、提示先跑 `and-env-tidy`）。
-- **[义务]** 读报告候选（报告 = 菜单，非通行证）。
+- **[义务]** 读报告候选（两稳定小节：`候选对象（未合并）` + `派生残留（无主）`；报告 = 菜单，非通行证）。
 - **[义务]** 逐个归纳：**主要内容** + **删除会丢什么**（丢失清单）+ 是否已被 master 取代。
 - **[义务]** 交人**逐对象挑选**（授权对象 + 理由）。
 - **[义务]** 删前**逐对象复验实时状态**；与报告不符 → 停、重报。
@@ -65,7 +65,7 @@ metadata:
 
 ## 反触发
 
-- 已合并对象的删除 / 环境看管 / 扫描盘点 / 会话闲置回收 → `and-env-tidy`（合并后的分支删除归 `and-feature-admit`），不在本 skill 范围。
+- 已合并对象的 **git 载体**删除（分支 / worktree）/ 环境看管 / 扫描盘点 / 会话闲置回收 → `and-env-tidy`（合并后的分支删除归 `and-feature-admit`），不在本 skill 范围。
 - 迭代退出主干（做完并入）→ `and-feature-qualify` / `and-feature-admit`，不在本 skill 范围。
 - 普通 git 操作（改文件、rebase 等）不涉及废弃 → 不触发本 skill。
 - 非当前项目（其他 projectID）的对象 → 不处理。

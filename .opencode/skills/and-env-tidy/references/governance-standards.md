@@ -49,6 +49,8 @@
 
 [必须] 审计与兜底时 [必须] **兜底**回收 **分支派生对象（目标机工作树 + ns + 镜像 tag）**，按操作类型分属两侧：**目标机工作树**归本 skill——经 ssh 直驱目标机 git `git worktree list` 求差得孤儿，执行 `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，拒绝即停）；**ns + 镜像 tag** 归**标准入口** `recycle --env <活跃环境> --branch <分支>`（幂等）。**主回收在 `and-feature-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 目标机工作树路径为 `分支` 的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
 
+[必须] **集群侧派生残留对账（cluster → 台账反向枚举）**：派生规则变更后旧名不可由分支台账推出（`./norms/AGENTS-deploy.md` §四 造态政策），ns 残留 [必须] 自集群侧反向对账——经 ssh 目标机**只读**执行 `kubectl get ns -o json`（只读直连依据 `../../_shared/references/safety-redlines.md` §二 测试验证类只读条款），按归属标注（`<项目>-ns-owner`，入口部署时写）优先、ns 前缀（`deploy/project.yaml` 项目身份）兜底圈定本项目 ns，与**分支台账**判主：① 归属分支活且未合并 → 有主保留；② 已合并或分支消亡 → **派生残留**，入报告稳定小节 `## 派生残留（无主）`（结构见 `../../_shared/templates/governance-report.md`），交 `and-feature-discard` 逐对象授权处置；③ 无标注且前缀不匹配 → **未归类保守保留**并报告标注。[禁止] 直连集群执行变更（回收一律经入口 `recycle --ns --branch`，见 `./norms/AGENTS-deploy.md` §三 / §八）；[禁止] 以「无异常」替代对账记录。镜像 tag 的占用证据源沿用本节「应用制品 / 缓存占用分析」的 registry 画像（本对账只判 ns 归属）。
+
 [禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
 
 [必须] **应用制品 / 缓存占用分析**：审计时 [必须] 合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节（结构见报告模板）：给出各命名空间 / 仓库的 tag 数、占用、活跃分支引用与建议。
@@ -91,9 +93,11 @@
 
 [必须] 每次治理产出**环境治理报告**并落盘。[必须] 报告**分两次写同一文件**：**总览节**在动手前先落盘 → 固化/清理 → **结果节**动手后补落（保证「会话删除前总览已在盘上」）。
 
-[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 / 总览 / 残区 / 图例）可自由排布，契约小节（`## 候选对象（未合并）`）稳定、[禁止] 改动。
+[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 / 总览 / 残区 / 图例）可自由排布，契约小节（`## 候选对象（未合并）` 与 `## 派生残留（无主）`）稳定、[禁止] 改动。
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/`（迭代层治理报告子域，见 `./norms/AGENTS-docs.md` §1.8），文件名 `<YYYYmmdd-HHMMSS>.md`。
+
+[必须] **集群侧对账的观测三态**：入口未声明（`./norms/AGENTS-deploy.md` §七①）/ 未就绪（②）/ 无运行时（③）→ 集群侧派生残留对账 [必须] 记「**未观测（原因）**」并入报告「要点·需要你处理」，[禁止] 记「不适用」——三态判据指针引用 `./norms/AGENTS-deploy.md` §七，本文件不复述；`env: skip` 项目整体不适用（§四 环境层适用性先读声明）。
 
 [必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的治理报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断治理链。
 
@@ -112,6 +116,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-20
-**版本**：2.0
+**最后更新**：2026-10-24
+**版本**：2.1
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）
