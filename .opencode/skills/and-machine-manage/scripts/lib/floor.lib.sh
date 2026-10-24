@@ -24,7 +24,7 @@ FL_RETIRE_ONLY=()
 # 不可逆操作（G2：交人，[禁止] 自动执行）
 FL_IRREVERSIBLE_OPS="${FL_IRREVERSIBLE_OPS:-reset}"
 # 破坏性操作（G4：需确认）
-FL_DESTRUCTIVE_OPS="${FL_DESTRUCTIVE_OPS:-rm rmi rm-ns delete-ns reset purge disable}"
+FL_DESTRUCTIVE_OPS="${FL_DESTRUCTIVE_OPS:-rm rmi rm-ns reset purge disable}"
 # 机器作用域清单（声明面 · 机器声明面键；空 = 未声明 → 该类目标判未归类，不猜）
 FL_SCOPE_UNITS="${MACHINE_SCOPE_UNITS:-}"
 FL_SCOPE_PACKAGES="${MACHINE_SCOPE_PACKAGES:-}"
@@ -134,35 +134,12 @@ fl_owner_image() { # $1=镜像引用
     esac
 }
 
-# 命名空间归属（cluster:delete-ns）：基线或活动 = 应用域（有主）；非活非基线 = 无主孤儿（机器域）；
-# 取不到集群锚 = 未归类（保守拒绝，不臆断）
+# 命名空间归属（选择性删除恒拒）：ns 归应用 runtime 域（AGENTS-deploy §二.2/§八），机器域对环境层只读；
+# 判主是项目域知识（分支台账 × 归属标注），机器域无权判定「无主」——恒拒，且不依赖集群锚（取不到也拒）。
+# 非选择性清空（集群 reset / 机器退役）不经本判定：那是机器生命周期档，由 G2 交人。
 fl_owner_ns() { # $1=命名空间名
-    local ns="$1" x live=""
-    command -v kubectl >/dev/null 2>&1 || {
-        FL_OWNER_REASON="无 kubectl，取不到集群命名空间锚"
-        FL_OWNER="unknown"; return 0
-    }
-    if command -v fl_live_ns >/dev/null 2>&1; then
-        live="$(fl_live_ns 2>/dev/null)"
-    else
-        live="$(kubectl get ns -o name 2>/dev/null | sed 's|^namespace/||')"
-    fi
-    if [ -z "${live}" ] && ! kubectl get ns >/dev/null 2>&1; then
-        FL_OWNER_REASON="取不到集群命名空间锚（集群不可达）"
-        FL_OWNER="unknown"; return 0
-    fi
-    for x in ${FL_BASELINE_NS}; do
-        [ "${x}" = "${ns}" ] && {
-            FL_OWNER_REASON="运行态基线命名空间（归入口，[禁止]机器域回收）"
-            FL_OWNER="app"; return 0
-        }
-    done
-    if printf '%s\n' "${live}" | grep -qx -- "${ns}" 2>/dev/null; then
-        FL_OWNER_REASON="活动命名空间（有主），归应用/入口"
-        FL_OWNER="app"; return 0
-    fi
-    FL_OWNER_REASON="无主命名空间（非活动、非基线）→ 机器域孤儿"
-    FL_OWNER="machine"
+    FL_OWNER_REASON="ns 非机器域（归应用 runtime 域，机器域对环境层只读；选择性删除恒拒）"
+    FL_OWNER="app"
 }
 
 # 声明面清单归属（service / package）：命中 = 机器域；清单未声明 = 未归类（显式原因）；未命中 = 未归类

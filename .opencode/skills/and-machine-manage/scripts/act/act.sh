@@ -23,10 +23,10 @@ declare -A MECH_OPS=(
     [service]="stop disable vacuum-journal"
     [package]="purge"
     [runtime]="rmi prune"
-    [cluster]="delete-ns reset"
+    [cluster]="reset"
     [git]="worktree-remove"
 )
-DESTRUCTIVE="rm rmi delete-ns reset purge disable"
+DESTRUCTIVE="rm rmi reset purge disable"
 
 usage() {
     cat <<EOF
@@ -35,7 +35,7 @@ and-machine-manage act（结构化执行；机制闭集 + 护栏）
   --mech <机制>     $(printf '%s ' ${MECHS})
   --op <操作>       机制对应操作：
 $(for m in ${MECHS}; do printf '                      %-8s %s\n' "${m}" "${MECH_OPS[$m]}"; done)
-  --target <对象>   目标（路径 / 单元 / 包名 / 镜像 / 命名空间 / worktree）
+  --target <对象>   目标（路径 / 单元 / 包名 / 镜像 / worktree；ns 非机器域，无删除动作）
   --intent <文本>   意图（用于 G1：如 decommission / orphan）
   --arg <值>        机制参数（如 service:vacuum-journal 的尺寸，默认 200M）
   --machine <名>    目标机（缺省取 .opencode/machines/active）
@@ -107,7 +107,6 @@ case "$mech:$op" in
     package:purge)          apt-get purge -y "$tgt"; rc=$? ;;
     runtime:rmi)            nerdctl -n k8s.io rmi -f "$tgt"; rc=$? ;;
     runtime:prune)          buildctl prune; rc=$? ;;
-    cluster:delete-ns)      kubectl delete ns "$tgt"; rc=$? ;;
     cluster:reset)          kubeadm reset -f; rc=$? ;;
     git:worktree-remove)    git worktree remove "$tgt"; rc=$? ;;
     *)                      printf 'ERR|未知机制:操作 %s:%s\n' "$mech" "$op"; exit 0 ;;

@@ -77,7 +77,8 @@
 1. 入口：master worktree 会话。
 2. 盘点 → 处置判定（`_shared`）→ **报告总览节先落盘（动手前）** → 游离态固化（**非当前会话**）→ **清理审计 + 兜底** → **报告结果节补落**。
 3. 删除**归 `and-feature-admit`**（合并时）；本 skill **审计**本地工作树 / 分支是否真删，并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与入口 `recycle` 回收的 **ns + 镜像 tag** 是否回收，发现残留则**兜底**（`git worktree remove` / 入口 `recycle`，主回收在 and-feature-admit 合并时）。
-4. 不碰 feature 态脏对象（归 verify）、不做合并 / 归档（归 integrate）。
+4. **集群侧派生残留对账**（环境层适用时）：只读枚举目标机 `kubectl get ns`（归属标注 × 分支台账判主），残留入报告稳定小节「派生残留（无主）」交 discard 回收；观测不可达记「未观测」进要点。
+5. 不碰 feature 态脏对象（归 verify）、不做合并 / 归档（归 integrate）。
 
 ### and-version-release（占位）
 
@@ -86,9 +87,9 @@
 ### and-feature-discard（master 侧，受控废弃）
 
 1. 入口：master worktree 会话；**硬顺序**——须存在一份 `and-env-tidy` 治理报告（无 → 停、提示先跑 tidy）。
-2. 读 tidy 报告取候选（**未合并**对象；已合并对象归 tidy / admit）→ **逐个归纳**（主要内容 + 丢失清单 + 是否已被 master 取代）→ **交人逐对象挑选**。
-3. **删前逐对象复验实时状态**（报告是菜单非通行证，状态漂移即停）→ 本地先行（worktree → 本地分支）、**远端单独确认后置** → 分支派生（目标机 worktree 归 skill；ns + 镜像 tag 归入口 `recycle`）→ 报告。
-4. `[禁止]` 自主发现并删除；强制删除（`-D` / `--force` / `push --delete`）仅用于**经授权的未合并对象**；`[禁止]` 碰已合并对象、`[禁止]` 删当前会话 worktree。
+2. 读 tidy 报告取候选（两稳定小节：**未合并**对象 + **派生残留（无主）**；已合并对象的 git 载体归 tidy / admit）→ **逐个归纳**（主要内容 + 丢失清单——派生残留必须列明 PVC / helm release / pod + 是否已被 master 取代）→ **交人逐对象挑选**。
+3. **删前逐对象复验实时状态**（报告是菜单非通行证，状态漂移即停）→ 本地先行（worktree → 本地分支）、**远端单独确认后置** → 分支派生（目标机 worktree 归 skill；ns + 镜像 tag 归入口 `recycle`）→ 派生残留仅经入口 `recycle --ns --branch` 回收（git 载体不碰）→ 报告。
+4. `[禁止]` 自主发现并删除；强制删除（`-D` / `--force` / `push --delete`）仅用于**经授权的未合并对象**；`[禁止]` 碰已合并对象的 git 载体、`[禁止]` 删当前会话 worktree。
 
 ## 四、停止纪律（少用阻断）
 

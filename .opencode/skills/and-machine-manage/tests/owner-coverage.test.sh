@@ -62,6 +62,9 @@ done <<<"${PAIRS}"
 echo "  已覆盖 机制:操作 组合数 = ${n}"
 t "至少覆盖一个组合" "1" "$( [ "${n}" -gt 0 ] && echo 1 || echo 0 )"
 
+echo "ns 退出机器域：机制闭集不含 cluster:delete-ns（selective ns 删除归应用 runtime 域）"
+t "MECH_OPS[cluster] 不含 delete-ns" "0" "$( printf '%s\n' "${PAIRS}" | grep -q '^cluster|.*delete-ns' && echo 1 || echo 0 )"
+
 echo "反证：未配套规则的机制 [必须] 落到哨兵（守卫有效）"
 fl_owner_classify fake melt /tmp/x
 t "假机制 -> 哨兵" "${FL_OWNER_UNHANDLED}" "${FL_OWNER}"

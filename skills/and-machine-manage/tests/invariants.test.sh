@@ -17,7 +17,8 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 . "${SKILL}/scripts/lib/floor.lib.sh"
 FL_PROTECTED=("/var/lib/buildkit" "/var/lib/containerd" "/var/log/journal")
 FL_RETIRE_ONLY=("/root/.andops/repos/")
-export AM_MACHINE="101"
+# 落点输入（D3 新契约：由机器面声明、经 payload 注入，缺失即不归类）——模拟注入后状态，对齐 floor.test.sh
+export AM_MACHINE="101" ANDOPS_HOME="/root/.andops" LOCAL_PATH_DIR="/opt/local-path-provisioner" CACHE_DIR="/var/cache/andops-prep"
 pass=0; fail=0
 t() { if [ "$2" = "$3" ]; then printf '  PASS  %s\n' "$1"; pass=$((pass+1)); else printf '  FAIL  %s\n        expect=%s actual=%s\n' "$1" "$2" "$3"; fail=$((fail+1)); fi; }
 pref() { case "$3" in "$2"*) return 0;; *) return 1;; esac; }

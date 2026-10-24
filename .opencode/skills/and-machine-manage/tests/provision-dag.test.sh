@@ -14,6 +14,11 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 PROV="${SKILL}/scripts/provision/provision.sh"
 MAN="${SKILL}/scripts/provision/capabilities.tsv"
 cd "${ROOT}" || exit 2
+# 注入面先行（同 machine-env-prefix.test.sh L14）：机器域键由【101.env（机器面）+ agents-defaults.yaml
+# 的 machine 段（调用方注入）】合成；本测试离线只验证 --plan 拓扑序，声明值 + defaults 值注入即可。
+export DNS_SERVERS="223.5.5.5 114.114.114.114"
+export REGISTRY_DATA_DIR="/srv/registry" LOCAL_PATH_DIR="/opt/local-path-provisioner" \
+    STORAGE_CLASS="local-path" CONTAINERD_ENDPOINT="unix:///run/containerd/containerd.sock"
 fail=0
 
 # (a) 真实清单：--plan 输出拓扑序，逐条断言 pre 先于自身
