@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""skill 契约守卫：五面一致性 + 旧名扫描 + 指针式 spec + 模态统一 + spec 版本对齐。
+"""skill 契约守卫：五面一致性 + 旧名扫描 + 指针式 spec + 模态统一 + 章结构 + frontmatter 许可集。
 
 五条不变式（均不写死具体 skill 清单，按目录与台账推导）：
 
@@ -16,8 +16,13 @@
 - I5 对齐：`openspec/specs/and-*/spec.md` 携带「对齐版本:」行时，
   其值必须等于对应 `SKILL.md` frontmatter 的 `version`；
   requirement 数 >1 的行为契约式 spec 必须携带该行。
+- I6 章结构：`SKILL.md` 正文必含九章概念章（`norms/AGENTS-skill.md` §三「正文必须含章」）；
+  概念→标题包含模式匹配，flow 家族变体标题（如 `停止（目标塌）`、`需要做的事（义务）`）合法。
+- I7 frontmatter：字段许可集（§三：必含 `name`/`version`/`description`，可含 `metadata`；
+  metadata 子键 `requires` / `distribute`——后者为 §二「仅本仓」正式标记）；超集报错。
 
-跳过：`_shared`（非 skill）、`and-version-release`（占位、无 spec）。
+豁免：占位 skill 以 description 含「占位」「未实现」自我声明，豁免 I4-I7
+（I1-I3 沿用既有 `PLACEHOLDER` 常量机制）。`_shared` 非 skill，天然不在扫描面。
 
 用法：
     python check_skill_contracts.py
@@ -45,6 +50,21 @@ I4_EXEMPT_PREFIX = "skills/_shared/tests/"
 # I5 对齐：spec 内「对齐版本: <v>」行与 requirement 标题
 ALIGN_LINE_RE = re.compile(r"^对齐版本:\s*(\S+)\s*$", re.M)
 REQUIREMENT_HEAD_RE = re.compile(r"^### Requirement:", re.M)
+
+# I6 概念 → 标题包含模式（§三「正文必须含章」；变体标题合法，模式表即规范口径的机器化）
+CHAPTER_PATTERNS = (
+    ("执行入口", ("执行入口",)),
+    ("入参", ("入参",)),
+    ("安全红线", ("安全红线",)),
+    ("义务", ("义务", "需要做的事")),
+    ("停止纪律", ("停止",)),
+    ("标准驱动", ("标准驱动",)),
+    ("反触发", ("反触发",)),
+    ("与共享模块协作边界", ("协作边界",)),
+)
+# I7 frontmatter 许可集（§三 必含/可含 + §二 distribute 标记）
+TOP_LEVEL_FIELDS = {"name", "version", "description", "metadata"}
+METADATA_FIELDS = {"requires", "distribute"}
 
 SCAN_GLOBS = (
     "AGENTS.md",
@@ -307,6 +327,71 @@ def spec_alignment_issues() -> list[str]:
     return issues
 
 
+def parse_frontmatter(skill_md: Path) -> tuple[dict | None, str]:
+    """解析 SKILL.md 的 YAML frontmatter；返回 (映射或 None, 正文)。"""
+    text = skill_md.read_text(encoding="utf-8", errors="replace")
+    parts = text.split("---", 2)
+    body = parts[2] if len(parts) > 2 else ""
+    if len(parts) < 3:
+        return None, body
+    try:
+        data = yaml.safe_load(parts[1])
+    except yaml.YAMLError:
+        return None, body
+    return (data if isinstance(data, dict) else None), body
+
+
+def is_placeholder_skill(data: dict | None) -> bool:
+    """占位自我声明豁免：description 含「占位」与「未实现」（D4：守卫不维护硬编码名单）。"""
+    if not data:
+        return False
+    description = str(data.get("description", ""))
+    return "占位" in description and "未实现" in description
+
+
+def chapter_issues() -> list[str]:
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, body = parse_frontmatter(skill_md)
+        if is_placeholder_skill(data):
+            continue
+        headings = [
+            line.strip()[2:].strip()
+            for line in body.splitlines()
+            if re.match(r"^##\s+\S", line)
+        ]
+        for concept, patterns in CHAPTER_PATTERNS:
+            if not any(pattern in heading for heading in headings for pattern in patterns):
+                issues.append(f"{rel(skill_md)}：缺「{concept}」章")
+    return issues
+
+
+def frontmatter_issues() -> list[str]:
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, _ = parse_frontmatter(skill_md)
+        if data is None:
+            issues.append(f"{rel(skill_md)}：frontmatter 缺失或非映射")
+            continue
+        if is_placeholder_skill(data):
+            continue
+        for field in sorted(set(data) - TOP_LEVEL_FIELDS):
+            issues.append(f"{rel(skill_md)}：frontmatter 顶层字段 `{field}` 不在许可集")
+        metadata = data.get("metadata")
+        if metadata is not None and not isinstance(metadata, dict):
+            issues.append(f"{rel(skill_md)}：metadata 非映射")
+        elif isinstance(metadata, dict):
+            for field in sorted(set(metadata) - METADATA_FIELDS):
+                issues.append(f"{rel(skill_md)}：metadata 子键 `{field}` 不在许可集")
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="skill 契约守卫")
     parser.add_argument("--check-allow", action="store_true", help="只校验旧名台账的 allow 条目")
@@ -325,6 +410,8 @@ def main() -> int:
     pointers = pointer_issues()
     modal = modality_issues()
     sync = spec_alignment_issues()
+    chapters = chapter_issues()
+    frontmatter = frontmatter_issues()
 
     for issue in five:
         print(f"{TAG} 五面：{issue}")
@@ -336,12 +423,16 @@ def main() -> int:
         print(f"{TAG} 模态：{issue}")
     for issue in sync:
         print(f"{TAG} 对齐：{issue}")
+    for issue in chapters:
+        print(f"{TAG} 章结构：{issue}")
+    for issue in frontmatter:
+        print(f"{TAG} frontmatter：{issue}")
 
-    total = len(five) + len(names) + len(pointers) + len(modal) + len(sync)
+    total = (len(five) + len(names) + len(pointers) + len(modal) + len(sync) + len(chapters) + len(frontmatter))
     print(
-        f"{TAG} 契约守卫：{total} 处命中"
-        f"（五面 {len(five)} / 旧名 {len(names)} / 指针式 {len(pointers)}"
-        f" / 模态 {len(modal)} / 对齐 {len(sync)}）"
+        f"{TAG} 契约守卫：{total} 处命中（五面 {len(five)} / 旧名 {len(names)} / "
+        f"指针式 {len(pointers)} / 模态 {len(modal)} / 对齐 {len(sync)} / "
+        f"章结构 {len(chapters)} / frontmatter {len(frontmatter)}）"
     )
     return 1 if total else 0
 

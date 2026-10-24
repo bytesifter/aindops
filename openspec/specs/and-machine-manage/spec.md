@@ -1,9 +1,9 @@
-# and-machine-manage Specification
+﻿# and-machine-manage Specification
 
 ## Purpose
 本项目采用 `and-machine-manage` skill（公共层机器域能力）：为**被多项目共享的测试机**提供机器域供给 / 修复 / 回收。其行为标准唯一权威为 skill 内部文件（`references/`，随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
-对齐版本: 0.6.0
+对齐版本: 0.7.0
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 ---
 name: and-machine-manage
-version: 0.6.0
+version: 0.7.0
 description: "公共层机器域治理（仅 andops · 用户输入驱动 · AI-native）：对测试机执行【机器供给 / 修复 / 观测 / 执行】。供给 = 一组带前置条件（pre）与幂等的能力单元，由 AI 拓扑排序收敛到基线；观测（只读）以写地点全集为锚采关系图证据，判定域/owner/机制；执行以【机制闭集 + 不变量地板护栏】的结构化动作（fs/service/package/runtime/cluster/git）落地。判断交 AI（依 base-definition + safety-redlines）。应用制品（构建镜像预热 / 应用镜像）的生产与清理归入口（应用 runtime），不在本 skill。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:
@@ -24,6 +24,10 @@ metadata:
 - **观测**：只读，采**关系图证据**，判定「域 / owner / 建议机制 + 可逆性」。
 - **执行**：**机制闭集**（`fs` / `service` / `package` / `runtime` / `cluster` / `git`）+ 六道护栏。
 - **判断**：AI 依 `base-definition.md`（价值序 / 不变量 / 委托边界）+ `safety-redlines.md` + 用户意图，逐对象裁决并留痕。
+
+## 执行入口
+
+仅 **andops 仓库**内（`.opencode/skills/and-machine-manage/`）；[禁止] 在非-andops 项目执行。机器供给 / 写动作 [必须] **用户输入驱动**（显式 `--machine` 或缺省取 `.opencode/machines/active`），[禁止] 自动触发。
 
 ## 入参
 
