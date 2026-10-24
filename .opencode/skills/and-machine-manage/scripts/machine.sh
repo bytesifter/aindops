@@ -47,6 +47,7 @@ main() {
             -h|--help)   if [ -z "${action}" ]; then usage; return 0; else extra+=("$1"); shift; fi ;;
             --yes|-y)    AM_YES=1; shift ;;
             --json)      AM_JSON=1; shift ;;
+            --no-size)   extra+=("$1"); shift ;;
             --cache)     extra+=("$1"); shift ;;
             --live)      extra+=("$1" "${2:-}"); shift 2 ;;
             --worktrees) extra+=("$1" "${2:-}"); shift 2 ;;

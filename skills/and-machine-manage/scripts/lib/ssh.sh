@@ -11,7 +11,8 @@
 # @type:      lib（定义函数，不执行动作；不设 set -e）
 # ================================================================
 
-AM_SSH_OPTS="${AM_SSH_OPTS:--o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10}"
+# 死连检测：连接建立后对端僵死可秒级判死（ServerAlive*；见 change make-machine-observe-bounded design D3）
+AM_SSH_OPTS="${AM_SSH_OPTS:--o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2}"
 
 am_ssh_target() { printf '%s@%s' "${SSH_USER:?缺 SSH_USER：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" "${HOST:?HOST 未设置}"; }
 

@@ -14,6 +14,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DNS_SERVERS="223.5.5.5 114.114.114.114"
 # shellcheck source=../scripts/lib/common.sh
 . "${HERE}/../scripts/lib/common.sh"
+# shellcheck source=../scripts/lib/ssh.sh
+. "${HERE}/../scripts/lib/ssh.sh"
 
 pass=0; fail=0
 t() { # $1=desc  $2=期望  $3=实际
@@ -45,10 +47,17 @@ for k in K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION \
 done
 
 echo "阈值 / 网络 / 加速源键"
-for k in CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS NETPREP_DNS_FALLBACK \
+for k in CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE OBSERVE_SECTION_TIMEOUT DNS_SERVERS NETPREP_DNS_FALLBACK \
     POD_SUBNET SERVICE_CIDR GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR ARCH PROXY_ENABLE MONITOR; do
     t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
 done
+
+echo "lib 原语默认值（ssh 原语面）"
+t "AM_SSH_OPTS 默认值存在" "1" "$([ -n "${AM_SSH_OPTS:-}" ] && echo 1 || echo 0)"
+t "含连接超时（ConnectTimeout）" "1" "$(case "${AM_SSH_OPTS}" in *ConnectTimeout=*) echo 1 ;; *) echo 0 ;; esac)"
+# 死连检测：连接建立后对端僵死可秒级判死（见 change make-machine-observe-bounded design D3）
+t "含死连探测间隔（ServerAliveInterval）" "1" "$(case "${AM_SSH_OPTS}" in *ServerAliveInterval=*) echo 1 ;; *) echo 0 ;; esac)"
+t "含死连判定次数（ServerAliveCountMax）" "1" "$(case "${AM_SSH_OPTS}" in *ServerAliveCountMax=*) echo 1 ;; *) echo 0 ;; esac)"
 
 echo "取值：注入值原样透传（不被兜底覆盖）"
 t "LOCAL_PATH_DIR" "LOCAL_PATH_DIR='/data/local-path'" "$(printf '%s' "${pfx}" | tr ' ' '\n' | grep '^LOCAL_PATH_DIR=')"
