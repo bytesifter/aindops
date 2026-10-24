@@ -1,0 +1,17 @@
+{
+  "layer": "systest",
+  "app": "andops",
+  "status": "not_executed",
+  "reason": "项目声明面 .opencode/andops.yaml 声明 env: \"skip\"（规范/工具仓，无部署域、无目标环境）→ 系统内层不适用（已声明），见 norms/AGENTS-deploy.md 与 verify-standards §五、§七",
+  "code_fingerprint": "a1d31fe3d8aff8f1f039ddda70f2e3fb126ac7f4c76b0bb230ed07c6bd364360",
+  "started_at": null,
+  "finished_at": "2026-10-24 18:45:00",
+  "counts": {
+    "tests": null,
+    "passed": null,
+    "failures": null,
+    "errors": null,
+    "skipped": null,
+    "invalid_skips": null
+  }
+}
