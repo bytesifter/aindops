@@ -41,3 +41,13 @@
 ## 与门禁的关系
 
 本报告[禁止]作为 `and-feature-admit` 合并门禁（G3）输入——G3 只消费分层证据 `summary.json`。
+
+## 附：前置门禁与镜像同步留痕（verify-standards §二）
+
+- **执行入口门禁**（`worktree_ops_gate.py`）：allowed=true；worktree 为**游离态（detached HEAD @ 25a7c04，恰为本地 master 顶端）**→ 按标准落 `feature/fill-design-doc-gaps` 后固化。
+- **change 完整性门禁**：口径（命名 ∪ diff ∪ 未提交）取 `fill-design-doc-gaps`（source=worktree→branch 两取一致）；`worktree_merge_check --completeness-only` 三态 = **complete**（16/16）→ 放行。
+- **本地镜像同步**：`git diff master --name-only` 与 `git status --porcelain` 均未命中 `skills/` → **不适用（本轮未改 skills/）**。
+- **同步主干**：merge master → Already up to date（HEAD 原点即 master 顶端）→ 步骤 3 冲突解决不适用。
+- **环境层适用性**：`.opencode/andops.yaml` `env="skip"` → 部署与系统内 / 端到端测试不适用（已声明），unit 本地照跑。
+- **记账**：分支历史上携有先前会话遗留提交 `25a7c04 tmpl`（已在本轮固化前属本地 master 顶端；其提交信息不合 §5.1 规范，属历史既成，本轮不改写）；固化提交中 cli/dist 仅行尾归一化、无内容差异。
+
