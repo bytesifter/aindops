@@ -1,0 +1,17 @@
+{
+  "layer": "e2e",
+  "app": null,
+  "status": "not_executed",
+  "reason": "项目声明面 .opencode/andops.yaml env=\"skip\"——本仓无部署、无环境层测试（verify-standards §七）",
+  "code_fingerprint": "b7b1d3be12f80c3510ed1c520af78e73ceb5296968995753ac5ea241d4809f2e",
+  "started_at": "2026-10-24 23:14:44",
+  "finished_at": "2026-10-24 23:15:51",
+  "counts": {
+    "tests": null,
+    "passed": null,
+    "failures": null,
+    "errors": null,
+    "skipped": null,
+    "invalid_skips": null
+  }
+}
