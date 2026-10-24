@@ -9,6 +9,15 @@
 
 **可复核 CRITICAL 数：0** —— 无带 `<file>:<lines>` 证据的 CRITICAL；闭环继续，不触发目标塌。
 
+## 门禁与前置留痕（verify-standards §二）
+
+| 项 | 判定 | 理由 / 结果 |
+|----|------|-------------|
+| 执行入口 | 通过 | 当前会话 worktree 为游离态（HEAD detached `36e1db7`，非 master）→ 步骤 1 落 `feature/add-derived-residue-reconciliation` |
+| 改动存在 | 通过 | 相对 master 35 文件 diff + 未跟踪 change 目录 |
+| change 完成度 | **complete** | 口径脚本判定 15/15（`worktree_branch_changes.py` + `worktree_merge_check.py` 同源），无未完成 / 不可判定项，无需人判 |
+| 本地镜像同步 | 已同步 | 改动命中 `skills/` → `local_copy_sync.py` 运行（验证前 mirrored 0——apply 阶段已刷，幂等）；测试的 skill = 本轮改的 skill |
+
 ## Summary
 
 | 维度 | 状态 |
