@@ -1,0 +1,18 @@
+{
+  "layer": "unit",
+  "app": "skills",
+  "status": "pass",
+  "reason": "",
+  "code_fingerprint": "d25a1156059c29ce5832dafa80e5279850449d1a49001945894b2d31ec2292e8",
+  "started_at": "2026-10-24 23:02:11",
+  "finished_at": "2026-10-24 23:02:11",
+  "counts": {
+    "tests": 154,
+    "passed": 154,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "invalid_skips": 0
+  },
+  "risk": "本轮为规范文档变更，skills 套件为既有回归（154 例）"
+}
