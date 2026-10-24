@@ -1,11 +1,11 @@
 ﻿# e2e 测试证据 master / 整个项目
 
-- 时间：2026-10-24 16:14:22
+- 时间：2026-10-24 16:20:35
 - 层：e2e（端到端）
 - 应用：整个项目
 - 分支：master
 - 档位（profile）：delivery
-- 代码指纹：34b83612bc6d23ab
+- 代码指纹：f2b1b08779513306
 - 标准版本：AGENTS-test 2.1 / integration-standards 2.3
 
 ## 摘要
