@@ -65,7 +65,10 @@ fl_build_protected_set() {
 }
 
 # ---- 运行时事实：活 ns（应用/系统之外的命名空间视为可能有主）----
+# 快照缓存：调用方预置 FL_LIVE_NS_CACHE 时直接取缓存（观测扫描内 = 点值快照，一次采集一个时点）；
+# 未预置（act / provision 等）保持逐调用查询，行为不变（见 change make-machine-observe-bounded）。
 fl_live_ns() {
+    if [ -n "${FL_LIVE_NS_CACHE:-}" ]; then printf '%s' "${FL_LIVE_NS_CACHE}"; return 0; fi
     command -v kubectl >/dev/null 2>&1 || return 0
     kubectl get ns -o name 2>/dev/null | sed 's|^namespace/||'
 }

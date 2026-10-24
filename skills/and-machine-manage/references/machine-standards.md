@@ -69,6 +69,10 @@
 - [必须] 非机器域对象只进**只读清单**（owner ∈ 机器 / 入口 / 看管 / 人），交付走线下报告 + 人。
 - [必须] **未归类**对象停下报告，[禁止] 臆断。
 - [禁止] 观测发任何写动作。
+- [必须] 观测**有界**（change make-machine-observe-bounded）：默认模式尺寸采集（`du -sh`）按段界 `OBSERVE_SECTION_TIMEOUT`（声明面 `machine.observe_section_timeout`，经转发链注入；payload 侧缺键 fail-fast，投影模式不依赖）包裹，超时记 `?`——语义 = **未测得**（[禁止] 解读为 0 / 无），并计入 `--json` 的 `meta.truncated`；[禁止] 无界等待。
+- [必须] **投影模式** `--no-size`：跳过全部尺寸采集，秒级返回 path 集合（`size` 空串，JSON shape 不变，另含 `meta`：mode / elapsed_sec / truncated）。只读性验证与「只要候选清单」的会话场景 [必须] 走投影模式。
+- [必须] **只读性证明静态主证**：`tests/observe-readonly.test.sh` 静态腿 = allowlist 主证（deny-list 兜底）——新增观测命令 [必须] 同步申报 allowlist，漏申报即红（fail-fast 方向正确）；提取局限（段首启发式）在套件头如实声明，由 deny 腿与行为腿兜底。
+- [必须] **行为腿激活义务**：动态双扫描（`--no-size` 两次 path 集合比对）为实证确认，以 `AM_TEST_OBSERVE_BEHAVIOR=1` 显式激活——机器域验收轮（provision / repair 后）[必须] 激活一次；观测模块被改动的迭代轮，测试计划 [必须] 声明激活。激活时 preflight 失败分类：声明键缺失 → `env_missing`；目标机不可达 → `env_unreachable`；未激活的默认批量只跑静态腿（套件秒级）。
 
 > 另有一类**并列且用途不同**的只读观测——**运行期观测（消费者 / 占用归因）**：锚为**消费者**而非写地点，答"谁在用、用了多少"，见 §4.12。
 

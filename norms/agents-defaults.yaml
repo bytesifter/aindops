@@ -223,6 +223,9 @@ machine:
   # ---- 阈值与策略 ----
   clock_offset_threshold: 1
   journal_max_use: 500M
+  # 观测段界（秒）：observe 尺寸采集（du -sh）的单段上限；超时记 `?`（未测得）并计入 truncated。
+  # 消费链：本键 → AM_MACHINE_ENV_KEYS 转发 → 目标侧 payload 缺键 fail-fast（见 machine-standards.md §4.4）。
+  observe_section_timeout: 60
   buildkit_gc:
     max_used_space: 10GB
     reserved_space: 512MB
