@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-24
+skip_specs: true
+goal: 补齐 docs/architecture/ 架构文档族（枚举五篇），README 瘦身为导航
