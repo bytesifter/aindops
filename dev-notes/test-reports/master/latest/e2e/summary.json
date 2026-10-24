@@ -1,9 +1,9 @@
 ﻿{
   "layer": "e2e",
-  "app": null,
+  "app": "andops",
   "status": "not_executed",
-  "reason": "已声明 env: \"skip\"（无部署域、无运行时产物），且浏览器级链路的承接方在外仓，端到端无对象",
-  "code_fingerprint": "fde11dff2e081995b33d6ee403ba0a0e494ce0957e0e39035bcbbae16b960245",
+  "reason": "已声明 env: \"skip\"（无部署域、无运行时产物），且浏览器级链路承接方在外仓；端到端无对象",
+  "code_fingerprint": "8c120c514bd9c114f5f6076ad683c0596561b04e7aaac878ea40c6e164c17c8f",
   "started_at": null,
   "finished_at": null,
   "counts": {
