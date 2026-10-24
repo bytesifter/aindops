@@ -132,6 +132,29 @@ curl -fsS -m 3 "http://127.0.0.1:1338/v1/metrics" >/dev/null 2>&1 \
 curl -fsS -m 3 "http://127.0.0.1:5002/metrics" >/dev/null 2>&1 \
     && p "自证:registry指标" PASS "127.0.0.1:5002/metrics 可达" \
     || p "自证:registry指标" FAIL "不可达（registry 未启用 debug: prometheus）"
+# 构建级指标端点（--debugaddr 仅回环；见 machine-standards.md §4.13）
+curl -fsS -m 3 "http://127.0.0.1:6060/metrics" >/dev/null 2>&1 \
+    && p "自证:buildkit指标" PASS "127.0.0.1:6060/metrics 可达" \
+    || p "自证:buildkit指标" FAIL "不可达（--debugaddr 未开启或未监听回环）"
+# GC 策略已收敛（§4.6）：buildctl du 的 Total <= 配置上限（数值判定，只读）
+_gc_cap="$(sed -n 's/.*maxUsedSpace[ =]*"\([^"]*\)".*/\1/p' /etc/buildkit/buildkitd.toml 2>/dev/null | head -1)"
+_du_total="$(buildctl du 2>/dev/null | awk '/^Total:/{print $NF}')"
+if [ -z "${_gc_cap}" ] || [ -z "${_du_total}" ]; then
+    p "GC策略:收敛" FAIL "无法判定（cap=${_gc_cap:-未读} du=${_du_total:-未读}）"
+else
+    _gc_verdict="$(awk -v cap="${_gc_cap}" -v du="${_du_total}" 'BEGIN{
+        nc=cap; sub(/[A-Za-z]+/,"",nc); uc=cap; gsub(/[0-9.]/,"",uc)
+        nd=du;  sub(/[A-Za-z]+/,"",nd); ud=du;  gsub(/[0-9.]/,"",ud)
+        mc=1;   if(uc=="KB"||uc=="kB")mc=1e3;  else if(uc=="MB")mc=1e6; else if(uc=="GB")mc=1e9; else if(uc=="TB")mc=1e12
+        md=1;   if(ud=="KB"||ud=="kB")md=1e3;  else if(ud=="MB")md=1e6; else if(ud=="GB")md=1e9; else if(ud=="TB")md=1e12
+        print ((nd+0)*(md) <= (nc+0)*(mc)) ? "converged" : "over"
+    }')"
+    if [ "${_gc_verdict}" = "converged" ]; then
+        p "GC策略:收敛" PASS "Total ${_du_total} <= 上限 ${_gc_cap}"
+    else
+        p "GC策略:收敛" FAIL "Total ${_du_total} > 上限 ${_gc_cap}（GC 未收敛）"
+    fi
+fi
 # 执行器级归因：configure-monitor 落盘的 textfile + node_exporter 抓取（见 §4.12 / design D6）。
 # builder executor 不在 containerd 命名空间内，只有这条链能看见它。
 _ne_metrics="$(curl -fsS -m 3 "http://127.0.0.1:9100/metrics" 2>/dev/null || true)"

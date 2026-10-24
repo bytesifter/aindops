@@ -7,12 +7,12 @@
   - G2 当前应用限定: 只处理盘点 projectID 内对象（盘点已按 projectID 过滤，此处复核）
   - G3 自保护（元数据）: 计算排除集——执行入口（master worktree）目录、**活跃会话** worktree
     （按 `--idle-days` 闲置阈值判定，闲置会话可回收不入保留区）、**change in-progress 的关联分支/worktree**；
-    排除集供报告「保留区」与 SKILL 执行参考，盘点数据 SHALL 完整透传（保护对象由 classify 标 keep，
+    排除集供报告「保留区」与 SKILL 执行参考，盘点数据 [必须] 完整透传（保护对象由 classify 标 keep，
     保证项目总览完整）
 
 与 spec「master worktree 执行入口」「change 状态门控处置」「自保护」一致：
-  非 master 会话调用治理 SHALL 被拒绝；master worktree 自身、活跃会话 worktree、
-  in-progress change 的关联资产 SHALL NOT 进入处置。
+  非 master 会话调用治理 [必须] 被拒绝；master worktree 自身、活跃会话 worktree、
+  in-progress change 的关联资产 [禁止] 进入处置。
 
 用法:
     python worktree_gate.py --inventory inventory.json --session <session-id> --idle-days <days>
@@ -29,7 +29,7 @@
 输出: JSON —— 原盘点（完整透传）+ 门禁结果 gate：
     gate: { allowed, reason, current_project, current_session, master_dir,
             excluded_dirs, excluded_branches }
-    allowed=false 表示门禁未过（非 master 会话 / 非当前应用），调用方 SHALL 停下报告。
+    allowed=false 表示门禁未过（非 master 会话 / 非当前应用），调用方 [必须] 停下报告。
 """
 
 import argparse

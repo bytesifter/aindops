@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""skill 契约守卫：五面一致性 + 旧名扫描 + 指针式 spec。
+"""skill 契约守卫：五面一致性 + 旧名扫描 + 指针式 spec + 模态统一 + spec 版本对齐。
 
-三条不变式（均不写死具体 skill 清单，按目录与台账推导）：
+五条不变式（均不写死具体 skill 清单，按目录与台账推导）：
 
 - I1 五面：`skills/<s>/` = `SKILL.md` 的 `name` = `openspec/specs/<s>/` =
   `.opencode/commands/<s>.md` = `.opencode/skills/<s>/`。
@@ -10,6 +10,12 @@
 - I3 指针式：每份 `openspec/specs/and-*/spec.md` 含
   `### Requirement: 行为标准权威指针` 与「不复述行为规则正文」；
   Purpose 含「行为标准唯一权威」或「采用声明与指针」。
+- I4 模态：`skills/**/*.md` 与 `skills/**/*.py` 无 `SHALL` / `MUST`
+  （大小写敏感，正则与 check_norms #14 同源）；md 侧 fenced code block
+  与行内代码豁免；`skills/_shared/tests/` 豁免（守卫脚本词表 / 用例自指）。
+- I5 对齐：`openspec/specs/and-*/spec.md` 携带「对齐版本:」行时，
+  其值必须等于对应 `SKILL.md` frontmatter 的 `version`；
+  requirement 数 >1 的行为契约式 spec 必须携带该行。
 
 跳过：`_shared`（非 skill）、`and-version-release`（占位、无 spec）。
 
@@ -31,6 +37,14 @@ LEDGER = ROOT / "norms" / "retired-names.yaml"
 TAG = "[skill-contracts]"
 PLACEHOLDER = "and-version-release"
 NON_SKILL = "_shared"
+
+# I4 模态：与 check_norms.py RE_SHALL_MUST 同源（大小写敏感，NOT 变体在前）
+RE_MODAL_BAN = re.compile(r"\b(SHALL NOT|SHALL|MUST NOT|MUST)\b")
+# I4 豁免：守卫脚本自身的词表定义 / 正则字面量 / 测试用例（自指内容）
+I4_EXEMPT_PREFIX = "skills/_shared/tests/"
+# I5 对齐：spec 内「对齐版本: <v>」行与 requirement 标题
+ALIGN_LINE_RE = re.compile(r"^对齐版本:\s*(\S+)\s*$", re.M)
+REQUIREMENT_HEAD_RE = re.compile(r"^### Requirement:", re.M)
 
 SCAN_GLOBS = (
     "AGENTS.md",
@@ -205,6 +219,94 @@ def pointer_issues() -> list[str]:
     return issues
 
 
+def frontmatter_field(skill_md: Path, field: str) -> str | None:
+    """解析 SKILL.md frontmatter 的单值字段（与五面检查的 name 解析同法）。"""
+    header = skill_md.read_text(encoding="utf-8", errors="replace").split("---", 2)
+    for line in (header[1] if len(header) > 1 else "").splitlines():
+        match = re.match(rf"^\s*{field}:\s*(.+?)\s*$", line)
+        if match:
+            return match.group(1).strip().strip("'\"")
+    return None
+
+
+def modality_issues() -> list[str]:
+    """I4：skills/**/*.md 与 skills/**/*.py 无 SHALL/MUST（tests 豁免）。"""
+    issues: list[str] = []
+    base = ROOT / "skills"
+    if not base.is_dir():
+        return issues
+    for path in sorted(base.rglob("*")):
+        if path.suffix not in (".md", ".py") or not path.is_file():
+            continue
+        key = rel(path)
+        if key.startswith(I4_EXEMPT_PREFIX):
+            continue
+        in_fence = False
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            if path.suffix == ".md":
+                stripped = line.strip()
+                if stripped.startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                # 反引号 token 提及豁免（对齐 check_norms #14 口径）
+                line = re.sub(r"`[^`]*`", "", line)
+            match = RE_MODAL_BAN.search(line)
+            if match:
+                issues.append(
+                    f"{key}:{line_no}：出现 {match.group(0)}，应改用 [必须]/[禁止]/[推荐]"
+                )
+    return issues
+
+
+def spec_alignment_issues() -> list[str]:
+    """I5：and-* spec 的对齐版本声明与 SKILL.md version 等值校验。"""
+    issues: list[str] = []
+    specs = ROOT / "openspec" / "specs"
+    if not specs.is_dir():
+        return issues
+    for entry in sorted(specs.iterdir()):
+        if not entry.is_dir() or not entry.name.startswith("and-"):
+            continue
+        if entry.name == PLACEHOLDER:
+            continue
+        spec = entry / "spec.md"
+        if not spec.is_file():
+            issues.append(f"openspec/specs/{entry.name}/spec.md（缺 spec，无法校验对齐版本）")
+            continue
+        text = spec.read_text(encoding="utf-8", errors="replace")
+        req_count = len(REQUIREMENT_HEAD_RE.findall(text))
+        align = ALIGN_LINE_RE.search(text)
+        if align is None:
+            if req_count > 1:
+                issues.append(
+                    f"openspec/specs/{entry.name}/spec.md：契约式 spec"
+                    f"（requirement {req_count} 条）缺「对齐版本:」行"
+                )
+            continue  # 纯指针式 spec 可不携带
+        declared = align.group(1)
+        skill_md = ROOT / "skills" / entry.name / "SKILL.md"
+        if not skill_md.is_file():
+            issues.append(
+                f"openspec/specs/{entry.name}/spec.md：无对应 SKILL.md，无法比对对齐版本 {declared}"
+            )
+            continue
+        version = frontmatter_field(skill_md, "version")
+        if version is None:
+            issues.append(
+                f"skills/{entry.name}/SKILL.md：frontmatter 缺 version，"
+                f"无法比对 spec 对齐版本 {declared}"
+            )
+        elif version != declared:
+            issues.append(
+                f"openspec/specs/{entry.name}/spec.md：对齐版本 {declared} 不等于 "
+                f"SKILL.md version {version}"
+            )
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="skill 契约守卫")
     parser.add_argument("--check-allow", action="store_true", help="只校验旧名台账的 allow 条目")
@@ -221,6 +323,8 @@ def main() -> int:
     five = five_surface_issues()
     names = old_name_hits(ledger)
     pointers = pointer_issues()
+    modal = modality_issues()
+    sync = spec_alignment_issues()
 
     for issue in five:
         print(f"{TAG} 五面：{issue}")
@@ -228,9 +332,17 @@ def main() -> int:
         print(f"{TAG} 旧名：{issue}")
     for issue in pointers:
         print(f"{TAG} 指针式：{issue}")
+    for issue in modal:
+        print(f"{TAG} 模态：{issue}")
+    for issue in sync:
+        print(f"{TAG} 对齐：{issue}")
 
-    total = len(five) + len(names) + len(pointers)
-    print(f"{TAG} 契约守卫：{total} 处命中（五面 {len(five)} / 旧名 {len(names)} / 指针式 {len(pointers)}）")
+    total = len(five) + len(names) + len(pointers) + len(modal) + len(sync)
+    print(
+        f"{TAG} 契约守卫：{total} 处命中"
+        f"（五面 {len(five)} / 旧名 {len(names)} / 指针式 {len(pointers)}"
+        f" / 模态 {len(modal)} / 对齐 {len(sync)}）"
+    )
     return 1 if total else 0
 
 

@@ -4,6 +4,8 @@
 
 本项目采用 `and-feature-qualify` skill（feature 侧开发后验证）。验证行为的唯一权威标准为 skill 内部文件（`references/`，随 skill 分发）。本 spec 仅保留采用声明与指针，不复述行为规则正文。
 
+对齐版本: 0.5.0
+
 ## Requirements
 
 ### Requirement: 验证 skill 采用声明

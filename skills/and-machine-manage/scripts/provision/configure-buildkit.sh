@@ -10,6 +10,8 @@ set -euo pipefail
 
 BUILDKIT_VERSION="${BUILDKIT_VERSION:?缺 BUILDKIT_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.buildkit（由调用方注入）}"
 BUILDKITD_ADDR="${BUILDKITD_ADDR:?缺 BUILDKITD_ADDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+# 构建级指标端点（--debugaddr；见 machine-standards.md §4.13）：[必须] 仅回环。
+BUILDKIT_DEBUG_ADDR="${BUILDKIT_DEBUG_ADDR:?缺 BUILDKIT_DEBUG_ADDR：见 norms/agents-defaults.yaml 的 machine.buildkit_debug_addr（由调用方注入）}"
 # 算力容量策略（见 machine-standards.md §4.11）：值以机器声明面为准。
 # 缺省权威在 norms/agents-defaults.yaml 的 machine.buildkit_cpu_quota（[禁止] 在此写死字面兜底）。
 BUILDKIT_CPU_QUOTA="${BUILDKIT_CPU_QUOTA:?缺 BUILDKIT_CPU_QUOTA：见 norms/agents-defaults.yaml 的 machine.buildkit_cpu_quota（由调用方注入）}"
@@ -27,9 +29,12 @@ true
 
 from_cache() { # $1=缓存文件名  $2=落盘目标（容错：同名制品可能以变体命名，如 buildkit 的点/杠）
     local src="${CACHE_DIR}/${1}" alt
-    if [ ! -s "${src}" ]; then
-        alt="$(ls "${CACHE_DIR}/${1%%[-_.]*}"*"${1##*.}" 2>/dev/null | head -1)"
-        [ -n "${alt}" ] && src="${alt}"
+    if [ ! -s "${src}" ] && [ -n "${ARCH:-}" ]; then
+        # 变体容错 [必须] 只在【同版本】的点/杠变体间换算（[禁止] 版本盲 glob：
+        # 实测曾把 v0.33.1 回退成 v0.20.0，见 change upgrade-buildkit-and-realign-gc-policy 判据报告）。
+        alt="${1/linux-${ARCH}/linux.${ARCH}}"
+        [ "${alt}" = "${1}" ] && alt="${1/linux.${ARCH}/linux-${ARCH}}"
+        [ -s "${CACHE_DIR}/${alt}" ] && src="${CACHE_DIR}/${alt}"
     fi
     [ -s "${src}" ] || die "制品缓存缺少 ${1}（先执行 provision 的 prepare 段）"
     cp -f "${src}" "${2}"
@@ -63,7 +68,7 @@ After=network-online.target containerd.service
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/local/bin/buildkitd --oci-worker=true --addr=${BUILDKITD_ADDR} --allow-insecure-entitlement network.host --allow-insecure-entitlement security.insecure
+ExecStart=/usr/local/bin/buildkitd --config=/etc/buildkit/buildkitd.toml --oci-worker=true --addr=${BUILDKITD_ADDR} --debugaddr=${BUILDKIT_DEBUG_ADDR} --allow-insecure-entitlement network.host --allow-insecure-entitlement security.insecure
 Restart=always
 RestartSec=5
 # 算力容量策略（自管理，见 machine-standards.md §4.11）：CPUQuota 只覆盖**本 unit 子树**
@@ -77,14 +82,15 @@ WantedBy=multi-user.target
 EOF
 
 # GC 策略（自管理）：写默认配置。rootful buildkitd 默认读 /etc/buildkit/buildkitd.toml。
-# 上限 + 保留龄期（机器声明面可覆盖；缺省值见 norms/agents-defaults.yaml 的 machine 段）。
+# 容量语义（上限 + 预留）：**保留龄期（keepDuration）已随策略重校移除**——旧版本上保护期地板
+# 曾架空用量上限（GC 无物可收，实测见 change upgrade-buildkit-and-realign-gc-policy 判据报告）；
+# 策略正确性随组件版本重校（machine-standards.md §4.6）。缺省值见 norms/agents-defaults.yaml 的 machine 段。
 # [禁止] 直删 /var/lib/buildkit（daemon 独占 + 引用一致）；回收经组件 GC（buildctl prune）。
 mkdir -p /etc/buildkit
 cat > /etc/buildkit/buildkitd.toml <<EOF
 # 由 and-machine-manage 写入：构建缓存自管理 GC 策略
 [[worker.oci.gcpolicy]]
   maxUsedSpace = "${BUILDKIT_MAX_USED_SPACE:?缺 BUILDKIT_MAX_USED_SPACE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-  keepDuration = "${BUILDKIT_KEEP_DURATION:?缺 BUILDKIT_KEEP_DURATION：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
   reservedSpace = "${BUILDKIT_RESERVED_SPACE:?缺 BUILDKIT_RESERVED_SPACE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 # 构建期镜像本地化：自建 registry 为 plain HTTP；buildkit 不读 containerd 的 certs.d
