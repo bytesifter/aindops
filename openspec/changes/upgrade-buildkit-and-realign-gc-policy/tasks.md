@@ -44,7 +44,7 @@
 - [x] 6.1 漏洞面核对（上游 vuln DB 逐条，pkg.go.dev 实查）：**GO-2026-4858**（CVE-2026-33747，恶意 frontend 逃逸）影响 before **v0.28.1** → v0.33.1 不再命中；**GO-2026-4859**（CVE-2026-33748，Git URL 子目录越权）影响 before **v0.28.1** → 不再命中；**GO-2026-6255**（CVE-2026-61711，自定义 frontend 绕过 Seccomp/AppArmor；报告状态 Unreviewed）影响 before **v0.31.1** → 不再命中。三条全部消解，无残留命中项。
 - [x] 6.2 供给幂等：buildkit 供给 #3/#4 同源双跑 + monitor 供给 #2——TOML md5 `e20dd8b5`、unit md5 `cccbbdb4` **双跑完全一致**；面板文件恰 1 份；`check` 重跑 28 PASS / 0 FAIL。验证：两次供给关键文件 md5 一致（对照见证据报告）；`check` 结果一致。
 - [x] 6.3 部署副本同步：`local_copy_sync.py` 镜像 6 文件（baseline.env / common.sh / configure-buildkit.sh / configure-monitor.sh / check.sh / machine-standards.md）。验证：`check_skill_copy_sync.py` 0 处不一致；`check_skill_contracts.py` 五面 + 模态 + 对齐 0 命中。
-- [x] 6.4 全量单元测试一条命令跑完并留痕：**11/14 PASS，3 项失败为存量环境态失败**（`invariants` / `observe-readonly` / `provision-dag`——**PRISTINE（git HEAD 未修改版）对照实验同败**，非本 change 引入；其中 2 项（registry-ui / storage-class）经补齐 staging 仓库根标记后转 PASS）。验证：逐测试 PASS/FAIL 清单 + 对照实验均在 101 上执行并留痕；本 change 触及的 version-defaults / machine-env-prefix / prepare-configure-contract / cpu-quota-default 全 PASS。存量红的处置不在本 change 范围（建议单独排查）。
+- [x] 6.4 全量单元测试一条命令跑完并留痕：**shell 套件 14/14 PASS**（在 101 上以**声明面注入**执行——agents-defaults machine 段 + `.opencode/machines/101.env` 程序化合成 43 键；首轮 3 套件失败归因于 staging 注入形态缺失，声明面注入后全过，含 invariants / observe-readonly / provision-dag）。验证：逐套件 PASS 清单留痕；unit 全口径 264/264（pytest 124 + 26 + shell 14 + CLI 100，见 `latest/unit/andops/`）。
 - [x] 6.5 执行窗口纪律复核：5 次 buildkitd 重启（供给 #1/#2、crash loop 恢复、供给 #3、5.3 演练 #4/#5）**每次均先复核空闲**（`nerdctl -n buildkit ps` = 0；近期构建核查），无中断他人构建事件。验证：证据报告 §4 逐条记录；例外 = `--config-file` flag 错误导致的 crash loop（~3 分钟，非计划内、即时修复，已留痕 §3 事故二）。
 
 ## Workflow follow-up
