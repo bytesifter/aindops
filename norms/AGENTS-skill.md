@@ -2,7 +2,7 @@
 
 > 本文件是 AndOps skill **产物形态**的规则正文**唯一权威**（`../AGENTS.md` §六.7）。归属：触发层（开发 / 修改 `skills/` 下 skill 时加载，见 `../AGENTS.md` §二）。
 > 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2025-12-18 起为跨平台开放标准）；只收 AndOps 团队增量，标准正文不复述（§六.10）。
-> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/ops-skills-manual.md`。
+> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/user-guide/ops-skills-manual.md`。
 
 ## 一、产物形态（引用标准）
 
@@ -69,5 +69,5 @@
 
 **最后更新**：2026-10-24
 **版本**：2.8
-**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
+**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

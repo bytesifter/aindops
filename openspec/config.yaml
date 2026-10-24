@@ -14,7 +14,7 @@ context: |
   # 放置规则
   规范正文放 norms/，根目录只留 AGENTS.md 路由表
   新增 skill 放 skills/<name>/（含 SKILL.md + references/）
-  治理报告落盘 dev-notes/governance/（见 AGENTS-worktree-governance.md §八）
+  治理报告落盘 dev-notes/governance/（见 skills/and-env-tidy/references/governance-standards.md §八）
   # 禁止区
   根目录不散落规范文件（AGENTS-*.md 一律在 norms/ 下）
 

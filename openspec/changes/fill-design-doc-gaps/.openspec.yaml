@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-24
+skip_specs: true
+goal: 补齐设计审计发现的文档缺口（LICENSE / getting-started / technical 技术方案层）并修复归属失配（architecture/README 退役 / 手册迁移 / config 指针）

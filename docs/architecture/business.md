@@ -2,9 +2,11 @@
 
 ## 1. 定位与读者
 
+AndOps（AI 原生产研工具）是**仓库形态的工具**（不是运行时服务）：以 git 分发「规范 + skill + 安装器」，装配到各目标项目的 `.opencode/`。
+
 - **本文**：AndOps 的**业务架构**——业务是什么、切了哪几个域、每个域对外提供什么能力、一轮迭代如何端到端流动。
 - **读者**：需要理解 AndOps 职责边界的维护者与目标项目接入者。
-- **不覆盖**：规则正文见 `../../norms/AGENTS-*.md` 与各 `SKILL.md`；组件构成与契约见 `application.md`；物理部署见 `deployment.md`；运行手册见 `../ops-skills-manual.md`。
+- **不覆盖**：规则正文见 `../../norms/AGENTS-*.md` 与各 `SKILL.md`；组件构成与契约见 `application.md`；物理部署见 `deployment.md`；运行手册见 `../user-guide/ops-skills-manual.md`。
 
 ## 2. 业务定义与四域划分
 
@@ -44,7 +46,7 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 | | `and-upstream-audit` | change 上游引用完整性（只读） | `../../skills/and-upstream-audit/SKILL.md` |
 | | `and-article-validate` | 技术文章校验（只读） | `../../skills/and-article-validate/SKILL.md` |
 
-- **运行者视角**（怎么用 / 何时用 / 交接什么）：`../ops-skills-manual.md`；**编写者视角**：`../../norms/AGENTS-skill.md`。
+- **运行者视角**（怎么用 / 何时用 / 交接什么）：`../user-guide/ops-skills-manual.md`；**编写者视角**：`../../norms/AGENTS-skill.md`。
 - 另有 OpenSpec 自带的 `opsx-*` 命令与 `openspec-*` skill（vendored，非 AndOps 作者维护）。
 - 每个 skill 的行为契约见 `../../openspec/specs/<skill>/`；`and-version-release` 无 spec（占位）。
 - skill 之间的交接关系与编排见 `application.md` §5。
