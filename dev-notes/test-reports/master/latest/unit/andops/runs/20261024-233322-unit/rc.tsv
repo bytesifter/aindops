@@ -1,0 +1,15 @@
+﻿read-face-contract.test	0
+addressing.test	0
+cpu-quota-default.test	0
+floor.test	0
+image-name-align.test	0
+invariants.test	0
+machine-env-prefix.test	0
+observe-consistency.test	0
+observe-readonly.test	0
+owner-coverage.test	0
+prepare-configure-contract.test	0
+provision-dag.test	0
+registry-ui-surface.test	0
+storage-class.test	0
+version-defaults.test	0
