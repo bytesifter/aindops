@@ -7,7 +7,7 @@
 - 面向**程序项目**实现侧，由用户**手动触发**（输入项目根目录）
 - 判定为 **AI 语义判断 + 可机检规则确定性验证**；skill **不发明规范、不裁决声明冲突**
 - **只读不自动修**：审计只报告，不自动改代码或声明
-- 不审计 openspec change 的 diff 落地（openspec 流程职责）、不审计设计文档体系（and-design-system-audit 职责）、不校验技术文章（and-article-validate 职责）
+- 不审计 openspec change 的 diff 落地（openspec 流程职责）、不审计设计文档体系（and-design-audit 职责）、不校验技术文章（and-article-validate 职责）
 
 ## 四类声明源抽取方法论
 

@@ -1,7 +1,7 @@
 ---
 name: and-norm-audit
 version: 0.2.0
-description: "规范体系自审计：当用户要检查/审计/体检 AGENTS-*.md 规范体系（八维度：归属与加载、交叉引用、边界与重复、内部一致性、可执行性、元数据、语言政策、时效性）时使用。只读审计，确定性项由脚本检查、语义项由 AI 判定，输出可分维度定位的问题清单。反触发：审计项目设计文档（走 and-design-system-audit）、代码 vs 设计（走 and-implementation-audit）、change 上游（走 and-openspec-upstream-audit）、技术文章（走 and-article-validate）。"
+description: "规范体系自审计：当用户要检查/审计/体检 AGENTS-*.md 规范体系（八维度：归属与加载、交叉引用、边界与重复、内部一致性、可执行性、元数据、语言政策、时效性）时使用。只读审计，确定性项由脚本检查、语义项由 AI 判定，输出可分维度定位的问题清单。反触发：审计项目设计文档（走 and-design-audit）、代码 vs 设计（走 and-implementation-audit）、change 上游（走 and-upstream-audit）、技术文章（走 and-article-validate）。"
 metadata:
   requires:
     bins: [python3]
@@ -55,9 +55,9 @@ metadata:
 
 ## 反触发
 
-- **项目设计文档**体系合理性 → `and-design-system-audit`。
+- **项目设计文档**体系合理性 → `and-design-audit`。
 - **代码 vs 设计**实现侧自洽 → `and-implementation-audit`。
-- **openspec change** 上游引用 → `and-openspec-upstream-audit`。
+- **openspec change** 上游引用 → `and-upstream-audit`。
 - **技术文章**格式校验 → `and-article-validate`。
 
 ## 与共享模块的协作边界

@@ -1,4 +1,4 @@
-# AndOps 业务架构
+﻿# AndOps 业务架构
 
 ## 1. 定位与读者
 
@@ -16,7 +16,7 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 |--------|-----------|------|
 | 规范域 | 定规则、路由加载、机器自检 | 根 `AGENTS.md`（路由表 + 元规则）、`norms/` 规则正文、规范自检器（`check_norms.py` / `check_skill_contracts.py`，见 `technology.md` §4） |
 | 技能执行域 | 环境就绪与迭代环路执行 | `and-env-ready`、`and-machine-manage`、`and-feature-qualify`、`and-feature-admit`、`and-env-tidy`、`and-feature-discard`、`and-version-release`（占位） |
-| 审计校验域 | 只读旁路审计，独立于执行 | `and-norm-audit`、`and-implementation-audit`、`and-design-system-audit`、`and-openspec-upstream-audit`、`and-article-validate` |
+| 审计校验域 | 只读旁路审计，独立于执行 | `and-norm-audit`、`and-implementation-audit`、`and-design-audit`、`and-upstream-audit`、`and-article-validate` |
 | 安装分发域 | 把规范入口 + skill 副本装配到目标项目并保持同步 | `and` CLI（`and init` / `and update`，落点 `../../cli/`）、`.opencode/` 装配面、部署清单 manifest |
 
 切分主张（为什么这样切）：
@@ -40,8 +40,8 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 | | `and-version-release` | **占位 · 未实现** | `../../skills/and-version-release/SKILL.md` |
 | 审计校验域 | `and-norm-audit` | 规范体系八维自审计（只读） | `../../skills/and-norm-audit/SKILL.md` |
 | | `and-implementation-audit` | 实现 vs 设计自洽（只读） | `../../skills/and-implementation-audit/SKILL.md` |
-| | `and-design-system-audit` | 设计文档体系合理性（只读） | `../../skills/and-design-system-audit/SKILL.md` |
-| | `and-openspec-upstream-audit` | change 上游引用完整性（只读） | `../../skills/and-openspec-upstream-audit/SKILL.md` |
+| | `and-design-audit` | 设计文档体系合理性（只读） | `../../skills/and-design-audit/SKILL.md` |
+| | `and-upstream-audit` | change 上游引用完整性（只读） | `../../skills/and-upstream-audit/SKILL.md` |
 | | `and-article-validate` | 技术文章校验（只读） | `../../skills/and-article-validate/SKILL.md` |
 
 - **运行者视角**（怎么用 / 何时用 / 交接什么）：`../ops-skills-manual.md`；**编写者视角**：`../../norms/AGENTS-skill.md`。

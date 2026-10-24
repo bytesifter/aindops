@@ -12,10 +12,10 @@ version: 1
 
 retired:
   - old: audit-openspec
-    new: and-openspec-upstream-audit
+    new: and-upstream-audit
     since: 2026-10-17
   - old: audit-design-system
-    new: and-design-system-audit
+    new: and-design-audit
     since: 2026-10-17
   - old: audit-implementation
     new: and-implementation-audit
@@ -74,6 +74,12 @@ retired:
   - old: and-integrate
     new: and-feature-admit
     since: 2026-10-07
+  - old: and-design-system-audit
+    new: and-design-audit
+    since: 2026-10-24
+  - old: and-openspec-upstream-audit
+    new: and-upstream-audit
+    since: 2026-10-24
 
 allow:
   - path: openspec/specs/andops-cli/spec.md

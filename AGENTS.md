@@ -63,7 +63,7 @@
 - [禁止] 复制权威源内容：不得复制规范体系或 config.yaml context 已有内容（目录结构、放置规则、约定、禁止模式等）
 - **保持精简**：仅含权威源指向与权威源未覆盖的项目特有信息
 
-对根 `AGENTS.md` 的合规校验由 `and-design-system-audit` skill 按本条款执行。
+对根 `AGENTS.md` 的合规校验由 `and-design-audit` skill 按本条款执行。
 
 ## 四、使用方式
 
