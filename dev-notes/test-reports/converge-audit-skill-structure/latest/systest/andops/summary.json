@@ -1,0 +1,17 @@
+{
+  "layer": "systest",
+  "app": "andops",
+  "status": "not_executed",
+  "reason": "不适用（环境层已声明 skip：.opencode/andops.yaml env: skip——本仓为规范/工具仓，无部署、无环境层测试）",
+  "code_fingerprint": "b9d069ec1bd1ca651d6f2a72d07bbe171a5b41ed614f76afc7b525d4a4acb2d5",
+  "started_at": "2026-10-24 12:09:41",
+  "finished_at": "2026-10-24 12:09:41",
+  "counts": {
+    "tests": null,
+    "passed": null,
+    "failures": null,
+    "errors": null,
+    "skipped": null,
+    "invalid_skips": null
+  }
+}
