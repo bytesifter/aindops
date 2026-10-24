@@ -17,7 +17,7 @@
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
 
-> **报告归属（产物必达）**：每个 skill 运行末以**显式路径**提交并推送**本轮自己产出的报告**——`and-feature-qualify` 推送前随分支提交；`and-env-tidy` / `and-feature-discard` 提交并（领先则）push master；`and-feature-admit` 收口分**两段提交**（T1 结构 + 报告骨架 → 集成验证 → T2 追加证据）。[禁止] `git add -A`。共享不变量见 `../skills/_shared/references/base-definition.md` §二。
+> **报告归属（产物必达）**：每个 skill 运行末以**显式路径**提交并推送**本轮自己产出的报告**——`and-feature-qualify` 推送前随分支提交；`and-env-tidy` / `and-feature-discard` 提交并（领先则）push master；`and-feature-admit` 收口分**两段提交**（T1 结构 + 报告骨架 → 集成验证 → T2 追加证据）。[禁止] `git add -A`。共享不变量见 `../../skills/_shared/references/base-definition.md` §二。
 
 ## 二、生命周期
 
@@ -116,4 +116,4 @@
 
 **最后更新**：2026-10-18
 **版本**：1.11
-**相关文件**：./roadmap.md（愿景）、../AGENTS.md（规范路由）、../norms/AGENTS-deploy.md（部署域规范）、../skills/and-feature-qualify/SKILL.md 等
+**相关文件**：../roadmap.md（愿景）、../../AGENTS.md（规范路由）、../../norms/AGENTS-deploy.md（部署域规范）、../../skills/and-feature-qualify/SKILL.md 等

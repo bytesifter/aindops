@@ -4,7 +4,7 @@
 
 AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）承载团队「AI 原生研发、交付与运维全链路」。本文件是 **AndOps 项目愿景（路线图）**，回答三个问题：**AndOps 要变成什么、现在走到哪了、还差什么**。
 
-规则正文在各 `norms/AGENTS-*.md` 与 `skills/*/SKILL.md`；本文件只作**参照系与现状**，不承载规则，指向权威源。系统「长什么样」见 `./architecture/README.md`。
+规则正文在各 `norms/AGENTS-*.md` 与 `skills/*/SKILL.md`；本文件只作**参照系与现状**，不承载规则，指向权威源。系统「长什么样」见 `./architecture/business.md`。
 
 ## 二、两张地图
 
@@ -96,7 +96,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 ## 六、能力现状（与实现对齐）
 
-> 只记**真实现状**；未核实项标「未验证」。口径截至 2026-10-11。系统实现见 `./architecture/README.md`。
+> 只记**真实现状**；未核实项标「未验证」。口径截至 2026-10-11。系统实现见 `./architecture/business.md`。
 
 **已建（规范 + 执行 + 证据闭环）**
 
@@ -151,9 +151,9 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 - 本文件由规范体系治理，修订经 change 驱动并版本化，不随意改写。
 - 本文件为**上层参照系**（回答「往哪走」），规范为**契约层**（回答「具体怎么做」）；引用而非重写规范内容。
-- **系统结构**见 `./architecture/README.md`；**名词定义**见 `../norms/AGENTS-glossary.md`（指针式索引）。
+- **系统结构**见 `./architecture/business.md`；**名词定义**见 `../norms/AGENTS-glossary.md`（指针式索引）。
 - **闭环红线**：能力以「`AGENTS-*.md` 规范 + `skills/` 执行 + 证据落点」三件闭环为准；对外文章（`articles/`）可引用本路线图，但不作权威来源承重。
 
 **最后更新**：2026-10-11
 **版本**：1.0
-**相关文件**：./architecture/README.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）
+**相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）
