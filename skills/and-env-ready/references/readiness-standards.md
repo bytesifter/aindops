@@ -120,7 +120,7 @@
 - [禁止] 判**运行态**（部署运行时 / 环境就绪 → ops 三件套 / `and-machine-manage`）；**执行环境**以**声明**归本 skill（写 / 诊该面，[禁止] 判其运行态、[禁止] 动机器）。
 - [禁止] **清理**制品（归 `and-env-tidy` 经入口 `prune` · 人工确认）；本 skill 只判**缺口** + 经入口驱动**预热**。
 - [禁止] 跨项目读其他项目仓的机器配置；按指针**只读**源仓版本 / 清单用于漂移比对。
-- 与审计类 skill 的分工：本 skill 只判**可观测形态**与**配置落地**；文档体系 / 实现语义自洽审计归 `and-norm-audit` / `and-implementation-audit` / `and-design-system-audit`（[禁止] 复述其判据）。
+- 与审计类 skill 的分工：本 skill 只判**可观测形态**与**配置落地**；文档体系 / 实现语义自洽审计归 `and-norm-audit` / `and-implementation-audit` / `and-design-audit`（[禁止] 复述其判据）。
 
 ## 九、就绪度报告
 

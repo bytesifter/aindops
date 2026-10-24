@@ -1,15 +1,15 @@
 ---
-name: and-design-system-audit
+name: and-design-audit
 version: 0.2.0
-description: "and-design-system-audit 程序项目设计文档体系合理性校验：规范驱动、手动触发、AI 语义判定、只读不自动修。Step 0 读项目根 AGENTS.md 指针定位规范体系并判定项目类型；Step 1 从规范文本自动抽取文档模型（doc_types + 每类位置/结构/内容，每条必引规范依据），冲突/空缺即中断只报事实；Step 2-4 按抽取模型做位置/结构/内容三关校验，skill 不写死任何文档类型或路径；Step 5 双口径报告。当用户要检查/审计/校验程序项目设计文档体系（愿景/架构/技术方案等文档及其位置/结构/内容是否合理、是否符合规范）时使用。反触发：审计 openspec change 是否满足上游设计（走 and-openspec-upstream-audit）、校验技术文章（走 and-article-validate）、存量 change 回填。"
+description: "and-design-audit 程序项目设计文档体系合理性校验：规范驱动、手动触发、AI 语义判定、只读不自动修。Step 0 读项目根 AGENTS.md 指针定位规范体系并判定项目类型；Step 1 从规范文本自动抽取文档模型（doc_types + 每类位置/结构/内容，每条必引规范依据），冲突/空缺即中断只报事实；Step 2-4 按抽取模型做位置/结构/内容三关校验，skill 不写死任何文档类型或路径；Step 5 双口径报告。当用户要检查/审计/校验程序项目设计文档体系（愿景/架构/技术方案等文档及其位置/结构/内容是否合理、是否符合规范）时使用。反触发：审计 openspec change 是否满足上游设计（走 and-upstream-audit）、校验技术文章（走 and-article-validate）、存量 change 回填。"
 metadata:
   requires:
     bins: []
 ---
 
-# and-design-system-audit 程序项目设计文档体系合理性校验
+# and-design-audit 程序项目设计文档体系合理性校验
 
-本 skill 校验程序项目设计文档体系本身的合理性：判定标准**全部在审计执行时从规范文本抽取**，skill 不写死任何文档类型或路径。规范冲突/空缺即中断、只报事实，不替规范拍板。作为 change 审计（and-openspec-upstream-audit）的上游侧补充，回答「设计文档体系本身好不好」而非「change 是否满足上游」。
+本 skill 校验程序项目设计文档体系本身的合理性：判定标准**全部在审计执行时从规范文本抽取**，skill 不写死任何文档类型或路径。规范冲突/空缺即中断、只报事实，不替规范拍板。作为 change 审计（and-upstream-audit）的上游侧补充，回答「设计文档体系本身好不好」而非「change 是否满足上游」。
 
 **执行入口 vs 操作对象**：执行入口 = 用户**手动触发**；操作对象 = 项目根目录或指定文档。
 **标准权威源**：`references/audit-standards.md`（skill 内部唯一权威，随 skill 分发）。
@@ -57,7 +57,7 @@ metadata:
 
 ## 反触发
 
-- **openspec change** 是否满足上游设计 → `and-openspec-upstream-audit`。
+- **openspec change** 是否满足上游设计 → `and-upstream-audit`。
 - **技术文章**格式校验 → `and-article-validate`。
 - **实现侧设计自洽**（代码 vs 设计）→ `and-implementation-audit`。
 - **存量 change** 回填上游引用 → 不触发本 skill。
@@ -65,4 +65,4 @@ metadata:
 ## 与共享模块的协作边界
 
 - 本 skill 不依赖 `../_shared/` 运行时模块；判定为纯 AI 语义判断（无确定性脚本）。
-- 与 `and-openspec-upstream-audit`（审 change 满足上游）、`and-implementation-audit`（审代码兑现设计）分工互补，互不越界。
+- 与 `and-upstream-audit`（审 change 满足上游）、`and-implementation-audit`（审代码兑现设计）分工互补，互不越界。

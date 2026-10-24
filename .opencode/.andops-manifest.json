@@ -6,7 +6,7 @@
     "agentsMd": true,
     "commands": [
       "and-article-validate",
-      "and-design-system-audit",
+      "and-design-audit",
       "and-env-ready",
       "and-env-tidy",
       "and-feature-admit",
@@ -15,12 +15,12 @@
       "and-implementation-audit",
       "and-machine-manage",
       "and-norm-audit",
-      "and-openspec-upstream-audit",
+      "and-upstream-audit",
       "and-version-release"
     ],
     "skills": [
       "and-article-validate",
-      "and-design-system-audit",
+      "and-design-audit",
       "and-env-ready",
       "and-env-tidy",
       "and-feature-admit",
@@ -29,7 +29,7 @@
       "and-implementation-audit",
       "and-machine-manage",
       "and-norm-audit",
-      "and-openspec-upstream-audit",
+      "and-upstream-audit",
       "and-version-release",
       "_shared"
     ],

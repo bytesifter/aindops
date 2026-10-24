@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""and-openspec-upstream-audit L1 上游引用完整性检查器（确定性）
+"""and-upstream-audit L1 上游引用完整性检查器（确定性）
 
 确定性检查 openspec change 的 proposal.md 是否引用其上游各层文档：
   - 收集 proposal 中引用的、且仓库中真实存在的上游文档锚点

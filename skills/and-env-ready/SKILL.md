@@ -106,7 +106,7 @@ metadata:
 - **`deploy/*` 实现缺陷**（build / up / smoke / recycle 内容）→ 项目自身，本 skill 只读诊断形态、不实现、不修。
 - **制品清理**（应用制品 / 缓存）→ `and-env-tidy`（经入口 `prune` · 人工确认）。
 - **收口 / 集成 / 看管 / 废弃** → `and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`。
-- **文档体系 / 实现自洽审计** → `and-norm-audit` / `and-implementation-audit` / `and-design-system-audit`。
+- **文档体系 / 实现自洽审计** → `and-norm-audit` / `and-implementation-audit` / `and-design-audit`。
 - 普通 git 操作 → 不触发本 skill。
 
 ## 与共享模块的协作边界

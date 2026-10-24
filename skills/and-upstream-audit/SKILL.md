@@ -1,13 +1,13 @@
 ---
-name: and-openspec-upstream-audit
+name: and-upstream-audit
 version: 0.3.0
-description: "openspec change 上游引用审计：规范驱动，运行时经项目根 AGENTS.md 定位规范体系并抽取细化链（层数 / 各层定义 / 文档落点 / 缺位规则），校验新生成的 openspec change 是否沿细化链逐层细化且不超出既有设计边界。当用户要检查/审计一个 openspec change 的上游引用完整性、确认 change 没有脱离上游凭空产生或越界时使用。覆盖三层——L1 引用完整性（确定性脚本）、L2 结构质量（AI 判断四维：存在/清晰/粒度）、L3 一致性核查（AI：偏差/越界），只读报告不自动修改。反触发：审计存量 change、文档现实对齐（change↔代码）、审计设计文档体系（走 and-design-system-audit）、校验技术文章（走 and-article-validate）不在此 skill。"
+description: "openspec change 上游引用审计：规范驱动，运行时经项目根 AGENTS.md 定位规范体系并抽取细化链（层数 / 各层定义 / 文档落点 / 缺位规则），校验新生成的 openspec change 是否沿细化链逐层细化且不超出既有设计边界。当用户要检查/审计一个 openspec change 的上游引用完整性、确认 change 没有脱离上游凭空产生或越界时使用。覆盖三层——L1 引用完整性（确定性脚本）、L2 结构质量（AI 判断四维：存在/清晰/粒度）、L3 一致性核查（AI：偏差/越界），只读报告不自动修改。反触发：审计存量 change、文档现实对齐（change↔代码）、审计设计文档体系（走 and-design-audit）、校验技术文章（走 and-article-validate）不在此 skill。"
 metadata:
   requires:
     bins: [python3]
 ---
 
-# and-openspec-upstream-audit openspec change 上游引用审计
+# and-upstream-audit openspec change 上游引用审计
 
 本 skill 沿**运行时抽取的细化链**对新生成的 openspec change 做四维审计（存在性 / 清晰度 / 粒度 / 偏差），确认 change 的产生不超出既有设计边界（避免「没设计就执行」）。
 
@@ -60,7 +60,7 @@ metadata:
 
 - **存量 change** 审计 / 回填上游引用 → 不触发本 skill（新规范从新 change 生效）。
 - **文档现实对齐**（change ↔ 代码是否一致）→ 不在本 skill 范围（openspec 流程职责）。
-- **设计文档体系本身** 合理性审计 → `and-design-system-audit`。
+- **设计文档体系本身** 合理性审计 → `and-design-audit`。
 - **技术文章**格式校验 → `and-article-validate`。
 
 ## 与共享模块的协作边界

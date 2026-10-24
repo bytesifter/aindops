@@ -59,8 +59,8 @@ flowchart TD
 | | `and-version-release` | **占位 · 未实现** | `skills/and-version-release/SKILL.md` |
 | 审计校验 | `and-norm-audit` | 规范体系八维自审计（只读） | `skills/and-norm-audit/SKILL.md` |
 | | `and-implementation-audit` | 实现 vs 设计自洽（只读） | `skills/and-implementation-audit/SKILL.md` |
-| | `and-design-system-audit` | 设计文档体系合理性（只读） | `skills/and-design-system-audit/SKILL.md` |
-| | `and-openspec-upstream-audit` | change 上游引用完整性（只读） | `skills/and-openspec-upstream-audit/SKILL.md` |
+| | `and-design-audit` | 设计文档体系合理性（只读） | `skills/and-design-audit/SKILL.md` |
+| | `and-upstream-audit` | change 上游引用完整性（只读） | `skills/and-upstream-audit/SKILL.md` |
 | | `and-article-validate` | 技术文章校验（只读） | `skills/and-article-validate/SKILL.md` |
 
 - **运行者视角**（怎么用 / 何时用 / 交接什么）：`docs/ops-skills-manual.md`；**编写者视角**：`norms/AGENTS-skill.md`。

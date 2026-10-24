@@ -1,20 +1,20 @@
-# and-design-system-audit 判定权威源
+# and-design-audit 判定权威源
 
-权威源：本 skill 的初始规格（openspec change `add-audit-design-system`）与现行 `openspec/specs/and-design-system-audit/`：
+权威源：本 skill 的初始规格（openspec change `add-audit-design-system`）与现行 `openspec/specs/and-design-audit/`：
 - 规范引导发现：项目级入口定位规范体系
 - 自动抽取文档模型：门禁即抽取，冲突/空缺即中断、只报事实
 - 三关校验：位置/结构/内容对照抽取模型
 - 根 AGENTS.md 指针式入口条款
 - 报告口径：文档不合规给修改方向，规范不合规只报冲突
 
-本文件是 and-design-system-audit skill 的判定权威源，Step 0-5 以此为据。**判定标准全部在审计执行时从规范文本抽取**，本文件只含抽取方法论、门禁判定、三关通用框架与报告口径，**不含任何写死的文档类型或路径**——文档类型、落点、结构、内容一律以运行时读到的规范为准。
+本文件是 and-design-audit skill 的判定权威源，Step 0-5 以此为据。**判定标准全部在审计执行时从规范文本抽取**，本文件只含抽取方法论、门禁判定、三关通用框架与报告口径，**不含任何写死的文档类型或路径**——文档类型、落点、结构、内容一律以运行时读到的规范为准。
 
 ## 适用范围
 
 - 面向**程序项目**设计文档体系，由用户**手动触发**（输入项目根目录或指定文档）
 - 判定为 **AI 语义判断**；skill **不发明规范、不裁决规范冲突**，规范怎么修属未来事项
 - **只读不自动修**：审计只报告，不自动改文档或规范
-- 不审计 openspec change（and-openspec-upstream-audit 职责）、不校验技术文章（and-article-validate 职责）
+- 不审计 openspec change（and-upstream-audit 职责）、不校验技术文章（and-article-validate 职责）
 
 ## 抽取方法论
 

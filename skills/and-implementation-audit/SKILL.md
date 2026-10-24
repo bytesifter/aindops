@@ -1,7 +1,7 @@
 ---
 name: and-implementation-audit
 version: 0.2.0
-description: "and-implementation-audit 程序项目实现侧审计：对照真实代码与设计声明的自洽性。从四类声明源（openspec/config.yaml、规范 AGENTS-*.md、架构文档、技术方案）运行时抽取声明与规则清单，双向对照代码证据（目录树/包结构/依赖/import/格式化工具），输出自洽/空头设计/无依据/跑偏四种判定态的只读报告。当用户要检查/审计/体检一个程序项目的实现是否落地设计、代码结构/依赖/命名与设计声明是否一致时使用。反触发：审计 openspec change 是否满足上游设计（走 and-openspec-upstream-audit）、审计设计文档体系（走 and-design-system-audit）、校验技术文章（走 and-article-validate）。"
+description: "and-implementation-audit 程序项目实现侧审计：对照真实代码与设计声明的自洽性。从四类声明源（openspec/config.yaml、规范 AGENTS-*.md、架构文档、技术方案）运行时抽取声明与规则清单，双向对照代码证据（目录树/包结构/依赖/import/格式化工具），输出自洽/空头设计/无依据/跑偏四种判定态的只读报告。当用户要检查/审计/体检一个程序项目的实现是否落地设计、代码结构/依赖/命名与设计声明是否一致时使用。反触发：审计 openspec change 是否满足上游设计（走 and-upstream-audit）、审计设计文档体系（走 and-design-audit）、校验技术文章（走 and-article-validate）。"
 metadata:
   requires:
     bins: []
@@ -9,7 +9,7 @@ metadata:
 
 # and-implementation-audit 程序项目实现侧审计
 
-本 skill 校验程序项目**实现侧设计自洽**：判定标准全部在审计执行时从四类声明源（openspec/规范/架构/技术方案）运行时抽取，skill 不写死任何声明类型或路径。作为 and-design-system-audit（审设计文档体系）与 and-openspec-upstream-audit（审 change 与上游）的实现侧补充，回答「代码是否兑现设计、设计是否被代码落地」。
+本 skill 校验程序项目**实现侧设计自洽**：判定标准全部在审计执行时从四类声明源（openspec/规范/架构/技术方案）运行时抽取，skill 不写死任何声明类型或路径。作为 and-design-audit（审设计文档体系）与 and-upstream-audit（审 change 与上游）的实现侧补充，回答「代码是否兑现设计、设计是否被代码落地」。
 
 **执行入口 vs 操作对象**：执行入口 = 用户**手动触发**；操作对象 = 项目根目录（审计项目整体实现侧设计自洽）。
 **标准权威源**：`references/audit-standards.md`（skill 内部唯一权威，随 skill 分发）。
@@ -57,14 +57,14 @@ metadata:
 ## 反触发
 
 - **openspec change** 的 diff 落地审计 → openspec 流程职责，不在本 skill。
-- **设计文档体系** 本身合理性 → `and-design-system-audit`。
-- **openspec change** 上游引用 → `and-openspec-upstream-audit`。
+- **设计文档体系** 本身合理性 → `and-design-audit`。
+- **openspec change** 上游引用 → `and-upstream-audit`。
 - **技术文章**格式校验 → `and-article-validate`。
 
 ## 与共享模块的协作边界
 
 - 本 skill 不依赖 `../_shared/` 运行时模块；格式化工具等为项目自身技术栈工具，非本 skill 资产。
-- 与 `and-design-system-audit`（上游：设计文档体系）、`and-openspec-upstream-audit`（change 与上游）分工互补，互不越界。
+- 与 `and-design-audit`（上游：设计文档体系）、`and-upstream-audit`（change 与上游）分工互补，互不越界。
 
 ## 四类声明源
 
