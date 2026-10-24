@@ -1,0 +1,18 @@
+{
+  "layer": "unit",
+  "app": "cli",
+  "status": "pass",
+  "reason": "",
+  "code_fingerprint": "d25a1156059c29ce5832dafa80e5279850449d1a49001945894b2d31ec2292e8",
+  "started_at": "2026-10-24 23:02:11",
+  "finished_at": "2026-10-24 23:02:11",
+  "counts": {
+    "tests": 100,
+    "passed": 100,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "invalid_skips": 0
+  },
+  "risk": "npm ci 于本 worktree 现装依赖后运行；tsc 构建随 test script 前置"
+}
