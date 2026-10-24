@@ -1,0 +1,17 @@
+pytest-shared	0
+pytest-article	0
+shell-read-face-contract	1
+shell-addressing	1
+shell-cpu-quota-default	1
+shell-floor	1
+shell-image-name-align	1
+shell-invariants	1
+shell-machine-env-prefix	1
+shell-observe-consistency	1
+shell-observe-readonly	1
+shell-owner-coverage	1
+shell-prepare-configure-contract	1
+shell-provision-dag	1
+shell-registry-ui-surface	1
+shell-storage-class	1
+shell-version-defaults	1

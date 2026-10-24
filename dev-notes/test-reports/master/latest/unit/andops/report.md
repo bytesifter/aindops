@@ -1,13 +1,13 @@
 # unit 测试证据 master / andops
 
-- 时间：2026-10-24 16:17:54 ~ 16:20:35
+- 时间：2026-10-24 20:38:43 ~ 2026-10-24 20:41:58
 - 层：unit
 - 应用：andops（本仓无部署域 → 整个项目视为 1 个单位，见 `./norms/AGENTS-test.md` §1.1 退化规则）
 - 分支：master
 - 档位（profile）：delivery
-- 代码指纹：f2b1b08779513306（剔除 `dev-notes/test-reports/` 后全仓已跟踪文件 sha256，绑 HEAD 树 `0815de0`）
+- 代码指纹：5a9a25314ec0d4e0（剔除 `dev-notes/test-reports/` 后全仓已跟踪文件 sha256）
 - 标准版本：AGENTS-test 2.1 / integration-standards 2.3
-- **本轮有效性**：本轮为 **v2 重跑**——v1（`runs/20261024-160221-34b83612/`，指纹 `34b83612`）执行于 `common.sh` 键行修复**入库前**的工作区，指纹与被测代码不一致（严格口径视同过期）；修复提交 `0815de0` 后按同口径全量重跑，**以本报告为准**。
+- **本轮有效性**：本轮执行于本轮 3 分支合并 + 归档 + T1 收口提交之后（HEAD `0b99e5d` 之后的工作区，指纹 `5a9a2531` 与被测代码一致）。同分钟首次尝试（`runs/20261024-203710-43240927/`）因 PATH 中 `bash` 解析到 WSL（无发行版）致 15 个 shell 套件全部未真正执行（rc=1），**作废**；改用 git-bash 显式路径重跑，以本报告为准。
 
 ## 摘要
 
@@ -24,7 +24,7 @@
 
 ## 用例数变化
 
-- 相对上一轮（265）：+4（converge 并入的契约守卫新测试 4 例）；shell 套件 15、`and-article-validate` 26、CLI 100 同口径。
+- 相对上一轮（269）：0（同口径：shell 套件 15、`and-article-validate` 26、CLI 100、pytest shared 128）。
 
 ## 明细
 
@@ -32,16 +32,13 @@
 |------|------|------|
 | `python -m pytest skills/_shared/tests -q` | 通过 | 128 passed / 0 failed |
 | `python -m pytest skills/and-article-validate/tests -q` | 通过 | 26 passed / 0 failed |
-| shell 套件 15 个（`skills/*/tests/*.test.sh`：and-env-ready 1 + and-machine-manage 14） | 15 通过 / 0 失败 | 声明面注入 44 键（`raw/declared.env`，含本轮并入的 `OBSERVE_SECTION_TIMEOUT`）；`machine-env-prefix` 以修复后 56 键转发清单验证通过 |
+| shell 套件 15 个（`skills/*/tests/*.test.sh`：and-env-ready 1 + and-machine-manage 14） | 15 通过 / 0 失败 | 声明面注入 45 键（`raw/declared.env`，上轮 44 键 + `ADDRESSING_MANIFEST`）；`read-face-contract` pass=20 fail=0（含本轮并入的寻址清单 fail-closed 断言） |
 | `cd cli && npm test`（`tsc` 构建 + `node --test`） | 通过 | 100 tests / 100 pass / 0 fail |
 
 - 计数口径：pytest 与 CLI 计实际用例数；每个 shell 套件按 1 个用例计入（套件级 pass，与历史 master / 分支证据同口径）。
 - 逐套件退出码留档：同目录 `rc.tsv`（18 行，全部 rc=0）。
 
-## 关键风险
+## 声明面对账（declared.env 45 键）
 
-- **无部署域**：`.opencode/andops.yaml` 声明 `env: "skip"`，部署 / 系统内 / 端到端三层不适用；systest / e2e 证据记 `not_executed`（见 `latest/systest/`、`latest/e2e/`）。
-- **门禁人判例外**：本轮三个合并分支确定性门禁未过（测试计划缺失）而经人判放行（用户指令），unit 全绿不代表计划承诺的 systest/e2e 已兑现；追溯锚见 `dev-notes/governance/20261024-160025.md`。
-- **指纹口径限制**：`code_fingerprint` 绑测试时点 HEAD 树（`0815de0`）；工作区仍含非本轮产物滞留改动（`cli/dist/args.js`、`cli/dist/commands.js`）与未跟踪证据残留，均不属本轮合并内容。
-- **`observe-readonly` 依赖目标机（本轮通过）**：行为段需对目标机 101 连续两次观测成功；本轮 rc=0，历史存在抖动记录，保留关注。
-- **静态检查不计入计数**：`check_*.py`、`bash -n`、`openspec validate` 按 `./norms/AGENTS-test.md` §一 不作测试断言。
+- 本轮合并未触碰 `norms/agents-defaults.yaml`（3 分支改动清单均无此文件），机器声明面与上轮一致。
+- 差异仅 1 键：`ADDRESSING_MANIFEST='/etc/andops/addressing.json'` —— 该键由已合并提交 `d97af6c`（derive-base-domain-from-host）引入 machine 段，上轮组装时遗漏；本轮按现行声明面补齐。其余 44 键值与上轮逐键一致（含空格值引号包装同口径）。
