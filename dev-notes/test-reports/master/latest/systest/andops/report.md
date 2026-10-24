@@ -1,11 +1,11 @@
 ﻿# systest 测试证据 master / andops
 
-- 时间：2026-10-24 15:39:14
+- 时间：2026-10-24 16:14:22
 - 层：systest（系统内）
 - 应用：andops
 - 分支：master
 - 档位（profile）：delivery
-- 代码指纹：8c120c514bd9c114
+- 代码指纹：34b83612bc6d23ab
 - 标准版本：AGENTS-test 2.1 / integration-standards 2.3
 
 ## 摘要
@@ -29,4 +29,4 @@
 
 ## 关键风险
 
-- 本仓为规范 / 工具仓：系统内层承接方（部署产物上的测试）不存在；单元层证据见 `latest/unit/andops/`（265/265 pass）。
+- 本轮三个合并分支的 systest 计划承诺因「测试计划缺失」未经验证（人判放行合并）；本层 `not_executed` 与该缺口叠加，追溯锚见 `dev-notes/governance/20261024-160025.md`。
