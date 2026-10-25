@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-24
+skip_specs: true
+goal: 沉淀 AI-native 实践自省结论与已知问题清单（qualify 耗时/测试层实例化/部署面决策），作为后续迭代的权威输入
