@@ -222,11 +222,11 @@ spec:
           python3 -m pytest skills/_shared/tests -q --junitxml=/out/junit.xml || rc=1
           if [ "${layer}" = "systest" ]; then
             for t in skills/*/tests/*.test.sh; do
-              echo "=== suite: ${t}" >> /out/suites.log
-              bash "${t}" >> /out/suites.log 2>&1 || rc=1
+              echo "=== suite: \${t}" >> /out/suites.log
+              bash "\${t}" >> /out/suites.log 2>&1 || rc=1
             done
           fi
-          echo "runner rc=${rc}" > /out/rc.txt
+          echo "runner rc=\${rc}" > /out/rc.txt
           exit 0
         env:
 ${envs}
@@ -288,7 +288,7 @@ verb_test() {
         e2e)
             local drc=0 step
             log "e2e：部署域全动词演练（build → up → check → smoke → recycle ×2，自闭环）"
-            for step in build "up --env ${envname} --branch ${BRANCH}" "check --json" "smoke" "recycle --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}"; do
+            for step in build "up --env ${envname} --branch ${BRANCH}" "check --json" "smoke --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}"; do
                 log "e2e step: ${step}"
                 # shellcheck disable=SC2086
                 bash "${ENTRY_PATH}" ${step} >/dev/null 2>&1 || { drc=1; reason="演练步失败：${step}"; break; }
