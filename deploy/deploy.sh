@@ -229,7 +229,7 @@ spec:
           echo "runner rc=\${rc}" > /out/rc.txt
           exit 0
         env:
-${envs}
+$(printf '%s' "${envs}" | sed 's/^/        /')
         volumeMounts:
         - {name: work, mountPath: /work}
         - {name: out, mountPath: /out}
