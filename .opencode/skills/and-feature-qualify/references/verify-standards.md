@@ -118,6 +118,7 @@
 - [禁止] 手写 / 手抄 `summary.json`：由**收集方**从 junit 与 Job 结果派生；容器只报事实，`status` 不由被执行的容器写。
 - 证据 [必须] 绑定代码指纹（排除证据目录自身）：改任一字即失效，须重跑；[禁止] 复用上一版证据。
 - 这三类证据（`summary.json`）[必须] 作为 `and-feature-admit` 合并门禁（G3）的输入；门禁 [禁止] 解析 `report.md` 正文。
+- [必须] 归档前执行**场景覆盖核对**：判定标准与失败处理的权威见 `./norms/AGENTS-test.md` §4.2 门禁表「场景覆盖（归档前）」行。
 
 **change↔代码一致性核对报告（步骤 4 产物）**：
 
@@ -169,5 +170,5 @@
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
 **最后更新**：2026-10-25
-**版本**：2.1
-**相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据）、./norms/AGENTS-docs.md（§1.8 四层分层）
+**版本**：2.2
+**相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据、§4.2 质量门禁）、./norms/AGENTS-docs.md（§1.8 四层分层）
