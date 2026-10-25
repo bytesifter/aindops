@@ -188,10 +188,11 @@ verb_check() {
 
 compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行）：机器面 + defaults 平面键（机器面为权威，重复键只保留前者）
     set +u
-    local k v out="" K
+    local k v out="" K line
     while IFS='=' read -r k v; do
         case "${k}" in ''|\#*|*[!A-Za-z0-9_]*) continue ;; esac
-        out+="$(printf -- '- {name: %s, value: "%s"}\n' "${k}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')")"
+        printf -v line -- '- {name: %s, value: "%s"}\n' "${k}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')"
+        out+="${line}"
     done < "${MACHINE_ENV}"
     for k in ssh_user arch registry_port registry_ui_port cache_dir registry_data_dir local_path_dir \
              andops_home storage_class containerd_endpoint buildkitd_addr deploy_key_path \
@@ -200,7 +201,9 @@ compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行�
         K="$(printf '%s' "${k}" | tr '[:lower:]' '[:upper:]')"
         case "${out}" in *"{name: ${K},"*) continue ;; esac   # 已由机器声明面注入，[禁止] 重复（apply 会报 hides previous）
         v="$(def_key x "${k}")"
-        [ -n "${v}" ] && out+="$(printf -- '- {name: %s, value: "%s"}\n' "${K}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')")"
+        [ -n "${v}" ] || continue
+        printf -v line -- '- {name: %s, value: "%s"}\n' "${K}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')"
+        out+="${line}"
     done
     printf '%s' "${out}"
     set -u
