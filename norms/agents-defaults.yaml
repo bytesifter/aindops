@@ -231,6 +231,14 @@ machine:
   # 注：`:latest` 违反 norms/AGENTS-deploy.md §十「镜像引用不可变」——独立缺陷，另案处理，本处按现状登记
   registry_ui_image: joxit/docker-registry-ui:latest
   registry_title: andops registry
+  # ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品）----
+  # 供给期构建一次进本地 registry，供各项目测试 Job 作执行载体；
+  # 应用 [禁止] FROM / 进任何项目镜像清单（machine-standards.md §4.14）。
+  # 版本对齐 toolchain 段（python / node）；tag 不可变（§十）。
+  runner_python_base: python:3.14-slim
+  runner_node_base: node:26-slim
+  runner_python_image: andops/runner-python:3.14
+  runner_node_image: andops/runner-node:26
 
   # ---- 阈值与策略 ----
   clock_offset_threshold: 1

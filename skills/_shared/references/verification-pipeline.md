@@ -18,15 +18,15 @@
 
 | 步 | 身份 | 说明 |
 |----|------|------|
-| `unit` | 单元测试 | 在当前 worktree 本地执行；不依赖目标环境 |
+| `unit` | 单元测试 | 目标机 ns 内 Job、先于 build；经入口 `test --layer unit`（载体随项目 topology） |
 | `build` | 构建生产镜像 | 目标机构建；经入口 `build` |
 | `up` | 部署 / 升级 | 目标机入口 `up` |
 | `systest` | 系统内测试 | 目标环境、构建产物上；经入口 `test --layer systest` |
 | `e2e` | 端到端测试 | 目标环境；经入口 `test --layer e2e` |
 
-[必须] 偏序为 `unit < build < up < systest < e2e`：任一后续步执行前，其全部前置步必须已满足（见 §二）。`unit` 不等待目标机检出 / 就绪；`build` / `up` 是环境步。
+[必须] 偏序为 `unit < build < up < systest < e2e`：任一后续步执行前，其全部前置步必须已满足（见 §二）。`unit` 经入口在目标机执行（先于构建；目标机 / runner 未就绪 → 记 `not_executed`，见 §五 G0）；`build` / `up` 是环境步。
 
-[必须] `systest` / `e2e` 只经入口 `test --layer` 执行；[禁止] 在 skill 内自跑环境层测试（动词、退出码与 `--app` 见 `./norms/AGENTS-deploy.md` §三）。
+[必须] 三个测试步（`unit` / `systest` / `e2e`）一律经入口 `test --layer` 执行；[禁止] 在 skill 内自跑任何层的测试（动词、退出码与 `--app` 见 `./norms/AGENTS-deploy.md` §三）。
 
 ## 二、前置闭包
 
@@ -52,7 +52,7 @@
 
 [必须] 证据只由 `unit` / `systest` / `e2e` 三个测试步产出；每步按 `./norms/AGENTS-test.md` §3.2 产出机器读面 + 人读面，落点与字段以该节为准。
 
-- `unit`：按 `./norms/AGENTS-test.md` §1.1 的应用口径产出；当前 worktree 本地产出。
+- `unit`：按 `./norms/AGENTS-test.md` §1.1 的应用口径产出；目标机 ns 内 Job 产出，收集方（入口侧）派生。
 - `systest`：按同一应用口径产出；目标环境、构建产物上产出。
 - `e2e`：按 `./norms/AGENTS-test.md` §1.1 的项目口径产出；目标环境产出。
 
@@ -60,10 +60,10 @@
 
 ## 五、门与可选钩子
 
-- **就绪门（G0）**：`up` / `systest` / `e2e` 前 [必须] 探入口就绪读面；三态处置见 `./norms/AGENTS-deploy.md` §七。G0 是门，不是步骤，不改变 §一 的偏序。
+- **就绪门（G0）**：`unit` / `up` / `systest` / `e2e` 前 [必须] 探目标机与 runner 就绪（经入口就绪读面 `check --json`；目标机不可达 → 该步记 `not_executed` 并写原因，[禁止] 回退执行机本地执行——执行机薄基线见 `./norms/AGENTS-deploy.md` §六.2）；三态处置见 `./norms/AGENTS-deploy.md` §七。G0 是门，不是步骤，不改变 §一 的偏序。
 - **预热钩子**：`warm` 是 `build` 前的可选钩子，不计入步骤身份；入口暴露时的驱动义务与归属见 `./norms/AGENTS-deploy.md` §二 与各 skill 标准，未暴露记「不适用」，[禁止] 臆断方式。
 - **档位**：`delivery` / `unit-only` / `layers` 等档位名由各 skill 持有；本契约只认五个步骤身份，不认档位名。档位到步骤状态的映射见 `../and-feature-qualify/references/verify-standards.md` 与 `../and-feature-admit/references/integration-standards.md`。
 
-**最后更新**：2026-10-19
-**版本**：1.0
+**最后更新**：2026-10-25
+**版本**：1.1
 **相关文件**：`./base-definition.md`（运行时基础定义）、`./safety-redlines.md`（安全地板）、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`

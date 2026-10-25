@@ -51,7 +51,7 @@
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
 | **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
 | **./norms/AGENTS-skill.md** | Skill 开发规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 开发 / 修改 `skills/` 下 skill 时 |
-| **./norms/AGENTS-deploy.md** | 开发/测试机部署域规范（git 归 skill / runtime 归入口 · 入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill 时 |
+| **./norms/AGENTS-deploy.md** | 开发/测试机部署域规范（git 归 skill / runtime 归入口 · 入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态 · 执行机薄基线（[禁止] 本地项目工具链）） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill 时 |
 
 > 收口、看管与废弃 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-env-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-feature-admit/references/integration-standards.md`、验证标准见 `skills/and-feature-qualify/references/verify-standards.md`、受控废弃标准见 `skills/and-feature-discard/references/discard-standards.md`（均随 skill 分发）。发布能力见 `skills/and-version-release/SKILL.md`（**占位 · 未实现**）。
 

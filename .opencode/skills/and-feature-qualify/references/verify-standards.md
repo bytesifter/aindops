@@ -40,11 +40,12 @@
 3. 冲突解决  见 §四
 4. 一致性核对 change↔代码一致性核对（入参 = 前置门禁口径的 change 列表，本步重取；判定与三态见本节下文；报告体例见 §六）
 5. 推送      git -C <当前 worktree> push -u origin <当前分支>（使目标机可 fetch；先推后拉）
-6. 单元测试  在当前 worktree 本地跑（不等待目标机检出 / 就绪）；失败即停，[禁止] 继续构建任何生产镜像
-7. 检出+部署 ensure-ready（探 `check --json`，见 §五）→ skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy → 驱动入口（入口暴露 `warm` 时先预热）build / up（`--branch`=<当前分支>）
-8. 系统内 / 端到端  按验证流水线契约的偏序执行；经入口动词 `test --layer systest` / `test --layer e2e`（见 §六）
-9. 证据      产出分层测试证据与 change↔代码一致性核对报告（见 §六）
-10. 提交并推送 提交验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
+6. 检出      skill 直驱目标机 git：确保 base clone（缺则 clone、否则 fetch）→ git worktree add ~/.andops/worktrees/<project>/<当前分支> <当前分支> → cd <worktree>/deploy
+7. 单元测试  ensure-ready（探 `check --json`，见 §五）→ 经入口 `test --layer unit`（`--branch`=<当前分支>）在目标机执行（先于构建；失败即停，[禁止] 继续构建任何生产镜像；目标机 / runner 未就绪 → `not_executed`，[禁止] 本地兜底）
+8. 构建/部署 驱动入口（入口暴露 `warm` 时先预热）build / up（`--branch`=<当前分支>）
+9. 系统内 / 端到端  按验证流水线契约的偏序执行；经入口动词 `test --layer systest` / `test --layer e2e`（见 §六）
+10. 证据      产出分层测试证据与 change↔代码一致性核对报告（见 §六）
+11. 提交并推送 提交验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
 ```
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
@@ -82,7 +83,7 @@
 
 ## 五、部署驱动（skill 直驱目标机 git + 入口 runtime 动词）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍本地必跑），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
+[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口或项目 topology 声明的载体；无载体记 `not_executed` + 理由），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
 
 [必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
@@ -108,7 +109,7 @@
 
 | 层 | 入口动词 | 证据落点 | 运行位置与时机 |
 |----|---------|---------|---------------|
-| 单元 | `test --layer unit --app <应用>` | `latest/unit/<应用>/` | 本地（零依赖）；构建前，失败即停 |
+| 单元 | `test --layer unit --app <应用>` | `latest/unit/<应用>/` | 目标机 ns Job；先于构建，失败即停 |
 | 系统内 | `test --layer systest --app <应用>` | `latest/systest/<应用>/` | 目标环境；跑在构建产物上 |
 | 端到端 | `test --layer e2e` | `latest/e2e/` | 目标环境；整项目一份 |
 
@@ -167,6 +168,6 @@
 `layers` 映射到契约步骤：unit → `unit`；systest → `systest`；e2e → `e2e`。选中子集必须对 `../../_shared/references/verification-pipeline.md` 的偏序封闭；某层不适用记 `not_applicable`（含理由），不删节点、不以缺省表达。
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
-**最后更新**：2026-10-24
-**版本**：2.0
+**最后更新**：2026-10-25
+**版本**：2.1
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据）、./norms/AGENTS-docs.md（§1.8 四层分层）

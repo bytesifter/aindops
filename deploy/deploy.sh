@@ -1,0 +1,404 @@
+#!/usr/bin/env bash
+# ================================================================
+# @component: andops/deploy/entry
+# @desc:      andops 部署域入口（**零工作负载项目**）——规范 norms/AGENTS-deploy.md §三。
+#             生产镜像清单为空：build 幂等成功且不产出镜像；up 仅幂等建 ns；
+#             test 以 ns 内 Job（共享 runner 镜像 + hostPath 挂载本 worktree，零镜像构建）
+#             执行分层测试并落证据（§3.2 两件套）；e2e = 部署域全动词演练；
+#             recycle 幂等回收 ns（本仓无应用镜像 tag）。
+#             [必须] 在目标机（worktree 内）本地执行；机器事实读本仓机器声明面
+#             （.opencode/machines/），runner 引用读本仓 agents-defaults.yaml machine 段。
+# @type:      entry（入口）
+# ================================================================
+set -uo pipefail
+
+# ---------- 定位 ----------
+ENTRY_PATH="${BASH_SOURCE[0]}"
+DEPLOY_DIR="$(cd "$(dirname "${ENTRY_PATH}")" && pwd)"
+REPO_ROOT="$(cd "${DEPLOY_DIR}/.." && pwd)"
+cd "${REPO_ROOT}"
+
+die() { printf 'deploy: %s\n' "$*" >&2; exit 1; }
+log() { printf '[deploy] %s\n' "$*" >&2; }   # 进度一律 stderr（§3.1：stdout 不承载进度）
+
+usage() {
+    cat <<'EOF'
+用法: deploy.sh <动词> [参数]
+  build                                      零清单幂等成功（不产出镜像）
+  up --env <env> --branch <分支>              幂等建 ns（零工作负载）
+  check --json                               就绪读面（overall / reason）
+  test --layer <unit|systest|e2e> [--app andops] --env <env> --branch <分支>
+  smoke                                      ns 与入口自身存活快判
+  recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
+EOF
+}
+
+# ---------- 项目声明面（deploy/project.yaml：首键 namespace；可选 ns_prefix）----------
+NAMESPACE="$(sed -n 's/^namespace:[[:space:]]*//p' deploy/project.yaml | head -1 | tr -d '\"')"
+NAMESPACE="${NAMESPACE:?deploy/project.yaml 缺 namespace 首键}"
+NS_PREFIX_CFG="$(sed -n 's/^ns_prefix:[[:space:]]*//p' deploy/project.yaml | head -1 | tr -d '\"')"
+
+# ---------- 机器声明面 + defaults（runner 引用）----------
+MACHINE="$(sed -n 's/^[^#]*$/&/p' .opencode/machines/active 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
+[ -n "${MACHINE:-}" ] || die "未读到当前机器（.opencode/machines/active）"
+MACHINE_ENV=".opencode/machines/${MACHINE}.env"
+[ -f "${MACHINE_ENV}" ] || die "缺机器声明面：${MACHINE_ENV}"
+# shellcheck disable=SC1090
+source "${MACHINE_ENV}"
+HOST="${HOST:?机器声明面缺 HOST}"
+REGISTRY_PORT="${REGISTRY_PORT:-5000}"
+REGISTRY="${REGISTRY:-${HOST}:${REGISTRY_PORT}}"
+def_key() { sed -n '/^machine:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${2}:[[:space:]]*//p" | head -1 | tr -d '\"'; }
+RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:-$(def_key x runner_python_image)}"
+RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:-$(def_key x runner_node_image)}"
+DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:-$(def_key x deploy_key_path)}"
+
+# ---------- ns 派生（§四：ns = <namespace>[-<ns_prefix>]-<分支归一>，DNS-1123；超长截断+哈希）----------
+ns_derive() { # $1=分支
+    local b="$1" norm full
+    norm="$(printf '%s' "${b}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/--*/-/g; s/^-//; s/-$//')"
+    full="${NAMESPACE}${NS_PREFIX_CFG:+-${NS_PREFIX_CFG}}-${norm}"
+    if [ "${#full}" -gt 63 ]; then
+        local h; h="$(printf '%s' "${b}" | sha256sum | cut -c1-8)"
+        full="$(printf '%s' "${full}" | cut -c1-54)-${h}"
+    fi
+    printf '%s' "${full}"
+}
+
+ns_ensure() { # $1=ns  幂等建 + 归属注记
+    kubectl get ns "$1" >/dev/null 2>&1 && return 0
+    kubectl create ns "$1" >/dev/null || return 1
+    kubectl annotate ns "$1" "andops-ns-owner=${BRANCH:-}" >/dev/null 2>&1 || true
+}
+
+feat_dir() { # $1=分支 → 证据目录名（<feature> 口径与合并门禁一致：剥 feature/ 前缀、余斜杠转连字符=change 名）
+    printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
+}
+
+fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身；字节级对齐门禁 code_fingerprint——行间 \n join、无尾换行）
+    git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
+}
+
+evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空)
+    local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5" app="andops"
+    local counts_json="${6:-}" extra_dir="${7:-}"
+    local latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
+    local fp ts
+    fp="$(fingerprint)"; ts="$(date -Is)"
+    mkdir -p "${latest}" "${rundir}"
+    python3 - "${latest}" "${rundir}" "${layer}" "${app}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" <<'PYEOF'
+import json, sys, xml.etree.ElementTree as ET, pathlib, re, shutil
+argv = sys.argv[1:]
+latest, rundir, layer, app, status, reason, fp, ts, junit = argv[:9]
+counts_json = argv[9] if len(argv) > 9 else ""
+extra_dir = argv[10] if len(argv) > 10 else ""
+counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
+src = pathlib.Path(junit) if junit and pathlib.Path(junit).exists() else None
+if src:
+    # pytest 的聚合属性在 <testsuite> 子节点上（<testsuites> 根节点不带属性），[必须] 逐子节点求和
+    root = ET.parse(src).getroot()
+    ss = root.findall(".//testsuite") or [root]
+    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+    counts = {"cases": g("tests"), "passed": g("tests") - g("failures") - g("errors") - g("skipped"),
+              "failed": g("failures"), "errors": g("errors"), "skipped": g("skipped"), "not_executed": 0}
+if counts_json:  # 层适配计数（如 systest 单位=套件），权威于 junit 推导
+    counts = json.loads(counts_json)
+summary = {"layer": layer, "app": app, "status": status, "code_fingerprint": fp, "timestamp": ts,
+           "counts": counts, **({"reason": reason} if status != "pass" and reason else {})}
+path = pathlib.Path(latest) / "summary.json"
+path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+c = summary["counts"]
+note = "- 计数单位：测试套件（systest，源自 suites.rc）" if layer == "systest" and counts_json else ""
+lines = [f"# {layer} 层测试报告 —— {app}", "",
+         f"- status: **{status}**" + (f"（{reason}）" if status != "pass" and reason else ""),
+         f"- code_fingerprint: `{fp}`", f"- 时间: {ts}", "",
+         "| 用例 | 通过 | 失败 | 错误 | 跳过 |", "|---|---|---|---|---|",
+         f"| {c['cases']} | {c['passed']} | {c['failed']} | {c['errors']} | {c['skipped']} |"] + \
+        ([note] if note else []) + [""]
+(pathlib.Path(latest) / "report.md").write_text("\n".join(lines), encoding="utf-8")
+if src: shutil.copy(src, pathlib.Path(rundir) / src.name)
+shutil.copy(path, pathlib.Path(rundir) / "summary.json")
+if extra_dir:
+    ed = pathlib.Path(extra_dir)
+    for name in ("suites.log", "suites.rc", "rc.txt"):
+        if (ed / name).exists():
+            shutil.copy(ed / name, pathlib.Path(rundir) / name)
+PYEOF
+}
+
+# ---------- 长动作守门（本入口长动作均为快动作；心跳语义：每步 stderr 进度）----------
+
+verb_build() {
+    log "build：生产镜像清单为空（零工作负载项目），幂等成功、零镜像产出"
+    return 0
+}
+
+verb_up() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --env) shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            *) die "up：未知参数 $1" ;;
+        esac
+    done
+    local ns; ns="$(ns_derive "${BRANCH}")"
+    log "up：幂等确保 ns ${ns}（零工作负载）"
+    ns_ensure "${ns}" || die "ns 创建失败：${ns}"
+    return 0
+}
+
+verb_smoke() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --env) shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            *) die "smoke：未知参数 $1" ;;
+        esac
+    done
+    local ns; ns="$(ns_derive "${BRANCH}")"
+    kubectl get ns "${ns}" >/dev/null 2>&1 || die "smoke：ns 不存在（${ns}）"
+    log "smoke：ns ${ns} 存活，入口自身正常"
+    return 0
+}
+
+verb_check() {
+    local overall="pass" reason=""
+    if ! kubectl get ns >/dev/null 2>&1; then
+        overall="fail"; reason="kubectl 不可用（目标机集群未就绪）"
+    elif [ -z "${RUNNER_PYTHON_IMAGE}" ] || [ -z "${RUNNER_NODE_IMAGE}" ]; then
+        overall="fail"; reason="缺 runner 镜像引用（norms/agents-defaults.yaml machine 段 runner_*）"
+    else
+        local miss="" r repo tag
+        for r in "${RUNNER_PYTHON_IMAGE}" "${RUNNER_NODE_IMAGE}"; do
+            repo="${r%%:*}"; tag="${r##*:}"
+            curl -fsS -m 5 "http://${REGISTRY%/}/v2/${repo}/tags/list" 2>/dev/null | grep -q "\"${tag}\"" \
+                || miss="${miss} ${repo}:${tag}"
+        done
+        if [ -n "${miss}" ]; then
+            overall="fail"; reason="本地 registry 缺 runner 镜像:${miss}（经 and-machine-manage provision 的 ensure-runner-images 供给）"
+        fi
+    fi
+    if [ "${AM_JSON:-0}" = "1" ] || [ "${1:-}" = "--json" ]; then
+        if [ "${overall}" = "pass" ]; then
+            printf '{"overall":"pass"}\n'
+        else
+            printf '{"overall":"fail","reason":"%s"}\n' "${reason//\"/\\\"}"
+        fi
+    else
+        [ "${overall}" = "pass" ] || die "未就绪：${reason}"
+    fi
+    [ "${overall}" = "pass" ]
+}
+
+compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行）：机器面 + defaults 平面键（机器面为权威，重复键只保留前者）
+    set +u
+    local k v out="" K line
+    while IFS='=' read -r k v; do
+        case "${k}" in ''|\#*|*[!A-Za-z0-9_]*) continue ;; esac
+        printf -v line -- '- {name: %s, value: "%s"}\n' "${k}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')"
+        out+="${line}"
+    done < "${MACHINE_ENV}"
+    for k in ssh_user arch registry_port registry_ui_port cache_dir registry_data_dir local_path_dir \
+             andops_home storage_class containerd_endpoint buildkitd_addr deploy_key_path \
+             dns_servers netprep_dns_fallback netprep_probe_domain monitor \
+             runner_python_image runner_node_image; do
+        K="$(printf '%s' "${k}" | tr '[:lower:]' '[:upper:]')"
+        case "${out}" in *"{name: ${K},"*) continue ;; esac   # 已由机器声明面注入，[禁止] 重复（apply 会报 hides previous）
+        v="$(def_key x "${k}")"
+        [ -n "${v}" ] || continue
+        printf -v line -- '- {name: %s, value: "%s"}\n' "${K}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')"
+        out+="${line}"
+    done
+    printf '%s' "${out}"
+    set -u
+}
+
+job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) —— 完成后经全局 JOB_OUT 暴露一次性域路径
+    local job="$1" layer="$2" envs="$3" ns ssh_dir
+    ns="$(ns_derive "${BRANCH}")"
+    ns_ensure "${ns}" || die "ns 创建失败：${ns}"
+    JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}"
+    ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
+    kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
+    kubectl apply -n "${ns}" -f - >/dev/null <<EOF
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${job}
+  labels: {andops-test-layer: "${layer}", andops-ns-owner: "${ns}"}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: runner
+        image: ${REGISTRY}/${RUNNER_PYTHON_IMAGE}
+        command: ["/bin/bash","-c"]
+        args:
+        - |
+          set -uo pipefail
+          mkdir -p /out
+          cd /work
+          rc=0
+          python3 -m pytest skills/_shared/tests -q --junitxml=/out/junit.xml || rc=1
+          if [ "${layer}" = "systest" ]; then
+            : > /out/suites.rc
+            for t in skills/*/tests/*.test.sh; do
+              echo "=== suite: \${t}" >> /out/suites.log
+              bash "\${t}" >> /out/suites.log 2>&1; r=\$?
+              echo "suite \${t} rc=\${r}" >> /out/suites.rc
+              [ "\${r}" -eq 0 ] || rc=1
+            done
+          fi
+          echo "runner rc=\${rc}" > /out/rc.txt
+          exit 0
+        env:
+$(printf '%s' "${envs}" | sed 's/^/        /')
+        volumeMounts:
+        - {name: work, mountPath: /work}
+        - {name: out, mountPath: /out}
+        - {name: ssh, mountPath: /root/.ssh, readOnly: true}
+      volumes:
+      - name: work
+        hostPath: {path: ${REPO_ROOT}, type: Directory}
+      - name: out
+        hostPath: {path: ${JOB_OUT}, type: DirectoryOrCreate}
+      - name: ssh
+        hostPath: {path: ${ssh_dir}, type: Directory}
+EOF
+    log "等待 Job ${job} 完成（长动作，脉搏经集群事件）…"
+    if kubectl wait --for=condition=complete -n "${ns}" "job/${job}" --timeout=3600s >/dev/null 2>&1; then
+        return 0
+    fi
+    kubectl wait --for=condition=failed -n "${ns}" "job/${job}" --timeout=120s >/dev/null 2>&1 || true
+    kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
+    return 1
+}
+
+verb_test() {
+    local layer="" envname="" app="andops"
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --layer) layer="$2"; shift 2 ;;
+            --env) envname="$2"; shift 2 ;;
+            --app) app="$2"; shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            *) die "test：未知参数 $1" ;;
+        esac
+    done
+    [ -n "${layer}" ] || die "test：缺 --layer"
+    [ -n "${BRANCH}" ] || die "test：缺 --branch"
+    local rc=0 junit out reason="" status
+    local rrc="" tjs=0 bad=0 errs=0 skip=0
+    local suites_total="" suites_bad=0 counts_json=""
+    local rundir="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/${layer}/andops"
+    case "${layer}" in
+        unit|systest)
+            JOB_OUT=""
+            job_run "andops-${layer}-$(date +%s)" "${layer}" "$(compose_machine_env)" || rc=1
+            out="${JOB_OUT}/junit.xml"
+            # 诚实判定四关：runner rc（rc.txt）→ junit 存在 → 用例数>0 → 失败/错误/失败套件（<testsuite> 子节点求和，根节点无属性）
+            [ -f "${JOB_OUT}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${JOB_OUT}/rc.txt" | head -1)"
+            if [ -z "${rrc}" ]; then
+                status="fail"; reason="runner rc 缺失（rc.txt 未产出，Job 未跑完命令）"
+            elif [ ! -s "${out}" ]; then
+                status="fail"; reason="junit 缺失（runner rc=${rrc}）"
+            else
+                eval "$(python3 - "${out}" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+ss = r.findall(".//testsuite") or [r]
+g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+print(f"tjs={g('tests')} bad={g('failures')} errs={g('errors')} skip={g('skipped')}")
+PYEOF
+)"
+                if [ "${layer}" = "systest" ] && [ -f "${JOB_OUT}/suites.rc" ]; then
+                    read -r suites_total suites_bad <<SREOF
+$(awk '{n++} $NF != "rc=0" {b++} END {print n+0, b+0}' "${JOB_OUT}/suites.rc")
+SREOF
+                fi
+                if [ "${rc}" -ne 0 ] || [ "${rrc}" != "0" ]; then
+                    status="fail"; reason="runner rc=${rrc}（Job 或容器内命令失败）"
+                elif [ "${tjs}" -eq 0 ]; then
+                    status="fail"; reason="junit 用例数为 0（收集失败不得判 pass）"
+                elif [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
+                    status="fail"; reason="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"
+                elif [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
+                    status="fail"; reason="存在失败/错误用例（failures=${bad} errors=${errs}）"
+                elif [ "${layer}" = "systest" ] && [ "${suites_bad}" -gt 0 ]; then
+                    status="fail"; reason="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"
+                else
+                    status="pass"
+                fi
+            fi
+            if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
+                counts_json="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
+            fi
+            evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}"
+            rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
+            log "test ${layer}：证据已落 dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
+            ;;
+        e2e)
+            local drc=0 step
+            log "e2e：部署域全动词演练（build → up → check → smoke → recycle ×2，自闭环）"
+            for step in build "up --env ${envname} --branch ${BRANCH}" "check --json" "smoke --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}"; do
+                log "e2e step: ${step}"
+                # shellcheck disable=SC2086
+                bash "${ENTRY_PATH}" ${step} >/dev/null 2>&1 || { drc=1; reason="演练步失败：${step}"; break; }
+            done
+            [ "${drc}" -eq 0 ] && status="pass" || status="fail"
+            evidence_emit "e2e" "${status}" "${reason}" "" \
+                "${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
+            [ "${status}" = "pass" ] || rc=1
+            ;;
+        *) die "test：未知层 ${layer}（unit|systest|e2e）" ;;
+    esac
+    return "${rc}"
+}
+
+verb_recycle() {
+    local ns=""
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --ns) ns="$2"; shift 2 ;;
+            --env) shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            *) die "recycle：未知参数 $1" ;;
+        esac
+    done
+    [ -n "${ns}" ] || ns="$(ns_derive "${BRANCH}")"
+    log "recycle：幂等回收 ns ${ns}（本仓无应用镜像 tag）"
+    kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1 || true
+    kubectl get ns "${ns}" >/dev/null 2>&1 && die "ns 回收失败：${ns}"
+    return 0
+}
+
+# ---------- 参数解析 ----------
+AM_JSON=0
+VERB="${1:-}"; [ -n "${VERB}" ] || { usage; exit 2; }
+shift
+BRANCH=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --branch) BRANCH="$2"; shift 2 ;;
+        --json) AM_JSON=1; shift ;;
+        build|up|check|test|smoke|recycle) VERB="$1"; shift ;;
+        --layer|--env|--app|--ns) break ;;
+        -h|--help) usage; exit 0 ;;
+        *) break ;;
+    esac
+done
+[ -n "${BRANCH}" ] || BRANCH="$(git -C "${REPO_ROOT}" branch --show-current)"
+[ -n "${BRANCH}" ] || BRANCH="detached-$(git -C "${REPO_ROOT}" rev-parse --short HEAD)"
+
+case "${VERB}" in
+    build)   verb_build ;;
+    up)      verb_up "$@" ;;
+    check)   verb_check "$@" ;;
+    smoke)   verb_smoke "$@" ;;
+    test)    verb_test "$@" ;;
+    recycle) verb_recycle "$@" ;;
+    *)       usage; exit 2 ;;
+esac

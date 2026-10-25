@@ -1,0 +1,18 @@
+# 项目级声明（项目身份）—— 规范 `norms/AGENTS-deploy.md` §10.1
+#
+# 与另外两处配置的边界：
+#   - `deploy/envs/<env>.env`            项目作用域（随环境变；换机器不变）
+#   - `.opencode/machines/<machine>.env` 机器作用域（换机器即变）
+#   本文件：**env 无关、机器无关、入库、非密**，不随 --env 或目标机变化。
+#
+# 首键 namespace：项目命名空间（DNS-1123）。它是**镜像命名空间的单一权威**——
+# 镜像引用一律为 <REGISTRY>/<namespace>/<path>:<tag>（REGISTRY 来自机器声明面）。
+#
+# 零工作负载项目：生产镜像清单为**空**。本仓部署域的存在意义是「先测试、后构建」
+# 的执行载体（ns 内 Job 跑分层测试）；`build` 幂等成功且不产出任何镜像。
+
+namespace: andops
+
+# ns_prefix（可选）：namespace 派生的**项目级身份段**（DNS-1123；env 无关、机器无关、入库、非密）。
+# 缺省为空即省略该段。派生 = --ns 显式 > <namespace>-[<ns_prefix>-]<分支归一>（见 `norms/AGENTS-deploy.md` §四）。
+ns_prefix:
