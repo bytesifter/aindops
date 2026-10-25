@@ -18,6 +18,7 @@
 - [x] 3.1 `AGENTS-openspec.md` §三钩子表「依据」列 5 行由 `./norms/AGENTS-test.md §四.1` 改指本文件 §二；验证：钩子表无 AGENTS-test §四.1 引用
 - [x] 3.2 全仓清点其余引用：`git grep -n "AGENTS-test.md §四.1|AGENTS-test.md §4.1"`（norms / docs / skills 面）逐条改指新家；验证：grep 仅剩归档历史与本 change 目录
 - [x] 3.3 机械校验全绿：`python skills/_shared/tests/check_norms.py .` 0 errors（章号连续 / 锚解析 / 模态）；验证：退出码 0
+- [x] 3.4 旧名路由行与台账收口（探索发现的外部引用面缺口，用户确认并入本 change）：AGENTS.md §二路由表 AGENTS-openspec 行旧名「OpenSpec Skill 协作契约」改「OpenSpec 变更工作台规范」；`norms/retired-names.yaml` 登记标题级词条（`OpenSpec Skill 协作契约 → OpenSpec 变更工作台规范`，since 2026-10-25），守卫 I2 即拦未来复现；验证：`check_skill_contracts.py` 旧名 0 命中（活跃面 grep 仅剩台账自身，经 allow 豁免；check_norms 0 errors）
 
 ## Workflow follow-up
 

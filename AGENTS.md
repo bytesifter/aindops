@@ -49,7 +49,7 @@
 |------|------|----------|
 | **./norms/AGENTS-article.md** | 技术文章写作规范（写作规划 + 文章规范，标题内容化） | 存在 `articles/` 产物，或撰写/校验 articles 类文章时 |
 | **./norms/AGENTS-feishu.md** | 飞书集成项目级规则（路由 + 安全） | 遇到飞书链接时 |
-| **./norms/AGENTS-openspec.md** | OpenSpec Skill 协作契约 | 执行 openspec 操作时 |
+| **./norms/AGENTS-openspec.md** | OpenSpec 变更工作台规范 | 执行 openspec 操作时 |
 | **./norms/AGENTS-skill.md** | Skill 开发规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 开发 / 修改 `skills/` 下 skill 时 |
 | **./norms/AGENTS-deploy.md** | 开发/测试机部署域规范（git 归 skill / runtime 归入口 · 入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态 · 执行机薄基线（[禁止] 本地项目工具链）） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill 时 |
 

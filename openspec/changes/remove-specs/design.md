@@ -62,17 +62,36 @@ delta 写回删空 spec 必撞实测 B；先例可行（实测 C）。任务里�
 
 §六.9 重写与文件删除分离会产生「宪法与现实矛盾」窗口；守卫与删除分离会使 CI 红。两者都必须与删除同 change。config context / norms 指针 / docs 行同批收口，保证 `git grep openspec/specs` 归零时可验证。
 
+### 9. master 再同步与并行迭代增量再安置（2026-10-25 方向裁决：D1 不变）
+
+本分支收口等待期间，并行迭代 `add-deploy-domain` 按旧规则完成 admit（其范围指令显式排除本分支），master 现含 14 份 spec（新增 deploy-domain +4 requirement、and-machine-manage +1）且宪法仍为旧 §六.9。`merge-tree` 实测冲突仅 2 处：`openspec/config.yaml`（content）与 `openspec/specs/and-machine-manage/spec.md`（modify/delete）；AGENTS.md 等文本可自动合并，但合并产物的语义以本 change 的 §六.9 为准收拢——删除不撤销。方向经人裁决确认：specs 退役照旧，master 增量按决策 5 的落点总图再安置。
+
+再安置地图（5 条增量）：
+
+| 增量 | 落点 | 依据 |
+|---|---|---|
+| deploy-domain R1 入口动词契约（含空镜像清单） | `deploy/README.md`（新建，入口自带契约文档） | 项目入口契约类比「工具契约归 cli/README」（决策 5 总图） |
+| R2 unit 先于构建且自举 ns | 顺序语义 → `skills/_shared/references/verification-pipeline.md`；自举 ns → `deploy/README.md` | 该文件已在 master（§一 偏序 `unit < build` 即此语义） |
+| R3 测试经共享 runner Job 执行 | 机制 → `deploy/README.md`；runner 预热 → `skills/and-machine-manage`（已覆盖，核对即可） | 同上 |
+| R4 单元证据依赖目标机就绪 | `AGENTS-test` §3.2 / verification-pipeline 证据产出点（补指针核对） | 证据契约既有权威 |
+| machine-manage +1 共享 runner 镜像供给 | `skills/and-machine-manage`（SKILL / machine-standards / scripts / tests 已覆盖） | D2 归属核对结论对存量内容成立，仅增量大 |
+
+时序说明（2026-10-25 事实核查修正）：`verification-pipeline.md` 已在 master（`40c90e7` 产出、`96c881e` 更新），其 §一 偏序与 §四 证据产出点正是 R2 / R4 的指针落点——落点现成，extract 的 admit **不构成本组前置**。extract（quiet-knight，21/21，无 specs delta）修复 qualify / admit 的 build-before-unit 执行错误，属本 change 落地后的后继迭代，与本组合并面不冲突（其修剪 `AGENTS-test` §4.3，本 change 动的是 §4.1）。
+
 ## Risks / Trade-offs
 
 - [删除后才发现某 spec 承诺无所属体系承载] → 任务①核对前置 + git 历史全量可回溯（spec 内容永不丢失，只是离开工作区）。
 - [and-norm-audit 抽取面不含 config.yaml，白名单暂无机器/审计守护] → 收口报告显式记缺口；文本层仍有 §六.7 主题单一权威兜底。
 - [外部链接指向 openspec/specs 路径（文章/分享）失效] → 低风险接受；路径语义改为 openspec/changes/archive/ 历史可查。
+- [extract 与本分支的合并次序产生 AGENTS-test / standards 文本冲突] → 两轮改动分属不同章节（extract 修剪 §4.3 / §三，本 change 动 §4.1 与引用行），大概率自动合并；残余冲突由后合方 re-sync 时机械解决，无语义对撞。
 - [未来 `openspec new change` 脚手架仍提示建 spec] → §六.9 明示「不建 spec」；and-upstream-audit 变更核对时拦截。
 - [版本双锚消失后 skill version 漂移无人交叉校验] → 接受单锚；分发副本一致性由 check_skill_copy_sync.py 承接。
 
 ## Migration Plan
 
 五阶段顺序（详见 tasks.md）：① 归属核对与缺口补齐 → ② 删 13 份 spec 目录 → ③ 守卫四面化 → ④ 宪法/norms/config/docs 联动 → ⑤ 全绿收口（grep 清零 + validate + pytest + 守卫）。回滚策略：单分支单串提交，`git revert` 即整体回退；阶段间提交粒度对齐五阶段，便于分层回退。
+
+阶段⑥（2026-10-25 增补，决策 9）：master 再同步与增量再安置——合入 master → 解 config 冲突（保留总图 / 白名单 + 吸收 `deploy/` 行）→ 按再安置地图迁移 5 条 → 删净 2 份 spec → 全绿复核。代码树指纹变更，既有 unit 证据随 qualify 再同步流程刷新。
 
 ## Open Questions
 

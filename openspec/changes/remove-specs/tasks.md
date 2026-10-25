@@ -39,6 +39,15 @@
 - [x] 5.3 守卫与测试全绿：`python check_skill_contracts.py` 0 命中、`pytest skills/_shared/tests/` 全过；验证：两命令退出码 0
 - [x] 5.4 守护缺口核对：核对 and-norm-audit 规则抽取面是否覆盖 config.yaml context，结论记录于 design.md Open Questions；验证：design.md 含结论（缺口：抽取面不含 config context，白名单暂无审计守护，文本层由 §六.7 兜底）
 
+## 6. master 再同步与再安置（决策 9）
+
+- [x] 6.1 合入 master 最新（再同步）：`git merge master`；解 `openspec/config.yaml` 冲突——保留本 change 的「内容→落点总图」与「引用白名单」结构，吸收 master 新增的 `deploy/` 目录行（新立「项目实现」节承载）；验证：config.yaml 可解析、总图含 deploy 行、白名单在位
+- [x] 6.2 新建 `deploy/README.md` 承接入口契约：deploy-domain R1（六动词 + 空镜像清单 + 就绪读面）与 R3 机制段（挂载执行、零镜像构建）压缩迁移，R2 的「自举 ns」并入；验证：4 条 requirement 逐条有落点结论记录（R1→动词表、R2→自举段、R3→载体段、R4→就绪与证据段）
+- [x] 6.3 顺序语义指针核对：R2「unit 先于构建」与 R4「单元证据依赖目标机就绪」指向 `verification-pipeline.md` / `AGENTS-test` §3.2 / §4.3（master 已有，合并后核对锚可解析）；验证：指针锚可解析，无悬空（pipeline §一~§五、AGENTS-test §3.2/§4.3、AGENTS-deploy §三 各 1 处命中）
+- [x] 6.4 machine-manage 增量核对：「共享测试 runner 镜像供给」与 `skills/and-machine-manage`（SKILL.md / machine-standards / prepare-runner-images）覆盖比对，缺才补；验证：覆盖结论记录（结论：零迁移——machine-standards §4.14 全承诺点在位、capabilities.tsv 有 ensure-runner-images 行、check.sh 三态判定在位）
+- [x] 6.5 删净 2 份 spec：`git rm -r openspec/specs/and-machine-manage openspec/specs/deploy-domain`（deploy-domain 为 master 新增文件）；验证：`openspec validate --all` spec-items=0（目录残留 0）
+- [x] 6.6 全绿复核：`git grep openspec/specs` 活跃面归零（豁免清单同 5.1）、`check_norms.py` 0 errors、契约守卫 0 命中、pytest 全过、`local_copy_sync.py` 幂等；验证：各命令退出码 0（pytest shared 122 + article 26 双绿；§四.1 旧引用无回归）
+
 ## Workflow follow-up
 
 - 经 and-feature-qualify 收口（分层测试 + 证据落盘 + 推送分支）。

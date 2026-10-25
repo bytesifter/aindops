@@ -15,6 +15,7 @@
 - norms 指针联动：`AGENTS-skill.md` 删采用声明与对齐版本条款、五面表述改四面、分发副本机制指针改指 `cli/README.md`；`AGENTS-openspec.md` 删「skill 采用声明为指针式」条款。
 - `openspec/config.yaml` context：新增「内容→落点总图」（出厂系统 / 工作台 / 参照系 / 产物 / 装配面）与「norms→skills 引用白名单」（仅分工指名与产物规则指针）；「openspec/ 变更与 skill 行为契约」改为「openspec/ 变更工作台」。
 - docs 指针行同步：`docs/architecture/business.md` §3 注、`docs/technical/skill-system/` 相关行。
+- master 再同步与增量再安置（决策 9）：并行迭代 `add-deploy-domain` 按旧规则使 master 重现 specs 增量（deploy-domain +4、and-machine-manage +1）；方向裁决 D1 不变，5 条增量按落点总图再安置（`deploy/README.md` 新建承接入口契约、顺序语义指 `verification-pipeline.md`、machine-manage 增量核对已覆盖），删净 2 份 spec 后全绿复核。
 
 ## Capabilities
 
@@ -28,7 +29,7 @@
 
 ## Impact
 
-- **删除面**：`openspec/specs/` 下 13 个目录（11 个 and-* + `andops-cli` + `exec-env`）。
+- **删除面**：`openspec/specs/` 下 13 个目录（11 个 and-* + `andops-cli` + `exec-env`）；master 再同步后再删 2 个（吸收增量后的 `and-machine-manage` 残壳、master 新增的 `deploy-domain`），合计 14。
 - **守卫**：`skills/_shared/tests/check_skill_contracts.py`、`check_skill_residue.py`、`test_check_skill_contracts.py`、`norms/retired-names.yaml`（扫描面注释）。
 - **规范**：`AGENTS.md`（§六.8 / §六.9）、`norms/AGENTS-skill.md`、`norms/AGENTS-openspec.md`。
 - **配置**：`openspec/config.yaml`（context 扩充）。
