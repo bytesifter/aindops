@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-25
+skip_specs: true
+goal: 在役卷零接触的前提下清除孤儿 PVC 宿主目录及其中的残留应用数据
