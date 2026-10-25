@@ -75,8 +75,8 @@ feat_dir() { # $1=分支 → 证据目录名（<feature> 口径与合并门禁�
     printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
 }
 
-fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身）
-    git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sha256sum | cut -d' ' -f1
+fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身；字节级对齐门禁 code_fingerprint——行间 \n join、无尾换行）
+    git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
 }
 
 evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空)
