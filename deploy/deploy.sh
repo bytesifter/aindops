@@ -71,6 +71,10 @@ ns_ensure() { # $1=ns  幂等建 + 归属注记
     kubectl annotate ns "$1" "andops-ns-owner=${BRANCH:-}" >/dev/null 2>&1 || true
 }
 
+feat_dir() { # $1=分支 → 证据目录名（<feature> 口径与合并门禁一致：剥 feature/ 前缀、余斜杠转连字符=change 名）
+    printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
+}
+
 fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身）
     git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sha256sum | cut -d' ' -f1
 }
@@ -78,7 +82,7 @@ fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身）
 evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空)
     local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5" app="andops"
     local counts_json="${6:-}" extra_dir="${7:-}"
-    local latest="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/${layer}/${app}"
+    local latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
     local fp ts
     fp="$(fingerprint)"; ts="$(date -Is)"
     mkdir -p "${latest}" "${rundir}"
@@ -289,7 +293,7 @@ verb_test() {
     local rc=0 junit out reason="" status
     local rrc="" tjs=0 bad=0 errs=0 skip=0
     local suites_total="" suites_bad=0 counts_json=""
-    local rundir="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/${layer}/andops"
+    local rundir="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/${layer}/andops"
     case "${layer}" in
         unit|systest)
             JOB_OUT=""
@@ -334,7 +338,7 @@ SREOF
             fi
             evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}"
             rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
-            log "test ${layer}：证据已落 dev-notes/test-reports/${BRANCH}/latest/${layer}/${app}"
+            log "test ${layer}：证据已落 dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
             ;;
         e2e)
             local drc=0 step
@@ -346,7 +350,7 @@ SREOF
             done
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
             evidence_emit "e2e" "${status}" "${reason}" "" \
-                "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
+                "${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
             [ "${status}" = "pass" ] || rc=1
             ;;
         *) die "test：未知层 ${layer}（unit|systest|e2e）" ;;

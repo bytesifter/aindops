@@ -61,7 +61,8 @@ bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1
 t "(4) 前置：ns 已被回收" "1" "$(kubectl get ns "${NS_PREFIX_NS}" >/dev/null 2>&1 && echo 0 || echo 1)"
 rc=0; bash "${ENTRY}" test --layer unit --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(4) unit 未 build/up 先行执行 rc=0" "0" "${rc}"
-latest="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/andops"
+FEATDIR="$(printf '%s' "${BRANCH}" | sed 's#^feature/##; s#/#-#g')"
+latest="${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/unit/andops"
 t "(4) summary.json 存在" "1" "$([ -f "${latest}/summary.json" ] && echo 1 || echo 0)"
 t "(4) report.md 存在" "1" "$([ -f "${latest}/report.md" ] && echo 1 || echo 0)"
 if [ -f "${latest}/summary.json" ]; then
@@ -82,7 +83,7 @@ t "(5) recycle 重入 rc=0" "0" "${rc2}"
 # ---- (6) e2e 全动词演练 ----
 rc=0; bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(6) e2e rc=0" "0" "${rc}"
-t "(6) e2e 证据存在" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/e2e/andops/summary.json" ] && echo 1 || echo 0)"
+t "(6) e2e 证据存在" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/andops/summary.json" ] && echo 1 || echo 0)"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d\n' "$pass" "$fail"
