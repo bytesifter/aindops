@@ -116,6 +116,13 @@ verb_build() {
 }
 
 verb_up() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --env) shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            *) die "up：未知参数 $1" ;;
+        esac
+    done
     local ns; ns="$(ns_derive "${BRANCH}")"
     log "up：幂等确保 ns ${ns}（零工作负载）"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
@@ -123,6 +130,13 @@ verb_up() {
 }
 
 verb_smoke() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --env) shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            *) die "smoke：未知参数 $1" ;;
+        esac
+    done
     local ns; ns="$(ns_derive "${BRANCH}")"
     kubectl get ns "${ns}" >/dev/null 2>&1 || die "smoke：ns 不存在（${ns}）"
     log "smoke：ns ${ns} 存活，入口自身正常"
@@ -243,6 +257,7 @@ verb_test() {
             --layer) layer="$2"; shift 2 ;;
             --env) envname="$2"; shift 2 ;;
             --app) app="$2"; shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
             *) die "test：未知参数 $1" ;;
         esac
     done
@@ -293,6 +308,7 @@ verb_recycle() {
         case "$1" in
             --ns) ns="$2"; shift 2 ;;
             --env) shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
             *) die "recycle：未知参数 $1" ;;
         esac
     done
@@ -323,9 +339,9 @@ done
 
 case "${VERB}" in
     build)   verb_build ;;
-    up)      verb_up ;;
+    up)      verb_up "$@" ;;
     check)   verb_check "$@" ;;
-    smoke)   verb_smoke ;;
+    smoke)   verb_smoke "$@" ;;
     test)    verb_test "$@" ;;
     recycle) verb_recycle "$@" ;;
     *)       usage; exit 2 ;;
