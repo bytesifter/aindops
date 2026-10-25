@@ -202,7 +202,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: ${job}
-  labels: {andops-test-layer: "${layer}", andops-ns-owner: "${BRANCH}"}
+  labels: {andops-test-layer: "${layer}", andops-ns-owner: "${ns}"}
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 3600
