@@ -336,11 +336,11 @@ export async function runInit(args: ParsedArgs): Promise<number> {
 
     let registry: installs.Registry | null = null;
     if (!args.noRegister) {
+      // 可写预检在读登记之前：HOME 不可用（含路径含文件组件 ENOTDIR）时先报「不可写」，避免倒挂成误导性读失败诊断
+      await installs.preflightRegistry();
       const read = await installs.readRegistry();
       for (const warning of read.warnings) reporter.warn(warning);
       registry = read.registry;
-      // 预检可写，避免部署完成但登记失败
-      await installs.preflightRegistry();
     }
 
     // 源写入决策在部署之前：需要 seed 而源是 worktree 时直接中止，不产生半状态
@@ -420,11 +420,12 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
         warnings.push("安装登记表损坏，--no-register 按未登记处理");
       }
     } else {
+      // 可写预检在读登记之前（同 init/update --all：先探 HOME 可用性，防倒挂成读失败诊断）
+      if (!args.dryRun) await installs.preflightRegistry();
       const read = await installs.readRegistry();
       warnings.push(...read.warnings);
       registry = read.registry;
       record = await installs.findInstall(registry, targetDir);
-      if (!args.dryRun) await installs.preflightRegistry();
     }
 
     const source = await resolveUpdateSource(args, registry);
@@ -643,8 +644,9 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
       throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
     }
 
-    const read = await installs.readRegistry();
+    // 可写预检在读登记之前：HOME 不可用（含 ENOTDIR）先报「不可写」，此即「部署前失败」的可行动诊断
     if (!args.noRegister && !args.dryRun) await installs.preflightRegistry();
+    const read = await installs.readRegistry();
 
     const records = [...read.registry.installs].sort((a, b) =>
       pathKey(a.path).localeCompare(pathKey(b.path)),

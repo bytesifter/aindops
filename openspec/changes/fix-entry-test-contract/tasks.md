@@ -14,6 +14,7 @@
 - [x] 2.2 `evidence_emit` 参数化 app；unit python Job 扩为多目标 pytest（`skills/_shared/tests` + `skills/and-article-validate/tests`，单 junit，计数逻辑零改动）；`verb_test` 重写为 per-app 循环（unit=[andops cli] / systest=[andops]，`--app` 可选过滤，rundir `runs/<ts>-<fp7>/<layer>/<app>`，any_fail 聚合）；验证：`bash -n` 通过 ✓（目标机 counts 求和归 4.2 全链验证）
 - [x] 2.3 unit node Job（app=cli）：`npm ci` pre-flight（失败写 `runner rc=2`）→ `npm run build` → `node --test --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs`；`verb_test` 接入 rc=2 → `not_executed` + reason 判定（诚实判定五关，rc=1 仍为 fail；not_executed 仅记账不阻断，由 G3 门禁裁决）；验证：`bash -n` 通过 ✓（目标机证据产出归 4.2）
 - [x] 2.4 runner-node 镜像消费闭环核对：`RUNNER_NODE_IMAGE` 由「仅 check 检查」变为被 unit cli Job 实际引用（`job_image_for` L261）；验证：deploy.sh 内 grep `RUNNER_NODE_IMAGE` 命中 Job 镜像引用处 ✓
+- [x] 2.5 CLI 存量缺陷修复（人判扩面，见 design 决策 7）：`cli/src/commands.ts` 三处 preflight/readRegistry 倒挂对调（init / update 单项 / update --all）；验证：本地 build + 目标用例（`ANDOPS_HOME 不可写时在部署前失败`）单跑通过 ✓（目标机全量重跑归 4.2——代码指纹变更后 unit 双 Job 均须重出证据）
 
 ## 3. 契约测试入链（e2e 宿主侧挂载）
 

@@ -32,6 +32,8 @@
 
 6. **skip_specs**：spec 机制已退役（AGENTS.md §六.9），本 change 纯实现修复 + 测试接线，无规格级行为变更。
 
+7. **CLI 存量缺陷修复（qualify 运行时人判扩面）**：CLI 套件首次入链（本 change 的直接效果）即暴露存量缺陷——`cli/test/cli.test.mjs:616` 失败：update 流程 `readRegistry()` 先于 `preflightRegistry()`，HOME 路径含文件组件（ENOTDIR）时读登记先炸「读取安装登记表失败」，写前可写预检的「目录不可写」诊断永远轮不到（部署前拦截的安全性质实际满足，诊断误导）。修复 = `cli/src/commands.ts` 三处同源调用点（init / update 单项 / update --all）对调——preflight（幂等 mkdir + 试写探针）提前无副作用，行为变化仅为「更早失败 + 可行动诊断」。扩面经人拍板（原声明「不改 cli/」）；风险面：三处均为纯顺序对调，update 单项分支 `findInstall` 仍消费 read 结果，语义不变。
+
 ## Risks / Trade-offs
 
 - [集群内 `npm ci` 出网失败] → Job 记 `not_executed` + reason，记账不阻断；出网直连已验证可达（机器面 PROXY_ENABLE=off 依据），master 轮 worktree 内 `npm ci` 亦成功过
