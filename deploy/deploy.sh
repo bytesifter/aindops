@@ -51,6 +51,7 @@ REGISTRY="${REGISTRY:-${HOST}:${REGISTRY_PORT}}"
 def_key() { sed -n '/^machine:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${2}:[[:space:]]*//p" | head -1 | tr -d '\"'; }
 RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:-$(def_key x runner_python_image)}"
 RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:-$(def_key x runner_node_image)}"
+DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:-$(def_key x deploy_key_path)}"
 
 # ---------- ns 派生（§四：ns = <namespace>[-<ns_prefix>]-<分支归一>，DNS-1123；超长截断+哈希）----------
 ns_derive() { # $1=分支
