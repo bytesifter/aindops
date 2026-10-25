@@ -57,5 +57,32 @@
 
 - 核对退出判定：**可复核 CRITICAL 数：0** → 按标准不停，记账继续（WARNING-1、SUGGESTION-1 已入账）。
 - 分层测试证据与本报告随后提交进分支（§三 步骤 11）。
+- 注：§二映射表的 `deploy.sh` 行号为 `00a76f7` 前口径（`feat_dir()` 引入后整体下移 4 行）。
 
-**最后更新**：2026-10-25 ｜ **版本**：1.0
+## 五、验证轮次记录与两项结构修复（终态）
+
+第一轮验证全绿后，G3 预检连续暴露两个**结构性缺陷**，各修复一轮并按契约重跑全部三层（指纹变更 → 原证据作废）：
+
+| 轮次 | HEAD | 结果 | 触发的修复 |
+|------|------|------|-----------|
+| 1 | `1fb4cbb` | 全绿，但证据落点用完整分支名 | **修复 A**：G3 按 `--change` 单参数双读 `openspec/changes/<change>` 与 `test-reports/<feature>`，分支名落点致 change 读空 / 证据读不到 |
+| 2 | `00a76f7` | 全绿，G3 仍判全部 stale | **修复 B**：入口 `fingerprint()`（shell 管道）带尾换行，与门禁 `code_fingerprint`（Python join，无尾换行）字节级分叉——同一棵树两个哈希。考古历史证据（`03824adc` 存 `986d591…`）证实门禁口径为生态标准，修入口对齐 |
+| 3 | `01fb6a9` | 全绿，G3 预检可消费 | —（终态） |
+
+- **修复 A**（`00a76f7`）：`deploy.sh` 新增 `feat_dir()`（剥 `feature/` 前缀），证据落点 4 处归一为 change 名口径；契约测试 2 处同步。
+- **修复 B**（`01fb6a9`）：`fingerprint()` 剥尾换行（`sed -z 's/\n$//'`），字节级对齐门禁 `code_fingerprint`；注释标注对齐契约防回归。
+
+### 终态证据（101，HEAD `01fb6a9`）
+
+| 层 | status | counts | 指纹 |
+|----|--------|--------|------|
+| ensure-ready（check） | rc=0 | — | — |
+| unit | pass | 128/128 | `a45585d` |
+| build / up / smoke | rc=0（零工作负载幂等） | — | — |
+| systest | pass | 套件 16/16 | `a45585d` |
+| e2e | pass（全动词自闭环） | — | `a45585d` |
+
+- 三份 summary `code_fingerprint` = `a45585d` = 本地 HEAD 树指纹（门禁口径实测），绑定成立；runs 留档 6 份（3 份 `b339065` 为二轮作废档案，3 份 `a45585d` 为终态）。
+- **G3 预检**（`worktree_merge_check.py --dir . --change add-deploy-domain`）：task_completeness 19/19 可读；per_layer unit=pass / systest=pass（修复 B 生效，stale 误判消除）；剩余 block 仅计划缺口两项（`测试计划缺失` + `e2e 证据缺失（计划承诺未兑现）`——无计划文本时门禁无法映射 e2e 承诺），**SUGGESTION-1 实证**，admit 前补计划。
+
+**最后更新**：2026-10-25 ｜ **版本**：1.1
