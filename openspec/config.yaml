@@ -18,6 +18,8 @@ context: |
   治理报告落盘 dev-notes/governance/（见 skills/and-env-tidy/references/governance-standards.md §八）
   # 禁止区
   根目录不散落规范文件（AGENTS-*.md 一律在 norms/ 下）
+  # 接口清单
+  andops 零工作负载（无应用入口，deploy/ 空镜像清单）：应用接口清单未声明，接口清单核对（norms/AGENTS-test.md §3.2）记「不适用」
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.

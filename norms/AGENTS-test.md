@@ -100,11 +100,13 @@
 - **`summary.json` 必含字段**：`layer` / `app` / `status` / `code_fingerprint` / `counts`；`status` 非 `pass` 时 [必须] 含 `reason`
 - **`status` 三态**：`pass` / `fail` / `not_executed`；[必须] 由**收集方**判定，被执行的容器只报事实（容器崩溃时无法自证）
 - **计数五桶**：通过 / 失败 / 错误 / 跳过 / 未执行；未采集的计数 [必须] 写 `null`，[禁止] 写 `0`
+- **计数口径**：计数单元 = 被测框架的**原子用例**；无法产出原子计数的套件级执行（如 shell 套件整包执行）按套件计 1 例，且 [必须] 在 `report.md` 标注计数口径
 - **跳过**：[必须] 写理由（真实外部依赖可跳过）；空理由记 `invalid_skips`，该证据判 `fail`
 - **零用例或全部跳过** [必须] 判 `not_executed`（[禁止] 判 `pass`）
 - **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除证据目录自身）；改任一字即失效，证据须重跑
 - **未执行** [禁止] 以「文件缺省」表达；[必须] 产出 `not_executed` 证据并写明原因
 - **用例数变化** [推荐] 在 `report.md` 中列出（相对上一轮），供人判断覆盖是否被稀释
+- **接口清单核对**（系统内测试）：项目 [推荐] 在声明面声明应用接口清单；已声明的，收集方 [必须] 核对「触达 ⊇ 全集」，缺口判 `fail`（fail-closed，与 `./norms/AGENTS-deploy.md` §三镜像清单核对同构），[禁止] 记入 `invalid_skips`（该字段仅承载无理由跳过）；`report.md` [必须] 含核对段（清单数 / 触达数 / 缺口）；未声明的记不适用，不豁免其余义务
 - `report.md` 体例见 `../skills/_shared/templates/test-report.md`
 - 三层执行时机见 §1.2
 
@@ -145,6 +147,7 @@
 | 提交信息 | 提交信息是否语义化、不包含无意义词 | 拒绝提交，要求重写 |
 | 归档一致性（归档前） | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | 阻止归档，提示先更新 context |
 | 归档一致性（归档前） | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | 阻止归档，提示先更新 config.yaml |
+| 场景覆盖（归档前） | openspec 行为契约的场景与具名测试的映射完备（每个场景至少被一个具名测试锁定）且可机械核对；无行为契约的单位记不适用 | 补具名测试，或在测试计划声明豁免并写理由 |
 | 测试运行（实现代码时） | 运行对应任务的测试文件，确认新增测试通过 | 排查并解决失败问题后重试 |
 | 测试运行（归档前） | 运行项目全量测试命令，确认无新增失败 | 无新增失败即通过；既有失败记录不阻断 |
 
@@ -175,9 +178,11 @@
 | Python | 测试用 pytest（跟随 PEP 8 / Google Python Style Guide，https://peps.python.org/pep-0008/），落 `tests/unit/` |
 | Go | [必须] 测试用 Go 原生 `testing` 包（[禁止] 第三方测试框架替代），遵循 Go 官方 + Effective Go（https://go.dev/doc/effective_go） |
 
+**载体语言**：系统内 / 端到端测试的语言由项目**执行载体声明**决定（如共享 runner 镜像栈），与被测应用语言解耦；载体即应用自身运行时（如上表 Spring Test 在应用 JVM 内）则自然一致。[禁止] 以「应用是某语言」回填载体选择——测试侧语言不约束应用技术栈，反之亦然。
+
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
 **最后更新**：2026-10-25
-**版本**：2.2
+**版本**：2.3
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
