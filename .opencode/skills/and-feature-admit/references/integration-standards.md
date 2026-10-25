@@ -119,9 +119,9 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑）；`auto`（缺省）→ 按下条执行。
+[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑——经入口或项目 topology 声明的载体）；`auto`（缺省）→ 按下条执行。
 
-[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：按 `../_shared/references/verification-pipeline.md` 的偏序执行（unit 先在 master worktree 本地跑；环境步再 **ensure-ready**、**供给**——skill 直驱目标机 git：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy`——并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up` / `test --layer`）。三层全跑，产出 `summary.json` 证据。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
+[必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：按 `../_shared/references/verification-pipeline.md` 的偏序执行（skill 先直驱目标机 git 供给 master worktree：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy` → **ensure-ready** → 经入口 `test --layer unit`（先于构建）→ 驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up` / `test --layer systest` / `e2e`）。三层全跑，产出 `summary.json` 证据。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
 
 [必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**入口**（本 skill 驱动），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
@@ -148,6 +148,6 @@
 | unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-21
-**版本**：2.3
+**最后更新**：2026-10-25
+**版本**：2.4
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）

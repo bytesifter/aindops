@@ -11,5 +11,6 @@ ensure-k8s|ensure-runtime|configure-k8s
 ensure-logging|ensure-runtime|configure-logging
 ensure-helm|ensure-runtime|configure-helm
 ensure-buildkit|ensure-runtime|configure-buildkit
+ensure-runner-images|ensure-artifacts ensure-buildkit|prepare-runner-images
 ensure-monitor|ensure-artifacts|configure-monitor
 ensure-kubelet-autostart|ensure-k8s|kubelet-autostart
