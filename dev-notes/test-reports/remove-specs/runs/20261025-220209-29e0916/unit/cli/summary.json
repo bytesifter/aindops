@@ -1,0 +1,15 @@
+{
+  "layer": "unit",
+  "app": "cli",
+  "status": "pass",
+  "code_fingerprint": "29e09164979ffcfb7cbdcf1affebefb122baded5103c7d07378e922c4ff96a31",
+  "timestamp": "2026-10-25T22:03:09+08:00",
+  "counts": {
+    "cases": 100,
+    "passed": 98,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 2,
+    "not_executed": 0
+  }
+}

@@ -24,7 +24,7 @@
 ## 4. 文档与全链验证
 
 - [x] 4.1 `deploy/README.md` 载体段补记：unit 双 runner（python 跑 pytest 双目标 / node 跑 CLI 套件 + npm ci 前置 rc=2 语义）、e2e 末步宿主侧契约校验（GUARD 防递归）；验证：README 表述与 deploy.sh 行为一致 ✓
-- [ ] 4.2 全链验证：经本轮 qualify 目标机链路执行 unit（andops + cli）/ systest / e2e，证据落 `dev-notes/test-reports/<feature>/latest/` 契约布局且 G3 门禁可解析；验证：`worktree_merge_check.py` 对本分支试跑证据解析通过、三份 summary 均为契约路径（运行时验证归 qualify：G3 试跑过后勾选随证据提交）
+- [x] 4.2 全链验证：经本轮 qualify 目标机链路执行 unit（andops + cli）/ systest / e2e，证据落 `dev-notes/test-reports/<feature>/latest/` 契约布局且 G3 门禁可解析；验证：`worktree_merge_check.py` 对本分支试跑证据解析通过、三份 summary 均为契约路径 ✓（2026-10-25 22:04 全链 pass：unit/andops 148/148、unit/cli 100（98+2 skip）、systest 16/16、e2e pass（演练六步 + 宿主侧契约测试），指纹 29e0916=db29f27；实施期三轮运行时修复见 design 决策 7/8——cli preflight 倒挂（人判扩面）、junit 双口径、ENTRY_PATH 绝对化）
 
 ## Workflow follow-up
 

@@ -34,6 +34,8 @@
 
 7. **CLI 存量缺陷修复（qualify 运行时人判扩面）**：CLI 套件首次入链（本 change 的直接效果）即暴露存量缺陷——`cli/test/cli.test.mjs:616` 失败：update 流程 `readRegistry()` 先于 `preflightRegistry()`，HOME 路径含文件组件（ENOTDIR）时读登记先炸「读取安装登记表失败」，写前可写预检的「目录不可写」诊断永远轮不到（部署前拦截的安全性质实际满足，诊断误导）。修复 = `cli/src/commands.ts` 三处同源调用点（init / update 单项 / update --all）对调——preflight（幂等 mkdir + 试写探针）提前无副作用，行为变化仅为「更早失败 + 可行动诊断」。扩面经人拍板（原声明「不改 cli/」）；风险面：三处均为纯顺序对调，update 单项分支 `findInstall` 仍消费 read 结果，语义不变。
 
+8. **运行时修复两则（qualify 全链验证驱动，均入口自身缺陷）**：① junit 求和双口径——实测 node --test junit reporter 产出 `<testsuites>` 直挂 `<testcase>`（无 testsuite 层），原「testsuite 子节点求和」回退根节点属性得 0 用例；evidence_emit 与 verb_test 判定改双口径（testsuite 存在走 pytest 属性求和，缺失退 testcase 子元素 failure/error/skipped 计数）。② ENTRY_PATH 绝对化——以相对路径调用入口时，加载段 `cd REPO_ROOT` 使 e2e 演练子调用 `bash ${ENTRY_PATH}`（相对名）在仓库根找不到脚本（rc=127）；脚本自身绝对化 ENTRY_PATH，调用方式不再敏感。两则均已随全链重跑出证（见 tasks 4.2）。
+
 ## Risks / Trade-offs
 
 - [集群内 `npm ci` 出网失败] → Job 记 `not_executed` + reason，记账不阻断；出网直连已验证可达（机器面 PROXY_ENABLE=off 依据），master 轮 worktree 内 `npm ci` 亦成功过
