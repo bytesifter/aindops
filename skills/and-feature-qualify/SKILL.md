@@ -53,7 +53,7 @@ metadata:
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
 - **[条件性义务]** **change↔代码一致性核对**（见 standards §三）：入参 = 前置门禁**口径**的 change 列表（本步**重取**，不复用前置门禁时刻快照；宿主逐个喂入，不交互选择）；按 finding 的**证据强度**判定——仅**带 `<file>:<lines>` 证据的 CRITICAL** 停下，其余 finding 记账继续；列表为空 → 判「不适用（无关联 change）」并继续；核对报告落 `dev-notes/test-reports/<feature>/`，[禁止] 作为 `and-feature-admit` 门禁输入。
 - **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add <迭代分支 worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层证据记 `not_executed`，不阻断闭环）。
-- **[义务]** 按 `layers` 分层测试：执行顺序与前置闭包按 `../_shared/references/verification-pipeline.md`；unit 在当前 worktree 本地先跑（不等待目标机，失败即停），系统内 / 端到端经**入口动词 `test --layer`** 执行，不在 skill 内自跑环境测试；证据落 `dev-notes/test-reports/<feature>/latest/<层>/`（`summary.json` + `report.md`）。
+- **[义务]** 按 `layers` 分层测试：执行顺序与前置闭包按 `../_shared/references/verification-pipeline.md`；三个测试步（unit / systest / e2e）一律经**入口动词 `test --layer`** 执行（unit 先于构建，失败即停；不在 skill 内自跑任何层）；证据落 `dev-notes/test-reports/<feature>/latest/<层>/`（`summary.json` + `report.md`）。
 - **[义务]** 验证产物随分支提交。
 - **[义务]** 推送分支。
 

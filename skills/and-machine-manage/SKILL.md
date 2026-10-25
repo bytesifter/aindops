@@ -82,7 +82,7 @@ metadata:
 | `scripts/lib/netprep.lib.sh` / `ssh.sh` / `teardown.lib.sh` | DNS 自愈 / ssh 原语 / teardown 原语 |
 | `scripts/observe/observe.sh` | **观测**（只读：关系图 → 域/owner/机制） |
 | `scripts/act/act.sh` | **执行**（机制闭集 + 护栏 + 留痕） |
-| `scripts/checks/check.sh` | **只读**就绪判定（主机层 / 运行时层 / 集群层 / 监控层 / **人面向面**：`registry-ui` 功能性判定） |
+| `scripts/checks/check.sh` | **只读**就绪判定（主机层 / 运行时层 / 集群层 / 监控层 / **人面向面**：`registry-ui` 功能性判定 / **测试 runner 镜像**可达） |
 | `scripts/provision/provision.sh` + `capabilities.tsv` + `prepare-*` / `configure-*` | 供给 / 修复：能力单元与 payload（含 `configure-logging`、人面向面 `configure-registry-ui`） |
 | `tests/` | 地板 / 观测只读 / 供给 DAG / **四闭合守卫**（`registry-ui-surface`）/ **契约守卫**（`prepare-configure-contract`）测试；路径一律**由自身位置推导**（由 `_shared/tests/check_skill_self_ref.py` 守护，见 `references/machine-standards.md` §四.9） |
 

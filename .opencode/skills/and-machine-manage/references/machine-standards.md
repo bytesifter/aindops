@@ -171,6 +171,15 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - 构建级面板 [必须] 由**供给生成**（配置即代码；固定 `uid` / `title` 幂等覆盖）；duration 面板经 classic buckets 表达式可绘（`histogram_quantile` / `_sum` ÷ `_count`），[禁止] 留空 panel。
 - 端点消费者仅本机 Prometheus；[禁止] 监听公网。
 
+### 4.14 共享测试 runner 镜像供给（测试基础设施平台件）
+
+[必须] 供给含**共享测试 runner 镜像**能力单元（`ensure-runner-images`，pre = `ensure-artifacts` + `ensure-buildkit`）：以 buildkit 构建基座（python / node 栈）+ 测试工具链（pytest / vitest / bash / ssh / git）的 runner 镜像，推送本地 registry，供各项目测试 Job 作执行载体（挂载 worktree、零镜像构建的测试路径）。
+
+- [必须] 镜像引用（基座 / 本地名）来自 `agents-defaults.yaml` machine 段（`runner_*` 四键，由调用方注入）；本地名 = `<REGISTRY>/<规范路径>`，tag 不可变（`norms/AGENTS-deploy.md` §十）。
+- [必须] 构建期包依赖走**加速镜像源**（apt / pip / npm 镜像 ARG 内置于 payload，见 `norms/AGENTS-deploy.md` §十）。
+- [禁止] 将 runner 镜像定性为**应用制品**：应用 [禁止] 以其为构建基础镜像、[禁止] 进任何项目镜像清单；其回收不在 ns 启发式应用镜像删除口径（带 tag 镜像机器域本就不回收，随机器生命周期存续）。
+- [必须] 就绪判定含「测试runner镜像」项（本地 registry 目录可达性）；缺失时非零并给出可操作原因（指向 `ensure-runner-images`）。
+
 ## 五、不变量地板（确定性，写死 + 可校验）
 
 | 护栏 | 内容 | 守护不变量 |

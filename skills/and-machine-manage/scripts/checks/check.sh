@@ -88,6 +88,25 @@ elif curl -fsS -m 3 -o /dev/null "http://127.0.0.1:${ui_port}/" 2>/dev/null; the
 else
     p "registry-ui" FAIL "不可达（:${ui_port}）"
 fi
+# ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品，machine-standards §4.14）----
+# 判定 = 本地 registry 目录含 runner 仓库（键缺失/registry 不可达分别显式报告，不静默）。
+if [ -z "${RUNNER_PYTHON_IMAGE:-}" ] || [ -z "${RUNNER_NODE_IMAGE:-}" ]; then
+    p "测试runner镜像" FAIL "缺 RUNNER_PYTHON_IMAGE / RUNNER_NODE_IMAGE（norms/agents-defaults.yaml 的 machine 段，由调用方注入）"
+elif ! curl -fsS -m 3 "http://127.0.0.1:5000/v2/" >/dev/null 2>&1; then
+    p "测试runner镜像" SKIP "registry 未就绪（载体不可达）"
+else
+    _rmiss=""
+    for _r in "${RUNNER_PYTHON_IMAGE}" "${RUNNER_NODE_IMAGE}"; do
+        _repo="${_r%%:*}"; _tag="${_r##*:}"
+        curl -fsS -m 5 "http://127.0.0.1:5000/v2/${_repo}/tags/list" 2>/dev/null | grep -q "\"${_tag}\"" \
+            || _rmiss="${_rmiss} ${_repo}:${_tag}"
+    done
+    if [ -z "${_rmiss}" ]; then
+        p "测试runner镜像" PASS "本地库含 ${RUNNER_PYTHON_IMAGE} / ${RUNNER_NODE_IMAGE}（tag 级）"
+    else
+        p "测试runner镜像" FAIL "本地库缺:${_rmiss}（经 provision 的 ensure-runner-images 供给）"
+    fi
+fi
 if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
     ready="$(kubectl get nodes --no-headers 2>/dev/null | grep -c Ready || true)"
     notready="$(kubectl get nodes --no-headers 2>/dev/null | grep -cv Ready || true)"
