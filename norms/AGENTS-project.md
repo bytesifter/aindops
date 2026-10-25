@@ -220,7 +220,7 @@ LLM 进入多项目仓库根目录后：
 
 ### 6.1 TDD 原则
 
-TDD 原则（测试先于实现、测试落位、三类任务归类）见 `./norms/AGENTS-test.md` §四.1。
+TDD 原则（测试先于实现、测试落位、三类任务归类）见 `./norms/AGENTS-openspec.md` §二。
 
 ### 6.2 质量门禁（AI Quality Gate）
 

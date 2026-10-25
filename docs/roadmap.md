@@ -107,7 +107,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **项目就绪与配置自理**：`and-env-ready`（五面**只读**诊断 + 配置修复 + 整备）。
 - **机器域**：`and-machine-manage`（供给 / 修复 / 观测 / 执行；**仅 andops**）。
 - **审计 / 校验族（5）**：`and-norm-audit` / `and-implementation-audit` / `and-design-audit` / `and-upstream-audit` / `and-article-validate`（只读报告，不自动修）。
-- **自举安装器**：`@andops/cli`（`and init` / `and update`）→ 部署到项目 `.opencode/`（行为契约见 `openspec/specs/andops-cli`）。
+- **自举安装器**：`@andops/cli`（`and init` / `and update`）→ 部署到项目 `.opencode/`（行为契约见 `cli/README.md`）。
 - **环境生命周期（派生 ns 回收 + 无主残留）**：`and-feature-admit` 合并时主回收 + `and-env-tidy` 审计兜底 + **集群侧残留对账**（`and-env-tidy` 只读识别 → `and-feature-discard` 受控回收）。
 
 **半建**

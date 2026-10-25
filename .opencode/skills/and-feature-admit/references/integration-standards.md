@@ -12,7 +12,7 @@
 - 执行入口：**master worktree**（非 master 会话拒绝）
 - 操作对象：feature 分支（合并）、master（收口提交）、change（归档）、目标机三派生对象（合并后回收）
 - 加载条件：执行 `and-feature-admit` 时加载
-- 边界：本文件只收集成收口约定；`openspec/specs/and-feature-admit` 仅保留采用声明与指针
+- 边界：本文件只收集成收口约定
 
 ## 二、执行入口与操作对象
 
@@ -20,7 +20,7 @@
 
 ## 三、合并门禁判据（G1-G3，档位分治）
 
-[必须] feature→master 合并前执行合并门禁判定，按 **change 是否含「代码实现」任务**分档（三类任务归类见 `./norms/AGENTS-test.md` §四.1），档位由 `_shared/worktree_merge_check.py` 确定性输出：
+[必须] feature→master 合并前执行合并门禁判定，按 **change 是否含「代码实现」任务**分档（三类任务归类见 `./norms/AGENTS-openspec.md` §二），档位由 `_shared/worktree_merge_check.py` 确定性输出：
 
 - **档位 1（基础质量）**：无代码实现任务。判据：**change 任务完整性（`task_completeness`，只报数、交人判，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致。
 - **档位 2（+ 测试完整性）**：含代码实现任务。档位 1 判据 + **G3 测试完整性**。

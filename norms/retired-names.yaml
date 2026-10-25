@@ -4,7 +4,7 @@
 # 规则：
 #   - `retired`：旧名 → 现行名；`since` 记录改名生效日期。
 #   - `allow`：有意保留旧名的文件与原因（历史教训 / 退役示例 / 台账自身）。
-#   - 扫描范围：AGENTS.md / README.md / norms/ / docs/ / skills/ / openspec/specs/ / cli/README.md；
+#   - 扫描范围：AGENTS.md / README.md / norms/ / docs/ / skills/ / cli/README.md；
 #     排除 openspec/changes/**、dev-notes/**、articles/** 与 .opencode 镜像。
 #   - 匹配使用「前后非 [a-z0-9-]」边界，避免 `and-machine` 误命中 `and-machine-manage`。
 
@@ -82,8 +82,6 @@ retired:
     since: 2026-10-24
 
 allow:
-  - path: openspec/specs/andops-cli/spec.md
-    reason: 退役 skill 的清理示例（and-worktree-*）；CLI 反向清理行为需要保留这些名字
   - path: skills/and-machine-manage/references/machine-standards.md
     reason: 改名教训（and-machine → and-machine-manage）；作为反例保留
   - path: skills/_shared/tests/check_skill_self_ref.py

@@ -1,6 +1,6 @@
 # and-design-audit 判定权威源
 
-权威源：本 skill 的初始规格（openspec change `add-audit-design-system`）与现行 `openspec/specs/and-design-audit/`：
+权威源：本 skill 的初始规格（openspec change `add-audit-design-system`）与本项目采用声明（根 `AGENTS.md` 路由表）：
 - 规范引导发现：项目级入口定位规范体系
 - 自动抽取文档模型：门禁即抽取，冲突/空缺即中断、只报事实
 - 三关校验：位置/结构/内容对照抽取模型
