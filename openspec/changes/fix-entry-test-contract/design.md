@@ -37,7 +37,7 @@
 ## Risks / Trade-offs
 
 - [集群内 `npm ci` 出网失败] → Job 记 `not_executed` + reason，记账不阻断；出网直连已验证可达（机器面 PROXY_ENABLE=off 依据），master 轮 worktree 内 `npm ci` 亦成功过
-- [node junit reporter 输出格式与求和逻辑不兼容] → reporter 产出标准 `<testsuites>/<testsuite>` 结构，`evidence_emit` 按 testsuite 子节点求和已兼容；首轮全链验证即真值校验
+- [node junit reporter 输出格式与求和逻辑不兼容] → **已证实并修复**：实测 reporter 产出 `<testsuites>` 下直挂 `<testcase>`（无 `<testsuite>` 层），原「testsuite 子节点求和」回退根节点属性得 0——evidence_emit 与 verb_test 判定已改为双口径（testsuite 存在走 pytest 属性求和；缺失退 testcase 子元素 failure/error/skipped 计数），随首轮全链验证修复（design 决策 2 风险的真值校验闭环）
 - [契约测试与被测链路的 ns / 集群干扰] → 契约测试用 `contract-<ts>` 独立分支名派生独立 ns，trap cleanup 回收（含证据沙箱 rm + case 守卫）；经 e2e 末步**串行**执行，无并发窗口
 - [unit 时长增加（cli Job npm ci + build 数分钟）] → Job 并行提交无依赖；e2e 演练 recycle 不触及 unit 证据；可接受
 - [删 (4) 后「unit 自举」无独立契约断言] → 由真实 unit 层每轮覆盖（pipeline 偏序 unit 最先），记账于设计即闭

@@ -25,7 +25,7 @@
 
 ## Impact
 
-- **代码**：`deploy/deploy.sh`（M：evidence_emit 路径特判 + job_run/evidence_emit 参数化 + 容器脚本常量与助手 + verb_test per-app 循环（rc=2 判定）+ e2e 末步宿主侧契约调用）；`deploy/tests/entry-contract.test.sh`（M：删 (4)、(6) 断言归位 + GUARD、cleanup 证据沙箱、头部场景注释同步）；`deploy/README.md`（M：载体段三条）；`cli/src/commands.ts`（M：三处 preflight/readRegistry 倒挂对调，人判扩面）
+- **代码**：`deploy/deploy.sh`（M：evidence_emit 路径特判 + job_run/evidence_emit 参数化 + 容器脚本常量与助手 + verb_test per-app 循环（rc=2 判定）+ e2e 末步宿主侧契约调用 + junit 求和双口径兼容（node reporter 无 testsuite 层，qualify 运行时修复））；`deploy/tests/entry-contract.test.sh`（M：删 (4)、(6) 断言归位 + GUARD、cleanup 证据沙箱、头部场景注释同步）；`deploy/README.md`（M：载体段三条）；`cli/src/commands.ts`（M：三处 preflight/readRegistry 倒挂对调，人判扩面）
 - **证据布局（消费方契约内变化）**：unit 由单 app 变双 app（`latest/unit/andops/` + `latest/unit/cli/`）、e2e 去 app 段——G3 门禁（`worktree_merge_check.py`）与 qualify/admit 消费方按 `AGENTS-test.md` §3.2 契约本就如此解析，无需改动
 - **不改**：norms/、skills/、config.yaml；package.json；G3 门禁脚本（cli/ 原声明不改，qualify 运行时人判扩面修复存量缺陷——见 What Changes 第 5 条与 design 决策 7）
 - **流程**：档位 2（任务行含实现）→ 需测试计划与分层证据；并入本分支（feature/remove-specs）本轮 qualify 的计划 v1.1 与全链验证，不单独立轮

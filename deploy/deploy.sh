@@ -100,12 +100,18 @@ extra_dir = argv[10] if len(argv) > 10 else ""
 counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
 src = pathlib.Path(junit) if junit and pathlib.Path(junit).exists() else None
 if src:
-    # pytest 的聚合属性在 <testsuite> 子节点上（<testsuites> 根节点不带属性），[必须] 逐子节点求和
     root = ET.parse(src).getroot()
-    ss = root.findall(".//testsuite") or [root]
-    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
-    counts = {"cases": g("tests"), "passed": g("tests") - g("failures") - g("errors") - g("skipped"),
-              "failed": g("failures"), "errors": g("errors"), "skipped": g("skipped"), "not_executed": 0}
+    ss = root.findall(".//testsuite")
+    if ss:
+        # pytest 的聚合属性在 <testsuite> 子节点上（<testsuites> 根节点不带属性），[必须] 逐子节点求和
+        g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+        t, f, e, s = g("tests"), g("failures"), g("errors"), g("skipped")
+    else:
+        # node --test junit reporter 无 testsuite 层（testcase 直挂 <testsuites> 根），失败/跳过以子元素表达
+        t = len(root.findall(".//testcase")); f = len(root.findall(".//testcase/failure"))
+        e = len(root.findall(".//testcase/error")); s = len(root.findall(".//testcase/skipped"))
+    counts = {"cases": t, "passed": t - f - e - s,
+              "failed": f, "errors": e, "skipped": s, "not_executed": 0}
 if counts_json:  # 层适配计数（如 systest 单位=套件），权威于 junit 推导
     counts = json.loads(counts_json)
 summary = {"layer": layer, "app": app, "status": status, "code_fingerprint": fp, "timestamp": ts,
@@ -362,9 +368,15 @@ verb_test() {
                     eval "$(python3 - "${out}" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
 import sys, xml.etree.ElementTree as ET
 r = ET.parse(sys.argv[1]).getroot()
-ss = r.findall(".//testsuite") or [r]
-g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
-print(f"tjs={g('tests')} bad={g('failures')} errs={g('errors')} skip={g('skipped')}")
+ss = r.findall(".//testsuite")
+if ss:
+    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+    tjs, bad, errs, skip = g("tests"), g("failures"), g("errors"), g("skipped")
+else:
+    # node --test junit reporter 无 testsuite 层（testcase 直挂根），失败/跳过以子元素表达
+    tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
+    errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
+print(f"tjs={tjs} bad={bad} errs={errs} skip={skip}")
 PYEOF
 )"
                     if [ "${layer}" = "systest" ] && [ -f "${JOB_OUT}/suites.rc" ]; then
