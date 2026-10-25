@@ -35,6 +35,10 @@ e2e 明细：部署域全动词演练六步（build → up → check → smoke �
 ## 产物提交与推送
 
 - 证据随分支提交（本文件 + latest/ + runs/ + 测试计划 v1.1 + 一致性核对报告 + 产物回写）
-- G3 试跑：`worktree_merge_check.py` 三 change 逐个（见提交后追加行）
+- G3 试跑：`worktree_merge_check.py` 三 change 逐个——**converge-openspec-workbench-norms tier 1 allowed**（纯规范文档类，无证据要求）；**remove-specs（feature 目录名口径）第二轮全链后复跑 allowed=true**（tier 2，per_layer unit/systest/e2e 全 pass）；fix-entry-test-contract 与 remove-specs 共用 feature 目录，admit 时随 `--change remove-specs` 判定
 
-**最后更新**：2026-10-25 ｜ **版本**：1.0
+### 证据重出叙事（stale 消解，2026-10-25 22:10）
+
+4.2 勾选随产物提交（db2de29）使代码指纹漂移 → G3 首跑 stale（四层「证据已过期」）→ 以 db2de29 为 HEAD 重出全链四份证据（新指纹 52cd2bc = db2de29 终态）→ 重出提交 c43f06d 仅含 `dev-notes/test-reports/`（剔除面，指纹不变）→ **G3 复跑 allowed=true**：unit/andops 148/148、unit/cli 100（98+2 skip）、systest 16/16、e2e pass（演练六步 + 宿主侧契约测试），与首跑结论逐项一致。
+
+**最后更新**：2026-10-25 ｜ **版本**：1.1
