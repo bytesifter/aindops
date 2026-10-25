@@ -75,37 +75,50 @@ fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身）
     git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sha256sum | cut -d' ' -f1
 }
 
-evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录
+evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空)
     local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5" app="andops"
+    local counts_json="${6:-}" extra_dir="${7:-}"
     local latest="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/${layer}/${app}"
     local fp ts
     fp="$(fingerprint)"; ts="$(date -Is)"
     mkdir -p "${latest}" "${rundir}"
-    python3 - "${latest}" "${rundir}" "${layer}" "${app}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" <<'PYEOF'
-import json, sys, xml.etree.ElementTree as ET, pathlib, re
-latest, rundir, layer, app, status, reason, fp, ts, junit = sys.argv[1:10]
+    python3 - "${latest}" "${rundir}" "${layer}" "${app}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" <<'PYEOF'
+import json, sys, xml.etree.ElementTree as ET, pathlib, re, shutil
+argv = sys.argv[1:]
+latest, rundir, layer, app, status, reason, fp, ts, junit = argv[:9]
+counts_json = argv[9] if len(argv) > 9 else ""
+extra_dir = argv[10] if len(argv) > 10 else ""
 counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
 src = pathlib.Path(junit) if junit and pathlib.Path(junit).exists() else None
 if src:
+    # pytest 的聚合属性在 <testsuite> 子节点上（<testsuites> 根节点不带属性），[必须] 逐子节点求和
     root = ET.parse(src).getroot()
-    s = root.get("tests", root.get("testsuite", 0)) or 0
-    g = lambda k: int(float(root.get(k) or 0))
+    ss = root.findall(".//testsuite") or [root]
+    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
     counts = {"cases": g("tests"), "passed": g("tests") - g("failures") - g("errors") - g("skipped"),
               "failed": g("failures"), "errors": g("errors"), "skipped": g("skipped"), "not_executed": 0}
+if counts_json:  # 层适配计数（如 systest 单位=套件），权威于 junit 推导
+    counts = json.loads(counts_json)
 summary = {"layer": layer, "app": app, "status": status, "code_fingerprint": fp, "timestamp": ts,
            "counts": counts, **({"reason": reason} if status != "pass" and reason else {})}
 path = pathlib.Path(latest) / "summary.json"
 path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 c = summary["counts"]
+note = "- 计数单位：测试套件（systest，源自 suites.rc）" if layer == "systest" and counts_json else ""
 lines = [f"# {layer} 层测试报告 —— {app}", "",
          f"- status: **{status}**" + (f"（{reason}）" if status != "pass" and reason else ""),
          f"- code_fingerprint: `{fp}`", f"- 时间: {ts}", "",
          "| 用例 | 通过 | 失败 | 错误 | 跳过 |", "|---|---|---|---|---|",
-         f"| {c['cases']} | {c['passed']} | {c['failed']} | {c['errors']} | {c['skipped']} |", ""]
+         f"| {c['cases']} | {c['passed']} | {c['failed']} | {c['errors']} | {c['skipped']} |"] + \
+        ([note] if note else []) + [""]
 (pathlib.Path(latest) / "report.md").write_text("\n".join(lines), encoding="utf-8")
-import shutil
 if src: shutil.copy(src, pathlib.Path(rundir) / src.name)
 shutil.copy(path, pathlib.Path(rundir) / "summary.json")
+if extra_dir:
+    ed = pathlib.Path(extra_dir)
+    for name in ("suites.log", "suites.rc", "rc.txt"):
+        if (ed / name).exists():
+            shutil.copy(ed / name, pathlib.Path(rundir) / name)
 PYEOF
 }
 
@@ -173,20 +186,23 @@ verb_check() {
     [ "${overall}" = "pass" ]
 }
 
-compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行）：机器面 + defaults 平面键
+compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行）：机器面 + defaults 平面键（机器面为权威，重复键只保留前者）
     set +u
-    local k v
+    local k v out="" K
     while IFS='=' read -r k v; do
         case "${k}" in ''|\#*|*[!A-Za-z0-9_]*) continue ;; esac
-        printf -- '- {name: %s, value: "%s"}\n' "${k}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')"
+        out+="$(printf -- '- {name: %s, value: "%s"}\n' "${k}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')")"
     done < "${MACHINE_ENV}"
     for k in ssh_user arch registry_port registry_ui_port cache_dir registry_data_dir local_path_dir \
              andops_home storage_class containerd_endpoint buildkitd_addr deploy_key_path \
              dns_servers netprep_dns_fallback netprep_probe_domain monitor \
              runner_python_image runner_node_image; do
+        K="$(printf '%s' "${k}" | tr '[:lower:]' '[:upper:]')"
+        case "${out}" in *"{name: ${K},"*) continue ;; esac   # 已由机器声明面注入，[禁止] 重复（apply 会报 hides previous）
         v="$(def_key x "${k}")"
-        [ -n "${v}" ] && printf -- '- {name: %s, value: "%s"}\n' "$(printf '%s' "${k}" | tr '[:lower:]' '[:upper:]')" "${v}"
+        [ -n "${v}" ] && out+="$(printf -- '- {name: %s, value: "%s"}\n' "${K}" "$(printf '%s' "${v%%$'\r'}" | sed 's/"/\\"/g')")"
     done
+    printf '%s' "${out}"
     set -u
 }
 
@@ -221,9 +237,12 @@ spec:
           rc=0
           python3 -m pytest skills/_shared/tests -q --junitxml=/out/junit.xml || rc=1
           if [ "${layer}" = "systest" ]; then
+            : > /out/suites.rc
             for t in skills/*/tests/*.test.sh; do
               echo "=== suite: \${t}" >> /out/suites.log
-              bash "\${t}" >> /out/suites.log 2>&1 || rc=1
+              bash "\${t}" >> /out/suites.log 2>&1; r=\$?
+              echo "suite \${t} rc=\${r}" >> /out/suites.rc
+              [ "\${r}" -eq 0 ] || rc=1
             done
           fi
           echo "runner rc=\${rc}" > /out/rc.txt
@@ -265,23 +284,52 @@ verb_test() {
     [ -n "${layer}" ] || die "test：缺 --layer"
     [ -n "${BRANCH}" ] || die "test：缺 --branch"
     local rc=0 junit out reason="" status
+    local rrc="" tjs=0 bad=0 errs=0 skip=0
+    local suites_total="" suites_bad=0 counts_json=""
     local rundir="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/${layer}/andops"
     case "${layer}" in
         unit|systest)
             JOB_OUT=""
             job_run "andops-${layer}-$(date +%s)" "${layer}" "$(compose_machine_env)" || rc=1
             out="${JOB_OUT}/junit.xml"
-            if [ -s "${out}" ]; then
-                bad="$(python3 -c "import xml.etree.ElementTree as ET;r=ET.parse('${out}').getroot();print(int(float(r.get('failures') or 0))+int(float(r.get('errors') or 0)))" 2>/dev/null || echo 1)"
-                if [ "${rc}" -eq 0 ] && [ "${bad}" = "0" ]; then
-                    status="pass"
-                else
-                    status="fail"; reason="存在失败 / 错误用例或套件 rc!=0（bad=${bad} rc=${rc}）"
-                fi
+            # 诚实判定四关：runner rc（rc.txt）→ junit 存在 → 用例数>0 → 失败/错误/失败套件（<testsuite> 子节点求和，根节点无属性）
+            [ -f "${JOB_OUT}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${JOB_OUT}/rc.txt" | head -1)"
+            if [ -z "${rrc}" ]; then
+                status="fail"; reason="runner rc 缺失（rc.txt 未产出，Job 未跑完命令）"
+            elif [ ! -s "${out}" ]; then
+                status="fail"; reason="junit 缺失（runner rc=${rrc}）"
             else
-                status="fail"; reason="Job 失败且 junit 缺失（${JOB_OUT:-未知}）"
+                eval "$(python3 - "${out}" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+ss = r.findall(".//testsuite") or [r]
+g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+print(f"tjs={g('tests')} bad={g('failures')} errs={g('errors')} skip={g('skipped')}")
+PYEOF
+)"
+                if [ "${layer}" = "systest" ] && [ -f "${JOB_OUT}/suites.rc" ]; then
+                    read -r suites_total suites_bad <<SREOF
+$(awk '{n++} $NF != "rc=0" {b++} END {print n+0, b+0}' "${JOB_OUT}/suites.rc")
+SREOF
+                fi
+                if [ "${rc}" -ne 0 ] || [ "${rrc}" != "0" ]; then
+                    status="fail"; reason="runner rc=${rrc}（Job 或容器内命令失败）"
+                elif [ "${tjs}" -eq 0 ]; then
+                    status="fail"; reason="junit 用例数为 0（收集失败不得判 pass）"
+                elif [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
+                    status="fail"; reason="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"
+                elif [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
+                    status="fail"; reason="存在失败/错误用例（failures=${bad} errors=${errs}）"
+                elif [ "${layer}" = "systest" ] && [ "${suites_bad}" -gt 0 ]; then
+                    status="fail"; reason="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"
+                else
+                    status="pass"
+                fi
             fi
-            evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}"
+            if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
+                counts_json="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
+            fi
+            evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}"
             rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
             log "test ${layer}：证据已落 dev-notes/test-reports/${BRANCH}/latest/${layer}/${app}"
             ;;
