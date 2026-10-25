@@ -13,7 +13,7 @@
 set -uo pipefail
 
 # ---------- 定位 ----------
-ENTRY_PATH="${BASH_SOURCE[0]}"
+ENTRY_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"   # 绝对化：e2e 演练子调用发生在 cd REPO_ROOT 之后，相对路径必炸
 DEPLOY_DIR="$(cd "$(dirname "${ENTRY_PATH}")" && pwd)"
 REPO_ROOT="$(cd "${DEPLOY_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
