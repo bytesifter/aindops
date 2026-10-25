@@ -93,6 +93,12 @@ case "$(cat "${sh}")" in
         t "包管理走加速镜像源" "1" "1" ;;
     *) t "包管理走加速镜像源" "1" "0" ;;
 esac
+case "$(cat "${sh}")" in
+    *'--build-arg BASE="${base_local}"'*)
+        t "构建 FROM 经本地 registry 基座（不直连公网）" "1" "1" ;;
+    *) t "构建 FROM 经本地 registry 基座（不直连公网）" "1" "0" ;;
+esac
+t "构建不直用公网 base 引用" "0" "$(grep -c -- '--build-arg BASE="\${base}"' "${sh}" || true)"
 
 # ---- (f) defaults machine 段登记 ----
 for k in runner_python_base runner_node_base runner_python_image runner_node_image; do

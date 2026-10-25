@@ -95,13 +95,14 @@ if [ -z "${RUNNER_PYTHON_IMAGE:-}" ] || [ -z "${RUNNER_NODE_IMAGE:-}" ]; then
 elif ! curl -fsS -m 3 "http://127.0.0.1:5000/v2/" >/dev/null 2>&1; then
     p "测试runner镜像" SKIP "registry 未就绪（载体不可达）"
 else
-    _rcat="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/_catalog" 2>/dev/null)"
     _rmiss=""
-    for _r in "${RUNNER_PYTHON_IMAGE%%:*}" "${RUNNER_NODE_IMAGE%%:*}"; do
-        printf '%s' "${_rcat}" | grep -q "\"${_r}\"" || _rmiss="${_rmiss} ${_r}"
+    for _r in "${RUNNER_PYTHON_IMAGE}" "${RUNNER_NODE_IMAGE}"; do
+        _repo="${_r%%:*}"; _tag="${_r##*:}"
+        curl -fsS -m 5 "http://127.0.0.1:5000/v2/${_repo}/tags/list" 2>/dev/null | grep -q "\"${_tag}\"" \
+            || _rmiss="${_rmiss} ${_repo}:${_tag}"
     done
     if [ -z "${_rmiss}" ]; then
-        p "测试runner镜像" PASS "本地库含 ${RUNNER_PYTHON_IMAGE%%:*} / ${RUNNER_NODE_IMAGE%%:*}"
+        p "测试runner镜像" PASS "本地库含 ${RUNNER_PYTHON_IMAGE} / ${RUNNER_NODE_IMAGE}（tag 级）"
     else
         p "测试runner镜像" FAIL "本地库缺:${_rmiss}（经 provision 的 ensure-runner-images 供给）"
     fi

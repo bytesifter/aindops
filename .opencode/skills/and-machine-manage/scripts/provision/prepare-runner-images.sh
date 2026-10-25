@@ -36,13 +36,27 @@ build_runner() { # $1=base 引用  $2=本地引用(repo:tag)  $3=Dockerfile 文�
         log "[prepare-runner-images] 已就绪（${local_ref}），跳过"
         return 0
     fi
-    log "[prepare-runner-images] 基座拉取：${base}"
-    nerdctl pull "${base}" || die "基座拉取失败：${base}"
+    # 基座先行转存本地 registry，构建只认本地源：buildkitd 解析 FROM 既不走 containerd
+    # 镜像源也不读 certs.d（configure-buildkit.sh 仅对 <REGISTRY> 开 http=true），
+    # 裸 docker.io 引用会直连公网解析失败（spec 场景「预热 SHALL NOT 访问公网镜像源」）。
+    local base_local
+    case "${base}" in
+        */*) base_local="${REGISTRY}/${base}" ;;
+        *)   base_local="${REGISTRY}/library/${base}" ;;
+    esac
+    if ! nerdctl image inspect "${base_local}" >/dev/null 2>&1; then
+        if ! nerdctl image inspect "${base}" >/dev/null 2>&1; then
+            log "[prepare-runner-images] 基座拉取：${base}"
+            nerdctl pull "${base}" || die "基座拉取失败：${base}"
+        fi
+        nerdctl tag "${base}" "${base_local}" || die "基座转存失败：${base_local}"
+        nerdctl push "${base_local}" || die "基座推送失败：${base_local}"
+    fi
     tmpd="$(mktemp -d)"
     printf '%s\n' "${df}" > "${tmpd}/Dockerfile"
     mkdir -p "${tmpd}/ctx"
-    log "[prepare-runner-images] 构建：${local_ref}"
-    nerdctl build --build-arg BASE="${base}" -f "${tmpd}/Dockerfile" -t "${local_ref}" "${tmpd}/ctx" \
+    log "[prepare-runner-images] 构建：${local_ref}（FROM ${base_local}）"
+    nerdctl build --build-arg BASE="${base_local}" -f "${tmpd}/Dockerfile" -t "${local_ref}" "${tmpd}/ctx" \
         || die "runner 镜像构建失败：${local_ref}"
     nerdctl push "${local_ref}" || die "runner 镜像推送失败：${local_ref}"
     rm -rf "${tmpd}"
