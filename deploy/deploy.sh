@@ -13,7 +13,7 @@
 set -uo pipefail
 
 # ---------- 定位 ----------
-ENTRY_PATH="${BASH_SOURCE[0]}"
+ENTRY_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"   # 绝对化：e2e 演练子调用发生在 cd REPO_ROOT 之后，相对路径必炸
 DEPLOY_DIR="$(cd "$(dirname "${ENTRY_PATH}")" && pwd)"
 REPO_ROOT="$(cd "${DEPLOY_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
@@ -79,10 +79,15 @@ fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身；字
     git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
 }
 
-evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空)
-    local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5" app="andops"
-    local counts_json="${6:-}" extra_dir="${7:-}"
-    local latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
+evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=app(可空,默认andops)
+    local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5"
+    local counts_json="${6:-}" extra_dir="${7:-}" app="${8:-andops}"
+    local latest
+    if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，latest/e2e/ 无 app 段（与 G3 门禁解析口径一致）
+        latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/e2e"
+    else
+        latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
+    fi
     local fp ts
     fp="$(fingerprint)"; ts="$(date -Is)"
     mkdir -p "${latest}" "${rundir}"
@@ -95,12 +100,18 @@ extra_dir = argv[10] if len(argv) > 10 else ""
 counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
 src = pathlib.Path(junit) if junit and pathlib.Path(junit).exists() else None
 if src:
-    # pytest 的聚合属性在 <testsuite> 子节点上（<testsuites> 根节点不带属性），[必须] 逐子节点求和
     root = ET.parse(src).getroot()
-    ss = root.findall(".//testsuite") or [root]
-    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
-    counts = {"cases": g("tests"), "passed": g("tests") - g("failures") - g("errors") - g("skipped"),
-              "failed": g("failures"), "errors": g("errors"), "skipped": g("skipped"), "not_executed": 0}
+    ss = root.findall(".//testsuite")
+    if ss:
+        # pytest 的聚合属性在 <testsuite> 子节点上（<testsuites> 根节点不带属性），[必须] 逐子节点求和
+        g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+        t, f, e, s = g("tests"), g("failures"), g("errors"), g("skipped")
+    else:
+        # node --test junit reporter 无 testsuite 层（testcase 直挂 <testsuites> 根），失败/跳过以子元素表达
+        t = len(root.findall(".//testcase")); f = len(root.findall(".//testcase/failure"))
+        e = len(root.findall(".//testcase/error")); s = len(root.findall(".//testcase/skipped"))
+    counts = {"cases": t, "passed": t - f - e - s,
+              "failed": f, "errors": e, "skipped": s, "not_executed": 0}
 if counts_json:  # 层适配计数（如 systest 单位=套件），权威于 junit 推导
     counts = json.loads(counts_json)
 summary = {"layer": layer, "app": app, "status": status, "code_fingerprint": fp, "timestamp": ts,
@@ -213,12 +224,63 @@ compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行�
     set -u
 }
 
-job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) —— 完成后经全局 JOB_OUT 暴露一次性域路径
-    local job="$1" layer="$2" envs="$3" ns ssh_dir
+# ---------- 容器脚本（单引号字面量：${rc} 等在容器运行时展开；按 层 × app 装配）----------
+UNIT_PY_SCRIPT='set -uo pipefail
+mkdir -p /out
+cd /work
+rc=0
+python3 -m pytest skills/_shared/tests skills/and-article-validate/tests -q --junitxml=/out/junit.xml || rc=1
+echo "runner rc=${rc}" > /out/rc.txt
+exit 0'
+
+SYSTEST_SCRIPT='set -uo pipefail
+mkdir -p /out
+cd /work
+rc=0
+python3 -m pytest skills/_shared/tests -q --junitxml=/out/junit.xml || rc=1
+: > /out/suites.rc
+for t in skills/*/tests/*.test.sh; do
+  echo "=== suite: ${t}" >> /out/suites.log
+  bash "${t}" >> /out/suites.log 2>&1; r=$?
+  echo "suite ${t} rc=${r}" >> /out/suites.rc
+  [ "${r}" -eq 0 ] || rc=1
+done
+echo "runner rc=${rc}" > /out/rc.txt
+exit 0'
+
+UNIT_CLI_SCRIPT='set -uo pipefail
+mkdir -p /out
+cd /work/cli
+rc=0
+if ! npm ci --no-audit --no-fund; then
+  echo "runner rc=2" > /out/rc.txt
+  exit 0
+fi
+npm run build || rc=1
+if [ "${rc}" -eq 0 ]; then
+  node --test --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs || rc=1
+fi
+echo "runner rc=${rc}" > /out/rc.txt
+exit 0'
+
+job_image_for() { # $1=层 $2=app → runner 镜像引用（REGISTRY 相对）
+    if [ "$2" = "cli" ]; then printf '%s' "${RUNNER_NODE_IMAGE}"; else printf '%s' "${RUNNER_PYTHON_IMAGE}"; fi
+}
+
+job_script_for() { # $1=层 $2=app → 容器脚本
+    if [ "$2" = "cli" ]; then printf '%s' "${UNIT_CLI_SCRIPT}"
+    elif [ "$1" = "systest" ]; then printf '%s' "${SYSTEST_SCRIPT}"
+    else printf '%s' "${UNIT_PY_SCRIPT}"; fi
+}
+
+job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 完成后经全局 JOB_OUT 暴露一次性域路径
+    local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns ssh_dir
     ns="$(ns_derive "${BRANCH}")"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
     JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}"
     ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
+    local script_indent
+    script_indent="$(printf '%s\n' "${script}" | sed 's/^/          /')"   # YAML 字面量块内容统一缩进 10 空格
     kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
     kubectl apply -n "${ns}" -f - >/dev/null <<EOF
 apiVersion: batch/v1
@@ -234,26 +296,11 @@ spec:
       restartPolicy: Never
       containers:
       - name: runner
-        image: ${REGISTRY}/${RUNNER_PYTHON_IMAGE}
+        image: ${REGISTRY}/${image}
         command: ["/bin/bash","-c"]
         args:
         - |
-          set -uo pipefail
-          mkdir -p /out
-          cd /work
-          rc=0
-          python3 -m pytest skills/_shared/tests -q --junitxml=/out/junit.xml || rc=1
-          if [ "${layer}" = "systest" ]; then
-            : > /out/suites.rc
-            for t in skills/*/tests/*.test.sh; do
-              echo "=== suite: \${t}" >> /out/suites.log
-              bash "\${t}" >> /out/suites.log 2>&1; r=\$?
-              echo "suite \${t} rc=\${r}" >> /out/suites.rc
-              [ "\${r}" -eq 0 ] || rc=1
-            done
-          fi
-          echo "runner rc=\${rc}" > /out/rc.txt
-          exit 0
+${script_indent}
         env:
 $(printf '%s' "${envs}" | sed 's/^/        /')
         volumeMounts:
@@ -278,7 +325,7 @@ EOF
 }
 
 verb_test() {
-    local layer="" envname="" app="andops"
+    local layer="" envname="" app=""   # --app 为可选过滤（默认空 = 层内全部 spec 应用）
     while [ $# -gt 0 ]; do
         case "$1" in
             --layer) layer="$2"; shift 2 ;;
@@ -293,52 +340,73 @@ verb_test() {
     local rc=0 junit out reason="" status
     local rrc="" tjs=0 bad=0 errs=0 skip=0
     local suites_total="" suites_bad=0 counts_json=""
-    local rundir="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/${layer}/andops"
+    local rundir="" spec_apps="" spec_app any_fail=0 run_root=""
     case "${layer}" in
         unit|systest)
-            JOB_OUT=""
-            job_run "andops-${layer}-$(date +%s)" "${layer}" "$(compose_machine_env)" || rc=1
-            out="${JOB_OUT}/junit.xml"
-            # 诚实判定四关：runner rc（rc.txt）→ junit 存在 → 用例数>0 → 失败/错误/失败套件（<testsuite> 子节点求和，根节点无属性）
-            [ -f "${JOB_OUT}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${JOB_OUT}/rc.txt" | head -1)"
-            if [ -z "${rrc}" ]; then
-                status="fail"; reason="runner rc 缺失（rc.txt 未产出，Job 未跑完命令）"
-            elif [ ! -s "${out}" ]; then
-                status="fail"; reason="junit 缺失（runner rc=${rrc}）"
-            else
-                eval "$(python3 - "${out}" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
+            # §3.2 契约：unit 证据每应用一份（python Job 跑仓库运行时双目标 / node Job 跑 CLI），systest 单应用；--app 可过滤单应用复跑
+            case "${layer}" in
+                unit)    spec_apps="${app:-andops cli}" ;;
+                systest) spec_apps="${app:-andops}" ;;
+            esac
+            run_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
+            for spec_app in ${spec_apps}; do
+                JOB_OUT=""
+                job_run "andops-${layer}-${spec_app}-$(date +%s)" "${layer}" "$(compose_machine_env)" \
+                    "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" || rc=1
+                out="${JOB_OUT}/junit.xml"
+                rundir="${run_root}/${layer}/${spec_app}"
+                rrc=""; tjs=0; bad=0; errs=0; skip=0; suites_total=""; suites_bad=0; counts_json=""
+                # 诚实判定五关：runner rc（rc.txt，rc=2=依赖安装前置失败→not_executed）→ junit 存在 → 用例数>0 → 失败/错误/失败套件（<testsuite> 子节点求和，根节点无属性）
+                [ -f "${JOB_OUT}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${JOB_OUT}/rc.txt" | head -1)"
+                if [ -z "${rrc}" ]; then
+                    status="fail"; reason="runner rc 缺失（rc.txt 未产出，Job 未跑完命令）"
+                elif [ "${rrc}" = "2" ]; then
+                    status="not_executed"; reason="依赖安装前置失败（runner rc=2，非被测行为失败）"
+                elif [ ! -s "${out}" ]; then
+                    status="fail"; reason="junit 缺失（runner rc=${rrc}）"
+                else
+                    eval "$(python3 - "${out}" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
 import sys, xml.etree.ElementTree as ET
 r = ET.parse(sys.argv[1]).getroot()
-ss = r.findall(".//testsuite") or [r]
-g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
-print(f"tjs={g('tests')} bad={g('failures')} errs={g('errors')} skip={g('skipped')}")
+ss = r.findall(".//testsuite")
+if ss:
+    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+    tjs, bad, errs, skip = g("tests"), g("failures"), g("errors"), g("skipped")
+else:
+    # node --test junit reporter 无 testsuite 层（testcase 直挂根），失败/跳过以子元素表达
+    tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
+    errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
+print(f"tjs={tjs} bad={bad} errs={errs} skip={skip}")
 PYEOF
 )"
-                if [ "${layer}" = "systest" ] && [ -f "${JOB_OUT}/suites.rc" ]; then
-                    read -r suites_total suites_bad <<SREOF
+                    if [ "${layer}" = "systest" ] && [ -f "${JOB_OUT}/suites.rc" ]; then
+                        read -r suites_total suites_bad <<SREOF
 $(awk '{n++} $NF != "rc=0" {b++} END {print n+0, b+0}' "${JOB_OUT}/suites.rc")
 SREOF
+                    fi
+                    if [ "${rc}" -ne 0 ] || [ "${rrc}" != "0" ]; then
+                        status="fail"; reason="runner rc=${rrc}（Job 或容器内命令失败）"
+                    elif [ "${tjs}" -eq 0 ]; then
+                        status="fail"; reason="junit 用例数为 0（收集失败不得判 pass）"
+                    elif [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
+                        status="fail"; reason="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"
+                    elif [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
+                        status="fail"; reason="存在失败/错误用例（failures=${bad} errors=${errs}）"
+                    elif [ "${layer}" = "systest" ] && [ "${suites_bad}" -gt 0 ]; then
+                        status="fail"; reason="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"
+                    else
+                        status="pass"
+                    fi
                 fi
-                if [ "${rc}" -ne 0 ] || [ "${rrc}" != "0" ]; then
-                    status="fail"; reason="runner rc=${rrc}（Job 或容器内命令失败）"
-                elif [ "${tjs}" -eq 0 ]; then
-                    status="fail"; reason="junit 用例数为 0（收集失败不得判 pass）"
-                elif [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
-                    status="fail"; reason="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"
-                elif [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
-                    status="fail"; reason="存在失败/错误用例（failures=${bad} errors=${errs}）"
-                elif [ "${layer}" = "systest" ] && [ "${suites_bad}" -gt 0 ]; then
-                    status="fail"; reason="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"
-                else
-                    status="pass"
+                if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
+                    counts_json="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
                 fi
-            fi
-            if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
-                counts_json="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
-            fi
-            evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}"
-            rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
-            log "test ${layer}：证据已落 dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
+                evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}" "${spec_app}"
+                rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
+                log "test ${layer}/${spec_app}：status=${status}，证据已落 dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${spec_app}"
+                if [ "${status}" = "fail" ]; then any_fail=1; fi
+            done
+            [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一应用 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
             ;;
         e2e)
             local drc=0 step
@@ -348,6 +416,11 @@ SREOF
                 # shellcheck disable=SC2086
                 bash "${ENTRY_PATH}" ${step} >/dev/null 2>&1 || { drc=1; reason="演练步失败：${step}"; break; }
             done
+            if [ "${drc}" -eq 0 ] && [ -z "${AM_CONTRACT_GUARD:-}" ]; then
+                # 入口契约测试挂宿主侧（runner 容器无 kubectl，systest glob 不扩）；GUARD=1 防递归：契约测试 (6) 调本入口 e2e 演练时截断此步
+                log "e2e step: entry-contract（宿主侧入口契约校验）"
+                bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1 || { drc=1; reason="演练步失败：entry-contract"; }
+            fi
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
             evidence_emit "e2e" "${status}" "${reason}" "" \
                 "${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"

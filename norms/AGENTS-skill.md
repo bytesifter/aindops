@@ -21,9 +21,9 @@
   - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-manage`（对象 `machine` + 动作 `manage`）。
 - **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
 - **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
-  - **旧名终检 [必须] 前移到 merge 之后**：覆盖「skill 目录名 = `SKILL.md` name = spec ID = command 名 = `.opencode/skills/` 副本目录名」五面的旧名终检，[必须] 在 **merge（及携带 change 归档）之后**复跑；[禁止] 只以 feature worktree 的终检为准——被忽略产物占住的空壳目录、与归档写回的旧名 spec，都只在长期 worktree / 归档**之后**出现，干净 feature worktree 结构性地看不见。
-  - **在飞 change 的旧名引用 [必须] 在合并前处置**：引用被改名对象、或携带其**旧名 spec delta** 的**在飞 change**，[必须] 在合并前同步改名（或收敛其 delta 目标）；[禁止] 留到归档时按旧名写回、复活旧名能力 spec。
-  - **守护**：`skills/_shared/tests/check_skill_residue.py` 报「空壳 skill 目录」（缺 `SKILL.md` 的 `and-*` 目录）与「悬空 `and-*` 能力 spec」（无对应 skill）。
+  - **旧名终检 [必须] 前移到 merge 之后**：覆盖「skill 目录名 = `SKILL.md` name = command 名 = `.opencode/skills/` 副本目录名」四面的旧名终检，[必须] 在 **merge（及携带 change 归档）之后**复跑；[禁止] 只以 feature worktree 的终检为准——被忽略产物占住的空壳目录只在长期 worktree**之后**出现，干净 feature worktree 结构性地看不见。
+  - **在飞 change 的旧名引用 [必须] 在合并前处置**：引用被改名对象的**在飞 change**，[必须] 在合并前同步改名。
+  - **守护**：`skills/_shared/tests/check_skill_residue.py` 报「空壳 skill 目录」（缺 `SKILL.md` 的 `and-*` 目录）。
 
 ## 三、`SKILL.md` 结构（团队增量）
 
@@ -46,28 +46,25 @@
 - **模态统一（skill 产物）**：SKILL.md 与 `references/` 的模态标记 [必须] 只用 `[必须]` / `[禁止]` / `[推荐]` 三档；[禁止] 出现 `SHALL` / `MUST`（含 `SHALL NOT` / `MUST NOT`）。守护：`skills/_shared/tests/check_skill_contracts.py`（I4）。
 - **运行时裁决依据**：AI 在未写死处自主决定的依据为共享**基础定义** `./skills/_shared/references/base-definition.md`（价值序 + 不变量 + 委托边界；安全地板见其 §四所指 `./skills/_shared/references/safety-redlines.md`）。
 
-## 五、采用声明与分发（团队增量 + 指针）
+## 五、版本与分发（团队增量）
 
-- **采用声明**：skill 的 `openspec/specs/<s>/spec.md` [必须] 为**指针式**（规则见 `./norms/AGENTS-openspec.md`）。
-- **对齐版本**：行为契约式 spec（requirement 数 >1）[必须] 在 Purpose 段末携带「对齐版本: <v>」，值与 `SKILL.md` frontmatter `version` 一致；行为正文变更 [必须] 提升 `version` 并同步受影响 spec 的对齐行（守护：`check_skill_contracts.py` I5；纯指针式 spec 可选携带，携带即校验）。
-- **分发副本**：master 侧 `.opencode/skills/<name>/` 由 `and update` 再生（机制见 `openspec/specs/andops-cli`）；feature worktree 侧由本地镜像自举——`skills/_shared/local_copy_sync.py` 把当前 worktree `skills/` 镜像到同 worktree 副本（验证前 [必须] 同步，口径与义务见各 skill 内部验证标准），使会话运行期读到本轮改动；[禁止] 跨 worktree 取源；`.opencode/commands/` 仍归 CLI 生成。
+- **版本**：`SKILL.md` frontmatter `version` 是行为契约的**唯一版本锚**；行为正文变更 [必须] 提升 `version`（分发副本一致性由 `skills/_shared/tests/check_skill_copy_sync.py` 守护）。
+- **分发副本**：master 侧 `.opencode/skills/<name>/` 由 `and update` 再生（机制见 `cli/README.md`）；feature worktree 侧由本地镜像自举——`skills/_shared/local_copy_sync.py` 把当前 worktree `skills/` 镜像到同 worktree 副本（验证前 [必须] 同步，口径与义务见各 skill 内部验证标准），使会话运行期读到本轮改动；[禁止] 跨 worktree 取源；`.opencode/commands/` 仍归 CLI 生成。
 
 ## 六、归属与落点（团队增量）
 
+> 全仓「内容 → 落点」总图见各项目 `openspec/config.yaml` 的 `context`（根 `AGENTS.md` §六.8 Q1）；本表只收 **skill 产物形态**的落点。
+
 | 产物 | 落点 |
 |------|------|
-| 团队规范 | `./norms/AGENTS-*.md` |
-| 项目接口规范（跨项目标准，如部署） | `./norms/AGENTS-*.md`（如 `./norms/AGENTS-deploy.md`） |
 | skill 策略标准 | `skills/<s>/references/*-standards.md` |
 | 共享契约 | `skills/_shared/references/` |
 | 共享机制 | `skills/_shared/*.py` |
 | 编排 | `skills/<s>/SKILL.md` |
-| 项目声明 | `.opencode/andops.yaml` |
-| 项目实现 | `deploy/deploy.sh` |
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-10-24
-**版本**：2.8
+**最后更新**：2026-10-25
+**版本**：2.9
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

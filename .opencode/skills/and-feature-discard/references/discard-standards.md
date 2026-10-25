@@ -12,7 +12,7 @@
 - 执行入口：**master worktree**（非 master 会话拒绝）
 - 操作对象：候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机分支派生，`git -C <目录>` 定向）
 - 加载条件：执行 `and-feature-discard` 时加载
-- 边界：本文件只收受控废弃约定；`openspec/specs/and-feature-discard` 仅保留采用声明与指针
+- 边界：本文件只收受控废弃约定
 
 ## 二、候选来源与报告定位（硬顺序）
 

@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-25
+skip_specs: true
+goal: 修 deploy.sh 入口的三个契约缺陷（e2e 证据布局错位、unit 载体覆盖收窄、契约测试孤儿），使入口产出直接喂进自家 G3 门禁

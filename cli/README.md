@@ -133,6 +133,8 @@ v1 登记表按 v1 语义展示（含各项 `repoRoot`），**不会触发迁移
 
 默认位置：`~/.andops/installs.json`；设置 `ANDOPS_HOME=<dir>` 可整体覆盖到 `<dir>/installs.json`。
 
+**全局源（`source.repoRoot`）行为**：登记表全局源为空时，`and init` / `and update` 的自动登记用本次解析出的源（`--repo` 或 `ANDOPS_REPO`）种下全局源；非空时不覆盖。`and init` 发现本次源与已有全局源不一致时继续部署并登记，但警告分歧及切换命令。linked worktree（`.git` 为文件）不作全局源：`and init` 需要种子时直接报错退出（exit 1），`and update` 继续更新但跳过源写入并提示改用稳定 checkout。`--no-register` 与 `--dry-run` 不写全局源。
+
 ```json
 {
   "version": 2,

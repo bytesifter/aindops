@@ -12,7 +12,7 @@
 - 执行入口：**当前会话所在 worktree（非 master）**（`feature/<change>` 或游离态；master 会话拒绝）
 - 操作对象：**当前 worktree**（游离态先落 `feature/<change>` 分支；隐含前提：有代码修改）
 - 加载条件：执行 `and-feature-qualify` 时加载
-- 边界：本文件只收验证约定；`openspec/specs/and-feature-qualify` 仅保留采用声明与指针
+- 边界：本文件只收验证约定
 
 ## 二、执行入口与操作对象
 
