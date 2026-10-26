@@ -24,6 +24,7 @@ action:
   repair      修复（= 按同一能力集重新规划供给；见 capabilities.tsv）
   observe     机器域只读观测（写地点锚 → 关系图 → 域/owner/机制 → 候选 + 只读清单；无写动作）
   act         机器域执行（结构化 机制/操作/目标 + 护栏；破坏性须 --yes）
+  retire      机器退役/软拆（环境级破坏：机主闸门确认单 + 回执；集群重置与控制面下电）
 
 选项:
   --machine <名>  机器名（缺省取机器声明面 .opencode/machines/active）
@@ -41,7 +42,7 @@ main() {
     local action="" repo="" machine="" extra=()
     while [ $# -gt 0 ]; do
         case "$1" in
-            provision|repair|observe|act) action="$1"; shift ;;
+            provision|repair|observe|act|retire) action="$1"; shift ;;
             --machine)   machine="${2:-}"; shift 2 ;;
             --repo)      repo="${2:-}"; shift 2 ;;
             -h|--help)   if [ -z "${action}" ]; then usage; return 0; else extra+=("$1"); shift; fi ;;
@@ -51,7 +52,7 @@ main() {
             --cache)     extra+=("$1"); shift ;;
             --live)      extra+=("$1" "${2:-}"); shift 2 ;;
             --worktrees) extra+=("$1" "${2:-}"); shift 2 ;;
-            --mech|--op|--target|--intent|--arg) extra+=("$1" "${2:-}"); shift 2 ;;
+            --mech|--op|--target|--intent|--arg|--owner-confirm) extra+=("$1" "${2:-}"); shift 2 ;;
             *) am_die "未知参数：$1（用 --help）" ;;
         esac
     done
@@ -89,6 +90,11 @@ main() {
             [ -f "${SCRIPT_DIR}/act/act.sh" ] \
                 || am_die "act 层尚未落地"
             bash "${SCRIPT_DIR}/act/act.sh" "${fwd[@]}" "${extra[@]}"
+            ;;
+        retire)
+            [ -f "${SCRIPT_DIR}/reclaim/retire.sh" ] \
+                || am_die "回收层尚未落地"
+            bash "${SCRIPT_DIR}/reclaim/retire.sh" "${fwd[@]}" "${extra[@]}"
             ;;
     esac
 }

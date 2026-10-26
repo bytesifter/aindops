@@ -6,7 +6,11 @@
 #             （偏序，AI 可规划），[禁止] 固化为线性脚本。
 #             单步失败即停（供给是收敛过程，不盲目继续）；末段跑只读就绪判定 check。
 #             修复 = 按同一能力集重新规划供给（幂等）。
-# @type:      provision（写动作，须 --yes）
+#             机主闸门（G7）：计划含环境级单元（risk=env）时，执行任何单元前出确认单
+#             （含租户证据）并以 HOLD 拒绝；放行须凭 --owner-confirm <回执码> 二次调用；
+#             一段式 --yes 不构成放行。闸门 on 且回执放行时吸收能力集级确认（不双确认）。
+# @type:      provision（写动作，须 --yes；环境级破坏须机主回执）
+# @exit:      0 全部成功｜1 执行失败/未确认｜3 机主闸门 HOLD（零写流量）
 # ================================================================
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,7 +27,8 @@ while [ $# -gt 0 ]; do
         --json)    AM_JSON=1; shift ;;
         --yes|-y)  AM_YES=1; shift ;;
         --plan)    AM_PLAN=1; shift ;;   # 只打印拓扑序（不执行）
-        -h|--help) printf '用法: provision.sh [--machine <名>] [--repo <路径>] [--plan] [--yes] [--json]\n'; exit 0 ;;
+        --owner-confirm) AM_OWNER_CONFIRM="${2:-}"; shift 2 ;;  # 机主回执（G7 放行凭据）
+        -h|--help) printf '用法: provision.sh [--machine <名>] [--repo <路径>] [--plan] [--yes] [--owner-confirm <码>] [--json]\n'; exit 0 ;;
         *) am_die "未知参数：$1" ;;
     esac
 done
@@ -38,12 +43,16 @@ MANIFEST="${AM_CAPABILITIES:-${SCRIPT_DIR}/capabilities.tsv}"
 [ -f "${MANIFEST}" ] || am_die "缺能力清单：${MANIFEST}"
 
 # ---- 解析能力清单 ----
-declare -A CAP_PRE CAP_PAYLOAD
+# risk 注记（可选第 4 列，闭集 {空, env}）：env=环境级破坏（机主闸门 G7）；缺省空=普通档（三列旧格式兼容）
+declare -A CAP_PRE CAP_PAYLOAD CAP_RISK
 caps=()
-while IFS='|' read -r name pre payload; do
-    name="${name%$'\r'}"; pre="${pre%$'\r'}"; payload="${payload%$'\r'}"
+while IFS='|' read -r name pre payload risk; do
+    name="${name%$'\r'}"; pre="${pre%$'\r'}"; payload="${payload%$'\r'}"; risk="${risk%$'\r'}"
     case "${name}" in ''|\#*) continue ;; esac
-    caps+=("${name}"); CAP_PRE["${name}"]="${pre}"; CAP_PAYLOAD["${name}"]="${payload}"
+    case "${risk}" in ''|env) ;;
+        *) am_die "能力 ${name} 的 risk 注记非法：${risk}（闭集：空|env）" ;;
+    esac
+    caps+=("${name}"); CAP_PRE["${name}"]="${pre}"; CAP_PAYLOAD["${name}"]="${payload}"; CAP_RISK["${name}"]="${risk}"
 done < "${MANIFEST}"
 
 # ---- 校验 pre 引用存在（DAG 节点完整）----
@@ -82,17 +91,43 @@ for c in "${order[@]}"; do
     done
 done
 
+# ---- 环境级单元（risk=env）：机主闸门（G7）计划预检输入 ----
+ENV_UNITS=()
+for c in "${order[@]}"; do
+    [ "${CAP_RISK[$c]}" = "env" ] && ENV_UNITS+=("${c}")
+done
+
 if [ "${AM_PLAN:-0}" = "1" ]; then
     printf '拓扑序（%d 能力）:\n' "${#order[@]}"
     for c in "${order[@]}"; do printf '  %-26s pre=[%s]\n' "${c}" "${CAP_PRE[$c]}"; done
     exit 0
 fi
 
-am_confirm "机器供给/修复 ${AM_MACHINE}（能力单元，拓扑序执行；幂等）" || {
-    am_record "provision" SKIP "未确认"
-    am_emit; exit 0
-}
 am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
+
+# ---- 机主闸门（G7）：计划含环境级单元时，任何单元执行前出确认单并 HOLD（写流量零发出，design D3）----
+if [ "${#ENV_UNITS[@]}" -gt 0 ]; then
+    consequence="环境级单元:"
+    for u in "${ENV_UNITS[@]}"; do consequence+=" ${u}（$(am_env_consequence "${u}")）"; done
+    if ! am_owner_gate "机器供给/修复 ${AM_MACHINE} 将执行${consequence}" "${ENV_UNITS[@]}"; then
+        am_record "机主闸门" HOLD "含${consequence}；确认单已出示，携 --owner-confirm <回执码> 复核后重跑"
+        am_emit
+        exit "${AM_EXIT_HOLD}"
+    fi
+    if [ "${OWNER_GATE:-on}" != "on" ]; then
+        # 闸门 off：回退能力集级确认，但文案 [必须] 点名后果（[禁止] 以「幂等」掩盖）
+        am_confirm "机器供给/修复 ${AM_MACHINE}（拓扑序执行；${consequence}）" || {
+            am_record "provision" SKIP "未确认"
+            am_emit; exit 0
+        }
+    fi
+    # 闸门 on 且回执放行：吸收能力集级 am_confirm（不双确认，design D5）
+else
+    am_confirm "机器供给/修复 ${AM_MACHINE}（能力单元，拓扑序执行；幂等）" || {
+        am_record "provision" SKIP "未确认"
+        am_emit; exit 0
+    }
+fi
 am_ssh_is_root || am_die "目标机需 root：$(am_ssh_target)"
 
 HAS_SECRETS=0

@@ -65,6 +65,23 @@ t "至少覆盖一个组合" "1" "$( [ "${n}" -gt 0 ] && echo 1 || echo 0 )"
 echo "ns 退出机器域：机制闭集不含 cluster:delete-ns（selective ns 删除归应用 runtime 域）"
 t "MECH_OPS[cluster] 不含 delete-ns" "0" "$( printf '%s\n' "${PAIRS}" | grep -q '^cluster|.*delete-ns' && echo 1 || echo 0 )"
 
+echo "G7 机主闸门：不新增机制闭集动作，环境级档 ⊆ G4 破坏集合"
+t "闭集机制数不变（6：fs/service/package/runtime/cluster/git）" "6" \
+    "$( printf '%s\n' ${MECHS} | wc -l | tr -d ' ' )"
+NOPS=0
+while IFS='|' read -r _m _ops; do
+    [ -n "${_m}" ] || continue
+    for _o in ${_ops}; do NOPS=$((NOPS+1)); done
+done <<<"${PAIRS}"
+t "机制:操作 总数不变（9：闸门只加判定档位，[禁止] 借机扩闭集）" "9" "${NOPS}"
+t "FL_ENV_DESTRUCTIVE_OPS 每项 ∈ FL_DESTRUCTIVE_OPS（G4 先拦，G7 只加严不加动作）" "1" "$(
+    _bad=0
+    for _op in ${FL_ENV_DESTRUCTIVE_OPS}; do
+        fl_op_in "${_op}" "${FL_DESTRUCTIVE_OPS}" || _bad=$((_bad+1))
+    done
+    [ "${_bad}" -eq 0 ] && echo 1 || echo 0
+)"
+
 echo "反证：未配套规则的机制 [必须] 落到哨兵（守卫有效）"
 fl_owner_classify fake melt /tmp/x
 t "假机制 -> 哨兵" "${FL_OWNER_UNHANDLED}" "${FL_OWNER}"

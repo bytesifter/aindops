@@ -82,6 +82,31 @@ case " ${mon_pre} " in
     *)
         echo "PASS  (c) ensure-monitor 不再直接依赖 ensure-k8s（pre=${mon_pre}）" ;;
 esac
+# (d) risk 注记（机主闸门 G7）：词表闭集 + ensure-k8s 标 env + 三列旧格式兼容 + 非法注记拒绝
+risks="$(awk -F'|' '$1 !~ /^#/ && NF>3 {print $4}' "${MAN}" | sort -u)"
+bad_r=0
+for r in ${risks}; do
+    [ "${r}" = "env" ] || { echo "FAIL  (d) risk 注记越闭集：${r}"; bad_r=1; }
+done
+[ "${bad_r}" -eq 0 ] && echo "PASS  (d) risk 注记在闭集内（空|env）"
+k8s_risk="$(awk -F'|' '$1=="ensure-k8s"{print $4}' "${MAN}")"
+if [ "${k8s_risk}" = "env" ]; then
+    echo "PASS  (d) ensure-k8s 标注 risk=env（环境级破坏，闸门 G7）"
+else
+    echo "FAIL  (d) ensure-k8s 未标注 risk=env（实际：${k8s_risk}）"; fail=1
+fi
+printf 'a||netprep\nb|a|\n' > "${TMP}/three-col.tsv"
+if AM_CAPABILITIES="${TMP}/three-col.tsv" bash "${PROV}" --plan --machine 101 >/dev/null 2>&1; then
+    echo "PASS  (d) 三列旧格式仍可解析（向后兼容）"
+else
+    echo "FAIL  (d) 三列旧格式被拒绝（兼容破坏）"; fail=1
+fi
+printf 'x||configure-runtime|bogus\n' > "${TMP}/bad-risk.tsv"
+if AM_CAPABILITIES="${TMP}/bad-risk.tsv" bash "${PROV}" --plan --machine 101 >/dev/null 2>&1; then
+    echo "FAIL  (d) 非法 risk 注记未被拒绝"; fail=1
+else
+    echo "PASS  (d) 非法 risk 注记被拒绝（闭集守卫）"
+fi
 rm -rf "${TMP}"
 
 [ "${fail}" -eq 0 ] && { echo "provision-dag.test: PASS"; exit 0; }

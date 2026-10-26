@@ -22,7 +22,7 @@ metadata:
 
 - **能力单元**：供给 / 修复表达为带 `pre`（前置能力）与幂等语义的单元（`scripts/provision/capabilities.tsv`）；顺序由拓扑排序（**偏序**）得到，[禁止] 固化为线性 workflow。
 - **观测**：只读，采**关系图证据**，判定「域 / owner / 建议机制 + 可逆性」。
-- **执行**：**机制闭集**（`fs` / `service` / `package` / `runtime` / `cluster` / `git`）+ 六道护栏。
+- **执行**：**机制闭集**（`fs` / `service` / `package` / `runtime` / `cluster` / `git`）+ 七道护栏（G7 = 环境级破坏机主闸门：确认单 + 回执两段式）。
 - **判断**：AI 依 `base-definition.md`（价值序 / 不变量 / 委托边界）+ `safety-redlines.md` + 用户意图，逐对象裁决并留痕。
 
 ## 执行入口
@@ -33,13 +33,13 @@ metadata:
 
 | 参数 | 含义 | 默认 |
 |------|------|------|
-| `action` | `provision` / `repair` / `observe` / `act` | 无（须显式） |
+| `action` | `provision` / `repair` / `observe` / `act` / `retire` | 无（须显式） |
 | `machine` | 目标机器名 | 无（缺省取 `.opencode/machines/active`） |
 
-- `act` 另需：`--mech <机制> --op <操作> --target <对象> [--intent <文本>] [--arg <值>] [--yes]`。
-- `provision` / `repair` 支持 `--plan`（只打印拓扑序）。
+- `act` 另需：`--mech <机制> --op <操作> --target <对象> [--intent <文本>] [--arg <值>] [--yes] [--owner-confirm <码>]`。
+- `provision` / `repair` 支持 `--plan`（只打印拓扑序）；含环境级破坏单元（`risk=env`）时支持 `--owner-confirm <码>`（机主回执，G7 放行凭据）。
 - 机器参数取自 `.opencode/machines/<machine>.env`；密钥取自 `<machine>.secrets.env.age`（在目标机解密）。
-- **声明面开关**：`MONITOR`（监控栈）、`REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI，人面向浏览器面）取自机器配置，缺省 `on` / `5001`；off = 该面**整体 no-op 且不播报地址**（语义见 `references/machine-standards.md` §三、§四.7）。
+- **声明面开关**：`MONITOR`（监控栈）、`REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI，人面向浏览器面）取自机器配置，缺省 `on` / `5001`；off = 该面**整体 no-op 且不播报地址**（语义见 `references/machine-standards.md` §三、§四.7）。**`OWNER_GATE`**（机主闸门，§五.2）：未声明 ≡ `on`（fail-safe），显式 `off` 才回退既有 G2 / G4；声明面是权威。
 - 目标机可达性：本机需 `ssh`；目标机需 `~/.ssh` 密钥就位。
 
 ## 安全红线
@@ -48,6 +48,7 @@ metadata:
 - **显式驱动**：机器供给 / 写动作 [必须] 用户输入驱动；[禁止] 自动触发。
 - **本仓闭环**：只读本仓 `.opencode/machines/`；[禁止] 读其他项目仓。
 - **破坏性动作** [必须] 显式确认（如 `--yes`）。
+- **环境级破坏**（集群重建 / 机器退役档）[必须] 经**机主闸门**：先出确认单（含租户证据）再凭回执两段式放行；[禁止] 未向人出示确认单前计算或猜测回执码（语义见 `references/machine-standards.md` §五.2）。
 
 ## 义务
 
@@ -55,13 +56,14 @@ metadata:
 - **对外面四闭合**：任何对外可达端点 [必须] 四闭合（声明 / 构造 / 判定 / 播报）；人面向面（`REGISTRY_UI`，本地 registry UI）以**同源代理**构造、按**功能性**判定、**条件播报**（规则见 `references/machine-standards.md` §四.7）。
 - **prepare↔configure 契约**：准备段失败 [必须] 使其能力单元 FAIL（[禁止] 静默降级），由 `单步失败即停` 阻断其后的 configure；配置段的破坏性动作 [必须] 在其稳定性校验之后（规则见 `references/machine-standards.md` §四.8）。
 - **观测 `observe`（只读）**：以写地点全集为锚采关系图 → 域 / owner / 建议机制 + 可逆性 → 候选（机器域候选 + 非机器域只读清单，带 owner 标签）。
-- **执行 `act`（写）**：结构化（机制, 操作, 目标）经六道护栏落地；破坏性须确认；留痕。
+- **执行 `act`（写）**：结构化（机制, 操作, 目标）经七道护栏落地；破坏性须确认；环境级破坏须机主回执；留痕。
 - 每个动作 [必须] 产出**机器可读结果**；每个写动作 [必须] 留痕（G6）。
 
 ## 停止纪律
 
 - 目标机不可达 / 凭据缺失 → 停下报告（不臆断）。
 - 破坏性动作未确认 → 停。
+- 环境级破坏闸门 HOLD → 停（出确认单待机主回执，[禁止] 自算回执码续跑）。
 - 未归类对象 → 停下报告，[禁止] 加宽通配符自动删。
 - 标准未覆盖某对象 → 停下报告，[禁止] 自行臆断。
 
@@ -74,19 +76,20 @@ metadata:
 
 | 位置 | 作用 |
 |------|------|
-| `scripts/machine.sh` | 唯一入口：`provision` / `repair` / `observe` / `act` |
-| `scripts/lib/common.sh` | 公共层：仓库根 / 机器配置 / 确认门禁 / 机器可读结果 / payload 前奏 |
-| `scripts/lib/floor.lib.sh` | **不变量地板**：六护栏判定（纯函数、零写动作） |
+| `scripts/machine.sh` | 唯一入口：`provision` / `repair` / `observe` / `act` / `retire` |
+| `scripts/lib/common.sh` | 公共层：仓库根 / 机器配置 / 确认门禁 / **机主闸门（确认单 + 回执）** / 机器可读结果 / payload 前奏 |
+| `scripts/lib/floor.lib.sh` | **不变量地板**：七护栏判定（纯函数、零写动作；G7 = 机主闸门） |
 | `scripts/lib/floor-set.sh` | 保护集合机器自证推导（只读） |
 | `scripts/lib/baseline.env` | 机器基线清单 + 制品下载助手（护栏锚） |
 | `scripts/lib/netprep.lib.sh` / `ssh.sh` / `teardown.lib.sh` | DNS 自愈 / ssh 原语 / teardown 原语 |
 | `scripts/observe/observe.sh` | **观测**（只读：关系图 → 域/owner/机制） |
 | `scripts/act/act.sh` | **执行**（机制闭集 + 护栏 + 留痕） |
+| `scripts/reclaim/retire.sh` | **回收档**：机器退役 / 软拆（环境级破坏，机主闸门 G7） |
 | `scripts/checks/check.sh` | **只读**就绪判定（主机层 / 运行时层 / 集群层 / 监控层 / **人面向面**：`registry-ui` 功能性判定 / **测试 runner 镜像**可达） |
 | `scripts/provision/provision.sh` + `capabilities.tsv` + `prepare-*` / `configure-*` | 供给 / 修复：能力单元与 payload（含 `configure-logging`、人面向面 `configure-registry-ui`） |
 | `tests/` | 地板 / 观测只读 / 供给 DAG / **四闭合守卫**（`registry-ui-surface`）/ **契约守卫**（`prepare-configure-contract`）测试；路径一律**由自身位置推导**（由 `_shared/tests/check_skill_self_ref.py` 守护，见 `references/machine-standards.md` §四.9） |
 
-用法：`bash scripts/machine.sh <provision|repair|observe|act> [--machine <名>] [--yes] [--json]`
+用法：`bash scripts/machine.sh <provision|repair|observe|act|retire> [--machine <名>] [--yes] [--owner-confirm <码>] [--json]`
 
 > 边界：机器面只装**机器作用域**参数；机器域**不生产、不选择性删除应用制品**（构建镜像预热 / 应用镜像归入口）。
 

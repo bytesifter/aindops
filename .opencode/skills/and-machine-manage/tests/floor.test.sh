@@ -131,6 +131,27 @@ echo "G1 实现缺口哨兵（未纳入判定的机制组合）"
 t "未知机制组合 -> 显式原因(非静默未归类)" "DENY|G1|机制:操作 fake:melt 未纳入归属判定（实现缺口）" \
     "$( fl_guard fake melt /var/lib/buildkit )"
 
+echo "G7 机主闸门（环境级破坏：确认单 + 回执两段式）"
+t "初版集合空 + 已确认 -> 放行（行为不变）" "ALLOW" \
+    "$( unset AM_OWNER_RECEIPT; AM_YES=1 fl_guard fs rm /root/andops-x )"
+FL_ENV_DESTRUCTIVE_OPS="rm"   # 注入环境级档（初版空，此处验证判定矩阵；节末还原）
+G7_RC_OK="$(fl_owner_receipt "fs:rm")"
+t "环境级档 + 未过 G4 -> 仍 NEED_CONFIRM|G4（G4 先拦，G7 只加严）" "NEED_CONFIRM|G4|破坏性动作待确认" \
+    "$( AM_YES=0 fl_guard fs rm /root/andops-x )"
+t "环境级档 + 闸门 on（缺省）+ 无回执 -> HOLD" "HOLD|G7|环境级破坏动作待机主确认（--owner-confirm <回执码> 放行）" \
+    "$( unset AM_OWNER_RECEIPT; AM_YES=1 fl_guard fs rm /root/andops-x )"
+t "环境级档 + 回执错 -> 仍 HOLD" "HOLD|G7|环境级破坏动作待机主确认（--owner-confirm <回执码> 放行）" \
+    "$( AM_OWNER_RECEIPT=og-00000000 AM_YES=1 fl_guard fs rm /root/andops-x )"
+t "环境级档 + 回执一致（绑定计划范围 fs:rm）-> 放行" "ALLOW" \
+    "$( AM_OWNER_RECEIPT="${G7_RC_OK}" AM_YES=1 fl_guard fs rm /root/andops-x )"
+t "计划范围变化（多一单元）-> 回执失效仍 HOLD" "HOLD|G7|环境级破坏动作待机主确认（--owner-confirm <回执码> 放行）" \
+    "$( AM_OWNER_RECEIPT="$(fl_owner_receipt "fs:rm" "extra-unit")" AM_YES=1 fl_guard fs rm /root/andops-x )"
+t "闸门 off + 已确认 -> 回退 G4 放行" "ALLOW" \
+    "$( OWNER_GATE=off AM_OWNER_RECEIPT= AM_YES=1 fl_guard fs rm /root/andops-x )"
+t "闸门 off + 未确认 -> 回退 G4 待确认" "NEED_CONFIRM|G4|破坏性动作待确认" \
+    "$( OWNER_GATE=off AM_YES=0 fl_guard fs rm /root/andops-x )"
+FL_ENV_DESTRUCTIVE_OPS=""
+
 echo
 printf 'floor.test: pass=%d fail=%d\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

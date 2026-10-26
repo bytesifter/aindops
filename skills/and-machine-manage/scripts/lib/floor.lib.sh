@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ================================================================
 # @component: and-machine-manage/lib/floor
-# @desc:      机器域【不变量地板】：六道护栏判定 —— G1 单一归属 / G2 可逆性 /
-#             G3 组件路由 / G4 确认 / G5 入口 / G6 留痕。
+# @desc:      机器域【不变量地板】：七道护栏判定 —— G1 单一归属 / G2 可逆性 /
+#             G3 组件路由 / G4 确认 / G5 入口 / G6 留痕 / G7 机主闸门（环境级破坏，两段式）。
 #             **纯函数、零写动作**：只返回判定，绝不执行任何命令（读判定 == observe/act 可共用）。
 #             判定依据（不变量，写死）：
 #               · 单一归属 / 不可逆交人 / 组件数据禁直删 / 入口 / 决定留痕
@@ -25,6 +25,9 @@ FL_RETIRE_ONLY=()
 FL_IRREVERSIBLE_OPS="${FL_IRREVERSIBLE_OPS:-reset}"
 # 破坏性操作（G4：需确认）
 FL_DESTRUCTIVE_OPS="${FL_DESTRUCTIVE_OPS:-rm rmi rm-ns reset purge disable}"
+# 环境级破坏操作（G7：机主闸门 —— 确认单 + 回执两段式；初版空 = 行为不变，闭集扩展位）。
+# [必须] ⊆ FL_DESTRUCTIVE_OPS（环境级档先过 G4，再过 G7；守卫 tests/owner-coverage.test.sh）
+FL_ENV_DESTRUCTIVE_OPS="${FL_ENV_DESTRUCTIVE_OPS:-}"
 # 机器作用域清单（声明面 · 机器声明面键；空 = 未声明 → 该类目标判未归类，不猜）
 FL_SCOPE_UNITS="${MACHINE_SCOPE_UNITS:-}"
 FL_SCOPE_PACKAGES="${MACHINE_SCOPE_PACKAGES:-}"
@@ -246,7 +249,28 @@ fl_record_ok() { # $1..$8 = 对象 owner 可逆性 机制 操作 目标 依据 �
     return 0
 }
 
-# ---- 组合判定：ALLOW | DENY|<G>|<reason> | NEED_CONFIRM|<G>|<reason> ----
+# ---- G7 机主闸门（环境级破坏）：确认单 + 回执 两段式 ----
+# 回执码 og-<8hex> = machine（AM_MACHINE）+ 计划范围要素（[必须] 调用方排序后传入）+ 当日日期 的短哈希。
+# 与计划范围绑定（换任意要素即失效）、与当日绑定（跨日失效）；租户证据不进哈希——证据给人看，出单现采现印。
+# 纯函数：仅读时钟与哈希计算，不涉任何写动作。
+fl_owner_receipt() { # $1..=计划范围要素；machine 隐含取 AM_MACHINE
+    local scope="${AM_MACHINE:-}" x
+    for x in "$@"; do scope="${scope}|${x}"; done
+    printf 'og-%s' "$(printf '%s' "${scope}|$(date +%Y%m%d)" | sha256sum | cut -c1-8)"
+}
+
+# G7 判定（纯函数）：操作 ∈ FL_ENV_DESTRUCTIVE_OPS 且闸门开（OWNER_GATE 未声明 ≡ on）时，
+# 无回执或回执与计划范围不符 → 返回 1（HOLD）；非环境级档 / 闸门关 / 回执一致 → 返回 0（放行）。
+fl_g7_owner_gate() { # $1=操作  $2=回执码（可空）  $3..=计划范围要素
+    local op="$1" rc="${2:-}"; shift 2
+    fl_op_in "${op}" "${FL_ENV_DESTRUCTIVE_OPS}" || return 0
+    [ "${OWNER_GATE:-on}" = "on" ] || return 0
+    [ -n "${rc}" ] || return 1
+    [ "${rc}" = "$(fl_owner_receipt "$@")" ] && return 0
+    return 1
+}
+
+# ---- 组合判定：ALLOW | DENY|<G>|<reason> | NEED_CONFIRM|<G>|<reason> | HOLD|G7|<reason> ----
 fl_guard() { # $1=mech  $2=op  $3=target  [$4=intent]
     local mech="$1" op="$2" tgt="$3" intent="${4:-}" owner
     fl_g5_entry || { printf 'DENY|G5|入口不符（未选定机器/非 and-machine-manage 入口）'; return 0; }
@@ -270,6 +294,11 @@ fl_guard() { # $1=mech  $2=op  $3=target  [$4=intent]
 
     fl_g4_confirm "${op}" \
         || { printf 'NEED_CONFIRM|G4|破坏性动作待确认'; return 0; }
+
+    # G7 机主闸门：环境级破坏即便过 G4 仍须「确认单 + 回执」两段式（design D3/D4；
+    # 确认单与租户证据的产出由调用方（common.sh）承接，本库只判定）
+    fl_g7_owner_gate "${op}" "${AM_OWNER_RECEIPT:-}" "${mech}:${op}" \
+        || { printf 'HOLD|G7|环境级破坏动作待机主确认（--owner-confirm <回执码> 放行）'; return 0; }
 
     printf 'ALLOW'
 }
