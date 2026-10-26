@@ -28,5 +28,3 @@ temp/
 .DS_Store
 Thumbs.db
 
-# opencode-orphan-reclaim 工具的一次性计划产物（每轮重新生成，不入库）
-/plan.json

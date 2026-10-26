@@ -48,7 +48,7 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 
 - **运行者视角**（怎么用 / 何时用 / 交接什么）：`../user-guide/ops-skills-manual.md`；**编写者视角**：`../../norms/AGENTS-skill.md`。
 - 另有 OpenSpec 自带的 `opsx-*` 命令与 `openspec-*` skill（vendored，非 AndOps 作者维护）。
-- 每个 skill 的行为契约见 `../../openspec/specs/<skill>/`；`and-version-release` 无 spec（占位）。
+- 每个 skill 的行为契约随包分发（`skills/<skill>/SKILL.md` + `references/`）；工具行为契约见 `cli/README.md`（`and-version-release` 为占位，无行为标准）。
 - skill 之间的交接关系与编排见 `application.md` §5。
 
 ## 4. 一轮迭代的端到端流程

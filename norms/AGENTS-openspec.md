@@ -1,20 +1,34 @@
-# AGENTS-openspec.md OpenSpec Skill 协作契约
+# AGENTS-openspec.md OpenSpec 变更工作台规范
 
 ## 一、openspec 与规范体系的边界
 
 openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边界表述的唯一权威源（§六.7 主题单一权威）：
 
 - **定位**：openspec 是变更加工的**执行引擎**（new / propose / apply / archive）；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 产物语言）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）
-- **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / specs / design / tasks）是加工过程，非成果物
-- **规范内容变更 [必须] 走 skip_specs**（规则正文见 `../AGENTS.md` §六.9）
+- **适用场景**：openspec change 承载**迭代交付类工作**——有实现物、有验证物的工作单元（能力 / 规范 / 文档 / 工具的演进皆属之，即业务实现与业务测试）；[禁止] 承载流程编排（收口 / 归档 / 推送指派，判据见 §二）与纯探索（探索走会话探索模式，结论落 design.md 或另立 change）
+- **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / design / tasks）是加工过程，非成果物
+- **规范内容变更 [必须] 走 skip_specs**（不建 spec delta；`openspec/` 不承载 specs，边界见 `../AGENTS.md` §六.9）
 - **change 主题边界 [必须] 单主题**：一个 change 只承载**同一主题**（同一目标 / 同一能力面），出现跨主题内容时 [必须] 拆分为多个 change；本条是 **change** 主题判据的唯一权威（与 `../AGENTS.md` §六.7「主题单一权威」对象不同——后者针对**规范文件**主题，本条针对 change 主题）
 - **关系继承**：其他项目通过 `AGENTS.md` 指针继承本边界；项目内 openspec 加工项目代码，同样遵守指针指向的 AGENTS-*.md
-- **skill 采用声明 [必须] 为指针式**：以 `openspec/specs/<s>/spec.md` 采用 skill 时，[必须] 只声明采用与指向，[禁止] 复述 skill 内部 `references/` 的行为正文（该规则由 `./norms/AGENTS-skill.md` 委派至本规范）
 - **自指闭环**：本规范（及整个 AGENTS-*.md）的修改也走 openspec 加工——修宪走修宪程序
 
 ## 二、tasks.md 组织规则
 
-tasks.md 组织规则（功能点配对、测试落位、三类任务归类）见 `./norms/AGENTS-test.md` §四.1。
+每个 OpenSpec 变更的 tasks.md [必须]以功能点为单位，按 TDD 循环顺序排列任务：
+
+| 任务模式 | 说明 | 示例 |
+|---------|------|------|
+| `编写测试` -> `实现代码` | 同一功能点的测试先于实现 | 登录编写测试 -> 登录实现代码 |
+| 测试直接写入 `tests/` | 测试是持久资产，不经过临时目录 | `tests/unit/user-auth.test.ts` |
+| 无需改动归类 | 三类任务（代码实现/测试编写/文档更新）通过任务文本关键词自动归类 | `实现`->代码实现、`测试`->测试编写、`文档`->文档更新 |
+
+★ 每项"实现代码"任务完成后[必须]运行对应测试命令确认通过；归档前[必须]运行全量测试确认无回归。
+
+**任务内容边界**：tasks.md 只装**本迭代任务**——功能点 TDD 对（`编写测试` → `实现代码`）与三类任务（代码实现 / 测试编写 / 文档更新）。
+
+- [禁止] 把**收口指派**写成任务：`准出` / `收口` / `归档` / `推送分支` / `合并主干` 等。判据为语义——「是否在指派一个收口动作」，**不**以是否点名具体 skill 为准绳（点名与否皆禁）。
+- 正例：`实现登录接口`、`编写登录单元测试`、`更新 deploy/README.md`；反例：`经 <skill> 固化为可合并分支`、`归档本 change`、`推送分支`。
+- **闭环触发归上层状态驱动**：change 完成后由上层治理能力从 `openspec list` 的 `complete` 状态发现并执行准出 / 归档；[禁止] 以 tasks 任务行承载该触发。历史「归档本 change」任务行自本规则起**前向失效**，不回改。
 
 ## 三、Skill 协作规范
 
@@ -24,10 +38,10 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | `./norms/AGENTS-test.md` §四.1 |
+| tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | 本文件 §二 |
 | tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./norms/AGENTS-docs.md` §三 |
-| tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | `./norms/AGENTS-test.md` §四.1 |
-| tasks.md 创建后 | tasks.md 无收口/归档指派任务（只装迭代任务） | `./norms/AGENTS-test.md` §四.1 |
+| tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | 本文件 §二 |
+| tasks.md 创建后 | tasks.md 无收口/归档指派任务（只装迭代任务） | 本文件 §二 |
 | tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/AGENTS-openspec.md` §4.1 |
 | tasks.md 创建后 | 上游引用完整性（愿景/架构/技术方案，缺层显式标注） | `./norms/AGENTS-project.md` §6.3 |
 
@@ -35,9 +49,9 @@ tasks.md 组织规则（功能点配对、测试落位、三类任务归类）�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 开始实施前 | 三类任务各至少一项 | `./norms/AGENTS-test.md` §四.1 |
+| 开始实施前 | 三类任务各至少一项 | 本文件 §二 |
 | 每项「实现代码」完成后 | 运行对应测试并确认新增测试通过 | `./norms/AGENTS-test.md` §四.2 |
-| 所有任务完成后 | 三类已勾选任务各有至少一项 | `./norms/AGENTS-test.md` §四.1 |
+| 所有任务完成后 | 三类已勾选任务各有至少一项 | 本文件 §二 |
 
 ### openspec-archive-change 阶段
 
@@ -95,10 +109,10 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 
 ### 归档时机（master 分支）
 
-- [必须] 归档（含 spec 合并进主 spec）在 **master 分支**上执行
+- [必须] 归档在 **master 分支**上执行
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
 - [必须] 归档动作在 feature 分支合并进 master **之后**执行；未合并 → 不归档
 
-**最后更新**：2026-10-11
-**版本**：2.12
+**最后更新**：2026-10-25
+**版本**：2.14
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）

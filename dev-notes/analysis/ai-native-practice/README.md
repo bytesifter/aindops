@@ -164,7 +164,7 @@ AI辅助 ----------> AI增强 ----------> AI原生 ----------> AI自治
 | 2 | 交接 | 命名 churn（三周内多次改名：and-worktree-governance -> and-local-governance -> and-dev-governance -> and-env-tidy） | `norms/retired-names.yaml`【已核实】 | 外来者面对考古现场；内部有退役名兜底，外部没有 |
 | 3 | 交接 | 路由式多文件规范（偏离 AGENTS.md 标准「单文件自包含」精神） | `AGENTS.md` §二【已核实】 | 加载多跳，对不守路由纪律的 harness 断链 |
 | 4 | 交接 | 元规则学习曲线（四族元规则 / 准入三问 / 模态标记） | `AGENTS.md` §六【已核实】 | 贡献前需先学「规范的语言」 |
-| 5 | 演化 | harness 深耦合（CLI spec 写死「生成 opencode command 文件」；orphan-reclaim 脚本；.opencode 挂载） | `openspec/specs/andops-cli/spec.md`、`scripts/opencode-orphan-reclaim`【已核实】 | opencode 大改 / 停更 = 迁移工程 |
+| 5 | 演化 | harness 深耦合（CLI spec 写死「生成 opencode command 文件」；.opencode 挂载） | `openspec/specs/andops-cli/spec.md`【已核实】 | opencode 大改 / 停更 = 迁移工程 |
 | 6 | 演化 | vendoring 无版本钉（openspec-* skill 副本仅带 `author: openspec`，无版本字段；CLI 零运行时依赖，模板分发） | `.opencode/skills/openspec-*`、`cli/package.json`【已核实】 | fork drift：上游变化不可见 |
 | 7 | 社区 | 只取不予（消费 OpenSpec / opencode / Agent Skills / AGENTS.md 四个社区成果，无回馈） | 全仓检索【已核实】 | 自用语境无罪；公开化瞬间成立 |
 

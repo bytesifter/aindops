@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-25
+skip_specs: true
+goal: 删除 openspec/specs 整体（13 份 spec），守卫四面化，宪法 §六.9 重写，内容归属体系（norms/skills/cli/config context）并立内容->落点总图与引用白名单

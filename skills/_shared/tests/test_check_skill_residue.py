@@ -3,10 +3,10 @@
 
 判定逻辑在 `check_skill_residue.py`。本用例同时做两件事：
 
-1. 用临时目录 fixture 覆盖两条不变式的**正反例**（I1 空壳 skill、I2 悬空 spec，含 `_shared`
-   与非 `and-*` 能力 spec 的豁免）；
+1. 用临时目录 fixture 覆盖不变式的**正反例**（I1 空壳 skill，含 `_shared` 豁免）；
 2. 薄封装跑**真实仓**，使收口套件（`python -m pytest skills/_shared/tests`）自动覆盖残留探测，
-   使「空壳 skill 目录 / 旧名 spec 目录」在自家门禁即被抓到。
+   使「空壳 skill 目录」在自家门禁即被抓到。
+   （原 I2「悬空 spec」用例已随 specs 机制退役删除——change `remove-specs`。）
 """
 import subprocess
 import sys
@@ -61,26 +61,18 @@ def test_shared_and_real_skill_not_flagged(tmp_path):
     assert residue.hollow_skill_dirs(tmp_path) == []
 
 
-# ---- I2 悬空 and-* 能力 spec ----
+# ---- 退役回归：spec 目录存在与否不影响探测 ----
 
-def test_dangling_spec_detected(tmp_path):
+def test_spec_dir_retired_no_effect(tmp_path):
+    """specs 机制退役：悬空 spec 检查已删，spec 目录不再产生命中。"""
     _spec(tmp_path, "and-retired-cap")
-    assert residue.dangling_and_specs(tmp_path) == ["and-retired-cap（无 skills/and-retired-cap/SKILL.md）"]
-
-
-def test_non_and_spec_exempt(tmp_path):
-    _spec(tmp_path, "andops-cli")
-    _spec(tmp_path, "exec-env")
-    assert residue.dangling_and_specs(tmp_path) == []
+    assert residue.hollow_skill_dirs(tmp_path) == []
 
 
 def test_clean_fixture_all_green(tmp_path):
     _skill(tmp_path, "and-foo")
-    _spec(tmp_path, "and-foo")
-    _spec(tmp_path, "andops-cli")
     (tmp_path / "skills" / "_shared").mkdir(parents=True)
     assert residue.hollow_skill_dirs(tmp_path) == []
-    assert residue.dangling_and_specs(tmp_path) == []
 
 
 def test_root_defaults_to_repo():

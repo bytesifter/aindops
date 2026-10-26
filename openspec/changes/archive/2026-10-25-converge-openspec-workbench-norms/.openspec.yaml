@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-25
+skip_specs: true
+goal: 工作台体例正典化——适用场景判据（宽解）立入 AGENTS-openspec §一、tasks 组织规则自 AGENTS-test §4.1 迁入并反向委托、标题去旧名

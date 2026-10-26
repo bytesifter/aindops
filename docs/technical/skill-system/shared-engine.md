@@ -34,7 +34,7 @@
 
 ## 5. 本地镜像的设计理由
 
-feature worktree 侧 `.opencode/skills/` 由 `local_copy_sync.py` 从当前 worktree `skills/` 镜像（验证前必须同步），使会话运行期读到本轮改动；master 侧副本由 `and update` 再生（`../../openspec/specs/andops-cli/`）。[禁止] 跨 worktree 取源——镜像只服务本 worktree 的自举验证，跨源会引入未合并代码。
+feature worktree 侧 `.opencode/skills/` 由 `local_copy_sync.py` 从当前 worktree `skills/` 镜像（验证前必须同步），使会话运行期读到本轮改动；master 侧副本由 `and update` 再生（`cli/README.md`）。[禁止] 跨 worktree 取源——镜像只服务本 worktree 的自举验证，跨源会引入未合并代码。
 
 **最后更新**：2026-10-24
 **版本**：1.0

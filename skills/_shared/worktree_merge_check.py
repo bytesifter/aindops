@@ -319,7 +319,7 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
 def has_code_tasks(change_dir: Path) -> bool:
     """change 是否含「代码实现」类任务：读 tasks.md，任务描述含「实现」关键词。
 
-    tasks 三类任务归类按 `AGENTS-test.md` §四.1（实现 -> 代码实现）。
+    tasks 三类任务归类按 `AGENTS-openspec.md` §二（实现 -> 代码实现）。
     任务文本含「实现」即视为有代码实现任务（档位 2 判据，D1）。
     统计全部任务行（含已勾选 [x]——complete change 任务均已勾选），
     只看任务是否属「代码实现」类，不看完成状态。
