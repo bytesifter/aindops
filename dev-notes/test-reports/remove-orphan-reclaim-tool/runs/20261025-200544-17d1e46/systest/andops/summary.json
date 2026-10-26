@@ -1,0 +1,15 @@
+{
+  "layer": "systest",
+  "app": "andops",
+  "status": "pass",
+  "code_fingerprint": "17d1e468dc2debd1fd2cd484432abb2fed860bf3aab28f7292b895e14cb93c30",
+  "timestamp": "2026-10-25T20:06:49+08:00",
+  "counts": {
+    "cases": 16,
+    "passed": 16,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  }
+}
