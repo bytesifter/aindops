@@ -1,8 +1,8 @@
 # unit 层测试报告 —— andops
 
 - status: **pass**
-- code_fingerprint: `aa0d8a381382c6eab0e68a192f6af0ea2df0d17b965888cdb5ddcadf36a026cb`
-- 时间: 2026-10-25T23:29:17+08:00
+- code_fingerprint: `e6da62ec663bfc38f7cd48987d10dc97014f005dd7a6b6fca1f20297c51dd4ef`
+- 时间: 2026-10-26T09:30:43+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
