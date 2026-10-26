@@ -30,7 +30,8 @@ has_key() { case "$2" in *"$1='"*) echo 1 ;; *) echo 0 ;; esac; }
 # ---- 注入样本（模拟"AI 读 agents-defaults.yaml.machine 后经 env 注入"）----
 export LOCAL_PATH_DIR="/data/local-path" CACHE_DIR="/data/cache" \
     REGISTRY_DATA_DIR="/data/registry" ANDOPS_HOME="/data/andops" STORAGE_CLASS="longhorn" \
-    K8S_VERSION="v1.99.0" LPP_VERSION="v9.9.9" REGISTRY_UI_IMAGE="registry-ui:v9"
+    K8S_VERSION="v1.99.0" LPP_VERSION="v9.9.9" REGISTRY_UI_IMAGE="registry-ui:v9" \
+    OWNER_GATE="on"
 
 pfx="$(am_machine_env_prefix)"
 
@@ -51,6 +52,10 @@ for k in CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE OBSERVE_SECTION_TIMEOUT DNS_SERV
     POD_SUBNET SERVICE_CIDR GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR ARCH PROXY_ENABLE MONITOR; do
     t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
 done
+
+echo "机主闸门开关键（G7：机器声明面 -> 目标侧 floor；未声明 ≡ on，显式 off 才关）"
+t "OWNER_GATE 在前缀中" "1" "$(has_key "OWNER_GATE" "${pfx}")"
+t "OWNER_GATE 值原样透传" "OWNER_GATE='on'" "$(printf '%s' "${pfx}" | tr ' ' '\n' | grep '^OWNER_GATE=')"
 
 echo "lib 原语默认值（ssh 原语面）"
 t "AM_SSH_OPTS 默认值存在" "1" "$([ -n "${AM_SSH_OPTS:-}" ] && echo 1 || echo 0)"

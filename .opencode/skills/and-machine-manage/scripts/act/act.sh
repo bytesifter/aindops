@@ -3,8 +3,9 @@
 # @component: and-machine-manage/act/act
 # @desc:      机器域【执行面】—— 结构化动作 (机制, 操作, 目标) + 不变量地板护栏。
 #             机制 [必须] 属闭集：fs / service / package / runtime / cluster / git；
-#             mech+op 派生命令（[禁止] 外部拼 shell）。动作 [必须] 先过 G1–G6：
-#             命中 DENY 即不动并报告；不可逆(G2) 交人；破坏性(G4) 须 --yes。
+#             mech+op 派生命令（[禁止] 外部拼 shell）。动作 [必须] 先过 G1–G7：
+#             命中 DENY 即不动并报告；不可逆(G2) 交人；破坏性(G4) 须 --yes；
+#             环境级破坏(G7) 须机主回执（--owner-confirm，HOLD 出确认单）。
 #             每个动作产出留痕记录 {对象, owner, 可逆性, 机制, 操作, 目标, 依据, 结果}(G6)。
 # @type:      act（写动作，破坏性须 --yes）
 # ================================================================
@@ -41,6 +42,7 @@ $(for m in ${MECHS}; do printf '                      %-8s %s\n' "${m}" "${MECH_
   --machine <名>    目标机（缺省取 .opencode/machines/active）
   --repo <路径>     仓库根
   --yes             破坏性动作确认（必需）
+  --owner-confirm <码>  机主回执（G7 环境级破坏放行凭据；确认单印出）
   --json            机器可读结果
 EOF
 }
@@ -56,6 +58,7 @@ while [ $# -gt 0 ]; do
         --machine) machine="${2:-}"; shift 2 ;;
         --repo)    repo="${2:-}"; shift 2 ;;
         --yes|-y)  AM_YES=1; shift ;;
+        --owner-confirm) AM_OWNER_RECEIPT="${2:-}"; shift 2 ;;  # 机主回执（G7 环境级破坏放行凭据）
         --json)    AM_JSON=1; shift ;;
         -h|--help) usage; exit 0 ;;
         *) am_die "未知参数：$1（用 --help）" ;;
@@ -115,7 +118,7 @@ printf 'DONE|%s\n' "${rc:-1}"
 PROBE
 )"
 
-out="$(am_pipe_payload "export AM_MACHINE='${machine}' AM_YES='${AM_YES:-0}' MECH='${mech}' OP='${op}' TGT='${target}' INTENT='${intent}' ARG='${arg}' $(am_machine_env_prefix)" <<<"${payload}")"
+out="$(am_pipe_payload "export AM_MACHINE='${machine}' AM_YES='${AM_YES:-0}' AM_OWNER_RECEIPT='${AM_OWNER_RECEIPT:-}' MECH='${mech}' OP='${op}' TGT='${target}' INTENT='${intent}' ARG='${arg}' $(am_machine_env_prefix)" <<<"${payload}")"
 prc=$?
 [ "${prc}" -eq 0 ] || am_die "目标机执行失败（rc=${prc}）"
 
@@ -124,6 +127,7 @@ owner="机器"
 verb="已执行"
 detail=""
 deny=0
+hold=0
 while IFS='|' read -r k rest; do
     case "${k}" in
         GUARD) detail="${rest}" ;;
@@ -138,10 +142,17 @@ elif [ "${detail#DENY}" != "${detail}" ]; then
     deny=1
 elif [ "${detail#NEED_CONFIRM}" != "${detail}" ]; then
     am_record "act:${mech}:${op}" SKIP "${detail}（补 --yes 重试）"
+elif [ "${detail#HOLD}" != "${detail}" ]; then
+    # G7 机主闸门：远端判 HOLD —— 控制侧出确认单（租户证据现采现印），留痕后以 HOLD 码退出
+    consequence="$(am_env_consequence "${mech}:${op}")"
+    [ -n "${consequence}" ] || consequence="环境级破坏动作 ${mech}:${op}"
+    am_owner_sheet "执行 ${mech}:${op} 于 ${target}（${machine}）—— ${consequence}" "${mech}:${op}"
+    am_record "act:${mech}:${op}" HOLD "${detail}（确认单已出示，补 --owner-confirm <回执码> 重试）"
+    hold=1
 else
     # G6：字段齐备方记 PASS
     if fl_record_ok "${target}" "${owner}" "reversible" "${mech}" "${op}" "${target}" "${intent:-未声明}" "${verb}"; then
-        am_record "act:${mech}:${op}" PASS "${verb} ${target}（owner=${owner} mech=${mech}${intent:+ intent=${intent}}）"
+        am_record "act:${mech}:${op}" PASS "${verb} ${target}（owner=${owner} mech=${mech}${intent:+ intent=${intent}}${AM_OWNER_RECEIPT:+ owner-confirm=${AM_OWNER_RECEIPT}}）"
     else
         am_record "act:${mech}:${op}" FAIL "留痕字段不全（G6）"
     fi
@@ -150,4 +161,5 @@ fi
 am_emit
 am_overall || exit 1
 [ "${deny}" -eq 1 ] && exit 2
+[ "${hold}" -eq 1 ] && exit "${AM_EXIT_HOLD}"
 exit 0
