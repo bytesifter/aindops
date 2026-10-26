@@ -1,8 +1,8 @@
 # systest 层测试报告 —— andops
 
 - status: **pass**
-- code_fingerprint: `7a5c207a68dc738c427a14f48f21c21d591894873b2be9c7f0a4e4156351272c`
-- 时间: 2026-10-25T16:40:49+08:00
+- code_fingerprint: `aa0d8a381382c6eab0e68a192f6af0ea2df0d17b965888cdb5ddcadf36a026cb`
+- 时间: 2026-10-26T04:03:06+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
