@@ -45,6 +45,15 @@
 - **WARNING**：无。
 - **SUGGESTION**：无。
 
+## 前置门禁留痕（and-feature-qualify §二）
+
+| 门禁 | 判定 | 依据 |
+|---|---|---|
+| 执行入口 | **放行** | `worktree_ops_gate.py --dir .` → `allowed: true`；当前会话 worktree 为 detached @486a00f（游离态，master 工作树在 D:/code/andops 非本会话），符合「非 master 的当前会话 worktree」 |
+| change 完成度 | **放行（complete）** | `worktree_branch_changes.py`（门禁时刻，source=worktree）与 `worktree_merge_check.py --completeness-only` 双判 18/18、verdict=complete；核对步已按口径重取（source=branch），两时刻一致 |
+| 本地镜像同步 | **不适用（本轮未改 skills/）** | `git diff master --name-only` + porcelain 全量核对：改动面仅 norms/×4 + openspec/changes/ + dev-notes/，零 `skills/` 命中 |
+| 档位 | delivery（默认） | 全层（unit/systest/e2e）+ 核对按 §三 判定 |
+
 ## 边界声明
 
 本报告按 `and-feature-qualify` 标准 §六 为**只读核对产物**，[禁止] 作为 `and-feature-admit` 合并门禁（G3）输入——G3 只消费分层测试证据的 `summary.json`。
