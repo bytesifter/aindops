@@ -93,7 +93,7 @@
 
 ```
 层 1  对外层        articles/                   宣传文章
-层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ user-guide / api-reference / getting-started
+层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ user-guide / api-reference / developer-guide / assets / getting-started
 层 3  迭代层        dev-notes/                  governance / requirements / proposals / test-plans / test-reports / analysis
 层 4  落地层        openspec/                   proposal / specs / design / tasks
 ```
@@ -182,7 +182,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-10-11
-**版本**：3.0
+**最后更新**：2026-10-27
+**版本**：3.1
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

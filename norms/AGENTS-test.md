@@ -108,7 +108,7 @@
 - **用例数变化** [推荐] 在 `report.md` 中列出（相对上一轮），供人判断覆盖是否被稀释
 - **接口清单核对**（系统内测试）：项目 [推荐] 在声明面声明应用接口清单；已声明的，收集方 [必须] 核对「触达 ⊇ 全集」，缺口判 `fail`（fail-closed，与 `./norms/AGENTS-deploy.md` §三镜像清单核对同构），[禁止] 记入 `invalid_skips`（该字段仅承载无理由跳过）；`report.md` [必须] 含核对段（清单数 / 触达数 / 缺口）；未声明的记不适用，不豁免其余义务
 - `report.md` 体例见 `../skills/_shared/templates/test-report.md`
-- 三层执行时机见 §1.2
+- 三层执行时机见 §4.3
 
 ## 四、测试过程
 
@@ -126,11 +126,11 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 | 检查类别 | 检查内容 | 失败处理 |
 |---------|---------|---------|
-| 重复模块检查 | 新建文件前 grep 现有代码是否存在相似功能 | 合并而非新建 |
+| 重复实现检查 | 新建文件 / 模块前是否已按 `./norms/AGENTS-code.md` §1.6 检查现有实现 | 按 §1.6 重叠分档处置 |
 | 废弃清理 | 新增功能后旧模块应标记废弃或删除 | 补充清理任务 |
 | 硬编码路径 | 代码中不包含 `"./data/"`、`"config/"` 等文件系统路径 | 改为从项目配置模块读取 |
 | 魔法数字 | 魔法数字是否已按 `./norms/AGENTS-code.md` §二 处置 | 提取为模块级常量 |
-| 提交信息 | 提交信息是否语义化、不包含无意义词 | 拒绝提交，要求重写 |
+| 提交信息 | 是否符合 `./norms/AGENTS-project.md` §5.1 | 按 §5.1 重写 |
 | 归档一致性（归档前） | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | 阻止归档，提示先更新 context |
 | 归档一致性（归档前） | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | 阻止归档，提示先更新 config.yaml |
 | 场景覆盖（归档前） | openspec 行为契约的场景与具名测试的映射完备（每个场景至少被一个具名测试锁定）且可机械核对；无行为契约的单位记不适用 | 补具名测试，或在测试计划声明豁免并写理由 |
@@ -168,7 +168,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-10-25
-**版本**：2.3
+**最后更新**：2026-10-27
+**版本**：2.4
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
