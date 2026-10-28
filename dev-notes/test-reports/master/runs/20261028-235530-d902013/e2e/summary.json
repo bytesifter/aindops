@@ -1,0 +1,15 @@
+{
+  "layer": "e2e",
+  "app": "andops",
+  "status": "pass",
+  "code_fingerprint": "d90201379463c030225b706cc45d3481150056732fae5e026c8664bc6a841cfd",
+  "timestamp": "2026-10-28T23:55:30+08:00",
+  "counts": {
+    "cases": null,
+    "passed": null,
+    "failed": null,
+    "errors": null,
+    "skipped": null,
+    "not_executed": null
+  }
+}

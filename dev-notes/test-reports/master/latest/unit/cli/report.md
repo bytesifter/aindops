@@ -1,8 +1,8 @@
 # unit 层测试报告 —— cli
 
 - status: **pass**
-- code_fingerprint: `5ccdd3c06a4f854a9d8c79aa5c3e01fc4a5773cdba9fbe46b55c6d5c70c811cf`
-- 时间: 2026-10-27T12:47:34+08:00
+- code_fingerprint: `d90201379463c030225b706cc45d3481150056732fae5e026c8664bc6a841cfd`
+- 时间: 2026-10-28T23:54:22+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
