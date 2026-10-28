@@ -38,6 +38,7 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
+| 开始前 | worktree 迁移检查（三段式：原地 / 迁入 / 新建+迁入） | `./norms/AGENTS-openspec.md` §六 |
 | tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | 本文件 §二 |
 | tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./norms/AGENTS-docs.md` §三 |
 | tasks.md 创建后 | 三类任务（代码实现/测试编写/文档更新）各至少一项 | 本文件 §二 |
@@ -49,9 +50,16 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
+| 开始实施前 | worktree 迁移检查（三段式，见 §六） | `./norms/AGENTS-openspec.md` §六 |
 | 开始实施前 | 三类任务各至少一项 | 本文件 §二 |
 | 每项「实现代码」完成后 | 运行对应测试并确认新增测试通过 | `./norms/AGENTS-test.md` §四.2 |
 | 所有任务完成后 | 三类已勾选任务各有至少一项 | 本文件 §二 |
+
+### openspec-update-change 阶段
+
+| 触发时机 | 检查 | 依据 |
+|----------|------|------|
+| 开始更新前 | worktree 迁移检查（三段式，见 §六） | `./norms/AGENTS-openspec.md` §六 |
 
 ### openspec-archive-change 阶段
 
@@ -104,8 +112,19 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 
 ### 生成与实施（feature worktree）
 
-- [禁止] 在 master worktree 执行 `openspec new change` / `openspec propose` / `openspec apply-change`
-- [必须] 新 change 的生成与实施在 feature worktree（opencode 沙箱 / feature 分支 worktree）执行
+- [禁止] 在 master worktree 执行 `openspec new change` / `openspec propose` / `openspec apply-change` / `openspec-update-change`
+- [必须] 新 change 的生成与实施在 change 专属 feature worktree 执行；执行 /opsx-propose、/opsx-apply、/opsx-update 前 [必须] 执行 worktree 迁移检查：
+
+| 判定 | 动作 |
+|------|------|
+| 会话已在 change 专属 worktree | 通过，原地继续 |
+| 专属 worktree 存在，会话不在 | [必须] 迁入该 worktree；[禁止] 新建 |
+| 专属 worktree 不存在 | propose：[必须] 新建 + 迁入；apply / update：[禁止] 新建，拒绝并提示该 change 无存活 worktree（未创建或已被治理回收），先确认产物落点，再由 propose 重建环境 |
+
+- **幂等键与绑定判定**：change 名 ↔ worktree 名 ↔ `feature/<change>` 分支名；worktree 由 change 名派生（opencode `worktree_create` 的 name 传 change 名），可复用、不增殖。专属判定：worktree 目录名 == change 名为主，worktree 挂 `feature/<change>` 分支为辅（兜底新建后 detached HEAD 瞬间分支尚不存在的情况）
+- **分支兜底**：迁入后 [必须] 确认脱离 detached HEAD（`git branch --show-current` 非空，否则执行 `git switch -c feature/<change>` 再动工）
+- **产物落盘**：propose 产物 [推荐] 落地即提交（worktree 之间只共享已提交历史，不提交则跨会话不可见）
+- **降级**：非 opencode 宿主或迁移动作无法完成时，[必须] 明示检查结果并改为人工确认落点；[禁止] 静默跳过检查继续执行
 
 ### 归档时机（master 分支）
 
@@ -113,6 +132,6 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
 - [必须] 归档动作在 feature 分支合并进 master **之后**执行；未合并 → 不归档
 
-**最后更新**：2026-10-25
-**版本**：2.14
+**最后更新**：2026-10-28
+**版本**：2.15
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）
