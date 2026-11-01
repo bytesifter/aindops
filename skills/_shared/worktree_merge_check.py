@@ -2,9 +2,13 @@
 """worktree_merge_check —— 合并门禁检查（G3 测试完整性判定，单一权威，纯标准库）
 
 对「合并 feature→master」施加门禁判定：在 feature worktree 侧读取 change 的
-测试计划（`dev-notes/test-plans/<feature>/`）声明与测试证据
-（`dev-notes/test-reports/<feature>/latest/<层>/`），按「计划承诺 → 证据兑现」
-逐层判定（G3 测试完整性）。
+测试计划（`dev-notes/test-plans/<change>/`）声明的激活立场，并在
+`dev-notes/test-reports/*/latest/**` 内按 `code_fingerprint` 定位测试证据，
+按「计划承诺 → 证据兑现」逐层判定（G3 测试完整性）。
+
+证据寻址（模型 B）：目录名只是组织标签，判定只认 `summary.json` 的
+`code_fingerprint` 是否等于当前代码树指纹；逐「层 × 被测单位」解析，
+同指纹多命中按完整路径排序取第一，采信来源记入输出的 `evidence_source`。
 
 证据形状（与 `AGENTS-test.md` §3.2 一致）：
     latest/<层>/<被测单位>/summary.json  单元 / 系统内（每个被测单位一份）
@@ -25,15 +29,15 @@
   - change 任务完整性**三态**（`completeness_verdict`，供 `and-feature-qualify` 前置门禁）：
     `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
     `incomplete > 0` -> `incomplete`；否则 `complete`。
-  - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
-  - 档位 2（含代码实现任务）：
-      - 表态段畸形 -> fail-closed 全层阻断；测试计划缺失 -> 视同全部层 needed，缺失即阻断（D3 同向从严）
-      - stance=needed 的层：该层每个负义务被测单位的证据 [必须] 齐备
-        （缺一份即 fail，fail-closed 份数对账；证据多于义务清单放行），
-        且全部证据 `status=pass`、carrier 与声明一致、代码指纹一致 -> 通过；
-        证据缺失 / 记 `not_executed` / carrier 不符（过期）/ 指纹不一致（过期）/ `status=fail` -> 阻断
-      - stance=not_needed 的层：显式豁免，证据缺失 / `not_executed` / `fail` 均放行；
-        无 carrier 声明的证据放行（存量兼容）
+  - 计划是唯一通道（无档位）：无计划 -> 阻断（未表态 = 未豁免）；
+    表态段畸形 -> fail-closed 全层阻断
+  - stance=needed 的层：该层每个负义务被测单位的证据 [必须] 齐备
+    （缺一份即 fail，fail-closed 份数对账；证据多于义务清单放行），
+    且全部证据 `status=pass`、carrier 与声明一致、代码指纹一致 -> 通过；
+    证据缺失 / 记 `not_executed` / carrier 不符（过期）/ `status=fail` -> 阻断
+  - stance=not_needed 的层：显式豁免，证据缺失 / `not_executed` / `fail` 均放行；
+    无 carrier 声明的证据放行（存量兼容）
+  - 三层全 not_needed（各带非空理由）-> 放行（原档位 1 的等价出口）
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
 语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
@@ -43,9 +47,10 @@
 
 输入:
     --dir <dir>        feature worktree 根目录（读 dev-notes/test-plans 与 test-reports）
-    --change <name>    change 名（feature 目录名 = change 名）
+    --change <name>    change 名（定位测试计划与 change 目录；不参与证据寻址）
 
-输出: JSON（stdout）—— { allowed, tier, reasons[], per_layer: {...} }
+输出: JSON（stdout）——
+    { allowed, reasons[], per_layer, task_completeness, evidence_source, plan_source }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
 """
 
@@ -329,12 +334,59 @@ def test_units_of(dirpath):
     return units, None
 
 
-def _evidence_files(layer_dir: Path, layer: str):
-    """单层证据文件：端到端固定一份，其余按被测单位子目录收集。"""
-    if layer == "e2e":
-        f = layer_dir / "summary.json"
-        return [f] if f.is_file() else []
-    return sorted(layer_dir.glob("*/summary.json"))
+def _feature_label(path: Path):
+    """证据文件所属的 feature 目录名（`dev-notes/test-reports/<feature>/latest/...`）。
+
+    目录名只是组织标签，不参与判定；仅用于输出 `evidence_source` 的可追溯性。
+    """
+    parts = Path(path).parts
+    for i in range(len(parts) - 1, -1, -1):
+        if parts[i] == "test-reports":
+            return parts[i + 1] if i + 1 < len(parts) else None
+    return None
+
+
+def _scan_dirs(dirpath: Path):
+    """`dev-notes/test-reports/` 下的 feature 目录清单（用于「已扫描 N 个」定位）。"""
+    base = Path(dirpath) / "dev-notes" / "test-reports"
+    return [p for p in base.glob("*") if p.is_dir()]
+
+
+def resolve_evidence(dirpath, layer, unit, expected_fingerprint):
+    """在 `dev-notes/test-reports/*/latest/**` 内按代码指纹定位一份证据（模型 B）。
+
+    只扫 `latest/`（当前面），不扫 `runs/`（历史留档）；e2e 恒项目一份，路径形态
+    `*/latest/e2e/summary.json`，其余为 `*/latest/<层>/<单位>/summary.json`。
+    命中集合按完整路径字符串排序取第一，使同一棵树的多命中结果确定。
+
+    返回 (path, diag)：
+      path -- 命中的证据路径；无命中为 None
+      diag -- {"scanned": 扫过的 feature 目录数, "candidates": 候选份数,
+               "unparseable": 无法解析的候选数, "mismatched": 指纹不符的候选数}
+    """
+    dirpath = Path(dirpath)
+    base = dirpath / "dev-notes" / "test-reports"
+    pattern = ("*/latest/e2e/summary.json" if layer == "e2e"
+               else f"*/latest/{layer}/{unit}/summary.json")
+    candidates = sorted(base.glob(pattern), key=lambda p: str(p).replace("\\", "/"))
+    diag = {
+        "scanned": len(_scan_dirs(dirpath)),
+        "candidates": len(candidates),
+        "unparseable": 0,
+        "mismatched": 0,
+    }
+    if expected_fingerprint is None:
+        return None, diag
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
+        except (OSError, ValueError):
+            diag["unparseable"] += 1
+            continue
+        if isinstance(data, dict) and data.get("code_fingerprint") == expected_fingerprint:
+            return path, diag
+        diag["mismatched"] += 1
+    return None, diag
 
 
 def _evidence_result(path: Path, expected_fingerprint, expected_carrier=None):
@@ -397,49 +449,82 @@ def _evidence_result(path: Path, expected_fingerprint, expected_carrier=None):
     return "pass", None
 
 
-def layer_status(evidence_root: Path, layer: str, expected_fingerprint, expected_units=None,
+def _absent_reason(layer, unit, diag, expected_fingerprint):
+    """无可用证据时的可定位理由（含指纹前缀与扫描范围）。"""
+    where = f"{layer}/{unit}" if unit else layer
+    if expected_fingerprint is None:
+        return (
+            f"{where} 证据无法定位：无法计算被测代码指纹（目录不是 git 仓库），"
+            "无法判定证据是否对应当前代码"
+        )
+    return (
+        f"{where} 证据缺失（计划承诺未兑现）：未在 dev-notes/test-reports/*/latest/ 找到"
+        f"代码指纹前 7 位为 {expected_fingerprint[:7]} 的证据"
+        f"（已扫描 {diag.get('scanned', 0)} 个 feature 目录）"
+    )
+
+
+def layer_status(dirpath, layer, expected_fingerprint, expected_units=None,
                  unit_carriers=None):
-    """单层判定：返回 (status, reasons)。
+    """单层判定：返回 (status, reasons, sources)。
 
-    计划激活的层：unit / systest 逐**负义务被测单位**对账——义务单位证据
-    缺失即 fail（份数对账，fail-closed）；证据多于义务清单放行；整层无任何
-    证据 -> missing。e2e 恒项目一份（expected_units / unit_carriers 不参与，
-    e2e 无 carrier 声明不对账）。`unit_carriers` = {被测单位: carrier 声明}
-    （§10.1），供证据 carrier 一致性对账。
+    证据按 `code_fingerprint` 逐「层 × 被测单位」在 `*/latest/**` 内寻址
+    （`resolve_evidence`）。计划激活的层：unit / systest 逐**负义务被测单位**
+    对账——该单位找不到可用证据而整层还有其他证据 -> fail（份数对账，
+    fail-closed）；整层无任何可用证据 -> missing（不采信）。e2e 恒项目一份
+    （expected_units / unit_carriers 不参与，e2e 无 carrier 声明不对账）。
+    `unit_carriers` = {被测单位: carrier 声明}（§10.1），供证据 carrier
+    一致性对账。`sources` = {层/单位: feature 目录名}（e2e 键为 `e2e`）。
     """
-    layer_dir = Path(evidence_root) / layer
+    dirpath = Path(dirpath)
     if layer == "e2e":
-        files = _evidence_files(layer_dir, layer)
-        if not files:
-            return "missing", [f"{layer} 证据缺失（计划承诺未兑现）"]
-        worst = "pass"
-        reasons = []
-        for path in files:
-            status, reason = _evidence_result(path, expected_fingerprint)
-            if status != "pass":
-                reasons.append(f"{layer}：{reason}")
-            if _SEVERITY[status] > _SEVERITY[worst]:
-                worst = status
-        return worst, reasons
+        path, diag = resolve_evidence(dirpath, layer, None, expected_fingerprint)
+        if path is None:
+            return "missing", [_absent_reason(layer, None, diag, expected_fingerprint)], {}
+        status, reason = _evidence_result(path, expected_fingerprint)
+        reasons = [] if status == "pass" else [f"e2e：{reason}"]
+        return status, reasons, {"e2e": _feature_label(path)}
 
-    if not any(layer_dir.glob("*/summary.json")):
-        return "missing", [f"{layer} 证据缺失（计划承诺未兑现）"]
-
-    worst = "pass"
+    sources = {}
+    statuses = {}
     reasons = []
+    pending = []  # [(unit, diag)]：该单位无可用证据
     for unit in expected_units or []:
-        path = layer_dir / unit / "summary.json"
-        if not path.is_file():
-            worst = "fail"
-            reasons.append(f"{layer}/{unit}：证据缺失（义务单位未兑现，份数对账 fail-closed）")
+        path, diag = resolve_evidence(dirpath, layer, unit, expected_fingerprint)
+        if path is None:
+            pending.append((unit, diag))
             continue
+        sources[f"{layer}/{unit}"] = _feature_label(path)
         status, reason = _evidence_result(path, expected_fingerprint,
                                           (unit_carriers or {}).get(unit))
+        statuses[unit] = status
         if status != "pass":
             reasons.append(f"{layer}/{unit}：{reason}")
+
+    if not sources:
+        # 整层无可用证据：候选不可解析优先报 fail（坏证据比缺证据更需修），
+        # 其余（无候选 / 指纹不符）一律 missing（不采信）
+        if any(d["unparseable"] for _, d in pending):
+            return "fail", [f"{layer}：证据无法解析（summary.json 缺失或不是合法 JSON）"], {}
+        unit, diag = (pending[0] if pending else (None, {"scanned": 0}))
+        return "missing", [_absent_reason(layer, unit, diag, expected_fingerprint)], {}
+
+    for unit, diag in pending:
+        statuses[unit] = "fail"
+        if diag["unparseable"]:
+            reasons.append(f"{layer}/{unit}：证据无法解析（summary.json 缺失或不是合法 JSON）")
+        elif diag["candidates"]:
+            reasons.append(
+                f"{layer}/{unit}：证据指纹与当前代码不一致（{diag['candidates']} 份候选均不采信）"
+            )
+        else:
+            reasons.append(f"{layer}/{unit}：证据缺失（义务单位未兑现，份数对账 fail-closed）")
+
+    worst = "pass"
+    for status in statuses.values():
         if _SEVERITY[status] > _SEVERITY[worst]:
             worst = status
-    return worst, reasons
+    return worst, reasons, sources
 
 
 def task_completeness(change_dir):
@@ -490,15 +575,17 @@ def completeness_verdict(change_dir):
     return {**tc, "verdict": "complete", "reason": "全部任务完成"}
 
 
-def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprint=_UNSET):
-    """门禁判定：change 任务完整性（档位 1）+ G3 测试完整性（档位 2）。
+def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
+    """门禁判定：计划表态 -> G3 测试完整性（无档位，计划是唯一通道）。
 
     `change_dir` 给定时附带任务完整性**报数**（`task_completeness`；不据此阻断）。
-    `expected_fingerprint` 给定时直接用于证据比对（测试注入）；默认按
+    `expected_fingerprint` 给定时直接用于证据寻址与比对（测试注入）；默认按
     `code_fingerprint(dirpath)` 计算当前代码树指纹。
+
+    `feature` 只用于定位测试计划（`dev-notes/test-plans/<feature>/`）；证据按
+    代码指纹在全库 `dev-notes/test-reports/*/latest/**` 内寻址，不受其约束。
     """
     dirpath = Path(dirpath)
-    evidence_root = dirpath / "dev-notes" / "test-reports" / feature / "latest"
 
     reasons = []
 
@@ -508,22 +595,12 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
     if change_dir is not None:
         task_comp = task_completeness(change_dir)
 
-    # 档位 1：无代码实现任务，跳过 G3（D1）
-    if not has_code_tasks:
-        return {
-            "allowed": len(reasons) == 0,
-            "tier": 1,
-            "reasons": reasons,
-            "per_layer": {},
-            "task_completeness": task_comp,
-        }
-
     if expected_fingerprint is _UNSET:
         expected_fingerprint = code_fingerprint(dirpath)
 
     plan_text = plan_text_of(dirpath, feature)
-    # 档位 2：计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 ->
-    # fail-closed 全层 fail；无段 / 层缺失视同 needed（未表态 = 未豁免，D3 同向从严）。
+    # 计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 -> fail-closed
+    # 全层 fail；无段 / 层缺失 / 无计划视同 needed（未表态 = 未豁免）。
     stances, st_err = extract_declared_stances(plan_text)
     if st_err:
         stances = None
@@ -536,6 +613,7 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
     unit_carriers = {u["name"]: u.get("carrier") for u in units} if units else {}
 
     per_layer = {}
+    evidence_source = {}
     for layer in LAYERS:
         if st_err:
             per_layer[layer] = "fail"
@@ -559,54 +637,31 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
                     f"{layer}：计划激活该层，但 test_units 无单位负该层义务（声明面与计划矛盾）"
                 )
                 continue
-        status, layer_reasons = layer_status(evidence_root, layer, expected_fingerprint,
-                                             expected, unit_carriers)
+        status, layer_reasons, layer_sources = layer_status(
+            dirpath, layer, expected_fingerprint, expected, unit_carriers
+        )
         per_layer[layer] = status
         reasons.extend(layer_reasons)
+        evidence_source.update(layer_sources)
 
     if plan_missing:
         reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
 
     return {
         "allowed": len(reasons) == 0,
-        "tier": 2,
         "reasons": reasons,
         "per_layer": per_layer,
         "task_completeness": task_comp,
+        "evidence_source": evidence_source,
+        "plan_source": feature if plan_text else None,
     }
-
-
-def has_code_tasks(change_dir: Path) -> bool:
-    """change 是否含「代码实现」类任务：读 tasks.md，任务描述含「实现」关键词。
-
-    tasks 三类任务归类按 `AGENTS-openspec.md` §二（实现 -> 代码实现）。
-    任务文本含「实现」即视为有代码实现任务（档位 2 判据，D1）。
-    统计全部任务行（含已勾选 [x]——complete change 任务均已勾选），
-    只看任务是否属「代码实现」类，不看完成状态。
-    """
-    tasks_file = Path(change_dir) / "tasks.md"
-    if not tasks_file.is_file():
-        return False
-    try:
-        # utf-8-sig：容忍 Windows 工具写入的 BOM（Set-Content -Encoding utf8 带 BOM）
-        text = tasks_file.read_text(encoding="utf-8-sig", errors="replace")
-    except OSError:
-        return False
-    for line in text.splitlines():
-        line = line.strip()
-        # 任务行：- [x] / - [X] / - [ ] 开头（勾选与否都统计，只看是否含「实现」）
-        head = line[:5].lower()
-        if head not in ("- [x]", "- [ ]"):
-            continue
-        if "实现" in line:
-            return True
-    return False
 
 
 def main():
     ap = argparse.ArgumentParser(description="合并门禁检查（G3 测试完整性判定）")
     ap.add_argument("--dir", required=True, help="feature worktree 根目录")
-    ap.add_argument("--change", required=True, help="change 名（test-plans/test-reports 的 feature 目录名）")
+    ap.add_argument("--change", required=True,
+                    help="change 名（定位测试计划与 change 目录；不参与证据寻址）")
     ap.add_argument("--changes-dir", default="openspec/changes",
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
@@ -618,7 +673,7 @@ def main():
     if a.completeness_only:
         print(json.dumps(completeness_verdict(change_dir), ensure_ascii=False, indent=2))
         return 0
-    result = judge(a.dir, a.change, has_code_tasks(change_dir), change_dir=change_dir)
+    result = judge(a.dir, a.change, change_dir=change_dir)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

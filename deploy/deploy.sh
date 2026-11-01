@@ -163,7 +163,7 @@ ns_ensure() { # $1=ns  幂等建 + 归属注记
     kubectl annotate ns "$1" "andops-ns-owner=${BRANCH:-}" >/dev/null 2>&1 || true
 }
 
-feat_dir() { # $1=分支 → 证据目录名（<feature> 口径与合并门禁一致：剥 feature/ 前缀、余斜杠转连字符=change 名）
+feat_dir() { # $1=分支 → 证据目录名（纯组织标签，不参与判定：剥 feature/ 前缀、余斜杠转连字符；门禁按 code_fingerprint 寻址证据）
     printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
 }
 
