@@ -20,10 +20,14 @@
 
 ## 三、合并门禁判据（G1-G3，档位分治）
 
-[必须] feature→master 合并前执行合并门禁判定，按 **change 是否含「代码实现」任务**分档（三类任务归类见 `./norms/AGENTS-openspec.md` §二），档位由 `_shared/worktree_merge_check.py` 确定性输出：
+[必须] feature→master 合并前执行合并门禁判定，按 **change 增量产物类型**分档，档位由 `_shared/worktree_merge_check.py` 确定性输出（`tier` + `tier_basis` + `tier_trigger_files`）：
 
-- **档位 1（基础质量）**：无代码实现任务。判据：**change 任务完整性（`task_completeness`，只报数、交人判，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致。
-- **档位 2（+ 测试完整性）**：含代码实现任务。档位 1 判据 + **G3 测试完整性**。
+- **档位 1（基础质量）**：增量（相对合并基）扣除两类非产物路径（`dev-notes/test-reports/` 测试证据、`openspec/changes/` 变更台账）后，文件全部为 `.md` 或为空——无会改变运行时行为的产物。判据：**change 任务完整性（`task_completeness`，只报数、交人判，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致。
+- **档位 2（+ 测试完整性）**：扣除上述两类路径后仍存在任一非 `.md` 文件——有行为产物。档位 1 判据 + **G3 测试完整性**；触发档位 2 的文件随 `tier_trigger_files` 输出，便于复核。
+
+[必须] 增量基准取 `git merge-base <base> HEAD`（`base` 默认 `master`，本地缺失时退 `origin/master`）。增量不可得（非 git 仓库 / 无共同祖先 / ref 均缺失）→ 回退「`tasks.md` 任务行含『实现』」关键词判据，并以 `tier_basis: task_keywords` 留痕；`tier_basis: delta` 表示按增量判定。[禁止] 在增量可得的常态下改用任务文本关键词改判档位。
+
+[必须] 分清两个消费者：任务三类分类（关键词）服务 propose / apply 钩子，面向人可读、容忍模糊（见 `./norms/AGENTS-openspec.md` §二）；门禁档位只看增量事实，面向机械判定、不容许模糊。[禁止] 用档位结论替代任务分类。
 
 [必须] change 任务完整性由 `worktree_merge_check.py` **只报数**（`task_completeness`，**两档共用**），**不据此自动阻断**：存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），并将判定与理由留痕（写入收口报告）。
 
@@ -153,6 +157,6 @@
 | unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-25
-**版本**：2.4
+**最后更新**：2026-11-01
+**版本**：2.5
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
