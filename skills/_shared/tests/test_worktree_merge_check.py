@@ -614,3 +614,94 @@ def test_carrier_not_checked_for_e2e_and_degraded(tmp_path):
     r2 = _judge(root2)
     assert r2["allowed"] is True
     assert r2["per_layer"]["unit"] == "pass"
+
+
+def _git_repo(root, files):
+    """建临时 git 仓：先把 base 提交到 master，再切 feature-x 提交 files（构造增量）。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "commit.gpgsign", "false")
+    _write(root, "base.txt", "base\n")
+    git("add", "-A")
+    git("commit", "-m", "base")
+    git("branch", "-M", "master")
+    git("switch", "-c", "feature-x")
+    for rel, content in files.items():
+        _write(root, rel, content)
+    git("add", "-A")
+    git("commit", "-m", "change")
+    return git
+
+
+def test_delta_doc_only_is_tier1_even_if_tasks_mention_impl(tmp_path):
+    """纯 .md 增量 -> 档位 1（design D1）；tasks 行引用「实现」原文不再误判档位 2。"""
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    tasks = (
+        "- [ ] 1.2 更新规范文档：把「任务描述含『实现』二字」"
+        "改为「含『实现代码』任务的 change」\n"
+    )
+    _git_repo(
+        tmp_path,
+        {
+            "docs/x.md": "# 文档\n",
+            "norms/y.md": "# 规范\n",
+            "openspec/changes/c1/tasks.md": tasks,
+        },
+    )
+    r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=change_dir)
+    assert r["tier"] == 1
+    assert r["tier_basis"] == "delta"
+    assert r["tier_trigger_files"] == []
+    assert r["per_layer"] == {}
+    assert r["reasons"] == []
+    assert r["allowed"] is True
+
+
+def test_delta_with_non_doc_file_is_tier2_with_trigger_files(tmp_path):
+    """增量含非 .md 文件 -> 档位 2（design D1），触发文件进 tier_trigger_files（D5）。"""
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    _git_repo(
+        tmp_path,
+        {
+            "skills/_shared/x.py": "x = 1\n",
+            "norms/y.md": "# 规范\n",
+            "openspec/changes/c1/tasks.md": "- [ ] 1.1 改脚本\n",
+        },
+    )
+    r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=change_dir)
+    assert r["tier"] == 2
+    assert r["tier_basis"] == "delta"
+    assert r["tier_trigger_files"] == ["skills/_shared/x.py"]
+
+
+def test_delta_unavailable_falls_back_to_task_keywords(tmp_path):
+    """增量不可得（非 git）-> 回退关键词判据（design D3），tier_basis 留痕。"""
+    d = tmp_path / "c_impl"
+    d.mkdir()
+    (d / "tasks.md").write_text("- [ ] 1.1 实现登录\n", encoding="utf-8")
+    r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=d)
+    assert r["tier"] == 2
+    assert r["tier_basis"] == "task_keywords"
+    assert r["tier_trigger_files"] == []
+
+    root2 = tmp_path / "no_repo2"
+    root2.mkdir()
+    d2 = root2 / "c_doc"
+    d2.mkdir()
+    (d2 / "tasks.md").write_text("- [ ] 1.1 更新 README 文档\n", encoding="utf-8")
+    r2 = worktree_merge_check.judge(root2, "feature-x", change_dir=d2)
+    assert r2["tier"] == 1
+    assert r2["tier_basis"] == "task_keywords"
+    assert r2["tier_trigger_files"] == []
+    assert r2["per_layer"] == {}
+    assert r2["reasons"] == []

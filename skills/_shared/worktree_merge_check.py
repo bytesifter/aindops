@@ -25,8 +25,13 @@
   - change 任务完整性**三态**（`completeness_verdict`，供 `and-feature-qualify` 前置门禁）：
     `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
     `incomplete > 0` -> `incomplete`；否则 `complete`。
-  - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
-  - 档位 2（含代码实现任务）：
+  - 档位（tier，design D1）：按**增量产物类型**判定——增量（相对合并基）文件全部
+    为 `.md`（或增量为空）-> 档位 1；存在任一非 `.md` 文件 -> 档位 2。增量不可得
+    （非 git / 基准 ref 缺失）时回退「tasks.md 任务行含『实现』」关键词判据（现状
+    语义）；判据来源记入 `tier_basis`（`delta` / `task_keywords`），触发档位 2 的
+    文件列入 `tier_trigger_files`（诊断信息，不进 `reasons`——`reasons` 只装阻断原因）
+  - 档位 1（无行为产物）：跳过 G3，不阻断（D1）
+  - 档位 2（含非 `.md` 产物）：
       - 表态段畸形 -> fail-closed 全层阻断；测试计划缺失 -> 视同全部层 needed，缺失即阻断（D3 同向从严）
       - stance=needed 的层：该层每个负义务被测单位的证据 [必须] 齐备
         （缺一份即 fail，fail-closed 份数对账；证据多于义务清单放行），
@@ -45,7 +50,7 @@
     --dir <dir>        feature worktree 根目录（读 dev-notes/test-plans 与 test-reports）
     --change <name>    change 名（feature 目录名 = change 名）
 
-输出: JSON（stdout）—— { allowed, tier, reasons[], per_layer: {...} }
+输出: JSON（stdout）—— { allowed, tier, tier_basis, tier_trigger_files, reasons[], per_layer: {...} }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
 """
 
@@ -80,6 +85,16 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 
 # 证据目录中不计入代码指纹的部分（证据自身入库不得使证据失效）
 FINGERPRINT_EXCLUDES = ("dev-notes/test-reports/",)
+
+# 档位判据的增量基准 ref（design D3）：按序尝试，均不可用则回退任务关键词判据
+DEFAULT_BASE_REFS = ("master", "origin/master")
+
+# 文档产物扩展名（design D1）：增量全部为该扩展名 -> 无运行时行为可断言 -> 档位 1
+DOC_SUFFIXES = (".md",)
+
+# 档位判据来源（judge 输出的 tier_basis）
+TIER_BASIS_DELTA = "delta"
+TIER_BASIS_TASK_KEYWORDS = "task_keywords"
 
 _UNSET = object()
 
@@ -120,6 +135,96 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
             continue
         lines.append(line)
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
+def _git(dirpath, *args):
+    """执行 git 命令；git 不可用（OSError）时返回 None。"""
+    try:
+        return subprocess.run(
+            ["git", "-C", str(dirpath), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except OSError:
+        return None
+
+
+def resolve_base(dirpath, base=None):
+    """解析增量比对基准 commit（design D3）。
+
+    `base` 给定时只用它；否则依次尝试 DEFAULT_BASE_REFS。
+
+    要求 `dirpath` 自身是仓库根（`--show-toplevel` 与自身相等）：临时目录若嵌套在
+    另一个仓库里，`git` 会向上找到外层仓库、拿外层的分支作基准，判出一个与本目录
+    无关的增量。相等性是这一层保护的唯一判据。
+
+    返回 (commit, None) 或 (None, 原因)。
+    """
+    top = _git(dirpath, "rev-parse", "--show-toplevel")
+    if top is None:
+        return None, "git 不可用"
+    if top.returncode != 0:
+        return None, "不是 git 仓库"
+    if normalize(top.stdout.strip()) != normalize(str(dirpath)):
+        return None, "当前目录不是 git 仓库根"
+    tried = []
+    for cand in ((base,) if base else DEFAULT_BASE_REFS):
+        rev = _git(dirpath, "rev-parse", "--verify", "--quiet", f"{cand}^{{commit}}")
+        if rev is None or rev.returncode != 0 or not rev.stdout.strip():
+            tried.append(cand)
+            continue
+        mb = _git(dirpath, "merge-base", cand, "HEAD")
+        if mb is None or mb.returncode != 0 or not mb.stdout.strip():
+            tried.append(f"{cand}（无共同祖先）")
+            continue
+        return mb.stdout.strip(), None
+    return None, "增量基准不可得（" + "、".join(tried) + "）"
+
+
+def changed_files(dirpath, base=None):
+    """change 增量文件清单（相对合并基，posix 归一）。
+
+    `-z` 读取：文件名含空格 / 引号时按行切分会错位，NUL 分隔无歧义。
+    返回 (files, None) 或 (None, 原因)。
+    """
+    ref, err = resolve_base(dirpath, base)
+    if ref is None:
+        return None, err
+    proc = _git(dirpath, "diff", "--name-only", "-z", ref, "HEAD")
+    if proc is None or proc.returncode != 0:
+        return None, "增量读取失败（git diff 返回非 0）"
+    return [normalize(p) for p in proc.stdout.split("\0") if p.strip()], None
+
+
+def delta_tier(dirpath, base=None):
+    """按增量产物类型判档位（design D1 / D5）。
+
+    规则：增量文件全部以 DOC_SUFFIXES 结尾（含空增量）-> 档位 1；存在任一非文档
+    产物 -> 档位 2，并列出触发文件（`tier_trigger_files` 的数据源）。
+
+    返回 {"available": bool, "tier": 1|2|None, "files": [...],
+          "trigger_files": [...], "reason": str|None}；
+    `available=False` 时调用方回退任务关键词判据（D3 的降级方向 = 现状语义）。
+    """
+    files, err = changed_files(dirpath, base)
+    if files is None:
+        return {
+            "available": False,
+            "tier": None,
+            "files": [],
+            "trigger_files": [],
+            "reason": err,
+        }
+    trigger = [f for f in files if not f.endswith(DOC_SUFFIXES)]
+    return {
+        "available": True,
+        "tier": 2 if trigger else 1,
+        "files": files,
+        "trigger_files": trigger,
+        "reason": None,
+    }
 
 
 def plan_text_of(dirpath: Path, feature=None) -> str:
@@ -490,9 +595,16 @@ def completeness_verdict(change_dir):
     return {**tc, "verdict": "complete", "reason": "全部任务完成"}
 
 
-def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprint=_UNSET):
+def judge(dirpath, feature, has_code_tasks=_UNSET, change_dir=None,
+          expected_fingerprint=_UNSET, base=None):
     """门禁判定：change 任务完整性（档位 1）+ G3 测试完整性（档位 2）。
 
+    档位判据（design D1 / D3）：优先按**增量产物类型**——相对合并基的增量文件全部
+    为文档（`.md`）或增量为空 -> 档位 1；存在任一非文档产物 -> 档位 2。增量不可得
+    （非 git 仓库 / 无共同祖先 / ref 均缺失）时回退关键词判据（`has_code_tasks`；
+    未显式给出则按 `change_dir` 现算）。判据来源写入 `tier_basis`。
+
+    `base` 指定增量基准 ref（默认按 `master` / `origin/master` 依次尝试）。
     `change_dir` 给定时附带任务完整性**报数**（`task_completeness`；不据此阻断）。
     `expected_fingerprint` 给定时直接用于证据比对（测试注入）；默认按
     `code_fingerprint(dirpath)` 计算当前代码树指纹。
@@ -508,11 +620,27 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
     if change_dir is not None:
         task_comp = task_completeness(change_dir)
 
-    # 档位 1：无代码实现任务，跳过 G3（D1）
-    if not has_code_tasks:
+    # 档位判据：增量优先，不可得时回退关键词（D3 降级方向 = 现状语义）
+    delta = delta_tier(dirpath, base)
+    if delta["available"]:
+        tier = delta["tier"]
+        tier_basis = TIER_BASIS_DELTA
+        trigger_files = delta["trigger_files"]
+    else:
+        keyword = None if has_code_tasks is _UNSET else has_code_tasks
+        if keyword is None and change_dir is not None:
+            keyword = _keyword_tier(change_dir)
+        tier = 2 if keyword else 1
+        tier_basis = TIER_BASIS_TASK_KEYWORDS
+        trigger_files = []
+
+    # 档位 1：无行为产物，跳过 G3（D1）
+    if tier == 1:
         return {
             "allowed": len(reasons) == 0,
             "tier": 1,
+            "tier_basis": tier_basis,
+            "tier_trigger_files": trigger_files,
             "reasons": reasons,
             "per_layer": {},
             "task_completeness": task_comp,
@@ -570,6 +698,8 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
     return {
         "allowed": len(reasons) == 0,
         "tier": 2,
+        "tier_basis": tier_basis,
+        "tier_trigger_files": trigger_files,
         "reasons": reasons,
         "per_layer": per_layer,
         "task_completeness": task_comp,
@@ -603,6 +733,10 @@ def has_code_tasks(change_dir: Path) -> bool:
     return False
 
 
+# judge 的同名参数会遮蔽模块函数，保留别名供函数体在回退分支调用（D3）
+_keyword_tier = has_code_tasks
+
+
 def main():
     ap = argparse.ArgumentParser(description="合并门禁检查（G3 测试完整性判定）")
     ap.add_argument("--dir", required=True, help="feature worktree 根目录")
@@ -611,6 +745,8 @@ def main():
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
                     help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
+    ap.add_argument("--base", default=None,
+                    help="档位判据的增量基准 ref（默认按 master / origin/master 依次尝试）")
     a = ap.parse_args()
 
     dirpath = Path(a.dir)
@@ -618,7 +754,8 @@ def main():
     if a.completeness_only:
         print(json.dumps(completeness_verdict(change_dir), ensure_ascii=False, indent=2))
         return 0
-    result = judge(a.dir, a.change, has_code_tasks(change_dir), change_dir=change_dir)
+    result = judge(a.dir, a.change, has_code_tasks(change_dir), change_dir=change_dir,
+                   base=a.base)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
