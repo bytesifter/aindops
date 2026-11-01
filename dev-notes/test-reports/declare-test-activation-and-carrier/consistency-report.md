@@ -5,6 +5,27 @@
 - 核对方式：openspec-verify-change 能力（只读）；核对对象 = 前置门禁口径重取的 change 列表，宿主逐个喂入（两个并行只读子代理独立核对，非实现者自核）
 - 重取列表：`declare-test-activation-and-carrier`（source=branch）、`declare-test-units-obligation`（source=diff）
 
+## 执行链路留痕（验证闭环 §三）
+
+| 步骤 | 结果 |
+|------|------|
+| 执行入口门禁 | allowed=true（游离态 HEAD，非 master） |
+| change 完整性前置门禁 | 携带 2 change，`--completeness-only` 双双 complete（15/15、11/11）→ 放行 |
+| 本地镜像同步 | `local_copy_sync.py` mirrored=6（改动命中 skills/，运行期副本 = 本轮改的 skill） |
+| 1 固化 | 落分支 feature/declare-test-activation-and-carrier，提交 182e84f |
+| 2 同步主干 | merge master → Already up to date（步骤 3 不适用） |
+| 4 一致性核对 | 本报告；可复核 CRITICAL 数=0 → 继续闭环 |
+| 5 推送 | push -u origin 成功（Gitee 新分支） |
+| 6 检出 | base clone fetch（bare 仓显式 fetch 分支）→ worktree add（182e84f）→ cd deploy |
+| 7 ensure-ready | `check --json` → {"overall":"pass"} |
+| 7 unit | 经入口 `test --layer unit`：andops pass（165 用例）、cli pass（100 用例），证据带 carrier=shared-runner |
+| 8 warm / build / up | warm 不适用（入口未暴露该动词）；build 幂等成功（零清单）；up 建 ns 成功 |
+| 9 systest / e2e | systest/andops pass（17 用例）；e2e pass（build→up→check→smoke→recycle×2 + entry-contract 全过） |
+| 10 证据 | 4 份义务证据齐（latest/ 层/单位两件套；code_fingerprint=be80c712 绑定 HEAD）；门禁自证 `worktree_merge_check.py` allowed=true、三层 pass |
+| 11 提交推送 | 验证产物提交 80c1e72 → push 成功 |
+
+一次性工作产物：入口 `job_run` 输出域已用后即清（rm -rf，证据先归档后清）；目标机 worktree 保留（分支生命终点回收归 §八/admit 侧）。
+
 ## 结论字段
 
 **可复核 CRITICAL 数：0**（带 `<file>:<lines>` 证据的 CRITICAL 个数）
