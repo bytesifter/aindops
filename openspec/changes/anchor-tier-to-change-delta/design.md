@@ -33,7 +33,16 @@
 
 ### D1 — 判据换锚：增量产物类型（扩展名判据）
 
-档位由 change 增量判定：`git diff --name-only <base>...HEAD` 列出的文件**全部为 `.md`** → 档位 1；存在任一非 `.md` 文件 → 档位 2。空增量 → 档位 1。
+档位由 change 增量判定：`git diff --name-only <base>...HEAD` 列出的文件，**扣除两类非产物路径**后**全部为 `.md`** → 档位 1；剩余存在任一非 `.md` 文件 → 档位 2。扣完为空 → 档位 1。
+
+两类非产物路径（与「是否交付会改变运行时行为的产物」这一判定目标无关）：
+
+| 路径 | 是什么 | 为什么不计入 |
+|------|--------|--------------|
+| `dev-notes/test-reports/**` | 测试证据（`summary.json` / `junit.xml` / `rc.txt`） | 门禁的**输入**，不是被测对象；与 `FINGERPRINT_EXCLUDES` 同源理由 |
+| `openspec/changes/**` | change 台账（`.openspec.yaml` 等） | `openspec new change` 自动生成的编排元数据，不是运行时产物 |
+
+排除不是可选项而是判据成立的前提：本仓 **184/184 个已归档 change 都含 `.openspec.yaml`**（实测），证据目录以 `.json` / `.xml` / `.txt` 为主。不排除则任何 change 都必然含非 `.md` 文件，判据恒为档位 2，换锚等于没做。
 
 选 `.md` 作为唯一「文档产物」判据的理由：测试只断言运行时行为，`.md` 文件不可能改变运行时行为，这是本仓唯一**无须维护清单**就能成立的确定性分界。`norms/`、`docs/`、`dev-notes/`、`articles/`、`openspec/` 下的规范与文档全部落在 `.md`；`skills/**/SKILL.md`、`references/*.md`（本仓最大宗的变更类型）也落在 `.md`。
 
@@ -69,6 +78,7 @@
 ## Risks / Trade-offs
 
 - [纯 `.md` 增量但确有行为影响——`SKILL.md` 编排剧变、`.md` 内嵌可执行片段] → 门禁只闸「测试证据」，不闸正确性；这类变更的正确性由准出侧 AI 判定（`and-feature-qualify` 的 change↔代码一致性核对）与审计能力承担，不在 G3 职能内
+- [排除路径会漏判藏在其中的产物（如有人把 `.sh` 放进 `openspec/changes/**`）] → 这两类路径的语义已由规范固定（证据目录 / change 台账），放入可执行产物属违规用法；排除范围以**路径前缀**而非扩展名维护，两处、不随语言增长
 - [非 `.md` 声明面改动（如 `deploy/project.yaml` 的 `test_units`）仍判档位 2，可能要求实际不存在的证据] → 保守方向：失败表现为「要求补证据 / 走显式豁免」，而非静默漏测；`not_needed` 通道仍可用
 - [增量基准取错（feature 侧本地 `master` 落后于远端）导致误判档位 1] → `tier_basis` 与触发文件清单留痕可复核；且准出要求 feature 与主干同步，基准落后属流程异常，已由准出前置判定覆盖
 - [非 git 环境] → 回退关键词，行为等同现状，不新增失败面
@@ -77,7 +87,7 @@
 ## Migration Plan
 
 - 单次提交即生效，无数据 / 接口迁移；回滚 = revert 该提交（恢复关键词判据），档位结论回到现状
-- 生效后对 `sweep-norm-topic-authority-residue` 的真实增量复算一次，期望档位由 2 变 1（该 change 的增量全为 `.md`，含证据文件），作为换锚的实跑自证；该复算只读，不改该 change 任何产物
+- 生效后对 `sweep-norm-topic-authority-residue` 的真实增量复算一次，期望档位由 2 变 1（该 change 的增量扣除台账与证据后全为 `norms/**.md` + `dev-notes/analysis/*.md`），作为换锚的实跑自证；该复算只读，不改该 change 任何产物
 
 ## Open Questions
 

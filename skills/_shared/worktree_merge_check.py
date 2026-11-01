@@ -25,11 +25,13 @@
   - change 任务完整性**三态**（`completeness_verdict`，供 `and-feature-qualify` 前置门禁）：
     `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
     `incomplete > 0` -> `incomplete`；否则 `complete`。
-  - 档位（tier，design D1）：按**增量产物类型**判定——增量（相对合并基）文件全部
-    为 `.md`（或增量为空）-> 档位 1；存在任一非 `.md` 文件 -> 档位 2。增量不可得
-    （非 git / 基准 ref 缺失）时回退「tasks.md 任务行含『实现』」关键词判据（现状
-    语义）；判据来源记入 `tier_basis`（`delta` / `task_keywords`），触发档位 2 的
-    文件列入 `tier_trigger_files`（诊断信息，不进 `reasons`——`reasons` 只装阻断原因）
+  - 档位（tier，design D1）：按**增量产物类型**判定——增量（相对合并基）扣除两类
+    非产物路径（`dev-notes/test-reports/` 测试证据、`openspec/changes/` 变更台账）
+    后，文件全部为 `.md`（或扣完为空）-> 档位 1；剩余存在任一非 `.md` 文件 ->
+    档位 2。增量不可得（非 git / 基准 ref 缺失）时回退「tasks.md 任务行含『实现』」
+    关键词判据（现状语义）；判据来源记入 `tier_basis`（`delta` / `task_keywords`），
+    触发档位 2 的文件列入 `tier_trigger_files`（诊断信息，不进 `reasons`——`reasons`
+    只装阻断原因）
   - 档位 1（无行为产物）：跳过 G3，不阻断（D1）
   - 档位 2（含非 `.md` 产物）：
       - 表态段畸形 -> fail-closed 全层阻断；测试计划缺失 -> 视同全部层 needed，缺失即阻断（D3 同向从严）
@@ -57,6 +59,7 @@
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -92,6 +95,13 @@ DEFAULT_BASE_REFS = ("master", "origin/master")
 # 文档产物扩展名（design D1）：增量全部为该扩展名 -> 无运行时行为可断言 -> 档位 1
 DOC_SUFFIXES = (".md",)
 
+# 档位判据不计入的「非产物路径」（design D1）：这些路径下的文件是门禁的**输入**
+# 或变更台账元数据，不是被测对象——
+#   dev-notes/test-reports/  测试证据（structured json/xml/txt，非运行时产物）
+#   openspec/changes/        change 台账（.openspec.yaml 等，openspec new change 自动生成）
+# 不排除它们，任何 change 都必然含非 .md 文件，档位判据恒为 2（换锚失效）。
+TIER_EXCLUDES = ("dev-notes/test-reports/", "openspec/changes/")
+
 # 档位判据来源（judge 输出的 tier_basis）
 TIER_BASIS_DELTA = "delta"
 TIER_BASIS_TASK_KEYWORDS = "task_keywords"
@@ -104,6 +114,13 @@ def normalize(p: str) -> str:
     if not p:
         return p
     return p.replace("\\", "/").rstrip("/")
+
+
+def same_path(a, b) -> bool:
+    """两个路径是否指向同一处（绝对化 + 归一化；Windows 下大小写不敏感）。"""
+    return os.path.normcase(normalize(str(Path(a).resolve()))) == os.path.normcase(
+        normalize(str(Path(b).resolve()))
+    )
 
 
 def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
@@ -162,20 +179,21 @@ def resolve_base(dirpath, base=None):
 
     返回 (commit, None) 或 (None, 原因)。
     """
-    top = _git(dirpath, "rev-parse", "--show-toplevel")
+    root = Path(dirpath).resolve()
+    top = _git(root, "rev-parse", "--show-toplevel")
     if top is None:
         return None, "git 不可用"
     if top.returncode != 0:
         return None, "不是 git 仓库"
-    if normalize(top.stdout.strip()) != normalize(str(dirpath)):
+    if not same_path(top.stdout.strip(), root):
         return None, "当前目录不是 git 仓库根"
     tried = []
     for cand in ((base,) if base else DEFAULT_BASE_REFS):
-        rev = _git(dirpath, "rev-parse", "--verify", "--quiet", f"{cand}^{{commit}}")
+        rev = _git(root, "rev-parse", "--verify", "--quiet", f"{cand}^{{commit}}")
         if rev is None or rev.returncode != 0 or not rev.stdout.strip():
             tried.append(cand)
             continue
-        mb = _git(dirpath, "merge-base", cand, "HEAD")
+        mb = _git(root, "merge-base", cand, "HEAD")
         if mb is None or mb.returncode != 0 or not mb.stdout.strip():
             tried.append(f"{cand}（无共同祖先）")
             continue
@@ -201,11 +219,12 @@ def changed_files(dirpath, base=None):
 def delta_tier(dirpath, base=None):
     """按增量产物类型判档位（design D1 / D5）。
 
-    规则：增量文件全部以 DOC_SUFFIXES 结尾（含空增量）-> 档位 1；存在任一非文档
-    产物 -> 档位 2，并列出触发文件（`tier_trigger_files` 的数据源）。
+    规则：增量中扣除 `TIER_EXCLUDES`（测试证据 / 变更台账）后，文件全部以
+    `DOC_SUFFIXES` 结尾（含扣完为空）-> 档位 1；剩余存在任一非文档产物 ->
+    档位 2，并列出触发文件（`tier_trigger_files` 的数据源）。
 
     返回 {"available": bool, "tier": 1|2|None, "files": [...],
-          "trigger_files": [...], "reason": str|None}；
+          "excluded": [...], "trigger_files": [...], "reason": str|None}；
     `available=False` 时调用方回退任务关键词判据（D3 的降级方向 = 现状语义）。
     """
     files, err = changed_files(dirpath, base)
@@ -214,14 +233,18 @@ def delta_tier(dirpath, base=None):
             "available": False,
             "tier": None,
             "files": [],
+            "excluded": [],
             "trigger_files": [],
             "reason": err,
         }
-    trigger = [f for f in files if not f.endswith(DOC_SUFFIXES)]
+    products = [f for f in files if not f.startswith(TIER_EXCLUDES)]
+    excluded = [f for f in files if f.startswith(TIER_EXCLUDES)]
+    trigger = [f for f in products if not f.endswith(DOC_SUFFIXES)]
     return {
         "available": True,
         "tier": 2 if trigger else 1,
         "files": files,
+        "excluded": excluded,
         "trigger_files": trigger,
         "reason": None,
     }

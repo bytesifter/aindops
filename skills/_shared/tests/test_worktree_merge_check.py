@@ -656,6 +656,8 @@ def test_delta_doc_only_is_tier1_even_if_tasks_mention_impl(tmp_path):
             "docs/x.md": "# 文档\n",
             "norms/y.md": "# 规范\n",
             "openspec/changes/c1/tasks.md": tasks,
+            "openspec/changes/c1/.openspec.yaml": "skip_specs: true\n",
+            "dev-notes/test-reports/feature-x/latest/unit/svc/summary.json": "{}\n",
         },
     )
     r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=change_dir)
@@ -668,7 +670,10 @@ def test_delta_doc_only_is_tier1_even_if_tasks_mention_impl(tmp_path):
 
 
 def test_delta_with_non_doc_file_is_tier2_with_trigger_files(tmp_path):
-    """增量含非 .md 文件 -> 档位 2（design D1），触发文件进 tier_trigger_files（D5）。"""
+    """增量含非 .md 产物 -> 档位 2（design D1），触发文件进 tier_trigger_files（D5）。
+
+    台账 / 证据属非产物路径，被排除，不应出现在触发清单里。
+    """
     change_dir = tmp_path / "openspec" / "changes" / "c1"
     _git_repo(
         tmp_path,
@@ -676,6 +681,9 @@ def test_delta_with_non_doc_file_is_tier2_with_trigger_files(tmp_path):
             "skills/_shared/x.py": "x = 1\n",
             "norms/y.md": "# 规范\n",
             "openspec/changes/c1/tasks.md": "- [ ] 1.1 改脚本\n",
+            "openspec/changes/c1/.openspec.yaml": "skip_specs: true\n",
+            "dev-notes/test-reports/feature-x/latest/e2e/summary.json": "{}\n",
+            "dev-notes/test-reports/feature-x/runs/r1/unit/a/junit.xml": "<testsuite/>\n",
         },
     )
     r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=change_dir)
