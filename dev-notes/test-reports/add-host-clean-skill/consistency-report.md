@@ -125,6 +125,8 @@
 
 **回归**：`tests/*.test.ps1` 十个文件 **613 断言 0 失败**（较修复前 591 增 22 条）；`check_skill_contracts.py` / `check_norms.py` / `check_verification_pipeline.py` / `check_skill_copy_sync.py` 均 exit=0；`openspec validate add-host-govern-skill --strict` = valid。
 
+**分层证据与门禁自证**：见 `dev-notes/test-reports/add-host-clean-skill/gate-selfcheck.md`（四份 `summary.json` 均 `pass`、指纹 `5c4b800…`；门禁 `allowed=true`、`evidence_source` 四路齐备、判定耗时 162/183/161 ms）。
+
 **复核新提建议（均为 SUGGESTION，本轮已处理 4 条）**：
 
 - 已处理：`report-only` 与其他门序不一致（三道门改为只在非只读档生效，补 M5.5/M5.6）；`tasks.md` 断言计数 16 → 17；`SKILL.md` description 门归属不对称；`migration-standards.md` 对「双重生效」的过度承诺（改为「系统目录与枚举类双层；deny-list 与提权由执行层强制」）。
