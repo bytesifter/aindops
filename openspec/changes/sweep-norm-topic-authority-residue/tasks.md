@@ -34,3 +34,7 @@
 - [x] 5.2 复跑守卫脚本（按各自 `--help` 确认传参）：`skills\_shared\tests\check_skill_contracts.py`、`check_skill_copy_sync.py`、`check_skill_residue.py`、`check_skill_self_ref.py`，验证全过——skill 面对被修订的规范表行无隐性依赖
 - [x] 5.3 按 and-norm-audit 口径语义复审 ③ 边界与重复、④ 内部一致性两维度：逐条确认 F1–F5 关闭（原文对照 + 修订后文本），复审结论落 `dev-notes/analysis/norm-echo-row-audit.md`「复审」节。验证：该节存在且五条各有「关闭」判定与证据行
 - [x] 5.4 跑 `openspec validate "sweep-norm-topic-authority-residue" --type change`，验证 `valid: true`（零 delta + `skip_specs: true` 合法通过）
+
+## 6. 准出核对触发的收口补漏（2026-11-01 复跑）
+
+- [x] 6.1 一致性核对（合并 master 后重跑）报出 WARNING：`norms/AGENTS-test.md` §4.2 门禁表「魔法数字」行锚指向错位（`§二` → 应为 `§1.2`，错位生于 `717523a`，属任务 2.4 九行自检漏网）。收口补一步：锚改 `§1.2`。验证：`check_norms.py` 复跑 0 findings；`dev-notes/test-reports/sweep-norm-topic-authority-residue/consistency-report.md` §「WARNING 1 的处置」留痕
