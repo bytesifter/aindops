@@ -1,10 +1,12 @@
 # 分层测试证据模板（and-feature-qualify）
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 本模板是 **and-feature-qualify 测试证据人读面（`report.md`）结构的唯一权威**。每份证据由两面组成：
 
 ```
-dev-notes/test-reports/<feature>/latest/<层>/<应用>/summary.json   机器读（判定唯一输入）
-dev-notes/test-reports/<feature>/latest/<层>/<应用>/report.md      人读（由 summary.json 渲染）
+dev-notes/test-reports/<feature>/latest/<层>/<被测单位>/summary.json   机器读（判定唯一输入）
+dev-notes/test-reports/<feature>/latest/<层>/<被测单位>/report.md      人读（由 summary.json 渲染）
 dev-notes/test-reports/<feature>/latest/e2e/summary.json + report.md   端到端整项目一份
 ```
 
@@ -14,41 +16,45 @@ dev-notes/test-reports/<feature>/latest/e2e/summary.json + report.md   端到端
 
 ## `summary.json` 形状
 
+形状与入口 `deploy.sh` `evidence_emit` 产出逐字段一致：
+
 ```json
 {
   "layer": "unit",
-  "app": "<应用名>",
+  "unit": "<被测单位名>",
   "status": "pass",
-  "reason": "",
   "code_fingerprint": "<64 位十六进制>",
-  "started_at": "<YYYY-mm-dd HH:MM:SS>",
-  "finished_at": "<YYYY-mm-dd HH:MM:SS>",
+  "timestamp": "<ISO-8601 时间>",
   "counts": {
-    "tests": 10,
+    "cases": 10,
     "passed": 10,
-    "failures": 0,
+    "failed": 0,
     "errors": 0,
     "skipped": 0,
-    "invalid_skips": 0
-  }
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "reason": "<仅 status 非 pass 且原因非空时携带>"
 }
 ```
 
-- `status` 三态：`pass` / `fail` / `not_executed`；非 `pass` 时 `reason` [必须] 非空。
+- `status` 三态：`pass` / `fail` / `not_executed`；非 `pass` 时 [必须] 附 `reason`（条件字段，`pass` 时不写）。
+- `carrier`：执行载体，取自声明面 `test_units` 的 `carrier`（`./norms/AGENTS-deploy.md` §10.1，unit / systest 随入口装配产出必带）；e2e 与退化单位无声明 → **不写该字段**；无字段的历史证据由门禁放行（存量兼容），有字段则与声明对账、不符判过期。
 - `counts` 未采集 [必须] 写 `null`，[禁止] 写 `0`（`0` 只表示「采集到且为零」）。
-- 端到端证据 `app` 写 `null`。
+- 端到端证据 `unit` 写 `null`（整项目一份，无被测单位）。
 
 ## `report.md` 结构
 
 ```markdown
-# <层>测试证据 <feature> / <应用>
+# <层>测试证据 <feature> / <被测单位>
 
 - 时间：<YYYY-mm-dd HH:MM:SS>
 - 层：unit / systest / e2e
-- 应用：<应用名>（端到端写「整个项目」）
+- 被测单位：<被测单位名>（端到端写「整个项目」；义务清单见 `deploy/project.yaml` 的 `test_units`，`norms/AGENTS-test.md` §1.1）
 - 分支：<feature/<change>>
 - 档位（profile）：delivery / smoke
 - 代码指纹：<前 12 位>
+- 执行载体：<声明面 carrier（如 shared-runner）；无声明（e2e / 退化）省略本行>
 - 标准版本：<references/verify-standards.md 版本>
 
 ## 摘要
@@ -83,11 +89,11 @@ dev-notes/test-reports/<feature>/latest/e2e/summary.json + report.md   端到端
 
 - **数字**：摘要各数字 [必须] 与 `summary.json` 的 `counts` 一一对应；未采集渲染为 `—`，[禁止] 渲染为 `0`。
 - **结论**：直接取 `status`；`not_executed` 时 [必须] 写原因（如无环境 / 层未激活）。
-- **跳过**：[必须] 写理由；空理由计入 `invalid_skips`，该证据判 `fail`。
+- **跳过**：[必须] 写理由；门禁对 `invalid_skips > 0` 判 `fail`（判定器通用规则——入口 `evidence_emit` 产出的计数桶不携带该键，空理由跳过由 AI 门禁层语义复核兜底，见 `../../and-feature-admit/references/integration-standards.md` AI 门禁层检查项）。
 - **零用例 / 全部跳过**：判 `not_executed`，[禁止] 判 `pass`。
-- **用例数变化**：相对同一「层 × 应用」上一份证据；首轮写「首轮」。只作提示，不作门禁判据。
+- **用例数变化**：相对同一「层 × 被测单位」上一份证据；首轮写「首轮」。只作提示，不作门禁判据。
 - **档位**：`delivery` 出「摘要 + 明细」；`smoke` 只出「摘要」（明细可省）。
 - 证据 [必须] 随分支提交入库（证据留存 + 远端可消费）。
 
-**最后更新**：2026-10-18
-**版本**：2.0
+**最后更新**：2026-11-01
+**版本**：2.2

@@ -7,8 +7,18 @@
 逐层判定（G3 测试完整性）。
 
 证据形状（与 `AGENTS-test.md` §3.2 一致）：
-    latest/<层>/<应用>/summary.json     单元 / 系统内（每个应用一份）
+    latest/<层>/<被测单位>/summary.json  单元 / 系统内（每个被测单位一份）
     latest/e2e/summary.json             端到端（整个项目一份）
+
+义务来源（与 `AGENTS-test.md` §1.1 / `AGENTS-deploy.md` §10.1 一致）：
+    deploy/project.yaml 的 `test_units` 声明被测单位、层标志与执行载体 carrier
+    （受限解析，形状不符即 fail-closed）；未声明按退化单位（整项目 = 一个单位
+    `_project`）。
+
+激活来源（与 `AGENTS-test.md` §1.3 一致）：
+    测试计划 README 的 ```test-stances 机器读表态段（受限解析，畸形 fail-closed）；
+    三态：needed 激活 / not_needed 显式豁免（reason 非空）/ 段或层缺失视同 needed
+    （未表态 = 未豁免）。计划散文不参与激活判定（机器读面权威）。
 
 判定口径（与 `and-feature-admit/references/integration-standards.md` §三 G3 一致）：
   - change 任务完整性（`task_completeness`）：**只报数，不据此阻断**（未完成任务交人判）
@@ -17,10 +27,13 @@
     `incomplete > 0` -> `incomplete`；否则 `complete`。
   - 档位 1（无代码实现任务）：跳过 G3，不阻断（D1）
   - 档位 2（含代码实现任务）：
-      - 测试计划缺失 -> 视为声明全部三层需要，缺失即阻断（D3 从严）
-      - 计划声明「需要该层」：该层全部证据 `status=pass` 且代码指纹一致 -> 通过；
-        证据缺失 / 记 `not_executed` / 指纹不一致（过期）/ `status=fail` -> 阻断
-      - 计划声明「不需要该层」：证据缺失 -> 通过（按需豁免）
+      - 表态段畸形 -> fail-closed 全层阻断；测试计划缺失 -> 视同全部层 needed，缺失即阻断（D3 同向从严）
+      - stance=needed 的层：该层每个负义务被测单位的证据 [必须] 齐备
+        （缺一份即 fail，fail-closed 份数对账；证据多于义务清单放行），
+        且全部证据 `status=pass`、carrier 与声明一致、代码指纹一致 -> 通过；
+        证据缺失 / 记 `not_executed` / carrier 不符（过期）/ 指纹不一致（过期）/ `status=fail` -> 阻断
+      - stance=not_needed 的层：显式豁免，证据缺失 / `not_executed` / `fail` 均放行；
+        无 carrier 声明的证据放行（存量兼容）
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
 语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
@@ -46,12 +59,21 @@ from pathlib import Path
 
 LAYERS = ("unit", "systest", "e2e")
 
-# 每层在测试计划文本中的识别关键词（中文为主，兼容英文与旧称）
-LAYER_KEYWORDS = {
-    "unit": ["单元", "unit"],
-    "systest": ["系统内", "systest", "集成", "integration"],
-    "e2e": ["端到端", "e2e"],
-}
+# 退化被测单位（AGENTS-test.md §1.1）：项目未声明 test_units 时，整项目视为一个单位
+DEGRADED_UNIT = "_project"
+
+# test_units 层标志合法取值（norms/AGENTS-deploy.md §10.1；e2e 恒项目一份，不进清单）
+UNIT_LAYERS = ("unit", "systest")
+
+# test_units 执行载体合法取值（norms/AGENTS-deploy.md §10.1）：执行环境原型，
+# 只管执行环境，被测形态归 AGENTS-test.md §4.3
+CARRIER_VALUES = ("local", "in-image", "shared-runner")
+
+# 计划机器读表态段（norms/AGENTS-test.md §1.3）：自定义 fence 标记，防误匹配普通 yaml 块
+STANCE_FENCE_OPEN = "```test-stances"
+
+# 表态 stance 合法取值（norms/AGENTS-test.md §1.3）；段或层缺失视同 needed（未表态 = 未豁免）
+STANCE_VALUES = ("needed", "not_needed")
 
 # 证据状态严重度：用于同层多应用时取最坏结果
 _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
@@ -120,31 +142,209 @@ def plan_text_of(dirpath: Path, feature=None) -> str:
     return "\n".join(parts)
 
 
-def extract_declared_layers(plan_text: str) -> set:
-    """从测试计划文本提取声明需要验证的测试层（关键词命中即声明）。
+def extract_declared_stances(plan_text: str):
+    """从测试计划文本提取 `test-stances` 机器读表态段（三态，AGENTS-test.md §1.3）。
 
-    计划未提及某层 = 未声明需要（按需豁免口径，D2）。计划缺失（空文本）
-    由调用方按 D3 从严处理，不在此兜底。
+    逐行扫描定位 ```test-stances 围栏（自定义标记，防误匹配普通 yaml 块），
+    围栏内按受限规则读取（`layer_stances:` 顶段 + `- layer:` 列表项 +
+    `stance:` / `reason:` 键值 + `#` 注释）；畸形（未闭合 / 非法 stance /
+    非法 layer / 重复层 / 流式）fail-closed 报全局行号。
+
+    三态语义：needed -> 激活对账；not_needed -> 显式豁免（reason [必须]
+    非空，空 reason 视同 needed）；段或层缺失 -> 视同 needed（未表态 =
+    未豁免，计划缺失从严 D3 的同向延伸）。计划散文不再参与激活判定
+    （机器读面权威，散文矛盾交 AI 门禁 / 人判）。
+
+    返回 (stances, error)：
+      stances=dict、error=None -> {layer: "needed" | "not_needed"}（仅显式表态的层；
+                                  not_needed 且 reason 为空已在解析时归一为 needed）
+      stances=None、error=str  -> 表态段畸形（调用方 [必须] fail-closed）
+    空文本 / 无表态段 -> ({}, None)：全层视同 needed，由调用方装配。
     """
-    declared = set()
+    stances = {}
     if not plan_text:
-        return declared
-    for layer, kws in LAYER_KEYWORDS.items():
-        if any(kw in plan_text for kw in kws):
-            declared.add(layer)
-    return declared
+        return stances, None
+    lines = plan_text.splitlines()
+    in_fence = False
+    cur_layer = None
+    saw_fence = False
+    raw = {}  # layer -> {"stance": str|None, "reason": str|None}（stance / reason 顺序无关）
+    for i, raw_line in enumerate(lines, 1):
+        line = raw_line.split("#", 1)[0].rstrip() if in_fence else raw_line.rstrip()
+        s = line.strip()
+        if not in_fence:
+            if s == STANCE_FENCE_OPEN:
+                in_fence = True
+                saw_fence = True
+                cur_layer = None
+            continue
+        if s == "```":
+            in_fence = False
+            cur_layer = None
+            continue
+        if not s:
+            continue
+        if s == "layer_stances:":
+            continue
+        if s.startswith("- "):
+            body = s[2:].strip()
+            if not body.startswith("layer:"):
+                return None, f"测试计划表态段第 {i} 行：列表项仅支持 layer 键起头"
+            layer = body[len("layer:"):].strip()
+            if layer not in LAYERS:
+                return None, f"测试计划表态段第 {i} 行：layer 取值非法（{layer!r}，仅 unit / systest / e2e）"
+            if layer in raw:
+                return None, f"测试计划表态段第 {i} 行：层 {layer} 重复表态"
+            cur_layer = layer
+            raw[layer] = {"stance": None, "reason": None}
+            continue
+        k, _, v = s.partition(":")
+        k, v = k.strip(), v.strip()
+        if k == "stance" and cur_layer is not None:
+            if v not in STANCE_VALUES:
+                return None, f"测试计划表态段第 {i} 行：stance 取值非法（{v!r}，仅 needed / not_needed）"
+            raw[cur_layer]["stance"] = v
+        elif k == "reason" and cur_layer is not None:
+            raw[cur_layer]["reason"] = v
+        else:
+            return None, (
+                f"测试计划表态段第 {i} 行：无法识别的行（仅 layer_stances / - layer: / stance: / reason:）"
+            )
+    if in_fence:
+        return None, "测试计划表态段 fence 未闭合（```test-stances 缺收尾 ```）"
+    if saw_fence:
+        for layer, item in raw.items():
+            if item["stance"] is None:
+                return None, f"测试计划表态段：层 {layer} 缺 stance 取值（needed / not_needed）"
+            # 空原因豁免无效（§1.3）：not_needed 的 reason [必须] 非空，空 / 缺失视同 needed
+            if item["stance"] == "not_needed" and not (item["reason"] or "").strip():
+                item["stance"] = "needed"
+            stances[layer] = item["stance"]
+    return stances, None
+
+
+def test_units_of(dirpath):
+    """读 `deploy/project.yaml` 的 `test_units` 被测单位声明（受限解析）。
+
+    schema 与形状禁令见 `AGENTS-deploy.md` §10.1；义务口径见 `AGENTS-test.md` §1.1。
+    合法输入域 = 两空格缩进的平铺列表 / 键值对 + `#` 注释；锚点 / 流式 / 多行折叠
+    一律不可解析（§10.1 形状禁令——解析失败 fail-closed，报文件与行号）。
+    纯标准库（skill 体系零第三方依赖），与入口 `deploy.sh` 的 `test_units_for` 同规则。
+
+    返回 (units, error)：
+      units=list、error=None   -> 声明清单（[{"name": str, "layers": [str], "carrier": str}]，形状已校验）
+      units=None、error=None   -> 项目未声明 test_units（调用方按退化单位对账）
+      units=None、error=str    -> 声明不可解析 / 形状不符（调用方 [必须] fail-closed）
+    """
+    path = Path(dirpath) / "deploy" / "project.yaml"
+    try:
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None, None  # 无声明文件 = 未声明（退化路径）
+    units, cur, in_layers, section, err = [], None, False, False, None
+    declared = False
+    section_line = 0
+    for i, raw in enumerate(text.splitlines(), 1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if not line.startswith(" "):  # 顶层：仅认 `test_units:` 开段
+            stripped = line.strip()
+            if stripped == "test_units:":
+                section = True
+                declared = True
+                section_line = i
+            elif stripped.startswith("test_units:"):
+                return None, f"第 {i} 行：test_units 含流式 / 内联语法（§10.1 [禁止]）"
+            else:
+                section = False
+            cur, in_layers = None, False
+            continue
+        if not section:
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        s = line.strip()
+        if indent % 2 != 0 or indent not in (2, 4, 6):
+            err = f"第 {i} 行：缩进不符形状（两空格倍数）"
+            break
+        body = s[2:].strip() if s.startswith("- ") else s
+        if body.split(":", 1)[-1].strip().startswith(("&", "*")):
+            err = f"第 {i} 行：test_units 段含锚点 / 引用语法（§10.1 [禁止]）"
+            break
+        if s.startswith("- "):
+            if indent == 2:
+                cur = {"name": None, "layers": [], "carrier": None, "_line": i}
+                units.append(cur)
+                in_layers = False
+                kv = s[2:].strip()
+                if kv.startswith("name:"):
+                    cur["name"] = kv[5:].strip()
+                elif kv:
+                    err = f"第 {i} 行：列表项仅支持 name 键起头"
+                    break
+            elif indent == 6 and in_layers and cur is not None:
+                cur["layers"].append(s[2:].strip())
+            else:
+                err = f"第 {i} 行：列表项缩进不符形状"
+                break
+        else:
+            k, _, v = s.partition(":")
+            k, v = k.strip(), v.strip()
+            if indent != 4 or cur is None:
+                err = f"第 {i} 行：键缩进不符形状"
+                break
+            if k == "name":
+                cur["name"] = v
+            elif k == "carrier":
+                cur["carrier"] = v
+            elif k == "layers":
+                if v:  # 值位置内联列表 = 流式（§10.1 [禁止]）
+                    err = f"第 {i} 行：layers 含流式语法"
+                    break
+                in_layers = True
+            else:
+                err = f"第 {i} 行：未知键 {k}（仅 name / layers / carrier）"
+                break
+    if err:
+        return None, f"{path} 的 test_units 声明不可解析：{err}"
+    if not declared:
+        return None, None
+    if not units:
+        return None, f"{path} 第 {section_line} 行：test_units 声明为空（至少声明一个被测单位，或整段移除走退化）"
+    for u in units:
+        if not u["name"]:
+            return None, f"{path} 的 test_units 形状不符：第 {u['_line']} 行起的项 [必须] 含 name"
+        if not set(u["layers"]) <= set(UNIT_LAYERS):
+            return None, (
+                f"{path} 的 test_units 形状不符：第 {u['_line']} 行项 {u['name']} 的 "
+                "layers 取值仅 unit / systest（§10.1）"
+            )
+        if u.get("carrier") not in CARRIER_VALUES:
+            return None, (
+                f"{path} 的 test_units 形状不符：第 {u['_line']} 行项 {u['name']} 的 "
+                f"carrier [必须] 为 {(' / '.join(CARRIER_VALUES))} 之一（§10.1，补 carrier 或整段移除走退化）"
+            )
+    for u in units:
+        u.pop("_line")
+    return units, None
 
 
 def _evidence_files(layer_dir: Path, layer: str):
-    """单层证据文件：端到端固定一份，其余按应用子目录收集。"""
+    """单层证据文件：端到端固定一份，其余按被测单位子目录收集。"""
     if layer == "e2e":
         f = layer_dir / "summary.json"
         return [f] if f.is_file() else []
     return sorted(layer_dir.glob("*/summary.json"))
 
 
-def _evidence_result(path: Path, expected_fingerprint):
-    """单份证据判定：返回 (status, reason)；status ∈ pass/fail/not_executed/stale。"""
+def _evidence_result(path: Path, expected_fingerprint, expected_carrier=None):
+    """单份证据判定：返回 (status, reason)；status ∈ pass/fail/not_executed/stale。
+
+    `expected_carrier` 为声明面 `test_units` 的执行载体（§10.1）：证据记录了
+    `carrier` 且与声明不符 -> stale（跑的载体与声明不一致，证据过期范式，
+    重跑即愈）；证据无 `carrier` 字段 -> 放行（存量兼容）；声明无 carrier
+    （e2e / 退化单位）不对账。
+    """
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
     except (OSError, ValueError):
@@ -179,6 +379,14 @@ def _evidence_result(path: Path, expected_fingerprint):
     if n("failures") > 0 or n("errors") > 0:
         return "fail", f"证据自称 pass 但计数矛盾（失败 {n('failures')} / 错误 {n('errors')}）"
 
+    if expected_carrier:
+        evidence_carrier = data.get("carrier")
+        if evidence_carrier and evidence_carrier != expected_carrier:
+            return "stale", (
+                f"证据 carrier（{evidence_carrier}）与声明（{expected_carrier}）不一致，"
+                "视同未执行（重跑即愈）"
+            )
+
     if expected_fingerprint is None:
         return "stale", "无法计算被测代码指纹（目录不是 git 仓库），无法判定证据是否对应当前代码"
     fp = data.get("code_fingerprint")
@@ -189,23 +397,46 @@ def _evidence_result(path: Path, expected_fingerprint):
     return "pass", None
 
 
-def layer_status(evidence_root: Path, layer: str, expected_fingerprint):
+def layer_status(evidence_root: Path, layer: str, expected_fingerprint, expected_units=None,
+                 unit_carriers=None):
     """单层判定：返回 (status, reasons)。
 
-    计划声明需要的层：无证据 -> missing；有证据则取最坏状态（任一应用非 pass 即阻断）。
+    计划激活的层：unit / systest 逐**负义务被测单位**对账——义务单位证据
+    缺失即 fail（份数对账，fail-closed）；证据多于义务清单放行；整层无任何
+    证据 -> missing。e2e 恒项目一份（expected_units / unit_carriers 不参与，
+    e2e 无 carrier 声明不对账）。`unit_carriers` = {被测单位: carrier 声明}
+    （§10.1），供证据 carrier 一致性对账。
     """
     layer_dir = Path(evidence_root) / layer
-    files = _evidence_files(layer_dir, layer)
-    if not files:
+    if layer == "e2e":
+        files = _evidence_files(layer_dir, layer)
+        if not files:
+            return "missing", [f"{layer} 证据缺失（计划承诺未兑现）"]
+        worst = "pass"
+        reasons = []
+        for path in files:
+            status, reason = _evidence_result(path, expected_fingerprint)
+            if status != "pass":
+                reasons.append(f"{layer}：{reason}")
+            if _SEVERITY[status] > _SEVERITY[worst]:
+                worst = status
+        return worst, reasons
+
+    if not any(layer_dir.glob("*/summary.json")):
         return "missing", [f"{layer} 证据缺失（计划承诺未兑现）"]
 
     worst = "pass"
     reasons = []
-    for path in files:
-        status, reason = _evidence_result(path, expected_fingerprint)
+    for unit in expected_units or []:
+        path = layer_dir / unit / "summary.json"
+        if not path.is_file():
+            worst = "fail"
+            reasons.append(f"{layer}/{unit}：证据缺失（义务单位未兑现，份数对账 fail-closed）")
+            continue
+        status, reason = _evidence_result(path, expected_fingerprint,
+                                          (unit_carriers or {}).get(unit))
         if status != "pass":
-            label = layer if layer == "e2e" else f"{layer}/{path.parent.name}"
-            reasons.append(f"{label}：{reason}")
+            reasons.append(f"{layer}/{unit}：{reason}")
         if _SEVERITY[status] > _SEVERITY[worst]:
             worst = status
     return worst, reasons
@@ -291,21 +522,50 @@ def judge(dirpath, feature, has_code_tasks, change_dir=None, expected_fingerprin
         expected_fingerprint = code_fingerprint(dirpath)
 
     plan_text = plan_text_of(dirpath, feature)
-    # 档位 2：测试计划缺失 -> 视为声明全部层需要（D3 从严）
-    declared = extract_declared_layers(plan_text) if plan_text else set(LAYERS)
+    # 档位 2：计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 ->
+    # fail-closed 全层 fail；无段 / 层缺失视同 needed（未表态 = 未豁免，D3 同向从严）。
+    stances, st_err = extract_declared_stances(plan_text)
+    if st_err:
+        stances = None
+        reasons.append(st_err)
     plan_missing = not plan_text
+
+    # 义务来源：声明面 `test_units`（AGENTS-test.md §1.1、AGENTS-deploy.md §10.1）。
+    # 声明不可解析 -> fail-closed（激活层全 fail）；未声明 -> 退化单位（整项目一个）。
+    units, tu_err = test_units_of(dirpath)
+    unit_carriers = {u["name"]: u.get("carrier") for u in units} if units else {}
 
     per_layer = {}
     for layer in LAYERS:
-        if layer not in declared:
+        if st_err:
+            per_layer[layer] = "fail"
+            continue
+        if stances.get(layer, "needed") != "needed":
             per_layer[layer] = "skipped"
             continue
-        status, layer_reasons = layer_status(evidence_root, layer, expected_fingerprint)
+        if tu_err and layer != "e2e":
+            per_layer[layer] = "fail"
+            reasons.append(f"{layer}：{tu_err}——fail-closed，份数对账无法进行")
+            continue
+        if layer == "e2e":
+            expected = None  # 恒项目一份，不依赖义务清单
+        elif units is None:
+            expected = [DEGRADED_UNIT]
+        else:
+            expected = [u["name"] for u in units if layer in u["layers"]]
+            if not expected:
+                per_layer[layer] = "fail"
+                reasons.append(
+                    f"{layer}：计划激活该层，但 test_units 无单位负该层义务（声明面与计划矛盾）"
+                )
+                continue
+        status, layer_reasons = layer_status(evidence_root, layer, expected_fingerprint,
+                                             expected, unit_carriers)
         per_layer[layer] = status
         reasons.extend(layer_reasons)
 
     if plan_missing:
-        reasons.append("测试计划缺失，无法确认验证范围（默认需全部测试层）")
+        reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
 
     return {
         "allowed": len(reasons) == 0,

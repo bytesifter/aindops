@@ -1,15 +1,16 @@
 {
   "layer": "systest",
-  "app": "andops",
+  "unit": "andops",
   "status": "pass",
-  "code_fingerprint": "e6da62ec663bfc38f7cd48987d10dc97014f005dd7a6b6fca1f20297c51dd4ef",
-  "timestamp": "2026-10-26T09:31:58+08:00",
+  "code_fingerprint": "05da31d8fafb4140d2be011aa5792414433b9855874084bd9c0fc888415a3531",
+  "timestamp": "2026-11-01T14:35:35+08:00",
   "counts": {
-    "cases": 16,
-    "passed": 16,
+    "cases": 17,
+    "passed": 17,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
     "not_executed": 0
-  }
+  },
+  "carrier": "shared-runner"
 }

@@ -9,7 +9,7 @@ andops 自身的构建部署域：定义零工作负载项目如何经标准入�
 | 路径 | 内容 |
 |------|------|
 | `deploy.sh` | 标准入口（动词见下表；动词与退出码的跨项目契约见 `norms/AGENTS-deploy.md` §三） |
-| `project.yaml` | 项目部署声明（应用面） |
+| `project.yaml` | 项目部署声明（应用面 + 被测单位义务清单 `test_units`） |
 | `envs/` | 部署环境声明 |
 | `tests/` | 分层测试的入口侧编排（ns Job 定义等） |
 
@@ -37,10 +37,11 @@ e2e 层为部署域全动词演练：按 `build → up → check → smoke → r
 ## 测试执行载体（共享 runner 镜像 Job）
 
 - unit / systest 在目标环境 ns 内以 Job 执行——unit 为**双 Job**（python runner 跑仓库运行时 pytest 双目标：`skills/_shared/tests` + `skills/and-article-validate/tests`，单 junit；node runner 跑 CLI 套件：`npm ci` → `npm run build` → `node --test`）；被测代码以挂载方式取自本分支的目标机 worktree（入口自身工作目录），全程零镜像构建。
+- 各层执行对象（spec_apps）由 `project.yaml` 的 `test_units` 声明派生（schema：`norms/AGENTS-deploy.md` §10.1；义务口径：`norms/AGENTS-test.md` §1.1）；`--app` 过滤须为负有该层义务的已声明单位，未声明即快速失败。`summary.json` 键 `unit` = 被测单位（e2e 整项目一份，记 `null`）。
 - 执行载体为机器域预热的**共享测试 runner 镜像**（python / node 栈，自本地 registry 拉取；供给与就绪判定归 `and-machine-manage`）。runner 镜像属**测试基础设施平台件**：不出现在任何项目的构建 `FROM` 或镜像清单中，不适用 ns 启发式的应用镜像删除口径。
 - Job 只产出 junit 与原始计数；`summary.json` 的 `status` 由收集方派生。systest 层的 shell 套件经同一载体执行（含机器声明面 env 注入）。CLI Job 的 `npm ci` 属**被测前置**：失败记 `runner rc=2` → `status=not_executed`（区别于被测行为失败 `rc=1` → `fail`）。
 - 共享 runner 镜像在本地 registry 不可达时，该层执行显式失败并报告缺失的镜像引用；不以等待超时或静默跳过替代。
-- e2e 演练末步在**宿主侧**执行入口契约测试（`deploy/tests/entry-contract.test.sh`：runner 容器无 kubectl；`AM_CONTRACT_GUARD=1` 置位防递归），兼作 e2e 证据布局（`latest/e2e/` 无 app 段）的永久回归守卫。
+- e2e 演练末步在**宿主侧**执行入口契约测试（`deploy/tests/entry-contract.test.sh`：runner 容器无 kubectl；`AM_CONTRACT_GUARD=1` 置位防递归），兼作 e2e 证据布局（`latest/e2e/` 无被测单位段）的永久回归守卫。
 
 ## 就绪与证据
 
