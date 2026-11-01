@@ -1,8 +1,8 @@
 ﻿# ================================================================
 # @component: and-host-govern/tests/migrate
 # @desc:      迁移执行（migrate）契约——预检三条件、三机制成功路径、
-#              对账失败回滚、系统目录禁区、report-only 零搬移、
-#              动作门与状态计数。测试夹具使用真实文件操作，
+#              对账失败回滚、系统目录禁区、deny-list 地板、风险档 / 提权门、
+#              report-only 零搬移、动作门与状态计数。测试夹具使用真实文件操作，
 #              仅对外部工具入口（配置命令 / 厂商搬移）注入桩。
 # @type:      test
 # ================================================================
@@ -21,7 +21,7 @@ if ($libExists) {
 } else {
     # 红阶段占位：让后续断言逐条失败，而不是脚本加载即中断。
     function Invoke-HostMigrate {
-        param($Candidates, $Config, $Now, $Action, $Profile, $Elevated, $SpaceProbe, $ConfigRunner, $RelocateRunner, $Verifier)
+        param($Candidates, $Config, $Now, $Action, $Profile, $Elevated, $HighRisk, $DenyList, $SpaceProbe, $ConfigRunner, $RelocateRunner, $Verifier)
         return [pscustomobject]@{
             actions = @()
             totals  = [ordered]@{ migrated = 0; retained = 0; skipped = 0; rolled_back = 0; failed = 0 }
@@ -188,6 +188,14 @@ Assert-Match ([string]$roAction.reason) 'report-only' 'M5.2 report-only 原因�
 Assert-True (Test-Path -LiteralPath (Join-Path $roSource 'payload.bin')) 'M5.3 report-only 源未搬移'
 Assert-False (Test-Path -LiteralPath $roDest) 'M5.4 report-only 不创建目标'
 
+# 只读档不执行动作，三道执行门不应挡掉预检结论（与 clean 侧「只读档不执行」同义）。
+$roHighSource = New-TestDir $root 'ro-high-source' 1024
+$roHighDest = Join-Path $root 'ro-high-dest'
+$roHighRes = Invoke-HostMigrate -Candidates @((New-MigrateCand $roHighSource $roHighDest -Risk 'high')) -Config @{} -Now $now -Profile 'report-only'
+$roHighAction = @($roHighRes.actions)[0]
+Assert-Equal 'retained' $roHighAction.status 'M5.5 report-only 下高风险条目仍记只读档保留'
+Assert-True ($null -ne $roHighAction.precheck.space_ok) 'M5.6 report-only 下高风险条目仍给预检结论'
+
 Write-Host 'M6 动作门'
 
 $gateSource = New-TestDir $root 'gate-source' 1024
@@ -198,5 +206,55 @@ Assert-Equal 'skipped' $gateAction.status 'M6.1 非 migrate 动作被拦截'
 Assert-Match ([string]$gateAction.reason) '动作' 'M6.2 动作门原因可读'
 Assert-True (Test-Path -LiteralPath (Join-Path $gateSource 'payload.bin')) 'M6.3 动作门后源未搬移'
 Assert-Equal 0 $gateRes.totals.migrated 'M6.4 动作门后迁移计数为 0'
+
+Write-Host 'M7 deny-list 地板'
+
+$denyRoot = Join-Path $root 'deny-root'
+$denyParent = New-TestDir $denyRoot 'parent' 1024
+$denyChild = New-TestDir $denyParent 'child' 1024
+$denyDest = Join-Path $root 'deny-dest'
+$denyRes = Invoke-HostMigrate -Candidates @((New-MigrateCand $denyChild $denyDest)) -Config @{} -Now $now -Profile 'apply' -DenyList @($denyParent)
+$denyAction = @($denyRes.actions)[0]
+Assert-Equal 'skipped' $denyAction.status 'M7.1 deny-list 命中强制跳过'
+Assert-Match ([string]$denyAction.reason) 'deny-list' 'M7.2 原因指向 deny-list'
+Assert-True (Test-Path -LiteralPath (Join-Path $denyChild 'payload.bin')) 'M7.3 deny-list 命中未搬移'
+Assert-False (Test-Path -LiteralPath $denyDest) 'M7.4 deny-list 命中不创建目标'
+Assert-Equal 0 $denyRes.totals.migrated 'M7.5 deny-list 命中迁移计数为 0'
+
+Write-Host 'M8 高风险档默认只建议'
+
+$highSource = New-TestDir $root 'high-source' 2048
+$highDest = Join-Path $root 'high-dest'
+$highRes = Invoke-HostMigrate -Candidates @((New-MigrateCand $highSource $highDest -Risk 'high')) -Config @{} -Now $now -Profile 'apply'
+$highAction = @($highRes.actions)[0]
+Assert-Equal 'skipped' $highAction.status 'M8.1 高风险档默认不执行'
+Assert-Match ([string]$highAction.reason) '高风险' 'M8.2 原因指向高风险档'
+Assert-True (Test-Path -LiteralPath (Join-Path $highSource 'payload.bin')) 'M8.3 高风险档默认未搬移'
+Assert-False (Test-Path -LiteralPath $highDest) 'M8.4 高风险档默认不创建目标'
+
+$highOpenSource = New-TestDir $root 'high-open-source' 2048
+$highOpenDest = Join-Path $root 'high-open-dest'
+$highOpenRes = Invoke-HostMigrate -Candidates @((New-MigrateCand $highOpenSource $highOpenDest -Risk 'high')) -Config @{} -Now $now -Profile 'apply' -HighRisk $true
+$highOpenAction = @($highOpenRes.actions)[0]
+Assert-Equal 'migrated' $highOpenAction.status 'M8.5 显式开启后高风险档执行'
+Assert-True (Test-Path -LiteralPath (Join-Path $highOpenDest 'payload.bin')) 'M8.6 显式开启后数据搬到目标'
+
+Write-Host 'M9 无提权降级'
+
+$eleSource = New-TestDir $root 'ele-source' 2048
+$eleDest = Join-Path $root 'ele-dest'
+$eleRes = Invoke-HostMigrate -Candidates @((New-MigrateCand $eleSource $eleDest -Elevated 'yes')) -Config @{} -Now $now -Profile 'apply' -Elevated $false
+$eleAction = @($eleRes.actions)[0]
+Assert-Equal 'skipped' $eleAction.status 'M9.1 无提权时需提权条目降级为只报告'
+Assert-Match ([string]$eleAction.reason) '管理员' 'M9.2 原因指向无管理员权限'
+Assert-True (Test-Path -LiteralPath (Join-Path $eleSource 'payload.bin')) 'M9.3 降级后未搬移'
+Assert-False (Test-Path -LiteralPath $eleDest) 'M9.4 降级后不创建目标'
+
+$eleOkSource = New-TestDir $root 'ele-ok-source' 2048
+$eleOkDest = Join-Path $root 'ele-ok-dest'
+$eleOkRes = Invoke-HostMigrate -Candidates @((New-MigrateCand $eleOkSource $eleOkDest -Elevated 'yes')) -Config @{} -Now $now -Profile 'apply' -Elevated $true
+$eleOkAction = @($eleOkRes.actions)[0]
+Assert-Equal 'migrated' $eleOkAction.status 'M9.5 有管理员权限时执行'
+Assert-True (Test-Path -LiteralPath (Join-Path $eleOkDest 'payload.bin')) 'M9.6 有管理员权限时数据搬到目标'
 
 Complete-Tests -Suite 'migrate'

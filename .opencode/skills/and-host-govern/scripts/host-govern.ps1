@@ -128,7 +128,8 @@ if ($action -eq 'migrate') {
             })
     }
     $migrateRun = Invoke-HostMigrate -Candidates @($migrateCandidates.ToArray()) -Config $values `
-        -Now $Now -Action $action -Profile $values.Profile -Elevated $elevated
+        -Now $Now -Action $action -Profile $values.Profile -Elevated $elevated `
+        -HighRisk ([bool]$values.HighRisk) -DenyList @($values.DenyList)
     $runSection = [ordered]@{
         actions = @($migrateRun.actions)
         totals  = $migrateRun.totals

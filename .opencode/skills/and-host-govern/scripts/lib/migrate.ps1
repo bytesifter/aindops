@@ -3,7 +3,8 @@
 # @desc:      迁移执行（migrate）——预检（空间 / 源子树 / 占用 / 目标盘）、
 #              三机制执行器（配置改道 / 搬移加联接 / 厂商入口）、
 #              对账（字节一致 + 原路径可达）、失败回滚与记账、
-#              系统目录禁区校验。只处理已过 scan 的候选。
+#              deny-list 地板、风险档 / 提权门、系统目录禁区校验。
+#              只处理已过 scan 的候选。
 #              迁移的失败面是「东西搬走了但程序找不到」，因此执行前
 #              必须三段预检通过，对账不过一律回滚而不是保留半成品。
 # @type:      impl
@@ -14,6 +15,10 @@ if (-not (Get-Command Get-HostCleanSubtreeStat -ErrorAction SilentlyContinue)) {
 }
 if (-not (Get-Command Test-HostGovernSystemPath -ErrorAction SilentlyContinue)) {
     . (Join-Path $PSScriptRoot 'catalog.ps1')
+}
+# deny-list 地板与路径比较由 cleaner 侧持有；迁移只复用判定，不复用执行。
+if (-not (Get-Command Test-HostCleanDenied -ErrorAction SilentlyContinue)) {
+    . (Join-Path $PSScriptRoot 'clean.ps1')
 }
 
 function ConvertTo-HostMigratePath {
@@ -216,6 +221,8 @@ function Invoke-HostMigrate {
         [string]$Action = 'migrate',
         [string]$Profile = 'apply',
         [bool]$Elevated = $false,
+        [bool]$HighRisk = $false,
+        [string[]]$DenyList = @(),
         [scriptblock]$SpaceProbe = $null,
         [scriptblock]$Mover = $null,
         [scriptblock]$Linker = $null,
@@ -273,9 +280,37 @@ function Invoke-HostMigrate {
             continue
         }
 
+        # 三道执行门只在非只读档生效：report-only 不执行任何动作，仍需给逐条预检结论，
+        # 门交给 apply 档强制（与 clean 侧「只读档不执行」同义）。
+        $executing = ($Profile -ne 'report-only')
+
+        # deny-list 地板：命中的目标无论是否在 catalog 内都强制跳过（删除与迁移共用）。
+        if ($executing -and (Test-HostCleanDenied -Target $source -DenyList $DenyList)) {
+            $itemAction.reason = 'deny-list 命中，强制跳过'
+            [void]$actions.Add($itemAction)
+            $totals.skipped++
+            continue
+        }
+
         # 系统目录禁区：宁可在入口前拒收，也不碰系统目录。
         if (Test-HostGovernSystemPath -Path $source) {
             $itemAction.reason = '系统目录禁迁移：' + $source
+            [void]$actions.Add($itemAction)
+            $totals.skipped++
+            continue
+        }
+
+        # 风险档：high 默认只建议，需声明显式开启后才执行。
+        if ($executing -and [string]$cand.risk -eq 'high' -and -not $HighRisk) {
+            $itemAction.reason = '高风险档默认只建议（high_risk 未开启）'
+            [void]$actions.Add($itemAction)
+            $totals.skipped++
+            continue
+        }
+
+        # 提权门：无管理员权限时需提权条目降级为只报告。
+        if ($executing -and [string]$cand.elevated -eq 'yes' -and -not $Elevated) {
+            $itemAction.reason = '无管理员权限，降级为只报告'
             [void]$actions.Add($itemAction)
             $totals.skipped++
             continue

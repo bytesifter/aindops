@@ -75,6 +75,13 @@
 - [x] 10.4 全量回归：依次运行 `tests/*.test.ps1` 与 `python skills/_shared/tests/check_skill_contracts.py`、`check_skill_copy_sync.py`、`check_norms.py`。验证：全部 0 失败、守卫 0 违规；跑完 `Get-Process powershell` 无孤儿进程。
 - [x] 10.5 改名四面终检（活跃面）：目录 / `name` / 命令面 / 运行期副本一致，且文档、测试、`andops.yaml` 中旧名 0 残留。验证：`Select-String -Pattern 'and-host-clean' -Path skills,.opencode,docs,README.md -Recurse` 0 命中；仅 `openspec/changes/add-host-clean-skill/` 与 `dev-notes/host/` 历史证据允许保留旧名。
 
+## 11. 迁移侧门禁补齐（准出核对触发）
+
+- [x] 11.1 核对触发修复：`add-feature-qualify` 的 change↔代码一致性核对报出两条带位置证据的 CRITICAL——迁移侧缺 deny-list 门、缺风险档 / 提权门（spec 要求覆盖迁移，实现只在清理侧建门）。人判「治本：覆盖迁移侧，补实现」。验证：`dev-notes/test-reports/add-host-clean-skill/consistency-report.md` §二记录证据与消解。
+- [x] 11.2 实现迁移侧三道门：`scripts/lib/migrate.ps1` 新增 `-DenyList` / `-HighRisk` 入参并在动作门、系统目录禁区之外补 deny-list 强制跳过、`risk=high` 未开启只建议、需提权无管理员降级为只报告（三道门只在非只读档生效，`report-only` 仍给逐条预检结论）；`scripts/host-govern.ps1` 迁移分派补传两参数。验证：`tests/migrate.test.ps1` M7–M9 共 17 条断言 + M5.5/M5.6 只读档两条断言全绿；`tests/integration.test.ps1` I10 覆盖声明面 → 入口 → 执行层。
+- [x] 11.3 口径对齐：`references/migration-standards.md` §三补「进入预检前先过三道共用门」、§六表拆分「专属门 / 共用门」，版本 0.1 → 0.2；`.opencode/andops.yaml` 声明注释改为「清理与迁移共用地板」。验证：grep 命中三道门名，「删除侧地板」0 残留。
+- [x] 11.4 全量回归：`tests/*.test.ps1` 十个文件 591 断言 0 失败，`check_skill_contracts.py` / `check_skill_copy_sync.py` / `check_norms.py` / `check_verification_pipeline.py` 均 exit=0。
+
 ## Workflow follow-up
 
 - 待用户明确同意后删除被取代的 `openspec/changes/add-host-clean-skill/`（其 D1–D13 已并入本 change 的 `design.md`）。

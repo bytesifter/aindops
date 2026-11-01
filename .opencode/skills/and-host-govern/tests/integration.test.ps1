@@ -218,4 +218,91 @@ Assert-Equal 2 ([int]$sweepLedgerLast.totals.files_deleted) 'I9.21 账本文件�
 Assert-Equal 300 ([long]$sweepLedgerLast.totals.reclaimed_bytes) 'I9.22 账本回收字节与结果一致'
 Assert-FileExists (Join-Path $sweepHostDir 'suggestions.json') 'I9.23 建议箱照常产出'
 
+Write-Host 'I10 migrate 共用门（声明面 → 入口 → 执行层）'
+
+$gateRoot = Join-Path $root 'mig-gate'
+$denyDir = Join-Path $gateRoot 'denied-cache'
+[void](New-TestFile (Join-Path $denyDir 'payload.bin') ('d' * 1024) $old)
+$highDir = Join-Path $gateRoot 'high-cache'
+[void](New-TestFile (Join-Path $highDir 'payload.bin') ('h' * 1024) $old)
+$eleDir = Join-Path $gateRoot 'ele-cache'
+[void](New-TestFile (Join-Path $eleDir 'payload.bin') ('e' * 1024) $old)
+$denyDest = Join-Path $gateRoot 'deny-dest'
+$highDest = Join-Path $gateRoot 'high-dest'
+$eleDest = Join-Path $gateRoot 'ele-dest'
+
+$gateCatalog = Join-Path $gateRoot 'migrate-gate.tsv'
+$gateRows = @(
+    "domain`tsource`tmechanism`tparam`tdestination`tverify`trollback`trisk`tscope`televated`tnote"
+    ("user`t" + $denyDir + "`tmove-link`t-`t" + $denyDest + "`tbytes+path`tmove-back`tmedium`tuser`tno`tdeny-list 夹具")
+    ("user`t" + $highDir + "`tmove-link`t-`t" + $highDest + "`tbytes+path`tmove-back`thigh`tuser`tno`t高风险档夹具")
+    ("user`t" + $eleDir + "`tmove-link`t-`t" + $eleDest + "`tbytes+path`tmove-back`tmedium`tuser`tyes`t需提权夹具")
+) -join "`n"
+[IO.File]::WriteAllText($gateCatalog, $gateRows + "`n", $utf8NoBom)
+
+$gateData = Join-Path $gateRoot 'host'
+$gateHostDir = Join-Path $gateData $env:COMPUTERNAME
+$gateDecl = Join-Path $gateRoot 'andops.yaml'
+$gateDeclText = @(
+    'skills:'
+    '  and-host-govern:'
+    '    profile: apply'
+    '    high_risk: off'
+    '    deny_list:'
+    ('      - ' + $denyDir)
+) -join "`n"
+[IO.File]::WriteAllText($gateDecl, $gateDeclText + "`n", $utf8NoBom)
+
+$gateArgs = @('-CatalogPath', $gateCatalog, '-DataRoot', $gateData, '-DeclarationPath', $gateDecl, '-Now', $now.ToString('o'), '-Action', 'migrate')
+
+$run10 = Invoke-Entry -ExtraArgs $gateArgs
+Assert-Equal 0 $run10.code 'I10.1 默认档迁移退出码 0'
+$gateResult1 = Get-Content -LiteralPath (Join-Path $gateHostDir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+Assert-Equal 0 ([int]$gateResult1.migrate.totals.migrated) 'I10.2 默认档三个夹具均未迁移'
+$gateActions1 = @($gateResult1.migrate.actions)
+$denyAct = @($gateActions1 | Where-Object { [string]$_.source -eq $denyDir })
+$highAct = @($gateActions1 | Where-Object { [string]$_.source -eq $highDir })
+$eleAct = @($gateActions1 | Where-Object { [string]$_.source -eq $eleDir })
+Assert-Equal 1 $denyAct.Count 'I10.3 deny-list 夹具进入动作记录'
+if ($denyAct.Count -eq 1) {
+    Assert-Equal 'skipped' ([string]$denyAct[0].status) 'I10.4 deny-list 命中记跳过'
+    Assert-Match ([string]$denyAct[0].reason) 'deny-list' 'I10.5 deny-list 原因可读'
+}
+Assert-Equal 1 $highAct.Count 'I10.6 高风险夹具进入动作记录'
+if ($highAct.Count -eq 1) {
+    Assert-Equal 'skipped' ([string]$highAct[0].status) 'I10.7 高风险档默认不执行'
+    Assert-Match ([string]$highAct[0].reason) '高风险' 'I10.8 高风险原因可读'
+}
+Assert-Equal 1 $eleAct.Count 'I10.9 需提权夹具进入动作记录'
+if ($eleAct.Count -eq 1) {
+    Assert-Equal 'skipped' ([string]$eleAct[0].status) 'I10.10 无提权时降级为只报告'
+    Assert-Match ([string]$eleAct[0].reason) '管理员' 'I10.11 提权门原因可读'
+}
+Assert-True (Test-Path -LiteralPath (Join-Path $denyDir 'payload.bin')) 'I10.12 deny-list 命中未搬移'
+Assert-True (Test-Path -LiteralPath (Join-Path $highDir 'payload.bin')) 'I10.13 高风险档默认未搬移'
+Assert-True (Test-Path -LiteralPath (Join-Path $eleDir 'payload.bin')) 'I10.14 无提权未搬移'
+Assert-False (Test-Path -LiteralPath $highDest) 'I10.15 高风险档默认不创建目标'
+
+$gateDeclOn = Join-Path $gateRoot 'andops-on.yaml'
+$gateDeclOnText = @(
+    'skills:'
+    '  and-host-govern:'
+    '    profile: apply'
+    '    high_risk: on'
+    '    deny_list:'
+    ('      - ' + $denyDir)
+) -join "`n"
+[IO.File]::WriteAllText($gateDeclOn, $gateDeclOnText + "`n", $utf8NoBom)
+$gateArgsOn = @('-CatalogPath', $gateCatalog, '-DataRoot', $gateData, '-DeclarationPath', $gateDeclOn, '-Now', $now.ToString('o'), '-Action', 'migrate')
+
+$run11 = Invoke-Entry -ExtraArgs $gateArgsOn
+Assert-Equal 0 $run11.code 'I10.16 声明开启高风险档后退出码 0'
+$gateResult2 = Get-Content -LiteralPath (Join-Path $gateHostDir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$highAct2 = @(@($gateResult2.migrate.actions) | Where-Object { [string]$_.source -eq $highDir })
+if ($highAct2.Count -eq 1) { Assert-Equal 'migrated' ([string]$highAct2[0].status) 'I10.17 声明面开启后高风险档执行' }
+Assert-True (Test-Path -LiteralPath (Join-Path $highDest 'payload.bin')) 'I10.18 高风险档数据搬到目标'
+$denyAct2 = @(@($gateResult2.migrate.actions) | Where-Object { [string]$_.source -eq $denyDir })
+if ($denyAct2.Count -eq 1) { Assert-Equal 'skipped' ([string]$denyAct2[0].status) 'I10.19 开启高风险档不放宽 deny-list 地板' }
+Assert-True (Test-Path -LiteralPath (Join-Path $denyDir 'payload.bin')) 'I10.20 deny-list 地板仍未搬移'
+
 Complete-Tests -Suite 'integration'
