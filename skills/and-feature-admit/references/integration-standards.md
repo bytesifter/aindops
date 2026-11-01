@@ -31,19 +31,19 @@
 
 [必须] 按「测试计划承诺 → 测试证据兑现」逐层判定（unit / systest / e2e），数据源为 `dev-notes/test-plans/<feature>/`（事前声明）与 `dev-notes/test-reports/<feature>/latest/`（事后证据，见 `./norms/AGENTS-test.md` §3.2）：
 
-| 层状态 | 计划声明「需要该层」 | 计划声明「不需要该层」 |
-|--------|---------------------|------------------------|
-| 证据齐备且 `status=pass`、代码指纹一致 | 通过 | 通过（超承诺，不拦） |
-| 证据 `status=fail`（含 `invalid_skips>0`） | 阻断：有失败 | 通过（层未承诺） |
-| 证据 `status=not_executed` / 证据缺失 / 指纹过期 | 阻断：承诺未兑现 | 通过（按需豁免） |
+| 层状态 | `stance: needed`（激活，逐义务单位对账） | `stance: not_needed`（显式豁免，`reason` 非空） |
+|--------|------------------------------------------|-----------------------------------------------|
+| 证据齐备且 `status=pass`、carrier 与声明一致、代码指纹一致 | 通过 | 通过（超承诺，不拦） |
+| 证据 `status=fail`（含 `invalid_skips>0`） | 阻断：有失败 | 放行（显式豁免） |
+| 证据 `status=not_executed` / 证据缺失 / 指纹过期 / carrier 与声明不符（过期） | 阻断：承诺未兑现 | 放行（显式豁免） |
 
-[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。
+[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `carrier` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。表态依据为计划 README 的 ` ```test-stances ` 机器读表态段（格式与三态语义见 `./norms/AGENTS-test.md` §1.3），计划散文不参与激活判定；`stance: not_needed` 且 `reason` 为空或缺失的层视同 `needed`（未给理由的豁免无效），段或层缺失视同 `needed`（沉默从严，未表态 = 未豁免）。
 
-[必须] 同层多应用：任一应用的证据非 `pass` 即该层阻断。应用齐全性由准出侧按部署声明自检（门禁只判存在的证据，不猜缺席的应用）。
+[必须] 同层多被测单位：任一单位的证据非 `pass` 即该层阻断。单位齐全性按声明面 `test_units` **逐义务单位对账**——缺席的义务单位即缺证据（份数对账 fail-closed，[禁止] 只核对已存在证据的份数）；激活层无任何单位负该层义务 = 声明面与计划矛盾，阻断。
 
 [必须] 代码指纹与待合并代码不一致 → 该证据视同未执行（过期），[禁止] 以「之前跑过」放行。
 
-[必须] 测试计划缺失（`test-plans/<feature>/` 无声明）→ 视为声明全部三层需要，缺失即阻断。
+[必须] 测试计划缺失（`test-plans/<feature>/` 无声明）→ 无表态段即未表态，全部层视同 `needed`（沉默从严，见 `./norms/AGENTS-test.md` §1.3），缺失即阻断；表态段格式畸形 → fail-closed 全层阻断。
 
 [必须] e2e 豁免由 change 测试计划声明决定，[禁止] 门禁硬编码「e2e 不阻断」。
 
@@ -117,9 +117,14 @@
 
 **未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失、证据过期、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
+**AI 门禁层语义检查项**（叠加于机械判定之上，[禁止] 替代机械判定）：
+
+- 证据 [必须] 由**收集方**从 junit 与 Job 结果派生，[禁止] 手写 / 手抄 `summary.json`（容器只报事实，`status` 不由被执行的容器写；同源原则见 `../../and-feature-qualify/references/verify-standards.md` 证据规则）。
+- AI 复核证据的形状与声明面的矛盾（如 `carrier` 与声明不符却自称 pass、计数桶缺项、`timestamp` 与 Job 时间线明显冲突）→ 嫌疑即按 G3 阻断并将理由记入本区，[禁止] 以「机械判定已放行」豁免复核。
+
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑——经入口或项目 topology 声明的载体）；`auto`（缺省）→ 按下条执行。
+[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑——经入口按声明面 `test_units` 的 `carrier` 声明装配执行，见 `./norms/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下条执行。
 
 [必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：按 `../_shared/references/verification-pipeline.md` 的偏序执行（skill 先直驱目标机 git 供给 master worktree：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy` → **ensure-ready** → 经入口 `test --layer unit`（先于构建）→ 驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up` / `test --layer systest` / `e2e`）。三层全跑，产出 `summary.json` 证据。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
 

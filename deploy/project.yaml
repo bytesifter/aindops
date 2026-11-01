@@ -16,3 +16,21 @@ namespace: andops
 # ns_prefix（可选）：namespace 派生的**项目级身份段**（DNS-1123；env 无关、机器无关、入库、非密）。
 # 缺省为空即省略该段。派生 = --ns 显式 > <namespace>-[<ns_prefix>-]<分支归一>（见 `norms/AGENTS-deploy.md` §四）。
 ns_prefix:
+
+# test_units：被测单位声明（测试义务的计量单位，定义见 norms/AGENTS-test.md §1.1，
+# schema 见 norms/AGENTS-deploy.md §10.1）。每项 name + layers（unit / systest）+ carrier
+# （执行载体：local / in-image / shared-runner；本仓测试经 ns 内 Job + 共享 runner
+# 镜像栈执行 = shared-runner）；
+# 端到端恒为项目一份，不进清单。形状限制（两空格缩进平铺、无锚点 / 流式 / 折叠）：
+# 合并门禁以受限解析器读取（skills/_shared/worktree_merge_check.py），解析失败 fail-closed。
+# 义务 = Σ 各单位层标志数 + 1 = 2 unit + 1 systest + 1 e2e = 4 份。
+test_units:
+  - name: andops
+    layers:
+      - unit
+      - systest
+    carrier: shared-runner
+  - name: cli
+    layers:
+      - unit
+    carrier: shared-runner

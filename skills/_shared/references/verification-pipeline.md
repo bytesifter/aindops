@@ -52,9 +52,9 @@
 
 [必须] 证据只由 `unit` / `systest` / `e2e` 三个测试步产出；每步按 `./norms/AGENTS-test.md` §3.2 产出机器读面 + 人读面，落点与字段以该节为准。
 
-- `unit`：按 `./norms/AGENTS-test.md` §1.1 的应用口径产出；目标机 ns 内 Job 产出，收集方（入口侧）派生。
-- `systest`：按同一应用口径产出；目标环境、构建产物上产出。
-- `e2e`：按 `./norms/AGENTS-test.md` §1.1 的项目口径产出；目标环境产出。
+- `unit`：按 `./norms/AGENTS-test.md` §1.1 的被测单位口径（声明面 `test_units`）产出；执行环境按声明面 `test_units` 的 `carrier` 声明装配（`./norms/AGENTS-deploy.md` §10.1），证据携带该 `carrier`；收集方（入口侧）派生。
+- `systest`：按同一被测单位口径产出；构建产物上产出，执行环境同按声明面 `carrier` 装配并随证据携带。
+- `e2e`：按 `./norms/AGENTS-test.md` §1.1 的项目口径产出；目标环境产出（无 `carrier` 声明，证据不携带该字段）。
 
 [禁止] 把 `build` / `up` / 入口 `smoke` 的输出当作测试证据（`smoke` 的定位见 `./norms/AGENTS-deploy.md` §三）；[禁止] 手写证据，收集方判定规则见 `./norms/AGENTS-test.md` §3.2。
 
@@ -64,6 +64,6 @@
 - **预热钩子**：`warm` 是 `build` 前的可选钩子，不计入步骤身份；入口暴露时的驱动义务与归属见 `./norms/AGENTS-deploy.md` §二 与各 skill 标准，未暴露记「不适用」，[禁止] 臆断方式。
 - **档位**：`delivery` / `unit-only` / `layers` 等档位名由各 skill 持有；本契约只认五个步骤身份，不认档位名。档位到步骤状态的映射见 `../and-feature-qualify/references/verify-standards.md` 与 `../and-feature-admit/references/integration-standards.md`。
 
-**最后更新**：2026-10-25
-**版本**：1.1
+**最后更新**：2026-11-01
+**版本**：1.2
 **相关文件**：`./base-definition.md`（运行时基础定义）、`./safety-redlines.md`（安全地板）、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`

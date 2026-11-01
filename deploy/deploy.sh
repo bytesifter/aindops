@@ -27,16 +27,108 @@ usage() {
   build                                      零清单幂等成功（不产出镜像）
   up --env <env> --branch <分支>              幂等建 ns（零工作负载）
   check --json                               就绪读面（overall / reason）
-  test --layer <unit|systest|e2e> [--app andops] --env <env> --branch <分支>
+  test --layer <unit|systest|e2e> [--app <被测单位>] --env <env> --branch <分支>
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
 EOF
 }
 
-# ---------- 项目声明面（deploy/project.yaml：首键 namespace；可选 ns_prefix）----------
+# ---------- 项目声明面（deploy/project.yaml：首键 namespace；可选 ns_prefix；test_units 被测单位）----------
 NAMESPACE="$(sed -n 's/^namespace:[[:space:]]*//p' deploy/project.yaml | head -1 | tr -d '\"')"
 NAMESPACE="${NAMESPACE:?deploy/project.yaml 缺 namespace 首键}"
 NS_PREFIX_CFG="$(sed -n 's/^ns_prefix:[[:space:]]*//p' deploy/project.yaml | head -1 | tr -d '\"')"
+
+test_units_for() { # $1=layer(unit|systest) -> 负有该层义务的被测单位（每行「unit carrier」；schema norms/AGENTS-deploy.md §10.1）
+    # 受限解析（合法输入域 = 两空格缩进平铺 + # 注释；锚点/流式/折叠不可解析 -> fail-closed，与合并门禁同规则）；
+    # carrier 形状（取值 local/in-image/shared-runner）随解析一并校验（§10.1 必填）；
+    # 未声明 test_units -> 退化单位 _project（整项目一个单位，AGENTS-test.md §1.1；无 carrier 声明，入口按默认装配）；
+    # 派生为空属声明错误，快速失败。
+    python3 - "${1}" deploy/project.yaml <<'PYEOF'
+import sys
+layer, path = sys.argv[1], sys.argv[2]
+CARRIERS = ("local", "in-image", "shared-runner")   # §10.1 执行载体枚举
+try:
+    lines = open(path, encoding="utf-8-sig").read().splitlines()
+except OSError as e:
+    sys.exit(f"deploy: project.yaml 不可读：{e}")
+units, cur, in_layers, section, err = [], None, False, False, None
+declared_key = False
+for i, raw in enumerate(lines, 1):
+    line = raw.split("#", 1)[0].rstrip()
+    if not line.strip():
+        continue
+    if not line.startswith(" "):          # 顶层：仅认 test_units: 开段
+        section = (line.strip() == "test_units:")
+        if section:
+            declared_key = True
+        elif raw.strip().startswith(("test_units:", "- ", "[")):  # 流式 / 内联形状不可解析
+            err = f"test_units 含流式或内联语法（第 {i} 行）"
+            break
+        cur, in_layers = None, False
+        continue
+    if not section:
+        continue
+    indent = len(line) - len(line.lstrip(" "))
+    s = line.strip()
+    if indent % 2 != 0 or indent not in (2, 4, 6):
+        err = f"缩进不符形状（两空格倍数；第 {i} 行）"
+        break
+    body = s[2:].strip() if s.startswith("- ") else s
+    if body.split(":", 1)[-1].strip().startswith(("&", "*")):
+        err = f"test_units 段含锚点 / 引用语法（第 {i} 行；§10.1 [禁止]）"
+        break
+    if s.startswith("- "):
+        if indent == 2:
+            cur = {"name": None, "layers": [], "carrier": None}
+            units.append(cur)
+            in_layers = False
+            kv = s[2:].strip()
+            if kv.startswith("name:"):
+                cur["name"] = kv[5:].strip()
+            elif kv:
+                err = f"列表项仅支持 name 键起头（第 {i} 行）"
+                break
+        elif indent == 6 and in_layers and cur is not None:
+            cur["layers"].append(s[2:].strip())
+        else:
+            err = f"列表项缩进不符形状（第 {i} 行）"
+            break
+    else:
+        k, _, v = s.partition(":")
+        k, v = k.strip(), v.strip()
+        if indent != 4 or cur is None:
+            err = f"键缩进不符形状（第 {i} 行）"
+            break
+        if k == "name":
+            cur["name"] = v
+        elif k == "carrier":
+            cur["carrier"] = v
+        elif k == "layers":
+            if v:                          # 值位置内联列表 = 流式，不可解析
+                err = f"layers 含流式语法（第 {i} 行）"
+                break
+            in_layers = True
+        else:
+            err = f"未知键 {k}（第 {i} 行；仅 name / layers / carrier）"
+            break
+if err:
+    sys.exit(f"deploy: project.yaml 的 test_units 声明不可解析：{err}（形状见 norms/AGENTS-deploy.md §10.1）")
+if not declared_key:
+    print("_project")                      # 退化：整项目视为一个被测单位（AGENTS-test.md §1.1；无 carrier，入口按默认装配）
+    raise SystemExit(0)
+bad = [u for u in units
+       if not u["name"]
+       or (u["layers"] and not set(u["layers"]) <= {"unit", "systest"})
+       or u.get("carrier") not in CARRIERS]
+if bad or not units:
+    sys.exit("deploy: test_units 形状不符：每项须含 name，layers 取值仅 unit / systest，carrier 取值仅 local / in-image / shared-runner（norms/AGENTS-deploy.md §10.1）")
+owed = [u for u in units if layer in u["layers"]]
+if not owed:
+    sys.exit(f"deploy: test_units 无单位声明 {layer} 层义务（norms/AGENTS-test.md §1.1）")
+for u in owed:
+    print(f'{u["name"]} {u["carrier"]}')
+PYEOF
+}
 
 # ---------- 机器声明面 + defaults（runner 引用）----------
 MACHINE="$(sed -n 's/^[^#]*$/&/p' .opencode/machines/active 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
@@ -79,22 +171,25 @@ fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身；字
     git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
 }
 
-evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=app(可空,默认andops)
+evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=unit被测单位(可空;e2e整项目无单位) $9=carrier执行载体(可空;取自声明面test_units.carrier,e2e/退化无声明时空)
     local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5"
-    local counts_json="${6:-}" extra_dir="${7:-}" app="${8:-andops}"
+    local counts_json="${6:-}" extra_dir="${7:-}" unit="${8:-}" carrier="${9:-}"
     local latest
-    if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，latest/e2e/ 无 app 段（与 G3 门禁解析口径一致）
+    if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，latest/e2e/ 无被测单位段（与 G3 门禁解析口径一致）
         latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/e2e"
     else
-        latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${app}"
+        latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${unit}"
     fi
     local fp ts
     fp="$(fingerprint)"; ts="$(date -Is)"
     mkdir -p "${latest}" "${rundir}"
-    python3 - "${latest}" "${rundir}" "${layer}" "${app}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" <<'PYEOF'
+    python3 - "${latest}" "${rundir}" "${layer}" "${unit}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" "${carrier}" <<'PYEOF'
 import json, sys, xml.etree.ElementTree as ET, pathlib, re, shutil
 argv = sys.argv[1:]
-latest, rundir, layer, app, status, reason, fp, ts, junit = argv[:9]
+latest, rundir, layer, unit, status, reason, fp, ts, junit = argv[:9]
+unit = unit or None   # e2e 整项目一份，无被测单位（§3.2：unit 记 null）
+carrier = argv[11] if len(argv) > 11 else ""
+carrier = carrier or None   # e2e / 退化单位无声明（§3.2 补：carrier 记 null；历史证据无字段，门禁放行）
 counts_json = argv[9] if len(argv) > 9 else ""
 extra_dir = argv[10] if len(argv) > 10 else ""
 counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
@@ -114,15 +209,18 @@ if src:
               "failed": f, "errors": e, "skipped": s, "not_executed": 0}
 if counts_json:  # 层适配计数（如 systest 单位=套件），权威于 junit 推导
     counts = json.loads(counts_json)
-summary = {"layer": layer, "app": app, "status": status, "code_fingerprint": fp, "timestamp": ts,
-           "counts": counts, **({"reason": reason} if status != "pass" and reason else {})}
+summary = {"layer": layer, "unit": unit, "status": status, "code_fingerprint": fp, "timestamp": ts,
+           "counts": counts, **({"carrier": carrier} if carrier else {}),
+           **({"reason": reason} if status != "pass" and reason else {})}
 path = pathlib.Path(latest) / "summary.json"
 path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 c = summary["counts"]
 note = "- 计数单位：测试套件（systest，源自 suites.rc）" if layer == "systest" and counts_json else ""
-lines = [f"# {layer} 层测试报告 —— {app}", "",
+lines = [f"# {layer} 层测试报告 —— {unit or '项目'}", "",
          f"- status: **{status}**" + (f"（{reason}）" if status != "pass" and reason else ""),
-         f"- code_fingerprint: `{fp}`", f"- 时间: {ts}", "",
+         f"- code_fingerprint: `{fp}`"] + \
+        ([f"- carrier: {carrier}"] if carrier else []) + \
+        [f"- 时间: {ts}", "",
          "| 用例 | 通过 | 失败 | 错误 | 跳过 |", "|---|---|---|---|---|",
          f"| {c['cases']} | {c['passed']} | {c['failed']} | {c['errors']} | {c['skipped']} |"] + \
         ([note] if note else []) + [""]
@@ -325,7 +423,7 @@ EOF
 }
 
 verb_test() {
-    local layer="" envname="" app=""   # --app 为可选过滤（默认空 = 层内全部 spec 应用）
+    local layer="" envname="" app=""   # --app 为可选过滤（默认空 = 层内全部义务被测单位）
     while [ $# -gt 0 ]; do
         case "$1" in
             --layer) layer="$2"; shift 2 ;;
@@ -343,16 +441,27 @@ verb_test() {
     local rundir="" spec_apps="" spec_app any_fail=0 run_root=""
     case "${layer}" in
         unit|systest)
-            # §3.2 契约：unit 证据每应用一份（python Job 跑仓库运行时双目标 / node Job 跑 CLI），systest 单应用；--app 可过滤单应用复跑
-            case "${layer}" in
-                unit)    spec_apps="${app:-andops cli}" ;;
-                systest) spec_apps="${app:-andops}" ;;
-            esac
+            # §3.2 契约：unit / systest 证据每**被测单位**一份（义务清单 = 声明面 test_units，AGENTS-test.md §1.1）；--app 可过滤单单位复跑。
+            # 清单每行「unit carrier」对（§10.1 执行载体声明）；carrier 分派装配——本仓实现 shared-runner（ns 内 Job + 共享 runner 镜像栈），
+            # 退化单位（_project，无 carrier 声明）走同一默认装配（声明面缺省 = 入口默认，不算静默回退）；其余原型 die fail-closed。
+            spec_manifest="$(test_units_for "${layer}")"
+            if [ -n "${app}" ]; then
+                filtered="$(printf '%s\n' "${spec_manifest}" | while read -r u c; do [ "${u}" = "${app}" ] && printf '%s %s\n' "${u}" "${c}"; done)"
+                if [ -z "${filtered}" ]; then
+                    die "test：未声明的被测单位 ${app}（--layer ${layer} 的义务单位：$(printf '%s\n' "${spec_manifest}" | awk '{printf "%s ", $1}')；见 deploy/project.yaml 的 test_units）"
+                fi
+                spec_manifest="${filtered}"
+            fi
             run_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
-            for spec_app in ${spec_apps}; do
+            while read -r spec_app spec_carrier; do
+                [ -n "${spec_app}" ] || continue
+                case "${spec_carrier}" in
+                    shared-runner|"") ;;
+                    *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                esac
                 JOB_OUT=""
                 job_run "andops-${layer}-${spec_app}-$(date +%s)" "${layer}" "$(compose_machine_env)" \
-                    "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" || rc=1
+                    "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" </dev/null || rc=1
                 out="${JOB_OUT}/junit.xml"
                 rundir="${run_root}/${layer}/${spec_app}"
                 rrc=""; tjs=0; bad=0; errs=0; skip=0; suites_total=""; suites_bad=0; counts_json=""
@@ -401,11 +510,11 @@ SREOF
                 if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
                     counts_json="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
                 fi
-                evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}" "${spec_app}"
+                evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}" "${spec_app}" "${spec_carrier}"
                 rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
                 log "test ${layer}/${spec_app}：status=${status}，证据已落 dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${spec_app}"
                 if [ "${status}" = "fail" ]; then any_fail=1; fi
-            done
+            done <<< "${spec_manifest}"
             [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一应用 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
             ;;
         e2e)

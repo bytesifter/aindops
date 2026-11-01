@@ -55,7 +55,7 @@
 | 结局 | 条件 | 动作 |
 |------|------|------|
 | 执行 | 该步骤对本次变更有内容可做 | 执行并在报告记录结果 |
-| 不适用 | 该步骤对本次变更无内容（如无运行时产物 → 部署 / 系统内 / e2e 无对象；e2e 由计划声明不需要） | 证据记 `not_executed` 并写原因，**继续**下一步 |
+| 不适用 | 该步骤对本次变更无内容（如无运行时产物 → 部署 / 环境层无对象），或该层已在计划表态段显式豁免（`stance: not_needed`，见 §六） | 无内容 → 证据记 `not_executed` 并写原因（激活而未执行的事实记录）；表态豁免 → 不产生证据义务、无需记证据。**继续**下一步 |
 | 阻塞 | **目标依赖该步骤**且做不成（无它则「可合并分支 + 证据」目标不成立） | 停下报告 |
 
 [必须] 「不适用」[禁止] 被当作「阻塞」——不得因某步骤无内容而中断整个闭环（含报告与推送）。
@@ -83,7 +83,7 @@
 
 ## 五、部署驱动（skill 直驱目标机 git + 入口 runtime 动词）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口或项目 topology 声明的载体；无载体记 `not_executed` + 理由），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
+[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 声明装配执行，见 `./norms/AGENTS-deploy.md` §10.1；装配未实现的原型记 `not_executed` + 理由），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
 
 [必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
@@ -105,16 +105,16 @@
 
 ## 六、分层测试与证据体例
 
-[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落 `dev-notes/test-reports/<feature>/latest/<层>/[<应用>/]`（§3.2）：
+[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落 `dev-notes/test-reports/<feature>/latest/<层>/[<被测单位>/]`（§3.2）：
 
 | 层 | 入口动词 | 证据落点 | 运行位置与时机 |
 |----|---------|---------|---------------|
-| 单元 | `test --layer unit --app <应用>` | `latest/unit/<应用>/` | 目标机 ns Job；先于构建，失败即停 |
-| 系统内 | `test --layer systest --app <应用>` | `latest/systest/<应用>/` | 目标环境；跑在构建产物上 |
+| 单元 | `test --layer unit --app <被测单位>` | `latest/unit/<被测单位>/` | 目标机 ns Job；先于构建，失败即停 |
+| 系统内 | `test --layer systest --app <被测单位>` | `latest/systest/<被测单位>/` | 目标环境；跑在构建产物上 |
 | 端到端 | `test --layer e2e` | `latest/e2e/` | 目标环境；整项目一份 |
 
 - 每份证据 [必须] 含 `summary.json`（机器读）+ `report.md`（人读，由 `summary.json` 渲染），体例见 `../_shared/templates/test-report.md`。
-- [必须] 覆盖 **2N+1** 义务（N = 应用数）：每应用单元 + 系统内各一份、项目端到端一份；不具备的 [必须] 在计划中声明「不需要 + 理由」，并在证据中记 `not_executed` + 原因。
+- [必须] 覆盖全部义务：**Σ 各被测单位层标志数 + 1 份端到端**（被测单位与其层标志由 `deploy/project.yaml` 的 `test_units` 声明，见 `./norms/AGENTS-test.md` §1.1 与 `./norms/AGENTS-deploy.md` §10.1）。**两层语义分清**：计划表态段显式豁免的层（`stance: not_needed` + `reason` 非空，格式见 `./norms/AGENTS-test.md` §1.3）**不产生证据义务**，无需记证据；计划激活（`needed`）而实际未执行的层，证据 [必须] 记 `not_executed` + 原因（**承诺未兑现的事实记录**，交门禁裁决——与前者的「事前豁免、无证据」是两条不同通道，[禁止] 混用）。
 - [禁止] 手写 / 手抄 `summary.json`：由**收集方**从 junit 与 Job 结果派生；容器只报事实，`status` 不由被执行的容器写。
 - 证据 [必须] 绑定代码指纹（排除证据目录自身）：改任一字即失效，须重跑；[禁止] 复用上一版证据。
 - 这三类证据（`summary.json`）[必须] 作为 `and-feature-admit` 合并门禁（G3）的输入；门禁 [禁止] 解析 `report.md` 正文。
@@ -162,7 +162,7 @@
 | 检查项 | delivery（默认） | smoke |
 |--------|------------------|-------|
 | 安全红线（入口 / 标准部署入口 / 不可逆） | 全查 | 全查（[禁止] 放宽） |
-| 分层测试 | 全层（2N+1 全跑） | 仅关键路径（unit + 系统内关键路径）；未跑的层 [必须] 在计划声明「不需要」或证据记 `not_executed`，[禁止] 省略证据 |
+| 分层测试 | 全层（义务单位全跑：Σ 各被测单位层标志数 + e2e 一份，`./norms/AGENTS-test.md` §1.1） | 仅关键路径（unit + 系统内关键路径）；未跑的层 [必须] 二选一并留痕——计划表态段显式豁免（`stance: not_needed` + 理由，不产生证据义务）或证据记 `not_executed`（激活而未执行的事实记录），[禁止] 既不表态也不留证据 |
 | change↔代码一致性核对 | 按 §三 判定：带 `<file>:<lines>` 的 CRITICAL 停下 | 照跑核对，全部 finding 记账继续（不停下） |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
