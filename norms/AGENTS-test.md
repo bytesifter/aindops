@@ -78,7 +78,7 @@
 结构默认见 `./norms/agents-defaults.yaml` 的 `layout.test`。
 
 - 测试代码直接写入 `tests/` 对应层级目录，不经过临时目录
-- 测试**证据**另落迭代层 `dev-notes/test-reports/<feature>/`（见 §3.2），不写进 `tests/`
+- 测试**证据**另落迭代层 `dev-notes/test-reports/<执行单元>/`（见 §3.2），不写进 `tests/`
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
 ## 三、测试计划与测试证据
@@ -90,25 +90,28 @@
 测试计划是测试方案的文档载体，属于测试主题的文档类型。
 
 - **文档类型遵循 IEEE 829（测试文档标准）与 ISO/IEC 29119（测试标准）**：引用权威源（https://standards.ieee.org/standard/829-2008.html · https://www.iso.org/standard/79428.html），不复述官方章节
-- **落点**：`dev-notes/test-plans/<feature>/`——README.md（总览 + 决策摘要）+ 按需拆篇（复杂方案单一主题一篇）；按 feature 分目录
+- **落点**：`dev-notes/test-plans/<change>/`——README.md（总览 + 决策摘要）+ 按需拆篇（复杂方案单一主题一篇）；**按 change 分目录**，`<change>` = change 名（与 `openspec/changes/<change>/` 同名），准出与合并门禁按该名读取
 - **团队增量**（规范价值，写全）：
   - 分层映射：按 §1.2 三层**逐层**表态（层粒度；单位维度的义务由声明面 `test_units` 承载，无需逐单位表态，见 §1.1）：[必须] 以 §1.3 机器读表态段（` ```test-stances `）声明 `needed` / `not_needed`；声明 `not_needed` 的 [必须] 写理由；散文承载范围细节与决策依据，激活立场以表态段为准
   - **通过标准先于实现**：测试计划在技术方案阶段与实现方案互锁，验证标准先于实现（对齐愿景「方案互锁」）
   - 覆盖取舍：按「验证成本 x 风险」决定各层范围
-- [禁止] 跨 feature 混放：一个 feature 的计划只描述该 feature 的验证范围（准出与合并门禁按 feature 读取）
+  - **无计划即阻断**：准出与合并门禁只认计划表态——无计划 = 未表态 = 未豁免（§1.3 同向从严），[禁止] 以「本 change 不测」为由跳过计划；文档 / 规范型 change 的计划只需表态段三层 `not_needed`（各带非空理由），不要求测试设计正文
+- [禁止] 跨 change 混放：一个 change 的计划只描述该 change 的验证范围（准出与合并门禁按 change 名读取）
 
 ### 3.2 测试证据（Test Evidence）
 
 测试证据是测试执行的**成果物**：它记录事实、作为准出与合并门禁的输入、并留作审计证据；不进 openspec（openspec 是变更过程产物），落迭代层。
 
-- **落点**：`dev-notes/test-reports/<feature>/`，按「层 × 被测单位」组织：
+- **落点**：`dev-notes/test-reports/<执行单元>/`，按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，默认由入口按分支名派生，不参与任何判定）：
 
   ```
-  latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
-  latest/e2e/summary.json                端到端（整个项目一份）
-  latest/<层>/<被测单位>/report.md       人读面
-  runs/<时间戳>-<指纹前 7 位>/...    每次执行的留档
+  <执行单元>/latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
+  <执行单元>/latest/e2e/summary.json                端到端（整个项目一份）
+  <执行单元>/latest/<层>/<被测单位>/report.md       人读面
+  <执行单元>/runs/<时间戳>-<指纹前 7 位>/...    每次执行的留档
   ```
+
+- **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在 `dev-notes/test-reports/*/latest/**` 内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效），[禁止] 以目录名与 change 名 / 分支名是否相符来判定证据有效性
 
 - **每份证据两面**：[必须] 同时产出 `summary.json`（机器读，判定唯一输入）与由它渲染的 `report.md`（人读）
 - **`summary.json` 必含字段**：`layer` / `unit` / `status` / `code_fingerprint` / `counts`（`unit` = 被测单位；端到端记 `null`）；`status` 非 `pass` 时 [必须] 含 `reason`

@@ -1,4 +1,4 @@
-﻿# AndOps 业务架构
+# AndOps 业务架构
 
 ## 1. 定位与读者
 
@@ -27,9 +27,9 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 - **审计独立于执行**：审计校验域全部只读、旁路运行，与技能执行域不共享运行状态——「运动员不裁判」。执行族产出的报告与提交，恰是审计族的输入证据。
 - **分发机械层最小化**：安装分发域不含业务判断，只做装配、同步与退役清理（manifest 驱动）；什么该部署由 `skills/` 的可分发声明决定，CLI 不做二次裁剪。
 
-## 3. 能力地图（12 个 skill）
+## 3. 能力地图（13 个 skill）
 
-`skills/` 下 12 个 skill，按业务域：
+`skills/` 下 13 个 skill，按业务域：
 
 | 业务域 | 成员 | 一句辨识 | 权威源 |
 |--------|------|----------|--------|
@@ -39,6 +39,7 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 | | `and-feature-admit` | master 侧准入（合并门禁 → 合并 → 归档 → 集成验证） | `../../skills/and-feature-admit/SKILL.md` |
 | | `and-env-tidy` | 环境看管（游离态固化 / 会话回收 / 制品分析） | `../../skills/and-env-tidy/SKILL.md` |
 | | `and-feature-discard` | 受控废弃（未合并迭代对象的删除） | `../../skills/and-feature-discard/SKILL.md` |
+| | `and-host-govern` | 本地主机治理（清理 / 迁移 · 观测 / 执行 / 建议 · agent 独跑） | `../../skills/and-host-govern/SKILL.md` |
 | | `and-version-release` | **占位 · 未实现** | `../../skills/and-version-release/SKILL.md` |
 | 审计校验域 | `and-norm-audit` | 规范体系八维自审计（只读） | `../../skills/and-norm-audit/SKILL.md` |
 | | `and-implementation-audit` | 实现 vs 设计自洽（只读） | `../../skills/and-implementation-audit/SKILL.md` |
@@ -78,6 +79,6 @@ flowchart LR
 
 三条线**单向依赖**：C 依赖 B 依赖 A；A 未就绪则 B 无法验证环境、C 无法部署。各线的物理过程、环境与部署拓扑见 `deployment.md` §4。
 
-**最后更新**：2026-10-24
-**版本**：1.0
+**最后更新**：2026-10-31
+**版本**：1.1
 **相关文件**：application.md（组件与契约）、deployment.md（部署拓扑）、data.md（证据落点）、../roadmap.md（愿景 / 待建环节）

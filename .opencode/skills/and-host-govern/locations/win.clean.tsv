@@ -1,0 +1,33 @@
+domain	target	mechanism	param	risk	scope	elevated	note
+# 用户域：age-sweep / file-sweep 裸删，受年龄门与 deny-list 约束
+user	%TEMP%	file-sweep	-	medium	user	no	用户临时目录；按单个文件的最后写入时间逐文件判定，未过门的文件原地保留；被占用的文件按失败记账后继续
+user	%LOCALAPPDATA%\Microsoft\Windows\INetCache	file-sweep	-	safe	user	no	系统控件网络缓存
+user	%LOCALAPPDATA%\Microsoft\Windows\Explorer	file-sweep	-	safe	user	no	缩略图与图标缓存；被占用的文件按失败记账后继续
+user	%LOCALAPPDATA%\Microsoft\Windows\WER	age-sweep	30	safe	user	no	Windows 错误报告缓存；诊断材料，保留 30 天，不随全局年龄门收紧
+user	%LOCALAPPDATA%\CrashDumps	age-sweep	30	safe	user	no	应用崩溃转储；诊断材料，保留 30 天，不随全局年龄门收紧
+user	%LOCALAPPDATA%\Google\Chrome\User Data\Default\Cache	file-sweep	-	medium	user	no	Chrome 缓存；建议先退出浏览器
+user	%LOCALAPPDATA%\Microsoft\Edge\User Data\Default\Cache	file-sweep	-	medium	user	no	Edge 缓存；建议先退出浏览器
+user	%APPDATA%\Code\Cache	file-sweep	-	medium	user	no	VS Code 缓存
+user	%APPDATA%\Code\CachedData	file-sweep	-	medium	user	no	VS Code 编译缓存
+user	%APPDATA%\Code\logs	file-sweep	-	safe	user	no	VS Code 日志
+# 包管理器域：优先官方命令，官方无命令的才用年龄门
+pkg	%LOCALAPPDATA%\pip\Cache	age-sweep	-	medium	user	no	pip 旧缓存；pip 已重定向到他处时本目录为残留，年龄门判定（不用 pip cache purge：命令作用域随 PIP_CACHE_DIR 漂移，会与声明目标不一致）
+pkg	%LOCALAPPDATA%\npm-cache	official-cmd	npm cache clean --force	medium	user	no	官方 npm 缓存清理
+pkg	%LOCALAPPDATA%\pnpm\store	official-cmd	pnpm store prune	medium	user	no	官方 pnpm 存储裁剪
+pkg	%LOCALAPPDATA%\Yarn\Cache	official-cmd	yarn cache clean	medium	user	no	官方 yarn 缓存清理
+pkg	%LOCALAPPDATA%\NuGet\v3-cache	official-cmd	dotnet nuget locals http-cache --clear	medium	user	no	官方 NuGet HTTP 缓存清理（不动全局包目录）
+pkg	%USERPROFILE%\.gradle\caches	age-sweep	30	medium	user	no	Gradle 构建缓存；门比默认更保守
+pkg	%USERPROFILE%\.m2\repository	age-sweep	90	high	user	no	Maven 本地仓库；清理影响离线构建，默认只建议
+pkg	%LOCALAPPDATA%\go-build	official-cmd	go clean -cache	safe	user	no	官方 Go 构建缓存清理
+pkg	%USERPROFILE%\.cargo\registry\cache	age-sweep	60	medium	user	no	Cargo 下载缓存
+pkg	%LOCALAPPDATA%\Microsoft\vscode-cpptools	age-sweep	30	safe	user	no	C++ 扩展缓存
+pkg	%PROGRAMDATA%\Microsoft\VisualStudio\Packages	admin-gated	90	high	machine	yes	VS 安装器包缓存；机器级、需提权，默认只建议
+# 系统域：只许 official-cmd 或 special，禁止裸删
+system	%WINDIR%\SoftwareDistribution\Download	special	wu-cache	medium	machine	yes	Windows Update 下载缓存；停服务后清理并重启服务
+system	%WINDIR%\WinSxS	official-cmd	Dism.exe /Online /Cleanup-Image /StartComponentCleanup	high	machine	yes	组件存储清理；削弱更新回滚能力，默认只建议
+system	C:\Windows.old	special	windows-old	high	machine	yes	旧系统备份；v1 只报告（需交互式磁盘清理）
+system	%PROGRAMDATA%\Microsoft\Windows\DeliveryOptimization\Cache	special	delivery-optimization	safe	machine	yes	交付优化缓存（官方 Cmdlet）
+# 特殊域：OS 专有对象，条目指名实现
+special	C:\hiberfil.sys	special	hibernate-file	high	machine	yes	休眠文件；powercfg /h off 会关闭休眠，默认只建议
+special	-	special	recycle-bin	medium	user	no	回收站（Clear-RecycleBin）
+special	%LOCALAPPDATA%\Docker\wsl\data\ext4.vhdx	special	wsl-vhdx-compact	high	user	yes	容器虚拟磁盘压缩；需先 wsl --shutdown 且具备 Optimize-VHD，默认只建议

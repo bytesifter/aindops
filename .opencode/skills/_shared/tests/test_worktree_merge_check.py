@@ -12,7 +12,10 @@
   - 计划激活无义务单位层 -> fail（声明面与计划矛盾）
   - 证据 status=fail -> 阻断
   - 证据 status=not_executed -> 阻断（承诺未兑现）
-  - 证据指纹与待合并代码不一致 -> 记为过期，阻断
+  - 证据寻址：按 code_fingerprint 在 dev-notes/test-reports/*/latest/** 内定位，
+    目录名只是标签；只扫 latest/ 不扫 runs/；同指纹多命中按路径排序取第一；
+    各层各单位可分散在不同 feature 目录；无命中 -> missing 且理由含指纹前缀与扫描数
+  - 证据指纹与待合并代码不一致 -> 不采信，该层 missing（不再报 stale）
   - invalid_skips>0 -> 判 fail
   - 同层多单位：任一非 pass -> 阻断
   - summary.json 无法解析 -> 阻断（不静默放行）
@@ -21,12 +24,14 @@
   - 未表态层视同 needed（沉默从严，未表态 = 未豁免）
   - 证据 carrier 与声明不符 -> stale；证据无 carrier 字段放行（存量兼容）；e2e / 退化不对账
   - 测试计划目录缺失 -> 视同全部层 needed 从严阻断
-  - 计划只读本 feature 目录，不被其他 feature 污染
-  - 无代码任务 change（档位 1）-> 跳过 G3 不阻断
+  - 计划只读本 change 目录，不被其他 change 污染
+  - 计划三层全 not_needed（各带理由）-> 放行（无档位，计划是唯一通道）
   - change 任务未完成 -> 只报数、不阻断（人判）
+  - 判定输出不含 tier；含 evidence_source（采信来源）/ plan_source
   - 代码指纹：改代码即变，只改证据目录不变
 """
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -74,9 +79,14 @@ def _counts(**over):
     return c
 
 
-def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="", carrier=None):
-    """在 <EVIDENCE>/<layer>[/<app>]/summary.json 写一份证据（carrier 模拟存量：缺省不写字段）。"""
-    rel = f"{EVIDENCE}/{layer}"
+def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="", carrier=None,
+              feature="feature-x"):
+    """在 dev-notes/test-reports/<feature>/latest/<layer>[/<app>]/summary.json 写一份证据。
+
+    `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
+    carrier 模拟存量：缺省不写字段。
+    """
+    rel = f"dev-notes/test-reports/{feature}/latest/{layer}"
     if app:
         rel = f"{rel}/{app}"
     root_path = Path(root)
@@ -92,7 +102,6 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
     }
     if carrier:
         payload["carrier"] = carrier
-    import json
     target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     return target
 
@@ -114,8 +123,9 @@ def _plan(*stances):
     return "\n".join(lines)
 
 
-def _judge(root):
-    return worktree_merge_check.judge(root, "feature-x", has_code_tasks=True, expected_fingerprint=FP)
+def _judge(root, change_dir=None, fp=FP):
+    return worktree_merge_check.judge(root, "feature-x", change_dir=change_dir,
+                                      expected_fingerprint=fp)
 
 
 def test_all_declared_layers_pass(tmp_path):
@@ -127,11 +137,17 @@ def test_all_declared_layers_pass(tmp_path):
     _evidence(tmp_path, "e2e")
     r = _judge(tmp_path)
     assert r["allowed"] is True
-    assert r["tier"] == 2
+    assert "tier" not in r
     assert r["reasons"] == []
     assert r["per_layer"]["unit"] == "pass"
     assert r["per_layer"]["systest"] == "pass"
     assert r["per_layer"]["e2e"] == "pass"
+    assert r["evidence_source"] == {
+        "unit/svc-a": "feature-x",
+        "systest/svc-a": "feature-x",
+        "e2e": "feature-x",
+    }
+    assert r["plan_source"] == "feature-x"
 
 
 def test_declared_layer_missing_evidence_blocks(tmp_path):
@@ -169,15 +185,16 @@ def test_not_executed_evidence_blocks(tmp_path):
     assert any("not_executed" in reason or "未执行" in reason for reason in r["reasons"])
 
 
-def test_stale_fingerprint_blocks(tmp_path):
-    """证据指纹与待合并代码不一致 -> 记为过期并阻断。"""
+def test_stale_fingerprint_not_adopted_marks_layer_missing(tmp_path):
+    """证据存在但指纹不匹配 -> 不采信，该层无可用证据 -> missing（不再报 stale）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed")))
     _evidence(tmp_path, "unit", app="svc-a", fp="fp-old")
     r = _judge(tmp_path)
     assert r["allowed"] is False
-    assert r["per_layer"]["unit"] == "stale"
+    assert r["per_layer"]["unit"] == "missing"
     assert any("指纹" in reason for reason in r["reasons"])
+    assert r["evidence_source"] == {}
 
 
 def test_invalid_skips_marks_fail(tmp_path):
@@ -275,7 +292,7 @@ def test_missing_expected_fingerprint_blocks(tmp_path):
     _write(tmp_path, PLAN, _plan(("unit", "needed")))
     _evidence(tmp_path, "unit", app="svc-a")
     r = worktree_merge_check.judge(
-        tmp_path, "feature-x", has_code_tasks=True, expected_fingerprint=None
+        tmp_path, "feature-x", expected_fingerprint=None
     )
     assert r["allowed"] is False
     assert any("指纹" in reason for reason in r["reasons"])
@@ -398,13 +415,18 @@ def test_activation_without_obligation_contradicts(tmp_path):
     assert any("无单位负该层义务" in reason for reason in r["reasons"])
 
 
-def test_no_code_tasks_tier1_skips_g3(tmp_path):
-    """无代码实现任务（档位 1）-> 跳过 G3，无证据也不阻断。"""
-    r = worktree_merge_check.judge(tmp_path, "feature-x", has_code_tasks=False)
+def test_plan_all_not_needed_allows_without_evidence(tmp_path):
+    """计划三层全 not_needed（各带理由）-> 放行，无证据也不阻断（原档位 1 的等价出口）。"""
+    _write(tmp_path, PLAN, _plan(
+        ("unit", "not_needed", "仅改文档"),
+        ("systest", "not_needed", "无环境行为改动"),
+        ("e2e", "not_needed", "无用户场景改动"),
+    ))
+    r = _judge(tmp_path)
     assert r["allowed"] is True
-    assert r["tier"] == 1
     assert r["reasons"] == []
-    assert r["per_layer"] == {}
+    assert r["per_layer"] == {"unit": "skipped", "systest": "skipped", "e2e": "skipped"}
+    assert r["evidence_source"] == {}
 
 
 def test_code_fingerprint_ignores_evidence_dir(tmp_path):
@@ -444,36 +466,18 @@ def test_code_fingerprint_no_repo_returns_none(tmp_path):
     assert worktree_merge_check.code_fingerprint(tmp_path) is None
 
 
-def test_has_code_tasks_detects_checked_and_unchecked(tmp_path):
-    """has_code_tasks 统计全部任务行（含已勾选 [x]，complete change 常态）。"""
-    d = tmp_path / "c1"
-    d.mkdir()
-    (d / "tasks.md").write_text("- [x] 1.1 实现登录功能\n- [x] 1.2 编写登录测试\n", encoding="utf-8")
-    assert worktree_merge_check.has_code_tasks(d) is True
-
-    d = tmp_path / "c2"
-    d.mkdir()
-    (d / "tasks.md").write_text("- [ ] 1.1 实现导出功能\n", encoding="utf-8")
-    assert worktree_merge_check.has_code_tasks(d) is True
-
-    d = tmp_path / "c3"
-    d.mkdir()
-    (d / "tasks.md").write_text("- [x] 1.1 更新 README 文档\n- [x] 1.2 修订规范引用\n", encoding="utf-8")
-    assert worktree_merge_check.has_code_tasks(d) is False
-
-    assert worktree_merge_check.has_code_tasks(tmp_path / "c4") is False
-
-
 def test_incomplete_tasks_reported_not_blocking(tmp_path):
     """change 任务未完成 -> 只报数、不阻断（人判；见 change compound-verdict-gates）。"""
     change_dir = tmp_path / "openspec" / "changes" / "c1"
     change_dir.mkdir(parents=True)
-    (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [ ] 1.2 实现更多\n", encoding="utf-8")
-    r = worktree_merge_check.judge(
-        tmp_path, "feature-x", has_code_tasks=False, change_dir=change_dir
-    )
+    (change_dir / "tasks.md").write_text("- [x] 1.1 写文档\n- [ ] 1.2 再写文档\n", encoding="utf-8")
+    _write(tmp_path, PLAN, _plan(
+        ("unit", "not_needed", "仅改文档"),
+        ("systest", "not_needed", "无环境行为改动"),
+        ("e2e", "not_needed", "无用户场景改动"),
+    ))
+    r = _judge(tmp_path, change_dir=change_dir)
     assert r["allowed"] is True
-    assert r["tier"] == 1
     assert r["task_completeness"]["incomplete"] == 1
     assert r["reasons"] == []
 
@@ -482,10 +486,13 @@ def test_all_tasks_done_pass(tmp_path):
     """change 任务全勾 -> 不因完整性阻断。"""
     change_dir = tmp_path / "openspec" / "changes" / "c1"
     change_dir.mkdir(parents=True)
-    (change_dir / "tasks.md").write_text("- [x] 1.1 实现\n- [x] 1.2 实现更多\n", encoding="utf-8")
-    r = worktree_merge_check.judge(
-        tmp_path, "feature-x", has_code_tasks=False, change_dir=change_dir
-    )
+    (change_dir / "tasks.md").write_text("- [x] 1.1 写文档\n- [x] 1.2 再写文档\n", encoding="utf-8")
+    _write(tmp_path, PLAN, _plan(
+        ("unit", "not_needed", "仅改文档"),
+        ("systest", "not_needed", "无环境行为改动"),
+        ("e2e", "not_needed", "无用户场景改动"),
+    ))
+    r = _judge(tmp_path, change_dir=change_dir)
     assert r["allowed"] is True
     assert r["task_completeness"] == {"total": 2, "done": 2, "incomplete": 0}
 
@@ -616,100 +623,119 @@ def test_carrier_not_checked_for_e2e_and_degraded(tmp_path):
     assert r2["per_layer"]["unit"] == "pass"
 
 
-def _git_repo(root, files):
-    """建临时 git 仓：先把 base 提交到 master，再切 feature-x 提交 files（构造增量）。"""
+# ---- 证据寻址：按 code_fingerprint 在全库 latest/ 定位（模型 B，任务 1.1-1.6）----
 
-    def git(*args):
-        subprocess.run(
-            ["git", "-C", str(root), *args],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-
-    git("init")
-    git("config", "user.email", "test@example.com")
-    git("config", "user.name", "test")
-    git("config", "commit.gpgsign", "false")
-    _write(root, "base.txt", "base\n")
-    git("add", "-A")
-    git("commit", "-m", "base")
-    git("branch", "-M", "master")
-    git("switch", "-c", "feature-x")
-    for rel, content in files.items():
-        _write(root, rel, content)
-    git("add", "-A")
-    git("commit", "-m", "change")
-    return git
+def _evidence_at(root, rel, fp=FP, layer="unit", app="svc-a"):
+    """在任意相对目录写一份最小合法证据（构造 runs/ 等非常规落点用）。"""
+    target = Path(root) / rel / "summary.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "layer": layer,
+        "app": app,
+        "status": "pass",
+        "reason": "",
+        "code_fingerprint": fp,
+        "counts": _counts(),
+    }
+    target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return target
 
 
-def test_delta_doc_only_is_tier1_even_if_tasks_mention_impl(tmp_path):
-    """纯 .md 增量 -> 档位 1（design D1）；tasks 行引用「实现」原文不再误判档位 2。"""
-    change_dir = tmp_path / "openspec" / "changes" / "c1"
-    tasks = (
-        "- [ ] 1.2 更新规范文档：把「任务描述含『实现』二字」"
-        "改为「含『实现代码』任务的 change」\n"
-    )
-    _git_repo(
-        tmp_path,
-        {
-            "docs/x.md": "# 文档\n",
-            "norms/y.md": "# 规范\n",
-            "openspec/changes/c1/tasks.md": tasks,
-            "openspec/changes/c1/.openspec.yaml": "skip_specs: true\n",
-            "dev-notes/test-reports/feature-x/latest/unit/svc/summary.json": "{}\n",
-        },
-    )
-    r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=change_dir)
-    assert r["tier"] == 1
-    assert r["tier_basis"] == "delta"
-    assert r["tier_trigger_files"] == []
-    assert r["per_layer"] == {}
-    assert r["reasons"] == []
+_ALL_SKIPPED = (
+    ("systest", "not_needed", "无环境行为改动"),
+    ("e2e", "not_needed", "无用户场景改动"),
+)
+
+
+def test_resolve_evidence_returns_path_and_diag(tmp_path):
+    """resolve_evidence 直测：命中返回路径并记录扫描数；指纹不符返回 None。"""
+    _evidence(tmp_path, "unit", app="svc-a", feature="d1")
+    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "unit", "svc-a", FP)
+    assert path is not None and path.name == "summary.json"
+    assert "test-reports" in str(path)
+    assert diag["scanned"] == 1 and diag["candidates"] == 1
+
+    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "unit", "svc-a", "fp-nope")
+    assert path is None
+    assert diag["candidates"] == 1 and diag["mismatched"] == 1
+
+
+def test_resolve_evidence_e2e_single_file_form(tmp_path):
+    """e2e 恒项目一份：路径形态为 <feature>/latest/e2e/summary.json。"""
+    _evidence(tmp_path, "e2e", feature="de")
+    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "e2e", None, FP)
+    assert path is not None
+    assert path.parts[-2] == "e2e" and path.parts[-3] == "latest" and path.parts[-4] == "de"
+    assert diag["scanned"] == 1
+
+
+def test_evidence_resolved_across_feature_dir(tmp_path):
+    """证据目录名 ≠ change 名，但指纹相同 -> 仍被采信（目录名降为标签）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
+    _evidence(tmp_path, "unit", app="svc-a", feature="other-feature")
+    r = _judge(tmp_path)
     assert r["allowed"] is True
+    assert r["evidence_source"] == {"unit/svc-a": "other-feature"}
 
 
-def test_delta_with_non_doc_file_is_tier2_with_trigger_files(tmp_path):
-    """增量含非 .md 产物 -> 档位 2（design D1），触发文件进 tier_trigger_files（D5）。
-
-    台账 / 证据属非产物路径，被排除，不应出现在触发清单里。
-    """
-    change_dir = tmp_path / "openspec" / "changes" / "c1"
-    _git_repo(
-        tmp_path,
-        {
-            "skills/_shared/x.py": "x = 1\n",
-            "norms/y.md": "# 规范\n",
-            "openspec/changes/c1/tasks.md": "- [ ] 1.1 改脚本\n",
-            "openspec/changes/c1/.openspec.yaml": "skip_specs: true\n",
-            "dev-notes/test-reports/feature-x/latest/e2e/summary.json": "{}\n",
-            "dev-notes/test-reports/feature-x/runs/r1/unit/a/junit.xml": "<testsuite/>\n",
-        },
-    )
-    r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=change_dir)
-    assert r["tier"] == 2
-    assert r["tier_basis"] == "delta"
-    assert r["tier_trigger_files"] == ["skills/_shared/x.py"]
+def test_evidence_units_resolved_from_different_dirs(tmp_path):
+    """各层/各单位的证据可分散在不同 feature 目录，逐单位解析各自命中。"""
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "needed"), ("e2e", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a", feature="dir-a")
+    _evidence(tmp_path, "systest", app="svc-a", feature="dir-b")
+    _evidence(tmp_path, "e2e", feature="dir-c")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["evidence_source"] == {
+        "unit/svc-a": "dir-a",
+        "systest/svc-a": "dir-b",
+        "e2e": "dir-c",
+    }
 
 
-def test_delta_unavailable_falls_back_to_task_keywords(tmp_path):
-    """增量不可得（非 git）-> 回退关键词判据（design D3），tier_basis 留痕。"""
-    d = tmp_path / "c_impl"
-    d.mkdir()
-    (d / "tasks.md").write_text("- [ ] 1.1 实现登录\n", encoding="utf-8")
-    r = worktree_merge_check.judge(tmp_path, "feature-x", change_dir=d)
-    assert r["tier"] == 2
-    assert r["tier_basis"] == "task_keywords"
-    assert r["tier_trigger_files"] == []
+def test_evidence_runs_dir_ignored(tmp_path):
+    """只扫 latest/，不扫 runs/（历史留档不得充当当前面）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
+    _evidence_at(tmp_path, "dev-notes/test-reports/feature-x/runs/2026-11-01T00-00-00/unit/svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "missing"
 
-    root2 = tmp_path / "no_repo2"
-    root2.mkdir()
-    d2 = root2 / "c_doc"
-    d2.mkdir()
-    (d2 / "tasks.md").write_text("- [ ] 1.1 更新 README 文档\n", encoding="utf-8")
-    r2 = worktree_merge_check.judge(root2, "feature-x", change_dir=d2)
-    assert r2["tier"] == 1
-    assert r2["tier_basis"] == "task_keywords"
-    assert r2["tier_trigger_files"] == []
-    assert r2["per_layer"] == {}
-    assert r2["reasons"] == []
+
+def test_evidence_multiple_matches_sorted_first(tmp_path):
+    """同指纹多命中 -> 按完整路径字符串排序取第一（结果确定）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
+    _evidence(tmp_path, "unit", app="svc-a", feature="zeta")
+    _evidence(tmp_path, "unit", app="svc-a", feature="alpha")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["evidence_source"]["unit/svc-a"] == "alpha"
+
+
+def test_no_match_reason_locates_fingerprint_and_scan(tmp_path):
+    """无命中 -> missing，理由含指纹前 7 位与已扫描 feature 目录数（可定位）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
+    _evidence(tmp_path, "unit", app="svc-a", fp="fp-other-1", feature="d1")
+    _evidence(tmp_path, "unit", app="svc-a", fp="fp-other-2", feature="d2")
+    r = _judge(tmp_path)
+    assert r["per_layer"]["unit"] == "missing"
+    reason = " ".join(r["reasons"])
+    assert FP[:7] in reason
+    assert "已扫描 2 个" in reason
+    assert r["evidence_source"] == {}
+
+
+def test_no_plan_no_evidence_blocks_without_tier(tmp_path):
+    """无计划即阻断：无计划、无证据 -> 全层 missing，且输出不再含 tier。"""
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert "tier" not in r
+    assert set(r["per_layer"]) == {"unit", "systest", "e2e"}
+    assert all(v == "missing" for v in r["per_layer"].values())
+    assert any("测试计划缺失" in reason for reason in r["reasons"])
+    assert r["plan_source"] is None

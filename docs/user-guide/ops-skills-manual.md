@@ -13,6 +13,7 @@
 | `and-env-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
 | `and-feature-discard` | master worktree（硬顺序于 `and-env-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>.md` |
 | `and-machine-manage` | **仅 andops**（`.opencode/skills/and-machine-manage/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
+| `and-host-govern` | **本地执行主机**（agent 独跑；仅 andops） | 当前主机声明边界内的垃圾对象（`clean`）与可搬移对象（`migrate`，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
 | `and-version-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
@@ -68,7 +69,7 @@
 ### and-feature-admit（master 侧）
 
 1. 入口：master worktree 会话。
-2. 门禁：消费 `test-reports/<feature>/` + `test-plans/`（档位分治 + G3）；多 change 分支**逐个** change 判；change 未完成任务 → 列出 + 交人判并留痕；G3 未过记「未合并（原因）」。
+2. 门禁：消费 `dev-notes/test-reports/*/latest/**`（按 `code_fingerprint` 寻址）+ `test-plans/<change>/`（计划表态 + G3）；无计划即阻断；多 change 分支**逐个** change 判；change 未完成任务 → 列出 + 交人判并留痕；G3 未过记「未合并（原因）」。
 3. 合并（`--no-ff`，只本地）→ 回收该分支 **分支派生对象**（**目标机工作树**归 skill `git worktree remove`；**ns + 镜像 tag** 归入口 `recycle --env <active> --branch <分支>`）+ 删该 feature 的**本地工作树 / 分支** + 核查 → 归档 → 收口提交 / 发布（**仅本次运行产物**；领先则 push）→ **集成验证**（skill 检出 master 的迭代分支 worktree → `cd <worktree>/deploy` → 入口 `build` / `up`，先 ensure-ready + 完整测试 **三层全跑**，非门禁）。
 4. 唯一**合并 / 归档 / 收口主干结构**的 skill；收口分**两段提交**（T1 结构 + 报告骨架 → 集成验证 → T2 追加证据），发布与提交解耦。[禁止] 碰**非证据类**的 master 历史滞留（他人代码改动 / 历史滞留实现 → 停下报告）；**证据类**残渣（各 skill 产出报告）由产出者各自提交推送、不再问人。
 
@@ -90,6 +91,14 @@
 2. 读 tidy 报告取候选（两稳定小节：**未合并**对象 + **派生残留（无主）**；已合并对象的 git 载体归 tidy / admit）→ **逐个归纳**（主要内容 + 丢失清单——派生残留必须列明 PVC / helm release / pod + 是否已被 master 取代）→ **交人逐对象挑选**。
 3. **删前逐对象复验实时状态**（报告是菜单非通行证，状态漂移即停）→ 本地先行（worktree → 本地分支）、**远端单独确认后置** → 分支派生（目标机 worktree 归 skill；ns + 镜像 tag 归入口 `recycle`）→ 派生残留仅经入口 `recycle --ns --branch` 回收（git 载体不碰）→ 报告。
 4. `[禁止]` 自主发现并删除；强制删除（`-D` / `--force` / `push --delete`）仅用于**经授权的未合并对象**；`[禁止]` 碰已合并对象的 git 载体、`[禁止]` 删当前会话 worktree。
+
+### and-host-govern（本机侧，主机治理：清理 + 迁移）
+
+1. 触发：用户要求清理本机磁盘垃圾 / 释放 C 盘空间 / 清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站，或把缓存 / 工作目录迁到其他卷，或复核主机治理建议。
+2. 动作：`clean`（默认，删除声明边界内的可再生内容）/ `migrate`（**必须显式**，把可搬移对象搬到条目声明目标并建立重定向）；一次运行只执行一个动作，未知动作硬报错。
+3. 档位：`apply`（默认，执行过门条目）/ `report-only`（只观测只报告，零删除零搬移）。首轮 [推荐] 先 `report-only` 并人工复核画像、预检与建议。
+4. 边界：删除 / 迁移边界 = 当前 OS catalog ∪ 机器声明（`extra_paths`）；`high` 默认只建议，需声明 `high_risk` 才执行；无管理员权限时需提权条目降级为只报告；建议箱**永不参与执行**。迁移仅限 `config-redirect` / `move-link` / `official-relocate` 三机制，系统目录（`Windows` / `WinSxS` / `System32` / `Windows\Installer` / 驱动存储）拒绝迁移，对账失败一律回滚。
+5. 产物：`dev-notes/host/<hostname>/` 下 `result.json` + `<ts>.md` + `ledger.jsonl`（单次追加一行，含 `action` 字段）+ `suggestions.json`（人复核后再改声明）。
 
 ## 四、停止纪律（少用阻断）
 
@@ -114,6 +123,6 @@
 - 收口 / 看管 / 废弃 skill 的判定经 `skills/_shared/`（`worktree_inventory` / `worktree_gate` / `worktree_classify` / `worktree_merge_check` / `worktree_branch_changes`，均**只读**）；skill 负责编排与写操作。
 - 契约见 `skills/_shared/references/`（inventory / gate / classify）；部署域规范见 `norms/AGENTS-deploy.md`。
 
-**最后更新**：2026-10-18
-**版本**：1.11
+**最后更新**：2026-10-31
+**版本**：1.12
 **相关文件**：../roadmap.md（愿景）、../../AGENTS.md（规范路由）、../../norms/AGENTS-deploy.md（部署域规范）、../../skills/and-feature-qualify/SKILL.md 等
