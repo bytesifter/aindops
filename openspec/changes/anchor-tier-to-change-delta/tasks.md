@@ -10,14 +10,14 @@
 
 - [x] 2.1 在 `skills/_shared/worktree_merge_check.py` 新增增量清单函数（`git diff --name-only <base>...HEAD`，基准取 `git merge-base <base> HEAD`；`base` 默认 `master`，缺失时退 `origin/master`）与「增量扣除 `dev-notes/test-reports/`、`openspec/changes/` 后是否全为 `.md`」判定函数，扣完为空为档位 1；保留原 `has_code_tasks()` 作为回退判据（不删除、不改语义）。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -k delta -q` 中 1.1 / 1.2 用例转绿
 - [x] 2.2 `judge()` 接入换锚判据：档位改由增量判定，增量不可得时回退 `has_code_tasks()`；输出新增 `tier_basis`（`delta` / `task_keywords`），其余字段不变。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q` 全绿，且既有用例（`test_no_code_tasks_tier1_skips_g3`、`test_has_code_tasks_detects_checked_and_unchecked` 等）无改动即通过（1.3 用例同时转绿）
-- [ ] 2.3 真实仓自证「不放过真代码」：在本分支（增量含多个 `.py`）运行 `python skills/_shared/worktree_merge_check.py --dir . --change anchor-tier-to-change-delta`，断言输出 `tier: 2`、`tier_basis: "delta"`，且 `reasons` / 复算清单列出 `.py` 触发文件。验证：命令输出与断言一致
+- [x] 2.3 真实仓自证「不放过真代码」：在本分支（增量含多个 `.py`）运行 `python skills/_shared/worktree_merge_check.py --dir . --change anchor-tier-to-change-delta`，断言输出 `tier: 2`、`tier_basis: "delta"`，且 `reasons` / 复算清单列出 `.py` 触发文件。验证：命令输出与断言一致
 
 ## 3. 判据口径同步：skill 内部标准 + 编排 + 元数据
 
-- [ ] 3.1 改写 `skills/and-feature-admit/references/integration-standards.md` §三 的档位判据表述：档位 1 = 增量全部为 `.md`，档位 2 = 增量含非 `.md` 文件；并显式记明两个消费者的分工——任务三类分类（关键词）服务 propose / apply 钩子，门禁档位只看增量事实（design D2）。验证：`Select-String -Path skills/and-feature-admit/references/integration-standards.md -Pattern '增量'` 命中且位于 §三；同文件 `-Pattern '任务是否含「实现」|任务描述含「实现」'` 零命中
-- [ ] 3.2 同步 `skills/and-feature-admit/SKILL.md` 门禁义务行（第 49 行附近）档位口径为增量判据，并把 frontmatter `version` 次版本号 +0.1。验证：`Select-String -Path skills/and-feature-admit/SKILL.md -Pattern '档位'` 上下文与 3.1 口径一致；`check_skill_contracts.py` 对 `and-feature-admit` 零 finding
-- [ ] 3.3 更新 `skills/and-feature-admit/references/integration-standards.md` 尾部元数据（「最后更新」改当日、「版本」2.4 → 2.5，其余字段不动）。验证：`python skills/_shared/tests/check_norms.py` 元数据项零 error、无重复行
-- [ ] 3.4 静态检查全套（不计入测试断言，结论记报告）：`python skills/_shared/tests/check_norms.py`、`python skills/_shared/tests/check_skill_contracts.py`、`openspec validate anchor-tier-to-change-delta --strict`。验证：三项均无 error / valid=true
+- [x] 3.1 改写 `skills/and-feature-admit/references/integration-standards.md` §三 的档位判据表述：档位 1 = 增量全部为 `.md`，档位 2 = 增量含非 `.md` 文件；并显式记明两个消费者的分工——任务三类分类（关键词）服务 propose / apply 钩子，门禁档位只看增量事实（design D2）。验证：`Select-String -Path skills/and-feature-admit/references/integration-standards.md -Pattern '增量'` 命中且位于 §三；同文件 `-Pattern '任务是否含「实现」|任务描述含「实现」'` 零命中
+- [x] 3.2 同步 `skills/and-feature-admit/SKILL.md` 门禁义务行（第 49 行附近）档位口径为增量判据，并把 frontmatter `version` 次版本号 +0.1。验证：`Select-String -Path skills/and-feature-admit/SKILL.md -Pattern '档位'` 上下文与 3.1 口径一致；`check_skill_contracts.py` 对 `and-feature-admit` 零 finding
+- [x] 3.3 更新 `skills/and-feature-admit/references/integration-standards.md` 尾部元数据（「最后更新」改当日、「版本」2.4 → 2.5，其余字段不动）。验证：`python skills/_shared/tests/check_norms.py` 元数据项零 error、无重复行
+- [x] 3.4 静态检查全套（不计入测试断言，结论记报告）：`python skills/_shared/tests/check_norms.py`、`python skills/_shared/tests/check_skill_contracts.py`、`openspec validate anchor-tier-to-change-delta --strict`。验证：三项均无 error / valid=true
 
 ## Workflow follow-up
 
