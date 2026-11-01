@@ -51,7 +51,7 @@
 
 ### SUGGESTION
 
-1. **rekey 设计风险条要求在证据报告记录单次判定耗时**——`openspec/changes/rekey-test-evidence-and-retire-tier/design.md:101`（「实现时测量单次判定耗时并记入证据报告，若超过 1 秒则加缓存层」）。本轮证据报告已计划记录该实测值；超 1 秒才触发缓存层义务。判定依据：引用位置可复核；动作落证据报告，不阻断闭环。
+1. **rekey 设计风险条要求在证据报告记录单次判定耗时**——`openspec/changes/rekey-test-evidence-and-retire-tier/design.md:101`（「实现时测量单次判定耗时并记入证据报告，若超过 1 秒则加缓存层」）。**已消解**：本轮实测单次 judge 耗时目标机 0.053s / 本地 0.091s（同树 `7cabd4d`），远低于 1 秒阈值，缓存层义务未触发。判定依据：引用位置可复核；不阻断闭环。
 
 ### 备注（非 finding，记账备查）
 
