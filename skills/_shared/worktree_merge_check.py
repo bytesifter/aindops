@@ -59,7 +59,6 @@
 import argparse
 import hashlib
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -89,38 +88,7 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 证据目录中不计入代码指纹的部分（证据自身入库不得使证据失效）
 FINGERPRINT_EXCLUDES = ("dev-notes/test-reports/",)
 
-# 档位判据的增量基准 ref（design D3）：按序尝试，均不可用则回退任务关键词判据
-DEFAULT_BASE_REFS = ("master", "origin/master")
-
-# 文档产物扩展名（design D1）：增量全部为该扩展名 -> 无运行时行为可断言 -> 档位 1
-DOC_SUFFIXES = (".md",)
-
-# 档位判据不计入的「非产物路径」（design D1）：这些路径下的文件是门禁的**输入**
-# 或变更台账元数据，不是被测对象——
-#   dev-notes/test-reports/  测试证据（structured json/xml/txt，非运行时产物）
-#   openspec/changes/        change 台账（.openspec.yaml 等，openspec new change 自动生成）
-# 不排除它们，任何 change 都必然含非 .md 文件，档位判据恒为 2（换锚失效）。
-TIER_EXCLUDES = ("dev-notes/test-reports/", "openspec/changes/")
-
-# 档位判据来源（judge 输出的 tier_basis）
-TIER_BASIS_DELTA = "delta"
-TIER_BASIS_TASK_KEYWORDS = "task_keywords"
-
 _UNSET = object()
-
-
-def normalize(p: str) -> str:
-    """路径归一化：统一为正斜杠（与 inventory/gate 口径一致）。"""
-    if not p:
-        return p
-    return p.replace("\\", "/").rstrip("/")
-
-
-def same_path(a, b) -> bool:
-    """两个路径是否指向同一处（绝对化 + 归一化；Windows 下大小写不敏感）。"""
-    return os.path.normcase(normalize(str(Path(a).resolve()))) == os.path.normcase(
-        normalize(str(Path(b).resolve()))
-    )
 
 
 def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
@@ -152,102 +120,6 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
             continue
         lines.append(line)
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
-
-
-def _git(dirpath, *args):
-    """执行 git 命令；git 不可用（OSError）时返回 None。"""
-    try:
-        return subprocess.run(
-            ["git", "-C", str(dirpath), *args],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-    except OSError:
-        return None
-
-
-def resolve_base(dirpath, base=None):
-    """解析增量比对基准 commit（design D3）。
-
-    `base` 给定时只用它；否则依次尝试 DEFAULT_BASE_REFS。
-
-    要求 `dirpath` 自身是仓库根（`--show-toplevel` 与自身相等）：临时目录若嵌套在
-    另一个仓库里，`git` 会向上找到外层仓库、拿外层的分支作基准，判出一个与本目录
-    无关的增量。相等性是这一层保护的唯一判据。
-
-    返回 (commit, None) 或 (None, 原因)。
-    """
-    root = Path(dirpath).resolve()
-    top = _git(root, "rev-parse", "--show-toplevel")
-    if top is None:
-        return None, "git 不可用"
-    if top.returncode != 0:
-        return None, "不是 git 仓库"
-    if not same_path(top.stdout.strip(), root):
-        return None, "当前目录不是 git 仓库根"
-    tried = []
-    for cand in ((base,) if base else DEFAULT_BASE_REFS):
-        rev = _git(root, "rev-parse", "--verify", "--quiet", f"{cand}^{{commit}}")
-        if rev is None or rev.returncode != 0 or not rev.stdout.strip():
-            tried.append(cand)
-            continue
-        mb = _git(root, "merge-base", cand, "HEAD")
-        if mb is None or mb.returncode != 0 or not mb.stdout.strip():
-            tried.append(f"{cand}（无共同祖先）")
-            continue
-        return mb.stdout.strip(), None
-    return None, "增量基准不可得（" + "、".join(tried) + "）"
-
-
-def changed_files(dirpath, base=None):
-    """change 增量文件清单（相对合并基，posix 归一）。
-
-    `-z` 读取：文件名含空格 / 引号时按行切分会错位，NUL 分隔无歧义。
-    返回 (files, None) 或 (None, 原因)。
-    """
-    ref, err = resolve_base(dirpath, base)
-    if ref is None:
-        return None, err
-    proc = _git(dirpath, "diff", "--name-only", "-z", ref, "HEAD")
-    if proc is None or proc.returncode != 0:
-        return None, "增量读取失败（git diff 返回非 0）"
-    return [normalize(p) for p in proc.stdout.split("\0") if p.strip()], None
-
-
-def delta_tier(dirpath, base=None):
-    """按增量产物类型判档位（design D1 / D5）。
-
-    规则：增量中扣除 `TIER_EXCLUDES`（测试证据 / 变更台账）后，文件全部以
-    `DOC_SUFFIXES` 结尾（含扣完为空）-> 档位 1；剩余存在任一非文档产物 ->
-    档位 2，并列出触发文件（`tier_trigger_files` 的数据源）。
-
-    返回 {"available": bool, "tier": 1|2|None, "files": [...],
-          "excluded": [...], "trigger_files": [...], "reason": str|None}；
-    `available=False` 时调用方回退任务关键词判据（D3 的降级方向 = 现状语义）。
-    """
-    files, err = changed_files(dirpath, base)
-    if files is None:
-        return {
-            "available": False,
-            "tier": None,
-            "files": [],
-            "excluded": [],
-            "trigger_files": [],
-            "reason": err,
-        }
-    products = [f for f in files if not f.startswith(TIER_EXCLUDES)]
-    excluded = [f for f in files if f.startswith(TIER_EXCLUDES)]
-    trigger = [f for f in products if not f.endswith(DOC_SUFFIXES)]
-    return {
-        "available": True,
-        "tier": 2 if trigger else 1,
-        "files": files,
-        "excluded": excluded,
-        "trigger_files": trigger,
-        "reason": None,
-    }
 
 
 def plan_text_of(dirpath: Path, feature=None) -> str:
@@ -702,14 +574,8 @@ def completeness_verdict(change_dir):
 
 
 def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
-    """门禁判定：计划表态 -> G3 测试完整性（无档位，计划是唯一通道）。
+    """门禁判定：计划表态 -> G3 测试完整性（计划是唯一通道）。
 
-    档位判据（design D1 / D3）：优先按**增量产物类型**——相对合并基的增量文件全部
-    为文档（`.md`）或增量为空 -> 档位 1；存在任一非文档产物 -> 档位 2。增量不可得
-    （非 git 仓库 / 无共同祖先 / ref 均缺失）时回退关键词判据（`has_code_tasks`；
-    未显式给出则按 `change_dir` 现算）。判据来源写入 `tier_basis`。
-
-    `base` 指定增量基准 ref（默认按 `master` / `origin/master` 依次尝试）。
     `change_dir` 给定时附带任务完整性**报数**（`task_completeness`；不据此阻断）。
     `expected_fingerprint` 给定时直接用于证据寻址与比对（测试注入）；默认按
     `code_fingerprint(dirpath)` 计算当前代码树指纹。
@@ -809,8 +675,6 @@ def main():
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
                     help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
-    ap.add_argument("--base", default=None,
-                    help="档位判据的增量基准 ref（默认按 master / origin/master 依次尝试）")
     a = ap.parse_args()
 
     dirpath = Path(a.dir)

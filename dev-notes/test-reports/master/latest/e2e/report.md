@@ -1,8 +1,8 @@
 # e2e 层测试报告 —— 项目
 
 - status: **pass**
-- code_fingerprint: `8703e209abfa711da84ebbece31c12fd6644374619913e0db0ad6e949fea9b9f`
-- 时间: 2026-11-01T19:16:50+08:00
+- code_fingerprint: `a8472e48c8ea2a18485d652c74f6a26efdebd819158b4ac6c69586abb00fe054`
+- 时间: 2026-11-02T20:08:44+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
