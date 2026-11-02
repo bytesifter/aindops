@@ -23,6 +23,7 @@
   - 门禁 JSON 输出移除 `tier`；`allowed` / `reasons` / `per_layer` / `task_completeness` 语义不变，新增 `evidence_source` / `plan_source`。
   - `--change` 不再参与证据寻址（仅用于定位计划与 change 目录）。
   - 文档型 change 从此 [必须] 留下计划（三层 `not_needed` + 理由），不再有「不写计划也能过」的路径。
+- 本变更取代 `archive/2026-11-01-anchor-tier-to-change-delta` 的档位判据（该判据自本变更起前向失效，归档不回改）。
 
 **非目标（本轮不做）**：
 

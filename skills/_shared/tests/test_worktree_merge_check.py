@@ -31,6 +31,7 @@
   - 代码指纹：改代码即变，只改证据目录不变
 """
 
+import ast
 import json
 import subprocess
 import sys
@@ -53,6 +54,15 @@ def _write(tmp_path, rel, content=""):
 PLAN = "dev-notes/test-plans/feature-x/README.md"
 EVIDENCE = "dev-notes/test-reports/feature-x/latest"
 FP = "fp-test"
+
+# 回潮守卫（retire-gate-tier-residue）的封禁名单：anchor-tier 档位机器的全部符号。
+# 只断言「定义形态」（def / 顶层赋值），注释与文档里正当提及「档位已退休」不受限。
+TIER_SYMBOLS = frozenset({
+    "TIER_EXCLUDES", "TIER_BASIS_DELTA", "TIER_BASIS_TASK_KEYWORDS",
+    "DOC_SUFFIXES", "DEFAULT_BASE_REFS",
+    "_git", "resolve_base", "changed_files", "delta_tier",
+    "same_path", "normalize",
+})
 
 
 def _units(*specs):
@@ -739,3 +749,34 @@ def test_no_plan_no_evidence_blocks_without_tier(tmp_path):
     assert all(v == "missing" for v in r["per_layer"].values())
     assert any("测试计划缺失" in reason for reason in r["reasons"])
     assert r["plan_source"] is None
+
+
+def test_tier_machinery_absent(tmp_path):
+    """回潮守卫：档位机器不得重新出现在门禁引擎（合并 / rebase / 重取某侧都可能带回）。
+
+    三处断言都落在定义形态与对外契约上，不做整份源码的子串匹配——
+    注释与文档里正当提及「档位已退休」不属于残留。
+    """
+    # ① 模块内不存在档位符号的定义（def / 顶层赋值）——AST 视角
+    src = Path(worktree_merge_check.__file__).read_text(encoding="utf-8")
+    defined: set = set()
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defined.add(node.name)
+        elif isinstance(node, ast.Assign):
+            defined.update(t.id for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            defined.add(node.target.id)
+    residue = sorted(defined & TIER_SYMBOLS)
+    assert residue == [], f"档位符号重新出现定义：{residue}"
+
+    # ② judge 输出不含 tier / tier_basis / tier_trigger_files 键
+    r = _judge(tmp_path)
+    for key in ("tier", "tier_basis", "tier_trigger_files"):
+        assert key not in r, f"judge 输出含档位键：{key}"
+
+    # ③ --help 文本不含 --base（字节级匹配，规避 Windows 管道编码差异）
+    engine = Path(worktree_merge_check.__file__)
+    proc = subprocess.run([sys.executable, str(engine), "--help"], capture_output=True)
+    assert proc.returncode == 0
+    assert b"--base" not in proc.stdout + proc.stderr, "--help 仍暴露 --base 参数"
