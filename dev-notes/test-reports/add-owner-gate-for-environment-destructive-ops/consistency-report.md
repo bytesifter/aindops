@@ -79,11 +79,12 @@
 ### 目标机分层测试（2026-11-02，6.1）
 
 - 目标机：101（`192.168.56.101`），执行载体 `shared-runner`（ns 内 Job + 共享 runner 镜像，零镜像构建）。
-- 代码指纹：`29a55437baac51bc1621be3ffc3534d2c2d4752aef8ee9ef457dfa9ddc5c0f8b`，unit×2 / systest / e2e **四份证据一致**（另见同指纹的 `dev-notes/test-reports/master/` 对照运行）。
+- 代码指纹：`2c8524dea2146bbaf63f81b858ed6154a552a5eb6eb5bf25212267c3460ff5fc`（= 勾选 6.1 后的最终提交树），unit×2 / systest / e2e **四份证据一致**。
+- 对照：同一代码在任务勾选前的运行（指纹 `29a55437…`）见 `dev-notes/test-reports/master/`，差异仅为 `tasks.md` 勾选位。
 - unit：`andops` 173/173 pass；`cli` 100 例（98 pass / 2 skip，与既有基线一致）。
 - systest：17/17 套件 rc=0，含本 change 相关 `floor.test.sh`、`owner-gate.test.sh`、`owner-coverage.test.sh`、`provision-dag.test.sh`，全绿。
 - e2e：`build → up → check → smoke → recycle ×2` + entry-contract pass；ns 级动作全程未出确认单（Scenario 6 反证）。
-- 证据落点：`dev-notes/test-reports/add-owner-gate-for-environment-destructive-ops/{latest,runs/20261102-203456-29a5543,20261102-203610-29a5543,20261102-203709-29a5543}`。
+- 证据落点：`dev-notes/test-reports/add-owner-gate-for-environment-destructive-ops/{latest,runs/20261102-203825-2c8524d,20261102-203935-2c8524d,20261102-204031-2c8524d}`。
 
 ---
 
