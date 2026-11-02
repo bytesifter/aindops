@@ -23,6 +23,7 @@
 | 9 systest/e2e | systest/andops **pass**（17/17）；e2e **pass**（全动词演练 build→up→check→smoke→recycle×2 + entry-contract，自闭环 rc=0） |
 | 10 证据归档 | 义务 4 份（两件套 ×4）scp 归档至本 worktree `dev-notes/test-reports/fix-test-contract-audit-findings/latest/`；同指纹 `c7bcaeef…`；unit/systest 携带 `carrier: shared-runner`、e2e 省略字段（§3.2 口径自证） |
 | 11 提交推送 | 验证产物（测试计划 + 证据 4 份 + 本报告）提交并推送（见下方补记） |
+| 重验轮（2026-11-02 晚） | 同步主干后代码面实质变化（master 带入 retire-gate-tier-residue 清档位改动，与本 feature gate 改动同文件叠加）→ 按 and-feature-qualify 重走验证闭环：镜像同步 mirrored=0、本地回归 149 passed、推送合并态 dc254a9、目标机 worktree ff 前移（git clean 清理上轮目标机侧证据副本，8 文件零损失核对后删除）、入口重跑三层全 pass、证据重绑指纹 87a2d5b、门禁自证 allowed=true（真 tip 同源）。背景：首轮证据指纹 c7bcaeef 因「测试计划 / 任务勾选入指纹域且晚于测试入库」漂移至 079bd72，admit 判过期不合并——属指纹绑定域结构问题，记账留待结构修复 change |
 
 ## 结论字段
 
