@@ -29,8 +29,8 @@
 ## 6. 集成验证与收口
 
 - [x] 6.1 装配面副本同步：skills/ 命中面（共享引擎脚本、模板、references）镜像至 `.opencode/skills/`；验证：改动文件逐份 SHA256 对账一致
-- [ ] 6.2 门禁自证：对当前工作树实跑 `worktree_merge_check.py`；验证：`allowed=true`、三层 pass、JSON 含 `notes` 键且为空
-- [ ] 6.3 经入口分层测试回归：unit / systest / e2e 按声明义务执行；验证：`summary.json` 三层 pass，证据携带 `code_fingerprint` 绑定本轮 HEAD
+- [x] 6.2 门禁自证：对当前工作树实跑 `worktree_merge_check.py`；验证：`allowed=true`、三层 pass、JSON 含 `notes` 键且为空
+- [x] 6.3 经入口分层测试回归：unit / systest / e2e 按声明义务执行；验证：`summary.json` 三层 pass，证据携带 `code_fingerprint` 绑定本轮 HEAD
 
 ## Workflow follow-up
 
