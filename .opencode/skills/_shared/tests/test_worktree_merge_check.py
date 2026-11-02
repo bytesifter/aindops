@@ -23,6 +23,7 @@
   - 表态段 fence 畸形（未闭合 / 非法 stance / 非法 layer / 重复层）-> fail-closed 全层阻断
   - 未表态层视同 needed（沉默从严，未表态 = 未豁免）
   - 证据 carrier 与声明不符 -> stale；证据无 carrier 字段放行（存量兼容）；e2e / 退化不对账
+  - 全层豁免路径上声明面损坏 -> 进 notes 非阻断可见（激活层仍 fail-closed 进 reasons）
   - 测试计划目录缺失 -> 视同全部层 needed 从严阻断
   - 计划只读本 change 目录，不被其他 change 污染
   - 计划三层全 not_needed（各带理由）-> 放行（无档位，计划是唯一通道）
@@ -325,11 +326,14 @@ def test_parser_valid_flat_and_comments(tmp_path):
 
 
 def test_parser_malformed_fails_closed(tmp_path):
-    """受限解析器：流式 / 段内锚点 / 错误缩进 / carrier 非法或缺失 -> 不可解析且报行号（fail-closed）。"""
+    """受限解析器：流式 / 段内锚点 / 多行折叠 / 错误缩进 / carrier 非法或缺失 -> 不可解析且报行号（fail-closed）。"""
     cases = [
         "test_units: [{name: x, layers: [unit]}]\n",                # 顶层流式
         "test_units:\n  - name: x\n    layers: [unit]\n",           # 值位置流式
         "test_units:\n  - name: &a x\n    layers:\n      - unit\n    carrier: local\n",  # 段内锚点
+        "test_units:\n  - name: >\n    layers:\n      - unit\n    carrier: local\n",     # 值位折叠指示符（§10.1 [禁止]）
+        "test_units:\n  - name: >-\n    layers:\n      - unit\n    carrier: local\n",    # 折叠带修饰形态
+        "test_units:\n  - name: x\n    layers:\n      - unit\n    carrier: |\n",         # carrier 位折叠
         "test_units:\n  - name: x\n   layers:\n      - unit\n    carrier: local\n",      # 缩进非两空格倍数
         "test_units:\n  - name: x\n    layers:\n      - e2e\n    carrier: local\n",      # e2e 不进清单
         "test_units:\n  - layers:\n      - unit\n    carrier: local\n",                  # 缺 name
@@ -427,6 +431,36 @@ def test_plan_all_not_needed_allows_without_evidence(tmp_path):
     assert r["reasons"] == []
     assert r["per_layer"] == {"unit": "skipped", "systest": "skipped", "e2e": "skipped"}
     assert r["evidence_source"] == {}
+
+
+def test_broken_declaration_visible_when_waivers_skip_accounting(tmp_path):
+    """unit / systest 双双显式豁免 + 声明不可解析 -> 放行但 notes 记声明面损坏（非阻断可见）。"""
+    _write(tmp_path, "deploy/project.yaml",
+           "test_units:\n  - name: >\n    layers:\n      - unit\n    carrier: local\n")
+    _write(tmp_path, PLAN, _plan(
+        ("unit", "not_needed", "仅改文档"),
+        ("systest", "not_needed", "无环境行为改动"),
+        ("e2e", "needed"),
+    ))
+    _evidence(tmp_path, "e2e")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["reasons"] == []
+    assert r["notes"], "声明面损坏 [必须] 进 notes 可见"
+    assert any("声明不可解析" in n for n in r["notes"])
+    assert any("第 2 行" in n for n in r["notes"])
+
+
+def test_broken_declaration_notes_empty_when_layer_activated(tmp_path):
+    """激活层路径：tu_err 进 reasons 阻断，notes 保持空（非阻断通道不被滥用）。"""
+    _write(tmp_path, "deploy/project.yaml",
+           "test_units:\n  - name: >\n    layers:\n      - unit\n    carrier: local\n")
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _evidence(tmp_path, "e2e")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert any("声明不可解析" in reason for reason in r["reasons"])
+    assert r["notes"] == []
 
 
 def test_code_fingerprint_ignores_evidence_dir(tmp_path):

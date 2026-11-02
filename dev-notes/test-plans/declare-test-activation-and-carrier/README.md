@@ -30,7 +30,7 @@ layer_stances:
 
 ## 覆盖取舍
 
-- **表态段自证**：本计划自身是 §1.3 fence 格式的首批实跑对象——门禁 `extract_declared_stances` 解析本段后，三层 `needed` 应判定三份证据齐备才放行；任何一层证据缺失即阻断（三态语义实跑自证归准出验证）。
+- **表态段自证**：本计划自身是 §1.3 fence 格式的首批实跑对象——门禁 `extract_declared_stances` 解析本段后，三层 `needed` 应判定义务证据齐备才放行（unit 层 andops / cli 两份 + systest 一份 + e2e 一份 = 义务 4 份，与文件头声明面口径一致）；任何一份义务证据缺失即阻断（三态语义实跑自证归准出验证）。
 - **carrier 自证**：`deploy/project.yaml` 落 `carrier: shared-runner` 后，unit / systest 证据将由入口装配产出并携带 `carrier` 字段；门禁对账「证据 carrier = 声明」——装配路径若静默回退（如在目标机本机直跑），对账即 stale 阻断。
 - **静态检查不计入测试计数**：`bash -n`、`check_norms.py`、`check_skill_contracts.py`、`openspec validate` 判定的是「不运行程序即可判定的静态属性」，按 `./norms/AGENTS-test.md` §一 的测试对象边界 [禁止] 充当测试断言；作为附加检查记入 `report.md`，不计入 `summary.json` 计数桶。
 - systest 层 shell 套件含机器域用例（需机器声明面注入 env）；按声明面注入后运行，缺注入的硬失败属环境事实、非代码回归。

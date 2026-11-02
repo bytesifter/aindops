@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-02
+# 本 change 为核对遗留修正（门禁解析缺口 + 契约口径收敛 + 归档文档勘误），不引入新系统行为；spec 机制已由 remove-specs 退役（AGENTS.md §六.9）
+skip_specs: true

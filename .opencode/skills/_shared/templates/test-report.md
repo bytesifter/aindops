@@ -2,7 +2,7 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-本模板是 **and-feature-qualify 测试证据人读面（`report.md`）结构的唯一权威**。每份证据由两面组成：
+本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：两件套布局与字段约定的唯一权威在 `./norms/AGENTS-test.md` §3.2，`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两面组成：
 
 ```
 dev-notes/test-reports/<feature>/latest/<层>/<被测单位>/summary.json   机器读（判定唯一输入）
@@ -39,7 +39,7 @@ dev-notes/test-reports/<feature>/latest/e2e/summary.json + report.md   端到端
 ```
 
 - `status` 三态：`pass` / `fail` / `not_executed`；非 `pass` 时 [必须] 附 `reason`（条件字段，`pass` 时不写）。
-- `carrier`：执行载体，取自声明面 `test_units` 的 `carrier`（`./norms/AGENTS-deploy.md` §10.1，unit / systest 随入口装配产出必带）；e2e 与退化单位无声明 → **不写该字段**；无字段的历史证据由门禁放行（存量兼容），有字段则与声明对账、不符判过期。
+- `carrier`：执行载体，口径唯一权威 = `./norms/AGENTS-test.md` §3.2（unit / systest 随入口装配产出携带，端到端 / 退化单位无声明省略字段）；取值源 = 声明面 `test_units` 的 `carrier`（`./norms/AGENTS-deploy.md` §10.1）；无字段的历史证据由门禁放行（存量兼容），有字段则与声明对账、不符判过期。
 - `counts` 未采集 [必须] 写 `null`，[禁止] 写 `0`（`0` 只表示「采集到且为零」）。
 - 端到端证据 `unit` 写 `null`（整项目一份，无被测单位）。
 

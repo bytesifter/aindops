@@ -74,8 +74,11 @@ for i, raw in enumerate(lines, 1):
         err = f"缩进不符形状（两空格倍数；第 {i} 行）"
         break
     body = s[2:].strip() if s.startswith("- ") else s
-    if body.split(":", 1)[-1].strip().startswith(("&", "*")):
-        err = f"test_units 段含锚点 / 引用语法（第 {i} 行；§10.1 [禁止]）"
+    # 值位语法检查（§10.1 [禁止]）：& 锚点 / * 引用 / > | 多行折叠指示符（含修饰形态）。
+    # 与合并门禁 skills/_shared/worktree_merge_check.py `test_units_of` 同构同规则，
+    # 两侧修改 [必须] 同轮同步。
+    if body.split(":", 1)[-1].strip().startswith(("&", "*", ">", "|")):
+        err = f"test_units 段含锚点 / 引用 / 多行折叠语法（第 {i} 行；§10.1 [禁止]）"
         break
     if s.startswith("- "):
         if indent == 2:
@@ -189,7 +192,7 @@ argv = sys.argv[1:]
 latest, rundir, layer, unit, status, reason, fp, ts, junit = argv[:9]
 unit = unit or None   # e2e 整项目一份，无被测单位（§3.2：unit 记 null）
 carrier = argv[11] if len(argv) > 11 else ""
-carrier = carrier or None   # e2e / 退化单位无声明（§3.2 补：carrier 记 null；历史证据无字段，门禁放行）
+carrier = carrier or None   # 端到端 / 退化单位无声明 -> 省略 carrier 字段，不写 null（AGENTS-test.md §3.2；历史证据无字段，门禁放行）
 counts_json = argv[9] if len(argv) > 9 else ""
 extra_dir = argv[10] if len(argv) > 10 else ""
 counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
