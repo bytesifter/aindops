@@ -28,7 +28,7 @@
 
 ## 6. 全量回归与证据
 
-- [ ] 6.1 目标机分层测试：unit / systest（含新增套件）全绿、e2e（build→up→check→smoke→recycle×2）pass 且全程**不出确认单**（ns 级动作不入闸门的反证）；证据落 `dev-notes/test-reports/`，指纹一致
+- [x] 6.1 目标机分层测试：unit / systest（含新增套件）全绿、e2e（build→up→check→smoke→recycle×2）pass 且全程**不出确认单**（ns 级动作不入闸门的反证）；证据落 `dev-notes/test-reports/`，指纹一致
 - [x] 6.2 一致性核对：spec delta 逐 scenario ↔ 实现行为对表、design D1–D6 ↔ 代码落点对表，结论记入一致性报告
 
 ## Workflow follow-up

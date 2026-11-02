@@ -67,8 +67,8 @@
 1. **轻微偏差（接受）：D4「排序后环境级单元名」vs 实现按确定性拓扑序传入。** `fl_owner_receipt` 按调用方传入顺序拼接（注释 [必须] 调用方排序后传入），provision 传入的是拓扑序（`ENV_UNITS` 按 `order` 收集）而非显式字母排序。语义等价：同一份清单 + 同一组单元下拓扑排序是确定性的，回执绑定稳定；act / retire 均单要素无序问题。偏差方向 fail-closed（序变 → 回执失效 → HOLD 重出单），不产生安全洞。不改实现（改则指纹变更需重跑证据）。
 2. **验证方法注记（非偏差）**：off 直行态的桩测以「摘除 `OWNER_GATE` 的临时仓库根」模拟——101.env 已显式声明 on，机器面按 D1 权威压过环境临时值，环境变量注入的 off 会被正确忽略（此语义由 machine-env-prefix 转发链测试间接守护）。
 3. **act 路径 G7 为预留位**：初版 `FL_ENV_DESTRUCTIVE_OPS` 为空，act 实际执行路径不会触发 G7（`cluster:reset` 由 G2 先恒拒）；act 的 HOLD 出单 / 回执注入 / 留痕分支由 canned GUARD 桩覆盖，闭集扩展时激活。
-4. **e2e 反证未执行（随 6.1 缓跑）**：Scenario 6 中「入口 recycle×2 全程不出确认单」的端到端反证属 6.1 e2e 范畴；101 租户回迁中、孤儿 PVC 数据未拷出，用户决定数据救援完成后手动触发。代码层反证（deploy/ 零改动 + 机制闭集无 ns 删除）已如 §一-6 记录。
-5. **核对口径**：工作树未提交态（本 change 全部改动尚未 git 提交）；行号为当前工作树口径，收口提交后若行号漂移以符号定位为准。
+4. **e2e 反证已执行（2026-11-02，6.1）**：Scenario 6 中「入口 recycle×2 全程不出确认单」的端到端反证已在 101 目标机完成——`build → up → check → smoke → recycle ×2`（幂等重入）+ 宿主侧 entry-contract 全部通过，全程日志仅部署动词进度，无确认单 / `--owner-confirm` / 回执码 / HOLD 输出；执行后目标机无 `andops-*` 残留 ns，租户 ns `myagent-*` / `mynewapi-master` 未被触碰。代码层反证（deploy/ 零改动 + 机制闭集无 ns 删除）如 §一-6 记录。
+5. **核对口径**：核对时点为工作树未提交态，实现已随提交 `486a00f` 落库；行号为核对时点口径，收口后若漂移以符号定位为准。
 
 ## 四、分层测试证据（离线 unit/systest，2026-10-25 实测）
 
@@ -76,8 +76,17 @@
 
 规范与契约守卫：`check_norms.py .` 0 errors；`check_skill_contracts.py` 0 命中；`check_skill_copy_sync.py` 0 处不一致；`check_declaration_keys.py` 0 缺失。
 
+### 目标机分层测试（2026-11-02，6.1）
+
+- 目标机：101（`192.168.56.101`），执行载体 `shared-runner`（ns 内 Job + 共享 runner 镜像，零镜像构建）。
+- 代码指纹：`29a55437baac51bc1621be3ffc3534d2c2d4752aef8ee9ef457dfa9ddc5c0f8b`，unit×2 / systest / e2e **四份证据一致**（另见同指纹的 `dev-notes/test-reports/master/` 对照运行）。
+- unit：`andops` 173/173 pass；`cli` 100 例（98 pass / 2 skip，与既有基线一致）。
+- systest：17/17 套件 rc=0，含本 change 相关 `floor.test.sh`、`owner-gate.test.sh`、`owner-coverage.test.sh`、`provision-dag.test.sh`，全绿。
+- e2e：`build → up → check → smoke → recycle ×2` + entry-contract pass；ns 级动作全程未出确认单（Scenario 6 反证）。
+- 证据落点：`dev-notes/test-reports/add-owner-gate-for-environment-destructive-ops/{latest,runs/20261102-203456-29a5543,20261102-203610-29a5543,20261102-203709-29a5543}`。
+
 ---
 
-**最终判定**：spec delta 6/6 scenarios 与 design D1–D6 均有实现落点与测试证据，一致性成立；偏差 §三-1 已记录并接受。6.1 因 e2e 缓跑保持未勾，其余任务 12/13 完成。
+**最终判定**：spec delta 6/6 scenarios 与 design D1–D6 均有实现落点与测试证据，一致性成立；偏差 §三-1 已记录并接受。6.1 已完成（目标机三层全绿、e2e 反证成立），任务 13/13 完成。
 
-**最后更新**：2026-10-25 ｜ **版本**：1.0
+**最后更新**：2026-11-02 ｜ **版本**：1.1
