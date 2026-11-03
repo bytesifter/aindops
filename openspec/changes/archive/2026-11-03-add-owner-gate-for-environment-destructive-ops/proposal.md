@@ -29,3 +29,9 @@
 - **测试**：`tests/floor.test.sh`（G7 判定矩阵）、`tests/owner-coverage.test.sh`（闭集断言扩 G7 类）、`tests/provision-dag.test.sh`（TSV 四列格式兼容）、新增闸门两段式套件；既有 16 套件保持绿。
 - **规范**：不改 `norms/` 正文——闸门是 skill 行为（契约入 spec），`AGENTS-deploy.md` §三 入口动词面不受影响。
 - **边界**：入口 `deploy.sh recycle` 的 ns 级回收（项目前缀 + 归属断言 fail-closed）**不纳入**闸门（防闸门疲劳）；收敛型重构（init 型 → 收敛型）与专用测试机隔离为已知非目标，另立 change。
+
+## 归档裁定（2026-11-03）
+
+- **裁定**：delta 目标 capability 已退役，且 spec 机制整体退役 → **已被 `remove-specs` 取代**，delta **不应用**（`openspec archive --skip-specs` 归档）。
+- **依据**：① 本 delta 目标 capability `and-machine-manage` 的 spec 已随已归档 change `remove-specs`（`openspec/changes/archive/2026-10-25-remove-specs`）整体退役，`openspec/specs/and-machine-manage/` 不复存在；② 本 change 的行为内容（G7 机主闸门：确认单 + 回执两段式、`OWNER_GATE` 声明面开关、provision 风险档注记与后果化文案）已落地实现——`skills/and-machine-manage/scripts/lib/floor.lib.sh` 的 `FL_ENV_DESTRUCTIVE_OPS` / `fl_g7_owner_gate` 与 `references/machine-standards.md` §五.2，`.opencode/skills/**` 副本同步（`check_skill_copy_sync.py` 0 处不一致）；③ 行为约束权威落点为 skill 内部 `references/`（`AGENTS.md` §六.9）。
+- **禁止**：不改写本 delta 指向新建 capability（会把更旧正文写回现行 spec，造成降级）；不重建 `openspec/specs/`（`openspec/config.yaml` 禁止区）。
