@@ -13,7 +13,7 @@
 | `and-env-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>.md` |
 | `and-feature-discard` | master worktree（硬顺序于 `and-env-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>.md` |
 | `and-machine-manage` | **仅 andops**（`.opencode/skills/and-machine-manage/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
-| `and-host-govern` | **本地执行主机**（agent 独跑；仅 andops） | 当前主机声明边界内的垃圾对象（`clean`）与可搬移对象（`migrate`，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
+| `and-localenv-govern` | **本地执行主机**（agent 独跑；仅本仓，不分发） | 本机 agent 开发环境声明边界内的垃圾对象（`clean`）与可搬移对象（`migrate`，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
 | `and-version-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
 > 执行入口 = 在哪跑；操作对象 = 作用于谁。两者正交。
@@ -92,7 +92,7 @@
 3. **删前逐对象复验实时状态**（报告是菜单非通行证，状态漂移即停）→ 本地先行（worktree → 本地分支）、**远端单独确认后置** → 分支派生（目标机 worktree 归 skill；ns + 镜像 tag 归入口 `recycle`）→ 派生残留仅经入口 `recycle --ns --branch` 回收（git 载体不碰）→ 报告。
 4. `[禁止]` 自主发现并删除；强制删除（`-D` / `--force` / `push --delete`）仅用于**经授权的未合并对象**；`[禁止]` 碰已合并对象的 git 载体、`[禁止]` 删当前会话 worktree。
 
-### and-host-govern（本机侧，主机治理：清理 + 迁移）
+### and-localenv-govern（本机侧，本地 agent 开发环境治理：清理 + 迁移）
 
 1. 触发：用户要求清理本机磁盘垃圾 / 释放 C 盘空间 / 清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站，或把缓存 / 工作目录迁到其他卷，或复核主机治理建议。
 2. 动作：`clean`（默认，删除声明边界内的可再生内容）/ `migrate`（**必须显式**，把可搬移对象搬到条目声明目标并建立重定向）；一次运行只执行一个动作，未知动作硬报错。

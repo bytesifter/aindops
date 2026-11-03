@@ -80,6 +80,9 @@ retired:
   - old: and-openspec-upstream-audit
     new: and-upstream-audit
     since: 2026-10-24
+  - old: and-host-govern
+    new: and-localenv-govern
+    since: 2026-11-02
   # 标题级旧名（规范文档标题改名同样入账，守卫 I2 同闸）
   - old: OpenSpec Skill 协作契约
     new: OpenSpec 变更工作台规范

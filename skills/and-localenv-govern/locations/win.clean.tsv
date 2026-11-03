@@ -1,0 +1,54 @@
+domain	target	mechanism	param	risk	scope	elevated	note
+# 用户域：age-sweep / file-sweep 裸删，受年龄门与 deny-list 约束
+user	%TEMP%	file-sweep	-	medium	user	no	用户临时目录；按单个文件的最后写入时间逐文件判定，未过门的文件原地保留；被占用的文件按失败记账后继续
+user	%LOCALAPPDATA%\Microsoft\Windows\INetCache	file-sweep	-	safe	user	no	系统控件网络缓存
+user	%LOCALAPPDATA%\Microsoft\Windows\Explorer	file-sweep	-	safe	user	no	缩略图与图标缓存；被占用的文件按失败记账后继续
+user	%LOCALAPPDATA%\Microsoft\Windows\WER	age-sweep	30	safe	user	no	Windows 错误报告缓存；诊断材料，保留 30 天，不随全局年龄门收紧
+user	%LOCALAPPDATA%\CrashDumps	age-sweep	30	safe	user	no	应用崩溃转储；诊断材料，保留 30 天，不随全局年龄门收紧
+user	%LOCALAPPDATA%\Google\Chrome\User Data\Default\Cache	file-sweep	-	medium	user	no	Chrome 缓存；建议先退出浏览器
+user	%LOCALAPPDATA%\Microsoft\Edge\User Data\Default\Cache	file-sweep	-	medium	user	no	Edge 缓存；建议先退出浏览器
+user	%APPDATA%\Code\Cache	file-sweep	-	medium	user	no	VS Code 缓存
+user	%APPDATA%\Code\CachedData	file-sweep	-	medium	user	no	VS Code 编译缓存
+user	%APPDATA%\Code\logs	file-sweep	-	safe	user	no	VS Code 日志
+user	%USERPROFILE%\Downloads\Temp	age-sweep	-	medium	user	no	VS 安装器解包残留（整树可弃，非 TEMP 变量指向的目录）；按子树最大最后写入时间判定，一个近期文件即可挡住整树
+# 应用残留：已卸载应用与更新器留下的可再生内容，按年龄门回收（程序本体不在此列）
+user	%LOCALAPPDATA%\JetBrains\IntelliJIdea2025.3	age-sweep	-	medium	user	no	IntelliJ IDEA 2025.3 已卸载（无安装目录、无卸载登记），最后使用 2026-05-20；caches / index / log 可再生
+user	%LOCALAPPDATA%\Quark\User Data	age-sweep	-	medium	user	no	夸克浏览器已卸载（无安装目录、无快捷方式、无卸载登记），最后使用 2026-07-26；其中 QianwenInstaller 为下载的安装包
+user	%LOCALAPPDATA%\@genieworkbuddy-desktop-updater	age-sweep	-	safe	user	no	Electron 更新器残留 installer.exe；非程序本体
+user	%LOCALAPPDATA%\@opencodedesktop-updater	age-sweep	-	safe	user	no	Electron 更新器残留 installer.exe 与 pending 待装包；删除后下次检查更新重下
+user	%LOCALAPPDATA%\HuaweiCloud\LiveUpdateCloudSuite	age-sweep	-	safe	user	no	华为电脑管家在线升级残留（2024-12）；同目录其余为在用配置，不纳入
+user	%LOCALAPPDATA%\@deepseek-aidsh-desktop-updater	age-sweep	-	safe	user	no	Electron 更新器残留 installer.exe；DeepSeek Harness 本体在 D:\Program Files
+user	%LOCALAPPDATA%\@opencode-aidesktop-electron-updater	age-sweep	-	safe	user	no	旧版 Electron 更新器残留（2026-05）；当前使用 ai.opencode.desktop 安装布局
+# 包管理器域：优先官方命令，官方无命令的才用年龄门
+pkg	%LOCALAPPDATA%\pip\Cache	age-sweep	-	medium	user	no	pip 旧缓存；pip 已重定向到他处时本目录为残留，年龄门判定（不用 pip cache purge：命令作用域随 PIP_CACHE_DIR 漂移，会与声明目标不一致）
+pkg	%LOCALAPPDATA%\npm-cache	official-cmd	npm cache clean --force	medium	user	no	官方 npm 缓存清理
+pkg	%LOCALAPPDATA%\pnpm\store	age-sweep	-	medium	user	no	pnpm 存储；pnpm 已卸载、官方命令永久不可执行，按年龄门回收（机制降级待另开 change）
+pkg	%LOCALAPPDATA%\Yarn\Cache	age-sweep	-	medium	user	no	yarn 缓存；yarn 已卸载、官方命令永久不可执行，按年龄门回收（机制降级待另开 change）
+pkg	%LOCALAPPDATA%\NuGet\v3-cache	official-cmd	dotnet nuget locals http-cache --clear	medium	user	no	官方 NuGet HTTP 缓存清理（不动全局包目录）
+pkg	%USERPROFILE%\.gradle\caches	age-sweep	30	medium	user	no	Gradle 构建缓存；门比默认更保守
+pkg	%USERPROFILE%\.m2\repository	age-sweep	90	high	user	no	Maven 本地仓库；清理影响离线构建，默认只建议
+pkg	%LOCALAPPDATA%\go-build	official-cmd	go clean -cache	safe	user	no	官方 Go 构建缓存清理
+pkg	%USERPROFILE%\.cargo\registry\cache	age-sweep	60	medium	user	no	Cargo 下载缓存
+pkg	%LOCALAPPDATA%\Microsoft\vscode-cpptools	age-sweep	30	safe	user	no	C++ 扩展缓存
+pkg	%PROGRAMDATA%\Microsoft\VisualStudio\Packages	admin-gated	90	high	machine	yes	VS 安装器包缓存；机器级、需提权，默认只建议
+pkg	%USERPROFILE%\.bun\install\cache	age-sweep	-	medium	user	no	bun 安装缓存；不用 bun pm cache rm：命令跟随 BUN_INSTALL_CACHE_DIR 漂移且越界清 bunx，与拒绝 pip cache purge 同判据
+pkg	%USERPROFILE%\.cache\torch	age-sweep	-	medium	user	no	PyTorch / sentence-transformers 模型下载缓存；可再生，重新下载即可
+pkg	%LOCALAPPDATA%\pnpm-cache	age-sweep	-	medium	user	no	pnpm 元数据缓存残留；pnpm 不在 PATH，官方命令无法核实，故按年龄门判定
+pkg	%LOCALAPPDATA%\pypoetry	age-sweep	-	medium	user	no	poetry 包缓存残留；poetry 不在 PATH，官方命令无法核实，故按年龄门判定
+pkg	%USERPROFILE%\.cache\opencode\node_modules	age-sweep	30	medium	user	no	opencode 插件依赖缓存（可再生）；目标下沉到子目录，因 .cache\opencode 内有运行中的 opencode-service-*.exe
+pkg	%USERPROFILE%\.cache\opencode\packages	age-sweep	30	medium	user	no	opencode 插件包缓存（可再生）；同上，不碰运行中的服务二进制
+# 系统域：只许 official-cmd 或 special，禁止裸删
+system	%WINDIR%\SoftwareDistribution\Download	special	wu-cache	medium	machine	yes	Windows Update 下载缓存；停服务后清理并重启服务
+system	%WINDIR%\WinSxS	official-cmd	Dism.exe /Online /Cleanup-Image /StartComponentCleanup	high	machine	yes	组件存储清理；削弱更新回滚能力，默认只建议
+system	C:\Windows.old	special	windows-old	high	machine	yes	旧系统备份；v1 只报告（需交互式磁盘清理）
+system	%PROGRAMDATA%\Microsoft\Windows\DeliveryOptimization\Cache	special	delivery-optimization	safe	machine	yes	交付优化缓存（官方 Cmdlet）
+# 特殊域：OS 专有对象，条目指名实现
+special	C:\hiberfil.sys	special	hibernate-file	high	machine	yes	休眠文件；powercfg /h off 会关闭休眠，默认只建议
+special	-	special	recycle-bin	medium	user	no	回收站（Clear-RecycleBin）
+special	%LOCALAPPDATA%\Docker\wsl\data\ext4.vhdx	special	wsl-vhdx-compact	high	user	yes	容器虚拟磁盘压缩；需先 wsl --shutdown 且具备 Optimize-VHD，默认只建议
+# 应用域：应用持久状态，动作由 scripts/app/<tool>.ps1 适配器提供；本域只允许 app-reclaim
+app	opencode	app-reclaim	dedupe-worktree-registry	medium	user	no	按 (project_id, 归一化目录) 去重 worktree 注册行；保留 time_created 最早者，其余删除并留逐行 INSERT 回滚
+app	opencode	app-reclaim	drop-empty-worktrees	high	user	no	删除注册表内无 .git 的空壳目录并删注册行；目录内条目数非 0 时拒绝执行；目录内容不可恢复
+app	opencode	app-reclaim	archive-projects	high	user	no	无活跃引用的 project 行置 time_archived；只归档不删行；会使其会话变为 orphan
+app	opencode	app-reclaim	reclaim-orphan-sessions	high	user	no	所属 project 已归档、自身未归档的会话；默认只报告，显式动作档才归档
+app	opencode	app-reclaim	prune-db-backups	high	user	no	opencode.db*.bak-* 历史备份全量回收；永不触碰当前库与当前 WAL；不可恢复

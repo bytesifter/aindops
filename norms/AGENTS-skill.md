@@ -18,6 +18,7 @@
   - **两段 [必须] 都在**，**段序固定**（对象在前、动作在后）；禁止段序倒置、禁止缺段。
   - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词）。
   - **对象段 [必须] 为单个词**：[禁止] 对象段内连字符复合出多词对象（如 design-system）；对象概念多层时取最贴切上位词，细节由 description 承载。
+  - **复合对象判据**：[必须] 仅在「限定词 + 对象」构成**稳定术语**、且无单字上位词时才用复合对象；形态为**无连字符两段连写**（如 `localenv` = `local` + `env`），[禁止] 三段以上，[禁止] 以复合对象规避分层设计——分层归属由 `../AGENTS.md` §二 与入口矩阵判定，不靠命名拼接解决。
   - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-manage`（对象 `machine` + 动作 `manage`）。
 - **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `.opencode/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
 - **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
@@ -64,7 +65,7 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-10-25
-**版本**：2.9
+**最后更新**：2026-11-02
+**版本**：2.10
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

@@ -4,5 +4,5 @@ description: 项目级环境收敛（执行入口=master worktree，单 skill，
 
 按 and-env-tidy skill 执行任务。
 
-先加载 and-env-tidy skill（用 skill 工具，ID 为 and-env-tidy），严格按该 skill 定义的工作流执行；只处理当前 worktree / 当前项目，不跨项目操作。若 skill 缺位，说明原因并停止，不臆断执行。
+先加载 and-env-tidy skill（用 skill 工具，ID 为 and-env-tidy），严格按该 skill 定义的工作流执行；若 skill 缺位，说明原因并停止，不臆断执行。
 
