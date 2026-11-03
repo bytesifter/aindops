@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-02
+skip_specs: true
+goal: and-localenv-govern 新增应用状态域（app 域 + app-reclaim 机制 + 适配器契约），以 opencode 为首个适配器回收跨项目应用状态；每个语义动作强制产出回滚脚本；修命令面模板的「不跨项目」硬编码；补齐家目录可再生占用的 catalog 行

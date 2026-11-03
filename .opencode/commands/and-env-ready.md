@@ -4,5 +4,5 @@ description: AndOps 项目智能诊断与配置自理（执行入口=当前项�
 
 按 and-env-ready skill 执行任务。
 
-先加载 and-env-ready skill（用 skill 工具，ID 为 and-env-ready），严格按该 skill 定义的工作流执行；只处理当前 worktree / 当前项目，不跨项目操作。若 skill 缺位，说明原因并停止，不臆断执行。
+先加载 and-env-ready skill（用 skill 工具，ID 为 and-env-ready），严格按该 skill 定义的工作流执行；若 skill 缺位，说明原因并停止，不臆断执行。
 

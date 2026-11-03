@@ -39,7 +39,7 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 | | `and-feature-admit` | master 侧准入（合并门禁 → 合并 → 归档 → 集成验证） | `../../skills/and-feature-admit/SKILL.md` |
 | | `and-env-tidy` | 环境看管（游离态固化 / 会话回收 / 制品分析） | `../../skills/and-env-tidy/SKILL.md` |
 | | `and-feature-discard` | 受控废弃（未合并迭代对象的删除） | `../../skills/and-feature-discard/SKILL.md` |
-| | `and-host-govern` | 本地主机治理（清理 / 迁移 · 观测 / 执行 / 建议 · agent 独跑） | `../../skills/and-host-govern/SKILL.md` |
+| | `and-localenv-govern` | 本地 agent 开发环境治理（清理 / 迁移 · 观测 / 执行 / 建议 · agent 独跑 · **仅本仓**） | `../../skills/and-localenv-govern/SKILL.md` |
 | | `and-version-release` | **占位 · 未实现** | `../../skills/and-version-release/SKILL.md` |
 | 审计校验域 | `and-norm-audit` | 规范体系八维自审计（只读） | `../../skills/and-norm-audit/SKILL.md` |
 | | `and-implementation-audit` | 实现 vs 设计自洽（只读） | `../../skills/and-implementation-audit/SKILL.md` |

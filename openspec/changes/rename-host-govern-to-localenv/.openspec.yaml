@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-02
+skip_specs: true
+goal: and-host-govern 更名为 and-localenv-govern（对象从「主机磁盘」升为「本地 agent 开发环境」），四面改名 + 产物 schema 兼容 + 声明面补「仅本仓」+ 命名规则补复合对象判据 + 按 §六.9 退役误建的能力 spec 目录
