@@ -82,7 +82,7 @@ layer_stances:
 - [stances 与计划散文矛盾] → 机器读面权威（决策 4），矛盾交 AI 门禁 / 人判；门禁行为确定可预期。
 - [carrier 两维混淆（执行环境 vs 被测形态）] → §4.3 不动 + §10.1 枚举定义写死「只管执行环境」；指引面（test-report.md 字段说明）同口径。
 - [e2e / 退化单位无 carrier 声明] → 边界写明：不对账 carrier，证据字段可空；不为边角扩 schema。
-- [本仓 deploy.sh 只实现 local 装配] → 显式 fail-closed（die），[禁止] 静默回退；in-image / shared-runner 装配由各项目入口按自己的声明实现（deploy.sh 属项目实现，不分发）。
+- [carrier 装配分派] → 本仓已实现 `shared-runner` 分支（ns 内 Job + 共享 runner 镜像栈，见决策 3 入口装配），其余原型 die fail-closed、[禁止] 静默回退（deploy.sh 属项目实现，不分发）。〔勘误：本行旧稿「本仓 deploy.sh 只实现 local 装配」与决策 3 矛盾，系实现期修正后残留——由 change `fix-test-contract-audit-findings` 勘误〕
 - [关键词器退役后行为面变大] → 单测矩阵扩容（三态解析 / 沉默从严 / 豁免通道 / carrier 不符 / fence 畸形），现有 30 测试全量保留为回归。
 
 ## Migration Plan

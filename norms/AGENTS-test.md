@@ -62,7 +62,7 @@
       stance: needed
   ```
 
-- [必须] 表态三态语义：`needed`（激活，该层按 §1.1 义务单位逐一对账证据）/ `not_needed`（显式豁免，[必须] `reason` 非空，空 `reason` 视同 `needed`）/ 段或层缺失视同 `needed`（未表态 = 未豁免，从严）。**显式表态是唯一合法豁免通道**，[禁止] 以「计划散文未提及该层」表达不需要；合并门禁按本格式机械解析（消费契约见 `./norms/AGENTS-deploy.md` §10.1），表态段与计划散文矛盾时以表态段为准，矛盾本身交 AI 门禁 / 人判。
+- [必须] 表态三态语义：`needed`（激活，该层按 §1.1 义务单位逐一对账证据）/ `not_needed`（显式豁免，[必须] `reason` 非空，空 `reason` 视同 `needed`）/ 段或层缺失视同 `needed`（未表态 = 未豁免，从严）。**显式表态是唯一合法豁免通道**，[禁止] 以「计划散文未提及该层」表达不需要；合并门禁按本格式机械解析（消费契约以本节 fence 定义为唯一权威），表态段与计划散文矛盾时以表态段为准，矛盾本身交 AI 门禁 / 人判。
 - [必须] 测试计划声明需要的层，本轮 [必须] 产出对应证据（准出时判定，见 §3.2）。
 
 ### 1.4 基础设施依赖
@@ -114,7 +114,7 @@
 - **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在 `dev-notes/test-reports/*/latest/**` 内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效），[禁止] 以目录名与 change 名 / 分支名是否相符来判定证据有效性
 
 - **每份证据两面**：[必须] 同时产出 `summary.json`（机器读，判定唯一输入）与由它渲染的 `report.md`（人读）
-- **`summary.json` 必含字段**：`layer` / `unit` / `status` / `code_fingerprint` / `counts`（`unit` = 被测单位；端到端记 `null`）；`status` 非 `pass` 时 [必须] 含 `reason`
+- **`summary.json` 必含字段**：`layer` / `unit` / `status` / `code_fingerprint` / `counts`（`unit` = 被测单位；端到端记 `null`）；unit / systest 证据 [必须] 另含 `carrier`（执行载体，取声明面 `test_units` 的 `carrier`，见 `./norms/AGENTS-deploy.md` §10.1；端到端 / 退化单位无声明则 [必须] **省略字段**，[禁止] 写 `null`——本字段口径以本条为唯一权威，实现面注释与模板措辞从属）；`status` 非 `pass` 时 [必须] 含 `reason`
 - **`status` 三态**：`pass` / `fail` / `not_executed`；[必须] 由**收集方**判定，被执行的容器只报事实（容器崩溃时无法自证）
 - **计数五桶**：通过 / 失败 / 错误 / 跳过 / 未执行；未采集的计数 [必须] 写 `null`，[禁止] 写 `0`
 - **计数口径**：计数单元 = 被测框架的**原子用例**；无法产出原子计数的套件级执行（如 shell 套件整包执行）按套件计 1 例，且 [必须] 在 `report.md` 标注计数口径
@@ -185,7 +185,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-11-01
-**版本**：2.6
+**最后更新**：2026-11-02
+**版本**：2.7
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

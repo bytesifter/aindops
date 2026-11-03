@@ -50,8 +50,10 @@
     --change <name>    change 名（定位测试计划与 change 目录；不参与证据寻址）
 
 输出: JSON（stdout）——
-    { allowed, reasons[], per_layer, task_completeness, evidence_source, plan_source }
+    { allowed, reasons[], notes[], per_layer, task_completeness, evidence_source, plan_source }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
+    notes[] 为非阻断提示（如全层豁免路径上损坏的声明面），不影响 allowed 判定，
+    调用方 [必须] 随报告透出（声明面损坏须可见）。
 """
 
 import argparse
@@ -266,8 +268,11 @@ def test_units_of(dirpath):
             err = f"第 {i} 行：缩进不符形状（两空格倍数）"
             break
         body = s[2:].strip() if s.startswith("- ") else s
-        if body.split(":", 1)[-1].strip().startswith(("&", "*")):
-            err = f"第 {i} 行：test_units 段含锚点 / 引用语法（§10.1 [禁止]）"
+        # 值位语法检查（§10.1 [禁止]）：& 锚点 / * 引用 / > | 多行折叠指示符
+        # （含 >-、|2 等修饰形态；合法值位不可能以这四字符开头）。与入口 deploy.sh
+        # `test_units_for` 同构同规则，两侧修改 [必须] 同轮同步。
+        if body.split(":", 1)[-1].strip().startswith(("&", "*", ">", "|")):
+            err = f"第 {i} 行：test_units 段含锚点 / 引用 / 多行折叠语法（§10.1 [禁止]）"
             break
         if s.startswith("- "):
             if indent == 2:
@@ -607,6 +612,8 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
 
     per_layer = {}
     evidence_source = {}
+    notes = []  # 非阻断提示：不影响 allowed 判定（模块头输出契约）
+    tu_err_reported = False
     for layer in LAYERS:
         if st_err:
             per_layer[layer] = "fail"
@@ -617,6 +624,7 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
         if tu_err and layer != "e2e":
             per_layer[layer] = "fail"
             reasons.append(f"{layer}：{tu_err}——fail-closed，份数对账无法进行")
+            tu_err_reported = True
             continue
         if layer == "e2e":
             expected = None  # 恒项目一份，不依赖义务清单
@@ -640,9 +648,17 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
     if plan_missing:
         reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
 
+    if tu_err and not tu_err_reported:
+        # 激活层未消费 tu_err（全层显式豁免 / 表态段畸形已另行 fail）-> 声明面损坏仍须可见
+        notes.append(
+            f"声明面损坏（未阻断）：{tu_err}——unit / systest 无激活对账路径，"
+            "e2e 不依赖义务清单；[建议] 修正 test_units 声明面"
+        )
+
     return {
         "allowed": len(reasons) == 0,
         "reasons": reasons,
+        "notes": notes,
         "per_layer": per_layer,
         "task_completeness": task_comp,
         "evidence_source": evidence_source,
