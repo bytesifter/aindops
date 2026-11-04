@@ -256,8 +256,12 @@ feat_dir() { # $1=分支 → 证据目录名（纯组织标签，不参与判定
     printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
 }
 
-fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身；字节级对齐门禁 code_fingerprint——行间 \n join、无尾换行）
-    git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
+fingerprint() { # 被测代码树指纹（§3.2：排除证据 / 测试计划 / 治理报告三类非被测产物；字节级对齐门禁 code_fingerprint——行间 \n join、无尾换行；剔除面与 skills/_shared/worktree_merge_check.py FINGERPRINT_EXCLUDES 同轮同步）
+    git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD \
+        | grep -v 'dev-notes/test-reports/' \
+        | grep -v 'dev-notes/test-plans/' \
+        | grep -v 'dev-notes/governance/' \
+        | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
 }
 
 evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=unit被测单位(可空;e2e整项目无单位) $9=carrier执行载体(可空;取自声明面test_units.carrier,e2e/退化无声明时空)
