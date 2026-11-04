@@ -98,7 +98,8 @@
 2. 动作：`clean`（默认，删除声明边界内的可再生内容）/ `migrate`（**必须显式**，把可搬移对象搬到条目声明目标并建立重定向）；一次运行只执行一个动作，未知动作硬报错。
 3. 档位：`apply`（默认，执行过门条目）/ `report-only`（只观测只报告，零删除零搬移）。首轮 [推荐] 先 `report-only` 并人工复核画像、预检与建议。
 4. 边界：删除 / 迁移边界 = 当前 OS catalog ∪ 机器声明（`extra_paths`）；`high` 默认只建议，需声明 `high_risk` 才执行；无管理员权限时需提权条目降级为只报告；建议箱**永不参与执行**。迁移仅限 `config-redirect` / `move-link` / `official-relocate` 三机制，系统目录（`Windows` / `WinSxS` / `System32` / `Windows\Installer` / 驱动存储）拒绝迁移，对账失败一律回滚。
-5. 产物：`dev-notes/host/<hostname>/` 下 `result.json` + `<ts>.md` + `ledger.jsonl`（单次追加一行，含 `action` 字段）+ `suggestions.json`（人复核后再改声明）。
+5. 存活探针（观测通道，随每轮运行）：对 `probe_roots`（默认四容器：`%USERPROFILE%` / `%LOCALAPPDATA%` / `%APPDATA%` / `%PROGRAMDATA%`）做目录级只读观测（`probe_depth` 控制下探深度，默认 1），八路信号把每个被扫目录判为 `alive` / `orphan` / `undetermined` 三态。判 `orphan`（疑似孤儿分发器检测点）只进报告「孤儿候选」节与建议箱 `orphan-app` 信号——**只建议、不进动作边界、不删除**；任一路信号采集失败时该目录必须落 `undetermined` 并附失败路由；孤儿体积结算受 `probe_budget_seconds`（默认 20 秒，整轮全局预算）约束，耗尽记「未结算」不阻塞整轮。
+6. 产物：`dev-notes/host/<hostname>/` 下 `result.json`（含 `scan.orphans` / `scan.probe`）+ `<ts>.md`（含「孤儿候选」节）+ `ledger.jsonl`（单次追加一行，含 `action` 字段，孤儿观测随行留痕）+ `suggestions.json`（人复核后再改声明）。
 
 ## 四、停止纪律（少用阻断）
 

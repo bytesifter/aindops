@@ -9,6 +9,9 @@
 if (-not (Get-Command ConvertTo-HostCleanJson -ErrorAction SilentlyContinue)) {
     . (Join-Path $PSScriptRoot 'json.ps1')
 }
+if (-not (Get-Command Get-HostCleanProbeRouteNames -ErrorAction SilentlyContinue)) {
+    . (Join-Path $PSScriptRoot 'probe.ps1')
+}
 
 # 写入侧只允许当前标识；旧标识仅读取兼容（更早两代账本行仍要读得回，[禁止] 回写）。
 $script:HostCleanLedgerSchema = 'and-localenv-govern/ledger/1'
@@ -240,15 +243,54 @@ function Get-HostCleanSuggestions {
         }
     }
 
+    # 第六类 orphan-app：账本历史 orphans 中 verdict=orphan 的目录按 path 聚合。
+    # 只供人复核、[禁止] 参与执行；上限与 unknown-large 各自独立计数（见排序段）。
+    # 旧账本行无 orphans 键（$null），与「八路全空未判 orphan」的行一样自然跳过。
+    $orphanKey = @{}
+    foreach ($record in $historyList) {
+        $recordOrphans = $record.orphans
+        if ($null -eq $recordOrphans) { continue }
+        foreach ($o in @($recordOrphans)) {
+            if ($null -eq $o) { continue }
+            if ([string]$o.verdict -ne 'orphan') { continue }
+            $p = [string]$o.path
+            if ([string]::IsNullOrWhiteSpace($p)) { continue }
+            if (-not $orphanKey.ContainsKey($p)) { $orphanKey[$p] = New-Object System.Collections.ArrayList }
+            $bytes = [long]0
+            if ($null -ne $o.bytes) { $bytes = [long]$o.bytes }
+            [void]$orphanKey[$p].Add([pscustomobject]@{ ts = [string]$record.ts; bytes = $bytes })
+        }
+    }
+    foreach ($path in $orphanKey.Keys) {
+        $runs = @($orphanKey[$path])
+        $total = [long]0
+        foreach ($r in $runs) { $total += [long]$r.bytes }
+        [void]$items.Add((New-HostCleanSuggestion -Kind 'orphan-app' -Target $path `
+                    -Title '疑似孤儿分发器检测点' `
+                    -Recommendation '八路无命中且命中分发器 marker；只供人工复核，不自动删除——先确认分发器确已卸载，再人工处理检测点目录' `
+                    -Occurrences $runs.Count -TotalBytes $total -LastSeen ([string]$runs[$runs.Count - 1].ts)))
+    }
+
     $sorted = @($items | Sort-Object -Property @{ Expression = { [long]$_.evidence.total_bytes }; Descending = $true })
+    # orphan-app 与其余五类各自独立计数开放名额：孤儿建议不挤占 unknown-large
+    # 的名额，反之亦然；超出的部分降级 observing。
     $openCount = 0
+    $openOrphan = 0
     $final = New-Object System.Collections.ArrayList
     foreach ($item in $sorted) {
         if ($item.status -eq 'open') {
-            if ($openCount -ge $MaxSuggestions) {
-                $item.status = 'observing'
+            if ([string]$item.kind -eq 'orphan-app') {
+                if ($openOrphan -ge $MaxSuggestions) {
+                    $item.status = 'observing'
+                } else {
+                    $openOrphan++
+                }
             } else {
-                $openCount++
+                if ($openCount -ge $MaxSuggestions) {
+                    $item.status = 'observing'
+                } else {
+                    $openCount++
+                }
             }
         }
         # 人工裁决在该条仍成立时优先于自动状态（含 observing 降级）。
@@ -444,6 +486,74 @@ function New-HostCleanMarkdown {
     }
     [void]$sb.AppendLine('')
 
+    # 孤儿候选（存活探针观测面）：只呈现观测结论，[禁止] 渲染成清理动作。
+    # 全量三态进矩阵；只有带 marker 的条目才给「检测点」告警与副作用文案。
+    [void]$sb.AppendLine('## 孤儿候选（只观测，不删除）')
+    [void]$sb.AppendLine('')
+    $orphans = @($Result.scan.orphans | Where-Object { $null -ne $_ })
+    $probe = $Result.scan.probe
+    if ($null -ne $probe) {
+        $probeFailed = @($probe.failed_routes | Where-Object { $null -ne $_ })
+        $failedText = '无'
+        if ($probeFailed.Count -gt 0) { $failedText = ($probeFailed -join '、') }
+        [void]$sb.AppendLine('- 采集：' + [string]$probe.routes_ok + ' / ' + [string]$probe.routes_total + ' 路成功（失败路由：' + $failedText + '）；扫描根 ' + @($probe.roots).Count + ' 个，深度 ' + [string]$probe.depth + '，预算 ' + [string]$probe.budget_seconds + ' 秒，耗时 ' + [string]$probe.elapsed_ms + ' ms')
+        if ([bool]$probe.budget_exhausted) {
+            [void]$sb.AppendLine('- 预算耗尽：部分孤儿体积未在预算内结算')
+        }
+    }
+    [void]$sb.AppendLine('- 三态说明：活跃 = 任一路命中；孤儿 = 八路无命中且命中分发器 marker；未判定 = 证据不足（探针失败或无 marker）')
+    [void]$sb.AppendLine('')
+    if ($orphans.Count -eq 0) {
+        [void]$sb.AppendLine('无')
+        [void]$sb.AppendLine('')
+    } else {
+        $routeNames = Get-HostCleanProbeRouteNames
+        [void]$sb.AppendLine('| 路径 | 三态 | ' + (($routeNames | ForEach-Object { [string]$_ }) -join ' | ') + ' |')
+        [void]$sb.AppendLine(('|------|------| ' + ('-----| ' * $routeNames.Count)).TrimEnd())
+        foreach ($o in $orphans) {
+            $oHits = @($o.hit_routes | Where-Object { $null -ne $_ })
+            $oFails = @($o.failed_routes | Where-Object { $null -ne $_ })
+            $cells = @()
+            foreach ($routeName in $routeNames) {
+                $cell = '—'
+                if ($oFails -contains [string]$routeName) { $cell = '失败' }
+                elseif ($oHits -contains [string]$routeName) { $cell = '命中' }
+                $cells += $cell
+            }
+            $verdictLabel = '未判定'
+            if ([string]$o.verdict -eq 'alive') { $verdictLabel = '活跃' }
+            elseif ([string]$o.verdict -eq 'orphan') { $verdictLabel = '孤儿' }
+            [void]$sb.AppendLine('| ' + [string]$o.path + ' | ' + $verdictLabel + ' | ' + ($cells -join ' | ') + ' |')
+        }
+        [void]$sb.AppendLine('')
+
+        foreach ($o in $orphans) {
+            $oMarkers = @($o.markers | Where-Object { $null -ne $_ })
+            [void]$sb.AppendLine('### ' + [string]$o.path)
+            [void]$sb.AppendLine('')
+            $markerText = '无'
+            if ($oMarkers.Count -gt 0) { $markerText = ($oMarkers -join '；') }
+            [void]$sb.AppendLine('- marker 出处：' + $markerText)
+            $bytesText = '未结算'
+            if (-not [string]::IsNullOrWhiteSpace([string]$o.bytes_reason)) { $bytesText = '未结算（' + [string]$o.bytes_reason + '）' }
+            if ([bool]$o.bytes_settled) { $bytesText = [string]$o.bytes + ' 字节' }
+            [void]$sb.AppendLine('- 体积：' + $bytesText)
+            $declaredText = '边界外（不在 catalog 也不在机器声明内）'
+            if ([bool]$o.declared) { $declaredText = '已声明（catalog / 机器声明覆盖）' }
+            [void]$sb.AppendLine('- 声明状态：' + $declaredText)
+            [void]$sb.AppendLine('- 判定原因：' + [string]$o.reason)
+            $dispatchers = @()
+            foreach ($m in $oMarkers) {
+                if ([string]$m -match ' \(([a-z0-9][a-z0-9-]*)\)$') { $dispatchers += $Matches[1] }
+            }
+            $dispatchers = @($dispatchers | Select-Object -Unique)
+            if ($dispatchers.Count -gt 0) {
+                [void]$sb.AppendLine('- ⚠ 该目录是 ' + $dispatchers.Count + ' 个分发器的检测点（' + ($dispatchers -join '、') + '）：删除它将同时移除这些分发器的托管内容与检测点记录，影响后续分发、升级与记账。')
+            }
+            [void]$sb.AppendLine('')
+        }
+    }
+
     [void]$sb.AppendLine('## 建议')
     [void]$sb.AppendLine('')
     $items = @($Suggestions | Where-Object { $null -ne $_ })
@@ -533,6 +643,20 @@ function Write-HostCleanArtifacts {
         [void]$ledgerUnknown.Add([ordered]@{ path = [string]$u.path; bytes = [long]$u.bytes })
     }
 
+    # 孤儿观测随账本留痕：只观测、不参与执行；既有行结构不变（actions /
+    # unknown 各行原样），orphans 为可选键——无孤儿轮不落键，历史行可读。
+    $ledgerOrphans = New-Object System.Collections.ArrayList
+    foreach ($o in @($Result.scan.orphans)) {
+        if ($null -eq $o) { continue }
+        [void]$ledgerOrphans.Add([ordered]@{
+                path          = [string]$o.path
+                verdict       = [string]$o.verdict
+                markers       = @($o.markers)
+                bytes         = $o.bytes
+                bytes_settled = [bool]$o.bytes_settled
+            })
+    }
+
     $record = [ordered]@{
         schema   = $script:HostCleanLedgerSchema
         ts       = [string]$Result.generated_at
@@ -544,6 +668,9 @@ function Write-HostCleanArtifacts {
         totals   = $section.totals
         actions  = $ledgerActions.ToArray()
         unknown  = $ledgerUnknown.ToArray()
+    }
+    if ($ledgerOrphans.Count -gt 0) {
+        $record['orphans'] = $ledgerOrphans.ToArray()
     }
     Add-HostCleanLedgerLine -Path $ledgerPath -Record $record
 

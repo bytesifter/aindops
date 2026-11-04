@@ -45,7 +45,7 @@ function New-Inventory {
 }
 
 function New-Result {
-    param([datetime]$Ts, $Unknown = @(), $Actions = @(), $Inventory = @(), $Skipped = @(), [string]$Action = 'clean', $Totals = $null, [string]$Profile = 'apply')
+    param([datetime]$Ts, $Unknown = @(), $Actions = @(), $Inventory = @(), $Skipped = @(), $Orphans = @(), $Probe = $null, [string]$Action = 'clean', $Totals = $null, [string]$Profile = 'apply')
     $defaultTotals = [ordered]@{ deleted = 0; partial = 0; retained = 0; skipped = 0; failed = 0; reclaimed_bytes = [long]0; files_deleted = 0; files_retained = 0; files_failed = 0 }
     if ($Action -eq 'migrate') {
         $defaultTotals = [ordered]@{ migrated = 0; retained = 0; skipped = 0; rolled_back = 0; failed = 0 }
@@ -69,6 +69,8 @@ function New-Result {
             candidates = @()
             skipped    = @($Skipped)
             unknown    = @($Unknown)
+            orphans    = @($Orphans)
+            probe      = $Probe
             totals     = [ordered]@{}
         }
     }
@@ -502,6 +504,132 @@ $decisionMd = Join-Path $decisionDir ($decisionTs.AddDays(1).ToString('yyyyMMdd-
 if (Test-Path -LiteralPath $decisionMd) {
     $decisionText = Get-Content -LiteralPath $decisionMd -Raw -Encoding UTF8
     Assert-Match $decisionText '人工驳回' 'A13.6 报告标注人工驳回'
+}
+
+Write-Host 'A14 账本 orphan 观测字段与历史行兼容'
+
+$orphanLedgerDir = Join-Path (New-TestRoot 'artifacts-orphans') 'host'
+$orphanTs = $base
+$fixtureOrphans = @(
+    [pscustomobject]@{
+        root          = 'C:\Users\TESTHOST'; depth = 1; path = 'C:\Users\TESTHOST\.deadapp'
+        verdict       = 'orphan'; hit_routes = @(); failed_routes = @()
+        markers       = @('skills\.arkcli-managed-skills.json (arkcli)', 'skills\teamai (teamai)')
+        reason        = '分发器 marker：skills\.arkcli-managed-skills.json (arkcli)、skills\teamai (teamai)'
+        declared      = $false; bytes = [long]4096; bytes_settled = $true; bytes_reason = ''
+    }
+    [pscustomobject]@{
+        root          = 'C:\Users\TESTHOST'; depth = 1; path = 'C:\Users\TESTHOST\.mystery'
+        verdict       = 'undetermined'; hit_routes = @(); failed_routes = @('process')
+        markers       = @(); reason = '探针失败路由：process'
+        declared      = $false; bytes = $null; bytes_settled = $false; bytes_reason = ''
+    }
+)
+$orphanLedgerOk = $true
+$fixtureProbe = [ordered]@{
+    routes_total     = 8
+    routes_ok        = 7
+    routes_failed    = 1
+    failed_routes    = @('process')
+    roots            = @('C:\Users\TESTHOST')
+    depth            = 1
+    budget_seconds   = 20
+    budget_exhausted = $false
+    scanned          = 2
+    alive            = 0
+    orphan           = 1
+    undetermined     = 1
+    elapsed_ms       = 1234
+}
+try {
+    [void](Write-HostCleanArtifacts -DataDir $orphanLedgerDir -Result (New-Result -Ts $orphanTs -Orphans $fixtureOrphans -Probe $fixtureProbe) `
+            -Config @{ MaxSuggestions = 5 } -Now $orphanTs)
+} catch {
+    $orphanLedgerOk = $false
+    Write-Host ('    ' + $_.Exception.Message)
+}
+Assert-True $orphanLedgerOk 'A14.1 携带 orphans 的结果写账本不报错'
+$orphanLedgerLine = @(Get-Content -LiteralPath (Join-Path $orphanLedgerDir 'ledger.jsonl') -Encoding UTF8 |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) })[0] | ConvertFrom-Json
+Assert-Equal 'and-localenv-govern/ledger/1' ([string]$orphanLedgerLine.schema) 'A14.2 schema 仍为 and-localenv-govern/ledger/1'
+$ledgerOrphans = @($orphanLedgerLine.orphans)
+Assert-Equal 2 $ledgerOrphans.Count 'A14.3 新行 orphans 数组两条观测'
+if ($ledgerOrphans.Count -eq 2) {
+    $deadRow = @($ledgerOrphans | Where-Object { [string]$_.path -eq 'C:\Users\TESTHOST\.deadapp' })[0]
+    Assert-Equal 'orphan' ([string]$deadRow.verdict) 'A14.4 orphan 条目 verdict 入账'
+    Assert-Equal 2 @($deadRow.markers).Count 'A14.5 marker 出处随账本留痕'
+    Assert-True ([bool]$deadRow.bytes_settled) 'A14.6 已结算标记入账'
+    Assert-Equal 4096 ([long]$deadRow.bytes) 'A14.7 体积入账'
+    $mysteryRow = @($ledgerOrphans | Where-Object { [string]$_.path -eq 'C:\Users\TESTHOST\.mystery' })[0]
+    Assert-Equal 'undetermined' ([string]$mysteryRow.verdict) 'A14.8 三态原样入账'
+    Assert-False ([bool]$mysteryRow.bytes_settled) 'A14.9 未结算标记入账'
+}
+
+$noOrphanDir = Join-Path (New-TestRoot 'artifacts-no-orphan') 'host'
+[void](Write-HostCleanArtifacts -DataDir $noOrphanDir -Result (New-Result -Ts $orphanTs -Actions @((New-Action 'C:\tmp\x' 'deleted' '' 100))) `
+        -Config @{ MaxSuggestions = 5 } -Now $orphanTs)
+$noOrphanLine = @(Get-Content -LiteralPath (Join-Path $noOrphanDir 'ledger.jsonl') -Encoding UTF8 |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) })[0] | ConvertFrom-Json
+Assert-False ($noOrphanLine.PSObject.Properties['orphans']) 'A14.10 无孤儿轮不落 orphans 键（既有行结构不变）'
+
+$orphanMd = Join-Path $orphanLedgerDir ($orphanTs.ToString('yyyyMMdd-HHmmss') + '.md')
+Assert-FileExists $orphanMd 'A14.11 孤儿轮报告落盘'
+if (Test-Path -LiteralPath $orphanMd) {
+    $orphanText = Get-Content -LiteralPath $orphanMd -Raw -Encoding UTF8
+    Assert-Match $orphanText '## 孤儿候选（只观测，不删除）' 'A14.12 报告含孤儿候选节'
+    Assert-Match $orphanText '采集：7 / 8 路成功（失败路由：process）' 'A14.13 采集行给出 ok / failed 路数与失败路由'
+    Assert-Match $orphanText '\| 路径 \| 三态 \| process \| path \| npm-global \| registry-uninstall \| install-dirs \| user-assist \| mui-cache \| app-switched \|' 'A14.14 矩阵表头含八路列'
+    Assert-Match $orphanText ([regex]::Escape('该目录是 2 个分发器的检测点（arkcli、teamai）')) 'A14.15 检测点告警按分发器去重计数'
+    Assert-Match $orphanText '删除它将同时移除' 'A14.16 删除检测点目录的副作用文案在场'
+    Assert-Match $orphanText ([regex]::Escape('体积：4096 字节')) 'A14.17 已结算体积呈现'
+    Assert-Match $orphanText '未结算' 'A14.18 未结算体积呈现'
+    Assert-Match $orphanText ([regex]::Escape('声明状态：边界外')) 'A14.19 声明状态呈现'
+    Assert-Match $orphanText '## 建议' 'A14.20 孤儿候选节在建议节之前'
+}
+
+Write-Host 'A15 第六类 orphan-app：独立上限、只建议'
+
+$orphanSugDir = Join-Path (New-TestRoot 'artifacts-orphan-app') 'host'
+$oPath1 = 'C:\Users\TESTHOST\.orphan-one'
+$oPath2 = 'C:\Users\TESTHOST\.orphan-two'
+$uPath1 = 'C:\tmp\unknown-alpha'
+$uPath2 = 'C:\tmp\unknown-beta'
+function New-FixtureProbeOrphan {
+    param([string]$Path, [long]$Bytes)
+    return [pscustomobject]@{
+        root          = 'C:\Users\TESTHOST'; depth = 1; path = $Path
+        verdict       = 'orphan'; hit_routes = @(); failed_routes = @()
+        markers       = @('skills\.arkcli-managed-skills.json (arkcli)')
+        reason        = '分发器 marker：skills\.arkcli-managed-skills.json (arkcli)'
+        declared      = $false; bytes = $Bytes; bytes_settled = $true; bytes_reason = ''
+    }
+}
+function New-FixtureUnknown {
+    param([string]$Path, [long]$Bytes)
+    return [pscustomobject]@{ path = $Path; bytes = $Bytes; entries = 1; depth = 1; declared = $false }
+}
+$sugTs1 = $base
+$sugTs2 = $base.AddHours(1)
+foreach ($ts in @($sugTs1, $sugTs2)) {
+    [void](Write-HostCleanArtifacts -DataDir $orphanSugDir `
+            -Result (New-Result -Ts $ts `
+                -Unknown @((New-FixtureUnknown $uPath1 5000), (New-FixtureUnknown $uPath2 1000)) `
+                -Orphans @((New-FixtureProbeOrphan $oPath1 900), (New-FixtureProbeOrphan $oPath2 100))) `
+        -Config @{ MaxSuggestions = 1 } -Now $ts)
+}
+$orphanSugDoc = Get-Content -LiteralPath (Join-Path $orphanSugDir 'suggestions.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$orphanSugItems = @($orphanSugDoc.items)
+$orphanAppItems = @($orphanSugItems | Where-Object { $_.kind -eq 'orphan-app' })
+Assert-Equal 2 $orphanAppItems.Count 'A15.1 orphan-app 信号按 path 聚合出现'
+$openItems = @($orphanSugItems | Where-Object { $_.status -eq 'open' })
+Assert-Equal 2 $openItems.Count 'A15.2 独立上限下总开放数超过单一 MaxSuggestions（不互相挤占）'
+Assert-Equal 1 @($openItems | Where-Object { $_.kind -eq 'unknown-large' }).Count 'A15.3 unknown-large 开放名额不被挤占'
+Assert-Equal 1 @($openItems | Where-Object { $_.kind -eq 'orphan-app' }).Count 'A15.4 orphan-app 自身也受上限约束'
+$observingItems = @($orphanSugItems | Where-Object { $_.status -eq 'observing' })
+Assert-True ($observingItems.Count -ge 2) 'A15.5 超限条目降级观察中'
+if ($orphanAppItems.Count -ge 1) {
+    Assert-Match ([string]$orphanAppItems[0].recommendation) '只供人工复核|不自动删除' 'A15.6 orphan-app 建议文案只建议'
+    Assert-True ($orphanAppItems[0].target -like 'C:\Users\TESTHOST\.orphan-*') 'A15.7 orphan-app 指向探针孤儿路径'
 }
 
 Complete-Tests -Suite 'artifacts'

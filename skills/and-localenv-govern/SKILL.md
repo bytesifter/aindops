@@ -1,7 +1,7 @@
 ---
 name: and-localenv-govern
-version: 0.5.0
-description: "本地 agent 开发环境治理（仅本仓 · agent 独跑 · 机制闭集 · 自进化建议）：对当前 Windows 主机按「当前 OS catalog ∪ 机器声明」的边界做两件事——清理（`clean`：年龄门 + 删前复验 + 应用状态回收）与迁移（`migrate`：预检 → 搬运 / 改道 → 对账，失败回滚，必须显式指定）；清理既管文件路径也管 agent 应用的持久状态（项目档案 / worktree 注册表 / 孤儿会话 / 数据库备份，经 `app-reclaim` 适配器执行并产出回滚脚本）；两动作共用 deny-list 地板与风险档 / 提权门；一次运行只执行一个动作，落 result.json / Markdown 报告 / 单行账本 / 建议箱四类产物，建议箱由账本历史派生五类信号但永不参与执行。当用户要求清理本机磁盘垃圾、释放 C 盘空间、清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站、清理 agent 应用历史状态（如 opencode 项目档案 / worktree 注册表）、把缓存或工作目录迁到其他卷、复核主机治理建议时使用。反触发：远程测试机治理（走 and-machine-manage）、项目环境 / worktree / 分支 / 会话收敛（走 and-env-tidy）、feature 准出与合并（走 and-feature-qualify / and-feature-admit）、分区调整 / 卷管理 / 磁盘扩容、硬件故障或性能调优、普通 git 操作。"
+version: 0.6.0
+description: "本地 agent 开发环境治理（仅本仓 · agent 独跑 · 机制闭集 · 自进化建议）：对当前 Windows 主机按「当前 OS catalog ∪ 机器声明」的边界做两件事——清理（`clean`：年龄门 + 删前复验 + 应用状态回收）与迁移（`migrate`：预检 → 搬运 / 改道 → 对账，失败回滚，必须显式指定）；清理既管文件路径也管 agent 应用的持久状态（项目档案 / worktree 注册表 / 孤儿会话 / 数据库备份，经 `app-reclaim` 适配器执行并产出回滚脚本）；两动作共用 deny-list 地板与风险档 / 提权门；一次运行只执行一个动作，落 result.json / Markdown 报告 / 单行账本 / 建议箱四类产物，建议箱由账本历史派生六类信号（含孤儿候选 `orphan-app`）但永不参与执行。当用户要求清理本机磁盘垃圾、释放 C 盘空间、清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站、清理 agent 应用历史状态（如 opencode 项目档案 / worktree 注册表）、把缓存或工作目录迁到其他卷、复核主机治理建议时使用。反触发：远程测试机治理（走 and-machine-manage）、项目环境 / worktree / 分支 / 会话收敛（走 and-env-tidy）、feature 准出与合并（走 and-feature-qualify / and-feature-admit）、分区调整 / 卷管理 / 磁盘扩容、硬件故障或性能调优、普通 git 操作。"
 metadata:
   distribute: false
 ---
@@ -53,6 +53,9 @@ metadata:
 | `subtree_cap` | 子树遍历条目上限（整树机制） | 50000 |
 | `file_cap` | 逐文件遍历的文件条目上限（仅 `file-sweep` 生效） | 200000 |
 | `subtree_seconds` | 单目标墙钟上限（秒）；计数与删除两阶段各自计时，名义最坏为其两倍 | 60 |
+| `probe_roots` | 存活探针扫描面（容器根，目录级只读观测；展开后判定直接子目录） | 四容器：`%USERPROFILE%` / `%LOCALAPPDATA%` / `%APPDATA%` / `%PROGRAMDATA%` |
+| `probe_depth` | 探针下探深度（目录级；1 常开，2 覆盖 vendor/app 两层形态） | 1 |
+| `probe_budget_seconds` | 孤儿体积结算的**全局**墙钟预算（秒）：只对判为 `orphan` 的目录结算体积，耗尽记「未结算」不阻塞 | 20 |
 | `app_database` | 应用状态库路径（空则用适配器默认位置） | 空 |
 | `app_active_window_days` | 应用对象判「活跃」的时间窗（天）：窗内更新过或正在忙的会话会挡住归档 | 7 |
 | `data_root` | 产物根目录 | `dev-notes/host` |
@@ -83,8 +86,10 @@ metadata:
 - **[义务]** 一次运行走完「观测 → 执行 → 留痕」；观测与执行都不跨出声明边界。
 - **[义务]** 四类产物落 `dev-notes/host/<hostname>/`：`result.json`、`<ts>.md`、`ledger.jsonl`（单次追加一行）、`suggestions.json`。
 - **[义务]** 报告按动作分节：`clean` 为删除 / 部分删除 / 保留 / 跳过 / 失败，`migrate` 为已迁移 / 保留 / 跳过 / 回滚 / 失败；`clean` 条目行 [必须] 带 `files_deleted` / `files_retained` / `files_failed` 三计数，存在条目重叠时注明排除的子路径；`app-reclaim` 动作另出「应用回收」节，列出候选、跳过 / 失败计数、sqlite 访问器与回滚脚本路径；每节带原因，失败也是证据。
-- **[义务]** 建议覆盖 `unknown-large` / `regrowth` / `frequent-skip` / `zero-yield` / `threshold-drift` 五类信号，每条带出现次数 / 累计字节 / 最后出现；「回涨」同时覆盖迁移后原路径重新增长。
+- **[义务]** 建议覆盖 `unknown-large` / `regrowth` / `frequent-skip` / `zero-yield` / `threshold-drift` / `orphan-app` 六类信号，每条带出现次数 / 累计字节 / 最后出现；「回涨」同时覆盖迁移后原路径重新增长；`orphan-app` 与其余五类的开放名额各自独立计数。
 - **[义务]** 未知目录只建议、[禁止] 删除；低置信度建议进「观察中」，开放建议条数受上限约束。
+- **[义务]** 孤儿候选只建议、[禁止] 删除：存活探针产出的 `orphan` 目录 [禁止] 进清理候选与执行器，只进报告「孤儿候选」节与建议箱等人复核；检测点目录（分发器 marker 在场）[必须] 附「删除将同时移除分发器托管内容与检测点记录」的副作用告警。
+- **[义务]** 探针失败必须落 `undetermined`：任一路信号采集失败时对应目录 [禁止] 判 `orphan`，结论 [必须] 降级 `undetermined` 并附失败路由与原因；报告 [必须] 给出「采集了几路、失败几路」，[禁止] 把探针失败渲染成「无孤儿」。
 - **[义务]** 建议箱状态四态（`open` / `observing` / `promoted` / `dismissed`）；`promoted` / `dismissed` 只由人写入，运行期按 `(kind, target)` 只读继承，[禁止] 自动改写。
 - **[义务]** 单目标失败记账后继续处理其余目标，[禁止] 因单目标失败中止整轮。
 

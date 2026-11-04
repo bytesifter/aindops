@@ -282,5 +282,50 @@ Assert-Equal 30 (Get-HostCleanEffectiveAge -Candidate $diagCand -Fallback 7) 'G1
 $dashCand = [pscustomobject]@{ param = '-'; target = '%TEMP%' }
 Assert-Equal 7 (Get-HostCleanEffectiveAge -Candidate $dashCand -Fallback 7) 'G10.10 条目 param 为 - 时取全局 7'
 
+Write-Host 'G11 探针参数（probe_roots / probe_depth / probe_budget_seconds）'
+
+$cfg = Resolve-HostCleanConfig -Explicit @{} -DeclarationPath $missingDecl
+Assert-True (@($cfg.values.ProbeRoots) -is [array]) 'G11.1 probe_roots 兜底为数组'
+Assert-Equal 4 @($cfg.values.ProbeRoots).Count 'G11.2 probe_roots 兜底为四容器'
+Assert-Match ([string](@($cfg.values.ProbeRoots)[0])) '%USERPROFILE%' 'G11.3 probe_roots 兜底含 USERPROFILE 容器'
+Assert-Equal 1 $cfg.values.ProbeDepth 'G11.4 probe_depth 兜底为 1（正整数）'
+Assert-Equal 20 $cfg.values.ProbeBudgetSeconds 'G11.5 probe_budget_seconds 兜底为 20（正整数）'
+Assert-Equal 'default' $cfg.sources.ProbeDepth 'G11.6 probe_depth 兜底来源标记为 default'
+
+$probeDecl = Join-Path $tmp 'probe.yaml'
+[IO.File]::WriteAllText($probeDecl, @(
+        'skills:',
+        '  and-localenv-govern:',
+        '    probe_depth: 2',
+        '    probe_budget_seconds: 45',
+        '    probe_roots:',
+        '      - "%USERPROFILE%"',
+        '      - "%LOCALAPPDATA%"',
+        ''
+    ) -join "`n", $utf8NoBom)
+$cfg = Resolve-HostCleanConfig -Explicit @{} -DeclarationPath $probeDecl
+Assert-Equal 2 $cfg.values.ProbeDepth 'G11.7 声明面 probe_depth 生效'
+Assert-Equal 'declaration' $cfg.sources.ProbeDepth 'G11.8 probe_depth 来源标记为 declaration'
+Assert-Equal 45 $cfg.values.ProbeBudgetSeconds 'G11.9 声明面 probe_budget_seconds 生效'
+Assert-Equal 2 @($cfg.values.ProbeRoots).Count 'G11.10 声明面 probe_roots 覆盖为两项'
+
+$badProbeDecl = Join-Path $tmp 'probe-bad.yaml'
+[IO.File]::WriteAllText($badProbeDecl, @(
+        'skills:',
+        '  and-localenv-govern:',
+        '    probe_depth: 0',
+        '    probe_budget_seconds: -5',
+        ''
+    ) -join "`n", $utf8NoBom)
+$cfg = Resolve-HostCleanConfig -Explicit @{} -DeclarationPath $badProbeDecl
+Assert-Equal 1 $cfg.values.ProbeDepth 'G11.11 probe_depth 非法值回退兜底'
+Assert-Equal 20 $cfg.values.ProbeBudgetSeconds 'G11.12 probe_budget_seconds 非法值回退兜底'
+Assert-True (@($cfg.warnings | Where-Object { $_ -match 'ProbeDepth' }).Count -ge 1) 'G11.13 probe_depth 非法值写入 warning'
+Assert-True (@($cfg.warnings | Where-Object { $_ -match 'ProbeBudgetSeconds' }).Count -ge 1) 'G11.14 probe_budget_seconds 非法值写入 warning'
+
+$cfg = Resolve-HostCleanConfig -Explicit @{ ProbeDepth = 2 } -DeclarationPath $missingDecl
+Assert-Equal 2 $cfg.values.ProbeDepth 'G11.15 本次输入覆盖 probe_depth'
+Assert-Equal 'input' $cfg.sources.ProbeDepth 'G11.16 probe_depth 来源标记为 input'
+
 
 Complete-Tests -Suite 'config'
