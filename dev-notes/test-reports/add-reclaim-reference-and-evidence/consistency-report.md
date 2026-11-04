@@ -51,6 +51,30 @@
 
 本核对为 AI 语义核对，非穷尽证明；「无 finding」表示在核对口径内未发现偏差，不构成对规范内容在**下游实现**中落地的担保——本 change 刻意只改规范，`deploy/deploy.sh` 的 `verb_recycle` 现行为仍不合规（`|| true`、无快照、无四态），已登记为承接项与后续 change，见 `dev-notes/requirements/add-reclaim-reference-and-evidence/README.md`。
 
-## 附：本步执行留痕
+## 前置门禁留痕（verify-standards §二）
 
-- 前置门禁与一致性核对共用脚本 `skills/_shared/worktree_branch_changes.py`；在 Windows 上其默认 `openspec` 解析失败（npm shim 指向不存在的 `bin/openspec.js`），表现为 `verdict: undecidable / total 0`。显式传 `--openspec "D:\Program Files\nodejs\openspec.cmd"` 后为 `verdict: complete`（14/14）。此为调用环境问题，非 change 问题。
+| 门禁 | 判定 | 依据 |
+|------|------|------|
+| 执行入口（非 master 会话 worktree） | 放行 | 当前分支 `feature/add-reclaim-reference-and-evidence`，非 master |
+| 改动存在 | 通过 | 相对 master 6 文件（`norms/AGENTS-deploy.md` + 4 个 change 产物 + 1 需求 README） |
+| change 完整性三态 | **complete** | `worktree_branch_changes.py` → `complete`；`worktree_merge_check.py --completeness-only` → 14/14，0 待办 |
+| 本地镜像同步（本轮改 `skills/` 时） | **不适用（本轮未改 `skills/`）** | `git diff master...HEAD --name-only -- skills` 计数 0；§二 亦未触碰 |
+
+**脚本调用的环境注意**：前置门禁与一致性核对共用 `skills/_shared/worktree_branch_changes.py`；在 Windows 上其默认 `openspec` 解析失败（npm shim 指向不存在的 `bin/openspec.js`），表现为 `verdict: undecidable / total 0`。显式传 `--openspec "D:\Program Files\nodejs\openspec.cmd"` 后为 `verdict: complete`（14/14）。此为调用环境问题，非 change 问题；`worktree_merge_check.py --completeness-only` 不受影响。
+
+## 步骤结局留痕（三态）
+
+| 步骤 | 结局 | 记录 |
+|------|------|------|
+| 固化（提交本轮改动） | 不适用 | 无未提交改动（实施已在 `1b1cb80` 提交） |
+| 同步主干（merge master） | 执行 | `Already up to date`，无冲突 |
+| change↔代码一致性核对 | 执行 | 本报告，可复核 CRITICAL 数 0 |
+| 推送（先推后拉） | 执行 | `origin/feature/add-reclaim-reference-and-evidence`（`1b1cb80`） |
+| 目标机检出 | 执行 | 目标机 base clone 缺 fetch refspec，补 `remote.origin.fetch` 后 fetch；worktree `~/.andops/worktrees/andops/add-reclaim-reference-and-evidence` |
+| ensure-ready | 执行 | `check --json` → `{"overall":"pass"}` |
+| unit | 执行 | andops 175/175 pass；cli 100 例（98 pass / 2 platform skip） |
+| 构建 / 部署 | 执行 | `build` 零清单幂等成功；`up` 幂等建 ns `andops-feature-add-reclaim-reference-and-evidence` |
+| 预热（`warm`） | 不适用 | 入口未暴露 `warm`（`usage` 无该动词） |
+| systest | 执行 | andops 17/17 pass |
+| e2e | 执行 | 全动词演练 + 入口契约校验 pass |
+| 证据归档 | 执行 | 4 份义务证据（2 unit + 1 systest + 1 e2e），指纹 `1e5d9712da6d` |
