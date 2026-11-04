@@ -39,7 +39,9 @@
 
 import argparse
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -120,17 +122,17 @@ def _names_from_paths(lines):
     return names
 
 
-def change_statuses(dirpath, openspec_bin="openspec"):
-    """worktree 内 `openspec list --json` 的 name -> {status, total, done}（失败返回空）。"""
+def _openspec_list(dirpath, argv):
+    """单次调用 `<argv...> list --json` 并解析；成功返回 dict（可能为空），失败返回 None。"""
     try:
         p = subprocess.run(
-            [openspec_bin, "list", "--json"],
+            argv + ["list", "--json"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             cwd=str(dirpath),
         )
         data = json.loads(p.stdout)
     except Exception:
-        return {}
+        return None
     if isinstance(data, dict):
         data = data.get("changes", [])
     out = {}
@@ -145,6 +147,29 @@ def change_statuses(dirpath, openspec_bin="openspec"):
             total = done = 0
         out[nm] = {"status": c.get("status", ""), "total": total, "done": done}
     return out
+
+
+def change_statuses(dirpath, openspec_bin="openspec"):
+    """worktree 内 `openspec list --json` 的 name -> {status, total, done}（失败返回空）。
+
+    Windows 下同名入口可能不止一个（npm 的 .CMD/.PS1 shim、bun 全局 exe、无扩展
+    sh shim），子进程裸名直调可能命中损坏入口（如指向已卸载安装路径的旧 launcher，
+    rc!=0 且无输出）。按序尝试候选 argv，取首个成功解析的：
+      1. 裸名（POSIX 与 shim 正常机器的快路径，行为不变）；
+      2. `shutil.which` 解析出的绝对路径（Windows 下命中 npm 官方 shim，其转发
+         目标由 shim 按自身所在目录解析，与全局包真实安装位置一致）。
+    全部失败返回空 dict（三态判定随即给 undecidable 交人判）。
+    """
+    candidates = [[openspec_bin]]
+    if os.name == "nt":
+        resolved = shutil.which(openspec_bin)
+        if resolved and resolved != openspec_bin:
+            candidates.append([resolved])
+    for argv in candidates:
+        out = _openspec_list(str(dirpath), argv)
+        if out is not None:
+            return out
+    return {}
 
 
 def verdict_of(changes):
