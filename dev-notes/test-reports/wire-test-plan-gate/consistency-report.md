@@ -51,3 +51,13 @@
 - **WARNING**（`skills/and-feature-qualify/references/verify-standards.md` §二计划读面条款）：「change 口径同前置门禁的携带 changes 列表」未明写「逐 change 循环读取」，多 change 场景依赖执行者展开。无行为缺陷（本轮已按逐 change 执行）。无位置证据之外的复核入口：`verify-standards.md:29`。处置：记账，可随下一轮 skill 标准修订一并收紧措辞。
 - **SUGGESTION**（specs/and-feature-qualify R2 场景「补写发生在证据产出后」）：依赖 §3.2 排除面为前提，spec 文本已显式引用，无需行动。
 - **注**：master 合并带入静态检查功能（AGENTS-test §4.4，merge_check 内 9 个新测试）；合并后引擎 59 测试全绿，排除面语义与新功能共存无冲突，delta 无需修订。
+
+
+## 勘误（2026-11-04 补记账，backfill-stranded-test-plans 执行期实证）
+
+上文「四份证据指纹一致 `16e4d30`（新算法于目标机收集方生效实证）」系**误报**，更正：
+
+- `16e4d30` 是**单剔除口径**的值——`deploy.sh` 的 `fingerprint()` 管道当时仅排除 `dev-notes/test-reports/`，彼时树上 `dev-notes/test-plans/`（30 文件）与 `dev-notes/governance/`（81 文件）均进入哈希。
+- wire-test-plan-gate change 只扩展了判定方剔除面（`worktree_merge_check.py` 的 `FINGERPRINT_EXCLUDES` 三剔除），收集方管道未同步；同一棵树三剔除值为 `0f40e9e` ≠ `16e4d30`。「四份指纹一致」只证明收集方内部自洽，不构成与门禁判定口径一致的实证。
+- 后果：admit G3 以三剔除值寻址证据时必判 stale——补计划无法过闸，与计划存在与否无关。
+- 处置：`deploy.sh` `fingerprint()` 管道同步三剔除（修复输出与门禁 `code_fingerprint` 字节级一致，已验证 `0f40e9efac...`）、wire 分支重取证（证据字段与判定方同口径）、backfill-stranded-test-plans change 跟踪全流程。本报告其余 findings 不受影响。
