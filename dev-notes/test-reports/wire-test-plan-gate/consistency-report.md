@@ -5,6 +5,16 @@
 - 核对对象：前置门禁口径重取的 change 列表——`wire-test-plan-gate`（branch）、`add-host-liveness-probe`（diff）
 - 结论：**可复核 CRITICAL 数：0**
 
+## 验证过程留痕（standards §二 / §三）
+
+- **执行入口门禁**：`worktree_ops_gate.py --dir .` → `allowed=true`（worktree `clever-comet`，落分支前分支名 `feature/add-host-liveness-probe` 与本轮 change 不匹配 → 按「游离态落 `feature/<change>`」落 `feature/wire-test-plan-gate`）。
+- **change 完整性**：携带 changes 重取两次（门禁时刻 / 核对时刻，口径一致）——`wire-test-plan-gate` 11/11 `complete`、`add-host-liveness-probe` 29/29 `complete`。
+- **计划读面（standards §二，本轮新条款首次执行）**：两个 change 的 `dev-notes/test-plans/<change>/README.md` 均缺失 → 按 §二输出缺失提示与补写指引（指向 `AGENTS-test.md` §1.3 表态格式），留痕不阻断；验证层按 §三优先级链回落 skill 默认（delivery 全义务层：unit/andops、unit/cli、systest/andops、e2e；static 为 master 合并带入的新声明层，一并执行）。补写指引：计划可在证据产出后无损补写（`code_fingerprint` 已排除 `dev-notes/test-plans/`，本轮证据指纹 `16e4d30` 不受计划入库影响）。
+- **镜像同步**：本轮改动命中 `skills/` → `local_copy_sync.py` 验证前重跑（`mirrored: 0`，apply 期间已同步、幂等一致），测试的 skill = 本轮改的 skill。
+- **同步主干冲突**：`test_worktree_merge_check.py` 头部清单 docstring 两处冲突（源 + 镜像）——本轮改写「代码指纹」行 × master 新增「静态检查 §4.4」行，机械冲突无业务重叠，两侧条目并存解决；合并后引擎测试 59 例全绿。
+- **目标机流程**：ensure-ready `check --json` → `{"overall":"pass"}`；unit（andops / cli）先于构建全 pass；`warm` 未暴露 → 不适用；build 零清单幂等、up 建 ns；systest/andops、static、e2e 全 pass；四份证据指纹一致 `16e4d30`（新算法于目标机收集方生效实证）、carrier 与声明一致。
+
+
 ## 核对方法
 
 逐条对照 `openspec/changes/wire-test-plan-gate/specs/**/spec.md`（delta requirements）与实现面（skill 标准、共享引擎、测试、规范）；按 finding 的证据强度判定（仅带 `<file>:<lines>` 的 CRITICAL 停下）。
