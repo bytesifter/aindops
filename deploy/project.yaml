@@ -34,3 +34,15 @@ test_units:
     layers:
       - unit
     carrier: shared-runner
+
+# static_checks（可选）：静态检查声明（判定口径 norms/AGENTS-test.md §4.4，schema 见
+# norms/AGENTS-deploy.md §10.1）。每项 name + cmd + unit；unit 决定**用哪个被测单位的
+# carrier 跑**（不决定检查哪个目录，cmd 工作目录恒为整棵源码树）。
+# 声明驱动：本键缺失 -> 门禁只记一条备注、不阻断；写 `[]` = 显式声明无检查；
+# 一旦声明，证据缺失 / rc≠0 / 指纹不符均阻断合并。
+# 本仓首个消费者选零配置检查（`bash -n`）：价值在打通「声明 → 载体执行 → 证据 → 门禁判定」
+# 全链路，而不是覆盖率；引入 ruff 会带出存量告警清理，不属本变更范围。
+static_checks:
+  - name: shell-syntax
+    unit: andops
+    cmd: bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh

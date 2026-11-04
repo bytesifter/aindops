@@ -27,7 +27,7 @@ usage() {
   build                                      零清单幂等成功（不产出镜像）
   up --env <env> --branch <分支>              幂等建 ns（零工作负载）
   check --json                               就绪读面（overall / reason）
-  test --layer <unit|systest|e2e> [--app <被测单位>] --env <env> --branch <分支>
+  test --layer <unit|systest|e2e|static> [--app <被测单位>] --env <env> --branch <分支>
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
 EOF
@@ -130,6 +130,92 @@ if not owed:
     sys.exit(f"deploy: test_units 无单位声明 {layer} 层义务（norms/AGENTS-test.md §1.1）")
 for u in owed:
     print(f'{u["name"]} {u["carrier"]}')
+PYEOF
+}
+
+static_checks_for() { # -> 每行「name<TAB>unit<TAB>cmd」（未声明 / 显式空列表 -> 无输出；畸形 -> stderr + rc=1）
+    # 静态检查声明（norms/AGENTS-deploy.md §10.1；判定口径 norms/AGENTS-test.md §4.4）。
+    # 受限解析与 test_units 同规则（两空格平铺 + # 注释；锚点/流式/折叠不可解析 -> fail-closed）；
+    # `unit` 只决定用哪个单位的 carrier 跑，不决定检查哪个目录（cmd 工作目录恒为 /work）。
+    # 与合并门禁 skills/_shared/worktree_merge_check.py `static_checks_of` 同构同规则，
+    # 两侧修改 [必须] 同轮同步。
+    python3 - deploy/project.yaml <<'PYEOF'
+import sys
+path = sys.argv[1]
+try:
+    lines = open(path, encoding="utf-8-sig").read().splitlines()
+except OSError as e:
+    sys.exit(f"deploy: project.yaml 不可读：{e}")
+checks, cur, section, declared, err = [], None, False, False, None
+for i, raw in enumerate(lines, 1):
+    line = raw.split("#", 1)[0].rstrip()
+    if not line.strip():
+        continue
+    if not line.startswith(" "):                    # 顶层：仅认 static_checks 开段 / 显式空列表
+        s = line.strip()
+        if s == "static_checks:":
+            section, declared = True, True
+        elif s == "static_checks: []":
+            section, declared = False, True
+        elif s.startswith("static_checks:"):
+            err = f"static_checks 含流式或内联语法（第 {i} 行）"
+            break
+        else:
+            section = False
+        cur = None
+        continue
+    if not section:
+        continue
+    indent = len(line) - len(line.lstrip(" "))
+    s = line.strip()
+    if indent % 2 != 0 or indent not in (2, 4):
+        err = f"缩进不符形状（列表项两空格、键四空格；第 {i} 行）"
+        break
+    body = s[2:].strip() if s.startswith("- ") else s
+    if body.split(":", 1)[-1].strip().startswith(("&", "*", ">", "|")):
+        err = f"static_checks 段含锚点 / 引用 / 多行折叠语法（第 {i} 行；§10.1 [禁止]）"
+        break
+    if s.startswith("- "):
+        if indent != 2:
+            err = f"列表项缩进不符形状（第 {i} 行）"
+            break
+        cur = {"name": None, "cmd": None, "unit": None, "_line": i}
+        checks.append(cur)
+        kv = s[2:].strip()
+        if kv.startswith("name:"):
+            cur["name"] = kv[5:].strip()
+        elif kv:
+            err = f"列表项仅支持 name 键起头（第 {i} 行）"
+            break
+    else:
+        if indent != 4 or cur is None:
+            err = f"键缩进不符形状（第 {i} 行）"
+            break
+        k, _, v = s.partition(":")
+        k, v = k.strip(), v.strip()
+        if k == "name":
+            cur["name"] = v
+        elif k == "cmd":
+            cur["cmd"] = v
+        elif k == "unit":
+            cur["unit"] = v
+        else:
+            err = f"未知键 {k}（第 {i} 行；仅 name / cmd / unit）"
+            break
+if err:
+    sys.exit(f"deploy: project.yaml 的 static_checks 声明不可解析：{err}（形状见 norms/AGENTS-deploy.md §10.1）")
+if not declared:
+    raise SystemExit(0)                            # 未声明：无事可做（不阻断，AGENTS-test.md §4.4）
+for c in checks:
+    for key in ("name", "cmd", "unit"):
+        if not c[key]:
+            sys.exit(f"deploy: static_checks 形状不符：第 {c['_line']} 行起的项 [必须] 含 name / cmd / unit（缺 {key}）")
+names = [c["name"] for c in checks]
+dup = sorted({n for n in names if names.count(n) > 1})
+if dup:
+    sys.exit(f"deploy: static_checks 检查名重复 {dup}（证据按 name 寻址，[禁止] 重名）")
+for c in checks:
+    sys.stdout.write(f"{c['name']}\t{c['unit']}\t{c['cmd']}\n")
 PYEOF
 }
 
@@ -236,6 +322,29 @@ if extra_dir:
         if (ed / name).exists():
             shutil.copy(ed / name, pathlib.Path(rundir) / name)
 PYEOF
+}
+
+evidence_emit_check() { # $1=name $2=unit $3=cmd $4=/out 目录 $5=runs 子目录 —— 落 latest/checks/<name>.json
+    # 静态检查证据（norms/AGENTS-test.md §4.4）：独立于层证据、不进 summary.json 的 counts；
+    # 新鲜度用与层证据同一 code_fingerprint（改代码即失效）。容器侧 rc 缺失 -> 127（Job 未跑完命令）。
+    local name="$1" unit="$2" cmd="$3" outdir="$4" rundir="$5"
+    local latest fp ts rc
+    latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/checks"
+    fp="$(fingerprint)"; ts="$(date -Is)"
+    rc="$(sed -n 's/^check rc=//p' "${outdir}/checks/${name}.rc" 2>/dev/null | head -1)"
+    [ -n "${rc}" ] || rc=127
+    mkdir -p "${latest}" "${rundir}"
+    python3 - "${latest}/${name}.json" "${name}" "${unit}" "${cmd}" "${rc}" "${fp}" "${ts}" <<'PYEOF'
+import json, sys, pathlib
+path, name, unit, cmd, rc, fp, ts = sys.argv[1:8]
+payload = {"name": name, "unit": unit, "cmd": cmd, "rc": int(rc),
+           "code_fingerprint": fp, "ts": ts}
+pathlib.Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+PYEOF
+    for f in "${outdir}/checks/${name}.json" "${outdir}/checks/${name}.log" "${outdir}/checks/${name}.rc"; do
+        [ -f "${f}" ] && cp "${f}" "${rundir}/"
+    done
+    return 0
 }
 
 # ---------- 长动作守门（本入口长动作均为快动作；心跳语义：每步 stderr 进度）----------
@@ -363,6 +472,29 @@ if [ "${rc}" -eq 0 ]; then
 fi
 echo "runner rc=${rc}" > /out/rc.txt
 exit 0'
+
+# 静态检查容器脚本（norms/AGENTS-test.md §4.4）：检查名 / 单位 / 命令经 env 注入（
+# 不走字符串拼接，避免引号转义）；在 /work（整棵源码树）下以 bash -c 执行，仅凭 rc 判定。
+# 产物：/out/checks/<name>.json（{name, unit, cmd, rc, ts}）+ .log（输出）+ .rc（判定用）。
+STATIC_CHECK_SCRIPT='set -uo pipefail
+mkdir -p /out/checks
+cd /work
+rc=0
+bash -c "${ANDOPS_CHECK_CMD}" > "/out/checks/${ANDOPS_CHECK_NAME}.log" 2>&1 || rc=$?
+esc() { local s="${1//\\/\\\\}"; s="${s//\"/\\\"}"; printf "%s" "${s}"; }
+printf "{\"name\":\"%s\",\"unit\":\"%s\",\"cmd\":\"%s\",\"rc\":%s,\"ts\":\"%s\"}\n" \
+  "$(esc "${ANDOPS_CHECK_NAME}")" "$(esc "${ANDOPS_CHECK_UNIT}")" "$(esc "${ANDOPS_CHECK_CMD}")" \
+  "${rc}" "$(date -Is)" > "/out/checks/${ANDOPS_CHECK_NAME}.json"
+echo "check rc=${rc}" > "/out/checks/${ANDOPS_CHECK_NAME}.rc"
+exit 0'
+
+yaml_esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+check_env_yaml() { # $1=name $2=unit $3=cmd -> Job env 列表行（由 job_run 统一缩进）
+    printf -- '- {name: ANDOPS_CHECK_NAME, value: "%s"}\n' "$(yaml_esc "$1")"
+    printf -- '- {name: ANDOPS_CHECK_UNIT, value: "%s"}\n' "$(yaml_esc "$2")"
+    printf -- '- {name: ANDOPS_CHECK_CMD, value: "%s"}\n' "$(yaml_esc "$3")"
+}
 
 job_image_for() { # $1=层 $2=app → runner 镜像引用（REGISTRY 相对）
     if [ "$2" = "cli" ]; then printf '%s' "${RUNNER_NODE_IMAGE}"; else printf '%s' "${RUNNER_PYTHON_IMAGE}"; fi
@@ -538,7 +670,42 @@ SREOF
                 "${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
             [ "${status}" = "pass" ] || rc=1
             ;;
-        *) die "test：未知层 ${layer}（unit|systest|e2e）" ;;
+        static)
+            # 静态检查（AGENTS-test.md §4.4）：**声明驱动**——未声明 / 显式空列表 -> 无事可做（不阻断）；
+            # 声明后逐条在**绑定单位的载体**上执行（复用 carrier 与同一份源码树），
+            # 证据落 latest/checks/<name>.json，独立于层证据（不进 summary.json 的 counts）。
+            local manifest c_name c_unit c_cmd c_carrier check_root rc_seen
+            manifest="$(static_checks_for)" || die "test --layer static：静态检查声明不可解析（见上方报错）"
+            if [ -z "${manifest}" ]; then
+                log "test static：未声明静态检查（static_checks 缺省或为空），无事可做"
+                return 0
+            fi
+            check_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
+            while IFS="$(printf '\t')" read -r c_name c_unit c_cmd; do
+                [ -n "${c_name}" ] || continue
+                if [ -n "${app}" ] && [ "${c_unit}" != "${app}" ]; then continue; fi
+                c_carrier="$(printf '%s\n%s\n' "$(test_units_for unit 2>/dev/null)" "$(test_units_for systest 2>/dev/null)" \
+                    | awk -v u="${c_unit}" '$1 == u {print $2; exit}')"
+                if [ -z "${c_carrier}" ]; then
+                    die "test static：检查 ${c_name} 的 unit=${c_unit} 不在 test_units 声明中（声明面自相矛盾，fail-closed）"
+                fi
+                case "${c_carrier}" in
+                    shared-runner|"") ;;
+                    *) die "test static：carrier=${c_carrier} 的装配未实现（${c_name}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                esac
+                JOB_OUT=""
+                job_run "andops-static-${c_name}-$(date +%s)" static \
+                    "$(compose_machine_env)
+$(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
+                    "$(job_image_for unit "${c_unit}")" "${STATIC_CHECK_SCRIPT}" </dev/null || rc=1
+                evidence_emit_check "${c_name}" "${c_unit}" "${c_cmd}" "${JOB_OUT}" "${check_root}/checks/${c_name}"
+                rc_seen="$(sed -n 's/^check rc=//p' "${JOB_OUT}/checks/${c_name}.rc" 2>/dev/null | head -1)"
+                if [ -z "${rc_seen}" ]; then rc=1; fi
+                log "test static/${c_name}：rc=${rc_seen:-缺失}（unit=${c_unit}），证据已落 latest/checks/${c_name}.json"
+                rm -rf "${JOB_OUT}"
+            done <<< "${manifest}"
+            ;;
+        *) die "test：未知层 ${layer}（unit|systest|e2e|static）" ;;
     esac
     return "${rc}"
 }
