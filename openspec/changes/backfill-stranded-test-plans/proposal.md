@@ -35,6 +35,6 @@
 - `dev-notes/test-plans/add-host-liveness-probe/README.md`（新增，目标机 worktree commit）
 - `deploy/deploy.sh`：`fingerprint()` 管道单剔除 → 三剔除（wire change 实现补漏，收集方与判定方口径对齐）
 - `dev-notes/test-reports/wire-test-plan-gate/consistency-report.md`：追加勘误记账
-- 目标机 `dev-notes/test-reports/`（两分支重取证产出，新口径指纹 `0f40e9e`）
+- 目标机 `dev-notes/test-reports/`（两分支重取证产出，指纹为修复后口径、与门禁判定同源同值）
 - 分支拓扑影响：两分支各多 commit（docs / docs+证据），add-host 分支 fast-forward 至 wire HEAD（含其全部内容）
 - 不影响：API、依赖、规范文本、skill 行为、门禁判定语义

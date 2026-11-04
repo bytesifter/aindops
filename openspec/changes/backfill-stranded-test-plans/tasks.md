@@ -7,19 +7,19 @@
 
 ## 2. 指纹口径分裂修复（wire-test-plan-gate change 实现补漏）
 
-- [x] 2.1 `deploy/deploy.sh` 的 `fingerprint()` 管道同步门禁三剔除（`test-reports/` / `test-plans/` / `governance/`），修正注释使「字节级对齐门禁 code_fingerprint」恢复为真；验证：管道输出 == `merge_check.code_fingerprint(宿主 HEAD)` == `0f40e9e`
+- [x] 2.1 `deploy/deploy.sh` 的 `fingerprint()` 管道同步门禁三剔除（`test-reports/` / `test-plans/` / `governance/`），修正注释使「字节级对齐门禁 code_fingerprint」恢复为真；验证：管道输出 == `merge_check.code_fingerprint(宿主 HEAD)`（字节级一致已实测；注：deploy.sh 修复属被测面，其入库使树指纹演进——预期值不作字面记录，以工件定型后的实测为准，openspec/ 不在剔除面、工件变更即变更指纹）
 - [x] 2.2 `dev-notes/test-reports/wire-test-plan-gate/consistency-report.md` 追加勘误记账：`16e4d30` 为单剔除旧口径值，「新算法于目标机收集方生效」系误报更正（当时仅证明收集方内部四份自洽）；随修复轮 commit 入库
 - [ ] 2.3 修复 + 勘误 + 本 change 工件更新（proposal 范围、design 决策 7、tasks 重排）commit + push wire 分支
 
 ## 3. wire 分支重取证（目标机 worktree `~/.andops/worktrees/andops/feature/wire-test-plan-gate`）
 
-- [ ] 3.1 pull wire 分支 → 入口重跑四层（`test --layer unit/andops`、`unit/cli`、`systest`、`e2e`）→ 验证：`latest/` 四份 summary 全 `pass` 且 `code_fingerprint` == `0f40e9e`（与 G3 判定同口径，修复后收集方输出）→ 证据 commit + push
+- [ ] 3.1 pull wire 分支 → 入口重跑四层（`test --layer unit/andops`、`unit/cli`、`systest`、`e2e`）→ 验证：`latest/` 四份 summary 全 `pass` 且 `code_fingerprint` == `merge_check.code_fingerprint(分支 HEAD 树)`（相对断言，与 G3 判定同口径；实测值记于执行留痕）→ 证据 commit + push
 
 ## 4. add-host-liveness-probe 补计划 + 重取证（目标机 worktree `~/.andops/worktrees/andops/feature/add-host-liveness-probe`）
 
 - [ ] 4.1 `git merge feature/wire-test-plan-gate`（祖先链 fast-forward：add-host 是 wire 的祖先，天然获得修复管道、主干同步与 wire 全部内容；若产生非 fast-forward 或冲突即停交人）
 - [ ] 4.2 新建 `dev-notes/test-plans/add-host-liveness-probe/README.md`，同构五段结构（表态段三层全 `needed`；通过标准以其旧证据 counts 为预期基线；声明重取证原因 = 指纹口径对齐与 merge 拓扑更新），验证：表态段符合 §1.3 fence 格式
-- [ ] 4.3 入口重跑四层取证 → 验证：`latest/` 四份 summary 全 `pass` 且 `code_fingerprint` == `0f40e9e`（与 wire 同树同口径）→ commit（docs + 证据）+ push；用例失败根源若在 liveness 代码自身即停交人
+- [ ] 4.3 入口重跑四层取证 → 验证：`latest/` 四份 summary 全 `pass` 且 `code_fingerprint` == `merge_check.code_fingerprint(分支 HEAD 树)`（fast-forward 后与 wire 同树，相对断言同 3.1）→ commit（docs + 证据）+ push；用例失败根源若在 liveness 代码自身即停交人
 
 ## 5. 过闸自检（跨分支集成检查）
 

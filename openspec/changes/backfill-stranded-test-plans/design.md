@@ -69,7 +69,7 @@ wire-test-plan-gate design 决策 5 已裁定：指纹算法变更走一次性�
 任务 1.2 验证揭出：wire change 只扩了判定方（`worktree_merge_check.py`）剔除面，收集方（`deploy.sh` `fingerprint()` 管道）仍单剔除——既有证据 `16e4d30`（单剔除口径，当时树上 plans 30 + governance 81 文件进了哈希）与 G3 判定值 `0f40e9e`（三剔除）天生不等，**补计划结构性过不了闸**；consistency-report「新算法于目标机收集方生效实证」系误报。修复编排：
 
 - `deploy.sh` 管道同步三剔除（一行 `grep -v` 扩为三条），注释「字节级对齐门禁」恢复为真；修复打进 wire 分支（它是 wire change 的实现缺口，wire 分支尚在待合并态）。
-- wire 分支重取证（原「补计划零重跑」承诺被口径分裂推翻，有修复这个正当理由后重跑约 4 分钟机时），证据字段与 G3 同口径（`0f40e9e`）。
+- wire 分支重取证（原「补计划零重跑」承诺被口径分裂推翻，有修复这个正当理由后重跑约 4 分钟机时），证据字段与 G3 同口径（相对断言：`code_fingerprint` == 门禁对分支 HEAD 的实测树指纹；入口属被测产物，改它使旧证据过期是 §3.2 的正确行为）。
 - add-host 分支 merge 目标由 master 改为 **wire 分支**（祖先链 fast-forward）：master 尚无修复，直接 merge master 拿不到新管道；fast-forward 天然获得修复 + 主干同步，且免去昨晚预期的测试清单冲突（wire 已解过同款）。
 - consistency-report 只追加勘误节，不改写原文（留痕文件已推送，追加记账最诚实）。
 - admit 收口顺序出现拓扑依赖（fast-forward 后两分支同树），交 admit 轮裁定（tasks Workflow follow-up 已如实记录）。
