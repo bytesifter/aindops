@@ -30,17 +30,17 @@
 
 ## 5. 静态检查：andops 自身成为首个消费者
 
-- [ ] 5.1 在 `deploy/project.yaml` 的 `test_units` 之后新增 `static_checks:`，声明一条零配置检查（`name: shell-syntax`、`unit: andops`、`cmd: bash -n scripts/*.sh skills/*/tests/*.test.sh`）。验证：门禁解析通过（`python skills/_shared/worktree_merge_check.py --dir . --change align-language-norm-mechanisms` 不报声明面损坏）。
-- [ ] 5.2 改 `deploy/deploy.sh` 的容器脚本（新增分支，不改写既有 pytest 行）：按声明的 `static_checks` 逐条在 `/work` 下以 `bash -c` 执行，结果写 `/out/checks/<name>.json`（`{name, unit, cmd, rc, ts}`），全部执行完仍以 0 退出（判定归收集方）。验证：Job 跑完后 `/out/checks/shell-syntax.json` 存在且 `rc` 为 0；原 `junit.xml` 与 `rc.txt` 产出不变。
-- [ ] 5.3 打通证据落点：收集方把 `/out/checks/*.json` 落到 `dev-notes/test-reports/<feature>/latest/checks/<name>.json` 并补 `fingerprint`（与层证据同一 `code_fingerprint`）。验证：证据目录存在 `latest/checks/shell-syntax.json`，其 `fingerprint` 与当前代码树指纹一致。
-- [ ] 5.4 重跑 andops 自身三层证据并确认门禁放行。验证：`python skills/_shared/worktree_merge_check.py --dir . --change align-language-norm-mechanisms` 输出 `allowed: true`、`per_check.shell-syntax = pass`。
+- [x] 5.1 在 `deploy/project.yaml` 的 `test_units` 之后新增 `static_checks:`，声明一条零配置检查（`name: shell-syntax`、`unit: andops`、`cmd: bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh`；原拟的 `scripts/*.sh` 在本仓不存在，改为覆盖本仓实际存在的 18 个 shell 脚本——`scripts/` 目录缺失会让 glob 不命中、`bash -n` 收到字面量而失败）。验证：门禁解析通过（`python skills/_shared/worktree_merge_check.py --dir . --change align-language-norm-mechanisms` 不报声明面损坏）。
+- [x] 5.2 改 `deploy/deploy.sh` 的容器脚本（新增分支，不改写既有 pytest 行）：按声明的 `static_checks` 逐条在 `/work` 下以 `bash -c` 执行，结果写 `/out/checks/<name>.json`（`{name, unit, cmd, rc, ts}`），全部执行完仍以 0 退出（判定归收集方）。验证：Job 跑完后 `/out/checks/shell-syntax.json` 存在且 `rc` 为 0；原 `junit.xml` 与 `rc.txt` 产出不变。
+- [x] 5.3 打通证据落点：收集方把 `/out/checks/*.json` 落到 `dev-notes/test-reports/<feature>/latest/checks/<name>.json` 并补 `fingerprint`（与层证据同一 `code_fingerprint`）。验证：证据目录存在 `latest/checks/shell-syntax.json`，其 `fingerprint` 与当前代码树指纹一致。
+- [x] 5.4 重跑 andops 自身三层证据并确认门禁放行。验证：`python skills/_shared/worktree_merge_check.py --dir . --change align-language-norm-mechanisms` 输出 `allowed: true`、`per_check.shell-syntax = pass`。
 
 ## 6. 集成验证
 
-- [ ] 6.1 体系守卫全绿。验证：`python skills/_shared/tests/check_norms.py .` errors=0、`python skills/_shared/tests/check_skill_contracts.py` 退出码 0、`python -m pytest skills/_shared/tests -q` 全绿。
-- [ ] 6.2 反向验证 D2（声明驱动而非缺失驱动）。验证：临时移除 `static_checks` 段后跑门禁，`allowed` 仍为 true 且 `notes` 含「未声明静态检查」；恢复后 `per_check` 重新出现。
-- [ ] 6.3 规范自洽抽查：`norms/AGENTS-test.md` §二 / §4.4 / §五 三处对「单位 × 层」「静态检查不是测试层」表述一致，无相互矛盾的目录句或证据口径。验证：`python skills/_shared/tests/check_norms.py .` errors=0 且 warnings 不增加；`grep -n "tests/unit/" norms/*.md` 仅剩合规示例。
-- [ ] 6.4 变更校验。验证：`openspec validate align-language-norm-mechanisms --strict` 通过。
+- [x] 6.1 体系守卫全绿。验证：`python skills/_shared/tests/check_norms.py .` errors=0、`python skills/_shared/tests/check_skill_contracts.py` 退出码 0、`python -m pytest skills/_shared/tests -q` 全绿。
+- [x] 6.2 反向验证 D2（声明驱动而非缺失驱动）。验证：临时移除 `static_checks` 段后跑门禁，`allowed` 仍为 true 且 `notes` 含「未声明静态检查」；恢复后 `per_check` 重新出现。
+- [x] 6.3 规范自洽抽查：`norms/AGENTS-test.md` §二 / §4.4 / §五 三处对「单位 × 层」「静态检查不是测试层」表述一致，无相互矛盾的目录句或证据口径。验证：`python skills/_shared/tests/check_norms.py .` errors=0 且 warnings 不增加；`grep -n "tests/unit/" norms/*.md` 仅剩合规示例。
+- [x] 6.4 变更校验。验证：`openspec validate align-language-norm-mechanisms --strict` 通过。
 
 ## Workflow follow-up
 
