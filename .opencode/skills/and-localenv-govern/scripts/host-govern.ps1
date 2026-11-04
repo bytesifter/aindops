@@ -21,6 +21,9 @@ param(
     [int]$SubtreeCap,
     [int]$FileCap,
     [int]$SubtreeSeconds,
+    [string[]]$ProbeRoots,
+    [int]$ProbeDepth,
+    [int]$ProbeBudgetSeconds,
     [string]$DataRoot,
     [string]$AppDatabase,
     [int]$AppActiveWindowDays,
@@ -37,6 +40,7 @@ $here = Split-Path -Parent $PSCommandPath
 . (Join-Path $here 'lib/config.ps1')
 . (Join-Path $here 'lib/platform.ps1')
 . (Join-Path $here 'lib/json.ps1')
+. (Join-Path $here 'lib/probe.ps1')
 . (Join-Path $here 'lib/scan.ps1')
 . (Join-Path $here 'lib/app.ps1')
 . (Join-Path $here 'lib/clean.ps1')
@@ -58,6 +62,9 @@ if ($PSBoundParameters.ContainsKey('MaxSuggestions')) { $explicit.MaxSuggestions
 if ($PSBoundParameters.ContainsKey('SubtreeCap')) { $explicit.SubtreeCap = $SubtreeCap }
 if ($PSBoundParameters.ContainsKey('FileCap')) { $explicit.FileCap = $FileCap }
 if ($PSBoundParameters.ContainsKey('SubtreeSeconds')) { $explicit.SubtreeSeconds = $SubtreeSeconds }
+if ($PSBoundParameters.ContainsKey('ProbeRoots')) { $explicit.ProbeRoots = @($ProbeRoots) }
+if ($PSBoundParameters.ContainsKey('ProbeDepth')) { $explicit.ProbeDepth = $ProbeDepth }
+if ($PSBoundParameters.ContainsKey('ProbeBudgetSeconds')) { $explicit.ProbeBudgetSeconds = $ProbeBudgetSeconds }
 if ($PSBoundParameters.ContainsKey('DataRoot')) { $explicit.DataRoot = $DataRoot }
 if ($PSBoundParameters.ContainsKey('AppDatabase')) { $explicit.AppDatabase = $AppDatabase }
 if ($PSBoundParameters.ContainsKey('AppActiveWindowDays')) { $explicit.AppActiveWindowDays = $AppActiveWindowDays }
@@ -186,6 +193,8 @@ $result = [ordered]@{
         candidates = @($scan.candidates)
         skipped    = @($scan.skipped)
         unknown    = @($scan.unknown)
+        orphans    = @($scan.orphans)
+        probe      = $scan.probe
         totals     = $scan.totals
     }
 }
@@ -209,6 +218,7 @@ if (-not $Quiet) {
         candidates   = @($scan.candidates).Count
         skipped      = @($scan.skipped).Count
         unknown      = @($scan.unknown).Count
+        probe_orphans = $scan.totals.probe_orphans
         deleted      = $(if ($action -eq 'clean') { $runSection.totals.deleted } else { 0 })
         migrated     = $(if ($action -eq 'migrate') { $runSection.totals.migrated } else { 0 })
         reclaimed    = $(if ($action -eq 'clean') { $runSection.totals.reclaimed_bytes } else { 0 })

@@ -6,6 +6,11 @@
 # @type:      impl
 # ================================================================
 
+# 探针段依赖 probe.ps1 的采集 / 判定 / 路由函数：条件点源，避免重复加载。
+if (-not (Get-Command Get-HostCleanProbeRouteNames -ErrorAction SilentlyContinue)) {
+    . (Join-Path $PSScriptRoot 'probe.ps1')
+}
+
 function Resolve-HostCleanVisitKey {
     param([string]$Path)
 
@@ -180,6 +185,19 @@ function Get-HostCleanEntryCapReason {
     return '文件数上限（' + $CapName + '=' + $Cap + '）'
 }
 
+# 孤儿体积结算：robocopy /L 列表模式只遍历不复制，实测比 Get-ChildItem -Recurse
+# 快 3.3-10.1x（.vscode 级 1,779 ms → 176 ms）。源与目标同一路径时 /L 零复制，
+# Bytes 摘要行给出全子树字节总量。解析失败抛错，由调用方记「结算失败」不中止整轮。
+function Get-HostCleanOrphanBytes {
+    param([string]$Path)
+
+    $out = @(& robocopy.exe $Path $Path /L /S /BYTES /NFL /NDL /NJH /NP /R:0 /W:0 2>&1)
+    foreach ($line in $out) {
+        if ("$line" -match '^\s*Bytes\s*:\s+(\d+)') { return [long]$Matches[1] }
+    }
+    throw 'robocopy 输出无 Bytes 摘要行'
+}
+
 function Test-HostCleanScanExcluded {
     param([string]$Key, [string[]]$Excludes = @())
 
@@ -228,7 +246,8 @@ function Invoke-HostCleanScan {
         [string]$Platform = 'windows',
         $Entries = @(),
         [hashtable]$Config = @{},
-        [datetime]$Now = (Get-Date)
+        [datetime]$Now = (Get-Date),
+        [hashtable]$ProbeCollectors = @{}
     )
 
     $scan = [pscustomobject]@{
@@ -238,6 +257,8 @@ function Invoke-HostCleanScan {
         candidates = @()
         skipped    = @()
         unknown    = @()
+        orphans    = @()
+        probe      = $null
         totals     = [ordered]@{}
     }
 
@@ -257,6 +278,9 @@ function Invoke-HostCleanScan {
     $skipped = New-Object System.Collections.ArrayList
     $declared = New-Object System.Collections.ArrayList
     $declaredItems = New-Object System.Collections.ArrayList
+    $orphans = New-Object System.Collections.ArrayList
+    $probeSummary = $null
+    $probeOrphanCount = 0
     $inScopeBytes = [long]0
 
     # 先算声明目标全集，再逐条目算排除集：父条目剔除更精确的子条目子树
@@ -501,10 +525,167 @@ function Invoke-HostCleanScan {
         }
     }
 
+    # ---- 存活探针（观测通道）----
+    # 只产出 orphans（全量三态）与 probe 摘要，[禁止] 写入 candidates / skipped / unknown。
+    # 扫描面由显式声明驱动（四容器默认值在 config.ps1 的声明面，scan 层不重复兜底）：
+    # 未声明 ProbeRoots 时不展开探针面、不采集信号，只产出零值摘要。
+    # 判定是 O(目录)，体积是 O(文件)：体积只对 orphan 结算，受全局预算约束。
+    $probeRoots = @(Get-HostCleanScanNumber -Config $Config -Key 'ProbeRoots' -Fallback @())
+    $probeDepth = [int](Get-HostCleanScanNumber -Config $Config -Key 'ProbeDepth' -Fallback 1)
+    $probeBudget = [int](Get-HostCleanScanNumber -Config $Config -Key 'ProbeBudgetSeconds' -Fallback 20)
+    if ($probeDepth -lt 1) { $probeDepth = 1 }
+
+    $probeWatch = [Diagnostics.Stopwatch]::StartNew()
+
+    # 机器声明（extra_paths）与 catalog target 同为「已声明」：标注只影响报告呈现，不影响判定。
+    $declaredForProbe = @($declared.ToArray())
+    foreach ($extra in @(Get-HostCleanScanNumber -Config $Config -Key 'ExtraPaths' -Fallback @())) {
+        if ([string]::IsNullOrWhiteSpace([string]$extra)) { continue }
+        $expandedExtra = Expand-HostCleanPath -Path ([string]$extra)
+        if (-not [string]::IsNullOrWhiteSpace($expandedExtra)) {
+            $declaredForProbe += $expandedExtra.TrimEnd('\', '/').ToLowerInvariant()
+        }
+    }
+
+    # 阶段 A：目录级枚举（只 -Directory）。单容器顶层枚举数受 SubtreeCap 约束，
+    # 超限目录不判定、保留为 undetermined——与 unknown 的「超限即丢弃」语义相反。
+    $probeDirs = New-Object System.Collections.ArrayList
+    $visitedRoots = New-Object System.Collections.ArrayList
+    foreach ($rootPath in $probeRoots) {
+        if ([string]::IsNullOrWhiteSpace([string]$rootPath)) { continue }
+        $expandedRoot = Expand-HostCleanPath -Path ([string]$rootPath)
+        if ([string]::IsNullOrWhiteSpace($expandedRoot) -or $expandedRoot -eq '-') { continue }
+        if (-not (Test-Path -LiteralPath $expandedRoot -PathType Container)) { continue }
+        [void]$visitedRoots.Add($expandedRoot)
+
+        $topDirs = @(Get-ChildItem -LiteralPath $expandedRoot -Force -Directory -ErrorAction SilentlyContinue)
+        for ($ti = 0; $ti -lt $topDirs.Count; $ti++) {
+            $overCap = ($ti -ge $cap)
+            [void]$probeDirs.Add([pscustomobject]@{ dir = $topDirs[$ti]; depth = 1; over_cap = $overCap })
+            if ($probeDepth -ge 2) {
+                $subDirs = @(Get-ChildItem -LiteralPath $topDirs[$ti].FullName -Force -Directory -ErrorAction SilentlyContinue)
+                for ($si = 0; $si -lt $subDirs.Count; $si++) {
+                    [void]$probeDirs.Add([pscustomobject]@{ dir = $subDirs[$si]; depth = 2; over_cap = ($si -ge $cap) })
+                }
+            }
+        }
+    }
+
+    # 阶段 B：三态判定 + 声明状态标注 + 孤儿体积懒加载结算（有根才采集信号）
+    $probeScanned = 0
+    $probeAlive = 0
+    $probeOrphanCount = 0
+    $probeUndetermined = 0
+    $budgetExhausted = $false
+    $settleWatch = $null
+    $probeFailedRoutes = @()
+
+    if ($visitedRoots.Count -gt 0) {
+        $signals = Get-HostCleanLivenessSignals -Collectors $ProbeCollectors
+
+        foreach ($pd in $probeDirs) {
+            $probeScanned++
+            $probePath = [string]$pd.dir.FullName
+            $verdict = 'undetermined'
+            $reason = ''
+            $hitRoutes = @()
+            $failedRoutes = @()
+            $markers = @()
+
+            if ([bool]$pd.over_cap) {
+                $reason = '容器枚举超上限（subtree_cap=' + $cap + '），未判定'
+            } else {
+                $v = Get-HostCleanLivenessVerdict -Path $probePath -Signals $signals
+                $verdict = [string]$v.verdict
+                $reason = [string]$v.reason
+                $hitRoutes = @($v.hit_routes)
+                $failedRoutes = @($v.failed_routes)
+                $markers = @($v.markers)
+            }
+
+            $isDeclared = $false
+            foreach ($d in $declaredForProbe) {
+                if (Test-HostCleanScanUnderPath -Target $probePath -Parent $d) { $isDeclared = $true; break }
+                if (Test-HostCleanScanUnderPath -Target $d -Parent $probePath) { $isDeclared = $true; break }
+            }
+
+            # 体积懒加载：只对 orphan 结算；预算秒表在第一次结算时启动；
+            # 预算为 0 表示本轮不给结算额度：全部记未结算且标记预算耗尽。
+            $bytes = $null
+            $settled = $false
+            $bytesReason = ''
+            if ($verdict -eq 'orphan') {
+                if ($probeBudget -le 0) {
+                    $budgetExhausted = $true
+                    $bytesReason = '未在预算内结算（预算为 0）'
+                } else {
+                    if ($null -eq $settleWatch) { $settleWatch = [Diagnostics.Stopwatch]::StartNew() }
+                    if ($settleWatch.Elapsed.TotalSeconds -ge $probeBudget) {
+                        $budgetExhausted = $true
+                        $bytesReason = '未在预算内结算'
+                    } else {
+                        try {
+                            $bytes = Get-HostCleanOrphanBytes -Path $probePath
+                            $settled = $true
+                        } catch {
+                            $bytesReason = '体积结算失败（' + [string]$_.Exception.Message + '）'
+                        }
+                    }
+                }
+            }
+
+            switch ($verdict) {
+                'alive' { $probeAlive++ }
+                'orphan' { $probeOrphanCount++ }
+                default { $probeUndetermined++ }
+            }
+
+            [void]$orphans.Add([pscustomobject]@{
+                    root          = [string]$pd.dir.Parent.FullName
+                    depth         = [int]$pd.depth
+                    path          = $probePath
+                    verdict       = $verdict
+                    hit_routes    = @($hitRoutes)
+                    failed_routes = @($failedRoutes)
+                    markers       = @($markers)
+                    reason        = $reason
+                    declared      = [bool]$isDeclared
+                    bytes         = $bytes
+                    bytes_settled = [bool]$settled
+                    bytes_reason  = $bytesReason
+                })
+        }
+
+        foreach ($route in (Get-HostCleanProbeRouteNames)) {
+            $s = $signals[$route]
+            if ($null -ne $s -and -not $s.ok) { $probeFailedRoutes += $route }
+        }
+    }
+
+    $probeWatch.Stop()
+    $probeRouteNames = Get-HostCleanProbeRouteNames
+    $probeSummary = [ordered]@{
+        routes_total     = $probeRouteNames.Count
+        routes_ok        = ($probeRouteNames.Count - $probeFailedRoutes.Count)
+        routes_failed    = $probeFailedRoutes.Count
+        failed_routes    = @($probeFailedRoutes)
+        roots            = @($visitedRoots.ToArray())
+        depth            = $probeDepth
+        budget_seconds   = $probeBudget
+        budget_exhausted = $budgetExhausted
+        scanned          = $probeScanned
+        alive            = $probeAlive
+        orphan           = $probeOrphanCount
+        undetermined     = $probeUndetermined
+        elapsed_ms       = $probeWatch.ElapsedMilliseconds
+    }
+
     $scan.inventory = $inventory.ToArray()
     $scan.candidates = $candidates.ToArray()
     $scan.skipped = $skipped.ToArray()
     $scan.unknown = $unknown.ToArray()
+    $scan.orphans = $orphans.ToArray()
+    $scan.probe = $probeSummary
     $scan.totals = [ordered]@{
         declared_targets = $declared.Count
         inventory_items  = $inventory.Count
@@ -512,6 +693,7 @@ function Invoke-HostCleanScan {
         candidates       = $candidates.Count
         skipped          = $skipped.Count
         unknown          = $unknown.Count
+        probe_orphans    = $probeOrphanCount
     }
     return $scan
 }

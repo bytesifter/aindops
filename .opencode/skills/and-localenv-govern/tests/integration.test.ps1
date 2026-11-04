@@ -305,4 +305,62 @@ $denyAct2 = @(@($gateResult2.migrate.actions) | Where-Object { [string]$_.source
 if ($denyAct2.Count -eq 1) { Assert-Equal 'skipped' ([string]$denyAct2[0].status) 'I10.19 开启高风险档不放宽 deny-list 地板' }
 Assert-True (Test-Path -LiteralPath (Join-Path $denyDir 'payload.bin')) 'I10.20 deny-list 地板仍未搬移'
 
+Write-Host 'I11 存活探针端到端（report-only）'
+
+$probeRoot = Join-Path $root 'probe-e2e'
+$probeOrphanDir = Join-Path $probeRoot 'q7x-fixture-orphan-dir'
+[void](New-TestFile (Join-Path $probeOrphanDir 'skills\.arkcli-managed-skills.json') '{}' $recent)
+[void](New-TestFile (Join-Path $probeOrphanDir 'payload.bin') ('p' * 512) $recent)
+$probeCatalog = Join-Path $root 'probe-empty.tsv'
+[IO.File]::WriteAllText($probeCatalog, "domain`ttarget`tmechanism`tparam`trisk`tscope`televated`tnote`n", $utf8NoBom)
+$probeData = Join-Path $root 'host-probe'
+$probeHostDir = Join-Path $probeData $env:COMPUTERNAME
+$probeArgs = @('-Profile', 'report-only', '-CatalogPath', $probeCatalog, '-DataRoot', $probeData, '-ProbeRoots', $probeRoot, '-Now', $now.ToString('o'))
+
+$probeRun = Invoke-Entry -ExtraArgs $probeArgs
+Assert-Equal 0 $probeRun.code 'I11.1 探针轮退出码 0'
+Assert-FileExists (Join-Path $probeHostDir 'result.json') 'I11.2 result.json 落盘（产物一）'
+Assert-True (@(Get-ChildItem -LiteralPath $probeHostDir -Filter '*.md' -ErrorAction SilentlyContinue).Count -ge 1) 'I11.3 Markdown 报告落盘（产物二）'
+Assert-FileExists (Join-Path $probeHostDir 'ledger.jsonl') 'I11.4 ledger.jsonl 落盘（产物三）'
+Assert-FileExists (Join-Path $probeHostDir 'suggestions.json') 'I11.5 suggestions.json 落盘（产物四）'
+
+$probeParsed = $null
+try { $probeParsed = Get-Content -LiteralPath (Join-Path $probeHostDir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+Assert-True ($null -ne $probeParsed -and $null -ne $probeParsed.scan.orphans -and $null -ne $probeParsed.scan.probe) 'I11.6 result.json 含 orphans 与 probe 两字段'
+$probeOrphanEntry = @($probeParsed.scan.orphans | Where-Object { [string]$_.path -eq $probeOrphanDir })
+Assert-Equal 1 $probeOrphanEntry.Count 'I11.7 探针孤儿条目在位'
+if ($probeOrphanEntry.Count -eq 1) {
+    Assert-Equal 'orphan' ([string]$probeOrphanEntry[0].verdict) 'I11.8 真实八路下 marker 目录判 orphan'
+    Assert-True (@($probeOrphanEntry[0].markers) -match 'arkcli').Count -ge 1 'I11.9 孤儿条目附 marker 出处'
+}
+Assert-Equal 0 @($probeParsed.clean.actions).Count 'I11.10 report-only 清理动作列表为空'
+Assert-Equal 0 @($probeParsed.clean.actions | Where-Object { [string]$_.target -eq $probeOrphanDir }).Count 'I11.11 孤儿目录不在任何动作里'
+Assert-Equal 0 @($probeParsed.scan.candidates | Where-Object { [string]$_.target -eq $probeOrphanDir }).Count 'I11.12 孤儿目录不进清理候选'
+$probeSugDoc = $null
+try { $probeSugDoc = Get-Content -LiteralPath (Join-Path $probeHostDir 'suggestions.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+Assert-Equal 1 @($probeSugDoc.items | Where-Object { $_.kind -eq 'orphan-app' }).Count 'I11.13 建议箱出现 orphan-app 且动作仍为空（建议箱不参与执行）'
+$probeMd = @(Get-ChildItem -LiteralPath $probeHostDir -Filter '*.md' | Sort-Object LastWriteTime)[-1].FullName
+$probeMdText = Get-Content -LiteralPath $probeMd -Raw -Encoding UTF8
+Assert-Match $probeMdText '## 孤儿候选（只观测，不删除）' 'I11.14 报告含孤儿候选节'
+Assert-Match $probeMdText ([regex]::Escape($probeOrphanDir)) 'I11.15 孤儿候选节列出孤儿路径'
+
+Write-Host 'I12 探针耗时回归'
+
+$probeElapsed1 = [long]$probeParsed.scan.probe.elapsed_ms
+Assert-True ($probeElapsed1 -le 3000) ('I12.1 探针整轮 ≤ 3 秒（实测 ' + $probeElapsed1 + ' ms）')
+
+$bigDir = Join-Path $probeRoot 'q7x-big-files-dir'
+[void](New-Item -ItemType Directory -Path $bigDir -Force)
+for ($i = 0; $i -lt 5000; $i++) { [IO.File]::WriteAllText((Join-Path $bigDir ("f$i.bin")), 'x') }
+
+$probeData2 = Join-Path $root 'host-probe2'
+$probeRun2 = Invoke-Entry -ExtraArgs (@('-Profile', 'report-only', '-CatalogPath', $probeCatalog, '-DataRoot', $probeData2, '-ProbeRoots', $probeRoot, '-Now', $now.ToString('o')))
+Assert-Equal 0 $probeRun2.code 'I12.2 加大文件量后退出码 0'
+$probeParsed2 = Get-Content -LiteralPath (Join-Path (Join-Path $probeData2 $env:COMPUTERNAME) 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$probeElapsed2 = [long]$probeParsed2.scan.probe.elapsed_ms
+Assert-True ($probeElapsed2 -le 3000) ('I12.3 文件量增长后仍 ≤ 3 秒（实测 ' + $probeElapsed2 + ' ms）')
+$growthPct = 0
+if ($probeElapsed1 -gt 0) { $growthPct = [math]::Abs($probeElapsed2 - $probeElapsed1) / $probeElapsed1 }
+Assert-True ($growthPct -lt 0.5) ('I12.4 耗时不随文件数增长（' + $probeElapsed1 + ' → ' + $probeElapsed2 + ' ms，差 ' + [math]::Round($growthPct * 100, 1) + '%）')
+
 Complete-Tests -Suite 'integration'
