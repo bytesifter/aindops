@@ -30,6 +30,10 @@
   - change 任务未完成 -> 只报数、不阻断（人判）
   - 判定输出不含 tier；含 evidence_source（采信来源）/ plan_source
   - 代码指纹：改代码即变，只改证据目录不变
+  - 静态检查（AGENTS-test.md §4.4）：声明 + 证据 rc=0 -> per_check=pass；
+    声明后证据缺失 -> not_executed 阻断；rc≠0 -> fail 阻断；指纹不符 -> stale 阻断；
+    声明键缺失 -> 只进 notes 不阻断；`[]` = 显式无检查；
+    畸形声明（未知键 / 缺字段 / 折叠 / 流式 / 重名 / unit 引用不存在的单位）fail-closed
 """
 
 import ast
@@ -462,7 +466,11 @@ def test_broken_declaration_visible_when_waivers_skip_accounting(tmp_path):
 
 
 def test_broken_declaration_notes_empty_when_layer_activated(tmp_path):
-    """激活层路径：tu_err 进 reasons 阻断，notes 保持空（非阻断通道不被滥用）。"""
+    """激活层路径：tu_err 进 reasons 阻断，不重复进 notes（非阻断通道不被滥用）。
+
+    只断言「声明面损坏不进 notes」这一条：notes 通道允许承载其他非阻断事实
+    （如未声明 static_checks），本用例不据此判空。
+    """
     _write(tmp_path, "deploy/project.yaml",
            "test_units:\n  - name: >\n    layers:\n      - unit\n    carrier: local\n")
     _write(tmp_path, PLAN, _plan(("unit", "needed")))
@@ -470,7 +478,7 @@ def test_broken_declaration_notes_empty_when_layer_activated(tmp_path):
     r = _judge(tmp_path)
     assert r["allowed"] is False
     assert any("声明不可解析" in reason for reason in r["reasons"])
-    assert r["notes"] == []
+    assert not any("声明不可解析" in note for note in r["notes"])
 
 
 def test_code_fingerprint_ignores_evidence_dir(tmp_path):
@@ -814,3 +822,154 @@ def test_tier_machinery_absent(tmp_path):
     proc = subprocess.run([sys.executable, str(engine), "--help"], capture_output=True)
     assert proc.returncode == 0
     assert b"--base" not in proc.stdout + proc.stderr, "--help 仍暴露 --base 参数"
+
+
+# ---------------- 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1） ----------------
+
+def _static(*specs):
+    """拼 `static_checks` 段（受限形状；specs = [(name, cmd, unit)]）。"""
+    lines = ["static_checks:"]
+    for name, cmd, unit in specs:
+        lines.append(f"  - name: {name}")
+        lines.append(f"    cmd: {cmd}")
+        lines.append(f"    unit: {unit}")
+    return "\n".join(lines) + "\n"
+
+
+def _declare_checks(root, *specs):
+    """写声明面：test_units（svc-a unit / local）+ static_checks。"""
+    body = _units(("svc-a", ["unit"])) + _static(*specs)
+    _write(root, "deploy/project.yaml", body)
+
+
+def _check_evidence(root, name, rc=0, fp=FP, unit="svc-a", feature="feature-x"):
+    """在 dev-notes/test-reports/<feature>/latest/checks/<name>.json 写一份检查证据。"""
+    payload = {
+        "name": name,
+        "unit": unit,
+        "cmd": "bash -n a.sh",
+        "rc": rc,
+        "code_fingerprint": fp,
+        "ts": "2026-11-04T00:00:00Z",
+    }
+    p = _write(root, f"dev-notes/test-reports/{feature}/latest/checks/{name}.json",
+               json.dumps(payload, ensure_ascii=False))
+    return p
+
+
+_EXEMPT_PLAN = (("unit", "not_needed", "仅改文档"), ("systest", "not_needed", "无环境行为改动"),
+                ("e2e", "not_needed", "无用户场景改动"))
+
+
+def test_static_check_pass_allows(tmp_path):
+    """① 合法声明 + 证据 rc=0 且指纹一致 -> per_check[name]=pass，allowed 不变。"""
+    _declare_checks(tmp_path, ("shell-syntax", "bash -n a.sh", "svc-a"))
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    _check_evidence(tmp_path, "shell-syntax")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["reasons"] == []
+    assert r["per_check"] == {"shell-syntax": "pass"}
+
+
+def test_static_check_missing_evidence_blocks(tmp_path):
+    """② 声明了但无证据 -> not_executed 且阻断（承诺未兑现）。"""
+    _declare_checks(tmp_path, ("shell-syntax", "bash -n a.sh", "svc-a"))
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_check"] == {"shell-syntax": "not_executed"}
+    assert any("shell-syntax" in reason and "未执行" in reason for reason in r["reasons"])
+
+
+def test_static_check_rc_nonzero_blocks(tmp_path):
+    """③ 证据 rc≠0 -> fail 且阻断（检查未通过）。"""
+    _declare_checks(tmp_path, ("shell-syntax", "bash -n a.sh", "svc-a"))
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    _check_evidence(tmp_path, "shell-syntax", rc=2)
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_check"] == {"shell-syntax": "fail"}
+    assert any("shell-syntax" in reason and "rc=2" in reason for reason in r["reasons"])
+
+
+def test_static_check_stale_fingerprint_blocks(tmp_path):
+    """证据指纹与当前代码不符 -> stale 且阻断（重跑即愈）。"""
+    _declare_checks(tmp_path, ("shell-syntax", "bash -n a.sh", "svc-a"))
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    _check_evidence(tmp_path, "shell-syntax", fp="fp-old")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_check"] == {"shell-syntax": "stale"}
+    assert any("指纹" in reason for reason in r["reasons"])
+
+
+def test_static_checks_undeclared_notes_only(tmp_path):
+    """④ 声明键缺失 -> 只进 notes，allowed 仍为 true（声明驱动而非缺失驱动）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["per_check"] == {}
+    assert any("未声明静态检查" in note for note in r["notes"])
+
+
+def test_static_checks_explicit_empty_allows_without_note(tmp_path):
+    """`static_checks: []` = 显式声明无检查 -> 放行且不产生「未声明」备注。"""
+    body = _units(("svc-a", ["unit"])) + "static_checks: []\n"
+    _write(tmp_path, "deploy/project.yaml", body)
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["per_check"] == {}
+    assert r["notes"] == []
+    checks, err = worktree_merge_check.static_checks_of(tmp_path)
+    assert (checks, err) == ([], None)
+
+
+def test_parser_static_checks_valid_flat(tmp_path):
+    """受限解析器：合法平铺 + `#` 注释 -> 解析出检查清单（形状与 test_units 同规则）。"""
+    body = (
+        "static_checks:   # 静态检查\n"
+        "  - name: shell-syntax\n"
+        "    cmd: bash -n scripts/*.sh\n"
+        "    unit: svc-a\n"
+    )
+    _write(tmp_path, "deploy/project.yaml", body)
+    checks, err = worktree_merge_check.static_checks_of(tmp_path)
+    assert err is None
+    assert checks == [{"name": "shell-syntax", "cmd": "bash -n scripts/*.sh", "unit": "svc-a"}]
+
+
+def test_parser_static_checks_absent_returns_none(tmp_path):
+    """未声明 -> (None, None)，由判定层记 notes（不阻断）。"""
+    _write(tmp_path, "deploy/project.yaml", _units(("svc-a", ["unit"])))
+    assert worktree_merge_check.static_checks_of(tmp_path) == (None, None)
+
+
+def test_static_checks_malformed_fail_closed(tmp_path):
+    """⑤ 畸形声明（未知键 / unit 引用不存在的单位 / 折叠标量 / 重名）-> fail-closed 且报行号。"""
+    bodies = [
+        "static_checks:\n  - name: x\n    cmd: bash -n a.sh\n    unit: svc-a\n    rc: 0\n",  # 未知键
+        "static_checks:\n  - name: x\n    cmd: >\n    unit: svc-a\n",                        # 折叠指示符
+        "static_checks: [{name: x, cmd: bash -n a.sh, unit: svc-a}]\n",                      # 整段流式
+        "static_checks:\n  - name: x\n    cmd: bash -n a.sh\n",                              # 缺 unit
+        "static_checks:\n  - name: x\n    unit: svc-a\n",                                    # 缺 cmd
+        "static_checks:\n  - name: x\n    cmd: bash -n a.sh\n    unit: svc-a\n"
+        "  - name: x\n    cmd: bash -n b.sh\n    unit: svc-a\n",                             # 检查名重复
+    ]
+    for body in bodies:
+        root = tmp_path / hex(hash(body) & 0xFFFF)
+        _write(root, "deploy/project.yaml", _units(("svc-a", ["unit"])) + body)
+        checks, err = worktree_merge_check.static_checks_of(root)
+        assert checks is None, body
+        assert err and "行" in err, (body, err)
+
+    # 引用不存在的单位：解析通过但判定层 fail-closed（需 test_units 上下文）
+    root = tmp_path / "ghost"
+    _declare_checks(root, ("shell-syntax", "bash -n a.sh", "ghost"))
+    _write(root, PLAN, _plan(*_EXEMPT_PLAN))
+    r = _judge(root)
+    assert r["allowed"] is False
+    assert r["per_check"] == {}
+    assert any("unit" in reason and "fail-closed" in reason for reason in r["reasons"])

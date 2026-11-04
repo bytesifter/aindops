@@ -87,59 +87,76 @@
 
 ## 三、各语言小节
 
+**版本接线**（六节共用）：语言 / 运行时版本以项目**自身声明文件**为准；未声明时取 `./norms/agents-defaults.yaml` 的 `toolchain.<lang>`——那是**兜底默认**，[禁止] 把默认值当项目事实。各节只列自己的声明文件与键名。
+
+**静态检查**（六节共用）：各节给出的工具与命令为[推荐]（项目按需取用），并经 `deploy/project.yaml` 的 `static_checks` 声明后执行；判定口径与证据形态见 `./norms/AGENTS-test.md` §4.4，[禁止] 另设执行点（如 CI、pre-commit）。
+
 ### 3.1 TypeScript（TS）
 
+- 版本接线：`package.json`（`engines`）/ `bun.lock`；未声明取 `toolchain.typescript` 与 `toolchain.bun`
 - 代码风格 / 命名 / 类型系统遵循 TypeScript 官方规范 + ESLint / Prettier 社区标准（https://www.typescriptlang.org/docs/ · https://eslint.org/）
-- [必须] 工具链统一 Bun（[禁止] npm / pnpm / yarn）；tsconfig [必须]开启 `strict`
+- [必须] **包管理器**统一 Bun（[禁止] npm / pnpm / yarn）；tsconfig [必须]开启 `strict`
+- Bun 在此仅指**包管理器与运行时**；**测试运行器**是独立决策，见 `./norms/AGENTS-test.md` §五
 - [推荐] 使用 `@/` 路径别名映射 `src/`，避免深层相对路径
 - [必须] 依赖安装经 npm 加速镜像源（如 `https://registry.npmmirror.com`），[禁止] 默认直连 `registry.npmjs.org`
 - 注释格式：JSDoc（`/** ... */`，`@param` / `@returns`），原则见 §二
+- 静态检查工具：`eslint`（含 `@typescript-eslint`）+ `prettier`；推荐命令 `bunx eslint . && bunx prettier --check .`
 - 项目结构 / 文件命名默认见 `./norms/agents-defaults.yaml` 的 `layout.typescript`
 
 ### 3.2 Vue（TypeScript）
 
+- 版本接线：同 §3.1（`package.json` / `bun.lock`；未声明取 `toolchain.typescript` 与 `toolchain.bun`）
 - 遵循 Vue 官方 Style Guide（https://vuejs.org/style-guide/）
 - [必须] 功能自治目录组织：页面 / 组件 / composable / store 同居；纯 UI 且跨功能组件放 `shared/`
 - [必须] Composition API + `<script setup lang="ts">`（[禁止] Options API）；状态管理统一 Pinia（[禁止] Vuex）
 - [必须] 组件样式默认 `scoped`；单个 `.vue` 文件超过 300 行[必须]拆分为子组件或 composable
+- 静态检查工具：同 §3.1（另加 `eslint-plugin-vue`）；推荐命令 `bunx eslint . && bunx prettier --check . && vue-tsc --noEmit`
 - 项目结构 / 文件命名默认见 `./norms/agents-defaults.yaml` 的 `layout.typescript-vue`
 
 ### 3.3 Java
 
+- 版本接线：`build.gradle*`（`sourceCompatibility` / toolchain 块）；未声明取 `toolchain.java`
 - 代码风格 / 命名遵循 Google Java Style Guide（https://google.github.io/styleguide/javaguide.html）与 Effective Java
 - [必须] 构建工具统一 Gradle（[禁止] Maven）；`repositories` 优先级：`mavenLocal()` → 阿里云镜像（https://maven.aliyun.com/repository/public）→ `mavenCentral()`
 - DDD：推荐四层包结构 `interfaces → application → domain ← infrastructure`（domain 最内层零外部依赖）；Repository 接口定义在 domain 层、实现在 infrastructure 层
 - 注释格式：Javadoc（`/** ... */`，`@param` / `@return` / `@throws`），原则见 §二
+- 静态检查工具：`spotless`（推荐，内置 `google-java-format`）或裸 `google-java-format`；推荐命令 `./gradlew spotlessCheck`
 - 项目结构 / 文件命名默认见 `./norms/agents-defaults.yaml` 的 `layout.java`
 
 ### 3.4 Java Spring Cloud
 
+- 版本接线：同 §3.3（`build.gradle*`；Spring Boot BOM 定依赖版本）；未声明取 `toolchain.java`
 - 遵循 Spring（https://docs.spring.io/）与 Spring Cloud Alibaba（https://sca.aliyun.com/）官方文档
 - [必须] 配置统一 `@ConfigurationProperties`（[禁止] 散落 `@Value`）；服务间调用用 OpenFeign + `fallback` / `fallbackFactory`（[禁止] 裸 RestTemplate）
 - [必须] Controller 统一返回 `Result<T>`（[禁止] 直接返回实体）；全局唯一 `@RestControllerAdvice`
 - Nacos：Data ID 命名 `{应用名}-{环境}.{格式}`；命名空间按环境划分、Group 按业务域划分
+- 静态检查工具：同 §3.3（`spotless`）；推荐命令 `./gradlew spotlessCheck`
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.java`（`spring_cloud`）
 
 ### 3.5 Python
 
+- 版本接线：`pyproject.toml` 的 `requires-python`；未声明取 `toolchain.python`
 - 代码风格 / 命名遵循 PEP 8（https://peps.python.org/pep-0008/）与 Google Python Style Guide；构建遵循 PEP 517 / 518
 - [必须] 工具链统一 uv（[禁止] pip / `uv pip install`）；采用 src-layout（`src/<package_name>/`，与 `pyproject.toml` 项目名一致）
 - [必须] 禁止 `print()` 代替 `logging`；函数参数与返回值[必须]完整类型注解，mypy [必须]strict
 - 版本号单一真相来源（`importlib.metadata.version`）；敏感字段列表（token / password / secret 等）[必须]在唯一模块定义
 - [必须] 依赖安装经 PyPI 加速镜像源（如 `https://mirrors.aliyun.com/pypi/simple/`），[禁止] 默认直连 `pypi.org`
 - 注释格式：docstring（Google 风格，`Args:` / `Returns:` / `Raises:`），原则见 §二
+- 静态检查工具：`ruff`（lint + format）+ `mypy`；推荐命令 `ruff check . && ruff format --check . && mypy src`
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.python`
 
 ### 3.6 Go
 
+- 版本接线：`go.mod` 的 `go` 指令；未声明取 `toolchain.go`
 - 代码风格遵循 Go 官方（https://go.dev/doc/effective_go）与 Effective Go
 - [必须] 使用 Go 原生工具链 + `golangci-lint` 静态检查；测试约定见 `./norms/AGENTS-test.md` §五（Go 原生 `testing` 包）
+- 静态检查工具：`golangci-lint`（含 `go vet`）；推荐命令 `golangci-lint run ./...`
 - [必须] 布局：`cmd/`（每可执行程序一目录，main 仅放此处）+ `internal/`（私有）+ `pkg/`（公开）；错误用 `%w` 包装保留错误链（[禁止] panic 作常规错误处理）
 - [必须] 模块下载经 `GOPROXY` 加速镜像源（如 `https://goproxy.cn,direct`），[禁止] 默认直连官方 `proxy.golang.org`
 - 注释格式：godoc（`//` 行注释，注释以标识符名开头），原则见 §二
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.go`
 
-**最后更新**：2026-10-11
-**版本**：1.2
+**最后更新**：2026-11-04
+**版本**：1.3
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-language.md（语言政策）、./norms/AGENTS-project.md（开发流程）、./norms/AGENTS-docs.md（文档规范）、./norms/AGENTS-test.md（测试规范）
 **参考规范**：TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
