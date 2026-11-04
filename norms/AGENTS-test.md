@@ -9,7 +9,7 @@
 - **对象**：[必须] 断言程序的**运行时行为**（给定输入与状态 -> 观察输出与副作用）；[禁止] 把**不运行程序即可判定**的静态属性当作断言对象——源码结构（依赖方向、禁用依赖、目录与装配约定）、制品与文档的**正文内容**（团队规范 `AGENTS-*.md`、项目 `spec.md` / `config.yaml` / 项目 `AGENTS.md`）、以及两处声明的**一致性**
 - **判据**：应可追溯到**产品需求**（证「该做什么、做对没有」）；实现细节只用于构造用例，不充当判据来源，来源见 `./norms/AGENTS-docs.md`（需求与验收标准）
 - **范围**：本项目自身 x 本次迭代引入或改动的行为 x 既有行为的回归锁；不伸向团队规范、其他项目或文档一致性
-- **归口**：静态结构约束归**静态分析工具 / 架构检查**（[推荐] 由项目工具链或 CI 承载）；声明与实际的一致性归**外部审计（只读、按需）**与 `§4.2` 归档一致性检查；二者 [禁止] 以测试代码承载
+- **归口**：静态结构约束归**静态分析工具 / 架构检查**（执行点见 §4.4）；声明与实际的一致性归**外部审计（只读、按需）**与 `§4.2` 归档一致性检查；二者 [禁止] 以测试代码承载
 
 ### 1.1 义务：测什么单位、欠几份证据
 
@@ -73,12 +73,19 @@
 
 ## 二、测试目录
 
-测试代码按层分子目录，测试是**持久资产**（不经过临时目录 `temp/`）：
+测试代码按层分子目录，测试是**持久资产**（不经过临时目录 `temp/`）。
 
-结构默认见 `./norms/agents-defaults.yaml` 的 `layout.test`。
+**落点是「被测单位 × 层」，不是「项目 × 层」**：义务的计量单位是被测单位（§1.1），各单位源码树独立，因此不存在「项目级唯一的 `tests/unit/`」——该形态在多单位项目里物理上不成立（不同单位的测试分属不同语言与构建根，共享一个层级目录会把两个构建根混进同一棵树）。
 
-- 测试代码直接写入 `tests/` 对应层级目录，不经过临时目录
-- 测试**证据**另落迭代层 `dev-notes/test-reports/<执行单元>/`（见 §3.2），不写进 `tests/`
+落点按三级优先序判定：
+
+1. **语言机制强制共置**：Go 的 `_test.go` 必须与所在包同目录（编译单位即包，`go test ./...` 依赖此布局，无法写成集中目录）。
+2. **生态默认共置**：TypeScript 的 `*.test.ts` 与源文件同目录（测试运行器默认收集 `**/*.test.ts`）；Python 的 `<package>/tests/`（与 `pytest` 的 rootdir 习惯一致）。
+3. **其余**：单位根下的 `tests/<层>/`，结构默认见 `./norms/agents-defaults.yaml` 的 `layout.test`。
+
+- 目录是**默认值不是强制**：存量项目无需搬迁，仅新增测试遵循本节（测试证据的寻址只依赖代码树指纹，与目录形态无关）
+- 测试代码直接写入上述落点，**不经过临时目录**
+- 测试**证据**另落迭代层 `dev-notes/test-reports/<执行单元>/`（见 §3.2），不写进测试目录
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
 ## 三、测试计划与测试证据
@@ -137,7 +144,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 ### 4.2 质量门禁（AI Quality Gate）
 
-所有变更在 **openspec-apply-change** 阶段，AI 在输出代码前[必须]通过以下质量检查（替代 pre-commit 等本地检查工具，原 pre-commit 中的 ruff、mypy 等改为 CI 兜底）：
+所有变更在 **openspec-apply-change** 阶段，AI 在输出代码前[必须]通过以下质量检查（替代 pre-commit 等本地检查工具；原 pre-commit 中的 ruff、mypy 等属**静态检查**，执行点见 §4.4，不在本节）：
 
 #### 检查项
 
@@ -168,18 +175,34 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 具体步骤由执行方编排；本规范只固定跨项目的顺序不变量。
 
+### 4.4 静态检查（独立于测试层）
+
+**对象边界**：静态检查判定的是**不运行程序即可判定的源码属性**——语法、格式、类型、lint 规则、规范自洽。按 §一 的对象边界，这类属性[禁止]被裹成测试用例充当断言对象：把 lint 结果写进用例的 `counts`，会让「21 个用例通过」既无法区分行为回归与格式问题，也让「测试通过」这句话失去可判读性。
+
+**与测试层的分工**：[必须]各自独立成证据、独立判定。测试回答「程序行为对不对」，静态检查回答「源码形态合不合规」；[禁止]互相顶替——静态检查全绿不构成测试通过，测试全绿也不构成静态检查通过。
+
+**执行载体**：每条检查[必须]绑定一个 `test_units` 中**已声明**的被测单位（`unit` 字段），复用该单位的 `carrier` 与**同一份源码树**。检查[禁止]在门禁宿主机上直接执行：执行机是薄基线（`./norms/AGENTS-deploy.md` §6.2），装语言工具链会破该边界。
+
+**声明面**：项目在 `deploy/project.yaml` 的 `static_checks` 声明（schema 见 `./norms/AGENTS-deploy.md` §10.1），每项 `name` + `cmd` + `unit`。`cmd` 由项目自选，本规范只给推荐工具与命令（见 `./norms/AGENTS-code.md` §三）；[禁止]在本规范固定具体工具。
+
+**产物形态**：`dev-notes/test-reports/<feature>/latest/checks/<name>.json`，字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
+
+**未声明的语义**：`static_checks` 键**缺失** = 未表态，只记一条备注、**不阻断**（声明驱动而非缺失驱动，与 §1.1 的 `test_units` 退化同构）；`static_checks: []` = 显式声明「本项目无静态检查」，放行。一旦声明，证据缺失与 `rc ≠ 0` 均**阻断**合并。
+
 ## 五、语言专项
 
 各语言测试框架约定（从 `./norms/AGENTS-code.md` §三 迁移）：
 
-| 语言 | 测试约定 |
-|------|---------|
-| TypeScript | 测试框架 / 运行器遵循 Bun 原生（`bun test`），遵循 TypeScript 官方 + ESLint / Prettier（https://www.typescriptlang.org/docs/ · https://eslint.org/） |
-| Vue (TS) | 组件测试遵循 Vue 官方 Style Guide（https://vuejs.org/style-guide/），测试文件落 `tests/unit/` |
-| Java | 测试用 JUnit（跟随 Gradle），遵循 Google Java Style Guide（https://google.github.io/styleguide/javaguide.html） |
-| Java Spring Cloud | 集成测试用 Spring Test（跟随 Spring / Spring Cloud Alibaba 官方，https://docs.spring.io/ · https://sca.aliyun.com/），落 `tests/systest/` |
-| Python | 测试用 pytest（跟随 PEP 8 / Google Python Style Guide，https://peps.python.org/pep-0008/），落 `tests/unit/` |
-| Go | [必须] 测试用 Go 原生 `testing` 包（[禁止] 第三方测试框架替代），遵循 Go 官方 + Effective Go（https://go.dev/doc/effective_go） |
+| 语言 | 测试运行器与约定 | 证据适配（junit 从哪来） |
+|------|-----------------|------------------------|
+| TypeScript | 运行器 **vitest**，遵循 TypeScript 官方 + ESLint / Prettier（https://www.typescriptlang.org/docs/ · https://eslint.org/）。以 Bun 作包管理器时[必须]写 `bun run test`——`bun test` 命中 Bun 内置运行器，不是项目配置的 vitest | `native`（`vitest run --reporter=junit --outputFile=<文件>`） |
+| Vue (TS) | 组件测试遵循 Vue 官方 Style Guide（https://vuejs.org/style-guide/），运行器同 TypeScript（vitest + `@vue/test-utils`），测试文件与组件同目录（`*.test.ts`，§二 ②） | `native`（同 TypeScript） |
+| Java | 测试用 JUnit（跟随 Gradle），遵循 Google Java Style Guide（https://google.github.io/styleguide/javaguide.html） | `project-config`（Gradle 须开 `test { reports { junitXml.required = true } }`；默认关闭） |
+| Java Spring Cloud | 集成测试用 Spring Test（跟随 Spring / Spring Cloud Alibaba 官方，https://docs.spring.io/ · https://sca.aliyun.com/），落点按 §二：需独立构建根时为单位根 `tests/systest/` | `project-config`（继承 Java，同一 Gradle 配置） |
+| Python | 测试用 pytest（跟随 PEP 8 / Google Python Style Guide，https://peps.python.org/pep-0008/），落 `<package>/tests/`（§二 ②） | `native`（`pytest --junitxml=<文件>`，核心内置） |
+| Go | [必须] 测试用 Go 原生 `testing` 包（[禁止] 第三方测试框架替代），遵循 Go 官方 + Effective Go（https://go.dev/doc/effective_go）；`_test.go` 必须与所在包同目录（§二 ①，语言机制强制） | `converter:<仓内相对路径>`（`go test -json` 无原生 junit 输出，项目[必须]自备转换器；默认命名 `scripts/gotest-junit.py`，实际路径以项目声明为准） |
+
+**证据适配**这一列回答「junit XML 从哪来」——层证据由 junit 归并成 `summary.json` 的 `counts`，没有 junit 就没有计数。值域三值：`native` = 运行器自带 junit 输出；`converter:<仓内相对路径>` = 需由仓内转换器把运行器原始输出转成 junit；`project-config` = 需项目侧构建配置开启 junit 报告（镜像管不着）。**这一格留空**等于把「证据从哪来」留给落地时现猜——第一个该语言的项目会拿到一份无法归并的证据。
 
 **载体语言**：系统内 / 端到端测试的语言由项目**执行载体声明**（声明面 `test_units` 的 `carrier` 字段，见 `./norms/AGENTS-deploy.md` §10.1）决定（如共享 runner 镜像栈即 `shared-runner`），与被测应用语言解耦；载体即应用自身运行时（如上表 Spring Test 在应用 JVM 内）则自然一致。[禁止] 以「应用是某语言」回填载体选择——测试侧语言不约束应用技术栈，反之亦然；载体选型的决策理由留技术方案文档（细化链见 `./norms/AGENTS-project.md` §6.3），声明面只落结论。
 

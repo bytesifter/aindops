@@ -114,11 +114,16 @@ layout:
     ├── assets/            # 文章配图等静态资源
     └── *.md               # 文章文件（kebab-case 命名）
   test: |
-    # 测试目录分层（权威见 AGENTS-test.md §二）
-    tests/
-    ├── unit/         # 单元测试
-    ├── systest/      # 系统内测试
-    └── e2e/          # 端到端测试
+    # 单位内测试目录（无 ① ② 约束时的默认；权威见 AGENTS-test.md §二）
+    # 落点三级优先序：
+    #   ① 语言机制强制共置（Go 的 _test.go 必须与包同目录）
+    #   ② 生态默认共置（TS *.test.ts 与源同目录；Python <package>/tests/）
+    #   ③ 单位根 tests/<层>/（本树即 ③ 的默认）
+    <单位根>/
+    └── tests/
+        ├── unit/     # 单元测试
+        ├── systest/  # 系统内测试
+        └── e2e/      # 端到端测试
   dev_notes: |
     # 迭代层目录（权威见 AGENTS-docs.md §1.8 四层分层）
     dev-notes/
