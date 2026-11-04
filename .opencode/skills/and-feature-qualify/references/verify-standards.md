@@ -26,6 +26,11 @@
 
 [必须] 将判定与理由留痕（写入验证报告）。[禁止] 未经人判即对未完成 / 不可判定 change 继续验证或推送。
 
+[必须] change 完整性前置门禁通过后，[必须] 读取**测试计划表态段**作为本轮验证层装配判据：查 `dev-notes/test-plans/<change>/README.md`（change 口径同前置门禁的携带 changes 列表）内嵌的 ` ```test-stances ` 机器读表态段（格式唯一权威 `./norms/AGENTS-test.md` §1.3）：
+
+- 表态段存在 → 按**三态**解析各层激活立场：`needed` 激活（有证据义务，按计划声明的义务单位逐一执行）；`not_needed` 且 `reason` 非空 → 显式豁免（不产生证据义务）；`not_needed` 而 `reason` 为空、段或层缺失 → 视同 `needed`（未表态 = 未豁免）。[禁止] 由任务文本关键词推断激活立场，表态段为唯一判据。
+- 表态段或计划文件缺失 → [必须] 输出缺失提示与补写指引（指向 `./norms/AGENTS-test.md` §1.3 的表态格式）并留痕（写入验证报告），**不阻断**验证闭环——计划可在证据产出后无损补写（代码指纹已排除计划目录，见 `./norms/AGENTS-test.md` §3.2）；本轮验证层按 §三 优先级链回落。
+
 [必须] 前置门禁通过后、进入验证闭环（§三）前，[必须] 先判**本地镜像同步**：当前 worktree 相对 master 的改动命中 `skills/`（`git -C <当前 worktree> diff master --name-only`，并查 `git status --porcelain` 未提交）时，[必须] 运行 `python skills/_shared/local_copy_sync.py` 将当前 worktree `skills/` 镜像到本 worktree `.opencode/skills/` 并将结果留痕（写入验证报告）——会话运行期加载的是副本，不同步则验证的是旧契约（测试的 skill = 本轮改的 skill）；未命中记「不适用（本轮未改 skills/）」并继续。
 
 ## 三、验证闭环流程
@@ -49,6 +54,12 @@
 ```
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
+
+[必须] 本轮实际执行的验证层按**优先级链**装配（高优先级输入存在时为其唯一装配依据）：**显式输入 > 计划表态 > skill 默认**——
+
+- **显式输入**（调用者本轮显式指定跑哪些层）存在 → 以显式输入为准；偏离计划表态时 [必须] 在验证报告标注偏离（使后续 G3 对账可解释偏离）。
+- 未显式指定 → 按计划表态装配（§二 计划读面：`needed` 层按计划声明的义务单位逐一执行并取证；`not_needed`（理由非空）豁免，不产证据义务）。
+- 计划缺失 → 回落 **skill 默认**装配（按声明面 `test_units` 全义务层，§六；受档位收窄的按档位）并留痕计划缺口（§二）。
 
 [必须] 每个步骤的结局按**三态**判定（不是新增固定步骤，而是每步行动前先判其结局）：
 
@@ -116,7 +127,7 @@
 - 每份证据 [必须] 含 `summary.json`（机器读）+ `report.md`（人读，由 `summary.json` 渲染），体例见 `../_shared/templates/test-report.md`。
 - [必须] 覆盖全部义务：**Σ 各被测单位层标志数 + 1 份端到端**（被测单位与其层标志由 `deploy/project.yaml` 的 `test_units` 声明，见 `./norms/AGENTS-test.md` §1.1 与 `./norms/AGENTS-deploy.md` §10.1）。**两层语义分清**：计划表态段显式豁免的层（`stance: not_needed` + `reason` 非空，格式见 `./norms/AGENTS-test.md` §1.3）**不产生证据义务**，无需记证据；计划激活（`needed`）而实际未执行的层，证据 [必须] 记 `not_executed` + 原因（**承诺未兑现的事实记录**，交门禁裁决——与前者的「事前豁免、无证据」是两条不同通道，[禁止] 混用）。
 - [禁止] 手写 / 手抄 `summary.json`：由**收集方**从 junit 与 Job 结果派生；容器只报事实，`status` 不由被执行的容器写。
-- 证据 [必须] 绑定代码指纹（排除证据目录自身）：改任一字即失效，须重跑；[禁止] 复用上一版证据。
+- 证据 [必须] 绑定代码指纹（计算与排除面语义唯一权威见 `./norms/AGENTS-test.md` §3.2）：被测代码改任一字即失效，须重跑；[禁止] 复用上一版证据。
 - 这三类证据（`summary.json`）[必须] 作为 `and-feature-admit` 合并门禁（G3）的输入；门禁 [禁止] 解析 `report.md` 正文。
 - [必须] 归档前执行**场景覆盖核对**：判定标准与失败处理的权威见 `./norms/AGENTS-test.md` §4.2 门禁表「场景覆盖（归档前）」行。
 
@@ -169,6 +180,6 @@
 `layers` 映射到契约步骤：unit → `unit`；systest → `systest`；e2e → `e2e`。选中子集必须对 `../../_shared/references/verification-pipeline.md` 的偏序封闭；某层不适用记 `not_applicable`（含理由），不删节点、不以缺省表达。
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
-**最后更新**：2026-10-25
-**版本**：2.2
+**最后更新**：2026-11-04
+**版本**：2.3
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据、§4.2 质量门禁）、./norms/AGENTS-docs.md（§1.8 四层分层）

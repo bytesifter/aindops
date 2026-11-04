@@ -44,6 +44,8 @@
 
 [必须] 代码指纹与待合并代码不一致 → 该证据视同未执行（过期），[禁止] 以「之前跑过」放行。
 
+[必须] 代码指纹的计算与排除面语义（哪些目录不计入指纹、非被测产物入库不使证据过期）以 `./norms/AGENTS-test.md` §3.2 为唯一权威，本文件 [禁止] 复制其清单；G3 的指纹一致性比对即按该语义执行。
+
 [必须] 测试计划缺失（`test-plans/<change>/` 无声明）→ 无表态段即未表态，全部层视同 `needed`（沉默从严，见 `./norms/AGENTS-test.md` §1.3），缺失即阻断；表态段格式畸形 → fail-closed 全层阻断。
 
 [必须] e2e 豁免由 change 测试计划声明决定，[禁止] 门禁硬编码「e2e 不阻断」。
@@ -154,6 +156,6 @@
 | unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-01
-**版本**：2.5
-**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
+**最后更新**：2026-11-04
+**版本**：2.6
+**相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据、§3.2 指纹语义）

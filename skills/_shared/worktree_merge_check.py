@@ -85,18 +85,25 @@ STANCE_VALUES = ("needed", "not_needed")
 # 证据状态严重度：用于同层多应用时取最坏结果
 _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 
-# 证据目录中不计入代码指纹的部分（证据自身入库不得使证据失效）
-FINGERPRINT_EXCLUDES = ("dev-notes/test-reports/",)
+# 非被测产物不计入代码指纹：证据 / 测试计划 / 集成收口报告自身入库不得使证据失效
+# （指纹语义唯一权威：norms/AGENTS-test.md §3.2）
+FINGERPRINT_EXCLUDES = (
+    "dev-notes/test-reports/",
+    "dev-notes/test-plans/",
+    "dev-notes/governance/",
+)
 
 _UNSET = object()
 
 
 def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
-    """被测代码的树指纹：`git ls-tree -r HEAD` 剔除证据目录后取 sha256。
+    """被测代码的树指纹：`git ls-tree -r HEAD` 剔除非被测产物目录后取 sha256。
 
     绑代码树而非 commit：证据本身要入库，绑 commit 会因「提交证据产生新 commit
-    而使证据失效」形成自指死锁。剔除 `dev-notes/test-reports/` 后，改任一字即变、
-    只提交证据不变。
+    而使证据失效」形成自指死锁。剔除 `dev-notes/test-reports/`（证据）、
+    `dev-notes/test-plans/`（测试计划）、`dev-notes/governance/`（集成收口报告）
+    等非被测产物后，改任一被测字即变、提交记录物不变（补计划 / 报告入库不影响
+    既有证据有效性）。
 
     返回 64 位十六进制串；目录不是 git 仓库或 HEAD 不存在时返回 None（由判定层阻断）。
     """

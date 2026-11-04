@@ -29,7 +29,7 @@
   - 计划三层全 not_needed（各带理由）-> 放行（无档位，计划是唯一通道）
   - change 任务未完成 -> 只报数、不阻断（人判）
   - 判定输出不含 tier；含 evidence_source（采信来源）/ plan_source
-  - 代码指纹：改代码即变，只改证据目录不变
+  - 代码指纹：改代码即变；证据 / 测试计划 / 治理报告入库不变（非被测产物排除面）
 """
 
 import ast
@@ -502,6 +502,47 @@ def test_code_fingerprint_ignores_evidence_dir(tmp_path):
     src.write_text("x = 2\n", encoding="utf-8")
     git("add", "-A")
     git("commit", "-m", "change")
+    assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
+
+
+def test_code_fingerprint_ignores_plans_and_governance_dirs(tmp_path):
+    """代码指纹：测试计划 / 收口报告入库不变（非被测产物），skills/ 变更仍变。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    src = tmp_path / "src" / "a.py"
+    src.parent.mkdir(parents=True)
+    src.write_text("x = 1\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "init")
+
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+
+    # 测试计划入库（提交进 HEAD 树）-> 指纹不变（补计划不使证据过期）
+    _write(tmp_path, PLAN, "# 计划\n```test-stances\nunit needed\n```\n")
+    git("add", "-A")
+    git("commit", "-m", "plan")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    # 治理报告入库 -> 指纹不变（收口报告不使证据过期）
+    _write(tmp_path, "dev-notes/governance/20261104-213930.md", "# 收口报告\n")
+    git("add", "-A")
+    git("commit", "-m", "report")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    # 被测对象 skills/ 变更 -> 指纹仍变（排除面仅限非被测产物目录）
+    _write(tmp_path, "skills/demo/SKILL.md", "x\n")
+    git("add", "-A")
+    git("commit", "-m", "skill")
     assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
 
 

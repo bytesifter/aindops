@@ -120,7 +120,7 @@
 - **计数口径**：计数单元 = 被测框架的**原子用例**；无法产出原子计数的套件级执行（如 shell 套件整包执行）按套件计 1 例，且 [必须] 在 `report.md` 标注计数口径
 - **跳过**：[必须] 写理由（真实外部依赖可跳过）；空理由记 `invalid_skips`，该证据判 `fail`
 - **零用例或全部跳过** [必须] 判 `not_executed`（[禁止] 判 `pass`）
-- **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除证据目录自身）；改任一字即失效，证据须重跑
+- **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除证据目录自身、测试计划目录与治理报告目录等非被测产物——证据 / 计划 / 收口报告自身入库不使证据失效，被测与一致性对象如 `skills/` / `docs/` / `norms/` 保持计入）；被测代码改任一字即失效，证据须重跑
 - **未执行** [禁止] 以「文件缺省」表达；[必须] 产出 `not_executed` 证据并写明原因
 - **用例数变化** [推荐] 在 `report.md` 中列出（相对上一轮），供人判断覆盖是否被稀释
 - **接口清单核对**（系统内测试）：项目 [推荐] 在声明面声明被测单位接口清单；已声明的，收集方 [必须] 核对「触达 ⊇ 全集」，缺口判 `fail`（fail-closed，与 `./norms/AGENTS-deploy.md` §三镜像清单核对同构），[禁止] 记入 `invalid_skips`（该字段仅承载无理由跳过）；`report.md` [必须] 含核对段（清单数 / 触达数 / 缺口）；未声明的记不适用，不豁免其余义务
@@ -185,7 +185,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-11-02
-**版本**：2.7
+**最后更新**：2026-11-04
+**版本**：2.8
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

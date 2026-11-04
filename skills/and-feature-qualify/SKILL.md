@@ -29,9 +29,9 @@ metadata:
 | 参数 | 含义 | 默认 |
 |------|------|------|
 | `profile` | 验收档：`delivery` / `smoke` | `delivery` |
-| `layers` | 要跑的测试层 | 按 `./norms/AGENTS-test.md` §一（unit 必跑） |
+| `layers` | 要跑的测试层 | 未显式输入时按测试计划表态段装配；计划缺失回落 skill 默认（standards §三 优先级链） |
 
-- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
+- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源与**验证层装配**按**优先级链：显式输入 > 计划表态 > skill 默认**（standards §三；计划读面见 standards §二）。
 - `smoke` 只放宽「证据强度」（档位差异见 `references/verify-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -48,12 +48,13 @@ metadata:
 - **[门禁]** 入口为非 master 的当前会话 worktree。
 - **[门禁]** 存在改动（相对 master 有 diff 或未提交改动；含文档 / 配置，非仅代码）；否则停下报告，不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
+- **[义务]** 当前 worktree 携带的 change 的**测试计划表态段**已读取（`dev-notes/test-plans/<change>/README.md` 内嵌 ` ```test-stances `；三态语义与缺失处置见 standards §二）：`needed` 层按计划声明的义务单位逐一执行，`not_needed`（理由非空）豁免；计划或表态段缺失 → 提示补写 + 留痕，不阻断。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[条件性义务]** **验证前本地镜像同步**（本轮改动触及 `skills/` 时）：运行 `python skills/_shared/local_copy_sync.py` 同步本 worktree 运行期副本再进入验证，使测试的 skill = 本轮改的 skill（适用判定与留痕见 standards §二）。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
 - **[条件性义务]** **change↔代码一致性核对**（见 standards §三）：入参 = 前置门禁**口径**的 change 列表（本步**重取**，不复用前置门禁时刻快照；宿主逐个喂入，不交互选择）；按 finding 的**证据强度**判定——仅**带 `<file>:<lines>` 证据的 CRITICAL** 停下，其余 finding 记账继续；列表为空 → 判「不适用（无关联 change）」并继续；核对报告落 `dev-notes/test-reports/<feature>/`，[禁止] 作为 `and-feature-admit` 门禁输入。
 - **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add <迭代分支 worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层证据记 `not_executed`，不阻断闭环）。
-- **[义务]** 按 `layers` 分层测试：执行顺序与前置闭包按 `../_shared/references/verification-pipeline.md`；三个测试步（unit / systest / e2e）一律经**入口动词 `test --layer`** 执行（unit 先于构建，失败即停；不在 skill 内自跑任何层）；证据落 `dev-notes/test-reports/<feature>/latest/<层>/`（`summary.json` + `report.md`）。
+- **[义务]** 按 §三 优先级链装配的验证层分层测试：执行顺序与前置闭包按 `../_shared/references/verification-pipeline.md`；三个测试步（unit / systest / e2e）一律经**入口动词 `test --layer`** 执行（unit 先于构建，失败即停；不在 skill 内自跑任何层）；证据落 `dev-notes/test-reports/<feature>/latest/<层>/`（`summary.json` + `report.md`）。
 - **[义务]** 验证产物随分支提交。
 - **[义务]** 推送分支。
 
