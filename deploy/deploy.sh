@@ -258,8 +258,10 @@ feat_dir() { # $1=分支 → 证据目录名（纯组织标签，不参与判定
     printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
 }
 
-fingerprint() { # 被测代码树指纹（§3.2：排除证据目录自身；字节级对齐门禁 code_fingerprint——行间 \n join、无尾换行）
-    git -C "${REPO_ROOT}" ls-tree -r --full-tree HEAD | grep -v 'dev-notes/test-reports/' | sed -z 's/\n$//' | sha256sum | cut -d' ' -f1
+fingerprint() { # 被测代码树指纹（§3.2：单一权威 = _shared/worktree_merge_check.code_fingerprint，含证据目录与治理报告排除；[禁止] 在入口另行实现算法——漂移会致证据永不对上门禁寻址）
+    local py
+    py="$(command -v python3 || command -v python)" || return 1
+    REPO_ROOT="${REPO_ROOT}" "${py}" -c 'import os, sys; sys.path.insert(0, os.path.join(os.environ["REPO_ROOT"], "skills", "_shared")); from worktree_merge_check import code_fingerprint; sys.stdout.write(code_fingerprint(os.environ["REPO_ROOT"]) or "")'
 }
 
 evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=unit被测单位(可空;e2e整项目无单位) $9=carrier执行载体(可空;取自声明面test_units.carrier,e2e/退化无声明时空)
