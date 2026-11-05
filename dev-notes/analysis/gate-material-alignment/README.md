@@ -189,7 +189,39 @@ qualify 执行装配（SKILL.md L32 `layers` 默认「按 `AGENTS-test.md` §一
 
 ## 七、维 4：消费链完整性（悬空引用扫描）
 
-（任务 3.4 执行后填充。）
+方法：机器可判定面（路径级引用解析、引擎符号存在性、共享脚本存在性、装配面镜像一致性、§锚目标存在性、标准版本号引用）+ 语义面（被引用而无定义读点 / 生产者的条款，AI 判定附原文留痕）。
+
+### 7.1 机器可判定面（脚本扫描 `skills/` 全部 90 个 .md，361 条路径引用）
+
+| 检查 | 结果 | 判定 |
+|------|------|------|
+| 文件级路径引用存在性 | 361 条引用，除占位符样例（`<env>`、`AGENTS-x.md`、`deploy/*` 等模板形态）外零真实缺失 | 证伪「引用指向不存在文件」候选 |
+| 引擎符号引用（docs_triad / judge / extract_declared_stances / plan_text_of / plan_source / evidence_source / task_completeness / code_fingerprint / completeness_verdict / per_layer / per_check / FINGERPRINT_EXCLUDES） | 全部存在于 `worktree_merge_check.py` | 证伪「符号悬空」候选 |
+| 引用的 `_shared` 脚本（7 个：local_copy_sync / worktree_branch_changes / worktree_classify / worktree_gate / worktree_inventory / worktree_merge_check / worktree_ops_gate） | 全部存在 | 一致 |
+| 装配面镜像一致性（`skills/` vs `.opencode/skills/`） | 逐字节一致（唯一差异为探针运行产生的 `__pycache__`，已清除并复原） | 证伪「装配面漂移」候选 |
+| §锚目标（抽查 §10.1 / §4.2 / §4.3 / §3.1 / §3.2 / §六 / §八） | 全部命中实际标题（含 `AGENTS-deploy.md` 中文章 + 阿拉伯小节混编下的 `### 10.1`） | 一致 |
+| 报告引用的标准版本号（治理 v2.1、收口 v2.6） | 与两份 standards 页脚一致 | 一致 |
+
+### 7.2 语义面一：相对深度约定混用（F4.1，证实）
+
+`references/` 内文件引用共享资产时混用两种相对基准，且仓库无任何规范声明基准约定（`AGENTS-skill.md` §四 只定义目录与指针义务，未定义路径基准；`AGENTS.md` §六.4 与 `AGENTS-skill.md` L48 的引用示例均为仓库根相对风格 `./norms/...` / `./skills/_shared/...`）：
+
+- `skills/and-env-tidy/references/governance-standards.md` **同文件两种深度**：L19 / L44 / L121 用 skill 根相对（`../_shared/references/classify-contract.md`、`../worktree_classify.py`——自文件落位解析不可达），L96 / L102 / L118 用文件落位相对（`../../_shared/templates/governance-report.md`——自 skill 根解析不可达）；两者随包分发语义下仅后者在两种布局（仓内 / `.opencode/` 装配面）下均稳定。
+- 同类跨文件：`skills/and-feature-qualify/references/verify-standards.md`（模板引用 `../_shared/templates/test-report.md`）、`skills/and-feature-admit/references/integration-standards.md`（`../_shared/references/base-definition.md` 等）、`skills/and-env-ready/references/readiness-standards.md` L139（`../and-machine-manage/references/machine-standards.md`）。
+- 另有裸名引用（governance-standards.md L40 / L76「见其 `references/integration-standards.md`」）无路径前缀，机器不可解析（人读可意会）。
+
+判定：证实（F4.1，低危——AI 读者可语义消解，但指针句的机器可判定性受损；目标文件全部存在，无真悬空）。机器断言落点建议见种子清单（path resolver 按「文件落位相对」基准校验）。
+
+### 7.3 语义面二：表态消费条款悬空（即种子 F2，本维收录为消费链证据）
+
+verify-standards.md L58 / L117 / L165 三处消费「计划表态段豁免」语义而全文无读点定义，`verification-pipeline.md` 零命中（取证见 §3.2）——本维机器面与语义面交叉确认，悬空态当前存活。
+
+判定：证实（同 F2，不重复计数）。
+
+### 7.4 维 4 小结
+
+证实 2（F2 消费悬空〔种子〕、F4.1 深度约定混用）、证伪 6（文件级引用、引擎符号、共享脚本、镜像一致性、§锚、版本号引用）、残留声明：语义面穷尽性有限，未覆盖面随残留疑点节显式承载。
+
 
 ## 八、维 5：归档裁定 ↔ 树现状
 
