@@ -2,7 +2,7 @@
 
 - **结论字段**：可复核 CRITICAL 数：**0**
 - **档位（profile）**：delivery
-- **核对时间**：2026-11-05（master 同步后）
+- **核对时间**：2026-11-05（master 同步后；部署验证层终态复核 2026-11-05，见文末「部署验证层执行留痕」）
 - **核对方式**：openspec 自带核对能力（`openspec-verify-change` 工作流，只读）；核对入参 = 前置门禁口径 change 列表（`skills/_shared/worktree_branch_changes.py` 于本步**重取**，不复用门禁时刻快照）
 - **边界声明**：本报告 [禁止] 作为 `and-feature-admit` 合并门禁（G3）输入
 
@@ -57,3 +57,22 @@
 | C 契约测试 | 符合 | `deploy/tests/entry-contract.test.sh` 5-a~5-g 25 处锚点；`evidence-contract-offline.md`（18 PASS / 0 FAIL / 5 SKIP + 打红 12 FAIL） |
 | C 入口契约文档 | 符合 | `deploy/README.md` 四态口径 3 锚点（v1.2） |
 | C 快照类型闭集形态说明 | 符合 | 七类以 kubectl 短名形态写死（`deploy,sts,ds,rs,job` + `cronjob` + `pod`），与 proposals D2「类型闭集写死」一致——grep 大写全名不命中属形态差异，非缺失 |
+
+## 部署验证层执行留痕（qualify §三 步骤 6-9 终态，2026-11-05）
+
+> 一致性核对（f54747a）之后、部署验证层执行过程中暴露的三个实现缺陷与修复闭环；四层终态全绿，C change 5.1-5.3 据此勾选（13/13）。
+
+| 步骤 | 结局 | 留痕 |
+|------|------|------|
+| 101 检出 | 执行 | worktree `~/.andops/worktrees/andops/add-reclaim-reference-and-evidence` ff 至分支头；旧一轮 fail 证据归档 `~/.andops/tmp/andops/stale-evidence-20261105/`（先归档后清理） |
+| ensure-ready | 执行，rc=0 | `deploy.sh check` 就绪；观察：`--json` 在 `--env` 之后不生效（只认首个 verb 参数），RC=0 即就绪，JSON 缺失记观察不阻断 |
+| e2e 首跑 | **fail（recycle 演练 rc=2 全停）→ 已修复** | 快照含死引用（`myagent/myagent-platform:7109dc3395c2` registry 404 MANIFEST_UNKNOWN，他项目删镜像未删 Pod 的陈旧引用）触发「判据无法建立全停」——§3.2「全停」语义保护的是采集失败，死引用（digest 域确定不共享、不可能再拉起）不应阻断判据。修复：`_recycle_image_digest` 新增 rc=8 档（404=死引用，不贡献保留集、不阻断判据；采集非零/其余失败仍全停），快照循环死引用 continue、候选循环死引用→「已不存在」态 |
+| 第二缺陷（同轮暴露） | **已修复** | Completed Pod 入候选——已完成 Job 的 Pod 仍被算作候选，共享 runner 基建镜像会被误判 ns 专属候选而删除。修复：候选采集加 `--field-selector=status.phase=Running` |
+| 第三缺陷（修复验证暴露） | **已修复** | 入口 `source machines/<机>.env` 无条件覆盖预设 REGISTRY，契约测试桩接管承诺失效（全走非本-registry 保守路径，5-i「零删除」断言打红逮住）。修复：source 前保存显式预设、source 后恢复（预设 > 机器面 > HOST 派生） |
+| 第四缺陷（桩调试暴露） | **已修复** | curl 桩 digest 按 tag 派生致同 tag 异 repo 碰撞（5-h「DELETE 已发起」断言打红逮住）。修复：桩 digest 改按 `repo:tag` 派生 |
+| 契约矩阵复跑 | 执行，全绿 | 离线矩阵 24 PASS / 0 FAIL / 5 SKIP（含新场景 5-h/5-i，二次打红留痕）；`evidence-contract-offline.md` 已更新（dac7259） |
+| fingerprint 漂移修复 | **已修复** | B 任务给引擎 `FINGERPRINT_EXCLUDES` 加 governance 排除后入口 `fingerprint()` 未同步（「字节级对齐」注释成空头声明）——证据指纹与门禁寻址指纹永不相等。修复：入口直接调用引擎 `code_fingerprint()`（单一权威，结构性消除双实现漂移）（5e27a04）；修复前 94165d0 四层证据作废归档后重跑 |
+| 四层终态重跑 | 执行，全 pass | 101 @ 5e27a04：unit/andops、unit/cli、systest/andops、e2e（recycle ×2 rc=0、runner 镜像零误删、死引用快照不再全停）全 pass；证据回传 `latest/`，指纹 87fd437f == 门禁 `code_fingerprint` |
+| 静态检查证据 | 执行，rc=0 | `checks/shell-syntax.json`（rc=0，指纹 87fd437f） |
+| 门禁 judge 预演 | allowed=True | per_layer 全 pass（4 份义务证据寻址成功）+ per_check pass + docs_triad 全 ok、reasons=[] |
+| C change 收口 | 执行 | tasks 5.1-5.3 勾选（13/13）；`branch_changes` verdict=complete（4 change 全 complete）→ 7c1091f 已推送 |
