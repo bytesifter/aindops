@@ -91,6 +91,11 @@ retired:
   - old: AGENTS-language.md
     new: AGENTS-writing.md
     since: 2026-11-05
+  # 词级旧名（规范正文用词改名入账；串含空格与中文，边界规则不变——只命中整词，
+  # 不误伤 base-definition.md / base clone / `FROM` base 等 git 与 Dockerfile 语境）
+  - old: base 镜像
+    new: 基础镜像
+    since: 2026-11-05
 
 allow:
   - path: skills/and-machine-manage/references/machine-standards.md
