@@ -2,8 +2,8 @@
   "layer": "unit",
   "unit": "cli",
   "status": "pass",
-  "code_fingerprint": "5197fc26d3b36f0d2d85b4b850f51bddee379cd10afbb927e1102ea2ec094c42",
-  "timestamp": "2026-11-05T14:00:19+08:00",
+  "code_fingerprint": "28ff71431fbd41fe844118745ee13a22eddfac67c0cc134055858fa075df1ee8",
+  "timestamp": "2026-11-05T19:29:30+08:00",
   "counts": {
     "cases": 100,
     "passed": 98,
