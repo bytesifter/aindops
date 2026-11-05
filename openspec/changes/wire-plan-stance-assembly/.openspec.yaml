@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-05
+goal: 三方案指纹语义三面对齐（法律=引擎=测试，终态 A）+ 报告面补槽（admit 三方案位 + qualify 报告体例）+ 表态装配恢复 + 195827 勘误
+skip_specs: true
