@@ -125,3 +125,25 @@
 
 - unit/cli 的 2 例 `skipped`：「unreachable：卷不可达的登记项保留且 --strict 退出 1」「卷根不存在判定为 unreachable」——卷可达性环境依赖用例，跳过条件写在用例自身（需特定挂载环境）；`cli/` 本分支零改动（`git diff master --name-only -- cli/` 为空），属 master 基线行为，非本迭代引入。
 - 入口两栈枚举 vs 机器三栈的不对称（compose_machine_env 仅注 runner_python/node）为已知活缺口，change ② proposal 显式登记非目标（对应上文 WARNING 1）。
+
+---
+
+## 复验留痕（第二次 and-feature-qualify 调用，2026-11-05）
+
+全量闭环重跑后的逐步骤三态判定（工作树 / 远端 / 目标机状态重新实测，非沿用上轮结论）：
+
+| # | 步骤 | 结局 | 结果与理由 |
+|---|------|------|-----------|
+| 前置 | 入口 / 改动 / 完整性 / 三方案 / 镜像同步 | 执行 | 非 master ✓；66 文件 diff ✓；4 change 重取全 complete ✓；docs_triad 全 ok ✓；`local_copy_sync.py` → `mirrored: 0` |
+| 1 | 固化 | 不适用 | 工作树 0 未提交（改动已在 `ba140f2` + `7b14946` 入库），按 §七「commit 无改动 → 跳过」 |
+| 2 | 同步主干 | 执行 | `merge master --no-edit` → `Already up to date`（master 未前移） |
+| 3 | 冲突解决 | 不适用 | 步骤 2 零差异 |
+| 4 | 一致性核对 | 执行（复核） | 列表本步重取（4 change complete）；`ba140f2..HEAD` 漂移 23 文件**全部**在 `dev-notes/test-reports/`（核对对象零漂移）+ 双检查器复核全绿 → 结论维持「可复核 CRITICAL 数 = 0」，报告即本文件 |
+| 5 | 推送 | 执行（已达成） | 本地 HEAD == `origin/feature/add-runner-go-image`（`7b149463`），无未推内容 |
+| 6 | 检出 | 执行 | 目标机 worktree 由 `ba140f2` ff 至 `7b14946`（fetch 改走 worktree 侧 FETCH_HEAD；未跟踪证据副本逐文件 `diff` 与提交内容一致后清理，COMPARE_BAD=0），检出干净 |
+| 7 | ensure-ready / unit | 执行（已达成） | 目标机 `check --json` 复核 `{"overall":"pass"}`；unit 证据有效（见下） |
+| 8 | warm / build / up | 执行（已达成）+ 不适用 | warm 不适用（入口未暴露）；build/up 已执行（零清单幂等 / ns 建立）；e2e 自闭环后派生 ns 处于已回收态属演练预期终态 |
+| 9 | systest / e2e / static | 执行（已达成） | 证据有效（见下） |
+| 10–11 | 证据 + 提交推送 | 执行（已达成） | 五份证据 + 本报告已在分支；复验节随本次提交推送 |
+
+**证据有效性（指纹寻址判据，`norms/AGENTS-test.md` §3.2）**：本地树指纹复算 = `c5293a156b20…`，与 unit/andops、unit/cli、systest/andops、e2e 四份 `summary.json`（status=pass）及 `checks/shell-syntax.json`（rc=0）逐一相等——证据目录自身入库不使证据失效，被测面零变化，无需重跑。
