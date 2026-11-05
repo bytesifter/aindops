@@ -8,12 +8,12 @@
 
 ## 2. 审计准备（基线与证据复核）
 
-- [ ] 2.1 开工记录审计基线：apply 时 master 最新 commit 与记录时刻写入报告头部；验证：报告 `dev-notes/analysis/gate-material-alignment/README.md` 存在且头部含基线 commit 与时刻。
-- [ ] 2.2 种子证据复核：对三个种子 finding 的 `<file>:<行号>` 逐条重核（行号可能漂移），按 design D3 补双锚（提交号 + 符号名）；验证：报告种子节每条含提交号 + 符号锚 + 复核结论，无仅行号的引用。
+- [x] 2.1 开工记录审计基线：apply 时 master 最新 commit 与记录时刻写入报告头部；验证：报告 `dev-notes/analysis/gate-material-alignment/README.md` 存在且头部含基线 commit 与时刻。
+- [x] 2.2 种子证据复核：对三个种子 finding 的 `<file>:<行号>` 逐条重核（行号可能漂移），按 design D3 补双锚（提交号 + 符号名）；验证：报告种子节每条含提交号 + 符号锚 + 复核结论，无仅行号的引用。
 
 ## 3. 五维审计执行（按 design D2 协议，每维独立成节，边审计边写）
 
-- [ ] 3.1 维 1 规范↔引擎常量：机器比对 `norms/AGENTS-test.md` §3.2 括注排除清单 vs `FINGERPRINT_EXCLUDES` 常量字面；以合法 / 畸形表态样例喂 `extract_declared_stances` 核对 §1.3 三态行为；层枚举对照；验证：报告维 1 节逐条带证据与判定态（证实 / 证伪 / 无法判定）。
+- [x] 3.1 维 1 规范↔引擎常量：机器比对 `norms/AGENTS-test.md` §3.2 括注排除清单 vs `FINGERPRINT_EXCLUDES` 常量字面；以合法 / 畸形表态样例喂 `extract_declared_stances` 核对 §1.3 三态行为；层枚举对照；验证：报告维 1 节逐条带证据与判定态（证实 / 证伪 / 无法判定）。
 - [ ] 3.2 维 2 skill 标准↔引擎行为：`integration-standards.md` G3 判据声明 vs `judge()` JSON 输出面；`qualify SKILL.md` 门禁声明 vs 引擎 CLI 暴露面（含 docs_triad 独立调用面疑点）；验证：报告维 2 节逐条带证据与判定态。
 - [ ] 3.3 维 3 模板↔标准↔产物：`_shared/templates/` 三份模板 vs 对应标准体例 vs master 最新真实报告各一份三方比对；验证：报告维 3 节含三方字段对照与判定态。
 - [ ] 3.4 维 4 悬空引用扫描：`skills/` 全文扫描「被引用而无定义读点 / 生产者」的条款（种子三处表态消费 + 全量扩展），每条附引用原文与缺失判据；验证：报告维 4 节每条判定附可复核原文，无位置证据的判「无法判定」。
