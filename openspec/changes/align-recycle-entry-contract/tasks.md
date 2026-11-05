@@ -24,9 +24,9 @@
 
 ## 5. 集成验证
 
-- [ ] 5.1 全链契约测试跑（entry-contract.test.sh 五场景 + 既有全动词链）；验证：全绿
-- [ ] 5.2 部署验证层对测试环境真集群跑一次真实 recycle（幂等重入 + 空候选路径）；验证：真实环境 rc=0 且报告结构完整，证据指纹入库
-- [ ] 5.3 四层测试按新契约重跑（计划已绑树）；验证：test-reports 落 `dev-notes/test-reports/`，指纹覆盖含三方案文档的树
+- [x] 5.1 全链契约测试跑（entry-contract.test.sh 五场景 + 既有全动词链）；验证：全绿——离线矩阵 24 PASS / 0 FAIL / 5 SKIP（含实施期补 5-h/5-i；`evidence-contract-offline.md`）；101 e2e 全动词链（build→up→check→smoke→recycle×2→entry-contract 挂载）rc=0
+- [x] 5.2 部署验证层对测试环境真集群跑一次真实 recycle（幂等重入 + 空候选路径）；验证：真实环境 rc=0 且报告结构完整，证据指纹入库——101 真集群 recycle 首跑 rc=0（死引用快照经 rc=8 档不再全停）、幂等重入 rc=0（「已不存在」态）、runner 基建镜像零误删（Running 过滤生效）；真集群暴露的两个边界缺陷已修复并回灌契约矩阵（5-h/5-i），二次打红留痕
+- [x] 5.3 四层测试按新契约重跑（计划已绑树）；验证：test-reports 落 `dev-notes/test-reports/`，指纹覆盖含三方案文档的树——101 四层重跑全 pass（unit/andops、unit/cli、systest/andops、e2e），证据已回传 `latest/`；入口 fingerprint 单一权威对齐引擎（governance 排除漂移修复）后证据指纹 87fd437f == 门禁 code_fingerprint，judge 预演 allowed=True（per_layer 全 pass + per_check pass + docs_triad 全 ok）
 
 ## Workflow follow-up
 
