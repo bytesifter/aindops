@@ -67,7 +67,7 @@
 
 ### 1.5 语言规范
 
-- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./norms/AGENTS-language.md`
+- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./norms/AGENTS-writing.md`
 - [必须] 代码注释格式见 `./norms/AGENTS-code.md` §二
 
 ### 1.6 职责边界
@@ -188,6 +188,6 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
 **最后更新**：2026-11-05
-**版本**：3.2
+**版本**：3.3
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

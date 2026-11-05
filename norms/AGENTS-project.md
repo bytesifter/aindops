@@ -197,7 +197,7 @@ LLM 进入多项目仓库根目录后：
 - 禁止使用 `temp`、`tmp`、`wip`、`测试`、`优化` 等无语义提交信息
 - 格式：`<type>(<scope>): <具体描述>`，type 必须使用 Conventional Commits 规范
 - scope 必须是实际变更的模块名或目录名
-- 提交信息与 OpenSpec 产物的语言规则见 `./norms/AGENTS-language.md`
+- 提交信息与 OpenSpec 产物的语言规则见 `./norms/AGENTS-writing.md`
 
 ### 5.2 临时文件管理
 
@@ -292,7 +292,7 @@ LLM 进入项目后，必须按以下格式声明：
 - [ ]  **规范符合性**：检查工作是否符合对应语言规范
 - [ ]  **临时文件管理**：临时文件存放于 `temp/`，提交前清理
 
-**最后更新**：2026-09-29
-**版本**：4.4
+**最后更新**：2026-11-05
+**版本**：4.5
 **相关文件**：../AGENTS.md（主索引）
 **参考规范**：./norms/AGENTS-code.md、./norms/AGENTS-docs.md、./norms/AGENTS-test.md、./norms/AGENTS-notebook.md
