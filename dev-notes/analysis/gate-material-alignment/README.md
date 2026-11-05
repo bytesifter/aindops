@@ -225,7 +225,58 @@ verify-standards.md L58 / L117 / L165 三处消费「计划表态段豁免」语
 
 ## 八、维 5：归档裁定 ↔ 树现状
 
-（任务 3.5 执行后填充。）
+### 8.1 样本与裁定书形态
+
+宽松模式归档的三个 change：wire-test-plan-gate（有 `archive-ruling.md`）、add-host-liveness-probe（有）、backfill-stranded-test-plans（无）。裁定书在归档中本就稀罕（抽查 24 份 2026-08 至 09 归档全无），裁定义务仅适用于「delta 目标 capability 已退役」场景（integration-standards.md L72-74，要求「在该 change 内记」裁定并写入收口报告）。退役声明链核实：归档 change `2026-10-25-remove-specs` 在位、根 `AGENTS.md` §六.9（L122「openspec 不设 specs」）在位。
+
+### 8.2 wire 裁定书逐条（跨引 §3.3 细化）
+
+L3 / L4 / L6 / L8 与树相符（裁定 --skip-specs 与 `9070b5d` 归档移动一致；主 spec 不存在见 8.4；引擎 `plan_text_of` / `extract_declared_stances` / `plan_source` 在位已实测；合并冲突处置留痕与 `4eed2ab` 亲本一致）；L7 与树不符（qualify 计划读面声称，即种子 F3 / F2）。判定：部分证实。
+
+### 8.3 liveness 裁定书逐条
+
+| 声称 | 树现状 | 判定 |
+|------|--------|------|
+| L6 探针声明面（probe_roots / probe_depth / probe_budget_seconds）与孤儿候选义务 | `skills/and-localenv-govern/SKILL.md:56-58` 三参数在位 | 相符 |
+| L7 清理侧契约 | `skills/and-localenv-govern/references/cleanup-standards.md` 在位 | 相符 |
+| L8 实现提交 fa64c0c、cb892f9 | `git cat-file -e` 双双命中 | 相符 |
+
+判定：声称全真。
+
+### 8.4 F5.1 证伪：`openspec/specs`「存在」疑云
+
+审计中 `Test-Path openspec/specs` 返回 True，疑似与裁定书「主 spec 不存在」及 AGENTS.md §六.9 冲突。取证定性：`Get-ChildItem -Force` 零子项（磁盘空壳）；`git ls-tree HEAD openspec/specs` 输出为空（git 树完全不含 specs）；`git status --porcelain openspec/` 无记录（非未跟踪变更，git 不跟踪空目录）；触及该路径的历史提交（`2bc3d21` / `1d980d9` / `777a52c` / `b9d5a5b` / `427e34b`）全部为删除面（`2bc3d21` 即 remove-specs 13 份删除，`1d980d9` 尾删 `and-host-govern/spec.md` 409 行）。
+
+判定：证伪——裁定书「主 spec 不存在」与树现状一致；磁盘空壳目录是 git 不跟踪的文件系统残留，不构成 specs 层存在（观察项：可在后续环境治理中清空壳目录，不入 finding）。
+
+### 8.5 F5.2 证实：195827 收口报告要点声称失真
+
+- 声称（`dev-notes/governance/20261105-195827.md:12`）：「归档：3 个 change（……前两者 delta 按 §五『被取代』裁定 --skip-specs，裁定留痕随 change 入 archive/）」——「前两者」含 backfill-stranded-test-plans。
+- 树现状：backfill **全历史零 delta**（`git log --all -- openspec/changes/backfill-stranded-test-plans/specs` 零提交；合并提交 `4eed2ab` 树中该 change 仅 5 个文件、无 specs/）；其 `.openspec.yaml` 的 `skip_specs: true` 为出生声明（created 2026-11-04），非归档裁定。§五 L72 裁定三态以「change 存在 delta」为前提——backfill 不落入裁定路径，**无裁定书是合规而非缺失**。
+- 内部矛盾：同报告 L53 归档表格对 backfill 的记载本身精确（「skip_specs（yaml 声明，无 delta）」），L12 要点叙述与 L53 表格、与树现状双重不一致。
+- 判定：证实（F5.2，低危——要点叙述失真；wire / liveness 裁定书在场且合规，机制面无损）。
+
+附带核实：195827 L11「原门禁 reasons 全文留痕」为真（L87-95 四行详细 reasons，含指纹 `2def3e2` 无命中、wire 三方案缺失明细）。
+
+### 8.6 裁定核对附带发现：wire 被丢弃增量全谱（修订 F1 / F2 根因粒度）
+
+裁定书 L8 与 195827 L11 均把合并取舍表述为「引擎增量取 master 侧」；逐文件对 `a810f6d`（wire 实现）与现行树比对后，实际丢弃面为 **5 个文件的可执行 / 消费面**，幸存面仅规范声明 1 处：
+
+| wire 增量 | 现行树状态 |
+|-----------|-----------|
+| `worktree_merge_check.py` `FINGERPRINT_EXCLUDES` 三剔除 | 丢弃（L118 两剔除） |
+| `test_worktree_merge_check.py` `test_code_fingerprint_ignores_plans_and_governance_dirs` | 丢弃；master 侧 `test_code_fingerprint_ignores_governance_but_not_triad`（L544）断言**相反方向**（三方案留在指纹内） |
+| `and-feature-qualify/SKILL.md` layers 默认链 + 计划读面义务 | 丢弃（L32 仍「§一 unit 必跑」） |
+| `verify-standards.md` §二 计划读面 + 优先级链 + 指纹指针句 | 丢弃（v2.3 撞号，见 §3.2） |
+| `integration-standards.md`「指纹排除面语义唯一权威 = §3.2」指针句 | 丢弃（v2.6 撞号：wire 2026-11-04 vs master 2026-11-05） |
+| `norms/AGENTS-test.md` §3.2 wire 文本 | **幸存**（L130 三剔除） |
+
+此发现修订根因表述：`4eed2ab` 不是单文件取舍，而是「声明面全取 wire、可执行面全取 master」的系统性半截合并；若 wire 的 integration-standards 指针句幸存，当前 G3 标准至少会显式声明指纹语义权威（尽管指向的是与引擎相抵的规范条）。种子清单的修复粒度据此修订为「wire 全增量重落 + 二对一立法分叉的人定」。
+
+### 8.7 维 5 小结
+
+证实 1（F5.2 要点失真）、证伪 1（F5.1 specs 空壳疑云）、裁定书声称核实为真 8 条（wire 4 + liveness 全部）、195827 reasons 留痕为真；附带产出 wire 增量全谱（8.6，并入种子清单输入）。
+
 
 ## 九、被证伪项
 
