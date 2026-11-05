@@ -66,3 +66,24 @@
 - **工具口径**：`check_norms.py` 的 `norm_root` 语义为仓库根（含根 AGENTS.md），`--skills-dir` 缺省 `<norm_root>/skills`；误传 `norms` 会产生「根 AGENTS.md 不存在 + 受管标准文件缺失」假阳性 20 条（首跑即发现，已按正确口径重跑得 0/0）。此为调用参数语义注记，非缺陷。
 - **镜像同步义务**：本轮未触及 `skills/`（git status 仅 norms/openspec/dev-notes），条件性义务不触发，不运行 `local_copy_sync.py`。
 - **核对只读**：本步未修改任何代码或 change 产物；仅新增本报告。
+
+## 验证执行留痕（步骤 5–11）
+
+档位 `delivery`。目标机 `101`（`192.168.56.101`，机器声明面 `.opencode/machines/active`），部署环境 `test`（`deploy/envs/test.env`），`env: auto`。
+
+| 步 | 动作 | 结局 |
+|----|------|------|
+| 5 检出 | base clone `~/.andops/repos/andops.git` `fetch origin feature/add-concept-docs-norm`（新分支）→ `git worktree add ~/.andops/worktrees/andops/feature/add-concept-docs-norm`（HEAD `983bad9`，状态干净） | 执行（git 归 skill） |
+| 6 ensure-ready | `check --json` → `{"overall":"pass"}` | 执行 |
+| 7a 静态检查 | `test --layer static --env test --branch …` → `shell-syntax` `rc=0`（`unit=andops`），证据落 `latest/checks/shell-syntax.json` | 执行 |
+| 7b 单元 | `test --layer unit --app andops`：`pass`（217/217）；`--app cli`：`pass`（100 例：98 过 2 skipped） | 执行 |
+| 8 构建/部署 | 入口未暴露 `warm` → 预热「不适用」；`build` → 生产镜像清单为空（零工作负载），幂等成功、零镜像产出；`up` → 幂等确保 ns `andops-feature-add-concept-docs-norm` | 执行（零工作负载，无对象） |
+| 9 系统内/端到端 | 计划表态段 `systest: not_needed` / `e2e: not_needed`（非空理由：纯规范内容变更，无运行时行为与构建产物变化；零工作负载无端到端对象） | 不适用（事前豁免，不产生证据义务） |
+| 10 证据 | 目标机产出并回传 `latest/{checks,unit}` + `runs/20261105-175607-0c9382d` / `-175625-` / `-175643-`（三 runs 指纹前缀均 `0c9382d`）；Job 一次性域由入口用后即清 | 执行 |
+| 11 提交推送 | 本报告（补本节）+ 证据提交进分支后再次 `push` | 执行 |
+
+**门禁复核（本机 `worktree_merge_check.py`）**：`allowed=true`、`reasons=[]`、`notes=[]`、`per_layer={unit:pass, systest:skipped, e2e:skipped}`、`per_check={shell-syntax:pass}`、`task_completeness=9/9`、`docs_triad` 四项 ok、`evidence_source` 两份均指向本 change、`plan_source=add-concept-docs-norm`。
+
+**指纹一致性**：两份 `summary.json` 与 `latest/checks/shell-syntax.json` 的 `code_fingerprint` 均为 `0c9382dc0ee82769aa2a112eb2eb92270d9cbc570086fc04acee7fafe246cf8d`，与本地代码树一致（证据仅在非证据提交之后产出，`dev-notes/test-reports/` 在指纹排除区内，本节追加与证据提交均不改变指纹）。
+
+**其他记账**：本轮未触及 `skills/` → 镜像同步义务不触发；实施提交 `29d42cb` 曾误纳临时消息文件并已 amend 清除（提交未推送，无 force 推送）；任务 4.1 为条件分支（待 `add-prose-style-norm` 合入 master 后复核 `agents-defaults.yaml` 两段齐全），已按 tasks 注记跳过，归 admit 阶段承接。
