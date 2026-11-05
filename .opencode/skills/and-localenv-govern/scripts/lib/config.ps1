@@ -191,6 +191,9 @@ function Get-HostCleanConfigDefaults {
         SubtreeCap         = 50000
         FileCap            = 200000
         SubtreeSeconds     = 60
+        ProbeRoots         = @('%USERPROFILE%', '%LOCALAPPDATA%', '%APPDATA%', '%PROGRAMDATA%')
+        ProbeDepth         = 1
+        ProbeBudgetSeconds = 20
         DataRoot           = 'dev-notes/host'
         AppDatabase        = ''
         AppActiveWindowDays = 7
@@ -240,6 +243,9 @@ function Resolve-HostCleanConfig {
         SubtreeCap          = 'subtree_cap'
         FileCap             = 'file_cap'
         SubtreeSeconds      = 'subtree_seconds'
+        ProbeRoots          = 'probe_roots'
+        ProbeDepth          = 'probe_depth'
+        ProbeBudgetSeconds  = 'probe_budget_seconds'
         DataRoot            = 'data_root'
         AppDatabase         = 'app_database'
         AppActiveWindowDays = 'app_active_window_days'
@@ -247,8 +253,8 @@ function Resolve-HostCleanConfig {
 
     $validProfile = @('apply', 'report-only')
     $validAction = @('clean', 'migrate')
-    $intKeys = @('AgeDays', 'ScanDepth', 'MaxSuggestions', 'SubtreeCap', 'FileCap', 'SubtreeSeconds', 'AppActiveWindowDays')
-    $listKeys = @('DenyList', 'UnknownRoots', 'ExtraPaths')
+    $intKeys = @('AgeDays', 'ScanDepth', 'MaxSuggestions', 'SubtreeCap', 'FileCap', 'SubtreeSeconds', 'AppActiveWindowDays', 'ProbeDepth', 'ProbeBudgetSeconds')
+    $listKeys = @('DenyList', 'UnknownRoots', 'ExtraPaths', 'ProbeRoots')
 
     foreach ($key in $declNames.Keys) {
         $raw = $null

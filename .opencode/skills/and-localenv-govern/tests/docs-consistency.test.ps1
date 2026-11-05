@@ -125,6 +125,66 @@ Assert-Match $standards 'promoted' 'D6.8 标准登记建议箱 promoted 态'
 Assert-Match $standards 'dismissed' 'D6.9 标准登记建议箱 dismissed 态'
 Assert-Match $standards '去重键按域分叉' 'D6.10 标准登记去重键分叉'
 
+Write-Host 'D6b 探针入参与标准登记'
+
+$skillMd = Get-DocText 'skills/and-localenv-govern/SKILL.md'
+$probeKeyIndex = 0
+foreach ($probeKey in @('probe_roots', 'probe_depth', 'probe_budget_seconds')) {
+    $probeKeyIndex++
+    Assert-Match $skillMd ([regex]::Escape('`' + $probeKey + '`')) ('D6b.' + $probeKeyIndex + ' SKILL.md 入参表含 ' + $probeKey)
+}
+
+$probeRouteIndex = 3
+foreach ($probeRoute in @('process', 'path', 'npm-global', 'registry-uninstall', 'install-dirs', 'user-assist', 'mui-cache', 'app-switched')) {
+    $probeRouteIndex++
+    Assert-Match $standards ([regex]::Escape('`' + $probeRoute + '`')) ('D6b.' + $probeRouteIndex + ' 标准含探针路由 ' + $probeRoute)
+}
+foreach ($verdictState in @('alive', 'orphan', 'undetermined')) {
+    $probeRouteIndex++
+    Assert-Match $standards ([regex]::Escape('`' + $verdictState + '`')) ('D6b.' + $probeRouteIndex + ' 标准含三态之一 ' + $verdictState)
+}
+$probeRouteIndex++
+Assert-Match $standards 'marker' ('D6b.' + $probeRouteIndex + ' 标准登记 marker 白名单')
+$probeRouteIndex++
+Assert-Match $standards 'arkcli-managed-skills' ('D6b.' + $probeRouteIndex + ' 标准登记 arkcli marker 出处')
+$probeRouteIndex++
+Assert-Match $standards 'Hook dispatch' ('D6b.' + $probeRouteIndex + ' 标准登记 teamai hooks marker 出处')
+$probeRouteIndex++
+Assert-Match $standards '探针失败' ('D6b.' + $probeRouteIndex + ' 标准登记探针失败降级纪律')
+$probeRouteIndex++
+Assert-Match $standards ([regex]::Escape('`probe_budget_seconds`')) ('D6b.' + $probeRouteIndex + ' 标准登记 probe_budget_seconds')
+$probeRouteIndex++
+Assert-Match $standards '全局预算' ('D6b.' + $probeRouteIndex + ' 标准登记体积结算全局预算语义')
+
+Write-Host 'D6c SKILL.md 义务六类与安全红线守护'
+
+$redlineStart = $skillMd.IndexOf('## 安全红线')
+$obligStart = $skillMd.IndexOf('## 需要做的事（义务）')
+Assert-True (($redlineStart -ge 0) -and ($obligStart -gt $redlineStart)) 'D6c.1 定位安全红线与义务两节'
+$redlineText = ''
+$obligText = ''
+if (($redlineStart -ge 0) -and ($obligStart -gt $redlineStart)) {
+    $redlineText = $skillMd.Substring($redlineStart, $obligStart - $redlineStart)
+    $obligText = $skillMd.Substring($obligStart)
+}
+Assert-Match $obligText '六类信号' 'D6c.2 义务条目升级为六类信号'
+Assert-Match $obligText 'orphan-app' 'D6c.3 义务含 orphan-app'
+Assert-Match $obligText '孤儿候选只建议' 'D6c.4 义务含孤儿候选只建议不删除'
+Assert-Match $obligText 'undetermined' 'D6c.5 义务含探针失败落 undetermined'
+Assert-False ($redlineText -match 'orphan') 'D6c.6 安全红线节未因探针扩边（无 orphan 字样）'
+Assert-True ($redlineText -match '机制闭集') 'D6c.7 安全红线机制闭集款保持原样'
+
+Write-Host 'D6d 用户手册孤儿候选与探针入参'
+
+$manualText = Get-DocText 'docs/user-guide/ops-skills-manual.md'
+Assert-True ($manualText.Length -gt 0) 'D6d.1 用户手册可读'
+Assert-Match $manualText '孤儿候选' 'D6d.2 手册含孤儿候选说明'
+Assert-Match $manualText '只建议、不进动作边界' 'D6d.3 手册写明孤儿候选只建议不进边界'
+Assert-Match $manualText 'undetermined' 'D6d.4 手册含探针失败降级语义'
+Assert-Match $manualText ([regex]::Escape('`probe_roots`')) 'D6d.5 手册含 probe_roots'
+Assert-Match $manualText ([regex]::Escape('`probe_depth`')) 'D6d.6 手册含 probe_depth'
+Assert-Match $manualText ([regex]::Escape('`probe_budget_seconds`')) 'D6d.7 手册含 probe_budget_seconds'
+
 Write-Host 'D7 命令面模板不带作用域硬编码'
 
 $commandTemplate = Get-DocText 'cli/templates/command.md'

@@ -10,6 +10,7 @@ $here = Split-Path -Parent $PSCommandPath
 $skillRoot = Split-Path -Parent $here
 . (Join-Path $here '_testlib.ps1')
 . (Join-Path $skillRoot 'scripts/lib/catalog.ps1')
+. (Join-Path $skillRoot 'scripts/lib/probe.ps1')
 . (Join-Path $skillRoot 'scripts/lib/scan.ps1')
 
 function New-Entry {
@@ -367,5 +368,204 @@ if ($chainMidInv.Count -eq 1) {
     Assert-Equal 0 ([long]$chainMidInv[0].bytes) 'S16.12 中间条目自身字节不含叶条目'
     Assert-Equal 300 ([long]$chainMidInv[0].excluded_bytes) 'S16.13 中间条目把叶条目字节计入排除'
 }
+
+Write-Host 'S20 存活探针（观测通道）'
+
+# fixture：probeRoot 下四个顶层目录（目录名不出现在任何命中 token 中，
+# 判定只取决于 marker 与命中路，不靠目录名巧合）：
+#   orphan-tool  带 arkcli marker → orphan；copilot 进程路命中 → alive；
+#   unknown-tool 无命中无 marker → undetermined；big-files 5000 文件 → undetermined。
+# copilot 下另有 dead-vendor（含 marker），只在 ProbeDepth=2 时枚举到。
+$probeRoot = New-TestRoot 'scan-probe'
+$orphanToolDir = Join-Path $probeRoot 'orphan-tool'
+[void](New-TestFile (Join-Path $orphanToolDir 'skills\.arkcli-managed-skills.json') '{}' $recent)
+[void](New-TestFile (Join-Path $orphanToolDir 'data.bin') ('x' * 4096) $recent)
+$liveDir = Join-Path $probeRoot 'copilot'
+[void](New-Item -ItemType Directory -Path $liveDir -Force)
+$vendorDir = Join-Path $liveDir 'dead-vendor'
+[void](New-TestFile (Join-Path $vendorDir 'skills\.arkcli-managed-skills.json') '{}' $recent)
+$unknownToolDir = Join-Path $probeRoot 'unknown-tool'
+[void](New-Item -ItemType Directory -Path $unknownToolDir -Force)
+$bigFilesDir = Join-Path $probeRoot 'big-files'
+[void](New-Item -ItemType Directory -Path $bigFilesDir -Force)
+for ($i = 0; $i -lt 5000; $i++) { [IO.File]::WriteAllText((Join-Path $bigFilesDir ("f$i.bin")), 'x') }
+
+# 假采集器：八路全空，Overrides 只覆盖指定路。
+function New-ProbeCollectors {
+    param([hashtable]$Overrides = @{})
+    $collectors = @{}
+    foreach ($route in (Get-HostCleanProbeRouteNames)) {
+        if ($Overrides.ContainsKey($route)) { $collectors[$route] = $Overrides[$route] }
+        else { $collectors[$route] = { @() } }
+    }
+    return $collectors
+}
+
+function New-ScanProbeConfig {
+    param([hashtable]$Overrides = @{})
+    $cfg = @{
+        AgeDays            = 14
+        UnknownRoots       = @()
+        ExtraPaths         = @()
+        UnknownMinBytes    = 1024
+        ScanDepth          = 1
+        SubtreeCap         = 5000
+        ProbeRoots         = @($probeRoot)
+        ProbeDepth         = 1
+        ProbeBudgetSeconds = 20
+    }
+    foreach ($key in $Overrides.Keys) { $cfg[$key] = $Overrides[$key] }
+    return $cfg
+}
+
+# 计数采集器：每路命中一次自增一次，验证单轮采集只执行一轮（8 次）。
+$script:probeCalls = @{ process = 0; path = 0; 'npm-global' = 0; 'registry-uninstall' = 0; 'install-dirs' = 0; 'user-assist' = 0; 'mui-cache' = 0; 'app-switched' = 0 }
+$countingCollectors = @{
+    'process'            = { $script:probeCalls['process']++; @('Copilot-Runtime') }
+    'path'               = { $script:probeCalls['path']++; @('arkcli.ps1') }
+    'npm-global'         = { $script:probeCalls['npm-global']++; @('@andops/cli') }
+    'registry-uninstall' = { $script:probeCalls['registry-uninstall']++; @('SwitchHosts 4.2.0') }
+    'install-dirs'       = { $script:probeCalls['install-dirs']++; @('Xmind') }
+    'user-assist'        = { $script:probeCalls['user-assist']++; @('{6D809377}\Tencent\WeChat\WeChat.exe') }
+    'mui-cache'          = { $script:probeCalls['mui-cache']++; @('C:\X\Quark.exe.FriendlyAppName') }
+    'app-switched'       = { $script:probeCalls['app-switched']++; @('WorkBuddy.WorkBuddy') }
+}
+$probeScan = Invoke-HostCleanScan -Platform 'windows' -Entries @() -Config (New-ScanProbeConfig) -Now $now -ProbeCollectors $countingCollectors
+
+Assert-Equal 4 @($probeScan.orphans).Count 'S20.1 depth=1 全量条目等于容器直接子目录数'
+$probePaths = @($orphanToolDir, $liveDir, $unknownToolDir, $bigFilesDir)
+$leaked = @($probeScan.candidates | Where-Object { $probePaths -contains [string]$_.target })
+Assert-Equal 0 $leaked.Count 'S20.2 探针路径不进清理候选'
+Assert-Equal 0 @($probeScan.skipped).Count 'S20.3 探针不写跳过'
+Assert-Equal 0 @($probeScan.unknown).Count 'S20.4 探针不写未知发现'
+
+$orphanEntry = @($probeScan.orphans | Where-Object { $_.path -eq $orphanToolDir })
+$aliveEntry = @($probeScan.orphans | Where-Object { $_.path -eq $liveDir })
+$unknownEntry = @($probeScan.orphans | Where-Object { $_.path -eq $unknownToolDir })
+$bigEntry = @($probeScan.orphans | Where-Object { $_.path -eq $bigFilesDir })
+Assert-Equal 1 $orphanEntry.Count 'S20.5 orphan 条目在位'
+Assert-Equal 1 $aliveEntry.Count 'S20.6 alive 条目在位'
+Assert-Equal 1 $unknownEntry.Count 'S20.7 无命中无 marker 条目在位'
+Assert-Equal 1 $bigEntry.Count 'S20.8 大文件目录条目在位'
+if ($orphanEntry.Count -eq 1) {
+    Assert-Equal 'orphan' $orphanEntry[0].verdict 'S20.9 八路全空且命中 marker 判 orphan'
+    Assert-True (@($orphanEntry[0].markers) -match 'arkcli').Count -ge 1 'S20.10 orphan 附 marker 出处'
+    Assert-True ([long]$orphanEntry[0].bytes -gt 0) 'S20.11 orphan 体积已结算且大于 0'
+    Assert-True ([bool]$orphanEntry[0].bytes_settled) 'S20.12 orphan 体积结算标记为真'
+    Assert-Equal 1 $orphanEntry[0].depth 'S20.13 顶层目录 depth 为 1'
+}
+if ($aliveEntry.Count -eq 1) {
+    Assert-Equal 'alive' $aliveEntry[0].verdict 'S20.14 进程路命中判 alive'
+    Assert-True (@($aliveEntry[0].hit_routes) -contains 'process') 'S20.15 alive 附命中路由'
+    Assert-True ($null -eq $aliveEntry[0].bytes) 'S20.16 非 orphan 体积保持未结算'
+    Assert-False ([bool]$aliveEntry[0].bytes_settled) 'S20.17 alive 结算标记为假'
+}
+if ($unknownEntry.Count -eq 1) {
+    Assert-Equal 'undetermined' $unknownEntry[0].verdict 'S20.18 无命中无 marker 停留 undetermined'
+    Assert-True ($null -eq $unknownEntry[0].bytes) 'S20.19 undetermined 体积保持未结算'
+}
+if ($bigEntry.Count -eq 1) {
+    Assert-Equal 'undetermined' $bigEntry[0].verdict 'S20.20 5000 文件不改变判定结果'
+}
+
+$probeSummary = $probeScan.probe
+Assert-Equal 8 $probeSummary.routes_total 'S20.21 probe 摘要 routes_total 为 8'
+Assert-Equal 8 $probeSummary.routes_ok 'S20.22 probe 摘要 routes_ok 为 8'
+Assert-Equal 0 $probeSummary.routes_failed 'S20.23 probe 摘要 routes_failed 为 0'
+Assert-Equal 1 @($probeSummary.roots).Count 'S20.24 probe 摘要记录扫描根'
+Assert-Equal $probeRoot ([string]@($probeSummary.roots)[0]) 'S20.25 扫描根为展开后的探针根'
+Assert-Equal 1 $probeSummary.depth 'S20.26 probe 摘要 depth 为 1'
+Assert-Equal 20 $probeSummary.budget_seconds 'S20.27 probe 摘要预算为声明值'
+Assert-False ([bool]$probeSummary.budget_exhausted) 'S20.28 预算未耗尽'
+Assert-Equal 4 $probeSummary.scanned 'S20.29 probe 摘要扫描数等于直接子目录数'
+Assert-Equal 1 $probeSummary.alive 'S20.30 probe 摘要 alive 计数'
+Assert-Equal 1 $probeSummary.orphan 'S20.31 probe 摘要 orphan 计数'
+Assert-Equal 2 $probeSummary.undetermined 'S20.32 probe 摘要 undetermined 计数'
+Assert-True ($probeSummary.elapsed_ms -ge 0) 'S20.33 probe 摘要记录耗时'
+Assert-Equal 1 $probeScan.totals.probe_orphans 'S20.34 totals 记 probe_orphans'
+Assert-Equal 8 (($script:probeCalls.Values | Measure-Object -Sum).Sum) 'S20.35 八路采集单轮各执行一次（4 个目录仍只 8 次调用）'
+
+$depth2Scan = Invoke-HostCleanScan -Platform 'windows' -Entries @() -Config (New-ScanProbeConfig @{ ProbeDepth = 2 }) -Now $now -ProbeCollectors (New-ProbeCollectors @{ 'process' = { @('Copilot-Runtime') } })
+$vendorEntry = @($depth2Scan.orphans | Where-Object { $_.path -eq $vendorDir })
+Assert-Equal 1 $vendorEntry.Count 'S20.36 depth=2 枚举出两层目录'
+if ($vendorEntry.Count -eq 1) {
+    Assert-Equal 2 $vendorEntry[0].depth 'S20.37 两层条目 depth 为 2'
+    Assert-Equal 'orphan' $vendorEntry[0].verdict 'S20.38 两层 marker 目录判 orphan'
+}
+$liveD2 = @($depth2Scan.orphans | Where-Object { $_.path -eq $liveDir })
+if ($liveD2.Count -eq 1) {
+    Assert-Equal 'alive' $liveD2[0].verdict 'S20.39 命中路的父目录不因子目录 marker 翻转'
+}
+Assert-Equal 6 $depth2Scan.probe.scanned 'S20.40 depth=2 扫描数为两层目录并集'
+
+$declaredProbeScan = Invoke-HostCleanScan -Platform 'windows' -Entries @((New-Entry 'user' $orphanToolDir)) -Config (New-ScanProbeConfig) -Now $now -ProbeCollectors (New-ProbeCollectors)
+$declaredOrphan = @($declaredProbeScan.orphans | Where-Object { $_.path -eq $orphanToolDir })
+Assert-Equal 1 $declaredOrphan.Count 'S20.41 声明标注扫描含 orphan 条目'
+if ($declaredOrphan.Count -eq 1) {
+    Assert-True ([bool]$declaredOrphan[0].declared) 'S20.42 catalog 内目标下的壳目录 declared=true'
+    Assert-Equal 'orphan' $declaredOrphan[0].verdict 'S20.43 declared 标注不改变 orphan 结论'
+}
+
+$zeroBudgetScan = Invoke-HostCleanScan -Platform 'windows' -Entries @() -Config (New-ScanProbeConfig @{ ProbeBudgetSeconds = 0 }) -Now $now -ProbeCollectors (New-ProbeCollectors)
+$zeroEntry = @($zeroBudgetScan.orphans | Where-Object { $_.path -eq $orphanToolDir })
+Assert-Equal 1 $zeroEntry.Count 'S20.44 预算 0 扫描含 orphan 条目'
+if ($zeroEntry.Count -eq 1) {
+    Assert-False ([bool]$zeroEntry[0].bytes_settled) 'S20.45 预算 0 时孤儿体积不结算'
+    Assert-True ($null -eq $zeroEntry[0].bytes) 'S20.46 预算 0 时 bytes 为空'
+    Assert-Match ([string]$zeroEntry[0].bytes_reason) '预算' 'S20.47 预算 0 附未结算原因'
+}
+Assert-True ([bool]$zeroBudgetScan.probe.budget_exhausted) 'S20.48 预算 0 标记 budget_exhausted'
+Assert-Equal 4 $zeroBudgetScan.probe.scanned 'S20.49 预算 0 不中止整轮扫描'
+
+# 预算 1 秒：120 个孤儿壳目录，robocopy 进程启动开销保证超出预算，
+# 首个先结算、其后超额项带未结算标记，整轮不中止。
+$budgetRoot = New-TestRoot 'scan-probe-budget'
+for ($i = 1; $i -le 120; $i++) {
+    $shellDir = Join-Path $budgetRoot ('shell-' + $i.ToString('000'))
+    [void](New-TestFile (Join-Path $shellDir 'skills\.arkcli-managed-skills.json') '{}')
+    [void](New-TestFile (Join-Path $shellDir 'data.bin') ('d' * 200))
+}
+$budgetScan = Invoke-HostCleanScan -Platform 'windows' -Entries @() -Config (New-ScanProbeConfig @{ ProbeRoots = @($budgetRoot); ProbeBudgetSeconds = 1 }) -Now $now -ProbeCollectors (New-ProbeCollectors)
+Assert-Equal 120 $budgetScan.probe.scanned 'S20.50 预算耗尽不中止整轮扫描'
+Assert-Equal 120 $budgetScan.probe.orphan 'S20.51 预算耗尽不影响判定计数'
+$settledCount = @($budgetScan.orphans | Where-Object { [bool]$_.bytes_settled }).Count
+$unsettledCount = @($budgetScan.orphans | Where-Object { ([string]$_.bytes_reason) -match '预算' }).Count
+Assert-True ($settledCount -ge 1) 'S20.52 预算内的孤儿先到先结算'
+Assert-True ($unsettledCount -ge 1) 'S20.53 预算耗尽后超额孤儿带未结算标记'
+Assert-True ([bool]$budgetScan.probe.budget_exhausted) 'S20.54 预算耗尽标记为真'
+Assert-Equal 120 ($settledCount + $unsettledCount) 'S20.55 结算态二分完备（已结算 ∪ 未结算 = 全体孤儿）'
+
+$failScan = Invoke-HostCleanScan -Platform 'windows' -Entries @() -Config (New-ScanProbeConfig) -Now $now -ProbeCollectors (New-ProbeCollectors @{ 'process' = { throw '进程表权限不足' } })
+$failEntry = @($failScan.orphans | Where-Object { $_.path -eq $orphanToolDir })
+Assert-Equal 1 $failEntry.Count 'S20.56 失败扫描含该条目'
+if ($failEntry.Count -eq 1) {
+    Assert-Equal 'undetermined' $failEntry[0].verdict 'S20.57 采集路抛错时孤儿降级 undetermined'
+    Assert-True (@($failEntry[0].failed_routes) -contains 'process') 'S20.58 失败路由随条目记账'
+    Assert-Equal 0 @($failEntry[0].hit_routes).Count 'S20.59 降级条目无命中路由'
+}
+Assert-Equal 1 $failScan.probe.routes_failed 'S20.60 probe 摘要失败路数为 1'
+Assert-True (@($failScan.probe.failed_routes) -contains 'process') 'S20.61 probe 摘要失败路由清单'
+Assert-Equal 7 $failScan.probe.routes_ok 'S20.62 probe 摘要 ok 路数为 7'
+Assert-Equal 0 $failScan.probe.alive 'S20.63 失败轮无 alive 计数'
+Assert-Equal 0 $failScan.totals.probe_orphans 'S20.64 降级轮不产生孤儿计数'
+
+$capProbeRoot = New-TestRoot 'scan-probe-cap'
+foreach ($n in @('cap-a', 'cap-b', 'cap-c')) {
+    [void](New-Item -ItemType Directory -Path (Join-Path $capProbeRoot $n) -Force)
+}
+[void](New-TestFile (Join-Path $capProbeRoot 'cap-a\skills\.arkcli-managed-skills.json') '{}')
+$capProbeScan = Invoke-HostCleanScan -Platform 'windows' -Entries @() -Config (New-ScanProbeConfig @{ ProbeRoots = @($capProbeRoot); SubtreeCap = 2 }) -Now $now -ProbeCollectors (New-ProbeCollectors)
+$overCapEntries = @($capProbeScan.orphans | Where-Object { ([string]$_.reason) -match '超上限' })
+Assert-Equal 1 $overCapEntries.Count 'S20.65 枚举超上限的目录被保留并标记'
+if ($overCapEntries.Count -eq 1) {
+    Assert-Equal 'undetermined' $overCapEntries[0].verdict 'S20.66 超上限目录保留为 undetermined（与 unknown 超限即丢弃相反）'
+    Assert-Equal 0 @($overCapEntries[0].failed_routes).Count 'S20.67 超上限不是探针失败'
+}
+$capAEntry = @($capProbeScan.orphans | Where-Object { $_.path -eq (Join-Path $capProbeRoot 'cap-a') })
+Assert-Equal 1 $capAEntry.Count 'S20.68 上限内条目在位'
+if ($capAEntry.Count -eq 1) {
+    Assert-Equal 'orphan' $capAEntry[0].verdict 'S20.69 上限内的目录照常判定'
+}
+Assert-Equal 3 $capProbeScan.probe.scanned 'S20.70 超上限目录计入扫描数'
 
 Complete-Tests -Suite 'scan'
