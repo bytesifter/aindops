@@ -124,7 +124,37 @@
 
 ## 五、维 2：skill 标准 ↔ 引擎行为
 
-（任务 3.2 执行后填充。）
+### 5.1 G3 判据声明 vs `judge()` 输出面（integration-standards.md §三 L21-46）
+
+| 声明（integration-standards.md） | 引擎实测（worktree_merge_check.py） | 判定 |
+|----------------------------------|--------------------------------------|------|
+| 数据源 = 计划（事前）+ 证据按 `code_fingerprint` 逐「层 × 被测单位」寻址（L33） | `resolve_evidence` 按 `*/latest/<层>/<单位>/summary.json` 模式寻址（L551-552），L568 指纹相等判定 | 一致 |
+| 门禁只读 `summary.json` 四键 `status` / `code_fingerprint` / `carrier` / `counts.invalid_skips`，[禁止] 解析 `report.md`（L41） | `_evidence_result`（L574-597）只读 `status` / `counts` / `carrier`，指纹经 L568；引擎全文无 `report.md` 读取 | 一致 |
+| 豁免矩阵：`needed` 层证据缺失 / `fail` / `not_executed` 阻断；`not_needed` 层一律放行（L38-39） | 模块 docstring L41-47 同语义；`judge()` 仅装配 `needed` 层义务（L654 起） | 一致 |
+| 等价捷径：计划三层全 `not_needed` → G3 无需证据通过，其余判据照旧（L27） | 引擎 L47 同义；全 `not_needed` 时 `per_layer` 无义务、`docs_triad` 照判（本审计测试计划即活体样本） | 一致 |
+| 同层多单位任一非 `pass` 即阻断；义务单位逐一对账，缺单位即缺证据；激活层无单位负义务 = 声明面矛盾阻断（L43） | L654 逐负义务单位对账 + L894「计划激活该层，但 test_units 无单位负该层义务」阻断 | 一致 |
+| 代码指纹与待合并代码不一致 → 证据视同未执行（stale），[禁止]「之前跑过」放行（L45） | `_evidence_result` stale 语义（L575-580） | 一致 |
+| `task_completeness` 只报数、不据此自动阻断，交人判（L29） | L846 注释明示「只报数，不据此阻断」+ L949 仅出字段，`reasons[]` 不含任务未完成 | 一致 |
+| 完成度三态 `complete` / `incomplete` / `undecidable` 交人判（qualify SKILL.md L49 义务） | `completeness_verdict`（L738 起）三态；零任务集判 `undecidable` 防「零集恒真」静默绕过 | 一致 |
+
+### 5.2 `docs_triad` 门禁声明 vs CLI 暴露面（qualify SKILL.md L51）
+
+- 声明：机械面由 `docs_triad` 判定（任一 missing / hollow / broken 即阻断，reasons 直连补课路径）。
+- 实测：`judge()` 内嵌 triad（L933），triad `reasons[]` 并入顶层 `reasons[]`（L934），JSON `docs_triad` 字段剔除 reasons 仅留状态（L950，避免重复）——「reasons 直连补课路径」经顶层 reasons 兑现。CLI（`main` L956 起）仅暴露 `--dir` / `--change` / `--changes-dir` / `--completeness-only`，无独立 triad 入口；但声明未要求独立入口，完整 `judge()` 即得 triad 判定。
+- 判定：证实一致——提案阶段「CLI 无独立 triad 入口」疑点不构成声明与行为的不一致（判定面在 `judge()` 内完整可达）；triad-only 快查无入口是真实缺口，记建议项 F2.2（入种子清单）。
+
+### 5.3 层激活语义分裂：qualify 执行面 vs admit 对账面（F2.1）
+
+qualify 执行装配（SKILL.md L32 `layers` 默认「按 `AGENTS-test.md` §一（unit 必跑）」+ L34 默认链「本次输入 > skill 默认」）与 admit 对账（G3 按计划表态装配义务）之间无计划读面衔接：qualify 侧既可在计划声明 `not_needed` 的层上跑测试（超承诺，G3 不拦），也可在计划声明 `needed` 的层上不跑（默认链不含计划表态）——后者将确定性地在 admit G3 被拦「承诺未兑现」，材料链内无任何机制在执行前防住这一自相矛盾工作流。
+
+根因同 F2（qualify 计划读面被合并丢弃），但本条是标准间语义分裂的独立实锤（不止引用悬空）：执行面与对账面对「哪些层激活」给出两套互不引用的答案。
+
+判定：证实（F2.1，severity 中——确定性门禁失败的工作流存在，缓解因素是执行者可凭 verify-standards 消费条款自行读计划）。
+
+### 5.4 维 2 小结
+
+证实 1（F2.1）、证伪 8（5.1 表八项声明-行为对照全一致 + 5.2 调用面）、建议 1（F2.2 triad-only 入口缺失）。
+
 
 ## 六、维 3：模板 ↔ 标准 ↔ 产物
 
