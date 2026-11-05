@@ -158,7 +158,34 @@ qualify 执行装配（SKILL.md L32 `layers` 默认「按 `AGENTS-test.md` §一
 
 ## 六、维 3：模板 ↔ 标准 ↔ 产物
 
-（任务 3.3 执行后填充。）
+样本：测试证据取 master 最新（`dev-notes/test-reports/master/latest/`，指纹 `1961882`，T2 20261105-195827 回传）；治理报告取最新 env-tidy 产物（`dev-notes/governance/20261102-201657.md`）；收口报告取最新 admit 产物（`dev-notes/governance/20261105-195827.md` 与前一轮 `20261105-135617.md`）。
+
+### 6.1 测试证据：`_shared/templates/test-report.md` ↔ `AGENTS-test.md` §3.2 ↔ 产物
+
+| 对照 | 结果 | 判定 |
+|------|------|------|
+| `summary.json` 机器读面：模板 shape（L21-38）↔ 渲染面 `evidence_emit`（`deploy/deploy.sh:305-307`）↔ 真实产物（unit/andops、systest/andops、e2e 三份） | 逐字段一致：layer / unit / status / code_fingerprint / timestamp / counts 六桶 / carrier / reason；e2e `unit=null` + counts 全 `null`（未采集禁写 0）、carrier 省略不写 null，三处同语义 | 一致（证伪「机器面漂移」候选） |
+| `report.md` 人读面：模板结构节（L48-86：摘要表 / 用例数变化 / 明细 / 关键风险）↔ 产物（`latest/unit/andops/report.md`：扁平五桶表，无摘要节 / 变化 / 明细 / 风险） | 全面不符；但模板 L5 已预先让渡权威（「实际渲染结构以入口 `evidence_emit` 产出为准」），渲染面 `deploy.sh:312-319` 与产物逐字一致 | 形式一致（证伪「违规」候选）；模板人读面结构节实为死文本，记建议项 F3.4 |
+| 字段权威声明：模板 L5「字段约定的唯一权威在 `AGENTS-test.md` §3.2」↔ 规范 §3.2 必含字段清单（L124）↔ 模板与产物携带的 `timestamp` | `timestamp` 不在规范必含清单（L124 仅 layer / unit / status / code_fingerprint / counts / carrier / reason），但模板、渲染面、产物三方均携带，且 AI 门禁消费它（integration-standards.md L124「timestamp 与 Job 时间线冲突」复核项） | 不一致（F3.1，低危——权威声明与实际字段集不符） |
+| `latest/` 滞留物：`latest/e2e/andops/summary.json`（2026-10-25、键 `app`、无 `unit` 键、旧指纹 `7a5c207`） | 不符当前模板 shape 与 §3.2（unit 必含 / e2e unit=null）；引擎 e2e 寻址模式只匹配 `latest/e2e/summary.json`（`worktree_merge_check.py:551`），该文件对门禁不可见，无消费方亦无清理机制 | 不一致（F3.2，低危——latest/ 内静默滞留模板外形状证据） |
+
+### 6.2 治理报告：`governance-report.md` 模板 ↔ `governance-standards.md` §八 ↔ 产物
+
+- 标准 §八（L96）声明结构唯一权威 = 模板、本文件不复述结构——权责切分清晰（证伪「标准复述模板结构」候选）。
+- 样本 `20261102-201657.md`：标题、元数据七项（时间 / 应用 / 执行入口 / 操作档 / 规范版本 / 会话闲置阈值）、要点、总览（会话锚）、残区、契约小节 `## 候选对象（未合并）` 与 `## 派生残留（无主）` 标题逐字命中模板，消费契约面完好（证伪「契约小节漂移」候选）。
+- 观察（不入 finding）：样本「应用」字段填 projectID 哈希而非 projectID（模板占位 `<projectID>`）；前一轮收口报告（135617）因 projectID 解析失败以人判口径补记——字段语义轻微漂移，模板未定义解析失败时的填法。
+
+### 6.3 收口报告：`integration-report.md` 模板 ↔ `integration-standards.md` §八 ↔ 产物
+
+- 模板八节（要点 / 合并门禁与合并 / 变更归档 / master 收口提交与发布 / master 集成验证结果 / 未合并（原因）/ 异常 / 图例）在两份样本中**全部在场**（证伪「模板节缺失」候选）。
+- 但两份样本各自**新增了模板外整节**：`20261105-135617.md` L60「派生对象回收（合并后）」、`20261105-195827.md` L15「宽松模式覆盖记录（决定留痕）」。模板 L5 仅授权人读层「自由重排」，未授权新增小节；而模板自称结构唯一权威（L3）。
+- 上游根源：标准确有对应义务而无模板落点——integration-standards.md L13 / L57-60 赋 admit「合并后回收目标机三派生对象」义务（governance 模板 L7 亦声明该结果由收口报告记录），integration-report.md 却无对应小节；宽松模式覆盖留痕（195827 实际发生）同样无位。标准要求记录、模板不设位、产物即兴发挥——结构漂移实锤。
+- 判定：不一致（F3.3，中危——真实发生的记录义务在结构权威中无落点，两份样本已各自即兴增节）。
+
+### 6.4 维 3 小结
+
+证实 3（F3.1 timestamp 权威错位、F3.2 latest/ 滞留物、F3.3 标准义务无模板落点）、证伪 4（summary.json 机器面三方一致、report.md 权威让渡、治理契约小节、收口八节齐备）、建议 1（F3.4 模板人读面结构节失准）、观察 2（应用字段填法漂移 ×2）。
+
 
 ## 七、维 4：消费链完整性（悬空引用扫描）
 
