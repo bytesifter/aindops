@@ -2,9 +2,9 @@
 
 ## 1. 迭代三方案（齐备判据 `./norms/AGENTS-docs.md` §1.8）
 
-- [ ] 1.1 建 `dev-notes/requirements/audit-qualify-admit-materials/README.md`：需求清单带 `R-<n>` 序号（R-1 五维审计覆盖、R-2 种子 finding 连根因入册、R-3 修复种子清单移交物、R-4 报告体例与只读边界合规），含判据摘要与下游承接项（显式写「无」）；验证：README 存在、含 `R-1` 至 `R-4` 标识、含下游承接项「无」声明。
-- [ ] 1.2 建 `dev-notes/proposals/audit-qualify-admit-materials/README.md`：方案总览（决策摘要：D1 承载形态、D2 五维协议、D4 判定态口径、D5 审计基线），正文含迭代名 `audit-qualify-admit-materials`；验证：README 存在且正文含迭代名，决策与 `openspec/changes/audit-qualify-admit-materials/design.md` 一致。
-- [ ] 1.3 建 `dev-notes/test-plans/audit-qualify-admit-materials/README.md`：以 `R-<n>` 标识引用其覆盖的需求项，内嵌 ` ```test-stances ` 表态段——三层均 `not_needed` 且理由非空（纯文档审计：无实现代码、无运行时产物、无入口交互，格式判据 `./norms/AGENTS-test.md` §1.3）；验证：README 存在、`R-<n>` 互引可检、表态段可被引擎解析（`extract_declared_stances` 喂入返回三态且无 error）。
+- [x] 1.1 建 `dev-notes/requirements/audit-qualify-admit-materials/README.md`：需求清单带 `R-<n>` 序号（R-1 五维审计覆盖、R-2 种子 finding 连根因入册、R-3 修复种子清单移交物、R-4 报告体例与只读边界合规），含判据摘要与下游承接项（显式写「无」）；验证：README 存在、含 `R-1` 至 `R-4` 标识、含下游承接项「无」声明。
+- [x] 1.2 建 `dev-notes/proposals/audit-qualify-admit-materials/README.md`：方案总览（决策摘要：D1 承载形态、D2 五维协议、D4 判定态口径、D5 审计基线），正文含迭代名 `audit-qualify-admit-materials`；验证：README 存在且正文含迭代名，决策与 `openspec/changes/audit-qualify-admit-materials/design.md` 一致。
+- [x] 1.3 建 `dev-notes/test-plans/audit-qualify-admit-materials/README.md`：以 `R-<n>` 标识引用其覆盖的需求项，内嵌 ` ```test-stances ` 表态段——三层均 `not_needed` 且理由非空（纯文档审计：无实现代码、无运行时产物、无入口交互，格式判据 `./norms/AGENTS-test.md` §1.3）；验证：README 存在、`R-<n>` 互引可检、表态段可被引擎解析（`extract_declared_stances` 喂入返回三态且无 error）。
 
 ## 2. 审计准备（基线与证据复核）
 
