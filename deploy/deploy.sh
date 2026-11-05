@@ -225,10 +225,12 @@ MACHINE="$(sed -n 's/^[^#]*$/&/p' .opencode/machines/active 2>/dev/null | grep -
 MACHINE_ENV=".opencode/machines/${MACHINE}.env"
 [ -f "${MACHINE_ENV}" ] || die "缺机器声明面：${MACHINE_ENV}"
 # shellcheck disable=SC1090
+# 显式预设 REGISTRY（契约测试桩接管机器域事实的钩子）优先于机器声明面；未预设时机器面为权威
+PRSET_REGISTRY="${REGISTRY:-}"
 source "${MACHINE_ENV}"
 HOST="${HOST:?机器声明面缺 HOST}"
 REGISTRY_PORT="${REGISTRY_PORT:-5000}"
-REGISTRY="${REGISTRY:-${HOST}:${REGISTRY_PORT}}"
+REGISTRY="${PRSET_REGISTRY:-${REGISTRY:-${HOST}:${REGISTRY_PORT}}}"
 def_key() { sed -n '/^machine:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${2}:[[:space:]]*//p" | head -1 | tr -d '\"'; }
 RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:-$(def_key x runner_python_image)}"
 RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:-$(def_key x runner_node_image)}"
@@ -718,8 +720,8 @@ _recycle_collect() { # $1=类型组  $2=jsonpath -> 每行「ns/name image...」
     kubectl get "$1" -A -o jsonpath="$2" 2>/dev/null
 }
 
-_recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry 已解析；rc9=非本 registry（调用方按原串保守比较）；rc1=解析失败
-    local ref="$1" base="${REGISTRY%/}" repo tag hdr
+_recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry 已解析；rc8=死引用（registry 无此 manifest，404）；rc9=非本 registry（调用方按原串保守比较）；rc1=解析失败
+    local ref="$1" base="${REGISTRY%/}" repo tag hdr http_rc=0
     case "${ref}" in
         "${base}"/*) ref="${ref#"${base}"/}" ;;
         *) return 9 ;;
@@ -728,9 +730,12 @@ _recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry
         *:*) repo="${ref%%:*}"; tag="${ref##*:}" ;;
         *) return 1 ;;
     esac
+    http_rc=0
     hdr="$(curl -fsS -m 5 -o /dev/null -D - \
         -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
-        "http://${base}/v2/${repo}/manifests/${tag}" 2>/dev/null)" || return 1
+        "http://${base}/v2/${repo}/manifests/${tag}" 2>/dev/null)" || http_rc=$?
+    [ "${http_rc}" -eq 22 ] && return 8   # 404：registry 无此 manifest = 死引用（不可能再拉起，也不贡献保留集）
+    [ "${http_rc}" -ne 0 ] && return 1    # 其余失败（超时/网络等）：解析失败，调用方全停
     local digest
     digest="$(printf '%s' "${hdr}" | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest:[[:space:]]*//p' | head -n 1)"
     [ -n "${digest}" ] || return 1
@@ -752,10 +757,12 @@ verb_recycle() {
 
     local items="" n_ok=0 n_absent=0 n_ref=0 n_fail=0 hard_stop=""
 
-    # ---- §3.2 之 1：目标来源 = 运行态（被回收 ns 的 Pod 实际引用；删 ns 前读；空集合法） ----
+    # ---- §3.2 之 1：目标来源 = 运行态（被回收 ns 的 Running Pod 实际引用；删 ns 前读；空集合法） ----
+    # 运行态 = status.phase=Running：Completed/Succeeded/Failed Pod 的容器已退出、不再发起镜像拉取，不入候选
+    # （否则已完成 Job 的 Pod 会让共享基建镜像被误判为 ns 专属候选）。
     local ns_images="" rc_read=0
     if kubectl get ns "${ns}" >/dev/null 2>&1; then
-        ns_images="$(kubectl get pods -n "${ns}" -o jsonpath='{range .items[*]}{.spec.containers[*].image}{"\n"}{.spec.initContainers[*].image}{"\n"}{end}' 2>/dev/null)" || rc_read=$?
+        ns_images="$(kubectl get pods -n "${ns}" --field-selector=status.phase=Running -o jsonpath='{range .items[*]}{.spec.containers[*].image}{"\n"}{.spec.initContainers[*].image}{"\n"}{end}' 2>/dev/null)" || rc_read=$?
         [ "${rc_read}" -eq 0 ] || hard_stop="运行态读取失败：ns ${ns} 的 Pod 镜像引用读不到（无法建立目标事实，全停）"
     fi
 
@@ -783,6 +790,7 @@ verb_recycle() {
                 snap_refs+="|${ref}|"
                 digest="$(_recycle_image_digest "${ref}")"; rc_d=$?
                 [ "${rc_d}" -eq 9 ] && continue              # 非本 registry 引用：不进 digest 判据（候选原串比对兜底）
+                [ "${rc_d}" -eq 8 ] && continue              # 死引用（registry 无此 manifest）：不可能再拉起、不贡献保留集，不阻断判据建立
                 if [ "${rc_d}" -ne 0 ] || [ -z "${digest}" ]; then
                     hard_stop="快照引用 digest 解析失败：${ref}（判据无法建立，全停）"
                     break 2
@@ -803,6 +811,9 @@ SNAP_EOF
             seen+="${img}|"
             digest="$(_recycle_image_digest "${img}")"; rc_d=$?
             if [ "${rc_d}" -eq 9 ]; then digest="${img}"; fi   # 非本 registry：按原串保守比对
+            if [ "${rc_d}" -eq 8 ]; then
+                items+="absent|${img}|已不存在（registry 无此 manifest，幂等重入命中）"$'\n'; n_absent=$((n_absent+1)); continue
+            fi
             if [ "${rc_d}" -eq 1 ]; then
                 items+="failed|${img}|digest 解析失败（无法判引用共享，保守不删）"$'\n'; n_fail=$((n_fail+1)); continue
             fi

@@ -111,7 +111,13 @@ for a in "$@"; do
     esac
 done
 if [ "${mode}" = "hdr" ]; then
-    printf 'Docker-Content-Digest: sha256:%s\r\n' "$(printf '%s' "${url#*/manifests/}" | sha256sum | cut -d' ' -f1)"
+    # 404 档（死引用）：URL 含 RC_DEAD_MARK → 模拟 registry MANIFEST_UNKNOWN（curl -f 生效 → rc22）
+    if [ -n "${RC_DEAD_MARK}" ] && case "${url}" in *"${RC_DEAD_MARK}"*) true ;; *) false ;; esac; then
+        exit 22
+    fi
+    # digest 按 <repo>:<tag> 派生（同 tag 异 repo 不碰撞；真实 digest 域的确定性替身）
+    _rest="${url#*/v2/}"; _key="${_rest%/manifests/*}"; _tag="${_rest##*/manifests/}"
+    printf 'Docker-Content-Digest: sha256:%s\r\n' "$(printf '%s' "${_key}:${_tag}" | sha256sum | cut -d' ' -f1)"
     exit 0
 fi
 if [ "${mode}" = "del" ]; then
@@ -129,8 +135,8 @@ CAND="127.0.0.1:5000/andops/demo:v1"
 
 reset_scenario() {
     : >"${RC_KUB_LOG}"; : >"${RC_CURL_LOG}"; rm -f "${RC_NS_DELETED}"
-    RC_NS_PRESENT=1 RC_CAND_IMAGE="" RC_SNAP_DEPLOY="" RC_SNAP_POD="" RC_SNAP_FAIL=0 RC_DEL_FAIL=0
-    export RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL
+    RC_NS_PRESENT=1 RC_CAND_IMAGE="" RC_SNAP_DEPLOY="" RC_SNAP_POD="" RC_SNAP_FAIL=0 RC_DEL_FAIL=0 RC_DEAD_MARK=""
+    export RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK
 }
 run_recycle() {  # $@ = 附加入口参数（如 --json）；stdout → $OUT；退出码直通
     PATH="${STUB}:${PATH}" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" "$@" >"${OUT}" 2>/dev/null
@@ -201,8 +207,26 @@ PY_EOF
 )"
 t "(5-g) --json 聚合退出码与 items 一致" "ok" "${j}"
 
+# ---- (5-h) 快照死引用不阻断判据：快照含 registry 已无 manifest 的引用（404）→ 判据仍建立，候选正常放行 ----
+# 真集群实证（20261105 101）：共享 registry 上他项目删镜像未删 Pod 的陈旧引用曾致全停；死引用不可能再拉起，不贡献保留集。
+reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE="${CAND}"
+RC_SNAP_DEPLOY="other/app1 127.0.0.1:5000/other/alive:v1 127.0.0.1:5000/other/dead:v1"; RC_DEAD_MARK="other/dead"
+export RC_SNAP_DEPLOY RC_DEAD_MARK
+rc=0; run_recycle || rc=$?
+t "(5-h) 快照含死引用 rc=0（不全停）" "0" "${rc}"
+t "(5-h) 候选未被死引用阻断（DELETE 已发起）" "1" "$(grep -q 'DELETE ' "${RC_CURL_LOG}" && echo 1 || echo 0)"
+t "(5-h) 候选被报已回收（活引用未误伤判据放行）" "1" "$(grep -q '已回收' "${OUT}" && echo 1 || echo 0)"
+
+# ---- (5-i) 候选为死引用：registry 已无此 manifest → 「已不存在」态、零删除、rc=0 ----
+reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE="127.0.0.1:5000/andops/dead:v9"; RC_DEAD_MARK="andops/dead"
+export RC_CAND_IMAGE RC_DEAD_MARK
+rc=0; run_recycle || rc=$?
+t "(5-i) 候选死引用 rc=0（已不存在态）" "0" "${rc}"
+t "(5-i) 报告含「已不存在」（absent 逐项行）" "1" "$(grep -q 'registry 无此 manifest' "${OUT}" && echo 1 || echo 0)"
+t "(5-i) 零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
+
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
-unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL
+unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK
 
 # ================================================================
 # (1)(2)(3)(5r)(6) 目标机全动词链（kubectl 缺失 → 显式 SKIP，不计 fail）
