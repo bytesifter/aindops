@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-05
+skip_specs: true
+goal: 新增概念文档类型规范：落点 docs/concepts/<主题>/、声明式双端刻度（不朽端/精确端）及各自纪律、附录台账、质量线、出处闸门本地化、变更映射与默认值登记
