@@ -254,9 +254,9 @@ L3 / L4 / L6 / L8 与树相符（裁定 --skip-specs 与 `9070b5d` 归档移动�
 - 声称（`dev-notes/governance/20261105-195827.md:12`）：「归档：3 个 change（……前两者 delta 按 §五『被取代』裁定 --skip-specs，裁定留痕随 change 入 archive/）」——「前两者」含 backfill-stranded-test-plans。
 - 树现状：backfill **全历史零 delta**（`git log --all -- openspec/changes/backfill-stranded-test-plans/specs` 零提交；合并提交 `4eed2ab` 树中该 change 仅 5 个文件、无 specs/）；其 `.openspec.yaml` 的 `skip_specs: true` 为出生声明（created 2026-11-04），非归档裁定。§五 L72 裁定三态以「change 存在 delta」为前提——backfill 不落入裁定路径，**无裁定书是合规而非缺失**。
 - 内部矛盾：同报告 L53 归档表格对 backfill 的记载本身精确（「skip_specs（yaml 声明，无 delta）」），L12 要点叙述与 L53 表格、与树现状双重不一致。
-- 判定：证实（F5.2，低危——要点叙述失真；wire / liveness 裁定书在场且合规，机制面无损）。
-
-附带核实：195827 L11「原门禁 reasons 全文留痕」为真（L87-95 四行详细 reasons，含指纹 `2def3e2` 无命中、wire 三方案缺失明细）。
+- 附带核实一：195827 L11「原门禁 reasons 全文留痕」为真（L87-95 四行详细 reasons，含指纹 `2def3e2` 无命中、wire 三方案缺失明细）。
+- 附带核实二：L33-37 冲突裁定留痕「6 个逻辑文件取 master 侧」与树相符——L37 显式把 `AGENTS-test.md` 列为**非冲突正常并入**（wire 侧文本幸存，与 `4eed2ab` 实测一致），疑点证伪；但 L37 同段「wire 引擎增量由 master 更新版本承载」为失真声称——master 并未承载该增量（引擎常量、引擎测试、qualify 读面、指纹指针句全部丢弃，见 8.6），此为 F1 / F2 悬空态的直接叙述根源。
+- 判定：证实（F5.2，中危——收口报告两处声称与树不符：L12 backfill 裁定路径误并（低）、L37 「承载」声称与丢弃事实相反（本条实质）；裁定书与收口报告随归档冻结，失真永久留痕且曾被后续审计面引用为权威）。
 
 ### 8.6 裁定核对附带发现：wire 被丢弃增量全谱（修订 F1 / F2 根因粒度）
 
@@ -275,24 +275,101 @@ L3 / L4 / L6 / L8 与树相符（裁定 --skip-specs 与 `9070b5d` 归档移动�
 
 ### 8.7 维 5 小结
 
-证实 1（F5.2 要点失真）、证伪 1（F5.1 specs 空壳疑云）、裁定书声称核实为真 8 条（wire 4 + liveness 全部）、195827 reasons 留痕为真；附带产出 wire 增量全谱（8.6，并入种子清单输入）。
+证实 1（F5.2：L12 backfill 路径误并 + L37「承载」声称失真）、证伪 1（F5.1 specs 空壳疑云）、裁定书声称核实为真 8 条（wire 4 + liveness 全部）、195827 reasons 留痕与 6 文件冲突处置留痕为真；附带产出 wire 增量全谱（8.6，并入种子清单输入）。
+
 
 
 ## 九、被证伪项
 
-（任务 4.1 定稿填充。）
+审计全程共排除 14 个不一致候选。逐项判决如下（判定均为「口径实际一致，候选误报」；证据锚见对应节）：
+
+| # | 被证伪候选 | 判据（跨引） |
+|---|-----------|--------------|
+| 伪 1 | 表态解析器整体偏离规范 §1.3 三态语义 | 八组样例七组一致（§4.2）：合法段、无 reason、空白 reason、缺层、未闭合 fence、未知层、无段的行为全部与规范吻合 |
+| 伪 2 | 层清单 / 载体常量漂移 | `LAYERS` / `UNIT_LAYERS` / `CARRIER_VALUES` 与规范逐字一致（§4.3） |
+| 伪 3 | G3 门禁声明与引擎行为不符 | 八项声明-行为对照全一致：数据源寻址、四键只读、豁免矩阵、等价捷径、逐单位对账、stale 语义、task_completeness 只报数、三态 verdict（§5.1） |
+| 伪 4 | `docs_triad` 判定面断裂 | `judge()` 内嵌 + 顶层 reasons 透出，声明可达（§5.2） |
+| 伪 5 | `summary.json` 机器读面三方漂移 | 模板 ↔ `evidence_emit` 渲染面 ↔ 产物逐字段一致（§6.1） |
+| 伪 6 | `report.md` 人读面渲染违规 | 模板 L5 预先让渡权威给渲染面，渲染面与产物一致（§6.1；模板结构节失准另记建议项 F3.4） |
+| 伪 7 | 治理报告契约小节漂移 | `## 候选对象（未合并）` 与 `## 派生残留（无主）` 标题在最新样本逐字命中（§6.2） |
+| 伪 8 | 收口报告模板节缺失 | 八节在两份样本全部在场（§6.3；模板外增节另记 F3.3） |
+| 伪 9 | 文件级路径引用悬空 | 361 条引用除占位符样例外零真实缺失，目标文件全在（§7.1） |
+| 伪 10 | 引擎符号 / 共享脚本悬空 | 13 个符号、7 个 `_shared` 脚本全部存在（§7.1） |
+| 伪 11 | 装配面镜像漂移 | `skills/` 与 `.opencode/skills/` 逐字节一致（§7.1） |
+| 伪 12 | §锚失效 / 标准版本号引用失真 | 抽查锚全命中实际标题；报告引用 v2.1 / v2.6 与页脚一致（§7.1） |
+| 伪 13 | specs 层仍然存在（F5.1） | git 树零 specs、磁盘仅空壳残留、历史提交全为删除（§8.4） |
+| 伪 14 | 195827「6 文件取 master 侧」与 norms wire 文本幸存矛盾 | L37 显式将 `AGENTS-test.md` 列为非冲突正常并入，与 `4eed2ab` 实测一致（§8.5 附带核实二） |
+
+结构性观察：被证伪项高度集中于「机械可判定面」——引擎常量、解析器行为、G3 判定、机器读证据面、路径与锚点全部健在；不一致全部落在「声明面 ↔ 可执行面的跨层衔接」与「叙述性声称 ↔ 树现状」两类。这与半截合并的事故形态（声明面幸存、可执行面丢弃）互为印证。
+
 
 ## 十、残留疑点
 
-（任务 4.1 定稿填充。）
+按 D4 口径，以下各项证据不足或属本审计协议未覆盖面，不判证实亦不判证伪，显式承载：
+
+1. **语义面穷尽性边界**：维 4 语义扫描覆盖「被引用而无读点 / 生产者」类悬空；未做声明-行为对照的面包括——`_shared` 其余 6 个脚本（worktree_branch_changes / worktree_classify / worktree_gate / worktree_inventory / worktree_ops_gate / local_copy_sync）与消费其输出的 skill 声明、`deploy.sh` 渲染面除证据链主字段外的字段级契约、openspec 钩子表与引擎参数的对应。这些面存在与 F2 同构悬空的理论可能，留待后续专项审计或种子 S4 的机器断言覆盖。
+2. **F1.1 修复方向的立法分叉（待人定，本审计不裁决）**：「测试计划是否计入证据指纹」存在真实立法冲突——规范 §3.2 L130（排除）vs 引擎注释 L116-117 + master 侧测试 `test_code_fingerprint_ignores_governance_but_not_triad`（L544，含计划）+ 归档裁定书 L8（含计划）的二对一结构。改任何一侧都要同时动测试与裁定叙事，方向选择属立法决策。
+3. **治理报告「应用」字段填法漂移（观察级）**：模板占位 `<projectID>`，实际样本出现 projectID 哈希（20261102-201657）与人判口径（135617 解析失败补记）两种填法；模板未定义解析失败时的填法。影响面小（单字段、人读层），未构成独立 finding。
+4. **冲突 6 文件中 `deploy/deploy.sh` 的 wire 侧增量未逐项复核**：195827 L35 将其列入冲突清单，但 wire 实现提交 `a810f6d` 的 stat 不含 deploy.sh（该增量应来自 wire 分支携带的其他提交）；本审计对渲染面的核对（§6.1）已确认现行渲染面与模板、产物一致，wire 侧原始增量是否全数丢失未展开。
+5. **基线时效**：全部证据锚定基线 `e6df1b0`（§一）；审计在本 change 专属 feature worktree 隔离执行，期间 master 未前进；基线之后的并行合入不在本报告覆盖内。
+
 
 ## 十一、修复种子清单（移交后续 change）
 
-（任务 4.1 定稿填充。）
+### 11.1 证实 finding 总册（移交输入）
+
+| 编号 | 摘要 | 严重度 | 权威锚 |
+|------|------|--------|--------|
+| F1.1 | 指纹排除差集：规范 §3.2 三剔除 vs 引擎 `FINGERPRINT_EXCLUDES` 两剔除（差集 `dev-notes/test-plans/`） | 高 | `norms/AGENTS-test.md:130` ↔ `worktree_merge_check.py:118` |
+| F1.2 | 引号空串 `reason: ""` 不剥离，模板合规输入可获空理由豁免 | 低 | `worktree_merge_check.py:174`（`extract_declared_stances`） |
+| F2 | qualify 表态消费条款悬空（L58 / L117 / L165 无读点；`verification-pipeline.md` 零命中）；v2.3 撞号 | 高 | `verify-standards.md:58,117,165` |
+| F2.1 | qualify 执行装配面 vs admit G3 对账面层激活语义分裂，无读面衔接 | 中 | `SKILL.md:32` ↔ `integration-standards.md:35-39` |
+| F3 | wire 裁定书 L7「qualify 读面在位」与树不符（同族见 F5.2） | 中 | `archive/2026-11-05-wire-test-plan-gate/archive-ruling.md:7` |
+| F3.1 | `timestamp` 不在 §3.2 必含清单，但模板 / 渲染面 / 产物 / AI 门禁四方使用 | 低 | `norms/AGENTS-test.md:124` ↔ `test-report.md:27` ↔ `deploy.sh:277` ↔ `integration-standards.md:124` |
+| F3.2 | `latest/e2e/andops/` 滞留模板外形状证据，门禁不可见、无消费方、无清理机制 | 低 | `dev-notes/test-reports/master/latest/e2e/andops/summary.json` |
+| F3.3 | 标准回收义务无模板落点，两份收口报告各自即兴增节 | 中 | `integration-standards.md:57-60` ↔ `integration-report.md` ↔ `20261105-135617.md:60`、`20261105-195827.md:15` |
+| F4.1 | `references/` 相对深度约定混用且无权威声明（同文件两种深度） | 低 | `governance-standards.md:19,44,121` vs `96,102,118` |
+| F5.2 | 195827 收口报告 L12 backfill 裁定路径误并 + L37「wire 引擎增量由 master 承载」与丢弃事实相反 | 中 | `20261105-195827.md:12,37` |
+
+建议项：F2.2（triad-only 无 CLI 入口）、F3.4（test-report.md 人读面结构节死文本）。
+
+### 11.2 修复种子（候选 change 粒度）
+
+| 种子 | 候选 change 粒度 | 覆盖 finding | 方向要点（交提案拍板） | 机器可判定断言落点建议 | 置信度 |
+|------|------------------|--------------|------------------------|------------------------|--------|
+| S1 | `re-land-wire-execution-face`：重落 `4eed2ab` 丢弃的 5 文件可执行面增量（8.6 全谱） | F1.1、F2、F2.1 | 前置裁决立法分叉（残留疑点 2）：若裁「计划计入指纹」则重落 qualify 读面与 SKILL/verify 增量、规范 §3.2 改回含计划表述；若裁「排除计划」则引擎 + 测试同步改，注释立法一并修订 | `test_worktree_merge_check.py`（wire 原测试在 `a810f6d` 可整段取回）+ qualify 读面行为断言（计划表态装配 `needed` / 豁免 `not_needed`）；升版消除 v2.3 / v2.6 撞号 | 高 |
+| S2 | `clarify-empty-reason-syntax`（小粒度，可并入 S1） | F1.2 | 三选一：规范 §1.3 明示「引号内空串视为非空」／引擎剥引号／模板示例去引号风格 | 解析器单测补引号空串样例（现行为已实测可固化） | 高 |
+| S3 | `archive-report-claims-hygiene`（小粒度） | F5.2、F3（同族预防） | 勘误机制立法或明示「历史快照」语义：收口报告 / 裁定书的「承载 / 落地」类声称在写入时点对树核对（AI 门禁检查项入 integration-standards §八）；已冻结文件不回改 | 机器断言弱（历史声称无法机械重验）；语义面交 `and-norm-audit` 类报告核对清单 | 中 |
+| S4 | `report-template-alignment`（模板族收口） | F3.1、F3.3、F3.4 | ① §3.2 必含清单收编 `timestamp`（推荐——四方已用且 AI 门禁消费，改动单点）；② `integration-report.md` 增「派生对象回收（合并后）」与「宽松模式覆盖记录（决定留痕）」节；③ `test-report.md` 人读面结构节标注示例属性 | 模板 ↔ 渲染面字段 diff 校验可脚本化（模板 JSON 块键集 vs `evidence_emit` 产出键集）；结构节 ↔ 实产物节标题比对 | 高 |
+| S5 | `latest-evidence-shape-guard`（一次性清理 + 守卫立法） | F3.2 | 删 `latest/e2e/andops/` 滞留物；立法「`latest/` 内出现寻址模式外路径即告警」 | 引擎或独立守卫按 `worktree_merge_check.py:14-15` 寻址模式扫描 `latest/` 树形状，模式外即记 notes | 高 |
+| S6 | `references-path-baseline`（立法 + 存量改写） | F4.1 | `AGENTS-skill.md` §四 立法基准（推荐「文件落位相对」，随包双布局稳定）；改写混用点（`governance-standards.md` L19 / L44 / L121 及同类跨文件、裸名引用补前缀） | `check_skill_contracts.py` 增相对引用可达性校验（按立法基准解析，不可达即 fail） | 中高 |
+| S7 | `triad-quick-check-entry`（微粒度，可并入 S1） | F2.2（建议） | CLI 增 `--triad-only`（triad 快查无独立入口） | 参数存在性 + 输出形状单测 | 高（优先级低） |
+
+移交说明：种子均为粒度与断言落点建议，修复方向、优先级与 change 拆分由后续提案拍板；S1 与 S2 / S7 可合并为单一 change 以减少立法分叉的二次裁决。观察级残留（specs 空壳目录清理、「应用」字段填法）不入种子，分别交环境治理链与 S4 顺带处置。
+
 
 ## 十二、体例自检与只读边界留痕
 
-（任务 4.2 / 4.3 定稿填充。）
+### 12.1 体例自检（定稿实测，2026-11-05）
+
+| 检查项 | 判据 | 实测结果 |
+|--------|------|----------|
+| 基调结构（`AGENTS-docs.md` §1.8） | 假设 → 数据 → 判决 | §二（假设与方法）→ §三-八（五维数据）→ §九-十一（判决三节）成立 |
+| 水平线禁止（§1.4） | 代码块外无 `---` | 零命中（脚本扫描） |
+| 标题层级递增（§1.4） | 无跳级 | 41 个标题，跳级 0（序列 `1, 2×3, 3…` 全程合法） |
+| 代码块标注语言（§1.4） | 全部标注 | 唯一代码块（§4.1 差集）标注 `text` |
+| 语言与标点（`AGENTS-writing.md` §8.3） | 中文全角标点、简体中文 | 中文语境半角逗号零命中；全文简体中文，技术术语保留英文 |
+| 模态标记（根 `AGENTS.md` §六.3） | 仅 `[必须]` / `[禁止]` / `[推荐]`，[禁止] SHALL/MUST | `SHALL` / `MUST` 零命中 |
+| 判定态三选一（D4） | 证实 / 证伪 / 无法判定 | 全部 finding 三态归位；无法判定项入 §十 |
+
+### 12.2 只读边界留痕
+
+- **写入面全集**：`dev-notes/requirements|proposals|test-plans/audit-qualify-admit-materials/`（迭代三方案）、`dev-notes/analysis/gate-material-alignment/README.md`（本报告）、`openspec/changes/audit-qualify-admit-materials/tasks.md`（勾选）。此外零写入。
+- **`skills/`、`norms/`、`deploy/`、引擎脚本零改动**：全程 `git status --porcelain` 从未出现上述路径（探针事故除外，见下）。
+- **探针事故与复原**：任务 3.1 解析器探针经 `sys.path.insert` 导入引擎时在 `skills/_shared/` 下产生 `__pycache__/`（import 副作用，非有意写入）；发现后即时删除复原，维 4 镜像一致性检查在复原后执行（逐字节一致）。
+- **临时脚本清单**（全部在获批临时目录 `C:\Users\nixgn\Downloads\cache\Temp\opencode\`，不入库）：`stance_probe.py`（维 1 解析器样例）、`dangling_scan.py`（维 4 悬空扫描）、`style_check.py`（本节体例自检）。
+- **收尾核验**：任务 4.3 勾选后 `git status --porcelain` 为空（工作树干净）。
 
 **最后更新**：2026-11-05
-**版本**：0.1（审计进行中，随任务 3.x / 4.x 递增）
+**版本**：1.0（审计定稿）
+

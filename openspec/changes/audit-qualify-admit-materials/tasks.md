@@ -21,9 +21,9 @@
 
 ## 4. 报告定稿与种子移交
 
-- [ ] 4.1 报告判决节定稿：被证伪项与残留疑点独立成节；每个证实的 finding 归入修复种子清单（候选 change 粒度 + 机器可判定断言落点建议 + 置信度）；验证：报告三节齐备，种子逐条有候选 change 建议。
-- [ ] 4.2 报告体例自检：`./norms/AGENTS-docs.md` §1.8 基调（假设 → 数据 → 判决）与格式要点（无 `---`、标题不跳级）+ `./norms/AGENTS-writing.md` 语言与模态标记；验证：自检清单逐项通过并在报告尾留痕。
-- [ ] 4.3 只读边界核对：`git status` 改动仅在 `dev-notes/`（三方案 + analysis 报告）与 `openspec/changes/audit-qualify-admit-materials/` 内，`skills/`、`norms/`、引擎零改动；验证：`git status --porcelain` 输出核对并在报告尾留痕。
+- [x] 4.1 报告判决节定稿：被证伪项与残留疑点独立成节；每个证实的 finding 归入修复种子清单（候选 change 粒度 + 机器可判定断言落点建议 + 置信度）；验证：报告三节齐备，种子逐条有候选 change 建议。
+- [x] 4.2 报告体例自检：`./norms/AGENTS-docs.md` §1.8 基调（假设 → 数据 → 判决）与格式要点（无 `---`、标题不跳级）+ `./norms/AGENTS-writing.md` 语言与模态标记；验证：自检清单逐项通过并在报告尾留痕。
+- [x] 4.3 只读边界核对：`git status` 改动仅在 `dev-notes/`（三方案 + analysis 报告）与 `openspec/changes/audit-qualify-admit-materials/` 内，`skills/`、`norms/`、引擎零改动；验证：`git status --porcelain` 输出核对并在报告尾留痕。
 
 ## Workflow follow-up
 
