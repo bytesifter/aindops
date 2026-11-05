@@ -87,6 +87,10 @@ retired:
   - old: OpenSpec Skill 协作契约
     new: OpenSpec 变更工作台规范
     since: 2026-10-25
+  # 文件名级旧名（AGENTS-*.md 改名入账；串含大写与点号，边界规则不变）
+  - old: AGENTS-language.md
+    new: AGENTS-writing.md
+    since: 2026-11-05
 
 allow:
   - path: skills/and-machine-manage/references/machine-standards.md

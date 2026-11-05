@@ -52,7 +52,7 @@
 
 - 注释解释"为什么"而非"是什么"：解释设计意图、业务规则、决策原因，不复述代码逻辑（代码本身已表达"做了什么"）
 - 修改代码逻辑时相关注释同步更新，过时注释比没有注释更有害
-- 注释语言规则见 `./norms/AGENTS-language.md`
+- 注释语言规则见 `./norms/AGENTS-writing.md`
 
 ### 2.2 必须写注释的场景
 
@@ -156,7 +156,7 @@
 - 注释格式：godoc（`//` 行注释，注释以标识符名开头），原则见 §二
 - 项目结构默认见 `./norms/agents-defaults.yaml` 的 `layout.go`
 
-**最后更新**：2026-11-04
-**版本**：1.3
-**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-language.md（语言政策）、./norms/AGENTS-project.md（开发流程）、./norms/AGENTS-docs.md（文档规范）、./norms/AGENTS-test.md（测试规范）
+**最后更新**：2026-11-05
+**版本**：1.4
+**相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-writing.md（语言与文风）、./norms/AGENTS-project.md（开发流程）、./norms/AGENTS-docs.md（文档规范）、./norms/AGENTS-test.md（测试规范）
 **参考规范**：TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

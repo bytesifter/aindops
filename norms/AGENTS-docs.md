@@ -80,7 +80,7 @@
 
 ### 1.5 语言规范
 
-- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./norms/AGENTS-language.md`
+- [必须] 文档语言规则（中文撰写、专有名词保留、中英排版等）见 `./norms/AGENTS-writing.md`
 - [必须] 代码注释格式见 `./norms/AGENTS-code.md` §二
 
 ### 1.6 职责边界

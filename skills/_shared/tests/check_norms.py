@@ -59,8 +59,8 @@ RE_HEREDOC = re.compile(r"<<\s*'EOF'")
 RE_PLATFORM_NOTE = re.compile(r"(Unix|PowerShell|Windows|平台)")
 RE_MD_HEADING = re.compile(r"^#{1,6}\s+")
 
-# SHALL/MUST 豁免文件：语言政策的 RFC2119 翻译对照表（被翻译对象）
-SHALL_MUST_EXEMPT_FILES = {"AGENTS-language.md"}
+# SHALL/MUST 豁免文件：语言与文风规范的 RFC2119 翻译对照表（被翻译对象）
+SHALL_MUST_EXEMPT_FILES = {"AGENTS-writing.md"}
 
 # ---- skill 侧受管清单（align-skill-norm-pointer design D3/D6）----
 # 受管 standards/references 文件与档位：full = 纪律四件套（唯一权威 / 引用基准 /

@@ -271,3 +271,16 @@ machine:
   gh_mirror: https://gh-proxy.com
   docker_mirror: https://docker.m.daocloud.io
   k8s_image_mirror: m.daocloud.io/registry.k8s.io
+
+# ---- prose：文风纪律黑名单默认值 ----
+#
+# 权威规则：norms/AGENTS-writing.md §十「词汇与语气纪律」（判据一刀 / 豁免面五项 / 不猎杀修辞）。
+# 本段只承载清单本身（../AGENTS.md §六.5 默认值分离）；初版为纯填充词，不带语境歧义词。
+prose:
+  blacklist:
+    - 总之
+    - 综上
+    - 值得注意的是
+    - 赋能
+    - 不难发现
+    - 众所周知
