@@ -2,17 +2,33 @@
 
 - **结论字段**：可复核 CRITICAL 数：**0**
 - **档位（profile）**：delivery
-- **核对时间**：2026-11-04
-- **核对方式**：openspec 自带核对能力（`openspec-verify-change` 工作流，只读）；核对入参 = 前置门禁口径 change 列表（`skills/_shared/worktree_branch_changes.py` 于本步重取，source=branch，恰为 `add-reclaim-reference-and-evidence`）
+- **核对时间**：2026-11-05（master 同步后）
+- **核对方式**：openspec 自带核对能力（`openspec-verify-change` 工作流，只读）；核对入参 = 前置门禁口径 change 列表（`skills/_shared/worktree_branch_changes.py` 于本步**重取**，不复用门禁时刻快照）
 - **边界声明**：本报告 [禁止] 作为 `and-feature-admit` 合并门禁（G3）输入
 
-## Summary Scorecard
+## 前置门禁与编排留痕（verify-standards §二/§三）
 
-| 维度 | 状态 |
-|------|------|
-| Completeness | 14/14 任务完成；Spec Coverage Not applicable（`skip_specs: true`，无 delta spec） |
-| Correctness | Not applicable（无 ADDED / MODIFIED 需求——本 change 为纯规范变更且 `skip_specs`） |
-| Coherence | design 11 条决策全部落位；§3.2 为判据正文唯一权威，其余位置为指针 |
+| 步骤 | 结局 | 留痕 |
+|------|------|------|
+| ops_gate（非 master + 有改动） | 执行，通过 | `worktree_ops_gate.py` allowed=true，分支 feature/add-reclaim-reference-and-evidence |
+| change 完成度（branch_changes + completeness-only） | 执行，3 complete + 1 incomplete | A 15/15、B 10/10、原 change 14/14；C 10/13 |
+| C 未完成任务人判 | 放行 | 5.1/5.2/5.3（全链契约 / 真集群 recycle / 四层取证）为**部署验证层任务**，本轮 qualify 步骤 7-9 完成后勾选——非 apply 未完成（用户已拍板，语义同 verify-standards §二「archive 阶段任务放行」） |
+| 首次 branch_changes 判 undecidable | 记账（工具调用环境问题） | `subprocess.run(["openspec"...])` 在 Windows 解析到 bun 损坏 shim（`C:\Users\nixgn\.bun\bin\openspec.exe` MODULE_NOT_FOUND）→ status 表空 → 误判 undecidable；改传 `--openspec "D:\Program Files\nodejs\openspec.cmd"` 后三态成立。change 本身无恙 |
+| docs_triad 门禁（B 新契约） | 执行，全 ok | 补课后 4 个 change requirements/proposals/test-plans 全 ok、cross_refs ok（`worktree_merge_check.docs_triad`）；语义对齐判定见各 change「计划→用例映射表」与本报告 Summary |
+| 三方案补课 | 执行 | 原 change requirements 标识修正为 `R-<n>`（引擎判据 `R-\d+`）+ 新增 proposals/test-plans；A、B 各补全套三件（薄文档：R 项 → 决策 → needed 层链覆盖） |
+| 本地镜像同步 | 执行 | `local_copy_sync.py` mirrored=4（改前）+ mirrored=2（合并后重建副本）；运行期副本 = 本轮改后契约（qualify SKILL v0.5.1 已随包） |
+| 固化 | 执行 | `5a8a8ab`（102 文件：A/B/C 实施 + 三方案补课） |
+| 同步主干 | 执行 | merge master（align-language-norm-mechanisms 收口并入）→ 5 处冲突全部**机械冲突**（两侧扩展正交：docs_triad ∪ per_check；版本 3.10 ∪ 4.0 → 4.1）→ `8e76cd5`；无业务语义冲突，未触发人工裁决 |
+| 合并后完整性复核 | 执行，全绿 | `pytest skills/_shared/tests/` 191 passed（182 基线 + master 静态检查 9 用例）；`check_norms.py .` 0 errors；`check_skill_contracts.py` 0 命中 |
+
+## Summary Scorecard（4 个 change）
+
+| change | Completeness | Correctness | Coherence |
+|--------|--------------|-------------|-----------|
+| add-reclaim-reference-and-evidence | 14/14；Spec Coverage Not applicable（skip_specs） | Not applicable（纯规范变更，无 delta spec） | §3.2 判据正文唯一权威在位（13 处锚点命中）；§三/§四/§八 指针化不回声 |
+| align-skill-norm-pointer | 15/15；Not applicable（skip_specs） | Not applicable（同上） | norms_resolver 在位（NormUnreachableError fail-closed）；守卫三检查入 check_norms（norm-discipline-header / restatement / pointer-health 均在输出契约）；AGENTS-skill §四 v2.11 + 根 AGENTS v4.10 注记互恰；191 测试含守卫与解析器用例全绿 |
+| institute-iteration-doc-triad | 10/10；Not applicable（skip_specs） | Not applicable（同上） | AGENTS-docs §1.8「迭代三方案齐备与对齐」条款在位（无引擎字段名）；docs_triad 引擎实测 4 change 全 ok；FINGERPRINT_EXCLUDES 含 governance；qualify v0.5.1 / admit 同语义门禁条目在位 |
+| align-recycle-entry-contract | 10/13（5.1-5.3 部署验证层任务，人判放行见上）；Not applicable（skip_specs） | Not applicable（同上） | verb_recycle §3.2 四步实现在位：七类闭集（kubectl 短名 deploy/sts/ds/rs/job + cronjob + pod）、排除目标 ns、digest=引用方映射、四态计数、rc 聚合、`--json` 兜底置位（真 bug 已修）；契约测试矩阵 5-a~5-g 在位（25 锚点）；deploy/README 四态口径 3 锚点；离线 18 PASS/0 FAIL 证据已入库（打红验证 12 FAIL 证断言有效） |
 
 ## CRITICAL
 
@@ -24,57 +40,20 @@
 
 ## SUGGESTION
 
-无。
+1. **branch_changes 在 Windows 的 openspec 可执行解析健壮性**——`skills/_shared/worktree_branch_changes.py:126` 以裸名 `openspec` 调 subprocess，Windows CreateProcess 只补 `.exe`，PATH 上损坏的 bun shim 被误选 → status 表静默为空 → 三态误判 undecidable。建议引擎侧按 `shutil.which` 解析或对空表输出附「openspec 可执行解析失败」原因（本次以 `--openspec` 显式传参绕过，不影响本轮判定）。判定依据：`skills/_shared/worktree_branch_changes.py:126-133`。
 
-## 判定依据明细
+## 判定依据明细（关键锚点）
 
 | 检查 | 结论 | 依据 |
 |------|------|------|
-| Task Completion | 14/14 完成（apply instructions：total 14 / complete 14 / remaining 0；`worktree_merge_check.py --completeness-only` verdict=complete） | `openspec/changes/add-reclaim-reference-and-evidence/tasks.md` |
-| Spec Coverage / 需求映射 / 场景覆盖 | Not applicable | `.openspec.yaml` 声明 `skip_specs: true`，specs 产物状态 skipped，无 delta spec 可核对 |
-| 改动范围（纯规范变更） | 符合 | `git diff master...HEAD --name-only -- deploy skills cli` 计数 0；改动仅 `norms/AGENTS-deploy.md` + `openspec/changes/...` + `dev-notes/requirements/...` |
-| Decision 1 digest 为单位 | 遵循 | `norms/AGENTS-deploy.md:124`「以 digest 为单位判定与报告；[禁止] 以『该 tag 无引用』作为删除依据」 |
-| Decision 2 候选来源 = 运行态且先于删 ns | 遵循 | `norms/AGENTS-deploy.md:128`「取自被回收 `ns` 的运行态实际引用，且 [必须] 在删除 `ns` 之前读取」 |
-| Decision 3 快照排除目标 ns | 遵循 | `norms/AGENTS-deploy.md:129`「[必须] 排除被回收 `ns` 自身——否则目标自己撑住自己，永不回收」 |
-| Decision 4 快照失败全停 | 遵循 | `norms/AGENTS-deploy.md:129`「快照取不到 → **全停**……[禁止] 降级为『无引用』或『只删 `ns`』继续」 |
-| Decision 5 引用集枚举规则入规范 | 遵循 | `norms/AGENTS-deploy.md:129`「[必须] 覆盖**所有会发起镜像拉取的工作负载声明**（[禁止] 以对象类型裁剪而漏掉 Job / CronJob 等一次性负载）」——规则在规范正文，非项目声明面 |
-| Decision 6 保留集是 veto set + 候选显式指认 | 遵循 | `norms/AGENTS-deploy.md:137`「候选由调用方显式指认；[禁止] 入口自行枚举 registry 全集再减去保留集——保留集是**删除下限（veto set）**」 |
-| Decision 7 保留集并上镜像清单全集 | 遵循 | `norms/AGENTS-deploy.md:138`「保留集 [必须] ⊇ 引用快照 ∪ **镜像清单全集**（构建 base + 运行期，与 `check` / `warm` 同源）」；术语边界见同节非目标②「buildkit 构建缓存（构建引擎本地层缓存）」与 `:88`「registry 内的构建基础镜像属应用制品」 |
-| Decision 8 四态 + 失败非零退出，仍被引用为成功态 | 遵循 | `norms/AGENTS-deploy.md:131`「已回收 / 已不存在 / 仍被引用（合法成功态）/ 删除失败；前三态不判失败；存在『删除失败』→ 汇总后非零退出」 |
-| Decision 9 不新增闸门 / 不新增声明面字段 | 遵循 | 全文无新增确认闸门表述；§四 `:155` 只登记「跨机共享 registry」为已命名缺口，未要求项目声明消费者范围（`git diff` 无 `deploy/` 声明面 schema 改动） |
-| Decision 10 §二 不动 / §四 派生式不动 / 镜像身份不动 | 遵循 | `git diff -U0 master...HEAD` 的 hunk 范围为 `:85-88`、`:120-142`、`:155`、`:221`、`:294-295`；§二 分工表未命中，§四 派生式三对象与「镜像身份绑定 rev」未命中 |
-| Decision 11 版本 3.9 → 4.0 | 遵循 | `norms/AGENTS-deploy.md:294-295`「最后更新 2026-11-04 / 版本 4.0」 |
-| 主题单一权威（`AGENTS.md` §六.7） | 一致 | 「引用快照」规则正文仅在 §3.2 `:129`，`:138` / `:155` 为引用或缺口登记；「镜像清单全集」沿用 §三 既有概念（`:82` / `:87` / `:275`），未造第二定义 |
-| 规范检查器 | 通过 | `check_norms.py .` errors 0 / warnings 0；`check_skill_contracts.py` 0 处命中 |
-
-## 核对限度声明
-
-本核对为 AI 语义核对，非穷尽证明；「无 finding」表示在核对口径内未发现偏差，不构成对规范内容在**下游实现**中落地的担保——本 change 刻意只改规范，`deploy/deploy.sh` 的 `verb_recycle` 现行为仍不合规（`|| true`、无快照、无四态），已登记为承接项与后续 change，见 `dev-notes/requirements/add-reclaim-reference-and-evidence/README.md`。
-
-## 前置门禁留痕（verify-standards §二）
-
-| 门禁 | 判定 | 依据 |
-|------|------|------|
-| 执行入口（非 master 会话 worktree） | 放行 | 当前分支 `feature/add-reclaim-reference-and-evidence`，非 master |
-| 改动存在 | 通过 | 相对 master 6 文件（`norms/AGENTS-deploy.md` + 4 个 change 产物 + 1 需求 README） |
-| change 完整性三态 | **complete** | `worktree_branch_changes.py` → `complete`；`worktree_merge_check.py --completeness-only` → 14/14，0 待办 |
-| 本地镜像同步（本轮改 `skills/` 时） | **不适用（本轮未改 `skills/`）** | `git diff master...HEAD --name-only -- skills` 计数 0；§二 亦未触碰 |
-
-**脚本调用的环境注意**：前置门禁与一致性核对共用 `skills/_shared/worktree_branch_changes.py`；在 Windows 上其默认 `openspec` 解析失败（npm shim 指向不存在的 `bin/openspec.js`），表现为 `verdict: undecidable / total 0`。显式传 `--openspec "D:\Program Files\nodejs\openspec.cmd"` 后为 `verdict: complete`（14/14）。此为调用环境问题，非 change 问题；`worktree_merge_check.py --completeness-only` 不受影响。
-
-## 步骤结局留痕（三态）
-
-| 步骤 | 结局 | 记录 |
-|------|------|------|
-| 固化（提交本轮改动） | 不适用 | 无未提交改动（实施已在 `1b1cb80` 提交） |
-| 同步主干（merge master） | 执行 | `Already up to date`，无冲突 |
-| change↔代码一致性核对 | 执行 | 本报告，可复核 CRITICAL 数 0 |
-| 推送（先推后拉） | 执行 | `origin/feature/add-reclaim-reference-and-evidence`（`1b1cb80`） |
-| 目标机检出 | 执行 | 目标机 base clone 缺 fetch refspec，补 `remote.origin.fetch` 后 fetch；worktree `~/.andops/worktrees/andops/add-reclaim-reference-and-evidence` |
-| ensure-ready | 执行 | `check --json` → `{"overall":"pass"}` |
-| unit | 执行 | andops 175/175 pass；cli 100 例（98 pass / 2 platform skip） |
-| 构建 / 部署 | 执行 | `build` 零清单幂等成功；`up` 幂等建 ns `andops-feature-add-reclaim-reference-and-evidence` |
-| 预热（`warm`） | 不适用 | 入口未暴露 `warm`（`usage` 无该动词） |
-| systest | 执行 | andops 17/17 pass |
-| e2e | 执行 | 全动词演练 + 入口契约校验 pass |
-| 证据归档 | 执行 | 4 份义务证据（2 unit + 1 systest + 1 e2e），指纹 `1e5d9712da6d` |
+| 原 change §3.2 判据在位（合并后仍完整） | 符合 | `norms/AGENTS-deploy.md` §3.2：§3.2/引用快照/全停 13 处命中、digest 8 处命中；版本 4.1（合并产物 3.10 ∪ 4.0） |
+| A 解析器 fail-closed | 符合 | `skills/_shared/norms_resolver.py`（NormUnreachableError 8 处命中）；`test_norms_resolver.py` 在 191 用例内 |
+| A 守卫三检查 | 符合 | `check_norms.py` 输出含 skill-discipline-header / skill-restatement / skill-pointer-health 三规则；`check_norms.py .` 对仓库根 0 errors |
+| A 宪法触点 | 符合 | `norms/AGENTS-skill.md` 尾「版本：2.11」+ references 指针/活读定位条款；根 `AGENTS.md` v4.10 注记 |
+| B 规范条款 | 符合 | `norms/AGENTS-docs.md`「迭代三方案齐备与对齐」2 处命中（义务 + 机械判据，无引擎字段名） |
+| B 引擎 docs_triad + 排除项 | 符合 | `skills/_shared/worktree_merge_check.py` docs_triad() 实测 4 change 全 ok；FINGERPRINT_EXCLUDES governance 1 处命中 |
+| B skill 门禁 | 符合 | `skills/and-feature-qualify/SKILL.md` v0.5.1 [门禁] 区三方案校验条目（判据指针句 + 引擎 + AI 留痕） |
+| C recycle 四步 | 符合 | `deploy/deploy.sh` verb_recycle：§3.2 之 1-4 分步注释与实现逐一对应；四态 6 锚点；hard_stop 全停路径在位 |
+| C 契约测试 | 符合 | `deploy/tests/entry-contract.test.sh` 5-a~5-g 25 处锚点；`evidence-contract-offline.md`（18 PASS / 0 FAIL / 5 SKIP + 打红 12 FAIL） |
+| C 入口契约文档 | 符合 | `deploy/README.md` 四态口径 3 锚点（v1.2） |
+| C 快照类型闭集形态说明 | 符合 | 七类以 kubectl 短名形态写死（`deploy,sts,ds,rs,job` + `cronjob` + `pod`），与 proposals D2「类型闭集写死」一致——grep 大写全名不命中属形态差异，非缺失 |
