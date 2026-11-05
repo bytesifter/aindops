@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-05
+skip_specs: true
+goal: 文风纪律立法（词汇/语气层零信息断言禁令进横切语言规范新节 + 黑名单进 agents-defaults.yaml prose 段）与 AGENTS-language.md 改名 AGENTS-writing.md（名实相符）捆绑落地
