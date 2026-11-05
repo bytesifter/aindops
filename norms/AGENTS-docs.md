@@ -25,7 +25,7 @@
 
 **[必须] 文档目录结构（docs/ 与 getting-started/ 无条件必建；其余子目录按文档类型有无决定）：**
 
-各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。文档体系四层结构（对外层 / 顶层规划层 / 迭代层 / 落地层）见 §1.8。
+各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`concepts/`、`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。文档体系四层结构（对外层 / 顶层规划层 / 迭代层 / 落地层）见 §1.8。
 
 **架构文档类型枚举**（`docs/architecture/` 内的文档 [必须] 采用以下枚举类型）：
 
@@ -54,6 +54,19 @@
 | 参考文档 | 开发者 | 详尽参数和 API |
 | 架构文档 | 开发者 | 系统设计和实现 |
 | 宣传文章 | 社区/潜在用户 | 展示技术深度、项目理念、使用案例 |
+
+**概念文档类型身体**（落点 `docs/concepts/<topic>/`，布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`）：
+
+- **是什么 / 何时写**：讲清一个稳定机制的因果与判据，回答「为什么这样设计」；当同一机制的「为什么」被反复口头解释、且机制本身不随单次迭代变化时写。当次迭代的过程与调查归 §1.8 迭代层（`dev-notes/analysis/`），不入概念文档。
+- **写什么（骨架）**：对象（讲什么）→ 模型（怎么运作）→ 场景（何时遇到）→ 边界（何时不适用）四段；[禁止] 调查过程叙述（我怎么发现 / 怎么排查）。
+- **怎么写（声明式双端）**：每篇头部 [必须] 带声明行锚定端别，格式 [必须] 单行且含固定 token：`真值锚：不朽端` 或 `真值锚：精确端`；全仓扫描该 token 即得端别清单，无声明行的概念文档不合规范。端别判据（可复演）：删去附录台账全部具体值后正文结论仍成立 → 不朽端；垮 → 精确端。
+  - **不朽端纪律**：[禁止] 状态断言入正文——数字、版本号、第三方姿态等一切会烂的事实均属状态断言，不止数字；证据 [必须] 入附录台账并带 as-of 戳；台账允许过时，正文结论 [禁止] 依赖台账现值；不朽端零同步义务。
+  - **不朽端质量线（四项）**：正文结论可复算、一名一概念（同一概念全篇唯一命名）、边界完备（写明结论失效条件）、无裸状态断言。「图能画错」等试金石仅作端别识别器，[禁止] 用作不朽端文档的质量标准。
+  - **精确端纪律**：事实可入正文但 [必须] 带版本戳；文档背同步义务（触发行见 §三 映射表）；[必须] 含衰减率条款，失效顺序：符号 > 行号 > 取值。
+  - **出处闸门**（本条为概念文档正文的本地完整表述；articles 的闸门权威仍是 `./norms/AGENTS-article.md` §3.4，两者按产物分工、互不替代）：正文每个断言 [必须] 属三类之一——①可核实（现给得出可查出处）②标注观点（明示主观判断）③文内推理（由本文前文推出）；三类皆不属则删。[禁止] 将本条改为跨层引用 `./norms/AGENTS-article.md` 承载（该文件属触发层，未命中 articles 条件的项目不加载，跨层引用断链）；两处闸门表述的语义一致性由 and-norm-audit 边界与重复维度复核。
+- **案例（端别判定演示，已核实，路径与行号以 2026-11-05 版本为准）**：下游项目 mynewapi 两篇概念文档均判不朽端——
+  - A《一条请求为什么必须回到同一台机器》（`docs/stateful-inference/request-journey.md`）：正文纯因果推理，代码符号引用集中在附录「溯源清单」；删去全部符号后「请求必须回到同一台机器」的结论仍成立 → 不朽端。
+  - B《状态为什么可以被留下》（`docs/stateful-inference/state-ownership.md`）：判据（保留的代价落在谁头上）不依赖任何具体价格与版本，删去台账数字后结论仍立 → 不朽端。该篇存在两行实违：L24（事实二·服务端会话形态）与 L26（事实三·ZDR/HIPAA 合规姿态）均为正文状态断言，且出处标注「正文不可达 / 定性转述」——不满足出处闸门三类之一，同违不朽端「禁状态断言入正文」。清偿（补可达出处，或将正文降格为不依赖现值的定性表述、证据留台账）归 mynewapi 侧对齐义务，本规范体系不清偿。
 
 ### 1.4 格式要点
 
@@ -93,7 +106,7 @@
 
 ```
 层 1  对外层        articles/                   宣传文章
-层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ user-guide / api-reference / developer-guide / assets / getting-started
+层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
 层 3  迭代层        dev-notes/                  governance / requirements / proposals / test-plans / test-reports / analysis
 层 4  落地层        openspec/                   proposal / specs / design / tasks
 ```
@@ -160,6 +173,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | README.md | 简介、特性、快速开始、安装、使用示例 |
 | API 文档 | 端点说明、参数说明、请求示例、响应示例 |
 | 教程文档 | 步骤说明、代码示例、预期结果 |
+| 概念文档（`docs/concepts/<topic>/`，类型身体见 §1.3） | 骨架四段（对象/模型/场景/边界）+ 头部声明行（`真值锚：不朽端 / 真值锚：精确端`）+ 附录台账（不朽端证据带 as-of 戳） |
 | 架构文档（docs/architecture/ 按枚举分篇） | 架构文档族整体覆盖系统概览/组件说明/数据流/部署说明；单篇按枚举类型含相应组成 |
 
 ## 三、变更-文档映射规则
@@ -177,6 +191,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 破坏性变更 | "breaking""不兼容""移除""废弃" | `CHANGELOG.md` + 所有受影响文档 |
 | 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/requirements/<feature>/README.md`（下游承接项） |
 | 技术方案/设计决策变更 | "技术方案""设计决策""技术文档""docs/technical" | `docs/technical/<topic>/` 对应文件 |
+| 上游事实变更影响概念文档正文事实 | "上游数值""版本""接口符号""概念文档" | `docs/concepts/<topic>/` 对应文件（仅声明 `真值锚：精确端` 的篇目随改；`真值锚：不朽端` 零义务） |
 
 **规则说明：**
 
@@ -184,10 +199,11 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 - 映射表依赖关键词匹配，用户可手动调整 tasks.md 中的文档任务，映射表仅作兜底
 - 纯内部变更（对外接口、行为、配置无变化）允许豁免声明：`> 本文档变更无需更新：[原因]`
 - 「契约 / 破坏性变更影响下游项目」面向下游项目的承接记录（见 §1.8），与本项目对外文档的「破坏性变更」行（`CHANGELOG.md`）并行、互不替代
+- 概念文档行的同步触发只命中声明 `真值锚：精确端` 的篇目；声明 `真值锚：不朽端` 的篇目零同步义务，其台账过时不触发文档任务（端别判据见 §1.3）
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
 **最后更新**：2026-11-05
-**版本**：3.2
+**版本**：3.3
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

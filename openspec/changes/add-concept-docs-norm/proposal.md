@@ -20,7 +20,7 @@
 - `norms/AGENTS-docs.md` §三：变更-文档映射补「精确端概念文档」同步触发行（上游变更时精确端须随改，不朽端零义务）
 - `norms/agents-defaults.yaml`：`layout.docs` 补 `concepts/` 行；`user-guide` 注释让出「核心概念」占位（L109）
 - `norms/AGENTS-project.md` §6.3：细化链补一句「概念文档不在细化链上，不产约束」
-- 附录案例章节：记录 A/B 两篇对声明式双端的符合性判定与 B 篇两行实违的清偿要求
+- 附录案例章节：记录 A/B 两篇对声明式双端的符合性判定（litmus 演示）与 B 篇两行实违的清偿要求（`state-ownership.md` L24 事实二·服务端会话形态、L26 事实三·ZDR/HIPAA 合规姿态——正文状态断言且出处标注「正文不可达」）
 - 与并行 change `add-prose-style-norm` 互留一行指针：两 change 均编辑 `agents-defaults.yaml` 不同段，合并顺序注记见各自 tasks
 
 **不在本 change 范围**：文风纪律与 `AGENTS-language.md` → `AGENTS-writing.md` 改名（归 `add-prose-style-norm`）；mynewapi 任何文件的修改（B 篇两行实违记为下游对齐债）；`.opencode/` 下两处他人未提交文件。
