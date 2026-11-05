@@ -19,6 +19,13 @@
     （受限解析，形状不符即 fail-closed）；未声明按退化单位（整项目 = 一个单位
     `_project`）。
 
+静态检查（与 `AGENTS-test.md` §4.4 / `AGENTS-deploy.md` §10.1 一致）：
+    同一声明文件的 `static_checks` 声明检查清单（`name` / `cmd` / `unit`；受限解析、
+    形状不符 fail-closed）；证据形状 `latest/checks/<name>.json`（`rc` +
+    `code_fingerprint`），独立于层证据，不进 `summary.json` 的 counts。
+    声明驱动：键**缺失**只进 `notes` 不阻断；`[]` = 显式无检查；声明之后证据缺失
+    -> `not_executed`、`rc≠0` -> `fail`、指纹不符 -> `stale`，三者均阻断。
+
 激活来源（与 `AGENTS-test.md` §1.3 一致）：
     测试计划 README 的 ```test-stances 机器读表态段（受限解析，畸形 fail-closed）；
     三态：needed 激活 / not_needed 显式豁免（reason 非空）/ 段或层缺失视同 needed
@@ -57,11 +64,13 @@
     --change <name>    change 名（定位测试计划与 change 目录；不参与证据寻址）
 
 输出: JSON（stdout）——
-    { allowed, reasons[], notes[], per_layer, task_completeness, docs_triad,
+    { allowed, reasons[], notes[], per_layer, per_check, task_completeness, docs_triad,
       evidence_source, plan_source }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
-    notes[] 为非阻断提示（如全层豁免路径上损坏的声明面），不影响 allowed 判定，
-    调用方 [必须] 随报告透出（声明面损坏须可见）。
+    notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks），
+    不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
+    per_check 为静态检查的逐项判定（name -> pass / fail / not_executed / stale），
+    未声明 `static_checks` 时为空对象。
 """
 
 import argparse
@@ -350,6 +359,161 @@ def test_units_of(dirpath):
     for u in units:
         u.pop("_line")
     return units, None
+
+
+def static_checks_of(dirpath):
+    """读 `deploy/project.yaml` 的 `static_checks` 静态检查声明（受限解析）。
+
+    schema 与形状禁令见 `AGENTS-deploy.md` §10.1；判定口径见 `AGENTS-test.md` §4.4。
+    合法输入域与 `test_units` 同规则 = 两空格缩进的平铺列表 / 键值对 + `#` 注释；
+    锚点 / 流式 / 多行折叠一律不可解析（fail-closed，报文件与行号）。
+
+    返回 (checks, error)：
+      checks=list、error=None   -> 声明清单（[{"name": str, "cmd": str, "unit": str}]，形状已校验）
+      checks=[]、error=None     -> `static_checks: []`（显式声明无检查，放行）
+      checks=None、error=None   -> 项目未声明该键（调用方记 notes，不阻断）
+      checks=None、error=str    -> 声明不可解析 / 形状不符（调用方 [必须] fail-closed）
+
+    `unit` 只决定**用哪个载体跑**（复用该被测单位的 `carrier`），不决定检查哪个目录；
+    `cmd` 的工作目录恒为整棵源码树。unit 是否存在于 `test_units` 由 `judge()` 校验
+    （本函数只解析本段，不跨段对账）。
+    """
+    path = Path(dirpath) / "deploy" / "project.yaml"
+    try:
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None, None  # 无声明文件 = 未声明
+    checks, cur, section, declared = [], None, False, False
+    for i, raw in enumerate(text.splitlines(), 1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if not line.startswith(" "):  # 顶层：仅认 `static_checks:` 开段 / 显式空列表
+            stripped = line.strip()
+            if stripped == "static_checks:":
+                section, declared = True, True
+            elif stripped == "static_checks: []":
+                section, declared = False, True  # 显式无检查（唯一放行的流式形态）
+            elif stripped.startswith("static_checks:"):
+                return None, f"第 {i} 行：static_checks 含流式 / 内联语法（§10.1 [禁止]）"
+            else:
+                section = False
+            cur = None
+            continue
+        if not section:
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        s = line.strip()
+        if indent % 2 != 0 or indent not in (2, 4):
+            return None, f"第 {i} 行：缩进不符形状（列表项两空格、键四空格）"
+        body = s[2:].strip() if s.startswith("- ") else s
+        # 值位语法检查（§10.1 [禁止]）：& 锚点 / * 引用 / > | 多行折叠指示符
+        if body.split(":", 1)[-1].strip().startswith(("&", "*", ">", "|")):
+            return None, f"第 {i} 行：static_checks 段含锚点 / 引用 / 多行折叠语法（§10.1 [禁止]）"
+        if s.startswith("- "):
+            if indent != 2:
+                return None, f"第 {i} 行：列表项缩进不符形状"
+            cur = {"name": None, "cmd": None, "unit": None, "_line": i}
+            checks.append(cur)
+            kv = s[2:].strip()
+            if kv.startswith("name:"):
+                cur["name"] = kv[5:].strip()
+            elif kv:
+                return None, f"第 {i} 行：列表项仅支持 name 键起头"
+        else:
+            if indent != 4 or cur is None:
+                return None, f"第 {i} 行：键缩进不符形状"
+            k, _, v = s.partition(":")
+            k, v = k.strip(), v.strip()
+            if k == "name":
+                cur["name"] = v
+            elif k == "cmd":
+                cur["cmd"] = v   # 值内可含 `:`（如 bash -c 'a:b'），只按首个冒号切分
+            elif k == "unit":
+                cur["unit"] = v
+            else:
+                return None, f"第 {i} 行：未知键 {k}（仅 name / cmd / unit）"
+    if not declared:
+        return None, None
+    for c in checks:
+        for key in ("name", "cmd", "unit"):
+            if not c[key]:
+                return None, (
+                    f"{path} 的 static_checks 形状不符：第 {c['_line']} 行起的项 [必须] 含 "
+                    f"{' / '.join(('name', 'cmd', 'unit'))}（缺 {key}）"
+                )
+    names = [c["name"] for c in checks]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        lines = " / ".join(str(c["_line"]) for c in checks if c["name"] in dup)
+        return None, (
+            f"{path} 第 {lines} 行：static_checks 检查名重复 {dup}——证据按 name 寻址，[禁止] 重名"
+        )
+    for c in checks:
+        c.pop("_line")
+    return checks, None
+
+
+def _check_evidence_paths(dirpath, name):
+    """`dev-notes/test-reports/*/latest/checks/<name>.json` 的全部候选（含扫描目录数）。
+
+    与层证据同一寻址约定：目录名只是组织标签，判定只认文件内容（指纹 + rc）。
+    """
+    base = Path(dirpath) / "dev-notes" / "test-reports"
+    if not base.is_dir():
+        return [], 0
+    dirs = sorted(p for p in base.iterdir() if p.is_dir())
+    paths = [d / "latest" / "checks" / f"{name}.json" for d in dirs]
+    return [p for p in paths if p.is_file()], len(dirs)
+
+
+def checks_status(dirpath, checks, expected_fingerprint):
+    """静态检查证据判定：返回 (per_check, reasons)。
+
+    三态 + 新鲜度与层证据同构：rc=0 -> pass；rc≠0 -> fail；无证据 -> not_executed；
+    指纹与当前代码树不符 -> stale（视同未执行）。四种非 pass 均进 `reasons`（阻断）。
+    """
+    per_check, reasons = {}, []
+    for c in checks:
+        name = c["name"]
+        paths, scanned = _check_evidence_paths(dirpath, name)
+        if not paths:
+            per_check[name] = "not_executed"
+            reasons.append(
+                f"checks/{name}：已声明静态检查但无证据（视同未执行）——[必须] 在绑定的载体上"
+                f"执行并落 dev-notes/test-reports/<feature>/latest/checks/{name}.json"
+            )
+            continue
+        hit = None
+        for p in paths:
+            try:
+                data = json.loads(p.read_text(encoding="utf-8-sig", errors="replace"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(data, dict) and data.get("code_fingerprint") == expected_fingerprint:
+                hit = data
+                break
+        if expected_fingerprint is None:
+            per_check[name] = "stale"
+            reasons.append(f"checks/{name}：无法计算被测代码指纹（目录不是 git 仓库），无法判定")
+            continue
+        if hit is None:
+            per_check[name] = "stale"
+            reasons.append(
+                f"checks/{name}：证据代码指纹与当前代码不一致（已扫描 {scanned} 个 feature 目录），"
+                "视同未执行（重跑即愈）"
+            )
+            continue
+        rc = hit.get("rc")
+        if not isinstance(rc, int):
+            per_check[name] = "fail"
+            reasons.append(f"checks/{name}：证据 rc 非法（{rc!r}），无法判定")
+        elif rc != 0:
+            per_check[name] = "fail"
+            reasons.append(f"checks/{name}：检查未通过（rc={rc}）")
+        else:
+            per_check[name] = "pass"
+    return per_check, reasons
 
 
 def _feature_label(path: Path):
@@ -737,6 +901,30 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
         reasons.extend(layer_reasons)
         evidence_source.update(layer_sources)
 
+    # 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
+    # notes 不阻断（与 §1.1 的 test_units 退化同构）；声明之后证据缺失 / rc≠0 / 指纹不符
+    # 均阻断。声明面损坏（畸形 / unit 引用不存在的单位）fail-closed。
+    checks, sc_err = static_checks_of(dirpath)
+    per_check = {}
+    if sc_err:
+        reasons.append(f"声明面损坏：{sc_err}——fail-closed，静态检查无法判定")
+    elif checks is None:
+        notes.append(
+            "未声明静态检查（static_checks 键缺失，不阻断）——[建议] 显式声明，"
+            "或写 `static_checks: []` 声明本项目无静态检查"
+        )
+    else:
+        known = {u["name"] for u in units} if units else {DEGRADED_UNIT}
+        bad = sorted({c["name"] for c in checks if c["unit"] not in known})
+        if bad:
+            reasons.append(
+                f"声明面损坏：static_checks 项 {bad} 的 unit 不在 test_units 声明中"
+                f"（已知 {' / '.join(sorted(known))}）——fail-closed"
+            )
+        else:
+            per_check, check_reasons = checks_status(dirpath, checks, expected_fingerprint)
+            reasons.extend(check_reasons)
+
     if plan_missing:
         reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
 
@@ -757,6 +945,7 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
         "reasons": reasons,
         "notes": notes,
         "per_layer": per_layer,
+        "per_check": per_check,
         "task_completeness": task_comp,
         "docs_triad": {k: v for k, v in triad.items() if k != "reasons"},
         "evidence_source": evidence_source,

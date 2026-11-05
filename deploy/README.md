@@ -22,7 +22,7 @@ andops 自身的构建部署域：定义零工作负载项目如何经标准入�
 | `build` | 幂等成功且不产出任何镜像，不触发镜像构建 |
 | `up` | 仅幂等确保目标 ns 存在，不部署任何工作负载 |
 | `check --json` | 按就绪读面契约产出；凭据缺失时 `overall=fail` + reason |
-| `test --layer` | 分层测试（unit / systest / e2e），载体与顺序见下两节 |
+| `test --layer` | 分层测试（unit / systest / e2e）；`--layer static` 执行 `static_checks` 静态检查（证据落 `latest/checks/`，不属测试层） |
 | `smoke` | 只回答 ns 与入口自身存活 |
 | `recycle` | 幂等回收 `ns` + 镜像 tag（判据：`norms/AGENTS-deploy.md` §3.2 四步，单位 = digest）：先读运行态引用（删 `ns` 前）→ 取本机集群引用快照（七类拉取声明全量、排除目标 `ns`；快照取不到即**全停**，零删除，rc=2）→ digest 判据（候选被快照任一引用共享则**仍被引用**不删，附引用方）→ 四态报告（已回收 / 已不存在 / 仍被引用 / 删除失败）。幂等重入命中「已不存在」态、重复执行无副作用、退出码 0；存在「删除失败」→ rc=1；快照全停 → rc=2。`--json` 产出四态报告机器读面（逐项状态 + 聚合退出码，与 `check` 的 AM_JSON 约定同构） |
 
@@ -42,6 +42,7 @@ e2e 层为部署域全动词演练：按 `build → up → check → smoke → r
 - Job 只产出 junit 与原始计数；`summary.json` 的 `status` 由收集方派生。systest 层的 shell 套件经同一载体执行（含机器声明面 env 注入）。CLI Job 的 `npm ci` 属**被测前置**：失败记 `runner rc=2` → `status=not_executed`（区别于被测行为失败 `rc=1` → `fail`）。
 - 共享 runner 镜像在本地 registry 不可达时，该层执行显式失败并报告缺失的镜像引用；不以等待超时或静默跳过替代。
 - e2e 演练末步在**宿主侧**执行入口契约测试（`deploy/tests/entry-contract.test.sh`：runner 容器无 kubectl；`AM_CONTRACT_GUARD=1` 置位防递归），兼作 e2e 证据布局（`latest/e2e/` 无被测单位段）的永久回归守卫。
+- `--layer static` 按 `project.yaml` 的 `static_checks` 声明逐条执行（每项绑定一个被测单位，复用其 `carrier`）；命令在 `/work` 下以 `bash -c` 执行、仅凭退出码判定，产物落 `/out/checks/<name>.json`，收集方补 `code_fingerprint` 后写 `latest/checks/<name>.json`。静态检查**不是测试层**：不产出 `summary.json`，不进其 `counts`（判定口径：`norms/AGENTS-test.md` §4.4）。未声明或显式空列表 -> 无事可做、退出 0。
 
 ## 就绪与证据
 
