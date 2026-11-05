@@ -2,6 +2,8 @@
 
 本文件是 `worktree_inventory.py` 的数据源与输出契约，供 AI 引用核对，不内嵌默认常量。
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 ## 执行入口约束
 
 - `--master-dir` 为治理执行入口 worktree 目录（当前会话 worktree，须 checkout 在 master）
@@ -83,3 +85,5 @@
 - 2026-09-29：纯会话治理（会话增加 `category` 标记；orphan 定义扩展至空 directory）
 - 2026-10-05：关联补充（`change_to_branch` 由命名匹配扩为「命名匹配 ∪ 分支 diff 命中 `openspec/changes/<name>/`」，支持一分支多 change）
 - 2026-10-17：OpenCode 记录对账（增 `project_id_source` / `orphan_records`；补 projectID 解析 + OpenCode worktree 写操作 / loaded location 契约；删「git worktree list 已覆盖仓库侧」错假设）
+
+**相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）

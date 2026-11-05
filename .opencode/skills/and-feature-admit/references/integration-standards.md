@@ -20,10 +20,10 @@
 
 ## 三、合并门禁判据（G1-G3，计划表态为唯一通道）
 
-[必须] feature→master 合并前执行合并门禁判定，判定由 `_shared/worktree_merge_check.py` 确定性输出。**无档位**：是否测、测哪几层只由 change 测试计划的机器读表态段决定（该判据的唯一权威是计划表态，[禁止] 由任务文本关键词推断，见 `./norms/AGENTS-openspec.md` §二）：
+[必须] feature→master 合并前执行合并门禁判定，判定由 `_shared/worktree_merge_check.py` 确定性输出。**无档位**：是否测、测哪几层只由 change 测试计划的机器读表态段决定（判据唯一权威：`./norms/AGENTS-test.md` §3.1 无计划即阻断 / §1.3 义务与激活分离；任务文本关键词推断禁令见 `./norms/AGENTS-openspec.md` §二）：
 
 - **判据全集**：change 任务完整性（`task_completeness`，只报数、交人判，见下）+ 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致 + **G3 测试完整性**。
-- **无计划即阻断**：计划缺失 = 未表态 = 未豁免，[禁止] 以「任务文本里没有『实现』二字」为由跳过 G3。
+- **无计划即阻断**（判据 `./norms/AGENTS-test.md` §3.1）：计划缺失 = 未表态 = 未豁免，[禁止] 以「任务文本里没有『实现』二字」为由跳过 G3。
 - **等价捷径**：计划三层全 `not_needed`（各带非空理由）→ G3 无需证据即通过（其余判据照旧）。
 
 [必须] change 任务完整性由 `worktree_merge_check.py` **只报数**（`task_completeness`），**不据此自动阻断**：存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），并将判定与理由留痕（写入收口报告）。
@@ -46,7 +46,7 @@
 
 [必须] 测试计划缺失（`test-plans/<change>/` 无声明）→ 无表态段即未表态，全部层视同 `needed`（沉默从严，见 `./norms/AGENTS-test.md` §1.3），缺失即阻断；表态段格式畸形 → fail-closed 全层阻断。
 
-[必须] e2e 豁免由 change 测试计划声明决定，[禁止] 门禁硬编码「e2e 不阻断」。
+[必须] e2e 豁免由 change 测试计划声明决定（判据 `./norms/AGENTS-test.md` §3.1），[禁止] 门禁硬编码「e2e 不阻断」。
 
 [必须] 门禁未过 → [禁止] 合并，[必须] 将未合并原因（`reasons`）记入报告「未合并（原因）」区，不阻断其他对象。
 
@@ -54,7 +54,7 @@
 
 [必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
 
-[必须] 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点），按操作类型分属两侧：
+[必须] 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点；判据 `./norms/AGENTS-deploy.md` §四），按操作类型分属两侧：
 
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
 - **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --branch <分支>`（**幂等**，主回收后可安全重入）。
@@ -116,7 +116,7 @@
 
 [必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 + 各动作小节）可自由排布；契约字段/列语义稳定、[禁止] 改动。
 
-**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失、证据过期、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
+**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失（判据 `./norms/AGENTS-test.md` §3.1）、证据过期、任务未勾完、文档豁免失效、config 不一致），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
 **AI 门禁层语义检查项**（叠加于机械判定之上，[禁止] 替代机械判定）：
 
@@ -137,23 +137,26 @@
 
 [禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
 
-[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层证据：`latest/<层>/<应用>/` + `latest/e2e/`，每份 `summary.json` + `report.md`）；其结论摘要并入 §八 集成收口报告。[必须] 这些证据经 **T2 证据提交**（§六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
+[必须] 集成验证报告落 `dev-notes/test-reports/<master>/`（分层证据：`latest/<层>/<被测单位>/` + `latest/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
+其结论摘要并入本文 §八（集成收口报告）。
+[必须] 目标机产出的测试执行留档（`runs/<时间戳>-<指纹前 7 位>/` 原始件，`<master>` 即 `./norms/AGENTS-test.md` §3.2 的 `<执行单元>` 组织标签）[必须] **回传入库**，[禁止] 只留目标机。
+[必须] 以上证据经 **T2 证据提交**（本文件 §六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
 
 ## 档位（profile）
 
 | 检查项 | delivery（默认） | unit-only |
 |--------|------------------|-----------|
 | 安全红线（入口 / 部署入口 / 不可逆） | 全查 | 全查（[禁止] 放宽） |
-| 合并门禁 G3（证据兑现） | 全查 | 全查（[禁止] 放宽；激活哪些层由测试计划声明决定） |
+| 合并门禁 G3（证据兑现） | 全查 | 全查（[禁止] 放宽；激活哪些层由测试计划声明决定，判据 `./norms/AGENTS-test.md` §3.1） |
 | master 集成验证 | 三层全跑 | 仅 unit |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
 | 档位 | 步骤状态 |
 |------|----------|
 | delivery | `unit` / `build` / `up` / `systest` / `e2e` 全选；三层全跑 |
-| unit-only | 仅选 `unit`；其余层按 `./norms/AGENTS-test.md` §1.3 表态为 `not_executed`（原因：profile unit-only） |
+| unit-only | 仅选 `unit`；未跑层的证据按激活未执行记 `not_executed`（原因：profile unit-only；证据 `status` 三态见 `./norms/AGENTS-test.md` §3.2——档位不是表态通道，change 计划表态仍按 §1.3 全层有效） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-01
-**版本**：2.5
+**最后更新**：2026-11-05
+**版本**：2.6
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）

@@ -1,7 +1,7 @@
 ---
 name: and-feature-admit
-version: 0.6.0
-description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费 and-feature-qualify 产出的 test-reports 与 test-plans，计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
+version: 0.6.2
+description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费 test-plans（技术方案阶段产出）与 test-reports（and-feature-qualify 产出），计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
@@ -31,7 +31,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 | `profile` | 验收档：`delivery` / `unit-only` | `delivery` |
 | `only` | 只处理指定 change / 分支 | 全部待合并对象 |
 
-- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
+- 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `unit-only` 只放宽「证据强度」（见 `references/integration-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -47,6 +47,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 - **[门禁]** 执行入口 = master worktree。
 - **[门禁]** 每个待合并对象通过合并门禁（计划表态 + G3 测试完整性；无计划即阻断）；未过 → 记「未合并（原因）」，不合并。
+- **[门禁]** 迭代三方案齐备且上下对齐（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三方案齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（任一 missing / hollow / broken 即记「未合并（原因）」，不合并）；语义面（R 项 → 技术决策 → needed 层链覆盖）由 AI 在**准入时刻重判**并留痕（结论写入集成收口报告）——防准出后删文档的窗口。
 - **[义务]** feature→master 合并（`--no-ff`，只本地）；冲突：机械自动解 / 语义停下交人。
 - **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --branch <分支>`（幂等），并删除该 feature 的**本地工作树（经 OpenCode `DELETE /api/worktree`）+ 分支**。删除前置判据与删除终态核查的唯一权威见 `../_shared/references/safety-redlines.md` §三，本 SKILL 不复述；未收敛项记原因，残留交 `and-env-tidy` 兜底。
 - **[义务]** 归档资格【合并后复判】+ 归档。

@@ -2,18 +2,18 @@
 
 > 本迭代为部署域规范补上 `recycle` / `prune` 的**判据与证据**：回收结论 [必须] 出自事后可观测事实（谁还在引用、是否真删），[禁止] 以「请求已发出」「退出 0」作为回收完成。缺口证据与四条硬事实见 `openspec/changes/add-reclaim-reference-and-evidence/proposal.md`。
 > 本文件是**迭代层需求文档（权威）**（`norms/AGENTS-docs.md` §1.8）；openspec change `add-reclaim-reference-and-evidence` 引用本文档。
-> 最后更新：2026-11-04
+> 最后更新：2026-11-05
 
 ## 一、需求清单
 
 | # | 需求 | 优先级 | 判据摘要 |
 |---|------|--------|----------|
-| R1 | 回收候选的目标来源为**运行态引用** | 高 | 从被回收 `ns` 的运行态读取，且在删 `ns` 前完成；[禁止] 由 HEAD / 派生规则反推 |
-| R2 | 判定与报告单位为 **digest** | 高 | 候选 digest 被快照中任一引用（排除目标自身）共享 → [禁止] 删除；[禁止] 以「tag 无引用」为依据 |
-| R3 | 引用快照可失败、失败即全停 | 高 | 快照覆盖全部会发起拉取的负载声明，排除目标自身；取不到 → 一个对象都不删并报失败 |
-| R4 | 结论四态 + 失败非零退出 | 中 | 已回收 / 已不存在 / 仍被引用 / 删除失败；前三态不判失败 |
-| R5 | `prune` 保留集是 veto set 且含构建期清单 | 高 | 候选由调用方显式指认；保留集 ⊇ 引用快照 ∪ 镜像清单全集（构建 base + 运行期）∪ 显式保留 |
-| R6 | 判据边界显式化 | 中 | 以**本机集群**为界；跨机共享 registry 登记为已命名缺口，[禁止] 声称「无引用」 |
+| R-1 | 回收候选的目标来源为**运行态引用** | 高 | 从被回收 `ns` 的运行态读取，且在删 `ns` 前完成；[禁止] 由 HEAD / 派生规则反推 |
+| R-2 | 判定与报告单位为 **digest** | 高 | 候选 digest 被快照中任一引用（排除目标自身）共享 → [禁止] 删除；[禁止] 以「tag 无引用」为依据 |
+| R-3 | 引用快照可失败、失败即全停 | 高 | 快照覆盖全部会发起拉取的负载声明，排除目标自身；取不到 → 一个对象都不删并报失败 |
+| R-4 | 结论四态 + 失败非零退出 | 中 | 已回收 / 已不存在 / 仍被引用 / 删除失败；前三态不判失败 |
+| R-5 | `prune` 保留集是 veto set 且含构建期清单 | 高 | 候选由调用方显式指认；保留集 ⊇ 引用快照 ∪ 镜像清单全集（构建 base + 运行期）∪ 显式保留 |
+| R-6 | 判据边界显式化 | 中 | 以**本机集群**为界；跨机共享 registry 登记为已命名缺口，[禁止] 声称「无引用」 |
 
 ## 二、判据摘要（可判定性自检）
 
@@ -47,5 +47,6 @@
 
 - 本文档为迭代层权威需求（`norms/AGENTS-docs.md` §1.8）。
 - openspec change `add-reclaim-reference-and-evidence` 的 `proposal.md` / `design.md` / `tasks.md` 引用本文档。
+- 技术方案:`dev-notes/proposals/add-reclaim-reference-and-evidence/README.md`(决策摘要,沉淀 change design);测试计划:`dev-notes/test-plans/add-reclaim-reference-and-evidence/README.md`(层表态与场景矩阵)。
 - 部署接口权威：`norms/AGENTS-deploy.md`（§三 入口契约、新增 §3.2 判据、§四 分支与身份、§八 清理归属）。
 - 同族既有口径（不复述、不冲突）：`skills/_shared/references/safety-redlines.md` §三「删除终态四项核查」（skill 侧删除）。

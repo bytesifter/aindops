@@ -543,6 +543,33 @@ SREOF
     return "${rc}"
 }
 
+# ---------- recycle（判据权威：norms/AGENTS-deploy.md §3.2 四步；本仓 = 机制骨架范本，registry 深查询留接口） ----------
+
+# 快照类型闭集（§3.2 [禁止] 以对象类型裁剪而漏掉一次性负载）：deploy/sts/ds/rs/job
+# 模板路径同构合一条采集；cronjob（jobTemplate 两层嵌套）与 pod（直接 spec）各一条。
+_recycle_collect() { # $1=类型组  $2=jsonpath -> 每行「ns/name image...」（镜像引用不含空格，行内按空格切分安全）
+    kubectl get "$1" -A -o jsonpath="$2" 2>/dev/null
+}
+
+_recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry 已解析；rc9=非本 registry（调用方按原串保守比较）；rc1=解析失败
+    local ref="$1" base="${REGISTRY%/}" repo tag hdr
+    case "${ref}" in
+        "${base}"/*) ref="${ref#"${base}"/}" ;;
+        *) return 9 ;;
+    esac
+    case "${ref}" in
+        *:*) repo="${ref%%:*}"; tag="${ref##*:}" ;;
+        *) return 1 ;;
+    esac
+    hdr="$(curl -fsS -m 5 -o /dev/null -D - \
+        -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+        "http://${base}/v2/${repo}/manifests/${tag}" 2>/dev/null)" || return 1
+    local digest
+    digest="$(printf '%s' "${hdr}" | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest:[[:space:]]*//p' | head -n 1)"
+    [ -n "${digest}" ] || return 1
+    printf '%s' "${digest}"
+}
+
 verb_recycle() {
     local ns=""
     while [ $# -gt 0 ]; do
@@ -550,14 +577,148 @@ verb_recycle() {
             --ns) ns="$2"; shift 2 ;;
             --env) shift 2 ;;
             --branch) BRANCH="$2"; shift 2 ;;
+            --json) AM_JSON=1; shift ;;   # --json 可出现在 --env/--branch 之后（主解析器遇 --ns/--env 即 break），此处兜底置位
             *) die "recycle：未知参数 $1" ;;
         esac
     done
     [ -n "${ns}" ] || ns="$(ns_derive "${BRANCH}")"
-    log "recycle：幂等回收 ns ${ns}（本仓无应用镜像 tag）"
-    kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1 || true
-    kubectl get ns "${ns}" >/dev/null 2>&1 && die "ns 回收失败：${ns}"
-    return 0
+
+    local items="" n_ok=0 n_absent=0 n_ref=0 n_fail=0 hard_stop=""
+
+    # ---- §3.2 之 1：目标来源 = 运行态（被回收 ns 的 Pod 实际引用；删 ns 前读；空集合法） ----
+    local ns_images="" rc_read=0
+    if kubectl get ns "${ns}" >/dev/null 2>&1; then
+        ns_images="$(kubectl get pods -n "${ns}" -o jsonpath='{range .items[*]}{.spec.containers[*].image}{"\n"}{.spec.initContainers[*].image}{"\n"}{end}' 2>/dev/null)" || rc_read=$?
+        [ "${rc_read}" -eq 0 ] || hard_stop="运行态读取失败：ns ${ns} 的 Pod 镜像引用读不到（无法建立目标事实，全停）"
+    fi
+
+    # ---- §3.2 之 2：引用快照（全 ns 七类负载声明；排除目标 ns 在判据循环内做；失败全停） ----
+    local snap_raw=""
+    if [ -z "${hard_stop}" ]; then
+        local s1="" s2="" s3=""
+        s1="$(_recycle_collect deploy,sts,ds,rs,job '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.template.spec.containers[*].image}{" "}{.spec.template.spec.initContainers[*].image}{"\n"}{end}')" \
+            && s2="$(_recycle_collect cronjob '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.jobTemplate.spec.template.spec.containers[*].image}{" "}{.spec.jobTemplate.spec.template.spec.initContainers[*].image}{"\n"}{end}')" \
+            && s3="$(_recycle_collect pod '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.containers[*].image}{" "}{.spec.initContainers[*].image}{"\n"}{end}')" \
+            || hard_stop="引用快照采集失败（七类负载声明未取全，全停：一个对象都不删）"
+        snap_raw="${s1}"$'\n'"${s2}"$'\n'"${s3}"
+    fi
+
+    # ---- 快照引用 digest 化（digest=引用方 映射；判据的唯一依据；本仓快照引用均为本 registry 镜像） ----
+    local snap_digests="" snap_refs="" line ref who digest rc_d
+    if [ -z "${hard_stop}" ]; then
+        while IFS= read -r line; do
+            [ -n "${line//[[:space:]]/}" ] || continue
+            case "${line}" in "${ns}/"*) continue ;; esac   # §3.2 之 2：排除被回收 ns 自身（目标自撑永不回收）
+            who="${line%% *}"
+            for ref in ${line#* }; do
+                [ -n "${ref}" ] || continue
+                case "${snap_refs}" in *"|${ref}|"*) continue ;; esac
+                snap_refs+="|${ref}|"
+                digest="$(_recycle_image_digest "${ref}")"; rc_d=$?
+                [ "${rc_d}" -eq 9 ] && continue              # 非本 registry 引用：不进 digest 判据（候选原串比对兜底）
+                if [ "${rc_d}" -ne 0 ] || [ -z "${digest}" ]; then
+                    hard_stop="快照引用 digest 解析失败：${ref}（判据无法建立，全停）"
+                    break 2
+                fi
+                snap_digests+="|${digest}=${who}|"
+            done
+        done <<SNAP_EOF
+${snap_raw}
+SNAP_EOF
+    fi
+
+    # ---- §3.2 之 3 + 4：候选逐项 digest 判据 -> 删除 -> 四态 ----
+    local seen="|" img refs del_rc repo tag
+    if [ -z "${hard_stop}" ]; then
+        for img in ${ns_images}; do
+            [ -n "${img}" ] || continue
+            case "${seen}" in *"|${img}|"*) continue ;; esac
+            seen+="${img}|"
+            digest="$(_recycle_image_digest "${img}")"; rc_d=$?
+            if [ "${rc_d}" -eq 9 ]; then digest="${img}"; fi   # 非本 registry：按原串保守比对
+            if [ "${rc_d}" -eq 1 ]; then
+                items+="failed|${img}|digest 解析失败（无法判引用共享，保守不删）"$'\n'; n_fail=$((n_fail+1)); continue
+            fi
+            refs=""
+            case "${snap_digests}" in
+                *"|${digest}="*)
+                    refs="$(printf '%s' "${snap_digests}" | tr '|' '\n' | grep -- "^${digest}=" | head -n 1 | cut -d= -f2-)"
+                    ;;
+            esac
+            if [ -z "${refs}" ] && [ "${rc_d}" -eq 9 ]; then
+                case "${snap_refs}" in *"|${img}|"*) refs="(非本 registry 快照原串命中)" ;; esac
+            fi
+            if [ -n "${refs}" ]; then
+                items+="referenced|${img}|仍被引用（引用方：${refs}）"$'\n'; n_ref=$((n_ref+1)); continue
+            fi
+            # 判据放行 -> 删除（digest 为单位；删除作用对象是 manifest，连带所有指向该 digest 的 tag）
+            repo=""; tag=""
+            case "${img}" in
+                "${REGISTRY%/}"/*)
+                    ref="${img#"${REGISTRY%/}"/}"; repo="${ref%%:*}"; tag="${ref##*:}" ;;
+                *) repo="${img%%:*}"; tag="${img##*:}" ;;
+            esac
+            del_rc=0
+            curl -fsS -m 5 -X DELETE "http://${REGISTRY%/}/v2/${repo}/manifests/${digest}" >/dev/null 2>&1 || del_rc=$?
+            if [ "${del_rc}" -eq 22 ]; then
+                items+="absent|${img}|幂等重入命中（registry 无此 digest）"$'\n'; n_absent=$((n_absent+1))
+            elif [ "${del_rc}" -ne 0 ]; then
+                items+="failed|${img}|删除请求失败（rc=${del_rc}）"$'\n'; n_fail=$((n_fail+1))
+            elif curl -fsS -m 5 -o /dev/null "http://${REGISTRY%/}/v2/${repo}/manifests/${digest}" 2>/dev/null; then
+                items+="failed|${img}|删除请求已接受但事后复核对象仍可见（不判回收）"$'\n'; n_fail=$((n_fail+1))
+            else
+                items+="reclaimed|${img}|删除并复核消失（${tag} -> ${digest}）"$'\n'; n_ok=$((n_ok+1))
+            fi
+        done
+
+        # ns 回收（入口承诺：ns + 镜像 tag；幂等）
+        if kubectl get ns "${ns}" >/dev/null 2>&1; then
+            kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1
+            if kubectl get ns "${ns}" >/dev/null 2>&1; then
+                items+="failed|ns ${ns}|删除后复核仍存在"$'\n'; n_fail=$((n_fail+1))
+            else
+                items+="reclaimed|ns ${ns}|删除并复核消失"$'\n'; n_ok=$((n_ok+1))
+            fi
+        else
+            items+="absent|ns ${ns}|幂等重入命中"$'\n'; n_absent=$((n_absent+1))
+        fi
+    fi
+
+    # ---- 聚合退出码（D3）：删除失败 rc=1；采集失败全停 rc=2；其余 rc=0 ----
+    local rc_agg=0
+    if [ -n "${hard_stop}" ]; then rc_agg=2
+    elif [ "${n_fail}" -gt 0 ]; then rc_agg=1
+    fi
+
+    if [ "${AM_JSON:-0}" = "1" ]; then
+        printf '%s' "${items}" | RECYCLE_NS="${ns}" RECYCLE_RC="${rc_agg}" RECYCLE_STOP="${hard_stop}" PYTHONUTF8=1 python3 -c '
+import json, os, sys
+items = []
+for line in sys.stdin.read().splitlines():
+    if not line.strip():
+        continue
+    state, target, reason = (line.split("|", 2) + [""])[:3]
+    items.append({"state": state, "target": target, "reason": reason})
+summary = {"reclaimed": 0, "absent": 0, "referenced": 0, "failed": 0}
+for it in items:
+    summary[it["state"]] += 1
+out = {"ns": os.environ["RECYCLE_NS"], "rc": int(os.environ["RECYCLE_RC"]),
+       "items": items, "summary": summary}
+stop = os.environ.get("RECYCLE_STOP", "")
+if stop:
+    out["reason"] = stop
+print(json.dumps(out, ensure_ascii=False))
+'
+    else
+        printf 'recycle %s：已回收=%d 已不存在=%d 仍被引用=%d 删除失败=%d\n' \
+            "${ns}" "${n_ok}" "${n_absent}" "${n_ref}" "${n_fail}"
+        if [ -n "${hard_stop}" ]; then
+            printf '快照全停：%s\n' "${hard_stop}"
+        fi
+        [ -n "${items}" ] && printf '%s' "${items}" \
+            | sed 's/^reclaimed|/已回收  /; s/^absent|/已不存在  /; s/^referenced|/仍被引用  /; s/^failed|/删除失败  /; s/|/  /g'
+    fi
+    return "${rc_agg}"
 }
 
 # ---------- 参数解析 ----------

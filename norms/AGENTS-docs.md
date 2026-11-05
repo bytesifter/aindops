@@ -104,8 +104,13 @@
   - `dev-notes/requirements/<feature>/` 迭代需求：按 feature（一次迭代/change 的功能点）分目录，目录名 kebab-case；目录内 `README.md`（需求总览：需求清单 + 优先级 + 判据摘要 + **下游承接项**）+ 按需拆篇（复杂需求单一主题一篇）
     - **下游承接项**（[必须]）：记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - `dev-notes/proposals/<feature>/` 迭代技术方案（区别于 `docs/technical/` 全局技术方案）：按 feature 分目录，目录名 kebab-case；目录内 `README.md`（方案总览：决策摘要）+ 按需拆篇（复杂方案单一主题一篇）
+    - **产出义务**（[必须]）：以迭代为单位产出——进入实施的迭代（feature/change）[必须] 随迭代建立 `dev-notes/proposals/<迭代名>/`（齐备与对齐判据见本节「迭代三方案齐备与对齐」）；义务随迭代建立、向前生效，存量不追溯
   - `dev-notes/test-plans/<feature>/` 与 `dev-notes/test-reports/<feature>/` 见 `./norms/AGENTS-test.md` §三
   - `dev-notes/analysis/<topic>/` 分析报告：对内、过程产物、数据证据（与 test-reports 同族）；按 topic 分目录，目录名 kebab-case；目录内 `README.md`（报告主体）+ 按需拆篇（复杂数据单一主题一篇）；基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点
+  - **迭代三方案齐备与对齐**（判据唯一权威）：每个进入实施的迭代，其三方案（迭代需求 / 迭代技术方案 / 测试计划）在准出与准入时刻 [必须] 在工作区齐备且上下对齐；产出时机不限定（何时写由人自主，落地层工作期间自然产出，门禁只认时刻快照）：
+    - **齐备（机械判据，供确定性校验）**：`dev-notes/requirements/<迭代名>/`、`dev-notes/proposals/<迭代名>/`、`dev-notes/test-plans/<迭代名>/` 三目录同名（目录键 = 迭代名，per-change 粒度，[禁止] 跨迭代混放）；各目录 `README.md` 存在且非空壳（至少一个二级标题 + 一个引用锚）；互引可检——requirements 需求清单条目 [必须] 带 `R-<n>` 序号标识，test-plans 正文 [必须] 以该标识引用其覆盖的需求项，proposals 正文 [必须] 含迭代名
+    - **对齐（语义判据，AI 判定 + 留痕）**：R 项 → 技术决策 → needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
+    - **不齐备即不通过**（fail-closed）：机械判据任一不满足即门禁不通过，无过渡期；补齐后重判——判据是存在性的，补一篇薄文档成本低，被拦即是提醒
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/AGENTS-openspec.md`
 
@@ -182,7 +187,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-10-27
-**版本**：3.1
+**最后更新**：2026-11-05
+**版本**：3.2
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

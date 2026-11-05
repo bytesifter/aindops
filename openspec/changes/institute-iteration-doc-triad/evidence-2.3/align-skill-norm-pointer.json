@@ -1,0 +1,31 @@
+{
+  "allowed": false,
+  "reasons": [
+    "unit/andops 证据缺失（计划承诺未兑现）：未在 dev-notes/test-reports/*/latest/ 找到代码指纹前 7 位为 0b397e3 的证据（已扫描 81 个 feature 目录）",
+    "systest/andops 证据缺失（计划承诺未兑现）：未在 dev-notes/test-reports/*/latest/ 找到代码指纹前 7 位为 0b397e3 的证据（已扫描 81 个 feature 目录）",
+    "e2e 证据缺失（计划承诺未兑现）：未在 dev-notes/test-reports/*/latest/ 找到代码指纹前 7 位为 0b397e3 的证据（已扫描 81 个 feature 目录）",
+    "测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）",
+    "三方案缺 requirements：dev-notes/requirements/align-skill-norm-pointer/README.md 不存在（补课落点 dev-notes/requirements/<迭代名>/README.md，判据见 AGENTS-docs.md §1.8）",
+    "三方案缺 proposals：dev-notes/proposals/align-skill-norm-pointer/README.md 不存在（补课落点 dev-notes/proposals/<迭代名>/README.md，判据见 AGENTS-docs.md §1.8）",
+    "三方案缺 test-plans：dev-notes/test-plans/align-skill-norm-pointer/README.md 不存在（补课落点 dev-notes/test-plans/<迭代名>/README.md，判据见 AGENTS-docs.md §1.8）"
+  ],
+  "notes": [],
+  "per_layer": {
+    "unit": "missing",
+    "systest": "missing",
+    "e2e": "missing"
+  },
+  "task_completeness": {
+    "total": 15,
+    "done": 15,
+    "incomplete": 0
+  },
+  "docs_triad": {
+    "requirements": "missing",
+    "proposals": "missing",
+    "test-plans": "missing",
+    "cross_refs": "ok"
+  },
+  "evidence_source": {},
+  "plan_source": null
+}

@@ -33,6 +33,9 @@ CHECKS = [
     ("norm-shall-must", "⑦ 散文无 SHALL/MUST", "根 AGENTS.md §六.3 模态标记统一"),
     ("norm-en-emphasis", "⑦ 无中英夹杂强调词", "语言政策 §四 禁止中英文夹杂"),
     ("norm-platform-hint", "⑤ 环境示例平台提示（advisory）", "根 AGENTS.md §六.6 规范事实纪律"),
+    ("skill-discipline-header", "⑧ skill 标准文件纪律头完整性", "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"),
+    ("skill-restatement", "⑨ skill 复述回潮（关键词行须同现指针句）", "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"),
+    ("skill-pointer-health", "⑩ skill 规范指针链健康（文件与锚可达）", "根 AGENTS.md §六.4 引用格式 + config.yaml context 引用白名单"),
 ]
 
 CN_DIGITS = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
@@ -54,9 +57,49 @@ RE_SHALL_MUST = re.compile(r"\b(SHALL NOT|SHALL|MUST NOT|MUST)\b")
 RE_EN_EMPHASIS = re.compile(r"\b(CRITICAL|IMPORTANT|WARNING)\b")
 RE_HEREDOC = re.compile(r"<<\s*'EOF'")
 RE_PLATFORM_NOTE = re.compile(r"(Unix|PowerShell|Windows|平台)")
+RE_MD_HEADING = re.compile(r"^#{1,6}\s+")
 
 # SHALL/MUST 豁免文件：语言政策的 RFC2119 翻译对照表（被翻译对象）
 SHALL_MUST_EXEMPT_FILES = {"AGENTS-language.md"}
+
+# ---- skill 侧受管清单（align-skill-norm-pointer design D3/D6）----
+# 受管 standards/references 文件与档位：full = 纪律四件套（唯一权威 / 引用基准 /
+# 禁复述边界 / 相关文件尾注）；lite = 活读机制档轻量头（引用基准 + 相关文件）。
+# 治理约束：清单显式维护（自动发现会误伤纯契约文档）；每条变更随 L1 任务同步。
+SKILL_STANDARDS = [
+    ("and-article-validate/references/red-lines.md", "lite"),
+    ("and-design-audit/references/audit-standards.md", "lite"),
+    ("and-env-ready/references/readiness-standards.md", "full"),
+    ("and-env-tidy/references/governance-standards.md", "full"),
+    ("and-feature-admit/references/integration-standards.md", "full"),
+    ("and-feature-discard/references/discard-standards.md", "full"),
+    ("and-feature-qualify/references/verify-standards.md", "full"),
+    ("and-implementation-audit/references/audit-standards.md", "lite"),
+    ("and-localenv-govern/references/cleanup-standards.md", "full"),
+    ("and-localenv-govern/references/migration-standards.md", "full"),
+    ("and-machine-manage/references/machine-standards.md", "full"),
+    ("and-norm-audit/references/audit-standards.md", "full"),
+    ("and-upstream-audit/references/audit-standards.md", "lite"),
+    # _shared 契约文档（align-skill-norm-pointer 任务 3.3 纳管）
+    ("_shared/references/base-definition.md", "lite"),
+    ("_shared/references/safety-redlines.md", "lite"),
+    ("_shared/references/classify-contract.md", "lite"),
+    ("_shared/references/gate-contract.md", "lite"),
+    ("_shared/references/inventory-contract.md", "lite"),
+    ("_shared/references/verification-pipeline.md", "lite"),
+]
+
+# 纪律四件套判据（正则）：与探索轮实测的达标样本（machine-standards.md）口径一致
+RE_DISC_AUTHORITY = re.compile(r"唯一权威")
+RE_DISC_BASIS = re.compile(r"引用基准|按仓库根解析|规范语义依赖")
+RE_DISC_NO_RESTATE = re.compile(r"[禁止].{0,12}复述|不复述|只可指针|指针消费")
+RE_DISC_RELATED = re.compile(r"相关文件")
+# 复述回潮豁免：关键词出现行含指针句（规范文件引用 / norms 路径 / §锚）即视为指针消费
+RE_POINTER_SENT = re.compile(r"AGENTS-[a-z]+\.md|AGENTS\.md|norms/|§")
+# 规范引用提取（指针链健康检查对象）：norms 文件引用与根路由表引用
+RE_SKILL_NORM_REF = re.compile(r"(?:\./norms/|\.\./norms/)?(AGENTS-[a-z]+\.md)")
+RE_SKILL_ROOT_REF = re.compile(r"(?:\.\./|\'|\")?AGENTS\.md")
+# 复述回潮的标题豁免：标题行是主题命名，非判据正文（复用上方 RE_MD_HEADING 定义）
 
 
 def read_text(path: Path) -> str:
@@ -284,6 +327,152 @@ def check_platform_hint(root: Path, files, findings):
             "存在 heredoc 示例但未见平台标注（advisory）", "warning")
 
 
+# ---- skill 侧三检查（align-skill-norm-pointer 任务 2.2；治理约束：检查对象与判据见上）----
+
+def _keywords_path(self_path: Path) -> Path:
+    return self_path.parent / "norm_keywords.yaml"
+
+
+def load_keywords(path: Path):
+    """受限 YAML 子集自解析（纯标准库，无 PyYAML 依赖）：仅支持本清单的行格式。"""
+    items = []
+    row = re.compile(
+        r"-\s*\{\s*keyword:\s*(?P<kw>.+?),\s*source:\s*(?P<src>.+?),\s*anchor:\s*\"?(?P<anch>[^\"}]+?)\"?\s*\}\s*$"
+    )
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = row.match(line)
+        if m:
+            items.append({
+                "keyword": m.group("kw").strip(),
+                "source": m.group("src").strip(),
+                "anchor": m.group("anch").strip(),
+            })
+    return items
+
+
+def skill_md_files(skills_dir: Path):
+    """skill 侧检查对象：受管 standards 清单 + 各 skill 的 SKILL.md（templates/tests 豁免）。"""
+    targets = []
+    for rel_path, _tier in SKILL_STANDARDS:
+        p = skills_dir / rel_path
+        if p.is_file():
+            targets.append(p)
+    targets += sorted(skills_dir.glob("*/SKILL.md"))
+    return targets
+
+
+def check_discipline_header(skills_dir: Path, findings):
+    """①③档查四件套、②档查轻量头（判据见 SKILL_STANDARDS 注释与 design D3）。"""
+    for rel_path, tier in SKILL_STANDARDS:
+        p = skills_dir / rel_path
+        if not p.is_file():
+            add(findings, "skill-discipline-header", p, skills_dir, 1,
+                f"受管标准文件缺失（清单登记但不存在，档位={tier}）", "error")
+            continue
+        text = read_text(p)
+        missing = []
+        if not RE_DISC_AUTHORITY.search(text):
+            missing.append("唯一权威声明")
+        if not RE_DISC_BASIS.search(text):
+            missing.append("引用基准")
+        if not RE_DISC_NO_RESTATE.search(text):
+            missing.append("禁复述边界")
+        if not RE_DISC_RELATED.search(text):
+            missing.append("相关文件尾注")
+        if tier == "lite":
+            missing = [x for x in missing if x in ("引用基准", "相关文件尾注")]  # lite 仅要求这两件
+        if missing:
+            add(findings, "skill-discipline-header", p, skills_dir, 1,
+                f"纪律头缺失（档位={tier}）：{'、'.join(missing)}", "error")
+
+
+def check_restatement(skills_dir: Path, findings, keywords_path: Path):
+    """关键词行未同现指针句 → 复述回潮（可判代理，design D2；templates/tests/scripts 豁免）。"""
+    if not keywords_path.is_file():
+        add(findings, "skill-restatement", keywords_path, skills_dir, 1,
+            "判据关键词清单不存在（norm_keywords.yaml）", "error")
+        return
+    keywords = load_keywords(keywords_path)
+    if not keywords:
+        add(findings, "skill-restatement", keywords_path, skills_dir, 1,
+            "判据关键词清单为空（治理约束：清单不得为空）", "error")
+        return
+    for f in skill_md_files(skills_dir):
+        text = read_text(f)
+        # frontmatter（YAML description）是路由元数据，非判据正文——与标题行同理由豁免
+        lines = text.splitlines()
+        fm_end = 0
+        if lines and lines[0].strip() == "---":
+            for i in range(1, len(lines)):
+                if lines[i].strip() == "---":
+                    fm_end = i + 1
+                    break
+        for n, line, infence in iter_lines(text):
+            if infence:
+                continue
+            if n <= fm_end:
+                continue
+            if RE_MD_HEADING.match(line):
+                continue  # 标题行是主题命名，不是判据正文（如「# 发布红线 → hard-fail 映射机制」）
+            for kw in keywords:
+                if kw["keyword"] in line and not RE_POINTER_SENT.search(line):
+                    add(findings, "skill-restatement", f, skills_dir, n,
+                        f"复述回潮嫌疑：`{kw['keyword']}`（判据属 {kw['source']} {kw['anchor']}）"
+                        f"出现于无指针句的行", "error")
+
+
+def check_pointer_health(skills_dir: Path, norm_root: Path, findings):
+    """skill 文件中的规范引用须文件可达且锚存在（复用 norms_resolver 解析文件；
+    锚验证沿用本脚本 heading_index——其覆盖根 AGENTS.md §六 列表特例，比 resolver 的
+    通用标题匹配更强，两处职责分工在 align-skill-norm-pointer design D6）。
+    锚归属粒度与 check_anchor_resolves 同款：句级最近 .md 引用（句界=上一句号），
+    [禁止] 行级全锚×单文件交叉误配——一行多文件引用时锚各归其主。"""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    try:
+        import norms_resolver
+    except ImportError as exc:  # pragma: no cover
+        add(findings, "skill-pointer-health", skills_dir, norm_root, 1,
+            f"无法导入 norms_resolver（指针链健康检查依赖它）：{exc}", "error")
+        return
+    cache = {}
+    for f in skill_md_files(skills_dir):
+        for n, line, infence in iter_lines(read_text(f)):
+            if infence:
+                continue
+            # 文件可达性：行内全部 norms 引用逐一解析（占位符豁免）
+            for ref in RE_SKILL_NORM_REF.findall(line):
+                if ref.endswith("AGENTS-x.md"):
+                    continue
+                try:
+                    norms_resolver.resolve(norm_root, ref)
+                except norms_resolver.NormUnreachableError as exc:
+                    add(findings, "skill-pointer-health", f, skills_dir, n,
+                        f"规范指针不可达：{ref}（{exc}）", "error")
+            # 锚可达性：句级最近引用归属（无引用的锚不属指针链检查射程）
+            for m in RE_ANCHOR.finditer(line):
+                sent_start = line.rfind("。", 0, m.start()) + 1
+                head = line[sent_start:m.start()]
+                refs = [r for r in RE_SKILL_NORM_REF.findall(head)
+                        if not r.endswith("AGENTS-x.md")]
+                if not refs:
+                    continue
+                try:
+                    target = norms_resolver.resolve(norm_root, refs[-1])
+                except norms_resolver.NormUnreachableError:
+                    continue  # 文件级已报，锚不再重复报
+                key = norm_num(m.group(1))
+                if target not in cache:
+                    cache[target] = heading_index(target)
+                cands = [target, norm_root / "AGENTS.md"]
+                if any(c.is_file() and key in cache.get(c, set()) for c in cands):
+                    continue
+                add(findings, "skill-pointer-health", f, skills_dir, n,
+                    f"锚不可达：§{m.group(1)} 于 {rel(norm_root, target)}", "error")
+
+
 _MAPPED = {c[0] for c in CHECKS}
 
 
@@ -313,6 +502,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="规范体系确定性一致性检查器")
     ap.add_argument("norm_root", help="规范体系根目录（含根 AGENTS.md）")
     ap.add_argument("--format", choices=["json", "text"], default="json")
+    ap.add_argument("--skills-dir", default=None,
+                    help="skill 源根目录（默认 <norm_root>/skills；skill 侧三检查对象）")
+    ap.add_argument("--keywords", default=None,
+                    help="复述回潮关键词清单（默认本脚本同目录 norm_keywords.yaml）")
+    ap.add_argument("--skip-skill-checks", action="store_true",
+                    help="跳过 skill 侧三检查（仅跑 norms 内部检查时用）")
     args = ap.parse_args()
 
     root = Path(args.norm_root).resolve()
@@ -330,6 +525,13 @@ def main() -> int:
     check_shall_must(root, files, findings)
     check_en_emphasis(root, files, findings)
     check_platform_hint(root, files, findings)
+
+    if not args.skip_skill_checks:
+        skills_dir = Path(args.skills_dir).resolve() if args.skills_dir else root / "skills"
+        kw_path = Path(args.keywords).resolve() if args.keywords else _keywords_path(Path(__file__).resolve())
+        check_discipline_header(skills_dir, findings)
+        check_restatement(skills_dir, findings, kw_path)
+        check_pointer_health(skills_dir, root, findings)
 
     errors = sum(1 for x in findings if x["severity"] == "error")
     warnings = sum(1 for x in findings if x["severity"] == "warning")

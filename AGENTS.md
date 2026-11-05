@@ -53,7 +53,7 @@
 | **./norms/AGENTS-skill.md** | Skill 开发规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 开发 / 修改 `skills/` 下 skill 时 |
 | **./norms/AGENTS-deploy.md** | 开发/测试机部署域规范（git 归 skill / runtime 归入口 · 入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态 · 执行机薄基线（[禁止] 本地项目工具链）） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill 时 |
 
-> 收口、看管与废弃 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-env-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-feature-admit/references/integration-standards.md`、验证标准见 `skills/and-feature-qualify/references/verify-standards.md`、受控废弃标准见 `skills/and-feature-discard/references/discard-standards.md`（均随 skill 分发）。发布能力见 `skills/and-version-release/SKILL.md`（**占位 · 未实现**）。
+> 收口、看管与废弃 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-env-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-feature-admit/references/integration-standards.md`、验证标准见 `skills/and-feature-qualify/references/verify-standards.md`、受控废弃标准见 `skills/and-feature-discard/references/discard-standards.md`（均随 skill 分发；随包标准 [禁止] 复述 norms 规则正文，判据一律指针 / 活读引用，见 `./norms/AGENTS-skill.md` §四）。发布能力见 `skills/and-version-release/SKILL.md`（**占位 · 未实现**）。
 
 ## 三、程序项目根 AGENTS.md 角色
 
@@ -122,5 +122,5 @@
 9. **规范与变更工作台边界**（流程边界族）：`openspec/` 仅作**变更工作台**（proposal / design / tasks / 归档），不设 specs；内容归所属体系——规范归 `./norms/`，能力行为归 `skills/` 随包文件（`SKILL.md` + `references/`），工具契约归 `cli/README.md`，项目放置规则归本项目 `openspec/config.yaml` 的 `context`（见 §六.8）。
 10. **引用化原则**（单一权威族）：[禁止]复述开源 / 官方标准正文，须引用权威源（附链接）+ 只收团队增量；工具已强制的规则不写进规范。
 
-**最后更新**：2026-10-25
-**版本**：4.9
+**最后更新**：2026-11-05
+**版本**：4.10

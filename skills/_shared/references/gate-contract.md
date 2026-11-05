@@ -2,6 +2,8 @@
 
 本文件是 `worktree_gate.py` 的门禁规则契约，供 AI 引用核对。
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 ## 门禁规则
 
 | 门禁 | 规则 | 依据 |
@@ -46,3 +48,5 @@
 - 2026-09-28：治理化改造（G1 allowed/reason、G3 执行入口排除）
 - 2026-09-28：项目锚点改造（G3 扩展 in-progress change 门控、盘点完整透传、排除集作元数据）
 - 2026-09-29：纯会话治理（G3 排除集改为仅活跃会话目录，按 `--idle-days` 判定）
+
+**相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./classify-contract.md`（处置判定）、`./inventory-contract.md`（盘点数据源）、../worktree_gate.py（实现）

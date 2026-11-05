@@ -1,6 +1,6 @@
 ---
 name: and-machine-manage
-version: 0.7.0
+version: 0.7.1
 description: "公共层机器域治理（仅 andops · 用户输入驱动 · AI-native）：对测试机执行【机器供给 / 修复 / 观测 / 执行】。供给 = 一组带前置条件（pre）与幂等的能力单元，由 AI 拓扑排序收敛到基线；观测（只读）以写地点全集为锚采关系图证据，判定域/owner/机制；执行以【机制闭集 + 不变量地板护栏】的结构化动作（fs/service/package/runtime/cluster/git）落地。判断交 AI（依 base-definition + safety-redlines）。应用制品（构建镜像预热 / 应用镜像）的生产与清理归入口（应用 runtime），不在本 skill。反触发：项目侧部署（走项目 deploy/deploy.sh）、目标机 git/worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:
@@ -13,8 +13,8 @@ metadata:
 本 skill 是**机器域**（测试机的**机器供给 / 修复 / 观测 / 执行**）的唯一入口。它 **仅 andops 安装 / 使用**（`metadata.distribute: false`，不分发）；机器供给与写动作一律经本 skill、且**须用户输入驱动**。
 
 **执行入口**：仅 **andops 仓库**内（`.opencode/skills/and-machine-manage/`）。
-**操作对象**：`.opencode/machines/` 声明的机器（由显式 `--machine` 指定；缺省取机器声明面指针 `.opencode/machines/active`）。
-**标准权威源**：`references/machine-standards.md`（skill 内部唯一权威，随 skill 分发）；意图与 `pre` 见 `references/intents.md`。
+**操作对象**：`.opencode/machines/` 声明的机器（由显式 `--machine` 指定；缺省取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）指针 `.opencode/machines/active`）。
+**标准权威源**：`references/machine-standards.md`（skill 内部唯一权威，随 skill 分发）；意图与 `pre` 见 `references/machine-standards.md` §八。
 
 ## 形态（AI-native）
 
@@ -70,7 +70,8 @@ metadata:
 ## 标准驱动
 
 - 分工边界、能力面、不变量地板、观测/执行契约、判断循环 [必须] 运行时引用 `references/machine-standards.md`（skill 内部唯一权威）。
-- 意图词汇与过程型意图的 `pre` [必须] 引用 `references/intents.md`。
+- 意图词汇与过程型意图的 `pre` [必须] 引用 `references/machine-standards.md` §八。
+- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 

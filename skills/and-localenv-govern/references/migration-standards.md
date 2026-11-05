@@ -123,5 +123,6 @@
 
 迁移证据 [禁止] 被后续清理判定读取；建议箱只供人复核，[禁止] 参与执行。
 
-**最后更新**：2026-11-02
-**版本**：0.3
+**最后更新**：2026-11-04
+**版本**：0.4
+**相关文件**：../SKILL.md（执行编排）、./cleanup-standards.md（清理侧标准，本文件不复述）、../../_shared/references/base-definition.md（运行时基础定义）、../../_shared/references/safety-redlines.md（安全红线）

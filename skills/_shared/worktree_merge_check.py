@@ -38,6 +38,13 @@
   - stance=not_needed 的层：显式豁免，证据缺失 / `not_executed` / `fail` 均放行；
     无 carrier 声明的证据放行（存量兼容）
   - 三层全 not_needed（各带非空理由）-> 放行（原档位 1 的等价出口）
+  - 迭代三方案存在性（`docs_triad`，AGENTS-docs.md §1.8 机械判据）：
+    `dev-notes/{requirements,proposals,test-plans}/<change>/README.md` 三目录同名、
+    存在且非空壳（至少一个二级标题 + 一个引用锚），互引可检（requirements 带
+    `R-<n>` 标识、test-plans 以该标识引用需求项、proposals 正文含 change 名）；
+    任一 missing / hollow / broken -> 门禁 fail（fail-closed，无过渡期；
+    reasons 直连补课路径）。语义对齐（R 项 → 技术决策 → needed 层链覆盖）
+    不在此判，由门禁 AI 判定并留痕。
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
 语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
@@ -50,7 +57,8 @@
     --change <name>    change 名（定位测试计划与 change 目录；不参与证据寻址）
 
 输出: JSON（stdout）——
-    { allowed, reasons[], notes[], per_layer, task_completeness, evidence_source, plan_source }
+    { allowed, reasons[], notes[], per_layer, task_completeness, docs_triad,
+      evidence_source, plan_source }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
     notes[] 为非阻断提示（如全层豁免路径上损坏的声明面），不影响 allowed 判定，
     调用方 [必须] 随报告透出（声明面损坏须可见）。
@@ -59,12 +67,21 @@
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 
 LAYERS = ("unit", "systest", "e2e")
+
+# 迭代三方案目录（norms/AGENTS-docs.md §1.8「迭代三方案齐备与对齐」，机械判据）
+TRIAD_DIRS = ("requirements", "proposals", "test-plans")
+
+# 需求项标识与互引锚（§1.8：requirements 条目带 R-<n>，test-plans 以该标识引用）
+RE_R_ITEM = re.compile(r"R-\d+")
+RE_MD_LINK = re.compile(r"\]\([^)]+\)")
+RE_HEADING2 = re.compile(r"^##\s+\S")
 
 # 退化被测单位（AGENTS-test.md §1.1）：项目未声明 test_units 时，整项目视为一个单位
 DEGRADED_UNIT = "_project"
@@ -85,8 +102,11 @@ STANCE_VALUES = ("needed", "not_needed")
 # 证据状态严重度：用于同层多应用时取最坏结果
 _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 
-# 证据目录中不计入代码指纹的部分（证据自身入库不得使证据失效）
-FINGERPRINT_EXCLUDES = ("dev-notes/test-reports/",)
+# 证据目录中不计入代码指纹的部分（证据自身入库不得使证据失效）；
+# 治理报告记录指纹本身，留在树内会使 master 侧证据自指过期（AGENTS-docs.md §1.8，
+# 治理报告不是被测代码）；三方案文档（requirements / proposals / test-plans）留在树内——
+# 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树
+FINGERPRINT_EXCLUDES = ("dev-notes/test-reports/", "dev-notes/governance/")
 
 _UNSET = object()
 
@@ -95,8 +115,8 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
     """被测代码的树指纹：`git ls-tree -r HEAD` 剔除证据目录后取 sha256。
 
     绑代码树而非 commit：证据本身要入库，绑 commit 会因「提交证据产生新 commit
-    而使证据失效」形成自指死锁。剔除 `dev-notes/test-reports/` 后，改任一字即变、
-    只提交证据不变。
+    而使证据失效」形成自指死锁。剔除证据与治理报告目录后，改任一字即变、
+    只提交证据或治理报告不变。
 
     返回 64 位十六进制串；目录不是 git 仓库或 HEAD 不存在时返回 None（由判定层阻断）。
     """
@@ -573,6 +593,78 @@ def completeness_verdict(change_dir):
     return {**tc, "verdict": "complete", "reason": "全部任务完成"}
 
 
+def _read_md_texts(base: Path):
+    """目录内全部 .md 文本拼接（utf-8-sig，容错）；目录不存在返回空串。"""
+    parts = []
+    if base.is_dir():
+        for p in sorted(base.rglob("*.md")):
+            try:
+                parts.append(p.read_text(encoding="utf-8-sig", errors="replace"))
+            except OSError:
+                continue
+    return "\n".join(parts)
+
+
+def _hollow(text: str) -> bool:
+    """空壳判定（§1.8 非空阈值）：缺二级标题或缺引用锚（R-<n> 标识 / markdown 链接）。"""
+    has_h2 = any(RE_HEADING2.match(line) for line in text.splitlines())
+    has_anchor = bool(RE_R_ITEM.search(text) or RE_MD_LINK.search(text))
+    return not (has_h2 and has_anchor)
+
+
+def docs_triad(dirpath, feature):
+    """迭代三方案存在性检查（norms/AGENTS-docs.md §1.8「迭代三方案齐备与对齐」，机械判据）。
+
+    对 change（迭代）名 `<feature>` 逐一验证：三目录同名（`dev-notes/<方案>/<feature>/`，
+    README.md 存在且非空壳）；互引可检（requirements 带 `R-<n>` 序号标识、
+    test-plans 以该标识引用其覆盖的需求项、proposals 正文含迭代名；
+    互引在全目录 .md 文本上判定）。语义对齐（R 项 → 技术决策 → needed 层
+    通过标准的链覆盖）不在此判——由门禁环节 AI 判定并留痕（§1.8）。
+
+    返回 dict：
+        requirements / proposals / test-plans -- ok | missing（README 缺）| hollow（空壳）
+        cross_refs                            -- ok | broken（互引断裂）
+        reasons[]                             -- 阻断明细（含补课路径），供门禁 reasons 直连
+    任一非 ok / broken 即门禁 fail（fail-closed，无过渡期）。
+    """
+    dirpath = Path(dirpath)
+    result = {"requirements": "ok", "proposals": "ok", "test-plans": "ok",
+              "cross_refs": "ok", "reasons": []}
+    texts = {}
+    for name in TRIAD_DIRS:
+        base = dirpath / "dev-notes" / name / feature
+        readme = base / "README.md"
+        if not readme.is_file():
+            result[name] = "missing"
+            result["reasons"].append(
+                f"三方案缺 {name}：dev-notes/{name}/{feature}/README.md 不存在"
+                f"（补课落点 dev-notes/{name}/<迭代名>/README.md，判据见 AGENTS-docs.md §1.8）"
+            )
+            continue
+        try:
+            readme_text = readme.read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
+            readme_text = ""
+        texts[name] = _read_md_texts(base)
+        if _hollow(readme_text):
+            result[name] = "hollow"
+            result["reasons"].append(
+                f"三方案 {name} 空壳：dev-notes/{name}/{feature}/README.md 需至少"
+                "一个二级标题与一个引用锚（R-<n> 标识或 markdown 链接）"
+            )
+    missing_refs = []
+    if texts.get("requirements") and not RE_R_ITEM.search(texts["requirements"]):
+        missing_refs.append("requirements 需求清单缺 R-<n> 序号标识")
+    if texts.get("test-plans") and not RE_R_ITEM.search(texts["test-plans"]):
+        missing_refs.append("test-plans 未以 R-<n> 标识引用其覆盖的需求项")
+    if texts.get("proposals") and feature not in texts["proposals"]:
+        missing_refs.append(f"proposals 正文未含迭代名 {feature}")
+    if missing_refs:
+        result["cross_refs"] = "broken"
+        result["reasons"].append("三方案互引断裂：" + "；".join(missing_refs))
+    return result
+
+
 def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
     """门禁判定：计划表态 -> G3 测试完整性（计划是唯一通道）。
 
@@ -648,6 +740,11 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
     if plan_missing:
         reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
 
+    # 迭代三方案存在性（AGENTS-docs.md §1.8 机械判据）：任一缺/空壳/互引断裂
+    # 即门禁 fail（fail-closed，无过渡期）；语义对齐由 AI 门禁层判定留痕。
+    triad = docs_triad(dirpath, feature)
+    reasons.extend(triad["reasons"])
+
     if tu_err and not tu_err_reported:
         # 激活层未消费 tu_err（全层显式豁免 / 表态段畸形已另行 fail）-> 声明面损坏仍须可见
         notes.append(
@@ -661,6 +758,7 @@ def judge(dirpath, feature, change_dir=None, expected_fingerprint=_UNSET):
         "notes": notes,
         "per_layer": per_layer,
         "task_completeness": task_comp,
+        "docs_triad": {k: v for k, v in triad.items() if k != "reasons"},
         "evidence_source": evidence_source,
         "plan_source": feature if plan_text else None,
     }
