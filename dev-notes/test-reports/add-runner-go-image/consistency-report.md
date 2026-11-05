@@ -1,0 +1,127 @@
+# change↔代码一致性核对报告（add-runner-go-image）
+
+- **核对时刻**：2026-11-05（验证闭环步骤 4，固化 ba140f2 + merge master（up to date）之后、推送之前）
+- **档位（profile）**：`delivery`（判定规则：仅带 `<file>:<lines>` 证据的 CRITICAL 停下；其余记账继续）
+- **核对对象**：`_shared/worktree_branch_changes.py` 本步重取（非快照）——4 个 change 全 `complete`：
+  `add-capability-unit-selection`(9/9, diff)、`add-runner-go-image`(9/9, branch)、`align-runner-image-ownership`(12/12, worktree)、`unify-base-image-naming`(10/10, worktree)
+- **核对方式**：openspec 自带核对能力（本机 OpenSpec 无 `verify` 子命令，按 `openspec-verify-change` skill 三维流程人工执行：Completeness / Correctness / Coherence）；全程只读，未修改代码或 change 产物
+
+## 结论字段
+
+**可复核 CRITICAL 数：0** —— 无停下条件，闭环继续。
+
+## 逐 change 判定
+
+| change | 任务完整性 | Spec Coverage | 需求实现映射 | 场景覆盖 | 设计遵循 | 代码模式一致 |
+|--------|-----------|---------------|--------------|----------|----------|--------------|
+| add-capability-unit-selection | 9/9 ✓ | 不适用（skip_specs） | 不适用（skip_specs） | 不适用（skip_specs） | 遵循（证据见下） | 一致 |
+| add-runner-go-image | 9/9 ✓ | 不适用（skip_specs） | 不适用（skip_specs） | 不适用（skip_specs） | 遵循（证据见下） | 一致 |
+| align-runner-image-ownership | 12/12 ✓ | 不适用（skip_specs） | 不适用（skip_specs） | 不适用（skip_specs） | 遵循（证据见下） | 一致 |
+| unify-base-image-naming | 10/10 ✓ | 不适用（skip_specs） | 不适用（skip_specs） | 不适用（skip_specs） | 遵循（证据见下） | 一致 |
+
+> 四个 change 均声明 `skip_specs`（openspec status 显示 `specs (skipped)`），故 spec 依赖三项核对按 skill 规则记「不适用」，不计入跳过数；任务完整性由 CLI `progress` 直接给出（全部 remaining=0）。
+
+## 设计遵循核对（关键决策 → 代码证据）
+
+### ① add-capability-unit-selection
+
+| 决策 | 证据 |
+|------|------|
+| D1 选择集 = 指名单元 ∪ pre 闭包（全集序上过滤） | `skills/and-machine-manage/scripts/provision/provision.sh:100-119`（BFS 闭包 + `order` 过滤，无第二套排序） |
+| D2 闸门输入 = 选择集内 risk=env | `provision.sh:125-128`（ENV_UNITS 取值域 = 选择集） |
+| D3 选择失败 fail-closed | `provision.sh:101,105,108`（空值 / 未知单元 / 空选择集均 `am_die`） |
+| D4 就绪判定不随选择收窄 + 报告记录范围 | `provision.sh:135`（报告打印「供给范围（--only，含 pre 闭包）」）；末段整机 check 由 `tests/capability-selection.test.sh` 覆盖 |
+| D5 唯一入口转发 `--plan` / `--only` | `skills/and-machine-manage/scripts/machine.sh:56-57`（usage :33-34 同步） |
+| D6 缺省语义零变更 | `provision.sh:120-122`（无 `--only` → `AM_SELECTED="(整集)"`，原路径不改） |
+
+### ② add-runner-go-image
+
+| 决策 | 证据 |
+|------|------|
+| D1 版本单点对齐 `toolchain.go` | `norms/agents-defaults.yaml:9`（`go: "1.27"`）与 `:247,250`（`runner_go_base: golang:1.27` / `runner_go_image: andops/runner-go:1.27`）；版本一致性断言 `skills/and-machine-manage/tests/runner-images.test.sh:117-124` |
+| D2 不在镜像内装 Go，GOPROXY 走加速源 | `skills/and-machine-manage/scripts/provision/prepare-runner-images.sh:92-103`（[禁止] apt install golang + `GOPROXY=https://goproxy.cn,direct`） |
+| D3 判定仍为一条，缺项点名 | `skills/and-machine-manage/scripts/checks/check.sh:93-105`（单条「测试runner镜像」，三栈 tag 级逐一点名） |
+| D4 供给走窄路径 `--only ensure-runner-images` | 运行期消费 ① 的能力（`provision.sh:100-119`），无新增机制 |
+
+### ③ align-runner-image-ownership
+
+| 决策 | 证据 |
+|------|------|
+| 附着式归属（规则正文留 §4.14，规范层只落归属 + 指针） | `norms/AGENTS-deploy.md:273`（§十 机器半枚举含「测试执行载体（runner）镜像」）、`:224`（§八 平台件不属应用制品清理口径 + `../skills/and-machine-manage/references/machine-standards.md` §4.14 指针）、`skills/and-machine-manage/references/machine-standards.md:184`（§4.14 存在） |
+| 跨域依赖登记 §二.2（只读消费） | `norms/AGENTS-deploy.md:74` |
+| glossary 三词条 | `norms/AGENTS-glossary.md:49-51`（平台件 / 应用基础镜像 / 测试执行载体（runner）） |
+
+### ④ unify-base-image-naming
+
+| 决策 | 证据 |
+|------|------|
+| 词面统一「基础镜像」 | `norms/AGENTS-deploy.md:90,141,267,273,278`（5 行 7 处替换；`FROM` 关键字原样）；两篇正文 `base 镜像` 零命中 |
+| 旧名入台账防回潮 | `norms/retired-names.yaml` 词级条目 `base 镜像 → 基础镜像`（since 2026-11-05）；`check_skill_contracts.py` 旧名扫描 0 命中 |
+| 词条名对齐 | `norms/AGENTS-glossary.md:50`（应用基础镜像） |
+
+### 双检查器（四 change 共同回归面）
+
+`python skills/_shared/tests/check_norms.py . --format text` → errors=0 warnings=0；`python skills/_shared/tests/check_skill_contracts.py` → 四面 0 / 旧名 0 / 模态 0 / 章结构 0 / frontmatter 0。
+
+## Finding 分组
+
+### CRITICAL
+
+（无）
+
+### WARNING
+
+1. **入口对 runner-go 栈未接通（已知缺口，change ② 自身登记）** —— 判定依据：无位置证据（依据为 `openspec/changes/add-runner-go-image/design.md` Risks 节「入口未接通」与 proposal「刻意不做」的显式登记，属有意 omission，非实现偏差）。镜像存在但入口 `job_image_for()` 仍按 app 名硬编码选 python/node；消费面归另一案。**不构成停下条件**：四 change 的 proposal/design 均显式将其列为 Non-Goal，且本迭代测试义务（unit/systest/e2e）不依赖 go 栈被入口消费。
+
+### SUGGESTION
+
+1. **过程留痕**：④ task 3.2 守卫正则自测的第一跑因 PowerShell 吞反引号致测试串失真（第五项），改走临时脚本重跑后 7 项全部通过（命中 2 / 不误伤 5）。结论不受影响，留此备查。判定依据：无位置证据（会话过程记录，非代码事实）。
+
+## 判定说明
+
+- 四 change 任务全部完成且双检查器全绿，无「change 声明已做而代码缺失」或「代码行为与 change 矛盾」的形态；未出现带 `<file>:<lines>` 证据的 CRITICAL。
+- profile=delivery 下核对判定与 §三 一致：唯一 WARNING 无位置证据且属 change 自身显式登记的边界内缺口 → 记账继续。
+
+---
+
+## 验证闭环三态留痕（2026-11-05，目标机 101 / env=test / branch=feature/add-runner-go-image）
+
+| # | 步骤 | 结局 | 结果与理由 |
+|---|------|------|-----------|
+| 1 | 固化 | 执行 | commit `ba140f2`（align/unify 两 change + 三方案），工作树干净 |
+| 2 | 同步主干 | 执行 | `git merge master --no-edit` → `Already up to date`（分叉点即 master 顶端，无新提交可合入） |
+| 3 | 冲突解决 | 不适用 | 无冲突（步骤 2 零差异） |
+| 4 | 一致性核对 | 执行 | 见上文；重取列表 4 change 全 complete；可复核 CRITICAL 数 = 0 |
+| 5 | 推送 | 执行 | `git push -u origin feature/add-runner-go-image` → 新建远端分支，rc=0 |
+| 6 | 检出 | 执行 | base clone 已存在 → `fetch`（ba140f2 可达）→ `worktree add ~/.andops/worktrees/andops/feature/add-runner-go-image`，检出后干净 |
+| 7a | ensure-ready | 执行 | 入口 `check --json` → `{"overall":"pass"}`，rc=0 |
+| 7b | unit | 执行 | `test --layer unit`：andops 217/217 pass；cli 100 例 = 98 pass + 2 skip（见下）+ 0 fail；均 `latest/unit/<单位>/summary.json` |
+| 8a | warm | 不适用 | 入口 `deploy.sh` 未暴露 `warm` 动词（usage 仅 build/up/check/test/smoke/recycle），按 §三「未暴露按不适用处理」 |
+| 8b | build / up | 执行 | build：零清单幂等成功、零镜像产出；up：幂等确保 ns `andops-feature-add-runner-go-image` |
+| 9a | systest | 执行 | `test --layer systest`：pytest 全绿 + shell 套件 18 条全 `rc=0`（`runs/20261105-231316-c5293a1/systest/andops/suites.rc`），含 R-1 `capability-selection.test.sh`、R-2 `runner-images.test.sh`、回归红线 `owner-gate.test.sh` |
+| 9b | e2e | 执行 | `test --layer e2e`：build → up → check → smoke → recycle×2 → entry-contract 全过（自闭环，仅回收本分支派生 ns，未触碰租户 ns / PVC） |
+| 9c | static | 执行 | `test --layer static`：`shell-syntax` rc=0（`latest/checks/shell-syntax.json`） |
+| 10 | 证据 | 执行 | `latest/`（3 层 summary.json + report.md + checks/）+ `runs/`（4 个指纹寻址目录）取回本地 worktree；指纹本地复算一致（c5293a156…） |
+| 11 | 提交并推送 | 执行 | 证据 + 本报告入分支后再次 push（见 git log） |
+
+### 前置门禁留痕（闭环前）
+
+- change 完整性：4 change 全 `complete`（9/9、9/9、12/12、10/10）。
+- 迭代三方案（`_shared/worktree_merge_check.py docs_triad`）：requirements / proposals / test-plans 全 `ok`，cross_refs `ok`；表态段 `unit/systest/e2e` 全 `needed`（解析无错）。
+- **镜像同步义务**：`python skills/_shared/local_copy_sync.py` → `mirrored: 0`（本轮 diff 触及 `skills/`，副本逐字一致，无需镜像写）。
+
+### 语义对齐链覆盖结论（R 项 → 决策 → 通过标准 → 层证据）
+
+| 需求 | 决策（proposals D#） | 通过标准（test-plans） | 层证据（本轮实测） |
+|------|---------------------|----------------------|-------------------|
+| R-1 能力单元选择 | D1（闭包）/ D2（闸门取选择集）/ D3（fail-closed）/ D5（入口转发） | systest：闭包 / risk 门 / `--only --plan` 套件全过 | `capability-selection.test.sh rc=0`；`owner-gate.test.sh rc=0`（缺省整集回归 5 用例保持绿） |
+| R-2 runner-go 镜像 | D2（toolchain 单点）/ D3（判定一条） | systest：三栈六键 / tsv / 判定 tag 集合；e2e：Job 实际拉取执行 | `runner-images.test.sh rc=0`（版本对齐断言在内）；e2e 演练全过（unit/systest Job 即经 shared-runner 镜像栈执行） |
+| R-3 规范归属 | D4（附着式）/ D5（§二.2 登记） | unit：norms 检查器断言 | `check_norms.py` errors=0 warnings=0（unit/andops 217 例内含） |
+| R-4 用词统一 | D6（台账防回潮） | unit：I2 旧名扫描 0 命中断言 | `check_skill_contracts.py` 0 命中（unit/andops 内含）；systest `image-name-align.test.sh rc=0` |
+
+链完整：每条需求的决策、通过标准与本轮实测证据均可对上，无断链。
+
+### 事实记录（不影响判定）
+
+- unit/cli 的 2 例 `skipped`：「unreachable：卷不可达的登记项保留且 --strict 退出 1」「卷根不存在判定为 unreachable」——卷可达性环境依赖用例，跳过条件写在用例自身（需特定挂载环境）；`cli/` 本分支零改动（`git diff master --name-only -- cli/` 为空），属 master 基线行为，非本迭代引入。
+- 入口两栈枚举 vs 机器三栈的不对称（compose_machine_env 仅注 runner_python/node）为已知活缺口，change ② proposal 显式登记非目标（对应上文 WARNING 1）。
