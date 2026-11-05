@@ -1,0 +1,4 @@
+﻿schema: spec-driven
+created: 2026-11-04
+goal: 全 skill 统一规范引用纪律：复述迁指针、守卫全覆盖、解析器 fail-closed
+skip_specs: true

@@ -9,7 +9,7 @@ context: |
   cli/      分发器 @andops/cli（and init / update / list / forget）；行为契约权威 = cli/README.md
   ## 工作台（仅本仓，不分发）
   openspec/ 变更工作台（changes/ 的 proposal+design+tasks 与 archive/；不设 specs，见 AGENTS.md §六.9）
-  dev-notes/ 迭代层文档（governance/ requirements/ test-reports/ analysis/，权威见 AGENTS-docs.md §1.8）
+  dev-notes/ 迭代层文档（governance/ requirements/ proposals/ test-plans/ test-reports/ analysis/，权威见 AGENTS-docs.md §1.8；host/ 主机治理运行证据，落点规则随 and-localenv-govern）
   scripts/  仓库工具（opencode-orphan-reclaim）
   ## 项目实现（仅本仓，不分发）
   deploy/   部署域（零工作负载入口：deploy.sh + project.yaml + envs/ + tests/；空镜像清单；入口契约见 deploy/README.md）

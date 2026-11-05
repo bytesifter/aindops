@@ -29,7 +29,10 @@
   - 计划三层全 not_needed（各带理由）-> 放行（无档位，计划是唯一通道）
   - change 任务未完成 -> 只报数、不阻断（人判）
   - 判定输出不含 tier；含 evidence_source（采信来源）/ plan_source
-  - 代码指纹：改代码即变，只改证据目录不变
+  - 代码指纹：改代码即变，只改证据目录不变；治理报告目录亦排除（退出指纹树），
+    三方案文档变更仍改变指纹（留在树内）
+  - docs_triad（AGENTS-docs.md §1.8 机械判据）：全齐放行 / 缺一 missing 阻断（含补课路径）/
+    空壳 hollow 阻断 / 互引断 broken 阻断 / 全缺三项 missing 阻断
   - 静态检查（AGENTS-test.md §4.4）：声明 + 证据 rc=0 -> per_check=pass；
     声明后证据缺失 -> not_executed 阻断；rc≠0 -> fail 阻断；指纹不符 -> stale 阻断；
     声明键缺失 -> 只进 notes 不阻断；`[]` = 显式无检查；
@@ -126,7 +129,7 @@ def _plan(*stances):
 
     散文行刻意不含任何层关键词——激活只认机器读表态段（散文不参与判定）。
     """
-    lines = ["# 计划总览", "", "```test-stances", "layer_stances:"]
+    lines = ["## 计划总览", "覆盖 R-1。", "", "```test-stances", "layer_stances:"]
     for entry in stances:
         layer, stance = entry[0], entry[1]
         lines.append(f"  - layer: {layer}")
@@ -138,9 +141,34 @@ def _plan(*stances):
     return "\n".join(lines)
 
 
-def _judge(root, change_dir=None, fp=FP):
+def _judge(root, change_dir=None, fp=FP, triad=True):
+    """judge 包装（change 固定 feature-x；默认先写齐备三方案，使既有用例聚焦 G3/表态/证据路径）。
+
+    `triad=False` 供 docs_triad 四态用例自建三方案形态（先 `_triad` 再变异再判定）。
+    """
+    if triad:
+        _triad(root)
     return worktree_merge_check.judge(root, "feature-x", change_dir=change_dir,
                                       expected_fingerprint=fp)
+
+
+def _triad(root, feature="feature-x"):
+    """写齐备三方案（AGENTS-docs.md §1.8 机械判据）：三目录同名 + 非空壳 + 互引可检。
+
+    requirements 需求清单带 R-1 标识；test-plans 以 R-1 引用其覆盖的需求项；
+    proposals 正文含迭代名（互引 grep 三条件全满足）。已存在的文件不覆盖——
+    既有用例先写的测试计划（含表态段）不被冲掉。
+    """
+    for rel, content in (
+        (f"dev-notes/requirements/{feature}/README.md",
+         "## 需求清单\n\n- R-1: 样例需求（判据摘要略）\n"),
+        (f"dev-notes/proposals/{feature}/README.md",
+         f"## 决策摘要\n\n迭代 {feature} 的技术决策（承接 R-1）。\n"),
+        (f"dev-notes/test-plans/{feature}/README.md",
+         "## 测试计划\n\n覆盖 R-1。\n"),
+    ):
+        if not (Path(root) / rel).is_file():
+            _write(root, rel, content)
 
 
 def test_all_declared_layers_pass(tmp_path):
@@ -282,7 +310,7 @@ def test_missing_plan_blocks_all_layers(tmp_path):
     """测试计划目录缺失 -> 默认需全部层，缺证据即阻断。"""
     _declare(tmp_path, ("svc-a", ["unit", "systest"]))
     _evidence(tmp_path, "unit", app="svc-a")
-    r = _judge(tmp_path)
+    r = _judge(tmp_path, triad=False)
     assert r["allowed"] is False
     assert r["per_layer"]["unit"] == "pass"
     assert r["per_layer"]["systest"] == "missing"
@@ -511,6 +539,119 @@ def test_code_fingerprint_ignores_evidence_dir(tmp_path):
     git("add", "-A")
     git("commit", "-m", "change")
     assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
+
+
+def test_code_fingerprint_ignores_governance_but_not_triad(tmp_path):
+    """FINGERPRINT_EXCLUDES 含治理报告目录（退出指纹树，消除 T2 自指过期）；
+    三方案文档仍留在树内——变更 requirements / proposals / test-plans 均改变指纹。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    src = tmp_path / "src" / "a.py"
+    src.parent.mkdir(parents=True)
+    src.write_text("x = 1\n", encoding="utf-8")
+    _triad(tmp_path)
+    git("add", "-A")
+    git("commit", "-m", "init")
+
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+
+    # 治理报告变更：不影响指纹（已排除）
+    _write(tmp_path, "dev-notes/governance/2026-11/report.md", "# 治理报告\n")
+    git("add", "-A")
+    git("commit", "-m", "governance")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    # 三方案变更：影响指纹（被验证对象的一部分，证据指纹必须覆盖含计划的树）
+    _write(tmp_path, "dev-notes/proposals/feature-x/README.md",
+           "## 决策摘要\n\n迭代 feature-x 的修订决策（承接 R-1）。\n")
+    git("add", "-A")
+    git("commit", "-m", "proposal")
+    assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
+
+
+def test_docs_triad_all_present_passes(tmp_path):
+    """三方案全齐（同名 + 非空壳 + 互引）-> docs_triad 全 ok 且不产生阻断 reasons。"""
+    _triad(tmp_path)
+    t = worktree_merge_check.docs_triad(tmp_path, "feature-x")
+    assert {k: v for k, v in t.items() if k != "reasons"} == {
+        "requirements": "ok",
+        "proposals": "ok",
+        "test-plans": "ok",
+        "cross_refs": "ok",
+    }
+    assert t["reasons"] == []
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "本迭代无系统内改动"),
+                                 ("e2e", "not_needed", "无用户可见面")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is True
+    assert r["docs_triad"]["cross_refs"] == "ok"
+
+
+def test_docs_triad_missing_one_blocks(tmp_path):
+    """缺一（proposals README 缺）-> proposals=missing，门禁阻断且 reasons 给补课路径。"""
+    _triad(tmp_path)
+    (tmp_path / "dev-notes" / "proposals" / "feature-x" / "README.md").unlink()
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["docs_triad"]["proposals"] == "missing"
+    assert r["docs_triad"]["cross_refs"] == "ok"
+    assert any("proposals" in x and "补课" in x for x in r["reasons"])
+
+
+def test_docs_triad_hollow_blocks(tmp_path):
+    """空壳（README 无二级标题与引用锚）-> hollow，阻断（防空壳骗过存在性）。"""
+    _triad(tmp_path)
+    _write(tmp_path, "dev-notes/requirements/feature-x/README.md",
+           "# 需求\n\n只有一级标题的空壳正文。\n")
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["docs_triad"]["requirements"] == "hollow"
+    assert any("空壳" in x for x in r["reasons"])
+
+
+def test_docs_triad_broken_cross_refs_block(tmp_path):
+    """互引断（test-plans 未以 R-<n> 引用需求项）-> cross_refs=broken，阻断。"""
+    _triad(tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _write(tmp_path, "dev-notes/test-plans/feature-x/README.md",
+           "## 测试计划\n\n参见[需求总览](../requirements/feature-x/README.md)，正文不含需求项标识。\n")
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["docs_triad"]["test-plans"] == "ok"
+    assert r["docs_triad"]["cross_refs"] == "broken"
+    assert any("互引断裂" in x and "R-" in x for x in r["reasons"])
+
+
+def test_docs_triad_all_missing_blocks(tmp_path):
+    """零三方案（旧形态树）-> 三项全 missing，阻断且 reasons 含三条补课路径。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["docs_triad"]["requirements"] == "missing"
+    assert r["docs_triad"]["proposals"] == "missing"
+    assert r["docs_triad"]["test-plans"] == "missing"
+    assert sum(1 for x in r["reasons"] if "补课" in x) == 3
 
 
 def test_code_fingerprint_no_repo_returns_none(tmp_path):
@@ -784,7 +925,7 @@ def test_no_match_reason_locates_fingerprint_and_scan(tmp_path):
 
 def test_no_plan_no_evidence_blocks_without_tier(tmp_path):
     """无计划即阻断：无计划、无证据 -> 全层 missing，且输出不再含 tier。"""
-    r = _judge(tmp_path)
+    r = _judge(tmp_path, triad=False)
     assert r["allowed"] is False
     assert "tier" not in r
     assert set(r["per_layer"]) == {"unit", "systest", "e2e"}

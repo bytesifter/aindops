@@ -1,6 +1,6 @@
 ---
 name: and-feature-qualify
-version: 0.5.0
+version: 0.5.1
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-feature-admit）、环境看管与其他/无会话游离态固化（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -9,7 +9,7 @@ metadata:
 
 # and-feature-qualify 准出（执行入口=当前会话 worktree · 终态：可合并分支 + 测试证据）
 
-本 skill 是 feature 侧开发后**准出**的唯一入口：把一轮开发收口为**一个可合并的分支**——其内容 = 最新 master + 本轮改动，已在目标测试环境验证，携带分层测试证据；供 `and-feature-admit` 的准入门禁消费。
+本 skill 是 feature 侧开发后**准出**的唯一入口：把一轮开发收口为**一个可合并的分支**——其内容 = 最新 master + 本轮改动，已在目标测试环境验证，携带分层测试证据（判据 `./norms/AGENTS-test.md` §3.2）；供 `and-feature-admit` 的准入门禁消费。
 
 **执行入口 vs 操作对象**：执行入口 = 当前会话所在 **worktree（非 master；`feature/<change>` 或游离态）**；操作对象 = **当前 worktree**。
 
@@ -31,7 +31,7 @@ metadata:
 | `profile` | 验收档：`delivery` / `smoke` | `delivery` |
 | `layers` | 要跑的测试层 | 按 `./norms/AGENTS-test.md` §一（unit 必跑） |
 
-- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
+- 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `smoke` 只放宽「证据强度」（档位差异见 `references/verify-standards.md`），[禁止] 放宽安全红线。
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -48,6 +48,7 @@ metadata:
 - **[门禁]** 入口为非 master 的当前会话 worktree。
 - **[门禁]** 存在改动（相对 master 有 diff 或未提交改动；含文档 / 配置，非仅代码）；否则停下报告，不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
+- **[门禁]** 迭代三方案齐备（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三方案齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（requirements / proposals / test-plans 三目录同名、非空壳、互引可检；任一 missing / hollow / broken 即阻断，reasons 直连补课路径）；语义面（R 项 → 技术决策 → needed 层通过标准的链覆盖）由 AI 判定并留痕（结论写入验证报告）。未齐备 → 停下补齐后重跑，不空跑。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[条件性义务]** **验证前本地镜像同步**（本轮改动触及 `skills/` 时）：运行 `python skills/_shared/local_copy_sync.py` 同步本 worktree 运行期副本再进入验证，使测试的 skill = 本轮改的 skill（适用判定与留痕见 standards §二）。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。

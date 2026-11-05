@@ -35,7 +35,7 @@
 
 ## 四、`references/` 与脚本（团队增量）
 
-- `references/` 承载**行为标准 / 契约**（本 skill 的规则正文）；引用 [推荐] 一层深。
+- `references/` 承载**操作面与 skill 私有标准**（怎么执行 + 作者集判定随包的规则正文，归属判据见 `../AGENTS.md` §六.8 Q1）+ **规范指针**；norms 规则正文 [禁止] 复述进 skill 产物，判据 [必须] 一律指针 / 活读引用（引用 [推荐] 一层深）。
 - **脚本 vs LLM 边界**：机械层（取数 / 格式化 / 校验）交脚本；推理层（判断 / 边缘情况）留 LLM 指令。
 - **不变量 / 流程 / 手段三分**（[必须]）——skill 每处规定按此归类：
   - **不变量**：永远成立、AI 无裁量权 → 写为 `[必须]` / `[禁止]`，并配**确定性校验**（脚本 / 显式命令）。
@@ -65,7 +65,7 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-**最后更新**：2026-11-02
-**版本**：2.10
+**最后更新**：2026-11-05
+**版本**：2.11
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

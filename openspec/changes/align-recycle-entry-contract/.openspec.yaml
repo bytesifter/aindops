@@ -1,0 +1,5 @@
+﻿schema: spec-driven
+created: 2026-11-04
+goal: 本仓 deploy.sh 的 recycle 按 AGENTS-deploy §3.2 新判据改造：引用快照 + digest 判据 + 四态报告
+  + 退出码，同步契约测试与 README
+skip_specs: true

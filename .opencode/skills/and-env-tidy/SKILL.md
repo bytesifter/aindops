@@ -11,7 +11,7 @@ metadata:
 
 本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计 + 兜底 → 会话闲置回收），最后向同一报告补落结果节。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计）。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计；形态判据 `./norms/AGENTS-deploy.md` §四）。
 
 **标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
@@ -32,7 +32,7 @@ metadata:
 | `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2（见下） |
 | `recycle_scope` | 回收范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/governance-standards.md` |
 
-- 当前机器取机器声明面 `.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
+- 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
 - `idle_days` 解析链：**本次输入 > `.opencode/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。项目未声明该键 → 用兜底并提示「未声明」。
 - `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
 

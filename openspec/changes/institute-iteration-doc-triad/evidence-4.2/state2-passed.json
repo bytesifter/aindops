@@ -1,0 +1,23 @@
+{
+  "allowed": true,
+  "reasons": [],
+  "notes": [],
+  "per_layer": {
+    "unit": "skipped",
+    "systest": "skipped",
+    "e2e": "skipped"
+  },
+  "task_completeness": {
+    "total": 0,
+    "done": 0,
+    "incomplete": 0
+  },
+  "docs_triad": {
+    "requirements": "ok",
+    "proposals": "ok",
+    "test-plans": "ok",
+    "cross_refs": "ok"
+  },
+  "evidence_source": {},
+  "plan_source": "test-triad-drill"
+}

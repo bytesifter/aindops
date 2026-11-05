@@ -1,0 +1,4 @@
+﻿schema: spec-driven
+created: 2026-11-04
+goal: 迭代三方案在 dev-notes 做实：qualify/admit 双门校验存在与对齐，义务向前生效
+skip_specs: true

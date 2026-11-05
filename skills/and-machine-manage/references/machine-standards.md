@@ -24,7 +24,7 @@
 ## 三、机器配置（`.opencode/machines/`）
 
 - [必须] 机器配置落**本仓** `.opencode/machines/<machine>.env`（非密）+ `<machine>.secrets.env.age`（密钥，age 加密）。
-- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省取机器声明面指针 `.opencode/machines/active`。[禁止] 默认绑定单一「当前机」以外的隐式选择。
+- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）指针 `.opencode/machines/active`。[禁止] 默认绑定单一「当前机」以外的隐式选择。
 - [禁止] 读其他项目仓的机器配置（项目内部闭环、禁止跨仓依赖）。
 - [必须] 密钥在**目标机**解密；明文 [禁止] 入库。
 - [禁止] 把**项目派生项**写进 `.opencode/machines/`——机器面只装**机器作用域**参数。
@@ -74,7 +74,7 @@
 - [必须] 观测**有界**（change make-machine-observe-bounded）：默认模式尺寸采集（`du -sh`）按段界 `OBSERVE_SECTION_TIMEOUT`（声明面 `machine.observe_section_timeout`，经转发链注入；payload 侧缺键 fail-fast，投影模式不依赖）包裹，超时记 `?`——语义 = **未测得**（[禁止] 解读为 0 / 无），并计入 `--json` 的 `meta.truncated`；[禁止] 无界等待。
 - [必须] **投影模式** `--no-size`：跳过全部尺寸采集，秒级返回 path 集合（`size` 空串，JSON shape 不变，另含 `meta`：mode / elapsed_sec / truncated）。只读性验证与「只要候选清单」的会话场景 [必须] 走投影模式。
 - [必须] **只读性证明静态主证**：`tests/observe-readonly.test.sh` 静态腿 = allowlist 主证（deny-list 兜底）——新增观测命令 [必须] 同步申报 allowlist，漏申报即红（fail-fast 方向正确）；提取局限（段首启发式）在套件头如实声明，由 deny 腿与行为腿兜底。
-- [必须] **行为腿激活义务**：动态双扫描（`--no-size` 两次 path 集合比对）为实证确认，以 `AM_TEST_OBSERVE_BEHAVIOR=1` 显式激活——机器域验收轮（provision / repair 后）[必须] 激活一次；观测模块被改动的迭代轮，测试计划 [必须] 声明激活。激活时 preflight 失败分类：声明键缺失 → `env_missing`；目标机不可达 → `env_unreachable`；未激活的默认批量只跑静态腿（套件秒级）。
+- [必须] **行为腿激活义务**：动态双扫描（`--no-size` 两次 path 集合比对）为实证确认，以 `AM_TEST_OBSERVE_BEHAVIOR=1` 显式激活——机器域验收轮（provision / repair 后）[必须] 激活一次；观测模块被改动的迭代轮，测试计划（判据 `./norms/AGENTS-test.md` §3.1）[必须] 声明激活。激活时 preflight 失败分类：声明键缺失 → `env_missing`；目标机不可达 → `env_unreachable`；未激活的默认批量只跑静态腿（套件秒级）。
 
 > 另有一类**并列且用途不同**的只读观测——**运行期观测（消费者 / 占用归因）**：锚为**消费者**而非写地点，答"谁在用、用了多少"，见 §4.12。
 
@@ -139,7 +139,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 ### 4.11 算力容量策略自管理
 
-[必须] 供给为**算力消费者**写入容量策略：构建组件（`buildkitd`）的 CPU 上限。策略值以**机器声明面**为准，缺省为上限 `400%`（8 核机约合 4 核，为共享机的其他消费者留余量）。策略应用 [必须] 幂等。
+[必须] 供给为**算力消费者**写入容量策略：构建组件（`buildkitd`）的 CPU 上限。策略值以**机器声明面**（判据 `./norms/AGENTS-deploy.md` §九）为准，缺省为上限 `400%`（8 核机约合 4 核，为共享机的其他消费者留余量）。策略应用 [必须] 幂等。
 
 - 上限 [必须] 落在**实际执行构建的 cgroup**：`buildkit` 的 OCI executor 自建**根级** cgroup（`/buildkit/<id>`），**不在** `buildkitd.service` 的子树内——`CPUQuota` 只约束守护进程，[禁止] 把它当作构建上限（实测：8 路压测期间 unit 的 `cpu.stat` 仅增约 1.6 秒，`/buildkit` 增约 317 秒）。
 - 因该 cgroup 位于根级、systemd 覆盖不到，上限 [必须] 由**供给写入的 systemd 单元**在 `buildkitd` 启动后写入 `/buildkit/cpu.max`（幂等、可 `systemctl` 查询）；[禁止] 人工或一次性脚本直写（会留下未声明的漂移）。
@@ -205,7 +205,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - [必须] 非路径对象的归属与路径同源——**能自证的自证，不能自证的要求声明，声明缺失即未归类**：
   - **镜像引用**（`runtime:rmi`）：**无 tag** 的悬空镜像（`sha256:<digest>`）= 机器域（机器自证）；**带 tag / digest** = 应用域（节点 / 应用镜像归入口，[禁止] 机器域选择性删除）。
   - **命名空间**：ns 归**应用 runtime 域**（写权见 `./norms/AGENTS-deploy.md` §二.2/§八），机器域对环境层只读；机器域**无权判主**（判主 = 分支台账 × 归属标注，项目域知识）→ 选择性删除**恒拒**，机制闭集**不含**逐个删 ns 的动作；**集群 reset / 机器退役的非选择性清空**不受此限（机器生命周期档，不经 G1 判主）。
-  - **单元 / 包**（`service:stop` / `service:disable` / `package:purge`）：命中**机器作用域清单**（机器声明面键 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`）= 机器域；清单**缺失或未命中** = 未归类（保守拒绝，[禁止] 猜）。
+  - **单元 / 包**（`service:stop` / `service:disable` / `package:purge`）：命中**机器作用域清单**（机器声明面键 `MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`，声明面判据 `./norms/AGENTS-deploy.md` §九）= 机器域；清单**缺失或未命中** = 未归类（保守拒绝，[禁止] 猜）。
   - **集群档**（`cluster:reset`）：目标 = 节点集群状态（本 skill 供给）= 机器域；不可逆由 G2 交人处置，不由 G1 拦。
 - [禁止] 把域规则写在调用方（观测面 / 执行面各留一份）；域判定 [必须] **单一权威** = `lib/floor.lib.sh` 的 `fl_owner_classify`，观测面与执行面 [必须] 共用。
 
@@ -214,7 +214,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 [必须] 破坏性动作分两档：**环境级破坏**（集群 reset / 重建、机器退役 / 软拆档等超出单项目作用域或不可在环境层恢复的动作）与普通破坏（G4 档）。环境级破坏 [必须] 过**机主闸门**——确认单 + 回执**两段式**：
 
 - **注册表双轨**：能力单元级 = `capabilities.tsv` 第 4 列 `risk=env`（provision 计划预检，§四.1）；机制动作级 = `lib/floor.lib.sh` 的 `FL_ENV_DESTRUCTIVE_OPS`（act 路径远端 G7 判定；[必须] ⊆ G4 破坏集合，初版空 = 行为不变，闭集扩展位）。机器退役 / 软拆档在回收入口（`scripts/reclaim/retire.sh`）**控制侧直标**，不入 TSV。
-- **开关**：机器声明面 `OWNER_GATE`——**未声明 ≡ on**（fail-safe），显式 `off` 才回退既有 G2 / G4 行为；声明面是权威（压过环境临时值）。
+- **开关**：机器声明面 `OWNER_GATE`（声明面判据 `./norms/AGENTS-deploy.md` §九）——**未声明 ≡ on**（fail-safe），显式 `off` 才回退既有 G2 / G4 行为；声明面是权威（压过环境临时值）。
 - **两段式**：闸门 on 时，环境级破坏动作**任何写流量发出前** [必须] 出**确认单**并**拒绝执行**（HOLD，provision / 回收档退出码 3）。确认单 [必须] 载明：机器、计划范围、后果声明（[禁止] 以「幂等」表述替代，如 [必须] 点名「将 kubeadm reset 并重建集群，抹除全部 ns/workload/PVC 对象」）、**现场租户证据**（非基线 ns = `kubectl get ns` − 基线集合；PVC 宿主占用 = `LOCAL_PATH_DIR` 最近占用；ssh 只读取证，[禁止] 任何写动作）与**回执码**。取证失败 [禁止] 编造——记「未观测（原因）」，**仍 HOLD**。
 - **放行**：[必须] 凭**绑定计划范围与当日日期的回执码**（`og-<8hex>`，machine + 排序范围要素 + 当日日期短哈希）二次调用（`--owner-confirm <码>`）；范围或日期变化回执即失效；证据不进哈希（证据给人看，出单现采现印）。一段式 `--yes` **不构成放行**。闸门 on 且回执放行时**吸收**能力集级确认（不双确认）；闸门 off 或无环境级单元走既有确认，但确认文案 [必须] 点名后果。
 - **[禁止] 未向人出示确认单前计算或猜测回执码**。回执码是「强制知情 + 强制停顿」的机制化，**不是密码学授权**——绕过人自算回执 = 违反本红线，G6 留痕可审计追责。
@@ -247,8 +247,66 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 4. 记录 {对象, owner, 机制, 操作, 目标, 依据} -> 确认 -> act -> 报告 (G4/G6)
 ```
 
-依据来源：**目标（用户意图）+ base-definition（价值序 / 不变量 / 委托边界）+ safety-redlines**。**意图与 `pre`** 见 `./intents.md`。
+依据来源：**目标（用户意图）+ base-definition（价值序 / 不变量 / 委托边界）+ safety-redlines**。**意图与 `pre`** 见 §八。
 
-**最后更新**：2026-10-24
-**版本**：0.14
-**相关文件**：../SKILL.md、./intents.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`
+## 八、意图词汇（选择型 / 过程型）
+
+**意图**是用户说得出的话（"回收构建缓存" / "清理机器预留" / "退役这台机器"）。
+其行为 [禁止] 固化在独立脚本里：
+
+- **选择型意图**：由 AI 依【目标 + 基础定义 + 不变量】**组合 `act`** 兑现（清什么、清哪些、按什么顺序，AI 现场判断并留痕）。
+- **过程型意图**：表达为一组**带前置条件（`pre`）的步骤**；真正的依赖顺序写在 `pre` 里，[禁止] 固化为线性脚本；AI 依 `pre` 作拓扑排序（偏序）。
+
+判定依据：本文件 §四（能力面）/ §五（不变量地板）+ `../../../.opencode/skills/_shared/references/base-definition.md`。
+
+### 八.1 选择型意图（AI 组合 `act`）
+
+| 意图（用户语） | 典型组合 | 说明 |
+|----------------|----------|------|
+| 回收构建缓存 | `act runtime prune /var/lib/buildkit` | 经组件 GC（`buildctl prune`）；[禁止] 直删 `/var/lib/buildkit` |
+| 回收系统日志 | `act service vacuum-journal /var/log/journal --arg <尺寸>` | 经组件原语；`/var/log/pods`、`/var/log/containers` 属应用域，[禁止] 触碰 |
+| 清理机器预留 | observe 出 `machine/intermediate` 项 → 逐个 `act fs rm <path>` | 白名单由 observe 依来源线索判定，非人工枚举 |
+| 制品销毁 | `act fs rm <CACHE_DIR>` | 只清机器自证二进制缓存 |
+| 孤儿回收 | 悬空镜像 `act runtime rmi sha256:<digest> --intent orphan --yes`；无主 worktree `act git worktree-remove <wt> --intent orphan` | 只收**无主**；有主（分支在 / 镜像带 tag）[禁止] 触碰。**ns 不在孤儿回收口径**（归应用 runtime 域，机器域对环境层只读、无权判主；残留回收走项目侧入口 `recycle`） |
+| 脏机器收敛 | 组合 `package` / `service` / `fs`（卸 docker / 旧监控 / GPU 桥接 / ollama …） | 单元 / 包 [必须] 在**机器作用域清单**（`MACHINE_SCOPE_UNITS` / `MACHINE_SCOPE_PACKAGES`）内；对象与顺序由 AI 依机器现状判断 |
+
+#### target 形态（非路径对象）
+
+`act` 的目标不都是路径。归属判定按 `(机制, 操作, 目标)` 三元组判域（唯一权威 §五.1）：
+
+| 机制:操作 | target 形态 | 归属 |
+|-----------|-------------|------|
+| `runtime:rmi` | `sha256:<digest>`（无 tag 的悬空镜像） | 机器域（可回收；破坏性须 `--yes`） |
+| `runtime:rmi` | 带 tag / digest 的镜像引用（`<REGISTRY>/…` / `docker.io/…`） | 应用域（归入口，[禁止] 机器域回收） |
+| `service:stop` / `service:disable` | 单元名 | 命中机器作用域清单 = 机器域；否则未归类 |
+| `package:purge` | 包名 | 同上 |
+| `fs:*` / `git:*` / `runtime:prune` / `service:vacuum-journal` | 路径 / worktree | 按稳定边界（保护集合 / 应用域 / 分支域 / 未归类） |
+
+> 例：`machine.sh act --mech runtime --op prune --target /var/lib/buildkit --yes`
+> 报告以**机制字段**呈现（owner / 可逆性 / 机制 / 操作 / 目标 / 依据 / 结果）。
+
+### 八.2 过程型意图（`pre` 表达的偏序）
+
+[必须] 每个步骤声明 `pre`；无 `pre` 约束的步骤可任意排序。
+
+#### 意图：`reset-cluster`（重置集群档）
+
+| 步骤 | 动作 | `pre` |
+|------|------|-------|
+| kubeadm-reset | `act cluster reset` | 存在 `/etc/kubernetes/admin.conf`（集群已初始化） |
+| k8s-init | 重新供给集群（能力单元 `ensure-k8s`） | **不存在** `/etc/kubernetes/admin.conf`（即已 reset / 未初始化） |
+
+#### 意图：`decommission`（机器退役）
+
+| 步骤 | 动作 | `pre` |
+|------|------|-------|
+| stop-services | 停控制面 / 监控 / 运行时 | 无 |
+| kubeadm-reset | `act cluster reset` | 存在 `/etc/kubernetes/admin.conf` 或 `kubelet` 在跑 |
+| keep-cache | 保留制品缓存（不清 `REGISTRY_DATA_DIR` / `CACHE_DIR`） | 无 |
+| retire-clone | 提示可移除 base clone（`~/.andops/repos/<project>.git`，D7：机器域仅退役清） | 无 |
+
+> [禁止] 把上述顺序固化为线性脚本——顺序由 `pre` 决定，其余交 AI 排序并留痕。
+
+**最后更新**：2026-11-04
+**版本**：0.15
+**相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`

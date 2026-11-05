@@ -24,13 +24,13 @@
 |----|--------|--------|--------|
 | 配置 | 指针面：根 `AGENTS.md`；源仓库模式识别 | 源仓库：路由表存在；下游：指针可解析且源可达 | 缺 `AGENTS.md`；指针无法解析 / 源不可达 |
 | 配置 | 声明面：`.opencode/machines/active`（当前机器）与 `.opencode/andops.yaml` 的 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 未声明；`env` 取值非法 |
-| 配置 | 机器声明面：`.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
+| 配置 | 机器声明面（判据 `./norms/AGENTS-deploy.md` §九）：`.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
 | 配置 | 执行环境面：`.opencode/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |
 | skill | 工具面 / 漂移：`.opencode/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
 | 机器 | 环境就绪（**只读**）：经**就绪读面**（入口 `check --json`）+ **机器寻址清单**核对 | 入口 `check --json` 退出 0，且 `host` 落在清单 `base_domain` 之下；清单存在且 `base_domain = <HOST>.nip.io` | 入口 `check --json` 非零；清单缺位 / `host` 不在清单下（fail-closed）；入口**未产出**就绪读面 JSON（执行机非目标机）→ 跳过（位置态） |
 | 机器 | 机器底座（**只读转述**）：转述 `and-machine-manage check` 的结论（**仅在 andops 可用**；下游 SKIP） | `and-machine-manage check` 退出 0（**机器底座就绪**） | `and-machine-manage check` 非零（**机器底座未就绪**，如出网 / 解析）；下游无 `and-machine-manage` → 跳过（不适用）；未产出可转述结果 → 跳过（交人） |
-| 项目实现 | 入口契约的**可观测形态**：入口存在 / 标准动词具备 / 就绪读面形态 | `deploy/deploy.sh` 存在；`--help` 含标准动词（`build` / `up` / `check` / `smoke` / `recycle`）；`check` 就绪读面形态具备 | 缺入口（`env: auto` 下）；缺标准动词；`check` 形态缺 |
+| 项目实现 | 入口契约的**可观测形态**（判据 `./norms/AGENTS-deploy.md` §三）：入口存在 / 标准动词具备 / 就绪读面形态 | `deploy/deploy.sh` 存在；`--help` 含标准动词（`build` / `up` / `check` / `smoke` / `recycle`）；`check` 就绪读面形态具备 | 缺入口（`env: auto` 下）；缺标准动词；`check` 形态缺 |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 | 命名合规（不可变 tag / digest；应用镜像落在项目命名空间）；清单齐备（⊆ 本地 registry，经入口判） | 浮动 tag（`latest` / 省 tag）；清单缺项 |
 
 [必须] 机器面 [必须] 经**就绪读面**（入口 `check --json`）诊断；入口给出 `host` 时，[必须] 读目标机**机器寻址清单**（默认 `/etc/andops/addressing.json`）并核对 `host` 落在清单 `base_domain` 之下；清单缺位或不在其下 → **环境就绪红项**（fail-closed），[禁止] 以入口退出码为唯一判据。并 [必须] **只读转述**机器底座判定（`and-machine-manage check`；「仅本仓」skill，**仅 andops 可用、下游项目跳过**），[禁止] 重新判定机器底座、[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
