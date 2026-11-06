@@ -50,6 +50,9 @@ ADMIT_SKILL_SMOKE = "`smoke` 仅 unit"
 
 RE_NORM_REF = re.compile(r"\./norms/AGENTS-[a-z-]+\.md")
 RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
+# 路径 token（认领边界，design D3）：含 `/` 且末段带已知扩展名。保守判定——
+# 漏判方向安全（维持旧行为），普通代码段（`smoke`、`test --layer` 等）不构成边界。
+RE_PATH_TOKEN = re.compile(r"[^\s`]*/[^\s`]*\.(?:md|py|sh|yaml|yml|json|toml|txt|env)\b")
 RE_CN_HEADING = re.compile(r"^#{2,4}\s*([一二三四五六七八九十]+)、")
 RE_NUM_HEADING = re.compile(r"^#{2,4}\s*(\d+(?:\.\d+)*)\b")
 RE_DEPLOY_LAYER = re.compile(r"test --layer\s*<([^>]+)>")
@@ -166,6 +169,39 @@ def check_deploy_order() -> list[str]:
     return []
 
 
+def pair_anchor_refs(line: str) -> list[tuple[str | None, str]]:
+    """锚点配对纯函数（design D1–D3）：返回行内 [(认领 norm 引用 | None, 锚原文)] 序列。
+
+    边界认领语义：每个 §锚 绑给「与本锚之间无其他路径 token」的最近 norm 引用；
+    任意路径 token 终止前一 norm 引用的认领；无认领者的锚返回 (None, 锚)。
+    与 norm 引用同起点或起点落在其跨度内的 path 匹配（RE_PATH_TOKEN 会把
+    `./norms/AGENTS-x.md` 整体当路径）归 norm token，不构成边界。
+    """
+    norm_spans = [(m.start(), m.end(), m.group()) for m in RE_NORM_REF.finditer(line)]
+    path_starts = [
+        m.start()
+        for m in RE_PATH_TOKEN.finditer(line)
+        if not any(s <= m.start() < e for s, e, _ in norm_spans)
+    ]
+    # 同位置时先认领（norm）后边界（path）再锚，保证读取顺序确定性
+    events = sorted(
+        [(pos, 0, ref) for pos, _, ref in norm_spans]
+        + [(pos, 1, None) for pos in path_starts]
+        + [(m.start(), 2, m.group(1)) for m in RE_ANCHOR.finditer(line)],
+        key=lambda t: (t[0], t[1]),
+    )
+    pairs: list[tuple[str | None, str]] = []
+    claim: str | None = None
+    for _, kind, val in events:
+        if kind == 0:
+            claim = val
+        elif kind == 1:
+            claim = None
+        else:
+            pairs.append((claim, val))
+    return pairs
+
+
 def check_norm_refs() -> list[str]:
     hits: list[str] = []
     base = ROOT / "skills"
@@ -179,15 +215,11 @@ def check_norm_refs() -> list[str]:
         if "引用基准：AndOps 仓库根" not in text:
             hits.append(f"未声明引用基准：{rel}")
         for n, line in enumerate(text.splitlines(), 1):
-            refs = [(m.start(), m.group()) for m in RE_NORM_REF.finditer(line)]
-            if not refs:
+            if not RE_NORM_REF.search(line):
                 continue
-            anchors = [(m.start(), m.group(1)) for m in RE_ANCHOR.finditer(line)]
-            for apos, araw in anchors:
-                before = [ref for rpos, ref in refs if rpos < apos]
-                if not before:
+            for ref, araw in pair_anchor_refs(line):
+                if ref is None:
                     continue
-                ref = before[-1]
                 if ref.endswith("AGENTS-x.md"):
                     continue
                 target = (ROOT / ref[2:]).resolve()

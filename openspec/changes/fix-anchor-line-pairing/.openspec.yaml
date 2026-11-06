@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-06
+goal: 修复验证流水线检查器的锚点配对缺陷：锚点被「之前最近的 norm 引用」跨路径认领（复合行误报），改为边界认领语义，校验面维持判据⑤契约（仅 norms 锚）
+skip_specs: true
