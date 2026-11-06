@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-06
+goal: andops 机器绑定改绑至 115（新增 .opencode/machines/115.env 声明 + active 指针翻转），附旧机善后与新机供给的执行序
+skip_specs: true
