@@ -1,9 +1,9 @@
 # unit 层测试报告 —— cli
 
 - status: **pass**
-- code_fingerprint: `cd95ed73c3914e395609ac66d0002c1ad73d1769432010aad2908718e33b9723`
+- code_fingerprint: `a163a6c3b30ca5378f473c61d2b7c8808924df94681fd426dc594ade5fcfba96`
 - carrier: shared-runner
-- 时间: 2026-11-06T15:40:13+08:00
+- 时间: 2026-11-06T16:15:54+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
