@@ -1,17 +1,16 @@
 {
   "layer": "unit",
   "unit": "andops",
-  "status": "fail",
-  "code_fingerprint": "bb7f7a4f32a14e00cd6c364fafd1bc726d482f7c53bc201d461b5e329ed8a6c6",
-  "timestamp": "2026-11-06T09:32:11+08:00",
+  "status": "pass",
+  "code_fingerprint": "002896f9fb107bc99236583b59799b7e6436be1e11188cc0d5f9cea443818937",
+  "timestamp": "2026-11-06T18:18:21+08:00",
   "counts": {
-    "cases": 217,
-    "passed": 215,
-    "failed": 2,
+    "cases": 223,
+    "passed": 223,
+    "failed": 0,
     "errors": 0,
     "skipped": 0,
     "not_executed": 0
   },
-  "carrier": "shared-runner",
-  "reason": "runner rc=1（Job 或容器内命令失败）"
+  "carrier": "shared-runner"
 }

@@ -200,3 +200,55 @@
 | 10–11 | 证据 + 提交推送 | 执行 | 本报告 + 三份证据随本次提交推送 |
 
 **证据有效性**：本地树指纹复算 = `bb7f7a4f…`，与 unit/andops、unit/cli（`summary.json`）及 `checks/shell-syntax.json` 相等；证据目录属指纹排除面，入库不使证据失效。
+
+---
+
+## 第四轮：2026-11-06（⑤ 簿记补课 + master 大幅同步 + 115 全绿闭环）
+
+- **核对时刻**：2026-11-06（验证闭环步骤 4 于固化 `0f451e0` + merge master `4823bf2` → 合并树 `625389d` 后重取口径；本报告随步骤 11 证据一并落盘）
+- **档位（profile）**：`delivery`
+- **核对对象**：`_shared/worktree_branch_changes.py` 本步重取——4 个 change 全 `complete`：
+  `add-runner-go-image`(9/9, branch)、`align-runner-image-ownership`(12/12, diff)、`complete-stacked-change-triads`(17/17, diff)、`unify-base-image-naming`(10/10, diff)
+  （① `add-capability-unit-selection` 已随 master 收口归档，出口径；分支携带面从第三轮 5 change 收敛为 4）
+- **核对方式**：同前三轮（本机 OpenSpec 无 `verify` 子命令，按 `openspec-verify-change` 三维流程人工执行：Completeness / Correctness / Coherence）；全程只读
+
+### 结论字段
+
+**可复核 CRITICAL 数：0** —— 核对侧无停下条件。
+
+**上轮 RED 消除**：第三轮 unit/andops 的 2 例失败（`test_check_verification_pipeline` 两用例，根因 = `SKILL.md:51` 一行双引用锚点配对歧义）已随 master `f0e2742` 根修（`pair_anchor_refs` 边界认领语义 + 拆行）消除——本轮 unit/andops **223/223 pass**（修复用例 + master 新增断言，217→223）。
+
+### 合并树锚点（`625389d`，抽样复核）
+
+| change | 任务完整性 | 实现锚点（抽样） | 判定 |
+|--------|-----------|------------------|------|
+| add-runner-go-image | 9/9 ✓ | `agents-defaults.yaml:9,247,250`（go 六键对）、`prepare-runner-images.sh:93-103`（[禁止] apt golang + GOPROXY 加速）、`check.sh:94-107`（三栈 tag 级判定单条） | 一致 |
+| align-runner-image-ownership | 12/12 ✓ | `AGENTS-deploy.md:74`（§二.2 只读消费）、`:232`（§八 平台件）、`:281`（§十 runner 归机器半）、`AGENTS-glossary.md:51-53`（三词条） | 一致 |
+| unify-base-image-naming | 10/10 ✓ | `retired-names.yaml:96`（base 镜像条目）、旧名扫描 0 命中 | 一致 |
+| complete-stacked-change-triads | 17/17 ✓ | 12 个 per-change 簿记 README 全在位（③本轮新增⑤ 自身 3 件）；`docs_triad` 逐键（②③④⑤ + 分支键）全 ok；`extract_declared_stances` err=None（② needed×3、③④⑤ not_needed 各带理由）；⑤ 视图对照复核 ⊆ change 产物（5.4 留痕）；双检查器无回归 | 一致 |
+
+### master 同步带入面（非本分支改动，一致性无涉但留痕）
+
+merge `4823bf2` 带入：rebind-andops-machine-115 收口链（`.opencode/machines/115.env` 新增、`active`→115、归档 change 三件套）+ fix-anchor-line-pairing 收口链（`check_verification_pipeline.py` `pair_anchor_refs` 纯函数、对应单测）+ 3 份 admit 治理报告 + 2 个 commands/*.md 勘误。这些均为 master 已验证内容（T2 三轮全绿 @115），不改变本分支 4 change 的实现↔产物对齐关系。
+
+### 验证闭环步骤三态（本轮）
+
+| # | 步骤 | 结局 | 结果与理由 |
+|---|------|------|-----------|
+| 前置 | 入口 / 改动 / 完整性 / 三方案 / 镜像同步 | 执行 | ops_gate allowed ✓；4 change 全 complete ✓；docs_triad 逐键全 ok ✓；表态段解析 err 全 None ✓；diff 命中 skills/（携带面）→ `local_copy_sync.py` mirrored=0 |
+| 1 | 固化 | 执行 | `0f451e0`（6 文件 +96/-8：⑤ 自身三方案 3 README + change 产物范围扩展） |
+| 2 | 同步主干 | 执行 | merge master（`4823bf2`）→ 合并提交 `625389d`；**零冲突**（第三轮两处元数据机械冲突形态本轮未复现） |
+| 3 | 冲突解决 | 不适用 | 步骤 2 零冲突 |
+| 4 | 一致性核对 | 执行 | 本节（可复核 CRITICAL 数：0） |
+| 5 | 推送 | 执行 | `0f600a3..625389d` → origin |
+| 6 | 检出 | 执行 | 115（omen，192.168.31.115）worktree ff 至 `625389d`，树干净；fetch 两拒（worktree 占用 ref）改走 worktree 侧 FETCH_HEAD（偏差记账见 qualify-report） |
+| G0 | ensure-ready | 执行 | `check --json` → `{"overall":"pass"}` rc=0（入口实际接口无 `--env` 形参，按 usage 重跑） |
+| 7 | unit | 执行 | andops **223/223 pass**（上轮 RED 消除）/ cli **98+2skip pass**；指纹 `002896f` 一致 |
+| 8 | warm / build / up | 执行 + 不适用 | warm 不适用（入口未暴露）；build 零清单幂等；up 幂等建 ns `andops-feature-add-runner-go-image` |
+| 9 | systest / e2e | 执行 | systest **18/18**；e2e 全动词演练自闭环全过（build→up→check→smoke→recycle×2→entry-contract） |
+| — | static（非流水线步） | 执行 | shell-syntax rc=0（`latest/checks/shell-syntax.json`，指纹一致） |
+| 10–11 | 证据 + 提交推送 | 执行 | 本报告 + qualify-report.md（首建，模板正典结构）+ 四层证据随本次提交推送 |
+
+**证据有效性**：本地树指纹复算 = `002896f9fb107bc9…`，与 unit/andops、unit/cli、systest/andops、e2e 四份 `summary.json`（status=pass）及 `checks/shell-syntax.json`（rc=0）逐一相等；证据目录属指纹排除面，入库不使证据失效。
+
+**判定说明**：4 change 任务全部完成且双检查器全绿（check_norms errors=0 / check_skill_contracts 0 命中），合并树锚点抽样全部在位，无「change 声明已做而代码缺失」或「代码行为与 change 矛盾」形态；第三轮 WARNING（入口对 runner-go 栈未接通，change ② 显式登记非目标）维持原判定——无位置证据、边界内缺口，记账继续。分支现为**可合并态**，交 `and-feature-admit` 重评。
