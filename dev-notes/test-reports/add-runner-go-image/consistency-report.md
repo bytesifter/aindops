@@ -147,3 +147,56 @@
 | 10–11 | 证据 + 提交推送 | 执行（已达成） | 五份证据 + 本报告已在分支；复验节随本次提交推送 |
 
 **证据有效性（指纹寻址判据，`norms/AGENTS-test.md` §3.2）**：本地树指纹复算 = `c5293a156b20…`，与 unit/andops、unit/cli、systest/andops、e2e 四份 `summary.json`（status=pass）及 `checks/shell-syntax.json`（rc=0）逐一相等——证据目录自身入库不使证据失效，被测面零变化，无需重跑。
+
+## 第三轮：2026-11-06（簿记立案 + master 同步 + 全树验证；unit 继承 master 锚缺陷 RED）
+
+- **核对时刻**：2026-11-06（验证闭环步骤 4 于 merge `9fcff48` 后重取口径；本报告随步骤 11 证据一并落盘）
+- **档位（profile）**：`delivery`
+- **核对对象**：`_shared/worktree_branch_changes.py` 本步重取——5 个 change 全 `complete`：
+  `add-capability-unit-selection`(9/9, diff)、`add-runner-go-image`(9/9, branch)、`align-runner-image-ownership`(12/12, diff)、`complete-stacked-change-triads`(13/13, worktree)、`unify-base-image-naming`(10/10, diff)
+- **核对方式**：同前两轮（本机 OpenSpec 无 `verify` 子命令，按 `openspec-verify-change` 三维流程人工执行）；全程只读
+
+### 结论字段
+
+**可复核 CRITICAL 数：0** —— 核对侧无停下条件。
+
+**验证流水线事实（记账 + 继续，verify-standards §七）**：unit/andops `fail`（217 = 215 过 + 2 败 + 0 错），失败用例 `test_check_verification_pipeline :: test_norm_refs_resolve_and_declared` / `test_checker_exit_zero`，与 master `8e1e8eb` 收口报告（20261106-082837）所记**同一根因**（`skills/and-feature-qualify/SKILL.md:51` 一行双引用 → 检查器按行配对歧义），**非本轮改动引入**（cli 98+2skip 与 master 侧持平）。按失败即停（流水线 §三）：build / up / systest / e2e 记 `not_executed`。分支当前为**不可合并态**，待 master 侧锚缺陷修复（另案）落地后重验证一轮。
+
+### 冲突解决记录（§四）
+
+| 文件 | 冲突 | 判定 | 解法 |
+|------|------|------|------|
+| `norms/AGENTS-deploy.md` | 元数据版本行（HEAD 4.3 vs master 4.2） | 机械冲突（正文零冲突；master 侧邻近行变更致块重叠） | 取 4.3（③④已提升，master 侧未提升） |
+| `norms/AGENTS-glossary.md` | 元数据版本行（HEAD 0.11 vs master 1.0，同源自 0.10 提升） | 机械冲突（双方词条内容均已在合并结果中） | 取 1.0（数值覆盖 0.11） |
+
+合并后 `check_norms.py` errors=0、`check_skill_contracts.py` 0 命中（含旧名扫描）——冲突解法经检查器复核。
+
+### 逐 change 判定（合并树 `9fcff48` 锚点）
+
+| change | 任务完整性 | 实现锚点（抽样） | 判定 |
+|--------|-----------|------------------|------|
+| add-capability-unit-selection | 9/9 ✓ | `machine.sh:33-34,56-57`（--plan / --only 转发）、`provision.sh:30,95`（pre 闭包）、`machine-standards.md:51`（§4.1 供给选择粒度）、`tests/capability-selection.test.sh` 存在 | 一致 |
+| add-runner-go-image | 9/9 ✓ | `agents-defaults.yaml:247,250`（go 六键对）、`check.sh:93-94`（三镜像判定）、`machine-standards.md` §4.14 | 一致 |
+| align-runner-image-ownership | 12/12 ✓ | `AGENTS-deploy.md:74`（§二.2 只读消费）、`:232`（§八 平台件）、`:281`（§十 机器半含 runner）、`AGENTS-glossary.md:51-53`（三词条） | 一致 |
+| unify-base-image-naming | 10/10 ✓ | `retired-names.yaml:96`（base 镜像条目）、`AGENTS-glossary.md:52`（应用基础镜像）、旧名扫描 0 命中 | 一致 |
+| complete-stacked-change-triads | 13/13 ✓ | 9 个 per-change 簿记 README；`docs_triad` 逐键（①③④键 + 分支键）全 ok；`extract_declared_stances` 三态与 D2 一致；双检查器无回归 | 一致 |
+
+### 验证闭环步骤三态（本轮）
+
+| # | 步骤 | 结局 | 结果与理由 |
+|---|------|------|-----------|
+| 前置 | 入口 / 改动 / 完整性 / 三方案 / 镜像同步 | 执行 | ops_gate allowed ✓；5 change 全 complete ✓；docs_triad 逐键全 ok（①③④键于 apply 期 + 分支键于合并后复核）✓；diff 命中 skills/（本轮携带面）→ `local_copy_sync.py` mirrored=0（副本已一致） |
+| 1 | 固化 | 执行 | `69730ea`（13 文件 +346：openspec change 三件套 + 9 个 per-change 簿记） |
+| 2 | 同步主干 | 执行 | merge master（`8e1e8eb`）→ 合并提交 `9fcff48`；两处元数据机械冲突（见上） |
+| 3 | 冲突解决 | 执行 | 机械冲突自动解（正文零冲突、无业务冲突，未交人）；解法经双检查器复核 |
+| 4 | 一致性核对 | 执行 | 本节（可复核 CRITICAL 数：0） |
+| 5 | 推送 | 执行 | `e41626e..9fcff48` → origin |
+| 6 | 检出 | 执行 | 101 worktree ff 至 `9fcff48`，树干净（untracked=0） |
+| G0 | ensure-ready | 执行 | `check --env test --json` rc=0 |
+| 7 | unit | 执行（RED 记账） | andops fail（215+2，根因见结论字段）/ cli pass（98+2skip）；指纹 `bb7f7a4` 与本地复算一致 |
+| 8 | warm / build / up | not_executed | unit 失败即停（流水线 §三 [禁止] 构建生产镜像）；warm 沿用「入口未暴露」不适用判定 |
+| 9 | systest / e2e | not_executed | 前置 unit 未过 |
+| — | static（非流水线步） | 执行 | shell-syntax rc=0（`latest/checks/shell-syntax.json`，指纹一致） |
+| 10–11 | 证据 + 提交推送 | 执行 | 本报告 + 三份证据随本次提交推送 |
+
+**证据有效性**：本地树指纹复算 = `bb7f7a4f…`，与 unit/andops、unit/cli（`summary.json`）及 `checks/shell-syntax.json` 相等；证据目录属指纹排除面，入库不使证据失效。
