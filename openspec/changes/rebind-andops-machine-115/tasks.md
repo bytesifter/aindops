@@ -16,8 +16,8 @@
 
 ## 3. 目标机供给（用户指令驱动）
 
-- [ ] 3.1 运行 `and-machine-manage check --machine 115` 探底（ssh 可达性 / 已供给面 / 实核数），验证：check 输出完整落盘，供给差距与 115 实核数明确
-- [ ] 3.2 依实核数校准 `115.env` 的 `BUILDKIT_CPU_QUOTA`（101 为 8 核 400% ≈ 4 核；115 若核数不同，按同比例「约半机留余量」调整并更新注释后提交），验证：声明值与实核数对应，注释同步
+- [x] 3.1 运行 `and-machine-manage check --machine 115` 探底（ssh 可达性 / 已供给面 / 实核数），验证：check 输出完整落盘，供给差距与 115 实核数明确
+- [x] 3.2 依实核数校准 `115.env` 的 `BUILDKIT_CPU_QUOTA`（101 为 8 核 400% ≈ 4 核；115 若核数不同，按同比例「约半机留余量」调整并更新注释后提交），验证：声明值与实核数对应，注释同步
 - [ ] 3.3 运行 `and-machine-manage provision --machine 115` 收敛到基线（长动作；risk=env 动作按机主闸门确认），验证：供给完成后 `check --machine 115` 复核平台面就绪（containerd / buildkitd / k8s / registry / 监控栈）
 
 ## 4. 声明面暴露核查（本分支集成检查）
