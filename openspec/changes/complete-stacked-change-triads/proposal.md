@@ -14,6 +14,7 @@
   - ①：unit=needed、systest=needed、e2e=not_needed（带非空理由：只改机器域供给选择表达面，无 ns 消费面）；
   - ③④：文档 / 规范型变更，走 `norms/AGENTS-test.md` §3.1 等价捷径，三层 not_needed（各带非空理由）。
 - 全部文件满足 `worktree_merge_check.py` `docs_triad` 机械判据（非空壳、R-<n> 锚互引、proposals 正文含 change 名）。
+- **范围扩展（admit 第三轮拦截后追加，2026-11-06）**：第三轮 admit（报告 `dev-notes/governance/20261106-114132.md`）按 change 键将 **⑤ 自身**亦列入未合并——⑤ 三方案三缺 + 无测试计划表态段，计划缺失视同全层 needed、沉默从严。per-change 键门禁对簿记 change 自身同样生效（递归），故追加 3 个文件：`dev-notes/{requirements,proposals,test-plans}/complete-stacked-change-triads/README.md`，使 ⑤ 以自己名义满足同一判据。体例为**独立迭代视图**（⑤ 无堆叠母本，上游指针指向本 change 的 proposal / design 全文；与 master 侧 `audit-qualify-admit-materials` 为①补簿记的体例同款）；表态三层 not_needed 各带非空理由（纯文档簿记，运行时行为零增量）。簿记合计 **12 个文件**。
 
 **范围排除（另案，本 change 不做）**：
 
@@ -34,7 +35,7 @@
 
 ## Impact
 
-- **新增文件**：9 个簿记 README（`dev-notes/` 三目录 × 3 change）——纯增量，不改动既有迭代三方案母本，不改代码 / norms / skills / deploy。
-- **门禁影响**：补课后 `worktree_merge_check.py` 按①③④ change 名逐键 `docs_triad` 全 ok、三份表态段可被 `extract_declared_stances` 解析，admit 拦截的事实基础（三方案 + 计划全缺）消失。
-- **指纹后果（接受）**：补课文件改变树指纹 → 既有 qualify 证据（指纹 `c5293a1`）作废。重验证由 `and-feature-qualify` 闭环承担，与 master 同步、master 锚缺陷修复同批，**一轮**完成（顺序：master 锚修复 → 本 change 簿记 → merge master → 101 重验证 → admit 重评）；本 change 不含重验证本身。
+- **新增文件**：12 个簿记 README（`dev-notes/` 三目录 × 4 change：初版 9 个覆盖①③④，追加 3 个覆盖⑤ 自身，见 What Changes「范围扩展」）——纯增量，不改动既有迭代三方案母本，不改代码 / norms / skills / deploy。
+- **门禁影响**：补课后 `worktree_merge_check.py` 按①③④⑤ change 名逐键 `docs_triad` 全 ok、四份表态段可被 `extract_declared_stances` 解析，admit 拦截的事实基础（三方案 + 计划全缺，含⑤ 自身）消失。
+- **指纹后果（接受）**：补课文件改变树指纹 → 既有 qualify 证据（指纹 `c5293a1`）作废。重验证由 `and-feature-qualify` 闭环承担，与 master 同步、master 锚缺陷修复同批，**一轮**完成（顺序：master 锚修复 → 本 change 簿记 → merge master → 目标机重验证 → admit 重评）；本 change 不含重验证本身。进度备注：锚修复已落地（master `24fcb81`，本分支已随 merge `4f913fa` 带入）；目标机待 115 载体定案（omen `192.168.31.115` / 56 网段 VM 二选一，另案裁决）。
 - **G3 义务**：①表态 unit / systest needed，其证据由分支级重跑证据覆盖（指纹匹配分支 tip）；③④ not_needed 豁免后 G3 对该两 change 无证据要求（其余判据照旧）。

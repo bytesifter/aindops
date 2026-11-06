@@ -13,7 +13,7 @@
 
 **Goals:**
 
-- ①③④各有一套以 change 名为键的三方案 + 测试计划，`docs_triad` 逐键全 ok、表态段可解析——admit 拦截的事实基础消失。
+- ①③④⑤各有一套以 change 名为键的三方案 + 测试计划，`docs_triad` 逐键全 ok、表态段可解析——admit 拦截的事实基础（含⑤ 自身）消失。
 - 单源约束：per-change 文件是迭代三方案的提取视图，不产生第二权威。
 
 **Non-Goals:**
@@ -28,6 +28,7 @@
 - **D2 表态分档**：①真实表态 unit=needed、systest=needed、e2e=not_needed（理由：①只改机器域供给选择表达面，行为宿主是目标机供给链，无 ns 消费面，e2e 演练不触及 `--only` 路径）；③④走 `norms/AGENTS-test.md` §3.1 文档 / 规范型等价捷径，三层 not_needed 各带非空理由（规范正文 / 用词变更，运行时行为零增量，由 unit 层 norms 检查器与旧名扫描在分支级静态守护；该守护不依赖③④各自的计划表态，不构成其计划义务）。备选「③④照抄母本 unit=needed」：会使 G3 对纯文档 change 产生证据对账义务，违背 §3.1 等价捷径的本意，弃。
 - **D3 边界收口**：本 change 交付 = 9 个簿记文件 + 机械自检通过。master 锚修复、merge master、101 重验证、admit 重评、①分支删除全部留给既有闭环——在本分支顺手做任何一件都会构成新的堆叠，重演本次拦截。
 - **D4 指纹后果接受**：补簿记必变树指纹，既有证据（`c5293a1`）作废；重验证与 master 同步、master 锚缺陷修复同批一轮完成（用户已认可顺序）。备选「把 dev-notes 簿记加入指纹排除清单」：改机制面超出本 change 权限，且稀释指纹问责；`AGENTS-test.md` §3.2 字面与 `FINGERPRINT_EXCLUDES` 的偏差（test-plans 未排除）一并归立法案核对。
+- **D5 ⑤ 自身纳入 per-change 簿记（范围扩展）**：admit 第三轮（`dev-notes/governance/20261106-114132.md`）按 change 键将 ⑤ 自身列入未合并（三方案三缺 + 无表态段；计划缺失视同全层 needed、沉默从严）——per-change 键门禁对簿记 change 自身同样生效（递归）。追加 3 个文件（`dev-notes/{requirements,proposals,test-plans}/complete-stacked-change-triads/README.md`），体例取**独立迭代视图**：⑤ 无堆叠母本，上游指针指向本 change 的 proposal / design 全文（与 master 侧 `audit-qualify-admit-materials` 为①补簿记的体例同款）；表态三层 not_needed 各带非空理由（纯文档簿记，运行时行为零增量，由分支级检查器静态守护，不构成计划义务）。备选「照①③④提取视图体例」：⑤ 无母本可提取，硬造母本即制造双重权威（§六.7），弃。
 
 ## Risks / Trade-offs
 
@@ -38,4 +39,4 @@
 
 ## Migration Plan
 
-本 change 无运行时迁移面；落地顺序与闭环归属见 proposal.md「Impact」（master 锚修复 → 簿记 → merge master → 101 重验证 → admit 重评）。回滚 = 删除本次新增的 9 个文件，无其他残留。
+本 change 无运行时迁移面；落地顺序与闭环归属见 proposal.md「Impact」（master 锚修复 → 簿记 → merge master → 目标机重验证 → admit 重评）。回滚 = 删除本次新增的 12 个文件，无其他残留。
