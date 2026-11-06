@@ -1,6 +1,6 @@
 # 迭代需求：add-capability-unit-selection
 
-> 上游：`../../openspec/changes/add-capability-unit-selection/proposal.md`（Why / What Changes 全文）
+> 上游：`../../openspec/changes/archive/2026-11-06-add-capability-unit-selection/proposal.md`（Why / What Changes 全文；change 已于 master 收口归档）
 > 技术方案：`../proposals/add-capability-unit-selection/README.md`；测试计划：`../test-plans/add-capability-unit-selection/README.md`
 > 最后更新：2026-11-06
 

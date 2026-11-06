@@ -183,10 +183,12 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 ### 4.14 共享测试 runner 镜像供给（测试基础设施平台件）
 
-[必须] 供给含**共享测试 runner 镜像**能力单元（`ensure-runner-images`，pre = `ensure-artifacts` + `ensure-buildkit`）：以 buildkit 构建基座（python / node 栈）+ 测试工具链（pytest / vitest / bash / ssh / git）的 runner 镜像，推送本地 registry，供各项目测试 Job 作执行载体（挂载 worktree、零镜像构建的测试路径）。
+[必须] 供给含**共享测试 runner 镜像**能力单元（`ensure-runner-images`，pre = `ensure-artifacts` + `ensure-buildkit`）：以 buildkit 构建基座（python / node / go 栈）+ 测试工具链（pytest / vitest / go test / bash / ssh / git）的 runner 镜像，推送本地 registry，供各项目测试 Job 作执行载体（挂载 worktree、零镜像构建的测试路径）。
 
-- [必须] 镜像引用（基座 / 本地名）来自 `agents-defaults.yaml` machine 段（`runner_*` 四键，由调用方注入）；本地名 = `<REGISTRY>/<规范路径>`，tag 不可变（`norms/AGENTS-deploy.md` §十）。
-- [必须] 构建期包依赖走**加速镜像源**（apt / pip / npm 镜像 ARG 内置于 payload，见 `norms/AGENTS-deploy.md` §十）。
+- [必须] 镜像引用（基座 / 本地名）来自 `agents-defaults.yaml` machine 段（`runner_*` 六键：`runner_<栈>_base` / `runner_<栈>_image` × python / node / go，由调用方注入）；本地名 = `<REGISTRY>/<规范路径>`，tag 不可变（`norms/AGENTS-deploy.md` §十）。
+- [必须] runner 的工具链版本与 `toolchain` 段（`./norms/agents-defaults.yaml`）**单点对齐**：[禁止] 为 runner 另设独立版本键（多一个可独立漂移的值来源）。
+- [必须] 基座自带工具链的语言（如 go）[禁止] 在镜像内再装一份：安装第二份同语言工具链会破坏「基座即版本」的同源要求，只补测试侧依赖（bash / ssh / git / curl / jq 与包管理加速源）。
+- [必须] 构建期包依赖走**加速镜像源**（apt / pip / npm / GOPROXY 镜像 ARG 内置于 payload，见 `norms/AGENTS-deploy.md` §十）。
 - [禁止] 将 runner 镜像定性为**应用制品**：应用 [禁止] 以其为构建基础镜像、[禁止] 进任何项目镜像清单；其回收不在 ns 启发式应用镜像删除口径（带 tag 镜像机器域本就不回收，随机器生命周期存续）。
 - [必须] 就绪判定含「测试runner镜像」项（本地 registry 目录可达性）；缺失时非零并给出可操作原因（指向 `ensure-runner-images`）。
 
@@ -316,5 +318,5 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 > [禁止] 把上述顺序固化为线性脚本——顺序由 `pre` 决定，其余交 AI 排序并留痕。
 
 **最后更新**：2026-11-05
-**版本**：0.16
+**版本**：0.17
 **相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`

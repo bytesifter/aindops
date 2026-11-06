@@ -240,11 +240,14 @@ machine:
   # ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品）----
   # 供给期构建一次进本地 registry，供各项目测试 Job 作执行载体；
   # 应用 [禁止] FROM / 进任何项目镜像清单（machine-standards.md §4.14）。
-  # 版本对齐 toolchain 段（python / node）；tag 不可变（§十）。
+  # 版本对齐 toolchain 段（python / node / go）；tag 不可变（§十）。
+  # go 基座自带工具链，版本段 [必须] 等于 toolchain.go（无独立版本键，防漂移）。
   runner_python_base: python:3.14-slim
   runner_node_base: node:26-slim
+  runner_go_base: golang:1.27
   runner_python_image: andops/runner-python:3.14
   runner_node_image: andops/runner-node:26
+  runner_go_image: andops/runner-go:1.27
 
   # ---- 阈值与策略 ----
   clock_offset_threshold: 1

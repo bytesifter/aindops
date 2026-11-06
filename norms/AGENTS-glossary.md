@@ -48,6 +48,9 @@
 | 被测单位 | 概念 | 测试义务的计量单位，由项目声明面 `test_units` 声明（每单位带层标志 unit / systest） | `./norms/AGENTS-test.md` §1.1、`./norms/AGENTS-deploy.md` §10.1 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-feature-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/roadmap.md` §八 |
+| 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/AGENTS-deploy.md` §十、`./skills/and-machine-manage/references/machine-standards.md` §4.14 |
+| 应用基础镜像 | 概念 | **应用半**的构建基座（应用 Dockerfile 的 `FROM`）；由入口预热、随分支 / 环境回收、进镜像清单，与「平台件」相对 | `./norms/AGENTS-deploy.md` §十 |
+| 测试执行载体（runner） | 概念 | 测试 Job 的执行环境原型所对应的镜像（`carrier` 取 `shared-runner` 时的执行载体）；归属与规则同「平台件」 | `./norms/AGENTS-deploy.md` §10.1、§十 |
 
 ## 三、分层 ≠ 链（关键区分）
 
