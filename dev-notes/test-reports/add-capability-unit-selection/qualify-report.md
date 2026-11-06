@@ -1,16 +1,16 @@
 # 验证报告 add-capability-unit-selection
 
-- 时间：2026-11-06 09:29:07
+- 时间：2026-11-06 09:41:48
 - 分支：feature/add-capability-unit-selection
 - 档位（profile）：delivery
 - 验证标准版本：2.4（references/verify-standards.md）
-- 代码指纹：7c55023（前 7 位；权威全值随证据 summary.json 回填）
+- 代码指纹：7c5502337897f73fc86e42f332d1a75468388161cd48e27781094df656132ea0
 
 ## 要点（先看这里）
 
-- 本轮验证：闭环进行中（步骤 1-4 已毕；终态结论随步骤 5-11 回填）。
-- 证据：一致性核对 1 份（可复核 CRITICAL 数 0）；分层证据随闭环产出（unit 义务 2 单位 + shell-syntax 静态检查；systest / e2e 表态显式豁免）。
-- 需要你处理 / 异常：master（8e1e8eb）携带 unit 层 2 个已知失败（检查器按行配对误判，根因 `SKILL.md:51` 同行双引用）——已按用户裁决捎带拆行修复（commit 24fcb81，触发面缓解；检查器真实修复归新迭代）。
+- 本轮验证：可合并分支就绪——分支内容 = master（8e1e8eb）+ 本轮引擎实现与三方案补课 + rider 拆行修复（5259e65）；合并门禁终态 allowed=true（unit pass / systest+e2e skipped / shell-syntax pass / docs_triad 全 ok / completeness 9/9）。
+- 证据：3 份产出——unit 2 单位（andops 217/217 全绿，昨日 master 2 失败已消解；cli 100 例 0 失败 2 跳过）+ 静态检查 shell-syntax rc=0，指纹一致（7c550233…）；一致性核对 1 份（可复核 CRITICAL 数 0）；systest / e2e 表态显式豁免（无证据义务）。
+- 需要你处理 / 异常：无（master 携带的 unit 2 已知失败已按用户裁决捎带拆行修复消解，触发面缓解见偏差记账区；检查器按行配对的真实修复归新迭代）。
 
 ## 门禁判定
 
@@ -28,13 +28,13 @@
 | 2. 同步主干 | 执行 | `git merge master --no-edit` → merge commit 1c58525（ort 策略，零冲突；带入 qualify-report 模板与 wire-plan 先例报告） |
 | 3. 冲突解决 | 不适用 | 同步主干零冲突 |
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL 数：0（openspec-verify-change 只读核对；明细落 consistency-report.md；2 项 SUGGESTION 记账继续） |
-| 5. 推送 | 待闭环 | 随执行填实 |
-| 6. 检出 | 待闭环 | 随执行填实 |
-| 7. 单元测试 | 待闭环 | 随执行填实 |
-| 8. 构建/部署 | 待闭环 | 随执行填实 |
-| 9. 系统内 / 端到端 | 待闭环 | 随执行填实 |
-| 10. 证据 | 待闭环 | 随执行填实 |
-| 11. 提交并推送 | 待闭环 | 随执行填实 |
+| 5. 推送 | 执行 | 报告与一致性核对先行入库（commit 5259e65）后 `git push -u origin feature/add-capability-unit-selection` 成功（rc=0，tracking 已建立；规避 wire-plan 先例「以未提交状态推送」偏差） |
+| 6. 检出 | 执行 | skill 直驱目标机 101 git：base clone `~/.andops/repos/andops.git` fetch --prune → `worktree add ~/.andops/worktrees/andops/feature/add-capability-unit-selection` @ 5259e65（与推送 HEAD 一致） |
+| 7. 单元测试 | 执行 | G0 `check --json` = pass（kubectl 可用 + runner 镜像在本地 registry）→ 经入口 `test --layer static`（shell-syntax rc=0）→ `test --layer unit`（andops 217/217 全绿、cli 100 例 0 失败 2 跳过，均 status=pass；昨日 master 2 失败用例已被 rider 消解，同一 217 例套件对账） |
+| 8. 构建/部署 | 执行 | `build` 零清单幂等成功（零镜像产出，与声明面一致）；`up --env test --branch …` 幂等确保 ns andops-feature-add-capability-unit-selection（rc=0） |
+| 9. 系统内 / 端到端 | 不适用（表态豁免） | systest / e2e: not_needed（reason 非空，AGENTS-test §1.3）——不产生证据义务；既有行为集成回归锁由 admit master 集成验证（三层全跑）承载 |
+| 10. 证据 | 执行 | 入口自动派生 `latest/`（unit/andops、unit/cli、checks/shell-syntax.json）+ `runs/`（3 目录原始件），三份 code_fingerprint 一致 = 7c550233…，scp 回传入库；门禁终态 allowed=true（evidence_source 寻址 add-capability-unit-selection） |
+| 11. 提交并推送 | 执行 | 证据 + 本报告回填终态提交入库 → 再次推送 |
 
 ## 偏差记账
 
@@ -48,7 +48,7 @@
 
 | change | 链覆盖（R 项 → 技术决策 → needed 层通过标准） | 结论 | 理由 |
 |--------|----------------------------------------------|------|------|
-| add-capability-unit-selection | 全覆盖：R-1 → D1+D3（选择集 = `pre` 闭包 + 拓扑序全集序过滤 + fail-closed；通过标准 = test-plans §二 新增行为套件离线桩全绿留痕（tasks 1.1/5.1）+ shell-syntax rc=0）；R-2 → D2（`ENV_UNITS` 取值域收窄到选择集，闭包使环境级单元无法被隐藏；通过标准 = 闸门桩用例——窄路径无确认单、含 `ensure-k8s` 照旧 HOLD（tasks 2.1 留痕））；R-3 → D6（缺省零变更；通过标准 = owner-gate 整集用例保持全绿 + 不带 `--only` 时 `--plan` 输出逐字一致（tasks 1.2 留痕））；R-4 → D5（`machine.sh` 转发 `--plan` / `--only`；通过标准 = `machine.sh repair --plan` 退出 0 并打印拓扑序（tasks 4.x 留痕））；R-5 → D4（check 口径不收窄 + 执行范围双通道标注；通过标准 = 离线桩断言 + 实现面 L211-216 / L135 / L185） | 对齐 | 逐 R 项核对 dev-notes 三方案与落地层 tasks 完成记录：每条链的「技术决策」环有 proposals 决策摘要对应行（D1-D6）、「通过标准」环有 test-plans 场景矩阵条目与已留痕验证结果（语义判据 `AGENTS-docs.md` §1.8；本轮 needed 层 = unit，其通过标准由闭环步骤 7 / 10 兑现中） |
+| add-capability-unit-selection | 全覆盖：R-1 → D1+D3（选择集 = `pre` 闭包 + 拓扑序全集序过滤 + fail-closed；通过标准 = test-plans §二 新增行为套件离线桩全绿留痕（tasks 1.1/5.1）+ shell-syntax rc=0）；R-2 → D2（`ENV_UNITS` 取值域收窄到选择集，闭包使环境级单元无法被隐藏；通过标准 = 闸门桩用例——窄路径无确认单、含 `ensure-k8s` 照旧 HOLD（tasks 2.1 留痕））；R-3 → D6（缺省零变更；通过标准 = owner-gate 整集用例保持全绿 + 不带 `--only` 时 `--plan` 输出逐字一致（tasks 1.2 留痕））；R-4 → D5（`machine.sh` 转发 `--plan` / `--only`；通过标准 = `machine.sh repair --plan` 退出 0 并打印拓扑序（tasks 4.x 留痕））；R-5 → D4（check 口径不收窄 + 执行范围双通道标注；通过标准 = 离线桩断言 + 实现面 L211-216 / L135 / L185） | 对齐 | 逐 R 项核对 dev-notes 三方案与落地层 tasks 完成记录：每条链的「技术决策」环有 proposals 决策摘要对应行（D1-D6）、「通过标准」环有 test-plans 场景矩阵条目与已留痕验证结果（语义判据 `AGENTS-docs.md` §1.8；本轮 needed 层 = unit，其通过标准已由闭环步骤 7 / 10 兑现：unit 双单位全绿 + shell-syntax rc=0） |
 
 ## 图例
 
