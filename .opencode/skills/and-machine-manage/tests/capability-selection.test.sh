@@ -97,10 +97,10 @@ OUT="$(run_prov)"; RC=$?
 t "缺省（不带 --only）-> 整集仍 HOLD rc=3（回归红线 D6）" "3" "${RC}"
 
 echo "（d）唯一入口 machine.sh 转发 --plan / --only"
-OUT="$(AM_CAPABILITIES="${MAN}" bash "${MACHINE}" repair --plan --machine 101 --repo "${ROOT}" 2>&1)"; RC=$?
+OUT="$(PATH="${TMP}/bin:${PATH}" AM_CAPABILITIES="${MAN}" bash "${MACHINE}" repair --plan --machine 101 --repo "${ROOT}" 2>&1)"; RC=$?
 t "machine.sh repair --plan -> 退出 0" "0" "${RC}"
 tg "machine.sh repair --plan -> 打印拓扑序" "拓扑序" "${OUT}"
-OUT="$(AM_CAPABILITIES="${MAN}" bash "${MACHINE}" repair --only ensure-runner-images --plan --machine 101 --repo "${ROOT}" 2>&1)"
+OUT="$(PATH="${TMP}/bin:${PATH}" AM_CAPABILITIES="${MAN}" bash "${MACHINE}" repair --only ensure-runner-images --plan --machine 101 --repo "${ROOT}" 2>&1)"
 tg "machine.sh repair --only --plan -> 选择集生效" "ensure-runner-images" "${OUT}"
 tng "machine.sh repair --only --plan -> 未展开 ensure-k8s" "ensure-k8s" "${OUT}"
 
