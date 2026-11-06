@@ -59,6 +59,51 @@ def test_norm_refs_resolve_and_declared():
     assert c.check_norm_refs() == []
 
 
+def test_pair_anchor_refs_compound_line_boundary():
+    # 复合行（两次发难的触发形态，design D1）：norm 引用锚照常认领，非 norms 路径后的锚不再被误绑
+    line = (
+        "判据见 `./norms/AGENTS-docs.md` §1.8「迭代三方案齐备与对齐」：机械面由 "
+        "`../_shared/worktree_merge_check.py` 判定；报告落点见 `references/verify-standards.md` §八。"
+    )
+    assert c.pair_anchor_refs(line) == [
+        ("./norms/AGENTS-docs.md", "1.8"),
+        (None, "八"),
+    ]
+
+
+def test_pair_anchor_refs_simple_line_unchanged():
+    # 单引用行：认领行为与旧语义一致（design D4）
+    line = "齐备与对齐判据唯一权威：`./norms/AGENTS-docs.md` §1.8。"
+    assert c.pair_anchor_refs(line) == [("./norms/AGENTS-docs.md", "1.8")]
+
+
+def test_pair_anchor_refs_nearest_ref_wins():
+    # 多引用行：各锚取最近认领者（旧语义保留）
+    line = "证据判据 `./norms/AGENTS-test.md` §3.2；部署判据 `./norms/AGENTS-deploy.md` §九。"
+    assert c.pair_anchor_refs(line) == [
+        ("./norms/AGENTS-test.md", "3.2"),
+        ("./norms/AGENTS-deploy.md", "九"),
+    ]
+
+
+def test_pair_anchor_refs_anchor_before_any_token_unclaimed():
+    # 锚点先于一切路径 token：无认领者，跳过（旧语义保留）
+    line = "§1.8 的判据见 `./norms/AGENTS-docs.md`。"
+    assert c.pair_anchor_refs(line) == [(None, "1.8")]
+
+
+def test_pair_anchor_refs_non_norm_path_alone_unclaimed():
+    # 非 norms 路径单独成行：锚不在判据⑤校验范围，返回 None（design D1）
+    line = "报告落点见 `references/verify-standards.md` §八。"
+    assert c.pair_anchor_refs(line) == [(None, "八")]
+
+
+def test_pair_anchor_refs_claimed_missing_anchor_returns_ref():
+    # 真阳性保留（design D4）：认领成功即返回 ref，walker 照旧校验锚存在性（缺失仍产出 hit）
+    line = "判据 `./norms/AGENTS-docs.md` §9.9。"
+    assert c.pair_anchor_refs(line) == [("./norms/AGENTS-docs.md", "9.9")]
+
+
 def test_checker_exit_zero():
     proc = subprocess.run(
         [sys.executable, str(CHECK)],
