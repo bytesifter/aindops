@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="规范化：BOM / CRLF / 尾随空白 / 尾部空行等价同哈希" time="0.005231" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="legacy 判定：标题 / 仓库路径可变，额外正文或缺失正文不通过" time="0.000680" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="render 模板无占位符且含标记" time="0.061070" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：不存在时 create" time="0.074830" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：内容等价时 noop" time="0.044384" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：标记 + 哈希匹配时 refresh" time="0.047091" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：标记 + 哈希不匹配时 blocked 且保留旧哈希" time="0.061644" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：标记但无哈希时 refresh" time="0.038048" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：legacy 指针 refresh，自定义内容 blocked" time="0.039403" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：--force-agents 放行 blocked" time="0.052953" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="分类：源仓库 skip 且哈希为 null" time="0.039474" classname="test" file="/work/cli/test/agents.test.mjs"/>
+	<testcase name="update all 报错并提示 --all" time="0.002128" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="init 拒绝批量 / dry-run / json / force-agents 参数" time="0.000805" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="--include-worktrees 无 --all 报错" time="0.000591" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="--skip-worktrees 已退役并提示替代参数" time="0.000742" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="list / forget 拒绝 --no-register" time="0.000352" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="未知参数与未知命令报错" time="0.000361" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="合法组合可用" time="0.000391" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="-- 之后的 token 作为位置参数" time="0.001137" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="forget 需要至少一个路径" time="0.000443" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="值参数缺值报错" time="0.007583" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="布尔参数不接受 = 值" time="0.000209" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="多余 positional 报错" time="0.000506" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="help / version / 无命令" time="0.000202" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="-y 等价 --yes" time="0.000080" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="usage 文案：--include-worktrees 与 linked worktree 语义" time="0.000139" classname="test" file="/work/cli/test/args.test.mjs"/>
+	<testcase name="init 成功部署并登记，空源时种下全局源" time="0.346199" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init 用 ANDOPS_REPO 种源；--no-register 不登记也不种源" time="0.656135" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init 不覆盖已有全局源，并警告分歧" time="0.554092" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init 遇已有 AGENTS 中断且不登记" time="0.241822" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init 对已安装项目提示并继续；--no-register 不登记" time="0.563839" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init 遇损坏登记表在部署前失败" time="0.161638" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update 未安装报错；已装未登记自动登记；已登记保留 registeredAt" time="0.680283" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --no-register 不写登记表" time="0.671466" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --dry-run 零写入且不创建 ANDOPS_HOME；JSON 可解析" time="0.867990" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --json 非 dry-run 缺 --yes 报错；有 --yes 输出单一 JSON" time="1.534119" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="blocked AGENTS：非 strict 0 / strict 1；其他面仍更新；--force-agents 放行" time="1.706398" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="源解析：--repo > ANDOPS_REPO > 全局源；--repo 重钉，env / dry-run / no-register 不重钉" time="2.036547" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="脏源阻止 update；--allow-dirty-source 放行；源仓库自身豁免" time="1.839097" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all：只遍历登记项；missing / not-installed / linked worktree 被清理；strict 不失败" time="1.865572" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all --include-worktrees 纳入 worktree 并保留登记项" time="0.922294" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init / update 在 linked worktree 内拒绝且零写入" time="0.916079" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all --dry-run 默认跳过 worktree：零写入并报告候选与原因" time="1.451428" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all worktree 迁移幂等：第二次不再产生候选" time="1.216479" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all --no-register 不清理失效项" time="1.051731" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all --dry-run 不清理，只报告候选" time="0.776839" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all --repo 一次性覆盖不回写；--no-register 不写登记表" time="0.996575" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all 空登记表退出 0，且不扫描目录" time="0.214454" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all 全局源无效且未覆盖时整批报错" time="0.532107" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="全局源失效且未覆盖时单项目报错" time="0.536833" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="清理写入失败时不开始 apply 并退出 1" time="5.774189" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="ANDOPS_HOME 不可写时在部署前失败" time="0.214182" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all 单项 apply 失败隔离，其他项继续" time="1.007196" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all 全局源脏时全部 blocked；--allow-dirty-source 放行" time="1.310435" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="list 报告 ok / missing / not-installed，JSON 可解析且零写入" time="0.628174" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="list 读 v1 按 v1 语义展示且不迁移" time="0.207206" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="forget 移除登记但不删项目；重新 update 自动登记；--no-register 不登记" time="1.576534" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="单项目 update 取消后零写入" time="0.831123" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all 取消后零写入" time="0.660083" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update --all 仅清理项时也请求确认" time="0.264551" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="init 对脏源仅警告并继续" time="0.436380" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="目标项目脏仅警告，不阻止 update" time="0.719555" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="list 对无效全局源给出警告" time="0.502030" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="update all 不是正式写法；init 拒绝批量参数" time="0.342339" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="门禁：init 空源且源为 linked worktree 时报错，不部署不登记" time="0.261334" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="门禁：init --repo worktree --no-register 允许安装" time="0.284942" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="门禁：update --repo worktree 跳过写源但继续更新" time="0.646256" classname="test" file="/work/cli/test/cli.test.mjs"/>
+	<testcase name="unreachable：卷不可达的登记项保留且 --strict 退出 1" time="0.000354" classname="test" file="/work/cli/test/cli.test.mjs">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="登记表缺失 = 空登记，不创建目录，版本为 null" time="0.025188" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="v2 合法空登记与条目；未知字段被忽略" time="0.034182" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="非法 JSON / 非法版本 / 非法条目报错" time="0.037410" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="v1 归一化：source 取第一条有效且非 worktree 的 repoRoot" time="0.086041" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="v1 无有效源时 source 为 null" time="0.015201" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="upsert 新增并保留 registeredAt，刷新 lastUpdatedAt / cliVersion，写 v2" time="0.041165" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="全局源写入三态：none / seed / pin" time="0.067760" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="touch / updateExistingOnly 只更新已有项，并支持源意图" time="0.039502" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="remove 支持多项单次写、未匹配路径且不删项目文件" time="0.053978" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="remove 未匹配时不创建登记表" time="0.005766" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="重复项按 lastUpdatedAt 保留较新者并警告" time="0.018795" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="路径规范化：相对路径转绝对、大小写比较键" time="0.022218" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="ANDOPS_HOME 覆盖登记位置" time="0.006665" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="并发 upsert 不丢项" time="0.122334" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="stale lock 自动回收" time="0.020334" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="原子写失败不留下临时文件" time="0.013172" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="preflight 创建目录并可写" time="0.019867" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="findInstall 按规范化路径查找" time="0.015526" classname="test" file="/work/cli/test/installs.test.mjs"/>
+	<testcase name="已安装判定：manifest / 旧 command / 旧 skill；其余不算" time="0.105323" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="linked worktree 检测：commondir / 普通 repo / submodule-like / 解析失败" time="0.042041" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="init 写入标记 / 哈希 / manifest；已有 AGENTS 严格中断" time="0.137482" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="plan 只读：前后目录树与 manifest 不变" time="0.179798" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="apply 刷新 AGENTS / 新哈希；第二次 update 不变" time="0.208922" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="blocked AGENTS 保留旧哈希；--force-agents 放行" time="0.243012" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="AGENTS blocked 但其他面可写 → partial，并保留 AGENTS" time="0.155229" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="plan 后用户改 AGENTS：apply 降级 blocked" time="0.149120" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="prune 清理退役 command / skill / _shared 文件，不碰命名空间外" time="0.145548" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="声明面 backfill 与机器面 gitkeep" time="0.141709" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="源仓库 init：AGENTS 跳过，manifest 哈希为 null" time="0.057454" classname="test" file="/work/cli/test/opencode.test.mjs"/>
+	<testcase name="存在路径判定为 present" time="0.024183" classname="test" file="/work/cli/test/paths.test.mjs"/>
+	<testcase name="卷可达但目录不存在判定为 missing" time="0.013834" classname="test" file="/work/cli/test/paths.test.mjs"/>
+	<testcase name="卷根不存在判定为 unreachable" time="0.001088" classname="test" file="/work/cli/test/paths.test.mjs">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<!-- tests 100 -->
+	<!-- suites 0 -->
+	<!-- pass 98 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 2 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 38242.875483 -->
+</testsuites>
