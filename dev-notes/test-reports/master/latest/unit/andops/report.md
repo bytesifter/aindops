@@ -3,7 +3,7 @@
 - status: **pass**
 - code_fingerprint: `e9c1868524dd9e9e0e76deb9b12a73ea136552eafb7669a6aeb091cd36f1ec93`
 - carrier: shared-runner
-- 时间: 2026-11-06T11:02:24+08:00
+- 时间: 2026-11-06T13:56:32+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
