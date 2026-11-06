@@ -2,8 +2,8 @@
   "layer": "systest",
   "unit": "andops",
   "status": "pass",
-  "code_fingerprint": "50e99c21c6a6dd6dd354bf4c710e7fce1575393dd2648a74c1dc109926dcfbeb",
-  "timestamp": "2026-11-06T13:26:50+08:00",
+  "code_fingerprint": "5e0c66eccec2d9e82050c5afe979c456460fc3e3c4566bc7a06dcec7d37c954f",
+  "timestamp": "2026-11-06T13:30:26+08:00",
   "counts": {
     "cases": 18,
     "passed": 18,
