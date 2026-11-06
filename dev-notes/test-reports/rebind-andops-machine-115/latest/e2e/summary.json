@@ -2,8 +2,8 @@
   "layer": "e2e",
   "unit": null,
   "status": "pass",
-  "code_fingerprint": "51bf8c4603062cd7b5364770d02a02b5ae0e743fa2ade9078f788ab2b497f8c4",
-  "timestamp": "2026-11-06T13:09:17+08:00",
+  "code_fingerprint": "50e99c21c6a6dd6dd354bf4c710e7fce1575393dd2648a74c1dc109926dcfbeb",
+  "timestamp": "2026-11-06T13:27:11+08:00",
   "counts": {
     "cases": null,
     "passed": null,
