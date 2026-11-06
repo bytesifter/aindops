@@ -34,7 +34,7 @@
 | 8. 构建/部署 | 执行 | build 幂等成功（零工作负载项目，零镜像产出）；up 幂等确保 ns `andops-feature-add-worktree-audit-skill` |
 | 9. 系统内 / 端到端 | 执行（systest pass；e2e 见偏差记账） | static shell-syntax **rc=0**（证据 `latest/checks/shell-syntax.json`）；systest × andops **pass**（Job andops-systest-andops-1793971650，全量共享套件回归 + 守卫 + 镜像一致性）；e2e 判定载体 = 4.2 真实现场试运行（计划 §覆盖取舍），summary.json 由 qualify 派生（步骤 10） |
 | 10. 证据 | 执行 | 目标机证据回传本地 `latest/`（scp 整目录，[禁止] 手写——全部由入口 evidence_emit 产出）：`unit/andops`（pass 256/256）+ `unit/cli`（pass 100 用例：98 过 2 跳过 0 败）+ `systest/andops`（pass 18/18）+ `checks/shell-syntax.json`（rc=0）。4 份证据 `code_fingerprint` 全部 = `b0c70e52…`，与本地独立重算值一致（同一棵树，`dev-notes/test-reports/` 在指纹排除面）。e2e 证据由 qualify 依试运行结果派生（`latest/e2e/` summary.json + report.md，counts=null 契约形态，指纹绑当前树） |
-| 11. 提交并推送 | 待执行 | |
+| 11. 提交并推送 | 执行 | commit `4d0403d`（11 文件：latest/ 证据 10 件 + 双报告）→ push 成功（08c05f6..4d0403d）；工作树干净，分支与 origin 同步。本行结局为提交后回填（自指步），指纹不变（`dev-notes/test-reports/` 在排除面），证据仍有效 |
 
 ## 偏差记账
 
