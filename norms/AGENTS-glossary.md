@@ -40,6 +40,8 @@
 | 目标机工作树 | 实体 | 目标机上按分支检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
 | 分支派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/AGENTS-deploy.md` §四、§八 |
 | 执行读面 | 概念 | 长动作（`build` / `up` / `warm`）执行期的存活与进度输出面（stderr 流 + 消费方采样转述）；≠ 观测面（D3，诊断入口的五个面） | `./norms/AGENTS-deploy.md` §3.1 |
+| 等待类动作 | 概念 | 入口内以「等待某对象到达终态」为语义的执行段（部署就绪 / 测试载体 / 镜像校验后等待；机制与清单不约束） | `./norms/AGENTS-deploy.md` §3.3 |
+| 早失败义务 | 概念 | 等待类动作遇可判定失败必须提前非零退出、禁止以超时作唯一失败出口 | `./norms/AGENTS-deploy.md` §3.3 |
 | 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine-manage`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
 | 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine-manage/references/machine-standards.md` |
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
@@ -60,5 +62,5 @@
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
 **最后更新**：2026-11-05
-**版本**：0.11
+**版本**：1.0
 **相关文件**：../AGENTS.md（路由表）、./docs/roadmap.md（愿景 / 环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md
