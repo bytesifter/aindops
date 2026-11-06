@@ -12,7 +12,7 @@
 
 ## 2. 迭代三方案落盘（先于一切取证——三方案计入代码指纹，design D5）
 
-- [ ] 2.1 建立 `dev-notes/requirements/fix-anchor-line-pairing/README.md`、`dev-notes/proposals/fix-anchor-line-pairing/README.md`、`dev-notes/test-plans/fix-anchor-line-pairing/README.md`（体例照 `wire-plan-stance-assembly` 先例）：需求清单 R-\<n\> 互引、决策摘要对齐 design、test-plans 含机器读表态段 ` ```test-stances `（unit needed——检查器与回归测试为本轮被测面；systest not_needed 带理由——deploy / 声明面 / 运行时契约零改动；e2e not_needed 带理由——入口零改动）。验证：`worktree_merge_check.py` 的 docs_triad 四字段全 ok（R=ok / P=ok / T=ok / 互引=ok）
+- [x] 2.1 建立 `dev-notes/requirements/fix-anchor-line-pairing/README.md`、`dev-notes/proposals/fix-anchor-line-pairing/README.md`、`dev-notes/test-plans/fix-anchor-line-pairing/README.md`（体例照 `wire-plan-stance-assembly` 先例）：需求清单 R-\<n\> 互引、决策摘要对齐 design、test-plans 含机器读表态段 ` ```test-stances `（unit needed——检查器与回归测试为本轮被测面；systest not_needed 带理由——deploy / 声明面 / 运行时契约零改动；e2e not_needed 带理由——入口零改动）。验证：`worktree_merge_check.py` 的 docs_triad 四字段全 ok（R=ok / P=ok / T=ok / 互引=ok）
 
 ## Workflow follow-up
 
