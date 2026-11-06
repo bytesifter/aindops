@@ -5,7 +5,7 @@
 
 ## 1. 声明变更（本分支）
 
-- [x] 1.1 新增 `.opencode/machines/115.env`：以 `101.env` 为模板改写——`HOST=192.168.56.115`、`REGISTRY=192.168.56.115:5000`、`BUILD_HOST=192.168.56.115`，其余键与值逐字照抄（SSH_USER / K8S_VERSION / HELM_VERSION / BUILDKIT_CPU_QUOTA / CACHE_DIR / OBSERVE_SECTION_TIMEOUT / PROXY_ENABLE / PROXY / MONITOR / REGISTRY_UI / REGISTRY_UI_PORT / MACHINE_SCOPE_UNITS / MACHINE_SCOPE_PACKAGES / OWNER_GATE），头部注释改写为 115 语境（机器名 / 值来源），验证：与 `101.env` 逐键比对键集一致、除三个机器特定值外逐值相同；shell source 语法通过（值无 `< > | ;` 元字符违规）
+- [x] 1.1 新增 `.opencode/machines/115.env`：以 `101.env` 为模板改写——`HOST=192.168.31.115`、`REGISTRY=192.168.31.115:5000`、`BUILD_HOST=192.168.31.115`，其余键与值逐字照抄（SSH_USER / K8S_VERSION / HELM_VERSION / BUILDKIT_CPU_QUOTA / CACHE_DIR / OBSERVE_SECTION_TIMEOUT / PROXY_ENABLE / PROXY / MONITOR / REGISTRY_UI / REGISTRY_UI_PORT / MACHINE_SCOPE_UNITS / MACHINE_SCOPE_PACKAGES / OWNER_GATE），头部注释改写为 115 语境（机器名 / 值来源），验证：与 `101.env` 逐键比对键集一致、除三个机器特定值外逐值相同；shell source 语法通过（值无 `< > | ;` 元字符违规）
 - [x] 1.2 `.opencode/machines/active` 改为 `115`，验证：文件内容为 `115`；and-env-ready 配置面诊断对 `115.env` 过 C2 必填键 schema（含 `BASE_DOMAIN` 未声明——键已退役，出现即不就绪）
 - [x] 1.3 提交声明变更至 `feature/rebind-andops-machine-115`，验证：`git status` 干净，diff 仅含 `.opencode/machines/115.env` 与 `.opencode/machines/active`
 
@@ -14,7 +14,7 @@
 - [x] 2.1 在 master worktree（`D:/code/andops`，此刻其 active 仍为 101）运行 and-env-tidy：清理 andops 于 101 的派生对象（ns / 镜像 tag / 目标机工作树）、游离 worktree 固化与闲置会话回收，验证：治理报告落盘，andops 未合并对象清零或仅剩明确留痕的惰性残留
 - [x] 2.2 复核 tidy 报告的集群侧派生残留对账与「候选对象（未合并）」小节：andops 条目已清或逐条留痕处置结论（需受控废弃的转 and-feature-discard 候选），验证：101 上无 andops 无主对象遗留
 
-## 3. 新机供给（用户指令驱动）
+## 3. 目标机供给（用户指令驱动）
 
 - [ ] 3.1 运行 `and-machine-manage check --machine 115` 探底（ssh 可达性 / 已供给面 / 实核数），验证：check 输出完整落盘，供给差距与 115 实核数明确
 - [ ] 3.2 依实核数校准 `115.env` 的 `BUILDKIT_CPU_QUOTA`（101 为 8 核 400% ≈ 4 核；115 若核数不同，按同比例「约半机留余量」调整并更新注释后提交），验证：声明值与实核数对应，注释同步

@@ -6,12 +6,12 @@
 
 ## What Changes
 
-- 新增 `.opencode/machines/115.env`：机器声明，`HOST=192.168.56.115`、`REGISTRY=192.168.56.115:5000`，其余键（K8S/HELM 版本、MONITOR、REGISTRY_UI、出网、算力配额、机主闸门等）照抄 101 的既有选择
+- 新增 `.opencode/machines/115.env`：机器声明，`HOST=192.168.31.115`、`REGISTRY=192.168.31.115:5000`，其余键（K8S/HELM 版本、MONITOR、REGISTRY_UI、出网、算力配额、机主闸门等）照抄 101 的既有选择
 - `.opencode/machines/active`：`101` → `115`；`101.env` 保留不动（101 仍是机器域治理对象，newapi 的宿主）
 - 执行序（由任务承载，顺序是刻意的）：
   1. 声明变更（分支上）
   2. 旧机善后：`and-env-tidy` 在 master worktree 清理 andops 于 101 的派生对象（ns / 镜像 tag / 目标机工作树）——[必须] 在合并前执行，一旦 master 的 active 翻为 115，101 上的 andops 对象即成看管盲区
-  3. 新机供给：`and-machine-manage provision --machine 115`（用户指令驱动；依赖 ssh 密钥由人预先就位）
+  3. 目标机供给：`and-machine-manage provision --machine 115`（用户指令驱动；依赖 ssh 密钥由人预先就位；探底证实为回归机——registry/k8s 已有旧世代快照，provision 幂等收敛 + 补缺口）
   4. 分支闭环：qualify / admit 按既有流程执行，本分支的 qualify 部署即落到 115，端到端验证新机
 
 ## Capabilities
