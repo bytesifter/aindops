@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-06
+goal: 把本次手工盘点沉淀为可复用的只读盘点能力
+skip_specs: true

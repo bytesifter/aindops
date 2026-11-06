@@ -20,12 +20,26 @@
     python worktree_inventory.py --project <projectID> --master-dir <dir> --json > inventory.json
 
 数据源:
-    openspec CLI:  list --json（change 名称与状态）
+    openspec CLI:  list --json（change 名称与状态）；逐 worktree 任务完成度经
+                   worktree_branch_changes.change_statuses_with_source
+                   （cwd=worktree 执行，Windows shim 兼容，来源标记 cli / cli-failed）
     opencode API:  GET /api/session?project=、GET /api/worktree?projectID=
     git:           worktree list --porcelain、for-each-ref refs/heads/feature/*、
                    status --porcelain（脏检测）、rev-parse MERGE_HEAD（冲突检测）、
-                   merge-base --is-ancestor（已合并判定）
+                   merge-base --is-ancestor（已合并判定）、
+                   rev-list --left-right --count（ahead/behind 计数）、
+                   log --format=%H%x1f%s（领先提交主题）
     调用失败时 API 回退到等价 CLI（opencode session list），并标记 fallback。
+
+价值盘点扩展字段（可选键，2026-11-06 起，向后兼容）:
+  git_worktrees[].{ahead_master, behind_master, commit_subjects, origin_ref,
+    ahead_origin, behind_origin, changes_tasks, changes_tasks_source}
+  feature_branches[].{ahead_master, behind_master, commit_subjects, origin_ref,
+    ahead_origin, behind_origin}
+  None = 不可得（消费方按存疑处理，禁止臆断）；ahead/behind 为「ref 相对 base」的
+  提交数：ahead_master = ref 领先 master 数，ahead_origin = 本地 ref 相对
+  origin/<branch> 的领先数（未推送量，origin_ref 为 None 即无远端同名 ref）。
+  detached worktree 以 head sha 充当 ref。
 
 路径归一化: 所有目录输出统一为正斜杠。输出 JSON 供 gate / classify 模块或 AI 直接消费。
 """
@@ -37,6 +51,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import worktree_branch_changes
 
 
 def run(cmd):
@@ -241,6 +257,80 @@ def branch_touched_changes(branch, master_dir):
     return names
 
 
+def ahead_behind(master_dir, base, ref):
+    """ref 相对 base 的提交计数 -> {"behind": base 独有数, "ahead": ref 独有数}。
+
+    经 `rev-list --left-right --count base...ref`；ref 为空或调用失败返回 None
+    （消费方按存疑处理）。与 commit_subjects 共同构成价值盘点的领先面。
+    """
+    if not ref:
+        return None
+    code, out, _ = git(master_dir, "rev-list", "--left-right", "--count", f"{base}...{ref}")
+    if code != 0:
+        return None
+    parts = out.split()
+    if len(parts) != 2:
+        return None
+    try:
+        return {"behind": int(parts[0]), "ahead": int(parts[1])}
+    except ValueError:
+        return None
+
+
+def commit_subjects(master_dir, base, ref):
+    """base..<ref> 的领先提交主题（新到旧）-> [{"sha", "subject"}]。
+
+    `--format=%H%x1f%s` 以单元分隔符切分，主题含 `|` / 空格 / 冒号不受影响；
+    空区间（ref 与 base 持平）返回 []，与「调用失败返回 None」区分。
+    """
+    if not ref:
+        return None
+    code, out, _ = git(master_dir, "log", "--format=%H%x1f%s", f"{base}..{ref}")
+    if code != 0:
+        return None
+    subjects = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        sha, _, subject = line.partition("\x1f")
+        subjects.append({"sha": sha.strip(), "subject": subject.strip()})
+    return subjects
+
+
+def origin_counterpart(master_dir, branch):
+    """origin 侧同名 ref：`origin/<branch>` 存在返回其名，否则 None（未推送 / 无远端）。"""
+    if not branch:
+        return None
+    code, _, _ = git(master_dir, "rev-parse", "-q", "--verify", f"refs/remotes/origin/{branch}")
+    if code != 0:
+        return None
+    return f"origin/{branch}"
+
+
+def worktree_change_tasks(directory):
+    """worktree 内 change 任务完成度（含基线继承的 change）-> (清单, 来源标记)。
+
+    复用 worktree_branch_changes.change_statuses_with_source（cwd=worktree 执行
+    `openspec list --json`，Windows shim 兼容）；来源 ∈ cli / cli-failed。
+    失败时清单为空（消费方按存疑处理，禁止当作「无 change」臆断）；含基线继承的
+    change 正是滞后副本信号源（worktree 0/23 vs master 归档 23/23）。
+    """
+    if not directory or not os.path.isdir(directory):
+        return [], "skipped:dir-missing"
+    statuses, source = worktree_branch_changes.change_statuses_with_source(str(directory))
+    tasks = [
+        {
+            "name": name,
+            "status": st.get("status", ""),
+            "total": st.get("total", 0),
+            "done": st.get("done", 0),
+            "incomplete": st.get("total", 0) - st.get("done", 0),
+        }
+        for name, st in sorted(statuses.items())
+    ]
+    return tasks, source
+
+
 def build_inventory(project, master_dir, opencode_bin="opencode", project_source="arg"):
     """组装项目盘点 JSON（四对象 + 关联）。master_dir 为执行入口（当前会话，须 master 分支）。
 
@@ -291,10 +381,22 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         for w in worktrees_api
     ]
 
-    # feature 分支增强：merged_to_master
+    # feature 分支增强：merged_to_master + 价值盘点字段（可选键；覆盖无 worktree 的孤儿分支）
     enriched_branches = []
     for b in feature_branches:
-        enriched_branches.append({**b, "merged_to_master": merged_into_master(b["name"], master_dir)})
+        ab = ahead_behind(master_dir, "master", b["name"])
+        origin_ref = origin_counterpart(master_dir, b["name"])
+        ab_origin = ahead_behind(master_dir, origin_ref, b["name"]) if origin_ref else None
+        enriched_branches.append({
+            **b,
+            "merged_to_master": merged_into_master(b["name"], master_dir),
+            "ahead_master": ab["ahead"] if ab else None,
+            "behind_master": ab["behind"] if ab else None,
+            "commit_subjects": commit_subjects(master_dir, "master", b["name"]),
+            "origin_ref": origin_ref,
+            "ahead_origin": ab_origin["ahead"] if ab_origin else None,
+            "behind_origin": ab_origin["behind"] if ab_origin else None,
+        })
 
     # 分支 diff 命中的 changes（关联补充：命名匹配之外的多 change / 搭车）
     branch_touched = {
@@ -302,17 +404,31 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         for b in enriched_branches
     }
 
-    # git worktree 增强：脏 / 冲突 / 执行入口(master) / 已合并
+    # git worktree 增强：脏 / 冲突 / 执行入口(master) / 已合并 / 价值盘点字段（可选键）
     enriched_git_wt = []
     for w in git_worktrees:
         d = w.get("directory", "")
         state = probe_worktree_state(d)
         branch = w.get("branch", "")
+        # ref：分支名；detached 用 head sha（worktree 无分支亦有领先面可盘）
+        ref = branch or w.get("head", "")
+        ab = ahead_behind(master_dir, "master", ref)
+        origin_ref = origin_counterpart(master_dir, branch)
+        ab_origin = ahead_behind(master_dir, origin_ref, branch) if origin_ref else None
+        tasks, tasks_source = worktree_change_tasks(d)
         enriched_git_wt.append({
             **w,
             **state,
             "is_master": d == master_dir_n,
             "merged_to_master": merged_into_master(branch, master_dir) if branch else None,
+            "ahead_master": ab["ahead"] if ab else None,
+            "behind_master": ab["behind"] if ab else None,
+            "commit_subjects": commit_subjects(master_dir, "master", ref),
+            "origin_ref": origin_ref,
+            "ahead_origin": ab_origin["ahead"] if ab_origin else None,
+            "behind_origin": ab_origin["behind"] if ab_origin else None,
+            "changes_tasks": tasks,
+            "changes_tasks_source": tasks_source,
         })
 
     # ---- 关联 ----

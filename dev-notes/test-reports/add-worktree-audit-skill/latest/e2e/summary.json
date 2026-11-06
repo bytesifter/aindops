@@ -1,0 +1,17 @@
+{
+  "layer": "e2e",
+  "unit": null,
+  "status": "pass",
+  "code_fingerprint": "b0c70e52b9c930590479f69890a8a23c327c9471748e742f33fe001df2dd226e",
+  "timestamp": "2026-11-06T21:28:51+08:00",
+  "counts": {
+    "cases": null,
+    "passed": null,
+    "failed": null,
+    "errors": null,
+    "skipped": null,
+    "not_executed": null
+  },
+  "derived_by": "and-feature-qualify",
+  "basis": "判定载体 = 真实现场试运行报告 dev-notes/analysis/20261106-worktree-audit-trial.md（测试计划 §覆盖取舍：不经入口 e2e 演练；counts=null 为 e2e 契约形态）；master tip 漂移见 qualify-report.md 偏差记账"
+}

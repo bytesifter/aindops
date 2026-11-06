@@ -50,6 +50,10 @@ def test_correlation_multi_change_branch(monkeypatch):
     monkeypatch.setattr(worktree_inventory, "merged_into_master", lambda *a, **k: False)
     monkeypatch.setattr(worktree_inventory, "branch_touched_changes",
                         lambda *a, **k: {"foo", "bar"})
+    # 价值盘点扩展字段原语：无分支 worktree 场景下不外呼
+    monkeypatch.setattr(worktree_inventory, "ahead_behind", lambda *a, **k: {"behind": 0, "ahead": 0})
+    monkeypatch.setattr(worktree_inventory, "commit_subjects", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "origin_counterpart", lambda *a, **k: None)
 
     inv = worktree_inventory.build_inventory("proj", "D:/repo")
     mapping = {c["change"]: c["branch"] for c in inv["correlations"]["change_to_branch"]}
@@ -69,6 +73,9 @@ def test_correlation_name_match_wins(monkeypatch):
                                           "committerdate_iso": "2026-01-01"}])
     monkeypatch.setattr(worktree_inventory, "merged_into_master", lambda *a, **k: False)
     monkeypatch.setattr(worktree_inventory, "branch_touched_changes", lambda *a, **k: set())
+    monkeypatch.setattr(worktree_inventory, "ahead_behind", lambda *a, **k: {"behind": 0, "ahead": 0})
+    monkeypatch.setattr(worktree_inventory, "commit_subjects", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "origin_counterpart", lambda *a, **k: None)
 
     inv = worktree_inventory.build_inventory("proj", "D:/repo")
     mapping = {c["change"]: c["branch"] for c in inv["correlations"]["change_to_branch"]}
@@ -84,6 +91,11 @@ def _stub_fetchers(monkeypatch, worktrees_api, git_worktrees):
     monkeypatch.setattr(worktree_inventory, "probe_worktree_state",
                         lambda *a, **k: {"dirty": False, "in_merge": False})
     monkeypatch.setattr(worktree_inventory, "merged_into_master", lambda *a, **k: False)
+    # 价值盘点扩展字段原语（2026-11-06 起）：保持单元测试无外部进程
+    monkeypatch.setattr(worktree_inventory, "ahead_behind", lambda *a, **k: {"behind": 0, "ahead": 0})
+    monkeypatch.setattr(worktree_inventory, "commit_subjects", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "origin_counterpart", lambda *a, **k: None)
+    monkeypatch.setattr(worktree_inventory, "worktree_change_tasks", lambda *a, **k: ([], "cli"))
 
 
 def test_orphan_records_detects_records_without_git_worktree(monkeypatch):
