@@ -1,6 +1,7 @@
 # Tasks
 
 > 文档影响分析（`norms/AGENTS-docs.md` §三）：本 change 命中「能力契约变更」行 → 契约面 = `skills/and-machine-manage/SKILL.md`（入参表）与 `references/machine-standards.md`（§4.1 规则正文），见任务 4.1。技能 `metadata.distribute: false`（仅 andops），无下游项目承接项、无 `dev-notes/requirements/` 产物。
+> 更正（2026-11-06，qualify 门禁补课）：上句「无 `dev-notes/requirements/` 产物」系映射行误读——§三「契约影响下游项目」行仅豁免下游承接项（无影响 = 承接项显式写「无」）；迭代三方案义务（`norms/AGENTS-docs.md` §1.8，逐迭代无条件）不受影响，三方案已补齐（见 `dev-notes/requirements|proposals|test-plans/add-capability-unit-selection/`）。
 > 上游引用完整性（`norms/AGENTS-project.md` §6.3）：上游 = `docs/architecture/application.md`（机器域制品准备缝）、`skills/and-machine-manage/references/machine-standards.md` §4.1 / §五.2、`norms/AGENTS-skill.md`（分层边界）。无缺层。
 
 ## 1. 选择集与 `pre` 闭包
