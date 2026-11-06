@@ -149,8 +149,11 @@ def _openspec_list(dirpath, argv):
     return out
 
 
-def change_statuses(dirpath, openspec_bin="openspec"):
-    """worktree 内 `openspec list --json` 的 name -> {status, total, done}（失败返回空）。
+def change_statuses_with_source(dirpath, openspec_bin="openspec"):
+    """change_statuses 的带来源版本：返回 (name -> {status, total, done}, source)。
+
+    source ∈ "cli"（清单取得，可能为空 dict，即无活跃 change）| "cli-failed"
+    （全部候选入口失败）。区分二者供盘点侧记因，避免「失败」与「真无 change」混淆。
 
     Windows 下同名入口可能不止一个（npm 的 .CMD/.PS1 shim、bun 全局 exe、无扩展
     sh shim），子进程裸名直调可能命中损坏入口（如指向已卸载安装路径的旧 launcher，
@@ -158,7 +161,6 @@ def change_statuses(dirpath, openspec_bin="openspec"):
       1. 裸名（POSIX 与 shim 正常机器的快路径，行为不变）；
       2. `shutil.which` 解析出的绝对路径（Windows 下命中 npm 官方 shim，其转发
          目标由 shim 按自身所在目录解析，与全局包真实安装位置一致）。
-    全部失败返回空 dict（三态判定随即给 undecidable 交人判）。
     """
     candidates = [[openspec_bin]]
     if os.name == "nt":
@@ -168,8 +170,17 @@ def change_statuses(dirpath, openspec_bin="openspec"):
     for argv in candidates:
         out = _openspec_list(str(dirpath), argv)
         if out is not None:
-            return out
-    return {}
+            return out, "cli"
+    return {}, "cli-failed"
+
+
+def change_statuses(dirpath, openspec_bin="openspec"):
+    """worktree 内 `openspec list --json` 的 name -> {status, total, done}（失败返回空）。
+
+    全部失败返回空 dict（三态判定随即给 undecidable 交人判）；候选入口尝试逻辑
+    （Windows shim 兼容）见 `change_statuses_with_source`。
+    """
+    return change_statuses_with_source(dirpath, openspec_bin)[0]
 
 
 def verdict_of(changes):

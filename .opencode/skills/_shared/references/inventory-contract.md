@@ -37,6 +37,10 @@
 | feature 分支 | git | `git -C <master-dir> for-each-ref ... refs/heads/feature/*` | committerdate: unix + iso8601 |
 | 已合并判定 | git | `git -C <master-dir> merge-base --is-ancestor <branch> master` | exit 0 = 已合并 |
 | 分支 diff 命中的 change | git | `git -C <master-dir> diff --name-only master...<branch> -- openspec/changes` | 关联补充：命名匹配之外的「搭车」/ 多 change；取直接子目录、排除 `archive/` |
+| ahead/behind 计数 | git | `git -C <master-dir> rev-list --left-right --count master...<ref>` | 输出 `behind\tahead`（左 = base 独有 / 右 = ref 独有）；ref 取分支名，detached 取 head sha；失败 -> None |
+| 领先提交主题 | git | `git -C <master-dir> log --format=%H%x1f%s master..<ref>` | 新到旧 `[{sha, subject}]`；空区间 `[]` 与失败 `None` 区分；单元分隔符切分，主题含 `|`/空格不受影响 |
+| origin 同名 ref | git | `git -C <master-dir> rev-parse -q --verify refs/remotes/origin/<branch>` | 存在 -> `origin/<branch>`；否则 None（未推送 / 无远端） |
+| 逐 worktree change 完成度 | openspec CLI | `openspec list --json`（cwd=worktree，经 `worktree_branch_changes.change_statuses_with_source`） | name -> {status, total, done}；**含基线继承的 change**（滞后副本信号源：worktree 0/23 vs master 归档 23/23）；来源标记 cli / cli-failed |
 
 ## CLI 回退
 
@@ -60,8 +64,12 @@
   worktrees_api: [{directory, strategy}],
   orphan_records: [{directory, strategy}],
   git_worktrees: [{directory, head, branch?, detached?, bare?,
-                   dirty, in_merge, is_master, merged_to_master}],
-  feature_branches: [{name, committerdate_unix, committerdate_iso, merged_to_master}],
+                   dirty, in_merge, is_master, merged_to_master,
+                   ahead_master?, behind_master?, commit_subjects?, origin_ref?,
+                   ahead_origin?, behind_origin?, changes_tasks, changes_tasks_source}],
+  feature_branches: [{name, committerdate_unix, committerdate_iso, merged_to_master,
+                   ahead_master?, behind_master?, commit_subjects?, origin_ref?,
+                   ahead_origin?, behind_origin?}],
   correlations: {
     change_to_branch: [{change, status, branch|null}],
     branch_to_worktree: [{branch, directory}],
@@ -72,6 +80,11 @@
 ```
 
 - `git_worktrees[].dirty`：是否有未提交/未跟踪改动；`in_merge`：合并冲突中；`is_master`：执行入口
+- **价值盘点扩展字段（可选键，2026-11-06 起，向后兼容；`None` = 不可得，消费方按存疑处理，禁止臆断）**：
+  - `ahead_master` / `behind_master`：ref 相对 master 的领先 / 落后提交数；detached 以 head sha 充当 ref；master 自身恒 0/0
+  - `commit_subjects`：`master..<ref>` 领先提交主题（新到旧 `[{sha, subject}]`）；空区间 `[]` 与失败 `null` 区分
+  - `origin_ref` / `ahead_origin` / `behind_origin`：本地 ref 相对 `origin/<branch>` 的推送差距（`ahead_origin` = 未推送量）；`origin_ref` 为 null 即无远端同名 ref
+  - `changes_tasks` / `changes_tasks_source`（仅 `git_worktrees[]`）：worktree 内 `openspec list --json` 的任务完成度 `[{name, status, total, done, incomplete}]`（按名排序）；**含基线继承的 change**——滞后副本信号源；source ∈ `cli` / `cli-failed` / `skipped:dir-missing`，失败时清单为空（禁止当作「无 change」臆断）
 - `sessions[].category`：会话归属类别——`master`（directory 等于 master worktree 目录）/ `attached`（属于其他 git worktree）/ `orphan`（directory 为空，或不属于任何 git worktree；即游离会话，供纯会话治理）
 - `correlations`：change↔分支按 **命名（`feature/<change>`）优先、回退分支 diff 命中 `openspec/changes/<name>/`（排除 `archive/`）**、分支↔worktree 按 checkout、worktree↔会话按 location；孤儿区标记未关联对象——`orphans.sessions` 含 directory 为空或无 worktree 归属的会话（含空目录会话）
 - `orphan_records`：OpenCode 已保存 worktree 中**不在 `git_worktrees`** 的目录（记录在、git 无）；供治理对账处置（判据见 `../../worktree_classify.py`）
@@ -85,5 +98,6 @@
 - 2026-09-29：纯会话治理（会话增加 `category` 标记；orphan 定义扩展至空 directory）
 - 2026-10-05：关联补充（`change_to_branch` 由命名匹配扩为「命名匹配 ∪ 分支 diff 命中 `openspec/changes/<name>/`」，支持一分支多 change）
 - 2026-10-17：OpenCode 记录对账（增 `project_id_source` / `orphan_records`；补 projectID 解析 + OpenCode worktree 写操作 / loaded location 契约；删「git worktree list 已覆盖仓库侧」错假设）
+- 2026-11-06：价值盘点扩展（可选键：领先提交主题 / ahead-behind 计数（vs master 与 vs origin）/ 逐 worktree change 任务完成度；detached 以 head sha 充当 ref；逐 worktree openspec 调用复用 `../worktree_branch_changes.py` 的 Windows shim 兼容入口）
 
-**相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）
+**相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
