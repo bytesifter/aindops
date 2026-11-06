@@ -1,6 +1,6 @@
 # 迭代技术方案：add-capability-unit-selection
 
-> 决策全文唯一权威：`../../openspec/changes/add-capability-unit-selection/design.md`（D1-D6、被否方案、Risks / Trade-offs）；需求见 `../requirements/add-capability-unit-selection/README.md`（R-1…R-5）
+> 决策全文唯一权威：`../../openspec/changes/archive/2026-11-06-add-capability-unit-selection/design.md`（D1-D6、被否方案、Risks / Trade-offs；change 已于 master 收口归档）；需求见 `../requirements/add-capability-unit-selection/README.md`（R-1…R-5）
 > 本页为迭代层方案总览（决策摘要），体例依据 `norms/AGENTS-docs.md` §1.8
 > 最后更新：2026-11-06
 

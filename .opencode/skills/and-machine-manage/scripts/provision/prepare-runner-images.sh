@@ -2,8 +2,8 @@
 # ================================================================
 # @component: and-machine-manage/provision/prepare-runner-images
 # @desc:      共享测试 runner 镜像供给（测试基础设施平台件；非应用制品）：
-#             以 buildkit 构建基座（python / node）+ 测试工具链（pytest / vitest /
-#             bash / ssh / git）的 runner 镜像，推送本地 registry，供各项目测试 Job
+#             以 buildkit 构建基座（python / node / go）+ 测试工具链（pytest / vitest /
+#             go test / bash / ssh / git）的 runner 镜像，推送本地 registry，供各项目测试 Job
 #             作执行载体。应用 [禁止] FROM 本镜像 / 进任何项目镜像清单
 #             （machine-standards.md §4.14）。供给期构建一次，非测试路径。
 #             幂等：本地 registry 已含同 tag 即跳过。
@@ -18,8 +18,10 @@ NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
 RUNNER_PYTHON_BASE="${RUNNER_PYTHON_BASE:?缺 RUNNER_PYTHON_BASE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 RUNNER_NODE_BASE="${RUNNER_NODE_BASE:?缺 RUNNER_NODE_BASE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_GO_BASE="${RUNNER_GO_BASE:?缺 RUNNER_GO_BASE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:?缺 RUNNER_PYTHON_IMAGE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:?缺 RUNNER_NODE_IMAGE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_GO_IMAGE="${RUNNER_GO_IMAGE:?缺 RUNNER_GO_IMAGE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 command -v nerdctl >/dev/null 2>&1 || die "缺少 nerdctl（ensure-runtime 未就绪？）"
 systemctl is-active --quiet buildkitd 2>/dev/null || die "buildkitd 未运行（ensure-buildkit 未就绪？）"
@@ -86,5 +88,18 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends bash openssh-client git curl ca-certificates jq \
     && rm -rf /var/lib/apt/lists/*
 RUN npm config set registry "${NPM_REGISTRY}" && npm install -g vitest@3'
+
+build_runner "${RUNNER_GO_BASE}" "${RUNNER_GO_IMAGE}" '# 共享测试 runner（go 栈）：go test + bash/ssh/git；包管理走加速镜像源（§十）
+# 基座自带 go 工具链——[禁止] apt install golang（会引入与基座版本不一致的第二份工具链，§4.14 同源要求）
+ARG BASE
+FROM ${BASE}
+ARG APT_MIRROR=mirrors.aliyun.com
+ARG GOPROXY=https://goproxy.cn,direct
+RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources 2>/dev/null || true && \
+    sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list 2>/dev/null || true
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bash openssh-client git curl ca-certificates jq \
+    && rm -rf /var/lib/apt/lists/*
+RUN go env -w GOPROXY="${GOPROXY}" && go version'
 
 log "[prepare-runner-images] 完成"
