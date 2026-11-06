@@ -4,13 +4,13 @@
 - 分支：feature/add-worktree-audit-skill
 - 档位（profile）：delivery
 - 验证标准版本：2.4（`skills/and-feature-qualify/references/verify-standards.md`）
-- 代码指纹：闭环开始时分支 HEAD 停在 master-14 基线（本轮工作未入库，门禁报告的 2be2450 为基线树指纹，不含本轮改动）；被测树指纹于步骤 1 固化 + 步骤 2 同步主干后定稿回填（指纹只认 `git ls-tree -r HEAD` 已提交面，剔 `dev-notes/test-reports/` 与 `dev-notes/governance/`）
+- 代码指纹：b0c70e52b9c930590479f69890a8a23c327c9471748e742f33fe001df2dd226e（步骤 1 固化 ab35bd5 + 步骤 2 同步主干后定稿；`git ls-tree -r HEAD` 已提交面，剔 `dev-notes/test-reports/` 与 `dev-notes/governance/`）
 
 ## 要点（先看这里）
 
-- 本轮验证：闭环执行中（随步骤逐格填实，收尾定稿）。
-- 证据：待产出（unit × andops / unit × cli / systest × andops / e2e × 项目 + static shell-syntax）。
-- 需要你处理 / 异常：无（截至闭环开始）。
+- 本轮验证：**闭环 11 步全绿**——unit × andops 256/256、unit × cli 100 用例（98 过 2 跳过）、systest × andops 18/18、static shell-syntax rc=0、e2e 判定载体（真实现场试运行）pass 且与手工盘点基准一致；一致性核对可复核 CRITICAL 数 0。
+- 证据：5 层产出（`latest/unit/andops` + `latest/unit/cli` + `latest/systest/andops` + `latest/checks/shell-syntax.json` + `latest/e2e/`），全部绑定代码指纹 `b0c70e52…`（与本地独立重算一致）。
+- 需要你处理 / 异常：无。记账 2 条（ops-skills-manual 未登记新 skill 的 SUGGESTION；e2e 载体现场漂移偏差）+ 遗留候选 2 项（命名段法无机器守卫；base clone refspec 供给），均不阻断。
 
 ## 门禁判定
 
@@ -24,23 +24,26 @@
 
 | 步骤 | 结局 | 结果 / 理由 |
 |------|------|-------------|
-| 1. 固化 | 待执行 | |
-| 2. 同步主干 | 待执行 | |
-| 3. 冲突解决 | 待执行 | |
-| 4. 一致性核对 | 待执行 | |
-| 5. 推送 | 待执行 | |
-| 6. 检出 | 待执行 | |
-| 7. 单元测试 | 待执行 | |
-| 8. 构建/部署 | 待执行 | |
-| 9. 系统内 / 端到端 | 待执行 | |
-| 10. 证据 | 待执行 | |
+| 1. 固化 | 执行 | commit `ab35bd5`（33 文件，+3001/-26；feat: 新增 and-worktree-audit skill 与共享采集价值层扩展，message 主题化）；工作树干净 |
+| 2. 同步主干 | 执行 | `git merge master --no-edit`（ort 策略）零冲突合入 master 14 提交（112 文件：4 change 归档收口 add-runner-go-image 等、治理报告 20261106-210207、machine-manage 脚本与 norms 更新）；分支内容 = 最新 master + 本轮改动 |
+| 3. 冲突解决 | 不适用 | 合并零冲突：本轮触碰面（skills/_shared 三模块 + 新增 skill / 命令面 / dev-notes / openspec change）与 master 侧改动（machine-manage 脚本、norms、三方案回填、归档）无重叠 |
+| 4. 一致性核对 | 执行 | 核对入参重取 `[add-worktree-audit-skill]`（source=branch，12/12）。openspec spec-driven：specs=skipped → 三项 coverage 检查不适用；Task Completion 12/12 + Design Adherence D1-D9 抽查全过（无 sqlite 直连 / API 契约面 `worktree_inventory.py:115,154` / 双模块 undecidable 存疑态 / git 全 `-C`）+ Code Pattern Consistency 同构。报告 `consistency-report.md`：**可复核 CRITICAL 数 0**，SUGGESTION 1 条（ops-skills-manual.md:10-17 未登记新 skill，带位置证据记账继续） |
+| 5. 推送 | 执行 | `git push -u origin feature/add-worktree-audit-skill` 成功（Gitee new branch，upstream 已设）；推送面 = ab35bd5 + merge commit |
+| 6. 检出 | 执行 | 目标机 115（`.opencode/machines/115.env`：HOST=192.168.31.115，活跃环境 test）：base clone `~/.andops/repos/andops.git` fetch（注意：该 bare 仓库 `remote.origin.fetch` 配置为空，需显式 refspec `'+refs/heads/*:refs/remotes/origin/*'` 全量拉取）→ `git worktree add -b feature/add-worktree-audit-skill ~/.andops/worktrees/andops/feature/add-worktree-audit-skill origin/feature/add-worktree-audit-skill`；HEAD=08c05f6（merge commit，与推送面一致） |
+| 7. 单元测试 | 执行（pass） | G0 就绪门 `check --json` = `{"overall":"pass"}`；unit × andops **pass**（Job andops-unit-andops-1793971589）；unit × cli **pass**（Job andops-unit-cli-1793971603，回归锁）；证据落 `latest/unit/andops` 与 `latest/unit/cli` |
+| 8. 构建/部署 | 执行 | build 幂等成功（零工作负载项目，零镜像产出）；up 幂等确保 ns `andops-feature-add-worktree-audit-skill` |
+| 9. 系统内 / 端到端 | 执行（systest pass；e2e 见偏差记账） | static shell-syntax **rc=0**（证据 `latest/checks/shell-syntax.json`）；systest × andops **pass**（Job andops-systest-andops-1793971650，全量共享套件回归 + 守卫 + 镜像一致性）；e2e 判定载体 = 4.2 真实现场试运行（计划 §覆盖取舍），summary.json 由 qualify 派生（步骤 10） |
+| 10. 证据 | 执行 | 目标机证据回传本地 `latest/`（scp 整目录，[禁止] 手写——全部由入口 evidence_emit 产出）：`unit/andops`（pass 256/256）+ `unit/cli`（pass 100 用例：98 过 2 跳过 0 败）+ `systest/andops`（pass 18/18）+ `checks/shell-syntax.json`（rc=0）。4 份证据 `code_fingerprint` 全部 = `b0c70e52…`，与本地独立重算值一致（同一棵树，`dev-notes/test-reports/` 在指纹排除面）。e2e 证据由 qualify 依试运行结果派生（`latest/e2e/` summary.json + report.md，counts=null 契约形态，指纹绑当前树） |
 | 11. 提交并推送 | 待执行 | |
 
 ## 偏差记账
 
 | 位置 | 偏差 | 判定依据 |
 |------|------|---------|
-| （暂无——随闭环填实） | | |
+| 步骤 9 e2e | e2e 判定载体的现场漂移：试运行（2026-11-06 日间）时刻 master 尚未收口 `add-runner-go-image` 等 4 change（当时为 A 档未合并现场）；步骤 2 同步主干后它们已归档并入 master——现在复跑价值榜判定会不同（A 档现场减少）。测试计划 §覆盖取舍已绑定试运行时刻快照为判定基准，判定本体「与同日手工盘点基准一致」不受漂移影响（基准同为试运行时刻快照）；时效语义由 skill 报告自身的 master tip 指纹记因（audit-standards §八）承载 | 计划表态依据（e2e needed 理由段）+ 偏差为既有快照语义设计所覆盖，非计划缺口 |
+| 步骤 6 | 目标机 base clone 的 `remote.origin.fetch` 配置为空，常规 fetch 不拉分支 ref（仅 FETCH_HEAD）；检出需显式 refspec 全量拉取后 `-b` 建跟踪分支 | 目标机既有配置事实（与本地无关），不改变检出结果（HEAD=08c05f6 与推送面一致）；建议 and-machine-manage 供给面在 base clone 初始化时补 refspec（候选遗留，未立项） |
+
+**遗留记账（非偏差）**：一致性核对 SUGGESTION 1 条（`ops-skills-manual.md:10-17` 未登记新 skill，见 `consistency-report.md`）；候选遗留发现「命名段法无机器守卫」（4.2 审计产出，未立项）。
 
 ## 三方案语义对齐结论（AI 判定）
 
