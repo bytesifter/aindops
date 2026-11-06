@@ -37,7 +37,7 @@ metadata:
 | `machine` | 目标机器名 | 无（缺省取 `.opencode/machines/active`） |
 
 - `act` 另需：`--mech <机制> --op <操作> --target <对象> [--intent <文本>] [--arg <值>] [--yes] [--owner-confirm <码>]`。
-- `provision` / `repair` 支持 `--plan`（只打印拓扑序）；含环境级破坏单元（`risk=env`）时支持 `--owner-confirm <码>`（机主回执，G7 放行凭据）。
+- `provision` / `repair` 支持 `--plan`（只打印拓扑序）与 `--only <单元>[,…]`（选择型供给：选择集 = 指名单元 + `pre` 传递闭包，只能缩小计划；闭包含 `risk=env` 单元仍过机主闸门）；含环境级破坏单元（`risk=env`）时支持 `--owner-confirm <码>`（机主回执，G7 放行凭据）。
 - 机器参数取自 `.opencode/machines/<machine>.env`；密钥取自 `<machine>.secrets.env.age`（在目标机解密）。
 - **声明面开关**：`MONITOR`（监控栈）、`REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI，人面向浏览器面）取自机器配置，缺省 `on` / `5001`；off = 该面**整体 no-op 且不播报地址**（语义见 `references/machine-standards.md` §三、§四.7）。**`OWNER_GATE`**（机主闸门，§五.2）：未声明 ≡ `on`（fail-safe），显式 `off` 才回退既有 G2 / G4；声明面是权威。
 - 目标机可达性：本机需 `ssh`；目标机需 `~/.ssh` 密钥就位。

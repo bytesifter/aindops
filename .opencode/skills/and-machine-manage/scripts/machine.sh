@@ -30,6 +30,9 @@ action:
   --machine <名>  机器名（缺省取机器声明面 .opencode/machines/active）
   --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
   --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
+  --plan           provision / repair 只打印拓扑序（不执行）
+  --only <单元>[,…] provision / repair 选择型供给：选择集 = 指名单元 + pre 传递闭包
+                   （只能缩小计划；闭包含 risk=env 单元仍过机主闸门）
   --live <文件>     孤儿回收（orphans）的活锚点清单（分支 / ns）
   --worktrees <目录> 孤儿回收的目标机工作树搜索根（可选）
   --yes           跳过交互确认（破坏性动作必需）
@@ -50,6 +53,8 @@ main() {
             --json)      AM_JSON=1; shift ;;
             --no-size)   extra+=("$1"); shift ;;
             --cache)     extra+=("$1"); shift ;;
+            --plan)      extra+=("$1"); shift ;;
+            --only)      extra+=("$1" "${2:-}"); shift 2 ;;
             --live)      extra+=("$1" "${2:-}"); shift 2 ;;
             --worktrees) extra+=("$1" "${2:-}"); shift 2 ;;
             --mech|--op|--target|--intent|--arg|--owner-confirm) extra+=("$1" "${2:-}"); shift 2 ;;

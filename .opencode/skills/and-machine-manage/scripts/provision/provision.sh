@@ -27,8 +27,9 @@ while [ $# -gt 0 ]; do
         --json)    AM_JSON=1; shift ;;
         --yes|-y)  AM_YES=1; shift ;;
         --plan)    AM_PLAN=1; shift ;;   # 只打印拓扑序（不执行）
+        --only)    AM_ONLY_SET=1; AM_ONLY="${2:-}"; shift 2 ;;  # 选择型供给（单元 + pre 闭包）
         --owner-confirm) AM_OWNER_CONFIRM="${2:-}"; shift 2 ;;  # 机主回执（G7 放行凭据）
-        -h|--help) printf '用法: provision.sh [--machine <名>] [--repo <路径>] [--plan] [--yes] [--owner-confirm <码>] [--json]\n'; exit 0 ;;
+        -h|--help) printf '用法: provision.sh [--machine <名>] [--repo <路径>] [--plan] [--only <单元>[,…]] [--yes] [--owner-confirm <码>] [--json]\n'; exit 0 ;;
         *) am_die "未知参数：$1" ;;
     esac
 done
@@ -91,7 +92,38 @@ for c in "${order[@]}"; do
     done
 done
 
+# ---- 选择型供给（--only）：选择集 = 指名单元 + `pre` 传递闭包 ----
+# 语义（design D1–D3 / references/machine-standards.md §4.1）：
+#   · 闭包保证收敛段完整（缺 pre 的单元在缺前置的机器上只会半截失败）；
+#   · 拓扑序取**全集序的过滤**结果——不对新集合重排，先序不变量自动成立；
+#   · 只能缩小、[禁止] 放大；未知名 / 空值一律 fail-closed（[禁止] 静默回落整集）。
+if [ "${AM_ONLY_SET:-0}" = "1" ]; then
+    [ -n "${AM_ONLY}" ] || am_die "--only 未给出能力单元（只接受 ${MANIFEST} 中的单元名）"
+    declare -A SEL
+    sel_queue=()
+    for u in ${AM_ONLY//,/ }; do
+        [ -n "${CAP_PRE[$u]+x}" ] || am_die "未知能力单元：${u}（--only 只接受 ${MANIFEST} 中的单元名）"
+        sel_queue+=("$u")
+    done
+    [ "${#sel_queue[@]}" -gt 0 ] || am_die "--only 未给出能力单元（只接受 ${MANIFEST} 中的单元名）"
+    while [ "${#sel_queue[@]}" -gt 0 ]; do
+        u="${sel_queue[0]}"; sel_queue=("${sel_queue[@]:1}")
+        [ -n "${SEL[$u]+x}" ] && continue
+        SEL[$u]=1
+        for p in ${CAP_PRE[$u]}; do sel_queue+=("$p"); done
+    done
+    filtered=()
+    for c in "${order[@]}"; do [ -n "${SEL[$c]+x}" ] && filtered+=("$c"); done
+    order=("${filtered[@]}")
+    AM_SELECTED="$(printf '%s ' "${order[@]}")"
+    AM_SELECTED="${AM_SELECTED% }"
+else
+    AM_SELECTED="(整集)"
+fi
+
 # ---- 环境级单元（risk=env）：机主闸门（G7）计划预检输入 ----
+# 取值域 = **选择集**（design D2）：闭包保证环境级单元或其依赖无法被 --only 隐藏，
+# 因此收窄取值域不产生绕闸门的机会；缺省（无 --only）时选择集即整集。
 ENV_UNITS=()
 for c in "${order[@]}"; do
     [ "${CAP_RISK[$c]}" = "env" ] && ENV_UNITS+=("${c}")
@@ -100,6 +132,7 @@ done
 if [ "${AM_PLAN:-0}" = "1" ]; then
     printf '拓扑序（%d 能力）:\n' "${#order[@]}"
     for c in "${order[@]}"; do printf '  %-26s pre=[%s]\n' "${c}" "${CAP_PRE[$c]}"; done
+    [ "${AM_ONLY_SET:-0}" = "1" ] && printf '供给范围（--only，含 pre 闭包）: %s\n' "${AM_SELECTED}"
     exit 0
 fi
 
@@ -148,6 +181,8 @@ am_step() { # $1=名称  $2=payload 路径
         return 1
     fi
 }
+
+am_record "供给范围" SCOPE "${AM_SELECTED}"
 
 for c in "${order[@]}"; do
     payload="${CAP_PAYLOAD[$c]}"

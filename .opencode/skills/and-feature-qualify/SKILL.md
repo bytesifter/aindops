@@ -48,7 +48,8 @@ metadata:
 - **[门禁]** 入口为非 master 的当前会话 worktree。
 - **[门禁]** 存在改动（相对 master 有 diff 或未提交改动；含文档 / 配置，非仅代码）；否则停下报告，不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
-- **[门禁]** 迭代三方案齐备（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三方案齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（requirements / proposals / test-plans 三目录同名、非空壳、互引可检；任一 missing / hollow / broken 即阻断，reasons 直连补课路径）；语义面（R 项 → 技术决策 → needed 层通过标准的链覆盖）由 AI 判定并留痕（结论写入验证报告）。报告落点见 `references/verify-standards.md` §八。未齐备 → 停下补齐后重跑，不空跑。
+- **[门禁]** 迭代三方案齐备（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三方案齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（requirements / proposals / test-plans 三目录同名、非空壳、互引可检；任一 missing / hollow / broken 即阻断，reasons 直连补课路径）；语义面（R 项 → 技术决策 → needed 层通过标准的链覆盖）由 AI 判定并留痕（结论写入验证报告）。
+  报告落点见 `references/verify-standards.md` §八。未齐备 → 停下补齐后重跑，不空跑。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[条件性义务]** **验证前本地镜像同步**（本轮改动触及 `skills/` 时）：运行 `python skills/_shared/local_copy_sync.py` 同步本 worktree 运行期副本再进入验证，使测试的 skill = 本轮改的 skill（适用判定与留痕见 standards §二）。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
