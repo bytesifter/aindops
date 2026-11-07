@@ -83,8 +83,8 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 | 环节 | 含义（固化） | 状态 |
 |------|--------------|------|
-| 需求 | 原始需求归用户，绝不交出 | 半建（`dev-notes/requirements/` 有落点，无生产者规范 + skill） |
-| 方案 | 迭代 / 全局技术方案 | 半建（`dev-notes/proposals/` 落点**零填充**） |
+| 需求 | 原始需求归用户，绝不交出 | 已建（迭代目录 `requirements.md`，结构权威 = `skills/_shared/templates/dev-notes/`） |
+| 方案 | 迭代 / 全局技术方案 | 已建（迭代 `design.md` 与 `docs/technical/`；结构权威同上） |
 | 实现 | 写代码 | 已建 |
 | 验证 | 自动化 + 人工测试 | 已建 |
 | 交付 | **制品**（构建 / 镜像） | 已建（入口 `build`） |
@@ -112,8 +112,8 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 **半建**
 
-- **需求环节**：`dev-notes/requirements/` 有落点，无生产者规范 + skill。
-- **方案环节**：`dev-notes/proposals/` 落点**零填充**（规范定义了落点，尚无内容与生产者）。
+- **需求环节**：迭代 `requirements.md` 有结构权威与门禁，缺生产者 skill（AI 直接依据模板产出）。
+- **方案环节**：迭代 `design.md` 有结构权威与门禁，缺生产者 skill（同上）。
 
 **未建**
 
@@ -128,7 +128,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 > 与 `norms/AGENTS-project.md` §6.3「change 开工前上游确认」呼应：以下为**已识别、待排期**的方向，不是本次承诺。
 
 1. **需求环节**：生产者规范 + skill。
-2. **方案环节**：生产者规范 + skill（启用 `dev-notes/proposals/` 落点）。
+2. **方案环节**：生产者 skill（在迭代 `design.md` 之上编排方案产出）。
 3. **发布能力**：`and-version-release` 实现（版本 / tag / 发布流水线）。
 4. **生产部署**：审批 / 回滚 / 生产密钥 / 高可用。
 5. **运维 + 运营**：监控 / 事故 / 运营。

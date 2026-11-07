@@ -14,7 +14,7 @@
 - **门禁不回落旧路径**：解析不到迭代目录即阻断，沿用 `docs_triad` 既有「fail-closed、无过渡期」口径；`master` 等非迭代执行单元不在三方案判据域内。
 - **模板作结构权威**：新增 `skills/_shared/templates/dev-notes/{requirements,design,test-plan}.md`，并定下模板三段契约——fence 外说明与规则、`markdown` fence 内骨架、`<占位>` 表示未填。门禁从骨架取二级标题集合，要求文档 ⊇ 骨架、且每节去掉纯占位行后非空；模板不可读或骨架为空即 fail-closed。判据取**执行引擎旁**的模板（模板变更须先入 master，判据不随被判对象变化）。
 - **术语与索引**：`AGENTS-glossary.md` 补「迭代 = worktree = 分支 = feature（`feature ⊃ change`）」；新增 `dev-notes/README.md` 静态说明页（命名规则 / 目录分类 / 三件套清单），不维护实时索引。
-- **迁移**：在途分支迁移一次（发生在准出取证之前，零额外重跑）；219 个归档 change 与 100 个旧文档目录不迁移。
+- **迁移**：本变更不迁在途分支（4 个 feature 分支保持原貌），也不迁 219 个归档 change 与 100 个旧文档目录；合入 master 后，存量在途文档由后续独立迭代在新 worktree 内修复（补建迭代目录 + 按模板补齐结构 + 重取一轮证据）。
 
 ## Capabilities
 

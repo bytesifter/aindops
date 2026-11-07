@@ -257,9 +257,9 @@ t "(5-i) 零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && ech
 # ================================================================
 # 驱动方式：test --layer unit --app cli 全链进 job_run（假 kubectl 桩接管 ns / apply / 终态读 /
 # logs 面，ANDOPS_HOME 沙箱化 JOB_OUT）。断言经 stderr 标记与 kubectl 调用留痕代理判定——桩即时
-# 应答、无真实时长可测，job_run 内部 rc 不可直接观测，代理面映射见测试计划场景矩阵
-# （dev-notes/test-plans/fix-deploy-wait-predicate/）。BRANCH=contract-<ts> 一次性分支：证据落
-# dev-notes/test-reports/${BRANCH}/（EXIT trap 沙箱回收），不污真实分支证据面。
+# 应答、无真实时长可测，job_run 内部 rc 不可直接观测，代理面映射见该分支迭代 `test-plan.md`
+# 的场景矩阵。BRANCH=contract-<ts> 一次性分支：证据落根
+# dev-notes/test-reports/${BRANCH}/（无迭代目录；EXIT trap 沙箱回收），不污真实分支证据面。
 # 红/绿判别（TDD）：现行实现「只等 complete」在桩面 wait 即返 rc0 → 场景 a / c 红（无 reason=
 # 输出、调用序列含 wait 而无轮询 get）；轮询谓词实现 → 三场景全绿；场景 b 新旧皆绿。
 ERR="${WORK}/err"

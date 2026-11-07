@@ -39,23 +39,18 @@
 
 ## 6. 迭代层说明页
 
-- [ ] 6.1 新增 `dev-notes/README.md` 静态说明页：命名规则（`YYYY.MM-<feat_dir>`）、目录分类、三件套清单、页脚锚写法、模板指针；显式声明「本页不维护实时索引（实时盘点归 and-worktree-audit / and-env-tidy）」。验证：通读确认无「批次 × 状态」表格或任何会漂移的清单字段。
-- [ ] 6.2 `openspec/config.yaml` 的 `context` 中 `dev-notes/` 一行更新为新布局与 §1.8 指针。验证：`openspec context --json` 正常返回，且 context 字段仍小于 51200 字节。
+- [x] 6.1 新增 `dev-notes/README.md` 静态说明页：命名规则（`YYYY.MM-<feat_dir>`）、目录分类、三件套清单、页脚锚写法、模板指针；显式声明「本页不维护实时索引（实时盘点归 and-worktree-audit / and-env-tidy）」。验证：通读确认无「批次 × 状态」表格或任何会漂移的清单字段。
+- [x] 6.2 `openspec/config.yaml` 的 `context` 中 `dev-notes/` 一行更新为新布局与 §1.8 指针。验证：`openspec context --json` 正常返回，且 context 字段仍小于 51200 字节。
 
-## 7. 在途迁移（4 个 feature 分支）
+## 7. 集成校验
 
-- [ ] 7.1 每个在途分支建 `dev-notes/<受理月>-<feat_dir>/`，把旧 `requirements|proposals|test-plans/<change>/README.md` 重命名为 `requirements.md` / `design.md` / `test-plan.md`（内容不动），补页脚 `**分支**`（全 ref）与 `**批次**`。验证：在该分支跑门禁不再报 `missing`，只可能报内容类 `hollow`。
-- [ ] 7.2 证据目录 `mv` 进 `<迭代>/test-reports/`，迁移后不再有新写入落根路径。验证：迁移后跑 `test --layer unit`，证据写进迭代目录且 `git status` 不再出现根 `dev-notes/test-reports/<feat_dir>/`。
-- [ ] 7.3 确认迁移使旧证据指纹失效并属于准出本就要做的一轮：迁移前记录旧 `code_fingerprint` 与证据判定（预期 `stale`），迁移后按既有准出流程重取一轮，判定转 `pass`。验证：`worktree_merge_check.py` 输出由 `stale/missing` 变为 `allowed=true`，且记录说明「无额外重跑」。
-
-## 8. 集成校验
-
-- [ ] 8.1 在 master 树上跑 `python skills/_shared/tests/check_norms.py` 与 `check_skill_contracts.py`，两者全绿。
-- [ ] 8.2 全仓检索旧路径：`dev-notes/requirements/`、`dev-notes/proposals/`、`dev-notes/test-plans/` 在 `norms/`、`skills/`、`deploy/`、`docs/` 中出现 0 次（存量 `dev-notes/**` 旧树与 `openspec/changes/archive/**` 除外）。验证：检索输出仅落允许范围。
-- [ ] 8.3 端到端演练：在临时 worktree 用新布局建迭代目录 → 跑 `deploy.sh test --layer unit` → 跑门禁，三者对同一目录一致。验证：证据落迭代内、门禁 `allowed=true`、`docs_triad` 四字段全 `ok`。
+- [x] 7.1 在 master 树上跑 `python skills/_shared/tests/check_norms.py` 与 `check_skill_contracts.py`，两者全绿。
+- [x] 7.2 全仓检索旧路径：`dev-notes/requirements/`、`dev-notes/proposals/`、`dev-notes/test-plans/` 在 `norms/`、`skills/`、`deploy/`、`docs/` 中出现 0 次（存量 `dev-notes/**` 旧树与 `openspec/changes/archive/**` 除外）。验证：检索输出仅落允许范围。
+- [x] 7.3 端到端演练：在临时 worktree 用新布局建迭代目录 → 跑 `deploy.sh test --layer unit` → 跑门禁，三者对同一目录一致。验证：证据落迭代内、门禁 `allowed=true`、`docs_triad` 四字段全 `ok`。
 
 ## Workflow follow-up
 
-- 归档后确认 `skills/_shared/templates/dev-notes/` 与 `dev-notes/README.md` 仍在 master，未被分支版本覆盖。
+- 合入 master 后确认 `skills/_shared/templates/dev-notes/` 与 `dev-notes/README.md` 仍在 master，未被分支版本覆盖。
+- **在途分支不迁，改由后续独立迭代修复**：`align-machine-dashboard-catalog` / `align-deploy-data-lifecycle` / `windows-nginx-frontdoor` / `add-async-test-verbs` 四分支保持原貌；合入当天其门禁报 `iteration_status=missing` 而阻断（证据回落根路径、不丢）。后续在**新 worktree** 内为各分支补建 `dev-notes/<受理月>-<feat_dir>/`、把旧三件套按新模板补齐（含 `test-stances` 表态段）、迁移既有证据并重取一轮。
 - 独立小案（不在本 change 内）：`**版本**` 页脚全局改名（152 篇），与布局解耦。
 - 存量 100 个旧文档目录与 219 个归档 change 保持不动；后续是否清理另案评估。

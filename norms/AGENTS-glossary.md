@@ -32,7 +32,7 @@
 | feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/AGENTS-skill.md` §二 |
 | 迭代 | 实体 | 一次开发到准出的交付周期；**迭代 = worktree = 分支 = feature**（`feature ⊃ change`）；落点 `dev-notes/<YYYY.MM>-<feat_dir>/`，身份权威是迭代 `README.md` 页脚 | `./norms/AGENTS-docs.md` §1.8 |
 | 文档版本 / 发布版本 | 概念 | **文档版本** = 文档修订号（页脚 `**版本**`）；**发布版本** = 发布域概念，唯一权威 = 发布能力；两者同名不同义 | `./norms/AGENTS-docs.md` §1.8、`./skills/and-version-release/SKILL.md` |
-| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-env-tidy/references/governance-standards.md` §八、`./dev-notes/requirements/restructure-ops-skills/README.md` R7 |
+| worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-env-tidy/references/governance-standards.md` §八、§三、`./skills/and-feature-qualify/SKILL.md` 的「安全红线」段 |
 | 部署域规范 | 概念 | 开发/测试机部署域的规则正文（对象模型 / 写权 / 接口 / 边界） | `./norms/AGENTS-deploy.md` §一、§二、§三 |
 | 实体层级（D1） | 轴（结构） | 部署域的五层实体：主机 / 平台服务 / 项目 / 环境 / 应用 | `./norms/AGENTS-deploy.md` §2.1 |
 | 写权域（D2） | 概念 | 跨层的写所有权：机器域 / 项目 git 域 / 应用 runtime 域 | `./norms/AGENTS-deploy.md` §2.2 |

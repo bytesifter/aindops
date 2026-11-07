@@ -25,7 +25,7 @@
 
 [必须] 对**其他会话 / 无会话的游离态**（`detached`，无 checkout 分支）有未提交工作或未入主干提交的对象执行固化链：提交未提交工作 → 落分支（`git -C <目录> switch -c feature/<候选名>`）→ 合并 master→feature 同步 → 推送远端。**当前会话所在的游离态不在此列**（归 `and-feature-qualify`，见本 §末段）。
 
-[必须] 游离态视为 feature 分支的前置状态（opencode 先建 HEAD 型 worktree，分支是固化产物），落分支是核心动作；但落分支的归属按**会话**切——当前会话的游离态由 `and-feature-qualify` 落分支，本 skill 只对其他会话 / 无会话的游离态落分支（决策表唯一权威见 `dev-notes/requirements/restructure-ops-skills/README.md` R7）。
+[必须] 游离态视为 feature 分支的前置状态（opencode 先建 HEAD 型 worktree，分支是固化产物），落分支是核心动作；但落分支的归属按**会话**切——当前会话的游离态由 `and-feature-qualify` 落分支，本 skill 只对其他会话 / 无会话的游离态落分支（归属按会话切：当前会话见 `../../and-feature-qualify/SKILL.md` 的「安全红线」段，其他 / 无会话见本 skill `../SKILL.md` 的「安全红线」段）。
 
 [必须] 固化操作通过 `git -C <目录>` 定向执行，[禁止] 依赖 shell 当前工作目录执行任何 git 命令。
 

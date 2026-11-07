@@ -276,7 +276,10 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
             20[0-9][0-9].[0-9][0-9]-*) : ;;
             *) continue ;;
         esac
-        footer="$(sed -n 's/^\*\*分支\*\*[：:][[:space:]]*//p' "${d}/README.md" 2>/dev/null | head -1)"
+        # 页脚取值：全角 / 半角冒号各写一条表达式（[禁止] 把多字节字符放进 sed 方括号字符类——
+        # Git Bash 的 sed 会按字节集解释，把「：」拆成 0xEF 与 0xBC 0x9A 两段，取值只剩残字节）；
+        # tr -d '\r' 兜 CRLF 转写的尾字节。
+        footer="$(sed -n -e 's/^\*\*分支\*\*：//p' -e 's/^\*\*分支\*\*://p' "${d}/README.md" 2>/dev/null | tr -d '\r' | head -1)"
         if [ "${footer}" = "${b}" ]; then
             if [ -n "${match}" ]; then
                 amb="${amb}${d} "
