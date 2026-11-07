@@ -2,7 +2,7 @@
 
 ## 1. 等待谓词契约测试（TDD 先行）
 
-- [ ] 1.1 编写测试：`deploy/tests/entry-contract.test.sh` 新增等待谓词契约场景组（假 kubectl 桩 + 桩内调用序列记录，离线确定性；桩数据形态出处注释照旧），覆盖设计 D4 三场景——a 失败早返回（首查即 `Failed` 含 reason：断言 rc=1、输出含 Job 名与 `reason=`、调用序列走轮询 GET 而非长 timeout `wait`）、b 首查空 conditions 次查 `Complete`（断言 rc=0，空 conditions 继续等待）、c 恒进行态 + 测试缝注入短预算（断言预算到点 rc=1 且含超时提示）；验证：桩模式无 kubectl 环境可跑；场景 a / c 在现行实现上按预期红（红因：现行失败路径无 reason 输出、依赖 `wait --for=condition=complete --timeout=3600s` 阻塞段），场景 b 为新旧实现皆绿的回归守卫；红名单留痕入测试计划
+- [x] 1.1 编写测试：`deploy/tests/entry-contract.test.sh` 新增等待谓词契约场景组（假 kubectl 桩 + 桩内调用序列记录，离线确定性；桩数据形态出处注释照旧），覆盖设计 D4 三场景——a 失败早返回（首查即 `Failed` 含 reason：断言 rc=1、输出含 Job 名与 `reason=`、调用序列走轮询 GET 而非长 timeout `wait`）、b 首查空 conditions 次查 `Complete`（断言 rc=0，空 conditions 继续等待）、c 恒进行态 + 测试缝注入短预算（断言预算到点 rc=1 且含超时提示）；验证：桩模式无 kubectl 环境可跑；场景 a / c 在现行实现上按预期红（红因：现行失败路径无 reason 输出、依赖 `wait --for=condition=complete --timeout=3600s` 阻塞段），场景 b 为新旧实现皆绿的回归守卫；红名单留痕入测试计划
 
 ## 2. 谓词实现（与组 1 配对）
 
