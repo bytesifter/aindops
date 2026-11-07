@@ -4,8 +4,8 @@
 
 ## 1. 引擎正则（TDD 配对）
 
-- [ ] 1.1 编写测试：`skills/_shared/tests/test_dev_notes_templates.py` / `test_worktree_merge_check.py` 断言改日粒度——`_ITER_RE` 解析 `2026.11.08-feat`（batch=`2026.11.08`）、月粒度 `2026.11-feat` 不再命中；`RE_FOOTER_BATCH` 匹配 `**批次**：2026.11.08`、拒绝 `2026.11`；验证：pytest 对应断言红（现实现仍是月粒度）
-- [ ] 1.2 实现代码：`dev_notes_layout.py` `_ITER_RE` 批次组改 `\d{4}\.\d{2}\.\d{2}` + 相关 docstring；`worktree_merge_check.py` `RE_FOOTER_BATCH` 同步；验证：1.1 断言全绿 + `pytest skills/_shared/tests` 全量无回归
+- [x] 1.1 编写测试：`skills/_shared/tests/test_dev_notes_templates.py` / `test_worktree_merge_check.py` 断言改日粒度——`_ITER_RE` 解析 `2026.11.08-feat`（batch=`2026.11.08`）、月粒度 `2026.11-feat` 不再命中；`RE_FOOTER_BATCH` 匹配 `**批次**：2026.11.08`、拒绝 `2026.11`；验证：pytest 对应断言红（现实现仍是月粒度）
+- [x] 1.2 实现代码：`dev_notes_layout.py` `_ITER_RE` 批次组改 `\d{4}\.\d{2}\.\d{2}` + 相关 docstring；`worktree_merge_check.py` `RE_FOOTER_BATCH` 同步；验证：1.1 断言全绿 + `pytest skills/_shared/tests` 全量无回归（281 passed = 基线 280 + 新增 1）
 
 ## 2. 入口解析 + 契约补覆盖（TDD 配对）
 
