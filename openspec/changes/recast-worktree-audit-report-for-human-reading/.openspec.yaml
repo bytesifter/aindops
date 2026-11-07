@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-07
+goal: and-worktree-audit 落盘报告从「列→来源映射」重铸为「结论页 + 字段投影附录」两面结构（结论页 5 秒扫读：头条 / 动词要点 / 残留清单；附录机械转录判据字段 + 复跑命令），判据层零改动
+skip_specs: true
