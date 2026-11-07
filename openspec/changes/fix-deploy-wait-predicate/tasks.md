@@ -7,7 +7,7 @@
 ## 2. 谓词实现（与组 1 配对）
 
 - [x] 2.1 实现代码：`deploy/deploy.sh` `job_run` 等待段改轮询谓词（设计 D1 备选 C：`kubectl get -o jsonpath` 读 `status.conditions`，`Complete` 返回 0 / `Failed` 提前返回 1；D2 失败输出含对象与首要原因，reason 缺失输出 `reason=unknown`，保留 `kubectl logs --tail=50` 转储；D3 预算常量默认 3600 经 `ANDOPS_` 前缀测试缝可覆盖）；验证：组 1 场景 a / b / c 全绿
-- [ ] 2.2 集成回归：entry-contract 契约套件全量（既有五场景矩阵 + 新增组）离线运行全绿，真 kubectl 可达环境跑 (5r) 同批执行；验证：pass 零 fail，SKIP 仅限执行条件缺失场景；`bash -n deploy/deploy.sh` 语法检查通过
+- [x] 2.2 集成回归：entry-contract 契约套件全量（既有五场景矩阵 + 新增组）离线运行全绿，真 kubectl 可达环境跑 (5r) 同批执行；验证：pass 零 fail，SKIP 仅限执行条件缺失场景；`bash -n deploy/deploy.sh` 语法检查通过
 
 ## 3. 文档与划账
 
