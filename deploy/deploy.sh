@@ -567,6 +567,38 @@ job_script_for() { # $1=层 $2=app → 容器脚本
     else printf '%s' "${UNIT_PY_SCRIPT}"; fi
 }
 
+# 等待预算（秒）：默认对齐 Job 自身 activeDeadlineSeconds=3600；ANDOPS_ 前缀变量为测试缝、
+# 仅测试注入（契约测试 (7-c) 以短预算验证超时兜底出口），不入 deploy/README.md 契约面。
+JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
+
+job_wait_terminal() { # $1=job名 $2=ns → 0=Complete；1=Failed（提前失败）或预算到点（超时兜底）
+    # 等待谓词（norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：判定权威 = 被等 Job 的真实
+    # 终态条件（status.conditions），Complete ∨ Failed 任一出现即终止等待。kubectl wait 多条件
+    # --for 为 AND 语义（kubernetes#136855，2026-03 合入），「complete ∨ failed」无原生 OR 表达，
+    # bash 轮询为上游认可解法（kubectl#1629）。GET 失败或 conditions 未填充（Job 刚 apply 的
+    # 真实边界）一律继续等待，线索缺失不改变判定与超时兜底（§3.3）；Suspended 等非终态同此。
+    # 失败提前返回时指明失败对象（Job 名）与首要原因（condition reason，缺失输出 unknown）；
+    # 超时兜底仅最后出口，不再充当失败主出口。
+    local job="$1" ns="$2" deadline conds line reason="" interval=3
+    deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
+    while [ "$(date +%s)" -lt "${deadline}" ]; do
+        conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || conds=""
+        while IFS= read -r line; do
+            [ -n "${line}" ] || continue
+            case "${line}" in
+                Complete=*) return 0 ;;
+                Failed=*)
+                    reason="${line#Failed=}"
+                    log "Job ${job} Failed (reason=${reason:-unknown})"
+                    return 1 ;;
+            esac
+        done <<< "${conds}"
+        sleep "${interval}"
+    done
+    log "Job ${job} 等待超时（预算 ${JOB_WAIT_BUDGET}s 内未达任一终态，超时兜底出口）"
+    return 1
+}
+
 job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 完成后经全局 JOB_OUT 暴露一次性域路径
     local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns ssh_dir
     ns="$(ns_derive "${BRANCH}")"
@@ -609,11 +641,10 @@ $(printf '%s' "${envs}" | sed 's/^/        /')
       - name: ssh
         hostPath: {path: ${ssh_dir}, type: Directory}
 EOF
-    log "等待 Job ${job} 完成（长动作，脉搏经集群事件）…"
-    if kubectl wait --for=condition=complete -n "${ns}" "job/${job}" --timeout=3600s >/dev/null 2>&1; then
+    log "等待 Job ${job} 终态（轮询 conditions，任一终态即返回）…"
+    if job_wait_terminal "${job}" "${ns}"; then
         return 0
     fi
-    kubectl wait --for=condition=failed -n "${ns}" "job/${job}" --timeout=120s >/dev/null 2>&1 || true
     kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
     return 1
 }
