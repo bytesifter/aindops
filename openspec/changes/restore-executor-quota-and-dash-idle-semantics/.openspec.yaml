@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-08
+goal: 构建级/执行器观测看板空白语义显式化（configure-monitor.sh：absent() 兜底线 + sentinel stat +
+  标题/描述；Grafana 13.2.2 已无 noDataMessage 选项），并经重跑 configure-buildkit 恢复 101
+  执行器限额与 executor 观测序列
+skip_specs: true

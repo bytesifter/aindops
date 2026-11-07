@@ -396,18 +396,24 @@ cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
     },
     {
       "id": 5, "type": "timeseries", "title": "构建执行器 CPU（核）与声明上限",
+      "description": "执行器 cgroup（/buildkit）由供给预建常驻（machine-standards.md §4.11）；兜底线出现 = cgroup 缺失，即限额漂移（oneshot 失败、构建将裸跑），按 legend 指引恢复",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
       "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
       "targets": [
         { "refId": "A", "expr": "rate(andops_buildkit_executor_cpu_seconds_total[1m])", "legendFormat": "执行器实际" },
-        { "refId": "B", "expr": "andops_buildkit_executor_cpu_quota_cores", "legendFormat": "声明上限" }
+        { "refId": "B", "expr": "andops_buildkit_executor_cpu_quota_cores", "legendFormat": "声明上限" },
+        { "refId": "C", "expr": "absent(andops_buildkit_executor_cpu_seconds_total) * 0", "legendFormat": "执行器 cgroup 不存在——查 buildkit-exec-cpu-quota.service / 重跑供给" }
       ]
     },
     {
       "id": 6, "type": "timeseries", "title": "构建执行器限流（次/秒）",
+      "description": "兜底线出现 = 执行器 cgroup 缺失（限额漂移信号），按 legend 指引恢复；cgroup 常驻期间本面板数据连续",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
       "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
-      "targets": [ { "refId": "A", "expr": "rate(andops_buildkit_executor_cpu_throttled_periods_total[1m])", "legendFormat": "被限流周期" } ]
+      "targets": [
+        { "refId": "A", "expr": "rate(andops_buildkit_executor_cpu_throttled_periods_total[1m])", "legendFormat": "被限流周期" },
+        { "refId": "B", "expr": "absent(andops_buildkit_executor_cpu_throttled_periods_total) * 0", "legendFormat": "执行器 cgroup 不存在——查 buildkit-exec-cpu-quota.service / 重跑供给" }
+      ]
     },
     {
       "id": 7, "type": "timeseries", "title": "采集端点存活",
@@ -436,33 +442,44 @@ cat > "${GRAFANA_DASHBOARDS_DIR}/andops-buildkit.json" <<'EOF'
   "panels": [
     {
       "id": 1, "type": "timeseries", "title": "构建完成数（按状态，次/分）",
+      "description": "原生 instrument 懒实例化：buildkitd 启动后首次完成构建才创建序列；灰线「自启动尚无构建」出现 = 序列尚不存在，跑一次构建即点亮",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
-      "targets": [ { "refId": "A", "expr": "sum by (status) (rate(buildkit_builds_total[5m])) * 60", "legendFormat": "{{status}}" } ]
+      "targets": [
+        { "refId": "A", "expr": "sum by (status) (rate(buildkit_builds_total[5m])) * 60", "legendFormat": "{{status}}" },
+        { "refId": "B", "expr": "absent(sum by (status) (rate(buildkit_builds_total[5m]))) * 0", "legendFormat": "自启动尚无构建" }
+      ]
     },
     {
       "id": 2, "type": "timeseries", "title": "构建步数（按类型，次/分）",
+      "description": "原生 instrument 懒实例化：序列随首次构建创建；灰线「自启动尚无构建」出现 = 序列尚不存在，跑一次构建即点亮",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] },
-      "targets": [ { "refId": "A", "expr": "sum by (kind) (rate(buildkit_builds_steps_total[5m])) * 60", "legendFormat": "{{kind}}" } ]
+      "targets": [
+        { "refId": "A", "expr": "sum by (kind) (rate(buildkit_builds_steps_total[5m])) * 60", "legendFormat": "{{kind}}" },
+        { "refId": "B", "expr": "absent(sum by (kind) (rate(buildkit_builds_steps_total[5m]))) * 0", "legendFormat": "自启动尚无构建" }
+      ]
     },
     {
-      "id": 3, "type": "timeseries", "title": "构建耗时 p95（秒）",
+      "id": 3, "type": "timeseries", "title": "构建耗时 p95（秒，无构建时空白属预期）",
+      "description": "idle（5 分钟窗口内无构建）时 histogram_quantile 输出 NaN，属零速率正确语义；自启动尚无构建时本面板空白亦属预期",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
       "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(buildkit_build_duration_seconds_bucket[5m])))", "legendFormat": "p95" } ]
     },
     {
-      "id": 4, "type": "timeseries", "title": "构建平均耗时（秒）",
+      "id": 4, "type": "timeseries", "title": "构建平均耗时（秒，无构建时空白属预期）",
+      "description": "idle（5 分钟窗口内无构建）时 _sum/_count 速率商为 NaN，属零速率正确语义；自启动尚无构建时本面板空白亦属预期",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
       "targets": [ { "refId": "A", "expr": "sum(rate(buildkit_build_duration_seconds_sum[5m])) / sum(rate(buildkit_build_duration_seconds_count[5m]))", "legendFormat": "均值" } ]
     },
     {
       "id": 5, "type": "stat", "title": "构建总数（累计）",
+      "description": "sentinel：序列不存在（自启动尚无构建）时显示「尚无构建」；序列存在后显示 buildkitd 本进程累计构建完成数（重启归零）",
       "gridPos": { "h": 6, "w": 12, "x": 0, "y": 16 },
-      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
-      "targets": [ { "refId": "A", "expr": "sum(buildkit_builds_total)", "legendFormat": "总数" } ]
+      "fieldConfig": { "defaults": { "unit": "none", "mappings": [ { "type": "value", "options": { "match": "-1", "result": { "text": "尚无构建", "color": "text", "index": 0 } } } ] }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum(buildkit_builds_total) or vector(-1)", "legendFormat": "总数" } ]
     },
     {
       "id": 6, "type": "stat", "title": "采集端点（buildkitd）",
