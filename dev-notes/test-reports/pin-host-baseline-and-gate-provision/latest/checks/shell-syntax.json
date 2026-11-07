@@ -1,0 +1,7 @@
+{
+  "name": "shell-syntax",
+  "rc": 0,
+  "code_fingerprint": "ec421252262519c0ea3a5ab79163d203a4428755ac8c9f895b3648289e91a61f",
+  "timestamp": "2026-11-07T11:12:00+08:00",
+  "cmd": "bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh"
+}
