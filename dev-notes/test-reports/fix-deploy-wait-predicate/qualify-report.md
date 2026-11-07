@@ -34,7 +34,7 @@
 | 8. 构建/部署 | 执行 | build 幂等成功（零工作负载零镜像产出）；up 幂等确保 ns `andops-feature-fix-deploy-wait-predicate`；warm 记不适用（入口未暴露该抓手） |
 | 9. 系统内 / 端到端 | 执行 | systest 豁免（计划表态 not_needed，理由非空：载体面不触 deploy/ 域）；e2e pass——全动词演练（build→up→check→smoke→recycle×2）+ entry-contract 宿主侧契约校验 rc=0；契约套件真机单独留痕 `pass=49 fail=0 skip=0`（真机段 (1)(2)(3)(5r)(6) 13 断言全执行，对比本机离线 36/0/5） |
 | 10. 证据 | 执行 | 落点（目标机产生、已取回本地）：`latest/unit/andops`（266/266/0/0/0）、`latest/unit/cli`（98 pass/2 SKIP/0，SKIP=执行条件缺失）、`latest/e2e/`（status=pass）、`latest/checks/shell-syntax.json`（rc=0）+ `runs/` 三轮（unit/e2e/checks，目录指纹段 212bb15 与代码指纹一致）；e2e 内嵌契约执行证据形态 = rc 裁决（deploy.sh:701 输出丢弃仅 rc 判定），真机明文计数由单独留痕补足 |
-| 11. 提交并推送 | <待执行> | <待填> |
+| 11. 提交并推送 | 执行 | 验证产物提交 2ea5bcf（18 files：双报告 + latest/ + runs/ 三轮）已推 origin（9e95e46..2ea5bcf）；本行留痕随收尾提交追加（报告自指） |
 
 ## 偏差记账
 
