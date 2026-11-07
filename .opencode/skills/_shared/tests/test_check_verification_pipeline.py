@@ -62,7 +62,7 @@ def test_norm_refs_resolve_and_declared():
 def test_pair_anchor_refs_compound_line_boundary():
     # 复合行（两次发难的触发形态，design D1）：norm 引用锚照常认领，非 norms 路径后的锚不再被误绑
     line = (
-        "判据见 `./norms/AGENTS-docs.md` §1.8「迭代三方案齐备与对齐」：机械面由 "
+        "判据见 `./norms/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」：机械面由 "
         "`../_shared/worktree_merge_check.py` 判定；报告落点见 `references/verify-standards.md` §八。"
     )
     assert c.pair_anchor_refs(line) == [

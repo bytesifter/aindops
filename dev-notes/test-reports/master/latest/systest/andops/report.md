@@ -1,9 +1,9 @@
 # systest 层测试报告 —— andops
 
 - status: **pass**
-- code_fingerprint: `85f6419f16a84cce0f8a37fc1e2c62a10638ee42e742f5078e450cb31021adda`
+- code_fingerprint: `a947b1d17fbe0d939f7658cd1de07221755f7ec85427511334b4458c97e9992b`
 - carrier: shared-runner
-- 时间: 2026-11-07T19:45:40+08:00
+- 时间: 2026-11-08T01:14:08+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|

@@ -85,7 +85,7 @@
 
 - 目录是**默认值不是强制**：存量项目无需搬迁，仅新增测试遵循本节（测试证据的寻址只依赖代码树指纹，与目录形态无关）
 - 测试代码直接写入上述落点，**不经过临时目录**
-- 测试**证据**另落迭代层 `dev-notes/test-reports/<执行单元>/`（见 §3.2），不写进测试目录
+- 测试**证据**按执行单元分两类落迭代层（见 §3.2）：迭代证据落 `dev-notes/<YYYY.MM>-<迭代>/test-reports/`，非迭代执行单元（`master`、入口契约测试分支）证据落根 `dev-notes/test-reports/<执行单元>/`；不写进测试目录
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
 ## 三、测试计划与测试证据
@@ -97,19 +97,19 @@
 测试计划是测试方案的文档载体，属于测试主题的文档类型。
 
 - **文档类型遵循 IEEE 829（测试文档标准）与 ISO/IEC 29119（测试标准）**：引用权威源（https://standards.ieee.org/standard/829-2008.html · https://www.iso.org/standard/79428.html），不复述官方章节
-- **落点**：`dev-notes/test-plans/<change>/`——README.md（总览 + 决策摘要）+ 按需拆篇（复杂方案单一主题一篇）；**按 change 分目录**，`<change>` = change 名（与 `openspec/changes/<change>/` 同名），准出与合并门禁按该名读取
+- **落点**：`dev-notes/<YYYY.MM>-<迭代>/test-plan.md`——迭代目录内的固定文件名，结构以 `./skills/_shared/templates/dev-notes/test-plan.md` 为**唯一权威**（含 `test-stances` 机器读表态段）；**按迭代分目录**（迭代 = worktree = 分支 = feature，见 `./norms/AGENTS-docs.md` §1.8），准出与合并门禁按分支解析出的迭代目录读取
 - **团队增量**（规范价值，写全）：
   - 分层映射：按 §1.2 三层**逐层**表态（层粒度；单位维度的义务由声明面 `test_units` 承载，无需逐单位表态，见 §1.1）：[必须] 以 §1.3 机器读表态段（` ```test-stances `）声明 `needed` / `not_needed`；声明 `not_needed` 的 [必须] 写理由；散文承载范围细节与决策依据，激活立场以表态段为准
   - **通过标准先于实现**：测试计划在技术方案阶段与实现方案互锁，验证标准先于实现（对齐愿景「方案互锁」）
   - 覆盖取舍：按「验证成本 x 风险」决定各层范围
   - **无计划即阻断**：准出与合并门禁只认计划表态——无计划 = 未表态 = 未豁免（§1.3 同向从严），[禁止] 以「本 change 不测」为由跳过计划；文档 / 规范型 change 的计划只需表态段三层 `not_needed`（各带非空理由），不要求测试设计正文
-- [禁止] 跨 change 混放：一个 change 的计划只描述该 change 的验证范围（准出与合并门禁按 change 名读取）
+- [禁止] 跨迭代混放：一个迭代的计划只描述该迭代的验证范围（准出与合并门禁按迭代目录读取）
 
 ### 3.2 测试证据（Test Evidence）
 
 测试证据是测试执行的**成果物**：它记录事实、作为准出与合并门禁的输入、并留作审计证据；不进 openspec（openspec 是变更过程产物），落迭代层。
 
-- **落点**：`dev-notes/test-reports/<执行单元>/`，按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，默认由入口按分支名派生，不参与任何判定）：
+- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/<YYYY.MM>-<迭代>/test-reports/`；非迭代执行单元（`master`、入口契约测试分支）证据落根 `dev-notes/test-reports/<执行单元>/`。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，默认由入口按分支名派生，不参与任何判定）：
 
   ```
   <执行单元>/latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
@@ -118,7 +118,7 @@
   <执行单元>/runs/<时间戳>-<指纹前 7 位>/...    每次执行的留档
   ```
 
-- **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在 `dev-notes/test-reports/*/latest/**` 内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效），[禁止] 以目录名与 change 名 / 分支名是否相符来判定证据有效性
+- **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/` 与根 `dev-notes/test-reports/` 的并集**（`*/latest/**`）内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性
 
 - **每份证据两面**：[必须] 同时产出 `summary.json`（机器读，判定唯一输入）与由它渲染的 `report.md`（人读）
 - **`summary.json` 必含字段**：`layer` / `unit` / `status` / `code_fingerprint` / `counts`（`unit` = 被测单位；端到端记 `null`）；unit / systest 证据 [必须] 另含 `carrier`（执行载体，取声明面 `test_units` 的 `carrier`，见 `./norms/AGENTS-deploy.md` §10.1；端到端 / 退化单位无声明则 [必须] **省略字段**，[禁止] 写 `null`——本字段口径以本条为唯一权威，实现面注释与模板措辞从属）；`status` 非 `pass` 时 [必须] 含 `reason`
@@ -127,7 +127,7 @@
 - **计数口径**：计数单元 = 被测框架的**原子用例**；无法产出原子计数的套件级执行（如 shell 套件整包执行）按套件计 1 例，且 [必须] 在 `report.md` 标注计数口径
 - **跳过**：[必须] 写理由（真实外部依赖可跳过）；空理由记 `invalid_skips`，该证据判 `fail`
 - **零用例或全部跳过** [必须] 判 `not_executed`（[禁止] 判 `pass`）
-- **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除面仅限证据目录自身与治理报告目录等非被测产物——证据 / 收口报告自身入库不使证据失效，治理报告记录指纹本身、留在树内会使证据自指过期；被测与一致性对象如 `skills/` / `docs/` / `norms/` 保持计入）；迭代三方案（requirements / proposals / test-plans，判据见 `./norms/AGENTS-docs.md` §1.8）[必须] 保持计入：三方案是被验证对象的一部分，证据指纹必须覆盖含计划的树（faf43de 教训：被验证对象已变而证据照旧即诚实性损失）；被测代码改任一字即失效，证据须重跑。取证后至收口前材料冻结是**契约预期**：期间 [推荐] 冻结全树改动，任何改动（含三方案）都使已取证据指纹过期，[必须] 重跑取证后再收口
+- **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除面仅限证据目录自身与治理报告目录等非被测产物，按**路径段**匹配——`test-reports` / `governance` 作为任一路径段出现即排除——证据 / 收口报告自身入库不使证据失效，治理报告记录指纹本身、留在树内会使证据自指过期；被测与一致性对象如 `skills/` / `docs/` / `norms/` 保持计入）；迭代三件套（`requirements.md` / `design.md` / `test-plan.md`，判据见 `./norms/AGENTS-docs.md` §1.8）[必须] 保持计入：三件套是被验证对象的一部分，证据指纹必须覆盖含计划的树（faf43de 教训：被验证对象已变而证据照旧即诚实性损失）；被测代码改任一字即失效，证据须重跑。取证后至收口前材料冻结是**契约预期**：期间 [推荐] 冻结全树改动，任何改动（含三件套）都使已取证据指纹过期，[必须] 重跑取证后再收口
 - **未执行** [禁止] 以「文件缺省」表达；[必须] 产出 `not_executed` 证据并写明原因
 - **用例数变化** [推荐] 在 `report.md` 中列出（相对上一轮），供人判断覆盖是否被稀释
 - **接口清单核对**（系统内测试）：项目 [推荐] 在声明面声明被测单位接口清单；已声明的，收集方 [必须] 核对「触达 ⊇ 全集」，缺口判 `fail`（fail-closed，与 `./norms/AGENTS-deploy.md` §三镜像清单核对同构），[禁止] 记入 `invalid_skips`（该字段仅承载无理由跳过）；`report.md` [必须] 含核对段（清单数 / 触达数 / 缺口）；未声明的记不适用，不豁免其余义务
@@ -185,7 +185,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 **声明面**：项目在 `deploy/project.yaml` 的 `static_checks` 声明（schema 见 `./norms/AGENTS-deploy.md` §10.1），每项 `name` + `cmd` + `unit`。`cmd` 由项目自选，本规范只给推荐工具与命令（见 `./norms/AGENTS-code.md` §三）；[禁止]在本规范固定具体工具。
 
-**产物形态**：`dev-notes/test-reports/<feature>/latest/checks/<name>.json`，字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
+**产物形态**：`dev-notes/<YYYY.MM>-<迭代>/test-reports/latest/checks/<name>.json`（迭代）或 `dev-notes/test-reports/<执行单元>/latest/checks/<name>.json`（非迭代执行单元），字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
 
 **未声明的语义**：`static_checks` 键**缺失** = 未表态，只记一条备注、**不阻断**（声明驱动而非缺失驱动，与 §1.1 的 `test_units` 退化同构）；`static_checks: []` = 显式声明「本项目无静态检查」，放行。一旦声明，证据缺失与 `rc ≠ 0` 均**阻断**合并。
 

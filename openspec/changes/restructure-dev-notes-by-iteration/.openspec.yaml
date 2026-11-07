@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: 迭代层（dev-notes）从 change 键改为迭代键——一次迭代（worktree/分支）一个目录，目录名带受理批次，目录内含完整三件套与测试证据；门禁输入键同步从 change 改为迭代，三件套结构以模板为唯一权威并进入机械判据
+skip_specs: true

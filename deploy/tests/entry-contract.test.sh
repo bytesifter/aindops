@@ -7,13 +7,22 @@
 #                  a 幂等重入 rc=0（已不存在）/ b 正常回收 rc=0（已回收）/
 #                  c 仍被引用 rc=0（附引用方）/ d 删除失败 rc=1 / e 快照全停 rc=2（零删除），
 #                  + --json 机器读面可解析与四态 / 聚合退出码断言；
+#             (7)  job_run 等待谓词契约三场景 —— 同假 kubectl 桩，离线确定性（判据
+#                  norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：a 失败早返回（首查即
+#                  Failed 含 reason：输出 Job 名 + reason=、调用序列轮询 GET 而非长 timeout
+#                  wait、logs 转储被调用）/ b 首查空 conditions 次查 Complete（空 conditions
+#                  继续等待；新旧实现皆绿的回归守卫）/ c 恒进行态 + ANDOPS_JOB_WAIT_BUDGET
+#                  短预算注入（预算到点走超时兜底出口，超时仍为最后出口）；
 #             (5r) recycle 真集群幂等重入（仅目标机，桩外部效度补足）；
 #             (1)  build   空清单幂等成功、零镜像产出；
 #             (2)  up      仅幂等建 ns、无工作负载；
 #             (3)  check   就绪读面 JSON 契约（overall / fail 必带 reason）；
-#             (6)  e2e     全动词演练产出整项目一份证据（latest/e2e/，无 app 段）。
+#             (6)  e2e     全动词演练产出整项目一份证据（latest/e2e/，无 app 段）；
+#                          无迭代目录时证据回落根 dev-notes/test-reports/<执行单元>/，
+#                          已建迭代目录时证据落 dev-notes/<YYYY.MM>-<feat_dir>/test-reports/；
+#             (6n) 迭代目录页脚守卫（离线）：同名目录页脚与当前分支不符 -> 非零退出（fail-closed）。
 #             （原 (4) unit 自举场景已删除：自举语义由真实 unit 层每轮覆盖——验证管线偏序 unit 先于 build/up。）
-#             [必须] 五场景矩阵任意环境可跑且绿（桩离线）；(1)(2)(3)(5r)(6) 依赖目标机
+#             [必须] 五场景矩阵与 (7) 等待谓词组任意环境可跑且绿（桩离线）；(1)(2)(3)(5r)(6) 依赖目标机
 #             （kubectl + 本地 registry 可达）——无 kubectl 环境显式 SKIP（执行条件缺失，
 #             非契约失败，不计 fail）。
 # @type:      test
@@ -33,10 +42,15 @@ PY="$(command -v python3 || command -v python)"
 jqf() { "${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));print(d.get('$2',''))" "$1" 2>/dev/null; }
 
 WORK="$(mktemp -d)"
+ITER_DIR=""      # (6i) 临时迭代目录（cleanup 兜底，防中断留垃圾）
+GUARD_DIR=""     # (6n) 页脚守卫负例目录（同上）
 cleanup() {
     bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1
+    bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH:-}" >/dev/null 2>&1
     # 自身证据沙箱（branch=contract-<ts> 一次性唯一值）：契约证据不落真实分支证据面；case 守卫防误删 DEPLOY_TEST_BRANCH 覆盖场景
     case "${BRANCH}" in contract-*) rm -rf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}" ;; esac
+    [ -n "${ITER_DIR}" ] && rm -rf "${ITER_DIR}"
+    [ -n "${GUARD_DIR}" ] && rm -rf "${GUARD_DIR}"
     rm -rf "${WORK}" 2>/dev/null
 }
 trap cleanup EXIT
@@ -73,6 +87,19 @@ case "$1:$2" in
         exit 0 ;;
     get:pods)
         [ -n "${RC_CAND_IMAGE}" ] && printf '%s\n' "${RC_CAND_IMAGE}"
+        exit 0 ;;
+    get:job)
+        # (7) 等待谓词轮询面：kubectl get job -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}'
+        # 桩形态出处：batch/v1 Job status.conditions 元素字段 type（终态 Complete / Failed）+ reason
+        # （可缺省，缺省输出空串即「Complete=」行）；range 空数组 → 空输出（Job 刚 apply 后
+        # conditions 未填充的真实边界，场景 b 守卫点）。
+        case "${RC_JOB_COND_MODE:-}" in
+            failed) printf 'Failed=%s\n' "${RC_JOB_REASON:-BackoffLimitExceeded}" ;;
+            complete-after-empty)   # 首查空 conditions，次查起 Complete（RC_JOB_SEQ 计数文件驱动）
+                n="$(cat "${RC_JOB_SEQ}" 2>/dev/null || printf '0')"; n=$((n+1)); printf '%s' "${n}" >"${RC_JOB_SEQ}"
+                [ "${n}" -ge 2 ] && printf 'Complete=\n' ;;
+            inprogress) : ;;   # 恒进行态：conditions 恒空（无终态可判）
+        esac
         exit 0 ;;
     get:deploy,sts,ds,rs,job|get:cronjob|get:pod)
         [ "${RC_SNAP_FAIL}" = "1" ] && exit 1
@@ -225,8 +252,70 @@ t "(5-i) 候选死引用 rc=0（已不存在态）" "0" "${rc}"
 t "(5-i) 报告含「已不存在」（absent 逐项行）" "1" "$(grep -q 'registry 无此 manifest' "${OUT}" && echo 1 || echo 0)"
 t "(5-i) 零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
 
+# ================================================================
+# (7) job_run 等待谓词契约三场景（离线；判据 norms/AGENTS-deploy.md §3.3 等待语义早失败义务）
+# ================================================================
+# 驱动方式：test --layer unit --app cli 全链进 job_run（假 kubectl 桩接管 ns / apply / 终态读 /
+# logs 面，ANDOPS_HOME 沙箱化 JOB_OUT）。断言经 stderr 标记与 kubectl 调用留痕代理判定——桩即时
+# 应答、无真实时长可测，job_run 内部 rc 不可直接观测，代理面映射见该分支迭代 `test-plan.md`
+# 的场景矩阵。BRANCH=contract-<ts> 一次性分支：证据落根
+# dev-notes/test-reports/${BRANCH}/（无迭代目录；EXIT trap 沙箱回收），不污真实分支证据面。
+# 红/绿判别（TDD）：现行实现「只等 complete」在桩面 wait 即返 rc0 → 场景 a / c 红（无 reason=
+# 输出、调用序列含 wait 而无轮询 get）；轮询谓词实现 → 三场景全绿；场景 b 新旧皆绿。
+ERR="${WORK}/err"
+RC_JOB_SEQ="${WORK}/job.poll.seq"; export RC_JOB_SEQ
+reset_wait_scenario() { # (7) 组场景复位：ns 在位（走 ns_ensure 免建路径）+ 终态条件脚本档位复位
+    reset_scenario
+    : >"${RC_JOB_SEQ}"
+    RC_JOB_COND_MODE="" RC_JOB_REASON=""
+    export RC_JOB_COND_MODE RC_JOB_REASON
+}
+run_test_unit() { # $@ = 附加 env 赋值（预算缝经 ANDOPS_JOB_WAIT_BUDGET 注入短预算）；stdout→$OUT、stderr→$ERR
+    # [注意] 附加赋值必须经 env 中转：bash 不把 "$@" 的展开结果识别为赋值前缀（展开词按命令名处理）
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+        bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" >"${OUT}" 2>"${ERR}"
+}
+
+# ---- (7-a) 失败早返回：首查即 Failed（backoffLimit:0 失败数秒可判，§3.3 禁止超时作唯一失败出口）----
+reset_wait_scenario; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"
+rc=0; run_test_unit || rc=$?
+t "(7-a) 失败提前终止输出含 Job 名与首要原因" "1" "$(grep -qE 'Job andops-unit-cli-[0-9]+ Failed \(reason=BackoffLimitExceeded\)' "${ERR}" && echo 1 || echo 0)"
+t "(7-a) 判定走轮询 GET（调用序列含 get job）" "1" "$(grep -q '^get job ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+t "(7-a) 非长 timeout wait 出口（调用序列不含 wait）" "1" "$(grep -q '^wait ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(7-a) 失败诊断 logs 转储被调用" "1" "$(grep -q '^logs ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+
+# ---- (7-b) 首查空 conditions 次查 Complete：空 conditions 必须继续等待（新旧实现皆绿的回归守卫）----
+reset_wait_scenario; RC_JOB_COND_MODE="complete-after-empty"
+rc=0; run_test_unit || rc=$?
+t "(7-b) 等待段已进入（等待日志在 stderr）" "1" "$(grep -q '等待 Job andops-unit-cli-' "${ERR}" && echo 1 || echo 0)"
+t "(7-b) 空 conditions 未误判失败（无 reason= 输出）" "1" "$(grep -q 'reason=' "${ERR}" && echo 0 || echo 1)"
+t "(7-b) 空 conditions 未误判超时（无超时出口输出）" "1" "$(grep -q '等待超时' "${ERR}" && echo 0 || echo 1)"
+t "(7-b) 成功路径零诊断转储（logs 未被调用）" "1" "$(grep -q '^logs ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+
+# ---- (7-c) 恒进行态 + 短预算注入：预算到点走超时兜底出口（超时仅兜底，不再充当失败主出口）----
+reset_wait_scenario; RC_JOB_COND_MODE="inprogress"
+rc=0; run_test_unit ANDOPS_JOB_WAIT_BUDGET=2 || rc=$?
+t "(7-c) 预算到点超时退出（stderr 含超时提示）" "1" "$(grep -q '等待超时' "${ERR}" && echo 1 || echo 0)"
+t "(7-c) 超时前经轮询 GET 判定（调用序列含 get job）" "1" "$(grep -q '^get job ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+t "(7-c) 非长 timeout wait 出口（调用序列不含 wait）" "1" "$(grep -q '^wait ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(7-c) 超时出口保留诊断转储（logs 被调用）" "1" "$(grep -q '^logs ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
-unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK
+unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
+    RC_JOB_COND_MODE RC_JOB_REASON RC_JOB_SEQ
+
+# ================================================================
+# (6n) 迭代目录页脚守卫（离线，无需集群）：同名迭代目录页脚与当前分支不符
+#      -> 入口非零退出且输出两侧分支名（AGENTS-docs.md §1.8：fail-closed，不静默复用）
+# ================================================================
+GUARD_BRANCH="contract-guard-$(date +%s)"
+GUARD_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${GUARD_BRANCH}"
+mkdir -p "${GUARD_DIR}"
+printf '# 迭代：页脚守卫负例\n\n**分支**：contract-other-branch\n**批次**：%s\n' "$(date +%Y.%m)" >"${GUARD_DIR}/README.md"
+rc=0; bash "${ENTRY}" test --layer unit --env test --branch "${GUARD_BRANCH}" >"${OUT}" 2>&1 || rc=$?
+t "(6n) 页脚不符 rc≠0（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(6n) 输出含两侧分支名" "1" "$(grep -q "${GUARD_BRANCH}" "${OUT}" && grep -q 'contract-other-branch' "${OUT}" && echo 1 || echo 0)"
+rm -rf "${GUARD_DIR}"; GUARD_DIR=""
 
 # ================================================================
 # (1)(2)(3)(5r)(6) 目标机全动词链（kubectl 缺失 → 显式 SKIP，不计 fail）
@@ -270,7 +359,20 @@ if command -v kubectl >/dev/null 2>&1; then
     FEATDIR="$(printf '%s' "${BRANCH}" | sed 's#^feature/##; s#/#-#g')"
     rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
     t "(6) e2e rc=0" "0" "${rc}"
-    t "(6) e2e 证据存在（latest/e2e/ 无 app 段，§3.2 契约）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+    # 无迭代目录（contract-* 分支无批次）：证据回落根 dev-notes/test-reports/<执行单元>/（AGENTS-test.md §3.2）
+    t "(6) e2e 无迭代目录时证据落根路径（latest/e2e/ 无 app 段）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+
+    # ---- (6i) 已建迭代目录：证据落迭代内 test-reports/（AGENTS-docs.md §1.8 迭代键）----
+    ITER_BRANCH="contract-iter-$(date +%s)"
+    ITER_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${ITER_BRANCH}"
+    mkdir -p "${ITER_DIR}"
+    printf '# 迭代：契约演练\n\n**分支**：%s\n**批次**：%s\n' "${ITER_BRANCH}" "$(date +%Y.%m)" >"${ITER_DIR}/README.md"
+    rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${ITER_BRANCH}" >/dev/null 2>&1 || rc=$?
+    t "(6i) 已建迭代目录 e2e rc=0" "0" "${rc}"
+    t "(6i) 证据落迭代内 test-reports/latest/e2e/" "1" "$([ -f "${ITER_DIR}/test-reports/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+    t "(6i) 根路径不落证据（不双写）" "1" "$([ -e "${REPO_ROOT}/dev-notes/test-reports/${ITER_BRANCH}" ] && echo 0 || echo 1)"
+    bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH}" >/dev/null 2>&1
+    rm -rf "${ITER_DIR}"; ITER_DIR=""
 
 else
     echo "无集群环境（缺 kubectl）：(1)(2)(3)(5r)(6) 目标机全动词链 SKIP（五场景矩阵已离线覆盖）"
@@ -279,6 +381,7 @@ else
     sk "(3) check 就绪读面 JSON（需集群）"
     sk "(5r) recycle 真集群幂等重入（需集群）"
     sk "(6) e2e 全动词演练（需集群）"
+    sk "(6i) 已建迭代目录证据落迭代内（需集群）"
 fi
 
 echo

@@ -258,6 +258,66 @@ feat_dir() { # $1=分支 → 证据目录名（纯组织标签，不参与判定
     printf '%s' "$1" | sed 's#^feature/##; s#/#-#g'
 }
 
+iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 空 + stderr 原因；同名目录页脚不符 -> 返回 1（fail-closed）
+    # 迭代目录 = dev-notes/<YYYY.MM>-<feat_dir>/（AGENTS-docs.md §1.8）。批次只能从既有目录名读取，
+    # [禁止] 入口用 date +%Y.%m 自行发明批次（会与受理月漂移）；身份权威 = 迭代 README.md 页脚
+    # **分支** 全 ref（目录名只是投影，feat_dir 有损）。解析失败：缺失 / 歧义 -> 回落根路径并报缺；
+    # 同名目录页脚不符（含页脚缺失）-> 非零退出，[禁止] 静默复用（否则证据写进别人的迭代目录）。
+    local b="${1:-}" feat d name footer match="" cand="" amb="" amb_name=""
+    if [ -z "${b}" ]; then
+        printf '迭代目录未命中：分支为空（证据回落根路径）\n' >&2
+        return 0
+    fi
+    feat="$(feat_dir "${b}")"
+    for d in "${REPO_ROOT}"/dev-notes/*-"${feat}"; do
+        [ -d "${d}" ] || continue
+        name="$(basename "${d}")"
+        case "${name}" in
+            20[0-9][0-9].[0-9][0-9]-*) : ;;
+            *) continue ;;
+        esac
+        # 页脚取值：全角 / 半角冒号各写一条表达式（[禁止] 把多字节字符放进 sed 方括号字符类——
+        # Git Bash 的 sed 会按字节集解释，把「：」拆成 0xEF 与 0xBC 0x9A 两段，取值只剩残字节）；
+        # tr -d '\r' 兜 CRLF 转写的尾字节。
+        footer="$(sed -n -e 's/^\*\*分支\*\*：//p' -e 's/^\*\*分支\*\*://p' "${d}/README.md" 2>/dev/null | tr -d '\r' | head -1)"
+        if [ "${footer}" = "${b}" ]; then
+            if [ -n "${match}" ]; then
+                amb="${amb}${d} "
+            else
+                match="${d}"
+            fi
+        else
+            cand="${cand}  ${d}（页脚：${footer:-缺失}）\n"
+        fi
+    done
+    if [ -n "${match}" ] && [ -z "${amb}" ]; then
+        printf '%s\n' "${match}"
+        return 0
+    fi
+    if [ -n "${amb}" ]; then
+        printf '迭代目录歧义（多个目录页脚均声明分支 %s）：%s / %s——证据回落根路径\n' \
+            "${b}" "${match}" "${amb}" >&2
+        return 0
+    fi
+    if [ -n "${cand}" ]; then
+        printf '迭代目录页脚与当前分支（%s）不符：\n%s——[禁止] 静默复用同名迭代目录\n' \
+            "${b}" "$(printf '%b' "${cand}")" >&2
+        return 1
+    fi
+    printf '缺迭代目录：未找到 dev-notes/<YYYY.MM>-%s/（证据回落根路径；入口不发明批次）\n' "${feat}" >&2
+    return 0
+}
+
+evidence_root() { # $1=分支 → stdout=证据根（迭代内 test-reports / 根 test-reports/<feat_dir>）；页脚不符 -> 返回 1
+    local b="$1" it
+    it="$(iter_dir "${b}")" || return 1
+    if [ -n "${it}" ]; then
+        printf '%s/test-reports\n' "${it}"
+    else
+        printf '%s/dev-notes/test-reports/%s\n' "${REPO_ROOT}" "$(feat_dir "${b}")"
+    fi
+}
+
 fingerprint() { # 被测代码树指纹（§3.2：单一权威 = _shared/worktree_merge_check.code_fingerprint，含证据目录与治理报告排除；[禁止] 在入口另行实现算法——漂移会致证据永不对上门禁寻址）
     local py
     py="$(command -v python3 || command -v python)" || return 1
@@ -269,9 +329,9 @@ evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs�
     local counts_json="${6:-}" extra_dir="${7:-}" unit="${8:-}" carrier="${9:-}"
     local latest
     if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，latest/e2e/ 无被测单位段（与 G3 门禁解析口径一致）
-        latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/e2e"
+        latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/latest/e2e"
     else
-        latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${unit}"
+        latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/latest/${layer}/${unit}"
     fi
     local fp ts
     fp="$(fingerprint)"; ts="$(date -Is)"
@@ -333,7 +393,7 @@ evidence_emit_check() { # $1=name $2=unit $3=cmd $4=/out 目录 $5=runs 子目�
     # 新鲜度用与层证据同一 code_fingerprint（改代码即失效）。容器侧 rc 缺失 -> 127（Job 未跑完命令）。
     local name="$1" unit="$2" cmd="$3" outdir="$4" rundir="$5"
     local latest fp ts rc
-    latest="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/checks"
+    latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/latest/checks"
     fp="$(fingerprint)"; ts="$(date -Is)"
     rc="$(sed -n 's/^check rc=//p' "${outdir}/checks/${name}.rc" 2>/dev/null | head -1)"
     [ -n "${rc}" ] || rc=127
@@ -510,6 +570,38 @@ job_script_for() { # $1=层 $2=app → 容器脚本
     else printf '%s' "${UNIT_PY_SCRIPT}"; fi
 }
 
+# 等待预算（秒）：默认对齐 Job 自身 activeDeadlineSeconds=3600；ANDOPS_ 前缀变量为测试缝、
+# 仅测试注入（契约测试 (7-c) 以短预算验证超时兜底出口），不入 deploy/README.md 契约面。
+JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
+
+job_wait_terminal() { # $1=job名 $2=ns → 0=Complete；1=Failed（提前失败）或预算到点（超时兜底）
+    # 等待谓词（norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：判定权威 = 被等 Job 的真实
+    # 终态条件（status.conditions），Complete ∨ Failed 任一出现即终止等待。kubectl wait 多条件
+    # --for 为 AND 语义（kubernetes#136855，2026-03 合入），「complete ∨ failed」无原生 OR 表达，
+    # bash 轮询为上游认可解法（kubectl#1629）。GET 失败或 conditions 未填充（Job 刚 apply 的
+    # 真实边界）一律继续等待，线索缺失不改变判定与超时兜底（§3.3）；Suspended 等非终态同此。
+    # 失败提前返回时指明失败对象（Job 名）与首要原因（condition reason，缺失输出 unknown）；
+    # 超时兜底仅最后出口，不再充当失败主出口。
+    local job="$1" ns="$2" deadline conds line reason="" interval=3
+    deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
+    while [ "$(date +%s)" -lt "${deadline}" ]; do
+        conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || conds=""
+        while IFS= read -r line; do
+            [ -n "${line}" ] || continue
+            case "${line}" in
+                Complete=*) return 0 ;;
+                Failed=*)
+                    reason="${line#Failed=}"
+                    log "Job ${job} Failed (reason=${reason:-unknown})"
+                    return 1 ;;
+            esac
+        done <<< "${conds}"
+        sleep "${interval}"
+    done
+    log "Job ${job} 等待超时（预算 ${JOB_WAIT_BUDGET}s 内未达任一终态，超时兜底出口）"
+    return 1
+}
+
 job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 完成后经全局 JOB_OUT 暴露一次性域路径
     local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns ssh_dir
     ns="$(ns_derive "${BRANCH}")"
@@ -552,11 +644,10 @@ $(printf '%s' "${envs}" | sed 's/^/        /')
       - name: ssh
         hostPath: {path: ${ssh_dir}, type: Directory}
 EOF
-    log "等待 Job ${job} 完成（长动作，脉搏经集群事件）…"
-    if kubectl wait --for=condition=complete -n "${ns}" "job/${job}" --timeout=3600s >/dev/null 2>&1; then
+    log "等待 Job ${job} 终态（轮询 conditions，任一终态即返回）…"
+    if job_wait_terminal "${job}" "${ns}"; then
         return 0
     fi
-    kubectl wait --for=condition=failed -n "${ns}" "job/${job}" --timeout=120s >/dev/null 2>&1 || true
     kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
     return 1
 }
@@ -574,6 +665,13 @@ verb_test() {
     done
     [ -n "${layer}" ] || die "test：缺 --layer"
     [ -n "${BRANCH}" ] || die "test：缺 --branch"
+    # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
+    # 未命中（缺迭代目录）-> 回落根 test-reports/<feat_dir>/ 并报缺（证据不丢）；
+    # 同名目录页脚与当前分支不符 -> die（fail-closed，不静默复用）。
+    local EV_ROOT
+    if ! EV_ROOT="$(evidence_root "${BRANCH}")"; then
+        die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"
+    fi
     local rc=0 junit out reason="" status
     local rrc="" tjs=0 bad=0 errs=0 skip=0
     local suites_total="" suites_bad=0 counts_json=""
@@ -591,7 +689,7 @@ verb_test() {
                 fi
                 spec_manifest="${filtered}"
             fi
-            run_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
+            run_root="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
             while read -r spec_app spec_carrier; do
                 [ -n "${spec_app}" ] || continue
                 case "${spec_carrier}" in
@@ -651,7 +749,7 @@ SREOF
                 fi
                 evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}" "${spec_app}" "${spec_carrier}"
                 rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
-                log "test ${layer}/${spec_app}：status=${status}，证据已落 dev-notes/test-reports/$(feat_dir "${BRANCH}")/latest/${layer}/${spec_app}"
+                log "test ${layer}/${spec_app}：status=${status}，证据已落 ${EV_ROOT}/latest/${layer}/${spec_app}"
                 if [ "${status}" = "fail" ]; then any_fail=1; fi
             done <<< "${spec_manifest}"
             [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一应用 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
@@ -671,7 +769,7 @@ SREOF
             fi
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
             evidence_emit "e2e" "${status}" "${reason}" "" \
-                "${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
+                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
             [ "${status}" = "pass" ] || rc=1
             ;;
         static)
@@ -684,7 +782,7 @@ SREOF
                 log "test static：未声明静态检查（static_checks 缺省或为空），无事可做"
                 return 0
             fi
-            check_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
+            check_root="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
             while IFS="$(printf '\t')" read -r c_name c_unit c_cmd; do
                 [ -n "${c_name}" ] || continue
                 if [ -n "${app}" ] && [ "${c_unit}" != "${app}" ]; then continue; fi

@@ -27,6 +27,8 @@
 | 1 | andops（本仓） | `deploy/deploy.sh` 的 `job_run` 等待谓词跟进：等待测试 Job 改为「complete ∨ failed 任一终态即返回」；现行「只等 complete、烧满 3600s」在 §3.3 生效后即违例（失败事实数秒可判而动词以超时为唯一失败出口）；契约测试断言随实现同步 | 是 |
 | 2 | 目标项目仓 | `deploy-access-chain` / `deploy-orchestration` 等 spec 的早失败义务正文降级为引用 §3.3（义务正文单一权威化），仅留项目特有面（等待点清单、探针绑定）；项目入口实现按 §3.3 对齐 | 是 |
 
+> 划账注记（2026-11-07，只追加不改写）：row 1 已由本仓 openspec change `fix-deploy-wait-predicate` 承接——`deploy/deploy.sh` `job_run` 等待谓词改轮询真实终态（`Complete` ∨ `Failed` 任一即返回；失败输出 Job 名与 reason、保留 `kubectl logs` 转储、预算默认 3600s 与 `activeDeadlineSeconds` 对齐，`norms/AGENTS-deploy.md` §3.3 早失败义务落地），契约测试断言随实现同步（`deploy/tests/entry-contract.test.sh` (7) 等待谓词契约组，离线三场景红→绿），实现提交 `f6504fd`；row 1 最终划账确认随准出 / 收口流程（and-feature-qualify → and-feature-admit）。
+
 ## 四、引用关系
 
 - 技术方案：`dev-notes/proposals/add-deploy-wait-semantics/README.md`（决策摘要，沉淀 change design D1-D6）；测试计划：`dev-notes/test-plans/add-deploy-wait-semantics/README.md`（层表态与场景矩阵）。

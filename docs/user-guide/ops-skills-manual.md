@@ -62,14 +62,14 @@
 1. 入口：当前会话在**非 master** worktree，且有代码修改。
 2. **前置门禁**：当前 worktree 携带的 changes（命名匹配 ∪ diff 派生 ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取）判**三态**（`_shared/worktree_merge_check.py --completeness-only`）——`complete` 放行；`incomplete` **列出未完成任务 + 交人判**（apply 没做完=停 / archive 阶段=放行）；`undecidable`（空集，或任务数不可信）**交人判、不得空集放行**；判定与理由留痕。
 3. 闭环：固化（游离态先落分支；仅当有改动才 commit）→ merge master → 冲突（机械自动 / 语义停）→ **change↔代码一致性核对** → **推送分支** → 检出+部署（**三态**）→ 测试（**三态**）→ 报告 → **再次推送**。
-4. **一致性核对（三态）**：入参 = 前置门禁**口径**的 change 列表（**本步重取**；宿主逐个喂入，不交互选择）；**仅带 `<file>:<lines>` 证据的 CRITICAL 停下**（停下 = 停 + 报告 + 不推分支 + 交人消解），其余 finding 记账继续；无关联 change → 记「不适用」继续。报告落 `dev-notes/test-reports/<feature>/consistency-report.md`，**不作为 `and-feature-admit` 合并门禁输入**。档位：`delivery` 按上判、`smoke` 照跑不停。
+4. **一致性核对（三态）**：入参 = 前置门禁**口径**的 change 列表（**本步重取**；宿主逐个喂入，不交互选择）；**仅带 `<file>:<lines>` 证据的 CRITICAL 停下**（停下 = 停 + 报告 + 不推分支 + 交人消解），其余 finding 记账继续；无关联 change → 记「不适用」继续。报告落迭代内 `dev-notes/<迭代>/test-reports/consistency-report.md`，**不作为 `and-feature-admit` 合并门禁输入**。档位：`delivery` 按上判、`smoke` 照跑不停。
 5. **检出 + 部署三态**：先 **ensure-ready**（探就绪读面 `check --json`，含凭据缺失 reason；未就绪驱动入口初始化）→ **skill 直驱目标机 git**：确保 base clone（缺则 clone、否则 fetch）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → `cd <worktree>/deploy` → 在**目标机本地**执行入口（**入口本地执行**）`build` / `up`。无运行时产物 → 记「未执行」；有产物且就绪 → 部署；未声明 / 未就绪 / 无运行时 → 提示 + 环境层「未执行」，**继续**。
 6. 产物必须随分支入库（`test-reports/` 在推送前提交）。
 
 ### and-feature-admit（master 侧）
 
 1. 入口：master worktree 会话。
-2. 门禁：消费 `dev-notes/test-reports/*/latest/**`（按 `code_fingerprint` 寻址）+ `test-plans/<change>/`（计划表态 + G3）；无计划即阻断；多 change 分支**逐个** change 判；change 未完成任务 → 列出 + 交人判并留痕；G3 未过记「未合并（原因）」。
+2. 门禁：按分支解析迭代目录（页脚身份锚）+ 迭代三件套 `docs_triad` + 迭代 `test-plan.md` 计划表态；证据按 `code_fingerprint` 在「迭代内 `test-reports/latest/**` ∪ 根 `dev-notes/test-reports/*/latest/**`」寻址；无计划即阻断；change 完整性只报数（未完成任务 → 列出 + 交人判并留痕）；G3 未过记「未合并（原因）」。
 3. 合并（`--no-ff`，只本地）→ 回收该分支 **分支派生对象**（**目标机工作树**归 skill `git worktree remove`；**ns + 镜像 tag** 归入口 `recycle --env <active> --branch <分支>`）+ 删该 feature 的**本地工作树 / 分支** + 核查 → 归档 → 收口提交 / 发布（**仅本次运行产物**；领先则 push）→ **集成验证**（skill 检出 master 的迭代分支 worktree → `cd <worktree>/deploy` → 入口 `build` / `up`，先 ensure-ready + 完整测试 **三层全跑**，非门禁）。
 4. 唯一**合并 / 归档 / 收口主干结构**的 skill；收口分**两段提交**（T1 结构 + 报告骨架 → 集成验证 → T2 追加证据），发布与提交解耦。[禁止] 碰**非证据类**的 master 历史滞留（他人代码改动 / 历史滞留实现 → 停下报告）；**证据类**残渣（各 skill 产出报告）由产出者各自提交推送、不再问人。
 
