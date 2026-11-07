@@ -98,7 +98,7 @@
 
 - 每篇[必须]引用其上游架构文档章节
 - 技术方案在细化链中的位置、升级类强制要求、上游确认流程见 `./norms/AGENTS-project.md` §6.3
-- `docs/technical/` 承载**全局技术方案/流程**；**迭代技术方案**（本次迭代实际执行的方案）落 `dev-notes/proposals/`（见 §1.8）
+- `docs/technical/` 承载**全局技术方案/流程**；**迭代技术方案**（本次迭代实际执行的方案）落迭代目录的 `design.md`。布局与齐备判据见 §1.8
 
 ### 1.8 文档体系分层
 
@@ -107,27 +107,36 @@
 ```
 层 1  对外层        articles/                   宣传文章
 层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
-层 3  迭代层        dev-notes/                  governance / requirements / proposals / test-plans / test-reports / analysis
-层 4  落地层        openspec/                   proposal / specs / design / tasks
+层 3  迭代层        dev-notes/                  <YYYY.MM>-<迭代>/（README + 三件套 + test-reports）/ governance / analysis / host / test-reports（非迭代执行单元）
+层 4  落地层        openspec/                   proposal / design / tasks（本仓不设 specs，见 ./AGENTS.md §六.9）
 ```
 
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
-- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、迭代需求、迭代技术方案、测试计划、测试报告与分析报告均在此层，规则见 `skills/and-env-tidy/references/governance-standards.md` §八（环境治理报告）、`skills/and-feature-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
-  - `dev-notes/requirements/<feature>/` 迭代需求：按 feature（一次迭代/change 的功能点）分目录，目录名 kebab-case；目录内 `README.md`（需求总览：需求清单 + 优先级 + 判据摘要 + **下游承接项**）+ 按需拆篇（复杂需求单一主题一篇）
-    - **下游承接项**（[必须]）：记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
-  - `dev-notes/proposals/<feature>/` 迭代技术方案（区别于 `docs/technical/` 全局技术方案）：按 feature 分目录，目录名 kebab-case；目录内 `README.md`（方案总览：决策摘要）+ 按需拆篇（复杂方案单一主题一篇）
-    - **产出义务**（[必须]）：以迭代为单位产出——进入实施的迭代（feature/change）[必须] 随迭代建立 `dev-notes/proposals/<迭代名>/`（齐备与对齐判据见本节「迭代三方案齐备与对齐」）；义务随迭代建立、向前生效，存量不追溯
-  - `dev-notes/test-plans/<feature>/` 与 `dev-notes/test-reports/<feature>/` 见 `./norms/AGENTS-test.md` §三
-  - `dev-notes/analysis/<topic>/` 分析报告：对内、过程产物、数据证据（与 test-reports 同族）；按 topic 分目录，目录名 kebab-case；目录内 `README.md`（报告主体）+ 按需拆篇（复杂数据单一主题一篇）；基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点
-  - **迭代三方案齐备与对齐**（判据唯一权威）：每个进入实施的迭代，其三方案（迭代需求 / 迭代技术方案 / 测试计划）在准出与准入时刻 [必须] 在工作区齐备且上下对齐；产出时机不限定（何时写由人自主，落地层工作期间自然产出，门禁只认时刻快照）：
-    - **齐备（机械判据，供确定性校验）**：`dev-notes/requirements/<迭代名>/`、`dev-notes/proposals/<迭代名>/`、`dev-notes/test-plans/<迭代名>/` 三目录同名（目录键 = 迭代名，per-change 粒度，[禁止] 跨迭代混放）；各目录 `README.md` 存在且非空壳（至少一个二级标题 + 一个引用锚）；互引可检——requirements 需求清单条目 [必须] 带 `R-<n>` 序号标识，test-plans 正文 [必须] 以该标识引用其覆盖的需求项，proposals 正文 [必须] 含迭代名
-    - **对齐（语义判据，AI 判定 + 留痕）**：R 项 → 技术决策 → needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
+- **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、三件套、测试证据与分析报告均在此层，规则见 `skills/and-env-tidy/references/governance-standards.md` §八（环境治理报告）、`skills/and-feature-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
+  - **布局**：一次迭代（worktree = 分支 = feature）一个目录 `dev-notes/<YYYY.MM>-<feat_dir>/`——前缀是**受理月批次**（不是发布版本），`<feat_dir>` 由入口按分支派生（剥 `feature/` 前缀、余斜杠转连字符；纯组织标签）：
+    ```
+    dev-notes/<YYYY.MM>-<feat_dir>/
+    ├── README.md          迭代索引与身份锚（页脚 **分支** / **批次**）
+    ├── requirements.md    迭代需求
+    ├── design.md          迭代技术方案（区别于 docs/technical/ 全局技术方案）
+    ├── test-plan.md       测试计划（含 test-stances 机器读表态段）
+    ├── test-reports/      迭代测试证据（latest/ + runs/，见 AGENTS-test.md §3.2）
+    └── changes/           按需拆篇视图（复杂需求 / 方案单一主题一篇）
+    ```
+  - **迭代身份权威**：迭代 `README.md` 页脚 `**分支**：<全 ref>` + `**批次**：<YYYY.MM>`；`feat_dir` 有损（`feature/a/b` 与 `feature/a-b` 撞同一个派生名），必须存全 ref 才分得清。目录名只是投影——解析次序为「目录名后缀快路径 -> 页脚确认」，失败即报缺（入口回落旧路径并报缺，证据不丢；门禁阻断）。
+  - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。
+  - **下游承接项**（[必须]）：三件套记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
+  - **产出义务**（[必须]）：进入实施的迭代 [必须] 随迭代建立上述目录与三件套；义务随迭代建立、向前生效，存量不追溯
+  - **非迭代产物**：`dev-notes/governance/`（环境治理报告）、`dev-notes/analysis/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点）、`dev-notes/host/`（主机治理运行证据）与根 `dev-notes/test-reports/`（非迭代执行单元——`master`、入口契约测试分支——的测试证据）
+  - **迭代三方案齐备与对齐**（判据唯一权威）：每个进入实施的迭代，其三件套在准出与准入时刻 [必须] 齐备且上下对齐；产出时机不限定（何时写由人自主，门禁只认时刻快照）：
+    - **齐备（机械判据，供确定性校验）**：三文件存在；各文件二级标题集合 ⊇ 模板骨架的二级标题集合；每个骨架小节去掉 `<占位>` 行后非空；互引可检——requirements [必须] 带 `R-<n>` 序号标识，test-plan [必须] 以该标识引用其覆盖的需求项。判据读**执行引擎旁**的模板（模板变更须先入 master，判据不随被判 worktree 变化）
+    - **对齐（语义判据，AI 判定 + 留痕）**：R 项 -> 技术决策 -> needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
     - **不齐备即不通过**（fail-closed）：机械判据任一不满足即门禁不通过，无过渡期；补齐后重判——判据是存在性的，补一篇薄文档成本低，被拦即是提醒
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/AGENTS-openspec.md`
 
-完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`。
+完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 
 ## 二、LLM 工作流指南
 
@@ -189,7 +198,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 愿景/路线图变更 | "roadmap""愿景""路线图""北极星" | `docs/roadmap.md` |
 | 安装/部署/构建变更 | Dockerfile/docker-compose/构建脚本 | `docs/getting-started/installation.md` |
 | 破坏性变更 | "breaking""不兼容""移除""废弃" | `CHANGELOG.md` + 所有受影响文档 |
-| 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/requirements/<feature>/README.md`（下游承接项） |
+| 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/<YYYY.MM>-<迭代>/requirements.md`（下游承接项） |
 | 技术方案/设计决策变更 | "技术方案""设计决策""技术文档""docs/technical" | `docs/technical/<topic>/` 对应文件 |
 | 上游事实变更影响概念文档正文事实 | "上游数值""版本""接口符号""概念文档" | `docs/concepts/<topic>/` 对应文件（仅声明 `真值锚：精确端` 的篇目随改；`真值锚：不朽端` 零义务） |
 

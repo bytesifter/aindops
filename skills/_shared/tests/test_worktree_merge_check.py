@@ -59,8 +59,9 @@ def _write(tmp_path, rel, content=""):
     return p
 
 
-PLAN = "dev-notes/test-plans/feature-x/README.md"
-EVIDENCE = "dev-notes/test-reports/feature-x/latest"
+PLAN = "dev-notes/2026.11-feature-x/test-plan.md"
+EVIDENCE = "dev-notes/2026.11-feature-x/test-reports/latest"
+ITER = "2026.11-feature-x"
 FP = "fp-test"
 
 # 回潮守卫（retire-gate-tier-residue）的封禁名单：anchor-tier 档位机器的全部符号。
@@ -98,13 +99,18 @@ def _counts(**over):
 
 
 def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="", carrier=None,
-              feature="feature-x"):
-    """在 dev-notes/test-reports/<feature>/latest/<layer>[/<app>]/summary.json 写一份证据。
+              feature=None):
+    """写一份层证据。
 
+    `feature=None` -> 迭代内路径 `dev-notes/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
+    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（非迭代执行单元）。
     `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
     carrier 模拟存量：缺省不写字段。
     """
-    rel = f"dev-notes/test-reports/{feature}/latest/{layer}"
+    if feature is None:
+        rel = f"dev-notes/{ITER}/test-reports/latest/{layer}"
+    else:
+        rel = f"dev-notes/test-reports/{feature}/latest/{layer}"
     if app:
         rel = f"{rel}/{app}"
     root_path = Path(root)
@@ -125,11 +131,23 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
 
 
 def _plan(*stances):
-    """拼含 test-stances fence 的计划文本（AGENTS-test.md §1.3；stances = [(layer, stance[, reason])]）。
+    """拼含 test-stances fence 的测试计划文本（AGENTS-test.md §1.3；stances = [(layer, stance[, reason])]）。
 
-    散文行刻意不含任何层关键词——激活只认机器读表态段（散文不参与判定）。
+    形如迭代 `test-plan.md` 模板骨架（覆盖取舍 / 分层表态 / 通过标准），使 docs_triad
+    结构判据同时可判；散文行刻意不含任何层关键词——激活只认机器读表态段（散文不参与判定）。
     """
-    lines = ["## 计划总览", "覆盖 R-1。", "", "```test-stances", "layer_stances:"]
+    lines = [
+        "# 迭代测试计划：feature-x",
+        "",
+        "## 覆盖取舍",
+        "",
+        "覆盖 R-1。按验证成本与风险决定各层范围。",
+        "",
+        "## 分层表态",
+        "",
+        "```test-stances",
+        "layer_stances:",
+    ]
     for entry in stances:
         layer, stance = entry[0], entry[1]
         lines.append(f"  - layer: {layer}")
@@ -137,36 +155,61 @@ def _plan(*stances):
         if len(entry) > 2:
             lines.append(f'    reason: "{entry[2]}"')
     lines.append("```")
-    lines.append("")
+    lines += ["", "## 通过标准", "", "- 各层命令全绿。", ""]
     return "\n".join(lines)
 
 
 def _judge(root, change_dir=None, fp=FP, triad=True):
-    """judge 包装（change 固定 feature-x；默认先写齐备三方案，使既有用例聚焦 G3/表态/证据路径）。
+    """judge 包装（迭代固定 `ITER`；默认先写齐备三件套，使既有用例聚焦 G3/表态/证据路径）。
 
-    `triad=False` 供 docs_triad 四态用例自建三方案形态（先 `_triad` 再变异再判定）。
+    `triad=False` 供 docs_triad 用例自建三件套形态（先 `_triad` 再变异再判定）。
     """
     if triad:
         _triad(root)
-    return worktree_merge_check.judge(root, "feature-x", change_dir=change_dir,
+    return worktree_merge_check.judge(root, iteration=ITER, change_dir=change_dir,
                                       expected_fingerprint=fp)
 
 
 def _triad(root, feature="feature-x"):
-    """写齐备三方案（AGENTS-docs.md §1.8 机械判据）：三目录同名 + 非空壳 + 互引可检。
+    """写齐备三件套（AGENTS-docs.md §1.8 机械判据）：迭代目录内三固定文件 + 互引可检。
 
-    requirements 需求清单带 R-1 标识；test-plans 以 R-1 引用其覆盖的需求项；
-    proposals 正文含迭代名（互引 grep 三条件全满足）。已存在的文件不覆盖——
-    既有用例先写的测试计划（含表态段）不被冲掉。
+    结构按执行引擎旁模板骨架（H2 齐 + 每节去占位后非空）；requirements 带 R-1 标识、
+    test-plan 以 R-1 引用其覆盖的需求项。已存在的文件不覆盖——既有用例先写的
+    测试计划（含表态段）不被冲掉。
     """
-    for rel, content in (
-        (f"dev-notes/requirements/{feature}/README.md",
-         "## 需求清单\n\n- R-1: 样例需求（判据摘要略）\n"),
-        (f"dev-notes/proposals/{feature}/README.md",
-         f"## 决策摘要\n\n迭代 {feature} 的技术决策（承接 R-1）。\n"),
-        (f"dev-notes/test-plans/{feature}/README.md",
-         "## 测试计划\n\n覆盖 R-1。\n"),
-    ):
+    readme = (
+        f"# 迭代：{feature}\n\n"
+        f"## 迭代目标\n\n样例迭代。\n\n"
+        f"**分支**：feature/{feature}\n"
+        f"**批次**：2026.11\n"
+    )
+    docs = {
+        "README.md": readme,
+        "requirements.md": (
+            f"# 迭代需求：{feature}\n\n"
+            f"- 分支：feature/{feature}\n- 批次：2026.11\n\n"
+            "## 需求清单\n\n- R-1 样例需求\n\n"
+            "## 优先级\n\n| 序号 | 优先级 | 依据 |\n|---|---|---|\n| R-1 | P1 | 样例依据 |\n\n"
+            "## 判据摘要\n\n- R-1：样例判据\n\n"
+            "## 下游承接项\n\n| 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |\n"
+            "|---|---|---|---|\n| 无 | 无 | 否 | 无 |\n"
+        ),
+        "design.md": (
+            f"# 迭代技术方案：{feature}\n\n"
+            f"- 分支：feature/{feature}\n- 批次：2026.11\n\n"
+            "## 背景与约束\n\n- 样例背景\n\n"
+            "## 决策摘要\n\n| 序号 | 决策 | 理由 | 备选与否决原因 |\n|---|---|---|---|\n"
+            "| D1 | 样例决策 | 样例理由 | 样例备选 |\n\n"
+            "## 关键取舍\n\n- 样例取舍\n\n"
+            "## 下游承接项\n\n| 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |\n"
+            "|---|---|---|---|\n| 无 | 无 | 否 | 无 |\n"
+        ),
+        "test-plan.md": _plan(("unit", "not_needed", "样例：无单元改动"),
+                              ("systest", "not_needed", "样例：无系统内改动"),
+                              ("e2e", "not_needed", "样例：无用户场景改动")),
+    }
+    for filename, content in docs.items():
+        rel = f"dev-notes/{ITER}/{filename}"
         if not (Path(root) / rel).is_file():
             _write(root, rel, content)
 
@@ -186,11 +229,12 @@ def test_all_declared_layers_pass(tmp_path):
     assert r["per_layer"]["systest"] == "pass"
     assert r["per_layer"]["e2e"] == "pass"
     assert r["evidence_source"] == {
-        "unit/svc-a": "feature-x",
-        "systest/svc-a": "feature-x",
-        "e2e": "feature-x",
+        "unit/svc-a": ITER,
+        "systest/svc-a": ITER,
+        "e2e": ITER,
     }
-    assert r["plan_source"] == "feature-x"
+    assert r["plan_source"] == ITER
+    assert r["iteration"] == ITER
 
 
 def test_declared_layer_missing_evidence_blocks(tmp_path):
@@ -318,11 +362,11 @@ def test_missing_plan_blocks_all_layers(tmp_path):
     assert any("测试计划缺失" in reason for reason in r["reasons"])
 
 
-def test_plan_text_scoped_to_feature(tmp_path):
-    """计划目录只读本 feature，其他 feature 的计划不得改变本 feature 的判定。"""
+def test_plan_text_scoped_to_iteration(tmp_path):
+    """计划只读本迭代的 test-plan.md，其他迭代的计划不得改变本迭代的判定。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "无环境行为改动"), ("e2e", "not_needed", "无用户场景改动")))
-    _write(tmp_path, "dev-notes/test-plans/other-feature/README.md", "端到端测试\n")
+    _write(tmp_path, "dev-notes/2026.11-other-feature/test-plan.md", "端到端测试\n")
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path)
     assert r["per_layer"]["e2e"] == "skipped"
@@ -542,8 +586,8 @@ def test_code_fingerprint_ignores_evidence_dir(tmp_path):
 
 
 def test_code_fingerprint_ignores_governance_but_not_triad(tmp_path):
-    """FINGERPRINT_EXCLUDES 含治理报告目录（退出指纹树，消除 T2 自指过期）；
-    三方案文档仍留在树内——变更 requirements / proposals / test-plans 均改变指纹。"""
+    """FINGERPRINT_EXCLUDES 按路径段排除治理报告与证据目录；
+    三件套文档仍留在树内——变更 requirements / design / test-plan 均改变指纹。"""
 
     def git(*args):
         subprocess.run(
@@ -565,28 +609,54 @@ def test_code_fingerprint_ignores_governance_but_not_triad(tmp_path):
 
     fp1 = worktree_merge_check.code_fingerprint(tmp_path)
 
-    # 治理报告变更：不影响指纹（已排除）
+    # 治理报告 / 迭代内证据变更：不影响指纹（路径段排除）
     _write(tmp_path, "dev-notes/governance/2026-11/report.md", "# 治理报告\n")
+    _write(tmp_path, f"{EVIDENCE}/unit/svc-a/summary.json", "{}")
     git("add", "-A")
-    git("commit", "-m", "governance")
+    git("commit", "-m", "governance+evidence")
     assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
 
-    # 三方案变更：影响指纹（被验证对象的一部分，证据指纹必须覆盖含计划的树）
-    _write(tmp_path, "dev-notes/proposals/feature-x/README.md",
-           "## 决策摘要\n\n迭代 feature-x 的修订决策（承接 R-1）。\n")
+    # 三件套变更：影响指纹（被验证对象的一部分，证据指纹必须覆盖含计划的树）
+    _write(tmp_path, f"dev-notes/{ITER}/design.md",
+           (tmp_path / f"dev-notes/{ITER}/design.md").read_text(encoding="utf-8")
+           + "\n修订：样例决策补充。\n")
     git("add", "-A")
-    git("commit", "-m", "proposal")
+    git("commit", "-m", "design")
     assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
 
 
+def test_fingerprint_excludes_nested_test_reports_segment(tmp_path):
+    """排除口径按路径段：任意层级的 `test-reports` 段（如 `x/test-reports/y/z.md`）均排除。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True, capture_output=True, text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    _write(tmp_path, "src/a.py", "x = 1\n")
+    _write(tmp_path, "x/test-reports/y/z.md", "证据\n")
+    git("add", "-A")
+    git("commit", "-m", "init")
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+
+    _write(tmp_path, "x/test-reports/y/z.md", "证据 2\n")
+    git("add", "-A")
+    git("commit", "-m", "evidence")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+
 def test_docs_triad_all_present_passes(tmp_path):
-    """三方案全齐（同名 + 非空壳 + 互引）-> docs_triad 全 ok 且不产生阻断 reasons。"""
+    """三件套全齐（结构 ⊇ 骨架 + 每节已填 + 互引）-> docs_triad 全 ok 且无阻断 reasons。"""
     _triad(tmp_path)
-    t = worktree_merge_check.docs_triad(tmp_path, "feature-x")
+    t = worktree_merge_check.docs_triad(tmp_path, ITER)
     assert {k: v for k, v in t.items() if k != "reasons"} == {
         "requirements": "ok",
-        "proposals": "ok",
-        "test-plans": "ok",
+        "design": "ok",
+        "test-plan": "ok",
         "cross_refs": "ok",
     }
     assert t["reasons"] == []
@@ -599,58 +669,102 @@ def test_docs_triad_all_present_passes(tmp_path):
     assert r["docs_triad"]["cross_refs"] == "ok"
 
 
-def test_docs_triad_missing_one_blocks(tmp_path):
-    """缺一（proposals README 缺）-> proposals=missing，门禁阻断且 reasons 给补课路径。"""
+def test_docs_triad_missing_file_blocks(tmp_path):
+    """缺文件（design.md 缺）-> design=missing，门禁阻断且 reasons 给补课路径。"""
     _triad(tmp_path)
-    (tmp_path / "dev-notes" / "proposals" / "feature-x" / "README.md").unlink()
+    (tmp_path / f"dev-notes/{ITER}/design.md").unlink()
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed")))
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path, triad=False)
     assert r["allowed"] is False
-    assert r["docs_triad"]["proposals"] == "missing"
+    assert r["docs_triad"]["design"] == "missing"
     assert r["docs_triad"]["cross_refs"] == "ok"
-    assert any("proposals" in x and "补课" in x for x in r["reasons"])
+    assert any("design" in x and "补课" in x for x in r["reasons"])
 
 
-def test_docs_triad_hollow_blocks(tmp_path):
-    """空壳（README 无二级标题与引用锚）-> hollow，阻断（防空壳骗过存在性）。"""
+def test_docs_triad_placeholder_only_blocks(tmp_path):
+    """只剩占位（照抄模板未填）-> requirements=unfilled，阻断且 reasons 可见。"""
     _triad(tmp_path)
-    _write(tmp_path, "dev-notes/requirements/feature-x/README.md",
-           "# 需求\n\n只有一级标题的空壳正文。\n")
+    sk, err = worktree_merge_check.layout.parse_skeleton(
+        worktree_merge_check.layout.template_path("requirements").read_text(encoding="utf-8")
+    )
+    assert err is None
+    _write(tmp_path, f"dev-notes/{ITER}/requirements.md", sk)
     _declare(tmp_path, ("svc-a", ["unit"]))
-    _write(tmp_path, PLAN, _plan(("unit", "needed")))
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path, triad=False)
     assert r["allowed"] is False
-    assert r["docs_triad"]["requirements"] == "hollow"
-    assert any("空壳" in x for x in r["reasons"])
+    assert r["docs_triad"]["requirements"] == "unfilled"
+    assert any("未填" in x for x in r["reasons"])
+
+
+def test_docs_triad_missing_skeleton_section_blocks(tmp_path):
+    """骨架缺节（删掉「判据摘要」）-> requirements=structure，阻断且 reasons 可见。"""
+    _triad(tmp_path)
+    text = (tmp_path / f"dev-notes/{ITER}/requirements.md").read_text(encoding="utf-8")
+    _write(tmp_path, f"dev-notes/{ITER}/requirements.md", text.replace("## 判据摘要", "## 其他"))
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["docs_triad"]["requirements"] == "structure"
+    assert any("缺少骨架小节" in x for x in r["reasons"])
+
+
+def test_docs_triad_template_broken_blocks(tmp_path, monkeypatch):
+    """模板不可用作判据（读不到执行引擎旁模板）-> template-broken，fail-closed 且阻断。"""
+    _triad(tmp_path)
+    monkeypatch.setattr(
+        worktree_merge_check.layout, "template_path",
+        lambda key: tmp_path / "no-such-template.md",
+    )
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["docs_triad"]["requirements"] == "template-broken"
+    assert any("模板不可用作判据" in x for x in r["reasons"])
+
+
+def test_docs_triad_engine_side_template_wins(tmp_path):
+    """worktree 内放「放宽骨架」的同名模板不改变判定（模板只读执行引擎旁）。"""
+    _triad(tmp_path)
+    worktree_merge_check.layout.TEMPLATE_DIR  # 引擎旁模板目录
+    widened = tmp_path / "skills" / "_shared" / "templates" / "dev-notes"
+    widened.mkdir(parents=True)
+    (widened / "requirements.md").write_text(
+        "```markdown\n# 放宽\n## 只要这一节\n```\n", encoding="utf-8")
+    # 生效模板仍是引擎旁三节骨架：删掉「判据摘要」仍应判 structure
+    text = (tmp_path / f"dev-notes/{ITER}/requirements.md").read_text(encoding="utf-8")
+    _write(tmp_path, f"dev-notes/{ITER}/requirements.md", text.replace("## 判据摘要", "## 其他"))
+    t = worktree_merge_check.docs_triad(tmp_path, ITER)
+    assert t["requirements"] == "structure"
 
 
 def test_docs_triad_broken_cross_refs_block(tmp_path):
-    """互引断（test-plans 未以 R-<n> 引用需求项）-> cross_refs=broken，阻断。"""
+    """互引断（test-plan 引用 requirements 中不存在的需求项）-> cross_refs=broken。"""
     _triad(tmp_path)
     _declare(tmp_path, ("svc-a", ["unit"]))
-    _write(tmp_path, PLAN, _plan(("unit", "needed")))
-    _write(tmp_path, "dev-notes/test-plans/feature-x/README.md",
-           "## 测试计划\n\n参见[需求总览](../requirements/feature-x/README.md)，正文不含需求项标识。\n")
+    doc = _plan(("unit", "needed")).replace("覆盖 R-1。按验证成本与风险决定各层范围。", "覆盖 R-9。")
+    _write(tmp_path, PLAN, doc)
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path, triad=False)
     assert r["allowed"] is False
-    assert r["docs_triad"]["test-plans"] == "ok"
+    assert r["docs_triad"]["test-plan"] == "ok"
     assert r["docs_triad"]["cross_refs"] == "broken"
     assert any("互引断裂" in x and "R-" in x for x in r["reasons"])
 
 
 def test_docs_triad_all_missing_blocks(tmp_path):
-    """零三方案（旧形态树）-> 三项全 missing，阻断且 reasons 含三条补课路径。"""
+    """迭代目录不存在 / 三件套全缺 -> 三项全 missing，阻断且三条补课路径。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path, triad=False)
     assert r["allowed"] is False
     assert r["docs_triad"]["requirements"] == "missing"
-    assert r["docs_triad"]["proposals"] == "missing"
-    assert r["docs_triad"]["test-plans"] == "missing"
+    assert r["docs_triad"]["design"] == "missing"
+    assert r["docs_triad"]["test-plan"] == "missing"
     assert sum(1 for x in r["reasons"] if "补课" in x) == 3
 
 
@@ -1114,3 +1228,135 @@ def test_static_checks_malformed_fail_closed(tmp_path):
     assert r["allowed"] is False
     assert r["per_check"] == {}
     assert any("unit" in reason and "fail-closed" in reason for reason in r["reasons"])
+
+
+# ---- 任务 3.1：迭代解析（目录名快路径 + 页脚确认，四态）----
+
+def _iter_readme(root, rel, branch, batch="2026.11"):
+    _write(root, f"{rel}/README.md",
+           f"# 迭代\n\n## 迭代目标\n\n样例。\n\n**分支**：{branch}\n**批次**：{batch}\n")
+
+
+def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
+    """目录名后缀命中 + 页脚全 ref 一致 -> ok。"""
+    _iter_readme(tmp_path, "dev-notes/2026.11-feature-x", "feature/feature-x")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "ok"
+    assert Path(r["dir"]).name == "2026.11-feature-x"
+
+
+def test_resolve_iteration_missing_without_candidate(tmp_path):
+    """无任何后缀匹配的迭代目录 -> missing。"""
+    _iter_readme(tmp_path, "dev-notes/2026.11-other", "feature/other")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/nope")
+    assert r["status"] == "missing"
+    assert r["dir"] is None
+
+
+def test_resolve_iteration_slash_branch_not_confused(tmp_path):
+    """`feature/a/b` 与 `feature/a-b` 派生同名：靠页脚全 ref 消歧，不混。"""
+    _iter_readme(tmp_path, "dev-notes/2026.11-a-b", "feature/a/b")
+    ok = worktree_merge_check.resolve_iteration(tmp_path, "feature/a/b")
+    assert ok["status"] == "ok"
+    other = worktree_merge_check.resolve_iteration(tmp_path, "feature/a-b")
+    assert other["status"] == "mismatch"
+    assert "不符" in other["reason"]
+
+
+def test_resolve_iteration_ambiguous_across_batches(tmp_path):
+    """跨批次同名目录且页脚均声明同一分支 -> ambiguous（不猜）。"""
+    _iter_readme(tmp_path, "dev-notes/2026.11-feature-x", "feature/feature-x")
+    _iter_readme(tmp_path, "dev-notes/2026.12-feature-x", "feature/feature-x", batch="2026.12")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "ambiguous"
+    assert r["dir"] is None
+
+
+def test_resolve_iteration_footer_missing_is_mismatch(tmp_path):
+    """唯一候选但页脚缺 `**分支**` -> mismatch（身份不可确认即不采信）。"""
+    _write(tmp_path, "dev-notes/2026.11-feature-x/README.md", "# 迭代\n\n无页脚。\n")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "mismatch"
+    assert "页脚" in r["reason"]
+
+
+def test_judge_resolution_failure_blocks_fail_closed(tmp_path):
+    """judge 不给 iteration：分支解析失败 -> 直接阻断（不让空计划推演下游层）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    r = worktree_merge_check.judge(tmp_path, branch="feature/feature-x",
+                                   expected_fingerprint=FP)
+    assert r["allowed"] is False
+    assert r["iteration"] is None
+    assert r["iteration_status"] == "missing"
+    assert any("迭代解析失败" in x for x in r["reasons"])
+    assert r["per_layer"] == {"unit": "fail", "systest": "fail", "e2e": "fail"}
+
+
+# ---- 任务 3.4：--change 可选（缺省时任务完整性置空且不影响 allowed）----
+
+def test_judge_without_change_dir_has_null_task_completeness(tmp_path):
+    """不带 --change：任务完整性置空，其余判定与带 --change 一致。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "not_needed", "仅改文档"),
+                                 ("systest", "not_needed", "无环境行为改动"),
+                                 ("e2e", "not_needed", "无用户场景改动")))
+    _triad(tmp_path)  # test-plan 已存在不覆盖；补 requirements / design
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    (change_dir / "tasks.md").write_text("- [x] 1.1 完成\n", encoding="utf-8")
+
+    without = worktree_merge_check.judge(tmp_path, iteration=ITER, expected_fingerprint=FP)
+    with_ch = worktree_merge_check.judge(tmp_path, iteration=ITER, change_dir=change_dir,
+                                         expected_fingerprint=FP)
+    assert without["allowed"] is True
+    assert without["task_completeness"] is None
+    assert with_ch["allowed"] is True
+    assert with_ch["task_completeness"] == {"total": 1, "done": 1, "incomplete": 0}
+    for key in ("per_layer", "per_check", "docs_triad", "evidence_source", "plan_source"):
+        assert without[key] == with_ch[key]
+
+
+def test_judge_with_change_dir_only_adds_report(tmp_path):
+    change_dir = tmp_path / "openspec" / "changes" / "c1"
+    change_dir.mkdir(parents=True)
+    (change_dir / "tasks.md").write_text("- [ ] 1.1 未完成\n", encoding="utf-8")
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "not_needed", "仅改文档"),
+                                 ("systest", "not_needed", "无环境行为改动"),
+                                 ("e2e", "not_needed", "无用户场景改动")))
+    _triad(tmp_path)  # 补齐三件套（test-plan 已存在不覆盖）
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER, change_dir=change_dir,
+                                   expected_fingerprint=FP)
+    assert r["task_completeness"]["incomplete"] == 1
+    assert r["allowed"] is True  # 任务未完成只报数，不阻断
+
+
+# ---- 任务 3.5：证据双路径并集 + 标签双向 + 路径段排除 ----
+
+def test_evidence_hit_in_iteration_dir(tmp_path):
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
+    _evidence(tmp_path, "unit", app="svc-a")  # 迭代内
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["evidence_source"] == {"unit/svc-a": ITER}
+
+
+def test_evidence_hit_in_root_master_dir(tmp_path):
+    """非迭代执行单元（master）证据落根 test-reports，仍在并集内被采信。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
+    _evidence(tmp_path, "unit", app="svc-a", feature="master")  # 根布局
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["evidence_source"] == {"unit/svc-a": "master"}
+
+
+def test_feature_label_both_directions():
+    """`test-reports` 后段是 latest -> 取前一段；否则取后一段。"""
+    it = worktree_merge_check._feature_label(
+        Path("dev-notes/2026.11-feature-x/test-reports/latest/unit/svc-a/summary.json"))
+    root = worktree_merge_check._feature_label(
+        Path("dev-notes/test-reports/master/latest/unit/svc-a/summary.json"))
+    assert it == "2026.11-feature-x"
+    assert root == "master"

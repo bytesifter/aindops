@@ -11,7 +11,10 @@
 #             (1)  build   空清单幂等成功、零镜像产出；
 #             (2)  up      仅幂等建 ns、无工作负载；
 #             (3)  check   就绪读面 JSON 契约（overall / fail 必带 reason）；
-#             (6)  e2e     全动词演练产出整项目一份证据（latest/e2e/，无 app 段）。
+#             (6)  e2e     全动词演练产出整项目一份证据（latest/e2e/，无 app 段）；
+#                          无迭代目录时证据回落根 dev-notes/test-reports/<执行单元>/，
+#                          已建迭代目录时证据落 dev-notes/<YYYY.MM>-<feat_dir>/test-reports/；
+#             (6n) 迭代目录页脚守卫（离线）：同名目录页脚与当前分支不符 -> 非零退出（fail-closed）。
 #             （原 (4) unit 自举场景已删除：自举语义由真实 unit 层每轮覆盖——验证管线偏序 unit 先于 build/up。）
 #             [必须] 五场景矩阵任意环境可跑且绿（桩离线）；(1)(2)(3)(5r)(6) 依赖目标机
 #             （kubectl + 本地 registry 可达）——无 kubectl 环境显式 SKIP（执行条件缺失，
@@ -33,10 +36,15 @@ PY="$(command -v python3 || command -v python)"
 jqf() { "${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));print(d.get('$2',''))" "$1" 2>/dev/null; }
 
 WORK="$(mktemp -d)"
+ITER_DIR=""      # (6i) 临时迭代目录（cleanup 兜底，防中断留垃圾）
+GUARD_DIR=""     # (6n) 页脚守卫负例目录（同上）
 cleanup() {
     bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1
+    bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH:-}" >/dev/null 2>&1
     # 自身证据沙箱（branch=contract-<ts> 一次性唯一值）：契约证据不落真实分支证据面；case 守卫防误删 DEPLOY_TEST_BRANCH 覆盖场景
     case "${BRANCH}" in contract-*) rm -rf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}" ;; esac
+    [ -n "${ITER_DIR}" ] && rm -rf "${ITER_DIR}"
+    [ -n "${GUARD_DIR}" ] && rm -rf "${GUARD_DIR}"
     rm -rf "${WORK}" 2>/dev/null
 }
 trap cleanup EXIT
@@ -229,6 +237,19 @@ t "(5-i) 零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && ech
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK
 
 # ================================================================
+# (6n) 迭代目录页脚守卫（离线，无需集群）：同名迭代目录页脚与当前分支不符
+#      -> 入口非零退出且输出两侧分支名（AGENTS-docs.md §1.8：fail-closed，不静默复用）
+# ================================================================
+GUARD_BRANCH="contract-guard-$(date +%s)"
+GUARD_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${GUARD_BRANCH}"
+mkdir -p "${GUARD_DIR}"
+printf '# 迭代：页脚守卫负例\n\n**分支**：contract-other-branch\n**批次**：%s\n' "$(date +%Y.%m)" >"${GUARD_DIR}/README.md"
+rc=0; bash "${ENTRY}" test --layer unit --env test --branch "${GUARD_BRANCH}" >"${OUT}" 2>&1 || rc=$?
+t "(6n) 页脚不符 rc≠0（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(6n) 输出含两侧分支名" "1" "$(grep -q "${GUARD_BRANCH}" "${OUT}" && grep -q 'contract-other-branch' "${OUT}" && echo 1 || echo 0)"
+rm -rf "${GUARD_DIR}"; GUARD_DIR=""
+
+# ================================================================
 # (1)(2)(3)(5r)(6) 目标机全动词链（kubectl 缺失 → 显式 SKIP，不计 fail）
 # ================================================================
 if command -v kubectl >/dev/null 2>&1; then
@@ -270,7 +291,20 @@ if command -v kubectl >/dev/null 2>&1; then
     FEATDIR="$(printf '%s' "${BRANCH}" | sed 's#^feature/##; s#/#-#g')"
     rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
     t "(6) e2e rc=0" "0" "${rc}"
-    t "(6) e2e 证据存在（latest/e2e/ 无 app 段，§3.2 契约）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+    # 无迭代目录（contract-* 分支无批次）：证据回落根 dev-notes/test-reports/<执行单元>/（AGENTS-test.md §3.2）
+    t "(6) e2e 无迭代目录时证据落根路径（latest/e2e/ 无 app 段）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+
+    # ---- (6i) 已建迭代目录：证据落迭代内 test-reports/（AGENTS-docs.md §1.8 迭代键）----
+    ITER_BRANCH="contract-iter-$(date +%s)"
+    ITER_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${ITER_BRANCH}"
+    mkdir -p "${ITER_DIR}"
+    printf '# 迭代：契约演练\n\n**分支**：%s\n**批次**：%s\n' "${ITER_BRANCH}" "$(date +%Y.%m)" >"${ITER_DIR}/README.md"
+    rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${ITER_BRANCH}" >/dev/null 2>&1 || rc=$?
+    t "(6i) 已建迭代目录 e2e rc=0" "0" "${rc}"
+    t "(6i) 证据落迭代内 test-reports/latest/e2e/" "1" "$([ -f "${ITER_DIR}/test-reports/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+    t "(6i) 根路径不落证据（不双写）" "1" "$([ -e "${REPO_ROOT}/dev-notes/test-reports/${ITER_BRANCH}" ] && echo 0 || echo 1)"
+    bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH}" >/dev/null 2>&1
+    rm -rf "${ITER_DIR}"; ITER_DIR=""
 
 else
     echo "无集群环境（缺 kubectl）：(1)(2)(3)(5r)(6) 目标机全动词链 SKIP（五场景矩阵已离线覆盖）"
@@ -279,6 +313,7 @@ else
     sk "(3) check 就绪读面 JSON（需集群）"
     sk "(5r) recycle 真集群幂等重入（需集群）"
     sk "(6) e2e 全动词演练（需集群）"
+    sk "(6i) 已建迭代目录证据落迭代内（需集群）"
 fi
 
 echo
