@@ -1,7 +1,7 @@
 ---
 name: and-worktree-audit
-version: 0.2.0
-description: "and-worktree-audit 项目工作现场只读在途盘点：以 change 行看板直接回答「什么还在途」——每行 = change 名 | 进度 done/total | 载体形态（A 现场承载 / B 分支承载无现场 / C master 登记未开工）| 会话亲缘 | 活跃（14 天政策线）| 值得？ | 可以？ | 建议下一步；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿 / E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定），输出为面向人的盘点报告。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
+version: 0.3.0
+description: "and-worktree-audit 项目工作现场只读在途盘点：以 change 行看板直接回答「什么还在途」——每行 = change 名 | 进度 done/total | 载体形态（A 现场承载 / B 分支承载无现场 / C master 登记未开工）| 会话亲缘 | 活跃（14 天政策线）| 值得？ | 可以？ | 建议下一步；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿 / E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，两面同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
 metadata:
   requires:
     bins: [python3, git, openspec, opencode]
@@ -12,7 +12,7 @@ metadata:
 本 skill 对项目**全部工作现场**（全部 worktree，含 master 执行入口；全部关联会话）做一次**只读在途盘点**：以 change 行看板直接回答「什么还在途」（行键 = openspec change；载体三分 A 现场承载 / B 分支承载无现场 / C master 登记未开工全部入榜；值得？/ 可以？双轴与建议下一步），非在途残留进对账清单（E1-E4 + L2.5 证据预消化）。本 skill 只盘点，[禁止] 执行任何收敛 / 回收 / 废弃动作。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**（与 and-env-tidy 口径一致）；操作对象 = 同项目全部 worktree 与会话（含其他现场，只读触碰）。
-**标准权威源**：`references/audit-standards.md`（在途定义、看板与双轴判据、E1-E4 清单判据、合成口径（活跃取源映射 + L2.5 预消化分类）、报告三块口径——skill 内部唯一权威，随 skill 分发）。
+**标准权威源**：`references/audit-standards.md`（在途定义、看板与双轴判据、E1-E4 清单判据、合成口径（活跃取源映射 + L2.5 预消化分类）、报告两面口径（结论页 + 证据附录）——skill 内部唯一权威，随 skill 分发）。
 
 ## 执行入口
 
@@ -45,7 +45,7 @@ metadata:
   4. **L2.5 证据预消化**（只读机械层）：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类（冲突标记 / 过期副本 / 死路径残影 / 真未知），仅「真未知」进待人工确认区，残影 / 过期副本类附定谳证据留对账节；分类 [禁止] 触发任何处置动作。
   5. **L3 在途看板与价值判定**（AI 推理）：按 `references/audit-standards.md` §三组装 change 行看板（载体三分 + 生命周期分组 + 值得/可以双轴）；主要内容按 §5.1 三层信号合成（领先提交主题 + change proposal Why/What 为主，会话标题仅参考）。
 - **[义务] 存疑纪律**：任一判据拿不准 [必须] 入报告「待人工确认区」，[禁止] 静默归类、[禁止] 双结论并立（base-definition 价值序：安全 > 可追溯 > 效率 > 便捷，默认保守）。
-- **[义务] 报告**：按 `references/audit-standards.md` §七三块口径产出（在途看板可空头条「<N> 个在途 change（已完成待落地 / 实施中 / 探讨中）」，零在途即一行结论 + 非在途残留对账（E1-E4 + L2.5 结论 + 疑似弃坑小节）+ 待人工确认区仅真未知）；[禁止] 引入严重度 / 优先级排序（象限与标注是处置分类）。
+- **[义务] 报告**：按 `references/audit-standards.md` §七两面口径产出——先机械转录证据附录（判据字段投影 + 复跑命令 + 口径与记因），后撰写结论页（头条计数 / 只读声明 / 动词要点 / 残留清单）逐条 `#` 编号回指；[禁止] 引入严重度 / 优先级排序（象限与动作词表是处置分类）、[禁止] 词表外动词。
 - **[义务] 时效记因**：报告头部 [必须] 记录盘点时刻与 master tip 指纹（`git -C <入口> rev-parse master`）；消费前核对 tip 是否已移动（并发收口会话在飞时结果即刻过期）。
 - **[义务] 失败留痕**：采集 / 核销任一环节失败 [必须] 记因进报告（失败也是证据），[禁止] 假装缺数对象不存在。
 
@@ -90,13 +90,15 @@ metadata:
 4. **Step 3 L2 核销与镜像**：对携带 change 的现场跑 `worktree_archive_reconcile.py --master-dir <入口> --change <name>...`；对 dirty 现场跑 `worktree_mirror_check.py --dir <wt> --master-dir <入口>`；reconciled / mirror 记 E4 候选，undecidable 入待人工确认区。
 5. **Step 4 L2.5 证据预消化**：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类；仅「真未知」入待人工确认区，残影 / 过期副本类附定谳证据留对账节。
 6. **Step 5 L3 在途看板与判定**：按 §三组装 change 行看板（载体三分 / 生命周期分组 / 值得/可以双轴）并合成主要内容；每行附证据指针。
-7. **Step 6 报告**：按 §七三块口径组装报告，记录 master tip 指纹；落盘与提交按 §八现行口径执行；交接建议（值得且可以 → qualify / admit；可以不值得 → 人工裁决 or discard；疑似弃坑与 E 类 → tidy / discard）写明对应 skill，[禁止] 代为执行。
+7. **Step 6 证据附录转录**（机械层）：按 L0-L2.5 脚本 JSON 逐对象转录判据字段投影与复跑命令、落「口径与记因」节，AI [禁止] 改写字段值（组装顺序见 §七）。
+8. **Step 7 结论页与落盘**：据附录 `#` 编号撰写结论页（头条计数 / 只读声明 / 动词要点 / 残留清单），记录 master tip 指纹；落盘与提交按 §八现行口径执行；交接建议（值得且可以 → qualify / admit；可以不值得 → 人工裁决 or discard；疑似弃坑与 E 类 → tidy / discard）写明对应 skill，[禁止] 代为执行。
 
 ## 版本记录
 
 - 2026-11-06：初版（四层流水线 / 存疑纪律 / 报告口径指针；判据正文随 `references/audit-standards.md` 演进）
 - 2026-11-06：红线消歧——commit 禁令作用域改为**被盘对象**，自身报告的落盘与提交按 §八承担产物必达义务（对齐 audit-standards §八定稿）
 - 2026-11-07：0.2.0——编排层换代对齐 audit-standards 0.3 → 0.4（判据换代）：四层流水线 → 五层（插 L2.5 证据预消化步，判据指针 §5.3，编排层只持指针不写死判据）；L0 扩展字段与报告口径指针同步（在途看板可空头条 / 非在途残留对账 / 待人工确认仅真未知）；A-D 档位语义退出编排（值得/可以双轴 2×2 替代）
+- 2026-11-07：0.3.0——报告口径换代对齐 audit-standards 0.5：§七 两面结构（结论页 + 证据附录，`#` 编号回指为唯一桥），原 Step 6 拆两步（Step 6 机械转录证据附录 → Step 7 撰写结论页与落盘）；排版禁令与受控动作词表随 §七 承载（本文件只持指针不复述）；义务·报告指针同步；判据层五层流水线与 §八 提交义务零改动
 
 **最后更新**：2026-11-07
 **相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../and-env-tidy/references/governance-standards.md`（E3 对账判据指针）
