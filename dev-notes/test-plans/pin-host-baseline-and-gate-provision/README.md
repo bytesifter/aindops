@@ -23,6 +23,21 @@ layer_stances:
     stance: needed
 ```
 
+## 需求覆盖（R 项 → 层）
+
+需求清单见 `../../requirements/pin-host-baseline-and-gate-provision/README.md`；技术决策见 `../../proposals/pin-host-baseline-and-gate-provision/README.md`（D1–D11）。
+
+| 需求 | 覆盖层 | 覆盖点 |
+|------|--------|--------|
+| R-1 下限语义与声明源 | unit / systest | `version-compare.test.sh`（等值 PASS / 低一位 FAIL / 不依赖 `dpkg`）、`host-baseline-manifest.test.sh`（缺键 fail-fast）、`check-host-baseline.test.sh`（四项判定） |
+| R-2 门禁位置与零写流量 | unit / e2e | `host-baseline-gate.test.sh`（1 → `exit 4`、零写流量、`--only` 只告警）；115 两态对比（注入抬高下限 → rc=1）与前后快照一致 |
+| R-3 容器侧约束收敛 | unit / e2e | `apparmor-unification.test.sh`（CRI 段 + 两处 nerdctl + EXIT 哨兵）；115 全量供给后 `disable_apparmor = true` |
+| R-4 ingress 显式化 | unit / e2e | `ingress-config-declared.test.sh`（五项显式 + `--patch-file` + rollout `die`）；115 供给后三字段与 rollout 1/1/1 |
+| R-5 三级判据 | unit / e2e | `check-ingress-probe.test.sh`（L2 两轴、堆叠态、未测得 fail-closed、L3 四分支）；115 的 L1/L2 PASS 与 L3 SKIP |
+| R-6 系统版本监测 | unit / e2e | `host-watch.test.sh`（unit 段、原子写、不 source 基线清单）、`check-host-baseline.test.sh`（监测四分支）；115 的 `系统版本监测` PASS |
+| R-7 真机验收与机器边界 | e2e | 115 全量 `provision` rc=0 + 行为面三项（标签 / DENIED 窗口 / reload） |
+| R-8 三方案与证据纪律 | 全程 | 三方案先于取证提交；证据指纹与提交后的树一致；副本同步 0 处不一致 |
+
 ## 分层映射与通过标准
 
 | 层 × 被测单位 | stance | 通过标准 |
