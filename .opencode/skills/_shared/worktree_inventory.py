@@ -28,7 +28,10 @@
                    status --porcelain（脏检测）、rev-parse MERGE_HEAD（冲突检测）、
                    merge-base --is-ancestor（已合并判定）、
                    rev-list --left-right --count（ahead/behind 计数）、
-                   log --format=%H%x1f%s（领先提交主题）
+                   log --format=%H%x1f%s（领先提交主题）、
+                   log -1 --format=%ct（载体活跃：ref / change 目录最后提交时间）、
+                   ls-tree --name-only（B 形态：分支树上 tasks.md 存在性）、
+                   show <branch>:<path>（B 形态：分支侧 tasks.md 读取）
     调用失败时 API 回退到等价 CLI（opencode session list），并标记 fallback。
 
 价值盘点扩展字段（可选键，2026-11-06 起，向后兼容）:
@@ -41,6 +44,21 @@
   origin/<branch> 的领先数（未推送量，origin_ref 为 None 即无远端同名 ref）。
   detached worktree 以 head sha 充当 ref。
 
+  载体感知活跃字段（可选键，2026-11-07 起，向后兼容）:
+    git_worktrees[].{last_activity, stale_days}   现场型 per-site =
+      max(目录内会话 time_updated 最大值, committerdate)（source ∈
+      session / branch / session+branch 两源并列）
+    feature_branches[].{last_activity, stale_days}  分支型 per-branch =
+      committerdate（source = branch）
+    changes_registry[]（顶层新键，per-change 行）  master 登记型 = change 目录
+      在 master 的最后提交时间（source = master-registry）；登记未提交
+      （registered-uncommitted）视为新生，stale_days = 0；branch_tasks（B 形态
+      分支侧进度，可选键）= 分支有关联时经 git show 读分支上 tasks.md 的勾选
+      计数（source ∈ branch-tasks-md / branch-file-missing / branch-tasks-failed，
+      后两者计数 None；失败按存疑，[禁止] 臆断为「无任务」），无关联分支 -> None
+    last_activity = {unix, iso, source}；stale_days = 距盘点整天数（向下取整，
+    未来时间戳按 0）；last_activity / stale_days 同为 None = 不可得（存疑）。
+
 路径归一化: 所有目录输出统一为正斜杠。输出 JSON 供 gate / classify 模块或 AI 直接消费。
 """
 
@@ -50,6 +68,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import worktree_branch_changes
@@ -331,8 +350,183 @@ def worktree_change_tasks(directory):
     return tasks, source
 
 
+# ---- 载体感知活跃字段（价值盘点扩展，2026-11-07 起，可选键）----
+
+def _now():
+    """盘点时刻（unix 秒）。独立函数便于测试注入固定时刻。"""
+    return time.time()
+
+
+def _epoch_seconds(value):
+    """时间值归一为 unix 秒（float）；不可得 -> None（存疑）。
+
+    会话 time.updated 为毫秒（契约口径），>= 1e11 判毫秒折算秒——秒级时间戳
+    到公元 5138 年也 < 1e11，判据无歧义；分支 committerdate_unix 为秒字符串。
+    """
+    if value is None:
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return None
+    if v <= 0:
+        return None
+    if v >= 1e11:
+        v /= 1000.0
+    return v
+
+
+def _iso_from_unix(unix):
+    """unix 秒 -> 本地时间 ISO 字符串；None -> None。"""
+    if unix is None:
+        return None
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(unix))
+
+
+def stale_days_of(unix, now=None):
+    """距盘点的整天数（向下取整）；None -> None（存疑）。
+
+    未来时间戳（时钟偏斜）按 0 处理，不产生负数天数。
+    """
+    if unix is None:
+        return None
+    if now is None:
+        now = _now()
+    return max(0, int((now - unix) // 86400))
+
+
+def ref_committerdate(master_dir, ref):
+    """ref 最后提交时间（unix 秒）；ref 空 / git 失败 / 无提交 -> None（存疑）。
+
+    `git log -1 --format=%ct <ref>`：对分支名与裸 sha 一视同仁（detached
+    worktree 以 head sha 充当 ref，与 ahead_behind 同构）。
+    """
+    if not ref:
+        return None
+    code, out, _ = git(master_dir, "log", "-1", "--format=%ct", ref)
+    if code != 0:
+        return None
+    out = out.strip()
+    if not out:
+        return None
+    try:
+        return float(out.splitlines()[0])
+    except ValueError:
+        return None
+
+
+def site_last_activity(session_unix_list, branch_unix):
+    """现场型活跃（per-site）= max(目录内会话 time_updated 最大值, committerdate)。
+
+    返回 {"unix", "iso", "source"}，source ∈ session / branch / session+branch
+    （两源并列）；两侧均不可得 -> None（消费方按存疑处理）。stale_days 由
+    调用方经 stale_days_of 另算。
+    """
+    sess = max((s for s in (session_unix_list or []) if s is not None), default=None)
+    parts = []
+    if sess is not None:
+        parts.append(("session", sess))
+    if branch_unix is not None:
+        parts.append(("branch", branch_unix))
+    if not parts:
+        return None
+    source, winner = max(parts, key=lambda p: p[1])
+    if len(parts) == 2 and parts[0][1] == parts[1][1]:
+        source = "session+branch"
+    return {"unix": winner, "iso": _iso_from_unix(winner), "source": source}
+
+
+def master_change_activity(master_dir, name, now=None):
+    """master 登记型活跃（per-change）：change 目录在 master 的最后提交时间。
+
+    返回 (last_activity, stale_days)：
+      - 目录实有且有提交 -> ({"unix", "iso", "source": "master-registry"}, 天数)
+      - 目录实有但无提交 -> ({"unix": None, "iso": None,
+        "source": "registered-uncommitted"}, 0)——登记未提交视为新生，恒活跃
+      - 目录不存在 / git 失败 / 时间不可解析 -> (None, None)（存疑，禁止臆断）
+    """
+    if not name:
+        return None, None
+    change_dir = Path(master_dir) / "openspec" / "changes" / name
+    if not change_dir.is_dir():
+        return None, None
+    if now is None:
+        now = _now()
+    code, out, _ = git(
+        master_dir, "log", "-1", "--format=%ct", "--", f"openspec/changes/{name}",
+    )
+    if code != 0:
+        return None, None
+    out = out.strip()
+    if not out:
+        return ({"unix": None, "iso": None, "source": "registered-uncommitted"}, 0)
+    try:
+        unix = float(out.splitlines()[0])
+    except ValueError:
+        return None, None
+    return (
+        {"unix": unix, "iso": _iso_from_unix(unix), "source": "master-registry"},
+        stale_days_of(unix, now),
+    )
+
+
+# ---- B 形态分支侧 tasks 读取（2026-11-07 起，可选键）----
+
+# tasks.md 勾选解析（口径与 openspec 一致：x 大小写 + 任意间距算 done）。
+# 列表符 -/*/ +，复选框内间距任意；非复选框行（编号列表、畸形 [q]）不计。
+_TASK_DONE_RE = re.compile(r"^\s*[-*+]\s*\[\s*[xX]\s*\]")
+_TASK_BOX_RE = re.compile(r"^\s*[-*+]\s*\[\s*[xX ]\s*\]")
+
+
+def parse_tasks_md(text):
+    """tasks.md 勾选计数 -> {"total", "done", "incomplete"}。
+
+    total 为全部复选框行；`[x]` / `[X]`（间距任意）算 done；空文本 -> 全 0
+    （消费方按「任务数不可信」处理，与 worktree_branch_changes 的
+    undecidable 同构）。
+    """
+    total = done = 0
+    for line in (text or "").splitlines():
+        if _TASK_DONE_RE.match(line):
+            total += 1
+            done += 1
+        elif _TASK_BOX_RE.match(line):
+            total += 1
+    return {"total": total, "done": done, "incomplete": total - done}
+
+
+def branch_change_tasks(master_dir, branch, name):
+    """B 形态分支侧进度：`git show <branch>:openspec/changes/<name>/tasks.md`。
+
+    返回 {"total", "done", "incomplete", "source"}：
+      - 有副本 -> 勾选计数，source = "branch-tasks-md"
+      - 分支缺文件 -> 计数 None，source = "branch-file-missing"（分支实有、
+        该路径不在树上）
+      - 读取失败 -> 计数 None，source = "branch-tasks-failed"（git 失败，按存疑，
+        [禁止] 臆断为「无任务」）
+    branch / name 为空 -> None（无关联分支，无 B 形态读取）。
+    缺文件与失败的判别经 `ls-tree --name-only`（rc 0 + 空输出 = 路径不在树上），
+    不依赖本地化错误消息。
+    """
+    if not branch or not name:
+        return None
+    path = f"openspec/changes/{name}/tasks.md"
+    code, out, _ = git(master_dir, "ls-tree", "--name-only", branch, "--", path)
+    if code != 0:
+        return {"total": None, "done": None, "incomplete": None,
+                "source": "branch-tasks-failed"}
+    if not out.strip():
+        return {"total": None, "done": None, "incomplete": None,
+                "source": "branch-file-missing"}
+    code, out, _ = git(master_dir, "show", f"{branch}:{path}")
+    if code != 0:
+        return {"total": None, "done": None, "incomplete": None,
+                "source": "branch-tasks-failed"}
+    return {**parse_tasks_md(out), "source": "branch-tasks-md"}
+
+
 def build_inventory(project, master_dir, opencode_bin="opencode", project_source="arg"):
-    """组装项目盘点 JSON（四对象 + 关联）。master_dir 为执行入口（当前会话，须 master 分支）。
+    """组装项目盘点 JSON（四对象 + 关联 + 载体感知活跃字段）。master_dir 为执行入口（当前会话，须 master 分支）。
 
     `project` 为**完整 projectID**（经 `resolve_project_id` 解析；[禁止] 路径前缀）；
     为空时跳过 OpenCode 侧对象（会话 / 已保存 worktree）并记 `project_id_source` 原因。
@@ -375,6 +569,14 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             "category": category,
         })
 
+    # 会话按目录分组的活跃时间（现场型 last_activity 取源：目录内最大 time_updated）
+    session_unix_by_dir = {}
+    for s in normalized_sessions:
+        u = _epoch_seconds(s.get("time_updated"))
+        if s["directory"] and u is not None:
+            session_unix_by_dir.setdefault(s["directory"], []).append(u)
+    now = _now()  # 盘点时刻（载体活跃 stale_days 基准，测试可注入）
+
     # worktree API 归一化
     normalized_wt_api = [
         {"directory": normalize(w.get("directory", "")), "strategy": w.get("strategy", "")}
@@ -387,6 +589,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         ab = ahead_behind(master_dir, "master", b["name"])
         origin_ref = origin_counterpart(master_dir, b["name"])
         ab_origin = ahead_behind(master_dir, origin_ref, b["name"]) if origin_ref else None
+        b_unix = _epoch_seconds(b.get("committerdate_unix"))
         enriched_branches.append({
             **b,
             "merged_to_master": merged_into_master(b["name"], master_dir),
@@ -396,6 +599,12 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             "origin_ref": origin_ref,
             "ahead_origin": ab_origin["ahead"] if ab_origin else None,
             "behind_origin": ab_origin["behind"] if ab_origin else None,
+            # 分支型活跃（per-branch = committerdate）
+            "last_activity": (
+                {"unix": b_unix, "iso": _iso_from_unix(b_unix), "source": "branch"}
+                if b_unix is not None else None
+            ),
+            "stale_days": stale_days_of(b_unix, now),
         })
 
     # 分支 diff 命中的 changes（关联补充：命名匹配之外的多 change / 搭车）
@@ -416,6 +625,9 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         origin_ref = origin_counterpart(master_dir, branch)
         ab_origin = ahead_behind(master_dir, origin_ref, branch) if origin_ref else None
         tasks, tasks_source = worktree_change_tasks(d)
+        site_la = site_last_activity(
+            session_unix_by_dir.get(d, []), ref_committerdate(master_dir, ref),
+        )
         enriched_git_wt.append({
             **w,
             **state,
@@ -429,6 +641,9 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             "behind_origin": ab_origin["behind"] if ab_origin else None,
             "changes_tasks": tasks,
             "changes_tasks_source": tasks_source,
+            # 现场型活跃（per-site = max(会话 time_updated, committerdate)；detached 以 sha 充当 ref）
+            "last_activity": site_la,
+            "stale_days": stale_days_of(site_la["unix"], now) if site_la else None,
         })
 
     # ---- 关联 ----
@@ -489,6 +704,21 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         },
     }
 
+    # master 登记型活跃（per-change 行）：登记未提交视为新生（stale_days = 0）；
+    # B 形态分支侧进度（可选键）：分支有关联时读分支上的 tasks.md（缺文件 / 失败按存疑）
+    branch_by_change = {c["change"]: c["branch"] for c in change_to_branch}
+    changes_registry = []
+    for c in changes:
+        la, sd = master_change_activity(master_dir, c["name"], now)
+        changes_registry.append({
+            "name": c["name"],
+            "last_activity": la,
+            "stale_days": sd,
+            "branch_tasks": branch_change_tasks(
+                master_dir, branch_by_change.get(c["name"]), c["name"],
+            ),
+        })
+
     # OpenCode 孤儿记录：已保存 worktree 中「不在 git worktrees」的目录（记录在、git 无）
     git_dirs_n = {normalize(w["directory"]) for w in enriched_git_wt if w.get("directory")}
     orphan_records = [
@@ -503,6 +733,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "master_dir": master_dir_n,
         "changes": changes,
         "changes_source": changes_source,
+        "changes_registry": changes_registry,
         "sessions": normalized_sessions,
         "session_source": session_source,
         "worktrees_api": normalized_wt_api,

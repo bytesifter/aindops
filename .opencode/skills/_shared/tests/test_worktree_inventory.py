@@ -96,6 +96,9 @@ def _stub_fetchers(monkeypatch, worktrees_api, git_worktrees):
     monkeypatch.setattr(worktree_inventory, "commit_subjects", lambda *a, **k: [])
     monkeypatch.setattr(worktree_inventory, "origin_counterpart", lambda *a, **k: None)
     monkeypatch.setattr(worktree_inventory, "worktree_change_tasks", lambda *a, **k: ([], "cli"))
+    # 载体感知活跃字段原语（2026-11-07 起）：保持单元测试无外部进程
+    monkeypatch.setattr(worktree_inventory, "ref_committerdate", lambda *a, **k: None)
+    monkeypatch.setattr(worktree_inventory, "master_change_activity", lambda *a, **k: (None, None))
 
 
 def test_orphan_records_detects_records_without_git_worktree(monkeypatch):

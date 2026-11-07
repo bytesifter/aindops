@@ -113,6 +113,9 @@ def _stub_fetchers(monkeypatch, git_worktrees, feature_branches=None):
     monkeypatch.setattr(wi, "probe_worktree_state",
                         lambda *a, **k: {"dirty": False, "in_merge": False})
     monkeypatch.setattr(wi, "merged_into_master", lambda *a, **k: False)
+    # 载体感知活跃字段原语（2026-11-07 起）：保持单元测试无外部进程
+    monkeypatch.setattr(wi, "ref_committerdate", lambda *a, **k: None)
+    monkeypatch.setattr(wi, "master_change_activity", lambda *a, **k: (None, None))
 
 
 def test_build_inventory_attaches_value_fields(monkeypatch, tmp_path):
