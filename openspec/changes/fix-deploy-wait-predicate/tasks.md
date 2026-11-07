@@ -13,8 +13,8 @@
 
 > 本文档变更无需更新：`deploy/README.md` 契约面（动词表 / 退出码 / 证据形状）未承载等待内部实现，现行 L43「不以等待超时替代」与本 change 行为一致（文档影响分析豁免，`norms/AGENTS-docs.md` §三）。
 
-- [ ] 3.1 承接表划账：`dev-notes/requirements/add-deploy-wait-semantics/README.md` §三 表下追加划账注记（row 1 已由本 change 承接，附承接提交指向；设计 D5 只追加不改写）；验证：该文件 diff 仅追加行、原表行零改动
-- [ ] 3.2 元数据核对：`deploy/deploy.sh` 头部组件注释描述如含等待语义表述则同步措辞（不改契约面语义），`deploy/README.md` 元数据不动；验证：grep 确认入口头部与 README 无与新谓词矛盾的表述残留
+- [x] 3.1 承接表划账：`dev-notes/requirements/add-deploy-wait-semantics/README.md` §三 表下追加划账注记（row 1 已由本 change 承接，附承接提交指向；设计 D5 只追加不改写）；验证：该文件 diff 仅追加行、原表行零改动
+- [x] 3.2 元数据核对：`deploy/deploy.sh` 头部组件注释描述如含等待语义表述则同步措辞（不改契约面语义），`deploy/README.md` 元数据不动；验证：grep 确认入口头部与 README 无与新谓词矛盾的表述残留
 
 ## Workflow follow-up
 
