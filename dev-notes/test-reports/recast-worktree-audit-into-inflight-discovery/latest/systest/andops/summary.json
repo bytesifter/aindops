@@ -1,0 +1,16 @@
+{
+  "layer": "systest",
+  "unit": "andops",
+  "status": "pass",
+  "code_fingerprint": "99d786a3027b4629523c8c0fda390e600968739d673e065612c003d58fd48854",
+  "timestamp": "2026-11-07T12:45:58+08:00",
+  "counts": {
+    "cases": 240,
+    "passed": 240,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner"
+}
