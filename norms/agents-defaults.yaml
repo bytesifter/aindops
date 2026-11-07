@@ -224,6 +224,8 @@ machine:
   monitor_ns: monitoring
   grafana_datasource_url: http://127.0.0.1:9090
   grafana_dashboards_dir: /var/lib/grafana/dashboards
+  # 社区看板固定 revision（grafana.com；[必须] 固定、[禁止] latest，见 machine-standards.md §4.12）
+  grafana_dashboard_revisions: "1860:46,13332:12,16367:1"
   proxy_enable: off
   monitor: on
   pod_subnet: 192.168.57.0/24

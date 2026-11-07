@@ -75,28 +75,36 @@ else
     log "registry/nerdctl 未就绪，跳过 KSM seed（configure 后再补）"
 fi
 
-# ---- 下载监控自带看板（grafana.com，latest 修订；失败不致命，configure 段降级为仅数据源） ----
+# ---- 下载监控自带看板（grafana.com，固定 revision；失败不致命，configure 段降级为仅数据源） ----
 # 面板来源有两类，勿混淆：
-#   [1] 社区大盘（本节）：按 grafana.com id 公网下载（如 node-exporter-full / k8s 系列）。
+#   [1] 社区大盘（本节）：id / slug 取自清单表（lib/monitor-dashboards.lib.sh），
+#       按 machine.grafana_dashboard_revisions 的固定 revision 下载（[禁止] 用 latest）。
 #   [2] 本仓采集项的自绘面板：由 configure-monitor 以**配置方式**生成（见该脚本的面板段），
 #       不在本节下载——本仓自有的采集项在上游没有对应大盘。
 # [禁止] 误以为所有面板都来自 grafana.com（新增采集项的面板不适用该路径）。
 mkdir -p "${CACHE_DIR}/dashboards"
 DASHBOARDS_FETCHED=0
-for pair in "1860:node-exporter-full" "13332:kube-state-metrics-v2" "16367:kubernetes-compute-resources-node-pods"; do
-    id="${pair%%:*}"; slug="${pair##*:}"
-    dst="${CACHE_DIR}/dashboards/${id}-${slug}.json"
+DASHBOARDS_TOTAL=0
+for row in "${MONITOR_DASHBOARDS[@]}"; do
+    IFS='|' read -r source id slug _uid _title <<< "${row}"
+    [ "${source}" = "upstream" ] || continue
+    DASHBOARDS_TOTAL=$((DASHBOARDS_TOTAL+1))
+    # revision 缺失即 die（不回落 latest：那正是两台机器对不齐的根因）
+    rev="$(dashboard_revision "${id}")"
+    dst="${CACHE_DIR}/dashboards/${id}-r${rev}.json"
+    # 旧命名缓存件（<id>-<slug>.json）已不再被任何消费者读取：随缓存键迁移收敛（幂等）
+    rm -f "${CACHE_DIR}/dashboards/${id}-${slug}.json"
     if [ -s "${dst}" ]; then DASHBOARDS_FETCHED=$((DASHBOARDS_FETCHED+1)); continue; fi
-    if am_dl "https://grafana.com/api/dashboards/${id}/revisions/latest/download" "${dst}" 2>/dev/null; then
+    if am_dl "https://grafana.com/api/dashboards/${id}/revisions/${rev}/download" "${dst}" 2>/dev/null; then
         # 时区归一化 utc -> browser（幂等；仅替换 utc）
         sed -i 's|"timezone"[[:space:]]*:[[:space:]]*"utc"|"timezone": "browser"|g' "${dst}" 2>/dev/null || true
         DASHBOARDS_FETCHED=$((DASHBOARDS_FETCHED+1))
     else
         rm -f "${dst}"
-        log "[prepare-monitor] 警告：看板 ${id} 下载失败（configure 段将降级为仅数据源）"
+        log "[prepare-monitor] 警告：看板 ${id}（r${rev}）下载失败（configure 段将降级为仅数据源）"
     fi
 done
-log "[prepare-monitor] 自带看板 ${DASHBOARDS_FETCHED}/3 已缓存（${CACHE_DIR}/dashboards）"
+log "[prepare-monitor] 自带看板 ${DASHBOARDS_FETCHED}/${DASHBOARDS_TOTAL} 已缓存（${CACHE_DIR}/dashboards）"
 
 # ---- 验证（就绪 = 已缓存 或 机器已具备；两者皆无即 die——[禁止] 把「未就绪」当「完成」）----
 n=0; total=0

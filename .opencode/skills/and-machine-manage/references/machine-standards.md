@@ -170,6 +170,16 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - 消费者级观测端点 [必须] 仅监听**回环**（组件监听多无鉴权）。
 - 跨域交付仍按安全红线：机器域只读观测经**线下报告 + 人**，[禁止] 传递写指令。
 
+**整机看板命名与归属**（本节与 §4.13 的看板同受本条约束）：
+
+- **folder**：统一 `AndOps`；[禁止] 落在 Grafana 默认 General（与手工导入件混在一起就无法分辨归属）。
+- **uid**：统一 `andops-` 前缀并按域命名（`andops-node` / `andops-kube-state` / `andops-kube-compute` / `andops-observability` / `andops-buildkit`）；[禁止] 沿用上游 uid（grafana.com 数字 id、个人前缀、哈希三套制式无法收敛）。
+- **标题**：统一 `AndOps · <中文主题>`；上游件的英文原名 [禁止] 直接充当界面标题，须移入 `description`。
+- **tags**：固定五项 `andops` / `machine` / `source:<upstream|generated>` / `domain:<域>` / `machine:<HOST>`。
+- **机器维度**：每张看板 [必须] 带 `machine:<HOST>` tag；`description` [必须] 写明机器与来源（上游件含 grafana.com id、原名与 revision）。
+- **文件名**：统一 `<uid>.json`；[禁止] 文件名携带 grafana.com id / slug。
+- **上游 revision**：来源为 grafana.com 的看板 [必须] 按**固定 revision** 下载，取值唯一来源为 `norms/agents-defaults.yaml` 的 `machine.grafana_dashboard_revisions`；[禁止] 使用 `revisions/latest`。
+
 ### 4.13 构建级观测（buildkitd 原生 instrument）
 
 [必须] **构建级观测**走 buildkitd 原生 OTel 端点（`--debugaddr`，[必须] 仅回环；`v0.31.0` 起提供，上游 `#6736`）：
@@ -182,7 +192,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 - 名称权威 = 上游 `#6736`（`docs/metrics.md` 运营指南为未合并 follow-up，以 PR 内定义为准）。
 - [禁止] 引入第三方构建指标 exporter（自有指标名与原生 instrument 不兼容，另需常驻组件）。
-- 构建级面板 [必须] 由**供给生成**（配置即代码；固定 `uid` / `title` 幂等覆盖）；duration 面板经 classic buckets 表达式可绘（`histogram_quantile` / `_sum` ÷ `_count`），[禁止] 留空 panel。
+- 构建级面板 [必须] 由**供给生成**（配置即代码；`uid` / `title` 的固定与命名规则见 §4.12，[禁止] 在本节另立一套）；duration 面板经 classic buckets 表达式可绘（`histogram_quantile` / `_sum` ÷ `_count`），[禁止] 留空 panel。
 - 端点消费者仅本机 Prometheus；[禁止] 监听公网。
 
 ### 4.14 共享测试 runner 镜像供给（测试基础设施平台件）

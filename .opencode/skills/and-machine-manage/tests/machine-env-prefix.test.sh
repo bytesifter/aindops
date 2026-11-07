@@ -31,6 +31,7 @@ has_key() { case "$2" in *"$1='"*) echo 1 ;; *) echo 0 ;; esac; }
 export LOCAL_PATH_DIR="/data/local-path" CACHE_DIR="/data/cache" \
     REGISTRY_DATA_DIR="/data/registry" ANDOPS_HOME="/data/andops" STORAGE_CLASS="longhorn" \
     K8S_VERSION="v1.99.0" LPP_VERSION="v9.9.9" REGISTRY_UI_IMAGE="registry-ui:v9" \
+    GRAFANA_DASHBOARD_REVISIONS="1860:46,13332:12,16367:1" \
     OWNER_GATE="on" \
     HOST_BASELINE_OS_FAMILY="ubuntu" HOST_BASELINE_OS_MIN="26.04" \
     HOST_BASELINE_KERNEL_MIN="7.0.0" HOST_BASELINE_APPARMOR_MIN="5.0"
@@ -48,6 +49,13 @@ for k in K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION \
     REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE; do
     t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
 done
+
+echo "看板目录键（供给消费；revision 固定值来源唯一在 machine.grafana_dashboard_revisions）"
+for k in GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR GRAFANA_DASHBOARD_REVISIONS; do
+    t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
+done
+t "GRAFANA_DASHBOARD_REVISIONS 值原样透传" "GRAFANA_DASHBOARD_REVISIONS='1860:46,13332:12,16367:1'" \
+    "$(printf '%s' "${pfx}" | tr ' ' '\n' | grep '^GRAFANA_DASHBOARD_REVISIONS=')"
 
 echo "阈值 / 网络 / 加速源键"
 for k in CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE OBSERVE_SECTION_TIMEOUT DNS_SERVERS NETPREP_DNS_FALLBACK \

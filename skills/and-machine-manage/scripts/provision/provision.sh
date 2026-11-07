@@ -193,11 +193,22 @@ REGISTRY_UI='${REGISTRY_UI:-on}' \
 $(am_machine_env_prefix)"
 
 am_step() { # $1=名称  $2=payload 路径
+    local prelude="" ok=0
     if [ ! -f "$2" ]; then
         am_record "$1" FAIL "payload 未落地：$(basename "$2")"
         return 1
     fi
-    if am_pipe_payload "${AM_EXPORT}" < "$2"; then
+    # 看板清单随 payload 前置（prepare-monitor 与 configure-monitor 共用同一张表；
+    # 见 references/machine-standards.md §4.12 与 lib/monitor-dashboards.lib.sh）。
+    case "$(basename "$2")" in
+        prepare-monitor.sh|configure-monitor.sh) prelude="${SCRIPT_DIR}/../lib/monitor-dashboards.lib.sh" ;;
+    esac
+    if [ -n "${prelude}" ]; then
+        am_pipe_payload "${AM_EXPORT}" < <(cat "${prelude}"; printf '\n'; cat "$2") && ok=1
+    else
+        am_pipe_payload "${AM_EXPORT}" < "$2" && ok=1
+    fi
+    if [ "${ok}" -eq 1 ]; then
         am_record "$1" PASS "完成"
     else
         am_record "$1" FAIL "目标机执行失败（见上方输出）"
