@@ -22,7 +22,9 @@ cd "${ROOT}" || exit 2
 export DNS_SERVERS="223.5.5.5 114.114.114.114"
 export REGISTRY_DATA_DIR="/srv/registry" LOCAL_PATH_DIR="/opt/local-path-provisioner" \
     STORAGE_CLASS="local-path" CONTAINERD_ENDPOINT="unix:///run/containerd/containerd.sock" \
-    CLOCK_OFFSET_THRESHOLD="1"
+    CLOCK_OFFSET_THRESHOLD="1" \
+    HOST_BASELINE_OS_FAMILY="ubuntu" HOST_BASELINE_OS_MIN="26.04" \
+    HOST_BASELINE_KERNEL_MIN="7.0.0" HOST_BASELINE_APPARMOR_MIN="5.0" ARCH="amd64"
 
 pass=0; fail=0
 t() { if [ "$2" = "$3" ]; then printf '  PASS  %s\n' "$1"; pass=$((pass+1)); else printf '  FAIL  %s\n        expect: %s\n        actual: %s\n' "$1" "$2" "$3"; fail=$((fail+1)); fi; }
@@ -36,6 +38,12 @@ mkdir -p "${TMP}/bin"
 cat > "${TMP}/bin/ssh" <<'EOF'
 #!/usr/bin/env bash
 cat >/dev/null   # 排空 stdin：避免写端 SIGPIPE(141)（同 owner-gate.test.sh 桩）
+# 宿主基线门禁探针（供门禁取数；不连机器）
+case "$*" in
+    *"/etc/os-release"*)
+        printf '架构\tamd64\nOS发行版\tubuntu\nOS版本\t26.04\n内核基线\t7.0.0-42-generic\nAppArmor\t5.0.2\n'
+        exit 0 ;;
+esac
 printf 'PAYLOAD-OK\n'
 exit 0
 EOF

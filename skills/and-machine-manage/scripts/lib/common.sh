@@ -70,10 +70,17 @@ am_load_machine() { # $1=仓库根  $2=机器名
     LOCAL_PATH_DIR="${LOCAL_PATH_DIR:?缺 LOCAL_PATH_DIR：见 norms/agents-defaults.yaml 的 machine.local_path_dir（由调用方注入）}"
     CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine.containerd_endpoint（由调用方注入）}"
     STORAGE_CLASS="${STORAGE_CLASS:?缺 STORAGE_CLASS：见 norms/agents-defaults.yaml 的 machine.storage_class（由调用方注入）}"
+    # 宿主基线四键（下限语义：判据为「实测 >= 下限」，见 references/machine-standards.md §4.15）：
+    # 值来源唯一在 norms/agents-defaults.yaml 的 machine.host_baseline；此处只做 fail-fast。
+    HOST_BASELINE_OS_FAMILY="${HOST_BASELINE_OS_FAMILY:?缺 HOST_BASELINE_OS_FAMILY：见 norms/agents-defaults.yaml 的 machine.host_baseline.os_family（由调用方注入）}"
+    HOST_BASELINE_OS_MIN="${HOST_BASELINE_OS_MIN:?缺 HOST_BASELINE_OS_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.os_min（由调用方注入）}"
+    HOST_BASELINE_KERNEL_MIN="${HOST_BASELINE_KERNEL_MIN:?缺 HOST_BASELINE_KERNEL_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.kernel_min（由调用方注入）}"
+    HOST_BASELINE_APPARMOR_MIN="${HOST_BASELINE_APPARMOR_MIN:?缺 HOST_BASELINE_APPARMOR_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.apparmor_min（由调用方注入）}"
     # 外部入口基域名不再声明：由 HOST 派生（= <HOST>.nip.io），见 lib/addressing.lib.sh。
     # 机器面若残留 BASE_DOMAIN，目标侧守卫会报「已退役」——[禁止] 在此静默丢弃。
     export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY
     export CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR CONTAINERD_ENDPOINT
+    export HOST_BASELINE_OS_FAMILY HOST_BASELINE_OS_MIN HOST_BASELINE_KERNEL_MIN HOST_BASELINE_APPARMOR_MIN
     export K8S_VERSION HELM_VERSION BUILD_HOST PROXY_ENABLE PROXY MONITOR DNS_SERVERS
 }
 
@@ -81,7 +88,7 @@ am_load_machine() { # $1=仓库根  $2=机器名
 # 单一来源：值由调用方（AI）自 norms/agents-defaults.yaml 的 machine 段读入、经 env 注入宿主侧；
 # 本函数只做【转发】——把机器域键原样带给**目标机侧**（守卫 floor*.sh / 供给脚本 provision/*）。
 # [禁止] 在本函数提供兜底字面值：那会把"值来源"变成两处（见 change align-machine-domain-value-flow）。
-AM_MACHINE_ENV_KEYS="SSH_USER ARCH REGISTRY_PORT REGISTRY_UI_PORT REGISTRY_UI CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR ANDOPS_HOME CONTAINERD_ENDPOINT BUILDKITD_ADDR DEPLOY_KEY_PATH MONITOR_NS GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR PROXY_ENABLE PROXY MONITOR POD_SUBNET SERVICE_CIDR STORAGE_CLASS CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS DNS_FALLBACK DNS_PROBE_DOMAIN NETPREP_DNS_FALLBACK NETPREP_PROBE_DOMAIN NETPREP_NETPLAN_FILE GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION SANDBOX_VERSION BUILDKIT_MAX_USED_SPACE BUILDKIT_RESERVED_SPACE BUILDKIT_DEBUG_ADDR BUILDKIT_CPU_QUOTA CONTAINERD_METRICS_ADDR REGISTRY_METRICS_PORT REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE MACHINE_SCOPE_UNITS MACHINE_SCOPE_PACKAGES MACHINE_BASELINE_NS OWNER_GATE OBSERVE_SECTION_TIMEOUT BUILDKIT_KEEP_DURATION RUNNER_PYTHON_BASE RUNNER_NODE_BASE RUNNER_GO_BASE RUNNER_PYTHON_IMAGE RUNNER_NODE_IMAGE RUNNER_GO_IMAGE"
+AM_MACHINE_ENV_KEYS="SSH_USER ARCH REGISTRY_PORT REGISTRY_UI_PORT REGISTRY_UI CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR ANDOPS_HOME CONTAINERD_ENDPOINT BUILDKITD_ADDR DEPLOY_KEY_PATH MONITOR_NS GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR PROXY_ENABLE PROXY MONITOR POD_SUBNET SERVICE_CIDR STORAGE_CLASS CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS DNS_FALLBACK DNS_PROBE_DOMAIN NETPREP_DNS_FALLBACK NETPREP_PROBE_DOMAIN NETPREP_NETPLAN_FILE GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION SANDBOX_VERSION BUILDKIT_MAX_USED_SPACE BUILDKIT_RESERVED_SPACE BUILDKIT_DEBUG_ADDR BUILDKIT_CPU_QUOTA CONTAINERD_METRICS_ADDR REGISTRY_METRICS_PORT REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE MACHINE_SCOPE_UNITS MACHINE_SCOPE_PACKAGES MACHINE_BASELINE_NS OWNER_GATE OBSERVE_SECTION_TIMEOUT BUILDKIT_KEEP_DURATION RUNNER_PYTHON_BASE RUNNER_NODE_BASE RUNNER_GO_BASE RUNNER_PYTHON_IMAGE RUNNER_NODE_IMAGE RUNNER_GO_IMAGE HOST_BASELINE_OS_FAMILY HOST_BASELINE_OS_MIN HOST_BASELINE_KERNEL_MIN HOST_BASELINE_APPARMOR_MIN INGRESS_ROLLOUT_TIMEOUT"
 am_machine_env_prefix() { # 输出 `NAME='value' NAME='value'`（未设者输出空值，由目标机侧 fail-safe 处理）
     local k out=""
     for k in ${AM_MACHINE_ENV_KEYS}; do
@@ -107,6 +114,7 @@ am_confirm() { # $1=动作描述
 #   · 证据取不到记「未观测（原因）」仍 HOLD（fail-closed）；闸门 on 时吸收能力集级 am_confirm（不双确认）
 #   · [禁止] 未向人出示确认单前计算或猜测回执码（G7 红线，正文见 machine-standards.md）
 AM_EXIT_HOLD=3   # HOLD 退出码：闸门拦截（零写流量）与一般失败的区分位
+AM_EXIT_BASELINE=4   # 宿主基线低于下限：入口门禁拒绝（零写流量）
 
 # 回执码：引用 floor 纯函数 fl_owner_receipt（machine + 计划范围要素 + 当日日期 短哈希）。
 # 仅确认单产出流程内调用（见上方红线）。
@@ -185,11 +193,68 @@ am_env_consequence() { # $1=单元名 → 后果文本
     esac
 }
 
+# ---- 宿主基线门禁（只读；设计 D1–D3，规定见 references/machine-standards.md §4.15）----
+# 按 lib/host-baseline.env 的静态子集一次取回实测值（架构 / OS 家族与下限 / 内核 / AppArmor），
+# 比较一律在控制侧做（ge 走 am_version_ge；两端同一实现）。**只读**：不发任何写动作。
+#   返回 0 → 全部达标；返回 1 → 存在偏离（偏离项入 AM_BASELINE_DEVIATIONS，供调用方记 WARN / 出路）。
+# 逐项输出「期望 vs 实测」，使拒绝本身可诊断。缺注入键即 fail-fast（[禁止] 静默按达标处理）。
+AM_BASELINE_DEVIATIONS=()
+am_host_baseline_gate() {
+    local manifest="${AM_LIB_DIR}/host-baseline.env"
+    [ -f "${manifest}" ] || am_die "缺宿主基线断言清单：${manifest}"
+    command -v am_version_ge >/dev/null 2>&1 || . "${AM_LIB_DIR}/version-compare.lib.sh"
+
+    local name probe how key want have script="" raw rc=0 ok
+    AM_BASELINE_DEVIATIONS=()
+    while IFS=$'\t' read -r name probe how key; do
+        name="${name%$'\r'}"; probe="${probe%$'\r'}"; how="${how%$'\r'}"; key="${key%$'\r'}"
+        case "${name}" in ''|\#*) continue ;; esac
+        script="${script}printf '%s\\t' '${name}'; { ${probe}
+} 2>/dev/null | head -n1
+"
+    done < "${manifest}"
+
+    if ! raw="$(am_ssh_run "${script}")"; then
+        am_warn "宿主基线探测失败：目标机不可达（$(am_ssh_target)）"
+        return 1
+    fi
+
+    local -A HAVE=()
+    while IFS=$'\t' read -r name have; do
+        [ -n "${name}" ] && HAVE["${name}"]="${have}"
+    done <<< "${raw}"
+
+    while IFS=$'\t' read -r name probe how key; do
+        name="${name%$'\r'}"; how="${how%$'\r'}"; key="${key%$'\r'}"
+        case "${name}" in ''|\#*) continue ;; esac
+        want="${!key:-}"
+        [ -n "${want}" ] || am_die "缺注入键 ${key}：见 norms/agents-defaults.yaml 的 machine 段（宿主基线门禁需要）"
+        have="${HAVE[${name}]:-}"
+        ok=0
+        if [ -n "${have}" ]; then
+            case "${how}" in
+                eq) [ "${have}" = "${want}" ] && ok=1 ;;
+                ge) am_version_ge "${have}" "${want}" && ok=1 ;;
+                *)  am_die "断言清单 ${name} 的比较方式非法：${how}（闭集 ge|eq）" ;;
+            esac
+        fi
+        if [ "${ok}" = "1" ]; then
+            am_log "宿主基线 ${name}: 期望${how} ${want}，实测 ${have} — OK"
+        else
+            AM_BASELINE_DEVIATIONS+=("${name}|${want}|${have}")
+            am_warn "宿主基线 ${name}: 期望${how} ${want}，实测 ${have:-未测得} — 偏离"
+            rc=1
+        fi
+    done < "${manifest}"
+    return "${rc}"
+}
+
 # ---- 目标机 ssh 原语（见 lib/ssh.sh）----
 # 把「机器基线清单 + 网络预处理 + 回收原语 + 目标侧脚本（stdin）」合成后送目标机执行。
 # 目标机无需仓库 checkout：清单/原语随脚本走（不依赖目标机上的固定 checkout）。
 am_pipe_payload() { # $1=env 前缀  < 目标侧脚本（stdin）
     am_ssh_pipe "${1:-}" < <(cat "${AM_LIB_DIR}/baseline.env"; printf '\n'; \
+        cat "${AM_LIB_DIR}/version-compare.lib.sh"; printf '\n'; \
         cat "${AM_LIB_DIR}/netprep.lib.sh"; printf '\n'; \
         cat "${AM_LIB_DIR}/addressing.lib.sh"; printf '\n'; \
         cat "${AM_LIB_DIR}/teardown.lib.sh"; printf '\n'; \

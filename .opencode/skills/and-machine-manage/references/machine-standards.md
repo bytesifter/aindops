@@ -47,6 +47,7 @@
 
 - 能力清单 [禁止] 遗漏真依赖（containerd 先于 k8s/buildkit；registry 先于 seed；DNS 先于下载）。
 - 单步失败即停（收敛过程不盲目继续）；末段跑只读就绪判定 `check`。
+- **门禁 [必须] 在入口，[禁止] 做成能力单元**（宿主基线门禁即此形状，见 §4.15）：能力单元会被 `--only` 的选择集与 `pre` 闭包**排除**，门禁因此可被跳过；入口门禁的语义是「拒绝进入」，与能力单元的「收敛到某状态」不同，[禁止] 用后者表达前者。
 
 **供给选择粒度（选择型供给）**：`provision` / `repair` [必须] 支持 `--only <单元>[,…]`——供给要能表达「这次只收敛这一段」，而 [禁止] 让调用方为此付出无关的环境级代价：
 
@@ -108,6 +109,8 @@
 **同源优先于补 CORS**：同源既消除跨源缺陷类，又把判定折回机器域已有的本机视点；补 CORS 则固化跨源破例、并把判定推给机器域没有的浏览器视点。
 确定性校验：`tests/registry-ui-surface.test.sh`（构造 / 能力单元 / 判定 / 播报一致性，含负向用例）。
 
+**判据梯度实例（2026-11 ingress 故障）**：对外可达端点 [必须] 按 L1 对象存在 → L2 就绪且**实际生效**的约束正确 → L3 数据面通 三级判定，[禁止] 以 L1 单独作为对外可达的判定依据——本次故障期间 `ingressclass` 对象存在（L1）为绿、数据面为红（pod 1/1 而 `Error reloading NGINX` 不停），L1 单独判定会产生**假绿**。实例与判据见 §4.15。
+
 ### 4.8 prepare↔configure 契约（不变量）
 
 机器域的「制品准备」与「配置」两段 [必须] 遵守**缓存契约**（`lib/baseline.env`）：**prepare 保证制品缓存就绪；configure 硬依赖缓存**（`from_cache`）。由此两条不变量：
@@ -151,6 +154,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 - 上限 [必须] 落在**实际执行构建的 cgroup**：`buildkit` 的 OCI executor 自建**根级** cgroup（`/buildkit/<id>`），**不在** `buildkitd.service` 的子树内——`CPUQuota` 只约束守护进程，[禁止] 把它当作构建上限（实测：8 路压测期间 unit 的 `cpu.stat` 仅增约 1.6 秒，`/buildkit` 增约 317 秒）。
 - 因该 cgroup 位于根级、systemd 覆盖不到，上限 [必须] 由**供给写入的 systemd 单元**在 `buildkitd` 启动后写入 `/buildkit/cpu.max`（幂等、可 `systemctl` 查询）；[禁止] 人工或一次性脚本直写（会留下未声明的漂移）。
+- 该根级目录 [必须] 由供给**主动创建**：executor 的根 cgroup 是 buildkit **首次构建时按需 mkdir** 的，守护进程启动后并不存在——oneshot 若只"等待它就绪"必然超时（实测 buildkit v0.33.1 等满 20s 仍无），随后整段供给中断。实测预建目录后构建正常、构建期子 cgroup 落在该目录下并受 `cpu.max` 约束。
 - 判据 [必须] 是可观测的结果：unit 参数与 `/buildkit/cpu.max` 都与声明值一致，且构建期 `/buildkit/cpu.stat` 出现 `nr_throttled` 增量。
 
 > 与 §4.6 对称：§4.6 管**增长**（磁盘），本节管**争用**（算力）。
@@ -191,6 +195,75 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - [必须] 构建期包依赖走**加速镜像源**（apt / pip / npm / GOPROXY 镜像 ARG 内置于 payload，见 `norms/AGENTS-deploy.md` §十）。
 - [禁止] 将 runner 镜像定性为**应用制品**：应用 [禁止] 以其为构建基础镜像、[禁止] 进任何项目镜像清单；其回收不在 ns 启发式应用镜像删除口径（带 tag 镜像机器域本就不回收，随机器生命周期存续）。
 - [必须] 就绪判定含「测试runner镜像」项（本地 registry 目录可达性）；缺失时非零并给出可操作原因（指向 `ensure-runner-images`）。
+
+### 4.15 宿主基线（下限语义 + 入口门禁）
+
+[必须] 机器宿主基线以**下限**表达（`norms/agents-defaults.yaml` 的 `machine.host_baseline` 四键：`os_family` / `os_min` / `kernel_min` / `apparmor_min`，由调用方注入并经 `lib/common.sh` 的 `AM_MACHINE_ENV_KEYS` 转发）：判据一律为**实测 >= 下限**，[禁止] 任何一处写回等值匹配（`24.04|26.04`、`= 7.0.0`）——下限语义使合规机器不因「比基线更新」而被判红。
+
+- **期望值单一来源**：断言清单 `lib/host-baseline.env` 为「名称 | 远端只读探针 | 比较方式 | 期望键」四段式，[禁止] 在清单内写版本字面量；版本比较器 `lib/version-compare.lib.sh` 的 `am_version_ge` 为目标侧与控制侧**同一实现**（随 `am_pipe_payload` 串接下发），[禁止] 依赖 `dpkg --compare-versions`（控制侧可能无）或 `sort -V`（行为需另验）。
+- **门禁在入口、分级执行**：门禁 [必须] 位于 `provision` 入口（`--plan` 之后、机主闸门 G7 之前），[禁止] 做成能力单元（见 §4.1 不变量）；**全量供给硬拦**（零写流量，退出码 `4`），**`--only` 软告警放行**（偏离项记 `WARN` 并继续）——定向修复不得被基线拦死，否则「先在旧机上装监测」这类合法动作无法落地。
+- **失败输出自带出路**：门禁拒绝时 [必须] 同时给出三条出路（升级基线 / 重建机器 / 走 `--only` 定向修复），使门禁本身承担决策记录职责。
+- **判定分两层**：静态判定 = OS 家族 / OS 版本 / 内核 / AppArmor 四项下限比较（`check` 的 `OS发行版` / `OS版本` / `内核基线` / `AppArmor`）；行为判定 = 运行时**实际生效**的 AppArmor 约束非受限（§4.15 容器侧覆盖面 + ingress L2），[禁止] 只判静态而把「配置正确、行为仍被拦」当作达标。
+
+**统一配置（两条覆盖面，均不可省）**：
+
+- **CRI 覆盖面**：`containerd` 配置的 CRI 段置 `disable_apparmor = true`——覆盖**全部 k8s 工作负载**（含共享机上的租户 pod）。只做 k8s 对象标签（`appArmorProfile`）不够：标签能否生效取决于 CRI 是否施加 profile。
+- **nerdctl 覆盖面**：非 k8s 容器（registry / registry-ui 等 `nerdctl run`）不受 CRI 开关管辖，[必须] 逐处显式 `--security-opt apparmor=unconfined`。
+- **两条覆盖面的差异**：CRI 开关是**机器级、一次到位**的（覆盖此后全部 k8s 工作负载含租户，包括 ingress-nginx），但**管不到** `nerdctl run` 起的容器；后者只能逐处加参数，新增 `nerdctl run` 容器时 [必须] 同步补参数（`tests/apparmor-unification.test.sh` 以计数守卫，漏一处即红）。
+- **`appArmorProfile` 是铭牌而非防线**：当 CRI `disable_apparmor = true` 时，k8s 对象上的 `securityContext.appArmorProfile` [禁止] 被当作有效约束——真正决定行为的是 CRI 开关；保留该字段只为声明意图与在开关回退时仍有保护，[禁止] 以「已设 `appArmorProfile`」作为行为判定的依据（行为判定见 §4.15 判定分两层）。
+- [禁止] 以「把宿主机 AppArmor 整体关掉」代替上述两条：机器级关闭会波及共享机上**所有**租户，且把故障原因从可见变为不可见。
+
+**为何放弃机器级 AppArmor（依据）**：Ubuntu 26.04 的内核 `7.0.0` 线上，`ingress-nginx` 的 reload 子进程（`check-status`）向主进程发 SIGHUP 被 AppArmor 以 `apparmor="DENIED" operation="signal"` 拒绝，表现为 controller 日志反复 `Error reloading NGINX`、配置不生效而 pod 仍 `Ready`（同组件在 Ubuntu 24.04 / 内核 `6.8.0` / AppArmor `4.0.1` 上正常）。以 CRI `disable_apparmor` + `--security-opt apparmor=unconfined` 收敛后，同一机器出现 `Backend successfully reloaded`，数据面恢复 200。
+
+**ingress 显式面（五项）**：本仓对 ingress-nginx 只声明自己负责的五处，[禁止] 接管整份上游清单（上游版本推进时差异由 owner 决定，[禁止] 由供给段暗改）：
+
+| 面 | 取值 | 为什么必须显式 |
+|----|------|----------------|
+| `hostNetwork` | `true` | 上游清单无此行；不声明则入口不监听宿主端口 |
+| `securityContext.appArmorProfile` | `Unconfined` | 铭牌（见上），保证开关被回退时不立刻复发 |
+| `dnsPolicy` | `ClusterFirstWithHostNet` | 上游默认 `ClusterFirst`，与 hostNetwork 不匹配（DNS 走 pod 网段解析器） |
+| rollout 容忍 | 超时即失败（`INGRESS_ROLLOUT_TIMEOUT`，[必须] ≥ 优雅期 + 调度余量） | [禁止] `|| log` 把升级失败降级成提示——那会把「就绪」判给没起来的控制器 |
+| 更新语义 | Recreate（单副本 + hostNetwork ⇒ 同节点只能一个实例 ⇒ `maxSurge` 用不上，断服窗口 ≈ `terminationGracePeriodSeconds`） | 无人声明时会被误读成滚动更新，从而低估断服窗口 |
+
+**判据梯度（L1 → L2 → L3，[禁止] 以低层代替高层）**：L1 对象存在（deployment / ingressclass 在）→ L2 就绪且**实际生效的标签非受限**（pods Ready + rollout 完成 + 容器标签非受限 profile）→ L3 数据面通（带 `Host` 头请求非 5xx + 日志无 `Error reloading NGINX`）。本次故障期间 L1 为绿、L3 为红——故 [禁止] 以 L1 单独作为对外可达的判定依据。
+
+**回退条件**：当 containerd 或 AppArmor 修复了该 stacking / signal 约束行为（在目标版本上复验 reload 不再被 `DENIED`），[必须] 重新评估是否恢复受限 profile——本条规定的是**当前版本组合**下的收敛手段，不是永久立场。
+
+**已登记债务（115 曾长期不合规——2026-11-07 已关闭）**：机器 `115` 在 2026-11-06 实测为 `24.04` / `6.8.0-142` / AppArmor `4.0.1`，低于基线三项，当时按**已知长期不合规**登记，不为其开 per-host 例外（例外会把「机器不对」变成「配置问题」，门禁失去意义）：
+
+- 当时的后果：全量 `provision` 在 115 上 `exit 4`（零写流量，不可初始化）；`check` 的 `OS版本` / `内核基线` / `AppArmor` 三项长期红；ingress 在该机上反而正常（同组件在旧内核 + 旧 AppArmor 上不受此约束），[禁止] 据此把基线降到 24.04。
+- 三条出路（保留为拒绝时的通用出路）：① 升级基线（须附复验依据，走人裁决）；② 重建机器为当前基线；③ 长期只经 `--only` 定向修复（含 `--only ensure-host-watch` 装监测，使它能自己报出不合规）。
+- **关闭依据（2026-11-07 实测）**：115 已为 `ubuntu 26.04` / `7.0.0-43-generic` / AppArmor `5.0.2` / `dpkg --print-architecture=amd64`，四项基线全 PASS——升级由机主侧完成，本次变更 [禁止] 记作自己做过升机。按关闭条件本条移出债务。
+- 关闭后的**副作用（留下登记）**：115 不再天然是"不合规负样本"，负向路径的证据改由桩测承担——`tests/host-baseline-gate.test.sh`（门禁 `exit 4` 且零写流量）与 `tests/check-host-baseline.test.sh`（`24.04` → 三项 FAIL）。[禁止] 为了"有个负样本"去把任何机器降级或临时改基线之外的用途。
+- 复核锚点：本条只描述**一次已发生的事实**；若 115 再次低于基线，[必须] 按原三条出路重新登记，[禁止] 以"历史已关闭"当作豁免。
+
+### 4.16 系统版本漂移监测
+
+[必须] 系统版本监测是**独立能力单元**（`ensure-host-watch`，`pre` 空、`risk` 空，payload `configure-host-watch.sh`）：它只读宿主值、只写自有状态文件与指标，[禁止] 并入 `configure-monitor`。
+
+**规定（三条探针 + 下限比较 + 快照字段）**：
+
+- **探针三条**：`/etc/os-release` 的 `ID` 与 `VERSION_ID`、`uname -r`、`apparmor_parser --version`；`apparmor_parser` 缺失记「未安装」，[禁止] 留空值（空值会被误读成「与上次一致」）。
+- **比较同源**：与 §4.15 四键**同源同判**（`os_family` 等值，其余 `ge` 下限）；比较器由 payload 内的 `am_version_ge` **导出**到机器上，[禁止] 在机器上另抄一份实现（两套实现 = 两套判据，早晚分叉）。
+- **快照字段**（`/var/lib/andops/host-baseline.state`，**原子写**：临时文件落 `.tmp/` 后 `mv -f`）：`CHECKED_AT` / `OS_FAMILY` / `OS_VERSION` / `KERNEL` / `APPARMOR` / `BASELINE_OK` / `BASELINE_DETAIL` / `DRIFT` / `DRIFT_FIELDS`。
+- **指标**：`andops_host_baseline_ok` / `_drift` / `_checked_at_timestamp_seconds` 落 node_exporter 的 textfile 目录（与 `node_exporter` 的 `--collector.textfile.directory` **同值**，`tests/host-watch.test.sh` 守卫防分叉）；目录自建，[禁止] 依赖 `ensure-monitor` 是否跑过。
+
+**调度**：`host-baseline-watch.service`（`Type=oneshot`）+ `host-baseline-watch.timer`（`OnBootSec=2min` / `OnCalendar=hourly` / `Persistent=true` / `AccuracySec=1min`）；`systemctl enable --now`。**新鲜度判据 = 2 个周期**（`CHECKED_AT` 超过 2 小时即判「监测停摆」），避免单次抖动被判停摆、也避免真停摆长期无人知。
+
+**判据分裂（合规项 vs 监测项）**：
+
+| 判定项 | 回答的问题 | 何时红 |
+|--------|-----------|--------|
+| `OS发行版` / `OS版本` / `内核基线` / `AppArmor` | 这台机器**该不该用** | 任一下限不达（115 长期红，登记债务） |
+| `系统版本监测` | 监测**自己有没有活着** | 状态文件缺失 / `CHECKED_AT` 超过 2 周期 / 状态值与本次实测不一致（防监测脚本与 `check` 悄悄分叉） |
+
+漂移（`DRIFT=1`）**只记不判红**：进 `check` 的 detail 与 `andops_host_baseline_drift` 指标，由告警通道按需取——版本变化本身不是故障，故障是「变了且行为不对」。
+
+**为何独立于 `MONITOR`**：`MONITOR` 是声明面开关，`off` 时 `ensure-monitor` 不在计划里；监测若挂在它名下，关掉监控就把「机器变了没人知道」这条能力一起关掉，而本次事故正是「没人知道」。
+
+**监测面边界**：监测面止于基线三键，[禁止] 纳入 `dpkg` / apt 历史的包集合全量指纹——三键正是基线本身，全量指纹会把任何一次安全更新都算漂移，而仓库对此没有「该怎么办」的答案（没有消费者的问题会退化成噪声）。**关闭条件**：出现「包集合漂移导致工作负载故障、且三键全绿」的二次事故时，才引入全量摘要与差异归因。
+
+**与其他段的关系**：与 §4.15 的门禁同源同判（同一清单、同一比较器），但**职责不同**——门禁拒绝进入，监测回答「基线有没有漂移」；[禁止] 把监测当门禁的替代（监测不能阻止一次供给）。
 
 ## 五、不变量地板（确定性，写死 + 可校验）
 

@@ -10,7 +10,7 @@
 #             （含租户证据）并以 HOLD 拒绝；放行须凭 --owner-confirm <回执码> 二次调用；
 #             一段式 --yes 不构成放行。闸门 on 且回执放行时吸收能力集级确认（不双确认）。
 # @type:      provision（写动作，须 --yes；环境级破坏须机主回执）
-# @exit:      0 全部成功｜1 执行失败/未确认｜3 机主闸门 HOLD（零写流量）
+# @exit:      0 全部成功｜1 执行失败/未确认｜3 机主闸门 HOLD（零写流量）｜4 宿主基线低于下限（零写流量）
 # ================================================================
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -137,6 +137,29 @@ if [ "${AM_PLAN:-0}" = "1" ]; then
 fi
 
 am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
+
+# ---- 宿主基线门禁（只读；design D1–D4，规定见 references/machine-standards.md §4.15）----
+# 位置 [必须] 在 `--plan` 之后（不合规机器仍可看拓扑序）、机主闸门之前
+# （[禁止] 先向机主出示一张注定被拒的确认单）。全量路径不合规即零写流量退出 4；
+# `--only` 定向修复只告警放行（否则「先在旧机上装监测」这类合法动作无法落地）。
+baseline_advice() {
+    printf '[and-machine-manage][基线] 出路（三选一）:\n' >&2
+    printf '  1) 升级基线: 确认该版本组合可用后，改 norms/agents-defaults.yaml 的 machine.host_baseline（附实测依据）\n' >&2
+    printf '  2) 重建机器: 按当前基线重建（环境级破坏，走机主闸门）\n' >&2
+    printf '  3) 定向修复: provision --only <单元>[,…]（门禁对 --only 仅告警，不拦）\n' >&2
+}
+if ! am_host_baseline_gate; then
+    deviations="$(printf '%s ' "${AM_BASELINE_DEVIATIONS[@]}")"; deviations="${deviations% }"
+    if [ "${AM_ONLY_SET:-0}" = "1" ]; then
+        am_warn "宿主基线低于下限，--only 定向修复放行（偏离: ${deviations}）"
+        am_record "宿主基线" WARN "偏离: ${deviations}（--only 定向修复放行）"
+    else
+        am_record "宿主基线" FAIL "低于下限: ${deviations}"
+        am_emit
+        baseline_advice
+        exit "${AM_EXIT_BASELINE}"
+    fi
+fi
 
 # ---- 机主闸门（G7）：计划含环境级单元时，任何单元执行前出确认单并 HOLD（写流量零发出，design D3）----
 if [ "${#ENV_UNITS[@]}" -gt 0 ]; then

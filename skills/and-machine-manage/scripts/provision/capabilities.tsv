@@ -16,3 +16,6 @@ ensure-buildkit|ensure-runtime|configure-buildkit
 ensure-runner-images|ensure-artifacts ensure-buildkit|prepare-runner-images
 ensure-monitor|ensure-artifacts|configure-monitor
 ensure-kubelet-autostart|ensure-k8s|kubelet-autostart
+# 系统版本监测（machine-standards.md §4.16）：只读宿主值 + 写自有状态文件，pre 空、risk 空——
+# 不依赖 runtime/registry/k8s，故旧机（未达基线）也能装；[禁止] 并入 configure-monitor（受 MONITOR 开关影响）。
+ensure-host-watch||configure-host-watch

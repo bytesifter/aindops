@@ -47,6 +47,7 @@ nerdctl image inspect "${UI_IMAGE}" >/dev/null 2>&1 \
 # ---- init 型幂等：重建 UI 容器（同源代理：NGINX_PROXY_PASS_URL，[禁止] 直连模式）----
 nerdctl rm -f registry-ui >/dev/null 2>&1 && log "[configure-registry-ui] 已移除旧 UI 容器，重建" || true
 nerdctl run -d --name registry-ui --hostname registry-ui --restart=always \
+    --security-opt apparmor=unconfined \
     -p "${REGISTRY_UI_PORT}:80" \
     -e REGISTRY_TITLE="${REGISTRY_TITLE}" \
     -e SINGLE_REGISTRY=true \

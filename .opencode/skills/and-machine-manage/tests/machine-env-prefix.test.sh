@@ -31,7 +31,9 @@ has_key() { case "$2" in *"$1='"*) echo 1 ;; *) echo 0 ;; esac; }
 export LOCAL_PATH_DIR="/data/local-path" CACHE_DIR="/data/cache" \
     REGISTRY_DATA_DIR="/data/registry" ANDOPS_HOME="/data/andops" STORAGE_CLASS="longhorn" \
     K8S_VERSION="v1.99.0" LPP_VERSION="v9.9.9" REGISTRY_UI_IMAGE="registry-ui:v9" \
-    OWNER_GATE="on"
+    OWNER_GATE="on" \
+    HOST_BASELINE_OS_FAMILY="ubuntu" HOST_BASELINE_OS_MIN="26.04" \
+    HOST_BASELINE_KERNEL_MIN="7.0.0" HOST_BASELINE_APPARMOR_MIN="5.0"
 
 pfx="$(am_machine_env_prefix)"
 
@@ -50,6 +52,11 @@ done
 echo "阈值 / 网络 / 加速源键"
 for k in CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE OBSERVE_SECTION_TIMEOUT DNS_SERVERS NETPREP_DNS_FALLBACK \
     POD_SUBNET SERVICE_CIDR GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR ARCH PROXY_ENABLE MONITOR; do
+    t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
+done
+
+echo "宿主基线键（门禁 / 判定 / 监测三处消费；下限值来源唯一在 machine.host_baseline）"
+for k in HOST_BASELINE_OS_FAMILY HOST_BASELINE_OS_MIN HOST_BASELINE_KERNEL_MIN HOST_BASELINE_APPARMOR_MIN; do
     t "${k} 在前缀中" "1" "$(has_key "${k}" "${pfx}")"
 done
 
@@ -79,6 +86,14 @@ for f in act/act.sh checks/check.sh observe/observe.sh provision/provision.sh; d
     n="$(grep -c 'am_machine_env_prefix' "${HERE}/../scripts/${f}" || true)"
     t "${f}" "1" "$([ "${n}" -gt 0 ] && echo 1 || echo 0)"
 done
+
+echo "payload 串接清单（目标侧脚本可直接用同一比较实现）"
+am_ssh_pipe() { cat; }   # 桩：把 stdin 原样吐出（替代真实 ssh）
+payload="$({ printf 'echo body\n'; } | am_pipe_payload "")"
+t "串接含 version-compare.lib.sh（am_version_ge）" "1" \
+    "$(case "${payload}" in *am_version_ge*) echo 1 ;; *) echo 0 ;; esac)"
+t "串接仍含 baseline.env（清单未被打断）" "1" \
+    "$(case "${payload}" in *echo\ body*) echo 1 ;; *) echo 0 ;; esac)"
 
 echo
 printf 'machine-env-prefix.test: pass=%d fail=%d\n' "$pass" "$fail"

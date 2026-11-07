@@ -215,6 +215,16 @@ machine:
   pod_subnet: 192.168.57.0/24
   service_cidr: 192.168.58.0/24
 
+  # ---- 宿主基线（下限语义：判据是「实测 >= 下限」，[禁止] 等值匹配）----
+  # 规定见 skills/and-machine-manage/references/machine-standards.md §4.15；
+  # 门禁在 provision 入口（全量硬拦、--only 软告警），判定在 check（三项下限）。
+  # 只收字面分量：比较与派生在脚本（lib/version-compare.lib.sh 的 am_version_ge）。
+  host_baseline:
+    os_family: ubuntu
+    os_min: "26.04"
+    kernel_min: "7.0.0"
+    apparmor_min: "5.0"
+
   # ---- 外部入口寻址（基域名由 HOST 派生；机器面不再声明）----
   # `BASE_DOMAIN = <HOST>.nip.io`（规范见 ../norms/AGENTS-deploy.md §4.1）；
   # [禁止] 在机器面声明 base_domain（键已退役）；命名域形态已删除。
@@ -255,6 +265,10 @@ machine:
   # 观测段界（秒）：observe 尺寸采集（du -sh）的单段上限；超时记 `?`（未测得）并计入 truncated。
   # 消费链：本键 → AM_MACHINE_ENV_KEYS 转发 → 目标侧 payload 缺键 fail-fast（见 machine-standards.md §4.4）。
   observe_section_timeout: 60
+  # ingress rollout 超时（秒）：rollout 失败即 die（[禁止] 静默降级）。
+  # [必须] >= 该 Deployment 的 terminationGracePeriodSeconds（当前 300）+ 调度余量；
+  # 单副本 + hostNetwork ⇒ 同节点只能一个实例 ⇒ 更新呈 Recreate 语义 ⇒ 断服窗口≈优雅期。
+  ingress_rollout_timeout: 600
   buildkit_gc:
     max_used_space: 10GB
     reserved_space: 512MB

@@ -1,0 +1,31 @@
+==== root subtree_control ====
+cpuset cpu io memory hugetlb pids rdma misc dmem
+
+==== 建 /buildkit 并写上限 ====
+cpu.max: 400000 100000
+
+==== 用本地 registry 镜像做一次最小构建（不联网）====
+buildctl rc=0
+#6 exporting to oci image format
+#6 exporting layers 0.1s done
+#6 exporting manifest sha256:839711b488bbe68dcf4b6194c7101d3a44c06b194c5d90f8c1e3a3a3845793e5 0.0s done
+#6 exporting config sha256:e281558c5571eee72ad64bc1e8faa3461457fb3632d4e4361dbb074841735bbd 0.0s done
+#6 sending tarball 0.0s done
+#6 DONE 0.2s
+
+---- 构建后 /buildkit ----
+cpu.max: 400000 100000
+cgroup.controllers
+cgroup.events
+cgroup.freeze
+cgroup.kill
+cgroup.max.depth
+cgroup.max.descendants
+cgroup.pressure
+cgroup.procs
+cgroup.stat
+cgroup.stat.local
+子 cgroup: 
+
+---- oneshot 服务现在能通过吗（手动执行同一脚本）----
+script rc=0

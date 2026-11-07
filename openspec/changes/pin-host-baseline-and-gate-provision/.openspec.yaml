@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-06
+goal: 把宿主基线（ubuntu >= 26.04 / kernel >= 7.0.0 / AppArmor >= 5.0）从事实升为规定：provision 入口下限门禁（全量硬拦、--only 软告警）+ 容器侧 AppArmor 统一收敛 + ingress 五项显式声明 + check 三项下限判定与 ingress L2/L3 行为断言 + 系统版本漂移监测（独立能力单元 ensure-host-watch）
+skip_specs: true

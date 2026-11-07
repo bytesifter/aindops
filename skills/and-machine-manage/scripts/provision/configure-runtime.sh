@@ -99,6 +99,26 @@ done
 if [ "${found}" = "1" ]; then systemctl daemon-reload; log "[configure-runtime] 已清理旧版 registry 单元"; fi
 
 # ---- init 型幂等：停旧运行时（保留 registry 数据 = 镜像缓存） ----
+# 失败安全网：`mt_stop_runtime` 之后、`systemctl enable --now containerd` 成功之前，
+# 任何 `die` 都会让目标机**停在 containerd 已停**的状态（实测：CRI 段断言失败即如此，
+# 机器随后连 registry 都起不来，需要人上去手动 start）。故停之前备份旧配置，
+# 挂一个 EXIT 哨兵：未走到重启就把旧配置还原并拉起 containerd（[禁止] 让失败留下停机态）。
+CONTAINERD_CFG="/etc/containerd/config.toml"
+CONTAINERD_CFG_BAK="${CONTAINERD_CFG}.andops-bak"
+RUNTIME_PENDING=0
+if [ -f "${CONTAINERD_CFG}" ]; then cp -a "${CONTAINERD_CFG}" "${CONTAINERD_CFG_BAK}"; fi
+runtime_failure_sentinel() {
+    local rc=$?
+    [ "${RUNTIME_PENDING:-0}" = "1" ] || return 0
+    warn "[configure-runtime] 未走到运行时重启即退出（rc=${rc}）——还原旧配置并拉起 containerd，避免留下停机态"
+    if [ -f "${CONTAINERD_CFG_BAK}" ]; then
+        cp -a "${CONTAINERD_CFG_BAK}" "${CONTAINERD_CFG}"
+    fi
+    systemctl enable --now containerd >/dev/null 2>&1 || warn "[configure-runtime] 兜底拉起 containerd 失败，需人工介入"
+    return 0
+}
+trap runtime_failure_sentinel EXIT
+RUNTIME_PENDING=1
 mt_stop_runtime
 
 # ---- 从缓存安装运行时二进制 ----
@@ -133,6 +153,25 @@ mkdir -p /etc/containerd
 containerd config default > /etc/containerd/config.toml
 sed -i 's|SystemdCgroup = false|SystemdCgroup = true|' /etc/containerd/config.toml
 sed -i 's|config_path = ""|config_path = "/etc/containerd/certs.d"|' /etc/containerd/config.toml
+# 宿主基线 §4.15：CRI 段关闭 AppArmor 约束——覆盖**全部 k8s 工作负载**（含共享机租户）。
+# 用 awk **只在 CRI 段内**替换，[禁止] 全局 sed（其它段可能有同名键，且会把值改到错误位置；
+# 与下方 [metrics] 段的限段处理同形）。与 nerdctl 的 --security-opt 是两条覆盖面，均不可省。
+# 段头匹配 [必须] 容忍前导空白：`containerd config default` 输出里**只有顶层表在行首**，
+# 嵌套子表（含 CRI 段）带 2 空格缩进（TOML 合法）。按 `^\[` 匹配会一条都改不到，
+# 随后取值断言必失败（实测 115 / containerd v1.7.35：`  [plugins."io.containerd.grpc.v1.cri"]`）。
+awk '
+    /^[[:space:]]*\[/ {
+        incri = ($0 ~ /^[[:space:]]*\[plugins\."io\.containerd\.grpc\.v1\.cri"\][[:space:]]*$/)
+        print; next
+    }
+    incri && /^[[:space:]]*disable_apparmor[[:space:]]*=/ { sub(/=.*/, "= true"); print; next }
+    { print }
+' /etc/containerd/config.toml > /etc/containerd/config.toml.new \
+    && mv -f /etc/containerd/config.toml.new /etc/containerd/config.toml
+sed -n '/^[[:space:]]*\[plugins\."io\.containerd\.grpc\.v1\.cri"\][[:space:]]*$/,/^[[:space:]]*\[/p' \
+    /etc/containerd/config.toml \
+    | grep -q '^[[:space:]]*disable_apparmor[[:space:]]*=[[:space:]]*true' \
+    || die "containerd CRI 段 disable_apparmor 未置 true（见 machine-standards.md §4.15）"
 # CRI 沙箱镜像本地化：containerd 默认 sandbox_image 指向公网 registry.k8s.io/pause，
 # 改指向本地 registry（本地名 <REGISTRY>/<规范路径>），tag 与 kubeadm 清单对齐
 # （否则「镜像已在本地」仍会运行期去公网现拉）。
@@ -226,6 +265,9 @@ systemctl enable --now containerd
 sock="${CONTAINERD_ENDPOINT#unix://}"
 for _ in $(seq 1 30); do [ -S "${sock}" ] && break; sleep 1; done
 [ -S "${sock}" ] || die "containerd socket 未就绪（${sock}）"
+# 运行时已重新起来 → 关掉失败哨兵（此后失败不再需要还原配置），并清掉备份
+RUNTIME_PENDING=0
+rm -f "${CONTAINERD_CFG_BAK}"
 
 # ---- registry:2（端口发布）；带等待循环 + 显式报错 ----
 # 注：registry UI（人面向浏览器面）不在此段——归独立能力单元 ensure-registry-ui
@@ -269,6 +311,7 @@ health:
     threshold: 3
 EOF
 nerdctl run -d --name registry --hostname registry --restart=always \
+    --security-opt apparmor=unconfined \
     -p "${REGISTRY_PORT}:5000" -p "127.0.0.1:${REGISTRY_METRICS_PORT}:5001" \
     -e REGISTRY_STORAGE_DELETE_ENABLED=true \
     -v "${REGISTRY_DATA_DIR}:/var/lib/registry" \

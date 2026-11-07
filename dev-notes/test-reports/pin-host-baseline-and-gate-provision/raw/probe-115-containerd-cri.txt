@@ -1,0 +1,24 @@
+==== containerd version ====
+containerd github.com/containerd/containerd v1.7.35 0fab6e1c57c38c945dd004bd1d560d1b0915822f
+
+==== CRI 段（现状）====
+
+==== 是否有 disable_apparmor 键 ====
+48:    disable_apparmor = false
+
+==== CRI 段行号范围 ====
+45:  [plugins."io.containerd.grpc.v1.cri"]
+77:    [plugins."io.containerd.grpc.v1.cri".cni]
+85:    [plugins."io.containerd.grpc.v1.cri".containerd]
+94:      [plugins."io.containerd.grpc.v1.cri".containerd.default_runtime]
+109:        [plugins."io.containerd.grpc.v1.cri".containerd.default_runtime.options]
+111:      [plugins."io.containerd.grpc.v1.cri".containerd.runtimes]
+113:        [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
+128:          [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]
+141:      [plugins."io.containerd.grpc.v1.cri".containerd.untrusted_workload_runtime]
+156:        [plugins."io.containerd.grpc.v1.cri".containerd.untrusted_workload_runtime.options]
+
+==== 备份文件 ====
+total 16
+drwxr-xr-x 6 root root 4096 Oct  5 23:38 certs.d
+-rw-r--r-- 1 root root 8460 Nov  7 10:35 config.toml

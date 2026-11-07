@@ -1,0 +1,27 @@
+==== 标签回退：exec 拿不到的容器用 crictl inspect 字段（两种形态）====
+  [(inspect) 未测得] local-path-provisioner
+  [unconfined] controller
+  [(inspect) 未测得] calico-kube-controllers
+  [(inspect) 未测得] coredns
+  [(inspect) 未测得] coredns
+  [unconfined] calico-node
+  [unconfined] kube-proxy
+  [(inspect) 未测得] kube-scheduler
+  [(inspect) 未测得] kube-apiserver
+  [(inspect) 未测得] etcd
+  [(inspect) 未测得] kube-controller-manager
+
+==== 精确 reload：改 worker-processes 为空 -> 2 并只看之后日志 ====
+改前: [auto]
+时间点: 2026-11-07T03:02:58Z
+configmap/ingress-nginx-controller patched
+  该时间点之后：
+    Configuration changes detected: 0
+    Backend successfully reloaded  : 0
+    Error reloading NGINX          : 0
+
+改后生效值: [2]
+
+==== 恢复原样（删掉该键，避免留下取证用的配置）====
+configmap/ingress-nginx-controller patched
+恢复后: []

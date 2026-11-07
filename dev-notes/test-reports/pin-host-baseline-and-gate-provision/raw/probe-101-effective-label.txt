@@ -1,0 +1,25 @@
+==== 逐容器：crictl 字段 vs 进程实际标签 ====
+  kube-scheduler: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  kube-controller-manager: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  controller: 字段[apparmor_profile=unconfined ] 实际[unconfined]
+  new-api: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[cri-containerd.apparmor.d//&unconfined (enforce)]
+  coredns: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  coredns: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  calico-node: 字段[无] 实际[unconfined]
+  calico-kube-controllers: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  cache: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[cri-containerd.apparmor.d//&unconfined (enforce)]
+  local-path-provisioner: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  kube-proxy: 字段[无] 实际[unconfined]
+  etcd: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+  kube-apiserver: 字段[apparmorProfile=cri-containerd.apparmor.d ] 实际[]
+
+==== 谁在发 check-status 的 DENIED signal：pid → cgroup ====
+  pid=118195
+    （进程已退出，pid 复用/消失）
+  pid=118705
+    （进程已退出，pid 复用/消失）
+  pid=118980
+    （进程已退出，pid 复用/消失）
+
+==== ingress controller pod 的 securityContext（kubectl）====
+ingress-nginx-controller-5bd65854f4-6p5wg  pod.sp=Unconfined  ctn.sp=

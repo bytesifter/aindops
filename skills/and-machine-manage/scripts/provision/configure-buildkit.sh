@@ -114,13 +114,19 @@ cat > /usr/local/lib/andops/buildkit-exec-cpu-quota.sh <<'EOF'
 #!/bin/sh
 # 把声明的算力上限写到 buildkit executor 的根 cgroup（/buildkit）。
 # 由 buildkit-exec-cpu-quota.service 在 buildkitd.service 之后调用；重复执行结果一致（幂等覆盖）。
+#
+# 目录 [必须] 主动创建：executor 根 cgroup 是 buildkit **首次构建时按需 mkdir** 的，
+# oneshot 在守护进程启动后立刻跑，此时它通常还不存在——只等待必然超时（实测 v0.33.1
+# 等满 20 秒仍无，且 root 级目录不会因守护进程启动而出现）。实测预建后构建成功，构建期
+# 子 cgroup 在该目录下创建并受 cpu.max 约束。
 set -eu
 quota_us="${1:?缺 cpu.max quota}"
-for _ in $(seq 1 100); do
+mkdir -p /sys/fs/cgroup/buildkit 2>/dev/null || true
+for _ in $(seq 1 50); do
     [ -d /sys/fs/cgroup/buildkit ] && break
     sleep 0.2
 done
-[ -d /sys/fs/cgroup/buildkit ] || { echo "未等到 /sys/fs/cgroup/buildkit" >&2; exit 1; }
+[ -d /sys/fs/cgroup/buildkit ] || { echo "无法创建 /sys/fs/cgroup/buildkit" >&2; exit 1; }
 printf '%s 100000\n' "${quota_us}" > /sys/fs/cgroup/buildkit/cpu.max
 EOF
 chmod +x /usr/local/lib/andops/buildkit-exec-cpu-quota.sh

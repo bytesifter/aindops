@@ -17,7 +17,8 @@
       "and-machine-manage",
       "and-norm-audit",
       "and-upstream-audit",
-      "and-version-release"
+      "and-version-release",
+      "and-worktree-audit"
     ],
     "skills": [
       "and-article-validate",
@@ -33,6 +34,7 @@
       "and-norm-audit",
       "and-upstream-audit",
       "and-version-release",
+      "and-worktree-audit",
       "_shared"
     ],
     "declarations": [

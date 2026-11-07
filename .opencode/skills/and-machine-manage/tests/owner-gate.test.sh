@@ -84,7 +84,9 @@ tng "确认文案不以「幂等」与「环境级」同现掩盖" "环境级.*�
 echo "provision 计划预检五态（桩 ssh 干跑；env-only 清单）"
 # 注入面（同 provision-dag.test.sh L19）：101.env 提供HOST/SSH_USER/REGISTRY/CACHE_DIR，其余由本测试注入
 export REGISTRY_DATA_DIR="/srv/registry" STORAGE_CLASS="local-path" \
-    CONTAINERD_ENDPOINT="unix:///run/containerd/containerd.sock"
+    CONTAINERD_ENDPOINT="unix:///run/containerd/containerd.sock" \
+    HOST_BASELINE_OS_FAMILY="ubuntu" HOST_BASELINE_OS_MIN="26.04" \
+    HOST_BASELINE_KERNEL_MIN="7.0.0" HOST_BASELINE_APPARMOR_MIN="5.0" ARCH="amd64"
 REPO="$(cd "${HERE}/../../.." && pwd)"   # 仓库根（provision.sh 用 --repo 定位机器面）
 TMPM="$(mktemp -d)"
 printf 'ensure-k8s||configure-k8s|env\n' > "${TMPM}/env-only.tsv"
@@ -93,6 +95,9 @@ cat > "${TMPM}/bin/ssh" <<'EOF'
 #!/usr/bin/env bash
 cat >/dev/null   # 排空 stdin：否则写端 tr 收 SIGPIPE(141)，pipefail 下误判执行失败
 case "$*" in
+    *"/etc/os-release"*)
+        # 宿主基线门禁探针（供门禁取数；不连机器）
+        printf '架构\tamd64\nOS发行版\tubuntu\nOS版本\t26.04\n内核基线\t7.0.0-42-generic\nAppArmor\t5.0.2\n' ;;
     *"kubectl get ns"*)
         [ "${FAKE_SSH_NS_FAIL:-0}" = "1" ] && { printf 'kubectl 不可得（桩）' >&2; exit 1; }
         printf 'namespace/default\nnamespace/mynewapi\n' ;;

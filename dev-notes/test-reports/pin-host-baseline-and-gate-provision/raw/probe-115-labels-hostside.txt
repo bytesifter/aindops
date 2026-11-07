@@ -1,0 +1,54 @@
+==== 当前时间 / controller pod ====
+2026-11-07T03:03:51Z
+ingress-nginx-controller-84f5885c5f-65vsn   1/1   Running   0     16m   192.168.31.115   omen   <none>   <none>
+
+==== controller 日志末 25 行 ====
+I1107 02:47:38.190310       7 main.go:248] "Running in Kubernetes cluster" major="1" minor="37" git="v1.37.0" state="clean" commit="f54c212e3a2f75d674b717a9b29052b20b60aefc" platform="linux/amd64"
+I1107 02:47:38.295948       7 main.go:101] "SSL fake certificate created" file="/etc/ingress-controller/ssl/default-fake-certificate.pem"
+I1107 02:47:38.304576       7 ssl.go:535] "loading tls certificate" path="/usr/local/certificates/cert" key="/usr/local/certificates/key"
+I1107 02:47:38.310858       7 nginx.go:273] "Starting NGINX Ingress controller"
+I1107 02:47:38.315193       7 event.go:377] Event(v1.ObjectReference{Kind:"ConfigMap", Namespace:"ingress-nginx", Name:"ingress-nginx-controller", UID:"0ebc5da8-9c23-43f6-8064-a598e4c396ca", APIVersion:"v1", ResourceVersion:"398", FieldPath:""}): type: 'Normal' reason: 'CREATE' ConfigMap ingress-nginx/ingress-nginx-controller
+I1107 02:47:39.513200       7 nginx.go:319] "Starting NGINX process"
+I1107 02:47:39.513385       7 leaderelection.go:258] "Attempting to acquire leader lease..." lock="ingress-nginx/ingress-nginx-leader"
+I1107 02:47:39.514394       7 nginx.go:339] "Starting validation webhook" address=":8443" certPath="/usr/local/certificates/cert" keyPath="/usr/local/certificates/key"
+I1107 02:47:39.515696       7 controller.go:217] "Configuration changes detected, backend reload required"
+I1107 02:47:39.528691       7 leaderelection.go:272] "Successfully acquired lease" lock="ingress-nginx/ingress-nginx-leader"
+I1107 02:47:39.528769       7 status.go:85] "New leader elected" identity="ingress-nginx-controller-84f5885c5f-65vsn"
+I1107 02:47:39.536495       7 status.go:224] "POD is not ready" pod="ingress-nginx/ingress-nginx-controller-84f5885c5f-65vsn" node="omen"
+I1107 02:47:39.574483       7 controller.go:231] "Backend successfully reloaded"
+I1107 02:47:39.574535       7 controller.go:243] "Initial sync, sleeping for 1 second"
+I1107 02:47:39.574581       7 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"ingress-nginx", Name:"ingress-nginx-controller-84f5885c5f-65vsn", UID:"28065844-c509-4cca-85df-570f02b01604", APIVersion:"v1", ResourceVersion:"825", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+I1107 02:47:39.635624       7 status.go:224] "POD is not ready" pod="ingress-nginx/ingress-nginx-controller-84f5885c5f-65vsn" node="omen"
+I1107 02:52:33.219212       7 event.go:377] Event(v1.ObjectReference{Kind:"ConfigMap", Namespace:"ingress-nginx", Name:"ingress-nginx-controller", UID:"0ebc5da8-9c23-43f6-8064-a598e4c396ca", APIVersion:"v1", ResourceVersion:"1316", FieldPath:""}): type: 'Normal' reason: 'UPDATE' ConfigMap ingress-nginx/ingress-nginx-controller
+I1107 03:02:58.968026       7 event.go:377] Event(v1.ObjectReference{Kind:"ConfigMap", Namespace:"ingress-nginx", Name:"ingress-nginx-controller", UID:"0ebc5da8-9c23-43f6-8064-a598e4c396ca", APIVersion:"v1", ResourceVersion:"2277", FieldPath:""}): type: 'Normal' reason: 'UPDATE' ConfigMap ingress-nginx/ingress-nginx-controller
+I1107 03:02:58.969331       7 controller.go:217] "Configuration changes detected, backend reload required"
+I1107 03:02:59.001062       7 controller.go:231] "Backend successfully reloaded"
+I1107 03:02:59.001216       7 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"ingress-nginx", Name:"ingress-nginx-controller-84f5885c5f-65vsn", UID:"28065844-c509-4cca-85df-570f02b01604", APIVersion:"v1", ResourceVersion:"825", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+I1107 03:03:24.176351       7 event.go:377] Event(v1.ObjectReference{Kind:"ConfigMap", Namespace:"ingress-nginx", Name:"ingress-nginx-controller", UID:"0ebc5da8-9c23-43f6-8064-a598e4c396ca", APIVersion:"v1", ResourceVersion:"2318", FieldPath:""}): type: 'Normal' reason: 'UPDATE' ConfigMap ingress-nginx/ingress-nginx-controller
+I1107 03:03:24.177715       7 controller.go:217] "Configuration changes detected, backend reload required"
+I1107 03:03:24.208967       7 controller.go:231] "Backend successfully reloaded"
+I1107 03:03:24.209095       7 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"ingress-nginx", Name:"ingress-nginx-controller-84f5885c5f-65vsn", UID:"28065844-c509-4cca-85df-570f02b01604", APIVersion:"v1", ResourceVersion:"825", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+
+==== reload 相关行（全量 tail 500）====
+I1107 02:47:39.515696       7 controller.go:217] "Configuration changes detected, backend reload required"
+I1107 02:47:39.574483       7 controller.go:231] "Backend successfully reloaded"
+I1107 02:47:39.574581       7 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"ingress-nginx", Name:"ingress-nginx-controller-84f5885c5f-65vsn", UID:"28065844-c509-4cca-85df-570f02b01604", APIVersion:"v1", ResourceVersion:"825", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+I1107 03:02:58.969331       7 controller.go:217] "Configuration changes detected, backend reload required"
+I1107 03:02:59.001062       7 controller.go:231] "Backend successfully reloaded"
+I1107 03:02:59.001216       7 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"ingress-nginx", Name:"ingress-nginx-controller-84f5885c5f-65vsn", UID:"28065844-c509-4cca-85df-570f02b01604", APIVersion:"v1", ResourceVersion:"825", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+I1107 03:03:24.177715       7 controller.go:217] "Configuration changes detected, backend reload required"
+I1107 03:03:24.208967       7 controller.go:231] "Backend successfully reloaded"
+I1107 03:03:24.209095       7 event.go:377] Event(v1.ObjectReference{Kind:"Pod", Namespace:"ingress-nginx", Name:"ingress-nginx-controller-84f5885c5f-65vsn", UID:"28065844-c509-4cca-85df-570f02b01604", APIVersion:"v1", ResourceVersion:"825", FieldPath:""}): type: 'Normal' reason: 'RELOAD' NGINX reload triggered due to a change in configuration
+
+==== 宿主侧看容器进程的实际标签（不依赖容器内 cat）====
+  [unconfined] local-path-provisioner (pid=1)
+  [unconfined] controller (pid=1)
+  [unconfined] calico-kube-controllers (pid=1)
+  [unconfined] coredns (pid=1)
+  [unconfined] coredns (pid=1)
+  [unconfined] calico-node (pid=1)
+  [unconfined] kube-proxy (pid=1)
+  [unconfined] kube-scheduler (pid=1)
+  [unconfined] kube-apiserver (pid=1)
+  [unconfined] etcd (pid=1)
+  [unconfined] kube-controller-manager (pid=1)

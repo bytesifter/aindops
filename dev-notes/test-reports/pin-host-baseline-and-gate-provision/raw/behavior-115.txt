@@ -1,0 +1,43 @@
+==== 0) 起点 ====
+2026-11-07T02:52:32Z
+ 10:52:32 up 10:35,  4 users,  load average: 2.41, 1.67, 1.11
+
+==== 1) 全部运行中容器的实际生效 AppArmor 标签（crictl exec /proc/1/attr/current）====
+  [?] local-path-provisioner
+  [unconfined] controller
+  [?] calico-kube-controllers
+  [?] coredns
+  [?] coredns
+  [unconfined] calico-node
+  [unconfined] kube-proxy
+  [?] kube-scheduler
+  [?] kube-apiserver
+  [?] etcd
+  [?] kube-controller-manager
+
+==== 2) 触发一次 ingress reload（改 controller ConfigMap 的 worker-processes）====
+ <- 改前
+configmap/ingress-nginx-controller patched
+等待 reload 生效（20s）...
+  Backend successfully reloaded 计数: 1
+  Error reloading NGINX 计数        : 0
+  Configuration changes detected 计数: 1
+  ---- 相关日志行（末 8 条）----
+    I1107 02:47:39.515696       7 controller.go:217] "Configuration changes detected, backend reload required"
+    I1107 02:47:39.574483       7 controller.go:231] "Backend successfully reloaded"
+
+==== 3) ≥10 分钟窗口内的 apparmor DENIED operation=signal ====
+  窗口起点: 2026-11-07T02:52:32Z
+  历史累计（全 dmesg）: 313
+  等待 589s 以满 10 分钟窗口...
+  窗口结束: 2026-11-07T03:02:42Z（窗口 610s）
+  窗口内 DENIED(signal) 计数: 0
+  窗口内任何 apparmor DENIED 计数: 0
+
+==== 4) 结论素材 ====
+  timer: enabled/active
+  CHECKED_AT=2026-11-07T03:00:04Z
+  OS_VERSION=26.04
+  KERNEL=7.0.0-43-generic
+  APPARMOR=5.0.2
+  BASELINE_OK=1

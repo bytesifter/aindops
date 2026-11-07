@@ -1,0 +1,7 @@
+启动前: inactive
+启动后: active
+socket OK
+---- CRI 段 disable_apparmor 现状 ----
+48:    disable_apparmor = false
+---- 备份文件 ----
+（无备份）

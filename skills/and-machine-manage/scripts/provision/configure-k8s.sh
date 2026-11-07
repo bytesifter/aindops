@@ -22,6 +22,7 @@ POD_SUBNET="${POD_SUBNET:?缺 POD_SUBNET：见 norms/agents-defaults.yaml 的 ma
 SERVICE_CIDR="${SERVICE_CIDR:?缺 SERVICE_CIDR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 STORAGE_CLASS="${STORAGE_CLASS:?缺 STORAGE_CLASS：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+INGRESS_ROLLOUT_TIMEOUT="${INGRESS_ROLLOUT_TIMEOUT:?缺 INGRESS_ROLLOUT_TIMEOUT：见 norms/agents-defaults.yaml 的 machine.ingress_rollout_timeout（由调用方注入）}"
 STAGE_DIR="/root/andops-k8s"
 [ "${PROXY_ENABLE:?缺 PROXY_ENABLE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ] || PROXY=""
 
@@ -131,10 +132,28 @@ from_cache "manifests/ingress-nginx.yaml" "${STAGE_DIR}/ingress-nginx.yaml"
 sed -i "s|registry.k8s.io/|${IMAGE_REPOSITORY}/|g" "${STAGE_DIR}/ingress-nginx.yaml"
 sed -i 's|@sha256:[a-f0-9]\{64\}||g' "${STAGE_DIR}/ingress-nginx.yaml"
 kubectl apply -f "${STAGE_DIR}/ingress-nginx.yaml"
+# ingress 五项显式面（规定见 machine-standards.md §4.15）：本仓只覆盖这五处，
+# [禁止] 接管整份上游清单（上游版本推进时由 owner 决定差异，不由本段暗改）。
+# 用 --patch-file 而非 inline JSON：inline 在部分环境随机报 `invalid JSON patch`（已实测）。
+# 该文件随 STAGE_DIR 一并清理（见末段）。securityContext 取 **pod 级**，避免绑定容器名。
+cat > "${STAGE_DIR}/ingress-controller-patch.yaml" <<'EOF'
+spec:
+  template:
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      securityContext:
+        appArmorProfile:
+          type: Unconfined
+EOF
 kubectl patch deployment ingress-nginx-controller -n ingress-nginx \
-    -p '{"spec":{"template":{"spec":{"hostNetwork":true}}}}'
-kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --timeout=120s >/dev/null 2>&1 \
-    || log "[configure-k8s] 提示：ingress-nginx rollout 未完成（可后续重跑收敛）"
+    --patch-file "${STAGE_DIR}/ingress-controller-patch.yaml"
+# rollout [必须] 失败即 die（[禁止] `|| log` 静默降级）：升级失败被吞掉，等于把「就绪」判给一个没起来的控制器。
+# 更新语义：单副本 + hostNetwork ⇒ 同一节点只能一个实例 ⇒ maxSurge 用不上 ⇒ 更新必然是
+# Recreate 语义，断服窗口 ≈ terminationGracePeriodSeconds(300s)；故超时 [必须] >= 优雅期 + 调度余量。
+kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx \
+    --timeout="${INGRESS_ROLLOUT_TIMEOUT}s" \
+    || die "ingress-nginx rollout 未在 ${INGRESS_ROLLOUT_TIMEOUT}s 内完成（单副本 + hostNetwork ⇒ Recreate 语义，断服窗口≈优雅期 300s）"
 
 from_cache "manifests/local-path-storage.yaml" "${STAGE_DIR}/local-path-storage.yaml"
 sed -i "s|docker.io/rancher/local-path-provisioner:${LPP_VERSION}|${IMAGE_REPOSITORY}/rancher/local-path-provisioner:${LPP_VERSION}|g" "${STAGE_DIR}/local-path-storage.yaml"

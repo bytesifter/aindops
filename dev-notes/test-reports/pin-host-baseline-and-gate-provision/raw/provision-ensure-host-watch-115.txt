@@ -1,0 +1,46 @@
+[and-machine-manage] 宿主基线 OS发行版: 期望eq ubuntu，实测 ubuntu — OK
+[and-machine-manage] 宿主基线 架构: 期望eq amd64，实测 amd64 — OK
+[and-machine-manage] 宿主基线 OS版本: 期望ge 26.04，实测 26.04 — OK
+[and-machine-manage] 宿主基线 内核基线: 期望ge 7.0.0，实测 7.0.0-43-generic — OK
+[and-machine-manage] 宿主基线 AppArmor: 期望ge 5.0，实测 5.0.2 — OK
+[configure-host-watch] 单元 / 脚本已更新并 daemon-reload
+[configure-host-watch] 完成（状态 /var/lib/andops/host-baseline.state；指标 /var/lib/node_exporter/textfile/host_baseline.prom；timer hourly）
+  PASS OS发行版（实测 ubuntu（期望 ubuntu））
+  PASS OS版本（实测 26.04（下限 26.04））
+  PASS 内核基线（实测 7.0.0-43-generic（下限 7.0.0））
+  PASS AppArmor（实测 5.0.2（下限 5.0））
+  PASS 系统版本监测（距今 2s（≤ 7200s））
+  PASS 架构（x86_64）
+  PASS 基础依赖（curl/tar/ss/systemctl 齐全）
+  PASS DNS（mirrors.aliyun.com 可解析）
+  PASS 时钟偏移（0.003774297s）
+  PASS containerd（运行中）
+  PASS nerdctl（就绪）
+  PASS registry（127.0.0.1:5000/v2/ 可达）
+  PASS registry-ui（同源代理就绪（:5001/v2/_catalog 可取目录））
+  FAIL 测试runner镜像（本地库缺: andops/runner-go:1.27（经 provision 的 ensure-runner-images 供给））
+  PASS k8s节点（1 Ready）
+  PASS ingressclass（nginx 就绪）
+  PASS storageclass（local-path 就绪）
+  FAIL ingress-L2（pods 未全就绪（0/2））
+  SKIP ingress-L3（集群内无 ingress 资源（不判红））
+  PASS 基线镜像（本地库含 whoami/busybox）
+  PASS helm（v4.3.0+gbec5b06）
+  PASS buildkit（运行中）
+  FAIL 算力限额:buildkitd（executor cgroup 无上限（/buildkit/cpu.max=不可读）；unit 配额约束不到构建负载）
+  PASS 自证:containerd指标（127.0.0.1:1338/v1/metrics 可达）
+  PASS 自证:registry指标（127.0.0.1:5002/metrics 可达）
+  PASS 自证:buildkit指标（127.0.0.1:6060/metrics 可达）
+  PASS GC策略:收敛（Total 919.90MB <= 上限 10GB）
+  FAIL 自证:执行器指标（未暴露或 present=0（textfile 采集面 / 采样 timer 未就绪））
+  PASS 监控:prometheus（运行中）
+  PASS 监控:node_exporter（运行中）
+  PASS 监控:grafana-server（运行中）
+  PASS 监控端口:9090（可达）
+  PASS 监控端口:9100（可达）
+  PASS 监控端口:3000（可达）
+  PASS 外部入口泛解析（配置就位：*.192.168.31.115.nip.io -> 192.168.31.115）
+  SKIP 外部入口泛解析:advisory（解析未命中（DNS / 网络属基础设施结果，不影响就绪））
+  SCOPE 供给范围（ensure-host-watch）
+  PASS 能力:ensure-host-watch:configure-host-watch（完成）
+  FAIL 就绪判定（存在未达标项（见上））

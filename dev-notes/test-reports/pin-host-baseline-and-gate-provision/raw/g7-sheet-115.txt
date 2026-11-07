@@ -1,0 +1,21 @@
+[and-machine-manage] 宿主基线 OS发行版: 期望eq ubuntu，实测 ubuntu — OK
+[and-machine-manage] 宿主基线 架构: 期望eq amd64，实测 amd64 — OK
+[and-machine-manage] 宿主基线 OS版本: 期望ge 26.04，实测 26.04 — OK
+[and-machine-manage] 宿主基线 内核基线: 期望ge 7.0.0，实测 7.0.0-43-generic — OK
+[and-machine-manage] 宿主基线 AppArmor: 期望ge 5.0，实测 5.0.2 — OK
+[and-machine-manage][机主闸门] ====== 环境级破坏动作确认单 ======
+  机器: 115
+  计划范围: ensure-k8s
+  后果: 机器供给/修复 115 将执行环境级单元: ensure-k8s（将 kubeadm reset 并重建集群，抹除全部 ns/workload/PVC 对象）
+  现场租户证据（只读取证）:
+    非基线命名空间|1 个: andops-feature-fix-anchor-line-pairing
+    PVC 宿主占用（/opt/local-path-provisioner 最近占用）|
+    total 12
+    drwxrwxrwx 3 root root 4096 Nov  5 23:18 pvc-24cf2b1c-e6b6-4f32-bdce-a74600d151b3_test-execution-rehoming_myagent-redis-data
+    drwxrwxrwx 3 root root 4096 Nov  5 23:17 pvc-183b4a45-7f57-4d9e-9b09-c53945d5c764_test-execution-rehoming_data-myagent-postgres-0
+    drwxrwxrwx 2 root root 4096 Oct  7 15:30 pvc-e75c813d-da52-4bcc-bc06-76357ecee25c_test-execution-rehoming_myagent-platform-workspace
+  回执码: og-d528f5be
+  放行方式: 机主复核上列范围与后果后，携 --owner-confirm og-d528f5be 重跑同一命令
+  回执码与计划范围、当日绑定（范围或日期变化即失效）；一段式 --yes 不构成放行。
+==============================================
+  HOLD 机主闸门（含环境级单元: ensure-k8s（将 kubeadm reset 并重建集群，抹除全部 ns/workload/PVC 对象）；确认单已出示，携 --owner-confirm <回执码> 复核后重跑）

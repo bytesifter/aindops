@@ -1,0 +1,45 @@
+==== 全部容器实际生效约束（crictl inspect，两种字段形态）====
+  [cri-containerd.apparmor.d ] kube-scheduler
+  [cri-containerd.apparmor.d ] kube-controller-manager
+  [unconfined ] controller
+  [cri-containerd.apparmor.d ] new-api
+  [cri-containerd.apparmor.d ] coredns
+  [cri-containerd.apparmor.d ] coredns
+  [?] calico-node
+  [cri-containerd.apparmor.d ] calico-kube-controllers
+  [cri-containerd.apparmor.d ] cache
+  [cri-containerd.apparmor.d ] local-path-provisioner
+  [?] kube-proxy
+  [cri-containerd.apparmor.d ] etcd
+  [cri-containerd.apparmor.d ] kube-apiserver
+
+==== dmesg：apparmor DENIED operation=signal ====
+  全量计数: 72
+  最近 20 条相关行:
+    [27410.295861] audit: type=1400 audit(1794002916.509:4023): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=102201 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27440.285381] audit: type=1400 audit(1794002946.500:4036): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=102686 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27489.556002] audit: type=1400 audit(1794002995.771:4043): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=102883 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27500.175645] audit: type=1400 audit(1794003006.391:4050): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=103038 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27570.114933] audit: type=1400 audit(1794003076.330:4063): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=103631 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27624.713163] audit: type=1400 audit(1794003130.929:4070): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=103942 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27658.910065] audit: type=1400 audit(1794003165.126:4087): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=110227 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27678.875370] audit: type=1400 audit(1794003185.090:4096): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=111137 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27688.869408] audit: type=1400 audit(1794003195.086:4101): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=111289 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27718.817399] audit: type=1400 audit(1794003225.034:4114): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=111862 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27720.086279] audit: type=1400 audit(1794003226.303:4117): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=111918 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27748.801296] audit: type=1400 audit(1794003255.018:4128): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=112306 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27808.920801] audit: type=1400 audit(1794003315.138:4153): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=113918 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27839.583978] audit: type=1400 audit(1794003345.802:4162): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=114519 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27858.835339] audit: type=1400 audit(1794003365.053:4173): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=115703 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27870.093314] audit: type=1400 audit(1794003376.311:4180): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=115964 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27882.572071] audit: type=1400 audit(1794003388.789:4185): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=116185 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27929.632325] audit: type=1400 audit(1794003435.850:4201): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=118195 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27950.124249] audit: type=1400 audit(1794003456.343:4213): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=118705 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [27970.176276] audit: type=1400 audit(1794003476.395:4222): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=118980 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+  时间跨度（首/末）:
+    [Sat Nov  7 00:15:06 2026] audit: type=1400 audit(1793981706.371:3594): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=91026 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+    [Sat Nov  7 06:17:53 2026] audit: type=1400 audit(1794003476.395:4222): apparmor="DENIED" operation="signal" class="signal" profile="cri-containerd.apparmor.d" pid=118980 comm="check-status" requested_mask="send" denied_mask="send" signal=urg peer="cri-containerd.apparmor.d//&unconfined"
+
+==== 时间基准 ====
+2026-11-06T22:21:30Z
+ 06:21:30 up  7:49,  3 users,  load average: 2.19, 13.37, 69.47

@@ -34,6 +34,11 @@ if grep -qF 'CPUQuota=${BUILDKIT_CPU_QUOTA}' "${SCRIPT}"; then
 else
     echo "FAIL  静态：unit 未写入 CPUQuota（算力上限不会生效）"; fail=1
 fi
+if grep -qF 'mkdir -p /sys/fs/cgroup/buildkit' "${SCRIPT}"; then
+    echo "PASS  静态：quota 脚本主动创建 executor 根 cgroup（不靠等待）"
+else
+    echo "FAIL  静态：quota 脚本未主动创建 /sys/fs/cgroup/buildkit（首次构建前必然等不到）"; fail=1
+fi
 
 # ---- (b) 语义：键存在取声明值 / 键缺失立即失败 ----
 if [ -z "${ASSIGN}" ]; then

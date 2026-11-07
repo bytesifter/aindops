@@ -14,6 +14,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "${SCRIPT_DIR}/../lib/common.sh"
 # shellcheck source=../lib/ssh.sh
 . "${SCRIPT_DIR}/../lib/ssh.sh"
+# shellcheck source=../lib/version-compare.lib.sh
+. "${SCRIPT_DIR}/../lib/version-compare.lib.sh"
 
 repo="" machine=""
 while [ $# -gt 0 ]; do
@@ -36,15 +38,147 @@ export CLOCK_OFFSET_THRESHOLD="${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESH
 
 am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
 
+# ---- 宿主基线判定（控制侧；design D9，规定见 machine-standards.md §4.15）----
+# 远端 probe 只回采原值（result=RAW），比较一律在这里做——[禁止] 在远端复制第二份比较逻辑。
+# 期望值来自注入键（machine.host_baseline 四键），[禁止] 在脚本内写版本字面量。
+LIVE_OS_FAMILY=""; LIVE_OS_VERSION=""; LIVE_KERNEL=""; LIVE_APPARMOR=""
+baseline_verdict() { # $1=项名  $2=比较方式(eq|ge)  $3=实测  $4=期望
+    local name="$1" how="$2" have="$3" want="$4" ok=0 label
+    [ "${how}" = "eq" ] && label="期望 ${want}" || label="下限 ${want}"
+    if [ -z "${have}" ]; then
+        am_record "${name}" FAIL "未测得（${label}）"
+        return
+    fi
+    case "${how}" in
+        eq) [ "${have}" = "${want}" ] && ok=1 ;;
+        ge) am_version_ge "${have}" "${want}" && ok=1 ;;
+    esac
+    if [ "${ok}" = "1" ]; then
+        am_record "${name}" PASS "实测 ${have}（${label}）"
+    else
+        am_record "${name}" FAIL "实测 ${have}，${label}（低于要求）"
+    fi
+}
+
+# ---- 系统版本监测判定（控制侧；design D10，规定见 §4.16）----
+# timer 为 hourly（OnCalendar=hourly）：新鲜度上限 = 2 个周期，单次抖动不算停摆。
+HOST_WATCH_PERIOD_SEC=3600
+HOST_WATCH_MAX_AGE=$(( HOST_WATCH_PERIOD_SEC * 2 ))
+monitor_verdict() { # $1=<age>\t<os_family>\t<os_version>\t<kernel>\t<apparmor>\t<drift>\t<drift_fields>
+    local age fam ver ker aa dr df detail=""
+    IFS=$'\t' read -r age fam ver ker aa dr df <<< "$1"
+    if [ -z "${age}" ] || [ "${age}" = "?" ] || [ "${age}" = "" ]; then
+        am_record "系统版本监测" FAIL "CHECKED_AT 不可解析（状态文件被改坏？重跑 provision --only ensure-host-watch）"
+        return
+    fi
+    if [ "${age}" -gt "${HOST_WATCH_MAX_AGE}" ]; then
+        am_record "系统版本监测" FAIL "监测停摆（CHECKED_AT 距今 ${age}s > ${HOST_WATCH_MAX_AGE}s = 2 个周期；检查 host-baseline-watch.timer）"
+        return
+    fi
+    if [ "${fam}" != "${LIVE_OS_FAMILY}" ] || [ "${ver}" != "${LIVE_OS_VERSION}" ] \
+        || [ "${ker}" != "${LIVE_KERNEL}" ] || [ "${aa}" != "${LIVE_APPARMOR}" ]; then
+        am_record "系统版本监测" FAIL "监测与实测不一致（状态 ${fam}/${ver}/${ker}/${aa} vs 实测 ${LIVE_OS_FAMILY}/${LIVE_OS_VERSION}/${LIVE_KERNEL}/${LIVE_APPARMOR}）——监测脚本与 check 已分叉"
+        return
+    fi
+    [ "${dr}" = "1" ] && detail="；漂移: ${df}"
+    am_record "系统版本监测" PASS "距今 ${age}s（≤ ${HOST_WATCH_MAX_AGE}s）${detail}"
+}
+
+
+# ---- ingress 判据梯度 L2 / L3（控制侧；design D4，规定见 machine-standards.md §4.15）----
+# L2 = 就绪（pods Ready 且 rollout 完成）**并且**实际生效的 AppArmor 约束非受限。
+#      [禁止] 断言某种具体机制（disable_apparmor / appArmorProfile）：只看实际生效值——
+#      两种实现都要能判过，也都不能靠「配置写了」代替「行为对了」。
+ingress_l2_verdict() { # $1=<ready>/<total>|<replicas>/<updated>/<available>|<约束集合>
+    local pods roll label rdy tot rep upd avl
+    IFS='|' read -r pods roll label <<< "$1"
+    IFS='/' read -r rdy tot <<< "${pods}"
+    IFS='/' read -r rep upd avl <<< "${roll}"
+    case "${rdy}" in ''|*[!0-9]*) am_record "ingress-L2" FAIL "pods 就绪数未测得（${pods}）"; return ;; esac
+    if [ "${tot:-0}" -lt 1 ]; then
+        am_record "ingress-L2" FAIL "无 controller pod（${pods}）"
+        return
+    fi
+    if [ "${rdy}" -ne "${tot}" ]; then
+        am_record "ingress-L2" FAIL "pods 未全就绪（${pods}）"
+        return
+    fi
+    if [ -z "${rep}" ] || [ "${rep}" != "${upd}" ] || [ "${rep}" != "${avl}" ]; then
+        am_record "ingress-L2" FAIL "rollout 未完成（replicas/updated/available=${roll}）"
+        return
+    fi
+    # label = 该 pod **全部容器**的实际生效约束（逗号分隔；`?` = 未测得）。
+    # 逐项判：只有**恰好 `unconfined`** 算非受限——堆叠态 `cri-containerd.apparmor.d//&unconfined`
+    # 仍让基础 profile 继续生效（实测该态下 SIGURG 持续被 DENIED），[禁止] 用子串匹配放宽。
+    # 任一受限即 FAIL（多容器 pod 里只剩一个受限也同样会让 reload 失败）；任一项未测得 fail-closed。
+    local v bad="" unknown=0 n=0
+    local IFS=','
+    for v in ${label}; do
+        [ -n "${v}" ] || continue
+        n=$((n+1))
+        case "${v}" in
+            '?') unknown=1 ;;
+            'unconfined') : ;;
+            *) bad="${bad} ${v}" ;;
+        esac
+    done
+    if [ "${n}" -eq 0 ] || [ "${unknown}" -eq 1 ]; then
+        am_record "ingress-L2" FAIL "实际生效的 AppArmor 约束未测得（crictl exec /proc/1/attr/current 与 crictl inspect 均无值）——[禁止] 以「配置已写」代替「行为已验证」"
+        return
+    fi
+    if [ -n "${bad}" ]; then
+        am_record "ingress-L2" FAIL "实际生效的 AppArmor 约束仍受限（${bad# }）——SIGHUP 会被拒，reload 不生效"
+        return
+    fi
+    am_record "ingress-L2" PASS "pods ${pods}、rollout ${roll}、实际生效约束=${label}"
+}
+
+# L3 = 数据面通：带 Host 头请求非 5xx，且 controller 日志无 `Error reloading NGINX`。
+ingress_l3_verdict() { # $1=<host>|<http_code>|<err_count>
+    local host code err
+    IFS='|' read -r host code err <<< "$1"
+    if [ -z "${host}" ]; then
+        am_record "ingress-L3" SKIP "集群内无 ingress 资源（不判红）"
+        return
+    fi
+    case "${code}" in
+        ''|000) am_record "ingress-L3" FAIL "${host} 不可达（curl 无状态码；入口未监听或链路断）"; return ;;
+        5*)     am_record "ingress-L3" FAIL "${host} 返回 ${code}（5xx：数据面不可用）"; return ;;
+    esac
+    case "${err}" in ''|*[!0-9]*) err=0 ;; esac
+    if [ "${err}" -ne 0 ]; then
+        am_record "ingress-L3" FAIL "${host} 返回 ${code}，但日志有 ${err} 条 Error reloading NGINX（配置未真正生效）"
+        return
+    fi
+    am_record "ingress-L3" PASS "${host} 返回 ${code}；日志无 Error reloading NGINX"
+}
+
 # 目标机侧只读探测：逐项输出 `name|PASS|FAIL|SKIP|detail`
 probe="$(cat <<'PROBE'
 p() { printf '%s|%s|%s\n' "$1" "$2" "$3"; }
-os="$(grep -E '^(ID|VERSION_ID)=' /etc/os-release 2>/dev/null | tr '\n' ' ')"
-if grep -qE '^ID="?ubuntu"?$' /etc/os-release 2>/dev/null \
-   && grep -qE '^VERSION_ID="?(24\.04|26\.04)"?$' /etc/os-release 2>/dev/null; then
-    p "OS版本" PASS "${os}"
+# 宿主基线四项：**只回采原值**（RAW），比较在控制侧做（design D9；[禁止] 在远端复制比较逻辑）
+p "OS发行版" RAW "$(awk -F= '/^ID=/{gsub(/"/,"",$2);print $2}' /etc/os-release 2>/dev/null)"
+p "OS版本" RAW "$(awk -F= '/^VERSION_ID=/{gsub(/"/,"",$2);print $2}' /etc/os-release 2>/dev/null)"
+p "内核基线" RAW "$(uname -r)"
+if command -v apparmor_parser >/dev/null 2>&1; then
+    p "AppArmor" RAW "$(apparmor_parser --version 2>/dev/null | awk '{print $NF; exit}')"
 else
-    p "OS版本" FAIL "${os}"
+    p "AppArmor" FAIL "未安装（apparmor_parser 不在 PATH）"
+fi
+# 系统版本监测：读快照状态文件（只读）；新鲜度按**目标机自身时钟**算（避免控制侧/目标侧时钟差）
+_state=/var/lib/andops/host-baseline.state
+if [ ! -f "${_state}" ]; then
+    p "系统版本监测" FAIL "未安装监测单元（provision --only ensure-host-watch）"
+else
+    _sv() { sed -n "s/^$1=//p" "${_state}" 2>/dev/null | head -n1; }
+    _cat="$(_sv CHECKED_AT)"; _fam="$(_sv OS_FAMILY)"; _ver="$(_sv OS_VERSION)"
+    _ker="$(_sv KERNEL)"; _aa="$(_sv APPARMOR)"; _dr="$(_sv DRIFT)"; _df="$(_sv DRIFT_FIELDS)"
+    _age="?"
+    if [ -n "${_cat}" ]; then
+        _ep="$(date -u -d "${_cat}" +%s 2>/dev/null || true)"
+        [ -n "${_ep}" ] && _age=$(( $(date -u +%s) - _ep ))
+    fi
+    p "系统版本监测" RAW "$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s' "${_age}" "${_fam}" "${_ver}" "${_ker}" "${_aa}" "${_dr}" "${_df}")"
 fi
 arch="$(uname -m)"
 [ "${arch}" = "x86_64" ] && p "架构" PASS "${arch}" || p "架构" FAIL "${arch}"
@@ -118,6 +252,60 @@ fi
 if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
     kubectl get ingressclass nginx >/dev/null 2>&1 && p "ingressclass" PASS "nginx 就绪" || p "ingressclass" FAIL "缺 nginx IngressClass"
     kubectl get storageclass "${STORAGE_CLASS}" >/dev/null 2>&1 && p "storageclass" PASS "${STORAGE_CLASS} 就绪" || p "storageclass" FAIL "缺 ${STORAGE_CLASS} StorageClass"
+    # ---- ingress L2 / L3：只回采事实（RAW），判定在控制侧（§4.15 判据梯度）----
+    if ! kubectl get deployment ingress-nginx-controller -n ingress-nginx >/dev/null 2>&1; then
+        p "ingress-L2" SKIP "未安装 ingress-nginx-controller（该层未供给）"
+        p "ingress-L3" SKIP "未安装 ingress-nginx-controller（该层未供给）"
+    else
+        _roll="$(kubectl get deployment ingress-nginx-controller -n ingress-nginx \
+                    -o jsonpath='{.spec.replicas}/{.status.updatedReplicas}/{.status.availableReplicas}' 2>/dev/null)"
+        _pods="$(kubectl get pods -n ingress-nginx -l app.kubernetes.io/component=controller --no-headers 2>/dev/null \
+                    | awk '{split($2,a,"/"); if (a[1]!="" && a[1]==a[2]) r++} END{print (r+0) "/" NR}')"
+        # 容器定位 [必须] 走 pod 作用域：`crictl ps --name controller` 是**容器名** regex，
+        # 会同时命中 kube-controller-manager / calico-kube-controllers（都含 "controller"），
+        # 取 head -n1 会判到别的 pod 上。故先按 pod 名取 pod id，再列该 pod 的全部容器。
+        # 约束判定 [必须] 优先读**进程实际标签**（`/proc/1/attr/current`）——inspect 字段只说明
+        # 「请求了什么」，标签才说明「实际生效了什么」（实测见过 inspect 写 unconfined 而进程实际
+        # 仍是 `cri-containerd.apparmor.d//&unconfined` 的堆叠态）。exec 不可用（distroless 无
+        # cat / 容器非 running）时回退 inspect 的两种字段形态：`apparmorProfile`（CRI/OCI 侧）与
+        # `apparmor_profile`（containerd 配置快照侧）。[禁止] 只认一种字段。
+        _aa=""
+        for _pod in $(kubectl get pods -n ingress-nginx -l app.kubernetes.io/component=controller \
+                        -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
+            _pid="$(crictl pods -q --name "^${_pod}$" 2>/dev/null | head -n1)"
+            if [ -z "${_pid}" ]; then
+                _aa="${_aa:+${_aa},}?"
+                continue
+            fi
+            for _c in $(crictl ps -q --pod "${_pid}" 2>/dev/null); do
+                # 实际标签：去掉 ` (enforce)` / ` (complain)` 后缀，只留 profile 名
+                _act="$(crictl exec "${_c}" cat /proc/1/attr/current 2>/dev/null \
+                            | tr -d '\0' | sed 's/[[:space:]]*([^)]*)[[:space:]]*$//' | head -n1)"
+                if [ -n "${_act}" ]; then
+                    _vals="${_act}"
+                else
+                    _vals="$(crictl inspect "${_c}" 2>/dev/null | tr ',{}' '\n\n\n' \
+                                | sed -n -e 's/.*"apparmorProfile"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+                                         -e 's/.*"apparmor_profile"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+                                | grep -v '^[[:space:]]*$' | sort -u | tr '\n' ',')"
+                    _vals="${_vals%,}"
+                fi
+                _aa="${_aa:+${_aa},}${_vals:-?}"
+            done
+        done
+        [ -n "${_aa}" ] || _aa="?"
+        p "ingress-L2" RAW "${_pods}|${_roll}|${_aa}"
+        _ihost="$(kubectl get ingress -A -o jsonpath='{range .items[*]}{.spec.rules[*].host}{"\n"}{end}' 2>/dev/null \
+                    | grep -v '^[[:space:]]*$' | head -n1)"
+        if [ -z "${_ihost}" ]; then
+            p "ingress-L3" SKIP "集群内无 ingress 资源（不判红）"
+        else
+            _code="$(curl -s -o /dev/null -w '%{http_code}' -m 5 -H "Host: ${_ihost}" http://127.0.0.1/ 2>/dev/null || true)"
+            _err="$(kubectl logs -n ingress-nginx -l app.kubernetes.io/component=controller --tail=3000 2>/dev/null \
+                      | grep -c 'Error reloading NGINX' || true)"
+            p "ingress-L3" RAW "${_ihost}|${_code}|${_err}"
+        fi
+    fi
     cat="$(curl -fsS -m 3 "http://127.0.0.1:5000/v2/_catalog" 2>/dev/null)"
     missimg=""
     for key in whoami busybox; do
@@ -127,6 +315,8 @@ if command -v kubectl >/dev/null 2>&1 && kubectl get nodes >/dev/null 2>&1; then
 else
     p "ingressclass" SKIP "集群不可达"
     p "storageclass" SKIP "集群不可达"
+    p "ingress-L2" SKIP "集群不可达"
+    p "ingress-L3" SKIP "集群不可达"
     p "基线镜像" SKIP "集群不可达"
 fi
 command -v helm >/dev/null 2>&1 && p "helm" PASS "$(helm version --short 2>/dev/null)" || p "helm" FAIL "缺失"
@@ -217,7 +407,28 @@ if [ "${probe_rc}" -ne 0 ]; then
 else
     while IFS='|' read -r name result detail; do
         [ -n "${name}" ] || continue
-        am_record "${name}" "${result}" "${detail}"
+        case "${result}" in
+            RAW)
+                # 远端只回采原值，判定一律在控制侧（design D9；[禁止] 在远端复制比较逻辑）
+                case "${name}" in
+                    OS发行版) LIVE_OS_FAMILY="${detail}"
+                              baseline_verdict "${name}" eq "${detail}" "${HOST_BASELINE_OS_FAMILY}" ;;
+                    OS版本)   LIVE_OS_VERSION="${detail}"
+                              baseline_verdict "${name}" ge "${detail}" "${HOST_BASELINE_OS_MIN}" ;;
+                    内核基线) LIVE_KERNEL="${detail}"
+                              baseline_verdict "${name}" ge "${detail}" "${HOST_BASELINE_KERNEL_MIN}" ;;
+                    AppArmor) LIVE_APPARMOR="${detail}"
+                              baseline_verdict "${name}" ge "${detail}" "${HOST_BASELINE_APPARMOR_MIN}" ;;
+                    系统版本监测) monitor_verdict "${detail}" ;;
+                    ingress-L2) ingress_l2_verdict "${detail}" ;;
+                    ingress-L3) ingress_l3_verdict "${detail}" ;;
+                    *) am_record "${name}" FAIL "未知 RAW 项（probe 与 check 判定面已分叉）" ;;
+                esac
+                ;;
+            *)
+                am_record "${name}" "${result}" "${detail}"
+                ;;
+        esac
     done <<<"${probe_out}"
     # 空结果 = 探测没跑成，[禁止] 当成"零 FAIL 即达标"
     if [ "${#AM_ITEMS[@]}" -eq 0 ]; then

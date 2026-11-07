@@ -42,7 +42,9 @@ case "${line}" in
 esac
 export DNS_SERVERS="223.5.5.5 114.114.114.114"
 export REGISTRY_DATA_DIR="/srv/registry" LOCAL_PATH_DIR="/opt/local-path-provisioner" \
-    STORAGE_CLASS="local-path" CONTAINERD_ENDPOINT="unix:///run/containerd/containerd.sock"
+    STORAGE_CLASS="local-path" CONTAINERD_ENDPOINT="unix:///run/containerd/containerd.sock" \
+    HOST_BASELINE_OS_FAMILY="ubuntu" HOST_BASELINE_OS_MIN="26.04" \
+    HOST_BASELINE_KERNEL_MIN="7.0.0" HOST_BASELINE_APPARMOR_MIN="5.0"
 plan="$(AM_CAPABILITIES="${SCRIPTS}/provision/capabilities.tsv" \
     bash "${SCRIPTS}/provision/provision.sh" --plan --machine 101 2>/dev/null)"
 [ -n "${plan}" ] || { echo "FAIL  --plan 无输出"; exit 1; }

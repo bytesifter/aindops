@@ -1,0 +1,24 @@
+timer enabled=enabled active=active
+service active=inactive
+---- state ----
+# 由 and-machine-manage ensure-host-watch 周期生成（[禁止] 手改；消费方见 machine-standards.md §4.16）
+CHECKED_AT=2026-11-06T22:16:49Z
+OS_FAMILY=ubuntu
+OS_VERSION=26.04
+KERNEL=7.0.0-42-generic
+APPARMOR=5.0.2
+BASELINE_OK=1
+BASELINE_DETAIL=
+DRIFT=0
+DRIFT_FIELDS=
+---- prom ----
+# HELP andops_host_baseline_ok 宿主基线是否达标（1=全部达到下限）
+# TYPE andops_host_baseline_ok gauge
+andops_host_baseline_ok 1
+# HELP andops_host_baseline_drift 本次实测与上次快照是否发生漂移（1=有漂移）
+# TYPE andops_host_baseline_drift gauge
+andops_host_baseline_drift 0
+# HELP andops_host_baseline_checked_at_timestamp_seconds 最近一次快照时间（Unix 秒）
+# TYPE andops_host_baseline_checked_at_timestamp_seconds gauge
+andops_host_baseline_checked_at_timestamp_seconds 1794003409
+演练备份已清理：none

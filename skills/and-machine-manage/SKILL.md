@@ -92,6 +92,8 @@ metadata:
 
 用法：`bash scripts/machine.sh <provision|repair|observe|act|retire> [--machine <名>] [--yes] [--owner-confirm <码>] [--json]`
 
+退出码：`0` 成功 · `1` 执行失败 / 未确认 · `3` 机主闸门 HOLD（零写流量） · `4` 宿主基线低于下限（零写流量；门禁对全量供给硬拦，对 `--only` 仅告警）。基线判据与三条出路见 `references/machine-standards.md` §4.15。
+
 > 边界：机器面只装**机器作用域**参数；机器域**不生产、不选择性删除应用制品**（构建镜像预热 / 应用镜像归入口）。
 
 ## 反触发
