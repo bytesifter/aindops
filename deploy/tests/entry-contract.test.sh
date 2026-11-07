@@ -28,7 +28,8 @@
 #             (6)  e2e     全动词演练产出整项目一份证据（latest/e2e/，无 app 段）；
 #                          无迭代目录时证据回落根 dev-notes/test-reports/<执行单元>/，
 #                          已建迭代目录时证据落 dev-notes/<YYYY.MM>-<feat_dir>/test-reports/；
-#             (6n) 迭代目录页脚守卫（离线）：同名目录页脚与当前分支不符 -> 非零退出（fail-closed）。
+#             (6n) 迭代目录页脚守卫（离线）：同名目录页脚与当前分支不符 -> 非零退出（fail-closed）；
+#             (6d) 迭代目录解析·日粒度批次（离线）：日格式命中落迭代内 / 月格式退役回落根路径。
 #             （原 (4) unit 自举场景已删除：自举语义由真实 unit 层每轮覆盖——验证管线偏序 unit 先于 build/up。）
 #             [必须] 五场景矩阵与 (7)-(11) 契约组任意环境可跑且绿（桩离线）；(1)(2)(3)(5r)(6) 依赖目标机
 #             （kubectl + 本地 registry 可达）——无 kubectl 环境显式 SKIP（执行条件缺失，
@@ -586,13 +587,39 @@ unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FA
 #      -> 入口非零退出且输出两侧分支名（AGENTS-docs.md §1.8：fail-closed，不静默复用）
 # ================================================================
 GUARD_BRANCH="contract-guard-$(date +%s)"
-GUARD_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${GUARD_BRANCH}"
+GUARD_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m.%d)-${GUARD_BRANCH}"
 mkdir -p "${GUARD_DIR}"
-printf '# 迭代：页脚守卫负例\n\n**分支**：contract-other-branch\n**批次**：%s\n' "$(date +%Y.%m)" >"${GUARD_DIR}/README.md"
+printf '# 迭代：页脚守卫负例\n\n**分支**：contract-other-branch\n**批次**：%s\n' "$(date +%Y.%m.%d)" >"${GUARD_DIR}/README.md"
 rc=0; bash "${ENTRY}" test --layer unit --env test --branch "${GUARD_BRANCH}" >"${OUT}" 2>&1 || rc=$?
 t "(6n) 页脚不符 rc≠0（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(6n) 输出含两侧分支名" "1" "$(grep -q "${GUARD_BRANCH}" "${OUT}" && grep -q 'contract-other-branch' "${OUT}" && echo 1 || echo 0)"
 rm -rf "${GUARD_DIR}"; GUARD_DIR=""
+
+# ================================================================
+# (6d) 迭代目录解析·日粒度批次（离线）：入口 iter_dir 快路径识别 YYYY.MM.DD 前缀
+#      （adjust-iteration-batch-granularity；判据 AGENTS-docs.md §1.8 + change design D2/D3）：
+#      a 日格式目录命中且页脚确认 -> 证据落迭代内 test-reports/；b 月粒度目录退役 ->
+#      回落根路径并报缺（stderr，证据不丢）；页脚不符 fail-closed 归 (6n) 日格式负例。
+# ================================================================
+D6D_BRANCH="contract-iterd-$(date +%s)"
+D6D_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m.%d)-${D6D_BRANCH}"
+mkdir -p "${D6D_DIR}"
+printf '# 迭代：日粒度解析\n\n**分支**：%s\n**批次**：%s\n' "${D6D_BRANCH}" "$(date +%Y.%m.%d)" >"${D6D_DIR}/README.md"
+rc=0; bash "${ENTRY}" test --layer static --env test --branch "${D6D_BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
+t "(6d-a) 日格式迭代目录 static rc=0" "0" "${rc}"
+t "(6d-a) 证据落迭代内 test-reports/latest/checks/" "1" "$([ -f "${D6D_DIR}/test-reports/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
+t "(6d-a) 根路径不落证据（不双写）" "1" "$([ -e "${REPO_ROOT}/dev-notes/test-reports/${D6D_BRANCH}" ] && echo 0 || echo 1)"
+rm -rf "${D6D_DIR}"; D6D_DIR=""
+D6M_BRANCH="contract-iterm-$(date +%s)"
+D6M_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${D6M_BRANCH}"
+mkdir -p "${D6M_DIR}"
+printf '# 迭代：月粒度退役负例\n\n**分支**：%s\n**批次**：%s\n' "${D6M_BRANCH}" "$(date +%Y.%m)" >"${D6M_DIR}/README.md"
+rc=0; bash "${ENTRY}" test --layer static --env test --branch "${D6M_BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
+t "(6d-b) 月粒度目录退役回落不阻断（rc=0）" "0" "${rc}"
+t "(6d-b) stderr 报缺迭代目录" "1" "$(grep -q '缺迭代目录' "${ERR}" && echo 1 || echo 0)"
+t "(6d-b) 证据落根路径 fallback（证据不丢）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
+t "(6d-b) 月粒度迭代目录不被写入（不误认身份）" "1" "$([ -e "${D6M_DIR}/test-reports" ] && echo 0 || echo 1)"
+rm -rf "${D6M_DIR}" "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}"; D6M_DIR=""
 
 # ================================================================
 # (1)(2)(3)(5r)(6) 目标机全动词链（kubectl 缺失 → 显式 SKIP，不计 fail）
@@ -639,11 +666,11 @@ if command -v kubectl >/dev/null 2>&1; then
     # 无迭代目录（contract-* 分支无批次）：证据回落根 dev-notes/test-reports/<执行单元>/（AGENTS-test.md §3.2）
     t "(6) e2e 无迭代目录时证据落根路径（latest/e2e/ 无 app 段）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
 
-    # ---- (6i) 已建迭代目录：证据落迭代内 test-reports/（AGENTS-docs.md §1.8 迭代键）----
+    # ---- (6i) 已建迭代目录：证据落迭代内 test-reports/（AGENTS-docs.md §1.8 迭代键；日粒度批次）----
     ITER_BRANCH="contract-iter-$(date +%s)"
-    ITER_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m)-${ITER_BRANCH}"
+    ITER_DIR="${REPO_ROOT}/dev-notes/$(date +%Y.%m.%d)-${ITER_BRANCH}"
     mkdir -p "${ITER_DIR}"
-    printf '# 迭代：契约演练\n\n**分支**：%s\n**批次**：%s\n' "${ITER_BRANCH}" "$(date +%Y.%m)" >"${ITER_DIR}/README.md"
+    printf '# 迭代：契约演练\n\n**分支**：%s\n**批次**：%s\n' "${ITER_BRANCH}" "$(date +%Y.%m.%d)" >"${ITER_DIR}/README.md"
     rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${ITER_BRANCH}" >/dev/null 2>&1 || rc=$?
     t "(6i) 已建迭代目录 e2e rc=0" "0" "${rc}"
     t "(6i) 证据落迭代内 test-reports/latest/e2e/" "1" "$([ -f "${ITER_DIR}/test-reports/latest/e2e/summary.json" ] && echo 1 || echo 0)"
