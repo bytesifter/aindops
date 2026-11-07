@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """worktree_inventory.py 载体感知活跃字段单元测试（pytest）。
 
 覆盖（可选键；None = 不可得，消费方按存疑处理）：
@@ -199,7 +199,7 @@ def test_build_inventory_attaches_activity_fields(tmp_path, monkeypatch):
                         ([{"name": "x", "status": "in-progress"},
                           {"name": "nobranch", "status": "in-progress"}], "cli"))
     monkeypatch.setattr(wi, "fetch_sessions", lambda *a, **k: (sessions, "api"))
-    monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: [])
+    monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: ([], "db"))
     monkeypatch.setattr(wi, "fetch_git_worktrees", lambda *a, **k: git_worktrees)
     monkeypatch.setattr(wi, "fetch_feature_branches", lambda *a, **k: [
         {"name": "feature/x", "committerdate_unix": "1700000000",
@@ -265,7 +265,7 @@ def test_build_inventory_registry_doubtful_when_dir_missing(tmp_path, monkeypatc
     monkeypatch.setattr(wi, "fetch_changes", lambda *a, **k:
                         ([{"name": "ghost", "status": "in-progress"}], "cli"))
     monkeypatch.setattr(wi, "fetch_sessions", lambda *a, **k: ([], "cli"))
-    monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: [])
+    monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: ([], "db"))
     monkeypatch.setattr(wi, "fetch_git_worktrees", lambda *a, **k: [])
     monkeypatch.setattr(wi, "fetch_feature_branches", lambda *a, **k: [])
 
@@ -308,3 +308,4 @@ def test_real_repo_activity_smoke(tmp_path):
     la, sd = wi.master_change_activity(str(tmp_path), "fresh")
     assert la == {"unix": None, "iso": None, "source": "registered-uncommitted"}
     assert sd == 0
+

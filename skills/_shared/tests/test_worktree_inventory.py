@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """worktree_inventory.py 关联逻辑单元测试（pytest）。
 
 覆盖 `change_to_branch` 的「命名匹配 ∪ diff 派生」补充：一分支多 change（搭车）时，
@@ -41,7 +41,7 @@ def test_correlation_multi_change_branch(monkeypatch):
                         lambda *a, **k: ([{"name": "foo", "status": "complete"},
                                           {"name": "bar", "status": "complete"}], "cli"))
     monkeypatch.setattr(worktree_inventory, "fetch_sessions", lambda *a, **k: ([], "cli"))
-    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: ([], "db"))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda *a, **k: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches",
                         lambda *a, **k: [{"name": "feature/x",
@@ -65,7 +65,7 @@ def test_correlation_name_match_wins(monkeypatch):
     monkeypatch.setattr(worktree_inventory, "fetch_changes",
                         lambda *a, **k: ([{"name": "foo", "status": "complete"}], "cli"))
     monkeypatch.setattr(worktree_inventory, "fetch_sessions", lambda *a, **k: ([], "cli"))
-    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: ([], "db"))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda *a, **k: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches",
                         lambda *a, **k: [{"name": "feature/foo",
@@ -85,7 +85,7 @@ def test_correlation_name_match_wins(monkeypatch):
 def _stub_fetchers(monkeypatch, worktrees_api, git_worktrees):
     monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
     monkeypatch.setattr(worktree_inventory, "fetch_sessions", lambda *a, **k: ([], "cli"))
-    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: worktrees_api)
+    monkeypatch.setattr(worktree_inventory, "fetch_worktrees_api", lambda *a, **k: (worktrees_api, "db"))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda *a, **k: git_worktrees)
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda *a, **k: [])
     monkeypatch.setattr(worktree_inventory, "probe_worktree_state",
@@ -151,19 +151,33 @@ def test_is_full_project_id():
 
 
 def test_resolve_project_id_matches_canonical(monkeypatch):
-    """按 master_dir 的 canonical 匹配出完整 id（归一化反斜杠）。"""
+    """一审 db：按 master_dir 的 canonical 匹配 `project.worktree`（归一化反斜杠）。"""
     full = "a" * 40
-    monkeypatch.setattr(worktree_inventory, "opencode_api",
-                        lambda method, path, bin="opencode": (True, [
-                            {"id": "b" * 40, "canonical": "D:\\other"},
-                            {"id": full, "canonical": "D:\\repo"},
-                        ]))
+    monkeypatch.setattr(worktree_inventory, "opencode_db",
+                        lambda *a, **k: ([
+                            {"id": "b" * 40, "worktree": "D:\\other"},
+                            {"id": full, "worktree": "D:\\repo"},
+                        ], None))
     pid, source = worktree_inventory.resolve_project_id("D:/repo")
     assert pid == full and source == "resolved"
 
 
 def test_resolve_project_id_not_found(monkeypatch):
-    """无 canonical 匹配 -> 空 id + not-found。"""
-    monkeypatch.setattr(worktree_inventory, "opencode_api", lambda *a, **k: (True, []))
+    """db 成功但无 worktree 匹配 -> 空 id + not-found。"""
+    monkeypatch.setattr(worktree_inventory, "opencode_db", lambda *a, **k: ([], None))
     pid, source = worktree_inventory.resolve_project_id("D:/repo")
     assert pid == "" and source == "not-found"
+
+
+def test_resolve_project_id_falls_back_to_api(monkeypatch):
+    """db 失败 -> 回退 GET /api/project（canonical 匹配）。"""
+    full = "a" * 40
+    monkeypatch.setattr(worktree_inventory, "opencode_db",
+                        lambda *a, **k: (None, "db-failed:no such column"))
+    monkeypatch.setattr(worktree_inventory, "opencode_api",
+                        lambda *a, **k: (True, [{"id": full, "canonical": "D:\\repo"}]))
+    pid, source = worktree_inventory.resolve_project_id("D:/repo")
+    assert pid == full and source == "resolved"
+    assert "db-failed" in worktree_inventory._SOURCE_REASONS["project"]
+
+

@@ -3,8 +3,8 @@
 
 以项目为治理锚点，盘点四类对象并建立关联，输出 JSON：
   - changes:        openspec `list --json` 的 change 清单（name/status）
-  - sessions:       opencode `GET /api/session?project=` 的会话（含 location、time.updated、category: master/attached/orphan）
-  - worktrees_api:  opencode `GET /api/worktree?projectID=` 的已保存 worktree
+  - sessions:       会话清单（一审 `opencode db` 读 `session_v2`；回退 API / CLI），含 location、time_idle、time_updated、parent_id、category: master/attached/orphan
+  - worktrees_api:  已保存 worktree 清单（一审 `opencode db` 读 `worktree` 表；回退 `GET /api/worktree?projectID=`）
   - git_worktrees:  `git worktree list --porcelain` 的仓库 worktree
                     （含 branch/detached + dirty/in_merge/is_master/merged_to_master）
   - feature_branches:`git for-each-ref refs/heads/feature/*`（含 committerdate + merged_to_master）
@@ -23,7 +23,11 @@
     openspec CLI:  list --json（change 名称与状态）；逐 worktree 任务完成度经
                    worktree_branch_changes.change_statuses_with_source
                    （cwd=worktree 执行，Windows shim 兼容，来源标记 cli / cli-failed）
-    opencode API:  GET /api/session?project=、GET /api/worktree?projectID=
+    opencode db:   只读 SELECT（一审）——Q1 `project` 解析 projectID、Q2 `session_v2`
+                   取会话标题与 time_idle、Q3 `worktree` 取已保存 worktree 全量；
+                   非 SELECT 拒绝、空集 [] + exit 0 视为成功、坏 SQL 记 db-failed
+    opencode API:  回退——GET /api/project、GET /api/session?project=、GET /api/worktree?projectID=
+    CLI:           末级回退——opencode session list（JSON 解析先去 UTF-8 BOM）
     git:           worktree list --porcelain、for-each-ref refs/heads/feature/*、
                    status --porcelain（脏检测）、rev-parse MERGE_HEAD（冲突检测）、
                    merge-base --is-ancestor（已合并判定）、
@@ -32,7 +36,8 @@
                    log -1 --format=%ct（载体活跃：ref / change 目录最后提交时间）、
                    ls-tree --name-only（B 形态：分支树上 tasks.md 存在性）、
                    show <branch>:<path>（B 形态：分支侧 tasks.md 读取）
-    调用失败时 API 回退到等价 CLI（opencode session list），并标记 fallback。
+    元数据回退链 db -> API -> CLI，逐级记因（session_source / worktree_source /
+    changes_source 原值），[禁止] 吞成空集。
 
 价值盘点扩展字段（可选键，2026-11-06 起，向后兼容）:
   git_worktrees[].{ahead_master, behind_master, commit_subjects, origin_ref,
@@ -46,8 +51,9 @@
 
   载体感知活跃字段（可选键，2026-11-07 起，向后兼容）:
     git_worktrees[].{last_activity, stale_days}   现场型 per-site =
-      max(目录内会话 time_updated 最大值, committerdate)（source ∈
-      session / branch / session+branch 两源并列）
+      max(目录内会话 time_idle 最大值（不可得回退 time_updated）, committerdate)
+      （source ∈ session / branch / session+branch 两源并列；会话侧参与时
+      session_clock ∈ idle / updated 记因——time_updated 会被浏览抬升）
     feature_branches[].{last_activity, stale_days}  分支型 per-branch =
       committerdate（source = branch）
     changes_registry[]（顶层新键，per-change 行）  master 登记型 = change 目录
@@ -75,7 +81,11 @@ import worktree_branch_changes
 
 
 def run(cmd):
-    """执行命令并返回 (exit_code, stdout, stderr)。跨平台，utf-8 容错。"""
+    """执行命令并返回 (exit_code, stdout, stderr)。跨平台，utf-8 容错。
+
+    stdout 统一去 UTF-8 BOM（opencode CLI 的 JSON 输出实测带 BOM，直接
+    json.loads 会崩——旧 `cli-failed:invalid-json` 的直接成因）。
+    """
     try:
         p = subprocess.run(
             cmd,
@@ -84,7 +94,7 @@ def run(cmd):
             encoding="utf-8",
             errors="replace",
         )
-        return p.returncode, p.stdout, p.stderr
+        return p.returncode, p.stdout.lstrip("\ufeff"), p.stderr
     except FileNotFoundError:
         return 127, "", "command not found: " + str(cmd)
 
@@ -101,6 +111,11 @@ def normalize(p: str) -> str:
     return p.replace("\\", "/").rstrip("/")
 
 
+def norm_key(p: str) -> str:
+    """比较键：正斜杠 + 小写（Windows 路径大小写 / 分隔符不敏感）。"""
+    return normalize(p).lower()
+
+
 def opencode_api(method, path, opencode_bin="opencode"):
     """调用 opencode api，返回 (ok, data)。失败回退 CLI 时由调用方标记。"""
     code, out, err = run([opencode_bin, "api", method, path])
@@ -110,6 +125,97 @@ def opencode_api(method, path, opencode_bin="opencode"):
         return True, json.loads(out)
     except json.JSONDecodeError:
         return False, {"error": "invalid json: " + out[:200]}
+
+
+# ---- opencode db 只读查询面（一审入口，2026-11-07 起）----
+#
+# 三条查询是元数据的全部新采集面；回退链 db -> API -> CLI 逐级记因。
+# 护栏：①非 SELECT 拒绝；②argv 数组传参（不拼 shell）；③schema 指纹
+# （版本 + 命中表 + 耗时）；④[禁止] 直接读写 opencode.db 文件。
+
+_SQL_PROJECTS = "select id, worktree from project"
+_SQL_SESSIONS = (
+    "select id, directory, title, time_created, time_idle, time_updated, "
+    "project_id, parent_id from session_v2 where project_id = '{pid}'"
+)
+_SQL_WORKTREES = (
+    "select project_id, directory, strategy, time_created "
+    "from worktree where project_id = '{pid}'"
+)
+
+_DB_QUERY_LOG = []
+_SOURCE_REASONS = {}
+
+
+def _reset_source_reasons():
+    """清空回退记因（每次盘点开始前调用）。"""
+    _SOURCE_REASONS.clear()
+
+
+def _db_table_of(sql):
+    """从 SQL 取被查表名（仅用于指纹，不参与判定）。"""
+    parts = str(sql).lower().split(" from ", 1)
+    if len(parts) != 2:
+        return "?"
+    return parts[1].split()[0].strip("`;,") or "?"
+
+
+def _reset_db_log():
+    """清空查询日志（每次盘点开始前调用，指纹只记本轮）。"""
+    del _DB_QUERY_LOG[:]
+
+
+def opencode_db(sql, opencode_bin="opencode"):
+    """opencode db SELECT 只读查询（一审入口）。返回 (data, error)。
+
+    - 非 SELECT 语句直接拒绝（护栏 ①，`opencode db` 自身可跑写语句）；
+    - argv 数组传参（护栏 ②），[禁止] 拼 shell 字符串 / shell=True；
+    - 空集 `[]` + exit 0 是合法「没有对象」，不算失败；
+    - 非零退出 / JSON 解析失败 / 非数组 -> (None, "db-failed:<...>")。
+    """
+    if not isinstance(sql, str) or not sql.strip().lower().startswith("select"):
+        return None, "non-select-rejected"
+    started = time.time()
+    code, out, err = run([opencode_bin, "db", sql, "--format", "json"])
+    elapsed_ms = int(round((time.time() - started) * 1000))
+    if code != 0:
+        msg = (" ".join((out + " " + err).split()))[:200]
+        _DB_QUERY_LOG.append({"table": _db_table_of(sql), "ms": elapsed_ms, "ok": False})
+        return None, "db-failed:" + (msg or "exit-" + str(code))
+    try:
+        data = json.loads(out)
+    except json.JSONDecodeError:
+        _DB_QUERY_LOG.append({"table": _db_table_of(sql), "ms": elapsed_ms, "ok": False})
+        return None, "db-failed:invalid-json:" + out[:80]
+    if not isinstance(data, list):
+        _DB_QUERY_LOG.append({"table": _db_table_of(sql), "ms": elapsed_ms, "ok": False})
+        return None, "db-failed:non-array"
+    _DB_QUERY_LOG.append({"table": _db_table_of(sql), "ms": elapsed_ms, "ok": True})
+    return data, None
+
+
+def db_probe(opencode_bin="opencode"):
+    """schema 指纹（护栏 ③）：opencode 版本 + 命中表 + 单条查询耗时。
+
+    原值进报告「口径与记因」，表名漂移可追到断点；不参与任何判定。
+    """
+    if not _DB_QUERY_LOG:
+        return {"opencode_version": None, "tables": [], "queries": []}
+    code, out, _ = run([opencode_bin, "--version"])
+    version = out.strip() if code == 0 else None
+    return {
+        "opencode_version": version,
+        "tables": sorted({q["table"] for q in _DB_QUERY_LOG}),
+        "queries": list(_DB_QUERY_LOG),
+    }
+
+
+def _sql_for_project(template, project):
+    """校验完整 projectID 后拼入 SQL；不合法 -> None（不发起查询）。"""
+    if not is_full_project_id(project):
+        return None
+    return template.format(pid=project)
+
 
 
 def fetch_changes(openspec_bin="openspec"):
@@ -129,32 +235,83 @@ def fetch_changes(openspec_bin="openspec"):
         return [], "cli-failed:invalid-json"
 
 
+def _normalize_session(s):
+    """把 db / API / CLI 三种会话形状归一为同一记录（category 由调用方补）。"""
+    loc = s.get("location") or {}
+    t = s.get("time") or {}
+    raw_dir = s.get("directory") or loc.get("directory") or ""
+    return {
+        "id": s.get("id", ""),
+        "title": s.get("title") or "",
+        "projectID": s.get("projectID") or s.get("project_id") or "",
+        "time_idle": s.get("time_idle", t.get("idle")),
+        "time_updated": s.get("time_updated", t.get("updated")),
+        "time_created": s.get("time_created", t.get("created")),
+        "directory": normalize(raw_dir),
+        "parent_id": s.get("parent_id", s.get("parentID")),
+    }
+
+
 def fetch_sessions(project, opencode_bin="opencode"):
-    """会话清单：优先 API，失败回退 CLI 并标记。"""
-    ok, data = opencode_api("GET", f"/api/session?project={project}&limit=1000", opencode_bin)
+    """会话清单：db（一审）-> API -> CLI，逐级记因。返回 (items, source)。
+
+    source ∈ db / api / cli / db-failed:<...> / api+cli-failed:<...> /
+    skipped:invalid-projectID；空集 [] + exit 0 是合法「无会话」。
+    """
+    sql = _sql_for_project(_SQL_SESSIONS, project)
+    if sql is None:
+        return [], "skipped:invalid-projectID"
+    data, db_err = opencode_db(sql, opencode_bin)
+    if data is not None:
+        return [_normalize_session(s) for s in data if isinstance(s, dict)], "db"
+    _SOURCE_REASONS["sessions"] = db_err
+
+    ok, apidata = opencode_api(
+        "GET", f"/api/session?project={project}&limit=1000", opencode_bin,
+    )
     if ok:
-        items = data.get("data", data if isinstance(data, list) else [])
-        return items, "api"
+        items = apidata.get("data", apidata if isinstance(apidata, list) else [])
+        return [_normalize_session(s) for s in items if isinstance(s, dict)], "api"
+
     code, out, err = run([opencode_bin, "session", "list", "--max-count", "1000", "--format", "json"])
     if code != 0:
-        return [], "cli-failed:" + (out + err)[:200]
+        return [], "api+cli-failed:" + (" ".join((out + " " + err).split()))[:200]
     try:
-        items = json.loads(out)
-        if isinstance(items, dict):
-            items = items.get("data", [])
-        return items, "cli"
+        # CLI 的 JSON 输出实测带 UTF-8 BOM；`run()` 已剥离一次，此处再兜一次底
+        # （旧 `cli-failed:invalid-json` 的直接成因，见 inventory-contract）。
+        items = json.loads(out.lstrip("\ufeff"))
     except json.JSONDecodeError:
-        return [], "cli-failed:invalid-json"
+        return [], "api+cli-failed:invalid-json:" + out[:80]
+    if isinstance(items, dict):
+        items = items.get("data", [])
+    return [_normalize_session(s) for s in items if isinstance(s, dict)], "cli"
 
 
 def fetch_worktrees_api(project, opencode_bin="opencode"):
-    """opencode 已保存 worktree 清单（含 strategy）。"""
-    ok, data = opencode_api("GET", f"/api/worktree?projectID={project}", opencode_bin)
+    """已保存 worktree 清单：db（一审，`worktree` 表）-> API。返回 (items, source)。"""
+    sql = _sql_for_project(_SQL_WORKTREES, project)
+    if sql is None:
+        return [], "skipped:invalid-projectID"
+    data, db_err = opencode_db(sql, opencode_bin)
+    if data is not None:
+        return [
+            {"directory": normalize(w.get("directory", "")), "strategy": w.get("strategy") or ""}
+            for w in data if isinstance(w, dict)
+        ], "db"
+    _SOURCE_REASONS["worktrees"] = db_err
+
+    ok, apidata = opencode_api("GET", f"/api/worktree?projectID={project}", opencode_bin)
     if not ok:
-        return []
-    if isinstance(data, dict):
-        return data.get("value", data.get("data", []))
-    return data if isinstance(data, list) else []
+        return [], "db-failed:" + db_err
+    if isinstance(apidata, dict):
+        apidata = apidata.get("value", apidata.get("data", []))
+    return (
+        [
+            {"directory": normalize(w.get("directory", "")), "strategy": w.get("strategy") or ""}
+            for w in apidata if isinstance(w, dict)
+        ],
+        "api",
+    )
 
 
 _FULL_PROJECT_ID = re.compile(r"[0-9a-f]{40}\Z")
@@ -168,16 +325,29 @@ def is_full_project_id(value):
 def resolve_project_id(master_dir, opencode_bin="opencode"):
     """按 master_dir 的 canonical 解析**完整** projectID（[禁止] 用路径前缀）。
 
-    返回 (project_id, source)：source ∈ `resolved` / `api-failed:<...>` / `not-found`。
+    一审 `opencode db` 查 `project` 表、匹配 `project.worktree`（canonical）；
+    db 失败才回退 `GET /api/project`。返回 (project_id, source)：
+    source ∈ `resolved` / `not-found` / `db-failed:<...>` / `api-failed:<...>`。
     """
-    ok, data = opencode_api("GET", "/api/project", opencode_bin)
+    target = normalize(master_dir).lower()
+
+    data, db_err = opencode_db(_SQL_PROJECTS, opencode_bin)
+    if data is not None:
+        for p in data:
+            if isinstance(p, dict) and normalize(p.get("worktree", "")).lower() == target:
+                return str(p.get("id", "")), "resolved"
+        return "", "not-found"
+    _SOURCE_REASONS["project"] = db_err
+
+    ok, apidata = opencode_api("GET", "/api/project", opencode_bin)
     if not ok:
-        err = str((data or {}).get("error", ""))[:120] if isinstance(data, dict) else ""
-        return "", "api-failed:" + err
-    projects = data if isinstance(data, list) else (data or {}).get("data", [])
-    target = normalize(master_dir)
+        err = str((apidata or {}).get("error", ""))[:120] if isinstance(apidata, dict) else ""
+        return "", db_err + ";api-failed:" + err
+    projects = apidata if isinstance(apidata, list) else (apidata or {}).get("data", [])
     for p in projects if isinstance(projects, list) else []:
-        if normalize(p.get("canonical", "")) == target:
+        if not isinstance(p, dict):
+            continue
+        if normalize(p.get("canonical", "")).lower() == target:
             return str(p.get("id", "")), "resolved"
     return "", "not-found"
 
@@ -383,6 +553,40 @@ def _iso_from_unix(unix):
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(unix))
 
 
+def _session_clock(session):
+    """会话活跃时钟：优先 `time_idle`（真身停手时间）；不可得回退 `time_updated`。
+
+    返回 (unix 秒, clock)：clock ∈ idle / updated / None。`time_updated` 会被
+    TUI / 桌面端浏览抬升（实测同一会话被抬约 5 分钟），只在 idle 缺失时兜底。
+    """
+    idle = _epoch_seconds(session.get("time_idle"))
+    if idle is not None:
+        return idle, "idle"
+    updated = _epoch_seconds(session.get("time_updated"))
+    if updated is not None:
+        return updated, "updated"
+    return None, None
+
+
+def pick_primary_session(sessions_for_dir):
+    """同目录多会话选主：顶层会话（`parent_id` 为空）中 `time_idle` 最新者。
+
+    无顶层会话时回退全部；并列按 `time_created` 新者。返回 None = 无会话。
+    """
+    group = [s for s in (sessions_for_dir or []) if s]
+    top = [s for s in group if not s.get("parent_id")]
+    pool = top or group
+    if not pool:
+        return None
+
+    def _key(s):
+        unix, _ = _session_clock(s)
+        created = _epoch_seconds(s.get("time_created"))
+        return (unix if unix is not None else -1.0, created if created is not None else -1.0)
+
+    return max(pool, key=_key)
+
+
 def stale_days_of(unix, now=None):
     """距盘点的整天数（向下取整）；None -> None（存疑）。
 
@@ -415,12 +619,12 @@ def ref_committerdate(master_dir, ref):
         return None
 
 
-def site_last_activity(session_unix_list, branch_unix):
-    """现场型活跃（per-site）= max(目录内会话 time_updated 最大值, committerdate)。
+def site_last_activity(session_unix_list, branch_unix, session_clock=None):
+    """现场型活跃（per-site）= max(目录内会话 time_idle 最大值, committerdate)。
 
     返回 {"unix", "iso", "source"}，source ∈ session / branch / session+branch
-    （两源并列）；两侧均不可得 -> None（消费方按存疑处理）。stale_days 由
-    调用方经 stale_days_of 另算。
+    （两源并列）；会话侧参与时附 `session_clock` ∈ idle / updated（记因）。
+    两侧均不可得 -> None（消费方按存疑处理）。stale_days 由调用方另算。
     """
     sess = max((s for s in (session_unix_list or []) if s is not None), default=None)
     parts = []
@@ -433,7 +637,10 @@ def site_last_activity(session_unix_list, branch_unix):
     source, winner = max(parts, key=lambda p: p[1])
     if len(parts) == 2 and parts[0][1] == parts[1][1]:
         source = "session+branch"
-    return {"unix": winner, "iso": _iso_from_unix(winner), "source": source}
+    result = {"unix": winner, "iso": _iso_from_unix(winner), "source": source}
+    if sess is not None and session_clock:
+        result["session_clock"] = session_clock
+    return result
 
 
 def master_change_activity(master_dir, name, now=None):
@@ -532,12 +739,15 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     为空时跳过 OpenCode 侧对象（会话 / 已保存 worktree）并记 `project_id_source` 原因。
     """
     changes, changes_source = fetch_changes()
+    _reset_source_reasons()
+    if project_source and project_source not in ("resolved", "arg"):
+        _SOURCE_REASONS["project"] = project_source
     if project:
         sessions, session_source = fetch_sessions(project, opencode_bin)
-        worktrees_api = fetch_worktrees_api(project, opencode_bin)
+        worktrees_api, worktree_source = fetch_worktrees_api(project, opencode_bin)
     else:
         sessions, session_source = [], "skipped:projectID-unresolved"
-        worktrees_api = []
+        worktrees_api, worktree_source = [], "skipped:projectID-unresolved"
     git_worktrees = fetch_git_worktrees(master_dir)
     feature_branches = fetch_feature_branches(master_dir)
 
@@ -550,31 +760,28 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     # 会话归一化（category: master=master worktree 目录 / attached=其他 worktree / orphan=无有效归属含空目录）
     normalized_sessions = []
     for s in sessions:
-        loc = s.get("location") or {}
-        t = s.get("time") or {}
-        directory = normalize(loc.get("directory", ""))
+        n = _normalize_session(s)
+        directory = n["directory"]
         if directory and directory == master_dir_n:
             category = "master"
         elif directory and directory in wt_dirs:
             category = "attached"
         else:
             category = "orphan"
-        normalized_sessions.append({
-            "id": s.get("id", ""),
-            "title": s.get("title", ""),
-            "projectID": s.get("projectID", project),
-            "time_updated": t.get("updated"),
-            "time_created": t.get("created"),
-            "directory": directory,
-            "category": category,
-        })
+        n["category"] = category
+        if not n.get("projectID"):
+            n["projectID"] = project
+        normalized_sessions.append(n)
 
-    # 会话按目录分组的活跃时间（现场型 last_activity 取源：目录内最大 time_updated）
+    # 会话按目录分组的活跃时间（现场型 last_activity 取源：目录内最大 time_idle，
+    # 不可得回退 time_updated；clock 记因供报告口径）
     session_unix_by_dir = {}
+    session_clock_by_dir = {}
     for s in normalized_sessions:
-        u = _epoch_seconds(s.get("time_updated"))
+        u, clock = _session_clock(s)
         if s["directory"] and u is not None:
             session_unix_by_dir.setdefault(s["directory"], []).append(u)
+            session_clock_by_dir.setdefault(s["directory"], set()).add(clock)
     now = _now()  # 盘点时刻（载体活跃 stale_days 基准，测试可注入）
 
     # worktree API 归一化
@@ -625,8 +832,18 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         origin_ref = origin_counterpart(master_dir, branch)
         ab_origin = ahead_behind(master_dir, origin_ref, branch) if origin_ref else None
         tasks, tasks_source = worktree_change_tasks(d)
+        clocks = session_clock_by_dir.get(d, set())
+        if clocks == {"idle"}:
+            session_clock = "idle"
+        elif clocks == {"updated"}:
+            session_clock = "updated"
+        elif clocks:
+            session_clock = "mixed"
+        else:
+            session_clock = None
         site_la = site_last_activity(
             session_unix_by_dir.get(d, []), ref_committerdate(master_dir, ref),
+            session_clock,
         )
         enriched_git_wt.append({
             **w,
@@ -641,13 +858,16 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             "behind_origin": ab_origin["behind"] if ab_origin else None,
             "changes_tasks": tasks,
             "changes_tasks_source": tasks_source,
-            # 现场型活跃（per-site = max(会话 time_updated, committerdate)；detached 以 sha 充当 ref）
+            # 现场型活跃（per-site = max(会话 time_idle, committerdate)；detached 以 sha 充当 ref）
             "last_activity": site_la,
             "stale_days": stale_days_of(site_la["unix"], now) if site_la else None,
         })
 
     # ---- 关联 ----
-    session_by_dir = {s["directory"]: s for s in normalized_sessions if s["directory"]}
+    sessions_by_dir = {}
+    for s in normalized_sessions:
+        if s["directory"]:
+            sessions_by_dir.setdefault(s["directory"], []).append(s)
     all_branch_names = {b["name"] for b in enriched_branches}
     branch_checked_out = {w.get("branch"): w.get("directory") for w in enriched_git_wt if w.get("branch")}
 
@@ -670,12 +890,21 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         for w in enriched_git_wt if w.get("branch")
     ]
 
-    # worktree -> session（location 指向）
-    worktree_to_session = [
-        {"directory": d, "session_id": s["id"]}
-        for d, s in session_by_dir.items()
-        if any(w["directory"] == d for w in enriched_git_wt)
-    ]
+    # worktree -> session（location 指向；同目录多会话选主 + 计条数）
+    wt_dir_set = {w["directory"] for w in enriched_git_wt}
+    worktree_to_session = []
+    for d in sorted(sessions_by_dir):
+        if d not in wt_dir_set:
+            continue
+        group = sessions_by_dir[d]
+        primary = pick_primary_session(group)
+        worktree_to_session.append({
+            "directory": d,
+            "session_id": primary["id"],
+            "title": primary["title"],
+            "time_idle": primary["time_idle"],
+            "session_count": len(group),
+        })
 
     # 孤儿区：无 change 关联的分支 / 游离 worktree（无分支）/ 无处落地会话
     matched_branches = {c["branch"] for c in change_to_branch if c["branch"]}
@@ -719,13 +948,25 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             ),
         })
 
-    # OpenCode 孤儿记录：已保存 worktree 中「不在 git worktrees」的目录（记录在、git 无）
-    git_dirs_n = {normalize(w["directory"]) for w in enriched_git_wt if w.get("directory")}
+    # OpenCode 注册表差集（E3 机械判据）：
+    #   记录在、git 无 -> orphan_records
+    #   git 在、记录无 -> unregistered_worktrees（仅 worktree_source = db 时可信；
+    #   API 回退时 /api/worktree 不可得会给空表，差集全量误报，故置 None 存疑）
+    git_keys = {norm_key(w["directory"]) for w in enriched_git_wt if w.get("directory")}
+    wt_keys = {norm_key(w["directory"]) for w in normalized_wt_api if w.get("directory")}
     orphan_records = [
         {"directory": w["directory"], "strategy": w.get("strategy", "")}
         for w in normalized_wt_api
-        if w.get("directory") and normalize(w["directory"]) not in git_dirs_n
+        if w.get("directory") and norm_key(w["directory"]) not in git_keys
     ]
+    unregistered_worktrees = (
+        [
+            {"directory": w["directory"], "branch": w.get("branch", ""), "head": w.get("head", "")}
+            for w in enriched_git_wt
+            if w.get("directory") and norm_key(w["directory"]) not in wt_keys
+        ]
+        if worktree_source == "db" else None
+    )
 
     return {
         "projectID": project,
@@ -736,10 +977,14 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "changes_registry": changes_registry,
         "sessions": normalized_sessions,
         "session_source": session_source,
+        "worktree_source": worktree_source,
+        "source_reasons": dict(_SOURCE_REASONS),
+        "db_probe": db_probe(opencode_bin),
         "worktrees_api": normalized_wt_api,
         "git_worktrees": enriched_git_wt,
         "feature_branches": enriched_branches,
         "orphan_records": orphan_records,
+        "unregistered_worktrees": unregistered_worktrees,
         "correlations": correlations,
     }
 
@@ -754,6 +999,8 @@ def main():
 
     # projectID 解析：以 master-dir 的 canonical 为准（[禁止] 用路径前缀）；
     # 解析失败回退完整 id 入参；再失败则跳过 OpenCode 侧对象并记 project_id_source。
+    _reset_db_log()
+    _reset_source_reasons()
     resolved, source = resolve_project_id(a.master_dir, a.opencode)
     if resolved:
         project = resolved

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """worktree_inventory.py 价值盘点扩展字段单元测试（pytest）。
 
 覆盖（可选键；None = 不可得，消费方按存疑处理）：
@@ -106,7 +106,7 @@ def test_worktree_change_tasks_missing_dir():
 def _stub_fetchers(monkeypatch, git_worktrees, feature_branches=None):
     monkeypatch.setattr(wi, "fetch_changes", lambda *a, **k: ([], "cli"))
     monkeypatch.setattr(wi, "fetch_sessions", lambda *a, **k: ([], "cli"))
-    monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: [])
+    monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: ([], "db"))
     monkeypatch.setattr(wi, "fetch_git_worktrees", lambda *a, **k: git_worktrees)
     monkeypatch.setattr(wi, "fetch_feature_branches",
                         lambda *a, **k: feature_branches or [])
@@ -257,3 +257,4 @@ def test_real_repo_detached_head_sha(tmp_path):
     _git(tmp_path, "checkout", "-q", "--detach", sha)
     assert wi.ahead_behind(str(tmp_path), "master", sha) == {"behind": 0, "ahead": 0}
     assert wi.commit_subjects(str(tmp_path), "master", sha) == []
+

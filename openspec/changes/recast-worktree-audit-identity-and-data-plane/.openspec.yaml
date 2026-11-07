@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-07
+goal: and-worktree-audit 的数据面与报告身份换代——采集契约改以 `opencode db` 只读查询为一审入口（读活表 session_v2 / worktree，消 projectID 解析、会话标题、注册表三处静默降级）；报告看板从 change 单层行改为「现场行 + 无现场在途附表」双层，会话标题作人话索引、change 作行内进度；E3 幽灵检测改为 worktree 表与 git worktree 差集的机械判定
+skip_specs: true
