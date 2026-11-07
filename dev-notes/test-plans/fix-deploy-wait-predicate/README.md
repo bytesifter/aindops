@@ -40,7 +40,7 @@ layer_stances:
 
 - **红态采集（2026-11-07，谓词实现前）**：`entry-contract.test: pass=28 fail=8 skip=5`——(7-a) 4 红 / (7-c) 4 红 / (7-b) 4 绿 / (5) 矩阵 24 绿不动（基线 24/0/5）。红因：现行 `job_run` 等待段（deploy.sh:556-561）在桩面 `wait --for=condition=complete` 即返 rc0 → 场景 a/c 的 `reason=` 输出、轮询 GET、超时提示、logs 转储断言全部落空，且 `wait` 在调用留痕中被检出（正中 §3.3「超时作唯一失败出口」违例形态）。
 - **过程勘误（测试基建，不改断言语义）**：`run_test_unit` 初版以 `"$@"` 直传 `VAR=value` 附加赋值——bash 不把展开结果识别为赋值前缀，场景 c 入口未启动（`command not found` rc=127）产生一条假 PASS；修正为经 `env` 中转后，上表红态才真实成立。
-- **绿态（谓词实现后回填）**：待任务 2.1 完成后复跑，三场景转全绿（`pass=32 fail=0 skip=5` 为离线满绿基准）。
+- **绿态复跑（2026-11-07，谓词实现后）**：`entry-contract.test: pass=36 fail=0 skip=5`——(7) 组 12 断言全绿（红→绿翻转）、(5) 矩阵 24 断言全绿、真机段 5 SKIP（本机无 kubectl，执行条件缺失非契约失败）；`bash -n deploy/deploy.sh` 通过。离线满绿基准 = 24 + 12 = 36。
 
 ## 四、计划 → 证据映射
 
