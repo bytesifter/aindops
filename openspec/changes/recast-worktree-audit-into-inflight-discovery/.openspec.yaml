@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-06
+goal: and-worktree-audit 从处置分类学重构为在途发现器（在途看板头条 + 未完成×活跃判据 + 14 天活跃线 + L2.5 证据预消化），报告头条直接回答「什么还在途」
+skip_specs: true
