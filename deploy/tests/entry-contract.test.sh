@@ -13,6 +13,14 @@
 #                  wait、logs 转储被调用）/ b 首查空 conditions 次查 Complete（空 conditions
 #                  继续等待；新旧实现皆绿的回归守卫）/ c 恒进行态 + ANDOPS_JOB_WAIT_BUDGET
 #                  短预算注入（预算到点走超时兜底出口，超时仍为最后出口）；
+#             (8)  底座拆分契约 —— job_submit 提交即返（无等待段、无同名替换）/
+#                  job_poll conditions 四态判定（AM_LIB_ONLY 直测，判据 design.md D8）；
+#             (9)  test --async 异步提交 —— 句柄格式（fp8 与 fingerprint 一致）/
+#                  hostPath 嵌套 ns / 提交即返 + 认领行写入 / ns 内重名显式报错（判据 design.md D1/D6）；
+#             (10) wait burst 等待 —— rc 词汇四态 / 空闲合成心跳 / 观测中断不早失败 /
+#                  事件回放去重 / --json 面分离（判据 design.md D2/D3/D4）；
+#             (11) test --collect 收证 + recycle 一次性域 GC —— 认领锚 / 句柄校验 /
+#                  ns 删除连带 GC / 认领清扫面（判据 design.md D6/D8）；
 #             (5r) recycle 真集群幂等重入（仅目标机，桩外部效度补足）；
 #             (1)  build   空清单幂等成功、零镜像产出；
 #             (2)  up      仅幂等建 ns、无工作负载；
@@ -22,7 +30,7 @@
 #                          已建迭代目录时证据落 dev-notes/<YYYY.MM>-<feat_dir>/test-reports/；
 #             (6n) 迭代目录页脚守卫（离线）：同名目录页脚与当前分支不符 -> 非零退出（fail-closed）。
 #             （原 (4) unit 自举场景已删除：自举语义由真实 unit 层每轮覆盖——验证管线偏序 unit 先于 build/up。）
-#             [必须] 五场景矩阵与 (7) 等待谓词组任意环境可跑且绿（桩离线）；(1)(2)(3)(5r)(6) 依赖目标机
+#             [必须] 五场景矩阵与 (7)-(11) 契约组任意环境可跑且绿（桩离线）；(1)(2)(3)(5r)(6) 依赖目标机
 #             （kubectl + 本地 registry 可达）——无 kubectl 环境显式 SKIP（执行条件缺失，
 #             非契约失败，不计 fail）。
 # @type:      test
@@ -66,7 +74,12 @@ trap cleanup EXIT
 #     Pod 直接 .spec——与 verb_recycle 采集命令逐段同构）；候选面（Pods -n）为纯镜像引用行；
 #   - registry digest 解析响应头：Docker-Content-Digest（OCI Distribution Spec v2），
 #     桩按 manifest 路径 sha256 确定性派生，候选与快照同串必得同 digest；
-#   - 删除证据：DELETE rc + 事后复核 GET（对象已消失 = 404 → rc22）。
+#   - 删除证据：DELETE rc + 事后复核 GET（对象已消失 = 404 → rc22）；
+#   - (8)-(11) 异步动词面：get job 的 conditions jsonpath 形态（range .status.conditions[*]
+#     以 "=" 拼 type/reason，空数组输出空——batch/v1 status.conditions 真实边界，spike 实证
+#     失败约 6-7s 可判：dev-notes/analysis/add-async-test-verbs/pulse-selector-spike.md）；
+#     get events 的 custom-columns 五列行形态（TS COUNT KIND NAME REASON，与 spike 同构）；
+#     apply 体经 stdin 捕获（hostPath / backoffLimit 断言面）。
 STUB="${WORK}/bin"; OUT="${WORK}/out"
 RC_KUB_LOG="${WORK}/kub.log"; RC_CURL_LOG="${WORK}/curl.log"; RC_NS_DELETED="${WORK}/ns.deleted"
 mkdir -p "${STUB}"
@@ -93,13 +106,44 @@ case "$1:$2" in
         # 桩形态出处：batch/v1 Job status.conditions 元素字段 type（终态 Complete / Failed）+ reason
         # （可缺省，缺省输出空串即「Complete=」行）；range 空数组 → 空输出（Job 刚 apply 后
         # conditions 未填充的真实边界，场景 b 守卫点）。
+        # (8)(10) 扩展档（异步 change 合入）：complete 直判 / interrupt 中断计数 / absent 档；
+        # interrupt 档 = 前 RC_JOB_FAIL_TIMES 次 exit 1（观测中断，wait 场景 c 用，计数驱动）
+        if [ "${RC_JOB_COND_MODE:-}" = "interrupt" ]; then
+            n="$(cat "${RC_JOB_SEQ}" 2>/dev/null || printf '0')"; n=$((n+1)); printf '%s' "${n}" >"${RC_JOB_SEQ}"
+            [ "${n}" -le "${RC_JOB_FAIL_TIMES:-0}" ] && exit 1
+            exit 0
+        fi
+        [ "${RC_JOB_ABSENT:-0}" = "1" ] && exit 1
         case "${RC_JOB_COND_MODE:-}" in
             failed) printf 'Failed=%s\n' "${RC_JOB_REASON:-BackoffLimitExceeded}" ;;
+            complete) printf 'Complete=\n' ;;
             complete-after-empty)   # 首查空 conditions，次查起 Complete（RC_JOB_SEQ 计数文件驱动）
                 n="$(cat "${RC_JOB_SEQ}" 2>/dev/null || printf '0')"; n=$((n+1)); printf '%s' "${n}" >"${RC_JOB_SEQ}"
                 [ "${n}" -ge 2 ] && printf 'Complete=\n' ;;
             inprogress) : ;;   # 恒进行态：conditions 恒空（无终态可判）
         esac
+        exit 0 ;;
+    get:events)
+        # (10) wait 脉搏面：kubectl get events -n <ns> -o custom-columns（B2 形态，spike 实证）
+        # 列序 = TS COUNT KIND NAME REASON（custom-columns=...:.lastTimestamp,...:.count,...）
+        # 档位 replay：首查输出 RC_EVENTS_BASE 集，次查起追加 RC_EVENTS_EXTRA 行（回放去重断言面）
+        case "${RC_EVENTS_MODE:-}" in
+            empty) : ;;
+            rich)   printf '%b\n' "${RC_EVENTS_BASE}" ;;
+            replay)
+                n="$(cat "${RC_JOB_SEQ}" 2>/dev/null || printf '0')"; n=$((n+1)); printf '%s' "${n}" >"${RC_JOB_SEQ}"
+                printf '%b\n' "${RC_EVENTS_BASE}"
+                [ "${n}" -ge 2 ] && printf '%b\n' "${RC_EVENTS_EXTRA}" ;;
+        esac
+        exit 0 ;;
+    apply:-n)
+        # (9) 异步提交面：apply 体 stdin 捕获（hostPath / backoffLimit 断言）+ 重名失败档
+        if [ "${RC_APPLY_FAIL:-0}" = "1" ]; then
+            cat >/dev/null
+            printf 'Error from server (AlreadyExists): jobs "%s" already exists in namespace "%s"\n' "${RC_APPLY_DUP:-andops-x}" "${3}" >&2
+            exit 1
+        fi
+        if [ -n "${RC_APPLY_BODY}" ]; then cat >"${RC_APPLY_BODY}"; else cat >/dev/null; fi
         exit 0 ;;
     get:deploy,sts,ds,rs,job|get:cronjob|get:pod)
         [ "${RC_SNAP_FAIL}" = "1" ] && exit 1
@@ -109,6 +153,7 @@ case "$1:$2" in
         esac
         exit 0 ;;
     delete:ns)
+        if [ "${RC_NS_DELETE_FAIL:-0}" = "1" ]; then exit 1; fi
         : >"${RC_NS_DELETED}"
         printf 'DELETE-NS %s\n' "$*" >>"${RC_KUB_LOG}"
         exit 0 ;;
@@ -300,9 +345,241 @@ t "(7-c) 超时前经轮询 GET 判定（调用序列含 get job）" "1" "$(grep
 t "(7-c) 非长 timeout wait 出口（调用序列不含 wait）" "1" "$(grep -q '^wait ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 t "(7-c) 超时出口保留诊断转储（logs 被调用）" "1" "$(grep -q '^logs ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 
+# (8) 底座拆分契约（离线；判据 design.md D8：job_run 拆 job_submit / job_poll，同步形态复用底座）
+# ================================================================
+# 驱动方式：AM_LIB_ONLY=1 source 入口后直测内部函数（LIB 早退模式——实现任务 1.2 落地：
+# 入口参数解析前遇 AM_LIB_ONLY=1 即早退，不触发 VERB 分发；测试规格的一部分）。
+# BRANCH 经环境传入（ns 派生输入）；ANDOPS_HOME 沙箱化一次性域。
+# 红/绿判别（TDD）：现行实现无 AM_LIB_ONLY（source 即 usage exit 2 → LIB_SOURCE_FAIL）且无
+# job_submit / job_poll 函数——场景全红（红因：现行 job_run 提交与等待一体，无可独立调用面）。
+ERR8="${WORK}/err8"
+reset_lib() {
+    reset_scenario
+    : >"${RC_KUB_LOG}"
+    RC_JOB_SEQ="${WORK}/lib.poll.seq"; : >"${RC_JOB_SEQ}"; export RC_JOB_SEQ
+    RC_JOB_COND_MODE="" RC_JOB_REASON="" RC_APPLY_FAIL=0 RC_APPLY_BODY="" RC_APPLY_DUP=""
+    export RC_JOB_COND_MODE RC_JOB_REASON RC_APPLY_FAIL RC_APPLY_BODY RC_APPLY_DUP
+}
+run_lib() { # $1=bash 片段（LIB source 后执行）；stdout → $OUT、stderr → ERR8；rc = 片段末命令
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
+        bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || { echo LIB_SOURCE_FAIL >&2; exit 99; }; eval "$2"' \
+        "${ENTRY}" "$1" >"${OUT}" 2>"${ERR8}"
+}
+
+# ---- (8-a) job_submit 提交即返：装配 + apply 投递即返句柄，无等待段、无同名替换 ----
+reset_lib
+run_lib 'H="$(job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi")" || { echo "SUBMIT_FAIL" >&2; exit 1; }; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
+t "(8-a) job_submit rc=0（提交即返）" "0" "$?"
+t "(8-a) stdout 输出句柄（=Job 名）" "andops-unit-cli-deadbeef" "$(sed -n 's/^HANDLE=//p' "${OUT}" | head -1)"
+t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/andops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
+t "(8-a) 提交走 apply（装配体已投递）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+t "(8-a) 调用序列无等待段（无 wait / 无 get job）" "1" "$(grep -qE '^wait |^get job ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(8-a) 无同名替换（无 delete job 前置，design D1 禁令）" "1" "$(grep -q '^delete job ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+
+# ---- (8-b) job_poll conditions 四态：Complete→0 / Failed→1 含 reason / 空输出→进行态 3 ----
+reset_lib; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null 2>&1; echo "POLL_RC=$?"'
+t "(8-b) Complete → rc=0" "POLL_RC=0" "$(grep '^POLL_RC=' "${OUT}" | head -1)"
+reset_lib; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"; export RC_JOB_COND_MODE RC_JOB_REASON
+run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null 2>&1; echo "POLL_RC=$?"'
+t "(8-b) Failed → rc=1" "POLL_RC=1" "$(grep '^POLL_RC=' "${OUT}" | head -1)"
+t "(8-b) Failed 输出含首要原因（reason=BackoffLimitExceeded）" "1" "$(grep -q 'reason=BackoffLimitExceeded' "${ERR8}" && echo 1 || echo 0)"
+reset_lib; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
+run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null 2>&1; echo "POLL_RC=$?"'
+t "(8-b) 空 conditions → rc=3（进行态；range 空数组与无 conditions 键在 jsonpath 面同为空输出，一档覆盖两态）" "POLL_RC=3" "$(grep '^POLL_RC=' "${OUT}" | head -1)"
+t "(8-b) 进行态不输出 reason（无失败语义）" "1" "$(grep -q 'reason=' "${ERR8}" && echo 0 || echo 1)"
+t "(8-b) 判定走轮询 GET（调用序列含 get job）" "1" "$(grep -q '^get job ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+
+# ================================================================
+# (9) test --async 异步提交契约（离线；判据 design.md D1 句柄 / D6 一次性域嵌套）
+# ================================================================
+# 驱动方式：全链 test --layer unit --app cli --async（假 kubectl 桩接管 apply 体捕获与
+# 条件档位；ANDOPS_HOME 沙箱化一次性域；run_test_unit 同 (7) 组形态）。
+# 红/绿判别（TDD）：现行 verb_test 无 --async 形态（未知参数即 die）——场景全红；
+# fp 一致性断言的期望值经 LIB 模式取 fingerprint 前 8 位（实现沿用同一函数即恒一致）。
+ASYNC_ERR="${WORK}/err9"
+run_test_async() { # $@ = 附加 env 赋值；stdout → OUT、stderr → ASYNC_ERR
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+        bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >"${OUT}" 2>"${ASYNC_ERR}"
+}
+fp8="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; printf "%s" "$(fingerprint)" | cut -c1-8' "${ENTRY}")"
+
+# ---- (9-a) 句柄格式：andops-<layer>-<unit>-<fp8>，fp 与 fingerprint 实现一致 ----
+reset_lib
+rc=0; run_test_async || rc=$?
+t "(9-a) --async rc=0（提交成功即返）" "0" "${rc}"
+t "(9-a) stdout 句柄格式 andops-unit-cli-<fp8>" "andops-unit-cli-${fp8}" "$(grep -E '^andops-unit-cli-[0-9a-f]{8}$' "${OUT}" | head -1)"
+t "(9-a) 句柄仅一行（stdout 无其他内容）" "1" "$([ "$(grep -c . "${OUT}")" = "1" ] && echo 1 || echo 0)"
+t "(9-a) 提交写认领行（latest/unit/cli/.handle 追加句柄行，清扫判定面）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
+
+# ---- (9-b) /out 一次性域嵌套：apply 体 hostPath = tmp/andops/<ns>/<job> ----
+reset_lib; RC_APPLY_BODY="${WORK}/apply.body"; export RC_APPLY_BODY
+ns_expect="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; ns_derive "$BRANCH"' "${ENTRY}")"
+run_test_async
+t "(9-b) apply 体 hostPath 嵌套 ns（tmp/andops/<ns>/<job>）" "1" "$(grep -qE 'path: .*tmp/andops/'"${ns_expect}"'/andops-unit-cli-' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(9-b) apply 体保持 backoffLimit: 0（失败不重试语义不变）" "1" "$(grep -q 'backoffLimit: 0' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+
+# ---- (9-c) 提交即返：无等待段调用（wait / get job / logs 均不出现） ----
+reset_lib
+run_test_async
+t "(9-c) 调用序列无等待段（无 wait / 无 get job / 无 logs）" "1" "$(grep -qE '^wait |^get job |^logs ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(9-c) 无同名替换（无 delete job 前置）" "1" "$(grep -q '^delete job ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+
+# ---- (9-d) ns 内重名提交失败显式报错（桩 AlreadyExists → 非零退出 + 对象名） ----
+reset_lib; RC_APPLY_FAIL=1 RC_APPLY_DUP="andops-unit-cli-${fp8}"; export RC_APPLY_FAIL RC_APPLY_DUP
+rc=0; run_test_async || rc=$?
+t "(9-d) 重名提交非零退出（显式失败，不静默替换）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(9-d) 报错含对象名与 AlreadyExists" "1" "$(grep -q 'AlreadyExists' "${ASYNC_ERR}" && grep -q 'andops-unit-cli-' "${ASYNC_ERR}" && echo 1 || echo 0)"
+
+# ================================================================
+# (10) wait burst 等待契约（离线；判据 design.md D2 rc 词汇 / D3 事件回放 / D4 心跳与中断）
+# ================================================================
+# 驱动方式：wait --job <句柄> --branch <contract-<ts>>（ns 归属定位与入口惯例一致——
+# 句柄不含 ns 段，wait 经 --branch 派生 ns 后校验句柄归属，实现任务 3.2 落地）。
+# 测试缝：ANDOPS_PULSE_INTERVAL=1 注入短轮询节拍（桩即时应答无真实时长；burst/timeout
+# 预算一律经 --max-wait / --timeout 显式传入，防桩模式下轮询循环 sleep 拖长测试）。
+# 红/绿判别（TDD）：wait 动词不存在（usage exit 2）——场景全红（负断言守卫除外）。
+WAIT_ERR="${WORK}/err10"; WAIT_OUT="${WORK}/out10"
+run_wait() { # $@ = wait CLI 附加参数 + env 赋值（ANDOPS_*=* 经 env 中转分拣，防 "$@" 双用直传）；stdout → WAIT_OUT、stderr → WAIT_ERR
+    local envs=() args=() a
+    for a in "$@"; do
+        case "${a}" in ANDOPS_*=*) envs+=("${a}") ;; *) args+=("${a}") ;; esac
+    done
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "${envs[@]}" \
+        bash "${ENTRY}" wait --job "andops-unit-cli-${fp8}" --branch "${BRANCH}" "${args[@]}" >"${WAIT_OUT}" 2>"${WAIT_ERR}"
+}
+wreset() { # (10) 组场景复位：桩档位 + 序列文件
+    reset_lib
+    RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0
+    export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES
+    : >"${WAIT_OUT}"; : >"${WAIT_ERR}"
+}
+
+# ---- (10-a) rc 词汇四态：complete→0 / failed→1 含 reason / timeout→2 / burst 尽→3 ----
+wreset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+rc=0; run_wait --max-wait 2 --timeout 10 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-a) complete → rc=0" "0" "${rc}"
+wreset; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"; export RC_JOB_COND_MODE RC_JOB_REASON
+rc=0; run_wait --max-wait 2 --timeout 10 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-a) failed → rc=1（含 reason）" "1" "${rc}"
+t "(10-a) failed stderr 含 reason=BackoffLimitExceeded" "1" "$(grep -q 'reason=BackoffLimitExceeded' "${WAIT_ERR}" && echo 1 || echo 0)"
+wreset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
+rc=0; run_wait --max-wait 2 --timeout 3 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-a) --timeout 用尽 → rc=2" "2" "${rc}"
+t "(10-a) 超时出口 stderr 含「超时」提示（区分未知动词 usage 恰好 exit 2 的假绿）" "1" "$(grep -q '超时' "${WAIT_ERR}" && echo 1 || echo 0)"
+wreset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
+rc=0; run_wait --max-wait 1 --timeout 30 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-a) burst 到期仍在跑 → rc=3（节拍非错误）" "3" "${rc}"
+
+# ---- (10-b) 空闲合成心跳：零事件档 + 短 pulse_interval 缝 → stderr 心跳行、stdout 零进度 ----
+wreset; RC_JOB_COND_MODE="inprogress"; RC_EVENTS_MODE="empty"; export RC_JOB_COND_MODE RC_EVENTS_MODE
+rc=0; run_wait --max-wait 2 --timeout 30 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-b) burst 尽 rc=3（心跳场景前置态）" "3" "${rc}"
+t "(10-b) stderr 空闲心跳行（phase/elapsed 合成，≥1 次）" "1" "$(grep -qE 'phase=.+ elapsed=[0-9]+' "${WAIT_ERR}" && echo 1 || echo 0)"
+t "(10-b) stdout 零进度（进度只在 stderr，§3.1）" "1" "$([ -s "${WAIT_OUT}" ] && echo 0 || echo 1)"
+
+# ---- (10-c) 观测中断不早失败：前 N 次查询报错 → 中断续报心跳，直到 --timeout 才 rc=2 ----
+wreset; RC_JOB_COND_MODE="interrupt" RC_JOB_FAIL_TIMES=2; export RC_JOB_COND_MODE RC_JOB_FAIL_TIMES
+rc=0; run_wait --max-wait 5 --timeout 4 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-c) 观测中断不早失败（超时前未因查询失败退出，rc=2 仅出自 timeout）" "2" "${rc}"
+t "(10-c) 终局 stderr 含「超时」出口提示（排除未知动词 usage 假绿）" "1" "$(grep -q '超时' "${WAIT_ERR}" && echo 1 || echo 0)"
+t "(10-c) stderr 中断续报（查询失败心跳，≥1 次）" "1" "$(grep -qE '查询失败' "${WAIT_ERR}" && echo 1 || echo 0)"
+
+# ---- (10-d) 事件回放去重：两轮事件集重叠 → 重叠事件只转述一次 ----
+wreset; RC_JOB_COND_MODE="inprogress"; RC_EVENTS_MODE="replay"
+RC_EVENTS_BASE="2026-11-07T15:59:13Z   1       Pod    andops-unit-cli-x   Scheduled\n2026-11-07T15:59:13Z   1       Pod    andops-unit-cli-x   Pulling"
+RC_EVENTS_EXTRA="2026-11-07T15:59:14Z   1       Pod    andops-unit-cli-x   Pulled"
+export RC_JOB_COND_MODE RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA
+rc=0; run_wait --max-wait 2 --timeout 30 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-d) burst 尽 rc=3（回放场景前置态）" "3" "${rc}"
+t "(10-d) 首轮事件转述（Scheduled/Pulling 各一次）" "1" "$(grep -q 'Scheduled' "${WAIT_ERR}" && grep -q 'Pulling' "${WAIT_ERR}" && echo 1 || echo 0)"
+t "(10-d) 重叠事件去重（Scheduled 恰一次）" "1" "$([ "$(grep -c 'Scheduled' "${WAIT_ERR}")" = "1" ] && echo 1 || echo 0)"
+t "(10-d) 增量事件补转述（次轮 Pulled）" "1" "$(grep -q 'Pulled' "${WAIT_ERR}" && echo 1 || echo 0)"
+
+# ---- (10-e) --json 面分离：stdout 单对象 JSON、脉搏只在 stderr ----
+wreset; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"; RC_EVENTS_MODE="rich"
+RC_EVENTS_BASE="2026-11-07T15:59:13Z   1       Pod    andops-unit-cli-x   Scheduled"
+export RC_JOB_COND_MODE RC_JOB_REASON RC_EVENTS_MODE RC_EVENTS_BASE
+rc=0; run_wait --max-wait 2 --timeout 10 --json ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-e) failed --json rc=1" "1" "${rc}"
+j="$("${PY}" - "${WAIT_OUT}" <<'PY_EOF'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d.get("phase") == "failed", d
+assert d.get("rc") == 1, d
+assert "BackoffLimitExceeded" in d.get("reason", ""), d
+print("ok")
+PY_EOF
+)"
+t "(10-e) stdout 单对象 JSON（phase/rc/reason 完备）" "ok" "${j}"
+t "(10-e) 脉搏只在 stderr（stdout 无事件行）" "1" "$(grep -q 'Scheduled' "${WAIT_OUT}" && echo 0 || echo 1)"
+
+# ================================================================
+# (11) test --collect 收证 + recycle 一次性域 GC 契约（离线；判据 design.md D6/D8）
+# ================================================================
+# 驱动方式：collect = test --collect --job <句柄> --branch（layer/unit 从句柄解析）；
+# GC = recycle 正常路径 + ANDOPS_HOME 沙箱预置一次性域目录。收讫锚落
+# latest/<layer>/<unit>/.handle（防重收 + async 孤儿清扫的判定面，测试规格钉死）。
+# 红/绿判别（TDD）：--collect 形态与 recycle GC 段不存在——场景全红（负断言守卫除外）。
+COLL_ERR="${WORK}/err11"
+run_collect() { # $@ = 附加 env 赋值（经 env 中转）；CLI 参数固定；stdout → OUT、stderr → COLL_ERR
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+        bash "${ENTRY}" test --collect --job "andops-unit-cli-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${COLL_ERR}"
+}
+creset() { # (11) 组场景复位 + 一次性域沙箱预置（junit.xml 占位）
+    reset_lib
+    RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0 RC_NS_DELETE_FAIL=0 RC_JOB_ABSENT=0
+    export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES RC_NS_DELETE_FAIL RC_JOB_ABSENT
+    domroot="${WORK}/home/tmp/andops/${ns_expect}"; mkdir -p "${domroot}/andops-unit-cli-${fp8}"
+    printf '<testsuite name="stub"></testsuite>' >"${domroot}/andops-unit-cli-${fp8}/junit.xml"
+    latestdir="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli"
+    rm -rf "${latestdir}"; mkdir -p "${latestdir}"
+}
+
+# ---- (11-a) collect 收证：终态确认 → 证据落 latest → 认领行移除 → 域用后即清 ----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle"   # 预置认领行（模拟提交时写入）
+rc=0; run_collect || rc=$?
+t "(11-a) collect rc=0" "0" "${rc}"
+t "(11-a) 证据落 latest（junit.xml 收证）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/junit.xml" ] && echo 1 || echo 0)"
+t "(11-a) 认领行移除（collect 后本句柄行不在认领锚）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle" 2>/dev/null && echo 0 || echo 1)"
+t "(11-a) 一次性域用后即清（job 目录已删）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
+
+# ---- (11-b) 句柄校验：非法格式 / 非 ns 归属拒绝 ----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" bash "${ENTRY}" test --collect --job "foo" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
+t "(11-b) 非法句柄非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(11-b) 非法句柄报错含「句柄」" "1" "$(grep -q '句柄' "${COLL_ERR}" && echo 1 || echo 0)"
+creset; RC_JOB_ABSENT=1; export RC_JOB_ABSENT
+rc=0; run_collect || rc=$?
+t "(11-b) 句柄不在预期 ns（桩查无此 Job）非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+
+# ---- (11-c) recycle 顺带 GC：ns 确认删除后连带清 tmp/andops/<ns>/；删除失败不动 ----
+creset; RC_NS_PRESENT=1
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
+t "(11-c) recycle rc=0（正常回收）" "0" "${rc}"
+t "(11-c) ns 一次性域连带 GC（tmp/andops/<ns>/ 消失）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}" ] && echo 0 || echo 1)"
+creset; RC_NS_PRESENT=1; RC_NS_DELETE_FAIL=1; export RC_NS_DELETE_FAIL
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
+t "(11-c) ns 删除失败 rc≠0" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(11-c) ns 未删时一次性域不动（GC 只随 ns 确认删除）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}" ] && echo 1 || echo 0)"
+
+# ---- (11-d) 孤儿清扫与认领保护：async 提交前清扫「终态且无认领行」域，认领在则留 ----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle"   # 预置认领行（模拟在途 waiter 的提交认领）
+run_test_async
+t "(11-d) 认领行保护的域不被清扫（认领在，域仍在）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+run_test_async
+t "(11-d) 终态孤儿域被清扫（无锚 + 终态 → 域清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
+creset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
+run_test_async
+t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
-    RC_JOB_COND_MODE RC_JOB_REASON RC_JOB_SEQ
+    RC_JOB_COND_MODE RC_JOB_REASON RC_JOB_SEQ RC_JOB_FAIL_TIMES RC_JOB_ABSENT \
+    RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_APPLY_FAIL RC_APPLY_BODY RC_APPLY_DUP
 
 # ================================================================
 # (6n) 迭代目录页脚守卫（离线，无需集群）：同名迭代目录页脚与当前分支不符

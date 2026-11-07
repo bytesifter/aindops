@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-07
+goal: 测试动词异步化——test --async 提交即返 + wait 轮询脉搏 + test --collect 收证，消除 skill 驱动链路的同步空等（sleep 轮询累计 476min、自造脚本 48 个）
+skip_specs: true
