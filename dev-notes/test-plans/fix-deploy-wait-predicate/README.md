@@ -25,12 +25,12 @@ layer_stances:
 
 等待谓词契约组（`deploy/tests/entry-contract.test.sh` (7)，假 kubectl 桩、离线确定性）：
 
-| 场景 | 方式 | 期望（代理判定面） | 对应设计 |
-|------|------|-------------------|---------|
-| (7-a) 失败早返回 | 桩首查即 `Failed=BackoffLimitExceeded`，`test --layer unit --app cli` 全链进 job_run | stderr 含 `Job <名> Failed (reason=…)`；调用留痕含轮询 `get job`、不含 `wait`、含 `logs` 转储 | D2 / D4-a |
-| (7-b) 空 conditions 继续等待 | 桩首查空 conditions、次查起 `Complete` | stderr 无 `reason=`、无超时提示；`logs` 未被调用（新旧实现皆绿的回归守卫） | D4-b |
-| (7-c) 超时兜底 | 桩恒进行态 + `ANDOPS_JOB_WAIT_BUDGET=2` 注入短预算 | stderr 含超时提示；调用留痕含轮询 `get job`、不含 `wait`、含 `logs` 转储 | D3 / D4-c |
-| (5) 矩阵回归 | 既有 recycle 五场景 + json 读面 24 断言 | 全绿（桩面不受本改影响） | 回归锁 |
+| 场景 | 方式 | 期望（代理判定面） | 对应需求 | 对应设计 |
+|------|------|-------------------|---------|---------|
+| (7-a) 失败早返回 | 桩首查即 `Failed=BackoffLimitExceeded`，`test --layer unit --app cli` 全链进 job_run | stderr 含 `Job <名> Failed (reason=…)`；调用留痕含轮询 `get job`、不含 `wait`、含 `logs` 转储 | R-1 / R-2 | D2 / D4-a |
+| (7-b) 空 conditions 继续等待 | 桩首查空 conditions、次查起 `Complete` | stderr 无 `reason=`、无超时提示；`logs` 未被调用（新旧实现皆绿的回归守卫） | R-1 | D4-b |
+| (7-c) 超时兜底 | 桩恒进行态 + `ANDOPS_JOB_WAIT_BUDGET=2` 注入短预算 | stderr 含超时提示；调用留痕含轮询 `get job`、不含 `wait`、含 `logs` 转储 | R-3 | D3 / D4-c |
+| (5) 矩阵回归 | 既有 recycle 五场景 + json 读面 24 断言 | 全绿（桩面不受本改影响） | R-4 | 回归锁 |
 
 **代理判定面说明**：桩即时应答、无真实时长可测，`job_run` 内部 rc 不可直接观测；rc 判定经两个代理面映射——① stderr 标记（`reason=` / 超时提示仅由新谓词失败路径输出）；② kubectl 调用留痕（轮询 GET vs 长 timeout wait 的出口形态）。三场景桩数据形态出处见测试文件桩注释（batch/v1 Job `status.conditions` type/reason 字段）。
 
