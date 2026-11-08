@@ -144,10 +144,11 @@ OSV（`api.osv.dev`，`github.com/moby/buildkit`，2026-10-23 查询）：
 `buildkit_build_duration_seconds_{bucket,sum,count}`。查询 `sum by (status) (buildkit_builds_total)`
 返回 `status="success" → 1`（非空）。
 
-### 面板（固定 uid / title，覆盖式写入，幂等）
+### 面板（命名规则见 `machine-standards.md` §4.12；看板清单权威 = `scripts/lib/monitor-dashboards.lib.sh`）
 
-新增 `andops-buildkit.json`（uid `andops-buildkit`，标题「AndOps · 构建级观测」，4 面板）：
-构建结果速率（按 status）、构建步数速率（按 kind）、累计构建数、累计构建步数。
+新增 `andops-buildkit.json`（uid `andops-buildkit`，标题「AndOps · 构建级指标」，6 面板，
+folder `AndOps`）：构建完成数速率（按 status）、构建步数速率（按 kind）、构建耗时 p95、
+构建平均耗时、累计构建总数、buildkitd 采集端点存活。
 
 ### native histogram 实测与降级（task 4.4）
 

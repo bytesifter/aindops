@@ -85,8 +85,10 @@ systemctl daemon-reload 2>/dev/null || true
 log "[configure-monitor] [2/9] 安装系统依赖 ..."
 if [ -n "${PROXY}" ] && [ "${PROXY#http}" != "${PROXY}" ]; then export http_proxy="${PROXY}" https_proxy="${PROXY}"; fi
 apt-get update >/dev/null 2>&1 || log "[configure-monitor]   apt-get update 有告警，继续"
-apt-get install -y curl tar musl libfontconfig1 ca-certificates >/dev/null 2>&1 || log "[configure-monitor]   依赖安装有告警"
+apt-get install -y curl tar musl libfontconfig1 ca-certificates jq >/dev/null 2>&1 || log "[configure-monitor]   依赖安装有告警"
 unset http_proxy https_proxy || true
+# 上游看板改写依赖 jq（缺失即 die：无 jq 就无法落 uid/title/tags/description，见 design D5）
+command -v jq >/dev/null 2>&1 || die "[configure-monitor] 缺少 jq（上游看板改写依赖，apt 安装失败）"
 
 # ---- [3/9] 时钟健康（chrony 大步进 + 强制校平） ----
 log "[configure-monitor] [3/9] 时钟健康：chrony 大步进 + 强制同步 ..."
@@ -339,7 +341,7 @@ apiVersion: 1
 providers:
   - name: 'and-machine-manage'
     orgId: 1
-    folder: ''
+    folder: 'AndOps'
     type: file
     disableDeletion: false
     updateIntervalSeconds: 10
@@ -347,23 +349,55 @@ providers:
     options:
       path: ${GRAFANA_DASHBOARDS_DIR}
 EOF
-if [ -d "${DASHBOARDS_DIR}" ] && ls "${DASHBOARDS_DIR}"/*.json >/dev/null 2>&1; then
-    mkdir -p "${GRAFANA_DASHBOARDS_DIR}"
-    cp -f "${DASHBOARDS_DIR}"/*.json "${GRAFANA_DASHBOARDS_DIR}"/
-    log "[configure-monitor]   已导入自带看板 $(ls "${DASHBOARDS_DIR}"/*.json 2>/dev/null | wc -l) 个"
+# ---- 看板集合在暂存区构建（失败不破坏现场；见 design D4 / D5）----
+# 期望集合的文件名 = `<uid>.json`（命名规则见 machine-standards.md §4.12）。
+DASH_OUT="${STAGE_DIR}/dashboards-out"
+rm -rf "${DASH_OUT}"; mkdir -p "${DASH_OUT}"
+
+# 上游 3 件：按固定 revision 取缓存（prepare 落下），jq 改写 uid / title / tags / description，
+# 其余字段（含 panels[].targets[].expr）原样保留。缓存缺失属可降级（configure 不下载）。
+UPSTREAM_IN=0; UPSTREAM_OK=0
+for row in "${MONITOR_DASHBOARDS[@]}"; do
+    IFS='|' read -r source id slug uid title <<< "${row}"
+    [ "${source}" = "upstream" ] || continue
+    UPSTREAM_IN=$((UPSTREAM_IN+1))
+    rev="$(dashboard_revision "${id}")"
+    src="${DASHBOARDS_DIR}/${id}-r${rev}.json"
+    if [ ! -s "${src}" ]; then
+        log "[configure-monitor]   警告：上游看板 ${id}（r${rev}）缓存缺失，跳过（降级）"
+        continue
+    fi
+    orig_title="$(jq -r '.title // ""' "${src}")"
+    domain="$(dashboard_domain "${uid}")"
+    if jq --arg uid "${uid}" --arg title "${title}" --arg host "${HOST}" \
+          --arg id "${id}" --arg rev "${rev}" --arg orig "${orig_title}" --arg domain "${domain}" '
+        .uid = $uid
+      | .title = $title
+      | .tags = ["andops", "machine", "source:upstream", ("domain:" + $domain), ("machine:" + $host)]
+      | .description = ("机器 " + $host + " · 上游 grafana.com " + $id + "（" + $orig + "）r" + $rev)
+    ' "${src}" > "${DASH_OUT}/${uid}.json"; then
+        UPSTREAM_OK=$((UPSTREAM_OK+1))
+    else
+        rm -f "${DASH_OUT}/${uid}.json"
+        log "[configure-monitor]   警告：上游看板 ${id} 改写失败，跳过（降级）"
+    fi
+done
+if [ "${UPSTREAM_IN}" -eq 0 ]; then
+    log "[configure-monitor]   警告：无上游看板清单行（读板清单为单一权威，见 lib/monitor-dashboards.lib.sh）"
 else
-    log "[configure-monitor]   警告：无看板缓存（${DASHBOARDS_DIR}），降级为仅数据源"
+    log "[configure-monitor]   上游看板改写 ${UPSTREAM_OK}/${UPSTREAM_IN}（暂存 ${DASH_OUT}）"
 fi
 
 # ---- 供给生成面板（第二类来源：本仓采集项；来源说明见 prepare-monitor 的注释）----
 # 面板内容由我们自己的采集面决定 => 属**配置**而非第三方资产；固定 uid/title 覆盖式写入（幂等）。
 # [禁止] 引用本机不存在的指标名（如 node_systemd_unit_cpu_*）——unit 级 CPU 不可得（见 §4.12）。
-mkdir -p "${GRAFANA_DASHBOARDS_DIR}"
-cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
+# tags / description 与上游件同一制式（§4.12）；`__HOST__` 由下方 sed 替换为实际机器名。
+cat > "${DASH_OUT}/andops-observability.json" <<'EOF'
 {
   "uid": "andops-observability",
-  "title": "AndOps · 消费者占用与端点",
-  "tags": ["andops", "machine"],
+  "title": "AndOps · 算力占用（整机 / 容器 / 执行器）",
+  "description": "机器 __HOST__ · 供给生成（采集项: 整机 CPU / 容器 CPU 与限流 / buildkit 执行器 cgroup / 采集端点存活）",
+  "tags": ["andops", "machine", "source:generated", "domain:usage", "machine:__HOST__"],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
@@ -424,16 +458,18 @@ cat > "${GRAFANA_DASHBOARDS_DIR}/andops-observability.json" <<'EOF'
   ]
 }
 EOF
+sed -i "s|__HOST__|${HOST}|g" "${DASH_OUT}/andops-observability.json"
 log "[configure-monitor]   已写入供给生成面板 andops-observability（本仓采集项）"
 
 # ---- 供给生成面板（构建级）：buildkitd 原生 instrument（v0.31.0 起 / #6736；见 machine-standards.md §4.13）----
 # duration 为 native histogram，文本端点呈 classic buckets => 经 histogram_quantile / _sum÷_count 可绘；
 # [禁止] 留空 panel。固定 uid/title 幂等覆盖。
-cat > "${GRAFANA_DASHBOARDS_DIR}/andops-buildkit.json" <<'EOF'
+cat > "${DASH_OUT}/andops-buildkit.json" <<'EOF'
 {
   "uid": "andops-buildkit",
-  "title": "AndOps · 构建级指标（buildkitd 原生）",
-  "tags": ["andops", "machine", "buildkit"],
+  "title": "AndOps · 构建级指标",
+  "description": "机器 __HOST__ · 供给生成（采集项: buildkitd 原生 instrument；v0.31.0 起 / 上游 #6736）",
+  "tags": ["andops", "machine", "source:generated", "domain:build", "machine:__HOST__"],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
@@ -490,7 +526,25 @@ cat > "${GRAFANA_DASHBOARDS_DIR}/andops-buildkit.json" <<'EOF'
   ]
 }
 EOF
+sed -i "s|__HOST__|${HOST}|g" "${DASH_OUT}/andops-buildkit.json"
 log "[configure-monitor]   已写入供给生成面板 andops-buildkit（构建级 instrument）"
+
+# ---- 迁移：写前清空 → 等一个 provisioning 周期 → 写新集合（design D4）----
+# 依据：provider disableDeletion=false，文件移除即删除对应 dashboard；
+#       uid 变更后旧记录 [必须] 先消失，否则 DB 里会留下无法被任何文件管理的孤儿。
+# 集合比较：文件集合一致时不清空（避免无意义的可视窗口）；不一致才进入迁移窗口。
+desired="$(find "${DASH_OUT}" -maxdepth 1 -name '*.json' -printf '%f\n' 2>/dev/null | sort)"
+mkdir -p "${GRAFANA_DASHBOARDS_DIR}"
+current="$(find "${GRAFANA_DASHBOARDS_DIR}" -maxdepth 1 -name '*.json' -printf '%f\n' 2>/dev/null | sort)"
+if [ "${current}" = "${desired}" ]; then
+    log "[configure-monitor]   看板集合已一致（$(printf '%s\n' "${desired}" | grep -c .) 件命名制式）——跳过迁移窗口"
+else
+    log "[configure-monitor]   迁移窗口：清空 ${GRAFANA_DASHBOARDS_DIR} 的旧看板，等待 12s（provider 周期 10s + 余量）..."
+    rm -f "${GRAFANA_DASHBOARDS_DIR}"/*.json 2>/dev/null || true
+    sleep 12
+fi
+cp -f "${DASH_OUT}"/*.json "${GRAFANA_DASHBOARDS_DIR}"/
+log "[configure-monitor]   已写入看板 $(find "${GRAFANA_DASHBOARDS_DIR}" -maxdepth 1 -name '*.json' | wc -l) 个（folder AndOps）"
 
 systemctl restart grafana-server
 
