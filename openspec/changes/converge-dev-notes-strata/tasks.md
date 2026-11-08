@@ -39,8 +39,8 @@
 - [x] 6.1 全量 `python -m pytest skills/_shared/tests/ -q`——验证：全绿且数量不低于 288 基线
 - [x] 6.2 deploy 契约测试 `& "D:\Program Files\Git\bin\bash.exe" deploy/tests/entry-contract.test.sh`——验证：pass=93 fail=0（集群段按文件约定 SKIP）
 - [x] 6.3 旧路径残留检索（`dev-notes/archive/`、`test-reports/master/`、旧平铺三树路径、latest/ 指针残留）——验证：真残留 0
-- [ ] 6.4 七分支 iteration_status 抽查 + archive 误读负例——验证：全 ok、负例按预期拒绝
-- [ ] 6.5 验证留痕落 `dev-notes/feature/<本期迭代>/test-reports/verify-strata-migration.md`——验证：留痕文件存在且含各任务验证输出
+- [x] 6.4 七分支 iteration_status 抽查 + archive 误读负例——验证：全 ok、负例按预期拒绝
+- [x] 6.5 验证留痕落 `dev-notes/feature/<本期迭代>/test-reports/verify-strata-migration.md`——验证：留痕文件存在且含各任务验证输出
 
 ## Workflow follow-up
 
