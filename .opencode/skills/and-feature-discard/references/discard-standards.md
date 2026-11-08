@@ -18,7 +18,7 @@
 
 [必须] 候选**只来自**最近一份 `and-env-tidy` 治理报告；无报告 → 停、提示「先执行 and-env-tidy」。
 
-[必须] 报告定位：在项目根 `dev-notes/governance/` 取**时间戳最新**且头部标识为 `and-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）的报告文件。该目录混有 `and-feature-admit` 报告，[禁止] 误用。若当前上下文已有 `and-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
+[必须] 报告定位：在项目根 `dev-notes/governance/` 取**目录名时间戳最新**的 `<YYYYmmdd-HHMMSS>/` 子目录，其 `report.md` 头部标识为 `and-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）。该目录混有 `and-feature-admit` / `and-feature-discard` 报告，[禁止] 误用。[禁止] 依赖文件 mtime 判「最新」——以目录名排序为准。若当前上下文已有 `and-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
 
 [必须] **报告 = 菜单，非通行证**：报告是 `and-env-tidy` 那一刻的快照，只用于**指明看哪些对象**；[禁止] 把报告里的处置结论当作删除许可。删除决策 [必须] 经本 skill 逐对象复验（§四）+ 人工授权。
 
@@ -89,7 +89,7 @@
 
 ## 六、报告要求
 
-[必须] 每次受控废弃产出**废弃报告**并落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。[必须] 分两次写同一文件：**总览节**（候选 + 逐个归纳 + 丢失清单）先落盘 → 删除 → **结果节**（授权 / 删除结果 / 保留 / 停）补落。
+[必须] 每次受控废弃产出**废弃报告**并落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名，判据 `./norms/AGENTS-docs.md` §1.8）。[必须] 分两次写同一文件：**总览节**（候选 + 逐个归纳 + 丢失清单）先落盘 → 删除 → **结果节**（授权 / 删除结果 / 保留 / 停）补落。
 
 [必须] 报告结构以 `../../_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节；候选呈现复用治理报告模板的**稳定小节**口径 `## 候选对象（未合并）`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
@@ -103,12 +103,12 @@
 
 ## 八、默认值与档位
 
-- 报告目录：**`dev-notes/governance`**（skill 内置）
+- 报告目录：**`dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`**（skill 内置）
 - 报告保鲜期：**不设**（由 §四 逐对象复验兜底）
 - `profile`：`apply`（默认，盘点 + 人挑选 + 删除）/ `report-only`（只盘点、只归纳、不动手）
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-10-24
-**版本**：1.4
+**最后更新**：2026-11-08
+**版本**：1.5
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

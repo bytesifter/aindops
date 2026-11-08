@@ -3,7 +3,8 @@
 
 单一权威分工：
 - 三件套的**结构**以 `templates/dev-notes/*.md` 的列为准（本模块只解析，不定义小节）；
-- 三件套的**落点**以 `norms/AGENTS-docs.md` §1.8 为准（迭代目录 `YYYY.MM.DD-<feat_dir>`）；
+- 三件套的**落点**以 `norms/AGENTS-docs.md` §1.8 为准（迭代目录 `dev-notes/feature/YYYY.MM.DD-<feat_dir>`，
+  顶层动作分类学：迭代收进 `feature/`，每类动作一个目录、每次动作一个子目录）；
 - 本模块供门禁（`worktree_merge_check.py`）与契约测试共用，避免两份解析实现漂移。
 
 模板三段契约（见模板自身说明）：
@@ -23,8 +24,16 @@ DOC_FILES = (
     ("test-plan", "test-plan.md"),
 )
 
+# 迭代目录基路径（AGENTS-docs.md §1.8 顶层动作分类学）：迭代动作收进 `dev-notes/feature/`
+ITER_BASE = ("dev-notes", "feature")
+
 # 迭代目录名 `<YYYY.MM.DD>-<feat_dir>`；前缀是受理日批次，不是发布版本
 _ITER_RE = re.compile(r"^(?P<batch>\d{4}\.\d{2}\.\d{2})-(?P<feat>.+)$")
+
+# 迭代 README.md 页脚形态声明（AGENTS-docs.md §1.8「纯文档迭代豁免」）：`**形态**：纯文档`；
+# 只认「纯文档」为有效豁免声明，其他取值由调用方判未知（fail-closed）
+RE_FOOTER_FORM = re.compile(r"\*\*形态\*\*\s*[：:]\s*(\S+)")
+FORM_PURE_DOC = "纯文档"
 
 # 骨架 fence：`markdown` 或 4 反引号 `markdown`（骨架内含 test-stances 时必须用 4）
 _OPEN_RE = re.compile(r"^(`{3,})markdown$")
@@ -41,6 +50,21 @@ _TABLE_SEP_RE = re.compile(r"^\|(\s*:?-{2,}\s*\|)+\s*$")
 def iter_dir_name(batch, feat_dir):
     """迭代目录名 = `<YYYY.MM.DD>-<feat_dir>`。"""
     return f"{batch}-{feat_dir}"
+
+
+def iter_base_dir(dirpath):
+    """迭代目录扫描基路径：`<dirpath>/dev-notes/feature`（§1.8 顶层动作分类学）。"""
+    return Path(dirpath).joinpath(*ITER_BASE)
+
+
+def parse_form_declaration(readme_text):
+    """读迭代 README 页脚 `**形态**` 行；返回声明值，未声明返回 None。
+
+    未声明从严（调用方视同三件套照旧）；返回值只有等于 `FORM_PURE_DOC`
+    才构成纯文档豁免声明，其他取值原样交调用方判未知（fail-closed）。
+    """
+    m = RE_FOOTER_FORM.search(readme_text or "")
+    return m.group(1) if m else None
 
 
 def split_iter_dir(name):

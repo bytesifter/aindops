@@ -12,7 +12,8 @@
   - 计划激活无义务单位层 -> fail（声明面与计划矛盾）
   - 证据 status=fail -> 阻断
   - 证据 status=not_executed -> 阻断（承诺未兑现）
-  - 证据寻址：按 code_fingerprint 在 dev-notes/test-reports/*/latest/** 内定位，
+  - 证据寻址：按 code_fingerprint 在迭代内 dev-notes/feature/<迭代>/test-reports/latest/**
+    与根 dev-notes/test-reports/*/latest/** 内定位，
     目录名只是标签；只扫 latest/ 不扫 runs/；同指纹多命中按路径排序取第一；
     各层各单位可分散在不同 feature 目录；无命中 -> missing 且理由含指纹前缀与扫描数
   - 证据指纹与待合并代码不一致 -> 不采信，该层 missing（不再报 stale）
@@ -59,8 +60,8 @@ def _write(tmp_path, rel, content=""):
     return p
 
 
-PLAN = "dev-notes/2026.11.08-feature-x/test-plan.md"
-EVIDENCE = "dev-notes/2026.11.08-feature-x/test-reports/latest"
+PLAN = "dev-notes/feature/2026.11.08-feature-x/test-plan.md"
+EVIDENCE = "dev-notes/feature/2026.11.08-feature-x/test-reports/latest"
 ITER = "2026.11.08-feature-x"
 FP = "fp-test"
 
@@ -102,13 +103,13 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
               feature=None):
     """写一份层证据。
 
-    `feature=None` -> 迭代内路径 `dev-notes/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
+    `feature=None` -> 迭代内路径 `dev-notes/feature/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
     给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（非迭代执行单元）。
     `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
     carrier 模拟存量：缺省不写字段。
     """
     if feature is None:
-        rel = f"dev-notes/{ITER}/test-reports/latest/{layer}"
+        rel = f"dev-notes/feature/{ITER}/test-reports/latest/{layer}"
     else:
         rel = f"dev-notes/test-reports/{feature}/latest/{layer}"
     if app:
@@ -209,7 +210,7 @@ def _triad(root, feature="feature-x"):
                               ("e2e", "not_needed", "样例：无用户场景改动")),
     }
     for filename, content in docs.items():
-        rel = f"dev-notes/{ITER}/{filename}"
+        rel = f"dev-notes/feature/{ITER}/{filename}"
         if not (Path(root) / rel).is_file():
             _write(root, rel, content)
 
@@ -366,7 +367,7 @@ def test_plan_text_scoped_to_iteration(tmp_path):
     """计划只读本迭代的 test-plan.md，其他迭代的计划不得改变本迭代的判定。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "无环境行为改动"), ("e2e", "not_needed", "无用户场景改动")))
-    _write(tmp_path, "dev-notes/2026.11.08-other-feature/test-plan.md", "端到端测试\n")
+    _write(tmp_path, "dev-notes/feature/2026.11.08-other-feature/test-plan.md", "端到端测试\n")
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path)
     assert r["per_layer"]["e2e"] == "skipped"
@@ -617,8 +618,8 @@ def test_code_fingerprint_ignores_governance_but_not_triad(tmp_path):
     assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
 
     # 三件套变更：影响指纹（被验证对象的一部分，证据指纹必须覆盖含计划的树）
-    _write(tmp_path, f"dev-notes/{ITER}/design.md",
-           (tmp_path / f"dev-notes/{ITER}/design.md").read_text(encoding="utf-8")
+    _write(tmp_path, f"dev-notes/feature/{ITER}/design.md",
+           (tmp_path / f"dev-notes/feature/{ITER}/design.md").read_text(encoding="utf-8")
            + "\n修订：样例决策补充。\n")
     git("add", "-A")
     git("commit", "-m", "design")
@@ -672,7 +673,7 @@ def test_docs_triad_all_present_passes(tmp_path):
 def test_docs_triad_missing_file_blocks(tmp_path):
     """缺文件（design.md 缺）-> design=missing，门禁阻断且 reasons 给补课路径。"""
     _triad(tmp_path)
-    (tmp_path / f"dev-notes/{ITER}/design.md").unlink()
+    (tmp_path / f"dev-notes/feature/{ITER}/design.md").unlink()
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed")))
     _evidence(tmp_path, "unit", app="svc-a")
@@ -690,7 +691,7 @@ def test_docs_triad_placeholder_only_blocks(tmp_path):
         worktree_merge_check.layout.template_path("requirements").read_text(encoding="utf-8")
     )
     assert err is None
-    _write(tmp_path, f"dev-notes/{ITER}/requirements.md", sk)
+    _write(tmp_path, f"dev-notes/feature/{ITER}/requirements.md", sk)
     _declare(tmp_path, ("svc-a", ["unit"]))
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path, triad=False)
@@ -702,8 +703,8 @@ def test_docs_triad_placeholder_only_blocks(tmp_path):
 def test_docs_triad_missing_skeleton_section_blocks(tmp_path):
     """骨架缺节（删掉「判据摘要」）-> requirements=structure，阻断且 reasons 可见。"""
     _triad(tmp_path)
-    text = (tmp_path / f"dev-notes/{ITER}/requirements.md").read_text(encoding="utf-8")
-    _write(tmp_path, f"dev-notes/{ITER}/requirements.md", text.replace("## 判据摘要", "## 其他"))
+    text = (tmp_path / f"dev-notes/feature/{ITER}/requirements.md").read_text(encoding="utf-8")
+    _write(tmp_path, f"dev-notes/feature/{ITER}/requirements.md", text.replace("## 判据摘要", "## 其他"))
     _declare(tmp_path, ("svc-a", ["unit"]))
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path, triad=False)
@@ -736,8 +737,8 @@ def test_docs_triad_engine_side_template_wins(tmp_path):
     (widened / "requirements.md").write_text(
         "```markdown\n# 放宽\n## 只要这一节\n```\n", encoding="utf-8")
     # 生效模板仍是引擎旁三节骨架：删掉「判据摘要」仍应判 structure
-    text = (tmp_path / f"dev-notes/{ITER}/requirements.md").read_text(encoding="utf-8")
-    _write(tmp_path, f"dev-notes/{ITER}/requirements.md", text.replace("## 判据摘要", "## 其他"))
+    text = (tmp_path / f"dev-notes/feature/{ITER}/requirements.md").read_text(encoding="utf-8")
+    _write(tmp_path, f"dev-notes/feature/{ITER}/requirements.md", text.replace("## 判据摘要", "## 其他"))
     t = worktree_merge_check.docs_triad(tmp_path, ITER)
     assert t["requirements"] == "structure"
 
@@ -1239,7 +1240,7 @@ def _iter_readme(root, rel, branch, batch="2026.11.08"):
 
 def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
     """目录名后缀命中 + 页脚全 ref 一致 -> ok。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11.08-feature-x", "feature/feature-x")
+    _iter_readme(tmp_path, "dev-notes/feature/2026.11.08-feature-x", "feature/feature-x")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
     assert r["status"] == "ok"
     assert Path(r["dir"]).name == "2026.11.08-feature-x"
@@ -1247,7 +1248,7 @@ def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
 
 def test_resolve_iteration_missing_without_candidate(tmp_path):
     """无任何后缀匹配的迭代目录 -> missing。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11.08-other", "feature/other")
+    _iter_readme(tmp_path, "dev-notes/feature/2026.11.08-other", "feature/other")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/nope")
     assert r["status"] == "missing"
     assert r["dir"] is None
@@ -1255,7 +1256,7 @@ def test_resolve_iteration_missing_without_candidate(tmp_path):
 
 def test_resolve_iteration_slash_branch_not_confused(tmp_path):
     """`feature/a/b` 与 `feature/a-b` 派生同名：靠页脚全 ref 消歧，不混。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11.08-a-b", "feature/a/b")
+    _iter_readme(tmp_path, "dev-notes/feature/2026.11.08-a-b", "feature/a/b")
     ok = worktree_merge_check.resolve_iteration(tmp_path, "feature/a/b")
     assert ok["status"] == "ok"
     other = worktree_merge_check.resolve_iteration(tmp_path, "feature/a-b")
@@ -1265,8 +1266,8 @@ def test_resolve_iteration_slash_branch_not_confused(tmp_path):
 
 def test_resolve_iteration_ambiguous_across_batches(tmp_path):
     """跨受理日批次同名目录且页脚均声明同一分支 -> ambiguous（不猜）。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11.08-feature-x", "feature/feature-x")
-    _iter_readme(tmp_path, "dev-notes/2026.11.09-feature-x", "feature/feature-x", batch="2026.11.09")
+    _iter_readme(tmp_path, "dev-notes/feature/2026.11.08-feature-x", "feature/feature-x")
+    _iter_readme(tmp_path, "dev-notes/feature/2026.11.09-feature-x", "feature/feature-x", batch="2026.11.09")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
     assert r["status"] == "ambiguous"
     assert r["dir"] is None
@@ -1274,7 +1275,7 @@ def test_resolve_iteration_ambiguous_across_batches(tmp_path):
 
 def test_resolve_iteration_footer_missing_is_mismatch(tmp_path):
     """唯一候选但页脚缺 `**分支**` -> mismatch（身份不可确认即不采信）。"""
-    _write(tmp_path, "dev-notes/2026.11.08-feature-x/README.md", "# 迭代\n\n无页脚。\n")
+    _write(tmp_path, "dev-notes/feature/2026.11.08-feature-x/README.md", "# 迭代\n\n无页脚。\n")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
     assert r["status"] == "mismatch"
     assert "页脚" in r["reason"]
@@ -1282,7 +1283,7 @@ def test_resolve_iteration_footer_missing_is_mismatch(tmp_path):
 
 def test_iter_footer_rejects_month_batch(tmp_path):
     """批次粒度已细化到日（adjust-iteration-batch-granularity）：月粒度批次页脚不再被采信。"""
-    d = tmp_path / "dev-notes" / "2026.11.08-feature-x"
+    d = tmp_path / "dev-notes" / "feature" / "2026.11.08-feature-x"
     d.mkdir(parents=True)
     (d / "README.md").write_text(
         "# 迭代\n\n**分支**：feature/feature-x\n**批次**：2026.11\n", encoding="utf-8"
@@ -1367,8 +1368,132 @@ def test_evidence_hit_in_root_master_dir(tmp_path):
 def test_feature_label_both_directions():
     """`test-reports` 后段是 latest -> 取前一段；否则取后一段。"""
     it = worktree_merge_check._feature_label(
-        Path("dev-notes/2026.11.08-feature-x/test-reports/latest/unit/svc-a/summary.json"))
+        Path("dev-notes/feature/2026.11.08-feature-x/test-reports/latest/unit/svc-a/summary.json"))
     root = worktree_merge_check._feature_label(
         Path("dev-notes/test-reports/master/latest/unit/svc-a/summary.json"))
     assert it == "2026.11.08-feature-x"
     assert root == "master"
+
+
+# ---------------- 纯文档迭代豁免（AGENTS-docs.md §1.8「纯文档迭代豁免」） ----------------
+
+_PURE_DOC_README = (
+    "# 迭代：pure-doc\n\n"
+    "## 迭代目标\n\n只改文档。\n\n"
+    "**分支**：feature/pure-doc\n"
+    "**批次**：2026.11.08\n"
+    "**形态**：纯文档\n"
+)
+
+
+def _git_repo(tmp_path):
+    """tmp_path 就地建 git 仓库（master 分支、最小基线提交），返回 git 闭包。"""
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+    git("init", "-q")
+    git("symbolic-ref", "HEAD", "refs/heads/master")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "core.autocrlf", "false")
+    _write(tmp_path, "deploy/project.yaml", _units(("svc-a", ["unit"])))
+    _write(tmp_path, "docs/note.md", "# 文档\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    return git
+
+
+def _pure_doc_commit(git, tmp_path, readme=_PURE_DOC_README, extra=None):
+    """切 feature/pure-doc 分支并提交一轮纯文档改动（README 页脚含形态声明）。"""
+    git("checkout", "-q", "-b", "feature/pure-doc")
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    _write(tmp_path, "dev-notes/feature/2026.11.08-pure-doc/README.md", readme)
+    for rel, content in (extra or {}).items():
+        _write(tmp_path, rel, content)
+    git("add", "-A")
+    git("commit", "-q", "-m", "docs-only")
+
+
+def test_parse_form_declaration_values():
+    """形态声明解析：全角 / 半角冒号均认；未声明返回 None。"""
+    layout = worktree_merge_check.layout
+    assert layout.parse_form_declaration("**形态**：纯文档") == "纯文档"
+    assert layout.parse_form_declaration("**形态**: 纯文档") == "纯文档"
+    assert layout.parse_form_declaration("# 迭代\n\n无声明。\n") is None
+    assert layout.parse_form_declaration("") is None
+
+
+def test_pure_doc_declared_whitelisted_exempt(tmp_path):
+    """声明纯文档且本轮 diff ⊆ 白名单 -> docs_triad 全 exempt、per_layer not_applicable、放行。"""
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path)
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["allowed"] is True
+    assert r["pure_doc"] == {"declared": "纯文档", "review": "passed", "violations": []}
+    assert r["docs_triad"] == {"requirements": "exempt", "design": "exempt",
+                               "test-plan": "exempt", "cross_refs": "exempt"}
+    assert r["per_layer"] == {"unit": "not_applicable", "systest": "not_applicable",
+                              "e2e": "not_applicable"}
+    assert r["plan_source"] is None
+    assert any("纯文档豁免成立" in n for n in r["notes"])
+
+
+def test_pure_doc_declared_out_of_whitelist_blocks(tmp_path):
+    """声明纯文档但已提交改动触及白名单外路径 -> 阻断并列出违例路径；豁免撤销从严。"""
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path,
+                     extra={"skills/_shared/rogue.py": "x = 1\n"})
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["allowed"] is False
+    assert r["pure_doc"]["review"] == "failed"
+    assert "skills/_shared/rogue.py" in r["pure_doc"]["violations"]
+    assert any("纯文档豁免复核未通过" in x and "skills/_shared/rogue.py" in x
+               for x in r["reasons"])
+    # 豁免撤销：三件套照旧从严（missing 阻断）
+    assert r["docs_triad"]["requirements"] == "missing"
+
+
+def test_pure_doc_uncommitted_outside_whitelist_blocks(tmp_path):
+    """已提交部分纯文档、工作区尚有白名单外未提交文件 -> 复核未通过（未提交也在本轮 diff 内）。"""
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path)
+    _write(tmp_path, "skills/_shared/late.py", "y = 2\n")  # 未提交、未跟踪
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["allowed"] is False
+    assert r["pure_doc"]["review"] == "failed"
+    assert "skills/_shared/late.py" in r["pure_doc"]["violations"]
+
+
+def test_pure_doc_undeclared_stays_strict(tmp_path):
+    """diff ⊆ 白名单但未声明形态 -> 从严：不自动豁免，三件套与测试计划照旧阻断。"""
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path, readme=_PURE_DOC_README.replace("**形态**：纯文档\n", ""))
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["allowed"] is False
+    assert r["pure_doc"] == {"declared": None, "review": "not_declared", "violations": []}
+    assert r["docs_triad"]["requirements"] == "missing"
+    assert any("测试计划缺失" in x for x in r["reasons"])
+
+
+def test_pure_doc_unknown_form_value_strict(tmp_path):
+    """声明取值非「纯文档」-> 不构成豁免：报未知取值并从严阻断。"""
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path, readme=_PURE_DOC_README.replace("纯文档", "混合"))
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["allowed"] is False
+    assert r["pure_doc"]["review"] == "unknown_value"
+    assert any("形态声明取值未知" in x for x in r["reasons"])
+    assert r["docs_triad"]["requirements"] == "missing"
+
+
+def test_pure_doc_review_unverifiable_blocks(tmp_path):
+    """base 分支不存在（无法复核）-> fail-closed 阻断，不静默放行。"""
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path)
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant",
+                                   review_base="nonexistent/base")
+    assert r["allowed"] is False
+    assert r["pure_doc"]["review"] == "failed"
+    assert any("无法复核纯文档声明" in x for x in r["reasons"])

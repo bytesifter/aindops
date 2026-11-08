@@ -16,12 +16,12 @@ flowchart LR
 
 ## 3. 交接一：verify → integrate（qualify → admit）
 
-- **契约**：qualify 产出 `dev-notes/test-reports/<feature>/latest/`（`summary.json` 机器读 + `report.md` 人读，见 `../../norms/AGENTS-test.md` §3.2）与已推送的 feature 分支；admit 以此为合并门禁唯一判定输入（计划表态 + G3；无计划即阻断，门禁口径见其 `references/integration-standards.md`）。
+- **契约**：qualify 产出迭代内 `dev-notes/feature/<迭代>/test-reports/latest/`（`summary.json` 机器读 + `report.md` 人读，见 `../../norms/AGENTS-test.md` §3.2）与已推送的 feature 分支；admit 以此为合并门禁唯一判定输入（计划表态 + G3；无计划即阻断，门禁口径见其 `references/integration-standards.md`）。
 - **设计理由**：合并决策不读口头汇报、不读记忆——**证据先于决策**。测试证据的机器读面（`summary.json`）与人读面（`report.md`）按受众三面落点（`norms/AGENTS-writing.md` §11.1）并与代码指纹绑定（改任一字即失效须重跑），使「准入」成为可审计的确定性动作而非 AI 裁量。
 
 ## 4. 交接二：tidy → discard（报告即契约）
 
-- **契约**：tidy 治理报告（落点 `dev-notes/governance/<ts>.md`）的稳定小节「候选对象（未合并）」+「派生残留（无主）」是 discard 的**唯一候选来源**；discard 报告是菜单不是通行证——删前逐对象复验实时状态（状态漂移即停）。
+- **契约**：tidy 治理报告（落点 `dev-notes/governance/<ts>/report.md`）的稳定小节「候选对象（未合并）」+「派生残留（无主）」是 discard 的**唯一候选来源**；discard 报告是菜单不是通行证——删前逐对象复验实时状态（状态漂移即停）。
 - **设计理由**：**盘点与执行分离**。tidy 只读盘点、无删除权（已合并对象的清理归 admit 主回收，tidy 仅审计兜底）；discard 无发现权（[禁止] 自主发现并删除）。两个单一归属把「看环境」与「动环境」拆开，破坏性动作被强制经过「报告候选 → 人挑选 → 逐对象复验」三道人工关口，直接落实基础定义价值序（安全 > 可追溯 > 效率 > 便捷，`skills/_shared/references/base-definition.md` §一）。
 
 ## 5. 硬顺序的设计理由

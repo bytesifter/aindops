@@ -1,6 +1,6 @@
 # 环境治理报告模板（and-env-tidy）
 
-本模板是**环境治理报告结构的唯一权威**（`and-env-tidy` 的 `references/governance-standards.md` 报告要求只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。[必须] 报告**分两次写同一文件**：**总览节在动手前先落盘** → 固化/清理 → **结果节动手后补落**（保证「会话删除前总览已在盘上」）。
+本模板是**环境治理报告结构的唯一权威**（`and-env-tidy` 的 `references/governance-standards.md` 报告要求只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名）。[必须] 报告**分两次写同一文件**：**总览节在动手前先落盘** → 固化/清理 → **结果节动手后补落**（保证「会话删除前总览已在盘上」）。
 
 **受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**人读面** = 要点 / 总览 / 残区 / 图例（可自由重排）；**交接面** = `## 候选对象（未合并）` 与 `## 派生残留（无主）`（契约小节，供 `and-feature-discard` 消费）；机器读面 = 无。交接面落点 [禁止] 随人读面重排而改动。
 
@@ -159,3 +159,4 @@
 - 2026-10-09：双面重构（要点 + 会话锚总览 + 残区 + 图例；契约小节 `## 候选对象（未合并）`；短把手/图例约定）
 - 2026-10-24：新增契约小节 `## 派生残留（无主）`（集群侧对账，`and-feature-discard` 第二候选来源；「未观测」三态）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句（密度基准，[禁止] 照抄）
+- 2026-11-08：落盘路径随 dev-notes 动作分类学改版——`governance/<YYYYmmdd-HHMMSS>.md` 平文件 → `governance/<YYYYmmdd-HHMMSS>/report.md` 时间戳子目录 + 固定文件名（对齐文档规范顶层动作分类学）

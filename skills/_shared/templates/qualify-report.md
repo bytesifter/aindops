@@ -29,7 +29,8 @@
 | 项 | 判定 | 理由 |
 |----|------|------|
 | change 完整性 | complete / incomplete(人判放行) / undecidable(人判结论) | <判定依据> |
-| 迭代解析 / 三件套齐备 | <迭代解析=ok / R=ok / D=ok / T=ok / 互引=ok> | <`docs_triad` 机械值 + AI 语义结论，判据 §1.8> |
+| 迭代解析 / 三件套齐备 | <迭代解析=ok / R=ok|exempt / D=ok|exempt / T=ok|exempt / 互引=ok|exempt> | <`docs_triad` 机械值 + AI 语义结论，判据 §1.8> |
+| 形态声明 / 复核结果 | 未声明 / 纯文档+passed / 纯文档+failed / 纯文档+未知取值 | <引擎 `pure_doc` 留痕（declared / review / violations 摘要）> |
 | 本地镜像同步 | 已同步 / 不适用(本轮未改 skills/) | <同步结果> |
 
 ## 验证闭环步骤
@@ -62,13 +63,13 @@
 
 ## 图例
 
-- 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/<YYYY.MM.DD>-<feat_dir>/`）；<change> = 该分支携带的 change。
+- 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`）；<change> = 该分支携带的 change。
 ```
 
 ## 填写规则
 
 - **要点**：结论先行，3 条以内；汇总验证结论 / 证据产出 / 待处理异常；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。
-- **门禁判定**：三项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken`，判据 `AGENTS-docs.md` §1.8），语义结论由 AI 留痕；change 完整性三态判定与理由按 verify-standards §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。
+- **门禁判定**：四项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，判据 `AGENTS-docs.md` §1.8「纯文档迭代豁免」），判据 `AGENTS-docs.md` §1.8），语义结论由 AI 留痕；形态声明 / 复核结果行照抄引擎输出 `pure_doc`（`declared` = 页脚 `**形态**` 声明值；`review` ∈ `not_declared` / `passed` / `failed` / `unknown_value`；`failed` 时 [必须] 附 `violations` 越界路径摘要）；change 完整性三态判定与理由按 verify-standards §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。
 - **步骤表**：11 步逐行填三态结局（执行 / 不适用 / 阻塞，定义见 verify-standards §三），[禁止] 删行；「不适用」写无内容原因，「阻塞」即停下并在要点区提示。步骤 4 行记核对退出判定，finding 明细落 `consistency-report.md`（verify-standards §六）。
 - **偏差记账**：所有「记账 + 继续」类失败逐条落此（verify-standards §七），写明判定依据（三态处置条款或档位条款），使事后可判「为何没停下」。
 - **格子锚点化**：判定依据 / 理由列写条款锚（`文件 §锚`）+ 短事实，[禁止] 在单元格内铺陈完整论证；完整论证移至该节尾说明（人读区）。
@@ -80,3 +81,4 @@
 
 - 2026-11-05：初版（wire-plan-stance-assembly：终结「验证报告」幽灵概念，四区结构正典化——头部 / 门禁判定 / 验证闭环步骤 / 偏差记账与三方案语义对齐结论）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句 + 填写规则增「格子锚点化」
+- 2026-11-08：随 dev-notes 动作分类学改版——门禁判定表新增「形态声明 / 复核结果」行（转录引擎 `pure_doc` 留痕）；三件套取值枚举加 `exempt`；短把手迭代路径改 `dev-notes/feature/`

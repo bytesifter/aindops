@@ -26,9 +26,9 @@
 
 [必须] 将判定与理由留痕（写入验证报告）。[禁止] 未经人判即对未完成 / 不可判定 change 继续验证或推送。
 
-[必须] change 完整性前置门禁通过后，[必须] 核对**迭代三件套齐备**：门禁输入键 = 迭代 / 分支（迭代目录由分支解析，页面身份锚见 `./norms/AGENTS-docs.md` §1.8）；机械面直接取 `../_shared/worktree_merge_check.py` 的 `docs_triad` 输出（三固定文件存在、结构 ⊇ 执行引擎旁模板骨架、每节去占位后非空、互引可检），任一 `missing` / `unfilled` / `structure` / `template-broken` / `cross_refs=broken` → 按 `reasons` 的补课路径补齐后再进入验证（fail-closed，无过渡期）。本步机械值留痕（写入验证报告），语义面（R 项 → 技术决策 → needed 层链覆盖）由 AI 判定并留痕；admit 合并门禁将在准入时刻机械复判。
+[必须] change 完整性前置门禁通过后，[必须] 核对**迭代三件套齐备**：门禁输入键 = 迭代 / 分支（迭代目录由分支解析，页面身份锚见 `./norms/AGENTS-docs.md` §1.8）；机械面直接取 `../_shared/worktree_merge_check.py` 的 `docs_triad` 输出（三固定文件存在、结构 ⊇ 执行引擎旁模板骨架、每节去占位后非空、互引可检），任一 `missing` / `unfilled` / `structure` / `template-broken` / `cross_refs=broken` → 按 `reasons` 的补课路径补齐后再进入验证（fail-closed，无过渡期）。**豁免分支**：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/`）通过 → `docs_triad` 全 `exempt`，三件套义务整体豁免（判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」；声明与复核结论 `pure_doc` 留痕写入验证报告）；未声明 / 取值未知 / 复核未通过从严照旧。本步机械值留痕（写入验证报告），语义面（R 项 → 技术决策 → needed 层链覆盖）由 AI 判定并留痕；admit 合并门禁将在准入时刻机械复判。
 
-[必须] 迭代三件套齐备核对通过后，[必须] 读取**测试计划表态段**作为本轮验证层装配判据：查迭代 `test-plan.md`（`dev-notes/<迭代>/test-plan.md`，迭代由分支解析）内嵌的 ` ```test-stances ` 机器读表态段（格式唯一权威 `./norms/AGENTS-test.md` §1.3），按**三态**解析各层激活立场：`needed` 激活（有证据义务，按计划声明的义务单位逐一执行）；`not_needed` 且 `reason` 非空 → 显式豁免（不产生证据义务）；`not_needed` 而 `reason` 为空、段或层缺失、段格式畸形 → 视同 `needed`（未表态 = 未豁免，从严）。[禁止] 由任务文本关键词推断激活立场，表态段为唯一判据；解析结果留痕（写入验证报告）。迭代解析失败即阻断，计划文件存在性与已填性由上一行三件套 `docs_triad` 判据保证，本步无缺失分支。
+[必须] 迭代三件套齐备核对通过后，[必须] 读取**测试计划表态段**作为本轮验证层装配判据：查迭代 `test-plan.md`（`dev-notes/feature/<迭代>/test-plan.md`，迭代由分支解析）内嵌的 ` ```test-stances ` 机器读表态段（格式唯一权威 `./norms/AGENTS-test.md` §1.3），按**三态**解析各层激活立场：`needed` 激活（有证据义务，按计划声明的义务单位逐一执行）；`not_needed` 且 `reason` 非空 → 显式豁免（不产生证据义务）；`not_needed` 而 `reason` 为空、段或层缺失、段格式畸形 → 视同 `needed`（未表态 = 未豁免，从严）。[禁止] 由任务文本关键词推断激活立场，表态段为唯一判据；解析结果留痕（写入验证报告）。迭代解析失败即阻断，计划文件存在性与已填性由上一行三件套 `docs_triad` 判据保证，本步无缺失分支；纯文档豁免成立（上条 exempt）时本步整体不适用——无计划可读，G3 结局 `not_applicable`（一等结局，非 missing），留痕后直接进入验证闭环。
 
 [必须] 前置门禁通过后、进入验证闭环（§三）前，[必须] 先判**本地镜像同步**：当前 worktree 相对 master 的改动命中 `skills/`（`git -C <当前 worktree> diff master --name-only`，并查 `git status --porcelain` 未提交）时，[必须] 运行 `python skills/_shared/local_copy_sync.py` 将当前 worktree `skills/` 镜像到本 worktree `.opencode/skills/` 并将结果留痕（写入验证报告）——会话运行期加载的是副本，不同步则验证的是旧契约（测试的 skill = 本轮改的 skill）；未命中记「不适用（本轮未改 skills/）」并继续。
 
@@ -74,7 +74,7 @@
 
 [必须] 固化只提交**当前 worktree** 的代码修改；**当前会话所在的游离态**由本 skill 先落 `feature/<change>` 分支再提交；**其他会话 / 无会话的游离态**固化归 `and-env-tidy`。
 
-[必须] 验证产物（冲突解决结果 + 分层测试证据（判据 `./norms/AGENTS-test.md` §3.2）+ 一致性核对报告）[必须] 在推送前提交进当前分支，使 `dev-notes/test-reports/<feature>/` 成为分支的一部分（证据留存 + 远端可消费），[禁止] 以未提交状态推送。
+[必须] 验证产物（冲突解决结果 + 分层测试证据（判据 `./norms/AGENTS-test.md` §3.2）+ 一致性核对报告）[必须] 在推送前提交进当前分支，使 `dev-notes/feature/<迭代>/test-reports/` 成为分支的一部分（证据留存 + 远端可消费），[禁止] 以未提交状态推送。
 
 **change↔代码一致性核对（步骤 4）**：
 
@@ -117,7 +117,7 @@
 
 ## 六、分层测试与证据体例
 
-[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落 `dev-notes/test-reports/<feature>/latest/<层>/[<被测单位>/]`（§3.2）：
+[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/[<被测单位>/]`（未命中迭代目录时入口回落根 `dev-notes/test-reports/<feat_dir>/` 并报缺，§3.2）：
 
 | 层 | 入口动词 | 证据落点 | 运行位置与时机 |
 |----|---------|---------|---------------|
@@ -167,9 +167,9 @@
 
 ## 八、报告要求
 
-[必须] `and-feature-qualify` 产出分层测试证据与 change↔代码一致性核对报告（§六），落 `dev-notes/test-reports/<feature>/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 10），使其成为分支的一部分。
+[必须] `and-feature-qualify` 产出分层测试证据与 change↔代码一致性核对报告（§六），落迭代内 `dev-notes/feature/<迭代>/test-reports/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 10），使其成为分支的一部分。
 
-[必须] `and-feature-qualify` 另产出**验证报告**（qualify-report），落迭代内 `dev-notes/<迭代>/test-reports/qualify-report.md`：留痕门禁判定（迭代解析状态 / 迭代三件套齐备 `docs_triad` / change 完整性三态 / 本地镜像同步）、验证闭环步骤三态结局、偏差记账与三件套语义对齐结论（AI 判定）。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为**唯一权威**，本文件不复述结构，只定义规则。验证报告属上文产物必达范围，随验证产物提交入库。
+[必须] `and-feature-qualify` 另产出**验证报告**（qualify-report），落迭代内 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`：留痕门禁判定（迭代解析状态 / 形态声明与纯文档复核结果 / 迭代三件套齐备 `docs_triad` / change 完整性三态 / 本地镜像同步）、验证闭环步骤三态结局、偏差记账与三件套语义对齐结论（AI 判定）。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为**唯一权威**，本文件不复述结构，只定义规则。验证报告属上文产物必达范围，随验证产物提交入库。
 
 ## 档位（profile）
 
@@ -184,5 +184,5 @@
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
 **最后更新**：2026-11-08
-**版本**：2.5
+**版本**：2.6
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据、§4.2 质量门禁）、./norms/AGENTS-docs.md（§1.8 四层分层）

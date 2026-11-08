@@ -20,7 +20,7 @@
 
 ## 三、合并门禁判据（G1-G3，计划表态为唯一通道）
 
-[必须] feature→master 合并前执行合并门禁判定，判定由 `_shared/worktree_merge_check.py` 确定性输出。**无档位**：是否测、测哪几层只由**迭代测试计划**（`dev-notes/<迭代>/test-plan.md`，门禁按分支解析迭代目录）的机器读表态段决定（判据唯一权威：`./norms/AGENTS-test.md` §3.1 无计划即阻断 / §1.3 义务与激活分离；任务文本关键词推断禁令见 `./norms/AGENTS-openspec.md` §二）：
+[必须] feature→master 合并前执行合并门禁判定，判定由 `_shared/worktree_merge_check.py` 确定性输出。**无档位**：是否测、测哪几层只由**迭代测试计划**（`dev-notes/feature/<迭代>/test-plan.md`，门禁按分支解析迭代目录）的机器读表态段决定（判据唯一权威：`./norms/AGENTS-test.md` §3.1 无计划即阻断 / §1.3 义务与激活分离；任务文本关键词推断禁令见 `./norms/AGENTS-openspec.md` §二）。**唯一例外**：纯文档迭代豁免成立（迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过，判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」）→ G3 整体判 `not_applicable`（一等结局，非 missing），计划与三件套义务整体豁免，复核结论 `pure_doc` 留痕收口报告；未声明 / 取值未知 / 复核未通过从严照旧。判据全集：
 
 - **判据全集**：迭代三件套齐备（`docs_triad`）+ 任务完整性（`task_completeness`，只报数、交人判，见下）+ 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致 + **G3 测试完整性**。
 - **门禁输入键** = 迭代 / 分支（`--branch` / `--iteration`）；`--change` 可选，只附带 `task_completeness` 报数，不参与证据寻址与三件套判定。
@@ -31,7 +31,7 @@
 
 ### G3 测试完整性判据（计划承诺 → 证据兑现）
 
-[必须] 按「测试计划承诺 → 测试证据兑现」逐层判定（unit / systest / e2e），数据源为 `dev-notes/<迭代>/test-plan.md`（事前声明）与**双路径并集**「迭代内 `dev-notes/<迭代>/test-reports/latest/**` ∪ 根 `dev-notes/test-reports/*/latest/**`」（事后证据；按 `code_fingerprint` 逐「层 × 被测单位」寻址，目录名只是组织标签，见 `./norms/AGENTS-test.md` §3.2）：
+[必须] 按「测试计划承诺 → 测试证据兑现」逐层判定（unit / systest / e2e），数据源为 `dev-notes/feature/<迭代>/test-plan.md`（事前声明）与**双路径并集**「迭代内 `dev-notes/feature/<迭代>/test-reports/latest/**` ∪ 根 `dev-notes/test-reports/*/latest/**`」（事后证据；按 `code_fingerprint` 逐「层 × 被测单位」寻址，目录名只是组织标签，见 `./norms/AGENTS-test.md` §3.2）：
 
 | 层状态 | `stance: needed`（激活，逐义务单位对账） | `stance: not_needed`（显式豁免，`reason` 非空） |
 |--------|------------------------------------------|-----------------------------------------------|
@@ -45,7 +45,7 @@
 
 [必须] 代码指纹与待合并代码不一致 → 该证据视同未执行（过期），[禁止] 以「之前跑过」放行。
 
-[必须] 测试计划缺失（迭代解析失败，或 `dev-notes/<迭代>/test-plan.md` 无声明）→ 无表态段即未表态，全部层视同 `needed`（沉默从严，见 `./norms/AGENTS-test.md` §1.3），缺失即阻断；表态段格式畸形 → fail-closed 全层阻断。迭代解析失败（`missing` / `ambiguous` / `mismatch`）本身即阻断（fail-closed，不静默复用同名迭代目录，见 `./norms/AGENTS-docs.md` §1.8）。
+[必须] 测试计划缺失（迭代解析失败，或 `dev-notes/feature/<迭代>/test-plan.md` 无声明）→ 无表态段即未表态，全部层视同 `needed`（沉默从严，见 `./norms/AGENTS-test.md` §1.3），缺失即阻断；表态段格式畸形 → fail-closed 全层阻断。**例外**：纯文档豁免成立（§三 无档位的唯一例外）→ 计划缺失不阻断（G3 `not_applicable`）。迭代解析失败（`missing` / `ambiguous` / `mismatch`）本身即阻断（fail-closed，不静默复用同名迭代目录，见 `./norms/AGENTS-docs.md` §1.8）。
 
 [必须] e2e 豁免由 change 测试计划声明决定（判据 `./norms/AGENTS-test.md` §3.1），[禁止] 门禁硬编码「e2e 不阻断」。
 
@@ -113,7 +113,7 @@
 
 ## 八、报告要求
 
-[必须] `and-feature-admit` 产出**集成收口报告**，落盘至项目根 `dev-notes/governance/`，文件名 `<YYYYmmdd-HHMMSS>.md`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+[必须] `and-feature-admit` 产出**集成收口报告**，落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次收口一个时间戳子目录，判据 `./norms/AGENTS-docs.md` §1.8；「最新报告」按**最新目录名**定位，[禁止] 依赖文件 mtime）。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
 [必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 + 各动作小节）可自由排布；**交接面**（各表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
 
@@ -158,6 +158,6 @@
 | unit-only | 仅选 `unit`；未跑层的证据按激活未执行记 `not_executed`（原因：profile unit-only；证据 `status` 三态见 `./norms/AGENTS-test.md` §3.2——档位不是表态通道，change 计划表态仍按 §1.3 全层有效） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-05
-**版本**：2.6
+**最后更新**：2026-11-08
+**版本**：2.7
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
