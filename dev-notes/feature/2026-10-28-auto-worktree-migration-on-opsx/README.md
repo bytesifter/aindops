@@ -6,11 +6,11 @@
 - **merge**：`eb2937a`（master 第一父链，2026-10-28）
 - **认领键**（1 个）：
   - `test-reports/auto-worktree-migration-on-opsx`
-- 还原方法与未认领键判定：`../../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
+- 还原方法与未认领键判定：`../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
 
 **分支**：feature/auto-worktree-migration-on-opsx
 **批次**：2026.10.28（还原投影）
 **形态**：考古还原
 
 **最后更新**：2026-11-08
-**版本**：1.0
+**版本**：1.1

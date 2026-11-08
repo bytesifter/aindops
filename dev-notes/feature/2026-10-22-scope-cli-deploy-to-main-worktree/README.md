@@ -7,11 +7,11 @@
 - **认领键**（2 个）：
   - `test-plans/scope-cli-deploy-to-main-worktree`
   - `test-reports/scope-cli-deploy-to-main-worktree`
-- 还原方法与未认领键判定：`../../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
+- 还原方法与未认领键判定：`../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
 
 **分支**：feature/scope-cli-deploy-to-main-worktree
 **批次**：2026.10.22（还原投影）
 **形态**：考古还原
 
 **最后更新**：2026-11-08
-**版本**：1.0
+**版本**：1.1

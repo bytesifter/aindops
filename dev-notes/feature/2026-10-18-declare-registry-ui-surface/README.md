@@ -11,11 +11,11 @@
   - `test-reports/align-machine-refs-to-skill-rename`
   - `test-reports/align-prepare-configure-contract`
   - `test-reports/declare-registry-ui-surface`
-- 还原方法与未认领键判定：`../../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
+- 还原方法与未认领键判定：`../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
 
 **分支**：feature/declare-registry-ui-surface
 **批次**：2026.10.18（还原投影）
 **形态**：考古还原
 
 **最后更新**：2026-11-08
-**版本**：1.0
+**版本**：1.1

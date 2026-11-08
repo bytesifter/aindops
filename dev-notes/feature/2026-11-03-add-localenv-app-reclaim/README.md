@@ -4,13 +4,14 @@
 
 - **原分支**：feature/add-localenv-app-reclaim
 - **merge**：`65a9e52`（master 第一父链，2026-11-03）
-- **认领键**（1 个）：
+- **认领键**（2 个）：
   - `test-reports/add-localenv-app-reclaim`
-- 还原方法与未认领键判定：`../../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
+  - `test-reports/add-owner-gate-for-environment-destructive-ops`
+- 还原方法与未认领键判定：`../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
 
 **分支**：feature/add-localenv-app-reclaim
 **批次**：2026.11.03（还原投影）
 **形态**：考古还原
 
 **最后更新**：2026-11-08
-**版本**：1.0
+**版本**：1.1

@@ -4,14 +4,15 @@
 
 - **原分支**：feature/add-testing-lead-article-series
 - **merge**：`9b344ed`（master 第一父链，2026-10-27）
-- **认领键**（2 个）：
+- **认领键**（3 个）：
   - `test-plans/add-testing-lead-article-series`
   - `test-reports/add-testing-lead-article-series`
-- 还原方法与未认领键判定：`../../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
+  - `test-reports/clean-101-orphan-pvc-host-dirs`
+- 还原方法与未认领键判定：`../2026.11.08-converge-dev-notes-strata/test-reports/`（iter-migrate-map.tsv / unclaimed-key-verdicts.md）
 
 **分支**：feature/add-testing-lead-article-series
 **批次**：2026.10.27（还原投影）
 **形态**：考古还原
 
 **最后更新**：2026-11-08
-**版本**：1.0
+**版本**：1.1
