@@ -996,9 +996,13 @@ verb_wait() {
         rc_poll=0; job_poll "${job}" "${ns}" || rc_poll=$?
         case "${rc_poll}" in
             0)
+                job_pulse "${job}" "${ns}"   # 终态确认即补一轮脉搏（D3 回放语义）：快速完成时序下
+                # （首轮 poll 进行态 → 次轮即终态），Pod 级事件（拉取/启动）在第一轮脉搏时点尚未发生、
+                # 之后不再有进行态轮次——终态轮补拉把窗口内积累事件转述齐，双腿谱与 spike 结论一致。
                 [ "${json}" = "1" ] && printf '{"phase":"complete","rc":0,"reason":""}\n'
                 return 0 ;;
             1)
+                job_pulse "${job}" "${ns}"   # 同上：failed 终态轮补齐窗口内事件（失败现场事件价值最高，D6 同源）
                 [ "${json}" = "1" ] && printf '{"phase":"failed","rc":1,"reason":"%s"}\n' "${JOB_POLL_REASON}"
                 return 1 ;;
         esac

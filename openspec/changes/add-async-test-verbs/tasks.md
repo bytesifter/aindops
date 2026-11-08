@@ -41,7 +41,7 @@
 ## 7. 集成回归
 
 - [x] 7.1 契约套件全量离线回归：既有五场景矩阵 + 底座/async/wait/collect/GC 新增组一次全跑；验证：pass 零 fail，SKIP 仅限执行条件缺失场景；`bash -n deploy/deploy.sh` 通过
-- [ ] 7.2 真机批跑（kubectl 可达环境，同批执行全场景组）；验证：与离线结果一致，事件脉搏双腿抓取谱符合组 0 spike 结论
+- [x] 7.2 真机批跑（kubectl 可达环境，同批执行全场景组）；验证：与离线结果一致，事件脉搏双腿抓取谱符合组 0 spike 结论
 
 ## Workflow follow-up
 

@@ -90,13 +90,18 @@ layer_stances:
   - **过程勘误五（桩数据形态，3.2 调试中预防性修正，不改断言语义）**：(10-d)/(10-e) 桩事件对象名初版为 `andops-unit-cli-x`——与 D5 钉死的 B2 客户端前缀过滤形态（`<job>-` 尾连字符）不符，真实现会把全部事件滤掉（脉搏断言必红）；桩名修正为真实 Pod 名形态 `andops-unit-cli-${fp8}-pod0`（测试侧经 EV_POD 组装），事件行其余列与去重断言不变。
   - **绿态 3.2（2026-11-08）**：`pass=110 fail=6 skip=0`——(10) 组 19/19 全绿（rc 词汇四态、空闲合成心跳、观测中断续报、事件回放去重、--json 面分离）；剩余红 6 = (11-a) 4 + (11-b) 1 + (11-c) 1，随 4.2 收敛。
   - **过程勘误六（断言总数口径，4.2 收口时统一勘正）**：红态采集与「通过标准」节记录的总数 92 为早期口径——(11-b)/(11-c) 组在 3.2 轮调试后扩充（非法句柄三档 3 断言 + GC 四态 4 断言等），最终套件总数 116（基线 37 + 新增 79）；绿态留痕区逐轮数字（86/94/110/116）为实际运行记录，是权威口径；红态明细的红因标注不受影响（当时的断言集同样为红）。
+  - **过程勘误七（真机批跑显形的实现缺口，7.2 中修复）**：verb_wait 终态轮无脉搏——快速完成时序（首轮 poll 进行态 → 次轮 poll 即终态）下，Pod 级事件（拉取/启动）在第一轮脉搏时点尚未发生、之后不存在进行态轮次补拉，双腿谱丢失（首轮真机批跑仅转述 Scheduled 一行，与 spike 结论不符）；修复 = 终态确认（case 0/1）return 前补一轮 job_pulse（D3 回放语义，把窗口内积累事件转述齐），离线契约 (10) 组 19/19 不受影响、全量 pass=116 fail=0 保持。
+  - **绿态 7.2（2026-11-08，真机批跑终态）**：115 目标机（kubectl 可达）同批执行——①契约套件真机复验 `pass=116 fail=0 skip=0`（与离线结果一致）；②异步链路端到端两轮批次（contract-async-1794106958 / 1794107363）：`test --async` 双句柄提交（unit 层 andops+cli，认领行落盘）→ `wait --job` rc=0（conditions 判定，stdout 零进度）→ `test --collect` rc=0（junit **307 tests 全过** time=4.254s / cli node 套件 runner rc=0，认领行移除 + 一次性域用后即清）→ `recycle` rc=0（ns 删除 + 一次性域域根连带 GC，两轮 ns 均消失）；③事件脉搏双腿谱符合组 0 spike 结论：Pod 级 Scheduled/Pulled/Created/Started 全进 stderr（本集群秒拉镜像不发 Pulling 事件——ns 全谱本身无此行，非过滤丢失），Job 级 SuccessfulCreate/Completed 经 B2 前缀过滤正确隔离，判定权威 conditions（~7s 可判）与脉搏分离。
   - **绿态 4.2（2026-11-08，离线全绿）**：`entry-contract.test: pass=116 fail=0 skip=0`——(11) 组 14/14 全绿（collect 五步：句柄解析含「句柄」报错面、终态确认含 Failed 可收证与 GET 失败显式报错、证据落 latest、认领行移除、一次性域用后即清；recycle GC：ns 确认删除后域连带消失、删除失败域原地保留；孤儿清扫认领保护）；(7)-(10) 组回归不红（12+12+10+19 全绿）。
   - **绿态 7.1（2026-11-08，任务 7.1 全量离线回归终态）**：`bash -n deploy/deploy.sh` 通过；`entry-contract.test: pass=116 fail=0 skip=0`（115 目标机沙箱一次全跑，116 断言零 fail 零 SKIP——SKIP 仅限执行条件缺失场景的本口径下无 SKIP 发生）。
 
 ## 真机批跑项（qualify / 任务 7.2）
 
+## 真机批跑项（qualify / 任务 7.2）
+
 - e2e 全动词演练内嵌契约套件真机复验（(8)-(11) 全组，`AM_CONTRACT_GUARD=1` 防递归）。
 - 事件脉搏双腿谱对照 spike 结论：Pulling / Pulled / Started 进入 stderr 脉搏、判定权威 ~7s 可判、失败形态 Pod 级无 BackOff（`dev-notes/analysis/add-async-test-verbs/pulse-selector-spike.md`）。
+- **真机发现（2026-11-08 批跑，记录不修）**：①k8s v1.37 事件对象在 Job 提交后瞬态窗口 `involvedObject.kind=Event`（name/reason 正常、`<job>-` 前缀过滤与去重不受影响，稍后拉取恢复 `Pod`——脉搏显示面瑕疵，判定面无关）；②collect 对进行态 Job 显式 die 的契约真机顺带验证成立（cli Job npm ci 期间 collect 显式失败）；批跑编排纪律：`recycle` 前 [必须] `wait` 全部句柄（本批 cli 证据由第一轮批次 junit 兜底，ns 删除连带进行态 Job 不可逆）。
 - collect 真实收证：`.handle` 认领行写入 / 移除的落盘对账、一次性域真实清除。
 - recycle ns 删除后 `tmp/andops/<ns>/` 连带清除落盘对账。
 
