@@ -9,4 +9,4 @@
 ---
 
 **分支**：feature/allow-verification-mutations
-**批次**：2026.11
+**批次**：2026.11.08

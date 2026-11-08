@@ -11,4 +11,4 @@
 - 落地层产物：[openspec/changes/restore-executor-quota-and-dash-idle-semantics/](../../openspec/changes/restore-executor-quota-and-dash-idle-semantics/)（proposal / design / tasks，12/12 完成）
 
 **分支**：feature/restore-executor-quota-and-dash-idle-semantics
-**批次**：2026.11
+**批次**：2026.11.08

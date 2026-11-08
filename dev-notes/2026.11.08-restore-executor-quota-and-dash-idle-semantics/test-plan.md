@@ -1,7 +1,7 @@
 # 迭代测试计划：restore-executor-quota-and-dash-idle-semantics
 
 - 分支：feature/restore-executor-quota-and-dash-idle-semantics
-- 批次：2026.11
+- 批次：2026.11.08
 
 ## 覆盖取舍
 
@@ -29,3 +29,5 @@ layer_stances:
 - unit（R-3 回归锁）：`test --layer unit --app andops` 与 `--app cli` rc=0 且 `summary.json` counts.failed=0、`code_fingerprint` 匹配本轮被测树；shell-syntax（声明面静态检查，独立于表态）rc=0，证据缺失即阻断。
 - 变更专属验证面（R-1 / R-2 / R-4 / R-5，apply 已留痕、qualify 复核引用）：`dashboard-idle-semantics.test.sh` 全 PASS 且负向注入被拒；oneshot active、`cpu.max = 400000 100000`、巡检 §4.11 PASS；`sum(buildkit_builds_total)` > 0 且 executor 序列与 cgroup `usage_usec` 一致；空闲期 P3/P4 NaN、P5 显示累计值、兜底线 0 条序列。
 - 豁免层：systest / e2e not_needed（理由见分层表态），不产生证据义务。
+
+> 改名留痕：本迭代目录原为月粒度命名 `2026.11-restore-executor-quota-and-dash-idle-semantics`，2026-11-08 admit 按 `adjust-iteration-batch-granularity` 之后的日粒度规范改为受理日命名 `2026.11.08-restore-executor-quota-and-dash-idle-semantics`（proposal 首次提交日实测 84f1ae6），`git mv` 保历史，内容零改写。

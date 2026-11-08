@@ -1,7 +1,7 @@
 # 迭代测试计划：allow-verification-mutations
 
 - 分支：feature/allow-verification-mutations
-- 批次：2026.11
+- 批次：2026.11.08
 
 ## 覆盖取舍
 
@@ -25,3 +25,5 @@ layer_stances:
 ## 通过标准
 
 - R-1 / R-2 均表态豁免（`not_needed`），无测试层通过标准义务；结构判据 = tasks 2.1 / 3.1 / 4.1 / 5.1 的验证行（守卫检查器 0 错 + pytest 全绿）。
+
+> 改名留痕：本迭代目录原为月粒度命名 `2026.11-allow-verification-mutations`，2026-11-08 admit 按 `adjust-iteration-batch-granularity` 之后的日粒度规范改为受理日命名 `2026.11.08-allow-verification-mutations`（proposal 首次提交日实测 c5fcf00），`git mv` 保历史，内容零改写。
