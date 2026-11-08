@@ -1,6 +1,6 @@
 # 集成收口报告模板（and-feature-admit）
 
-本模板是**集成收口报告结构的唯一权威**（`and-feature-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>.md`。
+本模板是**集成收口报告结构的唯一权威**（`and-feature-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名，判据 AGENTS-docs.md §1.8）。
 
 **双面结构**：报告分**人读层**（要点 + 各动作小节——可自由重排）+ **契约层**（各动作小节内的固定列语义）。人读层可重排，固定列语义 [禁止] 随意改动。
 
@@ -27,9 +27,9 @@
 |------|------|--------|---------|----------------------|---------|---------|------|
 | <branch> | <迭代目录名> | <change> | <needed 层列表 / 全 not_needed> | <迭代=ok / R=ok / D=ok / T=ok / 互引=ok> | 过 / 未过(<reasons>) | 已合并(--no-ff) / 未合并 / 冲突停 | 成功 / 失败(原因) |
 
-- 门禁判据：迭代解析（分支 → 迭代目录，页脚身份锚）+ 计划表态（迭代 `test-plan.md` 的 ` ```test-stances ` 机器读表态段）+ 三件套齐备与互引（`docs_triad` 确定性输出，判据见 AGENTS-docs.md §1.8）+ G3 测试完整性（计划承诺 → 证据兑现），由 `worktree_merge_check.py` 确定性输出 + AI 层语义判定；无计划即阻断（未表态 = 未豁免）。
-- 三件套列取值与 `docs_triad` 输出字段一一对应（`ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken`；R=requirements / D=design / T=test-plan / 互引=cross_refs），任一非 `ok` 即门禁未过。
-- 证据寻址：按 `summary.json` 的 `code_fingerprint` 在「迭代内 `test-reports/latest/**` ∪ 根 `dev-notes/test-reports/*/latest/**`」定位，目录名只是组织标签；采信来源见判定输出的 `evidence_source`。
+- 门禁判据：迭代解析（分支 → 迭代目录，页脚身份锚）+ 计划表态（迭代 `test-plan.md` 的 ` ```test-stances ` 机器读表态段）+ 三件套齐备与互引（`docs_triad` 确定性输出，判据见 AGENTS-docs.md §1.8）+ G3 测试完整性（计划承诺 → 证据兑现），由 `worktree_merge_check.py` 确定性输出 + AI 层语义判定；无计划即阻断（未表态 = 未豁免）。**唯一例外**：纯文档豁免成立（页脚声明 `**形态**：纯文档` + 机械复核本轮 diff ⊆ 白名单通过，判据 AGENTS-docs.md §1.8「纯文档迭代豁免」）→ G3 判 `not_applicable`（计划表态列记「纯文档豁免」，声明与复核结论 `pure_doc` 留痕本行）。
+- 三件套列取值与 `docs_triad` 输出字段一一对应（`ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，全字段同值）；R=requirements / D=design / T=test-plan / 互引=cross_refs），任一非 `ok` / `exempt` 即门禁未过。
+- 证据寻址：按 `summary.json` 的 `code_fingerprint` 在「迭代内 `dev-notes/feature/<迭代>/test-reports/latest/**` ∪ 根 `dev-notes/test-reports/*/latest/**`」定位，目录名只是组织标签；采信来源见判定输出的 `evidence_source`。
 - 门禁未过 → 不合并，原因记入「未合并（原因）」。
 
 ## 三件套语义对齐（AI 判定）
@@ -38,7 +38,7 @@
 |------|----------------------------------------------|------|------|
 | <迭代目录名> | <全覆盖 / 缺口：R-<n> 未落技术决策 / 未落通过标准> | 对齐 / 不对齐 | <AI 判定依据> |
 
-- 机械齐备（`docs_triad` 全 `ok`）通过后由 AI 逐迭代判定并留痕（语义判据见 AGENTS-docs.md §1.8），与门禁同刻填实；不对齐即门禁未过，不合并。
+- 机械齐备（`docs_triad` 全 `ok`）通过后由 AI 逐迭代判定并留痕（语义判据见 AGENTS-docs.md §1.8），与门禁同刻填实；不对齐即门禁未过，不合并。纯文档豁免迭代（三件套全 `exempt`）无三件套可对齐，本表结论记「豁免」。
 
 ## 变更归档
 
@@ -72,7 +72,7 @@
 
 | 分支 | 迭代 | change | 计划表态 | 未合并原因 |
 |------|------|--------|----------|-----------|
-| <branch> | <迭代目录名> | <change> | <needed 层列表 / 全 not_needed> | <测试计划/报告缺失 / 有失败 / 任务未勾完 / change 未完成（in-progress）/ 文档豁免失效 / config 不一致 / 迭代解析失败 / 三件套缺失 / 三件套未填 / 三件套结构不符 / 三件套互引断裂> |
+| <branch> | <迭代目录名> | <change> | <needed 层列表 / 全 not_needed> | <测试计划/报告缺失 / 有失败 / 任务未勾完 / change 未完成（in-progress）/ 文档豁免失效 / config 不一致 / 迭代解析失败 / 三件套缺失 / 三件套未填 / 三件套结构不符 / 三件套互引断裂 / 纯文档豁免复核未通过（越界 / 不可复核）> |
 
 ## 异常
 
@@ -106,3 +106,4 @@
 - 2026-10-21：T1 报告骨架（集成验证四行第三态 `未执行(待 T2)`）；收口提交表分结构 / 骨架两行；补 T2 追加规则
 - 2026-11-05：补三方案槽位（门禁表「三方案」列、未合并原因枚举追加三方案值、「三方案语义对齐（AI 判定）」小节），取值与引擎 `docs_triad` 输出对齐
 - 2026-11-08：随迭代键改造对齐——增「迭代」列，三方案改为三件套（R=requirements / D=design / T=test-plan），取值改为 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken`
+- 2026-11-08：随 dev-notes 动作分类学改版——落盘路径改 `governance/<YYYYmmdd-HHMMSS>/report.md`；三件套取值枚举加 `exempt`；门禁判据补纯文档豁免唯一例外（G3 `not_applicable`）；未合并原因枚举加「纯文档豁免复核未通过」；语义对齐结论加「豁免」取值

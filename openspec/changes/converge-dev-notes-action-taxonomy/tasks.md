@@ -27,8 +27,8 @@
 
 ## 5. 模板层
 
-- [ ] 5.1 改 `skills/_shared/templates/governance-report.md` 与 `integration-report.md`：落盘路径改 `<子目录>/report.md`，取值枚举加 `exempt` / `not_applicable`（integration-report 未合并原因枚举同步）。验证：`python -m pytest skills/_shared/tests/test_integration_report_template.py skills/_shared/tests/test_dev_notes_templates.py -q` 全绿
-- [ ] 5.2 改 `skills/_shared/templates/qualify-report.md`：门禁留痕行加「形态声明 / 复核结果」字段。验证：模板测试全绿
+- [x] 5.1 改 `skills/_shared/templates/governance-report.md` 与 `integration-report.md`：落盘路径改 `<子目录>/report.md`，取值枚举加 `exempt` / `not_applicable`（integration-report 未合并原因枚举同步）。验证：`python -m pytest skills/_shared/tests/test_integration_report_template.py skills/_shared/tests/test_dev_notes_templates.py -q` 全绿（随改补：integration 门禁判据补纯文档豁免唯一例外、语义对齐结论加「豁免」取值、证据寻址双路径落 `feature/` 基；两模板版本记录补 2026-11-08 条目）
+- [x] 5.2 改 `skills/_shared/templates/qualify-report.md`：门禁留痕行加「形态声明 / 复核结果」字段。验证：模板测试全绿（判定取值 = 引擎 `pure_doc` 留痕（declared / review 四态 / violations 摘要），填写规则同步，三件套取值枚举加 `exempt`，版本记录补条目；全量 288 passed 含副本同步守卫）
 
 ## 6. 文档层
 
