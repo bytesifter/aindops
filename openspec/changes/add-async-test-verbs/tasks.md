@@ -19,7 +19,7 @@
 ## 3. 等待动词：`wait`（TDD 配对，design D2/D3/D4）
 
 - [x] 3.1 编写测试：契约场景组新增 `wait` 组：a rc 词汇四态（complete→0 / Failed 含 reason→1 / `--timeout` 用尽→2 / burst 到期仍在跑→3 且 `--json` 含 phase）、b 空闲合成心跳（桩零事件 + 测试缝短 `pulse_interval`，断言 stderr 心跳行周期出现、stdout 无进度）、c 观测中断不早失败（桩前 N 次查询报错，断言 stderr 中断续报、直到 `--timeout` 才 rc=2）、d 事件回放去重（桩事件列表两轮重叠，断言第二轮不重复转述旧事件）、e `--json` 面分离（stdout 单对象 JSON、脉搏只在 stderr）；验证：桩模式离线可跑，场景在实现前按预期红（红因：`wait` 动词不存在），红名单留痕入测试计划
-- [ ] 3.2 实现代码：新增 `verb_wait` 与 `job_pulse`（事件取数 + 时间戳去重 + 空闲/中断合成心跳，双腿选择器消费组 0 spike 结论）、`--max-wait`/`--timeout`/`--json` 参数面与 rc 词汇；验证：组 3 场景 a–e 全绿，`bash -n deploy/deploy.sh` 通过
+- [x] 3.2 实现代码：新增 `verb_wait` 与 `job_pulse`（事件取数 + 时间戳去重 + 空闲/中断合成心跳，双腿选择器消费组 0 spike 结论）、`--max-wait`/`--timeout`/`--json` 参数面与 rc 词汇；验证：组 3 场景 a–e 全绿，`bash -n deploy/deploy.sh` 通过
 
 ## 4. 收证与回收：`test --collect` + recycle GC（TDD 配对，design D6/D8）
 

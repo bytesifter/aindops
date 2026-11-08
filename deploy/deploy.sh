@@ -575,6 +575,14 @@ job_script_for() { # $1=层 $2=app → 容器脚本
 # 仅测试注入（契约测试 (7-c) 以短预算验证超时兜底出口），不入 deploy/README.md 契约面。
 JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
 
+# wait 动词默认值（design D7：deploy.pulse_interval / deploy.burst_wait 两键——5.2 落 agents-defaults.yaml，
+# 规范只引用不写死 §六.5；键未落时退化内置兜底）。ANDOPS_PULSE_INTERVAL 为测试缝（关键实现约束），仅测试注入。
+def_deploy_key() { sed -n '/^deploy:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${1}:[[:space:]]*//p" | head -1 | tr -d '"'; }
+PULSE_INTERVAL="${ANDOPS_PULSE_INTERVAL:-$(def_deploy_key pulse_interval)}"
+[ -n "${PULSE_INTERVAL}" ] || PULSE_INTERVAL=10
+BURST_WAIT_DEFAULT="$(def_deploy_key burst_wait)"
+[ -n "${BURST_WAIT_DEFAULT}" ] || BURST_WAIT_DEFAULT=300
+
 job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 [$6=一次性域路径覆盖] —— 装配 + apply 投递即返（无等待段），stdout 输出句柄（=Job 名），经全局 JOB_OUT 暴露一次性域路径
     # 底座拆分（design D8）：提交段独立可调用，异步动词族（test --async / wait / collect）与同步形态共用同一底座。
     # 一次性域缺省嵌套 ns `tmp/andops/<ns>/<job>`（D6：消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
@@ -625,19 +633,47 @@ EOF
 }
 
 job_poll() { # $1=job名 $2=ns → 单次 conditions 判定（判定权威 = 被等 Job 的真实终态，§3.3）：0=Complete；1=Failed（stderr 含 Job 名与首要 reason）；3=进行态（空 conditions / GET 失败——range 空数组与无 conditions 键在 jsonpath 面同为空输出，一档覆盖两态；线索缺失不构成失败，交调用方继续轮询）
+    # 观测面全局（verb_wait 消费，D2 观测中断 ≠ 对象失败）：JOB_POLL_GET_OK=1/0（GET 本身成功与否——
+    # rc=3 的两态在此拆分）、JOB_POLL_REASON（Failed 首要 reason 文本，--json 面复用）。每次调用复位。
+    JOB_POLL_GET_OK=1 JOB_POLL_REASON=""
     local job="$1" ns="$2" conds line reason=""
-    conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || conds=""
+    conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || { conds=""; JOB_POLL_GET_OK=0; }
     while IFS= read -r line; do
         [ -n "${line}" ] || continue
         case "${line}" in
             Complete=*) return 0 ;;
             Failed=*)
                 reason="${line#Failed=}"
+                JOB_POLL_REASON="${reason:-unknown}"
                 log "Job ${job} Failed (reason=${reason:-unknown})"
                 return 1 ;;
         esac
     done <<< "${conds}"
     return 3
+}
+
+job_pulse() { # $1=job名 $2=ns → 事件脉搏一段（D3 轮询回放 + D5 B2 双腿）：ns 全量拉取 events、客户端 `<job>-`
+    # 尾连字符前缀过滤、时间戳+对象+reason 三元组去重（重叠事件恰转述一次；断连缺口重连首轮补齐）；
+    # 新转述行经 log 落 stderr（§3.1 进度不进 stdout），本轮新增条数经 JOB_PULSE_NEW 全局暴露。
+    # 桩数据形态出处：events custom-columns 五列行（TS COUNT KIND NAME REASON，与 spike 同构）。
+    JOB_PULSE_NEW=0
+    local job="$1" ns="$2" rows row ts name rs key words
+    rows="$(kubectl get events -n "${ns}" -o custom-columns=TS:.lastTimestamp,COUNT:.count,KIND:.kind,NAME:.involvedObject.name,REASON:.reason 2>/dev/null)" || rows=""
+    while IFS= read -r row; do
+        [ -n "${row}" ] || continue
+        words="$(printf '%s\n' "${row}" | wc -w)"
+        [ "${words}" -ge 5 ] || continue   # 列缺失（如空 count 致字段位移）保守跳过——脉搏是可观测辅助不是判定依据（D2）
+        ts="$(printf '%s\n' "${row}" | awk '{print $1}')"
+        name="$(printf '%s\n' "${row}" | awk '{print $4}')"
+        rs="$(printf '%s\n' "${row}" | awk '{print $5}')"
+        case "${name}" in "${job}-"*) ;; *) continue ;; esac   # B2 客户端前缀过滤（<job>- 尾连字符，D5 spike 钉死）
+        key="${ts}|${name}|${rs}"
+        printf '%s' "${JOB_PULSE_SEEN:-}" | grep -qxF -- "${key}" && continue
+        JOB_PULSE_SEEN="${JOB_PULSE_SEEN:-}${key}
+"
+        log "脉搏：${row}"
+        JOB_PULSE_NEW=$((JOB_PULSE_NEW+1))
+    done <<< "${rows}"
 }
 
 job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 同步形态 = job_submit + 轮询 job_poll 组合（底座复用，design D8；外部行为与谓词化等待等价——先准入者为准）
@@ -875,6 +911,65 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
     return "${rc}"
 }
 
+# ---------- wait（判据权威：design D2/D3/D4/D5；norms/AGENTS-deploy.md §3.3 等待语义） ----------
+
+verb_wait() {
+    # burst 式等待（D2）：判定权威 = Job conditions（job_poll 单次判定复用）；rc 词汇 0/1/2/3——
+    # complete / failed 含 reason / --timeout 用尽（超时认负）/ burst 尽仍在跑（节拍非错误，消费方转述
+    # 脉搏后驱动下一轮 burst）。观测中断（GET 失败，JOB_POLL_GET_OK=0）按 §3.3 [禁止] 早失败——
+    # 心跳诚实续报至 --timeout。预算交互：每轮先查 --timeout（硬出口）再查 --max-wait（节拍出口），
+    # burst 预算至少跑满（严格大于才退），timeout 优先级恒高于 burst。
+    local job="" max_wait="" timeout="" json=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --job) job="$2"; shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            --max-wait) max_wait="$2"; shift 2 ;;
+            --timeout) timeout="$2"; shift 2 ;;
+            --json) json=1; shift ;;
+            *) die "wait：未知参数 $1" ;;
+        esac
+    done
+    [ -n "${job}" ] || die "wait：缺 --job"
+    [ -n "${BRANCH}" ] || die "wait：缺 --branch"
+    max_wait="${max_wait:-${BURST_WAIT_DEFAULT}}"
+    timeout="${timeout:-${JOB_WAIT_BUDGET}}"
+    local ns rc_poll start elapsed fails=0 new_events
+    ns="$(ns_derive "${BRANCH}")"
+    JOB_PULSE_SEEN=""
+    start="$(date +%s)"
+    while :; do
+        rc_poll=0; job_poll "${job}" "${ns}" || rc_poll=$?
+        case "${rc_poll}" in
+            0)
+                [ "${json}" = "1" ] && printf '{"phase":"complete","rc":0,"reason":""}\n'
+                return 0 ;;
+            1)
+                [ "${json}" = "1" ] && printf '{"phase":"failed","rc":1,"reason":"%s"}\n' "${JOB_POLL_REASON}"
+                return 1 ;;
+        esac
+        elapsed=$(( $(date +%s) - start ))
+        job_pulse "${job}" "${ns}"; new_events="${JOB_PULSE_NEW:-0}"
+        if [ "${JOB_POLL_GET_OK}" != "1" ]; then
+            fails=$((fails+1))
+            log "心跳：phase=interrupted elapsed=${elapsed}s 连续查询失败=${fails}（观测中断不早失败，续报至 --timeout ${timeout}s，D4）"
+        elif [ "${new_events}" -eq 0 ]; then
+            log "心跳：phase=waiting elapsed=${elapsed}s 空闲合成心跳（本轮无新事件，§3.1 全静默禁令，D4）"
+        fi
+        if [ "${elapsed}" -ge "${timeout}" ]; then
+            log "Job ${job} 等待超时（--timeout ${timeout}s 用尽认负，观测中断与进行态均续报至此刻，D2）"
+            [ "${json}" = "1" ] && printf '{"phase":"timeout","rc":2,"reason":""}\n'
+            return 2
+        fi
+        if [ "${elapsed}" -gt "${max_wait}" ]; then
+            log "burst 尽（--max-wait ${max_wait}s 到期仍在跑，节拍非错误；消费方转述脉搏后驱动下一轮 burst，D2）"
+            [ "${json}" = "1" ] && printf '{"phase":"burst","rc":3,"reason":""}\n'
+            return 3
+        fi
+        sleep "${PULSE_INTERVAL}"
+    done
+}
+
 # ---------- recycle（判据权威：norms/AGENTS-deploy.md §3.2 四步；本仓 = 机制骨架范本，registry 深查询留接口） ----------
 
 # 快照类型闭集（§3.2 [禁止] 以对象类型裁剪而漏掉一次性负载）：deploy/sts/ds/rs/job
@@ -1077,7 +1172,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --branch) BRANCH="$2"; shift 2 ;;
         --json) AM_JSON=1; shift ;;
-        build|up|check|test|smoke|recycle) VERB="$1"; shift ;;
+        build|up|check|test|smoke|recycle|wait) VERB="$1"; shift ;;
         --layer|--env|--app|--ns) break ;;
         -h|--help) usage; exit 0 ;;
         *) break ;;
@@ -1092,6 +1187,7 @@ case "${VERB}" in
     check)   verb_check "$@" ;;
     smoke)   verb_smoke "$@" ;;
     test)    verb_test "$@" ;;
+    wait)    verb_wait "$@" ;;
     recycle) verb_recycle "$@" ;;
     *)       usage; exit 2 ;;
 esac

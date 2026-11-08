@@ -456,6 +456,9 @@ wreset() { # (10) 组场景复位：桩档位 + 序列文件
     export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES
     : >"${WAIT_OUT}"; : >"${WAIT_ERR}"
 }
+# 事件对象名对齐 D5 前缀过滤形态（真实 Pod 名 = <job>-<suffix>，勘误五：初版桩名 andops-unit-cli-x
+# 不匹配 <job>- 尾连字符过滤，会把全部事件滤掉——桩数据形态修正，断言语义不变）
+EV_POD="andops-unit-cli-${fp8}-pod0"
 
 # ---- (10-a) rc 词汇四态：complete→0 / failed→1 含 reason / timeout→2 / burst 尽→3 ----
 wreset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
@@ -489,8 +492,8 @@ t "(10-c) stderr 中断续报（查询失败心跳，≥1 次）" "1" "$(grep -q
 
 # ---- (10-d) 事件回放去重：两轮事件集重叠 → 重叠事件只转述一次 ----
 wreset; RC_JOB_COND_MODE="inprogress"; RC_EVENTS_MODE="replay"
-RC_EVENTS_BASE="2026-11-07T15:59:13Z   1       Pod    andops-unit-cli-x   Scheduled\n2026-11-07T15:59:13Z   1       Pod    andops-unit-cli-x   Pulling"
-RC_EVENTS_EXTRA="2026-11-07T15:59:14Z   1       Pod    andops-unit-cli-x   Pulled"
+RC_EVENTS_BASE="2026-11-07T15:59:13Z   1       Pod    ${EV_POD}   Scheduled\n2026-11-07T15:59:13Z   1       Pod    ${EV_POD}   Pulling"
+RC_EVENTS_EXTRA="2026-11-07T15:59:14Z   1       Pod    ${EV_POD}   Pulled"
 export RC_JOB_COND_MODE RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA
 rc=0; run_wait --max-wait 2 --timeout 30 ANDOPS_PULSE_INTERVAL=1 || rc=$?
 t "(10-d) burst 尽 rc=3（回放场景前置态）" "3" "${rc}"
@@ -500,7 +503,7 @@ t "(10-d) 增量事件补转述（次轮 Pulled）" "1" "$(grep -q 'Pulled' "${W
 
 # ---- (10-e) --json 面分离：stdout 单对象 JSON、脉搏只在 stderr ----
 wreset; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"; RC_EVENTS_MODE="rich"
-RC_EVENTS_BASE="2026-11-07T15:59:13Z   1       Pod    andops-unit-cli-x   Scheduled"
+RC_EVENTS_BASE="2026-11-07T15:59:13Z   1       Pod    ${EV_POD}   Scheduled"
 export RC_JOB_COND_MODE RC_JOB_REASON RC_EVENTS_MODE RC_EVENTS_BASE
 rc=0; run_wait --max-wait 2 --timeout 10 --json ANDOPS_PULSE_INTERVAL=1 || rc=$?
 t "(10-e) failed --json rc=1" "1" "${rc}"
