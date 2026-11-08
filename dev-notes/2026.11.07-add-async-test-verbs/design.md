@@ -1,9 +1,17 @@
 # 迭代技术方案：add-async-test-verbs（测试动词异步化）
 
-技术方案对齐迭代需求（`../requirements/add-async-test-verbs/README.md`），上游判据 = `norms/AGENTS-deploy.md` §三 / §3.1 / §3.3 / §四 / §五；落地载体 = openspec change `add-async-test-verbs`（决策全文见其 `design.md`），此处为决策摘要映射。
-最后更新：2026-11-08
+- 分支：feature/add-async-test-verbs
+- 批次：2026.11.07
 
-## 决策摘要（R 项 → 技术决策）
+> 技术方案对齐迭代需求（本迭代目录 `requirements.md`），上游判据 = `norms/AGENTS-deploy.md` §三 / §3.1 / §3.3 / §四 / §五；落地载体 = openspec change `add-async-test-verbs`（决策全文见其 `design.md`），此处为决策摘要映射。
+> 最后更新：2026-11-08
+
+## 背景与约束
+
+- 现行 `test` 动词经 `job_run` 提交 Job 后**同步等待终态**（`fix-deploy-wait-predicate` 已在途把等待谓词改为「任一终态早返回」，未并 master），驱动方必须挂长连接烧满测试墙钟；`/out` 一次性域为机器全局路径 `tmp/andops/<job>`（deploy.sh L517），无归属消歧。
+- 约束：`norms/AGENTS-deploy.md` §3.1（长动作可观测、全静默禁令、test 豁免面）、§3.3（判定权威 = 真实终态、事件不当判定、观测中断语义）、§四（ns 派生与消歧规则）、§五（一次性域用后即清）；执行机薄基线（[禁止] 本地项目工具链，只能用目标机既有 kubectl 与 bash 内建）。
+
+## 决策摘要
 
 | 需求 | 决策 | 摘要 |
 |------|------|------|
@@ -14,6 +22,19 @@
 | R-5 | D7 | `norms/AGENTS-deploy.md` §三 动词表三新条目（`--async` / `wait` / `--collect`）+ recycle GC 语义 + §3.1 test 豁免面退役；`norms/agents-defaults.yaml` 增 `deploy.pulse_interval` / `deploy.burst_wait`（规范只引用不写死，§六.5）；`deploy/README.md` 动词表同步 |
 | R-6 | D9 | 契约测试四组离线桩场景（(8)-(11)，假 kubectl 桩 + 调用序列留痕 + apply 体捕获 + 事件 custom-columns 五列档位，桩数据形态出处注释照旧）；红名单与场景矩阵见测试计划 |
 | R-7 | D8 | `job_run` 拆三段（`job_submit` / `job_poll` / `job_pulse`），同步形态改组合、行为与谓词 change 后等价（先准入者为准），异步动词族消费同一底座 |
+
+## 关键取舍
+
+- **句柄不带分支段**（D1）：选 ns 承载分支作用域 + fp8 并发安全件；放弃「句柄含 branch24 截断段」——截断碰撞面（前缀 24 重叠 × 同指纹）是自造弱点，且名字膨胀使 unit 预算从 39 字符缩到 14。代价：句柄单看不含分支身份，ns 归属校验须依赖 `--branch` 派生。
+- **轮询事件回放弃 watch**（D3）：选「保留日志 + 每轮全量拉取 + 时间戳去重」，断连缺口重连首轮补齐、客户端死掉零损失；放弃 watch 流式——断连即丢且把 wait 变回长连接形态，与 burst 短连接驱动模式（抖动免疫）相抵触。代价：每轮一次全量事件拉取（ns 作用域事件量小，可接受）。
+- **双腿选择器 B2 形态**（D5）：选「ns 全量事件拉取 + 客户端前缀过滤」，恒 2 次 kubectl 往返；放弃 Job 级 field-selector 单腿（丢 Pod 级 Pulling/Pulled/Started 5/7 事件）与「逐 Pod field-selector」（N+1 次往返）。代价：客户端过滤（ns 内事件量小，成本可忽略）。
+- **认领行提交时写入**（D6）：选「apply 成功后追加 `.handle` 行」，并发清扫竞态闭合（并发 waiter 的域不会在终态后、collect 前被后继提交误清）；放弃「单值锚 + collect 时写」——存在 [终态 → 后继提交清扫 → collect 扑空] 窗口。代价：认领行残留无害且有限，不设主动修剪。
+
+## 下游承接项
+
+| 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |
+|----------|----------|---------------|-----------------|
+| 无 | 无（skill 侧 burst 循环改造另立下游 change；目标项目采纳各自承接） | 否 | 无 |
 
 ## 关键实现约束（实现轮必读）
 

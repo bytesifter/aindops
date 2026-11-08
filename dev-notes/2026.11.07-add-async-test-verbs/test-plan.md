@@ -1,10 +1,20 @@
-# 测试计划：add-async-test-verbs
+# 迭代测试计划：add-async-test-verbs
+
+- 分支：feature/add-async-test-verbs
+- 批次：2026.11.07
 
 > 本文件是本迭代的测试计划（迭代层权威，`norms/AGENTS-docs.md` §1.8 + `norms/AGENTS-test.md` §三）；openspec change `add-async-test-verbs` 与合并门禁（表态段解析）引用本文档。
-> 上游判据：`norms/AGENTS-deploy.md` §三 动词表 / §3.1 执行读面 / §3.3 等待语义 + `../requirements/add-async-test-verbs/README.md` §三（前置与红名单）。
+> 上游判据：`norms/AGENTS-deploy.md` §三 动词表 / §3.1 执行读面 / §3.3 等待语义 + 本迭代目录 `requirements.md`「实施前置与红名单」。
 > 最后更新：2026-11-08
 
-## 一、层表态
+## 覆盖取舍
+
+- 改动面集中在 `deploy/deploy.sh`（底座拆分 + 三动词形态 + recycle GC）与其契约测试文件——行为面可全部离线桩化，故 **unit 层以契约场景矩阵全量承载**（(8)-(11) 四组 55 断言 + 既有组回归），验证成本最低、覆盖最全。
+- **systest 显式豁免**：systest 载体面为 pytest `skills/_shared/tests` 与 `skills/*/tests/*.test.sh`，不触及 `deploy/` 域（entry-contract 不在该 glob，其真机面由 e2e 演练内嵌执行）；本轮零 skills 层行为变化——豁免理由即表态段 reason。
+- **e2e 保留真机义务**：异步提交 / wait burst / collect 收证 / GC 落盘的真实集群路径只有真机可证（句柄 fp8 一致性、事件脉搏双腿谱、认领锚落盘与移除），离线桩不可替代——e2e 全动词演练内嵌契约套件随套件真机复验。
+- 义务对账基准 = 声明面 `deploy/project.yaml` `test_units`（andops：unit+systest / cli：unit / e2e 恒项目一份）；本轮激活 unit（andops + cli）与 e2e。
+
+## 分层表态
 
 ```test-stances
 layer_stances:
@@ -19,9 +29,13 @@ layer_stances:
     reason: 入口运行时新增动词与底座拆分；e2e 全动词演练内嵌契约套件（AM_CONTRACT_GUARD 防递归）随套件真机复验——异步提交 / wait burst / collect 收证 / GC 落盘的真实集群路径只有真机可证（句柄 fp8 一致性、事件脉搏双腿谱、认领锚落盘与移除）
 ```
 
-义务对账基准 = 声明面 `deploy/project.yaml` `test_units`（andops：unit+systest / cli：unit / e2e 恒项目一份）；本轮激活 unit（andops + cli）与 e2e，systest 显式豁免（以表态段为准，`norms/AGENTS-test.md` §1.3）。
+## 通过标准
 
-## 二、场景矩阵（契约套件离线组，`deploy/tests/entry-contract.test.sh` (8)-(11)）
+- **unit（可判定标准，先于实现锁定）**：契约套件全量离线回归 `pass=92 fail=0 skip 仅限执行条件缺失`（基线 37 + 新增 55）；四实现任务各自的验证口径——组 1 (8-a)(8-b) 全绿且既有等待谓词场景组回归不红（同步行为等价）、组 2 (9-a)-(9-d) 全绿、组 3 (10-a)-(10-e) 全绿且 `bash -n deploy/deploy.sh` 通过、组 4 (11-a)-(11-d) 全绿。
+- **e2e（可判定标准，先于实现锁定）**：真机批跑与离线结果一致（全场景组同批执行）；事件脉搏双腿抓取谱符合组 0 spike 结论（Pulling / Pulled / Started 进 stderr 脉搏、判定权威 ~7s 可判、失败形态 Pod 级无 BackOff）；collect 认领行写入/移除落盘对账 + 一次性域真实清除；recycle ns 删除后 `tmp/andops/<ns>/` 连带清除落盘对账。
+- **systest**：表态段显式豁免（`not_needed` + 理由），无证据义务。
+
+## 场景矩阵（契约套件离线组，`deploy/tests/entry-contract.test.sh` (8)-(11)）
 
 假 kubectl 桩离线确定性；桩数据形态出处见测试文件桩注释（batch/v1 `status.conditions` jsonpath 形态、events `custom-columns` 五列行形态——与 spike 同构，`dev-notes/analysis/add-async-test-verbs/pulse-selector-spike.md`）。断言数后 R=红 / G=守卫绿（实现前状态）。
 
@@ -51,7 +65,7 @@ layer_stances:
 | (10-d) 事件回放去重（4 断言：4R） | events=replay（次查追加增量） | 首轮转述；重叠事件恰一次；增量补转述 | R-3 | D3 / D5 |
 | (10-e) `--json` 面分离（3 断言：2R+1G） | cond=failed + events=rich | rc=1；stdout 单对象 JSON（phase/rc/reason）；脉搏只在 stderr（G） | R-2 | D2 |
 
-\* G* = 巧合绿：rc=2 期望恰被未知动词 usage 退出命中，非语义真绿——已由成对的「stderr 含超时提示」红断言门控，实现后四条齐绿（见 §三 勘误）。
+\* G* = 巧合绿：rc=2 期望恰被未知动词 usage 退出命中，非语义真绿——已由成对的「stderr 含超时提示」红断言门控，实现后四条齐绿（见「TDD 红→绿留痕」勘误二）。
 
 **（11）`test --collect` + recycle GC**（判据 D6/D8；驱动 = `test --collect --job <句柄> --branch` + recycle 全链）：
 
@@ -62,7 +76,7 @@ layer_stances:
 | (11-c) recycle 连带 GC（4 断言：1R+3G） | ns 在位 / `RC_NS_DELETE_FAIL=1` | 删除成功后 `tmp/andops/<ns>/` 消失；删除失败 rc≠0（G）且一次性域不动（G）；正常回收 rc=0（G） | R-4 | D6 |
 | (11-d) 孤儿清扫认领面（3 断言：1R+2G） | cond = complete / inprogress + 认领行预置 | 认领行保护的域不被清扫（G）；终态无认领 → 清；进行态 → 不清（G） | R-4 | D6 |
 
-## 三、TDD 红→绿留痕
+## TDD 红→绿留痕
 
 - **基线（2026-11-08，本 change 测试前）**：115 目标机沙箱（master checkout `198b0b3` 复刻 + 本地测试文件 scp + CRLF 清洗）：`entry-contract.test: pass=37 fail=0 skip=0`。
 - **红态采集（2026-11-08，实现前，最终口径）**：`entry-contract.test: pass=53 fail=39 skip=0`——总 92 断言 = 基线 37 + 新增 55（红 39 / 守卫绿 16）。红因明细：(8) 9 红（无 `AM_LIB_ONLY` 早退、无 job_submit/job_poll 可调用面）；(9) 7 红（`verb_test` 无 `--async` 形态，未知参数 die；(9-d) 非零退出为守卫绿，区分度在 AlreadyExists 文本）；(10) 16 红（`wait` 动词不存在；(10-b) stdout 零进度红因 usage 文本污染 stdout）；(11) 7 红（`--collect` 形态与 recycle GC 段不存在）。守卫绿 14 条为「新旧皆绿」负断言面（函数/形态缺失时调用序列与报错面天然满足）+ 巧合绿 2 条（见下）。
@@ -70,18 +84,18 @@ layer_stances:
 - **过程勘误二（假绿显形与门控）**：驱动修复后 (10-a)/(10-c) 的 rc=2 期望恰被「未知动词 usage 退出 2」命中出现 2 条巧合绿——各补一条「stderr 含超时提示」断言（usage 文本无「超时」字样，实现前必红）作门控对；同因 (10-b) stdout 零进度由守卫绿转红（usage 打进 stdout），实现后转真绿。
 - **绿态复跑**：随实现任务 1.2 / 2.2 / 3.2 / 4.2 完成后在本沙箱复跑——目标 `pass=92 fail=0`（真机段 SKIP 语义同基线）；过程数字与最终绿态在此追加留痕。
 
-## 四、真机批跑项（qualify / 任务 7.2）
+## 真机批跑项（qualify / 任务 7.2）
 
 - e2e 全动词演练内嵌契约套件真机复验（(8)-(11) 全组，`AM_CONTRACT_GUARD=1` 防递归）。
 - 事件脉搏双腿谱对照 spike 结论：Pulling / Pulled / Started 进入 stderr 脉搏、判定权威 ~7s 可判、失败形态 Pod 级无 BackOff（`dev-notes/analysis/add-async-test-verbs/pulse-selector-spike.md`）。
 - collect 真实收证：`.handle` 认领行写入 / 移除的落盘对账、一次性域真实清除。
 - recycle ns 删除后 `tmp/andops/<ns>/` 连带清除落盘对账。
 
-## 五、计划 → 证据映射
+## 计划 → 证据映射
 
-| 计划场景（§二） | 实际用例 / 证据 | 状态 |
+| 计划场景（场景矩阵） | 实际用例 / 证据 | 状态 |
 |--------------|----------------|------|
-| (8)-(11) 契约组 | `deploy/tests/entry-contract.test.sh` 离线断言 | apply 阶段执行（红→绿留痕 §三） |
+| (8)-(11) 契约组 | `deploy/tests/entry-contract.test.sh` 离线断言 | apply 阶段执行（红→绿留痕见「TDD 红→绿留痕」） |
 | unit 回归锁 | unit 证据 `latest/unit/andops`、`latest/unit/cli` | qualify 执行 |
 | shell-syntax（声明面静态检查） | `latest/checks/shell-syntax.json` | qualify 执行 |
-| e2e 真机内嵌契约（含 (8)-(11) 真机复验 + §四批跑项） | e2e 证据 `latest/e2e/` | qualify 执行 |
+| e2e 真机内嵌契约（含 (8)-(11) 真机复验 + 真机批跑项） | e2e 证据 `latest/e2e/` | qualify 执行 |
