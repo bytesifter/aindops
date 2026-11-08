@@ -32,8 +32,8 @@
 
 ## 6. 文档层
 
-- [ ] 6.1 重写 `dev-notes/README.md`：动作分类学总账表（类 → 目录 → 实例粒度 → 唯一生产者）、迭代目录 `feature/` 布局与页脚（含 `**形态**` 行写法）、证据落点、`archive/` 说明；保持「不维护实时索引」与「不复述 §1.8」纪律。验证：与 AGENTS-docs §1.8 交叉核对指针一致
-- [ ] 6.2 同步 `docs/` 引用面（roadmap、architecture 四篇、technical/skill-system/entry-matrix 等涉及 dev-notes 布局描述处）。验证：`grep -rn "dev-notes" docs/` 逐处核对为新布局口径
+- [x] 6.1 重写 `dev-notes/README.md`：动作分类学总账表（类 → 目录 → 实例粒度 → 唯一生产者）、迭代目录 `feature/` 布局与页脚（含 `**形态**` 行写法）、证据落点、`archive/` 说明；保持「不维护实时索引」与「不复述 §1.8」纪律。验证：与 AGENTS-docs §1.8 交叉核对指针一致（六条目总账 / 页脚三行写法 / 豁免声明从严口径 / archive 三条性质均与 §1.8 逐条对上，只讲落点不复述判据）
+- [x] 6.2 同步 `docs/` 引用面（roadmap、architecture 四篇、technical/skill-system/entry-matrix 等涉及 dev-notes 布局描述处）。验证：`grep -rn "dev-notes" docs/` 逐处核对为新布局口径（改 6 文件 19 处：application / business / data / entry-matrix / governance-loop / ops-skills-manual——含 mermaid 图与 ASCII 链路图内节点文本；roadmap:86、technology:19、data:20/47 概念级总述无需改；ops-skills-manual:15 and-machine-manage 落根 `test-reports/` 属机器域非迭代证据，分类学下原样保留）
 
 ## 7. 存量迁移（代码与规范改动全部提交后执行）
 
