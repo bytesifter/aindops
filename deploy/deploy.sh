@@ -310,13 +310,17 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     return 0
 }
 
-evidence_root() { # $1=分支 → stdout=证据根（迭代内 test-reports / 根 test-reports/<feat_dir>）；页脚不符 -> 返回 1
+evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内/回落收容=latest，master=档案袋平铺`.`）；页脚不符 -> 返回 1
     local b="$1" it
     it="$(iter_dir "${b}")" || return 1
     if [ -n "${it}" ]; then
-        printf '%s/test-reports\n' "${it}"
+        printf '%s/test-reports\nlatest\n' "${it}"
+    elif [ "${b}" = "master" ]; then
+        # AGENTS-test.md §3.2：master 集成验证证据随 admit 档案袋平铺（无 latest/ 指针层，
+        # EV_LATEST=`.` 使 ${EV_ROOT}/${EV_LATEST}/<层>/ 拼接语义成立）；runs 落 evidence/runs/。
+        printf '%s/dev-notes/governance/%s/evidence\n.\n' "${REPO_ROOT}" "$(date +%Y%m%d-%H%M%S)"
     else
-        printf '%s/dev-notes/test-reports/%s\n' "${REPO_ROOT}" "$(feat_dir "${b}")"
+        printf '%s/dev-notes/test-reports/%s\nlatest\n' "${REPO_ROOT}" "$(feat_dir "${b}")"
     fi
 }
 
@@ -330,10 +334,10 @@ evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs�
     local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5"
     local counts_json="${6:-}" extra_dir="${7:-}" unit="${8:-}" carrier="${9:-}"
     local latest
-    if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，latest/e2e/ 无被测单位段（与 G3 门禁解析口径一致）
-        latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/latest/e2e"
+    if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，<latest>/e2e/ 无被测单位段（与 G3 门禁解析口径一致）
+        latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/${EV_LATEST:-latest}/e2e"
     else
-        latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/latest/${layer}/${unit}"
+        latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/${EV_LATEST:-latest}/${layer}/${unit}"
     fi
     local fp ts
     fp="$(fingerprint)"; ts="$(date -Is)"
@@ -395,7 +399,7 @@ evidence_emit_check() { # $1=name $2=unit $3=cmd $4=/out 目录 $5=runs 子目�
     # 新鲜度用与层证据同一 code_fingerprint（改代码即失效）。容器侧 rc 缺失 -> 127（Job 未跑完命令）。
     local name="$1" unit="$2" cmd="$3" outdir="$4" rundir="$5"
     local latest fp ts rc
-    latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/latest/checks"
+    latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/${EV_LATEST:-latest}/checks"
     fp="$(fingerprint)"; ts="$(date -Is)"
     rc="$(sed -n 's/^check rc=//p' "${outdir}/checks/${name}.rc" 2>/dev/null | head -1)"
     [ -n "${rc}" ] || rc=127
@@ -704,14 +708,14 @@ job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对
     done
 }
 
-sweep_orphans() { # $1=ns $2=证据根（EV_ROOT）→ 一次性清扫「终态且无认领行」孤儿域（design D6，幂等：单次判定不等待）
-    # 判定面 = latest/<layer>/<unit>/.handle 认领锚集合（逐行句柄集合锚）：域目录名不在集合且
+sweep_orphans() { # $1=ns $2=latest 基座（${EV_ROOT}/${EV_LATEST}）→ 一次性清扫「终态且无认领行」孤儿域（design D6，幂等：单次判定不等待）
+    # 判定面 = <layer>/<unit>/.handle 认领锚集合（逐行句柄集合锚）：域目录名不在集合且
     # job_poll 判终态（0=Complete / 1=Failed）即清；进行态与 GET 失败（rc=3）保守保留——
     # 清扫是垃圾回收辅助，不构成失败出口（线索缺失不改变行为，§3.3 同源纪律）。
     local ns="$1" ev="$2" dom rc_sweep claim_set
     local dom_root="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
     [ -d "${dom_root}" ] || return 0
-    claim_set="$(cat "${ev}"/latest/*/*/.handle 2>/dev/null || :)"
+    claim_set="$(cat "${ev}"/*/*/.handle 2>/dev/null || :)"
     for dom in "${dom_root}"/*; do
         [ -d "${dom}" ] || continue
         dom="${dom##*/}"
@@ -750,10 +754,10 @@ verb_test() {
     # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
     # 未命中（缺迭代目录）-> 回落根 test-reports/<feat_dir>/ 并报缺（证据不丢）；
     # 同名目录页脚与当前分支不符 -> die（fail-closed，不静默复用）。
-    local EV_ROOT
-    if ! EV_ROOT="$(evidence_root "${BRANCH}")"; then
-        die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"
-    fi
+    local EV_ROOT EV_LATEST
+    EV_ROOT="$(evidence_root "${BRANCH}")" || { die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"; }
+    EV_LATEST="$(printf '%s\n' "${EV_ROOT}" | sed -n 2p)"
+    EV_ROOT="$(printf '%s\n' "${EV_ROOT}" | sed -n 1p)"
     if [ "${collect}" = "1" ]; then
         # collect 收证形态（design D6 五步：校验 → 终态确认 → 收证 → 移除认领行 → 清域）：
         # layer/unit 从句柄解析（句柄自带身份，--layer 不参与）；终态确认含 Failed（失败现场
@@ -776,7 +780,7 @@ verb_test() {
         printf '%s' "${col_fp8}" | grep -qE '^[0-9a-f]{8}$' || die "test --collect：句柄 ${job} 格式非法（fp8 段须 8 位 hex 指纹）"
         ns_col="$(ns_derive "${BRANCH}")"
         dom_rc="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns_col}/${job}"
-        latest_rc="${EV_ROOT}/latest/${col_layer}/${col_unit}"
+        latest_rc="${EV_ROOT}/${EV_LATEST}/${col_layer}/${col_unit}"
         handle_file="${latest_rc}/.handle"
         rc_poll=0; job_poll "${job}" "${ns_col}" || rc_poll=$?
         case "${rc_poll}" in
@@ -825,7 +829,7 @@ verb_test() {
                 # 进度（§3.1），句柄是唯一机器读面（wait/collect 的句柄入参）。
                 local ns_async fp8 handle
                 ns_async="$(ns_derive "${BRANCH}")"
-                sweep_orphans "${ns_async}" "${EV_ROOT}"
+                sweep_orphans "${ns_async}" "${EV_ROOT}/${EV_LATEST}"
                 fp8="$(fingerprint | cut -c1-8)"
                 while read -r spec_app spec_carrier; do
                     [ -n "${spec_app}" ] || continue
@@ -836,8 +840,8 @@ verb_test() {
                     handle="andops-${layer}-${spec_app}-${fp8}"
                     job_submit "${handle}" "${layer}" "$(compose_machine_env)" \
                         "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
-                    mkdir -p "${EV_ROOT}/latest/${layer}/${spec_app}"
-                    printf '%s\n' "${handle}" >>"${EV_ROOT}/latest/${layer}/${spec_app}/.handle"
+                    mkdir -p "${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
+                    printf '%s\n' "${handle}" >>"${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}/.handle"
                     log "test --async：已提交 ${layer}/${spec_app}，句柄=${handle}（等待用 wait --job ${handle}，收证用 test --collect --job ${handle}）"
                     printf '%s\n' "${handle}"   # 句柄 stdout（--async 机器读面；job_submit 自身 stdout 丢弃，句柄出口收敛于此）
                 done <<< "${spec_manifest}"
@@ -903,7 +907,7 @@ SREOF
                 fi
                 evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}" "${spec_app}" "${spec_carrier}"
                 rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
-                log "test ${layer}/${spec_app}：status=${status}，证据已落 ${EV_ROOT}/latest/${layer}/${spec_app}"
+                log "test ${layer}/${spec_app}：status=${status}，证据已落 ${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
                 if [ "${status}" = "fail" ]; then any_fail=1; fi
             done <<< "${spec_manifest}"
             [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一应用 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
@@ -957,7 +961,7 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
                 evidence_emit_check "${c_name}" "${c_unit}" "${c_cmd}" "${JOB_OUT}" "${check_root}/checks/${c_name}"
                 rc_seen="$(sed -n 's/^check rc=//p' "${JOB_OUT}/checks/${c_name}.rc" 2>/dev/null | head -1)"
                 if [ -z "${rc_seen}" ]; then rc=1; fi
-                log "test static/${c_name}：rc=${rc_seen:-缺失}（unit=${c_unit}），证据已落 latest/checks/${c_name}.json"
+                log "test static/${c_name}：rc=${rc_seen:-缺失}（unit=${c_unit}），证据已落 ${EV_LATEST}/checks/${c_name}.json"
                 rm -rf "${JOB_OUT}"
             done <<< "${manifest}"
             ;;

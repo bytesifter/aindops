@@ -107,7 +107,7 @@
 ```
 层 1  对外层        articles/                   宣传文章
 层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
-层 3  迭代层        dev-notes/                  feature/<YYYY.MM.DD>-<迭代>/（README + 三件套 + test-reports）/ analysis / governance / host / test-reports（非迭代执行单元）/ archive（史前存档）
+层 3  迭代层        dev-notes/                  feature/<YYYY.MM.DD>-<迭代>/（README + 三件套 + test-reports）/ analysis / governance / host / test-reports（回落收容）
 层 4  落地层        openspec/                   proposal / design / tasks（本仓不设 specs，见 ./AGENTS.md §六.9）
 ```
 
@@ -125,18 +125,19 @@
     └── changes/           按需拆篇视图（复杂需求 / 方案单一主题一篇）
     ```
     存量边界：月粒度批次目录（前缀缺日段）零采纳——解析不再命中，无迁移规则；存量目录不动，新迭代一律按日粒度建。
-  - **顶层动作分类学**：`dev-notes/` 顶层只允许**动作类**目录——`feature/`（迭代）、`analysis/`（分析）、`governance/`（治理）、`host/`（主机治理）、`test-reports/`（非迭代执行单元测试）、`archive/`（史前存档，封闭不扩展）——与静态说明页 `README.md`；**每类动作一个目录，每次动作一个子目录**，动作实例 [禁止] 平铺顶层。各类唯一生产者总账见 `dev-notes/README.md`（静态说明页，不维护实时索引）。
+    **历史迭代目录**（考古收敛产物，2026-11-08）：与活迭代同构但三件套不造——`README.md` 为**身份锚**（声明「考古还原，非当期产物」+ 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记），历史文档落 `legacy/<树名>/<change名>/`（保留当时形态），证据落 `test-reports/`；空迭代（无 dev-notes 产物的历史 merge）不回填。
+  - **顶层动作分类学**：`dev-notes/` 顶层只允许**动作类**目录——`feature/`（迭代）、`analysis/`（分析）、`governance/`（治理）、`host/`（主机治理）、`test-reports/`（回落收容）——与静态说明页 `README.md`；**每类动作一个目录，每次动作一个子目录**，动作实例 [禁止] 平铺顶层。各类唯一生产者总账见 `dev-notes/README.md`（静态说明页，不维护实时索引）。
   - **迭代身份权威**：迭代 `README.md` 页脚 [必须] 含 `**分支**：<全 ref>` + `**批次**：<YYYY.MM.DD>`；声明纯文档豁免的迭代另加一行 `**形态**：纯文档`（判据见「纯文档迭代豁免」）。`feat_dir` 有损（`feature/a/b` 与 `feature/a-b` 撞同一个派生名），必须存全 ref 才分得清。目录名只是投影——解析次序为「目录名后缀快路径 -> 页脚确认」，失败即报缺（入口回落旧路径并报缺，证据不丢；门禁阻断）。
   - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。
   - **下游承接项**（[必须]）：三件套记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - **产出义务**（[必须]）：进入实施的迭代 [必须] 随迭代建立上述目录与三件套；义务随迭代建立、向前生效，存量不追溯
-  - **非迭代产物**（每类一个目录，每次动作一个子目录，实例 [禁止] 平铺）：`dev-notes/governance/<YYYYmmdd-HHMMSS>/`（环境治理 / 集成收口 / 受控废弃报告，报告文件 `report.md`；三类混居，靠报告头部标识区分）、`dev-notes/analysis/<YYYYMMDD>-<主题>/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点，报告文件 `report.md`）、`dev-notes/host/<hostname>/`（主机治理运行证据，按主机一目录）与根 `dev-notes/test-reports/<执行单元>/`（非迭代执行单元——`master`、入口契约测试分支——的测试证据）
+  - **非迭代产物**（每类一个目录，每次动作一个子目录，实例 [禁止] 平铺）：`dev-notes/governance/<YYYYmmdd-HHMMSS>/`（环境治理 / 集成收口 / 受控废弃报告，报告文件 `report.md`；三类混居，靠报告头部标识区分；master 集成验证证据落其 `evidence/` 子目录，见 `./norms/AGENTS-test.md` §3.2）、`dev-notes/analysis/<YYYYMMDD>-<主题>/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点，报告文件 `report.md`）、`dev-notes/host/<hostname>/`（主机治理运行证据，按主机一目录）与根 `dev-notes/test-reports/<收容批次>/`（**回落收容**——契约沙箱、违规直跑、散装手动验证等非迭代执行单元的测试证据；批次只能人建，[禁止] 借收容落迭代证据）
   - **迭代三件套齐备与对齐**（判据唯一权威）：每个进入实施的迭代，其三件套在准出与准入时刻 [必须] 齐备且上下对齐；产出时机不限定（何时写由人自主，门禁只认时刻快照）。**例外**：纯文档迭代（下方豁免条款命中且复核通过）判 `exempt`，三件套与测试计划义务整体豁免，G3 判 `not_applicable`：
     - **齐备（机械判据，供确定性校验）**：三文件存在；各文件二级标题集合 ⊇ 模板骨架的二级标题集合；每个骨架小节去掉 `<占位>` 行后非空；互引可检——requirements [必须] 带 `R-<n>` 序号标识，test-plan [必须] 以该标识引用其覆盖的需求项。判据读**执行引擎旁**的模板（模板变更须先入 master，判据不随被判 worktree 变化）
     - **对齐（语义判据，AI 判定 + 留痕）**：R 项 -> 技术决策 -> needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
     - **不齐备即不通过**（fail-closed）：机械判据任一不满足即门禁不通过，无过渡期；补齐后重判——判据是存在性的，补一篇薄文档成本低，被拦即是提醒
   - **纯文档迭代豁免**（声明制 + 机械复核，未声明从严）：仅触及 `docs/`、`articles/`、`dev-notes/` 三类路径（无代码改动）的迭代，可在迭代 `README.md` 页脚声明 `**形态**：纯文档` 豁免三件套与测试计划。判定链：**未声明** -> 从严，三件套照旧（与 test-stances「未表态 = 未豁免」同构）；**已声明** -> 门禁机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/` 路径前缀），声明与实际不符即阻断并列出违例路径；复核通过 -> `docs_triad` 判 `exempt`、G3 判 `not_applicable`（一等结局，非 missing），准出/准入 AI 层留痕声明与复核结果。[禁止] 把「norms/」「skills/」等行为载体视作纯文档——它们是产品本体，改它们照常走全三件套。
-  - **存量归档**：前三件套时代旧树（`proposals|requirements|test-plans/<change>/`）已归档至 `dev-notes/archive/`（2026-11-08，保持兄弟结构，`git mv` 留史）；树间互引路径为时间点快照，不回改。`archive/` 封闭：[禁止] 作为任何新产物的落点，[禁止] 纳入门禁判据域。
+  - **存量地层考古收敛**（2026-11-08）：前三件套时代旧树（`proposals|requirements|test-plans/<change>/`）与散置证据已按 master 第一父链 merge 还原为 `dev-notes/feature/` 迭代目录（三树文档落 `legacy/<树名>/<change名>/`、证据落迭代 `test-reports/`、README 身份锚声明还原方法）；原 `dev-notes/archive/`（史前封闭存档）拆除，根 `test-reports/master/`（master 集成验证证据）归位 `dev-notes/governance/<ts>/evidence/`。树间互引路径为时间点快照，不回改。**无主文档处置**：优先考古归位，真无主（对不上任何 change 与迭代）开 change 定去处——不开常设收容目录（总账见 `dev-notes/README.md`）。
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/AGENTS-openspec.md`
 
@@ -217,6 +218,6 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
 **最后更新**：2026-11-08
-**版本**：3.5
+**版本**：3.6
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

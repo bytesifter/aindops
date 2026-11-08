@@ -680,8 +680,9 @@ def _evidence_roots(dirpath, iteration=None):
 
     prefix 为空 = 迭代内布局（`dev-notes/feature/<迭代>/test-reports/latest/...`，
     证据直接挂在迭代目录的 `test-reports/` 下）；prefix 为 `*` = 根布局
-    （`test-reports/<执行单元>/latest/...`，非迭代执行单元如 `master`、入口契约
-    测试分支）。AGENTS-test.md §3.2。
+    （`test-reports/<收容批次>/latest/...`，回落收容——契约沙箱 / 违规直跑 /
+    散装手动验证等非迭代执行单元；master 集成验证证据随 admit 档案袋落
+    `dev-notes/governance/<ts>/evidence/`，不进门禁扫描面）。AGENTS-test.md §3.2。
     """
     dirpath = Path(dirpath)
     roots = []
@@ -735,7 +736,7 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
             reasons.append(
                 f"checks/{name}：已声明静态检查但无证据（视同未执行）——[必须] 在绑定的载体上"
                 f"执行并落 dev-notes/feature/<迭代>/test-reports/latest/checks/{name}.json"
-                f"（或根 dev-notes/test-reports/<执行单元>/latest/checks/{name}.json）"
+                f"（或根 dev-notes/test-reports/<收容批次>/latest/checks/{name}.json）"
             )
             continue
         hit = None
@@ -774,8 +775,8 @@ def _feature_label(path: Path):
     """证据文件的组织标签（`evidence_source` 的可追溯性；不参与判定）。
 
     双方向：`test-reports` 后一段是 `latest` -> 取前一段（迭代目录名
-    `dev-notes/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；否则取后一段
-    （根布局 `dev-notes/test-reports/<执行单元>/latest/...`）。
+    `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；否则取后一段
+    （根布局 `dev-notes/test-reports/<收容批次>/latest/...`）。
     """
     parts = Path(path).parts
     for i in range(len(parts) - 1, -1, -1):
