@@ -49,9 +49,9 @@
 
 ## 7. Round 2 收口
 
-- [ ] 7.1 T1 收口提交（三合并 + 三归档 + 存量改名 + 声明修正 + 报告）+ T2 报告填实 + 推送 master；验证：远端含 T1/T2、报告落 `dev-notes/governance/`
-- [ ] 7.2 master 集成验证（正常档）：目标机供给至 T2 后部署并跑完整分层验证；验证：按 master 层要求全绿、指纹入报告
-- [ ] 7.3 终态核对：`openspec list` 为空（无在途 change）、`dev-notes/` 迭代目录全部为日粒度命名且页脚锚可解析、4 个被拦分支全部并入；验证：核对清单逐项通过并写入收口报告
+- [x] 7.1 T1 收口提交（三合并 + 三归档 + 存量改名 + 声明修正 + 报告）+ T2 报告填实 + 推送 master；验证：远端含 T1/T2、报告落 `dev-notes/governance/`（T1 结构 6582b3f + 报告骨架 8b34f5d 已推送；存量改名 310189a / 声明修正 3298d20 随批；T2 见下）
+- [x] 7.2 master 集成验证（正常档）：目标机供给至 T2 后部署并跑完整分层验证；验证：按 master 层要求全绿、指纹入报告（正常档五步全选：G0 pass → unit 先于构建（andops 307/307、cli 98+2skip）→ build 幂等（零镜像清单）→ up 幂等（ns andops-master）→ systest 28/28 → e2e 全动词演练 pass；指纹 7aefc126 四面一致绑 8b34f5d 树；runs 三目录回传；详见报告 §master 集成验证结果 Round 2）
+- [x] 7.3 终态核对：`openspec list` 为空（无在途 change）、`dev-notes/` 迭代目录全部为日粒度命名且页脚锚可解析、4 个被拦分支全部并入；验证：核对清单逐项通过并写入收口报告（三判据全过，见报告 §终态核对：在途仅本 change、6 迭代目录日粒度 + 页脚双锚 final_check PASS、四 tip 均 master 祖先）
 
 ## Workflow follow-up
 

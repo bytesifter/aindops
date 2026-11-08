@@ -1,9 +1,9 @@
 # unit 层测试报告 —— andops
 
 - status: **pass**
-- code_fingerprint: `023e3f68d5ba1c080105f1f05732475fd2e25ada596a3482ba74938c35fc27dd`
+- code_fingerprint: `7aefc12641564d9532dddbce864ab9af9fd9821462ef3fdefe40b527ae26e01d`
 - carrier: shared-runner
-- 时间: 2026-11-08T13:32:56+08:00
+- 时间: 2026-11-08T14:46:19+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|

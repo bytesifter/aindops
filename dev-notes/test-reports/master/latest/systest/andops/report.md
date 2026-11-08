@@ -1,11 +1,11 @@
 # systest 层测试报告 —— andops
 
 - status: **pass**
-- code_fingerprint: `a947b1d17fbe0d939f7658cd1de07221755f7ec85427511334b4458c97e9992b`
+- code_fingerprint: `7aefc12641564d9532dddbce864ab9af9fd9821462ef3fdefe40b527ae26e01d`
 - carrier: shared-runner
-- 时间: 2026-11-08T01:14:08+08:00
+- 时间: 2026-11-08T14:47:07+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|
-| 26 | 26 | 0 | 0 | 0 |
+| 28 | 28 | 0 | 0 | 0 |
 - 计数单位：测试套件（systest，源自 suites.rc）
