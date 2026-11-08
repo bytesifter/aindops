@@ -1,6 +1,6 @@
 # 迭代技术方案：align-machine-dashboard-catalog（决策摘要）
 
-迭代 `align-machine-dashboard-catalog` 的技术方案总览。完整推演见落地层 `openspec/changes/align-machine-dashboard-catalog/design.md`（D1–D7），本文件为迭代层权威摘要；两层冲突时以迭代层为准。需求清单见 `../../requirements/align-machine-dashboard-catalog/README.md`。
+迭代 `align-machine-dashboard-catalog` 的技术方案总览。完整推演见落地层 `openspec/changes/align-machine-dashboard-catalog/design.md`（D1–D7），本文件为迭代层权威摘要；两层冲突时以迭代层为准。需求清单见 `requirements.md`。
 
 ## 决策摘要
 
@@ -14,12 +14,22 @@
 | D6 自产看板只改标题 | `andops-observability` 改「算力占用（整机 / 容器 / 执行器）」（原标题漏掉整机 CPU）；`andops-buildkit` 收敛为「构建级指标」（「buildkitd 原生」移入 description）；面板查询与命名 [禁止] 在本迭代改（会改变红绿语义，属数据面变更） | R-4 |
 | D7 一致性由测试守住 | 新增 `tests/dashboard-catalog.test.sh`：5 行且 uid 唯一、uid 全部 `andops-` 前缀、标题全部 `AndOps · ` 前缀、上游每行 id 在 revision 键中有值、两脚本与 lib 不出现 `revisions/latest`、provider folder 为 `AndOps`、迁移段与 jq 依赖存在、真实形状样本改写后面板表达式不变。理由：A 类问题的本质是同一语义多事实来源，测试是唯一能阻止再次分裂的机制 | R-1 / R-2 / R-3 / R-4 / R-5 |
 
-## 实施约束
+## 背景与约束
 
 - 供给脚本必须幂等、`configure` 段零下载；值来源唯一（`agents-defaults.yaml`），[禁止] 脚本内写死可迭代版本默认值（`AGENTS.md` §六.5）。
 - 规范主题单一权威：命名七要素只落 `machine-standards.md` §4.12，§4.13 改指针，[禁止] 两处强度不一的重复表述（§六.7）。
 - 面板查询 `panels[].targets[].expr` 零改动；看板成员资格不在本迭代决定（`16367` 去留归 `rebuild-machine-monitoring-data`）。
 - 改动命中 `skills/` → `local_copy_sync.py` 镜像同步后再提交；`check_skill_copy_sync.py` 须 0 处不一致。
+
+## 关键取舍
+
+- **命名面单一定义**（D1）：**替代**「保留上游 uid 只改标题」被否——uid 仍三套制式；**替代**「按机器分 folder」被否——每台机器各自一个 Grafana 实例，分层无意义。
+- **上游 revision 固定为机器域默认值**（D2）：**替代**「继续 `latest`」被否——正是漂移源；**替代**「revision 写进清单表」被否——会让可迭代默认值出现第二处来源。
+- **清单表随 payload 分发**（D3）：**替代**「两脚本各写一份」被否——靠人同步必然漂移；**替代**「独立清单文件单独传输」被否——收益与前置 lib 相同而需扩展 payload 机制。
+- **迁移「清空 → 等一个周期 → 重写」**（D4）：**替代**「Grafana HTTP API 删除旧 uid」被否——实测 admin 凭据 401；**替代**「保留旧文件名只改内容」被否——uid 变更后旧记录照样残留；代价：每次供给约 12 秒看板不可见窗口，日志明示。
+- **上游 JSON 用 `jq` 改写**（D5）：**替代** `sed` 被否——面板 JSON 同名键可能重复，字符串级替换易误伤；**替代** Python 被否——目标机无保证。
+- **自产看板只改标题**（D6）：面板查询与命名 [禁止] 在本迭代改——会改变红绿语义，属数据面变更。
+- **一致性由测试守住**（D7）：A 类问题的本质是同一语义多事实来源，测试是唯一能阻止再次分裂的机制。
 
 ## 迁移计划
 
@@ -44,3 +54,8 @@
 
 **最后更新**：2026-11-08
 **版本**：1.0
+
+## 下游承接项
+
+- 使用 `and-machine-manage`（经 `and update` 分发）的项目受 BREAKING（全部看板 uid 与标题变更、folder 由 General 变为 `AndOps`），明细见 requirements.md §下游承接项；归使用方项目自建 change 处置其存量看板，本迭代只负责供给面与迁移语义。
+- 后续数据面变更（`rebuild-machine-monitoring-data`）不在本迭代承接项内，另立 change。

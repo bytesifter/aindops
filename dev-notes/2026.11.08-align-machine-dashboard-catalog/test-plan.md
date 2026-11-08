@@ -15,6 +15,8 @@
 
 清单表与脚本行为由 `skills/and-machine-manage/tests/dashboard-catalog.test.sh` 覆盖；真机一致性由 101 / 115 的 `ensure-monitor` 重跑覆盖；分层证据经标准入口在目标机产出。
 
+## 分层表态
+
 ```test-stances
 layer_stances:
   - layer: unit
@@ -27,7 +29,7 @@ layer_stances:
 
 ## 需求覆盖（R 项 → 层）
 
-需求清单见 `../../requirements/align-machine-dashboard-catalog/README.md`；技术决策见 `../../proposals/align-machine-dashboard-catalog/README.md`（D1–D7）。
+需求清单见 `requirements.md`；技术决策见 `design.md`（D1–D7）。
 
 | 需求 | 覆盖层 | 覆盖点 |
 |------|--------|--------|
@@ -40,7 +42,7 @@ layer_stances:
 | R-7 双机一致性 | systest / e2e | 101 / 115 的 `ensure-monitor` 重跑：uid / 标题 / folder / tags 一致（仅 `machine:<HOST>` 不同）、上游 description revision 46 / 12 / 1、缓存仅 `-r46` / `-r12` / `-r1`；`check` 的监控四项与三端口 PASS |
 | R-8 三方案与证据纪律 | 全程 | 三方案先于取证提交；`local_copy_sync.py` 同步、副本 0 处不一致；证据指纹与提交后的树一致 |
 
-## 分层映射与通过标准
+## 通过标准
 
 | 层 × 被测单位 | stance | 通过标准 |
 |---------------|--------|---------|
