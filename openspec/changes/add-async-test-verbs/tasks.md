@@ -9,7 +9,7 @@
 ## 1. 底座拆分：`job_run` 拆三段（TDD 配对，design D8）
 
 - [x] 1.1 编写测试：`deploy/tests/entry-contract.test.sh` 新增底座场景组（假 kubectl 桩 + 调用序列记录，桩数据形态出处注释照旧）：a `job_submit` 提交即返（断言返回句柄且桩调用序列无等待段调用）、b `job_poll` conditions 四态判定（Complete→0 / Failed→1 含 reason / 空 conditions→进行态 / 无 conditions 键→进行态）；验证：桩模式离线可跑，场景在拆分前按预期红（红因：现行 `job_run` 提交与等待一体，无可独立调用的 submit/poll 函数），红名单留痕入测试计划
-- [ ] 1.2 实现代码：`deploy/deploy.sh` `job_run` 拆出 `job_submit`（装配+提交，返回句柄）与 `job_poll`（单次 conditions 判定），同步 `job_run` 改为两者组合、行为与谓词 change 后等价（先准入者为准）；验证：组 1 场景 a/b 全绿，既有等待谓词场景组回归不红（同步行为等价）
+- [x] 1.2 实现代码：`deploy/deploy.sh` `job_run` 拆出 `job_submit`（装配+提交，返回句柄）与 `job_poll`（单次 conditions 判定），同步 `job_run` 改为两者组合、行为与谓词 change 后等价（先准入者为准）；验证：组 1 场景 a/b 全绿，既有等待谓词场景组回归不红（同步行为等价）
 
 ## 2. 异步提交：`test --async`（TDD 配对，design D1/D6）
 

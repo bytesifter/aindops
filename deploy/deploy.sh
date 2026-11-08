@@ -575,44 +575,20 @@ job_script_for() { # $1=层 $2=app → 容器脚本
 # 仅测试注入（契约测试 (7-c) 以短预算验证超时兜底出口），不入 deploy/README.md 契约面。
 JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
 
-job_wait_terminal() { # $1=job名 $2=ns → 0=Complete；1=Failed（提前失败）或预算到点（超时兜底）
-    # 等待谓词（norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：判定权威 = 被等 Job 的真实
-    # 终态条件（status.conditions），Complete ∨ Failed 任一出现即终止等待。kubectl wait 多条件
-    # --for 为 AND 语义（kubernetes#136855，2026-03 合入），「complete ∨ failed」无原生 OR 表达，
-    # bash 轮询为上游认可解法（kubectl#1629）。GET 失败或 conditions 未填充（Job 刚 apply 的
-    # 真实边界）一律继续等待，线索缺失不改变判定与超时兜底（§3.3）；Suspended 等非终态同此。
-    # 失败提前返回时指明失败对象（Job 名）与首要原因（condition reason，缺失输出 unknown）；
-    # 超时兜底仅最后出口，不再充当失败主出口。
-    local job="$1" ns="$2" deadline conds line reason="" interval=3
-    deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
-    while [ "$(date +%s)" -lt "${deadline}" ]; do
-        conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || conds=""
-        while IFS= read -r line; do
-            [ -n "${line}" ] || continue
-            case "${line}" in
-                Complete=*) return 0 ;;
-                Failed=*)
-                    reason="${line#Failed=}"
-                    log "Job ${job} Failed (reason=${reason:-unknown})"
-                    return 1 ;;
-            esac
-        done <<< "${conds}"
-        sleep "${interval}"
-    done
-    log "Job ${job} 等待超时（预算 ${JOB_WAIT_BUDGET}s 内未达任一终态，超时兜底出口）"
-    return 1
-}
-
-job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 完成后经全局 JOB_OUT 暴露一次性域路径
-    local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns ssh_dir
+job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 [$6=一次性域路径覆盖] —— 装配 + apply 投递即返（无等待段），stdout 输出句柄（=Job 名），经全局 JOB_OUT 暴露一次性域路径
+    # 底座拆分（design D8）：提交段独立可调用，异步动词族（test --async / wait / collect）与同步形态共用同一底座。
+    # 一次性域缺省嵌套 ns `tmp/andops/<ns>/<job>`（D6：消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
+    # 形态 `tmp/andops/<job>`（D6「同步路径不动」——hostPath 与清理语义保持现状）。
+    # 提交即返约束（D1）：[禁止] 同名替换——无 delete 前置；ns 内重名由 apiserver 显式报错（失败提交可见，不静默）。
+    local job="$1" layer="$2" envs="$3" image="$4" script="$5" out_path="${6:-}" ns ssh_dir
     ns="$(ns_derive "${BRANCH}")"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
-    JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}"
+    JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}/${job}"
+    [ -n "${out_path}" ] && JOB_OUT="${out_path}"
     ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
     local script_indent
     script_indent="$(printf '%s\n' "${script}" | sed 's/^/          /')"   # YAML 字面量块内容统一缩进 10 空格
-    kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
-    kubectl apply -n "${ns}" -f - >/dev/null <<EOF
+    kubectl apply -n "${ns}" -f - >/dev/null <<EOF || die "Job 提交失败：${job}（AlreadyExists 等——ns 内重名 [禁止] 同名替换，先收证或换句柄重提）"
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -645,12 +621,50 @@ $(printf '%s' "${envs}" | sed 's/^/        /')
       - name: ssh
         hostPath: {path: ${ssh_dir}, type: Directory}
 EOF
+    printf '%s\n' "${job}"
+}
+
+job_poll() { # $1=job名 $2=ns → 单次 conditions 判定（判定权威 = 被等 Job 的真实终态，§3.3）：0=Complete；1=Failed（stderr 含 Job 名与首要 reason）；3=进行态（空 conditions / GET 失败——range 空数组与无 conditions 键在 jsonpath 面同为空输出，一档覆盖两态；线索缺失不构成失败，交调用方继续轮询）
+    local job="$1" ns="$2" conds line reason=""
+    conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || conds=""
+    while IFS= read -r line; do
+        [ -n "${line}" ] || continue
+        case "${line}" in
+            Complete=*) return 0 ;;
+            Failed=*)
+                reason="${line#Failed=}"
+                log "Job ${job} Failed (reason=${reason:-unknown})"
+                return 1 ;;
+        esac
+    done <<< "${conds}"
+    return 3
+}
+
+job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 同步形态 = job_submit + 轮询 job_poll 组合（底座复用，design D8；外部行为与谓词化等待等价——先准入者为准）
+    # 同步路径保留段（行为等价约束）：delete 同名重跑防御（D1 禁令仅约束异步路径）+ 一次性域现行
+    # 形态 `tmp/andops/<job>`（D6「同步路径不动」，经 job_submit 第 6 参覆盖）+ 超时兜底出口与失败
+    # 诊断 logs 转储。轮询判定权威与四态语义归 job_poll（§3.3）。
+    local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns rc_poll
+    ns="$(ns_derive "${BRANCH}")"
+    kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
+    job_submit "${job}" "${layer}" "${envs}" "${image}" "${script}" \
+        "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}" || return 1
     log "等待 Job ${job} 终态（轮询 conditions，任一终态即返回）…"
-    if job_wait_terminal "${job}" "${ns}"; then
-        return 0
-    fi
-    kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
-    return 1
+    local deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
+    while :; do
+        rc_poll=0; job_poll "${job}" "${ns}" || rc_poll=$?
+        case "${rc_poll}" in
+            0) return 0 ;;
+            1) kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true; return 1 ;;
+            *)  # rc=3 进行态（含 GET 失败：线索缺失不改变判定与超时兜底，§3.3）
+                if [ "$(date +%s)" -ge "${deadline}" ]; then
+                    log "Job ${job} 等待超时（预算 ${JOB_WAIT_BUDGET}s 内未达任一终态，超时兜底出口）"
+                    kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
+                    return 1
+                fi
+                sleep 3 ;;
+        esac
+    done
 }
 
 verb_test() {
@@ -1001,6 +1015,12 @@ print(json.dumps(out, ensure_ascii=False))
 }
 
 # ---------- 参数解析 ----------
+# LIB 早退模式（AM_LIB_ONLY=1）：契约测试 (8) 组以 `AM_LIB_ONLY=1 source` 直测底座函数
+# （job_submit / job_poll 等，测试规格——design D8/D9）：函数与全局默认值已加载即返回，
+# 不触发参数解析与 VERB 分发。source 语境 return；直执行语境（不应出现）exit 0 兜底。
+if [ "${AM_LIB_ONLY:-0}" = "1" ]; then
+    return 0 2>/dev/null || exit 0
+fi
 AM_JSON=0
 VERB="${1:-}"; [ -n "${VERB}" ] || { usage; exit 2; }
 shift

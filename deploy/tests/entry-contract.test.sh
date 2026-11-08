@@ -362,14 +362,15 @@ reset_lib() {
     export RC_JOB_COND_MODE RC_JOB_REASON RC_APPLY_FAIL RC_APPLY_BODY RC_APPLY_DUP
 }
 run_lib() { # $1=bash 片段（LIB source 后执行）；stdout → $OUT、stderr → ERR8；rc = 片段末命令
+    # bash -c 的首个尾随参数是 $0（占位）、其后才是 $1/$2——source 取 $1=入口、eval 取 $2=片段。
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
         bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || { echo LIB_SOURCE_FAIL >&2; exit 99; }; eval "$2"' \
-        "${ENTRY}" "$1" >"${OUT}" 2>"${ERR8}"
+        bash "${ENTRY}" "$1" >"${OUT}" 2>"${ERR8}"
 }
 
 # ---- (8-a) job_submit 提交即返：装配 + apply 投递即返句柄，无等待段、无同名替换 ----
 reset_lib
-run_lib 'H="$(job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi")" || { echo "SUBMIT_FAIL" >&2; exit 1; }; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
+run_lib '{ mkdir -p "${ANDOPS_HOME}" && job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi" >"${ANDOPS_HOME}/submit.out"; } || { echo "SUBMIT_FAIL" >&2; exit 1; }; H="$(sed -n "1p" "${ANDOPS_HOME}/submit.out")"; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
 t "(8-a) job_submit rc=0（提交即返）" "0" "$?"
 t "(8-a) stdout 输出句柄（=Job 名）" "andops-unit-cli-deadbeef" "$(sed -n 's/^HANDLE=//p' "${OUT}" | head -1)"
 t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/andops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
@@ -379,14 +380,14 @@ t "(8-a) 无同名替换（无 delete job 前置，design D1 禁令）" "1" "$(g
 
 # ---- (8-b) job_poll conditions 四态：Complete→0 / Failed→1 含 reason / 空输出→进行态 3 ----
 reset_lib; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null 2>&1; echo "POLL_RC=$?"'
+run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null; echo "POLL_RC=$?"'
 t "(8-b) Complete → rc=0" "POLL_RC=0" "$(grep '^POLL_RC=' "${OUT}" | head -1)"
 reset_lib; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"; export RC_JOB_COND_MODE RC_JOB_REASON
-run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null 2>&1; echo "POLL_RC=$?"'
+run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null; echo "POLL_RC=$?"'
 t "(8-b) Failed → rc=1" "POLL_RC=1" "$(grep '^POLL_RC=' "${OUT}" | head -1)"
 t "(8-b) Failed 输出含首要原因（reason=BackoffLimitExceeded）" "1" "$(grep -q 'reason=BackoffLimitExceeded' "${ERR8}" && echo 1 || echo 0)"
 reset_lib; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
-run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null 2>&1; echo "POLL_RC=$?"'
+run_lib 'job_poll andops-unit-cli-deadbeef "$(ns_derive "${BRANCH}")" >/dev/null; echo "POLL_RC=$?"'
 t "(8-b) 空 conditions → rc=3（进行态；range 空数组与无 conditions 键在 jsonpath 面同为空输出，一档覆盖两态）" "POLL_RC=3" "$(grep '^POLL_RC=' "${OUT}" | head -1)"
 t "(8-b) 进行态不输出 reason（无失败语义）" "1" "$(grep -q 'reason=' "${ERR8}" && echo 0 || echo 1)"
 t "(8-b) 判定走轮询 GET（调用序列含 get job）" "1" "$(grep -q '^get job ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
@@ -403,7 +404,7 @@ run_test_async() { # $@ = 附加 env 赋值；stdout → OUT、stderr → ASYNC_
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >"${OUT}" 2>"${ASYNC_ERR}"
 }
-fp8="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; printf "%s" "$(fingerprint)" | cut -c1-8' "${ENTRY}")"
+fp8="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; printf "%s" "$(fingerprint)" | cut -c1-8' bash "${ENTRY}")"
 
 # ---- (9-a) 句柄格式：andops-<layer>-<unit>-<fp8>，fp 与 fingerprint 实现一致 ----
 reset_lib
@@ -415,7 +416,7 @@ t "(9-a) 提交写认领行（latest/unit/cli/.handle 追加句柄行，清扫�
 
 # ---- (9-b) /out 一次性域嵌套：apply 体 hostPath = tmp/andops/<ns>/<job> ----
 reset_lib; RC_APPLY_BODY="${WORK}/apply.body"; export RC_APPLY_BODY
-ns_expect="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; ns_derive "$BRANCH"' "${ENTRY}")"
+ns_expect="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; ns_derive "$BRANCH"' bash "${ENTRY}")"
 run_test_async
 t "(9-b) apply 体 hostPath 嵌套 ns（tmp/andops/<ns>/<job>）" "1" "$(grep -qE 'path: .*tmp/andops/'"${ns_expect}"'/andops-unit-cli-' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(9-b) apply 体保持 backoffLimit: 0（失败不重试语义不变）" "1" "$(grep -q 'backoffLimit: 0' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
