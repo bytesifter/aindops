@@ -24,7 +24,7 @@
 ## 4. 收证与回收：`test --collect` + recycle GC（TDD 配对，design D6/D8）
 
 - [x] 4.1 编写测试：契约场景组新增 collect/GC 组：a collect 收证（桩终态 Job，断言证据落 `latest/`、认领行移除（`.handle` 集合锚预置后 collect 移除）、job 域已清）、b 句柄校验（非法格式 / 非 ns 归属拒绝）、c recycle 顺带 GC（断言删 ns 成功后 `tmp/andops/<ns>/` 消失、ns 删除失败时不动一次性域）、d 孤儿清扫认领面（认领行在则留、无则清、进行态必留）；验证：桩模式离线可跑，场景在实现前按预期红（红因：`--collect` 形态与 recycle GC 段不存在），红名单留痕入测试计划
-- [ ] 4.2 实现代码：`verb_test --collect --job <句柄>`（校验→终态确认→收证→移除认领行→清理）与 `recycle` 一次性域 GC（ns 确认删除后连带 `rm -rf`）；验证：组 4 场景 a–d 全绿
+- [x] 4.2 实现代码：`verb_test --collect --job <句柄>`（校验→终态确认→收证→移除认领行→清理）与 `recycle` 一次性域 GC（ns 确认删除后连带 `rm -rf`）；验证：组 4 场景 a–d 全绿
 
 ## 5. 规范立法与文档（design D7）
 

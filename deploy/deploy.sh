@@ -724,19 +724,26 @@ sweep_orphans() { # $1=ns $2=证据根（EV_ROOT）→ 一次性清扫「终态�
     done
 }
 
+gc_domain() { # $1=ns → 整 ns 一次性域连带 GC（design D6）：ns 确认删除后调用，域根随 ns 消失；
+    # 幂等（目录不存在即无事可做）；句柄是 Job 身份、域根由 ns 派生，ns 已删则全部域必然无主。
+    local ns="$1"
+    rm -rf "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
+}
+
 verb_test() {
-    local layer="" envname="" app="" async=0   # --app 为可选过滤（默认空 = 层内全部义务被测单位）；--async 异步提交形态（design D1）
+    local layer="" envname="" app="" async=0 collect=0 job=""   # --app 为可选过滤（默认空 = 层内全部义务被测单位）；--async 异步提交形态（design D1）；--collect 收证形态（design D6）
     while [ $# -gt 0 ]; do
         case "$1" in
             --layer) layer="$2"; shift 2 ;;
             --env) envname="$2"; shift 2 ;;
             --app) app="$2"; shift 2 ;;
             --async) async=1; shift ;;
+            --collect) collect=1; shift ;;
+            --job) job="$2"; shift 2 ;;
             --branch) BRANCH="$2"; shift 2 ;;
             *) die "test：未知参数 $1" ;;
         esac
     done
-    [ -n "${layer}" ] || die "test：缺 --layer"
     [ -n "${BRANCH}" ] || die "test：缺 --branch"
     [ "${async}" = "1" ] && [ "${layer}" = "e2e" ] && die "test：e2e 演练 [禁止] --async（整项目一份语义保持同步，见 proposal 非目标）"
     # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
@@ -746,6 +753,53 @@ verb_test() {
     if ! EV_ROOT="$(evidence_root "${BRANCH}")"; then
         die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"
     fi
+    if [ "${collect}" = "1" ]; then
+        # collect 收证形态（design D6 五步：校验 → 终态确认 → 收证 → 移除认领行 → 清域）：
+        # layer/unit 从句柄解析（句柄自带身份，--layer 不参与）；终态确认含 Failed（失败现场
+        # 证据价值最高）；防重收由「域已清」承担（收证即清域，二次 collect 域不存在显式报错）。
+        [ -n "${job}" ] || die "test --collect：缺 --job（句柄必填，来自 test --async 的 stdout）"
+        local col_layer col_tail col_unit col_fp8 ns_col dom_rc latest_rc handle_file rc_poll
+        case "${job}" in
+            andops-*) : ;;
+            *) die "test --collect：句柄 ${job} 格式非法（期望 andops-<layer>-<unit>-<fp8>，见 test --async 输出）" ;;
+        esac
+        col_layer="${job#andops-}"; col_layer="${col_layer%%-*}"
+        col_tail="${job#andops-*-}"
+        col_unit="${col_tail%-*}"
+        col_fp8="${col_tail##*-}"
+        case "${col_layer}" in
+            unit|systest) ;;
+            *) die "test --collect：句柄 ${job} 格式非法（layer 段须 unit|systest；期望 andops-<layer>-<unit>-<fp8>）" ;;
+        esac
+        [ -n "${col_unit}" ] || die "test --collect：句柄 ${job} 格式非法（缺 unit 段）"
+        printf '%s' "${col_fp8}" | grep -qE '^[0-9a-f]{8}$' || die "test --collect：句柄 ${job} 格式非法（fp8 段须 8 位 hex 指纹）"
+        ns_col="$(ns_derive "${BRANCH}")"
+        dom_rc="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns_col}/${job}"
+        latest_rc="${EV_ROOT}/latest/${col_layer}/${col_unit}"
+        handle_file="${latest_rc}/.handle"
+        rc_poll=0; job_poll "${job}" "${ns_col}" || rc_poll=$?
+        case "${rc_poll}" in
+            0|1) : ;;   # 终态（Complete / Failed 均可收证——判定权威 conditions，§3.3）
+            *)
+                if [ "${JOB_POLL_GET_OK:-1}" != "1" ]; then
+                    die "test --collect：句柄 ${job} 不在预期 ns ${ns_col}（kubectl 查无此 Job——核对 --branch 与提交分支一致）"
+                fi
+                die "test --collect：句柄 ${job} 未达终态（进行态——先用 wait --job ${job} 等待终态再收证）" ;;
+        esac
+        [ -d "${dom_rc}" ] || die "test --collect：一次性域 ${dom_rc} 不存在（Job 未产出或已被清扫/收证——防重收由域已清承担，D6）"
+        mkdir -p "${latest_rc}"
+        cp -R "${dom_rc}/." "${latest_rc}/"
+        log "收证：${dom_rc}/ -> ${latest_rc}/（${job}）"
+        if [ -f "${handle_file}" ]; then
+            grep -vxF -- "${job}" "${handle_file}" >"${handle_file}.tmp" || :
+            mv "${handle_file}.tmp" "${handle_file}"
+            log "认领行移除：${handle_file}（本句柄已收证，孤儿清扫判定面更新，D6）"
+        fi
+        rm -rf "${dom_rc}"
+        log "test --collect：完成（${col_layer}/${col_unit}，一次性域用后即清 §五）"
+        return 0
+    fi
+    [ -n "${layer}" ] || die "test：缺 --layer"
     local rc=0 junit out reason="" status
     local rrc="" tjs=0 bad=0 errs=0 skip=0
     local suites_total="" suites_bad=0 counts_json=""
@@ -1114,6 +1168,7 @@ SNAP_EOF
                 items+="failed|ns ${ns}|删除后复核仍存在"$'\n'; n_fail=$((n_fail+1))
             else
                 items+="reclaimed|ns ${ns}|删除并复核消失"$'\n'; n_ok=$((n_ok+1))
+                gc_domain "${ns}"   # 一次性域连带 GC（design D6）：仅在本 ns 确认删除后调用；删除失败不进此分支，域原地保留
             fi
         else
             items+="absent|ns ${ns}|幂等重入命中"$'\n'; n_absent=$((n_absent+1))
