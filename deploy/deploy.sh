@@ -259,8 +259,9 @@ feat_dir() { # $1=分支 → 证据目录名（纯组织标签，不参与判定
 }
 
 iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 空 + stderr 原因；同名目录页脚不符 -> 返回 1（fail-closed）
-    # 迭代目录 = dev-notes/<YYYY.MM>-<feat_dir>/（AGENTS-docs.md §1.8）。批次只能从既有目录名读取，
-    # [禁止] 入口用 date +%Y.%m 自行发明批次（会与受理月漂移）；身份权威 = 迭代 README.md 页脚
+    # 迭代目录 = dev-notes/<YYYY.MM.DD>-<feat_dir>/（AGENTS-docs.md §1.8；批次粒度 = 受理日，
+    # adjust-iteration-batch-granularity）。批次只能从既有目录名读取，
+    # [禁止] 入口用 date +%Y.%m.%d 自行发明批次（会与受理日漂移）；身份权威 = 迭代 README.md 页脚
     # **分支** 全 ref（目录名只是投影，feat_dir 有损）。解析失败：缺失 / 歧义 -> 回落根路径并报缺；
     # 同名目录页脚不符（含页脚缺失）-> 非零退出，[禁止] 静默复用（否则证据写进别人的迭代目录）。
     local b="${1:-}" feat d name footer match="" cand="" amb="" amb_name=""
@@ -273,7 +274,7 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
         [ -d "${d}" ] || continue
         name="$(basename "${d}")"
         case "${name}" in
-            20[0-9][0-9].[0-9][0-9]-*) : ;;
+            20[0-9][0-9].[0-9][0-9].[0-9][0-9]-*) : ;;
             *) continue ;;
         esac
         # 页脚取值：全角 / 半角冒号各写一条表达式（[禁止] 把多字节字符放进 sed 方括号字符类——
@@ -304,7 +305,7 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
             "${b}" "$(printf '%b' "${cand}")" >&2
         return 1
     fi
-    printf '缺迭代目录：未找到 dev-notes/<YYYY.MM>-%s/（证据回落根路径；入口不发明批次）\n' "${feat}" >&2
+    printf '缺迭代目录：未找到 dev-notes/<YYYY.MM.DD>-%s/（证据回落根路径；入口不发明批次）\n' "${feat}" >&2
     return 0
 }
 
