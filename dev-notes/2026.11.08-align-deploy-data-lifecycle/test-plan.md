@@ -2,14 +2,14 @@
 
 ## 总览与决策摘要
 
-本轮迭代 7 项任务全部为规范文档产物（`norms/AGENTS-deploy.md` §一 / §三 / §3.4 / §八 + 元数据、`norms/AGENTS-glossary.md` 索引两行、openspec 落地层工件），未改任何代码——引擎脚本、部署入口 `deploy/deploy.sh`、声明面 `deploy/project.yaml`、skill 行为零改动（方案见 `../../proposals/align-deploy-data-lifecycle/README.md`，需求见 `../../requirements/align-deploy-data-lifecycle/README.md`）。按 AGENTS-test §3.1「文档 / 规范型 change」条款，三层全显式豁免（表态段各带非空理由）；既有行为的集成回归锁由主干收口承载（admit master 集成验证三层全跑，[禁止] 因单分支轮次收窄），不在 feature 轮重复。
+本轮迭代 7 项任务全部为规范文档产物（`norms/AGENTS-deploy.md` §一 / §三 / §3.4 / §八 + 元数据、`norms/AGENTS-glossary.md` 索引两行、openspec 落地层工件），未改任何代码——引擎脚本、部署入口 `deploy/deploy.sh`、声明面 `deploy/project.yaml`、skill 行为零改动（方案见 `design.md`，需求见 `requirements.md`）。按 AGENTS-test §3.1「文档 / 规范型 change」条款，三层全显式豁免（表态段各带非空理由）；既有行为的集成回归锁由主干收口承载（admit master 集成验证三层全跑，[禁止] 因单分支轮次收窄），不在 feature 轮重复。
 
 覆盖映射（需求项 → 验证面）：
 
 - R-1、R-2、R-3、R-4：文档存在性 / 结构判据——已由落地层任务 1.1–1.4、2.1 逐项验证留痕（与 design.md D2/D3/D5/D6 对照通过）；admit AI 门禁层按机械判据复核（docs_triad + 语义对齐）。
 - R-5：静态机器判定面——check_norms 已在落地层任务 3.2 留痕（errors = 0、warnings = 0）；静态检查 shell-syntax 证据随本轮取证兑现（见通过标准）。
 
-## 机器读表态段
+## 分层表态
 
 ```test-stances
 layer_stances:
@@ -24,7 +24,7 @@ layer_stances:
     reason: "零工作负载项目，本轮改动不触及 deploy 入口与集群契约（仅规范文档），环境承载的用户场景无新增风险面；集成回归锁由 admit master 集成验证承载"
 ```
 
-## 通过标准（先于实现）
+## 通过标准
 
 - 静态检查（声明面强制，独立于表态）：`test --layer static` 执行 shell-syntax，rc = 0，证据 `code_fingerprint` 与本轮被测树一致；证据缺失或指纹不符即阻断（AGENTS-test §4.4）。
 - 文档与规范机器判定面：check_norms errors = 0（落地层任务 3.2 已留痕）。
