@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: dev-notes 落地动作分类学——顶层只允许动作类目录（feature/analysis/governance/host/test-reports/archive），每次动作一个子目录；迭代目录收进 feature/；纯文档迭代凭页脚形态声明豁免三件套与测试计划（G3 判 not_applicable）；存量迁移与规范、引擎、入口、skill 文本原子生效
+skip_specs: true

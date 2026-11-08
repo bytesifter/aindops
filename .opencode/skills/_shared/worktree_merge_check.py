@@ -2,8 +2,8 @@
 """worktree_merge_check —— 合并门禁检查（G3 测试完整性判定，单一权威，纯标准库）
 
 对「合并 feature→master」施加门禁判定：在 feature worktree 侧按分支解析迭代目录
-（`dev-notes/<YYYY.MM.DD>-<feat_dir>/`，身份权威 = 迭代 `README.md` 页脚 `**分支**`），
-读迭代 `test-plan.md` 声明的激活立场，并在「迭代内 `test-reports/` ∪ 根
+（`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`，身份权威 = 迭代 `README.md` 页脚
+`**分支**`），读迭代 `test-plan.md` 声明的激活立场，并在「迭代内 `test-reports/` ∪ 根
 `dev-notes/test-reports/`」的 `*/latest/**` 内按 `code_fingerprint` 定位测试证据，
 按「计划承诺 → 证据兑现」逐层判定（G3 测试完整性）。
 
@@ -38,7 +38,13 @@
     `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
     `incomplete > 0` -> `incomplete`；否则 `complete`。
   - 计划是唯一通道（无档位）：无计划 -> 阻断（未表态 = 未豁免）；
-    表态段畸形 -> fail-closed 全层阻断
+    表态段畸形 -> fail-closed 全层阻断；
+    纯文档豁免成立时整体例外 -> G3 判 `not_applicable`（一等结局，非 missing）
+  - 纯文档豁免（声明制 + 机械复核，AGENTS-docs.md §1.8「纯文档迭代豁免」）：
+    迭代 README 页脚声明 `**形态**：纯文档` 且本轮 diff（merge-base..HEAD ∪
+    未提交）⊆ 白名单（`docs/` `articles/` `dev-notes/`）-> 豁免三件套与测试计划；
+    未声明从严（三件套照旧）；声明与实际不符 / 取值未知 / git 不可复核 -> 阻断
+    （豁免撤销，fail-closed）
   - stance=needed 的层：该层每个负义务被测单位的证据 [必须] 齐备
     （缺一份即 fail，fail-closed 份数对账；证据多于义务清单放行），
     且全部证据 `status=pass`、carrier 与声明一致、代码指纹一致 -> 通过；
@@ -47,33 +53,39 @@
     无 carrier 声明的证据放行（存量兼容）
   - 三层全 not_needed（各带非空理由）-> 放行（原档位 1 的等价出口）
   - 迭代三件套结构（`docs_triad`，AGENTS-docs.md §1.8 机械判据）：
-    `dev-notes/<迭代>/` 内三固定文件 `requirements.md` / `design.md` /
+    `dev-notes/feature/<迭代>/` 内三固定文件 `requirements.md` / `design.md` /
     `test-plan.md` 存在、结构 ⊇ 执行引擎旁模板骨架（每节去 `<占位>` 后非空）、
     互引可检（requirements 带 `R-<n>` 标识、test-plan 以该标识引用需求项）；
     任一 missing / unfilled / structure / template-broken -> 门禁 fail
-    （fail-closed，无过渡期；reasons 直连补课路径）。语义对齐（R 项 →
-    技术决策 → needed 层链覆盖）不在此判，由门禁 AI 判定并留痕。
+    （fail-closed，无过渡期；reasons 直连补课路径）；纯文档豁免成立 -> 整体判
+    `exempt`。语义对齐（R 项 → 技术决策 → needed 层链覆盖）不在此判，由门禁
+    AI 判定并留痕。
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
 语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
 
 用法:
     python worktree_merge_check.py --dir <feature worktree> [--branch <全 ref>] [--change <name>]
+                                   [--review-base <合并目标分支，缺省 master>]
 
 输入:
     --dir <dir>        feature worktree 根目录（读迭代目录、test-reports）
     --branch <ref>     分支全 ref（缺省取 --dir 的当前 git 分支）；迭代目录由它解析
     --iteration <dir>  显式迭代目录名（`<YYYY.MM.DD>-<feat_dir>`）；调试 / 测试用，正常由 --branch 解析
     --change <name>    可选 change 名（只在给定时附带任务完整性报数；不参与证据寻址）
+    --review-base <ref>  纯文档豁免复核的合并目标分支（merge-base 侧，缺省 master）
 
 输出: JSON（stdout）——
     { allowed, reasons[], notes[], per_layer, per_check, task_completeness, docs_triad,
-      evidence_source, plan_source }
+      evidence_source, plan_source, pure_doc }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
     notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks），
     不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
     per_check 为静态检查的逐项判定（name -> pass / fail / not_executed / stale），
     未声明 `static_checks` 时为空对象。
+    pure_doc 为纯文档豁免留痕（供准出 / 准入报告转录）：
+    { declared, review, violations }——declared = 页脚 `**形态**` 声明值（未声明 null）；
+    review ∈ not_declared / passed / failed / unknown_value；violations = 越界路径清单。
 """
 
 import argparse
@@ -129,7 +141,10 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树。
 # 按**路径段**匹配：`test-reports` / `governance` 作为任一路径段出现即排除
 # （迭代内与根 test-reports 同规则，AGENTS-test.md §3.2）。
-FINGERPRINT_EXCLUDES = ("test-reports", "governance")
+# `archive` 覆盖 `dev-notes/archive/` 史前存档整体排除（AGENTS-docs.md §1.8：
+# 时间点快照，不是被测代码；互引路径不回改）；同名段 `openspec/changes/archive/`
+# （归档 change）同性质，一并退出指纹树。
+FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive")
 
 _UNSET = object()
 
@@ -159,7 +174,7 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
     lines = []
     for line in proc.stdout.splitlines():
         path = line.split("\t", 1)[1] if "\t" in line else ""
-        # 按路径段匹配：`test-reports` / `governance` 作为任一段出现即排除
+        # 按路径段匹配：`test-reports` / `governance` / `archive` 作为任一段出现即排除
         if any(e in path.split("/") for e in excludes):
             continue
         lines.append(line)
@@ -194,6 +209,103 @@ def read_iter_footer(iter_dir):
             m_batch.group(1) if m_batch else None)
 
 
+def read_iter_form(dirpath, iteration):
+    """读迭代 README 页脚 `**形态**` 声明；返回声明值，未声明 / 文件缺失为 None。"""
+    readme = Path(dirpath) / "dev-notes" / "feature" / iteration / "README.md"
+    if not readme.is_file():
+        return None
+    try:
+        text = readme.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None
+    return layout.parse_form_declaration(text)
+
+
+# 纯文档迭代 diff 白名单（AGENTS-docs.md §1.8「纯文档迭代豁免」）：路径前缀匹配；
+# norms/ 与 skills/ 是产品行为本体，[禁止] 视作纯文档
+PURE_DOC_WHITELIST = ("docs/", "articles/", "dev-notes/")
+
+
+def _git_ok(dirpath, args):
+    """跑只读 git 命令；成功返回 stdout，失败（非 0 / 不可执行）返回 None。"""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(dirpath), *args],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+    except OSError:
+        return None
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _status_paths(dirpath):
+    """未提交变更（含未跟踪）的路径清单；git 失败返回 None。
+
+    porcelain v1 逐行解析：重命名行取箭头两侧路径（删旧增新都算本轮改动）；
+    `--untracked-files=all` 展开未跟踪目录到文件级（默认会把整个未跟踪目录折叠成一行）。
+    """
+    out = _git_ok(dirpath, ["status", "--porcelain", "--untracked-files=all"])
+    if out is None:
+        return None
+    paths = []
+    for line in out.splitlines():
+        if len(line) < 4:
+            continue
+        entry = line[3:].strip()
+        if " -> " in entry:
+            old, _, new = entry.partition(" -> ")
+            paths.extend([_unquote(old), _unquote(new)])
+        else:
+            paths.append(_unquote(entry))
+    return [p for p in paths if p]
+
+
+def _unquote(path):
+    """剥 git 输出的引号包裹（含转义的非常规路径按原样保留主体）。"""
+    p = path.strip()
+    if len(p) >= 2 and p[0] == '"' and p[-1] == '"':
+        return p[1:-1]
+    return p
+
+
+def _in_whitelist(path):
+    """路径是否落在纯文档白名单内（前缀匹配；git 输出恒为正斜杠）。"""
+    p = str(path).replace("\\", "/")
+    return any(p.startswith(prefix) for prefix in PURE_DOC_WHITELIST)
+
+
+def pure_doc_review(dirpath, review_base="master"):
+    """纯文档豁免机械复核：本轮 diff ⊆ 白名单（AGENTS-docs.md §1.8）。
+
+    本轮 diff = merge-base(review_base, HEAD)..HEAD 变更文件（含重命名两侧）∪
+    未提交变更（含未跟踪）。git 不可用 / review_base 不存在 / merge-base 失败 ->
+    复核失败（fail-closed：声明了豁免但复核不了，从严阻断）。
+
+    返回 (violations, reason)：violations 为空且 reason 为空 = 复核通过；
+    否则 violations = 白名单外路径全量清单（排序去重），
+    reason 为不可复核原因（两者不同时出现）。
+    """
+    dirpath = Path(dirpath)
+    files = []
+    mb = _git_ok(dirpath, ["merge-base", review_base, "HEAD"])
+    if mb is None:
+        return [], (
+            f"无法复核纯文档声明：git merge-base {review_base} 失败"
+            "（base 分支不存在或目录不是 git 仓库）——从严阻断"
+        )
+    base_sha = mb.strip()
+    diff = _git_ok(dirpath, ["diff", "--name-only", "--no-renames", f"{base_sha}..HEAD"])
+    if diff is None:
+        return [], "无法复核纯文档声明：git diff 失败——从严阻断"
+    files.extend(diff.splitlines())
+    status = _status_paths(dirpath)
+    if status is None:
+        return [], "无法复核纯文档声明：git status 失败——从严阻断"
+    files.extend(status)
+    bad = sorted({f.replace("\\", "/") for f in files if f.strip() and not _in_whitelist(f)})
+    return bad, ""
+
+
 def resolve_iteration(dirpath, branch):
     """按分支解析迭代目录（AGENTS-docs.md §1.8 身份规则）。
 
@@ -213,10 +325,10 @@ def resolve_iteration(dirpath, branch):
     if not feat:
         return {"status": "missing", "dir": None, "branch": branch,
                 "reason": "分支为空，无法解析迭代目录"}
-    base = dirpath / "dev-notes"
+    base = layout.iter_base_dir(dirpath)
     if not base.is_dir():
         return {"status": "missing", "dir": None, "branch": branch,
-                "reason": f"dev-notes/ 不存在（分支 {branch}）"}
+                "reason": f"dev-notes/feature/ 不存在（分支 {branch}）"}
     cands = []
     for d in sorted(base.iterdir()):
         if not d.is_dir():
@@ -226,7 +338,7 @@ def resolve_iteration(dirpath, branch):
             cands.append(d)
     if not cands:
         return {"status": "missing", "dir": None, "branch": branch,
-                "reason": f"未找到 dev-notes/<YYYY.MM.DD>-{feat}/（分支 {branch}）"}
+                "reason": f"未找到 dev-notes/feature/<YYYY.MM.DD>-{feat}/（分支 {branch}）"}
     footers = {d: read_iter_footer(d) for d in cands}
     matched = [d for d, (ref, _) in footers.items() if ref == branch]
     if len(matched) == 1:
@@ -271,7 +383,7 @@ def plan_text_of(dirpath: Path, iteration=None) -> str:
     """
     if not iteration:
         return ""
-    plan = Path(dirpath) / "dev-notes" / iteration / "test-plan.md"
+    plan = Path(dirpath) / "dev-notes" / "feature" / iteration / "test-plan.md"
     if not plan.is_file():
         return ""
     try:
@@ -566,14 +678,15 @@ def static_checks_of(dirpath):
 def _evidence_roots(dirpath, iteration=None):
     """证据根清单（双路径并集），返回 [(base, prefix)]。
 
-    prefix 为空 = 迭代内布局（`test-reports/latest/...`，证据直接挂在迭代目录的
-    `test-reports/` 下）；prefix 为 `*` = 根布局（`test-reports/<执行单元>/latest/...`，
-    非迭代执行单元如 `master`、入口契约测试分支）。AGENTS-test.md §3.2。
+    prefix 为空 = 迭代内布局（`dev-notes/feature/<迭代>/test-reports/latest/...`，
+    证据直接挂在迭代目录的 `test-reports/` 下）；prefix 为 `*` = 根布局
+    （`test-reports/<执行单元>/latest/...`，非迭代执行单元如 `master`、入口契约
+    测试分支）。AGENTS-test.md §3.2。
     """
     dirpath = Path(dirpath)
     roots = []
     if iteration:
-        roots.append((dirpath / "dev-notes" / iteration / "test-reports", ""))
+        roots.append((dirpath / "dev-notes" / "feature" / iteration / "test-reports", ""))
     roots.append((dirpath / "dev-notes" / "test-reports", "*"))
     return [(b, p) for b, p in roots if b.is_dir()]
 
@@ -621,7 +734,7 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
             per_check[name] = "not_executed"
             reasons.append(
                 f"checks/{name}：已声明静态检查但无证据（视同未执行）——[必须] 在绑定的载体上"
-                f"执行并落 dev-notes/<迭代>/test-reports/latest/checks/{name}.json"
+                f"执行并落 dev-notes/feature/<迭代>/test-reports/latest/checks/{name}.json"
                 f"（或根 dev-notes/test-reports/<执行单元>/latest/checks/{name}.json）"
             )
             continue
@@ -921,10 +1034,10 @@ def _engine_skeleton(doc_key):
     return layout.parse_skeleton(text)
 
 
-def docs_triad(dirpath, iteration):
+def docs_triad(dirpath, iteration, exempt=False):
     """迭代三件套齐备检查（norms/AGENTS-docs.md §1.8，机械判据）。
 
-    对迭代目录 `dev-notes/<迭代>/` 逐一验证：
+    对迭代目录 `dev-notes/feature/<迭代>/` 逐一验证：
       - 三固定文件存在（`requirements.md` / `design.md` / `test-plan.md`）；
       - 结构 ⊇ **执行引擎旁**模板骨架的二级标题集合，且每个骨架小节去掉纯
         `<占位>` 行后非空（见 `dev_notes_layout.check_doc`）；
@@ -933,24 +1046,30 @@ def docs_triad(dirpath, iteration):
     语义对齐（R 项 → 技术决策 → needed 层通过标准的链覆盖）不在此判——由门禁
     环节 AI 判定并留痕（§1.8）。
 
+    `exempt=True`：纯文档豁免成立（页脚声明 + diff 复核通过，由调用方判定）->
+    整体判 `exempt`（一等取值，非 ok 非 missing），三件套与测试计划义务整体豁免。
+
     返回 dict：
         requirements / design / test-plan -- ok | missing | unfilled | structure
-                                            | unreadable | template-broken
-        cross_refs                        -- ok | broken
+                                            | unreadable | template-broken | exempt
+        cross_refs                        -- ok | broken | exempt
         reasons[]                         -- 阻断明细（含补课路径），供门禁 reasons 直连
     任一非 ok / broken 即门禁 fail（fail-closed，无过渡期）。
     """
+    if exempt:
+        return {"requirements": "exempt", "design": "exempt", "test-plan": "exempt",
+                "cross_refs": "exempt", "reasons": []}
     dirpath = Path(dirpath)
     result = {"requirements": "ok", "design": "ok", "test-plan": "ok",
               "cross_refs": "ok", "reasons": []}
     texts = {}
     for key, filename in TRIAD_FILES:
-        path = dirpath / "dev-notes" / iteration / filename
+        path = dirpath / "dev-notes" / "feature" / iteration / filename
         if not path.is_file():
             result[key] = "missing"
             result["reasons"].append(
-                f"三件套缺 {key}：dev-notes/{iteration}/{filename} 不存在"
-                f"（补课落点 dev-notes/<迭代名>/{filename}，判据见 AGENTS-docs.md §1.8）"
+                f"三件套缺 {key}：dev-notes/feature/{iteration}/{filename} 不存在"
+                f"（补课落点 dev-notes/feature/<迭代名>/{filename}，判据见 AGENTS-docs.md §1.8）"
             )
             continue
         try:
@@ -958,7 +1077,7 @@ def docs_triad(dirpath, iteration):
         except OSError:
             result[key] = "unreadable"
             result["reasons"].append(
-                f"三件套 {key} 不可读：dev-notes/{iteration}/{filename}（fail-closed）"
+                f"三件套 {key} 不可读：dev-notes/feature/{iteration}/{filename}（fail-closed）"
             )
             continue
         texts[key] = text
@@ -992,8 +1111,9 @@ def docs_triad(dirpath, iteration):
     return result
 
 
-def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET):
-    """门禁判定：迭代解析 -> 计划表态 -> G3 测试完整性（计划是唯一通道）。
+def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET,
+          review_base="master"):
+    """门禁判定：迭代解析 -> 纯文档豁免判定 -> 计划表态 -> G3 测试完整性（计划是唯一通道）。
 
     `iteration` / `branch`：迭代目录由其解析（AGENTS-docs.md §1.8）——两者都不给时
     取 `dirpath` 的当前 git 分支；`branch` 缺省、`iteration` 显式给定时直接用
@@ -1002,6 +1122,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     `change_dir` 给定时附带任务完整性**报数**（`task_completeness`；不据此阻断）。
     `expected_fingerprint` 给定时直接用于证据寻址与比对（测试注入）；默认按
     `code_fingerprint(dirpath)` 计算当前代码树指纹。
+    `review_base` 仅用于纯文档豁免复核的 merge-base 侧（缺省 master）。
 
     `iteration` 只用于定位迭代 `test-plan.md` 与三件套；证据按代码指纹在
     双路径并集内寻址，不受其约束。
@@ -1009,6 +1130,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     dirpath = Path(dirpath)
 
     reasons = []
+    notes = []  # 非阻断提示：不影响 allowed 判定（模块头输出契约）
     iteration_status = None
     iteration_reason = None
     if iteration is None:
@@ -1032,12 +1154,15 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # （apply 没做完=停 / archive 阶段=放行；见 change compound-verdict-gates）
     task_comp = task_completeness(change_dir) if change_dir is not None else None
 
+    # 纯文档豁免留痕（模块头输出契约）：解析失败路径未读到迭代 -> 未声明
+    pure_doc = {"declared": None, "review": "not_declared", "violations": []}
+
     if iteration is None:
         # fail-closed：解析失败即直接阻断，不用空计划推演下游层（噪声会掩盖根因）
         return {
             "allowed": False,
             "reasons": reasons,
-            "notes": [],
+            "notes": notes,
             "per_layer": {layer: "fail" for layer in LAYERS},
             "per_check": {},
             "task_completeness": task_comp,
@@ -1048,63 +1173,115 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             "iteration": None,
             "iteration_status": iteration_status,
             "iteration_reason": iteration_reason,
+            "pure_doc": pure_doc,
         }
 
     if expected_fingerprint is _UNSET:
         expected_fingerprint = code_fingerprint(dirpath)
 
-    plan_text = plan_text_of(dirpath, iteration)
-    # 计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 -> fail-closed
-    # 全层 fail；无段 / 层缺失 / 无计划视同 needed（未表态 = 未豁免）。
-    stances, st_err = extract_declared_stances(plan_text)
-    if st_err:
-        stances = None
-        reasons.append(st_err)
-    plan_missing = not plan_text
+    # 纯文档豁免（声明制 + 机械复核，AGENTS-docs.md §1.8「纯文档迭代豁免」）：
+    # 未声明 -> 从严（三件套与测试计划照旧）；声明「纯文档」-> 复核本轮 diff ⊆ 白名单；
+    # 越界 / git 不可复核 / 取值未知 -> 阻断并按未豁免继续判定（豁免撤销，fail-closed）。
+    declared = read_iter_form(dirpath, iteration)
+    pure_doc["declared"] = declared
+    pure_doc_exempt = False
+    if declared is not None:
+        if declared != layout.FORM_PURE_DOC:
+            pure_doc["review"] = "unknown_value"
+            reasons.append(
+                f"形态声明取值未知（**形态**：{declared}），不构成纯文档豁免——"
+                "三件套与测试计划照旧从严"
+            )
+        else:
+            violations, why = pure_doc_review(dirpath, review_base)
+            if why:
+                pure_doc["review"] = "failed"
+                reasons.append(why)
+            elif violations:
+                pure_doc["review"] = "failed"
+                pure_doc["violations"] = violations
+                shown = ", ".join(violations[:10])
+                more = f"（等 {len(violations)} 个）" if len(violations) > 10 else ""
+                reasons.append(
+                    "纯文档豁免复核未通过：本轮 diff 含白名单（docs/ articles/ dev-notes/）"
+                    f"外路径 {shown}{more}——豁免撤销，三件套与测试计划照旧从严"
+                )
+            else:
+                pure_doc["review"] = "passed"
+                pure_doc_exempt = True
+                notes.append(
+                    "纯文档豁免成立：本轮 diff ⊆ docs/ articles/ dev-notes/，"
+                    "三件套与测试计划豁免（G3 not_applicable）"
+                )
 
     # 义务来源：声明面 `test_units`（AGENTS-test.md §1.1、AGENTS-deploy.md §10.1）。
     # 声明不可解析 -> fail-closed（激活层全 fail）；未声明 -> 退化单位（整项目一个）。
     units, tu_err = test_units_of(dirpath)
     unit_carriers = {u["name"]: u.get("carrier") for u in units} if units else {}
-
-    per_layer = {}
-    evidence_source = {}
-    notes = []  # 非阻断提示：不影响 allowed 判定（模块头输出契约）
     tu_err_reported = False
-    for layer in LAYERS:
+
+    if pure_doc_exempt:
+        # G3 整体不适用：无计划 / 表态 / 层证据判定，per_layer 记 not_applicable
+        # （一等结局，非 missing）；静态检查照旧（声明驱动，独立于表态，§4.4）。
+        per_layer = {layer: "not_applicable" for layer in LAYERS}
+        evidence_source = {}
+        plan_text = ""
+        triad = docs_triad(dirpath, iteration, exempt=True)
+    else:
+        plan_text = plan_text_of(dirpath, iteration)
+        # 计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 -> fail-closed
+        # 全层 fail；无段 / 层缺失 / 无计划视同 needed（未表态 = 未豁免）。
+        stances, st_err = extract_declared_stances(plan_text)
         if st_err:
-            per_layer[layer] = "fail"
-            continue
-        if stances.get(layer, "needed") != "needed":
-            per_layer[layer] = "skipped"
-            continue
-        if tu_err and layer != "e2e":
-            per_layer[layer] = "fail"
-            reasons.append(f"{layer}：{tu_err}——fail-closed，份数对账无法进行")
-            tu_err_reported = True
-            continue
-        if layer == "e2e":
-            expected = None  # 恒项目一份，不依赖义务清单
-        elif units is None:
-            expected = [DEGRADED_UNIT]
-        else:
-            expected = [u["name"] for u in units if layer in u["layers"]]
-            if not expected:
+            stances = None
+            reasons.append(st_err)
+        plan_missing = not plan_text
+
+        per_layer = {}
+        evidence_source = {}
+        for layer in LAYERS:
+            if st_err:
                 per_layer[layer] = "fail"
-                reasons.append(
-                    f"{layer}：计划激活该层，但 test_units 无单位负该层义务（声明面与计划矛盾）"
-                )
                 continue
-        status, layer_reasons, layer_sources = layer_status(
-            dirpath, layer, expected_fingerprint, expected, unit_carriers, iteration
-        )
-        per_layer[layer] = status
-        reasons.extend(layer_reasons)
-        evidence_source.update(layer_sources)
+            if stances.get(layer, "needed") != "needed":
+                per_layer[layer] = "skipped"
+                continue
+            if tu_err and layer != "e2e":
+                per_layer[layer] = "fail"
+                reasons.append(f"{layer}：{tu_err}——fail-closed，份数对账无法进行")
+                tu_err_reported = True
+                continue
+            if layer == "e2e":
+                expected = None  # 恒项目一份，不依赖义务清单
+            elif units is None:
+                expected = [DEGRADED_UNIT]
+            else:
+                expected = [u["name"] for u in units if layer in u["layers"]]
+                if not expected:
+                    per_layer[layer] = "fail"
+                    reasons.append(
+                        f"{layer}：计划激活该层，但 test_units 无单位负该层义务（声明面与计划矛盾）"
+                    )
+                    continue
+            status, layer_reasons, layer_sources = layer_status(
+                dirpath, layer, expected_fingerprint, expected, unit_carriers, iteration
+            )
+            per_layer[layer] = status
+            reasons.extend(layer_reasons)
+            evidence_source.update(layer_sources)
+
+        if plan_missing:
+            reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
+
+        # 迭代三件套齐备（AGENTS-docs.md §1.8 机械判据）：任一缺/未填/结构不符/互引断裂
+        # 即门禁 fail（fail-closed，无过渡期）；语义对齐由 AI 门禁层判定留痕。
+        triad = docs_triad(dirpath, iteration)
+        reasons.extend(triad["reasons"])
 
     # 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
     # notes 不阻断（与 §1.1 的 test_units 退化同构）；声明之后证据缺失 / rc≠0 / 指纹不符
-    # 均阻断。声明面损坏（畸形 / unit 引用不存在的单位）fail-closed。
+    # 均阻断。声明面损坏（畸形 / unit 引用不存在的单位）fail-closed。豁免不豁免静态
+    # 检查——静态判定独立于测试表态（§4.4），纯文档迭代照常受声明约束。
     checks, sc_err = static_checks_of(dirpath)
     per_check = {}
     if sc_err:
@@ -1126,16 +1303,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             per_check, check_reasons = checks_status(dirpath, checks, expected_fingerprint, iteration)
             reasons.extend(check_reasons)
 
-    if plan_missing:
-        reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
-
-    # 迭代三件套齐备（AGENTS-docs.md §1.8 机械判据）：任一缺/未填/结构不符/互引断裂
-    # 即门禁 fail（fail-closed，无过渡期）；语义对齐由 AI 门禁层判定留痕。
-    triad = docs_triad(dirpath, iteration)
-    reasons.extend(triad["reasons"])
-
     if tu_err and not tu_err_reported:
-        # 激活层未消费 tu_err（全层显式豁免 / 表态段畸形已另行 fail）-> 声明面损坏仍须可见
+        # 激活层未消费 tu_err（全层显式豁免 / 表态段畸形已另行 fail / 纯文档豁免）->
+        # 声明面损坏仍须可见
         notes.append(
             f"声明面损坏（未阻断）：{tu_err}——unit / systest 无激活对账路径，"
             "e2e 不依赖义务清单；[建议] 修正 test_units 声明面"
@@ -1154,6 +1324,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "iteration": iteration,
         "iteration_status": iteration_status,
         "iteration_reason": iteration_reason,
+        "pure_doc": pure_doc,
     }
 
 
@@ -1166,6 +1337,8 @@ def main():
                     help="分支全 ref（缺省取 --dir 的当前 git 分支；迭代目录由它解析）")
     ap.add_argument("--change", default=None,
                     help="可选 change 名（只在给定时附带任务完整性报数；不参与证据寻址）")
+    ap.add_argument("--review-base", default="master",
+                    help="纯文档豁免复核的合并目标分支（merge-base 侧，缺省 master）")
     ap.add_argument("--changes-dir", default="openspec/changes",
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
@@ -1179,7 +1352,8 @@ def main():
             ap.error("--completeness-only 需要 --change")
         print(json.dumps(completeness_verdict(change_dir), ensure_ascii=False, indent=2))
         return 0
-    result = judge(a.dir, iteration=a.iteration, branch=a.branch, change_dir=change_dir)
+    result = judge(a.dir, iteration=a.iteration, branch=a.branch, change_dir=change_dir,
+                   review_base=a.review_base)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
