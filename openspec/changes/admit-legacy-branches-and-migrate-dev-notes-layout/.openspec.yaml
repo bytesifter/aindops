@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: 收口今日收口遗留的四个被门禁拦下的 feature 分支——引导合并 add-async-test-verbs（随分支切换引擎到日粒度批次），三分支同步 master 后把旧布局三件套迁移到新迭代布局（受理日命名）、重跑门禁证据并合并；同步把两个已归档月粒度迭代目录改名到受理日命名并修正 adjust-iteration-batch-granularity 设计中已过期的「零存量」声明
+skip_specs: true
