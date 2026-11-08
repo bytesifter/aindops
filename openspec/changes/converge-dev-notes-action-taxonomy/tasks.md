@@ -2,9 +2,9 @@
 
 ## 1. 规范层（判据权威先行）
 
-- [ ] 1.1 改 `norms/AGENTS-docs.md` §1.8：布局改版（迭代目录收 `dev-notes/feature/`、顶层动作类清单 feature/analysis/governance/host/test-reports/archive、治理与分析动作子目录粒度、`archive/` 史前层）+ 三件套豁免条款（页脚 `**形态**：纯文档` 声明 + 白名单 `docs/ articles/ dev-notes/` 机械复核 + 未声明从严 + `exempt` / `not_applicable` 取值）+ 存量边界段改口径指向 `archive/`，并更新结尾「最后更新 / 版本」。验证：`python skills/_shared/tests/check_norms.py` 通过，§1.8 与 dev-notes/README 互为指针不复述
-- [ ] 1.2 改 `norms/AGENTS-test.md` §3.1（G3「无计划即阻断」补 `not_applicable` 例外：仅限形态声明且机械复核通过）、§3.2（迭代内证据路径改 `dev-notes/feature/<iter>/`，根布局回落口径不变），更新元数据。验证：`check_norms.py` 通过
-- [ ] 1.3 重画 `norms/agents-defaults.yaml` 的 `layout.dev_notes`（七顶层条目 + feature 内部结构 + governance/analysis 子目录粒度 + archive/）。验证：YAML 解析通过 + `python -m pytest skills/_shared/tests/test_norms_resolver.py -q` 全绿
+- [x] 1.1 改 `norms/AGENTS-docs.md` §1.8：布局改版（迭代目录收 `dev-notes/feature/`、顶层动作类清单 feature/analysis/governance/host/test-reports/archive、治理与分析动作子目录粒度、`archive/` 史前层）+ 三件套豁免条款（页脚 `**形态**：纯文档` 声明 + 白名单 `docs/ articles/ dev-notes/` 机械复核 + 未声明从严 + `exempt` / `not_applicable` 取值）+ 存量边界段改口径指向 `archive/`，并更新结尾「最后更新 / 版本」。验证：`python skills/_shared/tests/check_norms.py` 通过，§1.8 与 dev-notes/README 互为指针不复述
+- [x] 1.2 改 `norms/AGENTS-test.md` §3.1（G3「无计划即阻断」补 `not_applicable` 例外：仅限形态声明且机械复核通过）、§3.2（迭代内证据路径改 `dev-notes/feature/<iter>/`，根布局回落口径不变），更新元数据。验证：`check_norms.py` 通过
+- [x] 1.3 重画 `norms/agents-defaults.yaml` 的 `layout.dev_notes`（七顶层条目 + feature 内部结构 + governance/analysis 子目录粒度 + archive/）。验证：YAML 解析通过 + `python -m pytest skills/_shared/tests/test_norms_resolver.py -q` 全绿
 
 ## 2. 引擎层
 
