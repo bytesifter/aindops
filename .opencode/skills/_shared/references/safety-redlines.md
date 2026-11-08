@@ -17,6 +17,12 @@
 - `[禁止]` 直连 `kubectl` / `helm` / 集群 API 执行变更动作；`[禁止]` skill 操作目标机**非 git 文件 / 容器**。
 - `[必须]` 目标机 **git** 破坏性动作（worktree 移除）由 **skill 自守**：`[禁止]` `-D` / `--force`，git 拒绝即停、记原因继续。
 - 测试验证类只读访问（读状态 / 探针 / 日志）可直连，不受本约束。
+- 测试验证类**受控变更动作**可直连，当且仅当以下门槛全部满足（任一不满足即回落「人工代执行」通道，判据见消费 skill 内部标准）：
+  1. **依据在先**：动作与判定口径预先记载于验证依据（change tasks / test-plans 明文；`[禁止]` 执行时临时发明）；
+  2. **目标锚定**：对象限当前被测分支派生的 ns（派生与身份权威见 `./norms/AGENTS-deploy.md` §四；与部署环境同源），动作前经只读探针确认对象归属当前环境（标签 / 命名归属）；
+  3. **自愈可逆**：被作用对象由控制器自动重建（如 StatefulSet / Deployment 的 pod）；`[禁止]` 触碰数据载体本体（PVC / 宿主数据目录）与 release 级对象（uninstall / scale 至 0 / 对象规格改写）；
+  4. **探针取证**：动作前后只读探针取证入证据（前态 + 恢复态）；
+  5. **执行留痕**：命令、时间戳与依据指针记入验证报告。
 - `[必须]` **跨域只读**：机器域 ↔ 项目域之间 `[禁止]` 传递写指令；机器域的只读观测（如 registry 占用画像）交付经**线下报告 + 人**。
 
 ## 三、不可逆动作
@@ -40,6 +46,6 @@
 
 - `and-feature-qualify` 不写 master；`and-feature-admit` 不碰他人脏工作；`and-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-feature-discard` 只废弃**未合并**对象、不自动发现。
 
-**最后更新**：2026-10-20
-**版本**：1.9
+**最后更新**：2026-11-08
+**版本**：2.0
 **相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`
