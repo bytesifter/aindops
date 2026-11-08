@@ -128,7 +128,7 @@ layout:
   dev_notes: |
     # 迭代层目录（权威见 AGENTS-docs.md §1.8 四层分层）
     dev-notes/
-    ├── <YYYY.MM>-<feat_dir>/    # 一个迭代（worktree = 分支 = feature）一个目录；前缀是受理月批次，不是发布版本
+    ├── <YYYY.MM.DD>-<feat_dir>/    # 一个迭代（worktree = 分支 = feature）一个目录；前缀是受理日批次，不是发布版本
     │   ├── README.md            # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**）
     │   ├── requirements.md      # 迭代需求（结构以 _shared/templates/dev-notes/requirements.md 为唯一权威）
     │   ├── design.md            # 迭代技术方案（区别于 docs/technical/ 全局技术方案）

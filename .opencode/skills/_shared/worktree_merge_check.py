@@ -2,7 +2,7 @@
 """worktree_merge_check —— 合并门禁检查（G3 测试完整性判定，单一权威，纯标准库）
 
 对「合并 feature→master」施加门禁判定：在 feature worktree 侧按分支解析迭代目录
-（`dev-notes/<YYYY.MM>-<feat_dir>/`，身份权威 = 迭代 `README.md` 页脚 `**分支**`），
+（`dev-notes/<YYYY.MM.DD>-<feat_dir>/`，身份权威 = 迭代 `README.md` 页脚 `**分支**`），
 读迭代 `test-plan.md` 声明的激活立场，并在「迭代内 `test-reports/` ∪ 根
 `dev-notes/test-reports/`」的 `*/latest/**` 内按 `code_fingerprint` 定位测试证据，
 按「计划承诺 → 证据兑现」逐层判定（G3 测试完整性）。
@@ -63,7 +63,7 @@
 输入:
     --dir <dir>        feature worktree 根目录（读迭代目录、test-reports）
     --branch <ref>     分支全 ref（缺省取 --dir 的当前 git 分支）；迭代目录由它解析
-    --iteration <dir>  显式迭代目录名（`<YYYY.MM>-<feat_dir>`）；调试 / 测试用，正常由 --branch 解析
+    --iteration <dir>  显式迭代目录名（`<YYYY.MM.DD>-<feat_dir>`）；调试 / 测试用，正常由 --branch 解析
     --change <name>    可选 change 名（只在给定时附带任务完整性报数；不参与证据寻址）
 
 输出: JSON（stdout）——
@@ -102,7 +102,7 @@ RE_R_ITEM = re.compile(r"R-\d+")
 
 # 迭代 README.md 页脚身份锚（§1.8：目录名只是投影，页脚才是权威）
 RE_FOOTER_BRANCH = re.compile(r"\*\*分支\*\*\s*[：:]\s*(\S+)")
-RE_FOOTER_BATCH = re.compile(r"\*\*批次\*\*\s*[：:]\s*(\d{4}\.\d{2})")
+RE_FOOTER_BATCH = re.compile(r"\*\*批次\*\*\s*[：:]\s*(\d{4}\.\d{2}\.\d{2})")
 
 # 退化被测单位（AGENTS-test.md §1.1）：项目未声明 test_units 时，整项目视为一个单位
 DEGRADED_UNIT = "_project"
@@ -197,7 +197,7 @@ def read_iter_footer(iter_dir):
 def resolve_iteration(dirpath, branch):
     """按分支解析迭代目录（AGENTS-docs.md §1.8 身份规则）。
 
-    次序：目录名后缀 `<YYYY.MM>-<feat_dir>` 快路径 -> 迭代 `README.md` 页脚
+    次序：目录名后缀 `<YYYY.MM.DD>-<feat_dir>` 快路径 -> 迭代 `README.md` 页脚
     `**分支**`（全 ref）确认（页脚权威，目录名只是投影）。
 
     四态（fail-closed 由调用方处理）：
@@ -226,7 +226,7 @@ def resolve_iteration(dirpath, branch):
             cands.append(d)
     if not cands:
         return {"status": "missing", "dir": None, "branch": branch,
-                "reason": f"未找到 dev-notes/<YYYY.MM>-{feat}/（分支 {branch}）"}
+                "reason": f"未找到 dev-notes/<YYYY.MM.DD>-{feat}/（分支 {branch}）"}
     footers = {d: read_iter_footer(d) for d in cands}
     matched = [d for d, (ref, _) in footers.items() if ref == branch]
     if len(matched) == 1:
@@ -661,7 +661,7 @@ def _feature_label(path: Path):
     """证据文件的组织标签（`evidence_source` 的可追溯性；不参与判定）。
 
     双方向：`test-reports` 后一段是 `latest` -> 取前一段（迭代目录名
-    `dev-notes/<YYYY.MM>-<feat_dir>/test-reports/latest/...`）；否则取后一段
+    `dev-notes/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；否则取后一段
     （根布局 `dev-notes/test-reports/<执行单元>/latest/...`）。
     """
     parts = Path(path).parts
@@ -1161,7 +1161,7 @@ def main():
     ap = argparse.ArgumentParser(description="合并门禁检查（G3 测试完整性判定）")
     ap.add_argument("--dir", required=True, help="feature worktree 根目录")
     ap.add_argument("--iteration", default=None,
-                    help="迭代目录名（<YYYY.MM>-<feat_dir>）；缺省按分支解析，调试 / 测试可直接给")
+                    help="迭代目录名（<YYYY.MM.DD>-<feat_dir>）；缺省按分支解析，调试 / 测试可直接给")
     ap.add_argument("--branch", default=None,
                     help="分支全 ref（缺省取 --dir 的当前 git 分支；迭代目录由它解析）")
     ap.add_argument("--change", default=None,

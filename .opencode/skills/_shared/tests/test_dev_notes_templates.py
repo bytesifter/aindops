@@ -99,7 +99,9 @@ def test_missing_section_is_caught():
 
 
 def test_iter_dir_name_roundtrip():
-    assert L.iter_dir_name("2026.11", "add-x") == "2026.11-add-x"
-    assert L.split_iter_dir("2026.11-add-x") == ("2026.11", "add-x")
+    # 批次粒度 = 受理日（adjust-iteration-batch-granularity）：YYYY.MM.DD 精确匹配，月粒度退役
+    assert L.iter_dir_name("2026.11.08", "add-x") == "2026.11.08-add-x"
+    assert L.split_iter_dir("2026.11.08-add-x") == ("2026.11.08", "add-x")
     assert L.split_iter_dir("add-x") is None
-    assert L.split_iter_dir("2026.1-add-x") is None
+    assert L.split_iter_dir("2026.11.8-add-x") is None
+    assert L.split_iter_dir("2026.11-add-x") is None   # 月粒度目录名不再命中（退役）

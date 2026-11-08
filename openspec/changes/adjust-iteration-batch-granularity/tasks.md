@@ -9,13 +9,13 @@
 
 ## 2. 入口解析 + 契约补覆盖（TDD 配对）
 
-- [ ] 2.1 编写测试：`deploy/tests/entry-contract.test.sh` 新增 `iter_dir` 最小场景组——日格式目录命中且页脚确认；页脚分支不符 fail-closed 非零退出；无迭代目录回落根路径并报缺（stderr）；验证：桩模式离线可跑，实现前按预期红（红因：入口快路径不识别日格式）
-- [ ] 2.2 实现代码：`deploy/deploy.sh` `iter_dir()` 快路径解析识别 `YYYY.MM.DD-` 前缀；`evidence_root()` 不动（消费 iter_dir 输出）；验证：2.1 场景全绿 + 既有契约组零回归
+- [x] 2.1 编写测试：`deploy/tests/entry-contract.test.sh` 新增 `iter_dir` 最小场景组——日格式目录命中且页脚确认；页脚分支不符 fail-closed 非零退出；无迭代目录回落根路径并报缺（stderr）；验证：桩模式离线可跑，实现前按预期红（红因：入口快路径不识别日格式）
+- [x] 2.2 实现代码：`deploy/deploy.sh` `iter_dir()` 快路径解析识别 `YYYY.MM.DD-` 前缀；`evidence_root()` 不动（消费 iter_dir 输出）；验证：2.1 场景全绿 + 既有契约组零回归
 
 ## 3. 规范与声明面措辞批
 
-- [ ] 3.1 规范措辞：`norms/AGENTS-docs.md` §1.8（布局树示例 + 受理月→受理日 + 身份权威描述）、`norms/AGENTS-test.md`、`norms/AGENTS-glossary.md`（迭代术语条目）、`norms/agents-defaults.yaml`（layout.dev_notes）；存量边界补一句「新布局月粒度目录零采纳，无迁移规则」；验证：`check_norms.py` 通过 + 引用 §1.8 的文件无残留 `YYYY.MM` 口径（grep 复核）
-- [ ] 3.2 模板与声明面：三份模板骨架 `- 批次：<YYYY.MM.DD>` + fence 外说明；`qualify-report.md`、`dev-notes/README.md`、`openspec/config.yaml` 同步；验证：三件套判据（引擎读模板）仍通过——1.1 的模板测试全绿
+- [x] 3.1 规范措辞：`norms/AGENTS-docs.md` §1.8（布局树示例 + 受理月→受理日 + 身份权威描述）、`norms/AGENTS-test.md`、`norms/AGENTS-glossary.md`（迭代术语条目）、`norms/agents-defaults.yaml`（layout.dev_notes）；存量边界补一句「新布局月粒度目录零采纳，无迁移规则」；验证：`check_norms.py` 通过 + 引用 §1.8 的文件无残留 `YYYY.MM` 口径（grep 复核）
+- [x] 3.2 模板与声明面：三份模板骨架 `- 批次：<YYYY.MM.DD>` + fence 外说明；`qualify-report.md`、`dev-notes/README.md`、`openspec/config.yaml` 同步；验证：三件套判据（引擎读模板）仍通过——1.1 的模板测试全绿
 
 ## 4. 收口验证
 

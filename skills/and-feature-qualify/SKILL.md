@@ -18,7 +18,7 @@ metadata:
 
 ## 目标（终态，AI 判定）
 
-存在一个**已推送**的 `feature/<change>` 分支：其内容 = 最新 master + 本轮改动；已在目标测试环境验证；携带迭代目录 `dev-notes/<YYYY.MM>-<feat_dir>/`（三件套 + 迭代内分层证据 + 一致性核对报告）；本轮改动已入 git 提交。
+存在一个**已推送**的 `feature/<change>` 分支：其内容 = 最新 master + 本轮改动；已在目标测试环境验证；携带迭代目录 `dev-notes/<YYYY.MM.DD>-<feat_dir>/`（三件套 + 迭代内分层证据 + 一致性核对报告）；本轮改动已入 git 提交。
 
 ## 执行入口
 
