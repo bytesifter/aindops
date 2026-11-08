@@ -85,7 +85,7 @@
 
 - 目录是**默认值不是强制**：存量项目无需搬迁，仅新增测试遵循本节（测试证据的寻址只依赖代码树指纹，与目录形态无关）
 - 测试代码直接写入上述落点，**不经过临时目录**
-- 测试**证据**按执行单元分两类落迭代层（见 §3.2）：迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`，非迭代执行单元（`master`、入口契约测试分支）证据落根 `dev-notes/test-reports/<执行单元>/`；不写进测试目录
+- 测试**证据**按执行单元分两类落迭代层（见 §3.2）：迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`，master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`，回落收容批次证据落根 `dev-notes/test-reports/<收容批次>/`；不写进测试目录
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
 ## 三、测试计划与测试证据
@@ -187,7 +187,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 **声明面**：项目在 `deploy/project.yaml` 的 `static_checks` 声明（schema 见 `./norms/AGENTS-deploy.md` §10.1），每项 `name` + `cmd` + `unit`。`cmd` 由项目自选，本规范只给推荐工具与命令（见 `./norms/AGENTS-code.md` §三）；[禁止]在本规范固定具体工具。
 
-**产物形态**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/latest/checks/<name>.json`（迭代）或 `dev-notes/test-reports/<执行单元>/latest/checks/<name>.json`（非迭代执行单元），字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
+**产物形态**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/latest/checks/<name>.json`（迭代）、`dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/checks/<name>.json`（master 集成验证）或 `dev-notes/test-reports/<收容批次>/latest/checks/<name>.json`（回落收容），字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
 
 **未声明的语义**：`static_checks` 键**缺失** = 未表态，只记一条备注、**不阻断**（声明驱动而非缺失驱动，与 §1.1 的 `test_units` 退化同构）；`static_checks: []` = 显式声明「本项目无静态检查」，放行。一旦声明，证据缺失与 `rc ≠ 0` 均**阻断**合并。
 

@@ -141,9 +141,9 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树。
 # 按**路径段**匹配：`test-reports` / `governance` 作为任一路径段出现即排除
 # （迭代内与根 test-reports 同规则，AGENTS-test.md §3.2）。
-# `archive` 覆盖 `dev-notes/archive/` 史前存档整体排除（AGENTS-docs.md §1.8：
-# 时间点快照，不是被测代码；互引路径不回改）；同名段 `openspec/changes/archive/`
-# （归档 change）同性质，一并退出指纹树。
+# `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
+# 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
+# 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
 FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive")
 
 _UNSET = object()
