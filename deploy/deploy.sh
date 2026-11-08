@@ -259,8 +259,9 @@ feat_dir() { # $1=分支 → 证据目录名（纯组织标签，不参与判定
 }
 
 iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 空 + stderr 原因；同名目录页脚不符 -> 返回 1（fail-closed）
-    # 迭代目录 = dev-notes/<YYYY.MM>-<feat_dir>/（AGENTS-docs.md §1.8）。批次只能从既有目录名读取，
-    # [禁止] 入口用 date +%Y.%m 自行发明批次（会与受理月漂移）；身份权威 = 迭代 README.md 页脚
+    # 迭代目录 = dev-notes/<YYYY.MM.DD>-<feat_dir>/（AGENTS-docs.md §1.8；批次粒度 = 受理日，
+    # adjust-iteration-batch-granularity）。批次只能从既有目录名读取，
+    # [禁止] 入口用 date +%Y.%m.%d 自行发明批次（会与受理日漂移）；身份权威 = 迭代 README.md 页脚
     # **分支** 全 ref（目录名只是投影，feat_dir 有损）。解析失败：缺失 / 歧义 -> 回落根路径并报缺；
     # 同名目录页脚不符（含页脚缺失）-> 非零退出，[禁止] 静默复用（否则证据写进别人的迭代目录）。
     local b="${1:-}" feat d name footer match="" cand="" amb="" amb_name=""
@@ -273,7 +274,7 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
         [ -d "${d}" ] || continue
         name="$(basename "${d}")"
         case "${name}" in
-            20[0-9][0-9].[0-9][0-9]-*) : ;;
+            20[0-9][0-9].[0-9][0-9].[0-9][0-9]-*) : ;;
             *) continue ;;
         esac
         # 页脚取值：全角 / 半角冒号各写一条表达式（[禁止] 把多字节字符放进 sed 方括号字符类——
@@ -304,7 +305,7 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
             "${b}" "$(printf '%b' "${cand}")" >&2
         return 1
     fi
-    printf '缺迭代目录：未找到 dev-notes/<YYYY.MM>-%s/（证据回落根路径；入口不发明批次）\n' "${feat}" >&2
+    printf '缺迭代目录：未找到 dev-notes/<YYYY.MM.DD>-%s/（证据回落根路径；入口不发明批次）\n' "${feat}" >&2
     return 0
 }
 
@@ -574,44 +575,28 @@ job_script_for() { # $1=层 $2=app → 容器脚本
 # 仅测试注入（契约测试 (7-c) 以短预算验证超时兜底出口），不入 deploy/README.md 契约面。
 JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
 
-job_wait_terminal() { # $1=job名 $2=ns → 0=Complete；1=Failed（提前失败）或预算到点（超时兜底）
-    # 等待谓词（norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：判定权威 = 被等 Job 的真实
-    # 终态条件（status.conditions），Complete ∨ Failed 任一出现即终止等待。kubectl wait 多条件
-    # --for 为 AND 语义（kubernetes#136855，2026-03 合入），「complete ∨ failed」无原生 OR 表达，
-    # bash 轮询为上游认可解法（kubectl#1629）。GET 失败或 conditions 未填充（Job 刚 apply 的
-    # 真实边界）一律继续等待，线索缺失不改变判定与超时兜底（§3.3）；Suspended 等非终态同此。
-    # 失败提前返回时指明失败对象（Job 名）与首要原因（condition reason，缺失输出 unknown）；
-    # 超时兜底仅最后出口，不再充当失败主出口。
-    local job="$1" ns="$2" deadline conds line reason="" interval=3
-    deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
-    while [ "$(date +%s)" -lt "${deadline}" ]; do
-        conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || conds=""
-        while IFS= read -r line; do
-            [ -n "${line}" ] || continue
-            case "${line}" in
-                Complete=*) return 0 ;;
-                Failed=*)
-                    reason="${line#Failed=}"
-                    log "Job ${job} Failed (reason=${reason:-unknown})"
-                    return 1 ;;
-            esac
-        done <<< "${conds}"
-        sleep "${interval}"
-    done
-    log "Job ${job} 等待超时（预算 ${JOB_WAIT_BUDGET}s 内未达任一终态，超时兜底出口）"
-    return 1
-}
+# wait 动词默认值（design D7：deploy.pulse_interval / deploy.burst_wait 两键——5.2 落 agents-defaults.yaml，
+# 规范只引用不写死 §六.5；键未落时退化内置兜底）。ANDOPS_PULSE_INTERVAL 为测试缝（关键实现约束），仅测试注入。
+def_deploy_key() { sed -n '/^deploy:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${1}:[[:space:]]*//p" | head -1 | tr -d '"'; }
+PULSE_INTERVAL="${ANDOPS_PULSE_INTERVAL:-$(def_deploy_key pulse_interval)}"
+[ -n "${PULSE_INTERVAL}" ] || PULSE_INTERVAL=10
+BURST_WAIT_DEFAULT="$(def_deploy_key burst_wait)"
+[ -n "${BURST_WAIT_DEFAULT}" ] || BURST_WAIT_DEFAULT=300
 
-job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 完成后经全局 JOB_OUT 暴露一次性域路径
-    local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns ssh_dir
+job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 [$6=一次性域路径覆盖] —— 装配 + apply 投递即返（无等待段），stdout 输出句柄（=Job 名），经全局 JOB_OUT 暴露一次性域路径
+    # 底座拆分（design D8）：提交段独立可调用，异步动词族（test --async / wait / collect）与同步形态共用同一底座。
+    # 一次性域缺省嵌套 ns `tmp/andops/<ns>/<job>`（D6：消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
+    # 形态 `tmp/andops/<job>`（D6「同步路径不动」——hostPath 与清理语义保持现状）。
+    # 提交即返约束（D1）：[禁止] 同名替换——无 delete 前置；ns 内重名由 apiserver 显式报错（失败提交可见，不静默）。
+    local job="$1" layer="$2" envs="$3" image="$4" script="$5" out_path="${6:-}" ns ssh_dir
     ns="$(ns_derive "${BRANCH}")"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
-    JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}"
+    JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}/${job}"
+    [ -n "${out_path}" ] && JOB_OUT="${out_path}"
     ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
     local script_indent
     script_indent="$(printf '%s\n' "${script}" | sed 's/^/          /')"   # YAML 字面量块内容统一缩进 10 空格
-    kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
-    kubectl apply -n "${ns}" -f - >/dev/null <<EOF
+    kubectl apply -n "${ns}" -f - >/dev/null <<EOF || die "Job 提交失败：${job}（AlreadyExists 等——ns 内重名 [禁止] 同名替换，先收证或换句柄重提）"
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -644,27 +629,123 @@ $(printf '%s' "${envs}" | sed 's/^/        /')
       - name: ssh
         hostPath: {path: ${ssh_dir}, type: Directory}
 EOF
+    printf '%s\n' "${job}"
+}
+
+job_poll() { # $1=job名 $2=ns → 单次 conditions 判定（判定权威 = 被等 Job 的真实终态，§3.3）：0=Complete；1=Failed（stderr 含 Job 名与首要 reason）；3=进行态（空 conditions / GET 失败——range 空数组与无 conditions 键在 jsonpath 面同为空输出，一档覆盖两态；线索缺失不构成失败，交调用方继续轮询）
+    # 观测面全局（verb_wait 消费，D2 观测中断 ≠ 对象失败）：JOB_POLL_GET_OK=1/0（GET 本身成功与否——
+    # rc=3 的两态在此拆分）、JOB_POLL_REASON（Failed 首要 reason 文本，--json 面复用）。每次调用复位。
+    JOB_POLL_GET_OK=1 JOB_POLL_REASON=""
+    local job="$1" ns="$2" conds line reason=""
+    conds="$(kubectl get job "${job}" -n "${ns}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}' 2>/dev/null)" || { conds=""; JOB_POLL_GET_OK=0; }
+    while IFS= read -r line; do
+        [ -n "${line}" ] || continue
+        case "${line}" in
+            Complete=*) return 0 ;;
+            Failed=*)
+                reason="${line#Failed=}"
+                JOB_POLL_REASON="${reason:-unknown}"
+                log "Job ${job} Failed (reason=${reason:-unknown})"
+                return 1 ;;
+        esac
+    done <<< "${conds}"
+    return 3
+}
+
+job_pulse() { # $1=job名 $2=ns → 事件脉搏一段（D3 轮询回放 + D5 B2 双腿）：ns 全量拉取 events、客户端 `<job>-`
+    # 尾连字符前缀过滤、时间戳+对象+reason 三元组去重（重叠事件恰转述一次；断连缺口重连首轮补齐）；
+    # 新转述行经 log 落 stderr（§3.1 进度不进 stdout），本轮新增条数经 JOB_PULSE_NEW 全局暴露。
+    # 桩数据形态出处：events custom-columns 五列行（TS COUNT KIND NAME REASON，与 spike 同构）。
+    JOB_PULSE_NEW=0
+    local job="$1" ns="$2" rows row ts name rs key words
+    rows="$(kubectl get events -n "${ns}" -o custom-columns=TS:.lastTimestamp,COUNT:.count,KIND:.kind,NAME:.involvedObject.name,REASON:.reason 2>/dev/null)" || rows=""
+    while IFS= read -r row; do
+        [ -n "${row}" ] || continue
+        words="$(printf '%s\n' "${row}" | wc -w)"
+        [ "${words}" -ge 5 ] || continue   # 列缺失（如空 count 致字段位移）保守跳过——脉搏是可观测辅助不是判定依据（D2）
+        ts="$(printf '%s\n' "${row}" | awk '{print $1}')"
+        name="$(printf '%s\n' "${row}" | awk '{print $4}')"
+        rs="$(printf '%s\n' "${row}" | awk '{print $5}')"
+        case "${name}" in "${job}-"*) ;; *) continue ;; esac   # B2 客户端前缀过滤（<job>- 尾连字符，D5 spike 钉死）
+        key="${ts}|${name}|${rs}"
+        printf '%s' "${JOB_PULSE_SEEN:-}" | grep -qxF -- "${key}" && continue
+        JOB_PULSE_SEEN="${JOB_PULSE_SEEN:-}${key}
+"
+        log "脉搏：${row}"
+        JOB_PULSE_NEW=$((JOB_PULSE_NEW+1))
+    done <<< "${rows}"
+}
+
+job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 同步形态 = job_submit + 轮询 job_poll 组合（底座复用，design D8；外部行为与谓词化等待等价——先准入者为准）
+    # 同步路径保留段（行为等价约束）：delete 同名重跑防御（D1 禁令仅约束异步路径）+ 一次性域现行
+    # 形态 `tmp/andops/<job>`（D6「同步路径不动」，经 job_submit 第 6 参覆盖）+ 超时兜底出口与失败
+    # 诊断 logs 转储。轮询判定权威与四态语义归 job_poll（§3.3）。
+    local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns rc_poll
+    ns="$(ns_derive "${BRANCH}")"
+    kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
+    job_submit "${job}" "${layer}" "${envs}" "${image}" "${script}" \
+        "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}" || return 1
     log "等待 Job ${job} 终态（轮询 conditions，任一终态即返回）…"
-    if job_wait_terminal "${job}" "${ns}"; then
-        return 0
-    fi
-    kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
-    return 1
+    local deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
+    while :; do
+        rc_poll=0; job_poll "${job}" "${ns}" || rc_poll=$?
+        case "${rc_poll}" in
+            0) return 0 ;;
+            1) kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true; return 1 ;;
+            *)  # rc=3 进行态（含 GET 失败：线索缺失不改变判定与超时兜底，§3.3）
+                if [ "$(date +%s)" -ge "${deadline}" ]; then
+                    log "Job ${job} 等待超时（预算 ${JOB_WAIT_BUDGET}s 内未达任一终态，超时兜底出口）"
+                    kubectl logs -n "${ns}" "job/${job}" --tail=50 >&2 || true
+                    return 1
+                fi
+                sleep 3 ;;
+        esac
+    done
+}
+
+sweep_orphans() { # $1=ns $2=证据根（EV_ROOT）→ 一次性清扫「终态且无认领行」孤儿域（design D6，幂等：单次判定不等待）
+    # 判定面 = latest/<layer>/<unit>/.handle 认领锚集合（逐行句柄集合锚）：域目录名不在集合且
+    # job_poll 判终态（0=Complete / 1=Failed）即清；进行态与 GET 失败（rc=3）保守保留——
+    # 清扫是垃圾回收辅助，不构成失败出口（线索缺失不改变行为，§3.3 同源纪律）。
+    local ns="$1" ev="$2" dom rc_sweep claim_set
+    local dom_root="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
+    [ -d "${dom_root}" ] || return 0
+    claim_set="$(cat "${ev}"/latest/*/*/.handle 2>/dev/null || :)"
+    for dom in "${dom_root}"/*; do
+        [ -d "${dom}" ] || continue
+        dom="${dom##*/}"
+        case "${dom}" in andops-*) ;; *) continue ;; esac
+        printf '%s\n' "${claim_set}" | grep -qxF -- "${dom}" && continue   # 认领行在 → 在途 waiter 的域，保留
+        rc_sweep=0; job_poll "${dom}" "${ns}" >/dev/null 2>&1 || rc_sweep=$?
+        case "${rc_sweep}" in
+            0|1) rm -rf "${dom_root}/${dom}" && log "孤儿域清扫：${dom}（终态且无认领行）" ;;
+            *) : ;;
+        esac
+    done
+}
+
+gc_domain() { # $1=ns → 整 ns 一次性域连带 GC（design D6）：ns 确认删除后调用，域根随 ns 消失；
+    # 幂等（目录不存在即无事可做）；句柄是 Job 身份、域根由 ns 派生，ns 已删则全部域必然无主。
+    local ns="$1"
+    rm -rf "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
 }
 
 verb_test() {
-    local layer="" envname="" app=""   # --app 为可选过滤（默认空 = 层内全部义务被测单位）
+    local layer="" envname="" app="" async=0 collect=0 job=""   # --app 为可选过滤（默认空 = 层内全部义务被测单位）；--async 异步提交形态（design D1）；--collect 收证形态（design D6）
     while [ $# -gt 0 ]; do
         case "$1" in
             --layer) layer="$2"; shift 2 ;;
             --env) envname="$2"; shift 2 ;;
             --app) app="$2"; shift 2 ;;
+            --async) async=1; shift ;;
+            --collect) collect=1; shift ;;
+            --job) job="$2"; shift 2 ;;
             --branch) BRANCH="$2"; shift 2 ;;
             *) die "test：未知参数 $1" ;;
         esac
     done
-    [ -n "${layer}" ] || die "test：缺 --layer"
     [ -n "${BRANCH}" ] || die "test：缺 --branch"
+    [ "${async}" = "1" ] && [ "${layer}" = "e2e" ] && die "test：e2e 演练 [禁止] --async（整项目一份语义保持同步，见 proposal 非目标）"
     # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
     # 未命中（缺迭代目录）-> 回落根 test-reports/<feat_dir>/ 并报缺（证据不丢）；
     # 同名目录页脚与当前分支不符 -> die（fail-closed，不静默复用）。
@@ -672,6 +753,53 @@ verb_test() {
     if ! EV_ROOT="$(evidence_root "${BRANCH}")"; then
         die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"
     fi
+    if [ "${collect}" = "1" ]; then
+        # collect 收证形态（design D6 五步：校验 → 终态确认 → 收证 → 移除认领行 → 清域）：
+        # layer/unit 从句柄解析（句柄自带身份，--layer 不参与）；终态确认含 Failed（失败现场
+        # 证据价值最高）；防重收由「域已清」承担（收证即清域，二次 collect 域不存在显式报错）。
+        [ -n "${job}" ] || die "test --collect：缺 --job（句柄必填，来自 test --async 的 stdout）"
+        local col_layer col_tail col_unit col_fp8 ns_col dom_rc latest_rc handle_file rc_poll
+        case "${job}" in
+            andops-*) : ;;
+            *) die "test --collect：句柄 ${job} 格式非法（期望 andops-<layer>-<unit>-<fp8>，见 test --async 输出）" ;;
+        esac
+        col_layer="${job#andops-}"; col_layer="${col_layer%%-*}"
+        col_tail="${job#andops-*-}"
+        col_unit="${col_tail%-*}"
+        col_fp8="${col_tail##*-}"
+        case "${col_layer}" in
+            unit|systest) ;;
+            *) die "test --collect：句柄 ${job} 格式非法（layer 段须 unit|systest；期望 andops-<layer>-<unit>-<fp8>）" ;;
+        esac
+        [ -n "${col_unit}" ] || die "test --collect：句柄 ${job} 格式非法（缺 unit 段）"
+        printf '%s' "${col_fp8}" | grep -qE '^[0-9a-f]{8}$' || die "test --collect：句柄 ${job} 格式非法（fp8 段须 8 位 hex 指纹）"
+        ns_col="$(ns_derive "${BRANCH}")"
+        dom_rc="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns_col}/${job}"
+        latest_rc="${EV_ROOT}/latest/${col_layer}/${col_unit}"
+        handle_file="${latest_rc}/.handle"
+        rc_poll=0; job_poll "${job}" "${ns_col}" || rc_poll=$?
+        case "${rc_poll}" in
+            0|1) : ;;   # 终态（Complete / Failed 均可收证——判定权威 conditions，§3.3）
+            *)
+                if [ "${JOB_POLL_GET_OK:-1}" != "1" ]; then
+                    die "test --collect：句柄 ${job} 不在预期 ns ${ns_col}（kubectl 查无此 Job——核对 --branch 与提交分支一致）"
+                fi
+                die "test --collect：句柄 ${job} 未达终态（进行态——先用 wait --job ${job} 等待终态再收证）" ;;
+        esac
+        [ -d "${dom_rc}" ] || die "test --collect：一次性域 ${dom_rc} 不存在（Job 未产出或已被清扫/收证——防重收由域已清承担，D6）"
+        mkdir -p "${latest_rc}"
+        cp -R "${dom_rc}/." "${latest_rc}/"
+        log "收证：${dom_rc}/ -> ${latest_rc}/（${job}）"
+        if [ -f "${handle_file}" ]; then
+            grep -vxF -- "${job}" "${handle_file}" >"${handle_file}.tmp" || :
+            mv "${handle_file}.tmp" "${handle_file}"
+            log "认领行移除：${handle_file}（本句柄已收证，孤儿清扫判定面更新，D6）"
+        fi
+        rm -rf "${dom_rc}"
+        log "test --collect：完成（${col_layer}/${col_unit}，一次性域用后即清 §五）"
+        return 0
+    fi
+    [ -n "${layer}" ] || die "test：缺 --layer"
     local rc=0 junit out reason="" status
     local rrc="" tjs=0 bad=0 errs=0 skip=0
     local suites_total="" suites_bad=0 counts_json=""
@@ -688,6 +816,31 @@ verb_test() {
                     die "test：未声明的被测单位 ${app}（--layer ${layer} 的义务单位：$(printf '%s\n' "${spec_manifest}" | awk '{printf "%s ", $1}')；见 deploy/project.yaml 的 test_units）"
                 fi
                 spec_manifest="${filtered}"
+            fi
+            if [ "${async}" = "1" ]; then
+                # 异步提交形态（design D1/D6）：孤儿清扫（幂等，提交前）→ 装配 + job_submit（一次性域
+                # 缺省嵌套 ns）→ 写认领行 → stdout 句柄（逐单位一行），提交即返。认领行 [必须] 在
+                # apply 成功后写入（失败提交不留认领——die 即进程退出，天然不留）；stdout 不承载
+                # 进度（§3.1），句柄是唯一机器读面（wait/collect 的句柄入参）。
+                local ns_async fp8 handle
+                ns_async="$(ns_derive "${BRANCH}")"
+                sweep_orphans "${ns_async}" "${EV_ROOT}"
+                fp8="$(fingerprint | cut -c1-8)"
+                while read -r spec_app spec_carrier; do
+                    [ -n "${spec_app}" ] || continue
+                    case "${spec_carrier}" in
+                        shared-runner|"") ;;
+                        *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                    esac
+                    handle="andops-${layer}-${spec_app}-${fp8}"
+                    job_submit "${handle}" "${layer}" "$(compose_machine_env)" \
+                        "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
+                    mkdir -p "${EV_ROOT}/latest/${layer}/${spec_app}"
+                    printf '%s\n' "${handle}" >>"${EV_ROOT}/latest/${layer}/${spec_app}/.handle"
+                    log "test --async：已提交 ${layer}/${spec_app}，句柄=${handle}（等待用 wait --job ${handle}，收证用 test --collect --job ${handle}）"
+                    printf '%s\n' "${handle}"   # 句柄 stdout（--async 机器读面；job_submit 自身 stdout 丢弃，句柄出口收敛于此）
+                done <<< "${spec_manifest}"
+                return 0
             fi
             run_root="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
             while read -r spec_app spec_carrier; do
@@ -810,6 +963,69 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
         *) die "test：未知层 ${layer}（unit|systest|e2e|static）" ;;
     esac
     return "${rc}"
+}
+
+# ---------- wait（判据权威：design D2/D3/D4/D5；norms/AGENTS-deploy.md §3.3 等待语义） ----------
+
+verb_wait() {
+    # burst 式等待（D2）：判定权威 = Job conditions（job_poll 单次判定复用）；rc 词汇 0/1/2/3——
+    # complete / failed 含 reason / --timeout 用尽（超时认负）/ burst 尽仍在跑（节拍非错误，消费方转述
+    # 脉搏后驱动下一轮 burst）。观测中断（GET 失败，JOB_POLL_GET_OK=0）按 §3.3 [禁止] 早失败——
+    # 心跳诚实续报至 --timeout。预算交互：每轮先查 --timeout（硬出口）再查 --max-wait（节拍出口），
+    # burst 预算至少跑满（严格大于才退），timeout 优先级恒高于 burst。
+    local job="" max_wait="" timeout="" json=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --job) job="$2"; shift 2 ;;
+            --branch) BRANCH="$2"; shift 2 ;;
+            --max-wait) max_wait="$2"; shift 2 ;;
+            --timeout) timeout="$2"; shift 2 ;;
+            --json) json=1; shift ;;
+            *) die "wait：未知参数 $1" ;;
+        esac
+    done
+    [ -n "${job}" ] || die "wait：缺 --job"
+    [ -n "${BRANCH}" ] || die "wait：缺 --branch"
+    max_wait="${max_wait:-${BURST_WAIT_DEFAULT}}"
+    timeout="${timeout:-${JOB_WAIT_BUDGET}}"
+    local ns rc_poll start elapsed fails=0 new_events
+    ns="$(ns_derive "${BRANCH}")"
+    JOB_PULSE_SEEN=""
+    start="$(date +%s)"
+    while :; do
+        rc_poll=0; job_poll "${job}" "${ns}" || rc_poll=$?
+        case "${rc_poll}" in
+            0)
+                job_pulse "${job}" "${ns}"   # 终态确认即补一轮脉搏（D3 回放语义）：快速完成时序下
+                # （首轮 poll 进行态 → 次轮即终态），Pod 级事件（拉取/启动）在第一轮脉搏时点尚未发生、
+                # 之后不再有进行态轮次——终态轮补拉把窗口内积累事件转述齐，双腿谱与 spike 结论一致。
+                [ "${json}" = "1" ] && printf '{"phase":"complete","rc":0,"reason":""}\n'
+                return 0 ;;
+            1)
+                job_pulse "${job}" "${ns}"   # 同上：failed 终态轮补齐窗口内事件（失败现场事件价值最高，D6 同源）
+                [ "${json}" = "1" ] && printf '{"phase":"failed","rc":1,"reason":"%s"}\n' "${JOB_POLL_REASON}"
+                return 1 ;;
+        esac
+        elapsed=$(( $(date +%s) - start ))
+        job_pulse "${job}" "${ns}"; new_events="${JOB_PULSE_NEW:-0}"
+        if [ "${JOB_POLL_GET_OK}" != "1" ]; then
+            fails=$((fails+1))
+            log "心跳：phase=interrupted elapsed=${elapsed}s 连续查询失败=${fails}（观测中断不早失败，续报至 --timeout ${timeout}s，D4）"
+        elif [ "${new_events}" -eq 0 ]; then
+            log "心跳：phase=waiting elapsed=${elapsed}s 空闲合成心跳（本轮无新事件，§3.1 全静默禁令，D4）"
+        fi
+        if [ "${elapsed}" -ge "${timeout}" ]; then
+            log "Job ${job} 等待超时（--timeout ${timeout}s 用尽认负，观测中断与进行态均续报至此刻，D2）"
+            [ "${json}" = "1" ] && printf '{"phase":"timeout","rc":2,"reason":""}\n'
+            return 2
+        fi
+        if [ "${elapsed}" -gt "${max_wait}" ]; then
+            log "burst 尽（--max-wait ${max_wait}s 到期仍在跑，节拍非错误；消费方转述脉搏后驱动下一轮 burst，D2）"
+            [ "${json}" = "1" ] && printf '{"phase":"burst","rc":3,"reason":""}\n'
+            return 3
+        fi
+        sleep "${PULSE_INTERVAL}"
+    done
 }
 
 # ---------- recycle（判据权威：norms/AGENTS-deploy.md §3.2 四步；本仓 = 机制骨架范本，registry 深查询留接口） ----------
@@ -956,6 +1172,7 @@ SNAP_EOF
                 items+="failed|ns ${ns}|删除后复核仍存在"$'\n'; n_fail=$((n_fail+1))
             else
                 items+="reclaimed|ns ${ns}|删除并复核消失"$'\n'; n_ok=$((n_ok+1))
+                gc_domain "${ns}"   # 一次性域连带 GC（design D6）：仅在本 ns 确认删除后调用；删除失败不进此分支，域原地保留
             fi
         else
             items+="absent|ns ${ns}|幂等重入命中"$'\n'; n_absent=$((n_absent+1))
@@ -1000,6 +1217,12 @@ print(json.dumps(out, ensure_ascii=False))
 }
 
 # ---------- 参数解析 ----------
+# LIB 早退模式（AM_LIB_ONLY=1）：契约测试 (8) 组以 `AM_LIB_ONLY=1 source` 直测底座函数
+# （job_submit / job_poll 等，测试规格——design D8/D9）：函数与全局默认值已加载即返回，
+# 不触发参数解析与 VERB 分发。source 语境 return；直执行语境（不应出现）exit 0 兜底。
+if [ "${AM_LIB_ONLY:-0}" = "1" ]; then
+    return 0 2>/dev/null || exit 0
+fi
 AM_JSON=0
 VERB="${1:-}"; [ -n "${VERB}" ] || { usage; exit 2; }
 shift
@@ -1008,7 +1231,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --branch) BRANCH="$2"; shift 2 ;;
         --json) AM_JSON=1; shift ;;
-        build|up|check|test|smoke|recycle) VERB="$1"; shift ;;
+        build|up|check|test|smoke|recycle|wait) VERB="$1"; shift ;;
         --layer|--env|--app|--ns) break ;;
         -h|--help) usage; exit 0 ;;
         *) break ;;
@@ -1023,6 +1246,7 @@ case "${VERB}" in
     check)   verb_check "$@" ;;
     smoke)   verb_smoke "$@" ;;
     test)    verb_test "$@" ;;
+    wait)    verb_wait "$@" ;;
     recycle) verb_recycle "$@" ;;
     *)       usage; exit 2 ;;
 esac

@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: 迭代目录批次粒度由受理月（YYYY.MM）细化为受理日（YYYY.MM.DD）——月内多迭代时序可读 + 同月同名展示消歧；零采纳窗口内一次改齐（引擎正则 / 入口解析 / 规范措辞 / 模板 / 测试断言）
+skip_specs: true

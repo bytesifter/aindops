@@ -27,11 +27,11 @@ AndOps 无数据库、无运行时服务：**数据全部是文本文件**（mar
 
 | 产物 | 落点 | 产者 |
 |------|------|------|
-| 测试证据（单元 / 系统内 / 端到端） | 迭代内 `../../dev-notes/<YYYY.MM>-<feat_dir>/test-reports/latest/<层>/<被测单位>/`（`summary.json` + `report.md`；端到端 `latest/e2e/`）；非迭代执行单元（`master`、入口契约测试分支）落根 `../../dev-notes/test-reports/<执行单元>/latest/…` | `and-feature-qualify` |
+| 测试证据（单元 / 系统内 / 端到端） | 迭代内 `../../dev-notes/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/<层>/<被测单位>/`（`summary.json` + `report.md`；端到端 `latest/e2e/`）；非迭代执行单元（`master`、入口契约测试分支）落根 `../../dev-notes/test-reports/<执行单元>/latest/…` | `and-feature-qualify` |
 | 测试证据留档 | 证据根下 `runs/<时间戳>-<指纹前 7 位>/`（迭代内或根布局同构） | `and-feature-qualify` |
 | 集成收口报告 | `../../dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-feature-admit` |
 | 环境治理报告 | `../../dev-notes/governance/<YYYYmmdd-HHMMSS>.md` | `and-env-tidy` |
-| 三件套（需求 / 技术方案 / 测试计划） | 迭代目录 `../../dev-notes/<YYYY.MM>-<feat_dir>/` 的 `requirements.md` / `design.md` / `test-plan.md`（结构唯一权威 = `../../skills/_shared/templates/dev-notes/`） | 需求 / 方案环节 |
+| 三件套（需求 / 技术方案 / 测试计划） | 迭代目录 `../../dev-notes/<YYYY.MM.DD>-<feat_dir>/` 的 `requirements.md` / `design.md` / `test-plan.md`（结构唯一权威 = `../../skills/_shared/templates/dev-notes/`） | 需求 / 方案环节 |
 | 迭代身份锚 | 迭代目录 `README.md` 页脚 `**分支**` / `**批次**`（目录名只是投影） | 需求 / 方案环节 |
 | 迭代分析 | `../../dev-notes/analysis/` | 团队 |
 

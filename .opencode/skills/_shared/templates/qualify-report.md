@@ -59,7 +59,7 @@
 
 ## 图例
 
-- 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/<YYYY.MM>-<feat_dir>/`）；<change> = 该分支携带的 change。
+- 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/<YYYY.MM.DD>-<feat_dir>/`）；<change> = 该分支携带的 change。
 ```
 
 ## 填写规则

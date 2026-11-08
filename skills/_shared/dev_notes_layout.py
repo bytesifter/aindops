@@ -3,7 +3,7 @@
 
 单一权威分工：
 - 三件套的**结构**以 `templates/dev-notes/*.md` 的列为准（本模块只解析，不定义小节）；
-- 三件套的**落点**以 `norms/AGENTS-docs.md` §1.8 为准（迭代目录 `YYYY.MM-<feat_dir>`）；
+- 三件套的**落点**以 `norms/AGENTS-docs.md` §1.8 为准（迭代目录 `YYYY.MM.DD-<feat_dir>`）；
 - 本模块供门禁（`worktree_merge_check.py`）与契约测试共用，避免两份解析实现漂移。
 
 模板三段契约（见模板自身说明）：
@@ -23,8 +23,8 @@ DOC_FILES = (
     ("test-plan", "test-plan.md"),
 )
 
-# 迭代目录名 `<YYYY.MM>-<feat_dir>`；前缀是受理月批次，不是发布版本
-_ITER_RE = re.compile(r"^(?P<batch>\d{4}\.\d{2})-(?P<feat>.+)$")
+# 迭代目录名 `<YYYY.MM.DD>-<feat_dir>`；前缀是受理日批次，不是发布版本
+_ITER_RE = re.compile(r"^(?P<batch>\d{4}\.\d{2}\.\d{2})-(?P<feat>.+)$")
 
 # 骨架 fence：`markdown` 或 4 反引号 `markdown`（骨架内含 test-stances 时必须用 4）
 _OPEN_RE = re.compile(r"^(`{3,})markdown$")
@@ -32,14 +32,14 @@ _OPEN_RE = re.compile(r"^(`{3,})markdown$")
 _PLACEHOLDER_RE = re.compile(r"<[^<>]*>")
 # 行内非内容修饰：列表符 / 表格线 / 粗体星号 / 冒号 / 常见标点与空白
 _NOISE_RE = re.compile(r"[ \t>*|:$`~\-—…、，。；;()（）\[\]{}.]+")
-# 只剩序号 / 标签（如 R-1、D1、YYYY.MM）而无正文：视同占位（槽位标识不是内容）
+# 只剩序号 / 标签（如 R-1、D1、YYYY.MM.DD）而无正文：视同占位（槽位标识不是内容）
 _SLOT_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
 # 表格分隔行（`|---|---|`）
 _TABLE_SEP_RE = re.compile(r"^\|(\s*:?-{2,}\s*\|)+\s*$")
 
 
 def iter_dir_name(batch, feat_dir):
-    """迭代目录名 = `<YYYY.MM>-<feat_dir>`。"""
+    """迭代目录名 = `<YYYY.MM.DD>-<feat_dir>`。"""
     return f"{batch}-{feat_dir}"
 
 

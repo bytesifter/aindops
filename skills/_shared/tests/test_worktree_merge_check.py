@@ -59,9 +59,9 @@ def _write(tmp_path, rel, content=""):
     return p
 
 
-PLAN = "dev-notes/2026.11-feature-x/test-plan.md"
-EVIDENCE = "dev-notes/2026.11-feature-x/test-reports/latest"
-ITER = "2026.11-feature-x"
+PLAN = "dev-notes/2026.11.08-feature-x/test-plan.md"
+EVIDENCE = "dev-notes/2026.11.08-feature-x/test-reports/latest"
+ITER = "2026.11.08-feature-x"
 FP = "fp-test"
 
 # 回潮守卫（retire-gate-tier-residue）的封禁名单：anchor-tier 档位机器的全部符号。
@@ -181,13 +181,13 @@ def _triad(root, feature="feature-x"):
         f"# 迭代：{feature}\n\n"
         f"## 迭代目标\n\n样例迭代。\n\n"
         f"**分支**：feature/{feature}\n"
-        f"**批次**：2026.11\n"
+        f"**批次**：2026.11.08\n"
     )
     docs = {
         "README.md": readme,
         "requirements.md": (
             f"# 迭代需求：{feature}\n\n"
-            f"- 分支：feature/{feature}\n- 批次：2026.11\n\n"
+            f"- 分支：feature/{feature}\n- 批次：2026.11.08\n\n"
             "## 需求清单\n\n- R-1 样例需求\n\n"
             "## 优先级\n\n| 序号 | 优先级 | 依据 |\n|---|---|---|\n| R-1 | P1 | 样例依据 |\n\n"
             "## 判据摘要\n\n- R-1：样例判据\n\n"
@@ -196,7 +196,7 @@ def _triad(root, feature="feature-x"):
         ),
         "design.md": (
             f"# 迭代技术方案：{feature}\n\n"
-            f"- 分支：feature/{feature}\n- 批次：2026.11\n\n"
+            f"- 分支：feature/{feature}\n- 批次：2026.11.08\n\n"
             "## 背景与约束\n\n- 样例背景\n\n"
             "## 决策摘要\n\n| 序号 | 决策 | 理由 | 备选与否决原因 |\n|---|---|---|---|\n"
             "| D1 | 样例决策 | 样例理由 | 样例备选 |\n\n"
@@ -366,7 +366,7 @@ def test_plan_text_scoped_to_iteration(tmp_path):
     """计划只读本迭代的 test-plan.md，其他迭代的计划不得改变本迭代的判定。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "无环境行为改动"), ("e2e", "not_needed", "无用户场景改动")))
-    _write(tmp_path, "dev-notes/2026.11-other-feature/test-plan.md", "端到端测试\n")
+    _write(tmp_path, "dev-notes/2026.11.08-other-feature/test-plan.md", "端到端测试\n")
     _evidence(tmp_path, "unit", app="svc-a")
     r = _judge(tmp_path)
     assert r["per_layer"]["e2e"] == "skipped"
@@ -1232,22 +1232,22 @@ def test_static_checks_malformed_fail_closed(tmp_path):
 
 # ---- 任务 3.1：迭代解析（目录名快路径 + 页脚确认，四态）----
 
-def _iter_readme(root, rel, branch, batch="2026.11"):
+def _iter_readme(root, rel, branch, batch="2026.11.08"):
     _write(root, f"{rel}/README.md",
            f"# 迭代\n\n## 迭代目标\n\n样例。\n\n**分支**：{branch}\n**批次**：{batch}\n")
 
 
 def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
     """目录名后缀命中 + 页脚全 ref 一致 -> ok。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11-feature-x", "feature/feature-x")
+    _iter_readme(tmp_path, "dev-notes/2026.11.08-feature-x", "feature/feature-x")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
     assert r["status"] == "ok"
-    assert Path(r["dir"]).name == "2026.11-feature-x"
+    assert Path(r["dir"]).name == "2026.11.08-feature-x"
 
 
 def test_resolve_iteration_missing_without_candidate(tmp_path):
     """无任何后缀匹配的迭代目录 -> missing。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11-other", "feature/other")
+    _iter_readme(tmp_path, "dev-notes/2026.11.08-other", "feature/other")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/nope")
     assert r["status"] == "missing"
     assert r["dir"] is None
@@ -1255,7 +1255,7 @@ def test_resolve_iteration_missing_without_candidate(tmp_path):
 
 def test_resolve_iteration_slash_branch_not_confused(tmp_path):
     """`feature/a/b` 与 `feature/a-b` 派生同名：靠页脚全 ref 消歧，不混。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11-a-b", "feature/a/b")
+    _iter_readme(tmp_path, "dev-notes/2026.11.08-a-b", "feature/a/b")
     ok = worktree_merge_check.resolve_iteration(tmp_path, "feature/a/b")
     assert ok["status"] == "ok"
     other = worktree_merge_check.resolve_iteration(tmp_path, "feature/a-b")
@@ -1264,9 +1264,9 @@ def test_resolve_iteration_slash_branch_not_confused(tmp_path):
 
 
 def test_resolve_iteration_ambiguous_across_batches(tmp_path):
-    """跨批次同名目录且页脚均声明同一分支 -> ambiguous（不猜）。"""
-    _iter_readme(tmp_path, "dev-notes/2026.11-feature-x", "feature/feature-x")
-    _iter_readme(tmp_path, "dev-notes/2026.12-feature-x", "feature/feature-x", batch="2026.12")
+    """跨受理日批次同名目录且页脚均声明同一分支 -> ambiguous（不猜）。"""
+    _iter_readme(tmp_path, "dev-notes/2026.11.08-feature-x", "feature/feature-x")
+    _iter_readme(tmp_path, "dev-notes/2026.11.09-feature-x", "feature/feature-x", batch="2026.11.09")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
     assert r["status"] == "ambiguous"
     assert r["dir"] is None
@@ -1274,10 +1274,22 @@ def test_resolve_iteration_ambiguous_across_batches(tmp_path):
 
 def test_resolve_iteration_footer_missing_is_mismatch(tmp_path):
     """唯一候选但页脚缺 `**分支**` -> mismatch（身份不可确认即不采信）。"""
-    _write(tmp_path, "dev-notes/2026.11-feature-x/README.md", "# 迭代\n\n无页脚。\n")
+    _write(tmp_path, "dev-notes/2026.11.08-feature-x/README.md", "# 迭代\n\n无页脚。\n")
     r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
     assert r["status"] == "mismatch"
     assert "页脚" in r["reason"]
+
+
+def test_iter_footer_rejects_month_batch(tmp_path):
+    """批次粒度已细化到日（adjust-iteration-batch-granularity）：月粒度批次页脚不再被采信。"""
+    d = tmp_path / "dev-notes" / "2026.11.08-feature-x"
+    d.mkdir(parents=True)
+    (d / "README.md").write_text(
+        "# 迭代\n\n**分支**：feature/feature-x\n**批次**：2026.11\n", encoding="utf-8"
+    )
+    branch, batch = worktree_merge_check.read_iter_footer(d)
+    assert branch == "feature/feature-x"
+    assert batch is None   # 月粒度 `2026.11` 不匹配日粒度批次正则（缺省即 None）
 
 
 def test_judge_resolution_failure_blocks_fail_closed(tmp_path):
@@ -1355,8 +1367,8 @@ def test_evidence_hit_in_root_master_dir(tmp_path):
 def test_feature_label_both_directions():
     """`test-reports` 后段是 latest -> 取前一段；否则取后一段。"""
     it = worktree_merge_check._feature_label(
-        Path("dev-notes/2026.11-feature-x/test-reports/latest/unit/svc-a/summary.json"))
+        Path("dev-notes/2026.11.08-feature-x/test-reports/latest/unit/svc-a/summary.json"))
     root = worktree_merge_check._feature_label(
         Path("dev-notes/test-reports/master/latest/unit/svc-a/summary.json"))
-    assert it == "2026.11-feature-x"
+    assert it == "2026.11.08-feature-x"
     assert root == "master"

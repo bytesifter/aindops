@@ -107,16 +107,16 @@
 ```
 层 1  对外层        articles/                   宣传文章
 层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
-层 3  迭代层        dev-notes/                  <YYYY.MM>-<迭代>/（README + 三件套 + test-reports）/ governance / analysis / host / test-reports（非迭代执行单元）
+层 3  迭代层        dev-notes/                  <YYYY.MM.DD>-<迭代>/（README + 三件套 + test-reports）/ governance / analysis / host / test-reports（非迭代执行单元）
 层 4  落地层        openspec/                   proposal / design / tasks（本仓不设 specs，见 ./AGENTS.md §六.9）
 ```
 
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/AGENTS-project.md` §6.3
 - **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、三件套、测试证据与分析报告均在此层，规则见 `skills/and-env-tidy/references/governance-standards.md` §八（环境治理报告）、`skills/and-feature-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/AGENTS-test.md` §三（测试报告）
-  - **布局**：一次迭代（worktree = 分支 = feature）一个目录 `dev-notes/<YYYY.MM>-<feat_dir>/`——前缀是**受理月批次**（不是发布版本），`<feat_dir>` 由入口按分支派生（剥 `feature/` 前缀、余斜杠转连字符；纯组织标签）：
+  - **布局**：一次迭代（worktree = 分支 = feature）一个目录 `dev-notes/<YYYY.MM.DD>-<feat_dir>/`——前缀是**受理日批次**（不是发布版本），`<feat_dir>` 由入口按分支派生（剥 `feature/` 前缀、余斜杠转连字符；纯组织标签）：
     ```
-    dev-notes/<YYYY.MM>-<feat_dir>/
+    dev-notes/<YYYY.MM.DD>-<feat_dir>/
     ├── README.md          迭代索引与身份锚（页脚 **分支** / **批次**）
     ├── requirements.md    迭代需求
     ├── design.md          迭代技术方案（区别于 docs/technical/ 全局技术方案）
@@ -124,7 +124,8 @@
     ├── test-reports/      迭代测试证据（latest/ + runs/，见 AGENTS-test.md §3.2）
     └── changes/           按需拆篇视图（复杂需求 / 方案单一主题一篇）
     ```
-  - **迭代身份权威**：迭代 `README.md` 页脚 `**分支**：<全 ref>` + `**批次**：<YYYY.MM>`；`feat_dir` 有损（`feature/a/b` 与 `feature/a-b` 撞同一个派生名），必须存全 ref 才分得清。目录名只是投影——解析次序为「目录名后缀快路径 -> 页脚确认」，失败即报缺（入口回落旧路径并报缺，证据不丢；门禁阻断）。
+    存量边界：月粒度批次目录（前缀缺日段）零采纳——解析不再命中，无迁移规则；存量目录不动，新迭代一律按日粒度建。
+  - **迭代身份权威**：迭代 `README.md` 页脚 `**分支**：<全 ref>` + `**批次**：<YYYY.MM.DD>`；`feat_dir` 有损（`feature/a/b` 与 `feature/a-b` 撞同一个派生名），必须存全 ref 才分得清。目录名只是投影——解析次序为「目录名后缀快路径 -> 页脚确认」，失败即报缺（入口回落旧路径并报缺，证据不丢；门禁阻断）。
   - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。
   - **下游承接项**（[必须]）：三件套记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - **产出义务**（[必须]）：进入实施的迭代 [必须] 随迭代建立上述目录与三件套；义务随迭代建立、向前生效，存量不追溯
@@ -198,7 +199,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 愿景/路线图变更 | "roadmap""愿景""路线图""北极星" | `docs/roadmap.md` |
 | 安装/部署/构建变更 | Dockerfile/docker-compose/构建脚本 | `docs/getting-started/installation.md` |
 | 破坏性变更 | "breaking""不兼容""移除""废弃" | `CHANGELOG.md` + 所有受影响文档 |
-| 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/<YYYY.MM>-<迭代>/requirements.md`（下游承接项） |
+| 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/<YYYY.MM.DD>-<迭代>/requirements.md`（下游承接项） |
 | 技术方案/设计决策变更 | "技术方案""设计决策""技术文档""docs/technical" | `docs/technical/<topic>/` 对应文件 |
 | 上游事实变更影响概念文档正文事实 | "上游数值""版本""接口符号""概念文档" | `docs/concepts/<topic>/` 对应文件（仅声明 `真值锚：精确端` 的篇目随改；`真值锚：不朽端` 零义务） |
 
@@ -212,7 +213,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-11-05
-**版本**：3.3
+**最后更新**：2026-11-08
+**版本**：3.4
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）
