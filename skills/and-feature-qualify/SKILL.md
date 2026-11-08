@@ -18,7 +18,7 @@ metadata:
 
 ## 目标（终态，AI 判定）
 
-存在一个**已推送**的 `feature/<change>` 分支：其内容 = 最新 master + 本轮改动；已在目标测试环境验证；携带迭代目录 `dev-notes/<YYYY.MM.DD>-<feat_dir>/`（三件套 + 迭代内分层证据 + 一致性核对报告）；本轮改动已入 git 提交。
+存在一个**已推送**的 `feature/<change>` 分支：其内容 = 最新 master + 本轮改动；已在目标测试环境验证；携带迭代目录 `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`（三件套 + 迭代内分层证据 + 一致性核对报告）；本轮改动已入 git 提交。
 
 ## 执行入口
 
@@ -48,14 +48,14 @@ metadata:
 - **[门禁]** 入口为非 master 的当前会话 worktree。
 - **[门禁]** 存在改动（相对 master 有 diff 或未提交改动；含文档 / 配置，非仅代码）；否则停下报告，不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
-- **[门禁]** 迭代三件套齐备（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（按当前分支解析迭代目录；`requirements.md` / `design.md` / `test-plan.md` 存在、结构 ⊇ 执行引擎旁模板骨架、互引可检；任一 missing / unfilled / structure / template-broken / broken 即阻断，reasons 直连补课路径）；语义面（R 项 → 技术决策 → needed 层通过标准的链覆盖）由 AI 判定并留痕（结论写入验证报告）。门禁输入键 = 迭代 / 分支（`--change` 只附带任务完整性报数，不参与证据寻址与三件套判定）。
+- **[门禁]** 迭代三件套齐备（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（按当前分支解析迭代目录；`requirements.md` / `design.md` / `test-plan.md` 存在、结构 ⊇ 执行引擎旁模板骨架、互引可检；任一 missing / unfilled / structure / template-broken / broken 即阻断，reasons 直连补课路径）；语义面（R 项 → 技术决策 → needed 层通过标准的链覆盖）由 AI 判定并留痕（结论写入验证报告）。门禁输入键 = 迭代 / 分支（`--change` 只附带任务完整性报数，不参与证据寻址与三件套判定）。**豁免分支**：纯文档迭代（页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过，判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」）→ `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（G3 `not_applicable`，声明与复核结论照常留痕验证报告）；未声明 / 取值未知 / 复核未通过 → 从严照旧阻断。
   报告落点见 `references/verify-standards.md` §八。未齐备 → 停下补齐后重跑，不空跑。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[条件性义务]** **验证前本地镜像同步**（本轮改动触及 `skills/` 时）：运行 `python skills/_shared/local_copy_sync.py` 同步本 worktree 运行期副本再进入验证，使测试的 skill = 本轮改的 skill（适用判定与留痕见 standards §二）。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
-- **[条件性义务]** **change↔代码一致性核对**（见 standards §三）：入参 = 前置门禁**口径**的 change 列表（本步**重取**，不复用前置门禁时刻快照；宿主逐个喂入，不交互选择）；按 finding 的**证据强度**判定——仅**带 `<file>:<lines>` 证据的 CRITICAL** 停下，其余 finding 记账继续；列表为空 → 判「不适用（无关联 change）」并继续；核对报告落迭代目录 `dev-notes/<迭代>/test-reports/`，[禁止] 作为 `and-feature-admit` 门禁输入。
+- **[条件性义务]** **change↔代码一致性核对**（见 standards §三）：入参 = 前置门禁**口径**的 change 列表（本步**重取**，不复用前置门禁时刻快照；宿主逐个喂入，不交互选择）；按 finding 的**证据强度**判定——仅**带 `<file>:<lines>` 证据的 CRITICAL** 停下，其余 finding 记账继续；列表为空 → 判「不适用（无关联 change）」并继续；核对报告落迭代目录 `dev-notes/feature/<迭代>/test-reports/`，[禁止] 作为 `and-feature-admit` 门禁输入。
 - **[条件性义务]** 经标准入口部署到目标测试环境：先 **ensure-ready**（探就绪读面 `check --json`，含凭据 reason；未就绪驱动入口初始化），再**供给**（skill 直驱目标机 git：确保 base clone → `git worktree add <迭代分支 worktree>` → `cd <worktree>/deploy`）并驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up`；未就绪处置见 `./norms/AGENTS-deploy.md` §七（② 未就绪 → 提示 + 环境层证据记 `not_executed`，不阻断闭环）。
-- **[义务]** 按 `layers` 分层测试：执行顺序与前置闭包按 `../_shared/references/verification-pipeline.md`；三个测试步（unit / systest / e2e）一律经**入口动词 `test --layer`** 执行（unit 先于构建，失败即停；不在 skill 内自跑任何层）；证据落迭代内 `dev-notes/<迭代>/test-reports/latest/<层>/`（`summary.json` + `report.md`）；入口未命中迭代目录时回落根 `dev-notes/test-reports/<feat_dir>/latest/<层>/` 并报「缺迭代目录」（证据不丢，判据见 `./norms/AGENTS-test.md` §3.2）。
+- **[义务]** 按 `layers` 分层测试：执行顺序与前置闭包按 `../_shared/references/verification-pipeline.md`；三个测试步（unit / systest / e2e）一律经**入口动词 `test --layer`** 执行（unit 先于构建，失败即停；不在 skill 内自跑任何层）；证据落迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/`（`summary.json` + `report.md`）；入口未命中迭代目录时回落根 `dev-notes/test-reports/<feat_dir>/latest/<层>/` 并报「缺迭代目录」（证据不丢，判据见 `./norms/AGENTS-test.md` §3.2）。
 - **[义务]** 验证产物随分支提交。
 - **[义务]** 推送分支。
 

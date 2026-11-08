@@ -20,10 +20,10 @@
 
 ## 4. skill 文本层
 
-- [ ] 4.1 改 `and-feature-qualify`：SKILL.md（迭代目录路径 ×2、门禁豁免分支句）+ `references/verify-standards.md`（§二 三件套核对豁免分支与 `exempt` 留痕、表态段读取的 `not_applicable` 分支、§六 报告与证据落点路径）。验证：`grep -r "dev-notes/<YYYY" skills/and-feature-qualify/` 无旧布局残留
-- [ ] 4.2 改 `and-feature-admit`：SKILL.md 门禁行 + `references/integration-standards.md`（门禁判据含 `exempt`、证据双路径改 `feature/` 基、集成收口报告落 `governance/<ts>/`）。验证：同上 grep 无残留
-- [ ] 4.3 改 `and-env-tidy`（governance-standards 报告落 `governance/<YYYYmmdd-HHMMSS>/`）、`and-feature-discard`（discard-standards 最新报告定位改最新目录名）、`and-worktree-audit`（audit-standards 分析落 `analysis/<YYYYMMDD>-<主题>/` 子目录）。验证：三文件内旧落点 grep 无残留
-- [ ] 4.4 核对 `and-localenv-govern` 无需改动（`host/` 落点已合分类学）。验证：grep 确认其落点引用不含迭代目录与 governance 路径，核对结论记入任务勾选时注记
+- [x] 4.1 改 `and-feature-qualify`：SKILL.md（迭代目录路径 ×2、门禁豁免分支句）+ `references/verify-standards.md`（§二 三件套核对豁免分支与 `exempt` 留痕、表态段读取的 `not_applicable` 分支、§六 报告与证据落点路径）。验证：`grep -r "dev-notes/<YYYY" skills/and-feature-qualify/` 无旧布局残留（注：随改同步修正 §三/§六/§八 中本已偏离 §3.2 的根路径证据写法 → 迭代内；verify-standards 版本 2.5 → 2.6）
+- [x] 4.2 改 `and-feature-admit`：SKILL.md 门禁行 + `references/integration-standards.md`（门禁判据含 `exempt`、证据双路径改 `feature/` 基、集成收口报告落 `governance/<ts>/`）。验证：同上 grep 无残留（integration-standards 版本 2.6 → 2.7）
+- [x] 4.3 改 `and-env-tidy`（governance-standards 报告落 `governance/<YYYYmmdd-HHMMSS>/`）、`and-feature-discard`（discard-standards 最新报告定位改最新目录名）、`and-worktree-audit`（audit-standards 分析落 `analysis/<YYYYMMDD>-<主题>/` 子目录）。验证：三文件内旧落点 grep 无残留（版本 2.1→2.2 / 1.4→1.5 / 0.6→0.7；audit 版本记录补 2026-11-08 条目）
+- [x] 4.4 核对 `and-localenv-govern` 无需改动（`host/` 落点已合分类学）。验证：grep 确认其落点引用不含迭代目录与 governance 路径，核对结论记入任务勾选时注记（核对结论：其引用面仅 `dev-notes/host/<hostname>/` 四类产物与 `rollback/` 子目录——顶层 `host/` 动作目录在分类学中原样保留、内部结构不变；无 `feature/` 迭代路径、无 governance 报告路径，无需改动）
 
 ## 5. 模板层
 
