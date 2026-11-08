@@ -13,11 +13,11 @@
 
 - [x] 2.1 `.opencode/machines/active` 改为 `101`，验证：文件内容为 `101`；and-env-ready 配置面 C1 / C2 对 `101.env` 过校验（`BASE_DOMAIN` 键已退役不出现）
 - [x] 2.2 撰写临时改绑说明 `dev-notes/analysis/20261108-temp-rebind-machine-101.md`：① 动机（115 可用性过渡）② 回归条件（115 可用性恢复并验证后翻回）③ 盲区口径（临时期间 115 非缺省，看管 / 观测 115 显式 `--machine 115`）④ 回程义务（对称小 change：指针翻回 + 101 派生对象对账清理——镜像 tag / 外部入口 host，11-06 tidy 先例），验证：四要素齐备且与 design.md Decisions 2 / 5 / 6 一致
-- [ ] 2.3 提交声明变更至 `feature/rebind-andops-machine-101-temp`，验证：`git status` 干净，diff 仅含 `.opencode/machines/active` 与 `dev-notes/analysis/20261108-temp-rebind-machine-101.md`
+- [x] 2.3 提交声明变更至 `feature/rebind-andops-machine-101-temp`，验证：`git status` 干净，diff 仅含 `.opencode/machines/active` 与 `dev-notes/analysis/20261108-temp-rebind-machine-101.md`
 
 ## 3. 声明面暴露核查（本分支集成检查）
 
-- [ ] 3.1 全仓静态检索硬编码 `active=115` / `192.168.31.115` 的假设并逐个按意图裁决（预判：实现面零命中——11-06 反向检索先例 `dev-notes/analysis/20261106-rebind-115-hardcode-sweep.md`；and-machine-manage 单测 fixture 值自带 HOST 导出不读指针；`dev-notes/` 历史证据不改），验证：检索清单与逐条裁决结论留痕（commit message 或 `dev-notes/analysis/`）
+- [x] 3.1 全仓静态检索硬编码 `active=115` / `192.168.31.115` 的假设并逐个按意图裁决（预判：实现面零命中——11-06 反向检索先例 `dev-notes/analysis/20261106-rebind-115-hardcode-sweep.md`；and-machine-manage 单测 fixture 值自带 HOST 导出不读指针；`dev-notes/` 历史证据不改），验证：检索清单与逐条裁决结论留痕（commit message 或 `dev-notes/analysis/`）
 - [ ] 3.2 在本分支运行全量测试套件（含 deploy/tests 与机器寻址清单核对），暴露动态路径上的单机假设并按意图修复（fixture 化或跟随声明面），验证：套件全绿；若中途暴露新假设，裁决修复后复跑至绿
 
 ## Workflow follow-up
