@@ -22,11 +22,14 @@ andops 自身的构建部署域：定义零工作负载项目如何经标准入�
 | `build` | 幂等成功且不产出任何镜像，不触发镜像构建 |
 | `up` | 仅幂等确保目标 ns 存在，不部署任何工作负载 |
 | `check --json` | 按就绪读面契约产出；凭据缺失时 `overall=fail` + reason |
-| `test --layer` | 分层测试（unit / systest / e2e）；`--layer static` 执行 `static_checks` 静态检查（证据落 `latest/checks/`，不属测试层） |
+| `test --layer` | 分层测试（unit / systest / e2e）同步形态：阻塞至层内 Job 全部终态后收证；`--layer static` 执行 `static_checks` 静态检查（证据落 `latest/checks/`，不属测试层）。e2e 层 [禁止] `--async`（整项目一份语义保持同步） |
+| `test --async` | 异步提交形态（unit / systest）：提交前对同 ns「终态且无认领行」孤儿一次性域清扫（幂等，单次判定不等待）→ 装配 + Job 投递（`backoffLimit: 0` 失败不重试；一次性域 `tmp/andops/<ns>/<job>` 嵌套 ns）→ 写认领行（`latest/<layer>/<unit>/.handle` 追加句柄行）→ stdout 逐单位一行句柄、提交即返。重名提交显式失败（无同名替换）；认领行在 apply 成功后写入（失败提交不留认领） |
+| `test --collect --job <句柄>` | 收证形态（unit / systest，layer/unit 从句柄解析，`--layer` 不参与）：句柄校验 → 终态确认（`Failed` 亦可收证；GET 失败报「不在预期 ns」、进行态报「先用 wait 等待终态」）→ 证据落 `latest/<layer>/<unit>/` → 移除认领行 → 清一次性域。防重收由「域已清」承担（二次 collect 显式报错） |
+| `wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]` | burst 式等待：轮询至多 `--max-wait` 秒（缺省 `deploy.burst_wait`，见 `norms/agents-defaults.yaml`），轮询节拍缺省 `deploy.pulse_interval`；判定权威 = 被等 Job 的真实终态 conditions。退出码词汇：`0` complete；`1` failed（[必须] 含首要 reason）；`2` `--timeout` 用尽（超时兜底出口）；`3` burst 尽仍在跑（**节拍非错误**——消费方转述脉搏后驱动下一轮 burst）。查询失败是**观测中断**非对象失败，以中断心跳续报至 `--timeout` 认负。stderr 输出事件脉搏（ns 全量 events 按 `<job>-` 前缀过滤 + 时间戳去重回放）与空闲/中断心跳；`--json` 时 stdout 单对象 `{"phase","rc","reason"}`（phase ∈ complete/failed/timeout/burst）。句柄命名 `andops-<layer>-<unit>-<fp8>`（fp8 = 被测树指纹前 8 位；句柄不含 ns 段，ns 经 `--branch` 派生校验，不符拒绝） |
 | `smoke` | 只回答 ns 与入口自身存活 |
-| `recycle` | 幂等回收 `ns` + 镜像 tag（判据：`norms/AGENTS-deploy.md` §3.2 四步，单位 = digest）：先读运行态引用（删 `ns` 前）→ 取本机集群引用快照（七类拉取声明全量、排除目标 `ns`；快照取不到即**全停**，零删除，rc=2）→ digest 判据（候选被快照任一引用共享则**仍被引用**不删，附引用方）→ 四态报告（已回收 / 已不存在 / 仍被引用 / 删除失败）。幂等重入命中「已不存在」态、重复执行无副作用、退出码 0；存在「删除失败」→ rc=1；快照全停 → rc=2。`--json` 产出四态报告机器读面（逐项状态 + 聚合退出码，与 `check` 的 AM_JSON 约定同构） |
+| `recycle` | 幂等回收 `ns` + 镜像 tag（判据：`norms/AGENTS-deploy.md` §3.2 四步，单位 = digest）：先读运行态引用（删 `ns` 前）→ 取本机集群引用快照（七类拉取声明全量、排除目标 `ns`；快照取不到即**全停**，零删除，rc=2）→ digest 判据（候选被快照任一引用共享则**仍被引用**不删，附引用方）→ 四态报告（已回收 / 已不存在 / 仍被引用 / 删除失败）。幂等重入命中「已不存在」态、重复执行无副作用、退出码 0；存在「删除失败」→ rc=1；快照全停 → rc=2。`ns` 确认删除（复核消失）后其一次性域 `tmp/andops/<ns>/` 连带 GC；删除失败不进该分支，域原地保留。`--json` 产出四态报告机器读面（逐项状态 + 聚合退出码，与 `check` 的 AM_JSON 约定同构） |
 
-e2e 层为部署域全动词演练：按 `build → up → check → smoke → recycle`（幂等重入）完成链路并产出整项目一份端到端证据。契约测试（`tests/entry-contract.test.sh`）对 `recycle` 以假 kubectl/curl 桩离线覆盖五场景矩阵（幂等重入 / 正常回收 / 仍被引用 / 删除失败 rc=1 / 快照全停 rc=2），真集群幂等重入另经 (5r) 场景补外部效度。
+e2e 层为部署域全动词演练：按 `build → up → check → smoke → recycle`（幂等重入）完成链路并产出整项目一份端到端证据。契约测试（`tests/entry-contract.test.sh`）离线覆盖：(1r)-(6r) 等既有场景矩阵 + 底座函数组（job_submit/job_poll）+ `test --async`/`--collect` 全形态 + `wait` rc 词汇四态与脉搏回放 + `recycle` 五场景矩阵与一次性域 GC（幂等重入 / 正常回收 / 仍被引用 / 删除失败 rc=1 / 快照全停 rc=2），真集群幂等重入另经 (5r) 场景补外部效度。
 
 ## 流水线顺序与 ns 自举
 
@@ -49,5 +52,5 @@ e2e 层为部署域全动词演练：按 `build → up → check → smoke → r
 - 目标机不可达或 runner 镜像缺失时，经 `test` 产出 `status=not_executed` 的证据并写明原因；不回退到执行机本地执行（执行机薄基线，见 `norms/AGENTS-deploy.md`），不以文件缺省表达未执行，不在执行机上安装或调用任何项目工具链补跑。
 - 证据形状与落点唯一权威：`norms/AGENTS-test.md` §3.2（机器读面 + 人读面，收集方判定）。
 
-**最后更新**：2026-11-05
-**版本**：1.2
+**最后更新**：2026-11-08
+**版本**：1.3
