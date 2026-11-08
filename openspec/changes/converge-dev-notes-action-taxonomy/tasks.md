@@ -15,8 +15,8 @@
 
 ## 3. 入口层
 
-- [ ] 3.1 `deploy/deploy.sh`：迭代目录反查与证据落点改 `dev-notes/feature/<批次>-<feat_dir>/`，无迭代目录时回落根 `dev-notes/test-reports/<执行单元>/` 口径不变。验证：`bash deploy/tests/entry-contract.test.sh` 全绿
-- [ ] 3.2 `deploy/tests/entry-contract.test.sh`：`GUARD_DIR` / `D6D_DIR` / `D6M_DIR` 等全部路径断言与用例数据同步到 `feature/` 布局，新增「迭代目录在 feature/ 下时证据落迭代内」断言。验证：契约测试全绿
+- [x] 3.1 `deploy/deploy.sh`：迭代目录反查与证据落点改 `dev-notes/feature/<批次>-<feat_dir>/`，无迭代目录时回落根 `dev-notes/test-reports/<执行单元>/` 口径不变。验证：`bash deploy/tests/entry-contract.test.sh` 全绿（注：本机无 kubectl，集群段 (1)(2)(3)(5r)(6)(6d)(6i) 按测试文件自身约定显式 SKIP；离线段 (5)(7)-(11)(6n) 全绿——(6n) 页脚守卫证明 `feature/` 反查已生效；集群全量复跑归 8.1）
+- [x] 3.2 `deploy/tests/entry-contract.test.sh`：`GUARD_DIR` / `D6D_DIR` / `D6M_DIR` 等全部路径断言与用例数据同步到 `feature/` 布局，新增「迭代目录在 feature/ 下时证据落迭代内」断言。验证：契约测试全绿（pass=93 fail=0 skip=7；随本任务修正 (6d) 段「离线」误标——static 层经 job_run 需集群真实出证，桩不执行容器脚本，收编入 kubectl 守卫与 (6i) 同口径，clean-up trap 补 D6D_DIR/D6M_DIR 兜底）
 
 ## 4. skill 文本层
 
