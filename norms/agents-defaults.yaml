@@ -126,26 +126,38 @@ layout:
         ├── systest/  # 系统内测试
         └── e2e/      # 端到端测试
   dev_notes: |
-    # 迭代层目录（权威见 AGENTS-docs.md §1.8 四层分层）
+    # 迭代层目录——动作分类学（权威见 AGENTS-docs.md §1.8 四层分层；总账见 dev-notes/README.md）
+    # 顶层只允许动作类目录：每类动作一个目录，每次动作一个子目录，实例禁止平铺顶层
     dev-notes/
-    ├── <YYYY.MM.DD>-<feat_dir>/    # 一个迭代（worktree = 分支 = feature）一个目录；前缀是受理日批次，不是发布版本
-    │   ├── README.md            # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**）
-    │   ├── requirements.md      # 迭代需求（结构以 _shared/templates/dev-notes/requirements.md 为唯一权威）
-    │   ├── design.md            # 迭代技术方案（区别于 docs/technical/ 全局技术方案）
-    │   ├── test-plan.md         # 测试计划（含 test-stances 表态段；权威见 AGENTS-test.md §3.1）
-    │   ├── test-reports/        # 迭代测试证据（权威见 AGENTS-test.md §3.2）
-    │   │   ├── latest/          # 准出与合并门禁读取
-    │   │   │   ├── <层>/<被测单位>/   # summary.json（机器读）+ report.md（人读）
-    │   │   │   └── e2e/               # 端到端整项目一份
-    │   │   └── runs/            # 每次执行留档：<时间戳>-<指纹前 7 位>/
-    │   └── changes/             # 按需拆篇视图（复杂需求 / 方案单一主题一篇）
-    ├── governance/       # 治理报告（环境治理见 and-env-tidy/references/governance-standards.md §八；集成收口见 and-feature-admit/references/integration-standards.md §八）
-    ├── analysis/         # 分析报告（按 topic 分目录 + README 拆篇，对内/过程产物/数据证据，权威见 AGENTS-docs.md §1.8）
-    ├── host/             # 主机治理运行证据（落点规则随 and-localenv-govern）
-    └── test-reports/     # 非迭代执行单元证据（master / 入口契约测试分支；权威见 AGENTS-test.md §3.2）
-        └── <执行单元>/
-            ├── latest/
-            └── runs/
+    ├── README.md                      # 动作分类学总账（静态说明页，不维护实时索引）
+    ├── feature/                       # 迭代动作（人建目录，qualify / admit 消费）
+    │   └── <YYYY.MM.DD>-<feat_dir>/   # 一个迭代（worktree = 分支 = feature）一个目录；前缀是受理日批次，不是发布版本
+    │       ├── README.md              # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**；纯文档迭代加 **形态**：纯文档）
+    │       ├── requirements.md        # 迭代需求（结构以 _shared/templates/dev-notes/requirements.md 为唯一权威）
+    │       ├── design.md              # 迭代技术方案（区别于 docs/technical/ 全局技术方案）
+    │       ├── test-plan.md           # 测试计划（含 test-stances 表态段；权威见 AGENTS-test.md §3.1）
+    │       ├── test-reports/          # 迭代测试证据（权威见 AGENTS-test.md §3.2）
+    │       │   ├── latest/            # 准出与合并门禁读取
+    │       │   │   ├── <层>/<被测单位>/   # summary.json（机器读）+ report.md（人读）
+    │       │   │   └── e2e/               # 端到端整项目一份
+    │       │   └── runs/              # 每次执行留档：<时间戳>-<指纹前 7 位>/
+    │       └── changes/               # 按需拆篇视图（复杂需求 / 方案单一主题一篇）
+    ├── analysis/                      # 分析动作（and-worktree-audit + 人工）
+    │   └── <YYYYMMDD>-<主题>/
+    │       └── report.md              # 分析报告（基调「假设 -> 数据 -> 判决」，权威见 AGENTS-docs.md §1.8）
+    ├── governance/                    # 治理动作（and-env-tidy / and-feature-admit / and-feature-discard；三类混居靠报告头部标识区分）
+    │   └── <YYYYmmdd-HHMMSS>/
+    │       └── report.md              # 环境治理见 and-env-tidy/references/governance-standards.md §八；集成收口见 and-feature-admit/references/integration-standards.md §八
+    ├── host/                          # 主机治理运行证据（落点规则随 and-localenv-govern）
+    │   └── <hostname>/
+    ├── test-reports/                  # 非迭代执行单元证据（master / 入口契约测试分支；权威见 AGENTS-test.md §3.2）
+    │   └── <执行单元>/
+    │       ├── latest/
+    │       └── runs/
+    └── archive/                       # 史前存档（封闭：不作新产物落点，不进门禁判据域）
+        ├── requirements/              # 前三件套时代旧树，2026-11-08 git mv 留史；互引路径为时间点快照不回改
+        ├── proposals/
+        └── test-plans/
   notebook: |
     notebook/
     ├── <topic>/           # 按主题分类，一层子目录

@@ -95,7 +95,7 @@
 
 [必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 / 总览 / 残区 / 图例）可自由排布，契约小节（`## 候选对象（未合并）` 与 `## 派生残留（无主）`）稳定、[禁止] 改动。
 
-报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/`（迭代层治理报告子域，见 `./norms/AGENTS-docs.md` §1.8），文件名 `<YYYYmmdd-HHMMSS>.md`。
+报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/AGENTS-docs.md` §1.8）。
 
 [必须] **集群侧对账的观测三态**：入口未声明（`./norms/AGENTS-deploy.md` §七①）/ 未就绪（②）/ 无运行时（③）→ 集群侧派生残留对账 [必须] 记「**未观测（原因）**」并入报告「要点·需要你处理」，[禁止] 记「不适用」——三态判据指针引用 `./norms/AGENTS-deploy.md` §七，本文件不复述；`env: skip` 项目整体不适用（§四 环境层适用性先读声明）。
 
@@ -104,7 +104,7 @@
 ## 默认值
 
 - `session_idle_days`：见 and-env-tidy skill 默认（可经项目 `.opencode/andops.yaml` 覆盖）
-- 报告目录：**`dev-notes/governance`**（master worktree 根下相对路径；skill 内置）
+- 报告目录：**`dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`**（master worktree 根下相对路径；时间戳子目录 + 固定文件名；skill 内置）
 
 [推荐] 执行时可按需手动输入覆盖（如 `--idle-days <天数>`）。
 
@@ -116,6 +116,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-10-24
-**版本**：2.1
+**最后更新**：2026-11-08
+**版本**：2.2
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

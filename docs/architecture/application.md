@@ -82,7 +82,7 @@ flowchart TD
 
 ## 5. Skill 间编排
 
-- **执行族主线交接**：`and-feature-qualify` 落测试证据（`../../dev-notes/test-reports/`）→ `and-feature-admit` 的合并门禁 G3 消费证据与代码指纹（`worktree_merge_check.py`），放行才合并。
+- **执行族主线交接**：`and-feature-qualify` 落测试证据（`../../dev-notes/feature/<迭代>/test-reports/`）→ `and-feature-admit` 的合并门禁 G3 消费证据与代码指纹（`worktree_merge_check.py`），放行才合并。
 - **看管 → 废弃**：`and-env-tidy` 落环境治理报告；`and-feature-discard` 以**最近一份**看管报告为候选清单执行受控删除，不自行盘点决策。
 - **审计族旁路**：五个审计 skill 只读运行、不写证据面，以工作区现状与规范 / 设计声明为输入，与执行族不共享运行状态。
 - **就绪读面**：`and-env-ready` 以只读五面诊断提供就绪读数，B 线（项目接入）验证环境时消费。

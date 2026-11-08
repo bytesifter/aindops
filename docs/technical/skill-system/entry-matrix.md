@@ -12,10 +12,10 @@
 | `and-env-ready` | 当前项目（源仓库 / 下游，可分发） | 当前项目五面（配置 / skill / 机器 / 项目实现 / 制品） | 就绪度报告；配置修复；整备 |
 | `and-machine-manage` | 仅 andops（`.opencode/skills/and-machine-manage/`，不分发） | 机器域声明机器（供给 / 修复 / 观测 / 执行） | 机器可读结果；首验证据 |
 | `and-localenv-govern` | 本地执行主机（agent 独跑；仅本仓，不分发） | 本机 agent 开发环境声明边界内的垃圾对象（clean）与可搬移对象（migrate，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
-| `and-feature-qualify` | 非 master worktree | 当前 worktree | `dev-notes/test-reports/<feature>/`；已推分支 |
-| `and-feature-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / 分支派生对象（目标机工作树 + ns + 镜像）/ 本地工作树 + 分支 | `dev-notes/governance/<ts>.md`；`dev-notes/test-reports/<master>/` |
-| `and-env-tidy` | master worktree | 全部本地工作树 / 分支 / 会话（含游离态）+ 目标机分支派生（审计） | `dev-notes/governance/<ts>.md` |
-| `and-feature-discard` | master worktree（硬顺序于 `and-env-tidy` 之后） | 候选清单中经人挑选的未合并对象 | `dev-notes/governance/<ts>.md` |
+| `and-feature-qualify` | 非 master worktree | 当前 worktree | `dev-notes/feature/<迭代>/test-reports/`；已推分支 |
+| `and-feature-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / 分支派生对象（目标机工作树 + ns + 镜像）/ 本地工作树 + 分支 | `dev-notes/governance/<ts>/report.md`；`dev-notes/test-reports/<master>/` |
+| `and-env-tidy` | master worktree | 全部本地工作树 / 分支 / 会话（含游离态）+ 目标机分支派生（审计） | `dev-notes/governance/<ts>/report.md` |
+| `and-feature-discard` | master worktree（硬顺序于 `and-env-tidy` 之后） | 候选清单中经人挑选的未合并对象 | `dev-notes/governance/<ts>/report.md` |
 | `and-version-release` | —（占位 · 未实现） | — | 被调用即停下报告 |
 | `and-norm-audit` | 用户手动触发 | 规范体系自身（`AGENTS-*.md`） | 可分维度问题清单 |
 | `and-implementation-audit` | 用户手动触发 | 代码 vs 设计声明（四类声明源） | 四态判定只读报告 |
