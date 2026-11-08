@@ -24,15 +24,15 @@
 
 ## 4. 考古迁移执行（纯 git mv，不改内容）
 
-- [ ] 4.1 批量搬移三树 103 目录与证据 98 目录进还原迭代目录（`<merge日期>-<feat_dir>/legacy/<树名>/<change名>/` 与 `test-reports/`）——验证：搬移前后文件数与字节数守恒核对全过
-- [ ] 4.2 批量生成 81 个还原迭代目录的 README 身份锚（「考古还原，非当期产物」声明 + 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记）——验证：81 个 README 齐备、抽样 3 个页脚锚与 git log 命中
-- [ ] 4.3 master 92 次 runs 按 3.3 清单归位 `governance/<ts>/evidence/runs/`（对不上者按判定表回落收容登记）——验证：对齐清单逐条落位、governance 目录计数守恒
-- [ ] 4.4 拆除 `dev-notes/archive/`（含 README.md 封存说明的处置）——验证：archive/ 目录不存在、全仓旧路径检索真残留 0
+- [x] 4.1 批量搬移三树 103 目录与证据 98 目录进还原迭代目录（`<merge日期>-<feat_dir>/legacy/<树名>/<change名>/` 与 `test-reports/`）——验证：搬移前后文件数与字节数守恒核对全过
+- [x] 4.2 批量生成 81 个还原迭代目录的 README 身份锚（「考古还原，非当期产物」声明 + 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记）——验证：81 个 README 齐备、抽样 3 个页脚锚与 git log 命中
+- [x] 4.3 master 92 次 runs 按 3.3 清单归位 `governance/<ts>/evidence/runs/`（对不上者按判定表回落收容登记）——验证：对齐清单逐条落位、governance 目录计数守恒
+- [x] 4.4 拆除 `dev-notes/archive/`（含 README.md 封存说明的处置）——验证：archive/ 目录不存在、全仓旧路径检索真残留 0
 
 ## 5. 漏网点与配置同步
 
-- [ ] 5.1 `openspec/config.yaml` context 的 dev-notes 描述更新为新布局（历史迭代形态 + 回落收容 + 无 archive）——验证：context 与 §1.8 逐条一致
-- [ ] 5.2 norms 修订处附存量项目迁移指引段（其他项目 deploy/ 自理的接引说明，一段话）——验证：指引段命中 AGENTS-docs 或 AGENTS-deploy 修订处、不含规则正文复述
+- [x] 5.1 `openspec/config.yaml` context 的 dev-notes 描述更新为新布局（历史迭代形态 + 回落收容 + 无 archive）——验证：context 与 §1.8 逐条一致
+- [x] 5.2 norms 修订处附存量项目迁移指引段（其他项目 deploy/ 自理的接引说明，一段话）——验证：指引段命中 AGENTS-docs 或 AGENTS-deploy 修订处、不含规则正文复述
 
 ## 6. 全量验证与留痕
 
