@@ -8,10 +8,10 @@
 
 ## 2. 引擎层
 
-- [ ] 2.1 `skills/_shared/dev_notes_layout.py`：新增迭代目录基路径常量（`dev-notes/feature/`）与形态声明解析（页脚 `**形态**` 行）。验证：`python -m pytest skills/_shared/tests/test_dev_notes_templates.py -q` 全绿
-- [ ] 2.2 `skills/_shared/worktree_merge_check.py`：`resolve_iteration` 扫描基路径改 `dev-notes/feature/`，`plan_text_of` / `_evidence_roots` / `docs_triad` 三处读点同步拼接，`FINGERPRINT_EXCLUDES` 改 `dev-notes/archive/` 整体排除；存量相关单测路径同步。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q` 全绿
-- [ ] 2.3 `worktree_merge_check.py` 新增豁免判定：页脚形态声明 + 本轮 diff ⊆ 白名单复核（违例阻断并给出违例路径），`docs_triad` 新增 `exempt` 取值，G3 新增 `not_applicable` 结局。验证：新增单测三例全绿——未声明从严（现行阻断不变）/ 声明且白名单内（exempt + not_applicable）/ 声明但越界（阻断并列出违例路径）
-- [ ] 2.4 引擎层全量回归。验证：`python -m pytest skills/_shared/tests/ -q` 全绿
+- [x] 2.1 `skills/_shared/dev_notes_layout.py`：新增迭代目录基路径常量（`dev-notes/feature/`）与形态声明解析（页脚 `**形态**` 行）。验证：`python -m pytest skills/_shared/tests/test_dev_notes_templates.py -q` 全绿
+- [x] 2.2 `skills/_shared/worktree_merge_check.py`：`resolve_iteration` 扫描基路径改 `dev-notes/feature/`，`plan_text_of` / `_evidence_roots` / `docs_triad` 三处读点同步拼接，`FINGERPRINT_EXCLUDES` 改 `dev-notes/archive/` 整体排除；存量相关单测路径同步。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q` 全绿
+- [x] 2.3 `worktree_merge_check.py` 新增豁免判定：页脚形态声明 + 本轮 diff ⊆ 白名单复核（违例阻断并给出违例路径），`docs_triad` 新增 `exempt` 取值，G3 新增 `not_applicable` 结局。验证：新增单测三例全绿——未声明从严（现行阻断不变）/ 声明且白名单内（exempt + not_applicable）/ 声明但越界（阻断并列出违例路径）
+- [x] 2.4 引擎层全量回归。验证：`python -m pytest skills/_shared/tests/ -q` 全绿
 
 ## 3. 入口层
 
