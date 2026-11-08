@@ -29,7 +29,7 @@
 ## 5. 规范立法与文档（design D7）
 
 - [x] 5.1 立法 `norms/AGENTS-deploy.md`：§三 动词表增 `wait` 条目（含 rc 词汇）与 `test --async` / `--collect` 形态条目、§3.1 test 豁免面退役（异步等待期脉搏即心跳，长动作集合与豁免表述修订）；验证：文内 §锚引用一致（无悬空指针）、模态标记 `[必须]/[禁止]/[推荐]` 合规、与 §3.3 判定权威无强度冲突
-- [ ] 5.2 增默认值 `norms/agents-defaults.yaml`：`deploy.pulse_interval` / `deploy.burst_wait` 两键；验证：YAML 可解析、`deploy/deploy.sh` 经引用消费（grep 可见键名）、规范正文未写死数值（§六.5）
+- [x] 5.2 增默认值 `norms/agents-defaults.yaml`：`deploy.pulse_interval` / `deploy.burst_wait` 两键；验证：YAML 可解析、`deploy/deploy.sh` 经引用消费（grep 可见键名）、规范正文未写死数值（§六.5）
 - [ ] 5.3 同步 `deploy/README.md` 动词表：`test` 异步形态、`wait` 全条目（参数 / rc 词汇 / `--json` 形状 / 句柄命名）；验证：文档条目与入口实际参数面一致（对照 deploy.sh case 分支逐项核对）
 
 ## 6. 迭代三方案（AGENTS-docs.md §1.8 义务）

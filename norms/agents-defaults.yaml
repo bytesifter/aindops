@@ -184,6 +184,13 @@ deploy:
   # 长动作（build/up/warm）执行读面的全静默上限（秒）：全静默超过该时长即违约；
   # 存活由入口自身心跳保证，不依赖内层构建工具的输出行为（见 AGENTS-deploy.md §3.1）。
   progress_heartbeat_seconds: 30
+  # wait 动词（异步测试等待）预算缺省：
+  #   pulse_interval —— 事件脉搏轮询节拍（秒）；
+  #   burst_wait —— 单次 burst 等待预算缺省（秒，到期仍在跑 rc=3 节拍非错误，消费方驱动下一轮 burst）。
+  # 消费面：deploy/deploy.sh def_deploy_key（缺键时入口内置兜底）；ANDOPS_PULSE_INTERVAL 为测试缝，
+  # 仅测试注入不入契约面。语义权威见 deploy/README.md wait 动词条目。
+  pulse_interval: 10
+  burst_wait: 300
 
 # ================================================================
 # machine —— 机器域可迭代默认值（机械基线）
