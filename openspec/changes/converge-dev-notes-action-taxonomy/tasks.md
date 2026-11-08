@@ -1,0 +1,49 @@
+# Tasks
+
+## 1. 规范层（判据权威先行）
+
+- [ ] 1.1 改 `norms/AGENTS-docs.md` §1.8：布局改版（迭代目录收 `dev-notes/feature/`、顶层动作类清单 feature/analysis/governance/host/test-reports/archive、治理与分析动作子目录粒度、`archive/` 史前层）+ 三件套豁免条款（页脚 `**形态**：纯文档` 声明 + 白名单 `docs/ articles/ dev-notes/` 机械复核 + 未声明从严 + `exempt` / `not_applicable` 取值）+ 存量边界段改口径指向 `archive/`，并更新结尾「最后更新 / 版本」。验证：`python skills/_shared/tests/check_norms.py` 通过，§1.8 与 dev-notes/README 互为指针不复述
+- [ ] 1.2 改 `norms/AGENTS-test.md` §3.1（G3「无计划即阻断」补 `not_applicable` 例外：仅限形态声明且机械复核通过）、§3.2（迭代内证据路径改 `dev-notes/feature/<iter>/`，根布局回落口径不变），更新元数据。验证：`check_norms.py` 通过
+- [ ] 1.3 重画 `norms/agents-defaults.yaml` 的 `layout.dev_notes`（七顶层条目 + feature 内部结构 + governance/analysis 子目录粒度 + archive/）。验证：YAML 解析通过 + `python -m pytest skills/_shared/tests/test_norms_resolver.py -q` 全绿
+
+## 2. 引擎层
+
+- [ ] 2.1 `skills/_shared/dev_notes_layout.py`：新增迭代目录基路径常量（`dev-notes/feature/`）与形态声明解析（页脚 `**形态**` 行）。验证：`python -m pytest skills/_shared/tests/test_dev_notes_templates.py -q` 全绿
+- [ ] 2.2 `skills/_shared/worktree_merge_check.py`：`resolve_iteration` 扫描基路径改 `dev-notes/feature/`，`plan_text_of` / `_evidence_roots` / `docs_triad` 三处读点同步拼接，`FINGERPRINT_EXCLUDES` 改 `dev-notes/archive/` 整体排除；存量相关单测路径同步。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q` 全绿
+- [ ] 2.3 `worktree_merge_check.py` 新增豁免判定：页脚形态声明 + 本轮 diff ⊆ 白名单复核（违例阻断并给出违例路径），`docs_triad` 新增 `exempt` 取值，G3 新增 `not_applicable` 结局。验证：新增单测三例全绿——未声明从严（现行阻断不变）/ 声明且白名单内（exempt + not_applicable）/ 声明但越界（阻断并列出违例路径）
+- [ ] 2.4 引擎层全量回归。验证：`python -m pytest skills/_shared/tests/ -q` 全绿
+
+## 3. 入口层
+
+- [ ] 3.1 `deploy/deploy.sh`：迭代目录反查与证据落点改 `dev-notes/feature/<批次>-<feat_dir>/`，无迭代目录时回落根 `dev-notes/test-reports/<执行单元>/` 口径不变。验证：`bash deploy/tests/entry-contract.test.sh` 全绿
+- [ ] 3.2 `deploy/tests/entry-contract.test.sh`：`GUARD_DIR` / `D6D_DIR` / `D6M_DIR` 等全部路径断言与用例数据同步到 `feature/` 布局，新增「迭代目录在 feature/ 下时证据落迭代内」断言。验证：契约测试全绿
+
+## 4. skill 文本层
+
+- [ ] 4.1 改 `and-feature-qualify`：SKILL.md（迭代目录路径 ×2、门禁豁免分支句）+ `references/verify-standards.md`（§二 三件套核对豁免分支与 `exempt` 留痕、表态段读取的 `not_applicable` 分支、§六 报告与证据落点路径）。验证：`grep -r "dev-notes/<YYYY" skills/and-feature-qualify/` 无旧布局残留
+- [ ] 4.2 改 `and-feature-admit`：SKILL.md 门禁行 + `references/integration-standards.md`（门禁判据含 `exempt`、证据双路径改 `feature/` 基、集成收口报告落 `governance/<ts>/`）。验证：同上 grep 无残留
+- [ ] 4.3 改 `and-env-tidy`（governance-standards 报告落 `governance/<YYYYmmdd-HHMMSS>/`）、`and-feature-discard`（discard-standards 最新报告定位改最新目录名）、`and-worktree-audit`（audit-standards 分析落 `analysis/<YYYYMMDD>-<主题>/` 子目录）。验证：三文件内旧落点 grep 无残留
+- [ ] 4.4 核对 `and-localenv-govern` 无需改动（`host/` 落点已合分类学）。验证：grep 确认其落点引用不含迭代目录与 governance 路径，核对结论记入任务勾选时注记
+
+## 5. 模板层
+
+- [ ] 5.1 改 `skills/_shared/templates/governance-report.md` 与 `integration-report.md`：落盘路径改 `<子目录>/report.md`，取值枚举加 `exempt` / `not_applicable`（integration-report 未合并原因枚举同步）。验证：`python -m pytest skills/_shared/tests/test_integration_report_template.py skills/_shared/tests/test_dev_notes_templates.py -q` 全绿
+- [ ] 5.2 改 `skills/_shared/templates/qualify-report.md`：门禁留痕行加「形态声明 / 复核结果」字段。验证：模板测试全绿
+
+## 6. 文档层
+
+- [ ] 6.1 重写 `dev-notes/README.md`：动作分类学总账表（类 → 目录 → 实例粒度 → 唯一生产者）、迭代目录 `feature/` 布局与页脚（含 `**形态**` 行写法）、证据落点、`archive/` 说明；保持「不维护实时索引」与「不复述 §1.8」纪律。验证：与 AGENTS-docs §1.8 交叉核对指针一致
+- [ ] 6.2 同步 `docs/` 引用面（roadmap、architecture 四篇、technical/skill-system/entry-matrix 等涉及 dev-notes 布局描述处）。验证：`grep -rn "dev-notes" docs/` 逐处核对为新布局口径
+
+## 7. 存量迁移（代码与规范改动全部提交后执行）
+
+- [ ] 7.1 `git mv` 六个迭代目录（2026.11.07-* ×2、2026.11.08-* ×4）进 `dev-notes/feature/`。验证：`git status` 无未预期改动；对六个分支跑 `worktree_merge_check.py --branch <分支>` 的迭代解析全 `ok`
+- [ ] 7.2 `git mv` `proposals|requirements|test-plans/` 三树进 `dev-notes/archive/`（保持兄弟结构），archive 内留一行「时间点快照，互引路径不回改」说明。验证：全仓检索 `dev-notes/(proposals|requirements|test-plans)` 在 norms/skills/deploy/docs 活跃面 0 残留（存量树与归档 change 除外）
+- [ ] 7.3 `git mv` `analysis/` 7 个平文件 → `analysis/<原文件名去后缀>/`、`governance/` 100 个平文件 → `governance/<原文件名去后缀>/`（内部文件名不强改）。验证：两目录 `ls` 无平级 `.md` 文件，抽查 3 个子目录内容完整
+- [ ] 7.4 `test-reports/` 98 个旧执行单元目录原地不动的决定复核（确认无规范或脚本引用其位置变化）。验证：grep 检索根 test-reports 消费点仅剩 master 与入口回落路径
+
+## 8. 全量验证
+
+- [ ] 8.1 引擎与入口全量：`python -m pytest skills/_shared/tests/ -q` 全绿 + `bash deploy/tests/entry-contract.test.sh` 全绿。验证：两条命令退出码 0
+- [ ] 8.2 全仓旧路径检索清零并留痕：`norms/ skills/ deploy/ docs/` 中 `dev-notes/<YYYY.MM.DD>-`、`dev-notes/proposals`、`dev-notes/requirements`、`dev-notes/test-plans`、`dev-notes/governance/<ts>.md` 平文件式落点出现 0 次（存量树与归档 change 除外）。验证：检索输出记录进本迭代验证材料
+- [ ] 8.3 新布局端到端复核：六迭代目录在新基路径下 `docs_triad` 复测全 `ok`；`resolve_iteration` 对不存在分支报 `missing`（不误读 archive/ 与 test-reports/ 内容）。验证：判定 JSON 输出留痕
