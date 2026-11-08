@@ -50,12 +50,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | |
-| unit | 未执行(待 T2) | |
-| integration（系统内） | 未执行(待 T2) | |
-| e2e | 未执行(待 T2) | |
+| 部署（`--branch`=master） | 未执行(不适用) | 零工作负载入口（deploy/project.yaml 空镜像清单）+ G0 就绪门 fail：`deploy.sh check --json` → `{"overall":"fail","reason":"kubectl 不可用（目标机集群未就绪）"}`（目标机 115，机器声明面 `.opencode/machines/active`） |
+| unit | 未执行 | G0 fail 后经入口 `test --layer unit` 试跑留痕：入口拒绝（缺 `dev-notes/feature/<YYYY.MM.DD>-master/` 迭代目录——master 非迭代执行单元；`unit/andops` carrier=shared-runner 装配未实现，需集群），exit=1——按就绪三态②记 not_executed，不阻断收口 |
+| integration（系统内） | 未执行 | 前置闭包未满足（unit 未执行 / build / up 未执行），按流水线失败即停记 not_executed |
+| e2e | 未执行 | 同上（前置 up 未满足） |
 
-- 集成验证在合并 / 归档 / 收口提交与发布之后执行；T2 验证后填空。
+- **T2 记账说明**：本轮合并（`465e505`，指纹 `c581ff16`）晚于上轮治理会话的 master 集成验证（`latest/` 既有证据指纹 `7aefc12`，2026-11-08T14:46~14:48，对应合并前 master `906cf5e`）——既有证据对本轮过期，原样保留不删改。本轮无执行 → 无 runs 原始件回传义务；[禁止] 在 `latest/` 落合成 not_executed 证据（避免污染未来同指纹迭代的根证据寻址）。环境层验证待集群就绪后由下一轮收口 / 看管补跑（入口初始化归 `and-machine-manage` 机器域供给）。
+- 集成验证在合并 / 归档 / 收口提交与发布之后执行；T2 验证后填空（本节即 T2 填空，T1 判定未改写）。
 
 ## 未合并（原因）
 
