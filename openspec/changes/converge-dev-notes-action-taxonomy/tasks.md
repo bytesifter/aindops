@@ -37,10 +37,10 @@
 
 ## 7. 存量迁移（代码与规范改动全部提交后执行）
 
-- [ ] 7.1 `git mv` 六个迭代目录（2026.11.07-* ×2、2026.11.08-* ×4）进 `dev-notes/feature/`。验证：`git status` 无未预期改动；对六个分支跑 `worktree_merge_check.py --branch <分支>` 的迭代解析全 `ok`
-- [ ] 7.2 `git mv` `proposals|requirements|test-plans/` 三树进 `dev-notes/archive/`（保持兄弟结构），archive 内留一行「时间点快照，互引路径不回改」说明。验证：全仓检索 `dev-notes/(proposals|requirements|test-plans)` 在 norms/skills/deploy/docs 活跃面 0 残留（存量树与归档 change 除外）
-- [ ] 7.3 `git mv` `analysis/` 7 个平文件 → `analysis/<原文件名去后缀>/`、`governance/` 100 个平文件 → `governance/<原文件名去后缀>/`（内部文件名不强改）。验证：两目录 `ls` 无平级 `.md` 文件，抽查 3 个子目录内容完整
-- [ ] 7.4 `test-reports/` 98 个旧执行单元目录原地不动的决定复核（确认无规范或脚本引用其位置变化）。验证：grep 检索根 test-reports 消费点仅剩 master 与入口回落路径
+- [x] 7.1 `git mv` 六个迭代目录（2026.11.07-* ×2、2026.11.08-* ×4）进 `dev-notes/feature/`。验证：`git status` 无未预期改动；对六个分支跑 `worktree_merge_check.py --branch <分支>` 的迭代解析全 `ok`（注：全部 R 纯 rename；实测跑了七分支含本迭代自身——其目录建库时已按新布局在 feature/ 下，七分支 iteration_status 全 ok、docs_triad 全 ok）
+- [x] 7.2 `git mv` `proposals|requirements|test-plans/` 三树进 `dev-notes/archive/`（保持兄弟结构），archive 内留一行「时间点快照，互引路径不回改」说明。验证：全仓检索 `dev-notes/(proposals|requirements|test-plans)` 在 norms/skills/deploy/docs 活跃面 0 残留（存量树与归档 change 除外）（注：新建 archive/README.md 承载说明；grep 两处命中均非残留——agents-defaults.yaml 迭代内 `requirements.md` 文件名误中、data.md:38 归档去向说明本身）
+- [x] 7.3 `git mv` `analysis/` 7 个平文件 → `analysis/<原文件名去后缀>/`、`governance/` 100 个平文件 → `governance/<原文件名去后缀>/`（内部文件名不强改）。验证：两目录 `ls` 无平级 `.md` 文件，抽查 3 个子目录内容完整（注：实际数 analysis 9 / governance 101（任务清单为摸排时估值）；迁移后 analysis 13 子目录（4 旧 + 9 新）、governance 101 子目录；git mv 需先 mkdir 目标目录）
+- [x] 7.4 `test-reports/` 98 个旧执行单元目录原地不动的决定复核（确认无规范或脚本引用其位置变化）。验证：grep 检索根 test-reports 消费点仅剩 master 与入口回落路径（注：全部命中逐处核对——norms 两类落点定义、引擎回落寻址、入口回落断言、master 集成验证报告落 `test-reports/master/`、test-report.md 模板 `<feature>` 为执行单元形状示例；99 目录（98 旧 + master）原地未动，无一处要求旧目录搬家）
 
 ## 8. 全量验证
 
