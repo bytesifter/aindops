@@ -18,7 +18,7 @@
 ## 3. 声明面暴露核查（本分支集成检查）
 
 - [x] 3.1 全仓静态检索硬编码 `active=115` / `192.168.31.115` 的假设并逐个按意图裁决（预判：实现面零命中——11-06 反向检索先例 `dev-notes/analysis/20261106-rebind-115-hardcode-sweep.md`；and-machine-manage 单测 fixture 值自带 HOST 导出不读指针；`dev-notes/` 历史证据不改），验证：检索清单与逐条裁决结论留痕（commit message 或 `dev-notes/analysis/`）
-- [ ] 3.2 在本分支运行全量测试套件（含 deploy/tests 与机器寻址清单核对），暴露动态路径上的单机假设并按意图修复（fixture 化或跟随声明面），验证：套件全绿；若中途暴露新假设，裁决修复后复跑至绿
+- [x] 3.2 在本分支运行全量测试套件（含 deploy/tests 与机器寻址清单核对），暴露动态路径上的单机假设并按意图修复（fixture 化或跟随声明面），验证：套件全绿；若中途暴露新假设，裁决修复后复跑至绿
 
 ## Workflow follow-up
 
