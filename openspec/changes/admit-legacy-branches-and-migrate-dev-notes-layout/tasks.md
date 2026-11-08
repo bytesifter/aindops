@@ -4,15 +4,15 @@
 
 ## 1. 预检与工件入库
 
-- [ ] 1.1 提交本 change 工件（proposal.md / design.md / tasks.md / .openspec.yaml）到 master 并推送；验证：`openspec status --change admit-legacy-branches-and-migrate-dev-notes-layout` 规划齐备、`git log` 远端含该提交
-- [ ] 1.2 复跑引导门禁确认 master 基线未漂移：`python .opencode/skills/_shared/worktree_merge_check.py --dir "C:/Users/nixgn/.local/share/opencode/worktree/338194/add-async-test-verbs" --branch feature/add-async-test-verbs --iteration 2026.11.07-add-async-test-verbs --change add-async-test-verbs`；验证：JSON `allowed: true` 且 `plan_source` / `evidence_source` 记录迭代目录
-- [ ] 1.3 AI 人工核验 add-async 迭代页脚身份锚（`dev-notes/2026.11.07-add-async-test-verbs/README.md` 页脚 `**分支**` = `feature/add-async-test-verbs` 全 ref）并把核验动作与结论写入收口报告草稿；验证：报告草稿含「显式指认 + 页脚人工复核」留痕段
+- [x] 1.1 提交本 change 工件（proposal.md / design.md / tasks.md / .openspec.yaml）到 master 并推送；验证：`openspec status --change admit-legacy-branches-and-migrate-dev-notes-layout` 规划齐备、`git log` 远端含该提交
+- [x] 1.2 复跑引导门禁确认 master 基线未漂移：`python .opencode/skills/_shared/worktree_merge_check.py --dir "C:/Users/nixgn/.local/share/opencode/worktree/338194/add-async-test-verbs" --branch feature/add-async-test-verbs --iteration 2026.11.07-add-async-test-verbs --change add-async-test-verbs`；验证：JSON `allowed: true` 且 `plan_source` / `evidence_source` 记录迭代目录
+- [x] 1.3 AI 人工核验 add-async 迭代页脚身份锚（`dev-notes/2026.11.07-add-async-test-verbs/README.md` 页脚 `**分支**` = `feature/add-async-test-verbs` 全 ref）并把核验动作与结论写入收口报告草稿；验证：报告草稿含「显式指认 + 页脚人工复核」留痕段
 
 ## 2. Round 1：引导 admit add-async-test-verbs
 
-- [ ] 2.1 `--no-ff` 合并 `feature/add-async-test-verbs` 到 master；验证：合并提交生成、工作区无冲突残留标记
-- [ ] 2.2 确认日粒度引擎生效：`_ITER_RE` 匹配 `2026.11.07-add-async-test-verbs` 且不匹配 `2026.11-allow-verification-mutations`，`_shared/tests/` 契约套件全绿；验证：python 单行实测 + pytest 通过
-- [ ] 2.3 归档 `add-async-test-verbs` 与 `adjust-iteration-batch-granularity` 两个 change（同分支承载，一并归档）；验证：`openspec list` 不再含两者、`openspec/changes/archive/` 含两者
+- [x] 2.1 `--no-ff` 合并 `feature/add-async-test-verbs` 到 master；验证：合并提交生成、工作区无冲突残留标记
+- [x] 2.2 确认日粒度引擎生效：`_ITER_RE` 匹配 `2026.11.07-add-async-test-verbs` 且不匹配 `2026.11-allow-verification-mutations`，`_shared/tests/` 契约套件全绿；验证：python 单行实测 + pytest 通过（注：274 passed + 7 failed，7 个失败经合并前基线 5717aa0 临时 worktree 对比证实为基线固有、非本次合并引入，记账入收口报告；日粒度核心断言与净增契约测试全部通过）
+- [x] 2.3 归档 `add-async-test-verbs` 与 `adjust-iteration-batch-granularity` 两个 change（同分支承载，一并归档）；验证：`openspec list` 不再含两者、`openspec/changes/archive/` 含两者
 - [ ] 2.4 T1 收口提交（合并 + 归档 + 页脚补验留痕 + 报告）+ T2 报告填实 + 推送 master；验证：远端含 T1/T2 两提交、报告落 `dev-notes/governance/`
 - [ ] 2.5 master 集成验证（unit-only 宽松档）：目标机 master worktree 供给至 T2 提交后经 `deploy/deploy.sh` 部署并跑分层验证；验证：unit 双单位 pass、指纹入报告、入口就绪三态为绿
 
