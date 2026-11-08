@@ -44,6 +44,6 @@
 
 ## 8. 全量验证
 
-- [ ] 8.1 引擎与入口全量：`python -m pytest skills/_shared/tests/ -q` 全绿 + `bash deploy/tests/entry-contract.test.sh` 全绿。验证：两条命令退出码 0
-- [ ] 8.2 全仓旧路径检索清零并留痕：`norms/ skills/ deploy/ docs/` 中 `dev-notes/<YYYY.MM.DD>-`、`dev-notes/proposals`、`dev-notes/requirements`、`dev-notes/test-plans`、`dev-notes/governance/<ts>.md` 平文件式落点出现 0 次（存量树与归档 change 除外）。验证：检索输出记录进本迭代验证材料
-- [ ] 8.3 新布局端到端复核：六迭代目录在新基路径下 `docs_triad` 复测全 `ok`；`resolve_iteration` 对不存在分支报 `missing`（不误读 archive/ 与 test-reports/ 内容）。验证：判定 JSON 输出留痕
+- [x] 8.1 引擎与入口全量：`python -m pytest skills/_shared/tests/ -q` 全绿 + `bash deploy/tests/entry-contract.test.sh` 全绿。验证：两条命令退出码 0（pytest 288 passed / 契约 pass=93 fail=0 skip=7；契约集群段按文件自身约定 SKIP，全量复跑需测试机，留痕见迭代内 `test-reports/verify-legacy-paths.md`）
+- [x] 8.2 全仓旧路径检索清零并留痕：`norms/ skills/ deploy/ docs/` 中 `dev-notes/<YYYY.MM.DD>-`、`dev-notes/proposals`、`dev-notes/requirements`、`dev-notes/test-plans`、`dev-notes/governance/<ts>.md` 平文件式落点出现 0 次（存量树与归档 change 除外）。验证：检索输出记录进本迭代验证材料（五模式真残留 0；`dev-notes/requirements` 2 处命中均非残留——agents-defaults.yaml 模板文件路径误中、data.md 归档说明本身；全量输出留痕 `test-reports/verify-legacy-paths.md` §8.2）
+- [x] 8.3 新布局端到端复核：六迭代目录在新基路径下 `docs_triad` 复测全 `ok`；`resolve_iteration` 对不存在分支报 `missing`（不误读 archive/ 与 test-reports/ 内容）。验证：判定 JSON 输出留痕（六分支 iteration_status 全 ok + triad 全 ok；负例两枚——不存在分支 missing、archive 内真实 change 名 `add-capability-unit-selection` 亦 missing 且 reason 仅指向 `feature/` 基路径；JSON 留痕 `test-reports/verify-legacy-paths.md` §8.3）
