@@ -96,6 +96,16 @@ retired:
   - old: base 镜像
     new: 基础镜像
     since: 2026-11-05
+  # 产物受众词级旧名（三面词表正典化，AGENTS-writing.md §十一；扫描面内旧词改挂三面口径）
+  - old: 双面结构
+    new: 产物受众三面（原契约层归交接面）
+    since: 2026-11-08
+  - old: 两面口径
+    new: 产物受众三面
+    since: 2026-11-08
+  - old: 两件套
+    new: 机器读面 + 人读面（双文件实现）
+    since: 2026-11-08
 
 allow:
   - path: skills/and-machine-manage/references/machine-standards.md
@@ -104,3 +114,5 @@ allow:
     reason: 改名教训（同上）；作为反例保留
   - path: norms/retired-names.yaml
     reason: 台账自身，包含全部旧名
+  - path: norms/AGENTS-writing.md
+    reason: §11.3 旧词映射表需提及旧词本身（收敛权威）

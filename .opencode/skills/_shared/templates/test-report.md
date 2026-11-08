@@ -2,7 +2,9 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：两件套布局与字段约定的唯一权威在 `./norms/AGENTS-test.md` §3.2，`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两面组成：
+本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：`summary.json` + `report.md` 双文件布局与字段约定的唯一权威在 `./norms/AGENTS-test.md` §3.2（双文件 = 机器读面 + 人读面的实现形态，`norms/AGENTS-writing.md` §11.3），`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两个文件组成：
+
+**受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**机器读面** = `summary.json`（门禁判定唯一输入）；**人读面** = `report.md`（渲染面）；交接面 = 无。
 
 ```
 dev-notes/test-reports/<feature>/latest/<层>/<被测单位>/summary.json   机器读（判定唯一输入）
@@ -95,5 +97,5 @@ dev-notes/test-reports/<feature>/latest/e2e/summary.json + report.md   端到端
 - **档位**：`delivery` 出「摘要 + 明细」；`smoke` 只出「摘要」（明细可省）。
 - 证据 [必须] 随分支提交入库（证据留存 + 远端可消费）。
 
-**最后更新**：2026-11-01
-**版本**：2.2
+**最后更新**：2026-11-08
+**版本**：2.3

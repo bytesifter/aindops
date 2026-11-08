@@ -270,13 +270,13 @@ deny-list 由机器声明提供，命中判定为**路径包含**（目标等于
 
 ### 7.1 落点与形态
 
-每次运行 [必须] 在 `dev-notes/host/<hostname>/` 下产出四类产物：
+每次运行 [必须] 在 `dev-notes/host/<hostname>/` 下产出四类产物（受众三面归位，定义见 `norms/AGENTS-writing.md` §11.1：`result.json` / `ledger.jsonl` / `suggestions.json` = 机器读面，`<yyyyMMdd-HHmmss>.md` = 人读面；结构以本文件为权威、不迁模板根）：
 
 | 产物 | 形态 | 写入方式 |
 |------|------|----------|
-| `result.json` | 机器可读全量结果（画像 / 候选 / 动作 / 拒收 / 未知） | 覆盖写 |
-| `<yyyyMMdd-HHmmss>.md` | 人读报告（`clean` 五节：删除 / 部分删除 / 保留 / 跳过 / 失败；`migrate` 五节：已迁移 / 保留 / 跳过 / 已回滚 / 失败） | 每次新建 |
-| `ledger.jsonl` | 机读账本，**每次运行恰好追加一行** | 追加写 |
+| `result.json` | 机器读面全量结果（画像 / 候选 / 动作 / 拒收 / 未知） | 覆盖写 |
+| `<yyyyMMdd-HHmmss>.md` | 人读面报告（`clean` 五节：删除 / 部分删除 / 保留 / 跳过 / 失败；`migrate` 五节：已迁移 / 保留 / 跳过 / 已回滚 / 失败） | 每次新建 |
+| `ledger.jsonl` | 机器读面账本，**每次运行恰好追加一行** | 追加写 |
 | `suggestions.json` | 建议箱（由账本历史派生） | 覆盖写 |
 
 `clean` 报告的条目行 [必须] 带 `files_deleted` / `files_retained` / `files_failed` 三计数；存在排除集（条目重叠）时 [必须] 在条目行注明排除的子路径。概要与账本 [必须] 带 `partial` 计数与文件计数合计。

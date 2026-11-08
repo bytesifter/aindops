@@ -1,7 +1,7 @@
 ---
 name: and-worktree-audit
-version: 0.4.0
-description: "and-worktree-audit 项目工作现场只读在途盘点：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经 opencode db SELECT 只读查询，失败按 db → API → CLI 记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，两面同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
+version: 0.4.1
+description: "and-worktree-audit 项目工作现场只读在途盘点：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经 opencode db SELECT 只读查询，失败按 db → API → CLI 记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
 metadata:
   requires:
     bins: [python3, git, openspec, opencode]
@@ -12,7 +12,7 @@ metadata:
 本 skill 对项目**全部工作现场**（全部 worktree，含 master 执行入口；全部关联会话）做一次**只读在途盘点**：以**双层看板**直接回答「什么还在途」（主表行键 = 现场、现场会话标题作人话索引；载体三分 A 现场承载 / B 分支承载无现场 / C master 登记未开工——B/C 无现场在途入附表；值得？/ 可以？双轴与建议下一步），非在途残留进对账清单（E1-E4 + L2.5 证据预消化）。本 skill 只盘点，[禁止] 执行任何收敛 / 回收 / 废弃动作。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**（与 and-env-tidy 口径一致）；操作对象 = 同项目全部 worktree 与会话（含其他现场，只读触碰）。
-**标准权威源**：`references/audit-standards.md`（在途定义、双层看板与双轴判据、E1-E4 清单判据、合成口径（活跃取源映射 + L2.5 预消化分类）、报告两面口径（结论页 + 证据附录）——skill 内部唯一权威，随 skill 分发）。
+**标准权威源**：`references/audit-standards.md`（在途定义、双层看板与双轴判据、E1-E4 清单判据、合成口径（活跃取源映射 + L2.5 预消化分类）、报告口径（结论页 = 人读面 + 证据附录 = 交接面，结构唯一权威 = `_shared/templates/worktree-audit-report.md`）——skill 内部唯一权威，随 skill 分发）。
 
 ## 执行入口
 
@@ -45,7 +45,7 @@ metadata:
   4. **L2.5 证据预消化**（只读机械层）：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类（冲突标记 / 过期副本 / 死路径残影 / 真未知），仅「真未知」进待人工确认区，残影 / 过期副本类附定谳证据留对账节；分类 [禁止] 触发任何处置动作。
   5. **L3 双层看板与价值判定**（AI 推理）：按 `references/audit-standards.md` §三组装**双层看板**——主表按现场立目（会话标题作人话索引）、无现场在途（B/C）入附表，行内带载体三分 + 生命周期分组 + 值得/可以双轴；主要内容按 §5.1 三层分工合成（领先提交主题 + change proposal Why/What 为主；会话标题为**索引信号**，[禁止] 单独充当主要内容）。
 - **[义务] 存疑纪律**：任一判据拿不准 [必须] 入报告「待人工确认区」，[禁止] 静默归类、[禁止] 双结论并立（base-definition 价值序：安全 > 可追溯 > 效率 > 便捷，默认保守）。
-- **[义务] 报告**：按 `references/audit-standards.md` §七两面口径产出——先机械转录证据附录（判据字段投影 + 复跑命令 + 口径与记因），后撰写结论页（头条计数 / 只读声明 / 动词要点 / 残留清单）逐条 `#` 编号回指；[禁止] 引入严重度 / 优先级排序（象限与动作词表是处置分类）、[禁止] 词表外动词。
+- **[义务] 报告**：按 `references/audit-standards.md` §七报告口径产出——先机械转录证据附录（判据字段投影 + 复跑命令 + 口径与记因），后撰写结论页（头条计数 / 只读声明 / 动词要点 / 残留清单）逐条 `#` 编号回指；[禁止] 引入严重度 / 优先级排序（象限与动作词表是处置分类）、[禁止] 词表外动词。
 - **[义务] 时效记因**：报告头部 [必须] 记录盘点时刻与 master tip 指纹（`git -C <入口> rev-parse master`）；消费前核对 tip 是否已移动（并发收口会话在飞时结果即刻过期）。
 - **[义务] 失败留痕**：采集 / 核销任一环节失败 [必须] 记因进报告（失败也是证据），[禁止] 假装缺数对象不存在。
 
@@ -100,6 +100,7 @@ metadata:
 - 2026-11-07：0.2.0——编排层换代对齐 audit-standards 0.3 → 0.4（判据换代）：四层流水线 → 五层（插 L2.5 证据预消化步，判据指针 §5.3，编排层只持指针不写死判据）；L0 扩展字段与报告口径指针同步（在途看板可空头条 / 非在途残留对账 / 待人工确认仅真未知）；A-D 档位语义退出编排（值得/可以双轴 2×2 替代）
 - 2026-11-07：0.3.0——报告口径换代对齐 audit-standards 0.5：§七 两面结构（结论页 + 证据附录，`#` 编号回指为唯一桥），原 Step 6 拆两步（Step 6 机械转录证据附录 → Step 7 撰写结论页与落盘）；排版禁令与受控动作词表随 §七 承载（本文件只持指针不复述）；义务·报告指针同步；判据层五层流水线与 §八 提交义务零改动
 - 2026-11-07：0.4.0——身份与数据面换代对齐 audit-standards 0.6：安全红线改 `opencode db` SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT），元数据取数明确 db → API → CLI 三级回退逐级记因；L0 义务补「db 一审 + 回退记因」与新增字段（会话标题 / `time_idle` / E3 双向表差集 / `source_reasons` / `db_probe`）；Step 0 记 `opencode --version`、Step 1 口径同步、Step 5 改双层看板（主表现场行 + B/C 附表）；执行入口与入参的 projectID 解析改 `project` 表 + `project.worktree`；frontmatter description 提及双层看板与会话标题人话索引；判据正文仍只持 §三 / §5.1 / §5.2 指针，[禁止] 复述 §七 正文
+- 2026-11-08：0.4.1——两面措辞正典化为受众三面（`norms/AGENTS-writing.md` §11.1）：description 与标准权威源 / 义务·报告句同步；报告结构唯一权威迁 `_shared/templates/worktree-audit-report.md`（编排层指针同步）；触发语义词与反触发句不动
 
 **最后更新**：2026-11-07
 **相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../and-env-tidy/references/governance-standards.md`（E3 对账判据指针）

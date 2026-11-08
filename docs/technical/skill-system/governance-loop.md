@@ -17,7 +17,7 @@ flowchart LR
 ## 3. 交接一：verify → integrate（qualify → admit）
 
 - **契约**：qualify 产出 `dev-notes/test-reports/<feature>/latest/`（`summary.json` 机器读 + `report.md` 人读，见 `../../norms/AGENTS-test.md` §3.2）与已推送的 feature 分支；admit 以此为合并门禁唯一判定输入（计划表态 + G3；无计划即阻断，门禁口径见其 `references/integration-standards.md`）。
-- **设计理由**：合并决策不读口头汇报、不读记忆——**证据先于决策**。测试证据两面（机器读/人读）与代码指纹绑定（改任一字即失效须重跑），使「准入」成为可审计的确定性动作而非 AI 裁量。
+- **设计理由**：合并决策不读口头汇报、不读记忆——**证据先于决策**。测试证据的机器读面（`summary.json`）与人读面（`report.md`）按受众三面落点（`norms/AGENTS-writing.md` §11.1）并与代码指纹绑定（改任一字即失效须重跑），使「准入」成为可审计的确定性动作而非 AI 裁量。
 
 ## 4. 交接二：tidy → discard（报告即契约）
 
@@ -33,6 +33,6 @@ flowchart LR
 
 各 skill 运行末以显式路径提交并推送本轮自己产出的报告：qualify 推送前随分支提交；tidy / discard 提交并（领先则）push master；admit 收口分两段提交（T1 结构与报告骨架 → 集成验证 → T2 追加证据）。设计理由：失败也是证据，产物必达（`skills/_shared/references/base-definition.md` §二 不变量）；报告落盘位置以迭代层为权威（`../../norms/AGENTS-docs.md` §1.8）。
 
-**最后更新**：2026-11-01
-**版本**：1.1
+**最后更新**：2026-11-08
+**版本**：1.2
 **相关文件**：../../architecture/application.md（编排面）、../../user-guide/ops-skills-manual.md（操作视角）、../../skills/_shared/references/base-definition.md（价值序与不变量）

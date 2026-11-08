@@ -126,7 +126,8 @@
     ```
     存量边界：月粒度批次目录（前缀缺日段）零采纳——解析不再命中，无迁移规则；存量目录不动，新迭代一律按日粒度建。
   - **迭代身份权威**：迭代 `README.md` 页脚 `**分支**：<全 ref>` + `**批次**：<YYYY.MM.DD>`；`feat_dir` 有损（`feature/a/b` 与 `feature/a-b` 撞同一个派生名），必须存全 ref 才分得清。目录名只是投影——解析次序为「目录名后缀快路径 -> 页脚确认」，失败即报缺（入口回落旧路径并报缺，证据不丢；门禁阻断）。
-  - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。
+  - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。三件套模板 [必须] 在 fence 外声明受众三面落点（`./norms/AGENTS-writing.md` §11.1），声明不进骨架、不参与判据
+  - **模板双根**（[禁止] 第三处模板实体）：skill 产物模板唯一根 = `./skills/_shared/templates/`（AI 照抄 + 门禁机械读取，随 skill 契约演进）；分发模板唯一根 = `./cli/templates/`（渲染进用户项目，随 CLI 发版）。规范内嵌骨架定位为「骨架即规则正文」，不属模板实体、不迁出
   - **下游承接项**（[必须]）：三件套记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - **产出义务**（[必须]）：进入实施的迭代 [必须] 随迭代建立上述目录与三件套；义务随迭代建立、向前生效，存量不追溯
   - **非迭代产物**：`dev-notes/governance/`（环境治理报告）、`dev-notes/analysis/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点）、`dev-notes/host/`（主机治理运行证据）与根 `dev-notes/test-reports/`（非迭代执行单元——`master`、入口契约测试分支——的测试证据）
@@ -214,6 +215,6 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
 **最后更新**：2026-11-08
-**版本**：3.4
+**版本**：3.5
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）
