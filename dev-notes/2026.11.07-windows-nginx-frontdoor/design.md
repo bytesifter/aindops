@@ -17,7 +17,7 @@
 | D7 切换顺序 | 临时端口预校验 → 删 portproxy → 真实 `nginx -t` → 启动（`nginx -t` 会实际 bind，实测认定） | R-7 |
 | D8 验收与手册 | 宿主实跑验收（本机 / 第二设备 / 透传 / 未知 Host / 日志 / XFF / SSE）+ 运行手册 | R-8 |
 
-## 实施约束
+## 背景与约束
 
 - **产物不入库**：宿主配置与服务状态是机器事实，仓内只提交 change 产物与运行手册；重建依赖手册。
 - 两条实施期修正已回写 `design.md`：① `nginx -t` 会实际 `bind()` 监听端口，portproxy 占用 `:80` 时必然失败
@@ -29,6 +29,16 @@
 - 按用户指示**不做回滚演练**；回滚命令保留在手册 §6。
 - 遗留项：日志轮转策略（手册 §7）、端到端 XFF（下游 `mynewapi` change）。
 
+## 关键取舍
+
+- **七层取代四层**（D1）：选宿主 nginx 反代并删 portproxy；否决「ingress 登记 `.31.4` 别名」「客户端 hosts 指向 `.56.101`」「ICS/NAT」。
+- **`server_name _` + `map` 泛化**（D2）：命名捕获归一化，`default $host` 原样透传；降级方案为写死单域名。
+- **服务包装用 NSSM**（D3）：`SERVICE_AUTO_START` + `AppExit Default Restart` + `AppThrottle 5000`；备选 WinSW（可优雅停止）留作后续。
+- **日志与 pid 全部外置**（D4）：避免程序目录 UAC / 只读场景写失败；代价是无轮转。
+- **边缘 XFF 覆盖**（D6）：用 `$remote_addr` **覆盖**而非追加，阻断 LAN 伪造；显式接受应用侧看到 `192.168.56.1`。
+- **切换顺序**（D7）：`nginx -t` 会实际 bind，预校验改用临时端口副本、释放 `:80` 后再跑真实 `-t`（实施期修正，实测认定）。
+- **不做回滚演练**（D8，用户指示）：回滚命令保留在手册 §6，仅记录不演练。
+
 ## 验收事实摘要
 
 实施完成后宿主侧实测：服务 `nginx` = `Running` / `Automatic`；`.31.4` 前门 `/api/status` 200；
@@ -38,3 +48,8 @@ SSE 单请求 121.8s（3865 块、最大间隔 0.95s、收 `[DONE]`、`rt=121.74
 
 **最后更新**：2026-11-07
 **版本**：1.0
+
+## 下游承接项
+
+- 端到端真实客户端 IP（ingress `use-forwarded-headers` + `compute-full-forwarded-for` + 应用 `TRUSTED_PROXIES`）归 `mynewapi` 仓自建 change，本迭代不做（明细见 requirements.md §下游承接项）。
+- 其余无下游契约义务；遗留项（日志轮转策略）记运行手册待办，不属下游承接。

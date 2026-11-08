@@ -21,7 +21,7 @@
 - R-8：手册 `docs/user-guide/windows-nginx-frontdoor.md` 落盘，命令逐条可用。
 - 仓内：`openspec validate windows-nginx-frontdoor` 与三方案互引可检，不构成分层证据。
 
-## 机器读表态段
+## 分层表态
 
 ```test-stances
 layer_stances:
@@ -36,7 +36,7 @@ layer_stances:
     reason: "e2e 的对象（项目运行时在目标环境的部署产物）在本仓不存在（零工作负载）；真实验收面是宿主机前门实跑，已在实施阶段完成并留证，证据体例所需的 junit + Job 结果无承载对象——硬套只会得到与验收面无关的仓内演练"
 ```
 
-## 通过标准（先于取证）
+## 通过标准
 
 - **static（声明面强制，独立于表态）**：`shell-syntax` 经入口 `test --layer static` 执行，`rc = 0`，
   `code_fingerprint` 与 merge master 后的终态树一致。
