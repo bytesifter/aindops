@@ -5,14 +5,14 @@
 
 ## 1. 目标机探底（翻指针前，用户指令驱动）
 
-- [ ] 1.1 运行 `and-machine-manage check --machine 101` 探底（ssh 可达性 / 平台面 / 已知存量债务三条现状：buildkitd 算力限额、GC 收敛、执行器指标自证），验证：check 输出完整落盘 `dev-notes/analysis/`（命名沿 `20261106-machine-check-115.md` 先例）
-- [ ] 1.2 运行 and-env-ready 配置面诊断（只读五面；本 change 只诊断不修复——配置面应自洽），验证：就绪度报告落盘，配置面（指针 ↔ `101.env` ↔ C2 键 schema）无红项
-- [ ] 1.3 探底裁决：存量债务是否阻塞 qualify 部署——不阻塞则关闭 design Open Question 继续；阻塞则记账并按机器域流程处置（显式 `--machine 101`，[禁止] 触发含 `ensure-k8s` 的 provision——会摧毁 101 上租户 ns，机主闸门语义），处置后复探，验证：裁决结论留痕（任务 1.1 落盘文档内）
+- [x] 1.1 运行 `and-machine-manage check --machine 101` 探底（ssh 可达性 / 平台面 / 已知存量债务三条现状：buildkitd 算力限额、GC 收敛、执行器指标自证），验证：check 输出完整落盘 `dev-notes/analysis/`（命名沿 `20261106-machine-check-115.md` 先例）
+- [x] 1.2 运行 and-env-ready 配置面诊断（只读五面；本 change 只诊断不修复——配置面应自洽），验证：就绪度报告落盘，配置面（指针 ↔ `101.env` ↔ C2 键 schema）无红项
+- [x] 1.3 探底裁决：存量债务是否阻塞 qualify 部署——不阻塞则关闭 design Open Question 继续；阻塞则记账并按机器域流程处置（显式 `--machine 101`，[禁止] 触发含 `ensure-k8s` 的 provision——会摧毁 101 上租户 ns，机主闸门语义），处置后复探，验证：裁决结论留痕（任务 1.1 落盘文档内）
 
 ## 2. 声明变更（本分支）
 
-- [ ] 2.1 `.opencode/machines/active` 改为 `101`，验证：文件内容为 `101`；and-env-ready 配置面 C1 / C2 对 `101.env` 过校验（`BASE_DOMAIN` 键已退役不出现）
-- [ ] 2.2 撰写临时改绑说明 `dev-notes/analysis/20261108-temp-rebind-machine-101.md`：① 动机（115 可用性过渡）② 回归条件（115 可用性恢复并验证后翻回）③ 盲区口径（临时期间 115 非缺省，看管 / 观测 115 显式 `--machine 115`）④ 回程义务（对称小 change：指针翻回 + 101 派生对象对账清理——镜像 tag / 外部入口 host，11-06 tidy 先例），验证：四要素齐备且与 design.md Decisions 2 / 5 / 6 一致
+- [x] 2.1 `.opencode/machines/active` 改为 `101`，验证：文件内容为 `101`；and-env-ready 配置面 C1 / C2 对 `101.env` 过校验（`BASE_DOMAIN` 键已退役不出现）
+- [x] 2.2 撰写临时改绑说明 `dev-notes/analysis/20261108-temp-rebind-machine-101.md`：① 动机（115 可用性过渡）② 回归条件（115 可用性恢复并验证后翻回）③ 盲区口径（临时期间 115 非缺省，看管 / 观测 115 显式 `--machine 115`）④ 回程义务（对称小 change：指针翻回 + 101 派生对象对账清理——镜像 tag / 外部入口 host，11-06 tidy 先例），验证：四要素齐备且与 design.md Decisions 2 / 5 / 6 一致
 - [ ] 2.3 提交声明变更至 `feature/rebind-andops-machine-101-temp`，验证：`git status` 干净，diff 仅含 `.opencode/machines/active` 与 `dev-notes/analysis/20261108-temp-rebind-machine-101.md`
 
 ## 3. 声明面暴露核查（本分支集成检查）
