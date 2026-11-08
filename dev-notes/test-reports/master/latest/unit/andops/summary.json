@@ -2,8 +2,8 @@
   "layer": "unit",
   "unit": "andops",
   "status": "pass",
-  "code_fingerprint": "a947b1d17fbe0d939f7658cd1de07221755f7ec85427511334b4458c97e9992b",
-  "timestamp": "2026-11-08T01:13:11+08:00",
+  "code_fingerprint": "d9f4cca5408e2ccbae02814522077291320f258ae4cc3a34bec4f5921fa14c2a",
+  "timestamp": "2026-11-08T12:08:04+08:00",
   "counts": {
     "cases": 306,
     "passed": 306,
