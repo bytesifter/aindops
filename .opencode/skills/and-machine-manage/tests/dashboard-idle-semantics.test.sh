@@ -14,7 +14,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$(cd "${HERE}/.." && pwd)"
 CFG="${AM_DIS_CFG:-${SKILL}/scripts/provision/configure-monitor.sh}"
-PYTHON="${PYTHON:-python}"
+PYTHON="${PYTHON:-$(command -v python3 || command -v python)}"
 fail=0
 
 [ -f "${CFG}" ] || { echo "FAIL  找不到 ${CFG}"; exit 1; }
