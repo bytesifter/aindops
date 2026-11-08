@@ -7,6 +7,8 @@
 
 本轮 deploy.sh 证据落点实质改造（evidence_root 两行输出 + 消费点 EV_LATEST 化）+ 引擎 docstring 文本适配 + 规范四文件改版 + 大量纯 git mv 迁移。unit 锁引擎行为无回归（288 基线全绿），systest 锁入口契约（entry-contract.test.sh 在平铺改造后全绿）；迁移正确性由 D9 三层守恒核对与映射清单复核承载（非测试层义务，属任务验证条款）。e2e 交 admit master 集成验证（零工作负载项目，无新增用户场景面）。静态 shell-syntax 独立于表态强制执行。
 
+需求覆盖映射：unit 锁 R-3（引擎零改动核对下的零回归）；systest 锁 R-2（`evidence_root()` 平铺契约）并覆盖 R-1 / R-7 的规范与检索面（check_norms + 五类旧路径检索）；R-4 / R-5 / R-6 的迁移正确性由守恒核对与映射清单复核条款承载（非测试层义务）。
+
 ## 分层表态
 
 ```test-stances

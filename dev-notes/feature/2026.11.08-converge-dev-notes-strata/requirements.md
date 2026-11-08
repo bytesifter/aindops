@@ -22,6 +22,22 @@
 | R-2/R-3 | 高 | 档案袋平铺与引擎核对是迁移的读点前提 |
 | R-7 | 高 | 收口门禁要求 |
 
+## 判据摘要
+
+- R-1：规范四文件改版可检索验证——`AGENTS-docs.md` §1.8 无 `archive/` 条目、`test-reports/` 仅回落收容语义、历史迭代目录形态入 §1.8；`AGENTS-test.md` §3.2 证据落点三分支；`agents-defaults.yaml` layout.dev_notes 与 §1.8 一致；`check_norms.py` 0 错
+- R-2：`deploy.sh` `evidence_root()` 平铺模式输出 EV_ROOT + EV_LATEST 两行，消费点统一 `${EV_ROOT}/${EV_LATEST}/...`；活跃面 `test-reports/master` 检索 0 命中
+- R-3：`python -m pytest skills/_shared/tests/ -q` 全绿且数量不低于 288 基线；`git diff master...HEAD -- skills/_shared/worktree_merge_check.py` 仅注释 / docstring 行，判定逻辑零改动
+- R-4：iter-migrate-map.tsv 覆盖 201/201 归组键、181 认领键零冲突；`dev-notes/feature/` 连字符历史目录 81 个且 README 身份锚齐备（81/81）
+- R-5：98 个证据目录归位映射齐备；master-runs-alignment.tsv 覆盖 92/92 次 master runs（时间戳窗口 + 证据计数交叉验证）
+- R-6：迁移提交 git status 仅含 R / D / M（纯搬移 + README 重生成）；非 README 文件数与字节数迁移前后相等（1769 文件 / 11578963 字节）
+- R-7：五类旧路径检索全 0；`entry-contract.test.sh` pass=93 fail=0；基点七分支 `worktree_merge_check.py` iteration_status 全 ok
+
+## 下游承接项
+
+| 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |
+|----------|----------|---------------|-----------------|
+| 下游 AndOps 项目（含 deploy/ 载体） | deploy/ 历史证据考古迁移按本迭代映射方法执行（迁移指引一段话随 `and update` 分发） | 否 | 无（指引随分发，不立 change） |
+
 ## 非目标
 
 - 不改任何历史文档内容（快照纪律）
