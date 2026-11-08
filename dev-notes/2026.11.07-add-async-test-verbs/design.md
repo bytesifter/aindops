@@ -3,7 +3,7 @@
 - 分支：feature/add-async-test-verbs
 - 批次：2026.11.07
 
-> 技术方案对齐迭代需求（本迭代目录 `requirements.md`），上游判据 = `norms/AGENTS-deploy.md` §三 / §3.1 / §3.3 / §四 / §五；落地载体 = openspec change `add-async-test-verbs`（决策全文见其 `design.md`），此处为决策摘要映射。
+> 技术方案对齐迭代需求（本迭代目录 `requirements.md`），上游判据 = `norms/AGENTS-deploy.md` §三 / §3.1 / §3.3 / §四 / §五；落地载体 = openspec change `add-async-test-verbs` 与 `adjust-iteration-batch-granularity`（同分支双 change 承载，决策全文见各自 `design.md`），此处为决策摘要映射。
 > 最后更新：2026-11-08
 
 ## 背景与约束
@@ -22,6 +22,7 @@
 | R-5 | D7 | `norms/AGENTS-deploy.md` §三 动词表三新条目（`--async` / `wait` / `--collect`）+ recycle GC 语义 + §3.1 test 豁免面退役；`norms/agents-defaults.yaml` 增 `deploy.pulse_interval` / `deploy.burst_wait`（规范只引用不写死，§六.5）；`deploy/README.md` 动词表同步 |
 | R-6 | D9 | 契约测试四组离线桩场景（(8)-(11)，假 kubectl 桩 + 调用序列留痕 + apply 体捕获 + 事件 custom-columns 五列档位，桩数据形态出处注释照旧）；红名单与场景矩阵见测试计划 |
 | R-7 | D8 | `job_run` 拆三段（`job_submit` / `job_poll` / `job_pulse`），同步形态改组合、行为与谓词 change 后等价（先准入者为准），异步动词族消费同一底座 |
+| R-8 | adjust D1-D6 | 迭代目录批次改「受理日」日粒度（`\d{4}\.\d{2}\.\d{2}`，受理时刻快照不随时长漂移，仍由人建目录时写入）：两正则精确收紧（`_ITER_RE` / `RE_FOOTER_BATCH`，D2）+ `iter_dir()` shell 快路径同步识别（D3）+ 存量边界条款「月粒度零采纳无迁移」（D4）+ 契约套件补 `iter_dir` 最小场景组 (6d)/(6i)（D5）；本 change 与异步 change 同迭代三件套承载——本文件与 requirements 的 R-8 / D 增行即 D6 落实，admit 两 change 一并归档。决策全文见 `openspec/changes/adjust-iteration-batch-granularity/design.md` |
 
 ## 关键取舍
 
@@ -29,6 +30,7 @@
 - **轮询事件回放弃 watch**（D3）：选「保留日志 + 每轮全量拉取 + 时间戳去重」，断连缺口重连首轮补齐、客户端死掉零损失；放弃 watch 流式——断连即丢且把 wait 变回长连接形态，与 burst 短连接驱动模式（抖动免疫）相抵触。代价：每轮一次全量事件拉取（ns 作用域事件量小，可接受）。
 - **双腿选择器 B2 形态**（D5）：选「ns 全量事件拉取 + 客户端前缀过滤」，恒 2 次 kubectl 往返；放弃 Job 级 field-selector 单腿（丢 Pod 级 Pulling/Pulled/Started 5/7 事件）与「逐 Pod field-selector」（N+1 次往返）。代价：客户端过滤（ns 内事件量小，成本可忽略）。
 - **认领行提交时写入**（D6）：选「apply 成功后追加 `.handle` 行」，并发清扫竞态闭合（并发 waiter 的域不会在终态后、collect 前被后继提交误清）；放弃「单值锚 + collect 时写」——存在 [终态 → 后继提交清扫 → collect 扑空] 窗口。代价：认领行残留无害且有限，不设主动修剪。
+- **受理日批次而非完成日回写**（adjust D1）：受理日 = 人建目录时刻快照，入口 / 门禁照旧 [禁止] 自造；放弃「按完成日回写」——完成时刻事后才能确定，违背受理时刻语义且门禁无法自造。代价：受理日与工件内验证日期可不同日（本迭代即 11.07 受理 / 11.08 验证），两口径各自独立。
 
 ## 下游承接项
 
@@ -46,6 +48,7 @@
 ## 影响面
 
 - 文件清单：`deploy/deploy.sh`（底座拆分 + 三动词形态 + recycle GC）、`deploy/tests/entry-contract.test.sh`（新增 (8)-(11) 场景组与桩扩展）、`norms/AGENTS-deploy.md`（立法，已完成 5.1）、`norms/agents-defaults.yaml`（两新键）、`deploy/README.md`（动词表同步）。
+- adjust-iteration-batch-granularity 影响面（同分支承载）：`skills/_shared/dev_notes_layout.py` / `skills/_shared/worktree_merge_check.py`（两正则日粒度）、契约套件 (6d)/(6i) 组、三份 dev-notes 模板与 qualify-report 模板骨架批次段、`norms/AGENTS-docs.md` / `AGENTS-test.md` / `AGENTS-glossary.md` / `agents-defaults.yaml` 措辞、`dev-notes/README.md` / `openspec/config.yaml` 同步、两 pytest 测试文件断言同步。
 - 零新增依赖（bash 内建 + sleep + kubectl 自带 jsonpath / custom-columns，无 jq），执行机薄基线约束不受影响。
 - 无 BREAKING：异步动词为纯增量，同步 `test` / e2e 演练 / 既有消费方零扰动；一次性域新路径仅异步路径使用（同步路径现状保持）。
 - 合并顺序依赖：`fix-deploy-wait-predicate` 先准入并 master，本 change rebase 取齐后实施（proposal Impact 声明）。

@@ -10,9 +10,10 @@
 ## 覆盖取舍
 
 - 改动面集中在 `deploy/deploy.sh`（底座拆分 + 三动词形态 + recycle GC）与其契约测试文件——行为面可全部离线桩化，故 **unit 层以契约场景矩阵全量承载**（(8)-(11) 四组 55 断言 + 既有组回归），验证成本最低、覆盖最全。
-- **systest 显式豁免**：systest 载体面为 pytest `skills/_shared/tests` 与 `skills/*/tests/*.test.sh`，不触及 `deploy/` 域（entry-contract 不在该 glob，其真机面由 e2e 演练内嵌执行）；本轮零 skills 层行为变化——豁免理由即表态段 reason。
+- **systest 显式豁免**：systest 载体面为 pytest `skills/_shared/tests` 与 `skills/*/tests/*.test.sh`，不触及 `deploy/` 域（entry-contract 不在该 glob，其真机面由 e2e 演练内嵌执行）；本轮 adjust change 的 engine / 模板测试变化恰属 `skills/_shared/tests` 本身，已随 unit 层 andops 单位全量执行（307 项含 `test_dev_notes_templates.py` / `test_worktree_merge_check.py`），`skills/*/tests/*.test.sh` bash 套件面本分支零触及，项目零工作负载无构建产物——无剩余 systest 义务，豁免理由即表态段 reason。
 - **e2e 保留真机义务**：异步提交 / wait burst / collect 收证 / GC 落盘的真实集群路径只有真机可证（句柄 fp8 一致性、事件脉搏双腿谱、认领锚落盘与移除），离线桩不可替代——e2e 全动词演练内嵌契约套件随套件真机复验。
 - 义务对账基准 = 声明面 `deploy/project.yaml` `test_units`（andops：unit+systest / cli：unit / e2e 恒项目一份）；本轮激活 unit（andops + cli）与 e2e。
+- 批次段留痕（adjust-iteration-batch-granularity 承载）：本目录前缀 `2026.11.07` 为受理日批次（受理时刻快照，spike 执行日受理）；工件内「最后更新 2026-11-08」等日期为验证 / 更新时刻——受理与验证两口径并存不冲突（adjust design Risks「受理日锚定的既有工件」条款在此落实）。
 
 ## 分层表态
 
@@ -23,7 +24,7 @@ layer_stances:
     reason: 改动面为 deploy/deploy.sh（底座拆分 + 三动词形态 + recycle GC）与 deploy/tests/entry-contract.test.sh（新增 (8)-(11) 场景组）；声明面静态检查 shell-syntax（bash -n deploy/deploy.sh deploy/tests/*.test.sh …）覆盖语法面；底座函数（job_submit/job_poll）离线直测依赖入口 AM_LIB_ONLY 早退模式，契约 (8) 组即 unit 面主力
   - layer: systest
     stance: not_needed
-    reason: systest 载体面为 pytest skills/_shared/tests 与 skills/*/tests/*.test.sh，不触及 deploy/ 域（entry-contract 不在该 glob，其真机面由 e2e 演练内嵌执行）；本轮零 skills 层行为变化
+    reason: systest 载体面 = pytest skills/_shared/tests 与 skills/*/tests/*.test.sh，不触及 deploy/ 域（entry-contract 不在该 glob，其真机面由 e2e 演练内嵌执行）；本轮 adjust change 的 engine / 模板测试变化属 skills/_shared/tests 本身，已随 unit 层 andops 单位全量执行（307 项含 test_dev_notes_templates / test_worktree_merge_check），bash 套件面本分支零触及，零工作负载无构建产物——无剩余 systest 义务
   - layer: e2e
     stance: needed
     reason: 入口运行时新增动词与底座拆分；e2e 全动词演练内嵌契约套件（AM_CONTRACT_GUARD 防递归）随套件真机复验——异步提交 / wait burst / collect 收证 / GC 落盘的真实集群路径只有真机可证（句柄 fp8 一致性、事件脉搏双腿谱、认领锚落盘与移除）
@@ -97,8 +98,6 @@ layer_stances:
 
 ## 真机批跑项（qualify / 任务 7.2）
 
-## 真机批跑项（qualify / 任务 7.2）
-
 - e2e 全动词演练内嵌契约套件真机复验（(8)-(11) 全组，`AM_CONTRACT_GUARD=1` 防递归）。
 - 事件脉搏双腿谱对照 spike 结论：Pulling / Pulled / Started 进入 stderr 脉搏、判定权威 ~7s 可判、失败形态 Pod 级无 BackOff（`dev-notes/analysis/add-async-test-verbs/pulse-selector-spike.md`）。
 - **真机发现（2026-11-08 批跑，记录不修）**：①k8s v1.37 事件对象在 Job 提交后瞬态窗口 `involvedObject.kind=Event`（name/reason 正常、`<job>-` 前缀过滤与去重不受影响，稍后拉取恢复 `Pod`——脉搏显示面瑕疵，判定面无关）；②collect 对进行态 Job 显式 die 的契约真机顺带验证成立（cli Job npm ci 期间 collect 显式失败）；批跑编排纪律：`recycle` 前 [必须] `wait` 全部句柄（本批 cli 证据由第一轮批次 junit 兜底，ns 删除连带进行态 Job 不可逆）。
@@ -109,7 +108,9 @@ layer_stances:
 
 | 计划场景（场景矩阵） | 实际用例 / 证据 | 状态 |
 |--------------|----------------|------|
+| (6d)/(6i) iter_dir 日粒度与迭代内证据组（adjust change） | `deploy/tests/entry-contract.test.sh` 离线断言 | 实现期执行（随 116 断言全量套件） |
 | (8)-(11) 契约组 | `deploy/tests/entry-contract.test.sh` 离线断言 | apply 阶段执行（红→绿留痕见「TDD 红→绿留痕」） |
 | unit 回归锁 | unit 证据 `latest/unit/andops`、`latest/unit/cli` | qualify 执行 |
+| 引擎 / 模板 pytest（adjust change） | unit 证据 `latest/unit/andops`（307 项含 test_dev_notes_templates / test_worktree_merge_check） | qualify 执行 |
 | shell-syntax（声明面静态检查） | `latest/checks/shell-syntax.json` | qualify 执行 |
 | e2e 真机内嵌契约（含 (8)-(11) 真机复验 + 真机批跑项） | e2e 证据 `latest/e2e/` | qualify 执行 |

@@ -18,6 +18,7 @@
 | R-5 | 规范立法与默认值 |
 | R-6 | 契约测试（TDD 先行） |
 | R-7 | 同步路径零扰动 |
+| R-8 | 迭代目录批次改「受理日」日粒度（adjust-iteration-batch-granularity 同分支承载） |
 
 ## 优先级
 
@@ -30,6 +31,7 @@
 | R-5 | 高 | 立法与默认值是动词族的契约面：无立法则下游消费无权威依据（§六.5 默认值分离） |
 | R-6 | 高 | TDD 先行纪律：契约组红态是四个实现任务的验收标尺 |
 | R-7 | 高 | 零扰动是无 BREAKING 声明的实证义务：同步路径回归红即推翻 proposal 承诺 |
+| R-8 | 中 | 布局收敛非行为变更：受理日与受理月同为受理时刻快照（不随时长漂移）；月内多迭代时序不可读 + 同月同名目录展示消歧缺失（adjust proposal Why）；prose 级 + 2 正则 + 1 shell 快路径，代价已知且小 |
 
 ## 判据摘要
 
@@ -40,6 +42,7 @@
 - R-5：`norms/AGENTS-deploy.md` §三 动词表三新条目 + recycle GC 语义 + §3.1 test 豁免面退役（异步等待期脉搏即心跳）；`norms/agents-defaults.yaml` 增 `deploy.pulse_interval` / `deploy.burst_wait`（规范只引用不写死，§六.5）；`deploy/README.md` 动词表同步。判据：5.1/5.2/5.3 各自验证项
 - R-6：`deploy/tests/entry-contract.test.sh` 新增 (8)-(11) 场景组（假 kubectl 桩离线确定性，桩数据形态出处注释照旧——conditions jsonpath / events custom-columns 五列 / apply 体捕获）；红名单留痕入本文档「实施前置与红名单」与测试计划
 - R-7：既有同步 `test`（含 e2e 演练）、`job_run` 外部契约、既有消费方行为不变；既有契约组 (1)-(6) 全绿回归。判据：契约套件全量回归零 fail
+- R-8：批次段为受理日 `\d{4}\.\d{2}\.\d{2}`（本目录前缀 `2026.11.07` 即受理时刻快照——spike 执行日受理；工件内「最后更新 2026-11-08」为验证时刻，受理与验证两口径并存不冲突）；`iter_dir()` 日粒度识别 + 页脚确认 + 页脚不符 fail-closed + 缺迭代目录回落根路径报缺；引擎两正则（`_ITER_RE` 批次组 / `RE_FOOTER_BATCH`）同步收紧；新布局月粒度目录零采纳、无迁移规则。判据：adjust change design D1-D4 + 契约 (6d)/(6i) 组全绿 + 引擎与模板 pytest（unit/andops 307 项全量，含 `test_dev_notes_templates.py` / `test_worktree_merge_check.py`）
 
 ## 下游承接项
 
