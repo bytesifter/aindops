@@ -667,19 +667,42 @@ job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对
     done
 }
 
+sweep_orphans() { # $1=ns $2=证据根（EV_ROOT）→ 一次性清扫「终态且无认领行」孤儿域（design D6，幂等：单次判定不等待）
+    # 判定面 = latest/<layer>/<unit>/.handle 认领锚集合（逐行句柄集合锚）：域目录名不在集合且
+    # job_poll 判终态（0=Complete / 1=Failed）即清；进行态与 GET 失败（rc=3）保守保留——
+    # 清扫是垃圾回收辅助，不构成失败出口（线索缺失不改变行为，§3.3 同源纪律）。
+    local ns="$1" ev="$2" dom rc_sweep claim_set
+    local dom_root="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
+    [ -d "${dom_root}" ] || return 0
+    claim_set="$(cat "${ev}"/latest/*/*/.handle 2>/dev/null || :)"
+    for dom in "${dom_root}"/*; do
+        [ -d "${dom}" ] || continue
+        dom="${dom##*/}"
+        case "${dom}" in andops-*) ;; *) continue ;; esac
+        printf '%s\n' "${claim_set}" | grep -qxF -- "${dom}" && continue   # 认领行在 → 在途 waiter 的域，保留
+        rc_sweep=0; job_poll "${dom}" "${ns}" >/dev/null 2>&1 || rc_sweep=$?
+        case "${rc_sweep}" in
+            0|1) rm -rf "${dom_root}/${dom}" && log "孤儿域清扫：${dom}（终态且无认领行）" ;;
+            *) : ;;
+        esac
+    done
+}
+
 verb_test() {
-    local layer="" envname="" app=""   # --app 为可选过滤（默认空 = 层内全部义务被测单位）
+    local layer="" envname="" app="" async=0   # --app 为可选过滤（默认空 = 层内全部义务被测单位）；--async 异步提交形态（design D1）
     while [ $# -gt 0 ]; do
         case "$1" in
             --layer) layer="$2"; shift 2 ;;
             --env) envname="$2"; shift 2 ;;
             --app) app="$2"; shift 2 ;;
+            --async) async=1; shift ;;
             --branch) BRANCH="$2"; shift 2 ;;
             *) die "test：未知参数 $1" ;;
         esac
     done
     [ -n "${layer}" ] || die "test：缺 --layer"
     [ -n "${BRANCH}" ] || die "test：缺 --branch"
+    [ "${async}" = "1" ] && [ "${layer}" = "e2e" ] && die "test：e2e 演练 [禁止] --async（整项目一份语义保持同步，见 proposal 非目标）"
     # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
     # 未命中（缺迭代目录）-> 回落根 test-reports/<feat_dir>/ 并报缺（证据不丢）；
     # 同名目录页脚与当前分支不符 -> die（fail-closed，不静默复用）。
@@ -703,6 +726,31 @@ verb_test() {
                     die "test：未声明的被测单位 ${app}（--layer ${layer} 的义务单位：$(printf '%s\n' "${spec_manifest}" | awk '{printf "%s ", $1}')；见 deploy/project.yaml 的 test_units）"
                 fi
                 spec_manifest="${filtered}"
+            fi
+            if [ "${async}" = "1" ]; then
+                # 异步提交形态（design D1/D6）：孤儿清扫（幂等，提交前）→ 装配 + job_submit（一次性域
+                # 缺省嵌套 ns）→ 写认领行 → stdout 句柄（逐单位一行），提交即返。认领行 [必须] 在
+                # apply 成功后写入（失败提交不留认领——die 即进程退出，天然不留）；stdout 不承载
+                # 进度（§3.1），句柄是唯一机器读面（wait/collect 的句柄入参）。
+                local ns_async fp8 handle
+                ns_async="$(ns_derive "${BRANCH}")"
+                sweep_orphans "${ns_async}" "${EV_ROOT}"
+                fp8="$(fingerprint | cut -c1-8)"
+                while read -r spec_app spec_carrier; do
+                    [ -n "${spec_app}" ] || continue
+                    case "${spec_carrier}" in
+                        shared-runner|"") ;;
+                        *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                    esac
+                    handle="andops-${layer}-${spec_app}-${fp8}"
+                    job_submit "${handle}" "${layer}" "$(compose_machine_env)" \
+                        "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
+                    mkdir -p "${EV_ROOT}/latest/${layer}/${spec_app}"
+                    printf '%s\n' "${handle}" >>"${EV_ROOT}/latest/${layer}/${spec_app}/.handle"
+                    log "test --async：已提交 ${layer}/${spec_app}，句柄=${handle}（等待用 wait --job ${handle}，收证用 test --collect --job ${handle}）"
+                    printf '%s\n' "${handle}"   # 句柄 stdout（--async 机器读面；job_submit 自身 stdout 丢弃，句柄出口收敛于此）
+                done <<< "${spec_manifest}"
+                return 0
             fi
             run_root="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
             while read -r spec_app spec_carrier; do

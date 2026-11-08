@@ -14,7 +14,7 @@
 ## 2. 异步提交：`test --async`（TDD 配对，design D1/D6）
 
 - [x] 2.1 编写测试：契约场景组新增 `--async` 组：a 句柄格式断言（`andops-<layer>-<unit>-<fp8>`，fp 与 fingerprint 实现一致）、b `/out` 一次性域嵌套（断言 Job 清单 hostPath 为 `tmp/andops/<ns>/<job>`）、c 提交即返（断言 stdout 仅句柄一行、无 stderr 进度）、d ns 内重名提交失败显式报错（桩返回 AlreadyExists，断言非零退出含对象名）；验证：桩模式离线可跑，场景在实现前按预期红（红因：`verb_test` 无 `--async` 形态，未知参数即 die），红名单留痕入测试计划
-- [ ] 2.2 实现代码：`verb_test` 增 `--async` 形态（`job_submit` 消费 + 句柄输出）、`JOB_OUT` 改嵌套 `<ns>/<job>`（异步路径）、提交成功后写认领行（`latest/<layer>/<unit>/.handle` 追加）、提交前同 ns 终态且无认领行的孤儿域清扫（预算内幂等）；验证：组 2 场景 a–d 全绿
+- [x] 2.2 实现代码：`verb_test` 增 `--async` 形态（`job_submit` 消费 + 句柄输出）、`JOB_OUT` 改嵌套 `<ns>/<job>`（异步路径）、提交成功后写认领行（`latest/<layer>/<unit>/.handle` 追加）、提交前同 ns 终态且无认领行的孤儿域清扫（预算内幂等）；验证：组 2 场景 a–d 全绿
 
 ## 3. 等待动词：`wait`（TDD 配对，design D2/D3/D4）
 
