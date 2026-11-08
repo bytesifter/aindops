@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: andops 临时改绑回 101（active 指针 115 → 101，过渡期缺省目标机翻转；115 声明与对象不动，回归条件与回程义务成文）
+skip_specs: true
