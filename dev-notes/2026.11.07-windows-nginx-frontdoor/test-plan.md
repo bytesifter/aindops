@@ -6,8 +6,8 @@
 `docs/user-guide/windows-nginx-frontdoor.md`，`skills/`、`skills/_shared/`、`cli/`、`deploy/` 零改动；
 真实改动（`nginx.conf`、NSSM 服务注册、portproxy 删除）是**宿主机状态，不入库**。
 
-需求见 `../../requirements/windows-nginx-frontdoor/README.md`，方案见
-`../../proposals/windows-nginx-frontdoor/README.md`。故本轮验收面 = 宿主机实跑（已实施完成并留证），
+需求见 `requirements.md`，方案见
+`design.md`。故本轮验收面 = 宿主机实跑（已实施完成并留证），
 仓内不产生分层 junit 证据义务。
 
 覆盖映射（需求项 → 验证面）：
