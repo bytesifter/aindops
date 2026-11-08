@@ -26,9 +26,11 @@ import json, re, pathlib, sys
 src = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
 
 def extract(name: str) -> dict:
-    m = re.search(r"cat > \"\$\{GRAFANA_DASHBOARDS_DIR\}/" + re.escape(name) + r"\.json\" <<'EOF'\n(.*?)\nEOF\n", src, re.S)
+    # 写路径容忍两段式供给（暂存 DASH_OUT → 落位 GRAFANA_DASHBOARDS_DIR，align-machine-dashboard-catalog）：
+    # heredoc 两种目标变量均可，语义判定对象不变（heredoc 仍是供给即代码的唯一权威）。
+    m = re.search(r"cat > \"\$\{(GRAFANA_DASHBOARDS_DIR|DASH_OUT)\}/" + re.escape(name) + r"\.json\" <<'EOF'\n(.*?)\nEOF\n", src, re.S)
     assert m, f'heredoc 未找到: {name}'
-    return json.loads(m.group(1))  # 非法 JSON 即失败
+    return json.loads(m.group(2))  # 非法 JSON 即失败
 
 def has_absent(p) -> bool:
     return any((t.get('expr') or '').startswith('absent(') for t in p.get('targets', []))
