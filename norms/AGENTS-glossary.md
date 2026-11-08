@@ -44,6 +44,8 @@
 | 执行读面 | 概念 | 长动作（`build` / `up` / `warm`）执行期的存活与进度输出面（stderr 流 + 消费方采样转述）；≠ 观测面（D3，诊断入口的五个面） | `./norms/AGENTS-deploy.md` §3.1 |
 | 等待类动作 | 概念 | 入口内以「等待某对象到达终态」为语义的执行段（部署就绪 / 测试载体 / 镜像校验后等待；机制与清单不约束） | `./norms/AGENTS-deploy.md` §3.3 |
 | 早失败义务 | 概念 | 等待类动作遇可判定失败必须提前非零退出、禁止以超时作唯一失败出口 | `./norms/AGENTS-deploy.md` §3.3 |
+| 部署周期 | 概念 | 同一环境两次 `up` 之间的生命周期段（自一次 `up` 起，至下一次 `up` 或 `recycle` 止）；数据寿命的计量单位 | `./norms/AGENTS-deploy.md` §3.4 |
+| 数据态 | 概念 | 环境中由应用运行期产生的数据内容（会话 / 业务数据 / 运行期凭据）；≠ 声明物（声明面每次 `up` 重新物化的配置与凭据） | `./norms/AGENTS-deploy.md` §3.4 |
 | 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine-manage`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
 | 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine-manage/references/machine-standards.md` |
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
