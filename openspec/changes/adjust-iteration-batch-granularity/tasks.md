@@ -19,8 +19,8 @@
 
 ## 4. 收口验证
 
-- [ ] 4.1 离线全量回归：`pytest skills/_shared/tests`（基线 280 passed）+ 契约套件沙箱复跑（115 目标机，重建沙箱取 rebase 后基线）；验证：零 fail，新增场景全绿
-- [ ] 4.2 dogfood 自证：本 change 实现轮若需建任何迭代目录（含异步迭代三件套迁移），一律按 `YYYY.MM.DD-<feat_dir>` 前缀建（受理日 `2026.11.07`，异步迭代）——本 change 无独立迭代目录（同分支承载，见 design D6）；验证：仓库内不出现月粒度新目录（`ls dev-notes/` 复核）
+- [x] 4.1 离线全量回归：`pytest skills/_shared/tests`（基线 280 passed）+ 契约套件沙箱复跑（115 目标机，重建沙箱取 rebase 后基线）；验证：零 fail，新增场景全绿（实测注记：pytest 281 passed；沙箱 pass=77 fail=39 skip=0——非异步红 0、新增场景 12/12 绿（(6d) 7 + (6n) 2 + (6i) 3）；39 红全部为同分支异步 change `(8)-(11)` 在途 TDD 红态，非本 change 回归，待异步实现轮转绿）
+- [x] 4.2 dogfood 自证：本 change 实现轮若需建任何迭代目录（含异步迭代三件套迁移），一律按 `YYYY.MM.DD-<feat_dir>` 前缀建（受理日 `2026.11.07`，异步迭代）——本 change 无独立迭代目录（同分支承载，见 design D6）；验证：仓库内不出现月粒度新目录（`ls dev-notes/` 复核：仅存量旧布局目录 + governance/host/test-reports，无月粒度新目录）
 
 ## Workflow follow-up
 
