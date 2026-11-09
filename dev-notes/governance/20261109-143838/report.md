@@ -57,12 +57,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 目标机 101 就绪读面当前 fail（kubectl 不可用），待 T2 按 verification-pipeline 偏序执行 |
-| unit | 未执行(待 T2) | 待 T2 |
-| integration（系统内） | 未执行(待 T2) | 待 T2 |
-| e2e | 未执行(待 T2) | 待 T2 |
+| 部署（`--branch`=master） | pass | G0 就绪读面 `check --json` pass；`up --env 101 --branch master` RC=0（幂等确保 ns andops-master，零工作负载）；`smoke` RC=0（ns 存活 + 入口自身正常） |
+| unit | pass | andops 322/322、cli 98 过 + 2 skip（0 失败）；carrier shared-runner；指纹 885b970e；证据袋 governance/20261109-161225/evidence/ |
+| integration（系统内） | pass | systest/andops 28/28；指纹 885b970e；证据袋 governance/20261109-163548/evidence/ |
+| e2e | pass | 部署域全动词演练（build → up → check → smoke → recycle ×2 → entry-contract 宿主侧契约测试）自闭环通过；指纹 885b970e；证据袋 governance/20261109-165309/evidence/ |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑（integration-standards.md §九）；环境未就绪时按 AGENTS-deploy.md §七记 `not_executed` 不阻断收口。
+- T2 记因：目标机 101 中途重启一次（第一次 unit 触发被杀、无证据落盘，属执行中断非层失败），环境恢复后重跑全绿；四层证据同指纹 `885b970e`（合并后 master 树，T1 提交 2144e8e）。e2e 演练 entry-contract 步在共享机高负载下真集群场景矩阵耗时约 30 分钟/轮，期间一次误判中断的重复触发独立完成并同指纹 pass，其冗余证据袋（165627）留目标机未回传。派生回收终态：ns+镜像 ×3 经 `recycle` 重试确认「已不存在」（收敛），详见「异常」。
 
 ## 未合并（原因）
 
@@ -80,6 +81,11 @@
 | 目标机派生回收（目标机工作树 ×3） | `git worktree remove` 被 git 拒绝（含 untracked 测试原始件 latest/ + runs/）；红线禁 `--force` 即停——保留 + 交 and-env-tidy 兜底。define-audience 的 runs/ 为唯一留档（master 此前 0 条），已按产物必达不变量回传入库（14 文件，指纹 c0c4cb6 一致），回传后信息不丢 |
 | 目标机派生回收（ns + 镜像 tag ×3） | 入口 `recycle --env 101 --branch <分支>` 全停（引用快照采集失败：目标机集群未就绪，`check --json` overall=fail「kubectl 不可用」）；机器供给归 and-machine-manage——记「未就绪」，recycle 幂等可重入，交 and-env-tidy 兜底 |
 | 本地工作树回收（silent-lagoon） | OpenCode `DELETE /experimental/worktree` 返回 EBUSY（活跃会话进程占用目录句柄）；git 注册已移除、目录已空——空壳残留，空目录删除同被拒（占用）→ 保留 + 记原因，交 and-env-tidy 兜底 |
+| 目标机 101 运行中断（T2） | 目标机 ~15:12 重启（`uptime` 59 min 证实），第一次 unit 触发的入口进程与 Job 被杀、/tmp 日志丢失、未产出证据——属执行中断非层失败；环境恢复（`check --json` pass）后按偏序重跑 unit 全绿（322+98，指纹 885b970e） |
+| e2e 重复触发（T2） | entry-contract 宿主侧契约测试在共享机高负载（load≈18）下真集群场景矩阵慢速推进（>20 分钟/轮），误判中断而二次触发 e2e——两轮独立完成、同指纹 885b970e 均 pass；冗余证据袋 governance/20261109-165627 留目标机未回传，以第一次（165309）为准 |
+| T2 证据落点（T2） | 入口报「缺迭代目录」回落根路径：按 AGENTS-test.md §3.2 现行规范落 admit 证据档案袋 `governance/<动作时刻>/evidence/`（`<层>/<被测单位>` 平铺 + `evidence/runs/` 原始件，unit/systest/e2e 三袋 161225/163548/165309）；非 `dev-notes/test-reports/master/`（该根现仅收回落收容批次，历史证据已经 strata 迭代考古迁移至各迭代目录） |
+| 派生回收终态（T2 更正） | T1 记「ns+镜像回收因环境未就绪 ×3 全停」；T2 期间环境恢复，`recycle --env 101 --branch <分支>` ×3 重试均 RC=0 且三者皆「已不存在」（幂等重入命中）——ns+镜像派生终态已收敛；目标机工作树 ×3（git 拒 untracked 原始件）与本地 silent-lagoon 空壳维持保留，交 and-env-tidy |
+| 工作区非产物改动（T2） | 15 个 `.opencode/commands/opsx-*.md` 与 `.opencode/skills/openspec-*/SKILL.md` 镜像改动 + `.dsh/` untracked——OpenCode 安装器重写所致，非本次运行产物，按 integration-standards.md §六 不纳入收口提交，保留待归属方处置 |
 
 ## 图例
 
