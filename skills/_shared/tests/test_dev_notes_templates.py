@@ -4,6 +4,7 @@
 守的是**三段契约**（fence 外说明 / 骨架 H2 / `<占位>` 未填），不守语义内容：
 「某节写得够不够好」由 AI 门禁判定留痕，机械面只判结构与是否填过。
 """
+import re
 import sys
 from pathlib import Path
 
@@ -24,6 +25,11 @@ REQUIRED_H2 = {
 
 def text_of(name):
     return L.template_path(name).read_text(encoding="utf-8")
+
+
+def outside_of(name):
+    """取顶层 fence 开始前的说明区；按行首匹配（test-plan 用 4 反引号，且说明区内含 4 反引号示例，子串切分会误断）。"""
+    return re.split(r"(?m)^`{3,4}markdown\s*$", text_of(name))[0]
 
 
 def skeleton_of(name):
@@ -62,6 +68,23 @@ def test_three_part_contract_declared():
         assert "唯一权威" in outside, f"{name} 未声明结构唯一权威"
         assert "<占位>" in outside, f"{name} 未声明角括号占位约定"
         assert "不参与判据" in outside, f"{name} 未声明 fence 外不参与判据"
+
+
+def test_audience_declaration_outside_fence():
+    """fence 外必须声明受众三面（AGENTS-writing.md §11.1），且声明不进骨架。"""
+    for name in TEMPLATES:
+        outside = outside_of(name)
+        sk = skeleton_of(name)
+        assert "受众面" in outside, f"{name} fence 外缺受众面声明"
+        assert "机器读面" in outside and "人读面" in outside, f"{name} 声明未覆盖机器读面/人读面"
+        assert "受众面" not in sk, f"{name} 受众声明误入骨架（判据扰动）"
+
+
+def test_skeleton_h2_set_frozen():
+    """骨架二级标题集合冻结：模板骨架改动必须同步 REQUIRED_H2（防判据面无声漂移）。"""
+    for name, expected in REQUIRED_H2.items():
+        got = L.h2_set(skeleton_of(name))
+        assert set(got) == set(expected), f"{name} 骨架小节集合漂移：实有 {got}，期望 {sorted(expected)}"
 
 
 def test_test_plan_nested_fence_and_four_backticks():

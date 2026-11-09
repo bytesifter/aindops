@@ -36,7 +36,7 @@ AndOps 无数据库、无运行时服务：**数据全部是文本文件**（mar
 | 迭代分析 | `../../dev-notes/analysis/<YYYYMMDD>-<主题>/report.md` | 团队 |
 
 - 存量史前三树（`dev-notes/requirements|proposals|test-plans/`）已考古还原为 `dev-notes/feature/<merge日期>-<feat_dir>/` 历史迭代目录（`legacy/<树名>/<change名>/`，2026-11-08；见 `../../norms/AGENTS-docs.md` §1.8 与 `../../dev-notes/README.md` §四）。
-- 模板统一在 `../../skills/_shared/templates/`，避免各 skill 自造格式。
+- 模板双根：skill 产物模板统一在 `../../skills/_shared/templates/`（避免各 skill 自造格式），分发模板唯一根 = `../../cli/templates/`（随 CLI 发版）；[禁止] 第三处模板实体。
 
 ## 5. 数据流转
 
@@ -57,10 +57,10 @@ flowchart LR
 ## 6. 数据纪律
 
 - **声明缺项不臆断**：`andops.yaml` 缺项按「未声明」处理（声明面缝）。
-- **模板统一**：证据格式出自 `../../skills/_shared/templates/`，skill 不得自造格式。
+- **模板双根**：证据格式出自 `../../skills/_shared/templates/`（skill 产物模板唯一根），skill 不得自造格式；分发模板唯一根 = `../../cli/templates/`，[禁止] 第三处模板实体。
 - **报告单独提交**：治理 / 收口报告独立成提交并推送，提交粒度约束见 `../../norms/AGENTS-deploy.md`。
 - **登记表损坏不静默重建**：`~/.andops/installs.json` 非法时报错停止，不自动重建（见 `../../cli/README.md`）。
 
-**最后更新**：2026-10-24
-**版本**：1.0
+**最后更新**：2026-11-08
+**版本**：1.1
 **相关文件**：application.md（装配与声明面缝）、deployment.md（部署面目录分布）、../../norms/AGENTS-test.md（测试证据分层）、../../cli/README.md（登记表结构）

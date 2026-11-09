@@ -122,7 +122,7 @@
 
 - **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/` 与根 `dev-notes/test-reports/` 的并集**（`*/latest/**`）内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效；governance 档案袋证据是收口产物，不参与门禁寻址），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性
 
-- **每份证据两面**：[必须] 同时产出 `summary.json`（机器读，判定唯一输入）与由它渲染的 `report.md`（人读）
+- **每份证据双文件**（机器读面 + 人读面的实现形态，三面定义见 `./norms/AGENTS-writing.md` §11.1）：[必须] 同时产出 `summary.json`（机器读面，判定唯一输入）与由它渲染的 `report.md`（人读面）
 - **`summary.json` 必含字段**：`layer` / `unit` / `status` / `code_fingerprint` / `counts`（`unit` = 被测单位；端到端记 `null`）；unit / systest 证据 [必须] 另含 `carrier`（执行载体，取声明面 `test_units` 的 `carrier`，见 `./norms/AGENTS-deploy.md` §10.1；端到端 / 退化单位无声明则 [必须] **省略字段**，[禁止] 写 `null`——本字段口径以本条为唯一权威，实现面注释与模板措辞从属）；`status` 非 `pass` 时 [必须] 含 `reason`
 - **`status` 三态**：`pass` / `fail` / `not_executed`；[必须] 由**收集方**判定，被执行的容器只报事实（容器崩溃时无法自证）
 - **计数五桶**：通过 / 失败 / 错误 / 跳过 / 未执行；未采集的计数 [必须] 写 `null`，[禁止] 写 `0`
