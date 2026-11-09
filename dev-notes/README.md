@@ -8,12 +8,11 @@
 
 | 动作类 | 目录 | 实例粒度（一次动作一个子目录） | 唯一生产者 |
 |--------|------|--------------------------------|-----------|
-| 迭代（开发收口） | `feature/` | `<YYYY.MM.DD>-<feat_dir>/` | 人建目录；`and-feature-qualify` / `and-feature-admit` 消费 |
+| 迭代（开发收口） | `feature/` | `<YYYY.MM.DD>-<feat_dir>/`（活迭代）；`<merge日期>-<feat_dir>/`（历史迭代，考古收敛产物） | 人建目录；`and-feature-qualify` / `and-feature-admit` 消费 |
 | 分析 | `analysis/` | `<YYYYMMDD>-<主题>/report.md` | `and-worktree-audit` + 人工 |
-| 治理 | `governance/` | `<YYYYmmdd-HHMMSS>/report.md` | `and-env-tidy` / `and-feature-admit` / `and-feature-discard`（三类混居，靠报告头部标识区分） |
+| 治理 | `governance/` | `<YYYYmmdd-HHMMSS>/report.md`（master 集成验证证据落同目录 `evidence/`） | `and-env-tidy` / `and-feature-admit` / `and-feature-discard`（三类混居，靠报告头部标识区分） |
 | 主机治理 | `host/` | `<hostname>/` | `and-localenv-govern` |
-| 非迭代证据 | `test-reports/` | `<执行单元>/`（`master`、入口契约测试分支） | 入口 `deploy/deploy.sh`（证据回落时） |
-| 史前存档 | `archive/` | 封闭，见 §四 | 无（只读留史） |
+| 回落收容 | `test-reports/` | `<收容批次>/`（契约沙箱 / 违规直跑 / 散装手动验证；批次只能人建） | 入口 `deploy/deploy.sh`（证据回落时） |
 
 ## 二、迭代动作（`feature/`）
 
@@ -58,14 +57,16 @@ dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/
 ## 三、证据落点
 
 - 迭代内：`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/<层>/...`（入口按分支解析到迭代目录后落此）。
-- 根布局（仅非迭代执行单元）：`dev-notes/test-reports/<执行单元>/latest/...`。
+- master 集成验证证据：`dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/<层>/...`（随 admit 档案袋平铺，权威见 `norms/AGENTS-test.md` §3.2）。
+- 回落收容（仅契约沙箱 / 违规直跑 / 散装手动验证等非迭代执行单元）：`dev-notes/test-reports/<收容批次>/latest/...`。
 - 入口未命中迭代目录（分支尚无迭代目录）时回落根布局并报「缺迭代目录」，证据不丢；判定只认 `summary.json` 的 `code_fingerprint`，目录名只是组织标签。
 - 治理与分析报告是**报告**不是测试证据：落各自动作子目录的 `report.md`（§一 实例粒度列），[禁止] 混入 `test-reports/`。
 
-## 四、`archive/` 封闭存档
+## 四、无主文档处置
 
-`archive/` 收纳**史前时代**（三件套规范生效前）的目录树——`requirements/`、`proposals/`、`test-plans/`（2026-11-08 自 `dev-notes/` 顶层 `git mv` 平移入内，保持原兄弟结构）：
+`dev-notes/` 不设常设收容目录。冒出的文档若对不上任何 change 与迭代（手写分析稿、无名工具报告等）：
 
-- **封闭**：不作任何新产物的落点，不作为新迭代的样例或参考格式来源。
-- **不进门禁判据域**：存档内容退出代码指纹树（`FINGERPRINT_EXCLUDES` 的 `archive` 路径段），不是被测代码。
-- **互引是时间点快照**：存档文档间的路径互引按当时样貌保留，[禁止] 回改（改了就不再是当时的证据）。
+- **优先考古归位**：先用归组方法（提交考古 / 名字匹配 openspec 归档）还原其所属迭代，归入 `feature/<merge日期>-<feat_dir>/`。
+- **真无主开 change 定去处**：考古无解时开 change 决定落点（归 `analysis/`、入 `docs/` 或删除），[禁止] 塞进任何现有动作目录蒙混。
+
+（历史迭代的形态与「考古还原，非当期产物」身份锚见 `norms/AGENTS-docs.md` §1.8「历史迭代目录」。）

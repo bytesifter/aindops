@@ -85,7 +85,7 @@
 
 - 目录是**默认值不是强制**：存量项目无需搬迁，仅新增测试遵循本节（测试证据的寻址只依赖代码树指纹，与目录形态无关）
 - 测试代码直接写入上述落点，**不经过临时目录**
-- 测试**证据**按执行单元分两类落迭代层（见 §3.2）：迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`，非迭代执行单元（`master`、入口契约测试分支）证据落根 `dev-notes/test-reports/<执行单元>/`；不写进测试目录
+- 测试**证据**按执行单元分两类落迭代层（见 §3.2）：迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`，master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`，回落收容批次证据落根 `dev-notes/test-reports/<收容批次>/`；不写进测试目录
 - 临时测试脚本 / 调试文件仍走 `temp/`（见 `./norms/AGENTS-project.md` §5.2）
 
 ## 三、测试计划与测试证据
@@ -109,16 +109,18 @@
 
 测试证据是测试执行的**成果物**：它记录事实、作为准出与合并门禁的输入、并留作审计证据；不进 openspec（openspec 是变更过程产物），落迭代层。
 
-- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`；非迭代执行单元（`master`、入口契约测试分支）证据落根 `dev-notes/test-reports/<执行单元>/`。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，默认由入口按分支名派生，不参与任何判定）：
+- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`；master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元，收口产物不进门禁证据扫描面）；回落收容（契约沙箱、违规直跑、散装手动验证等非迭代执行单元，批次只能人建）落根 `dev-notes/test-reports/<收容批次>/`。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，不参与任何判定）：
 
   ```
-  <执行单元>/latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
-  <执行单元>/latest/e2e/summary.json                端到端（整个项目一份）
-  <执行单元>/latest/<层>/<被测单位>/report.md       人读面
-  <执行单元>/runs/<时间戳>-<指纹前 7 位>/...    每次执行的留档
+  <证据根>/latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
+  <证据根>/latest/e2e/summary.json                端到端（整个项目一份）
+  <证据根>/latest/<层>/<被测单位>/report.md       人读面
+  <证据根>/runs/<时间戳>-<指纹前 7 位>/...    每次执行的留档
   ```
 
-- **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/` 与根 `dev-notes/test-reports/` 的并集**（`*/latest/**`）内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性
+  （`<证据根>` = 迭代 `test-reports/`、governance 档案袋 `evidence/` 或回落收容批次目录；档案袋平铺不设 `latest/` 指针层——`evidence/<层>/...` 直接平铺，`runs/` 落 `evidence/runs/`。）
+
+- **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/` 与根 `dev-notes/test-reports/` 的并集**（`*/latest/**`）内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；同指纹多命中任一有效；governance 档案袋证据是收口产物，不参与门禁寻址），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性
 
 - **每份证据两面**：[必须] 同时产出 `summary.json`（机器读，判定唯一输入）与由它渲染的 `report.md`（人读）
 - **`summary.json` 必含字段**：`layer` / `unit` / `status` / `code_fingerprint` / `counts`（`unit` = 被测单位；端到端记 `null`）；unit / systest 证据 [必须] 另含 `carrier`（执行载体，取声明面 `test_units` 的 `carrier`，见 `./norms/AGENTS-deploy.md` §10.1；端到端 / 退化单位无声明则 [必须] **省略字段**，[禁止] 写 `null`——本字段口径以本条为唯一权威，实现面注释与模板措辞从属）；`status` 非 `pass` 时 [必须] 含 `reason`
@@ -185,7 +187,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 **声明面**：项目在 `deploy/project.yaml` 的 `static_checks` 声明（schema 见 `./norms/AGENTS-deploy.md` §10.1），每项 `name` + `cmd` + `unit`。`cmd` 由项目自选，本规范只给推荐工具与命令（见 `./norms/AGENTS-code.md` §三）；[禁止]在本规范固定具体工具。
 
-**产物形态**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/latest/checks/<name>.json`（迭代）或 `dev-notes/test-reports/<执行单元>/latest/checks/<name>.json`（非迭代执行单元），字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
+**产物形态**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/latest/checks/<name>.json`（迭代）、`dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/checks/<name>.json`（master 集成验证）或 `dev-notes/test-reports/<收容批次>/latest/checks/<name>.json`（回落收容），字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
 
 **未声明的语义**：`static_checks` 键**缺失** = 未表态，只记一条备注、**不阻断**（声明驱动而非缺失驱动，与 §1.1 的 `test_units` 退化同构）；`static_checks: []` = 显式声明「本项目无静态检查」，放行。一旦声明，证据缺失与 `rc ≠ 0` 均**阻断**合并。
 
@@ -209,6 +211,6 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
 **最后更新**：2026-11-08
-**版本**：2.11
+**版本**：2.12
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

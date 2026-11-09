@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: dev-notes 地层考古收敛——按 master 第一父链 merge 还原历史迭代（三树文档 + 根证据重组成迭代目录），master 集成验证证据归位 governance 档案袋，test-reports/ 缩编为回落收容，archive/ 条目删除并以无主文档处置规则兜底；规范、引擎、入口、skill 文本同步生效
+skip_specs: true

@@ -26,7 +26,7 @@
 #             (2)  up      仅幂等建 ns、无工作负载；
 #             (3)  check   就绪读面 JSON 契约（overall / fail 必带 reason）；
 #             (6)  e2e     全动词演练产出整项目一份证据（latest/e2e/，无 app 段）；
-#                          无迭代目录时证据回落根 dev-notes/test-reports/<执行单元>/，
+#                          无迭代目录时证据回落根 dev-notes/test-reports/<收容批次>/，
 #                          已建迭代目录（dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/）时证据落迭代内 test-reports/；
 #             (6n) 迭代目录页脚守卫（离线）：同名目录页脚与当前分支不符 -> 非零退出（fail-closed）；
 #             (6d) 迭代目录解析·日粒度批次（目标机）：日格式命中落迭代内 / 月格式退役回落根路径。
@@ -645,7 +645,7 @@ if command -v kubectl >/dev/null 2>&1; then
     FEATDIR="$(printf '%s' "${BRANCH}" | sed 's#^feature/##; s#/#-#g')"
     rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
     t "(6) e2e rc=0" "0" "${rc}"
-    # 无迭代目录（contract-* 分支无批次）：证据回落根 dev-notes/test-reports/<执行单元>/（AGENTS-test.md §3.2）
+    # 无迭代目录（contract-* 分支无批次）：证据回落根 dev-notes/test-reports/<收容批次>/（AGENTS-test.md §3.2）
     t "(6) e2e 无迭代目录时证据落根路径（latest/e2e/ 无 app 段）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
 
     # ================================================================

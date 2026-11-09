@@ -138,9 +138,9 @@
 
 [禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
 
-[必须] 集成验证报告落根路径 `dev-notes/test-reports/master/`（master 非迭代执行单元，证据走根布局）——分层证据：`latest/<层>/<被测单位>/` + `latest/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
+[必须] 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元；入口对 `--branch master` 平铺输出，无 `latest/` 指针层）——分层证据：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
 其结论摘要并入本文 §八（集成收口报告）。
-[必须] 目标机产出的测试执行留档（`runs/<时间戳>-<指纹前 7 位>/` 原始件，`master` 即 `./norms/AGENTS-test.md` §3.2 的 `<执行单元>` 组织标签）[必须] **回传入库**，[禁止] 只留目标机。
+[必须] 目标机产出的测试执行留档（`evidence/runs/<时间戳>-<指纹前 7 位>/` 原始件）[必须] **回传入库**，[禁止] 只留目标机。
 [必须] 以上证据经 **T2 证据提交**（本文件 §六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
 
 ## 档位（profile）
@@ -159,5 +159,5 @@
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
 **最后更新**：2026-11-08
-**版本**：2.7
+**版本**：2.8
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）

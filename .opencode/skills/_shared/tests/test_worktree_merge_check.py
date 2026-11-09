@@ -104,7 +104,7 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
     """写一份层证据。
 
     `feature=None` -> 迭代内路径 `dev-notes/feature/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
-    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（非迭代执行单元）。
+    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（回落收容批次）。
     `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
     carrier 模拟存量：缺省不写字段。
     """
@@ -1355,14 +1355,14 @@ def test_evidence_hit_in_iteration_dir(tmp_path):
     assert r["evidence_source"] == {"unit/svc-a": ITER}
 
 
-def test_evidence_hit_in_root_master_dir(tmp_path):
-    """非迭代执行单元（master）证据落根 test-reports，仍在并集内被采信。"""
+def test_evidence_hit_in_root_fallback_dir(tmp_path):
+    """回落收容批次证据落根 test-reports，仍在并集内被采信（模型 B 按指纹寻址）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
-    _evidence(tmp_path, "unit", app="svc-a", feature="master")  # 根布局
+    _evidence(tmp_path, "unit", app="svc-a", feature="contract-sandbox")  # 根布局（收容批次）
     r = _judge(tmp_path)
     assert r["allowed"] is True
-    assert r["evidence_source"] == {"unit/svc-a": "master"}
+    assert r["evidence_source"] == {"unit/svc-a": "contract-sandbox"}
 
 
 def test_feature_label_both_directions():
@@ -1370,9 +1370,9 @@ def test_feature_label_both_directions():
     it = worktree_merge_check._feature_label(
         Path("dev-notes/feature/2026.11.08-feature-x/test-reports/latest/unit/svc-a/summary.json"))
     root = worktree_merge_check._feature_label(
-        Path("dev-notes/test-reports/master/latest/unit/svc-a/summary.json"))
+        Path("dev-notes/test-reports/contract-sandbox/latest/unit/svc-a/summary.json"))
     assert it == "2026.11.08-feature-x"
-    assert root == "master"
+    assert root == "contract-sandbox"
 
 
 # ---------------- 纯文档迭代豁免（AGENTS-docs.md §1.8「纯文档迭代豁免」） ----------------
