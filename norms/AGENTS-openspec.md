@@ -10,6 +10,8 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 - **规范内容变更 [必须] 走 skip_specs**（不建 spec delta；`openspec/` 不承载 specs，边界见 `../AGENTS.md` §六.9）
 - **change 主题边界 [必须] 单主题**：一个 change 只承载**同一主题**（同一目标 / 同一能力面），出现跨主题内容时 [必须] 拆分为多个 change；本条是 **change** 主题判据的唯一权威（与 `../AGENTS.md` §六.7「主题单一权威」对象不同——后者针对**规范文件**主题，本条针对 change 主题）
 - **关系继承**：其他项目通过 `AGENTS.md` 指针继承本边界；项目内 openspec 加工项目代码，同样遵守指针指向的 AGENTS-*.md
+- **下游本地 spec 去重（关系继承的落地判据）**：「openspec/ 不承载 specs」（`../AGENTS.md` §六.9）经关系继承对下游项目同等适用——①规范已覆盖的条文，下游 [禁止] 复制为本地 spec requirement，只可指针引用（双事实源在漂移时无从判定何者为准）；②本地 spec 只收本地增量（规范未覆盖的契约），每条增量 [必须] 标注所补缺口；③规范补齐某缺口后，下游对应的复制条文 [必须] 删除，真增量按 `../AGENTS.md` §六.8 Q1 判定归属（项目私有的转该项目 `openspec/config.yaml` 的 context）
+- **回收钩子**：规范侧补齐缺口的变更，[必须] 在 proposal 的下游承接项中声明随之失效的下游条文（哪些下游 spec 条目因本次立法失去存在依据），使下游删除有据可依；「本仓只立法不清偿」不豁免本声明义务
 - **自指闭环**：本规范（及整个 AGENTS-*.md）的修改也走 openspec 加工——修宪走修宪程序
 
 ## 二、tasks.md 组织规则
@@ -135,6 +137,6 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
 - [必须] 归档动作在 feature 分支合并进 master **之后**执行；未合并 → 不归档
 
-**最后更新**：2026-11-04
-**版本**：2.17
+**最后更新**：2026-11-09
+**版本**：2.18
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）
