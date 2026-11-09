@@ -1,6 +1,6 @@
 ---
 name: and-feature-qualify
-version: 0.5.1
+version: 0.5.2
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-feature-admit）、环境看管与其他/无会话游离态固化（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -48,6 +48,7 @@ metadata:
 - **[门禁]** 入口为非 master 的当前会话 worktree。
 - **[门禁]** 存在改动（相对 master 有 diff 或未提交改动；含文档 / 配置，非仅代码）；否则停下报告，不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
+- **[门禁]** **分支绑定基数 ≤ 1**（判据 `./norms/AGENTS-openspec.md` §六「幂等键与绑定判定」）：当前 worktree 关联 change 集（口径同上一条）基数 > 1 即堆叠分支，属绑定违规——fail-closed，拆分后再走准出，无豁免通道（纯文档豁免不覆盖绑定，绑定属 git 结构面）。机械判定由 `../_shared/worktree_merge_check.py` 的 `branch_binding` 判定块承担（`judge()` 输出 `branch_binding` 字段，违规原因透出顶层 reasons）。
 - **[门禁]** 迭代三件套齐备（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（按当前分支解析迭代目录；`requirements.md` / `design.md` / `test-plan.md` 存在、结构 ⊇ 执行引擎旁模板骨架、互引可检；任一 missing / unfilled / structure / template-broken / broken 即阻断，reasons 直连补课路径）；语义面（R 项 → 技术决策 → needed 层通过标准的链覆盖）由 AI 判定并留痕（结论写入验证报告）。门禁输入键 = 迭代 / 分支（`--change` 只附带任务完整性报数，不参与证据寻址与三件套判定）。**豁免分支**：纯文档迭代（页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过，判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」）→ `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（G3 `not_applicable`，声明与复核结论照常留痕验证报告）；未声明 / 取值未知 / 复核未通过 → 从严照旧阻断。
   报告落点见 `references/verify-standards.md` §八。未齐备 → 停下补齐后重跑，不空跑。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。

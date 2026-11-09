@@ -1,6 +1,6 @@
 ---
 name: and-feature-admit
-version: 0.6.2
+version: 0.6.3
 description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费迭代三件套（技术方案阶段产出）与迭代分层证据（and-feature-qualify 产出），计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -47,6 +47,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 - **[门禁]** 执行入口 = master worktree。
 - **[门禁]** 每个待合并对象通过合并门禁（计划表态 + G3 测试完整性；无计划即阻断，纯文档豁免成立时 G3 判 `not_applicable`）；未过 → 记「未合并（原因）」，不合并。
+- **[门禁]** **分支绑定基数 ≤ 1**（判据 `./norms/AGENTS-openspec.md` §六「幂等键与绑定判定」）：待合并对象所在 worktree 关联 change 集（口径：命名 ∪ 三点 diff ∪ 工作树未提交 / 未跟踪，`_shared/worktree_branch_changes.py` 单一权威）基数 > 1 即堆叠分支，属绑定违规——记「未合并（原因）」，不合并；无豁免通道（纯文档豁免不覆盖绑定，绑定属 git 结构面）。机械判定由 `../_shared/worktree_merge_check.py` 的 `branch_binding` 判定块承担（`judge()` 输出 `branch_binding` 字段，违规原因透出顶层 reasons）。
 - **[门禁]** 迭代三件套齐备且上下对齐（存在与对齐判据见 `./norms/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」）：机械面由 `../_shared/worktree_merge_check.py` 的 `docs_triad` 判定（按分支解析迭代目录；任一 missing / unfilled / structure / template-broken / inter-ref broken 即记「未合并（原因）」，不合并；纯文档豁免成立——页脚声明 `**形态**：纯文档` 且机械复核本轮 diff ⊆ 白名单通过，判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」——则 `docs_triad` 全 `exempt`，三件套义务整体豁免）；语义面（R 项 → 技术决策 → needed 层链覆盖）由 AI 在**准入时刻重判**并留痕（结论写入集成收口报告）——防准出后删文档的窗口。
 - **[义务]** feature→master 合并（`--no-ff`，只本地）；冲突：机械自动解 / 语义停下交人。
 - **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --branch <分支>`（幂等），并删除该 feature 的**本地工作树（经 OpenCode `DELETE /api/worktree`）+ 分支**。删除前置判据与删除终态核查的唯一权威见 `../_shared/references/safety-redlines.md` §三，本 SKILL 不复述；未收敛项记原因，残留交 `and-env-tidy` 兜底。
