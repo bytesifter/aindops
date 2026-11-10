@@ -1,17 +1,16 @@
 {
   "layer": "unit",
   "unit": "andops",
-  "status": "not_executed",
-  "code_fingerprint": "953b32f1c928f66668fa9cad4d06a8395d79aa37153d8eaaf4bd7534a9df7433",
-  "timestamp": "2026-11-09T09:13:01+08:00",
+  "status": "pass",
+  "code_fingerprint": "641ea6ac356829c3f90ffe3b508f165c5da3b9d6cebb5d6cf722d8b52868f13c",
+  "timestamp": "2026-11-10T14:20:32+08:00",
   "counts": {
-    "cases": null,
-    "passed": null,
-    "failed": null,
-    "errors": null,
-    "skipped": null,
-    "not_executed": null
+    "cases": 328,
+    "passed": 328,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
   },
-  "carrier": "shared-runner",
-  "reason": "目标机 115 不可达（ICMP 与 SSH 22 端口连接超时双确认，非瞬时抖动）；unit 经入口在目标机执行的前提不成立，按 verify-standards §五 G0 与 §七 记 not_executed（激活而未执行的事实记录，[禁止] 执行机本地兜底），交 admit 门禁裁决"
+  "carrier": "shared-runner"
 }
