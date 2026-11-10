@@ -98,3 +98,5 @@
 ## 图例
 
 - 短把手：M = D:/code/andops（master worktree 完整路径，仅此处出现一次）。
+
+- 执行入口记录（T2 追加）：本轮会话初始目录是一次性 session worktree（游离在 master 提交上），`worktree_gate.py` G1 判 `allowed=false`；经人确认后经 `session_move` 迁入 master worktree `M` 复跑门禁（G1 通过）后才执行本轮收口。入口迁入属会话侧动作，不改 git 结构。
