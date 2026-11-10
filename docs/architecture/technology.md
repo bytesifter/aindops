@@ -15,8 +15,8 @@
 | Python | skill 共享判定引擎与一致性检查器 | `../../skills/_shared/`（`worktree_*.py` · `iteration_metrics.py` · `skill_cache.py`） |
 | pytest | 引擎与检查器单元测试 | `../../skills/_shared/tests/`（`test_*.py`） |
 | Markdown | 规范正文、`SKILL.md`、架构与技术文档、行为契约、文章 | `../../norms/` · `../../skills/` · `../../docs/` · `../../openspec/` · `../../articles/` |
-| YAML | 可迭代默认值、change 元数据、项目声明 | `../../norms/agents-defaults.yaml` · `../../openspec/changes/*/.openspec.yaml` · `../../.opencode/andops.yaml` |
-| JSON | 部署清单、安装登记表、测试证据摘要 | `../../.opencode/.andops-manifest.json` · `~/.andops/installs.json` · `dev-notes/**/summary.json` |
+| YAML | 可迭代默认值、change 元数据、项目声明 | `../../norms/agents-defaults.yaml` · `../../openspec/changes/*/.openspec.yaml` · `../../<宿主装配面>/andops.yaml` |
+| JSON | 部署清单、安装登记表、测试证据摘要 | `../../<宿主装配面>/.andops-manifest.json` · `~/.andops/installs.json` · `dev-notes/**/summary.json` |
 | git | 分发通道、版本化、脏源检测、worktree 派生 | 全仓库 |
 | mermaid | 架构图 / 流程图 / 数据流转图 | `../../docs/` 与规范内图示 |
 
@@ -38,7 +38,7 @@
 |--------|------------------|
 | `check_norms.py` | 规范体系元规则一致性（`../../AGENTS.md` §六） |
 | `check_skill_contracts.py` | skill 契约守卫（`../../AGENTS.md` §六） |
-| `check_skill_copy_sync.py` | `../../.opencode/` 副本与源同步（`application.md` §4 / `deployment.md` §6） |
+| `check_skill_copy_sync.py` | `../../<宿主装配面>/` 副本与源同步（`application.md` §4 / `deployment.md` §6） |
 | `check_verification_pipeline.py` | 验证流水线契约、档位与引用（`application.md` §6） |
 | `check_declaration_keys.py` | 声明键（`application.md` §4「声明键」概括） |
 | `check_base_definition.py` | `base-definition` 契约（对应 `../../skills/_shared/references/base-definition.md`） |

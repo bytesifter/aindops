@@ -3,6 +3,7 @@
 // 本 change 引入 plan / apply 分离：update 先构建只读计划，再一次性确认后执行；
 // init 保持原有逐步骤确认的首次安装语义，仅新增 AGENTS 哈希与登记（登记在 commands 层）。
 import { promises as fs } from "node:fs";
+import { existsSync } from "node:fs";
 import type { Dirent } from "node:fs";
 import * as path from "node:path";
 import { createInterface } from "node:readline";
@@ -61,10 +62,21 @@ function projectDeclPath(targetDir: string, profile: HostProfile): string {
   return path.join(targetDir, profile.hostDir, "andops.yaml");
 }
 
-/** 目标项目部署清单（单份，落在声明面根）；缺省 target 保留既有调用语义 */
+/** 部署清单所在宿主目录：已有清单 > 声明面根（含 andops.yaml）> target 的宿主目录 */
+function manifestHostDir(targetDir: string, target: string): string {
+  const candidates = [".opencode", ".dsh"];
+  for (const host of candidates) {
+    if (existsSync(path.join(targetDir, host, ".andops-manifest.json"))) return host;
+  }
+  for (const host of candidates) {
+    if (existsSync(path.join(targetDir, host, "andops.yaml"))) return host;
+  }
+  return hostProfile(target).hostDir;
+}
+
+/** 目标项目部署清单（单份，落在声明面根；见 AGENTS-openspec §六 声明面根） */
 export function projectManifestPath(targetDir: string, target: string = "opencode"): string {
-  const profile = hostProfile(target);
-  return path.join(targetDir, profile.hostDir, profile.manifestFile);
+  return path.join(targetDir, manifestHostDir(targetDir, target), ".andops-manifest.json");
 }
 
 /** 交互确认（非交互时按 yes 决定） */
@@ -282,6 +294,34 @@ interface ManifestContent {
   content: string;
 }
 
+export interface TargetFaces {
+  agentsMd?: boolean;
+  commands?: string[];
+  skills?: string[];
+  declarations?: string[];
+  machines?: boolean;
+}
+
+/** 读 manifest 的逐宿主面；旧版扁平结构按 opencode 单宿主迁移 */
+export function manifestFaces(manifest: DeployManifest | null): Record<string, TargetFaces> {
+  const raw = (manifest?.faces ?? null) as Record<string, unknown> | null;
+  if (!raw) return {};
+  if (Array.isArray(raw.commands) || Array.isArray(raw.skills) || typeof raw.agentsMd === "boolean") {
+    return { opencode: raw as TargetFaces };
+  }
+  return raw as Record<string, TargetFaces>;
+}
+
+/** 已装宿主清单：manifest.targets > faces 键 > 旧版默认 opencode */
+export function manifestTargetsOf(manifest: DeployManifest | null): string[] {
+  const declared = Array.isArray(manifest?.targets)
+    ? manifest!.targets!.filter((t): t is string => typeof t === "string")
+    : [];
+  if (declared.length > 0) return declared;
+  const keys = Object.keys(manifestFaces(manifest));
+  return keys.length > 0 ? keys : ["opencode"];
+}
+
 async function buildManifestContent(
   repoRoot: string,
   targetDir: string,
@@ -290,18 +330,23 @@ async function buildManifestContent(
 ): Promise<ManifestContent> {
   const profile = hostProfile(target);
   const skills = await listExpectedSkillsFor(repoRoot, targetDir).catch(() => [] as string[]);
+  const existing = await readManifest(targetDir, target);
+  const faces = { ...manifestFaces(existing.manifest) };
+  const targets = new Set<string>(existing.raw ? manifestTargetsOf(existing.manifest) : []);
+  targets.add(profile.id);
+  faces[profile.id] = {
+    agentsMd: true,
+    commands: hasCommandsFace(profile) ? skills : [],
+    skills: [...skills, "_shared"],
+    declarations: ["andops.yaml"],
+    machines: true,
+  };
   const manifest = {
     cliVersion: CLI_VERSION,
     schema: 1,
     agentsMdSha256: agentsSha,
-    targets: [profile.id],
-    faces: {
-      agentsMd: true,
-      commands: hasCommandsFace(profile) ? skills : [],
-      skills: [...skills, "_shared"],
-      declarations: ["andops.yaml"],
-      machines: true,
-    },
+    targets: [...targets],
+    faces,
   };
   return {
     targetPath: projectManifestPath(targetDir, profile.id),
@@ -809,7 +854,13 @@ export async function applyUpdate(
     await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir, hostProfile(plan.target)), skill.name));
   }
 
-  const manifest = await buildManifestContent(plan.repoRoot, plan.targetDir, agentsSha, plan.target);
+  // 清单落点与逐宿主面在计划期已定；此处只回填最终的 AGENTS 哈希，避免 apply 中途声明面生成导致落点漂移
+  const manifestDoc = JSON.parse(plan.manifest.content) as Record<string, unknown>;
+  manifestDoc.agentsMdSha256 = agentsSha;
+  const manifest = {
+    targetPath: plan.manifest.targetPath,
+    content: JSON.stringify(manifestDoc, null, 2) + "\n",
+  };
   const existingManifest = await fs.readFile(manifest.targetPath, "utf8").catch(() => null);
   let manifestWritten = false;
   if (existingManifest !== manifest.content) {

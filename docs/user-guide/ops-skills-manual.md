@@ -12,7 +12,7 @@
 | `and-feature-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>/report.md`；master 集成验证证据落同目录 `evidence/` |
 | `and-env-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>/report.md` |
 | `and-feature-discard` | master worktree（硬顺序于 `and-env-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>/report.md` |
-| `and-machine-manage` | **仅 andops**（`.opencode/skills/and-machine-manage/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果（观测采关系图证据，随结果输出） |
+| `and-machine-manage` | **仅 andops**（`<宿主装配面>/skills/and-machine-manage/`，不分发） | 机器域：`<宿主装配面>/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果（观测采关系图证据，随结果输出） |
 | `and-localenv-govern` | **本地执行主机**（agent 独跑；仅本仓，不分发） | 本机 agent 开发环境声明边界内的垃圾对象（`clean`）与可搬移对象（`migrate`，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
 | `and-version-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
@@ -45,7 +45,7 @@
 - **交接两处**：**verify → integrate**（`dev-notes/feature/<迭代>/test-reports/` + 已推分支）；**tidy → discard**（tidy 治理报告 = discard 候选来源）。
 - **governance 是旁路**：不接在链上，随时可跑（看管本地残留、回收过期会话）。
 - **受控废弃须在 tidy 之后**：无 tidy 报告 → discard 停、提示先跑 tidy；报告是菜单，删前逐对象复验。
-- **worktree 的 `.opencode/` 由 git 提供**：`and init` / `and update` 在 linked worktree 内拒绝，`and update --all` 默认跳过并移出登记表（`--include-worktrees` 为显式逃生口）；feature worktree 的 CLI 面随分支检出与合并天然一致。
+- **worktree 的 `<宿主装配面>/` 由 git 提供**：`and init` / `and update` 在 linked worktree 内拒绝，`and update --all` 默认跳过并移出登记表（`--include-worktrees` 为显式逃生口）；feature worktree 的 CLI 面随分支检出与合并天然一致。
 
 ## 三、各步要点
 

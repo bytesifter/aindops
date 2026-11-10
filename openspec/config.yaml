@@ -19,7 +19,7 @@ context: |
   ## 产物
   articles/ 技术文章产物
   ## 装配面（本仓与目标项目各一份）
-  .opencode/ commands/ 命令面、skills/ 技能副本、andops.yaml 声明面、machines/ 机器声明、exec-env.local.env（本机执行环境声明，不入库）
+  <宿主装配面>/ .opencode/（命令面 + 技能副本）与 .dsh/（仅技能副本，无命令面）；andops.yaml 声明面、machines/ 机器声明、exec-env.local.env（本机执行环境声明，不入库）落在声明面根（含 andops.yaml 的宿主目录）
   # 放置规则
   规范正文放 norms/，根目录只留 AGENTS.md 路由表
   新增 skill 放 skills/<name>/（含 SKILL.md + references/）

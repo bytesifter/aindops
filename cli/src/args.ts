@@ -6,6 +6,8 @@ export type CommandName = "init" | "update" | "list" | "forget" | "help" | "vers
 export interface ParsedArgs {
   command: CommandName;
   target: string;
+  /** 是否显式给了 --target（缺省遍历全部已装宿主时据此判定） */
+  targetExplicit: boolean;
   repo: string | null;
   yes: boolean;
   noRegister: boolean;
@@ -84,6 +86,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
   const args: ParsedArgs = {
     command: "help",
     target: "opencode",
+  targetExplicit: false,
     repo: null,
     yes: false,
     noRegister: false,
@@ -136,7 +139,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
         }
         args.seen.add(flag);
         if (flag === "--repo") args.repo = value;
-        else args.target = value;
+        else {
+          args.target = value;
+          args.targetExplicit = true;
+        }
         continue;
       }
 

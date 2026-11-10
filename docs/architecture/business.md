@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-AndOps（AI 原生产研工具）是**仓库形态的工具**（不是运行时服务）：以 git 分发「规范 + skill + 安装器」，装配到各目标项目的 `.opencode/`。
+AndOps（AI 原生产研工具）是**仓库形态的工具**（不是运行时服务）：以 git 分发「规范 + skill + 安装器」，装配到各目标项目的 `<宿主装配面>/`。
 
 - **本文**：AndOps 的**业务架构**——业务是什么、切了哪几个域、每个域对外提供什么能力、一轮迭代如何端到端流动。
 - **读者**：需要理解 AndOps 职责边界的维护者与目标项目接入者。
@@ -10,7 +10,7 @@ AndOps（AI 原生产研工具）是**仓库形态的工具**（不是运行时�
 
 ## 2. 业务定义与四域划分
 
-AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI 原生研发治理能力**——把团队规范（规定「怎么想」）与执行技能（承载「怎么做」）以仓库形态分发、装配到目标项目 `.opencode/`，并在真实迭代中执行与审计。
+AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI 原生研发治理能力**——把团队规范（规定「怎么想」）与执行技能（承载「怎么做」）以仓库形态分发、装配到目标项目 `<宿主装配面>/`，并在真实迭代中执行与审计。
 
 业务切四个域：
 
@@ -19,7 +19,7 @@ AndOps（AI 原生产研工具）的业务是：**为任意目标项目提供 AI
 | 规范域 | 定规则、路由加载、机器自检 | 根 `AGENTS.md`（路由表 + 元规则）、`norms/` 规则正文、规范自检器（`check_norms.py` / `check_skill_contracts.py`，见 `technology.md` §4） |
 | 技能执行域 | 环境就绪与迭代环路执行 | `and-env-ready`、`and-machine-manage`、`and-feature-qualify`、`and-feature-admit`、`and-env-tidy`、`and-feature-discard`、`and-version-release`（占位） |
 | 审计校验域 | 只读旁路审计，独立于执行 | `and-norm-audit`、`and-implementation-audit`、`and-design-audit`、`and-upstream-audit`、`and-article-validate` |
-| 安装分发域 | 把规范入口 + skill 副本装配到目标项目并保持同步 | `and` CLI（`and init` / `and update`，落点 `../../cli/`）、`.opencode/` 装配面、部署清单 manifest |
+| 安装分发域 | 把规范入口 + skill 副本装配到目标项目并保持同步 | `and` CLI（`and init` / `and update`，落点 `../../cli/`）、`<宿主装配面>/` 装配面、部署清单 manifest |
 
 切分主张（为什么这样切）：
 
@@ -74,7 +74,7 @@ flowchart LR
 系统有三个独立生命周期，语义分工为：**A 管机器 · B 管项目 · C 管代码到目标机的流动**。
 
 - **A 机器初始化**（`and-machine-manage`）：裸机到运行时 + registry + k8s + 监控 + buildkit 就绪。
-- **B 项目接入**（`and` CLI + `and-env-ready`）：目标项目空 `.opencode/` 到规范入口 + skill 副本 + 声明面就绪。
+- **B 项目接入**（`and` CLI + `and-env-ready`）：目标项目空 `<宿主装配面>/` 到规范入口 + skill 副本 + 声明面就绪。
 - **C 目标机代码供给**（收口 / 看管 skill + 项目入口 `deploy/deploy.sh`）：已接入项目 + 已就绪机器到目标机上的 worktree 与部署实例。
 
 三条线**单向依赖**：C 依赖 B 依赖 A；A 未就绪则 B 无法验证环境、C 无法部署。各线的物理过程、环境与部署拓扑见 `deployment.md` §4。

@@ -5,7 +5,7 @@ import { promises as fs } from "node:fs";
 import * as path from "node:path";
 
 import { cleanup, makeFakeRepo, makeHome, makeProject, runCli, tempDir } from "./helpers.mjs";
-import { readManifest } from "../dist/opencode.js";
+import { manifestFaces, readManifest } from "../dist/opencode.js";
 
 async function fixture() {
   const root = await tempDir();
@@ -46,8 +46,9 @@ test("init --target dsh：技能落 .dsh/skills、无 commands 面、manifest �
     const read = await readManifest(project, "dsh");
     assert.equal(read.warning, undefined);
     assert.deepEqual(read.manifest?.targets, ["dsh"]);
-    assert.deepEqual(read.manifest?.faces?.commands, []);
-    assert.deepEqual(read.manifest?.faces?.skills, ["and-foo", "_shared"]);
+    const faces = manifestFaces(read.manifest);
+    assert.deepEqual(faces.dsh.commands, []);
+    assert.deepEqual(faces.dsh.skills, ["and-foo", "_shared"]);
   } finally {
     await cleanup(root);
   }

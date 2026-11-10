@@ -210,7 +210,7 @@ deploy:
 # ================================================================
 # machine —— 机器域可迭代默认值（机械基线）
 #
-# 用途：机器域（`.opencode/machines/<machine>.env` 那张面）的**缺省值**的唯一落点。
+# 用途：机器域（`<声明面根>/machines/<machine>.env` 那张面）的**缺省值**的唯一落点。
 #       项目/机器以自身声明面覆盖；本段只提供缺省，[禁止] 在此写项目特有值。
 # 消费者：`and-machine-manage`（口径见 norms/AGENTS-deploy.md §九 与
 #       skills/and-machine-manage/references/machine-standards.md）。

@@ -18,7 +18,7 @@ flowchart TD
     D["docs/ 愿景 / 架构（参照系）"]
   end
   C -->|"and init / and update"| T
-  subgraph Target["目标项目 .opencode/（副本，随 git 走）"]
+  subgraph Target["目标项目 <宿主装配面>/（副本，随 git 走）"]
     T["commands/ + skills/ + andops.yaml + machines/ + manifest"]
   end
 ```
@@ -42,18 +42,18 @@ flowchart TD
 | 装配面 | 动作 |
 |--------|------|
 | AGENTS.md 指针 | 由 `../../cli/templates/AGENTS.md.template` 渲染（占位符 `{{PROJECT_NAME}}` / `{{ANDOPS_REPO}}`）；目标已有 `AGENTS.md` 时**严格中断** |
-| command | 遍历源仓库 `../../skills/` 的可分发 skill，生成 `../../.opencode/commands/and-*.md` |
-| skills | 拷贝 `and-*` skill 与 `_shared/` 到 `../../.opencode/skills/`（副本，随 git 走） |
-| 声明面 / 机器配置面 | 缺 `andops.yaml` 按模板生成；缺 `../../.opencode/machines/` 创建并补 `.gitkeep` |
-| 部署清单 | 写 `../../.opencode/.andops-manifest.json`（faces、CLI 版本、`agentsMdSha256`） |
+| command | 遍历源仓库 `../../skills/` 的可分发 skill，生成 `../../<宿主装配面>/commands/and-*.md` |
+| skills | 拷贝 `and-*` skill 与 `_shared/` 到 `../../<宿主装配面>/skills/`（副本，随 git 走） |
+| 声明面 / 机器配置面 | 缺 `andops.yaml` 按模板生成；缺 `../../<宿主装配面>/machines/` 创建并补 `.gitkeep` |
+| 部署清单 | 写 `../../<宿主装配面>/.andops-manifest.json`（faces、CLI 版本、`agentsMdSha256`） |
 | 安装登记 | 写用户级 `~/.andops/installs.json`（登记表不进项目 git） |
 
 `and update` 要点：未安装报错退出；增量更新并刷新 manifest 与指针；`AGENTS.md` 按「归属」分类处理（`create` / `noop` / `refresh` / `blocked` / `skip`——用户改过的指针 `blocked` 不覆盖，`--force-agents` 显式放行）；源仓库 `../../skills/` 有未提交改动默认阻止（脏源防线）；`and update --all` 顺手反向清理（`missing` / `not-installed` / linked worktree 移出登记表）。
 
 组合根不变量：
 
-- **命名空间边界**：CLI 只管理 `../../.opencode/commands/and-*.md` 与 `../../.opencode/skills/and-*` / `_shared/`，不触碰 `opsx-*`，不做项目其他内容的清理。
-- **worktree 不是安装目标**：linked worktree 的 `../../.opencode/` 由 git 检出提供，外部部署会与分支状态竞争。
+- **命名空间边界**：CLI 只管理 `../../<宿主装配面>/commands/and-*.md` 与 `../../<宿主装配面>/skills/and-*` / `_shared/`，不触碰 `opsx-*`，不做项目其他内容的清理。
+- **worktree 不是安装目标**：linked worktree 的 `../../<宿主装配面>/` 由 git 检出提供，外部部署会与分支状态竞争。
 - **不代提交**：CLI 不执行 `git commit` / `git push`，项目改动由使用者自行提交。
 
 ## 4. 共享引擎与契约
@@ -76,7 +76,7 @@ flowchart TD
 **关键契约（缝合点）**：
 
 - **部署缝**：git 归 skill、runtime 归入口；入口在**目标机本地执行**（`deploy/deploy.sh`，动词经 `--help` 识别、就绪读 `check --json`）。正文见 `../../norms/AGENTS-deploy.md`。
-- **声明面缝**：skill 读 `../../.opencode/andops.yaml`（唯一声明）；缺项按「未声明」处理，不臆断。
+- **声明面缝**：skill 读 `../../<宿主装配面>/andops.yaml`（唯一声明）；缺项按「未声明」处理，不臆断。
 - **委托缝**：skill 经子 agent 执行；子 agent 不读父上下文（契约见 `../../skills/_shared/references/base-definition.md`）。
 - **制品准备缝**：机器域 prepare 段保证制品缓存就绪，configure 段硬依赖缓存；准备失败即令能力单元失败（不静默），破坏性动作在稳定性校验之后。契约见 `../../skills/and-machine-manage/references/machine-standards.md` §四.8。
 

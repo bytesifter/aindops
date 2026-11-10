@@ -10,7 +10,7 @@
 | skill | 执行入口（在哪跑） | 操作对象（作用于谁） | 主产物 |
 |-------|-------------------|---------------------|--------|
 | `and-env-ready` | 当前项目（源仓库 / 下游，可分发） | 当前项目五面（配置 / skill / 机器 / 项目实现 / 制品） | 就绪度报告；配置修复；整备 |
-| `and-machine-manage` | 仅 andops（`.opencode/skills/and-machine-manage/`，不分发） | 机器域声明机器（供给 / 修复 / 观测 / 执行） | 机器可读结果；首验证据 |
+| `and-machine-manage` | 仅 andops（`<宿主装配面>/skills/and-machine-manage/`，不分发） | 机器域声明机器（供给 / 修复 / 观测 / 执行） | 机器可读结果；首验证据 |
 | `and-localenv-govern` | 本地执行主机（agent 独跑；仅本仓，不分发） | 本机 agent 开发环境声明边界内的垃圾对象（clean）与可搬移对象（migrate，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
 | `and-feature-qualify` | 非 master worktree | 当前 worktree | `dev-notes/feature/<迭代>/test-reports/`；已推分支 |
 | `and-feature-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / 分支派生对象（目标机工作树 + ns + 镜像）/ 本地工作树 + 分支 | `dev-notes/governance/<ts>/report.md`；`dev-notes/test-reports/<master>/` |

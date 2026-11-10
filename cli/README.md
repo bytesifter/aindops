@@ -53,7 +53,7 @@ and update --all
 
 | 参数 | 适用 | 说明 |
 |------|------|------|
-| `--target <agent>` | init / update | 目标 agent，当前仅 `opencode` |
+| `--target <agent>` | init / update | 目标宿主，`opencode`（默认，有命令面）或 `dsh`（无命令面，技能名直接调用） |
 | `--repo <path>` | init / update | AndOps 仓库根；优先于 `ANDOPS_REPO` |
 | `--yes`, `-y` | init / update | 跳过交互确认 |
 | `--no-register` | init / update | 本次不写登记表（不新增、不刷时间戳、不写全局源、不清理失效项） |
@@ -73,8 +73,8 @@ and update --all
 在**当前目录**（目标项目）执行：
 
 1. **生成 AGENTS.md 指针**：读 `cli/templates/AGENTS.md.template`，替换 `{{PROJECT_NAME}}`（当前目录名）与 `{{ANDOPS_REPO}}`（AndOps 仓库路径），生成项目 `AGENTS.md`
-2. **部署 command**：按 AndOps 仓库 `skills/` 下的可分发 and-* skill 生成 `and-*.md` 到 `.opencode/commands/`
-3. **拷贝 skills**：把可分发 and-* skill 与 `_shared/` 拷贝到 `.opencode/skills/`（副本，随 git 走）
+2. **部署 command**（仅 `opencode` 宿主，有命令面）：按 AndOps 仓库 `skills/` 下的可分发 and-* skill 生成 `and-*.md` 到 `<宿主装配面>/commands/`
+3. **拷贝 skills**：把可分发 and-* skill 与 `_shared/` 拷贝到 `<宿主装配面>/skills/`（副本，随 git 走；`dsh` 宿主止于本步）
 4. **声明面 / 机器配置面**：缺 `andops.yaml` 时按模板生成；缺 `.opencode/machines/` 时创建并补 `.gitkeep`
 5. **部署清单**：写 `.opencode/.andops-manifest.json`，记录 faces、CLI 版本、schema 与 `agentsMdSha256`
 6. **登记**：部署成功且目标满足“已安装”判据时，写入安装登记表（`--no-register` 除外）
@@ -301,6 +301,8 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 
 ## 注意
 
-- **多 agent 扩展**：`--target opencode`（默认），未来支持 Claude Code / Codex 等
+- **多宿主**：`--target opencode`（默认，命令面 + 技能副本）或 `dsh`（仅技能副本，无命令面）；部署清单为**单份**，落在声明面根（含 `andops.yaml` 的宿主目录），以 `targets` 数组与逐宿主 `faces` 记录已装宿主
+- **`and update` 默认遍历全部已装宿主**（按 manifest 的 `targets`）；`--target` 显式只更一个
+- **声明面根**（`.opencode/` 或 `.dsh/`，含 `andops.yaml` 者）：`andops.yaml` / `machines/` / `exec-env.local.env` / 部署清单一律落在其下；两者同时存在判「声明面分裂」（`and-env-ready` 记红，CLI 取先存在者）
 - **存量全局配置**：CLI 不写 opencode 全局配置；历史全局 `and-*.md` 与全局 `skills` 数组可按需手动清理
 - **项目侧副本**：`.opencode/skills/` 是副本，随项目 git 走；更新由 `and update` 负责

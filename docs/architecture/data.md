@@ -16,12 +16,12 @@ AndOps 无数据库、无运行时服务：**数据全部是文本文件**（mar
 
 | 类别 | 内容 | 格式 | 位置 |
 |------|------|------|------|
-| 声明面 | `andops.yaml`（项目对收口 / 看管三件套的**唯一声明**，缺项按「未声明」处理）、`machines/active` + `<id>.env`（机器声明面）、`.andops-manifest.json`（已部署文件清单）、安装登记表 `installs.json`（用户级，不进项目 git） | YAML / env / JSON | 目标项目 `../../.opencode/` 与 `~/.andops/` |
+| 声明面 | `andops.yaml`（项目对收口 / 看管三件套的**唯一声明**，缺项按「未声明」处理）、`machines/active` + `<id>.env`（机器声明面）、`.andops-manifest.json`（已部署文件清单）、安装登记表 `installs.json`（用户级，不进项目 git） | YAML / env / JSON | 目标项目 `../../<宿主装配面>/` 与 `~/.andops/` |
 | 证据面 | 测试证据、集成收口报告、环境治理报告、测试计划、迭代需求 / 方案、迭代分析 | markdown + JSON | `../../dev-notes/` |
 | 契约面 | skill 行为契约、change 产物（proposal / design / tasks）、change 元数据 | markdown + YAML | `openspec/` |
 | 规则面 | 规范正文、可迭代默认值、术语索引 | markdown / YAML | `norms/` |
 
-程序面说明：`../../.opencode/commands/` 与 `../../.opencode/skills/` 是可执行**副本**（随 git 走），属装配产物而非本篇数据模型对象，见 `application.md` §3。
+程序面说明：`../../<宿主装配面>/commands/` 与 `../../<宿主装配面>/skills/` 是可执行**副本**（随 git 走），属装配产物而非本篇数据模型对象，见 `application.md` §3。
 
 ## 4. 存储落点（证据面明细）
 

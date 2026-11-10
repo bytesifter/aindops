@@ -58,6 +58,7 @@ export function parseArgs(argv) {
     const args = {
         command: "help",
         target: "opencode",
+        targetExplicit: false,
         repo: null,
         yes: false,
         noRegister: false,
@@ -107,8 +108,10 @@ export function parseArgs(argv) {
                 args.seen.add(flag);
                 if (flag === "--repo")
                     args.repo = value;
-                else
+                else {
                     args.target = value;
+                    args.targetExplicit = true;
+                }
                 continue;
             }
             const canonical = BOOL_FLAGS.get(flag);

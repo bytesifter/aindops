@@ -5,7 +5,7 @@ import { isInstalledProject, detectLinkedWorktree, validateRepoRoot, } from "./p
 import { checkSourceDirty, checkTargetDirty } from "./git.js";
 import { normalizePath, inspectPath, pathKey, samePath } from "./paths.js";
 import { CLI_VERSION } from "./version.js";
-import { applyUpdate, assertTarget, buildUpdatePlan, confirm, deployInit, planStatus, } from "./opencode.js";
+import { applyUpdate, assertTarget, buildUpdatePlan, confirm, deployInit, manifestTargetsOf, planStatus, readManifest, } from "./opencode.js";
 import * as installs from "./installs.js";
 class Reporter {
     json;
@@ -385,24 +385,55 @@ async function runUpdateOne(args) {
         if (targetDirty.dirty) {
             warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
         }
+        // 目标集：显式 --target 只更一个；缺省取 manifest.targets（即全部已装宿主）
+        const targetRead = await readManifest(targetDir);
+        const targetIds = args.targetExplicit
+            ? [args.target]
+            : manifestTargetsOf(targetRead.manifest);
+        const primaryTarget = targetIds[0] ?? args.target;
         const plan = await buildUpdatePlan({
             repoRoot: source.repoRoot,
             targetDir,
             forceAgents: args.forceAgents,
-            target: args.target,
+            target: primaryTarget,
         });
         plan.warnings.unshift(...warnings);
         plan.blockers.push(...blockers);
-        const predicted = planStatus(plan);
+        const extraPlans = [];
+        for (const id of targetIds.slice(1)) {
+            const extra = await buildUpdatePlan({
+                repoRoot: source.repoRoot,
+                targetDir,
+                forceAgents: args.forceAgents,
+                target: id,
+            });
+            extra.warnings.unshift(...warnings);
+            extra.blockers.push(...blockers);
+            extraPlans.push(extra);
+        }
+        const allPlans = [plan, ...extraPlans];
+        const worst = (values) => {
+            if (values.includes("blocked"))
+                return "blocked";
+            if (values.includes("partial"))
+                return "partial";
+            if (values.includes("updated"))
+                return "updated";
+            return "unchanged";
+        };
+        const predicted = worst(allPlans.map((p) => planStatus(p)));
         reporter.info(`AndOps update：${targetDir}`);
         reporter.info(`源仓库：${source.repoRoot}（${source.pinnedBy}）`);
-        for (const line of formatPlanLines(plan))
-            reporter.info(`  ${line}`);
+        for (const p of allPlans) {
+            reporter.info(`  宿主 ${p.target}：`);
+            for (const line of formatPlanLines(p))
+                reporter.info(`    ${line}`);
+        }
         const project = {
             path: targetDir,
             repoRoot: source.repoRoot,
             status: predicted,
-            actions: actionsOfPlan(plan),
+            actions: allPlans.flatMap((p) => actionsOfPlan(p)),
             warnings: dedupeWarnings(plan.warnings),
             error: null,
         };
@@ -454,7 +485,17 @@ async function runUpdateOne(args) {
                 return 0;
             }
         }
-        const result = await applyUpdate(plan, { forceAgents: args.forceAgents });
+        const appliedResults = [];
+        for (const p of allPlans) {
+            appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents }));
+        }
+        const result = {
+            status: worst(appliedResults.map((r) => r.status)),
+            actions: appliedResults.flatMap((r) => r.actions),
+            warnings: appliedResults.flatMap((r) => r.warnings),
+            agentsSha: appliedResults[0]?.agentsSha ?? null,
+            agentsBlocked: appliedResults.every((r) => r.agentsBlocked),
+        };
         if (!args.noRegister && result.status !== "blocked") {
             try {
                 if (record) {
@@ -516,6 +557,17 @@ async function runUpdateOne(args) {
         reporter.fatal(err.message);
         return 1;
     }
+}
+// ---- update --all ----
+/** 合并多宿主计划/结果状态：blocked > partial > updated > unchanged */
+function mergeStatus(values) {
+    if (values.includes("blocked"))
+        return "blocked";
+    if (values.includes("partial"))
+        return "partial";
+    if (values.includes("updated"))
+        return "updated";
+    return "unchanged";
 }
 async function getSourceState(repoRoot, cache) {
     const key = pathKey(repoRoot);
@@ -638,16 +690,23 @@ async function runUpdateAll(args) {
             if (targetDirty.dirty) {
                 item.warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
             }
-            const plan = await buildUpdatePlan({
-                repoRoot: source.repoRoot,
-                targetDir: record.path,
-                forceAgents: args.forceAgents,
-                target: args.target,
-            });
+            const batchRead = await readManifest(record.path);
+            const batchTargets = args.targetExplicit ? [args.target] : manifestTargetsOf(batchRead.manifest);
+            const plans = [];
+            for (const id of batchTargets) {
+                plans.push(await buildUpdatePlan({
+                    repoRoot: source.repoRoot,
+                    targetDir: record.path,
+                    forceAgents: args.forceAgents,
+                    target: id,
+                }));
+            }
+            const plan = plans[0] ?? null;
             item.plan = plan;
-            item.warnings.push(...plan.warnings);
-            item.actions = actionsOfPlan(plan);
-            item.status = planStatus(plan);
+            item.plans = plans;
+            item.warnings.push(...plans.flatMap((p) => p.warnings));
+            item.actions = plans.flatMap((p) => actionsOfPlan(p));
+            item.status = mergeStatus(plans.map((p) => planStatus(p)));
             item.writable = item.status === "updated" || item.status === "partial";
         }
         const writable = items.filter((item) => item.writable);
@@ -756,7 +815,17 @@ async function runUpdateAll(args) {
                 continue;
             if (item.writable) {
                 try {
-                    const result = await applyUpdate(item.plan, { forceAgents: args.forceAgents });
+                    const appliedResults = [];
+                    for (const p of item.plans ?? (item.plan ? [item.plan] : [])) {
+                        appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents }));
+                    }
+                    const result = {
+                        status: mergeStatus(appliedResults.map((r) => r.status)),
+                        actions: appliedResults.flatMap((r) => r.actions),
+                        warnings: appliedResults.flatMap((r) => r.warnings),
+                        agentsSha: appliedResults[0]?.agentsSha ?? null,
+                        agentsBlocked: appliedResults.every((r) => r.agentsBlocked),
+                    };
                     item.status = result.status;
                     item.warnings.push(...result.warnings);
                     item.error = null;

@@ -15,7 +15,7 @@ and update --yes
 and list
 ```
 
-`and init` 会在当前项目生成 `AGENTS.md` 规范入口指针、部署 `and-*` command 与 skills 副本到 `.opencode/`；项目已有 `AGENTS.md` 时 init 严格中断，先人工处理再重试。
+`and init` 会在当前项目生成 `AGENTS.md` 规范入口指针、部署 `and-*` command 与 skills 副本到 `<宿主装配面>/`；项目已有 `AGENTS.md` 时 init 严格中断，先人工处理再重试。
 
 多项目批量接入与日常全量更新（`and update --all`）见 [`cli/README.md`](../../cli/README.md)「多项目接入与日常更新」节。
 

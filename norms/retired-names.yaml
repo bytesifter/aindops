@@ -5,7 +5,7 @@
 #   - `retired`：旧名 → 现行名；`since` 记录改名生效日期。
 #   - `allow`：有意保留旧名的文件与原因（历史教训 / 退役示例 / 台账自身）。
 #   - 扫描范围：AGENTS.md / README.md / norms/ / docs/ / skills/ / cli/README.md；
-#     排除 openspec/changes/**、dev-notes/**、articles/** 与 .opencode 镜像。
+#     排除 openspec/changes/**、dev-notes/**、articles/** 与 <宿主装配面> 镜像。
 #   - 匹配使用「前后非 [a-z0-9-]」边界，避免 `and-machine` 误命中 `and-machine-manage`。
 
 version: 1
