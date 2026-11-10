@@ -16,7 +16,7 @@
 
 ## 二、候选来源与报告定位（硬顺序）
 
-[必须] 候选**只来自**最近一份 `and-env-tidy` 治理报告；无报告 → 停、提示「先执行 and-env-tidy」。
+[必须] 候选**主来源**为分支台账（`../_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`and-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）；两者皆无 → 停、提示「先出分支台账或执行 and-env-tidy」。
 
 [必须] 报告定位：在项目根 `dev-notes/governance/` 取**目录名时间戳最新**的 `<YYYYmmdd-HHMMSS>/` 子目录，其 `report.md` 头部标识为 `and-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）。该目录混有 `and-feature-admit` / `and-feature-discard` 报告，[禁止] 误用。[禁止] 依赖文件 mtime 判「最新」——以目录名排序为准。若当前上下文已有 `and-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
 

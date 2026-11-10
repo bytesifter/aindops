@@ -9,7 +9,7 @@ metadata:
 
 # and-feature-discard 受控废弃（执行入口=master · 硬顺序于 and-env-tidy 之后）
 
-本 skill 是**受控废弃**的唯一入口：把「已判无价值且未合并」的迭代对象受控删除——读 `and-env-tidy` 报告为候选 → 逐个归纳 → 人挑选 → 逐对象复验 → 受控删除 → 报告。它是 `and-env-tidy` 的**破坏性半边**：同 master 入口、共享对象与机械，但自带一条**独立红线**（逐对象人工授权）。
+本 skill 是**受控废弃**的唯一入口：把「已判无价值且未合并」的迭代对象受控删除——以**分支台账**（`_shared/worktree_branch_changes.py` 的 `branch_ledger`）C 类孤儿为主候选、`and-env-tidy` 报告作现场补充 → 逐个归纳 → 人挑选 → 逐对象复验 → 受控删除 → 报告。它是 `and-env-tidy` 的**破坏性半边**：同 master 入口、共享对象与机械，但自带一条**独立红线**（逐对象人工授权）。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生（形态判据 `./norms/AGENTS-deploy.md` §四），`git -C <目录>` 定向）与**已合并派生残留**（ns / 镜像 tag，仅经标准入口 `recycle --ns --branch` 回收，`git -C` 不适用）。
 
@@ -22,14 +22,14 @@ metadata:
 
 ## 执行入口
 
-**master worktree**；且 [必须] 存在本轮 `and-env-tidy` 治理报告（硬顺序，见 `references/discard-standards.md` §二）。
+**master worktree**；且 [必须] 存在本轮输入之一：分支台账（C 类孤儿，必带尖端 SHA）或 `and-env-tidy` 治理报告（硬顺序，见 `references/discard-standards.md` §二）。
 
 ## 入参
 
 | 参数 | 含义 | 默认 |
 |------|------|------|
 | `profile` | 档：`apply` / `report-only` | `apply` |
-| 报告 | 候选来源（最近一份 and-env-tidy 治理报告） | 自动定位（见 `references/discard-standards.md` §二） |
+| 报告 | 候选来源（分支台账 C 类孤儿为主 + `and-env-tidy` 报告作现场补充；均应带尖端 SHA） | 自动定位（见 `references/discard-standards.md` §二） |
 
 - `report-only` = 只读候选 + 逐个归纳，**不询问、不删除**。
 - `apply` = 候选 → 归纳 → 人挑选 → 复验 → 删除；人未挑选的对象一律保留。

@@ -19,7 +19,7 @@
 - [x] 2.1 写用例：台账分类函数（A 已并入 / B 有现场 / C 孤儿）与 SHA 字段；验证 `pytest -q -k ledger`
 - [x] 2.2 实现只读台账（`git branch` / `worktree list` / 合并判定 `merge-base --is-ancestor`）；先对当前仓出报告：`origin/feature/*` 113 条的 A/B/C 分布；验证 `--json` 输出含每条 SHA
 - [x] 2.3 `and-feature-admit` 增「合并后删本次远端分支（`push --delete`）+ SHA 记入收口报告」义务；验证 `check_skill_contracts.py` 0 命中
-- [ ] 2.4 `and-feature-discard` 候选来源改为台账 C 类（不再从现场报告反推）；验证标准互引一致
+- [x] 2.4 `and-feature-discard` 候选来源改为台账 C 类（不再从现场报告反推）；验证标准互引一致
 
 ## 3. #5 异步接线
 
