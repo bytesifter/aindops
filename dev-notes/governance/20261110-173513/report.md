@@ -35,6 +35,8 @@ AI 门禁层复核（叠加于机械判定之上）：三份 `summary.json` 均�
 - 本地分支：`git branch --unset-upstream feature/add-g3-reverify-guidance` 后 `git branch -d` 删除成功（`-d` 把关通过 = 已并入 master），无 `-D` / `--force`。
 - ns + 镜像 tag：经标准入口 `recycle --env test --branch feature/add-g3-reverify-guidance` 回收（零工作负载项目，无应用镜像 tag），结果见「master 集成验证结果」所在轮次末步说明。
 
+T2 追加（删除终态四项核查，写于回收动作之后）：git 注册 —— `git worktree list` 已不含该目录（已移除）；目录内容 —— 空（0 项）；目录节点 —— 仍存在（被进程占用，无法清空）；OpenCode 记录 —— 经 `GET /api/worktree` 复核仍含该目录（待回收）。本地分支 —— `git branch --list 'feature/*'` 已不含该分支（已删）。判据：safety-redlines §三「删除终态四项核查」，空壳残留 + 记录待回收 → 保留、记原因、交 `and-env-tidy` 兜底。
+
 ## 三件套语义对齐（AI 判定）
 
 | 迭代 | 链覆盖（R 项 → 技术决策 → needed 层通过标准） | 结论 | 理由 |
