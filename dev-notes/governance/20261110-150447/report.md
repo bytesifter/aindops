@@ -12,6 +12,7 @@
 - 本轮合并 1 个分支（fill-concept-doc-norm-gaps）；未合并 2 个
 - 归档 1 个 change；收口提交 / 发布：已提交 / 已推送（T1）
 - 需要你处理 / 异常：add-g3-reverify-guidance 需补重验证据（unit 证据缺失 + 静态检查证据过期）后重评；hidden-harbor-rescue 属堆叠分支且无迭代三件套，需拆分后重评
+- 集成验证（T2 追加）：部署 / unit / systest / e2e 全绿，同指纹 `0cf4423a…`
 
 ## 合并门禁与合并
 
@@ -67,12 +68,17 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 待 T2 驱动 |
-| unit | 未执行(待 T2) | 待 T2 驱动 |
-| integration（系统内） | 未执行(待 T2) | 待 T2 驱动 |
-| e2e | 未执行(待 T2) | 待 T2 驱动 |
+| 部署（`--branch`=master） | 已执行 | `build` 零镜像幂等成功、`up --env test --branch master` 幂等确保 ns `andops-master`、`check --json` `overall=pass` |
+| unit | 已执行 | andops 328/328 通过、cli 98 通过 / 2 跳过（两单位 `status=pass`） |
+| integration（系统内） | 已执行 | andops 28/28 通过（`status=pass`） |
+| e2e | 已执行 | 部署域全动词演练（build → up → check → smoke → recycle ×2 → 入口契约测试）`status=pass` |
 
-- T1 骨架四行固定 `未执行(待 T2)`；验证在推送之后执行（镜像从推送代码构建）。
+- T1 骨架四行固定 `未执行(待 T2)`；T2 已按 verification-pipeline 偏序填充（`unit < build < up < systest < e2e`，三层全跑，无因单分支轮次收窄）。
+- 环境层适用性：`.opencode/andops.yaml` 的 `env: auto` → 执行；入口未暴露 `warm` 抓手 → 预热「不适用」，未臆断方式。
+- 供给：skill 直驱目标机 git——base clone `fetch` 至 `5abf74b`，master worktree 以 `merge --ff-only origin/master` 前移至同提交（无强推 / 无 `reset --hard`）；供给前目标机存量未跟踪证据经 `git stash --include-untracked` 保全（stash 留在目标机 `master` 工作树的 stash 列表，未丢弃）。
+- 证据锚：四层证据 `code_fingerprint` 均为 `0cf4423a…`，与合并后 master 代码树一致；`carrier=shared-runner` 与声明面 `test_units` 一致（e2e 无 carrier 字段）。
+- 证据落点：入口在目标机按自身时刻建目录（`20261110-150843` / `20261110-151100` / `20261110-151154`），回传时归入本次运行档案 `evidence/`（`unit` / `systest` / `e2e` 各含 `summary.json` + `report.md`，`runs/<时间戳>-0cf4423/` 为原始件），原始件已随 T2 证据提交入库。
+- `e2e` 收尾的 `recycle --env test --branch master` 已回收演习用 ns `andops-master`；本轮 `feature/fill-concept-doc-norm-gaps` 的 ns / 镜像 tag 回收仍待集群就绪后重入（见「分支派生对象回收（记账）」）。
 
 ## 未合并（原因）
 
