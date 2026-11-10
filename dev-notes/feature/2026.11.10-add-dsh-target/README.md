@@ -19,4 +19,6 @@
 **批次**：2026.11.10
 **change 清单**：add-dsh-target, iteration-as-declared-unit, add-dsh-state-reader, closeout-chain-gaps
 **内容面**：code
-**分支**：feature/add-dsh-target（可选注记：入口迭代解析器仍按它定位证据目录，规范按「旧行读入忽略」兼容）
+**分支**：feature/add-dsh-target
+
+> 注：`**分支**` 为**兼容注记**（入口迭代解析器仍按它定位 `test-reports/`），规范按「旧行读入忽略」处理，不参与迭代身份判定。
