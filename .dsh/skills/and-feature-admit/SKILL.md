@@ -52,6 +52,8 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[义务]** feature→master 合并（`--no-ff`，只本地）；冲突：机械自动解 / 语义停下交人。
 - **[义务]** 合并后 [必须] 删除**本次的远端分支**（`git push origin --delete feature/<迭代>`），并把尖端 SHA 记入收口报告——远端删除不可回滚，SHA 是唯一还原线索；存量远端分支不在本步处理（走分支台账 + `and-feature-discard` 授权回收）。
 - **[义务]** 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，生命终点）：**目标机工作树**经 ssh 直驱目标机 git `git worktree remove`、**ns + 镜像 tag** 经标准入口 `recycle --env <active> --branch <分支>`（幂等），并删除该 feature 的**本地工作树（经 OpenCode `DELETE /api/worktree`）+ 分支**。删除前置判据与删除终态核查的唯一权威见 `../_shared/references/safety-redlines.md` §三，本 SKILL 不复述；未收敛项记原因，残留交 `and-env-tidy` 兜底。
+- **[义务]** **长动作一律异步**：`build` / `up` / `warm` 与分钟级 `test` 用 `--async` 取句柄 + `wait --job` 轮询，并按 `./norms/AGENTS-deploy.md` 的长动作义务转述存活与阶段。
+- **[义务]** **内容面审计路由**：按迭代页脚 `**内容面**` 在准入时刻调对应审计 skill（`article`→`and-article-validate`、`norm`→`and-norm-audit`、`design`→`and-design-audit`、`mixed` 逐个），结论写入集成收口报告「内容面审计」小节。
 - **[义务]** 归档资格【合并后复判】+ 归档。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §六，不复述）。
 - **[义务][非门禁]** 经标准入口对 master 做集成验证：按 `../_shared/references/verification-pipeline.md` 的偏序执行（unit 先在 master worktree 本地跑；环境步再 **ensure-ready**、**供给**——skill 直驱目标机 git：base clone → `git worktree add <master worktree>` → `cd <worktree>/deploy`——并驱动入口，入口暴露 `warm` 时先驱动预热，再 `build` / `up` / `test --layer`）；档位 `delivery` 三层全跑 / `unit-only` 仅 unit → 出 `summary.json` 证据与报告；未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层证据记 `not_executed`，不阻断收口）。

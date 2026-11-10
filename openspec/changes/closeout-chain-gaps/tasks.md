@@ -23,27 +23,27 @@
 
 ## 3. #5 异步接线
 
-- [ ] 3.1 两个收口 skill 的长动作（`build` / `up` / `warm` / 长 `test`）改为 `--async` + `wait --job`，并按 `AGENTS-deploy.md` §长动作义务转述 stage；验证 `check_skill_contracts.py` 0 命中，且 skill 内无同步长动作调用
+- [x] 3.1 两个收口 skill 的长动作（`build` / `up` / `warm` / 长 `test`）改为 `--async` + `wait --job`，并按 `AGENTS-deploy.md` §长动作义务转述 stage；验证 `check_skill_contracts.py` 0 命中，且 skill 内无同步长动作调用
 
 ## 4. #2/#3 内容面路由
 
-- [ ] 4.1 `AGENTS-docs.md` §1.8 增 `**内容面**` 页脚字段（`code|article|norm|design|mixed`）与"与 `**形态**` 正交"说明；验证 `check_norms.py .` errors 0
-- [ ] 4.2 两个收口 skill 增内容面编排义务（article→`and-article-validate`、norm→`and-norm-audit`、design→`and-design-audit`、mixed 逐个）；验证 `check_skill_contracts.py` 0 命中
-- [ ] 4.3 报告模板增「内容面审计」小节（结论 + 引用审计报告路径）；验证模板声明检查通过
+- [x] 4.1 `AGENTS-docs.md` §1.8 增 `**内容面**` 页脚字段（`code|article|norm|design|mixed`）与"与 `**形态**` 正交"说明；验证 `check_norms.py .` errors 0
+- [x] 4.2 两个收口 skill 增内容面编排义务（article→`and-article-validate`、norm→`and-norm-audit`、design→`and-design-audit`、mixed 逐个）；验证 `check_skill_contracts.py` 0 命中
+- [x] 4.3 报告模板增「内容面审计」小节（结论 + 引用审计报告路径）；验证模板声明检查通过
 
 ## 5. #4 本地载体正名
 
-- [ ] 5.1 `AGENTS-deploy.md` §10.1 与 `AGENTS-test.md` §3.2 增 `carrier: local` 语义与适用边界（环境无关层；环境相关层禁止）；验证 `check_norms.py .` errors 0
+- [x] 5.1 `AGENTS-deploy.md` §10.1 与 `AGENTS-test.md` §3.2 增 `carrier: local` 语义与适用边界（环境无关层；环境相关层禁止）；验证 `check_norms.py .` errors 0
 - [ ] 5.2 入口 `deploy.sh test --layer` 支持 `carrier: local` 派发（同构 `summary.json` + 指纹）；验证本地派发一次并比对指纹
-- [ ] 5.3 `deploy/project.yaml` 两单位 carrier 声明与历史证据对齐（按实际载体改或补说明）；验证门禁证据寻址不变
+- [x] 5.3 `deploy/project.yaml` 两单位 carrier 声明与历史证据对齐（按实际载体改或补说明）；验证门禁证据寻址不变
 
 ## 6. #6 skill 类型表
 
-- [ ] 6.1 `AGENTS-skill.md` 增「流程类 / 能力类 / 入口层」判据与禁止项（D5 表）；验证 `check_norms.py .` errors 0
-- [ ] 6.2 对 14 个 `and-*` 逐个标注类型，输出归类表（含 `and-env-tidy` 拆「盘点/处置」、`and-machine-manage` 三模式标子能力）；验证归类表覆盖 14/14
+- [x] 6.1 `AGENTS-skill.md` 增「流程类 / 能力类 / 入口层」判据与禁止项（D5 表）；验证 `check_norms.py .` errors 0
+- [x] 6.2 对 14 个 `and-*` 逐个标注类型，输出归类表（含 `and-env-tidy` 拆「盘点/处置」、`and-machine-manage` 三模式标子能力）；验证归类表覆盖 14/14
 - [ ] 6.3 按归类结果调整越界描述（流程类删去能力细节、能力类删去放行语）；验证 `check_skill_contracts.py` 0 命中
 
 ## 7. 收尾
 
-- [ ] 7.1 全量验证：`pytest skills/_shared/tests -q` 全绿 + 守卫四件套全绿 + `check_norms.py .` errors 0
-- [ ] 7.2 本迭代页脚 `**内容面**：code` 并重跑门禁（`--profile delivery`），结构判定通过（证据缺失待部署后补齐）
+- [x] 7.1 全量验证：`pytest skills/_shared/tests -q` 全绿 + 守卫四件套全绿 + `check_norms.py .` errors 0
+- [x] 7.2 本迭代页脚 `**内容面**：code` 并重跑门禁（`--profile delivery`），结构判定通过（证据缺失待部署后补齐）

@@ -18,3 +18,4 @@
 
 **批次**：2026.11.10
 **change 清单**：add-dsh-target, iteration-as-declared-unit, add-dsh-state-reader, closeout-chain-gaps
+**内容面**：code

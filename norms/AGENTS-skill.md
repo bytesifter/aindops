@@ -65,6 +65,20 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
+## skill 类型（流程类 / 能力类 / 入口层）
+
+> 判据一句话：**会不会改变对象状态 + 有没有门禁** → 有则流程类；**输入输出是否单一** → 是则能力类。
+
+| 类型 | 定义 | 允许 | 禁止 |
+|---|---|---|---|
+| **流程类** | 有终态判定 + 门禁 + 停止纪律 + 推进顺序，会改变对象状态（准入 / 准出 / 发布 / 废弃 / 看管） | 编排能力调用、门禁判定、状态推进、留痕 | 实现能力细节（构建 / 部署 / 测试执行 / 审计规则正文） |
+| **能力类** | 单一输入 → 单一输出，幂等可重入（审计 / 诊断 / 盘点 / 台账 / 机器治理） | 被任意流程调用；只读或受控写自身产物 | 承担放行判定、写主干结构、推进状态机 |
+| **入口层** | 能力的另一种载体（项目 `deploy/deploy.sh` 动词：`build` / `up` / `check` / `test` / `smoke` / `recycle` / `warm`） | 被流程以动词调用 | 被 skill 绕过直连底层（`kubectl` / `helm` / 集群 API） |
+
+- 归类义务：每个 `and-*` skill [必须] 在 `SKILL.md` 的执行入口段自述其类型；[推荐] 一个 skill 只承担一种类型，混合者按类型拆分（如「盘点 + 处置」应拆为能力 + 流程）。
+- 归类判据：流程类 skill 出现"如何构建 / 如何跑测试 / 审计规则正文"即越界；能力类 skill 出现"放行 / 阻断 / 推进"即越界。
+- 本仓归类（14 个 `and-*`）：**流程类** `and-feature-qualify` / `and-feature-admit` / `and-feature-discard` / `and-env-tidy`（处置面）/ `and-version-release`（占位）；**能力类** `and-article-validate` / `and-norm-audit` / `and-design-audit` / `and-implementation-audit` / `and-upstream-audit` / `and-worktree-audit` / `and-env-ready` / `and-machine-manage` / `and-localenv-govern`；**混合待拆**：`and-env-tidy`（盘点=能力 + 处置=流程，[推荐] 拆）。
+
 **最后更新**：2026-11-05
 **版本**：2.11
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
