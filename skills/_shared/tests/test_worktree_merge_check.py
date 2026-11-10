@@ -1662,3 +1662,85 @@ def test_reverify_early_exit_populated(tmp_path):
     assert rv["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
     assert rv["machine_pointer"] == "m-101"
     assert isinstance(rv["master_ahead_commits"], int)
+
+
+def test_reverify_machine_pointer_missing_degrades_to_null(tmp_path):
+    """无装配面文件（缺失）：machine_pointer is None + notes 降级提示，判定面零影响。
+
+    对照同场景写入合法指针：allowed 判定不变（指引字段 fail-open，不新增阻断，D4）。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    assert r["reverify"]["machine_pointer"] is None
+    assert any("机器指针" in n for n in r["notes"])
+    _machine_active(tmp_path)
+    r2 = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r2["allowed"] == r["allowed"]
+    assert r2["reverify"]["machine_pointer"] == "m-101"
+    assert not any("机器指针" in n for n in r2["notes"])
+
+
+def test_reverify_machine_pointer_malformed_degrades_to_null(tmp_path):
+    """装配面畸形（空文件 / 多行）：machine_pointer is None + notes，判定面零影响。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    for value in ("", "m-101\nm-102\n"):
+        _machine_active(tmp_path, value)
+        r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+        assert r["allowed"] is False
+        assert r["reverify"]["machine_pointer"] is None
+        assert any("机器指针" in n for n in r["notes"])
+
+
+def _orphan_repo(tmp_path):
+    """tmp_path 建只有 feature 分支的 git 仓库（无 master ref），返回 git 闭包。"""
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+    git("init", "-q")
+    git("symbolic-ref", "HEAD", "refs/heads/feature/orphan")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "core.autocrlf", "false")
+    _write(tmp_path, "docs/note.md", "# 文档\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    return git
+
+
+def test_reverify_master_ahead_null_without_master_ref(tmp_path):
+    """无 master ref（仓库只有 feature 分支）：master_ahead_commits is None（D5 fail-open）。
+
+    其他指引字段照常填充（机器指针 / 义务面 / 指纹）——单字段降级不拖垮整块。
+    """
+    git = _orphan_repo(tmp_path)
+    _machine_active(tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    rv = r["reverify"]
+    assert rv["master_ahead_commits"] is None
+    assert rv["machine_pointer"] == "m-101"
+    assert rv["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
+    assert rv["expected_fingerprint"] == worktree_merge_check.code_fingerprint(tmp_path)
+
+
+def test_reverify_master_ahead_null_on_non_git_dir(tmp_path):
+    """非 git 目录：_git_ok 失败 -> master_ahead_commits is None（expected_fingerprint 亦 None）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    rv = r["reverify"]
+    assert rv["master_ahead_commits"] is None
+    assert rv["expected_fingerprint"] is None
+    assert rv["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
