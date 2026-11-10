@@ -30,6 +30,8 @@
 
 [必须] 迭代三件套齐备核对通过后，[必须] 读取**测试计划表态段**作为本轮验证层装配判据：查迭代 `test-plan.md`（`dev-notes/feature/<迭代>/test-plan.md`，迭代由分支解析）内嵌的 ` ```test-stances ` 机器读表态段（格式唯一权威 `./norms/AGENTS-test.md` §1.3），按**三态**解析各层激活立场：`needed` 激活（有证据义务，按计划声明的义务单位逐一执行）；`not_needed` 且 `reason` 非空 → 显式豁免（不产生证据义务）；`not_needed` 而 `reason` 为空、段或层缺失、段格式畸形 → 视同 `needed`（未表态 = 未豁免，从严）。[禁止] 由任务文本关键词推断激活立场，表态段为唯一判据；解析结果留痕（写入验证报告）。迭代解析失败即阻断，计划文件存在性与已填性由上一行三件套 `docs_triad` 判据保证，本步无缺失分支；纯文档豁免成立（上条 exempt）时本步整体不适用——无计划可读，G3 结局 `not_applicable`（一等结局，非 missing），留痕后直接进入验证闭环。
 
+[必须] 前置门禁任一判定阻断时，[必须] 将 `_shared/worktree_merge_check.py` 判定输出的 `reverify` 重验指引块**透传**进验证报告（门禁判定小节原样留痕），作为本轮补课与重验编排的事实基座——指纹、义务面、机器指针、主干落后数直接取块内值，[禁止] 手工转录或重算块内事实。块不参与判定、不是豁免通道（阻断判定唯一权威仍是 `allowed` / `reasons`）；字段清单 [禁止] 在本文件复述，字段语义与判定时刻快照边界的契约唯一权威 = `../_shared/worktree_merge_check.py` docstring「输出」段。
+
 [必须] 前置门禁通过后、进入验证闭环（§三）前，[必须] 先判**本地镜像同步**：当前 worktree 相对 master 的改动命中 `skills/`（`git -C <当前 worktree> diff master --name-only`，并查 `git status --porcelain` 未提交）时，[必须] 运行 `python skills/_shared/local_copy_sync.py` 将当前 worktree `skills/` 镜像到本 worktree `.opencode/skills/` 并将结果留痕（写入验证报告）——会话运行期加载的是副本，不同步则验证的是旧契约（测试的 skill = 本轮改的 skill）；未命中记「不适用（本轮未改 skills/）」并继续。
 
 ## 三、验证闭环流程

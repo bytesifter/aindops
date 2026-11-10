@@ -41,6 +41,10 @@
     声明后证据缺失 -> not_executed 阻断；rc≠0 -> fail 阻断；指纹不符 -> stale 阻断；
     声明键缺失 -> 只进 notes 不阻断；`[]` = 显式无检查；
     畸形声明（未知键 / 缺字段 / 折叠 / 流式 / 重名 / unit 引用不存在的单位）fail-closed
+  - reverify 指引块（add-g3-reverify-guidance，D1-D7）：阻断时四字段齐备
+    （expected_fingerprint 与判定同源 / needed_layers 与表态+声明面同构 /
+    machine_pointer 读装配面 / master_ahead_commits 数值）、放行 null、
+    迭代解析失败早退路径同样填充
 """
 
 import ast
@@ -1583,3 +1587,234 @@ def test_branch_binding_merge_master_no_master_side_pollution(tmp_path):
     r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
     assert r["allowed"] is True
     assert r["branch_binding"]["changes"] == ["feature-x"]
+
+
+# ---------------------------------------------------------------------------
+# reverify 指引块（change add-g3-reverify-guidance，design D1-D7）：
+# 阻断时输出重验事实基座（指纹 / 义务面 / 机器指针 / 主干落后数），放行时为 null；
+# 不参与判定、不是豁免通道——allowed / reasons 仍是唯一阻断权威。
+# ---------------------------------------------------------------------------
+
+def _machine_active(tmp_path, value="m-101\n"):
+    """写装配面机器指针声明（D4：工作树相对 `.opencode/machines/active` 单行）。"""
+    _write(tmp_path, ".opencode/machines/active", value)
+
+
+def test_reverify_populated_when_blocked(tmp_path):
+    """阻断场景：reverify 四字段齐备且与判定输入同源。
+
+    unit needed 且证据缺失 -> missing 阻断；此时 reverify [必须] 给出：
+    expected_fingerprint 与判定默认路径同源（code_fingerprint 现算）、
+    needed_layers 只含激活层（systest / e2e 显式 not_needed 不进块）、
+    machine_pointer 读装配面声明、master_ahead_commits 为数值（master 前进 1 提交 -> 1）。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    git("checkout", "-q", "master")
+    _write(tmp_path, "docs/note.md", "# 文档\n\nmaster 前进。\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "master forward")
+    git("checkout", "-q", "feature/feature-x")
+    _machine_active(tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"),
+                                 ("systest", "not_needed", "样例：无系统内改动"),
+                                 ("e2e", "not_needed", "样例：无用户场景改动")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    rv = r["reverify"]
+    assert rv["expected_fingerprint"] == worktree_merge_check.code_fingerprint(tmp_path)
+    assert rv["needed_layers"] == {"unit": ["svc-a"]}
+    assert rv["machine_pointer"] == "m-101"
+    assert rv["master_ahead_commits"] == 1
+
+
+def test_reverify_none_when_allowed(tmp_path):
+    """放行场景：reverify 为 null（pass 场景的重验指引是噪音且暗示误导，D2）。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _machine_active(tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "needed"),
+                                 ("e2e", "needed")))
+    fp = worktree_merge_check.code_fingerprint(tmp_path)
+    _evidence(tmp_path, "unit", app="svc-a", fp=fp)
+    _evidence(tmp_path, "systest", app="svc-a", fp=fp)
+    _evidence(tmp_path, "e2e", fp=fp)
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is True
+    assert r["reverify"] is None
+
+
+def test_reverify_early_exit_populated(tmp_path):
+    """迭代解析失败（早退）路径同样填充 reverify（allowed=false 唯一权威，D2）。
+
+    无表态信息（迭代未解析到，计划读不到）-> 全层视同 needed（fail-closed 同向投影，
+    D3）；义务单位按声明面推导（_git_repo 声明 svc-a 仅负 unit）。
+    """
+    git = _git_repo(tmp_path)
+    _machine_active(tmp_path)
+    r = worktree_merge_check.judge(tmp_path, branch="feature/feature-x")
+    assert r["allowed"] is False
+    rv = r["reverify"]
+    assert rv is not None
+    assert rv["expected_fingerprint"] == worktree_merge_check.code_fingerprint(tmp_path)
+    assert rv["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
+    assert rv["machine_pointer"] == "m-101"
+    assert isinstance(rv["master_ahead_commits"], int)
+
+
+def test_reverify_machine_pointer_missing_degrades_to_null(tmp_path):
+    """无装配面文件（缺失）：machine_pointer is None + notes 降级提示，判定面零影响。
+
+    对照同场景写入合法指针：allowed 判定不变（指引字段 fail-open，不新增阻断，D4）。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    assert r["reverify"]["machine_pointer"] is None
+    assert any("机器指针" in n for n in r["notes"])
+    _machine_active(tmp_path)
+    r2 = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r2["allowed"] == r["allowed"]
+    assert r2["reverify"]["machine_pointer"] == "m-101"
+    assert not any("机器指针" in n for n in r2["notes"])
+
+
+def test_reverify_machine_pointer_malformed_degrades_to_null(tmp_path):
+    """装配面畸形（空文件 / 多行）：machine_pointer is None + notes，判定面零影响。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    for value in ("", "m-101\nm-102\n"):
+        _machine_active(tmp_path, value)
+        r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+        assert r["allowed"] is False
+        assert r["reverify"]["machine_pointer"] is None
+        assert any("机器指针" in n for n in r["notes"])
+
+
+def _orphan_repo(tmp_path):
+    """tmp_path 建只有 feature 分支的 git 仓库（无 master ref），返回 git 闭包。"""
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+    git("init", "-q")
+    git("symbolic-ref", "HEAD", "refs/heads/feature/orphan")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "core.autocrlf", "false")
+    _write(tmp_path, "docs/note.md", "# 文档\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    return git
+
+
+def test_reverify_master_ahead_null_without_master_ref(tmp_path):
+    """无 master ref（仓库只有 feature 分支）：master_ahead_commits is None（D5 fail-open）。
+
+    其他指引字段照常填充（机器指针 / 义务面 / 指纹）——单字段降级不拖垮整块。
+    """
+    git = _orphan_repo(tmp_path)
+    _machine_active(tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    rv = r["reverify"]
+    assert rv["master_ahead_commits"] is None
+    assert rv["machine_pointer"] == "m-101"
+    assert rv["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
+    assert rv["expected_fingerprint"] == worktree_merge_check.code_fingerprint(tmp_path)
+
+
+def test_reverify_master_ahead_null_on_non_git_dir(tmp_path):
+    """非 git 目录：_git_ok 失败 -> master_ahead_commits is None（expected_fingerprint 亦 None）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    rv = r["reverify"]
+    assert rv["master_ahead_commits"] is None
+    assert rv["expected_fingerprint"] is None
+    assert rv["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
+
+
+def test_reverify_pure_doc_exempt_projects_empty_needed_layers(tmp_path):
+    """纯文档豁免成立 + 其他拦点（静态检查无证据）-> needed_layers 全空但仍非 null。
+
+    豁免撤销测试义务（per_layer 全 not_applicable），指引面如实投影「无测试义务」
+    （D3：与判定路径同构）；allowed=False 由静态检查独立触发（豁免不豁免静态检查），
+    重验指向非测试拦点，修复动作唯一权威仍是 reasons。
+    """
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+    git("init", "-q")
+    git("symbolic-ref", "HEAD", "refs/heads/master")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "core.autocrlf", "false")
+    _write(tmp_path, "deploy/project.yaml",
+           _units(("svc-a", ["unit"]))
+           + "\nstatic_checks:\n  - name: lint\n    cmd: echo lint\n    unit: svc-a\n")
+    _write(tmp_path, "docs/note.md", "# 文档\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    git("checkout", "-q", "-b", "feature/pure-doc")
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    _write(tmp_path, "dev-notes/feature/2026.11.08-pure-doc/README.md",
+           "# 迭代：pure-doc\n\n## 迭代目标\n\n只改文档。\n\n"
+           "**分支**：feature/pure-doc\n**批次**：2026.11.08\n**形态**：纯文档\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "docs-only")
+    r = worktree_merge_check.judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["pure_doc"]["review"] == "passed"  # 豁免成立
+    assert r["per_layer"] == {"unit": "not_applicable", "systest": "not_applicable",
+                              "e2e": "not_applicable"}
+    assert r["reverify"]["needed_layers"] == {}  # 全空：无测试义务（非 null，仍有拦点）
+
+
+def test_reverify_malformed_stance_projects_all_layers_needed(tmp_path):
+    """表态段畸形（fail-closed 全层阻断）-> 指引面全层视同 needed（D3 与 fail-closed 同向）。
+
+    判定面 per_layer 全 fail 与指引面全层键同构：义务单位按声明面推导
+    （svc-a 仅负 unit -> systest 空清单、e2e 恒一份 null）。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    bad_plan = _plan(("unit", "needed")).replace("    stance: needed", "    stance: bogus")
+    _write(tmp_path, PLAN, bad_plan)
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    assert r["per_layer"] == {"unit": "fail", "systest": "fail", "e2e": "fail"}
+    assert any("stance 取值非法" in x for x in r["reasons"])
+    assert r["reverify"]["needed_layers"] == {"unit": ["svc-a"], "systest": [], "e2e": None}
+
+
+def test_reverify_missing_declaration_projects_degraded_unit(tmp_path):
+    """声明面缺失（无 deploy/project.yaml）-> 退化单位投影（D3：与判定循环同构）。
+
+    未表态层视同 needed（沉默从严）：unit / systest 均退化单位对账，证据缺失 ->
+    per_layer missing 与 needed_layers 的 [_project] 同构。
+    """
+    _triad(tmp_path)
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "missing"
+    assert r["reverify"]["needed_layers"] == {
+        "unit": [worktree_merge_check.DEGRADED_UNIT],
+        "systest": [worktree_merge_check.DEGRADED_UNIT],
+        "e2e": None,
+    }

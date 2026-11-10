@@ -53,6 +53,8 @@
 
 [必须] 门禁未过 → [禁止] 合并，[必须] 将未合并原因（`reasons`）记入报告「未合并（原因）」区，不阻断其他对象。
 
+[必须] 门禁未过的每个对象，[必须] 将 `_shared/worktree_merge_check.py` 判定输出的 `reverify` 重验指引块**透传**进「未合并（原因）」区（随该对象原因行原样留痕），作为该分支回 `and-feature-qualify` 重验的交接事实基座——指纹、义务面、机器指针、主干落后数直接取块内值，[禁止] 手工转录或重算块内事实。块不参与判定、不是豁免通道（阻断判定唯一权威仍是 `allowed` / `reasons`）；字段清单 [禁止] 在本文件复述，字段语义与判定时刻快照边界的契约唯一权威 = `../_shared/worktree_merge_check.py` docstring「输出」段。
+
 ## 四、feature→master 合并
 
 [必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
