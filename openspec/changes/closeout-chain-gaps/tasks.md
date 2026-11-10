@@ -41,7 +41,7 @@
 
 - [x] 6.1 `AGENTS-skill.md` 增「流程类 / 能力类 / 入口层」判据与禁止项（D5 表）；验证 `check_norms.py .` errors 0
 - [x] 6.2 对 14 个 `and-*` 逐个标注类型，输出归类表（含 `and-env-tidy` 拆「盘点/处置」、`and-machine-manage` 三模式标子能力）；验证归类表覆盖 14/14
-- [ ] 6.3 按归类结果调整越界描述（流程类删去能力细节、能力类删去放行语）；验证 `check_skill_contracts.py` 0 命中
+- [x] 6.3 按归类结果调整越界描述（流程类删去能力细节、能力类删去放行语）；验证 `check_skill_contracts.py` 0 命中
 
 ## 7. 收尾
 

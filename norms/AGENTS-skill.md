@@ -76,7 +76,7 @@
 | **入口层** | 能力的另一种载体（项目 `deploy/deploy.sh` 动词：`build` / `up` / `check` / `test` / `smoke` / `recycle` / `warm`） | 被流程以动词调用 | 被 skill 绕过直连底层（`kubectl` / `helm` / 集群 API） |
 
 - 归类义务：每个 `and-*` skill [必须] 在 `SKILL.md` 的执行入口段自述其类型；[推荐] 一个 skill 只承担一种类型，混合者按类型拆分（如「盘点 + 处置」应拆为能力 + 流程）。
-- 归类判据：流程类 skill 出现"如何构建 / 如何跑测试 / 审计规则正文"即越界；能力类 skill 出现"放行 / 阻断 / 推进"即越界。
+- 归类判据：流程类 skill 出现"如何构建 / 如何跑测试 / 审计规则正文"即越界；能力类 skill 出现"放行 / 阻断 / 推进"即越界。能力类可含**输入前置**（如「源选择」「规范自检」——不满足即停自身，不产出交付判定），但 [禁止] 判定「本交付是否可合并 / 可准入」——该判定只在流程类与 `worktree_merge_check.py`。
 - 本仓归类（14 个 `and-*`）：**流程类** `and-feature-qualify` / `and-feature-admit` / `and-feature-discard` / `and-env-tidy`（处置面）/ `and-version-release`（占位）；**能力类** `and-article-validate` / `and-norm-audit` / `and-design-audit` / `and-implementation-audit` / `and-upstream-audit` / `and-worktree-audit` / `and-env-ready` / `and-machine-manage` / `and-localenv-govern`；**混合待拆**：`and-env-tidy`（盘点=能力 + 处置=流程，[推荐] 拆）。
 
 **最后更新**：2026-11-05
