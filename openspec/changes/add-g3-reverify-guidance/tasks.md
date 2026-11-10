@@ -5,7 +5,7 @@
 顺序注记（不跟踪）：迁址先行——工件滞留 `fill-concept-doc-norm-gaps` 的 worktree 期间，绑定基数 = 2（fail-closed）会先拦下该 change 自己的收口链，故迁址必须先于其收口执行；收口（解冲突 / merge / 重验 / admit）归 qualify 与 admit 流程，不是本 change 的任务。
 
 - [x] 1.1 工件迁址先行：建本 change 自有 worktree（分支 `feature/add-g3-reverify-guidance`，基点 = `origin/master` 现值——与 fill-concept 余波零文件交叠），`openspec/changes/add-g3-reverify-guidance/` 四文件迁入并提交；验证：`worktree_branch_changes.py` 对新旧两 worktree 各报实有 change 集 = 1（旧 worktree 恢复单携带，绑定门禁解堵）
-- [ ] 1.2 迭代目录自举：在新 worktree 落 `dev-notes/feature/<YYYY.MM.DD>-add-g3-reverify-guidance/`（README 页脚身份锚 + 三件套；test-plan 表态按本轮改动面：unit needed——引擎与用例 TDD，systest / e2e not_needed——零入口与集群改动面）；验证：`worktree_merge_check.py --dir <新 worktree>` 的 `docs_triad` 全 ok
+- [x] 1.2 迭代目录自举：在新 worktree 落 `dev-notes/feature/<YYYY.MM.DD>-add-g3-reverify-guidance/`（README 页脚身份锚 + 三件套；test-plan 表态按本轮改动面：unit needed——引擎与用例 TDD，systest / e2e not_needed——零入口与集群改动面）；验证：`worktree_merge_check.py --dir <新 worktree>` 的 `docs_triad` 全 ok
 - [ ] 1.3 收口同步门槛：待 `fill-concept-doc-norm-gaps` 收口合并进 master 后，新分支 `git merge master`（机械，预期零冲突——两 change 文件面不相交）；验证：master 首父链可见该 change 收口提交，且 merge 后新分支 `code_fingerprint` 与 master 一致——通过后方可开工第 2 组及之后任务
 
 ## 2. 引擎：reverify 块（TDD）
