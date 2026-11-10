@@ -4,7 +4,7 @@
 
 ## 0. 基线
 
-- [ ] 0.1 记录修复前基线：`python -m pytest skills/_shared/tests -q`、`python skills/_shared/worktree_merge_check.py --dir <master worktree> --branch feature/<x>` 输出存档（证明 #1 的 `carried: []`）；验证：两份输出进迭代目录 `test-reports/baseline/`
+- [x] 0.1 记录修复前基线：`python -m pytest skills/_shared/tests -q`、`python skills/_shared/worktree_merge_check.py --dir <master worktree> --branch feature/<x>` 输出存档（证明 #1 的 `carried: []`）；验证：两份输出进迭代目录 `test-reports/baseline/`
 
 ## 1. #1 门禁按 ref 评估
 
