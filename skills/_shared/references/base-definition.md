@@ -38,8 +38,23 @@
 
 ## 五、执行环境声明
 
-需要 POSIX shell 的 skill [必须] 读**执行环境声明** `.opencode/exec-env.local.env` 的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-env-ready`（配置层），[禁止] 各 skill 自行按名探测。
+需要 POSIX shell 的 skill [必须] 读**执行环境声明** `<声明面根>/exec-env.local.env`（声明面根见 §六）的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-env-ready`（配置层），[禁止] 各 skill 自行按名探测。
 
-**最后更新**：2026-10-19
-**版本**：1.3
-**相关文件**：`./safety-redlines.md`（安全地板）、`./verification-pipeline.md`（验证执行顺序契约）、`./norms/AGENTS-skill.md` §四（写死 / 交 AI 的边界）
+**宿主无前置门控时的自检**：宿主可能不读 skill frontmatter 的 `metadata.requires`（如 DSH 忽略超集键）。此类宿主下，skill [必须] 在正文自检前置，缺 `POSIX_SHELL` 且 `bash` 不可用时 [必须] 报「前置不可得」并停止，[禁止] 假设 `bash` 可用（Windows 下 `bash` 可能解析到不可用的存根，[必须] 显式指向可用的 POSIX shell）。
+
+## 六、声明面根
+
+**声明面根 = 项目内含 `andops.yaml` 的宿主目录**，候选集为 `.opencode/` 与 `.dsh/`。本节是规则的**唯一权威**；实现原语为 `./declaration_root.py`（Python）与 `./declaration_root.sh`（POSIX shell，两侧同一规则），消费方 [必须] 调原语，[禁止] 各自拼路径。
+
+- 命中一个 → 该目录即声明面根；`andops.yaml` / `machines/` / `exec-env.local.env` / 部署清单都落在其下。
+- 命中两个 → **声明面分裂**，[必须] 报错并 fail-closed（给出两份路径与处置建议），[禁止] 自动删除其中一份。
+- 都不命中 → 未安装，由调用方按「未安装」处置。
+- 首个 target 决定落点；加装第二个宿主 **不迁移** 声明面，只追加技能镜像。
+
+## 七、降级记法
+
+宿主缺某能力时的报告记法统一为 `N/A（<宿主> 不支持 <能力>）`：`<宿主>` 填 profile id（如 `dsh`），`<能力>` 填该面名称（如 `命令面`、`会话删除`）。记法正文的唯一权威在本节，其余文件只引用。
+
+**最后更新**：2026-11-10
+**版本**：1.4
+**相关文件**：`./safety-redlines.md`（安全地板）、`./verification-pipeline.md`（验证执行顺序契约）、`./declaration_root.py` / `./declaration_root.sh`（本原语）、`./norms/AGENTS-skill.md` §四（写死 / 交 AI 的边界）

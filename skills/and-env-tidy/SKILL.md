@@ -32,8 +32,8 @@ metadata:
 | `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2（见下） |
 | `recycle_scope` | 回收范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/governance-standards.md` |
 
-- 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`.opencode/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
-- `idle_days` 解析链：**本次输入 > `.opencode/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。项目未声明该键 → 用兜底并提示「未声明」。
+- 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
+- `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。项目未声明该键 → 用兜底并提示「未声明」。
 - `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
 
 ## 安全红线（永久 · 不随档位放宽）

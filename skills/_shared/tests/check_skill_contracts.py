@@ -3,10 +3,11 @@
 
 不变式（均不写死具体 skill 清单，按目录与台账推导）：
 
-- I1 四面：`skills/<s>/` = `SKILL.md` 的 `name` =
-  `.opencode/commands/<s>.md` = `.opencode/skills/<s>/`。
+- I1 宿主相关面：`skills/<s>/` = `SKILL.md` 的 `name` = 各已装宿主的技能副本
+  （`.opencode/skills/<s>/`、`.dsh/skills/<s>/`）；命令面 `host/commands/<s>.md` 只在
+  有命令面的宿主要求（`.opencode` 与「存在 `commands/` 目录的宿主」；`dsh` 无命令面）。
   （原第五面 spec 目录已随 specs 机制退役——change `remove-specs` 删除全部能力
-  spec，采用登记由本四面 + `skills/` 目录存在性承接。）
+  spec，采用登记由本面 + `skills/` 目录存在性承接。）
 - I2 旧名：`norms/retired-names.yaml` 的 `retired` 不得出现在活跃面；
   `allow` 中的路径豁免（必须带 reason）。
 - I3 指针式 spec 声明：**已退役**（specs 机制整体删除，无对象可查）。
@@ -48,6 +49,21 @@ NON_SKILL = "_shared"
 
 # I8 模板根（受众面声明检查面；README.md 为目录说明，不在检查面）
 TEMPLATE_ROOTS = (ROOT / "skills" / "_shared" / "templates", ROOT / "cli" / "templates")
+
+# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
+HOST_DIRS = (".opencode", ".dsh")
+# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
+COMMAND_HOSTS = (".opencode",)
+
+# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
+HOST_DIRS = (".opencode", ".dsh")
+# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
+COMMAND_HOSTS = (".opencode",)
+
+# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
+HOST_DIRS = (".opencode", ".dsh")
+# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
+COMMAND_HOSTS = (".opencode",)
 
 # I4 模态：与 check_norms.py RE_SHALL_MUST 同源（大小写敏感，NOT 变体在前）
 RE_MODAL_BAN = re.compile(r"\b(SHALL NOT|SHALL|MUST NOT|MUST)\b")
@@ -119,6 +135,21 @@ def skill_dirs() -> list[Path]:
     ]
 
 
+def host_dirs() -> list[str]:
+    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
+    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
+
+
+def host_dirs() -> list[str]:
+    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
+    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
+
+
+def host_dirs() -> list[str]:
+    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
+    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
+
+
 def four_surface_issues() -> list[str]:
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -136,12 +167,15 @@ def four_surface_issues() -> list[str]:
                 break
         if declared != name:
             issues.append(f"{rel(skill_md)}：name={declared or '(缺失)'} 与目录 {name} 不一致")
-        command = ROOT / ".opencode" / "commands" / f"{name}.md"
-        if not command.is_file():
-            issues.append(f"{rel(command)}（缺 command）")
-        copy = ROOT / ".opencode" / "skills" / name
-        if not copy.is_dir():
-            issues.append(f"{rel(copy)}/（缺副本）")
+        for host in host_dirs():
+            host_dir = ROOT / host
+            if host in COMMAND_HOSTS or (host_dir / "commands").is_dir():
+                command = host_dir / "commands" / f"{name}.md"
+                if not command.is_file():
+                    issues.append(f"{rel(command)}（缺 command）")
+            copy = host_dir / "skills" / name
+            if not copy.is_dir():
+                issues.append(f"{rel(copy)}/（缺副本）")
     return issues
 
 

@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-10
+goal: 为 andops 增加 dsh 宿主装配目标：装配面按宿主 profile 数据表落地（技能镜像入 .dsh/skills、dsh 无
+  commands 面），声明面根改为「含 andops.yaml 的宿主目录」探测规则，使 DSH 宿主上的 and-*
+  技能与声明面可用；扩展形态取数据表与数据源链，为后续更多 harness agent 预留行位
+skip_specs: true

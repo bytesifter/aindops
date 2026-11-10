@@ -8,30 +8,34 @@ import { createInterface } from "node:readline";
 import { agentsFileExists, classifyAgents, renderAgentsTemplate, sha256 } from "./agents.js";
 import { commandIdFromFile, pathExists, samePath } from "./paths.js";
 import { CLI_VERSION } from "./version.js";
+import { hasCommandsFace, hostProfile, SUPPORTED_TARGETS, } from "./hosts.js";
 export { CLI_VERSION };
-/** 目标项目 .opencode 目录 */
-function projectOpendir(targetDir) {
-    return path.join(targetDir, ".opencode");
+/** 目标项目宿主装配面根目录（按 profile 取） */
+function projectOpendir(targetDir, profile) {
+    return path.join(targetDir, profile.hostDir);
 }
-/** 目标项目 .opencode/commands 目录 */
-function projectCommandsDir(targetDir) {
-    return path.join(targetDir, ".opencode", "commands");
+/** 目标项目命令面目录；该宿主无命令面时返回 null */
+function projectCommandsDir(targetDir, profile) {
+    return profile.commandsSubdir === null
+        ? null
+        : path.join(targetDir, profile.hostDir, profile.commandsSubdir);
 }
-/** 目标项目 .opencode/skills 目录 */
-function projectSkillsDir(targetDir) {
-    return path.join(targetDir, ".opencode", "skills");
+/** 目标项目技能副本目录 */
+function projectSkillsDir(targetDir, profile) {
+    return path.join(targetDir, profile.hostDir, profile.skillsSubdir);
 }
-/** 目标项目 .opencode/machines 目录（机器配置标准声明面） */
-function projectMachinesDir(targetDir) {
-    return path.join(targetDir, ".opencode", "machines");
+/** 目标项目机器声明面目录（机器配置标准声明面） */
+function projectMachinesDir(targetDir, profile) {
+    return path.join(targetDir, profile.hostDir, profile.machinesSubdir);
 }
-/** 目标项目 .opencode/andops.yaml（项目声明面） */
-function projectDeclPath(targetDir) {
-    return path.join(targetDir, ".opencode", "andops.yaml");
+/** 目标项目声明面 andops.yaml（项目声明面） */
+function projectDeclPath(targetDir, profile) {
+    return path.join(targetDir, profile.hostDir, "andops.yaml");
 }
-/** 目标项目 .opencode/.andops-manifest.json（部署清单） */
-export function projectManifestPath(targetDir) {
-    return path.join(targetDir, ".opencode", ".andops-manifest.json");
+/** 目标项目部署清单（单份，落在声明面根）；缺省 target 保留既有调用语义 */
+export function projectManifestPath(targetDir, target = "opencode") {
+    const profile = hostProfile(target);
+    return path.join(targetDir, profile.hostDir, profile.manifestFile);
 }
 /** 交互确认（非交互时按 yes 决定） */
 export async function confirm(question, yes) {
@@ -194,8 +198,8 @@ async function listExpectedSkills(opts) {
     return listExpectedSkillsFor(opts.repoRoot, opts.targetDir);
 }
 /** 读取部署清单；缺失 / 解析失败均按旧版安装处理（update 会重建） */
-export async function readManifest(targetDir) {
-    const targetPath = projectManifestPath(targetDir);
+export async function readManifest(targetDir, target = "opencode") {
+    const targetPath = projectManifestPath(targetDir, target);
     let raw;
     try {
         raw = await fs.readFile(targetPath, "utf8");
@@ -221,22 +225,24 @@ export async function readManifest(targetDir) {
         };
     }
 }
-async function buildManifestContent(repoRoot, targetDir, agentsSha) {
+async function buildManifestContent(repoRoot, targetDir, agentsSha, target = "opencode") {
+    const profile = hostProfile(target);
     const skills = await listExpectedSkillsFor(repoRoot, targetDir).catch(() => []);
     const manifest = {
         cliVersion: CLI_VERSION,
         schema: 1,
         agentsMdSha256: agentsSha,
+        targets: [profile.id],
         faces: {
             agentsMd: true,
-            commands: skills,
+            commands: hasCommandsFace(profile) ? skills : [],
             skills: [...skills, "_shared"],
             declarations: ["andops.yaml"],
             machines: true,
         },
     };
     return {
-        targetPath: projectManifestPath(targetDir),
+        targetPath: projectManifestPath(targetDir, profile.id),
         content: JSON.stringify(manifest, null, 2) + "\n",
     };
 }
@@ -257,7 +263,11 @@ async function fileEqualsBinary(sourcePath, targetPath) {
         return false;
     }
 }
-async function planCommands(repoRoot, targetDir, expected, warnings) {
+async function planCommands(repoRoot, targetDir, expected, target, warnings) {
+    const profile = hostProfile(target);
+    const dir = projectCommandsDir(targetDir, profile);
+    if (!dir)
+        return [];
     const templatePath = path.join(repoRoot, "cli", "templates", "command.md");
     let template;
     try {
@@ -267,7 +277,6 @@ async function planCommands(repoRoot, targetDir, expected, warnings) {
         warnings.push("command 模板缺失（cli/templates/command.md），跳过 command 部署");
         return [];
     }
-    const dir = projectCommandsDir(targetDir);
     const plans = [];
     for (const id of expected) {
         const description = await readSkillDescription(path.join(repoRoot, "skills", id));
@@ -284,7 +293,8 @@ async function planCommands(repoRoot, targetDir, expected, warnings) {
     }
     return plans;
 }
-async function planSkills(repoRoot, targetDir, expected, warnings) {
+async function planSkills(repoRoot, targetDir, expected, target, warnings) {
+    const profile = hostProfile(target);
     const srcRoot = path.join(repoRoot, "skills");
     const names = [...expected];
     if (await pathExists(path.join(srcRoot, "_shared")))
@@ -292,7 +302,7 @@ async function planSkills(repoRoot, targetDir, expected, warnings) {
     const plans = [];
     for (const name of names) {
         const srcDir = path.join(srcRoot, name);
-        const dstDir = path.join(projectSkillsDir(targetDir), name);
+        const dstDir = path.join(projectSkillsDir(targetDir, profile), name);
         let relFiles;
         try {
             relFiles = [...(await listRelFiles(srcDir))].sort();
@@ -316,13 +326,14 @@ async function planSkills(repoRoot, targetDir, expected, warnings) {
     }
     return plans;
 }
-async function planStale(repoRoot, targetDir, expected) {
+async function planStale(repoRoot, targetDir, expected, target) {
+    const profile = hostProfile(target);
     const expectedSet = new Set(expected);
     const stale = [];
-    // commands：目标 and-*.md，id 不在源清单
-    const commandsDir = projectCommandsDir(targetDir);
+    // commands：目标 and-*.md，id 不在源清单（无命令面的宿主天然无 stale command）
+    const commandsDir = projectCommandsDir(targetDir, profile);
     try {
-        const files = (await fs.readdir(commandsDir, { withFileTypes: true }))
+        const files = (commandsDir ? await fs.readdir(commandsDir, { withFileTypes: true }) : [])
             .filter((entry) => entry.isFile() && entry.name.startsWith("and-") && entry.name.endsWith(".md"))
             .map((entry) => entry.name);
         for (const name of files) {
@@ -337,7 +348,7 @@ async function planStale(repoRoot, targetDir, expected) {
     }
     // skills：受管子树（and-*/ 与 _shared/）内递归比对
     const srcSkillsDir = path.join(repoRoot, "skills");
-    const skillsDir = projectSkillsDir(targetDir);
+    const skillsDir = projectSkillsDir(targetDir, profile);
     try {
         const skillDirs = (await fs.readdir(skillsDir, { withFileTypes: true }))
             .filter((entry) => entry.isDirectory())
@@ -379,8 +390,9 @@ const DECL_KEYS = [
         snippet: "skills:\n  and-env-tidy:\n    idle_days: 2\n",
     },
 ];
-async function planDeclaration(repoRoot, targetDir, warnings) {
-    const targetPath = projectDeclPath(targetDir);
+async function planDeclaration(repoRoot, targetDir, target, warnings) {
+    const profile = hostProfile(target);
+    const targetPath = projectDeclPath(targetDir, profile);
     if (!(await pathExists(targetPath))) {
         const templatePath = path.join(repoRoot, "cli", "templates", "andops.yaml.template");
         try {
@@ -417,8 +429,9 @@ async function planDeclaration(repoRoot, targetDir, warnings) {
     }
     return { action: "backfill", targetPath, content: next, keys };
 }
-async function planMachines(targetDir, warnings) {
-    const targetPath = projectMachinesDir(targetDir);
+async function planMachines(targetDir, target, warnings) {
+    const profile = hostProfile(target);
+    const targetPath = projectMachinesDir(targetDir, profile);
     if (!(await pathExists(targetPath)))
         return { action: "create", targetPath };
     try {
@@ -435,7 +448,8 @@ export async function buildUpdatePlan(options) {
     const warnings = [];
     const blockers = [];
     const isSourceRepo = samePath(options.targetDir, options.repoRoot);
-    const read = await readManifest(options.targetDir);
+    const target = hostProfile(options.target ?? "opencode").id;
+    const read = await readManifest(options.targetDir, target);
     if (read.warning)
         warnings.push(read.warning);
     const manifestSha = typeof read.manifest?.agentsMdSha256 === "string" ? read.manifest.agentsMdSha256 : null;
@@ -452,17 +466,18 @@ export async function buildUpdatePlan(options) {
     catch {
         warnings.push("仓库 skills/ 目录不可访问，command / skills 计划为空");
     }
-    const commands = await planCommands(options.repoRoot, options.targetDir, expected, warnings);
-    const skills = await planSkills(options.repoRoot, options.targetDir, expected, warnings);
-    const stale = await planStale(options.repoRoot, options.targetDir, expected);
-    const declaration = await planDeclaration(options.repoRoot, options.targetDir, warnings);
-    const machines = await planMachines(options.targetDir, warnings);
-    const manifest = await buildManifestContent(options.repoRoot, options.targetDir, agents.sha);
+    const commands = await planCommands(options.repoRoot, options.targetDir, expected, target, warnings);
+    const skills = await planSkills(options.repoRoot, options.targetDir, expected, target, warnings);
+    const stale = await planStale(options.repoRoot, options.targetDir, expected, target);
+    const declaration = await planDeclaration(options.repoRoot, options.targetDir, target, warnings);
+    const machines = await planMachines(options.targetDir, target, warnings);
+    const manifest = await buildManifestContent(options.repoRoot, options.targetDir, agents.sha, target);
     const manifestChanged = read.raw !== manifest.content;
     return {
         repoRoot: options.repoRoot,
         targetDir: options.targetDir,
         isSourceRepo,
+        target,
         manifestSha,
         agents,
         commands,
@@ -587,9 +602,9 @@ export async function applyUpdate(plan, options = {}) {
         }
     }
     for (const skill of plan.skills) {
-        await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir), skill.name));
+        await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir, hostProfile(plan.target)), skill.name));
     }
-    const manifest = await buildManifestContent(plan.repoRoot, plan.targetDir, agentsSha);
+    const manifest = await buildManifestContent(plan.repoRoot, plan.targetDir, agentsSha, plan.target);
     const existingManifest = await fs.readFile(manifest.targetPath, "utf8").catch(() => null);
     let manifestWritten = false;
     if (existingManifest !== manifest.content) {
@@ -607,8 +622,12 @@ export async function applyUpdate(plan, options = {}) {
             : "unchanged";
     return { status, actions, warnings, agentsSha, agentsBlocked };
 }
-/** 部署 command（init 使用；update 走 plan/apply） */
+/** 部署 command（init 使用；update 走 plan/apply）；无命令面的宿主直接跳过 */
 export async function deployCommands(opts) {
+    const profile = hostProfile(opts.target ?? "opencode");
+    const dir = projectCommandsDir(opts.targetDir, profile);
+    if (!dir)
+        return [];
     const templatePath = path.join(opts.repoRoot, "cli", "templates", "command.md");
     let template;
     try {
@@ -624,7 +643,6 @@ export async function deployCommands(opts) {
     catch {
         return ["command：仓库 skills/ 目录不可访问，跳过"];
     }
-    const dir = projectCommandsDir(opts.targetDir);
     await fs.mkdir(dir, { recursive: true });
     const results = [];
     for (const id of skillIds) {
@@ -641,7 +659,7 @@ export async function deployCommands(opts) {
 /** 拷贝 skills 副本（init 使用；update 走 plan/apply） */
 export async function copySkills(opts) {
     const srcDir = path.join(opts.repoRoot, "skills");
-    const dstDir = projectSkillsDir(opts.targetDir);
+    const dstDir = projectSkillsDir(opts.targetDir, hostProfile(opts.target ?? "opencode"));
     let expected;
     try {
         expected = await listExpectedSkills(opts);
@@ -664,7 +682,7 @@ export async function copySkills(opts) {
 }
 /** 项目声明面：不存在则 scaffold；存在则仅键校验（空头键补齐，不覆盖项目值） */
 export async function deployDeclaration(opts) {
-    const dst = projectDeclPath(opts.targetDir);
+    const dst = projectDeclPath(opts.targetDir, hostProfile(opts.target ?? "opencode"));
     if (!(await pathExists(dst))) {
         const tmplPath = path.join(opts.repoRoot, "cli", "templates", "andops.yaml.template");
         let content;
@@ -711,7 +729,7 @@ export async function deployDeclaration(opts) {
 }
 /** 机器配置声明面：不存在则创建；存在且为空则补 `.gitkeep` */
 export async function deployMachinesFace(opts) {
-    const dst = projectMachinesDir(opts.targetDir);
+    const dst = projectMachinesDir(opts.targetDir, hostProfile(opts.target ?? "opencode"));
     const keep = path.join(dst, ".gitkeep");
     if (await pathExists(dst)) {
         let entries;
@@ -738,14 +756,14 @@ export async function deployMachinesFace(opts) {
 }
 /** init 的部署清单：写入受管 AGENTS 哈希（源仓库 / 未生成时为 null） */
 async function deployManifestWithHash(opts, agentsSha) {
-    const manifest = await buildManifestContent(opts.repoRoot, opts.targetDir, agentsSha);
+    const manifest = await buildManifestContent(opts.repoRoot, opts.targetDir, agentsSha, opts.target ?? "opencode");
     await fs.mkdir(path.dirname(manifest.targetPath), { recursive: true });
     await fs.writeFile(manifest.targetPath, manifest.content, "utf8");
     return [`部署清单：已写入 ${manifest.targetPath}`];
 }
 /** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → manifest */
 export async function deployInit(opts) {
-    const deployOpts = { ...opts, mode: "init" };
+    const deployOpts = { ...opts, mode: "init", target: opts.target ?? "opencode" };
     const results = [];
     let agentsSha = null;
     if (samePath(opts.targetDir, opts.repoRoot)) {
@@ -776,10 +794,8 @@ export async function deployInit(opts) {
     results.push(...(await deployManifestWithHash(deployOpts, agentsSha)));
     return { results, agentsSha };
 }
-// ---- target 校验 ----
-export const SUPPORTED_TARGETS = ["opencode"];
+// ---- target 校验（宿主 profile 表是唯一权威） ----
+export { SUPPORTED_TARGETS };
 export function assertTarget(target) {
-    if (!SUPPORTED_TARGETS.includes(target)) {
-        throw new Error(`目标 agent "${target}" 暂不支持，当前仅支持: ${SUPPORTED_TARGETS.join(", ")}`);
-    }
+    hostProfile(target);
 }

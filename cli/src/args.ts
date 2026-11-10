@@ -246,9 +246,9 @@ export function usage(): string {
   return `AndOps — AI 原生产研工具 自举安装器（v${CLI_VERSION}）
 
 用法:
-  and init [--target opencode] [--repo <path>] [--yes] [--no-register]
-      在【当前目录】首次安装：生成 AGENTS.md 指针、部署 and-* command 与 skills 副本
-  and update [--target opencode] [--repo <path>] [--yes] [--no-register]
+  and init [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
+      在【当前目录】首次安装：生成 AGENTS.md 指针、部署 and-* command（仅 opencode）与 skills 副本
+  and update [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
              [--force-agents] [--strict] [--json] [--dry-run] [--allow-dirty-source]
       更新当前已安装项目到仓库最新状态（必须先 and init）
   and update --all [--repo <path>] [--yes] [--include-worktrees] [--force-agents]
@@ -262,7 +262,7 @@ export function usage(): string {
   and --help / --version
 
 选项:
-  --target <agent>         目标 agent（默认 opencode；多 agent 扩展预留）
+  --target <agent>         目标宿主（默认 opencode；可选 dsh）
   --repo <path>            AndOps 仓库根目录（缺省读环境变量 ANDOPS_REPO；update 还可回退登记表全局源）
   --yes, -y                跳过交互确认
   --no-register            本次不写安装登记表（不新增、不刷新时间戳、不写全局源、不清理失效项）

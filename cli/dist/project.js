@@ -2,29 +2,40 @@
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { pathExists } from "./paths.js";
+import { HOST_PROFILES, SUPPORTED_TARGETS } from "./hosts.js";
 /**
- * 已安装判据（任一）：manifest / `.opencode/commands/and-*.md` / `.opencode/skills/and-*` 目录。
+ * 已安装判据（任一宿主面板）：manifest / `commands/and-*.md` / `skills/and-*` 目录。
  * 只看直接子项；`_shared/`、`andops.yaml`、`AGENTS.md` 单独存在都不算安装。
+ * 逐宿主探测 `.opencode/` 与 `.dsh/`（后者无命令面，故只查 manifest 与 skills）。
  */
 export async function isInstalledProject(targetDir) {
-    const openDir = path.join(targetDir, ".opencode");
-    if (await pathExists(path.join(openDir, ".andops-manifest.json")))
-        return true;
-    try {
-        const commands = await fs.readdir(path.join(openDir, "commands"), { withFileTypes: true });
-        if (commands.some((entry) => entry.isFile() && /^and-.+\.md$/.test(entry.name)))
+    for (const id of SUPPORTED_TARGETS) {
+        const profile = HOST_PROFILES[id];
+        const hostDir = path.join(targetDir, profile.hostDir);
+        if (await pathExists(path.join(hostDir, profile.manifestFile)))
             return true;
-    }
-    catch {
-        // commands 目录不存在
-    }
-    try {
-        const skills = await fs.readdir(path.join(openDir, "skills"), { withFileTypes: true });
-        if (skills.some((entry) => entry.isDirectory() && entry.name.startsWith("and-")))
-            return true;
-    }
-    catch {
-        // skills 目录不存在
+        if (profile.commandsSubdir !== null) {
+            try {
+                const commands = await fs.readdir(path.join(hostDir, profile.commandsSubdir), {
+                    withFileTypes: true,
+                });
+                if (commands.some((entry) => entry.isFile() && /^and-.+\.md$/.test(entry.name)))
+                    return true;
+            }
+            catch {
+                // commands 目录不存在
+            }
+        }
+        try {
+            const skills = await fs.readdir(path.join(hostDir, profile.skillsSubdir), {
+                withFileTypes: true,
+            });
+            if (skills.some((entry) => entry.isDirectory() && entry.name.startsWith("and-")))
+                return true;
+        }
+        catch {
+            // skills 目录不存在
+        }
     }
     return false;
 }

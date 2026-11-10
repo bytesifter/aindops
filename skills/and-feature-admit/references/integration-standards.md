@@ -131,7 +131,7 @@
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑——经入口按声明面 `test_units` 的 `carrier` 声明装配执行，见 `./norms/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下条执行。
+[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 无环境层：master 集成验证记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍跑——经入口按声明面 `test_units` 的 `carrier` 声明装配执行，见 `./norms/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下条执行。
 
 [必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：按 `../_shared/references/verification-pipeline.md` 的偏序执行（skill 先直驱目标机 git 供给 master worktree：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy` → **ensure-ready** → 经入口 `test --layer unit`（先于构建）→ 驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up` / `test --layer systest` / `e2e`）。三层全跑，产出 `summary.json` 证据。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
 

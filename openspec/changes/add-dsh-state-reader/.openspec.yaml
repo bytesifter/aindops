@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-10
+goal: 为治理面补 DSH 状态读取面：把会话/工作树/项目三类状态接进 inventory 既有回退链与统一输出契约（projcache 投影 +
+  会话目录 mtime + workspace.json 归档态 + git worktree list），并让 §六 分支绑定在 DSH
+  建树流程下成立（保留 feature/ 前缀、补 switch 步骤），把非 opencode 宿主的降级从口号改成可执行判据
+skip_specs: true

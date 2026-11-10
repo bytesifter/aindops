@@ -364,7 +364,7 @@ export async function runInit(args: ParsedArgs): Promise<number> {
       reporter.warn(dirty.warning);
     }
 
-    const result = await deployInit({ repoRoot, targetDir, yes: args.yes });
+    const result = await deployInit({ repoRoot, targetDir, yes: args.yes, target: args.target });
     for (const line of result.results) reporter.info(`  ✓ ${line}`);
 
     if (!args.noRegister && (await isInstalledProject(targetDir))) {
@@ -464,6 +464,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       repoRoot: source.repoRoot,
       targetDir,
       forceAgents: args.forceAgents,
+      target: args.target,
     });
     plan.warnings.unshift(...warnings);
     plan.blockers.push(...blockers);
@@ -748,6 +749,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         repoRoot: source.repoRoot,
         targetDir: record.path,
         forceAgents: args.forceAgents,
+        target: args.target,
       });
       item.plan = plan;
       item.warnings.push(...plan.warnings);

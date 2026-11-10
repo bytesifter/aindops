@@ -27,8 +27,8 @@ action:
   retire      机器退役/软拆（环境级破坏：机主闸门确认单 + 回执；集群重置与控制面下电）
 
 选项:
-  --machine <名>  机器名（缺省取机器声明面 .opencode/machines/active）
-  --repo <路径>   仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
+  --machine <名>  机器名（缺省取机器声明面 <声明面根>/machines/active）
+  --repo <路径>   仓库根（缺省自 $PWD 上溯找声明面（.opencode/ 或 .dsh/ 下的 andops.yaml））
   --cache           制品销毁（purge）：只清二进制制品缓存（应用镜像清理归入口）
   --plan           provision / repair 只打印拓扑序（不执行）
   --only <单元>[,…] provision / repair 选择型供给：选择集 = 指名单元 + pre 传递闭包
@@ -64,9 +64,10 @@ main() {
     [ -n "${action}" ] || { usage; return 1; }
 
     [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
-    AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（缺 .opencode/andops.yaml）；用 --repo 指定"
+    AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（缺声明面 andops.yaml）；用 --repo 指定"
+AM_HOST_DIR="$(am_host_dir "${AM_ROOT}")" || am_die "声明面根解析失败：${AM_ROOT}（.opencode/ 与 .dsh/ 下均无 andops.yaml，或两者同时存在）"
     [ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" \
-        || am_die "未从 ${AM_ROOT}/.opencode/machines/active 读到当前机器（机器名）"
+        || am_die "未从 ${AM_ROOT}/${AM_HOST_DIR}/machines/active 读到当前机器（机器名）"
     am_load_machine "${AM_ROOT}" "${machine}"
     export AM_YES="${AM_YES:-0}" AM_JSON="${AM_JSON:-0}" AM_ACTION="${action}"
 

@@ -32,7 +32,7 @@
 
 [必须] 前置门禁任一判定阻断时，[必须] 将 `_shared/worktree_merge_check.py` 判定输出的 `reverify` 重验指引块**透传**进验证报告（门禁判定小节原样留痕），作为本轮补课与重验编排的事实基座——指纹、义务面、机器指针、主干落后数直接取块内值，[禁止] 手工转录或重算块内事实。块不参与判定、不是豁免通道（阻断判定唯一权威仍是 `allowed` / `reasons`）；字段清单 [禁止] 在本文件复述，字段语义与判定时刻快照边界的契约唯一权威 = `../_shared/worktree_merge_check.py` docstring「输出」段。
 
-[必须] 前置门禁通过后、进入验证闭环（§三）前，[必须] 先判**本地镜像同步**：当前 worktree 相对 master 的改动命中 `skills/`（`git -C <当前 worktree> diff master --name-only`，并查 `git status --porcelain` 未提交）时，[必须] 运行 `python skills/_shared/local_copy_sync.py` 将当前 worktree `skills/` 镜像到本 worktree `.opencode/skills/` 并将结果留痕（写入验证报告）——会话运行期加载的是副本，不同步则验证的是旧契约（测试的 skill = 本轮改的 skill）；未命中记「不适用（本轮未改 skills/）」并继续。
+[必须] 前置门禁通过后、进入验证闭环（§三）前，[必须] 先判**本地镜像同步**：当前 worktree 相对 master 的改动命中 `skills/`（`git -C <当前 worktree> diff master --name-only`，并查 `git status --porcelain` 未提交）时，[必须] 运行 `python skills/_shared/local_copy_sync.py` 将当前 worktree `skills/` 镜像到本 worktree `<声明面根>/skills/` 并将结果留痕（写入验证报告）——会话运行期加载的是副本，不同步则验证的是旧契约（测试的 skill = 本轮改的 skill）；未命中记「不适用（本轮未改 skills/）」并继续。
 
 ## 三、验证闭环流程
 
@@ -97,7 +97,7 @@
 
 ## 五、部署驱动（skill 直驱目标机 git + 入口 runtime 动词）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 声明装配执行，见 `./norms/AGENTS-deploy.md` §10.1；装配未实现的原型记 `not_executed` + 理由），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
+[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 本项目无环境层：记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 声明装配执行，见 `./norms/AGENTS-deploy.md` §10.1；装配未实现的原型记 `not_executed` + 理由），本节以下与 §六 环境层条目跳过；`auto`（缺省）→ 按标准入口与 §七 三态处置。
 
 [必须] 目标机写入按**操作类型**分属两侧：**git 归 skill**（base clone / `fetch` / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）；测试验证类只读访问（读状态 / 探针 / 日志）可直连。分工与契约的**单一权威**见 `./norms/AGENTS-deploy.md`，本文件不复述。
 
@@ -157,7 +157,7 @@
 5. change↔代码一致性核对报出**带 `<file>:<lines>` 证据的 CRITICAL**（停下 + 报告 + 不推分支 + 交人消解；见 §三）
 
 **记账 + 继续（不阻断闭环，落报告对应区）**：
-- 环境层「已声明 skip」（`.opencode/andops.yaml` 的 `env: skip`）→ 记「不适用（已声明）」，跳过部署与环境层测试（unit 照跑）
+- 环境层「已声明 skip」（`<声明面根>/andops.yaml` 的 `env: skip`）→ 记「不适用（已声明）」，跳过部署与环境层测试（unit 照跑）
 - 部署失败 / 标准入口缺失（有运行时产物）→ 记「部署失败」，后续环境层证据记 `not_executed`
 - 未就绪（`./norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层证据记 `not_executed`，不判目标塌
 - 无运行时（`./norms/AGENTS-deploy.md` §七 ③）→ 证据记 `not_executed` + 提示换机

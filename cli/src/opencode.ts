@@ -9,6 +9,15 @@ import { createInterface } from "node:readline";
 import { agentsFileExists, classifyAgents, renderAgentsTemplate, sha256, type AgentsClassification } from "./agents.js";
 import { commandIdFromFile, pathExists, samePath } from "./paths.js";
 import { CLI_VERSION } from "./version.js";
+import {
+  hasCommandsFace,
+  hostProfile,
+  HOST_PROFILES,
+  isSupportedTarget,
+  SUPPORTED_TARGETS,
+  type HostProfile,
+  type TargetId,
+} from "./hosts.js";
 
 export { CLI_VERSION };
 
@@ -19,38 +28,43 @@ export interface DeployOptions {
   targetDir: string;
   /** 是否跳过确认（非交互） */
   yes: boolean;
+  /** 目标宿主（profile id；缺省 opencode） */
+  target?: string;
   /** 部署模式：init（全新接入）或 update（同步刷新） */
   mode: "init" | "update";
 }
 
-/** 目标项目 .opencode 目录 */
-function projectOpendir(targetDir: string): string {
-  return path.join(targetDir, ".opencode");
+/** 目标项目宿主装配面根目录（按 profile 取） */
+function projectOpendir(targetDir: string, profile: HostProfile): string {
+  return path.join(targetDir, profile.hostDir);
 }
 
-/** 目标项目 .opencode/commands 目录 */
-function projectCommandsDir(targetDir: string): string {
-  return path.join(targetDir, ".opencode", "commands");
+/** 目标项目命令面目录；该宿主无命令面时返回 null */
+function projectCommandsDir(targetDir: string, profile: HostProfile): string | null {
+  return profile.commandsSubdir === null
+    ? null
+    : path.join(targetDir, profile.hostDir, profile.commandsSubdir);
 }
 
-/** 目标项目 .opencode/skills 目录 */
-function projectSkillsDir(targetDir: string): string {
-  return path.join(targetDir, ".opencode", "skills");
+/** 目标项目技能副本目录 */
+function projectSkillsDir(targetDir: string, profile: HostProfile): string {
+  return path.join(targetDir, profile.hostDir, profile.skillsSubdir);
 }
 
-/** 目标项目 .opencode/machines 目录（机器配置标准声明面） */
-function projectMachinesDir(targetDir: string): string {
-  return path.join(targetDir, ".opencode", "machines");
+/** 目标项目机器声明面目录（机器配置标准声明面） */
+function projectMachinesDir(targetDir: string, profile: HostProfile): string {
+  return path.join(targetDir, profile.hostDir, profile.machinesSubdir);
 }
 
-/** 目标项目 .opencode/andops.yaml（项目声明面） */
-function projectDeclPath(targetDir: string): string {
-  return path.join(targetDir, ".opencode", "andops.yaml");
+/** 目标项目声明面 andops.yaml（项目声明面） */
+function projectDeclPath(targetDir: string, profile: HostProfile): string {
+  return path.join(targetDir, profile.hostDir, "andops.yaml");
 }
 
-/** 目标项目 .opencode/.andops-manifest.json（部署清单） */
-export function projectManifestPath(targetDir: string): string {
-  return path.join(targetDir, ".opencode", ".andops-manifest.json");
+/** 目标项目部署清单（单份，落在声明面根）；缺省 target 保留既有调用语义 */
+export function projectManifestPath(targetDir: string, target: string = "opencode"): string {
+  const profile = hostProfile(target);
+  return path.join(targetDir, profile.hostDir, profile.manifestFile);
 }
 
 /** 交互确认（非交互时按 yes 决定） */
@@ -215,6 +229,8 @@ export interface DeployManifest {
   cliVersion?: string;
   schema?: number;
   agentsMdSha256?: string | null;
+  /** 已装配的宿主 id 列表（旧版单宿主 manifest 缺该键，按 ["opencode"] 处理） */
+  targets?: string[];
   faces?: {
     agentsMd?: boolean;
     commands?: string[];
@@ -233,8 +249,11 @@ export interface ReadManifestResult {
 }
 
 /** 读取部署清单；缺失 / 解析失败均按旧版安装处理（update 会重建） */
-export async function readManifest(targetDir: string): Promise<ReadManifestResult> {
-  const targetPath = projectManifestPath(targetDir);
+export async function readManifest(
+  targetDir: string,
+  target: string = "opencode",
+): Promise<ReadManifestResult> {
+  const targetPath = projectManifestPath(targetDir, target);
   let raw: string;
   try {
     raw = await fs.readFile(targetPath, "utf8");
@@ -267,22 +286,25 @@ async function buildManifestContent(
   repoRoot: string,
   targetDir: string,
   agentsSha: string | null,
+  target: string = "opencode",
 ): Promise<ManifestContent> {
+  const profile = hostProfile(target);
   const skills = await listExpectedSkillsFor(repoRoot, targetDir).catch(() => [] as string[]);
   const manifest = {
     cliVersion: CLI_VERSION,
     schema: 1,
     agentsMdSha256: agentsSha,
+    targets: [profile.id],
     faces: {
       agentsMd: true,
-      commands: skills,
+      commands: hasCommandsFace(profile) ? skills : [],
       skills: [...skills, "_shared"],
       declarations: ["andops.yaml"],
       machines: true,
     },
   };
   return {
-    targetPath: projectManifestPath(targetDir),
+    targetPath: projectManifestPath(targetDir, profile.id),
     content: JSON.stringify(manifest, null, 2) + "\n",
   };
 }
@@ -339,6 +361,8 @@ export interface UpdatePlan {
   isSourceRepo: boolean;
   /** 计划时 manifest 中已有的 agentsMdSha256 */
   manifestSha: string | null;
+  /** 本计划针对的宿主 profile id */
+  target: string;
   agents: AgentsClassification;
   commands: CommandPlan[];
   skills: SkillPlan[];
@@ -354,6 +378,8 @@ export interface BuildUpdatePlanOptions {
   repoRoot: string;
   targetDir: string;
   forceAgents?: boolean;
+  /** 目标宿主（profile id；缺省 opencode） */
+  target?: string;
 }
 
 async function fileEqualsText(targetPath: string, content: string): Promise<boolean> {
@@ -377,8 +403,12 @@ async function planCommands(
   repoRoot: string,
   targetDir: string,
   expected: string[],
+  target: string,
   warnings: string[],
 ): Promise<CommandPlan[]> {
+  const profile = hostProfile(target);
+  const dir = projectCommandsDir(targetDir, profile);
+  if (!dir) return [];
   const templatePath = path.join(repoRoot, "cli", "templates", "command.md");
   let template: string;
   try {
@@ -387,7 +417,6 @@ async function planCommands(
     warnings.push("command 模板缺失（cli/templates/command.md），跳过 command 部署");
     return [];
   }
-  const dir = projectCommandsDir(targetDir);
   const plans: CommandPlan[] = [];
   for (const id of expected) {
     const description = await readSkillDescription(path.join(repoRoot, "skills", id));
@@ -409,8 +438,10 @@ async function planSkills(
   repoRoot: string,
   targetDir: string,
   expected: string[],
+  target: string,
   warnings: string[],
 ): Promise<SkillPlan[]> {
+  const profile = hostProfile(target);
   const srcRoot = path.join(repoRoot, "skills");
   const names = [...expected];
   if (await pathExists(path.join(srcRoot, "_shared"))) names.push("_shared");
@@ -418,7 +449,7 @@ async function planSkills(
   const plans: SkillPlan[] = [];
   for (const name of names) {
     const srcDir = path.join(srcRoot, name);
-    const dstDir = path.join(projectSkillsDir(targetDir), name);
+    const dstDir = path.join(projectSkillsDir(targetDir, profile), name);
     let relFiles: string[];
     try {
       relFiles = [...(await listRelFiles(srcDir))].sort();
@@ -446,20 +477,22 @@ async function planStale(
   repoRoot: string,
   targetDir: string,
   expected: string[],
+  target: string,
 ): Promise<StaleItem[]> {
+  const profile = hostProfile(target);
   const expectedSet = new Set(expected);
   const stale: StaleItem[] = [];
 
-  // commands：目标 and-*.md，id 不在源清单
-  const commandsDir = projectCommandsDir(targetDir);
+  // commands：目标 and-*.md，id 不在源清单（无命令面的宿主天然无 stale command）
+  const commandsDir = projectCommandsDir(targetDir, profile);
   try {
-    const files = (await fs.readdir(commandsDir, { withFileTypes: true }))
+    const files = (commandsDir ? await fs.readdir(commandsDir, { withFileTypes: true }) : [])
       .filter((entry) => entry.isFile() && entry.name.startsWith("and-") && entry.name.endsWith(".md"))
       .map((entry) => entry.name);
     for (const name of files) {
       const id = commandIdFromFile(name);
       if (!expectedSet.has(id)) {
-        stale.push({ kind: "command", label: `command ${name}`, fullPath: path.join(commandsDir, name) });
+        stale.push({ kind: "command", label: `command ${name}`, fullPath: path.join(commandsDir!, name) });
       }
     }
   } catch {
@@ -468,7 +501,7 @@ async function planStale(
 
   // skills：受管子树（and-*/ 与 _shared/）内递归比对
   const srcSkillsDir = path.join(repoRoot, "skills");
-  const skillsDir = projectSkillsDir(targetDir);
+  const skillsDir = projectSkillsDir(targetDir, profile);
   try {
     const skillDirs = (await fs.readdir(skillsDir, { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
@@ -522,9 +555,11 @@ const DECL_KEYS: DeclKey[] = [
 async function planDeclaration(
   repoRoot: string,
   targetDir: string,
+  target: string,
   warnings: string[],
 ): Promise<DeclarationPlan> {
-  const targetPath = projectDeclPath(targetDir);
+  const profile = hostProfile(target);
+  const targetPath = projectDeclPath(targetDir, profile);
   if (!(await pathExists(targetPath))) {
     const templatePath = path.join(repoRoot, "cli", "templates", "andops.yaml.template");
     try {
@@ -562,8 +597,13 @@ async function planDeclaration(
   return { action: "backfill", targetPath, content: next, keys };
 }
 
-async function planMachines(targetDir: string, warnings: string[]): Promise<MachinesPlan> {
-  const targetPath = projectMachinesDir(targetDir);
+async function planMachines(
+  targetDir: string,
+  target: string,
+  warnings: string[],
+): Promise<MachinesPlan> {
+  const profile = hostProfile(target);
+  const targetPath = projectMachinesDir(targetDir, profile);
   if (!(await pathExists(targetPath))) return { action: "create", targetPath };
   try {
     const entries = await fs.readdir(targetPath);
@@ -579,8 +619,9 @@ export async function buildUpdatePlan(options: BuildUpdatePlanOptions): Promise<
   const warnings: string[] = [];
   const blockers: string[] = [];
   const isSourceRepo = samePath(options.targetDir, options.repoRoot);
+  const target = hostProfile(options.target ?? "opencode").id;
 
-  const read = await readManifest(options.targetDir);
+  const read = await readManifest(options.targetDir, target);
   if (read.warning) warnings.push(read.warning);
   const manifestSha =
     typeof read.manifest?.agentsMdSha256 === "string" ? read.manifest.agentsMdSha256 : null;
@@ -599,19 +640,20 @@ export async function buildUpdatePlan(options: BuildUpdatePlanOptions): Promise<
     warnings.push("仓库 skills/ 目录不可访问，command / skills 计划为空");
   }
 
-  const commands = await planCommands(options.repoRoot, options.targetDir, expected, warnings);
-  const skills = await planSkills(options.repoRoot, options.targetDir, expected, warnings);
-  const stale = await planStale(options.repoRoot, options.targetDir, expected);
-  const declaration = await planDeclaration(options.repoRoot, options.targetDir, warnings);
-  const machines = await planMachines(options.targetDir, warnings);
+  const commands = await planCommands(options.repoRoot, options.targetDir, expected, target, warnings);
+  const skills = await planSkills(options.repoRoot, options.targetDir, expected, target, warnings);
+  const stale = await planStale(options.repoRoot, options.targetDir, expected, target);
+  const declaration = await planDeclaration(options.repoRoot, options.targetDir, target, warnings);
+  const machines = await planMachines(options.targetDir, target, warnings);
 
-  const manifest = await buildManifestContent(options.repoRoot, options.targetDir, agents.sha);
+  const manifest = await buildManifestContent(options.repoRoot, options.targetDir, agents.sha, target);
   const manifestChanged = read.raw !== manifest.content;
 
   return {
     repoRoot: options.repoRoot,
     targetDir: options.targetDir,
     isSourceRepo,
+    target,
     manifestSha,
     agents,
     commands,
@@ -764,10 +806,10 @@ export async function applyUpdate(
     }
   }
   for (const skill of plan.skills) {
-    await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir), skill.name));
+    await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir, hostProfile(plan.target)), skill.name));
   }
 
-  const manifest = await buildManifestContent(plan.repoRoot, plan.targetDir, agentsSha);
+  const manifest = await buildManifestContent(plan.repoRoot, plan.targetDir, agentsSha, plan.target);
   const existingManifest = await fs.readFile(manifest.targetPath, "utf8").catch(() => null);
   let manifestWritten = false;
   if (existingManifest !== manifest.content) {
@@ -794,6 +836,8 @@ export interface InitOptions {
   repoRoot: string;
   targetDir: string;
   yes: boolean;
+  /** 目标宿主（profile id；缺省 opencode） */
+  target?: string;
 }
 
 export interface InitResult {
@@ -801,8 +845,11 @@ export interface InitResult {
   agentsSha: string | null;
 }
 
-/** 部署 command（init 使用；update 走 plan/apply） */
+/** 部署 command（init 使用；update 走 plan/apply）；无命令面的宿主直接跳过 */
 export async function deployCommands(opts: DeployOptions): Promise<string[]> {
+  const profile = hostProfile(opts.target ?? "opencode");
+  const dir = projectCommandsDir(opts.targetDir, profile);
+  if (!dir) return [];
   const templatePath = path.join(opts.repoRoot, "cli", "templates", "command.md");
   let template: string;
   try {
@@ -816,7 +863,6 @@ export async function deployCommands(opts: DeployOptions): Promise<string[]> {
   } catch {
     return ["command：仓库 skills/ 目录不可访问，跳过"];
   }
-  const dir = projectCommandsDir(opts.targetDir);
   await fs.mkdir(dir, { recursive: true });
   const results: string[] = [];
   for (const id of skillIds) {
@@ -834,7 +880,7 @@ export async function deployCommands(opts: DeployOptions): Promise<string[]> {
 /** 拷贝 skills 副本（init 使用；update 走 plan/apply） */
 export async function copySkills(opts: DeployOptions): Promise<string[]> {
   const srcDir = path.join(opts.repoRoot, "skills");
-  const dstDir = projectSkillsDir(opts.targetDir);
+  const dstDir = projectSkillsDir(opts.targetDir, hostProfile(opts.target ?? "opencode"));
   let expected: string[];
   try {
     expected = await listExpectedSkills(opts);
@@ -856,7 +902,7 @@ export async function copySkills(opts: DeployOptions): Promise<string[]> {
 
 /** 项目声明面：不存在则 scaffold；存在则仅键校验（空头键补齐，不覆盖项目值） */
 export async function deployDeclaration(opts: DeployOptions): Promise<string[]> {
-  const dst = projectDeclPath(opts.targetDir);
+  const dst = projectDeclPath(opts.targetDir, hostProfile(opts.target ?? "opencode"));
   if (!(await pathExists(dst))) {
     const tmplPath = path.join(opts.repoRoot, "cli", "templates", "andops.yaml.template");
     let content: string;
@@ -899,7 +945,7 @@ export async function deployDeclaration(opts: DeployOptions): Promise<string[]> 
 
 /** 机器配置声明面：不存在则创建；存在且为空则补 `.gitkeep` */
 export async function deployMachinesFace(opts: DeployOptions): Promise<string[]> {
-  const dst = projectMachinesDir(opts.targetDir);
+  const dst = projectMachinesDir(opts.targetDir, hostProfile(opts.target ?? "opencode"));
   const keep = path.join(dst, ".gitkeep");
   if (await pathExists(dst)) {
     let entries: string[];
@@ -923,7 +969,12 @@ export async function deployMachinesFace(opts: DeployOptions): Promise<string[]>
 
 /** init 的部署清单：写入受管 AGENTS 哈希（源仓库 / 未生成时为 null） */
 async function deployManifestWithHash(opts: DeployOptions, agentsSha: string | null): Promise<string[]> {
-  const manifest = await buildManifestContent(opts.repoRoot, opts.targetDir, agentsSha);
+  const manifest = await buildManifestContent(
+    opts.repoRoot,
+    opts.targetDir,
+    agentsSha,
+    opts.target ?? "opencode",
+  );
   await fs.mkdir(path.dirname(manifest.targetPath), { recursive: true });
   await fs.writeFile(manifest.targetPath, manifest.content, "utf8");
   return [`部署清单：已写入 ${manifest.targetPath}`];
@@ -931,7 +982,7 @@ async function deployManifestWithHash(opts: DeployOptions, agentsSha: string | n
 
 /** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → manifest */
 export async function deployInit(opts: InitOptions): Promise<InitResult> {
-  const deployOpts: DeployOptions = { ...opts, mode: "init" };
+  const deployOpts: DeployOptions = { ...opts, mode: "init", target: opts.target ?? "opencode" };
   const results: string[] = [];
   let agentsSha: string | null = null;
 
@@ -967,12 +1018,10 @@ export async function deployInit(opts: InitOptions): Promise<InitResult> {
   return { results, agentsSha };
 }
 
-// ---- target 校验 ----
+// ---- target 校验（宿主 profile 表是唯一权威） ----
 
-export const SUPPORTED_TARGETS = ["opencode"] as const;
+export { SUPPORTED_TARGETS };
 
 export function assertTarget(target: string): void {
-  if (!SUPPORTED_TARGETS.includes(target as (typeof SUPPORTED_TARGETS)[number])) {
-    throw new Error(`目标 agent "${target}" 暂不支持，当前仅支持: ${SUPPORTED_TARGETS.join(", ")}`);
-  }
+  hostProfile(target);
 }
