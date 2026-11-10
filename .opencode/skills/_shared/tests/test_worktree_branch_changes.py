@@ -172,3 +172,29 @@ def test_collect_merges_sources(tmp_path, monkeypatch):
     assert got["named"]["incomplete"] == 0
     assert got["loose"]["incomplete"] == 3
     assert r["verdict"] == "incomplete"
+
+def test_branch_ledger_classifies_merged_and_orphan(tmp_path):
+    """台账：已并入 base -> A；有迭代目录 -> B；孤儿 -> C；每条带尖端 SHA。"""
+    import subprocess
+    def git(*args):
+        return subprocess.run(["git", "-C", str(tmp_path), *args], check=True,
+                              capture_output=True, text=True)
+    git("init", "-q"); git("commit", "-q", "--allow-empty", "-m", "base")
+    git("checkout", "-q", "-b", "feature/merged-1")
+    git("commit", "-q", "--allow-empty", "-m", "m1")
+    git("checkout", "-q", "master")
+    git("merge", "-q", "--no-ff", "feature/merged-1", "-m", "merge")
+    git("checkout", "-q", "-b", "feature/with-scene")
+    (tmp_path / "dev-notes" / "feature" / "2026.11.10-with-scene").mkdir(parents=True)
+    (tmp_path / "dev-notes" / "feature" / "2026.11.10-with-scene" / "README.md").write_text(
+        "# x\n", encoding="utf-8")
+    git("add", "-A"); git("commit", "-q", "-m", "scene")
+    git("checkout", "-q", "-b", "feature/orphan")
+    git("commit", "-q", "--allow-empty", "-m", "o1")
+    ledger = wbc.branch_ledger(tmp_path)
+    by = {e["branch"]: e for e in ledger["entries"]}
+    assert by["feature/merged-1"]["class"] == "A"
+    assert by["feature/with-scene"]["class"] == "B"
+    assert by["feature/orphan"]["class"] == "C"
+    assert all(len(e["sha"]) >= 7 for e in ledger["entries"])
+    assert ledger["counts"]["A"] >= 1

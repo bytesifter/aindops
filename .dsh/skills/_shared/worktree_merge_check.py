@@ -171,14 +171,47 @@ def read_iter_declaration(iter_dir):
     return batch, [x for x in items if x], True
 
 
-def touched_iterations(dirpath, base="master"):
-    """被本分支触碰的迭代目录（`dev-notes/feature/<iter>/` 路径命中且目录存在）。"""
+def _read_at(dirpath, rel, ref="HEAD"):
+    """读 `rel` 在 ref 处的内容：ref 为工作树 HEAD 时读文件系统，否则 `git show <ref>:<rel>`。"""
+    if ref not in (None, "", "HEAD"):
+        out = _git_ok(dirpath, ["show", f"{ref}:{rel}"])
+        return out
+    path = Path(dirpath) / rel
+    try:
+        return path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None
+
+
+def read_iter_declaration_at(dirpath, iteration, ref="HEAD"):
+    """按 ref 读迭代 README 页脚声明，返回 (batch, changes, has_changes)。"""
+    text = _read_at(dirpath, f"dev-notes/feature/{iteration}/README.md", ref)
+    if not text:
+        return None, [], False
+    m_batch = RE_FOOTER_BATCH.search(text)
+    m_changes = RE_FOOTER_CHANGES.search(text)
+    batch = m_batch.group(1) if m_batch else None
+    if not m_changes:
+        return batch, [], False
+    raw = m_changes.group(1).splitlines()[0]
+    items = [x.strip().strip("`'\"") for x in re.split(r"[,，]", raw)]
+    return batch, [x for x in items if x], True
+
+
+def touched_iterations(dirpath, base="master", ref="HEAD"):
+    """被本分支触碰的迭代目录（`dev-notes/feature/<iter>/` 路径命中）。
+
+    ref 为工作树 HEAD 时要求目录实有；评估其它 ref（admit 在 master 上看 feature
+    分支）时目录尚不存在于当前工作树，故只按路径发现、声明从 `git show` 读。
+    """
     base_dir = Path(dirpath) / "dev-notes" / "feature"
-    names = wbc.iterations_from_paths(wbc.changed_paths(dirpath, base))
-    return sorted(n for n in names if (base_dir / n).is_dir())
+    names = wbc.iterations_from_paths(wbc.changed_paths(dirpath, base, ref))
+    if ref in (None, "", "HEAD"):
+        return sorted(n for n in names if (base_dir / n).is_dir())
+    return sorted(names)
 
 
-def iteration_binding(dirpath, base="master", profile="delivery"):
+def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
     """迭代 ↔ change 双向核对（norms/AGENTS-openspec.md §六，替代分支基数判定）。
 
     返回 dict：`{status, profile, carried, iterations, declared, orphans, undeclared,
@@ -188,14 +221,14 @@ def iteration_binding(dirpath, base="master", profile="delivery"):
       - 旧格式（迭代缺 `**change 清单**`）-> 记 notes 不阻断（`legacy` 列出）。
     `removal` 档同样跑本判定（移除交付也要清单），只是不做四关系与三件套。
     """
-    paths = wbc.changed_paths(dirpath, base)
+    paths = wbc.changed_paths(dirpath, base, ref)
     carried = sorted(wbc.carried_from_paths(paths))
-    iters = touched_iterations(dirpath, base)
+    iters = touched_iterations(dirpath, base, ref)
     declared = {}
     legacy = []
     batches = {}
     for name in iters:
-        batch, changes, has_changes = read_iter_declaration(Path(dirpath) / "dev-notes" / "feature" / name)
+        batch, changes, has_changes = read_iter_declaration_at(dirpath, name, ref)
         batches[name] = batch
         declared[name] = changes
         if not has_changes:
@@ -266,7 +299,7 @@ FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive")
 _UNSET = object()
 
 
-def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
+def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES, ref="HEAD"):
     """被测代码的树指纹：`git ls-tree -r HEAD` 剔除证据目录后取 sha256。
 
     绑代码树而非 commit：证据本身要入库，绑 commit 会因「提交证据产生新 commit
@@ -277,7 +310,7 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES):
     """
     try:
         proc = subprocess.run(
-            ["git", "-C", str(dirpath), "ls-tree", "-r", "--full-tree", "HEAD"],
+            ["git", "-C", str(dirpath), "ls-tree", "-r", "--full-tree", ref],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -1222,7 +1255,7 @@ def _engine_skeleton(doc_key):
     return layout.parse_skeleton(text)
 
 
-def docs_triad(dirpath, iteration, exempt=False):
+def docs_triad(dirpath, iteration, exempt=False, ref="HEAD"):
     """迭代三件套齐备检查（norms/AGENTS-docs.md §1.8，机械判据）。
 
     对迭代目录 `dev-notes/feature/<迭代>/` 逐一验证：
@@ -1252,20 +1285,13 @@ def docs_triad(dirpath, iteration, exempt=False):
               "cross_refs": "ok", "reasons": []}
     texts = {}
     for key, filename in TRIAD_FILES:
-        path = dirpath / "dev-notes" / "feature" / iteration / filename
-        if not path.is_file():
+        rel = f"dev-notes/feature/{iteration}/{filename}"
+        text = _read_at(dirpath, rel, ref)
+        if text is None:
             result[key] = "missing"
             result["reasons"].append(
-                f"三件套缺 {key}：dev-notes/feature/{iteration}/{filename} 不存在"
+                f"三件套缺 {key}：{rel} 不存在"
                 f"（补课落点 dev-notes/feature/<迭代名>/{filename}，判据见 AGENTS-docs.md §1.8）"
-            )
-            continue
-        try:
-            text = path.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError:
-            result[key] = "unreadable"
-            result["reasons"].append(
-                f"三件套 {key} 不可读：dev-notes/feature/{iteration}/{filename}（fail-closed）"
             )
             continue
         texts[key] = text
@@ -1300,7 +1326,7 @@ def docs_triad(dirpath, iteration, exempt=False):
 
 
 def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET,
-          review_base="master", profile="delivery"):
+          review_base="master", profile="delivery", ref="HEAD"):
     """门禁判定：迭代解析 -> 纯文档豁免判定 -> 计划表态 -> G3 测试完整性（计划是唯一通道）。
 
     `iteration` / `branch`：迭代目录由其解析（AGENTS-docs.md §1.8）——两者都不给时
@@ -1347,7 +1373,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     # 分支绑定基数（AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）：堆叠分支
     # fail-closed；纯文档豁免不覆盖本判定（豁免对象是三件套与测试义务，绑定属 git 结构面）。
-    binding = iteration_binding(dirpath, review_base, profile)
+    binding = iteration_binding(dirpath, review_base, profile, ref)
     reasons.extend(binding["reasons"])
     notes.extend(binding["notes"])
 
@@ -1359,7 +1385,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # iteration_binding（A1/A2）各自记账或阻断。
 
     if expected_fingerprint is _UNSET:
-        expected_fingerprint = code_fingerprint(dirpath)
+        expected_fingerprint = code_fingerprint(dirpath, ref=ref)
 
     # 纯文档豁免（声明制 + 机械复核，AGENTS-docs.md §1.8「纯文档迭代豁免」）：
     # 未声明 -> 从严（三件套与测试计划照旧）；声明「纯文档」-> 复核本轮 diff ⊆ 白名单；
@@ -1464,7 +1490,8 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         # 即门禁 fail（fail-closed，无过渡期）；语义对齐由 AI 门禁层判定留痕。
         triad_iters = binding.get("iterations") or ([iteration] if iteration else [])
         triad = docs_triad_multi(dirpath, triad_iters, profile, review_base,
-                                 exempt=_pure_doc_exempt_now(dirpath, iteration, review_base))
+                                 exempt=_pure_doc_exempt_now(dirpath, iteration, review_base),
+                                 ref=ref)
         reasons.extend(triad["reasons"])
 
     # 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
@@ -1535,7 +1562,7 @@ _TRIAD_SEVERITY = {
 }
 
 
-def docs_triad_multi(dirpath, iterations, profile="delivery", review_base="master", exempt=False):
+def docs_triad_multi(dirpath, iterations, profile="delivery", review_base="master", exempt=False, ref="HEAD"):
     """按被触碰的迭代逐个判三件套，取最严结果（多迭代共用同一判定口径）。"""
     if exempt or profile == "removal":
         return {"requirements": "exempt", "design": "exempt", "test-plan": "exempt",
@@ -1548,7 +1575,7 @@ def docs_triad_multi(dirpath, iterations, profile="delivery", review_base="maste
     merged = {"requirements": "ok", "design": "ok", "test-plan": "ok", "cross_refs": "ok"}
     reasons = []
     for it in iters:
-        triad = docs_triad(dirpath, it, exempt=False)
+        triad = docs_triad(dirpath, it, exempt=False, ref=ref)
         for key in ("requirements", "design", "test-plan", "cross_refs"):
             value = triad.get(key, "missing")
             if _TRIAD_SEVERITY.get(value, 9) > _TRIAD_SEVERITY.get(merged[key], 9):
@@ -1586,6 +1613,8 @@ def main():
                     help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
     ap.add_argument("--profile", default="delivery", choices=["delivery", "smoke", "removal"],
                     help="验收档：delivery（全量）/ smoke（证据强度放宽）/ removal（受控废弃：三件套与四关系豁免、只保移除清单）")
+    ap.add_argument("--ref", default="HEAD",
+                    help="门禁评估对象（ref/分支名；缺省 HEAD）。admit 在 master 上评估 feature 分支时传 feature/<迭代>")
     a = ap.parse_args()
 
     dirpath = Path(a.dir)
@@ -1596,7 +1625,7 @@ def main():
         print(json.dumps(completeness_verdict(change_dir), ensure_ascii=False, indent=2))
         return 0
     result = judge(a.dir, iteration=a.iteration, branch=a.branch, change_dir=change_dir,
-                   review_base=a.review_base, profile=a.profile)
+                   review_base=a.review_base, profile=a.profile, ref=a.ref)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-10
+goal: 收口链路七项缺口的记账与修复计划：门禁按 ref 评估（admit 不再空集）、按内容面路由审计 skill、本地测试载体正名、deploy
+  异步接线、skill 流程类/能力类类型表、远端分支台账与回收
+skip_specs: true

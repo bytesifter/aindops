@@ -110,15 +110,19 @@ def worktree_changes(dirpath, changes_rel=CHANGES_REL):
     }
 
 
-def changed_paths(dirpath, base="master"):
-    """分支相对 `base` 的三点 diff ∪ 工作树未提交/未跟踪的路径集（posix 相对路径）。
+def changed_paths(dirpath, base="master", ref="HEAD"):
+    """`diff(base...ref)` ∪ （仅 `ref == HEAD` 时）工作树未提交/未跟踪的路径集。
 
-    迭代发现与 change 携带判定共用同一路径集，避免两处口径漂移。
+    评估对象是 **ref** 而非"当前 worktree"：admit 在 master worktree 上评估
+    feature 分支时传 ref=feature/<迭代>，才能看到分支自身的改动（工作区改动只属于
+    当前检出，故 ref != HEAD 时不并入 status）。
     """
     paths = set()
-    code, out, _ = git(dirpath, "diff", "--name-only", f"{base}...HEAD")
+    code, out, _ = git(dirpath, "diff", "--name-only", f"{base}...{ref}")
     if code == 0:
         paths |= {line.strip().replace("\\", "/") for line in out.splitlines() if line.strip()}
+    if ref not in (None, "", "HEAD"):
+        return paths
     code, out, _ = git(dirpath, "status", "--porcelain", "--untracked-files=all")
     if code == 0:
         for line in out.splitlines():
@@ -152,6 +156,54 @@ def iterations_from_paths(paths, iter_prefix="dev-notes/feature/"):
         if name:
             out.add(name)
     return out
+
+
+def branch_ledger(dirpath, remote="origin", base="master"):
+    """只读分支台账：本地 / 远端 `feature/*` 逐条分类 + 尖端 SHA。
+
+    分类：
+      A 已并入 base（可删，本地 + 远端均属此类）
+      B 未合并但有现场（该分支树内含 `dev-notes/feature/<feat_dir>/` 迭代目录）
+      C 孤儿（未合并且无现场）-> 交 and-feature-discard 人挑
+    台账 [必须] 记录尖端 SHA：远端删除不可回滚，删除前以此留痕。
+    """
+    def refs(pattern):
+        code, out, _ = git(dirpath, "for-each-ref", "--format=%(refname:short) %(objectname)", pattern)
+        if code != 0:
+            return {}
+        rows = {}
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) >= 2:
+                rows[parts[0]] = parts[1]
+        return rows
+
+    local = refs("refs/heads/feature/")
+    remote_refs = refs(f"refs/remotes/{remote}/feature/")
+    entries = []
+    for name, sha in sorted(local.items()):
+        merged = git(dirpath, "merge-base", "--is-ancestor", sha, base)[0] == 0
+        feat = name.split("/", 1)[1] if "/" in name else name
+        has_scene = any(
+            (Path(dirpath) / "dev-notes" / "feature" / f"{d}-{feat}").is_dir()
+            for d in _dates(dirpath)
+        )
+        cls = "A" if merged else ("B" if has_scene else "C")
+        entries.append({"scope": "local", "branch": name, "sha": sha, "class": cls})
+    for name, sha in sorted(remote_refs.items()):
+        merged = git(dirpath, "merge-base", "--is-ancestor", sha, base)[0] == 0
+        entries.append({"scope": "remote", "branch": name, "sha": sha,
+                        "class": "A" if merged else "C"})
+    counts = {c: sum(1 for e in entries if e["class"] == c) for c in "ABC"}
+    return {"base": base, "entries": entries, "counts": counts}
+
+
+def _dates(dirpath):
+    """迭代目录日期前缀集合（`<YYYY.MM.DD>-`），用于「有现场」判定。"""
+    root = Path(dirpath) / "dev-notes" / "feature"
+    if not root.is_dir():
+        return set()
+    return {p.name.split("-", 1)[0] for p in root.iterdir() if p.is_dir()}
 
 
 def _names_from_paths(lines):
