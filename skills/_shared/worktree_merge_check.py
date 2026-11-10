@@ -1063,6 +1063,74 @@ def branch_binding(dirpath, base="master"):
     return {"status": "ok", "count": len(ordered), "changes": ordered, "reasons": []}
 
 
+def _machine_pointer(dirpath):
+    """读装配面机器指针（design D4）：工作树相对 `.opencode/machines/active` 单行去空白。
+
+    指引字段 fail-open：缺失 / 畸形（空 / 多行）-> (None, note)——note 并入 `notes`
+    （非阻断提示），不参与判定、不新增任何阻断。机器指针唯一声明处即该文件
+    （config 装配面声明）；目标项目未装配时重验执行者回落人工确认。
+    """
+    path = Path(dirpath) / ".opencode" / "machines" / "active"
+    try:
+        raw = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None, "机器指针未声明（.opencode/machines/active 缺失）——reverify 指引降级为 null"
+    value = raw.strip()
+    if not value:
+        return None, "机器指针畸形（.opencode/machines/active 为空）——reverify 指引降级为 null"
+    if "\n" in value:
+        return None, "机器指针畸形（.opencode/machines/active 非单行）——reverify 指引降级为 null"
+    return value, None
+
+
+def _master_ahead_commits(dirpath):
+    """主干落后数（design D5）：`git rev-list --count HEAD..master`，经 `_git_ok`。
+
+    informational——取不到（无 master ref / git 失败 / 输出非数字）为 None。
+    用 HEAD 而非分支名：HEAD 即 `--dir` worktree 当前分支的提交尖（与 branch_binding
+    的 base 同源，本地 ref 避免网络耦合），分支名不可得 / 显式传入的假名不存在的
+    场景仍能透出 behind 数——D5 意图正是消灭「主干落后」的手工转录漂移。
+    """
+    out = _git_ok(dirpath, ["rev-list", "--count", "HEAD..master"])
+    if out is None:
+        return None
+    try:
+        return int(out.strip())
+    except ValueError:
+        return None
+
+
+def _expected_units_for(layer, units):
+    """单层义务单位推导（design D3：reverify 投影与 G3 判定循环共用，杜绝两处推导矛盾）。
+
+    e2e 恒项目一份（不依赖义务清单）-> None；声明面未声明 -> 退化单位；否则过滤负该层
+    义务的单位（可能为空清单——计划激活但声明面无单位负义务，由判定循环报矛盾）。
+    """
+    if layer == "e2e":
+        return None
+    if units is None:
+        return [DEGRADED_UNIT]
+    return [u["name"] for u in units if layer in u["layers"]]
+
+
+def _reverify_block(dirpath, branch, expected_fingerprint, needed_layers, notes):
+    """组装 reverify 指引块（design D1/D2/D4/D5）：判定时刻的重验事实快照。
+
+    只放「重跑所需事实」，不复制 reasons / per_layer（D6：拦点诊断唯一权威仍是
+    reasons，避免双源）；机器指针降级 note 并入 notes（非阻断）。调用方 [必须] 仅在
+    allowed=false 时挂入结果体（D2：pass 场景的重验指引是噪音且暗示误导）。
+    """
+    machine, mp_note = _machine_pointer(dirpath)
+    if mp_note:
+        notes.append(mp_note)
+    return {
+        "expected_fingerprint": expected_fingerprint,
+        "needed_layers": needed_layers,
+        "machine_pointer": machine,
+        "master_ahead_commits": _master_ahead_commits(dirpath),
+    }
+
+
 def _engine_skeleton(doc_key):
     """读**执行引擎旁**的模板骨架（不读被判 worktree 内模板，AGENTS-docs.md §1.8）。
 
@@ -1205,6 +1273,13 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     if iteration is None:
         # fail-closed：解析失败即直接阻断，不用空计划推演下游层（噪声会掩盖根因）
+        # reverify 投影（D2/D3）：阻断即填充——无表态信息（迭代未解析，计划读不到）
+        # -> 全层视同 needed（fail-closed 同向），义务单位按声明面推导（早退路径无
+        # 判定循环，独立推导不与判定矛盾）
+        units_early, _ = test_units_of(dirpath)
+        needed_early = {layer: _expected_units_for(layer, units_early) for layer in LAYERS}
+        reverify = _reverify_block(dirpath, branch, code_fingerprint(dirpath),
+                                   needed_early, notes)
         return {
             "allowed": False,
             "reasons": reasons,
@@ -1221,6 +1296,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             "iteration_status": iteration_status,
             "iteration_reason": iteration_reason,
             "pure_doc": pure_doc,
+            "reverify": reverify,
         }
 
     if expected_fingerprint is _UNSET:
@@ -1272,6 +1348,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         # （一等结局，非 missing）；静态检查照旧（声明驱动，独立于表态，§4.4）。
         per_layer = {layer: "not_applicable" for layer in LAYERS}
         evidence_source = {}
+        needed_layers = {}  # 全层无测试义务（D3：纯文档豁免 -> needed_layers 全空）
         plan_text = ""
         triad = docs_triad(dirpath, iteration, exempt=True)
     else:
@@ -1286,6 +1363,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
         per_layer = {}
         evidence_source = {}
+        needed_layers = {}  # 激活层 -> 义务单位（D3：复用判定循环现算 expected，不重算）
         for layer in LAYERS:
             if st_err:
                 per_layer[layer] = "fail"
@@ -1293,29 +1371,32 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             if stances.get(layer, "needed") != "needed":
                 per_layer[layer] = "skipped"
                 continue
+            expected = _expected_units_for(layer, units)
             if tu_err and layer != "e2e":
                 per_layer[layer] = "fail"
+                needed_layers[layer] = []  # 激活但义务清单不可得（声明面畸形，修复见 reasons）
                 reasons.append(f"{layer}：{tu_err}——fail-closed，份数对账无法进行")
                 tu_err_reported = True
                 continue
-            if layer == "e2e":
-                expected = None  # 恒项目一份，不依赖义务清单
-            elif units is None:
-                expected = [DEGRADED_UNIT]
-            else:
-                expected = [u["name"] for u in units if layer in u["layers"]]
-                if not expected:
-                    per_layer[layer] = "fail"
-                    reasons.append(
-                        f"{layer}：计划激活该层，但 test_units 无单位负该层义务（声明面与计划矛盾）"
-                    )
-                    continue
+            if layer != "e2e" and not expected:
+                needed_layers[layer] = expected  # 空清单：激活但声明面无单位负义务（如实投影）
+                per_layer[layer] = "fail"
+                reasons.append(
+                    f"{layer}：计划激活该层，但 test_units 无单位负该层义务（声明面与计划矛盾）"
+                )
+                continue
+            needed_layers[layer] = expected
             status, layer_reasons, layer_sources = layer_status(
                 dirpath, layer, expected_fingerprint, expected, unit_carriers, iteration
             )
             per_layer[layer] = status
             reasons.extend(layer_reasons)
             evidence_source.update(layer_sources)
+
+        if st_err:
+            # 表态段畸形（fail-closed 全层阻断）：指引面按全层视同 needed 投影（D3，
+            # 与 fail-closed 同向），义务单位按声明面推导
+            needed_layers = {layer: _expected_units_for(layer, units) for layer in LAYERS}
 
         if plan_missing:
             reasons.append("测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）")
@@ -1358,8 +1439,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             "e2e 不依赖义务清单；[建议] 修正 test_units 声明面"
         )
 
+    allowed = len(reasons) == 0
     return {
-        "allowed": len(reasons) == 0,
+        "allowed": allowed,
         "reasons": reasons,
         "notes": notes,
         "per_layer": per_layer,
@@ -1373,6 +1455,10 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "iteration_status": iteration_status,
         "iteration_reason": iteration_reason,
         "pure_doc": pure_doc,
+        # reverify 指引块（D2）：仅 allowed=false 填充，放行为 null——重验事实基座，
+        # 不参与判定、不是豁免通道（契约段见模块 docstring「输出」）
+        "reverify": None if allowed else _reverify_block(
+            dirpath, branch, expected_fingerprint, needed_layers, notes),
     }
 
 
