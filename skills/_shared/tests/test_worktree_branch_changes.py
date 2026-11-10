@@ -179,7 +179,10 @@ def test_branch_ledger_classifies_merged_and_orphan(tmp_path):
     def git(*args):
         return subprocess.run(["git", "-C", str(tmp_path), *args], check=True,
                               capture_output=True, text=True)
-    git("init", "-q"); git("commit", "-q", "--allow-empty", "-m", "base")
+    git("init", "-q")
+    git("config", "user.email", "ledger@example.invalid")
+    git("config", "user.name", "ledger-test")
+    git("commit", "-q", "--allow-empty", "-m", "base")
     git("checkout", "-q", "-b", "feature/merged-1")
     git("commit", "-q", "--allow-empty", "-m", "m1")
     git("checkout", "-q", "master")
