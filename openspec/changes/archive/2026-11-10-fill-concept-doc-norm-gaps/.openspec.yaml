@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-08
+goal: 规范补齐缺口后，下游本地 spec 具备整体删除条件，消除第二事实源
+skip_specs: true
