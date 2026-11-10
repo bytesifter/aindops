@@ -67,10 +67,14 @@ AI 门禁层复核（叠加于机械判定之上）：三份 `summary.json` 均�
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 原因位 |
-| unit | 未执行(待 T2) | 原因位 |
-| integration（系统内） | 未执行(待 T2) | 原因位 |
-| e2e | 未执行(待 T2) | 原因位 |
+| 部署（`--branch`=master） | 已执行 | base clone `~/.andops/repos/andops.git` → `fetch origin` → master worktree ff 到 `801471d`；就绪读面 `check --json` = `{"overall":"pass"}`；`up --env test --branch master` 幂等确保 ns `andops-master`（零工作负载）；`warm` 不适用（入口未暴露该动词） |
+| unit | 已执行 | andops `status=pass` 338 用例全通过（failed 0 / errors 0）；cli `status=pass` 98 通过 + 2 跳过 + 0 失败；carrier=`shared-runner` |
+| integration（系统内） | 已执行 | systest/andops `status=pass`，28 用例全通过（failed 0 / errors 0）；carrier=`shared-runner` |
+| e2e | 已执行 | `status=pass`；部署域全动词演练自闭环（build → up → check → smoke → recycle×2 → entry-contract） |
+
+- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
+
+T2 追加（证据与回收结果）：三层证据同一 `code_fingerprint` = `4246407e…`（待验证 master 代码树），落 `dev-notes/governance/20261110-173513/evidence/`（`unit/andops`、`unit/cli`、`systest/andops`、`e2e/`），目标机原始留档经 `evidence/runs/<时间戳>-4246407/` 回传入库（[禁止] 只留目标机）；层序 `unit < build < up < systest < e2e` 全满足，无失败停止点。分支派生对象回收结果补齐：ns + 镜像 tag 经入口 `recycle --env test --branch feature/add-g3-reverify-guidance` → `已回收=1 已不存在=0 仍被引用=0 删除失败=0`，ns `andops-feature-add-g3-reverify-guidance` 删除并复核消失（零工作负载项目无应用镜像 tag）。
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
 
