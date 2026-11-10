@@ -576,6 +576,31 @@ job_script_for() { # $1=层 $2=app → 容器脚本
     else printf '%s' "${UNIT_PY_SCRIPT}"; fi
 }
 
+# 本地载体（carrier: local，AGENTS-deploy.md §10.1 / AGENTS-test.md §3.2）：把容器脚本的
+# `/work` 映射到入口所在机器的仓库检出、`/out` 映射到临时域，在**入口所在机器**本机执行同一份
+# 脚本（不启容器）——证据形态与容器路径保持同构（rc.txt + junit.xml）。注意：local 指
+# 「目标机本机」，不是「开发机」；[禁止] 用它跑环境相关层（systest/e2e）。
+local_run() { # $1=层 $2=app → 设 JOB_OUT（含 rc.txt / junit.xml）
+    local layer="$1" app="$2" out script
+    out="$(mktemp -d)"
+    JOB_OUT="${out}"
+    script="$(job_script_for "${layer}" "${app}" \
+        | sed -e "s#/out#${out}#g" -e "s#/work#${REPO_ROOT}#g")"
+    echo "[deploy] test carrier=local：${layer}/${app}（本地执行，cwd=${REPO_ROOT}）" >&2
+    bash -c "${script}" >"${out}/stdout.log" 2>&1 </dev/null || true
+    [ -f "${out}/rc.txt" ] || echo "runner rc=1" >"${out}/rc.txt"
+}
+
+local_static_run() { # $1=name $2=unit $3=cmd → 本地执行静态检查（checks/<name>.rc/.log）
+    local name="$1" cmd="$3" out rc
+    out="$(mktemp -d)"
+    JOB_OUT="${out}"
+    mkdir -p "${out}/checks"
+    ( cd "${REPO_ROOT}" && bash -c "${cmd}" ) >"${out}/checks/${name}.log" 2>&1 </dev/null
+    rc=$?
+    echo "check rc=${rc}" >"${out}/checks/${name}.rc"
+}
+
 # 等待预算（秒）：默认对齐 Job 自身 activeDeadlineSeconds=3600；ANDOPS_ 前缀变量为测试缝、
 # 仅测试注入（契约测试 (7-c) 以短预算验证超时兜底出口），不入 deploy/README.md 契约面。
 JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
@@ -835,7 +860,8 @@ verb_test() {
                     [ -n "${spec_app}" ] || continue
                     case "${spec_carrier}" in
                         shared-runner|"") ;;
-                        *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                        local) die "test --async：carrier=local 不支持异步提交（本地即时执行，请用同步 test --layer ${layer}）" ;;
+                        *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
                     esac
                     handle="andops-${layer}-${spec_app}-${fp8}"
                     job_submit "${handle}" "${layer}" "$(compose_machine_env)" \
@@ -852,11 +878,16 @@ verb_test() {
                 [ -n "${spec_app}" ] || continue
                 case "${spec_carrier}" in
                     shared-runner|"") ;;
-                    *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                    local) ;;
+                    *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
                 esac
-                JOB_OUT=""
-                job_run "andops-${layer}-${spec_app}-$(date +%s)" "${layer}" "$(compose_machine_env)" \
-                    "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" </dev/null || rc=1
+                if [ "${spec_carrier}" = "local" ]; then
+                    local_run "${layer}" "${spec_app}"
+                else
+                    JOB_OUT=""
+                    job_run "andops-${layer}-${spec_app}-$(date +%s)" "${layer}" "$(compose_machine_env)" \
+                        "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" </dev/null || rc=1
+                fi
                 out="${JOB_OUT}/junit.xml"
                 rundir="${run_root}/${layer}/${spec_app}"
                 rrc=""; tjs=0; bad=0; errs=0; skip=0; suites_total=""; suites_bad=0; counts_json=""
@@ -951,13 +982,18 @@ SREOF
                 fi
                 case "${c_carrier}" in
                     shared-runner|"") ;;
-                    *) die "test static：carrier=${c_carrier} 的装配未实现（${c_name}；当前入口仅实现 shared-runner，见 norms/AGENTS-deploy.md §10.1）" ;;
+                    local) ;;
+                    *) die "test static：carrier=${c_carrier} 的装配未实现（${c_name}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
                 esac
-                JOB_OUT=""
-                job_run "andops-static-${c_name}-$(date +%s)" static \
-                    "$(compose_machine_env)
+                if [ "${c_carrier}" = "local" ]; then
+                    local_static_run "${c_name}" "${c_unit}" "${c_cmd}"
+                else
+                    JOB_OUT=""
+                    job_run "andops-static-${c_name}-$(date +%s)" static \
+                        "$(compose_machine_env)
 $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
-                    "$(job_image_for unit "${c_unit}")" "${STATIC_CHECK_SCRIPT}" </dev/null || rc=1
+                        "$(job_image_for unit "${c_unit}")" "${STATIC_CHECK_SCRIPT}" </dev/null || rc=1
+                fi
                 evidence_emit_check "${c_name}" "${c_unit}" "${c_cmd}" "${JOB_OUT}" "${check_root}/checks/${c_name}"
                 rc_seen="$(sed -n 's/^check rc=//p' "${JOB_OUT}/checks/${c_name}.rc" 2>/dev/null | head -1)"
                 if [ -z "${rc_seen}" ]; then rc=1; fi
