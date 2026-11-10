@@ -126,7 +126,7 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 | 专属 worktree 存在，会话不在 | [必须] 迁入该 worktree；[禁止] 新建 |
 | 专属 worktree 不存在 | propose：[必须] 新建 + 迁入；apply / update：[禁止] 新建，拒绝并提示该 change 无存活 worktree（未创建或已被治理回收），先确认产物落点，再由 propose 重建环境 |
 
-- **幂等键与绑定判定**：change 名 ↔ worktree 名 ↔ `feature/<change>` 分支名；worktree 由 change 名派生（opencode `worktree_create` 的 name 传 change 名），可复用、不增殖。专属判定：worktree 目录名 == change 名为主，worktree 挂 `feature/<change>` 分支为辅（兜底新建后 detached HEAD 瞬间分支尚不存在的情况）
+- **幂等键与绑定判定**：change 名 ↔ worktree 名 ↔ `feature/<change>` 分支名；worktree 由 change 名派生（opencode `worktree_create` 的 name 传 change 名），可复用、不增殖。专属判定：worktree 目录名 == change 名为主，worktree 挂 `feature/<change>` 分支为辅（兜底新建后 detached HEAD 瞬间分支尚不存在的情况）。绑定基数由合并门禁机械断言（`skills/_shared/worktree_merge_check.py` 的 `branch_binding` 判定块，fail-closed 无豁免；判据指针 `skills/and-feature-admit/references/integration-standards.md` §三）：堆叠分支（关联 change 基数 > 1）属绑定违规，[必须] 拆分后再走准出 / 准入
 - **分支兜底**：迁入后 [必须] 确认脱离 detached HEAD（`git branch --show-current` 非空，否则执行 `git switch -c feature/<change>` 再动工）
 - **产物落盘**：propose 产物 [推荐] 落地即提交（worktree 之间只共享已提交历史，不提交则跨会话不可见）
 - **降级**：非 opencode 宿主或迁移动作无法完成时，[必须] 明示检查结果并改为人工确认落点；[禁止] 静默跳过检查继续执行

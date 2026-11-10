@@ -34,6 +34,9 @@
     三方案文档变更仍改变指纹（留在树内）
   - docs_triad（AGENTS-docs.md §1.8 机械判据）：全齐放行 / 缺一 missing 阻断（含补课路径）/
     空壳 hollow 阻断 / 互引断 broken 阻断 / 全缺三项 missing 阻断
+  - branch_binding（AGENTS-openspec.md §六绑定判定机械面）：1:1 / 基数 0 放行 /
+    堆叠 fail-closed（reasons 含逐字 change 清单）/ 纯文档豁免不覆盖绑定 /
+    merge master 后三点 diff 无 master 侧污染（关联集恒等自身）
   - 静态检查（AGENTS-test.md §4.4）：声明 + 证据 rc=0 -> per_check=pass；
     声明后证据缺失 -> not_executed 阻断；rc≠0 -> fail 阻断；指纹不符 -> stale 阻断；
     声明键缺失 -> 只进 notes 不阻断；`[]` = 显式无检查；
@@ -104,7 +107,7 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
     """写一份层证据。
 
     `feature=None` -> 迭代内路径 `dev-notes/feature/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
-    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（非迭代执行单元）。
+    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（回落收容批次）。
     `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
     carrier 模拟存量：缺省不写字段。
     """
@@ -1355,14 +1358,14 @@ def test_evidence_hit_in_iteration_dir(tmp_path):
     assert r["evidence_source"] == {"unit/svc-a": ITER}
 
 
-def test_evidence_hit_in_root_master_dir(tmp_path):
-    """非迭代执行单元（master）证据落根 test-reports，仍在并集内被采信。"""
+def test_evidence_hit_in_root_fallback_dir(tmp_path):
+    """回落收容批次证据落根 test-reports，仍在并集内被采信（模型 B 按指纹寻址）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
-    _evidence(tmp_path, "unit", app="svc-a", feature="master")  # 根布局
+    _evidence(tmp_path, "unit", app="svc-a", feature="contract-sandbox")  # 根布局（收容批次）
     r = _judge(tmp_path)
     assert r["allowed"] is True
-    assert r["evidence_source"] == {"unit/svc-a": "master"}
+    assert r["evidence_source"] == {"unit/svc-a": "contract-sandbox"}
 
 
 def test_feature_label_both_directions():
@@ -1370,9 +1373,9 @@ def test_feature_label_both_directions():
     it = worktree_merge_check._feature_label(
         Path("dev-notes/feature/2026.11.08-feature-x/test-reports/latest/unit/svc-a/summary.json"))
     root = worktree_merge_check._feature_label(
-        Path("dev-notes/test-reports/master/latest/unit/svc-a/summary.json"))
+        Path("dev-notes/test-reports/contract-sandbox/latest/unit/svc-a/summary.json"))
     assert it == "2026.11.08-feature-x"
-    assert root == "master"
+    assert root == "contract-sandbox"
 
 
 # ---------------- 纯文档迭代豁免（AGENTS-docs.md §1.8「纯文档迭代豁免」） ----------------
@@ -1497,3 +1500,86 @@ def test_pure_doc_review_unverifiable_blocks(tmp_path):
     assert r["allowed"] is False
     assert r["pure_doc"]["review"] == "failed"
     assert any("无法复核纯文档声明" in x for x in r["reasons"])
+
+
+# ---------------- 分支绑定基数（norms/AGENTS-openspec.md §六「幂等键与绑定判定」机械面） ----------------
+
+_YAML = "schema: spec-driven\ncreated: 2026-11-08\n"
+
+
+def _feature_change_commit(git, tmp_path, name="feature-x"):
+    """切 feature/<name> 分支，提交该 change 目录与三件套（齐备形态，使判定聚焦绑定块）。"""
+    _write(tmp_path, f"openspec/changes/{name}/.openspec.yaml", _YAML)
+    git("checkout", "-q", "-b", f"feature/{name}")
+    _triad(tmp_path)
+    git("add", "-A")
+    git("commit", "-q", "-m", f"change {name}")
+
+
+def test_branch_binding_one_to_one_passes(tmp_path):
+    """1:1：feature/<change> 携带一个已提交 change -> 基数 1 ok，门禁照常放行。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    assert r["allowed"] is True
+    assert r["branch_binding"] == {"status": "ok", "count": 1, "changes": ["feature-x"]}
+    assert not any("分支绑定违规" in x for x in r["reasons"])
+
+
+def test_branch_binding_stacked_blocks_fail_closed(tmp_path):
+    """堆叠分支携带 2 个 change -> violated fail-closed，reasons 含逐字 change 清单。
+
+    三件套与计划全 ok（阻断唯一来源是绑定违规），证明 fail-closed 由绑定块独立触发。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    # 第二个 change 未提交（工作树口径命中；untracked 需实有 .openspec.yaml 才计入）
+    _write(tmp_path, "openspec/changes/other-change/.openspec.yaml", _YAML)
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    assert r["docs_triad"] == {"requirements": "ok", "design": "ok",
+                               "test-plan": "ok", "cross_refs": "ok"}
+    assert r["allowed"] is False
+    assert r["branch_binding"]["status"] == "violated"
+    assert r["branch_binding"]["count"] == 2
+    assert r["branch_binding"]["changes"] == ["feature-x", "other-change"]
+    assert r["reasons"] == [
+        "分支绑定违规（携带 2 个 change：feature-x, other-change）——fail-closed，拆分后重评"
+    ]
+
+
+def test_branch_binding_zero_and_pure_doc_form_ok(tmp_path):
+    """基数 0（非 git 目录）与纯文档迭代形态（命名命中、无 change 目录）均不触发违规。
+
+    非 git 目录：口径各来源 git 失败返回空集 -> 安全退化基数 0（judge 级既有用例
+    全跑在非 git tmp_path 上，本退化保证全量回归不受绑定块影响）。纯文档形态：
+    分支命名命中计数 1，仍 ok——豁免不覆盖绑定，绑定照常判定并留痕。
+    """
+    b = worktree_merge_check.branch_binding(tmp_path)
+    assert b == {"status": "ok", "count": 0, "changes": [], "reasons": []}
+    git = _git_repo(tmp_path)
+    _pure_doc_commit(git, tmp_path)
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["allowed"] is True
+    assert r["branch_binding"] == {"status": "ok", "count": 1, "changes": ["pure-doc"]}
+
+
+def test_branch_binding_merge_master_no_master_side_pollution(tmp_path):
+    """D4 回归：分支合入 master（同步主干）后，master 侧新 change 不进三点 diff。
+
+    merge-base 前移到 master 尖端，master 侧提交的 change 目录不再出现在
+    `master...HEAD` 命中集内 -> 关联集恒等分支自身（基数判定正确性的前提）。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    git("checkout", "-q", "master")
+    _write(tmp_path, "openspec/changes/master-side/.openspec.yaml", _YAML)
+    git("add", "-A")
+    git("commit", "-q", "-m", "master-side change")
+    git("checkout", "-q", "feature/feature-x")
+    git("merge", "-q", "--no-edit", "master")
+    assert worktree_merge_check.branch_binding(tmp_path) == {
+        "status": "ok", "count": 1, "changes": ["feature-x"], "reasons": [],
+    }
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    assert r["allowed"] is True
+    assert r["branch_binding"]["changes"] == ["feature-x"]

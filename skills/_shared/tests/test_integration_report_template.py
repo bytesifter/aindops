@@ -39,3 +39,18 @@ def test_t2_append_only():
 def test_skeleton_commit_row():
     """收口提交表必须允许报告骨架单独一次提交。"""
     assert "报告骨架提交" in template_text()
+
+
+def test_audience_declaration():
+    """fence 外说明区必须声明三面落点（AGENTS-writing.md §11.1）。"""
+    text = template_text()
+    assert "**受众面**" in text, "fence 外缺受众面声明行"
+    assert "机器读面 = 无" in text, "声明未覆盖机器读面"
+    assert "- 受众面：" in text, "骨架头部缺受众面行"
+
+
+def test_audience_example_sentence():
+    """人读区必须附示范句（密度基准），填写规则须禁照抄。"""
+    text = template_text()
+    assert "<示例：「" in text, "要点区缺示范句"
+    assert "照抄示例内容" in text, "填写规则缺示例禁抄纪律"

@@ -60,6 +60,11 @@
     （fail-closed，无过渡期；reasons 直连补课路径）；纯文档豁免成立 -> 整体判
     `exempt`。语义对齐（R 项 → 技术决策 → needed 层链覆盖）不在此判，由门禁
     AI 判定并留痕。
+  - 分支绑定基数（`branch_binding`，AGENTS-openspec.md §六「幂等键与绑定判定」
+    的机械面）：按 `worktree_branch_changes.py` 既有口径（命名 ∪ 三点 diff ∪
+    工作树未提交 / 未跟踪）计算当前 worktree 关联 change 集，基数 > 1 ->
+    违规（堆叠分支）fail-closed；基数 0 / 1 -> ok。纯文档豁免**不**覆盖本判定
+    （豁免对象是三件套与测试义务，绑定属 git 结构面）。
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
 语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
@@ -77,7 +82,7 @@
 
 输出: JSON（stdout）——
     { allowed, reasons[], notes[], per_layer, per_check, task_completeness, docs_triad,
-      evidence_source, plan_source, pure_doc }
+      branch_binding, evidence_source, plan_source, pure_doc }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
     notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks），
     不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
@@ -98,6 +103,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dev_notes_layout as layout  # noqa: E402  （共享模块：模板解析 + 迭代目录命名）
+import worktree_branch_changes as wbc  # noqa: E402  （共享模块：worktree 携带 change 口径单一权威）
 
 
 LAYERS = ("unit", "systest", "e2e")
@@ -141,9 +147,9 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树。
 # 按**路径段**匹配：`test-reports` / `governance` 作为任一路径段出现即排除
 # （迭代内与根 test-reports 同规则，AGENTS-test.md §3.2）。
-# `archive` 覆盖 `dev-notes/archive/` 史前存档整体排除（AGENTS-docs.md §1.8：
-# 时间点快照，不是被测代码；互引路径不回改）；同名段 `openspec/changes/archive/`
-# （归档 change）同性质，一并退出指纹树。
+# `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
+# 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
+# 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
 FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive")
 
 _UNSET = object()
@@ -680,8 +686,9 @@ def _evidence_roots(dirpath, iteration=None):
 
     prefix 为空 = 迭代内布局（`dev-notes/feature/<迭代>/test-reports/latest/...`，
     证据直接挂在迭代目录的 `test-reports/` 下）；prefix 为 `*` = 根布局
-    （`test-reports/<执行单元>/latest/...`，非迭代执行单元如 `master`、入口契约
-    测试分支）。AGENTS-test.md §3.2。
+    （`test-reports/<收容批次>/latest/...`，回落收容——契约沙箱 / 违规直跑 /
+    散装手动验证等非迭代执行单元；master 集成验证证据随 admit 档案袋落
+    `dev-notes/governance/<ts>/evidence/`，不进门禁扫描面）。AGENTS-test.md §3.2。
     """
     dirpath = Path(dirpath)
     roots = []
@@ -735,7 +742,7 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
             reasons.append(
                 f"checks/{name}：已声明静态检查但无证据（视同未执行）——[必须] 在绑定的载体上"
                 f"执行并落 dev-notes/feature/<迭代>/test-reports/latest/checks/{name}.json"
-                f"（或根 dev-notes/test-reports/<执行单元>/latest/checks/{name}.json）"
+                f"（或根 dev-notes/test-reports/<收容批次>/latest/checks/{name}.json）"
             )
             continue
         hit = None
@@ -774,8 +781,8 @@ def _feature_label(path: Path):
     """证据文件的组织标签（`evidence_source` 的可追溯性；不参与判定）。
 
     双方向：`test-reports` 后一段是 `latest` -> 取前一段（迭代目录名
-    `dev-notes/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；否则取后一段
-    （根布局 `dev-notes/test-reports/<执行单元>/latest/...`）。
+    `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；否则取后一段
+    （根布局 `dev-notes/test-reports/<收容批次>/latest/...`）。
     """
     parts = Path(path).parts
     for i in range(len(parts) - 1, -1, -1):
@@ -1022,6 +1029,40 @@ def completeness_verdict(change_dir):
     return {**tc, "verdict": "complete", "reason": "全部任务完成"}
 
 
+def branch_binding(dirpath, base="master"):
+    """分支绑定基数判定（norms/AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）。
+
+    按 `worktree_branch_changes.py` 既有口径（命名 ∪ 三点 diff ∪ 工作树未提交 /
+    未跟踪）计算当前 worktree 关联 change 集，**基数 > 1 即违规（堆叠分支）**——
+    「一次迭代 worktree = 分支 = feature 一个 change」的 1:1 假设在此机械断言。
+
+    - 口径单一权威在 `worktree_branch_changes.py`，本函数只取其名字集并集，
+      不跑其三态结论（完整性判定另由 `completeness_verdict` 承担）；
+    - 非 git 目录安全退化为基数 0（各来源 git 失败返回空集）；
+    - 纯文档豁免**不**覆盖本判定（豁免对象是三件套与测试义务，绑定属 git
+      结构面，两者不同层）。
+
+    返回 dict：`{status, count, changes, reasons}`——status ∈ ok | violated；
+    reasons 仅违规时非空，交 judge() 并入顶层 reasons。
+    """
+    named = wbc.named_change(wbc.branch_name(dirpath))
+    changes = set(wbc.diff_changes(dirpath, base)) | set(wbc.worktree_changes(dirpath))
+    if named:
+        changes.add(named)
+    ordered = sorted(changes)
+    if len(ordered) > 1:
+        return {
+            "status": "violated",
+            "count": len(ordered),
+            "changes": ordered,
+            "reasons": [
+                f"分支绑定违规（携带 {len(ordered)} 个 change：{', '.join(ordered)}）"
+                "——fail-closed，拆分后重评"
+            ],
+        }
+    return {"status": "ok", "count": len(ordered), "changes": ordered, "reasons": []}
+
+
 def _engine_skeleton(doc_key):
     """读**执行引擎旁**的模板骨架（不读被判 worktree 内模板，AGENTS-docs.md §1.8）。
 
@@ -1154,6 +1195,11 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # （apply 没做完=停 / archive 阶段=放行；见 change compound-verdict-gates）
     task_comp = task_completeness(change_dir) if change_dir is not None else None
 
+    # 分支绑定基数（AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）：堆叠分支
+    # fail-closed；纯文档豁免不覆盖本判定（豁免对象是三件套与测试义务，绑定属 git 结构面）。
+    binding = branch_binding(dirpath, review_base)
+    reasons.extend(binding["reasons"])
+
     # 纯文档豁免留痕（模块头输出契约）：解析失败路径未读到迭代 -> 未声明
     pure_doc = {"declared": None, "review": "not_declared", "violations": []}
 
@@ -1168,6 +1214,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             "task_completeness": task_comp,
             "docs_triad": {"requirements": "missing", "design": "missing",
                            "test-plan": "missing", "cross_refs": "missing"},
+            "branch_binding": {k: v for k, v in binding.items() if k != "reasons"},
             "evidence_source": {},
             "plan_source": None,
             "iteration": None,
@@ -1319,6 +1366,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "per_check": per_check,
         "task_completeness": task_comp,
         "docs_triad": {k: v for k, v in triad.items() if k != "reasons"},
+        "branch_binding": {k: v for k, v in binding.items() if k != "reasons"},
         "evidence_source": evidence_source,
         "plan_source": iteration if plan_text else None,
         "iteration": iteration,

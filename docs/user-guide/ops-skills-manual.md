@@ -9,10 +9,10 @@
 |-------|----------|----------|------|
 | `and-env-ready` | **当前项目**（源仓库 / 下游，可分发） | 当前项目的**五个面**（配置 / skill / 机器 / 项目实现 / 制品） | 就绪度报告（读面）；配置声明的智能修复；整备（经入口预热 + 生成声明） |
 | `and-feature-qualify` | **非 master** worktree（`feature/<change>` 或游离态） | 当前 worktree | `dev-notes/feature/<迭代>/test-reports/`；已推 feature 分支 |
-| `and-feature-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>/report.md`；`dev-notes/test-reports/<master>/` |
+| `and-feature-admit` | master worktree（唯一合并 / 归档 / 收口主干结构） | feature 分支 / master / change / **分支派生对象（目标机工作树 + ns + 镜像）** / 本地工作树 + 分支 | `dev-notes/governance/<ts>/report.md`；master 集成验证证据落同目录 `evidence/` |
 | `and-env-tidy` | master worktree | 全部**本地**工作树 / 分支 / 会话（含游离态）+ 目标机分支派生对象（审计） | `dev-notes/governance/<ts>/report.md` |
 | `and-feature-discard` | master worktree（硬顺序于 `and-env-tidy` 之后） | 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 分支派生） | `dev-notes/governance/<ts>/report.md` |
-| `and-machine-manage` | **仅 andops**（`.opencode/skills/and-machine-manage/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果；首验证据落 `dev-notes/test-reports/` |
+| `and-machine-manage` | **仅 andops**（`.opencode/skills/and-machine-manage/`，不分发） | 机器域：`.opencode/machines/` 声明机器的**供给 / 修复 / 观测（只读）/ 执行**（显式、用户输入驱动）；供给含**人面向面**（本地 registry UI，声明 `REGISTRY_UI`） | 机器可读结果（观测采关系图证据，随结果输出） |
 | `and-localenv-govern` | **本地执行主机**（agent 独跑；仅本仓，不分发） | 本机 agent 开发环境声明边界内的垃圾对象（`clean`）与可搬移对象（`migrate`，需显式） | `dev-notes/host/<hostname>/`（result.json + 报告 + 账本 + 建议箱） |
 | `and-version-release` | —（**占位 · 未实现**） | — | 被调用即停下报告，不做任何事 |
 
@@ -33,7 +33,7 @@
    |  证据: dev-notes/feature/<迭代>/test-reports/  +  已推分支
    v
 [and-feature-admit]  门禁(消费报告) -> merge --no-ff -> 回收(目标机 worktree 归 skill + recycle(ns+镜像)) + 删本地工作树/分支 + 核查 -> 归档 -> 收口提交/发布 -> master 集成验证(检出 master + 部署)
-   |  证据: dev-notes/governance/<ts>/report.md + dev-notes/test-reports/<master>/
+   |  证据: dev-notes/governance/<ts>/report.md + 同目录 evidence/（master 集成验证）
    v
 [and-env-tidy]  盘点 -> 落报告总览(动手前) -> 游离态固化 -> 清理审计 + 兜底(git worktree list 求差 + recycle ns/镜像) -> 补报告结果
    |  证据: dev-notes/governance/<ts>/report.md

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""skill 契约守卫：四面一致性 + 旧名扫描 + 模态统一 + 章结构 + frontmatter 许可集。
+"""skill 契约守卫：四面一致性 + 旧名扫描 + 模态统一 + 章结构 + frontmatter 许可集 + 模板受众声明。
 
 不变式（均不写死具体 skill 清单，按目录与台账推导）：
 
@@ -19,6 +19,10 @@
   概念→标题包含模式匹配，flow 家族变体标题（如 `停止（目标塌）`、`需要做的事（义务）`）合法。
 - I7 frontmatter：字段许可集（§三：必含 `name`/`version`/`description`，可含 `metadata`；
   metadata 子键 `requires` / `distribute`——后者为 §二「仅本仓」正式标记）；超集报错。
+- I8 模板受众声明：两个模板根（`skills/_shared/templates/` + `cli/templates/`）每份模板
+  [必须] 含受众面声明行（fence 外；cli 分发模板按各自注释形态，渲染产物无污染），
+  权威 = `norms/AGENTS-writing.md` §11.1；`README.md` 为目录说明，不在检查面。
+  I8 扫描面独立于 I1-I7 的 skill 扫描面（`_shared` 与 `cli/` 均不在后者内）。
 
 豁免：占位 skill 以 description 含「占位」「未实现」自我声明，豁免 I4-I7
 （I1-I3 沿用既有 `PLACEHOLDER` 常量机制）。`_shared` 非 skill，天然不在扫描面。
@@ -41,6 +45,9 @@ LEDGER = ROOT / "norms" / "retired-names.yaml"
 TAG = "[skill-contracts]"
 PLACEHOLDER = "and-version-release"
 NON_SKILL = "_shared"
+
+# I8 模板根（受众面声明检查面；README.md 为目录说明，不在检查面）
+TEMPLATE_ROOTS = (ROOT / "skills" / "_shared" / "templates", ROOT / "cli" / "templates")
 
 # I4 模态：与 check_norms.py RE_SHALL_MUST 同源（大小写敏感，NOT 变体在前）
 RE_MODAL_BAN = re.compile(r"\b(SHALL NOT|SHALL|MUST NOT|MUST)\b")
@@ -301,6 +308,30 @@ def frontmatter_issues() -> list[str]:
     return issues
 
 
+def fence_outside_text(text: str) -> str:
+    """取顶层 fence 开始前的说明区（按行首匹配——说明区内含反引号示例不误切）。"""
+    return re.split(r"(?m)^`{3,}\S*\s*$", text)[0]
+
+
+def template_audience_issues() -> list[str]:
+    """I8：每份模板 [必须] 含受众面声明行（fence 外，见 norms/AGENTS-writing.md §11.1）。"""
+    issues: list[str] = []
+    for root in TEMPLATE_ROOTS:
+        if not root.is_dir():
+            issues.append(f"{rel(root)}：模板根缺失")
+            continue
+        files = sorted(root.rglob("*.md")) + sorted(
+            p for p in root.iterdir() if p.is_file() and p.suffix == ".template"
+        )
+        for path in files:
+            if path.name == "README.md":
+                continue
+            outside = fence_outside_text(path.read_text(encoding="utf-8"))
+            if "受众面" not in outside:
+                issues.append(f"{rel(path)}：模板缺受众面声明行（fence 外，见 norms/AGENTS-writing.md §11.1）")
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="skill 契约守卫")
     parser.add_argument("--check-allow", action="store_true", help="只校验旧名台账的 allow 条目")
@@ -319,6 +350,7 @@ def main() -> int:
     modal = modality_issues()
     chapters = chapter_issues()
     frontmatter = frontmatter_issues()
+    templates = template_audience_issues()
 
     for issue in surfaces:
         print(f"{TAG} 四面：{issue}")
@@ -330,11 +362,16 @@ def main() -> int:
         print(f"{TAG} 章结构：{issue}")
     for issue in frontmatter:
         print(f"{TAG} frontmatter：{issue}")
+    for issue in templates:
+        print(f"{TAG} 模板声明：{issue}")
 
-    total = (len(surfaces) + len(names) + len(modal) + len(chapters) + len(frontmatter))
+    total = (
+        len(surfaces) + len(names) + len(modal) + len(chapters) + len(frontmatter) + len(templates)
+    )
     print(
         f"{TAG} 契约守卫：{total} 处命中（四面 {len(surfaces)} / 旧名 {len(names)} / "
-        f"模态 {len(modal)} / 章结构 {len(chapters)} / frontmatter {len(frontmatter)}）"
+        f"模态 {len(modal)} / 章结构 {len(chapters)} / frontmatter {len(frontmatter)} / "
+        f"模板声明 {len(templates)}）"
     )
     return 1 if total else 0
 

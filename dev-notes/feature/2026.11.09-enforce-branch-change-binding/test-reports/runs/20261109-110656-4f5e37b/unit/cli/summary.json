@@ -1,0 +1,16 @@
+{
+  "layer": "unit",
+  "unit": "cli",
+  "status": "pass",
+  "code_fingerprint": "4f5e37b089dcaeb8066e3ac0cf4036fa5426c0e191ad5ec76c55537e7bdb604f",
+  "timestamp": "2026-11-09T11:24:35+08:00",
+  "counts": {
+    "cases": 100,
+    "passed": 98,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 2,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner"
+}

@@ -55,6 +55,9 @@
 | 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/AGENTS-deploy.md` §十、`./skills/and-machine-manage/references/machine-standards.md` §4.14 |
 | 应用基础镜像 | 概念 | **应用半**的构建基座（应用 Dockerfile 的 `FROM`）；由入口预热、随分支 / 环境回收、进镜像清单，与「平台件」相对 | `./norms/AGENTS-deploy.md` §十 |
 | 测试执行载体（runner） | 概念 | 测试 Job 的执行环境原型所对应的镜像（`carrier` 取 `shared-runner` 时的执行载体）；归属与规则同「平台件」 | `./norms/AGENTS-deploy.md` §10.1、§十 |
+| 机器读面 | 概念 | 产物受众三面之一：供程序解析的面（json 文件 / 文档内嵌 fence 块 / jsonl 账本 / `--json` 出口） | `./norms/AGENTS-writing.md` §11.1 |
+| 交接面 | 概念 | 产物受众三面之一：供下游 AI 交接复判的面（契约小节或固定列 + 取值词表） | `./norms/AGENTS-writing.md` §11.1 |
+| 人读面 | 概念 | 产物受众三面之一：供人扫读的面（要点 / 结论区），密度由示范句驱动 | `./norms/AGENTS-writing.md` §11.1 |
 
 ## 三、分层 ≠ 链（关键区分）
 
@@ -66,5 +69,5 @@
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
 **最后更新**：2026-11-08
-**版本**：1.2
+**版本**：1.3
 **相关文件**：../AGENTS.md（路由表）、./docs/roadmap.md（愿景 / 环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md

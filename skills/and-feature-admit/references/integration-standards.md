@@ -22,12 +22,14 @@
 
 [必须] feature→master 合并前执行合并门禁判定，判定由 `_shared/worktree_merge_check.py` 确定性输出。**无档位**：是否测、测哪几层只由**迭代测试计划**（`dev-notes/feature/<迭代>/test-plan.md`，门禁按分支解析迭代目录）的机器读表态段决定（判据唯一权威：`./norms/AGENTS-test.md` §3.1 无计划即阻断 / §1.3 义务与激活分离；任务文本关键词推断禁令见 `./norms/AGENTS-openspec.md` §二）。**唯一例外**：纯文档迭代豁免成立（迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过，判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」）→ G3 整体判 `not_applicable`（一等结局，非 missing），计划与三件套义务整体豁免，复核结论 `pure_doc` 留痕收口报告；未声明 / 取值未知 / 复核未通过从严照旧。判据全集：
 
-- **判据全集**：迭代三件套齐备（`docs_triad`）+ 任务完整性（`task_completeness`，只报数、交人判，见下）+ 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致 + **G3 测试完整性**。
+- **判据全集**：迭代三件套齐备（`docs_triad`）+ 任务完整性（`task_completeness`，只报数、交人判，见下）+ **分支绑定基数（`branch_binding`，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致 + **G3 测试完整性**。
 - **门禁输入键** = 迭代 / 分支（`--branch` / `--iteration`）；`--change` 可选，只附带 `task_completeness` 报数，不参与证据寻址与三件套判定。
 - **无计划即阻断**（判据 `./norms/AGENTS-test.md` §3.1）：计划缺失 = 未表态 = 未豁免，[禁止] 以「任务文本里没有『实现』二字」为由跳过 G3。
 - **等价捷径**：计划三层全 `not_needed`（各带非空理由）→ G3 无需证据即通过（其余判据照旧）。
 
 [必须] 任务完整性由 `worktree_merge_check.py` **只报数**（`task_completeness`，仅在给 `--change` 时输出，缺省为空），**不据此自动阻断**：存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），并将判定与理由留痕（写入收口报告）。
+
+[必须] **分支绑定基数**由 `worktree_merge_check.py` 的 `branch_binding` 判定块确定性输出（判据 `./norms/AGENTS-openspec.md` §六「幂等键与绑定判定」）：当前 worktree 关联 change 集（口径：命名 ∪ 三点 diff ∪ 工作树未提交 / 未跟踪，`_shared/worktree_branch_changes.py` 单一权威）基数 > 1 即堆叠分支，属绑定违规——阻断；基数 0 / 1 通过；无豁免通道（纯文档豁免不覆盖绑定，绑定属 git 结构面）。违规原因逐字为「分支绑定违规（携带 N 个 change：<清单>）——fail-closed，拆分后重评」，记入「未合并（原因）」区。
 
 ### G3 测试完整性判据（计划承诺 → 证据兑现）
 
@@ -115,14 +117,15 @@
 
 [必须] `and-feature-admit` 产出**集成收口报告**，落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次收口一个时间戳子目录，判据 `./norms/AGENTS-docs.md` §1.8；「最新报告」按**最新目录名**定位，[禁止] 依赖文件 mtime）。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
-[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告为**人读层 + 契约层**双面结构：人读层（要点 + 各动作小节）可自由排布；契约字段/列语义稳定、[禁止] 改动。
+[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 + 各动作小节）可自由排布；**交接面**（各表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
 
-**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失（判据 `./norms/AGENTS-test.md` §3.1）、证据过期、任务未勾完、文档豁免失效、config 不一致、迭代三件套缺失 / 未填 / 结构不符 / 互引断裂（判据 `./norms/AGENTS-docs.md` §1.8）），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
+**未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失（判据 `./norms/AGENTS-test.md` §3.1）、证据过期、任务未勾完、文档豁免失效、config 不一致、**分支绑定违规**（堆叠分支，判据 `./norms/AGENTS-openspec.md` §六「幂等键与绑定判定」，§三定义段）、迭代三件套缺失 / 未填 / 结构不符 / 互引断裂（判据 `./norms/AGENTS-docs.md` §1.8）），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
 **AI 门禁层语义检查项**（叠加于机械判定之上，[禁止] 替代机械判定）：
 
 - 证据 [必须] 由**收集方**从 junit 与 Job 结果派生，[禁止] 手写 / 手抄 `summary.json`（容器只报事实，`status` 不由被执行的容器写；同源原则见 `../../and-feature-qualify/references/verify-standards.md` 证据规则）。
 - AI 复核证据的形状与声明面的矛盾（如 `carrier` 与声明不符却自称 pass、计数桶缺项、`timestamp` 与 Job 时间线明显冲突）→ 嫌疑即按 G3 阻断并将理由记入本区，[禁止] 以「机械判定已放行」豁免复核。
+- **声称对树核对**（审计种子 S3）：收口报告与裁定书中「承载 / 落地 / 已入 / 已合并」类声称在**写入时点**对树核对——`git cat-file -e <对象>` / 路径存在性 / `git log` 核对提交存在与指向，失真即当轮更正后入库；报告与裁定书随归档冻结属**历史快照语义**，[禁止] 回改，更正走 T2 证据提交**追加「更正」行**并写明原因（复用 §六 T2 追加语义，零新机制）。
 
 ## 九、master 集成验证（收口末步，接 §六 收口提交与发布之后）
 
@@ -138,9 +141,9 @@
 
 [禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
 
-[必须] 集成验证报告落根路径 `dev-notes/test-reports/master/`（master 非迭代执行单元，证据走根布局）——分层证据：`latest/<层>/<被测单位>/` + `latest/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
+[必须] 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元；入口对 `--branch master` 平铺输出，无 `latest/` 指针层）——分层证据：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
 其结论摘要并入本文 §八（集成收口报告）。
-[必须] 目标机产出的测试执行留档（`runs/<时间戳>-<指纹前 7 位>/` 原始件，`master` 即 `./norms/AGENTS-test.md` §3.2 的 `<执行单元>` 组织标签）[必须] **回传入库**，[禁止] 只留目标机。
+[必须] 目标机产出的测试执行留档（`evidence/runs/<时间戳>-<指纹前 7 位>/` 原始件）[必须] **回传入库**，[禁止] 只留目标机。
 [必须] 以上证据经 **T2 证据提交**（本文件 §六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
 
 ## 档位（profile）
@@ -158,6 +161,6 @@
 | unit-only | 仅选 `unit`；未跑层的证据按激活未执行记 `not_executed`（原因：profile unit-only；证据 `status` 三态见 `./norms/AGENTS-test.md` §3.2——档位不是表态通道，change 计划表态仍按 §1.3 全层有效） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-08
-**版本**：2.7
+**最后更新**：2026-11-09
+**版本**：2.8
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
