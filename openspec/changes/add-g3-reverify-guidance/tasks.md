@@ -6,7 +6,7 @@
 
 - [x] 1.1 工件迁址先行：建本 change 自有 worktree（分支 `feature/add-g3-reverify-guidance`，基点 = `origin/master` 现值——与 fill-concept 余波零文件交叠），`openspec/changes/add-g3-reverify-guidance/` 四文件迁入并提交；验证：`worktree_branch_changes.py` 对新旧两 worktree 各报实有 change 集 = 1（旧 worktree 恢复单携带，绑定门禁解堵）
 - [x] 1.2 迭代目录自举：在新 worktree 落 `dev-notes/feature/<YYYY.MM.DD>-add-g3-reverify-guidance/`（README 页脚身份锚 + 三件套；test-plan 表态按本轮改动面：unit needed——引擎与用例 TDD，systest / e2e not_needed——零入口与集群改动面）；验证：`worktree_merge_check.py --dir <新 worktree>` 的 `docs_triad` 全 ok
-- [ ] 1.3 收口同步门槛：待 `fill-concept-doc-norm-gaps` 收口合并进 master 后，新分支 `git merge master`（机械，预期零冲突——两 change 文件面不相交）；验证：master 首父链可见该 change 收口提交，且 merge 后新分支 `code_fingerprint` 与 master 一致——通过后方可开工第 2 组及之后任务
+- [x] 1.3 收口同步门槛：待 `fill-concept-doc-norm-gaps` 收口合并进 master 后，新分支 `git merge master`（机械，预期零冲突——两 change 文件面不相交）；验证：master 首父链可见该 change 收口提交，且 merge 后新分支相对 master 树差异仅限本 change 自有工件（openspec 工件 + 迭代三件套；指纹口径含自有工件，字面「指纹一致」结构性不可满足），剔除自有工件段后 `code_fingerprint` 与 master 一致（实测 0cf4423a）——通过后方可开工第 2 组及之后任务
 
 ## 2. 引擎：reverify 块（TDD）
 
