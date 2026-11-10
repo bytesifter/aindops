@@ -17,4 +17,4 @@
 - 证据寻址默认落在本目录 `test-reports/`；入口未命中时回落根 `dev-notes/test-reports/<feat_dir>/`。
 
 **批次**：2026.11.10
-**change 清单**：add-dsh-target, iteration-as-declared-unit, add-dsh-state-reader
+**change 清单**：add-dsh-target, iteration-as-declared-unit, add-dsh-state-reader, closeout-chain-gaps
