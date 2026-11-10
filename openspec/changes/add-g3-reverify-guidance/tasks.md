@@ -15,7 +15,7 @@
 - [x] 2.3 机器指针读取与降级：读工作树相对 `.opencode/machines/active` 单行去空白，缺失 / 畸形 → `null` + notes 提示（判定面零影响）+ 边界用例；验证：无装配面文件用例断言 `machine_pointer is None` 且 `allowed` 判定不变
 - [x] 2.4 主干落后数：经 `_git_ok` 执行 `git rev-list --count <分支>..master`，失败 / 无 master → `null` + 边界用例；验证：无 master ref 用例断言 `master_ahead_commits is None`
 - [x] 2.5 投影同构用例：纯文档豁免（`needed_layers` 全空）、表态段畸形（全层视同 needed）、声明面缺失（退化单位）三态断言指引块与判定路径同构；验证：三用例全绿
-- [ ] 2.6 引擎 docstring 增 `reverify` 输出契约段（四字段语义、判定时刻快照语义、「不参与判定、不是豁免通道」声明）；验证：fixture 上跑 `python skills/_shared/worktree_merge_check.py` 输出 JSON 含 `reverify` 字段，人工核对 docstring 与实现一致
+- [x] 2.6 引擎 docstring 增 `reverify` 输出契约段（四字段语义、判定时刻快照语义、「不参与判定、不是豁免通道」声明）；验证：fixture 上跑 `python skills/_shared/worktree_merge_check.py` 输出 JSON 含 `reverify` 字段，人工核对 docstring 与实现一致
 
 ## 3. 双 skill 透传声明与版本
 

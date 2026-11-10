@@ -82,15 +82,38 @@
 
 输出: JSON（stdout）——
     { allowed, reasons[], notes[], per_layer, per_check, task_completeness, docs_triad,
-      branch_binding, evidence_source, plan_source, pure_doc }
+      branch_binding, evidence_source, plan_source, pure_doc, reverify }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
-    notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks），
-    不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
+    notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks、
+    机器指针缺失降级），不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
     per_check 为静态检查的逐项判定（name -> pass / fail / not_executed / stale），
     未声明 `static_checks` 时为空对象。
     pure_doc 为纯文档豁免留痕（供准出 / 准入报告转录）：
     { declared, review, violations }——declared = 页脚 `**形态**` 声明值（未声明 null）；
     review ∈ not_declared / passed / failed / unknown_value；violations = 越界路径清单。
+    reverify 为重验指引块（design D1-D7）：机械契约唯一权威即本段，双消费 skill
+    （and-feature-qualify / and-feature-admit）指针消费，[禁止] 复述字段清单——
+    仅 allowed=false 时填充，allowed=true 恒为 null。字段：
+      {
+        expected_fingerprint,   判定时刻的代码树指纹（`code_fingerprint(dirpath)` 现算，
+                                测试注入时与判定同源）——重验产出的 pass 证据 [必须] 对齐
+                                的目标值
+        needed_layers,          激活层 -> 义务单位清单投影（与 G3 判定循环共用 `_expected_units_for`
+                                推导，不重算）：unit / systest 为单位清单（声明面缺失 -> 退化
+                                单位 `_project`；声明面畸形 / 计划激活但无单位负义务 -> 空清单），
+                                e2e 为 null（恒项目一份）；表态段畸形或迭代解析失败（早退）->
+                                全层视同 needed；纯文档豁免 -> 全空 dict；未表态层视同 needed
+                                （沉默从严），显式 not_needed / not_applicable 层不入块
+        machine_pointer,        装配面 `.opencode/machines/active` 单行声明值；缺失 / 畸形 ->
+                                null + notes 降级提示（fail-open：仅指引面降级，判定面零影响）
+        master_ahead_commits,   `git rev-list --count HEAD..master`（本地 ref，与 branch_binding
+                                的 base 同源）；取不到 -> null（informational）
+      }
+    块语义 = 判定时刻快照：重验前树再变即过期——重验轮合入 master 后以新树重跑 G3
+    重取（与「pass 证据指纹须与待合并树一致」判据同构，过期自愈）。
+    [禁止] 把块当豁免依据：不参与判定、不是豁免通道——阻断判定唯一权威仍是
+    allowed / reasons；非测试拦点（如分支绑定违规）单独存在时块照常填充但**不是
+    修复指引**（修复动作唯一权威仍是 reasons）。
 """
 
 import argparse
@@ -1235,6 +1258,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     `iteration` 只用于定位迭代 `test-plan.md` 与三件套；证据按代码指纹在
     双路径并集内寻址，不受其约束。
+    结果体含 `reverify` 重验指引块（design D1-D7）：仅 allowed=false 填充、
+    allowed=true 为 null——四字段语义、判定时刻快照语义与「不参与判定、不是豁免
+    通道」声明见模块 docstring「输出」段（机械契约唯一权威，双 skill 指针消费）。
     """
     dirpath = Path(dirpath)
 
