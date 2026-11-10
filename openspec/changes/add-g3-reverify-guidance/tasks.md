@@ -19,8 +19,8 @@
 
 ## 3. 双 skill 透传声明与版本
 
-- [ ] 3.1 `and-feature-qualify`：`references/verify-standards.md` 门禁段加一句透传声明（阻断时 `reverify` 透传为重验事实基座，不参与判定、[禁止] 复述字段清单，契约权威指引擎 docstring）+ `SKILL.md` frontmatter `version` 提升；验证：`python skills/_shared/tests/check_skill_contracts.py` 退出码 0
-- [ ] 3.2 `and-feature-admit`：`references/integration-standards.md` 门禁 / 未合并原因区加同构透传句 + `SKILL.md` frontmatter `version` 提升；验证：`check_skill_contracts.py` 退出码 0
+- [x] 3.1 `and-feature-qualify`：`references/verify-standards.md` 门禁段加一句透传声明（阻断时 `reverify` 透传为重验事实基座，不参与判定、[禁止] 复述字段清单，契约权威指引擎 docstring）+ `SKILL.md` frontmatter `version` 提升；验证：`python skills/_shared/tests/check_skill_contracts.py` 退出码 0
+- [x] 3.2 `and-feature-admit`：`references/integration-standards.md` 门禁 / 未合并原因区加同构透传句 + `SKILL.md` frontmatter `version` 提升；验证：`check_skill_contracts.py` 退出码 0
 
 ## 4. 装配面同步与集成核验
 
