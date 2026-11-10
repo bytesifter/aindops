@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""skill 契约守卫：四面一致性 + 旧名扫描 + 模态统一 + 章结构 + frontmatter 许可集 + 模板受众声明。
+
+不变式（均不写死具体 skill 清单，按目录与台账推导）：
+
+- I1 宿主相关面：`skills/<s>/` = `SKILL.md` 的 `name` = 各已装宿主的技能副本
+  （`.opencode/skills/<s>/`、`.dsh/skills/<s>/`）；命令面 `host/commands/<s>.md` 只在
+  有命令面的宿主要求（`.opencode` 与「存在 `commands/` 目录的宿主」；`dsh` 无命令面）。
+  （原第五面 spec 目录已随 specs 机制退役——change `remove-specs` 删除全部能力
+  spec，采用登记由本面 + `skills/` 目录存在性承接。）
+- I2 旧名：`norms/retired-names.yaml` 的 `retired` 不得出现在活跃面；
+  `allow` 中的路径豁免（必须带 reason）。
+- I3 指针式 spec 声明：**已退役**（specs 机制整体删除，无对象可查）。
+- I4 模态：`skills/**/*.md` 与 `skills/**/*.py` 无 `SHALL` / `MUST`
+  （大小写敏感，正则与 check_norms #14 同源）；md 侧 fenced code block
+  与行内代码豁免；`skills/_shared/tests/` 豁免（守卫脚本词表 / 用例自指）。
+- I5 对齐版本：**已退役**（随 specs 机制删除；版本唯一锚 =
+  `SKILL.md` frontmatter `version`，分发副本一致性由 check_skill_copy_sync 守护）。
+- I6 章结构：`SKILL.md` 正文必含九章概念章（`norms/AGENTS-skill.md` §三「正文必须含章」）；
+  概念→标题包含模式匹配，flow 家族变体标题（如 `停止（目标塌）`、`需要做的事（义务）`）合法。
+- I7 frontmatter：字段许可集（§三：必含 `name`/`version`/`description`，可含 `metadata`；
+  metadata 子键 `requires` / `distribute`——后者为 §二「仅本仓」正式标记）；超集报错。
+- I8 模板受众声明：两个模板根（`skills/_shared/templates/` + `cli/templates/`）每份模板
+  [必须] 含受众面声明行（fence 外；cli 分发模板按各自注释形态，渲染产物无污染），
+  权威 = `norms/AGENTS-writing.md` §11.1；`README.md` 为目录说明，不在检查面。
+  I8 扫描面独立于 I1-I7 的 skill 扫描面（`_shared` 与 `cli/` 均不在后者内）。
+
+豁免：占位 skill 以 description 含「占位」「未实现」自我声明，豁免 I4-I7
+（I1-I3 沿用既有 `PLACEHOLDER` 常量机制）。`_shared` 非 skill，天然不在扫描面。
+
+用法：
+    python check_skill_contracts.py
+    python check_skill_contracts.py --check-allow
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+LEDGER = ROOT / "norms" / "retired-names.yaml"
+TAG = "[skill-contracts]"
+PLACEHOLDER = "and-version-release"
+NON_SKILL = "_shared"
+
+# I8 模板根（受众面声明检查面；README.md 为目录说明，不在检查面）
+TEMPLATE_ROOTS = (ROOT / "skills" / "_shared" / "templates", ROOT / "cli" / "templates")
+
+# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
+HOST_DIRS = (".opencode", ".dsh")
+# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
+COMMAND_HOSTS = (".opencode",)
+
+# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
+HOST_DIRS = (".opencode", ".dsh")
+# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
+COMMAND_HOSTS = (".opencode",)
+
+# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
+HOST_DIRS = (".opencode", ".dsh")
+# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
+COMMAND_HOSTS = (".opencode",)
+
+# I4 模态：与 check_norms.py RE_SHALL_MUST 同源（大小写敏感，NOT 变体在前）
+RE_MODAL_BAN = re.compile(r"\b(SHALL NOT|SHALL|MUST NOT|MUST)\b")
+# I4 豁免：守卫脚本自身的词表定义 / 正则字面量 / 测试用例（自指内容）
+I4_EXEMPT_PREFIX = "skills/_shared/tests/"
+
+# I6 概念 → 标题包含模式（§三「正文必须含章」；变体标题合法，模式表即规范口径的机器化）
+CHAPTER_PATTERNS = (
+    ("执行入口", ("执行入口",)),
+    ("入参", ("入参",)),
+    ("安全红线", ("安全红线",)),
+    ("义务", ("义务", "需要做的事")),
+    ("停止纪律", ("停止",)),
+    ("标准驱动", ("标准驱动",)),
+    ("反触发", ("反触发",)),
+    ("与共享模块协作边界", ("协作边界",)),
+)
+# I7 frontmatter 许可集（§三 必含/可含 + §二 distribute 标记）
+TOP_LEVEL_FIELDS = {"name", "version", "description", "metadata"}
+METADATA_FIELDS = {"requires", "distribute"}
+
+SCAN_GLOBS = (
+    "AGENTS.md",
+    "README.md",
+    "cli/README.md",
+    "norms/**/*.md",
+    "norms/**/*.yaml",
+    "docs/**/*.md",
+    "skills/**/*.md",
+    "skills/**/*.py",
+    "skills/**/*.sh",
+)
+SKIP_PREFIXES = (
+    ".git/",
+    ".opencode/",
+    ".pytest_cache/",
+    "node_modules/",
+    "__pycache__/",
+    "cli/dist/",
+    "openspec/changes/",
+    "dev-notes/",
+    "articles/",
+)
+
+
+def rel(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def load_ledger(path: Path | None = None) -> dict:
+    path = path or LEDGER
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        return {"retired": [], "allow": []}
+    return {
+        "retired": data.get("retired") or [],
+        "allow": data.get("allow") or [],
+    }
+
+
+def skill_dirs() -> list[Path]:
+    base = ROOT / "skills"
+    if not base.is_dir():
+        return []
+    return [
+        entry
+        for entry in sorted(base.iterdir())
+        if entry.is_dir() and entry.name.startswith("and-")
+    ]
+
+
+def host_dirs() -> list[str]:
+    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
+    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
+
+
+def host_dirs() -> list[str]:
+    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
+    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
+
+
+def host_dirs() -> list[str]:
+    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
+    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
+
+
+def four_surface_issues() -> list[str]:
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        name = skill_dir.name
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            issues.append(f"{rel(skill_dir)}/（缺 SKILL.md）")
+            continue
+        header = skill_md.read_text(encoding="utf-8", errors="replace").split("---", 2)
+        declared = ""
+        for line in (header[1] if len(header) > 1 else "").splitlines():
+            match = re.match(r"^\s*name:\s*(.+?)\s*$", line)
+            if match:
+                declared = match.group(1).strip().strip("'\"")
+                break
+        if declared != name:
+            issues.append(f"{rel(skill_md)}：name={declared or '(缺失)'} 与目录 {name} 不一致")
+        for host in host_dirs():
+            host_dir = ROOT / host
+            if host in COMMAND_HOSTS or (host_dir / "commands").is_dir():
+                command = host_dir / "commands" / f"{name}.md"
+                if not command.is_file():
+                    issues.append(f"{rel(command)}（缺 command）")
+            copy = host_dir / "skills" / name
+            if not copy.is_dir():
+                issues.append(f"{rel(copy)}/（缺副本）")
+    return issues
+
+
+def allow_paths(ledger: dict) -> tuple[set[str], list[str]]:
+    allowed: set[str] = set()
+    issues: list[str] = []
+    for item in ledger.get("allow", []):
+        path = str(item.get("path", "")).strip() if isinstance(item, dict) else ""
+        reason = str(item.get("reason", "")).strip() if isinstance(item, dict) else ""
+        if not path:
+            issues.append("allow 条目缺 path")
+            continue
+        if not reason:
+            issues.append(f"allow 条目缺 reason：{path}")
+        if not (ROOT / path).exists():
+            issues.append(f"allow 路径不存在：{path}")
+        allowed.add(path)
+    return allowed, issues
+
+
+def old_name_hits(ledger: dict) -> list[str]:
+    allowed, _ = allow_paths(ledger)
+    retired = ledger.get("retired", [])
+    patterns = []
+    for item in retired:
+        old = str(item.get("old", "")).strip() if isinstance(item, dict) else ""
+        new = str(item.get("new", "")).strip() if isinstance(item, dict) else ""
+        if not old:
+            continue
+        regex = re.compile(
+            rf"(?<![a-z0-9-]){re.escape(old)}(?![a-z0-9-])"
+        )
+        patterns.append((old, new, regex))
+
+    hits: list[str] = []
+    seen: set[Path] = set()
+    for pattern in SCAN_GLOBS:
+        for path in ROOT.glob(pattern):
+            if not path.is_file() or path in seen:
+                continue
+            seen.add(path)
+            if path.resolve() == LEDGER.resolve():
+                continue
+            key = rel(path)
+            if any(key.startswith(prefix) for prefix in SKIP_PREFIXES):
+                continue
+            if key in allowed:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for line_no, line in enumerate(text.splitlines(), start=1):
+                found = []
+                for old, new, regex in patterns:
+                    if regex.search(line):
+                        found.append(f"`{old}` → `{new}`")
+                if found:
+                    hits.append(f"{key}:{line_no}：{'；'.join(found)}")
+    return hits
+
+
+def frontmatter_field(skill_md: Path, field: str) -> str | None:
+    """解析 SKILL.md frontmatter 的单值字段（与五面检查的 name 解析同法）。"""
+    header = skill_md.read_text(encoding="utf-8", errors="replace").split("---", 2)
+    for line in (header[1] if len(header) > 1 else "").splitlines():
+        match = re.match(rf"^\s*{field}:\s*(.+?)\s*$", line)
+        if match:
+            return match.group(1).strip().strip("'\"")
+    return None
+
+
+def modality_issues() -> list[str]:
+    """I4：skills/**/*.md 与 skills/**/*.py 无 SHALL/MUST（tests 豁免）。"""
+    issues: list[str] = []
+    base = ROOT / "skills"
+    if not base.is_dir():
+        return issues
+    for path in sorted(base.rglob("*")):
+        if path.suffix not in (".md", ".py") or not path.is_file():
+            continue
+        key = rel(path)
+        if key.startswith(I4_EXEMPT_PREFIX):
+            continue
+        in_fence = False
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            if path.suffix == ".md":
+                stripped = line.strip()
+                if stripped.startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                # 反引号 token 提及豁免（对齐 check_norms #14 口径）
+                line = re.sub(r"`[^`]*`", "", line)
+            match = RE_MODAL_BAN.search(line)
+            if match:
+                issues.append(
+                    f"{key}:{line_no}：出现 {match.group(0)}，应改用 [必须]/[禁止]/[推荐]"
+                )
+    return issues
+
+
+def parse_frontmatter(skill_md: Path) -> tuple[dict | None, str]:
+    """解析 SKILL.md 的 YAML frontmatter；返回 (映射或 None, 正文)。"""
+    text = skill_md.read_text(encoding="utf-8", errors="replace")
+    parts = text.split("---", 2)
+    body = parts[2] if len(parts) > 2 else ""
+    if len(parts) < 3:
+        return None, body
+    try:
+        data = yaml.safe_load(parts[1])
+    except yaml.YAMLError:
+        return None, body
+    return (data if isinstance(data, dict) else None), body
+
+
+def is_placeholder_skill(data: dict | None) -> bool:
+    """占位自我声明豁免：description 含「占位」与「未实现」（D4：守卫不维护硬编码名单）。"""
+    if not data:
+        return False
+    description = str(data.get("description", ""))
+    return "占位" in description and "未实现" in description
+
+
+def chapter_issues() -> list[str]:
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, body = parse_frontmatter(skill_md)
+        if is_placeholder_skill(data):
+            continue
+        headings = [
+            line.strip()[2:].strip()
+            for line in body.splitlines()
+            if re.match(r"^##\s+\S", line)
+        ]
+        for concept, patterns in CHAPTER_PATTERNS:
+            if not any(pattern in heading for heading in headings for pattern in patterns):
+                issues.append(f"{rel(skill_md)}：缺「{concept}」章")
+    return issues
+
+
+def frontmatter_issues() -> list[str]:
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, _ = parse_frontmatter(skill_md)
+        if data is None:
+            issues.append(f"{rel(skill_md)}：frontmatter 缺失或非映射")
+            continue
+        if is_placeholder_skill(data):
+            continue
+        for field in sorted(set(data) - TOP_LEVEL_FIELDS):
+            issues.append(f"{rel(skill_md)}：frontmatter 顶层字段 `{field}` 不在许可集")
+        metadata = data.get("metadata")
+        if metadata is not None and not isinstance(metadata, dict):
+            issues.append(f"{rel(skill_md)}：metadata 非映射")
+        elif isinstance(metadata, dict):
+            for field in sorted(set(metadata) - METADATA_FIELDS):
+                issues.append(f"{rel(skill_md)}：metadata 子键 `{field}` 不在许可集")
+    return issues
+
+
+def fence_outside_text(text: str) -> str:
+    """取顶层 fence 开始前的说明区（按行首匹配——说明区内含反引号示例不误切）。"""
+    return re.split(r"(?m)^`{3,}\S*\s*$", text)[0]
+
+
+def template_audience_issues() -> list[str]:
+    """I8：每份模板 [必须] 含受众面声明行（fence 外，见 norms/AGENTS-writing.md §11.1）。"""
+    issues: list[str] = []
+    for root in TEMPLATE_ROOTS:
+        if not root.is_dir():
+            issues.append(f"{rel(root)}：模板根缺失")
+            continue
+        files = sorted(root.rglob("*.md")) + sorted(
+            p for p in root.iterdir() if p.is_file() and p.suffix == ".template"
+        )
+        for path in files:
+            if path.name == "README.md":
+                continue
+            outside = fence_outside_text(path.read_text(encoding="utf-8"))
+            if "受众面" not in outside:
+                issues.append(f"{rel(path)}：模板缺受众面声明行（fence 外，见 norms/AGENTS-writing.md §11.1）")
+    return issues
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="skill 契约守卫")
+    parser.add_argument("--check-allow", action="store_true", help="只校验旧名台账的 allow 条目")
+    args = parser.parse_args()
+
+    ledger = load_ledger()
+    if args.check_allow:
+        _, allow_problems = allow_paths(ledger)
+        for issue in allow_problems:
+            print(f"{TAG} {issue}")
+        print(f"{TAG} allow 校验：{len(allow_problems)} 处问题")
+        return 1 if allow_problems else 0
+
+    surfaces = four_surface_issues()
+    names = old_name_hits(ledger)
+    modal = modality_issues()
+    chapters = chapter_issues()
+    frontmatter = frontmatter_issues()
+    templates = template_audience_issues()
+
+    for issue in surfaces:
+        print(f"{TAG} 四面：{issue}")
+    for issue in names:
+        print(f"{TAG} 旧名：{issue}")
+    for issue in modal:
+        print(f"{TAG} 模态：{issue}")
+    for issue in chapters:
+        print(f"{TAG} 章结构：{issue}")
+    for issue in frontmatter:
+        print(f"{TAG} frontmatter：{issue}")
+    for issue in templates:
+        print(f"{TAG} 模板声明：{issue}")
+
+    total = (
+        len(surfaces) + len(names) + len(modal) + len(chapters) + len(frontmatter) + len(templates)
+    )
+    print(
+        f"{TAG} 契约守卫：{total} 处命中（四面 {len(surfaces)} / 旧名 {len(names)} / "
+        f"模态 {len(modal)} / 章结构 {len(chapters)} / frontmatter {len(frontmatter)} / "
+        f"模板声明 {len(templates)}）"
+    )
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

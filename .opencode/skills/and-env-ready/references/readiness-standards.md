@@ -23,11 +23,11 @@
 | 面 | 检查点 | 绿判据 | 红判据 |
 |----|--------|--------|--------|
 | 配置 | 指针面：根 `AGENTS.md`；源仓库模式识别 | 源仓库：路由表存在；下游：指针可解析且源可达 | 缺 `AGENTS.md`；指针无法解析 / 源不可达 |
-| 配置 | 声明面：`.opencode/machines/active`（当前机器）与 `.opencode/andops.yaml` 的 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 未声明；`env` 取值非法 |
-| 配置 | 机器声明面（判据 `./norms/AGENTS-deploy.md` §九）：`.opencode/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
-| 配置 | 执行环境面：`.opencode/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
+| 配置 | 声明面：`<声明面根>/machines/active`（当前机器）与 `<声明面根>/andops.yaml` 的 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 未声明；`env` 取值非法 |
+| 配置 | 机器声明面（判据 `./norms/AGENTS-deploy.md` §九）：`<声明面根>/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
+| 配置 | 执行环境面：`<声明面根>/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |
-| skill | 工具面 / 漂移：`.opencode/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
+| skill | 工具面 / 漂移：`<声明面根>/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
 | 机器 | 环境就绪（**只读**）：经**就绪读面**（入口 `check --json`）+ **机器寻址清单**核对 | 入口 `check --json` 退出 0，且 `host` 落在清单 `base_domain` 之下；清单存在且 `base_domain = <HOST>.nip.io` | 入口 `check --json` 非零；清单缺位 / `host` 不在清单下（fail-closed）；入口**未产出**就绪读面 JSON（执行机非目标机）→ 跳过（位置态） |
 | 机器 | 机器底座（**只读转述**）：转述 `and-machine-manage check` 的结论（**仅在 andops 可用**；下游 SKIP） | `and-machine-manage check` 退出 0（**机器底座就绪**） | `and-machine-manage check` 非零（**机器底座未就绪**，如出网 / 解析）；下游无 `and-machine-manage` → 跳过（不适用）；未产出可转述结果 → 跳过（交人） |
 | 项目实现 | 入口契约的**可观测形态**（判据 `./norms/AGENTS-deploy.md` §三）：入口存在 / 标准动词具备 / 就绪读面形态 | `deploy/deploy.sh` 存在；`--help` 含标准动词（`build` / `up` / `check` / `smoke` / `recycle`）；`check` 就绪读面形态具备 | 缺入口（`env: auto` 下）；缺标准动词；`check` 形态缺 |
@@ -71,7 +71,7 @@
 
 [必须] `env: auto` 时，项目层面配置 [必须] 满足：
 
-- **环境配置**：`deploy/envs/<env>.env` 齐（至少 `example.env`）；文件 [禁止] 混入**机器作用域键**（`HOST` / `REGISTRY` / `BUILD_HOST` / `PROXY*` / `NODE_IP` / `K8S_VERSION` / `HELM_VERSION` / `MONITOR` / `BASE_DOMAIN`）—— 那是**错位**（机器作用域参数归 `.opencode/machines/<machine>.env`）。入口需要的机器事实（如 `HOST`）[必须] 经**运行时参数**接收；`BASE_DOMAIN` 已退役、由 `HOST` 派生，[禁止] 为传值在 `deploy/envs/` 复制一份。
+- **环境配置**：`deploy/envs/<env>.env` 齐（至少 `example.env`）；文件 [禁止] 混入**机器作用域键**（`HOST` / `REGISTRY` / `BUILD_HOST` / `PROXY*` / `NODE_IP` / `K8S_VERSION` / `HELM_VERSION` / `MONITOR` / `BASE_DOMAIN`）—— 那是**错位**（机器作用域参数归 `<声明面根>/machines/<machine>.env`）。入口需要的机器事实（如 `HOST`）[必须] 经**运行时参数**接收；`BASE_DOMAIN` 已退役、由 `HOST` 派生，[禁止] 为传值在 `deploy/envs/` 复制一份。
 - **项目级声明**：`deploy/project.yaml` 存在，**首键 = `namespace`**（项目应用制品的本地命名前缀；默认**自 git remote 派生**，可显式覆盖）。派生规则：`git remote get-url origin | basename | 去 .git | 归一化`（小写、非字母数字转 `-`、折叠 / 去首尾 `-`）；[禁止] 用工作目录名派生。只读派生脚本：`scripts/declaration/derive-namespace.sh`。
 
 ## 五、智能修复与整备
@@ -85,15 +85,15 @@
 | **整备（能力 / 制品红项）** | 经**入口**驱动（`warm` / `check`）或**引导** | [禁止] 自行推镜像 / 动机器 |
 | 人工清单 | 输出「要填什么 / 放哪里」 | 密钥 / 机器事实（不可推断项）由人做 |
 
-[必须] **修复白名单**（唯一可写面）：`.opencode/andops.yaml`（`env` / 可迭代默认值）、`.opencode/machines/<machine>.env`、`.opencode/machines/active`、`.opencode/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`（仅**配置问题**：缺补 / 错正）。[禁止] 本 skill 写白名单外的任何文件；[禁止] 改 `deploy/*` 的实现脚本（那是能力问题）。
+[必须] **修复白名单**（唯一可写面）：`<声明面根>/andops.yaml`（`env` / 可迭代默认值）、`<声明面根>/machines/<machine>.env`、`<声明面根>/machines/active`、`<声明面根>/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`（仅**配置问题**：缺补 / 错正）。[禁止] 本 skill 写白名单外的任何文件；[禁止] 改 `deploy/*` 的实现脚本（那是能力问题）。
 
-[必须] **生成机器指针**：`.opencode/machines/active` 缺失时，生成（内容 = 机器名，取自机器声明 / 问用户），[禁止] 填目录名 / 路径。
+[必须] **生成机器指针**：`<声明面根>/machines/active` 缺失时，生成（内容 = 机器名，取自机器声明 / 问用户），[禁止] 填目录名 / 路径。
 
 [必须] **生成项目级声明**：`deploy/project.yaml` 缺失时，生成之；其 `namespace` 由 **git remote 派生**（`scripts/declaration/derive-namespace.sh`），[禁止] 用工作目录名。
 
 [必须] **整备 [必须] 经入口**：制品 / 就绪**红项** [必须] 经**入口**驱动 `warm`（预热）/ `check`（读面），[禁止] 本 skill 直接动机器 / registry；就绪面的**位置态（跳过）不是红项**，[禁止] 纳入整备，只引导「须在目标机 worktree 内执行」。[禁止] 本 skill **清理**制品（清理由 `and-env-tidy` 经入口 `prune` · 人工确认驱动）。
 
-[必须] **执行环境面**（`.opencode/exec-env.local.env`）：缺失即合法（回退 `bash`）；需配置时由本 skill **探测候选 → 用户选 → 写入**（[必须] 该文件被 `.gitignore` 忽略；[禁止] 把本机解析值入库）。
+[必须] **执行环境面**（`<声明面根>/exec-env.local.env`）：缺失即合法（回退 `bash`）；需配置时由本 skill **探测候选 → 用户选 → 写入**（[必须] 该文件被 `.gitignore` 忽略；[禁止] 把本机解析值入库）。
 
 [必须] **事实来源顺序**：已有配置（不臆改）> 项目 context / `AGENTS.md` 指针 > 机器键 schema（本文件 §三 C）> 问用户。
 

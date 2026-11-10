@@ -28,3 +28,8 @@ temp/
 .DS_Store
 Thumbs.db
 
+
+# dsh 侧与 .opencode 同规则（机器密钥 / per-person 覆盖 / 执行环境声明）
+.dsh/machines/*.secrets.env
+.dsh/machines/*.local.env
+.dsh/exec-env.local.env

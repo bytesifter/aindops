@@ -35,7 +35,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
 AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
-[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器声明面 .opencode/machines/active）"
+[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器声明面 <声明面根>/machines/active）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="provision"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION AM_YES="${AM_YES:-0}"
@@ -187,7 +187,7 @@ fi
 am_ssh_is_root || am_die "目标机需 root：$(am_ssh_target)"
 
 HAS_SECRETS=0
-[ -f "${AM_ROOT}/.opencode/machines/${AM_MACHINE}.secrets.env.age" ] && HAS_SECRETS=1
+[ -f "${AM_ROOT}/$(am_host_dir "${AM_ROOT}")/machines/${AM_MACHINE}.secrets.env.age" ] && HAS_SECRETS=1
 AM_EXPORT="export NODE_IP='${HOST}' HOST='${HOST}' REGISTRY='${REGISTRY}' BUILD_HOST='${BUILD_HOST:-${HOST}}' HAS_SECRETS='${HAS_SECRETS:-0}' \
 REGISTRY_UI='${REGISTRY_UI:-on}' \
 $(am_machine_env_prefix)"

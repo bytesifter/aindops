@@ -19,7 +19,7 @@
 [必须] 处置判定以双信号驱动；判定机制（会话活跃计算、处置分类、git 判定命令）的权威实现与契约见 `../_shared/references/classify-contract.md`（本文件不复述实现细节）：
 
 1. **代码对象**（分支/worktree）由 **git 状态**驱动：分支已合并 master + 工作区干净 = 代码终端态，直接清理，[禁止] 因会话未闲置而推迟代码对象清理。
-2. **会话对象**由**会话闲置时间**驱动：会话 `time_updated` 距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `.opencode/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号。
+2. **会话对象**由**会话闲置时间**驱动：会话 `time_updated` 距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号。
 
 ## 三、游离态固化（本 skill 拥有的固化）
 
@@ -35,7 +35,7 @@
 
 ## 四、清理审计与兜底（代码对象）
 
-[必须] **环境层适用性先读声明**：`.opencode/andops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
+[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
 
 [必须] **本地工作树 / 分支**的**删除**归 `and-feature-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
 
@@ -103,7 +103,7 @@
 
 ## 默认值
 
-- `session_idle_days`：见 and-env-tidy skill 默认（可经项目 `.opencode/andops.yaml` 覆盖）
+- `session_idle_days`：见 and-env-tidy skill 默认（可经项目 `<声明面根>/andops.yaml` 覆盖）
 - 报告目录：**`dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`**（master worktree 根下相对路径；时间戳子目录 + 固定文件名；skill 内置）
 
 [推荐] 执行时可按需手动输入覆盖（如 `--idle-days <天数>`）。

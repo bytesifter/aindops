@@ -6,13 +6,13 @@
 
 **边界**：本 skill 只做**机器域**（机器供给 / 修复 / 观测 / 执行）；项目侧部署归项目 `deploy/deploy.sh`；目标机 git / worktree 的建删归收口 / 看管三件套。[禁止] 在本文件定义项目部署或本地对象规则。
 
-> **形态**：本 skill 是**能力单元 + 观测 + 执行 + 不变量地板**，判断交 AI。判定依据还包括 `../../../.opencode/skills/_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）与 `safety-redlines.md`。规则按 **不变量 / 流程 / 手段** 三分（见 `./AGENTS-skill.md` §四）：不变量写死并配确定性校验；**手段 [禁止] 写死**，交 AI 依「目标 + 基础定义」决定并留痕。
+> **形态**：本 skill 是**能力单元 + 观测 + 执行 + 不变量地板**，判断交 AI。判定依据还包括 `../../../<声明面根>/skills/_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）与 `safety-redlines.md`。规则按 **不变量 / 流程 / 手段** 三分（见 `./AGENTS-skill.md` §四）：不变量写死并配确定性校验；**手段 [禁止] 写死**，交 AI 依「目标 + 基础定义」决定并留痕。
 
 ## 一、定位与加载
 
 - 归属：skill 内部参考文件（随 `and-machine-manage` skill 分发）
-- 执行入口：**仅 andops 仓库**（`.opencode/skills/and-machine-manage/`）；非 andops [必须] 拒绝
-- 操作对象：`.opencode/machines/` 声明的机器（由显式 `--machine` 指定）
+- 执行入口：**仅 andops 仓库**（`<声明面根>/skills/and-machine-manage/`）；非 andops [必须] 拒绝
+- 操作对象：`<声明面根>/machines/` 声明的机器（由显式 `--machine` 指定）
 - 加载条件：执行 `and-machine-manage` 时加载
 
 ## 二、分工边界与协调顺序
@@ -21,13 +21,13 @@
 
 协调顺序：**机器就绪（本 skill，人工触发）→ 目标机 git worktree（项目侧 skill）→ 应用 runtime（入口）**。
 
-## 三、机器配置（`.opencode/machines/`）
+## 三、机器配置（`<声明面根>/machines/`）
 
-- [必须] 机器配置落**本仓** `.opencode/machines/<machine>.env`（非密）+ `<machine>.secrets.env.age`（密钥，age 加密）。
-- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）指针 `.opencode/machines/active`。[禁止] 默认绑定单一「当前机」以外的隐式选择。
+- [必须] 机器配置落**本仓** `<声明面根>/machines/<machine>.env`（非密）+ `<machine>.secrets.env.age`（密钥，age 加密）。
+- [必须] 机器由调用者**显式指定**（`--machine <名>`）；缺省取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）指针 `<声明面根>/machines/active`。[禁止] 默认绑定单一「当前机」以外的隐式选择。
 - [禁止] 读其他项目仓的机器配置（项目内部闭环、禁止跨仓依赖）。
 - [必须] 密钥在**目标机**解密；明文 [禁止] 入库。
-- [禁止] 把**项目派生项**写进 `.opencode/machines/`——机器面只装**机器作用域**参数。
+- [禁止] 把**项目派生项**写进 `<声明面根>/machines/`——机器面只装**机器作用域**参数。
 - [必须] 机器**出网事实**在声明面声明：`DNS_SERVERS` 与 `PROXY_ENABLE` / `PROXY`；其**应用**的唯一权威见 §四.4。
 - [必须] **面向人的服务面开关**在声明面声明：`MONITOR`（监控栈）与 `REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI）；缺省 `on` / `5001`，off = 该面**整体 no-op 且不播报地址**。对外可达端点 [必须] 满足 §四.7 四闭合。
 - [必须] 机器**外部入口寻址**由声明面 `HOST` **派生** `BASE_DOMAIN = <HOST>.nip.io`；其**配置供给**（`*.<基域名>` → 本机地址）与**机器寻址清单**的唯一权威见 §四.10。缺 `HOST` 即**不就绪**，[禁止] 回落项目声明面（`deploy/envs/`）或内置默认。
@@ -124,7 +124,7 @@
 
 ### 4.9 测试/守卫不得写死自身 skill 名（不变量）
 
-skill 内的**测试 / 守卫** [禁止] 以字面量写死 skill 目录路径（如 `${ROOT}/skills/<名>/…`、`.opencode/skills/<名>/…`）；[必须] **由自身位置推导**：
+skill 内的**测试 / 守卫** [禁止] 以字面量写死 skill 目录路径（如 `${ROOT}/skills/<名>/…`、`<声明面根>/skills/<名>/…`）；[必须] **由自身位置推导**：
 
 ```bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -350,7 +350,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - **选择型意图**：由 AI 依【目标 + 基础定义 + 不变量】**组合 `act`** 兑现（清什么、清哪些、按什么顺序，AI 现场判断并留痕）。
 - **过程型意图**：表达为一组**带前置条件（`pre`）的步骤**；真正的依赖顺序写在 `pre` 里，[禁止] 固化为线性脚本；AI 依 `pre` 作拓扑排序（偏序）。
 
-判定依据：本文件 §四（能力面）/ §五（不变量地板）+ `../../../.opencode/skills/_shared/references/base-definition.md`。
+判定依据：本文件 §四（能力面）/ §五（不变量地板）+ `../../../<声明面根>/skills/_shared/references/base-definition.md`。
 
 ### 八.1 选择型意图（AI 组合 `act`）
 
@@ -402,4 +402,4 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 **最后更新**：2026-11-05
 **版本**：0.17
-**相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../.opencode/skills/_shared/references/base-definition.md`
+**相关文件**：../SKILL.md、`./norms/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../<声明面根>/skills/_shared/references/base-definition.md`

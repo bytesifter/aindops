@@ -24,7 +24,7 @@ from pathlib import Path
 
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 # 耐久源排除项（与报告 §八 一致）：openspec 产物与 .opencode/skills 镜像副本
-EXCLUDES = ["openspec", ".opencode/skills"]
+EXCLUDES = ["openspec", ".opencode/skills", ".dsh/skills"]
 
 
 def run(args):

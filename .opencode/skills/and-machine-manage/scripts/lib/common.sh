@@ -3,13 +3,19 @@
 # @component: and-machine-manage/lib/common
 # @desc:      公共层：仓库根定位 / 机器配置加载 / 日志 / 确认门禁 / 机器可读结果。
 #             被 machine.sh、checks/*、reclaim/*、provision/* source。
-#             机器名取机器声明面 `.opencode/machines/active`（回退 andops.yaml 的 active）；机器参数取
-#             `.opencode/machines/<machine>.env`（机器面；[禁止] 项目派生项，见 design D14）。
+#             机器名取机器声明面 `<声明面根>/machines/active`（回退 andops.yaml 的 active）；机器参数取
+#             `<声明面根>/machines/<machine>.env`（机器面；[禁止] 项目派生项，见 design D14）。
 # @type:      lib（定义函数与变量，不执行动作；不设 set -e）
 # ================================================================
 
 # ---- 本文件所在目录（lib/）----
 AM_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# ---- 声明面根探测（宿主无关，与 Python 侧同一规则；规则正文见 _shared/references/base-definition.md §六）----
+AM_SKILLS_DIR="$(cd "${AM_LIB_DIR}/../../.." && pwd)"
+AM_HOST_DIR=""
+# shellcheck source=/dev/null
+. "${AM_SKILLS_DIR}/_shared/declaration_root.sh"
 
 # ---- 机器出网事实：DNS 解析器键（声明面键，由调用方经 agents-defaults.yaml 注入）----
 # 出网/网络预处理（DNS 自愈）应用的唯一权威在本 skill（见 references/machine-standards.md §四）。
@@ -22,26 +28,35 @@ am_log()  { printf '[and-machine-manage] %s\n' "$*"; }
 am_warn() { printf '[and-machine-manage][WARN] %s\n' "$*" >&2; }
 am_die()  { printf '[and-machine-manage][ERROR] %s\n' "$*" >&2; exit 1; }
 
-# ---- 仓库根：AM_REPO_ROOT 覆盖 > 自 $PWD 上溯找 .opencode/andops.yaml ----
+# ---- 仓库根：AM_REPO_ROOT 覆盖 > 自 $PWD 上溯找声明面（.opencode/ 或 .dsh/ 下的 andops.yaml）----
+# 注意：命令替换里赋值无法回传父 shell，宿主的目录名用 am_host_dir 另取。
 am_repo_root() {
-    if [ -n "${AM_REPO_ROOT:-}" ]; then printf '%s' "${AM_REPO_ROOT}"; return 0; fi
-    local d="${PWD}" p
+    local d p
+    if [ -n "${AM_REPO_ROOT:-}" ]; then
+        ad_declaration_root "${AM_REPO_ROOT}" >/dev/null 2>&1 || return 1
+        printf '%s' "${AM_REPO_ROOT}"; return 0
+    fi
+    d="${PWD}"
     while [ -n "${d}" ] && [ "${d}" != "/" ]; do
-        if [ -f "${d}/.opencode/andops.yaml" ]; then printf '%s' "${d}"; return 0; fi
+        if ad_declaration_root "${d}" >/dev/null 2>&1; then printf '%s' "${d}"; return 0; fi
         p="$(dirname "${d}")"; [ "${p}" = "${d}" ] && break; d="${p}"
     done
     return 1
 }
 
-# ---- 活跃机器名：优先 `.opencode/machines/active`（机器声明面指针），回退 `.opencode/andops.yaml` 的 active ----
+# ---- 声明面根（宿主目录名，如 .opencode / .dsh）----
+am_host_dir() { ad_declaration_root "$1"; }
+
+# ---- 活跃机器名：优先 `<声明面根>/machines/active`（机器声明面指针），回退 andops.yaml 的 active ----
 am_machine_name() {
-    local root="$1" name="" f
-    f="${root}/.opencode/machines/active"
+    local root="$1" host="" name="" f
+    host="$(ad_declaration_root "${root}" 2>/dev/null)" || return 1
+    f="${root}/${host}/machines/active"
     if [ -f "${f}" ]; then
         name="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${f}" | head -n1)"
     fi
     if [ -z "${name}" ]; then
-        f="${root}/.opencode/andops.yaml"
+        f="${root}/${host}/andops.yaml"
         [ -f "${f}" ] || return 1
         name="$(sed -n 's/^[[:space:]]*active[[:space:]]*:[[:space:]]*//p' "${f}" | head -n1)"
         name="${name%%#*}"
@@ -54,8 +69,10 @@ am_machine_name() {
 
 # ---- 加载机器配置（机器面）到环境 ----
 am_load_machine() { # $1=仓库根  $2=机器名
-    local root="$1" machine="$2" envf="${1}/.opencode/machines/${2}.env"
-    [ -f "${envf}" ] || am_die "机器配置不存在：${envf}（机器名取自机器声明面 .opencode/machines/active）"
+    local root="$1" machine="$2" host
+    host="$(ad_declaration_root "${root}" 2>/dev/null)" || am_die "未找到声明面（${root} 下缺 .opencode/andops.yaml 或 .dsh/andops.yaml）"
+    local envf="${root}/${host}/machines/${machine}.env"
+    [ -f "${envf}" ] || am_die "机器配置不存在：${envf}（机器名取自机器声明面 ${host}/machines/active）"
     # shellcheck disable=SC1090
     . "${envf}"
     AM_ROOT="${root}"; AM_MACHINE="${machine}"

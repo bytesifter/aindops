@@ -39,7 +39,7 @@ $(for m in ${MECHS}; do printf '                      %-8s %s\n' "${m}" "${MECH_
   --target <对象>   目标（路径 / 单元 / 包名 / 镜像 / worktree；ns 非机器域，无删除动作）
   --intent <文本>   意图（用于 G1：如 decommission / orphan）
   --arg <值>        机制参数（如 service:vacuum-journal 的尺寸，默认 200M）
-  --machine <名>    目标机（缺省取 .opencode/machines/active）
+  --machine <名>    目标机（缺省取 <声明面根>/machines/active）
   --repo <路径>     仓库根
   --yes             破坏性动作确认（必需）
   --owner-confirm <码>  机主回执（G7 环境级破坏放行凭据；确认单印出）
@@ -72,7 +72,7 @@ case " ${MECH_OPS[$mech]} " in *" ${op} "*) ;; *) am_die "机制 ${mech} 未知�
 
 [ -n "${repo}" ] && AM_REPO_ROOT="${repo}"
 AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
-[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器声明面 .opencode/machines/active）"
+[ -n "${machine}" ] || machine="$(am_machine_name "${AM_ROOT}")" || am_die "未读到当前机器（机器声明面 <声明面根>/machines/active）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="act:${mech}:${op}"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION AM_YES="${AM_YES:-0}"

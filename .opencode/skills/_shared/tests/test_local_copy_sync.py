@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""local_copy_sync.py 单元测试（pytest）。"""
+"""local_copy_sync.py / check_skill_copy_sync.py 单元测试（pytest，宿主多镜像）。"""
+import json
 import sys
 from pathlib import Path
 
@@ -28,13 +29,19 @@ def build_src_tree(skills: Path) -> int:
     other = skills / "not-managed"
     other.mkdir()
     (other / "x.md").write_text("x\n", encoding="utf-8")
-    managed = [
-        "and-foo/SKILL.md",
-        "and-foo/references/a.md",
-        "_shared/util.py",
-        "_shared/tests/t.py",
-    ]
-    return len(managed)
+    return 4
+
+
+def prepare(monkeypatch, tmp_path: Path, hosts=(".opencode",)):
+    """建源树 + 宿主目录，返回 (root, 受管文件数)。"""
+    root = tmp_path
+    skills = root / "skills"
+    expected = build_src_tree(skills)
+    for host in hosts:
+        (root / host).mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(lcs, "ROOT", root)
+    monkeypatch.setattr(lcs, "SRC", skills)
+    return root, expected
 
 
 def test_walk_consistent_with_checker(tmp_path):
@@ -45,46 +52,65 @@ def test_walk_consistent_with_checker(tmp_path):
 
 
 def test_mirror_creates_then_idempotent(monkeypatch, tmp_path, capsys):
-    skills = tmp_path / "skills"
-    expected = build_src_tree(skills)
-    monkeypatch.setattr(lcs, "SRC", skills)
-    monkeypatch.setattr(lcs, "DST", tmp_path / ".opencode" / "skills")
+    _, expected = prepare(monkeypatch, tmp_path)
 
     assert lcs.main() == 0
-    first = __import__("json").loads(capsys.readouterr().out)
+    first = json.loads(capsys.readouterr().out)
     assert first["mirrored"] == expected
     assert first["removed"] == 0
+    assert first["targets"] == [".opencode/skills"]
 
     assert lcs.main() == 0
-    second = __import__("json").loads(capsys.readouterr().out)
+    second = json.loads(capsys.readouterr().out)
     assert second["mirrored"] == 0
 
 
+def test_mirror_two_hosts(monkeypatch, tmp_path, capsys):
+    _, expected = prepare(monkeypatch, tmp_path, hosts=(".opencode", ".dsh"))
+
+    assert lcs.main() == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["targets"] == [".opencode/skills", ".dsh/skills"]
+    assert payload["mirrored"] == expected * 2
+    assert (tmp_path / ".dsh" / "skills" / "and-foo" / "SKILL.md").is_file()
+
+
 def test_mirror_removes_only_dst(monkeypatch, tmp_path, capsys):
-    skills = tmp_path / "skills"
-    build_src_tree(skills)
+    prepare(monkeypatch, tmp_path)
     dst = tmp_path / ".opencode" / "skills"
-    monkeypatch.setattr(lcs, "SRC", skills)
-    monkeypatch.setattr(lcs, "DST", dst)
 
     assert lcs.main() == 0
     capsys.readouterr()
 
-    stale_rel = Path("and-foo") / "stale.md"
-    stale = dst / stale_rel
+    stale = dst / "and-foo" / "stale.md"
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_text("stale\n", encoding="utf-8")
 
     assert lcs.main() == 0
-    result = __import__("json").loads(capsys.readouterr().out)
+    result = json.loads(capsys.readouterr().out)
     assert result["removed"] == 1
     assert not stale.exists()
 
 
 def test_missing_source_rejected(monkeypatch, tmp_path, capsys):
+    prepare(monkeypatch, tmp_path)
     monkeypatch.setattr(lcs, "SRC", tmp_path / "nonexistent" / "skills")
-    monkeypatch.setattr(lcs, "DST", tmp_path / ".opencode" / "skills")
 
     assert lcs.main() == 1
-    payload = __import__("json").loads(capsys.readouterr().out)
+    payload = json.loads(capsys.readouterr().out)
     assert "error" in payload
+
+
+def test_checker_flags_drift_in_second_host(monkeypatch, tmp_path, capsys):
+    root, _ = prepare(monkeypatch, tmp_path, hosts=(".opencode", ".dsh"))
+    assert lcs.main() == 0
+    capsys.readouterr()
+
+    drifted = root / ".dsh" / "skills" / "and-foo" / "SKILL.md"
+    drifted.write_text("drifted\n", encoding="utf-8")
+
+    monkeypatch.setattr(copy_checker, "ROOT", root)
+    monkeypatch.setattr(copy_checker, "SRC", root / "skills")
+    assert copy_checker.main() == 1
+    out = capsys.readouterr().out
+    assert ".dsh/skills" in out

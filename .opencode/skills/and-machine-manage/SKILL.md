@@ -12,8 +12,8 @@ metadata:
 
 本 skill 是**机器域**（测试机的**机器供给 / 修复 / 观测 / 执行**）的唯一入口。它 **仅 andops 安装 / 使用**（`metadata.distribute: false`，不分发）；机器供给与写动作一律经本 skill、且**须用户输入驱动**。
 
-**执行入口**：仅 **andops 仓库**内（`.opencode/skills/and-machine-manage/`）。
-**操作对象**：`.opencode/machines/` 声明的机器（由显式 `--machine` 指定；缺省取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）指针 `.opencode/machines/active`）。
+**执行入口**：仅 **andops 仓库**内（`<声明面根>/skills/and-machine-manage/`）。
+**操作对象**：`<声明面根>/machines/` 声明的机器（由显式 `--machine` 指定；缺省取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）指针 `<声明面根>/machines/active`）。
 **标准权威源**：`references/machine-standards.md`（skill 内部唯一权威，随 skill 分发）；意图与 `pre` 见 `references/machine-standards.md` §八。
 
 ## 形态（AI-native）
@@ -27,18 +27,18 @@ metadata:
 
 ## 执行入口
 
-仅 **andops 仓库**内（`.opencode/skills/and-machine-manage/`）；[禁止] 在非-andops 项目执行。机器供给 / 写动作 [必须] **用户输入驱动**（显式 `--machine` 或缺省取 `.opencode/machines/active`），[禁止] 自动触发。
+仅 **andops 仓库**内（`<声明面根>/skills/and-machine-manage/`）；[禁止] 在非-andops 项目执行。机器供给 / 写动作 [必须] **用户输入驱动**（显式 `--machine` 或缺省取 `<声明面根>/machines/active`），[禁止] 自动触发。
 
 ## 入参
 
 | 参数 | 含义 | 默认 |
 |------|------|------|
 | `action` | `provision` / `repair` / `observe` / `act` / `retire` | 无（须显式） |
-| `machine` | 目标机器名 | 无（缺省取 `.opencode/machines/active`） |
+| `machine` | 目标机器名 | 无（缺省取 `<声明面根>/machines/active`） |
 
 - `act` 另需：`--mech <机制> --op <操作> --target <对象> [--intent <文本>] [--arg <值>] [--yes] [--owner-confirm <码>]`。
 - `provision` / `repair` 支持 `--plan`（只打印拓扑序）与 `--only <单元>[,…]`（选择型供给：选择集 = 指名单元 + `pre` 传递闭包，只能缩小计划；闭包含 `risk=env` 单元仍过机主闸门）；含环境级破坏单元（`risk=env`）时支持 `--owner-confirm <码>`（机主回执，G7 放行凭据）。
-- 机器参数取自 `.opencode/machines/<machine>.env`；密钥取自 `<machine>.secrets.env.age`（在目标机解密）。
+- 机器参数取自 `<声明面根>/machines/<machine>.env`；密钥取自 `<machine>.secrets.env.age`（在目标机解密）。
 - **声明面开关**：`MONITOR`（监控栈）、`REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI，人面向浏览器面）取自机器配置，缺省 `on` / `5001`；off = 该面**整体 no-op 且不播报地址**（语义见 `references/machine-standards.md` §三、§四.7）。**`OWNER_GATE`**（机主闸门，§五.2）：未声明 ≡ `on`（fail-safe），显式 `off` 才回退既有 G2 / G4；声明面是权威。
 - 目标机可达性：本机需 `ssh`；目标机需 `~/.ssh` 密钥就位。
 
@@ -46,7 +46,7 @@ metadata:
 
 - **仅 andops 使用**：本 skill [禁止] 在非-andops 项目执行；[禁止] 分发（`distribute: false`）。
 - **显式驱动**：机器供给 / 写动作 [必须] 用户输入驱动；[禁止] 自动触发。
-- **本仓闭环**：只读本仓 `.opencode/machines/`；[禁止] 读其他项目仓。
+- **本仓闭环**：只读本仓 `<声明面根>/machines/`；[禁止] 读其他项目仓。
 - **破坏性动作** [必须] 显式确认（如 `--yes`）。
 - **环境级破坏**（集群重建 / 机器退役档）[必须] 经**机主闸门**：先出确认单（含租户证据）再凭回执两段式放行；[禁止] 未向人出示确认单前计算或猜测回执码（语义见 `references/machine-standards.md` §五.2）。
 

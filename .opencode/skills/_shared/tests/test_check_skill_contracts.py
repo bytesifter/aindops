@@ -210,6 +210,48 @@ def test_modality_md_code_span_and_fence_exempt(monkeypatch, tmp_path):
     assert guard.modality_issues() == []
 
 
+def test_dsh_mirror_without_commands_face_passes(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / ".dsh" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    # dsh 无命令面：不产生「缺 command」项；副本存在即满足 I1
+    assert guard.four_surface_issues() == []
+
+
+def test_dsh_face_without_copy_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    (root / ".dsh").mkdir()
+    issues = guard.four_surface_issues()
+    assert any(".dsh" in item and "缺副本" in item for item in issues)
+
+
+def test_dsh_mirror_without_commands_face_passes(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / ".dsh" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    # dsh 无命令面：不产生「缺 command」项；副本存在即满足 I1
+    assert guard.four_surface_issues() == []
+
+
+def test_dsh_face_without_copy_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    (root / ".dsh").mkdir()
+    issues = guard.four_surface_issues()
+    assert any(".dsh" in item and "缺副本" in item for item in issues)
+
+
+def test_dsh_mirror_without_commands_face_passes(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / ".dsh" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    # dsh 无命令面：不产生「缺 command」项；副本存在即满足 I1
+    assert guard.four_surface_issues() == []
+
+
+def test_dsh_face_without_copy_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    (root / ".dsh").mkdir()
+    issues = guard.four_surface_issues()
+    assert any(".dsh" in item and "缺副本" in item for item in issues)
+
+
 def test_modality_py_hit_and_tests_exempt(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(

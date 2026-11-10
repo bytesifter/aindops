@@ -21,7 +21,7 @@ TAG = "[skill-residue]"
 def hollow_skill_dirs(root: Path) -> list[str]:
     """I1：返回「`and-*` 目录缺 `SKILL.md`」的相对路径清单。"""
     out: list[str] = []
-    for base in (root / "skills", root / ".opencode" / "skills"):
+    for base in (root / "skills", root / ".opencode" / "skills", root / ".dsh" / "skills"):
         if not base.is_dir():
             continue
         for entry in sorted(base.iterdir()):

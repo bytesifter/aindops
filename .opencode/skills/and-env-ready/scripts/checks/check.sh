@@ -15,6 +15,13 @@
 # ================================================================
 set -uo pipefail
 
+# 声明面根探测（宿主无关，与 Python 侧同一规则）：规则正文见
+# skills/_shared/references/base-definition.md §六
+AD_SHARED_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../_shared" && pwd)"
+AD_HOST_DIR=""
+# shellcheck source=/dev/null
+. "${AD_SHARED_DIR}/declaration_root.sh"
+
 AD_REPO=""
 AD_JSON=0
 
@@ -23,7 +30,7 @@ usage() {
 and-env-ready 只读五面诊断（配置 / skill / 机器 / 项目实现 / 制品）
 
 用法: check.sh [--repo <路径>] [--json]
-  --repo <路径>  仓库根（缺省自 $PWD 上溯找 .opencode/andops.yaml）
+  --repo <路径>  仓库根（缺省自 $PWD 上溯找声明面（.opencode/ 或 .dsh/ 下的 andops.yaml））
   --json         机器可读结果（JSON）
   -h|--help      本帮助
 EOF
@@ -39,10 +46,14 @@ while [ $# -gt 0 ]; do
 done
 
 ad_find_root() {
-    if [ -n "${AD_REPO}" ]; then printf '%s' "${AD_REPO}"; return 0; fi
-    local d="${PWD}" p
+    local d p
+    if [ -n "${AD_REPO}" ]; then
+        ad_declaration_root "${AD_REPO}" >/dev/null 2>&1 || return 1
+        printf '%s' "${AD_REPO}"; return 0
+    fi
+    d="${PWD}"
     while [ -n "${d}" ] && [ "${d}" != "/" ]; do
-        if [ -f "${d}/.opencode/andops.yaml" ]; then printf '%s' "${d}"; return 0; fi
+        if ad_declaration_root "${d}" >/dev/null 2>&1; then printf '%s' "${d}"; return 0; fi
         p="$(dirname "${d}")"; [ "${p}" = "${d}" ] && break; d="${p}"
     done
     return 1
@@ -77,12 +88,19 @@ ad_kv_json() { # 取 JSON 字符串值：ad_kv_json <文件> <键>
     sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$1" | head -n1
 }
 
-ROOT="$(ad_find_root)" || { printf '未找到仓库根（缺 .opencode/andops.yaml）；用 --repo 指定\n' >&2; exit 2; }
+ROOT="$(ad_find_root)" || { printf '未找到仓库根（缺声明面 andops.yaml：.opencode/ 或 .dsh/ 下）；用 --repo 指定\n' >&2; exit 2; }
+# 声明面根（宿主目录名）：命令替换里赋值无法回传父 shell，故在父 shell 再算一次
+AD_HOST_DIR="$(ad_declaration_root "${ROOT}" 2>/dev/null)" || {
+    ad_declaration_root "${ROOT}" >&2
+    printf '声明面根解析失败：%s\n' "${ROOT}" >&2
+    exit 2
+}
+AD_HOST="${ROOT}/${AD_HOST_DIR}"
 PROJ="$(basename "${ROOT}")"
 DEPLOY_DIR="${ROOT}/deploy"
-YAML="${ROOT}/.opencode/andops.yaml"
-ACTIVE_FILE="${ROOT}/.opencode/machines/active"
-EXECF="${ROOT}/.opencode/exec-env.local.env"
+YAML="${AD_HOST}/andops.yaml"
+ACTIVE_FILE="${AD_HOST}/machines/active"
+EXECF="${AD_HOST}/exec-env.local.env"
 
 SRC_MODE=0
 [ -f "${ROOT}/cli/templates/AGENTS.md.template" ] && SRC_MODE=1
@@ -117,13 +135,13 @@ ad_rec 配置 C0 指针面 "${PTR_STATUS}" "${PTR_DETAIL}"
 # ---- 声明面（机器 active + env 适用性）----
 ACTIVE=""; ENV_VAL=""
 if [ ! -f "${YAML}" ]; then
-    ad_rec 配置 C1 声明面 FAIL "缺 .opencode/andops.yaml（跑 and update 生成）"
+    ad_rec 配置 C1 声明面 FAIL "缺 ${AD_HOST_DIR}/andops.yaml（跑 and update 生成）"
 else
     [ -f "${ACTIVE_FILE}" ] && ACTIVE="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${ACTIVE_FILE}" | head -n1)"
     ENV_VAL="$(ad_kv "${YAML}" env)"
     [ -n "${ENV_VAL}" ] || ENV_VAL="auto"
     if [ -z "${ACTIVE}" ]; then
-        ad_rec 配置 C1 声明面 FAIL "未声明当前机器——填 .opencode/machines/active（内容 = 机器名）"
+        ad_rec 配置 C1 声明面 FAIL "未声明当前机器——填 ${AD_HOST_DIR}/machines/active（内容 = 机器名）"
     elif [ "${ENV_VAL}" != "auto" ] && [ "${ENV_VAL}" != "skip" ]; then
         ad_rec 配置 C1 声明面 FAIL "env 取值非法：${ENV_VAL}（应为 auto|skip）"
     else
@@ -135,7 +153,7 @@ fi
 if [ -z "${ACTIVE}" ]; then
     ad_rec 配置 C2 机器声明面 SKIP "依赖声明面（active 未声明）"
 else
-    ENVF="${ROOT}/.opencode/machines/${ACTIVE}.env"
+    ENVF="${AD_HOST}/machines/${ACTIVE}.env"
     if [ ! -f "${ENVF}" ]; then
         ad_rec 配置 C2 机器声明面 FAIL "active=${ACTIVE} 无对应 machines/${ACTIVE}.env（建该文件并填机器作用域键）"
     else
@@ -165,8 +183,8 @@ fi
 
 # ---- 机器面 HOST（M0 核对 host 的基域名用；从声明面解析，不 source）----
 MF_HOST=""
-if [ -n "${ACTIVE:-}" ] && [ -f "${ROOT}/.opencode/machines/${ACTIVE}.env" ]; then
-    MF_HOST="$(sed -n 's/^[[:space:]]*HOST[[:space:]]*=[[:space:]]*//p' "${ROOT}/.opencode/machines/${ACTIVE}.env" | head -n1 | tr -d '"'"'"'')"
+if [ -n "${ACTIVE:-}" ] && [ -f "${AD_HOST}/machines/${ACTIVE}.env" ]; then
+    MF_HOST="$(sed -n 's/^[[:space:]]*HOST[[:space:]]*=[[:space:]]*//p' "${AD_HOST}/machines/${ACTIVE}.env" | head -n1 | tr -d '"'"'"'')"
 fi
 
 # ---- 执行环境面（exec-env.local.env）----
@@ -178,7 +196,7 @@ else
         ad_rec 配置 C3 执行环境面 FAIL "POSIX_SHELL 为空（填运行命令，或删文件回退 bash）"
     elif ! git -C "${ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         ad_rec 配置 C3 执行环境面 PASS "POSIX_SHELL 已声明（非 git 仓，跳过忽略校验）"
-    elif git -C "${ROOT}" check-ignore -q ".opencode/exec-env.local.env" 2>/dev/null; then
+    elif git -C "${ROOT}" check-ignore -q "${AD_HOST_DIR}/exec-env.local.env" 2>/dev/null; then
         ad_rec 配置 C3 执行环境面 PASS "POSIX_SHELL 已声明且被 gitignore"
     else
         ad_rec 配置 C3 执行环境面 FAIL "exec-env.local.env 未被 .gitignore 忽略（可能误入库）"
@@ -208,7 +226,7 @@ else
         [ -n "${keys}" ] && misplaced="${misplaced} $(basename "${f}"):${keys}"
     done
     if [ -n "${misplaced}" ]; then
-        ad_rec 配置 C4 项目环境配置 FAIL "deploy/envs/ 混入机器作用域键 / 已退役键:${misplaced}（机器事实归 .opencode/machines/<machine>.env；BASE_DOMAIN 已退役，由 HOST 派生）"
+        ad_rec 配置 C4 项目环境配置 FAIL "deploy/envs/ 混入机器作用域键 / 已退役键:${misplaced}（机器事实归 ${AD_HOST_DIR}/machines/<machine>.env；BASE_DOMAIN 已退役，由 HOST 派生）"
     elif [ ! -f "${DEPLOY_DIR}/envs/example.env" ]; then
         ad_rec 配置 C4 项目环境配置 PASS "envs 就绪（${env_cnt} 个环境；缺 example.env 模板）"
     else
@@ -233,19 +251,19 @@ fi
 # ================================================================
 # skill 面（工具面 / 副本 / 版本漂移）
 # ================================================================
-MANIFEST="${ROOT}/.opencode/.andops-manifest.json"
+MANIFEST="${AD_HOST}/.andops-manifest.json"
 if [ ! -f "${MANIFEST}" ]; then
-    ad_rec skill S0 工具面/漂移 FAIL "缺 .opencode/.andops-manifest.json（未安装？跑 and update）"
+    ad_rec skill S0 工具面/漂移 FAIL "缺 ${AD_HOST_DIR}/.andops-manifest.json（未安装？跑 and update）"
 else
     miss=""
     for id in $(ad_manifest_array "${MANIFEST}" commands); do
-        [ -f "${ROOT}/.opencode/commands/${id}.md" ] || miss="${miss} command:${id}"
+        [ -f "${AD_HOST}/commands/${id}.md" ] || miss="${miss} command:${id}"
     done
     for id in $(ad_manifest_array "${MANIFEST}" skills); do
         if [ "${id}" = "_shared" ]; then
-            [ -d "${ROOT}/.opencode/skills/_shared" ] || miss="${miss} skills:_shared"
+            [ -d "${AD_HOST}/skills/_shared" ] || miss="${miss} skills:_shared"
         else
-            [ -f "${ROOT}/.opencode/skills/${id}/SKILL.md" ] || miss="${miss} skills:${id}"
+            [ -f "${AD_HOST}/skills/${id}/SKILL.md" ] || miss="${miss} skills:${id}"
         fi
     done
     cmp_repo=""
@@ -335,7 +353,7 @@ if [ "${ENV_VAL}" = "skip" ]; then
 elif [ ! -f "${ENTRY}" ]; then
     ad_rec 机器 M0 环境就绪 SKIP "无标准入口（deploy/deploy.sh），就绪面不适用"
 elif [ -z "${ACTIVE}" ]; then
-    ad_rec 机器 M0 环境就绪 SKIP "未声明当前机器（.opencode/machines/active）"
+    ad_rec 机器 M0 环境就绪 SKIP "未声明当前机器（${AD_HOST_DIR}/machines/active）"
 elif [ "${JSON_BAD}" = 1 ]; then
     ad_rec 机器 M0 环境就绪 SKIP "入口 check --json 不可用（形态非法，见项目实现面）→ 就绪面无法读取"
 else
@@ -389,13 +407,13 @@ fi
 # ---- M1 机器底座只读转述面（只读、不抢判者）：转述 and-machine-manage check，[禁止] 重判 / 动写 ----
 # and-machine-manage 为「仅本仓」skill：本仓可用（源或副本）；下游项目不安装 -> 跳过（不适用）。
 AM_SKILL=""
-for _cand in "${ROOT}/skills/and-machine-manage" "${ROOT}/.opencode/skills/and-machine-manage"; do
+for _cand in "${ROOT}/skills/and-machine-manage" "${AD_HOST}/skills/and-machine-manage"; do
     if [ -f "${_cand}/scripts/checks/check.sh" ]; then AM_SKILL="${_cand}"; break; fi
 done
 if [ -z "${AM_SKILL}" ]; then
     ad_rec 机器 M1 机器底座 SKIP "不适用：无 and-machine-manage（仅本仓 skill，下游项目不安装）"
 elif [ -z "${ACTIVE}" ]; then
-    ad_rec 机器 M1 机器底座 SKIP "未声明当前机器（.opencode/machines/active）→ 无从定位机器底座"
+    ad_rec 机器 M1 机器底座 SKIP "未声明当前机器（${AD_HOST_DIR}/machines/active）→ 无从定位机器底座"
 else
     AM_OUT="$(${RUNNER} "${AM_SKILL}/scripts/checks/check.sh" --machine "${ACTIVE}" --repo "${ROOT}" --json 2>/dev/null)"; AM_RC=$?
     if printf '%s' "${AM_OUT}" | grep -q '"items"'; then

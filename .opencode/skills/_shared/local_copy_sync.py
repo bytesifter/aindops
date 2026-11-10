@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""本地镜像：feature worktree 内自举同步 skill 运行期副本。
+"""本地镜像：feature worktree 内自举同步 skill 运行期副本（按已装宿主枚举）。
 
 场景分工（规范唯一权威见 norms/AGENTS-skill.md §五）：
 - feature worktree：本脚本把【当前 worktree】的 skills/ 镜像到同 worktree 的
-  .opencode/skills/，使会话运行期读到本轮改动——测试的 skill = 本轮改的 skill。
+  各已装宿主技能目录（`.opencode/skills/`、`.dsh/skills/`，取宿主目录存在者），
+  使会话运行期读到本轮改动——测试的 skill = 本轮改的 skill。
 - master 主工作树：副本再生归 `and update`（正源部署），[禁止] 用本脚本替代。
 
 口径与 check_skill_copy_sync.walk 一致（tests/ 有用例锚定）：顶层 `and-*/`
-与 `_shared/`，跳过 __pycache__。单向全量镜像：源 -> 副本，幂等，
+与 `_shared/`，跳过 __pycache__。单向全量镜像：源 -> 每个副本，幂等，
 并清除副本侧源中不存在的文件（副本面归工具所有，不承载人工改动）。
 
 自举约束：源 [必须] 由脚本自身位置推导（本脚本所在仓库 / worktree 的
-skills/），[禁止] 跨 worktree 取源；目标 [必须] 为同一 worktree 的
-.opencode/skills/。
+skills/），[禁止] 跨 worktree 取源；目标 [必须] 为同一 worktree 的宿主技能目录。
 
-输出：JSON（stdout）—— { mirrored, removed, source, target }
+输出：JSON（stdout）—— { mirrored, removed, source, targets, per_target }
 退出码：0 成功；1 源不存在。
 """
 import filecmp
@@ -25,8 +25,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "skills"
-DST = ROOT / ".opencode" / "skills"
+HOST_DIRS = (".opencode", ".dsh")
 SKIP_DIRS = {"__pycache__"}
+
+
+def mirror_dirs() -> list[Path]:
+    """镜像目标：宿主目录存在者的 `<host>/skills/`（不存在则不新建宿主面）。"""
+    return [ROOT / host / "skills" for host in HOST_DIRS if (ROOT / host).is_dir()]
 
 
 def walk(base: Path) -> set[str]:
@@ -63,27 +68,42 @@ def main() -> int:
                          ensure_ascii=False))
         return 1
     src_files = walk(SRC)
-    DST.mkdir(parents=True, exist_ok=True)
-    dst_files = walk(DST)
+    targets = mirror_dirs()
+    if not targets:
+        print(json.dumps({"error": f"没有可镜像的宿主目录：{ROOT}（缺 .opencode/ 与 .dsh/）"},
+                         ensure_ascii=False))
+        return 1
 
-    removed = sorted(dst_files - src_files)
-    for rel in removed:
-        (DST / rel).unlink()
-    prune_empty_dirs(DST)
+    total_mirrored = 0
+    total_removed = 0
+    per_target: dict[str, dict[str, int]] = {}
+    for dst in targets:
+        dst.mkdir(parents=True, exist_ok=True)
+        dst_files = walk(dst)
 
-    mirrored = 0
-    for rel in sorted(src_files):
-        s = SRC / rel
-        d = DST / rel
-        if d.is_file() and filecmp.cmp(s, d, shallow=False):
-            continue
-        d.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(s, d)
-        mirrored += 1
+        removed = sorted(dst_files - src_files)
+        for rel in removed:
+            (dst / rel).unlink()
+        prune_empty_dirs(dst)
+
+        mirrored = 0
+        for rel in sorted(src_files):
+            s = SRC / rel
+            d = dst / rel
+            if d.is_file() and filecmp.cmp(s, d, shallow=False):
+                continue
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, d)
+            mirrored += 1
+
+        total_mirrored += mirrored
+        total_removed += len(removed)
+        per_target[dst.relative_to(ROOT).as_posix()] = {"mirrored": mirrored, "removed": len(removed)}
 
     print(json.dumps(
-        {"mirrored": mirrored, "removed": len(removed),
-         "source": str(SRC), "target": str(DST)},
+        {"mirrored": total_mirrored, "removed": total_removed,
+         "source": str(SRC), "targets": [t.relative_to(ROOT).as_posix() for t in targets],
+         "per_target": per_target},
         ensure_ascii=False))
     return 0
 

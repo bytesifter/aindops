@@ -1,0 +1,121 @@
+# and-env-tidy 环境看管标准（skill 内部权威）
+
+本文档是 `and-env-tidy` skill 的**行为标准唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-env-tidy/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+**边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）、**游离态固化**与应用制品 / 缓存占用分析（经入口清理）；feature 态固化归 `and-feature-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`，**基础镜像预热归 `and-feature-qualify` / `and-feature-admit`**。[禁止] 在本文件定义 feature 态固化、合并规则或预热规则。
+
+## 一、定位与加载
+
+- 归属：skill 内部参考文件（随 `and-env-tidy` skill 分发）
+- 执行入口：**master worktree**（非 master 会话拒绝）
+- 操作对象：项目全部本地工作树 / feature 分支 / 会话（含游离态，`git -C <目录>` 定向）+ 目标机应用制品 / 缓存（经入口）
+- 加载条件：执行 `and-env-tidy` 时加载
+- 边界：本文件只收环境看管约定
+
+## 二、双信号模型
+
+[必须] 处置判定以双信号驱动；判定机制（会话活跃计算、处置分类、git 判定命令）的权威实现与契约见 `../_shared/references/classify-contract.md`（本文件不复述实现细节）：
+
+1. **代码对象**（分支/worktree）由 **git 状态**驱动：分支已合并 master + 工作区干净 = 代码终端态，直接清理，[禁止] 因会话未闲置而推迟代码对象清理。
+2. **会话对象**由**会话闲置时间**驱动：会话 `time_updated` 距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号。
+
+## 三、游离态固化（本 skill 拥有的固化）
+
+[必须] 对**其他会话 / 无会话的游离态**（`detached`，无 checkout 分支）有未提交工作或未入主干提交的对象执行固化链：提交未提交工作 → 落分支（`git -C <目录> switch -c feature/<候选名>`）→ 合并 master→feature 同步 → 推送远端。**当前会话所在的游离态不在此列**（归 `and-feature-qualify`，见本 §末段）。
+
+[必须] 游离态视为 feature 分支的前置状态（opencode 先建 HEAD 型 worktree，分支是固化产物），落分支是核心动作；但落分支的归属按**会话**切——当前会话的游离态由 `and-feature-qualify` 落分支，本 skill 只对其他会话 / 无会话的游离态落分支（归属按会话切：当前会话见 `../../and-feature-qualify/SKILL.md` 的「安全红线」段，其他 / 无会话见本 skill `../SKILL.md` 的「安全红线」段）。
+
+[必须] 固化操作通过 `git -C <目录>` 定向执行，[禁止] 依赖 shell 当前工作目录执行任何 git 命令。
+
+[推荐] commit message 基于关联会话内容主题化总结（一句话）；不满意可 `git commit --amend`。
+
+[禁止] 本 skill 对 **feature 态**（有 checkout 分支）或**当前会话所在的游离态**的 worktree 执行固化——两者固化均归 `and-feature-qualify`。遇此类脏对象 [必须] 保留、报告（不删除、不落分支、不提交），报告显式给出「归 and-feature-qualify 固化」指引。
+
+## 四、清理审计与兜底（代码对象）
+
+[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
+
+[必须] **本地工作树 / 分支**的**删除**归 `and-feature-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
+
+[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其 **OpenCode 记录是否已消失**（`GET /api/worktree` 不再含该目录）与分支是否已删；发现**残留** → [必须] **兜底**执行 **`DELETE /api/worktree {projectID, directory, force:false}`**（`projectID` 为完整 id，见 `../references/inventory-contract.md`）→ **删本地分支**（序列见下条）。[禁止] 以 `git worktree remove` 作为**本地工作树**的兜底原语（对已注销残留为 no-op，且回落 git 会制造孤儿）。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
+
+[必须] **孤儿记录对账**：对盘点产出的 `orphan_records`（OpenCode 记录在、`git_worktrees` 无），[必须] 按 `../worktree_classify.py` 的判据处置——目录空且**非活跃 / 当前会话落点** → 记为可处置（`disposal=purge`）；被活跃 / 当前会话落点引用或目录非空 → **保留**并在报告标注。[禁止] 臆断删除被引用或非空目录。对 `purge` 项 [必须] **执行空壳清理**：删除空目录（普通目录删除，非 git 动作；[禁止] `git worktree remove` / `--force`），并核验目录已消失。OpenCode 记录在该目录不存在后由服务重启自动回收（`DELETE` 对 orphan 返回 `400 WorktreeError`、`refresh` 为空操作，见 `../references/inventory-contract.md`），未重启时记「记录待回收」。`[禁止]` 清理非空目录。
+
+[必须] **删本地分支序列（已合并对象）**：`git branch -d <分支>` 在分支配有 upstream 时按 **upstream** 判「是否全并入」，上游落后 / 分叉即**误拒**——即使该分支已并入 master（活样本：`feature/deploy-monitoring-init` 已并入 master，仅因领先上游 1 提交被拒）。故 [必须] **先去误因再删**：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有上游则 `git branch --unset-upstream <分支>` 摘除该过期配置 → `git branch -d <分支>`（此时判据回退为 HEAD = master）。无上游则跳过摘除、直接 `-d`。该序列 [禁止] 视为「绕过 git 拒绝」：`-d` 仍把关（未并入 master 即拒、拒绝即停），全程 [禁止] `-D` / `--force`。
+
+[必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
+
+[必须] 审计与兜底时 [必须] **兜底**回收 **分支派生对象（目标机工作树 + ns + 镜像 tag）**，按操作类型分属两侧：**目标机工作树**归本 skill——经 ssh 直驱目标机 git `git worktree list` 求差得孤儿，执行 `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，拒绝即停）；**ns + 镜像 tag** 归**标准入口** `recycle --env <活跃环境> --branch <分支>`（幂等）。**主回收在 `and-feature-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 目标机工作树路径为 `分支` 的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
+
+[必须] **集群侧派生残留对账（cluster → 台账反向枚举）**：派生规则变更后旧名不可由分支台账推出（`./norms/AGENTS-deploy.md` §四 造态政策），ns 残留 [必须] 自集群侧反向对账——经 ssh 目标机**只读**执行 `kubectl get ns -o json`（只读直连依据 `../../_shared/references/safety-redlines.md` §二 测试验证类只读条款），按归属标注（`<项目>-ns-owner`，入口部署时写）优先、ns 前缀（`deploy/project.yaml` 项目身份）兜底圈定本项目 ns，与**分支台账**判主：① 归属分支活且未合并 → 有主保留；② 已合并或分支消亡 → **派生残留**，入报告稳定小节 `## 派生残留（无主）`（结构见 `../../_shared/templates/governance-report.md`），交 `and-feature-discard` 逐对象授权处置；③ 无标注且前缀不匹配 → **未归类保守保留**并报告标注。[禁止] 直连集群执行变更（回收一律经入口 `recycle --ns --branch`，见 `./norms/AGENTS-deploy.md` §三 / §八）；[禁止] 以「无异常」替代对账记录。镜像 tag 的占用证据源沿用本节「应用制品 / 缓存占用分析」的 registry 画像（本对账只判 ns 归属）。
+
+[禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
+
+[必须] **应用制品 / 缓存占用分析**：审计时 [必须] 合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节（结构见报告模板）：给出各命名空间 / 仓库的 tag 数、占用、活跃分支引用与建议。
+
+[必须] **应用制品清理经入口、人工确认为前提**：应用制品（应用镜像 tag / 构建基础镜像缓存）的清理 [必须] 经**标准入口 `prune`** 执行（入口未暴露 → 记原因，[禁止] 直连集群 / registry 改）；[必须] 以治理报告的**人工确认**为前提，本 skill [禁止] 自动删除应用制品。本 skill **不承担预热**（基础镜像预热归 `and-feature-qualify` / `and-feature-admit`）。
+
+[必须] **声明落点之外的游离物审计**：对**声明落点之外**的对象——目标机 home 根等位置的项目副本 / 运行产物（游离的仓库克隆、部署日志、临时脚本、临时 env 文件）——[必须] 只入**只读清单**，按 owner（**入口 / 人 / 未归类**）报告；[禁止] 删除、移动或以其他方式处置（清理归物主：入口 / 人）。落点约定见 `./norms/AGENTS-deploy.md` §五。发现的这类对象 [必须] 在报告中标注「**落点违规**」，使「一次性产物也有固定落点、用后即清」可收敛。
+
+## 五、会话闲置回收与未合并对象
+
+[必须] 会话 `time_updated` 距今超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 删除会话（先固化后回收）；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。
+
+[必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
+
+[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 回收（仅删会话记录），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
+
+[必须] 对未合并 master 的分支：分支 [必须] 保留（change in-progress → 迭代在飞；否则待合并 pending_merge，**合并门禁与 feature→master 合并归 `and-feature-admit`**）；其沙箱与会话按会话闲置判定回收（recycle：回收沙箱+会话，保留分支）。
+
+## 六、change 状态门控
+
+[必须] 以 openspec change 状态门控**分支**处置：change in-progress → 其关联分支 [禁止] 清理（迭代在飞）；complete / archived → 分支可进入终端态 / 待合并判定。孤儿对象（无 change）按代码状态判定（已合并=完成可清理，未合并=待合并保留），会话仍按 §五 闲置单独判定。
+
+> change 归档（complete + 分支已合并/无分支 → `openspec archive`）归 `and-feature-admit`（见其 `references/integration-standards.md`）；本 skill 只标注分支可清理/待合并，不执行归档。
+
+## 七、停止纪律（少用阻断）
+
+[必须] 无异常时连续执行、不停顿等待确认；仅在「目标塌」时停下：
+
+1. **单对象 git 命令失败**（删脏 worktree 被拒、删 checkout 中分支被拒）→ 该对象停、报告，**继续其他对象**
+2. 治理标准未覆盖某对象 → 停下报告，[禁止] 自行臆断标准执行删除
+3. 调用者显式中断
+
+[必须] **环境回收（入口 `recycle`）失败 → 记原因，继续**（不阻断治理链）。
+
+[必须] **应用制品清理（入口 `prune`）失败 / 入口未暴露 → 记原因，继续**（不阻断治理链）；[禁止] 以直接操作集群 / registry 替代。
+
+[禁止] 使用 `git branch -D`、`git worktree remove --force` 等强制手段绕过 git 拒绝。合并冲突与归档错误由 `and-feature-admit` 处理，不在本 skill 范围。
+
+## 八、报告要求
+
+[必须] 每次治理产出**环境治理报告**并落盘。[必须] 报告**分两次写同一文件**：**总览节**在动手前先落盘 → 固化/清理 → **结果节**动手后补落（保证「会话删除前总览已在盘上」）。
+
+[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 / 总览 / 残区 / 图例）可自由排布，**交接面**（契约小节 `## 候选对象（未合并）` 与 `## 派生残留（无主）`）稳定、[禁止] 改动；机器读面 = 无。
+
+报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/AGENTS-docs.md` §1.8）。
+
+[必须] **集群侧对账的观测三态**：入口未声明（`./norms/AGENTS-deploy.md` §七①）/ 未就绪（②）/ 无运行时（③）→ 集群侧派生残留对账 [必须] 记「**未观测（原因）**」并入报告「要点·需要你处理」，[禁止] 记「不适用」——三态判据指针引用 `./norms/AGENTS-deploy.md` §七，本文件不复述；`env: skip` 项目整体不适用（§四 环境层适用性先读声明）。
+
+[必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的治理报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断治理链。
+
+## 默认值
+
+- `session_idle_days`：见 and-env-tidy skill 默认（可经项目 `<声明面根>/andops.yaml` 覆盖）
+- 报告目录：**`dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`**（master worktree 根下相对路径；时间戳子目录 + 固定文件名；skill 内置）
+
+[推荐] 执行时可按需手动输入覆盖（如 `--idle-days <天数>`）。
+
+## 档位（profile）
+
+| 档位 | 行为 |
+|------|------|
+| apply（默认） | 盘点 + 游离态固化 / 清理 / 回收（动手） |
+| report-only | 只盘点、只出报告，不动手 |
+
+两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
+**最后更新**：2026-11-08
+**版本**：2.2
+**相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

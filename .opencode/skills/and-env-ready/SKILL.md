@@ -1,7 +1,7 @@
 ---
 name: and-env-ready
 version: 0.8.1
-description: "AndOps 项目智能诊断与配置自理（执行入口=当前项目，可分发，AI 智能判定）：对当前项目做只读五面诊断——配置（.opencode 声明 / 机器声明面 machines/ / 项目层面 deploy/ 配置与 deploy/project.yaml）· skill（工具面 / 漂移）· 机器（环境就绪，经入口就绪读面 + 机器底座只读转述）· 项目实现（入口契约的可观测形态）· 制品（镜像清单齐备与命名）——并对配置问题做智能修复（缺补 / 错正，经确认 · 幂等 · 复检为绿），提供整备（经入口驱动制品预热 warm + 生成缺失声明）与就绪度报告，使其他 and-* skill 与项目入口可用。当用户要求检查 / 修复 AndOps 在本项目的配置与就绪、或 and init/update 后上手时使用。反触发：部署环境诊断 / 引导（走 and-feature-qualify / and-feature-admit / and-env-tidy）、机器供给 / 修复 / 回收（走 and-machine-manage）、机械安装 / 更新 / 回滚（走 and CLI）、实现缺陷修复（走项目自身）、制品清理（走 and-env-tidy）、文档体系 / 实现自洽审计（走 and-*-audit）、普通 git 操作。"
+description: "AndOps 项目智能诊断与配置自理（执行入口=当前项目，可分发，AI 智能判定）：对当前项目做只读五面诊断——配置（声明面根 声明 / 机器声明面 machines/ / 项目层面 deploy/ 配置与 deploy/project.yaml）· skill（工具面 / 漂移）· 机器（环境就绪，经入口就绪读面 + 机器底座只读转述）· 项目实现（入口契约的可观测形态）· 制品（镜像清单齐备与命名）——并对配置问题做智能修复（缺补 / 错正，经确认 · 幂等 · 复检为绿），提供整备（经入口驱动制品预热 warm + 生成缺失声明）与就绪度报告，使其他 and-* skill 与项目入口可用。当用户要求检查 / 修复 AndOps 在本项目的配置与就绪、或 and init/update 后上手时使用。反触发：部署环境诊断 / 引导（走 and-feature-qualify / and-feature-admit / and-env-tidy）、机器供给 / 修复 / 回收（走 and-machine-manage）、机械安装 / 更新 / 回滚（走 and CLI）、实现缺陷修复（走项目自身）、制品清理（走 and-env-tidy）、文档体系 / 实现自洽审计（走 and-*-audit）、普通 git 操作。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -23,7 +23,7 @@ metadata:
 
 | 面 | 只读诊断内容 |
 |----|--------------|
-| 配置 | `.opencode`（`andops.yaml` / `exec-env.local.env` / manifest/副本）· 机器声明面 `machines/<m>.env` 与 `machines/active`（判据 `./norms/AGENTS-deploy.md` §九）· 项目层面 `deploy/envs/<env>.env` 与 `deploy/project.yaml` |
+| 配置 | `声明面根`（`andops.yaml` / `exec-env.local.env` / manifest/副本）· 机器声明面 `machines/<m>.env` 与 `machines/active`（判据 `./norms/AGENTS-deploy.md` §九）· 项目层面 `deploy/envs/<env>.env` 与 `deploy/project.yaml` |
 | skill | 工具面 / 副本一致性 / 版本漂移 |
 | 机器 | 环境就绪（**只读**，经入口 `check --json` 就绪读面；未产出 JSON → 位置态跳过）· 机器底座（**只读转述** `and-machine-manage check`；仅 andops，下游 SKIP） |
 | 项目实现 | 入口契约的**可观测形态**（判据 `./norms/AGENTS-deploy.md` §三；入口存在 / 标准动词具备 / 就绪读面形态） |
@@ -33,7 +33,7 @@ metadata:
 
 ```
   面       对象                          诊断 / 修复
-  配置     .opencode + 机器声明面 + 项目层面  and-env-ready（本 skill）——诊断 + 修复（仅配置问题）
+  配置     声明面根 + 机器声明面 + 项目层面  and-env-ready（本 skill）——诊断 + 修复（仅配置问题）
   skill    工具面 / 副本 / 漂移           and-env-ready——诊断（修复 = 机械安装，归 and CLI）
   机器     机器底座（runtime/k8s/…）       and-machine-manage——诊断 + 修复；readiness 只读诊断环境就绪（经入口 `check --json`）+ 只读转述 `and-machine-manage check`（仅 andops）
   项目实现 deploy/* 实现（语义）           项目自身——readiness 只读诊断形态、[禁止] 改实现
@@ -61,7 +61,7 @@ metadata:
 
 - 诊断**只读**；[禁止] **机器写**动作（供给 / 修复 / 回收 → `and-machine-manage`）。
 - [禁止] **改实现**（`deploy/*` 脚本语义 → 项目自身）；[禁止] 重复机械安装动作（拷贝 / 删除 skill、刷指针 → `and` CLI）。
-- **修复白名单**（唯一可写面）：`.opencode/andops.yaml`、`.opencode/machines/<machine>.env`、`.opencode/machines/active`、`.opencode/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`；[禁止] 写白名单外任何文件、[禁止] 覆盖项目已有值。
+- **修复白名单**（唯一可写面）：`<声明面根>/andops.yaml`、`<声明面根>/machines/<machine>.env`、`<声明面根>/machines/active`、`<声明面根>/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`；[禁止] 写白名单外任何文件、[禁止] 覆盖项目已有值。
 - **只读诊断**机器与项目实现（形态）；[禁止] 直连集群 / 机器执行**写**动作；[禁止] 判运行态（归 ops 三件套 / `and-machine-manage`）。
 - [禁止] 跨项目读其他项目仓的机器配置；**制品清理**归 `and-env-tidy`（经入口 `prune` · 人工确认），本 skill **不清理**。
 - 破坏性动作一律不做——交 `and-machine-manage` / 入口（用户输入驱动）。

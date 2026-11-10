@@ -34,6 +34,8 @@ tg() { # $1=desc  $2=子串  $3=文本
 TMP="$(mktemp -d)"
 MACHREPO="${TMP}/repo"
 mkdir -p "${MACHREPO}/.opencode/machines" "${TMP}/bin"
+printf 'env: auto\n' > "${MACHREPO}/.opencode/andops.yaml"
+printf 'env: auto\n' > "${MACHREPO}/.opencode/andops.yaml"
 printf '101\n' > "${MACHREPO}/.opencode/machines/active"
 cat > "${MACHREPO}/.opencode/machines/101.env" <<'EOF'
 HOST=192.0.2.10
