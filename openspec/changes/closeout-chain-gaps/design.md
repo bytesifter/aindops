@@ -50,7 +50,7 @@ qualify / admit 读到后追加编排（AI 层，不改善机械门禁）：
 ### D3 `carrier: local` 正名（修 #4）
 
 - `test_units` 的 `carrier` 合法取值扩为 `local` / `in-image` / `shared-runner`；
-- `local` 的语义：**由入口在开发机派发执行**（`deploy.sh test --layer` 内部分派），仍产出同构 `summary.json` 与指纹 → 单通道不变、证据口径统一；
+- `local` 的语义：**由入口在「入口所在机器」（即目标机）本机派发执行**（`deploy.sh test --layer` 内部分派，不启容器），仍产出同构 `summary.json` 与指纹 → 单通道不变、证据口径统一；[禁止] 解读为「开发机跑测试」——开发机的 `pytest` 只是自检，不作证据；
 - 判据：[推荐] 仅环境无关层（纯函数 / 脚本 / 静态检查）用 `local`；环境相关（systest / e2e）[必须] `shared-runner` 或 `in-image`；
 - `verification-pipeline.md:29`「[禁止] skill 自跑」不变——禁的是**绕过入口**，不是禁本地机器。
 
