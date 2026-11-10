@@ -24,8 +24,8 @@
 
 ## 4. 装配面同步与集成核验
 
-- [ ] 4.1 经 `skills/_shared/local_copy_sync.py` 把本轮 `skills/` 镜像到本 worktree 装配副本 `.opencode/skills/`；验证：`python skills/_shared/tests/check_skill_copy_sync.py` 退出码 0
-- [ ] 4.2 集成核验：全量 `python -m pytest skills/_shared/tests/ -q` 退出码 0；`openspec validate add-g3-reverify-guidance --type change --strict` 退出码 0；验证：两命令退出码均 0，输出留痕
+- [x] 4.1 经 `skills/_shared/local_copy_sync.py` 把本轮 `skills/` 镜像到本 worktree 装配副本 `.opencode/skills/`；验证：`python skills/_shared/tests/check_skill_copy_sync.py` 退出码 0
+- [x] 4.2 集成核验：全量 `python -m pytest skills/_shared/tests/ -q` 退出码 0；`openspec validate add-g3-reverify-guidance --type change --strict` 退出码 0；验证：两命令退出码均 0，输出留痕
 
 ## Workflow follow-up
 
