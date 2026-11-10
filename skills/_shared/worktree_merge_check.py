@@ -60,11 +60,11 @@
     （fail-closed，无过渡期；reasons 直连补课路径）；纯文档豁免成立 -> 整体判
     `exempt`。语义对齐（R 项 → 技术决策 → needed 层链覆盖）不在此判，由门禁
     AI 判定并留痕。
-  - 分支绑定基数（`branch_binding`，AGENTS-openspec.md §六「幂等键与绑定判定」
-    的机械面）：按 `worktree_branch_changes.py` 既有口径（命名 ∪ 三点 diff ∪
-    工作树未提交 / 未跟踪）计算当前 worktree 关联 change 集，基数 > 1 ->
-    违规（堆叠分支）fail-closed；基数 0 / 1 -> ok。纯文档豁免**不**覆盖本判定
-    （豁免对象是三件套与测试义务，绑定属 git 结构面）。
+  - 迭代 ↔ change 双向一致（`iteration_binding`，AGENTS-openspec.md §六「迭代与
+    change 的关系」的机械面）：携带集（三点 diff ∪ 工作树未提交 / 未跟踪，经
+    `worktree_branch_changes.py` 单一权威）与「被触碰迭代的 change 清单」双向核对；
+    孤儿 change / 声明了没做 -> 违规 fail-closed；旧格式（无清单）记
+    「清单缺失（旧格式）」不阻断。一条分支可合法承载多个 change（无基数限制）。
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
 语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
@@ -82,7 +82,7 @@
 
 输出: JSON（stdout）——
     { allowed, reasons[], notes[], per_layer, per_check, task_completeness, docs_triad,
-      branch_binding, evidence_source, plan_source, pure_doc, reverify }
+      iteration_binding, evidence_source, plan_source, pure_doc, reverify }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
     notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks、
     机器指针缺失降级），不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
@@ -106,7 +106,7 @@
                                 （沉默从严），显式 not_needed / not_applicable 层不入块
         machine_pointer,        装配面 `.opencode/machines/active` 单行声明值；缺失 / 畸形 ->
                                 null + notes 降级提示（fail-open：仅指引面降级，判定面零影响）
-        master_ahead_commits,   `git rev-list --count HEAD..master`（本地 ref，与 branch_binding
+        master_ahead_commits,   `git rev-list --count HEAD..master`（本地 ref，与 iteration_binding
                                 的 base 同源）；取不到 -> null（informational）
       }
     块语义 = 判定时刻快照：重验前树再变即过期——重验轮合入 master 后以新树重跑 G3
@@ -144,6 +144,94 @@ RE_R_ITEM = re.compile(r"R-\d+")
 # 迭代 README.md 页脚身份锚（§1.8：目录名只是投影，页脚才是权威）
 RE_FOOTER_BRANCH = re.compile(r"\*\*分支\*\*\s*[：:]\s*(\S+)")
 RE_FOOTER_BATCH = re.compile(r"\*\*批次\*\*\s*[：:]\s*(\d{4}\.\d{2}\.\d{2})")
+# 迭代声明（A1）：change 清单；旧页脚的 `**分支**` 行读入忽略，不参与判定
+RE_FOOTER_CHANGES = re.compile(r"\*\*change 清单\*\*\s*[：:]\s*(.+)")
+
+
+def read_iter_declaration(iter_dir):
+    """读迭代 `README.md` 页脚的**声明**：返回 (batch, changes, has_changes)。
+
+    `changes` 为逗号分隔的 change 名清单（去空白）；`has_changes=False` 表示旧格式
+    缺清单（调用方按降级推断处理并记因）。`**分支**` 行读入但不返回（A1 已删该锚）。
+    """
+    readme = Path(iter_dir) / "README.md"
+    if not readme.is_file():
+        return None, [], False
+    try:
+        text = readme.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None, [], False
+    m_batch = RE_FOOTER_BATCH.search(text)
+    m_changes = RE_FOOTER_CHANGES.search(text)
+    batch = m_batch.group(1) if m_batch else None
+    if not m_changes:
+        return batch, [], False
+    raw = m_changes.group(1).splitlines()[0]
+    items = [x.strip().strip("`'\"") for x in re.split(r"[,，]", raw)]
+    return batch, [x for x in items if x], True
+
+
+def touched_iterations(dirpath, base="master"):
+    """被本分支触碰的迭代目录（`dev-notes/feature/<iter>/` 路径命中且目录存在）。"""
+    base_dir = Path(dirpath) / "dev-notes" / "feature"
+    names = wbc.iterations_from_paths(wbc.changed_paths(dirpath, base))
+    return sorted(n for n in names if (base_dir / n).is_dir())
+
+
+def iteration_binding(dirpath, base="master", profile="delivery"):
+    """迭代 ↔ change 双向核对（norms/AGENTS-openspec.md §六，替代分支基数判定）。
+
+    返回 dict：`{status, profile, carried, iterations, declared, orphans, undeclared,
+    legacy, notes, reasons}`。
+      - A1 每个携带 change 必须被某个被触碰迭代的清单声明 -> 否则「孤儿 change」；
+      - A2 每个清单成员必须 ∈ 携带集 -> 否则「声明了没做」；
+      - 旧格式（迭代缺 `**change 清单**`）-> 记 notes 不阻断（`legacy` 列出）。
+    `removal` 档同样跑本判定（移除交付也要清单），只是不做四关系与三件套。
+    """
+    paths = wbc.changed_paths(dirpath, base)
+    carried = sorted(wbc.carried_from_paths(paths))
+    iters = touched_iterations(dirpath, base)
+    declared = {}
+    legacy = []
+    batches = {}
+    for name in iters:
+        batch, changes, has_changes = read_iter_declaration(Path(dirpath) / "dev-notes" / "feature" / name)
+        batches[name] = batch
+        declared[name] = changes
+        if not has_changes:
+            legacy.append(name)
+    declared_all = {c for names in declared.values() for c in names}
+    orphans = sorted(set(carried) - declared_all)
+    undeclared = sorted(declared_all - set(carried))
+    notes = []
+    reasons = []
+    if legacy:
+        notes.append(
+            "清单缺失（旧格式）：" + ", ".join(legacy) + "（未声明 change 清单，A1/A2 按记账处理）"
+        )
+    if not legacy:
+        if orphans:
+            reasons.append(
+                "孤儿 change（携带但未被任何迭代清单声明）：" + ", ".join(orphans) + "——fail-closed"
+            )
+        if undeclared:
+            reasons.append(
+                "声明了没做（迭代清单声明但分支未携带）：" + ", ".join(undeclared) + "——fail-closed"
+            )
+    status = "violated" if reasons else "ok"
+    return {
+        "status": status,
+        "profile": profile,
+        "carried": carried,
+        "iterations": iters,
+        "declared": declared,
+        "batches": batches,
+        "orphans": orphans,
+        "undeclared": undeclared,
+        "legacy": legacy,
+        "notes": notes,
+        "reasons": reasons,
+    }
 
 # 退化被测单位（AGENTS-test.md §1.1）：项目未声明 test_units 时，整项目视为一个单位
 DEGRADED_UNIT = "_project"
@@ -1052,38 +1140,6 @@ def completeness_verdict(change_dir):
     return {**tc, "verdict": "complete", "reason": "全部任务完成"}
 
 
-def branch_binding(dirpath, base="master"):
-    """分支绑定基数判定（norms/AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）。
-
-    按 `worktree_branch_changes.py` 既有口径（命名 ∪ 三点 diff ∪ 工作树未提交 /
-    未跟踪）计算当前 worktree 关联 change 集，**基数 > 1 即违规（堆叠分支）**——
-    「一次迭代 worktree = 分支 = feature 一个 change」的 1:1 假设在此机械断言。
-
-    - 口径单一权威在 `worktree_branch_changes.py`，本函数只取其名字集并集，
-      不跑其三态结论（完整性判定另由 `completeness_verdict` 承担）；
-    - 非 git 目录安全退化为基数 0（各来源 git 失败返回空集）；
-    - 纯文档豁免**不**覆盖本判定（豁免对象是三件套与测试义务，绑定属 git
-      结构面，两者不同层）。
-
-    返回 dict：`{status, count, changes, reasons}`——status ∈ ok | violated；
-    reasons 仅违规时非空，交 judge() 并入顶层 reasons。
-    """
-    named = wbc.named_change(wbc.branch_name(dirpath))
-    changes = set(wbc.diff_changes(dirpath, base)) | set(wbc.worktree_changes(dirpath))
-    if named:
-        changes.add(named)
-    ordered = sorted(changes)
-    if len(ordered) > 1:
-        return {
-            "status": "violated",
-            "count": len(ordered),
-            "changes": ordered,
-            "reasons": [
-                f"分支绑定违规（携带 {len(ordered)} 个 change：{', '.join(ordered)}）"
-                "——fail-closed，拆分后重评"
-            ],
-        }
-    return {"status": "ok", "count": len(ordered), "changes": ordered, "reasons": []}
 
 
 def _machine_pointer(dirpath):
@@ -1110,7 +1166,7 @@ def _master_ahead_commits(dirpath):
     """主干落后数（design D5）：`git rev-list --count HEAD..master`，经 `_git_ok`。
 
     informational——取不到（无 master ref / git 失败 / 输出非数字）为 None。
-    用 HEAD 而非分支名：HEAD 即 `--dir` worktree 当前分支的提交尖（与 branch_binding
+    用 HEAD 而非分支名：HEAD 即 `--dir` worktree 当前分支的提交尖（与 iteration_binding
     的 base 同源，本地 ref 避免网络耦合），分支名不可得 / 显式传入的假名不存在的
     场景仍能透出 behind 数——D5 意图正是消灭「主干落后」的手工转录漂移。
     """
@@ -1244,7 +1300,7 @@ def docs_triad(dirpath, iteration, exempt=False):
 
 
 def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET,
-          review_base="master"):
+          review_base="master", profile="delivery"):
     """门禁判定：迭代解析 -> 纯文档豁免判定 -> 计划表态 -> G3 测试完整性（计划是唯一通道）。
 
     `iteration` / `branch`：迭代目录由其解析（AGENTS-docs.md §1.8）——两者都不给时
@@ -1281,9 +1337,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             iteration = Path(resolved["dir"]).name
         else:
             iteration_reason = resolved["reason"]
-            reasons.append(
-                f"迭代解析失败（{iteration_status}）：{iteration_reason}——门禁 fail-closed"
-            )
+            # 新模型（A1）：迭代身份由声明确定，不再要求分支反查成功；
+            # 解析不到只记提示，结构违规由 iteration_binding（A1/A2）判定。
+            notes.append(f"迭代未按分支解析（{iteration_status}）：{iteration_reason}——按声明判定")
 
     # change 任务完整性：只报数（`task_completeness`），不据此阻断——未完成任务交人判
     # （apply 没做完=停 / archive 阶段=放行；见 change compound-verdict-gates）
@@ -1291,39 +1347,16 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     # 分支绑定基数（AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）：堆叠分支
     # fail-closed；纯文档豁免不覆盖本判定（豁免对象是三件套与测试义务，绑定属 git 结构面）。
-    binding = branch_binding(dirpath, review_base)
+    binding = iteration_binding(dirpath, review_base, profile)
     reasons.extend(binding["reasons"])
+    notes.extend(binding["notes"])
 
     # 纯文档豁免留痕（模块头输出契约）：解析失败路径未读到迭代 -> 未声明
     pure_doc = {"declared": None, "review": "not_declared", "violations": []}
 
-    if iteration is None:
-        # fail-closed：解析失败即直接阻断，不用空计划推演下游层（噪声会掩盖根因）
-        # reverify 投影（D2/D3）：阻断即填充——无表态信息（迭代未解析，计划读不到）
-        # -> 全层视同 needed（fail-closed 同向），义务单位按声明面推导（早退路径无
-        # 判定循环，独立推导不与判定矛盾）
-        units_early, _ = test_units_of(dirpath)
-        needed_early = {layer: _expected_units_for(layer, units_early) for layer in LAYERS}
-        reverify = _reverify_block(dirpath, branch, code_fingerprint(dirpath),
-                                   needed_early, notes)
-        return {
-            "allowed": False,
-            "reasons": reasons,
-            "notes": notes,
-            "per_layer": {layer: "fail" for layer in LAYERS},
-            "per_check": {},
-            "task_completeness": task_comp,
-            "docs_triad": {"requirements": "missing", "design": "missing",
-                           "test-plan": "missing", "cross_refs": "missing"},
-            "branch_binding": {k: v for k, v in binding.items() if k != "reasons"},
-            "evidence_source": {},
-            "plan_source": None,
-            "iteration": None,
-            "iteration_status": iteration_status,
-            "iteration_reason": iteration_reason,
-            "pure_doc": pure_doc,
-            "reverify": reverify,
-        }
+    # 新模型（A1）：迭代由声明确定，可能**没有**迭代（多 change 分支 / 纯代码交付）。
+    # 不再因“按分支解析不到迭代”早退——iteration 留空，由 docs_triad_multi 与
+    # iteration_binding（A1/A2）各自记账或阻断。
 
     if expected_fingerprint is _UNSET:
         expected_fingerprint = code_fingerprint(dirpath)
@@ -1331,7 +1364,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # 纯文档豁免（声明制 + 机械复核，AGENTS-docs.md §1.8「纯文档迭代豁免」）：
     # 未声明 -> 从严（三件套与测试计划照旧）；声明「纯文档」-> 复核本轮 diff ⊆ 白名单；
     # 越界 / git 不可复核 / 取值未知 -> 阻断并按未豁免继续判定（豁免撤销，fail-closed）。
-    declared = read_iter_form(dirpath, iteration)
+    declared = read_iter_form(dirpath, iteration) if iteration else None
     pure_doc["declared"] = declared
     pure_doc_exempt = False
     if declared is not None:
@@ -1429,7 +1462,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
         # 迭代三件套齐备（AGENTS-docs.md §1.8 机械判据）：任一缺/未填/结构不符/互引断裂
         # 即门禁 fail（fail-closed，无过渡期）；语义对齐由 AI 门禁层判定留痕。
-        triad = docs_triad(dirpath, iteration)
+        triad_iters = binding.get("iterations") or ([iteration] if iteration else [])
+        triad = docs_triad_multi(dirpath, triad_iters, profile, review_base,
+                                 exempt=_pure_doc_exempt_now(dirpath, iteration, review_base))
         reasons.extend(triad["reasons"])
 
     # 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
@@ -1474,7 +1509,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "per_check": per_check,
         "task_completeness": task_comp,
         "docs_triad": {k: v for k, v in triad.items() if k != "reasons"},
-        "branch_binding": {k: v for k, v in binding.items() if k != "reasons"},
+        "iteration_binding": {k: v for k, v in binding.items() if k != "reasons"},
         "evidence_source": evidence_source,
         "plan_source": iteration if plan_text else None,
         "iteration": iteration,
@@ -1486,6 +1521,52 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "reverify": None if allowed else _reverify_block(
             dirpath, branch, expected_fingerprint, needed_layers, notes),
     }
+
+
+_TRIAD_SEVERITY = {
+    "exempt": 0,
+    "ok": 0,
+    "structure": 2,
+    "unfilled": 2,
+    "broken": 2,
+    "template-broken": 3,
+    "missing": 4,
+    "unreadable": 4,
+}
+
+
+def docs_triad_multi(dirpath, iterations, profile="delivery", review_base="master", exempt=False):
+    """按被触碰的迭代逐个判三件套，取最严结果（多迭代共用同一判定口径）。"""
+    if exempt or profile == "removal":
+        return {"requirements": "exempt", "design": "exempt", "test-plan": "exempt",
+                "cross_refs": "exempt", "reasons": []}
+    iters = list(iterations or [])
+    if not iters:
+        return {"requirements": "missing", "design": "missing", "test-plan": "missing",
+                "cross_refs": "missing",
+                "reasons": ["无迭代声明（dev-notes/feature/<iter>/ 未被本分支触碰）"]}
+    merged = {"requirements": "ok", "design": "ok", "test-plan": "ok", "cross_refs": "ok"}
+    reasons = []
+    for it in iters:
+        triad = docs_triad(dirpath, it, exempt=False)
+        for key in ("requirements", "design", "test-plan", "cross_refs"):
+            value = triad.get(key, "missing")
+            if _TRIAD_SEVERITY.get(value, 9) > _TRIAD_SEVERITY.get(merged[key], 9):
+                merged[key] = value
+        for reason in triad.get("reasons", []):
+            reasons.append(f"[{it}] {reason}")
+    merged["reasons"] = reasons
+    return merged
+
+
+def _pure_doc_exempt_now(dirpath, iteration, review_base="master"):
+    """纯文档豁免是否成立（页脚形态声明 + 机械复核通过）；无迭代 -> False。"""
+    if not iteration:
+        return False
+    if read_iter_form(dirpath, iteration) != layout.FORM_PURE_DOC:
+        return False
+    violations, reason = pure_doc_review(dirpath, review_base)
+    return not violations and not reason
 
 
 def main():
@@ -1503,6 +1584,8 @@ def main():
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
                     help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
+    ap.add_argument("--profile", default="delivery", choices=["delivery", "smoke", "removal"],
+                    help="验收档：delivery（全量）/ smoke（证据强度放宽）/ removal（受控废弃：三件套与四关系豁免、只保移除清单）")
     a = ap.parse_args()
 
     dirpath = Path(a.dir)
@@ -1513,7 +1596,7 @@ def main():
         print(json.dumps(completeness_verdict(change_dir), ensure_ascii=False, indent=2))
         return 0
     result = judge(a.dir, iteration=a.iteration, branch=a.branch, change_dir=change_dir,
-                   review_base=a.review_base)
+                   review_base=a.review_base, profile=a.profile)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

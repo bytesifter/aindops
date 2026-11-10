@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-10
+goal: 迭代身份改由 dev-notes 迭代 README 的声明承载（批次 + change 清单），worktree/分支与迭代、change
+  解绑；准出准入门禁改为双向核对（携带 change ↔ 迭代清单声明）与逐 change/逐迭代完整度，保留 delivery/smoke 档并新增
+  removal 档（受控废弃场景换判据）
+skip_specs: true

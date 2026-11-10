@@ -1301,15 +1301,13 @@ def test_iter_footer_rejects_month_batch(tmp_path):
 
 
 def test_judge_resolution_failure_blocks_fail_closed(tmp_path):
-    """judge 不给 iteration：分支解析失败 -> 直接阻断（不让空计划推演下游层）。"""
+    """分支解析失败不再直接阻断：记提示，结构违规由迭代绑定与三件套判定承担。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     r = worktree_merge_check.judge(tmp_path, branch="feature/feature-x",
                                    expected_fingerprint=FP)
-    assert r["allowed"] is False
-    assert r["iteration"] is None
     assert r["iteration_status"] == "missing"
-    assert any("迭代解析失败" in x for x in r["reasons"])
-    assert r["per_layer"] == {"unit": "fail", "systest": "fail", "e2e": "fail"}
+    assert any("迭代未按分支解析" in x for x in r["notes"])
+    assert r["allowed"] is False  # 非 git 目录无迭代声明 -> 三件套 missing
 
 
 # ---- 任务 3.4：--change 可选（缺省时任务完整性置空且不影响 allowed）----
@@ -1520,59 +1518,66 @@ def _feature_change_commit(git, tmp_path, name="feature-x"):
     git("commit", "-q", "-m", f"change {name}")
 
 
-def test_branch_binding_one_to_one_passes(tmp_path):
-    """1:1：feature/<change> 携带一个已提交 change -> 基数 1 ok，门禁照常放行。"""
+def _declare_changes(tmp_path, changes, feature="feature-x"):
+    """给迭代 README 追加 change 清单声明（A1 声明制；旧页脚分支行读入忽略）。"""
+    readme = tmp_path / "dev-notes" / "feature" / f"2026.11.08-{feature}" / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    text = text.rstrip() + "\n**change 清单**：" + ", ".join(changes) + "\n"
+    readme.write_text(text, encoding="utf-8")
+
+
+def test_iteration_binding_one_change_passes(tmp_path):
+    """携带 1 个 change，迭代清单声明它 -> ok。"""
     git = _git_repo(tmp_path)
     _feature_change_commit(git, tmp_path)
+    _declare_changes(tmp_path, ["feature-x"]);
     r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
     assert r["allowed"] is True
-    assert r["branch_binding"] == {"status": "ok", "count": 1, "changes": ["feature-x"]}
-    assert not any("分支绑定违规" in x for x in r["reasons"])
+    b = r["iteration_binding"]
+    assert b["status"] == "ok"
+    assert b["carried"] == ["feature-x"]
 
 
-def test_branch_binding_stacked_blocks_fail_closed(tmp_path):
-    """堆叠分支携带 2 个 change -> violated fail-closed，reasons 含逐字 change 清单。
-
-    三件套与计划全 ok（阻断唯一来源是绑定违规），证明 fail-closed 由绑定块独立触发。
-    """
+def test_iteration_binding_declared_stacked_passes(tmp_path):
+    """一条分支实现多个 change（全部被同一迭代清单声明）-> 不再违规。"""
     git = _git_repo(tmp_path)
     _feature_change_commit(git, tmp_path)
-    # 第二个 change 未提交（工作树口径命中；untracked 需实有 .openspec.yaml 才计入）
     _write(tmp_path, "openspec/changes/other-change/.openspec.yaml", _YAML)
+    _declare_changes(tmp_path, ["feature-x", "other-change"]);
     r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
-    assert r["docs_triad"] == {"requirements": "ok", "design": "ok",
-                               "test-plan": "ok", "cross_refs": "ok"}
+    b = r["iteration_binding"]
+    assert b["status"] == "ok"
+    assert b["carried"] == ["feature-x", "other-change"]
+    assert not any("孤儿 change" in x for x in r["reasons"])
+
+
+def test_iteration_binding_orphan_change_blocks(tmp_path):
+    """清单声明的 change 之外还有携带项 -> 孤儿 change，fail-closed。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _write(tmp_path, "openspec/changes/other-change/.openspec.yaml", _YAML)
+    _declare_changes(tmp_path, ["feature-x"]);
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
     assert r["allowed"] is False
-    assert r["branch_binding"]["status"] == "violated"
-    assert r["branch_binding"]["count"] == 2
-    assert r["branch_binding"]["changes"] == ["feature-x", "other-change"]
-    assert r["reasons"] == [
-        "分支绑定违规（携带 2 个 change：feature-x, other-change）——fail-closed，拆分后重评"
-    ]
+    assert r["iteration_binding"]["status"] == "violated"
+    assert r["iteration_binding"]["orphans"] == ["other-change"]
+    assert any("孤儿 change" in x for x in r["reasons"])
 
 
-def test_branch_binding_zero_and_pure_doc_form_ok(tmp_path):
-    """基数 0（非 git 目录）与纯文档迭代形态（命名命中、无 change 目录）均不触发违规。
-
-    非 git 目录：口径各来源 git 失败返回空集 -> 安全退化基数 0（judge 级既有用例
-    全跑在非 git tmp_path 上，本退化保证全量回归不受绑定块影响）。纯文档形态：
-    分支命名命中计数 1，仍 ok——豁免不覆盖绑定，绑定照常判定并留痕。
-    """
-    b = worktree_merge_check.branch_binding(tmp_path)
-    assert b == {"status": "ok", "count": 0, "changes": [], "reasons": []}
+def test_iteration_binding_zero_and_pure_doc_form_ok(tmp_path):
+    """基数 0（非 git 目录）与纯文档迭代形态均不触发结构违规。"""
+    b = worktree_merge_check.iteration_binding(tmp_path)
+    assert b["status"] == "ok"
+    assert b["carried"] == []
     git = _git_repo(tmp_path)
     _pure_doc_commit(git, tmp_path)
     r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
     assert r["allowed"] is True
-    assert r["branch_binding"] == {"status": "ok", "count": 1, "changes": ["pure-doc"]}
+    assert r["iteration_binding"]["carried"] == []
 
 
-def test_branch_binding_merge_master_no_master_side_pollution(tmp_path):
-    """D4 回归：分支合入 master（同步主干）后，master 侧新 change 不进三点 diff。
-
-    merge-base 前移到 master 尖端，master 侧提交的 change 目录不再出现在
-    `master...HEAD` 命中集内 -> 关联集恒等分支自身（基数判定正确性的前提）。
-    """
+def test_iteration_binding_merge_master_no_master_side_pollution(tmp_path):
+    """分支合入 master 后，master 侧新 change 不进三点 diff（携带集恒等分支自身）。"""
     git = _git_repo(tmp_path)
     _feature_change_commit(git, tmp_path)
     git("checkout", "-q", "master")
@@ -1581,12 +1586,10 @@ def test_branch_binding_merge_master_no_master_side_pollution(tmp_path):
     git("commit", "-q", "-m", "master-side change")
     git("checkout", "-q", "feature/feature-x")
     git("merge", "-q", "--no-edit", "master")
-    assert worktree_merge_check.branch_binding(tmp_path) == {
-        "status": "ok", "count": 1, "changes": ["feature-x"], "reasons": [],
-    }
+    b = worktree_merge_check.iteration_binding(tmp_path)
+    assert b["carried"] == ["feature-x"]
     r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
     assert r["allowed"] is True
-    assert r["branch_binding"]["changes"] == ["feature-x"]
 
 
 # ---------------------------------------------------------------------------

@@ -22,14 +22,14 @@
 
 [必须] feature→master 合并前执行合并门禁判定，判定由 `_shared/worktree_merge_check.py` 确定性输出。**无档位**：是否测、测哪几层只由**迭代测试计划**（`dev-notes/feature/<迭代>/test-plan.md`，门禁按分支解析迭代目录）的机器读表态段决定（判据唯一权威：`./norms/AGENTS-test.md` §3.1 无计划即阻断 / §1.3 义务与激活分离；任务文本关键词推断禁令见 `./norms/AGENTS-openspec.md` §二）。**唯一例外**：纯文档迭代豁免成立（迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过，判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」）→ G3 整体判 `not_applicable`（一等结局，非 missing），计划与三件套义务整体豁免，复核结论 `pure_doc` 留痕收口报告；未声明 / 取值未知 / 复核未通过从严照旧。判据全集：
 
-- **判据全集**：迭代三件套齐备（`docs_triad`）+ 任务完整性（`task_completeness`，只报数、交人判，见下）+ **分支绑定基数（`branch_binding`，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致 + **G3 测试完整性**。
+- **判据全集**：迭代三件套齐备（`docs_triad`）+ 任务完整性（`task_completeness`，只报数、交人判，见下）+ **迭代 ↔ change 双向一致（`iteration_binding`，见下）** + 文档差异或豁免 + config 目录结构一致 + config 协议技术栈一致 + **G3 测试完整性**。
 - **门禁输入键** = 迭代 / 分支（`--branch` / `--iteration`）；`--change` 可选，只附带 `task_completeness` 报数，不参与证据寻址与三件套判定。
 - **无计划即阻断**（判据 `./norms/AGENTS-test.md` §3.1）：计划缺失 = 未表态 = 未豁免，[禁止] 以「任务文本里没有『实现』二字」为由跳过 G3。
 - **等价捷径**：计划三层全 `not_needed`（各带非空理由）→ G3 无需证据即通过（其余判据照旧）。
 
 [必须] 任务完整性由 `worktree_merge_check.py` **只报数**（`task_completeness`，仅在给 `--change` 时输出，缺省为空），**不据此自动阻断**：存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），并将判定与理由留痕（写入收口报告）。
 
-[必须] **分支绑定基数**由 `worktree_merge_check.py` 的 `branch_binding` 判定块确定性输出（判据 `./norms/AGENTS-openspec.md` §六「幂等键与绑定判定」）：当前 worktree 关联 change 集（口径：命名 ∪ 三点 diff ∪ 工作树未提交 / 未跟踪，`_shared/worktree_branch_changes.py` 单一权威）基数 > 1 即堆叠分支，属绑定违规——阻断；基数 0 / 1 通过；无豁免通道（纯文档豁免不覆盖绑定，绑定属 git 结构面）。违规原因逐字为「分支绑定违规（携带 N 个 change：<清单>）——fail-closed，拆分后重评」，记入「未合并（原因）」区。
+[必须] **迭代 ↔ change 双向一致**由 `worktree_merge_check.py` 的 `iteration_binding` 判定块确定性输出（判据 `./norms/AGENTS-openspec.md` §六「迭代与 change 的关系」）：携带集（口径：三点 diff ∪ 工作树未提交 / 未跟踪，`_shared/worktree_branch_changes.py` 单一权威）与迭代清单做双向核对——携带项未被任一被触碰迭代的 `**change 清单**` 声明 = 「孤儿 change」阻断；清单成员不在携带集 = 「声明了没做」阻断；旧格式迭代（无清单）记「清单缺失（旧格式）」不阻断。一条分支可合法承载多个 change（无基数限制）。验收档 `delivery` / `smoke` / `removal` 的差异见 `skills/and-feature-qualify/references/verify-standards.md` §三；`removal` 档同样要求清单完整。
 
 ### G3 测试完整性判据（计划承诺 → 证据兑现）
 

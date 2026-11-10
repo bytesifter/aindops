@@ -110,6 +110,50 @@ def worktree_changes(dirpath, changes_rel=CHANGES_REL):
     }
 
 
+def changed_paths(dirpath, base="master"):
+    """分支相对 `base` 的三点 diff ∪ 工作树未提交/未跟踪的路径集（posix 相对路径）。
+
+    迭代发现与 change 携带判定共用同一路径集，避免两处口径漂移。
+    """
+    paths = set()
+    code, out, _ = git(dirpath, "diff", "--name-only", f"{base}...HEAD")
+    if code == 0:
+        paths |= {line.strip().replace("\\", "/") for line in out.splitlines() if line.strip()}
+    code, out, _ = git(dirpath, "status", "--porcelain", "--untracked-files=all")
+    if code == 0:
+        for line in out.splitlines():
+            if len(line) < 4:
+                continue
+            status = line[:2]
+            if "D" in status:
+                continue
+            p = line[3:].strip().strip('"').replace("\\", "/")
+            if " -> " in p:
+                p = p.split(" -> ", 1)[1].strip()
+            if p:
+                paths.add(p)
+    return paths
+
+
+def carried_from_paths(paths):
+    """路径集 -> 携带的 change 名集合（`openspec/changes/<name>/` 口径，排除 archive/）。"""
+    return _names_from_paths(list(paths))
+
+
+def iterations_from_paths(paths, iter_prefix="dev-notes/feature/"):
+    """路径集 -> 被触碰的迭代目录名集合（`dev-notes/feature/<iter>/...` 口径）。"""
+    out = set()
+    for p in paths:
+        norm = p.replace("\\", "/")
+        if not norm.startswith(iter_prefix):
+            continue
+        rest = norm[len(iter_prefix):]
+        name = rest.split("/", 1)[0]
+        if name:
+            out.add(name)
+    return out
+
+
 def _names_from_paths(lines):
     """从 git 输出路径行提取 `openspec/changes/<name>/` 的 `<name>`（排除 `archive/`）。"""
     names = set()
