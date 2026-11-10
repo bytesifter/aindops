@@ -30,23 +30,29 @@
 
 无带 `<file>:<lines>` 证据的 CRITICAL → 不停下。
 
-## 4. 分层测试证据
+## 4. 分层测试证据（目标机 101 实测）
 
-| 层 | 状态 | 原因 |
+| 层 | 状态 | 被执行单位 |
 |---|---|---|
-| unit | `not_executed` | 本机 `bash` 为 WSL 存根（无发行版），入口 `deploy.sh test --layer` 无法启动；`kubectl` 缺失 |
-| systest | `not_executed` | 同上（依赖入口 + 目标环境） |
-| e2e | `not_executed` | 同上 |
+| unit | **pass** | `andops`、`cli` |
+| systest | **pass** | `andops` |
+| e2e | **pass** | 项目一份（build → up → check → smoke → recycle ×2 → entry-contract） |
+| static | **pass** | `shell-syntax` |
 
-处置依据：`norms/AGENTS-deploy.md` §七②（环境未就绪 → 提示 + 环境层证据记 `not_executed`，不阻断闭环）。
+- 三层与静态证据同指纹：`d977e7b2f87316578278be6e9637b8379c6de1dd079f0e4431c6f38edec90fad`（与引擎 `code_fingerprint(HEAD)` 一致）
+- 执行通道：目标机 `~/.andops/worktrees/andops/feature/add-dsh-target/deploy` 经入口 `deploy.sh`（git 由 skill 直驱：`fetch` + `worktree add`）
+- 就绪：`bash deploy.sh check --json` → `{"overall":"pass"}`
+- 证据落点：`test-reports/latest/{unit/<unit>,systest/<unit>,e2e}` + `checks/shell-syntax.json`，已随分支提交（`e827f85`、`7ef4eb3`）
 
-**就绪读面实测**（Git Bash 5.3.15 可用，`bash deploy/deploy.sh check --json`）：
+## 5. 实施中发现（本轮修复 + 待跟进）
 
-```json
-{"overall":"fail","reason":"kubectl 不可用（目标机集群未就绪）"}
-```
-
-补充事实：`kubectl` 不在 PATH、常见安装路径均无；`~/.kube/config` 不存在。即 unit 的 `shared-runner` 载体（ns 内 Job）同样无法提交 → 三层全部不可执行。
+| # | 发现 | 处置 |
+|---|---|---|
+| F1 | `test --async` + `--collect` 只搬 `junit.xml`/`rc.txt`，**不产出 `summary.json`/`report.md`**（`evidence_emit` 仅在同步路径调用）→ 异步证据不可被 G3 寻址 | 本轮改用同步形态取证；**待修**（缺 async 证据口径） |
+| F2 | 入口迭代解析器仍要求页脚 `**分支**`（声明制未落到 `deploy.sh`） | 本轮补兼容注记（规范按旧行读入忽略）；**待修**（解析器应认 `批次` + `change 清单`） |
+| F3 | `test --layer e2e` 的演练步 `up --env ${envname}` 在未传 `--env` 时变空值 → 演练失败 | 本轮显式 `--env test` 通过；**待修**（缺省 env 解析） |
+| F4 | `owner-gate.test.sh` 临时仓库根缺 `andops.yaml`（声明面根改动后夹具失效） | 本轮补夹具（`65b0797`） |
+| F5 | 台账用例在 runner 上 `git commit` 退出 128（无全局 user 配置） | 本轮用例内设身份（`98dfc06`） |
 
 **未执行的本地自检**（不作证据，仅记录）：`pytest skills/_shared/tests` 323 passed、`check_norms` 0、契约守卫 0、副本同步 0、流水线检查器 0。
 
