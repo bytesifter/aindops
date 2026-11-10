@@ -40,6 +40,14 @@
 
 处置依据：`norms/AGENTS-deploy.md` §七②（环境未就绪 → 提示 + 环境层证据记 `not_executed`，不阻断闭环）。
 
+**就绪读面实测**（Git Bash 5.3.15 可用，`bash deploy/deploy.sh check --json`）：
+
+```json
+{"overall":"fail","reason":"kubectl 不可用（目标机集群未就绪）"}
+```
+
+补充事实：`kubectl` 不在 PATH、常见安装路径均无；`~/.kube/config` 不存在。即 unit 的 `shared-runner` 载体（ns 内 Job）同样无法提交 → 三层全部不可执行。
+
 **未执行的本地自检**（不作证据，仅记录）：`pytest skills/_shared/tests` 323 passed、`check_norms` 0、契约守卫 0、副本同步 0、流水线检查器 0。
 
 ## 5. 内容面审计
