@@ -33,6 +33,7 @@ CHECKS = [
     ("norm-shall-must", "⑦ 散文无 SHALL/MUST", "根 AGENTS.md §六.3 模态标记统一"),
     ("norm-en-emphasis", "⑦ 无中英夹杂强调词", "语言政策 §四 禁止中英文夹杂"),
     ("norm-platform-hint", "⑤ 环境示例平台提示（advisory）", "根 AGENTS.md §六.6 规范事实纪律"),
+    ("norm-ref-direction", "⑪ 跨层承载引用清单（v1 半机械，advisory）", "根 AGENTS.md §六.4 引用格式（引用方向条件）"),
     ("skill-discipline-header", "⑧ skill 标准文件纪律头完整性", "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"),
     ("skill-restatement", "⑨ skill 复述回潮（关键词行须同现指针句）", "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"),
     ("skill-pointer-health", "⑩ skill 规范指针链健康（文件与锚可达）", "根 AGENTS.md §六.4 引用格式 + config.yaml context 引用白名单"),
@@ -327,6 +328,94 @@ def check_platform_hint(root: Path, files, findings):
             "存在 heredoc 示例但未见平台标注（advisory）", "warning")
 
 
+# ---- 引用方向检查（M9 引用方向条件，fill-concept-doc-norm-gaps 任务 5.3）----
+# 触发层文件名集合从根 AGENTS.md §二「触发层」子节解析（层归属唯一权威，不硬编码清单）。
+RE_H3_HEADING = re.compile(r"^###\s")
+RE_MODAL_TOKEN = re.compile(r"\[(?:必须|禁止|推荐)\]")
+# 合规豁免注记：「本地完整表述 + 权威/分工注记」形态（出处闸门先例）——行级豁免。
+RE_DIR_EXEMPT = re.compile(r"本地完整表述|产物分工|互不替代|唯一权威|只指针")
+# 导航豁免：引用紧邻前缀为「见/参见/详见」（ref 级，义务句与导航引用同行并存时各归各）。
+RE_DIR_NAV_TAIL = re.compile(r"(?:见|参见|详见)$")
+
+
+def _in_paren(line: str, pos: int) -> bool:
+    """ref 是否处于未闭合括号内（全角/半角）：括号内引用按条款定位附注豁免（v1 宁漏勿误）。"""
+    opens = max(line.rfind("（", 0, pos), line.rfind("(", 0, pos))
+    closes = max(line.rfind("）", 0, pos), line.rfind(")", 0, pos))
+    return opens > closes
+
+
+def _trigger_layer_names(root: Path):
+    """根 AGENTS.md §二「触发层」子节声明的文件名集合（解析失败返回空集，检查 no-op）。"""
+    doc = root / "AGENTS.md"
+    if not doc.is_file():
+        return set()
+    sec2 = section(read_text(doc), "## 二、", "## 三、")
+    if not sec2:
+        return set()
+    trigger = set()
+    in_trigger = False
+    for line in sec2.splitlines():
+        if RE_H3_HEADING.match(line):
+            in_trigger = "触发层" in line
+            continue
+        if in_trigger:
+            for ref in RE_LAYER_REF.findall(line):
+                trigger.add(ref.rsplit("/", 1)[-1])
+    return trigger
+
+
+def check_ref_direction(root: Path, files, findings):
+    """跨层承载引用清单化（根 AGENTS.md §六.4 引用方向条件）。
+
+    v1 半机械：以「模态 token + 触发层文件引用 + 无豁免注记」作承载式引用的机械
+    代理，命中记 warning 供 AI 复核，不硬阻断（design D9：承载 vs 导航是语义判定，
+    机械硬判会误伤出处闸门式合法注记）；豁免三形态——「本地完整表述 / 产物分工」
+    行级注记、「见 X」ref 级导航前缀、根 AGENTS.md §二层归属声明面（路由表行的
+    引用是加载条件声明本身，正是 M9「加载 ⇒ 加载」的声明处而非义务承载）。行级
+    粒度与 anchor 检查同款：一行内注记与模态并存按该行豁免（如 §1.3 出处闸门行）。
+    """
+    trigger = _trigger_layer_names(root)
+    if not trigger:
+        return
+    for f in files:
+        if f.name in trigger:
+            continue  # 触发层文件自身引用不属「非触发层 → 触发层」方向
+        in_sec2 = False
+        for n, line, infence in iter_lines(read_text(f)):
+            if infence:
+                continue
+            if f.name == "AGENTS.md":
+                if re.match(r"^## 二、", line):
+                    in_sec2 = True
+                    continue
+                if re.match(r"^## 三、", line):
+                    in_sec2 = False
+                    continue
+                if in_sec2:
+                    continue
+            if RE_DIR_EXEMPT.search(line):
+                continue
+            if not RE_MODAL_TOKEN.search(line):
+                continue  # 无模态 token：纯导航（「见 X」）或普通陈述，不属承载式
+            for m in RE_NORM_REF.finditer(line):
+                ref = m.group(0)
+                if ref.endswith("AGENTS-x.md"):
+                    continue  # 元规则里的占位符
+                if ref.rsplit("/", 1)[-1] not in trigger:
+                    continue
+                prefix = line[:m.start()].rstrip("（(「` \t")
+                if RE_DIR_NAV_TAIL.search(prefix):
+                    continue  # 「见 X」导航前缀（ref 级豁免）
+                if _in_paren(line, m.start()):
+                    continue  # 括号内条款定位引用（附注地位，义务主体在正文）
+                add(findings, "norm-ref-direction", f, root, n,
+                    f"跨层承载引用嫌疑（v1 清单，供 AI 复核）：{ref}"
+                    f"（触发层文件，未加载时义务断链；若义务已本地完整表述，"
+                    f"请补「本地完整表述 / 产物分工」注记，否则改为纯导航引用）",
+                    "warning")
+
+
 # ---- skill 侧三检查（align-skill-norm-pointer 任务 2.2；治理约束：检查对象与判据见上）----
 
 def _keywords_path(self_path: Path) -> Path:
@@ -525,6 +614,7 @@ def main() -> int:
     check_shall_must(root, files, findings)
     check_en_emphasis(root, files, findings)
     check_platform_hint(root, files, findings)
+    check_ref_direction(root, files, findings)
 
     if not args.skip_skill_checks:
         skills_dir = Path(args.skills_dir).resolve() if args.skills_dir else root / "skills"
