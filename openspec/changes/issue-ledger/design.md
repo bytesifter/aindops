@@ -86,7 +86,7 @@
 ### D7 守卫：最小 checker + 归入既有守卫套件
 
 - 新增 `skills/_shared/tests/check_issue_ledger.py`：ID 唯一、状态闭集、`已派发` 必须有 change 名、开放表不含已关闭项、已关闭索引含关闭依据、领域/优先级取值闭集。
-- 由 `and-norm-audit` / 收口套件按绝对路径调用（与 `check_norms.py` 同级），不接入门禁阻断。
+- 独立可调用：由人工 / 收口复核按需运行（`python skills/_shared/tests/check_issue_ledger.py .`）；本 change **不接入** `and-norm-audit`（其边界只审 `AGENTS-*.md`、明确不编排守卫套件）与门禁阻断。
 - 备选：不做 checker，只靠人工——28 条迁移后没有低成本校验，否决。
 
 ## Risks / Trade-offs
