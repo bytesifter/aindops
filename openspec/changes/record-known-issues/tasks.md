@@ -21,9 +21,9 @@
 
 ## 4. 迭代与门禁
 
-- [ ] 4.1 建迭代目录 `dev-notes/feature/2026.11.11-record-known-issues/` 与三件套（`requirements.md` / `design.md` / `test-plan.md`），页脚声明 `**批次**：2026.11.11` + `**change 清单**：record-known-issues` + `**内容面**：code`；验证：`python skills/_shared/worktree_merge_check.py --dir . --iteration 2026.11.11-record-known-issues` 的 `docs_triad` 全 `ok`
-- [ ] 4.2 页脚 `**分支**` 兼容注记按现有入口行为补齐（入口仍按该行解析 `test-reports/`）；验证：`bash -n deploy/deploy.sh` 无语法错 + 门禁不报「页脚不符」
-- [ ] 4.3 重跑门禁（`--profile delivery`）；验证：`iteration_binding.status=ok`、`docs_triad` 全 `ok`，仅如实记账 `task_completeness`
+- [x] 4.1 建迭代目录 `dev-notes/feature/2026.11.11-record-known-issues/` 与三件套（`requirements.md` / `design.md` / `test-plan.md`），页脚声明 `**批次**：2026.11.11` + `**change 清单**：record-known-issues` + `**内容面**：code`；验证：`python skills/_shared/worktree_merge_check.py --dir . --iteration 2026.11.11-record-known-issues` 的 `docs_triad` 全 `ok`
+- [x] 4.2 页脚 `**分支**` 兼容注记按现有入口行为补齐（入口仍按该行解析 `test-reports/`）；验证：`bash -n deploy/deploy.sh` 无语法错 + 门禁不报「页脚不符」
+- [x] 4.3 重跑门禁（`--profile delivery`）；验证：`iteration_binding.status=ok`、`docs_triad` 全 `ok`，仅如实记账 `task_completeness`
 
 ## Workflow follow-up
 
