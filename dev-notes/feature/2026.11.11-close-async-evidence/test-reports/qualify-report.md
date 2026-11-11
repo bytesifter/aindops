@@ -1,4 +1,4 @@
-# 验证报告 close-async-evidence
+﻿# 验证报告 close-async-evidence
 
 - 时间：2026-11-11 23:40:55
 - 分支：feature/close-async-evidence
@@ -10,7 +10,7 @@
 ## 要点（先看这里）
 
 - 本轮验证：**unit 2/2 pass；systest 未豁免、fail（28 套件 27 通过 / 1 失败）；e2e 因失败即停未执行**。
-- 证据：unit 2 份（andops 349/349、cli 112 通过 + 2 跳过）+ systest 1 份（28/27/1）+ e2e 无；共 3 份。
+- 证据：unit 2 份（andops 349/349、cli 112 通过 + 2 跳过）+ systest 1 份（28/27/1）+ 静态检查 shell-syntax 1 份；e2e 无；共 4 份。
 - 需要你处理 / 异常：systest 唯一失败为 F-19（`registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`）；本轮**未豁免**，故 G3 不放行，分支可推送但不可合并。
 
 ## 门禁判定
@@ -62,3 +62,4 @@
 ## 图例
 
 - close-async-evidence 迭代 = `dev-notes/feature/2026.11.11-close-async-evidence/`；change = 本分支携带的 `close-async-evidence`。
+
