@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""check_issue_ledger —— 问题台账结构校验（`dev-notes/issues.md`，纯标准库）
+
+判据（schema / 状态闭集 / 领域与优先级闭集来自台账文件头，单一权威）：
+  - 编号 `F-<n>` 唯一（跨开放表与已关闭索引）；
+  - 开放表状态 ∈ {待修, 已派发(<change>), 暂缓}；`暂缓` 的去向 [必须] 含「复议触发点」；
+  - 开放表领域 ∈ {入口, skill, 规范, 环境, 回收}；优先级 ∈ {P0, P1, P2}；
+  - 已关闭项不得出现在开放表；已关闭索引 [必须] 有非空关闭依据与 `YYYY-MM-DD` 关闭日；
+  - 两节表格列数固定（开放 8 列 / 关闭 4 列）。
+
+用法:
+    python check_issue_ledger.py [path]     # 缺省 dev-notes/issues.md
+退出码: 0 通过；1 有 findings；2 文件缺失 / 节缺失。
+"""
+
+import re
+import sys
+from pathlib import Path
+
+DOMAINS = {"入口", "skill", "规范", "环境", "回收"}
+PRIORITIES = {"P0", "P1", "P2"}
+OPEN_STATUS = re.compile(r"^(待修|已派发\([^)]+\)|暂缓)$")
+ID_RE = re.compile(r"^F-\d{2,}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+OPEN_HEADER = ["编号", "领域", "问题", "证据（短指针）", "影响", "优先级", "状态", "去向"]
+CLOSED_HEADER = ["编号", "一句话", "关闭依据（change / commit）", "关闭日"]
+
+
+def _rows(section: str):
+    rows = []
+    for line in section.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and cells[0] == "":
+            cells = cells[1:]
+        if not cells or cells[0] == "编号" or set(cells[0]) <= {"-", " "}:
+            continue
+        rows.append(cells)
+    return rows
+
+
+def check(path: Path):
+    findings = []
+    if not path.is_file():
+        return [f"台账缺失：{path}"], 2
+    text = path.read_text(encoding="utf-8")
+    if "## 开放问题" not in text or "## 已关闭（索引）" not in text:
+        return ["台账缺「## 开放问题」或「## 已关闭（索引）」节"], 2
+    open_sec, closed_sec = text.split("## 开放问题", 1)[1].split("## 已关闭（索引）", 1)
+    open_rows = _rows(open_sec)
+    closed_rows = _rows(closed_sec)
+    seen = {}
+    open_ids = set()
+
+    for cells in open_rows:
+        if len(cells) != len(OPEN_HEADER):
+            findings.append(f"开放表列数 {len(cells)} ≠ {len(OPEN_HEADER)}：{cells[0] if cells else '?'}")
+            continue
+        iid, domain, problem, evidence, impact, priority, status, disposition = cells
+        if not ID_RE.match(iid):
+            findings.append(f"编号非法：{iid}")
+        if iid in seen:
+            findings.append(f"编号重复：{iid}")
+        seen[iid] = "open"
+        open_ids.add(iid)
+        if domain not in DOMAINS:
+            findings.append(f"{iid} 领域非法：{domain}")
+        if priority not in PRIORITIES:
+            findings.append(f"{iid} 优先级非法：{priority}")
+        if not OPEN_STATUS.match(status):
+            findings.append(f"{iid} 状态非法：{status}")
+        if status.startswith("已派发") and not disposition:
+            findings.append(f"{iid} 已派发但去向为空")
+        if status == "暂缓" and "复议触发点" not in disposition:
+            findings.append(f"{iid} 暂缓但去向缺复议触发点")
+        if not problem or not evidence or not impact:
+            findings.append(f"{iid} 问题 / 证据 / 影响不得为空")
+
+    for cells in closed_rows:
+        if len(cells) != len(CLOSED_HEADER):
+            findings.append(f"已关闭索引列数 {len(cells)} ≠ {len(CLOSED_HEADER)}：{cells[0] if cells else '?'}")
+            continue
+        iid, title, basis, date = cells
+        if not ID_RE.match(iid):
+            findings.append(f"已关闭编号非法：{iid}")
+        if iid in seen:
+            findings.append(f"编号重复：{iid}")
+        seen[iid] = "closed"
+        if iid in open_ids:
+            findings.append(f"{iid} 同时出现在开放表与已关闭索引")
+        if not title or not basis:
+            findings.append(f"{iid} 一句话 / 关闭依据不得为空")
+        if not DATE_RE.match(date):
+            findings.append(f"{iid} 关闭日非法：{date}")
+
+    return findings, (1 if findings else 0)
+
+
+def main(argv):
+    path = Path(argv[1]) if len(argv) > 1 else Path("dev-notes/issues.md")
+    if path.is_dir():
+        path = path / "dev-notes" / "issues.md"
+    findings, rc = check(path)
+    for f in findings:
+        print(f"[issue-ledger] {f}")
+    if rc == 0:
+        print("[issue-ledger] OK")
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

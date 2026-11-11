@@ -1,4 +1,4 @@
-﻿schema: spec-driven
+schema: spec-driven
 
 # 项目上下文（注入 AI 的项目事实）
 context: |
@@ -9,7 +9,7 @@ context: |
   cli/      分发器 @andops/cli（and init / update / list / forget）；行为契约权威 = cli/README.md
   ## 工作台（仅本仓，不分发）
   openspec/ 变更工作台（changes/ 的 proposal+design+tasks 与 archive/；不设 specs，见 AGENTS.md §六.9）
-  dev-notes/ 迭代层文档：一次迭代（worktree = 分支 = feature）一个目录 <YYYY.MM.DD>-<feat_dir>/（README 页脚身份锚 + 三件套 requirements.md / design.md / test-plan.md + 迭代内 test-reports/）；历史迭代目录 <merge日期>-<feat_dir>/（考古还原，README 身份锚 + legacy/ 历史文档，不进门禁解析）；非迭代产物 governance/（含 evidence/ 档案袋）analysis/ host/ 与根 test-reports/（回落收容，批次只能人建）；无 archive/（无主文档优先考古归位，真无主开 change 定去处）；权威见 AGENTS-docs.md §1.8，嵌套布局见 norms/agents-defaults.yaml layout.dev_notes
+  dev-notes/ 迭代层文档：一次迭代（worktree = 分支 = feature）一个目录 <YYYY.MM.DD>-<feat_dir>/（README 页脚身份锚 + 三件套 requirements.md / design.md / test-plan.md + 迭代内 test-reports/）；历史迭代目录 <merge日期>-<feat_dir>/（考古还原，README 身份锚 + legacy/ 历史文档，不进门禁解析）；非迭代产物 governance/（含 evidence/ 档案袋）analysis/ host/ 与根 test-reports/（回落收容，批次只能人建）；常驻台账 issues.md（单文件问题台账，规则见 AGENTS-docs.md §1.8）；无 archive/（无主文档优先考古归位，真无主开 change 定去处）；权威见 AGENTS-docs.md §1.8，嵌套布局见 norms/agents-defaults.yaml layout.dev_notes
   scripts/  仓库工具（opencode-orphan-reclaim）
   ## 项目实现（仅本仓，不分发）
   deploy/   部署域（零工作负载入口：deploy.sh + project.yaml + envs/ + tests/；空镜像清单；入口契约见 deploy/README.md）

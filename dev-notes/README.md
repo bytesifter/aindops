@@ -14,6 +14,8 @@
 | 主机治理 | `host/` | `<hostname>/` | `and-localenv-govern` |
 | 回落收容 | `test-reports/` | `<收容批次>/`（契约沙箱 / 违规直跑 / 散装手动验证；批次只能人建） | 入口 `deploy/deploy.sh`（证据回落时） |
 
+**常驻页（非动作类）**：`issues.md` 是单文件问题台账——开放表 + 已关闭索引，schema / 生命周期见文件自身，位置与类型规则见 `../norms/AGENTS-docs.md` §1.8；它不是「一次动作一个子目录」的动作实例。
+
 ## 二、迭代动作（`feature/`）
 
 一次迭代（worktree = 分支 = feature）对应一个目录：
