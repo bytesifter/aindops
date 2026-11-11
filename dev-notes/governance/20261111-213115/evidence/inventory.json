@@ -1,0 +1,435 @@
+﻿{
+  "projectID": "3381949a6a784e6d7ad92b28025c45963eec03d0",
+  "project_id_source": "arg",
+  "master_dir": "D:/code/andops",
+  "changes": [
+    {
+      "name": "iteration-as-declared-unit",
+      "status": "complete"
+    },
+    {
+      "name": "closeout-chain-gaps",
+      "status": "in-progress"
+    },
+    {
+      "name": "add-dsh-target",
+      "status": "complete"
+    },
+    {
+      "name": "add-dsh-state-reader",
+      "status": "in-progress"
+    }
+  ],
+  "changes_source": "cli",
+  "changes_registry": [
+    {
+      "name": "iteration-as-declared-unit",
+      "last_activity": {
+        "unix": 1794320257.0,
+        "iso": "2026-11-10 22:17:37",
+        "source": "master-registry"
+      },
+      "stale_days": 0,
+      "branch_tasks": null
+    },
+    {
+      "name": "closeout-chain-gaps",
+      "last_activity": {
+        "unix": 1794323364.0,
+        "iso": "2026-11-10 23:09:24",
+        "source": "master-registry"
+      },
+      "stale_days": 0,
+      "branch_tasks": null
+    },
+    {
+      "name": "add-dsh-target",
+      "last_activity": {
+        "unix": 1794316276.0,
+        "iso": "2026-11-10 21:11:16",
+        "source": "master-registry"
+      },
+      "stale_days": 1,
+      "branch_tasks": {
+        "total": 36,
+        "done": 36,
+        "incomplete": 0,
+        "source": "branch-tasks-md"
+      }
+    },
+    {
+      "name": "add-dsh-state-reader",
+      "last_activity": {
+        "unix": 1794314692.0,
+        "iso": "2026-11-10 20:44:52",
+        "source": "master-registry"
+      },
+      "stale_days": 1,
+      "branch_tasks": null
+    }
+  ],
+  "sessions": [],
+  "session_source": "api+cli-failed:command not found: ['opencode', 'session', 'list', '--max-count', '1000', '--format', 'json']",
+  "worktree_source": "db-failed:db-failed:command not found: ['opencode', 'db', \"select project_id, directory, strategy, time_created from worktree where project_id = '3381949a6a784e6d7ad92b28025c45963eec03d0'\", '--format', 'json']",
+  "source_reasons": {
+    "sessions": "db-failed:command not found: ['opencode', 'db', \"select id, directory, title, time_created, time_idle, time_updated, project_id, parent_id from session_v2 where project_id = '3381949a6a784e6d7ad92b28025c45963ee",
+    "worktrees": "db-failed:command not found: ['opencode', 'db', \"select project_id, directory, strategy, time_created from worktree where project_id = '3381949a6a784e6d7ad92b28025c45963eec03d0'\", '--format', 'json']"
+  },
+  "db_probe": {
+    "opencode_version": null,
+    "tables": [
+      "project",
+      "session_v2",
+      "worktree"
+    ],
+    "queries": [
+      {
+        "table": "project",
+        "ms": 5,
+        "ok": false
+      },
+      {
+        "table": "session_v2",
+        "ms": 10,
+        "ok": false
+      },
+      {
+        "table": "worktree",
+        "ms": 7,
+        "ok": false
+      }
+    ]
+  },
+  "worktrees_api": [],
+  "git_worktrees": [
+    {
+      "directory": "D:/code/andops",
+      "head": "2b1fe49b007c82d32217d588dc0c0c1797950818",
+      "branch": "master",
+      "dirty": true,
+      "in_merge": false,
+      "is_master": true,
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 0,
+      "commit_subjects": [],
+      "origin_ref": "origin/master",
+      "ahead_origin": 0,
+      "behind_origin": 0,
+      "changes_tasks": [
+        {
+          "name": "add-dsh-state-reader",
+          "status": "in-progress",
+          "total": 26,
+          "done": 0,
+          "incomplete": 26
+        },
+        {
+          "name": "add-dsh-target",
+          "status": "complete",
+          "total": 36,
+          "done": 36,
+          "incomplete": 0
+        },
+        {
+          "name": "closeout-chain-gaps",
+          "status": "in-progress",
+          "total": 22,
+          "done": 21,
+          "incomplete": 1
+        },
+        {
+          "name": "iteration-as-declared-unit",
+          "status": "complete",
+          "total": 18,
+          "done": 18,
+          "incomplete": 0
+        }
+      ],
+      "changes_tasks_source": "cli",
+      "last_activity": {
+        "unix": 1794389837.0,
+        "iso": "2026-11-11 17:37:17",
+        "source": "branch"
+      },
+      "stale_days": 0
+    },
+    {
+      "directory": "D:/code/andops/.agents/worktrees/add-dsh-target",
+      "head": "f9732158101eb299d8946f1bf292da6fa7edd7e0",
+      "branch": "feature/add-dsh-target",
+      "dirty": false,
+      "in_merge": false,
+      "is_master": false,
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 21,
+      "commit_subjects": [],
+      "origin_ref": "origin/feature/add-dsh-target",
+      "ahead_origin": 0,
+      "behind_origin": 0,
+      "changes_tasks": [
+        {
+          "name": "add-dsh-state-reader",
+          "status": "in-progress",
+          "total": 26,
+          "done": 0,
+          "incomplete": 26
+        },
+        {
+          "name": "add-dsh-target",
+          "status": "complete",
+          "total": 36,
+          "done": 36,
+          "incomplete": 0
+        },
+        {
+          "name": "closeout-chain-gaps",
+          "status": "in-progress",
+          "total": 22,
+          "done": 21,
+          "incomplete": 1
+        },
+        {
+          "name": "iteration-as-declared-unit",
+          "status": "complete",
+          "total": 18,
+          "done": 18,
+          "incomplete": 0
+        }
+      ],
+      "changes_tasks_source": "cli",
+      "last_activity": {
+        "unix": 1794354563.0,
+        "iso": "2026-11-11 07:49:23",
+        "source": "branch"
+      },
+      "stale_days": 0
+    },
+    {
+      "directory": "D:/code/andops/.agents/worktrees/dsh-7ece9a84-46de",
+      "head": "4599024b38fff60752d905f6639e53098357226e",
+      "branch": "feature/record-known-issues",
+      "dirty": false,
+      "in_merge": false,
+      "is_master": false,
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 5,
+      "commit_subjects": [],
+      "origin_ref": null,
+      "ahead_origin": null,
+      "behind_origin": null,
+      "changes_tasks": [
+        {
+          "name": "add-dsh-state-reader",
+          "status": "in-progress",
+          "total": 26,
+          "done": 0,
+          "incomplete": 26
+        },
+        {
+          "name": "add-dsh-target",
+          "status": "complete",
+          "total": 36,
+          "done": 36,
+          "incomplete": 0
+        },
+        {
+          "name": "backfill-known-issues",
+          "status": "complete",
+          "total": 6,
+          "done": 6,
+          "incomplete": 0
+        },
+        {
+          "name": "closeout-chain-gaps",
+          "status": "in-progress",
+          "total": 22,
+          "done": 21,
+          "incomplete": 1
+        },
+        {
+          "name": "iteration-as-declared-unit",
+          "status": "complete",
+          "total": 18,
+          "done": 18,
+          "incomplete": 0
+        },
+        {
+          "name": "migrate-self-host-face-to-dsh",
+          "status": "complete",
+          "total": 22,
+          "done": 22,
+          "incomplete": 0
+        },
+        {
+          "name": "record-known-issues",
+          "status": "complete",
+          "total": 12,
+          "done": 12,
+          "incomplete": 0
+        }
+      ],
+      "changes_tasks_source": "cli",
+      "last_activity": {
+        "unix": 1794386973.0,
+        "iso": "2026-11-11 16:49:33",
+        "source": "branch"
+      },
+      "stale_days": 0
+    }
+  ],
+  "feature_branches": [
+    {
+      "name": "feature/add-dsh-target",
+      "committerdate_unix": "1794354563",
+      "committerdate_iso": "2026-11-11 07:49:23 +0800",
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 21,
+      "commit_subjects": [],
+      "origin_ref": "origin/feature/add-dsh-target",
+      "ahead_origin": 0,
+      "behind_origin": 0,
+      "last_activity": {
+        "unix": 1794354563.0,
+        "iso": "2026-11-11 07:49:23",
+        "source": "branch"
+      },
+      "stale_days": 0
+    },
+    {
+      "name": "feature/add-host-clean-skill",
+      "committerdate_unix": "1793523458",
+      "committerdate_iso": "2026-11-01 16:57:38 +0800",
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 440,
+      "commit_subjects": [],
+      "origin_ref": "origin/feature/add-host-clean-skill",
+      "ahead_origin": 0,
+      "behind_origin": 0,
+      "last_activity": {
+        "unix": 1793523458.0,
+        "iso": "2026-11-01 16:57:38",
+        "source": "branch"
+      },
+      "stale_days": 10
+    },
+    {
+      "name": "feature/extract-verification-pipeline-contract",
+      "committerdate_unix": "1792424558",
+      "committerdate_iso": "2026-10-19 23:42:38 +0800",
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 649,
+      "commit_subjects": [],
+      "origin_ref": "origin/feature/extract-verification-pipeline-contract",
+      "ahead_origin": 0,
+      "behind_origin": 0,
+      "last_activity": {
+        "unix": 1792424558.0,
+        "iso": "2026-10-19 23:42:38",
+        "source": "branch"
+      },
+      "stale_days": 22
+    },
+    {
+      "name": "feature/hidden-harbor-rescue",
+      "committerdate_unix": "1794192426",
+      "committerdate_iso": "2026-11-09 10:47:06 +0800",
+      "merged_to_master": false,
+      "ahead_master": 2,
+      "behind_master": 100,
+      "commit_subjects": [
+        {
+          "sha": "25a328b0684da0c96c91f117a22732264906524a",
+          "subject": "Merge branch 'master' into feature/hidden-harbor-rescue"
+        },
+        {
+          "sha": "125871a29e76697bb42eaae174fa8948c8da1701",
+          "subject": "chore(governance): 固化 hidden-harbor 游离副本（define-audience-faces-converge-templates 四件套，tasks.md 为未入 git 版本，两分支取舍归收口判定）"
+        }
+      ],
+      "origin_ref": "origin/feature/hidden-harbor-rescue",
+      "ahead_origin": 0,
+      "behind_origin": 0,
+      "last_activity": {
+        "unix": 1794192426.0,
+        "iso": "2026-11-09 10:47:06",
+        "source": "branch"
+      },
+      "stale_days": 2
+    },
+    {
+      "name": "feature/record-known-issues",
+      "committerdate_unix": "1794386973",
+      "committerdate_iso": "2026-11-11 16:49:33 +0800",
+      "merged_to_master": true,
+      "ahead_master": 0,
+      "behind_master": 5,
+      "commit_subjects": [],
+      "origin_ref": null,
+      "ahead_origin": null,
+      "behind_origin": null,
+      "last_activity": {
+        "unix": 1794386973.0,
+        "iso": "2026-11-11 16:49:33",
+        "source": "branch"
+      },
+      "stale_days": 0
+    }
+  ],
+  "orphan_records": [],
+  "unregistered_worktrees": null,
+  "correlations": {
+    "change_to_branch": [
+      {
+        "change": "iteration-as-declared-unit",
+        "status": "complete",
+        "branch": null
+      },
+      {
+        "change": "closeout-chain-gaps",
+        "status": "in-progress",
+        "branch": null
+      },
+      {
+        "change": "add-dsh-target",
+        "status": "complete",
+        "branch": "feature/add-dsh-target"
+      },
+      {
+        "change": "add-dsh-state-reader",
+        "status": "in-progress",
+        "branch": null
+      }
+    ],
+    "branch_to_worktree": [
+      {
+        "branch": "master",
+        "directory": "D:/code/andops"
+      },
+      {
+        "branch": "feature/add-dsh-target",
+        "directory": "D:/code/andops/.agents/worktrees/add-dsh-target"
+      },
+      {
+        "branch": "feature/record-known-issues",
+        "directory": "D:/code/andops/.agents/worktrees/dsh-7ece9a84-46de"
+      }
+    ],
+    "worktree_to_session": [],
+    "orphans": {
+      "branches": [
+        "feature/add-host-clean-skill",
+        "feature/extract-verification-pipeline-contract",
+        "feature/hidden-harbor-rescue",
+        "feature/record-known-issues"
+      ],
+      "worktrees": [],
+      "sessions": []
+    }
+  }
+}
