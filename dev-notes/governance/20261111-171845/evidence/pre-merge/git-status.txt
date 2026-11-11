@@ -1,0 +1,18 @@
+﻿ M .dsh/skills/_shared/tests/test_worktree_activity_fields.py
+ M .dsh/skills/_shared/tests/test_worktree_branch_changes.py
+ M .dsh/skills/_shared/tests/test_worktree_db_plane.py
+ M .dsh/skills/and-machine-manage/scripts/lib/host-baseline.env
+ M .dsh/skills/and-machine-manage/scripts/lib/version-compare.lib.sh
+ M .dsh/skills/and-machine-manage/scripts/provision/configure-host-watch.sh
+ M .dsh/skills/and-machine-manage/tests/apparmor-unification.test.sh
+ M .dsh/skills/and-machine-manage/tests/cpu-quota-default.test.sh
+ M .dsh/skills/and-machine-manage/tests/host-baseline-gate.test.sh
+ M .dsh/skills/and-machine-manage/tests/host-baseline-manifest.test.sh
+ M .dsh/skills/and-machine-manage/tests/host-watch.test.sh
+ M .dsh/skills/and-machine-manage/tests/ingress-config-declared.test.sh
+ M .dsh/skills/and-machine-manage/tests/owner-gate.test.sh
+ M .dsh/skills/and-machine-manage/tests/version-compare.test.sh
+ M .opencode/.andops-manifest.json
+?? .dsh/andops.yaml
+?? .dsh/machines/
+?? _admit_gate2.json
