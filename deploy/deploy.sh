@@ -804,6 +804,11 @@ PYEOF
 $(awk '{n++} $NF != "rc=0" {b++} END {print n+0, b+0}' "${out}/suites.rc")
 SREOF
     fi
+    if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
+        # systest 计数单位 = 套件（norms/AGENTS-test.md §3.2）；无论 pass / fail 都按套件覆盖，
+        # 否则失败证据会回落到 junit 用例计数（323 例），与「28 套件 1 失败」的语义不符。
+        DV_COUNTS="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
+    fi
     if [ "${jt}" != "0" ]; then
         DV_REASON="Job 终态 Failed（runner rc=${rrc}；失败现场可收证）"; return 0
     fi
@@ -823,9 +828,6 @@ SREOF
         DV_REASON="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"; return 0
     fi
     DV_STATUS="pass" DV_REASON=""
-    if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
-        DV_COUNTS="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
-    fi
     return 0
 }
 
