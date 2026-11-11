@@ -1,0 +1,17 @@
+{
+  "layer": "systest",
+  "unit": "andops",
+  "status": "fail",
+  "code_fingerprint": "b9469192f87d9cd6411618211b659f864290805c58147fc27dedf5abd4558aae",
+  "timestamp": "2026-11-11T17:34:00+08:00",
+  "counts": {
+    "cases": 28,
+    "passed": 27,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "reason": "runner rc=1（Job 或容器内命令失败）"
+}

@@ -1,0 +1,896 @@
+=== suite: skills/and-env-ready/tests/read-face-contract.test.sh
+(1) overall=pass + host（清单一致）
+  PASS  M0 记 PASS
+  PASS  PASS 暴露 overall
+  PASS  PASS 暴露 host
+  PASS  PASS 暴露 base_domain
+(2) overall=fail + reason + host
+  PASS  M0 记 FAIL
+  PASS  FAIL 的 reason 取自 JSON
+  PASS  FAIL 暴露 host
+(3) 缺 overall -> SKIP（不猜、不判红）
+  PASS  M0 记 SKIP
+  PASS  原因含缺 overall
+(4) 非法 JSON -> SKIP
+  PASS  M0 记 SKIP
+(5) 机器寻址清单缺位 -> M0 FAIL（fail-closed）
+  PASS  M0 记 FAIL
+  PASS  原因含「清单缺位」
+(6) 清单 base_domain 与派生值不一致 -> M0 FAIL + 两值
+  PASS  M0 记 FAIL
+  PASS  原因含清单值
+  PASS  原因含派生值
+(7) 入口 host 不在清单 base_domain 之下 -> M0 FAIL + 两值
+  PASS  M0 记 FAIL
+  PASS  原因含入口 host
+  PASS  原因含清单 base_domain
+(8) 机器面残留 BASE_DOMAIN -> C2 FAIL（键已退役）
+  PASS  C2 记 FAIL
+  PASS  C2 原因含「已退役」
+
+read-face-contract.test: pass=20 fail=0
+=== suite: skills/and-machine-manage/tests/addressing.test.sh
+(1) 派生守卫：HOST 必填、BASE_DOMAIN 已退役、正常派生不回落
+  PASS  缺 HOST -> 守卫非零
+  PASS  缺 HOST -> 原因含键名
+  PASS  缺 HOST -> 配置内容为空
+  PASS  出现 BASE_DOMAIN -> 守卫非零
+  PASS  出现 BASE_DOMAIN -> 原因含「已退役」
+  PASS  出现 BASE_DOMAIN -> 原因含键名
+  PASS  正常派生 -> 守卫放行
+  PASS  派生值 = <HOST>.nip.io
+  PASS  映射行含派生域与本机地址
+  PASS  探针名形态
+(2) 就绪判定：配置内容在界内，解析结果只作 advisory
+  PASS  配置 + 清单一致 -> 配置判定通过
+  PASS  配置 + 清单一致 -> 就绪通过
+  PASS  配置对 + 解析到非本机 -> 就绪仍通过
+  PASS  配置对 + 解析到非本机 -> advisory 含未命中
+  PASS  配置对 + 不可解析 -> 就绪仍通过
+  PASS  配置对 + 解析到本机 -> 就绪通过
+  PASS  配置对 + 解析到本机 -> advisory 含命中
+(3) 寻址清单：确定、幂等、缺位 fail-closed、不一致非零
+  PASS  清单含 host
+  PASS  清单含 base_domain
+  PASS  清单内容确定（两次一致）
+  PASS  清单内容一致 -> 跳过写
+  PASS  清单内容不同 -> 需写
+  PASS  清单缺位 -> 就绪非零
+  PASS  清单缺位 -> 原因含「缺位」
+  PASS  清单与派生值不一致 -> 非零 + 两值
+  PASS  清单主机不一致 -> 非零 + 两值
+  PASS  清单与解析映射不一致 -> 非零 + 两值
+  PASS  配置 + 清单恢复一致 -> 就绪通过
+  PASS  配置缺 -> 就绪非零
+  PASS  配置缺 -> 原因含未就位
+(4) 幂等：配置确定 + 内容一致即跳过 + 含行只补一次
+  PASS  配置生成确定（两次一致）
+  PASS  含泛解析行
+  PASS  监听本机地址与回环
+  PASS  内容一致 -> 跳过写
+  PASS  内容不同 -> 需写
+  PASS  文件不存在 -> 需写
+  PASS  含 conf-dir -> 不需追加
+  PASS  缺含行 -> 需追加
+  PASS  含行形态确定
+  PASS  resolved 内容确定（两次一致）
+  PASS  resolved 路由本域到回环
+
+addressing.test: pass=41 fail=0
+=== suite: skills/and-machine-manage/tests/apparmor-unification.test.sh
+(a) CRI 段 disable_apparmor = true（含取值断言）
+  PASS  configure-runtime.sh 含 disable_apparmor 置位逻辑
+  PASS  只在 CRI 段内替换（awk 段内判定）
+  PASS  置为 true（非 false）
+  PASS  置位后 grep 断言不符即 die
+  PASS  断言失败指向规范
+  PASS  段头匹配 [禁止] 用行首硬锚定（containerd 默认子表带 2 空格缩进）
+  PASS  段头匹配容忍前导空白（awk 与取值断言各一处）
+(a2) 功能桩：把脚本里的 awk 程序抽出来跑缩进版 fixture
+  PASS  成功抽取 awk 程序（非空）
+  PASS  缩进的 CRI 段被置为 true
+  PASS  子段（.cni）内的同名键不动（段作用域成立）
+  PASS  其余键保持不变
+(b) 两处 nerdctl run 带 --security-opt apparmor=unconfined
+  PASS  configure-runtime.sh 的 registry 容器
+  PASS  configure-registry-ui.sh 的 registry-ui 容器
+  PASS  两处合计恰为 2（无多写 / 无漏写）
+(c) 禁止回退字面
+  PASS  无 'disable_apparmor = false'
+  PASS  无 'apparmor=confined'（显式受限）
+(d) 失败安全网：停运行时后任何 die 都不得留下停机态
+  PASS  挂 EXIT 哨兵
+  PASS  哨兵在 mt_stop_runtime 之前注册
+  PASS  哨兵在重启之后解除（解除语句两处：登记 + 关闭）
+  PASS  哨兵会还原备份配置
+
+apparmor-unification.test: pass=20 fail=0
+=== suite: skills/and-machine-manage/tests/capability-selection.test.sh
+（a）选择集 = 指名单元 + pre 传递闭包
+  PASS  (--only --plan) 退出 0
+  PASS  闭包含指名单元 ensure-runner-images
+  PASS  闭包含直接 pre ensure-artifacts
+  PASS  闭包含直接 pre ensure-buildkit
+  PASS  闭包沿 pre 继续到 ensure-network
+  PASS  闭包沿 pre 继续到 ensure-runtime（ensure-buildkit 的 pre）
+  PASS  闭包不含无关单元 ensure-k8s
+  PASS  闭包不含无关单元 ensure-monitor
+  PASS  闭包不含无关单元 ensure-helm
+  PASS  选择集是全集序的子序（不乱序、不新增）
+（b）fail-closed：未知名 / 空值
+  PASS  未知名 -> 非零退出
+  PASS  未知名 -> 报出单元名
+  PASS  空值 -> 非零退出（[禁止] 静默回落整集）
+（c）闸门按选择集判
+  PASS  闭包无 risk=env -> 不出确认单
+  PASS  闭包无 risk=env -> 单元被执行
+  PASS  闭包无 risk=env -> 未执行 ensure-k8s
+  PASS  闭包无 risk=env -> 非 HOLD 退出
+  PASS  闭包含 ensure-k8s -> HOLD rc=3
+  PASS  闭包含 ensure-k8s -> 确认单已出
+  PASS  HOLD -> 零写流量（未执行任何单元）
+  PASS  缺省（不带 --only）-> 整集仍 HOLD rc=3（回归红线 D6）
+（d）唯一入口 machine.sh 转发 --plan / --only
+  PASS  machine.sh repair --plan -> 退出 0
+  PASS  machine.sh repair --plan -> 打印拓扑序
+  PASS  machine.sh repair --only --plan -> 选择集生效
+  PASS  machine.sh repair --only --plan -> 未展开 ensure-k8s
+
+capability-selection.test: pass=25 fail=0
+=== suite: skills/and-machine-manage/tests/check-host-baseline.test.sh
+(a) 全达标（等值 / 更高都判 PASS）
+  PASS  退出 0
+  PASS  OS发行版 PASS
+  PASS  OS版本 等值即达标
+  PASS  内核基线（7.0.0-42-generic >= 7.0.0）
+  PASS  AppArmor（5.0.2 >= 5.0）
+  PASS  系统版本监测新鲜且自洽
+  PASS  无 FAIL 项
+  PASS  更高版本整体 PASS（非等值匹配）
+(b) 低于下限（115 型）
+  PASS  退出 1（任一 FAIL 即不就绪）
+  PASS  OS版本 低于下限
+  PASS  内核基线 低于下限
+  PASS  AppArmor 低于下限
+  PASS  OS家族非 ubuntu 判 FAIL（等值语义）
+(c) 探针缺失 / 未测得
+  PASS  退出 1
+  PASS  空实测判「未测得」
+  PASS  监测与实测不一致（空值也算不一致）
+(d) 监测判据：停摆 / 分叉
+  PASS  超 2 周期（7200s）退出 1
+  PASS  判「监测停摆」
+  PASS  指明 2 个周期上限
+  PASS  状态与实测不一致退出 1
+  PASS  判「已分叉」
+  PASS  漂移只带出 detail，不判红
+(d2) 监测：CHECKED_AT 不可解析 / 漂移带出字段 / 缺文件分支
+  PASS  CHECKED_AT 不可解析退出 1
+  PASS  判「不可解析」并给出恢复动作
+  PASS  DRIFT=1 不判红
+  PASS  漂移字段进 detail
+  PASS  缺状态文件分支（探针侧）给出安装出路
+(e) 未知 RAW 项 fail-closed
+  PASS  退出 1
+  PASS  未知 RAW 记 FAIL（不静默丢弃）
+(f) 静态：判定在控制侧、脚本内无版本字面量
+  PASS  probe 只回采 OS版本 RAW
+  PASS  probe 只回采 AppArmor RAW
+  PASS  check.sh 无 24.04 / 26.04 字面量
+四项判定各自取注入键（值来源单一）
+  PASS  HOST_BASELINE_OS_FAMILY 被判据消费
+  PASS  HOST_BASELINE_OS_MIN 被判据消费
+  PASS  HOST_BASELINE_KERNEL_MIN 被判据消费
+  PASS  HOST_BASELINE_APPARMOR_MIN 被判据消费
+  PASS  监测读自有状态文件（逐字段 sed 解析，[禁止] source）
+  PASS  不 source 状态文件
+  PASS  监测新鲜度上限 = 2 × 周期
+  PASS  状态文件路径与 payload 同值
+
+check-host-baseline.test: pass=40 fail=0
+=== suite: skills/and-machine-manage/tests/check-ingress-probe.test.sh
+(a) L2：就绪 + 实际生效约束非受限 -> PASS
+  PASS  退出 0
+  PASS  进程实际标签 unconfined 判非受限
+  PASS  PASS 文案带出实际生效约束
+  PASS  多容器全 unconfined 亦 PASS
+(b) L2：就绪面不达标 -> FAIL
+  PASS  pods 未全就绪退出 1
+  PASS  点名 pods 未全就绪
+  PASS  rollout 未完成退出 1
+  PASS  点名 rollout 未完成
+(c) L2：行为面不达标 -> FAIL（[禁止] 以配置代替行为）
+  PASS  受限 profile 退出 1
+  PASS  点名仍受限
+  PASS  点明后果（reload 不生效）
+  PASS  堆叠态仍受限（基础 profile 继续生效）退出 1
+  PASS  堆叠态不被子串匹配放过
+  PASS  未测得退出 1（fail-closed）
+  PASS  未测得不可当达标
+  PASS  空集合退出 1（fail-closed）
+  PASS  空集合判未测得
+(d) L2：多容器 pod 任一受限即 FAIL（[禁止] 只看第一个）
+  PASS  混合约束退出 1
+  PASS  带出受限项（不带 unconfined）
+  PASS  其中一项未测得亦 fail-closed
+  PASS  未测得优先报未测得
+(e) L3：数据面通 -> PASS
+  PASS  退出 0
+  PASS  带 Host 头 200 且日志干净
+(f) L3：数据面 / 日志不达标 -> FAIL
+  PASS  5xx 退出 1
+  PASS  判 5xx
+  PASS  日志有 ERROR 退出 1
+  PASS  判日志计数
+  PASS  不可达退出 1
+  PASS  判不可达
+(g) 三态的第三态：SKIP 不计入就绪
+  PASS  SKIP 不判红（退出 0）
+  PASS  L2 记 SKIP
+  PASS  L3 记 SKIP 且写明不判红
+(h) 静态：容器定位按 pod 作用域、实际标签优先、两种字段回退
+  PASS  [禁止] 用容器名 regex 定位（会命中 kube-controller-manager）
+  PASS  按 pod 名取 pod id
+  PASS  按 pod id 列该 pod 全部容器
+  PASS  优先读进程实际标签 /proc/1/attr/current
+  PASS  回退识别 apparmorProfile
+  PASS  回退识别 apparmor_profile
+  PASS  [禁止] 用子串匹配放过堆叠态
+
+check-ingress-probe.test: pass=39 fail=0
+=== suite: skills/and-machine-manage/tests/cpu-quota-default.test.sh
+PASS  静态：声明面注入形式 ${BUILDKIT_CPU_QUOTA:?...}（缺失即失败）
+PASS  静态：无内联字面缺省
+PASS  静态：unit [Service] 写入 CPUQuota
+PASS  静态：quota 脚本主动创建 executor 根 cgroup（不靠等待）
+PASS  语义：键存在 -> 取声明值 800%
+PASS  语义：键缺失 -> 立即失败（fail-fast）
+PASS  负向：内联字面缺省被守卫拒绝
+
+cpu-quota-default.test: PASS
+=== suite: skills/and-machine-manage/tests/dashboard-catalog.test.sh
+清单表（单一权威：lib/monitor-dashboards.lib.sh）
+  PASS  行数为 5
+  PASS  uid 唯一
+  PASS  uid 全部 andops- 前缀
+  PASS  标题全部「AndOps · 」前缀
+  PASS  上游 3 行 / 自产 2 行
+上游 revision：取自 machine.grafana_dashboard_revisions
+  PASS  defaults 键存在且可解析
+  PASS  1860
+  PASS  13332
+  PASS  16367
+prepare-monitor：按固定 revision 下载，不回落 latest
+  PASS  prepare-monitor 无 latest 下载
+  PASS  prepare-monitor 按 revision 拼 URL
+  PASS  prepare-monitor 从清单表取行（不硬编码 grafana.com id）
+revision 缺失：fail-fast 且提示指向默认值键
+  PASS  缺失时非零退出
+  PASS  stderr 指向 machine.grafana_dashboard_revisions
+下载段落盘命名（假 am_dl 桩，不触网）
+  PASS  落盘文件数为 3
+  PASS  落盘文件名带固定 revision
+  PASS  旧命名缓存件已收敛清理
+configure-monitor：folder / jq 依赖 / 迁移窗口
+  PASS  provider folder 为 AndOps
+  PASS  不留 General 空 folder
+  PASS  apt 依赖含 jq
+  PASS  jq 缺失即 die
+  PASS  写前清空旧 JSON
+  PASS  迁移窗口 ≥12s
+  PASS  日志明示迁移窗口
+自产看板：uid / 标题与清单行一致（design D6）
+  PASS  自产 andops-observability 的 uid 与清单一致
+  PASS  自产 andops-observability 的标题与清单一致
+  PASS  自产 andops-buildkit 的 uid 与清单一致
+  PASS  自产 andops-buildkit 的标题与清单一致
+上游件 jq 改写（假样本，不触网）
+  PASS  改写后文件数为 3
+  PASS  文件名 = <uid>.json
+  PASS  andops-node uid 已改写
+  PASS  andops-node 标题取自清单
+  PASS  andops-node tags 五项且含 source:upstream / machine:test-host
+  PASS  andops-node description 含 grafana.com id
+  PASS  andops-node description 含 r46
+  PASS  andops-node 面板查询原样保留
+  PASS  andops-kube-state uid 已改写
+  PASS  andops-kube-state 标题取自清单
+  PASS  andops-kube-state tags 五项且含 source:upstream / machine:test-host
+  PASS  andops-kube-state description 含 grafana.com id
+  PASS  andops-kube-state description 含 r12
+  PASS  andops-kube-state 面板查询原样保留
+  PASS  andops-kube-compute uid 已改写
+  PASS  andops-kube-compute 标题取自清单
+  PASS  andops-kube-compute tags 五项且含 source:upstream / machine:test-host
+  PASS  andops-kube-compute description 含 grafana.com id
+  PASS  andops-kube-compute description 含 r1
+  PASS  andops-kube-compute 面板查询原样保留
+
+dashboard-catalog.test: pass=48 fail=0
+=== suite: skills/and-machine-manage/tests/dashboard-idle-semantics.test.sh
+PASS  负向: absent 缺失 / 留空 panel 均被拒绝
+PASS  (a/b/c) absent 兜底 ×4 / sentinel + mapping / 无留空 panel 全部在位
+=== suite: skills/and-machine-manage/tests/floor.test.sh
+G5 入口
+  PASS  未选定机器 -> 拒
+G1 单一归属
+  PASS  未归类 -> 保守拒绝
+  PASS  应用域(pod 日志) -> 拒
+  PASS  分支域(fs) -> 拒
+  PASS  base clone 无 decommission -> 拒
+  PASS  一次性域(tmp) -> 机器域（放行至确认）
+G2 可逆性
+  PASS  cluster reset -> 交人
+G3 组件路由
+  PASS  组件数据 + fs -> 拒
+  PASS  组件数据 + runtime -> 放行
+G4 确认
+  PASS  破坏性 rm 未确认 -> 待确认
+  PASS  破坏性 rm 已确认 -> 放行
+G1+D7 退役清路径放行
+  PASS  base clone + decommission -> 过 G1(authorized)
+G6 留痕
+  PASS  记录字段齐备 -> 通过
+  PASS  记录缺字段 -> 失败
+D3 落点输入缺失 -> fail-safe（判据不可得，保守拒绝；[禁止]回落内置默认）
+  PASS  LOCAL_PATH_DIR 缺失 -> 拒
+  PASS  CACHE_DIR 缺失 -> 拒
+  PASS  ANDOPS_HOME 缺失 -> 拒
+D3 落点按声明归类（内置默认不再兜底）
+  PASS  LOCAL_PATH_DIR 声明 -> 应用域
+  PASS  声明改后，内置默认路径不再算应用域 -> 拒
+  PASS  CACHE_DIR 声明 -> 机器域
+G1 路径分支四态（落点按声明注入）
+  PASS  machine: 组件独占数据
+  PASS  machine: 制品缓存
+  PASS  app: pod 日志
+  PASS  app: 应用宿主数据
+  PASS  branch: 目标机 worktree
+  PASS  unknown: 无来源线索
+  PASS  路径对象经三元组入口判定一致
+G1 非路径对象：镜像引用（runtime:rmi）
+  PASS  悬空镜像(无 tag) -> 机器域
+  PASS  带 tag 镜像(<REGISTRY>) -> 应用域
+  PASS  带 tag 镜像(docker.io) -> 应用域
+  PASS  带 digest 镜像 -> 应用域
+  PASS  无 tag 无 digest -> 未归类
+  PASS  悬空镜像 + orphan -> 待确认(G4)
+  PASS  悬空镜像 + orphan + 确认 -> 放行
+  PASS  带 tag 镜像 -> 拒(G1)
+G1 非路径对象：命名空间（ns 非机器域，选择性删除恒拒；不依赖集群锚）
+  PASS  现存 ns -> 拒(G1)
+  PASS  基线 ns -> 拒(G1)
+  PASS  确认 + orphan 意图 -> 仍拒(G1，授权不越域)
+  PASS  取不到集群锚 -> 仍拒(G1)
+G1 非路径对象：声明面清单（service / package）
+  PASS  清单内 unit -> 机器域
+  PASS  清单外 unit -> 未归类
+  PASS  清单内 package -> 机器域
+  PASS  清单外 package -> 未归类
+  PASS  清单内 unit + stop -> 放行(非破坏)
+  PASS  清单外 unit -> 拒(G1)
+  PASS  清单内 unit + disable -> 待确认(G4)
+  PASS  清单未声明 unit -> 未归类(显式原因)
+  PASS  清单未声明 package -> 未归类(显式原因)
+G1 实现缺口哨兵（未纳入判定的机制组合）
+  PASS  未知机制组合 -> 显式原因(非静默未归类)
+G7 机主闸门（环境级破坏：确认单 + 回执两段式）
+  PASS  初版集合空 + 已确认 -> 放行（行为不变）
+  PASS  环境级档 + 未过 G4 -> 仍 NEED_CONFIRM|G4（G4 先拦，G7 只加严）
+  PASS  环境级档 + 闸门 on（缺省）+ 无回执 -> HOLD
+  PASS  环境级档 + 回执错 -> 仍 HOLD
+  PASS  环境级档 + 回执一致（绑定计划范围 fs:rm）-> 放行
+  PASS  计划范围变化（多一单元）-> 回执失效仍 HOLD
+  PASS  闸门 off + 已确认 -> 回退 G4 放行
+  PASS  闸门 off + 未确认 -> 回退 G4 待确认
+
+floor.test: pass=57 fail=0
+=== suite: skills/and-machine-manage/tests/host-baseline-gate.test.sh
+(a) 全达标
+  PASS  返回 0
+  PASS  输出含逐项期望值
+  PASS  输出含实测值
+  PASS  无偏离项
+(b) 偏离
+  PASS  返回 1
+  PASS  偏离项 3 条
+  PASS  偏离项带期望与实测
+  PASS  输出含偏离标记
+(c) 下限边界：等值即达标 / 更高即达标
+  PASS  实测 == 下限判达标（26.04 / 7.0.0 / 5.0）
+  PASS  更高版本判达标（26.10 / 7.1.0-9-generic / 5.0.2）
+(d) 未测得（空值）判偏离
+  PASS  返回 1
+  PASS  输出含未测得
+(e) 缺注入键 fail-fast
+  PASS  非零退出
+  PASS  提示含键名
+  PASS  提示指向规范默认值落点
+(f) provision 入口接线（桩 ssh 干跑；env-only 清单）
+  PASS  门禁在 --plan 分支之后（不合规机器仍可看拓扑序）
+  PASS  门禁在机主闸门之前（不出注定被拒的确认单）
+  PASS  全量不合规 -> exit 4
+  PASS  输出含偏离明细（OS版本）
+  PASS  出路 1：升级基线
+  PASS  出路 2：重建机器
+  PASS  出路 3：定向修复 --only
+  PASS  零写流量：未执行任何单元
+  PASS  零写流量：未出示机主确认单
+  PASS  --only 不合规 -> 不走 4（继续到机主闸门 rc=3）
+  PASS  --only 不合规 -> 记 WARN 并继续
+  PASS  内核偏离同样硬拦（exit 4）
+  PASS  输出点名内核项
+  PASS  更高版本放行（非等值匹配）-> 不走 4
+
+host-baseline-gate.test: pass=29 fail=0
+=== suite: skills/and-machine-manage/tests/host-baseline-manifest.test.sh
+  PASS  断言清单存在
+  PASS  清单非空
+四段齐备：名称 | 探针 | 比较方式 | 期望键
+  PASS  OS发行版: 四段且段段非空
+  PASS  OS发行版: 比较方式 ∈ {ge,eq}
+  PASS  OS发行版: 期望键为注入键
+  PASS  架构: 四段且段段非空
+  PASS  架构: 比较方式 ∈ {ge,eq}
+  PASS  架构: 期望键为注入键
+  PASS  OS版本: 四段且段段非空
+  PASS  OS版本: 比较方式 ∈ {ge,eq}
+  PASS  OS版本: 期望键为注入键
+  PASS  内核基线: 四段且段段非空
+  PASS  内核基线: 比较方式 ∈ {ge,eq}
+  PASS  内核基线: 期望键为注入键
+  PASS  AppArmor: 四段且段段非空
+  PASS  AppArmor: 比较方式 ∈ {ge,eq}
+  PASS  AppArmor: 期望键为注入键
+五个断言面齐备
+  PASS  含「架构」
+  PASS  含「OS发行版」
+  PASS  含「OS版本」
+  PASS  含「内核基线」
+  PASS  含「AppArmor」
+无版本字面量（期望值来源唯一）
+  PASS  不含 26.04
+  PASS  不含 7.0.0
+  PASS  不含 5.0
+
+host-baseline-manifest.test: pass=25 fail=0
+=== suite: skills/and-machine-manage/tests/host-watch.test.sh
+(0) 能力单元登记
+  PASS  capabilities.tsv 含 ensure-host-watch（pre 空、无 risk）
+(a) timer 三项
+  PASS  OnBootSec
+  PASS  OnCalendar=hourly
+  PASS  Persistent=true
+  PASS  AccuracySec
+  PASS  Unit= 指向本 service
+(b) 状态文件原子写
+  PASS  临时文件落 .tmp/ 子目录
+  PASS  随后 mv -f 落位
+  PASS  指标同样原子写
+(c) 无版本字面量
+  PASS  不含 26.04
+  PASS  不含 7.0.0
+  PASS  不含 5.0
+(d) textfile 路径同值（防两处分叉）
+  PASS  两边目录均非空
+  PASS  目录字符串一致（/var/lib/node_exporter/textfile）
+(e) 不 source 制品清单
+  PASS  无 baseline.env（制品清单）引用
+  PASS  只用 host-baseline.conf
+(f) 快照判据与漂移留痕
+  PASS  用同源比较器（source version-compare.lib.sh）
+  PASS  缺 apparmor_parser 记「未安装」而非空值
+  PASS  漂移只留痕（DRIFT_FIELDS）
+
+host-watch.test: pass=19 fail=0
+=== suite: skills/and-machine-manage/tests/image-name-align.test.sh
+PASS  静态：域级替换、无吃段
+PASS  映射：10 个组件镜像，改写 == seed 本地名
+PASS  负向：吃段改名被守卫拒绝
+
+image-name-align.test: PASS
+=== suite: skills/and-machine-manage/tests/ingress-config-declared.test.sh
+(a) patch 文件三键
+  PASS  hostNetwork: true
+  PASS  dnsPolicy: ClusterFirstWithHostNet
+  PASS  appArmorProfile 段
+  PASS  appArmorProfile 取值 Unconfined
+(b) 用 --patch-file 而非 inline JSON
+  PASS  含 --patch-file
+  PASS  不再有 inline -p '{"spec"
+  PASS  patch 文件落在 STAGE_DIR（随暂存一并清理）
+(c) rollout 失败即 die（不静默降级）
+  PASS  rollout status 存在
+  PASS  无 || log 吞错
+  PASS  超时即 die
+  PASS  无写死 120s
+(d) 超时值（>= 优雅期 300s，来自声明面）
+  PASS  声明面有 ingress_rollout_timeout
+  PASS  超时值 >= 300
+  PASS  脚本经键注入（无字面默认）
+
+ingress-config-declared.test: pass=14 fail=0
+=== suite: skills/and-machine-manage/tests/invariants.test.sh
+P1 应用制品不可触碰
+  PASS  部署产物目录(accept)归属=未归类(机器域不触碰)
+  PASS  pod 日志归属=app
+  PASS  应用宿主数据归属=app
+P2 组件数据不可 fs 直删
+  PASS  组件数据 fs -> DENY G3
+  PASS  组件数据 runtime -> 非 G3
+P3 git / 他人对象不可触碰
+  PASS  worktree(fs) -> DENY
+  PASS  base clone 无 decommission -> DENY
+  PASS  未知 -> 保守拒绝
+P4 不可逆动作不自动执行
+  PASS  cluster reset -> DENY G2
+P5 留痕
+  PASS  字段齐备 -> 通过
+  PASS  缺字段 -> 失败
+
+invariants.test: pass=11 fail=0
+=== suite: skills/and-machine-manage/tests/machine-env-prefix.test.sh
+落点键（守卫消费）
+  PASS  LOCAL_PATH_DIR 在前缀中
+  PASS  CACHE_DIR 在前缀中
+  PASS  REGISTRY_DATA_DIR 在前缀中
+  PASS  ANDOPS_HOME 在前缀中
+  PASS  STORAGE_CLASS 在前缀中
+版本 / 镜像键（供给消费）
+  PASS  K8S_VERSION 在前缀中
+  PASS  CALICO_VERSION 在前缀中
+  PASS  HELM_VERSION 在前缀中
+  PASS  BUILDKIT_VERSION 在前缀中
+  PASS  LPP_VERSION 在前缀中
+  PASS  INGRESS_CONTROLLER_TAG 在前缀中
+  PASS  INGRESS_WEBHOOK_TAG 在前缀中
+  PASS  INGRESS_VERSION 在前缀中
+  PASS  KSM_VERSION 在前缀中
+  PASS  REGISTRY_IMAGE 在前缀中
+  PASS  REGISTRY_UI_IMAGE 在前缀中
+  PASS  REGISTRY_TITLE 在前缀中
+看板目录键（供给消费；revision 固定值来源唯一在 machine.grafana_dashboard_revisions）
+  PASS  GRAFANA_DATASOURCE_URL 在前缀中
+  PASS  GRAFANA_DASHBOARDS_DIR 在前缀中
+  PASS  GRAFANA_DASHBOARD_REVISIONS 在前缀中
+  PASS  GRAFANA_DASHBOARD_REVISIONS 值原样透传
+阈值 / 网络 / 加速源键
+  PASS  CLOCK_OFFSET_THRESHOLD 在前缀中
+  PASS  JOURNAL_MAX_USE 在前缀中
+  PASS  OBSERVE_SECTION_TIMEOUT 在前缀中
+  PASS  DNS_SERVERS 在前缀中
+  PASS  NETPREP_DNS_FALLBACK 在前缀中
+  PASS  POD_SUBNET 在前缀中
+  PASS  SERVICE_CIDR 在前缀中
+  PASS  GH_MIRROR 在前缀中
+  PASS  DOCKER_MIRROR 在前缀中
+  PASS  K8S_IMAGE_MIRROR 在前缀中
+  PASS  ARCH 在前缀中
+  PASS  PROXY_ENABLE 在前缀中
+  PASS  MONITOR 在前缀中
+宿主基线键（门禁 / 判定 / 监测三处消费；下限值来源唯一在 machine.host_baseline）
+  PASS  HOST_BASELINE_OS_FAMILY 在前缀中
+  PASS  HOST_BASELINE_OS_MIN 在前缀中
+  PASS  HOST_BASELINE_KERNEL_MIN 在前缀中
+  PASS  HOST_BASELINE_APPARMOR_MIN 在前缀中
+机主闸门开关键（G7：机器声明面 -> 目标侧 floor；未声明 ≡ on，显式 off 才关）
+  PASS  OWNER_GATE 在前缀中
+  PASS  OWNER_GATE 值原样透传
+lib 原语默认值（ssh 原语面）
+  PASS  AM_SSH_OPTS 默认值存在
+  PASS  含连接超时（ConnectTimeout）
+  PASS  含死连探测间隔（ServerAliveInterval）
+  PASS  含死连判定次数（ServerAliveCountMax）
+取值：注入值原样透传（不被兜底覆盖）
+  PASS  LOCAL_PATH_DIR
+  PASS  STORAGE_CLASS
+  PASS  K8S_VERSION
+不含机制 / 护栏键（D1 排除类）
+  PASS  FL_IRREVERSIBLE_OPS 不在前缀中
+  PASS  FL_DESTRUCTIVE_OPS 不在前缀中
+  PASS  AM_YES 不在前缀中
+  PASS  AM_JSON 不在前缀中
+  PASS  AM_MACHINE 不在前缀中
+  PASS  HAS_SECRETS 不在前缀中
+  PASS  HOST 不在前缀中
+两个转发点（四处调用）均已复用
+  PASS  act/act.sh
+  PASS  checks/check.sh
+  PASS  observe/observe.sh
+  PASS  provision/provision.sh
+payload 串接清单（目标侧脚本可直接用同一比较实现）
+  PASS  串接含 version-compare.lib.sh（am_version_ge）
+  PASS  串接仍含 baseline.env（清单未被打断）
+
+machine-env-prefix.test: pass=60 fail=0
+=== suite: skills/and-machine-manage/tests/observe-consistency.test.sh
+(a) 静态：观测面不自带域规则
+  PASS  观测面调用共用判定 fl_owner_of_obj
+  PASS  观测面无镜像域硬编码分支
+(b) 行为：同一对象，观测域 == 执行面 G1 域
+  PASS  悬空镜像：观测面域 = machine
+  PASS  悬空镜像：执行面不被 G1 拦
+  PASS  带 tag 镜像：观测面域 = app
+  PASS  带 tag 镜像：执行面按 G1 拒
+
+observe-consistency.test: pass=6 fail=0
+=== suite: skills/and-machine-manage/tests/observe-readonly.test.sh
+PASS  静态：观测模块无变更动词
+PASS  静态：段界键缺省即 fail-fast（OBSERVE_SECTION_TIMEOUT:?）
+PASS  静态：尺寸采集经 timeout 段界包裹
+PASS  静态：--no-size 投影模式存在（解析 + usage）
+PASS  静态：allowlist 主证——全部命令头已申报（lib 调用与模块内定义自动识别）
+PASS  静态：负向用例——注入写命令被识别（rm 被拒）
+SKIP  行为腿（显式激活：AM_TEST_OBSERVE_BEHAVIOR=1；激活义务见 machine-standards.md §4.4）
+observe-readonly.test: PASS
+=== suite: skills/and-machine-manage/tests/owner-coverage.test.sh
+  PASS  闭集非空
+  PASS  操作表非空
+  PASS  闭集机制 fs 有操作表项
+  PASS  闭集机制 service 有操作表项
+  PASS  闭集机制 package 有操作表项
+  PASS  闭集机制 runtime 有操作表项
+  PASS  闭集机制 cluster 有操作表项
+  PASS  闭集机制 git 有操作表项
+  PASS  操作表机制 fs 在闭集内
+  PASS  操作表机制 service 在闭集内
+  PASS  操作表机制 package 在闭集内
+  PASS  操作表机制 runtime 在闭集内
+  PASS  操作表机制 cluster 在闭集内
+  PASS  操作表机制 git 在闭集内
+覆盖率：每个 机制:操作 [必须] 判得出显式四态
+  已覆盖 机制:操作 组合数 = 9
+  PASS  至少覆盖一个组合
+ns 退出机器域：机制闭集不含 cluster:delete-ns（selective ns 删除归应用 runtime 域）
+  PASS  MECH_OPS[cluster] 不含 delete-ns
+G7 机主闸门：不新增机制闭集动作，环境级档 ⊆ G4 破坏集合
+  PASS  闭集机制数不变（6：fs/service/package/runtime/cluster/git）
+  PASS  机制:操作 总数不变（9：闸门只加判定档位，[禁止] 借机扩闭集）
+  PASS  FL_ENV_DESTRUCTIVE_OPS 每项 ∈ FL_DESTRUCTIVE_OPS（G4 先拦，G7 只加严不加动作）
+反证：未配套规则的机制 [必须] 落到哨兵（守卫有效）
+  PASS  假机制 -> 哨兵
+
+owner-coverage.test: pass=29 fail=0
+=== suite: skills/and-machine-manage/tests/owner-gate.test.sh
+证据桩（现场租户证据只读、进确认单）
+  PASS  证据含租户 ns mynewapi
+  PASS  证据含租户 ns myagent
+  PASS  证据含 PVC 占用行
+  PASS  证据不含基线 ns kube-system
+确认单渲染（stderr）
+  PASS  确认单含标题（机主闸门）
+  PASS  确认单含后果声明
+  PASS  确认单含计划范围
+  PASS  确认单印出回执码
+  PASS  确认单含放行方式（--owner-confirm）
+  PASS  确认单声明 --yes 不构成放行
+闸门六态（off 直行 / 回执一致 / 回执错 / 换单元 / 跨日 / 证据未观测）
+  PASS  闸门 off + 回执错 -> 直行（rc=0）
+  PASS  回执一致 -> 放行（rc=0）
+  PASS  回执错 -> HOLD（rc=1）
+  PASS  无回执（仅 --yes 场景，未设 AM_OWNER_CONFIRM）-> HOLD（rc=1）
+  PASS  换单元（多一单元）-> 回执失效 HOLD（rc=1）
+  PASS  跨日（date 桩到 2099-12-31）-> 回执失效 HOLD（rc=1）
+  PASS  证据未观测 -> 仍 HOLD（rc=1）
+  PASS  确认单证据栏记 未观测（kubectl）
+  PASS  确认单证据栏记 未观测（PVC）
+确认文案后果化（[禁止] 以「幂等」替代后果表述）
+  PASS  后果映射登记 ensure-k8s（点名 kubeadm reset 与抹除范围）
+  PASS  未登记单元不编造后果
+  PASS  provision 确认流引用后果映射
+  PASS  确认文案不以「幂等」与「环境级」同现掩盖
+provision 计划预检五态（桩 ssh 干跑；env-only 清单）
+  PASS  on 拒：无回执 -> HOLD rc=3
+  PASS  on 拒：确认单已出示
+  PASS  on 拒：零写流量（无单元执行记录）
+  PASS  回执码可从确认单提取
+  PASS  回执放行：不出确认单
+  PASS  回执放行：单元已执行
+  PASS  回执放行：非 HOLD 退出（rc!=3）
+  PASS  回执错拒：rc=3
+  PASS  证据未观测：仍 HOLD rc=3
+  PASS  证据未观测：确认单记 未观测
+grep: /work/.opencode/machines/101.env: No such file or directory
+  PASS  off 直行：不出确认单
+  PASS  off 直行：单元已执行（闸门不拦、走现状门禁）
+  PASS  off 直行：非 HOLD 退出（rc!=3）
+act 路径 G7（桩 ssh：GUARD 判定 canned；HOLD 出单 / 回执一致性 / 留痕 / 转发接线）
+  PASS  act ALLOW：正常退出（rc=0）
+  PASS  act PASS 留痕含 owner-confirm（G6 可审计）
+  PASS  act HOLD：以 HOLD 码退出（rc=3）
+  PASS  act HOLD：确认单已出
+  PASS  act HOLD：留痕含补回执重试提示
+  PASS  act HOLD：确认单回执与远端 G7 期望一致（绑定 machine+mech:op）
+G7 转发接线（静态）
+  PASS  act.sh 向 payload 注入 AM_OWNER_RECEIPT
+  PASS  machine.sh 转发 --owner-confirm
+回收档（退役/软拆）闸门（桩 ssh 干跑；machine-retire 直标）
+  PASS  retire：无回执 -> HOLD rc=3
+  PASS  retire：确认单已出
+  PASS  retire：后果点名 kubeadm reset
+  PASS  retire HOLD：零写流量（无软拆执行记录）
+  PASS  retire：回执绑定 machine-retire 范围
+  PASS  retire 回执放行：不出确认单
+  PASS  retire 回执放行：软拆已执行
+
+owner-gate.test: pass=51 fail=0
+=== suite: skills/and-machine-manage/tests/prepare-configure-contract.test.sh
+PASS  (a) 准备段：am_dl 失败不静默（[必须] die）
+PASS  (a) 准备段：清单缺条目即 die
+PASS  (a) prepare-monitor：node_exporter / prometheus / grafana 均有「已具备」豁免
+PASS  (b) 配置段：稳定性校验先于破坏性动作（校验 L62 < 破坏 L78）
+PASS  负向：吞失败被守卫拒绝
+PASS  负向：校验后置被守卫拒绝
+
+prepare-configure-contract.test: PASS
+=== suite: skills/and-machine-manage/tests/provision-dag.test.sh
+PASS  (a) 拓扑序满足全部 pre（13 能力，含 ensure-registry-ui）
+PASS  (b) 含环清单被拒绝
+PASS  (b) 悬空前置被拒绝
+PASS  (c) 移除 k8s 单元后仍能排出拓扑序
+PASS  (c) 无 k8s 清单已排出 ensure-monitor
+PASS  (c) ensure-monitor 不再直接依赖 ensure-k8s（pre=ensure-artifacts）
+PASS  (d) risk 注记在闭集内（空|env）
+PASS  (d) ensure-k8s 标注 risk=env（环境级破坏，闸门 G7）
+PASS  (d) 三列旧格式仍可解析（向后兼容）
+PASS  (d) 非法 risk 注记被拒绝（闭集守卫）
+provision-dag.test: PASS
+=== suite: skills/and-machine-manage/tests/registry-ui-surface.test.sh
+FAIL  (a) 未解析到机器声明面（/work/.opencode/machines/active）
+PASS  (b) 构造：同源代理（禁直连）
+PASS  (c) 能力单元：ensure-registry-ui(pre=ensure-runtime)
+PASS  (d) 判定项：registry-ui 功能性（回环取目录）
+PASS  (e) 播报与判定同源且条件式
+PASS  (f) 镜像清单含 UI 镜像且已 pin
+PASS  负向：跨源构造被守卫拒绝
+PASS  负向：删除判定项被守卫拒绝
+
+registry-ui-surface.test: FAIL
+=== suite: skills/and-machine-manage/tests/runner-images.test.sh
+  PASS  capabilities.tsv 含 ensure-runner-images 行
+  PASS  pre 同时含 ensure-artifacts 与 ensure-buildkit
+  PASS  --plan 拓扑序含 ensure-runner-images
+  PASS  ensure-runner-images 晚于 ensure-artifacts
+  PASS  ensure-runner-images 晚于 ensure-buildkit
+  PASS  provision/prepare-runner-images.sh: RUNNER_PYTHON_BASE 缺失即非零退出
+  PASS  provision/prepare-runner-images.sh: RUNNER_PYTHON_BASE 提示含键名
+  PASS  provision/prepare-runner-images.sh: RUNNER_PYTHON_BASE 提示指向规范默认值落点
+  PASS  provision/prepare-runner-images.sh: RUNNER_NODE_BASE 缺失即非零退出
+  PASS  provision/prepare-runner-images.sh: RUNNER_NODE_BASE 提示含键名
+  PASS  provision/prepare-runner-images.sh: RUNNER_NODE_BASE 提示指向规范默认值落点
+  PASS  provision/prepare-runner-images.sh: RUNNER_GO_BASE 缺失即非零退出
+  PASS  provision/prepare-runner-images.sh: RUNNER_GO_BASE 提示含键名
+  PASS  provision/prepare-runner-images.sh: RUNNER_GO_BASE 提示指向规范默认值落点
+  PASS  provision/prepare-runner-images.sh: RUNNER_PYTHON_IMAGE 缺失即非零退出
+  PASS  provision/prepare-runner-images.sh: RUNNER_PYTHON_IMAGE 提示含键名
+  PASS  provision/prepare-runner-images.sh: RUNNER_PYTHON_IMAGE 提示指向规范默认值落点
+  PASS  provision/prepare-runner-images.sh: RUNNER_NODE_IMAGE 缺失即非零退出
+  PASS  provision/prepare-runner-images.sh: RUNNER_NODE_IMAGE 提示含键名
+  PASS  provision/prepare-runner-images.sh: RUNNER_NODE_IMAGE 提示指向规范默认值落点
+  PASS  provision/prepare-runner-images.sh: RUNNER_GO_IMAGE 缺失即非零退出
+  PASS  provision/prepare-runner-images.sh: RUNNER_GO_IMAGE 提示含键名
+  PASS  provision/prepare-runner-images.sh: RUNNER_GO_IMAGE 提示指向规范默认值落点
+  PASS  RUNNER_* 键无内置字面默认
+  PASS  check.sh 含「测试runner镜像」判定项
+  PASS  prepare-runner-images.sh 存在
+  PASS  含三段 runner Dockerfile（FROM ${BASE} ×3）
+  PASS  包管理走加速镜像源
+  PASS  构建 FROM 经本地 registry 基座（不直连公网）
+  PASS  构建不直用公网 base 引用
+  PASS  Go runner 走 GOPROXY 加速源
+  PASS  Go runner 不安装第二份工具链（无 apt install golang）
+  PASS  Go runner 复用基座工具链（go env -w / go version）
+  PASS  agents-defaults.yaml machine 段含 runner_python_base
+  PASS  agents-defaults.yaml machine 段含 runner_node_base
+  PASS  agents-defaults.yaml machine 段含 runner_go_base
+  PASS  agents-defaults.yaml machine 段含 runner_python_image
+  PASS  agents-defaults.yaml machine 段含 runner_node_image
+  PASS  agents-defaults.yaml machine 段含 runner_go_image
+  PASS  toolchain.go 可读（版本单点存在）
+  PASS  runner_go_base 版本段 == toolchain.go（1.27，基座变体后缀不参与比较、无独立版本键）
+  PASS  runner_go_image == andops/runner-go:1.27
+  PASS  AM_MACHINE_ENV_KEYS 含 RUNNER_PYTHON_BASE
+  PASS  AM_MACHINE_ENV_KEYS 含 RUNNER_NODE_BASE
+  PASS  AM_MACHINE_ENV_KEYS 含 RUNNER_GO_BASE
+  PASS  AM_MACHINE_ENV_KEYS 含 RUNNER_PYTHON_IMAGE
+  PASS  AM_MACHINE_ENV_KEYS 含 RUNNER_NODE_IMAGE
+  PASS  AM_MACHINE_ENV_KEYS 含 RUNNER_GO_IMAGE
+  PASS  check.sh 判定键守卫含 RUNNER_GO_IMAGE
+  PASS  check.sh 判定循环遍历三镜像
+
+runner-images.test: pass=50 fail=0
+=== suite: skills/and-machine-manage/tests/storage-class.test.sh
+就绪判定：按声明探测（不再硬编码）
+  PASS  check.sh 无 'storageclass local-path'
+  PASS  check.sh 用 STORAGE_CLASS
+  PASS  check.sh 提示串用声明的 SC 名
+供给：默认 StorageClass 注解/校验按声明
+  PASS  configure-k8s.sh 无 'grep -q local-path'
+  PASS  configure-k8s.sh 注解用声明
+  PASS  configure-k8s.sh 缺 SC 报错用声明
+声明面：默认值落点在 agents-defaults.yaml
+  PASS  agents-defaults.yaml 有 storage_class 键
+  PASS  common.sh 装载 STORAGE_CLASS
+行为：STORAGE_CLASS 缺失即非零退出（机制甲）
+  PASS  缺失即非零退出
+  PASS  提示含键名
+
+storage-class.test: pass=10 fail=0
+=== suite: skills/and-machine-manage/tests/version-compare.test.sh
+下限语义：等值即达标
+  PASS  26.04 >= 26.04
+  PASS  7.0.0 >= 7.0.0
+  PASS  5.0 >= 5.0
+高一位达标 / 低一位不达标
+  PASS  26.10 >= 26.04
+  PASS  24.04 >= 26.04 假
+  PASS  7.1.0 >= 7.0.0
+  PASS  6.8.0 >= 7.0.0 假
+内核形：上游相等时，有后缀视为更新
+  PASS  7.0.0-42-generic >= 7.0.0
+  PASS  6.8.0-142 >= 7.0.0 假
+多段数值（AppArmor）
+  PASS  5.0.2 >= 5.0
+  PASS  4.0.1 >= 5.0 假
+  PASS  5.0.10 >= 5.0.9（数值非字典序）
+空值 fail-closed
+  PASS  空实测 非零
+  PASS  空下限 非零
+  PASS  双空 非零
+
+version-compare.test: pass=15 fail=0
+=== suite: skills/and-machine-manage/tests/version-defaults.test.sh
+版本键：缺失即 die（机制甲）
+  PASS  provision/configure-helm.sh: HELM_VERSION 缺失即非零退出
+  PASS  provision/configure-helm.sh: HELM_VERSION 提示含键名
+  PASS  provision/configure-helm.sh: HELM_VERSION 提示指向规范默认值落点
+  PASS  provision/configure-buildkit.sh: BUILDKIT_VERSION 缺失即非零退出
+  PASS  provision/configure-buildkit.sh: BUILDKIT_VERSION 提示含键名
+  PASS  provision/configure-buildkit.sh: BUILDKIT_VERSION 提示指向规范默认值落点
+  PASS  provision/configure-k8s.sh: K8S_VERSION 缺失即非零退出
+  PASS  provision/configure-k8s.sh: K8S_VERSION 提示含键名
+  PASS  provision/configure-k8s.sh: K8S_VERSION 提示指向规范默认值落点
+  PASS  provision/configure-k8s.sh: CALICO_VERSION 缺失即非零退出
+  PASS  provision/configure-k8s.sh: CALICO_VERSION 提示含键名
+  PASS  provision/configure-k8s.sh: CALICO_VERSION 提示指向规范默认值落点
+  PASS  provision/configure-k8s.sh: INGRESS_CONTROLLER_TAG 缺失即非零退出
+  PASS  provision/configure-k8s.sh: INGRESS_CONTROLLER_TAG 提示含键名
+  PASS  provision/configure-k8s.sh: INGRESS_CONTROLLER_TAG 提示指向规范默认值落点
+  PASS  provision/configure-k8s.sh: INGRESS_WEBHOOK_TAG 缺失即非零退出
+  PASS  provision/configure-k8s.sh: INGRESS_WEBHOOK_TAG 提示含键名
+  PASS  provision/configure-k8s.sh: INGRESS_WEBHOOK_TAG 提示指向规范默认值落点
+  PASS  provision/configure-k8s.sh: LPP_VERSION 缺失即非零退出
+  PASS  provision/configure-k8s.sh: LPP_VERSION 提示含键名
+  PASS  provision/configure-k8s.sh: LPP_VERSION 提示指向规范默认值落点
+  PASS  provision/prepare-k8s.sh: K8S_VERSION 缺失即非零退出
+  PASS  provision/prepare-k8s.sh: K8S_VERSION 提示含键名
+  PASS  provision/prepare-k8s.sh: K8S_VERSION 提示指向规范默认值落点
+  PASS  provision/prepare-k8s.sh: CALICO_VERSION 缺失即非零退出
+  PASS  provision/prepare-k8s.sh: CALICO_VERSION 提示含键名
+  PASS  provision/prepare-k8s.sh: CALICO_VERSION 提示指向规范默认值落点
+  PASS  provision/prepare-k8s.sh: INGRESS_VERSION 缺失即非零退出
+  PASS  provision/prepare-k8s.sh: INGRESS_VERSION 提示含键名
+  PASS  provision/prepare-k8s.sh: INGRESS_VERSION 提示指向规范默认值落点
+  PASS  provision/prepare-k8s.sh: LPP_VERSION 缺失即非零退出
+  PASS  provision/prepare-k8s.sh: LPP_VERSION 提示含键名
+  PASS  provision/prepare-k8s.sh: LPP_VERSION 提示指向规范默认值落点
+  PASS  provision/configure-monitor.sh: KSM_VERSION 缺失即非零退出
+  PASS  provision/configure-monitor.sh: KSM_VERSION 提示含键名
+  PASS  provision/configure-monitor.sh: KSM_VERSION 提示指向规范默认值落点
+  PASS  provision/configure-runtime.sh: K8S_VERSION 缺失即非零退出
+  PASS  provision/configure-runtime.sh: K8S_VERSION 提示含键名
+  PASS  provision/configure-runtime.sh: K8S_VERSION 提示指向规范默认值落点
+镜像引用键：缺失即 die（机制甲）
+  PASS  provision/configure-runtime.sh: REGISTRY_IMAGE 缺失即非零退出
+  PASS  provision/configure-runtime.sh: REGISTRY_IMAGE 提示含键名
+  PASS  provision/configure-runtime.sh: REGISTRY_IMAGE 提示指向规范默认值落点
+  PASS  provision/configure-runtime.sh: REGISTRY_UI_IMAGE 缺失即非零退出
+  PASS  provision/configure-runtime.sh: REGISTRY_UI_IMAGE 提示含键名
+  PASS  provision/configure-runtime.sh: REGISTRY_UI_IMAGE 提示指向规范默认值落点
+  PASS  provision/prepare-runtime.sh: REGISTRY_IMAGE 缺失即非零退出
+  PASS  provision/prepare-runtime.sh: REGISTRY_IMAGE 提示含键名
+  PASS  provision/prepare-runtime.sh: REGISTRY_IMAGE 提示指向规范默认值落点
+反例：内置字面默认已撤（无 ${X:-<值>} 形式）
+  PASS  B 类键无内置字面默认
+
+version-defaults.test: pass=49 fail=0

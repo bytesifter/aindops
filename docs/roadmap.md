@@ -1,4 +1,4 @@
-﻿# AndOps 路线图
+# AndOps 路线图
 
 ## 一、定位
 
@@ -159,8 +159,10 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-14 | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article/norm/design；`norms/AGENTS-docs.md:138` 取值闭集无对应面 | 「不够智能」仅闭环一半：实现/上游两类内容仍无审计编排 | 待修 | `complete-content-face-routing`（拟立） |
 | F-15 | 已合并的存量远端分支无 skill 承接批量回收（`origin/feature/*` 115 条） | `git branch -r` 实测；admit 只删本次、discard 只收未合并 C 类、env-tidy 管本地与目标机残留 | 分支只增不减，远端仓库持续膨胀 | 待修 | `reclaim-merged-branches`（拟立） |
 | F-16 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
-| F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | `cli/src/args.ts:88`（缺省 `target: "opencode"`）；实测 2026-11-11 在 dsh-plugins 未传 `--target` 即装出整套 opencode 面（本机并无 opencode） | 新项目易装错宿主，装出「用不了」的面 | 已派发(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
-| F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | `cli/src/commands.ts:338` 对「已安装」只 warn 后继续；`cli/src/opencode.ts:62` 声明面路径 = `<hostDir>/andops.yaml`；`declaration_root.py` split 分支 | 项目进入不可用态，且需手工删面才能恢复 | 已派发(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
+| F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | `cli/src/args.ts:88`（缺省 `target: "opencode"`）；实测 2026-11-11 在 dsh-plugins 未传 `--target` 即装出整套 opencode 面（本机并无 opencode） | 新项目易装错宿主，装出「用不了」的面 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
+| F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | `cli/src/commands.ts:338` 对「已安装」只 warn 后继续；`cli/src/opencode.ts:62` 声明面路径 = `<hostDir>/andops.yaml`；`declaration_root.py` split 分支 | 项目进入不可用态，且需手工删面才能恢复 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
+| F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | `skills/and-machine-manage/tests/registry-ui-surface.test.sh:26`（`MACHINES_DIR=.../.opencode/machines`）；同类残留另见 `read-face-contract.test.sh:29` / `check-host-baseline.test.sh:39` / `check-ingress-probe.test.sh:40` | 集成验证 systest 失败（本轮回传证据）；迁移面未收干净 | 待修 | `fix-declaration-residue`（拟立） |
+| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 待修 | `fix-async-wait-rc`（拟立） |
 
 ## 八、角色分工
 
@@ -183,5 +185,5 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **§7.1 问题表定位**：是**状态快照**、不是路线承诺；状态与关闭以「去向」列为准，不参与门禁与验收（表 schema 见该节自身，此处不复述）。
 
 **最后更新**：2026-11-11
-**版本**：1.2
+**版本**：1.3
 **相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）

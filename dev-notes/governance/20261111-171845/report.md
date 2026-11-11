@@ -70,10 +70,10 @@ AI 门禁层复核（叠加于机械判定之上）：两份 `summary.json` 由�
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` rc=0（零工作负载 / 零镜像产出）；`up --env test --branch master` rc=0（幂等确保 ns `andops-master`） |
+| unit | 已执行 | andops 349/349、cli 112 通过 + 2 跳过 + 0 失败（carrier `shared-runner`）；同指纹 `b9469192…`（master 集成树） |
+| integration（系统内） | 已执行 | systest 28 套件 27 通过 / 1 失败——`skills/and-machine-manage/tests/registry-ui-surface.test.sh` 的 (a)「未解析到机器声明面（`/work/.opencode/machines/active`）」为唯一失败 |
+| e2e | 未执行(前序失败) | 失败即停（`../_shared/references/verification-pipeline.md` §三）：systest 失败后不再执行 e2e |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
 
@@ -100,6 +100,18 @@ AI 门禁层复核（叠加于机械判定之上）：两份 `summary.json` 由�
 | 分支派生回收（ns / 镜像 tag） | 入口 `recycle --env test --branch feature/record-known-issues` 退出码 2：「快照全停：引用快照采集失败（七类负载声明未取全，全停：一个对象都不删）」；未回收，交 `and-env-tidy` |
 | 本地工作树 / 本地分支 | dsh 宿主无 OpenCode `DELETE /api/worktree` 等价受控入口（N/A）；工作树与分支保留，交 `and-env-tidy` |
 | 工作区 | 12 个 `.dsh/skills` 文件仅有 CRLF 行尾差异（非本轮产物），未纳入本轮提交 |
+
+## T2 追加（集成验证与发现即登记）
+
+- 执行时间 2026-11-11 17:26–17:35；目标机 101（`ubuntu26-101`）。目标机 master worktree 供给：`fetch` + `merge --ff-only origin/master` 至 `4dcef38`（推送后代码），满足「镜像 / 产物从推送代码构建」前置。
+- 就绪门（G0）：入口 `check --json` = `{"overall":"pass"}`，环境步全部执行；`test --layer unit` 先于 `build`。
+- 证据回传：target 侧 `dev-notes/governance/20261111-172951/evidence/{unit,runs}` 与 `.../20261111-173225/evidence/{systest,runs}` 已回传入库至 `evidence/`（master 平铺目录按层落 `unit/<unit>/`、`systest/<unit>/`、`e2e/`；原始件落 `evidence/runs/<时间戳>-<指纹前 7 位>/`）；`code_fingerprint` = `b9469192…`（master 集成树）。
+- 异步路径观察（记账，已登记 F-20）：async unit / systest 作业 `wait --job` 均返回 `{"phase":"complete","rc":0}`；但 async systest 作业目录内 `rc.txt` = `runner rc=1`（同一失败套件），wait 的 rc 与容器退出码不一致。
+- 取证改道（记账，F-01 已知）：`test --collect` 只搬文件、不派生 `summary.json`（异步证据不可被门禁寻址），故 unit / systest 改用**同步** `test --layer` 复跑取证；systest 同步判定 `status=fail`（27/28），以该同步证据为准。
+- 发现即登记（义务已随本轮 change 入 master）：F-17 / F-18 由 `migrate-self-host-face-to-dsh` 交付，状态刷新为 `已关闭`；本轮新增 F-19（迁移后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，同类残留另见三处测试）与 F-20（`wait --job` 对 async Job 的 rc 误报），均 `待修` + 去向 `fix-declaration-residue` / `fix-async-wait-rc`（拟立）；`docs/roadmap.md` 版本 1.2 → 1.3。
+- 更正：要点首条「收口提交与发布待本轮末步执行」已由 T1 两次提交与推送完成；T1 原文不改，以此行更正（理由：T2 仅追加纪律）。
+- 集成验证失败**不阻断收口**（`integration-standards.md` §九）：本轮合并 / 归档 / 收口提交 / 发布均已完成，失败证据驱动新迭代（`fix-declaration-residue`）。
+- 目标机残留（记账）：master worktree 内 `dev-notes/governance/20261111-172612|172816|172818|172951|173225` 为本次执行产生的未入库目录（证据已回传），交 `and-env-tidy` 兜底。
 
 ## 图例
 
