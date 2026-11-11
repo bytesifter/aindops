@@ -173,6 +173,8 @@
 
 [必须] `and-feature-qualify` 另产出**验证报告**（qualify-report），落迭代内 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`：留痕门禁判定（迭代解析状态 / 形态声明与纯文档复核结果 / 迭代三件套齐备 `docs_triad` / change 完整性三态 / 本地镜像同步）、验证闭环步骤三态结局、偏差记账与三件套语义对齐结论（AI 判定）。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为**唯一权威**，本文件不复述结构，只定义规则。验证报告属上文产物必达范围，随验证产物提交入库。
 
+[必须] **实施中发现的问题必带去向**：验证中发现的缺陷（非本次 change 交付范围内的既有缺口）[必须] 登记入 `../../../docs/roadmap.md` §7.1「已知问题（状态快照）」——新增 `F-xx` 行或更新既有行状态；当期不处置的标 `暂缓(<复议触发点>)`。[禁止] 仅在验证报告（含「实施中发现」小节）记录而不给去向——报告是运行快照，不能作为缺陷的唯一归属（表定位、列语义与状态闭集见 `../../../docs/roadmap.md` §7.1 自身，本文件不复述）。
+
 ## 档位（profile）
 
 | 检查项 | delivery（默认） | smoke | removal（受控废弃） |
@@ -189,6 +191,6 @@
 `layers` 映射到契约步骤：unit → `unit`；systest → `systest`；e2e → `e2e`。选中子集必须对 `../../_shared/references/verification-pipeline.md` 的偏序封闭；某层不适用记 `not_applicable`（含理由），不删节点、不以缺省表达。
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
-**最后更新**：2026-11-08
-**版本**：2.6
+**最后更新**：2026-11-11
+**版本**：2.7
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据、§4.2 质量门禁）、./norms/AGENTS-docs.md（§1.8 四层分层）

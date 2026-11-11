@@ -1,4 +1,4 @@
-# AndOps 路线图
+﻿# AndOps 路线图
 
 ## 一、定位
 
@@ -135,6 +135,28 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 **不属于本路线图**：具体项目功能设计、技术选型、产品路线图——归各项目自身。
 
+### 7.1 已知问题（状态快照）
+
+> 本表是**状态快照**：判定与关闭以「去向」列为准，本表**不参与任何门禁与验收**。
+> 状态取值闭集：`待修` / `已派发(<change>)` / `暂缓` / `已关闭(<change 或 commit>)`；`暂缓` 行的「去向」列 [必须] 写可判定的复议触发点。
+> 编号 `F-xx` 为稳定引用键（不复用、不重排），报告与 change 提问题时一律引此编号；本表 [禁止] 复制任务正文与修复方案。
+
+| 编号 | 问题 | 证据（短指针） | 影响 | 状态 | 去向 |
+|---|---|---|---|---|---|
+| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | `deploy/deploy.sh:786-830` vs `:939` | 异步链路不可用于准出，只能回退同步 | 待修 | `async-evidence-close`（拟立） |
+| F-02 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284` | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | 待修 | `align-entry-iteration-parse`（拟立） |
+| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | `deploy/deploy.sh:949` | e2e 演练必失败（实测 11.1s 失败） | 待修 | `fix-e2e-env-default`（拟立） |
+| F-04 | 根 `dev-notes/test-reports/` 回落收容与「不开常设收容目录」冲突；三处模板仍指旧路径 | `norms/AGENTS-docs.md:137/143/149`；`skills/_shared/templates/{qualify-report,test-report,integration-report}.md` | 允许「无主证据」进门禁扫描面 | 暂缓 | 复议触发点：证据归属模型（缺迭代目录时行为）定稿后复评 |
+| F-05 | 准入链被绕过：master 已 fast-forward、门禁 `carried []` 空跑 | `git reflog master`；本轮回跑 `iteration_binding.status=ok` | 无合并提交、无归档、无收口报告 | 待修 | `enforce-admit-merge-form`（拟立） |
+| F-06 | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145` | 记录不可机械核对、结论字段缺失 | 待修 | `conform-qualify-report`（拟立） |
+| F-07 | qualify 模板缺「内容面审计」节，而 SKILL 要求写入；closeout 4.3 记 `[x]` 但模板未改 | `and-feature-qualify/SKILL.md:61` vs 模板（最后修改 2026-11-08） | skill 契约与模板不一致 | 待修 | `complete-content-face-section`（拟立） |
+| F-08 | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps` 补 5.2 |
+| F-09 | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps`（记录修） |
+| F-10 | `dev-notes/README.md` 总账过期（仍称 `**分支**` 为迭代身份唯一权威） | `dev-notes/README.md` §二 与 `norms/AGENTS-docs.md:138` 冲突 | 总账与规范不一致 | 待修 | `refresh-dev-notes-ledger`（拟立） |
+| F-11 | 问题无记录落点 | 本 change 即其修复载体 | 待修缺陷无归属、无关闭判据 | 已派发(record-known-issues) | 本 change（`record-known-issues`） |
+| F-12 | 跨缝执行手拼 `ssh` 引号脆弱（`find`/`for` 被上层 shell 先解析） | 上一轮会话 23:19 实测 `syntax error near unexpected token` | 长链执行反复返工 | 暂缓 | 复议触发点：跨缝执行通道技术方案立项时 |
+| F-13 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
+
 ## 八、角色分工
 
 - **用户（需求方）**：需求、验收反馈。
@@ -153,7 +175,8 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - 本文件为**上层参照系**（回答「往哪走」），规范为**契约层**（回答「具体怎么做」）；引用而非重写规范内容。
 - **系统结构**见 `./architecture/business.md`；**名词定义**见 `../norms/AGENTS-glossary.md`（指针式索引）。
 - **闭环红线**：能力以「`AGENTS-*.md` 规范 + `skills/` 执行 + 证据落点」三件闭环为准；对外文章（`articles/`）可引用本路线图，但不作权威来源承重。
+- **§7.1 问题表定位**：是**状态快照**、不是路线承诺；状态与关闭以「去向」列为准，不参与门禁与验收（表 schema 见该节自身，此处不复述）。
 
-**最后更新**：2026-10-11
-**版本**：1.0
+**最后更新**：2026-11-11
+**版本**：1.1
 **相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）

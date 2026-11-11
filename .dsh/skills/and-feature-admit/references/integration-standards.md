@@ -1,4 +1,4 @@
-# and-feature-admit 集成收口标准（skill 内部权威）
+﻿# and-feature-admit 集成收口标准（skill 内部权威）
 
 本文档是 `and-feature-admit` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-feature-admit/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
 
@@ -121,6 +121,8 @@
 
 [必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为**唯一权威**；本文件不复述结构，只定义内容规则（§九 的 master 集成验证结果并入本报告）。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 + 各动作小节）可自由排布；**交接面**（各表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
 
+[必须] **实施中发现的问题必带去向**：收口过程中发现的缺陷（不在本批分支交付范围内的既有缺口）[必须] 登记入 `../../../docs/roadmap.md` §7.1「已知问题（状态快照）」（新增行或更新既有行状态，当期不处置的标 `暂缓(<复议触发点>)`），[禁止] 仅在集成收口报告内记录而不给去向——报告随归档冻结属历史快照语义，不能作为缺陷归属（列语义与状态闭集以 `../../../docs/roadmap.md` §7.1 自身为准，本文件不复述）。
+
 **未合并（原因）区**只列门禁拦下的质量类原因（测试计划/证据缺失（判据 `./norms/AGENTS-test.md` §3.1）、证据过期、任务未勾完、文档豁免失效、config 不一致、**分支绑定违规**（堆叠分支，判据 `./norms/AGENTS-openspec.md` §六「幂等键与绑定判定」，§三定义段）、迭代三件套缺失 / 未填 / 结构不符 / 互引断裂（判据 `./norms/AGENTS-docs.md` §1.8）），每分支可多项；原因来源 `worktree_merge_check.py` 判定结果 + AI 层语义判定。git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。
 
 **AI 门禁层语义检查项**（叠加于机械判定之上，[禁止] 替代机械判定）：
@@ -163,6 +165,6 @@
 | unit-only | 仅选 `unit`；未跑层的证据按激活未执行记 `not_executed`（原因：profile unit-only；证据 `status` 三态见 `./norms/AGENTS-test.md` §3.2——档位不是表态通道，change 计划表态仍按 §1.3 全层有效） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-09
-**版本**：2.8
+**最后更新**：2026-11-11
+**版本**：2.9
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）
