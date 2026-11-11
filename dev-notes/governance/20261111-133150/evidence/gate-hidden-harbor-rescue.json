@@ -1,0 +1,71 @@
+﻿{
+  "allowed": false,
+  "reasons": [
+    "孤儿 change（携带但未被任何迭代清单声明）：define-audience-faces-converge-templates——fail-closed",
+    "unit/andops 证据缺失（计划承诺未兑现）：未在迭代 test-reports 与根 dev-notes/test-reports 的latest/ 内找到代码指纹前 7 位为 31aabce 的证据（已扫描 100 个证据根目录）",
+    "systest/andops 证据缺失（计划承诺未兑现）：未在迭代 test-reports 与根 dev-notes/test-reports 的latest/ 内找到代码指纹前 7 位为 31aabce 的证据（已扫描 100 个证据根目录）",
+    "e2e 证据缺失（计划承诺未兑现）：未在迭代 test-reports 与根 dev-notes/test-reports 的latest/ 内找到代码指纹前 7 位为 31aabce 的证据（已扫描 100 个证据根目录）",
+    "测试计划缺失（无机器读表态段），视同全部测试层需要（未表态 = 未豁免）",
+    "无迭代声明（dev-notes/feature/<iter>/ 未被本分支触碰）",
+    "checks/shell-syntax：证据代码指纹与当前代码不一致（已扫描 100 个证据根目录），视同未执行（重跑即愈）"
+  ],
+  "notes": [
+    "迭代未按分支解析（missing）：未找到 dev-notes/feature/<YYYY.MM.DD>-hidden-harbor-rescue/（分支 feature/hidden-harbor-rescue）——按声明判定"
+  ],
+  "per_layer": {
+    "unit": "missing",
+    "systest": "missing",
+    "e2e": "missing"
+  },
+  "per_check": {
+    "shell-syntax": "stale"
+  },
+  "task_completeness": null,
+  "docs_triad": {
+    "requirements": "missing",
+    "design": "missing",
+    "test-plan": "missing",
+    "cross_refs": "missing"
+  },
+  "iteration_binding": {
+    "status": "violated",
+    "profile": "delivery",
+    "carried": [
+      "define-audience-faces-converge-templates"
+    ],
+    "iterations": [],
+    "declared": {},
+    "batches": {},
+    "orphans": [
+      "define-audience-faces-converge-templates"
+    ],
+    "undeclared": [],
+    "legacy": [],
+    "notes": []
+  },
+  "evidence_source": {},
+  "plan_source": null,
+  "iteration": null,
+  "iteration_status": "missing",
+  "iteration_reason": "未找到 dev-notes/feature/<YYYY.MM.DD>-hidden-harbor-rescue/（分支 feature/hidden-harbor-rescue）",
+  "pure_doc": {
+    "declared": null,
+    "review": "not_declared",
+    "violations": []
+  },
+  "reverify": {
+    "expected_fingerprint": "31aabcec648ab9bb556f7fa8c47ca124da302ee029c7c76c7e88e4da29e6d724",
+    "needed_layers": {
+      "unit": [
+        "andops",
+        "cli"
+      ],
+      "systest": [
+        "andops"
+      ],
+      "e2e": null
+    },
+    "machine_pointer": "101",
+    "master_ahead_commits": 79
+  }
+}
