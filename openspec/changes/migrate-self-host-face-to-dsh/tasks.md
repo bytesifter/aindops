@@ -43,7 +43,7 @@
 - [x] 7.2 就绪面复核：`and-env-ready` 的 S0 面（`<声明面根>/.andops-manifest.json` 与副本齐）判 PASS；验证：跑该 skill 的 check 脚本并记录 S0 行结论
 - [x] 7.3 全量回归：`python -m pytest skills/_shared/tests -q` 与 `node --test cli/test/*.test.mjs` 通过；验证：两套退出 0
 - [x] 7.4a 迭代声明增补：`dev-notes/feature/2026.11.11-record-known-issues/` 的 `README.md` 的 `change 清单` 追加 `migrate-self-host-face-to-dsh`；`requirements.md` 增 `R-4`（自用面迁 dsh）/`R-5`（硬编码清零）/`R-6`（init 宿主选择与换宿主防护）；`design.md` 增对应决策行；`test-plan.md` 通过标准补迁移与 init 判据；验证：`docs_triad` 四项全 `ok`
-- [ ] 7.4b 门禁与证据：因树变更指纹变化，静态检查证据须经目标机入口 `test --layer static` 重产；验证：`worktree_merge_check.py --dir . --iteration 2026.11.11-record-known-issues --profile delivery` 输出 `allowed=true` 且 `per_check.shell-syntax=pass`
+- [x] 7.4b 门禁与证据：因树变更指纹变化，静态检查证据须经目标机入口 `test --layer static` 重产；验证：`worktree_merge_check.py --dir . --iteration 2026.11.11-record-known-issues --profile delivery` 输出 `allowed=true` 且 `per_check.shell-syntax=pass`
 
 ## Workflow follow-up
 
