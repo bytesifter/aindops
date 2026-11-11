@@ -153,16 +153,24 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-08 | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps` 补 5.2 |
 | F-09 | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps`（记录修） |
 | F-10 | `dev-notes/README.md` 总账过期（仍称 `**分支**` 为迭代身份唯一权威） | `dev-notes/README.md` §二 与 `norms/AGENTS-docs.md:138` 冲突 | 总账与规范不一致 | 待修 | `refresh-dev-notes-ledger`（拟立） |
-| F-11 | 问题无记录落点 | 本 change 即其修复载体 | 待修缺陷无归属、无关闭判据 | 已派发(record-known-issues) | 本 change（`record-known-issues`） |
+| F-11 | 问题无记录落点 | 本 change 即其修复载体 | 待修缺陷无归属、无关闭判据 | 已关闭(record-known-issues) | 本 change（`record-known-issues`） |
 | F-12 | 跨缝执行手拼 `ssh` 引号脆弱（`find`/`for` 被上层 shell 先解析） | 上一轮会话 23:19 实测 `syntax error near unexpected token` | 长链执行反复返工 | 暂缓 | 复议触发点：跨缝执行通道技术方案立项时 |
 | F-13 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
 | F-14 | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article/norm/design；`norms/AGENTS-docs.md:138` 取值闭集无对应面 | 「不够智能」仅闭环一半：实现/上游两类内容仍无审计编排 | 待修 | `complete-content-face-routing`（拟立） |
-| F-15 | 已合并的存量远端分支无 skill 承接批量回收（`origin/feature/*` 115 条） | `git branch -r` 实测；admit 只删本次、discard 只收未合并 C 类、env-tidy 管本地与目标机残留 | 分支只增不减，远端仓库持续膨胀 | 待修 | `reclaim-merged-branches`（拟立） |
+| F-15 | 已合并的存量远端分支无 skill 承接批量回收（`origin/feature/*` 113 条） | `git branch -r` 实测 113（2026-11-11，全部已合并）；admit 只删本次、discard [§五] 禁已合并 git 载体、env-tidy 不定义远端——admit 指向 discard 的指针互踢；fast-forward 合并（F-05）使分支不成为 admit 对象，远端永不进入「删除本次」 | 分支只增不减，远端仓库持续膨胀；存量无回收路径 | 待修 | `reclaim-merged-branches`（拟立） |
 | F-16 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
 | F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | `cli/src/args.ts:88`（缺省 `target: "opencode"`）；实测 2026-11-11 在 dsh-plugins 未传 `--target` 即装出整套 opencode 面（本机并无 opencode） | 新项目易装错宿主，装出「用不了」的面 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
 | F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | `cli/src/commands.ts:338` 对「已安装」只 warn 后继续；`cli/src/opencode.ts:62` 声明面路径 = `<hostDir>/andops.yaml`；`declaration_root.py` split 分支 | 项目进入不可用态，且需手工删面才能恢复 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
 | F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | `skills/and-machine-manage/tests/registry-ui-surface.test.sh:26`（`MACHINES_DIR=.../.opencode/machines`）；同类残留另见 `read-face-contract.test.sh:29` / `check-host-baseline.test.sh:39` / `check-ingress-probe.test.sh:40` | 集成验证 systest 失败（本轮回传证据）；迁移面未收干净 | 待修 | `fix-declaration-residue`（拟立） |
 | F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 待修 | `fix-async-wait-rc`（拟立） |
+| F-21 | 入口 `recycle` 七类负载快照采集失败即全停，ns / 镜像 tag 无法回收 | `deploy/deploy.sh:1135-1142`（任一采集失败 hard_stop）；2026-11-11 discard 轮 21/21 rc=2；admit 轮同报 | 已授权的派生残留只能「记账保留」，清理链断在最后一步 | 待修 | `fix-recycle-snapshot`（拟立） |
+| F-22 | dsh 宿主缺操作面：会话清单、本地工作树删除、G1 门禁均依赖 OpenCode 面 | `dev-notes/governance/20261111-213115/report.md`：`session_source=api+cli-failed`、`worktree_source=db-failed`；`worktree_gate.py:86` 无 `session.directory` 即拒；W1/W2 删除 N/A | tidy/admit/discard 在 dsh 上无法按标准闭环；三 skill 实际跳过 G1，退回手工 git 校验 | 待修 | `port-dsh-ops-plane`（拟立） |
+| F-23 | 归档就绪的 complete change 无入口回收入 `archive/` | `openspec list`：`iteration-as-declared-unit` / `add-dsh-target` 均 complete；admit 只归档本轮处理对象 | active 列表长期混入完成项，归档债累积 | 待修 | `reclaim-archive-ready-changes`（拟立） |
+| F-24 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | 2026-11-11 tidy 报告「卡死」12 个；git 拒绝（未 `--force`）；discard 不接已合并载体 | 目标机磁盘 / worktree 注册持续膨胀 | 待修 | `reclaim-dirty-target-worktrees`（拟立） |
+| F-25 | 迁移残留未收干净：未跟踪 `.opencode/`、旧路径注释、per-person exec-env 未迁移 | `git ls-files .opencode`=0 但目录仍在（`skills/` 40 文件、node_modules）；`.dsh/machines/101.env:2` / `115.env:2`、`deploy/project.yaml:5` 仍写 `.opencode/machines/active`；`.dsh/exec-env.local.env` 曾缺失（本轮手工复制） | 新读者按注释找错面；R-4「`.opencode` 不存在」判据字面不成立；Windows 本机回退 bash 不可用 | 待修 | `sweep-migration-residue`（拟立） |
+| F-26 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | 待修 | `add-eol-policy`（拟立） |
+| F-27 | master 集成证据不闭合：证据根按调用时刻取时间戳；T2 改动 `docs/roadmap.md` 后指纹失配 | target `20261111-172951`（unit）与 `.../173225`（systest）分目录；T2 证据指纹 `b9469192…` vs 当前 HEAD `33ef725c…`（`FINGERPRINT_EXCLUDES` 不含 `docs`） | 「一次 admit 一个目录 / 证据与最终树同指纹」不成立，复核需人工拼装 | 待修 | `fix-integration-evidence-integrity`（拟立） |
+| F-28 | 盘面源不可得时空集被当作真实空集（fail-open） | inventory `sessions=[]` 且 `session_source=api+cli-failed`；`worktree_classify.py:227` 仍判 cleanup；gate 则拒绝 | 若绕过 G1（本轮即如此），可能误清理活跃 / 当前会话工作树 | 待修 | `fail-closed-degraded-source`（拟立） |
 
 ## 八、角色分工
 
@@ -185,5 +193,5 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **§7.1 问题表定位**：是**状态快照**、不是路线承诺；状态与关闭以「去向」列为准，不参与门禁与验收（表 schema 见该节自身，此处不复述）。
 
 **最后更新**：2026-11-11
-**版本**：1.3
+**版本**：1.4
 **相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）
