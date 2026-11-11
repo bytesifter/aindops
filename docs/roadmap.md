@@ -163,6 +163,8 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | `cli/src/commands.ts:338` 对「已安装」只 warn 后继续；`cli/src/opencode.ts:62` 声明面路径 = `<hostDir>/andops.yaml`；`declaration_root.py` split 分支 | 项目进入不可用态，且需手工删面才能恢复 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
 | F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | `skills/and-machine-manage/tests/registry-ui-surface.test.sh:26`（`MACHINES_DIR=.../.opencode/machines`）；同类残留另见 `read-face-contract.test.sh:29` / `check-host-baseline.test.sh:39` / `check-ingress-probe.test.sh:40` | 集成验证 systest 失败（本轮回传证据）；迁移面未收干净 | 待修 | `fix-declaration-residue`（拟立） |
 | F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 已派发(close-async-evidence) | `close-async-evidence` |
+| F-21 | 准入豁免无独立通道与人工确认：计划 `not_needed` 在合并门禁生效，但 master 集成验证不读该表态、仍三层全跑；缺「T1 人确认 → 记录 → T2 复用」机制 | `skills/and-feature-admit/references/integration-standards.md:23`（计划唯一通道）、`:142`（三层全跑）；`skills/_shared/worktree_merge_check.py:1462`（not_needed→skipped）；`dev-notes/governance/20261111-171845/report.md:27`（T1 systest skipped）vs `:75`（T2 systest 27/28 fail） | 同一轮两套豁免语义；计划被迫承担「欠账」；准入无人工确认点；T1/T2 结论可相反 | 待修 | `admit-waiver-confirmation`（拟立） |
+| F-22 | 准入在 master worktree 以 `--ref` 评估分支时，迭代解析 / 计划读取 / 证据扫描仍绑定工作区：master 无分支迭代与证据 → 计划视为缺失（全层 needed）、证据全 missing | 实测 `--dir <master> --branch feature/fix-residue-and-merge-form --iteration … --ref …` → `docs_triad=ok`、`plan_source=null`、reasons「测试计划缺失」、`per_layer` 全 missing；`skills/_shared/worktree_merge_check.py:460`（resolve_iteration 目录遍历）、`:530`（plan_text_of 直读文件）、`:950`（证据 glob） | 按「dir=master + ref」跑门禁，任何未合并分支都判无计划 / 无证据；实际准入报告改用 feature worktree 回避，但 `integration-standards` 未写死该口径 | 待修 | `align-admit-ref-reads`（拟立） |
 
 ## 八、角色分工
 
@@ -185,5 +187,5 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **§7.1 问题表定位**：是**状态快照**、不是路线承诺；状态与关闭以「去向」列为准，不参与门禁与验收（表 schema 见该节自身，此处不复述）。
 
 **最后更新**：2026-11-11
-**版本**：1.3
+**版本**：1.4
 **相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）
