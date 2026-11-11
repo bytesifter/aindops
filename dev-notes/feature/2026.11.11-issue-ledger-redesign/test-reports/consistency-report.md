@@ -38,3 +38,5 @@
 
 - 无引用了具体 `<file>:<lines>` 的 CRITICAL → **不停下**，继续验证闭环。
 - 两条 finding（1 WARNING 已消解、1 SUGGESTION）记账继续，不作为 admit G3 输入。
+
+- **追加（2026-11-11）**：核对后分支全 ref 由 \issue-ledger-redesign\ 对齐为 \eature/issue-ledger-redesign\（\ea51ab7c\，feat_dir 不变）；除迭代 README 页脚 \**分支**\ 外实现文件内容未变，原核对结论不变。

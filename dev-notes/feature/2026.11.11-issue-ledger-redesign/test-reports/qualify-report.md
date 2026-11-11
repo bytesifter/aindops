@@ -1,16 +1,16 @@
-# 验证报告 issue-ledger-redesign
+﻿# 验证报告 issue-ledger-redesign
 
 - 时间：2026-11-11 23:47:00
 - 分支：issue-ledger-redesign
 - 受众面：人读面 = 要点 + 各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：`and-feature-qualify/references/verify-standards.md` v2.7
-- 代码指纹：`3071f86e6e715e4d72fc48c03c348677e58d38f7731eb60a1ac656c4bfc08a8a`
+- 代码指纹：`db449599d0bb2f65cae154751331f4985dcef7c550856b855bd1a3deccfbce6c`
 
 ## 要点（先看这里）
 
 - 本轮验证：门禁全绿（`allowed=true`），change `issue-ledger` 12/12；`unit` 双层 pass，`systest` / `e2e` 按计划显式豁免；一致性核对可复核 CRITICAL 数 0。
-- 证据：`unit/andops` 356/356、`unit/cli` 112 通过 + 2 跳过 + 0 失败，`shell-syntax` rc=0；同指纹 `3071f86e…`；零工作负载项目 `build` / `up` 幂等成功。
+- 证据：`unit/andops` 356/356、`unit/cli` 112 通过 + 2 跳过 + 0 失败，`shell-syntax` rc=0；同指纹 `db449599…`；零工作负载项目 `build` / `up` 幂等成功。
 - 需要你处理 / 异常：无阻断；1 条记账——异步 `collect` 不派生 `summary.json`（F-01），unit 取证改用同步形态。
 
 ## 门禁判定
@@ -26,11 +26,11 @@
 
 | 步骤 | 结局 | 结果 / 理由 |
 |------|------|-------------|
-| 1. 固化 | 执行 | 本轮改动已提交：`55acc01a`（实现）、`2cea4325`（design D7 修正 + 一致性报告）；验证前无未提交实现改动 |
+| 1. 固化 | 执行 | 本轮改动已提交：`55acc01a`（实现）、`2cea4325`（design D7 修正 + 一致性报告）、`ea51ab7c`（分支全 ref 对齐）；验证前无未提交实现改动 |
 | 2. 同步主干 | 执行 | `git merge master` → `Already up to date`（分支基点 = master `1d7871d6`） |
 | 3. 冲突解决 | 不适用 | 无冲突 |
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL 数 **0**；1 条 WARNING（design D7 原写 and-norm-audit 接入，已按实现修正）与 1 条 SUGGESTION 记账；明细见 `consistency-report.md` |
-| 5. 推送 | 执行 | `origin/issue-ledger-redesign` = `2cea4325`（推送成功，目标机可 fetch） |
+| 5. 推送 | 执行 | `origin/feature/issue-ledger-redesign` = `ea51ab7c`（推送成功，目标机可 fetch） |
 | 6. 检出 | 执行 | 目标机 101：`fetch` + `worktree add ~/.andops/worktrees/andops/issue-ledger-redesign` → `check --json` = `{"overall":"pass"}` |
 | 7. 单元测试 | 执行 | `test --layer unit`：andops 356/356 pass；cli 112/114 pass（2 skipped、0 failed）；carrier `shared-runner`，同指纹 |
 | 8. 构建/部署 | 执行 | `build` rc=0（零工作负载 / 零镜像）；`up --env test --branch issue-ledger-redesign` rc=0（ns `andops-issue-ledger-redesign`） |
@@ -45,6 +45,7 @@
 | 步骤 7（unit 取证形态） | 未走 `test --async` / `collect`，改用同步 `test --layer unit` | `verify-standards.md` §三 + `./norms/AGENTS-test.md` §3.2：证据必须由收集方派生 `summary.json`；异步 `collect` 只搬文件（F-01），同步是唯一可取证形态 |
 | 步骤 9（环境层） | 未跑 `systest` / `e2e` | 计划表态 `not_needed` 且理由非空（`./norms/AGENTS-test.md` §1.3）——事前豁免、不产生证据义务，与「激活未执行」不同通道 |
 | 静态检查 | `shell-syntax` 独立于层表态照跑 | 声明面 `static_checks` 声明驱动（`./norms/AGENTS-test.md` §4.4） |
+| 分支全 ref | 执行期把分支由 `issue-ledger-redesign` 对齐为 `feature/issue-ledger-redesign`（feat_dir 不变），因此重跑 unit / static 取证 | `verify-standards.md` §二 入口与非 master 分支约定；证据指纹以重跑后为准 |
 | 内容面 | `code` 未调审计 skill | 迭代页脚 `**内容面**：code`；本 skill 内容面路由不覆盖 `code`（无需审计） |
 
 ## 内容面审计
@@ -71,3 +72,4 @@
 ## 图例
 
 - 短把手：迭代 = `dev-notes/feature/2026.11.11-issue-ledger-redesign/`；change = `issue-ledger`。
+
