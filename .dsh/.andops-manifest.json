@@ -1,0 +1,30 @@
+{
+  "cliVersion": "0.1.0",
+  "schema": 1,
+  "agentsMdSha256": null,
+  "faces": {
+    "agentsMd": true,
+    "commands": [],
+    "skills": [
+      "and-article-validate",
+      "and-design-audit",
+      "and-env-ready",
+      "and-env-tidy",
+      "and-feature-admit",
+      "and-feature-discard",
+      "and-feature-qualify",
+      "and-implementation-audit",
+      "and-localenv-govern",
+      "and-machine-manage",
+      "and-norm-audit",
+      "and-upstream-audit",
+      "and-version-release",
+      "and-worktree-audit",
+      "_shared"
+    ],
+    "declarations": [
+      "andops.yaml"
+    ],
+    "machines": true
+  }
+}
