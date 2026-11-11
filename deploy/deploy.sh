@@ -769,6 +769,84 @@ gc_domain() { # $1=ns → 整 ns 一次性域连带 GC（design D6）：ns 确�
     rm -rf "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
 }
 
+derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Failed） $3=层 -> 设 DV_STATUS / DV_REASON / DV_COUNTS
+    # 「诚实判定五关」的唯一实现（design D1：同步与 collect 共用，[禁止] 第二份判定）：
+    # runner rc（rc.txt，rc=2=依赖安装前置失败 -> not_executed）→ junit 存在 → 用例数>0 →
+    # 失败/错误用例 → systest 套件失败（计数按套件覆盖）。只读事实，不写证据。
+    local out="$1" jt="${2:-0}" layer="${3:-}" rrc="" tjs=0 bad=0 errs=0 skip=0 suites_total="" suites_bad=0
+    DV_STATUS="fail" DV_REASON="" DV_COUNTS=""
+    [ -f "${out}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${out}/rc.txt" | head -1 | tr -d '\r')"
+    if [ -z "${rrc}" ]; then
+        DV_REASON="runner rc 缺失（rc.txt 未产出，Job 未跑完命令）"; return 0
+    fi
+    if [ "${rrc}" = "2" ]; then
+        DV_STATUS="not_executed"; DV_REASON="依赖安装前置失败（runner rc=2，非被测行为失败）"; return 0
+    fi
+    if [ ! -s "${out}/junit.xml" ]; then
+        DV_REASON="junit 缺失（runner rc=${rrc}）"; return 0
+    fi
+    eval "$(python3 - "${out}/junit.xml" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+ss = r.findall(".//testsuite")
+if ss:
+    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
+    tjs, bad, errs, skip = g("tests"), g("failures"), g("errors"), g("skipped")
+else:
+    # node --test junit reporter 无 testsuite 层（testcase 直挂根），失败/跳过以子元素表达
+    tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
+    errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
+print(f"tjs={tjs} bad={bad} errs={errs} skip={skip}")
+PYEOF
+)"
+    if [ "${layer}" = "systest" ] && [ -f "${out}/suites.rc" ]; then
+        read -r suites_total suites_bad <<SREOF
+$(awk '{n++} $NF != "rc=0" {b++} END {print n+0, b+0}' "${out}/suites.rc")
+SREOF
+    fi
+    if [ "${jt}" != "0" ]; then
+        DV_REASON="Job 终态 Failed（runner rc=${rrc}；失败现场可收证）"; return 0
+    fi
+    if [ "${rrc}" != "0" ]; then
+        DV_REASON="runner rc=${rrc}（用例或执行失败）"; return 0
+    fi
+    if [ "${tjs}" -eq 0 ]; then
+        DV_REASON="junit 用例数为 0（收集失败不得判 pass）"; return 0
+    fi
+    if [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
+        DV_REASON="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"; return 0
+    fi
+    if [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
+        DV_REASON="存在失败/错误用例（failures=${bad} errors=${errs}）"; return 0
+    fi
+    if [ "${layer}" = "systest" ] && [ "${suites_bad}" -gt 0 ]; then
+        DV_REASON="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"; return 0
+    fi
+    DV_STATUS="pass" DV_REASON=""
+    if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
+        DV_COUNTS="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
+    fi
+    return 0
+}
+
+resolve_env() { # $1=--env 原值 -> stdout=环境名；空值按「唯一 *.env」解析；多/零 -> stderr 原因 + rc1
+    # 解析顺序（design D3）：--env > deploy/envs/ 唯一 *.env（排除 example / *.local / *.secrets）> 快速失败。
+    # ANDOPS_ENVS_DIR 为测试缝（仅测试注入），不属契约面。
+    local given="${1:-}" dir="${ANDOPS_ENVS_DIR:-${REPO_ROOT}/deploy/envs}" f b envs=()
+    if [ -n "${given}" ]; then printf '%s' "${given}"; return 0; fi
+    for f in "${dir}"/*.env; do
+        [ -e "${f}" ] || continue
+        b="$(basename "${f}")"
+        case "${b}" in example.env|*.local.env|*.secrets.env) continue ;; esac
+        envs+=("${b%.env}")
+    done
+    case "${#envs[@]}" in
+        1) printf '%s' "${envs[0]}" ;;
+        0) printf 'deploy/envs/ 无可用环境（%s）\n' "${dir}" >&2; return 1 ;;
+        *) printf '缺 --env：deploy/envs/ 有多个环境（%s），[必须] 显式指定\n' "${envs[*]}" >&2; return 1 ;;
+    esac
+}
+
 verb_test() {
     local layer="" envname="" app="" async=0 collect=0 job=""   # --app 为可选过滤（默认空 = 层内全部义务被测单位）；--async 异步提交形态（design D1）；--collect 收证形态（design D6）
     while [ $# -gt 0 ]; do
@@ -797,7 +875,7 @@ verb_test() {
         # layer/unit 从句柄解析（句柄自带身份，--layer 不参与）；终态确认含 Failed（失败现场
         # 证据价值最高）；防重收由「域已清」承担（收证即清域，二次 collect 域不存在显式报错）。
         [ -n "${job}" ] || die "test --collect：缺 --job（句柄必填，来自 test --async 的 stdout）"
-        local col_layer col_tail col_unit col_fp8 ns_col dom_rc latest_rc handle_file rc_poll
+        local col_layer col_tail col_unit col_fp8 ns_col dom_rc latest_rc handle_file rc_poll job_terminal carrier fp_full fp_cur rundir
         case "${job}" in
             andops-*) : ;;
             *) die "test --collect：句柄 ${job} 格式非法（期望 andops-<layer>-<unit>-<fp8>，见 test --async 输出）" ;;
@@ -826,9 +904,16 @@ verb_test() {
                 die "test --collect：句柄 ${job} 未达终态（进行态——先用 wait --job ${job} 等待终态再收证）" ;;
         esac
         [ -d "${dom_rc}" ] || die "test --collect：一次性域 ${dom_rc} 不存在（Job 未产出或已被清扫/收证——防重收由域已清承担，D6）"
-        mkdir -p "${latest_rc}"
-        cp -R "${dom_rc}/." "${latest_rc}/"
-        log "收证：${dom_rc}/ -> ${latest_rc}/（${job}）"
+        # 收证即派生（design D1）：指纹校验 → derive_verdict → evidence_emit（latest 双文件 + runs 归档）。
+        # [禁止] 把一次性域裸文件直接 cp 进 latest：双文件形状是 §3.2 契约，裸文件既不可寻址也会残留。
+        fp_full="$(fingerprint)"; fp_cur="${fp_full:0:8}"
+        [ "${fp_cur}" = "${col_fp8}" ] || die "test --collect：指纹不符（句柄 ${col_fp8} vs 当前树 ${fp_cur}）——[禁止] 收证与执行树不一致（取证后须冻结树）"
+        carrier="$(test_units_for "${col_layer}" 2>/dev/null | tr -d '\r' | awk -v u="${col_unit}" '$1==u{print $2; exit}')"
+        job_terminal=0; [ "${rc_poll}" = "1" ] && job_terminal=1
+        derive_verdict "${dom_rc}" "${job_terminal}" "${col_layer}"
+        rundir="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-${fp_full:0:7}/${col_layer}/${col_unit}"
+        evidence_emit "${col_layer}" "${DV_STATUS}" "${DV_REASON}" "${dom_rc}/junit.xml" "${rundir}" "${DV_COUNTS}" "${dom_rc}" "${col_unit}" "${carrier}"
+        log "收证：${dom_rc}/ -> ${latest_rc}/（${job}；status=${DV_STATUS}）"
         if [ -f "${handle_file}" ]; then
             grep -vxF -- "${job}" "${handle_file}" >"${handle_file}.tmp" || :
             mv "${handle_file}.tmp" "${handle_file}"
@@ -839,16 +924,14 @@ verb_test() {
         return 0
     fi
     [ -n "${layer}" ] || die "test：缺 --layer"
-    local rc=0 junit out reason="" status
-    local rrc="" tjs=0 bad=0 errs=0 skip=0
-    local suites_total="" suites_bad=0 counts_json=""
+    local rc=0 junit out reason="" status job_terminal=0
     local rundir="" spec_apps="" spec_app any_fail=0 run_root=""
     case "${layer}" in
         unit|systest)
             # §3.2 契约：unit / systest 证据每**被测单位**一份（义务清单 = 声明面 test_units，AGENTS-test.md §1.1）；--app 可过滤单单位复跑。
             # 清单每行「unit carrier」对（§10.1 执行载体声明）；carrier 分派装配——本仓实现 shared-runner（ns 内 Job + 共享 runner 镜像栈），
             # 退化单位（_project，无 carrier 声明）走同一默认装配（声明面缺省 = 入口默认，不算静默回退）；其余原型 die fail-closed。
-            spec_manifest="$(test_units_for "${layer}")"
+            spec_manifest="$(test_units_for "${layer}" | tr -d '\r')"   # tr：Windows 宿主 python 的 stdout 换行归一（目标机 Linux 无影响）
             if [ -n "${app}" ]; then
                 filtered="$(printf '%s\n' "${spec_manifest}" | while read -r u c; do [ "${u}" = "${app}" ] && printf '%s %s\n' "${u}" "${c}"; done)"
                 if [ -z "${filtered}" ]; then
@@ -890,76 +973,39 @@ verb_test() {
                     local) ;;
                     *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
                 esac
+                job_terminal=0
                 if [ "${spec_carrier}" = "local" ]; then
                     local_run "${layer}" "${spec_app}"
                 else
                     JOB_OUT=""
                     job_run "andops-${layer}-${spec_app}-$(date +%s)" "${layer}" "$(compose_machine_env)" \
-                        "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" </dev/null || rc=1
+                        "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" </dev/null || job_terminal=1
                 fi
                 out="${JOB_OUT}/junit.xml"
                 rundir="${run_root}/${layer}/${spec_app}"
-                rrc=""; tjs=0; bad=0; errs=0; skip=0; suites_total=""; suites_bad=0; counts_json=""
-                # 诚实判定五关：runner rc（rc.txt，rc=2=依赖安装前置失败→not_executed）→ junit 存在 → 用例数>0 → 失败/错误/失败套件（<testsuite> 子节点求和，根节点无属性）
-                [ -f "${JOB_OUT}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${JOB_OUT}/rc.txt" | head -1)"
-                if [ -z "${rrc}" ]; then
-                    status="fail"; reason="runner rc 缺失（rc.txt 未产出，Job 未跑完命令）"
-                elif [ "${rrc}" = "2" ]; then
-                    status="not_executed"; reason="依赖安装前置失败（runner rc=2，非被测行为失败）"
-                elif [ ! -s "${out}" ]; then
-                    status="fail"; reason="junit 缺失（runner rc=${rrc}）"
-                else
-                    eval "$(python3 - "${out}" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
-import sys, xml.etree.ElementTree as ET
-r = ET.parse(sys.argv[1]).getroot()
-ss = r.findall(".//testsuite")
-if ss:
-    g = lambda k: sum(int(float(s.get(k) or 0)) for s in ss)
-    tjs, bad, errs, skip = g("tests"), g("failures"), g("errors"), g("skipped")
-else:
-    # node --test junit reporter 无 testsuite 层（testcase 直挂根），失败/跳过以子元素表达
-    tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
-    errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
-print(f"tjs={tjs} bad={bad} errs={errs} skip={skip}")
-PYEOF
-)"
-                    if [ "${layer}" = "systest" ] && [ -f "${JOB_OUT}/suites.rc" ]; then
-                        read -r suites_total suites_bad <<SREOF
-$(awk '{n++} $NF != "rc=0" {b++} END {print n+0, b+0}' "${JOB_OUT}/suites.rc")
-SREOF
-                    fi
-                    if [ "${rc}" -ne 0 ] || [ "${rrc}" != "0" ]; then
-                        status="fail"; reason="runner rc=${rrc}（Job 或容器内命令失败）"
-                    elif [ "${tjs}" -eq 0 ]; then
-                        status="fail"; reason="junit 用例数为 0（收集失败不得判 pass）"
-                    elif [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
-                        status="fail"; reason="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"
-                    elif [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
-                        status="fail"; reason="存在失败/错误用例（failures=${bad} errors=${errs}）"
-                    elif [ "${layer}" = "systest" ] && [ "${suites_bad}" -gt 0 ]; then
-                        status="fail"; reason="存在失败套件（${suites_bad}/${suites_total}，明细见 suites.rc）"
-                    else
-                        status="pass"
-                    fi
-                fi
-                if [ "${layer}" = "systest" ] && [ -n "${suites_total}" ]; then
-                    counts_json="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
-                fi
-                evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${counts_json}" "${JOB_OUT}" "${spec_app}" "${spec_carrier}"
+                # 判定唯一实现 = derive_verdict（design D1）：单单位只看**本 Job** 事实（job_terminal + rc.txt / junit / suites.rc），
+                # 聚合只由末行 any_fail 承担——[禁止] 把「本层已有失败」的聚合状态带进单份证据判定（会污染后续单位）。
+                derive_verdict "${JOB_OUT}" "${job_terminal}" "${layer}"
+                status="${DV_STATUS}"; reason="${DV_REASON}"
+                evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${DV_COUNTS}" "${JOB_OUT}" "${spec_app}" "${spec_carrier}"
                 rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
                 log "test ${layer}/${spec_app}：status=${status}，证据已落 ${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
                 if [ "${status}" = "fail" ]; then any_fail=1; fi
             done <<< "${spec_manifest}"
-            [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一应用 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
+            [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一单位 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
             ;;
         e2e)
-            local drc=0 step
+            local drc=0 reason="" e2e_env
+            e2e_env="$(resolve_env "${envname}")" || die "test --layer e2e：缺 --env（未解析到唯一活跃环境，见上方 deploy/envs/ 说明）"
+            [ -f "${ANDOPS_ENVS_DIR:-${REPO_ROOT}/deploy/envs}/${e2e_env}.env" ] || die "test --layer e2e：环境声明不存在 deploy/envs/${e2e_env}.env"
+            e2e_step() { log "e2e step: $*"; bash "${ENTRY_PATH}" "$@" >/dev/null 2>&1; }
             log "e2e：部署域全动词演练（build → up → check → smoke → recycle ×2，自闭环）"
-            for step in build "up --env ${envname} --branch ${BRANCH}" "check --json" "smoke --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}" "recycle --env ${envname} --branch ${BRANCH}"; do
-                log "e2e step: ${step}"
-                # shellcheck disable=SC2086
-                bash "${ENTRY_PATH}" ${step} >/dev/null 2>&1 || { drc=1; reason="演练步失败：${step}"; break; }
-            done
+            e2e_step build || { drc=1; reason="演练步失败：build"; }
+            [ "${drc}" -eq 0 ] && { e2e_step up --env "${e2e_env}" --branch "${BRANCH}" || { drc=1; reason="演练步失败：up"; }; }
+            [ "${drc}" -eq 0 ] && { e2e_step check --json || { drc=1; reason="演练步失败：check"; }; }
+            [ "${drc}" -eq 0 ] && { e2e_step smoke --env "${e2e_env}" --branch "${BRANCH}" || { drc=1; reason="演练步失败：smoke"; }; }
+            [ "${drc}" -eq 0 ] && { e2e_step recycle --env "${e2e_env}" --branch "${BRANCH}" || { drc=1; reason="演练步失败：recycle"; }; }
+            [ "${drc}" -eq 0 ] && { e2e_step recycle --env "${e2e_env}" --branch "${BRANCH}" || { drc=1; reason="演练步失败：recycle(重入)"; }; }
             if [ "${drc}" -eq 0 ] && [ -z "${AM_CONTRACT_GUARD:-}" ]; then
                 # 入口契约测试挂宿主侧（runner 容器无 kubectl，systest glob 不扩）；GUARD=1 防递归：契约测试 (6) 调本入口 e2e 演练时截断此步
                 log "e2e step: entry-contract（宿主侧入口契约校验）"
@@ -975,7 +1021,7 @@ SREOF
             # 声明后逐条在**绑定单位的载体**上执行（复用 carrier 与同一份源码树），
             # 证据落 latest/checks/<name>.json，独立于层证据（不进 summary.json 的 counts）。
             local manifest c_name c_unit c_cmd c_carrier check_root rc_seen
-            manifest="$(static_checks_for)" || die "test --layer static：静态检查声明不可解析（见上方报错）"
+            manifest="$(static_checks_for | tr -d '\r')" || die "test --layer static：静态检查声明不可解析（见上方报错）"
             if [ -z "${manifest}" ]; then
                 log "test static：未声明静态检查（static_checks 缺省或为空），无事可做"
                 return 0
@@ -1017,6 +1063,12 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
 
 # ---------- wait（判据权威：design D2/D3/D4/D5；norms/AGENTS-deploy.md §3.3 等待语义） ----------
 
+runner_rc_of() { # $1=job $2=ns -> stdout=一次性域 rc.txt 的 runner rc（文件缺失输出空）——仅作事实转述，不作判定
+    local f="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${2}/${1}/rc.txt"
+    [ -f "${f}" ] || return 0
+    sed -n 's/^runner rc=//p' "${f}" | head -1 | tr -d '\r'
+}
+
 verb_wait() {
     # burst 式等待（D2）：判定权威 = Job conditions（job_poll 单次判定复用）；rc 词汇 0/1/2/3——
     # complete / failed 含 reason / --timeout 用尽（超时认负）/ burst 尽仍在跑（节拍非错误，消费方转述
@@ -1038,7 +1090,7 @@ verb_wait() {
     [ -n "${BRANCH}" ] || die "wait：缺 --branch"
     max_wait="${max_wait:-${BURST_WAIT_DEFAULT}}"
     timeout="${timeout:-${JOB_WAIT_BUDGET}}"
-    local ns rc_poll start elapsed fails=0 new_events
+    local ns rc_poll start elapsed fails=0 new_events runner_rc rc_json
     ns="$(ns_derive "${BRANCH}")"
     JOB_PULSE_SEEN=""
     start="$(date +%s)"
@@ -1049,11 +1101,20 @@ verb_wait() {
                 job_pulse "${job}" "${ns}"   # 终态确认即补一轮脉搏（D3 回放语义）：快速完成时序下
                 # （首轮 poll 进行态 → 次轮即终态），Pod 级事件（拉取/启动）在第一轮脉搏时点尚未发生、
                 # 之后不再有进行态轮次——终态轮补拉把窗口内积累事件转述齐，双腿谱与 spike 结论一致。
-                [ "${json}" = "1" ] && printf '{"phase":"complete","rc":0,"reason":""}\n'
-                return 0 ;;
+                # runner 事实面（design D2）：Job Complete 只表达「命令跑完」，域内 rc.txt 才是 runner 结果。
+                # 退出码 0 = Complete 且未见失败事实（runner_rc 缺失或 0）；[禁止] 把已观测的 runner 失败报成成功。
+                runner_rc="$(runner_rc_of "${job}" "${ns}")"; rc_json="${runner_rc:-null}"
+                if [ -z "${runner_rc}" ] || [ "${runner_rc}" = "0" ]; then
+                    [ "${json}" = "1" ] && printf '{"phase":"complete","rc":0,"runner_rc":%s,"reason":""}\n' "${rc_json}"
+                    return 0
+                fi
+                [ "${json}" = "1" ] && printf '{"phase":"complete","rc":1,"runner_rc":%s,"reason":"runner rc=%s（判定以 collect 证据为准）"}\n' "${rc_json}" "${runner_rc}"
+                log "Job ${job} Complete 但 runner rc=${runner_rc}（失败事实可见；判定唯一输入 = collect 后 summary.json）"
+                return 1 ;;
             1)
                 job_pulse "${job}" "${ns}"   # 同上：failed 终态轮补齐窗口内事件（失败现场事件价值最高，D6 同源）
-                [ "${json}" = "1" ] && printf '{"phase":"failed","rc":1,"reason":"%s"}\n' "${JOB_POLL_REASON}"
+                runner_rc="$(runner_rc_of "${job}" "${ns}")"; rc_json="${runner_rc:-null}"
+                [ "${json}" = "1" ] && printf '{"phase":"failed","rc":1,"runner_rc":%s,"reason":"%s"}\n' "${rc_json}" "${JOB_POLL_REASON}"
                 return 1 ;;
         esac
         elapsed=$(( $(date +%s) - start ))

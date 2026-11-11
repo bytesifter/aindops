@@ -1,4 +1,4 @@
-﻿# and-feature-admit 集成收口标准（skill 内部权威）
+# and-feature-admit 集成收口标准（skill 内部权威）
 
 本文档是 `and-feature-admit` skill 的**行为标准唯一权威**：定义 master 侧集成收口的判定规则——合并门禁、feature→master 合并、master 收口提交与发布、变更归档。本文件随 skill 分发（位于 `skills/and-feature-admit/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
 
@@ -41,7 +41,7 @@
 | 证据 `status=fail`（含 `invalid_skips>0`） | 阻断：有失败 | 放行（显式豁免） |
 | 证据 `status=not_executed` / 证据缺失 / 指纹过期 / carrier 与声明不符（过期） | 阻断：承诺未兑现 | 放行（显式豁免） |
 
-[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `carrier` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。表态依据为迭代 `test-plan.md` 的 ` ```test-stances ` 机器读表态段（格式与三态语义见 `./norms/AGENTS-test.md` §1.3），计划散文不参与激活判定；`stance: not_needed` 且 `reason` 为空或缺失的层视同 `needed`（未给理由的豁免无效），段或层缺失视同 `needed`（沉默从严，未表态 = 未豁免）。
+[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `carrier` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。异步形态下 `wait` 终态不是判定：终态（含 `Failed`）后 [必须] 经 `test --collect` 收证，门禁仍只读 `summary.json`；[禁止] 以 `wait` 的退出码代替证据判定。表态依据为迭代 `test-plan.md` 的 ` ```test-stances ` 机器读表态段（格式与三态语义见 `./norms/AGENTS-test.md` §1.3），计划散文不参与激活判定；`stance: not_needed` 且 `reason` 为空或缺失的层视同 `needed`（未给理由的豁免无效），段或层缺失视同 `needed`（沉默从严，未表态 = 未豁免）。
 
 [必须] 同层多被测单位：任一单位的证据非 `pass` 即该层阻断。单位齐全性按声明面 `test_units` **逐义务单位对账**——缺席的义务单位即缺证据（份数对账 fail-closed，[禁止] 只核对已存在证据的份数）；激活层无任何单位负该层义务 = 声明面与计划矛盾，阻断。
 

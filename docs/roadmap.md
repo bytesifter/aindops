@@ -143,9 +143,9 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 | 编号 | 问题 | 证据（短指针） | 影响 | 状态 | 去向 |
 |---|---|---|---|---|---|
-| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | `deploy/deploy.sh:786-830` vs `:939` | 异步链路不可用于准出，只能回退同步 | 待修 | `async-evidence-close`（拟立） |
+| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | `deploy/deploy.sh:795-839` vs `:383` | 异步链路不可用于准出，只能回退同步 | 已派发(close-async-evidence) | `close-async-evidence` |
 | F-02 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284` | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | 待修 | `align-entry-iteration-parse`（拟立） |
-| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | `deploy/deploy.sh:949` | e2e 演练必失败（实测 11.1s 失败） | 待修 | `fix-e2e-env-default`（拟立） |
+| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | `deploy/deploy.sh:958` | e2e 演练必失败（实测 11.1s 失败） | 已派发(close-async-evidence) | `close-async-evidence` |
 | F-04 | 根 `dev-notes/test-reports/` 回落收容与「不开常设收容目录」冲突；三处模板仍指旧路径 | `norms/AGENTS-docs.md:137/143/149`；`skills/_shared/templates/{qualify-report,test-report,integration-report}.md` | 允许「无主证据」进门禁扫描面 | 暂缓 | 复议触发点：证据归属模型（缺迭代目录时行为）定稿后复评 |
 | F-05 | 准入链被绕过：master 已 fast-forward、门禁 `carried []` 空跑 | `git reflog master`；本轮回跑 `iteration_binding.status=ok` | 无合并提交、无归档、无收口报告 | 待修 | `enforce-admit-merge-form`（拟立） |
 | F-06 | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145` | 记录不可机械核对、结论字段缺失 | 待修 | `conform-qualify-report`（拟立） |
@@ -162,7 +162,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | `cli/src/args.ts:88`（缺省 `target: "opencode"`）；实测 2026-11-11 在 dsh-plugins 未传 `--target` 即装出整套 opencode 面（本机并无 opencode） | 新项目易装错宿主，装出「用不了」的面 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
 | F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | `cli/src/commands.ts:338` 对「已安装」只 warn 后继续；`cli/src/opencode.ts:62` 声明面路径 = `<hostDir>/andops.yaml`；`declaration_root.py` split 分支 | 项目进入不可用态，且需手工删面才能恢复 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
 | F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | `skills/and-machine-manage/tests/registry-ui-surface.test.sh:26`（`MACHINES_DIR=.../.opencode/machines`）；同类残留另见 `read-face-contract.test.sh:29` / `check-host-baseline.test.sh:39` / `check-ingress-probe.test.sh:40` | 集成验证 systest 失败（本轮回传证据）；迁移面未收干净 | 待修 | `fix-declaration-residue`（拟立） |
-| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 待修 | `fix-async-wait-rc`（拟立） |
+| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 已派发(close-async-evidence) | `close-async-evidence` |
 
 ## 八、角色分工
 
