@@ -17,7 +17,7 @@
 - 证据寻址默认落在本目录 `test-reports/`（入口按分支解析）；门禁按 `code_fingerprint` 寻址证据。
 
 **批次**：2026.11.11
-**change 清单**：record-known-issues, backfill-known-issues
+**change 清单**：record-known-issues, backfill-known-issues, migrate-self-host-face-to-dsh
 **内容面**：code
 **分支**：feature/record-known-issues
 

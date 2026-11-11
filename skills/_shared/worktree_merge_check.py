@@ -104,7 +104,7 @@
                                 e2e 为 null（恒项目一份）；表态段畸形或迭代解析失败（早退）->
                                 全层视同 needed；纯文档豁免 -> 全空 dict；未表态层视同 needed
                                 （沉默从严），显式 not_needed / not_applicable 层不入块
-        machine_pointer,        装配面 `.opencode/machines/active` 单行声明值；缺失 / 畸形 ->
+        machine_pointer,        装配面 `<宿主目录>/machines/active` 单行声明值；缺失 / 畸形 ->
                                 null + notes 降级提示（fail-open：仅指引面降级，判定面零影响）
         master_ahead_commits,   `git rev-list --count HEAD..master`（本地 ref，与 iteration_binding
                                 的 base 同源）；取不到 -> null（informational）
@@ -125,6 +125,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import declaration_root  # noqa: E402  （共享模块：声明面根探测，规则唯一权威）
 import dev_notes_layout as layout  # noqa: E402  （共享模块：模板解析 + 迭代目录命名）
 import worktree_branch_changes as wbc  # noqa: E402  （共享模块：worktree 携带 change 口径单一权威）
 
@@ -1176,22 +1177,27 @@ def completeness_verdict(change_dir):
 
 
 def _machine_pointer(dirpath):
-    """读装配面机器指针（design D4）：工作树相对 `.opencode/machines/active` 单行去空白。
+    """读装配面机器指针（design D4）：工作树相对 `<宿主目录>/machines/active` 单行去空白。
 
+    `<宿主目录>` 由 `declaration_root.detect()` 解析（`.opencode` / `.dsh` 中含
+    `andops.yaml` 者；分裂 / 未安装 -> 机器指针降级为 null，不新增阻断）。
     指引字段 fail-open：缺失 / 畸形（空 / 多行）-> (None, note)——note 并入 `notes`
     （非阻断提示），不参与判定、不新增任何阻断。机器指针唯一声明处即该文件
     （config 装配面声明）；目标项目未装配时重验执行者回落人工确认。
     """
-    path = Path(dirpath) / ".opencode" / "machines" / "active"
+    host_dir, _status = declaration_root.detect(dirpath)
+    if host_dir is None:
+        return None, "机器指针未声明（声明面根未解析：缺 andops.yaml 或声明面分裂）——reverify 指引降级为 null"
+    path = Path(dirpath) / host_dir / "machines" / "active"
     try:
         raw = path.read_text(encoding="utf-8-sig", errors="replace")
     except OSError:
-        return None, "机器指针未声明（.opencode/machines/active 缺失）——reverify 指引降级为 null"
+        return None, f"机器指针未声明（{host_dir}/machines/active 缺失）——reverify 指引降级为 null"
     value = raw.strip()
     if not value:
-        return None, "机器指针畸形（.opencode/machines/active 为空）——reverify 指引降级为 null"
+        return None, f"机器指针畸形（{host_dir}/machines/active 为空）——reverify 指引降级为 null"
     if "\n" in value:
-        return None, "机器指针畸形（.opencode/machines/active 非单行）——reverify 指引降级为 null"
+        return None, f"机器指针畸形（{host_dir}/machines/active 非单行）——reverify 指引降级为 null"
     return value, None
 
 

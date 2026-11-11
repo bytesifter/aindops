@@ -54,21 +54,57 @@ test("init --target dsh：技能落 .dsh/skills、无 commands 面、manifest �
   }
 });
 
-test("init 默认 target 仍为 opencode：commands 与 .opencode/skills 齐备", async () => {
+test("init 无 --target 且无声明面 -> 报错要求显式（不猜宿主）", async () => {
   const { root, repo, project, home } = await fixture();
   try {
     const result = await runCli(["init", "--repo", repo, "--yes", "--no-register"], {
       cwd: project,
       home,
     });
-    assert.equal(result.code, 0, result.stderr);
-
-    assert.equal(await exists(path.join(project, ".opencode", "commands", "and-foo.md")), true);
-    assert.equal(await exists(path.join(project, ".opencode", "skills", "and-foo", "SKILL.md")), true);
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /未指定宿主/);
+    assert.match(result.stderr, /--target/);
+    assert.equal(await exists(path.join(project, ".opencode")), false);
     assert.equal(await exists(path.join(project, ".dsh")), false);
+  } finally {
+    await cleanup(root);
+  }
+});
 
-    const read = await readManifest(project);
-    assert.deepEqual(read.manifest?.targets, ["opencode"]);
+test("init 已有 .dsh 声明面 + 无 --target -> 提示走 update（不新装宿主）", async () => {
+  const { root, repo, project, home } = await fixture();
+  try {
+    const first = await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    assert.equal(first.code, 0, first.stderr);
+    const second = await runCli(["init", "--repo", repo, "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    assert.equal(second.code, 1);
+    assert.equal(await exists(path.join(project, ".opencode")), false);
+  } finally {
+    await cleanup(root);
+  }
+});
+
+test("init 已装 .opencode 面 + --target dsh -> fail-closed 且不改盘", async () => {
+  const { root, repo, project, home } = await fixture();
+  try {
+    const first = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    assert.equal(first.code, 0, first.stderr);
+    const second = await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    assert.equal(second.code, 1);
+    assert.match(second.stderr, /换宿主被拒绝/);
+    assert.equal(await exists(path.join(project, ".dsh", "andops.yaml")), false);
   } finally {
     await cleanup(root);
   }

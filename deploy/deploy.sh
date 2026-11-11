@@ -7,7 +7,7 @@
 #             执行分层测试并落证据（§3.2 两件套）；e2e = 部署域全动词演练；
 #             recycle 幂等回收 ns（本仓无应用镜像 tag）。
 #             [必须] 在目标机（worktree 内）本地执行；机器事实读本仓机器声明面
-#             （.opencode/machines/），runner 引用读本仓 agents-defaults.yaml machine 段。
+#             （<宿主目录>/machines/，即 .opencode 或 .dsh），runner 引用读本仓 agents-defaults.yaml machine 段。
 # @type:      entry（入口）
 # ================================================================
 set -uo pipefail
@@ -219,10 +219,19 @@ for c in checks:
 PYEOF
 }
 
-# ---------- 机器声明面 + defaults（runner 引用）----------
-MACHINE="$(sed -n 's/^[^#]*$/&/p' .opencode/machines/active 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
-[ -n "${MACHINE:-}" ] || die "未读到当前机器（.opencode/machines/active）"
-MACHINE_ENV=".opencode/machines/${MACHINE}.env"
+# ---------- 声明面根（宿主目录）+ 机器声明面 + defaults（runner 引用）----------
+# 声明面根 = 含 andops.yaml 的宿主目录（.opencode / .dsh，规则见 skills/_shared/declaration_root.sh）；
+# 两个目录都含 andops.yaml 即「声明面分裂」，fail-closed（[禁止] 双面并存）。
+HOST_DIR=""
+for _h in .opencode .dsh; do
+    [ -f "${_h}/andops.yaml" ] || continue
+    [ -z "${HOST_DIR}" ] || die "声明面分裂：.opencode/andops.yaml 与 .dsh/andops.yaml 并存（[禁止] 双面）"
+    HOST_DIR="${_h}"
+done
+[ -n "${HOST_DIR}" ] || die "未安装：缺 <宿主目录>/andops.yaml（.opencode 或 .dsh）"
+MACHINE="$(sed -n 's/^[^#]*$/&/p' "${HOST_DIR}/machines/active" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
+[ -n "${MACHINE:-}" ] || die "未读到当前机器（${HOST_DIR}/machines/active）"
+MACHINE_ENV="${HOST_DIR}/machines/${MACHINE}.env"
 [ -f "${MACHINE_ENV}" ] || die "缺机器声明面：${MACHINE_ENV}"
 # shellcheck disable=SC1090
 # 显式预设 REGISTRY（契约测试桩接管机器域事实的钩子）优先于机器声明面；未预设时机器面为权威

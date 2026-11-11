@@ -57,7 +57,7 @@ function takeValue(flag, argv, index) {
 export function parseArgs(argv) {
     const args = {
         command: "help",
-        target: "opencode",
+        target: "", // 未显式给出（由命令层按「已有宿主面沿用 / 否则报错要求显式」解析）
         targetExplicit: false,
         repo: null,
         yes: false,

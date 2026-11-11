@@ -60,11 +60,10 @@
 解析顺序（`cli/src/args.ts` + `cli/src/commands.ts` 的 `runInit`）：
 
 1. **显式 `--target`** → 用之（现有 `targetExplicit` 字段已有，改动最小）。
-2. **目标目录已有宿主面**（`.opencode/andops.yaml` 或 `.dsh/andops.yaml` 存在）→ **沿用该宿主**（`update` 语义一致；避免"重装时换宿主")。
-3. **本机可探测宿主**：按信号判定 —— `~/.dsh`（有 `sessions` 或 `storages`）存在 → `dsh`；`PATH` 上有 `opencode` 可执行 且 `~/.local/share/opencode` 存在 → `opencode`。两者都成立时按 **dsh 优先**（本仓自身走向；且 opencode 目录可能是历史残留）。
-4. **都探测不到** → 报错退出，文案列出可选值并提示 `--target`，**不再静默取 opencode**（[禁止] 猜）。
+2. **目标目录已有声明面**（`.opencode/andops.yaml` 或 `.dsh/andops.yaml`）→ **报错并指向 `and update`**，不新装宿主：已装项目重跑 `init` 会先撞 AGENTS.md 保护，且"沿用"语义与 D8 的换宿主门重叠，实作证明这条路走不通，故收敛为提示。
+3. **都无事实** → 报错退出：列出可选值 `opencode|dsh` 并要求 `--target`，**不再静默取 opencode**（[禁止] 猜）。
 
-替代方案与否决：① 只把缺省改成 `dsh`（否决：对其他项目同样武断）；② 缺省恒报错（否决：会把 `and init --repo x` 这类常见首装打断）。选解析顺序而非单一缺省，是因为它**优先尊重已有事实**，只在无事实时才要求人表态。
+**替代方案与否决（重要）**：曾考虑第 3 步之前加「探测本机已安装宿主（`~/.dsh` 信号 / `PATH` 上的 opencode）」——**否决**：CLI 行为会依赖开发机的目录状态，同一命令在不同机器上装出不同宿主，测试也不可确定（本机 `~/.dsh` 存在而测试临时 home 不存在）。改为只认**项目内已有事实**，把"选哪个宿主"交回人显式表态，判据完全确定。
 
 ### D8 换宿主 fail-closed（`init` 的第二道门）
 

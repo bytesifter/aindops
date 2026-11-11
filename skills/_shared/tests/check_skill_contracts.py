@@ -55,16 +55,6 @@ HOST_DIRS = (".opencode", ".dsh")
 # 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
 COMMAND_HOSTS = (".opencode",)
 
-# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
-HOST_DIRS = (".opencode", ".dsh")
-# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
-COMMAND_HOSTS = (".opencode",)
-
-# 宿主装配面（I1 按宿主面判；与 cli/src/hosts.ts 同数据）
-HOST_DIRS = (".opencode", ".dsh")
-# 有命令面的宿主：opencode 恒有；任何存在 `commands/` 目录的宿主也算
-COMMAND_HOSTS = (".opencode",)
-
 # I4 模态：与 check_norms.py RE_SHALL_MUST 同源（大小写敏感，NOT 变体在前）
 RE_MODAL_BAN = re.compile(r"\b(SHALL NOT|SHALL|MUST NOT|MUST)\b")
 # I4 豁免：守卫脚本自身的词表定义 / 正则字面量 / 测试用例（自指内容）
@@ -133,16 +123,6 @@ def skill_dirs() -> list[Path]:
         for entry in sorted(base.iterdir())
         if entry.is_dir() and entry.name.startswith("and-")
     ]
-
-
-def host_dirs() -> list[str]:
-    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
-    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
-
-
-def host_dirs() -> list[str]:
-    """已装宿主装配面（候选目录；与 cli/src/hosts.ts 同数据，仅取仓库内存在的）。"""
-    return [h for h in HOST_DIRS if (ROOT / h).is_dir()]
 
 
 def host_dirs() -> list[str]:

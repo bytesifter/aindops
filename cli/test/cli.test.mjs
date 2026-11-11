@@ -30,7 +30,8 @@ async function fixture() {
 }
 
 async function initProject(repo, project, home, extra = [], env = {}) {
-  const result = await runCli(["init", "--repo", repo, "--yes", ...extra], {
+  const targetArgs = extra.includes("--target") ? [] : ["--target", "opencode"];
+  const result = await runCli(["init", "--repo", repo, "--yes", ...targetArgs, ...extra], {
     cwd: project,
     home,
     env,
@@ -95,14 +96,14 @@ test("init 用 ANDOPS_REPO 种源；--no-register 不登记也不种源", async 
   const { root, repo, home } = await fixture();
   const first = path.join(root, "first");
   await makeProject(first);
-  const seeded = await runCli(["init", "--yes"], { cwd: first, home, env: { ANDOPS_REPO: repo } });
+  const seeded = await runCli(["init", "--target", "opencode", "--yes"], { cwd: first, home, env: { ANDOPS_REPO: repo } });
   assert.equal(seeded.code, 0, seeded.stderr);
   assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo));
 
   const otherHome = path.join(root, "home-no-register");
   const second = path.join(root, "second");
   await makeProject(second);
-  const noRegister = await runCli(["init", "--no-register", "--yes"], {
+  const noRegister = await runCli(["init", "--target", "opencode", "--no-register", "--yes"], {
     cwd: second,
     home: otherHome,
     env: { ANDOPS_REPO: repo },
@@ -121,7 +122,7 @@ test("init 不覆盖已有全局源，并警告分歧", async () => {
   await makeProject(second);
 
   await initProject(repo, first, home);
-  const result = await runCli(["init", "--repo", repoB, "--yes"], { cwd: second, home });
+  const result = await runCli(["init", "--repo", repoB, "--target", "opencode", "--yes"], { cwd: second, home });
   assert.equal(result.code, 0, result.stderr);
   assert.match(result.stderr, /本机登记源为/);
   assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo));
@@ -132,7 +133,7 @@ test("init 不覆盖已有全局源，并警告分歧", async () => {
 test("init 遇已有 AGENTS 中断且不登记", async () => {
   const { root, repo, project, home } = await fixture();
   await fs.writeFile(path.join(project, "AGENTS.md"), "# custom\n", "utf8");
-  const result = await runCli(["init", "--repo", repo, "--yes"], { cwd: project, home });
+  const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 1);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
   await assert.rejects(fs.access(path.join(home, "installs.json")));
@@ -143,14 +144,14 @@ test("init 对已安装项目提示并继续；--no-register 不登记", async (
   const { root, repo, project, home } = await fixture();
   await fs.mkdir(path.join(project, ".opencode", "commands"), { recursive: true });
   await fs.writeFile(path.join(project, ".opencode", "commands", "and-old.md"), "old", "utf8");
-  const result = await runCli(["init", "--repo", repo, "--yes"], { cwd: project, home });
+  const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 0, result.stderr);
   assert.match(result.stderr, /建议使用 and update/);
   await fs.access(path.join(home, "installs.json"));
 
   const second = path.join(root, "second");
   await makeProject(second);
-  const noRegister = await runCli(["init", "--repo", repo, "--yes", "--no-register"], {
+  const noRegister = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes", "--no-register"], {
     cwd: second,
     home,
   });
@@ -163,7 +164,7 @@ test("init 对已安装项目提示并继续；--no-register 不登记", async (
 test("init 遇损坏登记表在部署前失败", async () => {
   const { root, repo, project, home } = await fixture();
   await fs.writeFile(path.join(home, "installs.json"), "{broken", "utf8");
-  const result = await runCli(["init", "--repo", repo, "--yes"], { cwd: project, home });
+  const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 1);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
   await cleanup(root);
@@ -418,7 +419,7 @@ test("init / update 在 linked worktree 内拒绝且零写入", async () => {
   await makeProject(worktree);
   await markAsWorktree(worktree, path.join(root, "git", "worktree"));
   const initBefore = await snapshotTree(worktree);
-  const init = await runCli(["init", "--repo", repo, "--yes"], { cwd: worktree, home });
+  const init = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: worktree, home });
   assert.equal(init.code, 1);
   assert.match(init.stderr, /linked worktree/);
   assert.match(init.stderr, /主工作树/);
@@ -804,7 +805,7 @@ test("init 对脏源仅警告并继续", async () => {
   await initGit(repo);
   await fs.writeFile(path.join(repo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
 
-  const result = await runCli(["init", "--repo", repo, "--yes"], { cwd: project, home });
+  const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 0, result.stderr);
   assert.match(result.stderr, /init 仅警告/);
   await fs.access(path.join(project, ".opencode", ".andops-manifest.json"));
@@ -851,7 +852,7 @@ test("门禁：init 空源且源为 linked worktree 时报错，不部署不登�
   const { root, project, home } = await fixture();
   const worktree = await makeWorktreeSource(root, "repo-worktree");
 
-  const result = await runCli(["init", "--repo", worktree, "--yes"], { cwd: project, home });
+  const result = await runCli(["init", "--repo", worktree, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 1);
   assert.match(result.stderr, /linked worktree/);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
@@ -863,7 +864,7 @@ test("门禁：init --repo worktree --no-register 允许安装", async () => {
   const { root, project, home } = await fixture();
   const worktree = await makeWorktreeSource(root, "repo-worktree");
 
-  const result = await runCli(["init", "--repo", worktree, "--no-register", "--yes"], {
+  const result = await runCli(["init", "--repo", worktree, "--target", "opencode", "--no-register", "--yes"], {
     cwd: project,
     home,
   });
