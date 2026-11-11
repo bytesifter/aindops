@@ -1,0 +1,21 @@
+﻿{
+  "counts": {
+    "A": 115,
+    "B": 0,
+    "C": 2
+  },
+  "C": [
+    {
+      "scope": "local",
+      "branch": "feature/hidden-harbor-rescue",
+      "sha": "25a328b0684da0c96c91f117a22732264906524a",
+      "class": "C"
+    },
+    {
+      "scope": "remote",
+      "branch": "origin/feature/hidden-harbor-rescue",
+      "sha": "25a328b0684da0c96c91f117a22732264906524a",
+      "class": "C"
+    }
+  ]
+}
