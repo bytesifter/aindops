@@ -1,0 +1,11 @@
+# merge_form 演练（D3 两条路径）
+时间: 2026-11-11T22:48:41.2264651+08:00
+
+--- 路径 A：--no-ff 合并（before 记录于合并前 master）
+{"verdict": "ok", "head": "e56f3de2cbfad180fb1e2ff97153d4513871d66e", "before": "fa3c2208ee419355558661cdd58d5153c64279e2", "feature": "762b9901d970b1bf5fb9dc941ed56c139114a98a", "first_parent": "fa3c2208ee419355558661cdd58d5153c64279e2", "second_parent": "762b9901d970b1bf5fb9dc941ed56c139114a98a", "merge_sha": "e56f3de2cbfad180fb1e2ff97153d4513871d66e", "reasons": [], "mode": "postmerge"}
+exit=0
+
+--- 路径 B：FF（已入主干无合并提交）
+{"verdict": "bypassed", "head": "8969054608ad3f3291885b4213cc525b33be402d", "feature": "8969054608ad3f3291885b4213cc525b33be402d", "merge_sha": null, "reasons": ["feature 已入 HEAD 主干，但历史中无第二父为 feature 的合并提交"], "mode": "precheck"}
+exit=1
+

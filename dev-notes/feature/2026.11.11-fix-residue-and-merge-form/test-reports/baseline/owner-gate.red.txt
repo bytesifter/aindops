@@ -1,0 +1,62 @@
+证据桩（现场租户证据只读、进确认单）
+  PASS  证据含租户 ns mynewapi
+  PASS  证据含租户 ns myagent
+  PASS  证据含 PVC 占用行
+  PASS  证据不含基线 ns kube-system
+确认单渲染（stderr）
+  PASS  确认单含标题（机主闸门）
+  PASS  确认单含后果声明
+  PASS  确认单含计划范围
+  PASS  确认单印出回执码
+  PASS  确认单含放行方式（--owner-confirm）
+  PASS  确认单声明 --yes 不构成放行
+闸门六态（off 直行 / 回执一致 / 回执错 / 换单元 / 跨日 / 证据未观测）
+  PASS  闸门 off + 回执错 -> 直行（rc=0）
+  PASS  回执一致 -> 放行（rc=0）
+  PASS  回执错 -> HOLD（rc=1）
+  PASS  无回执（仅 --yes 场景，未设 AM_OWNER_CONFIRM）-> HOLD（rc=1）
+  PASS  换单元（多一单元）-> 回执失效 HOLD（rc=1）
+  PASS  跨日（date 桩到 2099-12-31）-> 回执失效 HOLD（rc=1）
+  PASS  证据未观测 -> 仍 HOLD（rc=1）
+  PASS  确认单证据栏记 未观测（kubectl）
+  PASS  确认单证据栏记 未观测（PVC）
+确认文案后果化（[禁止] 以「幂等」替代后果表述）
+  PASS  后果映射登记 ensure-k8s（点名 kubeadm reset 与抹除范围）
+  PASS  未登记单元不编造后果
+  PASS  provision 确认流引用后果映射
+  PASS  确认文案不以「幂等」与「环境级」同现掩盖
+provision 计划预检五态（桩 ssh 干跑；env-only 清单）
+  PASS  on 拒：无回执 -> HOLD rc=3
+  PASS  on 拒：确认单已出示
+  PASS  on 拒：零写流量（无单元执行记录）
+  PASS  回执码可从确认单提取
+  PASS  回执放行：不出确认单
+  PASS  回执放行：单元已执行
+  PASS  回执放行：非 HOLD 退出（rc!=3）
+  PASS  回执错拒：rc=3
+  PASS  证据未观测：仍 HOLD rc=3
+  PASS  证据未观测：确认单记 未观测
+grep: /d/code/andops/.agents/worktrees/fix-declaration-residue/.opencode/machines/101.env: No such file or directory
+  PASS  off 直行：不出确认单
+  FAIL  off 直行：单元已执行（闸门不拦、走现状门禁）（未命中：PASS 能力:ensure-k8s:configure-k8s）
+  PASS  off 直行：非 HOLD 退出（rc!=3）
+act 路径 G7（桩 ssh：GUARD 判定 canned；HOLD 出单 / 回执一致性 / 留痕 / 转发接线）
+  PASS  act ALLOW：正常退出（rc=0）
+  PASS  act PASS 留痕含 owner-confirm（G6 可审计）
+  PASS  act HOLD：以 HOLD 码退出（rc=3）
+  PASS  act HOLD：确认单已出
+  PASS  act HOLD：留痕含补回执重试提示
+  PASS  act HOLD：确认单回执与远端 G7 期望一致（绑定 machine+mech:op）
+G7 转发接线（静态）
+  PASS  act.sh 向 payload 注入 AM_OWNER_RECEIPT
+  PASS  machine.sh 转发 --owner-confirm
+回收档（退役/软拆）闸门（桩 ssh 干跑；machine-retire 直标）
+  PASS  retire：无回执 -> HOLD rc=3
+  PASS  retire：确认单已出
+  PASS  retire：后果点名 kubeadm reset
+  PASS  retire HOLD：零写流量（无软拆执行记录）
+  PASS  retire：回执绑定 machine-retire 范围
+  PASS  retire 回执放行：不出确认单
+  PASS  retire 回执放行：软拆已执行
+
+owner-gate.test: pass=50 fail=1

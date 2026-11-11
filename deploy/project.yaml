@@ -2,7 +2,7 @@
 #
 # 与另外两处配置的边界：
 #   - `deploy/envs/<env>.env`            项目作用域（随环境变；换机器不变）
-#   - `.opencode/machines/<machine>.env` 机器作用域（换机器即变）
+#   - `<声明面根>/machines/<machine>.env` 机器作用域（换机器即变；本仓声明面根 = `.dsh/`）
 #   本文件：**env 无关、机器无关、入库、非密**，不随 --env 或目标机变化。
 #
 # 首键 namespace：项目命名空间（DNS-1123）。它是**镜像命名空间的单一权威**——
