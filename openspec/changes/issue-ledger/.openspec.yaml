@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-11
+goal: 把问题台账从 docs/roadmap.md 迁出为 dev-notes/issues.md 单文件常驻台账，补单写者、关闭复核与已关闭索引
+skip_specs: true
