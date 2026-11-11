@@ -1,4 +1,4 @@
-# 2026.11.11 record-known-issues 迭代索引
+﻿# 2026.11.11 record-known-issues 迭代索引
 
 本迭代承载「实施中发现的问题」的记录落点：在 `docs/roadmap.md` 增「已知问题（状态快照）」表，并把「发现即登记」义务落到两个收口 skill 标准。
 
@@ -17,7 +17,7 @@
 - 证据寻址默认落在本目录 `test-reports/`（入口按分支解析）；门禁按 `code_fingerprint` 寻址证据。
 
 **批次**：2026.11.11
-**change 清单**：record-known-issues
+**change 清单**：record-known-issues, backfill-known-issues
 **内容面**：code
 **分支**：feature/record-known-issues
 

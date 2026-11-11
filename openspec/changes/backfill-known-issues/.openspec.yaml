@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-11
+goal: 回填「已知问题」表：把昨天 7 条遗留问题中未被记录的三个残项（内容面路由缺 impl/upstream 审计、存量远端分支无承接、本地测试论据未留痕）
+  登入 docs/roadmap.md §7.1（13 → 16 行），并保持表与其设计记录（record-known-issues 的 D2）一致
+skip_specs: true
