@@ -14,5 +14,5 @@
 
 ## 3. 守卫与迭代
 
-- [ ] 3.1 守卫四项退出 0：`check_norms.py .` / `check_skill_contracts.py` / `check_skill_copy_sync.py` / `check_verification_pipeline.py`；验证：四条退出码均为 0
-- [ ] 3.2 迭代声明与门禁：在 `dev-notes/feature/2026.11.11-record-known-issues/README.md` 的 `change 清单` 追加 `backfill-known-issues`，重跑门禁；因树变更导致指纹变化，静态检查证据 [必须] 重新产出（经目标机入口 `test --layer static`）；验证：`worktree_merge_check.py --dir . --iteration 2026.11.11-record-known-issues --profile delivery` 输出 `allowed=true` 且 `per_check.shell-syntax=pass`
+- [x] 3.1 守卫四项退出 0：`check_norms.py .` / `check_skill_contracts.py` / `check_skill_copy_sync.py` / `check_verification_pipeline.py`；验证：四条退出码均为 0
+- [x] 3.2 迭代声明与门禁：在 `dev-notes/feature/2026.11.11-record-known-issues/README.md` 的 `change 清单` 追加 `backfill-known-issues`，重跑门禁；因树变更导致指纹变化，静态检查证据 [必须] 重新产出（经目标机入口 `test --layer static`）；验证：`worktree_merge_check.py --dir . --iteration 2026.11.11-record-known-issues --profile delivery` 输出 `allowed=true` 且 `per_check.shell-syntax=pass`
