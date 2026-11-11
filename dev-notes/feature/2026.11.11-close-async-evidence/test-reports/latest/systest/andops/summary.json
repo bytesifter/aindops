@@ -2,12 +2,12 @@
   "layer": "systest",
   "unit": "andops",
   "status": "fail",
-  "code_fingerprint": "93345445dd4a0a4bf07e921d6d240a899b01c0cfb14049e5aca6ee5b53ff29e2",
-  "timestamp": "2026-11-11T23:32:10+08:00",
+  "code_fingerprint": "d391cde53d3e51487bb95fb4f324fa3fa0dbd495dbe06ec1426311d95dc20e6f",
+  "timestamp": "2026-11-11T23:40:12+08:00",
   "counts": {
-    "cases": 323,
-    "passed": 323,
-    "failed": 0,
+    "cases": 28,
+    "passed": 27,
+    "failed": 1,
     "errors": 0,
     "skipped": 0,
     "not_executed": 0
