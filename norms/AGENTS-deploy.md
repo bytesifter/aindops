@@ -1,4 +1,4 @@
-# AGENTS-deploy.md 开发/测试机部署域规范
+﻿# AGENTS-deploy.md 开发/测试机部署域规范
 
 > 本文件是**开发/测试机部署域**的规则正文**唯一权威**（`../AGENTS.md` §六.7）。归属：触发层（触发条件见 `../AGENTS.md` §二）。
 > **读者**：实现 `deploy/` 的项目方，与驱动 `deploy/` 的消费方（收口 / 看管 / 废弃 skill）。
@@ -67,7 +67,7 @@
 
 [必须] **术语消歧**：**本地工作树** = 会话工作树（消费方侧）；**目标机工作树** = 目标机上按分支检出的 git worktree（skill 检出）。凡用"工作树"必带限定语。
 
-[必须] **本地工作树**由 **OpenCode** 创建与管理：其**创建 / 删除**均经 OpenCode（删除经 `DELETE /api/worktree {projectID, directory, force}`，[必须] 在 worktree 仍可用时执行）；[禁止] 用 `git worktree remove` 删除本地工作树（git 先删会使 OpenCode 记录成为不可删的孤儿）。**目标机工作树**（分支派生）的建 / 删仍归 skill（`git worktree add/remove`，见 §二）。
+[必须] **本地工作树**由**宿主运行器**创建与管理，创建 / 删除统一经宿主自己的载体（opencode 宿主经其 API，删除 `DELETE /api/worktree {projectID, directory, force}`，[必须] 在 worktree 仍可用时执行；dsh 宿主为 git 原生，删除走 `git worktree remove`）。[禁止] 在 opencode 宿主上用 `git worktree remove` 删除本地工作树（git 先删会使宿主记录成为不可删的孤儿）。**目标机工作树**（分支派生）的建 / 删仍归 skill（`git worktree add/remove`，见 §二）。
 
 [必须] **跨域只读**：机器域与项目域之间[禁止] 传递写指令；机器域可输出**只读观测**（如 registry 占用画像），其交付经**线下报告 + 人**，[禁止] 机器域直接操作应用对象。
 

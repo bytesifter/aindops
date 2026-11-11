@@ -140,6 +140,7 @@ tg "证据未观测：确认单记 未观测" "未观测" "${OUT}"
 # am_load_machine 无条件 source 声明文件）——构造摘除 OWNER_GATE 的临时仓库根模拟 off 声明。
 OFFROOT="$(mktemp -d)"
 mkdir -p "${OFFROOT}/.opencode/machines"
+printf 'env: auto\n' > "${OFFROOT}/.opencode/andops.yaml"
 grep -v '^OWNER_GATE=' "${REPO}/.opencode/machines/101.env" > "${OFFROOT}/.opencode/machines/101.env"
 run_prov_off() { PATH="${TMPM}/bin:${PATH}" AM_CAPABILITIES="${TMPM}/env-only.tsv" \
     OWNER_GATE=off bash "${PROV}" --machine 101 --repo "${OFFROOT}" --yes "$@" 2>&1; }

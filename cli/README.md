@@ -1,6 +1,6 @@
-# @andops/cli — AndOps 自举安装器
+﻿# @andops/cli — AndOps 自举安装器
 
-AndOps（AI 原生产研工具）的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的 `.opencode/`，随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
+AndOps（AI 原生产研工具）的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的**宿主目录**（`opencode` 宿主 → `.opencode/`；`dsh` 宿主 → `.dsh/`，无命令面），随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
 
 同时维护一份**用户级安装登记表**，让 `and update --all` 能反复更新全部已安装项目，而不做目录扫描或自动采纳。
 
@@ -17,6 +17,8 @@ npm install -g @andops/cli
 # 或从本地 tarball
 npm pack && npm install -g ./andops-cli-*.tgz
 ```
+
+> **源码与全局命令解耦**：全局 `and` 是**构建产物**（`cli/dist/`）。改了 `cli/src/` 后 [必须] 重新构建并重装（`npm run build && npm link` 或 `npm i -g`）才生效；`--repo <路径>` 只提供**内容**（skills / norms / AGENTS 指针），不替换 CLI 逻辑。
 
 ## 快速开始
 

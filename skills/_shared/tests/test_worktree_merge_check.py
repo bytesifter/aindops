@@ -1599,7 +1599,8 @@ def test_iteration_binding_merge_master_no_master_side_pollution(tmp_path):
 # ---------------------------------------------------------------------------
 
 def _machine_active(tmp_path, value="m-101\n"):
-    """写装配面机器指针声明（D4：工作树相对 `.opencode/machines/active` 单行）。"""
+    """写装配面机器指针声明（D4：声明面根由 andops.yaml 判定，指针为 `<宿主目录>/machines/active`）。"""
+    _write(tmp_path, ".opencode/andops.yaml", "env: auto\n")
     _write(tmp_path, ".opencode/machines/active", value)
 
 

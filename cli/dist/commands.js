@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import { isInstalledProject, detectLinkedWorktree, validateRepoRoot, } from "./project.js";
 import { checkSourceDirty, checkTargetDirty } from "./git.js";
 import { normalizePath, inspectPath, pathKey, samePath } from "./paths.js";
+import { SUPPORTED_TARGETS } from "./hosts.js";
 import { CLI_VERSION } from "./version.js";
 import { applyUpdate, assertTarget, buildUpdatePlan, confirm, deployInit, manifestTargetsOf, planStatus, readManifest, } from "./opencode.js";
 import * as installs from "./installs.js";
@@ -249,13 +250,59 @@ async function planSourceWrite(options) {
         error: null,
     };
 }
+// ---- init 的宿主选择（design D7/D8）----
+const HOST_DIRS_INIT = [".opencode", ".dsh"];
+const HOST_DIR_TO_TARGET = { ".opencode": "opencode", ".dsh": "dsh" };
+async function fileExists(p) {
+    try {
+        await fs.access(p);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+/** 目标目录中已存在的宿主声明面（.opencode / .dsh 中含 andops.yaml 者） */
+async function declaredHostFaces(targetDir) {
+    const hits = [];
+    for (const host of HOST_DIRS_INIT) {
+        if (await fileExists(path.join(targetDir, host, "andops.yaml")))
+            hits.push(host);
+    }
+    return hits;
+}
+/**
+ * 解析 init 的目标宿主（design D7/D8，判据完全确定、不探测本机状态）：
+ * 显式 --target 优先；否则沿用目标目录已有声明面；都无事实 -> 报错要求显式。
+ * 换宿主（显式 target 与已有面不同）-> fail-closed 并给两条指引。
+ */
+async function resolveInitTarget(targetDir, args) {
+    const faces = await declaredHostFaces(targetDir);
+    if (faces.length > 1) {
+        throw new Error(`声明面分裂：${faces.map((h) => h + "/andops.yaml").join(" 与 ")} 并存——` +
+            "当前项目已进入不可用态，请先删除多余的一份再 init");
+    }
+    const installedTarget = faces[0] ? HOST_DIR_TO_TARGET[faces[0]] : null;
+    if (args.targetExplicit) {
+        if (installedTarget && installedTarget !== args.target) {
+            throw new Error(`换宿主被拒绝：检测到 ${faces[0]}/andops.yaml（${installedTarget}），本轮 target=${args.target}；` +
+                "请先删除旧面后重装，或等待 and switch 能力（[禁止] 产出双声明面）");
+        }
+        return args.target;
+    }
+    if (installedTarget) {
+        throw new Error(`目标已安装 ${installedTarget} 面：请用 and update 更新；若要换宿主，先删除 ${faces[0]}/ 后重装`);
+    }
+    throw new Error(`未指定宿主：目标目录无 andops.yaml 声明面，且未显式传 --target（可选：${SUPPORTED_TARGETS.join(" | ")}）`);
+}
 // ---- init ----
 export async function runInit(args) {
     const reporter = new Reporter(false, "init");
     try {
-        assertTarget(args.target);
         const targetDir = path.resolve(process.cwd());
         await rejectLinkedWorktreeTarget(targetDir, reporter);
+        const target = await resolveInitTarget(targetDir, args);
+        assertTarget(target);
         const repoRoot = await resolveInitSource(args);
         await validateRepoRoot(repoRoot);
         await assertTargetDir(targetDir);
@@ -293,7 +340,7 @@ export async function runInit(args) {
         else if (dirty.unavailable && dirty.warning) {
             reporter.warn(dirty.warning);
         }
-        const result = await deployInit({ repoRoot, targetDir, yes: args.yes, target: args.target });
+        const result = await deployInit({ repoRoot, targetDir, yes: args.yes, target });
         for (const line of result.results)
             reporter.info(`  ✓ ${line}`);
         if (!args.noRegister && (await isInstalledProject(targetDir))) {
@@ -321,7 +368,8 @@ export async function runInit(args) {
 async function runUpdateOne(args) {
     const reporter = new Reporter(args.json, "update");
     try {
-        assertTarget(args.target);
+        if (args.targetExplicit)
+            assertTarget(args.target);
         const targetDir = await normalizePath(process.cwd());
         await rejectLinkedWorktreeTarget(targetDir, reporter);
         if (args.json && !args.dryRun && !args.yes) {
@@ -595,7 +643,8 @@ async function getSourceState(repoRoot, cache) {
 async function runUpdateAll(args) {
     const reporter = new Reporter(args.json, "update");
     try {
-        assertTarget(args.target);
+        if (args.targetExplicit)
+            assertTarget(args.target);
         if (args.json && !args.dryRun && !args.yes) {
             throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
         }

@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-11
+goal: 宿主装配面的迁移与切换一次收口：① 本仓自用面从死宿主 .opencode 迁到 .dsh（声明/机器面随迁、删重复镜像与命令面、去 4 处硬编码与守卫重复常量）；
+  ② 产品侧补「选择 / 切换宿主」流程（init 的 --target 缺省解析 + 换宿主 fail-closed），避免双声明面把项目打到「分裂」不可用态；opencode 兼容能力保留
+skip_specs: true

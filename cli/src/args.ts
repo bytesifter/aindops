@@ -1,4 +1,4 @@
-// CLI 参数解析：按命令限定合法 flag，拒绝未知参数与不适用组合
+﻿// CLI 参数解析：按命令限定合法 flag，拒绝未知参数与不适用组合
 import { CLI_VERSION } from "./version.js";
 
 export type CommandName = "init" | "update" | "list" | "forget" | "help" | "version";
@@ -85,8 +85,8 @@ function takeValue(flag: string, argv: string[], index: number): { value: string
 export function parseArgs(argv: string[]): ParsedArgs {
   const args: ParsedArgs = {
     command: "help",
-    target: "opencode",
-  targetExplicit: false,
+    target: "",  // 未显式给出（由命令层按「已有宿主面沿用 / 否则报错要求显式」解析）
+    targetExplicit: false,
     repo: null,
     yes: false,
     noRegister: false,
