@@ -34,6 +34,7 @@
 | F-16 | 规范 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | P2 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
 | F-25 | 规范 | 迁移残留未收干净：未跟踪 `.opencode/`、旧路径注释、per-person exec-env 未迁移 | `git ls-files .opencode`=0 但目录仍在（`skills/` 40 文件、node_modules）；`.dsh/machines/101.env:2` / `115.env:2`、`deploy/project.yaml:5` 仍写 `.opencode/machines/active`；`.dsh/exec-env.local.env` 曾缺失（本轮手工复制） | 新读者按注释找错面；R-4「`.opencode` 不存在」判据字面不成立；Windows 本机回退 bash 不可用 | P2 | 待修 | `sweep-migration-residue`（拟立） |
 | F-26 | 环境 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | P2 | 待修 | `add-eol-policy`（拟立） |
+| F-32 | 入口 | 证据目录按白名单复制运行日志，这类文件零机器消费却无生命周期：不入库、无人清，git / 门禁 / 看管三面均不可见 | `deploy/deploy.sh:396-403`（`runs/` 复制清单含 `suites.log` / `suites.rc` / `rc.txt`）、`:423-425`（`checks/*.log`）；`.gitignore:25` 全局忽略 `*.log`；`norms/AGENTS-test.md:123` 判定面只扫 `latest/**`；实测根 `dev-notes/test-reports/` 下 5 个目录 /159 个日志 /约 900 KB 全为忽略件，`rebind-andops-machine-101-temp` 23 个入库件正常；另 `norms/AGENTS-docs.md:150` 记「根 `test-reports/master/` 已归位」，盘上仍有 33 个 runs 目录（只余日志） | 每轮取证含全 pass 轮次都永久累积且三面不可见；成功轮次的日志无复核价值却常驻磁盘；实为「证据产物」与「留痕产物」身份错配 | P2 | 待修 | `derive-evidence-log-lifecycle`（拟立） |
 
 ## 已关闭（索引）
 
@@ -49,4 +50,4 @@
 | F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | close-async-evidence | 2026-11-12 |
 
 **最后更新**：2026-11-12
-**版本**：1.1
+**版本**：1.2
