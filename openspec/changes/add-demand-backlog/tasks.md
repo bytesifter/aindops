@@ -14,12 +14,12 @@
 - [x] 2.1 文档：`git mv docs/roadmap.md docs/charter.md`；§七 未完成清单删除改指针（指向 `dev-notes/backlog.md` 与 `dev-notes/issues.md`）；头部定位段改写为「立项材料」并加双指针（运营期条目见 backlog / issues，防回流）；尾部 `版本` 递增、`最后更新` 刷新。验证：`Test-Path docs/roadmap.md` 为 False、charter 存在、§七 无条目表、git log 显示改名保留历史
 - [x] 2.2 文档：规范引用面五文件——`norms/AGENTS-project.md` §6.3 愿景落点改 `docs/charter.md`；`norms/AGENTS-docs.md` §1.2 目录树条目、§三 映射行、§1.8 常驻台账页例外扩为两处；`norms/AGENTS-glossary.md` 指针批量改 + 新增「需求台账」「立项材料」词条（指针式）；`norms/agents-defaults.yaml` `layout.docs` 与 `layout.dev_notes` 两行；`norms/retired-names.yaml` 登记 `roadmap` → `charter`。验证：`check_norms.py .` 退出 0
 - [x] 2.3 文档：外围引用面——`openspec/config.yaml` context 两行、`skills/and-upstream-audit/lint.py` 愿景层 pattern `roadmap` → `charter`、`docs/architecture/business.md`、`docs/getting-started/quick-start.md`、`docs/technical/skill-system/README.md`、`docs/user-guide/ops-skills-manual.md`、根 `README.md`、`dev-notes/issues.md` 头部指针。验证：全仓 grep（排除归档 change、`dev-notes/` 历史迭代与治理快照、retired-names 登记行）`roadmap` 零命中
-- [ ] 2.4 文档：`norms/AGENTS-priority.md` 扩展——§一 适用对象加 `D-xx`（`dev-notes/backlog.md`）；§六 档位语义扩为三种（问题 P0 = 阻断无在途该开工 / 台账需求 P0 = 下次立项优先 / 迭代需求 P0 = 本次必达）；§七 记法补台账行落点；§九 加载入口表加 `backlog.md` 头部指针行；尾部版本递增。验证：`check_norms.py .` 退出 0；全文无「任务」适用对象（Non-Goals 不越界）
+- [x] 2.4 文档：`norms/AGENTS-priority.md` 扩展——§一 适用对象加 `D-xx`（`dev-notes/backlog.md`）；§六 档位语义扩为三种（问题 P0 = 阻断无在途该开工 / 台账需求 P0 = 下次立项优先 / 迭代需求 P0 = 本次必达）；§七 记法补台账行落点；§九 加载入口表加 `backlog.md` 头部指针行；尾部版本递增。验证：`check_norms.py .` 退出 0；全文无「任务」适用对象（Non-Goals 不越界）
 
 ## 3. 集成校验
 
-- [ ] 3.1 测试：跑收口守卫套件——`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py`、`python skills/_shared/tests/test_check_demand_backlog.py`、`openspec validate add-demand-backlog --strict`（skip_specs 生效）。验证：全部退出 0
-- [ ] 3.2 文档：交叉引用自检——charter 双指针、backlog 头部指针、issues.md 指针、glossary 新词条四处的目标路径互相可达且与实际文件名一致。验证：逐路径 `Test-Path` 为 True
+- [x] 3.1 测试：跑收口守卫套件——`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py`、`python skills/_shared/tests/test_check_demand_backlog.py`、`openspec validate add-demand-backlog --strict`（skip_specs 生效）。验证：全部退出 0
+- [x] 3.2 文档：交叉引用自检——charter 双指针、backlog 头部指针、issues.md 指针、glossary 新词条四处的目标路径互相可达且与实际文件名一致。验证：逐路径 `Test-Path` 为 True
 
 ## Workflow follow-up
 
