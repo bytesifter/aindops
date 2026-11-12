@@ -520,6 +520,7 @@ ns_expect="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}
 run_test_async
 t "(9-b) apply 体 hostPath 嵌套 ns（tmp/andops/<ns>/<job>）" "1" "$(grep -qE 'path: .*tmp/andops/'"${ns_expect}"'/andops-unit-cli-' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(9-b) apply 体保持 backoffLimit: 0（失败不重试语义不变）" "1" "$(grep -q 'backoffLimit: 0' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(9-b) apply 体含 Job 持有期 ttlSecondsAfterFinished（≥ 下限 3720）" "1" "$(grep -qE 'ttlSecondsAfterFinished: (3[7-9][2-9][0-9]|[4-9][0-9]{3,})' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 
 # ---- (9-c) 提交即返：无等待段调用（wait / get job / logs 均不出现） ----
 reset_lib
