@@ -1,0 +1,56 @@
+﻿{
+  "allowed": true,
+  "reasons": [],
+  "notes": [],
+  "per_layer": {
+    "unit": "pass",
+    "systest": "skipped",
+    "e2e": "skipped"
+  },
+  "per_check": {
+    "shell-syntax": "pass"
+  },
+  "task_completeness": null,
+  "docs_triad": {
+    "requirements": "ok",
+    "design": "ok",
+    "test-plan": "ok",
+    "cross_refs": "ok"
+  },
+  "iteration_binding": {
+    "status": "ok",
+    "profile": "delivery",
+    "carried": [
+      "issue-ledger"
+    ],
+    "iterations": [
+      "2026.11.11-issue-ledger-redesign"
+    ],
+    "declared": {
+      "2026.11.11-issue-ledger-redesign": [
+        "issue-ledger"
+      ]
+    },
+    "batches": {
+      "2026.11.11-issue-ledger-redesign": "2026.11.11"
+    },
+    "orphans": [],
+    "undeclared": [],
+    "legacy": [],
+    "notes": []
+  },
+  "evidence_source": {
+    "unit/andops": "2026.11.11-issue-ledger-redesign",
+    "unit/cli": "2026.11.11-issue-ledger-redesign"
+  },
+  "plan_source": "2026.11.11-issue-ledger-redesign",
+  "iteration": "2026.11.11-issue-ledger-redesign",
+  "iteration_status": "ok",
+  "iteration_reason": null,
+  "pure_doc": {
+    "declared": null,
+    "review": "not_declared",
+    "violations": []
+  },
+  "reverify": null
+}
