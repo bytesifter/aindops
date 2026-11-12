@@ -55,10 +55,10 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 未执行(不适用) | profile `unit-only` 不含环境步；unit 经入口 Job 直接执行，未驱动 build/up |
+| unit | 已执行 | andops 358/358、cli 112 通过 + 2 跳过 + 0 失败（carrier `shared-runner`）；同指纹 `2c587759…`（master 集成树） |
+| integration（系统内） | 未执行(不适用) | profile `unit-only` 不含环境层；证据按档位记 `not_executed`（原因：profile unit-only） |
+| e2e | 未执行(不适用) | 同上 |
 
 - profile `unit-only`：仅 unit；环境层（systest / e2e）按档位不执行，证据记 `not_executed`（原因：profile unit-only）。
 
@@ -82,6 +82,15 @@
 | 目标机工作树 | `fix-residue`（脏 2）/ `close-async`（脏 1）被 git 拒绝移除（未 `--force`）；保留，交人工确认 |
 | 本地工作树 / 分支 | dsh 宿主无 OpenCode `DELETE /api/worktree` 等价入口（N/A）；本地分支仍被工作树 checkout，保留 |
 | 语义冲突 | roadmap F-21/F-22 编号冲突已按用户授权解（分支两条重编号 F-30/F-31，版本 1.6） |
+
+## T2 追加（集成验证与发现即登记）
+
+- 执行时间 2026-11-12 08:39–08:44；目标机 101（`ubuntu26-101`）。目标机 master worktree 供给：`fetch` + `merge --ff-only origin/master` 至 `7c99965`（推送后代码）；就绪门 `check --json` = `{"overall":"pass"}`。
+- 证据回传：target `dev-notes/governance/20261112-083942/evidence/{unit,runs}` 已回传入库至 `evidence/`（`unit/<unit>/` 双文件 + `runs/<时间戳>-<指纹前 7 位>/` 原始件）；`code_fingerprint` = `2c587759…`（master 集成树）。
+- 宽松档位留痕：profile `unit-only`，systest / e2e **按档位不执行**（证据记 `not_executed`，原因：profile unit-only）；close-async 的 systest 红（F-19）以「同批 fix-declaration-residue 的分支 systest pass 证据」+ 用户宽松授权为依据，见 T1 门禁小节。
+- 发现即登记：F-30（准入豁免无独立通道）/ F-31（`--ref` 评估绑定工作区）随 close-async 合入；F-01 / F-03 / F-20 关闭于 close-async-evidence，F-05 关闭于 enforce-admit-merge-form，F-19 关闭于 fix-declaration-residue；roadmap 版本 1.6。
+- 目标机残留（记账）：master worktree 内 `dev-notes/governance/20261110-* / 20261111-* / 20261112-083942` 为历次执行产生的未入库目录（证据已回传），且 36 个 Completed pod / 46 Job 仍未回收（F-29 / F-21），交后续 `prune` 与 `and-env-tidy`。
+- 未执行补充项：master 环境层（systest / e2e）未跑；若需 master 侧直接确认 F-19 修复，下一轮可按 `delivery` 档补跑。
 
 ## 图例
 
