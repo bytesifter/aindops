@@ -126,4 +126,4 @@
 
 **最后更新**：2026-10-31
 **版本**：1.12
-**相关文件**：../roadmap.md（愿景）、../../AGENTS.md（规范路由）、../../norms/AGENTS-deploy.md（部署域规范）、../../skills/and-feature-qualify/SKILL.md 等
+**相关文件**：../charter.md（立项材料）、../../AGENTS.md（规范路由）、../../norms/AGENTS-deploy.md（部署域规范）、../../skills/and-feature-qualify/SKILL.md 等

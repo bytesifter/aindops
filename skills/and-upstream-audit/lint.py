@@ -13,7 +13,7 @@
     python lint.py <change-dir> [--layers <layers.json>] [--format json|text]
 
 <change-dir> 须含 proposal.md。--layers 为 JSON 数组：
-    [{"id": "vision", "label": "愿景层", "patterns": ["roadmap"]}, ...]
+    [{"id": "vision", "label": "愿景层", "patterns": ["charter"]}, ...]
 patterns 为对锚点路径的大小写不敏感子串匹配。输出 JSON 字段名英文，问题描述值中文。
 """
 

@@ -114,7 +114,7 @@
 
 ```
 层 1  对外层        articles/                   宣传文章
-层 2  顶层规划层    docs/                       roadmap / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
+层 2  顶层规划层    docs/                       charter / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
 层 3  迭代层        dev-notes/                  feature/<YYYY.MM.DD>-<迭代>/（README + 三件套 + test-reports）/ analysis / governance / host / test-reports（回落收容）
 层 4  落地层        openspec/                   proposal / design / tasks（本仓不设 specs，见 ./AGENTS.md §六.9）
 ```
@@ -135,7 +135,7 @@
     存量边界：月粒度批次目录（前缀缺日段）零采纳——解析不再命中，无迁移规则；存量目录不动，新迭代一律按日粒度建。
     **历史迭代目录**（考古收敛产物，2026-11-08）：与活迭代同构但三件套不造——`README.md` 为**身份锚**（声明「考古还原，非当期产物」+ 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记），历史文档落 `legacy/<树名>/<change名>/`（保留当时形态），证据落 `test-reports/`；空迭代（无 dev-notes 产物的历史 merge）不回填。
   - **顶层动作分类学**：`dev-notes/` 顶层只允许**动作类**目录——`feature/`（迭代）、`analysis/`（分析）、`governance/`（治理）、`host/`（主机治理）、`test-reports/`（回落收容）——与静态说明页 `README.md`；**每类动作一个目录，每次动作一个子目录**，动作实例 [禁止] 平铺顶层。各类唯一生产者总账见 `dev-notes/README.md`（静态说明页，不维护实时索引）。
-  - **常驻台账页（唯一例外）**：`dev-notes/issues.md` 是**单文件常驻问题台账**——非动作目录、非动作实例；单文件承载开放表 + 已关闭索引；可在 master 侧由 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` 直接更新；不参与准出 / 准入门禁。其列语义、状态 / 领域 / 优先级闭集与生命周期写在文件自身（单一权威）；本处只给位置与类型规则，[禁止] 复述台账 schema。
+  - **常驻台账页（动作分类学例外，白名单两处）**：`dev-notes/` 下允许两个单文件常驻台账页——`dev-notes/issues.md`（问题台账）与 `dev-notes/backlog.md`（需求台账）；均为非动作目录、非动作实例；可在 master 侧由 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` 直接更新，`backlog.md` 另 [禁止] 在 feature worktree 修改（单写者细则见文件自身）；不参与准出 / 准入门禁。各自列语义、状态 / 优先级闭集与生命周期写在文件自身（单一权威）；本处只给位置与类型规则，[禁止] 复述台账 schema。
   - **迭代身份权威（声明制）**：迭代 `README.md` 页脚 [必须] 含 `**批次**：<YYYY.MM.DD>` + `**change 清单**：<逗号分隔的 change 名>`；声明纯文档豁免的迭代另加一行 `**形态**：纯文档`（判据见「纯文档迭代豁免」）；[推荐] 另声明 `**内容面**：code | article | norm | design | mixed`（收口时据其强制调用对应审计 skill——内容面管**审计编排**，`**形态**` 管**豁免**，两者正交）。迭代身份由**声明**确定，与 worktree / 分支**无绑定**：`**分支**：<全 ref>` 已删除，不再作为身份锚或判定依据（存量迭代的旧 `**分支**` 行读入忽略、不回改）。迭代与 worktree / 分支是**多对多**：一个迭代可分多个 worktree 做，一个 worktree 可先后承载多个迭代。清单缺失（旧格式）按降级处理并记「清单缺失（旧格式）」，不静默通过。
   - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。三件套模板 [必须] 在 fence 外声明受众三面落点（`./norms/AGENTS-writing.md` §11.1），声明不进骨架、不参与判据
   - **模板双根**（[禁止] 第三处模板实体）：skill 产物模板唯一根 = `./skills/_shared/templates/`（AI 照抄 + 门禁机械读取，随 skill 契约演进）；分发模板唯一根 = `./cli/templates/`（渲染进用户项目，随 CLI 发版）。规范内嵌骨架定位为「骨架即规则正文」，不属模板实体、不迁出
@@ -210,7 +210,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 新增功能/用户可见特性 | "新增""功能""特性""feature" | `README.md` + `docs/user-guide/` 对应文件 |
 | 新增/修改配置项 | "配置""参数""选项""config" | `docs/getting-started/` 或 `docs/user-guide/` 配置章节 |
 | 架构/模块结构调整 | "架构""模块""重构结构""拆分" | `docs/architecture/` 对应文件 |
-| 愿景/路线图变更 | "roadmap""愿景""路线图""北极星" | `docs/roadmap.md` |
+| 立项材料变更 | "charter""立项""愿景""路线图""北极星" | `docs/charter.md` |
 | 安装/部署/构建变更 | Dockerfile/docker-compose/构建脚本 | `docs/getting-started/installation.md` |
 | 破坏性变更 | "breaking""不兼容""移除""废弃" | `CHANGELOG.md` + 所有受影响文档 |
 | 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/feature/<YYYY.MM.DD>-<迭代>/requirements.md`（下游承接项） |
