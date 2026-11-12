@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-12
+goal: 为工作项（迭代需求 R-x 与问题 F-xx）建立 AI-native
+  优先级打分判据：五维标签制加权记分（含保底与分带）、行内自解释记法、按分数降序取数的排序协议；落点 = norms 判据正文 +
+  agents-defaults 数值 + 根 AGENTS.md 触发行 + 台账就近指针（本轮不涉及 skill 与 checker）
+skip_specs: true
