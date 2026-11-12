@@ -1186,8 +1186,9 @@ verb_test() {
                     handle="andops-${layer}-${spec_app}-${fp8}"
                     control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环，其余层返回缺省
                     local spec_envs
-                    spec_envs="$(compose_machine_env)"
-                    [ "${layer}" = "systest" ] && spec_envs="${spec_envs}$(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
+                    spec_envs="$(compose_machine_env)
+$(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
+                    [ "${layer}" = "systest" ] || spec_envs="$(compose_machine_env)"
                     job_submit "${handle}" "${layer}" "${spec_envs}" \
                         "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
                     mkdir -p "${JOB_OUT}"   # 桩模式 / 提交早期：宿主侧先建一次性域（真实集群由 hostPath DirectoryOrCreate 兜底）
@@ -1211,7 +1212,8 @@ verb_test() {
                 control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环
                 local spec_envs submit_ts terminal_ts
                 spec_envs="$(compose_machine_env)"
-                [ "${layer}" = "systest" ] && spec_envs="${spec_envs}$(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
+                [ "${layer}" = "systest" ] && spec_envs="$(compose_machine_env)
+$(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 submit_ts="$(date +%s)"
                 if [ "${spec_carrier}" = "local" ]; then
                     local_run "${layer}" "${spec_app}"

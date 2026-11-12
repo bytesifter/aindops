@@ -912,6 +912,7 @@ t "(13-d) static 句柄 burst 尽 → rc=3" "3" "${rc}"
 reset_lib; RC_APPLY_BODY="${WORK}/apply13s.body"; export RC_APPLY_BODY
 run_test_async_systest
 t "(13-e) systest 装配体注入 ANDOPS_SUITE_WORKERS（worker 池，design D2）" "1" "$(grep -q 'ANDOPS_SUITE_WORKERS' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(13-e) suite env 行独立成行（YAML 序列项不与前一行粘连）" "1" "$(grep -qE '^- \{name: ANDOPS_SUITE_WORKERS, value: "[0-9]+"\}$' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(13-e) systest 装配体不含 pytest 调用（替身边界修正，design D3）" "1" "$(grep -q 'python3 -m pytest' "${RC_APPLY_BODY}" && echo 0 || echo 1)"
 t "(13-e) systest 装配体含 worker 池脚本（轮转分片 + manifest）" "1" "$(grep -q 'suites-manifest' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-andops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
