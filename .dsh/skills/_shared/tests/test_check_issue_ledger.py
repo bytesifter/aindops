@@ -11,10 +11,11 @@ VALID = """# 问题台账
 
 ## 开放问题
 
-| 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 优先级 | 状态 | 去向 |
-|---|---|---|---|---|---|---|---|
-| F-01 | 入口 | 问题 | 证据 | 影响 | P1 | 待修 | `fix-x` |
-| F-03 | skill | 暂缓项 | 证据 | 影响 | P2 | 暂缓 | 复议触发点：下次改 carrier |
+| 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
+|---|---|---|---|---|---|---|---|---|
+| F-01 | 入口 | 问题 | 证据 | 影响 | 55 [4,2,1,3,4] | P1 | 待修 | `fix-x` |
+| F-04 | 环境 | 在途阻断合法 | 证据 | 影响 | 69 [4,4,1,5,3] | P0 | 已派发(change-x) | `change-x` |
+| F-03 | skill | 暂缓项 | 证据 | 影响 | 26 [2,1,0,1,3] | P2 | 暂缓 | 复议触发点：下次改 carrier |
 
 ## 已关闭（索引）
 
@@ -71,6 +72,28 @@ def test_bad_closed_date_rejected(tmp_path):
     r = run(tmp_path, text)
     assert r.returncode == 1
     assert "关闭日非法" in r.stdout
+
+
+def test_score_format_rejected(tmp_path):
+    text = VALID.replace("55 [4,2,1,3,4]", "55[4,2,1,3,4]")
+    r = run(tmp_path, text)
+    assert r.returncode == 1
+    assert "评分列非法" in r.stdout
+
+
+def test_p0_deferred_rejected(tmp_path):
+    text = VALID.replace(
+        "| F-01 | 入口 | 问题 | 证据 | 影响 | 55 [4,2,1,3,4] | P1 | 待修 | `fix-x` |",
+        "| F-01 | 入口 | 问题 | 证据 | 影响 | 55 [4,2,1,3,4] | P0 | 暂缓 | 复议触发点：下次 |",
+    )
+    r = run(tmp_path, text)
+    assert r.returncode == 1
+    assert "P0 与暂缓互斥" in r.stdout
+
+
+def test_p0_dispatched_allowed(tmp_path):
+    # F-04 即 P0 + 已派发 合法正例（F-34 裁决，判据 §六）：VALID 全绿即合法
+    assert run(tmp_path, VALID).returncode == 0
 
 
 def test_repo_ledger_passes():

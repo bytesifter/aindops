@@ -16,7 +16,7 @@
 
 ## 3. 双分发面同步
 
-- [ ] 3.1 `.dsh/skills/_shared/tests/check_issue_ledger.py` 与 `test_check_issue_ledger.py` 自源面复制同步，提交圈定文件清单（不含 `.andops-manifest.json`）。验证：两副本 `git diff --no-index` 为空，`git status` 无清单外文件混入
+- [x] 3.1 `.dsh/skills/_shared/tests/check_issue_ledger.py` 与 `test_check_issue_ledger.py` 自源面复制同步，提交圈定文件清单（不含 `.andops-manifest.json`）。验证：两副本 `git diff --no-index` 为空，`git status` 无清单外文件混入
 
 ## 4. 四 skill 指针接线（消费方义务）
 
