@@ -1,0 +1,4 @@
+D:/code/andops/.agents/worktrees/add-dsh-target|feature/add-dsh-target|f9732158
+D:/code/andops/.agents/worktrees/dsh-7ece9a84-46de|feature/record-known-issues|4599024b
+D:/code/andops/.agents/worktrees/fix-declaration-residue|feature/fix-residue-and-merge-form|4d567e6c
+D:/code/andops/.agents/worktrees/issue-ledger-redesign|feature/issue-ledger-redesign|b5cacf43

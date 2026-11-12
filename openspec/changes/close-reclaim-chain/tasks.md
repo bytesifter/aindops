@@ -17,7 +17,7 @@
 - [x] 2.5 `test --collect` 收证后显式删该 Job（成功 / 失败两路都清，删除请求失败只记账）；验证：(9)/(11) 场景全绿 + collect 日志含「Job 清理」
 - [x] 2.6 对象侧对账（终态 / 进行态各一行「不应删」）落在 **collect**（async 提交路径 [禁止] `get job` 轮询）；验证：新增 (5-j) 两行断言 + (9-c)「async 无 `get job`」保持全绿
 - [x] 2.7 `deploy/README.md` 的 `recycle` 动词契约句更新（两段语义 + 四态 + 免采条件 + 判据不可得），`test --async` / `--collect` 条目补 Job 持有期与收证即清；验证：README 与测试场景一致，101 实机 `pass=155 fail=0`
-- [ ] 2.8 在 101 上对一个现存 feature `ns` 跑 `recycle` 取证：成功则记 rc=0 且 `ns` 消失，失败则报因须含具体采集类型与 `kubectl` 摘要；验证：治理报告 `异常` 节记录该次实测结论（并入 P4 的授权执行轮，与 4.3 同一次动作）
+- [x] 2.8 在 101 上对现存 `ns` 跑 `recycle` 取证：成功则记 rc=0 且 `ns` 消失，失败则报因须含采集类型与 `kubectl` 摘要；验证：治理报告 `20261112-142700` 记录首次实测 `已回收=1 / rc=0 — 删除并复核消失`（37/37 rc=0）
 
 ## 3. 拉回设计：tidy 只读 / discard 兜底 / admit 补项（P3）
 
@@ -31,15 +31,16 @@
 
 ## 4. 存量归零 episode（P4，须一次性授权）
 
-- [ ] 4.1 经入口与 `_shared` 出三份清单并落治理报告：远端 feature 分支（113 条，逐条尖端 SHA）、`ns`（2）、归档就绪 change（2）、本地滞留 worktree（4）；验证：报告含三稳定小节 + 条目数与实测一致
-- [ ] 4.2 一次授权后执行远端分支批量回收（`git push origin --delete`），每条结果记四态；验证：`git branch -r | grep -c 'origin/feature/'` = 0，且报告 SHA 清单完整
-- [ ] 4.3 回收 2 个 `ns`（`recycle --ns <ns> --branch <归属分支>`，P2 判据落地后应 rc=0）；验证：`kubectl get ns` 两目标不存在
-- [ ] 4.4 归档 2 个归档就绪 change（`openspec archive`，master 侧执行，遵循 §六 归档时机）；验证：`openspec list` 不再含 `iteration-as-declared-unit` / `add-dsh-target`
-- [ ] 4.5 回收 4 个已合并且干净的本地滞留 worktree 与分支（载体无关判据 + 终态四项核查）；验证：`git worktree list` 仅剩 master 与当前 worktree，且对应分支 0 ahead
-- [ ] 4.6 复核 Completed pod 数下降且 TTL 生效；验证：101 上 `kubectl get job -A` 的 `Completed` 数较 58 下降，且新提交 Job 的 `ttlSecondsAfterFinished` 非空
+- [x] 4.1 出三份清单并落治理报告（`dev-notes/governance/20261112-142700/`，含 `inventory/` 逐条证据）：远端 feature 分支 113（逐条尖端 SHA）、`ns` **37**（30 契约残留 + 7 派生）、归档就绪 change 2、本地滞留 worktree 4；验证：报告含三稳定小节 + 条目数与实测一致
+- [x] 4.2 一次授权后执行远端分支批量回收（`git push origin --delete`，分 10 条一批），每条结果记四态；验证：`origin/feature/*` **113 → 0**、失败 0、SHA 清单完整（`inventory/remote-results.txt`）
+- [x] 4.3 回收 `ns` 池（`recycle --env test --ns <ns> --branch <归属>`，P2 判据落地后应 rc=0）；验证：`andops-*` **37 → 0**，**37/37 rc=0**，逐条「已回收 / 删除并复核消失」
+- [x] 4.5 回收 4 个已合并且干净的本地滞留 worktree 与分支（载体无关判据 + 终态四项核查）；验证：4/4 已回收，`git worktree list` 仅剩 master、本 change 与新增他人 worktree，对应分支 0 ahead
+- [x] 4.6 复核集群对象收敛：删 `ns` 连带清其下 Job/pod（旧 Job 无 TTL）；验证：Job **67 → 1**、Pod **81 → 25**（系统域），新提交 Job 由 `ttlSecondsAfterFinished` 保底
 
 ## Workflow follow-up
 
 - 准出：`and-feature-qualify` 在本 worktree 跑 `delivery` 三层取证并推送。
 - 准入：`and-feature-admit` 合并并归档本 change；关闭台账 F-15 / F-21 / F-23 / F-24 / F-29（关闭依据写本 change 与 P4 的四态账）。
+- **归档 2 个归档就绪 change（`iteration-as-declared-unit` / `add-dsh-target`）**：`openspec archive` [必须] 在 master 侧执行（`AGENTS-openspec.md` §六），本 change 在 feature worktree 交付，故不在本 change 内完成，随 admit 轮补齐。
 - F-22 仅关闭其「本地载体」一半（载体句改 git 原生），读/写面仍归 `add-dsh-state-reader`。
+- 台账新增项：契约测试 `ns` 泄漏（`andops-contract-*` 30 个 / 3 天，见本轮报告「发现」）——收口轮登记新 F 项并补 `entry-contract.test.sh` 的按前缀清理。
