@@ -560,12 +560,14 @@ for t in skills/*/tests/*.test.sh; do
   printf "%s %s\n" "$i" "$t" >> /out/suites-manifest
 done
 run_one() { # $1=序号 $2=套件路径 —— 单套件执行：限时 → 独立日志/独立 rc 行（按序号落盘，零竞争）
+  # stdin 切断（< /dev/null）：套件内的 stub kubectl -f - 等命令会读 stdin——不切断会吞掉 worker
+  # 正在读的 manifest 行，致 worker 提前 EOF 退出（回归实证：首轮真集群 8/28 套件即此因）。
   local idx="$1" t="$2" r s
   s=$(date +%s)
   if command -v timeout >/dev/null 2>&1; then
-    timeout "$STIMEOUT" bash "$t" > "/out/suites.d/${idx}.log" 2>&1
+    timeout "$STIMEOUT" bash "$t" < /dev/null > "/out/suites.d/${idx}.log" 2>&1
   else
-    bash "$t" > "/out/suites.d/${idx}.log" 2>&1
+    bash "$t" < /dev/null > "/out/suites.d/${idx}.log" 2>&1
   fi
   r=$?
   s=$(( $(date +%s) - s ))
