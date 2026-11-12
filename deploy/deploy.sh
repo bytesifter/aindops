@@ -622,6 +622,17 @@ PULSE_INTERVAL="${ANDOPS_PULSE_INTERVAL:-$(def_deploy_key pulse_interval)}"
 BURST_WAIT_DEFAULT="$(def_deploy_key burst_wait)"
 [ -n "${BURST_WAIT_DEFAULT}" ] || BURST_WAIT_DEFAULT=300
 
+# Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关——
+# 兜底不依赖 skill 崩溃与否。下限 = activeDeadlineSeconds(3600) + 收证窗口 120s（失败现场必须先收证，
+# 见 AGENTS-test.md §3.2 与 collect 义务）；取值走 norms/agents-defaults.yaml 的 deploy.job_ttl（§六.5），
+# ANDOPS_JOB_TTL 为测试缝。
+JOB_TTL="${ANDOPS_JOB_TTL:-$(def_deploy_key job_ttl)}"
+[ -n "${JOB_TTL}" ] || JOB_TTL=7200
+case "${JOB_TTL}" in
+    *[!0-9]*) die "deploy：job_ttl 非数字（${JOB_TTL}）" ;;
+esac
+[ "${JOB_TTL}" -ge 3720 ] || die "deploy：job_ttl=${JOB_TTL} 小于下限 3720（activeDeadlineSeconds + 收证窗口），会先于收证销毁失败现场"
+
 job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 [$6=一次性域路径覆盖] —— 装配 + apply 投递即返（无等待段），stdout 输出句柄（=Job 名），经全局 JOB_OUT 暴露一次性域路径
     # 底座拆分（design D8）：提交段独立可调用，异步动词族（test --async / wait / collect）与同步形态共用同一底座。
     # 一次性域缺省嵌套 ns `tmp/andops/<ns>/<job>`（D6：消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
@@ -644,6 +655,7 @@ metadata:
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: ${JOB_TTL}
   template:
     spec:
       restartPolicy: Never
@@ -742,11 +754,25 @@ job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对
     done
 }
 
+_sweep_jobs_account() { # $1=ns → 对象侧对账（只记账，不删对象：主删除归 TTL 与 collect，§八 集群一次性负载）
+    local ns="$1" rows row jname
+    rows="$(kubectl get job -n "${ns}" -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.conditions[?(@.type=="Complete")].status}{" "}{.status.conditions[?(@.type=="Failed")].status}{"\n"}{end}' 2>/dev/null)" || return 0
+    while IFS= read -r row; do
+        [ -n "${row//[[:space:]]/}" ] || continue
+        jname="${row%% *}"
+        case "${row}" in
+            *False*) log "Job 对账：${jname} 不应删（附因：进行态，等 TTL 或收证）" ;;
+            *)       log "Job 对账：${jname} 不应删（附因：终态待 collect/TTL 主裁；本函数只记账）" ;;
+        esac
+    done <<< "${rows}"
+}
+
 sweep_orphans() { # $1=ns $2=latest 基座（${EV_ROOT}/${EV_LATEST}）→ 一次性清扫「终态且无认领行」孤儿域（design D6，幂等：单次判定不等待）
     # 判定面 = <layer>/<unit>/.handle 认领锚集合（逐行句柄集合锚）：域目录名不在集合且
     # job_poll 判终态（0=Complete / 1=Failed）即清；进行态与 GET 失败（rc=3）保守保留——
     # 清扫是垃圾回收辅助，不构成失败出口（线索缺失不改变行为，§3.3 同源纪律）。
     local ns="$1" ev="$2" dom rc_sweep claim_set
+    _sweep_jobs_account "${ns}"   # 对象侧只对账不删除：主删除归 TTL 与 collect（§八 集群一次性负载）
     local dom_root="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
     [ -d "${dom_root}" ] || return 0
     claim_set="$(cat "${ev}"/*/*/.handle 2>/dev/null || :)"
@@ -922,6 +948,13 @@ verb_test() {
             log "认领行移除：${handle_file}（本句柄已收证，孤儿清扫判定面更新，D6）"
         fi
         rm -rf "${dom_rc}"
+        # 收证即清对象（§八 集群一次性负载）：删除 Job 连带其 pod。主删除归此处，TTL 只是兜底；
+        # 删除请求失败只记账（不改变已收证结论，判定只读 summary.json）。
+        if kubectl delete job "${job}" -n "${ns_col}" --ignore-not-found >/dev/null 2>&1; then
+            log "Job 清理：${job}（收证后即清；TTL=${JOB_TTL}s 兜底）"
+        else
+            log "Job 清理：${job} 删除请求失败（记账；TTL=${JOB_TTL}s 兜底）"
+        fi
         log "test --collect：完成（${col_layer}/${col_unit}，一次性域用后即清 §五）"
         return 0
     fi
@@ -1145,8 +1178,15 @@ verb_wait() {
 
 # 快照类型闭集（§3.2 [禁止] 以对象类型裁剪而漏掉一次性负载）：deploy/sts/ds/rs/job
 # 模板路径同构合一条采集；cronjob（jobTemplate 两层嵌套）与 pod（直接 spec）各一条。
-_recycle_collect() { # $1=类型组  $2=jsonpath -> 每行「ns/name image...」（镜像引用不含空格，行内按空格切分安全）
-    kubectl get "$1" -A -o jsonpath="$2" 2>/dev/null
+_recycle_collect_into() { # $1=类型组 $2=jsonpath $3=输出文件 → rc；失败时把 kubectl 的 stderr 摘要写入全局 COLLECT_ERR
+    local errf; errf="$(mktemp)"
+    COLLECT_ERR=""
+    if kubectl get "$1" -A -o jsonpath="$2" >"$3" 2>"${errf}"; then
+        rm -f "${errf}"; return 0
+    fi
+    COLLECT_ERR="$(tr '\n' ' ' <"${errf}" | sed 's/[[:space:]]*$//' | cut -c1-160)"
+    rm -f "${errf}"
+    return 1
 }
 
 _recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry 已解析；rc8=死引用（registry 无此 manifest，404）；rc9=非本 registry（调用方按原串保守比较）；rc1=解析失败
@@ -1195,20 +1235,27 @@ verb_recycle() {
         [ "${rc_read}" -eq 0 ] || hard_stop="运行态读取失败：ns ${ns} 的 Pod 镜像引用读不到（无法建立目标事实，全停）"
     fi
 
-    # ---- §3.2 之 2：引用快照（全 ns 七类负载声明；排除目标 ns 在判据循环内做；失败全停） ----
-    local snap_raw=""
-    if [ -z "${hard_stop}" ]; then
-        local s1="" s2="" s3=""
-        s1="$(_recycle_collect deploy,sts,ds,rs,job '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.template.spec.containers[*].image}{" "}{.spec.template.spec.initContainers[*].image}{"\n"}{end}')" \
-            && s2="$(_recycle_collect cronjob '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.jobTemplate.spec.template.spec.containers[*].image}{" "}{.spec.jobTemplate.spec.template.spec.initContainers[*].image}{"\n"}{end}')" \
-            && s3="$(_recycle_collect pod '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.containers[*].image}{" "}{.spec.initContainers[*].image}{"\n"}{end}')" \
-            || hard_stop="引用快照采集失败（七类负载声明未取全，全停：一个对象都不删）"
-        snap_raw="${s1}"$'\n'"${s2}"$'\n'"${s3}"
+    # ---- §3.2 之 2：引用快照（七类负载声明分三命令采集，逐类记因；排除目标 ns 在判据循环内做） ----
+    # 候选为空集 ⇒ 判据无判定对象 ⇒ 免采快照（判据精化，非降级）；采集 / 解析失败 ⇒ 只锁镜像 tag
+    # （记「不应删（判据不可得）」），[禁止] 据此阻断 ns 回收与域 GC——ns 不是该判据的输入。
+    local snap_raw="" snap_ok=1 fail_type="" cand_unknown=0 collect_err=""
+    if [ -z "${hard_stop}" ] && [ -n "${ns_images}" ]; then
+        local snap_dir; snap_dir="$(mktemp -d)"
+        if ! _recycle_collect_into deploy,sts,ds,rs,job '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.template.spec.containers[*].image}{" "}{.spec.template.spec.initContainers[*].image}{"\n"}{end}' "${snap_dir}/s1"; then
+            fail_type="deploy,sts,ds,rs,job"; snap_ok=0; collect_err="引用快照采集失败（${fail_type}）${COLLECT_ERR:+；kubectl: ${COLLECT_ERR}}"
+        elif ! _recycle_collect_into cronjob '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.jobTemplate.spec.template.spec.containers[*].image}{" "}{.spec.jobTemplate.spec.template.spec.initContainers[*].image}{"\n"}{end}' "${snap_dir}/s2"; then
+            fail_type="cronjob"; snap_ok=0; collect_err="引用快照采集失败（${fail_type}）${COLLECT_ERR:+；kubectl: ${COLLECT_ERR}}"
+        elif ! _recycle_collect_into pod '{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.spec.containers[*].image}{" "}{.spec.initContainers[*].image}{"\n"}{end}' "${snap_dir}/s3"; then
+            fail_type="pod"; snap_ok=0; collect_err="引用快照采集失败（${fail_type}）${COLLECT_ERR:+；kubectl: ${COLLECT_ERR}}"
+        else
+            snap_raw="$(cat "${snap_dir}/s1" "${snap_dir}/s2" "${snap_dir}/s3" 2>/dev/null)"
+        fi
+        rm -rf "${snap_dir}"
     fi
 
     # ---- 快照引用 digest 化（digest=引用方 映射；判据的唯一依据；本仓快照引用均为本 registry 镜像） ----
     local snap_digests="" snap_refs="" line ref who digest rc_d
-    if [ -z "${hard_stop}" ]; then
+    if [ -z "${hard_stop}" ] && [ -n "${snap_raw}" ]; then
         while IFS= read -r line; do
             [ -n "${line//[[:space:]]/}" ] || continue
             case "${line}" in "${ns}/"*) continue ;; esac   # §3.2 之 2：排除被回收 ns 自身（目标自撑永不回收）
@@ -1221,14 +1268,17 @@ verb_recycle() {
                 [ "${rc_d}" -eq 9 ] && continue              # 非本 registry 引用：不进 digest 判据（候选原串比对兜底）
                 [ "${rc_d}" -eq 8 ] && continue              # 死引用（registry 无此 manifest）：不可能再拉起、不贡献保留集，不阻断判据建立
                 if [ "${rc_d}" -ne 0 ] || [ -z "${digest}" ]; then
-                    hard_stop="快照引用 digest 解析失败：${ref}（判据无法建立，全停）"
-                    break 2
+                    cand_unknown=1
+                    collect_err="快照引用 digest 解析失败：${ref}（判据不可得）"
+                    break
                 fi
                 snap_digests+="|${digest}=${who}|"
             done
         done <<SNAP_EOF
 ${snap_raw}
 SNAP_EOF
+    elif [ -z "${hard_stop}" ] && [ -n "${ns_images}" ] && [ "${snap_ok}" = "0" ]; then
+        cand_unknown=1
     fi
 
     # ---- §3.2 之 3 + 4：候选逐项 digest 判据 -> 删除 -> 四态 ----
@@ -1238,13 +1288,16 @@ SNAP_EOF
             [ -n "${img}" ] || continue
             case "${seen}" in *"|${img}|"*) continue ;; esac
             seen+="${img}|"
+            if [ "${cand_unknown}" = "1" ]; then
+                items+="retained|${img}|判据不可得（${collect_err}；保守不删，引用串入账保留回收索引）"$'\n'; n_ref=$((n_ref+1)); continue
+            fi
             digest="$(_recycle_image_digest "${img}")"; rc_d=$?
             if [ "${rc_d}" -eq 9 ]; then digest="${img}"; fi   # 非本 registry：按原串保守比对
             if [ "${rc_d}" -eq 8 ]; then
                 items+="absent|${img}|已不存在（registry 无此 manifest，幂等重入命中）"$'\n'; n_absent=$((n_absent+1)); continue
             fi
             if [ "${rc_d}" -eq 1 ]; then
-                items+="failed|${img}|digest 解析失败（无法判引用共享，保守不删）"$'\n'; n_fail=$((n_fail+1)); continue
+                items+="retained|${img}|判据不可得（候选 digest 解析失败，保守不删；引用串入账保留回收索引）"$'\n'; n_ref=$((n_ref+1)); continue
             fi
             refs=""
             case "${snap_digests}" in
@@ -1256,7 +1309,7 @@ SNAP_EOF
                 case "${snap_refs}" in *"|${img}|"*) refs="(非本 registry 快照原串命中)" ;; esac
             fi
             if [ -n "${refs}" ]; then
-                items+="referenced|${img}|仍被引用（引用方：${refs}）"$'\n'; n_ref=$((n_ref+1)); continue
+                items+="retained|${img}|仍被引用（引用方：${refs}）"$'\n'; n_ref=$((n_ref+1)); continue
             fi
             # 判据放行 -> 删除（digest 为单位；删除作用对象是 manifest，连带所有指向该 digest 的 tag）
             repo=""; tag=""
@@ -1307,7 +1360,7 @@ for line in sys.stdin.read().splitlines():
         continue
     state, target, reason = (line.split("|", 2) + [""])[:3]
     items.append({"state": state, "target": target, "reason": reason})
-summary = {"reclaimed": 0, "absent": 0, "referenced": 0, "failed": 0}
+summary = {"reclaimed": 0, "absent": 0, "retained": 0, "failed": 0}
 for it in items:
     summary[it["state"]] += 1
 out = {"ns": os.environ["RECYCLE_NS"], "rc": int(os.environ["RECYCLE_RC"]),
@@ -1318,13 +1371,13 @@ if stop:
 print(json.dumps(out, ensure_ascii=False))
 '
     else
-        printf 'recycle %s：已回收=%d 已不存在=%d 仍被引用=%d 删除失败=%d\n' \
+        printf 'recycle %s：已回收=%d 已不存在=%d 不应删=%d 删除失败=%d\n' \
             "${ns}" "${n_ok}" "${n_absent}" "${n_ref}" "${n_fail}"
         if [ -n "${hard_stop}" ]; then
-            printf '快照全停：%s\n' "${hard_stop}"
+            printf '全停：%s\n' "${hard_stop}"
         fi
         [ -n "${items}" ] && printf '%s' "${items}" \
-            | sed 's/^reclaimed|/已回收  /; s/^absent|/已不存在  /; s/^referenced|/仍被引用  /; s/^failed|/删除失败  /; s/|/  /g'
+            | sed 's/^reclaimed|/已回收  /; s/^absent|/已不存在  /; s/^retained|/不应删  /; s/^failed|/删除失败  /; s/|/  /g'
     fi
     return "${rc_agg}"
 }
