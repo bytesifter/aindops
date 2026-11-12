@@ -4,7 +4,7 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 废弃**未合并**的迭代对象与**已合并对象的派生残留**（ns / 镜像 tag，仅经入口）；已合并对象的 **git 载体**删除归 `and-env-tidy`（审计兜底）/ `and-feature-admit`（合并后删），扫描与环境看管归 `and-env-tidy`。[禁止] 在本文件定义已合并 git 载体删除、扫描盘点或主干退出规则。规范判据 [禁止] 复述规范规则正文（对象归属 / 分支派生 / 回收入口只可指针引用 `./norms/AGENTS-deploy.md` §三/§四/§五/§八）。
+**边界**：本 skill 废弃**未合并**的迭代对象（甲档）、**已合并载体残留**（乙档，批量授权）与**已合并对象的派生残留**（丙档，ns / 镜像 tag，仅经入口）；主回收（生命终点）归 `and-feature-admit`，扫描盘点归 `and-env-tidy`（只读）。[禁止] 在本文件定义主干退出规则。规范判据 [禁止] 复述规范规则正文（对象归属 / 分支派生 / 回收入口只可指针引用 `./norms/AGENTS-deploy.md` §三/§四/§五/§八）。
 
 ## 一、定位与加载
 
@@ -16,7 +16,7 @@
 
 ## 二、候选来源与报告定位（硬顺序）
 
-[必须] 候选**主来源**为分支台账（`../_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`and-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）；两者皆无 → 停、提示「先出分支台账或执行 and-env-tidy」。
+[必须] 候选**主来源**为分支台账（`../_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`and-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）。执行入口门禁（三源任一即可）：**`and-env-tidy` 治理报告** / **`and-feature-admit` 收口报告的「未收敛项」** / **分支台账**；三者皆无 → 停、提示「先出分支台账或执行 and-env-tidy / and-feature-admit」。
 
 [必须] 报告定位：在项目根 `dev-notes/governance/` 取**目录名时间戳最新**的 `<YYYYmmdd-HHMMSS>/` 子目录，其 `report.md` 头部标识为 `and-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）。该目录混有 `and-feature-admit` / `and-feature-discard` 报告，[禁止] 误用。[禁止] 依赖文件 mtime 判「最新」——以目录名排序为准。若当前上下文已有 `and-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
 
@@ -26,7 +26,11 @@
 
 ## 三、候选清单与归纳
 
-[必须] 从报告稳定小节 `## 候选对象（未合并）` 取**未合并 master** 的对象作为候选（已合并对象的 **git 载体** [禁止] 入候选，见 §五）；从 `## 派生残留（无主）` 取**已合并派生残留**候选（§二 第二候选来源）。两小节均为候选的**稳定接口**，[禁止] 按其它散文节名取候选。
+[必须] **第三候选来源（已合并载体残留，乙档）**：治理报告稳定小节 `## 已合并载体残留（无主）`，或 `and-feature-admit` 收口报告「异常 / 未收敛项」——已合并、主回收后仍残留的 **git 载体**（远端 `feature` 分支按 `branch_ledger` A 类、目标机工作树、未删净的本地工作树 / 分支），逐条带尖端 SHA。该小节缺失 → 本类候选为空，不阻断甲 / 丙档流程。**乙档为无损档**（提交已在 master，SHA 是索引）：[必须] 批量清单 + **一次**授权，执行前逐条复验 `merge-base --is-ancestor`，漂移即摘出该条、不中止整批。
+
+## 三、候选清单与归纳
+
+[必须] 从报告稳定小节取候选：`## 候选对象（未合并）` → **甲档**（未合并 master 对象，逐对象授权）；`## 已合并载体残留（无主）` → **乙档**（已合并载体，批量授权）；`## 派生残留（无主）` → **丙档**（已合并派生残留，经入口显式指认）。三小节均为候选的**稳定接口**，[禁止] 按其它散文节名取候选。
 
 [必须] 对每个候选**逐个归纳**并展示：
 
@@ -54,7 +58,7 @@
 [必须] **删除序列**（每个对象；[必须] 本地先行、远端后置）：
 
 ```
-1. 本地 worktree（如有）：DELETE /api/worktree {projectID, directory, force:false}
+1. 本地 worktree（如有）：**载体无关**——`git worktree remove <路径>` 或宿主受控入口（如 `DELETE /api/worktree {projectID, directory, force:false}`）；选定一个后 [禁止] 混用，[禁止] `--force`
      —— 本地工作树归 OpenCode 管理（projectID 为完整 id，见 ../_shared/references/inventory-contract.md）
      —— [禁止] 用 git worktree remove 删 OpenCode 工作树（会制造不可删孤儿）
      —— 脏 / 未跟踪导致拒绝时，经授权方可 force:true
@@ -75,17 +79,25 @@
 
 ## 五、对象清单与归属
 
+[必须] 对象归属矩阵、可删性判据与四态账的唯一权威见 `../../_shared/references/reclaim-contract.md`；本文件只写**本 skill 的执行细则**（甲 / 乙 / 丙档的授权形态与删除序列），[禁止] 复述其正文。
+
 | 对象 | 归属 | 说明 |
 |------|------|------|
-| 本地 worktree | **本 skill** | `DELETE /api/worktree {projectID,directory,force}`（OpenCode 管理）；未合并/脏经授权 `force:true` |
-| 本地分支 | **本 skill** | 未合并对象，经授权删除 |
-| 远端分支 | **本 skill** | 单独确认后 `push --delete` |
-| 会话 | **本 skill** | `opencode session delete`（经授权，不再要求「先固化」） |
-| 目标机 worktree（分支派生） | **本 skill** | ssh 直驱目标机 git `worktree remove`（经授权可强制；派生判据 `./norms/AGENTS-deploy.md` §四） |
-| ns + 镜像 tag（分支派生） | **标准入口** | `recycle --env <active> --branch <分支>`（入口判据 `./norms/AGENTS-deploy.md` §四/§八） |
-| 派生残留 ns + 镜像 tag（已合并对象，来自「派生残留（无主）」） | **标准入口** | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；经授权，[禁止] 本 skill 直连集群） |
+| 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **载体无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `../../_shared/references/safety-redlines.md` §三；[禁止] `--force` |
+| 本地分支 | **本 skill**（甲档 / 乙档） | 未合并经甲档（经授权 `-D`）；已合并经乙档 `-d`（先去 upstream 误拒，[禁止] `-D`） |
+| 远端分支 | **本 skill**（甲档 / 乙档） | 甲档单独确认后 `push --delete`；乙档批量清单 + 一次授权 + SHA 留痕 |
+| 会话 | **本 skill**（甲档） | `opencode session delete`（经授权，不再要求「先固化」） |
+| 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/AGENTS-deploy.md` §四） |
+| ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/AGENTS-deploy.md` §三 / §八） |
 
-[必须] **已合并对象的「载体 / 残留」二分**：已合并对象的 **git 载体**（本地分支 / 远端分支 / worktree）[禁止] 触碰（归 `and-env-tidy` / `and-feature-admit`）；其**派生残留**（ns / 镜像 tag）[必须] 仅经上表显式指认形态回收。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
+[必须] **「载体 / 残留」二分与三档授权**：已合并对象的 **git 载体** [禁止] **逐对象废弃**（甲档）；仅可经**乙档批量兜底**回收（批量清单 + 一次授权 + 全量尖端 SHA）。其**派生残留**（`ns` / 镜像 tag）[必须] 仅经上表显式指认形态回收（丙档）。承载理由：无损对象不需要逐对象仪式，但远端删除不可回滚，授权形态变、门槛不降。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
+
+[必须] **乙档删除序列（已合并载体，无损）**：
+1. **本地工作树**：先按 `../../_shared/references/safety-redlines.md` §三 三条判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；载体无关——`git worktree remove <路径>` 或宿主受控入口皆可，[禁止] `--force`。
+2. **本地分支**（已合并）：先摘除过期 upstream 误拒（探 `%(upstream)` → 有则 `git branch --unset-upstream <分支>`）→ `git branch -d <分支>`（`-d` 仍把关；全程 [禁止] `-D`）。该序列 [禁止] 视为「绕过 git 拒绝」。
+3. **目标机工作树**：ssh 直驱 `git worktree list` 求差 → `git worktree remove`（[禁止] `--force`，拒绝即该对象停）。
+4. **远端分支**：`git push <remote> --delete <分支>`，[必须] 删除后复核远端 ref 消失；SHA 已在报告留痕。
+5. 每条结果记四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）。
 
 ## 六、报告要求
 

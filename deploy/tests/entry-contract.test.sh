@@ -2,10 +2,13 @@
 # ================================================================
 # @component: andops-deploy-domain/tests/entry-contract
 # @desc:      部署域入口动词契约校验（宿主侧执行；AM_CONTRACT_GUARD=1 防递归）：
-#             (5)  recycle 契约五场景矩阵 —— 假 kubectl / 假 curl 桩（临时目录 PATH
+#             (5)  recycle 契约场景矩阵 —— 假 kubectl / 假 curl 桩（临时目录 PATH
 #                  注入，离线确定性，不依赖集群；判据 norms/AGENTS-deploy.md §3.2）：
 #                  a 幂等重入 rc=0（已不存在）/ b 正常回收 rc=0（已回收）/
-#                  c 仍被引用 rc=0（附引用方）/ d 删除失败 rc=1 / e 快照全停 rc=2（零删除），
+#                  c 仍被引用 rc=0（附引用方，记「不应删」）/ d 删除失败 rc=1 /
+#                  e 判据不可得（快照失败 + 候选非空）rc=0、候选记「不应删」、ns 照删 /
+#                  f 空候选免采快照（快照桩失败也不触发采集，ns 照删）/
+#                  g 逐类记因（采集失败报因点名失败类型）/ h 目标事实不可得 rc=2 全停（零删除、ns 不删），
 #                  + --json 机器读面可解析与四态 / 聚合退出码断言；
 #             (7)  job_run 等待谓词契约三场景 —— 同假 kubectl 桩，离线确定性（判据
 #                  norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：a 失败早返回（首查即
@@ -104,9 +107,15 @@ case "$1:$2" in
         printf '%s\n' "${3}"
         exit 0 ;;
     get:pods)
+        [ "${RC_CAND_FAIL:-0}" = "1" ] && { printf 'Error from server (Forbidden): pods is forbidden\n' >&2; exit 1; }
         [ -n "${RC_CAND_IMAGE}" ] && printf '%s\n' "${RC_CAND_IMAGE}"
         exit 0 ;;
     get:job)
+        # 对象侧对账档（(5-j)）：jsonpath 含 .items[*] 即「Job 列表」形态，输出 RC_SWEEP_JOBS 行
+        if printf '%s' "$*" | grep -qF '.items['; then
+            printf '%b\n' "${RC_SWEEP_JOBS:-}"
+            exit 0
+        fi
         # (7) 等待谓词轮询面：kubectl get job -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}'
         # 桩形态出处：batch/v1 Job status.conditions 元素字段 type（终态 Complete / Failed）+ reason
         # （可缺省，缺省输出空串即「Complete=」行）；range 空数组 → 空输出（Job 刚 apply 后
@@ -178,7 +187,11 @@ case "$1:$2" in
         fi
         exit 0 ;;
     get:deploy,sts,ds,rs,job|get:cronjob|get:pod)
-        [ "${RC_SNAP_FAIL}" = "1" ] && exit 1
+        # 采集失败档：RC_SNAP_FAIL=1 令全部三类失败；(5-g) 逐类记因档按 RC_SNAP_FAIL_KIND 指定单一类别组
+        if [ "${RC_SNAP_FAIL}" = "1" ] || { [ -n "${RC_SNAP_FAIL_KIND:-}" ] && [ "${RC_SNAP_FAIL_KIND}" = "$2" ]; }; then
+            printf 'Error from server (Forbidden): %s is forbidden\n' "$2" >&2
+            exit 1
+        fi
         case "$1:$2" in
             get:deploy,sts,ds,rs,job) [ -n "${RC_SNAP_DEPLOY}" ] && printf '%s\n' "${RC_SNAP_DEPLOY}" ;;
             get:pod)                  [ -n "${RC_SNAP_POD}" ] && printf '%s\n' "${RC_SNAP_POD}" ;;
@@ -246,7 +259,8 @@ CAND="127.0.0.1:5000/andops/demo:v1"
 reset_scenario() {
     : >"${RC_KUB_LOG}"; : >"${RC_CURL_LOG}"; rm -f "${RC_NS_DELETED}"
     RC_NS_PRESENT=1 RC_CAND_IMAGE="" RC_SNAP_DEPLOY="" RC_SNAP_POD="" RC_SNAP_FAIL=0 RC_DEL_FAIL=0 RC_DEAD_MARK=""
-    export RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK
+    RC_CAND_FAIL=0 RC_SNAP_FAIL_KIND=""
+    export RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK RC_CAND_FAIL RC_SNAP_FAIL_KIND
 }
 run_recycle() {  # $@ = 附加入口参数（如 --json）；stdout → $OUT；退出码直通
     PATH="${STUB}:${PATH}" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" "$@" >"${OUT}" 2>/dev/null
@@ -269,7 +283,7 @@ t "(5-b) ns 删除已发起并复核" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}"
 reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE="${CAND}"; RC_SNAP_POD="holdns/holder ${CAND}"
 rc=0; run_recycle || rc=$?
 t "(5-c) 仍被引用 rc=0（合法成功态，不判失败）" "0" "${rc}"
-t "(5-c) 报告含「仍被引用」+「引用方」" "1" "$(grep -q '仍被引用' "${OUT}" && grep -q '引用方' "${OUT}" && echo 1 || echo 0)"
+t "(5-c) 报告含「不应删」+「引用方」" "1" "$(grep -q '不应删' "${OUT}" && grep -q '引用方' "${OUT}" && echo 1 || echo 0)"
 t "(5-c) 被引用对象零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
 
 # ---- (5-d) 删除失败：删除请求被拒 → rc=1（旧实现此处恒 rc=0，断言反向卡住修复） ----
@@ -278,13 +292,46 @@ rc=0; run_recycle || rc=$?
 t "(5-d) 删除失败 rc=1（聚合非零）" "1" "${rc}"
 t "(5-d) 报告含「删除失败」" "1" "$(grep -q '删除失败' "${OUT}" && echo 1 || echo 0)"
 
-# ---- (5-e) 快照全停：采集失败 → rc=2，零删除（一个对象都不删，含 ns 不删） ----
+# ---- (5-e) 判据不可得：快照采集失败 + 候选非空 → 候选记「不应删」，ns 照删，rc=0 ----
 reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE="${CAND}"; RC_SNAP_FAIL=1
 rc=0; run_recycle || rc=$?
-t "(5-e) 快照采集失败全停 rc=2" "2" "${rc}"
-t "(5-e) 报告含「全停」" "1" "$(grep -q '全停' "${OUT}" && echo 1 || echo 0)"
+t "(5-e) 判据不可得 rc=0（ns 仍回收）" "0" "${rc}"
+t "(5-e) 报告含「不应删」+「判据不可得」" "1" "$(grep -q '不应删' "${OUT}" && grep -q '判据不可得' "${OUT}" && echo 1 || echo 0)"
 t "(5-e) 零镜像删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
-t "(5-e) ns 未删（全停，禁「只删 ns」降级）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(5-e) ns 已删（判据失败不阻断 ns 回收）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+t "(5-e) 报因点名失败类型" "1" "$(grep -q 'deploy,sts,ds,rs,job' "${OUT}" && echo 1 || echo 0)"
+
+# ---- (5-g) 空候选免采：候选空 + 快照桩失败 → 不触发采集，rc=0，ns 照删 ----
+reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE=""; RC_SNAP_FAIL=1
+rc=0; run_recycle || rc=$?
+t "(5-g) 空候选免采 rc=0" "0" "${rc}"
+t "(5-g) 未发起快照采集（免采证明）" "1" "$(grep -q 'get deploy,sts,ds,rs,job' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(5-g) ns 已删" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+
+# ---- (5-h) 逐类记因：单类别失败 → 报因点名该类型（不再只报「七类未取全」） ----
+reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE="${CAND}"; RC_SNAP_FAIL_KIND="cronjob"
+rc=0; run_recycle || rc=$?
+t "(5-h) 逐类记因 rc=0" "0" "${rc}"
+t "(5-h) 报因含失败类型 cronjob" "1" "$(grep -q 'cronjob' "${OUT}" && echo 1 || echo 0)"
+
+# ---- (5-i) 目标事实不可得：候选面读取失败 → rc=2 全停，零删除、ns 不删 ----
+reset_scenario; RC_NS_PRESENT=1; RC_CAND_FAIL=1
+rc=0; run_recycle || rc=$?
+t "(5-i) 目标事实不可得全停 rc=2" "2" "${rc}"
+t "(5-i) 零镜像删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
+t "(5-i) ns 未删（全停，ns 是该批镜像的唯一索引）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+
+# ---- (5-j) 对象侧对账：终态 / 进行态 Job 各记一行「不应删」，不删对象（主删除归 TTL 与 collect） ----
+reset_scenario; RC_NS_PRESENT=1
+RC_SWEEP_JOBS="$(printf 'job-done True \njob-run False ')"
+export RC_SWEEP_JOBS
+mkdir -p "${WORK}/ev/unit/app"
+: >"${WORK}/sweep.log"
+PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/ahome" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; _sweep_jobs_account 'ns-x'" 2>"${WORK}/sweep.log"
+t "(5-j) 对账两行" "2" "$(grep -c 'Job 对账' "${WORK}/sweep.log")"
+t "(5-j) 进行态记「不应删」" "1" "$(grep 'job-run' "${WORK}/sweep.log" | grep -q '不应删' && echo 1 || echo 0)"
+t "(5-j) 终态记「不应删」" "1" "$(grep 'job-done' "${WORK}/sweep.log" | grep -q '不应删' && echo 1 || echo 0)"
+t "(5-j) 未删除对象（无 delete job 调用）" "1" "$(grep -q 'delete job' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 
 # ---- (5-f) --json 机器读面：仍被引用场景可解析 + 逐项状态 + 聚合退出码 ----
 reset_scenario; RC_NS_PRESENT=1; RC_CAND_IMAGE="${CAND}"; RC_SNAP_POD="holdns/holder ${CAND}"
@@ -294,8 +341,8 @@ j="$("${PY}" - "${OUT}" <<'PY_EOF'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 assert d["rc"] == 0, d
-assert d["summary"]["referenced"] == 1, d
-assert d["items"][0]["state"] == "referenced", d
+assert d["summary"]["retained"] == 1, d
+assert d["items"][0]["state"] == "retained", d
 assert "引用方" in d["items"][0]["reason"], d
 print("ok")
 PY_EOF
@@ -473,6 +520,7 @@ ns_expect="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}
 run_test_async
 t "(9-b) apply 体 hostPath 嵌套 ns（tmp/andops/<ns>/<job>）" "1" "$(grep -qE 'path: .*tmp/andops/'"${ns_expect}"'/andops-unit-cli-' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(9-b) apply 体保持 backoffLimit: 0（失败不重试语义不变）" "1" "$(grep -q 'backoffLimit: 0' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(9-b) apply 体含 Job 持有期 ttlSecondsAfterFinished（≥ 下限 3720）" "1" "$(grep -qE 'ttlSecondsAfterFinished: (3[7-9][2-9][0-9]|[4-9][0-9]{3,})' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 
 # ---- (9-c) 提交即返：无等待段调用（wait / get job / logs 均不出现） ----
 reset_lib

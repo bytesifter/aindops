@@ -207,6 +207,11 @@ deploy:
   # 仅测试注入不入契约面。语义权威见 deploy/README.md wait 动词条目。
   pulse_interval: 10
   burst_wait: 300
+  # 测试 Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关。
+  # 下限 = Job 自身 activeDeadlineSeconds(3600) + 收证窗口 120s——失败现场必须先收证再销毁。
+  # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；ANDOPS_JOB_TTL 为测试缝。
+  # 语义权威见 norms/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
+  job_ttl: 7200
 
 # ================================================================
 # machine —— 机器域可迭代默认值（机械基线）

@@ -76,8 +76,8 @@
 ### and-env-tidy（master 侧，环境）
 
 1. 入口：master worktree 会话。
-2. 盘点 → 处置判定（`_shared`）→ **报告总览节先落盘（动手前）** → 游离态固化（**非当前会话**）→ **清理审计 + 兜底** → **报告结果节补落**。
-3. 删除**归 `and-feature-admit`**（合并时）；本 skill **审计**本地工作树 / 分支是否真删，并经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**，核查其与入口 `recycle` 回收的 **ns + 镜像 tag** 是否回收，发现残留则**兜底**（`git worktree remove` / 入口 `recycle`，主回收在 and-feature-admit 合并时）。
+2. 盘点 → 处置判定（`_shared`）→ **报告总览节先落盘（动手前）** → 游离态固化（**非当前会话**）→ **清理审计（只读，出「已合并载体残留」清单）** → **报告结果节补落**。
+3. 删除**归 `and-feature-admit`**（合并时，主回收）与 **`and-feature-discard`**（漏项 / 存量，兜底）；本 skill 只**审计**：本地工作树 / 分支是否真删、经 ssh 直驱目标机 git `git worktree list` 求差得孤儿**目标机工作树**、入口 `recycle` 是否回收 **ns + 镜像 tag**——发现残留逐条带尖端 SHA 入清单，[禁止] 自行删除。
 4. **集群侧派生残留对账**（环境层适用时）：只读枚举目标机 `kubectl get ns`（归属标注 × 分支台账判主），残留入报告稳定小节「派生残留（无主）」交 discard 回收；观测不可达记「未观测」进要点。
 5. 不碰 feature 态脏对象（归 verify）、不做合并 / 归档（归 integrate）。
 

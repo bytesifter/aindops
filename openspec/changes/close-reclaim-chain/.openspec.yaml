@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-12
+goal: 把残留物回收链拉回设计口径——admit 主回收补测试过程产物（Job/pod/一次性域），discard 承接唯一兜底（未合并、已合并载体、集群残留三档），tidy 退回只读盘点（交出代码对象删除权），入口补 recycle 判据解耦与 Job 持有期；并以一次性归零 episode 收掉存量（远端分支 / ns / 归档债 / 滞留工作树）。
+skip_specs: true
