@@ -327,7 +327,7 @@ RC_SWEEP_JOBS="$(printf 'job-done True \njob-run False ')"
 export RC_SWEEP_JOBS
 mkdir -p "${WORK}/ev/unit/app"
 : >"${WORK}/sweep.log"
-bash -c "cd '${REPO_ROOT}'; AM_LIB_ONLY=1 PATH='${STUB}:'\"\$PATH\" ANDOPS_HOME='${WORK}/ahome' source '${ENTRY}'; sweep_orphans 'ns-x' '${WORK}/ev'" 2>"${WORK}/sweep.log"
+PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/ahome" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; _sweep_jobs_account 'ns-x'" 2>"${WORK}/sweep.log"
 t "(5-j) 对账两行" "2" "$(grep -c 'Job 对账' "${WORK}/sweep.log")"
 t "(5-j) 进行态记「不应删」" "1" "$(grep 'job-run' "${WORK}/sweep.log" | grep -q '不应删' && echo 1 || echo 0)"
 t "(5-j) 终态记「不应删」" "1" "$(grep 'job-done' "${WORK}/sweep.log" | grep -q '不应删' && echo 1 || echo 0)"
@@ -341,8 +341,8 @@ j="$("${PY}" - "${OUT}" <<'PY_EOF'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 assert d["rc"] == 0, d
-assert d["summary"]["referenced"] == 1, d
-assert d["items"][0]["state"] == "referenced", d
+assert d["summary"]["retained"] == 1, d
+assert d["items"][0]["state"] == "retained", d
 assert "引用方" in d["items"][0]["reason"], d
 print("ok")
 PY_EOF

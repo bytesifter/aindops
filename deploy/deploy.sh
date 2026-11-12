@@ -772,7 +772,6 @@ sweep_orphans() { # $1=ns $2=latest 基座（${EV_ROOT}/${EV_LATEST}）→ 一�
     # job_poll 判终态（0=Complete / 1=Failed）即清；进行态与 GET 失败（rc=3）保守保留——
     # 清扫是垃圾回收辅助，不构成失败出口（线索缺失不改变行为，§3.3 同源纪律）。
     local ns="$1" ev="$2" dom rc_sweep claim_set
-    _sweep_jobs_account "${ns}"   # 对象侧只对账不删除：主删除归 TTL 与 collect（§八 集群一次性负载）
     local dom_root="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
     [ -d "${dom_root}" ] || return 0
     claim_set="$(cat "${ev}"/*/*/.handle 2>/dev/null || :)"
@@ -955,6 +954,9 @@ verb_test() {
         else
             log "Job 清理：${job} 删除请求失败（记账；TTL=${JOB_TTL}s 兜底）"
         fi
+        # 对象侧对账（§八 集群一次性负载）：只记账不删除——主删除归上一步与 TTL。
+        # 落在 collect 而非 sweep：async 提交路径 [禁止] 任何 get job 轮询（契约测试 (9-c)）。
+        _sweep_jobs_account "${ns_col}"
         log "test --collect：完成（${col_layer}/${col_unit}，一次性域用后即清 §五）"
         return 0
     fi
