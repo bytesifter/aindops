@@ -28,7 +28,7 @@
 
 ## 6. 集成验证
 
-- [ ] 6.1 全量守卫：pytest 全量 + `check_norms.py .` + `check_issue_ledger.py`（真实台账）三项退出 0。验证：三项命令输出留痕于迭代 `test-reports/`，`P0 ⇒ 待修` 与评分格式断言各有一次真实命中路径
+- [x] 6.1 全量守卫：pytest 全量 + `check_norms.py .` + `check_issue_ledger.py`（真实台账）三项退出 0。验证：三项命令输出留痕于迭代 `test-reports/`，`P0 ⇒ 待修` 与评分格式断言各有一次真实命中路径
 
 ## Workflow follow-up
 
