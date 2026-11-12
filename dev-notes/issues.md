@@ -1,0 +1,52 @@
+# 问题台账
+
+- 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/roadmap.md` 只留方向与指针。
+- **单写者**：feature 侧（`and-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）统一登记、派发、关闭。
+- 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点。
+- 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。
+- 编号 `F-xx` 稳定、不复用、不重排；登记前先查重（同证据 / 同影响面合并）。
+- 关闭：移入「已关闭（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
+
+## 开放问题
+
+| 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 优先级 | 状态 | 去向 |
+|---|---|---|---|---|---|---|---|
+| F-21 | 回收 | 入口 `recycle` 七类负载快照采集失败即全停，ns / 镜像 tag 无法回收 | `deploy/deploy.sh:1135-1142`（任一采集失败 hard_stop）；2026-11-11 discard 轮 21/21 rc=2；admit 轮同报 | 已授权的派生残留只能「记账保留」，清理链断在最后一步 | P0 | 待修 | `fix-recycle-snapshot`（拟立） |
+| F-22 | 环境 | dsh 宿主缺操作面：会话清单、本地工作树删除、G1 门禁均依赖 OpenCode 面 | `dev-notes/governance/20261111-213115/report.md`：`session_source=api+cli-failed`、`worktree_source=db-failed`；`worktree_gate.py:86` 无 `session.directory` 即拒；W1/W2 删除 N/A | tidy/admit/discard 在 dsh 上无法按标准闭环；三 skill 实际跳过 G1，退回手工 git 校验 | P0 | 待修 | `port-dsh-ops-plane`（拟立） |
+| F-28 | 环境 | 盘面源不可得时空集被当作真实空集（fail-open） | inventory `sessions=[]` 且 `session_source=api+cli-failed`；`worktree_classify.py:227` 仍判 cleanup；gate 则拒绝 | 若绕过 G1（本轮即如此），可能误清理活跃 / 当前会话工作树 | P0 | 待修 | `fail-closed-degraded-source`（拟立） |
+| F-02 | 入口 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284` | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | P1 | 待修 | `align-entry-iteration-parse`（拟立） |
+| F-08 | skill | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | P1 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps` 补 5.2 |
+| F-14 | skill | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article/norm/design；`norms/AGENTS-docs.md:138` 取值闭集无对应面 | 「不够智能」仅闭环一半：实现/上游两类内容仍无审计编排 | P1 | 待修 | `complete-content-face-routing`（拟立） |
+| F-15 | 回收 | 已合并的存量远端分支无 skill 承接批量回收（`origin/feature/*` 113 条） | `git branch -r` 实测 113（2026-11-11，全部已合并）；admit 只删本次、discard [§五] 禁已合并 git 载体、env-tidy 不定义远端——admit 指向 discard 的指针互踢；fast-forward 合并（F-05）使分支不成为 admit 对象，远端永不进入「删除本次」 | 分支只增不减，远端仓库持续膨胀；存量无回收路径 | P1 | 待修 | `reclaim-merged-branches`（拟立） |
+| F-23 | 回收 | 归档就绪的 complete change 无入口回收入 `archive/` | `openspec list`：`iteration-as-declared-unit` / `add-dsh-target` 均 complete；admit 只归档本轮处理对象 | active 列表长期混入完成项，归档债累积 | P1 | 待修 | `reclaim-archive-ready-changes`（拟立） |
+| F-24 | 回收 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | 2026-11-11 tidy 报告「卡死」12 个；git 拒绝（未 `--force`）；discard 不接已合并载体 | 目标机磁盘 / worktree 注册持续膨胀 | P1 | 待修 | `reclaim-dirty-target-worktrees`（拟立） |
+| F-27 | 入口 | master 集成证据不闭合：证据根按调用时刻取时间戳；T2 改动 `docs/roadmap.md` 后指纹失配 | target `20261111-172951`（unit）与 `.../173225`（systest）分目录；T2 证据指纹 `b9469192…` vs 当前 HEAD `33ef725c…`（`FINGERPRINT_EXCLUDES` 不含 `docs`） | 「一次 admit 一个目录 / 证据与最终树同指纹」不成立，复核需人工拼装 | P1 | 待修 | `fix-integration-evidence-integrity`（拟立） |
+| F-29 | 入口 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | `deploy/deploy.sh:625-673` 的 Job 清单无 `ttlSecondsAfterFinished`；`job_run` 只在提交前删同名 Job；`test --collect` 与 `sweep_orphans` 只清 hostPath 域；101 实测 36 Completed / 46 Job / TTL 全空（master ns 6 个） | 每轮测试新增 2–4 个 Completed pod + Job；master ns 无上限累积；节点容器日志与 etcd 对象持续增长 | P1 | 待修 | `prune-completed-jobs`（拟立） |
+| F-30 | skill | 准入豁免无独立通道与人工确认：计划 `not_needed` 在合并门禁生效，但 master 集成验证不读该表态、仍三层全跑；缺「T1 人确认 → 记录 → T2 复用」机制 | `skills/and-feature-admit/references/integration-standards.md:23`（计划唯一通道）、`:142`（三层全跑）；`skills/_shared/worktree_merge_check.py:1462`（not_needed→skipped）；`dev-notes/governance/20261111-171845/report.md:27`（T1 systest skipped）vs `:75`（T2 systest 27/28 fail） | 同一轮两套豁免语义；计划被迫承担「欠账」；准入无人工确认点；T1/T2 结论可相反 | P1 | 待修 | `admit-waiver-confirmation`（拟立） |
+| F-31 | 入口 | 准入在 master worktree 以 `--ref` 评估分支时，迭代解析 / 计划读取 / 证据扫描仍绑定工作区：master 无分支迭代与证据 → 计划视为缺失（全层 needed）、证据全 missing | 实测 `--dir <master> --branch feature/fix-residue-and-merge-form --iteration … --ref …` → `docs_triad=ok`、`plan_source=null`、reasons「测试计划缺失」、`per_layer` 全 missing；`skills/_shared/worktree_merge_check.py:460`（resolve_iteration 目录遍历）、`:530`（plan_text_of 直读文件）、`:950`（证据 glob） | 按「dir=master + ref」跑门禁，任何未合并分支都判无计划 / 无证据；实际准入报告改用 feature worktree 回避，但 `integration-standards` 未写死该口径 | P1 | 待修 | `align-admit-ref-reads`（拟立） |
+| F-04 | 规范 | 根 `dev-notes/test-reports/` 回落收容与「不开常设收容目录」冲突；三处模板仍指旧路径 | `norms/AGENTS-docs.md:137/143/149`；`skills/_shared/templates/{qualify-report,test-report,integration-report}.md` | 允许「无主证据」进门禁扫描面 | P2 | 暂缓 | 复议触发点：证据归属模型（缺迭代目录时行为）定稿后复评 |
+| F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145` | 记录不可机械核对、结论字段缺失 | P2 | 待修 | `conform-qualify-report`（拟立） |
+| F-07 | skill | qualify 模板缺「内容面审计」节，而 SKILL 要求写入；closeout 4.3 记 `[x]` 但模板未改 | `and-feature-qualify/SKILL.md:61` vs 模板（最后修改 2026-11-08） | skill 契约与模板不一致 | P2 | 待修 | `complete-content-face-section`（拟立） |
+| F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | P2 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps`（记录修） |
+| F-10 | 规范 | `dev-notes/README.md` 总账过期（仍称 `**分支**` 为迭代身份唯一权威） | `dev-notes/README.md` §二 与 `norms/AGENTS-docs.md:138` 冲突 | 总账与规范不一致 | P2 | 待修 | `refresh-dev-notes-ledger`（拟立） |
+| F-12 | 环境 | 跨缝执行手拼 `ssh` 引号脆弱（`find`/`for` 被上层 shell 先解析） | 上一轮会话 23:19 实测 `syntax error near unexpected token` | 长链执行反复返工 | P2 | 暂缓 | 复议触发点：跨缝执行通道技术方案立项时 |
+| F-13 | 环境 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | P2 | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
+| F-16 | 规范 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | P2 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
+| F-25 | 规范 | 迁移残留未收干净：未跟踪 `.opencode/`、旧路径注释、per-person exec-env 未迁移 | `git ls-files .opencode`=0 但目录仍在（`skills/` 40 文件、node_modules）；`.dsh/machines/101.env:2` / `115.env:2`、`deploy/project.yaml:5` 仍写 `.opencode/machines/active`；`.dsh/exec-env.local.env` 曾缺失（本轮手工复制） | 新读者按注释找错面；R-4「`.opencode` 不存在」判据字面不成立；Windows 本机回退 bash 不可用 | P2 | 待修 | `sweep-migration-residue`（拟立） |
+| F-26 | 环境 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | P2 | 待修 | `add-eol-policy`（拟立） |
+
+## 已关闭（索引）
+
+| 编号 | 一句话 | 关闭依据（change / commit） | 关闭日 |
+|---|---|---|---|
+| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | close-async-evidence | 2026-11-12 |
+| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | close-async-evidence | 2026-11-12 |
+| F-05 | 准入链被绕过：master 已 fast-forward、门禁 `carried []` 空跑 | enforce-admit-merge-form | 2026-11-12 |
+| F-11 | 问题无记录落点 | record-known-issues（change 已归档） | 2026-11-11 |
+| F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | migrate-self-host-face-to-dsh（change 已归档） | 2026-11-11 |
+| F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | migrate-self-host-face-to-dsh（change 已归档） | 2026-11-11 |
+| F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | fix-declaration-residue | 2026-11-12 |
+| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | close-async-evidence | 2026-11-12 |
+
+**最后更新**：2026-11-12
+**版本**：1.1
