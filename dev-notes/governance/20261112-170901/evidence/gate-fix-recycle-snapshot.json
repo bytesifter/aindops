@@ -1,0 +1,30 @@
+{
+  "captured_at": "2026-11-12T16:5x+08:00（合并前判定时刻；feature worktree 评估，F-31 口径）",
+  "command": "python skills/_shared/worktree_merge_check.py --dir .agents/worktrees/fix-recycle-snapshot --branch feature/fix-recycle-snapshot --change close-reclaim-chain --profile delivery",
+  "result": {
+    "allowed": true,
+    "reasons": [],
+    "notes": [],
+    "per_layer": { "unit": "pass", "systest": "pass", "e2e": "pass" },
+    "per_check": { "shell-syntax": "pass" },
+    "task_completeness": { "total": 23, "done": 23, "incomplete": 0 },
+    "docs_triad": { "requirements": "ok", "design": "ok", "test-plan": "ok", "cross_refs": "ok" },
+    "iteration_binding": {
+      "status": "ok", "profile": "delivery",
+      "carried": ["close-reclaim-chain"],
+      "iterations": ["2026.11.12-fix-recycle-snapshot"],
+      "declared": { "2026.11.12-fix-recycle-snapshot": ["close-reclaim-chain"] },
+      "orphans": [], "undeclared": [], "legacy": [], "notes": []
+    },
+    "evidence_source": {
+      "unit/andops": "2026.11.12-fix-recycle-snapshot",
+      "unit/cli": "2026.11.12-fix-recycle-snapshot",
+      "systest/andops": "2026.11.12-fix-recycle-snapshot",
+      "e2e": "2026.11.12-fix-recycle-snapshot"
+    },
+    "plan_source": "2026.11.12-fix-recycle-snapshot",
+    "iteration": "2026.11.12-fix-recycle-snapshot",
+    "iteration_status": "ok",
+    "pure_doc": { "declared": null, "review": "not_declared", "violations": [] }
+  }
+}

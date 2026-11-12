@@ -1,0 +1,30 @@
+{
+  "captured_at": "2026-11-12T16:5x+08:00（合并前判定时刻；feature worktree 评估，F-31 口径）",
+  "command": "python skills/_shared/worktree_merge_check.py --dir .agents/worktrees/declare-priority-rules --branch feature/declare-priority-rules --change declare-priority-rules --profile delivery",
+  "result": {
+    "allowed": true,
+    "reasons": [],
+    "notes": [],
+    "per_layer": { "unit": "pass", "systest": "pass", "e2e": "pass" },
+    "per_check": { "shell-syntax": "pass" },
+    "task_completeness": { "total": 10, "done": 10, "incomplete": 0 },
+    "docs_triad": { "requirements": "ok", "design": "ok", "test-plan": "ok", "cross_refs": "ok" },
+    "iteration_binding": {
+      "status": "ok", "profile": "delivery",
+      "carried": ["declare-priority-rules"],
+      "iterations": ["2026.11.12-declare-priority-rules"],
+      "declared": { "2026.11.12-declare-priority-rules": ["declare-priority-rules"] },
+      "orphans": [], "undeclared": [], "legacy": [], "notes": []
+    },
+    "evidence_source": {
+      "unit/andops": "2026.11.12-declare-priority-rules",
+      "unit/cli": "2026.11.12-declare-priority-rules",
+      "systest/andops": "2026.11.12-declare-priority-rules",
+      "e2e": "2026.11.12-declare-priority-rules"
+    },
+    "plan_source": "2026.11.12-declare-priority-rules",
+    "iteration": "2026.11.12-declare-priority-rules",
+    "iteration_status": "ok",
+    "pure_doc": { "declared": null, "review": "not_declared", "violations": [] }
+  }
+}
