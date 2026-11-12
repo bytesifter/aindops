@@ -39,4 +39,6 @@
 - 无引用了具体 `<file>:<lines>` 的 CRITICAL → **不停下**，继续验证闭环。
 - 两条 finding（1 WARNING 已消解、1 SUGGESTION）记账继续，不作为 admit G3 输入。
 
-- **追加（2026-11-11）**：核对后分支全 ref 由 \issue-ledger-redesign\ 对齐为 \eature/issue-ledger-redesign\（\ea51ab7c\，feat_dir 不变）；除迭代 README 页脚 \**分支**\ 外实现文件内容未变，原核对结论不变。
+- **追加（2026-11-11）**：核对后分支全 ref 由 `issue-ledger-redesign` 对齐为 `feature/issue-ledger-redesign`（`ea51ab7c`，feat_dir 不变）；除迭代 README 页脚 `**分支**` 外实现文件内容未变，原核对结论不变。
+
+- **追加（2026-11-12）**：master 前进 19 提交（`ec0ffa68`），与分支在 roadmap 旧表上语义冲突；经人工确认保留 roadmap 指针，并把 F-01/F-03/F-05/F-19/F-20 关闭状态与 F-29/F-30/F-31 迁入 `dev-notes/issues.md`（合并提交 `97e6f592`）。实现声明与文件结构未变；`check_issue_ledger.py .` rc=0，CRITICAL 数仍为 **0**。
