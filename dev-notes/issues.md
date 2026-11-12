@@ -34,6 +34,7 @@
 | F-33 | 入口 | 契约测试 ns 泄漏：`andops-contract-*` 系列测试轮结束不回收（cleanup 只回收本轮 `BRANCH` / `ITER_BRANCH` 派生 ns），历史累积 30 个、最老 3 天 | `dev-notes/feature/2026.11.12-fix-recycle-snapshot/test-reports/qualify-report.md:53`；入口清理段只覆盖本轮分支派生 ns | 契约 ns 在目标机持续累积、etcd 对象无上限增长；每轮需人工一次性清（本轮已清零一次） | P2 | 待修 | `prune-contract-ns`（拟立） |
 | F-34 | 规范 | `AGENTS-priority.md` §六 允许 `P0 + 已派发` 组合读法，checker 断言「P0 ⇒ 待修」落地前需先裁决该组合是否合法 | `norms/AGENTS-priority.md` §六；declare-priority-rules 验证报告「实施发现」行 1 | 同一档位出现「无主阻断」与「在途」两种语义并存，机械断言无法落地 | P2 | 待修 | `wire-priority-contract-consumers`（拟立） |
 | F-35 | 规范 | 台账既有开放行未回填 `分数 [标签]` 记法（declare-priority-rules 按设计边界不追溯既有行） | 本表开放行无分数标签；校准基准见 `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9 | 新记法下档位不自解释，排批次仍需人工重算 | P2 | 待修 | `wire-priority-contract-consumers`（拟立，含台账回填） |
+| F-36 | 回收 | `recycle` 目标 ns 含 Running pod 时，候选镜像的引用快照排除目标 ns 自撑，集群共享基础镜像（仅被该 ns Job 模板引用的 runner 镜像）被判「无引用」删除 | 2026-11-12 admit T2 实测：契约场景回收含 Running unit-cli Job 的 ns 后 registry `andops/runner-node:26` tags=null（`check --json` fail「本地 registry 缺 runner 镜像」），经节点 containerd 缓存同 digest 回灌恢复；干净状态下 entry-contract 155/155 | 误用场景（对未终态 ns recycle）会静默删除集群共享供给镜像，后续全部测试拉取失败；标准流程（终态后回收、候选空集免采）不受影响 | P2 | 待修 | `guard-shared-runner-images`（拟立；候选判据增「集群共享镜像保留集」或对 Running 态 ns 拒收回） |
 
 ## 已关闭（索引）
 
@@ -50,8 +51,8 @@
 | F-15 | 已合并存量远端分支无批量回收路径（113 条只增不减） | close-reclaim-chain（乙档批量兜底 + P4 归零 113→0，逐条 SHA 入治理报告 20261112-142700） | 2026-11-12 |
 | F-21 | 入口 `recycle` 七类快照采集失败即全停，ns / 镜像 tag 无法回收 | close-reclaim-chain（判据解耦：空候选免采 / 逐类记因 / ns 删除与镜像判据解耦；P4 实测 ns 37→0） | 2026-11-12 |
 | F-23 | 归档就绪的 complete change 无入口回收入 `archive/` | close-reclaim-chain（4.4 归档 2 项）+ 本轮 admit 归档 close-reclaim-chain / declare-priority-rules | 2026-11-12 |
-| F-24 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | close-reclaim-chain（「可由 git 还原」判据落地 + P4 归零本地与目标机工作树） | 2026-11-12 |
+| F-24 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | close-reclaim-chain（「可由 git 还原」判据落地 3.6 + 本地 4→0；目标机历史存量工作树仍在，交 discard 乙档批量；本轮对象由 admit 生命终点回收） | 2026-11-12 |
 | F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | close-reclaim-chain（`ttlSecondsAfterFinished` + 收证即删 + `sweep_orphans` 对象侧对账；P4 实测 Job 67→1） | 2026-11-12 |
 
 **最后更新**：2026-11-12
-**版本**：1.3
+**版本**：1.4
