@@ -50,7 +50,7 @@
 | F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | close-async-evidence | 2026-11-12 |
 | F-15 | 已合并存量远端分支无批量回收路径（113 条只增不减） | close-reclaim-chain（乙档批量兜底 + P4 归零 113→0，逐条 SHA 入治理报告 20261112-142700） | 2026-11-12 |
 | F-21 | 入口 `recycle` 七类快照采集失败即全停，ns / 镜像 tag 无法回收 | close-reclaim-chain（判据解耦：空候选免采 / 逐类记因 / ns 删除与镜像判据解耦；P4 实测 ns 37→0） | 2026-11-12 |
-| F-23 | 归档就绪的 complete change 无入口回收入 `archive/` | close-reclaim-chain（4.4 归档 2 项）+ 本轮 admit 归档 close-reclaim-chain / declare-priority-rules | 2026-11-12 |
+| F-23 | 归档就绪的 complete change 无入口回收入 `archive/` | close-reclaim-chain（4.4）+ 本轮 admit 归档 close-reclaim-chain / declare-priority-rules，并补归档滞留的 iteration-as-declared-unit / add-dsh-target（归档债归零） | 2026-11-12 |
 | F-24 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | close-reclaim-chain（「可由 git 还原」判据落地 3.6 + 本地 4→0；目标机历史存量工作树仍在，交 discard 乙档批量；本轮对象由 admit 生命终点回收） | 2026-11-12 |
 | F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | close-reclaim-chain（`ttlSecondsAfterFinished` + 收证即删 + `sweep_orphans` 对象侧对账；P4 实测 Job 67→1） | 2026-11-12 |
 
