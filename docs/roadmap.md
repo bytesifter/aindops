@@ -171,6 +171,7 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-26 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | 待修 | `add-eol-policy`（拟立） |
 | F-27 | master 集成证据不闭合：证据根按调用时刻取时间戳；T2 改动 `docs/roadmap.md` 后指纹失配 | target `20261111-172951`（unit）与 `.../173225`（systest）分目录；T2 证据指纹 `b9469192…` vs 当前 HEAD `33ef725c…`（`FINGERPRINT_EXCLUDES` 不含 `docs`） | 「一次 admit 一个目录 / 证据与最终树同指纹」不成立，复核需人工拼装 | 待修 | `fix-integration-evidence-integrity`（拟立） |
 | F-28 | 盘面源不可得时空集被当作真实空集（fail-open） | inventory `sessions=[]` 且 `session_source=api+cli-failed`；`worktree_classify.py:227` 仍判 cleanup；gate 则拒绝 | 若绕过 G1（本轮即如此），可能误清理活跃 / 当前会话工作树 | 待修 | `fail-closed-degraded-source`（拟立） |
+| F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | `deploy/deploy.sh:625-673` 的 Job 清单无 `ttlSecondsAfterFinished`；`job_run` 只在提交前删同名 Job；`test --collect` 与 `sweep_orphans` 只清 hostPath 域；101 实测 36 Completed / 46 Job / TTL 全空（master ns 6 个） | 每轮测试新增 2–4 个 Completed pod + Job；master ns 无上限累积；节点容器日志与 etcd 对象持续增长 | 待修 | `prune-completed-jobs`（拟立） |
 
 ## 八、角色分工
 
@@ -193,5 +194,5 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **§7.1 问题表定位**：是**状态快照**、不是路线承诺；状态与关闭以「去向」列为准，不参与门禁与验收（表 schema 见该节自身，此处不复述）。
 
 **最后更新**：2026-11-11
-**版本**：1.4
+**版本**：1.5
 **相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）
