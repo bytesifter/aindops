@@ -55,10 +55,10 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` rc=0（零工作负载 / 零镜像）；`up --env test --branch master` rc=0（ns `andops-master`） |
+| unit | 已执行 | andops 365/365、cli 112 通过 + 2 跳过 + 0 失败（carrier `shared-runner`）；同指纹 `dd09102e…` |
+| integration（系统内） | 已执行 | systest 28 套件全通过（28/28），同指纹 `dd09102e…`——此前 27/28 的 F-19 红已消失 |
+| e2e | 已执行 | 全动词演练 pass（build → up → check → smoke → recycle ×2 → entry-contract），同指纹 |
 
 - 档位 `delivery`：三层全跑（见 `integration-standards.md` §九）；T1 骨架四行固定 `未执行(待 T2)`。
 
@@ -81,6 +81,20 @@
 | 目标机工作树 | `feature/issue-ledger-redesign` 目标机工作树脏 7，`worktree remove` 被拒（未 `--force`）；保留交人工 |
 | 分支派生回收（ns） | 目标机存在 `andops-feature-issue-ledger-redesign` 与 `andops-issue-ledger-redesign` 两个 ns；入口 `recycle` 预计仍受 F-21（快照全停）影响，待 T2 实测 |
 | 本地工作树 / 分支 | dsh 宿主无 OpenCode `DELETE /api/worktree` 等价入口（N/A）；本地 worktree 保留 |
+
+## T2 追加（集成验证与收口核对）
+
+- 执行时间 2026-11-12 09:49–09:56；目标机 101。目标机 master worktree 供给：`fetch` + `merge --ff-only origin/master` 至 `69042e95`；就绪门 `check --json` = `{"overall":"pass"}`。
+- 证据回传：target `dev-notes/governance/20261112-095106|095109|095248|095303` 的 `evidence/{unit,systest,e2e,runs}` 已回传入库至 `evidence/`；全部 `code_fingerprint` = `dd09102e…`（master 集成树）。
+- 修复核对（`delivery` 全跑带来的直接证据）：
+  - **F-19 已消失**：systest 28/28 全通过（此前 27/28，唯一红为 `registry-ui-surface.test.sh` 的 `.opencode` 硬编码）。
+  - **F-20 已消失**：`wait --job --json` 现输出 `runner_rc` 字段（本轮 `runner_rc=0`），不再只报 Job 完成条件。
+  - **F-01 已消失**：`test --collect` 现直接判 `status=pass` 并派生 `summary.json`（unit 两份、systest 一份均可被 G3 寻址）。
+  - **F-21 范围收窄**：e2e 演练内 `recycle --branch master` 两次均成功（master ns 被回收）；但 `andops-feature-issue-ledger-redesign` 与 `andops-issue-ledger-redesign` 两个 ns 实测 `recycle` 均 **rc=2（快照全停）**，未回收。
+  - **F-27 仍存在**：本轮证据仍散落 4 个时间戳目录（`095106` unit/andops、`095109` unit/cli、`095248` systest、`095303` e2e），证明「入口证据根按调用时刻取时间戳」未修。
+  - **F-29 仍存在**：e2e 回收 master ns 后，101 全局 Completed pod 48 / Job 58（本轮测试新增大于回收）。
+- master 补齐复核：`docs/roadmap.md` §7.1 为指针、版本 **1.7**、`最后更新` 2026-11-12；`dev-notes/issues.md` 31 条（F-01…F-31）+ 已关闭索引；`dev-notes/README.md` 常驻页索引含 `issues.md`；全仓无悬挂 F 表引用。
+- 目标机残留（记账）：master worktree 内历次 `dev-notes/governance/20261112-*` 未入库目录（证据已回传）；`andops-feature-issue-ledger-redesign` 与 `andops-issue-ledger-redesign` 两个 ns 待回收（F-21 范围）。
 
 ## 图例
 
