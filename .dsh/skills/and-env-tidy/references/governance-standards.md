@@ -39,21 +39,17 @@
 
 [必须] 回收的**对象归属 / 可删性判据 / 四态账**的唯一权威见 `../../_shared/references/reclaim-contract.md`；本 skill 只做**只读枚举与清单输出**，[禁止] 复述契约正文，[禁止] 在本 skill 内执行代码对象删除（由 `and-feature-admit` 主回收、`and-feature-discard` 兜底）。
 
-[必须] **本地工作树 / 分支**的**删除**归 `and-feature-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
+[必须] **代码对象的删除一律不属本 skill**：本地工作树 / 分支、目标机工作树、`ns` / 镜像 tag 的**主回收**归 `and-feature-admit`（分支生命终点，见其 `references/integration-standards.md` §四），**漏项与存量**归 `and-feature-discard`（甲 / 乙 / 丙档）。本 skill 只做**审计 + 出清单**，[禁止] 在本 skill 内执行任何代码对象删除（含 `DELETE /api/worktree`、`git worktree remove`、`git branch -d` / `-D`、入口 `recycle`）。
 
-[必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其 **OpenCode 记录是否已消失**（`GET /api/worktree` 不再含该目录）与分支是否已删；发现**残留** → [必须] **兜底**执行 **`DELETE /api/worktree {projectID, directory, force:false}`**（`projectID` 为完整 id，见 `../references/inventory-contract.md`）→ **删本地分支**（序列见下条）。[禁止] 以 `git worktree remove` 作为**本地工作树**的兜底原语（对已注销残留为 no-op，且回落 git 会制造孤儿）。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。
+[必须] **审计（只读）**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查四项终态——① 本地工作树是否仍被 git 注册 / 目录是否仍在 ② 本地分支是否仍存在 ③ 目标机工作树（`ssh` 只读 `git worktree list` 求差得孤儿）④ OpenCode 记录是否已消失（`GET /api/worktree`，宿主具备时）。任一未收敛 → [必须] 记入报告稳定小节 `## 已合并载体残留（无主）`（结构见 `../../_shared/templates/governance-report.md`），逐条带**尖端 SHA** / 目录 / 分支名 / 未收敛项，交 `and-feature-discard` **乙档**批量回收。git 状态足以判定终端态，[禁止] 因会话未闲置推迟。
 
 [必须] **孤儿记录对账**：对盘点产出的 `orphan_records`（OpenCode 记录在、`git_worktrees` 无），[必须] 按 `../worktree_classify.py` 的判据处置——目录空且**非活跃 / 当前会话落点** → 记为可处置（`disposal=purge`）；被活跃 / 当前会话落点引用或目录非空 → **保留**并在报告标注。[禁止] 臆断删除被引用或非空目录。对 `purge` 项 [必须] **执行空壳清理**：删除空目录（普通目录删除，非 git 动作；[禁止] `git worktree remove` / `--force`），并核验目录已消失。OpenCode 记录在该目录不存在后由服务重启自动回收（`DELETE` 对 orphan 返回 `400 WorktreeError`、`refresh` 为空操作，见 `../references/inventory-contract.md`），未重启时记「记录待回收」。`[禁止]` 清理非空目录。
 
-[必须] **删本地分支序列（已合并对象）**：`git branch -d <分支>` 在分支配有 upstream 时按 **upstream** 判「是否全并入」，上游落后 / 分叉即**误拒**——即使该分支已并入 master（活样本：`feature/deploy-monitoring-init` 已并入 master，仅因领先上游 1 提交被拒）。故 [必须] **先去误因再删**：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有上游则 `git branch --unset-upstream <分支>` 摘除该过期配置 → `git branch -d <分支>`（此时判据回退为 HEAD = master）。无上游则跳过摘除、直接 `-d`。该序列 [禁止] 视为「绕过 git 拒绝」：`-d` 仍把关（未并入 master 即拒、拒绝即停），全程 [禁止] `-D` / `--force`。
+[必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期 / 无会话时 [必须] 记入 `## 已合并载体残留（无主）` 交 `and-feature-discard` 乙档；会话仍活跃时保留沙箱（固化链见 §三）。
 
-[必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期/无会话时清理；会话仍活跃时保留沙箱。
+[必须] **集群侧派生残留对账（cluster → 台账反向枚举）**：派生规则变更后旧名不可由分支台账推出（`./norms/AGENTS-deploy.md` §四 造态政策），ns 残留 [必须] 自集群侧反向对账——经 ssh 目标机**只读**执行 `kubectl get ns -o json`（只读直连依据 `../../_shared/references/safety-redlines.md` §二 测试验证类只读条款），按归属标注（`<项目>-ns-owner`，入口部署时写）优先、ns 前缀（`deploy/project.yaml` 项目身份）兜底圈定本项目 ns，与**分支台账**判主：① 归属分支活且未合并 → 有主保留；② 已合并或分支消亡 → **派生残留**，入报告稳定小节 `## 派生残留（无主）`，交 `and-feature-discard` **丙档**（经入口 `recycle --ns --branch` 执行）；③ 无标注且前缀不匹配 → **未归类保守保留**并报告标注。[禁止] 直连集群执行变更；[禁止] 以「无异常」替代对账记录。镜像 tag 的占用证据源沿用本节「应用制品 / 缓存占用分析」的 registry 画像（本对账只判 ns 归属）。
 
-[必须] 审计与兜底时 [必须] **兜底**回收 **分支派生对象（目标机工作树 + ns + 镜像 tag）**，按操作类型分属两侧：**目标机工作树**归本 skill——经 ssh 直驱目标机 git `git worktree list` 求差得孤儿，执行 `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，拒绝即停）；**ns + 镜像 tag** 归**标准入口** `recycle --env <活跃环境> --branch <分支>`（幂等）。**主回收在 `and-feature-admit` 合并该分支时执行**，本 skill 兜底防漏。[必须] 目标机工作树路径为 `分支` 的纯函数（见 `./norms/AGENTS-deploy.md` §五）；[禁止] 硬编码**目标机**路径。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八；无标准入口 → 提示并记原因，[禁止] 以直接操作集群替代。
-
-[必须] **集群侧派生残留对账（cluster → 台账反向枚举）**：派生规则变更后旧名不可由分支台账推出（`./norms/AGENTS-deploy.md` §四 造态政策），ns 残留 [必须] 自集群侧反向对账——经 ssh 目标机**只读**执行 `kubectl get ns -o json`（只读直连依据 `../../_shared/references/safety-redlines.md` §二 测试验证类只读条款），按归属标注（`<项目>-ns-owner`，入口部署时写）优先、ns 前缀（`deploy/project.yaml` 项目身份）兜底圈定本项目 ns，与**分支台账**判主：① 归属分支活且未合并 → 有主保留；② 已合并或分支消亡 → **派生残留**，入报告稳定小节 `## 派生残留（无主）`（结构见 `../../_shared/templates/governance-report.md`），交 `and-feature-discard` 逐对象授权处置；③ 无标注且前缀不匹配 → **未归类保守保留**并报告标注。[禁止] 直连集群执行变更（回收一律经入口 `recycle --ns --branch`，见 `./norms/AGENTS-deploy.md` §三 / §八）；[禁止] 以「无异常」替代对账记录。镜像 tag 的占用证据源沿用本节「应用制品 / 缓存占用分析」的 registry 画像（本对账只判 ns 归属）。
-
-[禁止] `git branch -D` / `git worktree remove --force`；git 拒绝即该对象停、继续其他对象。
+[禁止] 本 skill 发起任何 git 写动作（`branch -d` / `-D` / `worktree remove` / `--force`）或入口回收动词；发现残留只记账并交办，[禁止] 以「本 skill 兜底」为由自行删除。
 
 [必须] **应用制品 / 缓存占用分析**：审计时 [必须] 合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节（结构见报告模板）：给出各命名空间 / 仓库的 tag 数、占用、活跃分支引用与建议。
 

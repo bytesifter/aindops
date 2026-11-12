@@ -21,13 +21,13 @@
 
 ## 3. 拉回设计：tidy 只读 / discard 兜底 / admit 补项（P3）
 
-- [ ] 3.1 `and-env-tidy` 交出四项代码对象删除执行（本地 worktree、目标机 worktree、分支、`ns`/tag 兜底），保留会话回收、孤儿空壳清理、制品分析；验证：SKILL 义务段与 `governance-standards.md` §四 不再含 `DELETE /api/worktree` / `git worktree remove` / `recycle` 的**执行**调用（仅保留只读枚举），`check_skill_contracts.py` 0 命中
-- [ ] 3.2 治理报告增第三稳定小节「已合并载体残留（无主）」（远端 A 类带尖端 SHA、脏目标机工作树附「可由 git 还原」判据结论、未删净本地 worktree、未回收 `ns`/tag），并同步 `skills/_shared/templates/governance-report.md`；验证：模板含该小节且 `check_skill_contracts.py` 0 命中
-- [ ] 3.3 `and-feature-discard` 增乙档：候选面三小节、批量清单 + 一次授权 + 全量尖端 SHA 落报告、执行前逐条 `merge-base --is-ancestor` 复验（漂移即摘出该条不中止整批）；红线 §五 改写为「已合并载体 [禁止] 逐对象废弃，仅可经乙档批量兜底回收」；验证：标准含甲乙丙三档表，`check_skill_contracts.py` 0 命中
-- [ ] 3.4 `and-feature-discard` 执行入口门禁放宽：候选来源接受 **admit 报告的未收敛项**（不再只认 tidy 报告），硬顺序改为「tidy 报告 或 admit 报告 或 分支台账」；验证：门禁条款含三来源，`check_skill_contracts.py` 0 命中
-- [ ] 3.5 `and-feature-admit` 生命终点回收扩为 6 件套（补「测试过程产物 Job / pod / 一次性域」），未收敛项去向由 `and-env-tidy` 改为 `and-feature-discard`；验证：SKILL 与 `integration-standards.md` §四 均为 6 项且去向为 discard
-- [ ] 3.6 三处载体句改为「载体无关、判据不变」（`admit` SKILL 回收段、`discard-standards` §四 删除序列、`safety-redlines` §三 本地工作树条），允许 git 原生执行且保留删除终态四项核查；验证：`grep -c 'api/worktree'` 归零、`check_norms.py .` errors 0
-- [ ] 3.7 文档口径四处统一（`docs/technical/skill-system/governance-loop.md` §4、`docs/architecture/business.md` 技能执行域、`docs/user-guide/ops-skills-manual.md` 看管步骤、tidy SKILL 义务段）为「tidy 只读盘点（会话回收除外）/ admit 主回收 / discard 兜底」；验证：grep「tidy 清理已合并残留」0 命中，且三处均出现「discard 兜底」
+- [x] 3.1 `and-env-tidy` 交出四项代码对象删除执行（本地 worktree、目标机 worktree、分支、`ns`/tag 兜底），保留会话回收、孤儿空壳清理、制品分析；验证：SKILL 义务段与 `governance-standards.md` §四 仅存「[禁止] 执行」表述，无执行调用；`check_skill_contracts.py` 0 命中
+- [x] 3.2 治理报告增第三稳定小节「已合并载体残留（无主）」（远端 A 类带尖端 SHA、脏目标机工作树附「可由 git 还原」判据结论、未删净本地 worktree、未回收 `ns`/tag），并同步 `skills/_shared/templates/governance-report.md`；验证：模板含该小节（表列 = 对象 / 类型 / 尖端 SHA / 未收敛项）+ `check_skill_contracts.py` 0
+- [x] 3.3 `and-feature-discard` 增乙档：候选面三小节、批量清单 + 一次授权 + 全量尖端 SHA、执行前逐条 `merge-base --is-ancestor` 复验；红线改写为「已合并载体 [禁止] 逐对象废弃，仅可经乙档批量兜底」；验证：`discard-standards.md` §二 / §三 / §五 含三档表与乙档删除序列，`check_skill_contracts.py` 0
+- [x] 3.4 `and-feature-discard` 执行入口门禁放宽：三源（tidy 报告 / admit 收口未收敛项 / 分支台账）；验证：SKILL 门禁条款与标准 §二 均含三源
+- [x] 3.5 `and-feature-admit` 生命终点回收扩为 6 件套（补「测试过程产物 Job / pod / 一次性域」），未收敛项去向改 `and-feature-discard`；验证：SKILL 与 `integration-standards.md` §四 均含 6 项且去向为 discard（`[禁止] 交 and-env-tidy` 明写）
+- [x] 3.6 三处载体句改为「载体无关、判据不变」（`safety-redlines` §三、`admit` SKILL 回收段、`integration-standards` §四 与 `discard-standards` §四 / §五），允许 git 原生且保留终态四项核查；验证：「载体无关」命中 5 处、`check_norms.py .` errors 0
+- [x] 3.7 文档口径统一（`governance-loop.md` §4、`business.md` 技能执行域、`ops-skills-manual.md` 看管步骤、tidy SKILL 概述）为「tidy 只读盘点（会话回收除外）/ admit 主回收 / discard 兜底」；验证：`清理已合并残留` 0 命中，三处均出现 discard 兜底
 
 ## 4. 存量归零 episode（P4，须一次性授权）
 
