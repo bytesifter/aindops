@@ -49,3 +49,15 @@
 | R-2 | 台账 9 列 22 行原子记法 / ledger rc=0 | ✓ |
 | R-3 | pytest 10/10 / 源副本 diff 全 0 | ✓ |
 | R-4 | 四标准指针各 1 处 / 八文件 diff 全 0 | ✓ |
+
+## 入口轮（qualify · 机器 101 · shared-runner）
+
+- ensure-ready：`check --json` → `{"overall":"pass"}`
+- 分层执行：`test --layer unit --async` 双句柄 + `test --layer static --async`（同步完成）
+- 句柄与结局：
+  - `andops-unit-andops-bae2fc31`：wait rc=0 → collect rc=0，**368/368 pass**（fp `bae2fc31…`）
+  - `andops-unit-cli-bae2fc31`：wait rc=0 → collect rc=0，**114/114 pass**（fp 同上）
+  - `andops-static-shell-syntax-1794495301`：rc=0，证据落 `latest/checks/shell-syntax.json`（门禁首判 stale 即愈）
+- 证据回分支：scp 自目标机 `test-reports/latest/` → 本迭代目录（收证即清 Job，TTL 兜底）
+- 指纹一致性：证据 `bae2fc31…` = 本地现 tip（cacd8cdf）现算值；judge#1 快照 `978ebf9…` 为互引修复（8b6d6f52，非排除面文件）前的旧值，已被终态取代
+- 本地补充：`warm` 入口未暴露（记不适用）；build/up 不适用（systest/e2e 计划豁免，无构建产物消费方）
