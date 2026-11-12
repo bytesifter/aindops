@@ -24,7 +24,7 @@
 
 ## 5. 迭代目录与三件套（`AGENTS-docs.md` §1.8 产出义务）
 
-- [ ] 5.1 建 `dev-notes/feature/2026.11.12-wire-priority-contract-consumers/`：README.md（页脚 `**批次**：2026.11.12` + `**change 清单**：wire-priority-contract-consumers` + `**内容面**：norm`）+ 三件套（requirements.md 需求优先级表按判据 §七 v0.2 首用「评分」列；design.md 迭代技术方案；test-plan.md）。验证：三件套结构与 `skills/_shared/templates/dev-notes/` 模板骨架一致，需求表评分列记法合法且逐行带依据
+- [x] 5.1 建 `dev-notes/feature/2026.11.12-wire-priority-contract-consumers/`：README.md（页脚 `**批次**：2026.11.12` + `**change 清单**：wire-priority-contract-consumers` + `**内容面**：norm`）+ 三件套（requirements.md 需求优先级表按判据 §七 v0.2 首用「评分」列；design.md 迭代技术方案；test-plan.md）。验证：三件套结构与 `skills/_shared/templates/dev-notes/` 模板骨架一致，需求表评分列记法合法且逐行带依据
 
 ## 6. 集成验证
 
