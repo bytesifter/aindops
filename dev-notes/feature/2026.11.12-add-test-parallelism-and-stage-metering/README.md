@@ -15,6 +15,7 @@
 - spike 审计：`audit-suite-concurrency.md`（28 套件并发安全清单，设计 D2 前置）
 - 测试证据：`test-reports/`（qualify 时落 latest/ + runs/）
 
+**分支**：feature/add-test-parallelism-and-stage-metering
 **批次**：2026.11.12
 **change 清单**：add-test-parallelism-and-stage-metering
 
