@@ -125,13 +125,14 @@
 |----|---------|---------|---------------|
 | 单元 | `test --layer unit --app <被测单位>` | `latest/unit/<被测单位>/` | 目标机 ns Job；先于构建，失败即停 |
 | 系统内 | `test --layer systest --app <被测单位>` | `latest/systest/<被测单位>/` | 目标环境；跑在构建产物上 |
-| 端到端 | `test --layer e2e` | `latest/e2e/` | 目标环境；整项目一份 |
+| 端到端 | `test --layer e2e --env <活跃环境>` | `latest/e2e/` | 目标环境；整项目一份 |
 
 - 每份证据 [必须] 含 `summary.json`（机器读）+ `report.md`（人读，由 `summary.json` 渲染），体例见 `../_shared/templates/test-report.md`。
 - [必须] 覆盖全部义务：**Σ 各被测单位层标志数 + 1 份端到端**（被测单位与其层标志由 `deploy/project.yaml` 的 `test_units` 声明，见 `./norms/AGENTS-test.md` §1.1 与 `./norms/AGENTS-deploy.md` §10.1）。**两层语义分清**：计划表态段显式豁免的层（`stance: not_needed` + `reason` 非空，格式见 `./norms/AGENTS-test.md` §1.3）**不产生证据义务**，无需记证据；计划激活（`needed`）而实际未执行的层，证据 [必须] 记 `not_executed` + 原因（**承诺未兑现的事实记录**，交门禁裁决——与前者的「事前豁免、无证据」是两条不同通道，[禁止] 混用）。
 - [禁止] 手写 / 手抄 `summary.json`：由**收集方**从 junit 与 Job 结果派生；容器只报事实，`status` 不由被执行的容器写。
 - 证据 [必须] 绑定代码指纹（计算与排除面语义唯一权威见 `./norms/AGENTS-test.md` §3.2）：被测代码改任一字即失效，须重跑；[禁止] 复用上一版证据。
 - 这三类证据（`summary.json`）[必须] 作为 `and-feature-admit` 合并门禁（G3）的输入；门禁 [禁止] 解析 `report.md` 正文。
+- **异步形态的证据终点**：`--async` 只是提交；`wait` 终态（含 `Failed`）后 [必须] `test --collect` 收证，判定读 `summary.json`；[禁止] 以 `wait` 的退出码代替证据判定。
 - [必须] 归档前执行**场景覆盖核对**：判定标准与失败处理的权威见 `./norms/AGENTS-test.md` §4.2 门禁表「场景覆盖（归档前）」行。
 
 **change↔代码一致性核对报告（步骤 4 产物）**：

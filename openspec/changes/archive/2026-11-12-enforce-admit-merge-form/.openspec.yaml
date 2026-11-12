@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-11
+goal: 准入合并形态机械化：合并前形态预检、合并后形态断言、已合并对象归档前历史形态判定；FF / 绕过登记为形态异常并阻断
+skip_specs: true

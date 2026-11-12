@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-11
+goal: 迁面（opencode → dsh）后的执行面残留收敛：依赖真实仓的两处测试与过期文案改按声明面解析；自包含夹具显式保留 dual-host 兼容覆盖
+skip_specs: true

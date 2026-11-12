@@ -113,6 +113,12 @@ case "$1:$2" in
         # conditions 未填充的真实边界，场景 b 守卫点）。
         # (8)(10) 扩展档（异步 change 合入）：complete 直判 / interrupt 中断计数 / absent 档；
         # interrupt 档 = 前 RC_JOB_FAIL_TIMES 次 exit 1（观测中断，wait 场景 c 用，计数驱动）
+        # 单单位判定回归档（RC_JOB_MAP）：按 job 名前缀给出各自终态，供「两单位先败后过」用例
+        job_name="$3"
+        if [ -n "${RC_JOB_MAP:-}" ] && [ -f "${RC_JOB_MAP}" ]; then
+            map_mode="$(awk -v j="${job_name}" 'index(j,$1)==1 {print $2; exit}' "${RC_JOB_MAP}")"
+            [ -n "${map_mode}" ] && RC_JOB_COND_MODE="${map_mode}"
+        fi
         if [ "${RC_JOB_COND_MODE:-}" = "interrupt" ]; then
             n="$(cat "${RC_JOB_SEQ}" 2>/dev/null || printf '0')"; n=$((n+1)); printf '%s' "${n}" >"${RC_JOB_SEQ}"
             [ "${n}" -le "${RC_JOB_FAIL_TIMES:-0}" ] && exit 1
@@ -148,7 +154,28 @@ case "$1:$2" in
             printf 'Error from server (AlreadyExists): jobs "%s" already exists in namespace "%s"\n' "${RC_APPLY_DUP:-andops-x}" "${3}" >&2
             exit 1
         fi
-        if [ -n "${RC_APPLY_BODY}" ]; then cat >"${RC_APPLY_BODY}"; else cat >/dev/null; fi
+        body="${RC_APPLY_BODY:-${ANDOPS_HOME:-/tmp}/apply.last}"
+        mkdir -p "$(dirname "${body}")"
+        cat >"${body}"
+        # 单单位判定回归档（RC_JOB_FILE_MAP）：按 job 名前缀预置一次性域事实（rc.txt + junit.xml），
+        # 使同步路径能覆盖「前一个单位失败、后一个单位通过」的真实终态组合
+        if [ -n "${RC_JOB_FILE_MAP:-}" ] && [ -f "${RC_JOB_FILE_MAP}" ]; then
+            job_name="$(sed -n 's/^  name: //p' "${body}" | head -1)"
+            out_dir="$(sed -n 's#.*hostPath: {path: \(.*\), type: DirectoryOrCreate}.*#\1#p' "${body}" | head -1)"
+            if [ -n "${out_dir}" ]; then
+                while read -r pfx jrc jt js; do
+                    [ -n "${pfx:-}" ] || continue
+                    case "${job_name}" in
+                        ${pfx}*) : ;;
+                        *) continue ;;
+                    esac
+                    mkdir -p "${out_dir}"
+                    printf 'runner rc=%s\n' "${jrc}" >"${out_dir}/rc.txt"
+                    [ "${jt:-}" = "-" ] || printf '<testsuites><testsuite name="stub" tests="%s" failures="%s" errors="0" skipped="0"></testsuite></testsuites>\n' "${jt}" "${js:-0}" >"${out_dir}/junit.xml"
+                    break
+                done <"${RC_JOB_FILE_MAP}"
+            fi
+        fi
         exit 0 ;;
     get:deploy,sts,ds,rs,job|get:cronjob|get:pod)
         [ "${RC_SNAP_FAIL}" = "1" ] && exit 1
@@ -187,6 +214,12 @@ for a in "$@"; do
         *) url="${a}"; prev="" ;;
     esac
 done
+if [ "${mode}" = "get" ]; then
+    # tags/list 桩：check 就绪读面需要的 runner 镜像 tag 集合（与 agents-defaults machine 段一致）
+    case "${url}" in
+        */tags/list) printf '{"tags":["3.14","26","latest","py","node"]}\n'; exit 0 ;;
+    esac
+fi
 if [ "${mode}" = "hdr" ]; then
     # 404 档（死引用）：URL 含 RC_DEAD_MARK → 模拟 registry MANIFEST_UNKNOWN（curl -f 生效 → rc22）
     if [ -n "${RC_DEAD_MARK}" ] && case "${url}" in *"${RC_DEAD_MARK}"*) true ;; *) false ;; esac; then
@@ -349,6 +382,22 @@ t "(7-c) 预算到点超时退出（stderr 含超时提示）" "1" "$(grep -q '�
 t "(7-c) 超时前经轮询 GET 判定（调用序列含 get job）" "1" "$(grep -q '^get job ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 t "(7-c) 非长 timeout wait 出口（调用序列不含 wait）" "1" "$(grep -q '^wait ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 t "(7-c) 超时出口保留诊断转储（logs 被调用）" "1" "$(grep -q '^logs ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+
+# ---- (7-d) 单单位判定不被聚合污染：两单位「先败后过」，失败单位的聚合 rc 不得改写通过单位的证据 ----
+# 红/绿判别（TDD）：现行实现把聚合 rc 带进单单位判定（deploy.sh:931），第二个单位会被连带判 fail。
+# 判据 design.md D1「同函数修正（聚合污染）」；桩按 job 名前缀预置各自终态事实（RC_JOB_MAP / RC_JOB_FILE_MAP）。
+sync_map="${WORK}/sync.job.map"; sync_files="${WORK}/sync.job.files"
+printf '%s complete\n%s complete\n' "andops-unit-andops-" "andops-unit-cli-" >"${sync_map}"
+printf '%s 1 2 1\n%s 0 2 0\n' "andops-unit-andops-" "andops-unit-cli-" >"${sync_files}"
+reset_wait_scenario
+rc=0; RC_JOB_MAP="${sync_map}" RC_JOB_FILE_MAP="${sync_files}" \
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
+t "(7-d) 两单位异质结果：聚合退出码非零" "1" "${rc}"
+t "(7-d) 失败单位证据 status=fail" "fail" \
+    "$(jqf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/andops/summary.json" status)"
+t "(7-d) 通过单位证据 status=pass（不受前一单位失败污染）" "pass" \
+    "$(jqf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/summary.json" status)"
 
 # (8) 底座拆分契约（离线；判据 design.md D8：job_run 拆 job_submit / job_poll，同步形态复用底座）
 # ================================================================
@@ -523,6 +572,38 @@ PY_EOF
 t "(10-e) stdout 单对象 JSON（phase/rc/reason 完备）" "ok" "${j}"
 t "(10-e) 脉搏只在 stderr（stdout 无事件行）" "1" "$(grep -q 'Scheduled' "${WAIT_OUT}" && echo 0 || echo 1)"
 
+# ---- (10-f) Complete + runner rc≠0：退出码不掩盖失败事实；域内无 rc.txt 时 runner_rc=null 且不判失败 ----
+# 红/绿判别（TDD）：现行 wait 只读 conditions（Complete → rc=0），不读一次性域 rc.txt（F-20 假绿）。
+wreset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+dom10="${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}"
+mkdir -p "${dom10}"; printf 'runner rc=1\n' >"${dom10}/rc.txt"
+rc=0; run_wait --max-wait 2 --timeout 10 --json ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-f) Complete + runner rc=1 → 退出 1（不掩盖失败）" "1" "${rc}"
+j="$("${PY}" - "${WAIT_OUT}" <<'PY_EOF'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d["phase"] == "complete", d
+assert d["rc"] == 1, d
+assert d["runner_rc"] == 1, d
+assert "runner rc=1" in d.get("reason", ""), d
+print("ok")
+PY_EOF
+)"
+t "(10-f) --json 含 complete/rc=1/runner_rc=1/reason" "ok" "${j}"
+rm -rf "${dom10}"
+rc=0; run_wait --max-wait 2 --timeout 10 --json ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(10-f) 无 rc.txt → 退出 0（线索缺失不判失败）" "0" "${rc}"
+j="$("${PY}" - "${WAIT_OUT}" <<'PY_EOF'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d["phase"] == "complete", d
+assert d["rc"] == 0, d
+assert d["runner_rc"] is None, d
+print("ok")
+PY_EOF
+)"
+t "(10-f) --json runner_rc=null" "ok" "${j}"
+
 # ================================================================
 # (11) test --collect 收证 + recycle 一次性域 GC 契约（离线；判据 design.md D6/D8）
 # ================================================================
@@ -535,23 +616,45 @@ run_collect() { # $@ = 附加 env 赋值（经 env 中转）；CLI 参数固定�
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --collect --job "andops-unit-cli-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${COLL_ERR}"
 }
-creset() { # (11) 组场景复位 + 一次性域沙箱预置（junit.xml 占位）
+creset() { # (11) 组场景复位 + 一次性域沙箱预置（rc.txt + junit.xml 事实，供 collect 派生）
     reset_lib
     RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0 RC_NS_DELETE_FAIL=0 RC_JOB_ABSENT=0
     export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES RC_NS_DELETE_FAIL RC_JOB_ABSENT
     domroot="${WORK}/home/tmp/andops/${ns_expect}"; mkdir -p "${domroot}/andops-unit-cli-${fp8}"
-    printf '<testsuite name="stub"></testsuite>' >"${domroot}/andops-unit-cli-${fp8}/junit.xml"
+    printf 'runner rc=0\n' >"${domroot}/andops-unit-cli-${fp8}/rc.txt"
+    printf '<testsuites><testsuite name="stub" tests="2" failures="0" errors="0" skipped="0"></testsuite></testsuites>\n' >"${domroot}/andops-unit-cli-${fp8}/junit.xml"
     latestdir="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli"
     rm -rf "${latestdir}"; mkdir -p "${latestdir}"
 }
+set_domain_fact() { # $1=job $2=runner rc $3=tests $4=failures —— 覆盖一次性域事实（收证派生输入）
+    mkdir -p "${domroot}/$1"
+    printf 'runner rc=%s\n' "$2" >"${domroot}/$1/rc.txt"
+    printf '<testsuites><testsuite name="stub" tests="%s" failures="%s" errors="0" skipped="0"></testsuite></testsuites>\n' "$3" "$4" >"${domroot}/$1/junit.xml"
+}
 
-# ---- (11-a) collect 收证：终态确认 → 证据落 latest → 认领行移除 → 域用后即清 ----
+# ---- (11-a) collect 收证即派生：双文件 + 字段 + runs 归档 + 认领行移除 + 域用后即清 ----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle"   # 预置认领行（模拟提交时写入）
 rc=0; run_collect || rc=$?
 t "(11-a) collect rc=0" "0" "${rc}"
-t "(11-a) 证据落 latest（junit.xml 收证）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/junit.xml" ] && echo 1 || echo 0)"
-t "(11-a) 认领行移除（collect 后本句柄行不在认领锚）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle" 2>/dev/null && echo 0 || echo 1)"
+t "(11-a) summary.json 落到 latest（机器读面）" "1" "$([ -f "${latestdir}/summary.json" ] && echo 1 || echo 0)"
+t "(11-a) report.md 落到 latest（人读面）" "1" "$([ -f "${latestdir}/report.md" ] && echo 1 || echo 0)"
+t "(11-a) latest 不再落裸 junit（只留双文件）" "1" "$([ -f "${latestdir}/junit.xml" ] && echo 0 || echo 1)"
+t "(11-a) runs 归档 junit/rc.txt" "1" "$(ls "${REPO_ROOT}"/dev-notes/test-reports/${BRANCH}/runs/*/unit/cli/junit.xml >/dev/null 2>&1 && ls "${REPO_ROOT}"/dev-notes/test-reports/${BRANCH}/runs/*/unit/cli/rc.txt >/dev/null 2>&1 && echo 1 || echo 0)"
+j="$("${PY}" - "${latestdir}/summary.json" <<'PY_EOF'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d["layer"] == "unit", d
+assert d["unit"] == "cli", d
+assert d["status"] == "pass", d
+assert d["code_fingerprint"], d
+assert d.get("carrier") == "shared-runner", d
+assert d["counts"]["cases"] == 2 and d["counts"]["passed"] == 2, d
+print("ok")
+PY_EOF
+)"
+t "(11-a) summary 六字段齐（layer/unit/status/fingerprint/carrier/counts）" "ok" "${j}"
+t "(11-a) 认领行移除（collect 后本句柄行不在认领锚）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${latestdir}/.handle" 2>/dev/null && echo 0 || echo 1)"
 t "(11-a) 一次性域用后即清（job 目录已删）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
 
 # ---- (11-b) 句柄校验：非法格式 / 非 ns 归属拒绝 ----
@@ -585,6 +688,26 @@ creset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
 run_test_async
 t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 
+# ---- (11-e) 失败收证：证据状态由域内事实派生（rc=1 → fail；rc=2 → not_executed）----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+set_domain_fact "andops-unit-cli-${fp8}" 1 2 1
+rc=0; run_collect || rc=$?
+t "(11-e) 失败现场 collect rc=0（收证成功，判定交证据）" "0" "${rc}"
+t "(11-e) runner rc=1 → summary.status=fail" "fail" "$(jqf "${latestdir}/summary.json" status)"
+t "(11-e) fail 证据含 reason" "1" "$(jqf "${latestdir}/summary.json" reason | grep -q . && echo 1 || echo 0)"
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+set_domain_fact "andops-unit-cli-${fp8}" 2 2 0
+rc=0; run_collect || rc=$?
+t "(11-e) runner rc=2 → summary.status=not_executed" "not_executed" "$(jqf "${latestdir}/summary.json" status)"
+
+# ---- (11-f) 指纹拒绝：句柄 fp8 与当前树不符 → 不收证（证据与执行树必须对应）----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+set_domain_fact "andops-unit-cli-deadbeef" 0 2 0
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --collect --job "andops-unit-cli-deadbeef" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
+t "(11-f) 指纹不符非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(11-f) 报错含「指纹」" "1" "$(grep -q '指纹' "${COLL_ERR}" && echo 1 || echo 0)"
+
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
     RC_JOB_COND_MODE RC_JOB_REASON RC_JOB_SEQ RC_JOB_FAIL_TIMES RC_JOB_ABSENT \
@@ -602,6 +725,38 @@ rc=0; bash "${ENTRY}" test --layer unit --env test --branch "${GUARD_BRANCH}" >"
 t "(6n) 页脚不符 rc≠0（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(6n) 输出含两侧分支名" "1" "$(grep -q "${GUARD_BRANCH}" "${OUT}" && grep -q 'contract-other-branch' "${OUT}" && echo 1 || echo 0)"
 rm -rf "${GUARD_DIR}"; GUARD_DIR=""
+
+# ================================================================
+# (12) e2e env 解析（离线；判据 design.md D3：--env > 唯一 envs/*.env > 快速失败）
+# ================================================================
+# 红/绿判别（TDD）：现行 e2e 用字符串拼 "--env ${envname}"，未传 --env 时空值吞掉 --branch
+# （F-03：11.1s 必败）；多环境/不存在环境也不快速失败。
+E2E_ERR="${WORK}/err-e2e"
+run_e2e() { # $@ = env 赋值（ANDOPS_ENVS_DIR 等）；CLI 不带 --env；stdout→OUT、stderr→E2E_ERR
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 env "$@" \
+        bash "${ENTRY}" test --layer e2e --branch "${BRANCH}" >"${OUT}" 2>"${E2E_ERR}"
+}
+# ---- (12-a) 无 --env + 唯一 envs/*.env（本仓仅 test.env）→ 六步全跑、env 自动解析为 test ----
+reset_scenario
+rc=0; run_e2e || rc=$?
+t "(12-a) 无 --env 但环境唯一 → rc=0（不再空值吞参数）" "0" "${rc}"
+t "(12-a) env 解析为 test（步骤串完整）" "1" "$(grep -q 'e2e step: up --env test --branch' "${E2E_ERR}" && echo 1 || echo 0)"
+t "(12-a) 无「未知参数」失败" "1" "$(grep -q '未知参数' "${E2E_ERR}" && echo 0 || echo 1)"
+t "(12-a) e2e 证据 status=pass" "pass" "$(jqf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/e2e/summary.json" status)"
+# ---- (12-b) 多环境且无 --env → 快速失败并列出可选环境 ----
+ENVS_MULTI="${WORK}/envs-multi"; mkdir -p "${ENVS_MULTI}"
+printf '# 多环境桩 a\n' >"${ENVS_MULTI}/alpha.env"
+printf '# 多环境桩 b\n' >"${ENVS_MULTI}/beta.env"
+reset_scenario
+rc=0; run_e2e ANDOPS_ENVS_DIR="${ENVS_MULTI}" || rc=$?
+t "(12-b) 多环境无 --env 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(12-b) 报错含「缺 --env」并列出可选环境" "1" "$(grep -q '缺 --env' "${E2E_ERR}" && grep -q 'alpha' "${E2E_ERR}" && echo 1 || echo 0)"
+# ---- (12-c) --env 指向不存在的环境声明 → 快速失败 ----
+reset_scenario
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 \
+    bash "${ENTRY}" test --layer e2e --env nope --branch "${BRANCH}" >"${OUT}" 2>"${E2E_ERR}" || rc=$?
+t "(12-c) 不存在的 env 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(12-c) 报错含 env 文件不存在" "1" "$(grep -q 'deploy/envs/nope.env' "${E2E_ERR}" && echo 1 || echo 0)"
 
 # ================================================================
 # (1)(2)(3)(5r)(6)(6d) 目标机全动词链（kubectl 缺失 → 显式 SKIP，不计 fail）

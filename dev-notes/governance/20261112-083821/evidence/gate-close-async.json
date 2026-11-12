@@ -1,0 +1,74 @@
+﻿{
+  "allowed": false,
+  "reasons": [
+    "systest/andops：证据状态 fail（失败 0 / 错误 0）",
+    "e2e 证据缺失（计划承诺未兑现）：未在迭代 test-reports 与根 dev-notes/test-reports 的latest/ 内找到代码指纹前 7 位为 d391cde 的证据（已扫描 2 个证据根目录）"
+  ],
+  "notes": [],
+  "per_layer": {
+    "unit": "pass",
+    "systest": "fail",
+    "e2e": "missing"
+  },
+  "per_check": {
+    "shell-syntax": "pass"
+  },
+  "task_completeness": null,
+  "docs_triad": {
+    "requirements": "ok",
+    "design": "ok",
+    "test-plan": "ok",
+    "cross_refs": "ok"
+  },
+  "iteration_binding": {
+    "status": "ok",
+    "profile": "delivery",
+    "carried": [
+      "close-async-evidence"
+    ],
+    "iterations": [
+      "2026.11.11-close-async-evidence"
+    ],
+    "declared": {
+      "2026.11.11-close-async-evidence": [
+        "close-async-evidence"
+      ]
+    },
+    "batches": {
+      "2026.11.11-close-async-evidence": "2026.11.11"
+    },
+    "orphans": [],
+    "undeclared": [],
+    "legacy": [],
+    "notes": []
+  },
+  "evidence_source": {
+    "unit/andops": "2026.11.11-close-async-evidence",
+    "unit/cli": "2026.11.11-close-async-evidence",
+    "systest/andops": "2026.11.11-close-async-evidence"
+  },
+  "plan_source": "2026.11.11-close-async-evidence",
+  "iteration": "2026.11.11-close-async-evidence",
+  "iteration_status": "ok",
+  "iteration_reason": null,
+  "pure_doc": {
+    "declared": null,
+    "review": "not_declared",
+    "violations": []
+  },
+  "reverify": {
+    "expected_fingerprint": "d391cde53d3e51487bb95fb4f324fa3fa0dbd495dbe06ec1426311d95dc20e6f",
+    "needed_layers": {
+      "unit": [
+        "andops",
+        "cli"
+      ],
+      "systest": [
+        "andops"
+      ],
+      "e2e": null
+    },
+    "machine_pointer": "101",
+    "master_ahead_commits": 1
+  }
+}

@@ -41,7 +41,7 @@
 | 证据 `status=fail`（含 `invalid_skips>0`） | 阻断：有失败 | 放行（显式豁免） |
 | 证据 `status=not_executed` / 证据缺失 / 指纹过期 / carrier 与声明不符（过期） | 阻断：承诺未兑现 | 放行（显式豁免） |
 
-[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `carrier` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。表态依据为迭代 `test-plan.md` 的 ` ```test-stances ` 机器读表态段（格式与三态语义见 `./norms/AGENTS-test.md` §1.3），计划散文不参与激活判定；`stance: not_needed` 且 `reason` 为空或缺失的层视同 `needed`（未给理由的豁免无效），段或层缺失视同 `needed`（沉默从严，未表态 = 未豁免）。
+[必须] 门禁只读 `summary.json` 的 `status` / `code_fingerprint` / `carrier` / `counts.invalid_skips`，[禁止] 解析 `report.md` 正文推断结论。异步形态下 `wait` 终态不是判定：终态（含 `Failed`）后 [必须] 经 `test --collect` 收证，门禁仍只读 `summary.json`；[禁止] 以 `wait` 的退出码代替证据判定。表态依据为迭代 `test-plan.md` 的 ` ```test-stances ` 机器读表态段（格式与三态语义见 `./norms/AGENTS-test.md` §1.3），计划散文不参与激活判定；`stance: not_needed` 且 `reason` 为空或缺失的层视同 `needed`（未给理由的豁免无效），段或层缺失视同 `needed`（沉默从严，未表态 = 未豁免）。
 
 [必须] 同层多被测单位：任一单位的证据非 `pass` 即该层阻断。单位齐全性按声明面 `test_units` **逐义务单位对账**——缺席的义务单位即缺证据（份数对账 fail-closed，[禁止] 只核对已存在证据的份数）；激活层无任何单位负该层义务 = 声明面与计划矛盾，阻断。
 
@@ -59,6 +59,10 @@
 
 [必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
 
+[必须] 合并前记录两个 SHA：`before = git -C <master> rev-parse HEAD`、`feature = git -C <master> rev-parse feature/<分支>`；并先跑 `python ../_shared/worktree_merge_form.py --dir <master> --feature "$feature"`。取值处理：`pending`（退出 `0`）-> 可合并；`already_merged`（退出 `0`）-> [禁止] 重复合并，按「已合并(形态 ok)」进入 §五 并在报告记 `merge_sha`；`bypassed`（退出 `1`）-> 停（[禁止] 合并 / 归档 / 收口 / 发布），报告「已入主干但无合并提交」；`undecidable`（退出 `2`）-> 停（不可判 [禁止] 当通过）。
+
+[必须] 合并后在**任何副作用**（回收派生对象 / 归档 / 收口 / 发布）之前跑 `python ../_shared/worktree_merge_form.py --dir <master> --feature "$feature" --before "$before"`：`ok` -> 记 `merge_sha`；`invalid` / 退出 `2` -> 停，报告 HEAD、两父与 reason，[禁止] 继续归档与发布。恢复（回到 `before` 重做 `--no-ff`）是破坏性动作，[必须] 经人确认；冲突解决后重新合并的，[必须] 重新记录 `before` 再跑上述两步。
+
 [必须] 合并后回收获分支 **分支派生对象**（**目标机工作树 + ns + 镜像 tag**，分支生命终点；判据 `./norms/AGENTS-deploy.md` §四），按操作类型分属两侧：
 
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
@@ -71,6 +75,8 @@
 ## 五、变更归档
 
 [必须] 归档资格 [必须] 在 feature→master 合并**之后重新求值**——关联分支「当前」已合并 master（含本轮刚合并的分支）或无关联分支；change 存在未完成任务时经人判放行（见 §三）。[禁止] 沿用合并前 `classify.archives` 快照的 `archive_ready`。执行 **openspec 归档流程**（`openspec archive <change>`：change 移入 archive/ + spec delta 合并进主 spec）；openspec 工具原生 validate 作第二道防线。
+
+[必须] 对任何以「已合并」身份进入归档的对象（本轮合并或运行前已合并），归档前以 `feature` 尖端 SHA 跑一次 `python ../_shared/worktree_merge_form.py --dir <master> --feature <SHA>` 历史形态判定：`bypassed` / 退出 `2` -> [禁止] 归档，记「形态异常（有祖先关系、无合并提交）」；`already_merged` -> 把 `merge_sha` 记入报告后再归档。
 
 [必须] 归档触发门控：关联分支未合并 master [禁止] 归档（先走门禁合并）。change 存在未完成任务 → [必须] 列出 + 交人判（apply 没做完=停 / archive 阶段=放行），判定与理由留痕（写入收口报告）。**归档组任务 = `openspec archive` 通过即达成**（不要求逐条勾选；`-y` 下 openspec 对未完成任务仅警告）。
 

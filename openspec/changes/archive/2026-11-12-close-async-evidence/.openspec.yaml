@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-11
+goal: 修通异步测试证据链三处断点：collect 派生 summary.json/report.md 并绑定指纹、wait 暴露域内 runner 事实不掩盖失败、e2e 缺省环境解析与健壮传参
+skip_specs: true
