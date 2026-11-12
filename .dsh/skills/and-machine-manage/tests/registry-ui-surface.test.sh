@@ -22,9 +22,18 @@ CAPS="${AM_RUI_CAPS:-${SKILL}/scripts/provision/capabilities.tsv}"
 CHECK="${AM_RUI_CHECK:-${SKILL}/scripts/checks/check.sh}"
 BASELINE="${AM_RUI_BASELINE:-${SKILL}/scripts/lib/baseline.env}"
 
-# 机器声明面：由机器声明面指针 machines/active 解析当前机器名
-MACHINES_DIR="${AM_RUI_MACHINES:-${ROOT}/.opencode/machines}"
+# 机器声明面：当前宿主面（.opencode / .dsh）下的 machines/active 解析当前机器名；
+# 宿主面由声明面解析唯一权威给出（skills/_shared/declaration_root.sh），[禁止] 写死某一面。
 fail=0
+if [ -n "${AM_RUI_MACHINES:-}" ]; then
+    MACHINES_DIR="${AM_RUI_MACHINES}"   # 覆盖口：夹具 / 负向自调用可注入
+else
+    # shellcheck source=../../_shared/declaration_root.sh
+    . "${ROOT}/skills/_shared/declaration_root.sh"
+    HOST_DIR="$(ad_declaration_root "${ROOT}")" \
+        || { echo "FAIL  (a) 声明面不可解析（${ROOT} 下缺 andops.yaml）"; HOST_DIR=""; fail=1; }
+    MACHINES_DIR="${ROOT}/${HOST_DIR}/machines"
+fi
 
 # ---- (a) 声明面 ----
 grep -q 'REGISTRY_UI=' "${PROVISION}" \

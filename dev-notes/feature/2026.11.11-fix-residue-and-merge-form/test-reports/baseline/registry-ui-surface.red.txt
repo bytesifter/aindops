@@ -1,0 +1,10 @@
+FAIL  (a) 未解析到机器声明面（/d/code/andops/.agents/worktrees/fix-declaration-residue/.opencode/machines/active）
+PASS  (b) 构造：同源代理（禁直连）
+PASS  (c) 能力单元：ensure-registry-ui(pre=ensure-runtime)
+PASS  (d) 判定项：registry-ui 功能性（回环取目录）
+PASS  (e) 播报与判定同源且条件式
+PASS  (f) 镜像清单含 UI 镜像且已 pin
+PASS  负向：跨源构造被守卫拒绝
+PASS  负向：删除判定项被守卫拒绝
+
+registry-ui-surface.test: FAIL

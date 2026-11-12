@@ -60,7 +60,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 停止（目标塌）
 
-非 master / 语义冲突交人 / git 写失败（merge / push / commit）。其余失败记账 + 继续。
+非 master / 语义冲突交人 / git 写失败（merge / push / commit）/ 合并形态异常（`worktree_merge_form` 判 `bypassed` / `invalid` / 退出 2）。其余失败记账 + 继续。
 
 ## 标准驱动
 

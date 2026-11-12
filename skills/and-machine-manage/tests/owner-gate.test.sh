@@ -88,6 +88,7 @@ export REGISTRY_DATA_DIR="/srv/registry" STORAGE_CLASS="local-path" \
     HOST_BASELINE_OS_FAMILY="ubuntu" HOST_BASELINE_OS_MIN="26.04" \
     HOST_BASELINE_KERNEL_MIN="7.0.0" HOST_BASELINE_APPARMOR_MIN="5.0" ARCH="amd64"
 REPO="$(cd "${HERE}/../../.." && pwd)"   # 仓库根（provision.sh 用 --repo 定位机器面）
+HOST_DIR="$(am_host_dir "${REPO}")" || { echo "FAIL  声明面不可解析（${REPO} 下缺 andops.yaml）"; HOST_DIR=""; fail=$((fail+1)); }
 TMPM="$(mktemp -d)"
 printf 'ensure-k8s||configure-k8s|env\n' > "${TMPM}/env-only.tsv"
 mkdir -p "${TMPM}/bin"
@@ -139,9 +140,9 @@ tg "证据未观测：确认单记 未观测" "未观测" "${OUT}"
 # off 直行：闸门关闭的正式路径是【机器声明面显式 off】（design D1；机器面压过环境临时值，
 # am_load_machine 无条件 source 声明文件）——构造摘除 OWNER_GATE 的临时仓库根模拟 off 声明。
 OFFROOT="$(mktemp -d)"
-mkdir -p "${OFFROOT}/.opencode/machines"
-printf 'env: auto\n' > "${OFFROOT}/.opencode/andops.yaml"
-grep -v '^OWNER_GATE=' "${REPO}/.opencode/machines/101.env" > "${OFFROOT}/.opencode/machines/101.env"
+mkdir -p "${OFFROOT}/${HOST_DIR}/machines"
+printf 'env: auto\n' > "${OFFROOT}/${HOST_DIR}/andops.yaml"
+grep -v '^OWNER_GATE=' "${REPO}/${HOST_DIR}/machines/101.env" > "${OFFROOT}/${HOST_DIR}/machines/101.env"
 run_prov_off() { PATH="${TMPM}/bin:${PATH}" AM_CAPABILITIES="${TMPM}/env-only.tsv" \
     OWNER_GATE=off bash "${PROV}" --machine 101 --repo "${OFFROOT}" --yes "$@" 2>&1; }
 OUT="$(run_prov_off)"; RC=$?
