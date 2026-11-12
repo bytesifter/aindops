@@ -112,7 +112,7 @@ case "$1:$2" in
         exit 0 ;;
     get:job)
         # 对象侧对账档（(5-j)）：jsonpath 含 .items[*] 即「Job 列表」形态，输出 RC_SWEEP_JOBS 行
-        if printf '%s' "$*" | grep -q '.items\[*\]'; then
+        if printf '%s' "$*" | grep -qF '.items['; then
             printf '%b\n' "${RC_SWEEP_JOBS:-}"
             exit 0
         fi
