@@ -20,7 +20,7 @@
 
 ## 4. 四 skill 指针接线（消费方义务）
 
-- [ ] 4.1 `and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard` 的 `references/` 标准各加一行「登记与定级按 `norms/AGENTS-priority.md` §七记法执行」指针，[禁止] 复述判据正文；四处源面改动的 `.dsh/` 部署副本同轮同步（D6）。验证：四源文件 grep 指针各命中 1 处且不含判据维度 / 权重 / 标签表内容，八文件（源 + 副本）逐一 `git diff --no-index` 为空
+- [x] 4.1 `and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard` 的 `references/` 标准各加一行「登记与定级按 `norms/AGENTS-priority.md` §七记法执行」指针，[禁止] 复述判据正文；四处源面改动的 `.dsh/` 部署副本同轮同步（D6）。验证：四源文件 grep 指针各命中 1 处且不含判据维度 / 权重 / 标签表内容，八文件（源 + 副本）逐一 `git diff --no-index` 为空
 
 ## 5. 迭代目录与三件套（`AGENTS-docs.md` §1.8 产出义务）
 
