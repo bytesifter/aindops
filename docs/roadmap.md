@@ -143,11 +143,11 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 
 | 编号 | 问题 | 证据（短指针） | 影响 | 状态 | 去向 |
 |---|---|---|---|---|---|
-| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | `deploy/deploy.sh:786-830` vs `:939` | 异步链路不可用于准出，只能回退同步 | 待修 | `async-evidence-close`（拟立） |
+| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | `deploy/deploy.sh:795-839` vs `:383` | 异步链路不可用于准出，只能回退同步 | 已关闭(close-async-evidence) | `close-async-evidence` |
 | F-02 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284` | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | 待修 | `align-entry-iteration-parse`（拟立） |
-| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | `deploy/deploy.sh:949` | e2e 演练必失败（实测 11.1s 失败） | 待修 | `fix-e2e-env-default`（拟立） |
+| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | `deploy/deploy.sh:958` | e2e 演练必失败（实测 11.1s 失败） | 已关闭(close-async-evidence) | `close-async-evidence` |
 | F-04 | 根 `dev-notes/test-reports/` 回落收容与「不开常设收容目录」冲突；三处模板仍指旧路径 | `norms/AGENTS-docs.md:137/143/149`；`skills/_shared/templates/{qualify-report,test-report,integration-report}.md` | 允许「无主证据」进门禁扫描面 | 暂缓 | 复议触发点：证据归属模型（缺迭代目录时行为）定稿后复评 |
-| F-05 | 准入链被绕过：master 已 fast-forward、门禁 `carried []` 空跑 | `git reflog master`；本轮回跑 `iteration_binding.status=ok` | 无合并提交、无归档、无收口报告 | 已派发(enforce-admit-merge-form) | `enforce-admit-merge-form` |
+| F-05 | 准入链被绕过：master 已 fast-forward、门禁 `carried []` 空跑 | `git reflog master`；本轮回跑 `iteration_binding.status=ok` | 无合并提交、无归档、无收口报告 | 已关闭(enforce-admit-merge-form) | `enforce-admit-merge-form` |
 | F-06 | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145` | 记录不可机械核对、结论字段缺失 | 待修 | `conform-qualify-report`（拟立） |
 | F-07 | qualify 模板缺「内容面审计」节，而 SKILL 要求写入；closeout 4.3 记 `[x]` 但模板未改 | `and-feature-qualify/SKILL.md:61` vs 模板（最后修改 2026-11-08） | skill 契约与模板不一致 | 待修 | `complete-content-face-section`（拟立） |
 | F-08 | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps` 补 5.2 |
@@ -161,8 +161,8 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-16 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
 | F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | `cli/src/args.ts:88`（缺省 `target: "opencode"`）；实测 2026-11-11 在 dsh-plugins 未传 `--target` 即装出整套 opencode 面（本机并无 opencode） | 新项目易装错宿主，装出「用不了」的面 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
 | F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | `cli/src/commands.ts:338` 对「已安装」只 warn 后继续；`cli/src/opencode.ts:62` 声明面路径 = `<hostDir>/andops.yaml`；`declaration_root.py` split 分支 | 项目进入不可用态，且需手工删面才能恢复 | 已关闭(migrate-self-host-face-to-dsh) | `migrate-self-host-face-to-dsh` |
-| F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | `skills/and-machine-manage/tests/registry-ui-surface.test.sh:26`（`MACHINES_DIR=.../.opencode/machines`）；同类残留另见 `read-face-contract.test.sh:29` / `check-host-baseline.test.sh:39` / `check-ingress-probe.test.sh:40` | 集成验证 systest 失败（本轮回传证据）；迁移面未收干净 | 已派发(fix-declaration-residue) | `fix-declaration-residue` |
-| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 待修 | `fix-async-wait-rc`（拟立） |
+| F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | `skills/and-machine-manage/tests/registry-ui-surface.test.sh:26`（`MACHINES_DIR=.../.opencode/machines`）；同类残留另见 `read-face-contract.test.sh:29` / `check-host-baseline.test.sh:39` / `check-ingress-probe.test.sh:40` | 集成验证 systest 失败（本轮回传证据）；迁移面未收干净 | 已关闭(fix-declaration-residue) | `fix-declaration-residue` |
+| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | 本轮 async systest 作业目录 `~/.andops/tmp/andops/andops-master/andops-systest-andops-b9469192/rc.txt` = `runner rc=1`，而 `wait --timeout 900 --json` 输出 `{"phase":"complete","rc":0}` | 异步路径会静默放行失败；消费方只信 wait 则门禁失真 | 已关闭(close-async-evidence) | `close-async-evidence` |
 | F-21 | 入口 `recycle` 七类负载快照采集失败即全停，ns / 镜像 tag 无法回收 | `deploy/deploy.sh:1135-1142`（任一采集失败 hard_stop）；2026-11-11 discard 轮 21/21 rc=2；admit 轮同报 | 已授权的派生残留只能「记账保留」，清理链断在最后一步 | 待修 | `fix-recycle-snapshot`（拟立） |
 | F-22 | dsh 宿主缺操作面：会话清单、本地工作树删除、G1 门禁均依赖 OpenCode 面 | `dev-notes/governance/20261111-213115/report.md`：`session_source=api+cli-failed`、`worktree_source=db-failed`；`worktree_gate.py:86` 无 `session.directory` 即拒；W1/W2 删除 N/A | tidy/admit/discard 在 dsh 上无法按标准闭环；三 skill 实际跳过 G1，退回手工 git 校验 | 待修 | `port-dsh-ops-plane`（拟立） |
 | F-23 | 归档就绪的 complete change 无入口回收入 `archive/` | `openspec list`：`iteration-as-declared-unit` / `add-dsh-target` 均 complete；admit 只归档本轮处理对象 | active 列表长期混入完成项，归档债累积 | 待修 | `reclaim-archive-ready-changes`（拟立） |
@@ -172,6 +172,8 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 | F-27 | master 集成证据不闭合：证据根按调用时刻取时间戳；T2 改动 `docs/roadmap.md` 后指纹失配 | target `20261111-172951`（unit）与 `.../173225`（systest）分目录；T2 证据指纹 `b9469192…` vs 当前 HEAD `33ef725c…`（`FINGERPRINT_EXCLUDES` 不含 `docs`） | 「一次 admit 一个目录 / 证据与最终树同指纹」不成立，复核需人工拼装 | 待修 | `fix-integration-evidence-integrity`（拟立） |
 | F-28 | 盘面源不可得时空集被当作真实空集（fail-open） | inventory `sessions=[]` 且 `session_source=api+cli-failed`；`worktree_classify.py:227` 仍判 cleanup；gate 则拒绝 | 若绕过 G1（本轮即如此），可能误清理活跃 / 当前会话工作树 | 待修 | `fail-closed-degraded-source`（拟立） |
 | F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | `deploy/deploy.sh:625-673` 的 Job 清单无 `ttlSecondsAfterFinished`；`job_run` 只在提交前删同名 Job；`test --collect` 与 `sweep_orphans` 只清 hostPath 域；101 实测 36 Completed / 46 Job / TTL 全空（master ns 6 个） | 每轮测试新增 2–4 个 Completed pod + Job；master ns 无上限累积；节点容器日志与 etcd 对象持续增长 | 待修 | `prune-completed-jobs`（拟立） |
+| F-30 | 准入豁免无独立通道与人工确认：计划 `not_needed` 在合并门禁生效，但 master 集成验证不读该表态、仍三层全跑；缺「T1 人确认 → 记录 → T2 复用」机制 | `skills/and-feature-admit/references/integration-standards.md:23`（计划唯一通道）、`:142`（三层全跑）；`skills/_shared/worktree_merge_check.py:1462`（not_needed→skipped）；`dev-notes/governance/20261111-171845/report.md:27`（T1 systest skipped）vs `:75`（T2 systest 27/28 fail） | 同一轮两套豁免语义；计划被迫承担「欠账」；准入无人工确认点；T1/T2 结论可相反 | 待修 | `admit-waiver-confirmation`（拟立） |
+| F-31 | 准入在 master worktree 以 `--ref` 评估分支时，迭代解析 / 计划读取 / 证据扫描仍绑定工作区：master 无分支迭代与证据 → 计划视为缺失（全层 needed）、证据全 missing | 实测 `--dir <master> --branch feature/fix-residue-and-merge-form --iteration … --ref …` → `docs_triad=ok`、`plan_source=null`、reasons「测试计划缺失」、`per_layer` 全 missing；`skills/_shared/worktree_merge_check.py:460`（resolve_iteration 目录遍历）、`:530`（plan_text_of 直读文件）、`:950`（证据 glob） | 按「dir=master + ref」跑门禁，任何未合并分支都判无计划 / 无证据；实际准入报告改用 feature worktree 回避，但 `integration-standards` 未写死该口径 | 待修 | `align-admit-ref-reads`（拟立） |
 
 ## 八、角色分工
 
@@ -193,6 +195,6 @@ AndOps（AI 原生产研工具）以可复用能力（规范 + skill + 工具）
 - **闭环红线**：能力以「`AGENTS-*.md` 规范 + `skills/` 执行 + 证据落点」三件闭环为准；对外文章（`articles/`）可引用本路线图，但不作权威来源承重。
 - **§7.1 问题表定位**：是**状态快照**、不是路线承诺；状态与关闭以「去向」列为准，不参与门禁与验收（表 schema 见该节自身，此处不复述）。
 
-**最后更新**：2026-11-11
-**版本**：1.5
+**最后更新**：2026-11-12
+**版本**：1.6
 **相关文件**：./architecture/business.md（系统概览）、../norms/AGENTS-project.md §6.3（细化链）、../norms/AGENTS-glossary.md（名词索引）
