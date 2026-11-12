@@ -10,14 +10,14 @@
 
 ## 2. 入口止血（P2）
 
-- [ ] 2.1 `deploy.sh` `verb_recycle` 两段化：删除 `ns` 与域 GC 不再受镜像判据 `hard_stop` 牵连（判据失败只锁 tag 并记「不应删（判据不可得）」）；验证：`deploy/tests/entry-contract.test.sh` 现有 (5-a)…(5-e) 五场景全绿且 (5-e) 仍断言零删除
-- [ ] 2.2 七类采集改为逐类执行并保留 `kubectl` 失败摘要，报因点名失败类型；验证：桩令 `deploy,sts,ds,rs,job` 一类失败 → 报因含该类型名（新增 (5-g) 场景断言），不再只输出「七类未取全」
-- [ ] 2.3 候选镜像为空集时免采快照；验证：新增 (5-f)「候选空 + 快照桩失败 → rc=0 且 ns 与域已回收」
-- [ ] 2.4 `job_submit` 的 Job 清单增 `ttlSecondsAfterFinished`，取值读 `norms/agents-defaults.yaml` 的 `deploy.job_ttl`（未声明时用内置兜底），并断言 TTL ≥ `activeDeadlineSeconds`(3600) + 收证窗口；验证：`bash -n deploy/deploy.sh`、桩断言渲染出的 Job YAML 含该字段
-- [ ] 2.5 `test --collect` 收证成功后显式删除该句柄 Job（成功与失败两路都清）；验证：桩断言 `kubectl delete job` 被调用且清理后域与认领行同步消失
-- [ ] 2.6 `sweep_orphans` 扩为对象侧对账：对「终态且无认领行」的 Job 按四态记账（`已回收` / `不应删(附因)`），不承担主删除；验证：桩造 1 个孤儿 Job + 1 个活跃 Job → 报告两行且活跃项记「不应删」
-- [ ] 2.7 `deploy/README.md` 的 `recycle` 动词契约句更新（两段语义 + 四态 + 免采条件），并补「Job 持有期」一句；验证：README 与 `entry-contract.test.sh` 场景数一致，测试全绿
-- [ ] 2.8 在 101 上对一个现存 feature `ns` 跑 `recycle` 取证：成功则记 rc=0 且 `ns` 消失，失败则报因须含具体采集类型与 `kubectl` 摘要；验证：治理报告 `异常` 节记录该次实测结论（这是 D2「逐类记因」的首次根因证据）
+- [x] 2.1 `verb_recycle` 两段化：段一只保留「目标事实不可得」全停（rc=2、`ns` 不删）；段二判据失败只锁镜像 tag（记「不应删（判据不可得）」），`ns` 回收与域 GC 照常；验证：101 实机 `entry-contract.test.sh` 全绿（含 (5-e) 改写与新增 (5-i)）
+- [x] 2.2 七类采集改三条命令**逐类**执行并保留 `kubectl` 失败摘要，报因点名失败类型；验证：新增 (5-h) 桩令 `cronjob` 失败 → 报因含 `cronjob`；实机全绿
+- [x] 2.3 候选镜像为空集时免采快照；验证：新增 (5-g)「候选空 + 快照桩失败 → rc=0、未发起采集、`ns` 已回收」
+- [x] 2.4 `job_submit` 增 `ttlSecondsAfterFinished`（读 `deploy.job_ttl`，缺省 7200，**低于下限 3720 直接 die**）；验证：`bash -n` + (9-b) 桩断言 apply 体含该字段
+- [x] 2.5 `test --collect` 收证后显式删该 Job（成功 / 失败两路都清，删除请求失败只记账）；验证：(9)/(11) 场景全绿 + collect 日志含「Job 清理」
+- [x] 2.6 对象侧对账（终态 / 进行态各一行「不应删」）落在 **collect**（async 提交路径 [禁止] `get job` 轮询）；验证：新增 (5-j) 两行断言 + (9-c)「async 无 `get job`」保持全绿
+- [x] 2.7 `deploy/README.md` 的 `recycle` 动词契约句更新（两段语义 + 四态 + 免采条件 + 判据不可得），`test --async` / `--collect` 条目补 Job 持有期与收证即清；验证：README 与测试场景一致，101 实机 `pass=155 fail=0`
+- [ ] 2.8 在 101 上对一个现存 feature `ns` 跑 `recycle` 取证：成功则记 rc=0 且 `ns` 消失，失败则报因须含具体采集类型与 `kubectl` 摘要；验证：治理报告 `异常` 节记录该次实测结论（并入 P4 的授权执行轮，与 4.3 同一次动作）
 
 ## 3. 拉回设计：tidy 只读 / discard 兜底 / admit 补项（P3）
 
