@@ -4,10 +4,10 @@
 
 ## 1. 需求台账（checker TDD 对 + 台账本体）
 
-- [ ] 1.1 编写需求台账 checker 测试 `skills/_shared/tests/test_check_demand_backlog.py`：覆盖编号格式唯一不复用、状态闭集（待立项 / 已立项(<change>) / 暂缓(<复议触发点>) / 已拒绝(<理由>)）、暂缓行必含复议触发点、已拒绝行必含理由、索引段行含关闭依据、通过样例（先例 `test_check_issue_ledger.py`）。验证：pytest 该文件红（实现未存在）
-- [ ] 1.2 实现 `skills/_shared/tests/check_demand_backlog.py`（纯标准库，缺省路径 `dev-notes/backlog.md`，用法对齐 `check_issue_ledger.py`）。验证：1.1 全绿；对 `dev-notes/issues.md` 跑出结构错误（防误用）
-- [ ] 1.3 新建 `dev-notes/backlog.md`：头部写定位（对内、常驻、[禁止] 在 feature worktree 修改）+ 登记判据（现状不对 = 问题去 issues.md；方向 / 能力缺失 = 需求进本表）+ 状态闭集与生命周期 + 五维打分指针（`norms/AGENTS-priority.md`）；开放表登记 `D-01..D-05`（取数 = `docs/roadmap.md` §七 5 条，按判据打分，校准锚 `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9）；索引段空表起。验证：`python skills/_shared/tests/check_demand_backlog.py` 退出 0
-- [ ] 1.4 文档：`dev-notes/README.md` 常驻台账索引补 `backlog.md` 一行。验证：读回确认行存在且指向文件存在
+- [x] 1.1 编写需求台账 checker 测试 `skills/_shared/tests/test_check_demand_backlog.py`：覆盖编号格式唯一不复用、状态闭集（待立项 / 已立项(<change>) / 暂缓(<复议触发点>) / 已拒绝(<理由>)）、暂缓行必含复议触发点、已拒绝行必含理由、索引段行含关闭依据、通过样例（先例 `test_check_issue_ledger.py`）。验证：pytest 该文件红（实现未存在）
+- [x] 1.2 实现 `skills/_shared/tests/check_demand_backlog.py`（纯标准库，缺省路径 `dev-notes/backlog.md`，用法对齐 `check_issue_ledger.py`）。验证：1.1 全绿；对 `dev-notes/issues.md` 跑出结构错误（防误用）
+- [x] 1.3 新建 `dev-notes/backlog.md`：头部写定位（对内、常驻、[禁止] 在 feature worktree 修改）+ 登记判据（现状不对 = 问题去 issues.md；方向 / 能力缺失 = 需求进本表）+ 状态闭集与生命周期 + 五维打分指针（`norms/AGENTS-priority.md`）；开放表登记 `D-01..D-05`（取数 = `docs/roadmap.md` §七 5 条，按判据打分，校准锚 `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9）；索引段空表起。验证：`python skills/_shared/tests/check_demand_backlog.py` 退出 0
+- [x] 1.4 文档：`dev-notes/README.md` 常驻台账索引补 `backlog.md` 一行。验证：读回确认行存在且指向文件存在
 
 ## 2. 立项材料归位（charter 改名 + 引用面，同一提交内完成改名与改指）
 
