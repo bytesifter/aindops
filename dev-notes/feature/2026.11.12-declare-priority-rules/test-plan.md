@@ -24,8 +24,10 @@ layer_stances:
 
 ## 通过标准
 
-- unit：`test --layer unit` 经入口在 101 执行，`summary.json` status=pass（andops 与 cli 两义务单位全过、failed=0），`code_fingerprint` 与本轮交付树一致。
-- systest：`test --layer systest` 经入口执行，`summary.json` status=pass（套件计数 failed=0），指纹一致。
-- e2e：`test --layer e2e --env <活跃环境>` 全动词演练 status=pass（build → up → check → smoke → recycle ×2 → entry-contract）。
-- static：`test --layer static` 声明的 `shell-syntax` rc=0、`code_fingerprint` 与当前树一致。
+- R-5（静态自检四件，本地留痕）：`check_norms.py .` errors 0；`check_skill_contracts.py` 0 命中；`check_issue_ledger.py .` rc=0；`priority.weights` 和 = 100。
+- R-1/R-2/R-3/R-4 的行为面由上述守卫与以下入口分层证据共同覆盖：R-1 由 unit 层 `_shared` 套件（含 check_norms 的锚 / 元数据守卫）背书；R-2 由 unit 层 + static（YAML 被受限解析器读取）背书；R-3/R-4 由 unit 层 `check_norms`（层归属双向一致 + 台账 checker）背书。
+- unit（R-1~R-5 行为面）：`test --layer unit` 经入口在 101 执行，`summary.json` status=pass（andops 与 cli 两义务单位全过、failed=0），`code_fingerprint` 与本轮交付树一致。
+- systest（R-1~R-5 契约面回归）：`test --layer systest` 经入口执行，`summary.json` status=pass（套件计数 failed=0），指纹一致。
+- e2e（部署域在含新迭代目录的树上不回归）：`test --layer e2e --env <活跃环境>` 全动词演练 status=pass（build → up → check → smoke → recycle ×2 → entry-contract）。
+- static（R-2 声明面语法）：`test --layer static` 声明的 `shell-syntax` rc=0、`code_fingerprint` 与当前树一致。
 - 静态自检四件（本地留痕）：`check_norms.py .` errors 0；`check_skill_contracts.py` 0 命中；`check_issue_ledger.py .` rc=0；`priority.weights` 和 = 100。
