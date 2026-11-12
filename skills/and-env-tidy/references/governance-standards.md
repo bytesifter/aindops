@@ -37,6 +37,8 @@
 
 [必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
 
+[必须] 回收的**对象归属 / 可删性判据 / 四态账**的唯一权威见 `../../_shared/references/reclaim-contract.md`；本 skill 只做**只读枚举与清单输出**，[禁止] 复述契约正文，[禁止] 在本 skill 内执行代码对象删除（由 `and-feature-admit` 主回收、`and-feature-discard` 兜底）。
+
 [必须] **本地工作树 / 分支**的**删除**归 `and-feature-admit`（合并该分支时，分支生命终点，见其 `references/integration-standards.md` §四）；本 skill 不执行该删除，改为**审计 + 兜底**。
 
 [必须] **审计**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查其 **OpenCode 记录是否已消失**（`GET /api/worktree` 不再含该目录）与分支是否已删；发现**残留** → [必须] **兜底**执行 **`DELETE /api/worktree {projectID, directory, force:false}`**（`projectID` 为完整 id，见 `../references/inventory-contract.md`）→ **删本地分支**（序列见下条）。[禁止] 以 `git worktree remove` 作为**本地工作树**的兜底原语（对已注销残留为 no-op，且回落 git 会制造孤儿）。git 状态足以判定对象是否终端态，[禁止] 因会话未闲置推迟。

@@ -75,6 +75,8 @@
 
 ## 五、对象清单与归属
 
+[必须] 对象归属矩阵、可删性判据与四态账的唯一权威见 `../../_shared/references/reclaim-contract.md`；本文件只写**本 skill 的执行细则**（甲 / 乙 / 丙档的授权形态与删除序列），[禁止] 复述其正文。
+
 | 对象 | 归属 | 说明 |
 |------|------|------|
 | 本地 worktree | **本 skill** | `DELETE /api/worktree {projectID,directory,force}`（OpenCode 管理）；未合并/脏经授权 `force:true` |

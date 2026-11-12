@@ -68,6 +68,8 @@
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
 - **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --branch <分支>`（**幂等**，主回收后可安全重入）。
 
+[必须] 回收的**对象归属 / 可删性判据 / 四态账**的唯一权威见 `../../_shared/references/reclaim-contract.md`；本文件只写本 skill 的编排与操作分属，[禁止] 复述其正文。
+
 [必须] 另删除该 feature 的**本地工作树与本地分支**。删除前置判据与删除终态核查的**唯一权威**见 `../../_shared/references/safety-redlines.md` §三（内容可由 git 还原的三条判据 + 删除终态四项核查），本文件不复述。编排：[必须] 先按 §三 判据证明工作树内容可由 git 还原（不满足 → 保留 + 记原因，交 `and-env-tidy`）；再经 **`DELETE /api/worktree {projectID, directory, force:false}`** 删除本地工作树（`projectID` 为完整 id，见 `../../_shared/references/inventory-contract.md`；[必须] 在 worktree **仍可用**时执行），并按 §三 处置终态（空壳 → 清空目录 + 核验记录；未生效 → 保留 + 交看管）。**本地分支**删除 [必须] 先去除 upstream 误拒：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有则 `git branch --unset-upstream <分支>` → `git branch -d <分支>`（`-d` 仍把关：未并入 master 即拒、拒绝即停；全程 [禁止] `-D` / `--force`）。分支删除的**前提是它已不被 checkout**：git 注册已随工作树删除移除 → 正常删除；工作树删除未生效（分支仍被 checkout）→ 跳过并记原因。删除结果（目标机工作树 / ns / 镜像 tag / **OpenCode 记录是否已消失** / 目录 / 分支）记入收口报告；未收敛项记原因，交 `and-env-tidy` 兜底。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
