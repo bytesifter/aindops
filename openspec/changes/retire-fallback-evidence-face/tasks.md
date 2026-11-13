@@ -1,0 +1,39 @@
+# Tasks
+
+前置：F-27（`fix-integration-evidence-integrity`）已并入 master 后方可开工第 2 组之后各组（design D6 排序依赖）。
+
+## 1. 前置确认
+
+- [ ] 1.1 核对 F-27 并入状态：`openspec list --json` 中 `fix-integration-evidence-integrity` 已不在活跃列表且 master 第一父链含其归档提交；未满足则本 change 记「阻塞等待」暂停实施。验证：核对结论（满足 / 阻塞）留痕
+
+## 2. 契约测试与单测先行（红）
+
+- [ ] 2.1 契约测试沙箱基座迁移：`deploy/tests/entry-contract.test.sh` 新增 `EV_ROOT` 指向临时目录的沙箱基座，将非 (6)/(6d) 组的根面证据引用（`:406`、`:459`、`:461`、`:529`、`:688`、`:699`、`:705`、`:743`、`:750`、`:809`、`:853`、`:867`）改指沙箱面，(6i) 迭代内断言不动。验证：`bash deploy/tests/entry-contract.test.sh` 行为不变全绿（仅沙箱位置迁移），grep 测试文件确认非反转用例无 `dev-notes/test-reports/` 真实面残留
+- [ ] 2.2 编写「缺迭代目录拒跑」契约断言：(6)、(6d-a)、(6d-b) 用例反转为新语义——默认模式迭代解析失败 → 入口退出非 0、输出含「缺迭代目录」指引、根面不落盘（含 `EV_ROOT` 未设与已设两分支：已设时证据落沙箱面）。验证：三项用例先红（现行为回落落盘）
+- [ ] 2.3 编写 runs 留档闭集契约断言：runs 归档目录不含 `*.log`、含 `junit.xml` / `rc.txt` / `suites.rc` / `summary.json`。验证：新用例先红（现白名单复制 `suites.log` 与 `checks/*.log`）
+- [ ] 2.4 编写 checker 收窄单测：`skills/_shared/tests/test_worktree_merge_check.py` 增「根面证据不再被寻址」用例并保留「迭代内证据寻址」回归用例（含回落收容批次件、契约沙箱件两类原根面形态）。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py` 新用例先红；原根面采信用例（`:1364`、`:1378` 形态）删除或反转
+
+## 3. 实现同步（绿）
+
+- [ ] 3.1 实现 `deploy/deploy.sh` evidence_root 双模：默认模式迭代解析失败 → 退出非 0 + 报「缺迭代目录」（文案含「建迭代目录 / 显式 EV_ROOT 沙箱」两条合法路径指引）；`EV_ROOT` 显式时证据落指定面（`:322-332`、`:357`、`:359`、`:433`、`:1056-1057`）。验证：2.2 三用例转绿，`bash deploy/tests/entry-contract.test.sh` 全绿
+- [ ] 3.2 实现 runs 留档闭集：`:422` 白名单移除 `suites.log`（保留 `rc.txt` / `suites.rc`）、`:445` 归档循环移除 `checks/*.log`。验证：2.3 用例转绿
+- [ ] 3.3 实现 `skills/_shared/worktree_merge_check.py` 证据根收窄：删根面证据根（`:842`）、`_feature_label` 简化（`:928-930`）、候选说明与报错文案更新（`:7`、`:294`、`:834`、`:890`、`:953`、`:1060`）。验证：2.4 用例转绿，`python -m pytest skills/_shared/tests -q` 全绿
+
+## 4. 规范与表述面修订（文档）
+
+- [ ] 4.1 修订 `norms/AGENTS-test.md`：:90/:114/:123 三类落点改两类、:125 门禁寻址并集改迭代内单路径、:192 删回落收容产物形态；新增「非迭代执行单元证据面 = `EV_ROOT` 显式临时面（不入库、不常驻、轮次即弃），[禁止] 向 `dev-notes/` 持久落证据」条款与 runs 留档闭集（:120 runs 行括注）。验证：`python skills/_shared/tests/check_norms.py .` errors 0；条款与 3.1/3.3 实现口径逐条一致
+- [ ] 4.2 修订 `norms/AGENTS-docs.md` §1.8：:120 层图、:139 顶层分类学、:146 非迭代产物删回落子句、:152 补「2026-11-13 回落收容退役」史实句（含 rebind 批次归位去向）。验证：check_norms.py errors 0；grep §1.8 无回落收容规则表述残留（:152 史实句除外）
+- [ ] 4.3 修订 `norms/agents-defaults.yaml` layout.dev_notes：删 `:162` 回落收容行。验证：check_norms.py 布局一致性检查通过
+- [ ] 4.4 修订声明面：`openspec/config.yaml` context 删「与根 test-reports/（回落收容…）」子句；`dev-notes/README.md` 删 `:15` 回落收容分类学行与 `:63` 回落落点行。验证：与 §1.8 修订后口径逐条一致
+- [ ] 4.5 同步 docs 与 skill 随包：`docs/architecture/contracts/evidence.md:24`、`skills/and-feature-qualify/SKILL.md:66`、`skills/and-feature-qualify/references/verify-standards.md:124`、`skills/and-feature-admit/references/integration-standards.md:38`、`skills/_shared/references/gate-rubric.md:13`、`skills/_shared/references/evidence-contract.md:48`、`skills/_shared/references/report-contract.md:82`、`skills/and-env-ready/references/readiness-standards.md:134`。验证：`python skills/_shared/tests/check_skill_contracts.py .` 0 命中；grep 全库「回落收容」仅剩归档 change 与史实引用
+- [ ] 4.6 同步模板五处：`skills/_shared/templates/qualify-report.md:3`、`test-report.md:10-12`、`integration-report.md:35`、`reports/test.md:36`、`reports/qualify.md:44` 改迭代内口径。验证：grep 模板目录无根 `dev-notes/test-reports/` 路径
+
+## 5. 存量迁移（规范与实现落地后执行）
+
+- [ ] 5.1 归位根批次历史原件：`git mv dev-notes/test-reports/rebind-andops-machine-101-temp/runs/`（14 件 / 5 个轮次目录）→ `dev-notes/feature/2026.11.08-rebind-andops-machine-101-temp/test-reports/runs/`。验证：搬移前后文件数与字节数守恒核对通过，14 件逐件 MD5 一致，无同名碰撞
+- [ ] 5.2 清除无独立信息件：删根批次 `latest/` 9 件（先逐件记哈希对照表）、`master/` 152 个未跟踪日志、`add-deploy-domain` / `add-owner-gate-for-environment-destructive-ops` / `add-worktree-audit-skill` / `fix-anchor-line-pairing` 4 批次 7 个未跟踪日志。验证：对照表留痕；`dev-notes/test-reports/` 目录消失；`git status` 无该路径残留
+- [ ] 5.3 迁移留痕：映射清单（逐件来源 / 去向 / 哈希）与守恒记录落执行迭代 `test-reports/`（沿用 `2026.11.08-converge-dev-notes-strata` 的 `iter-migrate-map.tsv` 先例）。验证：清单文件存在且覆盖迁移全量对象
+
+## 6. 全量守卫（集成检查）
+
+- [ ] 6.1 全量守卫四项：`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py .`、`python -m pytest skills/_shared/tests -q`、`bash deploy/tests/entry-contract.test.sh`。验证：四项退出码 0，输出留痕执行迭代 `test-reports/`

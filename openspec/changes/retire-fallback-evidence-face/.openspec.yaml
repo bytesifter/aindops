@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-13
+goal: 拆除根 dev-notes/test-reports/ 回落收容：证据落点收敛为迭代内 + governance 档案袋两类，入口缺迭代目录报缺拒跑（EV_ROOT 沙箱例外），运行日志退出证据留档闭集，存量批次考古归位与残骸清理（F-04 / F-32）
+skip_specs: true
