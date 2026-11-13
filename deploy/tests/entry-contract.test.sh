@@ -133,6 +133,20 @@ case "$1:$2" in
             [ "${n}" -le "${RC_JOB_FAIL_TIMES:-0}" ] && exit 1
             exit 0
         fi
+        # (13) NotFound 分型档（§三 wait/collect NotFound 分类语义）：RC_JOB_NOTFOUND=1 恒 NotFound；
+        # RC_JOB_NOTFOUND_AFTER=K 前 K 轮按当前档位应答、之后起恒 NotFound（轮中对象消失场景）。
+        # 与 RC_JOB_ABSENT（静默 exit 1，连接类观测中断既有语义）分型——NotFound 必须带 not found stderr。
+        if [ "${RC_JOB_NOTFOUND:-0}" = "1" ]; then
+            printf 'Error from server (NotFound): jobs.batch "%s" not found\n' "${job_name}" >&2
+            exit 1
+        fi
+        if [ -n "${RC_JOB_NOTFOUND_AFTER:-}" ]; then
+            n="$(cat "${RC_JOB_SEQ}" 2>/dev/null || printf '0')"; n=$((n+1)); printf '%s' "${n}" >"${RC_JOB_SEQ}"
+            if [ "${n}" -gt "${RC_JOB_NOTFOUND_AFTER}" ]; then
+                printf 'Error from server (NotFound): jobs.batch "%s" not found\n' "${job_name}" >&2
+                exit 1
+            fi
+        fi
         [ "${RC_JOB_ABSENT:-0}" = "1" ] && exit 1
         case "${RC_JOB_COND_MODE:-}" in
             failed) printf 'Failed=%s\n' "${RC_JOB_REASON:-BackoffLimitExceeded}" ;;
@@ -553,8 +567,8 @@ run_wait() { # $@ = wait CLI 附加参数 + env 赋值（ANDOPS_*=* 经 env 中�
 }
 wreset() { # (10) 组场景复位：桩档位 + 序列文件
     reset_lib
-    RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0
-    export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES
+    RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0 RC_JOB_NOTFOUND=0 RC_JOB_NOTFOUND_AFTER=""
+    export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES RC_JOB_NOTFOUND RC_JOB_NOTFOUND_AFTER
     : >"${WAIT_OUT}"; : >"${WAIT_ERR}"
 }
 # 事件对象名对齐 D5 前缀过滤形态（真实 Pod 名 = <job>-<suffix>，勘误五：初版桩名 andops-unit-cli-x
@@ -666,8 +680,8 @@ run_collect() { # $@ = 附加 env 赋值（经 env 中转）；CLI 参数固定�
 }
 creset() { # (11) 组场景复位 + 一次性域沙箱预置（rc.txt + junit.xml 事实，供 collect 派生）
     reset_lib
-    RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0 RC_NS_DELETE_FAIL=0 RC_JOB_ABSENT=0
-    export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES RC_NS_DELETE_FAIL RC_JOB_ABSENT
+    RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0 RC_NS_DELETE_FAIL=0 RC_JOB_ABSENT=0 RC_JOB_NOTFOUND=0 RC_JOB_NOTFOUND_AFTER=""
+    export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES RC_NS_DELETE_FAIL RC_JOB_ABSENT RC_JOB_NOTFOUND RC_JOB_NOTFOUND_AFTER
     domroot="${WORK}/home/tmp/andops/${ns_expect}"; mkdir -p "${domroot}/andops-unit-cli-${fp8}"
     printf 'runner rc=0\n' >"${domroot}/andops-unit-cli-${fp8}/rc.txt"
     printf '<testsuites><testsuite name="stub" tests="2" failures="0" errors="0" skipped="0"></testsuite></testsuites>\n' >"${domroot}/andops-unit-cli-${fp8}/junit.xml"
@@ -731,7 +745,9 @@ run_test_async
 t "(11-d) 认领行保护的域不被清扫（认领在，域仍在）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 run_test_async
-t "(11-d) 终态孤儿域被清扫（无锚 + 终态 → 域清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
+# 清扫语义（句柄确定性：同 fp 重提交会重建同名域——合法在途态，认领行随提交写入）：
+# 断言收敛为「不留无认领域」——域不在（被清且未重建）或域在（必有本句柄认领行，受清扫保护）。
+t "(11-d) 终态孤儿域被清扫（不留无认领域：域在则认领必在）" "1" "$([ ! -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] || grep -q "^andops-unit-cli-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
 run_test_async
 t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
@@ -758,7 +774,7 @@ t "(11-f) 报错含「指纹」" "1" "$(grep -q '指纹' "${COLL_ERR}" && echo 1
 
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
-    RC_JOB_COND_MODE RC_JOB_REASON RC_JOB_SEQ RC_JOB_FAIL_TIMES RC_JOB_ABSENT \
+    RC_JOB_COND_MODE RC_JOB_REASON RC_JOB_SEQ RC_JOB_FAIL_TIMES RC_JOB_ABSENT RC_JOB_NOTFOUND RC_JOB_NOTFOUND_AFTER \
     RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_APPLY_FAIL RC_APPLY_BODY RC_APPLY_DUP
 
 # ================================================================
@@ -805,6 +821,156 @@ rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 \
     bash "${ENTRY}" test --layer e2e --env nope --branch "${BRANCH}" >"${OUT}" 2>"${E2E_ERR}" || rc=$?
 t "(12-c) 不存在的 env 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(12-c) 报错含 env 文件不存在" "1" "$(grep -q 'deploy/envs/nope.env' "${E2E_ERR}" && echo 1 || echo 0)"
+
+# ================================================================
+# (13) 层内并行执行与计量契约（离线；判据 design.md D2-D8 与 norms/AGENTS-deploy.md
+#      §三「层内并行执行语义」）：static --async 全形态 / wait NotFound 分型 / systest
+#      worker 池装配与 suites.rc 计量 / 控制律 / 指纹调用级缓存 / 并行提交义务。
+# ================================================================
+STATIC_ERR="${WORK}/err13"
+run_test_async_static() { # $@ = 附加 env 赋值；stdout → OUT、stderr → STATIC_ERR
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+        bash "${ENTRY}" test --layer static --branch "${BRANCH}" --async >"${OUT}" 2>"${STATIC_ERR}"
+}
+run_wait_s() { # static 句柄版 run_wait：$@ = wait CLI 附加参数 + env 赋值
+    local envs=() args=() a
+    for a in "$@"; do
+        case "${a}" in ANDOPS_*=*) envs+=("${a}") ;; *) args+=("${a}") ;; esac
+    done
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "${envs[@]}" \
+        bash "${ENTRY}" wait --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" "${args[@]}" >"${WAIT_OUT}" 2>"${WAIT_ERR}"
+}
+run_test_async_systest() { # $@ = 附加 env 赋值；systest 层（义务单位 andops）
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+        bash "${ENTRY}" test --layer systest --branch "${BRANCH}" --async >"${OUT}" 2>"${ASYNC_ERR}"
+}
+
+# ---- (13-a) static --async 提交形态：句柄 = andops-static-<检查名>-<fp8> + 认领锚 checks/.handle + 提交即返 ----
+reset_lib
+rc=0; run_test_async_static || rc=$?
+t "(13-a) static --async rc=0（提交成功即返）" "0" "${rc}"
+t "(13-a) stdout 句柄格式 andops-static-shell-syntax-<fp8>" "andops-static-shell-syntax-${fp8}" "$(grep -E '^andops-static-[a-z-]+-[0-9a-f]{8}$' "${OUT}" | head -1)"
+t "(13-a) 认领锚落 latest/checks/.handle（design D4）" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/checks/.handle" 2>/dev/null && echo 1 || echo 0)"
+t "(13-a) 提交即返（无 wait / get job / logs）" "1" "$(grep -qE '^wait |^get job |^logs ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+# ---- (13-a2) 并行提交义务：apply 次数 == 声明检查数（层内全部义务对象逐一提交，§三）----
+reset_lib; RC_APPLY_BODY="${WORK}/apply13.body"; export RC_APPLY_BODY
+run_test_async_static
+n_apply="$(grep -c '^apply ' "${RC_KUB_LOG}")"
+n_declared="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; static_checks_for | grep -c .' bash "${ENTRY}")"
+t "(13-a2) apply 次数 == static_checks 声明数（${n_declared}）" "1" "$([ "${n_apply}" = "${n_declared}" ] && echo 1 || echo 0)"
+
+# ---- (13-b) collect static 全流程：声明校验 → 终态 → 指纹 → checks/<name>.json → 认领移除 → 清域 → 删 Job；防重收 ----
+reset_lib; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+dom13="${WORK}/home/tmp/andops/${ns_expect}/andops-static-shell-syntax-${fp8}"
+mkdir -p "${dom13}/checks"
+printf 'check rc=0\n' >"${dom13}/checks/shell-syntax.rc"
+latestdir13="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/checks"
+rm -rf "${latestdir13}"; mkdir -p "${latestdir13}"
+printf 'andops-static-shell-syntax-%s\n' "${fp8}" >"${latestdir13}/.handle"
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
+t "(13-b) collect static rc=0" "0" "${rc}"
+t "(13-b) checks/shell-syntax.json 落 latest（§4.4 寻址）" "1" "$([ -f "${latestdir13}/shell-syntax.json" ] && echo 1 || echo 0)"
+t "(13-b) 证据 rc=0 入档" "0" "$("${PY}" - "${latestdir13}/shell-syntax.json" <<'PY_EOF'
+import json, sys
+print(json.load(open(sys.argv[1], encoding="utf-8"))["rc"])
+PY_EOF
+)"
+t "(13-b) 认领行移除" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${latestdir13}/.handle" 2>/dev/null && echo 0 || echo 1)"
+t "(13-b) 一次性域用后即清" "1" "$([ -d "${dom13}" ] && echo 0 || echo 1)"
+t "(13-b) 收证后删 Job（delete job 留痕）" "1" "$(grep -q '^delete job andops-static-shell-syntax-' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
+t "(13-b) 防重收：域已清后二次 collect 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+
+# ---- (13-c) wait NotFound 分型：首轮拒绝 / 轮中提前失败（连接类续报由 (10-c) 既有场景守护）----
+wreset; RC_JOB_NOTFOUND=1; export RC_JOB_NOTFOUND
+rc=0; run_wait_s --max-wait 2 --timeout 10 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(13-c) 首轮 NotFound 显式拒绝（rc=1）" "1" "${rc}"
+t "(13-c) 报错含「不在预期 ns」（核对 --branch 提示）" "1" "$(grep -q '不在预期 ns' "${WAIT_ERR}" && echo 1 || echo 0)"
+wreset; RC_JOB_NOTFOUND_AFTER=2 RC_JOB_COND_MODE="inprogress"; export RC_JOB_NOTFOUND_AFTER RC_JOB_COND_MODE
+rc=0; run_wait_s --max-wait 30 --timeout 60 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(13-c) 轮中 NotFound 提前失败（不烧满 --timeout，rc=1 非 2）" "1" "$([ "${rc}" = "1" ] && echo 1 || echo 0)"
+t "(13-c) 报错含「对象已消失」" "1" "$(grep -q '对象已消失' "${WAIT_ERR}" && echo 1 || echo 0)"
+
+# ---- (13-d) wait rc 四态对 static 句柄（复用既有 rc 词汇语义）----
+wreset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+rc=0; run_wait_s --max-wait 2 --timeout 10 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(13-d) static 句柄 complete → rc=0" "0" "${rc}"
+wreset; RC_JOB_COND_MODE="failed"; RC_JOB_REASON="BackoffLimitExceeded"; export RC_JOB_COND_MODE RC_JOB_REASON
+rc=0; run_wait_s --max-wait 2 --timeout 10 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(13-d) static 句柄 failed → rc=1" "1" "${rc}"
+wreset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
+rc=0; run_wait_s --max-wait 30 --timeout 3 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(13-d) static 句柄 timeout → rc=2" "2" "${rc}"
+wreset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
+rc=0; run_wait_s --max-wait 1 --timeout 30 ANDOPS_PULSE_INTERVAL=1 || rc=$?
+t "(13-d) static 句柄 burst 尽 → rc=3" "3" "${rc}"
+
+# ---- (13-e) systest 装配体：worker 池 env 注入 + 内容去 pytest；unit/andops 装配体保留 pytest ----
+reset_lib; RC_APPLY_BODY="${WORK}/apply13s.body"; export RC_APPLY_BODY
+run_test_async_systest
+t "(13-e) systest 装配体注入 ANDOPS_SUITE_WORKERS（worker 池，design D2）" "1" "$(grep -q 'ANDOPS_SUITE_WORKERS' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(13-e) suite env 行独立成行（YAML 序列项不与前一行粘连）" "1" "$(grep -qE '^[[:space:]]*- \{name: ANDOPS_SUITE_WORKERS, value: "[0-9]+"\}$' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(13-e) systest 装配体不含 pytest 调用（替身边界修正，design D3）" "1" "$(grep -q 'python3 -m pytest' "${RC_APPLY_BODY}" && echo 0 || echo 1)"
+t "(13-e) systest 装配体含 worker 池脚本（轮转分片 + manifest）" "1" "$(grep -q 'suites-manifest' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-andops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
+reset_lib; RC_APPLY_BODY="${WORK}/apply13u.body"; export RC_APPLY_BODY
+PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --layer unit --app andops --branch "${BRANCH}" --async >/dev/null 2>&1
+t "(13-e) unit/andops 装配体保留 pytest 调用（unit 内容不动）" "1" "$(grep -q 'python3 -m pytest' "${WORK}/apply13u.body" && echo 1 || echo 0)"
+
+# ---- (13-f) suites.rc 计量格式：新格式（elapsed 列）与旧格式兼容解析；derive_verdict 层感知（design D3）----
+run_lib 'd="${ANDOPS_HOME}/dv13"; mkdir -p "$d"
+printf "runner rc=0\n" > "$d/rc.txt"
+printf "suite a.test.sh rc=0 elapsed=10\nsuite b.test.sh rc=2 elapsed=20\nsuite c.test.sh rc=0\n" > "$d/suites.rc"
+derive_verdict "$d" 0 systest
+echo "STATUS=${DV_STATUS}"; echo "COUNTS=${DV_COUNTS}"; echo "MAX=${DV_SUITES_MAX}"'
+t "(13-f) 混合格式解析：一失败套件 → fail" "STATUS=fail" "$(grep '^STATUS=' "${OUT}" | head -1)"
+t "(13-f) systest 计数 = 套件口径（3 套件 1 失败）" "COUNTS={\"cases\":3,\"passed\":2,\"failed\":1,\"errors\":0,\"skipped\":0,\"not_executed\":0}" "$(grep '^COUNTS=' "${OUT}" | head -1)"
+t "(13-f) 套件最大耗时入档（DV_SUITES_MAX=20）" "MAX=20" "$(grep '^MAX=' "${OUT}" | head -1)"
+run_lib 'd="${ANDOPS_HOME}/dv13b"; mkdir -p "$d"
+printf "runner rc=0\n" > "$d/rc.txt"
+printf "suite a.test.sh rc=0\nsuite b.test.sh rc=0\n" > "$d/suites.rc"
+derive_verdict "$d" 0 systest
+echo "STATUS=${DV_STATUS}"; echo "JUNIT_GATE=skipped"
+test -f "$d/junit.xml" || echo "NO_JUNIT"'
+t "(13-f) 全过旧格式 + 无 junit → pass（junit 门不适用 systest，§1.2 修正）" "STATUS=pass" "$(grep '^STATUS=' "${OUT}" | head -1)"
+t "(13-f) 样本确无 junit（证明确实未走 junit 门）" "NO_JUNIT" "$(grep 'NO_JUNIT' "${OUT}" | head -1)"
+run_lib 'd="${ANDOPS_HOME}/dv13c"; mkdir -p "$d"
+printf "runner rc=0\n" > "$d/rc.txt"
+derive_verdict "$d" 0 unit
+echo "STATUS=${DV_STATUS}"; echo "REASON=${DV_REASON}"'
+t "(13-f) unit 保持 junit 门（无 junit → fail）" "STATUS=fail" "$(grep '^STATUS=' "${OUT}" | head -1)"
+
+# ---- (13-g) 控制律 v1：冷启动 / 缩放加 N / 递减钳位（design D7；REPO_ROOT 沙箱化历史证据）----
+CLROOT="${WORK}/cl-root"; export CLROOT   # run_lib 片段跑在子 bash，须导出穿透
+mk_cl_sample() { # $1=实例目录 $2=elapsed $3=workers $4=suite_max
+    mkdir -p "${CLROOT}/dev-notes/governance/20260101-000000/evidence/runs/${1}/systest/andops"
+    printf '{"layer":"systest","unit":"andops","status":"pass","code_fingerprint":"x","timestamp":"2026-01-01T00:00:00+00:00","counts":{},"timing":{"submit_at":1,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":%s},"parallelism":{"workers":%s,"suite_max_elapsed":%s,"law":"v1"}}' \
+        "$2" "$2" "$2" "$3" "$4" > "${CLROOT}/dev-notes/governance/20260101-000000/evidence/runs/${1}/systest/andops/summary.json"
+}
+run_lib 'REPO_ROOT="${CLROOT}/empty"; control_law_workers systest andops; echo "N=${CL_WORKERS}"'
+t "(13-g) 冷启动（无历史）→ 缺省 worker 数" "N=4" "$(grep '^N=' "${OUT}" | head -1)"
+mk_cl_sample 20260101-000001 720 4 0; mk_cl_sample 20260101-000002 700 4 0; mk_cl_sample 20260101-000003 740 4 0
+run_lib 'REPO_ROOT="${CLROOT}"; control_law_workers systest andops; echo "N=${CL_WORKERS}"'
+t "(13-g) 慢于目标（中位 720 ≫ 240）→ 加 worker（钳位 N_MAX=8）" "N=8" "$(grep '^N=' "${OUT}" | head -1)"
+rm -rf "${CLROOT}/dev-notes"
+mk_cl_sample 20260101-000001 300 4 280; mk_cl_sample 20260101-000002 300 4 280; mk_cl_sample 20260101-000003 300 4 280
+run_lib 'REPO_ROOT="${CLROOT}"; control_law_workers systest andops; echo "N=${CL_WORKERS}"'
+t "(13-g) 收益递减（最长套件 280 ≈ 总耗 300）→ 不越过上轮 N" "N=4" "$(grep '^N=' "${OUT}" | head -1)"
+CLROOT=""; unset CLROOT 2>/dev/null || :
+
+# ---- (13-h) 指纹调用级缓存：同一次执行内多次调用只计算一次（design D8）----
+run_lib 'CNT="${ANDOPS_HOME}/fp.count"; : >"$CNT"
+_fingerprint_compute(){ echo 1 >>"$CNT"; printf "cached123"; }
+a="$(fingerprint)"; b="$(fingerprint)"; c="$(fingerprint)"
+echo "COMPUTES=$(cat "$CNT")"; echo "SAME=$([ "$a" = "$b" ] && [ "$b" = "$c" ] && echo yes || echo no)"'
+t "(13-h) 三次调用仅一次计算" "COMPUTES=1" "$(grep '^COMPUTES=' "${OUT}" | head -1)"
+t "(13-h) 缓存返回一致" "SAME=yes" "$(grep '^SAME=' "${OUT}" | head -1)"
+
+unset RC_JOB_NOTFOUND RC_JOB_NOTFOUND_AFTER 2>/dev/null || :
 
 # ================================================================
 # (1)(2)(3)(5r)(6)(6d) 目标机全动词链（kubectl 缺失 → 显式 SKIP，不计 fail）

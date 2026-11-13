@@ -49,6 +49,17 @@
 | 10. 证据 | 执行 / 不适用 / 阻塞 | <落点与豁免通道> |
 | 11. 提交并推送 | 执行 / 不适用 / 阻塞 | <提交结果> |
 
+## 阶段耗时与目标
+
+| 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
+|------|-------------|---------|------|------|
+| unit | <timing.terminal_elapsed 或 —> | <—> | <—> | <无 / 事实性建议> |
+| systest | <timing.terminal_elapsed 或 —> | <deploy.stage_target_seconds> | <(本轮-目标)/目标> | <无 / worker 调整事实建议（不自动执行）> |
+| static | <—> | <—> | <—> | <—> |
+| e2e | <—> | <—> | <—> | <—> |
+
+<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
+
 ## 偏差记账
 
 | 位置 | 偏差 | 判定依据 |
@@ -75,6 +86,7 @@
 - **格子锚点化**：判定依据 / 理由列写条款锚（`文件 §锚`）+ 短事实，[禁止] 在单元格内铺陈完整论证；完整论证移至该节尾说明（人读区）。
 - **三件套语义对齐结论**：逐迭代记「R 项 → 技术决策 → needed 层通过标准」链覆盖结论与理由（语义判据见 `AGENTS-docs.md` §1.8），与门禁判定同刻或收尾定稿。
 - **档位差异**：`delivery` 报告 = 摘要 + 明细；`smoke` 报告 = 仅摘要（档位定义见 verify-standards「档位（profile）」节）。
+- **阶段耗时与目标**：数据源 = 各层 `summary.json` 的 `timing`（submit/terminal/collected 三点 + elapsed，入口产出）与 `parallelism`（worker 数留痕）；本轮起的证据有字段即填，存量证据无字段记「—」（字段可选，不阻断）；目标值取 `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`；建议列只记事实性建议（建议自动，执行经人——调参落正常 change），[禁止] 把建议记为已执行；`smoke` 档位该表随明细省略。
 - 报告 [必须] 独立于被删除的会话存在；随验证产物提交入库（产物必达，verify-standards §八）。
 
 ## 版本记录
@@ -82,3 +94,4 @@
 - 2026-11-05：初版（wire-plan-stance-assembly：终结「验证报告」幽灵概念，四区结构正典化——头部 / 门禁判定 / 验证闭环步骤 / 偏差记账与三方案语义对齐结论）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句 + 填写规则增「格子锚点化」
 - 2026-11-08：随 dev-notes 动作分类学改版——门禁判定表新增「形态声明 / 复核结果」行（转录引擎 `pure_doc` 留痕）；三件套取值枚举加 `exempt`；短把手迭代路径改 `dev-notes/feature/`
+- 2026-11-12：新增「阶段耗时与目标」小节（add-test-parallelism-and-stage-metering：summary 计量字段对照 `deploy.stage_target_seconds`，建议自动、执行经人；smoke 档随明细省略）
