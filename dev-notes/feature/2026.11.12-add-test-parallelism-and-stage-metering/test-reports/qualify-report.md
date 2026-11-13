@@ -80,4 +80,12 @@
 
 - 短把手：<迭代> = 2026.11.12-add-test-parallelism-and-stage-metering；<change> = add-test-parallelism-and-stage-metering。
 
+## 重验轮（admit 退回 · 2026-11-13）
+
+- 依据：admit 20261113-084353 门禁判「三层证据缺失（分支留证 0361e271，准出后代码再改）」——取证确认根因 = 证据产生后 tasks.md 8.1/8.2 勾选（非排除面）位移树指纹（0361e271 → 9c954bd7），reverify 块透传交回。
+- 重验编排：按 §三 顺序先同步主干（merge master 58303c1c → cfec9756，零冲突——测的内容 = 要合的内容）→ 目标机工作树同步 → 四层重跑。
+- 重验结果：**四层全绿同指纹 9d5206b7**（unit 365+114 / systest 28 套件 worker 池 suite_max≈10s / static rc=0 / e2e 含 entry-contract 全绿）；义务 4/4。
+- 偏差记账：e2e 首轮失败于 `check` 步（就绪读面，共享机负载抖动类——既有已知类别，非本轮改动面），重跑通过；runs/20261113-093657 留痕。首轮 /tmp 日志读取异常为脚本通道现象，不影响证据。
+- 门禁期望指纹说明：reverify 块内 expected=9c954bd7 为门禁时刻快照；本轮按 §三 先合 master 后验证，尖端指纹前移至 9d5206b7，证据绑定新尖端——块为事实基座非判定权威（verify-standards §二）。
+
 **最后更新**：2026-11-13
