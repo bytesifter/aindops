@@ -346,6 +346,64 @@ def template_audience_issues() -> list[str]:
     return issues
 
 
+MODE_HEADER = "| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |"
+
+
+def mode_issues() -> list[str]:
+    """I9：每个 skill 至少一个 mode；类型属于 mode；flow 有终态与门，capability 无门。"""
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        text = skill_md.read_text(encoding="utf-8")
+        if "**模式**" not in text:
+            if "【占位·未实现】" in text:
+                continue
+            issues.append(f"{rel(skill_md)}：缺「模式」表")
+            continue
+        lines = text.splitlines()
+        header_index = next((i for i, line in enumerate(lines) if line.strip() == MODE_HEADER), None)
+        if header_index is None:
+            issues.append(f"{rel(skill_md)}：模式表头不合规")
+            continue
+        rows: list[list[str]] = []
+        for line in lines[header_index + 2 :]:
+            if not line.startswith("|"):
+                break
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) != 7:
+                issues.append(f"{rel(skill_md)}：模式行列数 {len(cells)} ≠ 7")
+                continue
+            rows.append(cells)
+        if not rows:
+            issues.append(f"{rel(skill_md)}：模式表为空")
+            continue
+        ids: set[str] = set()
+        for cells in rows:
+            mode_id, mode_type, _line, path, terminal, gate, _contracts = cells
+            mode_id = mode_id.strip("` ")
+            if not mode_id:
+                issues.append(f"{rel(skill_md)}：mode id 为空")
+            if mode_id in ids:
+                issues.append(f"{rel(skill_md)}：mode id 重复 {mode_id}")
+            ids.add(mode_id)
+            if mode_type not in {"流程", "能力"}:
+                issues.append(f"{rel(skill_md)}：{mode_id} 类型非法 {mode_type}")
+                continue
+            if not path:
+                issues.append(f"{rel(skill_md)}：{mode_id} 路径为空")
+            if mode_type == "流程":
+                if terminal == "—" or gate == "—":
+                    issues.append(f"{rel(skill_md)}：{mode_id} 流程缺终态或门")
+            else:
+                if terminal != "—" or gate != "—":
+                    issues.append(f"{rel(skill_md)}：{mode_id} 能力不应有终态或门")
+                if "gate" in path:
+                    issues.append(f"{rel(skill_md)}：{mode_id} 能力路径不应含 gate")
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="skill 契约守卫")
     parser.add_argument("--check-allow", action="store_true", help="只校验旧名台账的 allow 条目")
@@ -365,6 +423,7 @@ def main() -> int:
     chapters = chapter_issues()
     frontmatter = frontmatter_issues()
     templates = template_audience_issues()
+    modes = mode_issues()
 
     for issue in surfaces:
         print(f"{TAG} 四面：{issue}")
@@ -378,14 +437,22 @@ def main() -> int:
         print(f"{TAG} frontmatter：{issue}")
     for issue in templates:
         print(f"{TAG} 模板声明：{issue}")
+    for issue in modes:
+        print(f"{TAG} 模式：{issue}")
 
     total = (
-        len(surfaces) + len(names) + len(modal) + len(chapters) + len(frontmatter) + len(templates)
+        len(surfaces)
+        + len(names)
+        + len(modal)
+        + len(chapters)
+        + len(frontmatter)
+        + len(templates)
+        + len(modes)
     )
     print(
         f"{TAG} 契约守卫：{total} 处命中（四面 {len(surfaces)} / 旧名 {len(names)} / "
         f"模态 {len(modal)} / 章结构 {len(chapters)} / frontmatter {len(frontmatter)} / "
-        f"模板声明 {len(templates)}）"
+        f"模板声明 {len(templates)} / 模式 {len(modes)}）"
     )
     return 1 if total else 0
 

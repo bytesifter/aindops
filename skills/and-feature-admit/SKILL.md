@@ -24,6 +24,13 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 **master worktree**。
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `admit` | 流程 | 交付 | gate→execute→destroy | master 已集成 | merge gate | evidence, verification, reclaim |
+
+
 ## 入参
 
 | 参数 | 含义 | 默认 |

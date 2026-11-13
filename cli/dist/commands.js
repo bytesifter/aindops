@@ -340,7 +340,13 @@ export async function runInit(args) {
         else if (dirty.unavailable && dirty.warning) {
             reporter.warn(dirty.warning);
         }
-        const result = await deployInit({ repoRoot, targetDir, yes: args.yes, target });
+        const result = await deployInit({
+            repoRoot,
+            targetDir,
+            yes: args.yes,
+            target,
+            forceNorms: args.forceNorms,
+        });
         for (const line of result.results)
             reporter.info(`  ✓ ${line}`);
         if (!args.noRegister && (await isInstalledProject(targetDir))) {
@@ -535,7 +541,7 @@ async function runUpdateOne(args) {
         }
         const appliedResults = [];
         for (const p of allPlans) {
-            appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents }));
+            appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents, forceNorms: args.forceNorms }));
         }
         const result = {
             status: worst(appliedResults.map((r) => r.status)),
@@ -866,7 +872,10 @@ async function runUpdateAll(args) {
                 try {
                     const appliedResults = [];
                     for (const p of item.plans ?? (item.plan ? [item.plan] : [])) {
-                        appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents }));
+                        appliedResults.push(await applyUpdate(p, {
+                            forceAgents: args.forceAgents,
+                            forceNorms: args.forceNorms,
+                        }));
                     }
                     const result = {
                         status: mergeStatus(appliedResults.map((r) => r.status)),

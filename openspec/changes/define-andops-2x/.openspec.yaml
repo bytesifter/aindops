@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-13
+goal: 定义 AndOps 2.x 系统模型（5 线 / 8 缝 / 6 权限 / mode / 契约族）与 docs 重构基线，并给出 skill 提炼、整合、拆分与规范归属的分阶段落地计划
+skip_specs: true

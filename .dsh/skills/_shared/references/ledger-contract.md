@@ -1,0 +1,68 @@
+# 台账契约（Ledger Contract）
+
+本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../norms/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+## 一、对象
+
+| 对象 | 编号 | 落点 | 状态闭集 |
+|---|---|---|---|
+| 问题 | `F-xx` | `dev-notes/issues.md` | `待修` / `已派发(<change>)` / `暂缓` / `已关闭(...)` |
+| 需求 | `D-xx` | `dev-notes/backlog.md` | `待立项` / `已立项(<change>)` / `暂缓` / 已交付 / 已拒绝 |
+| 迭代需求 | `R-x` | 迭代 `requirements.md` | 本次承诺范围（不跨迭代） |
+
+## 二、单写者
+
+```text
+feature 侧（qualify / 会话） → 只写「实施发现 + 待登记清单」，不改台账
+master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定级、派发、关闭
+```
+
+- [禁止] 在 feature worktree 修改 `issues.md` / `backlog.md`。
+- 一条待登记项 [必须] 有去向：承接 change、`暂缓(<复议触发点>)`、或关闭依据。
+- 登记前查重（同证据 / 同影响面合并）；编号稳定、不复用、不重排。
+
+## 三、生命周期（交接面）
+
+```text
+发现 / 提出
+  -> 查重
+  -> 定级（评分 + 档位，按 AGENTS-priority §七）
+  -> 派发 / 暂缓
+  -> 关闭（移入索引，写关闭依据与日期）
+```
+
+- **定级不是门禁**：分数只用于排序与取数，不参与准出 / 准入。
+- `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
+- 关闭 [必须] 复核派发项：归档该 change 时关闭其派发的台账项。
+
+## 四、交接缝（S2 治理 ↔ 交付）
+
+| 输入 | 输出 | 责任 |
+|---|---|---|
+| qualify 报告「实施发现 + 待登记清单」 | 新 `F-xx` / 更新既有行 | master 侧 |
+| admit 收口「未合并原因 / 异常」 | 新 `F-xx` 或更新 | admit |
+| tidy / discard 执行发现 | 新 `F-xx` 或更新 | tidy / discard |
+| 需求（方向 / 能力缺失） | `D-xx` | master 侧 / 人 |
+
+- 下游 [必须] 逐条核对：已登记 / 合并 / 暂缓（复议点）；[禁止] 静默丢。
+- 台账登记结果 [必须] 在收口 / 治理报告里留痕（编号 + 评分 + 去向）。
+
+## 五、校验
+
+| 检查 | 权威 |
+|---|---|
+| 问题台账结构 / 记法 / P0 状态 | `../tests/check_issue_ledger.py` |
+| 需求台账结构 / 记法 | `../tests/check_demand_backlog.py` |
+| 定级判据 / 校准锚 | `../../norms/AGENTS-priority.md` §四-§十 |
+
+## 六、边界
+
+- 本契约不做代码修复，不做门禁判定。
+- 本契约不定义列 schema；schema 在台账文件头。
+- 跨台账分数不可比；只在同一台账 / 同一迭代内排序。
+
+**最后更新**：2026-11-13
+**版本**：2.0
+**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`

@@ -1,0 +1,68 @@
+# 证据契约（Evidence Contract）
+
+本文件是 AndOps 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/AGENTS-test.md` §1.1 / §3.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
+
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+## 一、证据单元
+
+一个证据单元 = **层 × 被测单位**（或检查名）：
+
+```text
+evidence = summary.json（机器读） + report.md（人读）
+```
+
+- 机器读面 `summary.json` 是门禁唯一判定输入；[禁止] 解析 `report.md` 正文推断结论。
+- 人读面 `report.md` 是解释与现场；不参与门禁。
+- 证据由**入口** `test --collect` 派生；[禁止] 手写 / 手抄 `summary.json`。
+
+## 二、summary.json 必填字段
+
+| 字段 | 语义 |
+|---|---|
+| `status` | `pass` / `fail` / `skipped` / `not_executed` |
+| `counts` | 通过 / 失败 / 跳过 / `invalid_skips` |
+| `carrier` | 执行载体（`shared-runner` / `local` / …） |
+| `code_fingerprint` | 被测树指纹 |
+| `timestamp` | 证据生成时刻 |
+| `layer` | `unit` / `systest` / `e2e` / `static` |
+| `unit` | 被测单位 / 检查名 |
+
+- `status=fail` 含 `invalid_skips>0`；`status=not_executed` 仍 [必须] 有证据文件（失败与未执行都是证据）。
+- 指纹与待判代码不一致 → 证据视同未执行；[禁止] 以「之前跑过」放行。
+
+## 三、生产者 / 消费者
+
+| 角色 | 谁 | 行为 |
+|---|---|---|
+| 生产者 | 项目入口 `test --layer` / `--async` + `--collect` | 产出 `summary.json` + `report.md` |
+| 消费者 | `and-feature-admit` G3 / `and-feature-qualify` 报告 | 只读 `summary.json`；按层 × 单位对账 |
+| 只读旁路 | 审计 / 人 | 读证据，不写证据 |
+
+## 四、路径
+
+| 场景 | 落点 |
+|---|---|
+| 迭代内 | `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/` |
+| master 集成 | `dev-notes/governance/<ts>/evidence/<层>/<被测单位>/` |
+| 回落收容 | `dev-notes/test-reports/<feat_dir>/latest/<层>/` |
+| 原始留档 | 证据根下 `runs/<ts>-<指纹前 7 位>/` |
+
+- 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/AGENTS-test.md` §3.2）。
+- [禁止] 第三处证据根；[禁止] 只留目标机不回传。
+
+## 五、校验
+
+- 结构 / 字段：`./report-contract.md` + `../templates/reports/test.md`。
+- 台账 / 证据齐备：`check_issue_ledger.py` 不负责；证据齐备由 `worktree_merge_check.py` 的 G3 判定。
+- `summary.json` 不得手写：由入口 collect 派生，审计可复核。
+
+## 六、边界
+
+- 本契约不做门禁判定；门禁只看 `summary.json` + 指纹 + carrier。
+- 本契约不定义层义务；层义务归 `AGENTS-test.md`。
+- 本契约不定义报告正文；报告正文归 `report-contract.md`。
+
+**最后更新**：2026-11-13
+**版本**：2.0
+**相关文件**：`../../norms/AGENTS-test.md`（§1.1 / §3.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

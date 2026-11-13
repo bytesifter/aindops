@@ -22,6 +22,13 @@ metadata:
 
 用户手动触发；输入为规范体系所在项目根。**读根 `AGENTS.md` 路由表（§二 层归属表）**定位各 `AGENTS-*.md` 与 `agents-defaults.yaml`（如 `norms/AGENTS-x.md`），不假设规范文件与根 `AGENTS.md` 同目录。
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `audit` | 能力 | 知识 | observe→assess | — | — | report |
+
+
 ## 入参
 
 | 参数 | 含义 | 默认 |

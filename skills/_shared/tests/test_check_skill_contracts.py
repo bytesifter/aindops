@@ -28,6 +28,12 @@ demo
 
 demo
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |
+
 ## 入参
 
 demo
@@ -96,6 +102,27 @@ def test_clean(monkeypatch, tmp_path):
     assert guard.four_surface_issues() == []
     assert guard.old_name_hits(ledger) == []
     assert guard.modality_issues() == []
+    assert guard.mode_issues() == []
+
+
+def test_missing_mode_table_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+        "**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：\n\n"
+        "| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |\n"
+        "|------|------|----|------|------|----|------|\n"
+        "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |\n\n", ""))
+    issues = guard.mode_issues()
+    assert any("缺「模式」表" in item for item in issues)
+
+
+def test_capability_with_gate_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+        "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
+        "| `demo` | 能力 | 交付 | execute | — | demo | — |"))
+    issues = guard.mode_issues()
+    assert any("能力不应有终态或门" in item for item in issues)
 
 
 def test_missing_chapter_flagged(monkeypatch, tmp_path):

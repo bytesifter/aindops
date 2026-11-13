@@ -642,6 +642,17 @@ export async function applyUpdate(plan, options = {}) {
     for (const skill of plan.skills) {
         await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir, hostProfile(plan.target)), skill.name));
     }
+    const businessNorms = await deployBusinessNorms({
+        repoRoot: plan.repoRoot,
+        targetDir: plan.targetDir,
+        yes: true,
+        target: plan.target,
+        mode: "update",
+        forceNorms: options.forceNorms,
+    });
+    actions.push(...businessNorms);
+    if (businessNorms.some((line) => line.includes("已复制")))
+        faceWrites = true;
     // 清单落点与逐宿主面在计划期已定；此处只回填最终的 AGENTS 哈希，避免 apply 中途声明面生成导致落点漂移
     const manifestDoc = JSON.parse(plan.manifest.content);
     manifestDoc.agentsMdSha256 = agentsSha;
@@ -805,7 +816,48 @@ async function deployManifestWithHash(opts, agentsSha) {
     await fs.writeFile(manifest.targetPath, manifest.content, "utf8");
     return [`部署清单：已写入 ${manifest.targetPath}`];
 }
-/** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → manifest */
+/** business 规范：复制模板到项目 `norms/business/`；未改 refresh、已改 blocked、`--force-norms` 覆盖。
+ * 哈希存项目本地 `norms/business/.andops-norms.json`（不塞部署 manifest，避免与装配面清单混责）。
+ */
+export async function deployBusinessNorms(opts) {
+    const srcDir = path.join(opts.repoRoot, "cli", "templates", "norms", "business");
+    const dstDir = path.join(opts.targetDir, "norms", "business");
+    const ledgerPath = path.join(dstDir, ".andops-norms.json");
+    if (!(await pathExists(srcDir))) {
+        return ["norms/business：模板缺失，跳过"];
+    }
+    let ledger = {};
+    try {
+        ledger = JSON.parse(await fs.readFile(ledgerPath, "utf8"));
+    }
+    catch {
+        ledger = {};
+    }
+    const entries = await fs.readdir(srcDir, { withFileTypes: true });
+    const results = [];
+    for (const entry of entries) {
+        if (!entry.isFile() || !entry.name.endsWith(".md"))
+            continue;
+        const src = path.join(srcDir, entry.name);
+        const dst = path.join(dstDir, entry.name);
+        const srcText = await fs.readFile(src, "utf8");
+        const srcSha = sha256(srcText);
+        const exists = await pathExists(dst);
+        const currentSha = exists ? sha256(await fs.readFile(dst, "utf8")) : null;
+        const untouched = exists && ledger[entry.name] === currentSha;
+        if (exists && !untouched && !opts.forceNorms) {
+            results.push(`norms/business：${entry.name} 已改，blocked（--force-norms 可覆盖）`);
+            continue;
+        }
+        await fs.mkdir(dstDir, { recursive: true });
+        await fs.writeFile(dst, srcText, "utf8");
+        ledger[entry.name] = srcSha;
+        results.push(`norms/business：${entry.name} ${exists ? (untouched ? "已刷新" : "已强制覆盖") : "已复制"}`);
+    }
+    await fs.writeFile(ledgerPath, JSON.stringify(ledger, null, 2) + "\n", "utf8");
+    return results;
+}
+/** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → business 规范 → manifest */
 export async function deployInit(opts) {
     const deployOpts = { ...opts, mode: "init", target: opts.target ?? "opencode" };
     const results = [];
@@ -835,6 +887,7 @@ export async function deployInit(opts) {
     results.push(...(await copySkills(deployOpts)));
     results.push(...(await deployDeclaration(deployOpts)));
     results.push(...(await deployMachinesFace(deployOpts)));
+    results.push(...(await deployBusinessNorms(deployOpts)));
     results.push(...(await deployManifestWithHash(deployOpts, agentsSha)));
     return { results, agentsSha };
 }

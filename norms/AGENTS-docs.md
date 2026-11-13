@@ -1,6 +1,8 @@
 # AGENTS-docs.md 项目文档编写规范
 
 > 本规范归属于**程序项目层**（层归属与加载条件见 `../AGENTS.md` §二）；仅程序项目加载。
+>
+> **business 约定**：README / 文档文风见 `./business/AGENTS-docs-style.md`（业务项目可改）；本文件是 core 结构契约。
 
 ## 一、规范
 
