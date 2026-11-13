@@ -114,6 +114,7 @@
 | 合并后回收 | 目标机工作树 `~/.andops/worktrees/andops/feature/define-andops-2x` 含未跟踪证据，`git worktree remove` 退出 128；按红线 [禁止] `--force` / 非 git 文件清理，保留并交 `and-feature-discard` 乙档兜底；登记 F-38。ns `andops-feature-define-andops-2x` 经入口 `recycle` 已回收；本地工作树与本地分支已删除；远端分支已删（尖端 `57cf8b33`） |
 | 归档后置修正 | `openspec archive` 后 docs 两处决策源链接不可达，改指 archive 路径后 `check_docs.py` rc=0 |
 | 内容面审计 | norm / design 均不通过（9 项确证 + 4 项待确认）；按标准不阻断收口，已登记 F-40 / F-41 / F-42 并给出修改方向 |
+| 集成验证证据根 | 入口对 `--branch master` 按每次调用新建时间戳目录（submit / collect 各自一个），submit 侧 `.handle` 留在原目录；本轮已把四层证据回传归位到本档案袋，偏差归 F-27 |
 
 ## 图例
 
