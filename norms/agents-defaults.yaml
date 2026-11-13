@@ -100,10 +100,10 @@ layout:
       └── uv.lock
       # 禁止 flat-layout（代码直接放项目根目录）
   docs: |
-    # 链相关目录（roadmap.md / architecture/ / technical/）为强制落点，权威见 AGENTS-project.md §6.3，非可覆盖默认
+    # 链相关目录（charter.md / architecture/ / technical/）为强制落点，权威见 AGENTS-project.md §6.3，非可覆盖默认
     docs/                  # 技术文档
     ├── getting-started/   # 安装和快速上手（installation.md, quick-start.md）
-    ├── roadmap.md         # 愿景/路线图
+    ├── charter.md         # 立项材料/项目章程
     ├── architecture/      # 架构文档（类型枚举见 AGENTS-docs.md §1.2）
     ├── technical/         # 技术方案
     ├── concepts/          # 概念文档（声明行与纪律见 AGENTS-docs.md §1.3）
@@ -131,6 +131,7 @@ layout:
     dev-notes/
     ├── README.md                      # 动作分类学总账（静态说明页，不维护实时索引；含无主文档处置规则）
     ├── issues.md                      # 问题台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
+    ├── backlog.md                     # 需求台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
     ├── feature/                       # 迭代动作（人建目录，qualify / admit 消费）
     │   ├── <YYYY.MM.DD>-<feat_dir>/   # 活迭代：一个迭代（worktree = 分支 = feature）一个目录；前缀是受理日批次，不是发布版本
     │   │   ├── README.md              # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**；纯文档迭代加 **形态**：纯文档）
@@ -212,6 +213,19 @@ deploy:
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；ANDOPS_JOB_TTL 为测试缝。
   # 语义权威见 norms/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
   job_ttl: 7200
+  # 测试执行并行缺省（AGENTS-deploy.md §三「层内并行执行语义」；执行机制不在约束内，本段只供缺省值）：
+  #   suite_workers —— systest 套件 Job 内并行 worker 数缺省（自适应控制律的 N 钳位下界起点与冷启动值）；
+  #   suite_timeout_seconds —— 单套件 timeout 包裹缺省（超时 rc=124 按失败计，防单套件卡死烧满 Job 预算）；
+  #   workers_max —— 控制律 N 钳位上界；
+  #   stage_target_seconds —— 阶段目标耗时（秒，报告对照列用，不阻断；初值 4 分钟，按真实数据修订）；
+  #   tuning_window —— 控制律取样的历史轮数 K（中位数窗口）。
+  # 消费面：deploy/deploy.sh def_deploy_key / 控制律模块（缺键时入口内置兜底）；ANDOPS_SUITE_WORKERS /
+  # ANDOPS_SUITE_TIMEOUT 为测试缝，仅测试注入不入契约面。语义权威见 deploy/README.md test 动词条目。
+  suite_workers: 4
+  suite_timeout_seconds: 600
+  workers_max: 8
+  stage_target_seconds: 240
+  tuning_window: 3
 
 # ================================================================
 # machine —— 机器域可迭代默认值（机械基线）

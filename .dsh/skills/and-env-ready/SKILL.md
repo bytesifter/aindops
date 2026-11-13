@@ -19,6 +19,15 @@ metadata:
 
 **当前项目**（源仓库或下游项目均可，可分发）。诊断在项目根执行；机器面经**入口就绪读面**（`check --json`）判定，须在**目标机 worktree 内**执行方可取得 JSON（执行机非目标机 → 位置态跳过，见停止）。
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `diagnose` | 能力 | 环境.项目 | observe→assess | — | — | declaration, readiness |
+| `fix` | 能力 | 环境.项目 | observe→prepare | — | — | declaration, readiness |
+| `warm` | 能力 | 环境.项目 | execute | — | — | declaration, readiness |
+
+
 ## 作用对象（五面 · 诊断宽）
 
 | 面 | 只读诊断内容 |

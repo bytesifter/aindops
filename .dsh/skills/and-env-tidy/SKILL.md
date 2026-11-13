@@ -24,6 +24,14 @@ metadata:
 
 **master worktree**。
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `apply` | 流程 | 环境 | observe→assess→execute | 环境收敛 | 信号/人工 | reclaim, report |
+| `report-only` | 能力 | 环境 | observe→assess | — | — | report |
+
+
 ## 入参
 
 | 参数 | 含义 | 默认 |
@@ -49,6 +57,7 @@ metadata:
 ## 需要做的事（义务）
 
 - **[门禁]** 执行入口 = master worktree。
+- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）；本 skill 不再自行盘点，只做处置；无盘点报告 → 停，提示先跑 `and-worktree-audit`。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `and-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。

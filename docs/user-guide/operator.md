@@ -1,0 +1,41 @@
+# 操作者指南
+
+## 1. 定位与读者
+
+- **本文**：面向**运行者**的流程 / mode 操作指南——准出、判定、准入、看管、废弃。
+- **读者**：团队开发者、AI agent。
+- **不覆盖**：行为标准见各 `SKILL.md`；接入见 `project-owner.md`。
+
+## 2. 模式选择
+
+| skill | mode | 用途 |
+|---|---|---|
+| `and-feature-qualify` | `qualify` | 固化 / 测试 / 证据 / 推送 |
+| `and-feature-assess` | `assess` | 只读判定，出 findings + 建议 |
+| `and-feature-admit` | `admit` | 门禁 / 合并 / 归档 / 集成 |
+| `and-env-tidy` | `report-only` / `apply` | 只读盘点 / 看管处置 |
+| `and-feature-discard` | `report-only` / `apply` | 候选归纳 / 受控删除 |
+| `and-worktree-audit` | `inventory` | 环境盘点（在途 + 残留 + ns/镜像） |
+| `and-workitem-ledger` | `register` / `grade` / `close` | 台账登记 / 定级 / 关闭 |
+
+## 3. 一轮闭环
+
+```text
+开发 -> qualify -> assess -> admit -> master
+                         |
+                         +--> tidy -> discard（环境侧）
+```
+
+- 证据落迭代 `test-reports/latest/**`；门禁只读 `summary.json`。
+- 判定器只出建议；qualify / admit 自行计算 allowed。
+- 报告随产物提交；T1 骨架 → T2 追加。
+
+## 4. 停止与交人
+
+- 入口不符 / 语义冲突 / 一致性 CRITICAL / 推送失败 → 停。
+- 台账登记 / 定级 → 委托 `and-workitem-ledger`。
+- 环境 dry-run 受宿主限制时记 `not_executed`，不静默当空集。
+
+**最后更新**：2026-11-13
+**版本**：2.0
+**相关文件**：[project-owner.md](project-owner.md)、[maintainer.md](maintainer.md)

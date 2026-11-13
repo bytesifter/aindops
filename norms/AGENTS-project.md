@@ -233,11 +233,11 @@ TDD 原则（测试先于实现、测试落位、三类任务归类）见 `./nor
 程序项目的文档产物沿固定细化链组织，从抽象到具体逐级细化，不跳级、不凭空产生。本小节是细化链（**顺序**坐标）的**唯一权威源**（链上成员 / 先后顺序 / 各成员落点 / 必须性）；它区别于 `./norms/AGENTS-docs.md` §1.8 的**分层**（放置）坐标——同一产物可有"分层位置"与"链上位置"两个坐标（详见 `./norms/AGENTS-glossary.md` §三「分层 ≠ 链」）；缺位处理见下方「change 开工前上游确认」。
 
 ```
-愿景（docs/roadmap.md）→ 架构（docs/architecture/）→ 技术方案（docs/technical/<topic>/）→ openspec change（proposal/specs/design/tasks）→ 代码
+愿景（docs/charter.md）→ 架构（docs/architecture/）→ 技术方案（docs/technical/<topic>/）→ openspec change（proposal/specs/design/tasks）→ 代码
 ```
 
 - 上层回答「为什么/怎么做对」，下层回答「怎么实现/改了什么」；每层[必须]比上一层更具体
-- **升级从最早的愿景开始、逐层向下**：每次升级迭代先更新愿景（docs/roadmap.md 任务），再逐层细化架构与技术方案，**技术文档完成后才生成 openspec change**
+- **升级从最早的愿景开始、逐层向下**：每次升级迭代先更新愿景（docs/charter.md 任务），再逐层细化架构与技术方案，**技术文档完成后才生成 openspec change**
 - 技术方案层对升级类 change 为必需层：升级迭代[必须]生成对应 `docs/technical/<topic>/` 技术文档（README 总览 + 按需拆篇，引用上游架构章节），不得以 change 的 design.md 临时充当
 - 概念文档（`docs/concepts/<topic>/`，类型身体见 `./norms/AGENTS-docs.md` §1.3）**不在细化链上**：它讲机制理解、不产实现约束，不作为链节点参与上游确认与升级流程；上游变更对它的义务仅限 `./norms/AGENTS-docs.md` §三 的精确端同步触发行
 

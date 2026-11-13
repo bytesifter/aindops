@@ -29,8 +29,8 @@ and list
 
 就绪后即可按团队迭代环工作：feature worktree 开发 → `and-feature-qualify` 准出 → `and-feature-admit` 准入 → `and-env-tidy` 看管 →（受控废弃 `and-feature-discard`）。
 
-- 每步怎么用、何时用、交接什么：见[收口、看管与废弃 skill 操作手册](../user-guide/ops-skills-manual.md)。
-- 系统全貌（业务域 / 架构 / 部署）：见[架构文档族](../architecture/business.md)与[路线图](../roadmap.md)。
+- 每步怎么用、何时用、交接什么：见[操作者指南](../user-guide/operator.md)。
+- 系统全貌（5 线 / 8 缝 / mode）：见[系统模型](../architecture/system-model.md)与[立项材料](../charter.md)。
 
 **最后更新**：2026-10-24
 **版本**：1.0

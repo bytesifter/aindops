@@ -1,4 +1,4 @@
-﻿// 命令编排：init / update / update --all / list / forget
+// 命令编排：init / update / update --all / list / forget
 import * as path from "node:path";
 import { promises as fs } from "node:fs";
 import type { ParsedArgs } from "./args.js";
@@ -424,7 +424,13 @@ export async function runInit(args: ParsedArgs): Promise<number> {
       reporter.warn(dirty.warning);
     }
 
-    const result = await deployInit({ repoRoot, targetDir, yes: args.yes, target });
+    const result = await deployInit({
+      repoRoot,
+      targetDir,
+      yes: args.yes,
+      target,
+      forceNorms: args.forceNorms,
+    });
     for (const line of result.results) reporter.info(`  ✓ ${line}`);
 
     if (!args.noRegister && (await isInstalledProject(targetDir))) {
@@ -625,7 +631,9 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
 
     const appliedResults = [];
     for (const p of allPlans) {
-      appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents }));
+      appliedResults.push(
+        await applyUpdate(p, { forceAgents: args.forceAgents, forceNorms: args.forceNorms }),
+      );
     }
     const result = {
       status: worst(appliedResults.map((r) => r.status)),
@@ -998,7 +1006,12 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         try {
           const appliedResults = [];
           for (const p of item.plans ?? (item.plan ? [item.plan] : [])) {
-            appliedResults.push(await applyUpdate(p, { forceAgents: args.forceAgents }));
+            appliedResults.push(
+              await applyUpdate(p, {
+                forceAgents: args.forceAgents,
+                forceNorms: args.forceNorms,
+              }),
+            );
           }
           const result = {
             status: mergeStatus(appliedResults.map((r) => r.status)),
