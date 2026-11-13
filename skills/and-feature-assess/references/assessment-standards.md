@@ -2,6 +2,8 @@
 
 本文件是 `and-feature-assess` 的**操作标准**：定义输入、机械调用、语义检查、输出与交接。判据正文在 `../../_shared/references/gate-rubric.md`；本文件只写执行面，不复述判据。
 
+> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
 ## 一、调用时序
 
 ```text
