@@ -31,5 +31,7 @@
 1. 【⑤】`backlog.md` 单写者为**位置约束**（[禁止] feature worktree 修改），机械面无强制——与 `issues.md` 同构（其单写者同样为编排纪律）。依据：`AGENTS-docs.md` §1.8（「可在 master 侧…直接更新」同为编排约束）。事实记录：`dev-notes/backlog.md:5`。
 2. 【②】引擎 `resolve_iteration` 仍按页脚 `**分支**` 行确认身份（`worktree_merge_check.py:460`），与 `AGENTS-docs.md` §1.8「**分支** 行已删除」存在过渡期偏差——本仓以「兼容注记」实践处置（先例 2026.11.12），属既有债非本轮引入。
 
+**D9 融合增量复验（2026-11-13）**：`AGENTS-priority.md` v0.3（三种语义 ∪ F-34 裁决行并存）落定后复跑 `check_norms.py .` → errors 0 / warnings 0；④ 内部一致性语义复判通过（三语义管措辞、裁决管问题侧状态合法性，正交无矛盾）；`backlog.md` 8 列评分口径与 `check_issue_ledger.py` 同款断言对齐（`check_skill_contracts.py` rc=0）。前述判定板结论维持。
+
 **最后更新**：2026-11-13
 **版本**：1.0

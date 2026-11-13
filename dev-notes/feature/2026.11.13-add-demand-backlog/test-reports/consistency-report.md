@@ -49,4 +49,12 @@
 
 - 迭代页脚 `**分支**` 兼容注记缺失曾致引擎 `plan_source=null`（表态段未读、视同全层 needed）；已按 2026.11.12 先例补「兼容注记」行（提交 1dae8eaf），重跑判定 `plan_source` 命中、systest/e2e 按表态 skipped。engine `resolve_iteration` 旧路径与 AGENTS-docs §1.8 声明制的偏差为既有债（F-31 同族），不在本 change 范围，记入验证报告实施发现。
 
-**最终评估**：可复核 CRITICAL 数 0，无 WARNING；1 条 SUGGESTION 记账。核对通过，不阻断闭环。
+## 七、D9 融合增量核对（2026-11-13，merge master 后）
+
+| 核对项 | 证据 | 判定 |
+|--------|------|------|
+| design D9 融合决策落地 | `bf06dbf9`（merge 融合）+ `1295be1f`（适配实现）：AGENTS-priority v0.3 三处融合、backlog 8 列、checker 8 列 + SCORE_RE、D 行评分迁移 | 一致 |
+| 三件套判据同步 | 迭代 requirements R-1/R-4 判据句、test-plan 通过标准句已更新（`docs_triad` 全 ok） | 一致 |
+| 守卫延续 | pytest 13 passed / check_norms 0 / check_skill_contracts 0 / check_issue_ledger 0（wire 侧断言不回退） | 通过 |
+
+**最终评估（更新）**：可复核 CRITICAL 数 **0**，无 WARNING；1 条 SUGGESTION 记账（§五）+ D9 增量核对通过。核对通过，不阻断闭环。
