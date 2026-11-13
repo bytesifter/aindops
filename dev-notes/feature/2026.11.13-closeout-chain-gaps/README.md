@@ -12,7 +12,7 @@
 | `test-reports/` | 分层证据（迭代内） |
 
 **批次**：2026.11.13
-**change 清单**：closeout-chain-gaps
+**change 清单**：closeout-chain-gaps, guard-update-host-targets
 **内容面**：code
 **分支**：closeout-chain-gaps
 

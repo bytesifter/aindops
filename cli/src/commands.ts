@@ -19,6 +19,7 @@ import {
   deployInit,
   manifestTargetsOf,
   planStatus,
+  pruneManifestTargets,
   readManifest,
   type PlanStatus,
   type UpdatePlan,
@@ -377,6 +378,63 @@ async function resolveInitTarget(targetDir: string, args: ParsedArgs): Promise<s
   );
 }
 
+// ---- update 宿主目标集（design D1/D2/D3；与 init 的不变量对称） ----
+
+/** 拆分文案与 init 同一口径（唯一出处：本常量） */
+function splitFacesError(faces: string[]): Error {
+  return new Error(
+    `声明面分裂：${faces.map((h) => h + "/andops.yaml").join(" 与 ")} 并存——` +
+      "当前项目已进入不可用态，请先删除多余的一份再 update",
+  );
+}
+
+/**
+ * update 的生效目标集：只更新**已存在的声明面**。
+ * - 双面态：fail-closed（与 init 同文案）
+ * - 显式 --target 但该面无声明：fail-closed（[禁止] 安装新宿主；安装只走 init）
+ * - 缺省：manifest.targets ∩ faces；已卸宿主只记 warning，不重建（设计 D1）
+ */
+async function effectiveUpdateTargets(
+  targetDir: string,
+  args: ParsedArgs,
+): Promise<{ targets: string[]; warnings: string[] }> {
+  const faces = await declaredHostFaces(targetDir);
+  if (faces.length > 1) throw splitFacesError(faces);
+  const installed = faces.map((h) => HOST_DIR_TO_TARGET[h]);
+
+  if (args.targetExplicit) {
+    if (!installed.includes(args.target)) {
+      throw new Error(
+        `目标未安装 ${args.target} 面：update [禁止] 安装新宿主。` +
+          `如需安装：先移除现有 ${faces[0] ?? "（无）"}/ 声明面，再 and init --target ${args.target}`,
+      );
+    }
+    return { targets: [args.target], warnings: [] };
+  }
+
+  const declared = manifestTargetsOf((await readManifest(targetDir)).manifest);
+  const targets = declared.filter((t) => installed.includes(t));
+  const warnings = declared
+    .filter((t) => !installed.includes(t))
+    .map((t) => `已卸载宿主 ${t}：manifest 仍记，跳过（and update --prune-targets 可收敛）`);
+  if (targets.length === 0) {
+    throw new Error(
+      `无可更新的宿主面：manifest targets=[${declared.join(", ")}]，现存声明面=[${installed.join(", ")}]`,
+    );
+  }
+  return { targets, warnings };
+}
+
+/** --prune-targets：manifest.targets 收敛为现存声明面（幂等；无面拒绝） */
+async function pruneUpdateTargets(
+  targetDir: string,
+): Promise<{ changed: boolean; targetPath: string; targets: string[] }> {
+  const faces = await declaredHostFaces(targetDir);
+  if (faces.length > 1) throw splitFacesError(faces);
+  const keep = faces.map((h) => HOST_DIR_TO_TARGET[h]);
+  return pruneManifestTargets(targetDir, keep);
+}
+
 // ---- init ----
 
 export async function runInit(args: ParsedArgs): Promise<number> {
@@ -526,12 +584,34 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
     }
 
-    // 目标集：显式 --target 只更一个；缺省取 manifest.targets（即全部已装宿主）
-    const targetRead = await readManifest(targetDir);
-    const targetIds = args.targetExplicit
-      ? [args.target]
-      : manifestTargetsOf(targetRead.manifest);
-    const primaryTarget = targetIds[0] ?? args.target;
+    if (args.pruneTargets) {
+      const faces = await declaredHostFaces(targetDir);
+      if (faces.length > 1) throw splitFacesError(faces);
+      const keep = faces.map((h) => HOST_DIR_TO_TARGET[h]);
+      if (args.dryRun) {
+        reporter.info(`AndOps update --prune-targets（dry-run）：targets 将收敛为 [${keep.join(", ")}]`);
+        return 0;
+      }
+      const pruned = await pruneUpdateTargets(targetDir);
+      reporter.info(`AndOps update --prune-targets：${targetDir}`);
+      reporter.info(`  targets -> [${pruned.targets.join(", ")}]${pruned.changed ? "" : "（无变化，幂等）"}`);
+      if (args.json) {
+        reporter.jsonOut({
+          command: "update",
+          pruned: true,
+          changed: pruned.changed,
+          targets: pruned.targets,
+          targetPath: pruned.targetPath,
+        });
+      }
+      return 0;
+    }
+
+    // 目标集：只更新现存声明面（显式 --target 限定；缺省 = manifest.targets ∩ faces）
+    const eff = await effectiveUpdateTargets(targetDir, args);
+    warnings.push(...eff.warnings);
+    const targetIds = eff.targets;
+    const primaryTarget = targetIds[0] as string;
 
     const plan = await buildUpdatePlan({
       repoRoot: source.repoRoot,
@@ -863,8 +943,16 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         item.warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
       }
 
-      const batchRead = await readManifest(record.path);
-      const batchTargets = args.targetExplicit ? [args.target] : manifestTargetsOf(batchRead.manifest);
+      let batchTargets: string[];
+      try {
+        const eff = await effectiveUpdateTargets(record.path, args);
+        batchTargets = eff.targets;
+        item.warnings.push(...eff.warnings);
+      } catch (err) {
+        item.status = "blocked";
+        item.error = (err as Error).message;
+        continue;
+      }
       const plans: UpdatePlan[] = [];
       for (const id of batchTargets) {
         plans.push(
