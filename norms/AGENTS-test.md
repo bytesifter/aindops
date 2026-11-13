@@ -191,6 +191,10 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 **未声明的语义**：`static_checks` 键**缺失** = 未表态，只记一条备注、**不阻断**（声明驱动而非缺失驱动，与 §1.1 的 `test_units` 退化同构）；`static_checks: []` = 显式声明「本项目无静态检查」，放行。一旦声明，证据缺失与 `rc ≠ 0` 均**阻断**合并。
 
+### 4.5 环境现场恢复（测试副产物）
+
+[必须] 测试用例在共享环境（目标机 / 集群）物化的派生对象（如测试自造的一次性假分支名经入口物化的命名空间）在用例退出前经入口回收，或在用例内声明该对象由既有机制收管（如测试 Job 的 `ttlSecondsAfterFinished`）并写明该机制覆盖的对象面。[禁止] 将此类对象的清理寄托于分支生命周期终点——假分支名物化的对象没有可到达的生命周期终点，生命周期回收事件（`./norms/AGENTS-deploy.md` §八）对其永不触发。用例遗漏的残留由兜底归属回收（`./norms/AGENTS-deploy.md` §八），不构成对用例义务的豁免。回收动词与判据的机制权威见 `./norms/AGENTS-deploy.md` §三 与 §3.2（本条义务已本地完整表述，引用为机制导航，不随彼处加载与否改变）。
+
 ## 五、语言专项
 
 各语言测试框架约定（从 `./norms/AGENTS-code.md` §三 迁移）：
@@ -210,7 +214,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-11-08
-**版本**：2.12
+**最后更新**：2026-11-13
+**版本**：2.13
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-project.md（细化链 / 临时文件）、./norms/AGENTS-code.md（代码规范）、./norms/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
