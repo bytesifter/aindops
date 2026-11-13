@@ -13,13 +13,13 @@
 
 ## 3. 真机验证（101，design D3）
 
-- [ ] 3.1 真机（有 kubectl 环境）跑一轮 `deploy/tests/entry-contract.test.sh`。验证：套件 rc=0 且 `pass>0, fail=0`；执行前后 101 上 `kubectl get ns | grep -c contract` 计数差 = 0
-- [ ] 3.2 (6) e2e 用例漏出核查：同轮实测是否新增裸 `andops-contract-<epoch>` ns；有漏则同款补 `recycle --env test --branch "${BRANCH}"`（验证同 2.1 口径 + 复跑 3.1），无漏在本任务勾选时记录「未漏」结论
-- [ ] 3.3 测试证据按 `norms/AGENTS-test.md` §3.2 与 `norms/AGENTS-docs.md` §1.8 归档至迭代内 `test-reports/`。验证：证据文件存在且含 ns 计数差事实
+- [x] 3.1 真机（有 kubectl 环境）跑一轮 `deploy/tests/entry-contract.test.sh`。验证：套件 rc=0 且 `pass>0, fail=0`；执行前后 101 上 `kubectl get ns | grep -c contract` 计数差 = 0（实测：pass=155 fail=0，ns 29→29，两轮独立复现）
+- [x] 3.2 (6) e2e 用例漏出核查：同轮实测是否新增裸 `andops-contract-<epoch>` ns；有漏则同款补 `recycle --env test --branch "${BRANCH}"`（验证同 2.1 口径 + 复跑 3.1），无漏在本任务勾选时记录「未漏」结论（实测：两轮真机验证 contract ns 零新增、存量无裸 `andops-contract-<epoch>` → **未漏**，(6) 无需改动）
+- [x] 3.3 测试证据按 `norms/AGENTS-test.md` §3.2 与 `norms/AGENTS-docs.md` §1.8 归档至迭代内 `test-reports/`。验证：证据文件存在且含 ns 计数差事实（`entry-contract-direct.log` + qualify-report 偏差记账）
 
 ## 4. 收口
 
-- [ ] 4.1 分支收口走 and-feature-qualify（合入 master 解决冲突、经标准部署入口验证、分层测试、推送）。验证：qualify 产物齐全
+- [x] 4.1 分支收口走 and-feature-qualify（合入 master 解决冲突、经标准部署入口验证、分层测试、推送）。验证：qualify 产物齐全（合并门禁 allowed=True；qualify-report.md + consistency-report.md + 分层证据随分支提交）
 - [ ] 4.2 master 侧准入收口走 and-feature-admit（合并门禁、归档）。验证：change 归档完成
 
 ## Workflow follow-up
