@@ -1702,6 +1702,56 @@ def test_reverify_machine_pointer_malformed_degrades_to_null(tmp_path):
         assert any("机器指针" in n for n in r["notes"])
 
 
+# ---------------------------------------------------------------------------
+# 机器指针文件格式（change align-machine-active-format，design D1-D3）：
+# `#` 开头行整行忽略（注释，指针含义自述）；其余唯一非空行即机器名；
+# 空 / 全注释 / 多非空行 = 畸形（fail-open note，不参与判定）。
+# ---------------------------------------------------------------------------
+
+def test_machine_pointer_with_comment_lines_resolves_value(tmp_path):
+    """带注释行的指针文件：注释整行忽略，唯一非空行即机器名（myagent 现网形态）。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _machine_active(tmp_path, "# 当前目标机（机器层指针）\n# 内容为机器名；消费方据此选目标机。\n# 见 norms/AGENTS-deploy.md 声明面。\n115\n")
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    assert r["reverify"]["machine_pointer"] == "115"
+    assert not any("机器指针" in n for n in r["notes"])
+
+
+def test_machine_pointer_single_line_unchanged(tmp_path):
+    """单行无注释（andops 现状）：解析行为不变（回归锚）。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _machine_active(tmp_path, "101")
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+    assert r["allowed"] is False
+    assert r["reverify"]["machine_pointer"] == "101"
+    assert not any("机器指针" in n for n in r["notes"])
+
+
+def test_machine_pointer_malformed_including_all_comments(tmp_path):
+    """畸形三态（空 / 全注释 / 多非空行）：None + 畸形 note 且含格式修复指引。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    # " "（仅空白）落盘后 strip 为空 = 空文件畸形（_write 对空串不落盘，缺失形态
+    # 已由 test_reverify_machine_pointer_missing_degrades_to_null 覆盖）。
+    for value in (" ", "# 只有注释行\n# 没有机器名\n", "m-101\nm-102\n"):
+        _machine_active(tmp_path, value)
+        r = worktree_merge_check.judge(tmp_path, iteration=ITER)
+        assert r["allowed"] is False
+        assert r["reverify"]["machine_pointer"] is None
+        notes = [n for n in r["notes"] if "机器指针" in n and "畸形" in n]
+        assert notes, f"缺畸形提示：{value!r} -> {r['notes']}"
+        assert any("唯一非空行" in n for n in notes), f"缺格式修复指引：{notes}"
+
+
 def _orphan_repo(tmp_path):
     """tmp_path 建只有 feature 分支的 git 仓库（无 master ref），返回 git 闭包。"""
     def git(*args):
@@ -1822,3 +1872,72 @@ def test_reverify_missing_declaration_projects_degraded_unit(tmp_path):
         "systest": [worktree_merge_check.DEGRADED_UNIT],
         "e2e": None,
     }
+
+
+# ---------------------------------------------------------------------------
+# 机器取值声明面化信号 machine_pinning（change add-machine-pinning-guard，
+# design D2/D3）：机械只出原始信号（条目 + dated 标注），「将来时指令 vs 过去时
+# 事实」的合规判定交 and-feature-assess（gate-rubric）；白名单豁免指针主题 change
+# （名含 machine/rebind/repoint）；fail-open：独立字段，不进 reasons / notes、
+# 不改 allowed。判据权威：./norms/AGENTS-deploy.md §九 三态口径。
+# ---------------------------------------------------------------------------
+
+def _pin_change(tmp_path, git, name="close-qualify-gaps", tasks_text=None):
+    """建含 change 工件的 feature 分支（迭代清单声明之，聚焦 machine_pinning）。"""
+    _write(tmp_path, f"openspec/changes/{name}/proposal.md", "# Proposal\n\n无机器。\n")
+    _write(tmp_path, f"openspec/changes/{name}/tasks.md",
+           tasks_text or "- [ ] 1 普通任务，不含机器式数字\n")
+    git("checkout", "-q", "-b", f"feature/{name}")
+    _triad(tmp_path)
+    _declare_changes(tmp_path, [name])
+    git("add", "-A")
+    git("commit", "-q", "-m", f"change {name}")
+
+
+def test_machine_pinning_reports_pinned_lines(tmp_path):
+    """① 机器式数字 + 机器关键词同行 -> 条目；④ 纯机制表述不报。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git, tasks_text=(
+        "- [ ] 1.1 目标机 = 101\n"
+        "- [ ] 1.2 目标机取声明面 active\n"
+        "- [ ] 1.3 部署机看 host 表（150 个任务）\n"
+    ))
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    mp = r["machine_pinning"]
+    assert [(i["file"].replace("\\", "/").rsplit("/", 1)[-1], i["line"])
+            for i in mp["items"]] == [("tasks.md", 1), ("tasks.md", 3)]
+    assert all(i["change"] == "close-qualify-gaps" for i in mp["items"])
+    assert all(i["dated"] is False for i in mp["items"])
+
+
+def test_machine_pinning_dated_flag(tmp_path):
+    """② 行内日期锚 -> dated=True（历史事实形态，语义层从宽）。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git, tasks_text=(
+        "- [x] 2.1 在目标机上探内容源可达性（本轮记录：101 @ 2026-11-13）\n"
+    ))
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    items = r["machine_pinning"]["items"]
+    assert len(items) == 1
+    assert items[0]["dated"] is True
+
+
+def test_machine_pinning_whitelists_pointer_theme(tmp_path):
+    """③ 指针主题 change（名含 machine / rebind / repoint）豁免——机器名即其主题。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git, name="rebind-machine-115",
+                tasks_text="- [ ] 1.1 目标机指针翻至 115\n")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    mp = r["machine_pinning"]
+    assert mp["items"] == []
+    assert mp["exempted_changes"] == ["rebind-machine-115"]
+
+
+def test_machine_pinning_fail_open(tmp_path):
+    """⑤ 无命中：items 空；字段不写 reasons / notes（fail-open 通道隔离）。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git)
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    assert r["machine_pinning"]["items"] == []
+    assert not any("机器取值" in x or "machine_pinning" in x
+                   for x in r["reasons"] + r["notes"])

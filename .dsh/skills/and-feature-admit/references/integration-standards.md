@@ -57,6 +57,8 @@
 
 [必须] 门禁未过的每个对象，[必须] 将 `_shared/worktree_merge_check.py` 判定输出的 `reverify` 重验指引块**透传**进「未合并（原因）」区（随该对象原因行原样留痕），作为该分支回 `and-feature-qualify` 重验的交接事实基座——指纹、义务面、机器指针、主干落后数直接取块内值，[禁止] 手工转录或重算块内事实。块不参与判定、不是豁免通道（阻断判定唯一权威仍是 `allowed` / `reasons`）；字段清单 [禁止] 在本文件复述，字段语义与判定时刻快照边界的契约唯一权威 = `../_shared/worktree_merge_check.py` docstring「输出」段。
 
+[必须] 门禁判定的每个对象，[必须] 将引擎输出的 `machine_pinning` 字段摘要（`items` 条目数与 `dated` 分布 / `exempted_changes`）**转录**进收口报告的门禁判定材料区（advisory：条目 ≠ 违规、[禁止] 进「未合并（原因）」区、[禁止] 据此阻断；语义判定交 `and-feature-assess` §四 `machine_pinning_judgment`，判据 `./norms/AGENTS-deploy.md` §九 三态口径），供准入复判当轮证据的机器上下文。
+
 ## 四、feature→master 合并
 
 [必须] 对合并门禁通过的对象，在 master worktree 执行 `git -C <master> merge feature/<分支> --no-ff --no-edit`（**合并只本地，发布统一在 §六 收口末步**）。
@@ -176,6 +178,6 @@
 | unit-only | 仅选 `unit`；未跑层的证据按激活未执行记 `not_executed`（原因：profile unit-only；证据 `status` 三态见 `./norms/AGENTS-test.md` §3.2——档位不是表态通道，change 计划表态仍按 §1.3 全层有效） |
 
 `unit-only` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-11
-**版本**：2.9
+**最后更新**：2026-11-13
+**版本**：3.0
 **相关文件**：../SKILL.md（执行步骤）、../_shared/worktree_merge_check.py（门禁判定）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-openspec.md（归档钩子）、./norms/AGENTS-test.md（§三 测试计划/证据）

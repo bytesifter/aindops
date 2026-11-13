@@ -29,8 +29,8 @@ admit（合并门禁）          ──> and-feature-assess ──> findings + d
 python ../_shared/worktree_merge_check.py --dir <dir> --branch <branch> --ref <ref> --profile <profile>
 ```
 
-- 读取 JSON：`allowed` / `reasons` / `docs_triad` / `iteration_binding` / `task_completeness` / `per_layer` / `pure_doc`。
-- 映射规则见 `gate-rubric.md` §二；[禁止] 重写引擎判据。
+- 读取 JSON：`allowed` / `reasons` / `docs_triad` / `iteration_binding` / `task_completeness` / `per_layer` / `pure_doc` / `machine_pinning`。
+- 映射规则见 `gate-rubric.md` §二；[禁止] 重写引擎判据。`machine_pinning` 为 advisory 原始信号（条目 ≠ 违规）：机械面映射为 `warning` findings（不入 disposition 闭集），语义面按 §四 `machine_pinning_judgment` 判定。
 
 ## 四、语义检查
 
@@ -41,6 +41,7 @@ AI 按 `gate-rubric.md` §三 逐项产出 findings：
 3. `task_judgment`：未完成任务属 apply 未完成还是 archive 放行；未判即 `needs_human`。
 4. `content_face`：内容面对应审计已跑、结论足够；调而不记即 fail。
 5. `waiver`：`not_needed` 有非空理由，且与执行面一致；沉默从严。
+6. `machine_pinning_judgment`：对引擎 `machine_pinning.items` 逐条按 `./norms/AGENTS-deploy.md` §九「change 工件的机器取值口径（三态）」判定——`dated=true`（历史事实形态）→ `pass`（从宽，带日期的历史实测不改写）；未 dated 的指令式条目 → `warning`（提示改写为机制表述）；条目为空 / `exempted_changes`（指针主题）→ 不产 finding。[禁止] 将条目直接判 `fail`（advisory 非阻断）。
 
 - 每条 [必须] 带 `source`（文件 + 行 / 报告路径）；无来源 → `unknown`。
 - [禁止] 用「机械判定已放行」豁免语义复核。
@@ -78,5 +79,5 @@ AI 按 `gate-rubric.md` §三 逐项产出 findings：
 - 不定义报告格式；报告归 `report-contract.md`。
 
 **最后更新**：2026-11-13
-**版本**：0.1.0
+**版本**：0.2.0
 **相关文件**：`../../_shared/references/gate-rubric.md`、`../../_shared/worktree_merge_check.py`、`../../_shared/references/evidence-contract.md`
