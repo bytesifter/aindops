@@ -5,8 +5,9 @@
   - 编号 `F-<n>` 唯一（跨开放表与已关闭索引）；
   - 开放表状态 ∈ {待修, 已派发(<change>), 暂缓}；`暂缓` 的去向 [必须] 含「复议触发点」；
   - 开放表领域 ∈ {入口, skill, 规范, 环境, 回收}；优先级 ∈ {P0, P1, P2}；
+  - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`；P0 行状态 ∈ {待修, 已派发(<change>)}，`P0 + 暂缓` 非法（判据 §六 F-34 裁决）；
   - 已关闭项不得出现在开放表；已关闭索引 [必须] 有非空关闭依据与 `YYYY-MM-DD` 关闭日；
-  - 两节表格列数固定（开放 8 列 / 关闭 4 列）。
+  - 两节表格列数固定（开放 9 列 / 关闭 4 列）。
 
 用法:
     python check_issue_ledger.py [path]     # 缺省 dev-notes/issues.md
@@ -20,10 +21,11 @@ from pathlib import Path
 DOMAINS = {"入口", "skill", "规范", "环境", "回收"}
 PRIORITIES = {"P0", "P1", "P2"}
 OPEN_STATUS = re.compile(r"^(待修|已派发\([^)]+\)|暂缓)$")
+SCORE_RE = re.compile(r"^\d{1,3} \[\d,\d,\d,\d,\d\]$")
 ID_RE = re.compile(r"^F-\d{2,}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-OPEN_HEADER = ["编号", "领域", "问题", "证据（短指针）", "影响", "优先级", "状态", "去向"]
+OPEN_HEADER = ["编号", "领域", "问题", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向"]
 CLOSED_HEADER = ["编号", "一句话", "关闭依据（change / commit）", "关闭日"]
 
 
@@ -58,7 +60,7 @@ def check(path: Path):
         if len(cells) != len(OPEN_HEADER):
             findings.append(f"开放表列数 {len(cells)} ≠ {len(OPEN_HEADER)}：{cells[0] if cells else '?'}")
             continue
-        iid, domain, problem, evidence, impact, priority, status, disposition = cells
+        iid, domain, problem, evidence, impact, score, priority, status, disposition = cells
         if not ID_RE.match(iid):
             findings.append(f"编号非法：{iid}")
         if iid in seen:
@@ -69,6 +71,10 @@ def check(path: Path):
             findings.append(f"{iid} 领域非法：{domain}")
         if priority not in PRIORITIES:
             findings.append(f"{iid} 优先级非法：{priority}")
+        if not SCORE_RE.match(score):
+            findings.append(f"{iid} 评分列非法：{score}")
+        if priority == "P0" and status == "暂缓":
+            findings.append(f"{iid} P0 与暂缓互斥")
         if not OPEN_STATUS.match(status):
             findings.append(f"{iid} 状态非法：{status}")
         if status.startswith("已派发") and not disposition:
