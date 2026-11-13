@@ -321,16 +321,26 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
 
 evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内/回落收容=latest，master=档案袋平铺`.`）；页脚不符 -> 返回 1
     local b="$1" it
+    # 环境显式 EV_ROOT / EV_LATEST 优先（F-27）：admit T2 逐层调用经同一显式证据面钉住本轮
+    # 档案袋目录（一次 admit 一个目录），契约沙箱同理；缺省段按分支形态推导补齐；
+    # 双段显式完全采用环境值（跳过迭代解析——钉目录即显式声明证据面）。
+    if [ -n "${EV_ROOT:-}" ] && [ -n "${EV_LATEST:-}" ]; then
+        printf '%s\n%s\n' "${EV_ROOT}" "${EV_LATEST}"
+        return 0
+    fi
     it="$(iter_dir "${b}")" || return 1
+    local d_root d_latest
     if [ -n "${it}" ]; then
-        printf '%s/test-reports\nlatest\n' "${it}"
+        d_root="${it}/test-reports"; d_latest="latest"
     elif [ "${b}" = "master" ]; then
         # AGENTS-test.md §3.2：master 集成验证证据随 admit 档案袋平铺（无 latest/ 指针层，
         # EV_LATEST=`.` 使 ${EV_ROOT}/${EV_LATEST}/<层>/ 拼接语义成立）；runs 落 evidence/runs/。
-        printf '%s/dev-notes/governance/%s/evidence\n.\n' "${REPO_ROOT}" "$(date +%Y%m%d-%H%M%S)"
+        # 按调用时刻现造 = 独立取证轮；admit T2 须经显式 EV_ROOT 钉住本轮目录（integration-standards）。
+        d_root="${REPO_ROOT}/dev-notes/governance/$(date +%Y%m%d-%H%M%S)/evidence"; d_latest="."
     else
-        printf '%s/dev-notes/test-reports/%s\nlatest\n' "${REPO_ROOT}" "$(feat_dir "${b}")"
+        d_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${b}")"; d_latest="latest"
     fi
+    printf '%s\n%s\n' "${EV_ROOT:-${d_root}}" "${EV_LATEST:-${d_latest}}"
 }
 
 FP_CACHE=""   # 动词调用级缓存（进程生命周期 = 单次动词执行；执行期内树冻结假设与 collect 指纹校验一致，design D8）

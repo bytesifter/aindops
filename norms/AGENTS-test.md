@@ -111,7 +111,7 @@
 
 测试证据是测试执行的**成果物**：它记录事实、作为准出与合并门禁的输入、并留作审计证据；不进 openspec（openspec 是变更过程产物），落迭代层。
 
-- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`；master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元，收口产物不进门禁证据扫描面）；回落收容（契约沙箱、违规直跑、散装手动验证等非迭代执行单元，批次只能人建）落根 `dev-notes/test-reports/<收容批次>/`。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，不参与任何判定）：
+- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`；master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元，收口产物不进门禁证据扫描面；**一轮 admit 一个档案袋目录**——T2 全层经显式 `EV_ROOT` 固定，判据见 `skills/and-feature-admit/references/integration-standards.md` §九）；回落收容（契约沙箱、违规直跑、散装手动验证等非迭代执行单元，批次只能人建）落根 `dev-notes/test-reports/<收容批次>/`。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，不参与任何判定）：
 
   ```
   <证据根>/latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
