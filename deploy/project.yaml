@@ -29,7 +29,7 @@ test_units:
     layers:
       - unit
       - systest
-    carrier: local
+    carrier: shared-runner
   - name: cli
     layers:
       - unit
