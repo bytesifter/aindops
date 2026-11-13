@@ -1,4 +1,4 @@
-# Tasks
+﻿# Tasks
 
 ## 1. 规范条款（norms/AGENTS-test.md）
 
@@ -20,7 +20,7 @@
 ## 4. 收口
 
 - [x] 4.1 分支收口走 and-feature-qualify（合入 master 解决冲突、经标准部署入口验证、分层测试、推送）。验证：qualify 产物齐全（合并门禁 allowed=True；qualify-report.md + consistency-report.md + 分层证据随分支提交）
-- [ ] 4.2 master 侧准入收口走 and-feature-admit（合并门禁、归档）。验证：change 归档完成
+- [x] 4.2 master 侧准入收口走 and-feature-admit（合并门禁、归档）。验证：change 归档完成
 
 ## Workflow follow-up
 
