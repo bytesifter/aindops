@@ -21,6 +21,15 @@
 - [x] 3.1 测试：跑收口守卫套件——`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py`、`python skills/_shared/tests/test_check_demand_backlog.py`、`openspec validate add-demand-backlog --strict`（skip_specs 生效）。验证：全部退出 0
 - [x] 3.2 文档：交叉引用自检——charter 双指针、backlog 头部指针、issues.md 指针、glossary 新词条四处的目标路径互相可达且与实际文件名一致。验证：逐路径 `Test-Path` 为 True
 
+## 4. 评分列化联动适配（design D9，merge master 融合）
+
+- [ ] 4.1 编写台账 checker 评分列测试：`test_check_demand_backlog.py` VALID 样例与造坏样例改为 8 列（编号 / 需求 / 证据 / 影响 / 评分 / 优先级 / 状态 / 去向），新增 `test_bad_score_rejected`（评分列非原子记法 `SCORE_RE ^\d{1,3} \[\d,\d,\d,\d,\d\]$` 即拒）。验证：pytest 红（checker 仍 7 列）
+- [ ] 4.2 实现 `check_demand_backlog.py` 8 列与评分断言（`OPEN_HEADER` 加「评分」列 + `SCORE_RE` 对齐 `check_issue_ledger.py` 同款）。验证：4.1 全绿
+- [ ] 4.3 文档：`dev-notes/backlog.md` 开放表 8 列化，`D-01..D-05` 评分迁入独立列（原子记法），D 维理由注记留「证据」列；头部记法句同步。验证：`python skills/_shared/tests/check_demand_backlog.py` 退出 0
+- [ ] 4.4 文档：`norms/AGENTS-priority.md` 融合——§一适用对象含 `D-xx`、§六三种语义 ∪ F-34 裁决行并存、§七「台账需求行」改写为评分列口径、§九就近行保留、尾部版本 0.3。验证：`check_norms.py .` 退出 0；`check_issue_ledger.py` 退出 0（wire 侧断言不回退）
+- [ ] 4.5 文档：三件套判据句同步——迭代 `requirements.md` R-1 / R-4 判据补评分列口径、`test-plan.md` 通过标准同步。验证：`worktree_merge_check.py` `docs_triad` 全 ok
+- [ ] 4.6 测试：守卫套件全绿——pytest `test_check_demand_backlog.py`、`check_norms.py .`、`check_skill_contracts.py`。验证：全部退出 0
+
 ## Workflow follow-up
 
 - 按 `and-feature-qualify` 收口为准出（不在本 tasks 内指派）。

@@ -13,6 +13,7 @@
 - **`norms/AGENTS-docs.md` §1.8 常驻台账页例外扩为两处**：`issues.md` + `backlog.md`，后者规则正文写在文件自身（单一权威），规范只给位置与类型规则。
 - **新增最小 checker**：`skills/_shared/tests/check_demand_backlog.py` + 配套测试（先例 `check_issue_ledger.py`），校验编号稳定 / 状态闭集 / 暂缓必带复议触发点。
 - **任务台账本 change 不做**：任务与需求的分界判据（是否需要修改立项材料）记录在案，留待将来立项。
+- **评分列化联动适配**（design D9，2026-11-13 人拍板）：wire（`c8fdeaef`）落地评分独立列裁决与本分支台账记法矛盾——台账需求行跟随列化：`backlog.md` 开放表 7→8 列（「评分」列原子记法）、checker 对齐、`D-01..D-05` 评分迁移、`AGENTS-priority.md` 融合（三种语义 ∪ F-34 裁决，版本 0.3）。
 
 ## Capabilities
 
