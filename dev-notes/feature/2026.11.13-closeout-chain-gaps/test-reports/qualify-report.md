@@ -36,12 +36,12 @@
 
 | 层/项 | 状态 | 指纹 |
 |---|---|---|
-| unit/andops | pass | `473a53d…` |
+| unit/andops | pass | `ae370e2…`（master 合并后复跑） |
 | unit/cli | pass | 同上 |
 | systest/andops | pass | 同上 |
 | static/shell-syntax | pass | 同上 |
 
-`code_fingerprint` 与引擎 `code_fingerprint(HEAD)` 一致；证据落 `test-reports/latest/`，已随分支提交。
+> 首次取证在合并前树（`473a53d…`）；2026-11-13 合入 master 后树变 → 已对合并后树复跑三层 + 静态检查，新指纹 `ae370e2…`，与引擎 `code_fingerprint(HEAD)` 一致。证据落 `test-reports/latest/`，已随分支提交。
 
 **`carrier: local` 验证结论**（本迭代 5.2）：派发机制通过（不启容器、同构证据、指纹一致）；但目标机薄基线无 `pytest`/`npm` → `local` 无法产出通过证据。声明已回退 `shared-runner`，失败现场留档 `test-reports/local-carrier-attempt/`。
 
