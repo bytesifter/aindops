@@ -3,6 +3,7 @@
 
 判据（schema / 状态闭集来自台账文件头，单一权威）：
   - 编号 `D-<n>` 唯一（跨开放表与索引段，稳定不复用）；
+  - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`（判据 norms/AGENTS-priority.md §七，与 check_issue_ledger 同款）；
   - 开放表状态 ∈ {待立项, 已立项(<change>), 暂缓}；`已立项` 去向 [必须] 非空；
     `暂缓` 的去向 [必须] 含「复议触发点」；
   - 开放表优先级 ∈ {P0, P1, P2}；需求 / 证据 / 影响 [禁止] 为空；
@@ -20,11 +21,12 @@ from pathlib import Path
 
 PRIORITIES = {"P0", "P1", "P2"}
 OPEN_STATUS = re.compile(r"^(待立项|已立项\([^)]+\)|暂缓)$")
+SCORE_RE = re.compile(r"^\d{1,3} \[\d,\d,\d,\d,\d\]$")
 INDEX_RESULT = {"已交付", "已拒绝"}
 ID_RE = re.compile(r"^D-\d{2,}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-OPEN_HEADER = ["编号", "需求", "证据（短指针）", "影响", "优先级", "状态", "去向"]
+OPEN_HEADER = ["编号", "需求", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向"]
 INDEX_HEADER = ["编号", "结果", "一句话", "依据（change / 理由）", "日期"]
 
 
@@ -59,13 +61,15 @@ def check(path: Path):
         if len(cells) != len(OPEN_HEADER):
             findings.append(f"开放表列数 {len(cells)} ≠ {len(OPEN_HEADER)}：{cells[0] if cells else '?'}")
             continue
-        iid, demand, evidence, impact, priority, status, disposition = cells
+        iid, demand, evidence, impact, score, priority, status, disposition = cells
         if not ID_RE.match(iid):
             findings.append(f"编号非法：{iid}")
         if iid in seen:
             findings.append(f"编号重复：{iid}")
         seen[iid] = "open"
         open_ids.add(iid)
+        if not SCORE_RE.match(score):
+            findings.append(f"{iid} 评分列非法：{score}")
         if priority not in PRIORITIES:
             findings.append(f"{iid} 优先级非法：{priority}")
         if not OPEN_STATUS.match(status):

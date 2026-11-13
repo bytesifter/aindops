@@ -28,6 +28,6 @@ layer_stances:
 
 ## 通过标准
 
-- unit：`test --layer unit` 两单位均 `status=pass`（andops / cli），`summary.json` 的 `code_fingerprint` = 本轮树指纹；静态检查 `shell-syntax` rc=0。
+- unit：`test --layer unit` 两单位均 `status=pass`（andops / cli），`summary.json` 的 `code_fingerprint` = 本轮树指纹；静态检查 `shell-syntax` rc=0；checker 评分列断言（13 项 pytest）全绿。
 - systest / e2e：表态豁免（`not_needed` + 非空理由），不产生证据义务；G3 对账按豁免通道。
 - 门禁：合并门禁 `allowed=true`（三件套齐备 + 迭代绑定 + needed 层证据齐）。
