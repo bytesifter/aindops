@@ -1,6 +1,6 @@
 # 问题台账
 
-- 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/roadmap.md` 只留方向与指针。
+- 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/charter.md` 只留立项定位与指针。
 - **单写者**：feature 侧（`and-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）统一登记、派发、关闭。
 - 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点。
 - 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。

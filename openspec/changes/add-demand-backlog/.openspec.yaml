@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-12
+goal: 新增需求台账 dev-notes/backlog.md（开放表+履历索引），roadmap.md 改名 charter.md 定位立项材料，AGENTS-priority.md 适用对象扩展至台账需求
+skip_specs: true

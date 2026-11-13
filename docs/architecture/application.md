@@ -29,7 +29,7 @@ flowchart TD
 | 技能层 | `../../skills/` | 可执行 skill + 共享引擎 `_shared` | 各 `SKILL.md` |
 | 安装层 | `../../cli/` | 把规范入口 + skill 副本装配到目标项目 | `../../cli/README.md` |
 | 落地层 | `openspec/` | change 驱动开发（变更工作台） | `../../openspec/changes/` |
-| 参照层 | `docs/` | 愿景 / 架构（本目录） | `../roadmap.md` |
+| 参照层 | `docs/` | 愿景 / 架构（本目录） | `../charter.md` |
 
 目标项目侧装配面的数据模型与声明纪律（`andops.yaml` / `machines/` / manifest）见 `data.md` §3。
 

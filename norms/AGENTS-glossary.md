@@ -15,18 +15,18 @@
 
 | 术语 | 类型 | 一句话辨识 | 权威指针 |
 |------|------|-----------|---------|
-| 阶段 | 轴（流程·粗） | 全流程的 4 个大段 | `./docs/roadmap.md` §三 |
-| 环节 | 轴（流程·细） | 阶段内的 7 个执行步骤 | `./docs/roadmap.md` §三 |
-| 回边 | 轴（流程·机制） | 反馈 / 演进，闭合环路 | `./docs/roadmap.md` §三 |
+| 阶段 | 轴（流程·粗） | 全流程的 4 个大段 | `./docs/charter.md` §三 |
+| 环节 | 轴（流程·细） | 阶段内的 7 个执行步骤 | `./docs/charter.md` §三 |
+| 回边 | 轴（流程·机制） | 反馈 / 演进，闭合环路 | `./docs/charter.md` §三 |
 | 分层 | 轴（结构·放置） | 东西放在哪一类（加载 / 文档 / 测试 / 文章） | `./norms/AGENTS-docs.md` §1.8、`../AGENTS.md` §二、`./norms/AGENTS-test.md` §一 |
 | 细化链 | 轴（产物·顺序） | 愿景→架构→技术方案→change→代码 | `./norms/AGENTS-project.md` §6.3 |
-| 人工测试 | 概念 | 验证环节的非自动子层 | `./docs/roadmap.md` §三 |
-| 技能 | 概念 | 可承载的工程能力颗粒 | `./docs/roadmap.md` §四 |
-| 承载者 | 概念 | 承载技能者（人 / AI） | `./docs/roadmap.md` §四 |
-| 深度 | 概念 | 同一技能的深浅 | `./docs/roadmap.md` §四 |
-| 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/roadmap.md` §四 |
-| 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/roadmap.md` §四 |
-| 证据 | 概念 | 每个环节的可审产出 | `./docs/roadmap.md` §三 |
+| 人工测试 | 概念 | 验证环节的非自动子层 | `./docs/charter.md` §三 |
+| 技能 | 概念 | 可承载的工程能力颗粒 | `./docs/charter.md` §四 |
+| 承载者 | 概念 | 承载技能者（人 / AI） | `./docs/charter.md` §四 |
+| 深度 | 概念 | 同一技能的深浅 | `./docs/charter.md` §四 |
+| 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/charter.md` §四 |
+| 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/charter.md` §四 |
+| 证据 | 概念 | 每个环节的可审产出 | `./docs/charter.md` §三 |
 | 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/AGENTS-openspec.md` §三、`./skills/and-feature-admit/references/integration-standards.md` §三 |
 | change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/AGENTS-openspec.md` §一 |
 | feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/AGENTS-skill.md` §二 |
@@ -51,13 +51,15 @@
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
 | 被测单位 | 概念 | 测试义务的计量单位，由项目声明面 `test_units` 声明（每单位带层标志 unit / systest） | `./norms/AGENTS-test.md` §1.1、`./norms/AGENTS-deploy.md` §10.1 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-feature-admit/references/integration-standards.md` §五 |
-| 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/roadmap.md` §八 |
+| 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/charter.md` §八 |
 | 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/AGENTS-deploy.md` §十、`./skills/and-machine-manage/references/machine-standards.md` §4.14 |
 | 应用基础镜像 | 概念 | **应用半**的构建基座（应用 Dockerfile 的 `FROM`）；由入口预热、随分支 / 环境回收、进镜像清单，与「平台件」相对 | `./norms/AGENTS-deploy.md` §十 |
 | 测试执行载体（runner） | 概念 | 测试 Job 的执行环境原型所对应的镜像（`carrier` 取 `shared-runner` 时的执行载体）；归属与规则同「平台件」 | `./norms/AGENTS-deploy.md` §10.1、§十 |
 | 机器读面 | 概念 | 产物受众三面之一：供程序解析的面（json 文件 / 文档内嵌 fence 块 / jsonl 账本 / `--json` 出口） | `./norms/AGENTS-writing.md` §11.1 |
 | 交接面 | 概念 | 产物受众三面之一：供下游 AI 交接复判的面（契约小节或固定列 + 取值词表） | `./norms/AGENTS-writing.md` §11.1 |
 | 人读面 | 概念 | 产物受众三面之一：供人扫读的面（要点 / 结论区），密度由示范句驱动 | `./norms/AGENTS-writing.md` §11.1 |
+| 需求台账 | 实体 | 单文件常驻需求池 + 履历（`D-xx` 编号；与 `F-xx` / `R-x` 三套编号分域） | `./dev-notes/backlog.md`、`./norms/AGENTS-docs.md` §1.8 |
+| 立项材料 | 概念 | 项目章程（项目要变成什么、承诺走到哪）；运营期条目不入 | `./docs/charter.md` §一 |
 
 ## 三、分层 ≠ 链（关键区分）
 
@@ -68,6 +70,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-11-08
-**版本**：1.3
-**相关文件**：../AGENTS.md（路由表）、./docs/roadmap.md（愿景 / 环路模型）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md
+**最后更新**：2026-11-12
+**版本**：1.4
+**相关文件**：../AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md

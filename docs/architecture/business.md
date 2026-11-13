@@ -62,7 +62,7 @@ flowchart LR
   T["and-env-tidy<br/>游离态 / 会话 / 制品看管"] -.->|"治理报告为候选"| D["and-feature-discard<br/>未合并迭代受控废弃"]
 ```
 
-- **需求 / 方案环节**产测试计划与迭代需求（落 `../../dev-notes/feature/<迭代>/`，环节待建，见 `../roadmap.md`）；当前迭代从「一轮开发」起步。
+- **需求 / 方案环节**产测试计划与迭代需求（落 `../../dev-notes/feature/<迭代>/`，环节待建，见 `../charter.md` 与需求台账 `../../dev-notes/backlog.md`）；当前迭代从「一轮开发」起步。
 - **准出**（`and-feature-qualify`）：把开发收口为可合并分支——固化为提交、合入 master（同步主干）、标准入口部署验证、分层测试、落测试证据、推送分支。
 - **准入**（`and-feature-admit`）：消费准出证据做合并门禁，`--no-ff` 合并、变更归档、master 集成验证。
 - **看管**（`and-env-tidy`）：独立于迭代进行，盘点 change / worktree / 会话，固化游离态、**只读**识别已合并载体残留与集群派生残留（逐条带尖端 SHA 出清单，交 discard）、分析制品占用。
@@ -81,4 +81,4 @@ flowchart LR
 
 **最后更新**：2026-10-31
 **版本**：1.1
-**相关文件**：application.md（组件与契约）、deployment.md（部署拓扑）、data.md（证据落点）、../roadmap.md（愿景 / 待建环节）
+**相关文件**：application.md（组件与契约）、deployment.md（部署拓扑）、data.md（证据落点）、../charter.md（立项材料 / 待建方向）

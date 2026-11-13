@@ -13,7 +13,7 @@
 - **上游**（本文引用而非替代）：
   - 系统分层与组件构成：[`../../architecture/application.md`](../../architecture/application.md) §2 / §4 / §5
   - 业务域与能力地图：[`../../architecture/business.md`](../../architecture/business.md) §2 / §3
-  - 愿景与未完成清单：[`../../roadmap.md`](../../roadmap.md)
+  - 立项材料与待建方向：[`../../charter.md`](../../charter.md)、需求台账 [`../../../dev-notes/backlog.md`](../../../dev-notes/backlog.md)
   - 运行者视角（怎么用）：[`../../user-guide/ops-skills-manual.md`](../../user-guide/ops-skills-manual.md)
 
 ## 3. 拆篇导航
