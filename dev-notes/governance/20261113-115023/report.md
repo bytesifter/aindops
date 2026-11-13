@@ -54,10 +54,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <结果 / 原因> |
-| unit | 未执行(待 T2) | <N passed / N failed / 原因> |
-| integration（系统内） | 未执行(待 T2) | <结果 / 原因> |
-| e2e | 未执行(待 T2) | <结果 / 原因> |
+| 部署（`--branch`=master） | 已执行 | 目标机 master worktree ff 至 7937490；G0 `overall=pass`；`warm` 未暴露记不适用；build 幂等零镜像；up 确保 ns `andops-master` |
+| unit | 已执行 | andops 381/381 pass（含本轮新增 check_demand_backlog 守卫 13 项）；cli 112 passed + 2 skipped（合法）+ 0 failed；指纹 `5ced6b39` = master 推送树；worker 池并行 4 留痕（本轮交付自证） |
+| integration（系统内） | 已执行 | systest/andops 28/28 pass，workers=4（层内并行化生效：上轮串行约 23 分钟 → 本轮 Job 约 1 分钟）；指纹一致 |
+| e2e | 已执行 | pass（check → smoke → recycle ×2 → entry-contract 全动词链） |
+
+- 证据落点：目标机 `dev-notes/governance/20261113-115{351,501,503,512,544,546}/evidence/`（四层 + runs 原始件）整批回传入库至本档案袋 `evidence-master-integration/`（22 文件），目标机已清；义务单位齐全性 4/4。
+- AI 复核（integration-standards §八）：证据由入口 collect 派生；carrier / 指纹 / timestamp 一致；systest 证据含 timing / parallelism 字段（R-4 计量交付自证），无形状矛盾。
 
 ## 回收（生命终点 6 件套 · 两分支）
 
