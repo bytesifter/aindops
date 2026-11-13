@@ -1066,7 +1066,7 @@ verb_test() {
     # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
     # 未命中（缺迭代目录）-> 回落根 test-reports/<feat_dir>/ 并报缺（证据不丢）；
     # 同名目录页脚与当前分支不符 -> die（fail-closed，不静默复用）。
-    local EV_ROOT EV_LATEST
+    local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"   # 显式继承：裸 local 会清空环境值（bash local-shadow，F-27 T2 实证）——环境值穿透至 evidence_root
     EV_ROOT="$(evidence_root "${BRANCH}")" || { die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"; }
     EV_LATEST="$(printf '%s\n' "${EV_ROOT}" | sed -n 2p)"
     EV_ROOT="$(printf '%s\n' "${EV_ROOT}" | sed -n 1p)"
