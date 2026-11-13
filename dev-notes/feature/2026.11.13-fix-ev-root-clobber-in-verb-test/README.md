@@ -5,6 +5,6 @@
 **批次**：2026.11.13
 **change 清单**：fix-ev-root-clobber-in-verb-test
 **内容面**：code
-**分支**：feature/fix-integration-evidence-integrity
+**分支**：feature/fix-ev-root-clobber-in-verb-test
 
 > 注：`**分支**` 为兼容注记（入口解析器仍按它定位，F-02 待修）。本迭代与 fix-integration-evidence-integrity 迭代共用分支（worktree = 执行场地，多对多）。
