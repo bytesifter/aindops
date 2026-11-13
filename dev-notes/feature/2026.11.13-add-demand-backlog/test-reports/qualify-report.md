@@ -13,6 +13,7 @@
 - 本轮验证：**D9 融合后全链绿**——吸收 master（wire 评分列化裁决）→ AGENTS-priority 三语义 ∪ F-34 裁决 ∪ 台账行列化（v0.3）→ backlog 8 列 + checker 13 项 → 定稿树尖重取证：unit 双单位 pass（andops 377/377、cli 112/114+2skipped）同指纹 `3f76c8b9`，static rc=0；systest / e2e 表态豁免不变。
 - 证据：unit 2 份 + checks 1 份，同指纹 `3f76c8b9`；豁免通道 2 层（`not_needed` + 非空理由）。
 - 需要你处理 / 异常：无阻断。3 条实施发现待台账登记（入口 `--json` 参数序缺陷、引擎迭代解析过渡期偏差、目标机分支 ref 不随 push 自动对齐），去向见实施发现节。
+- **终态复验（2026-11-13 10:58）**：master 无前进（`58303c1c` 为分支祖先）、工作树干净、`worktree_ops_gate` allowed=true、携带集完成度重取 **16/16 complete**（组 4 并入）、合并门禁 `allowed=true`（unit pass / static pass / systest·e2e 表态豁免）——本轮 qualify 无新增验证动作，终态确认：分支可合并，交 `and-feature-admit`。
 
 ## 门禁判定
 
