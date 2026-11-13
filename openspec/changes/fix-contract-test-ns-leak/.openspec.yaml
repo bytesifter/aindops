@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-13
+goal: 契约测试 (6d) 用例漏回收 ns 的根因修复——测试现场恢复义务入规范、用例补 recycle、101 存量清扫
+skip_specs: true
