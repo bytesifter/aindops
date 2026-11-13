@@ -30,6 +30,8 @@
 
 **结论**：`carrier: local` 的**派发**已可用，但它要求执行机具备项目工具链；而 `./norms/AGENTS-deploy.md` 的执行机是**薄基线（[禁止] 本地项目工具链）**，二者冲突。故本仓 `andops` 单位**保持 `shared-runner`**（工具链在 runner 镜像里）；`local` 仅适用于"自带工具链的机器"（如开发机），且必须在声明面显式声明。该冲突另立台账项派发，不在本 change 修。
 
+## 下游承接项
+
 - 5.2 勾掉后 → 本迭代证据随分支提交 → `and-feature-qualify` 准出 → `and-feature-admit` 归档 `closeout-chain-gaps`；
 - `test --async` 不产出 `summary.json`（台账 F-03 邻域）不在本迭代修，另行派发。
 

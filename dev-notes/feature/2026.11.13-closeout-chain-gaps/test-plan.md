@@ -6,6 +6,19 @@
 
 ## 分层表态
 
+```test-stances
+layer_stances:
+  - layer: unit
+    stance: needed
+    reason: 本轮验证对象是 unit 层经载体（先 local 后 shared-runner）的派发与证据形态；andops 与 cli 两单位均激活
+  - layer: systest
+    stance: needed
+    reason: 复跑同一树上的 systest 以确认载体切换不影响系统内套件与指纹一致
+  - layer: e2e
+    stance: not_needed
+    reason: 本迭代无入口动词新增；e2e 全动词演练已在上一迭代通过，且零工作负载项目无镜像面变化
+```
+
 | 层 | 是否 needed | 理由 | 覆盖 |
 |---|---|---|---|
 | unit | 是 | 本次验证对象就是 unit 层经 `carrier: local` 的执行与证据形态 | R-1 R-2 |
