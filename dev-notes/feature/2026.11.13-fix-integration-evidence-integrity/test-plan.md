@@ -24,6 +24,7 @@ layer_stances:
 
 ## 通过标准
 
-- unit：`python -m pytest skills/_shared/tests -q` 全绿（含 1.1 新用例），退出码 0。
-- systest：`bash deploy/tests/entry-contract.test.sh` 全绿——(14) 组六断言 PASS、`fail=0`。
-- e2e：契约套件 e2e 演练段（集群环境）rc=0；本地无 kubectl 时按套件自身约定 SKIP（目标机 T2 轮补跑）。
+- R-1（unit）：`python -m pytest skills/_shared/tests -q` 全绿（含 1.1 新用例），退出码 0——仅改 docs/articles 指纹不变、同轮改代码指纹变、test-plan 变更仍变。
+- R-2（systest）：`bash deploy/tests/entry-contract.test.sh` 全绿——(14) 组六断言 PASS、`fail=0`；integration-standards §九 写入一轮一目录义务（文档任务，随本轮提交入库）。
+- R-3（unit 回归）：`python -m pytest skills/_shared/tests -q` 全绿且仓库内无第二处排除实现（grep `FINGERPRINT_EXCLUDES` 唯一权威点）。
+- e2e：契约套件 e2e 演练段（集群环境）rc=0；本地无 kubectl 时按套件自身约定 SKIP（目标机轮补跑）。
