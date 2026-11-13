@@ -44,10 +44,12 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <待 T2> |
-| unit | 未执行(待 T2) | <待 T2> |
-| integration（系统内） | 未执行(待 T2) | <待 T2> |
-| e2e | 未执行(待 T2) | <待 T2> |
+| 部署（`--branch`=master） | 已执行 | 目标机 master worktree ff 至 3032f9f（54 件 untracked 镜像对账移入备份，零差异）；ns andops-master 建立成功 |
+| unit | 已执行 | unit/andops pass + unit/cli pass（指纹 89837259） |
+| integration（系统内） | 已执行 | systest/andops pass |
+| e2e | 已执行 | **fail**——全动词演练 rc=1，reason「演练步失败：entry-contract」；e2e 证据指纹 aa43946 ≠ unit/systest 的 89837259（演练时刻树漂移——与并行 admit 会话共享目标机 master worktree 的 ff 干扰特征吻合），失败待查 |
+
+> T2 追加注记（2026-11-13 23:45）：**「一轮 T2 一个档案袋目录」契约实证成立**——修复后入口（8a83d0bc 并入）下，unit ×2 / systest / checks / e2e 的全部证据与 runs 落点均在**同一档案袋目录** `evidence/`（无任何现造 governance/<调用时刻> 目录分裂）。e2e fail 与该契约无关（树漂移干扰），按「集成验证失败不阻断收口」记账驱动后续排查。
 
 ## 未合并（原因）
 
