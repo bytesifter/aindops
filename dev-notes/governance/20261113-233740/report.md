@@ -104,6 +104,8 @@
 | 存量残留 | 101 上历史 `andops-contract-guard-1794584246` / `-1794585707` ns（前轮契约测试，Job 终态）不属本轮对象，记存量，交 discard 对账 |
 | 实施发现 | closeout `test-plan.md` 散文表把 systest 写「否」与表态段 `needed` 冲突（F-45）；T2 证据提交后未复跑门禁致台账重复（F-44）；e2e contract 步继承 EV_ROOT（F-46）——均已在台账登记并给去向 |
 
+> 更正（T2，2026-11-14 01:38）：上表「并发收口」行的「未改写其产物」应读作**未改写其报告与证据产物**；其 `dev-notes/issues.md` 的 F-27 关闭行重复已按 F-44 更正并留痕，不属改写他人裁定。
+
 ## 图例
 
 - 短把手：M = D:\code\andops（master worktree）。
