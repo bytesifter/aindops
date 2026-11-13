@@ -1,0 +1,16 @@
+{
+  "layer": "unit",
+  "unit": "andops",
+  "status": "pass",
+  "code_fingerprint": "527c4dca491c292b656b8f6639e5dafef47a6c26598ca3f5e9cca0347c824f5e",
+  "timestamp": "2026-11-13T22:20:00+08:00",
+  "counts": {
+    "cases": 28,
+    "passed": 27,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "not_executed": 0
+  },
+  "carrier": "host-shell"
+}

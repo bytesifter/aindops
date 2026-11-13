@@ -7,7 +7,7 @@
 
 - [x] 1.1 openspec 工件首轮落盘与提交（`0f53a841`：proposal + design + tasks + `.openspec.yaml` skip_specs）；验证：`openspec validate add-ghcr-mirror-acceleration --type change --strict` 退出码 0
 - [x] 1.2 工件实测改向修订（proposal / design / tasks 三件重写并保持一致；验证：同上 strict 校验 0 + 本组任务随修订提交）
-- [ ] 1.3 迭代目录自举：落 `dev-notes/feature/2026.11.13-add-ghcr-mirror-acceleration/`（README 页脚身份锚 + requirements / design / test-plan 三件套；test-plan 表态按本轮改动面：unit needed——shell 守卫；systest / e2e 按零集群与零入口改动面表态）；验证：`python skills/_shared/worktree_merge_check.py --dir <本 worktree>` 的 `docs_triad` 全 ok
+- [x] 1.3 迭代目录自举：落 `dev-notes/feature/2026.11.13-add-ghcr-mirror-acceleration/`（README 页脚身份锚 + requirements / design / test-plan 三件套；test-plan 表态按本轮改动面：unit needed——shell 守卫；systest / e2e 按零集群与零入口改动面表态）；验证：`python skills/_shared/worktree_merge_check.py --dir <本 worktree>` 的 `docs_triad` 全 ok
 
 ## 2. 链路实测证据（已完成，观测轮）
 
@@ -21,12 +21,12 @@
 
 ## 4. 本地直连不变量守卫（防回归）
 
-- [ ] 4.1 编写守卫测试：`skills/and-machine-manage/tests/proxy-no-proxy-invariant.test.sh`——断言 `configure-runtime.sh` 的 `NO_PROXY_LIST` 含 `${NODE_IP}` / `${SERVICE_CIDR}` / `${POD_SUBNET}`、`configure-buildkit.sh` 的 `NO_PROXY` 含 RFC1918 三段（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）；验证：守卫对当前实现全绿（护栏性质，防未来改动把运行期/构建期本地直连绑死到代理可用性）
+- [x] 4.1 编写守卫测试：`skills/and-machine-manage/tests/proxy-no-proxy-invariant.test.sh`——断言 `configure-runtime.sh` 的 `NO_PROXY_LIST` 含 `${NODE_IP}` / `${SERVICE_CIDR}` / `${POD_SUBNET}`、`configure-buildkit.sh` 的 `NO_PROXY` 含 RFC1918 三段（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）；验证：守卫对当前实现全绿（护栏性质，防未来改动把运行期/构建期本地直连绑死到代理可用性）
 
 ## 5. 集成核验与文档影响
 
-- [ ] 5.1 集成核验：机器域 shell 守卫套件 + `python skills/_shared/tests/check_skill_contracts.py` 退出码 0 + `openspec validate add-ghcr-mirror-acceleration --type change --strict` 退出码 0；验证：三条命令退出码均 0，输出留痕
-- [ ] 5.2 文档影响评估（文档更新）：核对机器域标准 §4.3 与 `cli/README.md` 是否需为 PROXY 激活形态补注记——§4.3 已覆盖代理语义则落豁免声明，有缺口即小改；验证：豁免声明或文档 diff 落迭代 `dev-notes/`
+- [x] 5.1 集成核验：机器域 shell 守卫套件 + `python skills/_shared/tests/check_skill_contracts.py` 退出码 0 + `openspec validate add-ghcr-mirror-acceleration --type change --strict` 退出码 0；验证：三条命令退出码均 0，输出留痕
+- [x] 5.2 文档影响评估（文档更新）：核对机器域标准 §4.3 与 `cli/README.md` 是否需为 PROXY 激活形态补注记——§4.3 已覆盖代理语义则落豁免声明，有缺口即小改；验证：豁免声明或文档 diff 落迭代 `dev-notes/`
 
 ## Workflow follow-up
 
