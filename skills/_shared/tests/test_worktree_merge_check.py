@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """worktree_merge_check.py 单元测试（pytest）。
 
 覆盖 G3 测试完整性判据（计划表态 -> 证据兑现，义务来源 = 声明面 test_units）：
@@ -31,7 +31,8 @@
   - change 任务未完成 -> 只报数、不阻断（人判）
   - 判定输出不含 tier；含 evidence_source（采信来源）/ plan_source
   - 代码指纹：改代码即变，只改证据目录不变；治理报告目录亦排除（退出指纹树），
-    三方案文档变更仍改变指纹（留在树内）
+    docs / articles（交付内容非被验证对象）亦排除（F-27）；三方案文档变更仍改变
+    指纹（留在树内）
   - docs_triad（AGENTS-docs.md §1.8 机械判据）：全齐放行 / 缺一 missing 阻断（含补课路径）/
     空壳 hollow 阻断 / 互引断 broken 阻断 / 全缺三项 missing 阻断
   - branch_binding（AGENTS-openspec.md §六绑定判定机械面）：1:1 / 基数 0 放行 /
@@ -631,6 +632,60 @@ def test_code_fingerprint_ignores_governance_but_not_triad(tmp_path):
     git("add", "-A")
     git("commit", "-m", "design")
     assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
+
+
+def test_code_fingerprint_ignores_docs_and_articles(tmp_path):
+    """FINGERPRINT_EXCLUDES 含 docs / articles 段（F-27）：交付内容（规划文档 / 文章）
+    非被验证对象，变更不影响指纹；同轮改代码仍变；三件套（test-plan）仍覆盖。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    _write(tmp_path, "src/a.py", "x = 1\n")
+    _write(tmp_path, "docs/charter.md", "# 路线图\n")
+    _write(tmp_path, "articles/lead/01.md", "# 文章\n")
+    plan_rel = PLAN
+    plan_text = "# 测试计划\n\n```test-stances\nunit: needed\n```\n"
+    _write(tmp_path, plan_rel, plan_text)
+    git("add", "-A")
+    git("commit", "-m", "init")
+
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+
+    # ① docs-only 变更：不影响指纹（交付内容非被验证对象）
+    _write(tmp_path, "docs/charter.md", "# 路线图\n\n- 已交付 x\n")
+    git("add", "-A")
+    git("commit", "-m", "docs")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    # ② articles-only 变更：不影响指纹
+    _write(tmp_path, "articles/lead/01.md", "# 文章\n\n修订。\n")
+    git("add", "-A")
+    git("commit", "-m", "articles")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    # ③ 同轮 docs + 代码变更：指纹变
+    _write(tmp_path, "docs/charter.md", "# 路线图\n\n- 已交付 x\n- 已交付 y\n")
+    _write(tmp_path, "src/a.py", "x = 2\n")
+    git("add", "-A")
+    git("commit", "-m", "docs+code")
+    assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
+
+    # 回归：三件套（test-plan）变更仍变指纹（被验证对象，留树内判据不变）
+    fp2 = worktree_merge_check.code_fingerprint(tmp_path)
+    _write(tmp_path, plan_rel,
+           (tmp_path / plan_rel).read_text(encoding="utf-8") + "\n修订：覆盖取舍补充。\n")
+    git("add", "-A")
+    git("commit", "-m", "plan")
+    assert worktree_merge_check.code_fingerprint(tmp_path) != fp2
 
 
 def test_fingerprint_excludes_nested_test_reports_segment(tmp_path):

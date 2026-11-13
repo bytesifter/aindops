@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-13
+goal: master 集成验证证据闭合（F-27）：指纹排除面扩 docs/articles（交付内容非被验证对象），一轮 T2 经显式 EV_ROOT 钉住单一档案袋目录，恢复「一次 admit 一个目录 / 证据与最终树同指纹」
+skip_specs: true
