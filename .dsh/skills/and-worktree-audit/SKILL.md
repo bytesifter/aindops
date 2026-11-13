@@ -1,7 +1,7 @@
 ---
 name: and-worktree-audit
 version: 0.4.1
-description: "and-worktree-audit 项目工作现场只读在途盘点：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经 opencode db SELECT 只读查询，失败按 db → API → CLI 记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
+description: "and-worktree-audit 环境盘点（in-flight + 残留 + ns/镜像；2.x 扩面）：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经 opencode db SELECT 只读查询，失败按 db → API → CLI 记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
 metadata:
   requires:
     bins: [python3, git, openspec, opencode]
@@ -19,6 +19,21 @@ metadata:
 - [必须] 在 **master worktree**（checkout 在 master 的执行入口）执行；[禁止] 在 feature worktree 或游离态执行，入口不符即停。
 - 输入为**项目**：以入口目录的 canonical 经 `opencode db` 查询 `project` 表、匹配 `project.worktree` 解析完整 projectID（[禁止] 路径目录名前缀）；db 失败回退 `GET /api/project`，再回退完整 id 入参，仍失败跳过 OpenCode 侧对象并记 `project_id_source` 原因（契约见 `../_shared/references/inventory-contract.md`）。
 - 输出为面向人的盘点报告（简体中文正文；路径、命令、JSON 字段名保留英文），对话内呈现 + 依 `references/audit-standards.md` §七 / §八 的现行口径落盘。
+
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `inventory` | 能力 | 环境 | observe→assess | — | — | report |
+
+
+## 环境盘点扩面（2.x）
+
+本 skill 是环境线 `observe/assess` 的唯一能力。除在途看板外，[必须] 输出：
+
+- **残留对象**：worktree / 分支 / 会话 / ns / 镜像 / Job（只读，不删除）。
+- **候选清单**：交 `and-env-tidy` / `and-feature-discard` 消费；逐条带尖端 SHA / ns / tag。
+- **报告分节**：`在途` / `残留` / `候选`；本 skill [禁止] 执行处置。
 
 ## 入参
 

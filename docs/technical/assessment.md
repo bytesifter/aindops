@@ -1,0 +1,46 @@
+# 准入准出评估器
+
+## 1. 定位与读者
+
+- **本文**：`and-feature-assess` 的**技术方案投影**——输入、输出、判据、与流程的边界。
+- **读者**：qualify / admit 作者、评审者。
+- **不覆盖**：判据正文见 [`../../skills/_shared/references/gate-rubric.md`](../../skills/_shared/references/gate-rubric.md)；skill 行为见 [`../../skills/and-feature-assess/SKILL.md`](../../skills/and-feature-assess/SKILL.md)。
+
+## 2. 为什么提取
+
+- qualify 与 admit 原先各自做一遍 gate 语义判定，容易漂移；
+- 机械面已在 `worktree_merge_check.py`，语义面重复；
+- 提取为能力后，单一 rubric、单一 findings 结构、两边共用。
+
+## 3. 输入 / 输出
+
+```text
+输入：dir / ref / base / iteration / profile / semantic findings
+输出：findings[] + recommended_disposition（allow / block / needs_human）
+```
+
+- 不含 `allowed`；不含 gate 动作。
+- 机械 findings 由引擎字段映射；语义 findings 由 AI 按 rubric 产出。
+
+## 4. 调用时序
+
+```text
+qualify：取证 + 内容面审计后，推送前 -> assess -> 流程决定是否推送
+admit：合并前 -> assess -> 流程决定是否合并
+```
+
+## 5. 判定与放行分离
+
+- 评估器 = `assess`（能力，只读出结论）。
+- 流程 = `gate`（放行 / 阻断，记录 allowed）。
+- [禁止] 评估器写主干、合并、归档、阻断流程。
+
+## 6. 边界
+
+- 不替代引擎；只映射引擎字段。
+- 不替代审计；只消费审计报告。
+- 不另造报告；findings 作为流程报告片段。
+
+**最后更新**：2026-11-13
+**版本**：2.0
+**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../architecture/lines/delivery.md](../architecture/lines/delivery.md)

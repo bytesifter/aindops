@@ -4,7 +4,7 @@
 
 - **本文**：AndOps 的**部署架构**——系统物理上如何分布、装配到哪些环境、跑在什么运行时上、漂移了怎么发现与处置。
 - **读者**：接入目标项目的工程师与 AndOps 维护者。
-- **不覆盖**：组合根的装配动作细节见 `application.md` §3 与 `../../cli/README.md`；三条时间线的业务语义见 `business.md` §5；部署域规则正文见 `../../norms/AGENTS-deploy.md`。
+- **不覆盖**：组合根 / 线语义见 `system-model.md` 与 `../../cli/README.md`；部署域规则正文见 `../../norms/AGENTS-deploy.md`。
 
 ## 2. 分发拓扑
 
@@ -37,7 +37,7 @@ flowchart LR
 
 ## 4. 三条时间线的部署过程
 
-三条时间线有先后依赖，物理过程如下（语义分工见 `business.md` §5）：
+三条时间线有先后依赖，物理过程如下（语义分工见 `system-model.md` §3）：
 
 ```mermaid
 flowchart LR
@@ -69,9 +69,9 @@ flowchart LR
 
 - `../../<宿主装配面>/skills/` 副本与源不同步：用 `../../skills/_shared/tests/check_skill_copy_sync.py` 发现，`and update` 修复。
 - `manifest` 过期：部署清单与实际文件不一致时，`and update` 按 manifest 做增量与反向清理。
-- `andops.yaml` 缺项：skill 按「未声明」处理，不臆断（声明面缝，见 `application.md` §4）。
-- 维护者的扩展点与各面修改入口见 `application.md` §6。
+- `andops.yaml` 缺项：skill 按「未声明」处理，不臆断（声明面缝，见 `system-model.md` §4）。
+- 维护者的扩展点与各面修改入口见 `../user-guide/maintainer.md`。
 
-**最后更新**：2026-10-24
-**版本**：1.0
-**相关文件**：application.md（组合根与扩展点）、business.md（三条时间线语义）、../../norms/AGENTS-deploy.md（部署域规则正文）、../../cli/README.md（安装器权威正文）
+**最后更新**：2026-11-13
+**版本**：2.0
+**相关文件**：system-model.md（系统模型）、../user-guide/maintainer.md（扩展点）、../../norms/AGENTS-deploy.md（部署域规则正文）、../../cli/README.md（安装器权威正文）

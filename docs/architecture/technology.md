@@ -4,7 +4,7 @@
 
 - **本文**：AndOps 的**技术架构**——用了什么技术、各自落点在哪、靠什么机器自检、基础设施立场是什么。
 - **读者**：AndOps 贡献者。
-- **不覆盖**：组件职责见 `application.md`；选型动机无成文记录处显式标注「待维护者确认」（§3），本文不编造依据。
+- **不覆盖**：组件职责见 `system-model.md`；选型动机无成文记录处显式标注「待维护者确认」（§3），本文不编造依据。
 
 ## 2. 技术栈清单
 
@@ -38,9 +38,9 @@
 |--------|------------------|
 | `check_norms.py` | 规范体系元规则一致性（`../../AGENTS.md` §六） |
 | `check_skill_contracts.py` | skill 契约守卫（`../../AGENTS.md` §六） |
-| `check_skill_copy_sync.py` | `../../<宿主装配面>/` 副本与源同步（`application.md` §4 / `deployment.md` §6） |
-| `check_verification_pipeline.py` | 验证流水线契约、档位与引用（`application.md` §6） |
-| `check_declaration_keys.py` | 声明键（`application.md` §4「声明键」概括） |
+| `check_skill_copy_sync.py` | `../../<宿主装配面>/` 副本与源同步（`system-model.md` §4 / `deployment.md` §6） |
+| `check_verification_pipeline.py` | 验证流水线契约、档位与引用（`system-model.md` §6） |
+| `check_declaration_keys.py` | 声明键（`system-model.md` §4「声明键」概括） |
 | `check_base_definition.py` | `base-definition` 契约（对应 `../../skills/_shared/references/base-definition.md`） |
 | `check_no_action_verbs.py` · `check_no_loose_defaults.py` · `check_ns_normalization.py` · `check_skill_residue.py` · `check_skill_self_ref.py` | 职责见各脚本内注释与规范引用，未逐一并入本文 |
 | `test_*.py` | 引擎与检查器单元测试（pytest 运行） |
@@ -53,6 +53,6 @@
 - **CLI 获取通道**：npm registry（`npm install -g @andops/cli`）或 `npm link` 开发模式（见 `../../cli/README.md`）。
 - **用户级状态仅一处**：`~/.andops/installs.json`（安装登记表），损坏报错不自动重建（见 `../../cli/README.md`）。
 
-**最后更新**：2026-10-24
-**版本**：1.0
-**相关文件**：application.md（组件与组合根）、data.md（数据形态）、deployment.md（运行时依赖）、../../skills/_shared/tests/（检查器与单测）
+**最后更新**：2026-11-13
+**版本**：2.0
+**相关文件**：system-model.md（系统模型）、contracts/evidence.md（数据形态）、deployment.md（运行时依赖）、../../skills/_shared/tests/（检查器与单测）

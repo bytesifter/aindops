@@ -36,6 +36,14 @@ metadata:
 
 **本地执行主机**（当前机器），agent 独跑；不依赖 GUI 交互，幂等可重入。
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `clean` | 流程 | 环境.本地 | gate→execute→destroy | 已清理 | 风险档/提权 | safety |
+| `migrate` | 流程 | 环境.本地 | gate→execute→destroy | 已迁移 | 风险档/提权 | safety |
+
+
 ## 入参
 
 | 参数 | 含义 | 默认 |

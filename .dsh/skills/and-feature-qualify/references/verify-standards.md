@@ -26,7 +26,7 @@
 
 [必须] 将判定与理由留痕（写入验证报告）。[禁止] 未经人判即对未完成 / 不可判定 change 继续验证或推送。
 
-[必须] change 完整性前置门禁通过后，[必须] 核对**迭代三件套齐备**：门禁输入键 = 迭代声明（页脚 `**批次**` + `**change 清单**`，见 `./norms/AGENTS-docs.md` §1.8；worktree / 分支与迭代不绑定）；机械面直接取 `../_shared/worktree_merge_check.py` 的 `docs_triad` 输出（三固定文件存在、结构 ⊇ 执行引擎旁模板骨架、每节去占位后非空、互引可检），任一 `missing` / `unfilled` / `structure` / `template-broken` / `cross_refs=broken` → 按 `reasons` 的补课路径补齐后再进入验证（fail-closed，无过渡期）。**豁免分支**：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/`）通过 → `docs_triad` 全 `exempt`，三件套义务整体豁免（判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」；声明与复核结论 `pure_doc` 留痕写入验证报告）；未声明 / 取值未知 / 复核未通过从严照旧。本步机械值留痕（写入验证报告），语义面（R 项 → 技术决策 → needed 层链覆盖）由 AI 判定并留痕；admit 合并门禁将在准入时刻机械复判。
+[必须] change 完整性前置门禁通过后，[必须] 核对**迭代三件套齐备**：门禁输入键 = 迭代声明（页脚 `**批次**` + `**change 清单**`，见 `./norms/AGENTS-docs.md` §1.8；worktree / 分支与迭代不绑定）；机械面直接取 `../_shared/worktree_merge_check.py` 的 `docs_triad` 输出（三固定文件存在、结构 ⊇ 执行引擎旁模板骨架、每节去占位后非空、互引可检），任一 `missing` / `unfilled` / `structure` / `template-broken` / `cross_refs=broken` → 按 `reasons` 的补课路径补齐后再进入验证（fail-closed，无过渡期）。**豁免分支**：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/`）通过 → `docs_triad` 全 `exempt`，三件套义务整体豁免（判据 `./norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」；声明与复核结论 `pure_doc` 留痕写入验证报告）；未声明 / 取值未知 / 复核未通过从严照旧。本步机械值留痕（写入验证报告），语义面由 `and-feature-assess` 判定并留痕；admit 合并门禁将在准入时刻用同一评估器复判。
 
 [必须] 迭代三件套齐备核对通过后，[必须] 读取**测试计划表态段**作为本轮验证层装配判据：查迭代 `test-plan.md`（`dev-notes/feature/<迭代>/test-plan.md`，迭代由分支解析）内嵌的 ` ```test-stances ` 机器读表态段（格式唯一权威 `./norms/AGENTS-test.md` §1.3），按**三态**解析各层激活立场：`needed` 激活（有证据义务，按计划声明的义务单位逐一执行）；`not_needed` 且 `reason` 非空 → 显式豁免（不产生证据义务）；`not_needed` 而 `reason` 为空、段或层缺失、段格式畸形 → 视同 `needed`（未表态 = 未豁免，从严）。[禁止] 由任务文本关键词推断激活立场，表态段为唯一判据；解析结果留痕（写入验证报告）。迭代解析失败即阻断，计划文件存在性与已填性由上一行三件套 `docs_triad` 判据保证，本步无缺失分支；纯文档豁免成立（上条 exempt）时本步整体不适用——无计划可读，G3 结局 `not_applicable`（一等结局，非 missing），留痕后直接进入验证闭环。
 
@@ -53,6 +53,8 @@
 10. 证据      产出分层测试证据与 change↔代码一致性核对报告（见 §六）
 11. 提交并推送 提交验证产物（冲突解决结果 + 分层测试证据 + 一致性核对报告）→ 再次 git -C <当前 worktree> push
 ```
+
+[必须] 步骤 10 取证后、步骤 11 推送前，[必须] 调 `and-feature-assess`（输入当前 worktree / `HEAD` / `profile`），读取 `findings + recommended_disposition`；block / needs_human → 停下交人；allow → 继续。本 skill 自行计算 allowed 并留痕；评估器不做 gate。
 
 **为何先合并再验证**：master 是绝对验证过的可信基线，先合入让冲突尽早暴露在验证之前，保证「测试通过的内容 = 最终要合并的内容」。
 

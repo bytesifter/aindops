@@ -8,6 +8,8 @@
 
 本规范被 `AGENTS.md` §一 引用，作为硬骨架的详细规则补充。
 
+> **business 约定**：文风（语气 / 句式 / 术语偏好）见 `./business/AGENTS-writing-style.md`（业务项目可改）；本文件是 core 语言政策。
+
 ## 二、对话语言
 
 ### 2.1 对话必须使用中文

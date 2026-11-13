@@ -29,6 +29,17 @@ metadata:
 
 仅 **andops 仓库**内（`<声明面根>/skills/and-machine-manage/`）；[禁止] 在非-andops 项目执行。机器供给 / 写动作 [必须] **用户输入驱动**（显式 `--machine` 或缺省取 `<声明面根>/machines/active`），[禁止] 自动触发。
 
+**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `provision` | 流程 | 环境.机器 | prepare→execute→assess | 基线就绪 | 确认/G7 | declaration, safety |
+| `repair` | 流程 | 环境.机器 | prepare→execute→assess | 基线恢复 | 确认 | declaration, safety |
+| `observe` | 能力 | 环境.机器 | observe→assess | — | — | declaration, safety |
+| `act` | 能力 | 环境.机器 | execute | — | — | declaration, safety |
+| `retire` | 流程 | 环境.机器 | gate→destroy | 已退役 | G7 | declaration, safety |
+
+
 ## 入参
 
 | 参数 | 含义 | 默认 |

@@ -1,4 +1,4 @@
-﻿// CLI 参数解析：按命令限定合法 flag，拒绝未知参数与不适用组合
+// CLI 参数解析：按命令限定合法 flag，拒绝未知参数与不适用组合
 import { CLI_VERSION } from "./version.js";
 
 export type CommandName = "init" | "update" | "list" | "forget" | "help" | "version";
@@ -14,6 +14,7 @@ export interface ParsedArgs {
   all: boolean;
   includeWorktrees: boolean;
   forceAgents: boolean;
+  forceNorms: boolean;
   strict: boolean;
   dryRun: boolean;
   json: boolean;
@@ -40,6 +41,7 @@ const BOOL_FLAGS = new Map<string, string>([
   ["--all", "--all"],
   ["--include-worktrees", "--include-worktrees"],
   ["--force-agents", "--force-agents"],
+  ["--force-norms", "--force-norms"],
   ["--strict", "--strict"],
   ["--dry-run", "--dry-run"],
   ["--json", "--json"],
@@ -60,6 +62,7 @@ const ALLOWED: Record<CommandName, Set<string>> = {
     "--all",
     "--include-worktrees",
     "--force-agents",
+    "--force-norms",
     "--strict",
     "--dry-run",
     "--json",
@@ -93,6 +96,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     all: false,
     includeWorktrees: false,
     forceAgents: false,
+    forceNorms: false,
     strict: false,
     dryRun: false,
     json: false,
@@ -165,6 +169,9 @@ export function parseArgs(argv: string[]): ParsedArgs {
             break;
           case "--force-agents":
             args.forceAgents = true;
+            break;
+          case "--force-norms":
+            args.forceNorms = true;
             break;
           case "--strict":
             args.strict = true;
@@ -275,6 +282,7 @@ export function usage(): string {
   --all                    更新安装登记表中的全部项目
   --include-worktrees      与 --all 连用，把 linked worktree 纳入部署（默认跳过并移出登记表）
   --force-agents           覆盖被判为 blocked 的 AGENTS.md（仅 update）
+  --force-norms            覆盖已改的 business 规范（仅 update）
   --strict                 存在 blocked / partial / unreachable / failed 时退出 1
   --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
   --dry-run                只生成计划，零写入（不确认）
