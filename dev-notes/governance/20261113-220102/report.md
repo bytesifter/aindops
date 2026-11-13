@@ -47,10 +47,12 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <待 T2> |
-| unit | 未执行(待 T2) | <待 T2> |
-| integration（系统内） | 未执行(待 T2) | <待 T2> |
-| e2e | 未执行(待 T2) | <待 T2> |
+| 部署（`--branch`=master） | 已执行 | 目标机 master worktree ff 至 ce82e52；ns andops-master 建立成功 |
+| unit | 已执行 | unit/andops pass + unit/cli pass（指纹 0abf3271，落点 20261113-220848 / 20261113-221112——**落点分裂，见异常 2**） |
+| integration（系统内） | 未执行(证据未收) | systest Job 已执行，Job 与一次性域随 e2e 演练末步 `recycle --branch master` 连 ns 清理（编排偏差：e2e 先于 systest 收证），证据不可收——交新轮 T2 重跑 |
+| e2e | 已执行 | 全动词演练 rc=0；e2e 层证据 pass（指纹 0abf3271，落点 20261113-221515） |
+
+> T2 追加注记（2026-11-13 22:20）：三层中两层 pass（unit ×2 / e2e）；systest 执行未收证（编排偏差）。**「一轮 T2 一个档案袋目录」契约缺陷确证**：`verb_test` 的裸 `local EV_ROOT EV_LATEST`（deploy.sh:1059）清空继承的环境值（bash 5.3 local-shadow 实证：裸声明现造 / 显式 `${EV_ROOT:-}` 继承钉住），`evidence_root` 的环境值优先层在 verb_test 链路不可达——契约 (14) 组直测 `evidence_root` 未覆盖该层（TDD 盲区）。修复走新 change `fix-ev-root-clobber-in-verb-test`，其 admit 轮 T2 实证钉目录。
 
 ## 未合并（原因）
 
@@ -67,6 +69,7 @@
 | 停止点 | 原因 |
 |--------|------|
 | （无停止） | 目标机 feature worktree `git worktree remove` 被拒（contains modified or untracked files——目标机证据为未跟踪态，F-38 复发路径；[禁止] --force）→ 交 and-feature-discard 兜底（乙档），不阻断收口 |
+| 集成验证（追加） | T2 证据落点分裂：「一轮一目录」契约被 `verb_test` 裸 `local EV_ROOT EV_LATEST` 清空环境值击穿（bash 5.3 local-shadow；最小复现 DIRECT_GLOBAL 钉住 / VIA_LOCAL_BARE 现造 / VIA_LOCAL_INHERIT 钉住）——修复 change `fix-ev-root-clobber-in-verb-test`（T2 本轮 unit/e2e 证据内容有效、指纹 0abf3271；systest 未收证；上轮 admit 的孤儿证据 26+1 件经 sha 对账移入 /root/.andops/tmp/andops/governance-orphan-20261113/ 备份） |
 
 ## 图例
 
