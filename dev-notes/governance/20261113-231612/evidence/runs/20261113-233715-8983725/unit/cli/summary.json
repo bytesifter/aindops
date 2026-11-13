@@ -1,0 +1,29 @@
+{
+  "layer": "unit",
+  "unit": "cli",
+  "status": "fail",
+  "code_fingerprint": "898372598e2bc9e3503b066594f09a2f2f13308631db9bba6e8fe29f37736073",
+  "timestamp": "2026-11-13T23:37:16+08:00",
+  "counts": {
+    "cases": 2,
+    "passed": 1,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "reason": "runner rc=1（用例或执行失败）",
+  "timing": {
+    "submit_at": null,
+    "terminal_at": 1794584234,
+    "collected_at": 1794584234,
+    "terminal_elapsed": null
+  },
+  "parallelism": {
+    "workers": 4,
+    "suite_max_elapsed": 0,
+    "target_seconds": 240,
+    "law": "v1"
+  }
+}

@@ -1070,6 +1070,41 @@ else
     sk "(6i) 已建迭代目录证据落迭代内（需集群）"
 fi
 
+# ================================================================
+# (14) 证据根钉目录（F-27，离线；AM_LIB_ONLY 直测 evidence_root）：环境显式 EV_ROOT / EV_LATEST
+#      优先——admit T2 逐层调用经同一显式证据面钉住本轮档案袋目录（一次 admit 一个目录），
+#      契约沙箱同理；缺省段按分支形态推导补齐；全缺省 = 独立取证轮（现造 governance/<调用时刻>
+#      语义不变）。红/绿判别（TDD）：现行 evidence_root 无环境值优先（双段显式仍现造）→ a-d 红。
+# ================================================================
+reset_lib
+run_lib 'EV_ROOT=/tmp/ev-pin EV_LATEST=. evidence_root master'
+t "(14-a) 双段显式 + master：完全采用环境值（不现造 governance/<时刻>）" "/tmp/ev-pin
+." "$(cat "${OUT}")"
+reset_lib
+run_lib 'EV_ROOT=/tmp/ev-pin EV_LATEST=. evidence_root contract-pin'
+t "(14-b) 双段显式 + 无迭代分支：同样钉住（不回落根路径）" "/tmp/ev-pin
+." "$(cat "${OUT}")"
+reset_lib
+run_lib 'EV_ROOT=/tmp/ev-pin evidence_root master'
+t "(14-c) 仅 EV_ROOT 显式：缺省段按形态推导（master=档案袋平铺 EV_LATEST=.）" "/tmp/ev-pin
+." "$(cat "${OUT}")"
+reset_lib
+run_lib 'EV_ROOT=/tmp/ev-pin evidence_root contract-pin'
+t "(14-d) 仅 EV_ROOT 显式 + 无迭代分支：缺省段推导（回落收容=latest）" "/tmp/ev-pin
+latest" "$(cat "${OUT}")"
+reset_lib
+run_lib 'evidence_root master'
+t "(14-e) 全缺省 + master：现造 governance/<调用时刻>/evidence（独立取证轮 fallback 不变）" "1" "$(grep -qE 'dev-notes/governance/[0-9]{8}-[0-9]{6}/evidence' "${OUT}" && echo 1 || echo 0)"
+reset_lib
+run_lib 'evidence_root contract-pin'
+t "(14-f) 全缺省 + 无迭代分支：回落根路径 latest（现状不变）" "1" "$(grep -qE 'dev-notes/test-reports/contract-pin
+latest$' "${OUT}" && echo 1 || echo 0)"
+reset_lib
+run_lib 'vt() { local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"; evidence_root master 2>/dev/null; }; export EV_ROOT=/tmp/pin-test EV_LATEST=.; vt'
+t "(14-g) 链路级钉目录（显式继承形态下 verb_test 同款调用环境值生效）" "/tmp/pin-test
+." "$(cat "${OUT}")"
+t "(14-h) verb_test 源码形态守卫（裸 local 声明清空继承——local-shadow 回潮即红）" "1" "$(grep -qF 'local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"' "${ENTRY}" && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

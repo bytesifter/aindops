@@ -19,6 +19,8 @@ export interface ParsedArgs {
   dryRun: boolean;
   json: boolean;
   allowDirtySource: boolean;
+  /** --prune-targets：把 manifest.targets 收敛为现存声明面（update 专用） */
+  pruneTargets: boolean;
   /** forget 的目标路径 */
   paths: string[];
   /** 本次显式出现过的 flag（便于测试与诊断） */
@@ -46,6 +48,7 @@ const BOOL_FLAGS = new Map<string, string>([
   ["--dry-run", "--dry-run"],
   ["--json", "--json"],
   ["--allow-dirty-source", "--allow-dirty-source"],
+  ["--prune-targets", "--prune-targets"],
   ["--help", "--help"],
   ["-h", "--help"],
   ["--version", "--version"],
@@ -67,6 +70,7 @@ const ALLOWED: Record<CommandName, Set<string>> = {
     "--dry-run",
     "--json",
     "--allow-dirty-source",
+    "--prune-targets",
   ]),
   list: new Set(["--json"]),
   forget: new Set(["--json"]),
@@ -101,6 +105,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     dryRun: false,
     json: false,
     allowDirtySource: false,
+  pruneTargets: false,
     paths: [],
     seen: new Set(),
   };
@@ -185,6 +190,9 @@ export function parseArgs(argv: string[]): ParsedArgs {
           case "--allow-dirty-source":
             args.allowDirtySource = true;
             break;
+          case "--prune-targets":
+            args.pruneTargets = true;
+            break;
           case "--help":
             helpRequested = true;
             break;
@@ -251,6 +259,9 @@ export function parseArgs(argv: string[]): ParsedArgs {
   if (args.includeWorktrees && !args.all) {
     throw new UsageError("--include-worktrees 只能与 --all 一起使用");
   }
+  if (args.pruneTargets && args.all) {
+    throw new UsageError("--prune-targets 只用于单项目 update，[禁止] 与 --all 连用");
+  }
 
   return args;
 }
@@ -263,7 +274,8 @@ export function usage(): string {
       在【当前目录】首次安装：生成 AGENTS.md 指针、部署 and-* command（仅 opencode）与 skills 副本
   and update [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
              [--force-agents] [--strict] [--json] [--dry-run] [--allow-dirty-source]
-      更新当前已安装项目到仓库最新状态（必须先 and init）
+             [--prune-targets]
+      更新当前已安装项目到仓库最新状态（必须先 and init；只更新已存在的宿主面，安装宿主只走 init）
   and update --all [--repo <path>] [--yes] [--include-worktrees] [--force-agents]
              [--strict] [--json] [--dry-run] [--allow-dirty-source] [--no-register]
       遍历用户级安装登记表，先计划全部再一次确认后逐个更新，并清理失效登记项
@@ -287,6 +299,7 @@ export function usage(): string {
   --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
   --dry-run                只生成计划，零写入（不确认）
   --allow-dirty-source     源仓库 skills/ 有未提交改动时仍允许 apply
+  --prune-targets          把部署清单 targets 收敛为现存声明面（去掉已卸载宿主；仅 update）
 
 环境变量:
   ANDOPS_REPO              AndOps 仓库根目录（--repo 优先；仅空源时用于建立全局源）

@@ -34,7 +34,7 @@
 ## 5. #4 本地载体正名
 
 - [x] 5.1 `AGENTS-deploy.md` §10.1 与 `AGENTS-test.md` §3.2 增 `carrier: local` 语义与适用边界（环境无关层；环境相关层禁止）；验证 `check_norms.py .` errors 0
-- [ ] 5.2 入口 `deploy.sh test --layer` 支持 `carrier: local` 派发（同构 `summary.json` + 指纹）；验证本地派发一次并比对指纹
+- [x] 5.2 入口 `deploy.sh test --layer` 支持 `carrier: local` 派发（同构 `summary.json` + 指纹）；验证本地派发一次并比对指纹
 - [x] 5.3 `deploy/project.yaml` 两单位 carrier 声明与历史证据对齐（按实际载体改或补说明）；验证门禁证据寻址不变
 
 ## 6. #6 skill 类型表
