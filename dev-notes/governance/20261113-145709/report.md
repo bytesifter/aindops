@@ -11,6 +11,7 @@
 
 - 本轮合并 1 个分支（define-andops-2x），未合并 1 个（fix-contract-test-ns-leak，证据指纹过期）。
 - 归档 1 个 change（define-andops-2x）；T1 结构提交与报告骨架提交成功并推送。
+- master 集成验证三层全绿（unit 416 + 112、systest 28、e2e pass，指纹 `7d444c50`）；T2 证据与执行留档已入库并推送。
 - 需要你处理 / 异常：内容面审计 norm / design 均不通过（合计 9 项确证 + 4 项待确认，非收口阻断，已登记 F-40 / F-41 / F-42）；目标机工作树未回收（交 discard 兜底，F-38）；声明面分裂按授权删除（F-39）；G1 门禁 `N/A（dsh 不支持 会话映射）`。
 
 ## 合并门禁与合并
@@ -53,12 +54,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | 入口就绪 `check --json` = `{"overall":"pass"}`；`build` 零清单幂等成功（零镜像）；`up` 幂等确保 ns `andops-master` |
+| unit | 已执行 | `unit/andops` 416/416 pass；`unit/cli` 112/114 + 2 skipped（`runner rc=0`）；指纹 `7d444c50` |
+| integration（系统内） | 已执行 | `systest/andops` 28/28 pass（`runner rc=0`）；指纹 `7d444c50` |
+| e2e | 已执行 | pass（build → up → check → smoke → recycle ×2 → entry-contract）；指纹 `7d444c50` |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑；失败不阻断收口，仅出报告驱动新迭代。
+- 证据：落 `dev-notes/governance/20261113-145709/evidence/`（`unit/andops`、`unit/cli`、`systest/andops`、`e2e`、`runs/`），执行留档见 `evidence-execution.md`；目标机原始件保留于 101 的 `~/.andops/worktrees/andops/master/dev-notes/governance/20261113-1536xx..153959/evidence/`。
 
 ## 未合并（原因）
 
