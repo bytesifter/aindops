@@ -3,6 +3,6 @@
   "unit": "andops",
   "cmd": "bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh",
   "rc": 0,
-  "code_fingerprint": "ae370e2d2f2f010cf3d1e845308f06fcc1dc7317a92d0f6aed41cad9de1f22bf",
-  "ts": "2026-11-13T22:38:07+08:00"
+  "code_fingerprint": "557c85457b04c4bad031e3076539c0a7cb0d0e83ec40f9ad6b1b5b29d06f5693",
+  "ts": "2026-11-13T23:04:57+08:00"
 }
