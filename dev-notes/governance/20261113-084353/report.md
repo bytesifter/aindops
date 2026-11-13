@@ -50,10 +50,14 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <结果 / 原因> |
-| unit | 未执行(待 T2) | <N passed / N failed / 原因> |
-| integration（系统内） | 未执行(待 T2) | <结果 / 原因> |
-| e2e | 未执行(待 T2) | <结果 / 原因> |
+| 部署（`--branch`=master） | 已执行 | G0 就绪读面 `overall=pass`；`warm` 未暴露记不适用；`build` 幂等成功（零工作负载零镜像产出）；`up` 幂等确保 ns `andops-master` |
+| unit | 已执行 | andops 368/368 pass；cli 112 passed + 2 skipped（合法，`invalid_skips`=0）+ 0 failed；指纹 `25c16ac8` = master 推送树（39566b7）；carrier=shared-runner 与声明一致；两 Job 收证即清 |
+| integration（系统内） | 已执行 | systest/andops 28/28 pass；指纹与 carrier 同上；Job 收证即清 |
+| e2e | 已执行 | pass（smoke → recycle → entry-contract 全链）；指纹一致 |
+
+- 证据落点：入口对 `--branch master` 平铺输出，目标机 `dev-notes/governance/20261113-08{4927,5027,5028,5041,5136,5137}/evidence/`（unit/andops、unit/cli、systest/andops、e2e 四目录 + runs 原始件），已整批回传入库至本档案袋 `evidence-master-integration/`（23 文件）；义务单位齐全性 4/4（unit：andops+cli、systest：andops、e2e：项目一份）。
+- AI 复核（integration-standards §八）：证据由入口 collect 派生（非手写）；carrier / 指纹 / timestamp 与 Job 时间线一致，无形状矛盾。
+- 追加记录：目标机 `20261113-084927` / `20261113-085041` 两目录残留 collect 认领锚 `.handle`（提交时刻目录，collect 落新时刻目录后未回收空锚），随证据一并回传留档；无 Job / pod 残留对账项。
 
 ## 回收（生命终点 6 件套 · feature/wire-priority-contract-consumers）
 
