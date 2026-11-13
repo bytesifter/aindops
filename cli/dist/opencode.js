@@ -258,6 +258,29 @@ export function manifestTargetsOf(manifest) {
     const keys = Object.keys(manifestFaces(manifest));
     return keys.length > 0 ? keys : ["opencode"];
 }
+/**
+ * 把部署清单的 `targets` 收敛为给定集合（`--prune-targets`）。
+ * 只重写 `targets` 字段；`faces` / `agentsMdSha256` / `cliVersion` 原样保留。
+ * 与现状相同则不写（幂等）；`keep` 为空时拒绝（无面可保留时不允许 prune）。
+ */
+export async function pruneManifestTargets(targetDir, keep) {
+    const keepIds = [...new Set(keep)].sort();
+    if (keepIds.length === 0) {
+        throw new Error("prune-targets 拒绝：目标项目没有任何现存声明面可保留（先 and init）");
+    }
+    const read = await readManifest(targetDir);
+    if (!read.raw) {
+        throw new Error(`部署清单不存在：${projectManifestPath(targetDir)}（先 and init）`);
+    }
+    const current = manifestTargetsOf(read.manifest).slice().sort();
+    const changed = current.join(",") !== keepIds.join(",");
+    const targetPath = projectManifestPath(targetDir);
+    if (changed) {
+        const doc = { ...read.manifest, targets: keepIds };
+        await fs.writeFile(targetPath, JSON.stringify(doc, null, 2) + "\n", "utf8");
+    }
+    return { changed, targetPath, targets: keepIds };
+}
 async function buildManifestContent(repoRoot, targetDir, agentsSha, target = "opencode") {
     const profile = hostProfile(target);
     const skills = await listExpectedSkillsFor(repoRoot, targetDir).catch(() => []);

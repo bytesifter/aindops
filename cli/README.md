@@ -1,4 +1,4 @@
-﻿# @andops/cli — AndOps 自举安装器
+# @andops/cli — AndOps 自举安装器
 
 AndOps（AI 原生产研工具）的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的**宿主目录**（`opencode` 宿主 → `.opencode/`；`dsh` 宿主 → `.dsh/`，无命令面），随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
 
@@ -45,7 +45,7 @@ and update --all
 | 命令 | 作用 |
 |------|------|
 | `and init` | 在**当前目录**首次安装：AGENTS.md 指针（已有则严格中断）、command、skills、声明面、机器配置面、部署清单，并登记到安装登记表 |
-| `and update` | 更新**当前目录**的已安装项目；自动登记“已安装但未登记”的存量项目 |
+| `and update` | 更新**当前目录**的已安装项目；自动登记“已安装但未登记”的存量项目。**只更新已存在的宿主声明面**（`.opencode` / `.dsh` 中含 `andops.yaml` 者）；清单里已卸宿主只告警跳过、不重建（`--prune-targets` 可收敛） |
 | `and update --all` | 遍历安装登记表，先为全部登记项出计划，再一次确认后逐个更新，并清理失效登记项 |
 | `and list` | 只读列出登记表结构版本、全局源、登记项与安装状态 |
 | `and forget <path>...` | 只从登记表移除索引；不删项目文件，不是排除态 |
@@ -64,6 +64,7 @@ and update --all
 | `--json` | update / list / forget | stdout 只输出一个 JSON 文档；进度与警告走 stderr |
 | `--dry-run` | update | 只生成计划，零写入（不确认） |
 | `--allow-dirty-source` | update | 源仓库 `skills/` 有未提交改动时仍允许 apply |
+| `--prune-targets` | update | 把部署清单 `targets` 收敛为现存声明面（去掉已卸载宿主；幂等；[禁止] 与 `--all` 连用） |
 | `--all` | update | 更新安装登记表中的全部项目 |
 | `--include-worktrees` | update --all | 把 linked worktree 纳入部署（默认跳过并移出登记表） |
 
@@ -87,6 +88,9 @@ and update --all
 
 单项目 `and update`：
 
+- **只更新已存在的宿主声明面**（`.opencode` / `.dsh` 中含 `andops.yaml` 者）；清单中的已卸载宿主只告警跳过，不重建
+- **安装宿主只走 `and init`**：`update --target X` 在 X 面无声明时报错（[禁止] 借 update 安装/换宿主，那会产出双声明面）
+- `--prune-targets` 把部署清单 `targets` 收敛为现存声明面（幂等；用于清理历史残留的已卸宿主）
 - 目标未安装 → 报错退出 1（先 `and init`）
 - 已安装但未登记 → 更新并自动登记（除非 `--no-register`）
 - 已登记 → 更新并刷新 `lastUpdatedAt` / `cliVersion`；保留 `registeredAt`

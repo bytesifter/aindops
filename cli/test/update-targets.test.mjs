@@ -1,4 +1,4 @@
-// 多宿主 update 语义：缺省更新全部已装宿主、--target 显式限定
+// update 宿主守卫：只更新现存声明面；显式缺失 target 拒绝；prune 收敛 manifest
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
@@ -27,68 +27,114 @@ async function exists(targetPath) {
   }
 }
 
-test("dsh 装配后叠加 opencode：manifest 记两个 target", async () => {
+async function writeTargets(project, targets) {
+  const manifestPath = path.join(project, ".dsh", ".andops-manifest.json");
+  const doc = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  doc.targets = targets;
+  await fs.writeFile(manifestPath, JSON.stringify(doc, null, 2) + "\n", "utf8");
+}
+
+test("dsh 项目上 update --target opencode：拒绝，且零写入（不复活死宿主）", async () => {
   const { root, repo, project, home } = await fixture();
   try {
-    const first = await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
+    const init = await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
       cwd: project,
       home,
     });
-    assert.equal(first.code, 0, first.stderr);
+    assert.equal(init.code, 0, init.stderr);
 
     const second = await runCli(
       ["update", "--repo", repo, "--target", "opencode", "--yes", "--no-register"],
       { cwd: project, home },
     );
-    assert.equal(second.code, 0, second.stderr);
-
-    assert.equal(await exists(path.join(project, ".opencode", "skills", "and-foo", "SKILL.md")), true);
-    assert.equal(await exists(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md")), true);
+    assert.notEqual(second.code, 0);
+    assert.match(second.stderr, /update \[禁止\] 安装新宿主/);
+    assert.equal(await exists(path.join(project, ".opencode", "andops.yaml")), false);
 
     const read = await readManifest(project);
-    assert.deepEqual([...(read.manifest?.targets ?? [])].sort(), ["dsh", "opencode"]);
-    assert.deepEqual(Object.keys(read.manifest?.faces ?? {}).sort(), ["dsh", "opencode"]);
+    assert.deepEqual([...(read.manifest?.targets ?? [])].sort(), ["dsh"]);
   } finally {
     await cleanup(root);
   }
 });
 
-test("缺省 update 覆盖全部已装宿主；--target 只更一个", async () => {
+test("dsh-only 项目缺省 update：只更 dsh，不新建第二面", async () => {
   const { root, repo, project, home } = await fixture();
   try {
     await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
       cwd: project,
       home,
     });
-    await runCli(["update", "--repo", repo, "--target", "opencode", "--yes", "--no-register"], {
+    await fs.rm(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md"), { force: true });
+
+    const upd = await runCli(["update", "--repo", repo, "--yes", "--no-register"], { cwd: project, home });
+    assert.equal(upd.code, 0, upd.stderr);
+    assert.equal(await exists(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md")), true);
+    assert.equal(await exists(path.join(project, ".opencode")), false);
+  } finally {
+    await cleanup(root);
+  }
+});
+
+test("manifest 残留已卸宿主：缺省 update 跳过并告警，不重建", async () => {
+  const { root, repo, project, home } = await fixture();
+  try {
+    await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
       cwd: project,
       home,
     });
+    await writeTargets(project, ["opencode", "dsh"]);
 
-    const dshSkill = path.join(project, ".dsh", "skills", "and-foo", "SKILL.md");
-    const openSkill = path.join(project, ".opencode", "skills", "and-foo", "SKILL.md");
-    await fs.rm(dshSkill, { force: true });
-    await fs.rm(openSkill, { force: true });
-
-    // 显式 --target dsh：只应恢复 dsh 侧
-    const one = await runCli(
-      ["update", "--repo", repo, "--target", "dsh", "--yes", "--no-register"],
-      { cwd: project, home },
-    );
-    assert.equal(one.code, 0, one.stderr);
-    assert.equal(await exists(dshSkill), true);
-    assert.equal(await exists(openSkill), false);
-
-    // 缺省：应恢复 opencode 侧（manifest 中两个 target 全遍历）
-    const all = await runCli(["update", "--repo", repo, "--yes", "--no-register"], {
-      cwd: project,
-      home,
-    });
-    assert.equal(all.code, 0, all.stderr);
-    assert.equal(await exists(openSkill), true);
+    const upd = await runCli(["update", "--repo", repo, "--yes", "--no-register"], { cwd: project, home });
+    assert.equal(upd.code, 0, upd.stderr);
+    assert.match(upd.stderr + upd.stdout, /已卸载宿主 opencode/);
+    assert.equal(await exists(path.join(project, ".opencode")), false);
 
     const read = await readManifest(project);
     assert.deepEqual([...(read.manifest?.targets ?? [])].sort(), ["dsh", "opencode"]);
+  } finally {
+    await cleanup(root);
+  }
+});
+
+test("--prune-targets：targets 收敛为现存面，幂等", async () => {
+  const { root, repo, project, home } = await fixture();
+  try {
+    await runCli(["init", "--repo", repo, "--target", "dsh", "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    await writeTargets(project, ["opencode", "dsh"]);
+
+    const first = await runCli(["update", "--repo", repo, "--prune-targets", "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    assert.equal(first.code, 0, first.stderr);
+    const read1 = await readManifest(project);
+    assert.deepEqual([...(read1.manifest?.targets ?? [])].sort(), ["dsh"]);
+    assert.deepEqual(Object.keys(read1.manifest?.faces ?? {}), ["dsh"]);
+
+    const second = await runCli(["update", "--repo", repo, "--prune-targets", "--yes", "--no-register"], {
+      cwd: project,
+      home,
+    });
+    assert.equal(second.code, 0, second.stderr);
+    assert.match(second.stdout + second.stderr, /无变化|幂等/);
+  } finally {
+    await cleanup(root);
+  }
+});
+
+test("--prune-targets 与 --all 连用：usage 错误", async () => {
+  const { root, repo, project, home } = await fixture();
+  try {
+    const res = await runCli(["update", "--all", "--prune-targets", "--repo", repo, "--yes"], {
+      cwd: project,
+      home,
+    });
+    assert.notEqual(res.code, 0);
+    assert.match(res.stderr, /--prune-targets 只用于单项目/);
   } finally {
     await cleanup(root);
   }

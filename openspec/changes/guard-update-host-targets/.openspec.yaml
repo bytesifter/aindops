@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-13
+goal: 修 F-39 根因：and update 不得安装或复活宿主——目标集收敛为现存声明面；显式 --target 缺失面
+  fail-closed；双面态与 init 同文案拒绝；新增 --prune-targets 收敛 manifest 中的已卸宿主
+skip_specs: true
