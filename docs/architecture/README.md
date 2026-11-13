@@ -52,4 +52,4 @@ architecture/
 
 **最后更新**：2026-11-13
 **版本**：2.0
-**相关文件**：[../README.md](../README.md)（文档地图）、[system-model.md](system-model.md)（系统模型）、[../../openspec/changes/define-andops-2x/design.md](../../openspec/changes/define-andops-2x/design.md)（决策源）
+**相关文件**：[../README.md](../README.md)（文档地图）、[system-model.md](system-model.md)（系统模型）、[../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md](../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md)（决策源）

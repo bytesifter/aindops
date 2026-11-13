@@ -32,8 +32,9 @@
 | F-13 | 环境 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 26 [2,1,0,1,3] | P2 | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
 | F-14 | skill | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article/norm/design；`norms/AGENTS-docs.md:138` 取值闭集无对应面 | 「不够智能」仅闭环一半：实现/上游两类内容仍无审计编排 | 43 [3,2,0,3,3] | P2 | 待修 | `complete-content-face-routing`（拟立） |
 | F-16 | 规范 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 14 [1,0,0,0,4] | P2 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
-| F-25 | 规范 | 迁移残留未收干净：未跟踪 `.opencode/`、旧路径注释、per-person exec-env 未迁移 | `git ls-files .opencode`=0 但目录仍在（`skills/` 40 文件、node_modules）；`.dsh/machines/101.env:2` / `115.env:2`、`deploy/project.yaml:5` 仍写 `.opencode/machines/active`；`.dsh/exec-env.local.env` 曾缺失（本轮手工复制） | 新读者按注释找错面；R-4「`.opencode` 不存在」判据字面不成立；Windows 本机回退 bash 不可用 | 33 [2,2,0,1,4] | P2 | 待修 | `sweep-migration-residue`（拟立） |
 | F-37 | 规范 | `AGENTS-priority.md` §七纪律四「无机械校验阶段」与 §十「机械一致性由 checker 断言」存在字面张力（登记时点无即时校验 vs 收口套件有断言，两种读法并存） | `norms/AGENTS-priority.md:110` vs `:133`；本轮 admit 内容面审计（and-norm-audit ⑤ 维度语义·存疑） | 读者对「登记动作的复核义务边界」产生两种读法；纪律四的适用时点依赖延伸解释 | 30 [2,1,1,1,3] | P2 | 暂缓 | 复议触发点：下次修订 `AGENTS-priority.md`（记法 / checker 语义调整）时复评裁决 |
+| F-38 | 回收 | 本轮目标机工作树带未跟踪证据，`worktree remove` 被拒且 admit 无合法清理通道（F-24 复发）：证据目录在目标机 HEAD 之后生成，`--force` 与非 git 文件清理均被红线禁止 | `dev-notes/governance/20261113-145709/report.md`「合并后回收」；`git worktree remove ~/.andops/worktrees/andops/feature/define-andops-2x` 退出 128（modified or untracked files）；F-24 关闭依据假定「本轮对象由 admit 生命终点回收」 | 每轮准入都可能留下已合并分支的目标机工作树无主残留，须交 discard 兜底；闭环依赖人工 | 72 [5,4,3,2,2] | P0 | 待修 | `converge-unclean-target-worktree-reclaim`（拟立） |
+| F-39 | 环境 | 声明面分裂复发（F-18 复发）：`.opencode/andops.yaml` 于 2026-11-13 12:56 再次出现（旧 andops.yaml + 空 machines + skills 镜像），`declaration_root.py` 退出 2 阻断准入，经用户授权删除 | `dev-notes/governance/20261113-145709/report.md`「声明面分裂处置」；`.opencode/andops.yaml` 写于 2026-11-13 12:56；`python .dsh/skills/_shared/declaration_root.py .` exit 2 | 每遇复装 / 追加宿主即 fail-closed，准入必须人工删目录；F-18 修复未覆盖该复现路径 | 64 [5,2,3,2,3] | P1 | 待修 | `harden-declaration-face-uniqueness`（拟立） |
 
 ## 已关闭（索引）
 
@@ -54,6 +55,7 @@
 | F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | close-reclaim-chain（`ttlSecondsAfterFinished` + 收证即删 + `sweep_orphans` 对象侧对账；P4 实测 Job 67→1） | 2026-11-12 |
 | F-35 | 台账既有开放行未回填分数 [标签] 记法 | 本轮台账全表回填（declare-priority-rules 校准锚 §D9 转录 + F-33..F-36 首评） | 2026-11-12 |
 | F-34 | `AGENTS-priority.md` §六 `P0 + 已派发` 组合合法性待裁决，checker 断言无法落地 | wire-priority-contract-consumers（判据 §六落 F-34 裁决：`P0 + 已派发` 合法 / `P0 + 暂缓` 非法；checker 断言落地，单测 10/10，本轮 admit 合并 c8fdeaef） | 2026-11-13 |
+| F-25 | 迁移残留清零：未跟踪 `.opencode/` 已删、`101/115.env` 与 `deploy/project.yaml` 注释已改指 `.dsh`、`exec-env.local.env` 在位 | 注释改指随 define-andops-2x 合并；残留目录经用户授权于 2026-11-13 admit 删除（证据见 `dev-notes/governance/20261113-145709/report.md`） | 2026-11-13 |
 
 **最后更新**：2026-11-13
 **版本**：1.7

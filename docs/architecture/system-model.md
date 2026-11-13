@@ -110,4 +110,4 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表（P2 落地）；本�
 
 **最后更新**：2026-11-13
 **版本**：2.0
-**相关文件**：[README.md](README.md)（架构导航）、[../README.md](../README.md)（文档地图）、[../../openspec/changes/define-andops-2x/design.md](../../openspec/changes/define-andops-2x/design.md)（决策源）
+**相关文件**：[README.md](README.md)（架构导航）、[../README.md](../README.md)（文档地图）、[../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md](../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md)（决策源）
