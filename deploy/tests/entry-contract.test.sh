@@ -1033,6 +1033,7 @@ if command -v kubectl >/dev/null 2>&1; then
     t "(6d-a) 日格式迭代目录（feature/ 下）static rc=0" "0" "${rc}"
     t "(6d-a) 迭代目录在 feature/ 下时证据落迭代内 test-reports/latest/checks/" "1" "$([ -f "${D6D_DIR}/test-reports/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
     t "(6d-a) 根路径不落证据（不双写）" "1" "$([ -e "${REPO_ROOT}/dev-notes/test-reports/${D6D_BRANCH}" ] && echo 0 || echo 1)"
+    bash "${ENTRY}" recycle --env test --branch "${D6D_BRANCH}" >/dev/null 2>&1 || true
     rm -rf "${D6D_DIR}"; D6D_DIR=""
     D6M_BRANCH="contract-iterm-$(date +%s)"
     D6M_DIR="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m)-${D6M_BRANCH}"
@@ -1043,6 +1044,7 @@ if command -v kubectl >/dev/null 2>&1; then
     t "(6d-b) stderr 报缺迭代目录" "1" "$(grep -q '缺迭代目录' "${ERR}" && echo 1 || echo 0)"
     t "(6d-b) 证据落根路径 fallback（证据不丢）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
     t "(6d-b) 月粒度迭代目录不被写入（不误认身份）" "1" "$([ -e "${D6M_DIR}/test-reports" ] && echo 0 || echo 1)"
+    bash "${ENTRY}" recycle --env test --branch "${D6M_BRANCH}" >/dev/null 2>&1 || true
     rm -rf "${D6M_DIR}" "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}"; D6M_DIR=""
 
     # ---- (6i) 已建迭代目录（feature/ 下）：证据落迭代内 test-reports/（AGENTS-docs.md §1.8 迭代键；日粒度批次）----
