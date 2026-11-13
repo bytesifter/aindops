@@ -2,14 +2,14 @@
 
 ## 1. 规范条款（norms/AGENTS-test.md）
 
-- [ ] 1.1 测试过程章节新增「现场恢复」义务条款：测试用例在共享环境物化的派生对象（ns 等）用例退出前 [必须] 经入口回收（指针引用 `norms/AGENTS-deploy.md` §三 recycle 与 §3.2 判据），或声明由既有机制收管（如 Job `ttlSecondsAfterFinished`）；条款落在测试过程节，[禁止] 复述回收语义（design D1）。验证：`python skills/_shared/tests/check_norms.py` 通过（引用格式 / 元数据 / 引用化），人工复核条款含 §锚指针
-- [ ] 1.2 更新 `norms/AGENTS-test.md` 文件尾「最后更新 / 版本」元数据。验证：check_norms.py 元数据项通过
+- [x] 1.1 测试过程章节新增「现场恢复」义务条款：测试用例在共享环境物化的派生对象（ns 等）用例退出前 [必须] 经入口回收（指针引用 `norms/AGENTS-deploy.md` §三 recycle 与 §3.2 判据），或声明由既有机制收管（如 Job `ttlSecondsAfterFinished`）；条款落在测试过程节，[禁止] 复述回收语义（design D1）。验证：`python skills/_shared/tests/check_norms.py` 通过（引用格式 / 元数据 / 引用化），人工复核条款含 §锚指针
+- [x] 1.2 更新 `norms/AGENTS-test.md` 文件尾「最后更新 / 版本」元数据。验证：check_norms.py 元数据项通过
 
 ## 2. 契约测试实现修复（deploy/tests/entry-contract.test.sh）
 
-- [ ] 2.1 (6d-a) 用例清理本地迭代目录处补 `bash "${ENTRY}" recycle --env test --branch "${D6D_BRANCH}" >/dev/null 2>&1 || true`（对齐 (6i) L897 先例，弱化写法不阻断断言，design D2）。验证：`bash -n` 通过且 grep 到该行
-- [ ] 2.2 (6d-b) 用例同款补 `recycle --env test --branch "${D6M_BRANCH}"`。验证：同 2.1 口径
-- [ ] 2.3 全仓静态检查声明消费一遍（本改动在 `shell-syntax` 检查范围内）。验证：`bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh` rc=0
+- [x] 2.1 (6d-a) 用例清理本地迭代目录处补 `bash "${ENTRY}" recycle --env test --branch "${D6D_BRANCH}" >/dev/null 2>&1 || true`（对齐 (6i) L897 先例，弱化写法不阻断断言，design D2）。验证：`bash -n` 通过且 grep 到该行
+- [x] 2.2 (6d-b) 用例同款补 `recycle --env test --branch "${D6M_BRANCH}"`。验证：同 2.1 口径
+- [x] 2.3 全仓静态检查声明消费一遍（本改动在 `shell-syntax` 检查范围内）。验证：`bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh` rc=0
 
 ## 3. 真机验证（101，design D3）
 
