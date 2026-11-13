@@ -16,8 +16,8 @@
 ## 3. PROXY 声明链激活
 
 - [x] 3.1 声明面错正：`.dsh/machines/115.env` 出网段 `PROXY=http://192.168.31.4:10811` → `http://192.168.31.4:10808`（实测端口）、`PROXY_ENABLE=off` → `on`、注释记五链路证据与 NO_PROXY 豁免说明；验证：`and-env-ready` 配置面 C2 对 `115.env` 过校验（退役键不出现、必填键齐）
-- [ ] 3.2 供给生效：`machine.sh provision --only ensure-runtime --machine 115 --yes`（调用方注入 defaults machine 段 env；闭包 = ensure-network + ensure-runtime；containerd / buildkitd 代理 drop-in 注入生效）；验证：provision 末段 check 出网与 runtime 段绿，`/etc/systemd/system/containerd.service.d/proxy.conf` 存在且 `HTTPS_PROXY=http://192.168.31.4:10808`
-- [ ] 3.3 代理链路端到端验证：115 上 `nerdctl pull` 一个小体量公网镜像（如 `docker.io/library/busybox` 官方引用）成功；验证：pull 退出码 0 且镜像出现在本地 containerd（证明 daemon 侧代理生效）
+- [x] 3.2 供给生效：`machine.sh provision --only ensure-runtime --machine 115 --yes`（调用方注入 defaults machine 段 env；闭包 = ensure-network + ensure-runtime；containerd 代理 drop-in 注入生效）；验证：configure-runtime 完成 + 末段 check 27 PASS，`containerd.service.d/proxy.conf` 落盘且 daemon Environment 已加载 `HTTPS_PROXY=http://192.168.31.4:10808`（`NO_PROXY` 豁免本地 registry）；buildkitd drop-in 不在闭包（后续 ensure-buildkit 收）；check 的 registry-ui / GC策略两 FAIL 为闭包外预存（见 Workflow follow-up）
+- [x] 3.3 代理链路端到端验证：以目标镜像 `ghcr.io/stacklok/thv-registry-api:v1.5.3` 直接端到端验证（ghcr.io 引用无 certs.d mirror 配置 → daemon 侧解析必经代理）——**pull 1.8s 完成**（对比直连挂死 56 分钟）；验证：pull/tag/push 退出码全 0，registry `tags/list` 返回 `v1.5.3`
 
 ## 4. 本地直连不变量守卫（防回归）
 
