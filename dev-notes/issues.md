@@ -16,6 +16,7 @@
 | F-43 | 入口 | master 集成验证 e2e 演练在目标机 fail：「演练步失败：entry-contract」，e2e 证据指纹 aa43946 ≠ 同轮 unit/systest 的 89837259 | 集成收口报告 20261113-231612 §九；目标机 master worktree 与并行 admit 会话共享，ff 干扰特征吻合 | master 集成验证的 e2e 门面不可判（演练树漂移），T2 结论依赖人工分辨 | 55 [4,3,1,3,4] | P1 | 待修 | `isolate-t2-master-worktree`（拟立；方向：T2 目标机 worktree 按 admit 轮次隔离，或会话互斥） |
 | F-44 | skill | T2 证据提交（985ec3d8）在关闭 F-27 时把关闭行留在开放表，编号重复致 master unit `test_repo_ledger_passes` 红（416/417）；T2 证据入库前未复跑门禁 | `dev-notes/issues.md:16`（已关闭行仍在开放表）+ 本轮 T2 实测 unit fail（收口报告 20261113-233740 §九） | master 集成面在证据提交后变红，T2 结论与入库树不同步；本轮已更正（F-27 行移出开放表） | 65 [5,3,1,2,2] | P1 | 待修 | `converge-t2-evidence-recheck`（拟立；T2 证据提交前复跑门禁，台账关闭动作与证据提交同刻校验） |
 | F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 待修 | `align-closeout-testplan-prose`（拟立） |
+| F-46 | 入口 | e2e 演练的 entry-contract 步继承调用方显式 `EV_ROOT`/`EV_LATEST`，用例按默认落点断言 → T2「一轮一目录」约束下 e2e 必 fail；单跑 contract（无 EV_ROOT）200/200 pass | T2 实测：e2e fail「演练步失败：entry-contract」（收口报告 20261113-233740）；`deploy/deploy.sh:1272` 未隔离环境值；standalone contract 200/200 | T2 的 e2e 结论在显式 EV_ROOT 下不可得，需人工分辨环境泄漏与真实回归 | 58 [4,4,1,2,2] | P1 | 待修 | `isolate-contract-ev-root`（拟立；contract 步前清 EV_ROOT/EV_LATEST） |
 | F-28 | 环境 | 盘面源不可得时空集被当作真实空集（fail-open） | inventory `sessions=[]` 且 `session_source=api+cli-failed`；`worktree_classify.py:227` 仍判 cleanup；gate 则拒绝 | 若绕过 G1（本轮即如此），可能误清理活跃 / 当前会话工作树 | 69 [4,1,5,4,4] | P0 | 待修 | `fail-closed-degraded-source`（拟立） |
 | F-30 | skill | 准入豁免无独立通道与人工确认：计划 `not_needed` 在合并门禁生效，但 master 集成验证不读该表态、仍三层全跑；缺「T1 人确认 → 记录 → T2 复用」机制 | `skills/and-feature-admit/references/integration-standards.md:23`（计划唯一通道）、`:142`（三层全跑）；`skills/_shared/worktree_merge_check.py:1462`（not_needed→skipped）；`dev-notes/governance/20261111-171845/report.md:27`（T1 systest skipped）vs `:75`（T2 systest 27/28 fail） | 同一轮两套豁免语义；计划被迫承担「欠账」；准入无人工确认点；T1/T2 结论可相反 | 69 [4,4,1,5,3] | P0 | 待修 | `admit-waiver-confirmation`（拟立） |
 | F-02 | 入口 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284` | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | 55 [4,2,1,3,4] | P1 | 待修 | `align-entry-iteration-parse`（拟立） |
@@ -64,4 +65,4 @@
 | F-25 | 迁移残留清零：未跟踪 `.opencode/` 已删、`101/115.env` 与 `deploy/project.yaml` 注释已改指 `.dsh`、`exec-env.local.env` 在位 | 注释改指随 define-andops-2x 合并；残留目录经用户授权于 2026-11-13 admit 删除（证据见 `dev-notes/governance/20261113-145709/report.md`） | 2026-11-13 |
 
 **最后更新**：2026-11-13
-**版本**：1.8
+**版本**：1.9
