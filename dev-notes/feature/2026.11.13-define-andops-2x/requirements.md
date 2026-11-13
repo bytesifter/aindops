@@ -1,6 +1,6 @@
 # 迭代需求：2026.11.13-define-andops-2x
 
-- 分支：andops-2x
+- 分支：feature/define-andops-2x
 - 批次：2026.11.13
 
 ## 需求清单

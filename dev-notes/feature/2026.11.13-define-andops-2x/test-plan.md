@@ -1,11 +1,11 @@
 # 迭代测试计划：2026.11.13-define-andops-2x
 
-- 分支：andops-2x
+- 分支：feature/define-andops-2x
 - 批次：2026.11.13
 
 ## 覆盖取舍
 
-- 本轮是体系 / 文档 / 规范 / skill 契约 / CLI 重构，核心可判定面是 **单元测试 + 静态检查**：pytest 覆盖契约、mode、判定器、台账、文档检查；CLI 由 `tsc` + node --test 覆盖。
+- 覆盖 R-1..R-6；本轮是体系 / 文档 / 规范 / skill 契约 / CLI 重构，核心可判定面是 **单元测试 + 静态检查**：pytest 覆盖契约、mode、判定器、台账、文档检查；CLI 由 `tsc` + node --test 覆盖。
 - 系统内 / 端到端：零工作负载入口与目标机部署路径未改，不激活；避免为文档重构重跑环境链。
 - 静态：`shell-syntax` 由 `deploy/project.yaml` 声明，必须出证据。
 
