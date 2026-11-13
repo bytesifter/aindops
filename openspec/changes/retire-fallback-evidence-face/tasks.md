@@ -5,7 +5,7 @@
 ## 1. 前置确认
 
 - [x] 1.1 核对 F-27 并入状态：`openspec list --json` 中 `fix-integration-evidence-integrity` 已不在活跃列表且 master 第一父链含其归档提交；未满足则本 change 记「阻塞等待」暂停实施。验证：核对结论（满足 / 阻塞）留痕
-  > **结论（2026-11-13）**：**阻塞等待**——F-27 未立项（无活跃 change、无归档目录、master 第一父链无归档提交；台账仍「拟立」态）。恢复条件：`fix-integration-evidence-integrity` 并入 master 后重跑本核对，通过后开工第 2 组。
+  > **结论（2026-11-13，复判）**：**满足**——`fix-integration-evidence-integrity` 与 `fix-ev-root-clobber-in-verb-test` 均已归档并入 master（merge 8a83d0bc / 92455a00，收口报告 20261113-220102 / 20261113-231612）；F-27 台账已关闭；F-43（T2 目标机 worktree 并行干扰）已新登记（P1，不阻塞本 change）。分支已同步 master（05bec40a）。第 2 组起可开工。
 
 ## 2. 契约测试与单测先行（红）
 
