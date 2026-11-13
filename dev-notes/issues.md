@@ -33,7 +33,7 @@
 | F-14 | skill | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article/norm/design；`norms/AGENTS-docs.md:138` 取值闭集无对应面 | 「不够智能」仅闭环一半：实现/上游两类内容仍无审计编排 | 43 [3,2,0,3,3] | P2 | 待修 | `complete-content-face-routing`（拟立） |
 | F-16 | 规范 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 14 [1,0,0,0,4] | P2 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
 | F-25 | 规范 | 迁移残留未收干净：未跟踪 `.opencode/`、旧路径注释、per-person exec-env 未迁移 | `git ls-files .opencode`=0 但目录仍在（`skills/` 40 文件、node_modules）；`.dsh/machines/101.env:2` / `115.env:2`、`deploy/project.yaml:5` 仍写 `.opencode/machines/active`；`.dsh/exec-env.local.env` 曾缺失（本轮手工复制） | 新读者按注释找错面；R-4「`.opencode` 不存在」判据字面不成立；Windows 本机回退 bash 不可用 | 33 [2,2,0,1,4] | P2 | 待修 | `sweep-migration-residue`（拟立） |
-| F-34 | 规范 | `AGENTS-priority.md` §六 允许 `P0 + 已派发` 组合读法，checker 断言「P0 ⇒ 待修」落地前需先裁决该组合是否合法 | `norms/AGENTS-priority.md` §六；declare-priority-rules 验证报告「实施发现」行 1 | 同一档位出现「无主阻断」与「在途」两种语义并存，机械断言无法落地 | 31 [2,1,1,2,2] | P2 | 待修 | `wire-priority-contract-consumers`（拟立） |
+| F-37 | 规范 | `AGENTS-priority.md` §七纪律四「无机械校验阶段」与 §十「机械一致性由 checker 断言」存在字面张力（登记时点无即时校验 vs 收口套件有断言，两种读法并存） | `norms/AGENTS-priority.md:110` vs `:133`；本轮 admit 内容面审计（and-norm-audit ⑤ 维度语义·存疑） | 读者对「登记动作的复核义务边界」产生两种读法；纪律四的适用时点依赖延伸解释 | 30 [2,1,1,1,3] | P2 | 暂缓 | 复议触发点：下次修订 `AGENTS-priority.md`（记法 / checker 语义调整）时复评裁决 |
 
 ## 已关闭（索引）
 
@@ -53,6 +53,7 @@
 | F-24 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | close-reclaim-chain（「可由 git 还原」判据落地 3.6 + 本地 4→0；目标机历史存量工作树仍在，交 discard 乙档批量；本轮对象由 admit 生命终点回收） | 2026-11-12 |
 | F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | close-reclaim-chain（`ttlSecondsAfterFinished` + 收证即删 + `sweep_orphans` 对象侧对账；P4 实测 Job 67→1） | 2026-11-12 |
 | F-35 | 台账既有开放行未回填分数 [标签] 记法 | 本轮台账全表回填（declare-priority-rules 校准锚 §D9 转录 + F-33..F-36 首评） | 2026-11-12 |
+| F-34 | `AGENTS-priority.md` §六 `P0 + 已派发` 组合合法性待裁决，checker 断言无法落地 | wire-priority-contract-consumers（判据 §六落 F-34 裁决：`P0 + 已派发` 合法 / `P0 + 暂缓` 非法；checker 断言落地，单测 10/10，本轮 admit 合并 c8fdeaef） | 2026-11-13 |
 
-**最后更新**：2026-11-12
-**版本**：1.6
+**最后更新**：2026-11-13
+**版本**：1.7
