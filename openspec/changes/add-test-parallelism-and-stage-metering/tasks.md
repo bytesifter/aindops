@@ -47,5 +47,5 @@
 
 ## 8. 集成验证
 
-- [ ] 8.1 全链路分层验证（unit / systest / static / e2e 经标准入口在目标机全绿，同指纹）；验证方式：四份 summary.json status=pass 且 systest 耗时对比上轮下降留痕
-- [ ] 8.2 闭环首轮留痕核验：systest summary.parallelism 含 N 与控制律输入摘要；验证方式：证据袋内字段可复查
+- [x] 8.1 全链路分层验证（unit / systest / static / e2e 经标准入口在目标机全绿，同指纹）；验证方式：四份 summary.json status=pass 且 systest 耗时对比上轮下降留痕（四层同指纹 0361e271：unit 365+114 / systest 28 套件 worker 池 / static rc=0 / e2e 含 entry-contract 169 断言；systest suite_max=10s 首轮 burst 内完成）
+- [x] 8.2 闭环首轮留痕核验：systest summary.parallelism 含 N 与控制律输入摘要；验证方式：证据袋内字段可复查（latest/systest/andops/summary.json parallelism.workers=4 + suite_max_elapsed=10 + target_seconds=240 + law=v1）
