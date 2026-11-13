@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-13
+goal: 修复 verb_test 裸 local EV_ROOT/EV_LATEST 清空继承环境值（bash local-shadow），使 evidence_root 环境值优先在真实链路可达（F-27「一轮一目录」契约的最后一半）；契约补 verb_test 链路级断言封堵 TDD 盲区
+skip_specs: true

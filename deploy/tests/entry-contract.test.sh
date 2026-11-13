@@ -1099,6 +1099,11 @@ reset_lib
 run_lib 'evidence_root contract-pin'
 t "(14-f) 全缺省 + 无迭代分支：回落根路径 latest（现状不变）" "1" "$(grep -qE 'dev-notes/test-reports/contract-pin
 latest$' "${OUT}" && echo 1 || echo 0)"
+reset_lib
+run_lib 'vt() { local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"; evidence_root master 2>/dev/null; }; export EV_ROOT=/tmp/pin-test EV_LATEST=.; vt'
+t "(14-g) 链路级钉目录（显式继承形态下 verb_test 同款调用环境值生效）" "/tmp/pin-test
+." "$(cat "${OUT}")"
+t "(14-h) verb_test 源码形态守卫（裸 local 声明清空继承——local-shadow 回潮即红）" "1" "$(grep -qF 'local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"' "${ENTRY}" && echo 1 || echo 0)"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
