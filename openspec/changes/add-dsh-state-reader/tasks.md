@@ -9,35 +9,35 @@
 
 ## 1. DSH 源的数据结构与探测
 
-- [ ] 1.1 编写 DSH 源的单测：mangled 目录名到 cwd 的投影与 `identity.cwd` 校验、目录名碰撞记 `ambiguous`、项目不存在记 `not-found`；验证 `python -m pytest skills/_shared/tests/test_dsh_source.py -q` 红后绿
-- [ ] 1.2 实现 `skills/_shared/dsh_source.py`（项目锚点解析 + 会话目录清单），只读、零解压（仅读首帧与投影 JSON）；验证 1.1 转绿
-- [ ] 1.3 编写存储版本用例：`session.v4` 正常、`session.v5` 记 `format-unknown` 并降级；验证 `python -m pytest skills/_shared/tests/test_dsh_source.py -q` 全绿
+- [ ] 1.1 编写 DSH 源的单测：mangled 目录名到 cwd 的投影与 `identity.cwd` 校验、目录名碰撞记 `ambiguous`、项目不存在记 `not-found`；样例 [必须] 同时覆盖 `session-<id>/` 与裸 UUID `<id>/` 两种目录（后者首帧断言 `origin=subagent`、`parentSession`、`delegationDepth≥1`）；验证 `python -m pytest skills/_shared/tests/test_dsh_source.py -q` 红后绿
+- [ ] 1.2 实现 `skills/_shared/dsh_source.py`（项目锚点解析 + 会话目录清单），只读、零解压（仅读首帧与投影 JSON）；目录枚举 [必须] 同时接 `session-<id>/` 与 `<id>/`，首帧 `parentSession` / `origin` / `delegationDepth` 映射为 `parent_id` / 来源；验证 1.1 转绿
+- [ ] 1.3 编写存储版本用例：`session.v4` 正常、`session.v5` 记 `format-unknown` 并降级；覆盖 top-level 与 subagent 两种目录形态；验证 `python -m pytest skills/_shared/tests/test_dsh_source.py -q` 全绿
 
 ## 2. 会话面与归档态
 
-- [ ] 2.1 编写会话投影读取用例：投影存在（标题 / 统计 / cwd）、投影缺失但目录存在（`cache-miss` + 目录兜底）、两者都缺（`not-found`）；验证 `python -m pytest skills/_shared/tests/test_dsh_sessions.py -q` 全绿
-- [ ] 2.2 实现投影读取与目录兜底合并逻辑（同一 session id 只出力一条，来源标 `projcache` / `dir-scan`）；验证 2.1 转绿
-- [ ] 2.3 编写归档态用例：`workspace.json` 的 `archivedSessionIds` 命中记为已归档、未命中记为活跃、文件缺失记为 `unknown`；验证 `python -m pytest skills/_shared/tests/test_dsh_sessions.py -q` 新增用例全绿
-- [ ] 2.4 实现归档态读取与 `time_archived` 语义映射；验证 2.3 转绿
-- [ ] 2.5 编写闲置口径用例：取 `session.v4.jsonl.zstd` 的**文件** mtime 换算天数、断言实现未使用目录 mtime、`idle_source` 取值（`file-mtime` / `table` / `unknown`）；验证 `python -m pytest skills/_shared/tests/test_dsh_sessions.py -q` 全绿
+- [ ] 2.1 编写会话投影读取用例：投影存在（标题 / 统计 / cwd）、投影缺失但目录存在（`cache-miss` + 目录兜底）、两者都缺（`not-found`）；投影与目录均须覆盖 `session-<id>` 与裸 UUID `<id>` 两种形态；subagent 的 `parentSession` 取首帧、不依赖投影；验证 `python -m pytest skills/_shared/tests/test_dsh_sessions.py -q` 全绿
+- [ ] 2.2 实现投影读取与目录兜底合并逻辑（同一 session id 只出力一条，来源标 `projcache` / `dir-scan`）；id 归一 [必须] 先剥可选 `session-` 前缀，subagent 输出带 `parent_id`；验证 2.1 转绿
+- [ ] 2.3 编写归档态用例：`workspace.json` 的 `global.archivedSessionIds` 命中记为已归档、未命中记为活跃、文件缺失记为 `unknown`；subagent 不在 workspace 登记 → 父会话归档态继承、父不可解析记 `unknown`（[禁止] 默认活）；workspace 读取须兼容 `tables.workspaces[<id>].sessionIds` 空格串形态；验证 `python -m pytest skills/_shared/tests/test_dsh_sessions.py -q` 新增用例全绿
+- [ ] 2.4 实现归档态读取与 `time_archived` 语义映射（top-level 查 workspace；subagent 按父继承 / 父缺失记 `unknown`）；验证 2.3 转绿
+- [ ] 2.5 编写闲置口径用例：取 `session.v4.jsonl.zstd` 的**文件** mtime 换算天数、断言实现未使用目录 mtime、`idle_source` 取值（`file-mtime` / `table` / `unknown`）；top-level 与 subagent 两种形态均适用；验证 `python -m pytest skills/_shared/tests/test_dsh_sessions.py -q` 全绿
 
 ## 3. 工作树面（git 原生）
 
 - [ ] 3.1 编写工作树解析用例：`git worktree list --porcelain` 输出解析为路径 / 分支 / HEAD / detached 四字段，linked worktree 判据复用既有 `detectLinkedWorktree` 口径；验证 `python -m pytest skills/_shared/tests/test_git_worktrees.py -q` 全绿
-- [ ] 3.2 实现工作树读取并让输出带 `worktree_source: git`；与 opencode `worktree` 表字段并存时以 git 为准并记因；验证 3.1 转绿
+- [ ] 3.2 实现工作树读取并让输出带 `worktree_source: git`；与 opencode `worktree` 表字段并存时以 git 为准并记因；契约 `worktree_source` 取值新增 `git`，DSH 下无宿主注册表 → `unregistered_worktrees=null`、E3 按 N/A（[禁止] 空表当「全量未登记」）；验证 3.1 转绿
 
 ## 4. 源链接入与契约
 
 - [ ] 4.1 编写源链用例：dsh 装配面命中时先跑 DSH 源、失败逐级降级且 `source_reasons` 记因；opencode 装配面命中时行为与改造前一致（回归断言）；验证 `python -m pytest skills/_shared/tests/test_worktree_inventory.py -q` 全绿（新增用例 + 既有用例）
 - [ ] 4.2 在 `worktree_inventory.py` 接入宿主探测与 DSH 源链，输出结构保持 `inventory-contract` 契约不变；验证 4.1 转绿
-- [ ] 4.3 扩写 `skills/_shared/references/inventory-contract.md`：DSH 源端点、四对象映射表、`cache-miss` / `ambiguous` / `format-unknown` 三个记因值、`idle_source` 与 `worktree_source` 字段；验证契约里每个新字段都能在引擎输出中找到（跑一次 `--json` 抽样核对）
+- [ ] 4.3 扩写 `skills/_shared/references/inventory-contract.md`：DSH 源端点（`session-<id>` / 裸 `<id>` 双形态、`global.archivedSessionIds`、`tables.workspaces[].sessionIds` 空格串）、四对象映射表（含 subagent → `parent_id` / 归档态继承）、`session_source=dsh` 与 `source_reasons` 的 DSH 取值、`cache-miss` / `ambiguous` / `format-unknown` 三个记因值；同步 `worktree_source` 枚举新增 `git` 与 E3「无注册表 → N/A」判据（该字段本身已存在，[禁止] 重复新增）；验证契约里每个新增取值都能在引擎输出中找到（跑一次 `--json` 抽样核对）
 
 ## 5. 消费方判据
 
-- [ ] 5.1 改 `and-worktree-audit`（SKILL.md + `audit-standards.md`）：一审入口表述从「`opencode db` SELECT」改为「盘点引擎按宿主源链」，判据指针指向契约；验证该两文件不再复述 db 查询细节（`Select-String 'opencode db'` 计数为 0），`check_skill_contracts.py` 全绿
-- [ ] 5.2 改 `and-env-tidy`（SKILL.md + `governance-standards.md`）：闲置阈值与项目锚点表述按源链口径；验证 `.opencode` 与 `opencode db` 字面量清零、契约指针存在
+- [ ] 5.1 改 `and-worktree-audit`（SKILL.md + `audit-standards.md`）：一审入口表述从「`opencode db` SELECT」改为「盘点引擎按宿主源链」，判据指针指向契约；E3 判据补「`worktree_source=git` 时注册表不可得 → N/A，[禁止] 按空表差集」；验证该两文件不再复述 db 查询细节（`Select-String 'opencode db'` 计数为 0），`check_skill_contracts.py` 全绿
+- [ ] 5.2 改 `and-env-tidy`（SKILL.md + `governance-standards.md`）：闲置阈值与项目锚点表述按源链口径；E3 / 注册表对账同步「`worktree_source=git` → 无注册表，N/A」与 subagent 归档态 `unknown` 口径；验证 `.opencode` 与 `opencode db` 字面量清零、契约指针存在
 - [ ] 5.3 改 `and-feature-discard`（`discard-standards.md`）：会话回收增「DSH：`N/A（dsh 不支持 会话删除）`，引导人工」分支，[禁止] 直接删 `~/.dsh/sessions` 文件；验证标准中两种宿主处置均可检索到，且无删除文件动作
-- [ ] 5.4 更新报告模板 `worktree-audit-report.md` 与 `governance-report.md` 的取值枚举（`idle_source` / `worktree_source` / `N/A`）；验证模板渲染一例报告无占位残留
+- [ ] 5.4 更新报告模板 `worktree-audit-report.md` 与 `governance-report.md` 的取值枚举（`idle_source` / `worktree_source` / `N/A`），头部口径允许 DSH 的 `dsh` 版本（无 opencode 版本 / 表名时记 `N/A`）；验证模板渲染一例报告无占位残留
 
 ## 6. §六 身份链补步与降级判据
 
