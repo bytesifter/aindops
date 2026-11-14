@@ -1,0 +1,28 @@
+{
+  "layer": "unit",
+  "unit": "cli",
+  "status": "pass",
+  "code_fingerprint": "ccef5eefef9dcd1c3e43fa1946e3650f1a922bb66d84e47a279d3a8b82337860",
+  "timestamp": "2026-11-14T14:10:05+08:00",
+  "counts": {
+    "cases": 117,
+    "passed": 115,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 2,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "timing": {
+    "submit_at": null,
+    "terminal_at": 1794636603,
+    "collected_at": 1794636603,
+    "terminal_elapsed": null
+  },
+  "parallelism": {
+    "workers": 4,
+    "suite_max_elapsed": 0,
+    "target_seconds": 240,
+    "law": "v1"
+  }
+}

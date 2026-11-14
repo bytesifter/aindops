@@ -13,6 +13,7 @@
 - 归档：2 个 change；收口提交 / 发布：T1 已提交并推送 origin/master
 - 需要你处理 / 异常：目标机 retire 工作树含未跟踪证据、`git worktree remove` 被拒（F-38 复发，交 and-feature-discard 乙档）；两个本地 DSH 工作树与本地分支随宿主持久记录生命周期（交 discard 对账）；e2e 待 T2
 - master 集成验证：见 §master 集成验证结果（T1 记 `未执行(待 T2)`，T2 填实）
+- T2 补充：unit/andops 434/434、unit/cli 115/117（2 skipped、0 failed）、systest 29/29 全 pass（同指纹 ccef5eef）；static rc=0；e2e 未执行(记账 F-46)
 
 ## 合并门禁与合并
 
@@ -54,6 +55,7 @@
 |------|----------------|------|------|
 | M | `integrate: retire-fallback-evidence-face + add-dsh-state-reader 收口（归档 2 change）` | 成功 | T1 结构提交（110e280c）：归档 2 change；合并提交 332d06a0 / a0221c61 已在链上 |
 | M | `docs(admit): 集成收口报告骨架 20261114-140507` | 成功 | T1 骨架提交：本报告随此提交入库，T2 只填空与追加 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261114-140507（unit/static/systest 全绿 ccef5eef；e2e 记账 F-46）` | 成功 | T2 证据提交：evidence/ 回传入库 + §九 填空 + 要点追加行 |
 
 - 收口判定：提交仅限本次运行产物（归档产物 + 报告骨架）；HEAD 领先 `origin/master` → 发布；两者解耦，in-progress change 不门控。
 - 未纳入本次提交：`norms/business/.andops-norms.json`（CLI 生成物，owner=andops-cli，非本次运行产物）。
@@ -62,13 +64,14 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `check --json` overall=pass；隔离 detached worktree `master-t2-20261114-140507` @ 89ca7d3c（origin/master）供给；`build` 零清单幂等成功 + `up` 幂等建 ns `andops-master`；收尾经入口 `recycle --env test --branch master`（已回收=1）并移除隔离 worktree |
+| unit | 已执行 | unit/andops 434/434 pass + unit/cli 115/117（2 skipped、0 failed）pass；static `shell-syntax` rc=0；指纹 `ccef5eef` |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass；指纹 `ccef5eef` |
+| e2e | 未执行(记账) | F-46 未修（显式 `EV_ROOT` 下 entry-contract 步必挂起，前两轮实测 >50 分钟），按既有裁定不重蹈；最终树无 e2e 证据，不阻断收口 |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑（见 `integration-standards.md` §九）；失败不阻断收口，仅出报告驱动新迭代。
-- T2 计划经隔离 detached worktree（`master-t2-20261114-140507`）对 `origin/master` 取证，显式 `EV_ROOT` / `EV_LATEST=.` 固定本轮档案袋（F-27 一轮一目录）。
+- T2 经隔离 detached worktree（`master-t2-20261114-140507`）对 `origin/master` 取证，显式 `EV_ROOT` / `EV_LATEST=.` 固定本轮档案袋（F-27 一轮一目录）；隔离载体同时回避目标机共享 master 工作树与并行会话的 F-43 干扰。
+- 证据落 `dev-notes/governance/20261114-140507/evidence/`：`unit/andops`、`unit/cli`、`systest/andops`、`checks/shell-syntax.json`，`runs/` 原始留档（junit.xml / rc.txt / suites.rc / summary.json）已回传入库；入口暴露 `warm` 为否，预热记「不适用」。
 
 ## 未合并（原因）
 
@@ -85,6 +88,7 @@
 | 目标机工作树回收（retire） | `git -C ~/.andops/repos/andops.git worktree remove .../feature/retire-fallback-evidence-face` 退出 128（contains modified or untracked files：`test-reports/latest/`、`test-reports/runs/` 未跟踪）；[禁止] `--force`，未收敛项交 `and-feature-discard` 乙档（F-38 复发） |
 | 本地工作树与分支（两对象） | 两分支仍被 DSH 会话工作树 checkout（`retire-fallback-evidence-face` ← 会话 b9b2645b…；`add-dsh-state-reader` ← 会话 37d50d06…）；宿主记录生命周期归宿主，`git branch -d` 前置（去除 checkout）不满足 → 交 `and-feature-discard` 对账；另两分支 upstream 已随远端删除显示 `gone`，删除前须 `git branch --unset-upstream` |
 | 远端分支删除 | 不可回滚动作已完成：`feature/retire-fallback-evidence-face` @ 29302f48、`feature/add-dsh-state-reader` @ 9b2efebe；尖端 SHA 为唯一还原线索 |
+| 集成验证 e2e | F-46 未修（显式 `EV_ROOT` 下 entry-contract 步继承环境值致挂起），按既有裁定不重蹈；e2e 证据记 `not_executed`（记账），去向既有台账 F-46（P1 待修） |
 | 工具产物 | `norms/business/.andops-norms.json` 为 CLI 生成物（untracked），非本次运行产物，未纳入提交 |
 
 ## 图例
