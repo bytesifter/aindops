@@ -300,12 +300,15 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 治理报告记录指纹本身，留在树内会使 master 侧证据自指过期（AGENTS-docs.md §1.8，
 # 治理报告不是被测代码）；三件套文档（requirements / design / test-plan）留在树内——
 # 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树。
-# 按**路径段**匹配：`test-reports` / `governance` 作为任一路径段出现即排除
-# （迭代内与根 test-reports 同规则，AGENTS-test.md §3.2）。
+# `docs` / `articles`（F-27）：规划层文档与文章产物是交付内容、非被验证对象（G3 判定面
+# 与全部测试不消费它们），admit 轮内改动（如收口提交回填 charter）不得使 T2 证据指纹过期；
+# considered-deferred：`openspec/changes/` 活跃目录与 `dev-notes/issues.md` / `backlog.md`
+# 台账单文件同性质，无实测失败不扩，出现即扩。
+# 按**路径段**匹配：任一段名出现即排除（迭代内与根 test-reports 同规则，AGENTS-test.md §3.2）。
 # `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
 # 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
 # 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
-FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive")
+FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive", "docs", "articles")
 
 _UNSET = object()
 
@@ -335,7 +338,7 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES, ref="HEAD"):
     lines = []
     for line in proc.stdout.splitlines():
         path = line.split("\t", 1)[1] if "\t" in line else ""
-        # 按路径段匹配：`test-reports` / `governance` / `archive` 作为任一段出现即排除
+        # 按路径段匹配：排除段（FINGERPRINT_EXCLUDES）作为任一段出现即排除
         if any(e in path.split("/") for e in excludes):
             continue
         lines.append(line)

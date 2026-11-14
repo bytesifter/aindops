@@ -150,6 +150,8 @@
 
 [必须] 在 feature→master 合并、归档、收口提交与发布**之后**，[必须] 对 master 执行**集成验证**：按 `../_shared/references/verification-pipeline.md` 的偏序执行（skill 先直驱目标机 git 供给 master worktree：确保 base clone → `git worktree add ~/.andops/worktrees/<project>/master master` → `cd <worktree>/deploy` → **ensure-ready** → 经入口 `test --layer unit`（先于构建）→ 驱动入口（入口暴露 `warm` 时先驱动预热）`build` / `up` / `test --layer systest` / `e2e`）。三层全跑，产出 `summary.json` 证据。入口契约 / 就绪三态见 `./norms/AGENTS-deploy.md`；未就绪 → 记「未就绪」+ 提示，环境层证据记 `not_executed`（不阻断收口）。
 
+[必须] **一轮验证一个证据目录**：上条全部入口调用（unit / systest / e2e / static）[必须] 经**同一显式 `EV_ROOT` / `EV_LATEST`** 驱动——`EV_ROOT` = 本轮 admit 档案袋 `evidence/` 目录（与 §八 报告目录同名时间戳）、`EV_LATEST` = `.`；[禁止] 逐层各自解析证据根（缺省时入口按调用时刻现造 `governance/<时刻>` 目录，一轮多层即分裂多目录，F-27 实测）。环境变量经跨缝执行传至目标机入口调用；双段显式时入口跳过迭代解析、完全采用环境值。
+
 [必须] **可选预热**：入口暴露 `warm`（基础镜像预热）抓手时，[必须] 于 `build` 前驱动该抓手；未暴露 → 记「不适用」，[禁止] 臆断预热方式。基础镜像预热归**入口**（本 skill 驱动），[禁止] 依赖机器域提供（见 `./norms/AGENTS-deploy.md` §二）。
 
 [必须] **三层全跑、不因单分支轮次收窄**——集成测试是发现「多变更集成问题」的唯一手段；与 `and-feature-qualify` 的重复部署 / 测试代价接受。
@@ -158,7 +160,7 @@
 
 [禁止] 集成验证失败阻断收口或自动回滚；失败**仅产出集成验证报告**，由报告驱动**新迭代**。
 
-[必须] 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元；入口对 `--branch master` 平铺输出，无 `latest/` 指针层）——分层证据：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
+[必须] 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元；入口对 `--branch master` 平铺输出，无 `latest/` 指针层；**一轮 admit 一个档案袋目录**——T2 全层经显式 `EV_ROOT` 固定，见 §九）——分层证据：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`——计量锚是声明面 `test_units` 的**被测单位**（`./norms/AGENTS-test.md` §1.1 [禁止] 借「应用」作计量锚）；目录结构按 `./norms/AGENTS-test.md` §3.2 组织，[禁止] 臆造声明面不存在的**幻影目录名**）。
 其结论摘要并入本文 §八（集成收口报告）。
 [必须] 目标机产出的测试执行留档（`evidence/runs/<时间戳>-<指纹前 7 位>/` 原始件）[必须] **回传入库**，[禁止] 只留目标机。
 [必须] 以上证据经 **T2 证据提交**（本文件 §六）入库并推送（`../_shared/references/base-definition.md` §二 产物必达）。
