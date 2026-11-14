@@ -1,0 +1,68 @@
+[
+  {
+    "gate": "docs_triad.requirements",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "requirements=ok"
+  },
+  {
+    "gate": "docs_triad.design",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "design=ok"
+  },
+  {
+    "gate": "docs_triad.test_plan",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "test-plan=ok"
+  },
+  {
+    "gate": "docs_triad.cross_refs",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "cross_refs=ok；test-plan 引用 R-1..R-4"
+  },
+  {
+    "gate": "iteration_binding",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "两个 change 均在 change 清单内，无孤儿 / 未声明"
+  },
+  {
+    "gate": "task_completeness",
+    "status": "pass",
+    "source": "openspec list / worktree_branch_changes.py",
+    "reason": "W7 25/25，meta 14/14"
+  },
+  {
+    "gate": "triad_chain",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.14-define-skill-classification/requirements.md:5-28",
+    "reason": "R-1..R-4 → D1..D7 → unit/static 通过标准全覆盖"
+  },
+  {
+    "gate": "evidence_shape",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.14-define-skill-classification/test-reports/latest/unit/andops/summary.json:4-15",
+    "reason": "unit/andops 438 passed；unit/cli 115 passed / 2 skipped；static rc=0；指纹 0cc20828 一致"
+  },
+  {
+    "gate": "task_judgment",
+    "status": "pass",
+    "source": "openspec list",
+    "reason": "两个 change 均 complete，无未完成任务"
+  },
+  {
+    "gate": "content_face",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.14-define-skill-classification/test-reports/norm-audit.md",
+    "reason": "norm 审计已跑：0 确证 / 1 待确认（定义摘要重叠，非阻断）"
+  },
+  {
+    "gate": "waiver",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.14-define-skill-classification/test-plan.md:29-41",
+    "reason": "systest / e2e 均 not_needed 且有非空理由"
+  }
+]
