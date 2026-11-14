@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-14
+goal: 为 define-skill-classification 补迭代三件套（README / requirements / design /
+  test-plan），内容面 norm，unit needed，systest/e2e not_needed；不执行 qualify / 测试。
+skip_specs: true

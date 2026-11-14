@@ -1,4 +1,4 @@
-# mode 声明 schema（skill 类型契约）
+# mode 声明 schema（mode 类型契约）
 
 本文件是 AndOps 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。类型属于 **mode**，不属于 skill；一个 skill = 一组 mode 的包。系统模型见 `../../../docs/architecture/system-model.md`。
 
@@ -14,7 +14,7 @@
 | `path` | 是 | 权限路径：`observe` / `assess` / `prepare` / `execute` / `gate` / `destroy` 的组合 |
 | `terminal` | flow 必填 | 终态；capability 写 `—` |
 | `gate` | flow 必填 | 门；capability 写 `—` |
-| `contracts` | 是 | 消费的契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership`）；无则 `—` |
+| `contracts` | 是 | 消费的契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership` / `readiness`）；无则 `—` |
 
 ## 二、判据
 
@@ -25,6 +25,7 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 
 - `type=flow`：`terminal` 与 `gate` 不得为 `—`。
 - `type=capability`：`terminal` 与 `gate` 必须为 `—`；`path` 不得含 `gate`。
+- capability 可带**内部方法**（`references/` 中的步骤 / 检查表）；方法不是流程状态机，不因“有步骤”把 capability 改判 flow。
 - 一个 skill [必须] 至少一个 mode；可多个。
 - `profile` / `action` 是 mode 选择器，不是同一流程的档位；档位（如 `delivery` / `unit-only`）是 mode 内部参数，不改变 mode 类型。
 
@@ -53,13 +54,18 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 3. `type` ∈ {`流程`, `能力`}。
 4. 流程行 `终态` 与 `门` 非 `—`；能力行两者为 `—`。
 5. `路径` 非空。
+6. `线` ∈ 5 线（`交付` / `环境` / `知识` / `治理` / `分发`，可带子域，如 `环境.机器`）。
+7. `路径` token ⊆ 6 权限（`observe` / `assess` / `prepare` / `execute` / `gate` / `destroy`）；capability 路径不含 `gate`。
+8. `契约` ∈ 契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership`）或 `—`。
+9. [禁止] skill 级「流程类 / 能力类 / 入口层」标签出现在 `SKILL.md` 正文或 description。
 
 ## 五、边界
 
 - mode schema 不定义 skill 行为；行为归各 `SKILL.md` 正文与 `references/`。
 - mode schema 不定义报告/证据/台账格式；归契约族。
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
+- `description` 只说做什么 / 输入 / 输出 / 反触发；类型只进 mode 表，[禁止] 用「流程类 / 能力类 / 入口层」贴 skill 标签。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-14
+**版本**：2.1
 **相关文件**：`../../../docs/architecture/system-model.md`、`../tests/check_skill_contracts.py`、`../../../docs/technical/mode-system.md`

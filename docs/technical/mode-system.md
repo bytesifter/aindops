@@ -37,10 +37,11 @@ skill（包）
 
 ```text
 flow       = 同线跨格子的路径 + 终态 + 门 + 停止纪律
-capability = 单格，无 gate 动作；只读或受控写自身产物
+capability = 单格，无 gate 动作；只读或受控写自身产物；可带内部方法
 ```
 
 - `flow` 行必须有 `终态` 与 `门`；`capability` 行两者为 `—`，路径不得含 `gate`。
+- `capability` 可带**内部方法**（`references/` 中的步骤 / 检查表）；方法不是流程状态机，不因“有步骤”改判 flow。
 - 一个 skill 至少一个 mode；`id` 同 skill 内唯一。
 - 档位（`delivery` / `unit-only` / `smoke` / `apply` / `report-only`）是 mode 内部参数，不改变 mode 类型。
 
@@ -76,7 +77,9 @@ capability = 单格，无 gate 动作；只读或受控写自身产物
 - 每个 `and-*` skill（占位除外）含 `**模式**` 表；
 - 至少一行 mode，`id` 非空且唯一；
 - 类型 ∈ {流程, 能力}；
-- 流程有终态与门；能力无终态/门，路径不含 `gate`。
+- 流程有终态与门；能力无终态/门，路径不含 `gate`；
+- `线` ∈ 5 线（可带子域）；`路径` token ⊆ 6 权限；`契约` ∈ 契约族或 `—`；
+- [禁止] skill 级「流程类 / 能力类 / 入口层」标签进入 `SKILL.md` / description。
 
 ## 7. 边界
 
@@ -84,6 +87,6 @@ capability = 单格，无 gate 动作；只读或受控写自身产物
 - mode 声明不改变流程语义；P2 只补声明，P3-P5 才动行为。
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-14
+**版本**：2.1
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../../skills/_shared/references/mode-schema.md](../../skills/_shared/references/mode-schema.md)、[../../skills/_shared/tests/check_skill_contracts.py](../../skills/_shared/tests/check_skill_contracts.py)

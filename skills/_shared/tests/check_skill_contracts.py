@@ -347,16 +347,34 @@ def template_audience_issues() -> list[str]:
 
 
 MODE_HEADER = "| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |"
+VALID_LINES = {"交付", "环境", "知识", "治理", "分发"}
+VALID_POWERS = {"observe", "assess", "prepare", "execute", "gate", "destroy"}
+VALID_CONTRACTS = {
+    "report",
+    "evidence",
+    "declaration",
+    "ledger",
+    "reclaim",
+    "safety",
+    "verification",
+    "norm-ownership",
+    "readiness",
+}
+SKILL_TYPE_LABELS = ("流程类", "能力类", "入口层")
 
 
 def mode_issues() -> list[str]:
-    """I9：每个 skill 至少一个 mode；类型属于 mode；flow 有终态与门，capability 无门。"""
+    """I9：每个 skill 至少一个 mode；类型属于 mode；flow 有终态与门，capability 无门；
+    线 / 路径 token / 契约族 / 禁 skill 级类型标签。"""
     issues: list[str] = []
     for skill_dir in skill_dirs():
         skill_md = skill_dir / "SKILL.md"
         if not skill_md.is_file():
             continue
         text = skill_md.read_text(encoding="utf-8")
+        for label in SKILL_TYPE_LABELS:
+            if label in text:
+                issues.append(f"{rel(skill_md)}：出现 skill 级类型标签「{label}」")
         if "**模式**" not in text:
             if "【占位·未实现】" in text:
                 continue
@@ -381,7 +399,7 @@ def mode_issues() -> list[str]:
             continue
         ids: set[str] = set()
         for cells in rows:
-            mode_id, mode_type, _line, path, terminal, gate, _contracts = cells
+            mode_id, mode_type, line, path, terminal, gate, contracts = cells
             mode_id = mode_id.strip("` ")
             if not mode_id:
                 issues.append(f"{rel(skill_md)}：mode id 为空")
@@ -391,8 +409,21 @@ def mode_issues() -> list[str]:
             if mode_type not in {"流程", "能力"}:
                 issues.append(f"{rel(skill_md)}：{mode_id} 类型非法 {mode_type}")
                 continue
+            line_root = line.split(".", 1)[0].strip()
+            if line_root not in VALID_LINES:
+                issues.append(f"{rel(skill_md)}：{mode_id} 线非法 {line}")
             if not path:
                 issues.append(f"{rel(skill_md)}：{mode_id} 路径为空")
+            else:
+                tokens = [token.strip().strip("`") for token in path.split("→") if token.strip()]
+                invalid = [token for token in tokens if token not in VALID_POWERS]
+                if invalid:
+                    issues.append(f"{rel(skill_md)}：{mode_id} 路径 token 非法 {invalid}")
+            if contracts != "—":
+                items = [item.strip() for item in contracts.split(",") if item.strip()]
+                invalid_contracts = [item for item in items if item not in VALID_CONTRACTS]
+                if invalid_contracts:
+                    issues.append(f"{rel(skill_md)}：{mode_id} 契约非法 {invalid_contracts}")
             if mode_type == "流程":
                 if terminal == "—" or gate == "—":
                     issues.append(f"{rel(skill_md)}：{mode_id} 流程缺终态或门")
