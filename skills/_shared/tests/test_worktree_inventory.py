@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """worktree_inventory.py 关联逻辑单元测试（pytest）。
 
 覆盖 `change_to_branch` 的「命名匹配 ∪ diff 派生」补充：一分支多 change（搭车）时，
@@ -181,3 +181,51 @@ def test_resolve_project_id_falls_back_to_api(monkeypatch):
     assert "db-failed" in worktree_inventory._SOURCE_REASONS["project"]
 
 
+
+def test_build_inventory_dsh_branch(monkeypatch):
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
+    monkeypatch.setattr(worktree_inventory.dsh_source, "resolve_project", lambda d: (Path("D:/proj"), None))
+    monkeypatch.setattr(
+        worktree_inventory.dsh_sessions,
+        "build_sessions",
+        lambda d: ([], {"source": "dsh-projcache", "projection": "cache-miss"}),
+    )
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
+    inv = worktree_inventory.build_inventory("", "D:/repo")
+    assert inv["session_source"] == "dsh"
+    assert inv["idle_source"] == "file-mtime"
+    assert inv["worktree_source"] == "git"
+    assert inv["unregistered_worktrees"] is None
+    assert "dsh-projcache" in inv["source_reasons"]["sessions"]
+
+
+def test_capability_na_and_read_failure(monkeypatch):
+    """能力登记表消费：写 / 注册表能力缺失 -> N/A；读能力存在但失败 -> 红（fail-closed）。"""
+    # 1) DSH：无宿主 worktree 注册表（写能力缺失）-> unregistered_worktrees=null，不构造空表差集
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
+    monkeypatch.setattr(worktree_inventory.dsh_source, "resolve_project", lambda d: (Path("D:/proj"), None))
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "build_sessions", lambda d: ([], {}))
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
+    dsh_inv = worktree_inventory.build_inventory("", "D:/repo")
+    assert dsh_inv["worktree_source"] == "git"
+    assert dsh_inv["unregistered_worktrees"] is None
+
+    # 2) OpenCode：读能力存在但读取失败 -> source 保留失败原值，idle_source 降为 unknown
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: None)
+    monkeypatch.setattr(
+        worktree_inventory, "fetch_sessions",
+        lambda *a, **k: ([], "api+cli-failed:boom"),
+    )
+    monkeypatch.setattr(
+        worktree_inventory, "fetch_worktrees_api",
+        lambda *a, **k: ([], "db-failed:boom"),
+    )
+    inv = worktree_inventory.build_inventory("a" * 40, "D:/repo", project_source="resolved")
+    assert inv["session_source"].startswith("api+cli-failed")
+    assert inv["worktree_source"].startswith("db-failed")
+    assert inv["idle_source"] == "unknown"
+    assert inv["unregistered_worktrees"] is None

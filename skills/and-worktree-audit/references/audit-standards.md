@@ -100,7 +100,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 |------|------|------|
 | E1 | `merged_to_master ∧ ¬dirty ∧ ¬in_merge`（代码终端态） | `rebind-andops-machine-115`（已并入 + 干净） |
 | E2 | detached HEAD 且 HEAD 为 master 可达提交且无未提交内容 | `stellar-meadow` @ `21f26f3`（落后一天的收口证据提交） |
-| E3 | 表差集（机械）：`worktree` 表 ∖ `git worktree` = 注册表幽灵（记录在、git 无）→ inventory `orphan_records`；`git worktree` ∖ `worktree` 表 = 无会话孤儿（git 在、记录无）→ inventory `unregistered_worktrees`；两侧以 `normalize` + 小写比较。`unregistered_worktrees` 仅在 `worktree_source = "db"` 时可信（API / CLI 回退的注册表为空表，反方向差集变全量误报，此时按存疑）；双孤儿即两侧皆不在对侧 | `swift-cabin`（双孤儿）；`add-host-clean-skill` / `stellar-meadow`（无会话孤儿） |
+| E3 | 表差集（机械）：`worktree` 表 ∖ `git worktree` = 注册表幽灵（记录在、git 无）→ inventory `orphan_records`；`git worktree` ∖ `worktree` 表 = 无会话孤儿（git 在、记录无）→ inventory `unregistered_worktrees`；两侧以 `normalize` + 小写比较。仅 `worktree_source = "db"` 时做双向差集；`worktree_source ∈ api / cli`（注册表为空表）时反方向按存疑；`worktree_source = "git"`（宿主无注册表，如 dsh）时注册表不可得 → **E3 记 `N/A`**（`unregistered_worktrees = null`），[禁止] 以空表当「全量未登记」。双孤儿即两侧皆不在对侧 | `swift-cabin`（双孤儿）；`add-host-clean-skill` / `stellar-meadow`（无会话孤儿） |
 | E4 | dirty 但未提交内容逐文件等于 master blob，或现场 change 经 L2 核销为「master 归档已完成」 | `upgrade-buildkit-and-realign-gc-policy`（worktree 0/23 vs 归档 23/23）；`add-owner-gate-for-environment-destructive-ops`（12/13 vs 13/13） |
 
 - E 判定与在途判定冲突时（如 E4 现场同时像实施中）：[必须] 入待人工确认区，[禁止] 双结论并立。
@@ -120,7 +120,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 
 - 输出 1-3 句「该现场在做什么」；[禁止] 空泛套话（如「进行中」）。
 - [禁止] 单独以会话标题充当主要内容：标题是索引，不是内容；内容 [必须] 由信号一 / 信号二供给。
-- [禁止] 读取会话消息正文（成本高且非必要；会话元数据一律走 inventory 的 `opencode db` / 回退链契约）。
+- [禁止] 读取会话消息正文（成本高且非必要；会话元数据一律走 inventory 的宿主源链契约）。
 - 无领先提交且无 change 的现场：以 HEAD 提交主题 + 会话元数据（最后活动时间）合成，并标注「信号弱」；HEAD 与标题皆不可得 → 待人工确认区（[禁止] 臆断）。
 
 ### 5.2 活跃信号合成（载体取源映射）
@@ -154,7 +154,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 ## 六、只读红线（替代守护：无动作路径可卡 → 显式禁止 + 报告留痕）
 
 - [禁止] 修改任何现场状态：不 commit / 不 merge / 不删对象 / 不切换他人 worktree / 不写目标机。
-- 会话与 worktree 元数据 [必须] 经 `opencode db` SELECT 只读查询（Q2 `session_v2` / Q3 `worktree` / Q1 `project`），失败按回退链 db → API → CLI 逐级记因；[禁止] 以 sqlite3、文件读取或任何方式直接打开 / 读写 `opencode.db`；[禁止] 执行非 SELECT 语句（写 / DDL）。查询面统一经 `_shared/worktree_inventory.py`（契约见 `../../_shared/references/inventory-contract.md`）。
+- 会话与 worktree 元数据 [必须] 经 `_shared/worktree_inventory.py` 按宿主源链只读取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：`session.v4.jsonl.zstd` 首帧 + 投影 JSON + `workspace.json`），失败按互斥源逐级降级并记因；[禁止] 以 sqlite3、直接文件读取或任何方式绕过引擎打开 / 读写宿主库；[禁止] 执行非只读语句（写 / DDL）。契约见 `../../_shared/references/inventory-contract.md`。
 - 每条判定 [必须] 附证据指针（文件路径 / 提交号 / 取数字段），报告留痕供人工覆核；拿不准入待人工确认区，[禁止] 臆断。
 - 全部取数 git 命令 [必须] 显式 `git -C <目录>` 锁定，[禁止] 依赖进程当前目录（inventory-contract 执行入口约束）。
 
@@ -168,7 +168,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 
 ### 2. 结论页（5 秒扫读层）
 
-头部记因 [必须] 5 行封顶：盘点时刻 / master tip 指纹（`git -C <入口> rev-parse master` 短哈希）/ 执行入口 / 数据面一行（会话与 worktree 记录计数）/ 口径与指纹一行（口径版本 + `opencode --version` + 命中表名 `project` / `session_v2` / `worktree`）。其余解释性记因（API 恢复、关联伪影、只读边界细节、`*_source` 原值、`db_probe` 明细、历史轮对照）[必须] 落附录「口径与记因」，[禁止] 占据头部；旧尾随记因行并入头部，[禁止] 两处重复。
+头部记因 [必须] 5 行封顶：盘点时刻 / master tip 指纹（`git -C <入口> rev-parse master` 短哈希）/ 执行入口 / 数据面一行（会话与 worktree 记录计数）/ 口径与指纹一行（口径版本 + 宿主标识与版本 + 命中数据面：opencode 记表名 `project` / `session_v2` / `worktree`，dsh 记 `session_source=dsh` 与投影 / 目录来源；宿主 CLI 版本或表名不可得记 `N/A`）。其余解释性记因（API 恢复、关联伪影、只读边界细节、`*_source` 原值、`db_probe` 明细、历史轮对照）[必须] 落附录「口径与记因」，[禁止] 占据头部；旧尾随记因行并入头部，[禁止] 两处重复。
 
 结论页正文四块 = 头条计数行 / 只读声明行 / 动词要点 / 残留清单（骨架、句式与列语义见模板；`N = 0` 时头条 [必须] 直书「零在途」，[禁止] 被对账计数稀释）。内容规则：
 
@@ -230,10 +230,11 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 - 2026-11-06：§八 定稿（报告提交义务：落盘 + 显式路径提交推送、失败记账不阻断；家族惯例对照——纯审计无义务 / 治理家族有义务，本 skill 依「判定上游需可追溯」取后者；红线边界裁定：红线约束被盘对象，自身产物提交属产物必达）
 - 2026-11-07：0.4 判据换代（A-D 档位 → 在途看板：在途 = 未完成 × 活跃（14 天政策线、载体三源取活跃、登记未提交视为新生）；看板行键 site → change（载体三分 A/B/C 入榜、进度来源标注、同名双份不并组）；原 C 档（自述被取代）迁处置侧；值得/可以双轴 2×2 替代 A-D 档位；新增 L2.5 证据预消化（mismatch 四分类，仅真未知上送）；报告四块 → 三块（在途看板可空头条 → 非在途残留对账 → 待人工确认仅真未知）；§四 E1-E4 判据 / §六 只读红线 / §八 提交义务原样保留）
 - 2026-11-07：0.5 报告口径换代（三块 → 两面：结论页（头条计数 / 只读声明 / 动词要点 / 残留清单含「它是什么」列，喂 §5.1 补落点）+ 证据附录（判据字段投影 + 复跑命令 + 口径与记因，`#` 编号回指为唯一桥）；组装顺序条款（先机械转录附录、后撰写结论页，防结论先行合理化）；受控动作词表 5 词（可回收 / 需固化 / 可弃 / 裁决 / 待确认，映射 §四 / §3.3 / §5.3，[禁止] 词表外动词）；排版禁令 4 条（结论页禁判据逻辑符号 / 括号 / 证据短哈希、`#` 编号强制、零条目节省略、一格一句）；头部记因 4 行封顶（旧 9 条记因块与尾随行合并下沉）；同质对象折叠（结论页折行、附录逐条）；E 判据冲突与 E3 处置指针条款由 §四 继续承载，本节不再重复；判据层 §一 / §三 / §四 / §五 / §六 与提交义务 §八 零改动）
-- 2026-11-07：0.6 身份与数据面换代（§3.2 双层看板：主表行键 = 现场、列为「现场(会话标题) | 在做什么 | change / 进度 | 活跃 | 建议下一步」，一个现场多 change 行内并列 [禁止] 拆行，无现场在途 B/C 入附表；载体A/B/C 字母前缀与进度来源标注保留，A 形态含 detached 现场自身携带 change 的情形（标 `detached`），一现场多 change 时「全勾」按全部 change 判定；§5.1 会话标题升级为**行标识 / 索引信号**（无会话以 HEAD 提交主题兜底标「信号弱」），[禁止] 单独以标题充当主要内容，陷阱 4 条款保留；§5.2 现场型活跃会话侧改取 `time_idle`（不可得回退 `time_updated` 并记 `session_clock`）；§四 E3 改机械表差集——`worktree` 表 ∖ `git worktree` = 注册表幽灵、反向 = 无会话孤儿，`unregistered_worktrees` 仅 `worktree_source = "db"` 时可信；§六 只读红线改 `opencode db` SELECT 口径（[禁止] sqlite3 / 文件直开 / 非 SELECT，失败按 db → API → CLI 记因）；§七 头部记因 4 行 → 5 行（新增口径版本 + `opencode --version` + 命中表名），结论页 [禁止] 目录 / 分支 / 提交短哈希，地址与可粘贴 `git -C` 命令只入附录「复核」列；§一 / §二 / §3.1 / §3.3 / §5.3 / §八 零改动）
+- 2026-11-07：0.6 身份与数据面换代（§3.2 双层看板：主表行键 = 现场、列为「现场(会话标题) | 在做什么 | change / 进度 | 活跃 | 建议下一步」，一个现场多 change 行内并列 [禁止] 拆行，无现场在途 B/C 入附表；载体A/B/C 字母前缀与进度来源标注保留，A 形态含 detached 现场自身携带 change 的情形（标 `detached`），一现场多 change 时「全勾」按全部 change 判定；§5.1 会话标题升级为**行标识 / 索引信号**（无会话以 HEAD 提交主题兜底标「信号弱」），[禁止] 单独以标题充当主要内容，陷阱 4 条款保留；§5.2 现场型活跃会话侧改取 `time_idle`（不可得回退 `time_updated` 并记 `session_clock`）；§四 E3 改机械表差集——`worktree` 表 ∖ `git worktree` = 注册表幽灵、反向 = 无会话孤儿，`unregistered_worktrees` 仅 `worktree_source = "db"` 时可信；§六 只读红线改宿主 SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT，失败按互斥源逐级降级记因）；§七 头部记因 4 行 → 5 行（新增口径版本 + 宿主 CLI 版本 + 命中表名），结论页 [禁止] 目录 / 分支 / 提交短哈希，地址与可粘贴 `git -C` 命令只入附录「复核」列；§一 / §二 / §3.1 / §3.3 / §5.3 / §八 零改动）
 - 2026-11-08：0.7 报告结构迁入共享模板根（分区结构 / 列语义 / 组装顺序以 `../../_shared/templates/worktree-audit-report.md` 为唯一权威，§七只留规则与词表）；两面措辞正典化为受众三面（结论页 = 人读面、证据附录 = 交接面，`norms/AGENTS-writing.md` §11.1）；判定标准、动作词表、排版禁令、纪律原地保留
 - 2026-11-08：§八 落盘路径随 dev-notes 动作分类学改版——`analysis/<YYYYMMDD>-worktree-audit-<主题>.md` 平文件 → `analysis/<YYYYMMDD>-worktree-audit-<主题>/report.md` 日期主题子目录 + 固定文件名（判据 `./norms/AGENTS-docs.md` §1.8），提交路径同步
+- 2026-11-14：0.8 宿主源链换代——§四 E3 补 `worktree_source=git`（宿主无注册表）→ `N/A` 判据（`unregistered_worktrees=null`，[禁止] 空表差集），并把「仅 db 时可信」细化为 db / api+cli / git 三档；§5.1 会话元数据取数改宿主源链指针；§六 只读红线改「引擎按宿主源链」（opencode 三表 / dsh 首帧 + 投影 + workspace，互斥源逐级降级），绕过引擎与写语句仍禁；§七.2 头部「口径与指纹」行放宽为宿主标识与版本 + 命中数据面（dsh 记 `session_source=dsh` 与投影 / 目录来源，版本 / 表名不可得记 `N/A`）；取值枚举权威统一指向 `inventory-contract.md`
 
-**最后更新**：2026-11-08
-**版本**：0.7
+**最后更新**：2026-11-14
+**版本**：0.8
 **相关文件**：`../../_shared/references/inventory-contract.md`（采集契约）、`../../_shared/references/classify-contract.md`（tidy 处置判定，本 skill 不复用其动作语义）、`../../_shared/references/base-definition.md`（运行时裁决基础）、`../and-env-tidy/references/governance-standards.md`（E3 对账判据指针）

@@ -5,7 +5,7 @@
 见 `proposal.md` 的 Why。设计只需三个既有事实：
 
 - `skills/_shared/references/inventory-contract.md` 已定义「数据源端点 → 回退链 → 统一输出 JSON → `source_reasons` 逐级记因」——这是本设计**接入**的契约，不新建层。
-- DSH 存储事实（已实测）：`~/.dsh/sessions/<mangled-cwd>/session-*/session.v4.jsonl.zstd`（mangled 目录名形如 `--D-code-andops--`，首帧即 `{"type":"session",...cwd}` 头）；`~/.dsh/storages/session_projcache/sessions/session-*.json`（identity / `turnBoundary` / `sessionStats` / 标题）；`~/.dsh/storages/workspace.json`（`archivedSessionIds` + 每工作区 `sessionIds`）。
+- DSH 存储事实（已实测，2026-11-14 复核）：`~/.dsh/sessions/<mangled-cwd>/` 下有两种会话目录——top-level `session-<id>/` 与 subagent `<id>/`；两者均含 `session.v4.jsonl.zstd`，首帧为 `{"type":"session",...cwd}` 头，subagent 首帧另带 `parentSession` / `origin=subagent` / `delegationDepth`。`~/.dsh/storages/session_projcache/sessions/` 同样有 `session-<id>.json` 与 `<id>.json` 两种投影（identity / `turnBoundary` / `sessionStats` / 标题）。`~/.dsh/storages/workspace.json`（version 2）的归档态在 `global.archivedSessionIds`（数组），工作区 sessionIds 在 `tables.workspaces[<ws>].sessionIds`（**空格拼接字符串**，只登记 top-level，不含 subagent）。
 - `norms/AGENTS-openspec.md` §六「幂等键与绑定判定」已定义 change 名 ↔ worktree 名 ↔ `feature/<change>` 分支名的幂等键，同节「分支兜底」与「降级」两条条款也已在位——缺的是**执行判据**，不是规则本身。（引用按条款名，不按行号：master 上该处已由 127/128 漂移到 129/130。）
 
 ## Goals / Non-Goals
@@ -37,9 +37,9 @@
 | 对象 | opencode 源 | DSH 源 | 备注 |
 |---|---|---|---|
 | project | `project` 表（`worktree` 匹配 canonical） | `<mangled-cwd>` 目录名 + `identity.cwd` 校验 | 碰撞或多 cwd 归一化同名 → `ambiguous` |
-| session | `session_v2` 表 | `session_projcache/sessions/*.json`（投影）+ `~/.dsh/sessions/<dir>/session-*/`（真源清单） | 投影缺失 → 目录兜底 + `cache-miss` |
-| session 归档态 | `time_archived` 列 | `workspace.json` 的 `archivedSessionIds` | 不读它会把已归档算活 |
-| worktree | `worktree` 表 | **`git worktree list --porcelain`** | 工作树是 git 事实，不是宿主事实 |
+| session | `session_v2` 表 | `session_projcache/sessions/`（`session-<id>.json` ∪ `<id>.json` 投影）+ `~/.dsh/sessions/<dir>/`（`session-<id>/` ∪ `<id>/` 真源清单） | 投影缺失 → 目录兜底 + `cache-miss`；子代理会话一并入列并带 `parent_id` |
+| session 归档态 | `time_archived` 列 | `workspace.json` 的 `global.archivedSessionIds`（仅 top-level） | top-level 直接查；subagent 继承父会话归档态，父不可解析记 `unknown`，[禁止] 默认判活 |
+| worktree | `worktree` 表 | **`git worktree list --porcelain`** | 工作树是 git 事实，不是宿主事实；输出 `worktree_source=git` |
 | change | `openspec list --json` | 同 | 不变 |
 
 **理由**：把 worktree 面拉出宿主读取器是关键决定——它让「盘点四类对象」里最重的一类（工作树）跨宿主零成本，也让 DSH 源只需覆盖会话与项目。
@@ -77,6 +77,8 @@ mangled 目录名是 cwd 的投影，可能在不同路径上碰撞（如 `D:\co
 
 消费方（audit / tidy / discard）按表判定：能力缺失 → 按 `skills/_shared/references/base-definition.md` 的 `N/A（<宿主> 不支持 <能力>）` 记法记因（**记法正文的唯一权威在该文件**，本文件与 `add-dsh-target` 只引用、不复述）+ 引导人工；能力存在但读取失败 → 红（fail-closed）。**理由**：这条把 §六「降级」条款从一句原则变成可执行判据——降级必须指名是哪一项、记什么状态。
 
+`worktrees` 槽位在 DSH 下以 `worktree_source=git` 供数：此时**不存在宿主 worktree 注册表**，`unregistered_worktrees` 置 `null`，E3 的「git ∖ 注册表」半边按 **N/A（无注册表）** 处理，[禁止] 把空注册表当成「全量未登记」误报；opencode 侧 `worktree_source=db` 的 E3 语义不变。该口径需同步到 audit / tidy 的判据（任务 5.1 / 5.2）。
+
 ### D7 会话写动作：显式 N/A，不伪造等价
 
 `and-feature-discard` 的会话回收在 DSH 下记 `N/A（dsh 不支持 会话删除）`（按 base-definition 记法，能力槽位填「会话删除」），引导用户在 DSH 面板/文件层人工处理，[禁止] 由 skill 直接删 `~/.dsh/sessions` 下的文件（不可逆且会绕过 DSH 自身的状态账）。
@@ -85,13 +87,33 @@ mangled 目录名是 cwd 的投影，可能在不同路径上碰撞（如 `D:\co
 
 读取器只认已知版本前缀（当前 `session.v4`）；遇到未知版本 → 该源记 `format-unknown` 并降级到下一源，[禁止] 按"猜测结构"解析。**理由**：DSH 还在快速演进（本机 0.2.2-rc.1），硬解析迟早静默错读，错读比读不到更坏。
 
+### D9 会话双形态与子代理（2026-11-14 实测补正）
+
+DSH 的会话标识有**两种形态**，读取器 [必须] 同时接受，不得只认 `session-` 前缀：
+
+| 形态 | 目录 | 投影 | 首帧 |
+|---|---|---|---|
+| top-level | `session-<id>/` | `session-<id>.json` | `id=session-<id>`，无 `parentSession` |
+| subagent | `<id>/`（裸 UUID） | `<id>.json` | `id=<id>`，`parentSession=session-<parent>`、`origin=subagent`、`delegationDepth≥1` |
+
+规则：
+
+- **canonical id 归一**：比较 / 去重前 [必须] 先剥掉可选的 `session-` 前缀；目录名、投影 id、`workspace.sessionIds` 三者以归一值对齐。
+- **输出取值**：`session_source` 取 `dsh`（源链命中），`source_reasons.sessions` 记 DSH 源名（`dsh-projcache` / `dsh-dir-scan`）；`worktree_source` 取 `git`。
+- **subagent 入列**：按首帧 `parentSession` 映射为 `parent_id`，`origin` 映射来源；不因裸 UUID 目录而漏读或误判为孤儿。
+- **归档态分层**：top-level 用 `global.archivedSessionIds`；subagent 不在 workspace 登记，按父会话归档态继承；父会话不可解析 → `unknown`，[禁止] 默认活。
+- **报告口径**：DSH 无 opencode 版本 / 表名，头部口径改记 `dsh` 版本或 `N/A`（模板与任务 5.4 同步）。
+
+**理由**：子代理会话在盘面已实证存在（如 `a0a96ec5-…` 的 `parentSession=session-5a3779e1-…`），只认 `session-*` 会系统性漏读，并让「会话数 / 活跃 / 归档」三面全部偏；这不是新增能力，而是同一读取面的形态覆盖。
+
 ## Risks / Trade-offs
 
 - [projcache 是缓存，可能被清空或重建] → 目录扫描兜底 + `cache-miss` 记因；兜底路径只依赖文件 mtime 与目录存在性，不依赖缓存内容。
 - [mangled 目录名碰撞] → D4 的 cwd 校验 + `ambiguous`，fail-closed 而非取第一个。
 - [DSH 存储版本演进] → D8 版本前缀检测 + fail-closed。
 - [既有 opencode 用例回归] → 源链改造不改 opencode 分支语义，`test_worktree_db_plane.py` 与 `test_worktree_inventory.py` 的既有断言必须全绿；DSH 源用例单独文件，不改既有用例。
-- [工作树面用 `git worktree list` 后，与 opencode 的 `worktree` 表出现两套真源] → 只读场景以 git 为权威（表只作补充字段），写治理场景（建删）仍归宿主；输出标 `worktree_source`，不一致时以 git 为准并记因。
+- [工作树面用 `git worktree list` 后，与 opencode 的 `worktree` 表出现两套真源] → 只读场景以 git 为权威（表只作补充字段），写治理场景（建删）仍归宿主；输出标 `worktree_source`，不一致时以 git 为准并记因；DSH 侧无注册表时 E3 按 N/A，不做空表差集。
+- [子代理会话归档态不可直接读] → subagent 不在 workspace 登记；按父会话归档态继承，父不可解析记 `unknown`，[禁止] 默认判活或默认判死。
 
 ## Migration Plan
 
@@ -103,6 +125,6 @@ mangled 目录名是 cwd 的投影，可能在不同路径上碰撞（如 `D:\co
 
 ## Open Questions
 
-- `workspace.json` 是否可能多份（多工作区/多 profile），本机只见一份；若多份，归档态需按 cwd 归属合并，待实测确认后定。
+- `workspace.json` 是否可能多份（多工作区/多 profile），本机只见一份；单份的 shape 已确认（`global.archivedSessionIds` 数组 + `tables.workspaces[<id>].sessionIds` 空格串、只含 top-level）；若多份，归档态需按 cwd 归属合并，待实测确认后定。
 
 > 原「DSH 会话 mtime 是否随活跃更新」已在 D3 以实测关闭（并同时修正为**文件** mtime），不再列为未决。

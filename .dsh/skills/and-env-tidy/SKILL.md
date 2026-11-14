@@ -1,7 +1,7 @@
 ---
 name: and-env-tidy
-version: 0.11.0
-description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-feature-qualify）→ 清理审计（只读；已合并载体残留逐条带尖端 SHA 入清单，交 and-feature-discard 乙档）→ 集群侧派生残留对账（只读；残留入报告稳定小节，交 and-feature-discard 经入口回收）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 and-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 and-feature-admit，基础镜像预热归 and-feature-qualify / and-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、排查集群侧无主残留、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-feature-qualify）、feature→master 合并 / 归档（走 and-feature-admit）、基础镜像预热（走 and-feature-qualify / and-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
+version: 0.12.0
+description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（宿主源链解析的 projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-feature-qualify）→ 清理审计（只读；已合并载体残留逐条带尖端 SHA 入清单，交 and-feature-discard 乙档）→ 集群侧派生残留对账（只读；残留入报告稳定小节，交 and-feature-discard 经入口回收）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 and-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 and-feature-admit，基础镜像预热归 and-feature-qualify / and-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、排查集群侧无主残留、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-feature-qualify）、feature→master 合并 / 归档（走 and-feature-admit）、基础镜像预热（走 and-feature-qualify / and-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -9,7 +9,7 @@ metadata:
 
 # and-env-tidy 环境收敛（执行入口=master · 游离态固化 · 双信号驱动）
 
-本 skill 是**项目级环境收敛的唯一入口**：以项目（当前会话 projectID）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计（只读，出残留清单）→ 会话闲置回收），最后向同一报告补落结果节。代码对象的删除 [禁止] 在本 skill 执行（主回收归 `and-feature-admit`、兜底归 `and-feature-discard`）。
+本 skill 是**项目级环境收敛的唯一入口**：以项目（**宿主源链**解析的 projectID：opencode 经 `project` 表、dsh 经会话首帧 `identity.cwd` 反向命中）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计（只读，出残留清单）→ 会话闲置回收），最后向同一报告补落结果节。代码对象的删除 [禁止] 在本 skill 执行（主回收归 `and-feature-admit`、兜底归 `and-feature-discard`）。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计；形态判据 `./norms/AGENTS-deploy.md` §四）。
 
@@ -41,7 +41,7 @@ metadata:
 | `recycle_scope` | 回收范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/governance-standards.md` |
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
-- `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。项目未声明该键 → 用兜底并提示「未声明」。
+- `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime），两种宿主同一天数口径。项目未声明该键 → 用兜底并提示「未声明」。
 - `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -61,8 +61,8 @@ metadata:
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `and-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。
-- **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（OpenCode 记录在、git 无）——空且非活跃 / 当前会话落点 → 清空壳（删除空目录并核验目录消失；判据与终态见 `../_shared/references/safety-redlines.md` §三，细则见 `references/governance-standards.md` §四）；被引用 / 非空 → 保留标注。
-- **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。
+- **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（宿主注册表记录在、git 无）——空且非活跃 / 当前会话落点 → 清空壳（删除空目录并核验目录消失；判据与终态见 `../_shared/references/safety-redlines.md` §三，细则见 `references/governance-standards.md` §四）；被引用 / 非空 → 保留标注。**宿主无注册表时**（`worktree_source=git`，如 dsh）→ E3 对账记 `N/A`（[禁止] 以空表当「全量未登记」；判据见 `../_shared/references/inventory-contract.md` 能力登记表）。
+- **[义务]** 闲置超 `idle_days` 会话回收（先固化后回收；纯会话回收豁免）。闲置取源按宿主源链：opencode 取 `time_updated`；dsh 取会话文件 `session.v4.jsonl.zstd` 的 mtime（`idle_source=file-mtime`，[禁止] 用目录 mtime），subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
 - **[义务]** **集群侧派生残留对账**：环境层适用时（`env` 非 `skip`），[必须] 只读枚举目标机集群 ns（归属标注 × 分支台账判主；只读直连依据 `../_shared/references/safety-redlines.md` §二 只读条款），残留入报告稳定小节 `## 派生残留（无主）`（交 `and-feature-discard` 经入口回收）；观测不可达 → 记「未观测（原因）」进「要点」（细则见 `references/governance-standards.md` §四 / §八）。[禁止] 直连集群执行变更。
 - **[义务]** **应用制品 / 缓存占用分析**：合并**机器岗提供的 registry 占用画像（线下）**与本 skill 的**分支台账**，产出「应用制品 / 缓存占用（建议清理 · 人工确认）」报告节；人工从报告确认后 [必须] 经**入口 `prune`** 清理（入口未暴露 → 记原因；[禁止] 直连集群 / registry 改）；本 skill **不承担预热**。
 - **[义务]** 结果节补落同一报告。
@@ -89,4 +89,4 @@ metadata:
 ## 与共享模块的协作边界
 
 - 盘点 / 门禁 / 处置判定全部经 `../_shared/` 模块执行（只读判定），本 skill 负责编排、项目总览与写操作执行。
-- 契约文档：`../_shared/references/`（inventory / gate / classify-contract）。
+- 契约文档：`../_shared/references/`（inventory / gate / classify-contract）；宿主能力判据（sessions / worktrees / app-state × opencode / dsh）[必须] 指针引用 `../_shared/references/inventory-contract.md` 的能力登记表。

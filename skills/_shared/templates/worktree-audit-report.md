@@ -12,8 +12,8 @@
 - 盘点时刻：<YYYY-mm-dd HH:MM:SS>
 - master tip：<`git -C <入口> rev-parse master` 短哈希>
 - 执行入口：<master worktree 目录>
-- 数据面：<会话与 worktree 记录计数一行>
-- 口径与指纹：<口径版本 + `opencode --version` + 命中表名 project / session_v2 / worktree>
+- 数据面：<会话与 worktree 记录计数一行；附 `worktree_source` ∈ db / api / cli / git，`git` 宿主无注册表时 E3 记 N/A>
+- 口径与指纹：<口径版本 + 宿主标识与版本（opencode / dsh；不可得记 N/A）+ 命中数据面（opencode 记表名 project / session_v2 / worktree；dsh 记 session_source=dsh 与投影 / 目录来源）>
 
 ## 结论页
 
@@ -52,8 +52,11 @@
 - 结构与列语义以本文件为准；判定标准、在途定义、动作词表、排版禁令、象限 / 标注分类以 `and-worktree-audit/references/audit-standards.md` 为唯一权威，[禁止] 在本模板复述。
 - 在途行以现场会话标题为标识（无会话以 HEAD 提交主题兜底并标「信号弱」）；被盘现场的目录、分支名、提交短哈希与可粘贴复核命令只入证据附录（地址下沉细则见 standards §七.2）。
 - 头部记因 5 行封顶，其余解释性记因落附录「口径与记因」（细则见 standards §七.2）。
+- **取值枚举**（权威在 `../../references/inventory-contract.md`，此处只列报告可见值）：`worktree_source` ∈ `db` / `api` / `cli` / `git`；`idle_source` ∈ `file-mtime` / `table` / `unknown`；`session_source` ∈ `db` / `dsh` / 降级值。宿主能力缺失 → 记 `N/A（<宿主> 不支持 <能力>）` 并引导人工；能力存在但读取失败 → 红（fail-closed）。
+- **DSH 记因**：`worktree_source=git` 时 E3 记 `N/A`（[禁止] 空表差集）；`session_reasons` 记 `dsh-projcache` / `dsh-dir-scan` / `cache-miss` / `ambiguous` / `format-unknown` 等原值；头部无 opencode 版本 / 表名记 `N/A`。
 - 结论页与附录不一致时 [禁止] 落盘——以附录机械字段为准修正后重校。
 
 ## 版本记录
 
 - 2026-11-08：初版（从 `and-worktree-audit/references/audit-standards.md` §七 抽出分区结构与列语义；原两面措辞改写为受众三面声明——结论页 = 人读面、证据附录 = 交接面，`#` 编号回指桥保留）
+- 2026-11-14：DSH 宿主口径同步——头部「口径与指纹」行放宽为宿主标识与版本 + 命中数据面（dsh 记 `session_source=dsh` 与投影 / 目录来源，版本 / 表名不可得记 `N/A`）；「数据面」行补 `worktree_source` 四值与 E3 `N/A` 判据；填写规则补取值枚举（`worktree_source` / `idle_source` / `session_source`）与 DSH 记因值

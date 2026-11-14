@@ -127,9 +127,17 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 | 专属 worktree 不存在 | propose：[必须] 新建 + 迁入；apply / update：[禁止] 新建，拒绝并提示该 change 无存活 worktree（未创建或已被治理回收），先确认产物落点，再由 propose 重建环境 |
 
 - **迭代与 change 的关系**：worktree / 分支与 change **无绑定**——一条分支可承载 0..N 个 change，一个 change 可分多处开发；worktree 只是执行场地。迭代身份由**声明**承载（`./norms/AGENTS-docs.md` §1.8：页脚 `**批次**` + `**change 清单**`），worktree / 分支与迭代是多对多。准出 / 准入门禁校验的是**内容关系**，由合并门禁机械断言（`skills/_shared/worktree_merge_check.py` 的 `iteration_binding` 判定块，判据指针 `skills/and-feature-admit/references/integration-standards.md` §三）：① 携带的 change [必须] 被被触碰迭代的清单声明，否则「孤儿 change」fail-closed；② 清单成员 [必须] 都在携带集内，否则「声明了没做」fail-closed；旧格式迭代（无清单）记「清单缺失（旧格式）」不阻断。验收档 `delivery` / `smoke` / `removal` 见 `skills/and-feature-qualify/references/verify-standards.md` §三。
-- **分支兜底**：迁入后 [必须] 确认脱离 detached HEAD（`git branch --show-current` 非空，否则执行 `git switch -c feature/<迭代>` 再动工）
+- **分支兜底**：迁入后 [必须] 确认脱离 detached HEAD（`git branch --show-current` 非空）。宿主建树口径：
+  - **DSH 宿主**：`create_worktree` 的 name [必须] 传 **change 名**（目录名形成身份锚点），建后 [必须] `git switch -c feature/<change>`；`git branch --show-current` 为空（仍 detached）→ 失败，**停并报告**，[禁止] 在 detached 上生成 / 实施。
+  - **其他宿主**：`git switch -c feature/<迭代>`（分支名以 `feature/` 前缀参与身份链）。
 - **产物落盘**：propose 产物 [推荐] 落地即提交（worktree 之间只共享已提交历史，不提交则跨会话不可见）
-- **降级**：非 opencode 宿主或迁移动作无法完成时，[必须] 明示检查结果并改为人工确认落点；[禁止] 静默跳过检查继续执行
+- **降级（可执行判据）**：仅下列检查不可执行时降级；每次降级 [必须] 记录「检查项 / 结果态 / 处置」三字段（对话结论 + 产物落点说明），[禁止] 以「环境不支持」笼统带过、[禁止] 静默跳过：
+  | 检查项 | 触发条件 | 结果态 | 处置 |
+  |--------|----------|--------|------|
+  | worktree 迁移检查 | 非 opencode 宿主 / 迁移动作无法完成 | `degraded:worktree-check` | **skip**（改为人工确认落点），其余检查继续 |
+  | 分支身份确认 | `git branch --show-current` 为空 | `fail:detached-head` | **fail**（停，不进入生成 / 实施） |
+  | 宿主探测 | 装配面无 `andops.yaml` / 宿主 CLI 不可用 | `degraded:host-probe` | **skip** 宿主侧动作；git 侧检查仍 [必须] 执行 |
+  | openspec 可用性 | CLI 缺失或不可执行 | `fail:openspec-missing` | **fail**（不进入生成 / 实施） |
 
 ### 归档时机（master 分支）
 
@@ -137,6 +145,6 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 - [禁止] 在 feature worktree 上执行归档；feature 合入 master 后再归档
 - [必须] 归档动作在 feature 分支合并进 master **之后**执行；未合并 → 不归档
 
-**最后更新**：2026-11-09
-**版本**：2.18
+**最后更新**：2026-11-14
+**版本**：2.19
 **相关文件**：../AGENTS.md（主索引）、./norms/AGENTS-test.md（TDD、质量门禁）、./norms/AGENTS-docs.md（变更-文档映射）

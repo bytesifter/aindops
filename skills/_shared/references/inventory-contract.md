@@ -91,11 +91,12 @@
 
 ```
 {
-  projectID, project_id_source, master_dir, changes_source, session_source, worktree_source,
+  projectID, project_id_source, master_dir, changes_source, session_source, idle_source, worktree_source,
   source_reasons: {project?, sessions?, worktrees?}, db_probe: {opencode_version, tables, queries},
   changes: [{name, status}],
   changes_registry: [{name, last_activity, stale_days, branch_tasks}],
-  sessions: [{id, title, projectID, time_idle, time_updated, time_created, directory, parent_id, category}],
+  sessions: [{id, title, projectID, time_idle, time_updated, time_created, directory, parent_id,
+              category, source?, idle_source?, archived?}],
   worktrees_api: [{directory, strategy}],
   orphan_records: [{directory, strategy}],
   unregistered_worktrees: [{directory, branch, head}] | null,
@@ -133,14 +134,50 @@
 - `correlations`：change↔分支按 **命名（`feature/<change>`）优先、回退分支 diff 命中 `openspec/changes/<name>/`（排除 `archive/`）**、分支↔worktree 按 checkout、worktree↔会话按 location；孤儿区标记未关联对象——`orphans.sessions` 含 directory 为空或无 worktree 归属的会话（含空目录会话）
 - `orphan_records`：OpenCode 已保存 worktree 中**不在 `git_worktrees`** 的目录（记录在、git 无）；供治理对账处置（判据见 `../../worktree_classify.py`）
 - `unregistered_worktrees`（2026-11-07 起）：`git_worktrees` 中**不在已保存 worktree 注册表**的目录（git 在、记录无），`[{directory, branch, head}]`；**仅 `worktree_source = "db"` 时可信**，API / CLI 回退时注册表不可得会给空表、差集变全量误报，故置 `null`（存疑）。E3 的机械判据 = `orphan_records` ∪ `unregistered_worktrees` 双向差集
-- `source_reasons`（2026-11-07 起）：回退链逐级记因 `{project?, sessions?, worktrees?}`，值为被淘汰级别的失败原值（如 `db-failed:<...>`）；成功走一审时为空对象 `{}`。报告「口径与记因」原值引用
+- `source_reasons`（2026-11-07 起）：回退链逐级记因 `{project?, sessions?, worktrees?}`，值为被淘汰级别的失败原值（如 `db-failed:<...>`）；成功走一审时为空对象 `{}`。**DSH 例外**：`sessions` 兼记源名与记因值（`source=dsh-projcache` / `source=dsh-dir-scan`，混合来源为 `source=dsh-dir-scan+dsh-projcache`，另叠加 `cache-miss` / `format-unknown` / `zstd-unavailable` 等）。报告「口径与记因」原值引用
 - `db_probe`（2026-11-07 起）：schema 指纹 `{opencode_version, tables, queries}`——`opencode --version` 原值、本轮命中表名（`project` / `session_v2` / `worktree`）、单条查询 `{table, ms, ok}`；不参与判定，只供表名 / 字段漂移时追断点。未发起 db 查询时 `tables` / `queries` 为空、`opencode_version` 为 `null`
-- `project_id_source`：projectID 解析来源——`resolved`（按 `project.worktree`）/ `arg`（完整 id 入参）/ `not-found` / `db-failed:<...>` / `api-failed:<...>`（后四者下 OpenCode 侧对象跳过）
-- `session_source`：会话清单供数来源——`db`（一审，活表 `session_v2`）/ `api` / `cli` / `db-failed:<...>` / `api+cli-failed:<...>` / `skipped:projectID-unresolved`
-- `worktree_source`：已保存 worktree 注册表供数来源——`db`（一审，`worktree` 表）/ `api` / `db-failed:<...>` / `api-failed:<...>` / `skipped:projectID-unresolved`
+- `project_id_source`：projectID 解析来源——`resolved`（按 `project.worktree`）/ `arg`（完整 id 入参）/ `dsh`（DSH 装配面按会话根解析）/ `not-found` / `db-failed:<...>` / `api-failed:<...>`（后四者下 OpenCode 侧对象跳过）
+- `session_source`：会话清单供数来源——`db`（一审，活表 `session_v2`）/ `api` / `cli` / `dsh`（DSH 源链）/ `db-failed:<...>` / `api+cli-failed:<...>` / `dsh-failed:<...>` / `skipped:projectID-unresolved`
+- `worktree_source`：已保存 worktree 注册表供数来源——`db`（一审，`worktree` 表）/ `api` / `git`（DSH：git 原生，无宿主注册表）/ `db-failed:<...>` / `api-failed:<...>` / `skipped:projectID-unresolved`
 - `sessions[].time_idle`（2026-11-07 起，可选键）：会话真正空闲时间（毫秒原值）；`time_updated` 会被 TUI / 桌面端浏览抬升，**审计侧活跃取 `time_idle`**（不可得才回退 `time_updated` 并记因）。`and-env-tidy` 的闲置判定仍取 `time_updated`（`./classify-contract.md` 不变），本字段只增不改其语义。
 - `sessions[].parent_id`（可选键）：父会话 id；同目录多会话选主时只取**顶层会话**（`parent_id is null`）中 `time_idle` 最新者，子会话标题不升为现场主键。
+- `idle_source`（2026-11-14 起，顶层键）：会话闲置取源——`file-mtime`（DSH：会话文件 mtime）/ `table`（OpenCode：宿主表时间字段）/ `unknown`（会话源降级或不可得）。两宿主同一天数轴，可比性以本键为可核事实。
+- `sessions[].source`（2026-11-14 起，可选键，DSH）：该会话元数据实际取源——`projcache`（投影命中）/ `dir-scan`（投影缺失，目录 + 首帧兜底）。
+- `sessions[].archived`（2026-11-14 起，可选键，DSH）：归档态——`true` / `false` / `null`（`null` = 不可判定，如 workspace 缺失或 subagent 父不可解析；[禁止] 默认按活跃）。已归档会话不进入活跃清单，subagent 随父。
 - `correlations.worktree_to_session[]`（2026-11-07 起扩展）：`[{directory, session_id, title, time_idle, session_count}]`；`session_id` / `title` / `time_idle` 为所选主会话，`session_count` 为该目录会话总数（含子会话）。[禁止] 把多会话并成一条时丢失计数。
+
+## DSH 源（2026-11-14 起）
+
+DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不发起 `opencode` 查询；OpenCode 装配面行为不变。
+
+| 数据 | 来源 | 位置 / 调用 | 语义 |
+|------|------|-------------|------|
+| 项目锚点 | DSH 文件 | `~/.dsh/sessions/<mangled-cwd>/` | `mangled` = cwd 去掉 `:`、路径分隔符换 `-`、前后 `--`；目录名快路径 + 首帧/投影 `identity.cwd` 校验；多目录命中同一 cwd → `ambiguous`，未命中 → `not-found` |
+| 会话目录 | DSH 文件 | `~/.dsh/sessions/<mangled-cwd>/session-<id>/` 与 `<mangled-cwd>/<id>/` | **双形态**：top-level `session-` 前缀、subagent 裸 UUID；均含 `session.v4.jsonl.zstd`；首帧另带 `parentSession` / `origin` / `delegationDepth` |
+| 会话投影 | DSH 文件 | `~/.dsh/storages/session_projcache/sessions/session-<id>.json` 与 `<id>.json` | 标题 / 统计 / `identity.cwd`；缺失 → 目录兜底并记 `cache-miss` |
+| 会话归档态 | DSH 文件 | `~/.dsh/storages/workspace.json` 的 `global.archivedSessionIds` | 仅 top-level 登记；subagent 不在 workspace → 继承父会话归档态，父不可解析记 `unknown`（[禁止] 默认活） |
+| 闲置 | DSH 文件 | `session.v4.jsonl.zstd` 的**文件** mtime | 闲置 = 当前时间 − 文件 mtime；[禁止] 目录 mtime；输出 `idle_source=file-mtime` |
+| 工作树 | git | `git -C <master-dir> worktree list --porcelain` | 与 OpenCode 路径同源；DSH 下 `worktree_source=git`、`unregistered_worktrees=null` |
+
+- **id 归一**：`session-` 前缀可选；目录、投影、workspace 三者先剥前缀再对齐。
+- **记因值**：`cache-miss`（投影缺失，目录兜底）/ `ambiguous`（项目锚点碰撞）/ `format-unknown`（`session.vN` 非 v4）/ `zstd-unavailable`（首帧解压失败）/ `workspace-missing`（归档态不可得）；DSH `source_reasons.sessions` 原值引用，并兼记源名（`dsh-projcache` / `dsh-dir-scan`）。
+- **E3 判据**：仅 OpenCode `worktree_source=db` 时按双向差集；`worktree_source=git` 时宿主注册表不可得，E3 记 **N/A（无注册表）**，[禁止] 把空注册表当「全量未登记」。
+
+### 能力登记表（opencode / dsh）
+
+| 宿主 | sessions | worktrees | app-state |
+|---|---|---|---|
+| opencode | 读 + 写（`session delete`） | 读 + 建删（治理） | 读（`opencode.db` 回收） |
+| dsh | 读（元数据 / 闲置 / 子代理） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
+
+消费方按表判：能力缺失 → `N/A（<宿主> 不支持 <能力>）`（记法权威见 `./base-definition.md`）+ 引导人工；能力存在但读取失败 → 红（fail-closed）。
+
+## DSH 输出要点（与统一 JSON 的差异）
+
+- `sessions[]` 同时含 top-level 与 subagent；`parent_id` 取首帧 `parentSession`（归一）。
+- `time_idle` / `time_updated` 由文件 mtime 换算毫秒；`time_created` 取首帧 `createdAt`。
+- `session_source=dsh`；`worktree_source=git`；`project_id_source=dsh`；顶层 `idle_source=file-mtime`；`sessions[].source` ∈ `projcache` / `dir-scan`。
+- 已归档 top-level 与随父归档的 subagent 不进入活跃 `sessions[]`；归档态不可判定时保留并记 `archived=null` + `unknown`。
 
 ## 版本记录
 
@@ -152,6 +189,7 @@
 - 2026-10-17：OpenCode 记录对账（增 `project_id_source` / `orphan_records`；补 projectID 解析 + OpenCode worktree 写操作 / loaded location 契约；删「git worktree list 已覆盖仓库侧」错假设）
 - 2026-11-06：价值盘点扩展（可选键：领先提交主题 / ahead-behind 计数（vs master 与 vs origin）/ 逐 worktree change 任务完成度；detached 以 head sha 充当 ref；逐 worktree openspec 调用复用 `../worktree_branch_changes.py` 的 Windows shim 兼容入口）
 - 2026-11-07：载体感知活跃 + B 形态进度（可选键：`last_activity` 三挂点——per-site = max(会话 time_updated, committerdate) / per-branch = committerdate / per-change = change 目录 master 最后提交时间（登记未提交 = `registered-uncommitted` 新生，stale_days = 0）+ `stale_days`（距盘点整天数）+ 顶层 `changes_registry[]`（per-change 行）+ `branch_tasks` 分支侧 tasks.md 勾选读取（`ls-tree` 判存缺、失败存疑、勾选口径与 openspec 一致））
+- 2026-11-14：DSH 源（项目锚点 / 双形态会话 / 投影兜底 / subagent 归档继承 / 文件 mtime 闲置 / `worktree_source=git` + E3 N/A；新增 `session_source=dsh`、顶层 `idle_source`、`sessions[].source` / `idle_source` / `archived`、`source_reasons.sessions` DSH 源名 + 记因值，与能力登记表）
 - 2026-11-07：数据面换代（一审入口改 `opencode db` 只读 SELECT：Q1 `project` / Q2 `session_v2` / Q3 `worktree`；回退链 db → API → CLI 逐级记因；四条护栏（SELECT 闸 / argv 数组 / schema 指纹 / 禁碰 db 文件）；空集 ≠ 失败；`sessions[]` 增 `time_idle` + `parent_id`，`session_source` 增 `db`，新增 `worktree_source` / `unregistered_worktrees`（双向差集，E3 机械判据）/ `source_reasons` / `db_probe`，`worktree_to_session` 增主会话标题、`time_idle` 与 `session_count`；per-site 活跃改取 `time_idle` 并记 `session_clock`；`project.worktree` 取代 `project_directory` 为 projectID canonical；tidy 闲置判定仍取 `time_updated`——有意留边界，另立 change 再议）
 
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）

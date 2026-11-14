@@ -1302,6 +1302,23 @@ def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
     assert Path(r["dir"]).name == "2026.11.08-feature-x"
 
 
+def test_identity_chain_requires_feature_prefix(tmp_path):
+    """DSH 建树补步必要：`feature/<change>` 全 ref -> ok；裸 `<change>`（未 switch）-> missing。"""
+    _iter_readme(
+        tmp_path,
+        "dev-notes/feature/2026.11.08-add-dsh-state-reader",
+        "feature/add-dsh-state-reader",
+    )
+    ok = worktree_merge_check.resolve_iteration(tmp_path, "feature/add-dsh-state-reader")
+    assert ok["status"] == "ok"
+    assert Path(ok["dir"]).name == "2026.11.08-add-dsh-state-reader"
+
+    bare = worktree_merge_check.resolve_iteration(tmp_path, "add-dsh-state-reader")
+    assert bare["status"] == "missing"
+    assert bare["dir"] is None
+    assert "feature/" in bare["reason"]
+
+
 def test_resolve_iteration_missing_without_candidate(tmp_path):
     """无任何后缀匹配的迭代目录 -> missing。"""
     _iter_readme(tmp_path, "dev-notes/feature/2026.11.08-other", "feature/other")
