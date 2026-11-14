@@ -3,7 +3,6 @@
   "schema": 1,
   "agentsMdSha256": null,
   "targets": [
-    "opencode",
     "dsh"
   ],
   "faces": {
@@ -16,6 +15,7 @@
         "and-env-ready",
         "and-env-tidy",
         "and-feature-admit",
+        "and-feature-assess",
         "and-feature-discard",
         "and-feature-qualify",
         "and-implementation-audit",
@@ -24,6 +24,7 @@
         "and-norm-audit",
         "and-upstream-audit",
         "and-version-release",
+        "and-workitem-ledger",
         "and-worktree-audit",
         "_shared"
       ],

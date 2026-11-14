@@ -1,0 +1,23 @@
+{
+  "layer": "unit",
+  "unit": "cli",
+  "status": "fail",
+  "code_fingerprint": "10f129f1bff50f1501375d7d175c7f1b07db0995814ee3812d2ff7fb6b7c11d8",
+  "timestamp": "2026-11-14T00:20:02+08:00",
+  "counts": {
+    "cases": null,
+    "passed": null,
+    "failed": null,
+    "errors": null,
+    "skipped": null,
+    "not_executed": null
+  },
+  "carrier": "shared-runner",
+  "reason": "runner rc 缺失（rc.txt 未产出，Job 未跑完命令）",
+  "timing": {
+    "submit_at": 1794586801,
+    "terminal_at": 1794586801,
+    "collected_at": 1794586801,
+    "terminal_elapsed": 0
+  }
+}

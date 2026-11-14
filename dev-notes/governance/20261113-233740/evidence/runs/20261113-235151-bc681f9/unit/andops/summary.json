@@ -1,0 +1,29 @@
+{
+  "layer": "unit",
+  "unit": "andops",
+  "status": "fail",
+  "code_fingerprint": "bc681f9a756a9fe92ea7e9e2068ccbf7f179b0fbc4980b83d3fa4964a67bbd61",
+  "timestamp": "2026-11-13T23:51:51+08:00",
+  "counts": {
+    "cases": 417,
+    "passed": 416,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "reason": "runner rc=1（用例或执行失败）",
+  "timing": {
+    "submit_at": null,
+    "terminal_at": 1794585111,
+    "collected_at": 1794585111,
+    "terminal_elapsed": null
+  },
+  "parallelism": {
+    "workers": 4,
+    "suite_max_elapsed": 0,
+    "target_seconds": 240,
+    "law": "v1"
+  }
+}

@@ -34,6 +34,8 @@
 
 [必须] 前置门禁通过后、进入验证闭环（§三）前，[必须] 先判**本地镜像同步**：当前 worktree 相对 master 的改动命中 `skills/`（`git -C <当前 worktree> diff master --name-only`，并查 `git status --porcelain` 未提交）时，[必须] 运行 `python skills/_shared/local_copy_sync.py` 将当前 worktree `skills/` 镜像到本 worktree `<声明面根>/skills/` 并将结果留痕（写入验证报告）——会话运行期加载的是副本，不同步则验证的是旧契约（测试的 skill = 本轮改的 skill）；未命中记「不适用（本轮未改 skills/）」并继续。
 
+[必须] 本地镜像同步判定后、进入验证闭环（§三）前，[必须] 完成**机器取值声明面化自查**（advisory，非阻断）：取前置门禁 `_shared/worktree_merge_check.py` 判定输出的 `machine_pinning` 字段——对命中条目按 `./norms/AGENTS-deploy.md` §九「change 工件的机器取值口径（三态）」提示改写为机制表述；`dated=true` 条目（历史事实形态）与 `exempted_changes`（指针主题 change）不提示。自查 [禁止] 阻断闭环、[禁止] 写入 reasons 类阻断通道、[禁止] 复述三态口径正文（指针消费）。自查结论（无命中 / 命中 N 条其中 M 条 dated / 豁免明细）[必须] 留痕写入验证报告；同刻 [必须] 将当轮 `machines/active` 解析值（§九 机器声明面入参口径）作为**环境快照**写入验证报告，供 admit 复判当轮测试的机器上下文。
+
 ## 三、验证闭环流程
 
 [必须] 验证步骤的身份、偏序、前置闭包与失败即停按 `../../_shared/references/verification-pipeline.md` 执行；下表只给本 skill 的编排顺序。
@@ -174,7 +176,7 @@
 
 [必须] `and-feature-qualify` 产出分层测试证据与 change↔代码一致性核对报告（§六），落迭代内 `dev-notes/feature/<迭代>/test-reports/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] 报告**产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支（§三 步骤 10），使其成为分支的一部分。
 
-[必须] `and-feature-qualify` 另产出**验证报告**（qualify-report），落迭代内 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`：留痕门禁判定（迭代解析状态 / 形态声明与纯文档复核结果 / 迭代三件套齐备 `docs_triad` / change 完整性三态 / 本地镜像同步）、验证闭环步骤三态结局、偏差记账与三件套语义对齐结论（AI 判定）。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为**唯一权威**，本文件不复述结构，只定义规则。验证报告属上文产物必达范围，随验证产物提交入库。
+[必须] `and-feature-qualify` 另产出**验证报告**（qualify-report），落迭代内 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`：留痕门禁判定（迭代解析状态 / 形态声明与纯文档复核结果 / 迭代三件套齐备 `docs_triad` / change 完整性三态 / 本地镜像同步 / **环境快照与机器名硬编码自查**（§二 末段：当轮 `machines/active` 解析值 + `machine_pinning` 自查结论，advisory 非阻断））、验证闭环步骤三态结局、偏差记账与三件套语义对齐结论（AI 判定）。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为**唯一权威**，本文件不复述结构，只定义规则。验证报告属上文产物必达范围，随验证产物提交入库。
 
 [必须] **实施中发现的问题必带去向**：验证中发现的缺陷（非本次 change 交付范围内的既有缺口）[必须] 在**验证报告**写「实施发现 + 去向 / 待登记清单」——每条至少给去向（承接 change 名，或 `暂缓(<可判定复议触发点>)`），[禁止] 仅写「实施中发现」而不给去向。台账登记采用**单写者**：qualify 在 feature 分支**不改** `../../../dev-notes/issues.md`；由 `and-feature-admit` 在准入收口时汇总登记（台账列语义、状态 / 领域 / 优先级闭集与生命周期见该文件自身，本文件不复述）。实施发现行 [禁止] 自行定档——优先级由 master 侧准入收口时按 `norms/AGENTS-priority.md` §七统一评定（评分独立列记台账）。
 
@@ -194,6 +196,6 @@
 `layers` 映射到契约步骤：unit → `unit`；systest → `systest`；e2e → `e2e`。选中子集必须对 `../../_shared/references/verification-pipeline.md` 的偏序封闭；某层不适用记 `not_applicable`（含理由），不删节点、不以缺省表达。
 
 `smoke` 只放宽「证据强度」，[禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）；[禁止] 以档位为由**跳过**核对步——「不跑」只由三态的「不适用（无关联 change）」承载。
-**最后更新**：2026-11-11
-**版本**：2.7
+**最后更新**：2026-11-13
+**版本**：2.8
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口）、./norms/AGENTS-test.md（§三 测试计划/证据、§4.2 质量门禁）、./norms/AGENTS-docs.md（§1.8 四层分层）
