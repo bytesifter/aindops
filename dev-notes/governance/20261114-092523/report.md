@@ -10,7 +10,8 @@
 ## 要点（先看这里）
 
 - 本轮合并：1 个分支（feature/machine-pinning-guard，承载 add-machine-pinning-guard + align-machine-active-format）；未合并：0 个（本轮范围）
-- 归档：2 个 change；收口提交 / 发布：见「master 收口提交与发布」表
+- 归档：2 个 change；收口提交 / 发布：已提交并推送（acfef2ef + T2 证据提交）
+- master 集成验证：unit / systest 全绿（指纹 3c1fbfe2）；e2e 记账跳过（F-46 已登记）
 - 需要你处理 / 异常：目标机工作树回收被未跟踪 runs/ 挡（交 and-feature-discard 乙档）；本地 DSH worktree 与本地分支随会话生命周期（交 discard 对账）；两个 CLI 生成物未纳入收口提交（owner=andops-cli）
 
 ## 合并门禁与合并
@@ -43,8 +44,8 @@
 
 | 目录 | commit message | 推送 | 备注 |
 |------|----------------|------|------|
-| M | `integrate: machine-pinning-guard 收口（machine_pinning advisory + 机器指针格式，归档 2 change）` | 成功 / 失败(原因) | T1 结构提交：合并 fc618ab5 + 归档产物随此入库 |
-| M | `docs(admit): 集成收口报告骨架 20261114-092523` | 成功 / 失败(原因) | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
+| M | `integrate: machine-pinning-guard 收口（machine_pinning advisory + 机器指针格式，归档 2 change）` | 成功 | T1 结构提交：合并 fc618ab5 + 归档产物随此入库（**acfef2ef**——归档产物与报告骨架并作一段，见更正节） |
+| M | `docs(admit): 集成收口报告骨架 20261114-092523` | 未执行（并入上一提交） | 见 T2 更正节；T2 证据提交：evidence/ 回传 + 本节填空 |
 
 - 收口判定：提交仅限本次运行产物（归档产物 + 报告骨架）；HEAD 领先 origin/master → 发布；两者解耦。
 - 未纳入本次提交：`.dsh/.andops-manifest.json` 与 `norms/business/.andops-norms.json`（CLI 生成物，owner=andops-cli，非本次运行产物，记「异常」备查）。
@@ -53,12 +54,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <T2 填空> |
-| unit | 未执行(待 T2) | <T2 填空> |
-| integration（系统内） | 未执行(待 T2) | <T2 填空> |
-| e2e | 未执行(待 T2) | <T2 填空> |
+| 部署（`--branch`=master） | 已执行 | `build` 幂等成功（零镜像清单）+ `up` 建 ns `andops-master`；T2 使用隔离 detached worktree `master-t2-20261114-092523`（F-38 回避） |
+| unit | 已执行 | unit/andops 424/424 pass + unit/cli 115/117（2 skipped、0 failed）pass；指纹 `3c1fbfe2` |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass；指纹 `3c1fbfe2` |
+| e2e | 未执行(记账) | F-46 已登记未修（contract 步继承显式 EV_ROOT 致挂起，前轮实测挂起 >50 分钟）——本轮不重蹈，e2e 留待 F-46 修复后的迭代；最终树无 e2e 证据 |
 
-- 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑（integration-standards.md §九）；T1 骨架四行固定 `未执行(待 T2)`。
+- 集成验证在合并 / 归档 / 收口提交与发布之后执行（integration-standards.md §九）；e2e 中止属既有已知缺陷记账，不阻断收口。
+- 证据档案袋：`dev-notes/governance/20261114-092523/evidence/`（unit / systest / runs 原始件回传入库，T2 证据提交）；采集经显式 `EV_ROOT` / `EV_LATEST=.`（F-27 一轮一目录语义）。
 
 ## 未合并（原因）
 
