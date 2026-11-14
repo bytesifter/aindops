@@ -1,17 +1,17 @@
 # 验证报告 feature/machine-pinning-guard
 
-- 时间：2026-11-13 21:45:00
+- 时间：2026-11-13 21:45:00（重验轮更新 2026-11-14 09:20）
 - 分支：feature/machine-pinning-guard
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：references/verify-standards.md v2.8
-- 代码指纹：ce391d78（与全部证据同源）
+- 代码指纹：c3db35a9（合并 master 后重收证据，全部同源）
 
 ## 要点（先看这里）
 
-- 本轮验证：全链绿——门禁 allowed=true（reasons/notes 全空），unit 2 单位 + systest 全 pass，static pass，11 步闭环完成。
-- 证据：unit/andops 423/423 + unit/cli 112（2 skip）+ systest/andops 28/28，指纹 ce391d78 同源；e2e 计划表态显式豁免（无证据义务）。
-- 需要你处理 / 异常：无目标塌；3 条偏差记账（见下），1 条实施发现带去向。
+- 本轮验证：重验轮全绿——合并 master（`63519835`）后重收证据（指纹 `c3db35a9`），门禁 allowed=true（reasons/notes 全空），assess allow findings=0。
+- 证据：unit/andops 424/424 + unit/cli 117（115 passed + 2 skip）+ systest/andops 29/29 + static pass，全部指纹 `c3db35a9`；e2e 计划表态显式豁免（无证据义务）。
+- 需要你处理 / 异常：无目标塌；重验轮 4 条事实记账（F-38 复发 / 资源争用复发 / 认领行残留清理 / 指纹更替），首轮 3 条偏差记账仍有效。
 
 ## 门禁判定
 
@@ -58,6 +58,18 @@
 | 步骤 7 unit（首轮） | 首轮提交 runner_rc=1：`test_check_verification_pipeline` 2 例 fail——本轮给 assessment-standards 新增 `./norms/` 引用使其首次进入契约检查器引用图，缺「引用基准」声明 | 修复（补声明行）后重提交重跑：426 passed 全绿，新指纹 ce391d78 证据取代首轮（失败现场已由 collect 收证归档 runs/） |
 | 步骤 9 systest | systest 提交先于 build/up（偏序 unit<build<up<systest 的提交顺序偏差） | 共享 runner 载体不依赖构建产物（零工作负载），入口自行幂等确保 ns；build/up 后补齐执行，结果 pass——记偏差非阻断 |
 | 步骤 6-8 | 执行机 `exec-env.local.env` 未声明 `POSIX_SHELL`（首次驱动入口时 `bash` 解析到 WSL 报错） | 以 git 附带 bash（`Git\bin\bash.exe`）承载 POSIX 面——属 git 工具面非本机装链；[建议] 本机声明 exec-env（见实施发现） |
+
+## 重验轮（2026-11-14，合并 master 后）
+
+| 项 | 事实 |
+|----|------|
+| 背因 | 准入收口 20261113-233740 判本分支「未合并」：F-27（21:34 进 master）扩指纹排除面致旧证据（ce391d78）全失效；本轮合并 master（`63519835`，含 55+ 提交）后旧证据与新算法下现算值双重不匹配 |
+| 新指纹 | `c3db35a9`（合并后树，新算法）；`master_ahead=0` |
+| F-38 复发 | 目标机 worktree `merge --ff-only` 首次静默未生效（HEAD 停在 b47b055，ff 输出被 tail 截断未显 error）——未跟踪 `latest/` 挡 checkout 路径；清除后 ff 生效（HEAD=4491877 复核确认） |
+| 资源争用复发 | unit/andops 与 unit/cli + systest 并行时 runner rc 缺失（rc.txt 未产出，cases=null，形态同 myagent 记录的单节点并发争用）；单独重跑即 pass 424/424 |
+| 认领行残留 | 首轮 scp 快照带入 3 个 `.handle` 已清（本分支 commit）；旧句柄 Job 经删认领行 → 入口孤儿清扫清场 |
+| 重收证 | unit/andops 424/424 + unit/cli 117（115+2skip）+ systest 29/29 + static shell-syntax rc=0，全部指纹 `c3db35a9`；judge **allowed=true**（reasons/notes 全空）、assess **allow findings=0** |
+| 环境快照 | 101（解析自 `.dsh/machines/active`，2026-11-14 09:18 复核） |
 
 ## 内容面审计（and-norm-audit）
 
