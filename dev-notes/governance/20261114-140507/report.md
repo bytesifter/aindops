@@ -56,8 +56,10 @@
 | M | `integrate: retire-fallback-evidence-face + add-dsh-state-reader 收口（归档 2 change）` | 成功 | T1 结构提交（110e280c）：归档 2 change；合并提交 332d06a0 / a0221c61 已在链上 |
 | M | `docs(admit): 集成收口报告骨架 20261114-140507` | 成功 | T1 骨架提交：本报告随此提交入库，T2 只填空与追加 |
 | M | `docs(admit): T2 集成验证证据与报告填实 20261114-140507（unit/static/systest 全绿 ccef5eef；e2e 记账 F-46）` | 成功 | T2 证据提交：evidence/ 回传入库 + §九 填空 + 要点追加行 |
+| M | `docs(ledger): 关闭 F-22 / F-04 / F-32 并补 F-38 复发证据（20261114-140507）` | 成功 | T2 台账提交：三项随本批 change 交付关闭；F-38 补记本轮复发 |
 
-- 收口判定：提交仅限本次运行产物（归档产物 + 报告骨架）；HEAD 领先 `origin/master` → 发布；两者解耦，in-progress change 不门控。
+- 收口判定：提交仅限本次运行产物（归档产物 + 报告骨架 + T2 证据 + 台账更新）；HEAD 领先 `origin/master` → 发布；两者解耦，in-progress change 不门控。
+- 台账：本批交付关闭 F-22（dsh 读面交付）/ F-04（回落收容退役）/ F-32（runs 闭集），移入索引并写依据与日期；F-38 补记本轮复发证据；F-46（e2e）/ F-43（T2 共享树）/ F-26（CRLF）维持既有状态。
 - 未纳入本次提交：`norms/business/.andops-norms.json`（CLI 生成物，owner=andops-cli，非本次运行产物）。
 
 ## master 集成验证结果
