@@ -23,12 +23,12 @@
 
 ## 4. 规范与表述面修订（文档）
 
-- [ ] 4.1 修订 `norms/AGENTS-test.md`：:90/:114/:123 三类落点改两类、:125 门禁寻址并集改迭代内单路径、:192 删回落收容产物形态；新增「非迭代执行单元证据面 = `EV_ROOT` 显式临时面（不入库、不常驻、轮次即弃），[禁止] 向 `dev-notes/` 持久落证据」条款与 runs 留档闭集（:120 runs 行括注）。验证：`python skills/_shared/tests/check_norms.py .` errors 0；条款与 3.1/3.3 实现口径逐条一致
-- [ ] 4.2 修订 `norms/AGENTS-docs.md` §1.8：:120 层图、:139 顶层分类学、:146 非迭代产物删回落子句、:152 补「2026-11-13 回落收容退役」史实句（含 rebind 批次归位去向）。验证：check_norms.py errors 0；grep §1.8 无回落收容规则表述残留（:152 史实句除外）
-- [ ] 4.3 修订 `norms/agents-defaults.yaml` layout.dev_notes：删 `:162` 回落收容行。验证：check_norms.py 布局一致性检查通过
-- [ ] 4.4 修订声明面：`openspec/config.yaml` context 删「与根 test-reports/（回落收容…）」子句；`dev-notes/README.md` 删 `:15` 回落收容分类学行与 `:63` 回落落点行。验证：与 §1.8 修订后口径逐条一致
-- [ ] 4.5 同步 docs 与 skill 随包：`docs/architecture/contracts/evidence.md:24`、`skills/and-feature-qualify/SKILL.md:66`、`skills/and-feature-qualify/references/verify-standards.md:124`、`skills/and-feature-admit/references/integration-standards.md:38`、`skills/_shared/references/gate-rubric.md:13`、`skills/_shared/references/evidence-contract.md:48`、`skills/_shared/references/report-contract.md:82`、`skills/and-env-ready/references/readiness-standards.md:134`。验证：`python skills/_shared/tests/check_skill_contracts.py .` 0 命中；grep 全库「回落收容」仅剩归档 change 与史实引用
-- [ ] 4.6 同步模板五处：`skills/_shared/templates/qualify-report.md:3`、`test-report.md:10-12`、`integration-report.md:35`、`reports/test.md:36`、`reports/qualify.md:44` 改迭代内口径。验证：grep 模板目录无根 `dev-notes/test-reports/` 路径
+- [x] 4.1 修订 `norms/AGENTS-test.md`：:90/:114/:123 三类落点改两类、:125 门禁寻址并集改迭代内单路径、:192 删回落收容产物形态；新增「非迭代执行单元证据面 = `EV_ROOT` 显式临时面（不入库、不常驻、轮次即弃），[禁止] 向 `dev-notes/` 持久落证据」条款与 runs 留档闭集（:120 runs 行括注）。验证：`python skills/_shared/tests/check_norms.py .` errors 0；条款与 3.1/3.3 实现口径逐条一致
+- [x] 4.2 修订 `norms/AGENTS-docs.md` §1.8：:120 层图、:139 顶层分类学、:146 非迭代产物删回落子句、:152 补「2026-11-13 回落收容退役」史实句（含 rebind 批次归位去向）。验证：check_norms.py errors 0；grep §1.8 无回落收容规则表述残留（:152 史实句除外）
+- [x] 4.3 修订 `norms/agents-defaults.yaml` layout.dev_notes：删 `:162` 回落收容行。验证：check_norms.py 布局一致性检查通过
+- [x] 4.4 修订声明面：`openspec/config.yaml` context 删「与根 test-reports/（回落收容…）」子句；`dev-notes/README.md` 删 `:15` 回落收容分类学行与 `:63` 回落落点行。验证：与 §1.8 修订后口径逐条一致
+- [x] 4.5 同步 docs 与 skill 随包：`docs/architecture/contracts/evidence.md:24`、`skills/and-feature-qualify/SKILL.md:66`、`skills/and-feature-qualify/references/verify-standards.md:124`、`skills/and-feature-admit/references/integration-standards.md:38`、`skills/_shared/references/gate-rubric.md:13`、`skills/_shared/references/evidence-contract.md:48`、`skills/_shared/references/report-contract.md:82`、`skills/and-env-ready/references/readiness-standards.md:134`。验证：`python skills/_shared/tests/check_skill_contracts.py .` 0 命中；grep 全库「回落收容」仅剩归档 change 与史实引用
+- [x] 4.6 同步模板五处：`skills/_shared/templates/qualify-report.md:3`、`test-report.md:10-12`、`integration-report.md:35`、`reports/test.md:36`、`reports/qualify.md:44` 改迭代内口径。验证：grep 模板目录无根 `dev-notes/test-reports/` 路径
 
 ## 5. 存量迁移（规范与实现落地后执行）
 

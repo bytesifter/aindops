@@ -41,7 +41,7 @@
 
 ## path
 
-迭代内 `dev-notes/feature/<迭代>/test-reports/`；无迭代目录回落根 `dev-notes/test-reports/<feat_dir>/`。
+迭代内 `dev-notes/feature/<迭代>/test-reports/`。
 
 ## lifecycle
 

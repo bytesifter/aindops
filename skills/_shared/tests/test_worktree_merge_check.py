@@ -13,9 +13,9 @@
   - 证据 status=fail -> 阻断
   - 证据 status=not_executed -> 阻断（承诺未兑现）
   - 证据寻址：按 code_fingerprint 在迭代内 dev-notes/feature/<迭代>/test-reports/latest/**
-    与根 dev-notes/test-reports/*/latest/** 内定位，
-    目录名只是标签；只扫 latest/ 不扫 runs/；同指纹多命中按路径排序取第一；
-    各层各单位可分散在不同 feature 目录；无命中 -> missing 且理由含指纹前缀与扫描数
+    内定位（回落收容面已退役，不进门禁寻址），
+    目录名只是标签；只扫 latest/ 不扫 runs/；
+    迭代外（其他迭代 / 根面）证据不寻址；无命中 -> missing 且理由含指纹前缀与扫描数
   - 证据指纹与待合并代码不一致 -> 不采信，该层 missing（不再报 stale）
   - invalid_skips>0 -> 判 fail
   - 同层多单位：任一非 pass -> 阻断

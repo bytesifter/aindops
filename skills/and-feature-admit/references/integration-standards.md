@@ -35,7 +35,7 @@
 
 ### G3 测试完整性判据（计划承诺 → 证据兑现）
 
-[必须] 按「测试计划承诺 → 测试证据兑现」逐层判定（unit / systest / e2e），数据源为 `dev-notes/feature/<迭代>/test-plan.md`（事前声明）与**双路径并集**「迭代内 `dev-notes/feature/<迭代>/test-reports/latest/**` ∪ 根 `dev-notes/test-reports/*/latest/**`」（事后证据；按 `code_fingerprint` 逐「层 × 被测单位」寻址，目录名只是组织标签，见 `./norms/AGENTS-test.md` §3.2）：
+[必须] 按「测试计划承诺 → 测试证据兑现」逐层判定（unit / systest / e2e），数据源为 `dev-notes/feature/<迭代>/test-plan.md`（事前声明）与**迭代内证据面**「`dev-notes/feature/<迭代>/test-reports/latest/**`」（事后证据；按 `code_fingerprint` 逐「层 × 被测单位」寻址，目录名只是组织标签，见 `./norms/AGENTS-test.md` §3.2）：
 
 | 层状态 | `stance: needed`（激活，逐义务单位对账） | `stance: not_needed`（显式豁免，`reason` 非空） |
 |--------|------------------------------------------|-----------------------------------------------|
