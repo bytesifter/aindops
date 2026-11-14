@@ -1,4 +1,4 @@
-# 集成收口报告 20261115-001218
+﻿# 集成收口报告 20261115-001218
 
 - 时间：2026-11-15 00:12:18
 - 应用：andops
@@ -21,7 +21,7 @@
 |------|------|--------|---------|----------------------|---------|---------|------|
 | feature/define-skill-classification | 2026.11.14-define-skill-classification | define-skill-classification + add-skill-classification-iteration | unit=needed / systest=not_needed / e2e=not_needed | 迭代=ok / R=ok / D=ok / T=ok / 互引=ok | 过（allowed=true，reasons=[]；per_layer unit=pass、systest/e2e=skipped；per_check shell-syntax=pass；task_completeness 25/25 + 14/14） | 已合并（--no-ff，03d0b8dd，形态 ok） | 成功（随 T1 推送） |
 
-- 门禁判据：迭代解析（分支 → 迭代目录，页脚身份锚）+ 计划表态（迭代 `test-plan.md` 的 ` ```test-stances ` 段）+ 三件套齐备与互引（`docs_triad`）+ 迭代 ↔ change 双向一致（`iteration_binding`：携带 two change 均被清单声明，无孤儿 / 未声明）+ G3 测试完整性，由 `worktree_merge_check.py` 确定性输出 + AI 层语义判定；`reverify=null`（无阻断项）。
+- 门禁判据：迭代解析（分支 → 迭代目录，页脚身份锚）+ 计划表态（迭代 `test-plan.md` 的 ` ```test-stances ` 段）+ 三件套齐备与互引（`docs_triad`）+ 迭代 ↔ change 双向一致（`iteration_binding`：携带的两个 change 均被清单声明，无孤儿 / 未声明）+ G3 测试完整性，由 `worktree_merge_check.py` 确定性输出 + AI 层语义判定；`reverify=null`（无阻断项）。
 - 证据寻址：`evidence_source` = `unit/andops` / `unit/cli` 均指向 `2026.11.14-define-skill-classification`；`summary.json` 指纹 `0cc20828`（andops 438/438 pass、cli 115/117 pass 2 skipped、shell-syntax rc=0），与待合并树一致；无证据过期。
 - `machine_pinning` 转录（advisory，[禁止] 据此阻断；判据 AGENTS-deploy.md §九 三态口径）：`items=0`（`dated` 0 条，`exempted_changes=[]`）。
 - 纯文档豁免：未声明（`pure_doc.declared=null` / `review=not_declared`），按非纯文档全查。
