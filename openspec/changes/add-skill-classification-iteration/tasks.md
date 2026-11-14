@@ -29,8 +29,8 @@
 
 ## 6. 提交与交接
 
-- [ ] 6.1 `git add` 四文件 + meta change；`git commit` 主题化；验证：提交含 `dev-notes/feature/2026.11.14-define-skill-classification/**` 与 `openspec/changes/add-skill-classification-iteration/**`
-- [ ] 6.2 交接：W7 下次 `and-feature-qualify` 前先确认两位 change 均 complete；验证：`worktree_branch_changes` 显示两者 complete
+- [x] 6.1 `git add` 四文件 + meta change；`git commit` 主题化；验证：提交含 `dev-notes/feature/2026.11.14-define-skill-classification/**` 与 `openspec/changes/add-skill-classification-iteration/**`
+- [x] 6.2 交接：W7 下次 `and-feature-qualify` 前先确认两位 change 均 complete；验证：`worktree_branch_changes` 显示两者 complete
 
 ## Workflow follow-up
 
