@@ -7,9 +7,9 @@
 **受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**机器读面** = `summary.json`（门禁判定唯一输入）；**人读面** = `report.md`（渲染面）；交接面 = 无。
 
 ```
-dev-notes/test-reports/<feature>/latest/<层>/<被测单位>/summary.json   机器读（判定唯一输入）
-dev-notes/test-reports/<feature>/latest/<层>/<被测单位>/report.md      人读（由 summary.json 渲染）
-dev-notes/test-reports/<feature>/latest/e2e/summary.json + report.md   端到端整项目一份
+dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/summary.json   机器读（判定唯一输入）
+dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/report.md      人读（由 summary.json 渲染）
+dev-notes/feature/<迭代>/test-reports/latest/e2e/summary.json + report.md   端到端整项目一份
 ```
 
 **与门禁的接口**：`and-feature-admit` 的合并门禁（`worktree_merge_check.py`）只读 `summary.json` 的 `status` 与 `code_fingerprint`，[禁止] 解析 `report.md` 正文推断结论。

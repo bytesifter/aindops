@@ -21,7 +21,7 @@ evidence = summary.json（机器读） + report.md（人读）
 
 ## 4. 路径
 
-迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋；回落根 `dev-notes/test-reports/<feat_dir>/latest/`。
+迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋；非迭代执行单元走显式 `EV_ROOT` 临时面（不入库）。
 
 ## 5. 边界
 

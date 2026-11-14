@@ -272,11 +272,11 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     # 迭代收进 feature/；批次粒度 = 受理日，adjust-iteration-batch-granularity）。
     # 批次只能从既有目录名读取，[禁止] 入口用 date +%Y.%m.%d 自行发明批次（会与受理日漂移）；
     # 身份权威 = 迭代 README.md 页脚 **分支** 全 ref（目录名只是投影，feat_dir 有损）。
-    # 解析失败：缺失 / 歧义 -> 回落根路径并报缺；同名目录页脚不符（含页脚缺失）-> 非零退出，
+    # 解析失败：缺失 / 歧义 -> 空命中交 evidence_root 拒跑（回落收容已退役）；同名目录页脚不符（含页脚缺失）-> 非零退出，
     # [禁止] 静默复用（否则证据写进别人的迭代目录）。
     local b="${1:-}" feat d name footer match="" cand="" amb="" amb_name=""
     if [ -z "${b}" ]; then
-        printf '迭代目录未命中：分支为空（证据回落根路径）\n' >&2
+        printf '迭代目录未命中：分支为空（回落收容已退役，将由 evidence_root 拒跑）\n' >&2
         return 0
     fi
     feat="$(feat_dir "${b}")"
@@ -306,7 +306,7 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
         return 0
     fi
     if [ -n "${amb}" ]; then
-        printf '迭代目录歧义（多个目录页脚均声明分支 %s）：%s / %s——证据回落根路径\n' \
+        printf '迭代目录歧义（多个目录页脚均声明分支 %s）：%s / %s——空命中交 evidence_root 拒跑\n' \
             "${b}" "${match}" "${amb}" >&2
         return 0
     fi
@@ -315,11 +315,11 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
             "${b}" "$(printf '%b' "${cand}")" >&2
         return 1
     fi
-    printf '缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-%s/（证据回落根路径；入口不发明批次）\n' "${feat}" >&2
+    printf '缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-%s/（入口不发明批次；由 evidence_root 拒跑）\n' "${feat}" >&2
     return 0
 }
 
-evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内/回落收容=latest，master=档案袋平铺`.`）；页脚不符 -> 返回 1
+evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内=latest，master=档案袋平铺`.`）；缺迭代目录 -> 拒跑返回 1
     local b="$1" it
     # 环境显式 EV_ROOT / EV_LATEST 优先（F-27）：admit T2 逐层调用经同一显式证据面钉住本轮
     # 档案袋目录（一次 admit 一个目录），契约沙箱同理；缺省段按分支形态推导补齐；
@@ -338,7 +338,11 @@ evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭�
         # 按调用时刻现造 = 独立取证轮；admit T2 须经显式 EV_ROOT 钉住本轮目录（integration-standards）。
         d_root="${REPO_ROOT}/dev-notes/governance/$(date +%Y%m%d-%H%M%S)/evidence"; d_latest="."
     else
-        d_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${b}")"; d_latest="latest"
+        # 回落收容已退役（retire-fallback-evidence-face）：缺迭代目录 = 拒跑（fail-closed，
+        # AGENTS-test.md §3.2 修订）。两种合法路径：建迭代目录（三件套随迭代建立）/
+        # 显式 EV_ROOT 沙箱模式（非迭代执行单元；双段显式时上方已短路采用，不会走到这里）。
+        printf '缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-%s/（回落收容已退役——建迭代目录 / 显式 EV_ROOT 沙箱两种合法路径）\n' "$(feat_dir "${b}")" >&2
+        return 1
     fi
     printf '%s\n%s\n' "${EV_ROOT:-${d_root}}" "${EV_LATEST:-${d_latest}}"
 }
@@ -429,7 +433,7 @@ if src: shutil.copy(src, pathlib.Path(rundir) / src.name)
 shutil.copy(path, pathlib.Path(rundir) / "summary.json")
 if extra_dir:
     ed = pathlib.Path(extra_dir)
-    for name in ("suites.log", "suites.rc", "rc.txt"):
+    for name in ("suites.rc", "rc.txt"):   # runs 留档闭集（F-32）：仅机器可消费原始件；suites.log 零机器消费，退出证据面
         if (ed / name).exists():
             shutil.copy(ed / name, pathlib.Path(rundir) / name)
 PYEOF
@@ -452,7 +456,7 @@ payload = {"name": name, "unit": unit, "cmd": cmd, "rc": int(rc),
            "code_fingerprint": fp, "ts": ts}
 pathlib.Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 PYEOF
-    for f in "${outdir}/checks/${name}.json" "${outdir}/checks/${name}.log" "${outdir}/checks/${name}.rc"; do
+    for f in "${outdir}/checks/${name}.json" "${outdir}/checks/${name}.rc"; do   # F-32：.log 零机器消费，不入 runs 留档
         [ -f "${f}" ] && cp "${f}" "${rundir}/"
     done
     return 0
@@ -1064,7 +1068,7 @@ verb_test() {
     [ -n "${BRANCH}" ] || die "test：缺 --branch"
     [ "${async}" = "1" ] && [ "${layer}" = "e2e" ] && die "test：e2e 演练 [禁止] --async（整项目一份语义保持同步，见 proposal 非目标）"
     # 迭代目录解析（AGENTS-docs.md §1.8）：命中 -> 证据落迭代内 test-reports/；
-    # 未命中（缺迭代目录）-> 回落根 test-reports/<feat_dir>/ 并报缺（证据不丢）；
+    # 未命中（缺迭代目录）-> 拒跑（回落收容已退役——建迭代目录 / 显式 EV_ROOT 沙箱两种合法路径）；
     # 同名目录页脚与当前分支不符 -> die（fail-closed，不静默复用）。
     local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"   # 显式继承：裸 local 会清空环境值（bash local-shadow，F-27 T2 实证）——环境值穿透至 evidence_root
     EV_ROOT="$(evidence_root "${BRANCH}")" || { die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"; }

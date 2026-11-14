@@ -123,7 +123,7 @@
 
 ## 六、分层测试与证据体例
 
-[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/[<被测单位>/]`（未命中迭代目录时入口回落根 `dev-notes/test-reports/<feat_dir>/` 并报缺，§3.2）：
+[必须] 按 `./norms/AGENTS-test.md` §一 与 §4.3 执行测试，证据落迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/[<被测单位>/]`（未命中迭代目录时入口拒跑并报缺：建迭代目录 / 显式 `EV_ROOT` 沙箱，§3.2）：
 
 | 层 | 入口动词 | 证据落点 | 运行位置与时机 |
 |----|---------|---------|---------------|

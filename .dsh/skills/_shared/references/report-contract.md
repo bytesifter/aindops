@@ -79,7 +79,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 | 报告 | 落点 |
 |---|---|
-| qualify | 迭代内 `dev-notes/feature/<迭代>/test-reports/`；无迭代目录时回落根 `dev-notes/test-reports/<feat_dir>/` |
+| qualify | 迭代内 `dev-notes/feature/<迭代>/test-reports/` |
 | integration | `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md` |
 | test | 迭代内 `test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋 `evidence/` |
 | governance / discard | `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md` |

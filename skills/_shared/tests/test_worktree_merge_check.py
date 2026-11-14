@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """worktree_merge_check.py 单元测试（pytest）。
 
 覆盖 G3 测试完整性判据（计划表态 -> 证据兑现，义务来源 = 声明面 test_units）：
@@ -13,9 +13,9 @@
   - 证据 status=fail -> 阻断
   - 证据 status=not_executed -> 阻断（承诺未兑现）
   - 证据寻址：按 code_fingerprint 在迭代内 dev-notes/feature/<迭代>/test-reports/latest/**
-    与根 dev-notes/test-reports/*/latest/** 内定位，
-    目录名只是标签；只扫 latest/ 不扫 runs/；同指纹多命中按路径排序取第一；
-    各层各单位可分散在不同 feature 目录；无命中 -> missing 且理由含指纹前缀与扫描数
+    内定位（回落收容面已退役，不进门禁寻址），
+    目录名只是标签；只扫 latest/ 不扫 runs/；
+    迭代外（其他迭代 / 根面）证据不寻址；无命中 -> missing 且理由含指纹前缀与扫描数
   - 证据指纹与待合并代码不一致 -> 不采信，该层 missing（不再报 stale）
   - invalid_skips>0 -> 判 fail
   - 同层多单位：任一非 pass -> 阻断
@@ -112,7 +112,8 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
     """写一份层证据。
 
     `feature=None` -> 迭代内路径 `dev-notes/feature/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
-    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（回落收容批次）。
+    给定 `feature` -> 根布局 `dev-notes/test-reports/<feature>/latest/...`（回落收容面，
+    已退役——仅用于证明其不再被寻址）。
     `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
     carrier 模拟存量：缺省不写字段。
     """
@@ -1019,49 +1020,54 @@ _ALL_SKIPPED = (
 
 def test_resolve_evidence_returns_path_and_diag(tmp_path):
     """resolve_evidence 直测：命中返回路径并记录扫描数；指纹不符返回 None。"""
-    _evidence(tmp_path, "unit", app="svc-a", feature="d1")
-    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "unit", "svc-a", FP)
+    _evidence(tmp_path, "unit", app="svc-a")  # 迭代内
+    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "unit", "svc-a", FP,
+                                                       iteration=ITER)
     assert path is not None and path.name == "summary.json"
     assert "test-reports" in str(path)
     assert diag["scanned"] == 1 and diag["candidates"] == 1
 
-    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "unit", "svc-a", "fp-nope")
+    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "unit", "svc-a", "fp-nope",
+                                                       iteration=ITER)
     assert path is None
     assert diag["candidates"] == 1 and diag["mismatched"] == 1
 
 
 def test_resolve_evidence_e2e_single_file_form(tmp_path):
-    """e2e 恒项目一份：路径形态为 <feature>/latest/e2e/summary.json。"""
-    _evidence(tmp_path, "e2e", feature="de")
-    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "e2e", None, FP)
+    """e2e 恒项目一份：路径形态为 latest/e2e/summary.json。"""
+    _evidence(tmp_path, "e2e")  # 迭代内
+    path, diag = worktree_merge_check.resolve_evidence(tmp_path, "e2e", None, FP,
+                                                       iteration=ITER)
     assert path is not None
-    assert path.parts[-2] == "e2e" and path.parts[-3] == "latest" and path.parts[-4] == "de"
+    assert path.parts[-2] == "e2e" and path.parts[-3] == "latest"
     assert diag["scanned"] == 1
 
 
-def test_evidence_resolved_across_feature_dir(tmp_path):
-    """证据目录名 ≠ change 名，但指纹相同 -> 仍被采信（目录名降为标签）。"""
+def test_evidence_outside_iteration_not_addressed(tmp_path):
+    """寻址面收窄为迭代内单路径（retire-fallback-evidence-face）：其他迭代目录内的
+    同指纹证据不被采信（目录名降为组织标签，跨迭代不进门禁寻址面）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
-    _evidence(tmp_path, "unit", app="svc-a", feature="other-feature")
+    _evidence_at(tmp_path, "dev-notes/feature/2026.11.08-other/test-reports/latest/unit/svc-a")
     r = _judge(tmp_path)
-    assert r["allowed"] is True
-    assert r["evidence_source"] == {"unit/svc-a": "other-feature"}
+    assert r["allowed"] is False
+    assert r["per_layer"]["unit"] == "missing"
+    assert r["evidence_source"] == {}
 
 
-def test_evidence_units_resolved_from_different_dirs(tmp_path):
-    """各层/各单位的证据可分散在不同 feature 目录，逐单位解析各自命中。"""
+def test_evidence_units_resolved_in_iteration(tmp_path):
+    """各层/各单位的证据在本迭代内逐单位解析各自命中（单路径寻址面）。"""
     _declare(tmp_path, ("svc-a", ["unit", "systest"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "needed"), ("e2e", "needed")))
-    _evidence(tmp_path, "unit", app="svc-a", feature="dir-a")
-    _evidence(tmp_path, "systest", app="svc-a", feature="dir-b")
-    _evidence(tmp_path, "e2e", feature="dir-c")
+    _evidence(tmp_path, "unit", app="svc-a")
+    _evidence(tmp_path, "systest", app="svc-a")
+    _evidence(tmp_path, "e2e")
     r = _judge(tmp_path)
     assert r["allowed"] is True
     assert r["evidence_source"] == {
-        "unit/svc-a": "dir-a",
-        "systest/svc-a": "dir-b",
-        "e2e": "dir-c",
+        "unit/svc-a": ITER,
+        "systest/svc-a": ITER,
+        "e2e": ITER,
     }
 
 
@@ -1069,34 +1075,22 @@ def test_evidence_runs_dir_ignored(tmp_path):
     """只扫 latest/，不扫 runs/（历史留档不得充当当前面）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
-    _evidence_at(tmp_path, "dev-notes/test-reports/feature-x/runs/2026-11-01T00-00-00/unit/svc-a")
+    _evidence_at(tmp_path, f"dev-notes/feature/{ITER}/test-reports/runs/2026-11-01T00-00-00/unit/svc-a")
     r = _judge(tmp_path)
     assert r["allowed"] is False
     assert r["per_layer"]["unit"] == "missing"
 
 
-def test_evidence_multiple_matches_sorted_first(tmp_path):
-    """同指纹多命中 -> 按完整路径字符串排序取第一（结果确定）。"""
-    _declare(tmp_path, ("svc-a", ["unit"]))
-    _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
-    _evidence(tmp_path, "unit", app="svc-a", feature="zeta")
-    _evidence(tmp_path, "unit", app="svc-a", feature="alpha")
-    r = _judge(tmp_path)
-    assert r["allowed"] is True
-    assert r["evidence_source"]["unit/svc-a"] == "alpha"
-
-
 def test_no_match_reason_locates_fingerprint_and_scan(tmp_path):
-    """无命中 -> missing，理由含指纹前 7 位与已扫描 feature 目录数（可定位）。"""
+    """无命中 -> missing，理由含指纹前 7 位与已扫描证据根数（可定位）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
-    _evidence(tmp_path, "unit", app="svc-a", fp="fp-other-1", feature="d1")
-    _evidence(tmp_path, "unit", app="svc-a", fp="fp-other-2", feature="d2")
+    _evidence(tmp_path, "unit", app="svc-a", fp="fp-other-1")
     r = _judge(tmp_path)
     assert r["per_layer"]["unit"] == "missing"
     reason = " ".join(r["reasons"])
     assert FP[:7] in reason
-    assert "已扫描 2 个" in reason
+    assert "已扫描 1 个" in reason
     assert r["evidence_source"] == {}
 
 
@@ -1160,8 +1154,8 @@ def _declare_checks(root, *specs):
     _write(root, "deploy/project.yaml", body)
 
 
-def _check_evidence(root, name, rc=0, fp=FP, unit="svc-a", feature="feature-x"):
-    """在 dev-notes/test-reports/<feature>/latest/checks/<name>.json 写一份检查证据。"""
+def _check_evidence(root, name, rc=0, fp=FP, unit="svc-a"):
+    """在迭代内 latest/checks/<name>.json 写一份检查证据（权威寻址面）。"""
     payload = {
         "name": name,
         "unit": unit,
@@ -1170,7 +1164,7 @@ def _check_evidence(root, name, rc=0, fp=FP, unit="svc-a", feature="feature-x"):
         "code_fingerprint": fp,
         "ts": "2026-11-04T00:00:00Z",
     }
-    p = _write(root, f"dev-notes/test-reports/{feature}/latest/checks/{name}.json",
+    p = _write(root, f"dev-notes/feature/{ITER}/test-reports/latest/checks/{name}.json",
                json.dumps(payload, ensure_ascii=False))
     return p
 
@@ -1404,7 +1398,7 @@ def test_judge_with_change_dir_only_adds_report(tmp_path):
     assert r["allowed"] is True  # 任务未完成只报数，不阻断
 
 
-# ---- 任务 3.5：证据双路径并集 + 标签双向 + 路径段排除 ----
+# ---- 证据寻址面：迭代内单路径 + 标签 + 路径段排除（回落收容已退役）----
 
 def test_evidence_hit_in_iteration_dir(tmp_path):
     _declare(tmp_path, ("svc-a", ["unit"]))
@@ -1415,24 +1409,25 @@ def test_evidence_hit_in_iteration_dir(tmp_path):
     assert r["evidence_source"] == {"unit/svc-a": ITER}
 
 
-def test_evidence_hit_in_root_fallback_dir(tmp_path):
-    """回落收容批次证据落根 test-reports，仍在并集内被采信（模型 B 按指纹寻址）。"""
+def test_evidence_in_root_fallback_dir_not_addressed(tmp_path):
+    """回落收容退役（retire-fallback-evidence-face）：根 test-reports 证据不再进门禁寻址面——
+    寻址面收窄为迭代内单路径；无主证据不再进门禁扫描面（F-04 退役语义）。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed"), *_ALL_SKIPPED))
     _evidence(tmp_path, "unit", app="svc-a", feature="contract-sandbox")  # 根布局（收容批次）
     r = _judge(tmp_path)
-    assert r["allowed"] is True
-    assert r["evidence_source"] == {"unit/svc-a": "contract-sandbox"}
+    assert r["allowed"] is False
+    assert "contract-sandbox" not in (r.get("evidence_source") or {})
 
 
 def test_feature_label_both_directions():
-    """`test-reports` 后段是 latest -> 取前一段；否则取后一段。"""
+    """`test-reports` 后段是 latest -> 取前一段；根布局（回落收容）已退役 -> 返回 None。"""
     it = worktree_merge_check._feature_label(
         Path("dev-notes/feature/2026.11.08-feature-x/test-reports/latest/unit/svc-a/summary.json"))
     root = worktree_merge_check._feature_label(
         Path("dev-notes/test-reports/contract-sandbox/latest/unit/svc-a/summary.json"))
     assert it == "2026.11.08-feature-x"
-    assert root == "contract-sandbox"
+    assert root is None
 
 
 # ---------------- 纯文档迭代豁免（AGENTS-docs.md §1.8「纯文档迭代豁免」） ----------------

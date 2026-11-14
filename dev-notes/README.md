@@ -12,7 +12,6 @@
 | 分析 | `analysis/` | `<YYYYMMDD>-<主题>/report.md` | `and-worktree-audit` + 人工 |
 | 治理 | `governance/` | `<YYYYmmdd-HHMMSS>/report.md`（master 集成验证证据落同目录 `evidence/`） | `and-env-tidy` / `and-feature-admit` / `and-feature-discard`（三类混居，靠报告头部标识区分） |
 | 主机治理 | `host/` | `<hostname>/` | `and-localenv-govern` |
-| 回落收容 | `test-reports/` | `<收容批次>/`（契约沙箱 / 违规直跑 / 散装手动验证；批次只能人建） | 入口 `deploy/deploy.sh`（证据回落时） |
 
 **常驻页（非动作类）**：`issues.md`（单文件问题台账）与 `backlog.md`（单文件需求台账：开放表 + 已交付 / 已拒绝索引）均为单文件常驻页——schema / 生命周期见各自文件，位置与类型规则见 `../norms/AGENTS-docs.md` §1.8；它们不是「一次动作一个子目录」的动作实例。
 
@@ -54,14 +53,14 @@ dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/
 ```
 
 - 三件套（`requirements.md` / `design.md` / `test-plan.md`）的**结构唯一权威**是 `skills/_shared/templates/dev-notes/` 下的三份模板；本页不复述小节清单。
-- 齐备判据（存在 + 结构 ⊇ 模板骨架 + 每节去占位后非空 + 互引可检）与产出义务见 `norms/AGENTS-docs.md` §1.8；门禁证据寻址与双路径见 `norms/AGENTS-test.md` §3.2。
+- 齐备判据（存在 + 结构 ⊇ 模板骨架 + 每节去占位后非空 + 互引可检）与产出义务见 `norms/AGENTS-docs.md` §1.8；门禁证据寻址见 `norms/AGENTS-test.md` §3.2。
 
 ## 三、证据落点
 
 - 迭代内：`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/<层>/...`（入口按分支解析到迭代目录后落此）。
 - master 集成验证证据：`dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/<层>/...`（随 admit 档案袋平铺，权威见 `norms/AGENTS-test.md` §3.2）。
-- 回落收容（仅契约沙箱 / 违规直跑 / 散装手动验证等非迭代执行单元）：`dev-notes/test-reports/<收容批次>/latest/...`。
-- 入口未命中迭代目录（分支尚无迭代目录）时回落根布局并报「缺迭代目录」，证据不丢；判定只认 `summary.json` 的 `code_fingerprint`，目录名只是组织标签。
+- 非迭代执行单元（契约沙箱 / 违规直跑 / 散装手动验证）：证据落显式 `EV_ROOT` 指定的临时面，不入库、不常驻、轮次即弃；[禁止] 向 `dev-notes/` 持久落证据（回落收容已退役，见 `norms/AGENTS-test.md` §3.2）。
+- 入口未命中迭代目录（分支尚无迭代目录）时默认**拒跑**并报「缺迭代目录」（两条合法路径：建迭代目录 / 显式 `EV_ROOT` 沙箱）；判定只认 `summary.json` 的 `code_fingerprint`，目录名只是组织标签。
 - 治理与分析报告是**报告**不是测试证据：落各自动作子目录的 `report.md`（§一 实例粒度列），[禁止] 混入 `test-reports/`。
 
 ## 四、无主文档处置
