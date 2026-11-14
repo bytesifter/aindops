@@ -32,9 +32,9 @@
 
 ## 5. 存量迁移（规范与实现落地后执行）
 
-- [ ] 5.1 归位根批次历史原件：`git mv dev-notes/test-reports/rebind-andops-machine-101-temp/runs/`（14 件 / 5 个轮次目录）→ `dev-notes/feature/2026.11.08-rebind-andops-machine-101-temp/test-reports/runs/`。验证：搬移前后文件数与字节数守恒核对通过，14 件逐件 MD5 一致，无同名碰撞
-- [ ] 5.2 清除无独立信息件：删根批次 `latest/` 9 件（先逐件记哈希对照表）、`master/` 152 个未跟踪日志、`add-deploy-domain` / `add-owner-gate-for-environment-destructive-ops` / `add-worktree-audit-skill` / `fix-anchor-line-pairing` 4 批次 7 个未跟踪日志。验证：对照表留痕；`dev-notes/test-reports/` 目录消失；`git status` 无该路径残留
-- [ ] 5.3 迁移留痕：映射清单（逐件来源 / 去向 / 哈希）与守恒记录落执行迭代 `test-reports/`（沿用 `2026.11.08-converge-dev-notes-strata` 的 `iter-migrate-map.tsv` 先例）。验证：清单文件存在且覆盖迁移全量对象
+- [x] 5.1 归位根批次历史原件：`git mv dev-notes/test-reports/rebind-andops-machine-101-temp/runs/`（14 件 / 5 个轮次目录）→ `dev-notes/feature/2026.11.08-rebind-andops-machine-101-temp/test-reports/runs/`。验证：搬移前后文件数与字节数守恒核对通过，14 件逐件 MD5 一致，无同名碰撞
+- [x] 5.2 清除无独立信息件：删根批次 `latest/` 9 件（先逐件记哈希对照表）、`master/` 152 个未跟踪日志、`add-deploy-domain` / `add-owner-gate-for-environment-destructive-ops` / `add-worktree-audit-skill` / `fix-anchor-line-pairing` 4 批次 7 个未跟踪日志。验证：对照表留痕；`dev-notes/test-reports/` 目录消失；`git status` 无该路径残留
+- [x] 5.3 迁移留痕：映射清单（逐件来源 / 去向 / 哈希）与守恒记录落执行迭代 `test-reports/`（沿用 `2026.11.08-converge-dev-notes-strata` 的 `iter-migrate-map.tsv` 先例）。验证：清单文件存在且覆盖迁移全量对象
 
 ## 6. 全量守卫（集成检查）
 
