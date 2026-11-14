@@ -338,7 +338,11 @@ evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭�
         # 按调用时刻现造 = 独立取证轮；admit T2 须经显式 EV_ROOT 钉住本轮目录（integration-standards）。
         d_root="${REPO_ROOT}/dev-notes/governance/$(date +%Y%m%d-%H%M%S)/evidence"; d_latest="."
     else
-        d_root="${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${b}")"; d_latest="latest"
+        # 回落收容已退役（retire-fallback-evidence-face）：缺迭代目录 = 拒跑（fail-closed，
+        # AGENTS-test.md §3.2 修订）。两种合法路径：建迭代目录（三件套随迭代建立）/
+        # 显式 EV_ROOT 沙箱模式（非迭代执行单元；双段显式时上方已短路采用，不会走到这里）。
+        printf '缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-%s/（回落收容已退役——建迭代目录 / 显式 EV_ROOT 沙箱两种合法路径）\n' "$(feat_dir "${b}")" >&2
+        return 1
     fi
     printf '%s\n%s\n' "${EV_ROOT:-${d_root}}" "${EV_LATEST:-${d_latest}}"
 }
@@ -429,7 +433,7 @@ if src: shutil.copy(src, pathlib.Path(rundir) / src.name)
 shutil.copy(path, pathlib.Path(rundir) / "summary.json")
 if extra_dir:
     ed = pathlib.Path(extra_dir)
-    for name in ("suites.log", "suites.rc", "rc.txt"):
+    for name in ("suites.rc", "rc.txt"):   # runs 留档闭集（F-32）：仅机器可消费原始件；suites.log 零机器消费，退出证据面
         if (ed / name).exists():
             shutil.copy(ed / name, pathlib.Path(rundir) / name)
 PYEOF
@@ -452,7 +456,7 @@ payload = {"name": name, "unit": unit, "cmd": cmd, "rc": int(rc),
            "code_fingerprint": fp, "ts": ts}
 pathlib.Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 PYEOF
-    for f in "${outdir}/checks/${name}.json" "${outdir}/checks/${name}.log" "${outdir}/checks/${name}.rc"; do
+    for f in "${outdir}/checks/${name}.json" "${outdir}/checks/${name}.rc"; do   # F-32：.log 零机器消费，不入 runs 留档
         [ -f "${f}" ] && cp "${f}" "${rundir}/"
     done
     return 0

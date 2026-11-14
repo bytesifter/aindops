@@ -9,16 +9,17 @@
 
 ## 2. 契约测试与单测先行（红）
 
-- [ ] 2.1 契约测试沙箱基座迁移：`deploy/tests/entry-contract.test.sh` 新增 `EV_ROOT` 指向临时目录的沙箱基座，将非 (6)/(6d) 组的根面证据引用（`:406`、`:459`、`:461`、`:529`、`:688`、`:699`、`:705`、`:743`、`:750`、`:809`、`:853`、`:867`）改指沙箱面，(6i) 迭代内断言不动。验证：`bash deploy/tests/entry-contract.test.sh` 行为不变全绿（仅沙箱位置迁移），grep 测试文件确认非反转用例无 `dev-notes/test-reports/` 真实面残留
-- [ ] 2.2 编写「缺迭代目录拒跑」契约断言：(6)、(6d-a)、(6d-b) 用例反转为新语义——默认模式迭代解析失败 → 入口退出非 0、输出含「缺迭代目录」指引、根面不落盘（含 `EV_ROOT` 未设与已设两分支：已设时证据落沙箱面）。验证：三项用例先红（现行为回落落盘）
-- [ ] 2.3 编写 runs 留档闭集契约断言：runs 归档目录不含 `*.log`、含 `junit.xml` / `rc.txt` / `suites.rc` / `summary.json`。验证：新用例先红（现白名单复制 `suites.log` 与 `checks/*.log`）
-- [ ] 2.4 编写 checker 收窄单测：`skills/_shared/tests/test_worktree_merge_check.py` 增「根面证据不再被寻址」用例并保留「迭代内证据寻址」回归用例（含回落收容批次件、契约沙箱件两类原根面形态）。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py` 新用例先红；原根面采信用例（`:1364`、`:1378` 形态）删除或反转
+- [x] 2.1 契约测试沙箱基座迁移：`deploy/tests/entry-contract.test.sh` 新增 `EV_ROOT` 指向临时目录的沙箱基座，将非 (6)/(6d) 组的根面证据引用（`:406`、`:459`、`:461`、`:529`、`:688`、`:699`、`:705`、`:743`、`:750`、`:809`、`:853`、`:867`）改指沙箱面，(6i) 迭代内断言不动。验证：`bash deploy/tests/entry-contract.test.sh` 行为不变全绿（仅沙箱位置迁移），grep 测试文件确认非反转用例无 `dev-notes/test-reports/` 真实面残留
+  > **实施注记（2026-11-14）**：SANDBOX 基座 = 套件顶部 `export EV_ROOT="${WORK}/ev-root" EV_LATEST=latest`（F-27 后双段显式即完全采用，全部 test/collect 自动落沙箱）；15 处引用迁移（含 cleanup 的 contract-* 清理行，随 WORK 一并清）；(14-c)/(14-d) 补 `unset EV_LATEST`（顶部 export 的 EV_LATEST 会污染半显式断言）；(14-e)/(14-f) 片段内 unset 保 fallback 语义；(6n) 与集群段块首改**子进程级 env -u / 块首 unset** 恢复入口默认解析语义（主 shell unset 会拆掉其后离线用例的基座——已踩坑修正）。实测 `pass=177 fail=0 skip=7` 行为不变全绿。
+- [x] 2.2 编写「缺迭代目录拒跑」契约断言：(6)、(6d-a)、(6d-b) 用例反转为新语义——默认模式迭代解析失败 → 入口退出非 0、输出含「缺迭代目录」指引、根面不落盘（含 `EV_ROOT` 未设与已设两分支：已设时证据落沙箱面）。验证：三项用例先红（现行为回落落盘）——红已离线确认（(6) 经 `env -u EV_ROOT -u EV_LATEST` 子进程级反转，本地无 kubectl 的簇组段在目标机 qualify 复验转绿）
+- [x] 2.3 编写 runs 留档闭集契约断言：runs 归档目录不含 `*.log`、含 `junit.xml` / `rc.txt` / `suites.rc` / `summary.json`。验证：新用例先红（现白名单复制 `suites.log` 与 `checks/*.log`）——(11-g) 红已确认并随 3.2 转绿
+- [x] 2.4 编写 checker 收窄单测：`skills/_shared/tests/test_worktree_merge_check.py` 增「根面证据不再被寻址」用例并保留「迭代内证据寻址」回归用例（含回落收容批次件、契约沙箱件两类原根面形态）。验证：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py` 新用例先红；原根面采信用例（`:1364`、`:1378` 形态）删除或反转——两个新用例先红已确认；4 个原并集采信用例反转（跨迭代不寻址 / 迭代内逐单位 / runs 不扫 / 扫描数 1），1 个前提失效用例（多命中排序）删除
 
 ## 3. 实现同步（绿）
 
-- [ ] 3.1 实现 `deploy/deploy.sh` evidence_root 双模：默认模式迭代解析失败 → 退出非 0 + 报「缺迭代目录」（文案含「建迭代目录 / 显式 EV_ROOT 沙箱」两条合法路径指引）；`EV_ROOT` 显式时证据落指定面（`:322-332`、`:357`、`:359`、`:433`、`:1056-1057`）。验证：2.2 三用例转绿，`bash deploy/tests/entry-contract.test.sh` 全绿
-- [ ] 3.2 实现 runs 留档闭集：`:422` 白名单移除 `suites.log`（保留 `rc.txt` / `suites.rc`）、`:445` 归档循环移除 `checks/*.log`。验证：2.3 用例转绿
-- [ ] 3.3 实现 `skills/_shared/worktree_merge_check.py` 证据根收窄：删根面证据根（`:842`）、`_feature_label` 简化（`:928-930`）、候选说明与报错文案更新（`:7`、`:294`、`:834`、`:890`、`:953`、`:1060`）。验证：2.4 用例转绿，`python -m pytest skills/_shared/tests -q` 全绿
+- [x] 3.1 实现 `deploy/deploy.sh` evidence_root 双模：默认模式迭代解析失败 → 退出非 0 + 报「缺迭代目录」（文案含「建迭代目录 / 显式 EV_ROOT 沙箱」两条合法路径指引）；`EV_ROOT` 显式时证据落指定面（`:322-332`、`:357`、`:359`、`:433`、`:1056-1057`）。验证：2.2 三用例转绿，`bash deploy/tests/entry-contract.test.sh` 全绿——本地 pass=179 fail=0 skip=7（(6)/(6d-b) 簇组段目标机 qualify 复验）
+- [x] 3.2 实现 runs 留档闭集：`:422` 白名单移除 `suites.log`（保留 `rc.txt` / `suites.rc`）、`:445` 归档循环移除 `checks/*.log`。验证：2.3 用例转绿——(11-g) 离线转绿
+- [x] 3.3 实现 `skills/_shared/worktree_merge_check.py` 证据根收窄：删根面证据根（`:842`）、`_feature_label` 简化（`:928-930`）、候选说明与报错文案更新（`:7`、`:294`、`:834`、`:890`、`:953`、`:1060`）。验证：2.4 用例转绿，`python -m pytest skills/_shared/tests -q` 全绿——397 passed（含 2.4 两新用例转绿）
 
 ## 4. 规范与表述面修订（文档）
 

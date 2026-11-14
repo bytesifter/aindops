@@ -54,6 +54,10 @@ PY="$(command -v python3 || command -v python)"
 jqf() { "${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));print(d.get('$2',''))" "$1" 2>/dev/null; }
 
 WORK="$(mktemp -d)"
+# 证据沙箱基座（retire-fallback-evidence-face 2.1）：显式 EV_ROOT/EV_LATEST 双段 → 入口完全采用环境值
+# （F-27 引入），契约用例的证据面整体钉入一次性沙箱，不落真实分支证据面；cleanup 随 WORK 一并清。
+SANDBOX="${WORK}/ev-root"
+export EV_ROOT="${SANDBOX}" EV_LATEST=latest
 ITER_DIR=""      # (6i) 临时迭代目录（cleanup 兜底，防中断留垃圾）
 GUARD_DIR=""     # (6n) 页脚守卫负例目录（同上）
 D6D_DIR=""       # (6d) 日粒度解析用例目录（同上；kubectl 守卫内赋值）
@@ -62,7 +66,7 @@ cleanup() {
     bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1
     bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH:-}" >/dev/null 2>&1
     # 自身证据沙箱（branch=contract-<ts> 一次性唯一值）：契约证据不落真实分支证据面；case 守卫防误删 DEPLOY_TEST_BRANCH 覆盖场景
-    case "${BRANCH}" in contract-*) rm -rf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}" ;; esac
+    case "${BRANCH}" in contract-*) rm -rf "${SANDBOX}" ;; esac
     [ -n "${ITER_DIR}" ] && rm -rf "${ITER_DIR}"
     [ -n "${GUARD_DIR}" ] && rm -rf "${GUARD_DIR}"
     [ -n "${D6D_DIR}" ] && rm -rf "${D6D_DIR}"
@@ -403,7 +407,7 @@ t "(5-i) 零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && ech
 # logs 面，ANDOPS_HOME 沙箱化 JOB_OUT）。断言经 stderr 标记与 kubectl 调用留痕代理判定——桩即时
 # 应答、无真实时长可测，job_run 内部 rc 不可直接观测，代理面映射见该分支迭代 `test-plan.md`
 # 的场景矩阵。BRANCH=contract-<ts> 一次性分支：证据落根
-# dev-notes/test-reports/${BRANCH}/（无迭代目录；EXIT trap 沙箱回收），不污真实分支证据面。
+# SANDBOX/${BRANCH}/（无迭代目录；EV_ROOT 显式钉入一次性沙箱；EXIT trap 随 WORK 清理），不污真实分支证据面。
 # 红/绿判别（TDD）：现行实现「只等 complete」在桩面 wait 即返 rc0 → 场景 a / c 红（无 reason=
 # 输出、调用序列含 wait 而无轮询 get）；轮询谓词实现 → 三场景全绿；场景 b 新旧皆绿。
 ERR="${WORK}/err"
@@ -456,9 +460,9 @@ rc=0; RC_JOB_MAP="${sync_map}" RC_JOB_FILE_MAP="${sync_files}" \
     bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
 t "(7-d) 两单位异质结果：聚合退出码非零" "1" "${rc}"
 t "(7-d) 失败单位证据 status=fail" "fail" \
-    "$(jqf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/andops/summary.json" status)"
+    "$(jqf "${SANDBOX}/latest/unit/andops/summary.json" status)"
 t "(7-d) 通过单位证据 status=pass（不受前一单位失败污染）" "pass" \
-    "$(jqf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/summary.json" status)"
+    "$(jqf "${SANDBOX}/latest/unit/cli/summary.json" status)"
 
 # (8) 底座拆分契约（离线；判据 design.md D8：job_run 拆 job_submit / job_poll，同步形态复用底座）
 # ================================================================
@@ -526,7 +530,7 @@ rc=0; run_test_async || rc=$?
 t "(9-a) --async rc=0（提交成功即返）" "0" "${rc}"
 t "(9-a) stdout 句柄格式 andops-unit-cli-<fp8>" "andops-unit-cli-${fp8}" "$(grep -E '^andops-unit-cli-[0-9a-f]{8}$' "${OUT}" | head -1)"
 t "(9-a) 句柄仅一行（stdout 无其他内容）" "1" "$([ "$(grep -c . "${OUT}")" = "1" ] && echo 1 || echo 0)"
-t "(9-a) 提交写认领行（latest/unit/cli/.handle 追加句柄行，清扫判定面）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
+t "(9-a) 提交写认领行（latest/unit/cli/.handle 追加句柄行，清扫判定面）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${SANDBOX}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
 
 # ---- (9-b) /out 一次性域嵌套：apply 体 hostPath = tmp/andops/<ns>/<job> ----
 reset_lib; RC_APPLY_BODY="${WORK}/apply.body"; export RC_APPLY_BODY
@@ -685,7 +689,8 @@ creset() { # (11) 组场景复位 + 一次性域沙箱预置（rc.txt + junit.xm
     domroot="${WORK}/home/tmp/andops/${ns_expect}"; mkdir -p "${domroot}/andops-unit-cli-${fp8}"
     printf 'runner rc=0\n' >"${domroot}/andops-unit-cli-${fp8}/rc.txt"
     printf '<testsuites><testsuite name="stub" tests="2" failures="0" errors="0" skipped="0"></testsuite></testsuites>\n' >"${domroot}/andops-unit-cli-${fp8}/junit.xml"
-    latestdir="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli"
+    printf 'suite: stub\n' >"${domroot}/andops-unit-cli-${fp8}/suites.log"   # (11-g) 红态预置：真实跑的域内会有白名单日志件
+    latestdir="${SANDBOX}/latest/unit/cli"
     rm -rf "${latestdir}"; mkdir -p "${latestdir}"
 }
 set_domain_fact() { # $1=job $2=runner rc $3=tests $4=failures —— 覆盖一次性域事实（收证派生输入）
@@ -696,13 +701,14 @@ set_domain_fact() { # $1=job $2=runner rc $3=tests $4=failures —— 覆盖一�
 
 # ---- (11-a) collect 收证即派生：双文件 + 字段 + runs 归档 + 认领行移除 + 域用后即清 ----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-printf 'andops-unit-cli-%s\n' "${fp8}" >"${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle"   # 预置认领行（模拟提交时写入）
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${SANDBOX}/latest/unit/cli/.handle"   # 预置认领行（模拟提交时写入）
 rc=0; run_collect || rc=$?
 t "(11-a) collect rc=0" "0" "${rc}"
 t "(11-a) summary.json 落到 latest（机器读面）" "1" "$([ -f "${latestdir}/summary.json" ] && echo 1 || echo 0)"
 t "(11-a) report.md 落到 latest（人读面）" "1" "$([ -f "${latestdir}/report.md" ] && echo 1 || echo 0)"
 t "(11-a) latest 不再落裸 junit（只留双文件）" "1" "$([ -f "${latestdir}/junit.xml" ] && echo 0 || echo 1)"
-t "(11-a) runs 归档 junit/rc.txt" "1" "$(ls "${REPO_ROOT}"/dev-notes/test-reports/${BRANCH}/runs/*/unit/cli/junit.xml >/dev/null 2>&1 && ls "${REPO_ROOT}"/dev-notes/test-reports/${BRANCH}/runs/*/unit/cli/rc.txt >/dev/null 2>&1 && echo 1 || echo 0)"
+t "(11-a) runs 归档 junit/rc.txt" "1" "$(ls "${SANDBOX}"/runs/*/unit/cli/junit.xml >/dev/null 2>&1 && ls "${SANDBOX}"/runs/*/unit/cli/rc.txt >/dev/null 2>&1 && echo 1 || echo 0)"
+t "(11-g) runs 留档闭集：无 .log（日志类留痕退出证据面，F-32）" "1" "$(find "${SANDBOX}"/runs -name '*.log' 2>/dev/null | grep -q . && echo 0 || echo 1)"
 j="$("${PY}" - "${latestdir}/summary.json" <<'PY_EOF'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -740,14 +746,14 @@ t "(11-c) ns 未删时一次性域不动（GC 只随 ns 确认删除）" "1" "$(
 
 # ---- (11-d) 孤儿清扫与认领保护：async 提交前清扫「终态且无认领行」域，认领在则留 ----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-printf 'andops-unit-cli-%s\n' "${fp8}" >"${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle"   # 预置认领行（模拟在途 waiter 的提交认领）
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${SANDBOX}/latest/unit/cli/.handle"   # 预置认领行（模拟在途 waiter 的提交认领）
 run_test_async
 t "(11-d) 认领行保护的域不被清扫（认领在，域仍在）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 run_test_async
 # 清扫语义（句柄确定性：同 fp 重提交会重建同名域——合法在途态，认领行随提交写入）：
 # 断言收敛为「不留无认领域」——域不在（被清且未重建）或域在（必有本句柄认领行，受清扫保护）。
-t "(11-d) 终态孤儿域被清扫（不留无认领域：域在则认领必在）" "1" "$([ ! -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] || grep -q "^andops-unit-cli-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
+t "(11-d) 终态孤儿域被清扫（不留无认领域：域在则认领必在）" "1" "$([ ! -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] || grep -q "^andops-unit-cli-${fp8}$" "${SANDBOX}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
 run_test_async
 t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
@@ -785,7 +791,9 @@ GUARD_BRANCH="contract-guard-$(date +%s)"
 GUARD_DIR="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-${GUARD_BRANCH}"
 mkdir -p "${GUARD_DIR}"
 printf '# 迭代：页脚守卫负例\n\n**分支**：contract-other-branch\n**批次**：%s\n' "$(date +%Y.%m.%d)" >"${GUARD_DIR}/README.md"
-rc=0; bash "${ENTRY}" test --layer unit --env test --branch "${GUARD_BRANCH}" >"${OUT}" 2>&1 || rc=$?
+# (6n) 测「入口默认解析语义」：env -u 仅对该子进程摘除沙箱钉目录（顶部 SANDBOX export 会短路迭代解析；
+#      [禁止] 主 shell unset——会拆掉其后离线用例的沙箱基座）
+rc=0; env -u EV_ROOT -u EV_LATEST bash "${ENTRY}" test --layer unit --env test --branch "${GUARD_BRANCH}" >"${OUT}" 2>&1 || rc=$?
 t "(6n) 页脚不符 rc≠0（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(6n) 输出含两侧分支名" "1" "$(grep -q "${GUARD_BRANCH}" "${OUT}" && grep -q 'contract-other-branch' "${OUT}" && echo 1 || echo 0)"
 rm -rf "${GUARD_DIR}"; GUARD_DIR=""
@@ -806,7 +814,7 @@ rc=0; run_e2e || rc=$?
 t "(12-a) 无 --env 但环境唯一 → rc=0（不再空值吞参数）" "0" "${rc}"
 t "(12-a) env 解析为 test（步骤串完整）" "1" "$(grep -q 'e2e step: up --env test --branch' "${E2E_ERR}" && echo 1 || echo 0)"
 t "(12-a) 无「未知参数」失败" "1" "$(grep -q '未知参数' "${E2E_ERR}" && echo 0 || echo 1)"
-t "(12-a) e2e 证据 status=pass" "pass" "$(jqf "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/e2e/summary.json" status)"
+t "(12-a) e2e 证据 status=pass" "pass" "$(jqf "${SANDBOX}/latest/e2e/summary.json" status)"
 # ---- (12-b) 多环境且无 --env → 快速失败并列出可选环境 ----
 ENVS_MULTI="${WORK}/envs-multi"; mkdir -p "${ENVS_MULTI}"
 printf '# 多环境桩 a\n' >"${ENVS_MULTI}/alpha.env"
@@ -850,7 +858,7 @@ reset_lib
 rc=0; run_test_async_static || rc=$?
 t "(13-a) static --async rc=0（提交成功即返）" "0" "${rc}"
 t "(13-a) stdout 句柄格式 andops-static-shell-syntax-<fp8>" "andops-static-shell-syntax-${fp8}" "$(grep -E '^andops-static-[a-z-]+-[0-9a-f]{8}$' "${OUT}" | head -1)"
-t "(13-a) 认领锚落 latest/checks/.handle（design D4）" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/checks/.handle" 2>/dev/null && echo 1 || echo 0)"
+t "(13-a) 认领锚落 latest/checks/.handle（design D4）" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${SANDBOX}/latest/checks/.handle" 2>/dev/null && echo 1 || echo 0)"
 t "(13-a) 提交即返（无 wait / get job / logs）" "1" "$(grep -qE '^wait |^get job |^logs ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 # ---- (13-a2) 并行提交义务：apply 次数 == 声明检查数（层内全部义务对象逐一提交，§三）----
 reset_lib; RC_APPLY_BODY="${WORK}/apply13.body"; export RC_APPLY_BODY
@@ -864,7 +872,7 @@ reset_lib; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 dom13="${WORK}/home/tmp/andops/${ns_expect}/andops-static-shell-syntax-${fp8}"
 mkdir -p "${dom13}/checks"
 printf 'check rc=0\n' >"${dom13}/checks/shell-syntax.rc"
-latestdir13="${REPO_ROOT}/dev-notes/test-reports/${BRANCH}/latest/checks"
+latestdir13="${SANDBOX}/latest/checks"
 rm -rf "${latestdir13}"; mkdir -p "${latestdir13}"
 printf 'andops-static-shell-syntax-%s\n' "${fp8}" >"${latestdir13}/.handle"
 rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
@@ -977,6 +985,10 @@ unset RC_JOB_NOTFOUND RC_JOB_NOTFOUND_AFTER 2>/dev/null || :
 # ================================================================
 if command -v kubectl >/dev/null 2>&1; then
 
+    # 集群段测「入口默认解析 / 回落语义」（(6)(6d)(6i) 反转前）——unset 沙箱钉目录，
+    # 恢复入口默认行为语义（顶部 SANDBOX export 会短路迭代解析与回落，见 2.2 反转时再按用例调整）
+    unset EV_ROOT EV_LATEST
+
     # ---- (1) build：空清单幂等成功 ----
     rc=0; bash "${ENTRY}" build >/dev/null 2>&1 || rc=$?
     t "(1) build rc=0" "0" "${rc}"
@@ -1011,11 +1023,13 @@ if command -v kubectl >/dev/null 2>&1; then
     t "(5r) recycle 重入 rc=0（「已不存在」路径）" "0" "${rc}"
 
     # ---- (6) e2e 全动词演练（GUARD=1：入口 e2e 末步会反向调用本测试，置位截断防递归）----
+    #      retire-fallback：无迭代目录 = 拒跑（回落收容退役，AGENTS-test.md §3.2 修订）——
+    #      两种合法路径：建迭代目录三件套 / 显式 EV_ROOT 沙箱模式（默认模式即拒）。
     FEATDIR="$(printf '%s' "${BRANCH}" | sed 's#^feature/##; s#/#-#g')"
-    rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
-    t "(6) e2e rc=0" "0" "${rc}"
-    # 无迭代目录（contract-* 分支无批次）：证据回落根 dev-notes/test-reports/<收容批次>/（AGENTS-test.md §3.2）
-    t "(6) e2e 无迭代目录时证据落根路径（latest/e2e/ 无 app 段）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}/latest/e2e/summary.json" ] && echo 1 || echo 0)"
+    rc=0; AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>"${ERR}" || rc=$?
+    t "(6) e2e 无迭代目录时拒跑（rc≠0）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+    t "(6) stderr/stdout 报缺迭代目录（含两种合法路径指引）" "1" "$(grep -q '缺迭代目录' "${ERR}" "${OUT}" 2>/dev/null && echo 1 || echo 0)"
+    t "(6) 根路径不落证据（回落收容退役）" "1" "$([ -e "${REPO_ROOT}/dev-notes/test-reports/${FEATDIR}" ] && echo 0 || echo 1)"
 
     # ================================================================
     # (6d) 迭代目录解析·日粒度批次（目标机）：入口 iter_dir 扫描 dev-notes/feature/ 基路径
@@ -1040,9 +1054,9 @@ if command -v kubectl >/dev/null 2>&1; then
     mkdir -p "${D6M_DIR}"
     printf '# 迭代：月粒度退役负例\n\n**分支**：%s\n**批次**：%s\n' "${D6M_BRANCH}" "$(date +%Y.%m)" >"${D6M_DIR}/README.md"
     rc=0; bash "${ENTRY}" test --layer static --env test --branch "${D6M_BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
-    t "(6d-b) 月粒度目录退役回落不阻断（rc=0）" "0" "${rc}"
+    t "(6d-b) 月粒度目录退役拒跑（rc≠0）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
     t "(6d-b) stderr 报缺迭代目录" "1" "$(grep -q '缺迭代目录' "${ERR}" && echo 1 || echo 0)"
-    t "(6d-b) 证据落根路径 fallback（证据不丢）" "1" "$([ -f "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
+    t "(6d-b) 根路径不落证据（回落收容退役）" "1" "$([ -e "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}" ] && echo 0 || echo 1)"
     t "(6d-b) 月粒度迭代目录不被写入（不误认身份）" "1" "$([ -e "${D6M_DIR}/test-reports" ] && echo 0 || echo 1)"
     bash "${ENTRY}" recycle --env test --branch "${D6M_BRANCH}" >/dev/null 2>&1 || true
     rm -rf "${D6M_DIR}" "${REPO_ROOT}/dev-notes/test-reports/${D6M_BRANCH}"; D6M_DIR=""
@@ -1085,20 +1099,19 @@ run_lib 'EV_ROOT=/tmp/ev-pin EV_LATEST=. evidence_root contract-pin'
 t "(14-b) 双段显式 + 无迭代分支：同样钉住（不回落根路径）" "/tmp/ev-pin
 ." "$(cat "${OUT}")"
 reset_lib
-run_lib 'EV_ROOT=/tmp/ev-pin evidence_root master'
+run_lib 'unset EV_LATEST; EV_ROOT=/tmp/ev-pin evidence_root master'
 t "(14-c) 仅 EV_ROOT 显式：缺省段按形态推导（master=档案袋平铺 EV_LATEST=.）" "/tmp/ev-pin
 ." "$(cat "${OUT}")"
 reset_lib
-run_lib 'EV_ROOT=/tmp/ev-pin evidence_root contract-pin'
-t "(14-d) 仅 EV_ROOT 显式 + 无迭代分支：缺省段推导（回落收容=latest）" "/tmp/ev-pin
-latest" "$(cat "${OUT}")"
+run_lib 'unset EV_LATEST; EV_ROOT=/tmp/ev-pin evidence_root contract-pin; echo "RC=$?"'
+t "(14-d) 仅 EV_ROOT 显式 + 无迭代分支：回落收容退役——返回失败并报缺（半显式不构成沙箱声明）" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
 reset_lib
-run_lib 'evidence_root master'
+run_lib 'unset EV_ROOT EV_LATEST; evidence_root master'
 t "(14-e) 全缺省 + master：现造 governance/<调用时刻>/evidence（独立取证轮 fallback 不变）" "1" "$(grep -qE 'dev-notes/governance/[0-9]{8}-[0-9]{6}/evidence' "${OUT}" && echo 1 || echo 0)"
 reset_lib
-run_lib 'evidence_root contract-pin'
-t "(14-f) 全缺省 + 无迭代分支：回落根路径 latest（现状不变）" "1" "$(grep -qE 'dev-notes/test-reports/contract-pin
-latest$' "${OUT}" && echo 1 || echo 0)"
+run_lib 'unset EV_ROOT EV_LATEST; evidence_root contract-pin; echo "RC=$?"'
+t "(14-f) 全缺省 + 无迭代分支：回落收容退役——返回失败并报缺（拒跑语义）" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+t "(14-f) stderr 报缺迭代目录（含指引）" "1" "$(grep -q '缺迭代目录' "${ERR8}" && echo 1 || echo 0)"
 reset_lib
 run_lib 'vt() { local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"; evidence_root master 2>/dev/null; }; export EV_ROOT=/tmp/pin-test EV_LATEST=.; vt'
 t "(14-g) 链路级钉目录（显式继承形态下 verb_test 同款调用环境值生效）" "/tmp/pin-test
