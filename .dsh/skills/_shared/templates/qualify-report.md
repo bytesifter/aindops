@@ -1,6 +1,6 @@
 # 验证报告模板（and-feature-qualify）
 
-本模板是**验证报告（qualify-report）结构的唯一权威**（`and-feature-qualify` 的 `references/verify-standards.md` §八 只定义落点与规则，结构以本文件为准）。报告写入 `dev-notes/test-reports/<feature>/qualify-report.md`，随验证产物提交入库。
+本模板是**验证报告（qualify-report）结构的唯一权威**（`and-feature-qualify` 的 `references/verify-standards.md` §八 只定义落点与规则，结构以本文件为准）。报告写入 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`，随验证产物提交入库。
 
 **受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**人读面** = 要点 + 各区小节 + 各节尾说明（可自由重排）；**交接面** = 各区表格的固定列语义（供下游 AI 逐列复判）；机器读面 = 无。固定列 [禁止] 改名或改列语义，交接面落点 [禁止] 随人读面重排而改动。
 

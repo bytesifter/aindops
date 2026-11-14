@@ -45,7 +45,7 @@ evidence = summary.json（机器读） + report.md（人读）
 |---|---|
 | 迭代内 | `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/` |
 | master 集成 | `dev-notes/governance/<ts>/evidence/<层>/<被测单位>/` |
-| 回落收容 | `dev-notes/test-reports/<feat_dir>/latest/<层>/` |
+| 非迭代执行单元 | 显式 `EV_ROOT` 指定的临时面（不入库、不常驻、轮次即弃） |
 | 原始留档 | 证据根下 `runs/<ts>-<指纹前 7 位>/` |
 
 - 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/AGENTS-test.md` §3.2）。

@@ -3,8 +3,9 @@
 
 对「合并 feature→master」施加门禁判定：在 feature worktree 侧按分支解析迭代目录
 （`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`，身份权威 = 迭代 `README.md` 页脚
-`**分支**`），读迭代 `test-plan.md` 声明的激活立场，并在「迭代内 `test-reports/` ∪ 根
-`dev-notes/test-reports/`」的 `*/latest/**` 内按 `code_fingerprint` 定位测试证据，
+`**分支**`），读迭代 `test-plan.md` 声明的激活立场，并在迭代内 `test-reports/latest/**`
+内按 `code_fingerprint` 定位测试证据（根 `dev-notes/test-reports/` 回落收容面已退役，
+不进门禁寻址——retire-fallback-evidence-face），
 按「计划承诺 → 证据兑现」逐层判定（G3 测试完整性）。
 
 证据寻址（模型 B）：目录名只是组织标签，判定只认 `summary.json` 的
@@ -304,7 +305,7 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 与全部测试不消费它们），admit 轮内改动（如收口提交回填 charter）不得使 T2 证据指纹过期；
 # considered-deferred：`openspec/changes/` 活跃目录与 `dev-notes/issues.md` / `backlog.md`
 # 台账单文件同性质，无实测失败不扩，出现即扩。
-# 按**路径段**匹配：任一段名出现即排除（迭代内与根 test-reports 同规则，AGENTS-test.md §3.2）。
+# 按**路径段**匹配：任一段名出现即排除（迭代内证据面同规则，AGENTS-test.md §3.2）。
 # `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
 # 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
 # 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
@@ -840,48 +841,34 @@ def static_checks_of(dirpath):
 
 
 def _evidence_roots(dirpath, iteration=None):
-    """证据根清单（双路径并集），返回 [(base, prefix)]。
+    """证据根清单（迭代内单路径），返回 [(base, prefix)]，prefix 恒为空串。
 
-    prefix 为空 = 迭代内布局（`dev-notes/feature/<迭代>/test-reports/latest/...`，
-    证据直接挂在迭代目录的 `test-reports/` 下）；prefix 为 `*` = 根布局
-    （`test-reports/<收容批次>/latest/...`，回落收容——契约沙箱 / 违规直跑 /
-    散装手动验证等非迭代执行单元；master 集成验证证据随 admit 档案袋落
-    `dev-notes/governance/<ts>/evidence/`，不进门禁扫描面）。AGENTS-test.md §3.2。
+    迭代内布局：`dev-notes/feature/<迭代>/test-reports/latest/...`，证据直接挂在
+    迭代目录的 `test-reports/` 下（AGENTS-test.md §3.2）。根回落收容面
+    （`dev-notes/test-reports/<收容批次>/`）已退役，不进门禁寻址；master 集成验证
+    证据随 admit 档案袋落 `dev-notes/governance/<ts>/evidence/`，同样不进门禁扫描面。
     """
     dirpath = Path(dirpath)
-    roots = []
-    if iteration:
-        roots.append((dirpath / "dev-notes" / "feature" / iteration / "test-reports", ""))
-    roots.append((dirpath / "dev-notes" / "test-reports", "*"))
-    return [(b, p) for b, p in roots if b.is_dir()]
-
-
-def _child_dirs(base: Path):
-    return sorted((p for p in base.iterdir() if p.is_dir()), key=lambda p: str(p).replace("\\", "/"))
+    if not iteration:
+        return []
+    base = dirpath / "dev-notes" / "feature" / iteration / "test-reports"
+    return [(base, "")] if base.is_dir() else []
 
 
 def _scan_count(dirpath, iteration=None):
-    """扫描的组织单元数：根布局按执行单元目录计，迭代内布局按证据根本身计 1。"""
-    n = 0
-    for base, prefix in _evidence_roots(dirpath, iteration):
-        n += len(_child_dirs(base)) if prefix else 1
-    return n
+    """扫描的组织单元数：迭代内单证据根，计 1（无证据根为 0）。"""
+    return len(_evidence_roots(dirpath, iteration))
 
 
 def _check_evidence_paths(dirpath, name, iteration=None):
-    """`latest/checks/<name>.json` 的全部候选（含扫描单元数），覆盖双路径并集。
+    """`latest/checks/<name>.json` 的全部候选（含扫描单元数），迭代内单证据根。
 
     与层证据同一寻址约定：目录名只是组织标签，判定只认文件内容（指纹 + rc）。
     """
     paths, scanned = [], 0
-    for base, prefix in _evidence_roots(dirpath, iteration):
-        if prefix:
-            dirs = _child_dirs(base)
-            scanned += len(dirs)
-            paths.extend(d / "latest" / "checks" / f"{name}.json" for d in dirs)
-        else:
-            scanned += 1
-            paths.append(base / "latest" / "checks" / f"{name}.json")
+    for base, _prefix in _evidence_roots(dirpath, iteration):
+        scanned += 1
+        paths.append(base / "latest" / "checks" / f"{name}.json")
     return [p for p in paths if p.is_file()], scanned
 
 
@@ -900,7 +887,6 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
             reasons.append(
                 f"checks/{name}：已声明静态检查但无证据（视同未执行）——[必须] 在绑定的载体上"
                 f"执行并落 dev-notes/feature/<迭代>/test-reports/latest/checks/{name}.json"
-                f"（或根 dev-notes/test-reports/<收容批次>/latest/checks/{name}.json）"
             )
             continue
         hit = None
@@ -938,35 +924,31 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
 def _feature_label(path: Path):
     """证据文件的组织标签（`evidence_source` 的可追溯性；不参与判定）。
 
-    双方向：`test-reports` 后一段是 `latest` -> 取前一段（迭代目录名
-    `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；否则取后一段
-    （根布局 `dev-notes/test-reports/<收容批次>/latest/...`）。
+    仅迭代内布局：`test-reports` 后一段是 `latest` -> 取前一段（迭代目录名
+    `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/test-reports/latest/...`）；
+    其他形态（根回落布局已退役）返回 None。
     """
     parts = Path(path).parts
-    for i in range(len(parts) - 1, -1, -1):
-        if parts[i] != "test-reports":
+    for i, part in enumerate(parts):
+        if part != "test-reports":
             continue
         if i + 1 < len(parts) and parts[i + 1] == "latest":
             return parts[i - 1] if i > 0 else None
-        return parts[i + 1] if i + 1 < len(parts) else None
+        return None
     return None
 
 
 def _scan_dirs(dirpath: Path, iteration=None):
-    """证据根下的组织单元清单（双路径并集，用于「已扫描 N 个」定位）。"""
-    out = []
-    for base, prefix in _evidence_roots(dirpath, iteration):
-        out.extend(_child_dirs(base) if prefix else [base])
-    return out
+    """证据根清单（迭代内单路径，用于「已扫描 N 个」定位）。"""
+    return [base for base, _prefix in _evidence_roots(dirpath, iteration)]
 
 
 def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None):
-    """在双路径并集的 `latest/**` 内按代码指纹定位一份证据（模型 B）。
+    """在迭代内 `test-reports/latest/**` 内按代码指纹定位一份证据（模型 B）。
 
-    候选来自「迭代内 `test-reports/latest/**`」∪「根 `dev-notes/test-reports/*/latest/**`」；
     只扫 `latest/`（当前面），不扫 `runs/`（历史留档）；e2e 恒项目一份，路径形态
-    `latest/e2e/summary.json`，其余为 `latest/<层>/<单位>/summary.json`（根布局前多一层
-    执行单元通配）。命中集合按完整路径字符串排序取第一，使同一棵树的多命中结果确定。
+    `latest/e2e/summary.json`，其余为 `latest/<层>/<单位>/summary.json`。
+    命中集合按完整路径字符串排序取第一，使同一棵树的多命中结果确定。
 
     返回 (path, diag)：
       path -- 命中的证据路径；无命中为 None
@@ -977,9 +959,8 @@ def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None)
     suffix = ("latest/e2e/summary.json" if layer == "e2e"
               else f"latest/{layer}/{unit}/summary.json")
     candidates = []
-    for base, prefix in _evidence_roots(dirpath, iteration):
-        pattern = f"{prefix}/{suffix}" if prefix else suffix
-        candidates.extend(base.glob(pattern))
+    for base, _prefix in _evidence_roots(dirpath, iteration):
+        candidates.extend(base.glob(suffix))
     candidates = sorted(candidates, key=lambda p: str(p).replace("\\", "/"))
     diag = {
         "scanned": len(_scan_dirs(dirpath, iteration)),
@@ -1070,8 +1051,8 @@ def _absent_reason(layer, unit, diag, expected_fingerprint):
             "无法判定证据是否对应当前代码"
         )
     return (
-        f"{where} 证据缺失（计划承诺未兑现）：未在迭代 test-reports 与根 dev-notes/test-reports 的"
-        f"latest/ 内找到代码指纹前 7 位为 {expected_fingerprint[:7]} 的证据"
+        f"{where} 证据缺失（计划承诺未兑现）：未在迭代 test-reports 的 latest/ 内找到"
+        f"代码指纹前 7 位为 {expected_fingerprint[:7]} 的证据"
         f"（已扫描 {diag.get('scanned', 0)} 个证据根目录）"
     )
 
@@ -1080,7 +1061,7 @@ def layer_status(dirpath, layer, expected_fingerprint, expected_units=None,
                  unit_carriers=None, iteration=None):
     """单层判定：返回 (status, reasons, sources)。
 
-    证据按 `code_fingerprint` 逐「层 × 被测单位」在双路径并集的 `*/latest/**` 内寻址
+    证据按 `code_fingerprint` 逐「层 × 被测单位」在迭代内 `test-reports/latest/**` 内寻址
     （`resolve_evidence`）。计划激活的层：unit / systest 逐**负义务被测单位**
     对账——该单位找不到可用证据而整层还有其他证据 -> fail（份数对账，
     fail-closed）；整层无任何可用证据 -> missing（不采信）。e2e 恒项目一份
@@ -1410,8 +1391,8 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     `code_fingerprint(dirpath)` 计算当前代码树指纹。
     `review_base` 仅用于纯文档豁免复核的 merge-base 侧（缺省 master）。
 
-    `iteration` 只用于定位迭代 `test-plan.md` 与三件套；证据按代码指纹在
-    双路径并集内寻址，不受其约束。
+    `iteration` 用于定位迭代 `test-plan.md` 与三件套，并确定证据根（迭代内
+    `test-reports/`，回落收容面已退役）；证据按代码指纹寻址。
     结果体含 `reverify` 重验指引块（design D1-D7）：仅 allowed=false 填充、
     allowed=true 为 null——四字段语义、判定时刻快照语义与「不参与判定、不是豁免
     通道」声明见模块 docstring「输出」段（机械契约唯一权威，双 skill 指针消费）。
