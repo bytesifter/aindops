@@ -38,4 +38,4 @@
 
 ## 6. 全量守卫（集成检查）
 
-- [ ] 6.1 全量守卫四项：`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py .`、`python -m pytest skills/_shared/tests -q`、`bash deploy/tests/entry-contract.test.sh`。验证：四项退出码 0，输出留痕执行迭代 `test-reports/`
+- [x] 6.1 全量守卫四项：`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py .`、`python -m pytest skills/_shared/tests -q`、`bash deploy/tests/entry-contract.test.sh`。验证：四项退出码 0，输出留痕执行迭代 `test-reports/`——errors 0 / 0 命中 / 397 passed / pass=179 fail=0 skip=7，留痕 `guard-run-20261114.log`
