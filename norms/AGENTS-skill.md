@@ -2,7 +2,7 @@
 
 > 本文件是 AndOps skill **产物形态**的规则正文**唯一权威**（`../AGENTS.md` §六.7）。归属：触发层（开发 / 修改 `skills/` 下 skill 时加载，见 `../AGENTS.md` §二）。
 > 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2025-12-18 起为跨平台开放标准）；只收 AndOps 团队增量，标准正文不复述（§六.10）。
-> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/user-guide/ops-skills-manual.md`。
+> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/user-guide/maintainer.md`。
 
 ## 一、产物形态（引用标准）
 
@@ -30,6 +30,7 @@
 
 - **frontmatter** [必须] 含：`name`、`version`、`description`；可含 `metadata.requires.bins`（运行依赖）。
 - **`description`** [必须] 为**面向搜索的摘要**：说清做什么 / 输入 / 输出，并含**反触发**（「不要用于 X / 走其它 skill」）。
+- **description 不写类型标签**：只说做什么 / 输入 / 输出 / 反触发；类型只进 mode 表；[禁止] 用「流程类 / 能力类 / 入口层」给 skill 贴标签。
 - **正文** [必须] 含章：执行入口、入参、安全红线、义务、停止纪律、标准驱动（指针引用 `references/`）、反触发、与共享模块协作边界。
 - **篇幅**：正文 [推荐] ≤500 行（标准）；超出时把细节拆入 `references/`。
 
@@ -65,21 +66,30 @@
 
 > **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
-## skill 类型（流程类 / 能力类 / 入口层）
+## 七、载体与 mode 类型
 
-> 判据一句话：**会不会改变对象状态 + 有没有门禁** → 有则流程类；**输入输出是否单一** → 是则能力类。
+### 7.1 三层
 
-| 类型 | 定义 | 允许 | 禁止 |
+- **载体（carrier）**：`skill` 包（Agent Skills 文件夹 + `SKILL.md`）、`entry`（项目 `deploy/deploy.sh` 动词）、`CLI`（`and`）。载体不是类型。
+- **skill**：mode 的包；一个 skill 可包多个 mode；[禁止] 把 skill 当作类型（流程类 / 能力类 / 入口层）。
+- **mode**：类型的最小单位；`flow` / `capability`。
+- **flow（流程）**：同线跨格子的路径 + 终态 + 门 + 停止纪律；会改变对象状态，可编排能力与入口。
+- **capability（能力）**：单格判断 / 报告 / 受控写自身产物；无终态、无门；可带内部方法（`references/` 中的步骤 / 检查表），方法不等于流程。
+
+### 7.2 判据
+
+| 类型 | 判据 | 终态 / 门 | 步骤 |
 |---|---|---|---|
-| **流程类** | 有终态判定 + 门禁 + 停止纪律 + 推进顺序，会改变对象状态（准入 / 准出 / 发布 / 废弃 / 看管） | 编排能力调用、门禁判定、状态推进、留痕 | 实现能力细节（构建 / 部署 / 测试执行 / 审计规则正文） |
-| **能力类** | 单一输入 → 单一输出，幂等可重入（审计 / 诊断 / 盘点 / 台账 / 机器治理） | 被任意流程调用；只读或受控写自身产物 | 承担放行判定、写主干结构、推进状态机 |
-| **入口层** | 能力的另一种载体（项目 `deploy/deploy.sh` 动词：`build` / `up` / `check` / `test` / `smoke` / `recycle` / `warm`） | 被流程以动词调用 | 被 skill 绕过直连底层（`kubectl` / `helm` / 集群 API） |
+| `flow` | 改变对象状态 + 推进顺序 + 停止纪律 | 必须有终态 + 门 | 可有 |
+| `capability` | 输出判断 / 报告 / 受控写自身产物；无状态机 | 无 / 无 | **可有方法**（不算 flow） |
 
-- 归类义务：每个 `and-*` skill [必须] 在 `SKILL.md` 的执行入口段自述其类型；[推荐] 一个 skill 只承担一种类型，混合者按类型拆分（如「盘点 + 处置」应拆为能力 + 流程）。
-- 归类判据：流程类 skill 出现"如何构建 / 如何跑测试 / 审计规则正文"即越界；能力类 skill 出现"放行 / 阻断 / 推进"即越界。能力类可含**输入前置**（如「源选择」「规范自检」——不满足即停自身，不产出交付判定），但 [禁止] 判定「本交付是否可合并 / 可准入」——该判定只在流程类与 `worktree_merge_check.py`。
-- 本仓归类（14 个 `and-*`）：**流程类** `and-feature-qualify` / `and-feature-admit` / `and-feature-discard` / `and-env-tidy`（处置面）/ `and-version-release`（占位）；**能力类** `and-article-validate` / `and-norm-audit` / `and-design-audit` / `and-implementation-audit` / `and-upstream-audit` / `and-worktree-audit` / `and-env-ready` / `and-machine-manage` / `and-localenv-govern`；**混合待拆**：`and-env-tidy`（盘点=能力 + 处置=流程，[推荐] 拆）。
+- [必须] 每个 `and-*` skill 在 `SKILL.md` 执行入口段写 mode 表（格式见 `../skills/_shared/references/mode-schema.md`）；类型只进 mode 表，不进 description。
+- [禁止] 用 skill 级「流程类 / 能力类 / 入口层」替代 mode 表；[禁止] 以「串联步骤」判 flow——flow 判据是状态推进 + 终态 + 门。
+- [推荐] 一个 skill 包同一对象 / 域的多个 mode；跨对象 / 域另立 skill。mode 数 >3 时复核对象是否过宽，[禁止] 自动按数量拆 skill。
+- `and-machine-manage` 的 5 个 mode（3 flow + 2 capability）是机器对象生命周期，不是类型错误；D-06「所有 skill 单 mode 化」是需求，不是本规范的硬规则。
+- 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或 14 / 16 / 17 计数。
 
-**最后更新**：2026-11-05
-**版本**：2.11
-**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/ops-skills-manual.md（运行者手册）、./norms/AGENTS-openspec.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
+**最后更新**：2026-11-14
+**版本**：3.0
+**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/AGENTS-openspec.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

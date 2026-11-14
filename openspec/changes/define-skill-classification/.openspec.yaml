@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-14
+goal: 统一 skill 分类定义：skill=载体/包，类型归 mode；flow=状态+终态+门，capability=输出/判定且可带方法；删除
+  skill 级流程类/能力类/入口层表；同步规范、docs、description 与 checker。
+skip_specs: true

@@ -125,6 +125,41 @@ def test_capability_with_gate_flagged(monkeypatch, tmp_path):
     assert any("能力不应有终态或门" in item for item in issues)
 
 
+def test_invalid_line_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+        "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
+        "| `demo` | 流程 | 未知 | execute→gate | 已就绪 | demo | — |"))
+    issues = guard.mode_issues()
+    assert any("线非法" in item for item in issues)
+
+
+def test_invalid_path_token_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+        "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
+        "| `demo` | 流程 | 交付 | execute→unknown | 已就绪 | demo | — |"))
+    issues = guard.mode_issues()
+    assert any("路径 token 非法" in item for item in issues)
+
+
+def test_invalid_contract_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+        "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
+        "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | foo |"))
+    issues = guard.mode_issues()
+    assert any("契约非法" in item for item in issues)
+
+
+def test_skill_type_label_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+        "## 目标\n\ndemo\n", "## 目标\n\n流程类\n"))
+    issues = guard.mode_issues()
+    assert any("skill 级类型标签" in item for item in issues)
+
+
 def test_missing_chapter_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(

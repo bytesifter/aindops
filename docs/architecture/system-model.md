@@ -84,7 +84,7 @@ Line（对象生命周期）
 **流程 vs 能力**：
 
 - 流程 = 同线跨格子的路径，至少一个 gate 与终态；有停止纪律；可编排能力与入口。
-- 能力 = 单格，无 gate 动作；可被任意流程调用；只读或受控写自身产物。
+- 能力 = 单格，无 gate 动作；可被任意流程调用；只读或受控写自身产物；可带内部方法（步骤 / 检查表），方法不是流程状态机。
 - 入口 = 能力的另一种载体；流程以动词调用，skill [禁止] 绕过直连。
 
 ## 7. 当前 skill 投影
@@ -108,6 +108,6 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表（P2 落地）；本�
 
 本模型的决策源为本 change `define-andops-2x` 的 design D1-D8（5 线 / 6 权限 / skill 组合 / 判定器 / 报告契约 / 规范归属 / docs 模型 / 阶段门）；change 归档后以本文为准。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-14
+**版本**：2.1
 **相关文件**：[README.md](README.md)（架构导航）、[../README.md](../README.md)（文档地图）、[../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md](../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md)（决策源）
