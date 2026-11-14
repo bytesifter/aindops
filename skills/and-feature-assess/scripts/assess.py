@@ -73,6 +73,16 @@ def findings_from_engine(result: dict) -> list[dict]:
     if review not in (None, "passed", "not_declared", "declared"):
         add("pure_doc", "fail", f"纯文档复核={review}")
 
+    # 机器取值声明面化信号（advisory，add-machine-pinning-guard design D2/D3）：
+    # 机械只透出 warning（条目 ≠ 违规），不入 disposition 闭集（fail/unknown/
+    # needs_human）；「将来时指令 vs 过去时事实」合规判定交 AI 语义面
+    # （assessment-standards §四 machine_pinning_judgment，判据 §九 三态口径）。
+    mp = result.get("machine_pinning") or {}
+    for item in mp.get("items") or []:
+        add("machine_pinning", "warning",
+            f"{item.get('file')}:{item.get('line')} dated={item.get('dated')}"
+            "（advisory：条目≠违规，合规判据 AGENTS-deploy.md §九 三态口径）")
+
     return findings
 
 

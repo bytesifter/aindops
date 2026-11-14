@@ -82,7 +82,7 @@
 
 输出: JSON（stdout）——
     { allowed, reasons[], notes[], per_layer, per_check, task_completeness, docs_triad,
-      iteration_binding, evidence_source, plan_source, pure_doc, reverify }
+      iteration_binding, evidence_source, plan_source, pure_doc, reverify, machine_pinning }
     allowed=false 表示门禁未过，调用方 [必须] 停下报告 reasons，不执行合并。
     notes[] 为非阻断提示（如全层豁免路径上损坏的声明面、未声明 static_checks、
     机器指针缺失降级），不影响 allowed 判定，调用方 [必须] 随报告透出（声明面损坏须可见）。
@@ -114,6 +114,16 @@
     [禁止] 把块当豁免依据：不参与判定、不是豁免通道——阻断判定唯一权威仍是
     allowed / reasons；非测试拦点（如分支绑定违规）单独存在时块照常填充但**不是
     修复指引**（修复动作唯一权威仍是 reasons）。
+    machine_pinning 为机器取值声明面化信号（advisory，change add-machine-pinning-guard，
+    design D2/D3）：机械只出**原始信号**——扫描携带 change 的工件（proposal / design /
+    tasks）逐行命中「机器式数字（词边界的三位 1xx / 2xx）∧ 机器关键词（目标机 /
+    部署机 / 机器 / host）」记条目 {change, file, line, text, dated}；行内含日期锚
+    （YYYY-MM-DD）则 dated=true（历史事实形态，语义层从宽）。白名单豁免：change 名含
+    machine / rebind / repoint（指针主题，机器名即其主题）与 dev-notes/ 路径
+    （exempted_changes 列出）。**条目不等于违规**：「将来时指令 vs 过去时事实」的
+    合规判定交 and-feature-assess（gate-rubric；判据权威 `./norms/AGENTS-deploy.md`
+    §九 三态口径）。本字段 fail-open：独立 advisory 字段，不进 reasons / notes、
+    不影响 allowed，调用方 [必须] 随报告透出。
 """
 
 import argparse
@@ -1180,13 +1190,16 @@ def completeness_verdict(change_dir):
 
 
 def _machine_pointer(dirpath):
-    """读装配面机器指针（design D4）：工作树相对 `<宿主目录>/machines/active` 单行去空白。
+    """读装配面机器指针（design D4）：工作树相对 `<宿主目录>/machines/active`，
+    `#` 开头行整行忽略（注释行，指针含义自述），其余唯一非空行即机器名
+    （文件格式权威 `./norms/AGENTS-deploy.md` §九；change align-machine-active-format）。
 
     `<宿主目录>` 由 `declaration_root.detect()` 解析（`.opencode` / `.dsh` 中含
     `andops.yaml` 者；分裂 / 未安装 -> 机器指针降级为 null，不新增阻断）。
-    指引字段 fail-open：缺失 / 畸形（空 / 多行）-> (None, note)——note 并入 `notes`
-    （非阻断提示），不参与判定、不新增任何阻断。机器指针唯一声明处即该文件
-    （config 装配面声明）；目标项目未装配时重验执行者回落人工确认。
+    指引字段 fail-open：缺失 / 畸形（空 / 全注释 / 多非空行）-> (None, note)——note
+    并入 `notes`（非阻断提示，含格式修复指引），不参与判定、不新增任何阻断。
+    机器指针唯一声明处即该文件（config 装配面声明）；目标项目未装配时重验执行者
+    回落人工确认。
     """
     host_dir, _status = declaration_root.detect(dirpath)
     if host_dir is None:
@@ -1196,12 +1209,62 @@ def _machine_pointer(dirpath):
         raw = path.read_text(encoding="utf-8-sig", errors="replace")
     except OSError:
         return None, f"机器指针未声明（{host_dir}/machines/active 缺失）——reverify 指引降级为 null"
-    value = raw.strip()
-    if not value:
-        return None, f"机器指针畸形（{host_dir}/machines/active 为空）——reverify 指引降级为 null"
-    if "\n" in value:
-        return None, f"机器指针畸形（{host_dir}/machines/active 非单行）——reverify 指引降级为 null"
-    return value, None
+    _fmt = "格式：`#` 开头行为注释行（整行忽略），其余 [必须] 唯一非空行即机器名"
+    values = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    if not values:
+        return None, f"机器指针畸形（{host_dir}/machines/active 为空或全注释）——{_fmt}——reverify 指引降级为 null"
+    if len(values) > 1:
+        return None, f"机器指针畸形（{host_dir}/machines/active 有 {len(values)} 个非空行）——{_fmt}——reverify 指引降级为 null"
+    return values[0], None
+
+
+# 机器取值声明面化信号（change add-machine-pinning-guard，design D2/D3）：机械只出
+# 原始信号（条目 + dated 标注），「将来时指令 vs 过去时事实」的合规判定交
+# and-feature-assess（gate-rubric）；白名单豁免指针主题 change 与 dev-notes/ 路径；
+# fail-open：独立字段，不进 reasons / notes、不改 allowed。
+# 判据权威：./norms/AGENTS-deploy.md §九「change 工件的机器取值口径（三态）」。
+_RE_MACHINE_NUMBER = re.compile(r"\b[12]\d\d\b")
+_RE_MACHINE_KEYWORD = re.compile(r"目标机|部署机|机器|host", re.IGNORECASE)
+_RE_DATE_ANCHOR = re.compile(r"\d{4}-\d{2}-\d{2}")
+_RE_POINTER_THEME = re.compile(r"machine|rebind|repoint", re.IGNORECASE)
+_PIN_ARTIFACTS = ("proposal.md", "design.md", "tasks.md")
+
+
+def machine_pinning_findings(dirpath, carried, ref="HEAD"):
+    """扫携带 change 工件的机器取值疑似硬编码**信号**（advisory，非判定）。
+
+    对每个携带 change（指针主题豁免）逐行扫 `openspec/changes/<name>/` 下
+    proposal / design / tasks：行内机器式数字 ∧ 机器关键词 -> 条目；日期锚标注
+    `dated`（历史事实形态）。返回 `{"items": [...], "exempted_changes": [...]}`；
+    文件读不到 / 解析异常逐项跳过（fail-open）。**条目不等于违规**——合规判定
+    （将来时指令 / 过去时事实）由 and-feature-assess 按规范口径语义判定。
+    """
+    items = []
+    exempted = []
+    for name in carried:
+        if _RE_POINTER_THEME.search(name):
+            exempted.append(name)
+            continue
+        for artifact in _PIN_ARTIFACTS:
+            rel = f"openspec/changes/{name}/{artifact}"
+            if "dev-notes/" in rel:  # 白名单路径（防御性：当前扫域不涉 dev-notes）
+                continue
+            try:
+                text = _read_at(dirpath, rel, ref)
+            except Exception:
+                continue  # fail-open：单个工件读不出不拖垮信号面
+            if not text:
+                continue
+            for no, line in enumerate(text.splitlines(), start=1):
+                if _RE_MACHINE_NUMBER.search(line) and _RE_MACHINE_KEYWORD.search(line):
+                    items.append({
+                        "change": name,
+                        "file": rel,
+                        "line": no,
+                        "text": line.strip(),
+                        "dated": bool(_RE_DATE_ANCHOR.search(line)),
+                    })
+    return {"items": items, "exempted_changes": exempted}
 
 
 def _master_ahead_commits(dirpath):
@@ -1536,6 +1599,10 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
             "e2e 不依赖义务清单；[建议] 修正 test_units 声明面"
         )
 
+    # 机器取值声明面化信号（advisory，design D2/D3）：机械出原始信号，不进
+    # reasons / notes、不改 allowed；合规判定交 and-feature-assess（§九 三态口径）。
+    machine_pinning = machine_pinning_findings(dirpath, binding["carried"], ref=ref)
+
     allowed = len(reasons) == 0
     return {
         "allowed": allowed,
@@ -1552,6 +1619,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "iteration_status": iteration_status,
         "iteration_reason": iteration_reason,
         "pure_doc": pure_doc,
+        # 机器取值声明面化信号（advisory，design D2/D3）：独立字段，fail-open，
+        # 不进 reasons / notes、不改 allowed；合规判定交 and-feature-assess
+        "machine_pinning": machine_pinning,
         # reverify 指引块（D2）：仅 allowed=false 填充，放行为 null——重验事实基座，
         # 不参与判定、不是豁免通道（契约段见模块 docstring「输出」）
         "reverify": None if allowed else _reverify_block(
