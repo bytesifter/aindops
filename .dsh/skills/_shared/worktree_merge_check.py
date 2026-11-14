@@ -476,6 +476,9 @@ def resolve_iteration(dirpath, branch):
     次序：目录名后缀 `<YYYY.MM.DD>-<feat_dir>` 快路径 -> 迭代 `README.md` 页脚
     `**分支**`（全 ref）确认（页脚权威，目录名只是投影）。
 
+    身份链只认 `feature/<迭代>` 全 ref：裸 `<迭代>`（无前缀）→ `missing`
+    （AGENTS-openspec.md §六 分支兜底；DSH 建树后必须补 `git switch -c feature/<change>`）。
+
     四态（fail-closed 由调用方处理）：
       ok        -- 唯一命中（页脚与分支一致）；`dir` 为目录路径
       missing   -- 没有任何后缀匹配的迭代目录
@@ -485,6 +488,9 @@ def resolve_iteration(dirpath, branch):
     返回 dict：{status, dir, branch, reason}。
     """
     dirpath = Path(dirpath)
+    if not (branch or "").strip().startswith("feature/"):
+        return {"status": "missing", "dir": None, "branch": branch,
+                "reason": f"分支 {branch} 缺少 feature/ 前缀（身份链只认 feature/<迭代>）"}
     feat = feat_dir_of(branch)
     if not feat:
         return {"status": "missing", "dir": None, "branch": branch,

@@ -78,6 +78,8 @@ import time
 from pathlib import Path
 
 import worktree_branch_changes
+import dsh_source
+import dsh_sessions
 
 
 def run(cmd):
@@ -240,7 +242,7 @@ def _normalize_session(s):
     loc = s.get("location") or {}
     t = s.get("time") or {}
     raw_dir = s.get("directory") or loc.get("directory") or ""
-    return {
+    out = {
         "id": s.get("id", ""),
         "title": s.get("title") or "",
         "projectID": s.get("projectID") or s.get("project_id") or "",
@@ -250,6 +252,11 @@ def _normalize_session(s):
         "directory": normalize(raw_dir),
         "parent_id": s.get("parent_id", s.get("parentID")),
     }
+    # 可选键（DSH 源与未来宿主）：存在才透传，OpenCode 形状保持原样
+    for key in ("archived", "source", "idle_source"):
+        if key in s:
+            out[key] = s[key]
+    return out
 
 
 def fetch_sessions(project, opencode_bin="opencode"):
@@ -742,12 +749,31 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     _reset_source_reasons()
     if project_source and project_source not in ("resolved", "arg"):
         _SOURCE_REASONS["project"] = project_source
-    if project:
+    host = dsh_source.detect_host(master_dir)
+    if host == "dsh":
+        # DSH 源链：会话与项目取宿主读取器；工作树是 git 事实，不取宿主注册表
+        project_dir, project_reason = dsh_source.resolve_project(master_dir)
+        if project_dir:
+            sessions, dsh_reasons = dsh_sessions.build_sessions(project_dir)
+            session_source = "dsh"
+            if dsh_reasons:
+                _SOURCE_REASONS["sessions"] = "; ".join(
+                    f"{k}={v}" for k, v in sorted(dsh_reasons.items())
+                )
+        else:
+            sessions = []
+            session_source = "dsh-failed:" + str(project_reason or "unknown")
+        worktrees_api = []
+        worktree_source = "git"
+        idle_source = "file-mtime" if session_source == "dsh" else "unknown"
+    elif project:
         sessions, session_source = fetch_sessions(project, opencode_bin)
         worktrees_api, worktree_source = fetch_worktrees_api(project, opencode_bin)
+        idle_source = "table" if session_source in ("db", "api", "cli") else "unknown"
     else:
         sessions, session_source = [], "skipped:projectID-unresolved"
         worktrees_api, worktree_source = [], "skipped:projectID-unresolved"
+        idle_source = "unknown"
     git_worktrees = fetch_git_worktrees(master_dir)
     feature_branches = fetch_feature_branches(master_dir)
 
@@ -977,6 +1003,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "changes_registry": changes_registry,
         "sessions": normalized_sessions,
         "session_source": session_source,
+        "idle_source": idle_source,
         "worktree_source": worktree_source,
         "source_reasons": dict(_SOURCE_REASONS),
         "db_probe": db_probe(opencode_bin),
@@ -1001,13 +1028,17 @@ def main():
     # 解析失败回退完整 id 入参；再失败则跳过 OpenCode 侧对象并记 project_id_source。
     _reset_db_log()
     _reset_source_reasons()
-    resolved, source = resolve_project_id(a.master_dir, a.opencode)
-    if resolved:
-        project = resolved
-    elif is_full_project_id(a.project):
-        project, source = a.project, "arg"
+    if dsh_source.detect_host(a.master_dir) == "dsh":
+        # DSH 装配面：项目锚点由 dsh 源解析；不发起 opencode 查询
+        project, source = "", "dsh"
     else:
-        project = ""
+        resolved, source = resolve_project_id(a.master_dir, a.opencode)
+        if resolved:
+            project = resolved
+        elif is_full_project_id(a.project):
+            project, source = a.project, "arg"
+        else:
+            project = ""
 
     inv = build_inventory(project, a.master_dir, a.opencode, project_source=source)
     if a.json:

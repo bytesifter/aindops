@@ -19,7 +19,7 @@
 [必须] 处置判定以双信号驱动；判定机制（会话活跃计算、处置分类、git 判定命令）的权威实现与契约见 `../_shared/references/classify-contract.md`（本文件不复述实现细节）：
 
 1. **代码对象**（分支/worktree）由 **git 状态**驱动：分支已合并 master + 工作区干净 = 代码终端态，直接清理，[禁止] 因会话未闲置而推迟代码对象清理。
-2. **会话对象**由**会话闲置时间**驱动：会话 `time_updated` 距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号。
+2. **会话对象**由**会话闲置时间**驱动：会话闲置天数按**宿主源链**换算——opencode 取 `time_updated`，dsh 取会话文件 `session.v4.jsonl.zstd` 的 mtime（`idle_source=file-mtime`，[禁止] 用目录 mtime），距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号；两宿主口径同一天数轴，可比性由 `idle_source` 记因。
 
 ## 三、游离态固化（本 skill 拥有的固化）
 
@@ -41,9 +41,9 @@
 
 [必须] **代码对象的删除一律不属本 skill**：本地工作树 / 分支、目标机工作树、`ns` / 镜像 tag 的**主回收**归 `and-feature-admit`（分支生命终点，见其 `references/integration-standards.md` §四），**漏项与存量**归 `and-feature-discard`（甲 / 乙 / 丙档）。本 skill 只做**审计 + 出清单**，[禁止] 在本 skill 内执行任何代码对象删除（含 `DELETE /api/worktree`、`git worktree remove`、`git branch -d` / `-D`、入口 `recycle`）。
 
-[必须] **审计（只读）**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查四项终态——① 本地工作树是否仍被 git 注册 / 目录是否仍在 ② 本地分支是否仍存在 ③ 目标机工作树（`ssh` 只读 `git worktree list` 求差得孤儿）④ OpenCode 记录是否已消失（`GET /api/worktree`，宿主具备时）。任一未收敛 → [必须] 记入报告稳定小节 `## 已合并载体残留（无主）`（结构见 `../../_shared/templates/governance-report.md`），逐条带**尖端 SHA** / 目录 / 分支名 / 未收敛项，交 `and-feature-discard` **乙档**批量回收。git 状态足以判定终端态，[禁止] 因会话未闲置推迟。
+[必须] **审计（只读）**：对「分支已合并 master + 工作区干净 + change 非 in-progress（或孤儿已合并）」的代码对象，[必须] 核查四项终态——① 本地工作树是否仍被 git 注册 / 目录是否仍在 ② 本地分支是否仍存在 ③ 目标机工作树（`ssh` 只读 `git worktree list` 求差得孤儿）④ 宿主工作树记录是否已消失（**仅 `worktree_source=db` 时校验**，opencode 走 `GET /api/worktree`；`worktree_source=git`（如 dsh）宿主无注册表 → 该项记 `N/A`）。任一未收敛 → [必须] 记入报告稳定小节 `## 已合并载体残留（无主）`（结构见 `../../_shared/templates/governance-report.md`），逐条带**尖端 SHA** / 目录 / 分支名 / 未收敛项，交 `and-feature-discard` **乙档**批量回收。git 状态足以判定终端态，[禁止] 因会话未闲置推迟。宿主能力与记因取值见 `../../_shared/references/inventory-contract.md` 的能力登记表。
 
-[必须] **孤儿记录对账**：对盘点产出的 `orphan_records`（OpenCode 记录在、`git_worktrees` 无），[必须] 按 `../worktree_classify.py` 的判据处置——目录空且**非活跃 / 当前会话落点** → 记为可处置（`disposal=purge`）；被活跃 / 当前会话落点引用或目录非空 → **保留**并在报告标注。[禁止] 臆断删除被引用或非空目录。对 `purge` 项 [必须] **执行空壳清理**：删除空目录（普通目录删除，非 git 动作；[禁止] `git worktree remove` / `--force`），并核验目录已消失。OpenCode 记录在该目录不存在后由服务重启自动回收（`DELETE` 对 orphan 返回 `400 WorktreeError`、`refresh` 为空操作，见 `../references/inventory-contract.md`），未重启时记「记录待回收」。`[禁止]` 清理非空目录。
+[必须] **孤儿记录对账**：对盘点产出的 `orphan_records`（宿主注册表记录在、`git_worktrees` 无），[必须] 按 `../worktree_classify.py` 的判据处置——目录空且**非活跃 / 当前会话落点** → 记为可处置（`disposal=purge`）；被活跃 / 当前会话落点引用或目录非空 → **保留**并在报告标注。[禁止] 臆断删除被引用或非空目录。对 `purge` 项 [必须] **执行空壳清理**：删除空目录（普通目录删除，非 git 动作；[禁止] `git worktree remove` / `--force`），并核验目录已消失。宿主记录在该目录不存在后由服务重启自动回收（`DELETE` 对 orphan 返回 `400 WorktreeError`、`refresh` 为空操作，见 `../references/inventory-contract.md`），未重启时记「记录待回收」。`[禁止]` 清理非空目录。**`worktree_source=git`**（宿主无注册表，如 dsh）→ 无 `orphan_records`，本项记 `N/A（无注册表）`，[禁止] 以空表构造差集。
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期 / 无会话时 [必须] 记入 `## 已合并载体残留（无主）` 交 `and-feature-discard` 乙档；会话仍活跃时保留沙箱（固化链见 §三）。
 
@@ -59,7 +59,7 @@
 
 ## 五、会话闲置回收与未合并对象
 
-[必须] 会话 `time_updated` 距今超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 删除会话（先固化后回收）；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。
+[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 删除会话（先固化后回收）；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。DSH 无会话删除能力 → 记 `N/A（dsh 不支持 会话删除）` 并引导人工（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
 
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
@@ -116,6 +116,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-08
-**版本**：2.2
+**最后更新**：2026-11-14
+**版本**：2.3
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

@@ -59,12 +59,15 @@
 
 ```
 1. 本地 worktree（如有）：**载体无关**——`git worktree remove <路径>` 或宿主受控入口（如 `DELETE /api/worktree {projectID, directory, force:false}`）；选定一个后 [禁止] 混用，[禁止] `--force`
-     —— 本地工作树归 OpenCode 管理（projectID 为完整 id，见 ../_shared/references/inventory-contract.md）
+     —— opencode 宿主：本地工作树归其注册表管理（projectID 为完整 id，见 ../_shared/references/inventory-contract.md）
      —— [禁止] 用 git worktree remove 删 OpenCode 工作树（会制造不可删孤儿）
+     —— dsh 宿主：无工作树注册表，`git worktree remove` 即完整处置（无孤儿记录可留）
      —— 脏 / 未跟踪导致拒绝时，经授权方可 force:true
 2. 本地分支：git branch -D <分支>            （未合并 → 需授权，见红线 §四）
 3. 远端分支：git push <remote> --delete <分支>  （[必须] 单独确认，见下）
-4. 会话（如有）：opencode session delete <id>
+4. 会话（如有）：opencode 宿主执行 `opencode session delete <id>`；
+   dsh 宿主记 N/A（dsh 不支持 会话删除），引导用户在 DSH 面板人工处理，
+   [禁止] 直接删 ~/.dsh/sessions 下的会话文件（不可逆且绕过 DSH 自身状态账）
 5. 分支派生对象：目标机 worktree 归 skill（ssh 直驱目标机 git worktree remove）；
    ns + 镜像 tag 归标准入口 recycle --env <active> --branch <分支>（幂等，见 ./norms/AGENTS-deploy.md）
 6. 已合并派生残留（来自「派生残留（无主）」小节）：[禁止] 触碰其 git 载体（分支 / worktree
@@ -86,7 +89,7 @@
 | 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **载体无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `../../_shared/references/safety-redlines.md` §三；[禁止] `--force` |
 | 本地分支 | **本 skill**（甲档 / 乙档） | 未合并经甲档（经授权 `-D`）；已合并经乙档 `-d`（先去 upstream 误拒，[禁止] `-D`） |
 | 远端分支 | **本 skill**（甲档 / 乙档） | 甲档单独确认后 `push --delete`；乙档批量清单 + 一次授权 + SHA 留痕 |
-| 会话 | **本 skill**（甲档） | `opencode session delete`（经授权，不再要求「先固化」） |
+| 会话 | **本 skill**（甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：`N/A（dsh 不支持 会话删除）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/AGENTS-deploy.md` §三 / §八） |
 
@@ -123,6 +126,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-11-08
-**版本**：1.5
+**最后更新**：2026-11-14
+**版本**：1.6
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

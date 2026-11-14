@@ -1,7 +1,7 @@
 ---
 name: and-worktree-audit
-version: 0.4.1
-description: "and-worktree-audit 环境盘点（in-flight + 残留 + ns/镜像；2.x 扩面）：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经 opencode db SELECT 只读查询，失败按 db → API → CLI 记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
+version: 0.5.0
+description: "and-worktree-audit 环境盘点（in-flight + 残留 + ns/镜像；2.x 扩面）：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定，无注册表宿主按 N/A）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经盘点引擎按宿主源链只读取数，失败逐级降级记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
 metadata:
   requires:
     bins: [python3, git, openspec, opencode]
@@ -17,7 +17,7 @@ metadata:
 ## 执行入口
 
 - [必须] 在 **master worktree**（checkout 在 master 的执行入口）执行；[禁止] 在 feature worktree 或游离态执行，入口不符即停。
-- 输入为**项目**：以入口目录的 canonical 经 `opencode db` 查询 `project` 表、匹配 `project.worktree` 解析完整 projectID（[禁止] 路径目录名前缀）；db 失败回退 `GET /api/project`，再回退完整 id 入参，仍失败跳过 OpenCode 侧对象并记 `project_id_source` 原因（契约见 `../_shared/references/inventory-contract.md`）。
+- 输入为**项目**：以入口目录的 canonical 由盘点引擎按**宿主源链**解析完整 projectID（opencode 经 `project` 表匹配 `project.worktree`；dsh 经会话首帧 `identity.cwd` 反向命中 mangled 目录），[禁止] 路径目录名前缀；源链失败逐级降级，仍失败跳过宿主侧对象并记 `project_id_source` 原因（契约见 `../_shared/references/inventory-contract.md`）。
 - 输出为面向人的盘点报告（简体中文正文；路径、命令、JSON 字段名保留英文），对话内呈现 + 依 `references/audit-standards.md` §七 / §八 的现行口径落盘。
 
 **模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
@@ -40,21 +40,21 @@ metadata:
 | 参数 | 含义 | 默认 |
 |------|------|------|
 | master worktree 目录 | 执行入口（锚定 projectID 与全部 git 取数） | 当前项目入口 |
-| projectID（可选） | 完整 40 位 id；仅为 db / API 解析失败的回退 | 无 |
+| projectID（可选） | 完整 40 位 id；仅为宿主源链解析失败的回退 | 无 |
 
 无其他入参：盘点范围恒为「全部 worktree（含 master）+ 全部关联会话」，[禁止] 增设「只盘某分支」之类的过滤参数（范围裁剪属人工解读，不属采集面）。
 
 ## 安全红线（永久 · 不随分类放宽）
 
 - **只读不自动修**：对**被盘对象**（被审计的现场）[禁止] commit / merge / 删对象 / 切换 worktree / 写目标机 / 修改任何现场状态（替代守护：无动作路径可卡 → 显式禁止 + 报告留痕供人工覆核）；本 skill 自身报告的落盘与提交是产物必达（`references/audit-standards.md` §八），不属现场状态变更。
-- **元数据取数走 `opencode db` SELECT 只读口径**：会话与 worktree 元数据 [必须] 经 `../_shared/worktree_inventory.py` 的 `opencode db` SELECT 查询面（`project` / `session_v2` / `worktree`），失败按 db → API → CLI 回退链并逐级记因；[禁止] 以 sqlite3、文件读取或任何方式直接打开 / 读写 `opencode.db`；[禁止] 执行非 SELECT 语句（写 / DDL）。
+- **元数据取数走宿主源链只读口径**：会话与 worktree 元数据 [必须] 经 `../_shared/worktree_inventory.py` 按宿主源链只读取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：`session.v4.jsonl.zstd` 首帧 + 投影 JSON + `workspace.json`），失败按互斥源逐级降级并记因；[禁止] 以 sqlite3、直接文件读取或任何方式绕过引擎打开 / 读写宿主库；[禁止] 执行非只读语句（写 / DDL）。
 - **git 锁定**：全部 git 命令 [必须] 显式 `git -C <目录>` 锁定，[禁止] 依赖进程当前工作目录。
 - **证据留痕**：每条判定 [必须] 附证据指针（文件路径 / 提交号 / 取数字段 / 脚本 JSON 字段）；[禁止] 无证据的判定。
 
 ## 义务
 
 - **[义务] 五层流水线**（顺序关乎安全 / 正确，[禁止] 跳层或倒置）：
-  1. **L0 采集**（脚本）：`python skills/_shared/worktree_inventory.py --project <id> --master-dir <入口目录> --json`，元数据以 `opencode db` SELECT 为一审入口（Q1 `project` / Q2 `session_v2` / Q3 `worktree`），失败按 db → API → CLI 逐级回退并记因（`*_source` / `source_reasons` / `db_probe` 原值）；取四类对象、关联与扩展字段（领先提交主题 / ahead-behind / 逐 worktree change 任务完成度 / 载体感知活跃 `last_activity` + `stale_days` / `changes_registry` 含 `branch_tasks` 分支侧进度 / 会话标题与 `time_idle` / E3 双向表差集 `orphan_records` 与 `unregistered_worktrees`）。
+  1. **L0 采集**（脚本）：`python skills/_shared/worktree_inventory.py --project <id> --master-dir <入口目录> --json`，元数据由引擎按**宿主源链**取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：首帧 + 投影 + workspace），失败按互斥源逐级降级并记因（`*_source` / `source_reasons` / `db_probe` 原值）；取四类对象、关联与扩展字段（领先提交主题 / ahead-behind / 逐 worktree change 任务完成度 / 载体感知活跃 `last_activity` + `stale_days` / `changes_registry` 含 `branch_tasks` 分支侧进度 / 会话标题与 `time_idle` / E3 双向表差集 `orphan_records` 与 `unregistered_worktrees`）。
   2. **L1 状态排除**（机械）：按 `references/audit-standards.md` §四 E1-E3 判据排除已并入干净 / detached 旧 master / 幽灵记录与孤儿，产出对账清单。
   3. **L2 核销与镜像判定**（脚本）：对携带 change 的现场跑 `worktree_archive_reconcile.py`（master 归档双判据核销）；对 dirty 现场跑 `worktree_mirror_check.py`（滞后镜像四态）；两脚本结论 [禁止] 被 AI 语义覆盖，存疑入待人工确认区。
   4. **L2.5 证据预消化**（只读机械层）：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类（冲突标记 / 过期副本 / 死路径残影 / 真未知），仅「真未知」进待人工确认区，残影 / 过期副本类附定谳证据留对账节；分类 [禁止] 触发任何处置动作。
@@ -67,7 +67,7 @@ metadata:
 ## 停止纪律
 
 - 入口不符（非 master worktree）→ 停，不执行。
-- opencode `db` / API / CLI 三级回退**全败**且 projectID 不可解析 → 会话面缺失可继续（inventory 契约的 skip 语义记因），但若 **git 侧亦不可得**（非 git 仓库 / master 分支不可达）→ 停，交人。
+- 宿主源链逐级降级**全败**且 projectID 不可解析 → 会话面缺失可继续（inventory 契约的 skip 语义记因），但若 **git 侧亦不可得**（非 git 仓库 / master 分支不可达）→ 停，交人。
 - 盘点中发现「需要写操作才能继续」的结论（如想固化 / 想回收）→ 停止盘点动作，把处置建议写进报告并交接对应 skill，[禁止] 越界执行。
 - L2 核销双判据失配（多归档 / 归档未全勾 / tasks.md 缺失）→ 不臆断，入待人工确认区后继续其余现场；若失配面大到无法形成结论 → 停，交人。
 
@@ -76,6 +76,7 @@ metadata:
 - 在途与双轴判据 / E 清单 / 合成口径（活跃取源映射 + L2.5 分类）/ 报告口径 / 提交义务 [必须] 运行时引用 `references/audit-standards.md`（skill 内部唯一权威），本文件不复述其正文。
 - 运行时未被写死处的裁决依据：`../_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）；安全地板见 `../_shared/references/safety-redlines.md`。
 - E3 对账处置语义 [必须] 指针引用 `../and-env-tidy/references/governance-standards.md`，[禁止] 复述其正文。
+- **宿主能力判据**（sessions / worktrees / app-state × opencode / dsh）[必须] 指针引用 `../_shared/references/inventory-contract.md` 的能力登记表；能力缺失记 `N/A（<宿主> 不支持 <能力>）` 并引导人工，读取失败 fail-closed（红）。
 
 ## 反触发
 
@@ -99,8 +100,8 @@ metadata:
 
 ## 执行流程
 
-1. **Step 0 前置检查**：确认执行入口 checkout 在 master；确认依赖可用（python3 / git / openspec / opencode）；记录入口目录与开始时刻，并记下 `opencode --version`（报告头部「口径与指纹」行取用）。
-2. **Step 1 L0 采集**：运行 `worktree_inventory.py`（命令见义务节），元数据以 `opencode db` SELECT 为一审、失败按回退链记因；拿到四类对象 + 关联 + 扩展字段（含载体感知活跃、`changes_registry`、会话标题与 `time_idle`、E3 双向表差集）；`*_source` / `source_reasons` / `db_probe` 记因字段原样带入报告。
+1. **Step 0 前置检查**：确认执行入口 checkout 在 master；确认依赖可用（python3 / git / openspec，及宿主 CLI：opencode 或 dsh）；记录入口目录与开始时刻，并记下宿主版本（报告头部「口径与指纹」行取用；宿主 CLI 版本不可得记 `N/A`）。
+2. **Step 1 L0 采集**：运行 `worktree_inventory.py`（命令见义务节），元数据由引擎按宿主源链取数、失败逐级降级记因；拿到四类对象 + 关联 + 扩展字段（含载体感知活跃、`changes_registry`、会话标题与 `time_idle`、E3 双向表差集）；`*_source` / `source_reasons` / `db_probe` 记因字段原样带入报告。
 3. **Step 2 L1 排除**：按 E1-E3 机械判据分流（`references/audit-standards.md` §四）；产出对账清单与剩余待判现场集。
 4. **Step 3 L2 核销与镜像**：对携带 change 的现场跑 `worktree_archive_reconcile.py --master-dir <入口> --change <name>...`；对 dirty 现场跑 `worktree_mirror_check.py --dir <wt> --master-dir <入口>`；reconciled / mirror 记 E4 候选，undecidable 入待人工确认区。
 5. **Step 4 L2.5 证据预消化**：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类；仅「真未知」入待人工确认区，残影 / 过期副本类附定谳证据留对账节。
@@ -114,8 +115,9 @@ metadata:
 - 2026-11-06：红线消歧——commit 禁令作用域改为**被盘对象**，自身报告的落盘与提交按 §八承担产物必达义务（对齐 audit-standards §八定稿）
 - 2026-11-07：0.2.0——编排层换代对齐 audit-standards 0.3 → 0.4（判据换代）：四层流水线 → 五层（插 L2.5 证据预消化步，判据指针 §5.3，编排层只持指针不写死判据）；L0 扩展字段与报告口径指针同步（在途看板可空头条 / 非在途残留对账 / 待人工确认仅真未知）；A-D 档位语义退出编排（值得/可以双轴 2×2 替代）
 - 2026-11-07：0.3.0——报告口径换代对齐 audit-standards 0.5：§七 两面结构（结论页 + 证据附录，`#` 编号回指为唯一桥），原 Step 6 拆两步（Step 6 机械转录证据附录 → Step 7 撰写结论页与落盘）；排版禁令与受控动作词表随 §七 承载（本文件只持指针不复述）；义务·报告指针同步；判据层五层流水线与 §八 提交义务零改动
-- 2026-11-07：0.4.0——身份与数据面换代对齐 audit-standards 0.6：安全红线改 `opencode db` SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT），元数据取数明确 db → API → CLI 三级回退逐级记因；L0 义务补「db 一审 + 回退记因」与新增字段（会话标题 / `time_idle` / E3 双向表差集 / `source_reasons` / `db_probe`）；Step 0 记 `opencode --version`、Step 1 口径同步、Step 5 改双层看板（主表现场行 + B/C 附表）；执行入口与入参的 projectID 解析改 `project` 表 + `project.worktree`；frontmatter description 提及双层看板与会话标题人话索引；判据正文仍只持 §三 / §5.1 / §5.2 指针，[禁止] 复述 §七 正文
+- 2026-11-07：0.4.0——身份与数据面换代对齐 audit-standards 0.6：安全红线改宿主 SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT），元数据取数明确各级互斥源逐级回退并记因；L0 义务补「引擎一审 + 回退记因」与新增字段（会话标题 / `time_idle` / E3 双向表差集 / `source_reasons` / `db_probe`）；Step 0 记宿主 CLI 版本、Step 1 口径同步、Step 5 改双层看板（主表现场行 + B/C 附表）；执行入口与入参的 projectID 解析改 `project` 表 + `project.worktree`；frontmatter description 提及双层看板与会话标题人话索引；判据正文仍只持 §三 / §5.1 / §5.2 指针，[禁止] 复述 §七 正文
 - 2026-11-08：0.4.1——两面措辞正典化为受众三面（`norms/AGENTS-writing.md` §11.1）：description 与标准权威源 / 义务·报告句同步；报告结构唯一权威迁 `_shared/templates/worktree-audit-report.md`（编排层指针同步）；触发语义词与反触发句不动
+- 2026-11-14：0.5.0——宿主源链换代对齐 audit-standards 0.8：一审入口从「宿主库 SELECT 直查」改为「盘点引擎按宿主源链」（opencode 三表 / dsh 首帧 + 投影 + workspace，失败逐级降级记因），判据与取值枚举指针指向 `inventory-contract.md`；E3 补「`worktree_source=git` 时无注册表 → N/A，[禁止] 按空表差集」；Step 0 依赖与版本记录放宽为「宿主 CLI（opencode 或 dsh），版本不可得记 `N/A`」；frontmatter description 同步 E3 N/A 与 DSH 口径
 
 **最后更新**：2026-11-07
 **相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../and-env-tidy/references/governance-standards.md`（E3 对账判据指针）

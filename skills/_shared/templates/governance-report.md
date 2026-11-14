@@ -10,12 +10,13 @@
 # worktree 环境治理报告 <时间戳>
 
 - 时间：<YYYY-mm-dd HH:MM:SS>
-- 应用：<projectID>
+- 应用：<projectID（由宿主源链解析：opencode project 表 / dsh 会话首帧 identity.cwd）>
 - 执行入口：<master worktree 目录>
+- 数据面：<宿主与版本（opencode / dsh，不可得记 N/A）+ session_source + worktree_source；`git` 宿主 E3 记 N/A>
 - 受众面：人读面 = 要点/总览/残区/图例；交接面 = 候选对象（未合并）+ 派生残留（无主）；机器读面 = 无
 - 操作档（profile）：apply / report-only
 - 环境看管规范版本：<references/governance-standards.md 版本>
-- 会话闲置阈值：<session_idle_days> 天
+- 会话闲置阈值：<session_idle_days> 天（取源：opencode `time_updated` / dsh `idle_source=file-mtime`）
 
 ## 要点（先看这里）
 
@@ -83,7 +84,7 @@
 |----------|------|------|
 | worktree | <W# / dir> | 已删除 / 删除被拒(原因) |
 | branch | <name> | 已删除 / 跳过(无分支) |
-| session | <ses_…> | 已删除 / 保留(活跃) |
+| session | <ses_… / <UUID>> | 已删除 / 保留(活跃) / N/A（dsh 不支持 会话删除） |
 
 ### 环境回收（目标机分支派生对象）
 
@@ -112,7 +113,7 @@
 
 | 类别 | 会话 | 闲置 | 结果 |
 |------|------|------|------|
-| master 会话 / 游离会话 | <ses_…> | <天数> | 已删除 |
+| master 会话 / 游离会话 | <ses_… / <UUID>> | <天数> | 已删除 / N/A（dsh 不支持 会话删除） |
 
 ### 会话明细（master 会话展开）
 
@@ -154,6 +155,7 @@
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
 - **短把手**：`M` = master；`W1/W2…` = 迭代 worktree；完整路径**只在「图例」出现一次**；图例**随每份报告自带**（快照自洽），不复用跨报告编号。
+- **取值枚举**（权威在 `../../references/inventory-contract.md`，此处只列报告可见值）：`worktree_source` ∈ `db` / `api` / `cli` / `git`；`idle_source` ∈ `file-mtime` / `table` / `unknown`；`session_source` ∈ `db` / `dsh` / 降级值；宿主能力缺失记 `N/A（<宿主> 不支持 <能力>）`。DSH 会话删除 `N/A` 引导人工（[禁止] 直接删 `~/.dsh/sessions` 文件）；`worktree_source=git` 时 E3 / 注册表对账记 `N/A`。
 - **报告 [必须] 独立于被删除的会话存在**；**总览节在动手（含删会话）前先落盘**，结果节动手后补落。
 
 ## 版本记录
@@ -170,3 +172,4 @@
 - 2026-10-24：新增契约小节 `## 派生残留（无主）`（集群侧对账，`and-feature-discard` 第二候选来源；「未观测」三态）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句（密度基准，[禁止] 照抄）
 - 2026-11-08：落盘路径随 dev-notes 动作分类学改版——`governance/<YYYYmmdd-HHMMSS>.md` 平文件 → `governance/<YYYYmmdd-HHMMSS>/report.md` 时间戳子目录 + 固定文件名（对齐文档规范顶层动作分类学）
+- 2026-11-14：DSH 宿主口径同步——头部「应用」补宿主源链解析、「会话闲置阈值」补取源（opencode `time_updated` / dsh `idle_source=file-mtime`）、新增「数据面」行（宿主版本 / `session_source` / `worktree_source` / E3 N/A）；会话结果列补 DSH `N/A（dsh 不支持 会话删除）`；填写规则补取值枚举与 DSH 记因
