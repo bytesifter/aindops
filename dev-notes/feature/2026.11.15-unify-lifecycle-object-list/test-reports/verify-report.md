@@ -1,6 +1,6 @@
 # 验证报告：unify-lifecycle-object-list（T1）
 
-- 分支：`feature/unify-lifecycle-object-list` @ `cba40ccd` + 本报告提交
+- 分支：`feature/unify-lifecycle-object-list` @ `6007abc6` + 本报告提交
 - profile：`delivery`；计划表态：unit needed / systest not_needed / e2e not_needed（理由见 test-plan.md）
 - 执行场地：目标机 101（`~/.andops/worktrees/andops/feature/unify-lifecycle-object-list`，入口本地执行）
 
@@ -8,8 +8,8 @@
 
 | 层 / 单位 | 表态 | 结果 | 证据 |
 |---|---|---|---|
-| unit / andops | needed | **pass**（451/451，0 failed） | `test-reports/latest/unit/andops/summary.json`（指纹 `0ea28e4f`） |
-| unit / cli | needed | **pass**（115 pass / 2 skip / 0 failed） | `test-reports/latest/unit/cli/summary.json`（指纹 `0ea28e4f`） |
+| unit / andops | needed | **pass**（452/452，0 failed（末次提交后按新指纹重跑）） | `test-reports/latest/unit/andops/summary.json`（指纹 `5cc620a`） |
+| unit / cli | needed | **pass**（115 pass / 2 skip / 0 failed（指纹 5cc620a 重跑）） | `test-reports/latest/unit/cli/summary.json`（指纹 `5cc620a`） |
 | static / shell-syntax | 声明于 project.yaml | **pass**（rc=0） | `test-reports/latest/checks/shell-syntax.json` |
 | systest | not_needed | 豁免（计划表态） | — |
 | e2e | not_needed | 豁免（计划表态） | — |
