@@ -71,6 +71,7 @@ metadata:
 
 - 候选来源与报告定位、报告=菜单口径、逐对象复验规则、对象清单与删除序列、远端单独确认、当前会话排除、报告要求 [必须] 运行时引用 `references/discard-standards.md`（skill 内部唯一权威）。
 - 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `discard` 阶段 `delete` 动作——经人授权的孤儿 / 未合并 `ephemeral` 对象；[禁止] 碰 `durable` / `released`；只读 C 实例表。
 
 ## 反触发
 

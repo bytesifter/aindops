@@ -11,7 +11,7 @@
 1. 在 `docs/architecture/lines/` 加线契约：对象 / 状态 / owner / 门 / 证据 / 缝。
 2. 在 `system-model.md` 加线 + 缝。
 3. 在 `reference/mode-matrix.md` 登记 mode。
-4. 跑 `check_docs.py` + `check_skill_contracts.py`。
+4. 跑 `check_docs.py` + `check_skill_contracts.py` + `check_lifecycle_object_list.py`。
 
 ## 3. 加 mode
 

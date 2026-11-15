@@ -72,6 +72,14 @@
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
 
+## 生命周期对象清单
+
+> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：本轮全部对象的实例行，替代旧「合并后回收」/「待归档会话」分表。`object_type` / `last_action` / `next_action` [必须] 引用契约 A / B 表；`state` 用契约 §4.2 闭集；T1 建行、T2 只追加。
+
+| object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| <短 id> | <A 表 object_type> | <identity> | <ephemeral / durable / released> | <repo / host / machine> | <qualify / admit> | <C 状态闭集> | <B 表 action> | <B 表 action / -> | <路径 / 输出指针> | <null / blocked-host 等> | <null / 原因> | <null / plan / gate / human / policy> |
+
 ## 未合并（原因）
 
 | 分支 | 迭代 | change | 计划表态 | 未合并原因 |

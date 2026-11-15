@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""check_lifecycle_object_list 的正 / 负样例单测。
+
+不依赖真实仓库文件：用临时目录构造契约 + 实例，直接调 main()。
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_lifecycle_object_list import (  # noqa: E402
+    iter_json_files,
+    parse_contract,
+    validate_instance,
+)
+
+CONTRACT = """# 生命周期对象契约
+
+## 二、A 对象生命周期表
+
+| object_type | lifetime | owner | produced_by | consumed_by | close_disposition | identity_kind | identity_pattern | authority | validation |
+|---|---|---|---|---|---|---|---|---|---|
+| session | ephemeral | host | qualify | merge | archive | session-id | 宿主生成 | inventory | archivedSessionIds |
+| k8s-ns | ephemeral | machine | up | collect | reclaim | name | ns 规则 | deploy | validate-identity |
+
+## 三、B 动作表
+
+| action_id | phase | consumes | produces | executor | requires | requirement | skip_policy | evidence | failure |
+|---|---|---|---|---|---|---|---|---|---|
+| validate-identity | admit | feature-branch | 校验结论 | admit | — | required | 无 | 记录 | 停 |
+| handoff | admit | session | 待归档清单 | admit | merge | required | 无会话 → not_applicable | 清单 | blocked-host |
+| archive-session | admit | session | 已归档会话 | host UI | handoff | required | 无 | archivedSessionIds | blocked-host |
+| reclaim | admit | k8s-ns | deleted | entry | merge | required | 对象不存在 → not_applicable | 四态 | 不应删 |
+| audit | tidy | ephemeral 孤儿 | 盘点发现 | tidy | — | required | 无 | 报告 | 未观测 |
+| delete | discard | 经授权孤儿 | deleted | discard | audit | required | 无候选 → not_applicable | 报告 | 停 |
+| release | release | master-commit | release-artifact | release | push-master | manual | 无版本计划 → not_applicable | tag | 失败 |
+"""
+
+
+@pytest.fixture()
+def ctx(tmp_path: Path):
+    ref = tmp_path / "lifecycle-object-contract.md"
+    ref.write_text(CONTRACT, encoding="utf-8")
+    objects, actions, issues, _ = parse_contract(ref)
+    assert issues == []
+    return objects, actions
+
+
+def obj(**kw):
+    base = {
+        "object_id": "o1",
+        "object_type": "session",
+        "identity_value": "ses_x",
+        "lifetime": "ephemeral",
+        "owner": "host",
+        "stage": "admit",
+        "state": "pending-archive",
+        "last_action": "handoff",
+        "next_action": "archive-session",
+        "evidence": "ev",
+        "blocked": None,
+        "skip_reason": None,
+        "skip_authority": None,
+    }
+    base.update(kw)
+    return base
+
+
+def test_valid_session_row(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(), 0, objects, actions, "t", issues)
+    assert issues == []
+
+
+def test_unknown_object_type(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(object_type="unicorn"), 0, objects, actions, "t", issues)
+    assert any("未在 A 表声明" in i for i in issues)
+
+
+def test_unknown_action(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(next_action="fly-to-moon"), 0, objects, actions, "t", issues)
+    assert any("未在 B 表声明" in i for i in issues)
+
+
+def test_lifetime_mismatch(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(lifetime="durable"), 0, objects, actions, "t", issues)
+    assert any("lifetime 与 A 表不一致" in i for i in issues)
+
+
+def test_owner_mismatch(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(owner="machine"), 0, objects, actions, "t", issues)
+    assert any("owner 与 A 表不一致" in i for i in issues)
+
+
+def test_bad_state(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(state="closed"), 0, objects, actions, "t", issues)
+    assert any("state 未在状态闭集" in i for i in issues)
+
+
+def test_required_cannot_skip(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(
+        obj(
+            state="skipped(waived)",
+            next_action="archive-session",
+            skip_reason="太忙",
+            skip_authority="plan",
+        ),
+        0,
+        objects,
+        actions,
+        "t",
+        issues,
+    )
+    assert any("required 动作" in i for i in issues)
+
+
+def test_skipped_needs_reason_and_authority(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(
+        obj(state="skipped(waived)", skip_reason=None, skip_authority=None),
+        0,
+        objects,
+        actions,
+        "t",
+        issues,
+    )
+    assert any("缺 skip_reason / skip_authority" in i for i in issues)
+
+
+def test_blocked_needs_reason(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(state="blocked", blocked=None), 0, objects, actions, "t", issues)
+    assert any("缺 blocked 原因" in i for i in issues)
+
+
+def test_blocked_reason_closed_set(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(state="blocked", blocked="blocked-sun"), 0, objects, actions, "t", issues)
+    assert any("blocked 原因非法" in i for i in issues)
+
+
+def test_blocked_only_in_blocked_state(ctx):
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(state="active", blocked="blocked-host"), 0, objects, actions, "t", issues)
+    assert any("非 blocked 状态却填了 blocked" in i for i in issues)
+
+
+def test_multi_owner_cell_accepted(tmp_path: Path):
+    contract = CONTRACT.replace(
+        "| k8s-ns | ephemeral | machine |", "| k8s-ns | ephemeral | repo / machine |"
+    )
+    ref = tmp_path / "c.md"
+    ref.write_text(contract, encoding="utf-8")
+    objects, actions, issues, _ = parse_contract(ref)
+    assert issues == []
+    assert objects["k8s-ns"][1] == "repo / machine"
+
+
+def test_iter_json_files_finds_example(tmp_path: Path):
+    root = tmp_path
+    ex = root / "skills" / "_shared" / "examples"
+    ex.mkdir(parents=True)
+    f = ex / "lifecycle.json.example"
+    f.write_text(json.dumps({"objects": []}), encoding="utf-8")
+    found = iter_json_files(root)
+    assert f in found

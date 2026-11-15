@@ -30,6 +30,7 @@ CONTRACTS = (
     "declaration-contract.md",
     "ledger-contract.md",
     "norm-ownership-contract.md",
+    "lifecycle-object-contract.md",
 )
 
 # 2.x 新增契约 + 已有元数据齐备的共享契约；legacy 契约暂豁免元数据。
@@ -42,6 +43,7 @@ METADATA_REQUIRED = {
     "declaration-contract.md",
     "ledger-contract.md",
     "norm-ownership-contract.md",
+    "lifecycle-object-contract.md",
 }
 
 LINK_RE = re.compile(r"\]\(([^)]+)\)")

@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""生命周期对象清单检查器（A/B/C 引用闭包 + 跳过 / blocked 合法性）。
+
+用法：python check_lifecycle_object_list.py [root]
+- 解析 `skills/_shared/references/lifecycle-object-contract.md` 的 A（对象表）/ B（动作表）/ 状态闭集；
+- 校验所有 `lifecycle.json`（含 `skills/_shared/examples/lifecycle.json.example`）实例行：
+  * object_type ∈ A；last_action / next_action ∈ B（可空）；
+  * lifetime / owner 与 A 行一致；state ∈ 状态闭集；
+  * required 动作 [禁止] skipped；skipped(waived) 必须带 reason+authority；blocked 必须有原因。
+rc=0 通过；任何违例 rc=1。
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+TAG = "[lifecycle-object-list]"
+
+LIFETIMES = {"ephemeral", "durable", "released"}
+OWNERS = {"repo", "host", "machine"}
+PHASES = {"qualify", "admit", "tidy", "discard", "release"}
+REQUIREMENTS = {"required", "conditional", "optional", "manual"}
+BLOCKED_REASONS = {"blocked-host", "blocked-env", "blocked-human", "blocked-policy"}
+# 状态闭集（契约 §4.2）
+STATES = {
+    "created", "active", "pending-promote", "promoted", "pending-archive",
+    "archived", "pending-reclaim", "reclaimed", "deleted",
+    "not_applicable", "skipped(waived)", "blocked", "failed", "kept",
+}
+
+
+def _split_row(line: str) -> list[str]:
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    return cells
+
+
+def _is_table_row(line: str) -> bool:
+    return line.strip().startswith("|") and not re.match(r"^\s*\|[\s:|-]+\|\s*$", line)
+
+
+def parse_contract(path: Path) -> tuple[dict, dict, list[str], list[str]]:
+    """返回 (objects, actions, issues, c_columns)。objects: type->(lifetime, owner)。"""
+    objects: dict[str, tuple[str, str]] = {}
+    actions: dict[str, dict] = {}
+    issues: list[str] = []
+    section = None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("## 二、"):
+            section = "A"
+            continue
+        if line.startswith("## 三、"):
+            section = "B"
+            continue
+        if line.startswith("## 四、"):
+            section = "C"
+            continue
+        if not _is_table_row(line) or line.startswith("| object_type |") or line.startswith("| action_id |"):
+            continue
+        cells = _split_row(line)
+        if section == "A" and len(cells) >= 4:
+            otype, lifetime, owner = cells[0], cells[1], cells[2]
+            lt = lifetime.split("（")[0].strip()
+            owners = [t.strip() for t in owner.split("/")]
+            objects[otype] = (lt, owner)
+            if lt not in LIFETIMES:
+                issues.append(f"A 表 `{otype}` lifetime 非法：{lt}")
+            bad_owners = [t for t in owners if t not in OWNERS]
+            if bad_owners:
+                issues.append(f"A 表 `{otype}` owner 非法：{owner}")
+        elif section == "B" and len(cells) >= 9:
+            aid = cells[0]
+            phase_raw = re.sub(r"（[^）]*）", "", cells[1]).strip()
+            phases = [t.strip() for t in phase_raw.split("/")]
+            req = re.sub(r"（[^）]*）", "", (cells[6] if len(cells) > 6 else "")).strip()
+            actions[aid] = {"phase": phase_raw, "requirement": req}
+            bad = [t for t in phases if t != "全阶段" and t not in PHASES]
+            if not phases or bad:
+                issues.append(f"B 表 `{aid}` phase 非法：{cells[1]}")
+            if req not in REQUIREMENTS:
+                issues.append(f"B 表 `{aid}` requirement 非法：{req}")
+    if not objects:
+        issues.append("A 表未解析到任何对象行")
+    if not actions:
+        issues.append("B 表未解析到任何动作行")
+    return objects, actions, issues, []
+
+
+def validate_instance(
+    obj: dict,
+    idx: int,
+    objects: dict,
+    actions: dict,
+    source: str,
+    issues: list[str],
+) -> None:
+    where = f"{source}#objects[{idx}]"
+
+    def need(key: str) -> str:
+        if key not in obj:
+            issues.append(f"{where} 缺字段 `{key}`")
+            return ""
+        return obj[key]
+
+    otype = need("object_type")
+    state = need("state")
+    lifetime = need("lifetime")
+    owner = need("owner")
+    need("object_id")
+    need("identity_value")
+    need("evidence")
+    for k in ("last_action", "next_action", "blocked", "skip_reason", "skip_authority"):
+        if k not in obj:
+            issues.append(f"{where} 缺字段 `{k}`")
+
+    if otype and otype not in objects:
+        issues.append(f"{where} object_type 未在 A 表声明：{otype}")
+        return
+    if lifetime and lifetime not in LIFETIMES:
+        issues.append(f"{where} lifetime 非法：{lifetime}")
+    if owner and owner not in OWNERS:
+        issues.append(f"{where} owner 非法：{owner}")
+    if otype in objects and lifetime and lifetime != objects[otype][0]:
+        issues.append(f"{where} lifetime 与 A 表不一致：{lifetime} ≠ {objects[otype][0]}")
+    if otype in objects and owner:
+        a_owners = [t.strip() for t in objects[otype][1].split("/")]
+        if owner not in a_owners:
+            issues.append(f"{where} owner 与 A 表不一致：{owner} ∉ {objects[otype][1]}")
+    if state and state not in STATES:
+        issues.append(f"{where} state 未在状态闭集：{state}")
+
+    for key in ("last_action", "next_action"):
+        act = obj.get(key)
+        if act in (None, ""):
+            continue
+        if act not in actions:
+            issues.append(f"{where} {key} 未在 B 表声明：{act}")
+        elif state == "skipped(waived)":
+            reason = obj.get("skip_reason")
+            authority = obj.get("skip_authority")
+            if not reason or not authority:
+                issues.append(f"{where} skipped(waived) 缺 skip_reason / skip_authority")
+            req = actions[act]["requirement"]
+            if req == "required":
+                issues.append(f"{where} required 动作 `{act}` [禁止] skipped")
+
+    blocked = obj.get("blocked")
+    if state == "blocked":
+        if not blocked:
+            issues.append(f"{where} state=blocked 缺 blocked 原因")
+        elif blocked not in BLOCKED_REASONS:
+            issues.append(f"{where} blocked 原因非法：{blocked}")
+    elif blocked:
+        issues.append(f"{where} 非 blocked 状态却填了 blocked：{blocked}")
+
+
+def iter_json_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    example = root / "skills" / "_shared" / "examples" / "lifecycle.json.example"
+    if example.is_file():
+        files.append(example)
+    for pattern in ("dev-notes/feature/*/lifecycle.json", "dev-notes/feature/*/test-reports/**/lifecycle.json"):
+        files.extend(p for p in root.glob(pattern) if p.is_file())
+    return files
+
+
+def main(argv: list[str]) -> int:
+    root = Path(argv[1]).resolve() if len(argv) >= 2 else Path(__file__).resolve().parents[3]
+    contract = root / "skills" / "_shared" / "references" / "lifecycle-object-contract.md"
+    issues: list[str] = []
+    if not contract.is_file():
+        print(f"{TAG} 契约缺失：{contract}")
+        return 1
+    objects, actions, issues, _ = parse_contract(contract)
+
+    json_files = iter_json_files(root)
+    if not json_files:
+        issues.append("未找到任何 lifecycle 实例文件（example 缺失）")
+    for path in json_files:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            issues.append(f"{path} 解析失败：{exc}")
+            continue
+        for idx, obj in enumerate(data.get("objects", [])):
+            validate_instance(obj, idx, objects, actions, str(path.relative_to(root)), issues)
+
+    if issues:
+        print(f"{TAG} {len(issues)} 处问题：")
+        for item in issues:
+            print(f"{TAG} - {item}")
+        return 1
+    print(
+        f"{TAG} OK（A={len(objects)} 对象类型 / B={len(actions)} 动作 / "
+        f"{len(json_files)} 个实例文件）"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

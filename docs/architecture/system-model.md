@@ -79,6 +79,7 @@ Line（对象生命周期）
 - **mode**：一个格子（能力）或一条路径（流程）。`profile` / `action` 是 mode 选择器。
 - **skill**：mode 的包；一个 skill 可有多个 mode；类型属于 mode，不属于 skill。
 - **contract**：声明 / 证据 / 缝的规则正文；报告、证据、声明、台账、回收、规范归属都是契约族。
+- **生命周期对象**：对象类型 / 寿命（ephemeral / durable / released）/ 归属（repo / host / machine）/ 动作 DAG / 阶段 owner 的唯一权威 = skills/_shared/references/lifecycle-object-contract.md（A/B/C 三表）；主链 qualify → admit，	idy / discard / elease 为 admit 后旁路。
 - **carrier**：skill（AI 编排）、entry（`deploy/deploy.sh` 动词）、CLI（分发）；carrier 只承载，不定义判定。
 
 **流程 vs 能力**：
@@ -108,6 +109,6 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表（P2 落地）；本�
 
 本模型的决策源为本 change `define-andops-2x` 的 design D1-D8（5 线 / 6 权限 / skill 组合 / 判定器 / 报告契约 / 规范归属 / docs 模型 / 阶段门）；change 归档后以本文为准。
 
-**最后更新**：2026-11-14
+**最后更新**：2026-11-15
 **版本**：2.1
 **相关文件**：[README.md](README.md)（架构导航）、[../README.md](../README.md)（文档地图）、[../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md](../../openspec/changes/archive/2026-11-13-define-andops-2x/design.md)（决策源）

@@ -1,24 +1,17 @@
 # 残留物回收契约（跨载体）
 
-本文件是**残留物回收的统一契约**：定义「谁回收什么、凭什么判据、以什么账记账」。消费方（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）以指针引用本文件，[禁止] 在本 skill 标准内复述正文。
+本文件是**残留物回收的执行契约**：定义「凭什么判据删、以什么账记账、授权门槛怎么定」。对象类型、寿命、归属与阶段 owner 的唯一权威是 `./lifecycle-object-contract.md`（A 对象生命周期表 + B 动作表）；本文件只保留回收侧的判据、授权与账目投影。[禁止] 在本文件或 skill 标准内维护第二份对象矩阵。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
-> 判据权威分工：对象归属与生命周期终点 = `./norms/AGENTS-deploy.md` §八；`recycle` / `prune` 的判据与四步 = `./norms/AGENTS-deploy.md` §3.2；删除前置判据与终态核查 = `./safety-redlines.md` §三。
+> 判据权威分工：对象归属与生命周期终点 = `./norms/AGENTS-deploy.md` §八；`recycle` / `prune` 的判据与四步 = `./norms/AGENTS-deploy.md` §3.2；删除前置判据与终态核查 = `./safety-redlines.md` §三；对象 / 动作 / 阶段 owner = `./lifecycle-object-contract.md` §二 / §三 / §五。
 
-## 一、对象矩阵
+## 一、对象与阶段 owner（指针）
 
-每条对象只有一个**主回收**所有者（生命终点、本轮）与一个**兜底**所有者（漏项与存量）。两者都不得为空。
+对象类型、`lifetime`（ephemeral / durable / released）、`owner`（repo / host / machine）、`close_disposition` 见 `./lifecycle-object-contract.md` §二；动作的 `phase` / `executor` / `requires` / 跳过语义见其 §三 / §五。
 
-| 对象 | 产生者 | 主回收（本轮） | 兜底（漏项 / 存量） | 载体 | 授权档 |
-|---|---|---|---|---|---|
-| feature 分支（本地） | 开发 / 准出 | `and-feature-admit` | `and-feature-discard` | git | 甲 / 乙 |
-| feature 分支（远端） | 准出推送 | `and-feature-admit`（仅本次） | `and-feature-discard`（A 类批量） | git | 乙 |
-| 本地工作树 | 开发 | `and-feature-admit` | `and-feature-discard` | 判据无关（见 §二） | 甲 |
-| 目标机工作树 | 部署供给 | `and-feature-admit` | `and-feature-discard` | 目标机 git | 乙 |
-| `ns` + 镜像 tag | 测试 / 部署派生 | `and-feature-admit`（经入口 `recycle`） | `and-feature-discard`（经入口显式指认） | 入口 | 丙 |
-| Job / pod / 一次性域 | `test` 提交 | 入口持有期（`ttlSecondsAfterFinished` + 收证即清） | `and-feature-discard`（对账后经入口） | 入口 | 无 / 乙 |
-| change（归档） | 合并后 | `and-feature-admit`（本轮） | `and-feature-admit`（存量归档同一写权） | openspec | 人判放行 |
-| 会话 | 会话运行 | `and-env-tidy`（闲置回收） | `and-feature-discard`（甲档） | 宿主 | 甲 |
+- **reclaim 动作**（admit 阶段）只作用于 `ephemeral` 对象；`durable` / `released` [禁止] 进入候选面。
+- **会话**（`session`，ephemeral / host）：admit 拥有 `handoff` + `archive-session`（人经宿主 UI 归档，skill 复核 `archivedSessionIds`）；宿主不支持删除时记 `blocked-host`，[禁止] 交给 `and-env-tidy` 接管；tidy 只审计历史 / 孤儿。
+- **每条对象只有一个主回收（admit，本轮）与一个兜底（`and-feature-discard`，漏项 / 存量）**；两者都不得为空。
 
 **授权三档**（形态不同，门槛不降）：
 
@@ -45,16 +38,18 @@
 - **候选非空时判据失败只锁该层**：镜像判据取不到 → 只锁镜像 tag（记「不应删（判据不可得）」），不阻断 `ns` 回收与域 GC。
 - **「脏」不构成阻断**：工作树「脏」只要内容可由 git 还原即可删；不可还原才保留并记原因。
 
-## 三、四态账
+## 三、四态账（reclaim 动作的状态投影）
 
-所有载体共用同一词汇，[禁止] 各写一套：
+四态账是 `lifecycle-object-contract.md` §三 `reclaim` 动作在报告层的**状态投影**；所有载体共用同一词汇，[禁止] 各写一套：
 
-| 态 | 语义 | 是否失败 |
-|---|---|---|
-| `已回收` | 删除请求生效且事后复核对象消失 | 否 |
-| `已不存在` | 目标本就不存在（幂等重入命中） | 否 |
-| `不应删`（必须附因） | 判据判定保留：被共享引用 / 判据不可得 / 仍活跃 / 不可由 git 还原 | 否（合法成功态） |
-| `失败` | 删除请求失败或事后复核仍可见 | 是 |
+| 态 | 语义 | 是否失败 | 对应 C 状态 |
+|---|---|---|---|
+| `已回收` | 删除请求生效且事后复核对象消失 | 否 | `reclaimed` / `deleted` |
+| `已不存在` | 目标本就不存在（幂等重入命中） | 否 | `not_applicable` |
+| `不应删`（必须附因） | 判据判定保留：被共享引用 / 判据不可得 / 仍活跃 / 不可由 git 还原 | 否（合法成功态） | `kept` 或 `blocked`（附因） |
+| `失败` | 删除请求失败或事后复核仍可见 | 是 | `failed` |
+
+**会话归档不走本表**：`session` 是 `host` 对象，动作为 `archive-session`（宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`，[禁止] 把「已回收」误读成「会话已删」。
 
 ## 四、不变量
 
@@ -83,5 +78,6 @@
 ## 变更记录
 
 - 2026-11-12：初版（`close-reclaim-chain` P1）——三档授权、六类对象矩阵、四态账、单一兜底出口与「本轮 / 存量」分界。
+- 2026-11-15：对象矩阵改为指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威）；会话 owner 改为 admit（handoff + archive-session），tidy 只审计；四态账标注为 reclaim 动作的状态投影，会话归档不走本表。
 
 **相关文件**：`./norms/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
