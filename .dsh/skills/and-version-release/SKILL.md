@@ -24,10 +24,11 @@ metadata:
 ## 未来职责（草案，非本次实现）
 
 - master 的**发布**：版本号决策 / tag（`v<主>.<次>.<补>`）/ 发布物。与 `and-feature-admit` 的边界待该能力实现时定（本 change 将「发布动作」暂留 `and-feature-admit`，本 skill 未来只管版本 / tag）。
+- **生命周期契约**（`../_shared/references/lifecycle-object-contract.md`）：本 skill 未来只承担 `release` 阶段的 `release` 动作——只消费 `durable` 对象（master-commit / durable image），产生 `released`（release-artifact / tag）；**是 admit 之后的旁路**，不参与 admit 主链，[禁止] 参与临时对象回收。
 
 ## 边界
 
-- 不做集成收口（归 `and-feature-admit`）、不做开发后验证（归 `and-feature-qualify`）、不做环境看管（归 `and-env-tidy`）。
+- 不做集成收口（归 `and-feature-admit`）、不做开发后验证（归 `and-feature-qualify`）、不做环境看管（归 `and-env-tidy`）、不参与生命周期 `reclaim` / `handoff`（归 admit）。
 
-**最后更新**：2026-10-05
+**最后更新**：2026-11-15
 **版本**：0.0.0（占位）

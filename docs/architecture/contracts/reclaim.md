@@ -2,13 +2,13 @@
 
 ## 1. 定位与读者
 
-- **本文**：回收契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/reclaim-contract.md`](../../../skills/_shared/references/reclaim-contract.md)。
+- **本文**：回收契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/reclaim-contract.md`](../../../skills/_shared/references/reclaim-contract.md)；对象类型 / 寿命 / 归属 / 阶段 owner 的唯一权威在 [`../../../skills/_shared/references/lifecycle-object-contract.md`](../../../skills/_shared/references/lifecycle-object-contract.md)（A/B/C 三表）。
 - **读者**：admit / tidy / discard 作者、环境维护者。
 - **不覆盖**：删除前置判据与终态核查（归 `skills/_shared/references/safety-redlines.md` §三）；入口 `recycle` 判据（归 `norms/AGENTS-deploy.md` §3.2）。
 
 ## 2. 对象与 owner
 
-每对象一个主回收（本轮）与一个兜底（漏项 / 存量）：feature 分支 / 本地工作树 / 目标机工作树 / ns + 镜像 tag / Job / pod / change / 会话。
+对象类型、`lifetime`（ephemeral / durable / released）与 `owner`（repo / host / machine）以 A 表为唯一权威；回收动作只作用于 `ephemeral`。每对象一个主回收（admit，本轮）与一个兜底（`and-feature-discard`，漏项 / 存量）；**会话由 admit 端到端收口**（handoff → 人归档 → 复核 `archivedSessionIds`），tidy 只审计历史 / 孤儿。
 
 ## 3. 授权三档
 
@@ -18,8 +18,13 @@
 
 ## 4. 四态账
 
-所有载体共用同一词汇；[禁止] 各写一套。可删性判据与载体无关，载体只决定执行命令。
+四态账是 `reclaim` 动作的状态投影（C 表 `reclaimed` / `not_applicable` / `kept|blocked` / `failed`）；所有载体共用同一词汇；[禁止] 各写一套。可删性判据与载体无关，载体只决定执行命令。**会话归档不走四态账**（host 对象用 `archived` / `blocked-host`）。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+## 5. 主链与旁路
+
+- 主链：`qualify → admit`；admit 成功后全部 `ephemeral` 必须终态（deleted / archived / blocked）。
+- 旁路（admit 后）：`tidy`（只读盘点孤儿）、`discard`（授权删除孤儿）、`release`（durable → released，归 `and-version-release`）。
+
+**最后更新**：2026-11-15
+**版本**：2.1
 **相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）

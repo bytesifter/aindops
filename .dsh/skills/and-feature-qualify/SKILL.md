@@ -82,6 +82,7 @@ metadata:
 - 执行入口、验证闭环、档位差异、冲突判定、change↔代码一致性核对、部署驱动、报告体例 [必须] 运行时引用 `references/verify-standards.md`（skill 内部唯一权威）。
 - 分层测试与报告落点遵循 `./norms/AGENTS-test.md` §一 / §三。
 - 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 执行 `qualify` 阶段动作（`commit` / `compile` / `build` / `test` / `ensure-ready` / `supply-worktree` / `up` / `collect` / `push` / `report`），并 [必须] 创建 / 更新本轮 C 实例表 `dev-notes/feature/<iteration>/lifecycle.json`（对象行随动作更新）；[禁止] 回收动作。
 
 ## 反触发
 

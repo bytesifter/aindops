@@ -35,6 +35,7 @@ worktree-audit（盘点） --> tidy（看管/固化） --> discard（受控删�
 - 盘点读取单源 = `and-worktree-audit`；tidy / discard [禁止] 自行盘点。
 - 候选 [必须] 带尖端 SHA / ns / tag；删除前逐条复验。
 - `and-env-tidy` 不删除代码对象；`and-feature-discard` 才删除。
+- **生命周期边界（A/B/C）**：tidy 只承担 udit（历史 / 孤儿只读盘点，发现当轮未收口记「admit 未收口」、[禁止] 接管）；discard 只承担 delete（经授权孤儿 / 未合并 ephemeral，[禁止] 碰 durable / released）；权威 = ../../../skills/_shared/references/lifecycle-object-contract.md。
 
 ## 5. 环境 ↔ 机器缝（S4）
 
@@ -47,6 +48,6 @@ worktree-audit（盘点） --> tidy（看管/固化） --> discard（受控删�
 - 不做内容审计（归知识线）。
 - 不做应用制品生产（归入口）。
 
-**最后更新**：2026-11-13
+**最后更新**：2026-11-15
 **版本**：2.0
 **相关文件**：[../system-model.md](../system-model.md)、[../../../skills/and-worktree-audit/SKILL.md](../../../skills/and-worktree-audit/SKILL.md)、[../../../skills/and-env-tidy/SKILL.md](../../../skills/and-env-tidy/SKILL.md)

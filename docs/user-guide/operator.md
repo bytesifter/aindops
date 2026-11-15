@@ -23,12 +23,13 @@
 ```text
 开发 -> qualify -> assess -> admit -> master
                          |
-                         +--> tidy -> discard（环境侧）
+                         +--> tidy / discard / release（旁路）
 ```
 
 - 证据落迭代 `test-reports/latest/**`；门禁只读 `summary.json`。
 - 判定器只出建议；qualify / admit 自行计算 allowed。
 - 报告随产物提交；T1 骨架 → T2 追加。
+- **主链与旁路**：`qualify → admit` 为主链；`tidy`（历史盘点）/ `discard`（授权删除孤儿）/ `release`（发布 durable）均为 admit 后旁路。admit 成功后全部 `ephemeral` 对象必须终态（删除 / 归档 / blocked）；`tidy` / `discard` 不接管当轮对象。生命周期清单（C 表）落迭代 `lifecycle.json`；权威 = `skills/_shared/references/lifecycle-object-contract.md`。
 
 ## 4. 停止与交人
 
@@ -41,5 +42,5 @@
 - 需求采集走 `and-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记 / 定级交 `and-workitem-ledger`。
 
 **最后更新**：2026-11-15
-**版本**：2.1
+**版本**：2.2
 **相关文件**：[project-owner.md](project-owner.md)、[maintainer.md](maintainer.md)

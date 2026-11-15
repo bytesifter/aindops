@@ -165,10 +165,15 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 
 ### 能力登记表（opencode / dsh）
 
-| 宿主 | sessions | worktrees | app-state |
-|---|---|---|---|
-| opencode | 读 + 写（`session delete`） | 读 + 建删（治理） | 读（`opencode.db` 回收） |
-| dsh | 读（元数据 / 闲置 / 子代理） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
+> 对象类型 / 寿命 / 归属的语义权威是 `./lifecycle-object-contract.md` §二（A 表）；本表只登记**宿主能力槽位**（能不能做），不定义对象。
+
+| 宿主 | sessions | session_archive | worktrees | app-state |
+|---|---|---|---|---|
+| opencode | 读 + 写（`session delete`） | 无（`N/A（opencode 无归档）`） | 读 + 建删（治理） | 读（`opencode.db` 回收） |
+| dsh | 读 + 归档（宿主 UI） | `host-ui` | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
+
+- dsh 的 `sessions` 删除仍为 `N/A（dsh 不支持 会话删除）`；`session_archive=host-ui` 只表示可在宿主 UI 归档，不表示 skill 可写宿主。
+- `session` 对象的生命周期语义（ephemeral / host / `archive-session` 动作 / `blocked-host`）见 `./lifecycle-object-contract.md` §二 session 行、§三 `archive-session` 动作行。
 
 消费方按表判：能力缺失 → `N/A（<宿主> 不支持 <能力>）`（记法权威见 `./base-definition.md`）+ 引导人工；能力存在但读取失败 → 红（fail-closed）。
 
@@ -190,6 +195,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 - 2026-11-06：价值盘点扩展（可选键：领先提交主题 / ahead-behind 计数（vs master 与 vs origin）/ 逐 worktree change 任务完成度；detached 以 head sha 充当 ref；逐 worktree openspec 调用复用 `../worktree_branch_changes.py` 的 Windows shim 兼容入口）
 - 2026-11-07：载体感知活跃 + B 形态进度（可选键：`last_activity` 三挂点——per-site = max(会话 time_updated, committerdate) / per-branch = committerdate / per-change = change 目录 master 最后提交时间（登记未提交 = `registered-uncommitted` 新生，stale_days = 0）+ `stale_days`（距盘点整天数）+ 顶层 `changes_registry[]`（per-change 行）+ `branch_tasks` 分支侧 tasks.md 勾选读取（`ls-tree` 判存缺、失败存疑、勾选口径与 openspec 一致））
 - 2026-11-14：DSH 源（项目锚点 / 双形态会话 / 投影兜底 / subagent 归档继承 / 文件 mtime 闲置 / `worktree_source=git` + E3 N/A；新增 `session_source=dsh`、顶层 `idle_source`、`sessions[].source` / `idle_source` / `archived`、`source_reasons.sessions` DSH 源名 + 记因值，与能力登记表）
+- 2026-11-15：能力登记表新增 `session_archive` 列（dsh=`host-ui`，sessions=`读 + 归档（宿主 UI）`，删除仍 `N/A（dsh 不支持 会话删除）`）；对象语义改指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威），本表只登记宿主能力槽位。
 - 2026-11-07：数据面换代（一审入口改 `opencode db` 只读 SELECT：Q1 `project` / Q2 `session_v2` / Q3 `worktree`；回退链 db → API → CLI 逐级记因；四条护栏（SELECT 闸 / argv 数组 / schema 指纹 / 禁碰 db 文件）；空集 ≠ 失败；`sessions[]` 增 `time_idle` + `parent_id`，`session_source` 增 `db`，新增 `worktree_source` / `unregistered_worktrees`（双向差集，E3 机械判据）/ `source_reasons` / `db_probe`，`worktree_to_session` 增主会话标题、`time_idle` 与 `session_count`；per-site 活跃改取 `time_idle` 并记 `session_clock`；`project.worktree` 取代 `project_directory` 为 projectID canonical；tidy 闲置判定仍取 `time_updated`——有意留边界，另立 change 再议）
 
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）

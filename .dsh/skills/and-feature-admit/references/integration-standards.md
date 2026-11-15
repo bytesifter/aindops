@@ -67,15 +67,16 @@
 
 [必须] 合并后在**任何副作用**（回收派生对象 / 归档 / 收口 / 发布）之前跑 `python ../_shared/worktree_merge_form.py --dir <master> --feature "$feature" --before "$before"`：`ok` -> 记 `merge_sha`；`invalid` / 退出 `2` -> 停，报告 HEAD、两父与 reason，[禁止] 继续归档与发布。恢复（回到 `before` 重做 `--no-ff`）是破坏性动作，[必须] 经人确认；冲突解决后重新合并的，[必须] 重新记录 `before` 再跑上述两步。
 
-[必须] 合并后回收获分支 **生命终点 6 件套**（判据与四态账唯一权威 = `../../_shared/references/reclaim-contract.md` §一 / §三），按操作类型分属：
+[必须] 合并后回收获分支 **生命周期临时对象**（对象类型 / 动作 / 阶段 owner 唯一权威 = `../../_shared/references/lifecycle-object-contract.md` §二 / §三 / §五；判据与四态账投影 = `../../_shared/references/reclaim-contract.md` §一 / §三），按操作类型分属：
 
 - **目标机工作树**：归本 skill——经 ssh 直驱目标机 git `git worktree remove ~/.andops/worktrees/<project>/<分支>`（[禁止] `--force`，git 拒绝即停）。
 - **ns + 镜像 tag**：归**标准入口** `recycle --env <活跃环境> --branch <分支>`（**幂等**，主回收后可安全重入）。
 - **测试过程产物（Job / pod / 一次性域）**：归**入口**——Job 持有期由 `ttlSecondsAfterFinished`（`deploy.job_ttl`）兜底，收证成功即由 `test --collect` 删除（连带 pod）；一次性域随 `ns` 删除连带 GC。终态残留 Job 由 collect 的对象侧对账记账。
+- **会话（session，host 对象）**：归本 skill 端到端收口——产出待归档清单 → 人经宿主 UI 归档（`archive-session` 动作）→ 本 skill 复核 `archivedSessionIds`；宿主不支持时记 `blocked-host`，[禁止] 交给只读的 `and-env-tidy`。
 
-[必须] 回收的**对象归属 / 可删性判据 / 四态账**的唯一权威见 `../../_shared/references/reclaim-contract.md`；本文件只写本 skill 的编排与操作分属，[禁止] 复述其正文。
+[必须] 回收的**对象归属 / 可删性判据 / 四态账**的唯一权威见 `../../_shared/references/lifecycle-object-contract.md` 与 `../../_shared/references/reclaim-contract.md`；本文件只写本 skill 的编排与操作分属，[禁止] 复述其正文或维护第二份对象清单。
 
-[必须] 另删除该 feature 的**本地工作树与本地分支**。删除前置判据与删除终态核查的**唯一权威**见 `../../_shared/references/safety-redlines.md` §三（内容可由 git 还原的三条判据 + 删除终态四项核查），本文件不复述。编排：[必须] 先按 §三 判据证明工作树内容可由 git 还原（不满足 → 保留 + 记原因，交 `and-feature-discard`）；再按**载体无关**删除本地工作树（`git worktree remove` 或宿主受控入口如 `DELETE /api/worktree` 皆可，选定一个后 [禁止] 混用；宿主记录面见 `../../_shared/references/inventory-contract.md`），并按 §三 处置终态（空壳 → 清空目录 + 核验记录；未生效 → 保留 + 交 `and-feature-discard`）。**本地分支**删除 [必须] 先去除 upstream 误拒：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有则 `git branch --unset-upstream <分支>` → `git branch -d <分支>`（`-d` 仍把关：未并入 master 即拒、拒绝即停；全程 [禁止] `-D` / `--force`）。分支删除的**前提是它已不被 checkout**：git 注册已随工作树删除移除 → 正常删除；工作树删除未生效（分支仍被 checkout）→ 跳过并记原因。删除结果（目标机工作树 / ns / 镜像 tag / **OpenCode 记录是否已消失** / 目录 / 分支 / **Job 与 pod 是否已清**）记入收口报告；未收敛项记原因并入报告「异常」，[必须] 交 `and-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `and-env-tidy`（后者只读）。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
+[必须] 另删除该 feature 的**本地工作树与本地分支**。删除前置判据与删除终态核查的**唯一权威**见 `../../_shared/references/safety-redlines.md` §三（内容可由 git 还原的三条判据 + 删除终态四项核查），本文件不复述。**会话前置**：本地工作树所属会话已归档或不存在才可删；否则记 `不应删（会话未归档）`，保留并写交接项（判据见 `../../_shared/references/lifecycle-object-contract.md` §二 session 行）。编排：[必须] 先按 §三 判据证明工作树内容可由 git 还原（不满足 → 保留 + 记原因，交 `and-feature-discard`）；再按**载体无关**删除本地工作树（`git worktree remove` 或宿主受控入口如 `DELETE /api/worktree` 皆可，选定一个后 [禁止] 混用；宿主记录面见 `../../_shared/references/inventory-contract.md`），并按 §三 处置终态（空壳 → 清空目录 + 核验记录；未生效 → 保留 + 交 `and-feature-discard`）。**本地分支**删除 [必须] 先去除 upstream 误拒：探上游（`git for-each-ref --format='%(upstream)' refs/heads/<分支>`）→ 有则 `git branch --unset-upstream <分支>` → `git branch -d <分支>`（`-d` 仍把关：未并入 master 即拒、拒绝即停；全程 [禁止] `-D` / `--force`）。分支删除的**前提是它已不被 checkout**：git 注册已随工作树删除移除 → 正常删除；工作树删除未生效（分支仍被 checkout）→ 跳过并记原因。删除结果（目标机工作树 / ns / 镜像 tag / **OpenCode 记录是否已消失** / 目录 / 分支 / **Job 与 pod 是否已清**）记入收口报告；未收敛项记原因并入报告「异常」，[必须] 交 `and-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `and-env-tidy`（后者只读）。对象归属与术语（本地工作树 / 目标机工作树）见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] 合并冲突（`git merge` 冲突）→ 停下报告冲突文件清单（`git -C <master> diff --name-only --diff-filter=U`），经确认后按其方案解决并重新合并，[禁止] 自动决定冲突解法。
 
