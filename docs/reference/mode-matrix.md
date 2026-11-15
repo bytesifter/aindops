@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：16 个 `and-*` skill 的 **skill × mode** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system.md`](../technical/mode-system.md)。
+- **本文**：17 个 `and-*` skill 的 **skill × mode** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system.md`](../technical/mode-system.md)。
 - **读者**：操作者、维护者。
 - **不覆盖**：各 mode 行为见 `SKILL.md`。
 
@@ -30,6 +30,7 @@
 | and-upstream-audit | audit | 能力 | 知识 | — |
 | and-article-validate | validate | 能力 | 知识 | — |
 | and-workitem-ledger | register / grade / close | 能力 | 治理 | — |
+| and-requirement-harvest | harvest | 能力 | 知识 | — |
 
 ## 3. 读法
 

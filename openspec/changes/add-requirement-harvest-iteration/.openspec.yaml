@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-15
+goal: 为已隔离的 W6 add-requirement-harvest 建立独立迭代三件套（README / requirements / design
+  / test-plan），并把 W6 tasks 的旧 closeout 迭代引用改为
+  2026.11.15-add-requirement-harvest；只写迭代文档，不实现 skill。
+skip_specs: true

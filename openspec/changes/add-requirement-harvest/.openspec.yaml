@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-14
+goal: 新增 and-requirement-harvest 单 mode 能力（五轮需求采集：真实度/意图/现实/台账/变更映射），并在同一 change
+  内记录 D-06「所有 skill 单 mode 化」候选与 master 登记去向。
+skip_specs: true
