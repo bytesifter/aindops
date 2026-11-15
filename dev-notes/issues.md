@@ -42,6 +42,7 @@
 | F-48 | 规范 | W4/W5 的 `norms/` 根语义矛盾：写“目标项目禁止建 `norms/` 根目录、team 在 `norms/team/`”，但 `norms/team/` 必然要求 `norms/` 目录存在；checker 会把合法目录判失败 | W4 `tasks.md:21`；W5 `design.md:41`、`:90`；目标 myagent `norms/business` | 目标项目 checker 误报 / 迁移受阻 | 49 [3,4,1,1,2] | P2 | 待修 | W4/W5 update-change |
 | F-49 | 规范 | `deployBusinessNorms` 无条件写 `.andops-norms.json`，W4 未定义生成物忽略；master worktree 已出现未跟踪 `norms/business/.andops-norms.json`，目标 myagent 已提交 | `cli/src/opencode.ts:1083`、`:1115`；master `git status` 的 `?? norms/business/.andops-norms.json`；myagent `git ls-files` | 生成物每轮 dirty / 入库 | 49 [3,4,1,1,2] | P2 | 待修 | W4 补规则 + 目标治理 |
 | F-50 | skill | qualify 目标机原始执行留档（runs/ junit/rc/summary）无回传入库义务，目标机为唯一副本；本轮回收前经 admit 回传清偿 | `dev-notes/feature/2026.11.15-unify-lifecycle-object-list/test-reports/runs/`（3 个 run 目录未跟踪、仅存目标机 worktree）；scp 回传 + 本轮 T1 入库；`norms/AGENTS-test.md` §3.2 | 原始 junit/rc 是 summary 的派生源，目标机回收即丢失，证据链降级为只信 summary | 71 [3,5,4,2,3] | P1 | 待修 | `require-qualify-runs-rebate`（拟立；qualify 收证后原始件回传入库） |
+| F-51 | 回收 | C 表 blocked 行的终态流转无 owner / 触发器 / 记账落点：admit 记 blocked 即达合法终态（契约 §六.2），但 blocked → reclaimed/deleted 的后续无人推进（如人完成 archive-session 后删本地 worktree/分支）；discard 兜底发现面只读 tidy 治理报告、不含历史 C 表 blocked 行；C 表随归档冻结为快照 [禁止] 回改 | `dev-notes/governance/20261115-161524/report.md` C 表 local-worktree / local-feature-branch 两行 blocked-human；`skills/_shared/references/lifecycle-object-contract.md` §六.2；`skills/and-feature-discard/SKILL.md`（候选来源 = tidy 报告） | blocked 型残留跨轮累积、靠 tidy 无主扫描滞后兜底（F-38 先例重演路径）；「每条对象有主回收与兜底、两者都不得为空」的承诺对 blocked 行落空 | 70 [3,5,3,3,3] | P1 | 待修 | `close-blocked-row-loop`（拟立；tidy audit 纳入历史 C 表 blocked 行为兜底输入 + discard 兜底侧记终态；与 F-38 执行通道互补） |
 
 ## 已关闭（索引）
 
@@ -69,4 +70,4 @@
 | F-32 | 运行日志退出证据留档闭集：runs 归档不含 `*.log`，闭集 = junit / rc / suites.rc / summary | retire-fallback-evidence-face（(11-g) 契约断言与迁移守恒通过；归档 2026-11-14-retire-fallback-evidence-face，merge 332d06a0） | 2026-11-14 |
 
 **最后更新**：2026-11-15
-**版本**：2.2
+**版本**：2.3
