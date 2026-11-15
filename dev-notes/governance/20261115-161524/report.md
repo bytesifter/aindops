@@ -55,12 +55,18 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <T2 填：结果 / 原因> |
-| unit | 未执行(待 T2) | <T2 填：N passed / N failed / 原因> |
-| integration（系统内） | 未执行(待 T2) | <T2 填：结果 / 原因> |
-| e2e | 未执行(待 T2) | <T2 填：结果 / 原因> |
+| 部署（`--branch`=master） | 已执行 | master worktree 更新至 c227bf9b（ff）→ G0 check pass → build 幂等成功（零工作负载零镜像产出）→ up 幂等创建 ns andops-master → 就绪复核 pass；warm 钩子入口未暴露，记不适用 |
+| unit | 已执行 | andops 452/452 pass、cli 115 pass+2 skip（0 failed；skip 无 invalid_skips 字段）；载体 shared-runner；指纹 51f2d3dd（= c227bf9b 树）；evidence/unit/{andops,cli}/summary.json |
+| integration（系统内） | 已执行 | systest andops 29/29 pass；载体 shared-runner；指纹 51f2d3dd；evidence/systest/andops/summary.json |
+| e2e | 已执行 | pass（演练步 smoke/recycle/entry-contract 全过；指纹 51f2d3dd）；evidence/e2e/summary.json——F-43/F-46 已知 fail 本轮未复现（F-46 的 EV_ROOT 泄漏未发生，T2 显式 EV_ROOT 下 contract 步通过） |
 
-- 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑（integration-standards.md §九）；失败不阻断收口，仅出报告驱动新迭代。T2 证据落 `dev-notes/governance/20261115-161524/evidence/`（EV_ROOT 显式固定，一轮一目录）；目标机原始件回传入库。
+- 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑（integration-standards.md §九）；失败不阻断收口，仅出报告驱动新迭代。T2 证据落 `dev-notes/governance/20261115-161524/evidence/`（EV_ROOT 显式固定，一轮一目录）；目标机原始件 `evidence/runs/`（4 个 run：unit×2 / systest / e2e）已回传入库。
+- 证据由入口（收集方）从 junit / Job 结果派生（`summary.json` 均带 code_fingerprint 51f2d3dd 与 carrier）；T2 期 Job 经 `test --collect` 收证即清，一次性域用后即清。
+
+## 要点更正与追加（T2）
+
+- T2 集成验证四层全绿（unit / systest / e2e 全 pass，指纹 51f2d3dd 同 c227bf9b 树）；F-43 / F-46 已知缺口本轮未复现。
+- e2e 演练含 recycle 步，ns `andops-master` 已随演练回收（零工作负载，下次 up 幂等重建）。
 
 ## 生命周期对象清单
 
@@ -83,6 +89,11 @@
 | runs-evidence | test-evidence | dev-notes/feature/2026.11.15-unify-lifecycle-object-list/test-reports/runs/ | durable | repo | admit | promoted | promote | - | 目标机唯一副本 scp 回传 + T1 入库（F-50 已登记） | null | null | null |
 | iteration-docs | iteration-docs | dev-notes/feature/2026.11.15-unify-lifecycle-object-list/ | durable | repo | admit | promoted | promote | - | merge 3f25f5f5 随合并入库 | null | null | null |
 | report | report | dev-notes/governance/20261115-161524/report.md | durable | repo | admit | created | report | - | T1 骨架提交；T2 后填空追加 | null | null | null |
+| job-t2-unit-andops | job | andops-unit-andops-51f2d3dd（T2） | ephemeral | machine | admit | reclaimed | collect | - | test --collect 收证即清（一次性域用后即清） | null | null | null |
+| job-t2-unit-cli | job | andops-unit-cli-51f2d3dd（T2） | ephemeral | machine | admit | reclaimed | collect | - | test --collect 收证后即清 | null | null | null |
+| job-t2-systest | job | andops-systest-andops-51f2d3dd（T2） | ephemeral | machine | admit | reclaimed | collect | - | test --collect 收证即清 | null | null | null |
+| k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | - | e2e 演练 recycle 步回收（零工作负载，下次 up 幂等重建） | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261115-161524/evidence/ | durable | repo | admit | promoted | report | - | scp 回传 + T2 证据提交入库（21 文件含 runs/ 4 run） | null | null | null |
 
 - C 行 `object_type` / `last_action` / `next_action` 均引用契约 A / B 表闭集；`state` 用契约 §4.2 闭集；`lifecycle.json` 同步落 `dev-notes/feature/2026.11.15-unify-lifecycle-object-list/lifecycle.json`（checker rc=0）。
 
