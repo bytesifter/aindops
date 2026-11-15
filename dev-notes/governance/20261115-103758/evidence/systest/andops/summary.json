@@ -1,0 +1,28 @@
+{
+  "layer": "systest",
+  "unit": "andops",
+  "status": "pass",
+  "code_fingerprint": "5e3b8ee3e86fb2cbe46a463a924c732d41df82eee78ccb1fa295dd617e5424fd",
+  "timestamp": "2026-11-15T10:42:55+08:00",
+  "counts": {
+    "cases": 29,
+    "passed": 29,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "timing": {
+    "submit_at": null,
+    "terminal_at": 1794710575,
+    "collected_at": 1794710575,
+    "terminal_elapsed": null
+  },
+  "parallelism": {
+    "workers": 1,
+    "suite_max_elapsed": 18,
+    "target_seconds": 240,
+    "law": "v1"
+  }
+}

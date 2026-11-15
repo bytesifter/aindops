@@ -11,8 +11,9 @@
 
 - 本轮合并：1 个分支（feature/add-requirement-harvest，归档 2 个 change）；未合并：0 个
 - 归档：2 个 change；收口提交 / 发布：T1 结构提交与报告骨架已推送 origin/master
-- 需要你处理 / 异常：本轮 test-plan 三层表态全 `not_needed`（有理由），G3 按等价捷径通过；master 集成验证待 T2（见 §master 集成验证结果）
-- master 集成验证：四行记 `未执行(待 T2)`，T2 填实
+- 需要你处理 / 异常：目标机 T2 隔离工作树含未跟踪证据、`git worktree remove` 被拒（F-38 复发，交 and-feature-discard 乙档）；e2e 未执行（F-46 未修，见 §异常）
+- master 集成验证：unit / static / systest 全绿（同指纹 5e3b8ee3）；e2e 记 `not_executed`（F-46）
+- T2 补充：unit/andops 438/438、unit/cli 115/117（2 skipped、0 failed）、systest/andops 29/29 全 pass；static `shell-syntax` rc=0
 
 ## 合并门禁与合并
 
@@ -52,6 +53,7 @@
 |------|----------------|------|------|
 | M | `integrate: add-requirement-harvest 收口（归档 2 change）` | 成功 | T1 结构提交：归档产物随此提交入库；合并提交 9deff090 已在链上 |
 | M | `docs(admit): 集成收口报告骨架 20261115-103758` | 成功 | T1 报告骨架提交：本报告随此提交入库，T2 只填空与追加 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261115-103758（unit/static/systest 全绿 5e3b8ee3；e2e 记账 F-46）` | 成功 | T2 证据提交：evidence/ 回传入库 + §九 填空 + 要点 / 异常追加 |
 
 - 收口判定：提交仅限本次运行产物（归档产物 + 报告骨架）；HEAD 领先 `origin/master` → 发布；两者解耦。
 - 未纳入本次提交：`norms/business/.andops-norms.json`（CLI 生成空锁，untracked，非本次运行产物，owner=andops-cli）。
@@ -60,13 +62,14 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 待 T2 |
-| unit | 未执行(待 T2) | 待 T2 |
-| integration（系统内） | 未执行(待 T2) | 待 T2 |
-| e2e | 未执行(待 T2) | 待 T2 |
+| 部署（`--branch`=master） | 已执行 | 隔离 detached worktree `master-t2-20261115-103758` @ 6305e19（origin/master）供给；`check --json` overall=pass；`build` 零清单幂等成功 + `up` 幂等建 ns `andops-master`；收尾经入口 `recycle --env test --branch master`（已回收=1） |
+| unit | 已执行 | unit/andops 438/438 pass + unit/cli 115/117（2 skipped、0 failed）pass；static `shell-syntax` rc=0；指纹 `5e3b8ee3` |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass；指纹 `5e3b8ee3` |
+| e2e | 未执行(记账) | F-46 未修（显式 `EV_ROOT` 下 entry-contract 步继承环境值 → 挂起并覆盖同目录 unit 证据，前轮实测 >50 分钟），按既有裁定不重蹈；最终树无 e2e 证据，不阻断收口 |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。
-- 证据将落本轮档案袋 `dev-notes/governance/20261115-103758/evidence/`（显式 `EV_ROOT` / `EV_LATEST=.`，一轮一目录）。
+- 证据落本轮档案袋 `dev-notes/governance/20261115-103758/evidence/`：`unit/andops`、`unit/cli`、`systest/andops`、`checks/shell-syntax.json`，`runs/` 原始留档（junit.xml / rc.txt / suites.rc / summary.json）已回传入库；入口未暴露 `warm`，预热记「不适用」。
+- e2e 去向：台账 F-46（P1 待修，方向 `isolate-contract-ev-root`）；不属本轮交付范围，未在 T2 改代码。
 
 ## 未合并（原因）
 
@@ -86,6 +89,9 @@
 |--------|------|
 | 工具产物 | `norms/business/.andops-norms.json` 为 CLI 生成空锁（untracked），非本次运行产物，未纳入提交；owner=andops-cli |
 | 文档事实 | 迭代 `test-plan.md` 页脚「分支：feature/w6-requirement-harvest」与实际分支 `feature/add-requirement-harvest` 不一致（迭代解析按 README `**分支**` 注记已通过）；事实留痕，不阻断，后续若复跑入口解析需留意 |
+| 目标机工作树回收（master-t2 隔离载体） | `git -C ~/.andops/repos/andops.git worktree remove .../master-t2-20261115-103758` 退出 128（contains modified or untracked files：`dev-notes/governance/20261115-103758/evidence/` 未跟踪）；[禁止] `--force`，未收敛项交 `and-feature-discard` 乙档（F-38 复发） |
+| 集成验证 e2e | F-46 未修（显式 `EV_ROOT` 下 entry-contract 步继承环境值致挂起），按既有裁定不重蹈；e2e 证据记 `not_executed`，去向台账 F-46（P1 待修） |
+| 实施发现 | 无新增；既有 F-40 Q1/Q3、F-37、F-46 去向不变（台账单写者维护） |
 
 ## 图例
 
