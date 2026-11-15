@@ -36,6 +36,10 @@
 - 台账登记 / 定级 → 委托 `and-workitem-ledger`。
 - 环境 dry-run 受宿主限制时记 `not_executed`，不静默当空集。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+## 5. 规划与需求采集
+
+- 需求采集走 `and-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记 / 定级交 `and-workitem-ledger`。
+
+**最后更新**：2026-11-15
+**版本**：2.1
 **相关文件**：[project-owner.md](project-owner.md)、[maintainer.md](maintainer.md)

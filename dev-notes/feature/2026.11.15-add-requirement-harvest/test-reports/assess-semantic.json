@@ -1,0 +1,68 @@
+[
+  {
+    "gate": "docs_triad.requirements",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "requirements=ok；含需求清单 / 优先级 / 判据摘要 / 下游承接项"
+  },
+  {
+    "gate": "docs_triad.design",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "design=ok；含背景与约束 / 决策摘要 / 关键取舍 / 下游承接项"
+  },
+  {
+    "gate": "docs_triad.test_plan",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "test-plan=ok；test-stances 可解析，三条 not_needed 均有 reason"
+  },
+  {
+    "gate": "docs_triad.cross_refs",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "cross_refs=ok；test-plan 引用 R-1..R-5"
+  },
+  {
+    "gate": "iteration_binding",
+    "status": "pass",
+    "source": "worktree_merge_check.py",
+    "reason": "W6 与脚手架 change 均在 change 清单内，无孤儿 / 未声明"
+  },
+  {
+    "gate": "task_completeness",
+    "status": "pass",
+    "source": "openspec list / worktree_branch_changes.py",
+    "reason": "W6 19/19；脚手架 change 9/9"
+  },
+  {
+    "gate": "triad_chain",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.15-add-requirement-harvest/requirements.md:6-11 / design.md:6-25",
+    "reason": "R-1..R-5 → D1..D6 → 静态检查 + unit/systest/e2e 豁免理由，链覆盖无缺口"
+  },
+  {
+    "gate": "evidence_shape",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.15-add-requirement-harvest/test-reports/latest/checks/shell-syntax.json:1-8",
+    "reason": "shell-syntax rc=0；code_fingerprint ea49d06 与当前树一致；unit/systest/e2e 按 test-plan 豁免"
+  },
+  {
+    "gate": "task_judgment",
+    "status": "pass",
+    "source": "openspec list",
+    "reason": "W6 19/19、脚手架 9/9，无 apply 未完成任务"
+  },
+  {
+    "gate": "content_face",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.15-add-requirement-harvest/test-reports/norm-audit.md",
+    "reason": "norm 审计已跑：八维度通过；0 确证 / 0 待确认 / 0 未验证"
+  },
+  {
+    "gate": "waiver",
+    "status": "pass",
+    "source": "dev-notes/feature/2026.11.15-add-requirement-harvest/test-plan.md:19-31",
+    "reason": "unit / systest / e2e 均 not_needed，理由非空；静态 shell-syntax 已执行"
+  }
+]
