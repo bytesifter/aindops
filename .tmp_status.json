@@ -1,0 +1,102 @@
+﻿{
+  "changeName": "unify-lifecycle-object-list",
+  "schemaName": "spec-driven",
+  "planningHome": {
+    "kind": "repo",
+    "root": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list",
+    "changesDir": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes",
+    "defaultSchema": "spec-driven"
+  },
+  "changeRoot": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list",
+  "artifactPaths": {
+    "proposal": {
+      "outputPath": "proposal.md",
+      "resolvedOutputPath": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\proposal.md",
+      "existingOutputPaths": [
+        "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\proposal.md"
+      ]
+    },
+    "specs": {
+      "outputPath": "specs/**/*.md",
+      "resolvedOutputPath": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\specs\\**\\*.md",
+      "existingOutputPaths": []
+    },
+    "design": {
+      "outputPath": "design.md",
+      "resolvedOutputPath": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\design.md",
+      "existingOutputPaths": [
+        "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\design.md"
+      ]
+    },
+    "tasks": {
+      "outputPath": "tasks.md",
+      "resolvedOutputPath": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\tasks.md",
+      "existingOutputPaths": [
+        "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list\\openspec\\changes\\unify-lifecycle-object-list\\tasks.md"
+      ]
+    }
+  },
+  "isPlanningComplete": true,
+  "isComplete": true,
+  "applyRequires": [
+    "tasks"
+  ],
+  "nextSteps": [
+    "All planning artifacts are complete. Run openspec instructions apply --change \"unify-lifecycle-object-list\" --json to inspect implementation progress."
+  ],
+  "actionContext": {
+    "mode": "repo-local",
+    "sourceOfTruth": "repo",
+    "planningArtifacts": [
+      "proposal",
+      "specs",
+      "design",
+      "tasks"
+    ],
+    "linkedContext": [],
+    "allowedEditRoots": [
+      "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list"
+    ],
+    "requiresAffectedAreaSelection": false,
+    "constraints": [
+      "Repo-local change artifacts and implementation edits are scoped to this project."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "proposal",
+      "outputPath": "proposal.md",
+      "status": "done",
+      "requires": []
+    },
+    {
+      "id": "specs",
+      "outputPath": "specs/**/*.md",
+      "status": "skipped",
+      "requires": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "design",
+      "outputPath": "design.md",
+      "status": "done",
+      "requires": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "tasks",
+      "outputPath": "tasks.md",
+      "status": "done",
+      "requires": [
+        "specs",
+        "design"
+      ]
+    }
+  ],
+  "root": {
+    "path": "D:\\code\\andops\\.agents\\worktrees\\unify-lifecycle-object-list",
+    "source": "nearest"
+  }
+}
