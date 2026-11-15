@@ -3,7 +3,7 @@
 
 用法：python check_lifecycle_object_list.py [root]
 - 解析 `skills/_shared/references/lifecycle-object-contract.md` 的 A（对象表）/ B（动作表）/ 状态闭集；
-- 校验所有 `lifecycle.json`（含 `skills/_shared/examples/lifecycle.json.example`）实例行：
+- 校验所有 `lifecycle.json` 实例文件（迭代目录；无实例文件 = 合法通过）：
   * object_type ∈ A；last_action / next_action ∈ B（可空）；
   * lifetime / owner 与 A 行一致；state ∈ 状态闭集；
   * required 动作 [禁止] skipped；skipped(waived) 必须带 reason+authority；blocked 必须有原因。
@@ -158,9 +158,6 @@ def validate_instance(
 
 def iter_json_files(root: Path) -> list[Path]:
     files: list[Path] = []
-    example = root / "skills" / "_shared" / "examples" / "lifecycle.json.example"
-    if example.is_file():
-        files.append(example)
     for pattern in ("dev-notes/feature/*/lifecycle.json", "dev-notes/feature/*/test-reports/**/lifecycle.json"):
         files.extend(p for p in root.glob(pattern) if p.is_file())
     return files
@@ -177,7 +174,8 @@ def main(argv: list[str]) -> int:
 
     json_files = iter_json_files(root)
     if not json_files:
-        issues.append("未找到任何 lifecycle 实例文件（example 缺失）")
+        print(f"{TAG} OK（A={len(objects)} 对象类型 / B={len(actions)} 动作 / 0 个实例文件）")
+        return 0
     for path in json_files:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))

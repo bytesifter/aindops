@@ -177,11 +177,16 @@ def test_multi_owner_cell_accepted(tmp_path: Path):
     assert objects["k8s-ns"][1] == "repo / machine"
 
 
-def test_iter_json_files_finds_example(tmp_path: Path):
+def test_iter_json_files_empty_when_no_instances(tmp_path: Path):
     root = tmp_path
-    ex = root / "skills" / "_shared" / "examples"
-    ex.mkdir(parents=True)
-    f = ex / "lifecycle.json.example"
+    (root / "dev-notes" / "feature").mkdir(parents=True)
+    assert iter_json_files(root) == []
+
+
+def test_iter_json_files_finds_iteration_instance(tmp_path: Path):
+    root = tmp_path
+    it = root / "dev-notes" / "feature" / "2026.11.15-x"
+    it.mkdir(parents=True)
+    f = it / "lifecycle.json"
     f.write_text(json.dumps({"objects": []}), encoding="utf-8")
-    found = iter_json_files(root)
-    assert f in found
+    assert f in iter_json_files(root)
