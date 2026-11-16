@@ -3,7 +3,7 @@
 - 时间：2026-11-16 23:18:00
 - 分支：feature/governance-trust
 - 档位（profile）：delivery
-- 被测代码指纹：8c05c3209bfe959a14631cd69cdb3e69f149a491faca6d1e442e88e0591a51d5
+- 被测代码指纹：9b79500d73c2296cea75638312c75a629ec6f40c070e06ccddd6c84431d4f550
 - 核对对象（本步重取）：fix-governance-dataplane-failopen、close-target-worktree-reclaim、add-governance-trust-triad
 
 ## 结论

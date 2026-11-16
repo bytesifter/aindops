@@ -5,7 +5,7 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：references/verify-standards.md 2.9
-- 代码指纹：8c05c3209bfe959a14631cd69cdb3e69f149a491faca6d1e442e88e0591a51d5
+- 代码指纹：9b79500d73c2296cea75638312c75a629ec6f40c070e06ccddd6c84431d4f550
 
 ## 要点（先看这里）
 
@@ -34,10 +34,10 @@
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL 数：0；明细 `test-reports/consistency-report.md`（3 changes 逐条 design↔实现核对） |
 | 5. 推送 | 执行 | `origin/feature/governance-trust` → `f8ec3268`（先推后拉，供目标机 fetch） |
 | 6. 检出 | 执行 | 目标机 base clone fetch + `git worktree add ~/.andops/worktrees/andops/feature/governance-trust feature/governance-trust`；HEAD `f8ec3268` |
-| 7. 单元测试 | 执行 | andops：513 cases / 513 passed / 0 failed；cli：117 cases / 115 passed / 2 skipped / 0 failed；句柄 `andops-unit-{andops,cli}-8c05c320` |
+| 7. 单元测试 | 执行 | andops：513 cases / 513 passed / 0 failed；cli：117 cases / 115 passed / 2 skipped / 0 failed；句柄 `andops-unit-{andops,cli}-9b79500d` |
 | 8. 构建/部署 | 不适用 | 零工作负载项目、计划仅激活 unit；无镜像与运行时产物需 build/up（`env: auto` 但无产物） |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest not_needed` / `e2e not_needed`（各带理由）→ 不计证据义务、不记 not_executed |
-| 10. 证据 | 执行 | `latest/unit/{andops,cli}/{summary.json,report.md}` + `latest/checks/shell-syntax.json`；`runs/` 3 批次闭集回传（15 件，指纹 8c05c320 一致）；目标机工作树 `git status --porcelain -uall` 为空 |
+| 10. 证据 | 执行 | `latest/unit/{andops,cli}/{summary.json,report.md}` + `latest/checks/shell-syntax.json`；`runs/` 3 批次 8 件闭集回传（232000/232125/232216，指纹 9b79500d 一致；旧 8c05c320 批次保留为历史留档，不参与本轮门禁）；目标机工作树 `git status --porcelain -uall` 为空 |
 | 11. 提交并推送 | 执行 | 证据提交 `f8ec3268` 并推送；本轮报告与一致性报告随本提交入库 |
 
 ## 阶段耗时与目标
@@ -53,6 +53,8 @@
 
 | 位置 | 偏差 | 判定依据 |
 |------|------|---------|
+| 指纹漂移（首次取证后） | 首轮证据指纹 8c05c320；lifecycle.json 入库后代码树指纹变为 9b79500d（FINGERPRINT_EXCLUDES 不含迭代 lifecycle.json）→ 首轮证据失效 | 
+orms/AGENTS-test.md §3.2（改任一字即失效须重跑）；处置 = 在 lifecycle.json 入库后重取 static + unit 三批（指纹 9b79500d），旧批次留档 |
 | 步骤 6 检出（首次） | 入口拒跑：迭代 README 缺 `**分支**` 页脚 → `iter_dir` 判「页脚缺失」fail-closed | F-02 既有缺口（入口仍以页脚分支为匹配键，声明制未落到执行面）；处置 = README 补兼容页脚一行并复跑（steps 6 第二次成功） |
 | 门禁判定 · change 完整性 | 携带集出现 `governance-trust`（unknown 0/0 → undecidable） | 分支命名启发式 `named_change()` 把 `feature/<迭代名>` 当 change；实际 3 条 change 全 complete。人判：非真实 change，不阻断；去向见「实施发现」 |
 | 步骤 8 / 9 | 未执行 build/up 与环境层 | 计划表态豁免（`not_needed` 带理由）+ 零工作负载；**不属**「激活而未跑」，故不记 `not_executed` |
@@ -89,7 +91,7 @@
 | gate | status | 来源 | 理由 |
 |------|--------|------|------|
 | triad_chain | pass | 本报告「三件套语义对齐结论」 | R-1…R-10 → D1…D10 → unit 通过标准全覆盖 |
-| evidence_shape | pass | `latest/unit/{andops,cli}/summary.json` + `latest/checks/shell-syntax.json` | summary + report 齐备、零失败、指纹 8c05c320 一致 |
+| evidence_shape | pass | `latest/unit/{andops,cli}/summary.json` + `latest/checks/shell-syntax.json` | summary + report 齐备、零失败、指纹 9b79500d 一致 |
 | task_judgment | pass | `worktree_merge_check --completeness-only` | 3 条 change complete；幽灵条目人判非真实 change |
 | content_face | pass | 本报告「内容面审计」 | code 面无 audit 面；norm / design / article 未命中，守卫 rc=0 |
 | waiver | pass | `test-plan.md` test-stances | systest / e2e not_needed 带非空理由；未与 not_executed 混用 |
@@ -98,4 +100,4 @@
 ## 图例
 
 - 短把手：`2026.11.16-governance-trust` = 当前分支对应的迭代目录；`fix-governance-dataplane-failopen` / `close-target-worktree-reclaim` / `add-governance-trust-triad` = 本分支携带的三条 change。
-- 指纹：`8c05c320…` = 被测代码树指纹（`skills/_shared/worktree_merge_check.py:code_fingerprint`），证据寻址以它为准。
+- 指纹：`9b79500d…` = 被测代码树指纹（`skills/_shared/worktree_merge_check.py:code_fingerprint`），证据寻址以它为准。
