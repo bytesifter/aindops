@@ -65,7 +65,7 @@
 ## 四、WARNING / SUGGESTION
 
 - **WARNING**：`closeout-reclaim-channel` 9.2（活锁断开演练）未执行 → 该 change 的核心价值（残留在真实对象上被回收）尚无端到端证据；仅判据与通道落地。建议在 master 侧一轮里作为归档前置完成。
-- **WARNING**：e2e 层（`needed`）本轮未执行（执行机无 POSIX bash）→ 证据须记 `not_executed` + 原因，不得以语法校验替代运行级结论。
+- **WARNING（已解除）**：e2e 层（`needed`）**已在闭环步骤 9 实际执行**——全动词演练 build→up→check→smoke→recycle×2→entry-contract，`rc=0`，`test-reports/latest/e2e/summary.json` 记 `status=pass`（`timestamp=2026-11-16T18:14:25`）。本节前一版本写作「本轮未执行（执行机无 POSIX bash）」，那是**取证前**的预判；实跑结果表明目标机侧可执行，故更正为已执行。（执行机无 POSIX bash 仍然成立，影响的是 `deploy/tests` 的运行位置，不影响 e2e 跨缝执行。）
 - **SUGGESTION**：`closeout-evidence-prevention` 6.3 的 `requirements.md` 下游承接项已写入本迭代三件套，但「下游承接」的落地验证需等目标机轮次。
 
 ## 五、结论
