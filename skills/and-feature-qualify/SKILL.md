@@ -52,7 +52,7 @@ metadata:
 - **[门禁]** 门禁三件套（执行入口 / 改动门槛 / 迭代↔change 双向一致 / 三件套齐备与对齐）按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 的入口值见「执行入口」章，改动门槛含文档 / 配置（非仅代码），未达门槛即停、不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
 - **[门禁]** 迭代 ↔ change 双向一致按 `../_shared/references/closeout-orchestration.md` §一 第 3 项执行（一条分支可承载多个 change，无基数限制）；携带 change 集的取数口径见上一条。
-- **[门禁]** 三件套未齐备 → 停下补齐后重跑，不空跑；机械判定字段与本 skill 的 `recommended_disposition` 处置见 `../_shared/references/closeout-orchestration.md` §一，报告落点见 `references/verify-standards.md` §八。
+- **[门禁]** 三件套未齐备 → 停下补齐后重跑，不空跑；机械判定字段与本 skill 的 `recommended_disposition` 处置见 `../_shared/references/closeout-orchestration.md` §一，报告落点见 `references/verify-standards.md` §九。
 - **[义务]** **change 工件机器名硬编码自查**（advisory，非阻断）：前置门禁环读取 `_shared/worktree_merge_check.py` 判定输出的 `machine_pinning` 字段——命中条目提示改写为机制表述（判据与三态口径唯一权威 `./norms/AGENTS-deploy.md` §九，[禁止] 复述）；`dated` 条目（历史事实形态）与 `exempted_changes`（指针主题）不提示；自查结论与当轮 `machines/active` 环境快照留痕验证报告（供 admit 复判）。命中 [禁止] 阻断闭环。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
 - **[条件性义务]** **验证前本地镜像同步**（本轮改动触及 `skills/` 时）：运行 `python skills/_shared/local_copy_sync.py` 同步本 worktree 运行期副本再进入验证，使测试的 skill = 本轮改的 skill（适用判定与留痕见 standards §二）。

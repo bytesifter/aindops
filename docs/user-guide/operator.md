@@ -29,6 +29,8 @@
 - 证据落迭代 `test-reports/latest/**`；门禁只读 `summary.json`。
 - 判定器只出建议；qualify / admit 自行计算 allowed。
 - 报告随产物提交；T1 骨架 → T2 追加。
+- **T1 / T2 分栏**：T1（合并 + 归档 + 收口提交）在 master worktree；T2（master 集成验证）在每轮独立的 `master-t2-<时间戳>` detached worktree，T2 证据入库前复跑 `check_issue_ledger.py` / `check_norms.py`。
+- **豁免别混用**：计划表态的 `not_needed` 只免 T1 的证据义务；T2 跳层要单独人工确认并落收口报告「T2 豁免」行。
 - **主链与旁路**：`qualify → admit` 为主链；`tidy`（历史盘点）/ `discard`（授权删除孤儿）/ `release`（发布 durable）均为 admit 后旁路。admit 成功后全部 `ephemeral` 对象必须终态（删除 / 归档 / blocked）；`tidy` / `discard` 不接管当轮对象。生命周期清单（C 表）落迭代 `lifecycle.json`；权威 = `skills/_shared/references/lifecycle-object-contract.md`。
 
 ## 4. 停止与交人

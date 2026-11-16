@@ -14,6 +14,7 @@
 | 审计报告 | 内容面路由产出 | article / norm / design / mixed |
 | 内容面 | 迭代 README 页脚 | `code` / `article` / `norm` / `design` / `mixed` |
 | profile | 调用方 | `delivery` / `unit-only` / `smoke` |
+| profile 作用面 | 覆盖强度 | 只改**覆盖层数**（T2 按 profile 走），不改语义判据与 findings 口径 |
 
 ## 二、机械面（引擎字段）
 
@@ -44,8 +45,11 @@
 | `triad_chain` | R 项 → 技术决策 → needed 层通过标准，链覆盖无缺口 | 三件套形式齐备但语义断裂 |
 | `evidence_shape` | `summary.json` 的 `status` / `carrier` / 指纹 / 计数与声明一致，无形状矛盾 | 证据不可复核 / 与声明矛盾 |
 | `task_judgment` | 未完成任务是否属 apply 未完成 / archive 放行 | 未判 = 不放过 |
-| `content_face` | 内容面对应的审计已跑且结论足够 | 调而不记 / 结论不足 |
-| `waiver` | 计划 `not_needed` 有非空理由，且与执行面一致 | 沉默从严 / 双语义冲突 |
+| `content_face` | 内容面对应的审计已跑且结论足够（`code` 面口径由后续 change 承载，本 change 不消费） | 调而不记 / 结论不足 |
+| `waiver` | 计划 `not_needed` 有非空理由，且与执行面一致；**只豁免证据义务**（T1 / G3 消费），T2 的集成覆盖另记、不继承本题 | 沉默从严 / 双语义冲突 / 拿计划豁免当 T2 覆盖 |
+
+- `waiver` 与 T2 覆盖的分离口径：本轮若 T1 跳层而 T2 跑层（或反之）**不构成矛盾**，两者语义不同、报告分栏记；T2 要跳层 [必须] 有独立人工确认记录（层 / 理由 / 确认人 / 时间）。
+- `content_face` 的 `code` 面口径 [禁止] 在本 rubric 内发明；本轮 `code` 面按「不适用（无 audit 面）」记，待承载该口径的 change 落地后再纳入判据。
 
 语义 findings [必须] 带可指认来源（文件 + 行 / 报告路径）；[禁止] 拍脑袋。
 
