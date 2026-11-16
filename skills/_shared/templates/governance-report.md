@@ -91,7 +91,7 @@
 |----------|------|------|
 | worktree | <W# / dir> | 已删除 / 删除被拒(原因) |
 | branch | <name> | 已删除 / 跳过(无分支) |
-| session | <ses_… / <UUID>> | 已删除 / 保留(活跃) / N/A（dsh 不支持 会话删除） |
+| session | <ses_… / <UUID>> | 已归档（cleanup=…）/ 已删除 / 保留(活跃) / 保留（宿主拒绝）/ 通道不可用 |
 
 ### 环境回收（目标机分支派生对象）
 
@@ -114,19 +114,19 @@
 
 | 对象 | 沙箱 | 会话 | 分支(保留) |
 |------|------|------|-----------|
-| <W# / dir> | 已删除 | 已删除 | <branch> 待合并（交 and-feature-admit） |
+| <W# / dir> | 已删除 | 已归档（dsh）/ 已删除（opencode） | <branch> 待合并（交 and-feature-admit） |
 
 ### 纯会话回收（master/游离会话, 仅删会话）
 
 | 类别 | 会话 | 闲置 | 结果 |
 |------|------|------|------|
-| master 会话 / 游离会话 | <ses_… / <UUID>> | <天数> | 已删除 / N/A（dsh 不支持 会话删除） |
+| master 会话 / 游离会话 | <ses_… / <UUID>> | <天数> | 已删除（opencode）/ 已归档（dsh）/ 保留（活跃 / 宿主拒绝）/ 通道不可用 |
 
 ### 会话明细（master 会话展开）
 
 | 会话 | 状态 | 闲置 | 处置 |
 |------|------|------|------|
-| <ses_… 「title」> | 活跃/闲置 | <天数> | keep / recycle |
+| <ses_… 「title」> | 活跃/闲置 | <天数> | keep / recycle（dsh 归档） |
 
 ### 保留
 
@@ -162,7 +162,7 @@
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
 - **短把手**：`M` = master；`W1/W2…` = 迭代 worktree；完整路径**只在「图例」出现一次**；图例**随每份报告自带**（快照自洽），不复用跨报告编号。
-- **取值枚举**（权威在 `../../references/inventory-contract.md`，此处只列报告可见值）：`worktree_source` ∈ `db` / `api` / `cli` / `git`；`idle_source` ∈ `file-mtime` / `table` / `unknown`；`session_source` ∈ `db` / `dsh` / 降级值；宿主能力缺失记 `N/A（<宿主> 不支持 <能力>）`。DSH 会话删除 `N/A` 引导人工（[禁止] 直接删 `~/.dsh/sessions` 文件）；`worktree_source=git` 时 E3 / 注册表对账记 `N/A`。
+- **取值枚举**（权威在 `../../references/inventory-contract.md`，此处只列报告可见值）：`worktree_source` ∈ `db` / `api` / `cli` / `git`；`idle_source` ∈ `file-mtime` / `table` / `unknown`；`session_source` ∈ `db` / `dsh` / 降级值；宿主能力缺失记 `N/A（<宿主> 不支持 <能力>）`。DSH 会话：有 `archive_session` 工具 → `已归档（cleanup=…）`；无工具 → `通道不可用` 并引导人工；宿主拒绝（仍有运行中工作）→ `保留（宿主拒绝）`。[禁止] 直接删 `~/.dsh/sessions` 文件；`worktree_source=git` 时 E3 / 注册表对账记 `N/A`。
 - **报告 [必须] 独立于被删除的会话存在**；**总览节在动手（含删会话）前先落盘**，结果节动手后补落。
 
 ## 版本记录
@@ -179,4 +179,5 @@
 - 2026-10-24：新增契约小节 `## 派生残留（无主）`（集群侧对账，`and-feature-discard` 第二候选来源；「未观测」三态）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句（密度基准，[禁止] 照抄）
 - 2026-11-08：落盘路径随 dev-notes 动作分类学改版——`governance/<YYYYmmdd-HHMMSS>.md` 平文件 → `governance/<YYYYmmdd-HHMMSS>/report.md` 时间戳子目录 + 固定文件名（对齐文档规范顶层动作分类学）
+- 2026-11-16：DSH 会话经宿主 `archive_session` 工具归档；会话结果取值换代（`已归档（cleanup=…）` / `保留（宿主拒绝）` / `通道不可用`），删除仅 discard 经授权（`delete_session`）
 - 2026-11-14：DSH 宿主口径同步——头部「应用」补宿主源链解析、「会话闲置阈值」补取源（opencode `time_updated` / dsh `idle_source=file-mtime`）、新增「数据面」行（宿主版本 / `session_source` / `worktree_source` / E3 N/A）；会话结果列补 DSH `N/A（dsh 不支持 会话删除）`；填写规则补取值枚举与 DSH 记因

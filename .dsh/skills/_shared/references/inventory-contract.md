@@ -170,10 +170,11 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 | 宿主 | sessions | session_archive | worktrees | app-state |
 |---|---|---|---|---|
 | opencode | 读 + 写（`session delete`） | 无（`N/A（opencode 无归档）`） | 读 + 建删（治理） | 读（`opencode.db` 回收） |
-| dsh | 读 + 归档（宿主 UI） | `host-ui` | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
+| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
 
-- dsh 的 `sessions` 删除仍为 `N/A（dsh 不支持 会话删除）`；`session_archive=host-ui` 只表示可在宿主 UI 归档，不表示 skill 可写宿主。
-- `session` 对象的生命周期语义（ephemeral / host / `archive-session` 动作 / `blocked-host`）见 `./lifecycle-object-contract.md` §二 session 行、§三 `archive-session` 动作行。
+- dsh 的会话写动作以**当前会话实际可用工具**为准：当前会话具备 `archive_session` / `delete_session` 且语义为宿主归档集合 → skill 直驱；工具缺失或语义不符 → 回退宿主 UI（`session_archive=host-ui`）：归档交人、删除记 `N/A（dsh 不支持 会话删除）` 并说明「通道不可用」。插件装配归宿主 profile，不落项目声明面。
+- 直驱只经宿主工具；[禁止] 直接删 `~/.dsh/sessions` 等宿主文件（绕过宿主状态账）。删除的宿主前置（已归档、默认 dry-run、路径校验）由插件把守，skill 侧仍须逐对象授权。
+- `session` 对象的生命周期语义（ephemeral / host / `archive-session` / `delete-session` 动作 / `blocked-host`）见 `./lifecycle-object-contract.md` §二 session 行、§三 `archive-session` / `delete-session` 动作行。
 
 消费方按表判：能力缺失 → `N/A（<宿主> 不支持 <能力>）`（记法权威见 `./base-definition.md`）+ 引导人工；能力存在但读取失败 → 红（fail-closed）。
 
@@ -186,6 +187,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 
 ## 版本记录
 
+- 2026-11-16：dsh 会话写动作接入宿主插件工具通道（`archive_session` / `delete_session`）——能力以当前会话实际可用工具为准，缺失或语义不符回退 `host-ui`；删除不再是绝对 `N/A`。
 - 2026-09-27：初版（三 skill 共用盘点）
 - 2026-09-28：治理化改造（dirty/in_merge/is_master、`-C` 锁定）
 - 2026-09-28：项目锚点改造（openspec changes 数据源、四对象关联、orphan 标记、merged_to_master 前置）

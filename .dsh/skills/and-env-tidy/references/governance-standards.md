@@ -59,13 +59,13 @@
 
 ## 五、会话闲置回收与未合并对象
 
-[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 删除会话（先固化后回收）；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。DSH 无会话删除能力 → 记 `N/A（dsh 不支持 会话删除）` 并引导人工（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
+[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。opencode 删除会话；dsh **只归档、不删除**——闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 调用 `delete_session`，[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
 
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
-[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 回收（仅删会话记录），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
+[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 回收（opencode 删会话记录；dsh 归档），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
 
-[必须] 对未合并 master 的分支：分支 [必须] 保留（change in-progress → 迭代在飞；否则待合并 pending_merge，**合并门禁与 feature→master 合并归 `and-feature-admit`**）；其沙箱与会话按会话闲置判定回收（recycle：回收沙箱+会话，保留分支）。
+[必须] 对未合并 master 的分支：分支 [必须] 保留（change in-progress → 迭代在飞；否则待合并 pending_merge，**合并门禁与 feature→master 合并归 `and-feature-admit`**）；其沙箱与会话按会话闲置判定回收（recycle：opencode 回收沙箱 + 会话；dsh 回收沙箱并归档会话；保留分支）。
 
 ## 六、change 状态门控
 
