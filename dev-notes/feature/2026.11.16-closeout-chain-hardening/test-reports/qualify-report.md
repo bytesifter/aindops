@@ -96,7 +96,19 @@
 
 - `recommended_disposition`：**block**（触发条件 `evidence_shape=fail`）
 - 可复核 CRITICAL 数：**2**（上表两条 `evidence_shape` 命中，均带 `<file>:<lines>`）
-- **本 skill 的 allowed 计算**：按停止纪律第 5 条（带 `<file>:<lines>` 证据的 CRITICAL）→ **停**,不推送,交人裁决。
+- 原始 `recommended_disposition`：**block**（`evidence_shape=fail`）
+- **人工裁决（waiver）**：用户于 2026-11-16 会话内裁定 **放行**（记录见下），故本 skill 的 `allowed` 计算结果为 **true（经人判覆盖）**，留痕不隐藏。
+
+### waiver 记录（evidence_shape 两条）
+
+| 项 | 内容 |
+|----|------|
+| 豁免对象 | `evidence_shape` 的 F1（e2e 计数五桶 `null` + 无口径标注）与 F2（unit/cli 两个 skipped 用例理由为空 → `invalid_skips=2`） |
+| 理由 | 两项均**非本迭代引入**：F1 根因在入口 `deploy.sh` 的 e2e 证据生成分支（从未填 `counts`）；F2 根因在 junit→summary 的 skipped 理由透传与既有 `cli/test/*.mjs` 的跳过标记写法。修任一项都要改 `deploy.sh` 或 `cli/`（均**不在** `code_fingerprint` 排除面）→ 提交即改变指纹、三层证据全部失效并须整套重跑；且改动面超出本迭代四个 change 的声明范围 |
+| 确认人 | 用户（本会话内显式裁决） |
+| 时间 | 2026-11-16 |
+| 去向 | 下一轮：① `deploy.sh` e2e `evidence_emit` 补 `counts`（套件级按 1 例）与 report 计数口径行；② `junit → summary.json` 的 skipped 理由透传（空理由须记 `invalid_skips` 并使该证据 `fail`）；③ 既有两个 cli 跳过用例补真实理由 |
+| 边界 | 本 waiver **不放宽安全红线**，也不改变「可复核 CRITICAL 数 = 2」这一事实记录；它只表示「该两条 CRITICAL 经人判不阻断本轮推送」 |
 
 ## 图例
 
