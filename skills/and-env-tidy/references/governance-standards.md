@@ -47,6 +47,12 @@
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期 / 无会话时 [必须] 记入 `## 已合并载体残留（无主）` 交 `and-feature-discard` 乙档；会话仍活跃时保留沙箱（固化链见 §三）。
 
+[必须] **目标机分支残留审计（只读枚举）**：枚举目标机 bare 仓（`~/.andops/repos/<project>.git`）的分支 ref，按「被工作树占用 / 无工作树已合并孤儿 / 无工作树未合并孤儿」三类投影（三类由盘点字段二元组得出），后两类 [必须] 逐条带**尖端 SHA** 入报告 `## 目标机分支残留（无主）`。列语义与表格骨架的唯一权威 = `../../_shared/templates/governance-report.md`，字段结构与降级三态的唯一权威 = `../../_shared/references/inventory-contract.md`（`target_branches` / `target_branches_source`），本条 [禁止] 复述列语义。`target_branches: null`（未观测）→ 记「**未观测（原因）**」，[禁止] 以「空集」代替。本项 **候选 ≠ 授权**：删除归 `and-feature-discard`（乙档批量 / 逐对象授权），本 skill [禁止] 删除目标机分支。
+
+[必须] **已归档会话审计（只读枚举）**：枚举宿主归档面命中（`archivedSessionIds`）且会话目录仍在的对象（盘点字段 `archived_sessions`），入报告 `## 已归档会话（可删候选）`；「可删候选」**不构成授权**——删除归 `and-feature-discard` 甲档（逐对象授权、`delete_session` 前置已归档 + `dry_run` 预览），本 skill [禁止] 删除会话（§五 归档口径不变）。`archived_sessions_source` 取值与未观测记法同上。
+
+[必须] **stash 残留审计（只读枚举）**：枚举 `git stash` 堆栈（盘点字段 `stashes`），按 `../../_shared/references/safety-redlines.md` §三 判据机械投影「可还原」（改动件是否在可达对象集内），入报告 `## stash 残留`；不可还原 [必须] 附因并列入丢失清单。处置 **候选 ≠ 授权**：交 `and-feature-discard` 甲档逐对象授权，本 skill [禁止] `git stash drop` / 写动作。
+
 [必须] **集群侧派生残留对账（cluster → 台账反向枚举）**：派生规则变更后旧名不可由分支台账推出（`./norms/AGENTS-deploy.md` §四 造态政策），ns 残留 [必须] 自集群侧反向对账——经 ssh 目标机**只读**执行 `kubectl get ns -o json`（只读直连依据 `../../_shared/references/safety-redlines.md` §二 测试验证类只读条款），按归属标注（`<项目>-ns-owner`，入口部署时写）优先、ns 前缀（`deploy/project.yaml` 项目身份）兜底圈定本项目 ns，与**分支台账**判主：① 归属分支活且未合并 → 有主保留；② 已合并或分支消亡 → **派生残留**，入报告稳定小节 `## 派生残留（无主）`，交 `and-feature-discard` **丙档**（经入口 `recycle --ns --branch` 执行）；③ 无标注且前缀不匹配 → **未归类保守保留**并报告标注。[禁止] 直连集群执行变更；[禁止] 以「无异常」替代对账记录。镜像 tag 的占用证据源沿用本节「应用制品 / 缓存占用分析」的 registry 画像（本对账只判 ns 归属）。
 
 [禁止] 本 skill 发起任何 git 写动作（`branch -d` / `-D` / `worktree remove` / `--force`）或入口回收动词；发现残留只记账并交办，[禁止] 以「本 skill 兜底」为由自行删除。
@@ -91,7 +97,9 @@
 
 [必须] 每次治理产出**环境治理报告**并落盘。[必须] 报告**分两次写同一文件**：**总览节**在动手前先落盘 → 固化/清理 → **结果节**动手后补落（保证「会话删除前总览已在盘上」）。
 
-[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 / 总览 / 残区 / 图例）可自由排布，**交接面**（契约小节 `## 候选对象（未合并）` 与 `## 派生残留（无主）`）稳定、[禁止] 改动；机器读面 = 无。
+[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 / 总览 / 残区 / 图例）可自由排布，**交接面**（契约小节 `## 候选对象（未合并）` / `## 派生残留（无主）` / `## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` / `## 已归档会话（可删候选）` / `## stash 残留`）稳定、[禁止] 改动；机器读面 = 无。
+
+[必须] **盘点取源记法 `inventory_source`**：报告头部「数据面」行 [必须] 记盘点取源——复用最近一份盘点报告 → `inventory_source=reuse:<报告路径>`；未命中而自跑引擎 → `inventory_source=self-run:<原因>`。取值口径见 §四 的审计义务与 `../SKILL.md` 的委托段，本文件不复述判定顺序。
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/AGENTS-docs.md` §1.8）。
 
@@ -116,6 +124,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-14
-**版本**：2.3
+**最后更新**：2026-11-16
+**版本**：2.4
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

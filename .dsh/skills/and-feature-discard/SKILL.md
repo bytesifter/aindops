@@ -45,16 +45,15 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；[禁止] 自主发现并删除——候选 [必须] 来自治理报告或分支台账（三源见下）。
-- **已合并载体 [禁止] 逐对象废弃**（甲档）；仅可经**乙档批量兜底**回收（批量清单 + 一次授权 + 全量尖端 SHA，判据 = 已并入主干）；其**派生残留**（ns / 镜像 tag）仅经入口显式指认（丙档）——载体 / 残留二分与三档授权见 `references/discard-standards.md` §五，归属判据 `../../_shared/references/reclaim-contract.md` §一。
+- **已合并载体 [禁止] 逐对象废弃**（甲档）；载体 / 残留二分与三档授权见 `references/discard-standards.md` §五。
 - [必须] 逐对象**人工授权**（对象 + 理由）；删除前展示**丢失清单**。
 - [必须] **远端**删除单独确认（本地先行、远端后置）。
-- 不可逆动作失败即停；强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**。
-- [禁止] 删除**当前会话**所在的 worktree；[禁止] `--force` 绕过未经授权的 git 拒绝。
-- （共享块见 `../_shared/references/safety-redlines.md`；破坏性条款见其 §四；运行时基础定义见 `../_shared/references/base-definition.md`。）
+- 强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**；[禁止] 删除**当前会话**所在的 worktree。
+- 共享安全地板（不可逆动作 / 删除判据 / 破坏性红线）见 `../_shared/references/safety-redlines.md`（正文唯一权威，本文件不复述）；运行时基础定义见 `../_shared/references/base-definition.md`。
 
 ## 需要做的事（义务）
 
-- **[门禁]** 执行入口 = master worktree；[必须] 存在本轮输入之一：`and-env-tidy` 治理报告 / `and-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `and-env-tidy` 或出分支台账）。
+- **[门禁]** 执行入口按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 另有输入门槛：[必须] 存在本轮输入之一——`and-env-tidy` 治理报告 / `and-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `and-env-tidy` 或出分支台账）。
 - **[义务]** 读报告候选（两稳定小节：`候选对象（未合并）` + `派生残留（无主）`；报告 = 菜单，非通行证）。
 - **[义务]** 逐个归纳：**主要内容** + **删除会丢什么**（丢失清单）+ 是否已被 master 取代。
 - **[义务]** 交人**逐对象挑选**（授权对象 + 理由）。
@@ -69,8 +68,10 @@ metadata:
 
 ## 标准驱动
 
-- 候选来源与报告定位、报告=菜单口径、逐对象复验规则、对象清单与删除序列、远端单独确认、当前会话排除、报告要求 [必须] 运行时引用 `references/discard-standards.md`（skill 内部唯一权威）。
 - 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+- 本 skill 专属（候选来源与报告定位、报告=菜单口径、逐对象复验规则、对象清单与删除序列、远端单独确认、当前会话排除、报告要求）[必须] 运行时引用 `references/discard-standards.md`（skill 内部唯一权威）。
+- 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。
 - 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `discard` 阶段 `delete` 动作——经人授权的孤儿 / 未合并 `ephemeral` 对象；[禁止] 碰 `durable` / `released`；只读 C 实例表。
 
 ## 反触发
@@ -82,5 +83,5 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 盘点经 `../_shared/`（只读）；本 skill 负责编排、归纳、人交互、写操作执行与报告。
+- 与共享模块的分工矩阵见 `../_shared/references/closeout-orchestration.md` §五；盘点经 `../_shared/`（只读），本 skill 负责编排、归纳、人交互、写操作执行与报告。
 - 契约文档：`../_shared/references/`（inventory / gate / classify）。

@@ -18,7 +18,7 @@ def test_worktree_audit_is_environment_inventory():
 def test_tidy_delegates_inventory():
     text = TIDY.read_text(encoding="utf-8")
     assert "委托 `and-worktree-audit`" in text
-    assert "不再自行盘点" in text
+    assert "inventory_source" in text  # 实态口径：复用 / 自跑并记因（change closeout-residue-surface 6.1） in text
 
 
 def test_discard_consumes_inventory_report():

@@ -100,6 +100,15 @@
   worktrees_api: [{directory, strategy}],
   orphan_records: [{directory, strategy}],
   unregistered_worktrees: [{directory, branch, head}] | null,
+  target_branches: [{name, tip_sha, worktree_attached, worktree_path, merged_to_master,
+                   behind_master, subject, last_commit_unix, undecidable, machine}] | null,
+  target_branches_source,
+  target_branch_summary: {attached, orphan_merged, orphan_unmerged, undecidable} | null,
+  stashes: [{ref, commit, message, base_branch, files, restorable, unreachable_files}] | null,
+  stashes_source,
+  archived_sessions: [{id, title, directory, dir_path, size_bytes, mtime_unix,
+                   idle_days, archived, source, idle_source}] | null,
+  archived_sessions_source,
   git_worktrees: [{directory, head, branch?, detached?, bare?,
                    dirty, in_merge, is_master, merged_to_master,
                    ahead_master?, behind_master?, commit_subjects?, origin_ref?,
@@ -133,6 +142,9 @@
 - `sessions[].category`：会话归属类别——`master`（directory 等于 master worktree 目录）/ `attached`（属于其他 git worktree）/ `orphan`（directory 为空，或不属于任何 git worktree；即游离会话，供纯会话治理）
 - `correlations`：change↔分支按 **命名（`feature/<change>`）优先、回退分支 diff 命中 `openspec/changes/<name>/`（排除 `archive/`）**、分支↔worktree 按 checkout、worktree↔会话按 location；孤儿区标记未关联对象——`orphans.sessions` 含 directory 为空或无 worktree 归属的会话（含空目录会话）
 - `orphan_records`：OpenCode 已保存 worktree 中**不在 `git_worktrees`** 的目录（记录在、git 无）；供治理对账处置（判据见 `../../worktree_classify.py`）
+- `target_branches` / `target_branches_source`（2026-11-16 起，change `closeout-residue-surface`）：**目标机 bare 仓分支面**（经只读 ssh 一条 `for-each-ref refs/heads` + 一条 `worktree list --porcelain` 求差；祖先判定在**本机**对象库做，[禁止] 逐条 ssh）。三类 = 二元组投影 `worktree_attached` × `merged_to_master`（`attached` / `!attached && merged` / `!attached && !merged`），`target_branch_summary` 为计数投影。`target_branches_source` ∈ `observed` / `unobserved:<reason>`（`declaration-root-*` / `active-missing` / `active-malformed` / `machine-env-*` / `project-namespace-missing` / `ssh-failed:<尾部>`）；**未观测时 `target_branches: null`**，[禁止] 用 `[]` 冒充空集（判据同 `F-28`）。`veredict`：本机缺对象 -> `merged_to_master: null` + `undecidable: object-not-local`（[禁止] 默认 false）。
+- `stashes` / `stashes_source`（2026-11-16 起）：**仓库级 stash 清单**。`restorable` = `skills/_shared/references/safety-redlines.md` §三「内容可由 git 还原」的机械投影（每个改动文件 stash 侧 blob 是否在 `git rev-list --objects --all` 可达集内），不可达文件入 `unreachable_files`；`stashes_source` ∈ `git` / `unobserved:git-failed:<尾部>`，失败置 `null`。
+- `archived_sessions` / `archived_sessions_source`（2026-11-16 起，DSH）：**已归档会话候选面** = `archivedSessionIds ∩ 目录存在`，与 `sessions` 的 id 集合**无交集**（`sessions` 语义不变）。行含 `size_bytes`（目录递归字节）/ `mtime_unix` / `idle_days`（按会话文件 mtime 现算）。非 DSH 宿主或无 `workspace.json` -> `unobserved:not-dsh-host` / `unobserved:project-<reason>`，[禁止] 记空集。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 逐对象授权与复验。
 - `unregistered_worktrees`（2026-11-07 起）：`git_worktrees` 中**不在已保存 worktree 注册表**的目录（git 在、记录无），`[{directory, branch, head}]`；**仅 `worktree_source = "db"` 时可信**，API / CLI 回退时注册表不可得会给空表、差集变全量误报，故置 `null`（存疑）。E3 的机械判据 = `orphan_records` ∪ `unregistered_worktrees` 双向差集
 - `source_reasons`（2026-11-07 起）：回退链逐级记因 `{project?, sessions?, worktrees?}`，值为被淘汰级别的失败原值（如 `db-failed:<...>`）；成功走一审时为空对象 `{}`。**DSH 例外**：`sessions` 兼记源名与记因值（`source=dsh-projcache` / `source=dsh-dir-scan`，混合来源为 `source=dsh-dir-scan+dsh-projcache`，另叠加 `cache-miss` / `format-unknown` / `zstd-unavailable` 等）。报告「口径与记因」原值引用
 - `db_probe`（2026-11-07 起）：schema 指纹 `{opencode_version, tables, queries}`——`opencode --version` 原值、本轮命中表名（`project` / `session_v2` / `worktree`）、单条查询 `{table, ms, ok}`；不参与判定，只供表名 / 字段漂移时追断点。未发起 db 查询时 `tables` / `queries` 为空、`opencode_version` 为 `null`

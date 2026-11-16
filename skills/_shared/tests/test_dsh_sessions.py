@@ -106,3 +106,30 @@ def test_format_unknown_version_recorded(tmp_path, monkeypatch):
     sessions, reasons = dsh_sessions.build_sessions(proj, home=home)
     assert len(sessions) == 1
     assert "format-unknown" in reasons.get("format", "")
+
+
+def test_archived_sessions_candidate_requires_existing_dir(tmp_path, monkeypatch):
+    """归档候选面 = archivedSessionIds ∩ 目录存在；与 sessions 无交集。"""
+    home, proj, cache = _setup(tmp_path)
+    top = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    gone = "11111111-1111-1111-1111-111111111111"
+    live = "22222222-2222-2222-2222-222222222222"
+    _add(proj, f"session-{top}")
+    _add(proj, f"session-{live}")
+    _proj(cache, top, r"D:\code\andops", "archived-title")
+    (home / "storages" / "workspace.json").write_text(json.dumps({
+        "global": {"archivedSessionIds": [f"session-{top}", f"session-{gone}"]}
+    }), encoding="utf-8")
+    frames = {
+        proj / f"session-{top}" / "session.v4.jsonl.zstd": {"cwd": r"D:\code\andops"},
+        proj / f"session-{live}" / "session.v4.jsonl.zstd": {"cwd": r"D:\code\andops"},
+    }
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: frames.get(Path(p)))
+    archived, _ = dsh_sessions.build_archived_sessions(proj, home=home)
+    assert [row["id"] for row in archived] == [top]         # 归档且目录存在才入选
+    assert archived[0]["title"] == "archived-title"
+    assert archived[0]["archived"] is True
+    assert isinstance(archived[0]["size_bytes"], int)
+    assert isinstance(archived[0]["idle_days"], float)
+    sessions, _ = dsh_sessions.build_sessions(proj, home=home)
+    assert {row["id"] for row in archived} & {row["id"] for row in sessions} == set()

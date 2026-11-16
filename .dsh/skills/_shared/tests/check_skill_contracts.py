@@ -279,6 +279,38 @@ def is_placeholder_skill(data: dict | None) -> bool:
     return "占位" in description and "未实现" in description
 
 
+CLOSEOUT_SKILLS = (
+    "and-feature-qualify",
+    "and-feature-admit",
+    "and-env-tidy",
+    "and-feature-discard",
+)
+
+
+def closeout_reference_issues() -> list[str]:
+    """I9 收口链钩子：四个收口 skill 各自 [必须] 引用 closeout-orchestration.md 与 safety-redlines.md。
+
+    守的纪律：`norms/AGENTS-skill.md` §四「skill 标准不复述规范正文」+ change
+    `closeout-residue-surface` design D7——跨 skill 编排事实收敛到
+    `_shared/references/closeout-orchestration.md` 单一正文、安全地板只留指针；
+    钩子缺失即意味着正文回流进 SKILL（漂移起点）。
+    """
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        if skill_dir.name not in CLOSEOUT_SKILLS:
+            continue
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, body = parse_frontmatter(skill_md)
+        if is_placeholder_skill(data):
+            continue
+        for needle in ("closeout-orchestration.md", "safety-redlines.md"):
+            if needle not in body:
+                issues.append(f"{rel(skill_md)}：缺收口链钩子（未引用 {needle}）")
+    return issues
+
+
 def chapter_issues() -> list[str]:
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -455,6 +487,7 @@ def main() -> int:
     frontmatter = frontmatter_issues()
     templates = template_audience_issues()
     modes = mode_issues()
+    closeout = closeout_reference_issues()
 
     for issue in surfaces:
         print(f"{TAG} 四面：{issue}")
@@ -470,6 +503,8 @@ def main() -> int:
         print(f"{TAG} 模板声明：{issue}")
     for issue in modes:
         print(f"{TAG} 模式：{issue}")
+    for issue in closeout:
+        print(f"{TAG} 收口链：{issue}")
 
     total = (
         len(surfaces)
@@ -479,11 +514,12 @@ def main() -> int:
         + len(frontmatter)
         + len(templates)
         + len(modes)
+        + len(closeout)
     )
     print(
         f"{TAG} 契约守卫：{total} 处命中（四面 {len(surfaces)} / 旧名 {len(names)} / "
         f"模态 {len(modal)} / 章结构 {len(chapters)} / frontmatter {len(frontmatter)} / "
-        f"模板声明 {len(templates)} / 模式 {len(modes)}）"
+        f"模板声明 {len(templates)} / 模式 {len(modes)} / 收口链 {len(closeout)}）"
     )
     return 1 if total else 0
 

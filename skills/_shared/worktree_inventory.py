@@ -69,6 +69,7 @@
 """
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -77,6 +78,7 @@ import sys
 import time
 from pathlib import Path
 
+import declaration_root
 import worktree_branch_changes
 import dsh_source
 import dsh_sessions
@@ -424,6 +426,242 @@ def fetch_feature_branches(master_dir):
     return result
 
 
+# ---------- 目标机只读面：bare 仓分支（task 1.x）----------
+
+REMOTE_TIMEOUT = 10
+REFS_MARK = "===REFSPANEL==="
+WT_MARK = "===WTPANEL==="
+
+
+def _machine_coords(master_dir):
+    """机器声明面 -> 目标机坐标。返回 (coords|None, reason)。
+
+    坐标读法：`<声明面根>/machines/active` 取机器名（忽略 `#` 行后须恰一条），
+    再读 `machines/<名>.env` 的 `HOST` / `SSH_USER`。[禁止] 臆测默认机。
+    规则正文 = `./norms/AGENTS-deploy.md` §九（本函数只做读取）。
+    """
+    host_dir, why = declaration_root.detect(master_dir)
+    if not host_dir:
+        return None, "declaration-root-" + str(why)
+    base = Path(master_dir) / host_dir / "machines"
+    try:
+        lines = [ln.strip() for ln in (base / "active").read_text(encoding="utf-8-sig").splitlines()]
+    except OSError:
+        return None, "active-missing"
+    names = [ln for ln in lines if ln and not ln.startswith("#")]
+    if len(names) != 1:
+        return None, "active-malformed"
+    values = {}
+    try:
+        for ln in (base / (names[0] + ".env")).read_text(encoding="utf-8-sig").splitlines():
+            m = re.match(r"^([A-Z_]+)=(.*)$", ln.strip())
+            if m:
+                values[m.group(1)] = m.group(2).strip()
+    except OSError:
+        return None, "machine-env-missing:" + names[0]
+    if not values.get("HOST") or not values.get("SSH_USER"):
+        return None, "machine-env-incomplete:" + names[0]
+    return {"machine": names[0], "host": values["HOST"], "ssh_user": values["SSH_USER"]}, None
+
+
+def _project_namespace(master_dir):
+    """项目命名空间（`deploy/project.yaml` 首键 `namespace`）；缺失返回 None。"""
+    try:
+        text = (Path(master_dir) / "deploy" / "project.yaml").read_text(encoding="utf-8-sig")
+    except OSError:
+        return None
+    for ln in text.splitlines():
+        m = re.match(r"^namespace:[ \t]*([A-Za-z0-9._-]+)", ln)
+        if m:
+            return m.group(1)
+    return None
+
+
+def _remote_read(host, user, script, timeout=REMOTE_TIMEOUT):
+    """只读 ssh：脚本经 base64 传输（避开引号转义）。返回 (rc, stdout, stderr)。"""
+    payload = base64.b64encode(script.encode("utf-8")).decode("ascii")
+    return run([
+        "ssh", "-o", "BatchMode=yes", "-o", f"ConnectTimeout={timeout}",
+        f"{user}@{host}", f"echo {payload} | base64 -d | bash -s",
+    ])
+
+
+def _split_panels(out):
+    """按标记切两段；缺失标记的单段视为空。"""
+    refs, wt, panel = [], [], None
+    for ln in out.splitlines():
+        if ln.strip() == REFS_MARK:
+            panel = refs
+            continue
+        if ln.strip() == WT_MARK:
+            panel = wt
+            continue
+        if panel is not None:
+            panel.append(ln)
+    return refs, wt
+
+
+def _parse_target_refs(lines):
+    """`%(refname:short)|%(objectname)` -> [(name, sha)]。"""
+    rows = []
+    for ln in lines:
+        if "|" not in ln:
+            continue
+        name, sha = ln.split("|", 1)
+        name, sha = name.strip(), sha.strip()
+        if name and re.fullmatch(r"[0-9a-f]{40}", sha):
+            rows.append((name, sha))
+    return rows
+
+
+def _parse_worktree_branches(lines):
+    """`git worktree list --porcelain` -> {branch: path}（跳过 bare / detached）。"""
+    out, path = {}, None
+    for ln in lines:
+        if ln.startswith("worktree "):
+            path = normalize(ln[len("worktree "):].strip())
+        elif ln.startswith("branch refs/heads/") and path:
+            out[ln[len("branch refs/heads/"):].strip()] = path
+    return out
+
+
+def _branch_tip_facts(master_dir, sha):
+    """本机对象库判定尖端事实。返回 dict；本机缺对象时 `merged_to_master=None` + 记因。"""
+    code, _, _ = git(master_dir, "cat-file", "-e", sha + "^{commit}")
+    if code != 0:
+        return {"merged_to_master": None, "behind_master": None, "subject": None,
+                "last_commit_unix": None, "undecidable": "object-not-local"}
+    merged = git(master_dir, "merge-base", "--is-ancestor", sha, "master")[0] == 0
+    behind_out = git(master_dir, "rev-list", "--count", sha + "..master")[1].strip()
+    behind = int(behind_out) if behind_out.isdigit() else None
+    subject = git(master_dir, "log", "-1", "--format=%s", sha)[1].strip() or None
+    ct = git(master_dir, "log", "-1", "--format=%ct", sha)[1].strip()
+    return {
+        "merged_to_master": merged,
+        "behind_master": behind,
+        "subject": subject,
+        "last_commit_unix": int(ct) if ct.isdigit() else None,
+        "undecidable": None,
+    }
+
+
+def fetch_target_branches(master_dir, remote=None, facts=None):
+    """目标机 bare 仓分支面（只读）。返回 (rows|None, source)。
+
+    source ∈ `observed` / `unobserved:<reason>`；未观测时 rows = None
+    （[禁止] 用 `[]` 冒充空集，见 design D2）。三类由二元组投影：
+    `worktree_attached` × `merged_to_master`（design D1）。
+    祖先判定在**本机**对象库做（[禁止] 逐条 ssh，见 design Risks）。
+    """
+    remote = remote or _remote_read
+    facts = facts or _branch_tip_facts
+    coords, why = _machine_coords(master_dir)
+    if not coords:
+        return None, "unobserved:" + str(why)
+    namespace = _project_namespace(master_dir)
+    if not namespace:
+        return None, "unobserved:project-namespace-missing"
+    repo = f"~/.andops/repos/{namespace}.git"
+    script = (
+        f"echo {REFS_MARK}\n"
+        f"git -C {repo} for-each-ref --format='%(refname:short)|%(objectname)' refs/heads\n"
+        f"echo {WT_MARK}\n"
+        f"git -C {repo} worktree list --porcelain\n"
+    )
+    rc, out, err = remote(coords["host"], coords["ssh_user"], script)
+    if rc != 0:
+        tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
+        return None, "unobserved:ssh-failed:" + tail
+    refs, wt = _split_panels(out)
+    attached = _parse_worktree_branches(wt)
+    rows = []
+    for name, sha in _parse_target_refs(refs):
+        f = facts(master_dir, sha) or {}
+        rows.append({
+            "name": name,
+            "tip_sha": sha,
+            "worktree_attached": name in attached,
+            "worktree_path": attached.get(name),
+            "merged_to_master": f.get("merged_to_master"),
+            "behind_master": f.get("behind_master"),
+            "subject": f.get("subject"),
+            "last_commit_unix": f.get("last_commit_unix"),
+            "undecidable": f.get("undecidable"),
+            "machine": coords["machine"],
+        })
+    return rows, "observed"
+
+
+def _target_branch_summary(rows):
+    """三类投影计数（报告侧只需过滤；此处只给结构断言用）。"""
+    if rows is None:
+        return None
+    attached = sum(1 for r in rows if r["worktree_attached"])
+    merged_orphan = sum(1 for r in rows if not r["worktree_attached"] and r["merged_to_master"] is True)
+    unmerged_orphan = sum(1 for r in rows if not r["worktree_attached"] and r["merged_to_master"] is False)
+    return {"attached": attached, "orphan_merged": merged_orphan,
+            "orphan_unmerged": unmerged_orphan, "undecidable": len(rows) - attached - merged_orphan - unmerged_orphan}
+
+
+# ---------- stash 清单（task 3.x）----------
+
+
+def _reachable_objects(master_dir):
+    """`git rev-list --objects --all` 的可达对象集（判据机械投影）；失败返回 None。"""
+    code, out, _ = git(master_dir, "rev-list", "--objects", "--all")
+    if code != 0:
+        return None
+    return {ln.split(" ", 1)[0] for ln in out.splitlines() if ln}
+
+
+def fetch_stashes(master_dir, reachable=None):
+    """本地 stash 清单（只读）。返回 (rows|None, source)。
+
+    source ∈ `git` / `unobserved:<reason>`；未观测时 rows = None。
+    目录缺失时不外呼 git（先判 `Path.is_dir`），记 `unobserved:dir-missing`。
+    `restorable` 判据 = `skills/_shared/references/safety-redlines.md` §三
+    「内容可由 git 还原」的机械投影：每个改动文件的 stash 侧 blob 是否在
+    可达对象集内（design D4）。
+    """
+    if not master_dir or not Path(master_dir).is_dir():
+        return None, "unobserved:dir-missing"
+    code, out, err = git(master_dir, "stash", "list", "--format=%gd|%H|%gs")
+    if code != 0:
+        tail = (err.strip().splitlines() or ["rc=" + str(code)])[-1]
+        return None, "unobserved:git-failed:" + tail
+    reach = _reachable_objects(master_dir) if reachable is None else reachable
+    rows = []
+    for ln in out.splitlines():
+        parts = ln.split("|", 2)
+        if len(parts) < 3:
+            continue
+        ref, commit, subject = parts[0].strip(), parts[1].strip(), parts[2].strip()
+        m = re.match(r"On (\S+):", subject)
+        base_branch = m.group(1) if m else None
+        _, ns, _ = git(master_dir, "show", "--name-status", "--format=", ref)
+        files = []
+        for l in ns.splitlines():
+            cols = l.split("\t")
+            if len(cols) >= 2:
+                files.append(cols[-1].strip())
+        unreachable = []
+        if reach is not None:
+            for f in files:
+                rc2, blob, _ = git(master_dir, "rev-parse", ref + ":" + f)
+                if rc2 != 0 or blob.strip() not in reach:
+                    unreachable.append(f)
+        rows.append({
+            "ref": ref,
+            "commit": commit,
+            "message": subject,
+            "base_branch": base_branch,
+            "files": files,
+            "restorable": (len(unreachable) == 0) if reach is not None else None,
+            "unreachable_files": unreachable,
+        })
+    return rows, "git"
+
+
 def merged_into_master(branch, master_dir):
     """分支是否已合并 master：git -C <master-dir> merge-base --is-ancestor。"""
     if not branch or not master_dir:
@@ -750,12 +988,15 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     if project_source and project_source not in ("resolved", "arg"):
         _SOURCE_REASONS["project"] = project_source
     host = dsh_source.detect_host(master_dir)
+    # 归档会话候选面（task 2.3）：非 DSH 宿主无 `archivedSessionIds` 概念 -> 未观测
+    archived_sessions, archived_sessions_source = None, "unobserved:not-dsh-host"
     if host == "dsh":
         # DSH 源链：会话与项目取宿主读取器；工作树是 git 事实，不取宿主注册表
         project_dir, project_reason = dsh_source.resolve_project(master_dir)
         if project_dir:
-            sessions, dsh_reasons = dsh_sessions.build_sessions(project_dir)
+            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(project_dir)
             session_source = "dsh"
+            archived_sessions_source = "dsh"
             if dsh_reasons:
                 _SOURCE_REASONS["sessions"] = "; ".join(
                     f"{k}={v}" for k, v in sorted(dsh_reasons.items())
@@ -763,6 +1004,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         else:
             sessions = []
             session_source = "dsh-failed:" + str(project_reason or "unknown")
+            archived_sessions_source = "unobserved:project-" + str(project_reason or "unknown")
         worktrees_api = []
         worktree_source = "git"
         idle_source = "file-mtime" if session_source == "dsh" else "unknown"
@@ -776,6 +1018,9 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         idle_source = "unknown"
     git_worktrees = fetch_git_worktrees(master_dir)
     feature_branches = fetch_feature_branches(master_dir)
+    # 只读增量面（task 1.x / 3.x）：目标机 bare 仓分支、stash 清单
+    target_branches, target_branches_source = fetch_target_branches(master_dir)
+    stashes, stashes_source = fetch_stashes(master_dir)
 
     master_dir_n = normalize(master_dir)
     change_by_name = {c["name"]: c for c in changes}
@@ -1012,6 +1257,13 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "feature_branches": enriched_branches,
         "orphan_records": orphan_records,
         "unregistered_worktrees": unregistered_worktrees,
+        "target_branches": target_branches,
+        "target_branches_source": target_branches_source,
+        "target_branch_summary": _target_branch_summary(target_branches),
+        "stashes": stashes,
+        "stashes_source": stashes_source,
+        "archived_sessions": archived_sessions,
+        "archived_sessions_source": archived_sessions_source,
         "correlations": correlations,
     }
 
