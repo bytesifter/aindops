@@ -94,6 +94,18 @@
 3. 治理标准与契约文本更新（指针化，不复述引擎实现）。
 4. 回滚：改动为代码 + 标准文本，`git revert` 即回退；`data_plane` 是新增可选字段，回退后旧消费者无兼容问题。
 
+## 执行记录（验证，2026-11-16）
+
+本轮实测（命令 + rc，供 verify 报告引用）：
+
+- `python -m pytest skills/_shared/tests -q` → `487 passed`
+- `python skills/_shared/tests/check_norms.py .` → rc=0
+- `python skills/_shared/tests/check_contracts.py .` → rc=0
+- `python skills/_shared/tests/check_skill_contracts.py` → rc=0
+- `python skills/_shared/tests/check_lifecycle_object_list.py` → rc=0
+- `python skills/_shared/tests/check_skill_copy_sync.py` → rc=0（`local_copy_sync.py` 后 0 处不一致）
+- 实跑盘点（`--master-dir D:\code\andops`）→ `data_plane` 六项全 `ok`、`changes=2`、`sessions=21`、`attribution=ok`
+
 ## Open Questions
 
 - 非本仓 / 目标机侧 DSH 会话目录是否也需纳入归属（目标机当前不作为治理入口）——若后续需要，另立 change。
