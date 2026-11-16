@@ -70,7 +70,7 @@
 
 ### D5 门控与 classify 用同一原因码
 
-**选择**：`worktree_merge_check` 的 change 门控读到 `data_plane.changes` 非 `ok` 时输出 `changes_undecidable:<reason>` 并 fail-closed；与 classify 的 reason 文案同源（同一取值常量）。
+**选择**：change 门控的**实际承载模块**（实现期修正：`worktree_merge_check.judge` 不消费盘数据，change 门控在门禁侧由 `worktree_gate.py` 的 G4、在三态判定侧由 `worktree_branch_changes.collect` 承担）在 `data_plane.changes` 非 `ok` 时输出 `changes_undecidable:<status>` 并 fail-closed；原因码由 `data_plane.changes_code()` 单一生成，classify 与 gate 共用。
 
 **理由**：同一真相应在两处呈现同一措辞，否则治理报告与门禁报告互相矛盾（既有 `dev-notes/governance` 报告已出现过口径差异）。
 

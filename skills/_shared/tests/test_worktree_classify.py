@@ -14,9 +14,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import worktree_classify  # noqa: E402
 
 
-def _inventory(git_worktrees=None, feature_branches=None, changes=None,
-               correlations=None, master_dir="D:/repo", sessions=None):
+def _ok_plane():
+    """可信数据面（本 change 前等价旧输入；测试默认注入，避免全量改既有用例）。"""
     return {
+        "changes": {"status": "ok", "reason": "cli"},
+        "sessions": {"status": "ok", "reason": "dsh"},
+        "attribution": {"status": "ok", "reason": "ok"},
+        "target_branches": {"status": "ok", "reason": "observed"},
+        "stashes": {"status": "ok", "reason": "git"},
+    }
+
+
+def _inventory(git_worktrees=None, feature_branches=None, changes=None,
+               correlations=None, master_dir="D:/repo", sessions=None, data_plane=None):
+    inv = {
         "master_dir": master_dir,
         "sessions": sessions or [],
         "git_worktrees": git_worktrees or [],
@@ -25,6 +36,8 @@ def _inventory(git_worktrees=None, feature_branches=None, changes=None,
         "changes": changes or [],
         "gate": {},
     }
+    inv["data_plane"] = _ok_plane() if data_plane is None else data_plane
+    return inv
 
 
 def test_pending_merge_has_empty_reasons():
@@ -319,3 +332,89 @@ def test_orphan_record_missing_dir_purges(monkeypatch):
     obj = _orphan_obj(worktree_classify.decide(_orphan_inv(), idle_days=15))
     assert obj["disposal"] == "purge"
     assert obj["owner"] == "and-env-tidy"
+
+def _plane(**overrides):
+    plane = _ok_plane()
+    for key, value in overrides.items():
+        plane[key] = {"status": value, "reason": value}
+    return plane
+
+
+def test_degraded_changes_blocks_cleanup_of_merged_clean_branch(monkeypatch):
+    """changes 源退化 -> 已合并干净分支 [禁止] cleanup（降 keep + undecidable）。"""
+    monkeypatch.setattr(worktree_classify, "merged_into_master", lambda b, m: True)
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": True}],
+        data_plane=_plane(changes="degraded:cli-failed:unresolved:openspec"),
+    )
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True
+    assert "数据面退化" in obj["reason"] and "cleanup" in obj["reason"]
+
+
+def test_degraded_attribution_blocks_recycle(monkeypatch):
+    """归属退化（partial 视同降级）-> 未合并无会话分支 [禁止] recycle。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": False}],
+        data_plane=_plane(attribution="partial:2"),
+    )
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True
+    assert "attribution=partial:2" in obj["reason"]
+
+
+def test_degraded_does_not_block_solidify():
+    """固化方向不受数据面退化影响（保工作，方向安全）。"""
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/wt", "branch": "", "detached": True,
+            "dirty": True, "in_merge": False, "is_master": False,
+        }],
+        data_plane=_plane(changes="degraded:cli-failed:boom"),
+    )
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "solidify"
+    assert obj["undecidable"] is False
+
+
+def test_legacy_input_without_data_plane_is_undecidable(monkeypatch):
+    """旧输入缺 data_plane -> degraded:legacy-input，清理方向一律拒判。"""
+    monkeypatch.setattr(worktree_classify, "merged_into_master", lambda b, m: True)
+    inv = _inventory(
+        git_worktrees=[{
+            "directory": "D:/repo/feat", "branch": "feature/x",
+            "detached": False, "dirty": False, "in_merge": False,
+            "is_master": False,
+        }],
+        feature_branches=[{"name": "feature/x", "merged_to_master": True}],
+        data_plane={},
+    )
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True
+    assert "legacy-input" in obj["reason"]
+
+
+def test_degraded_sessions_blocks_pure_session_recycle():
+    """sessions 源退化 -> 闲置会话 [禁止] 纯会话回收。"""
+    inv = _inventory(
+        sessions=[{"id": "ses_old", "directory": "D:/repo/other",
+                   "time_updated": int(time.time()) - 10 * 86400}],
+        data_plane=_plane(sessions="degraded:api+cli-failed:boom"),
+    )
+    obj = next(o for o in worktree_classify.decide(inv, idle_days=2)["objects"]
+               if o["object_type"] == "session")
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True

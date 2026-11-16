@@ -79,6 +79,7 @@
 
 - **空集 ≠ 失败**：`[]` + exit 0 是合法的「没有对象」（如项目确无会话）；只有非零退出或 JSON 解析失败才算失败。
 - change CLI 失败 → 空清单 + `changes_source: "cli-failed:..."`（治理将对象视为孤儿处理）
+- **外部命令解析**：所有外部命令（`openspec` / `opencode` / `git`）的 `argv[0]` 先经 `shutil.which` 解析为真实可执行路径（Windows `.cmd` shim 由 which 按 PATHEXT 处理）；解析失败 → `unresolved:<name>`，[禁止] 降级成「命令可用但输出为空」（判据变更 `fix-governance-dataplane-failopen`，对应 F-69）
 - projectID 解析失败（`not-found` / `db-failed:<...>` / `api-failed:<...>`）→ OpenCode 侧对象**跳过**：`sessions` 空且 `session_source: "skipped:projectID-unresolved"`、`worktrees_api` / `orphan_records` 空，原因记 `project_id_source`
 - [禁止] 假设「git worktree list 已覆盖仓库侧」：OpenCode 已保存 worktree 可含**无 git worktree 支撑**的孤儿记录（见 `orphan_records`），git worktree 覆盖不到该侧
 
@@ -93,6 +94,7 @@
 {
   projectID, project_id_source, master_dir, changes_source, session_source, idle_source, worktree_source,
   source_reasons: {project?, sessions?, worktrees?}, db_probe: {opencode_version, tables, queries},
+  data_plane: {changes?, sessions?, attribution?, target_branches?, stashes?, worktrees?},
   changes: [{name, status}],
   changes_registry: [{name, last_activity, stale_days, branch_tasks}],
   sessions: [{id, title, projectID, time_idle, time_updated, time_created, directory, parent_id,
@@ -147,6 +149,7 @@
 - `archived_sessions` / `archived_sessions_source`（2026-11-16 起，DSH）：**已归档会话候选面** = `archivedSessionIds ∩ 目录存在`，与 `sessions` 的 id 集合**无交集**（`sessions` 语义不变）。行含 `size_bytes`（目录递归字节）/ `mtime_unix` / `idle_days`（按会话文件 mtime 现算）。非 DSH 宿主或无 `workspace.json` -> `unobserved:not-dsh-host` / `unobserved:project-<reason>`，[禁止] 记空集。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 逐对象授权与复验。
 - `unregistered_worktrees`（2026-11-07 起）：`git_worktrees` 中**不在已保存 worktree 注册表**的目录（git 在、记录无），`[{directory, branch, head}]`；**仅 `worktree_source = "db"` 时可信**，API / CLI 回退时注册表不可得会给空表、差集变全量误报，故置 `null`（存疑）。E3 的机械判据 = `orphan_records` ∪ `unregistered_worktrees` 双向差集
 - `source_reasons`（2026-11-07 起）：回退链逐级记因 `{project?, sessions?, worktrees?}`，值为被淘汰级别的失败原值（如 `db-failed:<...>`）；成功走一审时为空对象 `{}`。**DSH 例外**：`sessions` 兼记源名与记因值（`source=dsh-projcache` / `source=dsh-dir-scan`，混合来源为 `source=dsh-dir-scan+dsh-projcache`，另叠加 `cache-miss` / `format-unknown` / `zstd-unavailable` 等）。报告「口径与记因」原值引用
+- `data_plane`（2026-11-16 起，change `fix-governance-dataplane-failopen`）：**数据面三态**——逐源 `{status, reason}`，`status` ∈ `ok` / `degraded:<source 原值>` / `unobserved:<reason>`；至少含 `changes` / `sessions` / `attribution`（另含 `target_branches` / `stashes` / `worktrees`）。`attribution` 取 `ok` / `partial:<n>` / `degraded:<reason>`，**partial 视同降级**；输入缺本字段（旧输入）一律按 `degraded:legacy-input`，[禁止] 当「可信空集」。处置侧依赖矩阵（哪个源退化禁哪类处置）见 `./classify-contract.md`
 - `db_probe`（2026-11-07 起）：schema 指纹 `{opencode_version, tables, queries}`——`opencode --version` 原值、本轮命中表名（`project` / `session_v2` / `worktree`）、单条查询 `{table, ms, ok}`；不参与判定，只供表名 / 字段漂移时追断点。未发起 db 查询时 `tables` / `queries` 为空、`opencode_version` 为 `null`
 - `project_id_source`：projectID 解析来源——`resolved`（按 `project.worktree`）/ `arg`（完整 id 入参）/ `dsh`（DSH 装配面按会话根解析）/ `not-found` / `db-failed:<...>` / `api-failed:<...>`（后四者下 OpenCode 侧对象跳过）
 - `session_source`：会话清单供数来源——`db`（一审，活表 `session_v2`）/ `api` / `cli` / `dsh`（DSH 源链）/ `db-failed:<...>` / `api+cli-failed:<...>` / `dsh-failed:<...>` / `skipped:projectID-unresolved`

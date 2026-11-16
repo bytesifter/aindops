@@ -48,6 +48,21 @@
   - 关联分支未合并 master → `archive_ready: false` + `pending_merge: true`（待合并门禁判定，门禁通过后由 `and-feature-admit` 合并，归档等待分支合入）
   - 判定数据复用 inventory 已有字段，不新增数据源
 
+## 数据面三态与拒判（2026-11-16，change `fix-governance-dataplane-failopen`）
+
+[必须] 处置前先读盘点 `data_plane`（字段语义见 `./inventory-contract.md`）；**依赖源非 `ok`** 时 [禁止] 出清理方向结论：
+
+| 处置 | 依赖源 | 源非 ok 时 |
+|---|---|---|
+| `cleanup`（分支/worktree 代码终端态） | `changes`（in-progress 门控） | 降 `keep` + `undecidable: true` |
+| `cleanup`（游离纯残留）/ `recycle` | `sessions` + `attribution`（涉及 change 门控时并 `changes`） | 降 `keep` + `undecidable: true` |
+| `purge`（孤儿记录） | `sessions`（活跃落点阻断） | 降 `keep` + `undecidable: true` |
+| `solidify` / `stuck` / `keep` / `pending_merge` | 无（git 状态驱动） | 不变 |
+
+- `attribution=partial:<n>` 视同降级；旧输入缺 `data_plane` 按 `degraded:legacy-input`（默认拒判）。
+- 拒判对象 `reason` 前缀「数据面退化（<源>=<三态>）→ 未可判（原判 <处置>：<原 reason>）」，`disposal` 闭集不变。
+- 门禁（`worktree_gate.py`）与 change 三态判定（`worktree_branch_changes.py`）共用原因码 `changes_undecidable:<status>`（单一常量，[禁止] 各处自拼）。
+
 ## git 命令约束
 
 全部 git 命令显式 `git -C <目录>` 锁定：分支已合并判定用 `-C <master_dir>`，游离 HEAD 祖先判定用 `-C <worktree_dir>`。
@@ -74,6 +89,7 @@
       pending_merge: bool,         # 待合并（门禁判定）
       reasons: [],                 # 未合并原因（默认空=待合并门禁判定回填；由 worktree_merge_check 判定结果填充）
       owner: string|null           # 归属 skill（master 工作区脏 → "and-feature-admit"；其余 None）
+      undecidable: bool            # 数据面退化拒判标记（默认 false；见「数据面三态与拒判」）
     }
   ],
   archives: [                      # change 归档判定（第四类对象，供 `and-feature-admit`）

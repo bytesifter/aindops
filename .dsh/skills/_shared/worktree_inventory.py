@@ -73,26 +73,56 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import data_plane
 import declaration_root
 import worktree_branch_changes
 import dsh_source
 import dsh_sessions
 
+_BIN_CACHE = {}
+
+
+def resolve_executable(name):
+    """外部命令名 -> 可执行路径（Windows 含 PATHEXT，由 `shutil.which` 处理）。
+
+    返回 `(path, None)` 或 `(None, "unresolved:<name>")`。解析结果按名缓存。
+    解析失败 [禁止] 退化成「命令可用但输出为空」——那是 F-69 的 fail-open 路径。
+    """
+    if name and os.path.isabs(name) and os.path.exists(name):
+        return name, None
+    if name in _BIN_CACHE:
+        return _BIN_CACHE[name]
+    path = shutil.which(name) if name else None
+    result = (path, None) if path else (None, "unresolved:" + str(name))
+    _BIN_CACHE[name] = result
+    return result
+
 
 def run(cmd):
     """执行命令并返回 (exit_code, stdout, stderr)。跨平台，utf-8 容错。
 
+    `cmd[0]` 先经 `resolve_executable` 解析（Windows `.cmd` shim 裸名直调会抛
+    `FileNotFoundError`）；解析失败直接返回 `127` + `unresolved:<name>`，不再调用
+    子进程，也 [禁止] 让调用方读成「源可得但空集」。
+
     stdout 统一去 UTF-8 BOM（opencode CLI 的 JSON 输出实测带 BOM，直接
     json.loads 会崩——旧 `cli-failed:invalid-json` 的直接成因）。
     """
+    argv = list(cmd)
+    if argv:
+        path, reason = resolve_executable(argv[0])
+        if not path:
+            return 127, "", reason
+        argv[0] = path
     try:
         p = subprocess.run(
-            cmd,
+            argv,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -100,7 +130,7 @@ def run(cmd):
         )
         return p.returncode, p.stdout.lstrip("\ufeff"), p.stderr
     except FileNotFoundError:
-        return 127, "", "command not found: " + str(cmd)
+        return 127, "", "unresolved:" + str(argv[0])
 
 
 def git(dirpath, *args):
@@ -226,7 +256,10 @@ def fetch_changes(openspec_bin="openspec"):
     """openspec change 清单：`openspec list --json` -> [{name, status}]。"""
     code, out, err = run([openspec_bin, "list", "--json"])
     if code != 0:
-        return [], "cli-failed:" + (out + err)[:200]
+        detail = (out + err).strip()[:200]
+        if detail.startswith("unresolved:"):
+            return [], detail
+        return [], "cli-failed:" + (detail or f"rc={code}")
     try:
         data = json.loads(out)
         if isinstance(data, dict):
@@ -991,20 +1024,23 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     # 归档会话候选面（task 2.3）：非 DSH 宿主无 `archivedSessionIds` 概念 -> 未观测
     archived_sessions, archived_sessions_source = None, "unobserved:not-dsh-host"
     if host == "dsh":
-        # DSH 源链：会话与项目取宿主读取器；工作树是 git 事实，不取宿主注册表
-        project_dir, project_reason = dsh_source.resolve_project(master_dir)
-        if project_dir:
-            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(project_dir)
+        # DSH 源链：会话按宿主目录集（master ∪ `.agents/worktrees/*`）聚合，
+        # 归属以会话目录为准（F-52）；目录集不可得即 fail-closed 记因。
+        dirs, dirs_reason = dsh_source.project_session_dirs(master_dir)
+        if dirs:
+            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(dirs)
             session_source = "dsh"
             archived_sessions_source = "dsh"
+            attribution = dsh_reasons.get("attribution", "ok")
             if dsh_reasons:
                 _SOURCE_REASONS["sessions"] = "; ".join(
                     f"{k}={v}" for k, v in sorted(dsh_reasons.items())
                 )
         else:
             sessions = []
-            session_source = "dsh-failed:" + str(project_reason or "unknown")
-            archived_sessions_source = "unobserved:project-" + str(project_reason or "unknown")
+            session_source = "dsh-failed:" + str(dirs_reason or "unknown")
+            attribution = "degraded:" + str(dirs_reason or "unknown")
+            archived_sessions_source = "unobserved:project-" + str(dirs_reason or "unknown")
         worktrees_api = []
         worktree_source = "git"
         idle_source = "file-mtime" if session_source == "dsh" else "unknown"
@@ -1012,10 +1048,12 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         sessions, session_source = fetch_sessions(project, opencode_bin)
         worktrees_api, worktree_source = fetch_worktrees_api(project, opencode_bin)
         idle_source = "table" if session_source in ("db", "api", "cli") else "unknown"
+        attribution = "ok" if session_source in ("db", "api", "cli") else "degraded:" + str(session_source)
     else:
         sessions, session_source = [], "skipped:projectID-unresolved"
         worktrees_api, worktree_source = [], "skipped:projectID-unresolved"
         idle_source = "unknown"
+        attribution = "degraded:skipped:projectID-unresolved"
     git_worktrees = fetch_git_worktrees(master_dir)
     feature_branches = fetch_feature_branches(master_dir)
     # 只读增量面（task 1.x / 3.x）：目标机 bare 仓分支、stash 清单
@@ -1251,6 +1289,14 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "idle_source": idle_source,
         "worktree_source": worktree_source,
         "source_reasons": dict(_SOURCE_REASONS),
+        "data_plane": data_plane.build(
+            changes_source=changes_source,
+            sessions_source=session_source,
+            attribution=attribution,
+            target_branches_source=target_branches_source,
+            stashes_source=stashes_source,
+            worktrees_source=worktree_source,
+        ),
         "db_probe": db_probe(opencode_bin),
         "worktrees_api": normalized_wt_api,
         "git_worktrees": enriched_git_wt,
