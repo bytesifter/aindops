@@ -4,7 +4,7 @@
 
 目标机 20 棵已合并分支工作树回收不动，卡在两条互锁的判据上；今天两轮治理已把代价量化：
 
-- **F-64（P0 · 69）判据①缺「工具生成忽略物」例外**：`safety-redlines.md` §三 判据① 要求现场每件未跟踪 / 忽略 / 已修改件都带 `blob-reachable` / `same-path-equal` 证据；实测一棵目标机工作树含 324 件缓存（`node_modules` 248 / `__pycache__` 72 / `.pytest_cache` 4），这些件不在 git、逐件取证不可能满足 → **真实树永不满足可删条件**。而判据② 已有「工具拥有且不承载人工改动的生成物」例外，① 无同款——不对称是缺陷，不是立场。
+- **F-64（P0 · 69）判据①缺「工具生成忽略物」例外**：`safety-redlines.md` §三 判据① 要求现场每件未跟踪 / 忽略 / 已修改件都带 `blob-reachable` / `same-path-equal` 证据；实测（`machines/active` 指向的测试机）一棵工作树含缓存件：`node_modules` 248、`__pycache__` 72、`.pytest_cache` 4，这些件不在 git、逐件取证不可能满足 → **真实树永不满足可删条件**。而判据② 已有「工具拥有且不承载人工改动的生成物」例外，① 无同款——不对称是缺陷，不是立场。
 - **F-38（P0 · 72）未跟踪证据致 `git worktree remove` 拒删，且乙档前提不成立**：已合并载体残留逐棵 3–32 件未跟踪，抽样 `feature/add-capability-unit-selection` 13/13 `ABSENT`、`feature/fix-integration-evidence-integrity` 19 `SAME` / 4 `DIFF` / 6 `ABSENT`（`dev-notes/governance/20261116-211500/report.md:69-92`）。乙档定义为「已合并载体（无损）」走**批量授权**，但这些对象并非无损——授权形态掩盖了丢失清单。
 - **F-65（P1 · 62）承接欠账**：`closeout-reclaim-channel` 的 9.2 活锁断开演练未执行、9.4 台账关闭因此不成立（`openspec/changes/archive/2026-11-16-closeout-reclaim-channel/tasks.md:53-55`）；不承接即永久欠账，而 F-38 的关闭依据正是这条演练。
 

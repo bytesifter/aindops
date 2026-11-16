@@ -5,7 +5,7 @@
 动机见 `proposal.md - Why`。已核实的现状：
 
 - `safety-redlines.md` §三 判据① 要求「现场每一件未跟踪 / 忽略 / 已修改文件都须带 `blob-reachable` / `same-path-equal`」；忽略目录 [必须] 二次展开后逐件取 blob。判据② 有例外「工具拥有且不承载人工改动的生成物」，判据① 没有。
-- 实测代价：目标机 `feature/closeout-chain-hardening` 一棵树含 `node_modules` 248 / `__pycache__` 72 / `.pytest_cache` 4 件（共 324 件缓存）；这些不在 git 对象库，逐件 `same-path-equal` 恒不成立。
+- 实测代价：`machines/active` 指向的测试机上 `feature/closeout-chain-hardening` 一棵树含 `node_modules` 248 / `__pycache__` 72 / `.pytest_cache` 4 件（共 324 件缓存）；这些不在 git 对象库，逐件 `same-path-equal` 恒不成立。
 - 乙档现行定义：`reclaim-contract.md` §一「已合并载体残留（**无损**）→ 批量清单 + 一次授权 + 全量尖端 SHA」；`discard-standards.md` §二同口径。而实测 20 棵已合并目标机工作树逐棵 3–32 件未跟踪，抽样 `add-capability-unit-selection` 13/13 `ABSENT`、`fix-integration-evidence-integrity` 19 `SAME` / 4 `DIFF` / 6 `ABSENT`（`dev-notes/governance/20261116-211500/report.md:69-92`）。
 - 治理报告模板 `## 已合并载体残留（无主）` 的第四列已写「未收敛项（附「可由 git 还原」判据结论）」——判据结论位已存在，只是**乙档的授权形态**没有跟着这个结论走。
 - `discard-standards.md` §四 / `safety-redlines.md` §一、§五 规定废弃入口 = master worktree、已合并主回收归 admit：**逐对象删除动作在 feature 侧无权限**。
@@ -81,7 +81,7 @@
 
 ## 执行记录（只读复核，2026-11-16）
 
-对 `dev-notes/governance/20261116-211500/report.md` 所列目标机（`101`）23 棵工作树做了一次**只读**复核（`git status --porcelain --ignored=matching -uall`，未删除任何对象）：
+对 `dev-notes/governance/20261116-211500/report.md` 所列测试机（`machines/active`）23 棵工作树做了一次**只读**复核（`git status --porcelain --ignored=matching -uall`，未删除任何对象）：
 
 | 项 | 数 |
 |---|---|
