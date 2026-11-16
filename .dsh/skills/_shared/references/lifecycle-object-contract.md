@@ -153,6 +153,19 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 }
 ```
 
+### 4.3 `blocked` 行的终态推进（owner / 触发器）
+
+`blocked` 是**合法终态**（admit 可就此收尾），但对象在后续轮次消失或被授权删除时，其 C 行 `state` [必须] 被推进——否则「blocked 即永久悬空」：
+
+| 推进 | owner（阶段） | 触发器 | 回写 |
+|---|---|---|---|
+| `blocked` → `reclaimed` | `and-env-tidy`（tidy / `audit`） | 该行 `identity_value` 指向的对象**已不存在**（工作树注册与目录均无 / 分支 ref 无） | `state=reclaimed`、`last_action=audit`、`evidence` 记发现依据 |
+| `blocked` → `deleted` | `and-feature-discard`（discard / `delete`） | 经逐对象授权完成删除 | `state=deleted`、`last_action=delete`、`evidence` 指废弃报告 |
+
+- 同一行只推进 `state` 与 `last_action`；`blocked` 原因 [必须] 保留在 `blocked` 字段，[禁止] 改写历史语义。
+- 归档后的 C 实例是**冻结快照**：[禁止] 回改；推进只发生在**归档前**的活跃实例上。
+- 推进动作 [禁止] 新增第五类 owner：仍只经 `audit` / `delete` 两个既有动作。
+
 ### 4.2 状态闭集
 
 `state` ∈ `created` / `active` / `pending-promote` / `promoted` / `pending-archive` / `archived` / `pending-reclaim` / `reclaimed` / `deleted` / `not_applicable` / `skipped(waived)` / `blocked` / `failed` / `kept`。
@@ -165,8 +178,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 |---|---|---|---|
 | qualify | feature 会话 | commit / compile / build / test / ensure-ready / supply-worktree / up / collect / push / report | [禁止] 回收 |
 | admit | master（and-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
-| tidy | master（and-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（不删除）；当轮未收口记「admit 未收口」，[禁止] 接管 |
-| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档；[禁止] 碰 durable / released |
+| tidy | master（and-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（不删除）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
+| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
 | release | master（and-version-release） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
@@ -185,5 +198,5 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 - 2026-11-16：会话归档接入宿主工具通道（`archive-session` executor = admit / tidy 经工具，人仅在回退时执行）；新增 discard 阶段 `delete-session`（requires `archive-session`）；A 表 session `close_disposition` 补 delete（仅经授权）；§六.4 改为「经宿主工具通道 archive / delete」。
 
 **最后更新**：2026-11-16
-**版本**：0.2
+**版本**：0.3
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../and-feature-qualify/SKILL.md`、`../../and-feature-admit/SKILL.md`、`../../and-env-tidy/SKILL.md`、`../../and-feature-discard/SKILL.md`

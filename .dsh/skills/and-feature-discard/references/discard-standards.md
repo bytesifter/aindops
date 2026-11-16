@@ -106,11 +106,11 @@
 [必须] **「载体 / 残留」二分与三档授权**：已合并对象的 **git 载体** [禁止] **逐对象废弃**（甲档）；仅可经**乙档批量兜底**回收（批量清单 + 一次授权 + 全量尖端 SHA）。其**派生残留**（`ns` / 镜像 tag）[必须] 仅经上表显式指认形态回收（丙档）。承载理由：无损对象不需要逐对象仪式，但远端删除不可回滚，授权形态变、门槛不降。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] **乙档删除序列（已合并载体，无损）**：
-1. **本地工作树**：先按 `../../_shared/references/safety-redlines.md` §三 三条判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；载体无关——`git worktree remove <路径>` 或宿主受控入口皆可，[禁止] `--force`。
+1. **本地工作树**：按 `../../_shared/references/safety-redlines.md` §三 判通道——**通道 1**（无未跟踪 / 无忽略 / 无修改件）直删；**通道 2**（有件但逐件带 `same-path-equal` / `blob-reachable` 证据，**忽略件并入判定**）先取证（`git status --porcelain --ignored=matching -uall` 展开到文件粒度，`!! <目录>/` 条目再递归展开；清单 `path | blob | proof` 落报告）→ `git clean -fd -- <白名单路径…>` / `git restore -- <白名单路径…>` → `git worktree remove <路径>`；**含不可还原件** → 通道 3（甲档逐对象，保留 + 丢失清单）。载体无关（`git worktree remove` 或宿主受控入口皆可），[禁止] `--force`、`[禁止]` `git clean -x`、`[禁止]` 手写通配白名单。
 2. **本地分支**（已合并）：先摘除过期 upstream 误拒（探 `%(upstream)` → 有则 `git branch --unset-upstream <分支>`）→ `git branch -d <分支>`（`-d` 仍把关；全程 [禁止] `-D`）。该序列 [禁止] 视为「绕过 git 拒绝」。
 3. **目标机工作树**：ssh 直驱 `git worktree list` 求差 → `git worktree remove`（[禁止] `--force`，拒绝即该对象停）。
 4. **远端分支**：`git push <remote> --delete <分支>`，[必须] 删除后复核远端 ref 消失；SHA 已在报告留痕。
-5. 每条结果记四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）。
+5. 每条结果记四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）+ `path`（`clean` / `whitelist` / `authorized`）与 `proof`（`same-path-equal` / `blob-reachable` / `null`）；四态闭集不变，`path` 只是通道投影。
 
 ## 六、报告要求
 

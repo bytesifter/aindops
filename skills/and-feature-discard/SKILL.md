@@ -54,11 +54,11 @@ metadata:
 ## 需要做的事（义务）
 
 - **[门禁]** 执行入口按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 另有输入门槛：[必须] 存在本轮输入之一——`and-env-tidy` 治理报告 / `and-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `and-env-tidy` 或出分支台账）。
-- **[义务]** 读报告候选（两稳定小节：`候选对象（未合并）` + `派生残留（无主）`；报告 = 菜单，非通行证）。
+- **[义务]** 读报告候选（六稳定小节的取法与优先级以 `references/discard-standards.md` §二 / §三 为唯一权威；报告 = 菜单，非通行证）。
 - **[义务]** 逐个归纳：**主要内容** + **删除会丢什么**（丢失清单）+ 是否已被 master 取代。
 - **[义务]** 交人**逐对象挑选**（授权对象 + 理由）。
 - **[义务]** 删前**逐对象复验实时状态**；与报告不符 → 停、重报。
-- **[义务]** 受控删除（顺序与归属见 `references/discard-standards.md` §四）。
+- **[义务]** 受控删除：乙档的已合并载体 [必须] 按 `../_shared/references/safety-redlines.md` §三 判通道——**通道 1** 已干净直删、**通道 2** 逐件取证（`path | blob | proof`）后白名单 `git clean -fd --` / `git restore --` 再删、**通道 3** 含不可还原件方进甲档逐对象授权；[禁止] 以「有未跟踪件」为由一律判「不应删」（该旧口径已在 change `closeout-reclaim-channel` 废止）。步骤与归属见 `references/discard-standards.md` §四 / §五。
 - **[义务]** 报告落盘（总览先落、结果补落）。
 - **[义务]** 运行末提交并推送本轮废弃报告（见 `references/discard-standards.md` §六）。
 
