@@ -47,9 +47,10 @@
 
 ### 关键证据指纹
 
-- `code_fingerprint`（三层一致）：`2028b7269410f5c5d1088657a8f47024b9aa73173cdea4b18b2c679419bec611`
-- unit/andops：`counts = {cases: 491, passed: 491, failed: 0, errors: 0}`，`carrier=shared-runner`
-- e2e：`status=pass`，`counts` 全 `null`（套件级执行**未采集计数**，按 `AGENTS-test.md` §3.2 [禁止] 写 0）
+- `code_fingerprint`（三层一致）：`7e2ea25f…`（64 位全值见各 summary.json）
+- unit/andops：`counts = {cases: 491, passed: 491, failed: 0, errors: 0, skipped: 0}`，`carrier=shared-runner`
+- unit/cli：`counts = {cases: 117, passed: 115, failed: 0, errors: 0, skipped: 2}`（2 例为 Windows 专用卷/盘符用例，skip 理由为文本，`invalid_skips=0`）
+- e2e：`status=pass`，`counts = {cases: 1, passed: 1, failed: 0, errors: 0, skipped: 0, not_executed: 0}`（套件级按 1 例，口径行已落 `report.md`）
 - checks/shell-syntax：`pass`
 
 ## 阶段耗时与目标
@@ -111,7 +112,20 @@
 - 原始 `recommended_disposition`：**block**（`evidence_shape=fail`）
 - **人工裁决（waiver）**：用户于 2026-11-16 会话内裁定 **放行**（记录见下），故本 skill 的 `allowed` 计算结果为 **true（经人判覆盖）**，留痕不隐藏。
 
-### waiver 记录（evidence_shape 两条）
+### evidence_shape 两条：**根因已修复，证据已重取**（原 waiver 已撤回）
+
+首次取证时 `evidence_shape` 判 fail（e2e 计数全 `null` / cli skipped 理由为空）。当时记了 waiver 转下轮；随后确认「无论如何都要重跑」（`lifecycle.json` 使指纹变更），waiver 的前提不再成立，遂**改为修根因**：
+
+| 项 | 修法 | 落点 |
+|----|------|------|
+| F1 e2e 计数 | e2e 的 `evidence_emit` 传套件级 counts（`cases=1`，pass/fail 二态）；口径注记由仅 `systest` 扩为 `systest\|e2e` | `deploy/deploy.sh`（e2e 分支 + `evidence_emit` 的 note 段） |
+| F2 skipped 理由 | ① 测试侧：两处 `{ skip: process.platform !== "win32" }` 改为带理由字符串；② 解析侧：`derive_verdict` 的 junit 解析增 `invalid`（`message` 为 `""`/`"true"`/`"false"` 视为无理由 → `invalid_skips>0` 即判 fail） | `cli/test/{cli,paths}.test.mjs`、`deploy/deploy.sh`（derive_verdict） |
+
+**重跑结果（指纹 `7e2ea25f`）**：unit/andops pass（491/491）、unit/cli pass（117 例 / 115 passed / 2 skipped 且理由为文本）、e2e pass（`cases=1 passed=1`，含 entry-contract）、static pass（shell-syntax）；契约套件 `pass=205 fail=0`。
+
+**过程中修出的二次回归**：首版 `invalid` 只在 junit 分支赋值，`systest` 路径未定义 → `set -u` 下判定链炸、契约套件 `(13-f)` 组 5 项回归（200/5）。已在 `derive_verdict` 的 `local` 声明处补 `invalid=0` 覆盖两条路径，复跑 `pass=205 fail=0`。
+
+
 
 | 项 | 内容 |
 |----|------|

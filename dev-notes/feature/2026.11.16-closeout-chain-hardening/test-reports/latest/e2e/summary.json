@@ -2,14 +2,14 @@
   "layer": "e2e",
   "unit": null,
   "status": "pass",
-  "code_fingerprint": "2028b7269410f5c5d1088657a8f47024b9aa73173cdea4b18b2c679419bec611",
-  "timestamp": "2026-11-16T18:14:25+08:00",
+  "code_fingerprint": "7e2ea25fc100c3e071b414e6b124c83873a310f85d63dc3ce9126d51765f6fd6",
+  "timestamp": "2026-11-16T20:10:01+08:00",
   "counts": {
-    "cases": null,
-    "passed": null,
-    "failed": null,
-    "errors": null,
-    "skipped": null,
-    "not_executed": null
+    "cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
   }
 }

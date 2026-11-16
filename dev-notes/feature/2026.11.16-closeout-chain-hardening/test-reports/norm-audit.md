@@ -44,8 +44,8 @@
 | S7 | SUGGESTION | `closeout-orchestration.md:5` | 引用基准风格与相邻契约不一致 | 同上 |
 | S8 | SUGGESTION | `reclaim-contract.md` / `inventory-contract.md` | 缺「最后更新 / 版本」字段（**既有缺失**，非本迭代引入） | 同上 |
 
-- **统一处置理由（重要）**：以上 8 项全部落在 `skills/_shared/references/` 或 `norms/`，两者**都不在** `code_fingerprint` 的排除面（排除面 = `test-reports / governance / archive / docs / articles`）。在这些文件上提交任何修改都会改变代码指纹，使本轮已通过的 unit / e2e / static 证据**全部失效**并须重跑取证。
-- **去向**：转入下一轮（触碰这两处契约时顺带修正），或由 `and-feature-admit` 收口时按台账登记。本轮**不为 0 CRITICAL 的 WARNING / SUGGESTION 触发整套重跑**。
+- **处置结论（已更新）**：8 项**全部已修**（W1 断链、W2 锚写法、W3 两处元数据、W4 `code` 口径、S5 正交说明、S6 判据③枚举、S7 引用基准风格、S8 两处元数据补齐）。
+- **为何最终选择修**：起初按「修它们会改指纹、须整套重跑」判为转下轮；但 `lifecycle.json` 落在迭代根、不在 `code_fingerprint` 排除面（排除面 = `test-reports / governance / archive / docs / articles`），提交 C 表**本身**已使指纹变更、重跑不可避免——于是「不修」的前提不成立，改为一次性修完并重跑。
 
 ## 四、结论
 
