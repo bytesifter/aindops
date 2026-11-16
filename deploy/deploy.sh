@@ -975,7 +975,7 @@ derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Fa
     # 失败/错误用例 → systest 套件失败（计数按套件覆盖）。只读事实，不写证据。
     # 层感知（design D3）：systest 判定 = rc.txt + suites.rc（junit 门不适用——pytest 已从 systest
     # 内容去除，AGENTS-test.md §1.2 替身边界修正）；unit 保持 junit 五关不变。
-    local out="$1" jt="${2:-0}" layer="${3:-}" rrc="" tjs=0 bad=0 errs=0 skip=0 suites_total=0 suites_bad=0 suites_max=0
+    local out="$1" jt="${2:-0}" layer="${3:-}" rrc="" tjs=0 bad=0 errs=0 skip=0 invalid=0 suites_total=0 suites_bad=0 suites_max=0
     DV_STATUS="fail" DV_REASON="" DV_COUNTS="" DV_SUITES_MAX="0"
     [ -f "${out}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${out}/rc.txt" | head -1 | tr -d '\r')"
     if [ -z "${rrc}" ]; then
