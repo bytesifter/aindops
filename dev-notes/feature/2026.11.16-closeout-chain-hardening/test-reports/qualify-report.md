@@ -70,6 +70,18 @@
 4. **`iteration_binding` 首轮违规已修**：迭代 README 的 `**change 清单**` 原用中文顿号分隔，引擎 `re.split(r"[,，]")` 不按顿号拆分 → 全部被判「孤儿 + 声明没做」；改英文逗号后 `ok`。
 5. **目标机证据副本已按通道 2 清理**：回传后以白名单 `git clean -fd -- <test-reports/latest|runs>` 清副本（路径集来自逐件取证、证据已入库可还原、零 `--force`），清理后工作树 `status` 为空——这是「证据不入工作树」判据的首次实证，也是通道 2 的首次真实演练。
 
+## 实施发现（含去向，供 master 侧登记）
+
+诊断 evidence_shape 根因与重跑的过程中暴露三个**真实缺陷**（均非本迭代声明范围，不修不闭合）：
+
+| # | 缺陷 | 证据（可复核） | 后果 | 去向 |
+|---|------|---------------|------|------|
+| G1 | **目标机共享 worktree 被并发改动（含 `reset --hard`）→ 在跑 Job 读不一致树 → 卡死且不报错** | `andops-unit-andops-e187e85d`：`startTime=2026-11-16T10:40:51Z`、`activeDeadlineSeconds=3600`、pod 1/1 Running 46 分钟仍未完成；其 `hostPath` 指向 `~/.andops/worktrees/andops/feature/closeout-chain-hardening`，而该目录在 Job 运行期间被 `git reset --hard 79699e51` 替换 | 本机 load 冲到 113、SSH 连接被重置、测试无效却**没有任何错误信号**（只能从 `counts` 空/超时反推） | 承接 change（拟）：目标机 Job 与 worktree 变更的互斥或快照；与 F-43（T2 共享树干扰）同源，可合并 |
+| G2 | **同名 Job 已存在时 `test --async` 静默返回旧句柄**，不报「已存在 / 不可复用」 | 19:30 重跑提交返回句柄 `andops-unit-andops-e187e85d`（与 18:40 的卡死 Job 同名）；`kubectl get jobs` 仍只有旧的一个（0/1） | 误以为提交成功，实际在等一个死 Job；`wait` 表现为超长无终态 | 承接 change（拟）：提交前探测同名 Job 终态，非终态即 [必须] 显式报「不可复用（原因）」 |
+| G3 | **F-36 防护（本轮 R-10 实现）只判「ns 含 Running pod」，无 deadline / 时长感知** | `bash deploy.sh recycle --env test --branch feature/closeout-chain-hardening` → 「不应删（目标 ns 含运行中 pod，拒收回：…）」；其时该 ns 内的 Running pod 全是卡死实例 | 僵尸 pod 清不掉，只能等 `activeDeadlineSeconds`（3600s）到期自清；回收通道在该场景下**不可用** | 承接 change（拟）：防护增「pod age > activeDeadline / Job 非终态且超期 → 允许回收并在报告记因」；F-36 的判据需从「有无 Running」扩为「有无**健康** Running」 |
+
+> 三条均属**入口 / 机器域**缺陷，不在本迭代四个 change 的声明范围；本迭代只如实记录并给出去向，不顺手扩大 scope 去改（改 `deploy.sh` 的回收语义会再次变更指纹、且需要集群侧验证）。
+
 ## 三件套语义对齐结论（AI 判定）
 
 | 链 | 覆盖 | 结论 | 依据 |
