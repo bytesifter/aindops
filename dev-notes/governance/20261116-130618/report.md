@@ -67,7 +67,7 @@
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
 - **T2 执行事实（追加）**：一轮一个证据目录——全部入口调用（`test --async` / `wait` / `test --collect` / `build` / `up` / `e2e`）经同一显式 `EV_ROOT=/root/.andops/tmp/andops/admit-20261116-130618/evidence` + `EV_LATEST=.` 驱动，指纹 fa6f8a7c（= master c92f5453 树）四份证据同源；长动作全异步（`--async` 取句柄 → `wait --job` burst 轮询 → `test --collect --job` 收证），判定只读 `summary.json`，未以 `wait` 退出码作结论（4 个 Job 的 `wait` rc 均为 0，收证后 Job 即清）。
 - **T2 证据回传（追加）**：目标机 `evidence/` 21 文件（含 `runs/` 4 run：unit×2 / systest / e2e）经 scp 回传入库至 `dev-notes/governance/20261116-130618/evidence/`，抽样 sha256 与目标机逐一相等（`unit/andops/summary.json` f44ae9c0…、`e2e/summary.json` 04f8db99…）；目标机一次性域 `~/.andops/tmp/andops/admit-20261116-130618/` 用后即清。e2e 演练末步已回收 `andops-master` ns（`recycle` 幂等 ×2），复核 `kubectl` 无 andops ns / Job 残留。
-- **更正（T2 追加）**：「要点」第 2 条的「生命周期对象 19 行」为 T1 时点值；T2 追加集成验证阶段 6 行后 C 表为 25 行（`lifecycle.json` objects=25，checker rc=0）。
+- **更正（T2 追加）**：「要点」第 2 条的「生命周期对象 19 行」为 T1 时点值；T2 追加集成验证阶段 6 行后 C 表为 25 行（`lifecycle.json` objects=25，checker rc=0）。另一处精确化：`local-worktree` 行「宿主记录无残留」的准确事实是——宿主会话记录仍带该 worktree 路径但已自行标注「（已不在磁盘）」，`worktree_inventory` 的 `orphan_records=0` / `unregistered_worktrees=0`（登记面无残留，无「记录待回收」状态）。
 
 ## 生命周期对象清单
 
