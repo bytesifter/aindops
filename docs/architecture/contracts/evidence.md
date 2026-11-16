@@ -21,6 +21,8 @@ evidence = summary.json（机器读） + report.md（人读）
 
 ## 4. 路径
 
+> 目标机运行期落点与「证据不入工作树」判据的唯一权威 = `norms/AGENTS-test.md` §3.2（本节只留指针）。
+
 迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋；非迭代执行单元走显式 `EV_ROOT` 临时面（不入库）。
 
 ## 5. 边界

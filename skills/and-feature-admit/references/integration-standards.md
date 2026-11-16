@@ -107,7 +107,13 @@
 
 [必须] 该工作树在 T2 结束、证据收齐后按 `../../_shared/references/safety-redlines.md` §三 判据移除（判据与终态核查的唯一权威在该节）；不可删即记原因，[禁止] `--force`。
 
-### 8.2 序列
+### 8.2 收证回传（与 qualify 同强度，[禁止] 两处强度不一）
+
+[必须] T2 的 `runs/` 原始件同样 [必须] 回传入本轮档案袋 `evidence/runs/`：闭集指针 `../../../norms/AGENTS-test.md` §3.2；副本唯一性、逐件 blob 相等、目标机隔离树 `git status --porcelain -uall` 为空三项验收，与 `../../and-feature-qualify/references/verify-standards.md` 的「收证回传」条**逐项同强度**（闭集 / 副本唯一性 / 验收 / 失败处置四栏口径一致）。
+
+[必须] 失败处置：任一项不满足 → 收口报告「异常」列明未回传 / 不一致件，[禁止] 以「已收集」替代回传事实，[禁止] 因回传失败阻断收口（记账 + 继续）。
+
+### 8.3 序列
 
 [必须] 在隔离树内按 `../../_shared/references/verification-pipeline.md` 的偏序执行：**ensure-ready** → 入口 `test --layer unit`（先于构建）→ 入口暴露 `warm` 时先预热 → `build` / `up` → `test --layer systest` / `e2e`。层与证据体例见 `../../../norms/AGENTS-test.md` §1.1 / §3.2；就绪三态见 `../../../norms/AGENTS-deploy.md` §七（未就绪 → 环境层证据记 `not_executed`，不阻断收口）。
 

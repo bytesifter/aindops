@@ -124,6 +124,9 @@
 
 - **非迭代执行单元证据面**：契约沙箱 / 违规直跑 / 散装手动验证等非迭代执行单元的证据面 = 显式 `EV_ROOT` 指定的**临时面**（不入库、不常驻、轮次即弃），[禁止] 向 `dev-notes/` 持久落证据（根回落收容已退役，史实见 `./norms/AGENTS-docs.md` §1.8）
 
+- **目标机运行期证据落点 = 一次性域**：测试执行**在目标机**产生原始件时，运行期 [必须] 落**一次性域**（落点与清理约定见 `./norms/AGENTS-deploy.md` §五），[禁止] 直接落迭代分支工作树——工作树里长未跟踪证据会让 `git worktree remove` 在生命周期终点被拒（判据见 `skills/_shared/references/safety-redlines.md` §三）。交付时经**收证回传**入迭代 `test-reports/runs/`（义务见 `skills/and-feature-qualify/references/verify-standards.md` §七 与 `skills/and-feature-admit/references/integration-standards.md` §八）。
+- **「证据不入工作树」的可验判据**（取证后就地可查，容器见 `./norms/AGENTS-deploy.md` §7）：目标机该分支工作树 `git status --porcelain -uall` 输出为空即合规；非空 → 修落点后重取，[禁止] 以「工作树里的副本」替代回传。
+
 - **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/latest/**`** 内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；governance 档案袋证据是收口产物，不参与门禁寻址），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性
 
 - **每份证据双文件**（机器读面 + 人读面的实现形态，三面定义见 `./norms/AGENTS-writing.md` §11.1）：[必须] 同时产出 `summary.json`（机器读面，判定唯一输入）与由它渲染的 `report.md`（人读面）

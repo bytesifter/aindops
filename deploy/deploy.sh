@@ -1274,7 +1274,10 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
             if [ "${drc}" -eq 0 ] && [ -z "${AM_CONTRACT_GUARD:-}" ]; then
                 # 入口契约测试挂宿主侧（runner 容器无 kubectl，systest glob 不扩）；GUARD=1 防递归：契约测试 (6) 调本入口 e2e 演练时截断此步
                 log "e2e step: entry-contract（宿主侧入口契约校验）"
-                bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1 || { drc=1; reason="演练步失败：entry-contract"; }
+                # F-46：契约步不继承本轮证据面（调用方显式 EV_ROOT/EV_LATEST 会让用例按默认落点断言而必 fail）；
+                # 其余演练步保持本轮证据面不变。
+                env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1 \
+                    || { drc=1; reason="演练步失败：entry-contract"; }
             fi
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
             evidence_emit "e2e" "${status}" "${reason}" "" \
