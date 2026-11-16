@@ -51,6 +51,8 @@ evidence = summary.json（机器读） + report.md（人读）
 - 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/AGENTS-test.md` §3.2）。
 - [禁止] 第三处证据根；[禁止] 只留目标机不回传。
 
+- **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `../../norms/AGENTS-test.md` §3.2（本文件只留指针，不复述落点规则与判据命令）。
+
 ## 五、校验
 
 - 结构 / 字段：`./report-contract.md` + `../templates/reports/test.md`。
@@ -63,6 +65,6 @@ evidence = summary.json（机器读） + report.md（人读）
 - 本契约不定义层义务；层义务归 `AGENTS-test.md`。
 - 本契约不定义报告正文；报告正文归 `report-contract.md`。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-16
+**版本**：2.1
 **相关文件**：`../../norms/AGENTS-test.md`（§1.1 / §3.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

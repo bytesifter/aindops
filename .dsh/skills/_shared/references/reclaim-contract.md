@@ -26,7 +26,7 @@
 | 对象 | 判据（机器可判定） | 判据权威 |
 |---|---|---|
 | feature 分支（本地 / 远端） | `merge-base --is-ancestor <尖端> master` 成立（A 类） | `../worktree_branch_changes.py` 的 `branch_ledger` |
-| 本地工作树 / 目标机工作树 | 内容可完全由 git 还原（三条）+ 删除终态四项核查 | `./safety-redlines.md` §三 |
+| 本地工作树 / 目标机工作树 | **无不可还原内容**（逐件带 `same-path-equal` / `blob-reachable` 两档证据，**忽略文件并入判定**）+ 删除终态四项核查；通道判定（干净 / 白名单 / 甲档）见 `./safety-redlines.md` §三 | `./safety-redlines.md` §三 |
 | `ns` + 镜像 tag | `recycle` 四步（运行态目标 + 引用快照 + digest 判据 + 四态） | `./norms/AGENTS-deploy.md` §3.2 |
 | Job / pod | 终态（Complete / Failed）+ 无认领行 | 入口 `job_poll` / 认领锚 `.handle` |
 | 一次性域 | 终态且无认领行；`ns` 确认删除后整域连带 | 本仓 `deploy/deploy.sh` 的 `sweep_orphans` / `gc_domain` |
@@ -48,6 +48,11 @@
 | `已不存在` | 目标本就不存在（幂等重入命中） | 否 | `not_applicable` |
 | `不应删`（必须附因） | 判据判定保留：被共享引用 / 判据不可得 / 仍活跃 / 不可由 git 还原 | 否（合法成功态） | `kept` 或 `blocked`（附因） |
 | `失败` | 删除请求失败或事后复核仍可见 | 是 | `failed` |
+
+**reclaim 结果的附加投影字段**（不改四态闭集，四态仍为本表四行）：
+
+- `path` ∈ `clean`（通道 1 已干净直删）/ `whitelist`（通道 2 白名单清理）/ `authorized`（通道 3 甲档经授权）——记录对象经哪条通道到达终态。「对齐可回收」**不是第五态**，只是 `path` 的取值口径（合并 `--ff-only` 已被实测证伪，见 change `closeout-reclaim-channel` design §D3）。
+- `proof` ∈ `same-path-equal` / `blob-reachable`——通道 2 的逐件取证证据标签（清单 `path | blob | proof` 随报告落盘）；通道 1 无内容需证明时记 `null`。
 
 **会话不走本表**：`session` 是 `host` 对象，归档动作为 `archive-session`（宿主工具 / 回退宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`；删除动作为 `delete-session`（discard 经授权），终态为 C 的 `deleted`。[禁止] 把「已回收」误读成「会话已删」，也 [禁止] 把归档当成删除。
 
@@ -82,3 +87,6 @@
 - 2026-11-16：会话归档接入宿主工具通道（admit / tidy 直驱，缺失回退宿主 UI）；新增 discard 经授权的 `delete-session`（终态 `deleted`），删除仍不走四态账。
 
 **相关文件**：`./norms/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
+
+**最后更新**：2026-11-16
+**版本**：0.1

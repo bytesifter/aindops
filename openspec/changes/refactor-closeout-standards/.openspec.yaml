@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-14
+goal: 收口标准重构：把 qualify / admit 两份标准收敛为编排指针，修
+  F-14/F-30/F-31/F-43/F-44/F-6/F-7，并同步 docs 交付线投影（基线：会话交接已由
+  master 落盘；`duplicate` 内容面不在本迭代）。
+skip_specs: true

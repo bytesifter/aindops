@@ -74,6 +74,14 @@
 |------|----------------------------------------------|------|------|
 | <迭代目录名> | <全覆盖 / 缺口明细> | 对齐 / 不对齐 | <AI 判定依据> |
 
+## 内容面审计
+
+> 按迭代页脚 `**内容面**` 路由（判据 = `../../_shared/references/closeout-orchestration.md` §三）：`article` → `and-article-validate` / `norm` → `and-norm-audit` / `design` → `and-design-audit` / `mixed` 逐个；`code` 面记「不适用（无 audit 面）」。结论 [必须] 落本节，[禁止] 调而不记。
+
+| 面 | 审计载体 | 结论 | 报告路径 / findings 摘要 |
+|----|----------|------|--------------------------|
+| <article / norm / design / code> | <skill 名 / 不适用> | <pass / findings N / needs_human> | <路径 或 一句话> |
+
 ## 图例
 
 - 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`）；<change> = 该分支携带的 change。
@@ -88,10 +96,13 @@
 - **格子锚点化**：判定依据 / 理由列写条款锚（`文件 §锚`）+ 短事实，[禁止] 在单元格内铺陈完整论证；完整论证移至该节尾说明（人读区）。
 - **三件套语义对齐结论**：逐迭代记「R 项 → 技术决策 → needed 层通过标准」链覆盖结论与理由（语义判据见 `AGENTS-docs.md` §1.8），与门禁判定同刻或收尾定稿。
 - **档位差异**：`delivery` 报告 = 摘要 + 明细；`smoke` 报告 = 仅摘要（档位定义见 verify-standards「档位（profile）」节）。
+- **内容面审计**：一行一面，按页脚 `**内容面**` 取值填；`code` 面写「不适用（无 audit 面）」，[禁止] 省略本节（省略即「调而不记」）。
 - **阶段耗时与目标**：数据源 = 各层 `summary.json` 的 `timing`（submit/terminal/collected 三点 + elapsed，入口产出）与 `parallelism`（worker 数留痕）；本轮起的证据有字段即填，存量证据无字段记「—」（字段可选，不阻断）；目标值取 `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`；建议列只记事实性建议（建议自动，执行经人——调参落正常 change），[禁止] 把建议记为已执行；`smoke` 档位该表随明细省略。
 - 报告 [必须] 独立于被删除的会话存在；随验证产物提交入库（产物必达，verify-standards §八）。
 
 ## 版本记录
+
+- 2026-11-16：补「内容面审计」节（原计划的 W2 前序不成立，本 change 落）；F-6 字段复核无缺项。
 
 - 2026-11-05：初版（wire-plan-stance-assembly：终结「验证报告」幽灵概念，四区结构正典化——头部 / 门禁判定 / 验证闭环步骤 / 偏差记账与三方案语义对齐结论）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句 + 填写规则增「格子锚点化」

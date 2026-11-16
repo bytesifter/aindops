@@ -50,14 +50,15 @@ metadata:
 - 只固化**其他 / 无会话**的游离态；[禁止] 对 feature 态固化（归 `and-feature-qualify`）；当前会话游离态归 `and-feature-qualify`。
 - 会话删除不可逆：回收前 [必须] 保证其代码工作已入 git（纯会话回收豁免）。
 - [禁止] 本 skill 发起任何 git 写动作（`branch -d` / `-D` / `worktree remove` / `--force`）或入口回收动词；代码对象删除归 `and-feature-admit`（主回收）与 `and-feature-discard`（兜底）。
-- 目标机写入按操作类型分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `smoke` / `recycle` / 可选 `prune`，见 `./norms/AGENTS-deploy.md`）；[禁止] 直连 `kubectl` / `helm` / 集群 / registry 执行变更；[禁止] skill 操作目标机**非 git 文件 / 容器**。**应用制品清理 [必须] 经入口且以治理报告人工确认为前提**；本 skill **不承担预热**。
+- 应用制品清理 [必须] 经入口且以治理报告人工确认为前提；本 skill **不承担预热**。
+- 共享安全地板（目标机写操作分属 / 只读条款 / 不可逆动作）见 `../_shared/references/safety-redlines.md`（正文唯一权威，本文件不复述）。
 
 （共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。）
 
 ## 需要做的事（义务）
 
-- **[门禁]** 执行入口 = master worktree。
-- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）；本 skill 不再自行盘点，只做处置；无盘点报告 → 停，提示先跑 `and-worktree-audit`。
+- **[门禁]** 执行入口与对象门槛按 `../_shared/references/closeout-orchestration.md` §一 执行（三件套 / 迭代绑定项不适用本 skill：环境审计不判定交付完整性）。
+- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `and-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。
@@ -74,10 +75,12 @@ metadata:
 
 ## 标准驱动
 
-- 双信号模型、游离态固化、清理审计与兜底、回收、change 分支门控、报告要求 [必须] 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
+- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+- 本 skill 专属（双信号模型、游离态固化、清理审计与兜底、回收、change 分支门控、报告要求）[必须] 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
+- 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。
 - 双信号模型机制（会话活跃计算、处置分类）指针引用 `../_shared/references/classify-contract.md`。
 - 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `tidy` 阶段 `audit` 动作——只读历史 / 孤儿 / 超期，只读 C 实例表；当轮未收口记「admit 未收口」，[禁止] 接管 owner。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 ## 反触发
 
@@ -89,5 +92,5 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 盘点 / 门禁 / 处置判定全部经 `../_shared/` 模块执行（只读判定），本 skill 负责编排、项目总览与写操作执行。
+- 与共享模块的分工矩阵见 `../_shared/references/closeout-orchestration.md` §五；本 skill 的盘点 / 门禁 / 处置判定全部经 `../_shared/` 模块执行（只读判定），本 skill 负责编排、项目总览与写操作执行。
 - 契约文档：`../_shared/references/`（inventory / gate / classify-contract）；宿主能力判据（sessions / worktrees / app-state × opencode / dsh）[必须] 指针引用 `../_shared/references/inventory-contract.md` 的能力登记表。

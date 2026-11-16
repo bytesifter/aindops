@@ -1118,6 +1118,15 @@ t "(14-g) 链路级钉目录（显式继承形态下 verb_test 同款调用环�
 ." "$(cat "${OUT}")"
 t "(14-h) verb_test 源码形态守卫（裸 local 声明清空继承——local-shadow 回潮即红）" "1" "$(grep -qF 'local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"' "${ENTRY}" && echo 1 || echo 0)"
 
+# (15) F-46：e2e 契约步不继承调用方证据面（离线断言二条）
+#   (15-a) 机制自证：`env -u` 确实清空 EV_ROOT / EV_LATEST（桩子进程输出）
+t "(15-a) env -u 清空证据面（机制自证）" "" \
+  "$(EV_ROOT=/x EV_LATEST=latest env -u EV_ROOT -u EV_LATEST bash -c 'printf %s%s "${EV_ROOT:-}" "${EV_LATEST:-}"' 2>/dev/null)"
+#   (15-b) 源码形态守卫：deploy.sh 的 e2e 契约步带环境清除（回潮即红）
+t "(15-b) e2e 契约步 env -u 形态守卫" "1" \
+  "$(grep -qF 'env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh"' \
+      "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/deploy/deploy.sh" && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

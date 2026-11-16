@@ -188,8 +188,8 @@ def test_build_inventory_dsh_branch(monkeypatch):
     monkeypatch.setattr(worktree_inventory.dsh_source, "resolve_project", lambda d: (Path("D:/proj"), None))
     monkeypatch.setattr(
         worktree_inventory.dsh_sessions,
-        "build_sessions",
-        lambda d: ([], {"source": "dsh-projcache", "projection": "cache-miss"}),
+        "scan",
+        lambda d: ([], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
     )
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
@@ -229,3 +229,119 @@ def test_capability_na_and_read_failure(monkeypatch):
     assert inv["worktree_source"].startswith("db-failed")
     assert inv["idle_source"] == "unknown"
     assert inv["unregistered_worktrees"] is None
+
+
+def _tip_facts(**kw):
+    base = {"merged_to_master": None, "behind_master": None, "subject": None,
+            "last_commit_unix": None, "undecidable": "object-not-local"}
+    base.update(kw)
+    return base
+
+
+def test_target_branches_three_class_projection(monkeypatch):
+    """三类 = worktree_attached × merged_to_master 的二元组投影（design D1）。"""
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    sha_a, sha_b, sha_c = "a" * 40, "b" * 40, "c" * 40
+    out = "\n".join([
+        worktree_inventory.REFS_MARK,
+        "feature/a|" + sha_a,
+        "feature/b|" + sha_b,
+        "feature/c|" + sha_c,
+        worktree_inventory.WT_MARK,
+        "worktree /w/a", "HEAD " + sha_a, "branch refs/heads/feature/a", "",
+    ])
+    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    facts = {
+        sha_a: _tip_facts(merged_to_master=True, behind_master=0, subject="sa", last_commit_unix=1, undecidable=None),
+        sha_b: _tip_facts(merged_to_master=True, behind_master=1, subject="sb", last_commit_unix=2, undecidable=None),
+        sha_c: _tip_facts(merged_to_master=False, behind_master=2, subject="sc", last_commit_unix=3, undecidable=None),
+    }
+    monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, sha: facts[sha])
+    rows, source = worktree_inventory.fetch_target_branches(".")
+    assert source == "observed"
+    assert {r["name"] for r in rows} == {"feature/a", "feature/b", "feature/c"}
+    assert all(len(r["tip_sha"]) == 40 for r in rows)
+    summary = worktree_inventory._target_branch_summary(rows)
+    assert summary == {"attached": 1, "orphan_merged": 1, "orphan_unmerged": 1, "undecidable": 0}
+    assert summary["attached"] + summary["orphan_merged"] + summary["orphan_unmerged"] == len(rows)
+
+
+def test_target_branches_unobserved_is_null_not_empty(monkeypatch):
+    """未观测 -> null + unobserved:<reason>，[禁止] 用 [] 冒充空集（design D2）。"""
+    monkeypatch.setattr(worktree_inventory, "_machine_coords", lambda d: (None, "active-missing"))
+    rows, source = worktree_inventory.fetch_target_branches(".")
+    assert rows is None
+    assert source == "unobserved:active-missing"
+    assert worktree_inventory._target_branch_summary(rows) is None
+
+
+def test_target_branches_ssh_failure_recorded(monkeypatch):
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    monkeypatch.setattr(worktree_inventory, "_remote_read",
+                        lambda *a, **k: (255, "", "ssh: connect to host h port 22: refused"))
+    rows, source = worktree_inventory.fetch_target_branches(".")
+    assert rows is None
+    assert source.startswith("unobserved:ssh-failed:")
+
+
+def test_target_branches_object_missing_is_undecidable(monkeypatch):
+    """本机缺对象 -> merged_to_master 为 null + undecidable，[禁止] 默认 false。"""
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    out = "\n".join([
+        worktree_inventory.REFS_MARK,
+        "feature/lost|" + "d" * 40,
+        worktree_inventory.WT_MARK,
+    ])
+    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, sha: _tip_facts())
+    rows, _ = worktree_inventory.fetch_target_branches(".")
+    assert rows[0]["merged_to_master"] is None
+    assert rows[0]["undecidable"] == "object-not-local"
+    assert worktree_inventory._target_branch_summary(rows)["undecidable"] == 1
+
+
+def test_fetch_stashes_restorable_by_reachable_set(tmp_path, monkeypatch):
+    """restorable = 改动文件 stash 侧 blob 是否在可达集合内（design D4）。"""
+    def fake_git(dirpath, *args):
+        if args[:2] == ("stash", "list"):
+            return 0, "stash@{0}|" + "e" * 40 + "|On master: 保全 A\nstash@{1}|" + "f" * 40 + "|On master: 保全 B", ""
+        if args[:1] == ("show",):
+            ref = args[2]
+            return 0, ("M\tkeep.txt\n" if ref.endswith("0}") else "M\tlost.txt\n"), ""
+        if args[:1] == ("rev-parse",):
+            return 0, "blob-keep" if "0}" in args[1] or "keep" in args[1] else "blob-lost", ""
+        if args[:2] == ("rev-list", "--objects"):
+            return 0, "blob-keep commit-x", ""
+        return 0, "", ""
+
+    monkeypatch.setattr(worktree_inventory, "git", fake_git)
+    rows, source = worktree_inventory.fetch_stashes(str(tmp_path))
+    assert source == "git"
+    assert [r["ref"] for r in rows] == ["stash@{0}", "stash@{1}"]
+    assert rows[0]["restorable"] is True and rows[0]["unreachable_files"] == []
+    assert rows[1]["restorable"] is False and rows[1]["unreachable_files"] == ["lost.txt"]
+    assert rows[0]["base_branch"] == "master"
+
+
+def test_fetch_stashes_unobserved_not_empty(tmp_path, monkeypatch):
+    monkeypatch.setattr(worktree_inventory, "git", lambda *a, **k: (128, "", "not a git repository"))
+    rows, source = worktree_inventory.fetch_stashes(str(tmp_path))
+    assert rows is None
+    assert source.startswith("unobserved:git-failed:")
+
+
+def test_fetch_stashes_dir_missing_no_git_call(monkeypatch):
+    """目录缺失时不外呼 git（记 unobserved:dir-missing）。"""
+    def boom(*a, **k):
+        raise AssertionError("不应外呼 git")
+
+    monkeypatch.setattr(worktree_inventory, "git", boom)
+    rows, source = worktree_inventory.fetch_stashes("/nonexistent-dir-xyz")
+    assert rows is None
+    assert source == "unobserved:dir-missing"

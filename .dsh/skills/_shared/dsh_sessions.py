@@ -9,6 +9,11 @@
   - subagent 裸 `<id>/` + 投影 `<id>.json`；首帧 `parentSession` / `origin`
 归档态：top-level 读 workspace.json `global.archivedSessionIds`；subagent 继承父
 会话归档态，父不可解析记 unknown（`archived=None`），不默认判活/判死。
+
+双出口（单次扫描，见 change closeout-residue-surface 的 design D3）：
+  - `build_sessions`        活跃面（已归档 top-level 排除，语义与旧版逐字段一致）
+  - `build_archived_sessions` 归档面（`archivedSessionIds ∩ 目录存在`，供治理报告
+    「已归档会话（可删候选）」小节；候选 ≠ 授权）
 """
 
 import json
@@ -16,6 +21,8 @@ import os
 from pathlib import Path
 
 import dsh_source
+
+ARCHIVED_MARKS = ("archived", "dir_path", "size_bytes", "mtime_unix", "idle_days")
 
 
 def _norm_id(value):
@@ -60,13 +67,23 @@ def _projection_cwd(projection):
     return dsh_source.normalize((projection or {}).get("cwd") or "")
 
 
-def build_sessions(project_dir, home=None):
-    """读取项目会话清单。
+def _dir_size(path):
+    """目录递归字节数（只读；跳过不可读项）。"""
+    total = 0
+    for root, _dirs, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                continue
+    return total
 
-    返回 (sessions, source_reasons)：
-      - sessions: 契约形状列表（已排除已归档 top-level；subagent 按父继承）
-      - source_reasons: 逐项记因（`dir-scan` / `cache-miss` / `parent-unknown` /
-        `format-unknown` / `zstd-unavailable`），无则空 dict。
+
+def scan(project_dir, home=None):
+    """单次扫描（双出口唯一 I/O）：返回 (active, archived, reasons)。
+
+    active 与旧 `build_sessions` 的返回逐字段一致（已归档 top-level 不在内）；
+    archived 只收 `archived is True` 且目录存在的 top-level 会话。
     """
     reasons = {}
     used_sources = set()
@@ -75,10 +92,8 @@ def build_sessions(project_dir, home=None):
         reasons["archive"] = "workspace-missing"
     projections = read_projections(home)
     pdir = Path(project_dir)
-    pkey = dsh_source.norm_key(project_dir)
     dirs = dsh_source.session_dirs(pdir)
-    sessions = []
-    by_id = {}
+    active, archived = [], []
     for d in dirs:
         sid = d["id"]
         frame = dsh_source.read_first_frame(d["session_file"]) or {}
@@ -97,17 +112,15 @@ def build_sessions(project_dir, home=None):
             reasons.setdefault("format", f"format-unknown:{d['version']}")
         title = (proj or {}).get("title") or ""
         mtime_ms = int(d["mtime"] * 1000)
-        archived = None
+        archived_state = None
         if d.get("subagent"):
             if parent and archive is not None:
-                archived = parent in archive
-            if archived is None:
+                archived_state = parent in archive
+            if archived_state is None:
                 reasons.setdefault("subagent-archive", "parent-unknown")
         else:
             if archive is not None:
-                archived = sid in archive
-        if archived is True:
-            continue  # 已归档会话不进入「活跃」清单；subagent 随父
+                archived_state = sid in archive
         item = {
             "id": sid,
             "title": title,
@@ -117,14 +130,51 @@ def build_sessions(project_dir, home=None):
             "time_created": frame.get("createdAt"),
             "directory": dsh_source.normalize(cwd),
             "parent_id": parent,
-            "archived": archived,
+            "archived": archived_state,
             "source": "projcache" if proj is not None else "dir-scan",
             "idle_source": "file-mtime",
         }
         if proj is None:
             reasons.setdefault("projection", "cache-miss")
-        by_id[sid] = item
-        sessions.append(item)
+        if archived_state is True:
+            if not d.get("subagent"):
+                archived.append({
+                    "id": sid,
+                    "title": title,
+                    "directory": item["directory"],
+                    "dir_path": dsh_source.normalize(d["path"]),
+                    "size_bytes": _dir_size(d["path"]),
+                    "mtime_unix": d["mtime"],
+                    "idle_days": round((int(__import__("time").time()) - int(d["mtime"])) / 86400.0, 2),
+                    "archived": True,
+                    "source": item["source"],
+                    "idle_source": "file-mtime",
+                })
+            continue
+        active.append(item)
     # DSH 源名记因（设计 D6：`source_reasons.sessions` 记源名，成功也记）
     reasons["source"] = "+".join(sorted(used_sources or {"dsh-dir-scan"}))
-    return sessions, reasons
+    return active, archived, reasons
+
+
+def build_sessions(project_dir, home=None):
+    """读取项目会话清单。
+
+    返回 (sessions, source_reasons)：
+      - sessions: 契约形状列表（已排除已归档 top-level；subagent 按父继承）
+      - source_reasons: 逐项记因（`dir-scan` / `cache-miss` / `parent-unknown` /
+        `format-unknown` / `zstd-unavailable`），无则空 dict。
+    """
+    active, _archived, reasons = scan(project_dir, home)
+    return active, reasons
+
+
+def build_archived_sessions(project_dir, home=None):
+    """已归档会话候选面（`archivedSessionIds ∩ 目录存在`）。
+
+    返回 (archived_sessions, source_reasons)；与 `build_sessions` 同一次扫描口径
+    （各自调用会各扫一遍，调用方应择一或共享 `_scan` 结果）。
+    `idle_days` 按会话文件 mtime 现算；候选 ≠ 授权（删除仍按 discard 标准）。
+    """
+    _active, archived, reasons = scan(project_dir, home)
+    return archived, reasons

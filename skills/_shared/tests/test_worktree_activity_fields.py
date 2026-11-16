@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """worktree_inventory.py 载体感知活跃字段单元测试（pytest）。
 
 覆盖（可选键；None = 不可得，消费方按存疑处理）：
@@ -268,6 +268,10 @@ def test_build_inventory_registry_doubtful_when_dir_missing(tmp_path, monkeypatc
     monkeypatch.setattr(wi, "fetch_worktrees_api", lambda *a, **k: ([], "db"))
     monkeypatch.setattr(wi, "fetch_git_worktrees", lambda *a, **k: [])
     monkeypatch.setattr(wi, "fetch_feature_branches", lambda *a, **k: [])
+    # 只读增量面（change closeout-residue-surface）：置未观测，使本用例仍只验证
+    # 「registry 路径不外呼 git」
+    monkeypatch.setattr(wi, "fetch_target_branches", lambda *a, **k: (None, "unobserved:test"))
+    monkeypatch.setattr(wi, "fetch_stashes", lambda *a, **k: (None, "unobserved:test"))
 
     def boom(*a, **k):
         raise AssertionError("目录缺失时不应外呼 git")

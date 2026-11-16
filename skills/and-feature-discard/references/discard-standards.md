@@ -24,13 +24,18 @@
 
 [必须] **第二候选来源（派生残留）**：治理报告稳定小节 `## 派生残留（无主）`——集群侧对账判为「归属分支已合并或消亡」的派生对象（ns / 镜像 tag）——为本 skill **第二候选来源**；该小节缺失或记「未观测（原因）」→ 本类候选为空，**不阻断**第一类候选流程。[禁止] 把该小节结论当作删除许可（同上「报告 = 菜单」）。派生残留候选的**丢失清单** [必须] 列明 ns 内数据载体（PVC / helm release / pod 等，经只读 `kubectl get` 取证）；[禁止] 以「空集群对象」为由跳过丢失清单。
 
-## 三、候选清单与归纳
-
 [必须] **第三候选来源（已合并载体残留，乙档）**：治理报告稳定小节 `## 已合并载体残留（无主）`，或 `and-feature-admit` 收口报告「异常 / 未收敛项」——已合并、主回收后仍残留的 **git 载体**（远端 `feature` 分支按 `branch_ledger` A 类、目标机工作树、未删净的本地工作树 / 分支），逐条带尖端 SHA。该小节缺失 → 本类候选为空，不阻断甲 / 丙档流程。**乙档为无损档**（提交已在 master，SHA 是索引）：[必须] 批量清单 + **一次**授权，执行前逐条复验 `merge-base --is-ancestor`，漂移即摘出该条、不中止整批。
 
+[必须] **第四至第六候选来源**：治理报告三个新增稳定小节，各自独立成候选面、缺失即该类候选为空且**不阻断**既有三类流程——
+- `## 目标机分支残留（无主）` → **乙档**（目标机 bare 仓里无工作树承载的分支 ref：已合并孤儿走批量授权，未合并孤儿走甲档逐对象）。
+- `## 已归档会话（可删候选）` → **甲档**（`archivedSessionIds` 命中且目录仍在；「可删候选」[禁止] 读作授权）。
+- `## stash 残留` → **甲档**（`git stash` 堆栈；可还原判定指针 `../../_shared/references/safety-redlines.md` §三）。
+
+[必须] **会话 / stash 候选 ≠ 授权**：上述两类候选仅指明「值得看」，删除 [必须] 仍按 §四 逐对象授权 + 删前复验执行（会话前置已归档、`dry_run` 预览后显式执行）。
+
 ## 三、候选清单与归纳
 
-[必须] 从报告稳定小节取候选：`## 候选对象（未合并）` → **甲档**（未合并 master 对象，逐对象授权）；`## 已合并载体残留（无主）` → **乙档**（已合并载体，批量授权）；`## 派生残留（无主）` → **丙档**（已合并派生残留，经入口显式指认）。三小节均为候选的**稳定接口**，[禁止] 按其它散文节名取候选。
+[必须] 从报告稳定小节取候选：`## 候选对象（未合并）` → **甲档**（未合并 master 对象，逐对象授权）；`## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` 的已合并孤儿 → **乙档**（已合并载体，批量授权）；`## 派生残留（无主）` → **丙档**（已合并派生残留，经入口显式指认）；`## 已归档会话（可删候选）` / `## stash 残留` / `## 目标机分支残留（无主）` 的未合并孤儿 → **甲档**（逐对象授权）。六个小节均为候选的**稳定接口**，[禁止] 按其它散文节名取候选。
 
 [必须] 对每个候选**逐个归纳**并展示：
 
@@ -95,15 +100,17 @@
 | 会话 | **本 skill**（甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/AGENTS-deploy.md` §三 / §八） |
+| 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | ssh 直驱目标机 `git -C ~/.andops/repos/<project>.git branch -d <分支>`（已合并孤儿走 `-d`；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.andops/worktrees/andops/master`） |
+| stash | **本 skill**（甲档） | `git stash drop <ref>`（逐对象授权；可还原判定指针 `../../_shared/references/safety-redlines.md` §三；不可还原 [必须] 展示丢失清单） |
 
 [必须] **「载体 / 残留」二分与三档授权**：已合并对象的 **git 载体** [禁止] **逐对象废弃**（甲档）；仅可经**乙档批量兜底**回收（批量清单 + 一次授权 + 全量尖端 SHA）。其**派生残留**（`ns` / 镜像 tag）[必须] 仅经上表显式指认形态回收（丙档）。承载理由：无损对象不需要逐对象仪式，但远端删除不可回滚，授权形态变、门槛不降。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
 
 [必须] **乙档删除序列（已合并载体，无损）**：
-1. **本地工作树**：先按 `../../_shared/references/safety-redlines.md` §三 三条判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；载体无关——`git worktree remove <路径>` 或宿主受控入口皆可，[禁止] `--force`。
+1. **本地工作树**：按 `../../_shared/references/safety-redlines.md` §三 判通道——**通道 1**（无未跟踪 / 无忽略 / 无修改件）直删；**通道 2**（有件但逐件带 `same-path-equal` / `blob-reachable` 证据，**忽略件并入判定**）先取证（`git status --porcelain --ignored=matching -uall` 展开到文件粒度，`!! <目录>/` 条目再递归展开；清单 `path | blob | proof` 落报告）→ `git clean -fd -- <白名单路径…>` / `git restore -- <白名单路径…>` → `git worktree remove <路径>`；**含不可还原件** → 通道 3（甲档逐对象，保留 + 丢失清单）。载体无关（`git worktree remove` 或宿主受控入口皆可），[禁止] `--force`、`[禁止]` `git clean -x`、`[禁止]` 手写通配白名单。
 2. **本地分支**（已合并）：先摘除过期 upstream 误拒（探 `%(upstream)` → 有则 `git branch --unset-upstream <分支>`）→ `git branch -d <分支>`（`-d` 仍把关；全程 [禁止] `-D`）。该序列 [禁止] 视为「绕过 git 拒绝」。
 3. **目标机工作树**：ssh 直驱 `git worktree list` 求差 → `git worktree remove`（[禁止] `--force`，拒绝即该对象停）。
 4. **远端分支**：`git push <remote> --delete <分支>`，[必须] 删除后复核远端 ref 消失；SHA 已在报告留痕。
-5. 每条结果记四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）。
+5. 每条结果记四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）+ `path`（`clean` / `whitelist` / `authorized`）与 `proof`（`same-path-equal` / `blob-reachable` / `null`）；四态闭集不变，`path` 只是通道投影。
 
 ## 六、报告要求
 
@@ -129,6 +136,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-11-14
-**版本**：1.6
+**最后更新**：2026-11-16
+**版本**：1.7
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

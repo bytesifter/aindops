@@ -34,6 +34,7 @@ admit：合并前 -> assess -> 流程决定是否合并
 - 评估器 = `assess`（能力，只读出结论）。
 - 流程 = `gate`（放行 / 阻断，记录 allowed）。
 - [禁止] 评估器写主干、合并、归档、阻断流程。
+- **消费面**：`content_face`（内容面审计是否已跑且结论足够；`code` 面暂记「不适用（无 audit 面）」）、`waiver`（计划表态只豁免**证据义务**，**不**充当 T2 集成覆盖）、`profile`（只改覆盖层数，不改判据口径）。三者口径唯一权威 = `skills/_shared/references/gate-rubric.md`。
 
 ## 6. 边界
 
@@ -41,6 +42,6 @@ admit：合并前 -> assess -> 流程决定是否合并
 - 不替代审计；只消费审计报告。
 - 不另造报告；findings 作为流程报告片段。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-16
+**版本**：2.1
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../architecture/lines/delivery.md](../architecture/lines/delivery.md)

@@ -68,6 +68,36 @@
 
 - **已合并载体残留（无主）**：**契约小节**——主回收后仍残留的已合并 git 载体（远端 `feature` 分支 / 目标机工作树 / 本地工作树 / 分支）；逐条带**尖端 SHA**，由 `and-feature-discard` **乙档**批量授权回收，本 skill 只读枚举、[禁止] 自动删。
 
+## 目标机分支残留（无主）
+
+> **契约小节**（`and-feature-discard` 候选来源）：目标机 bare 仓（`~/.andops/repos/<project>.git`）中**无工作树承载**的分支 ref——已合并孤儿与未合并孤儿两类（被工作树占用的分支不进本节，见「残区」）。数据面 = 盘点 JSON 的 `target_branches`，三类由 `worktree_attached` / `merged_to_master` 二元组投影。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**。
+
+| 对象（分支名） | 类型 | 尖端 SHA | 未收敛项 |
+|---|---|---|---|
+| <分支名> | <orphan-merged / orphan-unmerged> | <40 位 SHA> | <主回收未执行 / 盘点面此前未覆盖 / ...> |
+
+- **目标机分支残留（无主）**：**契约小节**——目标机 bare 仓里无工作树承载的分支 ref；`target_branches_source ∈ observed / unobserved:<原因>`，未观测（`target_branches: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 的授权与复验执行。
+
+## 已归档会话（可删候选）
+
+> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：宿主归档面（`archivedSessionIds`）命中且会话目录仍存在的会话——已归档 ≠ 已删除，目录仍占盘。数据面 = 盘点 JSON 的 `archived_sessions`。[禁止] 随人读层重排改名或改列语义。
+
+| 会话 | 标题 | 目录 | 大小 | 闲置天数 |
+|---|---|---|---|---|
+| <会话 id> | <title / -> | <目录> | <MB> | <天数> |
+
+- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除经 `and-feature-discard` 的 `delete_session`（前置已归档、`dry_run` 预览后执行），[必须] 逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
+
+## stash 残留
+
+> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在可达对象集内）。[禁止] 随人读层重排改名或改列语义。
+
+| ref | 提交 | 改动文件面 | 可还原 |
+|---|---|---|---|
+| <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
+
+- **stash 残留**：**契约小节**——`stashes_source ∈ observed / unobserved:<原因>`；可还原 = 全部改动件在可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
+
 ## 生命周期对象清单
 
 > **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：tidy / discard 只读本轮 C 实例行；`audit` / `delete` 动作结果回写对应行的 `state`。`object_type` / `last_action` / `next_action` [必须] 引用契约 A / B 表。
@@ -146,6 +176,15 @@
 |--------|------|
 | <门禁/盘点/固化/清理/报告> | <git 失败 / 标准缺失 / 显式中断> |
 
+### 声明落点之外的游离物（物主清理 · 验收）
+
+| 对象 | 位置 | 规模 | owner | 动作 | 验收判据 | 上轮状态 |
+|------|------|------|-------|------|----------|----------|
+| <name> | <home 根 / 一次性域 / 其他> | <size> | 入口 / 人 / 未归类 | <入口 prune / 人处置 / 保留待归类> | <该路径不再出现在下轮该节 / 人判保留> | 首次 / 已处置 / 保留（原因） |
+
+- 依据：目标机只读盘点（`ls` / `du`）+ owner 三分；**本 skill [禁止] 自行删除**，清理归物主（入口 `prune` 或人）。
+- 验收：下一轮报告该条状态 [必须] 前进（`已处置` 或 `保留（人判）`），[禁止] 连续两轮同值且无原因。
+
 ## 图例
 
 - 短把手：M = <master worktree 完整路径>；W1 = <完整路径>；W2 = <完整路径> …
@@ -159,6 +198,9 @@
 - **残区**：只列**无会话对象**（worktree / branch / 残留目录），不并入总览。
 - **候选对象（未合并）**：**契约小节**——`and-feature-discard` 的候选来源；列所有**未合并 master** 的对象。[禁止] 改名或改列语义。
 - **派生残留（无主）**：**契约小节**——集群侧对账产物；判主只读（归属标注优先、ns 前缀兜底），未归类对象**保守保留**并在「判定依据」列标注；回收一律交 `and-feature-discard` 经入口 `recycle --ns --branch` 执行，本 skill **不自动删**；观测不可达（未声明 / 未就绪 / 无运行时）时本节记「**未观测（原因）**」并同步「要点·需要你处理」，[禁止] 记「不适用」。
+- **目标机分支残留（无主）**：**契约小节**——数据面 = 盘点 JSON 的 `target_branches`（三类由 `worktree_attached` / `merged_to_master` 二元组投影，被工作树占用的分支不进本节）；`target_branches_source ∈ observed / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；空集也 [必须] 落行；**候选 ≠ 授权**，删除纪律指向 `../../and-feature-discard/references/discard-standards.md`。
+- **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档）与 `dry_run` 预览见 `../../and-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
+- **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
 - **短把手**：`M` = master；`W1/W2…` = 迭代 worktree；完整路径**只在「图例」出现一次**；图例**随每份报告自带**（快照自洽），不复用跨报告编号。
@@ -166,6 +208,8 @@
 - **报告 [必须] 独立于被删除的会话存在**；**总览节在动手（含删会话）前先落盘**，结果节动手后补落。
 
 ## 版本记录
+
+- 2026-11-16：动作结果节增「声明落点之外的游离物（物主清理 · 验收）」（只读清单升级为动作 + 验收 + 下轮复核）。
 
 - 2026-09-28：初版
 - 2026-09-29：master 工作区提交（M 链小节）
@@ -181,3 +225,4 @@
 - 2026-11-08：落盘路径随 dev-notes 动作分类学改版——`governance/<YYYYmmdd-HHMMSS>.md` 平文件 → `governance/<YYYYmmdd-HHMMSS>/report.md` 时间戳子目录 + 固定文件名（对齐文档规范顶层动作分类学）
 - 2026-11-16：DSH 会话经宿主 `archive_session` 工具归档；会话结果取值换代（`已归档（cleanup=…）` / `保留（宿主拒绝）` / `通道不可用`），删除仅 discard 经授权（`delete_session`）
 - 2026-11-14：DSH 宿主口径同步——头部「应用」补宿主源链解析、「会话闲置阈值」补取源（opencode `time_updated` / dsh `idle_source=file-mtime`）、新增「数据面」行（宿主版本 / `session_source` / `worktree_source` / E3 N/A）；会话结果列补 DSH `N/A（dsh 不支持 会话删除）`；填写规则补取值枚举与 DSH 记因
+- 2026-11-16：新增三个交接面契约小节——「目标机分支残留（无主）」（`target_branches` 三类投影）、「已归档会话（可删候选）」（`archived_sessions`）、「stash 残留」（`stashes`）；位置固定在「已合并载体残留（无主）」之后、「生命周期对象清单」之前；只增不改，既有三小节的名称 / 列语义 / 位置不动

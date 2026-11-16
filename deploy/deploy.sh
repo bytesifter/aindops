@@ -30,6 +30,7 @@ usage() {
   test --layer <unit|systest|e2e|static> [--app <被测单位>] --env <env> --branch <分支>
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
+  prune [--dry-run] [--yes]                  应用制品 / 缓存占用清理（人工确认后执行；无候选即空操作）
 EOF
 }
 
@@ -419,7 +420,11 @@ if parallelism_json:  # 可选字段：本轮 worker 数 + 控制律输入摘要
 path = pathlib.Path(latest) / "summary.json"
 path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 c = summary["counts"]
-note = "- 计数单位：测试套件（systest，源自 suites.rc）" if layer == "systest" and counts_json else ""
+note = ""
+if layer == "systest" and counts_json:
+    note = "- 计数单位：测试套件（systest，源自 suites.rc）"
+elif layer == "e2e" and counts_json:
+    note = "- 计数单位：演练整包计 1 例（e2e，整项目一份；任一步失败即整包 fail）"
 lines = [f"# {layer} 层测试报告 —— {unit or '项目'}", "",
          f"- status: **{status}**" + (f"（{reason}）" if status != "pass" and reason else ""),
          f"- code_fingerprint: `{fp}`"] + \
@@ -970,7 +975,7 @@ derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Fa
     # 失败/错误用例 → systest 套件失败（计数按套件覆盖）。只读事实，不写证据。
     # 层感知（design D3）：systest 判定 = rc.txt + suites.rc（junit 门不适用——pytest 已从 systest
     # 内容去除，AGENTS-test.md §1.2 替身边界修正）；unit 保持 junit 五关不变。
-    local out="$1" jt="${2:-0}" layer="${3:-}" rrc="" tjs=0 bad=0 errs=0 skip=0 suites_total=0 suites_bad=0 suites_max=0
+    local out="$1" jt="${2:-0}" layer="${3:-}" rrc="" tjs=0 bad=0 errs=0 skip=0 invalid=0 suites_total=0 suites_bad=0 suites_max=0
     DV_STATUS="fail" DV_REASON="" DV_COUNTS="" DV_SUITES_MAX="0"
     [ -f "${out}/rc.txt" ] && rrc="$(sed -n 's/^runner rc=//p' "${out}/rc.txt" | head -1 | tr -d '\r')"
     if [ -z "${rrc}" ]; then
@@ -990,7 +995,7 @@ derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Fa
         if [ ! -s "${out}/junit.xml" ]; then
             DV_REASON="junit 缺失（runner rc=${rrc}）"; return 0
         fi
-        eval "$(python3 - "${out}/junit.xml" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
+        eval "$(python3 - "${out}/junit.xml" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0 invalid=0'
 import sys, xml.etree.ElementTree as ET
 r = ET.parse(sys.argv[1]).getroot()
 ss = r.findall(".//testsuite")
@@ -1001,7 +1006,20 @@ else:
     # node --test junit reporter 无 testsuite 层（testcase 直挂根），失败/跳过以子元素表达
     tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
     errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
-print(f"tjs={tjs} bad={bad} errs={errs} skip={skip}")
+
+# 跳过理由有效性（norms/AGENTS-test.md §3.2）：<skipped> 的 message/type 为**文本**才算理由；
+# 空值 / 布尔序列化（"true" / "false"，来自 node:test 的 { skip: <boolean> }）视为**无理由**，
+# 计入 invalid_skips 并使该证据 fail（[禁止] 静默 pass）。
+invalid = 0
+for _tc in r.iter("testcase"):
+    for _ch in _tc:
+        if _ch.tag != "skipped":
+            continue
+        _msg = (_ch.get("message") or "").strip()
+        _typ = (_ch.get("type") or "").strip()
+        if _msg in ("", "true", "false") and _typ in ("", "skipped", "true", "false"):
+            invalid += 1
+print(f"tjs={tjs} bad={bad} errs={errs} skip={skip} invalid={invalid}")
 PYEOF
 )"
     fi
@@ -1022,6 +1040,9 @@ PYEOF
     fi
     if [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
         DV_REASON="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"; return 0
+    fi
+    if [ "${invalid}" -gt 0 ]; then
+        DV_REASON="跳过理由无效（invalid_skips=${invalid}；AGENTS-test.md §3.2 空理由判 fail）"; return 0
     fi
     if [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
         DV_REASON="存在失败/错误用例（failures=${bad} errors=${errs}）"; return 0
@@ -1273,11 +1294,21 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
             if [ "${drc}" -eq 0 ] && [ -z "${AM_CONTRACT_GUARD:-}" ]; then
                 # 入口契约测试挂宿主侧（runner 容器无 kubectl，systest glob 不扩）；GUARD=1 防递归：契约测试 (6) 调本入口 e2e 演练时截断此步
                 log "e2e step: entry-contract（宿主侧入口契约校验）"
-                bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1 || { drc=1; reason="演练步失败：entry-contract"; }
+                # F-46：契约步不继承本轮证据面（调用方显式 EV_ROOT/EV_LATEST 会让用例按默认落点断言而必 fail）；
+                # 其余演练步保持本轮证据面不变。
+                env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1 \
+                    || { drc=1; reason="演练步失败：entry-contract"; }
             fi
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
+            # e2e 计数口径（norms/AGENTS-test.md §3.2）：演练整包计 1 例——整项目一份，
+            # 任一步失败即整包 fail；[禁止] 留 counts 全 null（那会让「通过了几步」不可复核）。
+            if [ "${status}" = "pass" ]; then
+                local e2e_counts='{"cases":1,"passed":1,"failed":0,"errors":0,"skipped":0,"not_executed":0}'
+            else
+                local e2e_counts='{"cases":1,"passed":0,"failed":1,"errors":0,"skipped":0,"not_executed":0}'
+            fi
             evidence_emit "e2e" "${status}" "${reason}" "" \
-                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
+                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e" "${e2e_counts}"
             [ "${status}" = "pass" ] || rc=1
             ;;
         static)
@@ -1485,6 +1516,38 @@ _recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry
     printf '%s' "${digest}"
 }
 
+verb_prune() {
+    # 应用制品 / 缓存占用清理（F-53）。判据与本仓「零工作负载」形态：
+    #   - 本仓应用镜像清单为空 -> 候选空集是**事实**，不是未观测（照判据免采，见 AGENTS-deploy §3.2）
+    #   - 候选非空时 [必须] 经引用快照 + digest 判据；本次实现只覆盖「空集免采」与「显式 --yes 前的计划输出」两态
+    #   幂等：重复调用 = not_applicable（空操作）；[禁止] 直连 registry 改（本动词只输出计划 / 执行已判候选）
+    local dry=0 yes=0
+    for a in "$@"; do
+        case "${a}" in
+            --dry-run) dry=1 ;;
+            --yes)     yes=1 ;;
+            *) die "prune: 未知参数 ${a}" ;;
+        esac
+    done
+    local candidates
+    candidates="${PRUNE_CANDIDATES:-}"        # 机器侧占用画像经环境注入（线下）；缺省即空集
+    if [ -z "${candidates}" ]; then
+        printf 'prune: 候选=%s\n' '空集（本仓应用镜像清单为空，按 AGENTS-deploy §3.2 免采）'
+        printf '状态: not_applicable\n'
+        return 0
+    fi
+    printf 'prune: 候选=%s\n' "${candidates}"
+    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+        printf '状态: 计划输出（未执行）——人工确认后以 --yes 重跑\n'
+        return 0
+    fi
+    # 部分实现声明：候选判据（§3.2 四步：运行态目标 / 引用快照 / digest 判据 / 四态）尚未落地。
+    # [禁止] 以「已驱动入口」冒充回收完成（AGENTS-deploy §八），故此处明确记「未执行」而不假装闭环。
+    printf 'prune: 未执行——候选判据（AGENTS-deploy §3.2 四步）待补；本动词不绕过入口、不直连 registry\n'
+    printf '状态: 不应删（判据不可得）\n'
+    return 0
+}
+
 verb_recycle() {
     local ns=""
     while [ $# -gt 0 ]; do
@@ -1497,6 +1560,15 @@ verb_recycle() {
         esac
     done
     [ -n "${ns}" ] || ns="$(ns_derive "${BRANCH}")"
+
+    # ---- F-36 防护（§3.2 前置）：目标 ns 含运行中 pod -> 拒收回 ----
+    # 理由：回收含 Running pod 的 ns 时，候选镜像的引用快照会排除目标 ns 自撑，
+    # 使「仅被该 ns 的 Job 模板引用的共享 runner 镜像」被判无引用而删除（实测可复现）。
+    if kubectl -n "${ns}" get pods --no-headers 2>/dev/null | grep -q " Running"; then
+        printf 'recycle %s：不应删（目标 ns 含运行中 pod，拒收回：%s）\n' "${ns}" \
+            "$(kubectl -n "${ns}" get pods --no-headers 2>/dev/null | awk '{print $1}' | paste -sd, -)"
+        return 0
+    fi
 
     local items="" n_ok=0 n_absent=0 n_ref=0 n_fail=0 hard_stop=""
 
@@ -1561,6 +1633,10 @@ SNAP_EOF
         for img in ${ns_images}; do
             [ -n "${img}" ] || continue
             case "${seen}" in *"|${img}|"*) continue ;; esac
+            # 平台件保留集（机器域，不随项目回收；判据见 skills/and-machine-manage/references/machine-standards.md §4.14）
+            case "${img}" in
+                *"/runner-"*) items+="retained|${img}|平台件保留（共享 runner 镜像，归机器域）"$'\n'; n_ref=$((n_ref+1)); continue ;;
+            esac
             seen+="${img}|"
             if [ "${cand_unknown}" = "1" ]; then
                 items+="retained|${img}|判据不可得（${collect_err}；保守不删，引用串入账保留回收索引）"$'\n'; n_ref=$((n_ref+1)); continue
@@ -1688,5 +1764,6 @@ case "${VERB}" in
     test)    verb_test "$@" ;;
     wait)    verb_wait "$@" ;;
     recycle) verb_recycle "$@" ;;
+    prune)   verb_prune "$@" ;;
     *)       usage; exit 2 ;;
 esac

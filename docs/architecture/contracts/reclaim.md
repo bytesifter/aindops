@@ -16,6 +16,12 @@
 - 乙：已合并载体残留 → 批量清单 + 一次授权 + 全量尖端 SHA。
 - 丙：已合并集群残留 → 入口 `recycle --ns --branch` 显式指认。
 
+## 3.1 删除通道（判据正文在 `skills/_shared/references/safety-redlines.md` §三）
+
+- **通道 1「已干净」**：无未跟踪 / 无忽略 / 无修改件 → 直接 `worktree remove` + `branch -d`。
+- **通道 2「白名单清理」**：有件但逐件带 `same-path-equal` / `blob-reachable` 证据（忽略件并入、目录级 `!!` 需二次展开）→ 取证清单落报告 → `git clean -fd --` / `git restore --` → 再删。
+- **通道 3「甲档」**：含不可还原件 → 保留 + 丢失清单，逐对象授权后方可强制删除。
+
 ## 4. 四态账
 
 四态账是 `reclaim` 动作的状态投影（C 表 `reclaimed` / `not_applicable` / `kept|blocked` / `failed`）；所有载体共用同一词汇；[禁止] 各写一套。可删性判据与载体无关，载体只决定执行命令。**会话不走四态账**（host 对象：归档用 `archived` / `blocked-host`；删除用 `deleted`）。
