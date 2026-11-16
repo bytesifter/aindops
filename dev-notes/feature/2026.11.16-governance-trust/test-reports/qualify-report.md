@@ -5,7 +5,7 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：references/verify-standards.md 2.9
-- 代码指纹：9b79500d73c2296cea75638312c75a629ec6f40c070e06ccddd6c84431d4f550
+- 代码指纹：037d5b02ddd0007b0e6db777d4c32e51995a3feb9a90072b100685835afed9ca
 
 ## 要点（先看这里）
 
@@ -34,10 +34,10 @@
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL 数：0；明细 `test-reports/consistency-report.md`（3 changes 逐条 design↔实现核对） |
 | 5. 推送 | 执行 | `origin/feature/governance-trust` → `f8ec3268`（先推后拉，供目标机 fetch） |
 | 6. 检出 | 执行 | 目标机 base clone fetch + `git worktree add ~/.andops/worktrees/andops/feature/governance-trust feature/governance-trust`；HEAD `f8ec3268` |
-| 7. 单元测试 | 执行 | andops：513 cases / 513 passed / 0 failed；cli：117 cases / 115 passed / 2 skipped / 0 failed；句柄 `andops-unit-{andops,cli}-9b79500d` |
+| 7. 单元测试 | 执行 | andops：513 cases / 513 passed / 0 failed；cli：117 cases / 115 passed / 2 skipped / 0 failed；句柄 `andops-unit-{andops,cli}-037d5b02` |
 | 8. 构建/部署 | 不适用 | 零工作负载项目、计划仅激活 unit；无镜像与运行时产物需 build/up（`env: auto` 但无产物） |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest not_needed` / `e2e not_needed`（各带理由）→ 不计证据义务、不记 not_executed |
-| 10. 证据 | 执行 | `latest/unit/{andops,cli}/{summary.json,report.md}` + `latest/checks/shell-syntax.json`；`runs/` 3 批次 8 件闭集回传（232000/232125/232216，指纹 9b79500d 一致；旧 8c05c320 批次保留为历史留档，不参与本轮门禁）；目标机工作树 `git status --porcelain -uall` 为空 |
+| 10. 证据 | 执行 | `latest/unit/{andops,cli}/{summary.json,report.md}` + `latest/checks/shell-syntax.json`；`runs/` 3 批次闭集回传（232739 / 232812 / 233013，指纹 037d5b02 一致）；旧指纹批次（8c05c320 / 9b79500d）保留为历史留档，不参与本轮门禁；目标机工作树 `git status --porcelain -uall` 为空 |
 | 11. 提交并推送 | 执行 | 证据提交 `f8ec3268` 并推送；本轮报告与一致性报告随本提交入库 |
 
 ## 阶段耗时与目标
@@ -53,8 +53,7 @@
 
 | 位置 | 偏差 | 判定依据 |
 |------|------|---------|
-| 指纹漂移（首次取证后） | 首轮证据指纹 8c05c320；lifecycle.json 入库后代码树指纹变为 9b79500d（FINGERPRINT_EXCLUDES 不含迭代 lifecycle.json）→ 首轮证据失效 | 
-orms/AGENTS-test.md §3.2（改任一字即失效须重跑）；处置 = 在 lifecycle.json 入库后重取 static + unit 三批（指纹 9b79500d），旧批次留档 |
+| 指纹漂移（取证期间） | 取证链经历两次指纹漂移：首轮 8c05c320 → `lifecycle.json` 入库后 9b79500d → C 表对齐提交后 037d5b02；每次漂移后重取 unit×2 + static，最终以 037d5b02 冻结 | `norms/AGENTS-test.md` §3.2（改任一字即失效须重跑）；`FINGERPRINT_EXCLUDES` 不含迭代 `lifecycle.json`（只剔 `test-reports` / `governance` / `archive` / `docs` / `articles`）——自指陷阱的结构成因，记入实施发现 |
 | 步骤 6 检出（首次） | 入口拒跑：迭代 README 缺 `**分支**` 页脚 → `iter_dir` 判「页脚缺失」fail-closed | F-02 既有缺口（入口仍以页脚分支为匹配键，声明制未落到执行面）；处置 = README 补兼容页脚一行并复跑（steps 6 第二次成功） |
 | 门禁判定 · change 完整性 | 携带集出现 `governance-trust`（unknown 0/0 → undecidable） | 分支命名启发式 `named_change()` 把 `feature/<迭代名>` 当 change；实际 3 条 change 全 complete。人判：非真实 change，不阻断；去向见「实施发现」 |
 | 步骤 8 / 9 | 未执行 build/up 与环境层 | 计划表态豁免（`not_needed` 带理由）+ 零工作负载；**不属**「激活而未跑」，故不记 `not_executed` |
@@ -84,6 +83,7 @@ orms/AGENTS-test.md §3.2（改任一字即失效须重跑）；处置 = 在 lif
 | 1 | 入口迭代解析仍以 README 页脚 `**分支**` 为匹配键（声明制未落到执行面） | 本轮首次 `test --layer static` 被拒：`iter_dir` 判「页脚：缺失」；`deploy/deploy.sh:271-300` | **F-02 复现**（已存在，P1 55）→ 归 `align-entry-iteration-parse`（拟立）；本轮以 README 兼容页脚绕行，未改入口 |
 | 2 | 完成度核对把「迭代命名分支」当 change（幽灵条目 `governance-trust`，unknown 0/0） | `worktree_branch_changes.py:71-74`（`named_change` 只看 `feature/` 前缀）；`worktree_branch_changes.collect` 输出 verdict=undecidable | 拟立 `fix-completeness-named-phantom`（F 候选，待 master 登记；本轮以「非真实 change」人判放行并留痕） |
 | 3 | 三件套无生产者（本迭代由脚手架 change 补） | `institute-iteration-doc-triad` 原判 + 本轮实况（propose/apply 后仍缺件） | 已作为「三件套自动起草」延伸想法记入 `add-governance-trust-triad` proposal / design；交 master 侧登记 D 候选（与 D-01/D-02 同源） |
+| 4 | 迭代 `lifecycle.json` 不在指纹排除面：C 表每次对齐都会使既有证据失效（本轮实测两次漂移、两轮重取证） | `skills/_shared/worktree_merge_check.py:297`（`FINGERPRINT_EXCLUDES` 仅 `test-reports` / `governance` / `archive` / `docs` / `articles`）；本迭代 `test-reports/latest/*` 指纹 037d5b02 与旧 8c05c320 / 9b79500d 批次并存 | 拟立 `exclude-iteration-lifecycle-from-fingerprint`（F 候选；判据：证据绑定「被测代码」而非「台账对齐」，与 `AGENTS-test.md` §3.2 自指防堵一致） |
 
 
 ## 评估器结论（and-feature-assess）
@@ -100,4 +100,4 @@ orms/AGENTS-test.md §3.2（改任一字即失效须重跑）；处置 = 在 lif
 ## 图例
 
 - 短把手：`2026.11.16-governance-trust` = 当前分支对应的迭代目录；`fix-governance-dataplane-failopen` / `close-target-worktree-reclaim` / `add-governance-trust-triad` = 本分支携带的三条 change。
-- 指纹：`9b79500d…` = 被测代码树指纹（`skills/_shared/worktree_merge_check.py:code_fingerprint`），证据寻址以它为准。
+- 指纹：`037d5b02…` = 被测代码树指纹（`skills/_shared/worktree_merge_check.py:code_fingerprint`），证据寻址以它为准。
