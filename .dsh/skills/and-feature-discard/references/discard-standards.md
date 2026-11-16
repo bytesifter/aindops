@@ -66,8 +66,11 @@
 2. 本地分支：git branch -D <分支>            （未合并 → 需授权，见红线 §四）
 3. 远端分支：git push <remote> --delete <分支>  （[必须] 单独确认，见下）
 4. 会话（如有）：opencode 宿主执行 `opencode session delete <id>`；
-   dsh 宿主记 N/A（dsh 不支持 会话删除），引导用户在 DSH 面板人工处理，
+   dsh 宿主经宿主工具 `delete_session`——先确认会话已归档（未归档先 `archive_session`），
+   再 `delete_session(dry_run:true)` 预览计划，最后显式 `delete_session(dry_run:false)` 执行；
+   工具不可用 → 记 `N/A（通道不可用）` 并引导人工，
    [禁止] 直接删 ~/.dsh/sessions 下的会话文件（不可逆且绕过 DSH 自身状态账）
+   —— 会话删除只清宿主记录，不删工作树与分支；结果 `present: true` 表示检出仍在，[必须] 如实记录
 5. 分支派生对象：目标机 worktree 归 skill（ssh 直驱目标机 git worktree remove）；
    ns + 镜像 tag 归标准入口 recycle --env <active> --branch <分支>（幂等，见 ./norms/AGENTS-deploy.md）
 6. 已合并派生残留（来自「派生残留（无主）」小节）：[禁止] 触碰其 git 载体（分支 / worktree
@@ -89,7 +92,7 @@
 | 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **载体无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `../../_shared/references/safety-redlines.md` §三；[禁止] `--force` |
 | 本地分支 | **本 skill**（甲档 / 乙档） | 未合并经甲档（经授权 `-D`）；已合并经乙档 `-d`（先去 upstream 误拒，[禁止] `-D`） |
 | 远端分支 | **本 skill**（甲档 / 乙档） | 甲档单独确认后 `push --delete`；乙档批量清单 + 一次授权 + SHA 留痕 |
-| 会话 | **本 skill**（甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：`N/A（dsh 不支持 会话删除）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
+| 会话 | **本 skill**（甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/AGENTS-deploy.md` §三 / §八） |
 

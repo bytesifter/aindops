@@ -10,7 +10,7 @@
 对象类型、`lifetime`（ephemeral / durable / released）、`owner`（repo / host / machine）、`close_disposition` 见 `./lifecycle-object-contract.md` §二；动作的 `phase` / `executor` / `requires` / 跳过语义见其 §三 / §五。
 
 - **reclaim 动作**（admit 阶段）只作用于 `ephemeral` 对象；`durable` / `released` [禁止] 进入候选面。
-- **会话**（`session`，ephemeral / host）：admit 拥有 `handoff` + `archive-session`（人经宿主 UI 归档，skill 复核 `archivedSessionIds`）；宿主不支持删除时记 `blocked-host`，[禁止] 交给 `and-env-tidy` 接管；tidy 只审计历史 / 孤儿。
+- **会话**（`session`，ephemeral / host）：admit 拥有 `handoff` + `archive-session`，tidy 拥有闲置会话的 `archive-session`；两者经宿主工具直驱（`archive_session`，工具不可用时回退宿主 UI 交人），归档后复核 `archivedSessionIds`。`delete-session` 只在 discard、经逐对象授权后执行（前置：已归档）。工具拒绝 / 通道不可用记 `blocked-host` 并写明原因；[禁止] 把会话写动作交给只读 skill（如 `and-worktree-audit`），代码对象（工作树 / 分支）仍归 admit 主回收与 discard 兜底。
 - **每条对象只有一个主回收（admit，本轮）与一个兜底（`and-feature-discard`，漏项 / 存量）**；两者都不得为空。
 
 **授权三档**（形态不同，门槛不降）：
@@ -49,7 +49,7 @@
 | `不应删`（必须附因） | 判据判定保留：被共享引用 / 判据不可得 / 仍活跃 / 不可由 git 还原 | 否（合法成功态） | `kept` 或 `blocked`（附因） |
 | `失败` | 删除请求失败或事后复核仍可见 | 是 | `failed` |
 
-**会话归档不走本表**：`session` 是 `host` 对象，动作为 `archive-session`（宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`，[禁止] 把「已回收」误读成「会话已删」。
+**会话不走本表**：`session` 是 `host` 对象，归档动作为 `archive-session`（宿主工具 / 回退宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`；删除动作为 `delete-session`（discard 经授权），终态为 C 的 `deleted`。[禁止] 把「已回收」误读成「会话已删」，也 [禁止] 把归档当成删除。
 
 ## 四、不变量
 
@@ -79,5 +79,6 @@
 
 - 2026-11-12：初版（`close-reclaim-chain` P1）——三档授权、六类对象矩阵、四态账、单一兜底出口与「本轮 / 存量」分界。
 - 2026-11-15：对象矩阵改为指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威）；会话 owner 改为 admit（handoff + archive-session），tidy 只审计；四态账标注为 reclaim 动作的状态投影，会话归档不走本表。
+- 2026-11-16：会话归档接入宿主工具通道（admit / tidy 直驱，缺失回退宿主 UI）；新增 discard 经授权的 `delete-session`（终态 `deleted`），删除仍不走四态账。
 
 **相关文件**：`./norms/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）

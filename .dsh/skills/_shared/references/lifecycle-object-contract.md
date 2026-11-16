@@ -52,7 +52,7 @@
 | archived-change | durable | repo | archive | — | keep | change-name | 归档目录 | `and-feature-admit` | 归档产物 |
 | iteration-docs | durable | repo | pre-qualify | gate / audit | keep | path | `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/` | `norms/AGENTS-docs.md` §1.8 | 三件套 |
 | report | durable | repo | report 动作 | 人 / 审计 | keep | path | `dev-notes/governance/<时间戳>/` 等 | `norms/AGENTS-docs.md` §1.8 | 落盘 |
-| session | ephemeral | host | qualify（运行） | merge | archive（DSH）/ handoff（无删除能力） | session-id | 宿主生成（top-level） | `./inventory-contract.md` | `archivedSessionIds` |
+| session | ephemeral | host | qualify（运行） | merge | archive；delete（discard，仅经授权） | session-id | 宿主生成（top-level） | `./inventory-contract.md` | `archivedSessionIds` |
 | ledger-entry | durable | repo | any | ledger | keep / close | F-xx / D-xx | `F-<两位>` / `D-<两位>` | `dev-notes/issues.md` / `backlog.md` 头 | checker |
 | requirement | durable | repo | any | ledger | keep | D-xx | `D-<两位>` | `dev-notes/backlog.md` | checker |
 | declaration | durable | repo / machine | 项目 / 机器 | deploy | keep | path / key | `deploy/` / `machines/` | 声明面 | — |
@@ -82,7 +82,8 @@
 | promote | admit | code / docs / evidence / iteration-docs | durable（已并入） | and-feature-admit | merge | required | 无（不可跳） | merge_sha | promote-failed |
 | reclaim | admit | ephemeral（repo / machine 对象） | deleted | and-feature-admit / entry | merge + archive | required | 对象不存在 → not_applicable | 四态账 | 不应删 / 失败 |
 | handoff | admit | session | 待归档清单 | and-feature-admit | merge | required | 无会话 → not_applicable | 清单 + `archivedSessionIds` | blocked-host |
-| archive-session | admit | session | 已归档会话 | host UI（人执行，admit 复核） | handoff | required | 宿主无删除/归档通道之外的场景不存在 → 不可跳过动作本身 | `archivedSessionIds` | blocked-host |
+| archive-session | admit / tidy | session | 已归档会话 | and-feature-admit / and-env-tidy（经宿主工具）；人（回退） | handoff | required | 工具拒绝（仍有运行中工作）→ blocked；通道不可用 → 回退宿主 UI | `archivedSessionIds` | blocked-host |
+| delete-session | discard | session | deleted | and-feature-discard（经宿主工具；工具不可用 → blocked-host） | archive-session | required | 未归档 → blocked（先归档） | C 行 + 废弃报告 | 失败即停 |
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | and-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | and-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
 | release | release | master-commit / durable image | release-artifact | and-version-release | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
@@ -95,11 +96,12 @@ commit --> compile --> build --> up --> test --> collect
 commit --> push --> gate --> merge --> archive --> reclaim
                               merge --> push-master
                               merge --> promote
-                              merge --> handoff --> archive-session
+                              merge --> handoff --> archive-session --> delete-session（discard，经授权）
 （全部）--> report
 ```
 
 - `reclaim` 与 `handoff` 可并行（`parallel_with`）；`reclaim` 中本地工作树行依赖 `archive-session` 前置（会话已归档或不存在才可删）；
+- `delete-session` 只在 discard 阶段、经逐对象授权后执行，不参与 admit 主链；
 - `release` 依赖 `push-master`，与 tidy / discard 同为 admit 后旁路，[禁止] 并入 admit 主链。
 
 ### 3.2 跳过语义
@@ -162,9 +164,9 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 | 阶段 | owner | 动作 | 边界 |
 |---|---|---|---|
 | qualify | feature 会话 | commit / compile / build / test / ensure-ready / supply-worktree / up / collect / push / report | [禁止] 回收 |
-| admit | master（and-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把会话交给 tidy |
-| tidy | master（and-env-tidy） | audit / report | 只读历史 / 孤儿；当轮未收口记「admit 未收口」，[禁止] 接管 |
-| discard | master（and-feature-discard） | delete / report | 只删经授权孤儿 / 未合并；[禁止] 碰 durable / released |
+| admit | master（and-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
+| tidy | master（and-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（不删除）；当轮未收口记「admit 未收口」，[禁止] 接管 |
+| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档；[禁止] 碰 durable / released |
 | release | master（and-version-release） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
@@ -172,7 +174,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 1. **C 的 object_type / action_id 闭包**：未在 A / B 声明的值，checker 拒绝。
 2. **admit 后 ephemeral 必须终态**：`reclaimed` / `deleted` / `archived` / `blocked`；[禁止] 留 `active` 收尾。
 3. **durable / released 不进 reclaim / delete**：tidy / discard 的候选 [必须] 是 ephemeral。
-4. **host 对象只能 archive / handoff**：[禁止] 直接删宿主文件。
+4. **host 对象只能经宿主工具通道 archive / delete**：[禁止] 直接删宿主文件；工具不可用时回退宿主 UI（人执行）。
 5. **blocked 不等于 skipped**：报告分列；[禁止] 用 skip 掩盖 blocked。
 6. **release 不参与主链**：admit 的终态是「可发布」，不是「已发布」。
 7. **同一对象同一时刻一个 owner**：tidy / discard 只接管「无主」对象。
@@ -180,7 +182,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 ## 变更记录
 
 - 2026-11-15：初版（`unify-lifecycle-object-list`）——两轴、A/B/C 三表、身份规则、DAG 与跳过语义、阶段 owner、不变量；W1 三 owner 设计由本契约取代（W1 superseded）。
+- 2026-11-16：会话归档接入宿主工具通道（`archive-session` executor = admit / tidy 经工具，人仅在回退时执行）；新增 discard 阶段 `delete-session`（requires `archive-session`）；A 表 session `close_disposition` 补 delete（仅经授权）；§六.4 改为「经宿主工具通道 archive / delete」。
 
-**最后更新**：2026-11-15
-**版本**：0.1
+**最后更新**：2026-11-16
+**版本**：0.2
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../and-feature-qualify/SKILL.md`、`../../and-feature-admit/SKILL.md`、`../../and-env-tidy/SKILL.md`、`../../and-feature-discard/SKILL.md`

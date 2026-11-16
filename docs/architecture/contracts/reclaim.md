@@ -8,7 +8,7 @@
 
 ## 2. 对象与 owner
 
-对象类型、`lifetime`（ephemeral / durable / released）与 `owner`（repo / host / machine）以 A 表为唯一权威；回收动作只作用于 `ephemeral`。每对象一个主回收（admit，本轮）与一个兜底（`and-feature-discard`，漏项 / 存量）；**会话由 admit 端到端收口**（handoff → 人归档 → 复核 `archivedSessionIds`），tidy 只审计历史 / 孤儿。
+对象类型、`lifetime`（ephemeral / durable / released）与 `owner`（repo / host / machine）以 A 表为唯一权威；回收动作只作用于 `ephemeral`。每对象一个主回收（admit，本轮）与一个兜底（`and-feature-discard`，漏项 / 存量）；**会话由 admit / tidy 收口**（`archive-session`：经宿主工具直驱，工具不可用回退宿主 UI；discard 经逐对象授权后执行 `delete-session`），tidy 不删除会话。
 
 ## 3. 授权三档
 
@@ -18,13 +18,13 @@
 
 ## 4. 四态账
 
-四态账是 `reclaim` 动作的状态投影（C 表 `reclaimed` / `not_applicable` / `kept|blocked` / `failed`）；所有载体共用同一词汇；[禁止] 各写一套。可删性判据与载体无关，载体只决定执行命令。**会话归档不走四态账**（host 对象用 `archived` / `blocked-host`）。
+四态账是 `reclaim` 动作的状态投影（C 表 `reclaimed` / `not_applicable` / `kept|blocked` / `failed`）；所有载体共用同一词汇；[禁止] 各写一套。可删性判据与载体无关，载体只决定执行命令。**会话不走四态账**（host 对象：归档用 `archived` / `blocked-host`；删除用 `deleted`）。
 
 ## 5. 主链与旁路
 
 - 主链：`qualify → admit`；admit 成功后全部 `ephemeral` 必须终态（deleted / archived / blocked）。
-- 旁路（admit 后）：`tidy`（只读盘点孤儿）、`discard`（授权删除孤儿）、`release`（durable → released，归 `and-version-release`）。
+- 旁路（admit 后）：`tidy`（盘点孤儿 + 闲置会话归档）、`discard`（授权删除孤儿 / 已归档会话）、`release`（durable → released，归 `and-version-release`）。
 
-**最后更新**：2026-11-15
-**版本**：2.1
+**最后更新**：2026-11-16
+**版本**：2.2
 **相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）
