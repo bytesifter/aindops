@@ -1,11 +1,11 @@
-# 验证报告 wire-session-ops
+﻿# 验证报告 wire-session-ops
 
 - 时间：2026-11-16 12:36:00
 - 分支：feature/wire-session-ops
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.8
-- 代码指纹：b6600d52cf9d8f01a0247784a712eebd67dc498b18627bd77bcd9762fa0629bf
+- 代码指纹：f08cea5361beddfd66759544cae71a8a1291b47bda41c10e5de7ff9c9a1d65b5
 
 ## 要点（先看这里）
 
@@ -37,7 +37,7 @@
 | 7. 单元测试 | 执行 | unit/andops **pass**（464/464）；unit/cli **pass**（115 pass / 2 skip / 0 failed） |
 | 8. 构建/部署 | 不适用 | 零工作负载项目；unit 无 build/up 前置闭包需求（`AGENTS-deploy.md` §三） |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `not_needed`（理由见 test-plan.md） |
-| 10. 证据 | 执行 | `latest/`（summary + report）+ `runs/`（junit / rc / summary）+ `checks/shell-syntax.json`，指纹 `b6600d5` |
+| 10. 证据 | 执行 | `latest/`（summary + report）+ `runs/`（junit / rc / summary）+ `checks/shell-syntax.json`，指纹 `f08cea5` |
 | 11. 提交并推送 | 执行 | 证据与报告随本提交入库并推送 |
 
 ## 内容面审计

@@ -3,7 +3,7 @@
 - 时间：2026-11-16 12:30
 - 档位（profile）：delivery
 - change：`wire-session-ops`（`skip_specs: true`，无 delta spec）
-- 代码指纹：`b6600d52cf9d8f01a0247784a712eebd67dc498b18627bd77bcd9762fa0629bf`
+- 代码指纹：`f08cea5361beddfd66759544cae71a8a1291b47bda41c10e5de7ff9c9a1d65b5`
 - 核对对象：`openspec/changes/wire-session-ops/`（proposal / design / tasks）
 
 ## 结论
