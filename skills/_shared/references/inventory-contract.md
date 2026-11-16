@@ -213,3 +213,6 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 - 2026-11-07：数据面换代（一审入口改 `opencode db` 只读 SELECT：Q1 `project` / Q2 `session_v2` / Q3 `worktree`；回退链 db → API → CLI 逐级记因；四条护栏（SELECT 闸 / argv 数组 / schema 指纹 / 禁碰 db 文件）；空集 ≠ 失败；`sessions[]` 增 `time_idle` + `parent_id`，`session_source` 增 `db`，新增 `worktree_source` / `unregistered_worktrees`（双向差集，E3 机械判据）/ `source_reasons` / `db_probe`，`worktree_to_session` 增主会话标题、`time_idle` 与 `session_count`；per-site 活跃改取 `time_idle` 并记 `session_clock`；`project.worktree` 取代 `project_directory` 为 projectID canonical；tidy 闲置判定仍取 `time_updated`——有意留边界，另立 change 再议）
 
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
+
+**最后更新**：2026-11-16
+**版本**：0.1

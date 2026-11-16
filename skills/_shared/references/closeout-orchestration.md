@@ -2,7 +2,7 @@
 
 本文件承载**四个收口 skill**（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AndOps 仓库根（`./norms/...` 按仓库根解析）。
 
 **边界**：本文件只收**跨 skill 编排事实**。安全地板不在此列——永久安全约束的唯一正文仍是 `./safety-redlines.md`（本文件只留指针）；各 skill 的专属行为标准仍在各自 `references/`；判据正文仍在 `norms/` 与 `_shared/references/` 的各契约。本文件 [禁止] 出现任何「固定条数」作为判据。
 
@@ -34,7 +34,7 @@
 
 | 取值 | 审计能力 |
 |------|----------|
-| `code` | 无独立审计（按 `norms/AGENTS-code.md` 的既有纪律） |
+| `code` | 无独立审计面（按 `norms/AGENTS-code.md` 的既有纪律）；本轮机器判定按「不适用（无 audit 面）」记，口径以 `./gate-rubric.md` 为准 |
 | `article` | `and-article-validate` |
 | `norm` | `and-norm-audit` |
 | `design` | `and-design-audit` |
@@ -71,7 +71,7 @@
 | `../worktree_classify.py` | 处置分类（solidify / cleanup / recycle / keep / stuck） | 只出状态与归属；[禁止] 引擎内动作 |
 | `../worktree_merge_check.py` | 准入准出机械判定（三件套 / 门禁 / 证据） | 机械结论 AI 不覆盖；存疑上送人 |
 | `../worktree_branch_changes.py` | change ↔ 分支携带集 | 口径单一权威 |
-| `../reference/*-contract.md` | 契约正文 | 消费方只指针，不复述 |
+| `./*-contract.md` | 契约正文 | 消费方只指针，不复述 |
 
 **跨 skill 分工**（对象归属的唯一权威见 `./lifecycle-object-contract.md` §二 / §三）：
 - `and-feature-qualify`：feature 侧执行 `qualify` 阶段动作（commit / build / test / collect / push），[禁止] 回收；

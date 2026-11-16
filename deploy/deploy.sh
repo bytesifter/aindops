@@ -420,7 +420,11 @@ if parallelism_json:  # 可选字段：本轮 worker 数 + 控制律输入摘要
 path = pathlib.Path(latest) / "summary.json"
 path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 c = summary["counts"]
-note = "- 计数单位：测试套件（systest，源自 suites.rc）" if layer == "systest" and counts_json else ""
+note = ""
+if layer == "systest" and counts_json:
+    note = "- 计数单位：测试套件（systest，源自 suites.rc）"
+elif layer == "e2e" and counts_json:
+    note = "- 计数单位：演练整包计 1 例（e2e，整项目一份；任一步失败即整包 fail）"
 lines = [f"# {layer} 层测试报告 —— {unit or '项目'}", "",
          f"- status: **{status}**" + (f"（{reason}）" if status != "pass" and reason else ""),
          f"- code_fingerprint: `{fp}`"] + \
@@ -991,7 +995,7 @@ derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Fa
         if [ ! -s "${out}/junit.xml" ]; then
             DV_REASON="junit 缺失（runner rc=${rrc}）"; return 0
         fi
-        eval "$(python3 - "${out}/junit.xml" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0'
+        eval "$(python3 - "${out}/junit.xml" 2>/dev/null <<'PYEOF' || printf 'tjs=0 bad=1 errs=1 skip=0 invalid=0'
 import sys, xml.etree.ElementTree as ET
 r = ET.parse(sys.argv[1]).getroot()
 ss = r.findall(".//testsuite")
@@ -1002,7 +1006,20 @@ else:
     # node --test junit reporter 无 testsuite 层（testcase 直挂根），失败/跳过以子元素表达
     tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
     errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
-print(f"tjs={tjs} bad={bad} errs={errs} skip={skip}")
+
+# 跳过理由有效性（norms/AGENTS-test.md §3.2）：<skipped> 的 message/type 为**文本**才算理由；
+# 空值 / 布尔序列化（"true" / "false"，来自 node:test 的 { skip: <boolean> }）视为**无理由**，
+# 计入 invalid_skips 并使该证据 fail（[禁止] 静默 pass）。
+invalid = 0
+for _tc in r.iter("testcase"):
+    for _ch in _tc:
+        if _ch.tag != "skipped":
+            continue
+        _msg = (_ch.get("message") or "").strip()
+        _typ = (_ch.get("type") or "").strip()
+        if _msg in ("", "true", "false") and _typ in ("", "skipped", "true", "false"):
+            invalid += 1
+print(f"tjs={tjs} bad={bad} errs={errs} skip={skip} invalid={invalid}")
 PYEOF
 )"
     fi
@@ -1023,6 +1040,9 @@ PYEOF
     fi
     if [ "${layer}" = "systest" ] && [ "${suites_total}" -eq 0 ]; then
         DV_REASON="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"; return 0
+    fi
+    if [ "${invalid}" -gt 0 ]; then
+        DV_REASON="跳过理由无效（invalid_skips=${invalid}；AGENTS-test.md §3.2 空理由判 fail）"; return 0
     fi
     if [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
         DV_REASON="存在失败/错误用例（failures=${bad} errors=${errs}）"; return 0
@@ -1280,8 +1300,15 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     || { drc=1; reason="演练步失败：entry-contract"; }
             fi
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
+            # e2e 计数口径（norms/AGENTS-test.md §3.2）：演练整包计 1 例——整项目一份，
+            # 任一步失败即整包 fail；[禁止] 留 counts 全 null（那会让「通过了几步」不可复核）。
+            if [ "${status}" = "pass" ]; then
+                local e2e_counts='{"cases":1,"passed":1,"failed":0,"errors":0,"skipped":0,"not_executed":0}'
+            else
+                local e2e_counts='{"cases":1,"passed":0,"failed":1,"errors":0,"skipped":0,"not_executed":0}'
+            fi
             evidence_emit "e2e" "${status}" "${reason}" "" \
-                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e"
+                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e" "${e2e_counts}"
             [ "${status}" = "pass" ] || rc=1
             ;;
         static)

@@ -65,6 +65,6 @@ evidence = summary.json（机器读） + report.md（人读）
 - 本契约不定义层义务；层义务归 `AGENTS-test.md`。
 - 本契约不定义报告正文；报告正文归 `report-contract.md`。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-16
+**版本**：2.1
 **相关文件**：`../../norms/AGENTS-test.md`（§1.1 / §3.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

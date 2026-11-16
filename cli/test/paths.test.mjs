@@ -18,7 +18,7 @@ test("卷可达但目录不存在判定为 missing", async () => {
   await fs.rm(dir, { recursive: true, force: true });
 });
 
-test("卷根不存在判定为 unreachable", { skip: process.platform !== "win32" }, async (t) => {
+test("卷根不存在判定为 unreachable", { skip: process.platform !== "win32" ? "仅 Windows：需真实卷/盘符 API（Linux 无此语义）" : false }, async (t) => {
   const fssync = await import("node:fs");
   let root = null;
   for (const letter of ["Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]) {

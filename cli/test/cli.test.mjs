@@ -890,7 +890,7 @@ test("门禁：update --repo worktree 跳过写源但继续更新", async () => 
   await cleanup(root);
 });
 
-test("unreachable：卷不可达的登记项保留且 --strict 退出 1", { skip: process.platform !== "win32" }, async (t) => {
+test("unreachable：卷不可达的登记项保留且 --strict 退出 1", { skip: process.platform !== "win32" ? "仅 Windows：需真实卷/盘符 API（Linux 无此语义）" : false }, async (t) => {
   const { root, repo, home } = await fixture();
   const fssync = await import("node:fs");
   let drive = null;
