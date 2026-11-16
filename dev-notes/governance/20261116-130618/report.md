@@ -13,6 +13,7 @@
 - 归档 1 个 change；生命周期对象 19 行全部到达终态（会话已由 admit 经 `archive_session` 直驱归档，本地工作树与本地分支已删）
 - 收口提交 / 发布：T1 结构 + 骨架已提交并推送，集成验证待 T2
 - 需要你处理 / 异常：无阻塞（4 条可记账项见「异常」）
+- 集成验证（T2 追加）：三层全跑全 pass（unit 464+115 / systest 29 / e2e），指纹 fa6f8a7c = c92f5453 树；无失败、无 `not_executed`
 
 ## 合并门禁与合并
 
@@ -58,12 +59,15 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 待 T2 |
-| unit | 未执行(待 T2) | 待 T2 |
-| integration（系统内） | 未执行(待 T2) | 待 T2 |
-| e2e | 未执行(待 T2) | 待 T2 |
+| 部署（`--branch`=master） | 已执行 | master worktree 更新至 c92f5453（ff）→ `check --json` = `{"overall":"pass"}` → `build` 幂等成功（零工作负载零镜像产出）→ `up` 幂等创建 ns `andops-master`；`warm` 钩子入口未暴露，记「不适用」 |
+| unit | 已执行 | andops 464/464 pass；cli 115 pass + 2 skip / 0 failed；载体 `shared-runner`；指纹 fa6f8a7c；`evidence/unit/{andops,cli}/summary.json` |
+| integration（系统内） | 已执行 | systest andops 29/29 pass；载体 `shared-runner`；指纹 fa6f8a7c；`evidence/systest/andops/summary.json` |
+| e2e | 已执行 | pass（演练步 build / up / check / smoke / recycle×2 / entry-contract 全过；指纹 fa6f8a7c）；`evidence/e2e/summary.json` |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，三层全跑（见 `integration-standards.md` §九）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
+- **T2 执行事实（追加）**：一轮一个证据目录——全部入口调用（`test --async` / `wait` / `test --collect` / `build` / `up` / `e2e`）经同一显式 `EV_ROOT=/root/.andops/tmp/andops/admit-20261116-130618/evidence` + `EV_LATEST=.` 驱动，指纹 fa6f8a7c（= master c92f5453 树）四份证据同源；长动作全异步（`--async` 取句柄 → `wait --job` burst 轮询 → `test --collect --job` 收证），判定只读 `summary.json`，未以 `wait` 退出码作结论（4 个 Job 的 `wait` rc 均为 0，收证后 Job 即清）。
+- **T2 证据回传（追加）**：目标机 `evidence/` 21 文件（含 `runs/` 4 run：unit×2 / systest / e2e）经 scp 回传入库至 `dev-notes/governance/20261116-130618/evidence/`，抽样 sha256 与目标机逐一相等（`unit/andops/summary.json` f44ae9c0…、`e2e/summary.json` 04f8db99…）；目标机一次性域 `~/.andops/tmp/andops/admit-20261116-130618/` 用后即清。e2e 演练末步已回收 `andops-master` ns（`recycle` 幂等 ×2），复核 `kubectl` 无 andops ns / Job 残留。
+- **更正（T2 追加）**：「要点」第 2 条的「生命周期对象 19 行」为 T1 时点值；T2 追加集成验证阶段 6 行后 C 表为 25 行（`lifecycle.json` objects=25，checker rc=0）。
 
 ## 生命周期对象清单
 
@@ -90,8 +94,15 @@
 | evidence-unit-cli | test-evidence | latest/unit/cli/summary.json | durable | repo | admit | promoted | promote | - | pass 115/2 skip/0 failed，carrier=shared-runner，指纹 f08cea5 | null | null | null |
 | evidence-shell-syntax | test-evidence | latest/checks/shell-syntax.json | durable | repo | admit | promoted | promote | - | rc=0，unit=andops，指纹 f08cea5 | null | null | null |
 | report | report | dev-notes/governance/20261116-130618/report.md | durable | repo | admit | created | report | - | T1 骨架提交；T2 只填空与追加 | null | null | null |
+| job-t2-unit-andops | job | andops-unit-andops-fa6f8a7c（T2） | ephemeral | machine | admit | reclaimed | collect | - | `test --collect` 收证即清（TTL 7200s 兜底） | null | null | null |
+| job-t2-unit-cli | job | andops-unit-cli-fa6f8a7c（T2） | ephemeral | machine | admit | reclaimed | collect | - | `test --collect` 收证即清 | null | null | null |
+| job-t2-systest | job | andops-systest-andops-fa6f8a7c（T2） | ephemeral | machine | admit | reclaimed | collect | - | `test --collect` 收证即清 | null | null | null |
+| k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | - | `up` 幂等创建 → e2e 演练 `recycle` 回收（幂等 ×2）；`kubectl` 复核无 andops ns | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261116-130618/evidence/ | durable | repo | admit | promoted | report | - | scp 回传 + T2 证据提交入库（21 文件，sha256 抽验一致） | null | null | null |
+| runs-evidence | test-evidence | dev-notes/governance/20261116-130618/evidence/runs/ | durable | repo | admit | promoted | promote | - | 4 个 run（unit×2 / systest / e2e）原始件随 T2 入库 | null | null | null |
 
 - 回收动作按 `reclaim-contract.md` §一 三档授权：本轮对象全部属「甲档」语义中的**已合并载体残留**（乙档：批量清单 + 一次授权 + 全量尖端 SHA）与「本轮生命终点」主回收，无未合并对象进入删除。
+- T2 追加：末 6 行为集成验证阶段对象（T1 建行、T2 追加），`object_type` / `last_action` 仍取 A / B 表闭集；`lifecycle.json` 同步追加，checker rc=0。
 - 会话归档不走四态账：`archive-session` 的 cleanup 结论为 `retained（分支始终保留）`，**不作为工作树已删的证据**（本地工作树删除为独立动作、单独核查，见上表末条 local-worktree）。
 
 ## 未合并（原因）
@@ -113,6 +124,7 @@
 | （记账，非停止）生成物保持未跟踪 | `norms/business/.andops-norms.json` 为 `andops-cli` 生成物（F-49 已登记），不属本次运行产物，保持未跟踪不纳入 |
 | （记账，非停止）本地分支删除前的上游状态 | 远端分支已删，本地跟踪上游变 `[gone]`；按标准先 `git branch --unset-upstream` 去误拒再 `git branch -d`（删除子命令仍把关，全程无 `-D`） |
 | （存量，不在本轮范围）目标机 23 棵历史工作树 | `worktree list` 仍有 23 条历史条目（含 `master-t2-*` 游离）。属存量载体残留，归 `and-env-tidy` 只读出清单 → `and-feature-discard` 乙档批量；本轮只处理本分支对象（`reclaim-contract.md` §四.4「本轮 / 存量」分界） |
+| （存量，不在本轮范围）目标机一次性域残留 | `~/.andops/tmp/andops/` 下有 18 项历史条目（`andops-unit-*` 作业域、`t2-20261114-140507`、`stale-evidence-20261105` 等）。本轮自有域已用后即清；上述条目属他轮存量，记原因不改动（同上「本轮 / 存量」分界） |
 
 ## 图例
 
