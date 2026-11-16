@@ -10,7 +10,7 @@
 - 本轮范围只收 P0 五条（F-69 / F-52 / F-28 / F-64 / F-38），不扩到收口链可执行簇（F-59 / F-60 / F-61 / F-63 / F-68）与规范分层（W4 / W5），后者单独排批次。
 
 **批次**：2026.11.16
-**change 清单**：fix-governance-dataplane-failopen, close-target-worktree-reclaim
+**change 清单**：fix-governance-dataplane-failopen, close-target-worktree-reclaim, add-governance-trust-triad
 **内容面**：mixed
 
 **最后更新**：2026-11-16
