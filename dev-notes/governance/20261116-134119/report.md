@@ -1,4 +1,4 @@
-﻿# worktree 环境治理报告 20261116-134119
+# worktree 环境治理报告 20261116-134119
 
 - 时间：2026-11-16 13:41:19（快照时刻）
 - 应用：未解析出 40 位 projectID（`project_id_source=dsh`；DSH 装配面按 `.dsh/andops.yaml` 命中）
@@ -216,7 +216,9 @@
 - **目标机可达性**：机器声明面 `.dsh/machines/active` = `101` → `machines/101.env` 的 `HOST=192.168.56.101`；`ssh`（`BatchMode`）、`kubectl get ns -o json`、入口 `check --json` 均成功 → 环境层「已观测」，非「未观测」。
 - **目标机工作树判主**：22 个尖端逐个 `git cat-file -e` + `merge-base --is-ancestor <尖端> master`，**全部已并入**（无对象缺失、无未合并）→ 全部为已合并载体残留（存量），不进入「候选对象（未合并）」。
 - **空壳清理边界**：仅删「0 文件 + `git worktree list` 无该项」的目录；删后复核 `Test-Path=False`，`git worktree list` 前后同为 5 项。全程未发起任何 git 写动作（无 `branch -d` / `worktree remove` / `--force`）。
-- **只读边界**：唯一写入 = 3 个空壳目录删除 + 本报告落盘提交；对被盘对象零 commit / merge / 切换 / 目标机写 / 集群变更。
+- **会话归属复核（区别于 F-52）**：4 棵非 master 工作树目录名内嵌的会话 id（`712307ae` / `7d6abda0` / `bf4c3105` / `c51d59cd`）在 `~/.dsh/sessions/--D-code-andops--/` 与 `archivedSessionIds` 中均无对应记录 → 其会话记录已不存在，本报告的「无会话残留」为事实，而非 F-52 的 projcache 折叠失真。
+- **台账（查重结论）**：本轮发现的目标机未声明落点对象（`~/.andops/evidence/`、worktrees 根空壳 `dev-notes/governance/`）与 **F-54**（落点违规）同影响面 → 按查重规则合并入该行、不新增编号，已补证据指针（`check_issue_ledger.py` rc=0）。已在台账、未重复登记的相关项：F-38（目标机工作树含未跟踪证据致 `worktree remove` 被拒）、F-46/F-43（T2 e2e 环境泄漏）、F-47（W4 `align-norm-tiers` 需先 update-change）、F-49（`.andops-norms.json` 生成物）、F-50（`runs/` 留档未回传）、F-51（C 表 `blocked` 行终态流转无 owner）、F-52（projcache 会话折叠）、F-53（入口未暴露 `prune`）。
+- **只读边界**：唯一写入 = 3 个空壳目录删除 + 本报告落盘提交 + F-54 证据指针补记；对被盘对象零 commit / merge / 切换 / 目标机写 / 集群变更。
 
 ## 图例
 
