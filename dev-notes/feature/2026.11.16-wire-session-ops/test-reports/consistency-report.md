@@ -1,9 +1,9 @@
-# change↔代码一致性核对：wire-session-ops
+﻿# change↔代码一致性核对：wire-session-ops
 
 - 时间：2026-11-16 12:30
 - 档位（profile）：delivery
 - change：`wire-session-ops`（`skip_specs: true`，无 delta spec）
-- 代码指纹：`948a5d36004f38542878f14cac1c0485a17649a1fa749e8e95cddd9fa082bab6`
+- 代码指纹：`b6600d52cf9d8f01a0247784a712eebd67dc498b18627bd77bcd9762fa0629bf`
 - 核对对象：`openspec/changes/wire-session-ops/`（proposal / design / tasks）
 
 ## 结论

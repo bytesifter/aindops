@@ -1,11 +1,11 @@
-# 验证报告 wire-session-ops
+﻿# 验证报告 wire-session-ops
 
 - 时间：2026-11-16 12:35:00
 - 分支：feature/wire-session-ops
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.8
-- 代码指纹：948a5d36004f38542878f14cac1c0485a17649a1fa749e8e95cddd9fa082bab6
+- 代码指纹：b6600d52cf9d8f01a0247784a712eebd67dc498b18627bd77bcd9762fa0629bf
 
 ## 要点（先看这里）
 
