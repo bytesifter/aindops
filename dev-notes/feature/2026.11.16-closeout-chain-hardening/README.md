@@ -10,7 +10,7 @@
 - `refactor-closeout-standards` 自 `feature/closeout-refactor` 移入（该 change 在源侧未入库、0 推进）；移入时按当前 master 基线修正了三处悬空引用（会话交接、`duplicate` 内容面、`and-*` 计数）。
 
 **批次**：2026.11.16
-**change 清单**：refactor-closeout-standards、closeout-residue-surface、closeout-reclaim-channel、closeout-evidence-prevention
+**change 清单**：refactor-closeout-standards, closeout-residue-surface, closeout-reclaim-channel, closeout-evidence-prevention
 **内容面**：norm
 **分支**：feature/closeout-chain-hardening
 
