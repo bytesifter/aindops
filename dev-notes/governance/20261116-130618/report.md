@@ -51,6 +51,8 @@
 |------|----------------|------|------|
 | M | `integrate: wire-session-ops 收口（归档 1 change）` | 成功 | T1 结构提交：归档产物 + lifecycle.json（C 表）+ 台账（D-07 关闭）随此提交入库 |
 | M | `docs(admit): 集成收口报告骨架 20261116-130618` | 成功 | T1 报告骨架提交：本报告随此提交入库，T2 只填空与追加 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261116-130618` | 成功 | T2 证据提交：`evidence/` 21 文件 + 报告填实（四行 + 追加段）+ C 表追加 6 行 |
+| M | `docs(admit): T2 报告更正（C 表行数与宿主记录精确化）` | 成功 | T2 追加更正行（不改写 T1 判定，按 §六 T2 追加语义） |
 
 - 收口判定：提交范围 = 本次运行产物（归档产物、C 表、D-07 关闭、报告骨架）+ 滞留证据类产物清偿（`dev-notes/issues.md` 的 F-55..F-58 四行，属 `and-workitem-ledger` 证据类产物、产出会话漏交，本轮清偿并在此声明）+ 已提交未推送的存量证据类提交（729c379e 在途盘点报告，随 T1 推送发布）；`norms/business/.andops-norms.json`（生成物，F-49 已登记）不属本次产物、不纳入，保持未跟踪。
 - 发布：收口前 master 已领先 `origin/master` 1（729c379e），T1 两次提交后仍领先 → 已 `push origin master`（提交与发布解耦判定，`integration-standards.md` §六）。
