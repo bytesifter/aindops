@@ -34,5 +34,5 @@
 - 引擎不改业务规范；规范归 `norms/`。
 
 **最后更新**：2026-11-13
-**版本**：2.0
+**版本**：2.1
 **相关文件**：[../../skills/_shared/](../../skills/_shared/)、[../architecture/system-model.md](../architecture/system-model.md)

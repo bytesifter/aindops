@@ -124,5 +124,6 @@
 - 2026-10-05：多 change 门控（`change_by_branch` 单值→列表；分支携带任一 in-progress 即不 pending_merge；对象新增 `changes` 字段）
 - 2026-10-06：复合处置（已合并+干净+in-progress+会话闲置 → `recycle`；change 门控并入会话信号；见 change compound-verdict-gates）
 - 2026-10-07：master 收口动作移出引擎（`master_commit` → `owner="and-feature-admit"`；动作归 and-feature-admit；见 change harden-skill-contract-boundaries）
+- 2026-11-16：数据面三态与拒判（`data_plane` 依赖矩阵；对象增 `undecidable`；原因码 `changes_undecidable:<status>`；见 change fix-governance-dataplane-failopen）
 
 **相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./gate-contract.md`（门禁规则）、`./inventory-contract.md`（盘点数据源）、../worktree_classify.py（实现）

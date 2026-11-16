@@ -13,7 +13,7 @@
 ## 3. 授权三档
 
 - 甲：未合并对象 → 逐对象授权 + 丢失清单。
-- 乙：已合并载体残留 → 批量清单 + 一次授权 + 全量尖端 SHA。
+- 乙：已合并载体残留**且内容可还原**（判据① 全满足，或命中「工具生成忽略物」例外并逐目录列明）→ 批量清单 + 一次授权 + 全量尖端 SHA；含不可还原件者降为**逐对象授权**（`path=authorized`，走通道 3）。
 - 丙：已合并集群残留 → 入口 `recycle --ns --branch` 显式指认。
 
 ## 3.1 删除通道（判据正文在 `skills/_shared/references/safety-redlines.md` §三）
@@ -21,6 +21,7 @@
 - **通道 1「已干净」**：无未跟踪 / 无忽略 / 无修改件 → 直接 `worktree remove` + `branch -d`。
 - **通道 2「白名单清理」**：有件但逐件带 `same-path-equal` / `blob-reachable` 证据（忽略件并入、目录级 `!!` 需二次展开）→ 取证清单落报告 → `git clean -fd --` / `git restore --` → 再删。
 - **通道 3「甲档」**：含不可还原件 → 保留 + 丢失清单，逐对象授权后方可强制删除。
+- **通道分流演练**：通道 1 / 2 / 3 各 ≥1 对象执行一轮，逐条四态 + `path` + `proof`（判据与证据落点见 `../../../skills/and-feature-discard/references/discard-standards.md` §九）。
 
 ## 4. 四态账
 

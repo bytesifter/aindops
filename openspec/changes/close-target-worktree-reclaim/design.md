@@ -79,6 +79,21 @@
 3. `local_copy_sync.py` 同步镜像 + `check_skill_copy_sync.py`。
 4. 回滚：纯文本 + 测试改动，`git revert` 即回退；无数据 / 无集群副作用。
 
+## 执行记录（只读复核，2026-11-16）
+
+对 `dev-notes/governance/20261116-211500/report.md` 所列目标机（`101`）23 棵工作树做了一次**只读**复核（`git status --porcelain --ignored=matching -uall`，未删除任何对象）：
+
+| 项 | 数 |
+|---|---|
+| 工作树 | 23 |
+| 命中判据① 例外的忽略件（工具生成物） | 84 |
+| 未跟踪件 | 371 |
+| **仍不可还原（不满足例外，需通道 3 逐对象授权）** | **537** |
+
+样例（非缓存、不可还原）：`dev-notes/test-reports/<iter>/latest/checks/shell-syntax.json`、`runs/.../junit.xml` / `rc.txt` / `summary.json`。
+
+**结论**：判据① 例外只消掉缓存面（84 件），**不改变这批对象的核心结论**——剩余 537 件是运行期证据副本，乙档「无损批量」前提仍不成立，[必须] 逐对象授权 + 通道 3。这同时反证了「加缓存例外即可批量清树」的读法，与 §D2 一致。
+
 ## Open Questions
 
 - 白名单是否需要按目标项目技术栈扩展（如 Go 的 `vendor/`、Java 的 `target/`）——本 change 只收通用四条；若需扩展，走项目声明或后续 change，不在本 change 猜。

@@ -202,6 +202,8 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 
 ## 版本记录
 
+- 2026-11-16：数据面字段——新增 `data_plane` 三态；外部命令经 `resolve_executable`（which / PATHEXT）解析，失败记 `unresolved:<name>`；DSH 会话目录集 = master ∪ `.agents/worktrees/*`（归属取目录，change `fix-governance-dataplane-failopen` / F-69·F-52）
+
 - 2026-11-16：dsh 会话写动作接入宿主插件工具通道（`archive_session` / `delete_session`）——能力以当前会话实际可用工具为准，缺失或语义不符回退 `host-ui`；删除不再是绝对 `N/A`。
 - 2026-09-27：初版（三 skill 共用盘点）
 - 2026-09-28：治理化改造（dirty/in_merge/is_master、`-C` 锁定）
@@ -218,4 +220,4 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
 
 **最后更新**：2026-11-16
-**版本**：0.1
+**版本**：0.2
