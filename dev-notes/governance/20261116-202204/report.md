@@ -12,6 +12,7 @@
 - 本轮合并 1 个分支（`feature/closeout-chain-hardening`），承载 4 个 change；未合并 0 个
 - 归档 4 个 change（`closeout-reclaim-channel` / `closeout-evidence-prevention` 各带 8 / 5 条未完成门槛项，经人判放行）；收口提交 / 发布：T1 结构 + 骨架已提交并推送，集成验证待 T2
 - 需要你处理 / 异常：本地工作树不可回收（`temp/` 71 件不可还原内容，保留并交 `and-feature-discard` 乙档）；台账关闭 10 项、新增 F-59…F-65 七项承接
+- 集成验证（T2 追加）：三层全跑全 pass（unit 491 + cli 115/2 skip、systest 29、e2e 全动词演练含 entry-contract），指纹 `c71c3763` = `ad864573` 树；无失败、无 `not_executed`；证据 21 文件回传入库，目标机 ns / Job / 隔离树 / 一次性域均已回收
 
 ## 合并门禁与合并
 
@@ -56,6 +57,7 @@
 |------|----------------|------|------|
 | M | `integrate: closeout-chain-hardening 收口（4 change 归档 + 台账关闭 10 / 新增 7）` | 成功 | T1 结构提交：归档产物 + 迭代 C 表（`lifecycle.json` 27 对象）+ 台账（关闭 10 / 新增 7）+ 滞留台账行（D-08）随此提交入库 |
 | M | `docs(admit): 集成收口报告骨架 20261116-202204` | 成功 | T1 报告骨架提交：本报告 + 准入时刻 norm 审计报告随此提交入库，T2 只填空与追加 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261116-202204` | 成功 | T2 证据提交：`evidence/` 21 文件 + 报告填空（四行 + 追加段）+ C 表追加 8 行（27 → 35）随此提交入库并推送 |
 
 - 收口判定：提交范围 = 本次运行产物（归档产物、C 表、台账、报告骨架、norm 审计报告）+ 用户明确裁决纳入的滞留台账行（`dev-notes/backlog.md` 的 D-08 行，属台账类产物）；`temp_norms_master.txt` 与 `norms/business/.andops-norms.json` 不属本次产物、不纳入（保持未跟踪，见「异常」）。[禁止] 裸 `git add -A`，逐路径 add。
 - 发布：收口前 master 与本轮合并前同点（`origin/master..master` = 0），合并 + T1 两次提交后领先 → 已 `push origin master`（提交与发布解耦判定，`integration-standards.md` §七）。
@@ -65,16 +67,22 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 待 T2：隔离树 `master-t2-20261116-202204` @ origin/master → `check --json` → `warm`（入口未暴露则记不适用）→ `build` → `up` |
-| unit | 未执行(待 T2) | 待 T2：`test --layer unit`（andops / cli 两被测单位，异步 + `--collect` 收证） |
-| integration（系统内） | 未执行(待 T2) | 待 T2：`test --layer systest`（delivery 档三层全跑，不继承 feature 计划的 `not_needed`） |
-| e2e | 未执行(待 T2) | 待 T2：`test --layer e2e`（同步，入口禁 `--async`） |
+| 部署（`--branch`=master） | 已执行 | 隔离树 `master-t2-20261116-202204` @ `ad864573`（origin/master，detached）→ `check --json` = `{"overall":"pass"}` → `build` 幂等成功（零工作负载零镜像产出）→ `up` 幂等建 ns `andops-master`；`warm` 钩子入口未暴露（`--help` 无该动词），记「不适用」 |
+| unit | 已执行 | andops 491/491 pass；cli 115 pass + 2 skip / 0 failed（skip 带真实理由）；载体 `shared-runner`；指纹 `c71c3763`；`evidence/unit/{andops,cli}/summary.json`（异步提交 → `wait --job` → `test --collect` 收证） |
+| integration（系统内） | 已执行 | systest andops 29/29 pass；载体 `shared-runner`；指纹 `c71c3763`；`evidence/systest/andops/summary.json` |
+| e2e | 已执行 | pass（演练步 build / up / check / smoke / recycle×2 / entry-contract 全过，rc=0；指纹 `c71c3763`）；`evidence/e2e/summary.json`（套件级 1 例） |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行（镜像从推送的代码构建），三层全跑（`integration-standards.md` §八）；失败**不阻断收口**，仅出报告驱动新迭代。
+- **T2 执行事实（追加）**：按本轮并入的 §8.1 在**独立 detached 隔离树** `~/.andops/worktrees/andops/master-t2-20261116-202204` @ `ad864573`（= 本轮已推送的 origin/master）内执行，未复用共享 master worktree；偏序 `check → unit → build → up → systest → e2e`（unit 先于构建，`unit=pass` 后才 build/up）；一轮一个证据目录 —— 全部入口调用（`test --async` / `wait --job` / `test --collect` / `build` / `up` / `e2e`）经同一显式 `EV_ROOT=/root/.andops/tmp/andops/admit-20261116-202204/evidence` + `EV_LATEST=.` 驱动，四份 `summary.json` 指纹同为 `c71c3763`（= ad864573 树）；长动作全异步（`--async` 取句柄 → `wait --job` 轮询 → `test --collect` 收证），判定只读 `summary.json`，未以 `wait` 退出码作结论（三个 Job 收证即清）。
+- **过程偏差（追加，不改写 T1 判定）**：首次执行在隔离树内先跑了 `build` / `up` 再跑 unit，违反 `verification-pipeline.md` §一 偏序（`unit < build`）；该次产物**整轮丢弃**（重建隔离树 + 清空一次性证据域后按正确偏序重跑），本节四行只记重跑结果，首次尝试不计入证据。
+- **T2 证据回传（追加）**：目标机 `evidence/` 21 文件（含 `runs/` 4 个 run：unit×2 / systest / e2e 原始件）经 scp 回传入库至 `dev-notes/governance/20261116-202204/evidence/`；三项验收——① 文件名集合相等（21/21）、② 逐件 sha256 相等（21/21 全等，例 `unit/andops/summary.json` af5a5cc1…、`e2e/summary.json` 3e518f9f…）、③ 目标机隔离树 `git status --porcelain -uall` = 0 行（证据未入工作树）。目标机一次性域 `~/.andops/tmp/andops/admit-20261116-202204/` 用后即清（`TMP_GONE`）。
+- **T2 回收（追加）**：隔离树按 `safety-redlines.md` §三 处置——无未跟踪 / 无修改件，忽略件 324 类缓存（`cli/node_modules` 248 / `__pycache__` 6 目录 72 / `.pytest_cache` 4）全为工具生成、无人工改动，报告列明后 `git worktree remove` rc=0（无 `--force`），注册 0 + `DIR_GONE`；本分支 ns 经新入口回收（`recycle --env test --branch feature/closeout-chain-hardening`：已回收=1 / 已不存在=0 / 不应删=0 / 删除失败=0，复核消失）；`kubectl` 复核无 andops ns / Job / pod。
+- **T2 证据门禁复跑（追加，F-44）**：T2 证据提交**之前**在 master worktree 复跑 —— `check_issue_ledger.py` rc=0（2026-11-16 21:08）、`check_demand_backlog.py` rc=0、`check_skills_contracts.py` / `check_lifecycle_object_list.py` / `check_skill_copy_sync.py` / `check_docs.py` / `check_contracts.py` / `check_no_action_verbs.py` 全 rc=0。`check_norms.py` 按**正确形态** `check_norms.py <仓库根>` 跑 = rc=0（errors=0 / warnings=0）；同刻按本轮标准 §8.3 字面形态 `check_norms.py norms` 复验 = rc=1（errors=20，登记文件被判缺失的假红）→ 该字面形态不采信，已登记 F-63，本轮以正确形态作为证据门禁结论。
+- **T2 豁免（追加）**：无跳层——按 `delivery` 档三层全跑（unit / systest / e2e），不继承 feature 计划对 systest 的 `not_needed`（`integration-standards.md` §3.1）；本节无「T2 豁免」行。
 
 ## 生命周期对象清单
 
-> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：本轮全部对象的实例行。`object_type` / `last_action` / `next_action` 引用契约 A / B 表闭集；`state` 用契约 §4.2 闭集；T1 建行、T2 只追加。落盘 `dev-notes/feature/2026.11.16-closeout-chain-hardening/lifecycle.json`（27 对象，checker rc=0）。
+> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：本轮全部对象的实例行。`object_type` / `last_action` / `next_action` 引用契约 A / B 表闭集；`state` 用契约 §4.2 闭集；T1 建行、T2 只追加。落盘 `dev-notes/feature/2026.11.16-closeout-chain-hardening/lifecycle.json`（35 对象，checker rc=0）。
 
 | object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -85,7 +93,7 @@
 | feature-branch | feature-branch | feature/closeout-chain-hardening | ephemeral | repo | admit | blocked | reclaim | null | 本地分支仍被本地工作树 checkout（git worktree list 显示），不可删；见 local-worktree 行 | blocked-human | null | null |
 | local-worktree | local-worktree | D:/code/andops/.agents/worktrees/closeout-chain-hardening | ephemeral | repo | admit | blocked | reclaim | null | 保留：gitignored temp/ 71 件（开发期补丁脚本 + 输出）无 blob-reachable / same-path-equal 证据，按 safety-redlines §三 判据① 不可自删；丢失清单见收口报告「异常」；交 and-feature-discard 乙档 | blocked-human | null | null |
 | target-worktree | target-worktree | /root/.andops/worktrees/andops/feature/closeout-chain-hardening | ephemeral | machine | admit | reclaimed | reclaim | null | ssh 直驱 git worktree remove rc=0（无 --force）：注册已移除 + DIR_GONE；忽略件 324 件全为工具生成缓存（node_modules 248 / __pycache__ 72 / .pytest_cache 4），报告列明判定依据 | null | null | null |
-| k8s-ns | k8s-ns | andops-feature-closeout-chain-hardening | ephemeral | machine | admit | pending-reclaim | reclaim | reclaim | qualify 轮 e2e recycle ×2；admit 轮复核（T2 阶段经入口 recycle）：待填 | null | null | null |
+| k8s-ns | k8s-ns | andops-feature-closeout-chain-hardening | ephemeral | machine | admit | reclaimed | reclaim | null | admit 轮经入口 recycle --env test --branch feature/closeout-chain-hardening：已回收=1 已不存在=0 不应删=0 删除失败=0，复核 ns 消失；kubectl 无 andops ns | null | null | null |
 | job-unit-andops | job | andops-unit-andops-2028b726 | ephemeral | machine | qualify | reclaimed | collect | null | test --collect 收证后即清 | null | null | null |
 | job-unit-cli | job | andops-unit-cli-2028b726 | ephemeral | machine | qualify | reclaimed | collect | null | test --collect 收证后即清 | null | null | null |
 | job-static | job | andops-static-shell-syntax-1794824101 | ephemeral | machine | qualify | reclaimed | collect | null | test --layer static 同步执行后收证即清 | null | null | null |
@@ -97,7 +105,7 @@
 | master-commit | master-commit | 5fe81de6197a775422a50d237b91c2bea0ca51c7 | durable | repo | admit | created | merge | release | before f2c85873；--no-ff --no-edit；release 旁路（无版本计划 not_applicable） | null | null | null |
 | remote-ref | remote-ref | origin/feature/closeout-chain-hardening | ephemeral | repo | admit | reclaimed | reclaim | null | git push origin --delete → [deleted]；ls-remote 空；尖端 SHA 2a0ef57a4d554d323395614eef82c441cb17ac25 | null | null | null |
 | session | session | session-0166fc5e-9d80-41cb-a1be-a81559f4d4a5 | ephemeral | host | admit | archived | archive-session | null | archive_session 直驱（wait_cleanup_ms=30000）；archivedSessionIds 命中；cleanup=retained（分支始终保留，不作为工作树已删证据） | null | null | human |
-| job-static-late | job | andops-static-shell-syntax-1794831002 | ephemeral | machine | admit | pending-reclaim | collect | reclaim | ns 内残留 Complete Job（qualify 重跑静态检查）；随 ns 删除连带 GC / ttlSecondsAfterFinished 兜底 | null | null | null |
+| job-static-late | job | andops-static-shell-syntax-1794831002 | ephemeral | machine | admit | reclaimed | reclaim | null | 随 ns 删除连带 GC（recycle 复核后 job/pod 均无） | null | null | null |
 | iteration-docs | iteration-docs | dev-notes/feature/2026.11.16-closeout-chain-hardening/ | durable | repo | admit | promoted | promote | null | 随 merge 5fe81de6197a775422a50d237b91c2bea0ca51c7 入库（三件套 + lifecycle.json + 证据面） | null | null | null |
 | report-norm-audit-admit | report | dev-notes/governance/20261116-202204/norm-audit.md | durable | repo | admit | created | report | null | 准入时刻 norm 面审计（八维度；确证 1 + 待确认 7 + 通用 3；8 检查器 rc=0） | null | null | null |
 | report-admit | report | dev-notes/governance/20261116-202204/report.md | durable | repo | admit | created | report | null | T1 骨架提交；T2 只填空与追加 | null | null | null |
@@ -105,6 +113,14 @@
 | archived-closeout-residue-surface | archived-change | 2026-11-16-closeout-residue-surface | durable | repo | admit | created | archive | null | openspec/changes/archive/2026-11-16-closeout-residue-surface/（T1 入库） | null | null | null |
 | archived-closeout-reclaim-channel | archived-change | 2026-11-16-closeout-reclaim-channel | durable | repo | admit | created | archive | null | openspec/changes/archive/2026-11-16-closeout-reclaim-channel/（T1 入库） | null | null | null |
 | archived-closeout-evidence-prevention | archived-change | 2026-11-16-closeout-evidence-prevention | durable | repo | admit | created | archive | null | openspec/changes/archive/2026-11-16-closeout-evidence-prevention/（T1 入库） | null | null | null |
+| t2-worktree | target-worktree | /root/.andops/worktrees/andops/master-t2-20261116-202204 | ephemeral | machine | admit | reclaimed | reclaim | null | git worktree add @ ad864573 --detach；T2 后 git worktree remove rc=0（无 --force）；注册 0 + DIR_GONE；忽略件 324 类缓存，判定依据见报告 | null | null | null |
+| job-t2-unit-andops | job | andops-unit-andops-c71c3763 | ephemeral | machine | admit | reclaimed | collect | null | test --async → wait --job → test --collect：status=pass（491/491）；收证即清（TTL 7200s 兜底） | null | null | null |
+| job-t2-unit-cli | job | andops-unit-cli-c71c3763 | ephemeral | machine | admit | reclaimed | collect | null | status=pass（117 例 / 115 passed / 2 skip 带真实理由）；收证即清 | null | null | null |
+| job-t2-systest | job | andops-systest-andops-c71c3763 | ephemeral | machine | admit | reclaimed | collect | null | status=pass（29/29）；收证即清 | null | null | null |
+| k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | null | up 幂等建 ns → e2e 演练 recycle ×2 自闭环；复核 kubectl 无 andops ns | null | null | null |
+| image-tag | image-tag | 192.168.56.101:5000/andops（应用镜像） | ephemeral | machine | admit | not_applicable | reclaim | null | 零工作负载项目：build 零镜像产出；prune --dry-run 候选空集 not_applicable | null | 镜像候选空集（零工作负载） | policy |
+| t2-evidence | test-evidence | dev-notes/governance/20261116-202204/evidence/ | durable | repo | admit | promoted | report | null | scp 回传 21 文件；文件名集合相等 + 逐件 sha256 相等（21/21）；T2 证据提交入库 | null | null | null |
+| runs-evidence | test-evidence | dev-notes/governance/20261116-202204/evidence/runs/ | durable | repo | admit | promoted | promote | null | 4 个 run 目录（unit×2 / systest / e2e）原始件随 T2 入库；目标机一次性域用后即清 | null | null | null |
 
 - 回收分档（`reclaim-contract.md` §一 三档授权）：本轮为**生命终点主回收**（remote-ref / target-worktree / session / k8s-ns）+ **乙档兜底候选**（local-worktree / feature-branch 两条 `blocked-human`，因含不可还原内容，见「异常」）；无未合并对象进入删除。
 - 会话归档的 `cleanup=retained` 只陈述状态，**不作为工作树已删的证据**；本地工作树删除是独立动作且本轮未执行（原因见其行）。
