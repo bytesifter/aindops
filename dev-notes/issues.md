@@ -59,6 +59,10 @@
 | F-79 | 环境 | 迭代 `lifecycle.json` 不在指纹排除面：C 表每次对齐（D 表写入）都会使既有证据指纹失效，本迭代实测两次漂移（8c05c320 → 9b79500d → 037d5b02）、两轮重取证 | `skills/_shared/worktree_merge_check.py:297`（`FINGERPRINT_EXCLUDES` 仅 `test-reports` / `governance` / `archive` / `docs` / `articles`）；`dev-notes/feature/2026.11.16-governance-trust/test-reports/qualify-report.md:56` / `:86`（两次漂移与自指陷阱） | 每迭代多一轮完整重取证（约 12 分钟 × 2 层），且「取证 → 写 C 表 → 证据失效」形成自指循环 | 66 [3,4,4,2,3] | P1 | 待修 | `exclude-iteration-lifecycle-from-fingerprint`（拟立；判据 = 证据绑定被测代码而非台账对齐，与 `AGENTS-test.md` §3.2 自指防堵一致） |
 | F-80 | 回收 | 判据① 例外的「gitignore 覆盖」前提对 `.pytest_cache/` 只能靠 pytest 自写的嵌套 `.gitignore`（内容 `*`）满足，仓库 `.gitignore` 不含该项——同一例外在不同缓存目录的覆盖判据不一致 | `skills/_shared/references/safety-redlines.md` §三 判据①（例外白名单 + 三前提）；本轮实测目标机 `.pytest_cache/` 为 `!!` 但仓库 `.gitignore` 无 `pytest` 条目（`.pytest_cache/.gitignore` 由 pytest 生成）；`.gitignore:2`（`node_modules/`）、`:12`（`__pycache__/`） | 「gitignore 覆盖」检查在 `.pytest_cache` 上无法用 `git check-ignore` 直判，例外判定依赖实现细节；各轮可能给出不同结论 | 37 [2,2,1,1,4] | P2 | 待修 | `clarify-ignored-exemption-coverage`（拟立；把 `.pytest_cache/` 纳入仓库 `.gitignore`，或对白名单目录改为「忽略判定」口径） |
 
+| F-82 | 环境 | 入口 `recycle` 的 ns 判据在无 kubectl 上下文侧执行时退化为 `absent`（fail-open），不与「入口目标机本地执行」义务对账，导致漏回收且报告记录错误终态 | 本轮实测：本机执行 `deploy.sh recycle --env test --branch feature/redefine-product-theme --json` → `absent=1`；目标机同一命令 → `reclaimed=1`（ns 实际存活 48m）；`deploy/deploy.sh:1685-1695`（`kubectl get ns` 失败即记 absent，无「判据不可得」分支）；`norms/AGENTS-deploy.md` §2.2「入口目标机本地执行」 | 在错误侧执行即漏回收且留假「已不存在」结论；回收终态与报告结论不可复核 | 67 [4,4,1,3,5] | P1 | 待修 | `fail-closed-recycle-execution-side`（拟立；kubectl 不可达 → `retained` + 拒绝，不记 absent） |
+| F-83 | 入口 | 同步 `test --layer static` 收证后只删一次性域、不删 Job / pod，Complete Job 常驻 ns 至 ns 回收 | 本轮实测：`test --layer static`（rc=0）后 ns `andops-master` 残留 `andops-static-shell-syntax-1794905247`（Complete 1/1）；`deploy/deploy.sh:1379-1384`（`rm -rf "${JOB_OUT}"` 只清域，无 Job 删除；异步路径由 `test --collect` 删） | 每轮 T2 多一个常驻对象，仅 TTL 7200s 兜底；零工作负载项目易被误判「已收敛」 | 66 [3,5,1,3,5] | P1 | 待修 | `cleanup-static-job`（拟立；同步 static 收证后同异步路径删 Job） |
+| F-84 | 回收 | Windows 下 `git worktree remove` 已移除注册与内容后，空目录被其他进程占用无法删除（`Permission denied`），删除终态无法达成且 [禁止] `--force` 无兜底 | 本轮实测：本机 `.agents/worktrees/redefine-product-theme` 注册 0、内容 0，`Remove-Item` / `rmdir` / `Directory::Delete` 均报「being used by another process」，无进程 CommandLine 命中 | 命中即留空壳，删除终态三项无法达成，只能交 discard；锁来源不可定位 | 31 [3,1,0,2,1] | P2 | 待修 | `retry-empty-worktree-dir`（拟立；空壳目录删除加退避重试或记宿主锁诊断） |
+
 ## 已关闭（索引）
 
 | 编号 | 一句话 | 关闭依据（change / commit） | 关闭日 |
@@ -99,4 +103,4 @@
 | F-64 | 安全地板 §三 判据① 无「工具生成忽略物」例外，目标机工作树缓存件永不满足可删条件 | close-target-worktree-reclaim（归档 2026-11-17，merge ec036190；`safety-redlines.md` §三 判据① 例外 + 三前提 + 白名单；本轮实测目标机 327 件 / 本机 76 件缓存按例外回收成功） | 2026-11-17 |
 
 **最后更新**：2026-11-17
-**版本**：2.13
+**版本**：2.14
