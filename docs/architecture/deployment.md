@@ -35,9 +35,9 @@ flowchart LR
 | 目标项目机 | 任意项目主 checkout；`and init` 后获得完整装配面（指针 / 命令 / 副本 / 声明面 / manifest） |
 | 测试目标机 | 由 A 线（`and-machine-manage`）供给：裸机 / 半装 → runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 |
 
-## 4. 三条时间线的部署过程
+## 4. 环境环内部的三个子阶段
 
-三条时间线有先后依赖，物理过程如下（语义分工见 `system-model.md` §3）：
+环境环内部有三个有先后依赖的子阶段，物理过程如下（语义分工见 [`system-model.md`](system-model.md) §3）：
 
 ```mermaid
 flowchart LR
@@ -45,16 +45,24 @@ flowchart LR
   B --> C["C 目标机代码供给<br/>norms/AGENTS-deploy.md<br/>git 派生 worktree + 标准入口部署"]
 ```
 
-| 线 | 从 | 到 | 归属（权威源） |
-|----|----|----|----------------|
-| A 机器初始化 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-manage` |
-| B 项目接入 | 目标项目（空 `<宿主装配面>`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-ready` |
-| C 目标机代码供给 | 已接入项目 + 已就绪机器 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `../../norms/AGENTS-deploy.md`） |
+| 阶段 | 从 | 到 | 归属（权威源） |
+|------|----|----|----------------|
+| 基础设施供给 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-manage`（基础设施，历史名“机器域”） |
+| 项目接入 | 目标项目（空 `<宿主装配面>`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-ready` |
+| 目标机代码供给 | 已接入项目 + 已就绪基础设施 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `../../norms/AGENTS-deploy.md`） |
 
-- 三条线**单向依赖**：C 依赖 B 依赖 A；A 未就绪则 B 无法验证环境、C 无法部署。
-- **C 线要点**：目标机代码以 git 分支派生 worktree 承载；部署走项目入口 `deploy/deploy.sh`，在**目标机本地执行**——git 归 skill、runtime 归入口，动词经 `--help` 识别、就绪读 `check --json`。
+- 三段**单向依赖**：目标机代码供给依赖项目接入，项目接入依赖基础设施就绪；基础设施未就绪则项目接入无法验证环境、目标机无法部署。
+- 三段是**环境环内部子阶段**，不是三条独立时间线，也不占价值链阶段。
+- **目标机代码供给要点**：目标机代码以 git 分支派生 worktree 承载；部署走项目入口 `deploy/deploy.sh`，在**目标机本地执行**——git 归 skill、runtime 归入口，动词经 `--help` 识别、就绪读 `check --json`。`deploy.sh` 是 deploy 端口的参考 adapter，不是部署契约。
 
-## 5. 运行时依赖
+## 5. 发布环的物理提升
+
+- 候选制品来自实现环合并后的 master，由 deploy adapter 的 `build` 产出。
+- 制品进入 registry；发布环审批后，由发布 adapter 部署到生产环境。
+- 当前 `and-version-release` 为占位桩；生产部署、审批、回滚未建。
+- `deploy.sh` 只覆盖开发 / 测试环境；生产发布不能复用测试入口当发布契约。
+
+## 6. 运行时依赖
 
 | 依赖 | 用于 | 版本约束 |
 |------|------|----------|
@@ -65,13 +73,13 @@ flowchart LR
 
 以上均为仓库现状可指认的依赖；最低版本尚未约束，需要时由维护者补约束（`agents-defaults.yaml` 是团队默认值的落点）。
 
-## 6. 常见漂移与清理
+## 7. 常见漂移与清理
 
 - `../../<宿主装配面>/skills/` 副本与源不同步：用 `../../skills/_shared/tests/check_skill_copy_sync.py` 发现，`and update` 修复。
 - `manifest` 过期：部署清单与实际文件不一致时，`and update` 按 manifest 做增量与反向清理。
 - `andops.yaml` 缺项：skill 按「未声明」处理，不臆断（声明面缝，见 `system-model.md` §4）。
 - 维护者的扩展点与各面修改入口见 `../user-guide/maintainer.md`。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-17
+**版本**：3.0
 **相关文件**：system-model.md（系统模型）、../user-guide/maintainer.md（扩展点）、../../norms/AGENTS-deploy.md（部署域规则正文）、../../cli/README.md（安装器权威正文）

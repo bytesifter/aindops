@@ -1,0 +1,98 @@
+# 参考：对象登记与生命周期
+
+## 1. 定位与读者
+
+- **本文**：对象登记（第二轴）的**详细契约**——五类对象的生命周期、owner、门、证据与终态处置。
+- **读者**：skill 作者、环境维护者、台账 / 分发维护者。
+- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；五环见 [`loops.md`](loops.md)；对象生命周期权威表见 [`../../skills/_shared/references/lifecycle-object-contract.md`](../../skills/_shared/references/lifecycle-object-contract.md)。
+
+对象登记不是“一线一文件”：五类对象共用一张登记表 + 五个分节；环是活动，对象是环里出现的东西。
+
+## 2. 对象登记总表
+
+| 对象类 | 对象 | 状态链 | 主 owner | 门 | 证据 |
+|---|---|---|---|---|---|
+| 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
+| 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
+| 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-manage` / `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
+| 治理 | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-ledger` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
+| 分发 | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
+
+## 3. 知识对象
+
+- **对象**：章程、架构、设计、change、迭代文档、文章。
+- **状态链**：愿景 → 立项 → 变更 → 设计 → 归档。
+- **owner**：5 审计（只读传感器）+ openspec（外部工作台）；需求 / 问题文档回写由定义环负责。
+- **门**：upstream / design / norm audit；doc triad；人拍板。
+- **证据**：change 工件、审计报告、文档状态、归档记录。
+- **终态**：归档或固化；不删除活文档，废弃走归档 / 旧代保留。
+- **边界**：不做代码执行 / 部署 / 回收；审计只出 findings，不自动修；change 合并归实现环。
+
+## 4. 交付对象
+
+- **对象**：change、迭代、分支、证据、master、release。
+- **状态链**：开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成。
+- **owner**：`and-feature-qualify`（准出）、`and-feature-admit`（准入 / 合并 / 归档 / 集成）；`and-feature-assess` 只出判定。
+- **门**：入口 / 三件套 / 证据；merge gate。
+- **证据**：`summary.json`、集成报告、指纹、评审 / 评估 findings。
+- **终态**：master 已集成；临时交付对象（分支 / worktree / 会话 / ns / 镜像 tag）回收；release 对象移交发布环。
+- **边界**：S3 例外——分支生命终点由 `and-feature-admit` 回收获分支的临时对象；T2 在独立 `master-t2-<时间戳>` worktree 执行；计划豁免只免证据义务，不继承 T2 集成覆盖。
+
+## 5. 环境对象
+
+环境对象分两个子层：基础设施与项目环境。
+
+### 5.1 基础设施（infra）
+
+- **对象**：机器、runtime 组件、registry、cluster、network、storage、monitor。
+- **状态链**：裸机 / 半装 → 基线就绪 → 供给 / 修复 → 退役。
+- **owner**：`and-machine-manage`（历史名“机器域”，仅 andops）。
+- **门**：就绪判定；人工确认；G7 机主闸门。
+- **证据**：机器结果、就绪报告、执行留痕、回执。
+- **终态**：就绪、退役或回收；不生产 / 不选择性删除应用制品。
+
+### 5.2 项目环境
+
+- **对象**：项目、worktree、分支、会话、ns、镜像、Job、runtime 实例。
+- **状态链**：项目接入 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收。
+- **owner**：`and-env-ready`（就绪）、`and-worktree-audit`（盘点）、`and-env-tidy`（看管）、`and-feature-discard`（受控废弃）、`and-localenv-govern`（本地环境）。
+- **门**：readiness；人工确认；删除 / 回收授权（甲 / 乙 / 丙档）；SHA / 复验。
+- **证据**：就绪报告、盘点报告、治理报告、回收四态账、授权回执。
+- **终态**：就绪、回收、保留或归档；无主残留有 owner 与去向。
+- **边界**：`and-env-tidy` 只承担 audit（历史 / 孤儿只读盘点），`and-feature-discard` 只承担 delete；不碰 durable / released；应用制品生产与清理归入口。
+
+## 6. 治理对象
+
+- **对象**：问题 F、需求 D、优先级。
+- **状态链**：发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭。
+- **owner**：`and-workitem-ledger`（单写者；feature 侧只写待登记清单）。
+- **门**：无门禁；定级只用于排序与取数；`P0 + 暂缓` 非法，暂缓必须写复议触发点。
+- **证据**：`issues.md` / `backlog.md` / 报告；F / D 条目带环锚与来源。
+- **终态**：关闭、派发、暂缓；跨台账分数不可比。
+- **边界**：S2 交接——qualify 报告“实施发现 + 待登记清单”；master 侧台账登记；下游逐条核对已登记 / 合并 / 暂缓，[禁止] 静默丢。
+
+## 7. 分发对象
+
+- **对象**：源仓、CLI、装配面、manifest、command、installs。
+- **状态链**：未装 → 安装 → 更新 → 漂移 / 退役。
+- **owner**：`and` CLI（carrier）。
+- **门**：dirty source / `--force-agents` / `--force-norms`；命名空间边界。
+- **证据**：manifest、installs.json、sync check。
+- **终态**：安装、更新、退役；linked worktree 不是安装目标。
+- **边界**：S5——CLI 把 core 指针 + skills 副本 + business 规范 + 声明面装配到目标项目；`and update` 只刷新未改的 business 规范，已改 → blocked；`--force-norms` 显式覆盖。
+
+## 8. 终态处置
+
+| 处置 | 适用对象 | 含义 |
+|---|---|---|
+| `reclaim` | 临时对象（ephemeral） | 删除 / 回收，回到基线 |
+| `keep` | 仍在用的 durable 对象 | 保留，等待下一轮 |
+| `promote` | 能力 / 规范 / skill 等成果对象 | 从候选提升为固化产物 |
+| `archive` | 历史 / 已结束对象 | 归档，保留证据 |
+| `release` | 发布环的 durable 对象 | 从候选版本转为已发布 |
+
+对象生命周期的 A / B / C 三表与 `lifetime` / `owner` 的唯一权威是 [`../../skills/_shared/references/lifecycle-object-contract.md`](../../skills/_shared/references/lifecycle-object-contract.md)；本文只做登记与投影。
+
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[loops.md](loops.md)（五环详情）、[../architecture/contracts/lifecycle-object.md](../architecture/contracts/lifecycle-object.md)（对象生命周期契约）

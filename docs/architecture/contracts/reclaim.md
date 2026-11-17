@@ -27,11 +27,21 @@
 
 四态账是 `reclaim` 动作的状态投影（C 表 `reclaimed` / `not_applicable` / `kept|blocked` / `failed`）；所有载体共用同一词汇；[禁止] 各写一套。可删性判据与载体无关，载体只决定执行命令。**会话不走四态账**（host 对象：归档用 `archived` / `blocked-host`；删除用 `deleted`）。
 
-## 5. 主链与旁路
+## 5. 环终态处置
 
-- 主链：`qualify → admit`；admit 成功后全部 `ephemeral` 必须终态（deleted / archived / blocked）。
-- 旁路（admit 后）：`tidy`（盘点孤儿 + 闲置会话归档）、`discard`（授权删除孤儿 / 已归档会话）、`release`（durable → released，归 `and-version-release`）。
+| 处置 | 适用对象 | 环 |
+|---|---|---|
+| `reclaim` | 临时对象（ephemeral） | 实现 / 环境 |
+| `keep` | 仍在用的 durable 对象 | 定义 / 环境 |
+| `promote` | 能力 / 规范 / skill 等成果对象 | 定义 |
+| `archive` | 历史 / 已结束对象 | 全部环 |
+| `release` | 发布环的 durable 对象 | 发布 |
 
-**最后更新**：2026-11-16
-**版本**：2.2
-**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）
+- 实现环主链：`qualify → admit`；admit 成功后全部 `ephemeral` 必须终态（deleted / archived / blocked）。
+- 环境环旁路：`tidy`（盘点孤儿 + 闲置会话归档）、`discard`（授权删除孤儿 / 已归档会话）。
+- 发布环：`release` 把 `durable` 转为 `released`；回滚走发布环，不在回收页处理。
+- 回收与发布分离：`release` 不是 `reclaim`；不要把发布对象当临时对象删除。
+
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）、[lifecycle-object.md](lifecycle-object.md)（对象生命周期）

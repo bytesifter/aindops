@@ -1,0 +1,122 @@
+# 扩展与兼容
+
+## 1. 定位与读者
+
+- **本文**：AndOps 的**扩展与兼容性规划**——哪些能力要抽象成稳定端口，哪些只是当前实现，未来如何替换而不改活动环与对象契约。
+- **读者**：AndOps 维护者、skill 作者、需要接入新部署方式 / 新宿主 / 新基础设施的人。
+- **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/and-machine-manage/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
+
+## 2. 为什么需要扩展层
+
+`deploy/deploy.sh` 是**一种部署实现**，不是部署契约。它当前承担入口动词、环境声明、就绪读面与证据产出；未来可能出现 Compose、Helm、Terraform、云 CI、Serverless 等等实现。如果把这些具体实现写进活动环或对象契约，换一种实现就要改模型。
+
+扩展层的目标：**把“做什么”与“怎么做”分开**。
+
+- Port：稳定的接口契约（动词、输入、输出、证据、能力、失败态）。
+- Adapter：具体实现（`deploy.sh`、`.opencode`、`and-machine-manage` 等）。
+- Declaration：项目声明用哪个 adapter、哪些能力可用。
+- Conformance：adapter 必须通过端口契约测试，否则“兼容”只是宣称。
+
+## 3. 三个当前端口
+
+### 3.1 deploy 端口
+
+| 要素 | 契约 |
+|---|---|
+| 动词 | `build` / `up` / `check` / `smoke` / `recycle`（回滚按 adapter 能力声明） |
+| 输入 | `deploy/project.yaml`、`deploy/envs/<env>.env`、声明面根 |
+| 输出 | 就绪状态、部署实例、外部入口 host、证据 |
+| 证据 | 命令输出、`summary.json` / 报告、镜像与版本指纹 |
+| 能力声明 | `build`、`deploy`、`smoke`、`recycle`、`rollback` 是否支持 |
+| 失败态 | 未声明、未就绪、部分成功、回滚失败、未执行（`not_applicable` / `blocked`） |
+
+当前 adapter：`deploy/deploy.sh`（参考 adapter）。下一候选：Compose / Helm / Terraform / 云 CI / Serverless。
+
+### 3.2 host 端口
+
+| 要素 | 契约 |
+|---|---|
+| 动词 | `init` / `update` / `list` / `forget`；skill 发现与调用 |
+| 输入 | 源仓、目标项目、声明面、宿主类型 |
+| 输出 | `AGENTS.md` 指针、skill 副本、命令面、manifest |
+| 证据 | manifest / installs.json / sync check |
+| 能力声明 | 是否有命令面、是否支持 skill 副本、是否支持更新与漂移检测 |
+| 失败态 | 已有入口、源仓脏、副本冲突、宿主不支持命令面 |
+
+当前 adapter：`.opencode`（命令面 + 技能副本）/ `.dsh`（仅技能副本，无命令面）。下一候选：Claude Code / Codex / 其他宿主。
+
+### 3.3 infra 端口
+
+| 要素 | 契约 |
+|---|---|
+| 动词 | 供给 / 修复 / 观测 / 执行 / 退役 |
+| 输入 | 机器声明、能力单元、前置条件、用户意图 |
+| 输出 | 基线就绪、机器可读结果、观测报告、回执 |
+| 证据 | 机器结果、就绪判定、执行留痕、G7 回执 |
+| 能力声明 | `fs` / `service` / `package` / `runtime` / `cluster` / `git` 等机制支持 |
+| 失败态 | 不可达、凭据缺失、未确认、闸门 HOLD、未归类对象 |
+
+当前 adapter：`and-machine-manage`（历史名“机器域”，仅 andops）。下一候选：裸机 / VM / k8s / 云。
+
+“机器”仍是基础设施下的一个对象；“infra”是域 / 端口名，不是新增层级。环境环的两个子层见 [`system-model.md`](system-model.md) §5。
+
+## 4. 兼容矩阵
+
+| 维度 | 当前实现 | 稳定契约（Port） | 下一个候选 | 现在做？ |
+|---|---|---|---|---|
+| 部署 / 运行时 | `deploy.sh` | 入口动词 + 就绪状态 + 证据 | Compose / Helm / Terraform / 云 CI | **抽象** |
+| 宿主 | `.opencode` / `.dsh` | skill / command manifest + 安装 / 更新 / 调用 | Claude Code / Codex / 其他 | **抽象** |
+| 基础设施 | k8s + runtime | 能力单元 + 前置条件 + 证据 | 裸机 / VM / 云 | **抽象** |
+| SCM / CI | git | worktree / branch / merge / push + 证据 | GitHub / GitLab / Gitea | 观察 |
+| 测试 | pytest / node | 分层 + `summary.json` + 指纹 | Playwright / k6 | 观察 |
+| 制品 | 容器镜像 | candidate → released + 回滚 | 二进制 / 静态 / 包 | 观察 |
+| OS / Shell | Windows / Linux | 入口动词 | macOS | 观察 |
+| 项目类型 | 程序 / 文档 / 配置 | 声明 + adapter | monorepo / 多语言 | 观察 |
+| 模型 / 工具 | 宿主所有 | 工具声明（MCP 等） | provider 切换 | **不拥有** |
+| 版本 | core + project | manifest + `and update` | semver + 弃用窗 | 现在做 |
+
+“抽象”= 本 change 的模型与文档要写端口契约；“观察”= 保持契约稳定，暂不建 adapter 层；“不拥有”= 归宿主，AndOps 只声明工具需求。
+
+## 5. 能力协商
+
+- adapter [必须] 声明自己支持哪些能力；skill 先查能力，再调用。
+- 不支持的能力 [必须] 记 `not_applicable` 或 `blocked`，并给出原因；[禁止] 静默降级或假装成功。
+- 部分支持 [必须] 拆分能力声明；例如 deploy adapter 支持 `build` 不支持 `rollback`，发布环必须知道回滚能力缺失。
+- 能力声明是 adapter manifest 的一部分，随版本冻结。
+
+## 6. 一致性测试
+
+- 每个端口 [必须] 有一致性测试集：动词存在、输入可解析、输出可判定、证据可消费、失败态可复现。
+- deploy 端口测试至少覆盖：`check` 就绪三态、`build` 产物、`up` 幂等、`recycle` 四态、未声明 / 未就绪 / 部分成功。
+- host 端口测试至少覆盖：安装、更新、漂移、卸载、无命令面宿主。
+- infra 端口测试至少覆盖：能力单元拓扑、前置缺失、闸门 HOLD、未归类对象。
+- 没有一致性测试的 adapter 只能标“实验”，不能标“兼容”。
+
+## 7. 版本策略
+
+- Port 契约版本：`deploy/v1`、`host/v1`、`infra/v1`。
+- Adapter manifest [必须] 带 `port_version` 与 `adapter_version`。
+- 破坏性变更走 major；新增能力走 minor；弃用 [必须] 给弃用窗与替代路径。
+- 旧 adapter 在新 port 下不能静默运行：不匹配时 [必须] 显式阻断，并给迁移提示。
+
+## 8. 扩展边界
+
+- 不做通用插件运行时，不做动态代码加载；adapter 是脚本 / 入口 / 声明。
+- 不把具体实现写进活动环与对象契约；`system-model` 只写端口与归属环。
+- 不拥有模型 / 工具协议；AndOps 声明工具需求，provider 归宿主。
+- 只抽象有第二实现迹象的端口；其余保持契约稳定，避免过度设计。
+
+## 9. 端口归属环
+
+| Port | 归属环 | 说明 |
+|---|---|---|
+| `host` | 定义环 + 全环 | skill / command 分发与调用 |
+| `deploy` | 环境环 + 发布环 | 开发 / 测试部署 vs 生产发布 |
+| `infra` | 环境环 | 基础设施供给 / 观测 / 执行 |
+| `scm` / `test` | 实现环 | 分支 / 合并 / 测试（观察项） |
+| `artifact` | 发布环 | 候选 → 发布（观察项） |
+| `model` / `tool` | 宿主所有 | AndOps 不拥有 |
+
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[system-model.md](system-model.md)（系统模型）、[deployment.md](deployment.md)（物理拓扑与参考 adapter）、[../reference/loops.md](../reference/loops.md)（五环详情）

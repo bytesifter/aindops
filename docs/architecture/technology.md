@@ -39,13 +39,19 @@
 | `check_norms.py` | 规范体系元规则一致性（`../../AGENTS.md` §六） |
 | `check_skill_contracts.py` | skill 契约守卫（`../../AGENTS.md` §六） |
 | `check_skill_copy_sync.py` | `../../<宿主装配面>/` 副本与源同步（`system-model.md` §4 / `deployment.md` §6） |
-| `check_verification_pipeline.py` | 验证流水线契约、档位与引用（`system-model.md` §6） |
-| `check_declaration_keys.py` | 声明键（`system-model.md` §4「声明键」概括） |
+| `check_verification_pipeline.py` | 验证流水线契约、档位与引用（`system-model.md` §7） |
+| `check_declaration_keys.py` | 声明键（`contracts/declaration.md`） |
 | `check_base_definition.py` | `base-definition` 契约（对应 `../../skills/_shared/references/base-definition.md`） |
 | `check_no_action_verbs.py` · `check_no_loose_defaults.py` · `check_ns_normalization.py` · `check_skill_residue.py` · `check_skill_self_ref.py` | 职责见各脚本内注释与规范引用，未逐一并入本文 |
 | `test_*.py` | 引擎与检查器单元测试（pytest 运行） |
 
 落点统一在 `../../skills/_shared/tests/`；收口套件与 `and-norm-audit` 按绝对路径调用（`../../AGENTS.md` §六）。
+
+3.x 目标增量（待后续 change 实现，不在本 change 改 checker）：
+
+- 环契约检查：五环八字段、环间接口、终态处置。
+- 对象生命周期检查：A / B / C 三表与终态处置一致。
+- mode 的 `环` 字段检查：每个 mode 一个主环；`type` 仍只有流程 / 能力。
 
 ## 5. 基础设施立场
 
@@ -53,6 +59,6 @@
 - **CLI 获取通道**：npm registry（`npm install -g @andops/cli`）或 `npm link` 开发模式（见 `../../cli/README.md`）。
 - **用户级状态仅一处**：`~/.andops/installs.json`（安装登记表），损坏报错不自动重建（见 `../../cli/README.md`）。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-17
+**版本**：3.0
 **相关文件**：system-model.md（系统模型）、contracts/evidence.md（数据形态）、deployment.md（运行时依赖）、../../skills/_shared/tests/（检查器与单测）

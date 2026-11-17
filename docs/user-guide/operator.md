@@ -2,28 +2,29 @@
 
 ## 1. 定位与读者
 
-- **本文**：面向**运行者**的流程 / mode 操作指南——准出、判定、准入、看管、废弃。
+- **本文**：面向**运行者**的五环操作指南——定义、实现、环境、发布、运营各自怎么进入、怎么收口。
 - **读者**：团队开发者、AI agent。
 - **不覆盖**：行为标准见各 `SKILL.md`；接入见 `project-owner.md`。
 
 ## 2. 模式选择
 
-| skill | mode | 用途 |
-|---|---|---|
-| `and-feature-qualify` | `qualify` | 固化 / 测试 / 证据 / 推送 |
-| `and-feature-assess` | `assess` | 只读判定，出 findings + 建议 |
-| `and-feature-admit` | `admit` | 门禁 / 合并 / 归档 / 集成 |
-| `and-env-tidy` | `report-only` / `apply` | 只读盘点 / 看管处置 |
-| `and-feature-discard` | `report-only` / `apply` | 候选归纳 / 受控删除 |
-| `and-worktree-audit` | `inventory` | 环境盘点（在途 + 残留 + ns/镜像） |
-| `and-workitem-ledger` | `register` / `grade` / `close` | 台账登记 / 定级 / 关闭 |
+| skill | mode | 环 | 用途 |
+|---|---|---|---|
+| `and-feature-qualify` | `qualify` | 实现 | 固化 / 测试 / 证据 / 推送 |
+| `and-feature-assess` | `assess` | 实现 | 只读判定，出 findings + 建议 |
+| `and-feature-admit` | `admit` | 实现 | 门禁 / 合并 / 归档 / 集成 |
+| `and-env-tidy` | `report-only` / `apply` | 环境 | 只读盘点 / 看管处置 |
+| `and-feature-discard` | `report-only` / `apply` | 环境 | 候选归纳 / 受控删除 |
+| `and-worktree-audit` | `inventory` | 环境 | 环境盘点（在途 + 残留 + ns/镜像） |
+| `and-workitem-ledger` | `register` / `grade` / `close` | 全环 | 台账登记 / 定级 / 关闭 |
+| `and-requirement-harvest` | `harvest` | 定义 | 需求采集（只读） |
 
-## 3. 一轮闭环
+## 3. 实现环内部主链
 
 ```text
 开发 -> qualify -> assess -> admit -> master
                          |
-                         +--> tidy / discard / release（旁路）
+                         +--> tidy / discard（环境环旁路）
 ```
 
 - 证据落迭代 `test-reports/latest/**`；门禁只读 `summary.json`。
@@ -32,18 +33,32 @@
 - **T1 / T2 分栏**：T1（合并 + 归档 + 收口提交）在 master worktree；T2（master 集成验证）在每轮独立的 `master-t2-<时间戳>` detached worktree，T2 证据入库前复跑 `check_issue_ledger.py` / `check_norms.py`。
 - **豁免别混用**：计划表态的 `not_needed` 只免 T1 的证据义务；T2 跳层要单独人工确认并落收口报告「T2 豁免」行。
 - **回收三通道**：已合并载体的删除按 `skills/_shared/references/safety-redlines.md` §三 判通道——干净直删 / 白名单清理 / 甲档逐对象；「有未跟踪件」不再等于「不可删」。
-- **主链与旁路**：`qualify → admit` 为主链；`tidy`（历史盘点）/ `discard`（授权删除孤儿）/ `release`（发布 durable）均为 admit 后旁路。admit 成功后全部 `ephemeral` 对象必须终态（删除 / 归档 / blocked）；`tidy` / `discard` 不接管当轮对象。生命周期清单（C 表）落迭代 `lifecycle.json`；权威 = `skills/_shared/references/lifecycle-object-contract.md`。
+- **主链与旁路**：`qualify → admit` 是实现环内部主链；`tidy` / `discard` 是环境环旁路；`release` 属发布环，不是实现环旁路。admit 成功后全部 `ephemeral` 对象必须终态（删除 / 归档 / blocked）；`tidy` / `discard` 不接管当轮对象。生命周期清单（C 表）落迭代 `lifecycle.json`；权威 = `skills/_shared/references/lifecycle-object-contract.md`。
 
-## 4. 停止与交人
+## 4. 环境环
+
+- 基础设施：`and-machine-manage` 供给 / 修复 / 观测 / 执行 / 退役；仅 andops，用户输入驱动。
+- 项目环境：`and-env-ready` 做五面诊断与配置修复；`and-worktree-audit` 盘点；`and-env-tidy` 看管；`and-feature-discard` 受控废弃。
+- 未就绪 → 记 `blocked`，不自愈；授权删除按甲 / 乙 / 丙档，逐对象复验。
+
+## 5. 定义环
+
+- 需求采集走 `and-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记 / 定级交 `and-workitem-ledger`。
+- 需求 / 方案 / 能力升级由人拍板；5 审计作为传感器，只出 findings。
+- 实现环收口时发现的实施问题，经 `and-feature-qualify` / `and-feature-admit` 回写需求 / 问题；定义环本身暂无独立生产者 skill。
+
+## 6. 发布环 / 运营环
+
+- 发布环：`and-version-release` 为占位桩；生产部署、审批、回滚未建。当前只做到开发 / 测试环境部署，不等于发布。
+- 运营环：监控、事故、运营反馈未建；事故 / 反馈先进台账，再进定义环。
+
+## 7. 停止与交人
 
 - 入口不符 / 语义冲突 / 一致性 CRITICAL / 推送失败 → 停。
 - 台账登记 / 定级 → 委托 `and-workitem-ledger`。
 - 环境 dry-run 受宿主限制时记 `not_executed`，不静默当空集。
+- 发布 / 生产变更 → 人拍板；AI 不替人放行。
 
-## 5. 规划与需求采集
-
-- 需求采集走 `and-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记 / 定级交 `and-workitem-ledger`。
-
-**最后更新**：2026-11-15
-**版本**：2.2
-**相关文件**：[project-owner.md](project-owner.md)、[maintainer.md](maintainer.md)
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[project-owner.md](project-owner.md)、[maintainer.md](maintainer.md)、[../reference/loops.md](../reference/loops.md)
