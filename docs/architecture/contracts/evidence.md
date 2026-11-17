@@ -15,22 +15,35 @@ evidence = summary.json（机器读） + report.md（人读）
 - 门禁只读 `summary.json`；[禁止] 解析 `report.md` 正文推断结论。
 - `summary.json` 由入口 `test --collect` 派生；[禁止] 手写。
 
-## 3. 必填字段
+## 3. 环 → 证据
+
+| 环 | 主证据 | 说明 |
+|---|---|---|
+| 定义 | 需求 / 设计文档、审计报告、评测结论、台账条目 | 定义是否可进入实现 |
+| 实现 | `summary.json`、测试报告、集成报告、指纹、评估 findings | 测试是实现环证据；评估器只出建议 |
+| 环境 | 就绪报告、机器结果、盘点 / 治理报告、回收四态 | 基础设施与项目环境是否就绪 / 已回收 |
+| 发布 | 候选制品指纹、审批记录、生产验证、回滚记录 | 是否可发布 / 是否回滚 |
+| 运营 | 监控记录、事故报告、反馈 / 复盘 | 反馈是否进入定义环 |
+
+- **测试 ≠ 评测**：测试是实现环的门证据；能力评测是定义环的传感器。
+- **审计 = 传感器**：5 审计只出 findings，不构成环，也不替代门。
+
+## 4. 必填字段
 
 `status` / `counts` / `carrier` / `code_fingerprint` / `timestamp` / `layer` / `unit`。
 
-## 4. 路径
+## 5. 路径
 
 > 目标机运行期落点与「证据不入工作树」判据的唯一权威 = `norms/AGENTS-test.md` §3.2（本节只留指针）。
 
 迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋；非迭代执行单元走显式 `EV_ROOT` 临时面（不入库）。
 
-## 5. 边界
+## 6. 边界
 
 - 不做门禁判定；G3 归 `worktree_merge_check.py`。
 - 不定义层义务；归 `AGENTS-test.md`。
 - 不定义报告正文；归报告契约。
 
-**最后更新**：2026-11-13
-**版本**：2.0
-**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）、[../../reference/loops.md](../../reference/loops.md)（五环详情）

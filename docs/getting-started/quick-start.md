@@ -1,6 +1,6 @@
 # 快速开始
 
-面向目标项目接入者：从零到「规范入口 + skill 副本就绪、可以进入迭代环」的最短路径。命令以 [`cli/README.md`](../../cli/README.md)「快速开始」节为一致权威；部署面细节（init 做什么、登记表、安全边界）见同文件对应章节，本页不复述。
+面向目标项目接入者：从零到「规范入口 + skill 副本就绪，可以进入定义环 / 实现环」的最短路径。命令以 [`cli/README.md`](../../cli/README.md)「快速开始」节为一致权威；部署面细节见同文件对应章节，本页不复述。
 
 ## 1. 部署到目标项目
 
@@ -19,18 +19,28 @@ and list
 
 多项目批量接入与日常全量更新（`and update --all`）见 [`cli/README.md`](../../cli/README.md)「多项目接入与日常更新」节。
 
-## 2. 项目就绪诊断
+## 2. 环境环：项目就绪
 
-部署完成后，在项目内运行 `and-env-ready` skill（opencode 内 `/and-env-ready` 或让 agent 加载）做五面只读诊断（配置 / skill / 机器 / 项目实现 / 制品），红项智能修复并复检为绿：
+部署完成后，在项目内运行 `and-env-ready` 做五面只读诊断（配置 / skill / 机器 / 项目实现 / 制品），红项智能修复并复检为绿：
 
 - 五面诊断口径与修复边界：见 `skills/and-env-ready/SKILL.md`（行为标准权威在其 `references/`）。
+- 未就绪 → 记 `blocked`，不自愈；环境环是并行环，不占价值链阶段。
 
-## 3. 进入迭代环
+## 3. 进入定义环 / 实现环
 
-就绪后即可按团队迭代环工作：feature worktree 开发 → `and-feature-qualify` 准出 → `and-feature-admit` 准入 → `and-env-tidy` 看管 →（受控废弃 `and-feature-discard`）。
+就绪后按两个入口开始：
 
-- 每步怎么用、何时用、交接什么：见[操作者指南](../user-guide/operator.md)。
-- 系统全貌（5 线 / 8 缝 / mode）：见[系统模型](../architecture/system-model.md)与[立项材料](../charter.md)。
+- **定义环**：需求 / 问题 / 能力升级意图 → `and-requirement-harvest` 采集 → `and-workitem-ledger` 登记；人拍板后进入实现。
+- **实现环**：feature worktree 开发 → `and-feature-qualify` 准出 → `and-feature-assess` 判定 → `and-feature-admit` 准入 → 环境看管 / 废弃。
 
-**最后更新**：2026-10-24
-**版本**：1.0
+五环全貌见 [`../reference/loops.md`](../reference/loops.md)，对象登记见 [`../reference/objects.md`](../reference/objects.md)。
+
+## 4. 发布环 / 运营环
+
+- 发布环：`and-version-release` 为占位桩；生产部署、审批、回滚未建。
+- 运营环：监控、事故、反馈未建。
+- 当前只做到开发 / 测试环境部署，不等于发布。
+
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../user-guide/operator.md](../user-guide/operator.md)

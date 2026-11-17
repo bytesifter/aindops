@@ -1,6 +1,6 @@
-# AndOps — AI 原生产研工具
+# AndOps — 产研活动闭环系统
 
-本仓库统一托管团队使用的 `AGENTS*.md` 规范文件与配套技能（`skills/`）及自举安装器（`cli/`），供所有项目拉取和引用。AndOps = AI Native Dev（A·N·D，AI 原生产研工具）。
+本仓库统一托管团队使用的 `AGENTS*.md` 规范文件与配套技能（`skills/`）及自举安装器（`cli/`）。AndOps 以定义、实现、环境、发布、运营五个活动环组织产研活动；规范与 skill 是定义环固化出来的耐用产物，同时运行这些环。
 
 ## 仓库内容
 
@@ -9,7 +9,7 @@
 - `skills/` — 配套审计/校验技能与执行技能（and-norm-audit、and-article-validate、and-localenv-govern 等）
 - `cli/` — AndOps 自举安装器（`and init` / `and update`，npm 包 `@andops/cli`）
 - `openspec/` — 规范体系的 OpenSpec 治理（skill 行为契约与 change）
-- `docs/` — 项目文档（`charter.md` 立项材料 / 项目章程、`architecture/` 系统概览、`user-guide/ops-skills-manual.md` 收口与看管 skill 操作手册）
+- `docs/` — 项目文档（`charter.md` 产品章程、`architecture/system-model.md` 系统模型与 `architecture/compatibility.md` 扩展兼容、`user-guide/operator.md` 操作者指南）
 
 ## 快速开始（把 AndOps 部署到你的项目）
 

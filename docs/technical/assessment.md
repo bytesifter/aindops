@@ -4,6 +4,7 @@
 
 - **本文**：`and-feature-assess` 的**技术方案投影**——输入、输出、判据、与流程的边界。
 - **读者**：qualify / admit 作者、评审者。
+- **环位置**：实现环内部；判定器只服务实现环的准出 / 准入，不构成独立环。
 - **不覆盖**：判据正文见 [`../../skills/_shared/references/gate-rubric.md`](../../skills/_shared/references/gate-rubric.md)；skill 行为见 [`../../skills/and-feature-assess/SKILL.md`](../../skills/and-feature-assess/SKILL.md)。
 
 ## 2. 为什么提取
@@ -42,6 +43,6 @@ admit：合并前 -> assess -> 流程决定是否合并
 - 不替代审计；只消费审计报告。
 - 不另造报告；findings 作为流程报告片段。
 
-**最后更新**：2026-11-16
-**版本**：2.1
-**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../architecture/lines/delivery.md](../architecture/lines/delivery.md)
+**最后更新**：2026-11-17
+**版本**：3.0
+**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/loops.md](../reference/loops.md)
