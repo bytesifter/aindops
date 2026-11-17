@@ -185,11 +185,14 @@ def test_resolve_project_id_falls_back_to_api(monkeypatch):
 def test_build_inventory_dsh_branch(monkeypatch):
     monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
     monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
-    monkeypatch.setattr(worktree_inventory.dsh_source, "resolve_project", lambda d: (Path("D:/proj"), None))
+    monkeypatch.setattr(
+        worktree_inventory.dsh_source, "project_session_dirs",
+        lambda d: ({Path("D:/proj"): "D:/repo"}, None),
+    )
     monkeypatch.setattr(
         worktree_inventory.dsh_sessions,
         "scan",
-        lambda d: ([], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
+        lambda dirs: ([], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
     )
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
@@ -206,8 +209,11 @@ def test_capability_na_and_read_failure(monkeypatch):
     # 1) DSH：无宿主 worktree 注册表（写能力缺失）-> unregistered_worktrees=null，不构造空表差集
     monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
     monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
-    monkeypatch.setattr(worktree_inventory.dsh_source, "resolve_project", lambda d: (Path("D:/proj"), None))
-    monkeypatch.setattr(worktree_inventory.dsh_sessions, "build_sessions", lambda d: ([], {}))
+    monkeypatch.setattr(
+        worktree_inventory.dsh_source, "project_session_dirs",
+        lambda d: ({Path("D:/proj"): "D:/repo"}, None),
+    )
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan", lambda dirs: ([], [], {}))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
     dsh_inv = worktree_inventory.build_inventory("", "D:/repo")
@@ -345,3 +351,68 @@ def test_fetch_stashes_dir_missing_no_git_call(monkeypatch):
     rows, source = worktree_inventory.fetch_stashes("/nonexistent-dir-xyz")
     assert rows is None
     assert source == "unobserved:dir-missing"
+
+def test_resolve_executable_uses_which(monkeypatch):
+    """外部命令名经 which 解析（Windows .CMD 由 which 处理）；解析失败记 unresolved。"""
+    monkeypatch.setattr(worktree_inventory, "_BIN_CACHE", {})
+    monkeypatch.setattr(
+        worktree_inventory.shutil, "which",
+        lambda name: r"D:\Program Files\nodejs\openspec.CMD" if name == "openspec" else None,
+    )
+    path, reason = worktree_inventory.resolve_executable("openspec")
+    assert path == r"D:\Program Files\nodejs\openspec.CMD" and reason is None
+    path, reason = worktree_inventory.resolve_executable("no-such-bin-xyz")
+    assert path is None and reason == "unresolved:no-such-bin-xyz"
+
+
+def test_run_uses_resolved_path_and_fails_closed(monkeypatch):
+    """run 先解析 cmd[0]；解析失败 -> 127 + unresolved，[禁止] 调子进程。"""
+    monkeypatch.setattr(worktree_inventory, "resolve_executable",
+                        lambda name: ("C:/bin/tool.CMD", None))
+    captured = {}
+
+    class _Done:
+        returncode = 0
+        stdout = "{}"
+        stderr = ""
+
+    def fake_run(argv, **kwargs):
+        captured["argv"] = argv
+        return _Done()
+
+    monkeypatch.setattr(worktree_inventory.subprocess, "run", fake_run)
+    assert worktree_inventory.run(["tool", "arg"])[0] == 0
+    assert captured["argv"][0] == "C:/bin/tool.CMD"
+
+    monkeypatch.setattr(worktree_inventory, "resolve_executable",
+                        lambda name: (None, "unresolved:" + name))
+    called = []
+    monkeypatch.setattr(worktree_inventory.subprocess, "run", lambda *a, **k: called.append(1))
+    code, out, err = worktree_inventory.run(["openspec"])
+    assert (code, out, err) == (127, "", "unresolved:openspec")
+    assert called == []
+
+
+def test_fetch_changes_unresolved_is_degraded_not_empty(monkeypatch):
+    """解析失败 -> ([], "unresolved:openspec")，[禁止] 记为 cli（真无 change）。"""
+    monkeypatch.setattr(worktree_inventory, "run", lambda cmd: (127, "", "unresolved:openspec"))
+    changes, source = worktree_inventory.fetch_changes()
+    assert changes == [] and source == "unresolved:openspec"
+
+
+def test_build_inventory_emits_data_plane(monkeypatch):
+    """盘点输出 data_plane：changes 源退化时三态为 degraded 且 allow 拒判。"""
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "unresolved:openspec"))
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
+    monkeypatch.setattr(worktree_inventory.dsh_source, "project_session_dirs",
+                        lambda d: ({Path("D:/proj"): "D:/repo"}, None))
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan",
+                        lambda dirs: ([], [], {"attribution": "ok"}))
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
+    inv = worktree_inventory.build_inventory("", "D:/repo")
+    assert inv["data_plane"]["changes"]["status"] == "degraded:unresolved:openspec"
+    assert inv["data_plane"]["sessions"]["status"] == "ok"
+    assert inv["data_plane"]["attribution"]["status"] == "ok"
+    import data_plane
+    assert data_plane.allow(inv)[0] is False

@@ -97,7 +97,7 @@ def test_collect_non_feature_no_diff_is_undecidable(monkeypatch):
     monkeypatch.setattr(wbc, "branch_name", lambda d: "master")
     monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
     monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
-    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {})
+    monkeypatch.setattr(wbc, "change_statuses_with_source", lambda d, o="openspec": ({}, "cli"))
     r = wbc.collect("D:/wt", "master")
     assert r["changes"] == []
     assert r["verdict"] == "undecidable"
@@ -108,7 +108,7 @@ def test_collect_unknown_status_is_undecidable(monkeypatch):
     monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/z")
     monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
     monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
-    monkeypatch.setattr(wbc, "change_statuses", lambda d, o="openspec": {})
+    monkeypatch.setattr(wbc, "change_statuses_with_source", lambda d, o="openspec": ({}, "cli"))
     r = wbc.collect("D:/wt", "master")
     assert r["changes"] == [{
         "change": "z", "status": "unknown",
@@ -160,11 +160,11 @@ def test_collect_merges_sources(tmp_path, monkeypatch):
     _mk_change(tmp_path, "loose", tracked=False)      # 工作树来源（未跟踪）
 
     monkeypatch.setattr(
-        wbc, "change_statuses",
-        lambda d, b="openspec": {
+        wbc, "change_statuses_with_source",
+        lambda d, b="openspec": ({
             "named": {"status": "complete", "total": 2, "done": 2},
             "loose": {"status": "in-progress", "total": 4, "done": 1},
-        },
+        }, "cli"),
     )
     r = wbc.collect(str(tmp_path), base="HEAD")
     got = {c["change"]: c for c in r["changes"]}

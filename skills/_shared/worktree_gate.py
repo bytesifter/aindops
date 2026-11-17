@@ -37,6 +37,8 @@ import json
 import sys
 import time
 
+import data_plane
+
 
 def normalize(p: str) -> str:
     """路径归一化：统一为正斜杠（与 inventory 口径一致，防御不同来源路径）。"""
@@ -98,6 +100,14 @@ def apply_gate(inventory, session_id, extra_exclude_dirs, idle_days):
         allowed = False
         reason = "盘点 projectID 与当前应用不一致，拒绝治理"
 
+    # G4: 数据面门禁（change fix-governance-dataplane-failopen §D5）——
+    # changes 源不可信时 change 状态门控失效（in-progress 保护面为空），拒绝治理；
+    # 原因码与 classify 共用 `data_plane.changes_code`，避免两处措辞漂移。
+    changes_ok, _sessions_ok, _dp_reasons = data_plane.allow(inventory)
+    if allowed and not changes_ok:
+        allowed = False
+        reason = data_plane.changes_code(data_plane.statuses(inventory)["changes"]) + "；拒绝治理（数据面不可信）"
+
     # G3: 自保护 —— 执行入口目录 + 活跃会话目录 + in-progress change 关联分支/worktree
     exclude_dirs = {normalize(d) for d in (extra_exclude_dirs or [])}
     if session_dir:
@@ -134,6 +144,8 @@ def apply_gate(inventory, session_id, extra_exclude_dirs, idle_days):
             "master_dir": master_dir,
             "excluded_dirs": sorted(exclude_dirs),
             "excluded_branches": sorted(excluded_branches),
+            "data_plane": data_plane.statuses(inventory),
+            "undecidable": not changes_ok,
         },
     }
 

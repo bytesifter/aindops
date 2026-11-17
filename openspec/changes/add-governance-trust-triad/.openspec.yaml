@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-16
+goal: 迭代脚手架：为 2026.11.16-governance-trust 补齐 requirements / design /
+  test-plan 三件套（docs_triad 前置门禁），并把「三件套无作者」的缺口
+  以延伸想法记入，交 master 侧台账登记。
+skip_specs: true

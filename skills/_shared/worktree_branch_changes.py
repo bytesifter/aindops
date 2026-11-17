@@ -46,6 +46,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import data_plane
+
 
 CHANGES_REL = "openspec/changes"
 
@@ -322,7 +324,7 @@ def collect(dirpath, base="master", openspec_bin="openspec"):
         names.add(x)
         sources.setdefault(x, "worktree")
 
-    statuses = change_statuses(dirpath, openspec_bin)
+    statuses, status_source = change_statuses_with_source(dirpath, openspec_bin)
 
     changes = []
     for name in sorted(names):
@@ -341,7 +343,13 @@ def collect(dirpath, base="master", openspec_bin="openspec"):
                 "source": sources.get(name, ""),
             })
 
-    verdict, reason = verdict_of(changes)
+    # 数据面退化（change fix-governance-dataplane-failopen §D5）：change 状态源
+    # 不可信时三态一律 undecidable，原因码与 classify / gate 共用同一常量。
+    if status_source != "cli":
+        status = data_plane.source_status("changes", status_source)
+        verdict, reason = "undecidable", data_plane.changes_code(status)
+    else:
+        verdict, reason = verdict_of(changes)
     return {"verdict": verdict, "reason": reason, "changes": changes}
 
 

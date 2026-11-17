@@ -168,6 +168,33 @@ def resolve_project(master_dir, home=None):
     return hits[0][0], hits[0][1]
 
 
+def project_session_dirs(master_dir, home=None):
+    """本仓会话目录集：master 目录 ∪ 其 `.agents/worktrees/*` 的 mangled 目录。
+
+    返回 `({目录 Path: worktree 路径}, reason)`：
+      - reason ∈ `None`（命中）/ `no-session-root`（宿主无会话根）/ `not-found`（无匹配目录）；
+      - 目录映射由 `mangled_name` **正向计算**得出（不做反解、不做前缀猜测），
+        只收实际存在的目录；master 目录与其工作树目录同权（宿主为每个 cwd 各建一目录）。
+    """
+    root = dsh_home(home) / "sessions"
+    if not root.is_dir():
+        return {}, "no-session-root"
+    candidates = [normalize(master_dir)]
+    wt_root = Path(normalize(master_dir)) / ".agents" / "worktrees"
+    if wt_root.is_dir():
+        for wt in sorted(wt_root.iterdir()):
+            if wt.is_dir():
+                candidates.append(normalize(wt))
+    pairs = {}
+    for cwd in candidates:
+        d = root / mangled_name(cwd)
+        if d.is_dir():
+            pairs[d] = cwd
+    if not pairs:
+        return {}, "not-found"
+    return pairs, None
+
+
 def session_dirs(project_dir):
     """枚举项目会话目录：`session-<id>/` 与 subagent `<id>/` 双形态。
 

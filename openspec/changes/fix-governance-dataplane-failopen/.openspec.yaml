@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-16
+goal: 盘点数据面 fail-closed：修 F-69 / F-52 / F-28——变更源、会话归属、盘面源
+  三处在不可得或失真时 [必须] 拒判并记因，不再当空集放行（基线：本仓 openspec
+  不设 specs，收口门禁读 life-cycle 契约）。
+skip_specs: true

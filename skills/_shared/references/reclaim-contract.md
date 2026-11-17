@@ -16,7 +16,7 @@
 **授权三档**（形态不同，门槛不降）：
 
 - **甲**：未合并对象 → 逐对象授权 + 丢失清单（`./safety-redlines.md` §四）。
-- **乙**：已合并载体残留（无损）→ **批量清单 + 一次授权 + 全量尖端 SHA 落报告**；执行前逐条复验 `merge-base --is-ancestor`，漂移即摘出该条、不中止整批。
+- **乙**：已合并载体残留（**且判据① 全部满足**：逐件可还原，或命中「工具生成忽略物」例外并在报告逐目录列明）→ **批量清单 + 一次授权 + 全量尖端 SHA 落报告**；执行前逐条复验 `merge-base --is-ancestor`，漂移即摘出该条、不中止整批。**含不可还原内容者不适用本档**——降为**逐对象授权**（授权形态同甲档，执行走通道 3，`path=authorized`），丢失清单逐条入报告（判据变更 `close-target-worktree-reclaim`，对应 F-38）。
 - **丙**：已合并集群残留 → 经入口 `recycle --ns <ns> --branch <归属分支>` 显式指认，幂等重入。
 
 ## 二、可删性判据
@@ -71,7 +71,7 @@
         │ 否
 ② 已合并 master？ ── 否 ──> 有价值？ ── 无 ──> discard 甲档（逐对象授权）
         │ 是                              └ 有 ──> 保留
-③ 内容可由 git 还原？（三条） ── 否 ──> 保留 + 记原因（先还原，不开 force）
+③ 内容可由 git 还原？（三条） ── 否 ──> 有不可还原内容：保留 + 记原因（先还原，[禁止] force）；经**逐对象授权**后走通道 3（`path=authorized`）
         │ 是
 ④ 本轮生命终点产生？ ── 是 ──> admit 主回收
         │ 否
@@ -85,8 +85,9 @@
 - 2026-11-12：初版（`close-reclaim-chain` P1）——三档授权、六类对象矩阵、四态账、单一兜底出口与「本轮 / 存量」分界。
 - 2026-11-15：对象矩阵改为指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威）；会话 owner 改为 admit（handoff + archive-session），tidy 只审计；四态账标注为 reclaim 动作的状态投影，会话归档不走本表。
 - 2026-11-16：会话归档接入宿主工具通道（admit / tidy 直驱，缺失回退宿主 UI）；新增 discard 经授权的 `delete-session`（终态 `deleted`），删除仍不走四态账。
+- 2026-11-16：乙档加「可还原」前置（含不可还原件降逐对象授权、`path=authorized`）；判据树③ 补授权出口（change close-target-worktree-reclaim / F-38）。
 
 **相关文件**：`./norms/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
 
 **最后更新**：2026-11-16
-**版本**：0.1
+**版本**：0.2

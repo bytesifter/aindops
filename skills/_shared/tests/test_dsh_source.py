@@ -65,3 +65,34 @@ def test_resolve_project_ambiguous_and_not_found(tmp_path, monkeypatch):
     assert got is None and reason == "ambiguous"
     got, reason = dsh_source.resolve_project(r"D:\code\nope", home=home)
     assert got is None and reason == "not-found"
+
+def test_project_session_dirs_includes_master_and_worktrees(tmp_path):
+    """会话目录集 = master ∪ `.agents/worktrees/*`（正向 mangled 计算，只收存在目录）。"""
+    home = tmp_path / "dsh"
+    root = home / "sessions"
+    root.mkdir(parents=True)
+    master = tmp_path / "repo"
+    master.mkdir()
+    wt_a = master / ".agents" / "worktrees" / "wt-a"
+    wt_b = master / ".agents" / "worktrees" / "wt-b"
+    wt_a.mkdir(parents=True)
+    wt_b.mkdir(parents=True)
+    for cwd in (master, wt_a, wt_b):
+        (root / dsh_source.mangled_name(cwd)).mkdir()
+    # 无关 cwd 的目录不收录（不做前缀 / 模糊匹配）
+    (root / dsh_source.mangled_name(tmp_path / "other")).mkdir()
+    pairs, reason = dsh_source.project_session_dirs(master, home=home)
+    assert reason is None
+    assert set(pairs.values()) == {
+        dsh_source.normalize(master),
+        dsh_source.normalize(wt_a),
+        dsh_source.normalize(wt_b),
+    }
+
+
+def test_project_session_dirs_not_found(tmp_path):
+    """会话根存在但无匹配目录 -> not-found（[禁止] 当空集事实）。"""
+    home = tmp_path / "dsh"
+    (home / "sessions").mkdir(parents=True)
+    pairs, reason = dsh_source.project_session_dirs(tmp_path / "repo", home=home)
+    assert pairs == {} and reason == "not-found"

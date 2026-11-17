@@ -133,3 +133,45 @@ def test_archived_sessions_candidate_requires_existing_dir(tmp_path, monkeypatch
     assert isinstance(archived[0]["idle_days"], float)
     sessions, _ = dsh_sessions.build_sessions(proj, home=home)
     assert {row["id"] for row in archived} & {row["id"] for row in sessions} == set()
+
+def test_scan_attributes_by_owning_dir_not_startup_cwd(tmp_path, monkeypatch):
+    """归属以宿主会话目录为准：首帧 cwd=master 的工作树会话仍归工作树。"""
+    home = tmp_path / "dsh"
+    root = home / "sessions"
+    master_cwd = r"D:\code\andops"
+    wt_cwd = r"D:\code\andops\.agents\worktrees\wt-a"
+    master_dir = root / dsh_source.mangled_name(master_cwd)
+    wt_dir = root / dsh_source.mangled_name(wt_cwd)
+    master_dir.mkdir(parents=True)
+    wt_dir.mkdir(parents=True)
+    s_master = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    s_wt = "a0a96ec5-5f8f-4fc6-a8b5-cb315bd9106d"
+    d1, f1 = _add(master_dir, f"session-{s_master}")
+    d2, f2 = _add(wt_dir, f"session-{s_wt}")
+    frames = {
+        f1: {"cwd": master_cwd},
+        # 启动时 cwd 是 master（首帧不更新），但会话目录属于工作树 -> 以目录为准
+        f2: {"cwd": master_cwd},
+    }
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: frames.get(Path(p)))
+    sessions, reasons = dsh_sessions.build_sessions(
+        {master_dir: master_cwd, wt_dir: wt_cwd}, home=home
+    )
+    by = {s["id"]: s for s in sessions}
+    assert by[s_master]["directory"] == dsh_source.normalize(master_cwd)
+    assert by[s_wt]["directory"] == dsh_source.normalize(wt_cwd)
+    assert reasons["attribution"] == "ok"
+    assert reasons.get("cwd") == "mismatch"
+
+
+def test_scan_attribution_partial_and_single_dir(tmp_path, monkeypatch):
+    """归属三态：映射缺 worktree -> partial；单目录入参 -> degraded:single-dir。"""
+    home, proj, cache = _setup(tmp_path)
+    sid = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    _add(proj, f"session-{sid}")
+    frames = {proj / f"session-{sid}" / "session.v4.jsonl.zstd": {"cwd": r"D:\code\andops"}}
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: frames.get(Path(p)))
+    _s, reasons = dsh_sessions.build_sessions({proj: ""}, home=home)
+    assert reasons["attribution"] == "partial:1"
+    _s, reasons = dsh_sessions.build_sessions(proj, home=home)
+    assert reasons["attribution"] == "degraded:single-dir"

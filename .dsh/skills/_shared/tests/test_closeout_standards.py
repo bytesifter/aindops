@@ -90,3 +90,49 @@ def test_two_standards_pointers_reachable():
             assert _anchor_exists(target, anchor), f"{name}: {rel.name} 缺锚 §{anchor}"
             checked += 1
     assert checked >= 8, f"可达指针命中过少（{checked}），疑似指针写法漂移"
+
+SAFETY = ROOT / "skills/_shared/references/safety-redlines.md"
+RECLAIM = ROOT / "skills/_shared/references/reclaim-contract.md"
+DISCARD = ROOT / "skills/and-feature-discard/references/discard-standards.md"
+
+
+def test_safety_criterion_one_generator_exception():
+    """F-64：判据① 增工具生成忽略物例外（白名单 + 三条前提 + 反例不入）。"""
+    text = SAFETY.read_text(encoding="utf-8")
+    assert "判据① 例外" in text and "工具生成忽略物" in text
+    whitelist_line = next(ln for ln in text.splitlines() if "目录形态白名单" in ln)
+    allowed_part = whitelist_line.split("内的文件")[0]
+    for allowed in ("node_modules/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", ".mypy_cache/"):
+        assert allowed in allowed_part, allowed
+    for denied in ("temp/", "runs/", "build/", "dist/"):
+        assert denied not in allowed_part, denied
+    assert "git check-ignore" in text and "git ls-files" in text
+    assert "`git clean -x`" in text  # 旧禁令仍在（例外不放松清理手段）
+
+
+def test_reclaim_tier_requires_restorable_and_tree_exit():
+    """F-38：乙档定义加「可还原」前置；判据树③ 增逐对象授权出口。"""
+    text = RECLAIM.read_text(encoding="utf-8")
+    assert "已合并载体残留（**且判据① 全部满足**" in text
+    assert "含不可还原内容者不适用本档" in text and "path=authorized" in text
+    tree = text[text.index("## 五、判据树"):]
+    assert "逐对象授权" in tree and "通道 3" in tree
+    assert "保留 + 记原因（先还原，[禁止] force）" in tree
+    dtext = DISCARD.read_text(encoding="utf-8")
+    assert "乙档 = 已合并且内容可还原" in dtext
+    assert "含不可还原未跟踪 / 忽略件者不适用乙档" in dtext
+    assert "降为**逐对象授权**" in dtext
+
+
+def test_discard_drill_section_closed_sets():
+    """F-65 / 9.2：演练判据固定四态 + path / proof 闭集，且执行归准入后 discard。"""
+    dtext = DISCARD.read_text(encoding="utf-8")
+    assert "## 九、通道分流演练" in dtext
+    drill = dtext[dtext.index("## 九、通道分流演练"):]
+    for state in ("已回收", "已不存在", "不应删（附因）", "失败"):
+        assert state in drill, state
+    for value in ("clean", "whitelist", "authorized", "same-path-equal", "blob-reachable", "null"):
+        assert value in drill, value
+    assert "reclaim-contract.md` §三" in drill
+    assert "真实删除归准入后的本 skill" in drill
+    assert "各 ≥1" in drill

@@ -21,6 +21,8 @@
 1. **代码对象**（分支/worktree）由 **git 状态**驱动：分支已合并 master + 工作区干净 = 代码终端态，直接清理，[禁止] 因会话未闲置而推迟代码对象清理。
 2. **会话对象**由**会话闲置时间**驱动：会话闲置天数按**宿主源链**换算——opencode 取 `time_updated`，dsh 取会话文件 `session.v4.jsonl.zstd` 的 mtime（`idle_source=file-mtime`，[禁止] 用目录 mtime），距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号；两宿主口径同一天数轴，可比性由 `idle_source` 记因。
 
+[必须] **数据面三态先于处置**：盘点 `data_plane`（`changes` / `sessions` / `attribution`，三态 `ok` / `degraded:<reason>` / `unobserved:<reason>`；字段语义唯一权威 `../../_shared/references/inventory-contract.md`，依赖矩阵唯一权威 `../../_shared/references/classify-contract.md`「数据面三态与拒判」）任一非 `ok` 时，依赖该源的处置 [禁止] 出清理结论——引擎已降为 `keep` + `undecidable=true`；报告 [必须] 如实记「未可判 + 原因」，[禁止] 把退化读成「空集是事实」。
+
 ## 三、游离态固化（本 skill 拥有的固化）
 
 [必须] 对**其他会话 / 无会话的游离态**（`detached`，无 checkout 分支）有未提交工作或未入主干提交的对象执行固化链：提交未提交工作 → 落分支（`git -C <目录> switch -c feature/<候选名>`）→ 合并 master→feature 同步 → 推送远端。**当前会话所在的游离态不在此列**（归 `and-feature-qualify`，见本 §末段）。
@@ -108,6 +110,8 @@
 [必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告按**受众三面**落点（`norms/AGENTS-writing.md` §11.1）：**人读面**（要点 / 总览 / 残区 / 图例）可自由排布，**交接面**（契约小节 `## 候选对象（未合并）` / `## 派生残留（无主）` / `## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` / `## 已归档会话（可删候选）` / `## stash 残留`）稳定、[禁止] 改动；机器读面 = 无。
 
 [必须] **盘点取源记法 `inventory_source`**：报告头部「数据面」行 [必须] 记盘点取源——复用最近一份盘点报告 → `inventory_source=reuse:<报告路径>`；未命中而自跑引擎 → `inventory_source=self-run:<原因>`。取值口径见 §四 的审计义务与 `../SKILL.md` 的委托段，本文件不复述判定顺序。
+
+[必须] **数据面行引用三态**：同一「数据面」行 [必须] 原值引用盘点 `data_plane` 的三态（`changes=<三态> · sessions=<三态> · attribution=<三态>`，取值原值不翻译）；三态非全绿时报告 [禁止] 出现「可清理」结论，只在「要点·需要你处理」列未可判对象与原因（依赖矩阵见 §二 末段）。
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/AGENTS-docs.md` §1.8）。
 

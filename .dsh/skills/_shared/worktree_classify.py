@@ -44,6 +44,8 @@ import subprocess
 import sys
 import time
 
+import data_plane
+
 
 def normalize(p: str) -> str:
     """路径归一化：统一为正斜杠（与 inventory/gate 口径一致）。"""
@@ -123,6 +125,24 @@ def decide(inventory, idle_days):
     current_session_id = inventory.get("gate", {}).get("current_session", "")
     now_sec = int(time.time())
 
+    # 数据面三态（change fix-governance-dataplane-failopen §D4）：
+    # 结论依赖的源非 ok 时只可 solidify / keep，[禁止] cleanup / recycle。
+    changes_ok, sessions_ok, dp_reasons = data_plane.allow(inventory)
+    changes_reasons = [r for r in dp_reasons if r.startswith("changes=")]
+    session_reasons = [r for r in dp_reasons if not r.startswith("changes=")]
+
+    def _apply(obj, ok, reasons, planned, reason):
+        """落处置；源不可信时降为 keep + undecidable（保留原判供人复核）。"""
+        obj["disposal"] = planned
+        obj["reason"] = reason
+        if not ok:
+            obj["undecidable"] = True
+            obj["disposal"] = "keep"
+            obj["reason"] = (
+                "数据面退化（" + "；".join(reasons) + "）→ 未可判（原判 "
+                + planned + "：" + reason + "）"
+            )
+
     # master 工作区提交判定不再依赖 change 状态门控（in-progress 不阻断、无锚点要求）：
     # 工作区脏即收口提交（master 的未提交改动只来自 and-feature-admit 自身）。
     session_by_dir = {}
@@ -166,6 +186,7 @@ def decide(inventory, idle_days):
             "pending_merge": False,
             "reasons": [],
             "owner": None,
+            "undecidable": False,
         }
         return obj
 
@@ -214,8 +235,8 @@ def decide(inventory, idle_days):
             if active:
                 obj["reason"] = "游离态纯残留，会话活跃，保留沙箱"
             else:
-                obj["disposal"] = "cleanup"
-                obj["reason"] = "游离态纯残留（干净且无可保留提交）"
+                _apply(obj, sessions_ok, session_reasons, "cleanup",
+                       "游离态纯残留（干净且无可保留提交）")
             objects.append(obj)
             continue
         if branch:
@@ -224,8 +245,8 @@ def decide(inventory, idle_days):
             carried = change_by_branch.get(branch, [])
             incomplete = [n for n, s in carried if s == "in-progress"]
             if merged and not incomplete:
-                obj["disposal"] = "cleanup"
-                obj["reason"] = "代码终端态：已合并 master 且工作区干净"
+                _apply(obj, changes_ok, changes_reasons, "cleanup",
+                       "代码终端态：已合并 master 且工作区干净")
                 objects.append(obj)
                 continue
             # change in-progress：复合判定（并入会话信号）——
@@ -234,8 +255,8 @@ def decide(inventory, idle_days):
             if incomplete:
                 names = "、".join(incomplete)
                 if merged and not active:
-                    obj["disposal"] = "recycle"
-                    obj["reason"] = f"change {names} in-progress 但已合并 master 且会话闲置/无 → 回收沙箱+会话（保留分支）"
+                    _apply(obj, changes_ok and sessions_ok, dp_reasons, "recycle",
+                           f"change {names} in-progress 但已合并 master 且会话闲置/无 → 回收沙箱+会话（保留分支）")
                 else:
                     obj["reason"] = f"change {names} in-progress，迭代在飞，保留分支"
                 objects.append(obj)
@@ -250,8 +271,8 @@ def decide(inventory, idle_days):
                 obj["reason"] = "未合并 master，会话活跃，保留沙箱"
                 obj["pending_merge"] = True
             else:
-                obj["disposal"] = "recycle"
-                obj["reason"] = "未合并 master，会话过期/无会话，回收沙箱会话（保留分支待合并）"
+                _apply(obj, changes_ok and sessions_ok, dp_reasons, "recycle",
+                       "未合并 master，会话过期/无会话，回收沙箱会话（保留分支待合并）")
                 obj["pending_merge"] = True
             objects.append(obj)
             continue
@@ -292,6 +313,7 @@ def decide(inventory, idle_days):
             "pending_merge": False,
             "reasons": [],
             "owner": None,
+            "undecidable": False,
         }
         state = dir_state(d)
         if not d:
@@ -303,12 +325,13 @@ def decide(inventory, idle_days):
         elif state == "nonempty":
             obj["reason"] = "孤儿记录目录非空，保留（不臆断删除）"
         else:
-            obj["disposal"] = "purge"
-            obj["owner"] = "and-env-tidy"
-            obj["reason"] = (
+            reason = (
                 "OpenCode 记录在、git 无、目录空、非会话落点 → 可处置（删目录，记录由 OpenCode 回收）"
                 if state == "empty" else
                 "OpenCode 记录在、git 无、目录缺失、非会话落点 → 可处置（记录待 OpenCode 回收）")
+            _apply(obj, sessions_ok, session_reasons, "purge", reason)
+            if obj["disposal"] == "purge":
+                obj["owner"] = "and-env-tidy"
         objects.append(obj)
 
     # ---- 2) 无沙箱 feature 分支 ----
@@ -325,8 +348,8 @@ def decide(inventory, idle_days):
         merged = merged_into_master(b["name"], master_dir)
         obj["merged_to_master"] = merged
         if merged:
-            obj["disposal"] = "cleanup"
-            obj["reason"] = "代码终端态：已合并 master（无沙箱，仅删分支）"
+            _apply(obj, changes_ok, changes_reasons, "cleanup",
+                   "代码终端态：已合并 master（无沙箱，仅删分支）")
         else:
             obj["reason"] = "未合并 master，待合并门禁判定"
             obj["pending_merge"] = True
@@ -371,6 +394,7 @@ def decide(inventory, idle_days):
                 "reason": "执行入口会话，保留（会话 id 级保护）",
                 "pending_merge": False,
                 "reasons": [],
+                "undecidable": False,
             })
             continue
 
@@ -407,12 +431,13 @@ def decide(inventory, idle_days):
             "reason": "",
             "pending_merge": False,
             "reasons": [],
+            "undecidable": False,
         }
         if active:
             obj["reason"] = f"{label}，会话活跃，保留"
         else:
-            obj["disposal"] = "recycle"
-            obj["reason"] = f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）"
+            _apply(obj, sessions_ok, session_reasons, "recycle",
+                   f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）")
         objects.append(obj)
 
     # ---- 4) change 归档判定（archive_ready，供 and-feature-admit 归档执行）----
