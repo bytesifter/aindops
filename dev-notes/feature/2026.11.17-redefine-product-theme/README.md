@@ -10,7 +10,6 @@
 
 **批次**：2026.11.17
 **change 清单**：redefine-product-theme
-**内容面**：design
 **分支**：feature/redefine-product-theme
 
 **最后更新**：2026-11-17
