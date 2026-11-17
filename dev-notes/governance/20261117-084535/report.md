@@ -12,6 +12,7 @@
 - 本轮合并 1 个分支（`feature/governance-trust`），承载 3 个 change；未合并 0 个。
 - 归档 3 个 change；台账关闭 4（F-28 / F-52 / F-69 / F-64）、更新 3（F-38 / F-42 / F-65）、新增 3（F-78 / F-79 / F-80）；T1 结构 + 骨架已提交并推送，集成验证待 T2。
 - 需要你处理 / 异常：目标机与本机两条工作树已回收（判据① 生成物例外首次在真实载体上实跑）；无未收敛项；master 有 2 项既有未跟踪物（他轮废弃报告 + CLI 生成锁），按「非本次产物」保持未跟踪。
+- 集成验证（T2 追加）：三层全跑全 pass（unit 513 + cli 115/2 skip、systest 29、e2e 1 例含 entry-contract 全动词演练），指纹 `fc65f6f7` = `4b6c0fff` 树；无失败、无 `not_executed`；证据 18 文件回传入库；目标机 ns / Job / 隔离树 / 一次性域均已回收。
 
 ## 合并门禁与合并
 
@@ -66,23 +67,30 @@
 |------|----------------|------|------|
 | M | `integrate: governance-trust 收口（3 change 归档 + 台账关闭 4 / 新增 3）` | 成功 | T1 结构提交：合并 + 归档产物 + 迭代 C 表 + 台账随此提交入库 |
 | M | `docs(admit): 集成收口报告骨架 20261117-084535` | 成功 | T1 报告骨架提交：本报告 + design 面审计结论随此提交入库，T2 只填空 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261117-084535` | 成功 | T2 证据提交：`evidence/` 18 文件 + 报告填空（四行 + 追加段）+ C 表追加 7 行（21 → 28）随此提交入库并推送 |
 
 - 收口判定：提交范围 = 本次运行产物（合并 + 归档产物、迭代 `lifecycle.json`、台账变更、报告骨架）；`[禁止]` 裸 `git add -A`，逐路径 add。两项既有未跟踪物不属本次产物：`dev-notes/governance/20261116-214000/report.md`（他轮废弃报告，结果节未回写，F-74 在册）、`norms/business/.andops-norms.json`（`andops-cli` 生成锁，F-49 在册）——保持未跟踪，去向见「异常」。
 - 发布：收口前 master 已含 3 条本地提交（ahead 3），合并 + T1 两次提交后领先 origin/master → 已 `push origin master`（提交与发布解耦判定，`integration-standards.md` §七）。
-- 两段提交：T1（结构 + 骨架，本节两行）；T2（集成验证证据 + 报告填实 + C 表追加）待「master 集成验证结果」追加段。
+- 两段提交：T1（结构 + 骨架，本节前两行）；T2（集成验证证据 + 报告填实 + C 表追加，本节第三行）已提交并推送——T2 只填空与追加，未改写 T1 已记录的判定。
 - 发布能力：`and-version-release` 为占位未实现，且本仓无版本计划 → `release` 动作 `not_applicable`，不阻塞收口。
 
 ## master 集成验证结果
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | 隔离树 `master-t2-20261117-084535` @ `4b6c0fff`（origin/master，detached）→ `check --json` = `{"overall":"pass"}` → `build` 幂等成功（零工作负载零镜像产出）→ `up` 幂等建 ns `andops-master`；`warm` 钩子入口未暴露（`--help` 无该动词），记「不适用」 |
+| unit | 已执行 | andops 513/513 pass；cli 115 pass + 2 skip / 0 failed（skip 带真实理由）；载体 `shared-runner`；指纹 `fc65f6f7`；`evidence/unit/{andops,cli}/summary.json`（异步提交 → `wait --job` → `test --collect` 收证） |
+| integration（系统内） | 已执行 | systest andops 29/29 pass；载体 `shared-runner`；指纹 `fc65f6f7`；`evidence/systest/andops/summary.json` |
+| e2e | 已执行 | pass（套件级 1 例；演练步 build / up / check / smoke / recycle×2 / entry-contract 全过，rc=0；指纹 `fc65f6f7`）；`evidence/e2e/summary.json` |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行（镜像从推送的代码构建），按 `delivery` 档三层全跑（`integration-standards.md` §八）；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
 - 环境层适用性：`<声明面根>/andops.yaml` 的 `env: "auto"` → 按下文执行，无 `skip` 声明。
+- **T2 执行事实（追加）**：在**独立 detached 隔离树** `~/.andops/worktrees/andops/master-t2-20261117-084535` @ `4b6c0fff`（= 本轮已推送的 origin/master，非共享 master worktree）内执行；偏序 `check → unit → build → up → systest → e2e`（`unit` 先于构建，`verification-pipeline.md` §一）；一轮一个证据目录——全部入口调用（`test --async` / `wait --job` / `test --collect` / `build` / `up` / `e2e`）经同一显式 `EV_ROOT=/root/.andops/tmp/andops/admit-20261117-084535/evidence` + `EV_LATEST=.` 驱动，四份 `summary.json` 指纹同为 `fc65f6f7`（= `4b6c0fff` 树）。长动作全异步（`--async` 取句柄 → `wait --job` burst 轮询 → `test --collect` 收证），判定只读 `summary.json`，未以 `wait` 退出码作结论。
+- **过程偏差（追加，不改写 T1 判定）**：`wait` 首轮漏传 `--branch master`，入口按 detached HEAD 派生 ns `andops-detached-4b6c0fff` 并报「句柄不在预期 ns」；补 `--branch` 后复核 Job 确在 `andops-master`、`wait` 返回 `complete/rc=0`。该次未产生证据（未 `collect`），不影响本节四行结果。另 `wait` 不接受 `--env`（用法面只收 `--job` / `--branch` / `--max-wait` / `--timeout` / `--json`），按错误提示去掉。
+- **T2 证据回传（追加）**：目标机 `evidence/` 18 文件（`unit/{andops,cli}/{summary.json,report.md}`、`systest/andops/{summary.json,report.md}`、`e2e/{summary.json,report.md}` + `runs/` 4 批次原始件：unit×2 / systest / e2e）经 scp 回传入库至 `dev-notes/governance/20261117-084535/evidence/`；三项验收——① 文件名集合相等（18/18）、② 逐件 sha256 相等（18/18 全等，例 `unit/andops/summary.json` `afc83009…`、`e2e/summary.json` `fc2c5f08…`）、③ 目标机隔离树 `git status --porcelain -uall` = 0 行。目标机一次性域 `~/.andops/tmp/andops/admit-20261117-084535/` 用后即清（`TMP_GONE`）。
+- **T2 回收（追加）**：隔离树按 `safety-redlines.md` §三 处置——无未跟踪 / 无修改件，忽略件 8 目录 327 件（`cli/node_modules` 248 / `__pycache__` 7 目录 75 / `.pytest_cache` 4）全为工具生成、无人工改动，报告列明后 `git worktree remove` rc=0（无 `--force`），注册 0 + `DIR_GONE`；本分支 ns 经入口回收（`recycle --env test --branch feature/governance-trust --json`：已回收=1 / 已不存在=0 / 不应删=0 / 删除失败=0，复核消失）；`andops-master` ns 由 e2e 演练 recycle ×2 自闭环、T2 末复跑命中「已不存在」，`kubectl` 复核无 andops ns / Job / pod。
+- **T2 证据门禁复跑（追加，F-44）**：T2 证据提交**之前**在 master worktree 复跑 —— `check_issue_ledger.py` rc=0、`check_norms.py .` rc=0（errors=0 / warnings=0，按 F-63 的正确形态 `<仓库根>` 而非字面 `norms`）、`check_lifecycle_object_list.py` rc=0；时刻 2026-11-17 09:14:20。
+- **T2 豁免（追加）**：无跳层——按 `delivery` 档三层全跑（unit / systest / e2e），不继承 feature 计划对 systest / e2e 的 `not_needed`（`integration-standards.md` §3.1）；本节无「T2 豁免」行。
 
 ### T2 豁免（独立人工确认）
 
@@ -98,8 +106,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 | — |
-| `check_norms.py` | 待 T2 | — |
+| `check_issue_ledger.py` | rc=0 | 2026-11-17 09:14:20，`[issue-ledger] OK` |
+| `check_norms.py` | rc=0 | 2026-11-17 09:14:20，`check_norms.py <仓库根>`：errors=0 / warnings=0（按 F-63 正确形态） |
+| `check_lifecycle_object_list.py` | rc=0 | 2026-11-17 09:14:20，A=26 / B=24 / 28 实例对象 |
 
 ## 生命周期对象清单
 
@@ -128,8 +137,16 @@
 | archived-change-2 | archived-change | 2026-11-17-close-target-worktree-reclaim | durable | repo | admit | created | archive | null | 随 T1 结构提交入库 | null | null | null |
 | archived-change-3 | archived-change | 2026-11-17-fix-governance-dataplane-failopen | durable | repo | admit | created | archive | null | 随 T1 结构提交入库 | null | null | null |
 | report-admit | report | dev-notes/governance/20261117-084535/report.md | durable | repo | admit | created | report | null | T1 骨架提交；T2 只填空与追加 | null | null | null |
+| t2-worktree | target-worktree | /root/.andops/worktrees/andops/master-t2-20261117-084535 | ephemeral | machine | admit | reclaimed | reclaim | null | `git worktree add --detach` @ 4b6c0fff；T2 后 `git worktree remove` rc=0（无 `--force`）；注册 0 + DIR_GONE；忽略件 8 目录 327 件工具生成（判据① 例外） | null | null | null |
+| job-t2-unit-andops | job | andops-unit-andops-fc65f6f7 | ephemeral | machine | admit | reclaimed | collect | null | `--async` → `wait --job` → `test --collect`：status=pass（513/513）；收证即清 | null | null | null |
+| job-t2-unit-cli | job | andops-unit-cli-fc65f6f7 | ephemeral | machine | admit | reclaimed | collect | null | status=pass（117 例 / 115 passed / 2 skip 带真实理由）；收证即清 | null | null | null |
+| job-t2-systest | job | andops-systest-andops-fc65f6f7 | ephemeral | machine | admit | reclaimed | collect | null | status=pass（29/29，1 worker）；收证即清 | null | null | null |
+| k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | null | `up` 幂等建 ns → e2e 演练 recycle ×2 自闭环；T2 末复跑 recycle 命中「已不存在」；`kubectl` 无该 ns | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261117-084535/evidence/ | durable | repo | admit | promoted | promote | null | scp 回传 18 文件；文件名集合相等 + 逐件 sha256 相等（18/18）；T2 证据提交入库 | null | null | null |
+| image-tag | image-tag | 192.168.56.101:5000/andops（应用镜像） | ephemeral | machine | admit | not_applicable | reclaim | null | 零工作负载项目：build 零镜像产出，镜像判据候选空集（免采快照） | null | 候选空集（零工作负载） | policy |
 
 - 回收分档（`reclaim-contract.md` §一 三档授权）：本轮两条工作树（目标机 / 本机）均为**生命终点主回收**，经通道 1（内容可由 git 还原）+ 判据① 生成物例外（工具生成忽略件 327 / 76 件）到达终态；远端分支与本地分支同为主回收。无对象进入 `discard` 候选面，无未收敛项。
+- **T2 追加（7 行，21 → 28）**：`k8s-ns-1` 推进为 `reclaimed`（入口 recycle 四态 1/0/0/0）；新增 T2 隔离树、3 个测试 Job、`andops-master` ns、回传证据、镜像 tag（`not_applicable`）各行；全部由同一 `lifecycle.json` 同步维护，`check_lifecycle_object_list.py` rc=0。
 - 会话（`host` 对象）：本轮无归属会话——准入时刻盘点 `correlations.worktree_to_session` 只映射 master 目录，`feature/governance-trust` 工作树无会话记录 → `handoff` / `archive-session` 记「无会话（not_applicable）」；本地工作树删除前置「会话已归档或不存在」因此满足。
 - 判据① 例外取证（逐目录列明）：目标机 `cli/node_modules` 248 件、`__pycache__` 7 目录 75 件、`.pytest_cache` 4 件；本机 `.pytest_cache` 5 件、`__pycache__` 4 目录 69 件（`.pytest_cache` 的忽略由 pytest 自写嵌套 `.gitignore` 覆盖，口径新缺口见 F-80）。全部目录内 `git ls-files` = 0（无受跟踪文件）。
 - ns + 镜像 tag 回收归**标准入口**（幂等、可重入），在 T2 阶段推送后以新入口执行（`recycle --env test --branch feature/governance-trust`），结果记「master 集成验证结果」追加段；本轮 `kubectl get jobs -A` 无 andops Job 残留。
