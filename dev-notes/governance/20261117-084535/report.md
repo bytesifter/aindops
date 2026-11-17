@@ -178,6 +178,7 @@
 | （记账，非停止）目标机历史残留（存量） | 目标机 `git worktree list` 仍有 23 条历史条目（`feature/*` 与 `master-t2-*` 游离树）与 `~/.andops/tmp/andops/` 历史作业域。属**存量载体残留**，归 `and-env-tidy` 只读出清单 → `and-feature-discard` 乙档 / 通道 3；本轮只处理本分支对象（`reclaim-contract.md` §四.4「本轮 / 存量」分界）。 |
 | （记账，非停止）design 面存量不合规 | 3 条落点 / 类型归属问题（F-41）不在本轮 change 范围，未修；本轮仅保证新增内容合规并留痕。 |
 | （记账，非停止）`governance.md` 指针路径与 `shared-engine.md` 页脚日期 | 非 norms 条款（项目文档纪律 `docs/README.md` §5）；本轮不改收口范围外文档，记观察并交文档体系轮次。 |
+| （T2 追加·更正）目标机存量工作树计数 | T1 行写「23 条历史条目」；T2 末实测 = 22 棵非 master 历史工作树（另含共享 `master` 树 1 条与 bare 主仓 1 条，`git worktree list` 共 24 行）。差值来自本轮生命终点回收的两棵树（本分支树 + T2 隔离树）已不在其列——属计数口径更正，**不改存量结论**（存量仍归 `and-env-tidy` 只读出清单 → `and-feature-discard`）。 |
 
 ## 图例
 
