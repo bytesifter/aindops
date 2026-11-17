@@ -119,7 +119,7 @@
 | remote-ref-1 | remote-ref | origin/feature/redefine-product-theme | ephemeral | repo | admit | reclaimed | reclaim | null | `push origin --delete` → [deleted]；`ls-remote` 空；尖端 SHA b602c516… | null | null | null |
 | target-worktree-1 | target-worktree | /root/.andops/worktrees/andops/feature/redefine-product-theme | ephemeral | machine | admit | reclaimed | reclaim | null | ssh 直驱 `git worktree remove` rc=0（无 `--force`）；注册 0 + DIR_GONE；通道 1（普通 0 / 忽略 0） | null | null | null |
 | local-worktree-1 | local-worktree | D:/code/andops/.agents/worktrees/redefine-product-theme | ephemeral | repo | admit | blocked | reclaim | reclaim | 注册与内容已移除；目录空壳删除被占用（Permission denied）→ 交 discard；忽略件 `__pycache__` 5 件（判据① 例外）；所属会话不存在 | blocked-human | null | null |
-| k8s-ns-1 | k8s-ns | andops-feature-redefine-product-theme | ephemeral | machine | admit | not_applicable | reclaim | null | 入口 `recycle --env test --branch feature/redefine-product-theme --json`：absent=1（幂等重入「已不存在」）/ 其余 0 | null | null | null |
+| k8s-ns-1 | k8s-ns | andops-feature-redefine-product-theme | ephemeral | machine | admit | reclaimed | reclaim | null | 目标机入口 `recycle --env test --branch feature/redefine-product-theme --json`：reclaimed=1（删除并复核消失）；本机同命令曾误判 absent（F-82 在册），已在目标机复跑纠正 | null | null | null |
 | active-change-1 | active-change | redefine-product-theme | ephemeral | repo | admit | archived | archive | null | `openspec/changes/archive/2026-11-17-redefine-product-theme/` | null | null | null |
 | archived-change-1 | archived-change | 2026-11-17-redefine-product-theme | durable | repo | admit | created | archive | null | 随 T1 结构提交入库 | null | null | null |
 | iteration-docs-1 | iteration-docs | dev-notes/feature/2026.11.17-redefine-product-theme/ | durable | repo | admit | promoted | promote | null | 三件套 + lifecycle.json + 证据面随 merge 入 master | null | null | null |
@@ -140,6 +140,7 @@
 - 会话（`host` 对象）：本轮无归属会话——盘点 `correlations.worktree_to_session` 只映射 master 目录，`feature/redefine-product-theme` 工作树在 DSH 会话目录中无记录（`~/.dsh/sessions` 无该路径）→ `handoff` / `archive-session` 记「无会话（not_applicable）」；本地工作树删除前置「会话已归档或不存在」因此满足。
 - 判据① 例外取证（逐目录列明）：本机 `skills/_shared/__pycache__/` 5 件（`git check-ignore` 覆盖、`git ls-files` = 0、工具生成缓存）；目标机隔离树普通 0 行 / 忽略 11 条目 327 件（`cli/node_modules` 248 / 7 个 `__pycache__` 共 75 / `.pytest_cache` 4，`git ls-files` 均为 0；`.pytest_cache` 的覆盖由 pytest 自写嵌套 `.gitignore` 满足，口径见 F-80）。
 - **T2 追加（9 行，13 → 22）**：`k8s-ns-1` 由本机假 absent 纠正为 `reclaimed`（目标机入口复跑）；新增 T2 隔离树、三个测试 Job、static Job、`andops-master` ns、临时回收树、回传证据、镜像 tag（`not_applicable`）各行；全部由同一 `lifecycle.json` 同步维护，`check_lifecycle_object_list.py` rc=0。
+- **更正（T2 追加）**：C 表 `k8s-ns-1` 的 `state` 由 T1 记录的 `not_applicable` 更正为 `reclaimed`——T1 依据是本机入口 `absent` 输出，而目标机实测 ns 存活 48m 且经同一入口回收（`reclaimed=1`）；本机输出属「判据不可得」被误记为 `absent`（F-82 在册）。T1 的四行判定、门禁结论与归档结论均未改写。
 
 ## 未合并（原因）
 
