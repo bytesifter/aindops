@@ -9,11 +9,9 @@
 
 ## 要点（先看这里）
 
-- 本轮合并 2 个分支（`feature/recycle-chain-convergence` 承载 2 change、`feature/retire-skill-type-doctrine` 承载 1 change），未合并 0 个；两对象门禁机械面 `allowed=true`、语义面 `recommended_disposition=allow`。
-- 归档 3 个 change（`fail-closed-recycle-execution-side` 6/6、`cleanup-static-job` 5/5、`retire-skill-type-doctrine` 14/14）；T1 结构提交 + 台账提交 + 报告骨架提交已推送。
-- 台账：关闭 F-82 / F-83（本轮两 change 的派发项），新增 F-91（`check --json` 参数位序）/ F-92（副本同步在 git 侧不可见）；D-06 拒绝理由改记成本侧。
-- 回收：两分支远端 / 本地分支、目标机工作树、feature ns、本地工作树全部到终态；会话无归属（`not_applicable`）；`andops` ns / Job 复核清零。
-- 集成验证（T2 追加）：三层全跑全 pass（unit 513/513 + cli 115/2 skip、systest 29/29、e2e 1 例含全动词演练 + entry-contract），static rc=0；指纹 `619d1139` = 已推送 `6a6051a2` 树；证据 21 文件回传入库（文件名集合 + 逐件 sha256 双 21/21）；T2 隔离树 / 一次性域 / `andops-master` ns 均已回收，无异常。
+- 本轮合并 2 个分支（`feature/recycle-chain-convergence` 承载 2 change、`feature/retire-skill-type-doctrine` 承载 1 change），未合并 0 个；两对象门禁机械面 `allowed=true`、语义面 `recommended_disposition=allow`；归档 3 个 change（6/6、5/5、14/14），T1 结构 / 台账 / 骨架提交与 T2 证据提交均已推送。
+- 台账：关闭 F-82 / F-83（本轮两 change 的派发项），新增 F-91（`check --json` 参数位序）与 F-92（副本同步在 git 侧不可见）；D-06 拒绝理由改记成本侧。
+- 回收与验证：两分支远端 / 本地分支、目标机工作树、feature ns、本地工作树全到终态，会话无归属（`not_applicable`）；T2 三层全跑全 pass（unit 513/513 + cli 115/2 skip、systest 29/29、e2e 1 例含全动词演练），static rc=0，指纹 `619d1139` = `6a6051a2` 树，证据 21 文件回传（集合 + sha256 双 21/21）、隔离树与 ns 已回收；无停止异常（3 条记账见「异常」）。
 
 ## 合并门禁与合并
 
