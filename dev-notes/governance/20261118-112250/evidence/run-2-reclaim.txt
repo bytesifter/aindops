@@ -1,0 +1,28 @@
+# 第二次执行（MASTER 改指目标机 bare 可得且包含全部尖端的最新 ref origin/master = f54fd7c9）；19 棵工作树逐条复验后回收
+RESULT|_root_.andops_worktrees_andops_feature_add_capability_unit_selection|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_add_concept_docs_norm|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_add_g3_reverify_guidance|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_add_prose_style_norm|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_add_runner_go_image|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_audit_qualify_admit_materials|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_define_andops_2x|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_define_audience_faces_converge_templates|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_enforce_branch_change_binding|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_fix_ev_root_clobber_in_verb_test|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_fix_integration_evidence_integrity|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_fix_residue_and_merge_form|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_fix_test_contract_audit_findings|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_issue_ledger_redesign|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_machine_pinning_guard|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_rebind_andops_machine_101_temp|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_restore_executor_quota_and_dash_idle_semantics|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_feature_retire_fallback_evidence_face|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+RESULT|_root_.andops_worktrees_andops_issue_ledger_redesign|reclaimed|path=whitelist|clean_rc=0|rm_rc=0|reg=0|dir=gone
+BR|feature/closeout-chain-hardening|reclaimed|rc=0|sha=cf3b077390f70640d5f12171d4d6f334a90193f9
+BR|feature/governance-trust|reclaimed|rc=0|sha=3c2ba40f93371a35aa0938d715ae8ffb6c7659e8
+BR|feature/redefine-product-theme|reclaimed|rc=0|sha=6b537f3609549e9ce343817adeadfe8d3e0405f0
+# 两条未合并分支：首轮已回收，本轮复验为 absent（未重复动作）
+BR|feature/add-host-liveness-probe|failed|rc=1|error: branch 'feature/add-host-liveness-probe' not found
+BR|feature/align-machine-dashboard-catalog|failed|rc=1|error: branch 'feature/align-machine-dashboard-catalog' not found
+REMAIN_BRANCHES=20
+WORKTREES=5

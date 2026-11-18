@@ -1,0 +1,23 @@
+# 追加授权：删除 19 条已合并分支 ref（工作树回收后新增的无承载分支）
+# 授权：用户 2026-11-18 12:0x 追加确认（理由是「一并删除」；原授权理由「无」）
+# 前置：MASTER=目标机 bare origin/master=f54fd7c963bd6831bc09951cd33e41ad30bdab0d；逐条 merge-base --is-ancestor 通过后 update-ref -d
+refs/heads/feature/add-capability-unit-selection              5259e655e4de9afbd26fc140467b1b6027eee864
+refs/heads/feature/add-concept-docs-norm                      983bad991bf5ddcb528db712cf3ec1b9981d05f4
+refs/heads/feature/add-g3-reverify-guidance                   2702ed0f7d8d688b086aad4782c8d7efc170c85e
+refs/heads/feature/add-prose-style-norm                       1998bd02c721fa1758ef22fe64e8c6e0f16b0d89
+refs/heads/feature/add-runner-go-image                        9fcff4817c699d8c381ff456e8b8fa0aa680ad70
+refs/heads/feature/audit-qualify-admit-materials              0e9ccffd05fb95e4268c07124ff5914743563ada
+refs/heads/feature/define-andops-2x                           8c90e024138fafb99ba425cb5a65d0d9835187a5
+refs/heads/feature/define-audience-faces-converge-templates   a07af17a3e7dae366de741ffb1ea02da1d981978
+refs/heads/feature/enforce-branch-change-binding              279b7cf2083dbc5aa7ee2b798f9c403ecfb4d419
+refs/heads/feature/fix-ev-root-clobber-in-verb-test           6965ddae7c467a66747861fbb6c285147fef42d9
+refs/heads/feature/fix-integration-evidence-integrity         b510faf8f013ef054925350110128ff87d83f81f
+refs/heads/feature/fix-residue-and-merge-form                 ab3b79e45fc4659e39125b096f34e7927d2452d2
+refs/heads/feature/fix-test-contract-audit-findings           dc254a9bb3fbae10fd864806890665c52cb3e655
+refs/heads/feature/issue-ledger-redesign                      97e6f5921bae9bd643e61acb2ef929370bf7127e
+refs/heads/feature/machine-pinning-guard                      44918771e526e921cda07ef30cfd7b433bf19698
+refs/heads/feature/rebind-andops-machine-101-temp             d51a36cf741fbcaf1fdb673af4480983e6a99a04
+refs/heads/feature/restore-executor-quota-and-dash-idle-semantics 9d5b60729d201bf3894bb5c268dfb1e075974f41
+refs/heads/feature/retire-fallback-evidence-face              6e8043c6db1dc177c05b7ff925b336f91b9c925b
+refs/heads/issue-ledger-redesign                              2cea432577da4af3c8a17262ae477b1116b600a5
+# 复核：git -C ~/.andops/repos/andops.git branch --list → 仅 master（REMAIN=1）
