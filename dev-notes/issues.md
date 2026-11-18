@@ -63,6 +63,10 @@
 | F-83 | 入口 | 同步 `test --layer static` 收证后只删一次性域、不删 Job / pod，Complete Job 常驻 ns 至 ns 回收 | 本轮实测：`test --layer static`（rc=0）后 ns `andops-master` 残留 `andops-static-shell-syntax-1794905247`（Complete 1/1）；`deploy/deploy.sh:1379-1384`（`rm -rf "${JOB_OUT}"` 只清域，无 Job 删除；异步路径由 `test --collect` 删） | 每轮 T2 多一个常驻对象，仅 TTL 7200s 兜底；零工作负载项目易被误判「已收敛」 | 66 [3,5,1,3,5] | P1 | 待修 | `cleanup-static-job`（拟立；同步 static 收证后同异步路径删 Job） |
 | F-84 | 回收 | Windows 下 `git worktree remove` 已移除注册与内容后，空目录被其他进程占用无法删除（`Permission denied`），删除终态无法达成且 [禁止] `--force` 无兜底 | 本轮实测：本机 `.agents/worktrees/redefine-product-theme` 注册 0、内容 0，`Remove-Item` / `rmdir` / `Directory::Delete` 均报「being used by another process」，无进程 CommandLine 命中 | 命中即留空壳，删除终态三项无法达成，只能交 discard；锁来源不可定位 | 31 [3,1,0,2,1] | P2 | 待修 | `retry-empty-worktree-dir`（拟立；空壳目录删除加退避重试或记宿主锁诊断） |
 
+| F-85 | 环境 | 目标机盘点不覆盖 detached 工作树：`target_branches` 只按分支投影，实测漏 3 棵 detached 树（`converge-dev-notes-strata`、`master-t2-20261115-001218`、`master-t2-20261115-103758`，dirty 22–31 件）与 2 个非工作树目录（`worktrees/andops/dev-notes`、`feature`） | `skills/_shared/worktree_inventory.py` 的 `target_branches`（仅 `refs/heads` → worktree_attached 投影）；本轮 discard 实测 `git worktree list` 多出 3 棵 detached 树；治理报告 20261118-093255「已合并载体残留」只列 20 棵分支承载树 | 历史 T2 隔离树与游离树长期不被盘点，回收候选面失真；未枚举对象无法进入 discard 授权 | 61 [3,4,1,3,5] | P1 | 待修 | `enumerate-target-detached-worktrees`（拟立；盘点补 detached 投影 + 非工作树目录） |
+| F-86 | 规范 | 治理报告把部署基准 `master` 工作树列入「已合并载体残留」，与 discard 红线（[禁止] 触碰部署基准 master）冲突 | 治理报告 20261118-093255「已合并载体残留」含 `/root/.andops/worktrees/andops/master`；`skills/and-feature-discard/references/discard-standards.md` §五 明确禁碰 | 候选清单含不可删对象，人与 skill 需二次纠正；误删即破坏部署基准 | 46 [2,4,0,2,4] | P2 | 待修 | `exclude-deploy-baseline-from-residue`（拟立；tidy 归类时剔除 `master` 工作树） |
+| F-87 | 回收 | 已合并目标机工作树回收后其分支 ref 变为无承载孤儿（治理报告候选未列，需追加授权）；且目标机 bare `master` 停在旧提交、被基准工作树 checkout 无法快进，`branch -d` 合并检查假拒 | 本轮实测：19 棵树删除后 bare 仍有 20 条分支（追加授权后删至 1）；`git -C bare rev-parse master`=c92f5453，`fetch origin master:master` 被拒（checked out at master 工作树）；已合并孤儿只能 `update-ref -d`（前置 `origin/master` f54fd7c9 复核） | 每轮回收后残留一批 ref，需二次授权；`-d` 通道对已合并孤儿不可用，回收依赖旁路动作 | 64 [3,4,3,2,4] | P1 | 待修 | `close-residue-ref-loop`（拟立；回收工作树时同批授权其 ref，或 bare master 独立驱动 ref 更新） |
+
 ## 已关闭（索引）
 
 | 编号 | 一句话 | 关闭依据（change / commit） | 关闭日 |
@@ -103,4 +107,4 @@
 | F-64 | 安全地板 §三 判据① 无「工具生成忽略物」例外，目标机工作树缓存件永不满足可删条件 | close-target-worktree-reclaim（归档 2026-11-17，merge ec036190；`safety-redlines.md` §三 判据① 例外 + 三前提 + 白名单；本轮实测目标机 327 件 / 本机 76 件缓存按例外回收成功） | 2026-11-17 |
 
 **最后更新**：2026-11-17
-**版本**：2.14
+**版本**：2.15
