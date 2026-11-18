@@ -30,6 +30,7 @@
 | and-upstream-audit | audit | 能力 | 全环 | 知识 | — |
 | and-article-validate | validate | 能力 | 全环 | 知识 | — |
 | and-workitem-ledger | register / grade / close | 能力 | 全环 | 治理 | — |
+| and-workitem-ledger | dispatch | 流程 | 全环 | 治理 | 已派发并承接就绪 / 人工确认 |
 | and-requirement-harvest | harvest | 能力 | 定义 | 知识 | — |
 
 ## 3. 读法

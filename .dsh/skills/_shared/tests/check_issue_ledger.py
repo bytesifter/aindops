@@ -1,9 +1,10 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """check_issue_ledger —— 问题台账结构校验（`dev-notes/issues.md`，纯标准库）
 
 判据（schema / 状态闭集 / 领域与优先级闭集来自台账文件头，单一权威）：
   - 编号 `F-<n>` 唯一（跨开放表与已关闭索引）；
   - 开放表状态 ∈ {待修, 已派发(<change>), 暂缓}；`暂缓` 的去向 [必须] 含「复议触发点」；
+  - `已派发` 行去向 [必须] 含 `承接:`（派发承接记录，判据 ledger-standards §八）
   - 开放表领域 ∈ {入口, skill, 规范, 环境, 回收}；优先级 ∈ {P0, P1, P2}；
   - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`；P0 行状态 ∈ {待修, 已派发(<change>)}，`P0 + 暂缓` 非法（判据 §六 F-34 裁决）；
   - 已关闭项不得出现在开放表；已关闭索引 [必须] 有非空关闭依据与 `YYYY-MM-DD` 关闭日；
@@ -77,8 +78,11 @@ def check(path: Path):
             findings.append(f"{iid} P0 与暂缓互斥")
         if not OPEN_STATUS.match(status):
             findings.append(f"{iid} 状态非法：{status}")
-        if status.startswith("已派发") and not disposition:
-            findings.append(f"{iid} 已派发但去向为空")
+        if status.startswith("已派发"):
+            if not disposition:
+                findings.append(f"{iid} 已派发但去向为空")
+            elif "承接:" not in disposition:
+                findings.append(f"{iid} 已派发但去向缺承接记录（格式：承接: <迭代>/<worktree>/<branch>）")
         if status == "暂缓" and "复议触发点" not in disposition:
             findings.append(f"{iid} 暂缓但去向缺复议触发点")
         if not problem or not evidence or not impact:

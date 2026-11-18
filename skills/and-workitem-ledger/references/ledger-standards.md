@@ -43,7 +43,7 @@
 ## 六、校验
 
 - `check_issue_ledger.py` / `check_demand_backlog.py` 必须 rc=0。
-- 评分列原子记法、P0 状态、暂缓复议点由 checker 断言。
+- 评分列原子记法、P0 状态、暂缓复议点由 checker 断言；`已派发` / `已立项` 行「去向」须含 `承接:`（同 checker 断言）。
 - 台账不参与准出 / 准入门禁；分数只用于排序与取数。
 
 ## 七、边界
@@ -52,6 +52,27 @@
 - 不替代收口 / 治理主流程；由调用方触发。
 - 跨台账分数不可比；只在同一台账 / 同一迭代内排序。
 
-**最后更新**：2026-11-13
-**版本**：0.1.0
+## 八、派发（dispatch，流程）
+
+全程在 **master worktree / master 分支**执行。取数判据消费 `norms/AGENTS-priority.md` §五-§六（排序 / `priority.pick_n` / `bands.p0_min` / 保底），数值取 `agents-defaults.yaml` `priority` 段，脚本内置兜底同值。
+
+### 8.1 六步序列
+
+1. **取数（机械）**：`scripts/ledger.py dispatch-plan <台账>`——开放集按总分降序取前 `pick_n`；在途集（宿主盘点 `worktree_inventory` / `dsh_sessions`，缺数据按 `unobserved:<原因>` 降级标注，[禁止] 读成「无在途」）；逐条弃选理由（超出上限 / 暂缓未触发复议 / 在途）。`已派发` / `已立项` 行直接不在候选内。
+2. **候选呈现 → 人确认**（门）：呈现候选 + 理由；人可选任意候选或全拒。全拒 = 结束，无台账写入。
+3. **写台账（锁定）**：状态置 `已派发(<change>)`（需求侧 `已立项(<change>)`），「去向」列记 `承接: <迭代>/<worktree>/<branch>`；三名按幂等键从 change 名派生（worktree = `.agents/worktrees/<change>`，分支 = `feature/<change>`，判据 `AGENTS-openspec.md` §六）。
+4. **落库（锁定成功判据）**：checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 独立提交 `docs(ledger): dispatch <编号> → <change>` → 领先 `origin/master` 即 push。失败即停并回退本次改动。
+5. **建树**：`git worktree add .agents/worktrees/<change> -b feature/<change>`；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
+6. **迁入**：会话工作目录切至新树；终态复核 `dispatch-verify --require-worktree`；交回 `/openspec-propose` 立 change（change 工件的生成归 propose，dispatch 不代劳）。
+
+### 8.2 顺序不变量
+
+**锁定先于建树**：台账提交已推送 = 锁定成功；建树失败不算锁定失败（异常记账）。[禁止] 在第 4 步完成前建树——杜绝「台账说已派发、树不存在」的假状态。
+
+### 8.3 终态
+
+**已派发并承接就绪** = 锁定提交已推送 + worktree 已建且注册 + 会话已迁入。三件任一不满足即未达终态，按失败矩阵处置。
+
+**最后更新**：2026-11-18
+**版本**：0.2.0
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md`、`scripts/ledger.py`

@@ -1,4 +1,4 @@
-# 问题台账
+﻿# 问题台账
 
 - 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/charter.md` 只留立项定位与指针。
 - **单写者**：feature 侧（`and-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）统一登记、派发、关闭。
@@ -17,8 +17,8 @@
 | F-26 | 环境 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | 61 [3,4,1,3,5] | P1 | 待修 | `add-eol-policy`（拟立） |
 | F-33 | 入口 | 契约测试 ns 泄漏：`andops-contract-*` 系列测试轮结束不回收（cleanup 只回收本轮 `BRANCH` / `ITER_BRANCH` 派生 ns），历史累积 30 个、最老 3 天 | `dev-notes/feature/2026.11.12-fix-recycle-snapshot/test-reports/qualify-report.md:53`；入口清理段只覆盖本轮分支派生 ns | 契约 ns 在目标机持续累积、etcd 对象无上限增长；每轮需人工一次性清（本轮已清零一次） | 56 [3,5,1,1,3] | P1 | 待修 | `prune-contract-ns`（拟立） |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 待修 | `conform-qualify-report`（拟立；余项 = 报告体例校验器或明确的冻结豁免口径） |
-| F-08 | skill | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 30 [2,1,0,1,5] | P2 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps` 补 5.2 |
-| F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 27 [2,1,0,0,5] | P2 | 已派发(closeout-chain-gaps) | `closeout-chain-gaps`（记录修） |
+| F-08 | skill | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 30 [2,1,0,1,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 补 5.2；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
+| F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 27 [2,1,0,0,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
 | F-10 | 规范 | `dev-notes/README.md` 总账过期：仍教「页脚 `**分支**` 是迭代身份的唯一权威」，而规范已落声明制（页脚 = `**批次**` + `**change 清单**`，`**分支**` 行已删除）——两处差一代口径，每个新迭代按 README 建页脚即写出规范外字段 | `dev-notes/README.md:29`（「身份与形态权威是页脚」）、`:34`、`:39`（唯一权威表述）；`norms/AGENTS-docs.md:141`（声明制：「`**分支**` 行已删除，不再作为身份锚」）；**复核（2026-11-18）**：3.x 改版（redefine-product-theme）未触及本页，冲突仍在且加重（与 F-02 入口迭代解析联动） | 总账教的身份口径与规范声明制相反；新迭代页脚两套写法并存，声明制落地被 README 拖住 | 50 [2,4,1,2,4] | P1 | 待修 | `refresh-dev-notes-ledger`（拟立；README §二改写为声明制口径，与 F-02 入口迭代入参同步裁决） |
 | F-12 | 环境 | 跨缝执行手拼 `ssh` 引号脆弱（`find`/`for` 被上层 shell 先解析） | 上一轮会话 23:19 实测 `syntax error near unexpected token` | 长链执行反复返工 | 19 [1,1,0,0,4] | P2 | 暂缓 | 复议触发点：跨缝执行通道技术方案立项时 |
 | F-13 | 环境 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 26 [2,1,0,1,3] | P2 | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
