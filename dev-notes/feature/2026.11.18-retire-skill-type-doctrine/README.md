@@ -16,6 +16,7 @@
 
 **批次**：2026.11.18
 **change 清单**：retire-skill-type-doctrine
+**分支**：feature/retire-skill-type-doctrine
 **内容面**：norm
 
 **最后更新**：2026-11-18
