@@ -79,6 +79,7 @@
 |---|---|
 | D-06 索引行拒绝理由引用本句（已撤），应改成本侧理由（命令面 / 契约重复 / 跨进程交接） | `dev-notes/backlog.md` D-06 行，交 `and-feature-admit` 汇总登记（feature 侧不改台账） |
 | F-02 复现：入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落执行面 | 并入 F-02 证据（`dev-notes/issues.md`），本轮以临时对齐规避 |
+| F-83 复现：同步 static / unit 收证后 Job 未删除，ns `andops-feature-retire-skill-type-doctrine` 残留 6 个 Complete Job（2 static / 2 andops / 2 cli） | F-83（`dev-notes/issues.md`，e679730d 分支 `cleanup-static-job` 承接中）；本分支未含该修复 |
 
 ## 图例
 
