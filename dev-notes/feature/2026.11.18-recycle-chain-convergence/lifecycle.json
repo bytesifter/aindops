@@ -1,0 +1,67 @@
+{
+  "iteration": "2026.11.18-recycle-chain-convergence",
+  "branch": "feature/recycle-chain-convergence",
+  "run_id": "20261118-205000",
+  "objects": [
+    {
+      "object_id": "iteration-docs-1",
+      "object_type": "iteration-docs",
+      "identity_value": "dev-notes/feature/2026.11.18-recycle-chain-convergence/",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "commit",
+      "next_action": null,
+      "evidence": "README 身份锚（批次 / change 清单 / 内容面）+ 三件套 + 本文件随 T1 固化提交入库",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "active-change-1",
+      "object_type": "active-change",
+      "identity_value": "fail-closed-recycle-execution-side",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": null,
+      "evidence": "tasks 6/6；worktree_merge_check --completeness-only verdict=complete；归档归 admit（merge 后 archive）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "active-change-2",
+      "object_type": "active-change",
+      "identity_value": "cleanup-static-job",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": null,
+      "evidence": "tasks 5/5；worktree_merge_check --completeness-only verdict=complete；归档归 admit（merge 后 archive）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "source-1",
+      "object_type": "source",
+      "identity_value": "D:/code/andops/.agents/worktrees/dsh-e679730d-2ad9",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "T1 固化：deploy.sh（verb_recycle 判据 fail-closed + verb_test 同步收证即删）+ entry-contract 新场景 (5-k)/(5-l)/(7-e)/(13-i) + README 契约句 + 两 change 工件勾结",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}

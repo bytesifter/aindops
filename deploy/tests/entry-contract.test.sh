@@ -104,10 +104,23 @@ cat >"${STUB}/kubectl" <<'STUB_EOF'
 #   get deploy,sts,ds,rs,job -A / get cronjob -A / get pod -A → 快照面：<ns>/<名> <镜像>...
 #   delete ns <n> ...           → 成功并落 RC_NS_DELETED（复核读删除后状态）
 printf '%s\n' "$*" >>"${RC_KUB_LOG}"
+# F-82 执行侧判据不可得档（RC_KSTUB_MODE=unreachable）：全部调用连接类失败——
+# rc=1 + stderr connection refused（无 not found 字样），模拟「本机无 kubectl 上下文 /
+# 集群不可达」的失败形态（verb_recycle 探针与三触达点的分类输入）。
+if [ "${RC_KSTUB_MODE:-}" = "unreachable" ]; then
+    printf 'The connection to the server 127.0.0.1:6443 was refused - did you specify the right host or port?\n' >&2
+    exit 1
+fi
 case "$1:$2" in
     get:ns)
-        [ "${RC_NS_PRESENT}" = "1" ] || exit 1
-        [ -e "${RC_NS_DELETED}" ] && exit 1
+        # F-82 ns-notfound 档：get ns 恒 NotFound（真幂等重入分类的回归锁 (5-l) 输入面）
+        if [ "${RC_KSTUB_MODE:-}" = "ns-notfound" ]; then
+            printf 'Error from server (NotFound): namespaces "%s" not found\n' "${3}" >&2
+            exit 1
+        fi
+        # 桩保真度：真 kubectl 对不存在 ns 必带 NotFound stderr（ns_state 的 absent 分类依据）
+        [ "${RC_NS_PRESENT}" = "1" ] || { printf 'Error from server (NotFound): namespaces "%s" not found\n' "${3}" >&2; exit 1; }
+        [ -e "${RC_NS_DELETED}" ] && { printf 'Error from server (NotFound): namespaces "%s" not found\n' "${3}" >&2; exit 1; }
         printf '%s\n' "${3}"
         exit 0 ;;
     get:pods)
@@ -198,6 +211,14 @@ case "$1:$2" in
                     esac
                     mkdir -p "${out_dir}"
                     printf 'runner rc=%s\n' "${jrc}" >"${out_dir}/rc.txt"
+                    # F-83 static 同步档：Job 名 andops-static-<检查名>-<epoch> → 预置 checks/<检查名>.rc
+                    # （evidence_emit_check 只读 checks/<name>.rc，同步 static 离线全链出证用）
+                    case "${job_name}" in
+                        andops-static-*)
+                            static_name="${job_name#andops-static-}"; static_name="${static_name%-*}"
+                            mkdir -p "${out_dir}/checks"
+                            printf 'check rc=%s\n' "${jrc}" >"${out_dir}/checks/${static_name}.rc" ;;
+                    esac
                     [ "${jt:-}" = "-" ] || printf '<testsuites><testsuite name="stub" tests="%s" failures="%s" errors="0" skipped="0"></testsuite></testsuites>\n' "${jt}" "${js:-0}" >"${out_dir}/junit.xml"
                     break
                 done <"${RC_JOB_FILE_MAP}"
@@ -219,6 +240,11 @@ case "$1:$2" in
         if [ "${RC_NS_DELETE_FAIL:-0}" = "1" ]; then exit 1; fi
         : >"${RC_NS_DELETED}"
         printf 'DELETE-NS %s\n' "$*" >>"${RC_KUB_LOG}"
+        exit 0 ;;
+    delete:job)
+        # F-83 同步收证即删 Job 的失败记账档：RC_DEL_JOB_FAIL=1 → 删除请求失败（rc=1），
+        # 断言「动词 rc 不变 + log 记账」（删除失败不改证据判定，TTL 兜底）。
+        [ "${RC_DEL_JOB_FAIL:-0}" = "1" ] && exit 1
         exit 0 ;;
 esac
 exit 0
@@ -277,8 +303,8 @@ CAND="127.0.0.1:5000/andops/demo:v1"
 reset_scenario() {
     : >"${RC_KUB_LOG}"; : >"${RC_CURL_LOG}"; rm -f "${RC_NS_DELETED}"
     RC_NS_PRESENT=1 RC_CAND_IMAGE="" RC_SNAP_DEPLOY="" RC_SNAP_POD="" RC_SNAP_FAIL=0 RC_DEL_FAIL=0 RC_DEAD_MARK=""
-    RC_CAND_FAIL=0 RC_SNAP_FAIL_KIND=""
-    export RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK RC_CAND_FAIL RC_SNAP_FAIL_KIND
+    RC_CAND_FAIL=0 RC_SNAP_FAIL_KIND="" RC_KSTUB_MODE="" RC_DEL_JOB_FAIL=0
+    export RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK RC_CAND_FAIL RC_SNAP_FAIL_KIND RC_KSTUB_MODE RC_DEL_JOB_FAIL
 }
 run_recycle() {  # $@ = 附加入口参数（如 --json）；stdout → $OUT；退出码直通
     PATH="${STUB}:${PATH}" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" "$@" >"${OUT}" 2>/dev/null
@@ -400,6 +426,38 @@ t "(5-i) 候选死引用 rc=0（已不存在态）" "0" "${rc}"
 t "(5-i) 报告含「已不存在」（absent 逐项行）" "1" "$(grep -q 'registry 无此 manifest' "${OUT}" && echo 1 || echo 0)"
 t "(5-i) 零删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
 
+# ---- (5-k) 执行侧判据不可得（F-82）：kubectl 连接类失败 → rc=2 全停、零删除、retained 附因（不记 absent） ----
+reset_scenario; RC_KSTUB_MODE="unreachable"
+rc=0; run_recycle || rc=$?
+t "(5-k) 判据不可得全停 rc=2" "2" "${rc}"
+t "(5-k) 报告含「不应删」+「判据不可得」（不记 absent）" "1" "$(grep -q '不应删' "${OUT}" && grep -q '判据不可得' "${OUT}" && echo 1 || echo 0)"
+t "(5-k) 零镜像删除（无 DELETE 请求）" "1" "$([ -s "${RC_CURL_LOG}" ] && echo 0 || echo 1)"
+t "(5-k) ns 未删（无 DELETE-NS，回收须在目标机执行）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(5-k) 报因指名执行侧" "1" "$(grep -q '执行侧' "${OUT}" && echo 1 || echo 0)"
+reset_scenario; RC_KSTUB_MODE="unreachable"
+rc=0; run_recycle --json || rc=$?
+t "(5-k) --json 全停 rc=2" "2" "${rc}"
+j="$("${PY}" - "${OUT}" <<'PY_EOF'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d["rc"] == 2, d
+assert d["summary"]["retained"] == 1, d
+assert d["summary"]["absent"] == 0, d
+assert d["items"][0]["state"] == "retained", d
+assert "执行侧" in d["items"][0]["reason"], d
+assert "执行侧" in d.get("reason", ""), d
+print("ok")
+PY_EOF
+)"
+t "(5-k) --json retained=1 / absent=0 + reason 含执行侧" "ok" "${j}"
+
+# ---- (5-l) ns NotFound 幂等回归锁（F-82 修复不得破坏真幂等重入）：NotFound → rc=0、「已不存在」 ----
+reset_scenario; RC_KSTUB_MODE="ns-notfound"
+rc=0; run_recycle || rc=$?
+t "(5-l) NotFound 幂等 rc=0" "0" "${rc}"
+t "(5-l) 报告含「已不存在」" "1" "$(grep -q '已不存在' "${OUT}" && echo 1 || echo 0)"
+t "(5-l) ns 未删（幂等命中即返）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+
 # ================================================================
 # (7) job_run 等待谓词契约三场景（离线；判据 norms/AGENTS-deploy.md §3.3 等待语义早失败义务）
 # ================================================================
@@ -463,6 +521,18 @@ t "(7-d) 失败单位证据 status=fail" "fail" \
     "$(jqf "${SANDBOX}/latest/unit/andops/summary.json" status)"
 t "(7-d) 通过单位证据 status=pass（不受前一单位失败污染）" "pass" \
     "$(jqf "${SANDBOX}/latest/unit/cli/summary.json" status)"
+
+# ---- (7-e) 同步收证即删 Job（F-83）：终态收证后 delete job（同名防御之外的第二笔 delete）----
+# 红/绿判别（TDD）：现行同步路径收证后只清一次性域——delete job 仅提交前同名防御 1 笔 → 计数 2 红；
+# 实现后 2 笔（提交前防御 + 收证后即清）。
+# [注意] RC_JOB_FILE_MAP 走命令域前缀赋值（(7-d) 先例）——[禁止] export：泄漏进 (8)/(9) 组会使
+# LIB job_submit 预置无认领行域，sweep_orphans 对其 job_poll → (9-c) 调用序列断言误红（实测教训）。
+unit_sync_files="${WORK}/unit.sync.files"
+printf '%s 0 2 0\n' "andops-unit-cli-" >"${unit_sync_files}"
+reset_wait_scenario; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+rc=0; run_test_unit RC_JOB_FILE_MAP="${unit_sync_files}" || rc=$?
+t "(7-e) 同步 unit rc=0（域内 rc=0 + junit 出证）" "0" "${rc}"
+t "(7-e) 收证后删 Job（防御 + 收证 = 2 笔 delete job）" "2" "$(grep -c '^delete job andops-unit-cli-' "${RC_KUB_LOG}")"
 
 # (8) 底座拆分契约（离线；判据 design.md D8：job_run 拆 job_submit / job_poll，同步形态复用底座）
 # ================================================================
@@ -891,6 +961,24 @@ creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(13-b) 防重收：域已清后二次 collect 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+
+# ---- (13-i) 同步 static 收证即删 Job（F-83）：job_run 全链出证 + delete job（防御 + 收证 = 2 笔）；删除失败只记账 ----
+# [注意] 桩档位一律命令域前缀赋值（不 export，防泄漏后续 wait/collect 场景——同 (7-e) 教训）。
+static_sync_files="${WORK}/static.sync.files"
+printf '%s 0 -\n' "andops-static-shell-syntax-" >"${static_sync_files}"
+reset_lib
+rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" \
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --layer static --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
+t "(13-i) 同步 static rc=0（checks rc 出证）" "0" "${rc}"
+t "(13-i) 证据落 latest/checks/shell-syntax.json" "1" "$([ -f "${SANDBOX}/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
+t "(13-i) 收证后删 Job（防御 + 收证 = 2 笔 delete job）" "2" "$(grep -c '^delete job andops-static-shell-syntax-' "${RC_KUB_LOG}")"
+reset_lib
+rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" RC_DEL_JOB_FAIL=1 \
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --layer static --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
+t "(13-i) 删除请求失败：动词 rc 不变（证据判定不受影响）" "0" "${rc}"
+t "(13-i) 删除失败 log 记账（TTL 兜底）" "1" "$(grep -q '删除请求失败（记账' "${STATIC_ERR}" && echo 1 || echo 0)"
 
 # ---- (13-c) wait NotFound 分型：首轮拒绝 / 轮中提前失败（连接类续报由 (10-c) 既有场景守护）----
 wreset; RC_JOB_NOTFOUND=1; export RC_JOB_NOTFOUND

@@ -48,8 +48,8 @@
 
 **D5 测试策略（离线确定性，桩模式驱动）：**
 假 kubectl 桩（`entry-contract.test.sh` STUB）增两个环境变量模式：`unreachable`（get / delete ns rc=1 + stderr connection refused）与 `ns-notfound`（get ns rc=1 + stderr not found）。新场景：
-- (5-j) unreachable → rc=2、零删除（kubectl 日志无 delete ns、curl 日志无 DELETE 请求）、文本含「判据不可得」、`--json` summary `retained=1` + reason 含执行侧指名；
-- (5-k) ns-notfound → rc=0、`absent` 幂等（回归保护：修复不得破坏真幂等重入）。
+- (5-k) unreachable → rc=2、零删除（kubectl 日志无 delete ns、curl 日志无 DELETE 请求）、文本含「判据不可得」、`--json` summary `retained=1` + reason 含执行侧指名；
+- (5-l) ns-notfound → rc=0、`absent` 幂等（回归保护：修复不得破坏真幂等重入）。
 二进制缺失分支与 unreachable 共用同一分类器与短路路径（探针 `command -v` 一行承载，无独立行为面），不单独构造「无 kubectl 宿主」测试环境。
 
 ## Risks / Trade-offs
