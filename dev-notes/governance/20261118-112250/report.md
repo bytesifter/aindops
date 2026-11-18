@@ -199,7 +199,7 @@
 | A-16 / A-17 / A-18 / A-20 会话 | 宿主拒绝 `session-live`（仍加载在宿主内存）；等卸载后重试，`blocked-host` |
 | /root/.andops/worktrees/andops/master | 部署基准，红线禁碰（治理报告归类误判） |
 | converge-dev-notes-strata、master-t2-20261115-001218、-103758 | 3 棵 detached 工作树不在治理报告候选面（盘点缺口），未处置 |
-| /root/.andops/worktrees/andops/dev-notes、feature/ | 非 git 工作树目录（`feature/` 回收后为空壳），候选面外未处置 |
+| /root/.andops/worktrees/andops/dev-notes、feature/ | `dev-notes/` 为非 git 残留目录（含 `governance/` 子目录）；`feature/` 为 detached 树 `converge-dev-notes-strata` 的父目录（删除后仅余该树）；两者均非工作树根 |
 
 ## 图例
 
