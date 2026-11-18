@@ -98,7 +98,7 @@ Z 层（抽象层级）                  权限（能做什么）
 ```
 
 - **mode**：一个格子（能力）或一条路径（流程）。`profile` / `action` 是 mode 选择器。
-- **skill**：mode 的包；一个 skill 可有多个 mode；类型属于 mode，不属于 skill。
+- **skill**：mode 的包；一个 skill 可有多个 mode。
 - **环**：跨线活动组合，不是 mode 类型；由流程编排 skill 串联。一个 mode 声明自己服务哪个环。
 - **contract**：声明 / 证据 / 缝的规则正文；报告、证据、声明、台账、回收、规范归属、环、对象生命周期都是契约族。
 - **carrier**：skill（AI 编排）、entry（`deploy/deploy.sh` 动词）、CLI（分发）；carrier 只承载，不定义判定。
@@ -135,6 +135,6 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归�
 
 2.x 以对象线为第一轴；3.x 以活动环为第一轴，对象登记降为第二轴。2.x 的五条对象线内容保留在对象登记与 [`../reference/objects.md`](../reference/objects.md) 中；不并存两套活文档，2.x 由 git 历史保留。
 
-**最后更新**：2026-11-17
+**最后更新**：2026-11-18
 **版本**：3.0
 **相关文件**：[README.md](README.md)（架构导航）、[compatibility.md](compatibility.md)（扩展与兼容）、[../reference/loops.md](../reference/loops.md)（五环详情）、[../reference/objects.md](../reference/objects.md)（对象登记）

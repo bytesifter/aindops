@@ -29,7 +29,7 @@ metadata:
 
 仅 **andops 仓库**内（`<声明面根>/skills/and-machine-manage/`）；[禁止] 在非-andops 项目执行。机器供给 / 写动作 [必须] **用户输入驱动**（显式 `--machine` 或缺省取 `<声明面根>/machines/active`），[禁止] 自动触发。
 
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|

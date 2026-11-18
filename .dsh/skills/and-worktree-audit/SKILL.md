@@ -20,7 +20,7 @@ metadata:
 - 输入为**项目**：以入口目录的 canonical 由盘点引擎按**宿主源链**解析完整 projectID（opencode 经 `project` 表匹配 `project.worktree`；dsh 经会话首帧 `identity.cwd` 反向命中 mangled 目录），[禁止] 路径目录名前缀；源链失败逐级降级，仍失败跳过宿主侧对象并记 `project_id_source` 原因（契约见 `../_shared/references/inventory-contract.md`）。
 - 输出为面向人的盘点报告（简体中文正文；路径、命令、JSON 字段名保留英文），对话内呈现 + 依 `references/audit-standards.md` §七 / §八 的现行口径落盘。
 
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|

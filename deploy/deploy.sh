@@ -1238,6 +1238,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 return 0
             fi
             run_root="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
+            local sync_job="" sync_job_submitted=0   # F-83：收证后即删 Job（collect 同款），变量供删除段引用
             while read -r spec_app spec_carrier; do
                 [ -n "${spec_app}" ] || continue
                 case "${spec_carrier}" in
@@ -1246,6 +1247,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
                 esac
                 job_terminal=0
+                sync_job_submitted=0   # F-83：逐单位复位（混合 carrier 时 local 不复用上一单位的删除状态）
                 control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环
                 local spec_envs submit_ts terminal_ts
                 spec_envs="$(compose_machine_env)"
@@ -1256,8 +1258,10 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     local_run "${layer}" "${spec_app}"
                 else
                     JOB_OUT=""
-                    job_run "andops-${layer}-${spec_app}-$(date +%s)" "${layer}" "${spec_envs}" \
+                    sync_job="andops-${layer}-${spec_app}-$(date +%s)"
+                    job_run "${sync_job}" "${layer}" "${spec_envs}" \
                         "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" </dev/null || job_terminal=1
+                    sync_job_submitted=1
                 fi
                 terminal_ts="$(date +%s)"
                 out="${JOB_OUT}/junit.xml"
@@ -1274,6 +1278,15 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     "${CL_WORKERS}" "${DV_SUITES_MAX:-0}" "${STAGE_TARGET}")"
                 evidence_emit "${layer}" "${status}" "${reason}" "${out}" "${rundir}" "${DV_COUNTS}" "${JOB_OUT}" "${spec_app}" "${spec_carrier}"
                 rm -rf "${JOB_OUT}"   # 一次性域用后即清（§五）：证据已先归档进 runs/
+                # F-83 收证即清对象（§八 集群一次性负载）：同步路径与 collect 同款删 Job（连带其 pod）。
+                # 删除请求失败只记账（不改判定与退出码，collect 同口径），TTL 兜底不变；local 载体无集群对象跳过。
+                if [ "${sync_job_submitted}" = "1" ]; then
+                    if kubectl delete job "${sync_job}" -n "$(ns_derive "${BRANCH}")" --ignore-not-found >/dev/null 2>&1; then
+                        log "Job 清理：${sync_job}（同步收证后即清；TTL=${JOB_TTL}s 兜底）"
+                    else
+                        log "Job 清理：${sync_job} 删除请求失败（记账；TTL=${JOB_TTL}s 兜底）"
+                    fi
+                fi
                 log "test ${layer}/${spec_app}：status=${status}，证据已落 ${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
                 if [ "${status}" = "fail" ]; then any_fail=1; fi
             done <<< "${spec_manifest}"
@@ -1355,9 +1368,11 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
                 return 0
             fi
             check_root="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)"
+            local sync_job="" sync_job_submitted=0   # F-83：收证后即删 Job（collect 同款），变量供删除段引用
             while IFS="$(printf '\t')" read -r c_name c_unit c_cmd; do
                 [ -n "${c_name}" ] || continue
                 if [ -n "${app}" ] && [ "${c_unit}" != "${app}" ]; then continue; fi
+                sync_job_submitted=0   # F-83：逐检查复位（同 (7) 组逐单位复位口径）
                 c_carrier="$(printf '%s\n%s\n' "$(test_units_for unit 2>/dev/null)" "$(test_units_for systest 2>/dev/null)" \
                     | awk -v u="${c_unit}" '$1 == u {print $2; exit}')"
                 if [ -z "${c_carrier}" ]; then
@@ -1372,16 +1387,27 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
                     local_static_run "${c_name}" "${c_unit}" "${c_cmd}"
                 else
                     JOB_OUT=""
-                    job_run "andops-static-${c_name}-$(date +%s)" static \
+                    sync_job="andops-static-${c_name}-$(date +%s)"
+                    job_run "${sync_job}" static \
                         "$(compose_machine_env)
 $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
                         "$(job_image_for unit "${c_unit}")" "${STATIC_CHECK_SCRIPT}" </dev/null || rc=1
+                    sync_job_submitted=1
                 fi
                 evidence_emit_check "${c_name}" "${c_unit}" "${c_cmd}" "${JOB_OUT}" "${check_root}/checks/${c_name}"
                 rc_seen="$(sed -n 's/^check rc=//p' "${JOB_OUT}/checks/${c_name}.rc" 2>/dev/null | head -1)"
                 if [ -z "${rc_seen}" ]; then rc=1; fi
                 log "test static/${c_name}：rc=${rc_seen:-缺失}（unit=${c_unit}），证据已落 ${EV_LATEST}/checks/${c_name}.json"
                 rm -rf "${JOB_OUT}"
+                # F-83 收证即清对象（§八 集群一次性负载）：同步 static 与 collect 同款删 Job；
+                # 删除请求失败只记账（不改判定与退出码），TTL 兜底不变；local 载体无集群对象跳过。
+                if [ "${sync_job_submitted}" = "1" ]; then
+                    if kubectl delete job "${sync_job}" -n "$(ns_derive "${BRANCH}")" --ignore-not-found >/dev/null 2>&1; then
+                        log "Job 清理：${sync_job}（同步收证后即清；TTL=${JOB_TTL}s 兜底）"
+                    else
+                        log "Job 清理：${sync_job} 删除请求失败（记账；TTL=${JOB_TTL}s 兜底）"
+                    fi
+                fi
             done <<< "${manifest}"
             ;;
         *) die "test：未知层 ${layer}（unit|systest|e2e|static）" ;;
@@ -1548,6 +1574,21 @@ verb_prune() {
     return 0
 }
 
+ns_state() { # $1=ns → stdout = present|absent|unreachable（F-82：执行侧判据唯一分类器）
+    # kubectl 二进制缺失 / GET 失败且 stderr 非 NotFound → unreachable（执行侧无 kubectl 或集群不可达）；
+    # stderr 命中 not found → absent（真幂等重入对象）。NotFound 分类先例 = job_poll（§3.3 分型语义）。
+    command -v kubectl >/dev/null 2>&1 || { printf 'unreachable'; return 0; }
+    local st_err; st_err="$(mktemp)"
+    kubectl get ns "$1" >/dev/null 2>"${st_err}"
+    local rc=$?
+    if [ "${rc}" -eq 0 ]; then printf 'present'
+    elif grep -qi 'not found' "${st_err}"; then printf 'absent'
+    else printf 'unreachable'
+    fi
+    rm -f "${st_err}"
+    return 0
+}
+
 verb_recycle() {
     local ns=""
     while [ $# -gt 0 ]; do
@@ -1561,22 +1602,44 @@ verb_recycle() {
     done
     [ -n "${ns}" ] || ns="$(ns_derive "${BRANCH}")"
 
+    local items="" n_ok=0 n_absent=0 n_ref=0 n_fail=0 hard_stop=""
+
+    # ---- F-82 探针（AGENTS-deploy §3.2 段一）：执行侧判据不可得 → fail-closed 全停 ----
+    # kubectl 缺失 / 集群不可达 [禁止] 记 absent（假幂等 = 漏回收，F-82 实测 ns 存活 48m）：
+    # 记 retained 附因（指名执行侧）+ rc=2 全停（零删除、不清一次性域）；回收须在目标机执行。
+    local ns_state_v
+    ns_state_v="$(ns_state "${ns}")"
+    if [ "${ns_state_v}" = "unreachable" ]; then
+        items+="retained|ns ${ns}|判据不可得（执行侧无 kubectl / 集群不可达；回收须在目标机执行）"$'\n'
+        n_ref=$((n_ref+1))
+        hard_stop="判据不可得：执行侧 kubectl 不可用或集群不可达——ns 判据无法建立，零删除全停（AGENTS-deploy §3.2 段一）"
+    fi
+
     # ---- F-36 防护（§3.2 前置）：目标 ns 含运行中 pod -> 拒收回 ----
     # 理由：回收含 Running pod 的 ns 时，候选镜像的引用快照会排除目标 ns 自撑，
     # 使「仅被该 ns 的 Job 模板引用的共享 runner 镜像」被判无引用而删除（实测可复现）。
-    if kubectl -n "${ns}" get pods --no-headers 2>/dev/null | grep -q " Running"; then
-        printf 'recycle %s：不应删（目标 ns 含运行中 pod，拒收回：%s）\n' "${ns}" \
-            "$(kubectl -n "${ns}" get pods --no-headers 2>/dev/null | awk '{print $1}' | paste -sd, -)"
-        return 0
+    # F-82：防护自身读取失败（连接类）[禁止] 视为「无 Running」静默放行——NotFound = ns 已消失
+    # （跳过防护，交幂等路径收口），其余失败 = 判据不可得（hard_stop，零删除全停）。
+    if [ -z "${hard_stop}" ]; then
+        local guard_out guard_err guard_rc=0
+        guard_err="$(mktemp)"
+        guard_out="$(kubectl -n "${ns}" get pods --no-headers 2>"${guard_err}")" || guard_rc=$?
+        if [ "${guard_rc}" -ne 0 ] && ! grep -qi 'not found' "${guard_err}"; then
+            hard_stop="判据不可得：F-36 防护读运行态失败（$(head -c 200 "${guard_err}" | tr '\n' ' ')；保守不回收，零删除全停）"
+        elif [ "${guard_rc}" -eq 0 ] && printf '%s\n' "${guard_out}" | grep -q " Running"; then
+            printf 'recycle %s：不应删（目标 ns 含运行中 pod，拒收回：%s）\n' "${ns}" \
+                "$(printf '%s\n' "${guard_out}" | awk '{print $1}' | paste -sd, -)"
+            rm -f "${guard_err}"
+            return 0
+        fi
+        rm -f "${guard_err}"
     fi
-
-    local items="" n_ok=0 n_absent=0 n_ref=0 n_fail=0 hard_stop=""
 
     # ---- §3.2 之 1：目标来源 = 运行态（被回收 ns 的 Running Pod 实际引用；删 ns 前读；空集合法） ----
     # 运行态 = status.phase=Running：Completed/Succeeded/Failed Pod 的容器已退出、不再发起镜像拉取，不入候选
     # （否则已完成 Job 的 Pod 会让共享基建镜像被误判为 ns 专属候选）。
     local ns_images="" rc_read=0
-    if kubectl get ns "${ns}" >/dev/null 2>&1; then
+    if [ "${ns_state_v}" = "present" ]; then
         ns_images="$(kubectl get pods -n "${ns}" --field-selector=status.phase=Running -o jsonpath='{range .items[*]}{.spec.containers[*].image}{"\n"}{.spec.initContainers[*].image}{"\n"}{end}' 2>/dev/null)" || rc_read=$?
         [ "${rc_read}" -eq 0 ] || hard_stop="运行态读取失败：ns ${ns} 的 Pod 镜像引用读不到（无法建立目标事实，全停）"
     fi
@@ -1681,18 +1744,27 @@ SNAP_EOF
             fi
         done
 
-        # ns 回收（入口承诺：ns + 镜像 tag；幂等）
-        if kubectl get ns "${ns}" >/dev/null 2>&1; then
-            kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1
-            if kubectl get ns "${ns}" >/dev/null 2>&1; then
-                items+="failed|ns ${ns}|删除后复核仍存在"$'\n'; n_fail=$((n_fail+1))
-            else
-                items+="reclaimed|ns ${ns}|删除并复核消失"$'\n'; n_ok=$((n_ok+1))
-                gc_domain "${ns}"   # 一次性域连带 GC（design D6）：仅在本 ns 确认删除后调用；删除失败不进此分支，域原地保留
-            fi
-        else
-            items+="absent|ns ${ns}|幂等重入命中"$'\n'; n_absent=$((n_absent+1))
-        fi
+        # ns 回收（入口承诺：ns + 镜像 tag；幂等）。F-82：三态分类——present 删除并复核；
+        # absent 幂等；unreachable = 判据不可得全停（零删除）；复核不可得 [禁止] 冒充回收完成（§3.2）。
+        case "$(ns_state "${ns}")" in
+            present)
+                kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1
+                case "$(ns_state "${ns}")" in
+                    absent)
+                        items+="reclaimed|ns ${ns}|删除并复核消失"$'\n'; n_ok=$((n_ok+1))
+                        gc_domain "${ns}"   # 一次性域连带 GC（design D6）：仅在本 ns 确认删除后调用；删除失败不进此分支，域原地保留
+                        ;;
+                    present)
+                        items+="failed|ns ${ns}|删除后复核仍存在"$'\n'; n_fail=$((n_fail+1)) ;;
+                    *)
+                        items+="failed|ns ${ns}|删除后复核不可得（kubectl / 集群不可达；[禁止] 以请求已发出冒充回收完成）"$'\n'; n_fail=$((n_fail+1)) ;;
+                esac
+                ;;
+            absent)
+                items+="absent|ns ${ns}|幂等重入命中"$'\n'; n_absent=$((n_absent+1)) ;;
+            *)
+                hard_stop="判据不可得：ns 删除段执行侧 kubectl 不可用（零删除全停）" ;;
+        esac
     fi
 
     # ---- 聚合退出码（D3）：删除失败 rc=1；采集失败全停 rc=2；其余 rc=0 ----

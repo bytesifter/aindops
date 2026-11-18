@@ -33,7 +33,7 @@
 | D-07 | 已交付 | 会话归档改为宿主工具通道直驱：admit / tidy 经 `archive_session` 归档（带 `wait_cleanup_ms`、cleanup 四态如实入报告）、discard 经逐对象授权 `delete_session`；工具缺失回退宿主 UI 并记 `blocked-host`，工作树删除前置不再是无通道死锁 | wire-session-ops（归档 2026-11-16-wire-session-ops，merge 6ac3b12e；收口报告 20261116-130618） | 2026-11-16 |
 | D-09 | 已交付 | 循环拓扑单一权威：五环八项判据（`reference/loops.md`）+ 五类对象登记（`reference/objects.md`）交付「一处可引」的边界 / 终态 / 记录落点 | redefine-product-theme（归档 2026-11-17-redefine-product-theme；charter §六语义边界退役 5 线 / 8 缝 / 3 外环 / 9 单元旧词汇） | 2026-11-18 |
 | D-14 | 已拒绝 | 产品定义修订（AI-native 理念定义句）被 3.0 反向裁决；环 / 迭代多义已由语义边界表交付 | redefine-product-theme（charter 3.0 §二「AI 是环中的执行者，不是产品的组织原则」+ §六旧说法映射表）；理由：AI-native 不作产品组织原则，产品身份由「活动闭环」承载，原提案定义句被取代 | 2026-11-18 |
-| D-06 | 已拒绝 | 所有 skill 单 mode 化与 3.x 类型定案相反 | redefine-product-theme（`docs/technical/mode-system.md` §二「同一 skill 可同时有 flow 与 capability mode」、类型属于 mode 不属于 skill）；理由：3.x 以 mode 级声明 + checker 消解命令面膨胀，全拆 27 skill 增益为负（2.x D3 同向裁决不拆） | 2026-11-18 |
+| D-06 | 已拒绝 | 所有 skill 单 mode 化与 3.x 类型定案相反 | redefine-product-theme（`docs/technical/mode-system.md` §二「同一 skill 可同时有 flow 与 capability mode」）；理由（2026-11-18 修订：原引「类型属于 mode 不属于 skill」句已由 retire-skill-type-doctrine 撤除，拒绝理由改记**成本侧**）——全拆 27 skill 增益为负：命令面膨胀、契约重复、跨进程交接成本；3.x 以 mode 级声明 + checker 消解命令面问题（2.x D3 同向裁决不拆） | 2026-11-18 |
 
 **最后更新**：2026-11-18
-**版本**：2.2
+**版本**：2.3
