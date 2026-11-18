@@ -71,7 +71,7 @@
 ### 7.1 三层
 
 - **载体（carrier）**：`skill` 包（Agent Skills 文件夹 + `SKILL.md`）、`entry`（项目 `deploy/deploy.sh` 动词）、`CLI`（`and`）。载体不是类型。
-- **skill**：mode 的包；一个 skill 可包多个 mode；[禁止] 把 skill 当作类型（流程类 / 能力类 / 入口层）。
+- **skill**：mode 的包；一个 skill 可包多个 mode；[禁止] 给 skill 赋**单一**类型标签（流程类 / 能力类 / 入口层）。
 - **mode**：类型的最小单位；`flow` / `capability`。
 - **flow（流程）**：同线跨格子的路径 + 终态 + 门 + 停止纪律；会改变对象状态，可编排能力与入口。
 - **capability（能力）**：单格判断 / 报告 / 受控写自身产物；无终态、无门；可带内部方法（`references/` 中的步骤 / 检查表），方法不等于流程。
@@ -89,7 +89,7 @@
 - `and-machine-manage` 的 5 个 mode（3 flow + 2 capability）是机器对象生命周期，不是类型错误；D-06「所有 skill 单 mode 化」是需求，不是本规范的硬规则。
 - 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或 14 / 16 / 17 计数。
 
-**最后更新**：2026-11-14
+**最后更新**：2026-11-18
 **版本**：3.0
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/AGENTS-openspec.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

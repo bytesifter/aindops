@@ -24,7 +24,7 @@ metadata:
 
 当前会话所在的 worktree，且**非 master**（`feature/<change>` 或游离态）。
 
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|

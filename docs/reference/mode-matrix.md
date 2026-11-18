@@ -36,10 +36,9 @@
 
 - **环** = 活动归属；一个 mode 一个主环；审计 / 台账为跨环传感器，记“全环”。
 - **类型** = 流程 / 能力；环不是第三类；流程 = 环内跨格子路径 + 终态 + 门；能力 = 单格，无门。
-- 一个 skill 可包多个 mode；类型与环属于 mode，不属于 skill。
 - `and-machine-manage` 的 id 为历史名；线已标 `环境.基础设施`，不把“机器”当整个基础设施。
 - 入口 `deploy.sh` 不是 skill，不在此表。
 
-**最后更新**：2026-11-17
+**最后更新**：2026-11-18
 **版本**：3.0
 **相关文件**：[../technical/mode-system.md](../technical/mode-system.md)、[../architecture/system-model.md](../architecture/system-model.md)、[loops.md](loops.md)

@@ -28,7 +28,7 @@ demo
 
 demo
 
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|
@@ -108,7 +108,7 @@ def test_clean(monkeypatch, tmp_path):
 def test_missing_mode_table_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
-        "**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：\n\n"
+        "**模式**（`profile` / `action` 选择）：\n\n"
         "| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |\n"
         "|------|------|----|------|------|----|------|\n"
         "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |\n\n", ""))

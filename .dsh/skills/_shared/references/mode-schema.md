@@ -1,6 +1,6 @@
 # mode 声明 schema（mode 类型契约）
 
-本文件是 AndOps 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。类型属于 **mode**，不属于 skill；一个 skill = 一组 mode 的包。系统模型见 `../../../docs/architecture/system-model.md`。
+本文件是 AndOps 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。一个 skill = 一组 mode 的包。系统模型见 `../../../docs/architecture/system-model.md`。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -34,7 +34,7 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 在「执行入口」段末尾插入：
 
 ```markdown
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|

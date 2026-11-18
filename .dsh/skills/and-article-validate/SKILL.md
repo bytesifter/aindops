@@ -22,7 +22,7 @@ metadata:
 
 用户手动触发；调用 `engine.py` / `cache.py` 时 [必须] 用本 skill 目录的**绝对路径**（运行时工作目录是用户项目，不是 skill 目录；`engine.py`、`sources.yaml`、`cache.py` 与 `references/` 均在本目录下）。
 
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|
