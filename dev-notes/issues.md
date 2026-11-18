@@ -71,6 +71,8 @@
 | F-91 | 入口 | `check --json` 参数位序缺陷：标准文档形态 `check --env <env> --json` 在环境就绪时**零输出**（`verb_check` 的 `--json` 只认 `$1`、主解析器遇 `--env` 即跳出），消费方按标准形态取不到就绪读面 | `dev-notes/feature/2026.11.18-recycle-chain-convergence/test-reports/qualify-report.md`「偏差记账」#2；`deploy/deploy.sh` 的 `verb_check` 就地 JSON 判定段；同款兜底先例 `verb_recycle` | 每轮按标准形态读就绪面得空输出，易被误判「无运行时」或跳过就绪判定；就绪面可读性依赖参数顺序 | 59 [3,4,1,3,4] | P1 | 待修 | `fix-check-json-arg-position`（拟立；`--json` 改全参数扫描，与 `verb_recycle` 兜底同款一行修 + 契约断言） |
 | F-92 | 环境 | 生成副本同步在 git 侧**不可见**：`local_copy_sync` / `and update` 保留源文件 mtime，`git status` / `git add` 按 stat 缓存判「未改动」→ 工作树已同步而入库副本仍落后。本轮实测：分支末次提交 `55d164fe` 刷新 `skills/_shared/references/mode-schema.md` 的「最后更新」后未复跑副本同步，合并入 master 时 `.dsh/skills/...` 仍为 `2026-11-14`（`check_skill_copy_sync` rc=1）；`and update` 再生后副本 mtime 与源完全相同（`1795013198.254854`），`git status` / `git add` 均判干净，touch 后才入库 | `skills/_shared/local_copy_sync.py:1-20`（master 侧副本再生归 `and update`，[禁止] 用脚本替代）；本轮 admit 实测 `check_skill_copy_sync` rc=1 → `and update` → mtime 相同 → git 不可见 | 镜像一致性在 git 历史里静默失真；准出「已同步」声称与提交内容不符；每轮合并后 master 可带红（本轮由 admit 侧 `and update` 再生后随 T1 入库） | 65 [4,3,3,2,4] | P1 | 待修 | `make-copy-sync-visible`（拟立；副本写入不保留 mtime，或同步后强制刷新索引，并在准出末次内容提交后复跑 `check_skill_copy_sync`） |
 
+| F-93 | 规范 | 活跃 change 进度件不在指纹排除面 + 排除面规范-实现分叉：取证 → 勾 `tasks.md` → 指纹必过期 → 全量重验成结构性保证（非偶发）；且 `AGENTS-test.md` 明文「`docs/` 保持计入」而实现排除 `docs` / `articles`，同一排除面两权威各说各话 | `norms/AGENTS-test.md:139`（「任何改动（含三件套）都使已取证据指纹过期，[必须] 重跑取证后再收口」；排除面仅 test-reports / governance 路径段；「被测与一致性对象如 skills/ / docs/ / norms/ 保持计入」）；`skills/_shared/worktree_merge_check.py:312`（`FINGERPRINT_EXCLUDES` 五段无 tasks.md，`:342` 按路径段匹配 → `openspec/changes/<活跃>/tasks.md` 必计入）；myagent 2026-11-18 `conform-test-entry-contract` 轮实测：20:59 入库 fp `fda9c70` → 勾任务 / 报告后 `0e63375` → 21:48 重取完成，代码零变更纯重验 ~49 分钟（用户转述，正源机制已核）；分叉源头：F-27 关闭行「排除面扩 docs/articles（ce82e525）」；查重：F-79 同族不同对象（lifecycle.json C 表对齐触发），建议同一排除面收敛 change 一并承载；定维：D1=3 每轮多一轮全量重验、D2=5 勾任务为工作流每轮必做动作、每轮净增一轮重验且无回收路径、D3=4 需重跑取证恢复、D4=2 解锁 F-79 同 change 与 myagent 对拍面、D5=2 改规范 + 引擎 + 守卫、消费方 ≥3 | 每轮准出多一轮全量重取证（myagent 实测 ~49 分钟 / 轮；andops 侧同型 F-79 实测 ~12 分钟 × 2 层）；规范-实现分叉持续给两侧对拍二次漂移风险 | 69 [3,5,4,2,2] | P0 | 待修 | `converge-fingerprint-exclude-face`（拟立；与 F-79 `exclude-iteration-lifecycle-from-fingerprint` 合并裁决：tasks.md 纳入排除面 + docs/articles 分叉表态 + 三件套保持计入不回退（faf43de）；specs delta / proposal / design 计入与否随 change 裁定） |
+
 ## 已关闭（索引）
 
 | 编号 | 一句话 | 关闭依据（change / commit） | 关闭日 |
@@ -113,4 +115,4 @@
 | F-83 | 同步 `test --layer static` / unit 收证后只删一次性域、不删 Job，Complete Job 常驻 ns | cleanup-static-job（归档 2026-11-18-cleanup-static-job，merge a1c1e8af；同步与异步 `test --collect` 同款收证即删 Job（删除失败只记账、TTL 兜底），(7-e)/(13-i) 断言「删 Job 恰 2 笔」） | 2026-11-18 |
 
 **最后更新**：2026-11-18
-**版本**：2.17
+**版本**：2.18
