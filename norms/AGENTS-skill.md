@@ -89,7 +89,7 @@
 - `and-machine-manage` 的 5 个 mode（3 flow + 2 capability）是机器对象生命周期，不是类型错误；D-06「所有 skill 单 mode 化」是需求，不是本规范的硬规则。
 - 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或 14 / 16 / 17 计数。
 
-**最后更新**：2026-11-14
+**最后更新**：2026-11-18
 **版本**：3.0
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/AGENTS-openspec.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

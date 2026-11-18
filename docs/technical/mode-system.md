@@ -96,6 +96,6 @@ skill（包）
 - mode 声明不改变流程语义；本页只补声明，不改行为。
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
 
-**最后更新**：2026-11-17
+**最后更新**：2026-11-18
 **版本**：3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/mode-matrix.md](../reference/mode-matrix.md)、[../../skills/_shared/references/mode-schema.md](../../skills/_shared/references/mode-schema.md)
