@@ -6,7 +6,7 @@
 - **读者**：skill 作者、维护者。
 - **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../skills/_shared/references/mode-schema.md)。
 
-## 2. 类型属于 mode，不属于 skill
+## 2. skill 与 mode（包与格子）
 
 一个 skill = 一组 mode 的包；`profile` / `action` 是 mode 选择器：
 

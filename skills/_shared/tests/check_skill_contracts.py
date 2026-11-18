@@ -396,7 +396,7 @@ SKILL_TYPE_LABELS = ("流程类", "能力类", "入口层")
 
 
 def mode_issues() -> list[str]:
-    """I9：每个 skill 至少一个 mode；类型属于 mode；flow 有终态与门，capability 无门；
+    """I9：每个 skill 至少一个 mode；类型逐 mode 声明；flow 有终态与门，capability 无门；
     线 / 路径 token / 契约族 / 禁 skill 级类型标签。"""
     issues: list[str] = []
     for skill_dir in skill_dirs():

@@ -71,7 +71,7 @@
 ### 7.1 三层
 
 - **载体（carrier）**：`skill` 包（Agent Skills 文件夹 + `SKILL.md`）、`entry`（项目 `deploy/deploy.sh` 动词）、`CLI`（`and`）。载体不是类型。
-- **skill**：mode 的包；一个 skill 可包多个 mode；[禁止] 把 skill 当作类型（流程类 / 能力类 / 入口层）。
+- **skill**：mode 的包；一个 skill 可包多个 mode；[禁止] 给 skill 赋**单一**类型标签（流程类 / 能力类 / 入口层）。
 - **mode**：类型的最小单位；`flow` / `capability`。
 - **flow（流程）**：同线跨格子的路径 + 终态 + 门 + 停止纪律；会改变对象状态，可编排能力与入口。
 - **capability（能力）**：单格判断 / 报告 / 受控写自身产物；无终态、无门；可带内部方法（`references/` 中的步骤 / 检查表），方法不等于流程。

@@ -24,7 +24,7 @@ metadata:
 
 **master worktree**；且 [必须] 存在本轮输入之一：分支台账（C 类孤儿，必带尖端 SHA）或 `and-env-tidy` 治理报告（硬顺序，见 `references/discard-standards.md` §二）。
 
-**模式**（`profile` / `action` 选择；类型属于 mode，不属于 skill）：
+**模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|
