@@ -2,16 +2,16 @@
 
 ## 1. 规范与旧名
 
-- [ ] 1.1 `norms/AGENTS-skill.md` §16：动作段 [必须] 为动词（对象段仍单词，两段固定）
-- [ ] 1.2 `norms/AGENTS-skill.md` §88：改写为「一 skill 一 mode；mode id = 动作段；同对象按动作拆、跨对象另立 skill」；删「包多 mode」与「mode 数 >3 复核」两段
-- [ ] 1.3 `docs/technical/mode-system.md` §2：补「mode 长期保留；当前形态单 mode」
-- [ ] 1.4 `norms/retired-names.yaml`：登记 4 条旧名（`and-env-ready` / `and-localenv-govern` / `and-machine-manage` / `and-workitem-ledger`）
+- [x] 1.1 `norms/AGENTS-skill.md` §16：动作段 [必须] 为动词（对象段仍单词，两段固定）
+- [x] 1.2 `norms/AGENTS-skill.md` §88：改写为「一 skill 一 mode；mode id = 动作段；同对象按动作拆、跨对象另立 skill」；删「包多 mode」与「mode 数 >3 复核」两段
+- [x] 1.3 `docs/technical/mode-system.md` §2：补「mode 长期保留；当前形态单 mode」
+- [x] 1.4 `norms/retired-names.yaml`：登记 4 条旧名（`and-env-ready` / `and-localenv-govern` / `and-machine-manage` / `and-workitem-ledger`）
 
 ## 2. 拆包（6 → 17）
 
 - [ ] 2.1 `and-env-ready` → `and-env-diagnose` / `and-env-fix` / `and-env-warm`（正文按 mode 切分，references 随包）
-- [ ] 2.2 `and-env-tidy` → `and-env-tidy`（apply）/ `and-env-inspect`（report-only）
-- [ ] 2.3 `and-feature-discard` → `and-feature-discard`（apply）/ `and-feature-inspect`（report-only）
+- [x] 2.2 `and-env-tidy` → `and-env-tidy`（apply）/ `and-env-inspect`（report-only）
+- [x] 2.3 `and-feature-discard` → `and-feature-discard`（apply）/ `and-feature-inspect`（report-only）
 - [ ] 2.4 `and-localenv-govern` → `and-localenv-clean` / `and-localenv-migrate`
 - [ ] 2.5 `and-machine-manage` → `and-machine-provision` / `and-machine-repair` / `and-machine-observe` / `and-machine-retire`；`act` 删除并下沉为内部方法（`references/` + `scripts/`），[禁止] 建 `and-machine-act`
 - [ ] 2.6 `and-workitem-ledger` → `and-workitem-register` / `and-workitem-grade` / `and-workitem-close` / `and-workitem-dispatch`

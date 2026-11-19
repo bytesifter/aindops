@@ -29,20 +29,17 @@ metadata:
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|
 | `apply` | 流程 | 环境 | observe→assess→execute | 环境收敛 | 信号/人工 | reclaim, report |
-| `report-only` | 能力 | 环境 | observe→assess | — | — | report |
 
 
 ## 入参
 
 | 参数 | 含义 | 默认 |
 |------|------|------|
-| `profile` | 操作档：`apply` / `report-only` | `apply` |
 | `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2（见下） |
 | `recycle_scope` | 回收范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/governance-standards.md` |
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
 - `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime），两种宿主同一天数口径。项目未声明该键 → 用兜底并提示「未声明」。
-- `report-only` = 只盘点、只出报告，不动手（不固化 / 不清理 / 不回收）。
 
 ## 安全红线（永久 · 不随档位放宽）
 
@@ -85,6 +82,7 @@ metadata:
 ## 反触发
 
 - feature 侧准出、feature 态固化、**当前会话游离态固化** → `and-feature-qualify`，不在本 skill 范围。
+- 只读盘点 / 回收候选勘察（不动手）→ `and-env-inspect`，不在本 skill 范围。
 - feature→master 合并 / master 收口提交 / 变更归档 → `and-feature-admit`，不在本 skill 范围。
 - 本地工作树创建（`git worktree add`）→ opencode 内置，不处理。
 - 普通 git 操作（改文件、rebase 等）不涉及环境收敛 → 不触发本 skill。

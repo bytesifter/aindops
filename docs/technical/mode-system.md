@@ -19,6 +19,7 @@ skill（包）
 
 - 同一 skill 可同时有 flow 与 capability mode（如 `and-machine-manage` / `and-env-tidy`）。
 - 类型表不再按 skill 打一个标签；每个 mode 声明自己的 `type / 环 / 线 / path / terminal / gate / contracts`。
+- `mode` 层**长期保留**；当前形态 = 一 skill 一 mode（判据 `../../norms/AGENTS-skill.md` §三）。包内多 mode 仅在「同一对象、同一门、同一终态、动作不可分」时回摆。
 
 ## 3. 6 档权限
 
@@ -96,6 +97,6 @@ skill（包）
 - mode 声明不改变流程语义；本页只补声明，不改行为。
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
 
-**最后更新**：2026-11-18
-**版本**：3.0
+**最后更新**：2026-11-19
+**版本**：3.1
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/mode-matrix.md](../reference/mode-matrix.md)、[../../skills/_shared/references/mode-schema.md](../../skills/_shared/references/mode-schema.md)
