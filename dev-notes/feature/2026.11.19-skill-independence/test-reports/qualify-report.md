@@ -48,7 +48,7 @@
 |------|------|---------|
 | 迭代目录解析 | 迭代目录名（`skill-independence`）与分支后缀（`split-skills-single-mode`）不一致，入口默认解析不可达 | 显式 `EV_ROOT/EV_LATEST` 钉证据面（`AGENTS-test.md` §3.2 合法路径），不阻断 |
 | 目标机检出 | ff 更新被未跟踪证据文件阻挡（上一轮 `latest/checks` 未跟踪） | 清理 untracked 后 `reset --hard origin/<分支>` 重取；证据重跑（verify-standards §三 失败记账） |
-| 静态检查重验 | 勾选 tasks 4.4 改 `tasks.md` → 代码指纹变化，shell-syntax 证据需重跑 | F-93 结构性重验；本轮共跑 3 次，末次 rc=0（指纹 d36e3962） |
+| 静态检查重验 | 勾选 tasks 4.4 改 `tasks.md`、清理发布占位残留引用（AGENTS / norms）→ 代码指纹变化，shell-syntax 证据需重跑 | F-93 结构性重验；本轮共跑 4 次，末次 rc=0（指纹 fd7b80c9） |
 | change 完整性 | `add-iteration-draft` 3.1 未完成（master 侧单写者） | 人判放行（2026-11-19），承接至 admit 侧登记 |
 
 ## 三件套语义对齐结论（AI 判定）
