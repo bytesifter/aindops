@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ================================================================
-# @component: and-env-ready/tests/read-face-contract
+# @component: env-ready/tests/read-face-contract
 # @desc:      就绪读面 JSON 契约（check --json 的 overall / reason / host）
-#              在消费侧（and-env-ready M0）的行为：pass / fail / 缺 overall / 非法 JSON，
+#              在消费侧（env-ready M0）的行为：pass / fail / 缺 overall / 非法 JSON，
 #              以及**机器寻址清单核对**（一致 / 不一致 / 缺位 fail-closed）。
 #              离线夹具入口按 check.json + check.rc 输出，不需目标机。
 #              失败=0 方为通过。

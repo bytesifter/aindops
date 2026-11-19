@@ -33,7 +33,7 @@
 | ... | D/F | `...:...` | ... | `and-feature-*` / 待定 | 未登记 / 已存在 / 已覆盖 |
 
 - 台账状态只读：`未登记` / `已存在` / `已覆盖`；不写 `issues.md` / `backlog.md`。
-- 不评分、不定优先级；交 `and-workitem-ledger`。
+- 不评分、不定优先级；交 `and-workitem-register`。
 
 ## 6. 变更覆盖矩阵
 

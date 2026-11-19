@@ -3,7 +3,7 @@
 
 评分判据：`norms/AGENTS-priority.md` §四-§六；记法：§七。取数上限与保底数值取
 `agents-defaults.yaml` 的 `priority` 段（缺省用内置兜底）。本脚本只做机械计算、
-查重与目标校验，不做判断、不写台账（写动作由 and-workitem-ledger 的 AI 执行）。
+查重与目标校验，不做判断、不写台账（写动作由台账 skill（register / grade / close / dispatch）的 AI 执行）。
 """
 
 import argparse

@@ -42,7 +42,7 @@ deploy/deploy.sh check --json
 
 | 环 | 项目入口 | 出口 | 说明 |
 |---|---|---|---|
-| 定义 | 需求 / 问题 / 能力升级意图；`and-requirement-harvest` 采集；`and-workitem-ledger` 登记 | 需求 / 方案被接受，或规范 / skill 固化 | 人拍板；定义环暂无独立生产者 skill |
+| 定义 | 需求 / 问题 / 能力升级意图；`and-requirement-harvest` 采集；`and-workitem-register` 登记 | 需求 / 方案被接受，或规范 / skill 固化 | 人拍板；定义环暂无独立生产者 skill |
 | 实现 | feature worktree 开发 → `and-feature-qualify` → `and-feature-assess` → `and-feature-admit` | master 已集成；临时对象回收 | 收口在实现环内 |
 | 环境 | `and-env-diagnose` 就绪；`and-worktree-audit` / `and-env-tidy` 看管 | 就绪，或已回收 | 并行环，不占价值链阶段 |
 | 发布 | `and-version-release`（占位）；`deploy/deploy.sh` 只覆盖开发 / 测试部署 | 已发布，或已回滚 | 未建；生产发布未实现 |

@@ -145,7 +145,7 @@
 
 [必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为唯一权威，本文件不复述结构，只定义内容规则（§八 的集成验证结果并入本报告）。[必须] 按**受众三面**落点（`../../../norms/AGENTS-writing.md` §11.1）：人读面可自由排布；交接面（表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
 
-[必须] **实施中发现的问题必带去向 + 委托台账**：收口中发现的本批之外的既有缺口 [必须] 交 `and-workitem-ledger` 登记 / 定级 / 关闭；本 skill 只保证每条带去向，[禁止] 仅在报告内记录而不给去向。归档该 change 时 [必须] 复核其派发的台账项已关闭。台账 schema / 记法 / 状态闭集见 `../../../dev-notes/issues.md` 与 `../../_shared/references/ledger-contract.md`。
+[必须] **实施中发现的问题必带去向 + 委托台账**：收口中发现的本批之外的既有缺口 [必须] 交 `and-workitem-register` 登记 / `and-workitem-grade` 定级 / `and-workitem-close` 关闭；本 skill 只保证每条带去向，[禁止] 仅在报告内记录而不给去向。归档该 change 时 [必须] 复核其派发的台账项已关闭。台账 schema / 记法 / 状态闭集见 `../../../dev-notes/issues.md` 与 `../../_shared/references/ledger-contract.md`。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（计划 / 证据缺失、证据过期、任务未勾完、文档豁免失效、config 不一致、分支绑定违规、三件套缺失 / 未填 / 结构不符 / 互引断裂）；git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。原因来源 = 引擎判定结果 + AI 语义判定。
 

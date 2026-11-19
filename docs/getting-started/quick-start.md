@@ -30,7 +30,7 @@ and list
 
 就绪后按两个入口开始：
 
-- **定义环**：需求 / 问题 / 能力升级意图 → `and-requirement-harvest` 采集 → `and-workitem-ledger` 登记；人拍板后进入实现。
+- **定义环**：需求 / 问题 / 能力升级意图 → `and-requirement-harvest` 采集 → `and-workitem-register` 登记；人拍板后进入实现。
 - **实现环**：feature worktree 开发 → `and-feature-qualify` 准出 → `and-feature-assess` 判定 → `and-feature-admit` 准入 → 环境看管 / 废弃。
 
 五环全貌见 [`../reference/loops.md`](../reference/loops.md)，对象登记见 [`../reference/objects.md`](../reference/objects.md)。

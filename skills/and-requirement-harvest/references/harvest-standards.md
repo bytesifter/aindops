@@ -63,7 +63,7 @@
 - **D（能力 / 方向缺失）**：docs / charter 有明确方向或能力声明，但 code / skills / CLI 没有兑现；或现有 change 未覆盖。
 - **F（现状不一致）**：docs 自身写错 / 过期 / 死链；code 与 norm / 设计声明冲突；台账与现状矛盾。
 - 每条候选只选一个类型；跨类型时拆条。
-- 不评分、不定优先级、不写 `issues.md` / `backlog.md`；评分与去向由 `and-workitem-ledger` 做。
+- 不评分、不定优先级、不写 `issues.md` / `backlog.md`；登记由 `and-workitem-register`、评分由 `and-workitem-grade` 做。
 
 ## 五、消费既有审计报告
 

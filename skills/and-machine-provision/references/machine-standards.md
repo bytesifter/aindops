@@ -131,7 +131,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$(cd "${HERE}/.." && pwd)"
 ```
 
-> 后果：写死后任何一次 skill 改名都会让测试指向不存在的目录——实测在 `and-machine` → `and-machine-provision` 一次改名中，**2 个新增测试即因此双红**（`grep: …/skills/and-machine/…: No such file or directory`），另有 7 处只是被 git 的目录改名顺带映射过去（下次改名同样会断）。**守卫自身 [必须] 遵守本条**（自推导根路径），否则它会被下一次改名一并打坏。
+> 后果：写死后任何一次 skill 改名都会让测试指向不存在的目录——实测在一次机器域拆分改名中，**2 个新增测试即因此双红**（`grep: …/skills/and-machine/…: No such file or directory`），另有 7 处只是被 git 的目录改名顺带映射过去（下次改名同样会断）。**守卫自身 [必须] 遵守本条**（自推导根路径），否则它会被下一次改名一并打坏。
 
 确定性校验：`skills/_shared/tests/check_skill_self_ref.py`（射程：`skills/and-*/tests/*.test.sh`；含负向用例）。已知覆盖边界：不覆盖 `.py` 用例中以假名做的断言夹具、以及非 `tests/` 的脚本。
 ### 4.10 外部入口寻址供给（基域名派生 + 泛解析）

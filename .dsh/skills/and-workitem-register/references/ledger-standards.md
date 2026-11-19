@@ -1,6 +1,6 @@
-# 台账操作标准（and-workitem-ledger 内部权威）
+# 台账操作标准（and-workitem-register 内部权威）
 
-本文件是 `and-workitem-ledger` 的**操作标准**：登记 / 定级 / 派发 / 关闭 / 查重 / 索引。台账 schema / 状态闭集在 `dev-notes/issues.md` / `backlog.md` 文件头；定级判据在 `norms/AGENTS-priority.md`；本文件只写操作面，不复述上述正文。
+本文件是 `and-workitem-register` 的**操作标准**：登记 / 定级 / 派发 / 关闭 / 查重 / 索引。台账 schema / 状态闭集在 `dev-notes/issues.md` / `backlog.md` 文件头；定级判据在 `norms/AGENTS-priority.md`；本文件只写操作面，不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 

@@ -15,7 +15,7 @@
 | 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
 | 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
 | 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
-| 治理 | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-ledger` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
+| 治理 | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
 | 分发 | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
 
 ## 3. 知识对象
@@ -65,7 +65,7 @@
 
 - **对象**：问题 F、需求 D、优先级。
 - **状态链**：发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭。
-- **owner**：`and-workitem-ledger`（单写者；feature 侧只写待登记清单）。
+- **owner**：`and-workitem-register`（单写者；feature 侧只写待登记清单）。
 - **门**：无门禁；定级只用于排序与取数；`P0 + 暂缓` 非法，暂缓必须写复议触发点。
 - **证据**：`issues.md` / `backlog.md` / 报告；F / D 条目带环锚与来源。
 - **终态**：关闭、派发、暂缓；跨台账分数不可比。

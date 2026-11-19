@@ -125,7 +125,7 @@ retired:
     since: 2026-11-19
 
 allow:
-  - path: skills/and-machine-manage/references/machine-standards.md
+  - path: skills/and-machine-provision/references/machine-standards.md
     reason: 改名教训（and-machine → and-machine-manage）；作为反例保留
   - path: skills/_shared/tests/check_skill_self_ref.py
     reason: 改名教训（同上）；作为反例保留

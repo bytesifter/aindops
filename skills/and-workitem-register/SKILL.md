@@ -1,0 +1,79 @@
+---
+name: and-workitem-register
+version: 0.3.0
+description: "工作项台账登记（能力 · 治理线单写者 · 执行入口=master worktree）：读入「实施发现 + 待登记清单」，查重后判定 D/F 类型并写入 dev-notes/issues.md / backlog.md（编号稳定、证据可指认），输出登记结果供调用方报告留痕，写动作以独立提交结束。当收口 / 治理中发现需入台账的事项、要把报告里的待登记清单落库时使用。反触发：定级（走 and-workitem-grade）、关闭（走 and-workitem-close）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
+metadata:
+  requires:
+    bins: [python, git]
+---
+
+# and-workitem-register 台账登记（能力 · 单写者）
+
+本 skill 是**台账登记**的唯一入口：读入待登记清单 → 查重 → 判型（D/F）→ 写台账 → 输出登记结果 → 独立提交。它不做定级、关闭、派发。
+
+**执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
+**标准权威源**：`references/ledger-standards.md`（台账操作唯一权威；grade / close / dispatch 亦引用它）。
+**共享引擎**：`../_shared/scripts/ledger/ledger.py`（台账 skill 共用；只做机械计算与校验，不写台账）。
+
+## 执行入口
+
+**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
+
+**模式**（`profile` / `action` 选择）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `register` | 能力 | 治理 | prepare | — | — | ledger, report |
+
+## 入参
+
+| 参数 | 含义 | 默认 |
+|------|------|------|
+| `input` | 待登记清单（报告节 / JSON） | 无（须显式） |
+| `ledger` | 目标台账 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` |
+
+## 安全红线（永久 · 不随档位放宽）
+
+- **单写者**：只在 master worktree 写台账；[禁止] feature 侧直接改。
+- [禁止] 编造证据 / 分数 / 关闭依据；每条 [必须] 带来源。
+- [禁止] `P0 + 暂缓`；`暂缓` [必须] 写可判定复议触发点。
+- 本 skill 不做 gate、不修代码、不合并。
+- **并发写**（F-68 判据）：写前 `git pull --ff-only` 同步；写时整文件重写，[禁止] 行内拼接；提交前重读盘面复核，与内存版漂移即停交人。
+- 共享安全地板见 `../_shared/references/safety-redlines.md`。
+
+## 义务
+
+- **[义务]** 读入待登记清单，逐条查重（同证据 / 同影响面合并）。
+- **[义务]** **判型**：现状不对（缺陷 / 债务）→ `issues.md`（F）；方向 / 能力缺失 → `backlog.md`（D）；[禁止] 混记。
+- **[义务]** 编号稳定、不复用、不重排；新增取当前最大编号 +1；证据指针 [必须] 可指认，无证据 [禁止] 登记。
+- **[义务]** 登记 / 更新状态 / 去向；当期不处置标 `暂缓` + 复议触发点。
+- **[义务]** 输出登记结果（编号 / 评分 / 档位 / 去向）供调用方报告留痕。
+- **[义务] 落库**：写动作结束 [必须] 以独立提交结束——checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): register <编号…>` → 领先 `origin/master` 即 push。判据 `references/ledger-standards.md` §九。
+
+## 停止（目标塌）
+
+台账缺失 / 待登记清单不可读 / 编号冲突无法查重 / 台账 schema 非法 → 停，报告原因；[禁止] 猜编号、猜证据。
+
+## 标准驱动
+
+- 登记 / 查重 / 索引 [必须] 运行时引用 `references/ledger-standards.md`。
+- 台账 schema / 状态闭集遵循 `./dev-notes/issues.md` / `./dev-notes/backlog.md` 文件头。
+- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+## 脚本（实现体）
+
+| 位置 | 作用 |
+|------|------|
+| `../_shared/scripts/ledger/ledger.py` | `plan`（按证据查重生成登记计划）/ `precommit`（落库前置校验） |
+
+## 反触发
+
+- 定级 / 评分 → `and-workitem-grade`；关闭 → `and-workitem-close`；派发 → `and-workitem-dispatch`。
+- 准出 / 准入 / 看管 / 废弃主流程 → `and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`。
+- 代码修复 / 审计分级 → 不在本 skill。
+
+## 与共享模块的协作边界
+
+- 台账结构与格式由 `check_issue_ledger.py` / `check_demand_backlog.py` 守卫；本 skill 只负责登记动作。
+- 评分计算可调共享引擎；判断仍归 AI / 调用方。
+- 标准由本 skill 承载，grade / close / dispatch 引用、不复制。
