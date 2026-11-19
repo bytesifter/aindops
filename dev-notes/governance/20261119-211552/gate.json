@@ -1,0 +1,47 @@
+{
+  "allowed": true,
+  "reasons": [],
+  "notes": [],
+  "per_layer": {
+    "unit": "skipped",
+    "systest": "skipped",
+    "e2e": "skipped"
+  },
+  "per_check": {
+    "shell-syntax": "pass"
+  },
+  "task_completeness": null,
+  "docs_triad": {
+    "requirements": "ok",
+    "design": "ok",
+    "test-plan": "ok",
+    "cross_refs": "ok"
+  },
+  "iteration_binding": {
+    "status": "ok",
+    "profile": "delivery",
+    "carried": [],
+    "iterations": [],
+    "declared": {},
+    "batches": {},
+    "orphans": [],
+    "undeclared": [],
+    "legacy": [],
+    "notes": []
+  },
+  "evidence_source": {},
+  "plan_source": "2026.11.19-skill-independence",
+  "iteration": "2026.11.19-skill-independence",
+  "iteration_status": null,
+  "iteration_reason": null,
+  "pure_doc": {
+    "declared": null,
+    "review": "not_declared",
+    "violations": []
+  },
+  "machine_pinning": {
+    "items": [],
+    "exempted_changes": []
+  },
+  "reverify": null
+}

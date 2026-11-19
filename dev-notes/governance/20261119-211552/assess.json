@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "gate": "triad_chain",
+      "status": "pass",
+      "source": "dev-notes/feature/2026.11.19-skill-independence/requirements.md:13-20 + design.md + test-plan.md:13-44",
+      "reason": "R-1..R-8 逐项落 D1..D6/D8 决策；三层 not_needed 各带非空理由，静态守卫（5 checker + 28 目录对拍 + 旧名扫描）为验收面，链无缺口"
+    },
+    {
+      "gate": "evidence_shape",
+      "status": "pass",
+      "source": "test-reports/latest/checks/shell-syntax.json",
+      "reason": "rc=0、code_fingerprint=fd7b80c97bc8557b1379c91d24381ad7a0965314059d9b1db110926d54ae8bbc 与待合并树一致；三层计划 not_needed 不产证据义务，无形状矛盾"
+    },
+    {
+      "gate": "task_judgment",
+      "status": "pass",
+      "source": "openspec/changes/add-iteration-draft/tasks.md:21-22 + test-reports/qualify-report.md:7,13,52",
+      "reason": "split 20/20、harvest 10/10、placeholder 11/11、skill-map 9/9；draft 7/8，未完成项 3.1 为 master 侧台账回写，已由人判（2026-11-19）放行并承接至 admit 侧"
+    },
+    {
+      "gate": "content_face",
+      "status": "pass",
+      "source": "dev-notes/feature/2026.11.19-skill-independence/README.md:80（**内容面**：norm）",
+      "reason": "准入时刻按 norm 面调 and-norm-audit，结论写入本报告「内容面审计」小节"
+    },
+    {
+      "gate": "waiver",
+      "status": "fail",
+      "source": "test-plan.md:25-27 + skills/_shared/localenv/scripts/lib/config.ps1:222 + skills/and-localenv-clean/SKILL.md:53 + .dsh/andops.yaml:21",
+      "reason": "unit not_needed 理由「无运行时代码改动」与执行面矛盾：本批含脚本迁移（R095-R099）+ localenv 声明键读取从 skills.and-localenv-govern 改为 skills.and-localenv；且三处键名互不一致，项目声明（age_days/scan_depth/deny_list）将被静默忽略，无 unit 证据覆盖"
+    },
+    {
+      "gate": "machine_pinning_judgment",
+      "status": "pass",
+      "source": "worktree_merge_check.py machine_pinning",
+      "reason": "items=[]、exempted_changes=[]，不产 finding"
+    }
+  ],
+  "recommended_disposition": "block"
+}
