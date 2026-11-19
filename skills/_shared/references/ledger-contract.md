@@ -42,6 +42,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 
 | 输入 | 输出 | 责任 |
 |---|---|---|
+| harvest 分析报告「候选 + 证据 + 建议类型」 | 新 `F-xx` / `D-xx`（最终判型 + 查重） | `and-workitem-register` |
 | qualify 报告「实施发现 + 待登记清单」 | 新 `F-xx` / 更新既有行 | master 侧 |
 | admit 收口「未合并原因 / 异常」 | 新 `F-xx` 或更新 | admit |
 | tidy / discard 执行发现 | 新 `F-xx` 或更新 | tidy / discard |
