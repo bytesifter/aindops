@@ -15,4 +15,4 @@
 
 ## 3. 台账回写（master 侧）
 
-- [ ] 3.1 D-01 / D-02 / D-13 三行状态与去向指向本 change（`and-workitem-ledger` 单写者，独立提交）
+- [ ] 3.1 D-01 / D-02 / D-13 在 master 侧由 `and-workitem-ledger` 推进为 `已立项(add-iteration-draft)` + `承接:` 三名（独立提交 + 推送）；本轮「实施发现」的 F 项不在此列（走 qualify 报告「实施发现 + 去向」→ admit 收口汇总登记）
