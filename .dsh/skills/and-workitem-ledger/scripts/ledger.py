@@ -160,6 +160,24 @@ def verify_dispatch_targets(root: Path, change: str, *, require_worktree: bool =
     }
 
 
+def precommit(root: Path) -> dict:
+    """落库前置校验：封装两个 checker，返回 ok / findings（红树 [禁止] 入库）。
+
+    checker 以仓库根相对路径调用（checkers 自带缺省寻址 dev-notes/<台账>）。
+    """
+    tests = root / "skills" / "_shared" / "tests"
+    findings: list[str] = []
+    for name in ("check_issue_ledger.py", "check_demand_backlog.py"):
+        proc = subprocess.run(
+            [sys.executable, str(tests / name), str(root)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(root),
+        )
+        lines = [l for l in (proc.stdout or "").splitlines() if l.startswith("[")]
+        if proc.returncode != 0:
+            findings.extend(lines or [f"{name} rc={proc.returncode}"])
+    return {"ok": not findings, "findings": findings}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="台账评分 / 登记计划")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -183,6 +201,9 @@ def main(argv: list[str] | None = None) -> int:
     p_dv.add_argument("--change", required=True)
     p_dv.add_argument("--root", default=".", help="仓库根（master worktree）")
     p_dv.add_argument("--require-worktree", action="store_true", help="终态校验：树已建且已注册")
+
+    p_pc = sub.add_parser("precommit", help="落库前置校验：封装两个台账 checker（红树禁止入库）")
+    p_pc.add_argument("--root", default=".", help="仓库根")
 
     args = parser.parse_args(argv)
 
@@ -232,6 +253,11 @@ def main(argv: list[str] | None = None) -> int:
         result = verify_dispatch_targets(
             Path(args.root), args.change, require_worktree=args.require_worktree
         )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result["ok"] else 1
+
+    if args.command == "precommit":
+        result = precommit(Path(args.root))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["ok"] else 1
 

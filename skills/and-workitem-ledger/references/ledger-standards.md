@@ -73,6 +73,24 @@
 
 **已派发并承接就绪** = 锁定提交已推送 + worktree 已建且注册 + 会话已迁入。三件任一不满足即未达终态，按失败矩阵处置。
 
-**最后更新**：2026-11-18
-**版本**：0.2.0
+## 九、落库（全部写 mode 的提交义务）
+
+register / grade / close / dispatch 的写动作结束 [必须] 以独立提交结束；committer = skill 本身（D-12 裁决），调用方与人不承担提交记忆义务。判据依据：`base-definition.md` §二「产物必达」。
+
+### 9.1 序列
+
+1. **前置复核（三道并发防线，F-68 判据）**：写前 `git pull --ff-only` 同步 master；写时整文件重写（[禁止] 行内拼接——行粘连的成因）；提交前重读盘面对比内存版，漂移即停交人。
+2. **checker 双绿**：`check_issue_ledger.py` / `check_demand_backlog.py` rc=0（可经 `scripts/ledger.py precommit` 封装调用）。红则回退本次改动（`git checkout -- <台账>`，改动未提交，回退无损），[禁止] 把红树提交入库。
+3. **独立提交**：`git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): <mode> <编号…>`。
+4. **推送**：`rev-list --count origin/master..master > 0` → `push`（与 admit 收口提交的发布判据同款，不另造口径）。push 失败 → 停并报告，提交已在本地，[禁止] `--force`；origin 不可达 → 记 `push deferred`，不阻断写动作，下一动作顺带补推。
+
+### 9.2 纪律
+
+- **独立提交**：[禁止] 并入任何收口提交（admit / tidy / discard 的收口提交只含各自产物）；两者[禁止]混装。
+- **幂等**：无差异不提交。
+- **粒度 = 一次动作一个提交**：register 三条 + close 一条分两次调用即两个提交；revert 粒度对齐动作粒度，台账提交历史本身即履历。
+- **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <mode> …`。
+
+**最后更新**：2026-11-19
+**版本**：0.3.0
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md`、`scripts/ledger.py`

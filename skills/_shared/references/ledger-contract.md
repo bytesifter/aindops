@@ -1,4 +1,4 @@
-﻿# 台账契约（Ledger Contract）
+# 台账契约（Ledger Contract）
 
 本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../norms/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
 
@@ -47,6 +47,8 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 | tidy / discard 执行发现 | 新 `F-xx` 或更新 | tidy / discard |
 | 需求（方向 / 能力缺失） | `D-xx` | master 侧 / 人 |
 | **dispatch 出口** | `已派发` 行（含承接）+ 就绪 worktree | ledger `dispatch` |
+
+- **落库义务**：台账写动作 [必须] 以独立提交结束（`docs(ledger): <mode> <编号…>`）+ 领先即 push；[禁止] 并入收口提交。义务正文唯一权威：`../../and-workitem-ledger/references/ledger-standards.md` §九。
 
 - 下游 [必须] 逐条核对：已登记 / 合并 / 暂缓（复议点）；[禁止] 静默丢。
 - 台账登记结果 [必须] 在收口 / 治理报告里留痕（编号 + 评分 + 去向）。
