@@ -29,12 +29,13 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 发现 / 提出
   -> 查重
   -> 定级（评分 + 档位，按 AGENTS-priority §七）
-  -> 派发 / 暂缓
+  -> 派发 / 暂缓     ← 派发动作锚：and-workitem-ledger `dispatch`（流程，门=人工确认）
   -> 关闭（移入索引，写关闭依据与日期）
 ```
 
 - **定级不是门禁**：分数只用于排序与取数，不参与准出 / 准入。
 - `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
+- **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记 `承接: <迭代>/<worktree>/<branch>`（checker 断言）；锁定（提交已推送）先于建树，判据 `../../and-workitem-ledger/references/ledger-standards.md` §八。
 - 关闭 [必须] 复核派发项：归档该 change 时关闭其派发的台账项。
 
 ## 四、交接缝（S2 治理 ↔ 交付）
@@ -45,6 +46,9 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 | admit 收口「未合并原因 / 异常」 | 新 `F-xx` 或更新 | admit |
 | tidy / discard 执行发现 | 新 `F-xx` 或更新 | tidy / discard |
 | 需求（方向 / 能力缺失） | `D-xx` | master 侧 / 人 |
+| **dispatch 出口** | `已派发` 行（含承接）+ 就绪 worktree | ledger `dispatch` |
+
+- **落库义务**：台账写动作 [必须] 以独立提交结束（`docs(ledger): <mode> <编号…>`）+ 领先即 push；[禁止] 并入收口提交。义务正文唯一权威：`../../and-workitem-ledger/references/ledger-standards.md` §九。
 
 - 下游 [必须] 逐条核对：已登记 / 合并 / 暂缓（复议点）；[禁止] 静默丢。
 - 台账登记结果 [必须] 在收口 / 治理报告里留痕（编号 + 评分 + 去向）。
@@ -63,6 +67,6 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 - 本契约不定义列 schema；schema 在台账文件头。
 - 跨台账分数不可比；只在同一台账 / 同一迭代内排序。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-18
+**版本**：2.1
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`

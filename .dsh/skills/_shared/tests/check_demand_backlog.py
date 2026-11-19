@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """check_demand_backlog —— 需求台账结构校验（`dev-notes/backlog.md`，纯标准库）
 
 判据（schema / 状态闭集来自台账文件头，单一权威）：
   - 编号 `D-<n>` 唯一（跨开放表与索引段，稳定不复用）；
   - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`（判据 norms/AGENTS-priority.md §七，与 check_issue_ledger 同款）；
-  - 开放表状态 ∈ {待立项, 已立项(<change>), 暂缓}；`已立项` 去向 [必须] 非空；
+  - 开放表状态 ∈ {待立项, 已立项(<change>), 暂缓}；`已立项` 去向 [必须] 非空且含 `承接:`（派发承接记录，判据 ledger-standards §八）；
     `暂缓` 的去向 [必须] 含「复议触发点」；
   - 开放表优先级 ∈ {P0, P1, P2}；需求 / 证据 / 影响 [禁止] 为空；
   - 索引段结果 ∈ {已交付, 已拒绝}；`已拒绝` 依据 [必须] 含「理由」；
@@ -74,8 +74,11 @@ def check(path: Path):
             findings.append(f"{iid} 优先级非法：{priority}")
         if not OPEN_STATUS.match(status):
             findings.append(f"{iid} 状态非法：{status}")
-        if status.startswith("已立项") and not disposition:
-            findings.append(f"{iid} 已立项但去向为空")
+        if status.startswith("已立项"):
+            if not disposition:
+                findings.append(f"{iid} 已立项但去向为空")
+            elif "承接:" not in disposition:
+                findings.append(f"{iid} 已立项但去向缺承接记录（格式：承接: <迭代>/<worktree>/<branch>）")
         if status == "暂缓" and "复议触发点" not in disposition:
             findings.append(f"{iid} 暂缓但去向缺复议触发点")
         if not demand or not evidence or not impact:
