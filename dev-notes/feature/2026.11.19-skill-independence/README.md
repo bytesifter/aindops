@@ -16,10 +16,10 @@
 - 本轮已完成的决策留痕：D-06 改判（一 mode 一 skill）、`act` 不独立、`mode` 长期保留、占位只留文档、发布环与运营环本轮不做、harvest 采 C 方案。
 - 迭代三件套是本迭代验收面；change 工件（proposal / design / tasks）是施工面，两者互引不互相替代。
 - 规划材料落 `docs/reference/skill-map.md`（目标清单 + 五环图），不新增架构正文（`system-model.md` 仍是架构单一权威）。
-- **计划中的姐妹 change（尚未建，不入页脚清单）**：`refactor-harvest-three-layer` / `add-iteration-draft` / `move-version-placeholder-to-docs` / `author-skill-map`；每条建成后再更新页脚 `**change 清单**`（迭代 ↔ 携带集双向一致判据要求清单成员都在携带集内）。
+- 5 条 change 均已建档（`openspec/changes/`），页脚清单与携带集一致（迭代 ↔ 携带集双向一致判据）。
 
 **批次**：2026.11.19
-**change 清单**：split-skills-single-mode
+**change 清单**：split-skills-single-mode, refactor-harvest-three-layer, add-iteration-draft, move-version-placeholder-to-docs, author-skill-map
 **内容面**：norm
 **分支**：feature/split-skills-single-mode
 
