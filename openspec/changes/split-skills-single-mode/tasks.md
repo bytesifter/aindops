@@ -30,4 +30,4 @@
 - [x] 4.1 `check_skill_contracts.py` / `check_skill_residue.py` / `check_skill_copy_sync.py` / `check_norms.py <仓库根>` / `check_docs.py` 全绿
 - [x] 4.2 28 个 `and-*` 目录与 `.dsh/skills` 28 目录逐名一致；`git ls-tree` 与 manifest 清单一致
 - [x] 4.3 旧名扫描 0 命中（活跃面）；`dev-notes/` 与归档 change 不扫
-- [ ] 4.4 迭代三件套与证据随本迭代产出，交 `and-feature-qualify` 准出
+- [x] 4.4 迭代三件套与证据随本迭代产出，交 `and-feature-qualify` 准出
