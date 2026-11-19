@@ -14,7 +14,7 @@
 | **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) | 3.x 已建 |
 | **technical** | 维护者 | 具体怎么做（schema / 契约 / 引擎） | [technical/mode-system.md](technical/mode-system.md) / [technical/report-renderer.md](technical/report-renderer.md) | 3.x 部分已建 |
 | **guide** | 项目方 / 操作者 | 怎么用、怎么接入、怎么扩展 | [user-guide/operator.md](user-guide/operator.md) | 3.x 已建 |
-| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema） | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) | 3.x 已建 |
+| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill） | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) | 3.x 已建 |
 | **getting-started** | 新接入者 | 最短路径跑起来 | [getting-started/quick-start.md](getting-started/quick-start.md) | 3.x 已更新 |
 
 类型边界：
@@ -31,7 +31,7 @@
 | 层 | 读者 | 顺序 | 目标 |
 |---|---|---|---|
 | **决策层** | 决策者 | [charter.md](charter.md) → [architecture/system-model.md](architecture/system-model.md) → [architecture/compatibility.md](architecture/compatibility.md) | 30 分钟内回答“为什么做、是什么、未来怎么扩展” |
-| **参考层** | 维护者 / skill 作者 | [reference/loops.md](reference/loops.md) → [reference/objects.md](reference/objects.md) → [architecture/contracts/README.md](architecture/contracts/README.md) → technical 页 | 查五环、对象、契约与 mode |
+| **参考层** | 维护者 / skill 作者 | [reference/loops.md](reference/loops.md) → [reference/objects.md](reference/objects.md) → [reference/skill-map.md](reference/skill-map.md) → [architecture/contracts/README.md](architecture/contracts/README.md) → technical 页 | 查五环、对象、skill、契约与 mode |
 | **操作层** | 项目方 / 操作者 | [user-guide/project-owner.md](user-guide/project-owner.md) → [user-guide/operator.md](user-guide/operator.md) → [getting-started/quick-start.md](getting-started/quick-start.md) | 接入、准出、准入、看管 |
 
 顶层只保留三篇决策文档；五环与对象的逐条细节在参考层，不在顶层展开。
@@ -73,6 +73,7 @@ docs/
 │   ├─ loops.md                      # 五环详情（一文件五节）
 │   ├─ objects.md                    # 对象登记 + 生命周期（一文件五节）
 │   ├─ mode-matrix.md                # skill × mode × 环
+│   ├─ skill-map.md                  # 五环 skill 清单 + 远期占位
 │   └─ report-schemas.md             # 报告 schema 索引
 └─ getting-started/
     ├─ installation.md               # 安装
@@ -102,6 +103,7 @@ docs/
 | [reference/loops.md](reference/loops.md) | 五环详情 | 3.x 已建 |
 | [reference/objects.md](reference/objects.md) | 对象登记 + 生命周期 | 3.x 已建 |
 | [reference/mode-matrix.md](reference/mode-matrix.md) | skill × mode × 环 | 3.x 已适配 |
+| [reference/skill-map.md](reference/skill-map.md) | 五环内 skill 目标清单 + 远期占位 | 3.x 新建 |
 | [reference/report-schemas.md](reference/report-schemas.md) | 报告 schema 索引 | 3.x 已适配 |
 | [getting-started/installation.md](getting-started/installation.md) | 安装 | 3.x 未改 |
 | [getting-started/quick-start.md](getting-started/quick-start.md) | 快速开始 | 3.x 已更新 |
