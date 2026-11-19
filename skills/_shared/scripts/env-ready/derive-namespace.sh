@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ================================================================
-# @component: and-env-ready/declaration/derive-namespace
+# @component: _shared/env-ready/derive-namespace
 # @desc:      只读：从 git remote origin 派生项目镜像命名空间（生成 deploy/project.yaml 的
 #             首键 namespace 用）。规则 = git remote get-url origin | basename | 去 .git |
 #             归一化（小写、非字母数字转 -、折叠 / 去首尾 -、≤63）。[禁止] 用工作目录名派生。

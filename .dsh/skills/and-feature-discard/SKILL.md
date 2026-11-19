@@ -29,17 +29,14 @@ metadata:
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|
 | `apply` | 流程 | 环境 | gate→destroy | 授权对象已删 | 人工/复验 | reclaim, safety |
-| `report-only` | 能力 | 环境 | observe→assess | — | — | report |
 
 
 ## 入参
 
 | 参数 | 含义 | 默认 |
 |------|------|------|
-| `profile` | 档：`apply` / `report-only` | `apply` |
-| 报告 | 候选来源（分支台账 C 类孤儿为主 + `and-env-tidy` 报告作现场补充；均应带尖端 SHA） | 自动定位（见 `references/discard-standards.md` §二） |
+| `报告` | 候选来源（分支台账 C 类孤儿为主 + `and-env-tidy` 报告作现场补充；均应带尖端 SHA） | 自动定位（见 `references/discard-standards.md` §二） |
 
-- `report-only` = 只读候选 + 逐个归纳，**不询问、不删除**。
 - `apply` = 候选 → 归纳 → 人挑选 → 复验 → 删除；人未挑选的对象一律保留。
 
 ## 安全红线（永久 · 不随档位放宽）

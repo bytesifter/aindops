@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ================================================================
-# @component: and-env-ready/checks/check
+# @component: _shared/env-ready/check
 # @desc:      只读五面诊断——对当前项目逐面判定：
 #               配置（指针 / 声明面 active+env / 机器声明面 machines/<active>.env /
 #                     执行环境面 exec-env.local.env / 项目层面 deploy 环境配置 + project.yaml）·
@@ -27,7 +27,7 @@ AD_JSON=0
 
 usage() {
     cat <<'EOF'
-and-env-ready 只读五面诊断（配置 / skill / 机器 / 项目实现 / 制品）
+env-ready 只读五面诊断（diagnose / fix / warm 共用）（配置 / skill / 机器 / 项目实现 / 制品）
 
 用法: check.sh [--repo <路径>] [--json]
   --repo <路径>  仓库根（缺省自 $PWD 上溯找声明面（.opencode/ 或 .dsh/ 下的 andops.yaml））
@@ -495,7 +495,7 @@ if [ "${AD_JSON}" = 1 ]; then
     done
     printf ']}\n'
 else
-    printf 'and-env-ready 就绪度报告（五面：配置 / skill / 机器 / 项目实现 / 制品）\n'
+    printf 'env-ready 就绪度报告（五面：配置 / skill / 机器 / 项目实现 / 制品）\n'
     printf '  项目   : %s（%s）\n' "${PROJ}" "$([ "${SRC_MODE}" = 1 ] && echo 源仓库模式 || echo 下游模式)"
     printf '  仓库根 : %s\n' "${ROOT}"
     for it in "${ITEMS[@]}"; do

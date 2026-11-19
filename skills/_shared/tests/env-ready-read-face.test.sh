@@ -10,7 +10,7 @@
 # ================================================================
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CHECK="${HERE}/../scripts/checks/check.sh"
+CHECK="${HERE}/../scripts/env-ready/check.sh"
 
 pass=0; fail=0
 t() { # $1=desc  $2=期望  $3=实际

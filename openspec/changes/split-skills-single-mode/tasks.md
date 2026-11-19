@@ -9,7 +9,7 @@
 
 ## 2. 拆包（6 → 17）
 
-- [ ] 2.1 `and-env-ready` → `and-env-diagnose` / `and-env-fix` / `and-env-warm`（正文按 mode 切分，references 随包）
+- [x] 2.1 `and-env-ready` → `and-env-diagnose` / `and-env-fix` / `and-env-warm`（正文按 mode 切分，references 随包）
 - [x] 2.2 `and-env-tidy` → `and-env-tidy`（apply）/ `and-env-inspect`（report-only）
 - [x] 2.3 `and-feature-discard` → `and-feature-discard`（apply）/ `and-feature-inspect`（report-only）
 - [ ] 2.4 `and-localenv-govern` → `and-localenv-clean` / `and-localenv-migrate`
