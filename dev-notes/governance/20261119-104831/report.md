@@ -75,12 +75,18 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | 隔离树 `master-t2-20261119-104831` @ `39ca3af5`（origin/master，detached）→ `check --json` = `{"overall":"pass"}` → `build` 幂等成功（零工作负载零镜像产出）→ `up` 幂等建 ns `andops-master`；`warm` 钩子入口未暴露（`--help` 无该动词），记「不适用」 |
+| unit | 已执行 | andops 520/520 pass；cli 115 pass + 2 skip / 0 failed；载体 `shared-runner`；指纹 `bba69153`；`evidence/unit/{andops,cli}/summary.json`（异步提交 → 终态确认 → `test --collect` 收证，Job 收证即清） |
+| integration（系统内） | 已执行 | systest andops 29/29 pass；载体 `shared-runner`；指纹 `bba69153`；`evidence/systest/andops/summary.json` |
+| e2e | 已执行 | pass（套件级 1 例；演练步 build / up / check / smoke / recycle×2 / entry-contract 全过，rc=0；指纹 `bba69153`）；`evidence/e2e/summary.json`；另跑声明静态检查 `checks/shell-syntax.json` rc=0 |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，按 `delivery` 档三层全跑；失败**不阻断收口**，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
+- **T2 执行事实（追加）**：在**独立 detached 隔离树** `/root/.andops/worktrees/andops/master-t2-20261119-104831` @ `39ca3af5`（= 本轮已推送的 origin/master，非共享 master worktree）内执行；偏序 `check → unit → static → build → up → systest → e2e`（`unit` 先于构建，`verification-pipeline.md` §一）；一轮一个证据目录——全部入口调用（`test --async` / `test --collect` / `test --layer static` / `build` / `up` / `test --layer e2e`）经同一显式 `EV_ROOT=/root/.andops/tmp/andops/admit-20261119-104831/evidence` + `EV_LATEST=.` 驱动，五份 `summary.json`（unit×2 / systest / e2e）与 `checks/shell-syntax.json` 指纹同为 `bba69153`（= `39ca3af5` 树）。长动作全异步（`--async` 取句柄 → 终态确认 → `test --collect` 收证），判定只读 `summary.json`，未以任何退出码作结论。
+- **F-83 现场验证（追加）**：`test --layer static` 收证后入口输出「`Job 清理：andops-static-shell-syntax-1795059041`」，Job 收证即清生效；T2 末 ns 内无 Job / pod 残留，ns 本身由 `recycle` 回收。
+- **T2 偏差 1（wait 动词不可用，已登记 F-99）**：三件顺序的第 2 环 `wait --job` 在 detached 隔离树内必失败——`wait` 未列入入口 `--help` 动词表，且 `--branch` 缺省按**当前树**派生 ns（detached 树派生 `andops-detached-39ca3af5`，与提交侧 `--branch master` 的 `andops-master` 不一致）。处置：改用**只读** `kubectl -n andops-master get jobs` 做终态确认（Job conditions 即判定权威，未发明第二判据），终端结论仍由 `test --collect` 产出；补 `--branch master` 重试亦因 Job 已被 collect 清而报查无此 Job（证明 ns 派生已正确）。已登记 F-99（P2），失败处置按「记账 + 继续」，不阻断收口。
+- **T2 证据回传（追加）**：目标机 `evidence/` 共 24 文件，按留档闭集剔除 3 个 `.handle` 认领锚 → **21 文件**（`unit/{andops,cli}/{summary.json,report.md}`、`systest/andops/{summary.json,report.md}`、`e2e/{summary.json,report.md}`、`checks/shell-syntax.json` + `runs/` 4 批次原始件：unit×2 / checks / systest / e2e）经 `scp` 回传入库至 `dev-notes/governance/20261119-104831/evidence/`；三项验收——① 文件名集合相等（21/21）、② 逐件 sha256 相等（21/21）、③ 目标机隔离树 `git status --porcelain -uall` = 0 行。
+- **T2 回收（追加）**：隔离树按 `safety-redlines.md` §三 处置——普通 0 行、忽略件 11 条目（`cli/node_modules` 248 / 7 个 `__pycache__` 76 / `.pytest_cache` 4，逐目录 `git ls-files` 均为 0、`.gitignore` 抽样覆盖，判据① 例外）→ `git worktree remove` rc=0（无 `--force`），注册 0 + DIR_GONE；一次性域 `/root/.andops/tmp/andops/admit-20261119-104831/` 用后即清（TMP_GONE）；`andops-master` ns 经入口 `recycle` 回收（已回收=1），`kubectl get ns` 无 andops ns 残留。
+- **T2 豁免（追加）**：无跳层——按 `delivery` 档三层全跑（unit / systest / e2e），不继承 feature 计划的两处 `not_needed`（`integration-standards.md` §3.1）；本节无「T2 豁免」行。
 
 ### T2 豁免（独立人工确认）
 
@@ -96,8 +102,10 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 复跑 | 本轮登记两条后已 rc=0 |
-| `check_norms.py` | 待 T2 复跑 | 正确形态 `check_norms.py <仓库根>`（`norms` 子路径为误用形态，会报「受管标准文件缺失」） |
+| `check_issue_ledger.py` | rc=0 | 2026-11-19 11:39，`[issue-ledger] OK`（含 T2 新登记 F-99） |
+| `check_norms.py` | rc=0 | 2026-11-19 11:39，正确形态 `check_norms.py <仓库根>`：errors=0 / warnings=0（`norms` 子路径为误用形态，会报「受管标准文件缺失」） |
+| `check_lifecycle_object_list.py` | rc=0 | 2026-11-19 11:39，A=26 / B=24 / 8 个实例文件 |
+| `check_docs.py` / `check_skill_copy_sync.py` | rc=0 / rc=0 | 2026-11-19 11:39，`[docs] OK` / 副本 0 处不一致 |
 
 ## 生命周期对象清单
 
@@ -127,6 +135,13 @@
 | local-worktree-1 | local-worktree | D:/code/andops/.agents/worktrees/workitem-ledger-closure | ephemeral | repo | admit | reclaimed | reclaim | null | `git worktree remove` rc=0；注册 0 + 目录消失；前置 = 所属会话已归档；path=whitelist（.pytest_cache + 3 个 __pycache__） | null | null | null |
 | session-1 | session | session-f64d0d9f-3297-4739-9ef1-cca25544be39 | ephemeral | host | admit | archived | archive-session | null | `archive_session(wait_cleanup_ms=15000)` → 「已归档」；检出清理 = scheduled（分支始终保留） | null | null | null |
 | report-admit | report | dev-notes/governance/20261119-104831/report.md | durable | repo | admit | created | report | null | 本报告（T1 骨架随 T1 提交入库，T2 只追加） | null | null | null |
+| t2-worktree | target-worktree | /root/.andops/worktrees/andops/master-t2-20261119-104831 | ephemeral | machine | admit | reclaimed | reclaim | null | detached @ origin/master 39ca3af5；`git worktree remove` rc=0（无 `--force`）；注册 0 + DIR_GONE；path=whitelist（.pytest_cache + cli/node_modules 248 + 7 个 __pycache__ 76，逐目录 tracked=0） | null | null | null |
+| t2-job-unit-andops | job | andops-unit-andops-bba69153 | ephemeral | machine | admit | reclaimed | collect | null | unit/andops pass 520/520；collect 后即清 Job | null | null | null |
+| t2-job-unit-cli | job | andops-unit-cli-bba69153 | ephemeral | machine | admit | reclaimed | collect | null | unit/cli pass 115 + 2 skip；collect 后即清 Job | null | null | null |
+| t2-job-systest | job | andops-systest-andops-bba69153 | ephemeral | machine | admit | reclaimed | collect | null | systest/andops pass 29/29；collect 后即清 Job | null | null | null |
+| t2-job-static | job | andops-static-shell-syntax-1795059041 | ephemeral | machine | admit | reclaimed | reclaim | null | shell-syntax rc=0；同步收证后即清 Job | null | null | null |
+| t2-k8s-ns | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | null | 入口 `recycle --env test --branch master`：已回收=1；`kubectl get ns` 无 andops ns | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261119-104831/evidence/ | durable | repo | admit | promoted | promote | null | 21 文件回传入库（闭集剔除 3 个 `.handle`）；集合 21/21、sha256 21/21、目标树 status 空 | null | null | null |
 
 ## 未合并（原因）
 
@@ -156,7 +171,8 @@
 
 - **F-97（规范 / P2）合并带入 UTF-8 BOM**：`norms/AGENTS-docs.md:1` 首 3 字节 = `239,187,191`，来自 feature 分支 `6dbfd6af` 的一次编辑；`check_norms.py .` 与 `check_docs.py` 均 rc=0（无 BOM 检测项）。去向：`normalize-utf8-bom-guard`（拟立）。
 - **F-98（skill / P1）准出侧迭代 C 表不满足契约 §4.2 闭集**：本迭代 9 行 18 处问题（`object_type` `evidence` 非 A 表值、`job` owner 写 `repo`、`state` 用自由词、`next_action` 自由文本），`check_lifecycle_object_list.py` rc=1 且不在准出门禁面。去向：`align-iteration-ctable-to-contract`（拟立）。
-- 两条均已在本轮以独立台账提交落库（`docs(ledger): 登记 F-97 ... F-98 ... 20261119-104831`），按 `ledger-standards.md` §九 committer = skill。
+- **F-99（入口 / P2）异步族第 2 环 `wait --job` 在 detached T2 树内必失败**：`wait` 未列入入口 `--help` 动词表，`--branch` 缺省按当前树派生 ns → detached 树派生 `andops-detached-<fp8>`，与提交侧 `andops-master` 不一致。去向：`document-async-verbs-and-ns-derivation`（拟立）。
+- 三条均已在本轮以独立台账提交落库（`docs(ledger): 登记 F-97 ... F-98 ...`、`docs(ledger): 登记 F-99 ...`），按 `ledger-standards.md` §九 committer = skill。
 
 ## 图例
 
