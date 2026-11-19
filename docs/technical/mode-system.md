@@ -17,7 +17,7 @@ skill（包）
   └─ mode: provision      flow       环=环境   线=环境.基础设施
 ```
 
-- 同一 skill 可同时有 flow 与 capability mode（如 `and-machine-manage` / `and-env-tidy`）。
+- 同一 skill 可同时有 flow 与 capability mode——但当前形态是例外（一 skill 一 mode）；回摆仅在「同一对象、同一门、同一终态、动作不可分」时发生（判据见 §2 末条与 `../../norms/AGENTS-skill.md` §三）。
 - 类型表不再按 skill 打一个标签；每个 mode 声明自己的 `type / 环 / 线 / path / terminal / gate / contracts`。
 - `mode` 层**长期保留**；当前形态 = 一 skill 一 mode（判据 `../../norms/AGENTS-skill.md` §三）。包内多 mode 仅在「同一对象、同一门、同一终态、动作不可分」时回摆。
 
@@ -51,7 +51,7 @@ skill（包）
 
 ## 5. 示例
 
-`and-machine-manage`：
+`and-machine-provision`：
 
 | mode | 类型 | 环 | 线 | 路径 | 终态 | 门 |
 |---|---|---|---|---|---|---|

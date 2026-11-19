@@ -116,7 +116,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 
 1. **主信号一**：领先提交主题（`git log master..<branch> --oneline`，AI 归并为主题句）。
 2. **主信号二**：现场携带 change 的 proposal「Why / What」摘要（读 worktree 内 `openspec/changes/<name>/proposal.md`）。
-3. **参考信号**：会话标题——只作检索入口与补充语境，[禁止] 直接当主要内容（校准集反例：`add-runner-go-image` 现场会话标题「and-machine-manage 修复任务」，与现场实际不符，陷阱 4）。
+3. **参考信号**：会话标题——只作检索入口与补充语境，[禁止] 直接当主要内容（校准集反例：`add-runner-go-image` 现场会话标题「and-machine-provision 修复任务」，与现场实际不符，陷阱 4）。
 
 - 输出 1-3 句「该现场在做什么」；[禁止] 空泛套话（如「进行中」）。
 - [禁止] 单独以会话标题充当主要内容：标题是索引，不是内容；内容 [必须] 由信号一 / 信号二供给。

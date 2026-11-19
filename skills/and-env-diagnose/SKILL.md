@@ -1,7 +1,7 @@
 ---
 name: and-env-diagnose
 version: 0.1.0
-description: "项目五面只读诊断（执行入口=当前项目，可分发）：对配置（声明面根 / 机器声明面 / 项目层面 deploy 配置）· skill（工具面 / 副本 / 漂移）· 机器（环境就绪经入口 check --json + 机器底座只读转述）· 项目实现（入口契约可观测形态）· 制品（镜像清单与命名）逐面产出绿 / 红 / 跳过 + 原因，并出就绪度报告（`--json` 机器读面）。只读：不修复、不整备、不动机器。当用户要求检查项目配置与就绪、and init/update 后上手诊断时使用。反触发：配置修复（走 and-env-fix）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复 / 回收（走 and-machine-manage）、机械安装 / 更新（走 and CLI）、部署环境诊断（走 and-feature-qualify / and-feature-admit / and-env-tidy）。"
+description: "项目五面只读诊断（执行入口=当前项目，可分发）：对配置（声明面根 / 机器声明面 / 项目层面 deploy 配置）· skill（工具面 / 副本 / 漂移）· 机器（环境就绪经入口 check --json + 机器底座只读转述）· 项目实现（入口契约可观测形态）· 制品（镜像清单与命名）逐面产出绿 / 红 / 跳过 + 原因，并出就绪度报告（`--json` 机器读面）。只读：不修复、不整备、不动机器。当用户要求检查项目配置与就绪、and init/update 后上手诊断时使用。反触发：配置修复（走 and-env-fix）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复 / 回收（走 and-machine-provision）、机械安装 / 更新（走 and CLI）、部署环境诊断（走 and-feature-qualify / and-feature-admit / and-env-tidy）。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -31,7 +31,7 @@ metadata:
 |----|--------------|
 | 配置 | `声明面根`（`andops.yaml` / `exec-env.local.env` / manifest / 副本）· 机器声明面 `machines/<m>.env` 与 `machines/active`（判据 `./norms/AGENTS-deploy.md` §九）· 项目层面 `deploy/envs/<env>.env` 与 `deploy/project.yaml` |
 | skill | 工具面 / 副本一致性 / 版本漂移 |
-| 机器 | 环境就绪（**只读**，经入口 `check --json` 就绪读面；未产出 JSON → 位置态跳过）· 机器底座（**只读转述** `and-machine-manage check`；仅 andops，下游 SKIP） |
+| 机器 | 环境就绪（**只读**，经入口 `check --json` 就绪读面；未产出 JSON → 位置态跳过）· 机器底座（**只读转述** `and-machine-provision check`；仅 andops，下游 SKIP） |
 | 项目实现 | 入口契约的**可观测形态**（判据 `./norms/AGENTS-deploy.md` §三；入口存在 / 标准动词具备 / 就绪读面形态） |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 |
 
@@ -44,14 +44,14 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - **只读**：诊断不发任何写动作；[禁止] 修复 / 整备 / 生成声明（分别走 `and-env-fix` / `and-env-warm`）。
-- [禁止] **机器写**动作（供给 / 修复 / 回收 → `and-machine-manage`）。
+- [禁止] **机器写**动作（供给 / 修复 / 回收 → `and-machine-provision`）。
 - [禁止] **改实现**（`deploy/*` 脚本语义 → 项目自身）；[禁止] 重复机械安装动作（→ `and` CLI）。
-- [禁止] 直连集群 / 机器执行**写**动作；[禁止] 判运行态（归 ops 三件套 / `and-machine-manage`）。
+- [禁止] 直连集群 / 机器执行**写**动作；[禁止] 判运行态（归 ops 三件套 / `and-machine-provision`）。
 - 共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
 
 ## 需要做的事（义务）
 
-- **[义务] 只读五面诊断**：配置 / skill / 机器 / 项目实现 / 制品。逐面产出**绿 / 红 / 跳过 + 原因**。机器面经**就绪读面**（入口 `check --json`）判**环境就绪**（含应用 / 镜像）；入口**未产出** JSON（执行机非目标机）→ **跳过（位置态）** + 引导「须在目标机 worktree 内执行」，[禁止] 记为未就绪红项。机器面另 [必须] **只读转述**机器底座（`and-machine-manage check`；仅 andops，下游 SKIP），[禁止] 重新判定 / 动写。
+- **[义务] 只读五面诊断**：配置 / skill / 机器 / 项目实现 / 制品。逐面产出**绿 / 红 / 跳过 + 原因**。机器面经**就绪读面**（入口 `check --json`）判**环境就绪**（含应用 / 镜像）；入口**未产出** JSON（执行机非目标机）→ **跳过（位置态）** + 引导「须在目标机 worktree 内执行」，[禁止] 记为未就绪红项。机器面另 [必须] **只读转述**机器底座（`and-machine-provision check`；仅 andops，下游 SKIP），[禁止] 重新判定 / 动写。
 - **[义务] 语义判定**：适用性（读声明 `env`，[禁止] 存在性推断）、自洽（`active` ↔ `machines/<active>.env`）、机器键 schema。
 - **[义务] 产出就绪度报告**（人读；`--json` 机器读面），含逐面状态、原因、整体结论与 `env` 声明、红项**下一步引导**（修复 → `and-env-fix` / 整备 → `and-env-warm` / 人工）。
 

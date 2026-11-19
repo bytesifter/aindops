@@ -21,9 +21,9 @@ and list
 
 ## 2. 环境环：项目就绪
 
-部署完成后，在项目内运行 `and-env-ready` 做五面只读诊断（配置 / skill / 机器 / 项目实现 / 制品），红项智能修复并复检为绿：
+部署完成后，在项目内运行 `and-env-diagnose` 做五面只读诊断（配置 / skill / 机器 / 项目实现 / 制品），红项智能修复并复检为绿：
 
-- 五面诊断口径与修复边界：见 `skills/and-env-ready/SKILL.md`（行为标准权威在其 `references/`）。
+- 五面诊断口径与修复边界：见 `skills/and-env-diagnose/SKILL.md`（行为标准权威在其 `references/`）。
 - 未就绪 → 记 `blocked`，不自愈；环境环是并行环，不占价值链阶段。
 
 ## 3. 进入定义环 / 实现环

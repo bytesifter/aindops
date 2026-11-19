@@ -14,16 +14,20 @@
 | and-feature-assess | assess | 能力 | 实现 | 交付 | — |
 | and-feature-admit | admit | 流程 | 实现 | 交付 | master 已集成 / merge gate |
 | and-version-release | release | 流程 | 发布 | 交付 | 已发布 / 发布审批（占位） |
-| and-env-ready | diagnose / fix / warm | 能力 | 环境 | 环境.项目环境 | — |
-| and-machine-manage | provision / repair | 流程 | 环境 | 环境.基础设施 | 基线就绪 / 确认+G7 |
-| | observe / act | 能力 | 环境 | 环境.基础设施 | — |
-| | retire | 流程 | 环境 | 环境.基础设施 | 已退役 / G7 |
+| and-env-diagnose | diagnose | 能力 | 环境 | 环境.项目环境 | — |
+| and-env-fix | fix | 能力 | 环境 | 环境.项目环境 | — |
+| and-env-warm | warm | 能力 | 环境 | 环境.项目环境 | — |
+| and-machine-provision | provision | 流程 | 环境 | 环境.基础设施 | 基线就绪 / 确认+G7 |
+| and-machine-repair | repair | 流程 | 环境 | 环境.基础设施 | 基线恢复 / 确认 |
+| and-machine-observe | observe | 能力 | 环境 | 环境.基础设施 | — |
+| and-machine-retire | retire | 流程 | 环境 | 环境.基础设施 | 已退役 / G7 |
 | and-worktree-audit | inventory | 能力 | 环境 | 环境 | — |
 | and-env-tidy | apply | 流程 | 环境 | 环境 | 环境收敛 / 信号+人工 |
-| | report-only | 能力 | 环境 | 环境 | — |
+| and-env-inspect | inspect | 能力 | 环境 | 环境 | — |
 | and-feature-discard | apply | 流程 | 环境 | 环境 | 授权对象已删 / 人工+复验 |
-| | report-only | 能力 | 环境 | 环境 | — |
-| and-localenv-govern | clean / migrate | 流程 | 环境 | 环境.本地 | 已清理/已迁移 / 风险+提权 |
+| and-feature-inspect | inspect | 能力 | 环境 | 环境 | — |
+| and-localenv-clean | clean | 流程 | 环境 | 环境.本地 | 已清理 / 风险+提权 |
+| and-localenv-migrate | migrate | 流程 | 环境 | 环境.本地 | 已迁移 / 风险+提权 |
 | and-norm-audit | audit | 能力 | 全环 | 知识 | — |
 | and-design-audit | audit | 能力 | 全环 | 知识 | — |
 | and-implementation-audit | audit | 能力 | 全环 | 知识 | — |
@@ -37,7 +41,7 @@
 
 - **环** = 活动归属；一个 mode 一个主环；审计 / 台账为跨环传感器，记“全环”。
 - **类型** = 流程 / 能力；环不是第三类；流程 = 环内跨格子路径 + 终态 + 门；能力 = 单格，无门。
-- `and-machine-manage` 的 id 为历史名；线已标 `环境.基础设施`，不把“机器”当整个基础设施。
+- 基础设施线已标 `环境.基础设施`，不把「机器」当整个基础设施。
 - 入口 `deploy.sh` 不是 skill，不在此表。
 
 **最后更新**：2026-11-18

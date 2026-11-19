@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-CHECK = REPO / "skills" / "and-env-ready" / "scripts" / "checks" / "check.sh"
+CHECK = REPO / "skills" / "_shared" / "scripts" / "env-ready" / "check.sh"
 
 
 def _posix_shell() -> str | None:

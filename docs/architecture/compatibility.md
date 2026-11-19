@@ -4,7 +4,7 @@
 
 - **本文**：AndOps 的**扩展与兼容性规划**——哪些能力要抽象成稳定端口，哪些只是当前实现，未来如何替换而不改活动环与对象契约。
 - **读者**：AndOps 维护者、skill 作者、需要接入新部署方式 / 新宿主 / 新基础设施的人。
-- **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/and-machine-manage/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
+- **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/and-machine-provision/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
 
 ## 2. 为什么需要扩展层
 
@@ -13,7 +13,7 @@
 扩展层的目标：**把“做什么”与“怎么做”分开**。
 
 - Port：稳定的接口契约（动词、输入、输出、证据、能力、失败态）。
-- Adapter：具体实现（`deploy.sh`、`.opencode`、`and-machine-manage` 等）。
+- Adapter：具体实现（`deploy.sh`、`.opencode`、`and-machine-provision` 等）。
 - Declaration：项目声明用哪个 adapter、哪些能力可用。
 - Conformance：adapter 必须通过端口契约测试，否则“兼容”只是宣称。
 
@@ -56,7 +56,7 @@
 | 能力声明 | `fs` / `service` / `package` / `runtime` / `cluster` / `git` 等机制支持 |
 | 失败态 | 不可达、凭据缺失、未确认、闸门 HOLD、未归类对象 |
 
-当前 adapter：`and-machine-manage`（历史名“机器域”，仅 andops）。下一候选：裸机 / VM / k8s / 云。
+当前 adapter：`and-machine-provision`（历史名“机器域”，仅 andops）。下一候选：裸机 / VM / k8s / 云。
 
 “机器”仍是基础设施下的一个对象；“infra”是域 / 端口名，不是新增层级。环境环的两个子层见 [`system-model.md`](system-model.md) §5。
 

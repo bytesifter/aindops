@@ -1,18 +1,18 @@
-# and-localenv-govern 主机清理标准（skill 内部权威）
+# and-localenv-clean 主机清理标准（skill 内部权威）
 
-本文档是 `and-localenv-govern` skill 的**行为标准唯一权威**：定义本地执行主机垃圾清理的机制语义、判定判据与护栏。本文件随 skill 分发（位于 `skills/and-localenv-govern/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+本文档是 `and-localenv-clean` skill 的**行为标准唯一权威**：定义本地执行主机垃圾清理的机制语义、判定判据与护栏。本文件随 skill 分发（位于 `skills/and-localenv-clean/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 只做**本地执行主机**的垃圾清理（观测 / 执行 / 留痕 / 建议）；远程测试机归 `and-machine-manage`，项目环境与工作树归 `and-env-tidy`。[禁止] 在本文件定义远程机器治理、项目环境回收或 git 载体处置规则。
+**边界**：本 skill 只做**本地执行主机**的垃圾清理（观测 / 执行 / 留痕 / 建议）；远程测试机归 `and-machine-provision`，项目环境与工作树归 `and-env-tidy`。[禁止] 在本文件定义远程机器治理、项目环境回收或 git 载体处置规则。
 
 ## 一、定位与加载
 
-- 归属：skill 内部参考文件（随 `and-localenv-govern` skill 分发）
+- 归属：skill 内部参考文件（随 `and-localenv-clean` skill 分发）
 - 执行入口：**本地执行主机**（agent 独跑，单次运行内全自动）
 - 触发方式：**用户输入驱动**（skill 调用即触发）；[禁止] 自动触发（无定时任务、无开机自检），[禁止] 常驻进程
 - 操作对象：当前主机上由 catalog 声明 + 机器声明共同圈定的垃圾对象（用户缓存 / 包管理器缓存 / 系统缓存 / OS 专有对象）
-- 加载条件：执行 `and-localenv-govern` 时加载
+- 加载条件：执行 `and-localenv-clean` 时加载
 - 边界：本文件只收主机清理约定
 
 ## 二、机制闭集与分派
@@ -287,7 +287,7 @@ deny-list 由机器声明提供，命中判定为**路径包含**（目标等于
 
 单行记录 [必须] 含：`ts`、`host`、`platform`、`action`、`profile`、`age_days`、`totals`、`actions`（每条含 `target` / `status` / `reason` / `reclaimed_bytes` / `bytes`）、`unknown`（`path` / `bytes`）。两个动作写**同一账本文件**，靠 `action` 字段区分。账本只追加，[禁止] 回改历史行。
 
-新增字段全部为**可选加法**，`schema` 保持 `and-localenv-govern/ledger/1`：`totals` 增 `partial` / `files_deleted` / `files_retained` / `files_failed`，`actions` 各行增三个文件计数；`app-reclaim` 动作行另增 `mechanism` / `param` / `candidates` / `skipped` / `failed` / `rollback_path`。读取侧 [必须] 对缺键按 0 处理，[禁止] 因历史行缺字段报错；历史行 [禁止] 回改。
+新增字段全部为**可选加法**，`schema` 保持 `and-localenv-clean/ledger/1`：`totals` 增 `partial` / `files_deleted` / `files_retained` / `files_failed`，`actions` 各行增三个文件计数；`app-reclaim` 动作行另增 `mechanism` / `param` / `candidates` / `skipped` / `failed` / `rollback_path`。读取侧 [必须] 对缺键按 0 处理，[禁止] 因历史行缺字段报错；历史行 [禁止] 回改。
 
 **标识迁移（改写名的遗留）**：写入侧 [禁止] 使用旧标识（历史两代前缀清单见 `scripts/lib/report.ps1` 的 `$script:HostCleanLegacySchemas`）；读取侧 [必须] 兼容清单内的旧标识并给该行标注 `legacy = true`，[禁止] 回写或就地改写历史行。判据：标识是**读取契约**不是命名装饰——改名可以，但必须保证读得回历史。守护：`tests/artifacts.test.ps1` A11。
 

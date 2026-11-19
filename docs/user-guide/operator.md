@@ -37,8 +37,8 @@
 
 ## 4. 环境环
 
-- 基础设施：`and-machine-manage` 供给 / 修复 / 观测 / 执行 / 退役；仅 andops，用户输入驱动。
-- 项目环境：`and-env-ready` 做五面诊断与配置修复；`and-worktree-audit` 盘点；`and-env-tidy` 看管；`and-feature-discard` 受控废弃。
+- 基础设施：`and-machine-provision` 供给 / 修复 / 观测 / 执行 / 退役；仅 andops，用户输入驱动。
+- 项目环境：`and-env-diagnose` 做五面诊断与配置修复；`and-worktree-audit` 盘点；`and-env-tidy` 看管；`and-feature-discard` 受控废弃。
 - 未就绪 → 记 `blocked`，不自愈；授权删除按甲 / 乙 / 丙档，逐对象复验。
 
 ## 5. 定义环

@@ -29,8 +29,8 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | governance | 环境内部 | `and-env-tidy` | `and-feature-discard` | 总览先落 → 结果补落 | `reports/governance.md` |
 | discard | 环境内部 | `and-feature-discard` | 人 | 总览 + 结果 | `reports/discard.md` |
 | audit | 知识线 | 5 审计 | 人 / 流程 | 单次 | `reports/audit.md` |
-| machine | 环境 ↔ 机器 | `and-machine-manage` | `and-env-ready` / 人 | 单次 | `reports/machine.md` |
-| readiness | 环境 ↔ 项目 | `and-env-ready` | 人 | 单次 | `reports/readiness.md` |
+| machine | 环境 ↔ 机器 | `and-machine-provision` | `and-env-diagnose` / 人 | 单次 | `reports/machine.md` |
+| readiness | 环境 ↔ 项目 | `and-env-diagnose` | 人 | 单次 | `reports/readiness.md` |
 
 - 一类报告一个 schema；[禁止] 一个流程自造第二套 envelope。
 - 既有完整模板（`../templates/qualify-report.md` 等）是该类 schema 的**正文骨架**；`reports/<type>.md` 只声明 envelope / 必填节 / 路径 / 生命周期，不复制正文。
@@ -84,8 +84,8 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | test | 迭代内 `test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋 `evidence/` |
 | governance / discard | `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md` |
 | audit | 各审计 skill 的标准落点（见其 references） |
-| machine | `dev-notes/host/<hostname>/` 或机器结果落点（见 `and-machine-manage` 标准） |
-| readiness | `dev-notes/` 就绪报告落点（见 `and-env-ready` 标准） |
+| machine | `dev-notes/host/<hostname>/` 或机器结果落点（见 `and-machine-provision` 标准） |
+| readiness | `dev-notes/` 就绪报告落点（见 `and-env-diagnose` 标准） |
 
 - 落点规则以各报告 schema 为准；本表只列常用路径，不替代 schema。
 - 时间戳目录按 `AGENTS-docs.md` §1.8；「最新报告」按最新目录名定位，[禁止] 依赖 mtime。

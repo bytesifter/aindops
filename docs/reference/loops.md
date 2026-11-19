@@ -39,7 +39,7 @@
 - **目的**：保持执行底座就绪，并回收残留；它并行于价值链，不占阶段。
 - **触发**：项目接入、机器变化、对象空闲、残留暴露、部署请求、会话闲置。
 - **对象**：基础设施对象（机器 / runtime 组件 / registry / cluster / network / storage / monitor）与项目环境对象（项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime 实例）。
-- **负责**：`and-machine-manage`（基础设施，历史名“机器域”，仅 andops）；`and-env-ready`（项目就绪）；`and-worktree-audit`（盘点）；`and-env-tidy`（看管）；`and-feature-discard`（受控废弃）；`and-localenv-govern`（本地环境）。
+- **负责**：`and-machine-provision`（基础设施，历史名“机器域”，仅 andops）；`and-env-diagnose`（项目就绪）；`and-worktree-audit`（盘点）；`and-env-tidy`（看管）；`and-feature-discard`（受控废弃）；`and-localenv-clean`（本地环境）。
 - **门**：readiness（`check --json`）；人工确认；删除 / 回收授权（甲 / 乙 / 丙档）；G7 机主闸门。
 - **处置**：就绪 → 供实现 / 发布消费；未就绪 → 记 `blocked`，不自愈；残留 → 回收 / 保留 / 归档；无主对象 → 报告后受控删除。
 - **证据**：机器结果、就绪报告、盘点报告、治理报告、回收四态账、授权回执。

@@ -33,7 +33,7 @@ Z 层（抽象层级）                  权限（能做什么）
 |---|---|---|---|---|---|---|---|
 | **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人；`and-requirement-harvest` / `and-workitem-ledger`；5 审计为传感器；`qualify` / `admit` 收口时回写 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建 |
 | **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
-| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施对象 + 项目环境对象 | `and-machine-manage`（基础设施，历史名“机器域”）/ `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建 |
+| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施对象 + 项目环境对象 | `and-machine-provision`（基础设施）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建 |
 | **发布** | 把候选制品变成已发布版本 | 实现环产出候选制品，准备上线 | 制品 / 版本 / 发布审批 / 生产部署 / 回滚 | `and-version-release`（占位）；`deploy/deploy.sh` 为参考 adapter | 发布审批；生产验证 | 已发布，或已回滚 | 未建 |
 | **运营** | 观测运行中的价值，处理事故，把反馈送回定义 | 生产运行、监控告警、事故、运营复盘 | 监控 / 事故 / 运营反馈 | 未建 | 事故决策；人拍板 | 反馈已记录并进入定义环 | 未建 |
 
@@ -55,7 +55,7 @@ Z 层（抽象层级）                  权限（能做什么）
 |---|---|---|---|---|---|
 | **知识** | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
 | **交付** | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
-| **环境** | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-manage` / `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
+| **环境** | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
 | **治理** | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-ledger` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
 | **分发** | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
 
@@ -65,8 +65,8 @@ Z 层（抽象层级）                  权限（能做什么）
 
 | 子层 | 对象 | owner | 边界 |
 |---|---|---|---|
-| **基础设施（infra）** | 机器 / runtime 组件 / registry / cluster / network / storage / monitor | `and-machine-manage`（历史名“机器域”，仅 andops） | 主机层 + 平台服务层；可替换为裸机 / VM / 云 adapter |
-| **项目环境** | 项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime 实例 | `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | 项目接入、开发 / 测试部署、残留回收 |
+| **基础设施（infra）** | 机器 / runtime 组件 / registry / cluster / network / storage / monitor | `and-machine-provision`（仅 andops） | 主机层 + 平台服务层；可替换为裸机 / VM / 云 adapter |
+| **项目环境** | 项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime 实例 | `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 项目接入、开发 / 测试部署、残留回收 |
 
 “机器”仍是基础设施下的一个对象；“基础设施”是域 / 端口名，不是新增层级。
 
@@ -115,7 +115,7 @@ Z 层（抽象层级）                  权限（能做什么）
 |---|---|---|---|---|
 | **deploy** | `deploy/deploy.sh` | 环境 / 发布 | `build / up / check / smoke / recycle` + 就绪状态 + 证据 | Compose / Helm / Terraform / 云 CI |
 | **host** | `.opencode` / `.dsh` | 定义 + 全环 | skill / command manifest + 安装 / 更新 / 调用 | Claude Code / Codex / 其他宿主 |
-| **infra** | `and-machine-manage` | 环境 | 能力单元 + 前置条件 + 证据 | 裸机 / VM / k8s / 云 |
+| **infra** | `and-machine-provision` | 环境 | 能力单元 + 前置条件 + 证据 | 裸机 / VM / k8s / 云 |
 
 观察项：`scm` / `test` / `artifact` / `os` / `project-type`；`model/tool` 归宿主所有。端口契约、兼容矩阵、能力协商、一致性测试与版本策略见 [`compatibility.md`](compatibility.md)。
 
@@ -125,11 +125,11 @@ Z 层（抽象层级）                  权限（能做什么）
 |---|---|---|
 | 定义 | `and-requirement-harvest` / `and-workitem-ledger` / 5 审计 | 采集 / 台账 / 审计传感器 |
 | 实现 | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit` | 准出 / 判定 / 准入 |
-| 环境 | `and-machine-manage` / `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | 基础设施 / 项目环境 / 回收 |
+| 环境 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 基础设施 / 项目环境 / 回收 |
 | 发布 | `and-version-release`（占位）/ `deploy/deploy.sh`（参考 adapter） | 发布 / 部署载体 |
 | 运营 | — | 未建 |
 
-mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归属。`and-machine-manage` 的 id 为历史名，当前不改。
+mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归属。
 
 ## 10. 与 2.x 的关系
 

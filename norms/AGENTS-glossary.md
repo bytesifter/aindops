@@ -36,7 +36,7 @@
 | 部署域规范 | 概念 | 开发/测试机部署域的规则正文（对象模型 / 写权 / 接口 / 边界） | `./norms/AGENTS-deploy.md` §一、§二、§三 |
 | 实体层级（D1） | 轴（结构） | 部署域的五层实体：主机 / 平台服务 / 项目 / 环境 / 应用 | `./norms/AGENTS-deploy.md` §2.1 |
 | 写权域（D2） | 概念 | 跨层的写所有权：机器域 / 项目 git 域 / 应用 runtime 域 | `./norms/AGENTS-deploy.md` §2.2 |
-| 观测面（D3） | 轴（观测） | 诊断入口的五个面；面 ≠ 层 | `./skills/and-env-ready/references/readiness-standards.md` §二 |
+| 观测面（D3） | 轴（观测） | 诊断入口的五个面；面 ≠ 层 | `./skills/and-env-diagnose/references/readiness-standards.md` §二 |
 | 参数来源（D4） | 轴（输入） | 键类 → 声明面 → 消费者 | `./norms/AGENTS-deploy.md` §九 |
 | 保障边界（D5） | 概念 | 界内实现交付物 / 界外基础设施结果 | `./norms/AGENTS-deploy.md` §1.1 |
 | 目标机工作树 | 实体 | 目标机上按分支检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/AGENTS-deploy.md` §四、§五 |
@@ -46,13 +46,13 @@
 | 早失败义务 | 概念 | 等待类动作遇可判定失败必须提前非零退出、禁止以超时作唯一失败出口 | `./norms/AGENTS-deploy.md` §3.3 |
 | 部署周期 | 概念 | 同一环境两次 `up` 之间的生命周期段（自一次 `up` 起，至下一次 `up` 或 `recycle` 止）；数据寿命的计量单位 | `./norms/AGENTS-deploy.md` §3.4 |
 | 数据态 | 概念 | 环境中由应用运行期产生的数据内容（会话 / 业务数据 / 运行期凭据）；≠ 声明物（声明面每次 `up` 重新物化的配置与凭据） | `./norms/AGENTS-deploy.md` §3.4 |
-| 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine-manage`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
-| 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine-manage/references/machine-standards.md` |
+| 机器域 | 概念 | 目标机的机器供给与回收（runtime/registry/k8s/监控/buildkit），归 andops `and-machine-provision`（仅本仓） | `./norms/AGENTS-deploy.md` §二 |
+| 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/and-machine-provision/references/machine-standards.md` |
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 andops 安装 / 使用的 skill | `./norms/AGENTS-skill.md` §二 |
 | 被测单位 | 概念 | 测试义务的计量单位，由项目声明面 `test_units` 声明（每单位带层标志 unit / systest） | `./norms/AGENTS-test.md` §1.1、`./norms/AGENTS-deploy.md` §10.1 |
 | in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/AGENTS-openspec.md` §三、`./skills/and-feature-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/charter.md` §八 |
-| 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/AGENTS-deploy.md` §十、`./skills/and-machine-manage/references/machine-standards.md` §4.14 |
+| 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/AGENTS-deploy.md` §十、`./skills/and-machine-provision/references/machine-standards.md` §4.14 |
 | 应用基础镜像 | 概念 | **应用半**的构建基座（应用 Dockerfile 的 `FROM`）；由入口预热、随分支 / 环境回收、进镜像清单，与「平台件」相对 | `./norms/AGENTS-deploy.md` §十 |
 | 测试执行载体（runner） | 概念 | 测试 Job 的执行环境原型所对应的镜像（`carrier` 取 `shared-runner` 时的执行载体）；归属与规则同「平台件」 | `./norms/AGENTS-deploy.md` §10.1、§十 |
 | 机器读面 | 概念 | 产物受众三面之一：供程序解析的面（json 文件 / 文档内嵌 fence 块 / jsonl 账本 / `--json` 出口） | `./norms/AGENTS-writing.md` §11.1 |

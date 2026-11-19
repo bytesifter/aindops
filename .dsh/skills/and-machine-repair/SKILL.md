@@ -1,0 +1,80 @@
+---
+name: and-machine-repair
+version: 0.8.0
+description: "测试机基线修复（仅 andops · 用户输入驱动）：对既有偏差按同一能力单元集与 `pre` 拓扑序重新规划供给（幂等），收敛回基线并末段只读判定；破坏性动作显式确认，环境级破坏经机主闸门。当用户要求修复测试机偏差、把机器拉回基线时使用。反触发：首次供给 / 初始化（走 and-machine-provision）、只读观测（走 and-machine-observe）、退役回收（走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
+metadata:
+  requires:
+    bins: [bash, ssh, git]
+  distribute: false
+---
+
+# and-machine-repair 机器修复（仅本仓 · 幂等重规划）
+
+本 skill 是**机器域修复**的唯一入口：对既有偏差，按与供给同一套能力单元与 `pre` 拓扑序重新规划并收敛（幂等）。
+
+**仅本仓**：`metadata.distribute: false`——仅 andops 安装 / 使用。
+**执行载体**：`../and-machine-provision/scripts/machine.sh`（机器域共用引擎，承载者为 `and-machine-provision`）。
+**标准权威源**：`../and-machine-provision/references/machine-standards.md`（机器域唯一权威）。
+
+## 执行入口
+
+仅 **andops 仓库**内；[禁止] 在非-andops 项目执行。
+**操作对象**：`<声明面根>/machines/` 声明的机器（显式 `--machine`；缺省取 `machines/active`）。
+
+**模式**（`profile` / `action` 选择）：
+
+| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
+|------|------|----|------|------|----|------|
+| `repair` | 流程 | 环境.机器 | prepare→execute→assess | 基线恢复 | 确认 | declaration, safety |
+
+## 入参
+
+| 参数 | 含义 | 默认 |
+|------|------|------|
+| `machine` | 目标机器名 | 缺省取 `machines/active` |
+| `plan` | 只打印拓扑序，不执行 | 关 |
+| `only` | 选择型修复：指名单元 + `pre` 传递闭包（只能缩小计划） | 全部单元 |
+
+- 机器参数取自 `machines/<machine>.env`；密钥在目标机解密。
+- 声明面开关（`MONITOR` / `REGISTRY_UI` / `OWNER_GATE`）取自机器配置，[禁止] 硬编码。
+
+## 安全红线（永久 · 不随档位放宽）
+
+- **仅 andops 使用**：[禁止] 在非-andops 项目执行；[禁止] 分发。
+- **显式驱动**：[禁止] 自动触发；破坏性动作 [必须] 显式确认（`--yes`）。
+- **本仓闭环**：只读本仓 `machines/`；[禁止] 读其他项目仓。
+- **环境级破坏** [必须] 经机主闸门（G7 确认单 + 回执两段式）；[禁止] 自算回执码。
+- 共享安全地板见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+
+## 义务
+
+- **同集重规划**：按同一能力单元集与 `pre` 拓扑序收敛（幂等）；[禁止] 另造修复专用流程或跳单元。
+- **末段只读判定**：收敛后跑只读判定，确认「基线恢复」并产出机器可读结果。
+- **四闭合 / prepare↔configure**：与供给同口径（规则见 `../and-machine-provision/references/machine-standards.md` §四.7 / §四.8）。
+- **留痕**：每个写动作 [必须] 留痕（G6）。
+
+## 停止（目标塌）
+
+目标机不可达 / 凭据缺失 → 停；破坏性未确认 → 停；G7 HOLD → 停；未归类对象 / 标准未覆盖 → 停。
+
+## 标准驱动
+
+- 修复判据、能力面、四闭合、prepare↔configure、G7 [必须] 运行时引用 `../and-machine-provision/references/machine-standards.md`。
+- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+
+## 脚本（实现体）
+
+| 位置 | 作用 |
+|------|------|
+| `../and-machine-provision/scripts/machine.sh` | 机器域唯一入口（本 skill 用 `repair`） |
+
+## 反触发
+
+- 首次供给 / 初始化 → `and-machine-provision`；只读观测 → `and-machine-observe`；退役回收 → `and-machine-retire`。
+- 项目侧部署 → 项目 `deploy/deploy.sh`；目标机 git / worktree → 收口 / 看管三件套。
+- 生产部署 → 不在范围。
+
+## 与共享模块的协作边界
+
+- 机器域判断（拓扑序、单元选择、G7）由本 skill 依机器域标准完成；[禁止] 外包给历史报告。
+- 引擎与标准由 `and-machine-provision` 承载，本 skill 只引用、不复制。

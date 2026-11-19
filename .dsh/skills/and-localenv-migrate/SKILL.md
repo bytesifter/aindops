@@ -38,7 +38,7 @@ metadata:
 | `data_root` | 产物根目录 | `dev-notes/host` |
 | `target` | 迁移目标卷 / 根 | 无（[必须] 显式指定） |
 
-解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-localenv-migrate.*`（缺省回退 `skills.and-localenv-govern.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
+解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-localenv-migrate.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
 
 ## 安全红线（永久 · 不随档位放宽）
 

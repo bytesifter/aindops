@@ -1,17 +1,17 @@
-# and-localenv-govern 主机迁移标准（skill 内部权威）
+# and-localenv-clean 主机迁移标准（skill 内部权威）
 
-本文档是 `and-localenv-govern` skill 迁移动作（`migrate`）的**行为标准唯一权威**：定义迁移机制语义、三段式执行、系统目录禁区与回滚责任。本文件随 skill 分发（位于 `skills/and-localenv-govern/references/`）；清理侧标准见同目录 `cleanup-standards.md`，本文件不复述。
+本文档是 `and-localenv-clean` skill 迁移动作（`migrate`）的**行为标准唯一权威**：定义迁移机制语义、三段式执行、系统目录禁区与回滚责任。本文件随 skill 分发（位于 `skills/and-localenv-clean/references/`）；清理侧标准见同目录 `cleanup-standards.md`，本文件不复述。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 只做**本地执行主机**的迁移（观测 / 预检 / 执行 / 对账 / 回滚 / 留痕）；远程测试机归 `and-machine-manage`，项目环境与工作树归 `and-env-tidy`。[禁止] 在本文件定义远程机器治理、项目环境回收或 git 载体处置规则。
+**边界**：本 skill 只做**本地执行主机**的迁移（观测 / 预检 / 执行 / 对账 / 回滚 / 留痕）；远程测试机归 `and-machine-provision`，项目环境与工作树归 `and-env-tidy`。[禁止] 在本文件定义远程机器治理、项目环境回收或 git 载体处置规则。
 
 ## 一、定位与加载
 
-- 归属：skill 内部参考文件（随 `and-localenv-govern` skill 分发）
+- 归属：skill 内部参考文件（随 `and-localenv-clean` skill 分发）
 - 执行入口：**本地执行主机**（agent 独跑，单次运行内全自动）
 - 操作对象：catalog 迁移表声明、且位于声明边界内的可搬移对象
-- 加载条件：执行 `and-localenv-govern` 且 `action = migrate` 时加载
+- 加载条件：执行 `and-localenv-clean` 且 `action = migrate` 时加载
 - 边界：本文件只收主机迁移约定；清理判定一律走 `cleanup-standards.md`
 
 ## 二、机制闭集与优先级

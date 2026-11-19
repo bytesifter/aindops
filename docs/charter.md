@@ -20,7 +20,7 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 |---|---|---|---|---|---|---|---|
 | **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `and-requirement-harvest` / `and-workitem-ledger`；5 审计为传感器；`and-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
 | **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
-| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `and-machine-manage`（基础设施，历史名“机器域”）/ `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 andops） |
+| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `and-machine-provision`（基础设施，历史名“机器域”）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 andops） |
 | **发布** | 把候选制品变成已发布版本 | 实现环产出候选制品，准备上线 | 制品 / 版本 / 发布审批 / 生产部署 / 回滚 | `and-version-release`（占位）；`deploy/deploy.sh` 为参考 adapter | 发布审批；生产验证 | 已发布，或已回滚 | 未建 |
 | **运营** | 观测运行中的价值，处理事故，把反馈送回定义 | 生产运行、监控告警、事故、运营复盘 | 监控 / 事故 / 运营反馈 | 未建 | 事故决策；人拍板 | 反馈已记录并进入定义环 | 未建 |
 
@@ -84,7 +84,7 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 
 **环境环（已建）**
 
-- 已建：`and-machine-manage`（基础设施，仅 andops）/ `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern`。
+- 已建：`and-machine-provision`（基础设施，仅 andops）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean`。
 - 注：基础设施与项目环境是两个子层；机器、runtime、registry、cluster、network、storage 属基础设施；项目、worktree、分支、会话、ns、镜像、Job、runtime 实例属项目环境。
 
 **发布环（未建）**

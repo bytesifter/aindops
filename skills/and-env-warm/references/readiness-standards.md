@@ -1,19 +1,19 @@
-# and-env-ready 行为标准（skill 内部唯一权威）
+# and-env-diagnose 行为标准（skill 内部唯一权威）
 
-本文档是 `and-env-ready` skill 的**行为标准唯一权威**：定义**项目智能诊断器**（**诊断宽**五面 · **修复窄**仅配置 · **整备**经入口）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+本文档是 `and-env-diagnose` skill 的**行为标准唯一权威**：定义**项目智能诊断器**（**诊断宽**五面 · **修复窄**仅配置 · **整备**经入口）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 只做**诊断**（配置 / skill / 机器 / 项目实现 / 制品，只读）+ **修复配置问题** + **整备**（经入口驱动 / 生成声明）。机械安装归 `and` CLI；机器写动作归 `and-machine-manage`；部署实现归项目入口；制品清理归 `and-env-tidy`（经入口）。[禁止] 在本文件复述上述四者的规则正文（只可指针）。
+**边界**：本 skill 只做**诊断**（配置 / skill / 机器 / 项目实现 / 制品，只读）+ **修复配置问题** + **整备**（经入口驱动 / 生成声明）。机械安装归 `and` CLI；机器写动作归 `and-machine-provision`；部署实现归项目入口；制品清理归 `and-env-tidy`（经入口）。[禁止] 在本文件复述上述四者的规则正文（只可指针）。
 
 **线画在性质，不在文件位置**：**配置问题**（缺键 / 错值 / 错位 / 不自洽）可修；**能力问题**（实现缺陷 / 运行态缺陷）只报告 + 引导 —— 故作用对象可含 `deploy/`（只读诊断其**形态**），但 [禁止] 改 `deploy/*` 实现。
 
 ## 一、定位与加载
 
-- 归属：skill 内部参考文件（随 `and-env-ready` skill 分发）
-- 执行入口：**当前项目**（源仓库或下游项目均可；可分发，与仅本仓的 `and-machine-manage` 相反）
+- 归属：skill 内部参考文件（随 `and-env-diagnose` skill 分发）
+- 执行入口：**当前项目**（源仓库或下游项目均可；可分发，与仅本仓的 `and-machine-provision` 相反）
 - 作用对象：当前项目的**五个面**——配置 / skill / 机器 / 项目实现 / 制品
-- 加载条件：执行 `and-env-ready` 时加载
+- 加载条件：执行 `and-env-diagnose` 时加载
 - 边界：本文件只收自理域约定
 
 ## 二、只读五面诊断阶梯
@@ -29,13 +29,13 @@
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |
 | skill | 工具面 / 漂移：`<声明面根>/.andops-manifest.json` 与本地副本；源可比时版本比对 | manifest 存在；列出的 commands / skills 副本齐 | manifest 缺；副本缺项；源可比且版本漂移 |
 | 机器 | 环境就绪（**只读**）：经**就绪读面**（入口 `check --json`）+ **机器寻址清单**核对 | 入口 `check --json` 退出 0，且 `host` 落在清单 `base_domain` 之下；清单存在且 `base_domain = <HOST>.nip.io` | 入口 `check --json` 非零；清单缺位 / `host` 不在清单下（fail-closed）；入口**未产出**就绪读面 JSON（执行机非目标机）→ 跳过（位置态） |
-| 机器 | 机器底座（**只读转述**）：转述 `and-machine-manage check` 的结论（**仅在 andops 可用**；下游 SKIP） | `and-machine-manage check` 退出 0（**机器底座就绪**） | `and-machine-manage check` 非零（**机器底座未就绪**，如出网 / 解析）；下游无 `and-machine-manage` → 跳过（不适用）；未产出可转述结果 → 跳过（交人） |
+| 机器 | 机器底座（**只读转述**）：转述 `and-machine-provision check` 的结论（**仅在 andops 可用**；下游 SKIP） | `and-machine-provision check` 退出 0（**机器底座就绪**） | `and-machine-provision check` 非零（**机器底座未就绪**，如出网 / 解析）；下游无 `and-machine-provision` → 跳过（不适用）；未产出可转述结果 → 跳过（交人） |
 | 项目实现 | 入口契约的**可观测形态**（判据 `./norms/AGENTS-deploy.md` §三）：入口存在 / 标准动词具备 / 就绪读面形态 | `deploy/deploy.sh` 存在；`--help` 含标准动词（`build` / `up` / `check` / `smoke` / `recycle`）；`check` 就绪读面形态具备 | 缺入口（`env: auto` 下）；缺标准动词；`check` 形态缺 |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 | 命名合规（不可变 tag / digest；应用镜像落在项目命名空间）；清单齐备（⊆ 本地 registry，经入口判） | 浮动 tag（`latest` / 省 tag）；清单缺项 |
 
-[必须] 机器面 [必须] 经**就绪读面**（入口 `check --json`）诊断；入口给出 `host` 时，[必须] 读目标机**机器寻址清单**（默认 `/etc/andops/addressing.json`）并核对 `host` 落在清单 `base_domain` 之下；清单缺位或不在其下 → **环境就绪红项**（fail-closed），[禁止] 以入口退出码为唯一判据。并 [必须] **只读转述**机器底座判定（`and-machine-manage check`；「仅本仓」skill，**仅 andops 可用、下游项目跳过**），[禁止] 重新判定机器底座、[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
+[必须] 机器面 [必须] 经**就绪读面**（入口 `check --json`）诊断；入口给出 `host` 时，[必须] 读目标机**机器寻址清单**（默认 `/etc/andops/addressing.json`）并核对 `host` 落在清单 `base_domain` 之下；清单缺位或不在其下 → **环境就绪红项**（fail-closed），[禁止] 以入口退出码为唯一判据。并 [必须] **只读转述**机器底座判定（`and-machine-provision check`；「仅本仓」skill，**仅 andops 可用、下游项目跳过**），[禁止] 重新判定机器底座、[禁止] 本 skill 自行动机器、[禁止] 自行推镜像。[必须] 项目实现面 [必须] 只判**可观测形态**，[禁止] 判**实现语义质量**。
 
-[必须] 就绪面判据 = **环境就绪**（入口 `check --json` 退出码；含应用层与镜像），[禁止] 判「机器底座就绪」——后者权威归 `and-machine-manage`（机器域）；本 skill 只 [必须] **转述** `and-machine-manage check` 的结论（不重新判定、不动写）。入口**未产出**就绪读面 JSON（取不到 `overall`）即「执行机无法驱动入口」：判**跳过（位置态 / 无运行时）** + 原因 + 引导「须在目标机 worktree 内执行」，[禁止] 记成就绪红项（依据 `./norms/AGENTS-deploy.md` §七③）。
+[必须] 就绪面判据 = **环境就绪**（入口 `check --json` 退出码；含应用层与镜像），[禁止] 判「机器底座就绪」——后者权威归 `and-machine-provision`（机器域）；本 skill 只 [必须] **转述** `and-machine-provision check` 的结论（不重新判定、不动写）。入口**未产出**就绪读面 JSON（取不到 `overall`）即「执行机无法驱动入口」：判**跳过（位置态 / 无运行时）** + 原因 + 引导「须在目标机 worktree 内执行」，[禁止] 记成就绪红项（依据 `./norms/AGENTS-deploy.md` §七③）。
 
 ## 三、语义判定
 
@@ -97,7 +97,7 @@
 
 [必须] **事实来源顺序**：已有配置（不臆改）> 项目 context / `AGENTS.md` 指针 > 机器键 schema（本文件 §三 C）> 问用户。
 
-[必须] **只补缺 / 纠错**：[禁止] 覆盖项目**已有**值（缺则生成、错则经确认后修正）；[禁止] 机械安装动作（装文件 / 删退役 / 刷指针 → `and` CLI）；[禁止] 机器写（→ `and-machine-manage`）；[禁止] 改实现 / [禁止] 破坏性动作（机器回收 / 重建等）。
+[必须] **只补缺 / 纠错**：[禁止] 覆盖项目**已有**值（缺则生成、错则经确认后修正）；[禁止] 机械安装动作（装文件 / 删退役 / 刷指针 → `and` CLI）；[禁止] 机器写（→ `and-machine-provision`）；[禁止] 改实现 / [禁止] 破坏性动作（机器回收 / 重建等）。
 
 [必须] **复检为绿**：每次修复后 [必须] 重跑 `scripts/checks/check.sh`；仍红 → 停下交人，[禁止] 假装完成。修复 [必须] 幂等（重复执行无副作用）。
 
@@ -114,10 +114,10 @@
 
 ## 八、边界红线
 
-- [禁止] **机器写**动作（供给 / 修复 / 回收）→ `and-machine-manage`。
+- [禁止] **机器写**动作（供给 / 修复 / 回收）→ `and-machine-provision`。
 - [禁止] **改实现**（`deploy/*` 脚本语义）→ 项目自身；[禁止] 机械安装动作（装文件 / 删退役 / 刷指针）→ `and` CLI。
-- **只读诊断**机器与项目实现（形态），并**只读转述**机器底座（`and-machine-manage check`；仅 andops，下游跳过）；[禁止] 直连集群 / 机器执行**写**动作、[禁止] 重新判定机器底座。
-- [禁止] 判**运行态**（部署运行时 / 环境就绪 → ops 三件套 / `and-machine-manage`）；**执行环境**以**声明**归本 skill（写 / 诊该面，[禁止] 判其运行态、[禁止] 动机器）。
+- **只读诊断**机器与项目实现（形态），并**只读转述**机器底座（`and-machine-provision check`；仅 andops，下游跳过）；[禁止] 直连集群 / 机器执行**写**动作、[禁止] 重新判定机器底座。
+- [禁止] 判**运行态**（部署运行时 / 环境就绪 → ops 三件套 / `and-machine-provision`）；**执行环境**以**声明**归本 skill（写 / 诊该面，[禁止] 判其运行态、[禁止] 动机器）。
 - [禁止] **清理**制品（归 `and-env-tidy` 经入口 `prune` · 人工确认）；本 skill 只判**缺口** + 经入口驱动**预热**。
 - [禁止] 跨项目读其他项目仓的机器配置；按指针**只读**源仓版本 / 清单用于漂移比对。
 - 与审计类 skill 的分工：本 skill 只判**可观测形态**与**配置落地**；文档体系 / 实现语义自洽审计归 `and-norm-audit` / `and-implementation-audit` / `and-design-audit`（[禁止] 复述其判据）。
@@ -136,4 +136,4 @@
 
 **最后更新**：2026-10-19
 **版本**：1.4
-**相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../and-machine-manage/references/machine-standards.md`（机器域边界）
+**相关文件**：`../SKILL.md`、`./norms/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../and-machine-provision/references/machine-standards.md`（机器域边界）
