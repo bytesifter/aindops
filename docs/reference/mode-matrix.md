@@ -13,7 +13,6 @@
 | and-feature-qualify | qualify | 流程 | 实现 | 交付 | 可合并分支 / 入口+三件套+证据 |
 | and-feature-assess | assess | 能力 | 实现 | 交付 | — |
 | and-feature-admit | admit | 流程 | 实现 | 交付 | master 已集成 / merge gate |
-| and-version-release | release | 流程 | 发布 | 交付 | 已发布 / 发布审批（占位） |
 | and-env-diagnose | diagnose | 能力 | 环境 | 环境.项目环境 | — |
 | and-env-fix | fix | 能力 | 环境 | 环境.项目环境 | — |
 | and-env-warm | warm | 能力 | 环境 | 环境.项目环境 | — |
@@ -49,3 +48,4 @@
 **最后更新**：2026-11-18
 **版本**：3.0
 **相关文件**：[../technical/mode-system.md](../technical/mode-system.md)、[../architecture/system-model.md](../architecture/system-model.md)、[loops.md](loops.md)
+
