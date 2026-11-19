@@ -59,7 +59,7 @@ flowchart LR
 
 - 候选制品来自实现环合并后的 master，由 deploy adapter 的 `build` 产出。
 - 制品进入 registry；发布环审批后，由发布 adapter 部署到生产环境。
-- 当前 `and-version-release` 为占位桩；生产部署、审批、回滚未建。
+- 当前发布能力未实现；生产部署、审批、回滚未建。
 - `deploy.sh` 只覆盖开发 / 测试环境；生产发布不能复用测试入口当发布契约。
 
 ## 6. 运行时依赖

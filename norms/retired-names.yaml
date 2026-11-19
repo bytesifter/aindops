@@ -41,10 +41,12 @@ retired:
   - old: and-tidy
     new: and-env-tidy
     since: 2026-10-17
-  - old: and-readiness
+
+
     new: and-env-ready
     since: 2026-10-17
-  - old: and-release
+
+
     new: and-version-release
     since: 2026-10-17
   - old: and-doctor

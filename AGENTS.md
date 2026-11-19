@@ -54,7 +54,7 @@
 | **./norms/AGENTS-deploy.md** | 开发/测试机部署域规范（git 归 skill / runtime 归入口 · 入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态 · 执行机薄基线（[禁止] 本地项目工具链）） | 开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill 时 |
 | **./norms/AGENTS-priority.md** | 工作项优先级打分判据（五维标签制 + 总分 / 保底 / 分带 + 行内记法与取数协议） | 登记问题、定级需求、排批次时 |
 
-> 收口、看管与废弃 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-env-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-feature-admit/references/integration-standards.md`、验证标准见 `skills/and-feature-qualify/references/verify-standards.md`、受控废弃标准见 `skills/and-feature-discard/references/discard-standards.md`（均随 skill 分发；随包标准 [禁止] 复述 norms 规则正文，判据一律指针 / 活读引用，见 `./norms/AGENTS-skill.md` §四）。发布能力见 `skills/and-version-release/SKILL.md`（**占位 · 未实现**）。
+> 收口、看管与废弃 skill 私有执行标准不列入规范体系路由表：环境看管标准见 `skills/and-env-tidy/references/governance-standards.md`、集成收口标准见 `skills/and-feature-admit/references/integration-standards.md`、验证标准见 `skills/and-feature-qualify/references/verify-standards.md`、受控废弃标准见 `skills/and-feature-discard/references/discard-standards.md`（均随 skill 分发；随包标准 [禁止] 复述 norms 规则正文，判据一律指针 / 活读引用，见 `./norms/AGENTS-skill.md` §四）。发布能力（未实现，见 `./docs/reference/skill-map.md` §4 占位）。
 
 ## 三、程序项目根 AGENTS.md 角色
 
