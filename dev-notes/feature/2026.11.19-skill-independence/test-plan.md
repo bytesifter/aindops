@@ -13,6 +13,7 @@
 - 本轮改动集中在 `skills/` 结构（目录 / SKILL.md / mode 行 / 命名）、`norms/` 与 `docs/`，无运行时代码与入口动词变更；验证面以静态守卫为主。
 - 三层（unit / systest / e2e）均无被测行为：拆分不改任何 skill 的执行逻辑，只改「有哪些入口、叫什么、怎么被校验」。
 - 静态面：`check_skill_contracts`（目录 / name / 旧名 / mode 表 / 章结构）、`check_skill_residue`（无空壳）、`check_skill_copy_sync`（镜像逐字节）、`check_norms`、`check_docs`。
+- 覆盖映射（需求 → 验证面）：R-1 → 28 目录与 mode 表（check_skill_contracts）；R-2 → 无 act 目录 / mode 行（contracts + residue）；R-3 → 旧名扫描 0 命中与动作段动词（contracts）；R-4 → 规范改写（check_norms）；R-5 → harvest 标准无「消费」条、ledger 标准含判型 / 查重（抽验）；R-6 → draft skill 结构（contracts）；R-7 → 无 and-version-release 目录、skill-map 占位行；R-8 → skill-map 与 28 目录一致（语义对拍）。
 
 ## 分层表态
 
