@@ -37,6 +37,7 @@
 | and-workitem-close | close | 能力 | 全环 | 治理 | — |
 | and-workitem-dispatch | dispatch | 流程 | 全环 | 治理 | 已派发并承接就绪 / 人工确认 |
 | and-requirement-harvest | harvest | 能力 | 定义 | 知识 | — |
+| and-iteration-draft | draft | 能力 | 定义 | 知识 | — |
 
 ## 3. 读法
 
