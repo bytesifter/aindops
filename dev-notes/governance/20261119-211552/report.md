@@ -70,7 +70,7 @@
 | M | `docs(ledger): register F-106（内容面审计：示例动作段与计数残留）`（`72b15a36`） | 成功 | 台账提交（独立）：内容面审计发现 |
 | M | `docs(admit): 集成收口报告骨架 20261119-211552` | 成功 | T1 报告骨架：本报告 + `gate.json` / `assess.json` 入库，T2 只填空与追加 |
 
-- 收口判定：提交仅限**本次运行产物**（归档移动 + 迭代 C 表 + runs 回传 + 台账两批 + 报告 / 两份判定原始件）；[禁止] 裸 `git add -A`，逐路径 add。工作区在提交前无他人代码 / 历史滞留实现混入；本地另清理一处工具生成 `__pycache__`（`skills/and-workitem-ledger/` 空壳，未跟踪忽略物，见「异常」）。
+- 收口判定：提交仅限**本次运行产物**（归档移动 + 迭代 C 表 + runs 回传 + 台账三批 + 报告 / 两份判定原始件）；[禁止] 裸 `git add -A`，逐路径 add。工作区在提交前无他人代码 / 历史滞留实现混入；本地另清理一处工具生成 `__pycache__`（`skills/and-workitem-ledger/` 空壳，未跟踪忽略物，见「异常」）。
 - 发布：合并 + T1 提交后 `rev-list --count origin/master..master` > 0 → 已 `push origin master`（提交与发布解耦判定）。
 - 发布能力：`and-version-release` 已按 `move-version-placeholder-to-docs` 退役为文档占位，本仓无版本计划 → `release` 动作 `not_applicable`，不阻塞收口。
 
@@ -179,3 +179,4 @@
 
 **最后更新**：2026-11-19
 **版本**：0.1
+
