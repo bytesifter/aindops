@@ -115,7 +115,7 @@
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/AGENTS-docs.md` §1.8）。
 
-[必须] **缺陷 / 债务登记与定级**：治理中发现的需入台账事项 [必须] 委托 `and-workitem-ledger` 登记 / 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。
+[必须] **缺陷 / 债务登记与定级**：治理中发现的需入台账事项 [必须] 委托 `and-workitem-register` 登记 / `and-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。
 
 [必须] **集群侧对账的观测三态**：入口未声明（`./norms/AGENTS-deploy.md` §七①）/ 未就绪（②）/ 无运行时（③）→ 集群侧派生残留对账 [必须] 记「**未观测（原因）**」并入报告「要点·需要你处理」，[禁止] 记「不适用」——三态判据指针引用 `./norms/AGENTS-deploy.md` §七，本文件不复述；`env: skip` 项目整体不适用（§四 环境层适用性先读声明）。
 

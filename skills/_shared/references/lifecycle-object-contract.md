@@ -1,6 +1,6 @@
 # 生命周期对象契约（lifecycle-object-contract）
 
-本文件是 **A 对象生命周期表 / B 动作表 / C 运行实例表** 的唯一权威：定义对象的寿命与归属两轴、动作的依赖与跳过、运行实例的落点。消费方（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard` / `and-version-release`）以指针引用本文件，[禁止] 在 skill 标准内复述正文或维护第二份对象矩阵。
+本文件是 **A 对象生命周期表 / B 动作表 / C 运行实例表** 的唯一权威：定义对象的寿命与归属两轴、动作的依赖与跳过、运行实例的落点。消费方（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）以指针引用本文件，[禁止] 在 skill 标准内复述正文或维护第二份对象矩阵。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 > 与既有契约的分工：本文件定义**对象与动作**；删除前置判据与终态核查 = `./safety-redlines.md` §三；宿主能力判据 = `./inventory-contract.md`；回收四态账投影 = `./reclaim-contract.md`。
@@ -13,7 +13,7 @@
 |---|---|---|
 | `ephemeral` | 只存在于一轮迭代 | [必须] 删除 / 回收；删不掉记 `blocked`，[禁止] 伪装完成 |
 | `durable` | 必须留在仓库 / 机器声明，跨迭代存活 | [必须] 保留 / promote；[禁止] 被 cleanup 删除 |
-| `released` | durable 经 `and-version-release` 发布后的版本态 | 由 release 产生；admit / tidy / discard 不产生、不删除 |
+| `released` | durable 经发布能力（未实现）发布后的版本态 | 由 release 产生；admit / tidy / discard 不产生、不删除 |
 
 ### 1.2 归属（owner）
 
@@ -39,7 +39,7 @@
 | commit | ephemeral（分支）/ durable（master） | repo | commit | push / merge | promote（经 merge） | sha | 40 位十六进制 | git | `git cat-file -e` |
 | remote-ref | ephemeral | repo | push | merge | reclaim | ref | `origin/feature/<...>` | git | ref 消失 |
 | master-commit | durable | repo | merge | release | keep | sha | 40 位十六进制 | git | `git log` |
-| release-artifact | released | machine | release | — | keep | version | release 规则 | `and-version-release` | tag |
+| release-artifact | released | machine | release | — | keep | version | release 规则 | 发布能力（未实现） | tag |
 | feature-branch | ephemeral | repo | qualify | merge | reclaim | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/AGENTS-openspec.md` §六 | `validate-identity` |
 | local-worktree | ephemeral | repo | qualify / 开发 | merge | reclaim | path | 分支派生 | git | 会话已归档或不存在 |
 | target-worktree | ephemeral | machine | qualify（供给） | merge | reclaim | path | `~/.andops/worktrees/<project>/<branch>` | `norms/AGENTS-deploy.md` §四 / §八 | `validate-identity` |
@@ -86,7 +86,7 @@
 | delete-session | discard | session | deleted | and-feature-discard（经宿主工具；工具不可用 → blocked-host） | archive-session | required | 未归档 → blocked（先归档） | C 行 + 废弃报告 | 失败即停 |
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | and-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | and-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
-| release | release | master-commit / durable image | release-artifact | and-version-release | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
+| release | release | master-commit / durable image | release-artifact | 发布能力（未实现） | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
 | report | 全阶段 | C 实例 | report | 各 skill | 本阶段动作终态 | required | 无（不可跳） | 报告路径 | 报告失败记异常 |
 
 ### 3.1 依赖 DAG
@@ -180,7 +180,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 | admit | master（and-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
 | tidy | master（and-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（不删除）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
 | discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
-| release | master（and-version-release） | release / report | 只消费 durable，产生 released；admit 后旁路 |
+| release | master（发布能力，未实现） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
 

@@ -36,16 +36,16 @@ deploy/deploy.sh check --json
 ```
 
 - 五面诊断：配置 / skill / 机器 / 项目实现 / 制品。
-- 未就绪 → `and-env-ready` 诊断；配置问题可修，能力问题只报告。
+- 未就绪 → `and-env-diagnose` 诊断；配置问题可修，能力问题只报告。
 
 ## 5. 进入定义环 / 实现环
 
 | 环 | 项目入口 | 出口 | 说明 |
 |---|---|---|---|
-| 定义 | 需求 / 问题 / 能力升级意图；`and-requirement-harvest` 采集；`and-workitem-ledger` 登记 | 需求 / 方案被接受，或规范 / skill 固化 | 人拍板；定义环暂无独立生产者 skill |
+| 定义 | 需求 / 问题 / 能力升级意图；`and-requirement-harvest` 采集；`and-workitem-register` 登记 | 需求 / 方案被接受，或规范 / skill 固化 | 人拍板；定义环暂无独立生产者 skill |
 | 实现 | feature worktree 开发 → `and-feature-qualify` → `and-feature-assess` → `and-feature-admit` | master 已集成；临时对象回收 | 收口在实现环内 |
-| 环境 | `and-env-ready` 就绪；`and-worktree-audit` / `and-env-tidy` 看管 | 就绪，或已回收 | 并行环，不占价值链阶段 |
-| 发布 | `and-version-release`（占位）；`deploy/deploy.sh` 只覆盖开发 / 测试部署 | 已发布，或已回滚 | 未建；生产发布未实现 |
+| 环境 | `and-env-diagnose` 就绪；`and-worktree-audit` / `and-env-tidy` 看管 | 就绪，或已回收 | 并行环，不占价值链阶段 |
+| 发布 | 发布能力（未实现）；`deploy/deploy.sh` 只覆盖开发 / 测试部署 | 已发布，或已回滚 | 未建；生产发布未实现 |
 | 运营 | 监控 / 事故 / 反馈 | 反馈进入定义环 | 未建 |
 
 项目接入后，先走环境环就绪，再进入定义环或实现环；发布 / 运营暂未建，不把测试部署当发布。

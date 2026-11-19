@@ -26,7 +26,7 @@
   I8 扫描面独立于 I1-I7 的 skill 扫描面（`_shared` 与 `cli/` 均不在后者内）。
 
 豁免：占位 skill 以 description 含「占位」「未实现」自我声明，豁免 I4-I7
-（I1-I3 沿用既有 `PLACEHOLDER` 常量机制）。`_shared` 非 skill，天然不在扫描面。
+（占位自我声明豁免见 `is_placeholder_skill()`：description 含「占位」与「未实现」即跳过结构断言）。`_shared` 非 skill，天然不在扫描面。
 
 用法：
     python check_skill_contracts.py
@@ -44,7 +44,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 LEDGER = ROOT / "norms" / "retired-names.yaml"
 TAG = "[skill-contracts]"
-PLACEHOLDER = "and-version-release"
 NON_SKILL = "_shared"
 
 # I8 模板根（受众面声明检查面；README.md 为目录说明，不在检查面）

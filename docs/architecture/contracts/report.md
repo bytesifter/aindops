@@ -24,10 +24,10 @@
 | governance | 环境 | 环境内部 | `and-env-tidy` | 已建 |
 | discard | 环境 | 环境内部 | `and-feature-discard` | 已建 |
 | audit | 全环 | 传感器 | 5 审计 | 已建 |
-| machine | 环境 / 基础设施 | 基础设施内部 | `and-machine-manage` | 已建 |
-| readiness | 环境 / 项目环境 | 项目环境就绪 | `and-env-ready` | 已建 |
+| machine | 环境 / 基础设施 | 基础设施内部 | `and-machine-provision` | 已建 |
+| readiness | 环境 / 项目环境 | 项目环境就绪 | `and-env-diagnose` | 已建 |
 | definition | 定义 | 定义内部 | 待定 | **待 schema** |
-| release | 发布 | 实现 ↔ 发布 ↔ 运营 | `and-version-release` | **待 schema / 未实现** |
+| release | 发布 | 实现 ↔ 发布 ↔ 运营 | 发布能力（未实现） | **待 schema / 未实现** |
 | operations | 运营 | 发布 ↔ 运营 | 待定 | **待 schema / 未建** |
 
 ## 4. 3.x 目标新增

@@ -14,8 +14,8 @@
 |---|---|---|---|---|---|
 | 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
 | 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
-| 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-manage` / `and-env-ready` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-govern` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
-| 治理 | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-ledger` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
+| 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
+| 治理 | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
 | 分发 | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
 
 ## 3. 知识对象
@@ -46,7 +46,7 @@
 
 - **对象**：机器、runtime 组件、registry、cluster、network、storage、monitor。
 - **状态链**：裸机 / 半装 → 基线就绪 → 供给 / 修复 → 退役。
-- **owner**：`and-machine-manage`（历史名“机器域”，仅 andops）。
+- **owner**：`and-machine-provision`（历史名“机器域”，仅 andops）。
 - **门**：就绪判定；人工确认；G7 机主闸门。
 - **证据**：机器结果、就绪报告、执行留痕、回执。
 - **终态**：就绪、退役或回收；不生产 / 不选择性删除应用制品。
@@ -55,7 +55,7 @@
 
 - **对象**：项目、worktree、分支、会话、ns、镜像、Job、runtime 实例。
 - **状态链**：项目接入 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收。
-- **owner**：`and-env-ready`（就绪）、`and-worktree-audit`（盘点）、`and-env-tidy`（看管）、`and-feature-discard`（受控废弃）、`and-localenv-govern`（本地环境）。
+- **owner**：`and-env-diagnose`（就绪）、`and-worktree-audit`（盘点）、`and-env-tidy`（看管）、`and-feature-discard`（受控废弃）、`and-localenv-clean`（本地环境）。
 - **门**：readiness；人工确认；删除 / 回收授权（甲 / 乙 / 丙档）；SHA / 复验。
 - **证据**：就绪报告、盘点报告、治理报告、回收四态账、授权回执。
 - **终态**：就绪、回收、保留或归档；无主残留有 owner 与去向。
@@ -65,7 +65,7 @@
 
 - **对象**：问题 F、需求 D、优先级。
 - **状态链**：发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭。
-- **owner**：`and-workitem-ledger`（单写者；feature 侧只写待登记清单）。
+- **owner**：`and-workitem-register`（单写者；feature 侧只写待登记清单）。
 - **门**：无门禁；定级只用于排序与取数；`P0 + 暂缓` 非法，暂缓必须写复议触发点。
 - **证据**：`issues.md` / `backlog.md` / 报告；F / D 条目带环锚与来源。
 - **终态**：关闭、派发、暂缓；跨台账分数不可比。

@@ -1,0 +1,67 @@
+{
+  "iteration": "2026.11.19-skill-independence",
+  "branch": "feature/split-skills-single-mode",
+  "run_id": "20261119-202200",
+  "objects": [
+    {
+      "object_id": "source-1",
+      "object_type": "source",
+      "identity_value": "/root/.andops/worktrees/andops/feature/split-skills-single-mode",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "supply-worktree",
+      "next_action": "admit",
+      "evidence": "base clone ~/.andops/repos/andops.git（origin 已 fetch 至 a6d4fbe8）；分支 worktree ff 9c038766 → 25141232；静态检查 shell-syntax 在 shared-runner Job 上 rc=0",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "commit-1",
+      "object_type": "commit",
+      "identity_value": "25141232",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "merge",
+      "next_action": "merge",
+      "evidence": "master → feature 同步合并（仅 dev-notes/issues.md 变更）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "commit-2",
+      "object_type": "commit",
+      "identity_value": "9c038766",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "merge",
+      "evidence": "test-plan 补齐 R 编号互引（三件套互引门禁修复）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "job-1",
+      "object_type": "job",
+      "identity_value": "andops-static-shell-syntax-1795091280",
+      "lifetime": "ephemeral",
+      "owner": "machine",
+      "stage": "qualify",
+      "state": "reclaimed",
+      "last_action": "reclaim",
+      "next_action": null,
+      "evidence": "入口 test --layer static 在 ns 内 Job 执行 shell-syntax；rc=0；入口同步收证后清理 Job（TTL 兜底）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}

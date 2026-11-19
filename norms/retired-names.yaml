@@ -41,10 +41,12 @@ retired:
   - old: and-tidy
     new: and-env-tidy
     since: 2026-10-17
-  - old: and-readiness
+
+
     new: and-env-ready
     since: 2026-10-17
-  - old: and-release
+
+
     new: and-version-release
     since: 2026-10-17
   - old: and-doctor
@@ -110,9 +112,22 @@ retired:
   - old: 两件套
     new: 机器读面 + 人读面（双文件实现）
     since: 2026-11-08
+  # 一 mode 一 skill 拆分（2026-11-19）：旧包名退役，一行对应多个新 name
+  - old: and-env-ready
+    new: and-env-diagnose / and-env-fix / and-env-warm
+    since: 2026-11-19
+  - old: and-localenv-govern
+    new: and-localenv-clean / and-localenv-migrate
+    since: 2026-11-19
+  - old: and-machine-manage
+    new: and-machine-provision / and-machine-repair / and-machine-observe / and-machine-retire
+    since: 2026-11-19
+  - old: and-workitem-ledger
+    new: and-workitem-register / and-workitem-grade / and-workitem-close / and-workitem-dispatch
+    since: 2026-11-19
 
 allow:
-  - path: skills/and-machine-manage/references/machine-standards.md
+  - path: skills/and-machine-provision/references/machine-standards.md
     reason: 改名教训（and-machine → and-machine-manage）；作为反例保留
   - path: skills/_shared/tests/check_skill_self_ref.py
     reason: 改名教训（同上）；作为反例保留

@@ -1,10 +1,10 @@
-"""and-workitem-ledger 评分 / 查重单测。"""
+"""台账评分 / 查重单测（register / grade / close / dispatch 共用引擎）。"""
 
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "skills" / "and-workitem-ledger" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "_shared" / "scripts" / "ledger"))
 
 import ledger  # noqa: E402
 

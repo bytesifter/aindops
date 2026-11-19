@@ -84,7 +84,7 @@ metadata:
 - 受控废弃（对未合并现场执行删除）→ `and-feature-discard`。
 - feature 侧开发后准出 / 合入 master → `and-feature-qualify`。
 - master 侧准入收口 / 归档 → `and-feature-admit`。
-- 机器域供给 / 修复 / 观测 → `and-machine-manage`；openspec change 上游审计 → `and-upstream-audit`；规范体系审计 → `and-norm-audit`。
+- 机器域供给 / 修复 / 观测 → `and-machine-provision`；openspec change 上游审计 → `and-upstream-audit`；规范体系审计 → `and-norm-audit`。
 
 ## 与共享模块的协作边界
 

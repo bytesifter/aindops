@@ -33,7 +33,7 @@ flowchart LR
 |------|------|
 | 维护者开发机 | 源仓库主 checkout；node / npm（`npm link` 开发模式可用 `and` 命令） |
 | 目标项目机 | 任意项目主 checkout；`and init` 后获得完整装配面（指针 / 命令 / 副本 / 声明面 / manifest） |
-| 测试目标机 | 由 A 线（`and-machine-manage`）供给：裸机 / 半装 → runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 |
+| 测试目标机 | 由 A 线（`and-machine-provision`）供给：裸机 / 半装 → runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 |
 
 ## 4. 环境环内部的三个子阶段
 
@@ -41,14 +41,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["A 机器初始化<br/>and-machine-manage<br/>裸机 → 运行时 + registry UI + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-env-ready<br/>目标项目 → .opencode 装配 + 就绪"]
+  A["A 机器初始化<br/>and-machine-provision<br/>裸机 → 运行时 + registry UI + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-env-diagnose<br/>目标项目 → .opencode 装配 + 就绪"]
   B --> C["C 目标机代码供给<br/>norms/AGENTS-deploy.md<br/>git 派生 worktree + 标准入口部署"]
 ```
 
 | 阶段 | 从 | 到 | 归属（权威源） |
 |------|----|----|----------------|
-| 基础设施供给 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-manage`（基础设施，历史名“机器域”） |
-| 项目接入 | 目标项目（空 `<宿主装配面>`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-ready` |
+| 基础设施供给 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-provision`（基础设施，历史名“机器域”） |
+| 项目接入 | 目标项目（空 `<宿主装配面>`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-diagnose` |
 | 目标机代码供给 | 已接入项目 + 已就绪基础设施 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `../../norms/AGENTS-deploy.md`） |
 
 - 三段**单向依赖**：目标机代码供给依赖项目接入，项目接入依赖基础设施就绪；基础设施未就绪则项目接入无法验证环境、目标机无法部署。
@@ -59,7 +59,7 @@ flowchart LR
 
 - 候选制品来自实现环合并后的 master，由 deploy adapter 的 `build` 产出。
 - 制品进入 registry；发布环审批后，由发布 adapter 部署到生产环境。
-- 当前 `and-version-release` 为占位桩；生产部署、审批、回滚未建。
+- 当前发布能力未实现；生产部署、审批、回滚未建。
 - `deploy.sh` 只覆盖开发 / 测试环境；生产发布不能复用测试入口当发布契约。
 
 ## 6. 运行时依赖

@@ -16,7 +16,7 @@
 | `and-env-tidy` | `report-only` / `apply` | 环境 | 只读盘点 / 看管处置 |
 | `and-feature-discard` | `report-only` / `apply` | 环境 | 候选归纳 / 受控删除 |
 | `and-worktree-audit` | `inventory` | 环境 | 环境盘点（在途 + 残留 + ns/镜像） |
-| `and-workitem-ledger` | `register` / `grade` / `close` | 全环 | 台账登记 / 定级 / 关闭 |
+| `and-workitem-register` | `register` | 全环 | 台账登记 |
 | `and-requirement-harvest` | `harvest` | 定义 | 需求采集（只读） |
 
 ## 3. 实现环内部主链
@@ -37,25 +37,25 @@
 
 ## 4. 环境环
 
-- 基础设施：`and-machine-manage` 供给 / 修复 / 观测 / 执行 / 退役；仅 andops，用户输入驱动。
-- 项目环境：`and-env-ready` 做五面诊断与配置修复；`and-worktree-audit` 盘点；`and-env-tidy` 看管；`and-feature-discard` 受控废弃。
+- 基础设施：`and-machine-provision` 供给 / 修复 / 观测 / 执行 / 退役；仅 andops，用户输入驱动。
+- 项目环境：`and-env-diagnose` 做五面诊断与配置修复；`and-worktree-audit` 盘点；`and-env-tidy` 看管；`and-feature-discard` 受控废弃。
 - 未就绪 → 记 `blocked`，不自愈；授权删除按甲 / 乙 / 丙档，逐对象复验。
 
 ## 5. 定义环
 
-- 需求采集走 `and-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记 / 定级交 `and-workitem-ledger`。
+- 需求采集走 `and-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记交 `and-workitem-register`、定级交 `and-workitem-grade`。
 - 需求 / 方案 / 能力升级由人拍板；5 审计作为传感器，只出 findings。
 - 实现环收口时发现的实施问题，经 `and-feature-qualify` / `and-feature-admit` 回写需求 / 问题；定义环本身暂无独立生产者 skill。
 
 ## 6. 发布环 / 运营环
 
-- 发布环：`and-version-release` 为占位桩；生产部署、审批、回滚未建。当前只做到开发 / 测试环境部署，不等于发布。
+- 发布环：发布能力未实现（占位见 `../reference/skill-map.md`）；生产部署、审批、回滚未建。当前只做到开发 / 测试环境部署，不等于发布。
 - 运营环：监控、事故、运营反馈未建；事故 / 反馈先进台账，再进定义环。
 
 ## 7. 停止与交人
 
 - 入口不符 / 语义冲突 / 一致性 CRITICAL / 推送失败 → 停。
-- 台账登记 / 定级 → 委托 `and-workitem-ledger`。
+- 台账登记 / 定级 → 委托 `and-workitem-register`。
 - 环境 dry-run 受宿主限制时记 `not_executed`，不静默当空集。
 - 发布 / 生产变更 → 人拍板；AI 不替人放行。
 

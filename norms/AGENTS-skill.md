@@ -16,11 +16,11 @@
 - **命名**：`and-<对象>-<动作>`（`and-` 为 AndOps 保留前缀）：
   - **段2 = 作用对象**（对谁做）；**段3 = 施动动作**（做什么）。
   - **两段 [必须] 都在**，**段序固定**（对象在前、动作在后）；禁止段序倒置、禁止缺段。
-  - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词）。
+  - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词），[必须] 为**动词**，[禁止] 用名词 / 形容词（`ledger` / `report` 这类名词不作动作段）。
   - **对象段 [必须] 为单个词**：[禁止] 对象段内连字符复合出多词对象（如 design-system）；对象概念多层时取最贴切上位词，细节由 description 承载。
   - **复合对象判据**：[必须] 仅在「限定词 + 对象」构成**稳定术语**、且无单字上位词时才用复合对象；形态为**无连字符两段连写**（如 `localenv` = `local` + `env`），[禁止] 三段以上，[禁止] 以复合对象规避分层设计——分层归属由 `../AGENTS.md` §二 与入口矩阵判定，不靠命名拼接解决。
-  - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-manage`（对象 `machine` + 动作 `manage`）。
-- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `<宿主装配面>/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-manage`）。
+  - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-provision`（对象 `machine` + 动作 `manage`）。
+- **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `<宿主装配面>/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-provision`）。
 - **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
   - **旧名终检 [必须] 前移到 merge 之后**：覆盖「skill 目录名 = `SKILL.md` name = command 名 = `<宿主装配面>/skills/` 副本目录名」四面的旧名终检，[必须] 在 **merge（及携带 change 归档）之后**复跑；[禁止] 只以 feature worktree 的终检为准——被忽略产物占住的空壳目录只在长期 worktree**之后**出现，干净 feature worktree 结构性地看不见。
   - **在飞 change 的旧名引用 [必须] 在合并前处置**：引用被改名对象的**在飞 change**，[必须] 在合并前同步改名。
@@ -64,7 +64,7 @@
 | 共享机制 | `skills/_shared/*.py` |
 | 编排 | `skills/<s>/SKILL.md` |
 
-> **仅本仓 skill**：个别公共层 skill（如 `and-machine-manage`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
+> **仅本仓 skill**：个别公共层 skill（如 `and-machine-provision`）标记「仅本仓」——不随 CLI 分发、仅 andops 安装 / 使用；其余 `and-*` 默认可分发。
 
 ## 七、载体与 mode 类型
 
@@ -85,11 +85,13 @@
 
 - [必须] 每个 `and-*` skill 在 `SKILL.md` 执行入口段写 mode 表（格式见 `../skills/_shared/references/mode-schema.md`）；类型只进 mode 表，不进 description。
 - [禁止] 用 skill 级「流程类 / 能力类 / 入口层」替代 mode 表；[禁止] 以「串联步骤」判 flow——flow 判据是状态推进 + 终态 + 门。
-- [推荐] 一个 skill 包同一对象 / 域的多个 mode；跨对象 / 域另立 skill。mode 数 >3 时复核对象是否过宽，[禁止] 自动按数量拆 skill。
-- `and-machine-manage` 的 5 个 mode（3 flow + 2 capability）是机器对象生命周期，不是类型错误；D-06「所有 skill 单 mode 化」是需求，不是本规范的硬规则。
+- [必须] 一个 skill 只声明**一个 mode**；mode 的 `id` = 动作段（同一动作不重复起名）。
+- 同一对象的多动作 [必须] 按动作拆成多个 skill（如台账的 register / grade / close / dispatch）；跨对象 / 域另立 skill；[禁止] 把不同动作塞进一个包。
+- `mode` 层长期保留：`type / 环 / 线 / path / 终态 / 门 / 契约` 仍由 mode 声明；「skill 两类型」是唯一 mode 类型的派生属性，[禁止] 在 frontmatter 或正文给 skill 贴类型标签。
+- 内部方法（`references/` 中的步骤 / 检查表）不是 mode，不因「有步骤」另立 mode 或 skill（`../docs/technical/mode-system.md` §4）。
 - 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或 14 / 16 / 17 计数。
 
-**最后更新**：2026-11-18
-**版本**：3.0
+**最后更新**：2026-11-19
+**版本**：3.1
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/AGENTS-openspec.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）
