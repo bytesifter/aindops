@@ -20,7 +20,7 @@
 
 - [x] 4.1 `python skills/_shared/local_copy_sync.py` 同步镜像
 - [x] 4.2 跑 `test_workitem_ledger.py` / `check_issue_ledger.py` / `check_demand_backlog.py` / `check_skill_contracts.py` / `check_skill_copy_sync.py` / `check_norms.py <仓库根>`，全绿
-- [ ] 4.3 行为验收（手测一轮 `register`）：`git status --porcelain dev-notes` 为空、`git log -1` 形如 `docs(ledger): register …`、origin 无落后
+- [x] 4.3 行为验收（手测一轮 `register`）：`git status --porcelain dev-notes` 为空、`git log -1` 形如 `docs(ledger): register …`、origin 无落后
 
 ## 5. 迭代材料
 
