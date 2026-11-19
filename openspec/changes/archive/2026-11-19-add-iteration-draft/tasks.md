@@ -15,4 +15,6 @@
 
 ## 3. 台账回写（master 侧）
 
-- [ ] 3.1 D-01 / D-02 / D-13 在 master 侧由 `and-workitem-ledger` 推进为 `已立项(add-iteration-draft)` + `承接:` 三名（独立提交 + 推送）；本轮「实施发现」的 F 项不在此列（走 qualify 报告「实施发现 + 去向」→ admit 收口汇总登记）
+- [x] 3.1 D-01 / D-02 / D-13 在 master 侧由 `and-workitem-ledger` 推进为 `已立项(add-iteration-draft)` + `承接:` 三名（独立提交 + 推送）；本轮「实施发现」的 F 项不在此列（走 qualify 报告「实施发现 + 去向」→ admit 收口汇总登记）
+
+> 完成留痕（admit 20261119-211552）：D-01 / D-02 / D-13 于本轮立项即随 change 归档、按 ledger-contract.md §三 关闭复核记 已交付(add-iteration-draft)（任务原记「已立项」由同轮归档取代）。
