@@ -19,7 +19,7 @@
 - 5 条 change 均已建档（`openspec/changes/`），页脚清单与携带集一致（迭代 ↔ 携带集双向一致判据）。
 
 **批次**：2026.11.19
-**change 清单**：split-skills-single-mode, refactor-harvest-three-layer, add-iteration-draft, move-version-placeholder-to-docs, author-skill-map
+**change 清单**：split-skills-single-mode, refactor-harvest-three-layer, add-iteration-draft, move-version-placeholder-to-docs, author-skill-map, refactor-harvest-three-layer, add-iteration-draft, move-version-placeholder-to-docs, author-skill-map
 **内容面**：norm
 **分支**：feature/split-skills-single-mode
 
