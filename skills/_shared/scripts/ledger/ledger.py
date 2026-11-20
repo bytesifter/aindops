@@ -94,6 +94,172 @@ LEGACY_CARRIER_PREFIX = "历史"
 CARRIER_IN_FLIGHT_PREFIX = ("已派发", "已立项")
 
 
+def query_ledger(
+    root: Path,
+    *,
+    ledger_key: str | None = None,
+    status: str | None = None,
+    domain: str | None = None,
+    priority: str | None = None,
+    min_total: int | None = None,
+    ids: list[str] | None = None,
+) -> list[dict]:
+    """台账查询（D-11）：事件流重放得开放行状态，五维过滤（维度闭集见 --help）。
+
+    过滤维度：ledger（F/D）、status（前缀匹配，如 `已派发`）、domain（F 册）、
+    priority（P0/P1/P2）、min_total（评分下限）、ids（编号清单）。JSON 友好输出。
+    """
+    keys = [ledger_key] if ledger_key else ["F", "D"]
+    id_set = set(ids or [])
+    rows: list[dict] = []
+    for key in keys:
+        for row in replay_ledger(root, key)["open_rows"]:
+            score_cell = str(row.get("评分") or "")
+            parsed = _parse_score_cell(score_cell)
+            entry = {
+                "ledger": key,
+                "id": row.get("id", ""),
+                "status": str(row.get("状态") or ""),
+                "domain": str(row.get("领域") or ""),
+                "priority": str(row.get("优先级") or ""),
+                "total": parsed["total"] if parsed else -1,
+                "disposition": str(row.get("去向") or ""),
+            }
+            if id_set and entry["id"] not in id_set:
+                continue
+            if status and not entry["status"].startswith(status):
+                continue
+            if domain and entry["domain"] != domain:
+                continue
+            if priority and entry["priority"] != priority:
+                continue
+            if min_total is not None and entry["total"] < min_total:
+                continue
+            rows.append(entry)
+    rows.sort(key=lambda r: r["total"], reverse=True)
+    return rows
+
+
+def ledger_stats(root: Path) -> dict:
+    """吞吐锚（D-11）：开放数 / 状态分布 / 按月净增（register）/ 在途数 / 派发批次链。"""
+    open_count = {"F": 0, "D": 0}
+    status_dist: dict[str, int] = {}
+    monthly: dict[str, int] = {}
+    dispatch_batches: dict[str, list] = {}
+    closed_count = 0
+    for key in ("F", "D"):
+        replayed = replay_ledger(root, key)
+        open_count[key] = len(replayed["open_rows"])
+        for row in replayed["open_rows"]:
+            status = str(row.get("状态") or "")
+            status_dist[status] = status_dist.get(status, 0) + 1
+        closed_count += len(replayed["closed_rows"])
+    for path, lineno, event in _iter_event_lines(root):
+        if event is None:
+            continue
+        month = str(event.get("ts") or "")[:7]
+        if event.get("type") == "register":
+            monthly[month] = monthly.get(month, 0) + 1
+        if event.get("type") == "dispatch":
+            change = str((event.get("payload") or {}).get("change") or "?")
+            batch = dispatch_batches.setdefault(change, {"ids": [], "events": 0})
+            batch["ids"].append(str(event.get("id")))
+            batch["events"] += 1
+    texts = [render_ledger(root, key) for key in ("F", "D")]
+    in_flight = derive_in_flight(texts)
+    return {
+        "open": open_count,
+        "closed_total": closed_count,
+        "status_distribution": status_dist,
+        "registers_by_month": dict(sorted(monthly.items())),
+        "in_flight_ids": sorted(in_flight["ids"]),
+        "in_flight_anomalies": in_flight["anomalies"],
+        "dispatch_batches": dispatch_batches,
+    }
+
+
+def accept(root: Path, candidate: dict) -> dict:
+    """受理判定（D-15，assess 非 gate）：四问 -> 受理 / 合并 / 拒绝 / 暂缓 finding。
+
+    四问机械面（design D3）：
+      Q1 范围归属——证据指针落在 norms/ 或 docs/ 下 -> 疑入规范 / 文档审计面（暂缓复议）；
+      Q2 理念冲突——锚 charter §二，机械不可判 -> 显式「人判字段」透传；
+      Q3 证据强度——证据缺或非 `<file>` / `<file>:<lines>` 形态 -> 拒绝（无可指认）；
+      Q4 在途同源——事件流同证据开放行 -> 合并（附被合并编号）；关闭行同证据 -> 复发受理（lineage）。
+
+    返回 `{disposition, rationale, checks, lineage, human_fields}`；
+    判定是评估不是门禁：调用方（register 预检）消费后自行决定写入。
+    """
+    evidence = str(candidate.get("evidence") or "").strip()
+    title = str(candidate.get("title") or candidate.get("problem") or "").strip()
+    checks: dict[str, str] = {}
+    lineage: dict | None = None
+    if not title:
+        return {
+            "disposition": "拒绝", "rationale": "缺问题描述",
+            "checks": {"q1": "未判", "q2": "人判", "q3": "未判", "q4": "未判"},
+            "lineage": None, "human_fields": [],
+        }
+    if not evidence:
+        checks["q3"] = "证据缺失（无可指认）"
+        return {
+            "disposition": "拒绝",
+            "rationale": "Q3 证据强度：无可指认证据 [禁止] 登记",
+            "checks": checks, "lineage": None, "human_fields": [],
+        }
+    m = re.match(r"^([^:：]+?)(?::\d+)?(?:[:：]\d+)?$", evidence)
+    pointer_target = (m.group(1) if m else evidence).replace("\\", "/").lower()
+    if "/norms/" in pointer_target or "/docs/" in pointer_target or pointer_target.startswith(("norms/", "docs/")):
+        checks["q1"] = f"证据指向 {pointer_target.split('/')[0]}/ 面——疑入规范 / 文档审计而非台账"
+        return {
+            "disposition": "暂缓",
+            "rationale": "Q1 范围归属：证据在规范 / 文档面，走 and-norm-audit / and-design-audit 复议（复议触发点 = 归属裁决）",
+            "checks": checks, "lineage": None, "human_fields": ["范围归属裁决"],
+        }
+    checks["q1"] = "通过（证据在台账受理面）"
+    checks["q2"] = "人判字段：理念冲突锚 charter §二（AI 判定透传，机械不裁）"
+    checks["q3"] = "通过（指针形态可指认）"
+    # Q4 在途同源：重放全册既有 payload 的证据列比对
+    open_hit: str | None = None
+    closed_hit: dict | None = None
+    for key in ("F", "D"):
+        replayed = replay_ledger(root, key)
+        for row in replayed["open_rows"]:
+            if evidence and evidence in str(row.get("证据（短指针）") or ""):
+                open_hit = str(row.get("id") or "")
+                break
+        if open_hit:
+            break
+        for row in replayed["closed_rows"]:
+            if evidence and evidence in " ".join(str(c) for c in row.get("cells", [])):
+                closed_hit = {"id": row["id"], "ledger": key}
+                break
+        if closed_hit:
+            break
+    if open_hit:
+        checks["q4"] = f"在途同源命中（{open_hit}）"
+        return {
+            "disposition": "合并",
+            "rationale": f"Q4 在途同源：证据已在开放行 {open_hit}，合并不新增行",
+            "checks": checks, "lineage": None, "human_fields": [],
+            "merge_into": open_hit,
+        }
+    if closed_hit:
+        checks["q4"] = f"关闭行同源命中（{closed_hit['id']}）"
+        lineage = {"first": closed_hit["id"], "count": 2, "ledger": closed_hit["ledger"]}
+        return {
+            "disposition": "受理",
+            "rationale": f"Q4 复发：同证据已在关闭行 {closed_hit['id']}，复发受理（编号换新、lineage 承接首次编号）",
+            "checks": checks, "lineage": lineage, "human_fields": [],
+        }
+    checks["q4"] = "通过（无同源行）"
+    return {
+        "disposition": "受理",
+        "rationale": "四问机械面通过（Q2 理念冲突留人判字段）",
+        "checks": checks, "lineage": None, "human_fields": ["理念冲突人判"],
+    }
+
+
 def _carrier_segment(disposition: str) -> str:
     """取「去向」列里 `承接:` 之后的首段（承接后可能跟散文，按 ；/;/( 截断）。"""
     raw = disposition or ""
@@ -148,6 +314,11 @@ def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None
     carriers: list[dict] = []
     anomalies: list[str] = []
     master = _master_root(Path(root)) if root is not None else None
+    events_dir = root / LEDGER_EVENTS_DIR if root is not None else None
+    if events_dir is not None and events_dir.is_dir() and any(events_dir.glob("events-*.jsonl")):
+        # 事件流在位（迁移后）：在途从事件流重放派生，md 状态列降级为投影显示
+        derived = derive_in_flight_from_events(root)
+        return derived
     for text in ledger_texts or []:
         for row in parse_open_rows(text):
             if not row["status"].startswith(CARRIER_IN_FLIGHT_PREFIX):
@@ -161,6 +332,71 @@ def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None
                 tree = master / ".agents" / "worktrees" / info["worktree"]
                 if not tree.is_dir():
                     anomalies.append(f"{row['id']}: 承接的 worktree 不存在（{info['worktree']}）")
+    return {"ids": ids, "carriers": carriers, "anomalies": anomalies}
+
+
+def derive_in_flight_from_events(root: Path) -> dict:
+    """事件源在途派生（D-11 / change ledger-query-dispatch §二）：重放 dispatch / close / 状态变更。
+
+    在途 = 有 dispatch 且未被 close/reject 关闭、且最后已知状态仍属已派发 / 已立项。
+    返回与 `derive_in_flight` 同构的 `{ids, carriers, anomalies}`（承接信息从
+    dispatch payload 的去向列解析；承接 worktree 存在性校验同旧口径）。
+    """
+    master = _master_root(root)
+    state: dict[str, dict] = {}
+    order: list[str] = []
+    for path, lineno, event in _iter_event_lines(root):
+        if event is None:
+            continue
+        item = str(event.get("id") or "")
+        etype = event.get("type")
+        payload = event.get("payload") or {}
+        if etype == "register":
+            if item not in state:
+                order.append(item)
+            state[item] = {
+                "change": str(payload.get("change") or ""),
+                "carrier": str(payload.get("去向") or ""),
+                "closed": False,
+                "status": str(payload.get("状态") or ""),
+            }
+        elif item not in state:
+            continue
+        elif etype == "dispatch":
+            state[item]["change"] = str(payload.get("change") or "")
+            state[item]["carrier"] = str(payload.get("去向") or state[item]["carrier"])
+            state[item]["status"] = str(payload.get("状态") or state[item]["status"])
+        elif etype in ("close", "reject"):
+            state[item]["closed"] = True
+            state[item]["status"] = str(payload.get("状态") or state[item]["status"])
+        else:
+            if "状态" in payload:
+                state[item]["status"] = str(payload["状态"])
+            if "去向" in payload and payload["去向"]:
+                state[item]["carrier"] = str(payload["去向"])
+    ids: set[str] = set()
+    carriers: list[dict] = []
+    anomalies: list[str] = []
+    for item in order:
+        info = state[item]
+        if info["closed"]:
+            continue
+        # 在途两形态：迁移 register（状态列即已派发/已立项）与 dispatch 事件等价
+        if not info["status"].startswith(CARRIER_IN_FLIGHT_PREFIX):
+            continue
+        ids.add(item)
+        carrier_raw = info["carrier"]
+        if not carrier_raw:
+            # 从状态列的括号名兜底（如 已派发(c1) -> c1），承接仍按缺承接记录
+            m = re.match(r"^(?:已派发|已立项)\(([^)]+)\)$", info["status"])
+            carrier_raw = f"change={m.group(1)}" if m else ""
+        parsed = parse_carrier(carrier_raw) if carrier_raw else {"iteration": "", "worktree": "", "branch": "", "legacy": False, "problems": ["缺承接记录"]}
+        carriers.append({"id": item, **parsed})
+        anomalies.extend(f"{item}: {p}" for p in parsed["problems"])
+        if parsed["worktree"]:
+            tree = master / ".agents" / "worktrees" / parsed["worktree"]
+            if not tree.is_dir():
+                anomalies.append(f"{item}: 承接的 worktree 不存在（{parsed['worktree']}）")
     return {"ids": ids, "carriers": carriers, "anomalies": anomalies}
 
 
@@ -499,10 +735,10 @@ LEDGER_TEMPLATES = {
         # 文档头契约导语（定版于存量迁移 2026-11-20；变更走 change 改本常量）
         "doc_header": """- 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/charter.md` 只留立项定位与指针。
 - **单写者**：feature 侧（`and-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）统一登记、派发、关闭。
-- 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点。
+- 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已拒绝(<change 或 理由>)` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点；`已拒绝` 行入「已关闭（索引）」段（result 列语义见索引表头）。
 - 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。
 - 定级：按 `norms/AGENTS-priority.md`（v0.2）的五维打分（总分 + 标签记入「评分」列，判据 §七）；档位只是分带，排批次按总分降序取前 N。依据锚点：既有开放行转录 declare-priority-rules §D9 校准锚；F-33..F-36 首评逐维依据见 `openspec/changes/wire-priority-contract-consumers/design.md` 校准补遗。
-- 编号 `F-xx` 稳定、不复用、不重排；登记前先查重（同证据 / 同影响面合并）。
+- 编号 `F-xx` 稳定、不复用、不重排；登记前先受理预检查重（`ledger.py accept`，判据 ledger-standards §2.1）；复发行去向列带「复发<count>（首次 <first>）」前缀（D2 取数锚 = lineage.count）。
 - 关闭：移入「已关闭（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
     },
@@ -580,6 +816,11 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
                 continue
             row = {key: payload.get(key, "") for key in template["open_header"]}
             row["id"] = item
+            lineage = payload.get("lineage") or None
+            if lineage and isinstance(lineage, dict) and lineage.get("count", 1) > 1:
+                # 复发形态（D4 实现注记）：编号列保持纯 ID（checker ID_RE 约束），
+                # 复发注记前缀进去向列——首次编号与次数在此可机械读取
+                row["去向"] = f"复发{lineage.get('count')}（首次 {lineage.get('first')}）；{row.get('去向', '')}".strip("；")
             seen[item] = row
             open_rows.append(row)
         elif etype in ("close", "reject"):
@@ -905,6 +1146,22 @@ def main(argv: list[str] | None = None) -> int:
     p_mg.add_argument("--dry-run", action="store_true", help="只演练（守恒对拍），不落盘")
     p_mg.add_argument("--actor", default="ledger-migrate", help="迁移事件 actor 标识")
 
+    p_q = sub.add_parser("query", help="台账查询（D-11）：事件流重放 + 五维过滤，JSON 输出")
+    p_q.add_argument("--root", default=".", help="仓库根")
+    p_q.add_argument("--ledger", choices=["F", "D"], default=None, help="台账册（缺省两册）")
+    p_q.add_argument("--status", default=None, help="状态前缀过滤（如 `已派发` / `待修`）")
+    p_q.add_argument("--domain", default=None, help="领域过滤（F 册闭集：入口/skill/规范/环境/回收）")
+    p_q.add_argument("--priority", choices=["P0", "P1", "P2"], default=None, help="优先级过滤")
+    p_q.add_argument("--min-total", dest="min_total", type=int, default=None, help="评分下限过滤")
+    p_q.add_argument("--id", dest="ids", action="append", default=None, help="编号过滤（可重复）")
+
+    p_st = sub.add_parser("stats", help="台账吞吐锚（D-11）：开放数 / 状态分布 / 月净增 / 在途 / 派发链")
+    p_st.add_argument("--root", default=".", help="仓库根")
+
+    p_ac = sub.add_parser("accept", help="受理判定（D-15，assess 非 gate）：四问 -> 四态 finding")
+    p_ac.add_argument("--root", default=".", help="仓库根")
+    p_ac.add_argument("--candidate", required=True, help="候选 JSON（文件路径；`-` 读 stdin）：{title, evidence, ...}")
+
     args = parser.parse_args(argv)
 
     if args.command == "score":
@@ -1051,6 +1308,34 @@ def main(argv: list[str] | None = None) -> int:
             result["findings"].extend(rendered["findings"])
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["invariants_ok"] else 1
+
+    if args.command == "query":
+        rows = query_ledger(
+            Path(args.root),
+            ledger_key=args.ledger,
+            status=args.status,
+            domain=args.domain,
+            priority=args.priority,
+            min_total=args.min_total,
+            ids=args.ids,
+        )
+        print(json.dumps({"rows": rows, "count": len(rows)}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "stats":
+        print(json.dumps(ledger_stats(Path(args.root)), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "accept":
+        root = Path(args.root)
+        try:
+            raw = sys.stdin.read() if args.candidate == "-" else Path(args.candidate).read_text(encoding="utf-8")
+            candidate = json.loads(raw)
+        except (OSError, json.JSONDecodeError) as error:
+            print(f"[ledger] 候选读取失败：{error}", file=sys.stderr)
+            return 2
+        print(json.dumps(accept(root, candidate), ensure_ascii=False, indent=2))
+        return 0
 
     return 2
 

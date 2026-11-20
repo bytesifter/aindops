@@ -32,7 +32,8 @@
 输入：候选登记（含证据指针）；执行：四问逐条判（范围归属 → 收 norms 还是 config context；理念冲突 → 锚 charter §二产品身份；证据强度 → 指针可指认性；在途同源 → 事件流 lineage / 同 id 同证据查重）；输出：四态 finding + 每态依据指针，判 `合并` / `拒绝` 时必须给出被合并 / 被拒对象 id。结果经 `append` 写回事件流（type=update + payload.acceptance）。判据文本落 `ledger-standards.md`，引擎只做结构化承载。
 
 **D4 复发 = lineage 语义化，编号永不换**
-close 事件 payload 带resolution（一句话 + 依据指针）；后续同源登记（accept 判「复发」）append type=register + `lineage: {first: <首次编号>, count: <n+1>}`——首次编号永久保留，旧行不重写；投影开放行显示 `F-xx(复发n)` 形态，`AGENTS-priority.md` D2 取数协议增「计数 = lineage.count」指针（判据正文不动）。
+close 事件 payload 带resolution（一句话 + 依据指针）；后续同源登记（accept 判「复发」）append type=register + `lineage: {first: <首次编号>, count: <n+1>}`——首次编号永久保留，旧行不重写；`AGENTS-priority.md` D2 取数协议增「计数 = lineage.count」指针（判据正文不动）。
+实现注记（2026-11-20，apply 揭示）：design 原拟「投影开放行显示 `F-xx(复发n)` 编号形态」与既有 checker `ID_RE`（编号列纯 `F-\d{2,}` 断言）冲突——复发注记改放**去向列前缀**「复发<count>（首次 <first>）；」，编号列保持纯 ID；D2 指针同口径。
 
 **D5 拒绝落点 = 状态闭集扩元 + 索引段**
 问题侧闭集「待修 / 已派发(<change>) / 暂缓 / 已关闭(...)」扩「已拒绝(<change 或 理由>)」；拒绝行走索引段（同已关闭形态），投影与 checker 同步（checker 闭集断言同步扩元）。需求侧已有「已拒绝」，两册语义对齐。

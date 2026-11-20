@@ -664,3 +664,111 @@ def test_migrate_red_on_illegal_score(tmp_path):
     )
     assert proc.returncode == 1
     assert any("评分记法非法" in f for f in json.loads(proc.stdout)["findings"])
+
+
+# ---------------------------------------------------------------------------
+# query / stats（D-11 查询面）
+# ---------------------------------------------------------------------------
+
+def _seed_query_fixture(root):
+    f11 = _f_register("F-11")
+    f11["payload"].update({"评分": "66 [4,3,4,2,3]", "优先级": "P1"})
+    events = [
+        _f_register("F-10"),
+        f11,
+        {**EVENT_OK, "ts": "2026-11-01T00:00:00+08:00", "type": "dispatch", "id": "F-11",
+         "payload": {"状态": "已派发(c1)", "去向": "承接: it-x/w-x/feature/x", "change": "c1"}},
+        {**EVENT_OK, "ts": "2026-10-01T00:00:00+08:00", "type": "register", "id": "F-99",
+         "payload": {**_f_register("F-99")["payload"]}},
+        {"ts": "2026-11-20T10:00:00+08:00", "actor": "t", "type": "register", "ledger": "D",
+         "id": "D-01", "stage": "pre-dispatch",
+         "payload": {"编号": "D-01", "需求": "需求行", "证据（短指针）": "e", "影响": "i",
+                     "评分": "42 [2,2,3,2,1]", "优先级": "P2", "状态": "待立项", "去向": "-"}},
+    ]
+    _seed_events(root, events)
+
+
+def test_query_filters_and_sort(tmp_path):
+    _seed_query_fixture(tmp_path)
+    all_rows = ledger.query_ledger(tmp_path)
+    assert {r["id"] for r in all_rows} == {"F-10", "F-11", "F-99", "D-01"}
+    by_ledger = ledger.query_ledger(tmp_path, ledger_key="F")
+    assert {r["id"] for r in by_ledger} == {"F-10", "F-11", "F-99"}
+    dispatched = ledger.query_ledger(tmp_path, status="已派发")
+    assert [r["id"] for r in dispatched] == ["F-11"]
+    by_domain = ledger.query_ledger(tmp_path, domain="skill")
+    assert {r["id"] for r in by_domain} == {"F-10", "F-11", "F-99"}
+    p1 = ledger.query_ledger(tmp_path, priority="P1")
+    assert {r["id"] for r in p1} == {"F-11"}
+    high = ledger.query_ledger(tmp_path, min_total=60)
+    assert {r["id"] for r in high} == {"F-11"}  # 66 分
+    picked = ledger.query_ledger(tmp_path, ids=["F-10"])
+    assert [r["id"] for r in picked] == ["F-10"]
+    assert ledger.query_ledger(tmp_path, domain="不存在") == []  # 空集合法
+    assert all_rows[0]["total"] >= all_rows[-1]["total"]  # 降序
+
+
+def test_stats_counts_and_batches(tmp_path):
+    _seed_query_fixture(tmp_path)
+    stats = ledger.ledger_stats(tmp_path)
+    assert stats["open"] == {"F": 3, "D": 1}
+    assert stats["status_distribution"]["待修"] == 2
+    assert stats["status_distribution"]["已派发(c1)"] == 1
+    assert stats["registers_by_month"] == {"2026-10": 1, "2026-11": 3}  # 月切分边界（F-99 在 10 月）
+    assert stats["in_flight_ids"] == ["F-11"]
+    assert stats["dispatch_batches"]["c1"]["ids"] == ["F-11"]
+
+
+# ---------------------------------------------------------------------------
+# accept 受理判定（D-15，assess 非 gate）：四态各一
+# ---------------------------------------------------------------------------
+
+def test_accept_dispositions(tmp_path):
+    _seed_query_fixture(tmp_path)
+    # 受理：正常候选（Q2 留人判字段）
+    ok = ledger.accept(tmp_path, {"title": "新缺陷", "evidence": "scripts/run.py:42"})
+    assert ok["disposition"] == "受理" and any("理念冲突" in f for f in ok["human_fields"])
+    # 拒绝：证据缺失
+    no_ev = ledger.accept(tmp_path, {"title": "无证据候选"})
+    assert no_ev["disposition"] == "拒绝" and "Q3" in no_ev["rationale"]
+    # 暂缓：证据指 norms 面
+    norm_ev = ledger.accept(tmp_path, {"title": "规范问题", "evidence": "norms/AGENTS-docs.md:141"})
+    assert norm_ev["disposition"] == "暂缓" and norm_ev["checks"]["q1"].startswith("证据指向")
+    # 合并：在途同源（F-10 证据 report.md:12）
+    dup = ledger.accept(tmp_path, {"title": "重复候选", "evidence": "report.md:12"})
+    assert dup["disposition"] == "合并" and dup["merge_into"] == "F-10"
+
+
+def test_accept_recurrence_lineage(tmp_path):
+    root = _make_repo(tmp_path, MIGRATION_ISSUES, MIGRATION_BACKLOG)
+    events = ledger.migrate_from_files(root)["events"]  # 先迁移出事件流（含 F-01 关闭索引）
+    _seed_events(root, events)
+    # F-01 已在迁移索引段（关闭依据 close-x）——同证据复发 -> 受理 + lineage
+    result = ledger.accept(root, {"title": "复发样例", "evidence": "close-x（merge abc）"})
+    assert result["disposition"] == "受理"
+    assert result["lineage"]["first"] == "F-01" and result["lineage"]["count"] == 2
+
+
+# ---------------------------------------------------------------------------
+# 复发投影形态（D4 注记）与 reject 落点（4.2）
+# ---------------------------------------------------------------------------
+
+def test_render_recurrence_prefix_in_disposition(tmp_path):
+    reg = _f_register("F-30")
+    reg["payload"]["lineage"] = {"first": "F-24", "count": 2}
+    _seed_events(tmp_path, [reg])
+    text = ledger.render_ledger(tmp_path, "F")
+    assert "| F-30 | skill |" in text  # 编号列保持纯 ID（ID_RE 兼容）
+    assert "复发2（首次 F-24）" in text  # 注记在去向列
+
+
+def test_render_reject_event_lands_in_index(tmp_path):
+    reg = _f_register("F-31")
+    rej = {"ts": "2026-11-20T23:00:00+08:00", "actor": "t", "type": "reject", "ledger": "F",
+           "id": "F-31", "stage": "governance",
+           "payload": {"一句话": "理念类不受理", "关闭依据（change / commit）": "理由：与 charter §二 冲突", "关闭日": "2026-11-20"}}
+    _seed_events(tmp_path, [reg, rej])
+    text = ledger.render_ledger(tmp_path, "F")
+    index = text.split("## 已关闭（索引）")[-1]
+    assert "| F-31 | 理念类不受理 | 理由：与 charter §二 冲突 | 2026-11-20 |" in index
+    assert "| F-31 |" not in text.split("## 已关闭（索引）")[0]

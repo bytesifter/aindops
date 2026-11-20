@@ -1,0 +1,20 @@
+{
+  "drill": "query-dispatch 5.2 真实场景演练（本批九行事件流）",
+  "stats_open": {
+    "F": 83,
+    "D": 19
+  },
+  "registers_by_month": {
+    "2026-11": 102
+  },
+  "in_flight_n": 21,
+  "plan_candidates_n": 72,
+  "locked_leaked": [],
+  "plan_top3": [
+    "F-59",
+    "F-92",
+    "F-39"
+  ],
+  "plan_anomalies_n": 0,
+  "verdict_ok": true
+}

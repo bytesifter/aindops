@@ -24,7 +24,9 @@ import ledger as _ledger_engine  # noqa: E402  # render 单一实现（投影 �
 
 DOMAINS = {"入口", "skill", "规范", "环境", "回收"}
 PRIORITIES = {"P0", "P1", "P2"}
-OPEN_STATUS = re.compile(r"^(待修|已派发\([^)]+\)|暂缓)$")
+# 「已拒绝(<change 或 理由>)」入状态闭集（change ledger-query-dispatch §4.2）：
+# reject 事件在投影中直接入索引段，此处扩元覆盖迁移解析与状态透传的兼容面
+OPEN_STATUS = re.compile(r"^(待修|已派发\([^)]+\)|暂缓|已拒绝\([^)]+\))$")
 SCORE_RE = re.compile(r"^\d{1,3} \[\d,\d,\d,\d,\d\]$")
 ID_RE = re.compile(r"^F-\d{2,}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

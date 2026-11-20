@@ -19,6 +19,20 @@
 - 证据指针 [必须] 可指认；无证据的待登记项 [禁止] 登记。
 - 编号稳定、不复用、不重排；新增取当前最大编号 +1（F-xx / D-xx）。
 
+### 2.1 受理判定（assess 非 gate，change ledger-query-dispatch）
+
+登记前 [必须] 跑 `ledger.py accept --candidate <json>` 预检（四问：范围归属 / 理念冲突 / 证据强度 / 在途同源），消费 `disposition`：
+
+| disposition | 处置 |
+|---|---|
+| `受理` | 正常登记（`lineage` 非空时 = 复发：编号取新、payload 带 `lineage: {first, count}`，[禁止] 改旧行编号） |
+| `合并` | 不新增行：把发现追加到 `merge_into` 指向行的证据列（经 `update` 事件），并记「合并来源」 |
+| `拒绝` | 不落任何事件：判定理由写回报告（findings 记账），候选作废 |
+| `暂缓` | 不登记：按 rationale 的复议触发点记 `暂缓`（机械面只产出候选，落不落暂缓行由人确认） |
+
+- `accept` 是评估不是门禁：disposition 是**建议**，人可否决（否决记录写报告）。
+- Q2（理念冲突，锚 charter §二）是显式人判字段——机械面透传 `human_fields`，登记动作前 [必须] 逐条处置并留痕。
+
 ## 三、登记（register）
 
 1. 读待登记清单；逐条查重。
