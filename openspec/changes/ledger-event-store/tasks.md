@@ -8,12 +8,12 @@
 
 ## 2. checker 升级（投影 ≡ render 对拍）
 
-- [ ] 2.1 `check_issue_ledger.py` / `check_demand_backlog.py` 增内嵌 render 复算比对（复用 1.3 同一函数，不复制逻辑），不一致报首差异行；验证：篡改投影单字符 → rc≠0 报差异行，还原 → 双绿；F-119 回归用例（`5a8b5c58` 断表引入 / `ba0b5e98` 修复 / `issues.md:87` 现存断表）在 render 产出下无断表
+- [x] 2.1 `check_issue_ledger.py` / `check_demand_backlog.py` 增内嵌 render 复算比对（复用 1.3 同一函数，不复制逻辑），不一致报首差异行；验证：篡改投影单字符 → rc≠0 报差异行，还原 → 双绿；F-119 回归用例（`5a8b5c58` 断表引入 / `ba0b5e98` 修复 / `issues.md:87` 现存断表）在 render 产出下无断表
 
 ## 3. 存量迁移（md → 事件流）
 
 - [x] 3.1 迁移脚本（md 逐行 → 初始事件流，评分记法 / 承接三段 / 状态列解析）+ 守恒断言（编号全集、开放行数、状态分布、评分记法合规四项对拍）；验证：以当前两本 md 快照演练，守恒全绿；对 `issues.md:87` 断表现场先修复快照再演练并记因
-- [ ] 3.2 本树正式迁移：`dev-notes/ledger/events/` 落首版事件流、两本 md 由 render 产出、单提交入库；验证：`git diff`（除 D5 行尾口径豁免项逐项记因）为空、两本 checker + precommit 三绿
+- [x] 3.2 本树正式迁移：`dev-notes/ledger/events/` 落首版事件流、两本 md 由 render 产出、单提交入库；验证：`git diff`（除 D5 行尾口径豁免项逐项记因）为空、两本 checker + precommit 三绿
 
 ## 4. 消费方接线（写入通道切换）
 
