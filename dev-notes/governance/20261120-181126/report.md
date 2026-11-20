@@ -10,7 +10,7 @@
 ## 要点（先看这里）
 
 - 本轮合并 2 个分支（`align-release-version-line` / `batch-dispatch-and-ledger-close`），无未合并对象；归档 2 个 change。
-- 收口提交与发布：T1 结构提交已提交并推送；本报告随 T1 报告骨架提交推送；T2 集成验证见下节。
+- 收口提交与发布：T1 结构提交已提交并推送；本报告随 T1 报告骨架提交推送；T2 集成验证四层全绿（unit 537+115 / systest 29 / e2e 1），证据 21 件回传入库。
 - 需要你处理 / 异常：本地工作树 2 棵保留（`temp/` 共 18 件不可还原内容，`blocked-human`，交 `and-feature-discard` 逐对象授权）；内容面 norm 审计两分支各报 fail（确证项已记账，待台账登记）。
 
 ## 合并门禁与合并
@@ -54,12 +54,15 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 零工作负载：`build` 无产物，`up` 仅建 ns |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` 幂等成功（零工作负载、零镜像）；`up --env test --branch master` 幂等建 ns `andops-master`；e2e 末尾 `recycle` 自闭环，复核无 ns / 无 Job |
+| unit | 已执行 | andops 537/537 pass；cli 117 例（115 passed / 2 skipped / 0 failed）；`carrier=shared-runner` |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass（suite 最长 95s，worker 1） |
+| e2e | 已执行 | 1/1 pass（`build → up → check → smoke → recycle ×2` + 入口契约校验） |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行（镜像从推送的代码构建）；失败不阻断收口，仅出报告驱动新迭代。
+- T2 执行面：隔离 detached 工作树 `~/.andops/worktrees/andops/master-t2-20261120-181126` @ `origin/master` `619fa63c`；显式 `EV_ROOT=<树>/dev-notes/governance/20261120-181126/evidence`、`EV_LATEST=.`（一轮一证据目录）；全层同一指纹 `db15f797`。
+- T2 序列：ensure-ready（`check --env test` rc=0）→ unit（`test --layer unit --async` ×2 → `wait --job` → `test --collect`）→ static（同步 `shell-syntax` rc=0）→ `build` → `up` → systest（async → wait → collect）→ e2e（同步，[禁止] async）。判定只读 `summary.json`，不以 wait 退出码作结论。
+- 收证回传（与 qualify 同强度）：21 件 `evidence/**`（含 `runs/` 4 批）回传入库；验收 ① 文件名集合 21/21 相等 ② 逐件 sha256 相等 21/21 ③ 证据移出后 T2 树 `git status --porcelain -uall` = 0 行。T2 树在证据收齐后 `git worktree remove` rc=0（无 `--force`）→ 注册 0 + `DIR_GONE`。
 
 ### T2 豁免（独立人工确认）
 
@@ -71,8 +74,8 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 未执行(待 T2) | — |
-| `check_norms.py` | 未执行(待 T2) | — |
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`；复跑时刻 2026-11-20 19:33:45 |
+| `check_norms.py` | rc=0 | errors=0 / warnings=0（入参 `.`；`norms` 形式会因参数错位报 22 errors，已作审计 finding 登记）；复跑时刻 2026-11-20 19:33:45 |
 
 ## 生命周期对象清单
 
@@ -96,6 +99,13 @@
 | master-commit-1 | master-commit | 59f78f21c7dec045f2ae047dbcdf129571651d0f | durable | repo | admit | created | merge | null | 合并提交（两父：18acd012 + da13e180），形态复核 verdict=ok | null | null | null |
 | session-1 | session | session-32d4b823-f637-41d7-84dc-b03711012142 | ephemeral | host | admit | archived | archive-session | null | `archive_session` 已归档（宿主返回已归档 + 检出清理 retained） | null | null | null |
 | report-admit | report | dev-notes/governance/20261120-181126/report.md | durable | repo | admit | created | report | null | 本轮集成收口报告（T1 骨架 → T2 填空与追加） | null | null | null |
+| t2-worktree | target-worktree | /root/.andops/worktrees/andops/master-t2-20261120-181126 | ephemeral | machine | admit | reclaimed | reclaim | null | detached @ origin/master 619fa63c；`git worktree remove` rc=0（无 --force）→ 注册 0 + `DIR_GONE`；证据移出后树内 `git status --porcelain -uall` = 0 行 | null | null | null |
+| t2-k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | null | e2e 演练末尾 `recycle` 自闭环；复核 `kubectl get ns` → `NO_ANDOPS_NS`；ns 内 Job 查询 `No resources found` | null | null | null |
+| t2-job-unit-andops | job | andops-unit-andops-db15f797 | ephemeral | machine | admit | reclaimed | collect | null | unit/andops status=pass（537/537），collect 后即删 Job（TTL 兜底） | null | null | null |
+| t2-job-unit-cli | job | andops-unit-cli-db15f797 | ephemeral | machine | admit | reclaimed | collect | null | unit/cli status=pass（117 例：115 passed / 2 skipped），collect 后即删 Job | null | null | null |
+| t2-job-systest | job | andops-systest-andops-db15f797 | ephemeral | machine | admit | reclaimed | collect | null | systest/andops status=pass（29/29，suite elapsed 95s），collect 后即删 Job | null | null | null |
+| t2-job-static | job | andops-static-shell-syntax-1795170043 | ephemeral | machine | admit | reclaimed | collect | null | static/shell-syntax rc=0，同步收证后即清 Job | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261120-181126/evidence/ | durable | repo | admit | promoted | promote | null | unit ×2 + systest + e2e + checks + runs 4 批共 21 件；指纹 db15f797；回传验收 ① 21/21 ② 逐件 sha256 相等 ③ 移除后 T2 树 0 行 | null | null | null |
 | source-1 | source | D:/code/andops/.agents/worktrees/batch-dispatch-and-ledger-close | ephemeral | repo | admit | promoted | promote | null | merge b0b74929（--no-ff）；`worktree_merge_form` verdict=ok | null | null | null |
 | feature-branch-1 | feature-branch | feature/batch-dispatch-and-ledger-close | ephemeral | repo | admit | blocked | reclaim | reclaim | 本地分支保留：所属本地工作树因 `temp/` 17 件不可还原内容保留（blocked-human）；远端 ref 已删 | blocked-human | null | null |
 | local-worktree-1 | local-worktree | D:/code/andops/.agents/worktrees/batch-dispatch-and-ledger-close | ephemeral | repo | admit | blocked | reclaim | reclaim | 保留：gitignored `temp/` 17 件（gate/plan/apply 等命令输出）无 blob-reachable / same-path-equal 证据（判据① 未满足）；`.pytest_cache` 5 件 + 4 个 `__pycache__` 目录 72 件按判据① 例外（tracked=0） | blocked-human | null | null |
@@ -148,6 +158,7 @@
 | 回收（本地工作树 ×2） | `align` 的 `temp/` 1 件、`batch` 的 `temp/` 17 件为 gitignored 不可还原内容（判据① 未满足）→ `blocked-human`，保留并交 `and-feature-discard` 逐对象授权；非停止 |
 | 内容面审计 | 两分支 norm 面各报 fail（确证各 4 项），按「记账 + 去向」处理，不阻断合并；见「内容面审计」 |
 | 目标机 stale 工作树（batch） | 移除时该工作树 HEAD 为 `abba75ef`（落后本地分支尖端 `66a3fd67`）；工作区 `git status -uall` 为空，`worktree remove` rc=0，非停止 |
+| T2 连接中断（systest wait） | 等待期一次 ssh 连接被重置；Job 已于后台 `Complete`（1/1），重连后按同一句柄 `test --collect` 收证 pass，非停止 |
 
 ## 图例
 
