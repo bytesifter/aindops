@@ -11,7 +11,7 @@
 
 ## 要点（先看这里）
 
-- 需要你处理：3 项 — W2（`dsh-c51d59cd`）13 件未跟踪**不可由 git 还原**（丢弃需逐对象授权）；目标机 3 棵残留树 + 3 条孤儿分支 ref 待 `and-feature-discard` 回收；20 条已归档会话目录仍占盘（甲档逐对象授权删除）。
+- 需要你处理：3 项 — W2（`dsh-c51d59cd`）13 件未跟踪**不可由 git 还原**（丢弃需逐对象授权）；目标机 3 棵残留树 + 3 条孤儿分支 ref 待 `and-feature-discard` 回收；22 条已归档会话目录仍占盘（含本轮归档 2，甲档逐对象授权删除）。
 - 本轮动作：固化 0 / 清理 0 / 回收 2（纯会话归档 2）；空壳残目录 1 处置；`prune` 无本项目应用制品候选。
 - 未完成 / 异常：无停止；W1 / W2 属 **feature 态脏**，按红线不由本 skill 固化（归 `and-feature-qualify`）；本轮 admit 对象（split-skills）本地载体 / ns / 目标机树均已收敛，唯一余项为目标机 bare ref（见「目标机分支残留」）。
 
@@ -101,8 +101,10 @@
 | `f64d0d9f-3297-4739-9ef1-cca25544be39` | 需求/问题管理skill | D:/code/andops | 1.56 MB | 0.96 |
 | `c5c2007c-aa4f-4c5f-aabc-bf4921f79adc` | 新增 skill 合并后未生效原因 (1) | D:/code/andops | 0.25 MB | 0.85 |
 | `96dcd68e-fb83-4ea9-b46d-cd7d2ed6d20a` | 未完成功能与优先项梳理 | D:/code/andops | 1.99 MB | 0.55 |
+| `8ea38c6d-9a33-48a0-a6ea-893dfb8d24a8` | AI原生循环闭环理念与文档审核 | D:/code/andops | 0.51 MB | 2.72 |
+| `e6d9dafe-7ad5-4e3b-a8f7-8d5f9f7b7f33` | 修正 qualify 门禁阻断逻辑 | D:/code/andops | 0.82 MB | 2.81 |
 
-- **已归档会话（可删候选）**：`archived_sessions_source=observed`（20 条）。「可删候选」[禁止] 读作授权：删除经 `and-feature-discard` 的 `delete_session`（前置已归档、`dry_run` 预览后执行），[必须] 逐对象授权并展示丢失清单。`a38e5d8b` 的落点目录 = W2 —— W2 所属会话已归档，删除前置已满足。
+- **已归档会话（可删候选）**：`archived_sessions_source=observed`（`archived_sessions=22`：本轮行动前 20 条 + 本轮归档 2 条）。「可删候选」[禁止] 读作授权：删除经 `and-feature-discard` 的 `delete_session`（前置已归档、`dry_run` 预览后执行），[必须] 逐对象授权并展示丢失清单。`a38e5d8b` 的落点目录 = W2 —— W2 所属会话已归档，删除前置已满足。
 
 ## stash 残留
 
