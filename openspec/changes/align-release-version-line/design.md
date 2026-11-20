@@ -82,7 +82,7 @@
 
 ### D10 目标机 bare 仓的 tag 迁移做成存量任务
 
-- **决策**：若 101 / 115 上存在 `~/.andops/repos/andops.git`，在源仓 retag 后于目标机执行 `git fetch --tags --prune --force`（或重建 bare 仓），并以 `git tag -l` 核对集合一致；不存在则记「不适用（无 bare 仓）」。
+- **决策**：声明面 `machines/active` 指向的机器若存在 `~/.andops/repos/andops.git`，在源仓 retag 后执行 `git fetch --tags --prune --force`（或重建 bare 仓），并以 `git tag -l` 核对集合一致；不存在则记「不适用（无 bare 仓）」；非 active 的历史机器另行探测，不可达记「未观测（原因）」。
 - **理由**：`norms/AGENTS-deploy.md` §五 / §六 的机器域与源仓分离——目标机 bare 仓是镜像，不会自动跟随远端 tag 删除；`fetch` 默认不移动既有 tag，必须 `--force`。
 - **备选**：不管目标机 → 机器侧长期留着旧名，与源仓不一致；否决。
 

@@ -24,7 +24,7 @@
 
 - [x] 4.1 建 annotated `1.0.0` / `1.1.0` / `1.2.0`，分别指向 `v1.0` / `v1.1` / `v2.0` 当前解析的提交（message 各记一句发布内容），并推 origin。验证：`git rev-parse "1.0.0^{commit}"` 与 `v1.0^{commit}` 等三条两两一致；`git ls-remote --tags origin` 含三个新名。
 - [x] 4.2 删本地旧名，再删 origin 上的 `v1.0` / `v1.1` / `v2.0`；远端删除被拒即停并记录原因，不绕过。验证：`git tag -l` 与 `git ls-remote --tags origin` 均无三个旧名；被拒时报告含远端错误原文。
-- [x] 4.3 目标机 bare 仓同步：若 101 / 115 上存在 `~/.andops/repos/andops.git`，执行 `git fetch --tags --prune --force` 并以 `git tag -l` 核对；不存在则记「不适用（无 bare 仓）」并附探测命令与输出。验证：目标机 tag 集合与源仓一致，或报告含不适用原因与探测依据。
+- [x] 4.3 目标机 bare 仓同步：声明面 `machines/active` 指向的机器若存在 `~/.andops/repos/andops.git`，执行 `git fetch --tags --prune --force` 并以 `git tag -l` 核对；不存在则记「不适用（无 bare 仓）」并附探测命令与输出；非 active 的历史机器另行探测，不可达记未观测。验证：目标机 tag 集合与源仓一致，或报告含不适用原因与探测依据。
 
 ## 5. 全量守卫
 

@@ -45,7 +45,7 @@ AndOps 实际只有一条 1.x 产品线（三个代际迭代），但版本表�
 
 **git**：新增 annotated `1.0.0` / `1.1.0` / `1.2.0`；删除本地与远端（gitee）的 `v1.0` / `v1.1` / `v2.0`。
 
-**目标机**：若 101 / 115 上已有 bare 仓（`~/.andops/repos/andops.git`），需同步 tag 集合（`fetch --tags --prune --force` 或重建），属存量迁移项。
+**目标机**：声明面 `machines/active` 指向的机器若已有 bare 仓（`~/.andops/repos/andops.git`），需同步 tag 集合（`fetch --tags --prune --force` 或重建）；非 active 的历史机器另行探测，不可达记「未观测」并附依据——属存量迁移项。
 
 **上游引用**（`norms/AGENTS-project.md` §6.3）：愿景 = `docs/charter.md` §二（产品身份）与 §九（治理）；架构 = `docs/architecture/system-model.md`（版本不是模型层）与 `docs/architecture/compatibility.md` §7（端口 / 版本策略，本 change 在此扩表）；技术方案层 = `docs/technical/` 无版本主题，按常规修正显式标注**该层不存在**。
 
