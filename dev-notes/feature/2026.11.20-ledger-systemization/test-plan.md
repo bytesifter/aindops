@@ -1,0 +1,34 @@
+# 迭代测试计划：ledger-systemization
+
+- 分支：feature/ledger-systemization
+- 批次：2026.11.20
+
+## 覆盖取舍
+
+- 本迭代 = 纯标准库 Python 引擎 + 随包标准文本 + 数据迁移，无运行时产物（deploy/ 空镜像清单、零工作负载）。
+- 单元层覆盖全部引擎动词（append / render / query / stats / accept / migrate / raw_evidence / volume_report）与两 checker 对拍、契约守卫、模板断言——本迭代的主体风险面。
+- 系统内 / 端到端层经入口对本仓的测试单元装配；本仓零工作负载、无目标机运行时对象，取舍依据 = `norms/AGENTS-test.md` 层义务 + deploy 声明面 `test_units` 装配结果（unit 先行，其余按声明面）。
+- 证据指纹随 tasks 勾选失效的风险由 event-store 的排除面收敛（F-93 已并入在途 reclaim 批次，本批 tasks 勾选发生在其排除面裁决之前——如触发重验按 `reverify` 块执行）。
+
+## 分层表态
+
+```test-stances
+layer_stances:
+  - layer: unit
+    stance: <needed / not_needed>
+    reason: "<理由；not_needed 必填>"
+  - layer: systest
+    stance: <needed / not_needed>
+    reason: "<理由；not_needed 必填>"
+  - layer: e2e
+    stance: <needed / not_needed>
+    reason: "<理由；not_needed 必填>"
+```
+
+（唯一人确认点：三层表态待人口确认后写入——起草不代选。）
+
+## 通过标准
+
+- unit：`python -m pytest skills/_shared/tests/test_workitem_ledger.py skills/_shared/tests/test_raw_evidence.py skills/_shared/tests/test_check_issue_ledger.py skills/_shared/tests/test_check_demand_backlog.py skills/_shared/tests/test_governance_report_template.py -q` 全绿（≥87 passed）；两本 checker + `check_skill_contracts.py` + `check_norms.py` + `ledger.py precommit` 全 rc=0。
+- systest：按声明面装配结果——本仓零工作负载时经入口判 `not_applicable` 并留因。
+- e2e：同上，环境层按声明面 `env` 判定（skip / 无运行时 → `not_executed` 记因）。
