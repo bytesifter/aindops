@@ -248,13 +248,18 @@ def test_verify_dispatch_targets_items_rules(monkeypatch, tmp_path):
 
 
 def _make_repo(tmp_path, issues_text, backlog_text):
-    """最小仓库骨架：skills/_shared/tests + dev-notes 两台账，供 precommit 全链调用。"""
+    """最小仓库骨架：skills/_shared/{tests,scripts/ledger} + dev-notes 两台账，供 precommit 全链调用。"""
     (tmp_path / "skills" / "_shared" / "tests").mkdir(parents=True)
     tests_src = Path(__file__).resolve().parent
     for name in ("check_issue_ledger.py", "check_demand_backlog.py"):
         (tmp_path / "skills" / "_shared" / "tests" / name).write_text(
             (tests_src / name).read_text(encoding="utf-8"), encoding="utf-8"
         )
+    ledger_src = tests_src.parent / "scripts" / "ledger" / "ledger.py"
+    (tmp_path / "skills" / "_shared" / "scripts" / "ledger").mkdir(parents=True)
+    (tmp_path / "skills" / "_shared" / "scripts" / "ledger" / "ledger.py").write_text(
+        ledger_src.read_text(encoding="utf-8"), encoding="utf-8"
+    )
     (tmp_path / "dev-notes").mkdir(parents=True)
     (tmp_path / "dev-notes" / "issues.md").write_text(issues_text, encoding="utf-8")
     (tmp_path / "dev-notes" / "backlog.md").write_text(backlog_text, encoding="utf-8")
@@ -302,3 +307,360 @@ def test_precommit_rejects_red_tree(tmp_path):
     result = ledger.precommit(root)
     assert result["ok"] is False
     assert any("F-98" in f for f in result["findings"])
+
+
+# ---------------------------------------------------------------------------
+# 事件面（ledger-event-store）：append 三态 + 写入即提交两态
+# ---------------------------------------------------------------------------
+
+import json
+import subprocess  # noqa: E402
+
+EVENT_OK = {
+    "ts": "2026-11-20T23:00:00+08:00",
+    "actor": "ledger-test",
+    "type": "register",
+    "ledger": "F",
+    "id": "F-01",
+    "stage": "pre-dispatch",
+    "payload": {"change": "ledger-event-store", "note": "测试事件"},
+}
+
+
+def _event_file(root):
+    return root / "dev-notes" / "ledger" / "events" / "events-2026-11.jsonl"
+
+
+def test_append_appended_duplicate_conflict_invalid(tmp_path):
+    # appended：新事件文件创建、单行落盘
+    first = ledger.append_event(tmp_path, dict(EVENT_OK))
+    assert first["ok"] is True and first["status"] == "appended", first["findings"]
+    assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 1
+    # duplicate：幂等键 (ts,id,type) 命中 -> ok 且不重复追加
+    again = ledger.append_event(tmp_path, dict(EVENT_OK))
+    assert again["ok"] is True and again["status"] == "duplicate"
+    assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 1
+    # conflict：expect 与当前文件状态失配 -> 停，不改文件
+    stale = ledger.event_state(_event_file(tmp_path))
+    stale["size"] += 1  # 人为过期
+    other = {**EVENT_OK, "id": "F-02"}
+    hit = ledger.append_event(tmp_path, other, expect=stale)
+    assert hit["ok"] is False and hit["status"] == "conflict"
+    assert "check-and-set 失配" in hit["findings"][0]
+    assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 1
+    # conflict 之后同一事件正常追加（无 expect）应成功 -> 行数 2
+    retried = ledger.append_event(tmp_path, other)
+    assert retried["ok"] is True and retried["status"] == "appended"
+    assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 2
+    # invalid：type 出闭集 -> 拒收且不落盘
+    bad = {**EVENT_OK, "id": "F-03", "type": "merge"}
+    invalid = ledger.append_event(tmp_path, bad)
+    assert invalid["ok"] is False and invalid["status"] == "invalid"
+    assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 2
+
+
+def test_append_schema_closesets(tmp_path):
+    for field, value in (("ledger", "X"), ("stage", "someday"), ("id", "F1")):
+        bad = {**EVENT_OK, field: value}
+        result = ledger.append_event(tmp_path, bad)
+        assert result["status"] == "invalid"
+        assert any(field in f for f in result["findings"])
+
+
+def _git_repo(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=str(tmp_path), check=True)
+    for key, value in (("user.name", "ledger-test"), ("user.email", "ledger@test.local")):
+        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    repo = _make_repo(tmp_path, GOOD_ISSUES, GOOD_BACKLOG)
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "init"], check=True)
+    return repo
+
+
+def test_commit_event_success(tmp_path):
+    repo = _git_repo(tmp_path)
+    result = ledger.append_event(repo, dict(EVENT_OK))
+    assert result["ok"] is True
+    commit = ledger.commit_event(repo, EVENT_OK, result)
+    assert commit["ok"] is True, commit["findings"]
+    assert commit["commit"] == "docs(ledger): register F-01 -> ledger-event-store"
+    log = subprocess.run(
+        ["git", "-C", str(repo), "log", "--oneline", "-1"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert "docs(ledger): register F-01" in log.stdout
+    status = subprocess.run(
+        ["git", "-C", str(repo), "status", "--porcelain"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert status.stdout.strip() == ""
+
+
+def test_commit_event_failure_rolls_back(tmp_path, monkeypatch):
+    repo = _git_repo(tmp_path)
+    result = ledger.append_event(repo, dict(EVENT_OK))
+    assert result["ok"] is True
+    real_run = subprocess.run
+
+    def fake_run(args, **kwargs):
+        if args[:2] == ["git", "-C"] and "commit" in args:
+            return real_run(["git", "-C", str(repo), "commit", "--bogus-flag"], **kwargs)
+        return real_run(args, **kwargs)
+
+    monkeypatch.setattr(ledger.subprocess, "run", fake_run)
+    commit = ledger.commit_event(repo, EVENT_OK, result)
+    assert commit["ok"] is False
+    assert commit["rolled_back"] is True
+    assert not _event_file(repo).exists() or "F-01" not in _event_file(repo).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# render（事件流 -> 只读投影）
+# ---------------------------------------------------------------------------
+
+def _seed_events(root, events):
+    root_dir = root / "dev-notes" / "ledger" / "events"
+    root_dir.mkdir(parents=True, exist_ok=True)
+    lines = [json.dumps(e, ensure_ascii=False, sort_keys=True) for e in events]
+    (root_dir / "events-2026-11.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _f_register(item, extra=None):
+    return {
+        "ts": f"2026-11-20T0{len(item)}:00:00+08:00", "actor": "t", "type": "register",
+        "ledger": "F", "id": item, "stage": "pre-dispatch",
+        "payload": {
+            "编号": item, "领域": "skill", "问题": "测试问题——含中文长单元格与标点、",
+            "证据（短指针）": "report.md:12", "影响": "影响面说明", "评分": "40 [2,3,1,1,3]",
+            "优先级": "P2", "状态": "待修", "去向": "-",
+        },
+    }
+
+
+def test_render_full_chain_dispatch_close(tmp_path):
+    events = [
+        _f_register("F-01"),
+        _f_register("F-02"),
+        {**EVENT_OK, "type": "dispatch", "id": "F-01",
+         "payload": {"状态": "已派发(c9)", "去向": "承接: 2026.11.20-x/x/feature/x", "change": "c9"}},
+        {"ts": "2026-11-20T09:00:00+08:00", "actor": "t", "type": "close", "ledger": "F",
+         "id": "F-01", "stage": "post-merge",
+         "payload": {"一句话": "已修", "关闭依据（change / commit）": "c9（merge abc）", "关闭日": "2026-11-20"}},
+        {"ts": "2026-11-20T10:00:00+08:00", "actor": "t", "type": "register", "ledger": "D",
+         "id": "D-01", "stage": "pre-dispatch",
+         "payload": {"编号": "D-01", "需求": "需求行", "证据（短指针）": "e", "影响": "i",
+                     "评分": "42 [2,2,3,2,1]", "优先级": "P2", "状态": "待立项", "去向": "-"}},
+    ]
+    _seed_events(tmp_path, events)
+    rendered = ledger.render_ledgers(tmp_path)
+    assert rendered["findings"] == []
+    f_text = rendered["F"]
+    assert "## 开放问题" in f_text and "## 已关闭（索引）" in f_text
+    assert "| F-02 |" in f_text and "F-01" not in f_text.split("## 已关闭")[0].split("| F-01 |")[-1]
+    assert "| F-01 | 已修 | c9（merge abc） | 2026-11-20 |" in f_text
+    d_text = rendered["D"]
+    assert "| D-01 | 需求行 | e | i | 42 [2,2,3,2,1] | P2 | 待立项 | - |" in d_text
+    # 投影口径：无 BOM、无 CR（LF）
+    raw = ledger.render_ledger(tmp_path, "F").encode("utf-8")
+    assert not raw.startswith(b"\xef\xbb\xbf") and b"\r" not in raw
+
+
+def test_render_escapes_pipe_and_keeps_long_cell(tmp_path):
+    row = _f_register("F-09")
+    row["payload"]["去向"] = "承接: x/x/feature/x；备注含竖线 | 与长文本" + "很" * 120
+    _seed_events(tmp_path, [row])
+    text = ledger.render_ledger(tmp_path, "F")
+    assert "\\|" in text
+    assert "很" * 120 in text
+
+
+def test_render_findings_on_bad_line_and_orphan_update(tmp_path):
+    events_dir = tmp_path / "dev-notes" / "ledger" / "events"
+    events_dir.mkdir(parents=True)
+    bad = '{"ts": "2026-11-20T00:00:00+08:00", "id": "F-01"'  # 截断 JSON
+    orphan = json.dumps({**EVENT_OK, "type": "update", "id": "F-77",
+                         "payload": {"状态": "暂缓"}}, ensure_ascii=False)
+    (events_dir / "events-2026-11.jsonl").write_text(
+        json.dumps(_f_register("F-01"), ensure_ascii=False) + "\n" + bad + "\n" + orphan + "\n",
+        encoding="utf-8",
+    )
+    rendered = ledger.render_ledgers(tmp_path)
+    assert len(rendered["findings"]) == 2
+    assert any("不可解析" in f for f in rendered["findings"])
+    assert any("未登记" in f for f in rendered["findings"])
+
+
+# ---------------------------------------------------------------------------
+# checker 对拍（投影 ≡ render）：迁移前跳过 / 迁移后全量
+# ---------------------------------------------------------------------------
+
+import check_demand_backlog as _check_demand  # noqa: E402
+import check_issue_ledger as _check_issue  # noqa: E402
+
+
+def test_render_mismatch_skipped_before_migration(tmp_path):
+    """事件流未建：md 仍是事实面，checker 走纯结构断言（现状双绿）。"""
+    root = _make_repo(tmp_path, GOOD_ISSUES, GOOD_BACKLOG)
+    findings, rc = _check_issue.check(root / "dev-notes" / "issues.md")
+    assert rc == 0 and findings == []
+    findings, rc = _check_demand.check(root / "dev-notes" / "backlog.md")
+    assert rc == 0 and findings == []
+
+
+def test_render_mismatch_green_after_render(tmp_path):
+    """迁移形态：事件流 + md=render 产物 -> 对拍绿。"""
+    root = _make_repo(tmp_path, GOOD_ISSUES, GOOD_BACKLOG)
+    _seed_events(root, [_f_register("F-98"), _f_register("F-99")])
+    rendered = ledger.render_to_files(root)
+    assert rendered["ok"], rendered["findings"]
+    findings, rc = _check_issue.check(root / "dev-notes" / "issues.md")
+    assert rc == 0, findings
+    findings, rc = _check_demand.check(root / "dev-notes" / "backlog.md")
+    assert rc == 0, findings
+
+
+def test_render_mismatch_red_on_single_char_edit(tmp_path):
+    """手改投影单字符 -> 对拍红且报首差异行（F-68/F-119 同类损伤的机械守卫）。"""
+    root = _make_repo(tmp_path, GOOD_ISSUES, GOOD_BACKLOG)
+    _seed_events(root, [_f_register("F-98")])
+    assert ledger.render_to_files(root)["ok"]
+    issues_path = root / "dev-notes" / "issues.md"
+    text = issues_path.read_text(encoding="utf-8")
+    issues_path.write_text(text.replace("40 [2,3,1,1,3]", "41 [2,3,1,1,3]"), encoding="utf-8")
+    findings, rc = _check_issue.check(issues_path)
+    assert rc == 1
+    assert any("首差异行" in f for f in findings)
+
+
+def test_render_mismatch_red_on_table_break(tmp_path):
+    """F-119 回归：断表空行在投影形态下=与 render 失配 -> 红（守卫面收敛）。"""
+    root = _make_repo(tmp_path, GOOD_ISSUES, GOOD_BACKLOG)
+    _seed_events(root, [_f_register("F-98"), _f_register("F-97")])
+    assert ledger.render_to_files(root)["ok"]
+    issues_path = root / "dev-notes" / "issues.md"
+    text = issues_path.read_text(encoding="utf-8")
+    marker = text.index("| F-97 |")
+    issues_path.write_text(text[:marker] + "\n" + text[marker:], encoding="utf-8")
+    findings, rc = _check_issue.check(issues_path)
+    assert rc == 1
+    assert any("投影与事件流失配" in f for f in findings)
+
+
+def test_render_output_has_continuous_tables(tmp_path):
+    """F-119 原义回归：render 产出的每个表格块自带表头与分隔行（断表不可能）。"""
+    _seed_events(tmp_path, [_f_register("F-01"), _f_register("F-02")])
+    text = ledger.render_ledger(tmp_path, "F")
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("|"):
+            current.append(line)
+        elif current:
+            blocks.append(current)
+            current = []
+    if current:
+        blocks.append(current)
+    assert len(blocks) == 2  # 开放表 + 已关闭索引表
+    for block in blocks:
+        assert block[0].startswith("| 编号")
+        assert set(block[1]) <= {"|", "-"}
+
+
+# ---------------------------------------------------------------------------
+# 存量迁移（md -> 初始事件流）
+# ---------------------------------------------------------------------------
+
+MIGRATION_ISSUES = """# 问题台账
+
+（导语略——迁移守恒只对表格区）
+
+## 开放问题
+
+| 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
+|---|---|---|---|---|---|---|---|---|
+| F-10 | 规范 | 迁移样例甲 | e1 | i1 | 50 [2,4,1,2,4] | P1 | 待修 | - |
+| F-11 | 入口 | 迁移样例乙 | e2 | i2 | 55 [4,2,1,3,4] | P1 | 已派发(c1) | 承接: it-x/w-x/feature/x |
+
+## 已关闭（索引）
+
+| 编号 | 一句话 | 关闭依据（change / commit） | 关闭日 |
+|---|---|---|---|
+| F-01 | 已修 | close-x（merge abc） | 2026-11-12 |
+"""
+
+MIGRATION_BACKLOG = """# 需求台账
+
+（导语略）
+
+## 开放需求
+
+| 编号 | 需求 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
+|---|---|---|---|---|---|---|---|
+| D-03 | 迁移样例丙 | e3 | i3 | 42 [2,2,3,2,1] | P2 | 暂缓 | 复议触发点：x |
+
+## 已交付 / 已拒绝（索引）
+
+| 编号 | 结果 | 一句话 | 依据（change / 理由） | 日期 |
+|---|---|---|---|---|
+| D-14 | 已拒绝 | 被取代 | 理由：方向废弃 | 2026-11-18 |
+"""
+
+
+def test_migrate_dry_run_invariants_green(tmp_path):
+    root = _make_repo(tmp_path, MIGRATION_ISSUES, MIGRATION_BACKLOG)
+    proc = subprocess.run(
+        [sys.executable, str(root / "skills" / "_shared" / "scripts" / "ledger" / "ledger.py"),
+         "migrate", "--root", str(root), "--dry-run"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    result = json.loads(proc.stdout)
+    assert result["events"] == 5  # F 开放2 + F 索引1 + D 开放1 + D 索引1
+    assert result["invariants_ok"] is True
+    assert not (root / "dev-notes" / "ledger" / "events").exists()  # dry-run 不落盘
+
+
+def test_migrate_rejects_second_run(tmp_path):
+    root = _make_repo(tmp_path, MIGRATION_ISSUES, MIGRATION_BACKLOG)
+    _seed_events(root, [_f_register("F-98")])
+    proc = subprocess.run(
+        [sys.executable, str(root / "skills" / "_shared" / "scripts" / "ledger" / "ledger.py"),
+         "migrate", "--root", str(root)],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert proc.returncode == 1
+    assert any("二次迁移" in f for f in json.loads(proc.stdout)["findings"])
+
+
+def test_migrate_full_run_render_and_check(tmp_path):
+    root = _make_repo(tmp_path, MIGRATION_ISSUES, MIGRATION_BACKLOG)
+    proc = subprocess.run(
+        [sys.executable, str(root / "skills" / "_shared" / "scripts" / "ledger" / "ledger.py"),
+         "migrate", "--root", str(root)],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    result = json.loads(proc.stdout)
+    assert result["render_ok"] is True
+    # 事件流在位、md 已变 render 产物（含投影声明）、checker 对拍绿
+    assert _event_file(root).read_text(encoding="utf-8").count("\n") == 5
+    for name in ("issues.md", "backlog.md"):
+        text = (root / "dev-notes" / name).read_text(encoding="utf-8")
+        assert "只读投影" in text and "**版本**：e5" in text
+        assert not text.encode("utf-8").startswith(b"\xef\xbb\xbf")
+    findings, rc = _check_issue.check(root / "dev-notes" / "issues.md")
+    assert rc == 0, findings
+    findings, rc = _check_demand.check(root / "dev-notes" / "backlog.md")
+    assert rc == 0, findings
+
+
+def test_migrate_red_on_illegal_score(tmp_path):
+    bad = MIGRATION_ISSUES.replace("50 [2,4,1,2,4]", "五十分")  # 评分记法非法
+    root = _make_repo(tmp_path, bad, MIGRATION_BACKLOG)
+    proc = subprocess.run(
+        [sys.executable, str(root / "skills" / "_shared" / "scripts" / "ledger" / "ledger.py"),
+         "migrate", "--root", str(root), "--dry-run"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert proc.returncode == 1
+    assert any("评分记法非法" in f for f in json.loads(proc.stdout)["findings"])

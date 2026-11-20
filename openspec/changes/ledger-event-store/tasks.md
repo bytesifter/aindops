@@ -2,9 +2,9 @@
 
 ## 1. 事件引擎（append + render）
 
-- [ ] 1.1 在 `skills/_shared/scripts/ledger/ledger.py` 落事件 schema（D2：type / stage / lineage 闭集与字段）与 `append` 动词：写前 mtime + 字节哈希 check-and-set、幂等键（ts+id+type）查重、冲突即停报因；验证：单测覆盖「正常追加 / 幂等重放 / CAS 冲突三态」全绿
-- [ ] 1.2 `append` 收尾接线写入即提交（D4）：`git add <事件文件> <两本投影md>` 单提交、committer = CLI、失败时按 append 前字节偏移回退末行并报错；验证：临时 fixture 仓库单测「提交成功 / 提交失败回退」两态，`git log` 提交归属与消息格式正确
-- [ ] 1.3 落 `render` 全量重放生成器（D5 / D6：单一实现、UTF-8 无 BOM、LF）：事件流 → 两本投影 md（开放行 + 索引段，列结构与现行 checker 的 `OPEN_HEADER` 一致）；验证：fixture 事件集 render 输出快照比对，含中文长单元格与管道符转义用例
+- [x] 1.1 在 `skills/_shared/scripts/ledger/ledger.py` 落事件 schema（D2：type / stage / lineage 闭集与字段）与 `append` 动词：写前 mtime + 字节哈希 check-and-set、幂等键（ts+id+type）查重、冲突即停报因；验证：单测覆盖「正常追加 / 幂等重放 / CAS 冲突三态」全绿
+- [x] 1.2 `append` 收尾接线写入即提交（D4）：`git add <事件文件> <两本投影md>` 单提交、committer = CLI、失败时按 append 前字节偏移回退末行并报错；验证：临时 fixture 仓库单测「提交成功 / 提交失败回退」两态，`git log` 提交归属与消息格式正确
+- [x] 1.3 落 `render` 全量重放生成器（D5 / D6：单一实现、UTF-8 无 BOM、LF）：事件流 → 两本投影 md（开放行 + 索引段，列结构与现行 checker 的 `OPEN_HEADER` 一致）；验证：fixture 事件集 render 输出快照比对，含中文长单元格与管道符转义用例
 
 ## 2. checker 升级（投影 ≡ render 对拍）
 
@@ -12,7 +12,7 @@
 
 ## 3. 存量迁移（md → 事件流）
 
-- [ ] 3.1 迁移脚本（md 逐行 → 初始事件流，评分记法 / 承接三段 / 状态列解析）+ 守恒断言（编号全集、开放行数、状态分布、评分记法合规四项对拍）；验证：以当前两本 md 快照演练，守恒全绿；对 `issues.md:87` 断表现场先修复快照再演练并记因
+- [x] 3.1 迁移脚本（md 逐行 → 初始事件流，评分记法 / 承接三段 / 状态列解析）+ 守恒断言（编号全集、开放行数、状态分布、评分记法合规四项对拍）；验证：以当前两本 md 快照演练，守恒全绿；对 `issues.md:87` 断表现场先修复快照再演练并记因
 - [ ] 3.2 本树正式迁移：`dev-notes/ledger/events/` 落首版事件流、两本 md 由 render 产出、单提交入库；验证：`git diff`（除 D5 行尾口径豁免项逐项记因）为空、两本 checker + precommit 三绿
 
 ## 4. 消费方接线（写入通道切换）

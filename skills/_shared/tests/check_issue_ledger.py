@@ -19,6 +19,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "ledger"))
+import ledger as _ledger_engine  # noqa: E402  # render 单一实现（投影 ≡ render 对拍，design D6）
+
 DOMAINS = {"入口", "skill", "规范", "环境", "回收"}
 PRIORITIES = {"P0", "P1", "P2"}
 OPEN_STATUS = re.compile(r"^(待修|已派发\([^)]+\)|暂缓)$")
@@ -78,6 +81,30 @@ def _rows(section: str):
             continue
         rows.append(cells)
     return rows
+
+
+def _render_mismatch(path: Path, text: str) -> str | None:
+    """投影 ≡ render(events) 全量对拍（change ledger-event-store design D6）。
+
+    事件流未建（迁移前过渡期）跳过；建成后 md 是只读投影，与 render 复算
+    逐字节不一致即红（手改投影 / 事件与投影漂移都会在此暴露）。
+    """
+    root = path.parent.parent
+    events_dir = root / "dev-notes" / "ledger" / "events"
+    if not (events_dir.is_dir() and any(events_dir.glob("events-*.jsonl"))):
+        return None
+    expected = _ledger_engine.render_ledger(root, "F")
+    if expected == text:
+        return None
+    expected_lines = expected.splitlines()
+    actual_lines = text.splitlines()
+    for index, (want, got) in enumerate(zip(expected_lines, actual_lines), 1):
+        if want != got:
+            return f"投影与事件流失配（首差异行 {index}）：md 只读投影 [禁止] 直编，事实走 ledger.py append"
+    return (
+        f"投影与事件流失配（行数 md={len(actual_lines)} ≠ render={len(expected_lines)}，"
+        "前段逐行一致）"
+    )
 
 
 def check(path: Path):
@@ -141,6 +168,10 @@ def check(path: Path):
             findings.append(f"{iid} 一句话 / 关闭依据不得为空")
         if not DATE_RE.match(date):
             findings.append(f"{iid} 关闭日非法：{date}")
+
+    mismatch = _render_mismatch(path, text)
+    if mismatch:
+        findings.append(mismatch)
 
     return findings, (1 if findings else 0)
 
