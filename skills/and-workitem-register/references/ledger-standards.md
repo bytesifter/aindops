@@ -55,16 +55,16 @@
 
 ## 八、派发（dispatch，流程）
 
-全程在 **master worktree / master 分支**执行。取数判据消费 `norms/AGENTS-priority.md` §五-§六（排序 / `priority.pick_n` / `bands.p0_min` / 保底），数值取 `agents-defaults.yaml` `priority` 段，脚本内置兜底同值。
+全程在 **master worktree / master 分支**执行。**派发单位是「批次」，不是「单件」**：一次派发把 N 条台账项（可跨 `issues.md` / `backlog.md`）锁进同一迭代、同一工作树、同一分支；批次条数由人挑，无硬上限（`pick_n` 只作推荐提示，不截断取数）。取数判据消费 `norms/AGENTS-priority.md` §五-§六，数值取 `agents-defaults.yaml` `priority` 段，脚本内置兜底同值。
 
 ### 8.1 六步序列
 
-1. **取数（机械）**：`scripts/ledger.py dispatch-plan <台账>`——开放集按总分降序取前 `pick_n`；在途集（宿主盘点 `worktree_inventory` / `dsh_sessions`，缺数据按 `unobserved:<原因>` 降级标注，[禁止] 读成「无在途」）；逐条弃选理由（超出上限 / 暂缓未触发复议 / 在途）。`已派发` / `已立项` 行直接不在候选内。
-2. **候选呈现 → 人确认**（门）：呈现候选 + 理由；人可选任意候选或全拒。全拒 = 结束，无台账写入。
-3. **写台账（锁定）**：状态置 `已派发(<change>)`（需求侧 `已立项(<change>)`），「去向」列记 `承接: <迭代>/<worktree>/<branch>`；三名按幂等键从 change 名派生（worktree = `.agents/worktrees/<change>`，分支 = `feature/<change>`，判据 `AGENTS-openspec.md` §六）。
-4. **落库（锁定成功判据）**：checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 独立提交 `docs(ledger): dispatch <编号> → <change>` → 领先 `origin/master` 即 push。失败即停并回退本次改动。
-5. **建树**：`git worktree add .agents/worktrees/<change> -b feature/<change>`；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
-6. **迁入**：会话工作目录切至新树；终态复核 `dispatch-verify --require-worktree`；交回 `/openspec-propose` 立 change（change 工件的生成归 propose，dispatch 不代劳）。
+1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。
+2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
+3. **写台账（锁定）**：逐条置 `已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）；「去向」列记三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
+4. **落库（锁定成功判据）**：checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ **一个**独立提交 `docs(ledger): dispatch <编号…> → <feat_dir>` → 领先 `origin/master` 即 push。失败即停并回退本次改动。
+5. **建树**：`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`（[必须] 只建**一棵**）；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
+6. **迁入**：会话工作目录切至该树；终态复核 `dispatch-verify --feat-dir <feat_dir> --item <编号…> --ledger … --require-worktree`；交回 `/openspec-propose` 立本批 change（迭代页脚 `**change 清单**` 声明本批全部 change）。
 
 ### 8.2 顺序不变量
 
@@ -72,7 +72,7 @@
 
 ### 8.3 终态
 
-**已派发并承接就绪** = 锁定提交已推送 + worktree 已建且注册 + 会话已迁入。三件任一不满足即未达终态，按失败矩阵处置。
+**已派发并承接就绪** = 锁定提交已推送 + **一棵** worktree 已建且注册 + 会话已迁入。三件任一不满足即未达终态，按失败矩阵处置。
 
 ## 九、落库（全部写 mode 的提交义务）
 
@@ -89,7 +89,7 @@ register / grade / close / dispatch 的写动作结束 [必须] 以独立提交�
 
 - **独立提交**：[禁止] 并入任何收口提交（admit / tidy / discard 的收口提交只含各自产物）；两者[禁止]混装。
 - **幂等**：无差异不提交。
-- **粒度 = 一次动作一个提交**：register 三条 + close 一条分两次调用即两个提交；revert 粒度对齐动作粒度，台账提交历史本身即履历。
+- **粒度 = 一次动作一个提交**：register 三条 + close 一条分两次调用即两个提交；**一次批次派发（N 条）= 一个提交**，不按条目拆；revert 粒度对齐动作粒度，台账提交历史本身即履历。
 - **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <mode> …`。
 
 **最后更新**：2026-11-19

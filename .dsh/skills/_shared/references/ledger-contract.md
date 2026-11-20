@@ -35,8 +35,8 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 
 - **定级不是门禁**：分数只用于排序与取数，不参与准出 / 准入。
 - `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
-- **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记 `承接: <迭代>/<worktree>/<branch>`（checker 断言）；锁定（提交已推送）先于建树，判据 `../../and-workitem-register/references/ledger-standards.md` §八。
-- 关闭 [必须] 复核派发项：归档该 change 时关闭其派发的台账项。
+- **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记三段承接 `承接: <迭代>/<worktree>/<branch>`，三段均为**真实值**（迭代名在派发时按批次派生，[禁止] 占位值）；一次派发可锁**一批**（N 条同一迭代 / 同一工作树），锁定（提交已推送）先于建树，判据 `../../and-workitem-register/references/ledger-standards.md` §八。格式判据由两本台账 checker 断言，本文件不复述。
+- 关闭 **归口** 到 `and-feature-admit`：变更归档后按承接反查并关闭（幂等）；`and-workitem-close` 保留为单件 / 手工通道。关闭 [必须] 复核派发项：归档该 change 时关闭其派发的台账项。
 
 ## 四、交接缝（S2 治理 ↔ 交付）
 
@@ -47,7 +47,8 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 | admit 收口「未合并原因 / 异常」 | 新 `F-xx` 或更新 | admit |
 | tidy / discard 执行发现 | 新 `F-xx` 或更新 | tidy / discard |
 | 需求（方向 / 能力缺失） | `D-xx` | master 侧 / 人 |
-| **dispatch 出口** | `已派发` 行（含承接）+ 就绪 worktree | ledger `dispatch` |
+| **dispatch 出口** | `已派发` / `已立项` 行（含三段承接，一批 N 条同迭代）+ 就绪 worktree（批次共用一棵） | ledger `dispatch` |
+| **admit 关闭出口** | 承接指向本迭代的行移入索引段（依据 = change + merge SHA + 归档路径 + 日期） | `and-feature-admit`（存在承接行时执行，幂等） |
 
 - **落库义务**：台账写动作 [必须] 以独立提交结束（`docs(ledger): <mode> <编号…>`）+ 领先即 push；[禁止] 并入收口提交。义务正文唯一权威：`../../and-workitem-register/references/ledger-standards.md` §九。
 
