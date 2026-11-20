@@ -138,18 +138,26 @@
 
 | 分支 | gate | status | source | reason | 去向 |
 |------|------|--------|--------|--------|------|
-| align | ⑤ 可执行性 | fail | `norms/AGENTS-project.md:215`；`docs/architecture/compatibility.md:101`；实际 tag `1.0.0/1.1.0/1.2.0` | 规范与 compat 载体列要求 `v<主>.<次>.<补>`，落地 tag 无 `v` 前缀且规则未同步改口径 | `and-workitem-register`（拟登记） |
-| align | ④ 内部一致性 | fail | `docs/architecture/compatibility.md:101` vs `:115-117` | 同表自相矛盾：载体列 `v<…>` 与历史映射「现行名」`1.0.0…` 不一致 | `and-workitem-register`（拟登记，与上条同源可并） |
-| align | ④ 内部一致性 | fail | `docs/user-guide/windows-nginx-frontdoor.md:153-154`；git 历史 `2e8435b9` / `00a0753e` | 页脚 1.2.0 无依据：最后正文变更属 1.1.0（`00a0753e` 仅改页脚，本轮复核成立） | `and-workitem-register`（拟登记） |
-| align | ⑤ 可执行性 | fail | `AGENTS.md:111`；`skills/**/SKILL.md` 28/28 frontmatter `x.y.z` | §六.2 新分派称「skill 文件为 x.y + 结尾必备」，与实际 SKILL.md 形态不符（歧义：可能指 `references/` 标准文件） | `and-workitem-register`（拟登记） |
-| batch | ④ 内部一致性 | fail | `norms/AGENTS-priority.md:14` vs `:98`；`norms/agents-defaults.yaml:383-384` | `pick_n` 同文件两说：§一仍称「取数上限」vs §六「提示位、不截断」 | `and-workitem-register`（拟登记） |
-| batch | ④ 内部一致性 | fail | `norms/AGENTS-docs.md:140` vs `ledger-contract.md:39` / `integration-standards.md:148` | 同句内主体冲突：「台账四 skill」枚举不含 admit，而标准已把关闭归口 admit | `and-workitem-register`（拟登记） |
-| batch | ④ 内部一致性 | fail | `norms/AGENTS-openspec.md:131` vs `ledger-standards.md:58,64,66` | 批次「一树多 change」与 openspec「`create_worktree` name = change 名」互斥，批次路径在规范下不可达 | `and-workitem-register`（拟登记） |
-| batch | ③ 边界与重复 | fail | `norms/AGENTS-skill.md:39` vs `integration-standards.md:148` / `verify-standards.md:174` / `ledger-contract.md:36-39` | 三份随包标准复述 `AGENTS-docs.md:140` 的门禁口径整句，违反「只指针、不复述」 | `and-workitem-register`（拟登记） |
+| align | ⑤ 可执行性 | fail | `norms/AGENTS-project.md:215`；`docs/architecture/compatibility.md:101`；实际 tag `1.0.0/1.1.0/1.2.0` | 规范与 compat 载体列要求 `v<主>.<次>.<补>`，落地 tag 无 `v` 前缀且规则未同步改口径 | F-110 |
+| align | ④ 内部一致性 | fail | `docs/architecture/compatibility.md:101` vs `:115-117` | 同表自相矛盾：载体列 `v<…>` 与历史映射「现行名」`1.0.0…` 不一致 | F-110（同源，并入） |
+| align | ④ 内部一致性 | fail | `docs/user-guide/windows-nginx-frontdoor.md:153-154`；git 历史 `2e8435b9` / `00a0753e` | 页脚 1.2.0 无依据：最后正文变更属 1.1.0（`00a0753e` 仅改页脚，本轮复核成立） | F-111 |
+| align | ⑤ 可执行性 | fail | `AGENTS.md:111`；`skills/**/SKILL.md` 28/28 frontmatter `x.y.z` | §六.2 新分派称「skill 文件为 x.y + 结尾必备」，与实际 SKILL.md 形态不符（歧义：可能指 `references/` 标准文件） | F-112 |
+| batch | ④ 内部一致性 | fail | `norms/AGENTS-priority.md:14` vs `:98`；`norms/agents-defaults.yaml:383-384` | `pick_n` 同文件两说：§一仍称「取数上限」vs §六「提示位、不截断」 | F-113 |
+| batch | ④ 内部一致性 | fail | `norms/AGENTS-docs.md:140` vs `ledger-contract.md:39` / `integration-standards.md:148` | 同句内主体冲突：「台账四 skill」枚举不含 admit，而标准已把关闭归口 admit | F-114 |
+| batch | ④ 内部一致性 | fail | `norms/AGENTS-openspec.md:131` vs `ledger-standards.md:58,64,66` | 批次「一树多 change」与 openspec「`create_worktree` name = change 名」互斥，批次路径在规范下不可达 | F-115 |
+| batch | ③ 边界与重复 | fail | `norms/AGENTS-skill.md:39` vs `integration-standards.md:148` / `verify-standards.md:174` / `ledger-contract.md:36-39` | 三份随包标准复述 `AGENTS-docs.md:140` 的门禁口径整句，违反「只指针、不复述」 | F-116 |
 
 - 处置依据：`gate-rubric.md` §三 `content_face` 的失败含义 = 「调而不记 / 结论不足」；本轮已实跑并留痕，故内容面判 pass、findings 记账并给去向；先例 `dev-notes/governance/20261113-145709/report.md`「内容面审计 norm / design 均不通过（…非收口阻断，已登记 F-40 / F-41 / F-42）」。
 - 待人工确认项（7 条，未阻断）：align 的 `compatibility.md:101` 状态断言无同步触发行、`AGENTS-docs.md:193` 旧「文档版本与代码版本一致」无对象、`§7` 的「代」术语落在次号层、迭代 README 保留已删除的 `**分支**` 页脚；batch 的 `dev-notes/issues.md:7` 取数口径未同步、报告模板无台账关闭槽位、`AGENTS-priority.md` / `AGENTS-docs.md` 页脚未随本轮递增（合并后 `AGENTS-docs` 为 3.8，batch 的 §1.8 改动未计入）。
-- 确定性命中提示：`check_norms.py norms` 形式会得 rc=1/22 errors（入参应为规范体系根目录 `.`）；该调用示例与 `integration-standards.md` §8.3 的写法不一致，随审计 findings 一并登记。
+- 确定性命中提示：`check_norms.py norms` 形式会得 rc=1/22 errors（入参应为规范体系根目录 `.`）；该调用示例与 `integration-standards.md` §8.3 的写法不一致 → 并入 **F-63**（同证据 / 同影响面，追加 2026-11-20 复核证据）。
+- 更正（T2 追加，经台核实测）：① `norms/AGENTS-docs.md` 台账页条实际行号为 **141**（上表 `:140` 为偏一行，结论不变）；② `skills/**/SKILL.md` 共 28 份，**其中 25 份**无结尾「最后更新 / 版本」、3 份有，F-112 结论方向不变（frontmatter `x.y.z` 与 §六.2 文本冲突）。
+- 台账登记结果：F-110…F-116 共 7 条新建 + 1 条并入 F-63，提交 `6c17c778`（`docs(ledger): register F-110…F-116`），`check_issue_ledger` rc=0。
+
+## 台账去向复核（T2 追加）
+
+- 归档后按承接反查：本迭代在 `dev-notes/issues.md` 与 `dev-notes/backlog.md` 的 `承接:` 行命中数为 **0** → 按契约「无承接行即跳过（幂等）」不执行关闭，不阻断收口。
+- `D-11`（台账派发 / 关闭吞吐机制）：本 change 实质交付批次派发与关闭归口（归档 `openspec/changes/archive/2026-11-20-batch-dispatch-and-ledger-close/`），但该行无 `承接:`、去向仍为 `schedule-ledger-dispatch`（拟立）→ 本轮不自动关闭，交 `and-workitem-close` 单件手工关闭（依据 = change 名 + merge `b0b74929` + 归档路径 + 关闭日）。
+- `F-96`：由并发台账轮以 `4edef046` 关闭，其承接指向 `exempt-archaeological-iteration-from-triad-gate`，不属本轮对象。
 
 ## 异常
 
