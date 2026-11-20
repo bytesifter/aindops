@@ -12,6 +12,7 @@
 - 本轮验证：全链绿，11 步无阻塞；三件套 / 迭代绑定 / 一致性核对全过。
 - 证据：2 层产出（unit 2 单位 538 + 115 用例全 pass；static `shell-syntax` rc=0）；systest / e2e 按计划表态显式豁免。
 - 需要你处理 / 异常：无阻断项；`machine_pinning` advisory 命中 1 条（历史事实引用）；三处 apply 溢出已留痕（见偏差记账）。
+- 准出门禁评估器（`and-feature-assess --dir . --ref HEAD --profile delivery`）：`recommended_disposition = allow`（findings 1 条 warning · machine_pinning）；本 skill 自行计算 `allowed = true`（机械门禁 `allowed=true`、unit/static 全 pass）。
 
 ## 门禁判定
 
@@ -59,6 +60,7 @@
 | change 2 · 5.1 / 5.2 | 由「用本轮报告样例实跑核对」改写为「口径落标准 + 实跑交 master 侧治理轮」 | 本树不跑 tidy（执行入口 = master）；改写后验收判据可机械核对，属计划修订（已由调用方确认） |
 | change 3 · 4.1 | 演练记录落迭代目录 `drill-reclaim.md`，非 `dev-notes/governance/<ts>/report.md` | 治理报告属 tidy / admit 产物域，feature 树写入会污染「最新报告」命名空间；关闭依据仍在 |
 | change 2 · 测试 | 改写 2 个既有单测（`test_session_ops_wiring.py`） | 原断言冻结旧红线（「只归档不删除」/ phase=`discard`），与新契约互斥；属行为变更的必然配套（`AGENTS-test.md` §3.2 证据须随被测对象更新） |
+| 内容面审计（norm） | 首轮报 2 CRITICAL（`governance-standards.md:78` 旧红线、`governance-report.md` 模板第二权威）+ 8 WARNING | 已全部修复并同步元数据；因修复触及 `skills/_shared` 与 `norms/`，证据指纹失效 → 按 `AGENTS-test.md` §3.2 重跑 unit / static 并重新取证（见步骤 7/10 最终值） |
 
 ## 三件套语义对齐结论（AI 判定）
 
@@ -72,7 +74,7 @@
 
 | 面 | 审计载体 | 结论 | 报告路径 / findings 摘要 |
 |----|----------|------|--------------------------|
-| norm | `and-norm-audit`（定向，本轮改动面） | 待审计回执（见下方明细） | 本轮改 `norms/AGENTS-test.md` §3.2 + 相邻 skill 契约 |
+| norm | `and-norm-audit`（定向，本轮改动面） | findings 12（2 CRITICAL / 8 WARNING / 2 SUGGESTION）→ 已修 10，残留 2 SUGGESTION | 首轮 CRITICAL 两条：`governance-standards.md:78` 与报告模板 `governance-report.md:83/89/202` 仍写旧红线（只归档不删除 / 逐对象授权）；已修复并同步元数据（AGENTS-test 2.15 / reclaim-contract 0.3 / safety-redlines 2.4 / discard-standards 1.9 / governance-standards 2.6 / inventory 0.3 / tidy SKILL 0.13.0 / discard SKILL 0.3.0 / 两个 inspect 镜像）；残留 = 「乙档形态」术语未定义（多文件复述）+ 规范未覆盖台账 considered-deferred 边界，均 SUGGESTION 记账 |
 | design | 不适用 | — | 本轮未改 `docs/architecture/` 设计文档 |
 | article | 不适用 | — | 本轮无 `articles/` 产物 |
 | code | 不适用（无 audit 面） | — | `code` 面按路由无审计载体 |

@@ -145,6 +145,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-11-16
-**版本**：1.8
+**最后更新**：2026-11-20
+**版本**：1.9
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

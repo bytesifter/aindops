@@ -53,6 +53,6 @@
 
 - `and-feature-qualify` 不写 master；`and-feature-admit` 不碰他人脏工作；`and-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`and-feature-discard` 只废弃**未合并**对象、不自动发现。
 
-**最后更新**：2026-11-16
-**版本**：2.3
+**最后更新**：2026-11-20
+**版本**：2.4
 **相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`

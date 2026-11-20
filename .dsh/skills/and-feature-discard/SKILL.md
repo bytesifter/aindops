@@ -1,6 +1,6 @@
 ---
 name: and-feature-discard
-version: 0.2.1
+version: 0.3.0
 description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 and-env-tidy 之后）：以最近一份 and-env-tidy 治理报告为候选清单（稳定小节「候选对象（未合并）」+「派生残留（无主）」），逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生）与回收【已合并对象的派生残留】（ns / 镜像 tag，仅经标准入口 recycle --ns --branch，git 载体不碰）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端、回收无主派生残留时使用。反触发：已合并对象的 git 载体删除（走 and-env-tidy / and-feature-admit）、迭代退出主干（走 and-feature-qualify / and-feature-admit）、扫描盘点与环境看管（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -42,8 +42,8 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；[禁止] 自主发现并删除——候选 [必须] 来自治理报告或分支台账（三源见下）。
-- **已合并载体 [禁止] 逐对象废弃**（甲档）；载体 / 残留二分与三档授权见 `references/discard-standards.md` §五。
-- [必须] 逐对象**人工授权**（对象 + 理由）；删除前展示**丢失清单**。
+- **已合并载体 [禁止] 逐对象废弃**（甲档）；已归档会话按 §三「乙档形态」（批清单 + 一次授权）；载体 / 残留二分与三档授权见 `references/discard-standards.md` §五。
+- [必须] **人工授权**（对象 + 理由）：未合并对象逐对象授权；已归档会话（前置已归档 + 代码工作已入 git）批清单 + 一次授权；删除前展示**丢失清单**。
 - [必须] **远端**删除单独确认（本地先行、远端后置）。
 - 强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**；[禁止] 删除**当前会话**所在的 worktree。
 - 共享安全地板（不可逆动作 / 删除判据 / 破坏性红线）见 `../_shared/references/safety-redlines.md`（正文唯一权威，本文件不复述）；运行时基础定义见 `../_shared/references/base-definition.md`。
