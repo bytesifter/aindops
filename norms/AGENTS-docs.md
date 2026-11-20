@@ -87,6 +87,7 @@
 - [推荐] 表格展示结构化数据，引用块突出重要信息
 - [推荐] 图表用 Mermaid 或纯 ASCII 二选一绘制（流程图、时序图等），两种形式不作场景强制；选用纯 ASCII 时 [必须] 使用字符集 `+ - | > < ^ v * x`（等宽不漂移、可 diff、可 grep）
 - [必须] 文档环境无关（docs 全域）：[禁止] 主机名、内网地址、真实会话标识、个人目录绝对路径、凭据写入文档正文与示例；示例中的同类取值 [必须] 使用占位符
+- [必须] `docs/**` 文档页脚 `**版本**` 写该文档生效的**产品版本**（`<主>.<次>.<补>`）：语义 = 该文档最后一次内容变更所属的发布（产品版本语义见 `./norms/AGENTS-project.md` §5.3）；打 tag 前 [必须] 把本次实际变更的文档页脚刷到该版本；归档文档页脚冻结，不回改
 
 ### 1.5 语言规范
 
@@ -229,7 +230,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-11-14
-**版本**：3.7
+**最后更新**：2026-11-20
+**版本**：3.8
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

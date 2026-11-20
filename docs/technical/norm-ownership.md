@@ -34,6 +34,6 @@ core 基址 = AndOps 源仓；business 基址 = 目标项目根；skill 指针�
 - core [禁止] 复制到项目。
 - 项目根 `AGENTS.md` 是组合根。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-20
+**版本**：1.2.0
 **相关文件**：[../architecture/contracts/norm-ownership.md](../architecture/contracts/norm-ownership.md)、[../../cli/README.md](../../cli/README.md)

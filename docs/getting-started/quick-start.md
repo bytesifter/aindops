@@ -41,6 +41,6 @@ and list
 - 运营环：监控、事故、反馈未建。
 - 当前只做到开发 / 测试环境部署，不等于发布。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../user-guide/operator.md](../user-guide/operator.md)

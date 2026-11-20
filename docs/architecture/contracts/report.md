@@ -30,7 +30,7 @@
 | release | 发布 | 实现 ↔ 发布 ↔ 运营 | 发布能力（未实现） | **待 schema / 未实现** |
 | operations | 运营 | 发布 ↔ 运营 | 待定 | **待 schema / 未建** |
 
-## 4. 3.x 目标新增
+## 4. 1.3 目标新增
 
 - `definition`：需求 / 方案 / 能力升级的接受、拒绝、暂缓与证据；schema 待后续 change 补齐。
 - `release`：候选制品、审批、生产验证、回滚；发布环未建，先登记目标。
@@ -44,6 +44,6 @@
 - 不复制受众三面与产物必达；只引用 `norms/AGENTS-writing.md` §11.1 与 `skills/_shared/references/base-definition.md` §二。
 - 报告类型与环的映射是唯一的一份；其他页只指针引用本表。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）、[../../reference/report-schemas.md](../../reference/report-schemas.md)（报告 schema 索引）

@@ -1,8 +1,8 @@
-# AndOps 3.x 系统模型
+# AndOps 1.3 系统模型
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 3.x 的**系统模型单一权威**——五个活动环、对象登记、6 档权限、环间接口、扩展缝。所有架构文档、skill 规划、mode 声明都指向本文，不另立分类。
+- **本文**：AndOps 1.3 的**系统模型单一权威**——五个活动环、对象登记、6 档权限、环间接口、扩展缝。所有架构文档、skill 规划、mode 声明都指向本文，不另立分类。
 - **读者**：AndOps 维护者、skill 作者、架构评审者。
 - **不覆盖**：规则正文见 `../../norms/`；skill 行为见 `../../skills/`；具体 schema 见 `../../skills/_shared/references/`；本文只定义坐标系与边界。
 
@@ -131,10 +131,10 @@ Z 层（抽象层级）                  权限（能做什么）
 
 mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归属。
 
-## 10. 与 2.x 的关系
+## 10. 与上一代（1.2）的关系
 
-2.x 以对象线为第一轴；3.x 以活动环为第一轴，对象登记降为第二轴。2.x 的五条对象线内容保留在对象登记与 [`../reference/objects.md`](../reference/objects.md) 中；不并存两套活文档，2.x 由 git 历史保留。
+1.2 以对象线为第一轴；1.3 以活动环为第一轴，对象登记降为第二轴。1.2 的五条对象线内容保留在对象登记与 [`../reference/objects.md`](../reference/objects.md) 中；不并存两套活文档，1.2 由 tag `1.2.0` 保留。
 
-**最后更新**：2026-11-18
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[README.md](README.md)（架构导航）、[compatibility.md](compatibility.md)（扩展与兼容）、[../reference/loops.md](../reference/loops.md)（五环详情）、[../reference/objects.md](../reference/objects.md)（对象登记）

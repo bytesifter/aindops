@@ -28,5 +28,5 @@ and --version
 - 把 AndOps 部署到目标项目并开始使用：见[快速开始](quick-start.md)。
 - `and` 命令全表（`init` / `update` / `list` / `forget`）与通用参数：见 [`cli/README.md`](../../cli/README.md)「命令表」节。
 
-**最后更新**：2026-10-24
-**版本**：1.0
+**最后更新**：2026-11-20
+**版本**：1.0.0

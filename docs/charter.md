@@ -55,7 +55,7 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 
 ## 六、语义边界
 
-| 旧说法 | 3.x 位置 | 说明 |
+| 旧说法 | 1.3 位置 | 说明 |
 |---|---|---|
 | 需求 / 方案 | 定义环 | 需求与问题先进入定义，方案是定义环的输出之一 |
 | 实现 / 验证 / 收口 | 实现环 | 测试、评审、评估、合并、归档、临时对象回收都在实现环内；收口不是独立阶段 |
@@ -107,6 +107,6 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 - 闭环红线：一个环以“八项判据 + 证据落点 + 终态处置”三件为准；只有规范 + skill + 证据、没有终态处置的，不算闭环。
 - 自举纪律：规范 / skill 变更走“旧基线 + 新规则双跑 → 独立审计 → 版本冻结”，不以新规则自证。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[reference/loops.md](reference/loops.md)（五环详情）、[reference/objects.md](reference/objects.md)（对象登记）

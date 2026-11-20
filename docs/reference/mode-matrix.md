@@ -46,7 +46,7 @@
 - 基础设施线已标 `环境.基础设施`，不把「机器」当整个基础设施。
 - 入口 `deploy.sh` 不是 skill，不在此表。
 
-**最后更新**：2026-11-18
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../technical/mode-system.md](../technical/mode-system.md)、[../architecture/system-model.md](../architecture/system-model.md)、[loops.md](loops.md)
 

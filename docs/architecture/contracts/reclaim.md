@@ -42,6 +42,6 @@
 - 发布环：`release` 把 `durable` 转为 `released`；回滚走发布环，不在回收页处理。
 - 回收与发布分离：`release` 不是 `reclaim`；不要把发布对象当临时对象删除。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）、[lifecycle-object.md](lifecycle-object.md)（对象生命周期）

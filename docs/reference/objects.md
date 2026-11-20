@@ -93,6 +93,6 @@
 
 对象生命周期的 A / B / C 三表与 `lifetime` / `owner` 的唯一权威是 [`../../skills/_shared/references/lifecycle-object-contract.md`](../../skills/_shared/references/lifecycle-object-contract.md)；本文只做登记与投影。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[loops.md](loops.md)（五环详情）、[../architecture/contracts/lifecycle-object.md](../architecture/contracts/lifecycle-object.md)（对象生命周期契约）

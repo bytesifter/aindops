@@ -47,6 +47,6 @@
 - 发布环把 `durable` 制品转为 `released`，终态 `release` / `archive` / `rollback`。
 - 运营环产出反馈 / 事故对象，终态 `archive` 或进入定义环。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../system-model.md](../system-model.md)（系统模型）、[../../reference/objects.md](../../reference/objects.md)（对象登记）、[reclaim.md](reclaim.md)（回收契约）

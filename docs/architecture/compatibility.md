@@ -73,7 +73,7 @@
 | OS / Shell | Windows / Linux | 入口动词 | macOS | 观察 |
 | 项目类型 | 程序 / 文档 / 配置 | 声明 + adapter | monorepo / 多语言 | 观察 |
 | 模型 / 工具 | 宿主所有 | 工具声明（MCP 等） | provider 切换 | **不拥有** |
-| 版本 | core + project | manifest + `and update` | semver + 弃用窗 | 现在做 |
+| 版本 | core + project | manifest + `and update` | 版本线分离（产品 / 端口 / skill 契约）+ 弃用窗 | 现在做 |
 
 “抽象”= 本 change 的模型与文档要写端口契约；“观察”= 保持契约稳定，暂不建 adapter 层；“不拥有”= 归宿主，AndOps 只声明工具需求。
 
@@ -94,10 +94,27 @@
 
 ## 7. 版本策略
 
-- Port 契约版本：`deploy/v1`、`host/v1`、`infra/v1`。
+**四条版本线**（各管一件事，互不冒充）：
+
+| 版本线 | 载体 | 语义 | 现行 |
+|---|---|---|---|
+| 产品 | git tag `v<主>.<次>.<补>` + `docs/**` 页脚 | 主 = 产品代际；次 = 代际内发布；补 = 修复（规则 `norms/AGENTS-project.md` §5.3） | `1.3.0`（发布事件待打） |
+| 端口 | port 契约版本（`deploy/v1` / `host/v1` / `infra/v1`） | 契约兼容性：破坏 +1，新增能力走 minor | `v1` |
+| skill 契约 | `skills/<name>/SKILL.md` frontmatter `version` | 行为契约变更；分发副本一致性由守卫守 | 各 skill |
+| CLI | `cli/package.json` 的 `version` | 分发器自身 | `0.2.0` |
+
 - Adapter manifest [必须] 带 `port_version` 与 `adapter_version`。
-- 破坏性变更走 major；新增能力走 minor；弃用 [必须] 给弃用窗与替代路径。
+- 破坏性变更走 major（端口线）；新增能力走 minor；弃用 [必须] 给弃用窗与替代路径。
 - 旧 adapter 在新 port 下不能静默运行：不匹配时 [必须] 显式阻断，并给迁移提示。
+- 产品版本与兼容性分离：破坏性变更 [必须] 由端口 / skill 契约版本表达，[禁止] 用产品 tag 主号代替（`norms/AGENTS-project.md` §5.3）。
+
+**历史 tag 映射**（旧名已删，历史文本按本表解析）：
+
+| 旧名 | 现行名 | 内容 |
+|---|---|---|
+| `v1.0` | `1.0.0` | 初始发布（2026-10-27，1.x 文档早期） |
+| `v1.1` | `1.1.0` | 1.x 代收尾（2026-11-13，1.x 文档末态） |
+| `v2.0` | `1.2.0` | 2.x 代收尾（2026-11-17，2.x 文档末态） |
 
 ## 8. 扩展边界
 
@@ -117,6 +134,6 @@
 | `artifact` | 发布环 | 候选 → 发布（观察项） |
 | `model` / `tool` | 宿主所有 | AndOps 不拥有 |
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[system-model.md](system-model.md)（系统模型）、[deployment.md](deployment.md)（物理拓扑与参考 adapter）、[../reference/loops.md](../reference/loops.md)（五环详情）

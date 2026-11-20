@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：`docs/architecture/contracts/` 的**契约族导航**——列出 3.x 的契约族、每族的权威、消费者与边界。
+- **本文**：`docs/architecture/contracts/` 的**契约族导航**——列出 1.3 的契约族、每族的权威、消费者与边界。
 - **读者**：AndOps 维护者、skill 作者、需要理解环与对象交接的评审者。
 - **不覆盖**：契约正文在 `../../../skills/_shared/references/`（行为契约）与 [`../system-model.md`](../system-model.md)（模型契约）；本文只做导航，不复述正文。
 
@@ -32,6 +32,6 @@
 - 契约族之间不互相复制；同一主题只有一个权威（单一权威原则）。
 - 契约变更随 change 走；行为正文变更 [必须] 提升版本。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../system-model.md](../system-model.md)（系统模型）、[../compatibility.md](../compatibility.md)（扩展与兼容）、[../../README.md](../../README.md)（文档地图）
