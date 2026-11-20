@@ -13,7 +13,7 @@ metadata:
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`references/ledger-standards.md`（台账操作唯一权威；grade / close / dispatch 亦引用它）。
-**共享引擎**：`../_shared/scripts/ledger/ledger.py`（台账 skill 共用；只做机械计算与校验，不写台账）。
+**共享引擎**：`../_shared/scripts/ledger/ledger.py`（台账 skill 共用；机械计算、校验与**台账唯一写入口 `append`**——事件落盘即提交，两本 md 是 render 的只读投影）。
 
 ## 执行入口
 
@@ -35,10 +35,11 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - **单写者**：只在 master worktree 写台账；[禁止] feature 侧直接改。
+- **投影只读**：[禁止] 直接编辑 `issues.md` / `backlog.md`（render 只读投影，checker 以「投影 ≡ render(events)」对拍守卫）；事实修改 [必须] 经 `ledger.py append`（判据 `references/ledger-standards.md` §九-§十）。
 - [禁止] 编造证据 / 分数 / 关闭依据；每条 [必须] 带来源。
 - [禁止] `P0 + 暂缓`；`暂缓` [必须] 写可判定复议触发点。
 - 本 skill 不做 gate、不修代码、不合并。
-- **并发写**（F-68 判据）：写前 `git pull --ff-only` 同步；写时整文件重写，[禁止] 行内拼接；提交前重读盘面复核，与内存版漂移即停交人。
+- **并发写**（F-68 判据，事件面口径）：引擎 append 前做 mtime + 字节哈希 check-and-set，冲突即停交人；[禁止] 自动重试，[禁止] 整文件重写投影。
 - 共享安全地板见 `../_shared/references/safety-redlines.md`。
 
 ## 义务
@@ -48,7 +49,7 @@ metadata:
 - **[义务]** 编号稳定、不复用、不重排；新增取当前最大编号 +1；证据指针 [必须] 可指认，无证据 [禁止] 登记。
 - **[义务]** 登记 / 更新状态 / 去向；当期不处置标 `暂缓` + 复议触发点。
 - **[义务]** 输出登记结果（编号 / 评分 / 档位 / 去向）供调用方报告留痕。
-- **[义务] 落库**：写动作结束 [必须] 以独立提交结束——checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): register <编号…>` → 领先 `origin/master` 即 push。判据 `references/ledger-standards.md` §九。
+- **[义务] 落库**：写动作 [必须] 经 `ledger.py append` 落事件——落盘即自动提交（committer = ledger CLI，消息 `docs(ledger): <type> <id>`）→ `precommit` 复核 → 领先 `origin/master` 即 push。判据 `references/ledger-standards.md` §九。
 
 ## 停止（目标塌）
 
@@ -64,7 +65,7 @@ metadata:
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/ledger/ledger.py` | `plan`（按证据查重生成登记计划）/ `precommit`（落库前置校验） |
+| `../_shared/scripts/ledger/ledger.py` | `append`（唯一写入口：schema + 幂等 + CAS + 提交）/ `plan`（按证据查重生成登记计划）/ `precommit`（落库前置校验，含投影对拍） |
 
 ## 反触发
 

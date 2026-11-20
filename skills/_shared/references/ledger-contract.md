@@ -20,6 +20,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 ```
 
 - [禁止] 在 feature worktree 修改 `issues.md` / `backlog.md`。
+- **台账为只读投影**（change ledger-event-store）：事实 = `dev-notes/ledger/events/` 事件流，两本 md 由 `ledger.py render` 生成；一切事实修改 [必须] 经 `ledger.py append`（唯一写入口），[禁止] 直接编辑投影 md（checker 以「投影 ≡ render」对拍守卫）。写动作判据唯一权威：`../../and-workitem-register/references/ledger-standards.md` §九-§十。
 - 一条待登记项 [必须] 有去向：承接 change、`暂缓(<复议触发点>)`、或关闭依据。
 - 登记前查重（同证据 / 同影响面合并）；编号稳定、不复用、不重排。
 
@@ -50,7 +51,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 | **dispatch 出口** | `已派发` / `已立项` 行（含三段承接，一批 N 条同迭代）+ 就绪 worktree（批次共用一棵） | ledger `dispatch` |
 | **admit 关闭出口** | 承接指向本迭代的行移入索引段（依据 = change + merge SHA + 归档路径 + 日期） | `and-feature-admit`（存在承接行时执行，幂等） |
 
-- **落库义务**：台账写动作 [必须] 以独立提交结束（`docs(ledger): <mode> <编号…>`）+ 领先即 push；[禁止] 并入收口提交。义务正文唯一权威：`../../and-workitem-register/references/ledger-standards.md` §九。
+- **落库义务**：台账写动作 [必须] 经 `ledger.py append` 完成——事件落盘即自动提交（`docs(ledger): <type> <id>`，committer = ledger CLI）+ 领先即 push；[禁止] 并入收口提交，[禁止] 手工编辑投影后补提交。义务正文唯一权威：`../../and-workitem-register/references/ledger-standards.md` §九。
 
 - 下游 [必须] 逐条核对：已登记 / 合并 / 暂缓（复议点）；[禁止] 静默丢。
 - 台账登记结果 [必须] 在收口 / 治理报告里留痕（编号 + 评分 + 去向）。
@@ -61,6 +62,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 |---|---|
 | 问题台账结构 / 记法 / P0 状态 | `../tests/check_issue_ledger.py` |
 | 需求台账结构 / 记法 | `../tests/check_demand_backlog.py` |
+| 投影 ≡ render(events) 全量对拍 | 两 checker 内嵌（事件流存在即生效） |
 | 定级判据 / 校准锚 | `../../norms/AGENTS-priority.md` §四-§十 |
 
 ## 六、边界
@@ -69,6 +71,6 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 - 本契约不定义列 schema；schema 在台账文件头。
 - 跨台账分数不可比；只在同一台账 / 同一迭代内排序。
 
-**最后更新**：2026-11-18
-**版本**：2.1
-**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`
+**最后更新**：2026-11-20
+**版本**：2.2
+**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`、`../scripts/ledger/ledger.py`

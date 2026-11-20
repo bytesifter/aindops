@@ -17,13 +17,13 @@
 
 ## 4. 消费方接线（写入通道切换）
 
-- [ ] 4.1 `and-workitem-register` / `and-workitem-grade` / `and-workitem-close` / `and-workitem-dispatch` 的写路径与随包标准（`ledger-standards.md` / `ledger-contract.md`）改指 `ledger.py append`，写动作段补「[禁止] 直接编辑投影 md」；验证：四个 SKILL + references 检索无直编残留，`check_skill_contracts.py` rc=0
-- [ ] 4.2 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` 台账写入义务段改指 CLI 写入口（仅指针改写，不动收口编排）；验证：三处 SKILL / references 检索确认指针到位，契约守卫 rc=0
+- [x] 4.1 `and-workitem-register` / `and-workitem-grade` / `and-workitem-close` / `and-workitem-dispatch` 的写路径与随包标准（`ledger-standards.md` / `ledger-contract.md`）改指 `ledger.py append`，写动作段补「[禁止] 直接编辑投影 md」；验证：四个 SKILL + references 检索无直编残留，`check_skill_contracts.py` rc=0
+- [x] 4.2 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` 台账写入义务段改指 CLI 写入口（仅指针改写，不动收口编排）；验证：三处 SKILL / references 检索确认指针到位，契约守卫 rc=0
 
 ## 5. 集成验证
 
-- [ ] 5.1 并发演练：双进程对同一事件文件同时 `append`，断言一成一停（CAS 生效）且停侧报冲突原因；验证：演练输出与台账行写入留痕
-- [ ] 5.2 全链回归：`ledger.py` 全动词单测 + 两本 checker + `check_skill_contracts.py` + precommit 全绿；验证：一条命令序列输出全 rc=0 留痕
+- [x] 5.1 并发演练：双进程对同一事件文件同时 `append`，断言一成一停（CAS 生效）且停侧报冲突原因；验证：演练输出与台账行写入留痕
+- [x] 5.2 全链回归：`ledger.py` 全动词单测 + 两本 checker + `check_skill_contracts.py` + precommit 全绿；验证：一条命令序列输出全 rc=0 留痕
 
 ## Workflow follow-up
 

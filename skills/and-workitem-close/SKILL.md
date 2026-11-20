@@ -13,7 +13,7 @@ metadata:
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`../and-workitem-register/references/ledger-standards.md`（台账操作唯一权威）。
-**共享引擎**：`../_shared/scripts/ledger/ledger.py`（`precommit` 落库前置校验）。
+**共享引擎**：`../_shared/scripts/ledger/ledger.py`（`append` 唯一写入口 + `precommit` 落库前置校验，含投影对拍）。
 
 ## 执行入口
 
@@ -45,7 +45,7 @@ metadata:
 - **[义务]** 关闭：移入「已交付 / 已拒绝（索引）」段，写关闭依据与日期；编号不复用。
 - **[义务]** 批次关闭 [禁止] 在本 skill 逐条堆叠——承接行存在时归 `and-feature-admit` 归档阶段批量执行；本 skill 只在无承接行或单件补关时使用。
 - **[义务]** 输出关闭结果（编号 / 依据 / 日期）供调用方报告留痕。
-- **[义务] 落库**：写动作结束 [必须] 以独立提交结束——checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): close <编号…>` → 领先 `origin/master` 即 push。判据 `../and-workitem-register/references/ledger-standards.md` §九。
+- **[义务] 落库**：写动作 [必须] 经 `ledger.py append` 落 `close` 事件（payload = 一句话 / 关闭依据 / 关闭日，映射见 `../and-workitem-register/references/ledger-standards.md` §十）——落盘即自动提交（committer = ledger CLI）→ `precommit` 复核 → 领先 `origin/master` 即 push；[禁止] 直接编辑投影 md。
 
 ## 停止（目标塌）
 
@@ -61,7 +61,7 @@ metadata:
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/ledger/ledger.py` | `precommit`（落库前置校验：两个台账 checker） |
+| `../_shared/scripts/ledger/ledger.py` | `append`（唯一写入口：close 事件落盘即提交）/ `precommit`（落库前置校验：投影对拍 + 两个台账 checker） |
 
 ## 反触发
 

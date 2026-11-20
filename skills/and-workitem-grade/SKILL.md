@@ -13,7 +13,7 @@ metadata:
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`../and-workitem-register/references/ledger-standards.md`（台账操作唯一权威；承载者 `and-workitem-register`）。
-**共享引擎**：`../_shared/scripts/ledger/ledger.py`（`score` 计算总分与档位）。
+**共享引擎**：`../_shared/scripts/ledger/ledger.py`（`score` 计算总分与档位；`append` 落 `grade` 事件）。
 
 ## 执行入口
 
@@ -44,7 +44,7 @@ metadata:
 
 - **[义务]** 按 `AGENTS-priority.md` §七 写「评分」列（`总分 [D1,D2,D3,D4,D5]`）与「优先级」列（P0/P1/P2）；档位语义见 §四-§六。
 - **[义务]** 每条标签带证据（D1 影响 / D2 频率 / D3 不可逆 / D4 杠杆 / D5 成本），[禁止] 只写等级不写依据。
-- **[义务] 落库**：写动作结束 [必须] 以独立提交结束——checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): grade <编号…>` → 领先 `origin/master` 即 push。
+- **[义务] 落库**：写动作 [必须] 经 `ledger.py append` 落 `grade` 事件（payload = 变更列：评分 / 优先级，映射见 `../and-workitem-register/references/ledger-standards.md` §十）——落盘即自动提交（committer = ledger CLI）→ `precommit` 复核 → 领先 `origin/master` 即 push；[禁止] 直接编辑投影 md。
 - **[义务]** 输出定级结果（编号 / 评分 / 档位）供调用方报告留痕。
 
 ## 停止（目标塌）
@@ -61,7 +61,7 @@ metadata:
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/ledger/ledger.py` | `score`（五维标签 → 总分 / 档位） |
+| `../_shared/scripts/ledger/ledger.py` | `score`（五维标签 → 总分 / 档位）/ `append`（grade 事件落盘即提交） |
 
 ## 反触发
 

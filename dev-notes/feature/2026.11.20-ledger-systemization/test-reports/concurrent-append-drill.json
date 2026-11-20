@@ -1,0 +1,16 @@
+{
+  "part_a_concurrent": {
+    "statuses": [
+      "appended",
+      "conflict"
+    ],
+    "file_lines": 1,
+    "all_lines_parseable": true,
+    "ok": true
+  },
+  "part_b_cas": {
+    "status": "conflict",
+    "ok": true
+  },
+  "ok": true
+}

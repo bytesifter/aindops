@@ -61,8 +61,8 @@
 
 1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。
 2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
-3. **写台账（锁定）**：逐条置 `已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）；「去向」列记三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
-4. **落库（锁定成功判据）**：checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ **一个**独立提交 `docs(ledger): dispatch <编号…> → <feat_dir>` → 领先 `origin/master` 即 push。失败即停并回退本次改动。
+3. **写台账（锁定）**：逐条经 `ledger.py append` 落 `dispatch` 事件（type 映射 §十）——payload 记 `状态=已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）与「去向」三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
+4. **落库（锁定成功判据）**：append 即自动提交（`docs(ledger): dispatch <id> -> <change_i>`，committer = ledger CLI）→ `precommit` 复核（投影对拍 + 结构断言）→ 领先 `origin/master` 即 push。失败即停（引擎已回退事件行），[禁止] 手工补救提交。
 5. **建树**：`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`（[必须] 只建**一棵**）；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
 6. **迁入**：会话工作目录切至该树；终态复核 `dispatch-verify --feat-dir <feat_dir> --item <编号…> --ledger … --require-worktree`；交回 `/openspec-propose` 立本批 change（迭代页脚 `**change 清单**` 声明本批全部 change）。
 
@@ -76,22 +76,37 @@
 
 ## 九、落库（全部写 mode 的提交义务）
 
-register / grade / close / dispatch 的写动作结束 [必须] 以独立提交结束；committer = skill 本身（D-12 裁决），调用方与人不承担提交记忆义务。判据依据：`base-definition.md` §二「产物必达」。
+register / grade / close / dispatch 的写动作结束 [必须] 已落库：事件写入由 `ledger.py append` **自动提交**（committer = ledger CLI，D-12 裁决），调用方与人不承担提交记忆义务。判据依据：`base-definition.md` §二「产物必达」。
 
-### 9.1 序列
+### 9.1 序列（事件面口径，change ledger-event-store）
 
-1. **前置复核（三道并发防线，F-68 判据）**：写前 `git pull --ff-only` 同步 master；写时整文件重写（[禁止] 行内拼接——行粘连的成因）；提交前重读盘面对比内存版，漂移即停交人。
-2. **checker 双绿**：`check_issue_ledger.py` / `check_demand_backlog.py` rc=0（可经 `scripts/ledger.py precommit` 封装调用）。红则回退本次改动（`git checkout -- <台账>`，改动未提交，回退无损），[禁止] 把红树提交入库。
-3. **独立提交**：`git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): <mode> <编号…>`。
+1. **写入口**：每条写动作 [必须] 经 `scripts/ledger.py append --event <json>` 落一条事件（type / payload 映射见 §十）；[禁止] 直接编辑 `issues.md` / `backlog.md`（只读投影，checker 以「投影 ≡ render(events)」对拍守卫）。事件 schema / 幂等 / check-and-set 由引擎裁决（冲突即停交人）。
+2. **提交即落库**：append 成功即自动提交（事件文件 + 两本投影，消息 `docs(ledger): <type> <id>[ -> <change>]`）；提交失败引擎自动回退本次事件行并报错，[禁止] 手工补救提交。
+3. **checker 复核**：提交后跑 `scripts/ledger.py precommit`（投影对拍 + 结构断言），红即停——事件与投影失配 [禁止] 靠改投影修复，只能修复事件侧。
 4. **推送**：`rev-list --count origin/master..master > 0` → `push`（与 admit 收口提交的发布判据同款，不另造口径）。push 失败 → 停并报告，提交已在本地，[禁止] `--force`；origin 不可达 → 记 `push deferred`，不阻断写动作，下一动作顺带补推。
 
 ### 9.2 纪律
 
-- **独立提交**：[禁止] 并入任何收口提交（admit / tidy / discard 的收口提交只含各自产物）；两者[禁止]混装。
-- **幂等**：无差异不提交。
-- **粒度 = 一次动作一个提交**：register 三条 + close 一条分两次调用即两个提交；**一次批次派发（N 条）= 一个提交**，不按条目拆；revert 粒度对齐动作粒度，台账提交历史本身即履历。
-- **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <mode> …`。
+- **独立提交**：append 天然一笔事件一提交；一次批次派发（N 条）由同一 change 承接、各自 append 即各自提交，revert 粒度对齐事件粒度，事件历史本身即履历。
+- **幂等**：引擎按幂等键（ts+id+type）查重，重放同事件返回 `duplicate` 不重复落盘；无新事件即无提交。
+- **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <type> <id> …`。
 
-**最后更新**：2026-11-19
-**版本**：0.3.0
+## 十、写入口（事件面，type 与动作映射）
+
+台账事实 = `dev-notes/ledger/events/` 的 append-only JSONL 事件流；两本 md 是 `render` 产出的只读投影。四个写 mode 的事件映射：
+
+| 动作（本标准节） | 事件 `type` | `stage` | payload 要点 |
+|---|---|---|---|
+| 登记（§三） | `register` | `pre-dispatch` | 全行字段（列名与 checker `OPEN_HEADER` 一致） |
+| 定级（§四） | `grade` | `pre-dispatch` | 变更列（评分 / 优先级） |
+| 更新状态 / 去向（§三.5 / 复议） | `update` | `pre-dispatch` | 变更列 |
+| 派发锁定（§八） | `dispatch` | `dispatch` | `状态` / `去向`（三段承接）/ `change` |
+| 关闭（§五） | `close` | `post-merge` | 一句话 / 关闭依据 / 关闭日 |
+| 拒绝（问题侧，D-15 落点） | `reject` | `governance` | 一句话 / 理由 |
+
+- `ts` = 写入时刻 ISO 形态；`actor` = 当前 skill 名；`id` = 台账编号；`lineage`（复发：`first` / `count`）为预留字段，语义归 `ledger-query-dispatch`。
+- 迁移前的事件流为空（`ledger.py migrate` 一次性生成初始流，[禁止] 二次迁移）。
+
+**最后更新**：2026-11-20
+**版本**：0.4.0
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md`、`scripts/ledger.py`
