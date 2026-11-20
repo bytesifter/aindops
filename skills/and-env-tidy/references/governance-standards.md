@@ -75,7 +75,7 @@
 
 ## 五、会话闲置回收与未合并对象
 
-[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。opencode 删除会话；dsh **归档 + 经授权删除**（已归档会话按 §四 / §三 授权形态）——闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 未经授权删，[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
+[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。opencode 删除会话；dsh **归档 + 经授权删除**（已归档会话按 §四 / §三 授权形态，经宿主 `delete_session` 执行）——闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 未经授权删，[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
 
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
