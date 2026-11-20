@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-20
+goal: 把产品版本线归位为 1.x——tag 重打为 1.0.0/1.1.0/1.2.0 并删旧名，docs 页脚改产品版本，发布语义与版本线规则落规范，终态打 1.3.0
+skip_specs: true
