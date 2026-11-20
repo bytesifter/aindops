@@ -13,7 +13,7 @@
 - 候选共 32 项：乙档 9 项（W1 载体 2 + W2 分支 1 + 3 棵目标机工作树 + 3 条目标机已合并孤儿分支）+ 甲档 23 项（W2 工作树 1（13 件不可还原）+ 已归档会话 22）；丙档（`## 派生残留（无主）`）为本轮空集；stash 空集。
 - 授权状态：**已授权并执行**——用户 2026-11-20 10:46 授权全部 32 项（B-1…B-9 + A-1…A-23，理由「全部授权」）；10:53 追加单独确认目标机 3 条 bare ref（B-7…B-9）；结果见「授权与丢弃结果」。
 - 结果：已回收 **32**（9 乙档 + 1 甲档工作树 + 22 条已归档会话）／失败 **0**／保留 **0**／未执行 **0**；W2 的 13 件按授权永久删除（丢失清单见 A-1）。
-- 复验期间发现 1 棵**新在途** worktree（`align-release-version-line`，非候选面）→ 未处置，见「保留」与「异常」。
+- 复验期间发现 **2 棵新在途** worktree（`align-release-version-line` @ `69eea509`、`exempt-archaeological-iteration-from-triad-gate` @ `84bebd7b`，均非候选面）→ 未处置，见「保留」与「异常」（快照时点差异：后者于 10:54 复验快照后出现）。
 
 ## 废弃候选（逐个归纳 + 丢失清单）
 
@@ -83,6 +83,7 @@
 | /root/.andops/worktrees/andops/master | 部署基准工作树（§五「[禁止] 触碰部署基准 master」）→ 不处置 |
 | /root/.andops/worktrees/andops/feature、/root/.andops/worktrees/andops/dev-notes | 父目录下非 git 工作树目录，未在候选清单 → 不处置 |
 | D:/code/andops/.agents/worktrees/align-release-version-line（`feature/align-release-version-line` @ `69eea509`） | **复验期间新出现**的在途 worktree（非本次候选面，tidy 报告时点不存在）→ 保留、未处置；归其会话 / `and-feature-qualify` |
+| D:/code/andops/.agents/worktrees/exempt-archaeological-iteration-from-triad-gate（`feature/exempt-archaeological-iteration-from-triad-gate` @ `84bebd7b`） | **复验快照后出现**的在途 worktree（非候选面）→ 保留、未处置；归其会话 / `and-feature-qualify` |
 | M master 工作区 | 干净，无提交动作 |
 
 ## 授权与丢弃结果
