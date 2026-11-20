@@ -8,6 +8,7 @@
 - 定级：按 `norms/AGENTS-priority.md` §七 台账需求行记法——开放表「评分」列写原子记法 `总分 [D1,D2,D3,D4,D5]`（checker 断言），「证据（短指针）」列只放证据指针与一句话理由；档位语义：台账需求 P0 = 下次立项优先。校准锚 = `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9 需求样例。
 - 首批 `D-01..D-05` 取数自立项材料 §六「半建 / 未建」清单（2026-11-12 迁出登记）。
 - 关闭：移入「已交付 / 已拒绝（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
+- 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。
 
 ## 开放需求
 
@@ -33,6 +34,8 @@
 | D-26 | 仓库体积治理：给工件 / 证据 / git 历史建立体积预算与保留策略（归档分级、证据原件外置的取舍、克隆与工作树瘦身、历史重写底线），补「每轮净增、无回收路径」的结构性缺口；[禁止] 以「搬走当前文件」冒充瘦身——已入库历史不随之缩小 | 实测（2026-11-20）：`dev-notes/` 20.46 MB（`runs/` 6.78 MB / 1067 件、`raw/` 3.71 MB / 41 件，单件 `dev-notes/feature/2026-11-07-recast-worktree-audit-report-for-human-reading/test-reports/pin-host-baseline-and-gate-provision/raw/provision-full-115.txt` 3.45 MB）；`openspec/changes/archive` 288 件 4.58 MB（约 1.7 MB/月）；`.git` 18 MB（pack 11.06 MB）；4 棵 worktree 磁盘 94 MB；`raw/` 不在留档闭集（`norms/AGENTS-test.md:120`：闭集仅 junit.xml / rc.txt / suites.rc / summary.json 且禁 `*.log`） | 每迭代净增证据与归档、无回收路径（已入库历史只能 filter-repo 重写）；克隆与 4 棵工作树磁盘随规模线性放大；`raw/` 已与留档闭集口径不一致 | 62 [2,5,3,3,2] | P1 | 已立项(repo-volume-budget) | 承接: 2026.11.20-ledger-systemization/ledger-systemization/feature/ledger-systemization；裁决（2026-11-20）：raw 证据外置 ~/.andops/evidence/ + manifest 哈希（存量迁出；留档闭集口径以 reclaim 归档后 AGENTS-test.md 为基线）；软预算监控先行（治理轮机械测量）；[禁止] 历史重写；changes/archive 不动 |
 | D-27 | 问题与需求台账系统化：把两本 markdown 台账升级为具备状态机与事件留痕的系统形态（事务写 / 事件源 + 只读投影 / 按需查询 / 写入即提交），并裁决事实源留仓（事件库 + CLI）还是外置（tracker + 单向镜像） | `dev-notes/issues.md` 93.4 KB / 140 行、开放 80 条（9 天 55 次提交）；`dev-notes/backlog.md` 27.5 KB / 开放 17 条；两本并读 ≈121 KB 入上下文；自设阈值已撞线（`openspec/changes/archive/2026-11-12-issue-ledger/design.md:94`「超过约 80 条开放再评」）；系统化缺口在册：并发写坏行 `dev-notes/issues.md:49`（F-68）、登记无阶段锚 `:53`（F-73）、写后不提交 `:56`（F-76）；`skills/_shared/scripts/ledger/ledger.py` 已有 score / plan / dispatch-plan / dispatch-verify / precommit 五动词、缺事件源与查询面 | 台账只进不出且无事务：并发可静默坏行 / 重号（F-68 实测）、写后不提交行可丢（F-76）、登记时点无锚（F-73）；每次 skill 全量加载 121 KB，查询只能 grep 或人工通读；派发取数吞吐受制（D-11） | 81 [4,5,4,4,2] | P0 | 已立项(ledger-event-store) | 承接: 2026.11.20-ledger-systemization/ledger-systemization/feature/ledger-systemization；裁决（2026-11-20）：存储形态 = 仓内 append-only JSONL 事件源 + 生成投影（ledger CLI 追加即提交、md 只读投影、checker 全量对拍）；change 拆分：ledger-event-store（事件面）/ ledger-query-dispatch（查询派发面，依赖前者）/ repo-volume-budget（D-26 同树） |
 
+
+
 ## 已交付 / 已拒绝（索引）
 
 | 编号 | 结果 | 一句话 | 依据（change / 理由） | 日期 |
@@ -46,5 +49,6 @@
 | D-13 | 已交付 | 三件套起草能力：change 工件 + diff 派生 requirements / design / test-plan 草案，分层表态为唯一人确认点（植入点取 C） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337） | 2026-11-19 |
 | D-20 | 已交付 | skill 粒度：一 mode 一 skill 拆包落地（17 → 28，含对偶 `inspect` 拆分、`act` 下沉、占位桩删除） | split-skills-single-mode（归档 2026-11-19-split-skills-single-mode，合并 8c60c337） | 2026-11-19 |
 
+
 **最后更新**：2026-11-20
-**版本**：2.9
+**版本**：e147
