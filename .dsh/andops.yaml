@@ -1,4 +1,4 @@
-﻿# 项目声明面（AndOps）
+# 项目声明面（AndOps）
 
 # 项目对收口 / 看管三件套（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy`）的**唯一声明**。
 # 其余能力由 skill **识别标准入口** `deploy/deploy.sh` 获得（动词经 `--help` 识别；就绪读面 `check --json`）。
@@ -31,5 +31,8 @@ skills:
     # 单目标名义最坏耗时为该值的两倍；360 覆盖本机 7 天门的积压清理（约 297 秒删除）。
     subtree_seconds: 360
     deny_list:
+      # 证据外置根（change repo-volume-budget，raw-evidence-contract §四）：raw 原始件
+      # 唯一副本面，清理 / 迁移 [禁止] 触及——哈希可校验但删除即不可还原。
+      - '%USERPROFILE%\.andops\evidence'
       - '%USERPROFILE%\Documents'
       - '%USERPROFILE%\Desktop'
