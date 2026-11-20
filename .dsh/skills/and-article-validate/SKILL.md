@@ -93,7 +93,7 @@ metadata:
 
 | 原语 | 参数 | 覆盖（示例） |
 |------|------|-------------|
-| `regex_line_scan` | `pattern`, `scope`(all/outside_fence/body/front_matter), `exclude_setext?` | 正文禁 `---` |
+| `regex_line_scan` | `pattern`, `scope`(all/outside_fence/body/front_matter), `exclude_setext?` | 正文禁 `---`；`pattern` 按**行首锚定**解释（`match`），须自锚定 `^`（如 `^.*TODO`）才能命中行中位置，未锚定记 coverage_gap |
 | `heading_sequence` | `max_delta` | 标题跳级 |
 | `code_fence_info` | `required` | 代码块须标语言 |
 | `filename_pattern` | `pattern` | 文件名 kebab-case |
