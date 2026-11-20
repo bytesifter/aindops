@@ -62,6 +62,7 @@
 |------|------|---------|
 | 步骤 10 / 指纹 | 证据采集后因 `lifecycle.json` 与 norms 编辑导致指纹失效，多跑一轮 unit+static（约 +5 分钟） | `AGENTS-test.md` §3.2「改任一字即失效须重跑」；根因是 `lifecycle.json` 不在 `FINGERPRINT_EXCLUDES`（台账 F-79） |
 | 步骤 9 | systest / e2e 未执行 | 计划表态 `not_needed`（`AGENTS-test.md` §1.3 显式豁免，不产生证据义务） |
+| 步骤 10.5 / 时序 | 评估器在证据提交已推送后补调（应为推送前），结论 allow，实质判定未变 | verify-standards §4·步骤 10.5；已在报告留痕，不追溯改写历史提交 |
 | 内容面审计 | 只做 norm 面（改动面）+ 确定性脚本全量；未做全仓八维语义穷尽 | `closeout-orchestration.md` §三 `mixed` 按命中面逐个；norm 面见下节 |
 
 ## 三件套语义对齐结论（AI 判定）
