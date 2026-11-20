@@ -5,12 +5,12 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.9
-- 代码指纹：b715341ec02ed21019781f71b4a7b0c6a88e7a9d614e2eb1a8ec282a78e15a46
+- 代码指纹：901f4ceb3c58c1a6c2b730f6e8d59dceeacac54943efa2739331cd23dd541e13
 
 ## 要点（先看这里）
 
 - 本轮验证：全链绿，11 步无阻塞；三件套 / 迭代绑定 / 一致性核对全过。
-- 证据：2 层产出（unit 2 单位 538 + 115 用例全 pass；static `shell-syntax` rc=0）；systest / e2e 按计划表态显式豁免。
+- 证据：2 层产出（unit 2 单位 538 + 115 用例全 pass；static `shell-syntax` rc=0）；证据指纹 901f4ce，与最终分支尖端 efaab41b 一致；systest / e2e 按计划表态显式豁免。
 - 需要你处理 / 异常：无阻断项；`machine_pinning` advisory 命中 1 条（历史事实引用）；三处 apply 溢出已留痕（见偏差记账）。
 - 准出门禁评估器（`and-feature-assess --dir . --ref HEAD --profile delivery`）：`recommended_disposition = allow`（findings 1 条 warning · machine_pinning）；本 skill 自行计算 `allowed = true`（机械门禁 `allowed=true`、unit/static 全 pass）。
 
@@ -35,17 +35,17 @@
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL = 0；明细 `test-reports/consistency-report.md` |
 | 5. 推送 | 执行 | `push -u origin feature/reclaim-and-fingerprint-scope` rc=0（尖端与本地一致） |
 | 6. 检出 | 执行 | 目标机 fetch + `git worktree add ~/.andops/worktrees/andops/feature/reclaim-and-fingerprint-scope` rc=0 |
-| 7. 单元测试 | 执行 | unit/andops 538/538 pass（71s）；unit/cli 115 pass / 2 skipped（131s） |
+| 7. 单元测试 | 执行 | unit/andops 538/538 pass（70s）；unit/cli 115 pass / 2 skipped（83s） |
 | 8. 构建/部署 | 执行 | `build` rc=0（零清单幂等）；`up --env test --branch …` rc=0 |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest` / `e2e` 均 `not_needed` 且带非空理由（零工作负载、无交互面）；按 `AGENTS-test.md` §3.1 显式豁免 |
-| 10. 证据 | 执行 | 13 件回传（latest 5 + runs 8）；两侧 sha256 逐件相等；目标机工作树 `status -uall` = 0 行 |
+| 10. 证据 | 执行 | 13 件回传（latest 5 + runs 8，均为指纹 901f4ce）；两侧 sha256 逐件相等；目标机工作树 `status -uall` = 0 行 |
 | 11. 提交并推送 | 执行 | 证据 + 报告 + `lifecycle.json` 提交后再次推送 |
 
 ## 阶段耗时与目标
 
 | 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
 |------|-------------|---------|------|------|
-| unit | 71（andops）/ 131（cli） | — | — | 无 |
+| unit | 70（andops）/ 83（cli） | — | — | 无 |
 | systest | — | 240 | — | 计划豁免，无对象 |
 | e2e | — | 240 | — | 计划豁免，无对象 |
 | static | — | — | — | `shell-syntax` rc=0，耗时未计量 |
