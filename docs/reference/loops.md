@@ -73,6 +73,6 @@
 - **接口**：从发布环接收已发布版本；向定义环交付事故 / 反馈；向环境环回传运行环境异常。
 - **现状**：未建。监控、事故、运营反馈均缺。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[objects.md](objects.md)（对象登记）、[../architecture/compatibility.md](../architecture/compatibility.md)（扩展与兼容）

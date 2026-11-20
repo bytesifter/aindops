@@ -1,8 +1,8 @@
-# AndOps 3.x 文档地图
+# AndOps 1.3 文档地图
 
 ## 1. 定位与读者
 
-- **本文**：`docs/` 的**文档地图（组合根）**——定义 3.x 的文档类型、受众、权威与阅读路径。新增 / 移动 / 删除文档时先改本图，再改正文。
+- **本文**：`docs/` 的**文档地图（组合根）**——定义 1.3 的文档类型、受众、权威与阅读路径。新增 / 移动 / 删除文档时先改本图，再改正文。
 - **读者**：AndOps 维护者、项目接入者、操作者、决策者。
 - **不覆盖**：规则正文见 `../norms/`；skill 行为见 `../skills/`；change 见 `../openspec/`；本文只做导航与类型约束，不复述内容。
 
@@ -10,12 +10,12 @@
 
 | 类型 | 受众 | 回答的问题 | 权威入口 | 状态 |
 |---|---|---|---|---|
-| **charter** | 决策者 | 为什么做、是什么、做到哪、还差什么 | [charter.md](charter.md) | 3.x 已建 |
-| **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) | 3.x 已建 |
-| **technical** | 维护者 | 具体怎么做（schema / 契约 / 引擎） | [technical/mode-system.md](technical/mode-system.md) / [technical/report-renderer.md](technical/report-renderer.md) | 3.x 部分已建 |
-| **guide** | 项目方 / 操作者 | 怎么用、怎么接入、怎么扩展 | [user-guide/operator.md](user-guide/operator.md) | 3.x 已建 |
-| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill） | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) | 3.x 已建 |
-| **getting-started** | 新接入者 | 最短路径跑起来 | [getting-started/quick-start.md](getting-started/quick-start.md) | 3.x 已更新 |
+| **charter** | 决策者 | 为什么做、是什么、做到哪、还差什么 | [charter.md](charter.md) | 1.3 已建 |
+| **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) | 1.3 已建 |
+| **technical** | 维护者 | 具体怎么做（schema / 契约 / 引擎） | [technical/mode-system.md](technical/mode-system.md) / [technical/report-renderer.md](technical/report-renderer.md) | 1.3 部分已建 |
+| **guide** | 项目方 / 操作者 | 怎么用、怎么接入、怎么扩展 | [user-guide/operator.md](user-guide/operator.md) | 1.3 已建 |
+| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill） | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) | 1.3 已建 |
+| **getting-started** | 新接入者 | 最短路径跑起来 | [getting-started/quick-start.md](getting-started/quick-start.md) | 1.3 已更新 |
 
 类型边界：
 
@@ -84,29 +84,29 @@ docs/
 
 | 文档 | 内容 | 状态 |
 |---|---|---|
-| [charter.md](charter.md) | 产品身份、五环、权限、按环现状、范围 | 3.x 已建 |
-| [architecture/system-model.md](architecture/system-model.md) | 五环 + 对象登记 + 6 权限 + 环间接口 + 扩展缝 | 3.x 已建 |
-| [architecture/compatibility.md](architecture/compatibility.md) | Port / Adapter、兼容矩阵、版本与一致性测试 | 3.x 已建 |
-| [architecture/README.md](architecture/README.md) | 架构族导航 | 3.x 已建 |
-| [architecture/contracts/README.md](architecture/contracts/README.md) + 8 页 | 契约族导航 + 8 个投影 | 3.x 已建 |
-| [architecture/deployment.md](architecture/deployment.md) | 物理拓扑、参考 adapter | 3.x 已对齐 |
-| [architecture/technology.md](architecture/technology.md) | 技术栈 / 检查器 | 3.x 已对齐 |
-| [technical/mode-system.md](technical/mode-system.md) | mode 级类型 | 3.x 已适配 |
-| [technical/assessment.md](technical/assessment.md) | 判定器 | 3.x 已适配 |
-| [technical/report-renderer.md](technical/report-renderer.md) | 报告渲染 / 校验 | 3.x 未改 |
-| [technical/shared-engine.md](technical/shared-engine.md) | 共享引擎 | 3.x 未改 |
-| [technical/norm-ownership.md](technical/norm-ownership.md) | 规范归属 | 3.x 未改 |
-| [user-guide/project-owner.md](user-guide/project-owner.md) | 项目接入 | 3.x 已适配 |
-| [user-guide/operator.md](user-guide/operator.md) | 操作者 | 3.x 已适配 |
-| [user-guide/maintainer.md](user-guide/maintainer.md) | 维护者 | 3.x 已适配 |
-| [user-guide/windows-nginx-frontdoor.md](user-guide/windows-nginx-frontdoor.md) | 本地前门 | 3.x 未改 |
-| [reference/loops.md](reference/loops.md) | 五环详情 | 3.x 已建 |
-| [reference/objects.md](reference/objects.md) | 对象登记 + 生命周期 | 3.x 已建 |
-| [reference/mode-matrix.md](reference/mode-matrix.md) | skill × mode × 环 | 3.x 已适配 |
-| [reference/skill-map.md](reference/skill-map.md) | 五环内 skill 目标清单 + 远期占位 | 3.x 新建 |
-| [reference/report-schemas.md](reference/report-schemas.md) | 报告 schema 索引 | 3.x 已适配 |
-| [getting-started/installation.md](getting-started/installation.md) | 安装 | 3.x 未改 |
-| [getting-started/quick-start.md](getting-started/quick-start.md) | 快速开始 | 3.x 已更新 |
+| [charter.md](charter.md) | 产品身份、五环、权限、按环现状、范围 | 1.3 已建 |
+| [architecture/system-model.md](architecture/system-model.md) | 五环 + 对象登记 + 6 权限 + 环间接口 + 扩展缝 | 1.3 已建 |
+| [architecture/compatibility.md](architecture/compatibility.md) | Port / Adapter、兼容矩阵、版本与一致性测试 | 1.3 已建 |
+| [architecture/README.md](architecture/README.md) | 架构族导航 | 1.3 已建 |
+| [architecture/contracts/README.md](architecture/contracts/README.md) + 8 页 | 契约族导航 + 8 个投影 | 1.3 已建 |
+| [architecture/deployment.md](architecture/deployment.md) | 物理拓扑、参考 adapter | 1.3 已对齐 |
+| [architecture/technology.md](architecture/technology.md) | 技术栈 / 检查器 | 1.3 已对齐 |
+| [technical/mode-system.md](technical/mode-system.md) | mode 级类型 | 1.3 已适配 |
+| [technical/assessment.md](technical/assessment.md) | 判定器 | 1.3 已适配 |
+| [technical/report-renderer.md](technical/report-renderer.md) | 报告渲染 / 校验 | 1.3 未改 |
+| [technical/shared-engine.md](technical/shared-engine.md) | 共享引擎 | 1.3 未改 |
+| [technical/norm-ownership.md](technical/norm-ownership.md) | 规范归属 | 1.3 未改 |
+| [user-guide/project-owner.md](user-guide/project-owner.md) | 项目接入 | 1.3 已适配 |
+| [user-guide/operator.md](user-guide/operator.md) | 操作者 | 1.3 已适配 |
+| [user-guide/maintainer.md](user-guide/maintainer.md) | 维护者 | 1.3 已适配 |
+| [user-guide/windows-nginx-frontdoor.md](user-guide/windows-nginx-frontdoor.md) | 本地前门 | 1.3 未改 |
+| [reference/loops.md](reference/loops.md) | 五环详情 | 1.3 已建 |
+| [reference/objects.md](reference/objects.md) | 对象登记 + 生命周期 | 1.3 已建 |
+| [reference/mode-matrix.md](reference/mode-matrix.md) | skill × mode × 环 | 1.3 已适配 |
+| [reference/skill-map.md](reference/skill-map.md) | 五环内 skill 目标清单 + 远期占位 | 1.3 新建 |
+| [reference/report-schemas.md](reference/report-schemas.md) | 报告 schema 索引 | 1.3 已适配 |
+| [getting-started/installation.md](getting-started/installation.md) | 安装 | 1.3 未改 |
+| [getting-started/quick-start.md](getting-started/quick-start.md) | 快速开始 | 1.3 已更新 |
 
 ## 6. 文档纪律
 
@@ -122,6 +122,6 @@ docs/
 - **元数据**：每份文档 [必须] 含 `定位 / 读者 / 不覆盖`；[推荐] 含 `类型 / 权威 / 版本`；结尾 [必须] 含 `最后更新` 与 `版本`。
 - **链接可达**：`docs/README.md` 的链接 [必须] 指向存在文件；待建文档标「待建」且不加链接。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[architecture/README.md](architecture/README.md)（架构导航）

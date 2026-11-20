@@ -24,7 +24,7 @@
 
 1. 在 `SKILL.md` 执行入口段加 `**模式**` 表（id / 类型 / 环 / 线 / 路径 / 终态 / 门 / 契约）。
 2. flow 必须有终态 + 门；capability 无门；环是归属字段，不是第三类。
-3. 跑 `check_skill_contracts.py`（mode_issues；环字段为 3.x 目标，待 checker 后续补齐）。
+3. 跑 `check_skill_contracts.py`（mode_issues；环字段为 1.3 目标，待 checker 后续补齐）。
 
 ## 5. 加契约
 
@@ -40,6 +40,6 @@
 - 身份句不用标签化词（如“原生 / 驱动 / 覆盖一切”）；抽象名词必须可指认；闭环必须八字段；事实与判断分离。
 - 跑 `check_docs.py`。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../architecture/contracts/loop.md](../architecture/contracts/loop.md)

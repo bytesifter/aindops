@@ -150,5 +150,5 @@ curl.exe -sS -o NUL -w "code=%{http_code}`n" http://mynewapi-master.192.168.31.4
 预期：服务 `Running` / `StartType=Automatic`；`:80` 的 `OwningProcess` 属于 nginx；
 `/api/status` 返回 200；`access.log` 出现 `host=` 与 `upstream=192.168.56.101:80`。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-20
+**版本**：1.2.0

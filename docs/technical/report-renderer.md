@@ -32,6 +32,6 @@ python skills/_shared/report.py append-check old.md new.md
 - 不复制受众三面 / 产物必达；只引用。
 - validator 不检查判断对错。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-20
+**版本**：1.2.0
 **相关文件**：[../../skills/_shared/report.py](../../skills/_shared/report.py)、[../architecture/contracts/report.md](../architecture/contracts/report.md)

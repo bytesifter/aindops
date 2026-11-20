@@ -31,7 +31,7 @@
 | change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/AGENTS-openspec.md` §一 |
 | feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/AGENTS-skill.md` §二 |
 | 迭代 | 实体 | 一次开发到准出的交付周期；**迭代 = worktree = 分支 = feature**（`feature ⊃ change`）；落点 `dev-notes/<YYYY.MM.DD>-<feat_dir>/`，身份权威是迭代 `README.md` 页脚 | `./norms/AGENTS-docs.md` §1.8 |
-| 文档版本 / 发布版本 | 概念 | **文档版本** = 文档修订号（页脚 `**版本**`）；**发布版本** = 发布域概念，唯一权威 = 发布能力；两者同名不同义 | `./norms/AGENTS-docs.md` §1.8、`./docs/reference/skill-map.md`（占位） |
+| 文档版本 / 发布版本 | 概念 | **文档版本** = `docs/` 文档页脚 `**版本**`，即该文档生效的产品版本（最后一次内容变更所属的发布）；规范 / 标准 / skill 文件的页脚版本是该文件自身的修订号，与产品版本无关；**发布版本** = 产品 tag 声明的版本；两者同源于产品版本，载体不同 | `./norms/AGENTS-docs.md` §1.4、`./norms/AGENTS-project.md` §5.3 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./skills/and-env-tidy/references/governance-standards.md` §八、§三、`./skills/and-feature-qualify/SKILL.md` 的「安全红线」段 |
 | 部署域规范 | 概念 | 开发/测试机部署域的规则正文（对象模型 / 写权 / 接口 / 边界） | `./norms/AGENTS-deploy.md` §一、§二、§三 |
 | 实体层级（D1） | 轴（结构） | 部署域的五层实体：主机 / 平台服务 / 项目 / 环境 / 应用 | `./norms/AGENTS-deploy.md` §2.1 |
@@ -70,6 +70,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-11-12
-**版本**：1.4
+**最后更新**：2026-11-20
+**版本**：1.5
 **相关文件**：../AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/AGENTS-docs.md、./norms/AGENTS-project.md

@@ -10,13 +10,13 @@
 
 | 顺序 | 文档 | 回答的问题 | 状态 |
 |---|---|---|---|
-| 1 | [system-model.md](system-model.md) | 五环 + 对象登记 + 6 权限 + 环间接口 + 扩展缝是什么 | 3.x 单一权威 |
-| 2 | [compatibility.md](compatibility.md) | 部署 / 宿主 / 基础设施如何替换；兼容矩阵与版本 | 3.x 已建 |
-| 3 | [../reference/loops.md](../reference/loops.md) | 每个环的目的、触发、对象、门、处置、证据、终态 | 3.x 已建 |
-| 4 | [../reference/objects.md](../reference/objects.md) | 每类对象的生命周期、owner、门、证据 | 3.x 已建 |
-| 5 | [contracts/README.md](contracts/README.md) | 环 / 对象 / skill 之间交接什么、证据是什么 | 3.x 已建 8 页 |
-| 6 | [deployment.md](deployment.md) | 物理拓扑与参考 adapter | 3.x 已对齐 |
-| 7 | [technology.md](technology.md) | 技术栈与检查器 | 3.x 已对齐 |
+| 1 | [system-model.md](system-model.md) | 五环 + 对象登记 + 6 权限 + 环间接口 + 扩展缝是什么 | 1.3 单一权威 |
+| 2 | [compatibility.md](compatibility.md) | 部署 / 宿主 / 基础设施如何替换；兼容矩阵与版本 | 1.3 已建 |
+| 3 | [../reference/loops.md](../reference/loops.md) | 每个环的目的、触发、对象、门、处置、证据、终态 | 1.3 已建 |
+| 4 | [../reference/objects.md](../reference/objects.md) | 每类对象的生命周期、owner、门、证据 | 1.3 已建 |
+| 5 | [contracts/README.md](contracts/README.md) | 环 / 对象 / skill 之间交接什么、证据是什么 | 1.3 已建 8 页 |
+| 6 | [deployment.md](deployment.md) | 物理拓扑与参考 adapter | 1.3 已对齐 |
+| 7 | [technology.md](technology.md) | 技术栈与检查器 | 1.3 已对齐 |
 
 ## 3. 架构文档边界
 
@@ -48,6 +48,6 @@ architecture/
 └─ technology.md          # 技术栈与检查器
 ```
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../README.md](../README.md)（文档地图）、[system-model.md](system-model.md)（系统模型）、[compatibility.md](compatibility.md)（扩展与兼容）

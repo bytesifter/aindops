@@ -212,7 +212,11 @@ LLM 进入多项目仓库根目录后：
   - 开发分支 `feature/<kebab-case 动词短语>`：唯一开发分支，经 worktree 承载，合并 master 后即回收
   - [禁止] 直接向 master 提交开发工作；[禁止] 维护旧版本线（只向前修复，修复同样走 `feature/*` → master → 新 tag）
   - 合并 master 保留合并提交（--no-ff），一 feature 一 merge 节点；master 测试失败快速恢复（就地修或 revert）
-- 发布：遵循 semver（参考：https://semver.org/），master 测试通过后打 tag `v<主>.<次>.<补>`，事件驱动，由人工/CI 执行
+- 发布：master 测试通过后打 tag `v<主>.<次>.<补>`，事件驱动，由人工 / CI 执行
+  - **产品版本语义**：`主` = 产品代际（产品模型或对外身份换代才 +1）；`次` = 代际内发布（一个代际收尾 +1）；`补` = 已发布版本的缺陷修复
+  - **兼容性不在产品 tag 上**：破坏性变更 [必须] 由契约版本独立表达并给弃用窗——端口版本（如 `deploy/v1` → `v2`）、skill 契约版本（`SKILL.md` frontmatter 的 `version`）；[禁止] 用产品 tag 的主号代替兼容性声明
+  - **纯库 / SDK 项目**：仍按 semver（参考：https://semver.org/），主号 = 兼容性破坏
+  - tag [必须] 为 annotated，message 记一句本次发布内容
 
 ## 六、程序项目开发流程
 
@@ -293,7 +297,7 @@ LLM 进入项目后，必须按以下格式声明：
 - [ ]  **规范符合性**：检查工作是否符合对应语言规范
 - [ ]  **临时文件管理**：临时文件存放于 `temp/`，提交前清理
 
-**最后更新**：2026-11-05
-**版本**：4.5
+**最后更新**：2026-11-20
+**版本**：4.6
 **相关文件**：../AGENTS.md（主索引）
 **参考规范**：./norms/AGENTS-code.md、./norms/AGENTS-docs.md、./norms/AGENTS-test.md、./norms/AGENTS-notebook.md

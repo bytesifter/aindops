@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 3.x **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
+- **本文**：AndOps 1.3 **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
 - **读者**：skill 作者、维护者。
 - **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../skills/_shared/references/mode-schema.md)。
 
@@ -85,7 +85,7 @@ skill（包）
 - `线` ∈ 5 条对象登记（可带子域）；`路径` token ⊆ 6 权限；`契约` ∈ 契约族或 `—`；
 - [禁止] skill 级「流程类 / 能力类 / 入口层」标签进入 `SKILL.md` / description。
 
-3.x 目标增量（待后续 change 实现，不在本 change 改 checker）：
+1.3 目标增量（待后续 change 实现，不在本 change 改 checker）：
 
 - `环` ∈ {定义, 实现, 环境, 发布, 运营, 全环}；
 - 每个 mode 一个主环；跨环服务在 description / 正文说明；
@@ -97,6 +97,6 @@ skill（包）
 - mode 声明不改变流程语义；本页只补声明，不改行为。
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
 
-**最后更新**：2026-11-19
-**版本**：3.1
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/mode-matrix.md](../reference/mode-matrix.md)、[../../skills/_shared/references/mode-schema.md](../../skills/_shared/references/mode-schema.md)

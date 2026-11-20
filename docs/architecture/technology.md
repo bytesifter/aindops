@@ -47,7 +47,7 @@
 
 落点统一在 `../../skills/_shared/tests/`；收口套件与 `and-norm-audit` 按绝对路径调用（`../../AGENTS.md` §六）。
 
-3.x 目标增量（待后续 change 实现，不在本 change 改 checker）：
+1.3 目标增量（待后续 change 实现，不在本 change 改 checker）：
 
 - 环契约检查：五环八字段、环间接口、终态处置。
 - 对象生命周期检查：A / B / C 三表与终态处置一致。
@@ -59,6 +59,6 @@
 - **CLI 获取通道**：npm registry（`npm install -g @andops/cli`）或 `npm link` 开发模式（见 `../../cli/README.md`）。
 - **用户级状态仅一处**：`~/.andops/installs.json`（安装登记表），损坏报错不自动重建（见 `../../cli/README.md`）。
 
-**最后更新**：2026-11-17
-**版本**：3.0
+**最后更新**：2026-11-20
+**版本**：1.3.0
 **相关文件**：system-model.md（系统模型）、contracts/evidence.md（数据形态）、deployment.md（运行时依赖）、../../skills/_shared/tests/（检查器与单测）
