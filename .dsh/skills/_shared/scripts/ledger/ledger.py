@@ -83,6 +83,83 @@ def parse_open_rows(ledger_text: str) -> list[dict]:
     return rows
 
 
+# 承接记录（`承接: <迭代>/<worktree>/<branch>`）：派发锁定的唯一机械锚
+CARRIER_MARK = "承接:"
+CARRIER_PLACEHOLDERS = {"待建迭代", "待定", "-", ""}
+LEGACY_CARRIER_PREFIX = "历史"
+CARRIER_IN_FLIGHT_PREFIX = ("已派发", "已立项")
+
+
+def _carrier_segment(disposition: str) -> str:
+    """取「去向」列里 `承接:` 之后的首段（承接后可能跟散文，按 ；/;/( 截断）。"""
+    raw = disposition or ""
+    index = raw.find(CARRIER_MARK)
+    if index < 0:
+        return ""
+    raw = raw[index + len(CARRIER_MARK):].strip()
+    for separator in ("；", ";", "（", " ("):
+        if separator in raw:
+            raw = raw.split(separator, 1)[0]
+    return raw.strip()
+
+
+def parse_carrier(disposition: str) -> dict:
+    """解析承接记录 -> `{iteration, worktree, branch, legacy, problems}`。
+
+    - `承接: 历史…` 是存量豁免：记 `legacy=True`，不产 problems；
+    - 其余 [必须] 三段非空，迭代段不得为占位值（`待建迭代` / `待定` / `-`）。
+    """
+    info = {"iteration": "", "worktree": "", "branch": "", "legacy": False, "problems": []}
+    raw = _carrier_segment(disposition)
+    if not raw:
+        info["problems"].append("缺承接记录")
+        return info
+    if raw.startswith(LEGACY_CARRIER_PREFIX):
+        info["legacy"] = True
+        return info
+    parts = raw.split("/", 2)
+    if len(parts) != 3:
+        info["problems"].append(f"承接非三段（{raw}）")
+        return info
+    iteration, worktree, branch = (part.strip() for part in parts)
+    info.update(iteration=iteration, worktree=worktree, branch=branch)
+    if iteration in CARRIER_PLACEHOLDERS:
+        info["problems"].append(f"迭代段为占位值（{iteration or '空'}）")
+    if not worktree:
+        info["problems"].append("worktree 段为空")
+    if not branch or not branch.startswith("feature/"):
+        info["problems"].append(f"branch 段非法（{branch or '空'}）")
+    return info
+
+
+def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None) -> dict:
+    """从台账派生在途集：扫 `已派发` / `已立项` 行的承接记录。
+
+    返回 `{ids, carriers, anomalies}`。`root` 给定时校验承接的 worktree 是否还在，
+    不在则记 anomaly（「台账说占用、树已不在」），[禁止] 静默当在途。
+    worktree 目录按**主工作树**判定（`.git` common dir 的父目录）——从 feature
+    worktree 内运行时，`.agents/` 只在主工作树里。
+    """
+    ids: set[str] = set()
+    carriers: list[dict] = []
+    anomalies: list[str] = []
+    master = _master_root(Path(root)) if root is not None else None
+    for text in ledger_texts or []:
+        for row in parse_open_rows(text):
+            if not row["status"].startswith(CARRIER_IN_FLIGHT_PREFIX):
+                continue
+            ids.add(row["id"])
+            info = parse_carrier(row["disposition"])
+            carriers.append({"id": row["id"], **info})
+            for problem in info["problems"]:
+                anomalies.append(f"{row['id']}: {problem}")
+            if master is not None and info["worktree"]:
+                tree = master / ".agents" / "worktrees" / info["worktree"]
+                if not tree.is_dir():
+                    anomalies.append(f"{row['id']}: 承接的 worktree 不存在（{info['worktree']}）")
+    return {"ids": ids, "carriers": carriers, "anomalies": anomalies}
+
+
 def plan_dispatch(
     rows: list[dict],
     *,
@@ -92,30 +169,27 @@ def plan_dispatch(
 ) -> dict:
     """派发取数：开放集排序 + 逐条弃选理由（机械，判据归调用方确认）。
 
-    rows: parse_open_rows 输出；in_flight: 已被在途迭代承接的编号集（宿主盘点）；
-    priority: {"p0_min", "p1_min"}；pick_n: 取数上限。候选 = 可派发行按总分降序
-    前 pick_n 条；其余进 rejected 并带理由。
+    rows: parse_open_rows 输出；in_flight: 已被在途迭代承接的编号集；
+    priority: {"p0_min", "p1_min"}；pick_n: 推荐批次数（**仅提示，不做截断**）。
+
+    候选 = 全部可派发行按总分降序（全量出表，批次条数由人挑）；
+    rejected 只收两类：暂缓未触发复议点 / 在途。
     """
     priority = priority or BANDS
     pick_n = pick_n or PICK_N
     in_flight = in_flight or set()
-    candidates: list[dict] = []
     rejected: list[dict] = []
     dispatchable = [
         r for r in rows if r["status"].startswith(DISPATCHABLE_PREFIX) and r["id"] not in in_flight
     ]
     dispatchable.sort(key=lambda r: r["total"], reverse=True)
-    for row in dispatchable:
-        if len(candidates) < pick_n:
-            candidates.append({**row, "reason": ""})
-        else:
-            rejected.append({**row, "reason": f"超出取数上限（pick_n={pick_n}）"})
+    candidates = [{**row, "reason": ""} for row in dispatchable]
     for row in rows:
         if row["id"] in in_flight:
             rejected.append({**row, "reason": "在途（已被迭代承接，台账待更新）"})
         elif row["status"] == "暂缓":
             rejected.append({**row, "reason": "暂缓未触发复议点"})
-    return {"candidates": candidates, "rejected": rejected}
+    return {"candidates": candidates, "rejected": rejected, "recommended_batch": pick_n}
 
 
 def _git(root: Path, args: list[str]) -> str | None:
@@ -128,35 +202,65 @@ def _git(root: Path, args: list[str]) -> str | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
-def verify_dispatch_targets(root: Path, change: str, *, require_worktree: bool = False) -> dict:
-    """dispatch 机械校验：master 自检 + 三名一致 +（终态时）worktree 存在。
+def _master_root(root: Path) -> Path:
+    """把任意 worktree 的根解析到主工作树（`.git` common dir 的父目录）。"""
+    common = _git(root, ["rev-parse", "--git-common-dir"])
+    if not common or not common.strip():
+        return Path(root)
+    path = Path(common.strip())
+    if not path.is_absolute():
+        path = (Path(root) / path).resolve()
+    return path.parent if path.name == ".git" else path
 
-    三名一致 = worktree 目录名 = change 名、分支 = feature/<change>（幂等键，
-    判据 AGENTS-openspec.md §六）。返回 {"ok", "findings", "worktree", "branch"}。
+
+def verify_dispatch_targets(
+    root: Path,
+    feat_dir: str,
+    *,
+    items: list[str] | None = None,
+    require_worktree: bool = False,
+    ledger_texts: list[str] | None = None,
+) -> dict:
+    """dispatch 机械校验（批次口径）：master 自检 + 三名一致 + 条目命中 + 树态。
+
+    三名一致 = worktree 目录名 = `feat_dir`、分支 = `feature/<feat_dir>`（幂等键，
+    判据 AGENTS-openspec.md §六）。`items` 给定时逐条断言 kebab 编号且能在给定
+    台账文本中命中。返回 `{"ok", "findings", "worktree", "branch", "items"}`。
     """
     findings: list[str] = []
-    if not re.match(r"^[a-z0-9][a-z0-9-]*$", change):
-        findings.append(f"change 名非法（须 kebab-case）：{change}")
-    branch = f"feature/{change}" if not findings else ""
-    worktree = root / ".agents" / "worktrees" / change
+    if not re.match(r"^[a-z0-9][a-z0-9-]*$", feat_dir or ""):
+        findings.append(f"feat_dir 非法（须 kebab-case）：{feat_dir}")
+    branch = f"feature/{feat_dir}" if not findings else ""
+    worktree = root / ".agents" / "worktrees" / feat_dir
     current = _git(root, ["branch", "--show-current"])
     if current is None:
         findings.append("git 不可用或不在仓库内")
     elif current.strip() != "master":
         findings.append(f"dispatch 只能在 master worktree 执行（当前分支：{current.strip()}）")
+    checked_items = list(items or [])
+    if checked_items and not ledger_texts:
+        findings.append("给了 items 但未给台账文本，无法断言条目命中")
+    for item in checked_items:
+        if not re.match(r"^[FD]-\d{2,}$", item):
+            findings.append(f"条目编号非法：{item}")
+            continue
+        if ledger_texts and not any(item in text for text in ledger_texts):
+            findings.append(f"条目在台账中无命中：{item}")
     if require_worktree:
         if not worktree.is_dir():
             findings.append(f"worktree 不存在：{worktree}")
-        listed = _git(root, ["worktree", "list", "--porcelain"]) or ""
-        if worktree.as_posix() not in listed.replace("\\", "/"):
+        listed = (_git(root, ["worktree", "list", "--porcelain"]) or "").replace("\\", "/")
+        if worktree.as_posix() not in listed:
             findings.append(f"worktree 未注册：{worktree}")
-        if branch and f"branch {branch}" not in listed:
+        # git 原生输出形如 `branch refs/heads/feature/<x>`，必须按全 ref 匹配
+        if branch and f"branch refs/heads/{branch}" not in listed:
             findings.append(f"分支未绑定该 worktree：{branch}")
     return {
         "ok": not findings,
         "findings": findings,
         "worktree": str(worktree),
         "branch": branch,
+        "items": checked_items,
     }
 
 
@@ -191,14 +295,25 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("ledger", help="目标台账")
 
     p_dp = sub.add_parser("dispatch-plan", help="派发取数：开放集排序 + 弃选理由")
-    p_dp.add_argument("ledger", help="目标台账（issues.md 或 backlog.md）")
-    p_dp.add_argument("--in-flight", default="", help="在途编号清单（逗号分隔或 JSON 数组文件路径）")
+    p_dp.add_argument("ledger", nargs="?", default=None, help="目标台账（单本，向后兼容）")
+    p_dp.add_argument(
+        "--ledger",
+        dest="ledger_extra",
+        action="append",
+        default=None,
+        help="目标台账（可重复；两本台账同跑时用）",
+    )
+    p_dp.add_argument("--in-flight", default="", help="在途编号清单（逗号分隔或 JSON 数组文件路径；缺省从台账派生）")
+    p_dp.add_argument("--root", default=".", help="仓库根（校验承接的 worktree 是否存在）")
     p_dp.add_argument("--pick-n", type=int, default=PICK_N)
     p_dp.add_argument("--p0-min", type=int, default=BANDS["p0_min"])
     p_dp.add_argument("--p1-min", type=int, default=BANDS["p1_min"])
 
-    p_dv = sub.add_parser("dispatch-verify", help="dispatch 机械校验（master / 三名一致 / 树）")
-    p_dv.add_argument("--change", required=True)
+    p_dv = sub.add_parser("dispatch-verify", help="dispatch 机械校验（master / 三名一致 / 条目 / 树）")
+    p_dv.add_argument("--feat-dir", dest="feat_dir", default=None, help="批次主题名（worktree / 分支由它派生）")
+    p_dv.add_argument("--change", default=None, help="旧名（等价 --feat-dir，向后兼容一轮）")
+    p_dv.add_argument("--item", dest="items", action="append", default=None, help="批次内台账编号（可重复）")
+    p_dv.add_argument("--ledger", dest="ledger_extra", action="append", default=None, help="台账路径（可重复，用于条目命中断言）")
     p_dv.add_argument("--root", default=".", help="仓库根（master worktree）")
     p_dv.add_argument("--require-worktree", action="store_true", help="终态校验：树已建且已注册")
 
@@ -229,29 +344,71 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "dispatch-plan":
+        paths = []
+        if args.ledger:
+            paths.append(args.ledger)
+        paths.extend(args.ledger_extra or [])
+        if not paths:
+            print("[ledger] 未给台账（位置参数或 --ledger）", file=sys.stderr)
+            return 2
+        texts = []
+        for path in paths:
+            try:
+                texts.append(Path(path).read_text(encoding="utf-8"))
+            except OSError as error:
+                print(f"[ledger] 读取失败：{path}：{error}", file=sys.stderr)
+                return 2
+        anomalies: list[str] = []
         try:
-            ledger_text = Path(args.ledger).read_text(encoding="utf-8")
             if args.in_flight and Path(args.in_flight).is_file():
                 in_flight = set(json.loads(Path(args.in_flight).read_text(encoding="utf-8")))
+                in_flight_source = "param"
             elif args.in_flight:
                 in_flight = {x.strip() for x in args.in_flight.split(",") if x.strip()}
+                in_flight_source = "param"
             else:
-                in_flight = set()
+                derived = derive_in_flight(texts, root=Path(args.root))
+                in_flight = derived["ids"]
+                anomalies = derived["anomalies"]
+                in_flight_source = "ledger"
         except (OSError, json.JSONDecodeError) as error:
             print(f"[ledger] 读取失败：{error}", file=sys.stderr)
             return 2
+        rows: list[dict] = []
+        for text in texts:
+            rows.extend(parse_open_rows(text))
         result = plan_dispatch(
-            parse_open_rows(ledger_text),
+            rows,
             in_flight=in_flight,
             priority={"p0_min": args.p0_min, "p1_min": args.p1_min},
             pick_n=args.pick_n,
+        )
+        result.update(
+            in_flight=sorted(in_flight),
+            in_flight_source=in_flight_source,
+            anomalies=anomalies,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "dispatch-verify":
+        target = args.feat_dir or args.change
+        if not target:
+            print("[ledger] 须给 --feat-dir（或旧名 --change）", file=sys.stderr)
+            return 2
+        ledger_texts = []
+        for path in args.ledger_extra or []:
+            try:
+                ledger_texts.append(Path(path).read_text(encoding="utf-8"))
+            except OSError as error:
+                print(f"[ledger] 读取失败：{path}：{error}", file=sys.stderr)
+                return 2
         result = verify_dispatch_targets(
-            Path(args.root), args.change, require_worktree=args.require_worktree
+            Path(args.root),
+            target,
+            items=args.items,
+            require_worktree=args.require_worktree,
+            ledger_texts=ledger_texts or None,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["ok"] else 1

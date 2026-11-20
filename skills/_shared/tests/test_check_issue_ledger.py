@@ -100,3 +100,24 @@ def test_repo_ledger_passes():
     ledger = ROOT / "dev-notes" / "issues.md"
     if ledger.exists():
         assert subprocess.run([sys.executable, str(CHECK), str(ledger)], capture_output=True, text=True).returncode == 0
+
+
+
+def test_carrier_two_segments_rejected(tmp_path):
+    text = VALID.replace("承接: it-x/w-x/feature/change-x", "承接: it-x/w-x")
+    result = run(tmp_path, text)
+    assert result.returncode == 1
+    assert "承接非三段" in result.stdout
+
+
+def test_carrier_placeholder_iteration_rejected(tmp_path):
+    text = VALID.replace("承接: it-x/w-x/feature/change-x", "承接: 待建迭代/w-x/feature/change-x")
+    result = run(tmp_path, text)
+    assert result.returncode == 1
+    assert "占位值" in result.stdout
+
+
+def test_carrier_legacy_history_exempt(tmp_path):
+    text = VALID.replace("承接: it-x/w-x/feature/change-x", "承接: 历史（原去向：`x`）")
+    assert run(tmp_path, text).returncode == 0
+

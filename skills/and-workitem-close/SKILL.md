@@ -1,7 +1,7 @@
 ---
 name: and-workitem-close
-version: 0.3.0
-description: "工作项台账关闭（能力 · 治理线单写者 · 执行入口=master worktree）：把已交付 / 已拒绝的条目移入索引段，写关闭依据与日期；归档 change 时复核其派发项已关闭；写动作以独立提交结束。当需要关闭台账项、做归档复核时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
+version: 0.4.0
+description: "工作项台账关闭（能力 · 治理线单写者 · 执行入口=master worktree）：单件 / 手工通道——把指定条目移入索引段，写关闭依据与日期；批量归口在 and-feature-admit 归档阶段（按承接反查、幂等执行），本 skill 供无承接行的手工关闭与单件补关。写动作以独立提交结束。当需要手工关闭某条台账项、或补齐单件关闭时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、派发（走 and-workitem-dispatch）、批次关闭（走 and-feature-admit）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:
     bins: [python, git]
@@ -9,7 +9,7 @@ metadata:
 
 # and-workitem-close 台账关闭（能力 · 单写者）
 
-本 skill 是**台账关闭**的唯一入口：关闭并移入索引、写依据与日期；归档 change 时复核其派发项。它不登记、不定级、不派发。
+本 skill 是台账关闭的**单件 / 手工通道**：关闭指定编号并移入索引、写依据与日期。**批量关闭的归口 = `and-feature-admit`**（归档后按承接反查、幂等执行）；本 skill 供无承接行的手工关闭与单件补关。它不登记、不定级、不派发。
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`../and-workitem-register/references/ledger-standards.md`（台账操作唯一权威）。
@@ -43,7 +43,7 @@ metadata:
 ## 义务
 
 - **[义务]** 关闭：移入「已交付 / 已拒绝（索引）」段，写关闭依据与日期；编号不复用。
-- **[义务]** 归档 change 时复核其**派发项**已关闭；未关闭 → 逐条列出去向，[禁止] 静默丢。
+- **[义务]** 批次关闭 [禁止] 在本 skill 逐条堆叠——承接行存在时归 `and-feature-admit` 归档阶段批量执行；本 skill 只在无承接行或单件补关时使用。
 - **[义务]** 输出关闭结果（编号 / 依据 / 日期）供调用方报告留痕。
 - **[义务] 落库**：写动作结束 [必须] 以独立提交结束——checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): close <编号…>` → 领先 `origin/master` 即 push。判据 `../and-workitem-register/references/ledger-standards.md` §九。
 

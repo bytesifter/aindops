@@ -1,10 +1,10 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """check_issue_ledger —— 问题台账结构校验（`dev-notes/issues.md`，纯标准库）
 
 判据（schema / 状态闭集 / 领域与优先级闭集来自台账文件头，单一权威）：
   - 编号 `F-<n>` 唯一（跨开放表与已关闭索引）；
   - 开放表状态 ∈ {待修, 已派发(<change>), 暂缓}；`暂缓` 的去向 [必须] 含「复议触发点」；
-  - `已派发` 行去向 [必须] 含 `承接:`（派发承接记录，判据 ledger-standards §八）
+  - `已派发` 行去向 [必须] 含三段承接 `承接: <迭代>/<worktree>/<branch>`（存量 `承接: 历史…` 豁免；判据 ledger-standards §八）
   - 开放表领域 ∈ {入口, skill, 规范, 环境, 回收}；优先级 ∈ {P0, P1, P2}；
   - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`；P0 行状态 ∈ {待修, 已派发(<change>)}，`P0 + 暂缓` 非法（判据 §六 F-34 裁决）；
   - 已关闭项不得出现在开放表；已关闭索引 [必须] 有非空关闭依据与 `YYYY-MM-DD` 关闭日；
@@ -28,6 +28,42 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 OPEN_HEADER = ["编号", "领域", "问题", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向"]
 CLOSED_HEADER = ["编号", "一句话", "关闭依据（change / commit）", "关闭日"]
+
+CARRIER_PLACEHOLDERS = {"待建迭代", "待定", "-", ""}
+LEGACY_CARRIER_PREFIX = "历史"
+
+
+def carrier_problems(disposition: str) -> list[str]:
+    """承接记录判据（与 `scripts/ledger/ledger.py` 的 `parse_carrier` 同判据）。
+
+    `承接: <迭代>/<worktree>/<branch>` 三段 [必须] 非空、迭代段不得为占位值；
+    `承接: 历史…` 为存量豁免，零 problems。
+    """
+    raw = disposition or ""
+    index = raw.find("承接:")
+    if index < 0:
+        return ["缺承接记录（格式：承接: <迭代>/<worktree>/<branch>）"]
+    raw = raw[index + len("承接:"):].strip()
+    for separator in ("；", ";", "（", " ("):
+        if separator in raw:
+            raw = raw.split(separator, 1)[0]
+    raw = raw.strip()
+    if not raw:
+        return ["承接为空"]
+    if raw.startswith(LEGACY_CARRIER_PREFIX):
+        return []
+    parts = raw.split("/", 2)
+    if len(parts) != 3:
+        return [f"承接非三段（{raw}）"]
+    iteration, worktree, branch = (part.strip() for part in parts)
+    problems = []
+    if iteration in CARRIER_PLACEHOLDERS:
+        problems.append(f"承接迭代段为占位值（{iteration or '空'}）")
+    if not worktree:
+        problems.append("承接 worktree 段为空")
+    if not branch or not branch.startswith("feature/"):
+        problems.append(f"承接 branch 段非法（{branch or '空'}）")
+    return problems
 
 
 def _rows(section: str):
@@ -81,8 +117,9 @@ def check(path: Path):
         if status.startswith("已派发"):
             if not disposition:
                 findings.append(f"{iid} 已派发但去向为空")
-            elif "承接:" not in disposition:
-                findings.append(f"{iid} 已派发但去向缺承接记录（格式：承接: <迭代>/<worktree>/<branch>）")
+            else:
+                for problem in carrier_problems(disposition):
+                    findings.append(f"{iid} {problem}")
         if status == "暂缓" and "复议触发点" not in disposition:
             findings.append(f"{iid} 暂缓但去向缺复议触发点")
         if not problem or not evidence or not impact:

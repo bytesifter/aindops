@@ -120,3 +120,34 @@ def test_repo_backlog_passes():
     backlog = ROOT / "dev-notes" / "backlog.md"
     if backlog.exists():
         assert subprocess.run([sys.executable, str(CHECK), str(backlog)], capture_output=True, text=True).returncode == 0
+
+
+
+DISPATCHED = VALID.replace(
+    "| D-01 | 需求环节生产者 | 证据 | 影响 | 55 [3,4,1,3,2] | P1 | 待立项 | 未立项 |",
+    "| D-01 | 需求环节生产者 | 证据 | 影响 | 55 [3,4,1,3,2] | P1 | 已立项(change-x) | 承接: it-x/w-x/feature/change-x |",
+)
+
+
+def test_carrier_three_segments_pass(tmp_path):
+    assert run(tmp_path, DISPATCHED).returncode == 0
+
+
+def test_carrier_two_segments_rejected(tmp_path):
+    text = DISPATCHED.replace("承接: it-x/w-x/feature/change-x", "承接: it-x/w-x")
+    result = run(tmp_path, text)
+    assert result.returncode == 1
+    assert "承接非三段" in result.stdout
+
+
+def test_carrier_placeholder_iteration_rejected(tmp_path):
+    text = DISPATCHED.replace("承接: it-x/w-x/feature/change-x", "承接: 待建迭代/w-x/feature/change-x")
+    result = run(tmp_path, text)
+    assert result.returncode == 1
+    assert "占位值" in result.stdout
+
+
+def test_carrier_legacy_history_exempt(tmp_path):
+    text = DISPATCHED.replace("承接: it-x/w-x/feature/change-x", "承接: 历史（原去向：`x`）")
+    assert run(tmp_path, text).returncode == 0
+
