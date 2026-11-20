@@ -22,6 +22,7 @@
 | 本地镜像同步 | 已同步 | `local_copy_sync.py` mirrored=0 / removed=0（副本先前已再生，check_skill_copy_sync rc=0） |
 | 环境快照 | 101（解析自 .dsh/machines/active，2026-11-20 23:56） | HOST=192.168.56.101，SSH_USER=root |
 | 机器名硬编码自查 | 无命中 | `machine_pinning.items=[]`，exempted_changes=[]；advisory 非阻断 |
+| assess（and-feature-assess） | allow | 收证后、推送前执行（`--dir . --ref HEAD --profile delivery`）：findings=[]，recommended_disposition=allow；本 skill 自行计算 allowed 并留痕 |
 
 ## 验证闭环步骤
 
