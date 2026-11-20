@@ -53,6 +53,9 @@
 | static | <10 | — | — | 无 |
 | e2e | — | — | — | 不适用（计划豁免） |
 
+
+**评估器结论（步骤 10.5，推送前调用）**：\nd-feature-assess\ 输出 ecommended_disposition=allow\、findings 为空；本 skill 自算 \llowed=true\（easons=[]\、\per_layer.unit=pass\、\per_check.shell-syntax=pass\）并留痕，闭环继续。
+
 ## 偏差记账
 
 | 位置 | 偏差 | 判定依据 |
