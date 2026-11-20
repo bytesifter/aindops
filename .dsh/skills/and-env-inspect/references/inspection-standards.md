@@ -51,7 +51,7 @@
 
 [必须] **目标机分支残留审计（只读枚举）**：枚举目标机 bare 仓（`~/.andops/repos/<project>.git`）的分支 ref，按「被工作树占用 / 无工作树已合并孤儿 / 无工作树未合并孤儿」三类投影（三类由盘点字段二元组得出），后两类 [必须] 逐条带**尖端 SHA** 入报告 `## 目标机分支残留（无主）`。列语义与表格骨架的唯一权威 = `../../_shared/templates/governance-report.md`，字段结构与降级三态的唯一权威 = `../../_shared/references/inventory-contract.md`（`target_branches` / `target_branches_source`），本条 [禁止] 复述列语义。`target_branches: null`（未观测）→ 记「**未观测（原因）**」，[禁止] 以「空集」代替。本项 **候选 ≠ 授权**：删除归 `and-feature-discard`（乙档批量 / 逐对象授权），本 skill [禁止] 删除目标机分支。
 
-[必须] **已归档会话审计（只读枚举）**：枚举宿主归档面命中（`archivedSessionIds`）且会话目录仍在的对象（盘点字段 `archived_sessions`），入报告 `## 已归档会话（可删候选）`；「可删候选」**不构成授权**——删除归 `and-feature-discard` 甲档（逐对象授权、`delete_session` 前置已归档 + `dry_run` 预览），本 skill [禁止] 删除会话（§五 归档口径不变）。`archived_sessions_source` 取值与未观测记法同上。
+[必须] **已归档会话审计（只读枚举）**：枚举宿主归档面命中（`archivedSessionIds`）且会话目录仍在的对象（盘点字段 `archived_sessions`），入报告 `## 已归档会话（可删候选）`；「可删候选」**不构成授权**——删除 [必须] 经批清单 + 一次人工授权后由 `and-env-tidy`（tidy 轮）或 `and-feature-discard`（存量兜底，同形态）执行，前置 = 已归档 + **代码工作已入 git** + `dry_run` 预览；含未入 git 内容者降逐对象授权（形态见 `../../_shared/references/reclaim-contract.md` §一，判据指针见 `../../and-feature-discard/references/discard-standards.md` §四）。`archived_sessions_source` 取值与未观测记法同上。
 
 [必须] **stash 残留审计（只读枚举）**：枚举 `git stash` 堆栈（盘点字段 `stashes`），按 `../../_shared/references/safety-redlines.md` §三 判据机械投影「可还原」（改动件是否在可达对象集内），入报告 `## stash 残留`；不可还原 [必须] 附因并列入丢失清单。处置 **候选 ≠ 授权**：交 `and-feature-discard` 甲档逐对象授权，本 skill [禁止] `git stash drop` / 写动作。
 

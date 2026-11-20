@@ -185,10 +185,10 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 | 宿主 | sessions | session_archive | worktrees | app-state |
 |---|---|---|---|---|
 | opencode | 读 + 写（`session delete`） | 无（`N/A（opencode 无归档）`） | 读 + 建删（治理） | 读（`opencode.db` 回收） |
-| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
+| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具；tidy 亦可消费删除通道） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
 
 - dsh 的会话写动作以**当前会话实际可用工具**为准：当前会话具备 `archive_session` / `delete_session` 且语义为宿主归档集合 → skill 直驱；工具缺失或语义不符 → 回退宿主 UI（`session_archive=host-ui`）：归档交人、删除记 `N/A（dsh 不支持 会话删除）` 并说明「通道不可用」。插件装配归宿主 profile，不落项目声明面。
-- 直驱只经宿主工具；[禁止] 直接删 `~/.dsh/sessions` 等宿主文件（绕过宿主状态账）。删除的宿主前置（已归档、默认 dry-run、路径校验）由插件把守，skill 侧仍须逐对象授权。
+- 直驱只经宿主工具；[禁止] 直接删 `~/.dsh/sessions` 等宿主文件（绕过宿主状态账）。删除的宿主前置（已归档、默认 dry-run、路径校验）由插件把守，skill 侧仍须授权（已归档且代码工作已入 git → 批量清单 + 一次授权；否则逐对象）。
 - `session` 对象的生命周期语义（ephemeral / host / `archive-session` / `delete-session` 动作 / `blocked-host`）见 `./lifecycle-object-contract.md` §二 session 行、§三 `archive-session` / `delete-session` 动作行。
 
 消费方按表判：能力缺失 → `N/A（<宿主> 不支持 <能力>）`（记法权威见 `./base-definition.md`）+ 引导人工；能力存在但读取失败 → 红（fail-closed）。
@@ -205,6 +205,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 - 2026-11-16：数据面字段——新增 `data_plane` 三态；外部命令经 `resolve_executable`（which / PATHEXT）解析，失败记 `unresolved:<name>`；DSH 会话目录集 = master ∪ `.agents/worktrees/*`（归属取目录，change `fix-governance-dataplane-failopen` / F-69·F-52）
 
 - 2026-11-16：dsh 会话写动作接入宿主插件工具通道（`archive_session` / `delete_session`）——能力以当前会话实际可用工具为准，缺失或语义不符回退 `host-ui`；删除不再是绝对 `N/A`。
+- 2026-11-20：删除通道扩为 tidy 可消费（前置增「代码工作已入 git」、授权形态批量化；change `upgrade-session-delete-channel` / F-94）。
 - 2026-09-27：初版（三 skill 共用盘点）
 - 2026-09-28：治理化改造（dirty/in_merge/is_master、`-C` 锁定）
 - 2026-09-28：项目锚点改造（openspec changes 数据源、四对象关联、orphan 标记、merged_to_master 前置）
