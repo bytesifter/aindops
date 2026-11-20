@@ -1,0 +1,81 @@
+# 验证报告 feature/reclaim-and-fingerprint-scope
+
+- 时间：2026-11-20 23:36:00
+- 分支：feature/reclaim-and-fingerprint-scope
+- 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
+- 档位（profile）：delivery
+- 验证标准版本：2.9
+- 代码指纹：b715341ec02ed21019781f71b4a7b0c6a88e7a9d614e2eb1a8ec282a78e15a46
+
+## 要点（先看这里）
+
+- 本轮验证：全链绿，11 步无阻塞；三件套 / 迭代绑定 / 一致性核对全过。
+- 证据：2 层产出（unit 2 单位 538 + 115 用例全 pass；static `shell-syntax` rc=0）；systest / e2e 按计划表态显式豁免。
+- 需要你处理 / 异常：无阻断项；`machine_pinning` advisory 命中 1 条（历史事实引用）；三处 apply 溢出已留痕（见偏差记账）。
+
+## 门禁判定
+
+| 项 | 判定 | 理由 |
+|----|------|------|
+| change 完整性 | complete（3/3；`incomplete` 0） | `worktree_merge_check.py --completeness-only` 逐 change：10/10、14/14、12/12 |
+| 迭代解析 / 三件套齐备 | 迭代解析=ok / R=ok / D=ok / T=ok / 互引=ok | `docs_triad` 机械值（`AGENTS-docs.md` §1.8）；页脚 `**批次**` / `**change 清单**` / `**分支**` 齐备 |
+| 形态声明 / 复核结果 | 未声明（`declared=null`，`review=not_declared`） | `pure_doc` 引擎留痕；本轮触及 `skills/` 与 `norms/`，不适用纯文档豁免 |
+| 本地镜像同步 | 已同步 | 本轮命中 `skills/` → `local_copy_sync.py` 镜像 11 件；`check_skill_copy_sync` rc=0 |
+| 环境快照 | 101（解析自 `.dsh/machines/active`；解析时间 2026-11-20 23:20） | `AGENTS-deploy.md` §九 机器指针格式 |
+| 机器名硬编码自查 | 命中 1 条（0 条 dated） | `machine_pinning.items`：change3 proposal 引用历史报告路径与机器对象；advisory 非阻断（§九 三态） |
+
+## 验证闭环步骤
+
+| 步骤 | 结局 | 结果 / 理由 |
+|------|------|-------------|
+| 1. 固化 | 执行 | 3 提交（06387278 指纹面 / 8ac944e0 会话通道 / 120ca113 演练记录），工作树干净 |
+| 2. 同步主干 | 执行 | `merge origin/master`（bc0e082b，11 个提交，仅台账文件变动） |
+| 3. 冲突解决 | 不适用 | 无冲突文件（`git diff --diff-filter=U` 为空） |
+| 4. 一致性核对 | 执行 | 可复核 CRITICAL = 0；明细 `test-reports/consistency-report.md` |
+| 5. 推送 | 执行 | `push -u origin feature/reclaim-and-fingerprint-scope` rc=0（尖端与本地一致） |
+| 6. 检出 | 执行 | 目标机 fetch + `git worktree add ~/.andops/worktrees/andops/feature/reclaim-and-fingerprint-scope` rc=0 |
+| 7. 单元测试 | 执行 | unit/andops 538/538 pass（71s）；unit/cli 115 pass / 2 skipped（131s） |
+| 8. 构建/部署 | 执行 | `build` rc=0（零清单幂等）；`up --env test --branch …` rc=0 |
+| 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest` / `e2e` 均 `not_needed` 且带非空理由（零工作负载、无交互面）；按 `AGENTS-test.md` §3.1 显式豁免 |
+| 10. 证据 | 执行 | 13 件回传（latest 5 + runs 8）；两侧 sha256 逐件相等；目标机工作树 `status -uall` = 0 行 |
+| 11. 提交并推送 | 执行 | 证据 + 报告 + `lifecycle.json` 提交后再次推送 |
+
+## 阶段耗时与目标
+
+| 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
+|------|-------------|---------|------|------|
+| unit | 71（andops）/ 131（cli） | — | — | 无 |
+| systest | — | 240 | — | 计划豁免，无对象 |
+| e2e | — | 240 | — | 计划豁免，无对象 |
+| static | — | — | — | `shell-syntax` rc=0，耗时未计量 |
+
+## 偏差记账
+
+| 位置 | 偏差 | 判定依据 |
+|------|------|---------|
+| 步骤 8 | 顺序先 `build` / `up` 再跑 unit（标准序为 unit → build/up） | 本仓 unit carrier = `shared-runner`，Job 需 ns 存在；`AGENTS-test.md` §3.2 未禁此序，且 unit 仍先于任何镜像产物 |
+| 步骤 7 | unit/cli 2 例 skipped | 证据 `summary.json` 如实记 skipped=2、invalid_skips 未计；未达 `pass` 阻断条件 |
+| 门禁 · 机器名自查 | 命中 1 条 advisory | `AGENTS-deploy.md` §九：条目 ≠ 违规，合规判定交 assess |
+| change 2 · 5.1 / 5.2 | 由「用本轮报告样例实跑核对」改写为「口径落标准 + 实跑交 master 侧治理轮」 | 本树不跑 tidy（执行入口 = master）；改写后验收判据可机械核对，属计划修订（已由调用方确认） |
+| change 3 · 4.1 | 演练记录落迭代目录 `drill-reclaim.md`，非 `dev-notes/governance/<ts>/report.md` | 治理报告属 tidy / admit 产物域，feature 树写入会污染「最新报告」命名空间；关闭依据仍在 |
+| change 2 · 测试 | 改写 2 个既有单测（`test_session_ops_wiring.py`） | 原断言冻结旧红线（「只归档不删除」/ phase=`discard`），与新契约互斥；属行为变更的必然配套（`AGENTS-test.md` §3.2 证据须随被测对象更新） |
+
+## 三件套语义对齐结论（AI 判定）
+
+| 迭代 | 链覆盖（R 项 → 技术决策 → needed 层通过标准） | 结论 | 理由 |
+|------|----------------------------------------------|------|------|
+| 2026.11.20-reclaim-and-fingerprint-scope | R-1/R-2 → D1/D2 → unit 四态用例；R-3/R-4/R-5 → D3/D4 → 契约守卫 + 报告字段；R-6/R-7/R-8 → D5 → 演练判据（drill-reclaim §三） | 对齐 | 8 条 R 全部有决策与验收判据锚定；needed 层（unit）通过标准可机械核对（指纹 + 用例计数）；R-6~R-8 的验收载体是演练记录而非自动化层，已在 test-plan 覆盖取舍中写明 |
+
+## 内容面审计
+
+> 按迭代页脚 `**内容面**` = mixed 路由（`closeout-orchestration.md` §三）：`norm` / `design` / `article` 逐个；`code` 面记不适用。
+
+| 面 | 审计载体 | 结论 | 报告路径 / findings 摘要 |
+|----|----------|------|--------------------------|
+| norm | `and-norm-audit`（定向，本轮改动面） | 待审计回执（见下方明细） | 本轮改 `norms/AGENTS-test.md` §3.2 + 相邻 skill 契约 |
+| design | 不适用 | — | 本轮未改 `docs/architecture/` 设计文档 |
+| article | 不适用 | — | 本轮无 `articles/` 产物 |
+| code | 不适用（无 audit 面） | — | `code` 面按路由无审计载体 |
+
+**最后更新**：2026-11-20
+**版本**：0.1
