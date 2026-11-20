@@ -28,7 +28,7 @@
       "state": "active",
       "last_action": "push",
       "next_action": "gate",
-      "evidence": "分支尖端 efaab41b；origin 同步（审计修复回归提交后重取证）",
+      "evidence": "origin/feature/reclaim-and-fingerprint-scope = 6ed96a38（本地一致）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -126,14 +126,14 @@
     {
       "object_id": "commit-1",
       "object_type": "commit",
-      "identity_value": "efaab41b",
+      "identity_value": "6ed96a3801a96060b1ab790bc6a555bbba33baf7",
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
       "state": "created",
       "last_action": "commit",
       "next_action": "push",
-      "evidence": "分支尖端 efaab41b；origin 同步（审计修复回归提交后重取证）",
+      "evidence": "最终分支尖端 6ed96a38（审计修复回归 + 按最终树重取证）；origin 同步",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null

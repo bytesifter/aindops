@@ -39,7 +39,7 @@
 | 8. 构建/部署 | 执行 | `build` rc=0（零清单幂等）；`up --env test --branch …` rc=0 |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest` / `e2e` 均 `not_needed` 且带非空理由（零工作负载、无交互面）；按 `AGENTS-test.md` §3.1 显式豁免 |
 | 10. 证据 | 执行 | 13 件回传（latest 5 + runs 8，均为指纹 901f4ce）；两侧 sha256 逐件相等；目标机工作树 `status -uall` = 0 行 |
-| 11. 提交并推送 | 执行 | 证据 + 报告 + `lifecycle.json` 提交后再次推送 |
+| 11. 提交并推送 | 执行 | 证据 + 报告 + `lifecycle.json` 提交后推送；最终尖端 `6ed96a38`，`origin` 一致 |
 
 ## 阶段耗时与目标
 
