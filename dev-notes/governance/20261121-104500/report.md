@@ -71,10 +71,16 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` 幂等成功（零工作负载、零镜像）；`up --env test --branch master` 幂等建 ns `andops-master` |
+| unit | 已执行 | andops 611/611 pass；cli 117 例（115 passed / 2 skipped / 0 failed）；`carrier=shared-runner`；同指纹 `21f63c38` |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass（同指纹；`parallelism.workers=1`） |
+| e2e | 已执行 | **fail**（1 例失败；`reason=演练步失败：entry-contract`）——根因见「异常」 |
+
+- T2 执行面：隔离 detached 工作树 `~/.andops/worktrees/andops/master-t2-20261121-104500` @ `origin/master` `a6baaa0d`；显式 `EV_ROOT=<树>/dev-notes/governance/20261121-104500/evidence`、`EV_LATEST=.`（一轮一证据目录）；四层证据同一指纹 `21f63c38`。
+- T2 序列：ensure-ready（`check --env test --json` → `{"overall":"pass"}`）→ unit（`test --layer unit --async` ×2 → `wait --job`（两 Job 均 `phase=complete, runner_rc=0`）→ `test --collect`）→ static（同步 `shell-syntax` rc=0）→ `build` → `up` → systest（async → wait → collect）→ e2e（同步，[禁止] async）。判定只读 `summary.json`，不以 wait 退出码作结论。入口未暴露 `warm` → 预热记「不适用」。
+- 收证回传（与 qualify 同强度）：21 件 `evidence/**`（`unit`×2 + `systest` + `e2e` + `checks` + `runs/` 4 批）回传入库；验收 ① 文件名集合 21/21 相等 ② 逐件 sha256 21/21 相等 ③ 证据移出且恢复被删的 tracked `report.md` 后 T2 树 `git status --porcelain -uall` = 0 行。T2 树在证据收齐后 `git worktree remove` rc=0（无 `--force`）→ 注册消失 + `DIR_GONE`。
+- T2 环境回收：`recycle --env test --branch master` → `{"state":"reclaimed","reason":"删除并复核消失"}`（ns `andops-master` 已消失）；`kubectl get job -A` 无残留；残留 ns 只剩两个未合并分支（`andops-feature-ledger-systemization` / `andops-feature-reclaim-and-fingerprint-scope`，按设计保留）。
+- 失败处置：e2e `fail` **不阻断收口**（判据 `integration-standards.md` §8.3），仅出报告驱动新迭代；根因与台账去向见「异常」与「台账去向复核」。
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行；失败**不阻断收口**，仅出报告驱动新迭代。T2 覆盖按 `delivery` 全层（不继承任何 feature 计划的 `not_needed`）。
 - 环境层适用性：`<声明面根>/andops.yaml` 的 `env=auto` → 环境层适用，按 `delivery` 全层执行；入口未暴露 `warm`（`deploy/deploy.sh` 动词表无 `warm`）→ 预热记「不适用」。
@@ -89,8 +95,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 未执行(待 T2) | — |
-| `check_norms.py` | 未执行(待 T2) | — |
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`；复跑时刻 2026-11-21 11:10（入参 `.`） |
+| `check_demand_backlog.py` | rc=0 | `[demand-backlog] OK`；同刻复跑 |
+| `check_norms.py` | rc=0 | 复跑形态 `python skills/_shared/tests/check_norms.py .` → errors=0 / warnings=0；**注**：标准 §8.3 写的 `check_norms.py norms` 形态实测 rc=1（参数错位，见 F-63），本条以规范体系根 `.` 为准并留痕 |
 
 ## 生命周期对象清单
 
@@ -156,6 +163,14 @@
 | session-1 | session | N/A（无会话归属该工作树） | ephemeral | host | admit | not_applicable | None | None | inventory 盘点：55 个活跃会话目录均为 D:/code/andops，无会话以该 feature 工作树为目录 → 本地工作树删除前置「会话已归档或不存在」成立 | None | None | None |
 | image-tag-1 | image-tag | 无（零工作负载） | ephemeral | machine | admit | not_applicable | None | None | 空镜像清单：registry 无本分支应用镜像 tag；recycle 仅回收 ns（候选为空集免采快照） | None | None | None |
 
+| t2-worktree | target-worktree | /root/.andops/worktrees/andops/master-t2-20261121-104500 | ephemeral | machine | admit | reclaimed | reclaim | - | detached @ origin/master `a6baaa0d`；`git worktree remove` rc=0（无 --force）→ 注册消失 + `DIR_GONE`；移出证据后树内 `git status --porcelain -uall` = 0 行 | null | null | null |
+| t2-job-unit-andops | job | andops-unit-andops-21f63c38 | ephemeral | machine | admit | reclaimed | collect | - | unit/andops status=pass（611/611），`test --collect` 后即删 Job（TTL 兜底） | null | null | null |
+| t2-job-unit-cli | job | andops-unit-cli-21f63c38 | ephemeral | machine | admit | reclaimed | collect | - | unit/cli status=pass（117 例：115 passed / 2 skipped），收证后即删 Job | null | null | null |
+| t2-job-systest | job | andops-systest-andops-21f63c38 | ephemeral | machine | admit | reclaimed | collect | - | systest/andops status=pass（29/29），收证后即删 Job | null | null | null |
+| t2-job-static | job | andops-static-shell-syntax-1795229291 | ephemeral | machine | admit | reclaimed | collect | - | static/shell-syntax rc=0，同步收证后即清 Job | null | null | null |
+| t2-k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | - | e2e 演练末尾 `recycle` 自闭环 + 诊断残留清后复跑 `recycle --branch master --json` → `{"state":"reclaimed","reason":"删除并复核消失"}`；复核 `kubectl get ns` 无 `andops-master`、无 Job 残留 | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261121-104500/evidence/ | durable | repo | admit | promoted | promote | - | 21 件（unit ×2 + systest + e2e + checks + runs 4 批）；指纹 `21f63c38`；回传验收 ① 21/21 ② 逐件 sha256 21/21 ③ 树 0 行 | null | null | null |
+
 ## 未合并（原因）
 
 | 分支 | 迭代 | change | 计划表态 | 未合并原因 |
@@ -201,6 +216,13 @@
 - 处置依据：`gate-rubric.md` §三 `content_face` 的失败含义 = 「调而不记 / 结论不足」；本轮三面均实跑并留痕，故内容面判 `pass`，findings 记账并给去向（先例 `dev-notes/governance/20261120-181126/report.md`「内容面审计」节，norm 面 fail 而记账不阻断）。
 - 待人工确认项（共 17 条：article 9 / skill-input 8）**不阻断**，已在审计结论中逐条给证据强度；需人裁决的典型 3 条：`norms/business/` 三文件是否入 §二 层体系、`AGENTS-article.md:215-219` 的他仓实测断言是否需出处、`agents-defaults.yaml registry_ui_image: latest` 是否已有承接行。
 
+## 台账去向复核（T2 追加）
+
+- 登记（`docs(ledger): register F-121..F-130`，提交 `28f89239`，已推送）：本轮内容面审计确证项落 **F-121…F-130** 共 10 行（原审 12 项按「同证据 / 同影响面合并」规则归并 2 组：F-123 = 会话 3+4、F-126 = 会话 7+8，另 F-129 三项同源合并）；评分经 `ledger.py score` 复算，未与既有 F-114 / F-116 / F-112 / F-41 等重复。
+- 关闭（`docs(ledger): close F-39,F-55,F-56,F-60,F-90,F-91,F-107,F-117,D-21,D-24`，提交 `bfd25fdd`，已推送）：按 `承接:` 迭代段反查命中 **10 行**（`2026.11.20-skill-input-hardening` 6 项：F-39 / F-60 / F-91 / F-107 / F-117 / D-24；`2026.11.20-article-quality-overhaul` 4 项：F-55 / F-56 / F-90 / D-21；`2026.11.21-split-ring-planning-two-parts` **0 行** → 幂等跳过）；关闭依据 = change 名 + merge SHA（`768d7283` / `83e850a4`）+ 归档路径 + 关闭日 `2026-11-21`；已分别移入「已关闭（索引）」/「已交付（索引）」。
+- 实施发现（T2 实测）：e2e 集成验证失败 → 登记 **F-131**（评分 `62 [4,4,1,2,4]` / P1 / 待修；去向 `pin-contract-test17-evidence-sandbox`（拟立）），提交 `1cbbb4fc` `docs(ledger): register F-131`，已推送。
+- 幂等复核：两本台账 `check_issue_ledger.py` / `check_demand_backlog.py` 均 rc=0；台账行数与编号无重复。
+
 ## 异常
 
 | 停止点 | 原因 |
@@ -209,6 +231,8 @@
 | 未合并（2 分支） | 证据未兑现，非本轮缺陷；`reverify` 块已透传，交回 `and-feature-qualify` |
 | C 表 schema 修正 | `split-ring` 迭代 `lifecycle.json` 的 `source` / `commit` 行 `lifetime` 由 qualify 写成带注解的非法值（`ephemeral（工作区）/ durable（master）`、`ephemeral（分支）`），admit 按契约 A 表规范为 `ephemeral` 并留痕；`check_lifecycle_object_list.py` 复跑 OK（14 个实例文件） |
 | 会话对象 | 三类 feature 工作树均无归属会话（inventory：55 个活跃会话目录均为 `D:/code/andops`）→ `session` 记 `not_applicable`，本地工作树删除前置「会话已归档或不存在」成立；未调用 `archive_session`（无对象可归档） |
+| T2 e2e fail（**新缺陷，已登记**） | `entry-contract.test` 组 (17) 7 条断言全红（`pass=230 fail=7 skip=0`），整包 e2e 判 fail。根因经实测定位：该测试文件 `:1098` 的 `unset EV_ROOT EV_LATEST` 之后，组 (17) 的 `run_test_async17` 未重新钉入 `EV_ROOT` 沙箱，而入口对合成分支 `contract-<epoch>` 既无迭代目录、又无 `EV_ROOT` → 按「回落收容已退役」fail-closed 拒跑（stderr：`缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-contract-<epoch>/` + `deploy: test：迭代目录解析失败`）。全部场景提前拒跑之故，(17-a)/(17-d)「非零退出」断言侥幸绿，其余 7 条文案 / 正常提交 / 同步路径断言红。属 change `refuse-duplicate-job-handle` 本轮引入的测试面缺陷，**不阻断收口**，台账去向见「台账去向复核」 |
+| T2 诊断残留（已清理） | 手工复现 (17) 时曾以伪造 `ANDOPS_HOME` 直接提交 1 个 Job 并留下一次性域目录 `dev-notes/governance/20261121-110642/`；已删该目录、复用入口 `recycle --branch master` 回收 ns 与 Job，并在 T2 树内恢复被误删的 tracked `report.md` 与 `cli/dist`（构建产物）→ 树 `status` 0 行后才 `worktree remove` |
 
 ## 图例
 
