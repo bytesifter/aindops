@@ -221,15 +221,19 @@ PYEOF
 }
 
 # ---------- 声明面根（宿主目录）+ 机器声明面 + defaults（runner 引用）----------
-# 声明面根 = 含 andops.yaml 的宿主目录（.opencode / .dsh，规则见 skills/_shared/declaration_root.sh）；
-# 两个目录都含 andops.yaml 即「声明面分裂」，fail-closed（[禁止] 双面并存）。
+# 规则正文唯一权威：skills/_shared/references/base-definition.md §六；
+# 候选清单一唯一权威：norms/agents-defaults.yaml 的 `hosts` 段；本段 [禁止] 内联清单
+# （漂移即声明面分裂风险，见 change harden-declaration-face-uniqueness）。
+# shellcheck source=../skills/_shared/declaration_root.sh
+. "${REPO_ROOT}/skills/_shared/declaration_root.sh"
 HOST_DIR=""
-for _h in .opencode .dsh; do
-    [ -f "${_h}/andops.yaml" ] || continue
-    [ -z "${HOST_DIR}" ] || die "声明面分裂：.opencode/andops.yaml 与 .dsh/andops.yaml 并存（[禁止] 双面）"
-    HOST_DIR="${_h}"
-done
-[ -n "${HOST_DIR}" ] || die "未安装：缺 <宿主目录>/andops.yaml（.opencode 或 .dsh）"
+_adr_rc=0
+HOST_DIR="$(ad_declaration_root "${REPO_ROOT}" 2>/dev/null)" || _adr_rc=$?
+case "${_adr_rc}" in
+    0) : ;;
+    2) die "声明面分裂：宿主目录并存（[禁止] 双面并存；处置见 declaration_root.py 输出的三要素）" ;;
+    *) die "未安装：缺 <宿主目录>/andops.yaml（候选清单见 norms/agents-defaults.yaml 的 hosts 段）" ;;
+esac
 MACHINE="$(sed -n 's/^[^#]*$/&/p' "${HOST_DIR}/machines/active" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
 [ -n "${MACHINE:-}" ] || die "未读到当前机器（${HOST_DIR}/machines/active）"
 MACHINE_ENV="${HOST_DIR}/machines/${MACHINE}.env"

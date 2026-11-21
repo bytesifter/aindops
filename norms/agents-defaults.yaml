@@ -382,3 +382,8 @@ priority:
   # ---- 推荐批次提示位（非过滤；批次条数由人挑，无硬上限）----
   pick_n:
     issues: 3          # 问题台账「推荐批次」提示位（取数全量展示、不截断；需求侧取「本次承诺范围」，不设固定 N）
+
+# ---- 声明面候选宿主目录（唯一权威：declaration_root.py / declaration_root.sh / cli/src/hosts.ts 读此段）----
+hosts:
+  dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
+  marker: "andops.yaml"

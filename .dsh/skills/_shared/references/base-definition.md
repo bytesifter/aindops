@@ -44,7 +44,7 @@
 
 ## 六、声明面根
 
-**声明面根 = 项目内含 `andops.yaml` 的宿主目录**，候选集为 `.opencode/` 与 `.dsh/`。本节是规则的**唯一权威**；实现原语为 `./declaration_root.py`（Python）与 `./declaration_root.sh`（POSIX shell，两侧同一规则），消费方 [必须] 调原语，[禁止] 各自拼路径。
+**声明面根 = 项目内含 `andops.yaml` 的宿主目录**，候选集取 `../../norms/agents-defaults.yaml` 的 `hosts` 段（`dirs` / `marker`；默认值分离，见 `../../AGENTS.md` §六.5）。本节是规则的**唯一权威**；实现原语为 `./declaration_root.py`（Python）与 `./declaration_root.sh`（POSIX shell，两侧同一规则、同一清单源），消费方 [必须] 调原语，[禁止] 各自拼路径。
 
 - 命中一个 → 该目录即声明面根；`andops.yaml` / `machines/` / `exec-env.local.env` / 部署清单都落在其下。
 - 命中两个 → **声明面分裂**，[必须] 报错并 fail-closed（给出两份路径与处置建议），[禁止] 自动删除其中一份。
