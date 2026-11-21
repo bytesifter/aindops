@@ -6,7 +6,7 @@
 - [x] 1.2 `skills/_shared/tests/test_worktree_merge_check.py` 删除本批新增的 active-change / lifecycle 用例，并恢复 `:639` 断言的基线表述；验证 `python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q` 全绿
 - [x] 1.3 `norms/AGENTS-test.md` §3.2 代码指纹段恢复 master 基线表述（排除面 5 段、`docs` / `articles` 按 F-27 处理）；验证 `python skills/_shared/tests/check_norms.py .` rc=0
 - [x] 1.4 `python skills/_shared/local_copy_sync.py` 同步 `.dsh/skills` 镜像；验证 `python skills/_shared/tests/check_skill_copy_sync.py` rc=0
-- [ ] 1.5 回退提交：`git add` 上述文件并提交，message 说明「回退本批引擎改动至 master 基线」；验证 `git status` 干净
+- [x] 1.5 回退提交：`git add` 上述文件并提交，message 说明「回退本批引擎改动至 master 基线」；验证 `git status` 干净
 
 ## 2. 守卫与测试
 
