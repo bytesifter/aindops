@@ -76,3 +76,5 @@
 ## 版本记录
 
 - 2026-11-21：初版（qualify delivery 档，三 change 批次准出）。
+- 2026-11-21（二轮，准入反馈补齐）：① 同步主干二轮（master 领先 38 提交：skill-input-hardening 批已 admit 合并归档 + F-131 等 11 行新登记 + 十行台账 close 直编）——defaults 冲突机械合（volume+hosts 双段并存）、台账取事件流投影基线 + **事件化补录二轮净 19 事件**（11 register + 8 F close + 2 D close；60b02187 一次误录 37 条冗余 close 由 checker「编号重复」当场抓出并移除——投影对拍守卫再次生效）；② test-plan 补 R-1..R-11 互引（AGENTS-test §3.1）；③ static 层补收（shell-syntax rc=0，runs 20261121-115714-7ebe298）；④ unit 重跑收证（新指纹 7ebe298：andops 637/637 + cli pass）；⑤ 三项验收复跑全绿（目标机 status=0）。⑥ F-108 裁决口径（人判）：存量/考古迭代不追溯三件套（判据 AGENTS-docs.md §1.8 优先），引擎历史层过滤留 F-108 承接 change；⑦ repo-volume-budget 4.4/5.2 裁决按 archive 结转（外部触发点如实保留未勾，结转依据本报告）。实施发现新增：unit Job 构建副作用回写 tracked `cli/dist`（目标机实测，恢复 tracked 态处理；去向 = 待 master 侧登记，建议并入 F-131 或新 F 行）。
+
