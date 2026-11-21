@@ -80,13 +80,13 @@
 
 ## 已归档会话（可删候选）
 
-> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：宿主归档面（`archivedSessionIds`）命中且会话目录仍存在的会话——已归档 ≠ 已删除，目录仍占盘。数据面 = 盘点 JSON 的 `archived_sessions`。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`and-env-tidy` / `and-feature-discard` 共同候选来源 · **批清单 + 一次授权**，含未入 git 内容降逐对象）：宿主归档面（`archivedSessionIds`）命中且会话目录仍存在的会话——已归档 ≠ 已删除，目录仍占盘。数据面 = 盘点 JSON 的 `archived_sessions`。[禁止] 随人读层重排改名或改列语义。
 
 | 会话 | 标题 | 目录 | 大小 | 闲置天数 |
 |---|---|---|---|---|
 | <会话 id> | <title / -> | <目录> | <MB> | <天数> |
 
-- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除经 `and-feature-discard` 的 `delete_session`（前置已归档、`dry_run` 预览后执行），[必须] 逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
+- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `and-env-tidy`（tidy 轮）或 `and-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
 
 ## stash 残留
 
@@ -211,7 +211,7 @@
 - **候选对象（未合并）**：**契约小节**——`and-feature-discard` 的候选来源；列所有**未合并 master** 的对象。[禁止] 改名或改列语义。
 - **派生残留（无主）**：**契约小节**——集群侧对账产物；判主只读（归属标注优先、ns 前缀兜底），未归类对象**保守保留**并在「判定依据」列标注；回收一律交 `and-feature-discard` 经入口 `recycle --ns --branch` 执行，本 skill **不自动删**；观测不可达（未声明 / 未就绪 / 无运行时）时本节记「**未观测（原因）**」并同步「要点·需要你处理」，[禁止] 记「不适用」。
 - **目标机分支残留（无主）**：**契约小节**——数据面 = 盘点 JSON 的 `target_branches`（三类由 `worktree_attached` / `merged_to_master` 二元组投影，被工作树占用的分支不进本节）；`target_branches_source ∈ observed / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；空集也 [必须] 落行；**候选 ≠ 授权**，删除纪律指向 `../../and-feature-discard/references/discard-standards.md`。
-- **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档）与 `dry_run` 预览见 `../../and-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
+- **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档 + 代码工作已入 git）与 `dry_run` 预览见 `../../and-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
 - **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。

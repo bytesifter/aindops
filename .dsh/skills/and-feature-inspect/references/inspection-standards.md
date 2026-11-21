@@ -28,14 +28,14 @@
 
 [必须] **第四至第六候选来源**：治理报告三个新增稳定小节，各自独立成候选面、缺失即该类候选为空且**不阻断**既有三类流程——
 - `## 目标机分支残留（无主）` → **乙档**（目标机 bare 仓里无工作树承载的分支 ref：已合并孤儿走批量授权，未合并孤儿走甲档逐对象）。
-- `## 已归档会话（可删候选）` → **甲档**（`archivedSessionIds` 命中且目录仍在；「可删候选」[禁止] 读作授权）。
+- `## 已归档会话（可删候选）` → **乙档形态**（批量清单 + 一次授权；`archivedSessionIds` 命中且目录仍在；含未入 git 内容者降甲档；「可删候选」[禁止] 读作授权）。
 - `## stash 残留` → **甲档**（`git stash` 堆栈；可还原判定指针 `../../_shared/references/safety-redlines.md` §三）。
 
-[必须] **会话 / stash 候选 ≠ 授权**：上述两类候选仅指明「值得看」，删除 [必须] 仍按 §四 逐对象授权 + 删前复验执行（会话前置已归档、`dry_run` 预览后显式执行）。
+[必须] **会话 / stash 候选 ≠ 授权**：上述两类候选仅指明「值得看」，删除 [必须] 仍按 §四 授权 + 删前复验执行——会话（已归档 + 代码工作已入 git）走批清单 + 一次授权，含未入 git 内容者降逐对象；stash 照旧逐对象；`dry_run` 预览后显式执行。
 
 ## 三、候选清单与归纳
 
-[必须] 从报告稳定小节取候选：`## 候选对象（未合并）` → **甲档**（未合并 master 对象，逐对象授权）；`## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` 的已合并孤儿 → **乙档**（已合并**且内容可还原**，批量授权；含不可还原件者降逐对象授权，走通道 3）；`## 派生残留（无主）` → **丙档**（已合并派生残留，经入口显式指认）；`## 已归档会话（可删候选）` / `## stash 残留` / `## 目标机分支残留（无主）` 的未合并孤儿 → **甲档**（逐对象授权）。六个小节均为候选的**稳定接口**，[禁止] 按其它散文节名取候选。
+[必须] 从报告稳定小节取候选：`## 候选对象（未合并）` → **甲档**（未合并 master 对象，逐对象授权）；`## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` 的已合并孤儿 → **乙档**（已合并**且内容可还原**，批量授权；含不可还原件者降逐对象授权，走通道 3）；`## 派生残留（无主）` → **丙档**（已合并派生残留，经入口显式指认）；`## 已归档会话（可删候选）` → **乙档形态**（批量清单 + 一次授权；含未入 git 内容降甲档）；`## stash 残留` / `## 目标机分支残留（无主）` 的未合并孤儿 → **甲档**（逐对象授权）。六个小节均为候选的**稳定接口**，[禁止] 按其它散文节名取候选。
 
 [必须] 对每个候选**逐个归纳**并展示：
 
@@ -71,7 +71,7 @@
 2. 本地分支：git branch -D <分支>            （未合并 → 需授权，见红线 §四）
 3. 远端分支：git push <remote> --delete <分支>  （[必须] 单独确认，见下）
 4. 会话（如有）：opencode 宿主执行 `opencode session delete <id>`；
-   dsh 宿主经宿主工具 `delete_session`——先确认会话已归档（未归档先 `archive_session`），
+   dsh 宿主经宿主工具 `delete_session`——先确认会话已归档（未归档先 `archive_session`）、并确认其工作树代码工作已入 git，
    再 `delete_session(dry_run:true)` 预览计划，最后显式 `delete_session(dry_run:false)` 执行；
    工具不可用 → 记 `N/A（通道不可用）` 并引导人工，
    [禁止] 直接删 ~/.dsh/sessions 下的会话文件（不可逆且绕过 DSH 自身状态账）
@@ -97,7 +97,7 @@
 | 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **载体无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `../../_shared/references/safety-redlines.md` §三；[禁止] `--force` |
 | 本地分支 | **本 skill**（甲档 / 乙档） | 未合并经甲档（经授权 `-D`）；已合并经乙档 `-d`（先去 upstream 误拒，[禁止] `-D`） |
 | 远端分支 | **本 skill**（甲档 / 乙档） | 甲档单独确认后 `push --delete`；乙档批量清单 + 一次授权 + SHA 留痕 |
-| 会话 | **本 skill**（甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
+| 会话 | **本 skill / and-env-tidy**（乙档形态：批清单 + 一次授权；含未入 git 内容降甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档 + 代码工作已入 git；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/AGENTS-deploy.md` §三 / §八） |
 | 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | ssh 直驱目标机 `git -C ~/.andops/repos/<project>.git branch -d <分支>`（已合并孤儿走 `-d`；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.andops/worktrees/andops/master`） |
@@ -145,6 +145,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-11-16
-**版本**：1.8
+**最后更新**：2026-11-20
+**版本**：1.9
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（对象归属 / 分支派生）

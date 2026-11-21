@@ -146,7 +146,7 @@
 - `orphan_records`：OpenCode 已保存 worktree 中**不在 `git_worktrees`** 的目录（记录在、git 无）；供治理对账处置（判据见 `../../worktree_classify.py`）
 - `target_branches` / `target_branches_source`（2026-11-16 起，change `closeout-residue-surface`）：**目标机 bare 仓分支面**（经只读 ssh 一条 `for-each-ref refs/heads` + 一条 `worktree list --porcelain` 求差；祖先判定在**本机**对象库做，[禁止] 逐条 ssh）。三类 = 二元组投影 `worktree_attached` × `merged_to_master`（`attached` / `!attached && merged` / `!attached && !merged`），`target_branch_summary` 为计数投影。`target_branches_source` ∈ `observed` / `unobserved:<reason>`（`declaration-root-*` / `active-missing` / `active-malformed` / `machine-env-*` / `project-namespace-missing` / `ssh-failed:<尾部>`）；**未观测时 `target_branches: null`**，[禁止] 用 `[]` 冒充空集（判据同 `F-28`）。`veredict`：本机缺对象 -> `merged_to_master: null` + `undecidable: object-not-local`（[禁止] 默认 false）。
 - `stashes` / `stashes_source`（2026-11-16 起）：**仓库级 stash 清单**。`restorable` = `skills/_shared/references/safety-redlines.md` §三「内容可由 git 还原」的机械投影（每个改动文件 stash 侧 blob 是否在 `git rev-list --objects --all` 可达集内），不可达文件入 `unreachable_files`；`stashes_source` ∈ `git` / `unobserved:git-failed:<尾部>`，失败置 `null`。
-- `archived_sessions` / `archived_sessions_source`（2026-11-16 起，DSH）：**已归档会话候选面** = `archivedSessionIds ∩ 目录存在`，与 `sessions` 的 id 集合**无交集**（`sessions` 语义不变）。行含 `size_bytes`（目录递归字节）/ `mtime_unix` / `idle_days`（按会话文件 mtime 现算）。非 DSH 宿主或无 `workspace.json` -> `unobserved:not-dsh-host` / `unobserved:project-<reason>`，[禁止] 记空集。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 逐对象授权与复验。
+- `archived_sessions` / `archived_sessions_source`（2026-11-16 起，DSH）：**已归档会话候选面** = `archivedSessionIds ∩ 目录存在`，与 `sessions` 的 id 集合**无交集**（`sessions` 语义不变）。行含 `size_bytes`（目录递归字节）/ `mtime_unix` / `idle_days`（按会话文件 mtime 现算）。非 DSH 宿主或无 `workspace.json` -> `unobserved:not-dsh-host` / `unobserved:project-<reason>`，[禁止] 记空集。**候选 ≠ 授权**：删除按 `../../and-feature-discard/references/discard-standards.md` §三 授权形态（已归档 + 代码工作已入 git → 批清单 + 一次授权；含未入 git 内容降逐对象）与删前复验。
 - `unregistered_worktrees`（2026-11-07 起）：`git_worktrees` 中**不在已保存 worktree 注册表**的目录（git 在、记录无），`[{directory, branch, head}]`；**仅 `worktree_source = "db"` 时可信**，API / CLI 回退时注册表不可得会给空表、差集变全量误报，故置 `null`（存疑）。E3 的机械判据 = `orphan_records` ∪ `unregistered_worktrees` 双向差集
 - `source_reasons`（2026-11-07 起）：回退链逐级记因 `{project?, sessions?, worktrees?}`，值为被淘汰级别的失败原值（如 `db-failed:<...>`）；成功走一审时为空对象 `{}`。**DSH 例外**：`sessions` 兼记源名与记因值（`source=dsh-projcache` / `source=dsh-dir-scan`，混合来源为 `source=dsh-dir-scan+dsh-projcache`，另叠加 `cache-miss` / `format-unknown` / `zstd-unavailable` 等）。报告「口径与记因」原值引用
 - `data_plane`（2026-11-16 起，change `fix-governance-dataplane-failopen`）：**数据面三态**——逐源 `{status, reason}`，`status` ∈ `ok` / `degraded:<source 原值>` / `unobserved:<reason>`；至少含 `changes` / `sessions` / `attribution`（另含 `target_branches` / `stashes` / `worktrees`）。`attribution` 取 `ok` / `partial:<n>` / `degraded:<reason>`，**partial 视同降级**；输入缺本字段（旧输入）一律按 `degraded:legacy-input`，[禁止] 当「可信空集」。处置侧依赖矩阵（哪个源退化禁哪类处置）见 `./classify-contract.md`
@@ -256,10 +256,10 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 | 宿主 | sessions | session_archive | worktrees | app-state |
 |---|---|---|---|---|
 | opencode | 读 + 写（`session delete`） | 无（`N/A（opencode 无归档）`） | 读 + 建删（治理） | 读（`opencode.db` 回收） |
-| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
+| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具；tidy 亦可消费删除通道） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） |
 
 - dsh 的会话写动作以**当前会话实际可用工具**为准：当前会话具备 `archive_session` / `delete_session` 且语义为宿主归档集合 → skill 直驱；工具缺失或语义不符 → 回退宿主 UI（`session_archive=host-ui`）：归档交人、删除记 `N/A（dsh 不支持 会话删除）` 并说明「通道不可用」。插件装配归宿主 profile，不落项目声明面。
-- 直驱只经宿主工具；[禁止] 直接删 `~/.dsh/sessions` 等宿主文件（绕过宿主状态账）。删除的宿主前置（已归档、默认 dry-run、路径校验）由插件把守，skill 侧仍须逐对象授权。
+- 直驱只经宿主工具；[禁止] 直接删 `~/.dsh/sessions` 等宿主文件（绕过宿主状态账）。删除的宿主前置（已归档、默认 dry-run、路径校验）由插件把守，skill 侧仍须授权（已归档且代码工作已入 git → 批量清单 + 一次授权；否则逐对象）。
 - `session` 对象的生命周期语义（ephemeral / host / `archive-session` / `delete-session` 动作 / `blocked-host`）见 `./lifecycle-object-contract.md` §二 session 行、§三 `archive-session` / `delete-session` 动作行。
 
 消费方按表判：能力缺失 → `N/A（<宿主> 不支持 <能力>）`（记法权威见 `./base-definition.md`）+ 引导人工；能力存在但读取失败 → 红（fail-closed）。
@@ -276,6 +276,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 - 2026-11-16：数据面字段——新增 `data_plane` 三态；外部命令经 `resolve_executable`（which / PATHEXT）解析，失败记 `unresolved:<name>`；DSH 会话目录集 = master ∪ `.agents/worktrees/*`（归属取目录，change `fix-governance-dataplane-failopen` / F-69·F-52）
 
 - 2026-11-16：dsh 会话写动作接入宿主插件工具通道（`archive_session` / `delete_session`）——能力以当前会话实际可用工具为准，缺失或语义不符回退 `host-ui`；删除不再是绝对 `N/A`。
+- 2026-11-20：删除通道扩为 tidy 可消费（前置增「代码工作已入 git」、授权形态批量化；change `upgrade-session-delete-channel` / F-94）。
 - 2026-09-27：初版（三 skill 共用盘点）
 - 2026-09-28：治理化改造（dirty/in_merge/is_master、`-C` 锁定）
 - 2026-09-28：项目锚点改造（openspec changes 数据源、四对象关联、orphan 标记、merged_to_master 前置）
@@ -293,4 +294,4 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../read_inventory_slice.py（按对象读）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
 
 **最后更新**：2026-11-21
-**版本**：0.3
+**版本**：0.4

@@ -35,7 +35,7 @@
 
 [禁止] 本 skill 对 **feature 态**（有 checkout 分支）或**当前会话所在的游离态**的 worktree 执行固化——两者固化均归 `and-feature-qualify`。遇此类脏对象 [必须] 保留、报告（不删除、不落分支、不提交），报告显式给出「归 and-feature-qualify 固化」指引。
 
-## 四、清理审计与兜底（代码对象）
+## 四、清理审计与兜底（代码对象 / host 对象）
 
 [必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
 
@@ -51,7 +51,7 @@
 
 [必须] **目标机分支残留审计（只读枚举）**：枚举目标机 bare 仓（`~/.andops/repos/<project>.git`）的分支 ref，按「被工作树占用 / 无工作树已合并孤儿 / 无工作树未合并孤儿」三类投影（三类由盘点字段二元组得出），后两类 [必须] 逐条带**尖端 SHA** 入报告 `## 目标机分支残留（无主）`。列语义与表格骨架的唯一权威 = `../../_shared/templates/governance-report.md`，字段结构与降级三态的唯一权威 = `../../_shared/references/inventory-contract.md`（`target_branches` / `target_branches_source`），本条 [禁止] 复述列语义。`target_branches: null`（未观测）→ 记「**未观测（原因）**」，[禁止] 以「空集」代替。本项 **候选 ≠ 授权**：删除归 `and-feature-discard`（乙档批量 / 逐对象授权），本 skill [禁止] 删除目标机分支。
 
-[必须] **已归档会话审计（只读枚举）**：枚举宿主归档面命中（`archivedSessionIds`）且会话目录仍在的对象（盘点字段 `archived_sessions`），入报告 `## 已归档会话（可删候选）`；「可删候选」**不构成授权**——删除归 `and-feature-discard` 甲档（逐对象授权、`delete_session` 前置已归档 + `dry_run` 预览），本 skill [禁止] 删除会话（§五 归档口径不变）。`archived_sessions_source` 取值与未观测记法同上。
+[必须] **已归档会话审计（只读枚举）**：枚举宿主归档面命中（`archivedSessionIds`）且会话目录仍在的对象（盘点字段 `archived_sessions`），入报告 `## 已归档会话（可删候选）`；「可删候选」**不构成授权**——删除 [必须] 经批清单 + 一次人工授权后由本 skill（tidy 轮）或 `and-feature-discard`（存量兜底，同形态）执行，前置 = 已归档 + **代码工作已入 git** + `dry_run` 预览；含未入 git 内容者降逐对象授权（形态见 `../../_shared/references/reclaim-contract.md` §一，判据指针见 `../../and-feature-discard/references/discard-standards.md` §四）。删除结果 [必须] 逐条落：会话 id / 代码工作已入 git 判定 / 授权标记 / `dry_run` 预览结果 / 四态；`blocked-host` 记原因并标注「已复查 N 轮」。`archived_sessions_source` 取值与未观测记法同上。
 
 [必须] **stash 残留审计（只读枚举）**：枚举 `git stash` 堆栈（盘点字段 `stashes`），按 `../../_shared/references/safety-redlines.md` §三 判据机械投影「可还原」（改动件是否在可达对象集内），入报告 `## stash 残留`；不可还原 [必须] 附因并列入丢失清单。处置 **候选 ≠ 授权**：交 `and-feature-discard` 甲档逐对象授权，本 skill [禁止] `git stash drop` / 写动作。
 
@@ -77,11 +77,11 @@
 
 ## 五、会话闲置回收与未合并对象
 
-[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。opencode 删除会话；dsh **只归档、不删除**——闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 调用 `delete_session`，[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
+[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。opencode 删除会话；dsh **归档 + 经授权删除**（已归档会话按 §四 / §三 授权形态，经宿主 `delete_session` 执行）——闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 未经授权删，[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
 
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
-[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 回收（opencode 删会话记录；dsh 归档），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
+[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 回收（opencode 删会话记录；dsh 归档，已归档会话经授权删除），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
 
 [必须] 对未合并 master 的分支：分支 [必须] 保留（change in-progress → 迭代在飞；否则待合并 pending_merge，**合并门禁与 feature→master 合并归 `and-feature-admit`**）；其沙箱与会话按会话闲置判定回收（recycle：opencode 回收沙箱 + 会话；dsh 回收沙箱并归档会话；保留分支）。
 
@@ -138,6 +138,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-16
-**版本**：2.5
+**最后更新**：2026-11-20
+**版本**：2.6
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

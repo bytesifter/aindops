@@ -83,7 +83,7 @@
 | reclaim | admit | ephemeral（repo / machine 对象） | deleted | and-feature-admit / entry | merge + archive | required | 对象不存在 → not_applicable | 四态账 | 不应删 / 失败 |
 | handoff | admit | session | 待归档清单 | and-feature-admit | merge | required | 无会话 → not_applicable | 清单 + `archivedSessionIds` | blocked-host |
 | archive-session | admit / tidy | session | 已归档会话 | and-feature-admit / and-env-tidy（经宿主工具）；人（回退） | handoff | required | 工具拒绝（仍有运行中工作）→ blocked；通道不可用 → 回退宿主 UI | `archivedSessionIds` | blocked-host |
-| delete-session | discard | session | deleted | and-feature-discard（经宿主工具；工具不可用 → blocked-host） | archive-session | required | 未归档 → blocked（先归档） | C 行 + 废弃报告 | 失败即停 |
+| delete-session | discard / tidy | session | deleted | and-feature-discard / and-env-tidy（经宿主工具；工具不可用 → blocked-host） | archive-session + 代码工作已入 git | required | 未归档 → blocked（先归档）；含未入 git 内容 → 降逐对象授权 | C 行 + 废弃 / 治理报告 | 失败即停 |
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | and-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | and-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
 | release | release | master-commit / durable image | release-artifact | 发布能力（未实现） | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
@@ -96,12 +96,12 @@ commit --> compile --> build --> up --> test --> collect
 commit --> push --> gate --> merge --> archive --> reclaim
                               merge --> push-master
                               merge --> promote
-                              merge --> handoff --> archive-session --> delete-session（discard，经授权）
+                              merge --> handoff --> archive-session --> delete-session（discard / tidy，经授权）
 （全部）--> report
 ```
 
 - `reclaim` 与 `handoff` 可并行（`parallel_with`）；`reclaim` 中本地工作树行依赖 `archive-session` 前置（会话已归档或不存在才可删）；
-- `delete-session` 只在 discard 阶段、经逐对象授权后执行，不参与 admit 主链；
+- `delete-session` 在 discard / tidy 阶段、经授权后执行（授权形态见消费 skill：已归档且代码工作已入 git → 批量清单 + 一次授权；含未入 git 内容者降逐对象），不参与 admit 主链；
 - `release` 依赖 `push-master`，与 tidy / discard 同为 admit 后旁路，[禁止] 并入 admit 主链。
 
 ### 3.2 跳过语义
@@ -178,8 +178,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 |---|---|---|---|
 | qualify | feature 会话 | commit / compile / build / test / ensure-ready / supply-worktree / up / collect / push / report | [禁止] 回收 |
 | admit | master（and-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
-| tidy | master（and-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（不删除）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
-| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
+| tidy | master（and-env-tidy） | audit / archive-session / delete-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档，已归档会话经授权可删（前置：代码工作已入 git）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
+| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档 + 代码工作已入 git；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
 | release | master（发布能力，未实现） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
@@ -197,6 +197,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 - 2026-11-15：初版（`unify-lifecycle-object-list`）——两轴、A/B/C 三表、身份规则、DAG 与跳过语义、阶段 owner、不变量；W1 三 owner 设计由本契约取代（W1 superseded）。
 - 2026-11-16：会话归档接入宿主工具通道（`archive-session` executor = admit / tidy 经工具，人仅在回退时执行）；新增 discard 阶段 `delete-session`（requires `archive-session`）；A 表 session `close_disposition` 补 delete（仅经授权）；§六.4 改为「经宿主工具通道 archive / delete」。
 
-**最后更新**：2026-11-16
-**版本**：0.3
+- 2026-11-20：`delete-session` phase 扩为 `discard / tidy`、executor 增 `and-env-tidy`；前置增「代码工作已入 git」，未满足降逐对象授权（change `upgrade-session-delete-channel` / F-94）。
+
+**最后更新**：2026-11-20
+**版本**：0.4
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../and-feature-qualify/SKILL.md`、`../../and-feature-admit/SKILL.md`、`../../and-env-tidy/SKILL.md`、`../../and-feature-discard/SKILL.md`
