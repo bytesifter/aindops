@@ -59,11 +59,13 @@
 - 事实：`:876-895` 清域不删 Job ⇒ 卡死 Job 的域被清后 Job 残留，重提命中同名且新域为空。
 - 本 change 处置：不改清扫语义；在 `deploy/README.md` / 脚本注释记明该放大源与本 change 的探测如何拦住它（探测在提交前，故残留 Job 必然被拒，不会静默复用）。是否让 sweep 连带删 Job，留作独立议题（可能会撞 D4 通道约束）。
 
-### D6 根因核实（实现前第一步）
+### D6 根因核实（已核实，2026-11-21）
 
-- 「apply 同名 spec 未变 = unchanged 成功」这一判断为**假设**（本会话无集群可实测）。实现前 [必须先核实]：用假 `kubectl` 桩模拟「同名存在 + spec 未变 → 退出 0 且输出 unchanged」，或以目标机实测确认。
-- 若核实推翻（实际报 AlreadyExists）：本 change 的形态退化为「把 apiserver 报错翻译成含处置的人话」——仍满足 F-60 的「不静默」目标，任务与契约组保留，只改文案来源。
-- [禁止] 未核实就把该假设写成 `deploy/README.md` 的事实陈述（`AGENTS.md` §六.6：未核实判断只能作示例并标「未验证」）。
+- **核实方法**：以 `git show HEAD:deploy/deploy.sh` 复制一份「修复前」入口（同目录、`DEPLOY_ENTRY` 指认），用离线假 `kubectl` 桩（`get job -o 'jsonpath={.status.active}{"|"}{.status.conditions[*].type}' --ignore-not-found`：absent 空输出 / active `1|` / terminal `|Complete`）驱动 `test --async`。
+- **核实结果**：同名 Job 处于 **active / terminal 均为 `rc=0` 且 stdout 返回旧句柄**（stderr 记「已提交」）——静默复用**已复现**：`kubectl apply` 对同名且 spec 未变的对象返回成功（unchanged），不报 `AlreadyExists`。`:735` 旧注释「ns 内重名由 apiserver 显式报错」对 `apply` 不成立（对 `create` 成立），是缺陷的成因表述。
+- **修复后对照**（同桩）：active → `rc=1` + 文案含句柄与「非终态」且**未调用 apply**；terminal → `rc=1` + 处置指向 `test --collect --job`；探测失败 → `rc=1` + 「探测失败」fail-closed；查无 → `rc=0` + 句柄格式不变。
+- **目标机实测**：本机无集群（无 `kubectl` 二进制），真集群语义（apply unchanged）以桩形态 + 上述离线对照确认；**目标机实测标记「未验证」**（按 `AGENTS.md` §六.6，不把未核实结论写成规范事实；`deploy/README.md` 仅陈述 `apply` 语义并注明由探测承担重名可见性）。
+- **附带发现**：既有 `(9-d)` 桩「`RC_APPLY_FAIL/RC_APPLY_DUP` → apply 报 AlreadyExists」与真实 apply 语义不符，那只是 `create` 的形态；该档保留为「竞态下 apply 拒绝」的兜底断言（文案仍含 `AlreadyExists`），新增 `(17)` 组承载真实复现。
 
 ### D7 边界
 

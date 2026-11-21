@@ -739,20 +739,49 @@ case "${JOB_TTL}" in
 esac
 [ "${JOB_TTL}" -ge 3720 ] || die "deploy：job_ttl=${JOB_TTL} 小于下限 3720（activeDeadlineSeconds + 收证窗口），会先于收证销毁失败现场"
 
+job_probe_state() { # $1=job 名 $2=ns → stdout: absent | active | terminal:<Complete|Failed> | unknown
+    # F-60：提交前只读探测（[禁止] 变更动作）。`kubectl apply` 对同名且 spec 未变的 Job 返回
+    # 成功（unchanged），**不报 AlreadyExists**（`create` 才报）——故「重名由 apiserver 报错」
+    # 的旧假设不成立，不探测就会静默复用旧（可能已卡死的）Job。
+    local out rc
+    out="$(kubectl get job "$1" -n "$2" --ignore-not-found \
+        -o 'jsonpath={.status.active}{"|"}{.status.conditions[*].type}' 2>/dev/null)"; rc=$?
+    if [ "${rc}" -ne 0 ]; then printf 'unknown'; return 0; fi
+    if [ -z "${out}" ]; then printf 'absent'; return 0; fi
+    case "${out}" in
+        *Complete*) printf 'terminal:Complete' ;;
+        *Failed*) printf 'terminal:Failed' ;;
+        *) printf 'active' ;;
+    esac
+}
+
 job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 [$6=一次性域路径覆盖] —— 装配 + apply 投递即返（无等待段），stdout 输出句柄（=Job 名），经全局 JOB_OUT 暴露一次性域路径
     # 底座拆分（design D8）：提交段独立可调用，异步动词族（test --async / wait / collect）与同步形态共用同一底座。
     # 一次性域缺省嵌套 ns `tmp/andops/<ns>/<job>`（D6：消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
     # 形态 `tmp/andops/<job>`（D6「同步路径不动」——hostPath 与清理语义保持现状）。
-    # 提交即返约束（D1）：[禁止] 同名替换——无 delete 前置；ns 内重名由 apiserver 显式报错（失败提交可见，不静默）。
+    # 提交即返约束（D1）：[禁止] 同名替换——无 delete 前置；同名存在性由 job_probe_state 前置探测判定
+    # （F-60：apply 对同名未变对象返回成功，不报 AlreadyExists，故不能依赖 apiserver 报错）。
     local job="$1" layer="$2" envs="$3" image="$4" script="$5" out_path="${6:-}" ns ssh_dir
     ns="$(ns_derive "${BRANCH}")"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
     JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}/${job}"
     [ -n "${out_path}" ] && JOB_OUT="${out_path}"
     ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
+    # F-60 同名句柄探测（三分支；fail-closed 于探测失败）——[禁止] 静默返回旧句柄
+    local jstate
+    jstate="$(job_probe_state "${job}" "${ns}")"
+    case "${jstate}" in
+        absent) : ;;
+        active)
+            die "Job 不可复用（非终态）：${job}（ns ${ns}；同名 Job 仍在运行或已卡死，active>0 / 无终态 condition）。处置：wait --job ${job} 等终态后 test --collect --job ${job}；若已卡死记因交人，或 recycle --ns ${ns} 收域后重提；[禁止] 重试同一句柄" ;;
+        terminal:*)
+            die "Job 不可复用（终态未收证）：${job}（ns ${ns}；同名 Job 已终态 ${jstate#terminal:}，尚未收证）。处置：test --collect --job ${job}（收证后即删 Job），或 recycle --ns ${ns} 收域后重提；[禁止] 重试同一句柄" ;;
+        *)
+            die "Job 同名探测失败（不可判定是否可复用）：${job}（ns ${ns}）。处置：核对 kubectl 连通性后重试；[禁止] 探测失败时提交（fail-closed）" ;;
+    esac
     local script_indent
     script_indent="$(printf '%s\n' "${script}" | sed 's/^/          /')"   # YAML 字面量块内容统一缩进 10 空格
-    kubectl apply -n "${ns}" -f - >/dev/null <<EOF || die "Job 提交失败：${job}（AlreadyExists 等——ns 内重名 [禁止] 同名替换，先收证或换句柄重提）"
+    kubectl apply -n "${ns}" -f - >/dev/null <<EOF || die "Job 提交失败（apply 拒绝，竞态下同名对象刚出现）：${job}（ns ${ns}；错误含 AlreadyExists 时为重名竞态）。处置：test --collect --job ${job} 或 recycle --ns ${ns} 收域后重提；[禁止] 重试同一句柄"
 apiVersion: batch/v1
 kind: Job
 metadata:
