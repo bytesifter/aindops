@@ -248,7 +248,7 @@
 | 目标机 | 一次性域 `~/.andops/tmp/andops/` 下多个历史目录（`andops-unit-*` / `a.*` / `*.log` 等） | 历史轮次的 Job 一次性域与日志残留，本轮 T2 未产出任何一次性域（`recycle` 已连带 GC） | 交 `and-env-tidy` / discard 丙档（经入口 `recycle` 或人工确认后清） |
 | 目标机 | ns `andops-feature-ledger-systemization` / `andops-feature-reclaim-and-fingerprint-scope` + 两棵 feature 工作树 | **本轮未合并对象**，按设计保留（交回 `and-feature-qualify` 重验） | 不回收（未合并分支的生命周期终点未到） |
 
-- 本轮自身收口终态：本地 master 分支 = `20c8f5a2`（= `origin/master`），工作区干净；本地 3 棵合并工作树 + 3 个合并分支 + 6 段远端 —— 对应 3 分支远端 ref 已删、本地分支已删、工作树已移除；目标机 3 棵 feature 工作树 + 3 个 ns 已回收。
+- 本轮自身收口终态：本地 master 分支 = `20c8f5a2`（= `origin/master`），工作区干净；3 棵合并工作树 + 3 个合并分支 + 3 个远端 feature ref —— 远端 ref 已删、本地分支已删（`--unset-upstream` 去误拒后 `-d`）、工作树已移除；目标机 3 棵 feature 工作树 + 3 个 ns 已回收。
 
 ## 图例
 
