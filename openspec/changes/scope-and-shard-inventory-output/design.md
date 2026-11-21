@@ -101,8 +101,9 @@
 
 纯引擎脚本行为扩展（可选键 + opt-in 分片），无数据迁移、无派生规则变更；存量消费者（audit L0、tidy / inspect 自跑、classify 全量入参）无参数调用形态不变，无需同步迁移。回滚 = revert 单提交。
 
-## Open Questions
+## Open Questions（实施后裁决记录，2026-11-21）
 
-- 闭集成员初名单（D3 表）实现前按契约节复核定稿；stashes / worktrees_api 等无活跃锚类型的「不适用」划分一并确认。
-- 索引文件清理是否升为 and-env-tidy / and-feature-discard 的 [必须] 收尾义务（本 change 仅 [推荐]）。
-- 处置型 skill 是否立法「点名对象已知时 [必须] 收窄」——归同批 `make-skill-inputs-executable` 的必填 / 默认联动裁决，本 change 不预支。
+- **闭集成员初名单**：定稿 = 契约「范围过滤与分片输出」§对象类型闭集表的 13 类（与 design D3 表逐行一致，行数 13 已机械核对）。`stashes` / `worktrees_api` / `orphan_records` / `unregistered_worktrees` 有对象锚点（可点名）、无活跃锚（`--since` 保守保留并计 `kept_unverifiable`）；`target_branch_summary` / `db_probe` 无锚点（不可点名，前者随源、后者过滤不触及）。
+- **索引清理是否升 `[必须]` 收尾义务**：本轮**不升**，契约保持 `[推荐]`；是否升为 tidy / discard 治理标准的收尾义务，留待治理标准侧裁决（不属本 change）。
+- **处置型「点名已知 [必须] 收窄」强制立法**：仍归同批 `make-skill-inputs-executable` 的必填 / 缺席行为闭集；本 change 只交付能力面与可选口径（契约 §消费侧分工）。
+- **实现期新增裁决**：① `correlations` 收缩口径 = 「行内端点在范围内的须命中；端点面被省略则忽略该端点；整行端点皆在范围外则丢行」（避免视角外悬挂引用，同时不丢弃仍在视角内的关联）；② 广播口径 `--since` 对无活跃锚类型保守保留（不报错），与契约 D3 一致；③ `db_probe` 恒定保留，其余 `*_source` 键随对象面一并省略。

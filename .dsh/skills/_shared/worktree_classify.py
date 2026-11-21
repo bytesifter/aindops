@@ -128,8 +128,29 @@ def decide(inventory, idle_days):
     # 数据面三态（change fix-governance-dataplane-failopen §D4）：
     # 结论依赖的源非 ok 时只可 solidify / keep，[禁止] cleanup / recycle。
     changes_ok, sessions_ok, dp_reasons = data_plane.allow(inventory)
+
+    # 收窄口径子集容错（change scope-and-shard-inventory-output）：输入带 filter 面 =
+    # 盘点被 --only / --item / --since 收窄，未选对象面被省略。被省略面 [禁止] 当「可信空集」——
+    # 依赖它的处置一律降为 keep + undecidable（判据同 data_plane 的 degraded:legacy-input 纪律）。
+    scope_faces = set(inventory) if isinstance(inventory.get("filter"), dict) else None
+
+    def _scope_ok(face: str) -> tuple[bool, str]:
+        if scope_faces is None or face in scope_faces:
+            return True, ""
+        return False, f"{face}=收窄口径（面不在本次盘点范围，[禁止] 按空集判读）"
+
+    for _face in ("changes", "sessions", "git_worktrees", "feature_branches"):
+        _ok, _reason = _scope_ok(_face)
+        if not _ok:
+            dp_reasons.append(_reason)
+    changes_ok = changes_ok and _scope_ok("changes")[0]
+    sessions_ok = sessions_ok and _scope_ok("sessions")[0]
+    wts_ok = _scope_ok("git_worktrees")[0]
+
     changes_reasons = [r for r in dp_reasons if r.startswith("changes=")]
     session_reasons = [r for r in dp_reasons if not r.startswith("changes=")]
+    wts_reasons = [r for r in dp_reasons
+                   if r.startswith("git_worktrees=") or r.startswith("feature_branches=")]
 
     def _apply(obj, ok, reasons, planned, reason):
         """落处置；源不可信时降为 keep + undecidable（保留原判供人复核）。"""
@@ -329,7 +350,7 @@ def decide(inventory, idle_days):
                 "OpenCode 记录在、git 无、目录空、非会话落点 → 可处置（删目录，记录由 OpenCode 回收）"
                 if state == "empty" else
                 "OpenCode 记录在、git 无、目录缺失、非会话落点 → 可处置（记录待 OpenCode 回收）")
-            _apply(obj, sessions_ok, session_reasons, "purge", reason)
+            _apply(obj, sessions_ok and wts_ok, session_reasons, "purge", reason)
             if obj["disposal"] == "purge":
                 obj["owner"] = "and-env-tidy"
         objects.append(obj)
@@ -348,7 +369,7 @@ def decide(inventory, idle_days):
         merged = merged_into_master(b["name"], master_dir)
         obj["merged_to_master"] = merged
         if merged:
-            _apply(obj, changes_ok, changes_reasons, "cleanup",
+            _apply(obj, changes_ok and wts_ok, changes_reasons + wts_reasons, "cleanup",
                    "代码终端态：已合并 master（无沙箱，仅删分支）")
         else:
             obj["reason"] = "未合并 master，待合并门禁判定"
@@ -436,7 +457,7 @@ def decide(inventory, idle_days):
         if active:
             obj["reason"] = f"{label}，会话活跃，保留"
         else:
-            _apply(obj, sessions_ok, session_reasons, "recycle",
+            _apply(obj, sessions_ok and wts_ok, session_reasons, "recycle",
                    f"{label}，闲置超阈值，纯会话回收（仅删除会话，豁免先固化后回收）")
         objects.append(obj)
 

@@ -70,6 +70,7 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import re
@@ -1314,13 +1315,345 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     }
 
 
+# ---------- 范围过滤（change scope-and-shard-inventory-output；契约权威见
+# references/inventory-contract.md「范围过滤与分片输出」节。闭集成员增删 [必须] 同轮改契约） ----------
+
+FILTER_TYPES: dict[str, dict] = {
+    "changes": {"anchor": "name", "activity": "changes_registry.join"},
+    "changes_registry": {"anchor": "name", "activity": "last_activity.unix"},
+    "sessions": {"anchor": "id", "activity": "time_idle.ms"},
+    "archived_sessions": {"anchor": "id", "activity": "mtime_unix"},
+    "git_worktrees": {"anchor": "directory", "activity": "last_activity.unix"},
+    "feature_branches": {"anchor": "name", "activity": "committerdate_unix.str"},
+    "target_branches": {"anchor": "name", "activity": "last_activity.unix"},
+    "worktrees_api": {"anchor": "directory", "activity": None},
+    "orphan_records": {"anchor": "directory", "activity": None},
+    "unregistered_worktrees": {"anchor": "directory", "activity": None},
+    "stashes": {"anchor": "ref", "activity": None},
+    "target_branch_summary": {"anchor": None, "activity": None},
+    "db_probe": {"anchor": None, "activity": None},
+}
+# 闭集顺序即 faces 输出顺序（与契约表一致）
+FILTER_FACE_TYPES = tuple(FILTER_TYPES)
+
+
+class FilterArgError(ValueError):
+    """范围过滤参数错误（main() 转 rc=2；[禁止] 静默忽略）。"""
+
+
+def build_filter_spec(only: str | None, items: list[str] | None, since: str | None) -> dict | None:
+    """解析并校验范围过滤参数；无过滤参数返回 None。错误一律 FilterArgError。"""
+    only_list = [t.strip() for t in (only or "").split(",") if t.strip()]
+    unknown = [t for t in only_list if t not in FILTER_TYPES]
+    if unknown:
+        raise FilterArgError(f"未知对象类型：{','.join(unknown)}（闭集见 inventory-contract.md「范围过滤」节）")
+
+    item_list: list[dict] = []
+    for raw in items or []:
+        token = (raw or "").strip()
+        if not token:
+            continue
+        if ":" not in token:
+            raise FilterArgError(f"--item 形态非法：{raw}（期望 <type>:<id>，以最左 ':' 切分）")
+        ftype, fid = token.split(":", 1)
+        ftype, fid = ftype.strip(), fid.strip()
+        if ftype not in FILTER_TYPES:
+            raise FilterArgError(f"未知对象类型：{ftype}（闭集见 inventory-contract.md「范围过滤」节）")
+        if not fid:
+            raise FilterArgError(f"--item 缺 id：{raw}")
+        if FILTER_TYPES[ftype]["anchor"] is None:
+            raise FilterArgError(f"{ftype} 无对象锚点，不支持 --item 点名")
+        item_list.append({"type": ftype, "id": fid})
+
+    if item_list:
+        overlap = {i["type"] for i in item_list} & set(only_list)
+        if overlap:
+            raise FilterArgError(f"同一 type 下 --only 与 --item 互斥：{','.join(sorted(overlap))}")
+
+    since_n = None
+    if since not in (None, ""):
+        raw_since = str(since).strip()
+        if not raw_since.isdigit() or int(raw_since) <= 0:
+            raise FilterArgError(f"--since 须正整数：{since}")
+        since_n = int(raw_since)
+
+    if not only_list and not item_list and since_n is None:
+        return None
+    return {"only": only_list, "item": item_list, "since": since_n}
+
+
+def _filter_anchor(obj, field: str):
+    """取对象锚点值（字符串化便于点名比较）。"""
+    if not isinstance(obj, dict):
+        return None
+    val = obj.get(field)
+    return None if val is None else str(val)
+
+
+def _seconds_or_ms(value) -> int | None:
+    """活跃时间统一到秒（复用既有 `_epoch_seconds` 口径：会话时间值为毫秒，>= 1e11 折算）。"""
+    secs = _epoch_seconds(value)
+    return None if secs is None else int(secs)
+
+
+def _activity_unix(inv: dict, face: str, obj) -> int | None:
+    """按契约锚点映射表取对象活跃时间（秒）；不可得 -> None（[禁止] 排除，保守保留）。"""
+    if not isinstance(obj, dict):
+        return None
+    kind = FILTER_TYPES[face]["activity"]
+    if not kind:
+        return None
+    if kind == "changes_registry.join":
+        name = obj.get("name")
+        for row in inv.get("changes_registry") or []:
+            if isinstance(row, dict) and row.get("name") == name:
+                la = row.get("last_activity")
+                if isinstance(la, dict):
+                    return _seconds_or_ms(la.get("unix"))
+        return None
+    if kind == "time_idle.ms":
+        return _seconds_or_ms(obj.get("time_idle"))
+    if kind == "mtime_unix":
+        return _seconds_or_ms(obj.get("mtime_unix"))
+    if kind == "committerdate_unix.str":
+        return _seconds_or_ms(obj.get("committerdate_unix"))
+    if kind == "last_activity.unix":
+        la = obj.get("last_activity")
+        return _seconds_or_ms(la.get("unix")) if isinstance(la, dict) else None
+    return None
+
+
+# 对象面被省略时一并移除的连带 source 键
+FACE_SOURCE_KEYS = {
+    "target_branches": "target_branches_source",
+    "stashes": "stashes_source",
+    "archived_sessions": "archived_sessions_source",
+}
+
+
+def _face_members(out: dict, face: str, anchor: str) -> set[str] | None:
+    """取已投影面的锚点集合；面不存在（已省略）返回 None（即该端点不可复核）。"""
+    if face not in out:
+        return None
+    rows = out[face]
+    if not isinstance(rows, list):
+        return None
+    vals = {_filter_anchor(obj, anchor) for obj in rows}
+    return {v for v in vals if v is not None}
+
+
+def _shrink_face_rows(rows, kept_sets: dict[str, set[str] | None], fields: dict[str, str]):
+    """按端点集合收缩关联行。
+
+    - 端点面在范围内（有成员集）时，值须命中（未命中即丢行）；
+    - 端点面被省略（None）表示该端点不在收窄视角内，忽略该端点；
+    - 一行若**全部端点都不在范围内**（整行落在视角外）则丢弃。
+    """
+    if not isinstance(rows, list):
+        return rows
+    kept = []
+    for row in rows:
+        ok = True
+        in_scope = 0
+        for field, face in fields.items():
+            val = _filter_anchor(row, field)
+            members = kept_sets.get(face)
+            if members is None:
+                continue
+            in_scope += 1
+            if val is not None and val not in members:
+                ok = False
+                break
+        if ok and in_scope:
+            kept.append(row)
+    return kept
+
+
+def _shrink_correlations(inv: dict, out: dict) -> None:
+    """关联面随端点类型收缩；孤儿区按端点成员集重算（[禁止] 保留已排除对象的关联）。"""
+    corr = out.get("correlations")
+    if not isinstance(corr, dict):
+        return
+    kept = {
+        "changes": _face_members(out, "changes", "name"),
+        "feature_branches": _face_members(out, "feature_branches", "name"),
+        "git_worktrees": _face_members(out, "git_worktrees", "directory"),
+        "sessions": _face_members(out, "sessions", "id"),
+    }
+    corr["change_to_branch"] = _shrink_face_rows(
+        corr.get("change_to_branch"), kept, {"change": "changes", "branch": "feature_branches"})
+    corr["branch_to_worktree"] = _shrink_face_rows(
+        corr.get("branch_to_worktree"), kept, {"branch": "feature_branches", "directory": "git_worktrees"})
+    corr["worktree_to_session"] = _shrink_face_rows(
+        corr.get("worktree_to_session"), kept, {"directory": "git_worktrees", "session_id": "sessions"})
+
+    orphans = corr.get("orphans")
+    if isinstance(orphans, dict):
+        for key, face in (("branches", "feature_branches"), ("worktrees", "git_worktrees"),
+                          ("sessions", "sessions")):
+            rows = orphans.get(key)
+            members = kept.get(face)
+            if not isinstance(rows, list):
+                continue
+            orphans[key] = [r for r in rows if str(r) in members] if members is not None else []
+
+
+def apply_filter(inv: dict, spec: dict) -> tuple[dict, dict, list[str]]:
+    """收集后、输出前投影。返回 (投影结果, faces 计数, 未命中的 --item 标识)。"""
+    out = dict(inv)
+    faces: dict[str, dict] = {}
+    missing: list[str] = []
+    only_types = list(spec["only"])
+    items_by_type: dict[str, list[str]] = {}
+    for it in spec["item"]:
+        items_by_type.setdefault(it["type"], []).append(it["id"])
+    selected = set(only_types) | set(items_by_type)
+    narrowed = bool(selected)
+    cutoff = int(time.time()) - spec["since"] * 86400 if spec["since"] is not None else None
+
+    for face in FILTER_FACE_TYPES:
+        src = inv.get(face, None)
+
+        # 诊断面（db_probe）：过滤不触及（诊断元数据随行，供表名 / 字段漂移追断点）
+        if face == "db_probe":
+            faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
+            continue
+
+        # 投影面（target_branch_summary）：随 target_branches 走
+        if face == "target_branch_summary":
+            if "target_branches" in out:
+                out[face] = _target_branch_summary(out["target_branches"])
+                faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
+            else:
+                out.pop(face, None)
+                faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
+            continue
+
+        if narrowed and face not in selected:
+            # 未入范围：省略输出（[禁止] 以空集冒充全量事实），排除量入 faces
+            if isinstance(src, list):
+                faces[face] = {"kept": 0, "excluded": len(src), "kept_unverifiable": 0}
+            else:
+                faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
+            out.pop(face, None)
+            if face in FACE_SOURCE_KEYS:
+                out.pop(FACE_SOURCE_KEYS[face], None)
+            continue
+
+        if not isinstance(src, list):
+            # 不可得（null）保持原值（[禁止] 记空集）
+            faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
+            continue
+
+        anchor = FILTER_TYPES[face]["anchor"]
+        keep = list(src)
+        if face in items_by_type:
+            wanted = items_by_type[face]
+            kept_rows, matched = [], set()
+            for obj in keep:
+                av = _filter_anchor(obj, anchor)
+                if av is not None and av in wanted:
+                    kept_rows.append(obj)
+                    matched.add(av)
+            missing.extend(f"{face}:{i}" for i in wanted if i not in matched)
+            keep = kept_rows
+
+        kept_unverifiable = 0
+        if cutoff is not None:
+            rows = []
+            for obj in keep:
+                active = _activity_unix(inv, face, obj)
+                if active is None:
+                    rows.append(obj)          # 不可得存疑：保守保留
+                    kept_unverifiable += 1
+                elif active >= cutoff:
+                    rows.append(obj)
+            keep = rows
+
+        out[face] = keep
+        faces[face] = {"kept": len(keep), "excluded": len(src) - len(keep),
+                       "kept_unverifiable": kept_unverifiable}
+
+    if narrowed or cutoff is not None:
+        _shrink_correlations(inv, out)
+    return out, faces, missing
+
+
+def sanitize_anchor(anchor) -> str:
+    """锚点 -> 落盘文件名片段（路径净化：目录 / 分支 / sha 均可落盘，[禁止] 路径穿越）。
+
+    净化形态变化时追加原值 sha1 前 8 位，保证不同锚点不撞同一文件名；
+    过长截断同理。读侧（read_inventory_slice.py）用同一函数复算定位。
+    """
+    raw = str(anchor)
+    base = re.sub(r"[^A-Za-z0-9._-]", "_", raw).strip("._-") or "unnamed"
+    changed = base != raw
+    if len(base) > 180:
+        base = base[:180]
+        changed = True
+    return f"{base}-{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:8]}" if changed else base
+
+
+def _face_counts(inv: dict) -> dict:
+    """无 filter 面时按当前对象面算 kept 计数（摘要用，口径与 filter.faces 同形）。"""
+    if isinstance(inv.get("filter"), dict) and isinstance(inv["filter"].get("faces"), dict):
+        return inv["filter"]["faces"]
+    counts = {}
+    for face in FILTER_FACE_TYPES:
+        rows = inv.get(face)
+        counts[face] = {"kept": len(rows) if isinstance(rows, list) else 0,
+                        "excluded": 0, "kept_unverifiable": 0}
+    return counts
+
+
+def write_shards(inv: dict, out_dir: str) -> dict:
+    """分片落盘：索引 + 逐对象文件；返回 stdout 摘要（[禁止] 明细进 stdout）。"""
+    root = Path(out_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "inventory.json").write_text(
+        json.dumps(inv, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    object_count = 0
+    for face in FILTER_FACE_TYPES:
+        anchor = FILTER_TYPES[face]["anchor"]
+        rows = inv.get(face)
+        if anchor is None or not isinstance(rows, list):
+            continue
+        target = root / "objects" / face
+        target.mkdir(parents=True, exist_ok=True)
+        for obj in rows:
+            key = _filter_anchor(obj, anchor)
+            if key is None:
+                continue
+            (target / (sanitize_anchor(key) + ".json")).write_text(
+                json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            object_count += 1
+    summary = {
+        "output_dir": str(root),
+        "object_count": object_count,
+        "faces": _face_counts(inv),
+    }
+    if isinstance(inv.get("filter"), dict):
+        summary["filter"] = inv["filter"]
+    return summary
+
+
 def main():
     ap = argparse.ArgumentParser(description="项目治理共享盘点模块")
     ap.add_argument("--project", required=True, help="当前应用 projectID（完整 id；仅为回退，优先按 master-dir 的 canonical 解析）")
     ap.add_argument("--master-dir", required=True, help="执行入口 worktree 目录（当前会话，须 master 分支）")
     ap.add_argument("--opencode", default="opencode", help="opencode 可执行文件路径")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--only", default=None, help="对象类型清单（逗号分隔；闭集见 inventory-contract.md「范围过滤」节）")
+    ap.add_argument("--item", action="append", default=None, help="点名对象 <type>:<id>（可重复；最左 ':' 切分）")
+    ap.add_argument("--since", default=None, help="只保留近 N 天有活跃的对象（正整数）")
+    ap.add_argument("--output-dir", default=None, help="分片输出目录（索引 + 逐对象文件；缺省为全量 stdout）")
     a = ap.parse_args()
+
+    try:
+        spec = build_filter_spec(a.only, a.item, a.since)
+    except FilterArgError as exc:
+        print(f"worktree_inventory：{exc}", file=sys.stderr)
+        return 2
 
     # projectID 解析：以 master-dir 的 canonical 为准（[禁止] 用路径前缀）；
     # 解析失败回退完整 id 入参；再失败则跳过 OpenCode 侧对象并记 project_id_source。
@@ -1339,6 +1672,27 @@ def main():
             project = ""
 
     inv = build_inventory(project, a.master_dir, a.opencode, project_source=source)
+    if spec:
+        inv, faces, missing = apply_filter(inv, spec)
+        if missing:
+            print("worktree_inventory：--item 未命中：" + "、".join(missing), file=sys.stderr)
+            return 2
+        filter_face: dict = {"faces": faces}
+        if spec["only"]:
+            filter_face["only"] = list(spec["only"])
+        if spec["item"]:
+            filter_face["item"] = [f'{i["type"]}:{i["id"]}' for i in spec["item"]]
+        if spec["since"] is not None:
+            filter_face["since"] = spec["since"]
+        inv["filter"] = filter_face
+    if a.output_dir:
+        summary = write_shards(inv, a.output_dir)
+        if a.json:
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+        else:
+            print(f"索引落盘：{summary['output_dir']}（对象 {summary['object_count']} 件；"
+                  f"按对象读用 read_inventory_slice.py）")
+        return 0
     if a.json:
         print(json.dumps(inv, ensure_ascii=False, indent=2))
     else:

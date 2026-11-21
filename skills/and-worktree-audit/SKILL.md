@@ -1,6 +1,6 @@
 ---
 name: and-worktree-audit
-version: 0.5.0
+version: 0.5.1
 description: "and-worktree-audit 环境盘点（in-flight + 残留 + ns/镜像；2.x 扩面）：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定，无注册表宿主按 N/A）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经盘点引擎按宿主源链只读取数，失败逐级降级记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
 metadata:
   requires:
@@ -54,7 +54,7 @@ metadata:
 ## 义务
 
 - **[义务] 五层流水线**（顺序关乎安全 / 正确，[禁止] 跳层或倒置）：
-  1. **L0 采集**（脚本）：`python skills/_shared/worktree_inventory.py --project <id> --master-dir <入口目录> --json`，元数据由引擎按**宿主源链**取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：首帧 + 投影 + workspace），失败按互斥源逐级降级并记因（`*_source` / `source_reasons` / `db_probe` 原值）；取四类对象、关联与扩展字段（领先提交主题 / ahead-behind / 逐 worktree change 任务完成度 / 载体感知活跃 `last_activity` + `stale_days` / `changes_registry` 含 `branch_tasks` 分支侧进度 / 会话标题与 `time_idle` / E3 双向表差集 `orphan_records` 与 `unregistered_worktrees`）。
+  1. **L0 采集**（脚本）：`python skills/_shared/worktree_inventory.py --project <id> --master-dir <入口目录> --json`，[禁止] 传过滤参数（扫描型须全量发现能力，收窄只属处置型），元数据由引擎按**宿主源链**取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：首帧 + 投影 + workspace），失败按互斥源逐级降级并记因（`*_source` / `source_reasons` / `db_probe` 原值）；取四类对象、关联与扩展字段（领先提交主题 / ahead-behind / 逐 worktree change 任务完成度 / 载体感知活跃 `last_activity` + `stale_days` / `changes_registry` 含 `branch_tasks` 分支侧进度 / 会话标题与 `time_idle` / E3 双向表差集 `orphan_records` 与 `unregistered_worktrees`）。
   2. **L1 状态排除**（机械）：按 `references/audit-standards.md` §四 E1-E3 判据排除已并入干净 / detached 旧 master / 幽灵记录与孤儿，产出对账清单。
   3. **L2 核销与镜像判定**（脚本）：对携带 change 的现场跑 `worktree_archive_reconcile.py`（master 归档双判据核销）；对 dirty 现场跑 `worktree_mirror_check.py`（滞后镜像四态）；两脚本结论 [禁止] 被 AI 语义覆盖，存疑入待人工确认区。
   4. **L2.5 证据预消化**（只读机械层）：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类（冲突标记 / 过期副本 / 死路径残影 / 真未知），仅「真未知」进待人工确认区，残影 / 过期副本类附定谳证据留对账节；分类 [禁止] 触发任何处置动作。
@@ -117,7 +117,7 @@ metadata:
 - 2026-11-07：0.3.0——报告口径换代对齐 audit-standards 0.5：§七 两面结构（结论页 + 证据附录，`#` 编号回指为唯一桥），原 Step 6 拆两步（Step 6 机械转录证据附录 → Step 7 撰写结论页与落盘）；排版禁令与受控动作词表随 §七 承载（本文件只持指针不复述）；义务·报告指针同步；判据层五层流水线与 §八 提交义务零改动
 - 2026-11-07：0.4.0——身份与数据面换代对齐 audit-standards 0.6：安全红线改宿主 SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT），元数据取数明确各级互斥源逐级回退并记因；L0 义务补「引擎一审 + 回退记因」与新增字段（会话标题 / `time_idle` / E3 双向表差集 / `source_reasons` / `db_probe`）；Step 0 记宿主 CLI 版本、Step 1 口径同步、Step 5 改双层看板（主表现场行 + B/C 附表）；执行入口与入参的 projectID 解析改 `project` 表 + `project.worktree`；frontmatter description 提及双层看板与会话标题人话索引；判据正文仍只持 §三 / §5.1 / §5.2 指针，[禁止] 复述 §七 正文
 - 2026-11-08：0.4.1——两面措辞正典化为受众三面（`norms/AGENTS-writing.md` §11.1）：description 与标准权威源 / 义务·报告句同步；报告结构唯一权威迁 `_shared/templates/worktree-audit-report.md`（编排层指针同步）；触发语义词与反触发句不动
-- 2026-11-14：0.5.0——宿主源链换代对齐 audit-standards 0.8：一审入口从「宿主库 SELECT 直查」改为「盘点引擎按宿主源链」（opencode 三表 / dsh 首帧 + 投影 + workspace，失败逐级降级记因），判据与取值枚举指针指向 `inventory-contract.md`；E3 补「`worktree_source=git` 时无注册表 → N/A，[禁止] 按空表差集」；Step 0 依赖与版本记录放宽为「宿主 CLI（opencode 或 dsh），版本不可得记 `N/A`」；frontmatter description 同步 E3 N/A 与 DSH 口径
+- 2026-11-21：0.5.1——L0 采集补红线「[禁止] 传过滤参数」（扫描型须全量发现，收窄只属处置型；口径见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）
 
 **最后更新**：2026-11-07
 **相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../and-env-tidy/references/governance-standards.md`（E3 对账判据指针）

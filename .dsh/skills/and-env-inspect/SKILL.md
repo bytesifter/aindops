@@ -1,6 +1,6 @@
 ---
 name: and-env-inspect
-version: 0.1.0
+version: 0.1.1
 description: "项目级环境巡检（只读，执行入口=master worktree）：以项目（宿主源链解析的 projectID）为锚盘点 openspec change / 本地 worktree / 功能分支 / 会话，复核对账集群侧派生残留（ns / 镜像）与应用制品占用，产出治理报告与回收候选清单；不动手——不固化 / 不清理 / 不回收 / 不归档。当用户要求盘点环境、看清在途与残留、出回收候选清单时使用。反触发：执行看管与游离态固化（走 and-env-tidy）、受控废弃与删除（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、合并收口（走 and-feature-admit）。"
 metadata:
   requires:
@@ -50,7 +50,7 @@ metadata:
 ## 需要做的事（义务）
 
 - **[门禁]** 执行入口按 `../_shared/references/closeout-orchestration.md` §一 执行（三件套 / 迭代绑定项不适用：环境巡检不判定交付完整性）。
-- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（**复用优先、缺失自跑并记因**）：按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。取数口径见 `references/inspection-standards.md` §四 / §八。
+- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（**复用优先、缺失自跑并记因**）：按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。**自跑可收窄**（点名 / 过滤盘点）时 [必须] 同段记 `inventory_scope`（值 = 索引摘要的 `filter` 面），收窄结论 [禁止] 冒充全量口径（契约见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）。取数口径见 `references/inspection-standards.md` §四 / §八。
 - **[义务]** 报告**总览节**先落盘，再写明细。
 - **[义务]** **清理审计（只读）**：核查 `and-feature-admit` 合并后应删的本地工作树 / 分支、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；残留 [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）与 `## 派生残留（无主）`。
 - **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（宿主注册表记录在、git 无）——只标注空且非活跃 / 当前会话落点，**不清空壳**；被引用 / 非空 → 保留标注。宿主无注册表（`worktree_source=git`）→ E3 记 `N/A`。

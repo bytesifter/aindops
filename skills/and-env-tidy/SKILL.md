@@ -1,6 +1,6 @@
 ---
 name: and-env-tidy
-version: 0.12.0
+version: 0.12.1
 description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（宿主源链解析的 projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 and-feature-qualify）→ 清理审计（只读；已合并载体残留逐条带尖端 SHA 入清单，交 and-feature-discard 乙档）→ 集群侧派生残留对账（只读；残留入报告稳定小节，交 and-feature-discard 经入口回收）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 and-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 and-feature-admit，基础镜像预热归 and-feature-qualify / and-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、排查集群侧无主残留、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 and-feature-qualify）、feature→master 合并 / 归档（走 and-feature-admit）、基础镜像预热（走 and-feature-qualify / and-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
@@ -55,7 +55,7 @@ metadata:
 ## 需要做的事（义务）
 
 - **[门禁]** 执行入口与对象门槛按 `../_shared/references/closeout-orchestration.md` §一 执行（三件套 / 迭代绑定项不适用本 skill：环境审计不判定交付完整性）。
-- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
+- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。**自跑可收窄**（点名 / 过滤盘点）时 [必须] 同段记 `inventory_scope`（值 = 索引摘要的 `filter` 面），收窄结论 [禁止] 冒充全量口径（契约见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工；复用历史报告仍为全量口径）。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `and-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。
