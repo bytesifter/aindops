@@ -100,7 +100,9 @@
 
 **同族台账项**：F-67（判定器未与 `HEAD` 绑定）、F-57（规则集不可复现，缺溯源哈希）；本缺陷**尚无台账项**，待登记。
 
-**本轮处置状态**：未合并（门禁 fail-closed）；可选路径 = 回退本分支引擎改动 / 先落 fix 带 bootstrap 例外 / 人工例外合并（后者与准入标准 §3.1「T1 无独立 profile waiver」冲突，仅作记录）。
+**本轮处置状态（2026-11-21 已裁决并执行）**：人裁走「撤出」路径（change `defer-fingerprint-exclude-face`）——回退实现三处至 master 基线（`9e56de9b`）+ 撤出 `converge-fingerprint-exclude-face`（`8c93d702`）+ 台账回写。回退后双引擎同口径（同一 blob），门禁仅剩「证据过期」待重取证。
+
+**台账回执（master 侧，`f33f3600` 已推送）**：F-93 / F-79 → `待修`（回池，去向注明撤出与前置）；**F-139** 登记（本缺陷：指纹口径不可观测，`make-fingerprint-scheme-comparable` 拟立）；**F-140** 登记（`ledger.py append` 不渲染投影的 CLI 缺陷——追加后 checker 必红，本轮以手动 render 补偿对齐）。
 
 **最后更新**：2026-11-20
 **版本**：0.1
