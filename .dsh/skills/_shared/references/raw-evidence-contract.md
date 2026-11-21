@@ -1,0 +1,35 @@
+# raw 证据外置契约（raw-evidence-contract）
+
+本文档是 raw 原始件**外置形态的跨能力契约**（change repo-volume-budget，D-26 裁决 B1）：raw 原始件不入仓，仓内只留可校验指针。消费方：`and-feature-qualify`（收证外置）、`and-env-tidy`（审计与预算测量）、`and-localenv-clean`（外置根保护）、`and-feature-discard`（回收对账）。
+
+> 引用基准：AndOps 仓库根。
+
+## 一、对象与落点
+
+| 对象 | 落点 | 说明 |
+|---|---|---|
+| 外置原件 | `~/.andops/evidence/<项目>/` | zip 压缩包，按采集轮次命名 |
+| manifest | `dev-notes/raw/manifest.jsonl` | 仓内唯一指针面，append-only JSONL |
+| 外置工具 | `../scripts/raw_evidence.py` | 外置 + 守恒校验的唯一入口 |
+
+## 二、manifest 行 schema
+
+```json
+{"path": "<原仓内路径>", "sha256": "<原始字节哈希>", "bytes": <n>, "archive": "<外置相对路径>", "round": "<采集轮次标识>", "ts": "<ISO 时刻>"}
+```
+
+- `sha256` 对**原始字节**（非 zip 包）：校验语义 = 可复核原件。
+- `archive` 为相对外置根的路径（如 `2026.11.20-ledger-systemization/raw.zip`）。
+- 幂等键 = `path + round`；重复外置同键报 `duplicate` 不重写。
+
+## 三、守恒判据（外置即校验）
+
+外置动作 [必须] 逐件：zip 外置 → 解压回读 sha256 对拍原文件 → manifest 追加。任一失配 [禁止] 删原文件、[禁止] 记 manifest——即停交人。
+
+## 四、保护
+
+外置根 `~/.andops/evidence/` [必须] 在 `and-localenv-clean` 的 deny-list（机器清理硬地板）。
+
+**最后更新**：2026-11-20
+**版本**：1.0
+**相关文件**：`../scripts/raw_evidence.py`、`../../../dev-notes/raw/manifest.jsonl`、`../../norms/agents-defaults.yaml`（volume 预算段）
