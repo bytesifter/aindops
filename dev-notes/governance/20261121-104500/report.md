@@ -81,6 +81,7 @@
 - 收证回传（与 qualify 同强度）：21 件 `evidence/**`（`unit`×2 + `systest` + `e2e` + `checks` + `runs/` 4 批）回传入库；验收 ① 文件名集合 21/21 相等 ② 逐件 sha256 21/21 相等 ③ 证据移出且恢复被删的 tracked `report.md` 后 T2 树 `git status --porcelain -uall` = 0 行。T2 树在证据收齐后 `git worktree remove` rc=0（无 `--force`）→ 注册消失 + `DIR_GONE`。
 - T2 环境回收：`recycle --env test --branch master` → `{"state":"reclaimed","reason":"删除并复核消失"}`（ns `andops-master` 已消失）；`kubectl get job -A` 无残留；残留 ns 只剩两个未合并分支（`andops-feature-ledger-systemization` / `andops-feature-reclaim-and-fingerprint-scope`，按设计保留）。
 - 失败处置：e2e `fail` **不阻断收口**（判据 `integration-standards.md` §8.3），仅出报告驱动新迭代；根因与台账去向见「异常」与「台账去向复核」。
+- 收口终态复跑（T2 证据入库与台账 F-131 登记之后，2026-11-21 11:25）：`check_issue_ledger.py` rc=0 / `check_demand_backlog.py` rc=0 / `check_norms.py .` rc=0（errors=0 / warnings=0）/ `check_lifecycle_object_list.py` rc=0（14 个实例文件）——与入库前门禁结论一致，无红树。
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行；失败**不阻断收口**，仅出报告驱动新迭代。T2 覆盖按 `delivery` 全层（不继承任何 feature 计划的 `not_needed`）。
 - 环境层适用性：`<声明面根>/andops.yaml` 的 `env=auto` → 环境层适用，按 `delivery` 全层执行；入口未暴露 `warm`（`deploy/deploy.sh` 动词表无 `warm`）→ 预热记「不适用」。
