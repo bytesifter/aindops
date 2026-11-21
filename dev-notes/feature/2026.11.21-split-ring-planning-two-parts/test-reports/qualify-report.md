@@ -5,7 +5,7 @@
 - 受众面：人读面 = 要点 + 各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.9
-- 代码指纹：6aa3a68e5b1e415fa251b6a24f393ca9efdebbfdd8b142bbb9bbd7b365d7113e
+- 代码指纹：010c24fcdff87e42c7e1c53fec102ffaec1060e041984416c8aed909c33f5d6b
 
 ## 要点（先看这里）
 
@@ -37,7 +37,7 @@
 | 7. 单元测试 | 不适用 | 测试计划 `unit: not_needed`（表态已确认）；`ensure-ready` 在步骤 8 执行 |
 | 8. 构建/部署 | 执行 | `check --json` = `{"overall":"pass"}`；`build` 幂等成功（空镜像清单）；`up --env test` 建 ns `andops-feature-split-ring-planning-two-parts`（测试执行载体） |
 | 9. 系统内 / 端到端 | 不适用 | 测试计划 `systest` / `e2e` 均 `not_needed`；static 检查（声明义务，非测试层）在步骤 10 执行 |
-| 10. 证据 | 执行 | `latest/checks/shell-syntax.json`（rc=0、指纹 `6aa3a68e`）+ `runs/20261121-090756-6aa3a68/` 归档回传（文件集合相等、blob 双侧全等、回传后目标机工作树 status 空）；`qualify-report.md`、`consistency-report.md` |
+| 10. 证据 | 执行 | `latest/checks/shell-syntax.json`（rc=0、指纹 `010c24fc`，终版）+ `runs/20261121-091451-010c24f/` 归档回传（blob 双侧全等、回传后目标机工作树 status 空；首取 `6aa3a68e` 因 F-79 自指循环失效作废，见偏差记账）；`qualify-report.md`、`consistency-report.md` |
 | 11. 提交并推送 | 执行 | 证据随分支提交（`77abb330` + 本报告提交）后再次 push |
 
 ## 阶段耗时与目标
@@ -54,8 +54,9 @@
 | 位置 | 偏差 | 判定依据 |
 |------|------|---------|
 | 门禁 #5 迭代解析 | 迭代 README 首次缺 `**分支**` 行 → 引擎 `iteration_status=mismatch` → `plan_source=null` → 三层视同 needed（表态段被吞）；补行后重跑闭合 | AGENTS-docs §1.8 声明该行已废止 vs 引擎 `worktree_merge_check.py` 身份解析仍依赖——norm-引擎落差，记实施发现（见下节），非本轮变更引入 |
-| 步骤 10 回传后 | 目标机工作树 3 件证据副本经白名单 `git clean -fd -- <3 路径>` 清除（回传入库 blob 全等 = same-path-equal 证明），status 复核为空 | safety-redlines §三（白名单 clean 非 --force，路径来自取证）；AGENTS-test §3.2 判据③ |
+| 步骤 10 回传后 | 目标机工作树证据副本经白名单 `git clean -fd -- <逐件路径>` 清除（回传入库 blob 全等 = same-path-equal 证明），status 复核为空 | safety-redlines §三（白名单 clean 非 --force，路径来自取证）；AGENTS-test §3.2 判据③ |
 | 步骤 8 | build / up 对 docs-only 迭代仍执行 | 声明面 `test_units` 的 carrier = shared-runner：static 检查 Job 与未来层测试的 ns 执行载体由 `up` 建（`deploy/project.yaml`：「先测试、后构建」执行载体语义）；非 D-16 短路场景（该需求待立项） |
+| 步骤 11 终态复核 | 首次复跑 `allowed=false`：提交 `lifecycle.json`（C 表，非指纹排除面）使树指纹变化 → 既有证据指纹 `6aa3a68e` 失效；按新树 `010c24fc` 重取证回传闭合 | F-79 自指循环（在册，修复 change 已派发未达本基线）；C 表为 lifecycle 契约义务（§四.C），指纹排除面收敛归 `converge-fingerprint-exclude-face` |
 | 内容面审计 | design 面审计按 skill 入参「指定文档」形态收敛到本轮六文件 | and-design-audit 入参定义支持指定文档；收敛声明与依据留痕于审计报告（base-definition §三） |
 
 ## 三件套语义对齐结论（AI 判定）
