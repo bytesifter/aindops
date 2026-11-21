@@ -15,6 +15,7 @@
 **批次**：2026.11.21
 **change 清单**：split-ring-planning-two-parts
 **内容面**：design
+**分支**：feature/split-ring-planning-two-parts
 
 **最后更新**：2026-11-21
 **版本**：0.1
