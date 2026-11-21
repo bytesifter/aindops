@@ -5,7 +5,7 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.9
-- 代码指纹：901f4ceb3c58c1a6c2b730f6e8d59dceeacac54943efa2739331cd23dd541e13
+- 代码指纹：1fbc884（撤出轮重取证 @ `c939777e`；旧 901f4ce 证据随撤出作废）
 
 ## 要点（先看这里）
 
@@ -35,17 +35,17 @@
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL = 0；明细 `test-reports/consistency-report.md` |
 | 5. 推送 | 执行 | `push -u origin feature/reclaim-and-fingerprint-scope` rc=0（尖端与本地一致） |
 | 6. 检出 | 执行 | 目标机 fetch + `git worktree add ~/.andops/worktrees/andops/feature/reclaim-and-fingerprint-scope` rc=0 |
-| 7. 单元测试 | 执行 | unit/andops 538/538 pass（70s）；unit/cli 115 pass / 2 skipped（83s） |
+| 7. 单元测试 | 执行 | unit/andops 639/639 pass（79s，含 master 新用例）；unit/cli 115 pass / 2 skipped（47s） |
 | 8. 构建/部署 | 执行 | `build` rc=0（零清单幂等）；`up --env test --branch …` rc=0 |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest` / `e2e` 均 `not_needed` 且带非空理由（零工作负载、无交互面）；按 `AGENTS-test.md` §3.1 显式豁免 |
-| 10. 证据 | 执行 | 13 件回传（latest 5 + runs 8，均为指纹 901f4ce）；两侧 sha256 逐件相等；目标机工作树 `status -uall` = 0 行 |
+| 10. 证据 | 执行 | 撤出轮重取证 13 件（latest 5 + runs 8 @ `1fbc884`）；两侧 sha256 逐件相等；目标机 latest 已还原；目标机工作树 `status -uall` = 0 行 |
 | 11. 提交并推送 | 执行 | 证据 + 报告 + `lifecycle.json` 提交后推送；最终尖端 `6ed96a38`，`origin` 一致 |
 
 ## 阶段耗时与目标
 
 | 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
 |------|-------------|---------|------|------|
-| unit | 70（andops）/ 83（cli） | — | — | 无 |
+| unit | 79（andops）/ 47（cli） | — | — | 无 |
 | systest | — | 240 | — | 计划豁免，无对象 |
 | e2e | — | 240 | — | 计划豁免，无对象 |
 | static | — | — | — | `shell-syntax` rc=0，耗时未计量 |
@@ -104,5 +104,14 @@
 
 **台账回执（master 侧，`f33f3600` 已推送）**：F-93 / F-79 → `待修`（回池，去向注明撤出与前置）；**F-139** 登记（本缺陷：指纹口径不可观测，`make-fingerprint-scheme-comparable` 拟立）；**F-140** 登记（`ledger.py append` 不渲染投影的 CLI 缺陷——追加后 checker 必红，本轮以手动 render 补偿对齐）。
 
-**最后更新**：2026-11-20
-**版本**：0.1
+
+## 撤出轮记录（2026-11-21，change `defer-fingerprint-exclude-face`）
+
+- **回退**：`9e56de9b` 把引擎 / 单测 / `AGENTS-test.md` §3.2 三处恢复 master 基线（5 段排除面）——双引擎同口径（blob 同一 `71f882f5`，两面门禁同一结论）。
+- **撤出**：`8c93d702` 删 `converge-fingerprint-exclude-face`（内容留存 `06387278` / `69fa0702` 历史可还原）+ 页脚重声明 + 三件套「已撤出」段。
+- **台账回执**（master `f33f3600` 已推送）：F-93 / F-79 → `待修` 回池；F-139（指纹口径不可观测）/ F-140（`ledger.py append` 不渲染投影）登记，均指向拟立 change。
+- **重取证**：`c939777e` @ 指纹 `1fbc884`——unit/andops 639 pass（79s）、unit/cli 115+2skip（47s）、static rc=0；回传 13 件两侧哈希相等；目标机工作树已还原。
+- **守卫**：`check_norms` rc=0 / `check_contracts` OK / `check_skill_copy_sync` 0 不一致；`check_skill_contracts` 1 处命中为 master 既有红（`skill-map.md:157`「两件套」，F-140 同轮发现面）；全量 `pytest` 608 passed。
+
+**最后更新**：2026-11-21
+**版本**：0.2
