@@ -143,43 +143,6 @@
 | F-82 | 入口 `recycle` 的 ns 判据 fail-open：无 kubectl 上下文侧退化为 `absent`，漏回收且留假终态 | fail-closed-recycle-execution-side（归档 2026-11-18-fail-closed-recycle-execution-side，merge a1c1e8af；`ns_state` 三态单一实现 + unreachable → `retained` 附因 + rc=2 零删除 + 删除后复核不可得 → `failed` rc=1；(5-k)/(5-l)/(13-i) 契约断言 + e2e recycle×2 真机首验） | 2026-11-18 |
 | F-83 | 同步 `test --layer static` / unit 收证后只删一次性域、不删 Job，Complete Job 常驻 ns | cleanup-static-job（归档 2026-11-18-cleanup-static-job，merge a1c1e8af；同步与异步 `test --collect` 同款收证即删 Job（删除失败只记账、TTL 兜底），(7-e)/(13-i) 断言「删 Job 恰 2 笔」） | 2026-11-18 |
 | F-96 | 门禁对「考古还原」历史迭代误判三件套 + 形态读取不看 ref（后者为独立缺陷，另登 F-109） | 拒绝（方向废弃）：形态豁免方案不成立——迁移产物不应按迭代判定，主张并入 F-108；change 未立项即删、无 commit；独立缺陷已拆出 → F-109 | 2026-11-20 |
-| F-01 | `test --collect` 只搬文件不派生 `summary.json`，异步证据不可被 G3 寻址 | close-async-evidence | 2026-11-12 |
-| F-03 | e2e 演练 `up --env ${envname}` 未传 `--env` 时变空值 | close-async-evidence | 2026-11-12 |
-| F-05 | 准入链被绕过：master 已 fast-forward、门禁 `carried []` 空跑 | enforce-admit-merge-form | 2026-11-12 |
-| F-11 | 问题无记录落点 | record-known-issues（change 已归档） | 2026-11-11 |
-| F-17 | `and init` 的 `--target` 缺省恒为 `opencode`，不探测本机宿主、也不强制显式 | migrate-self-host-face-to-dsh（change 已归档） | 2026-11-11 |
-| F-18 | 已装一个宿主后再 `init` 另一宿主会产出双声明面，触发 `declaration_root` 的「声明面分裂」fail-closed | migrate-self-host-face-to-dsh（change 已归档） | 2026-11-11 |
-| F-19 | 迁面后 `registry-ui-surface.test.sh` 仍硬编码 `.opencode/machines`，systest 1/28 失败 | fix-declaration-residue | 2026-11-12 |
-| F-20 | `wait --job` 对 async Job 的 rc 误报：Job 内 `runner rc=1`，wait 返回 `rc=0` | close-async-evidence | 2026-11-12 |
-| F-15 | 已合并存量远端分支无批量回收路径（113 条只增不减） | close-reclaim-chain（乙档批量兜底 + P4 归零 113→0，逐条 SHA 入治理报告 20261112-142700） | 2026-11-12 |
-| F-21 | 入口 `recycle` 七类快照采集失败即全停，ns / 镜像 tag 无法回收 | close-reclaim-chain（判据解耦：空候选免采 / 逐类记因 / ns 删除与镜像判据解耦；P4 实测 ns 37→0） | 2026-11-12 |
-| F-23 | 归档就绪的 complete change 无入口回收入 `archive/` | close-reclaim-chain（4.4）+ 本轮 admit 归档 close-reclaim-chain / declare-priority-rules，并补归档滞留的 iteration-as-declared-unit / add-dsh-target（归档债归零） | 2026-11-12 |
-| F-24 | 目标机历史工作树带生成证据，`worktree remove` 被拒且无授权清理通道 | close-reclaim-chain（「可由 git 还原」判据落地 3.6 + 本地 4→0；目标机历史存量工作树仍在，交 discard 乙档批量；本轮对象由 admit 生命终点回收） | 2026-11-12 |
-| F-29 | 测试 Job 无 TTL / 收证后不清理，Completed pod 与 Job 永久累积 | close-reclaim-chain（`ttlSecondsAfterFinished` + 收证即删 + `sweep_orphans` 对象侧对账；P4 实测 Job 67→1） | 2026-11-12 |
-| F-35 | 台账既有开放行未回填分数 [标签] 记法 | 本轮台账全表回填（declare-priority-rules 校准锚 §D9 转录 + F-33..F-36 首评） | 2026-11-12 |
-| F-34 | `AGENTS-priority.md` §六 `P0 + 已派发` 组合合法性待裁决，checker 断言无法落地 | wire-priority-contract-consumers（判据 §六落 F-34 裁决：`P0 + 已派发` 合法 / `P0 + 暂缓` 非法；checker 断言落地，单测 10/10，本轮 admit 合并 c8fdeaef） | 2026-11-13 |
-| F-27 | master 集成证据不闭合（排除面 + 一轮一目录） | fix-integration-evidence-integrity（排除面扩 docs/articles，ce82e525）+ fix-ev-root-clobber-in-verb-test（verb_test 裸 local 显式继承，8a83d0bc）；T2 实证四层证据单目录落点（收口报告 20261113-231612） | 2026-11-13 |
-| F-25 | 迁移残留清零：未跟踪 `.opencode/` 已删、`101/115.env` 与 `deploy/project.yaml` 注释已改指 `.dsh`、`exec-env.local.env` 在位 | 注释改指随 define-andops-2x 合并；残留目录经用户授权于 2026-11-13 admit 删除（证据见 `dev-notes/governance/20261113-145709/report.md`） | 2026-11-13 |
-| F-22 | dsh 状态读取面已交付：项目 / 会话 / 归档 / 闲置 / 工作树接入既有源链；会话删除按能力登记 `N/A` 引导人工 | add-dsh-state-reader（归档 2026-11-14-add-dsh-state-reader，merge a0221c61；R-1..R-9 全绿，集成收口报告 20261114-140507） | 2026-11-14 |
-| F-04 | 根 `dev-notes/test-reports/` 回落收容退役：证据落点收敛两类、门禁单路径寻址、入口缺迭代目录拒跑 | retire-fallback-evidence-face（归档 2026-11-14-retire-fallback-evidence-face，merge 332d06a0；收口报告 20261114-140507） | 2026-11-14 |
-| F-32 | 运行日志退出证据留档闭集：runs 归档不含 `*.log`，闭集 = junit / rc / suites.rc / summary | retire-fallback-evidence-face（(11-g) 契约断言与迁移守恒通过；归档 2026-11-14-retire-fallback-evidence-face，merge 332d06a0） | 2026-11-14 |
-| F-07 | qualify 报告模板补「内容面审计」节，与 SKILL 要求一致 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`templates/qualify-report.md:77` 节 + 版本记录 `:105`） | 2026-11-16 |
-| F-30 | 准入豁免语义分离：T1 只豁免证据义务、T2 不继承计划 `not_needed`、T2 跳层须独立人工确认记录 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §3.1 + `integration-report.md`「T2 豁免」表 `:75`） | 2026-11-16 |
-| F-31 | 门禁读面写死 `--dir <feature worktree>`，禁止以 master 读未合并分支的计划与证据 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §三「门禁读面」） | 2026-11-16 |
-| F-36 | recycle 两条防护：含 Running pod 的 ns 拒收回 + `*/runner-*` 平台件保留集 | closeout-reclaim-channel（merge 5fe81de6 / bd52e66c；`deploy/deploy.sh:1564-1568` / `:1636-1638`）；无 deadline / 健康度感知的过度拒收另立 F-61 | 2026-11-16 |
-| F-43 | T2 每轮独立 detached 工作树 `master-t2-<时间戳>` @ `origin/master`，不复用共享 master worktree | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §8.1） | 2026-11-16 |
-| F-44 | T2 证据提交前复跑台账 / 规范检查器，非零先修正再入库 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §8.3「证据入库前复跑门禁」）；同节 `check_norms` 示例参数错与章号重号另立 F-63 | 2026-11-16 |
-| F-46 | e2e 契约步以 `env -u EV_ROOT -u EV_LATEST` 隔离调用方证据面 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`deploy/deploy.sh:1299` + `deploy/tests/entry-contract.test.sh` (15-a)/(15-b)） | 2026-11-16 |
-| F-50 | qualify 收证的 `runs/` 原始件回传入库（三项验收），admit 侧同强度 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`verify-standards.md` §7.1 + `integration-standards.md` §8.2；本轮实测三项验收全满足） | 2026-11-16 |
-| F-51 | C 表 `blocked` 行终态推进（owner / 触发器 / 回写）落地 | closeout-reclaim-channel（merge 5fe81de6 / bd52e66c；`lifecycle-object-contract.md` §4.3 推进表 + §五 阶段 owner 回写） | 2026-11-16 |
-| F-54 | 落点外游离物审计升级为物主三分动作 + 验收 + 下轮复核 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`governance-standards.md:64-71` + `governance-report.md:179` 新节） | 2026-11-16 |
-| F-28 | 盘面源不可得时空集被当作真实空集（fail-open） | fix-governance-dataplane-failopen（归档 2026-11-17，merge ec036190；`data_plane` 三态 + classify 拒判矩阵 + 门禁同一原因码；`test_data_plane` / `test_worktree_classify`） | 2026-11-17 |
-| F-52 | dsh `projcache` 源把项目全部会话折叠到 master 目录，classify「无会话」判定失真 | fix-governance-dataplane-failopen（归档 2026-11-17，merge ec036190；`project_session_dirs` 正向计算 + 归属取会话目录 + 首帧 cwd 只作 mismatch 校验） | 2026-11-17 |
-| F-69 | Windows 下盘点 `changes_source` 退化为 `cli-failed`（`.cmd` shim 不可执行） | fix-governance-dataplane-failopen（归档 2026-11-17，merge ec036190；`resolve_executable` 经 which/PATHEXT，解析失败记 `unresolved:<name>`；本轮实测盘点 `data_plane.changes=ok`） | 2026-11-17 |
-| F-64 | 安全地板 §三 判据① 无「工具生成忽略物」例外，目标机工作树缓存件永不满足可删条件 | close-target-worktree-reclaim（归档 2026-11-17，merge ec036190；`safety-redlines.md` §三 判据① 例外 + 三前提 + 白名单；本轮实测目标机 327 件 / 本机 76 件缓存按例外回收成功） | 2026-11-17 |
-| F-82 | 入口 `recycle` 的 ns 判据 fail-open：无 kubectl 上下文侧退化为 `absent`，漏回收且留假终态 | fail-closed-recycle-execution-side（归档 2026-11-18-fail-closed-recycle-execution-side，merge a1c1e8af；`ns_state` 三态单一实现 + unreachable → `retained` 附因 + rc=2 零删除 + 删除后复核不可得 → `failed` rc=1；(5-k)/(5-l)/(13-i) 契约断言 + e2e recycle×2 真机首验） | 2026-11-18 |
-| F-83 | 同步 `test --layer static` / unit 收证后只删一次性域、不删 Job，Complete Job 常驻 ns | cleanup-static-job（归档 2026-11-18-cleanup-static-job，merge a1c1e8af；同步与异步 `test --collect` 同款收证即删 Job（删除失败只记账、TTL 兜底），(7-e)/(13-i) 断言「删 Job 恰 2 笔」） | 2026-11-18 |
-| F-96 | 门禁对「考古还原」历史迭代误判三件套 + 形态读取不看 ref（后者为独立缺陷，另登 F-109） | 拒绝（方向废弃）：形态豁免方案不成立——迁移产物不应按迭代判定，主张并入 F-108；change 未立项即删、无 commit；独立缺陷已拆出 → F-109 | 2026-11-20 |
 | F-39 | 声明面候选清单收敛为 `agents-defaults.yaml` `hosts` 段单一权威（`declaration_root.py` / `.sh` 活读该段、内联副本删除 + 清单一致性 / 写点白名单守卫），双面 fail-closed 改给可执行处置三要素，F-18 复发路径结构性收敛 | harden-declaration-face-uniqueness（归档 `openspec/changes/archive/2026-11-21-harden-declaration-face-uniqueness`，merge 768d7283） | 2026-11-21 |
 | F-55 | `regex_line_scan` 行首锚定语义写入 `SKILL.md` 原语表，抽取期未自锚定的 `pattern` 记 `coverage_gaps`（不再静默 0 命中，`match` 执行语义不变） | fix-engine-silent-pass（归档 `openspec/changes/archive/2026-11-21-fix-engine-silent-pass`，merge 83e850a4） | 2026-11-21 |
 | F-56 | 被检文件解码改 `utf-8-sig`：BOM 不再使标题类规则与 front matter 判等失配，`bytes_fact` 的 bom / encoding 事实不受影响 | fix-engine-silent-pass（归档 `openspec/changes/archive/2026-11-21-fix-engine-silent-pass`，merge 83e850a4） | 2026-11-21 |
@@ -191,4 +154,4 @@
 
 
 **最后更新**：2026-11-21
-**版本**：e210
+**版本**：e173
