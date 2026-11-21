@@ -15,14 +15,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "主体风险面是标准库引擎（append/render/query/stats/accept/migrate/外置/测量），pytest 全绿 + 四守卫即单元层覆盖（2026-11-21 人确认）"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: not_needed
+    reason: "本仓零工作负载（deploy/ 空镜像清单），无 systest 测试单元可装配；入口判 not_applicable 留因（2026-11-21 人确认）"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: not_needed
+    reason: "环境层无对象（零工作负载 + 空镜像清单）；环境层证据记 not_executed + 原因，不阻断闭环（2026-11-21 人确认）"
 ```
 
 （唯一人确认点：三层表态待人口确认后写入——起草不代选。）
