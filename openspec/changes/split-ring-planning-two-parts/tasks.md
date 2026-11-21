@@ -20,7 +20,7 @@
 
 ## 5. 集成校验
 
-- [ ] 5.1 文档更新 六文件全量纪律自检：页脚「最后更新」= 本 change 日期且「版本」= 1.3.0；每份 docs 文档「定位 / 读者 / 不覆盖」三件齐；docs/README.md 链接可达（含 skill-map 新节锚）；全文简体中文、无 SHALL / MUST、模态一律方括号（AGENTS-writing）；术语与 AGENTS-glossary.md 环 / 载体词条一致。验证：逐项核对结果记入迭代验证报告（dev-notes，收口阶段产出）。
+- [x] 5.1 文档更新 六文件全量纪律自检：页脚「最后更新」= 本 change 日期且「版本」= 1.3.0；每份 docs 文档「定位 / 读者 / 不覆盖」三件齐；docs/README.md 链接可达（含 skill-map 新节锚）；全文简体中文、无 SHALL / MUST、模态一律方括号（AGENTS-writing）；术语与 AGENTS-glossary.md 环 / 载体词条一致。验证：逐项核对结果记入迭代验证报告（dev-notes，收口阶段产出）。
 
 ## Workflow follow-up
 
