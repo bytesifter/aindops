@@ -1,6 +1,6 @@
 ---
 name: and-requirement-harvest
-version: 0.1.0
+version: .0.1.1
 description: "and-requirement-harvest 需求采集（capability，只读）：从 docs / norms / code / 台账 / change 五轮采集，产出候选（含**建议**类型）+ 变更覆盖矩阵 + 证据，报告落 dev-notes/analysis/。只采候选、不改 docs、不写台账、不消费他轮审计报告。反触发：设计文档审计（走 and-design-audit）、规范审计（走 and-norm-audit）、实现审计（走 and-implementation-audit）、change 上游审计（走 and-upstream-audit）、台账登记 / 判型 / 定级（走 and-workitem-register / and-workitem-grade）、准出 / 准入（走 and-feature-qualify / and-feature-admit）。"
 metadata:
   requires:
@@ -25,12 +25,18 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| 项目根 | 待采集的树 | 无（须可定位） |
-| 采集范围 | `capability-docs` / `full` | `capability-docs` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| 项目根 | 必填 | — | 路径 | 不适用（无引擎消费面） | 停止并报原因 |
+| 采集范围 | 可选 | `capability-docs` | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+
+- 项目根：待采集的树
+- 采集范围：`capability-docs` / `full`
 
 输出：`dev-notes/analysis/<YYYYMMDD>-requirements-harvest/report.md`。
+
 
 ## 安全红线
 

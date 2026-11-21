@@ -1,6 +1,6 @@
 ---
 name: and-iteration-draft
-version: 0.1.0
+version: .0.1.1
 description: "迭代三件套起草（能力 · 只读输出草案）：从 change 工件（proposal / design / tasks）+ 本轮 diff + 迭代页脚派生 requirements / design / test-plan 草案（按 _shared 模板三段契约），分层表态留空待人确认；不覆盖已有文件、不代人选表态、不生成测试证据。当用户要求为本迭代起稿或补齐三件套时使用。反触发：准出 / 准入（走 and-feature-qualify / and-feature-admit）、需求采集（走 and-requirement-harvest）、台账登记（走 and-workitem-register）、审计（走 5 审计 skill）。"
 metadata:
   requires:
@@ -26,10 +26,16 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `迭代` | 迭代目录（可解析时自动） | 自动解析 |
-| `change` | 本轮承载的 change 名 | 迭代页脚 `**change 清单**` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `迭代` | 可选 | 自动解析 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `change` | 可选 | 迭代页脚 `**change 清单**` | 路径 | 不适用（无引擎消费面） | 取声明默认 |
+
+- `迭代`：迭代目录（可解析时自动）
+- `change`：本轮承载的 change 名
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

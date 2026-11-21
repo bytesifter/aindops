@@ -36,6 +36,12 @@ demo
 
 ## 入参
 
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `--scope` | 可选 | `—` | 枚举(全量/点名) | 不适用（无引擎消费面） | 取声明默认 |
+
 demo
 
 ## 安全红线
@@ -327,3 +333,136 @@ def test_modality_py_hit_and_tests_exempt(monkeypatch, tmp_path):
     issues = guard.modality_issues()
     assert len(issues) == 1
     assert "worktree_x.py" in issues[0]
+
+
+# ---------- 入参表 I6a / I6b（change make-skill-inputs-executable 2.x） ----------
+
+INPUT_HEADER = ("| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |\n"
+                "|------|------|------|------|----------|----------|\n")
+
+
+def _replace_input_section(text: str, new_section: str) -> str:
+    """把「## 入参」到下一个二级标题之间的内容整体替换。"""
+    start = text.index("## 入参")
+    end = text.index("\n## ", start + 1)
+    return text[:start] + new_section + text[end:]
+
+
+def test_input_table_missing_flagged(monkeypatch, tmp_path):
+    """入参章无表 -> I6a 红（章存在不再是充分条件）。"""
+    root = setup_root(monkeypatch, tmp_path)
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\ndemo\n\n"))
+    issues = guard.chapter_issues()
+    assert any("入参" in i and "表" in i for i in issues), issues
+
+
+def test_input_table_missing_column_flagged(monkeypatch, tmp_path):
+    """少一列（缺「缺席行为」）-> I6b 红。"""
+    root = setup_root(monkeypatch, tmp_path)
+    table = ("| 参数 | 必填 | 默认 | 类型 | 引擎绑定 |\n"
+             "|------|------|------|------|----------|\n"
+             "| `--scope` | 可选 | `—` | 枚举 | 不适用（无引擎消费面） |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    issues = guard.chapter_issues()
+    assert any("缺席行为" in i for i in issues), issues
+
+
+def test_input_table_required_value_outside_closure_flagged(monkeypatch, tmp_path):
+    """必填列写「必须」等闭集外字样 -> I6b 红。"""
+    root = setup_root(monkeypatch, tmp_path)
+    table = (INPUT_HEADER +
+             "| `--scope` | 必须 | `—` | 枚举 | 不适用（无引擎消费面） | 取声明默认 |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    issues = guard.chapter_issues()
+    assert any("必填" in i for i in issues), issues
+
+
+def test_input_table_absence_behavior_blank_or_vague_flagged(monkeypatch, tmp_path):
+    """必填行缺席行为留空 / 写「视情况」-> I6b 红。"""
+    root = setup_root(monkeypatch, tmp_path)
+    for cell in ("", "视情况"):
+        table = (INPUT_HEADER +
+                 f"| `--scope` | 必填 | `—` | 枚举 | 不适用（无引擎消费面） | {cell} |\n")
+        write(root / "skills" / "and-demo" / "SKILL.md",
+              _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+        issues = guard.chapter_issues()
+        assert any("缺席行为" in i for i in issues), (cell, issues)
+
+
+def test_input_table_compliant_fixture_passes(monkeypatch, tmp_path):
+    """六列齐全 + 闭集取值的正面夹具 -> 无 issue。"""
+    setup_root(monkeypatch, tmp_path)
+    assert guard.chapter_issues() == []
+
+
+# ---------- 引擎绑定 I6c（3.x） ----------
+
+def _write_script(root: Path, rel: str, body: str) -> None:
+    write(root / rel, body)
+
+
+def test_binding_script_missing_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    table = (INPUT_HEADER +
+             "| `--item` | 必填 | `—` | 编号 | `skills/_shared/nope.py --item` | 停止并报原因 |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    issues = guard.binding_issues()
+    assert any("nope.py" in i for i in issues), issues
+
+
+def test_binding_flag_not_in_script_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    _write_script(root, "skills/_shared/engine.py",
+                  "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--item')\n")
+    table = (INPUT_HEADER +
+             "| `--items` | 必填 | `—` | 编号 | `skills/_shared/engine.py --items` | 停止并报原因 |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    issues = guard.binding_issues()
+    assert any("--items" in i for i in issues), issues
+
+
+def test_binding_not_applicable_passes(monkeypatch, tmp_path):
+    setup_root(monkeypatch, tmp_path)
+    assert guard.binding_issues() == []
+
+
+def test_binding_positive_switch_flag_passes(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    _write_script(root, "skills/_shared/engine.py",
+                  "import argparse\nap.add_argument('--item', action='append')\n")
+    table = (INPUT_HEADER +
+             "| `--item` | 必填 | `—` | 编号 | `skills/_shared/engine.py --item` | 停止并报原因 |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    assert guard.binding_issues() == []
+
+
+def test_binding_verb_form_passes(monkeypatch, tmp_path):
+    """动词族形态：deploy/deploy.sh test --async（verb_test 声明 + case 分支）。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_script(root, "deploy/deploy.sh",
+                  "verb_test() {\n  while [ $# -gt 0 ]; do\n    case \"$1\" in\n"
+                  "      --async) async=1; shift ;;\n    esac\n  done\n}\n")
+    table = (INPUT_HEADER +
+             "| `--async` | 可选 | `—` | 布尔 | `deploy/deploy.sh test --async` | 取声明默认 |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    assert guard.binding_issues() == []
+
+
+def test_binding_comment_only_mention_flagged(monkeypatch, tmp_path):
+    """注释里出现 --x 但参数解析段无该分支 -> I6c 红（[禁止] 写了没人消费判绿）。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_script(root, "skills/_shared/engine.py",
+                  "# 历史参数 --legacy 已迁移，勿用\nX = 1\n")
+    table = (INPUT_HEADER +
+             "| `--legacy` | 可选 | `—` | 文本 | `skills/_shared/engine.py --legacy` | 取声明默认 |\n")
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
+    issues = guard.binding_issues()
+    assert any("--legacy" in i for i in issues), issues

@@ -74,6 +74,12 @@ CHAPTER_PATTERNS = (
 TOP_LEVEL_FIELDS = {"name", "version", "description", "metadata"}
 METADATA_FIELDS = {"requires", "distribute"}
 
+# I6a / I6b / I6c 入参表形态（权威：`_shared/references/skill-input-contract.md`）
+INPUT_TABLE_COLUMNS = ("参数", "必填", "默认", "类型", "引擎绑定", "缺席行为")
+INPUT_REQUIRED_VALUES = ("必填", "可选")
+INPUT_ABSENCE_VALUES = ("停止并报原因", "取声明默认")
+INPUT_NOT_APPLICABLE = "不适用（无引擎消费面）"
+
 SCAN_GLOBS = (
     "AGENTS.md",
     "README.md",
@@ -310,6 +316,152 @@ def closeout_reference_issues() -> list[str]:
     return issues
 
 
+def _chapter_section(body: str, concept: str) -> str | None:
+    """取指定二级标题下的正文（到下一个二级标题为止）；章不存在 -> None。"""
+    m = re.search(rf"^##\s+.*{re.escape(concept)}.*$", body, re.M)
+    if not m:
+        return None
+    rest = body[m.end():]
+    m2 = re.search(r"^##\s", rest, re.M)
+    return rest[:m2.start()] if m2 else rest
+
+
+def _md_table_rows(section: str) -> list[list[str]]:
+    """解析节内第一张 Markdown 表：返回 [表头行, 数据行...]；无表 -> []。"""
+    rows: list[list[str]] = []
+    for line in section.splitlines():
+        s = line.strip()
+        if s.startswith("|") and s.endswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if all(c and set(c) <= set("-: ") for c in cells):
+                continue  # 分隔行
+            rows.append(cells)
+        elif rows:
+            break  # 第一张表结束
+    return rows
+
+
+def input_table_issues() -> list[str]:
+    """I6a / I6b：入参章须含结构化表（列闭集 + 取值闭集）。
+
+    形态权威：`_shared/references/skill-input-contract.md`（本守卫是其唯一实现面）。
+    """
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, body = parse_frontmatter(skill_md)
+        if is_placeholder_skill(data):
+            continue
+        section = _chapter_section(body, "入参")
+        if section is None:
+            continue  # 章缺失由 chapter_issues 的章断言覆盖
+        rows = _md_table_rows(section)
+        if not rows:
+            issues.append(
+                f"{rel(skill_md)}：入参章缺结构化表（六列闭集见 references/skill-input-contract.md）")
+            continue
+        header, data_rows = rows[0], rows[1:]
+        missing = [c for c in INPUT_TABLE_COLUMNS if c not in header]
+        if missing:
+            issues.append(f"{rel(skill_md)}：入参表缺列 {'、'.join(missing)}")
+            continue
+        col = {c: header.index(c) for c in INPUT_TABLE_COLUMNS}
+        for row in data_rows:
+            if len(row) <= max(col.values()):
+                issues.append(f"{rel(skill_md)}：入参表行列数不足（表头 {len(header)} 列，行 {len(row)} 列）")
+                continue
+            required = row[col["必填"]].strip()
+            absence = row[col["缺席行为"]].strip()
+            if required not in INPUT_REQUIRED_VALUES:
+                issues.append(
+                    f"{rel(skill_md)}：入参表「必填」列取值 `{required}` 不在闭集"
+                    f"（{ ' / '.join(INPUT_REQUIRED_VALUES) }）")
+            if absence not in INPUT_ABSENCE_VALUES:
+                issues.append(
+                    f"{rel(skill_md)}：入参表「缺席行为」列取值 `{absence}` 不在闭集"
+                    f"（{' / '.join(INPUT_ABSENCE_VALUES)}）")
+    return issues
+
+
+def binding_issues() -> list[str]:
+    """I6c：引擎绑定可解析（脚本存在 + 参数解析段命中，或显式「不适用」）。
+
+    判定口径见 `_shared/references/skill-input-contract.md` §三：注释 / 文档串里的字样不算命中。
+    """
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, body = parse_frontmatter(skill_md)
+        if is_placeholder_skill(data):
+            continue
+        section = _chapter_section(body, "入参")
+        if section is None:
+            continue
+        rows = _md_table_rows(section)
+        if not rows or "引擎绑定" not in rows[0]:
+            continue  # 表 / 列缺失由 I6a / I6b 报
+        col = rows[0].index("引擎绑定")
+        for row in rows[1:]:
+            if len(row) <= col:
+                continue
+            binding = row[col].strip().strip("`").strip()
+            if not binding:
+                issues.append(
+                    f"{rel(skill_md)}：入参表「引擎绑定」列留空"
+                    f"（[必须] 显式写绑定或「{INPUT_NOT_APPLICABLE}」）")
+                continue
+            if binding == INPUT_NOT_APPLICABLE:
+                continue
+            if binding.startswith("不适用"):
+                issues.append(
+                    f"{rel(skill_md)}：引擎绑定 `{binding}` 措辞非法（须精确写「{INPUT_NOT_APPLICABLE}」）")
+                continue
+            ok, why = _binding_ok(binding)
+            if not ok:
+                issues.append(f"{rel(skill_md)}：引擎绑定 `{binding}` 不可解析（{why}）")
+    return issues
+
+
+def _binding_ok(binding: str) -> tuple[bool, str]:
+    """绑定 `<脚本路径> <参数串>` 可解析判定。"""
+    tokens = binding.split()
+    if not tokens:
+        return False, "空绑定"
+    script = ROOT / tokens[0]
+    if not script.is_file():
+        return False, f"脚本不存在：{tokens[0]}"
+    try:
+        text = script.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False, f"脚本不可读：{tokens[0]}"
+    for tok in tokens[1:]:
+        if tok.startswith("<") and tok.endswith(">"):
+            continue  # 位置参数占位（<仓库根> / <change目录>）
+        if tok.startswith("--"):
+            if _flag_in_parsing_section(text, tok):
+                continue
+            return False, f"{tokens[0]} 参数解析段无 {tok}"
+        if re.search(rf"^verb_{re.escape(tok)}\s*\(\)", text, re.M):
+            continue
+        return False, f"{tokens[0]} 无 verb_{tok}() 声明"
+    return True, ""
+
+
+def _flag_in_parsing_section(text: str, flag: str) -> bool:
+    """参数是否出现在解析面：argparse 声明 / shell case 分支 / 字面比较。"""
+    esc = re.escape(flag)
+    patterns = (
+        rf"add_argument\s*\(\s*['\"]{esc}",          # argparse
+        rf"^\s*{esc}\s*[)|]",                        # case --x)  /  --x|--y)
+        rf"(?:=|==)\s*['\"]{esc}['\"]",              # [ "$1" = "--x" ]
+    )
+    return any(re.search(p, text, re.M) for p in patterns)
+
+
 def chapter_issues() -> list[str]:
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -327,6 +479,7 @@ def chapter_issues() -> list[str]:
         for concept, patterns in CHAPTER_PATTERNS:
             if not any(pattern in heading for heading in headings for pattern in patterns):
                 issues.append(f"{rel(skill_md)}：缺「{concept}」章")
+    issues.extend(input_table_issues())
     return issues
 
 
@@ -483,6 +636,7 @@ def main() -> int:
     names = old_name_hits(ledger)
     modal = modality_issues()
     chapters = chapter_issues()
+    bindings = binding_issues()
     frontmatter = frontmatter_issues()
     templates = template_audience_issues()
     modes = mode_issues()
@@ -496,6 +650,8 @@ def main() -> int:
         print(f"{TAG} 模态：{issue}")
     for issue in chapters:
         print(f"{TAG} 章结构：{issue}")
+    for issue in bindings:
+        print(f"{TAG} 引擎绑定：{issue}")
     for issue in frontmatter:
         print(f"{TAG} frontmatter：{issue}")
     for issue in templates:
@@ -510,6 +666,7 @@ def main() -> int:
         + len(names)
         + len(modal)
         + len(chapters)
+        + len(bindings)
         + len(frontmatter)
         + len(templates)
         + len(modes)
@@ -517,7 +674,8 @@ def main() -> int:
     )
     print(
         f"{TAG} 契约守卫：{total} 处命中（四面 {len(surfaces)} / 旧名 {len(names)} / "
-        f"模态 {len(modal)} / 章结构 {len(chapters)} / frontmatter {len(frontmatter)} / "
+        f"模态 {len(modal)} / 章结构 {len(chapters)} / 引擎绑定 {len(bindings)} / "
+        f"frontmatter {len(frontmatter)} / "
         f"模板声明 {len(templates)} / 模式 {len(modes)} / 收口链 {len(closeout)}）"
     )
     return 1 if total else 0

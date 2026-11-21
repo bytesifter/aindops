@@ -1,6 +1,6 @@
 ---
 name: and-localenv-clean
-version: 0.7.0
+version: .0.7.1
 description: "本机磁盘与应用状态清理（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 clean——年龄门 / 逐文件扫描 / 官方命令 / 提权门 / 应用状态回收（项目档案 / worktree 注册表 / 孤儿会话 / 数据库备份，经 app-reclaim 适配器执行并产出回滚脚本）；deny-list 是硬地板，删除前复验，未知目录与孤儿只进建议箱。一次运行只执行 clean。当用户要求清理本机磁盘垃圾、释放 C 盘空间、清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站、清理 agent 应用历史状态时使用。反触发：迁移 / 搬运 / 改道（走 and-localenv-migrate）、远程测试机治理（走 and-machine-provision / and-machine-repair）、项目环境 / worktree / 会话收敛（走 and-env-tidy）、分区调整 / 卷管理 / 硬件故障。"
 metadata:
   distribute: false
@@ -29,28 +29,50 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `profile` | 操作档：`apply` / `report-only` | `apply` |
-| `age_days` | 年龄门天数（整树机制取子树最大最后写入时间；`file-sweep` 逐文件取单个文件时间） | 14 |
-| `high_risk` | 是否执行 `high` 风险档条目 | 关（只建议） |
-| `deny_list` | 强制跳过路径（含子路径） | 空 |
-| `scan_roots` | 未知发现的扫描根 | 空 |
-| `extra_paths` | 机器声明追加的删除边界 | 空 |
-| `unknown_min_bytes` | 未知目录大小阈值 | 200MB |
-| `scan_depth` | 未知发现下探深度 | 2 |
-| `max_suggestions` | 单次开放建议条数上限 | 5 |
-| `subtree_cap` | 子树遍历条目上限（整树机制） | 50000 |
-| `file_cap` | 逐文件遍历的文件条目上限（仅 `file-sweep` 生效） | 200000 |
-| `subtree_seconds` | 单目标墙钟上限（秒）；计数与删除两阶段各自计时，名义最坏为其两倍 | 60 |
-| `probe_roots` | 存活探针扫描面（容器根，目录级只读观测） | 四容器 |
-| `probe_depth` | 探针下探深度（目录级） | 1 |
-| `probe_budget_seconds` | 孤儿体积结算的全局墙钟预算（秒） | 20 |
-| `app_database` | 应用状态库路径（空则用适配器默认位置） | 空 |
-| `app_active_window_days` | 应用对象判「活跃」的时间窗（天） | 7 |
-| `data_root` | 产物根目录 | `dev-notes/host` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `profile` | 可选 | `apply` | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+| `age_days` | 可选 | 14 | 天数 | 不适用（无引擎消费面） | 取声明默认 |
+| `high_risk` | 可选 | 关（只建议） | 布尔 | 不适用（无引擎消费面） | 取声明默认 |
+| `deny_list` | 可选 | 空 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `scan_roots` | 可选 | 空 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `extra_paths` | 可选 | 空 | 路径 | 不适用（无引擎消费面） | 取声明默认 |
+| `unknown_min_bytes` | 可选 | 200MB | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `scan_depth` | 可选 | 2 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `max_suggestions` | 可选 | 5 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `subtree_cap` | 可选 | 50000 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `file_cap` | 可选 | 200000 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `subtree_seconds` | 可选 | 60 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `probe_roots` | 可选 | 四容器 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `probe_depth` | 可选 | 1 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `probe_budget_seconds` | 可选 | 20 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `app_database` | 可选 | 空 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `app_active_window_days` | 可选 | 7 | 天数 | 不适用（无引擎消费面） | 取声明默认 |
+| `data_root` | 可选 | `dev-notes/host` | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+
+- `profile`：操作档：`apply` / `report-only`
+- `age_days`：年龄门天数（整树机制取子树最大最后写入时间；`file-sweep` 逐文件取单个文件时间）
+- `high_risk`：是否执行 `high` 风险档条目
+- `deny_list`：强制跳过路径（含子路径）
+- `scan_roots`：未知发现的扫描根
+- `extra_paths`：机器声明追加的删除边界
+- `unknown_min_bytes`：未知目录大小阈值
+- `scan_depth`：未知发现下探深度
+- `max_suggestions`：单次开放建议条数上限
+- `subtree_cap`：子树遍历条目上限（整树机制）
+- `file_cap`：逐文件遍历的文件条目上限（仅 `file-sweep` 生效）
+- `subtree_seconds`：单目标墙钟上限（秒）；计数与删除两阶段各自计时，名义最坏为其两倍
+- `probe_roots`：存活探针扫描面（容器根，目录级只读观测）
+- `probe_depth`：探针下探深度（目录级）
+- `probe_budget_seconds`：孤儿体积结算的全局墙钟预算（秒）
+- `app_database`：应用状态库路径（空则用适配器默认位置）
+- `app_active_window_days`：应用对象判「活跃」的时间窗（天）
+- `data_root`：产物根目录
 
 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-localenv-clean.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

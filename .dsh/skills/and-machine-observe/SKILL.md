@@ -1,6 +1,6 @@
 ---
 name: and-machine-observe
-version: 0.8.0
+version: .0.8.1
 description: "测试机机器域只读观测（仅 andops）：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制 + 可逆性，输出候选清单（机器域候选 + 非机器域只读清单，带 owner 标签）；无写动作。当用户要求观测测试机现状、判定某对象归属与机制、列出可治理候选时使用。反触发：写动作（供给走 and-machine-provision、修复走 and-machine-repair、退役走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:
@@ -29,10 +29,16 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `machine` | 目标机器名 | 缺省取 `machines/active` |
-| `json` | 机器可读结果 | 关 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `machine` | 可选 | 缺省取 `machines/active` | 文本 | skills/and-machine-provision/scripts/observe/observe.sh --machine | 取声明默认 |
+| `json` | 可选 | 关 | 布尔 | skills/and-machine-provision/scripts/observe/observe.sh --json | 取声明默认 |
+
+- `machine`：目标机器名
+- `json`：机器可读结果
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

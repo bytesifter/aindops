@@ -1,6 +1,6 @@
 ---
 name: and-localenv-migrate
-version: 0.7.0
+version: .0.7.1
 description: "本机缓存与工作目录迁移（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 migrate——预检 → 搬运 / 改道（config-redirect / move-link / official-relocate）→ 对账，失败回滚并记账；系统目录禁迁移，deny-list 是硬地板，必须显式指定目标。一次运行只执行 migrate。当用户要求把缓存或工作目录迁到其他卷、建立重定向时使用。反触发：清理 / 删除（走 and-localenv-clean）、远程测试机治理（走 and-machine-provision / and-machine-repair）、项目环境 / worktree 收敛（走 and-env-tidy）、分区调整 / 卷管理 / 磁盘扩容 / 硬件故障。"
 metadata:
   distribute: false
@@ -29,16 +29,26 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `profile` | 操作档：`apply` / `report-only` | `apply` |
-| `high_risk` | 是否执行 `high` 风险档条目 | 关（只建议） |
-| `deny_list` | 强制跳过路径（含子路径） | 空 |
-| `extra_paths` | 机器声明追加的迁移边界 | 空 |
-| `data_root` | 产物根目录 | `dev-notes/host` |
-| `target` | 迁移目标卷 / 根 | 无（[必须] 显式指定） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `profile` | 可选 | `apply` | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+| `high_risk` | 可选 | 关（只建议） | 布尔 | 不适用（无引擎消费面） | 取声明默认 |
+| `deny_list` | 可选 | 空 | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `extra_paths` | 可选 | 空 | 路径 | 不适用（无引擎消费面） | 取声明默认 |
+| `data_root` | 可选 | `dev-notes/host` | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `target` | 可选 | 无（[必须] 显式指定） | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+
+- `profile`：操作档：`apply` / `report-only`
+- `high_risk`：是否执行 `high` 风险档条目
+- `deny_list`：强制跳过路径（含子路径）
+- `extra_paths`：机器声明追加的迁移边界
+- `data_root`：产物根目录
+- `target`：迁移目标卷 / 根
 
 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-localenv-migrate.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

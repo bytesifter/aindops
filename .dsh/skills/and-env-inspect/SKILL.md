@@ -1,6 +1,6 @@
 ---
 name: and-env-inspect
-version: 0.1.1
+version: .0.1.2
 description: "项目级环境巡检（只读，执行入口=master worktree）：以项目（宿主源链解析的 projectID）为锚盘点 openspec change / 本地 worktree / 功能分支 / 会话，复核对账集群侧派生残留（ns / 镜像）与应用制品占用，产出治理报告与回收候选清单；不动手——不固化 / 不清理 / 不回收 / 不归档。当用户要求盘点环境、看清在途与残留、出回收候选清单时使用。反触发：执行看管与游离态固化（走 and-env-tidy）、受控废弃与删除（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、合并收口（走 and-feature-admit）。"
 metadata:
   requires:
@@ -32,13 +32,19 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2 |
-| `recycle_scope` | 巡检范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/inspection-standards.md` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `idle_days` | 可选 | 本次输入 > 项目声明 > 兜底 2 | 天数 | skills/_shared/worktree_classify.py --idle-days | 取声明默认 |
+| `recycle_scope` | 可选 | 见 `references/inspection-standards.md` | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+
+- `idle_days`：会话闲置阈值（天）
+- `recycle_scope`：巡检范围（会话 / 沙箱 / 分支 / 制品）
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
 - `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime）。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

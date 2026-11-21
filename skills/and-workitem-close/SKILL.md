@@ -1,6 +1,6 @@
 ---
 name: and-workitem-close
-version: 0.4.0
+version: .0.4.1
 description: "工作项台账关闭（能力 · 治理线单写者 · 执行入口=master worktree）：单件 / 手工通道——把指定条目移入索引段，写关闭依据与日期；批量归口在 and-feature-admit 归档阶段（按承接反查、幂等执行），本 skill 供无承接行的手工关闭与单件补关。写动作以独立提交结束。当需要手工关闭某条台账项、或补齐单件关闭时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、派发（走 and-workitem-dispatch）、批次关闭（走 and-feature-admit）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:
@@ -27,11 +27,18 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `ledger` | 目标台账 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` |
-| `id` | 要关闭的编号 | 无（须显式） |
-| `change` | 关闭依据（change 名 / commit） | 无（须显式） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `ledger` | 可选 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+| `id` | 必填 | — | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --item | 停止并报原因 |
+| `change` | 必填 | — | 路径 | skills/_shared/scripts/ledger/ledger.py --change | 停止并报原因 |
+
+- `ledger`：目标台账
+- `id`：要关闭的编号
+- `change`：关闭依据（change 名 / commit）
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

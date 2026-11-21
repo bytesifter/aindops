@@ -1,6 +1,6 @@
 ---
 name: and-machine-retire
-version: 0.8.0
+version: .0.8.1
 description: "测试机退役 / 软拆（仅 andops · 环境级破坏）：经机主闸门两段式（确认单 + 回执）放行后，按档位重置集群与控制面下电，回收机器域对象并留痕；破坏性动作显式确认。当用户要求退役测试机、重置集群、软拆机器时使用。反触发：供给 / 初始化（走 and-machine-provision）、修复（走 and-machine-repair）、只读观测（走 and-machine-observe）、项目对象回收（走 and-env-tidy / and-feature-discard）、生产部署（不在范围）。"
 metadata:
   requires:
@@ -29,13 +29,22 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `machine` | 目标机器名 | 缺省取 `machines/active` |
-| `tier` | 回收档位（[必须] 显式） | 无 |
-| `yes` | 跳过交互确认（破坏性动作必需） | 关 |
-| `owner-confirm` | 机主回执（G7 放行凭据） | 无 |
-| `cache` | 制品销毁（purge）：只清二进制制品缓存 | 关 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `machine` | 可选 | 缺省取 `machines/active` | 文本 | skills/and-machine-provision/scripts/reclaim/retire.sh --machine | 取声明默认 |
+| `tier` | 可选 | 无 | 文本 | skills/and-machine-provision/scripts/reclaim/retire.sh --machine | 取声明默认 |
+| `yes` | 可选 | 关 | 文本 | skills/and-machine-provision/scripts/reclaim/retire.sh --machine | 取声明默认 |
+| `owner-confirm` | 可选 | 无 | 布尔 | skills/and-machine-provision/scripts/reclaim/retire.sh --machine | 取声明默认 |
+| `cache` | 可选 | 关 | 文本 | skills/and-machine-provision/scripts/reclaim/retire.sh --machine | 取声明默认 |
+
+- `machine`：目标机器名
+- `tier`：回收档位（[必须] 显式）
+- `yes`：跳过交互确认（破坏性动作必需）
+- `owner-confirm`：机主回执（G7 放行凭据）
+- `cache`：制品销毁（purge）：只清二进制制品缓存
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

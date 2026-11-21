@@ -1,6 +1,6 @@
 ---
 name: and-worktree-audit
-version: 0.5.1
+version: .0.5.2
 description: "and-worktree-audit 环境盘点（in-flight + 残留 + ns/镜像；2.x 扩面）：以双层看板直接回答「什么还在途」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留进对账清单（E1 已并入干净 / E2 detached 旧 master / E3 注册表幽灵·无会话孤儿（表差集机械判定，无注册表宿主按 N/A）/ E4 滞后镜像残留）并经 L2.5 证据预消化（mismatch 四分类，仅真未知上送待人工确认）。输入为项目（经 master worktree 入口锚定，元数据经盘点引擎按宿主源链只读取数，失败逐级降级记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 and-env-tidy）、受控废弃（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、master 侧准入收口（走 and-feature-admit）。"
 metadata:
   requires:
@@ -37,12 +37,18 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| master worktree 目录 | 执行入口（锚定 projectID 与全部 git 取数） | 当前项目入口 |
-| projectID（可选） | 完整 40 位 id；仅为宿主源链解析失败的回退 | 无 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| master worktree 目录 | 可选 | 当前项目入口 | 路径 | skills/_shared/worktree_inventory.py --master-dir | 取声明默认 |
+| projectID（可选） | 可选 | 无 | 编号 / 清单 | skills/_shared/worktree_inventory.py --master-dir | 取声明默认 |
+
+- master worktree 目录：执行入口（锚定 projectID 与全部 git 取数）
+- projectID（可选）：完整 40 位 id；仅为宿主源链解析失败的回退
 
 无其他入参：盘点范围恒为「全部 worktree（含 master）+ 全部关联会话」，[禁止] 增设「只盘某分支」之类的过滤参数（范围裁剪属人工解读，不属采集面）。
+
 
 ## 安全红线（永久 · 不随分类放宽）
 

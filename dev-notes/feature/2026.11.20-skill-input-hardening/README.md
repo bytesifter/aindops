@@ -11,6 +11,7 @@
 - **F-118 处置**：无拟立 change 名（同源 D-25，台账记「不另立 change」），不入批；其现象面与测量口径随 `make-skill-inputs-executable` 的 proposal/design 一并记录（放大源 F-117 + D-24 本批均在）。
 - 依赖关系：`scope-and-shard-inventory-output` 与 `make-skill-inputs-executable` 互相咬合（引擎先有过滤参数、skill 入参才能被消费）；实施顺序 [推荐] 引擎过滤面先行；其余四个 change 相互独立。
 - 证据寻址默认落本目录 `test-reports/`。
+- **F-118 现象面口径记录**（change `make-skill-inputs-executable` 4.4，只记口径不实现计量）：单次 `and-env-tidy` 常驻加载 ≈45.6KB（`SKILL.md` 6.8KB + `governance-standards.md` 20KB + `governance-report.md` 18.8KB），动手前即付；全仓无 token / 上下文字节计量。**计量对象** = 每 skill 常驻面（`SKILL.md` + 标准驱动章引用的 `references/`）+ 每次执行的落盘产出字节；**落点** = 本迭代 `test-reports/` 或治理报告「口径与记因」小节；**不实现** = 不进产品代码、不写守卫断言（实现归 D-25 `budget-and-slim-skill-context`）。
 
 **批次**：2026.11.20
 **change 清单**：make-skill-inputs-executable, scope-and-shard-inventory-output, align-skill-entry-anchors, fix-check-json-arg-position, refuse-duplicate-job-handle, harden-declaration-face-uniqueness
