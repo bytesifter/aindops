@@ -63,3 +63,47 @@ def test_cli_exit_codes(tmp_path):
     missing = subprocess.run([sys.executable, str(script), str(empty)], capture_output=True, text=True)
     assert missing.returncode == 1
     assert "未安装" in missing.stderr
+
+
+# ---------- 分裂处置三要素（change harden-declaration-face-uniqueness 4.x） ----------
+
+def _split_face(tmp_path: Path):
+    _install(tmp_path, [".opencode", ".dsh"])
+    (tmp_path / ".opencode" / "machines").mkdir()
+    (tmp_path / ".opencode" / "machines" / "active").write_text("m1\n", encoding="utf-8")
+    (tmp_path / ".opencode" / ".andops-manifest.json").write_text("{}", encoding="utf-8")
+    return tmp_path
+
+
+def test_split_disposal_has_three_elements_and_keeps_richer_face(tmp_path):
+    """处置三要素：保留哪一份 / 依据 / 删除命令；评分优先 machines 非空 + manifest 在位。"""
+    project = _split_face(tmp_path)
+    advice = declaration_root.split_disposal(project, [".opencode", ".dsh"])
+    assert "建议保留 .opencode/andops.yaml" in advice
+    assert "依据：" in advice
+    assert "rm -rf .dsh/" in advice
+    assert "禁止" in advice and "自动执行" in advice
+
+
+def test_split_cli_prints_disposal_and_deletes_nothing(tmp_path):
+    project = _split_face(tmp_path)
+    before = sorted(p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file())
+    proc = subprocess.run([sys.executable, str(Path(declaration_root.__file__)), str(project)],
+                          capture_output=True, text=True)
+    assert proc.returncode == 2
+    assert "声明面分裂" in proc.stderr
+    assert "建议保留" in proc.stderr and "依据" in proc.stderr and "rm -rf" in proc.stderr
+    after = sorted(p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file())
+    assert before == after, "分裂处置 [禁止] 自动删除（文件集合不得变化）"
+
+
+def test_hosts_config_from_defaults_and_fallback(monkeypatch, tmp_path):
+    """候选清单来自 defaults `hosts` 段；缺失时回落内置兜底同值。"""
+    repo = tmp_path / "repo"
+    (repo / "norms").mkdir(parents=True)
+    (repo / "norms" / "agents-defaults.yaml").write_text(
+        "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"andops.yaml\"\n", encoding="utf-8")
+    monkeypatch.setattr(declaration_root, "_repo_root", lambda: repo)
+    assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "andops.yaml")
+    (repo / "norms" / "agents-defaults.yaml").write_text("toolchain: {}\n", encoding="utf-8")
+    assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "andops.yaml")

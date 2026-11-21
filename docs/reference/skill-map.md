@@ -1,11 +1,11 @@
-# skill 清单（目标态）
+# 环资源清单（目标态）
 
 ## 1. 定位与读者
 
-- **本文**：五环内的 skill 目标清单与远期占位，回答「哪一环、对什么对象、有哪些可调用 skill、还缺什么」。查表用，不叙事。
+- **本文**：五环的**环资源清单（skill 层 + 机制层）**——skill 层目标清单与远期占位（§3 / §4）+ 三已建环机制层清单（§6），回答「哪一环、对什么对象、有哪些可调用 skill、机制层有哪些承载、还缺什么」。查表用，不叙事。
 - **读者**：维护者、skill 作者、操作者。
-- **不覆盖**：五环契约见 [loops.md](loops.md)；系统模型见 [../architecture/system-model.md](../architecture/system-model.md)；skill 行为见各 `SKILL.md`；本文不复制它们的正文。
-- **口径**：只列**可调用 skill**（`skills/` 下有目录者）与**远期占位**（未实现、不建目录、不产生命令）。占位不是 skill，不出现在 `mode-matrix`，也不计数。
+- **不覆盖**：五环契约见 [loops.md](loops.md)；环的两部分结构定义见 [../architecture/system-model.md](../architecture/system-model.md) §3「环的两个部分」；skill 行为见各 `SKILL.md`；机制契约正文见 `../norms/` 与 `deploy/README.md`；本文不复制它们的正文。
+- **口径**：只列**可调用 skill**（`skills/` 下有目录者）、**远期占位**（未实现、不建目录、不产生命令）与**机制承载**（入口 / 引擎 / 常驻文档 / 声明面，只记「有 / 缺 + 指针」，缺口带台账锚或标「未登记」）。占位与机制缺口都不是 skill，不出现在 `mode-matrix`，也不计入 skill 层计数。
 
 ## 2. 五环（闭环）
 
@@ -134,14 +134,56 @@
 |---|---|---|
 | 发布 | release / approve / deploy / rollback | 版本与 tag、发布审批、生产部署、回滚；待发布环立项 |
 | 运营 | monitor / incident / feedback | 监控、事故处置、运营反馈；待运营环立项 |
+| 实现 | 迭代 abandon（在途迭代主动放弃） | 生命周期缺意图路径：A 表 `consumed_by` 只有 merge、B 表无 abandon 动作；D-22 在册待立项（拟立 `add-iteration-abandon-skill`），机制面随其立项落地 |
+| 环境 | 独立部署编排 skill | 不经收口链直接部署指定分支到测试环境，编排入口既有动词族（check / warm / build / up / smoke）；需求未登记，待 master 侧登记 |
 | 环境 | registry / cluster / network / storage / monitor / runtime | 基础设施对象面拆分；当前由机器域四个 skill 覆盖，出现独立门 / owner 时再拆 |
 
 ## 5. 命名与计数口径
 
 - skill 名 = `and-<对象>-<动作>`，对象段单词、动作段 [必须] 为动词。
-- 名称即命令名（宿主按目录生成），目标态 28 条；占位**不产生命令、不建目录、不计数**。
+- 名称即命令名（宿主按目录生成），skill 层目标态 28 条，独立计数；机制层清单（§6）只记承载与缺口、另行计数，[禁止] 并入 28；占位**不产生命令、不建目录、不计数**。
 - mode 长期保留：每个 skill 的 `SKILL.md` 保留恰好一行 mode，类型 / 环 / 线 / path / 终态 / 门 / 契约仍由 mode 声明。
 - 旧名终检：`norms/retired-names.yaml` 登记退役名；活跃面 0 命中。
 
-**最后更新**：2026-11-20
+## 6. 机制层清单（三已建环）
+
+环 = skill 部分 + 机制部分（定义见 [system-model §3](../architecture/system-model.md)「环的两个部分」）。本节只记**机制部分**的承载与缺口：每行「有 / 缺 + 指针」，不复述契约正文；skill 部分见 §3，skill 侧缺口见 §4 占位与 charter §七 缺行。
+
+### 6.1 定义环
+
+| 步骤 | 机制承载 | 状态 | 锚 / 指针 |
+|---|---|---|---|
+| 采集 | 采集报告容器 `dev-notes/analysis/` | [有] | `norms/AGENTS-docs.md` §1.8 |
+| 审计门 | 规范 / skill 契约检查器两件套 | [有] | `skills/_shared/tests/check_norms.py` / `check_skill_contracts.py` |
+| 拍板与处置 | 台账终态容器（已拒绝 / 暂缓 + 理由 + 复议触发点） | [有] | `dev-notes/backlog.md` 头部口径 |
+| 台账事件化 | append-only 事件源 + 查询 / 派发面 | (缺) | D-27（在册，已立项 ledger-event-store） |
+| 撤承接 | 已派发需求的反向动作（撤「三段承接」） | (缺) | 未登记（依赖台账事件面） |
+| 评测 | 评测结论的证据形态与落点 | (缺) | 未登记 |
+
+### 6.2 实现环
+
+| 步骤 | 机制承载 | 状态 | 锚 / 指针 |
+|---|---|---|---|
+| 立 change | openspec 工作台（changes/ + schema 声明） | [有] | `openspec/config.yaml` |
+| 开发 | worktree 分治与分支身份链 | [有] | `norms/AGENTS-openspec.md` §六 |
+| 门禁 | 合并门禁引擎（机械事实取数） | [有] | `skills/_shared/worktree_merge_check.py` |
+| 集成验证 | 入口测试动词 + 运行实例表 lifecycle.json | [有] | `deploy/README.md`；`skills/_shared/references/lifecycle-object-contract.md` |
+| 在途放弃（abandon） | 生命周期 B 表 abandon 动作、change 定义受控退出 | (缺) | D-22（在册待立项） |
+| 主干撤回（revert） | revert 的门 / 授权形态 / 台账回写 | (缺) | 未登记 |
+
+### 6.3 环境环
+
+| 步骤 | 机制承载 | 状态 | 锚 / 指针 |
+|---|---|---|---|
+| 接入 / 就绪 | 五面诊断引擎 + 声明面（andops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`and-env-diagnose` references |
+| 供给 | 机器域能力单元集 + 集群基线 | [有] | `and-machine-provision` references |
+| 部署 | 入口动词族（build / up / check / smoke / recycle 等） | [有] | `deploy/deploy.sh`；契约权威 `norms/AGENTS-deploy.md` |
+| 盘点 | 盘点引擎（worktree / 会话 / ns / 镜像投影） | [有] | `skills/_shared/worktree_inventory.py` |
+| 盘点（范围过滤） | `--only` / `--item` / `--since` 与分片输出 | (缺) | D-24（在册，已立项 scope-and-shard-inventory-output） |
+| 看管 | 治理报告容器 + 宿主会话归档工具通道 | [有] | `dev-notes/governance/`；D-07 已交付 |
+| 看管（触发） | 会话回收独立触发面 | (缺) | D-19（在册） |
+| 废弃 | 入口派生残留回收动词（ns / 镜像 tag） | [有] | `norms/AGENTS-deploy.md` §三 |
+| 本机 | OS catalog 边界 + 应用状态回收适配器 | [有] | `and-localenv-clean` references |
+
+**最后更新**：2026-11-21
 **版本**：1.3.0

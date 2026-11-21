@@ -390,3 +390,8 @@ volume:
   raw_manifest_max_bytes: 1048576   # 1MB——manifest 指针面（raw 原件已外置）
   events_max_bytes: 2097152     # 2MB——台账事件面（按月分片可归档）
   archive_max_bytes: 8388608    # 8MB——changes/archive（现 ~4.6MB，不动只监控）
+
+# ---- 声明面候选宿主目录（唯一权威：declaration_root.py / declaration_root.sh / cli/src/hosts.ts 读此段）----
+hosts:
+  dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
+  marker: "andops.yaml"

@@ -1,6 +1,6 @@
 ---
 name: and-workitem-dispatch
-version: 0.4.0
+version: .0.4.1
 description: "工作项批次派发（流程 · 治理线单写者 · 执行入口=master worktree）：取数（两本台账全量排序 + 在途从承接派生 + 弃选理由）→ 候选呈现、人确认选 N 条 → 写台账锁定 N 条（已派发 / 已立项 + 三段承接）→ checker → 独立提交推送 → 建一棵 worktree + feature 分支 → 会话迁入，交回 /openspec-propose 立本批 change。当需要从台账一次派发一批高价值项、把它们锁进同一迭代时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、关闭（走 and-workitem-close / 归口 admit）、已承接树内的开发（走 propose / apply-change）。"
 metadata:
   requires:
@@ -25,16 +25,28 @@ metadata:
 |------|------|----|------|------|----|------|
 | `dispatch` | 流程 | 治理 | observe→assess→prepare→execute | 已派发并承接就绪 | 人工确认 | ledger, report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `feat_dir` | 批次主题名（kebab-case）——worktree / 分支 / 迭代目录名由它派生，**一次派发只有一个** | 必填 |
-| `items` | 本批台账编号清单（可跨 `issues.md` / `backlog.md`；条数由人挑，无硬上限） | 必填 |
-| `batch` | 批次日期（迭代目录前缀） | 当天 `YYYY.MM.DD` |
-| `ledger` | 目标台账（两本默认全读） | `dev-notes/issues.md` + `dev-notes/backlog.md` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `feat_dir` | 必填 | — | 文本 | skills/_shared/scripts/ledger/ledger.py --feat-dir | 停止并报原因 |
+| `items` | 必填 | — | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --item | 停止并报原因 |
+| `batch` | 可选 | 当天 `YYYY.MM.DD` | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `ledger` | 可选 | `dev-notes/issues.md` + `dev-notes/backlog.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+
+- `feat_dir`：批次主题名（kebab-case）——worktree / 分支 / 迭代目录名由它派生，**一次派发只有一个**
+- `items`：本批台账编号清单（可跨 `issues.md` / `backlog.md`；条数由人挑，无硬上限）
+- `batch`：批次日期（迭代目录前缀）
+- `ledger`：目标台账（两本默认全读）
 
 批次内每个编号各对应一个 change 名（取该行「去向」列的拟立名；无拟立名的编号不入批）。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

@@ -416,3 +416,303 @@ def test_build_inventory_emits_data_plane(monkeypatch):
     assert inv["data_plane"]["attribution"]["status"] == "ok"
     import data_plane
     assert data_plane.allow(inv)[0] is False
+
+
+# ---------- 范围过滤参数面（F-D24 / change scope-and-shard-inventory-output 2.x） ----------
+
+import json  # noqa: E402
+import pytest  # noqa: E402
+
+
+def test_filter_spec_none_when_no_filter_args():
+    """无任何过滤参数 -> None（沿用全量形态）。"""
+    assert worktree_inventory.build_filter_spec(None, None, None) is None
+    assert worktree_inventory.build_filter_spec("", [], "") is None
+
+
+def test_filter_spec_only_accepts_closed_set():
+    """--only 多类型（逗号分隔，允许空白）解析为闭集成员清单。"""
+    spec = worktree_inventory.build_filter_spec("changes, sessions", None, None)
+    assert spec["only"] == ["changes", "sessions"]
+    assert spec["item"] == []
+    assert spec["since"] is None
+
+
+def test_filter_spec_only_rejects_unknown_type():
+    """闭集外 type 一律参数错误（[禁止] 静默忽略）。"""
+    with pytest.raises(worktree_inventory.FilterArgError) as ei:
+        worktree_inventory.build_filter_spec("changes,unknown_type", None, None)
+    assert "unknown_type" in str(ei.value)
+
+
+def test_filter_spec_item_repeated_and_leftmost_colon():
+    """--item 可重复点名；以最左 ':' 切分，id 内含 ':' 归 id 侧。"""
+    spec = worktree_inventory.build_filter_spec(
+        None, ["git_worktrees:D:/repo/a", "feature_branches:feature:x"], None
+    )
+    assert spec["item"] == [
+        {"type": "git_worktrees", "id": "D:/repo/a"},
+        {"type": "feature_branches", "id": "feature:x"},
+    ]
+
+
+def test_filter_spec_item_rejects_unknown_type_and_empty_id():
+    with pytest.raises(worktree_inventory.FilterArgError):
+        worktree_inventory.build_filter_spec(None, ["nope:x"], None)
+    with pytest.raises(worktree_inventory.FilterArgError):
+        worktree_inventory.build_filter_spec(None, ["changes:"], None)
+
+
+def test_filter_spec_since_positive_int():
+    spec = worktree_inventory.build_filter_spec(None, None, "14")
+    assert spec["since"] == 14
+
+
+def test_filter_spec_since_rejects_non_positive_and_non_numeric():
+    for bad in ("0", "-1", "abc", "1.5"):
+        with pytest.raises(worktree_inventory.FilterArgError):
+            worktree_inventory.build_filter_spec(None, None, bad)
+
+
+def test_filter_spec_only_item_mutually_exclusive_on_same_type():
+    """同一 type 下 --only 与 --item 并用即 rc=2（设计 D2）。"""
+    with pytest.raises(worktree_inventory.FilterArgError) as ei:
+        worktree_inventory.build_filter_spec("changes", ["changes:F-1"], None)
+    assert "changes" in str(ei.value)
+
+
+def test_filter_spec_only_item_allowed_on_disjoint_types():
+    spec = worktree_inventory.build_filter_spec("sessions", ["changes:F-1"], None)
+    assert spec["only"] == ["sessions"]
+    assert spec["item"] == [{"type": "changes", "id": "F-1"}]
+
+
+def test_filter_spec_item_rejects_type_without_anchor():
+    """无对象锚点的类型（target_branch_summary / db_probe）不可点名。"""
+    with pytest.raises(worktree_inventory.FilterArgError) as ei:
+        worktree_inventory.build_filter_spec(None, ["db_probe:x"], None)
+    assert "锚点" in str(ei.value)
+
+
+def test_filter_spec_since_on_types_without_activity_anchor_is_accepted():
+    """无活跃锚类型不阻断解析：--since 在这些面上保守保留（设计 D3，[禁止] 排除）。"""
+    spec = worktree_inventory.build_filter_spec("stashes,db_probe", None, "3")
+    assert spec["since"] == 3 and spec["only"] == ["stashes", "db_probe"]
+
+
+# ---------- 投影语义（2.3） ----------
+
+def _mini_inventory():
+    """手工构造的最小盘点结果：覆盖活跃锚三形态（ms / 秒字符串 / last_activity.unix / 缺失）。"""
+    import time
+    now = int(time.time())
+    return {
+        "projectID": "p", "master_dir": "D:/repo",
+        "changes_source": "cli", "session_source": "db", "worktree_source": "db",
+        "source_reasons": {},
+        "data_plane": {"changes": {"status": "ok"}, "sessions": {"status": "ok"}},
+        "db_probe": {"opencode_version": "1.0", "tables": ["session_v2"], "queries": []},
+        "changes": [
+            {"name": "F-1", "status": "in-progress"},
+            {"name": "F-2", "status": "complete"},
+        ],
+        "changes_registry": [
+            {"name": "F-1", "last_activity": {"unix": now - 2 * 86400}},
+            {"name": "F-2", "last_activity": {"unix": None}},
+        ],
+        "sessions": [
+            {"id": "s1", "title": "t1", "directory": "D:/repo", "time_idle": now * 1000, "category": "master"},
+            {"id": "s2", "title": "t2", "directory": "D:/wt/a",
+             "time_idle": (now - 30 * 86400) * 1000, "category": "attached"},
+            {"id": "s3", "title": "t3", "directory": "", "time_idle": None, "category": "orphan"},
+        ],
+        "archived_sessions": [
+            {"id": "s4", "mtime_unix": now - 86400},
+            {"id": "s5", "mtime_unix": now - 20 * 86400},
+        ],
+        "git_worktrees": [
+            {"directory": "D:/repo", "branch": "master", "is_master": True},
+            {"directory": "D:/wt/a", "branch": "feature/a", "is_master": False},
+        ],
+        "feature_branches": [
+            {"name": "feature/a", "committerdate_unix": str(now - 3 * 86400)},
+            {"name": "feature/b", "committerdate_unix": str(now - 40 * 86400)},
+        ],
+        "target_branches": [
+            {"name": "feature/a", "worktree_attached": False, "merged_to_master": True},
+            {"name": "feature/b", "worktree_attached": False, "merged_to_master": False},
+        ],
+        "target_branch_summary": {"attached": 0, "orphan_merged": 1, "orphan_unmerged": 1, "undecidable": 0},
+        "stashes": [{"ref": "stash@{0}", "restorable": True}],
+        "worktrees_api": [{"directory": "D:/repo", "strategy": "x"}],
+        "orphan_records": [],
+        "unregistered_worktrees": [{"directory": "D:/wt/b", "branch": "feature/b", "head": "abc"}],
+        "correlations": {
+            "change_to_branch": [
+                {"change": "F-1", "status": "in-progress", "branch": "feature/a"},
+                {"change": "F-2", "status": "complete", "branch": "feature/b"},
+            ],
+            "branch_to_worktree": [{"branch": "feature/a", "directory": "D:/wt/a"}],
+            "worktree_to_session": [
+                {"directory": "D:/wt/a", "session_id": "s2", "title": "t2", "time_idle": 1, "session_count": 1}
+            ],
+            "orphans": {"branches": ["feature/b"], "worktrees": ["D:/wt/b"], "sessions": ["s3"]},
+        },
+    }
+
+
+def test_apply_filter_only_keeps_selected_faces_and_counts_excluded():
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec("changes", None, None)
+    out, faces, missing = worktree_inventory.apply_filter(inv, spec)
+    assert list(out["changes"]) == inv["changes"]
+    assert "sessions" not in out and "git_worktrees" not in out
+    assert faces["sessions"]["excluded"] == 3
+    assert missing == []
+
+
+def test_apply_filter_item_picks_object_and_reports_missing():
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec(None, ["changes:F-1", "changes:F-9"], None)
+    out, faces, missing = worktree_inventory.apply_filter(inv, spec)
+    assert [c["name"] for c in out["changes"]] == ["F-1"]
+    assert missing == ["changes:F-9"]
+
+
+def test_apply_filter_since_keeps_recent_excludes_old_and_conserves_unverifiable():
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec(None, None, "7")
+    out, faces, _ = worktree_inventory.apply_filter(inv, spec)
+    assert [s["id"] for s in out["sessions"]] == ["s1", "s3"]        # s2 超期排除；s3 无活跃锚保守保留
+    assert faces["sessions"] == {"kept": 2, "excluded": 1, "kept_unverifiable": 1}
+    assert [a["id"] for a in out["archived_sessions"]] == ["s4"]
+    assert faces["archived_sessions"]["excluded"] == 1
+    # changes 活跃锚经 changes_registry 关联：F-1 近 2 天保留，F-2 锚缺失保守保留
+    assert [c["name"] for c in out["changes"]] == ["F-1", "F-2"]
+    assert faces["changes"]["kept_unverifiable"] == 1
+    assert [b["name"] for b in out["feature_branches"]] == ["feature/a"]
+    # 无活跃锚类型（stashes / worktrees_api）整体保守保留
+    assert len(out["stashes"]) == 1 and faces["stashes"]["kept_unverifiable"] == 1
+
+
+def test_apply_filter_since_never_excludes_type_without_activity_anchor():
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec("stashes,worktrees_api", None, "3")
+    out, faces, _ = worktree_inventory.apply_filter(inv, spec)
+    assert len(out["stashes"]) == 1 and len(out["worktrees_api"]) == 1
+
+
+def test_apply_filter_correlations_shrink_by_endpoint():
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec("sessions", ["changes:F-2"], None)
+    out, _, _ = worktree_inventory.apply_filter(inv, spec)
+    rows = out["correlations"]["change_to_branch"]
+    assert [r["change"] for r in rows] == ["F-2"]
+    # feature_branches / git_worktrees 未入范围 -> 其整行端点全在视角外的关联消失；
+    # worktree_to_session 的 session 端点在范围内（s2 未被 item 收窄）-> 行保留
+    assert out["correlations"]["branch_to_worktree"] == []
+    assert [r["session_id"] for r in out["correlations"]["worktree_to_session"]] == ["s2"]
+    # 孤儿区按端点成员集重算：branches / worktrees 端点不在视角内 -> 清空；sessions 保留 s3
+    assert out["correlations"]["orphans"]["branches"] == []
+    assert out["correlations"]["orphans"]["worktrees"] == []
+    assert out["correlations"]["orphans"]["sessions"] == ["s3"]
+
+
+def test_apply_filter_target_branch_summary_follows_source():
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec("target_branches", None, None)
+    out, _, _ = worktree_inventory.apply_filter(inv, spec)
+    assert [b["name"] for b in out["target_branches"]] == ["feature/a", "feature/b"]
+    assert out["target_branch_summary"] == {"attached": 0, "orphan_merged": 1,
+                                            "orphan_unmerged": 1, "undecidable": 0}
+    # 源被排除时投影面一并省略
+    out2, _, _ = worktree_inventory.apply_filter(inv, worktree_inventory.build_filter_spec("sessions", None, None))
+    assert "target_branch_summary" not in out2 and "target_branches" not in out2
+
+
+def test_apply_filter_db_probe_untouched_and_null_face_preserved():
+    inv = _mini_inventory()
+    inv["unregistered_worktrees"] = None
+    spec = worktree_inventory.build_filter_spec("changes", None, None)
+    out, _, _ = worktree_inventory.apply_filter(inv, spec)
+    assert out["db_probe"] == inv["db_probe"]          # 诊断面过滤不触及
+    assert "unregistered_worktrees" not in out         # 未入范围的 null 面省略
+    out2, _, _ = worktree_inventory.apply_filter(inv, worktree_inventory.build_filter_spec(
+        "changes,unregistered_worktrees", None, None))
+    assert out2["unregistered_worktrees"] is None      # 入范围但不可得 -> 保持 null，[禁止] 记空集
+
+
+# ---------- 分片输出（3.x） ----------
+
+def _cli(monkeypatch, *args):
+    """以迷你盘点结果跑 main()，规避真实数据源。"""
+    monkeypatch.setattr(sys, "argv", ["worktree_inventory.py", *args])
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
+    monkeypatch.setattr(worktree_inventory, "build_inventory",
+                        lambda project, master_dir, opencode="", project_source=None: _mini_inventory())
+    return worktree_inventory.main()
+
+
+def test_write_shards_writes_index_and_object_files(tmp_path):
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec("changes,sessions", None, None)
+    out, faces, _ = worktree_inventory.apply_filter(inv, spec)
+    out["filter"] = {"only": spec["only"], "faces": faces}
+    summary = worktree_inventory.write_shards(out, str(tmp_path))
+    assert (tmp_path / "inventory.json").is_file()
+    assert (tmp_path / "objects" / "changes" / "F-1.json").is_file()
+    assert (tmp_path / "objects" / "sessions" / "s1.json").is_file()
+    assert summary["object_count"] == 2 + 3
+    assert summary["output_dir"] == str(tmp_path)
+    assert summary["faces"]["changes"]["kept"] == 2
+    assert summary["filter"]["only"] == ["changes", "sessions"]
+    # 索引文件内容 = 过滤后结果（含 filter 面）
+    saved = json.loads((tmp_path / "inventory.json").read_text(encoding="utf-8"))
+    assert saved["filter"]["faces"]["sessions"]["kept"] == 3
+
+
+def test_write_shards_sanitizes_path_anchors(tmp_path):
+    """路径型锚点（目录 / 分支）落盘时净化，[禁止] 用原值作文件名（防路径穿越）。"""
+    inv = _mini_inventory()
+    spec = worktree_inventory.build_filter_spec("git_worktrees", None, None)
+    out, _, _ = worktree_inventory.apply_filter(inv, spec)
+    worktree_inventory.write_shards(out, str(tmp_path))
+    names = [p.name for p in (tmp_path / "objects" / "git_worktrees").iterdir()]
+    assert names and all("/" not in n and ":" not in n and "\\" not in n for n in names)
+    assert names == sorted(worktree_inventory.sanitize_anchor(w["directory"]) + ".json"
+                           for w in out["git_worktrees"]) or len(names) == len(out["git_worktrees"])
+
+
+def test_cli_without_output_dir_is_byte_identical(monkeypatch, capsys):
+    """兼容锁：无 --output-dir（且无过滤）时 stdout 与现行全量形态逐字节一致。"""
+    rc = _cli(monkeypatch, "--project", "p", "--master-dir", "D:/repo", "--json")
+    got = capsys.readouterr().out
+    assert rc == 0
+    assert got == json.dumps(_mini_inventory(), ensure_ascii=False, indent=2) + "\n"
+
+
+def test_cli_output_dir_prints_index_summary_only(monkeypatch, capsys, tmp_path):
+    rc = _cli(monkeypatch, "--project", "p", "--master-dir", "D:/repo",
+              "--only", "changes", "--output-dir", str(tmp_path), "--json")
+    out = capsys.readouterr().out
+    assert rc == 0
+    summary = json.loads(out)
+    assert set(summary) >= {"output_dir", "object_count", "faces"}
+    assert summary["faces"]["changes"]["kept"] == 2
+    assert summary["faces"]["sessions"]["kept"] == 0
+    saved = json.loads((tmp_path / "inventory.json").read_text(encoding="utf-8"))
+    assert "sessions" not in saved          # 未入范围的对象面被省略（data_plane 内的 sessions 源键不受影响）
+    assert (tmp_path / "inventory.json").is_file()
+
+
+def test_cli_item_miss_exits_2_with_reason(monkeypatch, capsys):
+    rc = _cli(monkeypatch, "--project", "p", "--master-dir", "D:/repo", "--item", "changes:NOPE")
+    err = capsys.readouterr().err
+    assert rc == 2
+    assert "changes:NOPE" in err and "未命中" in err
+
+
+def test_cli_bad_filter_arg_exits_2(monkeypatch, capsys):
+    rc = _cli(monkeypatch, "--project", "p", "--master-dir", "D:/repo", "--only", "bogus_type")
+    err = capsys.readouterr().err
+    assert rc == 2 and "bogus_type" in err

@@ -20,6 +20,7 @@ ENVELOPE_FIELDS = (
     "time",
     "app",
     "entry",
+    "entry_fingerprint",
     "profile",
     "standard_version",
     "audience_faces",
@@ -27,6 +28,8 @@ ENVELOPE_FIELDS = (
     "subject",
 )
 STATUS_VALUES = {"draft", "complete", "partial", "not_executed"}
+# 执行指纹四字段（判据 `references/report-contract.md` §三；缺映射能力记 `N/A（<原因>）`）
+FINGERPRINT_FIELDS = ("branch", "worktree", "host", "session")
 
 
 def render(report: dict) -> str:
@@ -45,7 +48,10 @@ def render(report: dict) -> str:
 
     for key in ENVELOPE_FIELDS:
         if key in envelope:
-            lines.append(f"- {key}：{envelope[key]}")
+            value = envelope[key]
+            if key == "entry_fingerprint" and isinstance(value, dict):
+                value = " / ".join(str(value.get(k, "—")) for k in FINGERPRINT_FIELDS)
+            lines.append(f"- {key}：{value}")
     lines.append("")
 
     for section in report.get("sections") or []:
@@ -88,6 +94,14 @@ def validate(report: dict, schema: dict | None = None) -> list[str]:
         status = envelope.get("status")
         if status not in STATUS_VALUES:
             findings.append(f"envelope.status 非法：{status}")
+        fingerprint = envelope.get("entry_fingerprint")
+        if fingerprint is not None:
+            if not isinstance(fingerprint, dict):
+                findings.append("envelope.entry_fingerprint 须为对象（branch / worktree / host / session）")
+            else:
+                for key in FINGERPRINT_FIELDS:
+                    if key not in fingerprint or str(fingerprint[key]).strip() == "":
+                        findings.append(f"envelope.entry_fingerprint 缺字段或空值：{key}")
 
     sections = report.get("sections")
     if not isinstance(sections, list) or not sections:

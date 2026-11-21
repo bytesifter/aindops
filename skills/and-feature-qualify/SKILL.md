@@ -1,6 +1,6 @@
 ---
 name: and-feature-qualify
-version: 0.5.3
+version: .0.5.4
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-feature-admit）、环境看管与其他/无会话游离态固化（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -30,16 +30,24 @@ metadata:
 |------|------|----|------|------|----|------|
 | `qualify` | 流程 | 交付 | execute→gate | 可合并分支 | 入口/三件套/证据 | evidence, verification |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `profile` | 验收档：`delivery` / `smoke` | `delivery` |
-| `layers` | 要跑的测试层 | 按 standards §三 优先级链装配（显式输入 > 计划表态 > skill 默认；义务判据 `./norms/AGENTS-test.md` §一） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `profile` | 可选 | `delivery` | 枚举(见标准驱动) | skills/_shared/worktree_merge_check.py --profile | 取声明默认 |
+| `layers` | 可选 | 按 standards §三 优先级链装配（显式输入 > 计划表态 > skill 默认；义务判据 `./norms/AGENTS-test.md` §一） | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+
+- `profile`：验收档：`delivery` / `smoke`
+- `layers`：要跑的测试层
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `smoke` 只放宽「证据强度」（档位差异见 `references/verify-standards.md`），[禁止] 放宽安全红线。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

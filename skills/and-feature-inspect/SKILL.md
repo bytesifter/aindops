@@ -1,6 +1,6 @@
 ---
 name: and-feature-inspect
-version: 0.1.0
+version: .0.1.1
 description: "未合并迭代对象的只读勘察（执行入口=master worktree，硬顺序在 and-env-tidy 之后）：读最近一份治理报告 / 分支台账的候选小节，逐个对象归纳主要内容、删除会丢什么、是否已被 master 取代，产出可挑选的废弃候选表与丢失清单；只读——不询问、不授权、不删除。当用户要求先看清「哪些未合并对象可废弃、删了会丢什么」时使用。反触发：受控删除与远端删除（走 and-feature-discard）、环境盘点与看管（走 and-env-tidy）、迭代退出主干（走 and-feature-qualify / and-feature-admit）。"
 metadata:
   requires:
@@ -30,11 +30,20 @@ metadata:
 |------|------|----|------|------|----|------|
 | `inspect` | 能力 | 环境 | observe→assess | — | — | report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `报告` | 候选来源（分支台账 C 类孤儿 + `and-env-tidy` 报告作现场补充；均应带尖端 SHA） | 自动定位（见 `references/inspection-standards.md` §二） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `报告` | 可选 | 自动定位（见 `references/inspection-standards.md` §二） | 路径 | 不适用（无引擎消费面） | 取声明默认 |
+
+- `报告`：候选来源（分支台账 C 类孤儿 + `and-env-tidy` 报告作现场补充；均应带尖端 SHA）
+
 
 ## 安全红线（永久 · 不随档位放宽）
 
@@ -45,7 +54,7 @@ metadata:
 
 ## 需要做的事（义务）
 
-- **[门禁]** 执行入口按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 的输入门槛：[必须] 存在本轮输入之一——`and-env-tidy` 治理报告 / `and-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `and-env-tidy` 或出分支台账）。
+- **[门禁]** 执行入口按 `../_shared/references/safety-redlines.md` §一 全 skill 权威表执行（锚点域 `governance`）；本 skill 的输入门槛：[必须] 存在本轮输入之一——`and-env-tidy` 治理报告 / `and-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `and-env-tidy` 或出分支台账）。
 - **[义务]** 读报告候选（六稳定小节的取法与优先级以 `references/inspection-standards.md` §二 / §三 为唯一权威；报告 = 菜单，非通行证）。
 - **[义务]** 逐个归纳：**主要内容** + **删除会丢什么**（丢失清单）+ 是否已被 master 取代 + 建议（可弃 / 保留 / 需人工确认）。
 - **[义务]** 丢失清单 [必须] 逐件带 `path | blob | proof`（可还原 = `blob-reachable`；不可还原 = `unreachable`）。

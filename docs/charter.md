@@ -73,18 +73,20 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 
 **定义环（半建）**
 
-- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账。
-- 缺：需求 / 方案的生产者 skill；能力升级意图的统一入口；评测闭环。
-- 注：需求与问题可以在实现环的 worktree 里被发现，经 `and-feature-qualify` / `and-feature-admit` 收口时回写定义环；但定义环本身还没有独立的生产者。
+- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账；迭代三件套起草（`and-iteration-draft`，D-01 / D-02 / D-13 已交付）。
+- 缺：已派发需求的撤承接；能力升级意图的统一入口；评测闭环。
+- 注：需求与问题可以在实现环的 worktree 里被发现，经 `and-feature-qualify` / `and-feature-admit` 收口时回写定义环；迭代层的需求 / 方案文档由 `and-iteration-draft` 起草。
 
 **实现环（已建）**
 
 - 已建：`and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口测试；证据；merge gate；归档；临时对象回收。
+- 缺：在途迭代主动放弃（abandon）无通道（D-22 在册待立项）；主干撤回（revert）无通道。
 - 注：收口在实现环内，不是独立阶段。
 
 **环境环（已建）**
 
 - 已建：`and-machine-provision`（基础设施，仅 andops）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean`。
+- 缺：独立部署编排 skill（不经收口链直接部署指定分支；未登记，占位见 `reference/skill-map.md` §4）；意图驱动的废弃入口（现仅报告候选驱动的受控废弃）。
 - 注：基础设施与项目环境是两个子层；机器、runtime、registry、cluster、network、storage 属基础设施；项目、worktree、分支、会话、ns、镜像、Job、runtime 实例属项目环境。
 
 **发布环（未建）**
@@ -107,6 +109,6 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 - 闭环红线：一个环以“八项判据 + 证据落点 + 终态处置”三件为准；只有规范 + skill + 证据、没有终态处置的，不算闭环。
 - 自举纪律：规范 / skill 变更走“旧基线 + 新规则双跑 → 独立审计 → 版本冻结”，不以新规则自证。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-21
 **版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[reference/loops.md](reference/loops.md)（五环详情）、[reference/objects.md](reference/objects.md)（对象登记）

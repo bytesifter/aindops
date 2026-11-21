@@ -1,6 +1,6 @@
 ---
 name: and-norm-audit
-version: 0.2.0
+version: .0.2.1
 description: "规范体系自审计：当用户要检查/审计/体检 AGENTS-*.md 规范体系（八维度：归属与加载、交叉引用、边界与重复、内部一致性、可执行性、元数据、语言政策、时效性）时使用。只读审计，确定性项由脚本检查、语义项由 AI 判定，输出可分维度定位的问题清单。反触发：审计项目设计文档（走 and-design-audit）、代码 vs 设计（走 and-implementation-audit）、change 上游（走 and-upstream-audit）、技术文章（走 and-article-validate）。"
 metadata:
   requires:
@@ -28,14 +28,21 @@ metadata:
 |------|------|----|------|------|----|------|
 | `audit` | 能力 | 知识 | observe→assess | — | — | report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| 规范体系所在项目根 | 待审计的规范体系 | 无（须显式给定） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| 规范体系所在项目根 | 必填 | — | 路径 | skills/_shared/tests/check_norms.py <仓库根> | 停止并报原因 |
+
+- 规范体系所在项目根：待审计的规范体系
 
 输出为面向人的审计报告（简体中文正文；路径、CLI flags 保留英文）。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

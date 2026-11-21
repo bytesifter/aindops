@@ -161,6 +161,77 @@
 - `sessions[].archived`（2026-11-14 起，可选键，DSH）：归档态——`true` / `false` / `null`（`null` = 不可判定，如 workspace 缺失或 subagent 父不可解析；[禁止] 默认按活跃）。已归档会话不进入活跃清单，subagent 随父。
 - `correlations.worktree_to_session[]`（2026-11-07 起扩展）：`[{directory, session_id, title, time_idle, session_count}]`；`session_id` / `title` / `time_idle` 为所选主会话，`session_count` 为该目录会话总数（含子会话）。[禁止] 把多会话并成一条时丢失计数。
 
+## 范围过滤与分片输出（2026-11-21 起）
+
+本节是 `worktree_inventory.py` **范围过滤参数**与**分片输出形态**的唯一权威；对象类型闭集与其锚点映射表同处本节点，实现 [禁止] 私改名单。
+
+### 参数形态
+
+| 参数 | 形态 | 语义 |
+|------|------|------|
+| `--only <type,...>` | 逗号分隔对象类型清单，成员限下方闭集 | 只产出点名类型面 |
+| `--item <type>:<id>` | 可重复（`action="append"`；对照 `../scripts/ledger/ledger.py:315` 先例），**最左 `:`** 切分 type 与 id（id 内含 `:` 归 id 侧） | 点名单对象，未命中即 rc=2 非零退出并记因指名（[禁止] 静默空索引） |
+| `--since <天数>` | 正整数 | 只保留近 N 天有活跃的对象 |
+
+- 互斥：同一 type 下 `--only` 与 `--item` 并用即参数错误（rc=2，argparse 约定）；`--item` 与 `--since` 可并用（点名后仍按活跃门再收）。
+- 过滤挂点 = **收集后、输出前投影**；数据源取数面与回退链 / 记因面（`*_source` / `source_reasons` / `db_probe` / `data_plane`）[禁止] 因过滤改动。查询层下推被否决：会打穿回退链与逐级记因（「未观测 [禁止] 记空集」纪律）。
+- 过滤不静默：过滤排除的对象面**省略输出**（[禁止] 以 `[]` 冒充全量事实，判据同 `F-28`）；排除量只经下节 `filter` 面计数体现。
+
+### 对象类型闭集（13）与锚点映射
+
+| type | 对象锚点（`--item` 匹配字段） | `--since` 活跃锚 |
+|------|------------------------------|------------------|
+| `changes` | `name` | `changes_registry[].last_activity.unix`（同 name 关联） |
+| `changes_registry` | `name` | `last_activity.unix` |
+| `sessions` | `id` | `time_idle`（毫秒自动折算秒） |
+| `archived_sessions` | `id` | `mtime_unix` |
+| `git_worktrees` | `directory` | `last_activity.unix` |
+| `feature_branches` | `name` | `committerdate_unix` |
+| `target_branches` | `name` | `last_activity.unix` |
+| `worktrees_api` | `directory` | 不适用（无活跃字段） |
+| `orphan_records` | `directory` | 不适用 |
+| `unregistered_worktrees` | `directory` | 不适用 |
+| `stashes` | `ref` | 不适用 |
+| `target_branch_summary` | 不适用（投影面，随 `target_branches` 走） | 不适用 |
+| `db_probe` | 不适用（诊断面，过滤不触及） | 不适用 |
+
+- 投影规则：对象型清单键按锚点过滤；投影面（`target_branch_summary`）随其源类型走；诊断面（`db_probe`）过滤不触及；关联面 `correlations` 随其端点类型收缩，孤儿区重算。
+- 活跃锚为 `null` 或缺失的对象（不可得存疑）[禁止] 被 `--since` 排除——保守保留并计入 `kept_unverifiable`。
+- 闭集成员增删 [必须] 同轮改本表并补映射行；实现侧遇未知 type 一律参数错误。
+
+### `filter` 记因面（可选顶层键）
+
+```text
+filter: {
+  only: [<type>...] | 缺省,
+  item: ["<type>:<id>"...] | 缺省,
+  since: <N> | 缺省,
+  faces: { <type>: {kept: <n>, excluded: <n>, kept_unverifiable: <n>} }
+}
+```
+
+- 无任何过滤参数时** `filter` 键不出现**——既有消费者按「无 `filter` = 全量」判读（向后兼容）。
+- 含 `filter` 键 = 收窄口径：消费方 [必须] 转记 `inventory_scope`，[禁止] 把收窄结论冒充全量口径。
+
+### 分片输出形态（显式 `--output-dir <dir>` 触发）
+
+| 落点 | 内容 |
+|------|------|
+| `<dir>/inventory.json` | 过滤后索引（含 `filter` 面） |
+| `<dir>/objects/<type>/<anchor>.json` | 逐对象明细（anchor 经路径净化，[禁止] 含路径分隔符 / 非法字符段落盘） |
+| stdout | 索引摘要：`--json` 出 `{output_dir, object_count, faces, filter}`；缺省出人类可读摘要行 |
+
+- 按对象读通道 = `../read_inventory_slice.py`（纯文件读取面）：`--index-dir <dir> --type <type> --anchor <id>` 读单对象文件入 stdout 后立即退出；[禁止] 发起任何数据源查询。
+- 无 `--output-dir` 时维持现行全量 stdout 形态（分片纯增量、opt-in）。
+- 索引目录属会话可清理面；[推荐] 处置轮收尾清理本轮索引（是否升 [必须] 义务归 tidy / discard 治理标准裁决）。
+
+### 消费侧分工
+
+- 扫描型（`../../and-worktree-audit/`）：L0 采集 [禁止] 传过滤参数，全量发现能力不变。
+- 处置型自跑方（`../../and-env-tidy/` / `../../and-env-inspect/`）：自跑盘点可带过滤收窄，[必须] 在报告记 `inventory_scope`（值 = 索引摘要 `filter` 面），收窄结论 [禁止] 冒充全量口径；现行「复用历史报告优先、缺失自跑」链不破（复用仍全量口径）。
+- 处置型消费方（`../../and-feature-discard/`）：候选报告带 `inventory_scope` 时 [必须] 沿用其遗漏口径。
+- `../worktree_classify.py` 全量入参行为不变；对含 `filter` 键的子集输入，被省略对象面按**未观测**容错记因（同 `data_plane` 的 `degraded:legacy-input` 语义），[禁止] 判「可信空集」。
+
 ## DSH 源（2026-11-14 起）
 
 DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不发起 `opencode` 查询；OpenCode 装配面行为不变。
@@ -217,7 +288,9 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 - 2026-11-15：能力登记表新增 `session_archive` 列（dsh=`host-ui`，sessions=`读 + 归档（宿主 UI）`，删除仍 `N/A（dsh 不支持 会话删除）`）；对象语义改指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威），本表只登记宿主能力槽位。
 - 2026-11-07：数据面换代（一审入口改 `opencode db` 只读 SELECT：Q1 `project` / Q2 `session_v2` / Q3 `worktree`；回退链 db → API → CLI 逐级记因；四条护栏（SELECT 闸 / argv 数组 / schema 指纹 / 禁碰 db 文件）；空集 ≠ 失败；`sessions[]` 增 `time_idle` + `parent_id`，`session_source` 增 `db`，新增 `worktree_source` / `unregistered_worktrees`（双向差集，E3 机械判据）/ `source_reasons` / `db_probe`，`worktree_to_session` 增主会话标题、`time_idle` 与 `session_count`；per-site 活跃改取 `time_idle` 并记 `session_clock`；`project.worktree` 取代 `project_directory` 为 projectID canonical；tidy 闲置判定仍取 `time_updated`——有意留边界，另立 change 再议）
 
-**相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
+- 2026-11-21：范围过滤与分片输出（`--only` / `--item` / `--since` 三参数 + 13 类对象闭集与锚点映射表 + `filter` 记因面 + 显式 `--output-dir` 分片 + `read_inventory_slice.py` 按对象读 + 兼容锁定「无参调用形态不变」+ 扫描型 / 处置型消费分工；设计裁决见 change `scope-and-shard-inventory-output` 的 design D1-D7）
 
-**最后更新**：2026-11-16
-**版本**：0.2
+**相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../read_inventory_slice.py（按对象读）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
+
+**最后更新**：2026-11-21
+**版本**：0.3
