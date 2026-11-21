@@ -31,9 +31,8 @@
   - change 任务未完成 -> 只报数、不阻断（人判）
   - 判定输出不含 tier；含 evidence_source（采信来源）/ plan_source
   - 代码指纹：改代码即变，只改证据目录不变；治理报告目录亦排除（退出指纹树），
-    docs / articles（交付内容非被验证对象）亦排除（F-27）；活跃 change 工件
-    （openspec/changes/）与迭代 C 表（lifecycle.json）亦排除（F-93 / F-79）；
-    三件套文档（requirements / design / test-plan）变更仍改变指纹（留在树内）
+    docs / articles（交付内容非被验证对象）亦排除（F-27）；三方案文档变更仍改变
+    指纹（留在树内）
   - docs_triad（AGENTS-docs.md §1.8 机械判据）：全齐放行 / 缺一 missing 阻断（含补课路径）/
     空壳 hollow 阻断 / 互引断 broken 阻断 / 全缺三项 missing 阻断
   - branch_binding（AGENTS-openspec.md §六绑定判定机械面）：1:1 / 基数 0 放行 /
@@ -638,8 +637,7 @@ def test_code_fingerprint_ignores_governance_but_not_triad(tmp_path):
 
 def test_code_fingerprint_ignores_docs_and_articles(tmp_path):
     """FINGERPRINT_EXCLUDES 含 docs / articles 段（F-27）：交付内容（规划文档 / 文章）
-    非被验证对象，变更不影响指纹；同轮改代码仍变；三件套（test-plan）仍覆盖。
-    活跃 change 工件与迭代 C 表的排除另见 active-change 用例。"""
+    非被验证对象，变更不影响指纹；同轮改代码仍变；三件套（test-plan）仍覆盖。"""
 
     def git(*args):
         subprocess.run(
@@ -688,59 +686,6 @@ def test_code_fingerprint_ignores_docs_and_articles(tmp_path):
            (tmp_path / plan_rel).read_text(encoding="utf-8") + "\n修订：覆盖取舍补充。\n")
     git("add", "-A")
     git("commit", "-m", "plan")
-    assert worktree_merge_check.code_fingerprint(tmp_path) != fp2
-
-
-def test_code_fingerprint_ignores_active_change_and_iteration_lifecycle(tmp_path):
-    """F-93 / F-79：活跃 change 工件（`openspec/changes/`）与迭代 C 表（`lifecycle.json`）
-    退出指纹树——勾任务 / 改 proposal·design / C 表对齐均不使证据失效；
-    三件套 `design.md` 仍计入（被验证对象的一部分，[禁止] 按文件名排除）。"""
-
-    def git(*args):
-        subprocess.run(
-            ["git", "-C", str(tmp_path), *args],
-            check=True, capture_output=True, text=True,
-        )
-
-    git("init")
-    git("config", "user.email", "test@example.com")
-    git("config", "user.name", "test")
-    _write(tmp_path, "src/a.py", "x = 1\n")
-    _triad(tmp_path)
-    _write(tmp_path, "openspec/changes/demo/tasks.md", "- [ ] 1.1 任务\n")
-    _write(tmp_path, "openspec/changes/demo/design.md", "# 变更设计\n")
-    _write(tmp_path, "openspec/changes/archive/y/proposal.md", "# 归档 change\n")
-    _write(tmp_path, f"dev-notes/feature/{ITER}/lifecycle.json", '{"objects": []}\n')
-    git("add", "-A")
-    git("commit", "-m", "init")
-    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
-
-    # ① 勾任务 / 改活跃 change 工件：不影响指纹（变更工作台是加工层，非被测对象）
-    _write(tmp_path, "openspec/changes/demo/tasks.md", "- [x] 1.1 任务\n")
-    _write(tmp_path, "openspec/changes/demo/design.md", "# 变更设计\n\n- 决策补充\n")
-    git("add", "-A")
-    git("commit", "-m", "change-artifacts")
-    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
-
-    # ② 归档 change 工件：不影响指纹（时间点快照）
-    _write(tmp_path, "openspec/changes/archive/y/proposal.md", "# 归档 change\n\n- 修订\n")
-    git("add", "-A")
-    git("commit", "-m", "archive")
-    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
-
-    # ③ 迭代 C 表对齐（D 表写入）：不影响指纹（运行清单非被测代码）
-    _write(tmp_path, f"dev-notes/feature/{ITER}/lifecycle.json", '{"objects": [{"id": "x"}]}\n')
-    git("add", "-A")
-    git("commit", "-m", "lifecycle")
-    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
-
-    # ④ 迭代三件套 design.md：必变指纹（[禁止] 按文件名排除，避免误排三件套）
-    fp2 = worktree_merge_check.code_fingerprint(tmp_path)
-    _write(tmp_path, f"dev-notes/feature/{ITER}/design.md",
-           (tmp_path / f"dev-notes/feature/{ITER}/design.md").read_text(encoding="utf-8")
-           + "\n修订：样例决策补充。\n")
-    git("add", "-A")
-    git("commit", "-m", "iter-design")
     assert worktree_merge_check.code_fingerprint(tmp_path) != fp2
 
 

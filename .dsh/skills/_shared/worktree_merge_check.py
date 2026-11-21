@@ -325,37 +325,19 @@ STANCE_VALUES = ("needed", "not_needed")
 # 证据状态严重度：用于同层多应用时取最坏结果
 _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 
-# 不计入代码指纹的非被测产物（证据 / 报告 / 变更工作台 / 运行清单入库不得使证据失效）：
-# - `test-reports` / `governance`：证据目录与治理报告自身；治理报告记录指纹本身，
-#   留在树内会使 master 侧证据自指过期（AGENTS-docs.md §1.8，治理报告不是被测代码）；
-# - `archive`：`openspec/changes/archive/`（归档 change）是时间点快照，不是被测代码；
-# - `changes`（F-93）：`openspec/changes/` 是变更工作台的加工 / 引用层（AGENTS-docs.md §1.8
-#   「权威边界」）——活跃 change 的 proposal / design / tasks / specs delta 在迭代期间持续变化，
-#   勾任务不得使证据失效；按段名整体排除而**不用文件名**（否则会误排迭代三件套的 design.md）；
-# - `lifecycle.json`（F-79）：迭代 C 表（dev-notes/feature/<迭代>/lifecycle.json）是随迭代目录
-#   入库的**运行清单**（lifecycle-object-contract.md §四），非被测代码；C 表对齐 / D 表写入
-#   属台账动作，判据 = 证据绑定被测代码而非台账对齐；
-# - `docs` / `articles`（F-27）：规划层文档与文章产物是交付内容、非被验证对象（G3 判定面与
-#   全部测试不消费它们），admit 轮内改动（如收口提交回填 charter）不得使 T2 证据指纹过期。
-#
-# 三件套文档（requirements / design / test-plan）**留在树内**——它们是被验证对象的一部分，
-# 证据指纹必须覆盖含计划的树（faf43de 教训）；故排除面 [禁止] 按 `design.md` 等文件名匹配。
-# considered-deferred：`dev-notes/issues.md` / `backlog.md` 台账单文件与上述同性质，
-# 无实测失败不扩，出现即扩。
+# 证据目录中不计入代码指纹的部分（证据自身入库不得使证据失效）；
+# 治理报告记录指纹本身，留在树内会使 master 侧证据自指过期（AGENTS-docs.md §1.8，
+# 治理报告不是被测代码）；三件套文档（requirements / design / test-plan）留在树内——
+# 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树。
+# `docs` / `articles`（F-27）：规划层文档与文章产物是交付内容、非被验证对象（G3 判定面
+# 与全部测试不消费它们），admit 轮内改动（如收口提交回填 charter）不得使 T2 证据指纹过期；
+# considered-deferred：`openspec/changes/` 活跃目录与 `dev-notes/issues.md` / `backlog.md`
+# 台账单文件同性质，无实测失败不扩，出现即扩。
 # 按**路径段**匹配：任一段名出现即排除（迭代内证据面同规则，AGENTS-test.md §3.2）。
-# 仓内仅 `openspec/changes/` 一处名为 `changes` 的目录、仅迭代 C 表使用 `lifecycle.json`；
-# 新增同名目录 / 文件须显式声明并评估是否应退出指纹树。
-# `archive` 的史前面存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
+# `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
+# 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
 # 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
-FINGERPRINT_EXCLUDES = (
-    "test-reports",
-    "governance",
-    "archive",
-    "changes",
-    "lifecycle.json",
-    "docs",
-    "articles",
-)
+FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive", "docs", "articles")
 
 _UNSET = object()
 
