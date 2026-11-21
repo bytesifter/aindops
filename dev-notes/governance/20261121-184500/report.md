@@ -70,10 +70,16 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` 幂等成功（零工作负载、零镜像）；`up --env test --branch master` 幂等建 ns `andops-master` |
+| unit | 已执行 | andops 639/639 pass；cli 117 例（115 passed / 2 skipped / 0 failed）；`carrier=shared-runner`；同指纹 `3d7ac1b3` |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass（同指纹；`parallelism.workers=1`，`suite_max_elapsed=23`） |
+| e2e | 已执行 | **fail**（1 例失败；`reason=演练步失败：entry-contract`）——即已登记的 **F-131**（组 (17) 沙箱缺失，7 条断言红），本轮无新增根因 |
+
+- T2 执行面：隔离 detached 工作树 `~/.andops/worktrees/andops/master-t2-20261121-184500` @ `origin/master` `40e977c9`；显式 `EV_ROOT=<树>/dev-notes/governance/20261121-184500/evidence`、`EV_LATEST=.`；四层证据同一指纹 `3d7ac1b3`。
+- T2 序列：ensure-ready（`check --env test --json` → `{"overall":"pass"}`）→ unit（`test --layer unit --async` ×2 → `wait --job`（两 Job `phase=complete, runner_rc=0`）→ `test --collect`）→ static（同步 `shell-syntax` rc=0）→ `build` → `up` → systest（async → wait → collect）→ e2e（同步，[禁止] async）。判定只读 `summary.json`，不以 wait 退出码作结论；入口未暴露 `warm` → 预热记「不适用」。
+- 收证回传（与 qualify 同强度）：21 件 `evidence/**` 回传入库；验收 ① 文件名集合 21/21 相等 ② 逐件 sha256 21/21 相等 ③ 证据移出后 T2 树 `git status --porcelain -uall` = 0 行。T2 树在证据收齐后 `git worktree remove` rc=0（无 `--force`）→ 注册消失 + `DIR_GONE`。
+- T2 环境回收：`recycle --env test --branch master` → `{"state":"absent","reason":"幂等重入命中"}`（ns 已由 e2e 末步 `recycle` 自闭环回收）；`kubectl get job -A` 无残留；残留 ns 只剩未合并分支 `andops-feature-reclaim-and-fingerprint-scope`（按设计保留）。
+- 失败处置：e2e `fail` **不阻断收口**（`integration-standards.md` §8.3），根因已在 F-131 登记，本轮不重复登记。
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行；T2 覆盖按 `delivery` 全层（不继承任何 feature 计划的 `not_needed`）。环境层适用性：`<声明面根>/andops.yaml` 的 `env=auto` → 适用；入口未暴露 `warm` → 预热记「不适用」。
 
@@ -87,8 +93,10 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 未执行(待 T2) | — |
-| `check_norms.py` | 未执行(待 T2) | — |
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`；复跑时刻 2026-11-21 19:01 |
+| `check_demand_backlog.py` | rc=0 | `[demand-backlog] OK`；同刻复跑 |
+| `check_norms.py` | rc=0 | `python skills/_shared/tests/check_norms.py .` → errors=0 / warnings=0；**注**：标准 §8.3 写的 `norms` 形态实测 rc=1（参数错位，F-63），本条件以规范体系根 `.` 为准并留痕 |
+| `check_lifecycle_object_list.py` | rc=0 | A=26 / B=24 / 15 个实例文件 |
 
 ## 生命周期对象清单
 
@@ -118,11 +126,29 @@
 | archived-change-3 | archived-change | 2026-11-21-repo-volume-budget | durable | repo | admit | created | archive | None | 随 T1 结构提交入库 | None | None | None |
 | archived-change-4 | archived-change | 2026-11-21-exempt-legacy-iterations-from-triad-gate | durable | repo | admit | created | archive | None | 随 T1 结构提交入库 | None | None | None |
 
+| t2-worktree | target-worktree | /root/.andops/worktrees/andops/master-t2-20261121-184500 | ephemeral | machine | admit | reclaimed | reclaim | - | detached @ origin/master `40e977c9`；`git worktree remove` rc=0（无 --force）→ 注册消失 + `DIR_GONE`；移出证据后树内 `git status --porcelain -uall` = 0 行 | null | null | null |
+| t2-job-unit-andops | job | andops-unit-andops-3d7ac1b3 | ephemeral | machine | admit | reclaimed | collect | - | unit/andops status=pass（639/639），`test --collect` 后即删 Job | null | null | null |
+| t2-job-unit-cli | job | andops-unit-cli-3d7ac1b3 | ephemeral | machine | admit | reclaimed | collect | - | unit/cli status=pass（117 例：115 passed / 2 skipped），收证后即删 Job | null | null | null |
+| t2-job-systest | job | andops-systest-andops-3d7ac1b3 | ephemeral | machine | admit | reclaimed | collect | - | systest/andops status=pass（29/29），收证后即删 Job | null | null | null |
+| t2-job-static | job | andops-static-shell-syntax-1795258333 | ephemeral | machine | admit | reclaimed | collect | - | static/shell-syntax rc=0，同步收证后即清 Job | null | null | null |
+| t2-k8s-ns-master | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | - | e2e 末步 `recycle` 自闭环；补跑 `recycle --branch master --json` → `{"state":"absent","reason":"幂等重入命中"}`；复核无 Job 残留 | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261121-184500/evidence/ | durable | repo | admit | promoted | promote | - | 21 件；指纹 `3d7ac1b3`；回传验收 ① 21/21 ② 逐件 sha256 21/21 ③ 树 0 行 | null | null | null |
+
 ## 未合并（原因）
 
 | 分支 | 迭代 | change | 计划表态 | 未合并原因 |
 |------|------|--------|----------|-----------|
 | — | — | — | — | 无（本轮唯一对象经人工授权例外合并，6 条假红记录见「门禁例外（人工授权）」） |
+
+## 台账去向复核（T2 追加）
+
+- **恢复被合并丢弃的台账事实**（台账已为事件流投影，事实修改走事件 append）：
+  - `dbc70115` `docs(ledger): restore F-132 D-29 events` —— 从 `ace81527` blob 取行生成 2 条 `register` 事件（`actor=ledger-closeout`、`stage=post-merge`），回投影后逐单元格与原件相等（F-132 9 列 / D-29 8 列），事件流 175 → 186。
+  - `96fe7ee5` `docs(ledger): restore D-21 D-24 close events` —— 同源（合并亦丢弃 D 侧 2 条 close 事件），按 `bfd25fdd` 原文补回；**保留**（与本轮点名对象同类修复，非范围外擅动）。
+- **关闭**（`17d1350e` `docs(ledger): close F-68,F-73,F-76,F-119,D-11,D-12,D-15,D-26,D-27`）：按 `承接:` 迭代段 = `2026.11.20-ledger-systemization` 反查命中 **9 行**，依据 = change 名 + merge `61bbff10` + 归档路径 + 关闭日 `2026-11-21`；移入「已关闭（索引）」/「已交付（索引）」；`exempt-legacy-iterations-from-triad-gate` 无承接行（不产生关闭）。
+- **实施发现**：`ledger.py` 无 `render` CLI 动词、`append` 写事件后不重渲染投影（导致旧投影 + checker 红），且 payload 缺 `编号` 键时校验不拦、投影首格为空——本轮三次 append 均需手工补调 `render_to_files()` 才转绿，首次畸形行靠截断回退恢复。已交台账单写者登记（F-133 起，见下）。
+- 三个台账提交均**独立**于收口提交，已推送；每步提交前 `check_issue_ledger.py` / `check_demand_backlog.py` / `ledger.py precommit` 全绿。
+- **内容面 4 条确证 findings 的登记**（`a23da253` `docs(ledger): register F-134..F-136`，已推送；4 条按查重规则落 3 行）：`F-134`（52 分 / P1 / 待修）= 审计 1+2 合并（台账投影化与新落点未回写规范 / 布局权威）；`F-135`（37 分 / P2）= 随包标准复述瘦身红线；`F-136`（39 分 / P2）= 非三档模态 `[可]`；去向统一 `align-norm-surface-with-ledger-projection`（拟立）。
 
 ## 内容面审计
 
@@ -136,10 +162,10 @@
 
 | 维度 | 位置 | 事实 | 依据 | 去向 |
 |------|------|------|------|------|
-| ③ 边界与重复 | `norms/AGENTS-docs.md:141` ↔ `skills/_shared/references/ledger-contract.md:23`、`:54`；`skills/and-workitem-register/references/ledger-standards.md:93`、`:97`、`:110` | 规范仍写台账「可由 admit / tidy / discard / 台账四 skill 直接更新」「committer = skill」「生命周期写在文件自身」；新契约与标准改为「两本 md 是 render 的只读投影」「[禁止] 直接编辑」「committer = ledger CLI」「事实 = 事件流」——同主题两处口径相反，norm 侧未回写 | 根 `AGENTS.md` §六.7（主题单一权威） | 台账登记（F-133 起，见「台账去向复核」） |
-| ③ 边界与重复 | `norms/AGENTS-docs.md:140`、`:141`、`:157`；`norms/agents-defaults.yaml:128-161`（`layout.dev_notes` 无 `ledger/`、`raw/`）；`dev-notes/ledger/events/events-2026-11.jsonl`、`dev-notes/raw/manifest.jsonl` 实存；`dev-notes/README.md:16` | 本迭代新增两个 `dev-notes/` 顶层落点并被契约定为固定面，但 §1.8 顶层动作分类学只允许 `feature/analysis/governance/host` + `README.md`、常驻页白名单两处，且 norm 自述布局权威在 `layout.dev_notes`——两处均未声明 | 根 `AGENTS.md` §六.5（默认值集中在 `agents-defaults.yaml`）+ `AGENTS-docs.md` §1.8 | 台账登记（同上，同源合并） |
+| ③ 边界与重复 | `norms/AGENTS-docs.md:141` ↔ `skills/_shared/references/ledger-contract.md:23`、`:54`；`skills/and-workitem-register/references/ledger-standards.md:93`、`:97`、`:110` | 规范仍写台账「可由 admit / tidy / discard / 台账四 skill 直接更新」「committer = skill」「生命周期写在文件自身」；新契约与标准改为「两本 md 是 render 的只读投影」「[禁止] 直接编辑」「committer = ledger CLI」「事实 = 事件流」——同主题两处口径相反，norm 侧未回写 | 根 `AGENTS.md` §六.7（主题单一权威） | 台账登记（F-134，见「台账去向复核」） |
+| ③ 边界与重复 | `norms/AGENTS-docs.md:140`、`:141`、`:157`；`norms/agents-defaults.yaml:128-161`（`layout.dev_notes` 无 `ledger/`、`raw/`）；`dev-notes/ledger/events/events-2026-11.jsonl`、`dev-notes/raw/manifest.jsonl` 实存；`dev-notes/README.md:16` | 本迭代新增两个 `dev-notes/` 顶层落点并被契约定为固定面，但 §1.8 顶层动作分类学只允许 `feature/analysis/governance/host` + `README.md`、常驻页白名单两处，且 norm 自述布局权威在 `layout.dev_notes`——两处均未声明 | 根 `AGENTS.md` §六.5（默认值集中在 `agents-defaults.yaml`）+ `AGENTS-docs.md` §1.8 | 台账登记（F-134，与上条同源合并） |
 | ③ 边界与重复 | `skills/and-env-tidy/references/governance-standards.md:68` ↔ `norms/AGENTS-deploy.md:264` | 随包标准逐句复述规范红线（瘦身只作用于增长面 / [禁止] 历史重写），而 norm 同句自述「正文唯一权威…[禁止] 复述测量口径」——红线本身两处并存 | 根 `AGENTS.md` §二 + `norms/AGENTS-skill.md` §四:40 + §六.7 | 台账登记 |
-| ⑦ 语言政策 | `norms/AGENTS-priority.md:61` | 新增行用方括号模态 `[可]`，不在三档 `[必须]`/`[禁止]`/`[推荐]` 内；`norms/` 全仓仅此一处（本迭代引入） | 根 `AGENTS.md` §六.3（模态标记统一三档） | 台账登记（同上节 ③ 合并为一条规范面 finding） |
+| ⑦ 语言政策 | `norms/AGENTS-priority.md:61` | 新增行用方括号模态 `[可]`，不在三档 `[必须]`/`[禁止]`/`[推荐]` 内；`norms/` 全仓仅此一处（本迭代引入） | 根 `AGENTS.md` §六.3（模态标记统一三档） | 台账登记（F-134 / F-135 / F-136，见「台账去向复核」） |
 
 - 处置依据：`gate-rubric.md` §三 `content_face` 的失败含义 = 「调而不记 / 结论不足」；本节已实跑并留痕，故内容面判 `pass`，findings 记账并给去向（沿用 `dev-notes/governance/20261120-181126/report.md` 先例）。
 - 待人工确认 3 条（不阻断）：`AGENTS-deploy.md:264` 的跨层承载引用是否可读作纯导航注记；`AGENTS-deploy.md` / `AGENTS-priority.md` 页脚未随本迭代递增（§六.2 未明文要求随改递增）；`AGENTS-priority.md:61` 写入 `lineage.count` 字段名是否属「代码 / 数据不进规范」的边界。
@@ -154,6 +180,8 @@
 | 归档（`repo-volume-budget`） | tasks 11/13，2 项外部触发点未勾；依人判 archive 结转，`openspec archive` 以 `--yes` 放行并留提示 |
 | C 表 schema | 本迭代 qualify 阶段未建 `lifecycle.json`；admit 按契约 A 表补建并从 `lifetime=ephemeral` 起（避免把 A 表带注解形态写入实例），`check_lifecycle_object_list.py` 复跑 OK（15 个实例文件） |
 | 会话归档 | `archive_session` 返回「已归档」，`cleanup=unknown（分支始终保留）」；按契约只陈述状态，不作工作树已删证据 |
+| T2 e2e fail（既有缺陷） | e2e 整包 `fail`（`reason=演练步失败：entry-contract`），根因 = 已登记的 **F-131**（`entry-contract.test.sh:1098` 后组 (17) 未重新钉入 `EV_ROOT` 沙箱 → 入口 fail-closed 拒跑，7 条断言红）；本轮无新增根因，不重复登记，不阻断收口 |
+| T2 证据指纹 | 四层证据同一指纹 `3d7ac1b3`；`e2e` 证据 `status=fail` 为**失败现场证据**，按「失败也要收证」保留，[禁止] 以 `fail` 回写为 `not_executed` |
 
 ## 图例
 
