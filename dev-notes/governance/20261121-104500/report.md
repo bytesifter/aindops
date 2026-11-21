@@ -234,6 +234,21 @@
 | T2 e2e fail（**新缺陷，已登记**） | `entry-contract.test` 组 (17) 7 条断言全红（`pass=230 fail=7 skip=0`），整包 e2e 判 fail。根因经实测定位：该测试文件 `:1098` 的 `unset EV_ROOT EV_LATEST` 之后，组 (17) 的 `run_test_async17` 未重新钉入 `EV_ROOT` 沙箱，而入口对合成分支 `contract-<epoch>` 既无迭代目录、又无 `EV_ROOT` → 按「回落收容已退役」fail-closed 拒跑（stderr：`缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-contract-<epoch>/` + `deploy: test：迭代目录解析失败`）。全部场景提前拒跑之故，(17-a)/(17-d)「非零退出」断言侥幸绿，其余 7 条文案 / 正常提交 / 同步路径断言红。属 change `refuse-duplicate-job-handle` 本轮引入的测试面缺陷，**不阻断收口**，台账去向见「台账去向复核」 |
 | T2 诊断残留（已清理） | 手工复现 (17) 时曾以伪造 `ANDOPS_HOME` 直接提交 1 个 Job 并留下一次性域目录 `dev-notes/governance/20261121-110642/`；已删该目录、复用入口 `recycle --branch master` 回收 ns 与 Job，并在 T2 树内恢复被误删的 tracked `report.md` 与 `cli/dist`（构建产物）→ 树 `status` 0 行后才 `worktree remove` |
 
+## 存量残留对账（T2 追加，非本轮对象）
+
+> 本轮不处置存量（判据 `reclaim-contract.md` §四.4「本轮 / 存量」分界），仅对账并留清单，交 `and-env-tidy`（报告 / 会话回收）与 `and-feature-discard`（乙档 / 丙档）。
+
+| 载体 | 对象 | 事实 | 建议去向 |
+|------|------|------|----------|
+| 本地 | 分支 `split-ring-planning-two-parts`（无 `feature/` 前缀） | 指向 `656bc6c9`（本轮合并前 master），已并入 master、无 worktree、无会话 | discard 乙档（本地产物 + 分支，判据① 无名下工作树内容） |
+| 本地 | 工作树 + 分支 `feature/closeout-report-conformance` | 已并入 master；工作树 `git status` 干净、`openspec/changes` 无活跃 change | 乙档批量授权（判据① 全满足则一次授权） |
+| 本地 | 工作树 + 分支 `dsh-e87f0e4b-0e97` | 指向 `656bc6c9`（已并入），非 `feature/*` 命名、无归属会话 | 交 `and-env-tidy` 先判游离态归属再定档 |
+| 目标机 | 目录 `~/.andops/worktrees/andops/dev-notes/` | 未被 `worktree list` 注册（8KB 残留，仅 `governance/`），非本轮产物 | 交 `and-env-tidy` 处置（非 git 注册对象） |
+| 目标机 | 一次性域 `~/.andops/tmp/andops/` 下多个历史目录（`andops-unit-*` / `a.*` / `*.log` 等） | 历史轮次的 Job 一次性域与日志残留，本轮 T2 未产出任何一次性域（`recycle` 已连带 GC） | 交 `and-env-tidy` / discard 丙档（经入口 `recycle` 或人工确认后清） |
+| 目标机 | ns `andops-feature-ledger-systemization` / `andops-feature-reclaim-and-fingerprint-scope` + 两棵 feature 工作树 | **本轮未合并对象**，按设计保留（交回 `and-feature-qualify` 重验） | 不回收（未合并分支的生命周期终点未到） |
+
+- 本轮自身收口终态：本地 master 分支 = `20c8f5a2`（= `origin/master`），工作区干净；本地 3 棵合并工作树 + 3 个合并分支 + 6 段远端 —— 对应 3 分支远端 ref 已删、本地分支已删、工作树已移除；目标机 3 棵 feature 工作树 + 3 个 ns 已回收。
+
 ## 图例
 
 - 短把手：M = D:/code/andops（master worktree；完整路径仅此一处）。
