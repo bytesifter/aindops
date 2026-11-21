@@ -25,7 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "skills"
-HOST_DIRS = (".opencode", ".dsh")
+import declaration_root  # noqa: E402  （同目录原语；清单唯一权威 = norms/agents-defaults.yaml hosts 段）
+HOST_DIRS = declaration_root.HOST_DIRS
 SKIP_DIRS = {"__pycache__"}
 
 

@@ -66,7 +66,7 @@ function projectDeclPath(targetDir: string, profile: HostProfile): string {
 
 /** 部署清单所在宿主目录：已有清单 > 声明面根（含 andops.yaml）> target 的宿主目录 */
 function manifestHostDir(targetDir: string, target: string): string {
-  const candidates = [".opencode", ".dsh"];
+  const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir);   // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
   for (const host of candidates) {
     if (existsSync(path.join(targetDir, host, ".andops-manifest.json"))) return host;
   }

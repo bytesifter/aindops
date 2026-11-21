@@ -42,6 +42,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | `time` | 报告生成时刻 | `2026-11-13 12:00:00` |
 | `app` | 应用 / projectID | `andops` |
 | `entry` | 执行入口 | `master worktree` / `feature worktree` / `目标机` |
+| `entry_fingerprint` | **执行指纹**（四字段对象，判据 `./safety-redlines.md` §一 + change `align-skill-entry-anchors` D5） | `{"branch":"master","worktree":"D:/code/andops","host":"dsh","session":"N/A（宿主不支持会话映射）"}` |
 | `profile` | 档位 | `delivery` / `unit-only` / `smoke` / `apply` / `report-only` |
 | `standard_version` | 消费的标准版本 | `integration-standards 2.9` |
 | `audience_faces` | 人读 / 交接 / 机器读三面落点 | `人读=要点；交接=表格列；机器读=无` |
@@ -50,6 +51,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 - `status=not_executed` 也 [必须] 有报告；失败与未执行都是证据。
 - 缺任一必填字段 → validator 报错，报告不得入库。
+- `entry_fingerprint` 四字段（`branch` / `worktree` / `host` / `session`）：`branch` 取 `git branch --show-current`（detached 记 `detached`）；`worktree` 取入口目录 + `git rev-parse --show-toplevel`；`host` 取宿主 profile id；`session` 可用则记会话 id，缺映射能力 [必须] 记 `N/A（<原因>）`（降级记法 `./base-definition.md` §七），[禁止] 留空。说明：`entry` 是入口**类别**，`entry_fingerprint` 是**具体位置**（同一 `entry` 值可落在不同 checkout / 机器上）。存量旧报告不再重跑校验（不回溯失败）；**新报告 [必须] 带**。
 
 ## 四、Schema
 

@@ -1,7 +1,0 @@
-ID/VERSION_ID: ubuntu 26.04
-uname -r: 7.0.0-43-generic
-arch(dpkg): amd64
-apparmor_parser: 5.0.2
-hostname: omen
-andops host-watch state: absent
-ingress-nginx ns: ingress-nginx   Active   34h

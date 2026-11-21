@@ -308,6 +308,14 @@ def run(ruleset, path, raw, text):
                 "norm": rule.get("norm"), "desc": rule.get("desc"),
             })
             continue
+        if rule.get("primitive") == "regex_line_scan":
+            pat = rule.get("params", {}).get("pattern")
+            if pat and not pat.startswith("^"):
+                gaps.append({
+                    "id": rule.get("id"),
+                    "reason": "regex_line_scan pattern 未自锚定（match 按行首匹配），行中命中不可达",
+                    "norm": rule.get("norm"),
+                })
         findings.extend(fn(rule, ctx))
     return findings, llm_rules, gaps
 
@@ -325,6 +333,17 @@ def apply_fixes(text, findings):
     return "\n".join(l for l in lines if l is not None), removed
 
 
+def decode_text(raw):
+    """被检文件解码：utf-8-sig 剥头部 BOM（无 BOM 时与 utf-8 完全一致）。
+
+    raw 原字节不受影响——bytes_fact 的 encoding / bom 事实继续读 raw。
+    """
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("utf-8", errors="replace")
+
+
 def main():
     ap = argparse.ArgumentParser(description="and-article-validate 固定解释器")
     ap.add_argument("file", help="待校验的 markdown 文件")
@@ -340,10 +359,7 @@ def main():
 
     ruleset = json.loads(Path(args.ruleset).read_text(encoding="utf-8-sig"))
     raw = path.read_bytes()
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        text = raw.decode("utf-8", errors="replace")
+    text = decode_text(raw)
 
     findings, llm_rules, gaps = run(ruleset, path, raw, text)
 

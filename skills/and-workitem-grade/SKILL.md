@@ -1,6 +1,6 @@
 ---
 name: and-workitem-grade
-version: 0.3.0
+version: .0.3.1
 description: "工作项台账定级（能力 · 治理线单写者 · 执行入口=master worktree）：按 norms/AGENTS-priority.md §七 原子记法为台账行写入「评分」列（总分 [D1..D5]）与「优先级」列（P0/P1/P2），带证据与档位依据，写动作以独立提交结束。当需要对已登记项打分、定档、复评时使用。反触发：登记（走 and-workitem-register）、关闭（走 and-workitem-close）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:
@@ -13,7 +13,7 @@ metadata:
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`../and-workitem-register/references/ledger-standards.md`（台账操作唯一权威；承载者 `and-workitem-register`）。
-**共享引擎**：`../_shared/scripts/ledger/ledger.py`（`score` 计算总分与档位）。
+**共享引擎**：`../_shared/scripts/ledger/ledger.py`（`score` 计算总分与档位；`append` 落 `grade` 事件）。
 
 ## 执行入口
 
@@ -25,12 +25,22 @@ metadata:
 |------|------|----|------|------|----|------|
 | `grade` | 能力 | 治理 | assess | — | — | ledger |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `ledger` | 目标台账 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` |
-| `id` | 要定级的编号 | 无（须显式） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `ledger` | 可选 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+| `id` | 必填 | — | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --item | 停止并报原因 |
+
+- `ledger`：目标台账
+- `id`：要定级的编号
+
 
 ## 安全红线（永久 · 不随档位放宽）
 
@@ -44,7 +54,7 @@ metadata:
 
 - **[义务]** 按 `AGENTS-priority.md` §七 写「评分」列（`总分 [D1,D2,D3,D4,D5]`）与「优先级」列（P0/P1/P2）；档位语义见 §四-§六。
 - **[义务]** 每条标签带证据（D1 影响 / D2 频率 / D3 不可逆 / D4 杠杆 / D5 成本），[禁止] 只写等级不写依据。
-- **[义务] 落库**：写动作结束 [必须] 以独立提交结束——checker 双绿 → `git add dev-notes/issues.md dev-notes/backlog.md`（[禁止] `-A`）→ 提交 `docs(ledger): grade <编号…>` → 领先 `origin/master` 即 push。
+- **[义务] 落库**：写动作 [必须] 经 `ledger.py append` 落 `grade` 事件（payload = 变更列：评分 / 优先级，映射见 `../and-workitem-register/references/ledger-standards.md` §十）——落盘即自动提交（committer = ledger CLI）→ `precommit` 复核 → 领先 `origin/master` 即 push；[禁止] 直接编辑投影 md。
 - **[义务]** 输出定级结果（编号 / 评分 / 档位）供调用方报告留痕。
 
 ## 停止（目标塌）
@@ -61,7 +71,7 @@ metadata:
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/ledger/ledger.py` | `score`（五维标签 → 总分 / 档位） |
+| `../_shared/scripts/ledger/ledger.py` | `score`（五维标签 → 总分 / 档位）/ `append`（grade 事件落盘即提交） |
 
 ## 反触发
 

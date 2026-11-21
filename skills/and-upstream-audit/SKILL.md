@@ -1,6 +1,6 @@
 ---
 name: and-upstream-audit
-version: 0.3.0
+version: .0.3.1
 description: "openspec change 上游引用审计：规范驱动，运行时经项目根 AGENTS.md 定位规范体系并抽取细化链（层数 / 各层定义 / 文档落点 / 缺位规则），校验新生成的 openspec change 是否沿细化链逐层细化且不超出既有设计边界。当用户要检查/审计一个 openspec change 的上游引用完整性、确认 change 没有脱离上游凭空产生或越界时使用。覆盖三层——L1 引用完整性（确定性脚本）、L2 结构质量（AI 判断四维：存在/清晰/粒度）、L3 一致性核查（AI：偏差/越界），只读报告不自动修改。反触发：审计存量 change、文档现实对齐（change↔代码）、审计设计文档体系（走 and-design-audit）、校验技术文章（走 and-article-validate）不在此 skill。"
 metadata:
   requires:
@@ -28,15 +28,23 @@ metadata:
 |------|------|----|------|------|----|------|
 | `audit` | 能力 | 知识 | observe→assess | — | — | report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `<change目录>` | 待审计的新生成 change 目录 | 无（须显式给定） |
-| `<layers.json>` | Step 0 抽取产出的层定义（中间产物，非用户输入） | — |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `<change目录>` | 必填 | — | 路径 | skills/and-upstream-audit/lint.py <change目录> | 停止并报原因 |
+| `<layers.json>` | 可选 | — | 枚举(见标准驱动) | skills/and-upstream-audit/lint.py --layers | 取声明默认 |
+
+- `<change目录>`：待审计的新生成 change 目录
+- `<layers.json>`：Step 0 抽取产出的层定义（中间产物，非用户输入）
 
 输出为面向人的审计报告（简体中文正文；机器字段、CLI flags、JSON 字段名保留英文）。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

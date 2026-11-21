@@ -1,6 +1,6 @@
 ---
 name: and-feature-admit
-version: 0.6.4
+version: .0.6.5
 description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费迭代三件套（技术方案阶段产出）与迭代分层证据（and-feature-qualify 产出），计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -22,7 +22,6 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 执行入口
 
-**master worktree**。
 
 **模式**（`profile` / `action` 选择）：
 
@@ -30,16 +29,23 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 |------|------|----|------|------|----|------|
 | `admit` | 流程 | 交付 | gate→execute→destroy | master 已集成 | merge gate | evidence, verification, reclaim |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `profile` | 验收档：`delivery` / `unit-only` | `delivery` |
-| `only` | 只处理指定 change / 分支 | 全部待合并对象 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `profile` | 可选 | `delivery` | 枚举(见标准驱动) | skills/_shared/worktree_merge_check.py --profile | 取声明默认 |
+| `only` | 可选 | 全部待合并对象 | 枚举(见标准驱动) | skills/_shared/worktree_merge_check.py --change | 取声明默认 |
+
+- `profile`：验收档：`delivery` / `unit-only`
+- `only`：只处理指定 change / 分支
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `unit-only` 只放宽「证据强度」（见 `references/integration-standards.md`），[禁止] 放宽安全红线。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 
@@ -58,7 +64,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[义务]** 长动作（`build` / `up` / `warm` / 分钟级 `test`）按 `../_shared/references/closeout-orchestration.md` §二 的三件顺序执行；本 skill 的 T2 序列见 `references/integration-standards.md` §八。
 - **[义务]** 内容面审计路由按 `../_shared/references/closeout-orchestration.md` §三 在准入时刻执行；结论写入集成收口报告「内容面审计」小节。
 - **[义务]** 归档资格【合并后复判】+ 归档。
-- **[义务][非门禁] 台账关闭归口**：归档完成后按承接反查本迭代的台账项（`承接:` 的迭代段 = 本迭代），**存在时**逐条关闭并移入索引段（依据 = change 名 + merge SHA + 归档路径 + 关闭日），幂等（无匹配行即跳过），以独立提交 `docs(ledger): close <编号…>` 落库推送；台账**不存在**承接行时本步不执行、也不阻断收口（台账不是准出 / 准入的必选项）。判据指针 `../and-workitem-register/references/ledger-standards.md` §五 / §九。
+- **[义务][非门禁] 台账关闭归口**：归档完成后按承接反查本迭代的台账项（`承接:` 的迭代段 = 本迭代），**存在时**逐条经 `ledger.py append` 落 `close` 事件（payload = 一句话 / 关闭依据 / 关闭日；映射见 ledger-standards §十）移入索引段（依据 = change 名 + merge SHA + 归档路径 + 关闭日），幂等（无匹配行即跳过）；append 即自动提交推送（committer = ledger CLI），[禁止] 直接编辑投影 md；台账**不存在**承接行时本步不执行、也不阻断收口（台账不是准出 / 准入的必选项）。判据指针 `../and-workitem-register/references/ledger-standards.md` §五 / §九 / §十。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §七，不复述）。
 - **[义务][非门禁]** 经标准入口对 master 做集成验证（T2）：在**本轮独立 detached 工作树** `~/.andops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>`（@ `origin/master`）内执行，[禁止] 复用共享 master worktree——隔离、序列、`EV_ROOT` 固定与「证据入库前复跑门禁」见 `references/integration-standards.md` §8.1 / §8.2 / §8.3（执行偏序按 `../_shared/references/verification-pipeline.md`）；覆盖强度按 profile，不继承 feature 计划的 `not_needed`（§3.1）。未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层证据记 `not_executed`，不阻断收口）。
 

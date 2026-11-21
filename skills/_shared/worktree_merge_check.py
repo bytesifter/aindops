@@ -210,17 +210,42 @@ def read_iter_declaration_at(dirpath, iteration, ref="HEAD"):
     return batch, [x for x in items if x], True
 
 
+LEGACY_ITER_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
+
+
+def split_legacy_iterations(names):
+    """迭代目录名集 -> (活跃层 kept, 历史层 excluded)（change exempt-legacy-iterations-from-triad-gate）。
+
+    历史层形态 = merge 日期格式 `YYYY-MM-DD-*`（考古还原目录，判据
+    `norms/AGENTS-docs.md` §1.8「不进门禁解析」；活跃格式为 `YYYY.MM.DD-*` 点分，
+    本仓两代格式严格分型）。排除留痕不静默：excluded 逐条 {dir, reason}。
+    """
+    kept, excluded = [], []
+    for n in sorted(names):
+        if LEGACY_ITER_RE.match(n):
+            excluded.append({"dir": n, "reason": "legacy-archaeology"})
+        else:
+            kept.append(n)
+    return kept, excluded
+
+
 def touched_iterations(dirpath, base="master", ref="HEAD"):
-    """被本分支触碰的迭代目录（`dev-notes/feature/<iter>/` 路径命中）。
+    """被本分支触碰的迭代目录（历史层过滤后），返回 `{"kept": [...], "excluded": [...]}`。
+
+    **历史层过滤**（change exempt-legacy-iterations-from-triad-gate；判据
+    `norms/AGENTS-docs.md` §1.8「历史迭代目录（考古还原产物）……不进门禁解析」）：
+    考古还原目录不产出任何门禁判定项，排除留痕见 `split_legacy_iterations`。
 
     ref 为工作树 HEAD 时要求目录实有；评估其它 ref（admit 在 master 上看 feature
     分支）时目录尚不存在于当前工作树，故只按路径发现、声明从 `git show` 读。
     """
     base_dir = Path(dirpath) / "dev-notes" / "feature"
-    names = wbc.iterations_from_paths(wbc.changed_paths(dirpath, base, ref))
+    kept, excluded = split_legacy_iterations(
+        wbc.iterations_from_paths(wbc.changed_paths(dirpath, base, ref))
+    )
     if ref in (None, "", "HEAD"):
-        return sorted(n for n in names if (base_dir / n).is_dir())
-    return sorted(names)
+        kept = [n for n in kept if (base_dir / n).is_dir()]
+    return {"kept": kept, "excluded": excluded}
 
 
 def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
@@ -235,7 +260,9 @@ def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
     """
     paths = wbc.changed_paths(dirpath, base, ref)
     carried = sorted(wbc.carried_from_paths(paths))
-    iters = touched_iterations(dirpath, base, ref)
+    touched = touched_iterations(dirpath, base, ref)
+    iters = touched["kept"]
+    excluded_iterations = touched["excluded"]
     declared = {}
     legacy = []
     batches = {}
@@ -269,6 +296,7 @@ def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
         "profile": profile,
         "carried": carried,
         "iterations": iters,
+        "excluded_iterations": excluded_iterations,
         "declared": declared,
         "batches": batches,
         "orphans": orphans,

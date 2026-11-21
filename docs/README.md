@@ -14,7 +14,7 @@
 | **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) | 1.3 已建 |
 | **technical** | 维护者 | 具体怎么做（schema / 契约 / 引擎） | [technical/mode-system.md](technical/mode-system.md) / [technical/report-renderer.md](technical/report-renderer.md) | 1.3 部分已建 |
 | **guide** | 项目方 / 操作者 | 怎么用、怎么接入、怎么扩展 | [user-guide/operator.md](user-guide/operator.md) | 1.3 已建 |
-| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill） | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) | 1.3 已建 |
+| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill / 机制承载） | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) | 1.3 已建 |
 | **getting-started** | 新接入者 | 最短路径跑起来 | [getting-started/quick-start.md](getting-started/quick-start.md) | 1.3 已更新 |
 
 类型边界：
@@ -73,7 +73,7 @@ docs/
 │   ├─ loops.md                      # 五环详情（一文件五节）
 │   ├─ objects.md                    # 对象登记 + 生命周期（一文件五节）
 │   ├─ mode-matrix.md                # skill × mode × 环
-│   ├─ skill-map.md                  # 五环 skill 清单 + 远期占位
+│   ├─ skill-map.md                  # 环资源清单：skill 层 + 机制层
 │   └─ report-schemas.md             # 报告 schema 索引
 └─ getting-started/
     ├─ installation.md               # 安装
@@ -103,7 +103,7 @@ docs/
 | [reference/loops.md](reference/loops.md) | 五环详情 | 1.3 已建 |
 | [reference/objects.md](reference/objects.md) | 对象登记 + 生命周期 | 1.3 已建 |
 | [reference/mode-matrix.md](reference/mode-matrix.md) | skill × mode × 环 | 1.3 已适配 |
-| [reference/skill-map.md](reference/skill-map.md) | 五环内 skill 目标清单 + 远期占位 | 1.3 新建 |
+| [reference/skill-map.md](reference/skill-map.md) | 环资源清单（skill 层 + 机制层）：skill 目标态 28 + 远期占位 + 三已建环机制层清单 | 1.3 已适配 |
 | [reference/report-schemas.md](reference/report-schemas.md) | 报告 schema 索引 | 1.3 已适配 |
 | [getting-started/installation.md](getting-started/installation.md) | 安装 | 1.3 未改 |
 | [getting-started/quick-start.md](getting-started/quick-start.md) | 快速开始 | 1.3 已更新 |
@@ -122,6 +122,6 @@ docs/
 - **元数据**：每份文档 [必须] 含 `定位 / 读者 / 不覆盖`；[推荐] 含 `类型 / 权威 / 版本`；结尾 [必须] 含 `最后更新` 与 `版本`。
 - **链接可达**：`docs/README.md` 的链接 [必须] 指向存在文件；待建文档标「待建」且不加链接。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-21
 **版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[architecture/README.md](architecture/README.md)（架构导航）

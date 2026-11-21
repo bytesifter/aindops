@@ -22,7 +22,6 @@ metadata:
 
 ## 执行入口
 
-**master worktree**。
 
 **模式**（`profile` / `action` 选择）：
 
@@ -30,16 +29,25 @@ metadata:
 |------|------|----|------|------|----|------|
 | `apply` | 流程 | 环境 | observe→assess→execute | 环境收敛 | 信号/人工 | reclaim, report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `idle_days` | 会话闲置阈值（天） | 本次输入 > 项目声明 > 兜底 2（见下） |
-| `recycle_scope` | 回收范围（会话 / 沙箱 / 分支 / 制品） | 见 `references/governance-standards.md` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `idle_days` | 可选 | 本次输入 > 项目声明 > 兜底 2（见下） | 天数 | skills/_shared/worktree_classify.py --idle-days | 取声明默认 |
+| `recycle_scope` | 可选 | 见 `references/governance-standards.md` | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+
+- `idle_days`：会话闲置阈值（天）
+- `recycle_scope`：回收范围（会话 / 沙箱 / 分支 / 制品）
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
 - `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime），两种宿主同一天数口径。项目未声明该键 → 用兜底并提示「未声明」。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 
@@ -55,7 +63,7 @@ metadata:
 ## 需要做的事（义务）
 
 - **[门禁]** 执行入口与对象门槛按 `../_shared/references/closeout-orchestration.md` §一 执行（三件套 / 迭代绑定项不适用本 skill：环境审计不判定交付完整性）。
-- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
+- **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。**自跑可收窄**（点名 / 过滤盘点）时 [必须] 同段记 `inventory_scope`（值 = 索引摘要的 `filter` 面），收窄结论 [禁止] 冒充全量口径（契约见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工；复用历史报告仍为全量口径）。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `and-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `and-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。

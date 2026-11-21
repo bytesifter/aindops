@@ -1,6 +1,6 @@
 ---
 name: and-implementation-audit
-version: 0.2.0
+version: .0.2.1
 description: "and-implementation-audit 程序项目实现侧审计：对照真实代码与设计声明的自洽性。从四类声明源（openspec/config.yaml、规范 AGENTS-*.md、架构文档、技术方案）运行时抽取声明与规则清单，双向对照代码证据（目录树/包结构/依赖/import/格式化工具），输出自洽/空头设计/无依据/跑偏四种判定态的只读报告。当用户要检查/审计/体检一个程序项目的实现是否落地设计、代码结构/依赖/命名与设计声明是否一致时使用。反触发：审计 openspec change 是否满足上游设计（走 and-upstream-audit）、审计设计文档体系（走 and-design-audit）、校验技术文章（走 and-article-validate）。"
 metadata:
   requires:
@@ -28,14 +28,21 @@ metadata:
 |------|------|----|------|------|----|------|
 | `audit` | 能力 | 知识 | observe→assess | — | — | report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| 项目根目录 | 待审计的项目 | 无（须显式给定） |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| 项目根目录 | 必填 | — | 路径 | 不适用（无引擎消费面） | 停止并报原因 |
+
+- 项目根目录：待审计的项目
 
 输出为面向人的审计报告（简体中文正文；路径、CLI flags、JSON 字段名保留英文）。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 
