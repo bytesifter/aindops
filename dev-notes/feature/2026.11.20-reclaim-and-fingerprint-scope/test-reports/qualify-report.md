@@ -79,5 +79,28 @@
 | article | 不适用 | — | 本轮无 `articles/` 产物 |
 | code | 不适用（无 audit 面） | — | `code` 面按路由无审计载体 |
 
+## 已知缺陷记录（2026-11-21 追加）
+
+**缺陷名称**：指纹口径不可观测（fingerprint scheme opacity）——门禁判定缺陷，非本分支引入。
+
+**形式化**：`fp(engine, tree) = sha256(tree \ excludes(engine))`；证据 `summary.json` 只记结果哈希、不记口径，门禁以等值比较即判有效/过期。当 `excludes(分支引擎) != excludes(master 引擎)` 时，对任意树两值恒不相等，「不可比」被压成「过期/缺失」。
+
+**实测证据**（同一棵树，工作区干净）：
+
+| 时刻 / 引擎 | 树 | 期望指纹（前 7） |
+|---|---|---|
+| 取证时（分支引擎 7 段） | `6ed96a38` | `901f4ce`（证据实际记录值） |
+| 合并前（master 引擎 5 段） | `a964446d` | `412dccc` |
+| 合并后（分支引擎 7 段） | `7405cca3` | `a2cdfab` |
+| 合并后（master 引擎 5 段） | `7405cca3` | `e4daaf0` |
+
+**两面门禁实测**（均在本轮）：master 引擎 → `unit/andops 证据缺失（期望 e4daaf0）`、`shell-syntax stale`；分支引擎 → `unit/andops 证据缺失（期望 a2cdfab）`。即：合并后证据必须重取，且重取后仍与 master 引擎口径不符。
+
+**四个子缺陷**：① 证据 schema 缺 `fingerprint_scheme`；② 比较语义缺「不可比」第三态（`worktree_merge_check.py` 的 static checks 与 evidence 两处等值判定）；③ 无 bootstrap 通道（改门禁的 change 无法通过门禁）；④ 判定器身份不可观测（报错只打印期望前缀，不打印双方 `(scheme, fp)`；引擎从工作区加载，同族 **F-67**）。
+
+**同族台账项**：F-67（判定器未与 `HEAD` 绑定）、F-57（规则集不可复现，缺溯源哈希）；本缺陷**尚无台账项**，待登记。
+
+**本轮处置状态**：未合并（门禁 fail-closed）；可选路径 = 回退本分支引擎改动 / 先落 fix 带 bootstrap 例外 / 人工例外合并（后者与准入标准 §3.1「T1 无独立 profile waiver」冲突，仅作记录）。
+
 **最后更新**：2026-11-20
 **版本**：0.1

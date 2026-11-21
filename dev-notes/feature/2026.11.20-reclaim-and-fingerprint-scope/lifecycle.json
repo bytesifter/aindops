@@ -141,14 +141,14 @@
     {
       "object_id": "active-change-1",
       "object_type": "active-change",
-      "identity_value": "converge-fingerprint-exclude-face",
+      "identity_value": "defer-fingerprint-exclude-face",
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "report",
       "next_action": "archive",
-      "evidence": "tasks 10/10 complete；`openspec validate` valid",
+      "evidence": "撤出指纹排除面改动（回退三处 + 删 change + 台账回池）；tasks 全勾后归档",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
