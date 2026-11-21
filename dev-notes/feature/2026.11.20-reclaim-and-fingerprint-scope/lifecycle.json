@@ -272,6 +272,36 @@
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
+    },
+    {
+      "object_id": "k8s-ns-2",
+      "object_type": "k8s-ns",
+      "identity_value": "andops-master",
+      "lifetime": "ephemeral",
+      "owner": "machine",
+      "stage": "admit",
+      "state": "reclaimed",
+      "last_action": "reclaim",
+      "next_action": null,
+      "evidence": "T2 `up --env test --branch master` 幂等建 ns；e2e 演练自闭环 recycle ×2 连带回收；kubectl 复核 NotFound（已不存在）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "t2-worktree-1",
+      "object_type": "target-worktree",
+      "identity_value": "/root/.andops/worktrees/andops/master-t2-20261121-223138",
+      "lifetime": "ephemeral",
+      "owner": "machine",
+      "stage": "admit",
+      "state": "reclaimed",
+      "last_action": "reclaim",
+      "next_action": null,
+      "evidence": "detached @ origin/master 9988edd9（不复用共享 master 树）；证据回传 22 件逐件 sha256 相等后移出；树内 status 0 行 + 白名单 9 目录 336 件 tracked=0（判据① 例外；cli/dist 两件工具生成构建产物经 git restore 还原）；worktree remove rc=0 无 --force；注册消失",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
     }
   ]
 }

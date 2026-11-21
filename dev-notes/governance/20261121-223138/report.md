@@ -58,12 +58,18 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | - |
-| unit | 未执行(待 T2) | - |
-| integration（系统内） | 未执行(待 T2) | - |
-| e2e | 未执行(待 T2) | - |
+| 部署（`--branch`=master） | 已执行 | 隔离树 `master-t2-20261121-223138` @ `origin/master` `9988edd9`（detached，不复用共享 master 树）→ G0 `check --json` = `{"overall":"pass"}` → `build` 幂等成功（零清单零镜像）→ `up --env test --branch master` 幂等建 ns `andops-master`；`warm` 入口未暴露 → 记「不适用」 |
+| unit | 已执行 | andops 639/639 pass；cli 115 passed / 2 skipped / 0 failed（carrier=shared-runner 与声明一致）；同指纹 `54eb1bdb` |
+| integration（系统内） | 已执行 | systest andops 29/29 pass（同指纹 `54eb1bdb`） |
+| e2e | 已执行(fail) | 整包 fail——演练步 `entry-contract` 红（`pass=230 fail=7 skip=0`）：**已知缺陷 F-131 在册复现**（测试面 `:1098` unset EV_ROOT 后组 (17) 未重新钉入沙箱 → 入口对合成分支 fail-closed 拒跑；根因定位见今晨轮报告 `20261121-104500`）。本轮分支未触 deploy 面、失败非本轮合并引入；失败不阻断收口，去向 = F-131（待修，`entry-contract` 组沙箱钉入修复） |
 
-- 集成验证在合并 / 归档 / 收口提交与发布之后执行，profile=delivery 全层；失败不阻断收口。
+### T2 执行事实（追加，2026-11-21 23:10）
+
+- 序列按 `verification-pipeline.md` 偏序：`check` → `test --layer unit`（andops / cli 异步，`--async` 取句柄 → `wait --job`（显式 `--branch master`，F-99 口径）→ `test --collect` 收证即删 Job）→ `test --layer static`（shell-syntax rc=0，异步三件）→ `build` → `up` → `test --layer systest`（异步三件）→ `test --layer e2e`（**入口拒绝 `--async`**：整项目一份语义同步执行，exit 0 但 summary 判 fail）。判定只读 `summary.json`，未以 wait 退出码作结论。
+- 一轮一个证据目录：全部入口调用经同一显式 `EV_ROOT=/root/.andops/worktrees/andops/master-t2-20261121-223138/dev-notes/governance/20261121-223138/evidence` + `EV_LATEST=.` 驱动；四层证据 + 静态检查指纹同为 `54eb1bdbc591034a1db847ab702683e415eff0aff1787cd3bae7b523ff1af5af`（= `9988edd9` 树）。
+- e2e 取证：整包 fail 后经同一入口动词复跑一次取全量输出定位（新增 `runs/20261121-225851-54eb1bd/e2e/summary.json`，与首跑同判 fail）；另按只读取证直跑契约脚本确认红项分布（pass=230 fail=7，全落 F-131 所述组 (17)），未产生新的层证据。
+- 收证回传：`evidence/runs/` 原始件 22 件（runs 13 + 层 summary/report 9）回传入库，逐件 sha256 与目标机相等（副本唯一性成立；`.handle` 认领件不入库）；回传后目标机隔离树 `git status --porcelain -uall` = 0 行。
+- T2 隔离树回收：移出证据 + `git restore` 两件工具生成构建产物（`cli/dist/commands.js` / `cli/dist/opencode.js`，cli 测试轮重建，不承载人工改动，判据② 生成物例外）+ 白名单 9 目录 336 件（tracked=0，判据① 例外）→ `worktree remove` rc=0（无 `--force`），注册消失；`andops-master` ns 由 e2e 演练 recycle 连带回收（kubectl 复核 NotFound）。
 
 ### T2 豁免（独立人工确认）
 
@@ -79,7 +85,8 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| - | - | - |
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`；复跑时刻 2026-11-21 23:08（仓库根，无参） |
+| `check_norms.py` | rc=0 | 复跑形态 `python skills/_shared/tests/check_norms.py .` → errors=0 / warnings=0；**注**：标准 §8.3 写的 `check_norms.py norms` 形态实测 rc=1（参数错位，F-63 在册），本条以规范体系根 `.` 为准并留痕，与今晨轮 `20261121-104500` 同口径 |
 
 ## 生命周期对象清单
 
@@ -105,6 +112,8 @@
 | session-2 | session | session-663e6b84-fbfd-4c29-a0e2-f926dc64f091 | ephemeral | host | admit | blocked | archive-session | delete-session | 归档拒绝（session/not-found：归档域无此会话，cache 幽灵记录 F-95 同族在册）→ 按宿主归档域判「不存在」，工作树删除前置据此满足 | blocked-host | null | null |
 | local-worktree-1 | local-worktree | D:/code/andops/.agents/worktrees/reclaim-and-fingerprint-scope | ephemeral | repo | admit | reclaimed | reclaim | - | 通道 2 白名单 6 目录 85 件 tracked=0；worktree remove rc=0；前置 = 会话已归档或不存在 | null | null | null |
 | master-commit-1 | master-commit | f6f0e668afb3324ec5eea74d88ef260d5357aafa | durable | repo | admit | kept | promote | - | 两父 f33f3600 + 839057fc；merge_form --before verdict=ok | null | null | null |
+| k8s-ns-2 | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | - | T2 up 建 ns；e2e 演练 recycle 连带回收，kubectl 复核 NotFound | null | null | null |
+| t2-worktree-1 | target-worktree | /root/.andops/worktrees/andops/master-t2-20261121-223138 | ephemeral | machine | admit | reclaimed | reclaim | - | detached @ origin/master 9988edd9；证据回传 22 件逐件 sha256 相等后移出；白名单 9 目录 336 件 tracked=0；worktree remove rc=0 无 --force | null | null | null |
 | report-admit-1 | report | dev-notes/governance/20261121-223138/report.md | durable | repo | admit | created | report | - | 本报告（T1 骨架 + T2 追加） | null | null | null |
 
 ## 未合并（原因）
@@ -141,4 +150,4 @@
 - 短把手：M = `D:\code\andops`（master worktree 完整路径）。
 
 **最后更新**：2026-11-21
-**版本**：1.0
+**版本**：1.1（T2 追加：集成验证四行填实 + T2 执行事实 + 证据门禁 + C 表两行；T1 判定未改写）
