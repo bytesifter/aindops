@@ -1215,6 +1215,51 @@ t "(15-b) e2e 契约步 env -u 形态守卫" "1" \
   "$(grep -qF 'env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh"' \
       "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/deploy/deploy.sh" && echo 1 || echo 0)"
 
+# ================================================================
+# (16) check --json 位序无关契约（F-91，离线；判据 norms/AGENTS-deploy.md §三 就绪读面）
+# ================================================================
+# 桩形态出处（防与真实形态漂移）：verb_check 的唯一 kubectl 调用面 = 裸 `get ns` 探针；
+# curl registry tags 恒连接失败（走 fail 档 → overall=fail 且 reason 非空；键集契约不变）。
+# 红/绿判别（TDD）：修复前 (16-a) 标准形态零输出（verb_check 只认 $1），(16-c) grep 0 命中。
+CHK_STUB="${WORK}/bin-check"; mkdir -p "${CHK_STUB}"
+cat >"${CHK_STUB}/kubectl" <<'STUB_CHECK'
+#!/usr/bin/env bash
+case "$*" in
+  get\ ns) exit 0 ;;
+  *) exit 0 ;;
+esac
+STUB_CHECK
+cat >"${CHK_STUB}/curl" <<'STUB_CHECK'
+#!/usr/bin/env bash
+exit 22
+STUB_CHECK
+chmod +x "${CHK_STUB}/kubectl" "${CHK_STUB}/curl"
+
+chk_json() { PATH="${CHK_STUB}:${PATH}" bash "${ENTRY}" check "$@" 2>/dev/null; }
+chk_shape() { "${PY}" -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0)
+else:
+    print(1 if isinstance(d, dict) and d.get("overall") in ("pass", "fail") else 0)'; }
+chk_reason() { "${PY}" -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0)
+else:
+    print(1 if d.get("overall") == "pass" or (d.get("reason") or "").strip() else 0)'; }
+
+t "(16-a) 标准文档形态 check --env test --json 产出单对象 JSON（位序无关）" "1" \
+  "$(chk_json --env test --json | chk_shape)"
+t "(16-a) fail 档带非空 reason（契约键集不变）" "1" \
+  "$(chk_json --env test --json | chk_reason)"
+t "(16-b) 首位形态 check --json --env test 等价（回归守卫）" "1" \
+  "$(chk_json --json --env test | chk_shape)"
+t "(16-c) verb_check 参数扫描形态守卫（回潮即红）" "1" \
+  "$(sed -n '/^verb_check() {/,/^}/p' "${ENTRY}" | grep -qF -- '--json) AM_JSON=1' && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

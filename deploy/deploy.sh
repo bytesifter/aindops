@@ -504,6 +504,17 @@ verb_smoke() {
 
 verb_check() {
     local overall="pass" reason=""
+    # F-91：--json 位序无关 —— 主解析器遇 --env / --ns 等动词私有参数即 break（公共缝），
+    # `--json` 排在 `--env <env>` 之后时 AM_JSON 永不置位（标准文档形态 `check --env <env> --json`
+    # 因此静默走文本通道、就绪时零输出）。此处 verb 层兜底置位，形态同 verb_recycle；
+    # `--env` 为动词私有参数，只跳过其取值；未知参数 fail-fast（[禁止] 静默吞参）。
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --json) AM_JSON=1; shift ;;
+            --env) shift 2 ;;
+            *) die "check：未知参数 $1" ;;
+        esac
+    done
     if ! kubectl get ns >/dev/null 2>&1; then
         overall="fail"; reason="kubectl 不可用（目标机集群未就绪）"
     elif [ -z "${RUNNER_PYTHON_IMAGE}" ] || [ -z "${RUNNER_NODE_IMAGE}" ]; then
