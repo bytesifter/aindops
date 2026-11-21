@@ -123,6 +123,51 @@ class ParagraphStatTest(unittest.TestCase):
         self.assertEqual(len(findings), 1)
 
 
+class DecodeTextBomTest(unittest.TestCase):
+    """F-56 回归：BOM 解码（decode_text 剥 BOM，标题类规则恢复命中）。"""
+
+    def test_strips_bom_only_when_present(self):
+        self.assertEqual(engine.decode_text(b"\xef\xbb\xbf## x\n"), "## x\n")
+        self.assertEqual(engine.decode_text(b"## x\n"), "## x\n")
+
+    def test_decode_error_replaces(self):
+        self.assertIn("bad", engine.decode_text(b"\xff\xfe\x00bad"))
+
+    def test_bom_heading_rules_hit(self):
+        # 台账实测形态：BOM + `## 二级标题` 曾致 `^## ` 0 findings、heading_sequence 0
+        raw = "\ufeff## 二级\n\n#### 跳级\n".encode("utf-8")
+        text = engine.decode_text(raw)
+        self.assertFalse(text.startswith("\ufeff"))
+        rs = {"schema_version": 1, "source_hash": "x", "rules": [
+            rule("h", "regex_line_scan",
+                 {"pattern": r"^## ", "scope": "body", "desc": "二级标题"}),
+            rule("s", "heading_sequence", {"max_delta": 1, "desc": "标题跳级"}),
+        ], "coverage_gaps": []}
+        findings, _, _ = engine.run(rs, Path("a.md"), raw, text)
+        ids = [f["rule"] for f in findings]
+        self.assertIn("h", ids)
+        self.assertIn("s", ids)
+
+
+class AnchoredPatternGapTest(unittest.TestCase):
+    """F-55 回归：regex_line_scan pattern 未自锚定记 coverage_gap（match 语义不变）。"""
+
+    def test_unanchored_pattern_records_gap(self):
+        r = rule("t", "regex_line_scan",
+                 {"pattern": r"TODO", "scope": "body", "desc": "禁 TODO"})
+        findings, _, gaps = run([r], "正文 TODO 待办\n")
+        self.assertEqual(findings, [])
+        self.assertEqual([g["id"] for g in gaps], ["t"])
+        self.assertIn("未自锚定", gaps[0]["reason"])
+
+    def test_anchored_pattern_hits_and_no_gap(self):
+        r = rule("t", "regex_line_scan",
+                 {"pattern": r"^.*TODO", "scope": "body", "desc": "禁 TODO"})
+        findings, _, gaps = run([r], "正文 TODO 待办\n")
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(gaps, [])
+
+
 class ModeAndFallbackTest(unittest.TestCase):
     def test_llm_rule_passthrough(self):
         r = {"id": "sem", "mode": "llm", "severity": "info",
