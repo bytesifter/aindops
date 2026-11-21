@@ -22,7 +22,6 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 执行入口
 
-**master worktree**。
 
 **模式**（`profile` / `action` 选择）：
 
@@ -30,6 +29,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 |------|------|----|------|------|----|------|
 | `admit` | 流程 | 交付 | gate→execute→destroy | master 已集成 | merge gate | evidence, verification, reclaim |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 
 ## 入参
 

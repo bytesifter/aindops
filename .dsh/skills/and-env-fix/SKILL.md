@@ -25,6 +25,9 @@ metadata:
 |------|------|----|------|------|----|------|
 | `fix` | 能力 | 环境.项目 | observe→prepare | — | — | declaration, readiness |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
 加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。

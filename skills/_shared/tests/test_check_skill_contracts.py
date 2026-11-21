@@ -466,3 +466,73 @@ def test_binding_comment_only_mention_flagged(monkeypatch, tmp_path):
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     issues = guard.binding_issues()
     assert any("--legacy" in i for i in issues), issues
+
+
+# ---------- 执行入口锚点 I9（change align-skill-entry-anchors 1.x） ----------
+
+ANCHOR_HEADER = ("| skill | 锚点域 | 入口判定 | 机械面 | 指纹要求 |\n"
+                 "|-------|--------|----------|--------|----------|\n")
+
+
+def _write_anchors(root: Path, rows: list[str]) -> None:
+    write(root / "skills" / "_shared" / "references" / "safety-redlines.md",
+          "## 一、执行入口\n\n" + ANCHOR_HEADER + "".join(r + "\n" for r in rows))
+
+
+def _anchor_row(skill: str, domain: str = "object", mech: str = "无（仅指认 + 指纹）") -> str:
+    return f"| `{skill}` | {domain} | 判据一句话 | {mech} | 见入口章 |"
+
+
+def test_anchor_missing_skill_flagged(monkeypatch, tmp_path):
+    """skills/ 下有 and-* 目录但权威表未收录 -> 红（未入表）。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_anchors(root, [_anchor_row("and-ghost")])
+    issues = guard.entry_anchor_issues()
+    assert any("and-demo" in i for i in issues), issues
+
+
+def test_anchor_extra_row_flagged(monkeypatch, tmp_path):
+    """权威表收录非 skills/ 目录 -> 红。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_anchors(root, [_anchor_row("and-demo"), _anchor_row("and-ghost")])
+    issues = guard.entry_anchor_issues()
+    assert any("and-ghost" in i for i in issues), issues
+
+
+def test_anchor_domain_outside_closure_flagged(monkeypatch, tmp_path):
+    root = setup_root(monkeypatch, tmp_path)
+    _write_anchors(root, [_anchor_row("and-demo", domain="feature")])
+    issues = guard.entry_anchor_issues()
+    assert any("锚点域" in i for i in issues), issues
+
+
+def test_anchor_governance_without_mechanical_face_flagged(monkeypatch, tmp_path):
+    """governance 域 [必须] 有机械面（G1 / Step 0），「无」非法。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_anchors(root, [_anchor_row("and-demo", domain="governance", mech="无（仅指认 + 指纹）")])
+    issues = guard.entry_anchor_issues()
+    assert any("governance" in i for i in issues), issues
+
+
+def test_anchor_fingerprint_clause_required_when_no_mechanical_face(monkeypatch, tmp_path):
+    """机械面为「无（仅指认 + 指纹）」时入口章须含指纹义务句。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_anchors(root, [_anchor_row("and-demo")])
+    # DEMO_SKILL 入口章无指纹义务句
+    issues = guard.entry_anchor_issues()
+    assert any("指纹" in i for i in issues), issues
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          DEMO_SKILL.replace("## 执行入口\n\ndemo\n",
+                             "## 执行入口\n\ndemo\n\n- [必须] 报告落 `entry_fingerprint`。\n"))
+    assert guard.entry_anchor_issues() == []
+
+
+def test_anchor_dangling_pointer_flagged(monkeypatch, tmp_path):
+    """入口章引用 §一 权威表但表不含自身 -> 悬空指针。"""
+    root = setup_root(monkeypatch, tmp_path)
+    _write_anchors(root, [])
+    write(root / "skills" / "and-demo" / "SKILL.md",
+          DEMO_SKILL.replace("## 执行入口\n\ndemo\n",
+                             "## 执行入口\n\n按 `../_shared/references/safety-redlines.md` §一 执行。\n"))
+    issues = guard.entry_anchor_issues()
+    assert any("悬空" in i for i in issues), issues

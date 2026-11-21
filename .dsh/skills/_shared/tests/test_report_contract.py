@@ -20,6 +20,12 @@ VALID = {
         "audience_faces": "人读=要点；交接=表格列；机器读=无",
         "status": "complete",
         "subject": "define-andops-2x",
+        "entry_fingerprint": {
+            "branch": "master",
+            "worktree": "D:/code/andops",
+            "host": "dsh",
+            "session": "N/A（宿主不支持会话映射）",
+        },
     },
     "sections": [
         {"heading": "要点", "body": "本轮合并 1 个分支。"},
@@ -82,6 +88,51 @@ def test_table_column_mismatch_rejected():
 def test_append_only_accepts_appended_text():
     old = "# 报告\n\n## 要点\n\nx\n"
     assert report.ensure_append_only(old, old + "\n## 追加\n\ny\n")
+
+
+# ---------- entry_fingerprint（change align-skill-entry-anchors 4.2 / 4.3） ----------
+
+FINGER_FIELDS = ("branch", "worktree", "host", "session")
+
+
+def _with_fingerprint(**overrides):
+    broken = dict(VALID)
+    broken["envelope"] = dict(VALID["envelope"])
+    broken["envelope"]["entry_fingerprint"] = dict(VALID["envelope"]["entry_fingerprint"], **overrides)
+    return broken
+
+
+def test_fingerprint_missing_rejected():
+    broken = dict(VALID)
+    broken["envelope"] = dict(VALID["envelope"])
+    broken["envelope"].pop("entry_fingerprint")
+    findings = report.validate(broken, SCHEMA)
+    assert any("entry_fingerprint" in item for item in findings)
+
+
+def test_fingerprint_not_object_rejected():
+    broken = dict(VALID)
+    broken["envelope"] = dict(VALID["envelope"])
+    broken["envelope"]["entry_fingerprint"] = "master/dsh"
+    findings = report.validate(broken, SCHEMA)
+    assert any("entry_fingerprint" in item for item in findings)
+
+
+def test_fingerprint_field_missing_or_empty_rejected():
+    for field in FINGER_FIELDS:
+        broken = _with_fingerprint()
+        broken["envelope"]["entry_fingerprint"].pop(field)
+        findings = report.validate(broken, SCHEMA)
+        assert any(field in item and "entry_fingerprint" in item for item in findings), (field, findings)
+    for field in FINGER_FIELDS:
+        broken = _with_fingerprint(**{field: "  "})
+        findings = report.validate(broken, SCHEMA)
+        assert any(field in item and "entry_fingerprint" in item for item in findings), (field, findings)
+
+
+def test_fingerprint_na_session_passes():
+    """缺映射能力记 `N/A（<原因>）` 合法（降级记法同 base-definition §七）。"""
+    assert report.validate(_with_fingerprint(session="N/A（宿主不支持会话映射）"), SCHEMA) == []
 
 
 def test_append_only_rejects_rewrite():

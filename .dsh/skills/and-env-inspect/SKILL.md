@@ -22,13 +22,16 @@ metadata:
 
 ## 执行入口
 
-**master worktree**。
 
 **模式**（`profile` / `action` 选择）：
 
 | mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |
 |------|------|----|------|------|----|------|
 | `inspect` | 能力 | 环境 | observe→assess | — | — | report |
+
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
 
@@ -55,7 +58,7 @@ metadata:
 
 ## 需要做的事（义务）
 
-- **[门禁]** 执行入口按 `../_shared/references/closeout-orchestration.md` §一 执行（三件套 / 迭代绑定项不适用：环境巡检不判定交付完整性）。
+- **[门禁]** 执行入口按 `../_shared/references/safety-redlines.md` §一 全 skill 权威表执行（锚点域 `governance`；三件套 / 迭代绑定项不适用：环境巡检不判定交付完整性）。
 - **[义务]** 盘点读取 [必须] 委托 `and-worktree-audit`（**复用优先、缺失自跑并记因**）：按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。**自跑可收窄**（点名 / 过滤盘点）时 [必须] 同段记 `inventory_scope`（值 = 索引摘要的 `filter` 面），收窄结论 [禁止] 冒充全量口径（契约见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）。取数口径见 `references/inspection-standards.md` §四 / §八。
 - **[义务]** 报告**总览节**先落盘，再写明细。
 - **[义务]** **清理审计（只读）**：核查 `and-feature-admit` 合并后应删的本地工作树 / 分支、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；残留 [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）与 `## 派生残留（无主）`。

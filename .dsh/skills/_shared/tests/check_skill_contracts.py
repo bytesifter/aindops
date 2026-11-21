@@ -80,6 +80,13 @@ INPUT_REQUIRED_VALUES = ("必填", "可选")
 INPUT_ABSENCE_VALUES = ("停止并报原因", "取声明默认")
 INPUT_NOT_APPLICABLE = "不适用（无引擎消费面）"
 
+# I9 执行入口锚点（权威：`_shared/references/safety-redlines.md` §一 全 skill 权威表）
+ANCHOR_TABLE_FILE = "skills/_shared/references/safety-redlines.md"
+ANCHOR_TABLE_COLUMNS = ("skill", "锚点域", "入口判定", "机械面", "指纹要求")
+ANCHOR_DOMAINS = ("governance", "object", "host")
+ANCHOR_MECH_FACES = ("G1", "Step 0", "无（仅指认 + 指纹）")
+ANCHOR_NO_MECH = "无（仅指认 + 指纹）"
+
 SCAN_GLOBS = (
     "AGENTS.md",
     "README.md",
@@ -462,6 +469,69 @@ def _flag_in_parsing_section(text: str, flag: str) -> bool:
     return any(re.search(p, text, re.M) for p in patterns)
 
 
+def entry_anchor_issues() -> list[str]:
+    """I9：执行入口锚点完整性（28 个 skill 全覆盖 / 域闭集 / 机械面最低线 / 指针不悬空）。
+
+    权威表落 `_shared/references/safety-redlines.md` §一；成员集按 `skills/and-*/` 目录推导，
+    [禁止] 在本守卫写死清单。
+    """
+    issues: list[str] = []
+    path = ROOT / ANCHOR_TABLE_FILE
+    if not path.is_file():
+        return [f"{ANCHOR_TABLE_FILE}：缺文件（执行入口权威表唯一落点）"]
+    text = path.read_text(encoding="utf-8")
+    section = _chapter_section(text, "执行入口")
+    rows = _md_table_rows(section or "")
+    if not rows:
+        return [f"{ANCHOR_TABLE_FILE}：§一 缺「执行入口」权威表"]
+    header = rows[0]
+    missing = [c for c in ANCHOR_TABLE_COLUMNS if c not in header]
+    if missing:
+        return [f"{ANCHOR_TABLE_FILE}：权威表缺列 {'、'.join(missing)}"]
+    col = {c: header.index(c) for c in ANCHOR_TABLE_COLUMNS}
+    table: dict[str, dict[str, str]] = {}
+    maxcol = max(col.values())
+    for row in rows[1:]:
+        if len(row) <= maxcol:
+            issues.append(f"{ANCHOR_TABLE_FILE}：权威表行列数不足（表头 {len(header)} 列，行 {len(row)} 列）")
+            continue
+        name = row[col["skill"]].strip().strip("`")
+        table[name] = {k: row[col[k]].strip().strip("`") for k in ANCHOR_TABLE_COLUMNS[1:]}
+
+    dirs = {d.name: d for d in (ROOT / "skills").glob("and-*")}
+    for name in sorted(set(table) - set(dirs)):
+        issues.append(f"{ANCHOR_TABLE_FILE}：权威表收录 `{name}` 但 skills/ 下无该目录")
+    for name in sorted(set(dirs) - set(table)):
+        body = ""
+        md = dirs[name] / "SKILL.md"
+        if md.is_file():
+            _, body = parse_frontmatter(md)
+        if "safety-redlines.md" in body and "§一" in body:
+            issues.append(f"{ANCHOR_TABLE_FILE}：悬空指针——`{name}` 入口章引用 §一，但权威表不含自身")
+        else:
+            issues.append(f"{ANCHOR_TABLE_FILE}：`{name}` 未入权威表（执行入口无权威）")
+
+    for name, row in sorted(table.items()):
+        domain, mech = row["锚点域"], row["机械面"]
+        if domain not in ANCHOR_DOMAINS:
+            issues.append(f"{ANCHOR_TABLE_FILE}：`{name}` 锚点域 `{domain}` 不在闭集（{' / '.join(ANCHOR_DOMAINS)}）")
+        if mech not in ANCHOR_MECH_FACES:
+            issues.append(f"{ANCHOR_TABLE_FILE}：`{name}` 机械面 `{mech}` 不在闭集（{' / '.join(ANCHOR_MECH_FACES)}）")
+        if domain == "governance" and mech == ANCHOR_NO_MECH:
+            issues.append(f"{ANCHOR_TABLE_FILE}：`{name}` 属 governance 域，机械面 [必须] 为 G1 或 Step 0")
+        if mech == ANCHOR_NO_MECH and name in dirs:
+            md = dirs[name] / "SKILL.md"
+            if md.is_file():
+                data, body = parse_frontmatter(md)
+                if not is_placeholder_skill(data):
+                    entry = _chapter_section(body, "执行入口") or ""
+                    if "entry_fingerprint" not in entry and "执行指纹" not in entry:
+                        issues.append(
+                            f"{rel(md)}：机械面为「{ANCHOR_NO_MECH}」但入口章缺指纹义务句"
+                            f"（[必须] 落 `entry_fingerprint` 或被指认判据写明）")
+    return issues
+
+
 def chapter_issues() -> list[str]:
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -637,6 +707,7 @@ def main() -> int:
     modal = modality_issues()
     chapters = chapter_issues()
     bindings = binding_issues()
+    anchors = entry_anchor_issues()
     frontmatter = frontmatter_issues()
     templates = template_audience_issues()
     modes = mode_issues()
@@ -652,6 +723,8 @@ def main() -> int:
         print(f"{TAG} 章结构：{issue}")
     for issue in bindings:
         print(f"{TAG} 引擎绑定：{issue}")
+    for issue in anchors:
+        print(f"{TAG} 入口锚点：{issue}")
     for issue in frontmatter:
         print(f"{TAG} frontmatter：{issue}")
     for issue in templates:
@@ -667,6 +740,7 @@ def main() -> int:
         + len(modal)
         + len(chapters)
         + len(bindings)
+        + len(anchors)
         + len(frontmatter)
         + len(templates)
         + len(modes)
@@ -674,7 +748,7 @@ def main() -> int:
     )
     print(
         f"{TAG} 契约守卫：{total} 处命中（四面 {len(surfaces)} / 旧名 {len(names)} / "
-        f"模态 {len(modal)} / 章结构 {len(chapters)} / 引擎绑定 {len(bindings)} / "
+        f"模态 {len(modal)} / 章结构 {len(chapters)} / 引擎绑定 {len(bindings)} / 入口锚点 {len(anchors)} / "
         f"frontmatter {len(frontmatter)} / "
         f"模板声明 {len(templates)} / 模式 {len(modes)} / 收口链 {len(closeout)}）"
     )
