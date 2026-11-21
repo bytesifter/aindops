@@ -14,9 +14,9 @@
 - 证据寻址默认落本目录 `test-reports/`。
 
 **批次**：2026.11.20
-**change 清单**：ledger-event-store, ledger-query-dispatch, repo-volume-budget
+**change 清单**：ledger-event-store, ledger-query-dispatch, repo-volume-budget, exempt-legacy-iterations-from-triad-gate
 **内容面**：mixed
 **分支**：feature/ledger-systemization
 
-**最后更新**：2026-11-20
-**版本**：0.1
+**最后更新**：2026-11-21
+**版本**：0.2
