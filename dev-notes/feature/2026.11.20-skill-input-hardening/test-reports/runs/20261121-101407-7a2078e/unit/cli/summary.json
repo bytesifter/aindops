@@ -1,0 +1,22 @@
+{
+  "layer": "unit",
+  "unit": "cli",
+  "status": "pass",
+  "code_fingerprint": "7a2078e0c49f6671b8495fa6092b163eeb5e2f4d7520b71b4ee41c444aa37922",
+  "timestamp": "2026-11-21T10:14:54+08:00",
+  "counts": {
+    "cases": 117,
+    "passed": 115,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 2,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "timing": {
+    "submit_at": 1795227247,
+    "terminal_at": 1795227293,
+    "collected_at": 1795227293,
+    "terminal_elapsed": 46
+  }
+}

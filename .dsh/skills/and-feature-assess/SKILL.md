@@ -1,6 +1,6 @@
 ---
 name: and-feature-assess
-version: 0.1.0
+version: .0.1.1
 description: "准入准出判定器（能力，只读出结论）：消费迭代 / 分支 / 证据 / 审计报告，调用 worktree_merge_check.py 取机械事实，按 gate-rubric 做语义判据，输出 findings + recommended_disposition；[禁止] 放行 / 阻断 / 合并 / 归档。供 and-feature-qualify 与 and-feature-admit 共用，消除两份重复的准入准出语义判断。当需要「这个分支现在能不能过门禁」的可复核判定时使用。反触发：feature 准出编排（走 and-feature-qualify）、master 准入合并归档（走 and-feature-admit）、审计（走 5 审计 skill）。"
 metadata:
   requires:
@@ -29,16 +29,29 @@ metadata:
 |------|------|----|------|------|----|------|
 | `assess` | 能力 | 交付 | observe→assess | — | — | evidence, verification |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|---|---|---|
-| `dir` | 仓库 / worktree 目录 | 当前目录 |
-| `ref` | 待判 ref | `HEAD` |
-| `base` | 比较基 | `master` |
-| `iteration` | 迭代目录名 | 按分支解析 |
-| `profile` | 档位 | `delivery` |
-| `semantic` | 语义 findings JSON（AI 产出） | 空 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `dir` | 可选 | 当前目录 | 文本 | skills/and-feature-assess/scripts/assess.py --dir | 取声明默认 |
+| `ref` | 可选 | `HEAD` | 文本 | skills/and-feature-assess/scripts/assess.py --ref | 取声明默认 |
+| `base` | 可选 | `master` | 文本 | 不适用（无引擎消费面） | 取声明默认 |
+| `iteration` | 可选 | 按分支解析 | 文本 | skills/and-feature-assess/scripts/assess.py --iteration | 取声明默认 |
+| `profile` | 可选 | `delivery` | 枚举(见标准驱动) | skills/and-feature-assess/scripts/assess.py --profile | 取声明默认 |
+| `semantic` | 可选 | 空 | 布尔 | skills/and-feature-assess/scripts/assess.py --semantic | 取声明默认 |
+
+- `dir`：仓库 / worktree 目录
+- `ref`：待判 ref
+- `base`：比较基
+- `iteration`：迭代目录名
+- `profile`：档位
+- `semantic`：语义 findings JSON（AI 产出）
+
 
 ## 安全红线（永久）
 

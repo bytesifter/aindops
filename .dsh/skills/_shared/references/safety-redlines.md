@@ -4,11 +4,45 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-## 一、执行入口
+## 一、执行入口（全 skill 权威表）
 
-- `and-feature-qualify`：仅**非 master** 的当前会话 worktree（`feature/<change>` 或游离态）。
-- `and-feature-admit` / `and-env-tidy` / `and-feature-discard`：仅 **master worktree**。
+本表是 **28 个 `and-*` skill 执行入口判定的唯一权威**；各 `SKILL.md` 入口章只留本 skill 的入口细节并指回本表（[禁止] 复述表内判据）。锚点三分法（闭集）：`governance` = master worktree 固定；`object` = 当前项目 / 当前会话 worktree / 任意只读树；`host` = 本机或仅 andops 仓库的机器域。**最低线**：入口可指认 + 报告落 `entry_fingerprint`。
+
+| skill | 锚点域 | 入口判定 | 机械面 | 指纹要求 |
+|-------|--------|----------|--------|----------|
+| `and-feature-admit` | governance | master worktree（checkout 在 master） | G1 | 报告 `entry_fingerprint` |
+| `and-env-tidy` | governance | master worktree | Step 0 | 报告 `entry_fingerprint` |
+| `and-env-inspect` | governance | master worktree | Step 0 | 报告 `entry_fingerprint` |
+| `and-feature-discard` | governance | master worktree，且须有本轮输入（分支台账 / tidy 治理报告） | Step 0 | 报告 `entry_fingerprint` |
+| `and-feature-inspect` | governance | master worktree，且须有本轮输入（分支台账 / tidy 治理报告） | Step 0 | 报告 `entry_fingerprint` |
+| `and-workitem-close` | governance | master worktree（台账单写者） | Step 0 | 报告 `entry_fingerprint` |
+| `and-workitem-dispatch` | governance | master worktree（全程，含建树） | Step 0 | 报告 `entry_fingerprint` |
+| `and-workitem-grade` | governance | master worktree（台账单写者） | Step 0 | 报告 `entry_fingerprint` |
+| `and-workitem-register` | governance | master worktree（台账单写者） | Step 0 | 报告 `entry_fingerprint` |
+| `and-worktree-audit` | governance | master worktree（checkout 在 master） | Step 0 | 报告 `entry_fingerprint` |
+| `and-feature-qualify` | object | 当前会话所在 worktree，且**非 master**（`feature/<change>` 或游离态） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-feature-assess` | object | 任意含 AndOps 仓库的 worktree（只读） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-env-diagnose` | object | 当前项目（源仓库或下游项目均可，可分发） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-env-fix` | object | 当前项目（可分发）；[禁止] 在非当前项目执行 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-env-warm` | object | 当前项目（可分发） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-iteration-draft` | object | 当前项目（迭代目录须可解析，不唯一即停） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-article-validate` | object | 用户手动触发（当前项目内只读） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-design-audit` | object | 用户手动触发（当前项目根 / 指定文档） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-implementation-audit` | object | 用户手动触发（当前项目根） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-norm-audit` | object | 用户手动触发（规范体系所在项目根） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-requirement-harvest` | object | 项目根（只读） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-upstream-audit` | object | change 所在项目内 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-localenv-clean` | host | 本地执行主机（当前机器），agent 独跑 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-localenv-migrate` | host | 本地执行主机；[必须] 显式指定迁移目标 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-machine-observe` | host | 仅 andops 仓库内；对象 = `machines/` 声明机器 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-machine-provision` | host | 仅 andops 仓库内 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-machine-repair` | host | 仅 andops 仓库内 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `and-machine-retire` | host | 仅 andops 仓库内 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+
 - [禁止] 在错误入口执行；入口不符即停。
+- **机械面三档**：`G1`（`../worktree_gate.py`，会话 worktree 须 checkout 在 master）/ `Step 0`（入口自查步骤，含 `git branch --show-current` 与 PWD 核对）/ `无（仅指认 + 指纹）`——第三档 [必须] 在 `SKILL.md` 入口章写 `entry_fingerprint` 义务句。`governance` 域 [必须] 取 `G1` 或 `Step 0`。
+- **降级记法**：机械面不可执行时按 `../references/base-definition.md` §七 记 `N/A（<宿主> 不支持 <能力>）`（如 DSH 宿主无会话映射 → `N/A（dsh 不支持 会话映射）`），[禁止] 静默跳过。
+- **host 域口径（裁决见 change `align-skill-entry-anchors` design D4；当前按 B 档落地）**：不强制固定 master；[必须] 入口事实可指认（本机执行 / 仅 andops 仓库）+ 执行指纹。若后续裁决为 A（固定 master + change 例外），须同步改本表并与例外表保持单一权威。
 
 ## 二、目标机写操作（git 归 skill · runtime 归入口 · 机器供给归 and-machine-provision）
 

@@ -1,6 +1,6 @@
 ---
 name: and-env-diagnose
-version: 0.1.0
+version: .0.1.1
 description: "项目五面只读诊断（执行入口=当前项目，可分发）：对配置（声明面根 / 机器声明面 / 项目层面 deploy 配置）· skill（工具面 / 副本 / 漂移）· 机器（环境就绪经入口 check --json + 机器底座只读转述）· 项目实现（入口契约可观测形态）· 制品（镜像清单与命名）逐面产出绿 / 红 / 跳过 + 原因，并出就绪度报告（`--json` 机器读面）。只读：不修复、不整备、不动机器。当用户要求检查项目配置与就绪、and init/update 后上手诊断时使用。反触发：配置修复（走 and-env-fix）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复 / 回收（走 and-machine-provision）、机械安装 / 更新（走 and CLI）、部署环境诊断（走 and-feature-qualify / and-feature-admit / and-env-tidy）。"
 metadata:
   requires:
@@ -25,6 +25,9 @@ metadata:
 |------|------|----|------|------|----|------|
 | `diagnose` | 能力 | 环境.项目 | observe→assess | — | — | declaration, readiness |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 作用对象（五面 · 诊断宽）
 
 | 面 | 只读诊断内容 |
@@ -37,9 +40,14 @@ metadata:
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `json` | 输出机器可读就绪度报告 | `off` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `json` | 可选 | `off` | 布尔 | skills/_shared/scripts/env-ready/check.sh --json | 取声明默认 |
+
+- `json`：输出机器可读就绪度报告
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

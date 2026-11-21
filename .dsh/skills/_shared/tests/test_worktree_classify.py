@@ -418,3 +418,75 @@ def test_degraded_sessions_blocks_pure_session_recycle():
                if o["object_type"] == "session")
     assert obj["disposal"] == "keep"
     assert obj["undecidable"] is True
+
+
+# ---------- 收窄口径子集容错（change scope-and-shard-inventory-output 4.x） ----------
+
+def _narrowed(inv, only):
+    """模拟 `worktree_inventory.py --only <types>` 的输出：带 filter 面、未选面被省略。"""
+    inv["filter"] = {"only": only, "faces": {}}
+    return inv
+
+
+def test_narrowed_input_omitting_sessions_never_cleans_detached_residue(monkeypatch):
+    """filter 输入且 sessions 面被省略：游离纯残留 [禁止] cleanup（active 不可得 ≠ 无会话）。"""
+    monkeypatch.setattr(worktree_classify, "head_ancestor_of_master", lambda d, m: True)
+    inv = _narrowed(_inventory(
+        git_worktrees=[{"directory": "D:/repo/feat", "detached": True, "dirty": False,
+                        "in_merge": False, "is_master": False}],
+    ), ["git_worktrees"])
+    inv.pop("sessions")
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True
+    assert "收窄口径" in obj["reason"]
+
+
+def test_narrowed_input_omitting_git_worktrees_never_cleans_branch(monkeypatch):
+    """filter 输入且 git_worktrees 面被省略：无沙箱判定不可得 -> 分支 [禁止] cleanup。"""
+    monkeypatch.setattr(worktree_classify, "merged_into_master", lambda n, m: True)
+    inv = _narrowed(_inventory(
+        feature_branches=[{"name": "feature/y", "merged_to_master": True}],
+    ), ["feature_branches"])
+    inv.pop("git_worktrees")
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True
+    assert "收窄口径" in obj["reason"]
+
+
+def test_narrowed_input_omitting_changes_never_cleans_merged_worktree():
+    """filter 输入且 changes 面被省略：change 状态不可得 -> 已合并工作区 [禁止] cleanup。"""
+    inv = _narrowed(_inventory(
+        git_worktrees=[{"directory": "D:/repo/feat", "branch": "feature/x", "detached": False,
+                        "dirty": False, "in_merge": False, "is_master": False}],
+        feature_branches=[{"name": "feature/x"}],
+        correlations={"change_to_branch": [{"change": "x", "status": "complete", "branch": "feature/x"}]},
+    ), ["git_worktrees", "feature_branches"])
+    inv.pop("changes")
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "keep"
+    assert obj["undecidable"] is True
+    assert "收窄口径" in obj["reason"]
+
+
+def test_full_input_without_filter_key_keeps_aggressive_semantics(monkeypatch):
+    """回归：无 filter 键的全量输入，处置语义与改造前一致（游离纯残留仍可 cleanup）。"""
+    monkeypatch.setattr(worktree_classify, "head_ancestor_of_master", lambda d, m: True)
+    inv = _inventory(
+        git_worktrees=[{"directory": "D:/repo/feat", "detached": True, "dirty": False,
+                        "in_merge": False, "is_master": False}],
+    )
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["disposal"] == "cleanup"
+    assert obj["undecidable"] is False
+
+
+def test_narrowed_input_still_allows_keep_and_reports_scope_reason():
+    """收窄输入不阻断 keep 类结论（pending_merge 等只读标注仍产出）。"""
+    inv = _narrowed(_inventory(
+        feature_branches=[{"name": "feature/y", "merged_to_master": False}],
+    ), ["feature_branches"])
+    obj = worktree_classify.decide(inv, idle_days=15)["objects"][0]
+    assert obj["pending_merge"] is True
+    assert obj["disposal"] == "keep"

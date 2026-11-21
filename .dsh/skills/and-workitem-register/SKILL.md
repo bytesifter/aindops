@@ -1,6 +1,6 @@
 ---
 name: and-workitem-register
-version: 0.3.0
+version: .0.3.1
 description: "工作项台账登记（能力 · 治理线单写者 · 执行入口=master worktree）：读入「实施发现 + 待登记清单」，查重后判定 D/F 类型并写入 dev-notes/issues.md / backlog.md（编号稳定、证据可指认），输出登记结果供调用方报告留痕，写动作以独立提交结束。当收口 / 治理中发现需入台账的事项、要把报告里的待登记清单落库时使用。反触发：定级（走 and-workitem-grade）、关闭（走 and-workitem-close）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:
@@ -25,12 +25,22 @@ metadata:
 |------|------|----|------|------|----|------|
 | `register` | 能力 | 治理 | prepare | — | — | ledger, report |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `input` | 待登记清单（报告节 / JSON） | 无（须显式） |
-| `ledger` | 目标台账 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `input` | 必填 | — | 路径 | 不适用（无引擎消费面） | 停止并报原因 |
+| `ledger` | 可选 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+
+- `input`：待登记清单（报告节 / JSON）
+- `ledger`：目标台账
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

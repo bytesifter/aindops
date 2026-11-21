@@ -1,6 +1,6 @@
 ---
 name: and-env-fix
-version: 0.1.0
+version: .0.1.1
 description: "项目配置智能修复（执行入口=当前项目，可分发）：先跑只读五面诊断取红项，只对**配置问题**（缺补 / 错正 / 错位 / 不自洽）在白名单内生成或修正声明（经确认 · 幂等 · 复检为绿）；能力问题只报告与引导，[禁止] 改实现、[禁止] 动机器。当用户要求修复 AndOps 在本项目的配置缺失或错误时使用。反触发：只读诊断（走 and-env-diagnose）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复（走 and-machine-provision / and-machine-repair）、机械安装 / 更新（走 and CLI）、部署缺陷（走项目自身）。"
 metadata:
   requires:
@@ -25,11 +25,19 @@ metadata:
 |------|------|----|------|------|----|------|
 | `fix` | 能力 | 环境.项目 | observe→prepare | — | — | declaration, readiness |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `json` | 输出机器可读结果 | `off` |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `json` | 可选 | `off` | 布尔 | skills/_shared/scripts/env-ready/check.sh --json | 取声明默认 |
+
+- `json`：输出机器可读结果
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

@@ -1,6 +1,6 @@
 ---
 name: and-feature-admit
-version: 0.6.4
+version: .0.6.5
 description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费迭代三件套（技术方案阶段产出）与迭代分层证据（and-feature-qualify 产出），计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -22,7 +22,6 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 执行入口
 
-**master worktree**。
 
 **模式**（`profile` / `action` 选择）：
 
@@ -30,16 +29,23 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 |------|------|----|------|------|----|------|
 | `admit` | 流程 | 交付 | gate→execute→destroy | master 已集成 | merge gate | evidence, verification, reclaim |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `profile` | 验收档：`delivery` / `unit-only` | `delivery` |
-| `only` | 只处理指定 change / 分支 | 全部待合并对象 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `profile` | 可选 | `delivery` | 枚举(见标准驱动) | skills/_shared/worktree_merge_check.py --profile | 取声明默认 |
+| `only` | 可选 | 全部待合并对象 | 枚举(见标准驱动) | skills/_shared/worktree_merge_check.py --change | 取声明默认 |
+
+- `profile`：验收档：`delivery` / `unit-only`
+- `only`：只处理指定 change / 分支
 
 - 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > skill 默认**。
 - `unit-only` 只放宽「证据强度」（见 `references/integration-standards.md`），[禁止] 放宽安全红线。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

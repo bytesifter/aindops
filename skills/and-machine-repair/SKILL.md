@@ -1,6 +1,6 @@
 ---
 name: and-machine-repair
-version: 0.8.0
+version: .0.8.1
 description: "测试机基线修复（仅 andops · 用户输入驱动）：对既有偏差按同一能力单元集与 `pre` 拓扑序重新规划供给（幂等），收敛回基线并末段只读判定；破坏性动作显式确认，环境级破坏经机主闸门。当用户要求修复测试机偏差、把机器拉回基线时使用。反触发：首次供给 / 初始化（走 and-machine-provision）、只读观测（走 and-machine-observe）、退役回收（走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:
@@ -27,16 +27,27 @@ metadata:
 |------|------|----|------|------|----|------|
 | `repair` | 流程 | 环境.机器 | prepare→execute→assess | 基线恢复 | 确认 | declaration, safety |
 
+- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 andops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
+- [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
+
 ## 入参
 
-| 参数 | 含义 | 默认 |
-|------|------|------|
-| `machine` | 目标机器名 | 缺省取 `machines/active` |
-| `plan` | 只打印拓扑序，不执行 | 关 |
-| `only` | 选择型修复：指名单元 + `pre` 传递闭包（只能缩小计划） | 全部单元 |
+加载面零参数：调用方点名经本表参数传递；缺参数时 [必须] 显式声明作用范围（全量 / 点名）。
+
+| 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
+|------|------|------|------|----------|----------|
+| `machine` | 可选 | 缺省取 `machines/active` | 文本 | skills/and-machine-provision/scripts/provision/provision.sh --machine | 取声明默认 |
+| `plan` | 可选 | 关 | 布尔 | skills/and-machine-provision/scripts/provision/provision.sh --plan | 取声明默认 |
+| `only` | 可选 | 全部单元 | 枚举(见标准驱动) | skills/and-machine-provision/scripts/provision/provision.sh --only | 取声明默认 |
+
+- `machine`：目标机器名
+- `plan`：只打印拓扑序，不执行
+- `only`：选择型修复：指名单元 + `pre` 传递闭包（只能缩小计划）
 
 - 机器参数取自 `machines/<machine>.env`；密钥在目标机解密。
 - 声明面开关（`MONITOR` / `REGISTRY_UI` / `OWNER_GATE`）取自机器配置，[禁止] 硬编码。
+
 
 ## 安全红线（永久 · 不随档位放宽）
 

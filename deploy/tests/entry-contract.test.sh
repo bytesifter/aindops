@@ -133,6 +133,20 @@ case "$1:$2" in
             printf '%b\n' "${RC_SWEEP_JOBS:-}"
             exit 0
         fi
+        # (17) 同名探测面：-o 'jsonpath={.status.active}{"|"}{.status.conditions[*].type}' --ignore-not-found
+        # 档位 RC_JOB_STATE ∈ absent（空输出）/ active（"1|"）/ complete（"|Complete"）/
+        # failed（"|Failed"）/ 其他值（连接类失败，rc=1）。形态出处：batch/v1 Job status 字段。
+        if printf '%s' "$*" | grep -qF '.status.active'; then
+            case "${RC_JOB_STATE:-absent}" in
+                absent) : ;;
+                active) printf '1|' ;;
+                complete) printf '|Complete' ;;
+                failed) printf '|Failed' ;;
+                *) printf 'Error from server: dial tcp 127.0.0.1:6443: connect: connection refused\n' >&2
+                   exit 1 ;;
+            esac
+            exit 0
+        fi
         # (7) 等待谓词轮询面：kubectl get job -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.reason}{"\n"}{end}'
         # 桩形态出处：batch/v1 Job status.conditions 元素字段 type（终态 Complete / Failed）+ reason
         # （可缺省，缺省输出空串即「Complete=」行）；range 空数组 → 空输出（Job 刚 apply 后
@@ -563,7 +577,9 @@ t "(8-a) job_submit rc=0（提交即返）" "0" "$?"
 t "(8-a) stdout 输出句柄（=Job 名）" "andops-unit-cli-deadbeef" "$(sed -n 's/^HANDLE=//p' "${OUT}" | head -1)"
 t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/andops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
 t "(8-a) 提交走 apply（装配体已投递）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
-t "(8-a) 调用序列无等待段（无 wait / 无 get job）" "1" "$(grep -qE '^wait |^get job ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(8-a) 调用序列无等待段（无 wait / 无 job 轮询；提交前同名探测不计，(17) 组专测）" "1" \
+  "$( { grep -qE '^wait ' "${RC_KUB_LOG}" \
+       || grep -E '^get job ' "${RC_KUB_LOG}" | grep -qvF '.status.active'; } && echo 0 || echo 1)"
 t "(8-a) 无同名替换（无 delete job 前置，design D1 禁令）" "1" "$(grep -q '^delete job ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 
 # ---- (8-b) job_poll conditions 四态：Complete→0 / Failed→1 含 reason / 空输出→进行态 3 ----
@@ -613,7 +629,9 @@ t "(9-b) apply 体含 Job 持有期 ttlSecondsAfterFinished（≥ 下限 3720）
 # ---- (9-c) 提交即返：无等待段调用（wait / get job / logs 均不出现） ----
 reset_lib
 run_test_async
-t "(9-c) 调用序列无等待段（无 wait / 无 get job / 无 logs）" "1" "$(grep -qE '^wait |^get job |^logs ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(9-c) 调用序列无等待段（无 wait / 无 job 轮询 / 无 logs；提交前同名探测不计）" "1" \
+  "$( { grep -qE '^wait |^logs ' "${RC_KUB_LOG}" \
+       || grep -E '^get job ' "${RC_KUB_LOG}" | grep -qvF '.status.active'; } && echo 0 || echo 1)"
 t "(9-c) 无同名替换（无 delete job 前置）" "1" "$(grep -q '^delete job ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 
 # ---- (9-d) ns 内重名提交失败显式报错（桩 AlreadyExists → 非零退出 + 对象名） ----
@@ -929,7 +947,9 @@ rc=0; run_test_async_static || rc=$?
 t "(13-a) static --async rc=0（提交成功即返）" "0" "${rc}"
 t "(13-a) stdout 句柄格式 andops-static-shell-syntax-<fp8>" "andops-static-shell-syntax-${fp8}" "$(grep -E '^andops-static-[a-z-]+-[0-9a-f]{8}$' "${OUT}" | head -1)"
 t "(13-a) 认领锚落 latest/checks/.handle（design D4）" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${SANDBOX}/latest/checks/.handle" 2>/dev/null && echo 1 || echo 0)"
-t "(13-a) 提交即返（无 wait / get job / logs）" "1" "$(grep -qE '^wait |^get job |^logs ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+t "(13-a) 提交即返（无 wait / job 轮询 / logs；提交前同名探测不计，(17) 组专测）" "1" \
+  "$( { grep -qE '^wait |^logs ' "${RC_KUB_LOG}" \
+       || grep -E '^get job ' "${RC_KUB_LOG}" | grep -qvF '.status.active'; } && echo 0 || echo 1)"
 # ---- (13-a2) 并行提交义务：apply 次数 == 声明检查数（层内全部义务对象逐一提交，§三）----
 reset_lib; RC_APPLY_BODY="${WORK}/apply13.body"; export RC_APPLY_BODY
 run_test_async_static
@@ -1214,6 +1234,90 @@ t "(15-a) env -u 清空证据面（机制自证）" "" \
 t "(15-b) e2e 契约步 env -u 形态守卫" "1" \
   "$(grep -qF 'env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh"' \
       "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/deploy/deploy.sh" && echo 1 || echo 0)"
+
+# ================================================================
+# (16) check --json 位序无关契约（F-91，离线；判据 norms/AGENTS-deploy.md §三 就绪读面）
+# ================================================================
+# 桩形态出处（防与真实形态漂移）：verb_check 的唯一 kubectl 调用面 = 裸 `get ns` 探针；
+# curl registry tags 恒连接失败（走 fail 档 → overall=fail 且 reason 非空；键集契约不变）。
+# 红/绿判别（TDD）：修复前 (16-a) 标准形态零输出（verb_check 只认 $1），(16-c) grep 0 命中。
+CHK_STUB="${WORK}/bin-check"; mkdir -p "${CHK_STUB}"
+cat >"${CHK_STUB}/kubectl" <<'STUB_CHECK'
+#!/usr/bin/env bash
+case "$*" in
+  get\ ns) exit 0 ;;
+  *) exit 0 ;;
+esac
+STUB_CHECK
+cat >"${CHK_STUB}/curl" <<'STUB_CHECK'
+#!/usr/bin/env bash
+exit 22
+STUB_CHECK
+chmod +x "${CHK_STUB}/kubectl" "${CHK_STUB}/curl"
+
+chk_json() { PATH="${CHK_STUB}:${PATH}" bash "${ENTRY}" check "$@" 2>/dev/null; }
+chk_shape() { "${PY}" -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0)
+else:
+    print(1 if isinstance(d, dict) and d.get("overall") in ("pass", "fail") else 0)'; }
+chk_reason() { "${PY}" -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0)
+else:
+    print(1 if d.get("overall") == "pass" or (d.get("reason") or "").strip() else 0)'; }
+
+t "(16-a) 标准文档形态 check --env test --json 产出单对象 JSON（位序无关）" "1" \
+  "$(chk_json --env test --json | chk_shape)"
+t "(16-a) fail 档带非空 reason（契约键集不变）" "1" \
+  "$(chk_json --env test --json | chk_reason)"
+t "(16-b) 首位形态 check --json --env test 等价（回归守卫）" "1" \
+  "$(chk_json --json --env test | chk_shape)"
+t "(16-c) verb_check 参数扫描形态守卫（回潮即红）" "1" \
+  "$(sed -n '/^verb_check() {/,/^}/p' "${ENTRY}" | grep -qF -- '--json) AM_JSON=1' && echo 1 || echo 0)"
+
+# ================================================================
+# (17) 同名句柄探测契约（F-60，离线；判据 design.md D2 三分支 / D4 文案三段）
+# ================================================================
+# 桩形态出处：kubectl get job -o 'jsonpath={.status.active}{"|"}{.status.conditions[*].type}'
+#   --ignore-not-found（只读探测面；absent = 空输出 / active = "1|" / terminal = "|Complete"）。
+# 红/绿判别（TDD）：修复前无探测——同名存在时 apply 仍返回成功（unchanged），静默复用旧句柄：
+#   (17-a)(17-b)(17-d)(17-e) 全红；(17-c) 为查无同名路径回归（改造前后均应绿）。
+N17_ERR="${WORK}/err17"
+run_test_async17() { # $@ = env 赋值（RC_JOB_STATE 经 env 中转给桩）
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+        bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >"${OUT}" 2>"${N17_ERR}"
+}
+
+reset_lib; rc=0; run_test_async17 RC_JOB_STATE=active || rc=$?
+t "(17-a) 同名非终态 -> 拒复用且非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(17-a) 文案含句柄与「非终态」" "1" \
+  "$(grep -q 'andops-unit-cli-' "${N17_ERR}" && grep -q '非终态' "${N17_ERR}" && echo 1 || echo 0)"
+t "(17-a) 未再提交（apply 未被调用）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
+
+reset_lib; rc=0; run_test_async17 RC_JOB_STATE=complete || rc=$?
+t "(17-b) 同名终态未收证 -> 拒复用" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(17-b) 处置指向 test --collect --job" "1" "$(grep -q 'test --collect --job' "${N17_ERR}" && echo 1 || echo 0)"
+t "(17-b) 文案含现状「终态」" "1" "$(grep -q '终态' "${N17_ERR}" && echo 1 || echo 0)"
+
+reset_lib; rc=0; run_test_async17 RC_JOB_STATE=absent || rc=$?
+t "(17-c) 查无同名 -> 正常提交（rc=0 + 新句柄）" "0" "${rc}"
+t "(17-c) 句柄格式不变" "andops-unit-cli-${fp8}" "$(grep -E '^andops-unit-cli-[0-9a-f]{8}$' "${OUT}" | head -1)"
+
+reset_lib; rc=0; run_test_async17 RC_JOB_STATE=unknown || rc=$?
+t "(17-d) 探测失败 -> fail-closed 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(17-d) 文案含「探测失败」与处置" "1" \
+  "$(grep -q '探测失败' "${N17_ERR}" && grep -q '处置' "${N17_ERR}" && echo 1 || echo 0)"
+
+reset_lib; rc=0
+PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" RC_JOB_STATE=active \
+    bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" >"${OUT}" 2>"${N17_ERR}" || rc=$?
+t "(17-e) 同步路径同名非终态同样拒复用（底座共用而非单路径补丁）" "1" \
+  "$([ "${rc}" -ne 0 ] && grep -q '非终态' "${N17_ERR}" && echo 1 || echo 0)"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
