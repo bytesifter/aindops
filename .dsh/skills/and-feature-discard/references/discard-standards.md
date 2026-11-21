@@ -118,7 +118,7 @@
 
 [必须] 报告结构以 `../../_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节；候选呈现复用治理报告模板的**稳定小节**口径 `## 候选对象（未合并）`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
-[必须] **执行中发现的缺陷登记**：废弃执行中发现的需入台账事项 [必须] 委托 `and-workitem-register` 登记 / `and-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。
+[必须] **执行中发现的缺陷登记**：废弃执行中发现的需入台账事项 [必须] 委托 `and-workitem-register` 登记 / `and-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `../../and-workitem-register/references/ledger-standards.md` §九）。
 
 [必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的废弃报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断流程。
 

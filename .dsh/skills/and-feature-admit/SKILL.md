@@ -64,7 +64,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[义务]** 长动作（`build` / `up` / `warm` / 分钟级 `test`）按 `../_shared/references/closeout-orchestration.md` §二 的三件顺序执行；本 skill 的 T2 序列见 `references/integration-standards.md` §八。
 - **[义务]** 内容面审计路由按 `../_shared/references/closeout-orchestration.md` §三 在准入时刻执行；结论写入集成收口报告「内容面审计」小节。
 - **[义务]** 归档资格【合并后复判】+ 归档。
-- **[义务][非门禁] 台账关闭归口**：归档完成后按承接反查本迭代的台账项（`承接:` 的迭代段 = 本迭代），**存在时**逐条关闭并移入索引段（依据 = change 名 + merge SHA + 归档路径 + 关闭日），幂等（无匹配行即跳过），以独立提交 `docs(ledger): close <编号…>` 落库推送；台账**不存在**承接行时本步不执行、也不阻断收口（台账不是准出 / 准入的必选项）。判据指针 `../and-workitem-register/references/ledger-standards.md` §五 / §九。
+- **[义务][非门禁] 台账关闭归口**：归档完成后按承接反查本迭代的台账项（`承接:` 的迭代段 = 本迭代），**存在时**逐条经 `ledger.py append` 落 `close` 事件（payload = 一句话 / 关闭依据 / 关闭日；映射见 ledger-standards §十）移入索引段（依据 = change 名 + merge SHA + 归档路径 + 关闭日），幂等（无匹配行即跳过）；append 即自动提交推送（committer = ledger CLI），[禁止] 直接编辑投影 md；台账**不存在**承接行时本步不执行、也不阻断收口（台账不是准出 / 准入的必选项）。判据指针 `../and-workitem-register/references/ledger-standards.md` §五 / §九 / §十。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §七，不复述）。
 - **[义务][非门禁]** 经标准入口对 master 做集成验证（T2）：在**本轮独立 detached 工作树** `~/.andops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>`（@ `origin/master`）内执行，[禁止] 复用共享 master worktree——隔离、序列、`EV_ROOT` 固定与「证据入库前复跑门禁」见 `references/integration-standards.md` §8.1 / §8.2 / §8.3（执行偏序按 `../_shared/references/verification-pipeline.md`）；覆盖强度按 profile，不继承 feature 计划的 `not_needed`（§3.1）。未就绪处置见 `./norms/AGENTS-deploy.md` §七（提示 + 环境层证据记 `not_executed`，不阻断收口）。
 

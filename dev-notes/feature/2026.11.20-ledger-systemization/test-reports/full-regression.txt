@@ -1,0 +1,6 @@
+﻿OVERALL_RC=0
+pytest: 69 passed in 5.25s
+issue-checker: [issue-ledger] OK
+backlog-checker: [demand-backlog] OK
+contracts: [skill-contracts] 契约守卫：0 处命中（四面 0 / 旧名 0 / 模态 0 / 章结构 0 / frontmatter 0 / 模板声明 0 / 模式 0 / 收口链 0）
+precommit-ok: True

@@ -2008,3 +2008,32 @@ def test_machine_pinning_fail_open(tmp_path):
     assert r["machine_pinning"]["items"] == []
     assert not any("机器取值" in x or "machine_pinning" in x
                    for x in r["reasons"] + r["notes"])
+
+# ---------------------------------------------------------------------------
+# 历史层过滤（change exempt-legacy-iterations-from-triad-gate；判据 AGENTS-docs.md §1.8）
+# ---------------------------------------------------------------------------
+
+def test_split_legacy_iterations_three_forms():
+    kept, excluded = worktree_merge_check.split_legacy_iterations([
+        '2026-10-24-upgrade-buildkit-and-realign-gc-policy',   # 考古（横线月日）
+        '2026-11-07-recast-worktree-audit-report-for-human-reading',
+        '2026.11.20-ledger-systemization',                     # 活跃（点分月日）
+        '2026.11.08-restore-executor-quota-and-dash-idle-semantics',
+    ])
+    assert kept == [
+        '2026.11.08-restore-executor-quota-and-dash-idle-semantics',
+        '2026.11.20-ledger-systemization',
+    ]
+    assert excluded == [
+        {'dir': '2026-10-24-upgrade-buildkit-and-realign-gc-policy', 'reason': 'legacy-archaeology'},
+        {'dir': '2026-11-07-recast-worktree-audit-report-for-human-reading', 'reason': 'legacy-archaeology'},
+    ]
+
+
+def test_split_legacy_iterations_empty_and_order():
+    kept, excluded = worktree_merge_check.split_legacy_iterations(set())
+    assert kept == [] and excluded == []
+    kept, excluded = worktree_merge_check.split_legacy_iterations(
+        {'2026-01-02-a', '2026.01.02-b'}
+    )
+    assert kept == ['2026.01.02-b'] and len(excluded) == 1

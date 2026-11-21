@@ -105,6 +105,18 @@
 | object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | <短 id> | <A 表 object_type> | <identity> | <ephemeral / durable / released> | <repo / host / machine> | <tidy / discard> | <C 状态闭集> | <B 表 action> | <B 表 action / -> | <路径 / 输出指针> | <null / blocked-host 等> | <null / 原因> | <null / plan / gate / human / policy> |
+
+## 体积预算（测量 · 软监控）
+
+- **体积预算**：测量器 `../../_shared/scripts/volume_report.py <仓库根>`（判据 `agents-defaults.yaml` `volume` 段 + `raw-evidence-contract.md`；软监控不阻断）。四分项结果逐项引用测量 JSON 原值，超线（`over: true`）[禁止] 静默——经台账写通道登记观察项；[禁止] 以历史重写冒充瘦身（红线判据 `governance-standards.md` §四）。
+
+| 分项 | 字节 | 件数 | 预算字节 | over | 30天净增(行) |
+|---|---|---|---|---|---|
+| runs | <原值> | <原值> | <原值> | <true / false> | <原值> |
+| raw_manifest | <原值> | <原值> | <原值> | <true / false> | <原值> |
+| events | <原值> | <原值> | <原值> | <true / false> | <原值> |
+| archive | <原值> | <原值> | <原值> | <true / false> | <原值> |
+
 ## 动作结果（证据）
 
 ### 游离态固化（无条件）
@@ -208,6 +220,8 @@
 - **报告 [必须] 独立于被删除的会话存在**；**总览节在动手（含删会话）前先落盘**，结果节动手后补落。
 
 ## 版本记录
+
+- 2026-11-20：新增「体积预算（测量 · 软监控）」节（`## 动作结果` 之前；四分项 + 超线登记判据；change repo-volume-budget）。
 
 - 2026-11-16：动作结果节增「声明落点之外的游离物（物主清理 · 验收）」（只读清单升级为动作 + 验收 + 下轮复核）。
 

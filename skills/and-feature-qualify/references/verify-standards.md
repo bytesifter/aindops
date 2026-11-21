@@ -121,6 +121,8 @@
 | 系统内 | `test --layer systest --app <被测单位>` | `test-reports/latest/systest/<被测单位>/` |
 | 端到端 | `test --layer e2e --env <活跃环境>` | `test-reports/latest/e2e/` |
 
+- **raw 原始件外置**（change repo-volume-budget，契约 `../../_shared/references/raw-evidence-contract.md`）：raw 类原始输出件（排查线索层）[禁止] 入仓——收证后经 `../../_shared/scripts/raw_evidence.py externalize` 外置 + manifest 登记，仓内只留 manifest 指针。**协调注记**：本条只覆盖 raw 外置义务，runs/ 闭集件回传义务见 §7.1 正文不动；与 F-105（static runs 回传断言）同文件不同小节。
+
 - 每份证据 [必须] 含 `summary.json` + `report.md`，**体例**见 `../../_shared/templates/test-report.md`；[禁止] 手写 / 手抄 `summary.json`（由收集方从 junit 与 Job 结果派生）。
 - 迭代目录未命中时入口拒跑并报缺——两条合法路径（建迭代目录 / 显式 `EV_ROOT` 沙箱）见 `../../../norms/AGENTS-test.md` §3.2。
 - **两类层语义分清**（判据同上 §1.1 / §1.3）：计划**显式豁免**的层不产生证据义务、无需记证据；计划**激活而实际未执行**的层 [必须] 记 `not_executed` + 原因（承诺未兑现的事实记录）。[禁止] 两者混用。

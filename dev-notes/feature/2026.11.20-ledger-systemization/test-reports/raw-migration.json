@@ -1,0 +1,9 @@
+﻿{
+    "removed":  44,
+    "migration":  "raw 存量外置（repo-volume-budget 3.1）",
+    "archive":  "~/.andops/evidence/andops/migration-2026.11.20/raw.zip",
+    "verify":  "44/44 哈希对拍绿（raw_evidence verify）",
+    "manifest":  "dev-notes/raw/manifest.jsonl",
+    "ts":  "2026-11-21T00:10+08:00",
+    "total_bytes":  3917561
+}
