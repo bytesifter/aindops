@@ -5,12 +5,12 @@
 - 受众面：人读面 = 要点 + 各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：references/verify-standards.md 2.9
-- 代码指纹：033caaec540a196afc031bded32222d212f4f58c4f364842a1540922392b5787
+- 代码指纹：7a2078e0c49f6671b8495fa6092b163eeb5e2f4d7520b71b4ee41c444aa37922
 
 ## 要点（先看这里）
 
 - 本轮验证：全链绿（门禁 5 项过、闭环 11 步无阻塞、e2e 按计划表态 `not_needed`）；`worktree_merge_check --profile delivery` 输出 `allowed=true`。
-- 证据：3 层产出 + 1 静态检查（unit 2 单位 606+117 例、systest 29 套件、static shell-syntax rc=0；e2e 不产生义务）。
+- 证据：3 层产出 + 1 静态检查（unit 2 单位 606+117 例、systest 29 套件、static shell-syntax rc=0；第二轮运行对齐最终树指纹；e2e 不产生义务）。
 - 需要你处理 / 异常：host 域 A/B 仍待裁决（当前按 B 档落地）；台账 6 行承接项待 admit 归档时关闭；另有 3 条实施发现待登记（见「偏差记账」实施发现行）。
 
 ## 门禁判定
@@ -34,9 +34,9 @@
 | 4. 一致性核对 | 执行 | 可复核 **CRITICAL 0**；明细见 `consistency-report.md`（`openspec doctor` rc=0 + 6/6 validate） |
 | 5. 推送 | 执行 | `git push -u origin feature/skill-input-hardening` 成功（新分支） |
 | 6. 检出 | 执行 | 目标机 base clone 已存在 → `fetch` → `git worktree add ~/.andops/worktrees/andops/feature/skill-input-hardening`（@ `c5c052a5`） |
-| 7. 单元测试 | 执行 | `test --layer unit --app andops` → pass（606/606，33s）；`--app cli` → pass（117 例 / 115 pass / 2 skip，50s） |
+| 7. 单元测试 | 执行 | 第二轮（最终树）：`unit --app andops` pass（606/606，30s）；`--app cli` pass（117 例 / 115 pass / 2 skip，46s）。第一轮（`033caae`，33s / 50s）因证据指纹随 lifecycle 入库变化而重跑，见偏差记账 |
 | 8. 构建/部署 | 不适用 | 零工作负载（生产镜像清单为空，`build` 不产出镜像）；unit 载体为 shared-runner，无需应用级 `up` |
-| 9. 系统内 / 端到端 | 执行 / 不适用 | `test --layer systest --app andops` → pass（29/29 套件，23s）；`e2e` 按计划表态 `not_needed`（理由见 `test-plan.md`） |
+| 9. 系统内 / 端到端 | 执行 / 不适用 | 第二轮 `systest --app andops` pass（29/29 套件，27s；第一轮 23s）；`e2e` 按计划表态 `not_needed`（理由见 `test-plan.md`） |
 | 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,checks/shell-syntax.json}` + `runs/` 11 件；回传验收三项见下 |
 | 11. 提交并推送 | 执行 | 验证产物随分支提交后再推（本报告 + 证据 + `lifecycle.json`） |
 
@@ -44,16 +44,16 @@
 
 | 项 | 判据 | 结果 |
 |----|------|------|
-| ① 文件名集合相等 | 目标机 `runs/` 与迭代 `runs/` 无差集 | **通过**：两侧 11 件，差集 0 |
-| ② 逐件 blob 相等 | 两侧逐件 sha256 比对 | **通过**：11/11 相同（sha256 全等） |
+| ① 文件名集合相等 | 目标机 `runs/` 与迭代 `runs/` 无差集 | **通过**：含两轮共 22 件（每轮 11 件），两轮均逐件对齐 |
+| ② 逐件 blob 相等 | 两侧逐件 sha256 比对 | **通过**：第一轮 11/11、第二轮 11/11 相同（sha256 全等） |
 | ③ 目标机工作树为空 | `git status --porcelain -uall` 输出为空 | **通过**：还原 `cli/dist`（unit/cli 测试期 `tsc` 重建）+ 移除证据目录后输出为空 |
 
 ## 阶段耗时与目标
 
 | 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
 |------|-------------|---------|------|------|
-| unit | 33 / 50（andops / cli） | — | — | 无 |
-| systest | 23 | 240（`deploy.stage_target_seconds`） | -90.4% | 无（远低于目标） |
+| unit | 30 / 46（第二轮 andops / cli；第一轮 33 / 50） | — | — | 无 |
+| systest | 27（第二轮；第一轮 23） | 240（`deploy.stage_target_seconds`） | -90.4% | 无（远低于目标） |
 | static | —（同步执行，无 timing 字段） | — | — | 无 |
 | e2e | —（`not_needed`，不产生证据义务） | — | — | 无 |
 
@@ -69,6 +69,7 @@
 | 实施发现 #1 | 本机 `bash` 解析到 WSL 存根、`.dsh/` 无 `exec-env.local.env` 声明 `POSIX_SHELL`；本轮部署契约测试须显式用 Git Bash 路径才可跑 | 去向：`暂缓（下次 and-localenv-clean/migrate 或本机执行环境声明轮）`；判据 `base-definition.md` §六/§七 |
 | 实施发现 #2 | `sweep_orphans` 只清一次性域、不删 Job 本体（F-60 的放大源，change 4 有意未扩面） | 去向：建议新登记（承接 change `refuse-duplicate-job-handle` 后续轮 / 或单独项），由 master 侧 `and-workitem-register` 落库 |
 | 实施发现 #3 | `cli/dist` 入库但 `tsc` 仅在测试期重建：基线 `dist` 相对本轮 TS 改动是陈旧的（测试期重建后目标机工作树不洁净，已还原） | 去向：`暂缓（下次 cli 发布/构建口径变更时裁决：是否把 dist 重建纳入提交或移出入库）` |
+| 证据指纹自指 | 首次证据（`033caae`）在提交 `lifecycle.json` 后过期：指纹按 `git ls-tree HEAD` 计算，排除段只含 `test-reports` / `governance` / `archive` / `docs` / `articles`，**不含 `lifecycle.json`** → 提交 C 表即改变指纹 | 处置：冻结 `lifecycle.json`（保留第 1 轮真实句柄）→ 第二轮运行对齐最终指纹 `7a2078e` → 仅更新被排除面（`test-reports/`）的报告与证据；`verify-standards.md` §七「改任一字即失效重跑」的`重跑即愈`路径。去向：F-93 同源缺口（迭代生命周期是否入指纹排除面）建议新登记，由 master 侧 `and-workitem-register` 落库 |
 | BOM 风险 | 实施期用 PowerShell 写回曾引入 UTF-8 BOM，致 `check_norms` 语义误判；已全部去 BOM 并复核 | 去向：支持台账 F-97（受管文件 BOM 守卫）的必要性；本轮不新增守卫（不预支 F-97） |
 | host 域 A/B | 权威表按 **B 档**落地（design D4 明写的未裁决回退） | 去向：待你裁决；若选 A 须改表 + 补例外条款并保持单一权威 |
 
