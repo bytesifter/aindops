@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：11 类报告 schema 的查表；契约见 [`../architecture/contracts/report.md`](../architecture/contracts/report.md)。
+- **本文**：11 类报告 schema 的查表；契约见 [`../reference/contracts/report.md`](../reference/contracts/report.md)。
 - **读者**：流程作者、报告消费者。
 - **不覆盖**：schema 正文见 `../../skills/_shared/templates/reports/`。
 
@@ -31,8 +31,8 @@
 - 不建报告生成 skill；renderer/validator 是脚本。
 - 不复制受众三面 / 产物必达。
 - `definition` / `release` / `operations` 为目标类型；未建类型 [禁止] 伪造成已产出。
-- 类型与环的映射以本表与 [`../architecture/contracts/report.md`](../architecture/contracts/report.md) 为准，两处必须一致。
+- 类型与环的映射以本表与 [`../reference/contracts/report.md`](../reference/contracts/report.md) 为准，两处必须一致。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[../architecture/contracts/report.md](../architecture/contracts/report.md)、[../architecture/system-model.md](../architecture/system-model.md)、[../../skills/_shared/references/report-contract.md](../../skills/_shared/references/report-contract.md)
+**相关文件**：[../reference/contracts/report.md](../reference/contracts/report.md)、[../architecture/system-model.md](../architecture/system-model.md)、[../../skills/_shared/references/report-contract.md](../../skills/_shared/references/report-contract.md)

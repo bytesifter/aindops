@@ -23,7 +23,7 @@
 ## 3. 不变量
 
 - **只读**：引擎不写主干、不合并、不删除；写操作归流程 / 入口。
-- **数据面三态**：盘点逐源输出 `ok` / `degraded:<原因>` / `unobserved:<原因>`（`data_plane`）；源不可信时处置侧只可拒判，[禁止] 把缺数据读成否定事实（判据见 [classify-contract](../../skills/_shared/references/classify-contract.md)「数据面三态与拒判」）。
+- **数据面三态**：盘点逐源输出 `ok` / `degraded:<原因>` / `unobserved:<原因>`（`data_plane`）；源不可信时处置侧只可拒判，[禁止] 把缺数据读成否定事实（判据见 [classify-contract](../../../skills/_shared/references/classify-contract.md)「数据面三态与拒判」）。
 - **会话归属取宿主目录**：DSH 会话按 cwd 分目录存放（master ∪ `.agents/worktrees/*`），归属以会话目录为准，首帧 cwd 只作校验（`dsh_source.project_session_dirs`）。
 - **单一契约**：同一主题只有一个引擎 / 契约；[禁止] 各 skill 重写。
 - **机械 vs 语义**：机械判定下沉引擎；语义判断归流程 / 能力。
@@ -33,6 +33,6 @@
 - 引擎不是 skill，不分发为能力；随 skill 副本分发。
 - 引擎不改业务规范；规范归 `norms/`。
 
-**最后更新**：2026-11-20
-**版本**：1.2.0
-**相关文件**：[../../skills/_shared/](../../skills/_shared/)、[../architecture/system-model.md](../architecture/system-model.md)
+**最后更新**：2026-11-22
+**版本**：1.3.0
+**相关文件**：[../../../skills/_shared/](../../../skills/_shared/)、[../../architecture/system-model.md](../../architecture/system-model.md)

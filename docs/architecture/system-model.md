@@ -26,7 +26,7 @@ Z 层（抽象层级）                  权限（能做什么）
 - **对象登记** = 环里出现的对象类型、寿命、owner、门、证据；它不是第一轴，不按“一线一文件”展开。
 - **权限** = 一个单元对对象能做的事，6 档：observe / assess / prepare / execute / gate / destroy。
 - **层** = 规范 / 契约 / 能力 / 流程 / 载体；环是活动层，对象登记是对象层。
-- **环的两个部分** = skill 部分（agent 调用面）+ 机制部分（功能实现：入口动词 / 引擎脚本 / 常驻文档 / 声明面）；定义见 §3「环的两个部分」——Z 层载体词汇（skill / entry / CLI）即两部分的概念基础。
+- **环的三个部分** = skill 部分（调用面）+ 机制部分（执行面）+ 判据部分（判据面）；定义见 §3「环的三个部分」。三部分是**每个活动环的内部载体结构**，不外推到对象登记、权限、环间接口、扩展缝与分发；规范 / 契约是判据部分的权威来源，环内只放指针。
 
 ## 3. 五个活动环
 
@@ -40,18 +40,21 @@ Z 层（抽象层级）                  权限（能做什么）
 
 环境环是并行环；发布环消费环境证据；运营环把反馈送回定义环。详细契约见 [`../reference/loops.md`](../reference/loops.md)。
 
-### 环的两个部分
+### 环的三个部分
 
-每个活动环由**两部分**构成，共用同一环的目的、触发、门与终态；两部分缺一，环不闭环：
+每个活动环由**三部分**构成，共用同一环的目的、触发、门与终态。三部分是八项判据中「负责 / 门 / 证据」三行的载体展开；环是否闭环仍按 [`../charter.md`](../charter.md) §五「八项判据 + 证据落点 + 终态处置」判定，[禁止] 另立「三部分缺一即不闭环」的第二套判据：
 
-| 部分 | 含义 | 载体 | 规划清单 |
+| 部分 | 含义 | 承载形态 | 权威 |
 |---|---|---|---|
-| **skill 部分** | agent 调用面——AI 执行者可调用的编排与判定 | `and-*` skill（SKILL.md + references/） | [skill-map §3](../reference/skill-map.md)（目标态 28 行） |
-| **机制部分** | 功能实现——入口动词、引擎脚本、常驻文档、声明面 | entry（`deploy/deploy.sh` 动词）/ 引擎脚本 / 台账等常驻文档 / 声明面 | [skill-map 机制层清单](../reference/skill-map.md) |
+| **skill 部分** | 调用面——agent 执行者可调用的编排与判定 | `and-*` skill（`SKILL.md` + mode + `references/`） | `skills/` |
+| **机制部分** | 执行面——功能实现 | 入口动词 / 引擎脚本 / 声明面 | `deploy/`、`skills/_shared/`、声明面 |
+| **判据部分** | 判据面——规则与证据形状 | 规范指针 + 契约指针（不复述正文） | `norms/`、`skills/_shared/references/` |
 
-- 两部分的衔接由流程承载：流程（skill）以动词调用入口，[禁止] 绕过直连（见 §7「流程 vs 能力」）。
-- 机制部分不建 skill 目录、不写 mode 表（mode-schema 边界）；其「有 / 缺」由机制层清单记载，缺口带台账锚（D-xx）或标「未登记」。
-- 机制层清单与 skill 层目标态**分立计数**：机制行不并入 28。
+- **三部分只描述环的内部载体**，不构成 AndOps 的整体结构：对象登记（§5）、6 档权限（§6）、环间接口（§4）、扩展缝（§8）、规范体系、分发载体与台账各自独立；[禁止] 把「三维一体」写成产品组织原则。
+- **判据部分只放指针**：规范与契约的权威在环外，由定义环产出（[`../../skills/_shared/references/norm-ownership-contract.md`](../../skills/_shared/references/norm-ownership-contract.md) §5）；每个环只列「本环消费哪些节 / 哪些契约」。
+- **「载体」是 §2 的正式术语**（skill / entry / CLI）；本表用「承载形态」描述三部分落点，[禁止] 把引擎脚本 / 声明面 / 规范 / 契约称作载体。
+- 三部分的衔接由流程承载：流程（skill）以动词调用入口，[禁止] 绕过直连（见 §7「流程 vs 能力」）。机制部分不建 skill 目录、不写 mode 表（mode-schema 边界）；其「有 / 缺」由 [`../reference/skill-map.md`](../reference/skill-map.md) §6 记载，判据部分由同文件 §7 记载。
+- 机制层清单、判据层清单与 skill 层目标态**分立计数**：机制行与判据行不并入 28。
 
 ## 4. 环间接口
 
@@ -73,7 +76,7 @@ Z 层（抽象层级）                  权限（能做什么）
 | **治理** | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
 | **分发** | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
 
-对象登记是第二轴；详细生命周期见 [`../reference/objects.md`](../reference/objects.md) 与 [`contracts/lifecycle-object.md`](contracts/lifecycle-object.md)。
+对象登记是第二轴；详细生命周期见 [`../reference/objects.md`](../reference/objects.md) 与 [`../reference/contracts/lifecycle-object.md`](../reference/contracts/lifecycle-object.md)。
 
 ### 环境环的两个子层
 
@@ -149,6 +152,8 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归�
 
 1.2 以对象线为第一轴；1.3 以活动环为第一轴，对象登记降为第二轴。1.2 的五条对象线内容保留在对象登记与 [`../reference/objects.md`](../reference/objects.md) 中；不并存两套活文档，1.2 由 tag `1.2.0` 保留。
 
-**最后更新**：2026-11-21
+版本线如何形成产品理念，见 [`../concepts/product-philosophy/README.md`](../concepts/product-philosophy/README.md)。
+
+**最后更新**：2026-11-22
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（架构导航）、[compatibility.md](compatibility.md)（扩展与兼容）、[../reference/loops.md](../reference/loops.md)（五环详情）、[../reference/objects.md](../reference/objects.md)（对象登记）

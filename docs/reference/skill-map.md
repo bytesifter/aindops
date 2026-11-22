@@ -2,14 +2,14 @@
 
 ## 1. 定位与读者
 
-- **本文**：五环的**环资源清单（skill 层 + 机制层）**——skill 层目标清单与远期占位（§3 / §4）+ 三已建环机制层清单（§6），回答「哪一环、对什么对象、有哪些可调用 skill、机制层有哪些承载、还缺什么」。查表用，不叙事。
+- **本文**：五环的**环资源清单（skill 层 + 机制层 + 判据层）**——skill 层目标清单与远期占位（§3 / §4）+ 三已建环机制层清单（§6）+ 判据层清单（§7），回答「哪一环、对什么对象、有哪些可调用 skill、机制层有哪些承载、判据面消费哪些规范与契约、还缺什么」。查表用，不叙事。
 - **读者**：维护者、skill 作者、操作者。
-- **不覆盖**：五环契约见 [loops.md](loops.md)；环的两部分结构定义见 [../architecture/system-model.md](../architecture/system-model.md) §3「环的两个部分」；skill 行为见各 `SKILL.md`；机制契约正文见 `../norms/` 与 `deploy/README.md`；本文不复制它们的正文。
-- **口径**：只列**可调用 skill**（`skills/` 下有目录者）、**远期占位**（未实现、不建目录、不产生命令）与**机制承载**（入口 / 引擎 / 常驻文档 / 声明面，只记「有 / 缺 + 指针」，缺口带台账锚或标「未登记」）。占位与机制缺口都不是 skill，不出现在 `mode-matrix`，也不计入 skill 层计数。
+- **不覆盖**：五环契约见 [loops.md](loops.md)；环的三部分结构定义见 [../architecture/system-model.md](../architecture/system-model.md) §3「环的三个部分」；skill 行为见各 `SKILL.md`；机制契约正文见 `../norms/` 与 `deploy/README.md`；本文不复制它们的正文。
+- **口径**：只列**可调用 skill**（`skills/` 下有目录者）、**远期占位**（未实现、不建目录、不产生命令）、**机制承载**（入口 / 引擎 / 常驻文档 / 声明面）与**判据指针**（规范节 / 契约，只记「有 / 缺 + 指针」，缺口带台账锚或标「未登记」）。占位、机制缺口与判据指针都不是 skill，不出现在 `mode-matrix`，也不计入 skill 层计数。
 
 ## 2. 五环（闭环）
 
-```
+```text
                        价值链（闭环）
 
         +-------------+          +-------------+
@@ -30,7 +30,7 @@
 
 ### 2.1 定义环
 
-```
+```text
         +--------------------------------------------------------+
         |                                                        |
         v                                                        |
@@ -51,7 +51,7 @@
 
 ### 2.2 实现环
 
-```
+```text
         +--------------------------------------------------------+
         |                                                        |
         v                                                        |
@@ -71,7 +71,7 @@
 
 ### 2.3 环境环（并行外环）
 
-```
+```text
         +--------------------------------------------------------+
         |                                                        |
         v                                                        |
@@ -147,7 +147,7 @@
 
 ## 6. 机制层清单（三已建环）
 
-环 = skill 部分 + 机制部分（定义见 [system-model §3](../architecture/system-model.md)「环的两个部分」）。本节只记**机制部分**的承载与缺口：每行「有 / 缺 + 指针」，不复述契约正文；skill 部分见 §3，skill 侧缺口见 §4 占位与 charter §七 缺行。
+环 = skill 部分 + 机制部分 + 判据部分（定义见 [system-model §3](../architecture/system-model.md)「环的三个部分」）。本节只记**机制部分**的承载与缺口：每行「有 / 缺 + 指针」，不复述契约正文；skill 部分见 §3，判据部分见 §7，skill 侧缺口见 §4 占位与 charter §七 缺行。
 
 ### 6.1 定义环
 
@@ -182,8 +182,21 @@
 | 盘点（范围过滤） | `--only` / `--item` / `--since` 与分片输出 | (缺) | D-24（在册，已立项 scope-and-shard-inventory-output） |
 | 看管 | 治理报告容器 + 宿主会话归档工具通道 | [有] | `dev-notes/governance/`；D-07 已交付 |
 | 看管（触发） | 会话回收独立触发面 | (缺) | D-19（在册） |
-| 废弃 | 入口派生残留回收动词（ns / 镜像 tag） | [有] | `norms/AGENTS-deploy.md` §三 |
+| 废弃（回收动词） | 入口派生残留回收动词（ns / 镜像 tag） | [有] | `norms/AGENTS-deploy.md` §三 |
+| 废弃（意图入口） | 意图驱动的废弃入口（按对象点名废弃） | (缺) | 未登记（`charter` §七 / `loops` §4） |
 | 本机 | OS catalog 边界 + 应用状态回收适配器 | [有] | `and-localenv-clean` references |
 
-**最后更新**：2026-11-21
+## 7. 判据层清单（三已建环）
+
+判据部分是**指针面**：规范权威在 [`../../norms/`](../../norms/)，契约权威在 [`../../skills/_shared/references/`](../../skills/_shared/references/)；本节只记「本环消费哪些」，不复述正文，也不并入 §3 的 skill 计数。
+
+| 环 | 规范指针（节） | 契约指针 |
+|---|---|---|
+| 定义 | [`AGENTS-writing`](../../norms/AGENTS-writing.md) / [`AGENTS-docs`](../../norms/AGENTS-docs.md) §1.8 / [`AGENTS-project`](../../norms/AGENTS-project.md) | 采集报告容器；审计报告体例；[`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
+| 实现 | [`AGENTS-test`](../../norms/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/AGENTS-docs.md) §1.8 / [`AGENTS-openspec`](../../norms/AGENTS-openspec.md) §六 / [`AGENTS-deploy`](../../norms/AGENTS-deploy.md) | [`gate-rubric`](../../skills/_shared/references/gate-rubric.md) / [`closeout-orchestration`](../../skills/_shared/references/closeout-orchestration.md) / [`lifecycle-object-contract`](../../skills/_shared/references/lifecycle-object-contract.md) / [`evidence-contract`](../../skills/_shared/references/evidence-contract.md) / [`report-contract`](../../skills/_shared/references/report-contract.md) |
+| 环境 | [`AGENTS-deploy`](../../norms/AGENTS-deploy.md) §三 / §八 | [`declaration-contract`](../../skills/_shared/references/declaration-contract.md) / [`inventory-contract`](../../skills/_shared/references/inventory-contract.md) / [`reclaim-contract`](../../skills/_shared/references/reclaim-contract.md) / [`safety-redlines`](../../skills/_shared/references/safety-redlines.md) / [`lifecycle-object-contract`](../../skills/_shared/references/lifecycle-object-contract.md) |
+| 治理 | [`AGENTS-priority`](../../norms/AGENTS-priority.md) §七 | [`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
+| 发布 / 运营 | 未建 | 未建 |
+
+**最后更新**：2026-11-22
 **版本**：1.3.0

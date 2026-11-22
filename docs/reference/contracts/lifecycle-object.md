@@ -4,7 +4,7 @@
 
 - **本文**：对象生命周期契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/lifecycle-object-contract.md`](../../../skills/_shared/references/lifecycle-object-contract.md)。
 - **读者**：skill 作者、环境维护者、收口 / 回收流程作者。
-- **不覆盖**：回收判据与授权（归 `reclaim-contract.md` / `safety-redlines.md`）；对象登记总表见 [`../../reference/objects.md`](../../reference/objects.md)。
+- **不覆盖**：回收判据与授权（归 `reclaim-contract.md` / `safety-redlines.md`）；对象登记总表见 [`../../reference/objects.md`](../objects.md)。
 
 ## 2. A / B / C 三表
 
@@ -47,6 +47,6 @@
 - 发布环把 `durable` 制品转为 `released`，终态 `release` / `archive` / `rollback`。
 - 运营环产出反馈 / 事故对象，终态 `archive` 或进入定义环。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[../system-model.md](../system-model.md)（系统模型）、[../../reference/objects.md](../../reference/objects.md)（对象登记）、[reclaim.md](reclaim.md)（回收契约）
+**相关文件**：[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../objects.md](../objects.md)（对象登记）、[reclaim.md](reclaim.md)（回收契约）

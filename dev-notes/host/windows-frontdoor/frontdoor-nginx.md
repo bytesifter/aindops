@@ -1,5 +1,7 @@
 # Windows 前门 nginx 运行手册
 
+> 主机运行证据，非产品文档；host 标签 `windows-frontdoor` 待定（收敛为实际 `<hostname>` 时再迁）。
+
 本手册对应变更 `openspec/changes/windows-nginx-frontdoor`。前门的作用是让 WLAN 客户端用
 `http://mynewapi-master.192.168.31.4.nip.io` 访问后端，同时把 `Host` 归一化为
 `mynewapi-master.192.168.56.101.nip.io`。

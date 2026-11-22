@@ -40,6 +40,6 @@ core 基址 = AndOps 源仓；business 基址 = 目标项目根；skill 指针 [
 - 项目根 `AGENTS.md` 是组合根（core 指针 + business 规范 + 声明值）。
 - 自举缝不改变 core / business / 声明值的既有归属，只说明它们如何进入分发环。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）
+**相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）

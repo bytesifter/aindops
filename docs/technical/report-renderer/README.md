@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：报告 renderer / validator 的技术方案投影；权威契约见 [`../../skills/_shared/references/report-contract.md`](../../skills/_shared/references/report-contract.md)。
+- **本文**：报告 renderer / validator 的技术方案投影；权威契约见 [`../../skills/_shared/references/report-contract.md`](../../../skills/_shared/references/report-contract.md)。
 - **读者**：流程作者、报告消费者。
 - **不覆盖**：schema 正文见 `../../skills/_shared/templates/reports/`。
 
@@ -32,6 +32,6 @@ python skills/_shared/report.py append-check old.md new.md
 - 不复制受众三面 / 产物必达；只引用。
 - validator 不检查判断对错。
 
-**最后更新**：2026-11-20
-**版本**：1.2.0
-**相关文件**：[../../skills/_shared/report.py](../../skills/_shared/report.py)、[../architecture/contracts/report.md](../architecture/contracts/report.md)
+**最后更新**：2026-11-22
+**版本**：1.3.0
+**相关文件**：[../../../skills/_shared/report.py](../../../skills/_shared/report.py)、[../../reference/contracts/report.md](../../reference/contracts/report.md)

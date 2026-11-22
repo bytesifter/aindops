@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：core / business / 声明值的技术方案投影；权威契约见 [`../../skills/_shared/references/norm-ownership-contract.md`](../../skills/_shared/references/norm-ownership-contract.md)。
+- **本文**：core / business / 声明值的技术方案投影；权威契约见 [`../../skills/_shared/references/norm-ownership-contract.md`](../../../skills/_shared/references/norm-ownership-contract.md)。
 - **读者**：规范作者、CLI 维护者、项目接入者。
 - **不覆盖**：规范正文见 `norms/`；CLI 命令见 `cli/README.md`。
 
@@ -34,6 +34,6 @@ core 基址 = AndOps 源仓；business 基址 = 目标项目根；skill 指针�
 - core [禁止] 复制到项目。
 - 项目根 `AGENTS.md` 是组合根。
 
-**最后更新**：2026-11-20
-**版本**：1.2.0
-**相关文件**：[../architecture/contracts/norm-ownership.md](../architecture/contracts/norm-ownership.md)、[../../cli/README.md](../../cli/README.md)
+**最后更新**：2026-11-22
+**版本**：1.3.0
+**相关文件**：[../../reference/contracts/norm-ownership.md](../../reference/contracts/norm-ownership.md)、[../../../cli/README.md](../../../cli/README.md)

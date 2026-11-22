@@ -30,7 +30,9 @@ evidence = summary.json（机器读） + report.md（人读）
 
 ## 4. 必填字段
 
-`status` / `counts` / `carrier` / `code_fingerprint` / `timestamp` / `layer` / `unit`。
+`status` / `counts` / `carrier` / `code_fingerprint` / `fingerprint_scheme` / `timestamp` / `layer` / `unit`。缺 `fingerprint_scheme` = 旧证据，判 `missing`。
+
+指纹比较四态（`comparable` / `incomparable` / `missing` / `stale`）的判据与实现指针见 [`../../../skills/_shared/references/evidence-contract.md`](../../../skills/_shared/references/evidence-contract.md) §二；本页只留字段名。
 
 ## 5. 路径
 
@@ -44,6 +46,6 @@ evidence = summary.json（机器读） + report.md（人读）
 - 不定义层义务；归 `AGENTS-test.md`。
 - 不定义报告正文；归报告契约。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）、[../../reference/loops.md](../../reference/loops.md)（五环详情）
+**相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../loops.md](../loops.md)（五环详情）

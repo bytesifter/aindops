@@ -4,7 +4,7 @@
 
 - **本文**：AndOps 1.3 **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
 - **读者**：skill 作者、维护者。
-- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../skills/_shared/references/mode-schema.md)。
+- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../../skills/_shared/references/mode-schema.md)。
 
 ## 2. skill 与 mode（包与格子）
 
@@ -76,7 +76,7 @@ skill（包）
 
 ## 6. checker
 
-[`../../skills/_shared/tests/check_skill_contracts.py`](../../skills/_shared/tests/check_skill_contracts.py) 的 `mode_issues()` 当前断言：
+[`../../skills/_shared/tests/check_skill_contracts.py`](../../../skills/_shared/tests/check_skill_contracts.py) 的 `mode_issues()` 当前断言：
 
 - 每个 `and-*` skill（占位除外）含 `**模式**` 表；
 - 至少一行 mode，`id` 非空且唯一；
@@ -97,6 +97,6 @@ skill（包）
 - mode 声明不改变流程语义；本页只补声明，不改行为。
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/mode-matrix.md](../reference/mode-matrix.md)、[../../skills/_shared/references/mode-schema.md](../../skills/_shared/references/mode-schema.md)
+**相关文件**：[../../architecture/system-model.md](../../architecture/system-model.md)、[../../reference/mode-matrix.md](../../reference/mode-matrix.md)、[../../../skills/_shared/references/mode-schema.md](../../../skills/_shared/references/mode-schema.md)

@@ -4,7 +4,7 @@
 
 - **本文**：面向 **AndOps 维护者**的扩展指南——加环、加对象、加 mode、加契约、改 docs。
 - **读者**：skill / 规范 / CLI 维护者。
-- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；扩展与兼容见 [`../architecture/compatibility.md`](../architecture/compatibility.md)；mode schema 见 [`../technical/mode-system.md`](../technical/mode-system.md)。
+- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；扩展与兼容见 [`../architecture/compatibility.md`](../architecture/compatibility.md)；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
 
 ## 2. 加环
 
@@ -29,7 +29,7 @@
 ## 5. 加契约
 
 1. 在 `skills/_shared/references/` 加契约，头 `#` + 权威 + 边界 + 元数据。
-2. 在 `docs/architecture/contracts/` 加投影页，并在 `contracts/README.md` 登记。
+2. 在 `docs/reference/contracts/` 加投影页，并在 `contracts/README.md` 登记。
 3. 在 `check_contracts.py` 的 `CONTRACTS` / `METADATA_REQUIRED` 登记。
 4. 跑 `check_contracts.py`。
 
@@ -40,6 +40,6 @@
 - 身份句不用标签化词（如“原生 / 驱动 / 覆盖一切”）；抽象名词必须可指认；闭环必须八字段；事实与判断分离。
 - 跑 `check_docs.py`。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../architecture/contracts/loop.md](../architecture/contracts/loop.md)
+**相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../reference/contracts/loop.md](../reference/contracts/loop.md)

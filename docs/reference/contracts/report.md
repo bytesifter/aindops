@@ -12,6 +12,7 @@
 - **Schema**：小节 / 表格列 / 必填字段 / 状态闭集；按报告类型（环 / 缝）定义，见 `../../../skills/_shared/templates/reports/`。
 - **Content**：事实、判定、理由、取舍；归流程。
 - **Renderer/Validator**：`../../../skills/_shared/report.py` 只做机械渲染与结构校验。
+- **执行点**：`report.py validate` 只校验 JSON 报告；markdown 正文骨架由 [`../../../skills/_shared/tests/check_report_schema.py`](../../../skills/_shared/tests/check_report_schema.py) 的 `--type <type>` 校验（准出前置）。
 - **Lifecycle**：单次 / T1-T2 / 总览-结果；提交推送、归档冻结、失败即证据。
 
 ## 3. 报告类型与环
@@ -44,6 +45,6 @@
 - 不复制受众三面与产物必达；只引用 `norms/AGENTS-writing.md` §11.1 与 `skills/_shared/references/base-definition.md` §二。
 - 报告类型与环的映射是唯一的一份；其他页只指针引用本表。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[README.md](README.md)（契约族导航）、[../system-model.md](../system-model.md)（系统模型）、[../../reference/report-schemas.md](../../reference/report-schemas.md)（报告 schema 索引）
+**相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../report-schemas.md](../report-schemas.md)（报告 schema 索引）

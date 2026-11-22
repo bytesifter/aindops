@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：28 个 `and-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system.md`](../technical/mode-system.md)。
+- **本文**：28 个 `and-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
 - **读者**：操作者、维护者。
 - **不覆盖**：各 mode 行为见 `SKILL.md`。
 
@@ -46,7 +46,7 @@
 - 基础设施线已标 `环境.基础设施`，不把「机器」当整个基础设施。
 - 入口 `deploy.sh` 不是 skill，不在此表。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[../technical/mode-system.md](../technical/mode-system.md)、[../architecture/system-model.md](../architecture/system-model.md)、[loops.md](loops.md)
+**相关文件**：[../technical/mode-system/README.md](../technical/mode-system/README.md)、[../architecture/system-model.md](../architecture/system-model.md)、[loops.md](loops.md)
 
