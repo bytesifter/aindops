@@ -29,6 +29,7 @@
 
 - [x] 5.1 用 `git mv` 把 `docs/user-guide/windows-nginx-frontdoor.md` 迁 `dev-notes/host/windows-frontdoor/frontdoor-nginx.md`；文件头补一行「主机运行证据，非产品文档；host 标签待定」。验证：docs/user-guide 无该文件；目标文件存在且首行注明身份。
 - [x] 5.2 从 `docs/README` §4 树与 §5 清单删除该文件行。验证：docs/README 检索 `windows-nginx` 零命中。
+- [x] 5.3 迁移后代码引用修复：`skills/_shared/tests/test_session_ops_wiring.py` 的 reclaim 投影路径由 `docs/architecture/contracts/reclaim.md` 改为 `docs/reference/contracts/reclaim.md`，并同步 `.dsh/skills` 副本。验证：该测试 12 passed；`check_skill_copy_sync.py` 绿。
 
 ## 6. 存量文档欠账
 
