@@ -134,6 +134,23 @@
 | 时刻 | 更正内容 | 原因 |
 |------|---------|------|
 | 2026-11-22 22:16 | T2 隔离树 `master-t2-20261122-191207` 与对照基线树 `t2-baseline-88a81929` 均已按 `safety-redlines.md` §三 终态四项核查删除（注册与目录均消失） | T1 骨架未含 T2 隔离树对象，按 §4.2 C 表补记 `target-worktree-2` 行 |
+| 2026-11-22 22:35 | 「要点」第 3 条追加 T2 e2e 失败摘要（既有缺陷 F-131，基线复跑同值）；「异常」表追加 e2e 与台账登记两行 | T2 验证结论晚于 T1 骨架产生，按追加面补记，不改写 T1 已记录的合并 / 归档 / 收口判定 |
+
+## 台账登记（T2 追加）
+
+> 准入时刻两面对计 findings 与 T2 失败项按「实施发现必带去向」逐条落台账（`dev-notes/issues.md`，经 `ledger.py append` 唯一写入口）；已登记条目在此汇总，供下一轮取数。
+
+| 编号 | 领域 | 来源 finding | 评分 / 优先级 | 状态 | 去向（拟立） |
+|---|---|---|---|---|---|
+| F-152 | 规范 | docs 布局声明面未随本轮迁移更新（`agents-defaults.yaml` `layout.docs` 缺 `reference/`；`openspec/config.yaml` context 参照系滞后） | 40 / P2 | 待修 | `align-docs-layout-declaration` |
+| F-153 | 规范 | 迭代身份旧恒等式三处残留（defaults 注释 / `AGENTS-docs.md` L129 ↔ L143 / `AGENTS-test.md` L102） | 45 / P2 | 待修 | `purge-legacy-iteration-identity` |
+| F-154 | 规范 | 技术方案五篇缺「决策摘要」+ 未以章节锚引用上游架构文档 | 38 / P2 | 待修 | `conform-technical-doc-obligations` |
+| F-155 | 规范 | host 落点 `windows-frontdoor` 目录名非 `<hostname>` | 38 / P2 | 待修 | `align-host-doc-落点` |
+| F-131 | 入口 | T2 e2e 组 17 同名句柄契约 7 红（既有缺陷，本轮合并前基线 88a81929 同样 230/7） | 62 / P1 | 待修 | `pin-contract-test17-evidence-sandbox`（既有登记，本轮仅复核引用） |
+| F-40 / F-41 | 规范 | business 层未入层归属表；technical 平铺 / 环境敏感文档 / 架构数据类 | 存量 | 待修 | 既有登记，本轮不重复建号 |
+
+- 关闭归口：本迭代无承接行（`承接:` 迭代段 = `2026.11.22-docs-restructure` 反查 0 命中）→ 关闭步骤跳过。
+- 复核：`check_issue_ledger.py` rc=0、`check_demand_backlog.py` rc=0（2026-11-22 22:35 于 master worktree）。
 
 ## 图例
 
