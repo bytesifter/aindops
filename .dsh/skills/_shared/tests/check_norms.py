@@ -37,6 +37,7 @@ CHECKS = [
     ("skill-discipline-header", "⑧ skill 标准文件纪律头完整性", "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"),
     ("skill-restatement", "⑨ skill 复述回潮（关键词行须同现指针句）", "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"),
     ("skill-pointer-health", "⑩ skill 规范指针链健康（文件与锚可达）", "根 AGENTS.md §六.4 引用格式 + config.yaml context 引用白名单"),
+    ("skill-count-consistency", "④ 文档声明计数与目录数一致", "norms/AGENTS-skill.md §7.2（mode-matrix 为唯一投影，[禁止] 维护第二份计数）"),
 ]
 
 CN_DIGITS = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
@@ -102,6 +103,8 @@ RE_POINTER_SENT = re.compile(r"AGENTS-[a-z]+\.md|AGENTS\.md|norms/|§")
 # 规范引用提取（指针链健康检查对象）：norms 文件引用与根路由表引用
 RE_SKILL_NORM_REF = re.compile(r"(?:\./norms/|\.\./norms/)?(AGENTS-[a-z]+\.md)")
 RE_SKILL_ROOT_REF = re.compile(r"(?:\.\./|\'|\")?AGENTS\.md")
+# skill 计数声明（mode-matrix.md 导语形态：「N 个 `and-*` skill」）
+RE_SKILL_COUNT = re.compile(r"([0-9]+)\s*个\s*`and-\*`\s*skill")
 # 复述回潮的标题豁免：标题行是主题命名，非判据正文（复用上方 RE_MD_HEADING 定义）
 
 
@@ -564,6 +567,32 @@ def check_pointer_health(skills_dir: Path, norm_root: Path, findings):
                     f"锚不可达：§{m.group(1)} 于 {rel(norm_root, target)}", "error")
 
 
+def check_skill_count_consistency(norm_root: Path, skills_dir: Path, findings):
+    """文档声明的 skill 计数须等于 `skills/and-*/` 目录数。
+
+    判据：`norms/AGENTS-skill.md` §7.2（`docs/reference/mode-matrix.md` 是唯一投影，
+    [禁止] 在规范文件维护第二份清单或计数）。声明位取 mode-matrix 导语的「N 个 `and-*` skill」。
+    """
+    mm = norm_root / "docs" / "reference" / "mode-matrix.md"
+    if not mm.is_file():
+        add(findings, "skill-count-consistency", mm, norm_root, 1,
+            "mode-matrix.md 缺失（skill 计数声明的唯一投影不存在）", "error")
+        return
+    m = RE_SKILL_COUNT.search(read_text(mm))
+    if not m:
+        add(findings, "skill-count-consistency", mm, norm_root, 1,
+            "mode-matrix.md 导语未声明 skill 计数（无法核对；声明形态 = 「N 个 `and-*` skill」）",
+            "error")
+        return
+    declared = int(m.group(1))
+    actual = 0
+    if skills_dir.is_dir():
+        actual = sum(1 for p in skills_dir.iterdir() if p.is_dir() and p.name.startswith("and-"))
+    if declared != actual:
+        add(findings, "skill-count-consistency", mm, norm_root, 1,
+            f"skill 计数不一致：文档声明 {declared} 个，实际目录 {actual} 个", "error")
+
+
 _MAPPED = {c[0] for c in CHECKS}
 
 
@@ -624,6 +653,7 @@ def main() -> int:
         check_discipline_header(skills_dir, findings)
         check_restatement(skills_dir, findings, kw_path)
         check_pointer_health(skills_dir, root, findings)
+        check_skill_count_consistency(root, skills_dir, findings)
 
     errors = sum(1 for x in findings if x["severity"] == "error")
     warnings = sum(1 for x in findings if x["severity"] == "warning")

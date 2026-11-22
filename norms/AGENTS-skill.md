@@ -19,7 +19,7 @@
   - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词），[必须] 为**动词**，[禁止] 用名词 / 形容词（`ledger` / `report` 这类名词不作动作段）。
   - **对象段 [必须] 为单个词**：[禁止] 对象段内连字符复合出多词对象（如 design-system）；对象概念多层时取最贴切上位词，细节由 description 承载。
   - **复合对象判据**：[必须] 仅在「限定词 + 对象」构成**稳定术语**、且无单字上位词时才用复合对象；形态为**无连字符两段连写**（如 `localenv` = `local` + `env`），[禁止] 三段以上，[禁止] 以复合对象规避分层设计——分层归属由 `../AGENTS.md` §二 与入口矩阵判定，不靠命名拼接解决。
-  - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-provision`（对象 `machine` + 动作 `manage`）。
+  - 例：`and-norm-audit`（对象 `norm` + 动作 `audit`）、`and-feature-qualify`（对象 `feature` + 动作 `qualify`）、`and-machine-provision`（对象 `machine` + 动作 `provision`）。
 - **分发**：`and-*` skill 由 AndOps CLI 部署为**副本**到目标项目 `<宿主装配面>/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 andops 安装 / 使用**（公共层能力，如机器域 `and-machine-provision`）。
 - **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
   - **旧名终检 [必须] 前移到 merge 之后**：覆盖「skill 目录名 = `SKILL.md` name = command 名 = `<宿主装配面>/skills/` 副本目录名」四面的旧名终检，[必须] 在 **merge（及携带 change 归档）之后**复跑；[禁止] 只以 feature worktree 的终检为准——被忽略产物占住的空壳目录只在长期 worktree**之后**出现，干净 feature worktree 结构性地看不见。
@@ -32,7 +32,15 @@
 - **`description`** [必须] 为**面向搜索的摘要**：说清做什么 / 输入 / 输出，并含**反触发**（「不要用于 X / 走其它 skill」）。
 - **description 不写类型标签**：只说做什么 / 输入 / 输出 / 反触发；类型只进 mode 表；[禁止] 用「流程类 / 能力类 / 入口层」给 skill 贴标签。
 - **正文** [必须] 含章：执行入口、入参、安全红线、义务、停止纪律、标准驱动（指针引用 `references/`）、反触发、与共享模块协作边界。
-- **入参表**：`SKILL.md` 的「入参」章 [必须] 为结构化入参表（六列：参数 / 必填 / 默认 / 类型 / 引擎绑定 / 缺席行为）；列闭集、取值闭集与引擎绑定写法权威 = `../skills/_shared/references/skill-input-contract.md`（本节不复述表格正文，`../AGENTS.md` §六.10）。
+- **入参表**：`SKILL.md` 的「入参」章 [必须] 为结构化入参表。形态判据本地完整如下；操作面示例与迁移维护见 `../skills/_shared/references/skill-input-contract.md`（该文件不承载判据）：
+  - **六列，顺序固定**：参数 / 必填 / 默认 / 类型 / 引擎绑定 / 缺席行为。表是该章第一张 Markdown 表，散文说明放表之后；[禁止] 把说明混进单元格。
+  - **必填列闭集**：`必填` / `可选`（[禁止] `必须` / `required` / `Y`）。
+  - **默认列**：文本；无默认写 `—`。
+  - **缺席行为列闭集**：`停止并报原因` / `取声明默认`；`必填` 行 [禁止] 留空或写「视情况」。
+  - **引擎绑定列**：`<脚本路径> <参数串>` 或 `不适用（无引擎消费面）`；[禁止] 留空（留空即漏声明，判红）。
+  - **脚本路径基准**：[必须] 相对仓库根写完整路径（skill 内部脚本写 `skills/...`，入口脚本写 `deploy/...`）；[禁止] `../` 形式——守卫按 `ROOT / <首 token>` 拼接，`../` 会越出仓库根并被判「脚本不存在」。
+  - **参数解析段判据**：参数须命中脚本解析面之一——`argparse` 的 `add_argument(...)`、`case "$1"` 的 `--x)` 分支、`getopts` 选项串；注释 / 文档串里的 `--x` 字样不算命中。
+  - **两种绑定形态**：开关参数（每个 `--x` 均须命中）与动词族（非 `--` token 命中该脚本 `verb_<token>()` 声明，`--x` 另按解析段判定）。
 - **篇幅**：正文 [推荐] ≤500 行（标准）；超出时把细节拆入 `references/`。
 
 ## 四、`references/` 与脚本（团队增量）
@@ -92,7 +100,7 @@
 - 内部方法（`references/` 中的步骤 / 检查表）不是 mode，不因「有步骤」另立 mode 或 skill（`../docs/technical/mode-system.md` §4）。
 - 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或 14 / 16 / 17 计数。
 
-**最后更新**：2026-11-19
-**版本**：3.1
+**最后更新**：2026-11-22
+**版本**：3.2
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/AGENTS-openspec.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices）

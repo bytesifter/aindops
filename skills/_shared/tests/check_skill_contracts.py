@@ -18,6 +18,8 @@
   `SKILL.md` frontmatter `version`，分发副本一致性由 check_skill_copy_sync 守护）。
 - I6 章结构：`SKILL.md` 正文必含九章概念章（`norms/AGENTS-skill.md` §三「正文必须含章」）；
   概念→标题包含模式匹配，flow 家族变体标题（如 `停止（目标塌）`、`需要做的事（义务）`）合法。
+- I6d 入参说明行：入参章第一张表**上方最近非空行** [必须] 含「加载面零参数」
+  （判据 = `norms/AGENTS-skill.md` §三「入参表」的缓解条款；样例见 `_shared/references/skill-input-contract.md` §一）。
 - I7 frontmatter：字段许可集（§三：必含 `name`/`version`/`description`，可含 `metadata`；
   metadata 子键 `requires` / `distribute`——后者为 §二「仅本仓」正式标记）；超集报错。
 - I8 模板受众声明：两个模板根（`skills/_shared/templates/` + `cli/templates/`）每份模板
@@ -74,7 +76,7 @@ CHAPTER_PATTERNS = (
 TOP_LEVEL_FIELDS = {"name", "version", "description", "metadata"}
 METADATA_FIELDS = {"requires", "distribute"}
 
-# I6a / I6b / I6c 入参表形态（权威：`_shared/references/skill-input-contract.md`）
+# I6a / I6b / I6c / I6d 入参表形态（判据：`norms/AGENTS-skill.md` §三；样例：`_shared/references/skill-input-contract.md`）
 INPUT_TABLE_COLUMNS = ("参数", "必填", "默认", "类型", "引擎绑定", "缺席行为")
 INPUT_REQUIRED_VALUES = ("必填", "可选")
 INPUT_ABSENCE_VALUES = ("停止并报原因", "取声明默认")
@@ -433,6 +435,47 @@ def binding_issues() -> list[str]:
     return issues
 
 
+def input_note_issues() -> list[str]:
+    """I6d：入参表上方须有一行说明（含「加载面零参数」）。
+
+    判据：`norms/AGENTS-skill.md` §三「入参表」缓解条款（表上方 [必须] 一行说明）。
+    位置判定：入参章第一张表（非分隔行的首个 `|` 行）之上、最近的非空行即为说明行。
+    """
+    issues: list[str] = []
+    for skill_dir in skill_dirs():
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        data, body = parse_frontmatter(skill_md)
+        if is_placeholder_skill(data):
+            continue
+        section = _chapter_section(body, "入参")
+        if section is None:
+            continue  # 章缺失由 I6 章断言覆盖
+        lines = section.splitlines()
+        table_start = None
+        for i, line in enumerate(lines):
+            s = line.strip()
+            if s.startswith("|") and s.endswith("|"):
+                cells = [c.strip() for c in s.strip("|").split("|")]
+                if all(c and set(c) <= set("-: ") for c in cells):
+                    continue  # 分隔行不作表起点
+                table_start = i
+                break
+        if table_start is None:
+            continue  # 缺表由 I6a 报
+        note = ""
+        for j in range(table_start - 1, -1, -1):
+            if lines[j].strip():
+                note = lines[j]
+                break
+        if "加载面零参数" not in note:
+            issues.append(
+                f"{rel(skill_md)}：入参表上方缺说明行（I6d；须含「加载面零参数」，"
+                f"判据见 norms/AGENTS-skill.md §三）")
+    return issues
+
+
 def _binding_ok(binding: str) -> tuple[bool, str]:
     """绑定 `<脚本路径> <参数串>` 可解析判定。"""
     tokens = binding.split()
@@ -550,6 +593,7 @@ def chapter_issues() -> list[str]:
             if not any(pattern in heading for heading in headings for pattern in patterns):
                 issues.append(f"{rel(skill_md)}：缺「{concept}」章")
     issues.extend(input_table_issues())
+    issues.extend(input_note_issues())
     return issues
 
 
