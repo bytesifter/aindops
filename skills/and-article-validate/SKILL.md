@@ -72,6 +72,7 @@ metadata:
 
 ## 标准驱动
 
+- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 - 红线 → hard-fail 映射机制（判定来源、machine/L2 分工、超范围不查）[必须] 运行时引用 `references/red-lines.md`。
 - 源清单与注册方式以本目录 `sources.yaml` 为唯一权威（norm / csdn / csdn-rules 等，按需增删；JS 渲染页 webfetch 抓不到正文则留注释不注册）。
 - 规则集 schema（schema_version 2）、缓存键与缓存根口径见义务条目与 `sources.yaml` 注记；原语目录（ISA）见下方额外章。
