@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：17 个 `and-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system.md`](../technical/mode-system.md)。
+- **本文**：28 个 `and-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system.md`](../technical/mode-system.md)。
 - **读者**：操作者、维护者。
 - **不覆盖**：各 mode 行为见 `SKILL.md`。
 
