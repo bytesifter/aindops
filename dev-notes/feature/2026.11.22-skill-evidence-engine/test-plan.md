@@ -17,14 +17,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "test_units 声明 andops / cli 两单位，unit 层为义务层"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: not_needed
+    reason: "本项目零工作负载（deploy 空镜像清单），test_units 未声明 systest 层，无义务单位可跑"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: not_needed
+    reason: "无应用入口与用户场景；入口全链由 static 检查与 deploy/tests/entry-contract.test.sh 覆盖"
 ```
 
 ## 通过标准

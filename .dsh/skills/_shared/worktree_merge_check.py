@@ -179,7 +179,7 @@ def read_iter_declaration(iter_dir):
     if not m_changes:
         return batch, [], False
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，]", raw)]
+    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
     return batch, [x for x in items if x], True
 
 
@@ -206,7 +206,7 @@ def read_iter_declaration_at(dirpath, iteration, ref="HEAD"):
     if not m_changes:
         return batch, [], False
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，]", raw)]
+    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
     return batch, [x for x in items if x], True
 
 

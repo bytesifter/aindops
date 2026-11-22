@@ -7,7 +7,7 @@
 **分支**：feature/skill-evidence-engine
 **批次**：2026.11.22
 **内容面**：code
-**change 清单**：`make-fingerprint-scheme-comparable`、`closeout-evidence-chain`、`ledger-write-chain`、`make-copy-sync-visible`、`fix-completeness-named-phantom`
+**change 清单**：make-fingerprint-scheme-comparable、closeout-evidence-chain、ledger-write-chain、make-copy-sync-visible、fix-completeness-named-phantom
 
 ## 范围说明
 
