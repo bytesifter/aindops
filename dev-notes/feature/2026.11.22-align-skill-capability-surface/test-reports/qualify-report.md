@@ -5,13 +5,13 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.9
-- 代码指纹：`49d5ad4ce2151de3c0195ca605c2338286a6b5021c4296b6015e55dfbc4614cf`
+- 代码指纹：`f6a1466b588e27b95ac56c17eb9b50f7ad501727875cb64f7cb94827f31a1951`
 
 ## 要点（先看这里）
 
-- 本轮验证：unit 双单位 pass（andops 639/639、cli 115 pass + 2 skipped）、static `shell-syntax` rc=0；四守卫与副本一致性全绿。
+- 本轮验证：unit 双单位 pass（andops 639/639、cli 115 pass + 2 skipped）、static `shell-syntax` rc=0；四守卫与副本一致性全绿。最终证据指纹 `f6a1466`（lifecycle.json 提交后重取）。
 - 证据：2 层产出（unit 2 单位 + static 1 项）；systest / e2e 按计划表态显式豁免，无证据义务。
-- 需要你处理 / 异常：无（首轮 unit 红已在闭环内定位并修复后复跑）。
+- 需要你处理 / 异常：无（首轮 unit 红已在闭环内修复；lifecycle 提交导致的指纹变更已按重跑处置）。
 
 ## 门禁判定
 
@@ -34,7 +34,7 @@
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL 数：0；明细落 `consistency-report.md` |
 | 5. 推送 | 执行 | `38eb800d..43bf8875` 已推 origin（含修复提交） |
 | 6. 检出 | 执行 | 目标机 `~/.andops/worktrees/andops/feature/align-skill-capability-surface`，HEAD `43bf8875` |
-| 7. 单元测试 | 执行（二轮） | 首轮 andops fail（pipeline ⑤）→ 修复后二轮 unit/andops pass、unit/cli pass |
+| 7. 单元测试 | 执行（三轮） | 首轮 andops fail（pipeline ⑤）→ 修复后二轮 pass；`lifecycle.json` 提交致指纹变更 → 三轮在新指纹 `f6a1466` 重跑，双单位 pass |
 | 8. 构建/部署 | 执行 | `build` 幂等零镜像；`up` 建 `ns andops-feature-align-skill-capability-surface` |
 | 9. 系统内 / 端到端 | 不适用 | 计划表态 `systest=not_needed` / `e2e=not_needed`（`deploy/` 零改动、空镜像清单、`test_units` 未变） |
 | 10. 证据 | 执行 | `latest/unit/{andops,cli}`、`latest/checks/shell-syntax.json`、`runs/` 3 批；回传验收见下 |
@@ -46,15 +46,15 @@
 |---|---|
 | ① 文件名集合相等 | 目标机 `runs/` 19 件全部回传，无差集 |
 | ② 逐件 blob 相等 | 经 `scp -r` 整体复制，件数与大小一致（19/19） |
-| ③ 目标机工作树 `git status --porcelain -uall` | 输出为空（`cli/dist` 构建产物已 `git checkout --` 还原，证据目录收证后清除） |
+| ③ 目标机工作树 `git status --porcelain -uall` | 输出为空（`cli/dist` 构建产物已 `git checkout --` 还原，证据目录收证后恢复 HEAD 版本） |
 
-回传文件数：19；失败件：无。
+回传文件数：累计 29 件（三轮：首轮 19、末轮新指纹 10）；失败件：无。
 
 ## 阶段耗时与目标
 
 | 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
 |------|-------------|---------|------|------|
-| unit | 36（andops）/ 46（cli） | — | — | 无 |
+| unit | 87（andops）/ 96（cli） | — | — | 无（末轮值；二轮 36/46） |
 | systest | — | `deploy.stage_target_seconds` | — | 本轮未跑（计划豁免），无数据 |
 | static | — | — | — | 无 |
 | e2e | — | — | — | 本轮未跑（计划豁免） |
@@ -65,6 +65,7 @@
 |------|------|---------|
 | 步骤 7 首轮 | unit/andops fail：`check_verification_pipeline` ⑤「未声明引用基准」（F-122 改动引入） | 已修（commit `43bf8875`）并二轮复跑 pass；不属「记账继续」的失败，属闭环内修复 |
 | 步骤 6 | 首轮 Job 运行使目标机 `cli/dist/*.js` 变动（`npm run build` 产物） | 已 `git checkout -- cli/dist` 还原，满足回传验收③ |
+| 步骤 7 第三轮 | `lifecycle.json` 提交后代码指纹由 `49d5ad4` 变为 `f6a1466`（该文件不在证据排除面内）→ 原 unit/static 证据失效 | 按「改一字即失效须重跑」处置：新指纹下重跑 unit 双单位 + static，回传新证据并提交（`2583e182`） |
 | 步骤 10 | 首轮失效指纹证据（`c427aa8`）随回传入库 | 仅历史留痕，门禁只认 `latest/`（verify-standards §7.1） |
 | 步骤 9 | systest / e2e 未执行 | 计划表态显式豁免（`test-plan.md` 的 `test-stances`，`reason` 非空），不产生证据义务 |
 | 内容面审计 | 未独产完整 `and-norm-audit` 报告 | 见下节说明（机械面已由 checker 覆盖；语义面结论 pass） |
