@@ -14,6 +14,8 @@
 - 归档：5 个 change（均 `skip_specs`）；收口提交 / 发布：已提交 / 已推送
 - 需要你处理 / 异常：宽松档 + 人工豁免已按你的指令落痕（systest / e2e 证据义务人工豁免；T2 仅 unit）；合并冲突 `docs/reference/skill-map.md:157` 按你的裁定保留 master 措辞；无停止级异常
 
+> T2 追加注记（2026-11-22 14:32）：集成验证已按档位跑完——`check` pass、unit 双单位全绿（669/669 + 115/2skip，指纹 `2ae38bd1` / 同口径 `b04fd26ff859`）、static rc=0；systest / e2e 按 `unit-only` 档记 `not_executed`。证据 13 件逐件 sha256 回传，T2 隔离树与 `andops-master` ns 已回收；台账承接 12 条关闭结果见「台账关闭归口（T2 段）」。
+
 ## 合并门禁与合并
 
 | 分支 | 迭代 | change | 计划表态 | 三件套（`docs_triad`） | 门禁结果 | 合并结果 | 推送 |
@@ -22,7 +24,7 @@
 
 - 门禁读面：`--dir` 显式指向 feature worktree，`--branch` / `--iteration` 显式给定；引擎档名 `smoke`（= 集成标准的 `unit-only` 放宽档，引擎 argparse 取值 `delivery / smoke / removal`）。
 - 引擎判定：`allowed=true`、`reasons=[]`、`notes=[]`；`docs_triad` 全 ok；`iteration_binding` ok（携带集 5 change 与迭代清单双向一致，orphans / undeclared 均空）；G3：unit=pass（669/669、115 passed + 2 skipped，指纹 `4115d07` / scheme `b04fd26ff859`）、systest=skipped、e2e=skipped；静态 `shell-syntax`=pass（同指纹同口径）。任务完整性报数（逐 change `--completeness-only`）：20/20、17/17、15/15、7/7、8/8，`incomplete` 全 0。
-- **门禁前置的机械更正（声明分隔符）**：该迭代 README 页脚 `**change 清单**` 用顿号 `、` 分隔（`dev-notes/feature/2026.11.22-skill-evidence-engine/README.md:10`），而引擎只按 `[,，]` 切分（`skills/_shared/worktree_merge_check.py:182`），整行被解析成 1 个条目 → 上一轮该分支判「孤儿 + 声明未做」而阻断。本轮在 feature worktree 工作树把分隔符改为 `，`（**未提交于分支**，故判定树指纹仍为分支尖端 `4115d07` 的树），门禁据此复核通过；该更正随本轮收口提交在 master 侧入库（`README:10` 现为逗号分隔）。属**声明面机械更正**，不改变携带集与清偿内容。
+- **门禁前置的机械更正（声明分隔符）**：迭代 README 页脚 `**change 清单**` 用顿号 `、` 分隔（`dev-notes/feature/2026.11.22-skill-evidence-engine/README.md:10`）。**根因 = 判定器版本不对称**：分支内已修引擎分隔符容错（提交 `07433c03`，`skills/_shared/worktree_merge_check.py:182/209` 扩为 `[,，、]`），但本轮门禁在 **master worktree** 上执行、加载的是 master 侧**旧解析器**（只认 `[,，]`），整行被解析成 1 个条目 → 上一轮判「孤儿 + 声明未做」而阻断。本轮在 feature worktree 工作树把分隔符改为 `，`（**未提交于分支**，故判定树指纹仍为分支尖端 `4115d07` 的树），以旧解析器可解析形态复核通过；该更正随本轮收口提交在 master 侧入库（合并后新引擎两形态皆可，保留逗号版以统一写法）。根因与缺口登记为 F-150（缺回归用例 / 缺准出侧分隔符校验）。属**声明面机械更正**，不改变携带集与清偿内容。
 - 语义面（`and-feature-assess` 机械映射 + `gate-rubric.md` §三）：`triad_chain` pass（R-1…R-7 → D1–D8 → unit 通过标准）；`evidence_shape` pass（四件证据同指纹同口径、carrier=shared-runner 与声明一致、计数自洽、bootstrap 判定件在册）；`task_judgment` pass（5 change 全 complete）；`content_face` pass（内容面 = `code`，无独立审计面，按 gate-rubric §三 code 行口径记不适用）；`waiver` **needs_human**；`machine_pinning_judgment` warning ×3（dated=false 的指令式机器取值表述，advisory）。评估器 `recommended_disposition=needs_human`。
 - **流程决定（安全红线 + 人工授权）**：`allowed=true`。理由 = 机械面全绿（唯一阻断项为本轮已更正的声明分隔符）+ 调用方对本轮 T1 证据义务的**人工豁免授权**（见下）；评估器 disposition=needs_human 已如实记录，不因授权改写。
 - **T1 证据义务人工豁免（独立人工确认）**：层 systest / e2e；理由 = 该迭代 test-plan 的 `not_needed` 理由文本与声明面不符（写「test_units 未声明 systest 层」，实际 `deploy/project.yaml:29-36` 为 andops 声明 unit+systest），且计划 `:13` 自称「三层建议全 needed」与表态段矛盾；但实质对象 = 本轮 `deploy/deploy.sh` 改动**仅新增证据元数据字段 `fingerprint_scheme`**（+`fp_scheme()` 计算），不改入口动词链与运行时行为，systest / e2e 无新增可断言对象；确认人 = 用户（本轮指令「采用宽松模式」）；时间 = 2026-11-22 14:17。该豁免**只覆盖 T1/G3 证据义务**，不豁免安全红线，也不改写 T2 覆盖（T2 按 `unit-only` 档只跑 unit）。
@@ -66,9 +68,30 @@
 | 项 | 状态 | 结果 |
 |----|------|------|
 | 部署（`--branch`=master） | 未执行(不适用) | 档位 `unit-only` 只选 unit 步；`build` / `up` 不属选中步骤集合（前置闭包按档位映射，`verification-pipeline.md` §五 档位映射见 `integration-standards.md` §十一） |
-| unit | 未执行(待 T2) | T2 段填实 |
-| integration（系统内） | 未执行(待 T2) | 档位 `unit-only`：systest 层未选（`not_executed`，原因「profile unit-only」） |
-| e2e | 未执行(待 T2) | 档位 `unit-only`：e2e 层未选（`not_executed`，原因「profile unit-only」） |
+| unit | 已执行 | andops 669/669 pass；cli 115 passed / 2 skipped / 0 failed（carrier=shared-runner 与声明一致）；同指纹 `2ae38bd1`、同口径 `b04fd26ff859` |
+| integration（系统内） | 未执行(不适用) | 档位 `unit-only`：systest 层未选，环境层证据记 `not_executed`（原因「profile unit-only」）；未以 feature 计划的 `not_needed` 充当 T2 覆盖 |
+| e2e | 未执行(不适用) | 同上（档位 `unit-only`）；e2e 演练面另有既有 F-131 在册红，本轮不把已知红当结论 |
+
+### T2 执行事实（追加，2026-11-22 14:32）
+
+- 隔离树：`master-t2-20261122-142531` @ `origin/master` `2f07faac`（detached，不复用共享 master 树）。
+- 序列按档位 `unit-only` 与 `verification-pipeline.md` 偏序：`check --json`（`{"overall":"pass"}`）→ `test --layer unit --async`（andops / cli 两句柄）→ `wait --job` → `test --collect` → `test --layer static --async`（shell-syntax）→ `wait` → `collect`。`build` / `up` / `systest` / `e2e` 按档位不选（`not_executed`，原因「profile unit-only」）。判定只读 `summary.json`。
+- 一轮一个证据目录：全部入口调用经同一显式 `EV_ROOT=/root/.andops/worktrees/andops/master-t2-20261122-142531/dev-notes/governance/20261122-142531/evidence` + `EV_LATEST=.`；unit ×2 + static 三件证据指纹同为 `2ae38bd19d9d23f9dc3dcdf83e2552a9df92362dc93131aa659e0ecff8e8532c`、口径同为 `b04fd26ff859`（= `2f07faac` 树）。
+- 收证回传：`evidence/` 原始件 **13 件**（runs 8 + 层与检查 5）回传入库，文件集合与逐件 sha256 与目标机双对账相等（13/13）；`.handle` 认领件不入库；回传后目标机隔离树 `git status --porcelain -uall` = 0。
+- T2 隔离树回收：`git restore` 两件工具生成构建产物（`cli/dist/commands.js` / `cli/dist/opencode.js`，判据② 生成物例外）+ 白名单 `git clean -fd -- dev-notes/governance/20261122-142531/evidence` → `worktree remove` rc=0（无 `--force`），注册消失 + 目录不存在；`andops-master` ns 经入口 `recycle --env test --branch master` 已回收=1、kubectl 复核 NotFound；ns 内 Job 收证即清（复核无残留 Job）。
+- 执行偏差记账（非阻断）：本轮 T2 中一次**误发的重复 unit 提交**（同一句柄第二次 `--async`）被入口「Job 不可复用（终态未收证）」拒绝，未产生第二个 Job，也未污染证据；已核 ns 内无残留 Job 与重复证据。
+
+### 台账关闭归口（T2 段）
+
+> 归档后按承接反查（`承接:` 迭代段 = `2026.11.22-skill-evidence-engine`）得 12 行 F 类；逐条经 `ledger.py append` 落 `close` 事件（committer = ledger CLI，独立提交并推送），[禁止] 直接编辑投影 md。
+
+| 项 | 结果 |
+|----|------|
+| 关闭依据 | change 名（5 个已归档 change）+ merge `5ec76155` + 归档路径 + 关闭日 `2026-11-22` |
+| 关闭清单 | F-66 / F-67 / F-81 / F-92 / F-98 / F-101 / F-105 / F-109 / F-120 / F-133 / F-139 / F-143（12 条，全部移入「已关闭（索引）」段） |
+| 新登记（实施发现） | F-149（test-plan 表态理由与声明面不符）、F-150（change 清单分隔符容错 / 缺回归与校验） |
+| 提交 / 推送 | 15 笔 ledger CLI 独立提交（12 `close` + `register F-149` / `register F-150` + `update F-150`），`2f07faac..095f1c49` 三次推送成功；`origin/master..master=0` |
+| precommit | close 批 `ok=true`；register 后首轮红（F-150 证据格含竖线致开放表列数 11≠9）→ 经引擎 `update F-150` 事件修正（未手改投影）→ 终检 `ok=true`，两 checker rc=0 |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行；失败**不阻断收口**。
 - 计划表态的 `systest/e2e not_needed` 只豁免证据义务（T1 / G3），**不继承**到 T2 覆盖；本轮 T2 的层覆盖由**调用方显式档位** `unit-only` 决定（见下「T2 豁免」）。
@@ -88,12 +111,12 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 | 入库前复跑 |
-| `check_norms.py` | 待 T2 | 入库前复跑 |
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`；复跑时刻 2026-11-22 14:32 与 14:38（后者在台账关闭提交之后复核；仓库根，无参） |
+| `check_norms.py` | rc=0 | 复跑形态 `python skills/_shared/tests/check_norms.py .` → errors=0 / warnings=0；复跑时刻 2026-11-22 14:32 与 14:38（F-63 在册：`check_norms.py norms` 形态参数错位，以规范体系根 `.` 为准） |
 
 ## 生命周期对象清单
 
-> C 表（唯一运行清单，权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：源 `dev-notes/feature/2026.11.22-skill-evidence-engine/lifecycle.json`（本轮新建：qualify 未产 C 表，admit 一次性建 23 行；`check_lifecycle_object_list.py` rc=0）。
+> C 表（唯一运行清单，权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：源 `dev-notes/feature/2026.11.22-skill-evidence-engine/lifecycle.json`（本轮新建：qualify 未产 C 表，admit 一次性建 23 行 + T2 段追加 4 行 = 27 行；`check_lifecycle_object_list.py` rc=0）。
 
 | object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -118,7 +141,11 @@
 | image-tag-1 | image-tag | 无（零工作负载，空镜像清单） | ephemeral | machine | admit | not_applicable | - | - | 零工作负载项目无应用镜像；recycle 镜像候选为空集 | - | 零工作负载项目无应用镜像 | deploy/project.yaml 空镜像清单 |
 | session-1 | session | session-9b72451e-fc18-40ba-adc3-2d3dc3a67824 | ephemeral | host | admit | archived | archive-session | - | `archive_session`（wait_cleanup_ms=30000）返回「已归档」；检出清理状态如实记录；list_sessions 复核 [已归档] | - | - | - |
 | master-commit-1 | master-commit | 5ec761554d3601e18e1bf86d8407805bc6482f26 | durable | repo | admit | kept | promote | - | merge --no-ff：两父 666fa5fe + 4897d88a；`worktree_merge_form.py --before` verdict=ok；master 口径指纹 90c7443c / scheme b04fd26ff859（bootstrap 复核） | - | - | - |
-| t2-worktree-1 | target-worktree | /root/.andops/worktrees/andops/master-t2-20261122-142531 | ephemeral | machine | admit | pending-reclaim | supply-worktree | reclaim | T2 隔离 detached 工作树（@ origin/master），unit-only 档只跑 unit；收证后回收 | - | - | - |
+| t2-worktree-1 | target-worktree | /root/.andops/worktrees/andops/master-t2-20261122-142531 | ephemeral | machine | admit | reclaimed | reclaim | - | T2 隔离 detached 树 @ origin/master 2f07faac；`git restore` 两件工具生成构建产物（判据② 生成物例外）+ 白名单 `git clean` 证据；`worktree remove` rc=0（无 --force）；注册消失 + 目录不存在 | - | - | - |
+| k8s-ns-2 | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | - | T2 unit Job 执行域；收尾入口 `recycle --env test --branch master` 已回收=1，kubectl 复核 NotFound | - | - | - |
+| job-t2-1 | job | andops-unit-andops-2ae38bd1 | ephemeral | machine | admit | reclaimed | collect | - | unit/andops pass（669/669，指纹 2ae38bd1）；收证后即删 Job | - | - | - |
+| job-t2-2 | job | andops-unit-cli-2ae38bd1 | ephemeral | machine | admit | reclaimed | collect | - | unit/cli pass（115 + 2 skipped，指纹 2ae38bd1）；收证后即删 Job | - | - | - |
+| job-t2-3 | job | andops-static-shell-syntax-2ae38bd1 | ephemeral | machine | admit | reclaimed | collect | - | static/shell-syntax rc=0（指纹 2ae38bd1）；收证后即删 Job | - | - | - |
 | report-admit-1 | report | dev-notes/governance/20261122-142531/report.md | durable | repo | admit | created | report | - | 本报告（T1 骨架 + T2 追加） | - | - | - |
 
 ## 未合并（原因）
@@ -137,10 +164,10 @@
 
 | 发现 | 来源 | 去向 |
 |------|------|------|
-| 迭代 test-plan 的 systest `not_needed` 理由与声明面事实不符（写「test_units 未声明 systest 层」），且与同文件 `:13`「三层建议全 needed」自相矛盾 | 本轮门禁语义复核（waiver gate） | 登记台账（编号见 T2 段） |
-| 门禁引擎 change 清单只认 `[,，]`，顿号分隔的声明被解析为单条目 → 门禁假阻断 | 上一轮阻断 + 本轮更正 | 登记台账（声明面分隔符容错 / 校验前置；编号见 T2 段） |
+| 迭代 test-plan 的 systest `not_needed` 理由与声明面事实不符（写「test_units 未声明 systest 层」），且与同文件 `:13`「三层建议全 needed」自相矛盾 | 本轮门禁语义复核（waiver gate） | 已登记 F-149（P2，待修）→ `align-test-plan-stance-with-declaration` |
+| 门禁引擎 change 清单只认 `[,，]`，顿号分隔的声明被解析为单条目 → 门禁假阻断 | 上一轮阻断 + 本轮更正 | 已登记 F-150（P2，待修）→ `accept-ideographic-comma-in-change-list` |
 | 合并冲突 `docs/reference/skill-map.md:157` 同行异措辞 | 本轮 merge-tree 预判 | 已由调用方裁定保留 master 措辞，本轮解决，无新缺口 |
-| `openspec archive closeout-evidence-chain` 首跑因 proposal Why 段超 1000 字符校验警告中断（重跑通过） | 归档步 | 记账（归档内建 validate 的口径差异，非阻断）；随该条一并复核是否需登记 |
+| `openspec archive closeout-evidence-chain` 首跑因 proposal Why 段超 1000 字符校验警告中断（重跑通过） | 归档步 | 记账（归档内建 validate 的口径差异，非阻断）；随 F-150 一并复核是否需登记 |
 | 合并非 git 障碍：陈旧 `index.lock`（无持有进程） | 合并步 | 已按「无持有者」判明后移除，记账于「合并门禁与合并」节尾说明 |
 
 ## 异常
@@ -154,4 +181,4 @@
 - 短把手：M = `D:\code\andops`（master worktree 完整路径）。
 
 **最后更新**：2026-11-22
-**版本**：1.0（T1 骨架）
+**版本**：1.1（T2 追加：集成验证四行填实 + T2 执行事实 + 台账关闭归口 + 证据门禁 + C 表 4 行；T1 判定未改写）
