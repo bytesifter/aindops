@@ -1,6 +1,6 @@
 # @andops/cli — AndOps 自举安装器
 
-AndOps（AI 原生产研工具）的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的**宿主目录**（`opencode` 宿主 → `.opencode/`；`dsh` 宿主 → `.dsh/`，无命令面），随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
+AndOps 的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的**宿主目录**（`opencode` 宿主 → `.opencode/`；`dsh` 宿主 → `.dsh/`，无命令面），随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
 
 同时维护一份**用户级安装登记表**，让 `and update --all` 能反复更新全部已安装项目，而不做目录扫描或自动采纳。
 

@@ -50,6 +50,6 @@ deploy/deploy.sh check --json
 
 项目接入后，先走环境环就绪，再进入定义环或实现环；发布 / 运营暂未建，不把测试部署当发布。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-22
 **版本**：1.3.0
-**相关文件**：[operator.md](operator.md)、[../technical/norm-ownership.md](../technical/norm-ownership.md)、[../reference/loops.md](../reference/loops.md)
+**相关文件**：[operator.md](operator.md)、[../technical/norm-ownership/README.md](../technical/norm-ownership/README.md)、[../reference/loops.md](../reference/loops.md)

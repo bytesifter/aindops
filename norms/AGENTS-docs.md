@@ -27,7 +27,7 @@
 
 **[必须] 文档目录结构（docs/ 与 getting-started/ 无条件必建；其余子目录按文档类型有无决定）：**
 
-各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`concepts/`、`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。文档体系四层结构（对外层 / 顶层规划层 / 迭代层 / 落地层）见 §1.8。
+各子目录的必建 / 条件：`docs/` 与 `getting-started/` 无条件必建；`reference/`、`concepts/`、`user-guide/`、`api-reference/`、`developer-guide/`、`assets/` 按有无决定；`articles/` 有宣传文章则必须。细化链相关目录（愿景/架构/技术方案）的落点与必须性见 `./norms/AGENTS-project.md` §6.3。完整布局见 `./norms/agents-defaults.yaml` 的 `layout.docs`。文档体系四层结构（对外层 / 顶层规划层 / 迭代层 / 落地层）见 §1.8。
 
 **架构文档类型枚举**（`docs/architecture/` 内的文档 [必须] 采用以下枚举类型）：
 
@@ -42,6 +42,7 @@
 | 集成与开放 | 可选 | 系统集成、开放接口、生态接入 |
 
 - **枚举外类型不属架构**（如接口契约类文档不是架构文档）
+- **契约类文档落点**：接口 / 证据 / 声明 schema 的文档投影落 `docs/reference/contracts/`，[禁止] 计入 `docs/architecture/`（不在本节架构类型枚举内）。
 - 前端架构归入应用架构、领域架构归入业务架构，不单列
 
 **未定义文档类型规则**：文档类型 [必须] 有规范落点/枚举归属；出现规范未定义的文档类型时，审计标注「需人工确认归属（归档/迁移/新增类型）」——规范定义的文档体系理论上不应存在未定义类型。
@@ -117,7 +118,7 @@
 
 ```
 层 1  对外层        articles/                   宣传文章
-层 2  顶层规划层    docs/                       charter / architecture / technical（全局技术方案/流程）/ concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
+层 2  顶层规划层    docs/                       charter / architecture / technical（全局技术方案/流程）/ reference / concepts（概念文档，见 §1.3）/ user-guide / api-reference / developer-guide / assets / getting-started
 层 3  迭代层        dev-notes/                  feature/<YYYY.MM.DD>-<迭代>/（README + 三件套 + test-reports）/ analysis / governance / host
 层 4  落地层        openspec/                   proposal / design / tasks（本仓不设 specs，见 ./AGENTS.md §六.9）
 ```
@@ -230,7 +231,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-11-20
-**版本**：3.8
+**最后更新**：2026-11-22
+**版本**：3.9
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

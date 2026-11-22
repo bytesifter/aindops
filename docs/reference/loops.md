@@ -5,6 +5,7 @@
 - **本文**：五个活动环的**详细契约**——每个环的目的、触发、对象、负责、门、处置、证据、终态、接口与现状。
 - **读者**：skill 作者、流程编排者、架构评审者。
 - **不覆盖**：系统模型与权限见 [`../architecture/system-model.md`](../architecture/system-model.md)；对象生命周期见 [`objects.md`](objects.md)；skill 行为见各 `SKILL.md`。
+- **载体结构**：每环的三部分（调用面 / 执行面 / 判据面）见 [`../architecture/system-model.md`](../architecture/system-model.md) §3；本文只写八项判据与现状，不重复三部分定义。
 
 本文是 `system-model.md` 五环表的展开，不替代 system-model 的权威地位。
 
@@ -73,6 +74,6 @@
 - **接口**：从发布环接收已发布版本；向定义环交付事故 / 反馈；向环境环回传运行环境异常。
 - **现状**：未建。监控、事故、运营反馈均缺。
 
-**最后更新**：2026-11-21
+**最后更新**：2026-11-22
 **版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[objects.md](objects.md)（对象登记）、[../architecture/compatibility.md](../architecture/compatibility.md)（扩展与兼容）

@@ -94,7 +94,7 @@ def test_lifecycle_discard_owner_and_host_invariant():
 
 
 def test_docs_reclaim_projection_matches_contract():
-    text = _read("docs/architecture/contracts/reclaim.md")
+    text = _read("docs/reference/contracts/reclaim.md")
     assert "archive-session" in text
     assert "delete-session" in text
     assert "宿主工具" in text
