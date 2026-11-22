@@ -26,7 +26,7 @@
 |---|----|--------------------|----------|
 | 1 | 执行入口 | 入口不符 → 停，[禁止] 换入口重试 | `../../_shared/references/safety-redlines.md` §一 |
 | 2 | 改动门槛 | 相对 master 无 diff 且无未提交改动（含文档 / 配置）→ 停下报告，[禁止] 空跑 | 本文件 §四 步骤 1 |
-| 3 | change 完整性 | 取携带集 → `worktree_merge_check.py --completeness-only` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」 | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/AGENTS-openspec.md` §六 |
+| 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/AGENTS-openspec.md` §六 |
 | 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/AGENTS-openspec.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
 | 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → 按 `reasons` 的补课路径补齐后重跑（fail-closed） | `../../../norms/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
 | 6 | 计划表态装配 | 读迭代 `test-plan.md` 的 `` ```test-stances `` 段，按三态装配本轮层 | `../../../norms/AGENTS-test.md` §1.3 |

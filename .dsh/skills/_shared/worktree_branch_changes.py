@@ -50,6 +50,34 @@ import data_plane
 
 
 CHANGES_REL = "openspec/changes"
+RE_CHANGE_LIST = re.compile(r"\*\*change 清单\*\*\s*[：:]\s*(.+)")
+
+
+def _change_dir_exists(dirpath, name, changes_rel=CHANGES_REL):
+    """change 目录实有判据（与 `worktree_changes` 同口径：`.openspec.yaml` 存在）。"""
+    return (Path(dirpath) / changes_rel / name / ".openspec.yaml").is_file()
+
+
+def iter_declared_changes(dirpath, feat_dir):
+    """迭代 README 页脚 `**change 清单**` 声明的 change 名（无声明返回空）。
+
+    批次多 change 时分支名不等于任何单个 change；页脚清单是唯一能表达
+    「本批有哪些 change」的声明面（change fix-completeness-named-phantom D3）。
+    """
+    if not feat_dir:
+        return []
+    root = Path(dirpath) / "dev-notes" / "feature"
+    for readme in sorted(root.glob(f"*-{feat_dir}/README.md")):
+        try:
+            text = readme.read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
+            continue
+        m = RE_CHANGE_LIST.search(text)
+        if not m:
+            return []
+        raw = m.group(1).strip()
+        return [x.strip().strip("`").strip() for x in re.split(r"[、,，/|]", raw) if x.strip().strip("`").strip()]
+    return []
 
 
 def git(dirpath, *args):
@@ -308,21 +336,36 @@ def verdict_of(changes):
 
 
 def collect(dirpath, base="master", openspec_bin="openspec"):
-    """worktree 携带的 changes（命名 ∪ diff ∪ 工作树未提交/未跟踪）+ 三态结论。"""
+    """worktree 携带的 changes（命名 ∪ diff ∪ 工作树未提交/未跟踪 ∪ 页脚清单）+ 三态结论。
+
+    `phantom` 字段记「名字像 change 但目录不存在」的条目（分支名 / 页脚清单），
+    [禁止] 参与 `verdict` 判定（change fix-completeness-named-phantom D1/D2/D3）。
+    """
     dirpath = Path(dirpath)
     sources = {}
     names = set()
+    phantom = []
 
-    n = named_change(branch_name(str(dirpath)))
+    branch = branch_name(str(dirpath))
+    n = named_change(branch)
     if n:
-        names.add(n)
-        sources.setdefault(n, "branch")
+        if _change_dir_exists(dirpath, n):
+            names.add(n)
+            sources.setdefault(n, "branch")
+        else:
+            phantom.append({"name": n, "source": "branch-name"})
     for x in diff_changes(str(dirpath), base):
         names.add(x)
         sources.setdefault(x, "diff")
     for x in worktree_changes(dirpath):
         names.add(x)
         sources.setdefault(x, "worktree")
+    for x in iter_declared_changes(dirpath, named_change(branch) or ""):
+        if _change_dir_exists(dirpath, x):
+            names.add(x)
+            sources.setdefault(x, "iteration-footer")
+        else:
+            phantom.append({"name": x, "source": "iteration-footer", "note": "声明了但未建"})
 
     statuses, status_source = change_statuses_with_source(dirpath, openspec_bin)
 
@@ -350,7 +393,9 @@ def collect(dirpath, base="master", openspec_bin="openspec"):
         verdict, reason = "undecidable", data_plane.changes_code(status)
     else:
         verdict, reason = verdict_of(changes)
-    return {"verdict": verdict, "reason": reason, "changes": changes}
+    if phantom and verdict == "undecidable" and reason.startswith("空集"):
+        reason += "；另见 phantom：" + "、".join(p["name"] for p in phantom)
+    return {"verdict": verdict, "reason": reason, "changes": changes, "phantom": phantom}
 
 
 def main():

@@ -104,8 +104,9 @@ def test_collect_non_feature_no_diff_is_undecidable(monkeypatch):
 
 
 def test_collect_unknown_status_is_undecidable(monkeypatch):
-    """change 不在 openspec list 中 -> status unknown -> undecidable。"""
+    """change 目录存在但不在 openspec list 中 -> status unknown -> undecidable。"""
     monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/z")
+    monkeypatch.setattr(wbc, "_change_dir_exists", lambda d, n, rel=wbc.CHANGES_REL: True)
     monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
     monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
     monkeypatch.setattr(wbc, "change_statuses_with_source", lambda d, o="openspec": ({}, "cli"))
@@ -115,6 +116,58 @@ def test_collect_unknown_status_is_undecidable(monkeypatch):
         "total": 0, "done": 0, "incomplete": 0, "source": "branch",
     }]
     assert r["verdict"] == "undecidable"
+
+
+def test_collect_branch_name_without_dir_is_phantom(monkeypatch):
+    """分支名像 change 但目录不存在 -> 记 phantom，不参与 verdict（D1/D2）。"""
+    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/ghost")
+    monkeypatch.setattr(wbc, "_change_dir_exists", lambda d, n, rel=wbc.CHANGES_REL: False)
+    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
+    monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
+    monkeypatch.setattr(wbc, "change_statuses_with_source", lambda d, o="openspec": ({}, "cli"))
+    r = wbc.collect("D:/wt", "master")
+    assert r["changes"] == []
+    assert r["phantom"] == [{"name": "ghost", "source": "branch-name"}]
+    assert r["verdict"] == "undecidable"
+    assert "phantom" in r["reason"]
+
+
+def test_collect_phantom_does_not_block_complete(monkeypatch):
+    """phantom 存在但真实集全部 complete -> verdict 仍 complete。"""
+    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/ghost")
+    monkeypatch.setattr(wbc, "_change_dir_exists", lambda d, n, rel=wbc.CHANGES_REL: n == "a")
+    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: {"a"})
+    monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
+    monkeypatch.setattr(
+        wbc, "change_statuses_with_source",
+        lambda d, o="openspec": ({"a": {"status": "complete", "total": 3, "done": 3}}, "cli"),
+    )
+    r = wbc.collect("D:/wt", "master")
+    assert [c["change"] for c in r["changes"]] == ["a"]
+    assert r["phantom"] == [{"name": "ghost", "source": "branch-name"}]
+    assert r["verdict"] == "complete"
+
+
+def test_collect_iteration_footer_adds_changes(monkeypatch, tmp_path):
+    """迭代页脚 `**change 清单**` 声明的 change 入携带集；未建者记 phantom（D3）。"""
+    readme = tmp_path / "dev-notes/feature/2026.11.22-demo/README.md"
+    readme.parent.mkdir(parents=True)
+    readme.write_text("# 迭代\n\n**change 清单**：`ch-a`、`ch-b`\n", encoding="utf-8")
+    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/demo")
+    monkeypatch.setattr(wbc, "_change_dir_exists", lambda d, n, rel=wbc.CHANGES_REL: n == "ch-a")
+    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
+    monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
+    monkeypatch.setattr(
+        wbc, "change_statuses_with_source",
+        lambda d, o="openspec": ({"ch-a": {"status": "complete", "total": 2, "done": 2}}, "cli"),
+    )
+    r = wbc.collect(tmp_path, "master")
+    assert [c["change"] for c in r["changes"]] == ["ch-a"]
+    assert r["phantom"] == [
+        {"name": "demo", "source": "branch-name"},
+        {"name": "ch-b", "source": "iteration-footer", "note": "声明了但未建"},
+    ]
+    assert r["verdict"] == "complete"
 
 
 def test_named_change():
