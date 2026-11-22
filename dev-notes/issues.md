@@ -104,6 +104,7 @@
 | F-140 | skill | `ledger.py append` 追加事件后不渲染投影：`cmd_append` 只调 `append_event` + `commit_event`，从未调用 `render_ledger`——两本 md 投影与事件流失配，`check_issue_ledger` 必红（commit 注释声称「事件文件 + 两本投影 md 一次 add + commit」与实现不符） | `skills/_shared/scripts/ledger/ledger.py:682`（commit_event 注释）vs `:1263-1281`（cmd_append 无 render 调用）；本轮实测：append F-93 / F-79 / F-139 三事件后投影仍为旧状态（F-79 行保持「已派发」），checker 报「投影与事件流失配（首差异行 53）」 | append 是台账唯一写入口，每次追加后 checker 必红；投影视为过期，台账读面（排序 / 取数 / 统计）与事实脱节；无 render 补偿则单写者链路断裂 | 52 [3,3,1,3,3] | P1 | 待修 | `fix-ledger-append-render`（拟立；cmd_append 在 commit 前调 `render_ledger` 并纳入同一次 add；补一轮全量 render 对齐存量失配；与 F-139 同属台账写链可靠性） |
 | F-141 | 回收 | 目标机基线落后使乙档 branch -d 判据失效：目标机 bare master 停在旧尖端时，对「已并入本地 master」的 ref 判 not fully merged 拒绝，乙档批量回收被误拒 | `dev-notes/feature/2026.11.20-reclaim-and-fingerprint-scope/drill-reclaim.md:58`（§四.1 实测：目标机 bare master `39ca3af5` 落后本地 `ddb98d95`，两条已并入 ref 被 `-d` 拒绝，经人工授权 `-D` 删除）；本轮 admit 复核同现象（目标机 master 工作树 `8bd1d6f1` 仍为旧基线） | 每轮 admit 回收目标机已合并分支 ref 均被误拒 → 孤儿 ref 逐轮累积、须逐对象人工授权兜底；乙档「批量清单 + 一次授权」形态在目标机面失效；常态化绕过 `-d` 把关有误删未合并 ref 的风险 | 63 [3,4,3,3,2] | P1 | 待修 | `fix-target-reclaim-baseline`（拟立；裁决二选一：① 回收前刷新目标机基线（fetch + 基线对齐入 admit 回收序列）② 乙档判据改「对本地 master 已合并 + 尖端 SHA 留痕」并入 safety-redlines / discard 标准；衔接 F-38 关闭行与 F-64 白名单例外） |
 | F-142 | 环境 | dev-notes test-reports runs 体积超线：13,667,658 B > 预算 12,582,912 B（1963 件，超线 8.6%），30 天净增 0 行——存量超线，软监控登记不阻断 | `dev-notes/governance/20261122-084430/report.md` 体积预算节（volume_report.py 四分项原值：runs over=true / raw_manifest / events / archive 全 under） | 仓库克隆与审计面持续膨胀；预算软线失守后若无处置动作，runs 原始件将随每轮 qualify/admit 取证净增（本轮 T2 即新增 22 件） | 51 [2,4,1,3,3] | P1 | 待修 | `relocate-runs-volume`（拟立；runs 原始件按龄归档 / 外置到 `~/.andops/evidence` 对齐 raw-evidence-contract 外置机制 + manifest 记账，[禁止] 历史重写瘦身；衔接 D-26 raw 外置面） |
+| F-143 | skill | `ledger.py dispatch-verify` 的入口自检与 `and-workitem-dispatch` 第 6 步自相矛盾：脚本要求当前分支 = master，且以 root 为基准寻 `.agents/worktrees/<feat_dir>`；第 6 步要求「迁入后终态复核 `--require-worktree`」——在目标树内跑必红（两条 finding），只能在 master 侧跑 | `skills/_shared/scripts/ledger/ledger.py:475-497`（`current` 必须 master；`worktree = root/.agents/worktrees/feat_dir` 相对 root）；`skills/and-workitem-dispatch/SKILL.md` 义务第 6 步（迁入后 `--require-worktree`）；本轮实测 2026-11-22 09:59：树内 `ok=false`（「只能在 master worktree 执行」+「worktree 不存在」）、master 侧 `ok=true` | 终态复核口径不可两全：按 skill 文字在树内跑必红，人工只能改到 master 跑并口头解释；新人按标准复核会误判锁定失败 | 47 [2,4,2,1,2] | P2 | 已派发(align-dispatch-verify-entry) | 承接: 2026.11.22-skill-evidence-engine/skill-evidence-engine/feature/skill-evidence-engine |
 
 
 
@@ -165,4 +166,4 @@
 
 
 **最后更新**：2026-11-22
-**版本**：e211
+**版本**：e213
