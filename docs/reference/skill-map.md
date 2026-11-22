@@ -154,7 +154,7 @@
 | 步骤 | 机制承载 | 状态 | 锚 / 指针 |
 |---|---|---|---|
 | 采集 | 采集报告容器 `dev-notes/analysis/` | [有] | `norms/AGENTS-docs.md` §1.8 |
-| 审计门 | 规范 / skill 契约检查器两件套 | [有] | `skills/_shared/tests/check_norms.py` / `check_skill_contracts.py` |
+| 审计门 | 规范 / skill 契约检查器（机器读面 + 人读面（双文件实现）） | [有] | `skills/_shared/tests/check_norms.py` / `check_skill_contracts.py` |
 | 拍板与处置 | 台账终态容器（已拒绝 / 暂缓 + 理由 + 复议触发点） | [有] | `dev-notes/backlog.md` 头部口径 |
 | 台账事件化 | append-only 事件源 + 查询 / 派发面 | (缺) | D-27（在册，已立项 ledger-event-store） |
 | 撤承接 | 已派发需求的反向动作（撤「三段承接」） | (缺) | 未登记（依赖台账事件面） |

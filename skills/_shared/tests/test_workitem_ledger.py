@@ -323,7 +323,11 @@ EVENT_OK = {
     "ledger": "F",
     "id": "F-01",
     "stage": "pre-dispatch",
-    "payload": {"change": "ledger-event-store", "note": "测试事件"},
+    "payload": {
+        "编号": "F-01", "领域": "skill", "问题": "测试事件", "证据（短指针）": "测试",
+        "影响": "测试", "评分": "10 [1,1,1,1,1]", "优先级": "P2", "状态": "待修", "去向": "测试",
+        "change": "ledger-event-store", "note": "测试事件",
+    },
 }
 
 
@@ -772,3 +776,47 @@ def test_render_reject_event_lands_in_index(tmp_path):
     index = text.split("## 已关闭（索引）")[-1]
     assert "| F-31 | 理念类不受理 | 理由：与 charter §二 冲突 | 2026-11-20 |" in index
     assert "| F-31 |" not in text.split("## 已关闭（索引）")[0]
+
+
+# ---- ledger-write-chain：append 即渲染 + payload 必填键（D1/D2）----------------------
+
+
+def test_commit_event_renders_projection_without_manual_step(tmp_path):
+    """append 成功后两本投影已对齐事件流（无需手工 render）。"""
+    repo = _git_repo(tmp_path)
+    result = ledger.append_event(repo, dict(EVENT_OK))
+    assert result["ok"] is True
+    commit = ledger.commit_event(repo, dict(EVENT_OK), result)
+    assert commit["ok"] is True, commit
+    text = ledger.render_ledger(repo, "F")
+    on_disk = (repo / "dev-notes/issues.md").read_text(encoding="utf-8")
+    assert "| F-01 |" in on_disk
+    assert on_disk == text
+
+
+def test_validate_event_requires_payload_keys():
+    """register 事件缺 编号 / 领域 -> schema 拒（不进投影）。"""
+    missing_id = dict(EVENT_OK, payload={k: v for k, v in EVENT_OK["payload"].items() if k != "编号"})
+    assert any("编号" in f for f in ledger.validate_event(missing_id))
+    missing_domain = dict(EVENT_OK, payload={k: v for k, v in EVENT_OK["payload"].items() if k != "领域"})
+    assert any("领域" in f for f in ledger.validate_event(missing_domain))
+
+
+def test_validate_event_change_type_needs_change_column():
+    """update 空 payload -> 拒（必须至少含一个变更列）。"""
+    event = {"ts": "2026-11-20T23:00:00+08:00", "actor": "t", "type": "update", "ledger": "F",
+             "id": "F-01", "stage": "pre-dispatch", "payload": {"编号": "F-01"}}
+    findings = ledger.validate_event(event)
+    assert any("变更列" in f for f in findings), findings
+
+
+def test_dispatch_verify_entry_positions(tmp_path):
+    """双入口（D4）：master 侧 ok（entry=master）；非目标树 / 非 master -> 红。"""
+    repo = _git_repo(tmp_path)
+    texts = ["| F-01 | 样例 |"]
+    master_res = ledger.verify_dispatch_targets(repo, "demo", items=["F-01"], ledger_texts=texts)
+    assert master_res["ok"] is True and master_res["entry"] == "master"
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "-b", "feature/other"], check=True)
+    bad = ledger.verify_dispatch_targets(repo, "demo", items=["F-01"], ledger_texts=texts)
+    assert bad["ok"] is False and bad["entry"] is None
+    assert any("复核位置非法" in f for f in bad["findings"])

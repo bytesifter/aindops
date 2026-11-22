@@ -58,6 +58,9 @@ metadata:
 
 ## 义务
 
+- **[义务]** 表行插入 [禁止] 带前导 / 尾随空行、[禁止] 以「表尾 + 空行 + 标题」为插入锚；写入后 [必须] 跑 `check_issue_ledger` / `check_demand_backlog` 复核。
+- **[义务]** 终态复核 [可] 在 **master 侧或目标树内**执行（双入口；结果带 `entry` 字段指明位置，[禁止] 以「树内跑不了」当作跳过复核的理由）。
+
 - **[义务] 六步序列**（判据 `../and-workitem-register/references/ledger-standards.md` §八）：
   1. 取数（`ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md`，全量排序 / 在途从承接派生 / 弃选理由）；
   2. 候选呈现，**人确认要派哪些**（门；可挑任意 N 条，全拒即结束，无台账写入）；

@@ -115,7 +115,7 @@
 
 ### 8.3 序列
 
-[必须] 在隔离树内按 `../../_shared/references/verification-pipeline.md` 的偏序执行：**ensure-ready** → 入口 `test --layer unit`（先于构建）→ 入口暴露 `warm` 时先预热 → `build` / `up` → `test --layer systest` / `e2e`。层与证据体例见 `../../../norms/AGENTS-test.md` §1.1 / §3.2；就绪三态见 `../../../norms/AGENTS-deploy.md` §七（未就绪 → 环境层证据记 `not_executed`，不阻断收口）。
+[必须] 在隔离树内按 `../../_shared/references/verification-pipeline.md` 的偏序执行：**ensure-ready** → **环境隔离**（unit 之前经入口 `down` 拆掉目标 ns 上的上一轮部署：只拆服务、不删 ns；`down` 不可用（入口未暴露或目标机不可达）→ 记「竞争环境」并在报告标注「该轮耗时不可作基线」）→ 入口 `test --layer unit`（先于构建）→ 入口暴露 `warm` 时先预热 → `build` / `up` → `test --layer systest` / `e2e`。层与证据体例见 `../../../norms/AGENTS-test.md` §1.1 / §3.2；就绪三态见 `../../../norms/AGENTS-deploy.md` §七（未就绪 → 环境层证据记 `not_executed`，不阻断收口）。
 
 [必须] **一轮一个证据目录**：全部入口调用（unit / systest / e2e / static）[必须] 经**同一显式 `EV_ROOT` / `EV_LATEST`** 驱动——`EV_ROOT` = 本轮档案袋 `evidence/` 目录（与报告目录同名时间戳）、`EV_LATEST` = `.`；[禁止] 逐层各自解析证据根（缺省时入口按调用时刻现造目录，轮内多层即分裂多目录）。
 
@@ -125,7 +125,7 @@
 
 [必须] 集成验证置于收口**末步**（镜像从推送的代码构建，部署必在推送之后）。[禁止] 集成验证失败阻断收口或自动回滚；失败仅产出报告，由报告驱动新迭代。
 
-### 8.3 证据入库前复跑门禁（F-44）
+### 8.4 证据入库前复跑门禁（F-44）
 
 [必须] **T2 证据提交之前**，[必须] 在 master worktree 复跑下列 checker：`python skills/_shared/tests/check_issue_ledger.py`、`python skills/_shared/tests/check_norms.py norms`。任一非零 → **先修正**再提交，[禁止] 把红树证据入库。复跑命令与结果 [必须] 写进收口报告「T2 证据门禁」行（checker / 结果 / 时刻）。
 

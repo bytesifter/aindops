@@ -136,3 +136,49 @@ def test_discard_drill_section_closed_sets():
     assert "reclaim-contract.md` §三" in drill
     assert "真实删除归准入后的本 skill" in drill
     assert "各 ≥1" in drill
+
+
+# ---- closeout-evidence-chain：T2 序列隔离 + 节号唯一（D3）-----------------------------
+
+
+def test_admit_t2_sequence_has_env_isolation():
+    """T2 §8.3 序列在 unit 之前要求环境隔离（down + 竞争环境标注）。"""
+    text = ADMIT.read_text(encoding="utf-8")
+    sequence = text.split("### 8.3 序列", 1)[1].split("###", 1)[0]
+    assert "环境隔离" in sequence
+    assert "`down`" in sequence
+    assert "竞争环境" in sequence
+
+
+def test_admit_section_numbers_unique():
+    """同文件不得出现重号小节（F-63 / F-101 顺手修）。"""
+    _, heads = _headings(ADMIT)
+    numbered = [h for h in heads if re.match(r"^8\.\d", h)]
+    assert len(numbered) == len(set(numbered)), f"重号小节：{numbered}"
+
+
+# ---- closeout-evidence-chain：准出前置新增三门 + static 批次（D1/D2/D4）----------------
+
+
+def test_qualify_gates_include_evidence_chain_items():
+    """准出前置表含 C 表 / 报告体例 / 收证集合三门，且点名两个检查器。"""
+    text = QUALIFY.read_text(encoding="utf-8")
+    gates = text.split("## 三、前置门禁", 1)[1].split("## 四", 1)[0]
+    for label in ("C 表闭集", "报告体例", "收证集合相等"):
+        assert label in gates, label
+    assert "check_lifecycle_object_list.py" in gates
+    assert "check_report_schema.py" in gates
+
+
+def test_qualify_static_batch_reclaim():
+    """§7.1 明文含 static / checks 批次收证义务。"""
+    text = QUALIFY.read_text(encoding="utf-8")
+    section = text.split("### 7.1", 1)[1].split("## 八", 1)[0]
+    assert "static" in section and "checks" in section
+
+def test_qualify_gate_copy_sync_result():
+    """准出前置含「副本同步结果」门并点名 checker（change make-copy-sync-visible D2）。"""
+    text = QUALIFY.read_text(encoding="utf-8")
+    gates = text.split("## 三、前置门禁", 1)[1].split("## 四", 1)[0]
+    assert "副本同步结果" in gates
+    assert "check_skill_copy_sync.py" in gates

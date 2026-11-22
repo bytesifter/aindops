@@ -1,0 +1,15 @@
+{
+  "change": "make-fingerprint-scheme-comparable",
+  "bootstrap": true,
+  "branch_ref": "feature/skill-evidence-engine",
+  "branch_fingerprint": "1138a0f6e8237f3e5c0a358ec94d128402a5ba96f91435e2c5a0ef2af0f7e29c",
+  "master_fingerprint": "9c0ef4b5844f5caa9ba4d121900ec6ff8aad2aa710af3e6a47d282960623fdd8",
+  "fingerprint_scheme": "b04fd26ff859",
+  "touched_rule_files": [
+    "skills/_shared/references/evidence-contract.md",
+    "skills/_shared/references/gate-rubric.md",
+    "skills/_shared/worktree_merge_check.py",
+    "skills/and-feature-qualify/references/verify-standards.md"
+  ],
+  "generated_at": "2026-11-22T10:34:43+08:00"
+}

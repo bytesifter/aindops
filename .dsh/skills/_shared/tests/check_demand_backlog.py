@@ -69,6 +69,22 @@ def carrier_problems(disposition: str) -> list[str]:
     return problems
 
 
+def _broken_table(section: str) -> list[int]:
+    """断表检测（change ledger-write-chain D3）：表体开始后出现空行、之后又有表行即断。"""
+    hits: list[int] = []
+    seen_table = False
+    blank_after_table = False
+    for index, line in enumerate(section.splitlines(), 1):
+        if line.startswith("|"):
+            if blank_after_table:
+                hits.append(index)
+            seen_table = True
+            blank_after_table = False
+        elif seen_table and not line.strip():
+            blank_after_table = True
+    return hits
+
+
 def _rows(section: str):
     rows = []
     for line in section.splitlines():
@@ -115,6 +131,11 @@ def check(path: Path):
     if "## 开放需求" not in text or "## 已交付 / 已拒绝（索引）" not in text:
         return ["台账缺「## 开放需求」或「## 已交付 / 已拒绝（索引）」节"], 2
     open_sec, index_sec = text.split("## 开放需求", 1)[1].split("## 已交付 / 已拒绝（索引）", 1)
+    for label, section in (("开放需求", open_sec), ("已交付 / 已拒绝（索引）", index_sec)):
+        for line_no in _broken_table(section):
+            findings.append(
+                f"{label}表断表（节内第 {line_no} 行前有空行）：表行插入 [禁止] 带前导 / 尾随空行"
+            )
     open_rows = _rows(open_sec)
     index_rows = _rows(index_sec)
     seen = {}

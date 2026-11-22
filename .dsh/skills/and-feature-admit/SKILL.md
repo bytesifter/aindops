@@ -55,6 +55,8 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 需要做的事（义务）
 
+- **[义务]** 表行插入 [禁止] 带前导 / 尾随空行、[禁止] 以「表尾 + 空行 + 标题」为插入锚；台账关闭归口动作写入后 [必须] 跑 `check_issue_ledger` / `check_demand_backlog` 复核。
+
 - **[门禁]** 门禁三件套（执行入口 / 迭代↔change 双向一致 / 三件套齐备与对齐）按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 的入口值见「执行入口」章，合并门禁的计划表态 + G3 判据见 `references/integration-standards.md`。未过 → 记「未合并（原因）」，不合并。
 - **[门禁]** 迭代 ↔ change 双向一致按 `../_shared/references/closeout-orchestration.md` §一 第 3 项执行（一条分支可承载多个 change，无基数限制）；携带 change 集的取数口径见 `_shared/worktree_branch_changes.py`。不一致即记「未合并（原因）」，不合并。
 - **[门禁]** 三件套与语义面在**准入时刻重判**并留痕（结论写入集成收口报告）——防准出后删文档的窗口；机械面与豁免口径见 `../_shared/references/closeout-orchestration.md` §一，不齐备即记「未合并（原因）」。

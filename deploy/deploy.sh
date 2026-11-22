@@ -368,6 +368,21 @@ fingerprint() { # 被测代码树指纹（§3.2：单一权威 = _shared/worktre
     printf '%s' "${FP_CACHE}"
 }
 
+SCHEME_CACHE=""   # 口径标识调用级缓存（与 FP_CACHE 同生命周期；口径 = 排除面 + 算法，见 design D1）
+_scheme_compute() { # 单次口径计算（fingerprint_scheme 的可覆写内层，契约测试可计数桩）
+    local py
+    py="$(command -v python3 || command -v python)" || return 1
+    REPO_ROOT="${REPO_ROOT}" "${py}" -c 'import os, sys; sys.path.insert(0, os.path.join(os.environ["REPO_ROOT"], "skills", "_shared")); from worktree_merge_check import fingerprint_scheme; sys.stdout.write(fingerprint_scheme() or "")'
+}
+fp_scheme() { # 指纹口径标识（design D1：单一权威 = _shared/worktree_merge_check.fingerprint_scheme；[禁止] 在入口另行实现口径算法）
+    if [ -n "${SCHEME_CACHE}" ]; then
+        printf '%s' "${SCHEME_CACHE}"
+        return 0
+    fi
+    SCHEME_CACHE="$(_scheme_compute)"
+    printf '%s' "${SCHEME_CACHE}"
+}
+
 evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=unit被测单位(可空;e2e整项目无单位) $9=carrier执行载体(可空;取自声明面test_units.carrier,e2e/退化无声明时空)
     local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5"
     local counts_json="${6:-}" extra_dir="${7:-}" unit="${8:-}" carrier="${9:-}"
@@ -377,16 +392,18 @@ evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs�
     else
         latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/${EV_LATEST:-latest}/${layer}/${unit}"
     fi
-    local fp ts
-    fp="$(fingerprint)"; ts="$(date -Is)"
+    local fp ts scheme
+    fp="$(fingerprint)"; ts="$(date -Is)"; scheme="$(fp_scheme)"
     mkdir -p "${latest}" "${rundir}"
-    python3 - "${latest}" "${rundir}" "${layer}" "${unit}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" "${carrier}" "${EVIDENCE_TIMING_JSON:-}" "${EVIDENCE_PARALLELISM_JSON:-}" <<'PYEOF'
+    python3 - "${latest}" "${rundir}" "${layer}" "${unit}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" "${carrier}" "${EVIDENCE_TIMING_JSON:-}" "${EVIDENCE_PARALLELISM_JSON:-}" "${scheme}" <<'PYEOF'
 import json, sys, xml.etree.ElementTree as ET, pathlib, re, shutil
 argv = sys.argv[1:]
 latest, rundir, layer, unit, status, reason, fp, ts, junit = argv[:9]
 unit = unit or None   # e2e 整项目一份，无被测单位（§3.2：unit 记 null）
 carrier = argv[11] if len(argv) > 11 else ""
 carrier = carrier or None   # 端到端 / 退化单位无声明 -> 省略 carrier 字段，不写 null（AGENTS-test.md §3.2；历史证据无字段，门禁放行）
+scheme = argv[14] if len(argv) > 14 else ""
+scheme = scheme or None    # 口径标识（design D1）：旧证据无字段合法，门禁判 missing
 counts_json = argv[9] if len(argv) > 9 else ""
 extra_dir = argv[10] if len(argv) > 10 else ""
 timing_json = argv[12] if len(argv) > 12 else ""      # 阶段计量（design D6）：submit/terminal/collected 三点 + elapsed，可选字段
@@ -408,7 +425,8 @@ if src:
               "failed": f, "errors": e, "skipped": s, "not_executed": 0}
 if counts_json:  # 层适配计数（如 systest 单位=套件），权威于 junit 推导
     counts = json.loads(counts_json)
-summary = {"layer": layer, "unit": unit, "status": status, "code_fingerprint": fp, "timestamp": ts,
+summary = {"layer": layer, "unit": unit, "status": status, "code_fingerprint": fp,
+           **({"fingerprint_scheme": scheme} if scheme else {}), "timestamp": ts,
            "counts": counts, **({"carrier": carrier} if carrier else {}),
            **({"reason": reason} if status != "pass" and reason else {})}
 if timing_json:       # 可选字段：存量证据（无字段）合法，门禁寻址只按指纹 + 层×单位
@@ -432,6 +450,7 @@ elif layer == "e2e" and counts_json:
 lines = [f"# {layer} 层测试报告 —— {unit or '项目'}", "",
          f"- status: **{status}**" + (f"（{reason}）" if status != "pass" and reason else ""),
          f"- code_fingerprint: `{fp}`"] + \
+        ([f"- fingerprint_scheme: `{scheme}`"] if scheme else []) + \
         ([f"- carrier: {carrier}"] if carrier else []) + \
         [f"- 时间: {ts}", "",
          "| 用例 | 通过 | 失败 | 错误 | 跳过 |", "|---|---|---|---|---|",
@@ -452,17 +471,17 @@ evidence_emit_check() { # $1=name $2=unit $3=cmd $4=/out 目录 $5=runs 子目�
     # 静态检查证据（norms/AGENTS-test.md §4.4）：独立于层证据、不进 summary.json 的 counts；
     # 新鲜度用与层证据同一 code_fingerprint（改代码即失效）。容器侧 rc 缺失 -> 127（Job 未跑完命令）。
     local name="$1" unit="$2" cmd="$3" outdir="$4" rundir="$5"
-    local latest fp ts rc
+    local latest fp ts rc scheme
     latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/${EV_LATEST:-latest}/checks"
-    fp="$(fingerprint)"; ts="$(date -Is)"
+    fp="$(fingerprint)"; ts="$(date -Is)"; scheme="$(fp_scheme)"
     rc="$(sed -n 's/^check rc=//p' "${outdir}/checks/${name}.rc" 2>/dev/null | head -1)"
     [ -n "${rc}" ] || rc=127
     mkdir -p "${latest}" "${rundir}"
-    python3 - "${latest}/${name}.json" "${name}" "${unit}" "${cmd}" "${rc}" "${fp}" "${ts}" <<'PYEOF'
+    python3 - "${latest}/${name}.json" "${name}" "${unit}" "${cmd}" "${rc}" "${fp}" "${ts}" "${scheme}" <<'PYEOF'
 import json, sys, pathlib
-path, name, unit, cmd, rc, fp, ts = sys.argv[1:8]
+path, name, unit, cmd, rc, fp, ts, scheme = sys.argv[1:9]
 payload = {"name": name, "unit": unit, "cmd": cmd, "rc": int(rc),
-           "code_fingerprint": fp, "ts": ts}
+           "code_fingerprint": fp, **({"fingerprint_scheme": scheme} if scheme else {}), "ts": ts}
 pathlib.Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 PYEOF
     for f in "${outdir}/checks/${name}.json" "${outdir}/checks/${name}.rc"; do   # F-32：.log 零机器消费，不入 runs 留档
