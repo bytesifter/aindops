@@ -103,6 +103,7 @@
 | F-139 | skill | 指纹口径不可观测：`fp(engine, tree) = sha256(tree \\ excludes(engine))`，证据 `summary.json` 只记结果哈希不记口径；门禁等值比较把「不可比」压成「证据缺失 / 过期」；改门禁的 change 在旧口径下恒被判证据过期（自指），无 bootstrap 通道；报错只打印期望指纹前缀，不打印双方 (口径, 哈希) | `dev-notes/feature/2026.11.20-reclaim-and-fingerprint-scope/test-reports/qualify-report.md`「已知缺陷记录（2026-11-21 追加）」（形式化 + 四子缺陷 + 实测三值 `901f4ce` / `a2cdfab` / `e4daaf0`）；`skills/_shared/worktree_merge_check.py` 静态检查与证据两处等值判定；同族 F-67（判定器未与 HEAD 绑定）、F-57（规则集无溯源哈希） | 改门禁 / 改哈希算法的 change 无法准入（结构性自指）；跨引擎版本证据不可比且报错误导（记「缺失 / 过期」而非「不可比」）；判定器身份不可审计，事后追溯看到假事实（「证据缺失」） | 52 [3,3,1,3,3] | P1 | 待修 | `make-fingerprint-scheme-comparable`（拟立；三件 = ① 证据 schema 增 `fingerprint_scheme`（排除面元组 + 算法 id 的规范哈希）② 门禁比较增「不可比」第三态（报错打印双方口径与哈希，[禁止] 记「未执行」）③ gate-changing change 的 bootstrap 通道（按分支口径判一次、双指纹留痕、合并后 master 侧重取复核）；与 F-67 判定器绑定同族，立项时合并裁决） |
 | F-140 | skill | `ledger.py append` 追加事件后不渲染投影：`cmd_append` 只调 `append_event` + `commit_event`，从未调用 `render_ledger`——两本 md 投影与事件流失配，`check_issue_ledger` 必红（commit 注释声称「事件文件 + 两本投影 md 一次 add + commit」与实现不符） | `skills/_shared/scripts/ledger/ledger.py:682`（commit_event 注释）vs `:1263-1281`（cmd_append 无 render 调用）；本轮实测：append F-93 / F-79 / F-139 三事件后投影仍为旧状态（F-79 行保持「已派发」），checker 报「投影与事件流失配（首差异行 53）」 | append 是台账唯一写入口，每次追加后 checker 必红；投影视为过期，台账读面（排序 / 取数 / 统计）与事实脱节；无 render 补偿则单写者链路断裂 | 52 [3,3,1,3,3] | P1 | 待修 | `fix-ledger-append-render`（拟立；cmd_append 在 commit 前调 `render_ledger` 并纳入同一次 add；补一轮全量 render 对齐存量失配；与 F-139 同属台账写链可靠性） |
 | F-141 | 回收 | 目标机基线落后使乙档 branch -d 判据失效：目标机 bare master 停在旧尖端时，对「已并入本地 master」的 ref 判 not fully merged 拒绝，乙档批量回收被误拒 | `dev-notes/feature/2026.11.20-reclaim-and-fingerprint-scope/drill-reclaim.md:58`（§四.1 实测：目标机 bare master `39ca3af5` 落后本地 `ddb98d95`，两条已并入 ref 被 `-d` 拒绝，经人工授权 `-D` 删除）；本轮 admit 复核同现象（目标机 master 工作树 `8bd1d6f1` 仍为旧基线） | 每轮 admit 回收目标机已合并分支 ref 均被误拒 → 孤儿 ref 逐轮累积、须逐对象人工授权兜底；乙档「批量清单 + 一次授权」形态在目标机面失效；常态化绕过 `-d` 把关有误删未合并 ref 的风险 | 63 [3,4,3,3,2] | P1 | 待修 | `fix-target-reclaim-baseline`（拟立；裁决二选一：① 回收前刷新目标机基线（fetch + 基线对齐入 admit 回收序列）② 乙档判据改「对本地 master 已合并 + 尖端 SHA 留痕」并入 safety-redlines / discard 标准；衔接 F-38 关闭行与 F-64 白名单例外） |
+| F-142 | 环境 | dev-notes test-reports runs 体积超线：13,667,658 B > 预算 12,582,912 B（1963 件，超线 8.6%），30 天净增 0 行——存量超线，软监控登记不阻断 | `dev-notes/governance/20261122-084430/report.md` 体积预算节（volume_report.py 四分项原值：runs over=true / raw_manifest / events / archive 全 under） | 仓库克隆与审计面持续膨胀；预算软线失守后若无处置动作，runs 原始件将随每轮 qualify/admit 取证净增（本轮 T2 即新增 22 件） | 51 [2,4,1,3,3] | P1 | 待修 | `relocate-runs-volume`（拟立；runs 原始件按龄归档 / 外置到 `~/.andops/evidence` 对齐 raw-evidence-contract 外置机制 + manifest 记账，[禁止] 历史重写瘦身；衔接 D-26 raw 外置面） |
 
 
 
@@ -163,5 +164,5 @@
 | F-94 | DSH 会话「只归档不删除」红线前提更新落地：tidy 可经宿主 delete_session 删已归档会话（前置已归档 + 代码工作已入 git + dry_run 预览 + 批清单一次授权）；已归档会话删除改批量清单 + 一次授权 + 逐条复验；session-live/blocked-host 重试口径可判定（记因 + 下一轮自动复查一次，不无限重试） | upgrade-session-delete-channel（归档 openspec/changes/archive/2026-11-21-upgrade-session-delete-channel，merge f6f0e668；lifecycle-object-contract §三 delete-session 行 + safety-redlines §三 + tidy/discard 标准面随本轮合并入库；本轮 admit 实测 archive_session 通道可用） | 2026-11-21 |
 
 
-**最后更新**：2026-11-21
-**版本**：e199
+**最后更新**：2026-11-22
+**版本**：e200
