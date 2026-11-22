@@ -12,7 +12,7 @@
 
 - 本轮合并 1 个分支（3 个 change：adopt-ring-three-parts / converge-docs-taxonomy / add-product-philosophy）；未合并 0 个。
 - 归档 3 个 change；收口结构提交与骨架提交已提交并推送（另加分支远端回收、会话归档、工作树与本地分支回收）。
-- 需要你处理：目标机 101 的迭代工作树未收敛（git 拒绝删除，见「异常」），交 `and-feature-discard` 乙档；两面内容审计为黄，findings 已带去向。
+- 需要你处理：目标机 101 的迭代工作树未收敛（git 拒绝删除，见「异常」），交 `and-feature-discard` 乙档；两面内容审计为黄，findings 已带去向；T2 e2e 演练步失败（`entry-contract` 17 组，合并前基线同样 230/7 → 既有缺陷，需独立迭代修复）。
 
 ## 合并门禁与合并
 
@@ -58,12 +58,16 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | - |
-| unit | 未执行(待 T2) | - |
-| integration（系统内） | 未执行(待 T2) | - |
-| e2e | 未执行(待 T2) | - |
+| 部署（`--branch`=master） | 已执行 | `check --json` overall=pass；`build` 零镜像幂等成功、`up` 幂等建 ns andops-master |
+| unit | 已执行 | andops 669/669 pass（0 skip）；cli 117 用例 115 pass / 2 skip（平台原因）/ 0 fail；carrier=shared-runner |
+| integration（系统内） | 已执行 | systest/andops 29/29 pass |
+| e2e | 已执行 | **fail**：1 例演练整包失败，失败步 `entry-contract`（跑 230 通过 / 7 失败，全在 17 组同名句柄探测）；**合并前基线 88a81929 同样 230/7 → 既有缺陷，非本轮引入**，记账并交台账 |
 
-- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行；T2 不继承 feature 计划的 `not_needed`，按 profile delivery 全层。
+- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，按 profile `delivery` 全层；T2 不继承 feature 计划的 `not_needed`。
+- 隔离与序列：本轮独立 detached 工作树 `~/.andops/worktrees/andops/master-t2-20261122-191207` @ `origin/master`（74d83264）；入口未暴露 `down` → 环境隔离步记「竞争环境」（该轮耗时不可作基线）；ensure-ready（`check --json` overall=pass）→ unit（先于构建）→ build → up → systest → e2e。
+- 证据根：全部层经同一显式 `EV_ROOT=dev-notes/governance/20261122-191207/evidence`、`EV_LATEST=.` 驱动（一轮一目录）；长动作走「`--async` 取句柄 → `wait --job` → `test --collect --job`」三件顺序，判定只读 `summary.json`，不以 wait 退出码作结论。
+- 收证回传：21 件原始件已回传入本轮档案袋 `evidence/`，逐件 sha256 相等（21/21）；隔离树 `git status --porcelain -uall` 清理后为空；`cli/dist/{commands,opencode}.js` 两个修改件系 `npm run build`（tsc）生成的编译产物（`cli/package.json` 的 test 前置 build），不承载人工改动，按 `safety-redlines.md` §三 判据②例外恢复至 HEAD。
+- 失败处置：e2e 失败不阻断收口（`integration-standards.md` §8.3），失败现场证据 `summary.json` / `report.md` 如实入库，驱动新迭代。
 
 ### T2 豁免（独立人工确认）
 
@@ -75,8 +79,8 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 未执行(待 T2) | - |
-| `check_norms.py` | 未执行(待 T2) | - |
+| `check_issue_ledger.py` | rc=0 | 2026-11-22 22:14 复跑（master worktree） |
+| `check_norms.py` | rc=0（仓库根口径 `check_norms.py .`） | 同刻复跑，errors=0 / warnings=0；按标准文档形态 `check_norms.py norms` 返回 rc=1，经核实为**取根错位假红**（argparse `norm_root` = 含根 AGENTS.md 的仓库根），非真红 |
 
 ## 生命周期对象清单
 
@@ -123,6 +127,13 @@
 | 回收（目标机工作树） | 目标机 101 `/root/.andops/worktrees/andops/feature/docs-restructure` 存在修改件与未跟踪证据件，`git worktree remove` 拒绝；按标准不 `--force` → 记未收敛，交 `and-feature-discard` **乙档**（批量授权 + 尖端 SHA 2aa18de7 已在报告） |
 | 内容面审计（norm，本轮引入） | `norms/agents-defaults.yaml` 的 `layout.docs` 未同步 `AGENTS-docs.md` 新增的 `reference/` 落点 → 交 `and-workitem-register` 登记、`and-workitem-grade` 定级（本轮不夹带修复） |
 | 内容面审计（存量） | design 4 条不合规 + 声明面滞后 2 条、norm 存量 2 条（defaults 页脚注释旧恒等式、`AGENTS-docs.md` L129 ↔ L143 矛盾）→ 同上交台账登记 |
+| 集成验证（e2e） | `entry-contract` 演练步 17 组同名句柄探测 7 项失败；**合并前基线 88a81929 复跑同样 230/7**，判定为既有缺陷、非本轮引入 → 不阻断收口，交 `and-workitem-register` 登记并驱动新迭代 |
+
+## 更正（T2 追加面）
+
+| 时刻 | 更正内容 | 原因 |
+|------|---------|------|
+| 2026-11-22 22:16 | T2 隔离树 `master-t2-20261122-191207` 与对照基线树 `t2-baseline-88a81929` 均已按 `safety-redlines.md` §三 终态四项核查删除（注册与目录均消失） | T1 骨架未含 T2 隔离树对象，按 §4.2 C 表补记 `target-worktree-2` 行 |
 
 ## 图例
 

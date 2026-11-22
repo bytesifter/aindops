@@ -257,6 +257,21 @@
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
+    },
+    {
+      "object_id": "target-worktree-2",
+      "object_type": "target-worktree",
+      "identity_value": "/root/.andops/worktrees/andops/master-t2-20261122-191207",
+      "lifetime": "ephemeral",
+      "owner": "machine",
+      "stage": "admit",
+      "state": "reclaimed",
+      "last_action": "reclaim",
+      "next_action": "-",
+      "evidence": "T2 隔离树 @ origin/master 74d83264；证据回传与清理后 git worktree remove 成功，注册与目录均消失",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
     }
   ]
 }

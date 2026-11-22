@@ -1,0 +1,17 @@
+{
+  "layer": "e2e",
+  "unit": null,
+  "status": "fail",
+  "code_fingerprint": "303807838811e7817ba7885b504efc8770a943363b7543f2bcebe0fbf4f957ff",
+  "fingerprint_scheme": "b04fd26ff859",
+  "timestamp": "2026-11-22T21:46:53+08:00",
+  "counts": {
+    "cases": 1,
+    "passed": 0,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "reason": "演练步失败：entry-contract"
+}
