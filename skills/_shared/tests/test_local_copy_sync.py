@@ -114,3 +114,18 @@ def test_checker_flags_drift_in_second_host(monkeypatch, tmp_path, capsys):
     assert copy_checker.main() == 1
     out = capsys.readouterr().out
     assert ".dsh/skills" in out
+
+def test_mirror_does_not_inherit_source_mtime(monkeypatch, tmp_path, capsys):
+    """同步后副本 mtime != 源 mtime（git stat 可见；change make-copy-sync-visible D1）。"""
+    import os
+
+    root, _ = prepare(monkeypatch, tmp_path)
+    src = root / "skills" / "and-foo" / "SKILL.md"
+    old = 1_000_000_000
+    os.utime(src, (old, old))
+    assert lcs.main() == 0
+    capsys.readouterr()
+    dst = root / ".opencode" / "skills" / "and-foo" / "SKILL.md"
+    assert dst.read_text(encoding="utf-8") == src.read_text(encoding="utf-8")
+    assert dst.stat().st_mtime != src.stat().st_mtime
+    assert dst.stat().st_mtime > old

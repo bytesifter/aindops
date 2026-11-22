@@ -19,6 +19,7 @@ skills/），[禁止] 跨 worktree 取源；目标 [必须] 为同一 worktree �
 """
 import filecmp
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -94,7 +95,10 @@ def main() -> int:
             if d.is_file() and filecmp.cmp(s, d, shallow=False):
                 continue
             d.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(s, d)
+            shutil.copyfile(s, d)
+            # mtime 置为写入时刻：git 的 stat 缓存按 mtime/size 判「改动」，继承源 mtime
+            # 会让「副本已同步但内容落后」在 git 侧静默不可见（F-92 / change make-copy-sync-visible D1）
+            os.utime(d, None)
             mirrored += 1
 
         total_mirrored += mirrored

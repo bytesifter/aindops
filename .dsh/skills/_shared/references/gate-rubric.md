@@ -37,6 +37,10 @@
 | `task_completeness.incomplete` | `task_completeness` | `needs_human` |
 | `per_layer.*` 非 `pass` / `skipped` | `evidence.<layer>` | `fail` / `unknown` |
 | `pure_doc.review` 未通过 | `pure_doc` | `fail` |
+| `allowed=false`（判定器身份不一致） | `evidence.engine_identity` | `fail` |
+
+- **口径三态**（`comparable` / `incomparable` / `missing` / `stale`）由引擎 `reasons` 透出；`incomparable` 的 reason [必须] 含双方 `scheme` 与指纹前 7 位（契约 `./evidence-contract.md` §二）。
+- **判定器身份**：引擎入口自校验「判定器文件 ≡ `HEAD` blob」；不一致即 `allowed=false`（reason 含「判定器与 HEAD 不一致」），[禁止] 把工作区版本当作判定依据（design D4）。
 
 ## 三、语义面（AI 判据）
 
@@ -44,11 +48,12 @@
 |---|---|---|
 | `triad_chain` | R 项 → 技术决策 → needed 层通过标准，链覆盖无缺口 | 三件套形式齐备但语义断裂 |
 | `evidence_shape` | `summary.json` 的 `status` / `carrier` / 指纹 / 计数与声明一致，无形状矛盾 | 证据不可复核 / 与声明矛盾 |
-| `task_judgment` | 未完成任务是否属 apply 未完成 / archive 放行 | 未判 = 不放过 |
+| `task_judgment` | 未完成任务是否属 apply 未完成 / 窗口内任务 / 跨域交接 / archive 放行（分类判据 = 引擎 `completeness_verdict` 与 `task_categories`） | 未判 = 不放过 |
 | `content_face` | 内容面对应的审计已跑且结论足够（`code` 面口径由后续 change 承载，本 change 不消费） | 调而不记 / 结论不足 |
 | `waiver` | 计划 `not_needed` 有非空理由，且与执行面一致；**只豁免证据义务**（T1 / G3 消费），T2 的集成覆盖另记、不继承本题 | 沉默从严 / 双语义冲突 / 拿计划豁免当 T2 覆盖 |
 
 - `waiver` 与 T2 覆盖的分离口径：本轮若 T1 跳层而 T2 跑层（或反之）**不构成矛盾**，两者语义不同、报告分栏记；T2 要跳层 [必须] 有独立人工确认记录（层 / 理由 / 确认人 / 时间）。
+- **窗口 / 跨域两态**（design D6）：`windowed` -> 放行并记「本轮窗口内闭环」；`cross-domain` -> 记 `not_executed` + 交接留痕，不阻断。类别由 tasks 显式标注（`<!-- window -->` / `<!-- cross-domain -->`）或引擎关键词派生（目标机 / 机器域）。
 - `content_face` 的 `code` 面口径 [禁止] 在本 rubric 内发明；本轮 `code` 面按「不适用（无 audit 面）」记，待承载该口径的 change 落地后再纳入判据。
 
 语义 findings [必须] 带可指认来源（文件 + 行 / 报告路径）；[禁止] 拍脑袋。
@@ -70,8 +75,10 @@
 任一 fail              -> block
 任一 unknown / needs_human -> needs_human
 全部 pass              -> allow
+gate-changing（bootstrap.required=true） -> allow + bootstrap 留痕
 ```
 
+- **bootstrap 通道**（design D3）：`bootstrap.required=true` 时流程 [必须] 落「按分支口径判一次 + 双指纹留痕（分支口径 fp / master 口径 fp）+ 合并后 master 侧复核」三项；bootstrap **只解锁口径自指**，[禁止] 当作层证据豁免或全局跳过门禁。
 - 评估器只输出 `recommended_disposition`；[禁止] 输出 `allowed`。
 - 流程（qualify / admit）据 disposition + 安全红线计算 `allowed` 并记录；评估器不写主干、不合并、不阻断。
 
@@ -82,6 +89,6 @@
 - 报告 [禁止] 另造一套；评估输出作为流程报告片段。
 - 无计划 / 计划畸形：按 `AGENTS-test.md` §1.3 从严（全层 needed），由引擎 reasons 透出。
 
-**最后更新**：2026-11-16
-**版本**：2.1
+**最后更新**：2026-11-22
+**版本**：2.2
 **相关文件**：`../worktree_merge_check.py`、`../../../norms/AGENTS-test.md` §1.3 / §3.2、`../../../norms/AGENTS-docs.md` §1.8

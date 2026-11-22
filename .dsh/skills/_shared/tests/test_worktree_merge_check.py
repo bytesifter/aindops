@@ -107,8 +107,11 @@ def _counts(**over):
     return c
 
 
+_LATEST_SCHEME = object()
+
+
 def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="", carrier=None,
-              feature=None):
+              feature=None, scheme=_LATEST_SCHEME):
     """写一份层证据。
 
     `feature=None` -> 迭代内路径 `dev-notes/feature/<迭代>/test-reports/latest/<layer>[/<app>]/summary.json`；
@@ -116,6 +119,8 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
     已退役——仅用于证明其不再被寻址）。
     `feature` 只是组织标签（模型 B：判定按 code_fingerprint 寻址，不认目录名）；
     carrier 模拟存量：缺省不写字段。
+    `scheme` 模拟口径字段：缺省写当前口径（新证据形态）；显式 `None` 模拟旧证据
+    （无口径，判定应记 missing）。
     """
     if feature is None:
         rel = f"dev-notes/feature/{ITER}/test-reports/latest/{layer}"
@@ -136,6 +141,10 @@ def _evidence(root, layer, status="pass", app=None, fp=FP, counts=None, reason="
     }
     if carrier:
         payload["carrier"] = carrier
+    if scheme is _LATEST_SCHEME:
+        scheme = worktree_merge_check.fingerprint_scheme()
+    if scheme is not None:
+        payload["fingerprint_scheme"] = scheme
     target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     return target
 
@@ -169,15 +178,17 @@ def _plan(*stances):
     return "\n".join(lines)
 
 
-def _judge(root, change_dir=None, fp=FP, triad=True):
+def _judge(root, change_dir=None, fp=FP, triad=True, scheme=None):
     """judge 包装（迭代固定 `ITER`；默认先写齐备三件套，使既有用例聚焦 G3/表态/证据路径）。
 
     `triad=False` 供 docs_triad 用例自建三件套形态（先 `_triad` 再变异再判定）。
+    `scheme` 供指纹口径三态用例注入期望口径（`None` = 由判定器现算）。
     """
     if triad:
         _triad(root)
     return worktree_merge_check.judge(root, iteration=ITER, change_dir=change_dir,
-                                      expected_fingerprint=fp)
+                                      expected_fingerprint=fp, expected_scheme=scheme,
+                                      engine_check=False)
 
 
 def _triad(root, feature="feature-x"):
@@ -1155,13 +1166,17 @@ def _declare_checks(root, *specs):
 
 
 def _check_evidence(root, name, rc=0, fp=FP, unit="svc-a"):
-    """在迭代内 latest/checks/<name>.json 写一份检查证据（权威寻址面）。"""
+    """在迭代内 latest/checks/<name>.json 写一份检查证据（权威寻址面）。
+
+    口径字段缺省写当前口径（新证据形态），使静态检查用例聚焦 rc 与指纹语义。
+    """
     payload = {
         "name": name,
         "unit": unit,
         "cmd": "bash -n a.sh",
         "rc": rc,
         "code_fingerprint": fp,
+        "fingerprint_scheme": worktree_merge_check.fingerprint_scheme(),
         "ts": "2026-11-04T00:00:00Z",
     }
     p = _write(root, f"dev-notes/feature/{ITER}/test-reports/latest/checks/{name}.json",
@@ -2037,3 +2052,157 @@ def test_split_legacy_iterations_empty_and_order():
         {'2026-01-02-a', '2026.01.02-b'}
     )
     assert kept == ['2026.01.02-b'] and len(excluded) == 1
+
+
+# ---- 指纹口径三态（make-fingerprint-scheme-comparable 设计 D1/D2）---------------------
+
+
+def test_fingerprint_scheme_stable_and_sensitive():
+    """口径哈希：同输入稳定且 12 位；改排除面必然变。"""
+    first = worktree_merge_check.fingerprint_scheme()
+    second = worktree_merge_check.fingerprint_scheme()
+    assert first == second and len(first) == 12
+    narrowed = worktree_merge_check.fingerprint_scheme(excludes=("test-reports",))
+    assert narrowed != first
+
+
+def test_evidence_without_scheme_marked_missing(tmp_path):
+    """旧证据无 `fingerprint_scheme` -> 记 missing（不得按指纹一致就通过）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"),
+                                 ("systest", "not_needed", "样例：无系统内改动"),
+                                 ("e2e", "not_needed", "样例：无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a", scheme=None)  # 旧证据：无口径字段
+    r = _judge(tmp_path, scheme=worktree_merge_check.fingerprint_scheme())
+    assert r["allowed"] is False
+    assert "未记录口径" in " ".join(r["reasons"])
+
+
+def test_incomparable_scheme_reported(tmp_path):
+    """证据口径 ≠ 现算口径 -> 不可比（第三态），报错含双方口径与指纹前缀。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"),
+                                 ("systest", "not_needed", "样例：无系统内改动"),
+                                 ("e2e", "not_needed", "样例：无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a", scheme="deadbeef0000")
+    r = _judge(tmp_path, scheme=worktree_merge_check.fingerprint_scheme())
+    assert r["allowed"] is False
+    joined = " ".join(r["reasons"])
+    assert "不可比" in joined
+    assert "deadbeef0000" in joined
+
+
+def test_comparable_scheme_same_fp_pass(tmp_path):
+    """口径一致且指纹一致 -> 通过（三态不改变 pass 语义）。"""
+    scheme = worktree_merge_check.fingerprint_scheme()
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"),
+                                 ("systest", "not_needed", "样例：无系统内改动"),
+                                 ("e2e", "not_needed", "样例：无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a", scheme=scheme)
+    r = _judge(tmp_path, scheme=scheme)
+    assert r["allowed"] is True
+
+
+# ---- 判定器身份（make-fingerprint-scheme-comparable 设计 D4）------------------------
+
+
+def test_engine_self_check_detects_dirty_detector(tmp_path):
+    """判定器工作区内容 ≠ HEAD blob -> 自校验失败并给出复核理由。"""
+    git = _git_repo(tmp_path)
+    rel = "skills/_shared/worktree_merge_check.py"
+    _write(tmp_path, rel, "# 基线\nVALUE = 1\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "engine")
+    engine = tmp_path / rel
+    ok, reason = worktree_merge_check.engine_self_check(dirpath=tmp_path, engine_path=engine)
+    assert ok is True and reason is None
+    _write(tmp_path, rel, "# 未提交改动\nVALUE = 2\n")
+    ok2, reason2 = worktree_merge_check.engine_self_check(dirpath=tmp_path, engine_path=engine)
+    assert ok2 is False and "判定器与 HEAD 不一致" in reason2
+
+
+def test_engine_self_check_fail_open_on_non_git(tmp_path):
+    """非 git 目录（tmp 测试面）fail-open：不阻断判定。"""
+    rel = "skills/_shared/worktree_merge_check.py"
+    _write(tmp_path, rel, "# 任意内容\n")
+    ok, reason = worktree_merge_check.engine_self_check(engine_path=tmp_path / rel)
+    assert ok is True and reason is None
+
+
+# ---- bootstrap 触发面（make-fingerprint-scheme-comparable 设计 D3）--------------------
+
+
+def test_bootstrap_state_detects_gate_rule_file(tmp_path):
+    """改动门禁规则文件 -> required=True 且列出触碰文件。"""
+    _git_repo(tmp_path)
+    rel = "skills/_shared/worktree_merge_check.py"
+    _write(tmp_path, rel, "# 未提交改判定器\n")
+    st = worktree_merge_check.bootstrap_state(tmp_path)
+    assert st["required"] is True
+    assert rel in st["touched"]
+
+
+def test_bootstrap_state_ignores_unrelated_files(tmp_path):
+    """改非规则文件 -> required=False（不误触发）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    st = worktree_merge_check.bootstrap_state(tmp_path)
+    assert st["required"] is False and st["touched"] == []
+
+
+# ---- 形态读取 ref 化（make-fingerprint-scheme-comparable 设计 D5）---------------------
+
+
+def test_read_iter_form_at_matches_worktree_for_committed_ref(tmp_path):
+    """提交后 ref=master 读到的是提交版本；未提交改动只影响工作树口径（design D5）。"""
+    git = _git_repo(tmp_path)
+    it = "2026.11.08-pure-doc"
+    rel = f"dev-notes/feature/{it}/README.md"
+    _write(tmp_path, rel, _PURE_DOC_README)
+    git("add", "-A")
+    git("commit", "-q", "-m", "iter")
+    assert worktree_merge_check.read_iter_form(tmp_path, it) == "纯文档"
+    assert worktree_merge_check.read_iter_form_at(tmp_path, it, "master") == "纯文档"
+    _write(tmp_path, rel, "# 迭代：pure-doc\n\n**形态**：纯代码\n")
+    assert worktree_merge_check.read_iter_form(tmp_path, it) == "纯代码"
+    assert worktree_merge_check.read_iter_form_at(tmp_path, it, "master") == "纯文档"
+
+
+# ---- 完整性窗口类（make-fingerprint-scheme-comparable 设计 D6）------------------------
+
+
+def _change_dir(tmp_path, tasks_text):
+    d = tmp_path / "openspec" / "changes" / "c1"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "tasks.md").write_text(tasks_text, encoding="utf-8")
+    return d
+
+
+def test_completeness_windowed_when_all_pending_are_window(tmp_path):
+    """未完成项全为 window 标注 -> windowed（放行）。"""
+    d = _change_dir(tmp_path,
+                    "# Tasks\n\n## 1\n\n- [x] 1.1 已实现\n"
+                    "- [ ] 1.2 部署验证 <!-- window -->\n")
+    v = worktree_merge_check.completeness_verdict(d)
+    assert v["verdict"] == "windowed"
+    assert len(v["window"]) == 1
+
+
+def test_completeness_cross_domain_by_keyword(tmp_path):
+    """无标注但正文命中目标机关键词 -> cross-domain（不阻断 + 交接留痕）。"""
+    d = _change_dir(tmp_path,
+                    "# Tasks\n\n## 1\n\n- [x] 1.1 已实现\n"
+                    "- [ ] 1.2 在 101 目标机取证\n")
+    v = worktree_merge_check.completeness_verdict(d)
+    assert v["verdict"] == "cross-domain"
+    assert len(v["cross_domain"]) == 1
+
+
+def test_completeness_incomplete_preserved(tmp_path):
+    """普通未完成项 -> incomplete（既有语义不变）。"""
+    d = _change_dir(tmp_path,
+                    "# Tasks\n\n## 1\n\n- [x] 1.1 已实现\n"
+                    "- [ ] 1.2 普通未完成任务\n")
+    v = worktree_merge_check.completeness_verdict(d)
+    assert v["verdict"] == "incomplete"

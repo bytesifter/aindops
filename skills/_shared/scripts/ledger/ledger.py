@@ -461,22 +461,38 @@ def verify_dispatch_targets(
     require_worktree: bool = False,
     ledger_texts: list[str] | None = None,
 ) -> dict:
-    """dispatch 机械校验（批次口径）：master 自检 + 三名一致 + 条目命中 + 树态。
+    """dispatch 机械校验（批次口径）：**双入口** + 三名一致 + 条目命中 + 树态。
 
+    位置判定（change ledger-write-chain D4）：master 侧（当前分支 = master）或目标树内
+    （当前分支 = `feature/<feat_dir>` 且当前根 = 主树下 `.agents/worktrees/<feat_dir>`）；
+    其余位置 -> 红并给出两侧允许位置。
     三名一致 = worktree 目录名 = `feat_dir`、分支 = `feature/<feat_dir>`（幂等键，
-    判据 AGENTS-openspec.md §六）。`items` 给定时逐条断言 kebab 编号且能在给定
-    台账文本中命中。返回 `{"ok", "findings", "worktree", "branch", "items"}`。
+    判据 AGENTS-openspec.md §六）。`items` 给定时逐条断言编号形态且能在给定台账文本中命中。
+    返回 `{"ok", "findings", "worktree", "branch", "items", "entry"}`。
     """
     findings: list[str] = []
     if not re.match(r"^[a-z0-9][a-z0-9-]*$", feat_dir or ""):
         findings.append(f"feat_dir 非法（须 kebab-case）：{feat_dir}")
     branch = f"feature/{feat_dir}" if not findings else ""
-    worktree = root / ".agents" / "worktrees" / feat_dir
+    master = _master_root(Path(root))
+    worktree = master / ".agents" / "worktrees" / feat_dir
     current = _git(root, ["branch", "--show-current"])
+    toplevel = _git(root, ["rev-parse", "--show-toplevel"])
+    current_branch = (current or "").strip()
+    root_toplevel = Path(toplevel.strip()).resolve() if toplevel and toplevel.strip() else None
+    on_master = current_branch == "master"
+    in_tree = bool(branch) and current_branch == branch and root_toplevel == worktree.resolve()
     if current is None:
         findings.append("git 不可用或不在仓库内")
-    elif current.strip() != "master":
-        findings.append(f"dispatch 只能在 master worktree 执行（当前分支：{current.strip()}）")
+        entry = None
+    elif not (on_master or in_tree):
+        entry = None
+        findings.append(
+            f"复核位置非法：只允许 master worktree 或目标树 {worktree}"
+            f"（当前分支 {current_branch or 'detached'}，当前目录 {root_toplevel}）"
+        )
+    else:
+        entry = "master" if on_master else "worktree"
     checked_items = list(items or [])
     if checked_items and not ledger_texts:
         findings.append("给了 items 但未给台账文本，无法断言条目命中")
@@ -501,6 +517,7 @@ def verify_dispatch_targets(
         "worktree": str(worktree),
         "branch": branch,
         "items": checked_items,
+        "entry": entry,
     }
 
 
@@ -536,6 +553,11 @@ EVENT_TYPES = {"register", "update", "grade", "close", "dispatch", "reject"}
 EVENT_STAGES = {"pre-dispatch", "dispatch", "in-iteration", "post-merge", "governance"}
 EVENT_LEDGERS = {"F", "D"}
 EVENT_ID_RE = re.compile(r"^[FD]-\d{2,}$")
+
+# 台账开放行键（与 checker OPEN_HEADER 一致；register 事件 payload 必含，change ledger-write-chain D2）
+ISSUE_OPEN_KEYS = ("编号", "领域", "问题", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
+DEMAND_OPEN_KEYS = ("编号", "需求", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
+EVENT_CHANGE_KEYS = ("状态", "去向", "评分", "优先级")
 EVENT_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 LEDGER_EVENTS_DIR = Path("dev-notes") / "ledger" / "events"
 LEDGER_FILES = {"F": Path("dev-notes") / "issues.md", "D": Path("dev-notes") / "backlog.md"}
@@ -608,6 +630,17 @@ def validate_event(event: dict) -> list[str]:
     payload = event.get("payload")
     if payload is not None and not isinstance(payload, dict):
         findings.append("payload 必须是对象")
+    elif isinstance(payload, dict):
+        if "编号" not in payload:
+            findings.append("payload 缺必填键：编号")
+        if event["type"] == "register":
+            required = ISSUE_OPEN_KEYS if event["ledger"] == "F" else DEMAND_OPEN_KEYS
+            for key in required:
+                if key not in payload:
+                    findings.append(f"payload 缺必填键：{key}")
+        elif event["type"] in ("update", "grade", "dispatch"):
+            if not any(key in payload for key in EVENT_CHANGE_KEYS):
+                findings.append("payload 无变更列（状态 / 去向 / 评分 / 优先级）")
     lineage = event.get("lineage")
     if lineage is not None:
         if not isinstance(lineage, dict):
@@ -679,13 +712,21 @@ def _remove_event_line(path: Path, line: bytes) -> str | None:
 
 
 def commit_event(root: Path, event: dict, append_result: dict) -> dict:
-    """追加成功后的单提交（design D4）：事件文件 + 两本投影 md 一次 add + commit。
+    """追加成功后的单提交（design D4）：**先重渲染投影**，再把事件文件 + 两本投影一次 add + commit。
 
     committer = ledger CLI（消息 `docs(ledger): <type> <id>[ -> <change>]`）；
-    提交失败 -> 移除本次事件行回退并报错（事件面与 git 面不产生半提交态）。
+    渲染失败或提交失败 -> 移除本次事件行回退并报错（事件面、投影面与 git 面
+    不产生半提交态，change ledger-write-chain D1）。
     """
     findings: list[str] = []
     event_file = Path(append_result["event_file"])
+    rendered = render_to_files(root)
+    if not rendered["ok"]:
+        findings.extend(f"投影渲染失败：{item}" for item in rendered["findings"])
+        rollback = _remove_event_line(event_file, _event_line_bytes(event))
+        if rollback:
+            findings.append(f"回退未完成：{rollback}")
+        return {"ok": False, "findings": findings, "commit": None, "rolled_back": rollback is None}
     targets = [event_file] + [root / LEDGER_FILES[key] for key in ("F", "D")]
     add_specs = [str(target.relative_to(root)) for target in targets if target.is_file()]
     add = subprocess.run(
@@ -1136,6 +1177,9 @@ def main(argv: list[str] | None = None) -> int:
     p_pc = sub.add_parser("precommit", help="落库前置校验：封装两个台账 checker（红树禁止入库）")
     p_pc.add_argument("--root", default=".", help="仓库根")
 
+    p_rd = sub.add_parser("render", help="投影重渲染：事件流 -> 两本 md 只读投影（写链自愈与排障用）")
+    p_rd.add_argument("--root", default=".", help="仓库根")
+
     p_ap = sub.add_parser("append", help="台账事件追加（唯一写入口）：schema 校验 + 幂等查重 + CAS")
     p_ap.add_argument("--root", default=".", help="仓库根")
     p_ap.add_argument("--event", required=True, help="事件 JSON（文件路径；`-` 读 stdin）")
@@ -1279,6 +1323,11 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "render":
+        result = render_to_files(Path(args.root))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result["ok"] else 1
 
     if args.command == "migrate":
         root = Path(args.root)

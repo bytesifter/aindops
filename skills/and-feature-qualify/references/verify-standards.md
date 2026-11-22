@@ -26,12 +26,16 @@
 |---|----|--------------------|----------|
 | 1 | 执行入口 | 入口不符 → 停，[禁止] 换入口重试 | `../../_shared/references/safety-redlines.md` §一 |
 | 2 | 改动门槛 | 相对 master 无 diff 且无未提交改动（含文档 / 配置）→ 停下报告，[禁止] 空跑 | 本文件 §四 步骤 1 |
-| 3 | change 完整性 | 取携带集 → `worktree_merge_check.py --completeness-only` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」 | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/AGENTS-openspec.md` §六 |
+| 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/AGENTS-openspec.md` §六 |
 | 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/AGENTS-openspec.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
 | 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → 按 `reasons` 的补课路径补齐后重跑（fail-closed） | `../../../norms/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
 | 6 | 计划表态装配 | 读迭代 `test-plan.md` 的 `` ```test-stances `` 段，按三态装配本轮层 | `../../../norms/AGENTS-test.md` §1.3 |
 | 7 | 本地镜像同步 | 本轮改动命中 `skills/` → 运行 `python skills/_shared/local_copy_sync.py` 并留痕；未命中记「不适用（本轮未改 skills/）」 | 本 skill 私有编排列；同步脚本 `../../_shared/local_copy_sync.py` |
 | 8 | 机器取值自查 | 取引擎 `machine_pinning` 字段（advisory，非阻断）；`dated` 条目与 `exempted_changes` 不提示；同刻落 `machines/active` 环境快照 | `../../../norms/AGENTS-deploy.md` §九 |
+| 9 | C 表闭集 | 迭代 `lifecycle.json` 逐行校验：`python skills/_shared/tests/check_lifecycle_object_list.py <仓库根>`（脚本递归扫描 `lifecycle.json`，参数是仓库根而非迭代目录），红即停（[禁止] 以「admit 会手改」放行） | `../../_shared/references/lifecycle-object-contract.md` §四；检查器 `../../_shared/tests/check_lifecycle_object_list.py` |
+| 10 | 报告体例 | `python skills/_shared/tests/check_report_schema.py --type qualify <报告路径>`，红即停（只对**本轮产出**报告；历史冻结报告不回改） | `../../_shared/references/report-contract.md` §四 / §七；检查器 `../../_shared/tests/check_report_schema.py` |
+| 11 | 收证集合相等 | 迭代 `test-reports/runs/` 与目标机本轮 `runs/` 文件名集合相等（逐件 blob 比对）→ 不等记「回传失败（项名）」；无法比对记 `not_executed` + 原因，[禁止] 伪造绿 | 本文件 §7.1；`../../../norms/AGENTS-test.md` §3.2 |
+| 12 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
 
 - **第 5 门的纯文档豁免**（本 skill 的消费方式）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（第 6 门随之整体不适用，G3 记 `not_applicable`）；声明与复核结论 `pure_doc` 留痕。判据指针 `../../../norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」——豁免的**成立条件**由该节定义，本文件只写「豁免成立后本 skill 怎么消费」。
 - **第 6 门的三态消费方式**（语义由 `../../../norms/AGENTS-test.md` §1.3 定义）：`needed` → 有证据义务；`not_needed` + 非空 `reason` → 显式豁免、不产生证据义务；`not_needed` 而 `reason` 空 / 段或层缺失 / 畸形 → 视同 `needed`（从严）。[禁止] 由任务文本关键词推断激活立场。
@@ -127,10 +131,15 @@
 - 迭代目录未命中时入口拒跑并报缺——两条合法路径（建迭代目录 / 显式 `EV_ROOT` 沙箱）见 `../../../norms/AGENTS-test.md` §3.2。
 - **两类层语义分清**（判据同上 §1.1 / §1.3）：计划**显式豁免**的层不产生证据义务、无需记证据；计划**激活而实际未执行**的层 [必须] 记 `not_executed` + 原因（承诺未兑现的事实记录）。[禁止] 两者混用。
 - 证据 [必须] 绑定代码指纹（计算与排除面语义见 `../../../norms/AGENTS-test.md` §3.2）；改任一字即失效须重跑，[禁止] 复用上一版。
+- **gate-changing change 的 bootstrap**（判据 `../../_shared/references/gate-rubric.md` §五、口径契约 `../../_shared/references/evidence-contract.md` §二）：本轮改动触碰门禁规则文件集时，准出 [必须] 记「双指纹留痕（分支口径 fp / master 口径 fp）」，合并后由 master 侧复核；bootstrap 只解锁口径自指，[禁止] 当作层证据豁免。
+- **任务完整性窗口类**（判据 `../../_shared/references/gate-rubric.md` §三、引擎 `completeness_verdict`）：未完成项为窗口内任务记「本轮窗口内闭环」并放行；跨域交接记 `not_executed` + 交接留痕，不阻断。
+- **C 表闭集产出**（契约 `../../_shared/references/lifecycle-object-contract.md` §四）：`object_type` / `last_action` / `next_action` [必须] 引用 A / B 表，`state` ∈ §4.2 闭集；[禁止] 自由词（`ready` / `collected` / `pushed` 等）与自造对象类型进入 C 表。检查器 `../../_shared/tests/check_lifecycle_object_list.py`，已挂 §三 第 9 门（红即不放行）。
 
 ### 7.1 收证回传（目标机运行期证据）
 
 [必须] 目标机运行期原始件**收证后回传入库**：入口 `test --collect` 取到的 `runs/` 闭集件（文件名闭集见 `../../../norms/AGENTS-test.md` §3.2，[禁止] 日志类 `*.log`）[必须] 回传为本迭代 `dev-notes/feature/<迭代>/test-reports/runs/` 下的同名文件，[禁止] 只留目标机一份（目标机是唯一副本时，下一次回收即永久丢失）。
+
+- **批次范围包含 static / checks**：`test --layer static` 的 `checks/*.json` 与 `runs/` 件同属强制回传面，[禁止] 因「件小 / 快」跳过；准出前置按 §三 第 11 门比对两侧集合。
 
 [必须] **回传验收**（逐项可机械判）：① 文件名集合相等（目标机 `runs/` 与迭代 `runs/` 无差集）；② 逐件 blob 相等（两侧各 `git hash-object` 比对）；③ 目标机该分支工作树 `git status --porcelain -uall` 输出为空（「证据不入工作树」判据，权威见 `../../../norms/AGENTS-test.md` §3.2）。任一不满足 → [必须] 记 `回传失败（项名）` 并在验证报告列出未回传 / 不一致件，[禁止] 以「已收集」替代回传事实。
 

@@ -106,12 +106,14 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 **不检查**：判断是否正确、分数是否合理、叙述是否优美——这些归流程 / 审计，不归 validator。
 
+**执行点（change closeout-evidence-chain）**：`../report.py validate` 是 **JSON 报告**校验器；**markdown 正文骨架**（`../templates/<type>-report.md`）的一致性由 `../tests/check_report_schema.py --type <type>` 校验——比对「schema 声明（`../templates/reports/<type>.md`）的必填节 / 节序 / 表列」与骨架实际形态。该检查已挂准出前置（`../../../skills/and-feature-qualify/references/verify-standards.md` §三 第 10 门），只对**本轮产出**报告执行；历史冻结报告不回改。
+
 ## 八、边界
 
 - 本契约**不建生成 skill**：渲染 / 校验是机械层，归 `../report.py`；正文判断归流程。
 - 本契约**不复述**受众三面、产物必达、路径总账；只引用。
 - 报告 schema 属于**缝**，不属于某个 skill；流程只消费 schema，不私造格式。
 
-**最后更新**：2026-11-13
-**版本**：2.0
+**最后更新**：2026-11-22
+**版本**：2.1
 **相关文件**：`../report.py`（renderer / validator）、`../templates/reports/`（8 类 schema）、`./base-definition.md`（产物必达）、`../../norms/AGENTS-writing.md` §11.1（受众三面）

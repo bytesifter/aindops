@@ -95,7 +95,7 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 ### 9.1 序列（事件面口径，change ledger-event-store）
 
 1. **写入口**：每条写动作 [必须] 经 `scripts/ledger.py append --event <json>` 落一条事件（type / payload 映射见 §十）；[禁止] 直接编辑 `issues.md` / `backlog.md`（只读投影，checker 以「投影 ≡ render(events)」对拍守卫）。事件 schema / 幂等 / check-and-set 由引擎裁决（冲突即停交人）。
-2. **提交即落库**：append 成功即自动提交（事件文件 + 两本投影，消息 `docs(ledger): <type> <id>[ -> <change>]`）；提交失败引擎自动回退本次事件行并报错，[禁止] 手工补救提交。
+2. **提交即落库（append 即渲染）**：append 的在提交前 [必须] 先重渲染两本投影（事件文件 + 两本 md 同一次 add + commit，消息 `docs(ledger): <type> <id>[ -> <change>]`）——投影与事件同事务，[禁止] 让调用方手工补渲染；渲染失败或提交失败，引擎自动回退本次事件行并报错，[禁止] 手工补救提交。
 3. **checker 复核**：提交后跑 `scripts/ledger.py precommit`（投影对拍 + 结构断言），红即停——事件与投影失配 [禁止] 靠改投影修复，只能修复事件侧。
 4. **推送**：`rev-list --count origin/master..master > 0` → `push`（与 admit 收口提交的发布判据同款，不另造口径）。push 失败 → 停并报告，提交已在本地，[禁止] `--force`；origin 不可达 → 记 `push deferred`，不阻断写动作，下一动作顺带补推。
 
@@ -121,6 +121,6 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 - `ts` = 写入时刻 ISO 形态；`actor` = 当前 skill 名；`id` = 台账编号；`lineage`（复发：`first` / `count`）为预留字段，语义归 `ledger-query-dispatch`。
 - 迁移前的事件流为空（`ledger.py migrate` 一次性生成初始流，[禁止] 二次迁移）。
 
-**最后更新**：2026-11-20
-**版本**：0.4.0
+**最后更新**：2026-11-22
+**版本**：0.5.0
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md`、`scripts/ledger.py`

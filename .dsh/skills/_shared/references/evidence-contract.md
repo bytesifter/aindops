@@ -24,11 +24,17 @@ evidence = summary.json（机器读） + report.md（人读）
 | `counts` | 通过 / 失败 / 跳过 / `invalid_skips` |
 | `carrier` | 执行载体（`shared-runner` / `local` / …） |
 | `code_fingerprint` | 被测树指纹 |
+| `fingerprint_scheme` | 指纹口径标识（排除面元组 + 算法 id 的规范哈希，12 位）；缺该字段 = 旧证据，判 `missing` |
 | `timestamp` | 证据生成时刻 |
 | `layer` | `unit` / `systest` / `e2e` / `static` |
 | `unit` | 被测单位 / 检查名 |
 
 - `status=fail` 含 `invalid_skips>0`；`status=not_executed` 仍 [必须] 有证据文件（失败与未执行都是证据）。
+- **指纹比较三态**（口径维度，机械判据唯一实现 = `../worktree_merge_check.py` 的 `compare_evidence_fingerprint`）：
+  - `comparable`：口径与指纹都一致 → 按 `status` 判定；
+  - `incomparable`：口径不同 → 阻断，理由 [必须] 打印双方 `scheme` 与指纹前 7 位；[禁止] 记「未执行」；
+  - `missing`：证据无 `fingerprint_scheme` 或 `code_fingerprint`（旧件）→ 阻断，视同未取证（重跑即愈）；
+  - `stale`：口径一致但指纹不同 → 证据过期，视同未执行。
 - 指纹与待判代码不一致 → 证据视同未执行；[禁止] 以「之前跑过」放行。
 
 ## 三、生产者 / 消费者
@@ -65,6 +71,6 @@ evidence = summary.json（机器读） + report.md（人读）
 - 本契约不定义层义务；层义务归 `AGENTS-test.md`。
 - 本契约不定义报告正文；报告正文归 `report-contract.md`。
 
-**最后更新**：2026-11-16
-**版本**：2.1
+**最后更新**：2026-11-22
+**版本**：2.2
 **相关文件**：`../../norms/AGENTS-test.md`（§1.1 / §3.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

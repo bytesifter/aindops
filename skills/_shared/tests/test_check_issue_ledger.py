@@ -46,6 +46,17 @@ def test_duplicate_id_rejected(tmp_path):
     assert "编号重复" in r.stdout
 
 
+def test_broken_table_rejected(tmp_path):
+    """表体行之间插入空行 -> 断表红（change ledger-write-chain D3）。"""
+    broken = VALID.replace(
+        "| F-04 | 环境 | 在途阻断合法 | 证据 | 影响 | 69 [4,4,1,5,3] | P0 | 已派发(change-x) | 承接: it-x/w-x/feature/change-x |\n",
+        "| F-04 | 环境 | 在途阻断合法 | 证据 | 影响 | 69 [4,4,1,5,3] | P0 | 已派发(change-x) | 承接: it-x/w-x/feature/change-x |\n\n",
+    )
+    r = run(tmp_path, broken)
+    assert r.returncode == 1, r.stdout
+    assert "断表" in r.stdout, r.stdout
+
+
 def test_closed_status_in_open_rejected(tmp_path):
     text = VALID.replace("| P1 | 待修 | `fix-x` |", "| P1 | 已关闭(change-x) | `fix-x` |")
     r = run(tmp_path, text)

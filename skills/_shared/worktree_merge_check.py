@@ -179,7 +179,7 @@ def read_iter_declaration(iter_dir):
     if not m_changes:
         return batch, [], False
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，]", raw)]
+    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
     return batch, [x for x in items if x], True
 
 
@@ -206,7 +206,7 @@ def read_iter_declaration_at(dirpath, iteration, ref="HEAD"):
     if not m_changes:
         return batch, [], False
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，]", raw)]
+    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
     return batch, [x for x in items if x], True
 
 
@@ -374,6 +374,132 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES, ref="HEAD"):
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
+def fingerprint_scheme(excludes=None, algo="sha256-ls-tree-v1"):
+    """指纹口径标识：算法 id + 规范化排除面 -> 12 位哈希（design D1）。
+
+    口径变化（改排除段或改算法）自动产生新 scheme，不依赖人工版本常量；
+    入口证据写入与门禁判定 [必须] 共用本函数（漂移会使全部存量证据不可比）。
+    """
+    excludes = tuple(excludes if excludes is not None else FINGERPRINT_EXCLUDES)
+    canonical = json.dumps(
+        {"algo": algo, "excludes": sorted(excludes)},
+        ensure_ascii=False, separators=(",", ":"), sort_keys=True,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
+
+
+def compare_evidence_fingerprint(data, expected_fingerprint, expected_scheme):
+    """证据指纹三态比较（design D2）：返回 (state, reason)。
+
+    state ∈ comparable / incomparable / missing / stale（第三态是诊断增量，
+    不改变 pass/fail 语义）：
+      comparable   -- 口径与指纹都一致；
+      incomparable -- 口径不同（reason 必含双方口径与指纹前缀）；[禁止] 记「未执行」；
+      missing      -- 证据未记录口径或未记录指纹（旧件，无法证明可比）；
+      stale        -- 口径一致但指纹不同（证据过期）。
+    reason 仅在非 comparable 时非空。
+    """
+    if expected_fingerprint is None:
+        return "stale", "无法计算被测代码指纹（目录不是 git 仓库），无法判定证据是否对应当前代码"
+    if not isinstance(data, dict):
+        return "missing", "证据格式无效（顶层不是对象）"
+    evidence_fp = str(data.get("code_fingerprint") or "")
+    evidence_scheme = str(data.get("fingerprint_scheme") or "")
+    if not evidence_fp:
+        return "missing", "证据未记录代码指纹，视同未执行"
+    if not evidence_scheme:
+        return "missing", "证据未记录口径（fingerprint_scheme），无法证明可比——视同未取证（重跑即愈）"
+    if expected_scheme and evidence_scheme != expected_scheme:
+        return "incomparable", (
+            f"证据口径不可比：证据 scheme={evidence_scheme}（fp 前 7 位 {evidence_fp[:7]}）"
+            f" / 当前 scheme={expected_scheme}（fp 前 7 位 {expected_fingerprint[:7]}）"
+            "——[必须] 用当前口径重取证据"
+        )
+    if evidence_fp != expected_fingerprint:
+        return "stale", "代码指纹与当前代码不一致（证据已过期，视同未执行）"
+    return "comparable", None
+
+
+def engine_self_check(dirpath=None, engine_path=None, ref="HEAD"):
+    """判定器自身是否与 ref 一致（design D4）：返回 (ok, reason)。
+
+    只校判定器**自身文件**，不校全仓（开发期动其它文件不应致红）。仅当被判定目录与
+    判定器同处一个 git 仓库时校验；被判定目录非 git（tmp 测试面 / 未安装环境）或
+    跨仓库 -> fail-open 不阻断。比较前统一换行，避免 CRLF 噪声制造假红。
+    """
+    path = Path(engine_path) if engine_path else Path(__file__)
+    path = path.resolve()
+    target = Path(dirpath).resolve() if dirpath is not None else path.parent
+
+    def _toplevel(where):
+        proc = subprocess.run(
+            ["git", "-C", str(where), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if proc.returncode != 0:
+            return None
+        out = proc.stdout.strip()
+        return Path(out).resolve() if out else None
+
+    target_root = _toplevel(target)
+    if target_root is None:
+        return True, None
+    engine_root = _toplevel(path.parent)
+    if engine_root is None or engine_root != target_root:
+        return True, None
+    try:
+        rel = path.relative_to(target_root).as_posix()
+    except ValueError:
+        return True, None
+    proc = subprocess.run(
+        ["git", "-C", str(target_root), "show", f"{ref}:{rel}"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return False, f"判定器不在 {ref} 中（{rel}），无法审计判定身份"
+    try:
+        current = path.read_bytes().decode("utf-8")
+    except OSError as exc:
+        return False, f"读不到判定器自身文件（{exc}）"
+
+    def norm(text):
+        return text.replace("\r\n", "\n").replace("\r", "\n")
+
+    if norm(proc.stdout) != norm(current):
+        return False, (
+            "判定器与 HEAD 不一致（工作区内容 ≠ HEAD blob）——"
+            "[必须] 先提交判定器改动再判定，或复核该未提交改动的判决影响"
+        )
+    return True, None
+
+
+def bootstrap_state(dirpath, review_base="master"):
+    """gate-changing change 的 bootstrap 触发判定（design D3）。
+
+    本轮 diff（merge-base(review_base, HEAD)..HEAD ∪ 未提交 / 未跟踪）是否触碰
+    门禁规则文件集。返回 `{"required", "touched", "reason"}`：
+    `required=True` 表示本 change 改动门禁规则本身，需按分支口径判一次 +
+    双指纹留痕 + 合并后 master 侧复核；git 不可用 / diff 失败 -> `required=False`
+    并给 `reason`（不阻断，由调用方记 note；fail-open 以避免非 git 环境误阻断）。
+    """
+    dirpath = Path(dirpath)
+    mb = _git_ok(dirpath, ["merge-base", review_base, "HEAD"])
+    if mb is None:
+        return {"required": False, "touched": [],
+                "reason": f"git merge-base {review_base} 不可用：bootstrap 触发面未判（不阻断）"}
+    diff = _git_ok(dirpath, ["diff", "--name-only", "--no-renames", f"{mb.strip()}..HEAD"])
+    if diff is None:
+        return {"required": False, "touched": [],
+                "reason": "git diff 失败：bootstrap 触发面未判（不阻断）"}
+    files = diff.splitlines()
+    status = _status_paths(dirpath)
+    if status:
+        files.extend(status)
+    norm = {f.replace("\\", "/").strip() for f in files if f and f.strip()}
+    touched = sorted(path for path in norm if path in BOOTSTRAP_RULE_FILES)
+    return {"required": bool(touched), "touched": touched, "reason": None}
+
+
 def feat_dir_of(branch):
     """分支 → 迭代目录后缀（`<feat_dir>`）：剥 `feature/` 前缀、余斜杠转连字符。
 
@@ -402,21 +528,37 @@ def read_iter_footer(iter_dir):
             m_batch.group(1) if m_batch else None)
 
 
-def read_iter_form(dirpath, iteration):
-    """读迭代 README 页脚 `**形态**` 声明；返回声明值，未声明 / 文件缺失为 None。"""
-    readme = Path(dirpath) / "dev-notes" / "feature" / iteration / "README.md"
-    if not readme.is_file():
-        return None
-    try:
-        text = readme.read_text(encoding="utf-8-sig", errors="replace")
-    except OSError:
+def read_iter_form_at(dirpath, iteration, ref="HEAD"):
+    """按 ref 读迭代 README 页脚 `**形态**` 声明（design D5）。
+
+    与工作树直读同口径：`ref` 非 HEAD 时从该 ref 的树读（`_read_at`），避免
+    「同一分支两种读法结论不同」。
+    """
+    text = _read_at(dirpath, f"dev-notes/feature/{iteration}/README.md", ref)
+    if not text:
         return None
     return layout.parse_form_declaration(text)
+
+
+def read_iter_form(dirpath, iteration):
+    """读迭代 README 页脚 `**形态**` 声明；返回声明值，未声明 / 文件缺失为 None。
+
+    兼容包装：等价 `read_iter_form_at(..., ref="HEAD")`。
+    """
+    return read_iter_form_at(dirpath, iteration, ref="HEAD")
 
 
 # 纯文档迭代 diff 白名单（AGENTS-docs.md §1.8「纯文档迭代豁免」）：路径前缀匹配；
 # norms/ 与 skills/ 是产品行为本体，[禁止] 视作纯文档
 PURE_DOC_WHITELIST = ("docs/", "articles/", "dev-notes/")
+
+# 门禁规则文件集（design D3）：改动这些文件即 gate-changing change，需 bootstrap 通道
+BOOTSTRAP_RULE_FILES = (
+    "skills/_shared/worktree_merge_check.py",
+    "skills/_shared/references/evidence-contract.md",
+    "skills/_shared/references/gate-rubric.md",
+    "skills/and-feature-qualify/references/verify-standards.md",
+)
 
 
 def _git_ok(dirpath, args):
@@ -906,11 +1048,11 @@ def _check_evidence_paths(dirpath, name, iteration=None):
     return [p for p in paths if p.is_file()], scanned
 
 
-def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
+def checks_status(dirpath, checks, expected_fingerprint, iteration=None, expected_scheme=None):
     """静态检查证据判定：返回 (per_check, reasons)。
 
     三态 + 新鲜度与层证据同构：rc=0 -> pass；rc≠0 -> fail；无证据 -> not_executed；
-    指纹与当前代码树不符 -> stale（视同未执行）。四种非 pass 均进 `reasons`（阻断）。
+    指纹/口径与当前代码不符 -> stale（视同未执行）。四种非 pass 均进 `reasons`（阻断）。
     """
     per_check, reasons = {}, []
     for c in checks:
@@ -929,7 +1071,9 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
                 data = json.loads(p.read_text(encoding="utf-8-sig", errors="replace"))
             except (OSError, ValueError):
                 continue
-            if isinstance(data, dict) and data.get("code_fingerprint") == expected_fingerprint:
+            state, _reason = compare_evidence_fingerprint(
+                data, expected_fingerprint, expected_scheme)
+            if state == "comparable":
                 hit = data
                 break
         if expected_fingerprint is None:
@@ -939,7 +1083,7 @@ def checks_status(dirpath, checks, expected_fingerprint, iteration=None):
         if hit is None:
             per_check[name] = "stale"
             reasons.append(
-                f"checks/{name}：证据代码指纹与当前代码不一致（已扫描 {scanned} 个证据根目录），"
+                f"checks/{name}：证据代码指纹或口径与当前不一致（已扫描 {scanned} 个证据根目录），"
                 "视同未执行（重跑即愈）"
             )
             continue
@@ -977,8 +1121,9 @@ def _scan_dirs(dirpath: Path, iteration=None):
     return [base for base, _prefix in _evidence_roots(dirpath, iteration)]
 
 
-def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None):
-    """在迭代内 `test-reports/latest/**` 内按代码指纹定位一份证据（模型 B）。
+def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None,
+                     expected_scheme=None):
+    """在迭代内 `test-reports/latest/**` 内按代码指纹 + 口径定位一份证据（模型 B）。
 
     只扫 `latest/`（当前面），不扫 `runs/`（历史留档）；e2e 恒项目一份，路径形态
     `latest/e2e/summary.json`，其余为 `latest/<层>/<单位>/summary.json`。
@@ -987,7 +1132,9 @@ def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None)
     返回 (path, diag)：
       path -- 命中的证据路径；无命中为 None
       diag -- {"scanned": 扫过的组织单元数, "candidates": 候选份数,
-               "unparseable": 无法解析的候选数, "mismatched": 指纹不符的候选数}
+               "unparseable": 无法解析的候选数, "mismatched": 不采信的候选数,
+               "incomparable": 首个口径不可比的 (证据 scheme, 证据 fp) 或 None,
+               "no_scheme": 未记录口径的候选数}
     """
     dirpath = Path(dirpath)
     suffix = ("latest/e2e/summary.json" if layer == "e2e"
@@ -1001,6 +1148,8 @@ def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None)
         "candidates": len(candidates),
         "unparseable": 0,
         "mismatched": 0,
+        "incomparable": None,
+        "no_scheme": 0,
     }
     if expected_fingerprint is None:
         return None, diag
@@ -1010,19 +1159,30 @@ def resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration=None)
         except (OSError, ValueError):
             diag["unparseable"] += 1
             continue
-        if isinstance(data, dict) and data.get("code_fingerprint") == expected_fingerprint:
+        state, _reason = compare_evidence_fingerprint(data, expected_fingerprint, expected_scheme)
+        if state == "comparable":
             return path, diag
+        if state == "incomparable" and diag["incomparable"] is None:
+            diag["incomparable"] = (
+                str(data.get("fingerprint_scheme") or ""),
+                str(data.get("code_fingerprint") or ""),
+            )
+        if state == "missing":
+            diag["no_scheme"] += 1
         diag["mismatched"] += 1
     return None, diag
 
 
-def _evidence_result(path: Path, expected_fingerprint, expected_carrier=None):
+def _evidence_result(path: Path, expected_fingerprint, expected_carrier=None,
+                     expected_scheme=None):
     """单份证据判定：返回 (status, reason)；status ∈ pass/fail/not_executed/stale。
 
     `expected_carrier` 为声明面 `test_units` 的执行载体（§10.1）：证据记录了
     `carrier` 且与声明不符 -> stale（跑的载体与声明不一致，证据过期范式，
     重跑即愈）；证据无 `carrier` 字段 -> 放行（存量兼容）；声明无 carrier
     （e2e / 退化单位）不对账。
+    `expected_scheme` 为当前指纹口径（design D2）：口径不同 / 旧证据无口径 ->
+    stale（不可比按 stale 阻断，理由由 `compare_evidence_fingerprint` 给出）。
     """
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
@@ -1068,21 +1228,34 @@ def _evidence_result(path: Path, expected_fingerprint, expected_carrier=None):
 
     if expected_fingerprint is None:
         return "stale", "无法计算被测代码指纹（目录不是 git 仓库），无法判定证据是否对应当前代码"
-    fp = data.get("code_fingerprint")
-    if not fp:
-        return "stale", "证据未记录代码指纹，视同未执行"
-    if fp != expected_fingerprint:
-        return "stale", "代码指纹与当前代码不一致（证据已过期，视同未执行）"
+    state, reason = compare_evidence_fingerprint(data, expected_fingerprint, expected_scheme)
+    if state != "comparable":
+        return "stale", reason
     return "pass", None
 
 
-def _absent_reason(layer, unit, diag, expected_fingerprint):
-    """无可用证据时的可定位理由（含指纹前缀与扫描范围）。"""
+def _absent_reason(layer, unit, diag, expected_fingerprint, expected_scheme=None):
+    """无可用证据时的可定位理由（含指纹前缀与扫描范围；口径不可比 / 未记录口径优先报）。"""
     where = f"{layer}/{unit}" if unit else layer
     if expected_fingerprint is None:
         return (
             f"{where} 证据无法定位：无法计算被测代码指纹（目录不是 git 仓库），"
             "无法判定证据是否对应当前代码"
+        )
+    incomparable = diag.get("incomparable")
+    if incomparable:
+        evidence_scheme, evidence_fp = incomparable
+        return (
+            f"{where} 证据口径不可比：证据 scheme={evidence_scheme}"
+            f"（fp 前 7 位 {(evidence_fp or '')[:7]}）"
+            f" / 当前 scheme={expected_scheme or ''}"
+            f"（fp 前 7 位 {expected_fingerprint[:7]}）——[必须] 用当前口径重取证据"
+            f"（已扫描 {diag.get('scanned', 0)} 个证据根目录）"
+        )
+    if diag.get("no_scheme"):
+        return (
+            f"{where} 证据未记录口径（fingerprint_scheme），无法证明可比"
+            f"（已扫描 {diag.get('scanned', 0)} 个证据根目录）——视同未取证（重跑即愈）"
         )
     return (
         f"{where} 证据缺失（计划承诺未兑现）：未在迭代 test-reports 的 latest/ 内找到"
@@ -1092,23 +1265,26 @@ def _absent_reason(layer, unit, diag, expected_fingerprint):
 
 
 def layer_status(dirpath, layer, expected_fingerprint, expected_units=None,
-                 unit_carriers=None, iteration=None):
+                 unit_carriers=None, iteration=None, expected_scheme=None):
     """单层判定：返回 (status, reasons, sources)。
 
-    证据按 `code_fingerprint` 逐「层 × 被测单位」在迭代内 `test-reports/latest/**` 内寻址
-    （`resolve_evidence`）。计划激活的层：unit / systest 逐**负义务被测单位**
-    对账——该单位找不到可用证据而整层还有其他证据 -> fail（份数对账，
-    fail-closed）；整层无任何可用证据 -> missing（不采信）。e2e 恒项目一份
+    证据按 `code_fingerprint` + `fingerprint_scheme` 逐「层 × 被测单位」在迭代内
+    `test-reports/latest/**` 内寻址（`resolve_evidence`）。计划激活的层：unit / systest
+    逐**负义务被测单位**对账——该单位找不到可用证据而整层还有其他证据 -> fail
+    （份数对账，fail-closed）；整层无任何可用证据 -> missing（不采信）。e2e 恒项目一份
     （expected_units / unit_carriers 不参与，e2e 无 carrier 声明不对账）。
     `unit_carriers` = {被测单位: carrier 声明}（§10.1），供证据 carrier
     一致性对账。`sources` = {层/单位: 组织标签}（e2e 键为 `e2e`）。
     """
     dirpath = Path(dirpath)
     if layer == "e2e":
-        path, diag = resolve_evidence(dirpath, layer, None, expected_fingerprint, iteration)
+        path, diag = resolve_evidence(dirpath, layer, None, expected_fingerprint, iteration,
+                                      expected_scheme)
         if path is None:
-            return "missing", [_absent_reason(layer, None, diag, expected_fingerprint)], {}
-        status, reason = _evidence_result(path, expected_fingerprint)
+            return ("missing",
+                    [_absent_reason(layer, None, diag, expected_fingerprint, expected_scheme)],
+                    {})
+        status, reason = _evidence_result(path, expected_fingerprint, None, expected_scheme)
         reasons = [] if status == "pass" else [f"e2e：{reason}"]
         return status, reasons, {"e2e": _feature_label(path)}
 
@@ -1117,24 +1293,27 @@ def layer_status(dirpath, layer, expected_fingerprint, expected_units=None,
     reasons = []
     pending = []  # [(unit, diag)]：该单位无可用证据
     for unit in expected_units or []:
-        path, diag = resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration)
+        path, diag = resolve_evidence(dirpath, layer, unit, expected_fingerprint, iteration,
+                                      expected_scheme)
         if path is None:
             pending.append((unit, diag))
             continue
         sources[f"{layer}/{unit}"] = _feature_label(path)
         status, reason = _evidence_result(path, expected_fingerprint,
-                                          (unit_carriers or {}).get(unit))
+                                          (unit_carriers or {}).get(unit), expected_scheme)
         statuses[unit] = status
         if status != "pass":
             reasons.append(f"{layer}/{unit}：{reason}")
 
     if not sources:
         # 整层无可用证据：候选不可解析优先报 fail（坏证据比缺证据更需修），
-        # 其余（无候选 / 指纹不符）一律 missing（不采信）
+        # 其余（无候选 / 指纹不符 / 口径不可比）一律 missing（不采信）
         if any(d["unparseable"] for _, d in pending):
             return "fail", [f"{layer}：证据无法解析（summary.json 缺失或不是合法 JSON）"], {}
         unit, diag = (pending[0] if pending else (None, {"scanned": 0}))
-        return "missing", [_absent_reason(layer, unit, diag, expected_fingerprint)], {}
+        return ("missing",
+                [_absent_reason(layer, unit, diag, expected_fingerprint, expected_scheme)],
+                {})
 
     for unit, diag in pending:
         statuses[unit] = "fail"
@@ -1177,29 +1356,91 @@ def task_completeness(change_dir):
     return {"total": total, "done": done, "incomplete": total - done}
 
 
+def task_categories(change_dir):
+    """未完成任务的窗口 / 跨域分类（design D6）：显式标注优先，正文关键词兜底。
+
+    返回 `{"window": [...], "cross_domain": [...]}`（均为未完成任务行原文）。
+    显式标注 = 行尾 `<!-- window -->` / `<!-- cross-domain -->`；无标注时正文命中
+    目标机 / 机器域关键词即判跨域。只分类未完成任务，已完成任务不参与。
+    """
+    tasks_file = Path(change_dir) / "tasks.md"
+    window, cross = [], []
+    if not tasks_file.is_file():
+        return {"window": window, "cross_domain": cross}
+    try:
+        text = tasks_file.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return {"window": window, "cross_domain": cross}
+    for line in text.splitlines():
+        head = line.strip()[:5].lower()
+        if head not in ("- [ ]", "- [x]"):
+            continue
+        if head == "- [x]":
+            continue
+        desc = line.strip()
+        if "<!-- window -->" in desc:
+            window.append(desc)
+        elif "<!-- cross-domain -->" in desc or any(
+                key in desc for key in ("目标机", "101", "machines/", "provision")):
+            cross.append(desc)
+    return {"window": window, "cross_domain": cross}
+
+
 def completeness_verdict(change_dir):
-    """change 完整性三态判定（供 `and-feature-qualify` 前置门禁消费）。
+    """change 完整性判定（供 `and-feature-qualify` 前置门禁消费）。
 
     在 `task_completeness` 的报数之上补 `verdict` / `reason`（**增量字段**，报数不变）：
       - `total == 0`（tasks.md 缺失或为空）-> `undecidable`：任务数不可信，
         [禁止] 表达为 complete（否则「零集恒真」会静默绕过门禁）；
-      - `incomplete > 0` -> `incomplete`（列出未完成，交人判）；
+      - 未完成项全为窗口内任务 -> `windowed`（放行，记「本轮窗口内闭环」，design D6）；
+      - 存在跨域交接项 -> `cross-domain`（记 `not_executed` + 交接留痕，不阻断）；
+      - 其余 `incomplete > 0` -> `incomplete`（列出未完成，交人判）；
       - 否则 -> `complete`。
     """
     tc = task_completeness(change_dir)
+    cats = task_categories(change_dir)
     if tc["total"] <= 0:
         return {
             **tc,
             "verdict": "undecidable",
             "reason": "tasks.md 缺失或为空，任务数不可信（total 0）",
+            "window": cats["window"],
+            "cross_domain": cats["cross_domain"],
         }
     if tc["incomplete"] > 0:
+        if cats["cross_domain"]:
+            return {
+                **tc,
+                "verdict": "cross-domain",
+                "reason": (
+                    f"存在跨域交接任务（{len(cats['cross_domain'])} 条）——"
+                    "记 not_executed + 交接留痕，不阻断"
+                ),
+                "window": cats["window"],
+                "cross_domain": cats["cross_domain"],
+            }
+        if cats["window"] and len(cats["window"]) == tc["incomplete"]:
+            return {
+                **tc,
+                "verdict": "windowed",
+                "reason": "未完成项全为窗口内任务——放行，记「本轮窗口内闭环」",
+                "window": cats["window"],
+                "cross_domain": cats["cross_domain"],
+            }
         return {
             **tc,
             "verdict": "incomplete",
             "reason": f"存在未完成任务（{tc['incomplete']}/{tc['total']}）",
+            "window": cats["window"],
+            "cross_domain": cats["cross_domain"],
         }
-    return {**tc, "verdict": "complete", "reason": "全部任务完成"}
+    return {
+        **tc,
+        "verdict": "complete",
+        "reason": "全部任务完成",
+        "window": cats["window"],
+        "cross_domain": cats["cross_domain"],
+    }
 
 
 
@@ -1413,7 +1654,8 @@ def docs_triad(dirpath, iteration, exempt=False, ref="HEAD"):
 
 
 def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET,
-          review_base="master", profile="delivery", ref="HEAD"):
+          review_base="master", profile="delivery", ref="HEAD", expected_scheme=None,
+          engine_check=True):
     """门禁判定：迭代解析 -> 纯文档豁免判定 -> 计划表态 -> G3 测试完整性（计划是唯一通道）。
 
     `iteration` / `branch`：迭代目录由其解析（AGENTS-docs.md §1.8）——两者都不给时
@@ -1422,7 +1664,8 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     （reasons 记解析状态与原因，门禁阻断）。
     `change_dir` 给定时附带任务完整性**报数**（`task_completeness`；不据此阻断）。
     `expected_fingerprint` 给定时直接用于证据寻址与比对（测试注入）；默认按
-    `code_fingerprint(dirpath)` 计算当前代码树指纹。
+    `code_fingerprint(dirpath)` 计算当前代码树指纹。`expected_scheme` 同理可注入
+    指纹口径；缺省按 `fingerprint_scheme()` 现算（口径不可比即阻断，design D2）。
     `review_base` 仅用于纯文档豁免复核的 merge-base 侧（缺省 master）。
 
     `iteration` 用于定位迭代 `test-plan.md` 与三件套，并确定证据根（迭代内
@@ -1435,6 +1678,10 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     reasons = []
     notes = []  # 非阻断提示：不影响 allowed 判定（模块头输出契约）
+    if engine_check:
+        ok, engine_reason = engine_self_check(dirpath)
+        if not ok:
+            reasons.append(engine_reason)
     iteration_status = None
     iteration_reason = None
     if iteration is None:
@@ -1473,11 +1720,13 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     if expected_fingerprint is _UNSET:
         expected_fingerprint = code_fingerprint(dirpath, ref=ref)
+    if expected_scheme is None:
+        expected_scheme = fingerprint_scheme()
 
     # 纯文档豁免（声明制 + 机械复核，AGENTS-docs.md §1.8「纯文档迭代豁免」）：
     # 未声明 -> 从严（三件套与测试计划照旧）；声明「纯文档」-> 复核本轮 diff ⊆ 白名单；
     # 越界 / git 不可复核 / 取值未知 -> 阻断并按未豁免继续判定（豁免撤销，fail-closed）。
-    declared = read_iter_form(dirpath, iteration) if iteration else None
+    declared = read_iter_form_at(dirpath, iteration, ref) if iteration else None
     pure_doc["declared"] = declared
     pure_doc_exempt = False
     if declared is not None:
@@ -1559,7 +1808,8 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
                 continue
             needed_layers[layer] = expected
             status, layer_reasons, layer_sources = layer_status(
-                dirpath, layer, expected_fingerprint, expected, unit_carriers, iteration
+                dirpath, layer, expected_fingerprint, expected, unit_carriers, iteration,
+                expected_scheme
             )
             per_layer[layer] = status
             reasons.extend(layer_reasons)
@@ -1577,7 +1827,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         # 即门禁 fail（fail-closed，无过渡期）；语义对齐由 AI 门禁层判定留痕。
         triad_iters = binding.get("iterations") or ([iteration] if iteration else [])
         triad = docs_triad_multi(dirpath, triad_iters, profile, review_base,
-                                 exempt=_pure_doc_exempt_now(dirpath, iteration, review_base),
+                                 exempt=_pure_doc_exempt_now(dirpath, iteration, review_base, ref),
                                  ref=ref)
         reasons.extend(triad["reasons"])
 
@@ -1603,7 +1853,8 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
                 f"（已知 {' / '.join(sorted(known))}）——fail-closed"
             )
         else:
-            per_check, check_reasons = checks_status(dirpath, checks, expected_fingerprint, iteration)
+            per_check, check_reasons = checks_status(dirpath, checks, expected_fingerprint,
+                                                     iteration, expected_scheme)
             reasons.extend(check_reasons)
 
     if tu_err and not tu_err_reported:
@@ -1617,6 +1868,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # 机器取值声明面化信号（advisory，design D2/D3）：机械出原始信号，不进
     # reasons / notes、不改 allowed；合规判定交 and-feature-assess（§九 三态口径）。
     machine_pinning = machine_pinning_findings(dirpath, binding["carried"], ref=ref)
+    bootstrap = bootstrap_state(dirpath, review_base)
 
     allowed = len(reasons) == 0
     return {
@@ -1637,6 +1889,9 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         # 机器取值声明面化信号（advisory，design D2/D3）：独立字段，fail-open，
         # 不进 reasons / notes、不改 allowed；合规判定交 and-feature-assess
         "machine_pinning": machine_pinning,
+        # gate-changing change 的 bootstrap 触发面（design D3）：advisory 不阻断；
+        # 需要 bootstrap 时由 qualify / admit 落「双指纹留痕 + 合并后 master 复核」
+        "bootstrap": bootstrap,
         # reverify 指引块（D2）：仅 allowed=false 填充，放行为 null——重验事实基座，
         # 不参与判定、不是豁免通道（契约段见模块 docstring「输出」）
         "reverify": None if allowed else _reverify_block(
@@ -1680,11 +1935,14 @@ def docs_triad_multi(dirpath, iterations, profile="delivery", review_base="maste
     return merged
 
 
-def _pure_doc_exempt_now(dirpath, iteration, review_base="master"):
-    """纯文档豁免是否成立（页脚形态声明 + 机械复核通过）；无迭代 -> False。"""
+def _pure_doc_exempt_now(dirpath, iteration, review_base="master", ref="HEAD"):
+    """纯文档豁免是否成立（页脚形态声明 + 机械复核通过）；无迭代 -> False。
+
+    形态声明按 `ref` 读（design D5），与三件套 / 迭代声明同口径。
+    """
     if not iteration:
         return False
-    if read_iter_form(dirpath, iteration) != layout.FORM_PURE_DOC:
+    if read_iter_form_at(dirpath, iteration, ref) != layout.FORM_PURE_DOC:
         return False
     violations, reason = pure_doc_review(dirpath, review_base)
     return not violations and not reason

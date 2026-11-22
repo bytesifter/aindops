@@ -51,17 +51,6 @@
 | 10. 证据 | 执行 / 不适用 / 阻塞 | <落点与豁免通道> |
 | 11. 提交并推送 | 执行 / 不适用 / 阻塞 | <提交结果> |
 
-## 阶段耗时与目标
-
-| 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
-|------|-------------|---------|------|------|
-| unit | <timing.terminal_elapsed 或 —> | <—> | <—> | <无 / 事实性建议> |
-| systest | <timing.terminal_elapsed 或 —> | <deploy.stage_target_seconds> | <(本轮-目标)/目标> | <无 / worker 调整事实建议（不自动执行）> |
-| static | <—> | <—> | <—> | <—> |
-| e2e | <—> | <—> | <—> | <—> |
-
-<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
-
 ## 偏差记账
 
 | 位置 | 偏差 | 判定依据 |
@@ -78,11 +67,32 @@
 
 > 按迭代页脚 `**内容面**` 路由（判据 = `../../_shared/references/closeout-orchestration.md` §三）：`article` → `and-article-validate` / `norm` → `and-norm-audit` / `design` → `and-design-audit` / `mixed` 逐个；`code` 面记「不适用（无 audit 面）」。结论 [必须] 落本节，[禁止] 调而不记。
 
-| 面 | 审计载体 | 结论 | 报告路径 / findings 摘要 |
-|----|----------|------|--------------------------|
-| <article / norm / design / code> | <skill 名 / 不适用> | <pass / findings N / needs_human> | <路径 或 一句话> |
+| 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
+|----|----------|------|--------------------------|------|
+| 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
+|----|----------|------|--------------------------|------|
+| <迭代目录名> | <article / norm / design / code> | <skill 名 / 不适用> | <pass / findings N / needs_human> | <路径 或 一句话> |
 
-## 图例
+## 实施发现 + 去向 / 待登记清单
+
+> 交接面（`../../skills/_shared/references/ledger-contract.md`）：本区是 `and-feature-admit` 关闭台账条目的输入；一行一条，[禁止] 省略本节。
+
+| 编号 | 类型(D/F) | 一句话 | 去向 / 建议承接 |
+|------|-----------|--------|----------------|
+| <新 F-xx 或 既有编号> | <D / F> | <实施中发现> | <拟立 change 名 / 更新既有行 / 交 master 侧关闭> |
+
+## 阶段耗时与目标（optional）
+
+| 阶段 | 本轮耗时(秒) | 目标(秒) | 偏差 | 建议 |
+|------|-------------|---------|------|------|
+| unit | <timing.terminal_elapsed 或 —> | <—> | <—> | <无 / 事实性建议> |
+| systest | <timing.terminal_elapsed 或 —> | <deploy.stage_target_seconds> | <(本轮-目标)/目标> | <无 / worker 调整事实建议（不自动执行）> |
+| static | <—> | <—> | <—> | <—> |
+| e2e | <—> | <—> | <—> | <—> |
+
+<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
+
+## 图例（optional）
 
 - 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`）；<change> = 该分支携带的 change。
 ```

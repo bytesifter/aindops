@@ -47,6 +47,7 @@ e2e 层为部署域全动词演练：按 `build → up → check → smoke → r
 - 共享 runner 镜像在本地 registry 不可达时，该层执行显式失败并报告缺失的镜像引用；不以等待超时或静默跳过替代。
 - e2e 演练末步在**宿主侧**执行入口契约测试（`deploy/tests/entry-contract.test.sh`：runner 容器无 kubectl；`AM_CONTRACT_GUARD=1` 置位防递归），兼作 e2e 证据布局（`latest/e2e/` 无被测单位段）的永久回归守卫。
 - `--layer static` 按 `project.yaml` 的 `static_checks` 声明逐条执行（每项绑定一个被测单位，复用其 `carrier`）；命令在 `/work` 下以 `bash -c` 执行、仅凭退出码判定，产物落 `/out/checks/<name>.json`，收集方补 `code_fingerprint` 后写 `latest/checks/<name>.json`。静态检查**不是测试层**：不产出 `summary.json`，不进其 `counts`（判定口径：`norms/AGENTS-test.md` §4.4）。未声明或显式空列表 -> 无事可做、退出 0。
+- **static 批次同样强制回传**：`runs/.../checks/<name>/` 原始件 [必须] 与层证据同强度收证回传（义务见 `../skills/and-feature-qualify/references/verify-standards.md` §7.1 与 §三 第 11 门）；[禁止] 因「件小 / 快」跳过。
 
 ## 就绪与证据
 

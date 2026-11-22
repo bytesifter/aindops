@@ -85,6 +85,26 @@ def _rows(section: str):
     return rows
 
 
+def _broken_table(section: str) -> list[int]:
+    """断表检测（change ledger-write-chain D3）：表体开始后出现空行、之后又有表行即断。
+
+    表与表之间的空行合法，但同一开放 / 索引节只有一张表；该节内「表行 → 空行 → 表行」
+    即视为插入时带入了前导 / 尾随空行，返回断点行号（1-based，相对节内）。
+    """
+    hits: list[int] = []
+    seen_table = False
+    blank_after_table = False
+    for index, line in enumerate(section.splitlines(), 1):
+        if line.startswith("|"):
+            if blank_after_table:
+                hits.append(index)
+            seen_table = True
+            blank_after_table = False
+        elif seen_table and not line.strip():
+            blank_after_table = True
+    return hits
+
+
 def _render_mismatch(path: Path, text: str) -> str | None:
     """投影 ≡ render(events) 全量对拍（change ledger-event-store design D6）。
 
@@ -117,6 +137,11 @@ def check(path: Path):
     if "## 开放问题" not in text or "## 已关闭（索引）" not in text:
         return ["台账缺「## 开放问题」或「## 已关闭（索引）」节"], 2
     open_sec, closed_sec = text.split("## 开放问题", 1)[1].split("## 已关闭（索引）", 1)
+    for label, section in (("开放问题", open_sec), ("已关闭（索引）", closed_sec)):
+        for line_no in _broken_table(section):
+            findings.append(
+                f"{label}表断表（节内第 {line_no} 行前有空行）：表行插入 [禁止] 带前导 / 尾随空行"
+            )
     open_rows = _rows(open_sec)
     closed_rows = _rows(closed_sec)
     seen = {}
