@@ -77,6 +77,8 @@
 
 “抽象”= 本 change 的模型与文档要写端口契约；“观察”= 保持契约稳定，暂不建 adapter 层；“不拥有”= 归宿主，AndOps 只声明工具需求。
 
+**宿主边界展开**：「模型 / 工具」行的治理语义面（哪些对象哪些动作的机械执行让渡宿主通道、裁决层如何坚守、事实权威在谁）唯一权威 = `skills/_shared/references/host-boundary.md`（随包契约，行集由 `check_host_boundary_rows.py` 守卫）。触达区行名：local-worktree · feature-branch · session · child-session（预留）· scheduled-trigger（设施）· subagent-orchestration（设施）。宿主能力槽位（能不能做）权威 = `inventory-contract.md` 能力登记表。
+
 ## 5. 能力协商
 
 - adapter [必须] 声明自己支持哪些能力；skill 先查能力，再调用。
