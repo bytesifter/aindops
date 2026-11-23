@@ -1,0 +1,96 @@
+﻿## checker 取证（2026-11-23 20:46)
+### check_skill_contracts.py
+[skill-contracts] 契约守卫：0 处命中（四面 0 / 旧名 0 / 模态 0 / 章结构 0 / 引擎绑定 0 / 入口锚点 0 / frontmatter 0 / 模板声明 0 / 模式 0 / 收口链 0）
+
+rc=0
+### check_norms.py .
+{
+  "normRoot": "D:\\code\\andops\\.agents\\worktrees\\skill-contract-alignment",
+  "checks": [
+    {
+      "rule": "norm-layer-membership",
+      "dim": "① 层归属双向一致",
+      "clause": "根 AGENTS.md §六.1 层归属单一权威"
+    },
+    {
+      "rule": "norm-ref-exists",
+      "dim": "② 规范引用目标存在",
+      "clause": "根 AGENTS.md §六.4 引用格式"
+    },
+    {
+      "rule": "norm-anchor-resolves",
+      "dim": "② 章节锚可解析",
+      "clause": "根 AGENTS.md §六.4 引用格式"
+    },
+    {
+      "rule": "norm-chapter-number",
+      "dim": "④ 章号连续性",
+      "clause": "④ 内部一致性（审计通用项口径，见 and-norm-audit references/audit-standards.md）"
+    },
+    {
+      "rule": "norm-metadata",
+      "dim": "⑥ 元数据齐全且不重复",
+      "clause": "根 AGENTS.md §六.2 元数据标准"
+    },
+    {
+      "rule": "norm-bold-modal",
+      "dim": "⑦ 无加粗承担模态",
+      "clause": "根 AGENTS.md §六.3 模态标记统一"
+    },
+    {
+      "rule": "norm-shall-must",
+      "dim": "⑦ 散文无 SHALL/MUST",
+      "clause": "根 AGENTS.md §六.3 模态标记统一"
+    },
+    {
+      "rule": "norm-en-emphasis",
+      "dim": "⑦ 无中英夹杂强调词",
+      "clause": "语言政策 §四 禁止中英文夹杂"
+    },
+    {
+      "rule": "norm-platform-hint",
+      "dim": "⑤ 环境示例平台提示（advisory）",
+      "clause": "根 AGENTS.md §六.6 规范事实纪律"
+    },
+    {
+      "rule": "norm-ref-direction",
+      "dim": "⑪ 跨层承载引用清单（v1 半机械，advisory）",
+      "clause": "根 AGENTS.md §六.4 引用格式（引用方向条件）"
+    },
+    {
+      "rule": "skill-discipline-header",
+      "dim": "⑧ skill 标准文件纪律头完整性",
+      "clause": "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"
+    },
+    {
+      "rule": "skill-restatement",
+      "dim": "⑨ skill 复述回潮（关键词行须同现指针句）",
+      "clause": "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"
+    },
+    {
+      "rule": "skill-pointer-health",
+      "dim": "⑩ skill 规范指针链健康（文件与锚可达）",
+      "clause": "根 AGENTS.md §六.4 引用格式 + config.yaml context 引用白名单"
+    },
+    {
+      "rule": "skill-count-consistency",
+      "dim": "④ 文档声明计数与目录数一致",
+      "clause": "norms/AGENTS-skill.md §7.2（mode-matrix 为唯一投影，[禁止] 维护第二份计数）"
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0
+  }
+}
+
+rc=0
+### check_issue_ledger.py
+[issue-ledger] OK
+
+rc=0
+### check_demand_backlog.py
+[demand-backlog] OK
+
+rc=0

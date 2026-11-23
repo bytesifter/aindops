@@ -353,7 +353,7 @@ def _md_table_rows(section: str) -> list[list[str]]:
 def input_table_issues() -> list[str]:
     """I6a / I6b：入参章须含结构化表（列闭集 + 取值闭集）。
 
-    形态权威：`_shared/references/skill-input-contract.md`（本守卫是其唯一实现面）。
+    判据权威：`norms/AGENTS-skill.md` §三「入参表」；样例：`_shared/references/skill-input-contract.md`；本守卫是其实现面之一。
     """
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -397,7 +397,7 @@ def input_table_issues() -> list[str]:
 def binding_issues() -> list[str]:
     """I6c：引擎绑定可解析（脚本存在 + 参数解析段命中，或显式「不适用」）。
 
-    判定口径见 `_shared/references/skill-input-contract.md` §三：注释 / 文档串里的字样不算命中。
+    判定口径见 `norms/AGENTS-skill.md` §三「参数解析段判据」。
     """
     issues: list[str] = []
     for skill_dir in skill_dirs():
