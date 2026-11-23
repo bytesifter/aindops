@@ -59,7 +59,7 @@
 
 - `check_issue_ledger.py` / `check_demand_backlog.py` 必须 rc=0。
 - 评分列原子记法、P0 状态、暂缓复议点由 checker 断言；`已派发` / `已立项` 行「去向」须含 `承接:`（同 checker 断言）。
-- 台账不参与准出 / 准入门禁；分数只用于排序与取数。
+- 台账门禁与参与口径唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条；分数语义判据 = `../../../norms/AGENTS-priority.md` §六，本文件不复述。
 
 ## 七、边界
 

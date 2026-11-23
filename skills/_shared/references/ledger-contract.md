@@ -1,6 +1,6 @@
 # 台账契约（Ledger Contract）
 
-本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../norms/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
+本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../../norms/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -63,7 +63,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 | 问题台账结构 / 记法 / P0 状态 | `../tests/check_issue_ledger.py` |
 | 需求台账结构 / 记法 | `../tests/check_demand_backlog.py` |
 | 投影 ≡ render(events) 全量对拍 | 两 checker 内嵌（事件流存在即生效） |
-| 定级判据 / 校准锚 | `../../norms/AGENTS-priority.md` §四-§十 |
+| 定级判据 / 校准锚 | `../../../norms/AGENTS-priority.md` §四-§十 |
 
 ## 六、边界
 
@@ -73,4 +73,4 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 
 **最后更新**：2026-11-23
 **版本**：2.3
-**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`、`../scripts/ledger/ledger.py`
+**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`、`../scripts/ledger/ledger.py`
