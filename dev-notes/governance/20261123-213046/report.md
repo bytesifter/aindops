@@ -103,6 +103,8 @@
 
 节尾说明：`git clean -fd` 对忽略件不生效（git 语义：忽略件需显式 `-x`，被 `[禁止]`），本轮白名单忽略件最终随 `git worktree remove` 目录级移除——例外三条件已证其为工具生成物（pytest / python 字节码缓存），无人工内容，无丢失。目标机 base clone 内遗留的单分支 fetch 引用（`refs/remotes/origin/feature/session-lifecycle-boundary`）不在本 skill 分属表（§五），不入本轮回收，留待盘点对账（`and-env-inspect` / `and-feature-discard` 授权通道）。
 
+T2 追加（2026-11-23 22:20+08:00，回收处置收敛）：`rc-t2-worktree-1` → `reclaimed`——证据件 18/18 `blob-reachable` 取证（取证口径：本地提交 `be9770ee` 推送后，目标机 base clone `fetch origin master`，对 `git ls-tree -r be9770ee -- dev-notes/governance/20261123-213046/evidence` 的 18 个 blob 逐件 `git cat-file -e` 全部可达）→ 通道 2 白名单清理（`git clean -fd -- dev-notes/governance/20261123-213046`，清理后 porcelain 空）→ `git worktree remove` rc=0（无 --force）；终态核查：base clone `worktree list` 无该行 + 目录消失。ns 终态（只读观测）：`andops-master` 已被 e2e 演练自闭环回收，集群仅余 3 个未合并 feature 分支的 ns（非本轮对象）。
+
 ## 实施发现登记
 
 > 来源：feature 侧准出报告「实施发现 + 待登记清单」2 项 + 本轮 admit 收口发现 1 项；按 integration-standards.md §十 经 `and-workitem-register` 通道登记（ledger 事件流，committer = ledger CLI）。
@@ -189,4 +191,4 @@
 - 短把手：M = D:/code/andops（master worktree）。
 
 **最后更新**：2026-11-23
-**版本**：0.2（T1 骨架 0.1 + T2 填空与追加；后续只按追加纪律记「更正」行）
+**版本**：0.3（T1 骨架 0.1 + T2 填空 0.2 + T2 树处置收敛追加 0.3；后续只按追加纪律记「更正」行）
