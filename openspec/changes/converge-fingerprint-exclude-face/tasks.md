@@ -13,7 +13,7 @@
 ## 3. 回归与集成（design D4/D5）
 
 - [x] 3.1 全量回归：跑 `python skills/_shared/tests/test_worktree_merge_check.py` 与 `check_norms.py` / `check_contracts.py` / `check_skill_contracts.py`；验证：全部 rc=0
-- [ ] 3.2 集成判定：以本树为样例跑一次 `worktree_merge_check.py judge`；验证：结果含明确三态（`comparable` 或 `incomparable`）、`bootstrap.required=true`（diff 触碰门禁规则文件集）且双指纹字段可读，无「证据缺失」误报
+- [x] 3.2 集成判定：以本树为样例跑一次 `worktree_merge_check.py judge`；验证：结果含明确三态（`comparable` 或 `incomparable`）、`bootstrap.required=true`（diff 触碰门禁规则文件集）且双指纹字段可读，无「证据缺失」误报
 
 ## Workflow follow-up
 
