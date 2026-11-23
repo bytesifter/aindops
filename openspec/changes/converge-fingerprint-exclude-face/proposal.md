@@ -29,7 +29,7 @@
 
 ## Impact
 
-- **代码**：`skills/_shared/worktree_merge_check.py`（`FINGERPRINT_EXCLUDES` 常量及其注释块；如采默认值单源方案则含默认值读取与兜底，见 design）。
+- **代码**：`skills/_shared/worktree_merge_check.py`（`FINGERPRINT_EXCLUDES` 常量及其注释块；如采默认值单源方案则含默认值读取与兜底，见 design）；`deploy/deploy.sh`（准出中经人裁决补入，design D6 / F-02 前置：`iter_dir()` 声明制兼容，否则入口拒跑新迭代致本轮取证不可达）。
 - **规范**：`norms/AGENTS-test.md` §3.2「代码指纹」条（单一口径改写）；如采默认值单源方案，`norms/agents-defaults.yaml` 增排除面段（可迭代默认值集中地，`AGENTS.md` §六.5）。
 - **测试**：`skills/_shared/tests/` 排除段行为用例（记账面变更不使指纹变、被测面变更必使指纹变）+ 规范-实现排除面对拍守卫用例。
 - **连带成本（一次性）**：scheme 变更使全部存量证据 `incomparable`（三态判定如实报红并留双方口径），在途迭代收口前按新口径重取；三件套计入面不受影响。

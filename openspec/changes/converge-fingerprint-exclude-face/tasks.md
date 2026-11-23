@@ -14,6 +14,7 @@
 
 - [x] 3.1 全量回归：跑 `python skills/_shared/tests/test_worktree_merge_check.py` 与 `check_norms.py` / `check_contracts.py` / `check_skill_contracts.py`；验证：全部 rc=0
 - [x] 3.2 集成判定：以本树为样例跑一次 `worktree_merge_check.py judge`；验证：结果含明确三态（`comparable` 或 `incomparable`）、`bootstrap.required=true`（diff 触碰门禁规则文件集）且双指纹字段可读，无「证据缺失」误报
+- [x] 3.3 文档 + 实现（准出中经人裁决补入，design D6 / F-02 前置）：`deploy/deploy.sh` `iter_dir()` 兼容声明制——页脚无 `**分支**` 行 + 目录名唯一命中放行，多候选无行歧义 / 声明不符 fail-closed；`bash -n deploy/deploy.sh` rc=0 + 目标机 unit 取证放行；proposal Impact 补入口触碰行
 
 ## Workflow follow-up
 

@@ -276,10 +276,12 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     # 迭代目录 = dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/（AGENTS-docs.md §1.8 顶层动作分类学：
     # 迭代收进 feature/；批次粒度 = 受理日，adjust-iteration-batch-granularity）。
     # 批次只能从既有目录名读取，[禁止] 入口用 date +%Y.%m.%d 自行发明批次（会与受理日漂移）；
-    # 身份权威 = 迭代 README.md 页脚 **分支** 全 ref（目录名只是投影，feat_dir 有损）。
-    # 解析失败：缺失 / 歧义 -> 空命中交 evidence_root 拒跑（回落收容已退役）；同名目录页脚不符（含页脚缺失）-> 非零退出，
+    # 身份权威 = 迭代 README.md 页脚声明（声明制 §1.8：**批次** + **change 清单**；
+    # **分支** 行已删除——页脚无分支行 + 目录名唯一命中 = 声明制形态，放行（F-02 前置，
+    # 2026-11-23 用户裁决本轮落地）；页脚声明分支且不符 -> fail-closed；多候选歧义 -> fail-closed）。
+    # 解析失败：缺失 / 歧义 -> 空命中交 evidence_root 拒跑（回落收容已退役）；
     # [禁止] 静默复用（否则证据写进别人的迭代目录）。
-    local b="${1:-}" feat d name footer match="" cand="" amb="" amb_name=""
+    local b="${1:-}" feat d name footer match="" cand="" amb="" amb_name="" nobranch="" nobranch_cnt=0
     if [ -z "${b}" ]; then
         printf '迭代目录未命中：分支为空（回落收容已退役，将由 evidence_root 拒跑）\n' >&2
         return 0
@@ -302,8 +304,12 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
             else
                 match="${d}"
             fi
+        elif [ -z "${footer}" ]; then
+            # 声明制形态（页脚无 **分支** 行）：记录候选，唯一时放行（F-02 前置）
+            nobranch="${nobranch}${d} "
+            nobranch_cnt=$((nobranch_cnt + 1))
         else
-            cand="${cand}  ${d}（页脚：${footer:-缺失}）\n"
+            cand="${cand}  ${d}（页脚：${footer}）\n"
         fi
     done
     if [ -n "${match}" ] && [ -z "${amb}" ]; then
@@ -313,6 +319,15 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     if [ -n "${amb}" ]; then
         printf '迭代目录歧义（多个目录页脚均声明分支 %s）：%s / %s——空命中交 evidence_root 拒跑\n' \
             "${b}" "${match}" "${amb}" >&2
+        return 0
+    fi
+    if [ "${nobranch_cnt}" -eq 1 ] && [ -z "${match}" ]; then
+        printf '%s\n' "${nobranch}"
+        return 0
+    fi
+    if [ "${nobranch_cnt}" -gt 1 ]; then
+        printf '迭代目录歧义（多个目录页脚均无 **分支** 行，声明制无法消歧，分支 %s）：%s——空命中交 evidence_root 拒跑\n' \
+            "${b}" "${nobranch}" >&2
         return 0
     fi
     if [ -n "${cand}" ]; then
