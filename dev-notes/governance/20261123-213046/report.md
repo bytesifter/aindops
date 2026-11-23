@@ -12,7 +12,8 @@
 
 - 本轮合并：1 个分支（session-lifecycle-boundary，change `demarcate-host-native-boundary`）；未合并：3 个（原因与重验交接块见「未合并（原因）」区）
 - 归档：1 个 change（`2026-11-23-demarcate-host-native-boundary`）；收口提交 / 发布：已提交并推送（T1 结构 + 骨架两笔）
-- 需要你处理 / 异常：无停止级异常；实施发现 3 项已登记台账（F-159 / F-160 / F-161，见「实施发现登记」节）；D-31 已关闭
+- master 集成验证（T2）：unit / systest 全过（T2 树指纹 3a0a1db）；e2e 整包 fail（entry-contract 断言组 7 红，登记 F-162，不阻断收口）；证据 18/18 回传入库（文件名集合 + 逐件 sha256 相等）
+- 需要你处理 / 异常：无停止级异常；实施发现 5 项已登记台账（F-159 / F-160 / F-161 / F-162 / F-163）；D-31 已关闭
 
 ## 合并门禁与合并
 
@@ -57,12 +58,12 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 原因位：T2 序列未开始 |
-| unit | 未执行(待 T2) | 原因位：T2 序列未开始 |
-| integration（系统内） | 未执行(待 T2) | 原因位：T2 序列未开始 |
-| e2e | 未执行(待 T2) | 原因位：T2 序列未开始 |
+| 部署（`--branch`=master） | 已执行 | `build` 零清单幂等成功；`up --env test --branch master` 幂等建 ns `andops-master`；环境隔离 `down` 未暴露 → 记「竞争环境」，本轮耗时不可作基线；`warm` 未暴露 → 不适用；e2e 演练自闭环 recycle 后该 ns 已回收 |
+| unit | 已执行 | pass——unit/andops 与 unit/cli 双单位 pass（`evidence/unit/{andops,cli}/summary.json`，`code_fingerprint=3a0a1db…` 与 T2 树 a2d9c6b5 一致） |
+| integration（系统内） | 已执行 | pass——systest/andops pass（`evidence/systest/andops/summary.json`，同指纹） |
+| e2e | 已执行 | fail——整包 1 例 fail，`reason=演练步失败：entry-contract`（断言组 7 红：17-a/b 文案断言、17-c 同名提交 rc=1 空句柄、17-d 文案断言、17-e 同步路径同名未拒复用；pass=230 fail=7）；已登记 F-162，按 §九不阻断收口、不自动回滚 |
 
-- 集成验证在合并 / 归档 / 收口提交与发布之后执行（delivery 档三层全跑）；失败不阻断收口。T2 于隔离 detached 工作树执行（§8.1），不继承 feature 计划的 `not_needed`（§3.1）。
+- T2 序列：隔离 detached 工作树 `101:~/.andops/worktrees/andops/master-t2-20261123-215634` @ `origin/master`（a2d9c6b5）→ `check --json` 就绪 pass → `down` 未暴露（记竞争环境）→ `test --layer unit`（先于构建）→ `build` / `up` → `test --layer systest` → `test --layer e2e`；全部入口调用经同一显式 `EV_ROOT=<隔离树>/dev-notes/governance/20261123-213046/evidence`、`EV_LATEST=.` 驱动（轮内证据单目录，无分裂）。entry-contract 失败细节：e2e 演练末步宿主侧入口契约校验（`deploy/tests/entry-contract.test.sh`）7 断言红——其余 230 断言与前序全动词演练步（build → up → check → smoke → recycle×2）全过。
 
 ### T2 豁免（独立人工确认）
 
@@ -77,6 +78,8 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
+| `check_issue_ledger.py` | rc=0 | 复跑时刻 2026-11-23T22:10+08:00（master worktree，证据提交前） |
+| `check_norms.py` | rc=0 | 按 checker 用法以规范体系根 `.` 为参数复跑 → 0 findings；F-44 文档命令字面 `check_norms.py norms`（传 norms/ 子目录）误红 23 error → 已登记 F-163，本表记录以正确参数形态为准 |
 
 ## 生命周期对象清单
 
@@ -95,6 +98,9 @@
 | rc-evidence-1 | test-evidence | dev-notes/feature/2026.11.23-session-lifecycle-boundary/test-reports/ | durable | repo | admit | promoted | promote | - | 随合并 `0b675ddb` 入 master（42 文件含迭代四件 + latest/ + runs/ 闭集件） | null | null | null |
 | rc-master-commit-1 | master-commit | 0b675ddb4ec66d642c4b596f5bf9e25b316c6d22 | durable | repo | admit | promoted | merge | - | `worktree_merge_form.py --before` verdict=ok（第一父 ab5ff933 / 第二父 2b80fe98） | null | null | null |
 
+| rc-t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261123-215634 | ephemeral | machine | admit | pending-reclaim | reclaim | reclaim | detached @ `origin/master` a2d9c6b5；证据已回传（18/18 对拍相等）；移除待证据入库后按 §三 执行（终态核查见追加行） | null | null | null |
+| rc-t2-evidence-1 | test-evidence | dev-notes/governance/20261123-213046/evidence/ | durable | repo | admit | promoted | promote | - | 回传验收三判据：① 文件名集合相等（18=18）② 逐件 sha256 相等 ③ 隔离树 porcelain 除 EV_ROOT 证据件外无其他残留；随 T2 证据提交入库 | null | null | null |
+
 节尾说明：`git clean -fd` 对忽略件不生效（git 语义：忽略件需显式 `-x`，被 `[禁止]`），本轮白名单忽略件最终随 `git worktree remove` 目录级移除——例外三条件已证其为工具生成物（pytest / python 字节码缓存），无人工内容，无丢失。目标机 base clone 内遗留的单分支 fetch 引用（`refs/remotes/origin/feature/session-lifecycle-boundary`）不在本 skill 分属表（§五），不入本轮回收，留待盘点对账（`and-env-inspect` / `and-feature-discard` 授权通道）。
 
 ## 实施发现登记
@@ -106,8 +112,10 @@
 | F-159 | F | `check_lifecycle_object_list` 存量红 17 处（`2026.11.22-docs-restructure/lifecycle.json` 实例 lifetime 失配 + `next_action="-"`），master 同态 | 已登记（`62 [3,4,3,2,3]` / P1 / 待修；去向 fix-legacy-lifecycle-instances 拟立；事件提交 `c0a9ae06`） |
 | F-160 | F | 宿主能力槽位缺口未入能力登记表（worktrees 建删 / schedule / subagent 编排 / 子会话归档，host-boundary.md §五） | 已登记（`38 [2,2,1,2,3]` / P2 / 待修；去向 declare-host-capability-slots 拟立，与 F-151 / D-19 立项时一并裁决可合并；事件提交 `e024d05e`） |
 | F-161 | F | 迭代 `2026.11.23-session-lifecycle-boundary` 无 C 表运行清单（qualify 未创建 lifecycle.json），admit 无实例可更新 | 已登记（`54 [3,4,1,2,3]` / P1 / 待修；去向 create-lifecycle-json-at-qualify 拟立；事件提交 `8a59c334`） |
+| F-162 | F | master 集成验证（T2）e2e 整包 fail——entry-contract 断言组 7 红（17-a/b/d 文案断言、17-c 同名提交 rc=1 空句柄、17-e 同步路径同名未拒复用；pass=230 fail=7） | 已登记（`61 [4,3,3,2,2]` / P1 / 待修；去向 fix-entry-contract-dup-assertions 拟立；事件提交 `2511c588`） |
+| F-163 | F | 集成收口标准 §8.4（F-44）命令字面 `check_norms.py norms` 参数口径与检查器用法不符（传 norms/ 子目录误红 23 error；正确形态 `check_norms.py .` rc=0） | 已登记（`49 [2,5,1,2,1]` / P2 / 待修；去向 fix-f44-norms-root-arg 拟立；事件提交 `562ace2b`） |
 
-- 台账关闭：D-31 已关闭（依据 = change `demarcate-host-native-boundary` + merge SHA `0b675ddb` + 归档路径 + 关闭日 2026-11-23；事件提交 `39f66c6b`），`check_issue_ledger` / `check_demand_backlog` 复核 rc=0、`ledger.py precommit` 投影对拍 ok。F-95 / F-151 / D-19 承接行结转不关闭（其 change 未在本迭代落地）。三候选 `ledger.py accept` 预检均「受理」，Q2 理念冲突人判逐条留痕（无冲突）。
+- 台账关闭：D-31 已关闭（依据 = change `demarcate-host-native-boundary` + merge SHA `0b675ddb` + 归档路径 + 关闭日 2026-11-23；事件提交 `39f66c6b`），`check_issue_ledger` / `check_demand_backlog` 复核 rc=0、`ledger.py precommit` 投影对拍 ok。F-95 / F-151 / D-19 承接行结转不关闭（其 change 未在本迭代落地）。五候选 `ledger.py accept` 预检均「受理」，Q2 理念冲突人判逐条留痕（无冲突）。
 
 ## 未合并（原因）
 
@@ -181,4 +189,4 @@
 - 短把手：M = D:/code/andops（master worktree）。
 
 **最后更新**：2026-11-23
-**版本**：0.1（T1 骨架；T2 只填空与追加）
+**版本**：0.2（T1 骨架 0.1 + T2 填空与追加；后续只按追加纪律记「更正」行）
