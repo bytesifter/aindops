@@ -330,24 +330,82 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 治理报告不是被测代码）；三件套文档（requirements / design / test-plan）留在树内——
 # 它们是被验证对象的一部分，证据指纹必须覆盖含计划的树。
 # `docs` / `articles`（F-27）：规划层文档与文章产物是交付内容、非被验证对象（G3 判定面
-# 与全部测试不消费它们），admit 轮内改动（如收口提交回填 charter）不得使 T2 证据指纹过期；
-# considered-deferred：`openspec/changes/` 活跃目录与 `dev-notes/issues.md` / `backlog.md`
-# 台账单文件同性质，无实测失败不扩，出现即扩。
+# 与全部测试不消费它们），admit 轮内改动（如收口提交回填 charter）不得使 T2 证据指纹过期。
+# `tasks.md` / `lifecycle.json` / `issues.md` / `backlog.md`（F-93 / F-79，记账面出树）：
+# 进度勾选（completeness 判定消费它）、C 表运行时清单（check_lifecycle_object_list.py 守卫）、
+# 治理台账（ledger 引擎 + checker 守卫）——三者各有自己的守卫面，指纹只守被测与一致性面；
+# 实现侧扩面政策「无实测失败不扩，出现即扩」于 2026-11-23 触发（F-93 勾任务必过期实测、
+# F-79 C 表对齐自指循环实测）。
 # 按**路径段**匹配：任一段名出现即排除（迭代内证据面同规则，AGENTS-test.md §3.2）。
 # `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
 # 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
 # 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
-FINGERPRINT_EXCLUDES = ("test-reports", "governance", "archive", "docs", "articles")
+# 单一权威（design D2，change converge-fingerprint-exclude-face）：排除段闭集只在
+# `norms/agents-defaults.yaml` 的 `fingerprint.excludes` 手写一份，本常量是其实现投影
+# （模块根读取；缺文件 / 缺段 / 解析失败走内置兜底同值——`ledger.py` priority 段先例）；
+# parity 由 `test_worktree_merge_check.py` 的 parity 用例守卫，分叉即红。
+_FINGERPRINT_EXCLUDES_FALLBACK = (
+    "test-reports", "governance", "archive", "docs", "articles",
+    "tasks.md", "lifecycle.json", "issues.md", "backlog.md",
+)
+_DEFAULTS_REL = Path("norms") / "agents-defaults.yaml"
+
+
+def load_fingerprint_excludes(root):
+    """读仓库根 `norms/agents-defaults.yaml` 的 `fingerprint.excludes`（design D2）。
+
+    极简解析（`volume_report.load_budget` 先例）：只认 `fingerprint:` 段下
+    `excludes:` 列表的 `- 段名` 行；文件 / 段 / 列表缺失或解析异常返回 None
+    （调用方走 `_FINGERPRINT_EXCLUDES_FALLBACK` 内置兜底）。
+    """
+    path = Path(root) / _DEFAULTS_REL
+    if not path.is_file():
+        return None
+    try:
+        in_fingerprint = False
+        in_excludes = False
+        items: list[str] = []
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            if in_fingerprint and raw.strip() and not raw[:1].isspace():
+                break  # 离开 fingerprint 段（下一个顶层键）
+            if not raw.startswith("fingerprint:"):
+                if not in_fingerprint:
+                    continue
+            else:
+                in_fingerprint = True
+                continue
+            stripped = raw.strip()
+            if stripped.startswith("excludes:"):
+                in_excludes = True
+                continue
+            if in_excludes:
+                if stripped.startswith("- "):
+                    item = stripped[2:].split("#", 1)[0].strip().strip("'\"").strip()
+                    if item:
+                        items.append(item)
+                    continue
+                if stripped and not stripped.startswith("#"):
+                    break  # excludes 列表结束（段内下一个键）
+        return tuple(items) or None
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+_MODULE_ROOT = Path(__file__).resolve().parents[2]
+FINGERPRINT_EXCLUDES = load_fingerprint_excludes(_MODULE_ROOT) or _FINGERPRINT_EXCLUDES_FALLBACK
 
 _UNSET = object()
 
 
-def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES, ref="HEAD"):
+def code_fingerprint(dirpath, excludes=_UNSET, ref="HEAD"):
     """被测代码的树指纹：`git ls-tree -r HEAD` 剔除证据目录后取 sha256。
 
     绑代码树而非 commit：证据本身要入库，绑 commit 会因「提交证据产生新 commit
     而使证据失效」形成自指死锁。剔除证据与治理报告目录后，改任一字即变、
     只提交证据或治理报告不变。
+
+    排除面缺省按**被测目录**仓库根的默认值读取（design D2；读不到走
+    `FINGERPRINT_EXCLUDES` 兜底），显式传参可覆盖（测试注入）。
 
     返回 64 位十六进制串；目录不是 git 仓库或 HEAD 不存在时返回 None（由判定层阻断）。
     """
@@ -363,6 +421,8 @@ def code_fingerprint(dirpath, excludes=FINGERPRINT_EXCLUDES, ref="HEAD"):
         return None
     if proc.returncode != 0:
         return None
+    if excludes is _UNSET:
+        excludes = load_fingerprint_excludes(dirpath) or FINGERPRINT_EXCLUDES
     excludes = tuple(excludes or ())
     lines = []
     for line in proc.stdout.splitlines():

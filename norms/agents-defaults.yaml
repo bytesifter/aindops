@@ -391,6 +391,22 @@ volume:
   events_max_bytes: 2097152     # 2MB——台账事件面（按月分片可归档）
   archive_max_bytes: 8388608    # 8MB——changes/archive（现 ~4.6MB，不动只监控）
 
+# ---- 证据指纹排除面（单一权威；worktree_merge_check.FINGERPRINT_EXCLUDES 是本段的实现投影，parity 由单测守卫）----
+# 语义判据见 norms/AGENTS-test.md §3.2：记账面（进度 / 运行时清单 / 治理台账）与交付内容出树，
+# 被测与一致性面（skills/ norms/ scripts/ deploy/ 等）计入，三件套保持计入（faf43de 教训）。
+# 按路径段匹配：任一段名出现即排除（排除面变更自动换 fingerprint scheme，存量证据如实报 incomparable）。
+fingerprint:
+  excludes:
+    - test-reports    # 证据目录自身（取证入库不自毁）
+    - governance      # 治理报告（记录指纹本身，留树自指过期）
+    - archive         # 归档快照（openspec/changes/archive/ 同性质，路径段级防御）
+    - docs            # 交付内容：规划层文档（F-27）
+    - articles        # 交付内容：文章产物（F-27）
+    - tasks.md        # 进度勾选（F-93；completeness 判定守卫，不靠指纹）
+    - lifecycle.json  # C 表运行时清单（F-79；check_lifecycle_object_list.py 守卫）
+    - issues.md       # 问题台账（F-93；ledger 引擎 + checker 守卫）
+    - backlog.md      # 需求台账（F-93；ledger 引擎 + checker 守卫）
+
 # ---- 声明面候选宿主目录（唯一权威：declaration_root.py / declaration_root.sh / cli/src/hosts.ts 读此段）----
 hosts:
   dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
