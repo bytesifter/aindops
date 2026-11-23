@@ -118,7 +118,7 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 | 关闭（§五） | `close` | `post-merge` | `编号` / 一句话 / 关闭依据 / 关闭日 |
 | 拒绝（问题侧，D-15 落点） | `reject` | `governance` | `编号` / 一句话 / 理由 |
 
-- **payload 必含 `编号` 键**（值 = `id` 同值；引擎 `validate_event` 必填校验，缺键即拒——判据 `ledger.py` 事件 schema 校验段）。历史事件为迁移前形态（无编号键），以现状校验为准，[禁止] 改写事件流。
+- **payload 必含 `编号` 键**（值 = `id` 同值；引擎 `validate_event` 必填校验——`ledger.py` 事件 schema 校验函数，缺键即拒）。历史事件为迁移前形态（无编号键），以现状校验为准，[禁止] 改写事件流。
 
 - `ts` = 写入时刻 ISO 形态；`actor` = 当前 skill 名；`id` = 台账编号；`lineage`（复发：`first` / `count`）为预留字段，语义归 `ledger-query-dispatch`。
 - 迁移前的事件流为空（`ledger.py migrate` 一次性生成初始流，[禁止] 二次迁移）。
