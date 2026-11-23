@@ -65,7 +65,7 @@
 
 [必须] **声明落点之外的游离物审计**：对**声明落点之外**的对象——目标机 home 根等位置的项目副本 / 运行产物（游离的仓库克隆、部署日志、临时脚本、临时 env 文件）——[必须] 入报告 `### 声明落点之外的游离物（物主清理 · 验收）` 节，并按 owner 三分给出**动作 + 验收 + 下轮复核**（判据表的列语义以报告模板为唯一权威）：
 
-[必须] **体积预算与瘦身红线**（change repo-volume-budget，判据 `../../_shared/references/raw-evidence-contract.md` + `agents-defaults.yaml` `volume` 段）：每轮治理 [必须] 运行 `../../_shared/scripts/volume_report.py <仓库根>` 并把四分项结果入报告「体积预算」小节；超线项（`over: true`）[禁止] 静默——[必须] 经台账写通道登记观察项（超线处置 = 登记不阻断，软监控）。**[禁止] 以历史重写（filter-repo 等）冒充瘦身**：git 历史是审计面，[禁止] 重写；「瘦身」只作用于增长面（外置 / 归档 / 清理）与工作区，任何以历史重写为手段的体积动作 [禁止] 执行并[必须] 记因上报。
+[必须] **体积预算软监控（治理轮执行面）**（change repo-volume-budget，判据 `../../_shared/references/raw-evidence-contract.md` + `agents-defaults.yaml` `volume` 段）：每轮治理 [必须] 运行 `../../_shared/scripts/volume_report.py <仓库根>` 并把四分项结果入报告「体积预算」小节；超线项（`over: true`）[禁止] 静默——[必须] 经台账写通道登记观察项（超线处置 = 登记不阻断，软监控）。瘦身红线正文唯一权威 = `../../../norms/AGENTS-deploy.md` §八「仓库体积治理红线」条（本节只留治理轮执行面，[禁止] 复述红线正文）。
 
 | owner | 动作 | 验收判据（可机械判） |
 |---|---|---|
@@ -138,6 +138,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-20
-**版本**：2.6
+**最后更新**：2026-11-23
+**版本**：2.7
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/AGENTS-docs.md（§1.8 四层分层）

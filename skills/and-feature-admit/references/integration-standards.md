@@ -145,7 +145,7 @@
 
 [必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为唯一权威，本文件不复述结构，只定义内容规则（§八 的集成验证结果并入本报告）。[必须] 按**受众三面**落点（`../../../norms/AGENTS-writing.md` §11.1）：人读面可自由排布；交接面（表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
 
-[必须] **实施发现必带去向；台账关闭归口本 skill**：收口中发现的本批之外的既有缺口 [必须] 交 `and-workitem-register` 登记 / `and-workitem-grade` 定级；本 skill 只保证每条带去向，[禁止] 仅在报告内记录而不给去向。**台账不是准出 / 准入的必选项**：三件套与门禁不因台账缺失阻断；**归档后**按承接反查本迭代的台账项（`承接:` 迭代段 = 本迭代），存在时 [必须] 执行关闭并移入索引段（依据 = change + merge SHA + 归档路径 + 关闭日），幂等、独立提交 `docs(ledger): close <编号…>` 并推送；无承接行则跳过。`and-workitem-close` 保留为单件 / 手工通道。台账 schema / 记法 / 状态闭集见 `../../../dev-notes/issues.md` 与 `../../_shared/references/ledger-contract.md`。
+[必须] **实施发现必带去向；台账关闭归口本 skill**：收口中发现的本批之外的既有缺口 [必须] 交 `and-workitem-register` 登记 / `and-workitem-grade` 定级；本 skill 只保证每条带去向，[禁止] 仅在报告内记录而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 归档时按承接反查本迭代的台账项（`承接:` 迭代段 = 本迭代），命中行 [必须] 执行关闭并移入索引段（依据 = change + merge SHA + 归档路径 + 关闭日），幂等、独立提交 `docs(ledger): close <编号…>` 并推送；无承接行则跳过。台账 schema / 记法 / 状态闭集见 `../../../dev-notes/issues.md` 与 `../../_shared/references/ledger-contract.md`。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（计划 / 证据缺失、证据过期、任务未勾完、文档豁免失效、config 不一致、分支绑定违规、三件套缺失 / 未填 / 结构不符 / 互引断裂）；git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。原因来源 = 引擎判定结果 + AI 语义判定。
 
@@ -188,6 +188,6 @@
 | 报告结构 | `../../_shared/templates/integration-report.md` |
 | 台账 schema / 记法 | `../../../dev-notes/issues.md`、`../../_shared/references/ledger-contract.md` |
 
-**最后更新**：2026-11-16
-**版本**：3.1
+**最后更新**：2026-11-23
+**版本**：3.2
 **相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/worktree_merge_check.py`（门禁判定）、`../../../norms/AGENTS-deploy.md`（部署接口 / 对象归属）、`../../../norms/AGENTS-openspec.md`（归档钩子）、`../../../norms/AGENTS-test.md`（§三 计划 / 证据）

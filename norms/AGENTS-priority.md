@@ -58,7 +58,7 @@
 | 1 | 偶发 | 无规律 |
 | 0 | 一次性 | 不再发生 |
 
-- 复发计数锚（change ledger-query-dispatch）：台账复发行的去向列带「复发<count>（首次 <first>）」前缀（由事件流 `lineage` 生成）——D2 取数 [可] 直接引用 `lineage.count` 与复发次数作为「多久回来一次」的机械证据；无前缀行不产生复发计数。判据数值不动。
+- 复发计数锚（change ledger-query-dispatch）：台账复发行的去向列带「复发<count>（首次 <first>）」前缀（由事件流 `lineage` 生成）——D2 取数 [推荐] 直接引用 `lineage.count` 与复发次数作为「多久回来一次」的机械证据；无前缀行不产生复发计数。判据数值不动。
 
 ### 4.3 D3 不可逆
 

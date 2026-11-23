@@ -182,7 +182,7 @@
 
 [必须] 另产出**验证报告**（`test-reports/qualify-report.md`）：留痕前置门禁判定（三件套 `docs_triad` / change 完整性三态 / 镜像同步 / 环境快照与机器取值自查）、闭环每步三态结局、偏差记账与三件套语义对齐结论。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为唯一权威，本文件不复述结构，只定义规则。验证报告属产物必达范围。
 
-[必须] **实施发现必带去向；台账参与按「存在即必更」**：发现的既有缺口 [必须] 在验证报告写「实施发现 + 去向」，每条至少给去向（承接 change 名，或 `暂缓(<可判定复议触发点>)`），[禁止] 仅写「实施中发现」而不给去向。台账**不是**准出 / 准入的必选项——工作树只须满足规范要求（三件套 / 迭代声明 / 门禁 / 证据）；**台账中存在承接指向本迭代的行时**（`承接:` 的迭代段 = 本迭代），[必须] 在报告里写这些行的进展（完成 / 未完成 / 结转），不存在则记「无台账承接项」。台账**单写者**：qualify 在 feature 分支 [禁止] 改 `../../../dev-notes/issues.md` / `backlog.md`；登记与关闭由 master 侧（`and-workitem-register` / `and-feature-admit`）执行（台账 schema / 状态闭集 / 优先级记法见该文件自身与 `../../_shared/references/ledger-contract.md`）。实施发现行 [禁止] 自行定档。
+[必须] **实施发现必带去向；台账参与按「存在即必更」**：发现的既有缺口 [必须] 在验证报告写「实施发现 + 去向」，每条至少给去向（承接 change 名，或 `暂缓(<可判定复议触发点>)`），[禁止] 仅写「实施中发现」而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 存在承接指向本迭代的行时在报告里写这些行的进展（完成 / 未完成 / 结转），不存在则记「无台账承接项」。台账**单写者**：qualify 在 feature 分支 [禁止] 改 `../../../dev-notes/issues.md` / `backlog.md`；登记与关闭由 master 侧（`and-workitem-register` / `and-feature-admit`）执行（台账 schema / 状态闭集 / 优先级记法见 `../../_shared/references/ledger-contract.md`）。实施发现行 [禁止] 自行定档。
 
 ## 十、档位（profile）
 
@@ -216,6 +216,6 @@
 | 报告结构 | `../../_shared/templates/qualify-report.md`、`../../_shared/templates/test-report.md` |
 | 台账 schema / 记法 | `../../../dev-notes/issues.md`、`../../_shared/references/ledger-contract.md` |
 
-**最后更新**：2026-11-16
-**版本**：2.9
+**最后更新**：2026-11-23
+**版本**：2.10
 **相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/references/verification-pipeline.md`（执行偏序）、`../../../norms/AGENTS-deploy.md`（部署接口）、`../../../norms/AGENTS-test.md`（§三 计划 / 证据）、`../../../norms/AGENTS-docs.md`（§1.8 分层）

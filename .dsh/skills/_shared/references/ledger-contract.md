@@ -34,10 +34,10 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
   -> 关闭（移入索引，写关闭依据与日期）
 ```
 
-- **定级不是门禁**：分数只用于排序与取数，不参与准出 / 准入。
+- **定级与台账门禁口径**：唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条（不参与准出 / 准入门禁），本文件不复述。
 - `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
 - **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记三段承接 `承接: <迭代>/<worktree>/<branch>`，三段均为**真实值**（迭代名在派发时按批次派生，[禁止] 占位值）；一次派发可锁**一批**（N 条同一迭代 / 同一工作树），锁定（提交已推送）先于建树，判据 `../../and-workitem-register/references/ledger-standards.md` §八。格式判据由两本台账 checker 断言，本文件不复述。
-- 关闭 **归口** 到 `and-feature-admit`：变更归档后按承接反查并关闭（幂等）；`and-workitem-close` 保留为单件 / 手工通道。关闭 [必须] 复核派发项：归档该 change 时关闭其派发的台账项。
+- 关闭 **归口** 到 `and-feature-admit`（口径唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述）；本 skill 执行面 = 归档该 change 时按承接反查关闭其派发的台账项（幂等）。
 
 ## 四、交接缝（S2 治理 ↔ 交付）
 
@@ -71,6 +71,6 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 - 本契约不定义列 schema；schema 在台账文件头。
 - 跨台账分数不可比；只在同一台账 / 同一迭代内排序。
 
-**最后更新**：2026-11-20
-**版本**：2.2
+**最后更新**：2026-11-23
+**版本**：2.3
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`、`../scripts/ledger/ledger.py`
