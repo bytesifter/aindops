@@ -9,8 +9,7 @@ D 组会话生命周期裁决批：D-31 宿主边界表（本 change）。后续
 **批次**：2026.11.23
 **change 清单**：demarcate-host-native-boundary
 **内容面**：code
-**形态**：非纯文档
 **分支**：feature/session-lifecycle-boundary
 
 **最后更新**：2026-11-23
-**版本**：0.1
+**版本**：0.2
