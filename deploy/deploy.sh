@@ -322,7 +322,7 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
         return 0
     fi
     if [ "${nobranch_cnt}" -eq 1 ] && [ -z "${match}" ]; then
-        printf '%s\n' "${nobranch}"
+        printf '%s\n' "${nobranch% }"   # 剥候选累积引入的尾随空格——路径带空格会整树落错目录（本轮实证）
         return 0
     fi
     if [ "${nobranch_cnt}" -gt 1 ]; then
