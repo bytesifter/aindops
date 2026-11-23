@@ -9,8 +9,8 @@
 
 ## 要点（先看这里）
 
-- 本轮验证：全链绿，11 步无阻塞；unit 两单位 pass（andops 669 例 / cli 全过）+ static shell-syntax pass
-- 证据：1 层产出（unit 2 单位 + checks/shell-syntax）；systest / e2e 计划表态 not_needed（零工作负载）
+- 本轮验证：全链绿，11 步无阻塞；unit 两单位 pass（andops 669 例 / cli 全过）+ static shell-syntax pass；终态 assess = **allow**（机械判定 allowed=true、reasons 空，最终树 `58612186`）
+- 证据：1 层产出（unit 2 单位 + checks/shell-syntax，两轮取证：取证自指轮 eb975bba + 终态轮 973af657）；systest / e2e 计划表态 not_needed（零工作负载）
 - 需要你处理 / 异常：存量缺陷 1 件提请台账登记（docs-restructure lifecycle.json，master 同态）；宿主能力槽位缺口 4 项待收编（已记边界表 §五）
 
 ## 门禁判定
@@ -19,7 +19,7 @@
 |----|------|------|
 | change 完整性 | complete | `worktree_branch_changes` / `--completeness-only` 双跑 6/6 任务完成，无窗口内未结项 |
 | 迭代解析 / 三件套齐备 | 迭代解析=ok / R=ok / D=ok / T=ok / 互引=ok | 引擎 `docs_triad` 机械值全 ok；AI 语义结论：R-1..R-4 与 change 工件与决策 D1-D6 链覆盖（见语义对齐区） |
-| 形态声明 / 复核结果 | 非纯文档（review=unknown_value，不构成豁免） | 引擎 `pure_doc`：declared=非纯文档 → 三件套照旧从严，本轮已全齐 |
+| 形态声明 / 复核结果 | 未声明（页脚形态行退声明制） | 引擎 `pure_doc`：declared=null → 不走豁免通道，三件套照旧从严（本轮已全齐）；初稿曾声明「非纯文档」致 review=unknown_value，收尾定稿删除（见偏差记账） |
 | 本地镜像同步 | 已同步 | `local_copy_sync.py` 镜像 3 文件、`check_skill_copy_sync` 0 不一致（验证前与提交后各跑一轮） |
 | 环境快照 | 101（解析自 .dsh/machines/active，2026-11-23 21:00+08:00） | 机器声明面 `machines/101.env`：HOST=192.168.56.101 / REGISTRY=192.168.56.101:5000 |
 | 机器名硬编码自查 | 命中 4 条(0 条 dated) | `machine_pinning` 4 条均为机制表述 / 契约锚引用（proposal 下游消费、design D4、tasks 1.1/1.2），无机器寻址事实（无 HOST / IP / 机器名 / 凭据），不改写；合规判定交 and-feature-assess |
@@ -55,6 +55,8 @@
 | 步骤 7 长动作轮询 | `wait --job` 轮询未捕获终态事件（Job 实际 3m07s / 3m20s 已 Completed），改以 `kubectl get jobs` 核实终态后收证 | closeout-orchestration §二 收证义务已履行（句柄 → 轮询 → 收证三件齐）；「阶段结论只读 summary.json」未违反 |
 | 门禁第 9 门（C 表闭集） | `check_lifecycle_object_list` 红 17 处——全部指向 `2026.11.22-docs-restructure/lifecycle.json` 存量实例（lifetime 失配 + `next_action="-"`），master 树同态复现；本迭代本轮产出 lifecycle.json 之前该项即红，非本轮引入 | 存量数据缺陷交台账登记修复（本报告「实施发现」区 D-34 候选）；[禁止] 本迭代改历史证据数据 |
 | 步骤 8/9 | 零工作负载 → 部署与系统内/端到端无对象 | verify-standards §三 三态「不适用」条款 + 表态段豁免 |
+| 取证自指（结构性，F-93 已登记根因） | 两轮取证：报告入库使指纹 eb975bba → 58aef55 前轮证据过期，终态轮 973af657 在含报告树上重跑全绿 | F-93（`converge-fingerprint-exclude-face` 待重提）承载排除面收敛；本轮按「提交报告 → 重取证」顺序消化，[禁止] 复用过期指纹 |
+| 页脚形态行 | 初稿声明「非纯文档」不在引擎取值闭集（review=unknown_value）→ 删行退声明制 | 先例（skill-evidence-engine 等）均不声明该行；声明制语义 = 只声明「纯文档」走豁免复核 |
 
 ## 三件套语义对齐结论（AI 判定）
 
