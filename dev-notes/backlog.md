@@ -54,5 +54,5 @@
 | D-27 | 已交付 | 台账系统化落地：仓内 append-only JSONL 事件源 + 生成式 md 只读投影 + 查询 / 派发 / 受理动词面 + 体积预算软监控；三 change 同批归档（ledger-event-store 主体，ledger-query-dispatch / repo-volume-budget 拆分交付） | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-ledger-event-store`，merge 61bbff10；拆分为 ledger-query-dispatch / repo-volume-budget） | 2026-11-21 |
 
 
-**最后更新**：2026-11-22
-**版本**：e245
+**最后更新**：2026-11-23
+**版本**：e246
