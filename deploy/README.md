@@ -45,6 +45,14 @@ e2e 层为部署域全动词演练：按 `build → up → check → smoke → r
 - 因此「不传 `--branch`」不报缺参，而是静默按当前树派生。T2 树按 `skills/and-feature-admit/references/integration-standards.md` §8.1 恒为 detached，缺省派生的 ns 与提交侧（`--branch master`）不一致，`wait` / `test --collect` 会报「不在预期 ns」。
 - 可执行处置：在 detached 树内对等待 / 收证显式传提交侧分支——`wait --job <句柄> --branch master`、`test --collect --job <句柄> --branch master`。入口在命中 detached 形态时也会在报错里给出同一指引。派生规则与存量迁移权威见 `norms/AGENTS-deploy.md` §四（本节只写后果与处置，不复述规则正文）。
 
+## 执行树快照与收证（F-59）
+
+
+- **执行源 = 提交时 HEAD 快照**：`shared-runner` 载体的测试 Job（unit / systest / static，同步与异步）[禁止] 直接挂实时工作树；入口在提交前把 HEAD 树物化到 `tmp/andops/<ns>/_tree/<fp8>/`（按 (ns, HEAD 指纹) 共享，同键只物化一份），以只读卷挂在 `/src`，容器起跑前 `cp -a /src/. /work/` 到 pod 内可写目录。
+- **提交前置（脏树 fail-closed）**：按指纹排除面过滤后仍有未提交 / 未跟踪改动 → 拒提交（快照取 HEAD 内容，放行会使证据与执行内容分叉）；测试专用旁路 `ANDOPS_ALLOW_DIRTY=1` 不属生产路径。
+- **收证三合一**：`test --collect` [必须] 校验「句柄 `fp8` = 快照身份 `tree.meta` = 当前树指纹」并复算快照完整性；无 `tree.meta` 的旧形态 Job [禁止] 收证（无兼容窗口，处置 = `recycle --ns` 后按本轮入口重提）。
+- **快照生命周期**：collect 摘认领行后无引用即清；`sweep_orphans` 只清「年龄 ≥ `JOB_TTL` 且无认领行引用」的目录；`recycle --ns` 随域清理。规则正文见 `norms/AGENTS-deploy.md` §三 / §五 / §八（本节只写本 adapter 的落点与处置）。
+
 ## 测试执行载体（共享 runner 镜像 Job）
 
 - unit / systest 在目标环境 ns 内以 Job 执行——unit 为**双 Job**（python runner 跑仓库运行时 pytest 双目标：`skills/_shared/tests` + `skills/and-article-validate/tests`，单 junit；node runner 跑 CLI 套件：`npm ci` → `npm run build` → `node --test`）；被测代码以挂载方式取自本分支的目标机 worktree（入口自身工作目录），全程零镜像构建。
