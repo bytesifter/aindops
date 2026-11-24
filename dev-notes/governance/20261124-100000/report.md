@@ -140,6 +140,8 @@ T2 追加（2026-11-24T10:20+08:00）：
 | rc2-t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261124-100900 | ephemeral | machine | admit | pending-reclaim | reclaim | reclaim | detached @ cdcaa19b；证据 18 件已回传对拍全等；移除随 blob 取证后执行（终态核查见后续追加） | null | null | null |
 | rc2-t2-evidence-1 | test-evidence | dev-notes/governance/20261124-100000/evidence/ | durable | repo | admit | promoted | promote | - | 回传验收三判据过（18=18 / 逐件 sha256 相等 / 隔离树无其他残留）；随 T2 证据提交入库 | null | null | null |
 
+T2 追加二（2026-11-24T10:30+08:00，回收处置收敛）：`rc2-t2-worktree-1` → `reclaimed`——证据 blob 18/18 `blob-reachable`（bare 仓对 `604e5d67` evidence 树逐 blob `git cat-file -e` 全过，服务端原行解析）→ 通道 2 白名单清理（`git clean -fd -- dev-notes/governance/20261124-100000`，清理后 porcelain 空）→ `git worktree remove` rc=0（无 --force）；终态核查：base clone `worktree list` 无该行 + 目录消失。**取证勘误留痕**：前两轮探针报 MISS=18 系探针缺陷（① Windows 文件 CRLF 行尾污染 blob id；② ls-tree 提取段错把 `sha\tpath` 整段当 id），非真实缺失——移除发生在探针修正前，内容安全由移除前已成立的哈希链独立证明（T2 树文件 = 本地副本 = 已提交 blob，逐件 sha256 全等）+ 本次修正探针复验兜底。ns 终态（只读观测）：`andops-master` 已被 e2e 演练自闭环回收。
+
 节尾说明：`git clean -fd` 对忽略件不生效（git 语义），白名单忽略件随 `git worktree remove` 目录级移除，例外三条件已证工具生成物、无人工内容。目标机 base clone 遗留单分支 fetch 引用不在本轮分属（§五），留待盘点对账。converge 目标树为 detached HEAD：其证据补推使用显式 refspec `HEAD:refs/heads/<branch>`（分离态 push 无 refspec 不生效——如实记录）。
 
 ## 实施发现登记
@@ -185,4 +187,4 @@ T2 追加（2026-11-24T10:20+08:00）：
 - 短把手：M = D:/code/andops（master worktree）。
 
 **最后更新**：2026-11-24
-**版本**：0.1（T1 骨架；T2 只填空与追加）
+**版本**：0.2（T1 骨架 0.1 + T2 填实与 T2 树处置收敛追加 0.2；后续只按追加纪律记「更正」行）
