@@ -11,6 +11,7 @@
 
 - 本轮验证：单层（unit）全绿，门禁 `allowed=true`，无阻塞。
 - 证据：unit 两层单位（andops 683 / cli）各 `summary.json` status=pass；systest / e2e 按计划表态豁免；`checks/shell-syntax.json` pass。
+- 评估器：`and-feature-assess` 判 `allow`，5 条 findings 全为 `machine_pinning` advisory（条目≠违规，判定交 assess）。
 - 需要你处理 / 异常：两条门禁面缺陷与人判项见「实施发现」；本迭代缺 C 表实例文件（F-161 在册）。
 
 ## 门禁判定
