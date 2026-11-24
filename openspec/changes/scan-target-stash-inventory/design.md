@@ -11,21 +11,32 @@
 
 ### D1 单脚本双源、单次远端往返
 
-目标机侧一次 ssh 脚本内完成三件事，避免逐条往返：
+目标机侧一次 ssh 脚本内完成三件事，避免逐条往返（**实施修正**：bare 仓无工作树，`git stash list` 报 `must be run in a work tree`，故改用 reflog + diff 取数）：
 
-1. `git -C <bare> stash list --format=%gd|%H|%gs`（列名 / commit / 主题）；
-2. `git -C <bare> rev-list --objects --all`（可达集，供 `restorable`）；
-3. 逐条 `git -C <bare> show --name-status --format=`（文件集）。
+1. `git -C <bare> log -g --format='%gd|%H|%gs' refs/stash`（条目选择器 / commit / 主题）；
+2. `git -C <bare> rev-list --objects --exclude=refs/stash --all`（「stash 之外」可达集）；
+3. 逐条：tracked 面 `git -C <bare> diff --name-status <ref>^ <ref>`；untracked 面（第三父存在时）`git -C <bare> ls-tree -r --name-only <ref>^3`，blob 分别取 `<ref>:<path>` / `<ref>^3:<path>`。
 
-三者在同一脚本内以 marker 分段返回，本地解析；stash 条数通常个位数，`show` 逐条成本可接受。
+三者在同一脚本内以 marker 分段返回，本地解析；每条 git 调用失败即打 `#ERR` → 整面记 `unobserved:git-failed`（[禁止] 用空集冒充未观测）。本地侧同步补齐 untracked 面（`_stash_files`），避免「只含未跟踪件的 stash 得 0 文件」而误判可还原。
 
 ### D2 `restorable` 远端判定三态
 
-- `true`：全部改动文件的远端 blob 落在可达集内；
+- `true`：全部改动文件的远端 blob 落在**排除 `refs/stash` 后**的可达集内；
 - `false`：存在不可达文件（附清单）；
 - `undecidable`：`rev-list` 失败或 blob 解析失败 → 记 `undecidable:<reason>`，报告侧不得当 `true`。
 
 与本地侧三态同构；两侧判据同一正文（`safety-redlines.md` §三），实现只投影。
+
+**判据修正（实施中发现，经人裁决同批修，本次实测证据）**：既有本地实现用 `git rev-list --objects --all`，而 `--all` **包含 `refs/stash` 自身** → 活 stash 的 blob 必然「可达」，`restorable` 恒为 `true`（假绿）。临时仓实证：
+
+```
+stash@{0} 唯一内容 blob = 190e7a9d…
+rev-list --objects --all                      → 含 190e7a9d（判 true，假绿）
+rev-list --objects --exclude=refs/stash --all → 只剩 HEAD 的 df967b96（判 false，真实语义）
+```
+
+`--exclude` 必须置于 `--all` **之前**（反序实测无效）。修正口径：两侧统一为 `--exclude=refs/stash --all`，「可还原」= 删掉 stash 后仍可从**其他 ref** 还原。若按原口径镜像到目标机新面，等于把假绿复制到新来源，故同批修正。
+
 
 ### D3 字段与合并语义
 

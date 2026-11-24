@@ -317,27 +317,45 @@ def test_fetch_stashes_restorable_by_reachable_set(tmp_path, monkeypatch):
     def fake_git(dirpath, *args):
         if args[:2] == ("stash", "list"):
             return 0, "stash@{0}|" + "e" * 40 + "|On master: 保全 A\nstash@{1}|" + "f" * 40 + "|On master: 保全 B", ""
-        if args[:1] == ("show",):
-            ref = args[2]
+        if args[:2] == ("diff", "--name-status"):
+            ref = args[3]
             return 0, ("M\tkeep.txt\n" if ref.endswith("0}") else "M\tlost.txt\n"), ""
+        if args[:2] == ("rev-parse", "--verify"):
+            return 128, "", ""  # 无第三父（无未跟踪面）
         if args[:1] == ("rev-parse",):
-            return 0, "blob-keep" if "0}" in args[1] or "keep" in args[1] else "blob-lost", ""
+            return 0, ("blob-keep" if args[1].endswith("keep.txt") else "blob-lost"), ""
         if args[:2] == ("rev-list", "--objects"):
             return 0, "blob-keep commit-x", ""
         return 0, "", ""
 
     monkeypatch.setattr(worktree_inventory, "git", fake_git)
-    rows, source = worktree_inventory.fetch_stashes(str(tmp_path))
+    rows, source = worktree_inventory._fetch_local_stashes(str(tmp_path))
     assert source == "git"
     assert [r["ref"] for r in rows] == ["stash@{0}", "stash@{1}"]
     assert rows[0]["restorable"] is True and rows[0]["unreachable_files"] == []
     assert rows[1]["restorable"] is False and rows[1]["unreachable_files"] == ["lost.txt"]
     assert rows[0]["base_branch"] == "master"
+    assert all(r["machine"] == "local" and r["source"] == "local" for r in rows)
+
+
+def test_reachable_objects_excludes_stash_ref(monkeypatch):
+    """F-158：可达集 [必须] 排除 refs/stash（否则活 stash 恒判可还原 = 假绿）。"""
+    seen = []
+
+    def fake_git(dirpath, *args):
+        seen.append(args)
+        return 0, "blob-a commit-b", ""
+
+    monkeypatch.setattr(worktree_inventory, "git", fake_git)
+    assert worktree_inventory._reachable_objects(".") == {"blob-a"}
+    args = seen[0]
+    assert "--exclude=refs/stash" in args
+    assert args.index("--exclude=refs/stash") < args.index("--all")
 
 
 def test_fetch_stashes_unobserved_not_empty(tmp_path, monkeypatch):
     monkeypatch.setattr(worktree_inventory, "git", lambda *a, **k: (128, "", "not a git repository"))
-    rows, source = worktree_inventory.fetch_stashes(str(tmp_path))
+    rows, source = worktree_inventory._fetch_local_stashes(str(tmp_path))
     assert rows is None
     assert source.startswith("unobserved:git-failed:")
 
@@ -348,9 +366,63 @@ def test_fetch_stashes_dir_missing_no_git_call(monkeypatch):
         raise AssertionError("不应外呼 git")
 
     monkeypatch.setattr(worktree_inventory, "git", boom)
-    rows, source = worktree_inventory.fetch_stashes("/nonexistent-dir-xyz")
+    rows, source = worktree_inventory._fetch_local_stashes("/nonexistent-dir-xyz")
     assert rows is None
     assert source == "unobserved:dir-missing"
+
+
+def test_fetch_target_stashes_rows_and_tri_state(monkeypatch):
+    """目标机 stash 面：行含 machine/source；restorable 远端三态（不可判不得判可还原）。"""
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m101", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    sha0, sha1 = "a" * 40, "b" * 40
+    out = "\n".join([
+        worktree_inventory.STASH_MARK,
+        "stash@{0}|" + sha0 + "|On master: 保全 A",
+        "stash@{1}|" + sha1 + "|On master: 保全 B",
+        worktree_inventory.STASH_REACH_MARK,
+        "blob-keep commit-y",
+        worktree_inventory.STASH_DETAIL_MARK,
+        "#REF stash@{0}",
+        "#FILE keep.txt|blob-keep",
+        "#FILE lost.txt|blob-lost",
+        "#REF stash@{1}",
+        "#FILE odd.txt|-",
+    ])
+    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    rows, source = worktree_inventory.fetch_target_stashes(".")
+    assert source == "observed"
+    assert {r["machine"] for r in rows} == {"m101"}
+    assert all(r["source"] == "target" for r in rows)
+    r0 = next(r for r in rows if r["ref"] == "stash@{0}")
+    assert r0["restorable"] is False and r0["unreachable_files"] == ["lost.txt"]
+    r1 = next(r for r in rows if r["ref"] == "stash@{1}")
+    assert r1["restorable"] is None and r1["undecidable"] == "blob-unresolved"
+
+
+def test_fetch_stashes_dual_source_and_failure(monkeypatch):
+    """双源：本地成功时目标机未观测不连坐；两侧均未观测才置 None。"""
+    local_row = {"ref": "stash@{0}", "machine": "local", "source": "local", "restorable": True}
+    target_row = {"ref": "stash@{0}", "machine": "zzz", "source": "target", "restorable": True}
+    monkeypatch.setattr(worktree_inventory, "_fetch_local_stashes",
+                        lambda d, reachable=None: ([local_row], "git"))
+    monkeypatch.setattr(worktree_inventory, "fetch_target_stashes",
+                        lambda d: ([target_row], "observed"))
+    rows, sources = worktree_inventory.fetch_stashes(".")
+    assert sources == {"local": "git", "target": "observed"}
+    assert [r["machine"] for r in rows] == ["local", "zzz"]  # machine 稳定排序
+
+    monkeypatch.setattr(worktree_inventory, "fetch_target_stashes",
+                        lambda d: (None, "unobserved:ssh-failed:timeout"))
+    rows, sources = worktree_inventory.fetch_stashes(".")
+    assert sources == {"local": "git", "target": "unobserved:ssh-failed:timeout"}
+    assert rows and all(r["machine"] == "local" for r in rows)  # 本地结果不丢
+
+    monkeypatch.setattr(worktree_inventory, "_fetch_local_stashes",
+                        lambda d, reachable=None: (None, "unobserved:dir-missing"))
+    rows, sources = worktree_inventory.fetch_stashes(".")
+    assert rows is None  # 两侧均未观测 -> null，[禁止] 空集冒充
 
 def test_resolve_executable_uses_which(monkeypatch):
     """外部命令名经 which 解析（Windows .CMD 由 which 处理）；解析失败记 unresolved。"""

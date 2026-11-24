@@ -90,13 +90,13 @@
 
 ## stash 残留
 
-> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在可达对象集内）。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`（**双源**：本地 master 树 + 目标机 bare 仓，按 `machine` 分列）；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在**排除 `refs/stash`** 的可达对象集内）。[禁止] 随人读层重排改名或改列语义。
 
-| ref | 提交 | 改动文件面 | 可还原 |
-|---|---|---|---|
-| <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
+| 机器 | ref | 提交 | 改动文件面 | 可还原 |
+|---|---|---|---|---|
+| <machine / local> | <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
 
-- **stash 残留**：**契约小节**——`stashes_source ∈ observed / unobserved:<原因>`；可还原 = 全部改动件在可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
+- **stash 残留**：**契约小节**——`stashes_source` 为对象 `{local, target}`，逐值 ∈ `git` / `observed` / `unobserved:<原因>`，两侧均未观测置 `null`（[禁止] 空集冒充）；可还原 = 全部改动件在**排除 `refs/stash`** 的可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
 
 ## 生命周期对象清单
 

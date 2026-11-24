@@ -641,14 +641,48 @@ def _target_branch_summary(rows):
 
 
 def _reachable_objects(master_dir):
-    """`git rev-list --objects --all` 的可达对象集（判据机械投影）；失败返回 None。"""
-    code, out, _ = git(master_dir, "rev-list", "--objects", "--all")
+    """「stash 之外」可达对象集（判据机械投影）；失败返回 None。
+
+    [必须] `--exclude=refs/stash`（且置于 `--all` 之前）——`--all` 内含 `refs/stash`
+    自身，不排除则活 stash 的 blob 必然「可达」，`restorable` 恒真（假绿，F-158 实测）。
+    """
+    code, out, _ = git(master_dir, "rev-list", "--objects", "--exclude=refs/stash", "--all")
     if code != 0:
         return None
     return {ln.split(" ", 1)[0] for ln in out.splitlines() if ln}
 
 
-def fetch_stashes(master_dir, reachable=None):
+def _stash_files(master_dir, ref):
+    """stash 条目改动面：tracked（对第一父 diff）+ untracked（第三父 `^3` 树）。
+
+    返回 (files, {path: blob})。untracked 面 [禁止] 省略——只含未跟踪件的 stash
+    会得到空 files 而误判「可还原」（与 `--exclude` 假绿同族，F-158 实测）。
+    """
+    files, blobs = [], {}
+    code, out, _ = git(master_dir, "diff", "--name-status", ref + "^", ref)
+    if code == 0:
+        for ln in out.splitlines():
+            cols = ln.split("\t")
+            if len(cols) < 2:
+                continue
+            path = cols[-1].strip()
+            files.append(path)
+            rc, blob, _ = git(master_dir, "rev-parse", ref + ":" + path)
+            blobs[path] = blob.strip() if rc == 0 else ""
+    code3, out3, _ = git(master_dir, "rev-parse", "--verify", "--quiet", ref + "^3")
+    if code3 == 0 and out3.strip():
+        _, tree, _ = git(master_dir, "ls-tree", "-r", "--name-only", ref + "^3")
+        for ln in tree.splitlines():
+            path = ln.strip()
+            if not path or path in blobs:
+                continue
+            files.append(path)
+            rc, blob, _ = git(master_dir, "rev-parse", ref + "^3:" + path)
+            blobs[path] = blob.strip() if rc == 0 else ""
+    return files, blobs
+
+
+def _fetch_local_stashes(master_dir, reachable=None):
     """本地 stash 清单（只读）。返回 (rows|None, source)。
 
     source ∈ `git` / `unobserved:<reason>`；未观测时 rows = None。
@@ -670,19 +704,14 @@ def fetch_stashes(master_dir, reachable=None):
         if len(parts) < 3:
             continue
         ref, commit, subject = parts[0].strip(), parts[1].strip(), parts[2].strip()
-        m = re.match(r"On (\S+):", subject)
+        m = re.search(r"(?:WIP )?on (\S+):", subject, re.I)
         base_branch = m.group(1) if m else None
-        _, ns, _ = git(master_dir, "show", "--name-status", "--format=", ref)
-        files = []
-        for l in ns.splitlines():
-            cols = l.split("\t")
-            if len(cols) >= 2:
-                files.append(cols[-1].strip())
+        files, blobs = _stash_files(master_dir, ref)
         unreachable = []
         if reach is not None:
             for f in files:
-                rc2, blob, _ = git(master_dir, "rev-parse", ref + ":" + f)
-                if rc2 != 0 or blob.strip() not in reach:
+                blob = blobs.get(f, "")
+                if not blob or blob not in reach:
                     unreachable.append(f)
         rows.append({
             "ref": ref,
@@ -692,8 +721,148 @@ def fetch_stashes(master_dir, reachable=None):
             "files": files,
             "restorable": (len(unreachable) == 0) if reach is not None else None,
             "unreachable_files": unreachable,
+            "machine": "local",
+            "source": "local",
+            "undecidable": None,
         })
     return rows, "git"
+
+
+STASH_MARK = "===STASHPANEL==="
+STASH_REACH_MARK = "===STASHREACHPANEL==="
+STASH_DETAIL_MARK = "===STASHDETAILPANEL==="
+
+# 目标机 bare 仓 stash 面（一次 ssh 三段面板）。
+# bare 仓无工作树，[禁止] `git stash list`（报 "must be run in a work tree"）；
+# 改为 reflog 取条目、`diff` 取 tracked 面、第三父 `^3` 取 untracked 面。
+# 每条 git 调用失败即打 `#ERR`（[禁止] 静默空集）。
+_TARGET_STASH_SCRIPT = r"""echo {m1}
+git -C {repo} log -g --format='%gd|%H|%gs' refs/stash 2>/dev/null || echo "#ERR stash-log"
+echo {m2}
+git -C {repo} rev-list --objects --exclude=refs/stash --all 2>/dev/null || echo "#ERR rev-list"
+echo {m3}
+git -C {repo} log -g --format='%gd' refs/stash 2>/dev/null | while read -r r; do
+  echo "#REF $r"
+  git -C {repo} diff --name-status "$r^" "$r" 2>/dev/null | while IFS=$'\t' read -r st p; do
+    [ -z "$p" ] && continue
+    echo "#FILE $p|$(git -C {repo} rev-parse "$r:$p" 2>/dev/null || echo -)"
+  done
+  if git -C {repo} rev-parse --verify --quiet "$r^3" >/dev/null 2>&1; then
+    git -C {repo} ls-tree -r --name-only "$r^3" 2>/dev/null | while read -r p; do
+      [ -z "$p" ] && continue
+      echo "#FILE $p|$(git -C {repo} rev-parse "$r^3:$p" 2>/dev/null || echo -)"
+    done
+  fi
+done
+"""
+
+
+def _split_three_panels(out, first, second, third):
+    """按三个标记切面板；缺失标记的段落按空处理。"""
+    panels = {first: [], second: [], third: []}
+    current = None
+    for ln in out.splitlines():
+        s = ln.strip()
+        if s in panels:
+            current = s
+            continue
+        if current is not None:
+            panels[current].append(ln)
+    return panels[first], panels[second], panels[third]
+
+
+def fetch_target_stashes(master_dir):
+    """目标机 bare 仓 stash 面（只读）。返回 (rows|None, source)。
+
+    source ∈ `observed` / `unobserved:<reason>`；未观测时 rows = None。
+    `restorable` 与本地同构：改动件 blob 是否落在**排除 `refs/stash` 后**的可达集内；
+    远端不可判（可达集空 / blob 解析失败）记 `undecidable`，[禁止] 默认判可还原。
+    """
+    coords, why = _machine_coords(master_dir)
+    if not coords:
+        return None, "unobserved:" + str(why)
+    namespace = _project_namespace(master_dir)
+    if not namespace:
+        return None, "unobserved:project-namespace-missing"
+    repo = f"~/.andops/repos/{namespace}.git"
+    script = _TARGET_STASH_SCRIPT.format(
+        m1=STASH_MARK, m2=STASH_REACH_MARK, m3=STASH_DETAIL_MARK, repo=repo
+    )
+    rc, out, err = _remote_read(coords["host"], coords["ssh_user"], script)
+    if rc != 0:
+        tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
+        return None, "unobserved:ssh-failed:" + tail
+    head_panel, reach_panel, detail_panel = _split_three_panels(
+        out, STASH_MARK, STASH_REACH_MARK, STASH_DETAIL_MARK
+    )
+    bad = [ln.strip() for panel in (head_panel, reach_panel, detail_panel)
+           for ln in panel if ln.strip().startswith("#ERR")]
+    if bad:
+        return None, "unobserved:git-failed:" + bad[0].replace("#ERR ", "")
+    reach = {ln.split(" ", 1)[0].strip() for ln in reach_panel if ln.strip()}
+    reach_ok = bool(reach)
+    files_by_ref = {}
+    current = None
+    for ln in detail_panel:
+        s = ln.strip()
+        if s.startswith("#REF "):
+            current = s[len("#REF "):].strip()
+            files_by_ref[current] = []
+        elif s.startswith("#FILE ") and current is not None:
+            parts = s[len("#FILE "):].split("|")
+            if len(parts) >= 2:
+                files_by_ref[current].append((parts[0].strip(), parts[1].strip()))
+    rows = []
+    for ln in head_panel:
+        parts = ln.split("|", 2)
+        if len(parts) < 3:
+            continue
+        ref, commit, subject = (x.strip() for x in parts)
+        m = re.match(r"On (\S+):", subject)
+        entries = files_by_ref.get(ref, [])
+        unreachable, undecidable = [], None
+        for path, blob in entries:
+            if not reach_ok:
+                undecidable = "reach-unavailable"
+                break
+            if blob == "-":
+                undecidable = "blob-unresolved"
+                break
+            if blob not in reach:
+                unreachable.append(path)
+        rows.append({
+            "ref": ref,
+            "commit": commit,
+            "message": subject,
+            "base_branch": m.group(1) if m else None,
+            "files": [p for p, _b in entries],
+            "restorable": (len(unreachable) == 0) if undecidable is None else None,
+            "unreachable_files": unreachable,
+            "machine": coords["machine"],
+            "source": "target",
+            "undecidable": undecidable,
+        })
+    return rows, "observed"
+
+
+def fetch_stashes(master_dir, reachable=None):
+    """stash 清单（**本地 + 目标机 bare 仓双源**）。返回 (rows|None, sources)。
+
+    `sources` 为对象 `{local, target}`：`local ∈ git / unobserved:<reason>`；
+    `target ∈ observed / unobserved:<reason>`。两侧均未观测 -> rows = None
+    （[禁止] 用空集冒充未观测）。行内 `machine` / `source` 标明来源，按
+    `machine` → `ref` 稳定排序。
+    """
+    local_rows, local_source = _fetch_local_stashes(master_dir, reachable)
+    target_rows, target_source = fetch_target_stashes(master_dir)
+    rows = []
+    if local_rows is not None:
+        rows.extend(local_rows)
+    if target_rows is not None:
+        rows.extend(target_rows)
+    rows.sort(key=lambda r: (str(r.get("machine")), str(r.get("ref"))))
+    both_none = local_rows is None and target_rows is None
+    return (None if both_none else rows), {"local": local_source, "target": target_source}
 
 
 def merged_into_master(branch, master_dir):
