@@ -26,7 +26,7 @@
 
 - [ ] 4.1 `./norms/AGENTS-deploy.md` §三：`test` 与 `test --async` 条增「shared-runner Job [必须] 以提交时 HEAD 树快照为执行源，[禁止] 直接挂实时工作树；同 (ns, 指纹) 只物化一份；快照身份随一次性域留痕」；`test --collect` 条改写为三合一并写漂移处置。验证：`grep -n "执行树" ./norms/AGENTS-deploy.md` 命中新增义务句，且 `python skills/_shared/tests/check_norms.py .` rc=0。
 - [ ] 4.2 同文件 §五：一次性域条目增**唯一有界例外**（入口为测试 Job 物化的共享执行树快照：路径固定 `tmp/andops/<ns>/_tree/<fp8>/`、按 (ns, HEAD) 共享、随本域清理（无引用即清 / 年龄门清扫 / ns 回收）、[禁止] 供人使用、[禁止] 扩为通用代码副本或长期沙箱；其余「代码副本 / 验证装置」禁令不变）；§八 集群一次性负载条补「（含其执行树快照）」。验证：例外条款含全部四条限定；`check_norms.py .` rc=0。
-- [ ] 4.3 页脚「最后更新」刷为实施日、版本递增（`AGENTS.md` §六.2）；复跑 `python skills/_shared/tests/check_contracts.py` 与 `python skills/_shared/tests/check_skill_contracts.py`。验证：三支 checker 全 rc=0，且 §五 / §八 既有义务句逐条仍在。
+- [x] 4.3 页脚「最后更新」刷为实施日、版本递增（`AGENTS.md` §六.2）；复跑 `python skills/_shared/tests/check_contracts.py` 与 `python skills/_shared/tests/check_skill_contracts.py`。验证：三支 checker 全 rc=0，且 §五 / §八 既有义务句逐条仍在。
 
 ## 5. 集成验证与回归（design D9）
 
