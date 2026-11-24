@@ -1713,6 +1713,47 @@ def docs_triad(dirpath, iteration, exempt=False, ref="HEAD"):
     return result
 
 
+def lifecycle_instance(dirpath, iterations):
+    """C 实例表存在性与最小结构判定（契约 `lifecycle-object-contract.md` §四；F-161）。
+
+    判据：本轮被触碰迭代的 `dev-notes/feature/<迭代>/lifecycle.json` [必须] 存在，
+    且含 `iteration` / `branch` / `objects[]` 最小闭集。缺失 / 解析失败 / 结构非法
+    均判 `violated` 并给可执行修复路径。
+
+    分工（design D3）：本判定服务**门禁**（只看本轮迭代）；全仓审计面仍由
+    `check_lifecycle_object_list.py` 承担（其「无实例 = 合法通过」语义不变，
+    避免把 22+ 历史迭代误红）。历史迭代不在 `iterations` 内，不参与判定。
+    """
+    out = {"status": "ok", "iterations": {}, "reasons": []}
+    for it in iterations or []:
+        path = Path(dirpath) / "dev-notes" / "feature" / it / "lifecycle.json"
+        if not path.is_file():
+            out["iterations"][it] = "missing"
+            out["reasons"].append(
+                f"迭代 {it} 缺 C 实例表（dev-notes/feature/{it}/lifecycle.json；"
+                "契约 §四 要求 qualify 创建）——[必须] 产出后重跑（F-161）"
+            )
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            out["iterations"][it] = "broken"
+            out["reasons"].append(f"迭代 {it} 的 lifecycle.json 解析失败：{exc}")
+            continue
+        missing = [k for k in ("iteration", "branch", "objects") if k not in data]
+        if missing or not isinstance(data.get("objects"), list):
+            out["iterations"][it] = "broken"
+            out["reasons"].append(
+                f"迭代 {it} 的 lifecycle.json 结构非法："
+                f"{('缺键 ' + ' / '.join(missing)) if missing else 'objects 非数组'}"
+            )
+            continue
+        out["iterations"][it] = "ok"
+    if any(v != "ok" for v in out["iterations"].values()):
+        out["status"] = "violated"
+    return out
+
+
 def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET,
           review_base="master", profile="delivery", ref="HEAD", expected_scheme=None,
           engine_check=True):
@@ -1832,6 +1873,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         needed_layers = {}  # 全层无测试义务（D3：纯文档豁免 -> needed_layers 全空）
         plan_text = ""
         triad = docs_triad(dirpath, iteration, exempt=True)
+        lifecycle_inst = {"status": "exempt", "iterations": {}, "reasons": []}
     else:
         plan_text = plan_text_of(dirpath, iteration)
         # 计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 -> fail-closed
@@ -1890,6 +1932,8 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
                                  exempt=_pure_doc_exempt_now(dirpath, iteration, review_base, ref),
                                  ref=ref)
         reasons.extend(triad["reasons"])
+        lifecycle_inst = lifecycle_instance(dirpath, triad_iters)
+        reasons.extend(lifecycle_inst["reasons"])
 
     # 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
     # notes 不阻断（与 §1.1 的 test_units 退化同构）；声明之后证据缺失 / rc≠0 / 指纹不符
@@ -1939,6 +1983,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "per_check": per_check,
         "task_completeness": task_comp,
         "docs_triad": {k: v for k, v in triad.items() if k != "reasons"},
+        "lifecycle_instance": lifecycle_inst,
         "iteration_binding": {k: v for k, v in binding.items() if k != "reasons"},
         "evidence_source": evidence_source,
         "plan_source": iteration if plan_text else None,

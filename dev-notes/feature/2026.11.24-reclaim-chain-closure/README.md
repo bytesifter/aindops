@@ -7,8 +7,8 @@
 - 证据寻址默认落本目录 `test-reports/`。
 
 **批次**：2026.11.24
-**change 清单**：close-residue-ref-loop, enumerate-target-detached-worktrees, fix-dsh-scan-miss-reason, fix-target-reclaim-baseline, scan-target-stash-inventory
+**change 清单**：close-residue-ref-loop, create-lifecycle-json-at-qualify, enumerate-target-detached-worktrees, fix-dsh-scan-miss-reason, fix-target-reclaim-baseline, scan-target-stash-inventory
 **内容面**：code
 
 **最后更新**：2026-11-24
-**版本**：0.1
+**版本**：0.2
