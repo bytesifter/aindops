@@ -29,7 +29,7 @@
 
 ## 三、引擎绑定的正确写法与常见陷阱
 
-| 写法 | 判定 | 说明 |
+| 写法 | 预期判定（由 norms §三派生） | 说明 |
 |------|------|------|
 | `skills/_shared/worktree_inventory.py --only` | [通过] | 脚本存在且 `--only` 命中参数解析段 |
 | `skills/_shared/scripts/ledger/ledger.py --item --ledger` | [通过] | 每个 `--x` 均须命中 |
@@ -38,8 +38,7 @@
 | `skills/_shared/worktree_inventory.py`（无参数串） | [失败] | 有真实绑定参数却留空，属漏声明 |
 | `不适用（无引擎消费面）` | [通过] | 仅当确无引擎消费面；[禁止] 用此措辞掩盖真实参数 |
 
-- 路径基准与「参数解析段」的具体判据见 `norms/AGENTS-skill.md` §三；本表只示范正误形态。
-- 参数解析段 = `argparse` 的 `add_argument(...)`、`case "$1"` 的 `--x)` 分支、或 `getopts` 选项串之一；**注释 / 文档串里的 `--x` 字样不算命中**（否则「写了但没人消费」会被误判为绿）。
+- 路径基准与「参数解析段」的具体判据见 `norms/AGENTS-skill.md` §三；本表只示范正误形态，判定结论以该节判据为准。
 
 ## 四、与「加载面零参数」的关系
 
