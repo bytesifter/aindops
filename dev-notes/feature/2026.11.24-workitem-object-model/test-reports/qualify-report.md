@@ -11,7 +11,7 @@
 
 - 本轮验证：unit / systest 全绿（unit 708 + 115、systest 29），e2e 整包 fail 且原因归既有 F-162（`entry-contract` 演练步），非本轮改动引入。
 - 证据：3 层产出（unit×2 单位、systest、e2e）；`latest/` 8 件 + `runs/` 13 件已回传并通过名称集合与逐件 SHA256 对拍。
-- 需要你处理 / 异常：下游项目缺册即红（新发现，建议承接 `seed-ledger-pages-on-update`）；台账重定交接待办未执行（master 侧）。
+- 需要你处理 / 异常：`and-feature-assess` = **block**（e2e 已知红 F-162）→ 验证产物已提交未推送，待裁决；另：下游项目缺册即红（建议承接 `seed-ledger-pages-on-update`）、台账重定交接待办未执行（master 侧）。
 
 ## 门禁判定
 
@@ -40,7 +40,7 @@
 | 8. 构建/部署 | 执行 | `build` 幂等（零工作负载、零镜像）；`up` 幂等确保 ns `andops-feature-workitem-object-model` |
 | 9. 系统内 / 端到端 | 执行 | systest 29/29 pass（38s；首跑单套件偶发红，见偏差记账）；e2e fail（`entry-contract` 演练步，归 F-162） |
 | 10. 证据 | 执行 | `latest/` 8 件 + `runs/` 13 件回传；名称集合相等、逐件 SHA256 相等、目标机工作树 `git status` 空（③ 满足） |
-| 11. 提交并推送 | 执行 | 验证产物 + `lifecycle.json` 提交后再次 `push` |
+| 11. 提交并推送 | 阻塞 | 验证产物 + `lifecycle.json` + static 证据已本地提交（`ef22f2b8` / `c851e07a`）；`and-feature-assess` 返回 `recommended_disposition=block`（e2e fail 归 F-162），按停止纪律未推送，交人裁决 |
 
 ## 偏差记账
 
@@ -51,6 +51,7 @@
 | 前置门禁 C 表 | `check_lifecycle_object_list.py` 全仓 rc=1（18 条） | 18 条全在历史实例 `2026.11.22-docs-restructure`（F-159 存量数据债务）；本迭代实例 0 findings，按「历史冻结实例不回改」记账继续 |
 | 前置门禁机器取值 | 命中 1 条（`design.md:103`） | 复核为台账引用行、无机器语义（consistency-report S1）；advisory 非阻断 |
 | 台账交接 | M 重定 6 条 / T 重定 3 条未执行 | 单写者红线（`AGENTS-docs.md` §1.8）；交接待办已写迭代 README，master 侧执行 |
+| 迭代解析 | 引擎按分支解析迭代失败（plan/evidence 均 missing，扫描 0 根），显式 `--iteration` 后 unit/systest/e2e 正常寻址 | F-02 复发面（入口迭代解析仍以页脚 `**分支**` 为键，而本轮按声明制未写该行）；本报告按显式 `--iteration` 取证，作为 F-02 的又一实证 |
 
 ## 三件套语义对齐结论（AI 判定）
 
@@ -72,6 +73,7 @@
 | 新（待登记） | F | 共享 runner 下 `and-machine-provision/tests/owner-coverage.test.sh` 首轮偶发 rc=1，单跑不可复现 | 拟立 `investigate-systest-suite-flake`（记录首跑环境、Job 并发面；暂记观察） |
 | F-162 | F（既有） | e2e `entry-contract` 演练步 7 断言红（本轮复现同一失败面） | 既有承接 `fix-entry-contract-dup-assertions`（批次 1 / `pin-contract-test17-evidence-sandbox`）；本轮仅更新进展 |
 | F-159 | F（既有） | C 表存量实例红 18 条（历史 `2026.11.22-docs-restructure`） | 既有承接 `fix-legacy-lifecycle-instances`（master 侧裁决） |
+| F-02（复发） | F（既有） | qualify 引擎按分支解析迭代失败，需显式 `--iteration`；本轮按声明制未写页脚 `**分支**` 行 | 既有 `align-entry-iteration-parse`（拟立）；建议与 F-153 同批裁决 |
 | D-29 / D-32 / D-37 / F-115 | D/F（既有） | 本轮四条承接项实现完成（tasks 全完、证据出） | 交 master 侧 `and-feature-admit` 归档阶段按承接反查关闭；M/T 重定交接待办同窗执行 |
 
 ## 阶段耗时与目标（optional）
