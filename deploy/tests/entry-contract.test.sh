@@ -907,8 +907,10 @@ t "(11-e) runner rc=2 → summary.status=not_executed" "not_executed" "$(jqf "${
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 set_domain_fact "andops-unit-cli-deadbeef" 0 2 0
 printf 'andops-unit-cli-deadbeef\n' >"${latestdir}/.handle"   # F-59：三档失败后认领行保留的判定面
-mkdir -p "${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef"
-printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef/tree.meta"   # F-59：身份齐备 -> 断言走到指纹漂移档
+# 先物化完整快照（否则会先撞完整性判据），再把身份件 fp8 改为与句柄一致、sha 保留 HEAD → 走到漂移档。
+tree_fixture_f59
+mv "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef"
+printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef/tree.meta"
 rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --collect --job "andops-unit-cli-deadbeef" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
 t "(11-f) 指纹不符非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
@@ -1475,8 +1477,7 @@ t "(17-h) 主 shell 不 unset 沙箱基座（源码形态守卫）" "0" \
 # ================================================================
 # 驱动：异步 unit 提交（stub PATH + 共享快照）；(18-e) 以 env -u 关闭脏树旁路复验默认档。
 N18_ERR="${WORK}/err18"
-tree18() { printf '%s/%s/_tree/%s' "${ANDOPS_HOME:-${WORK}/home}" "$1" "$2"; }
-path18="$(tree18 "${ns_expect}" "${fp8}")"
+path18="${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"   # 与 run_test_async17 的 ANDOPS_HOME 同一基座
 
 reset_lib
 rm -rf "${path18}"   # 从零物化一次，供幂等复用断言
@@ -1498,6 +1499,7 @@ _ct18a="$(sed -n 's/^created_at=//p' "${path18}/tree.meta" 2>/dev/null | head -1
 reset_lib; rc=0
 RC_JOB_STATE=absent run_test_async17 >/dev/null 2>&1 || rc=$?
 _ct18b="$(sed -n 's/^created_at=//p' "${path18}/tree.meta" 2>/dev/null | head -1)"
+t "(18-i) 首次物化留痕非空" "1" "$([ -n "${_ct18a}" ] && echo 1 || echo 0)"
 t "(18-i) 复用路径 created_at 不变（幂等）" "${_ct18a}" "${_ct18b}"
 
 # ---- (18-e) 受控脏树：默认档（无 ANDOPS_ALLOW_DIRTY）拒提交 ----
