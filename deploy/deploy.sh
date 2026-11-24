@@ -1273,10 +1273,15 @@ verb_test() {
                 die "test --collect：句柄 ${job} 未达终态（进行态——先用 wait --job ${job} 等待终态再收证）" ;;
         esac
         [ -d "${dom_rc}" ] || die "test --collect：一次性域 ${dom_rc} 不存在（Job 未产出或已被清扫/收证——防重收由域已清承担，D6）"
+        # 快照身份（F-59 / design D5）：句柄 fp8 = 快照记录 = 当前树；无记录即拒收（含旧入口版本提交，无兼容窗口）
+        local col_tree
+        col_tree="$(tree_of_ns_fp8 "${ns_col}" "${col_fp8}")"
+        [ -f "${col_tree}/tree.meta" ] || die "test --collect：快照身份缺失（${col_tree}/tree.meta 不存在）——本 Job 由旧入口版本提交（无兼容窗口）：[禁止] 收证；请 recycle --ns ${ns_col} 清域后按本轮入口重新提交（合法路径要求收证先于合并，跨版本存活视为弃单 / 调试遗留）"
+        grep -qxF "fp8=${col_fp8}" "${col_tree}/tree.meta" || die "test --collect：快照指纹与句柄不符（${col_tree}/tree.meta 无 fp8=${col_fp8}；域被改动或句柄伪造）：[禁止] 收证（快照、域与认领行保留）"
         # 收证即派生（design D1）：指纹校验 → derive_verdict → evidence_emit（latest 双文件 + runs 归档）。
         # [禁止] 把一次性域裸文件直接 cp 进 latest：双文件形状是 §3.2 契约，裸文件既不可寻址也会残留。
         fp_full="$(fingerprint)"; fp_cur="${fp_full:0:8}"
-        [ "${fp_cur}" = "${col_fp8}" ] || die "test --collect：指纹不符（句柄 ${col_fp8} vs 当前树 ${fp_cur}）——[禁止] 收证与执行树不一致（取证后须冻结树）"
+        [ "${fp_cur}" = "${col_fp8}" ] || die "test --collect：执行树已固定为快照 ${col_fp8}，当前树指纹已漂移为 ${fp_cur}——证据对当前树无效：[禁止] 收证（快照、域与认领行保留）；处置：把当前树恢复到快照 sha（见 ${col_tree}/tree.meta）后重收"
         carrier="$(test_units_for "${col_layer}" 2>/dev/null | tr -d '\r' | awk -v u="${col_unit}" '$1==u{print $2; exit}')"
         job_terminal=0; [ "${rc_poll}" = "1" ] && job_terminal=1
         if [ "${col_layer}" = "static" ]; then
