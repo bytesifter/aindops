@@ -19,10 +19,16 @@
 
 ### D2 去误因 = 基线对齐（主力处置，先例推广）
 
-1. 读 bare `master` 尖端与 `origin/master` 尖端，比较是否落后；
-2. 落后即快进，**经基准工作树推进**（绕开 checked-out 拒绝）：`git -C ~/.andops/worktrees/andops/master fetch origin master && git -C ~/.andops/worktrees/andops/master merge --ff-only FETCH_HEAD`；
-3. 复核 bare `master` = `origin/master`，前后 SHA 写入报告（基线对齐留痕）；
-4. 对齐后重试 `-d`：通过 = 已回收；仍拒 = 判 `unmerged`，保留 + 记因。
+**git 语义（实施实测，2026-11-24）**：`branch -d` 的「已合并」检查**先看 upstream、再看 HEAD**——
+
+- ref 配了 upstream 且 upstream 已合并 → 直接放行，**与基线无关**（实测在 bare `master` 陈旧时仍 `rc=0`，仅告警「merged to upstream but not yet merged to HEAD」）；
+- ref **无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧时才会 `not fully merged` 假拒。
+
+故「是否需要对齐」由 `%(upstream)` 决定；对齐只对无 upstream 的 ref 生效。既有先例（`safety-redlines.md` §三 末条摘 upstream）与本节是同一逻辑的两面：**去误因**（摘过期 upstream 或对齐基线）→ 原守卫仍把关。
+
+1. 读 bare `master` 尖端与 `origin/master` 尖端，落后即快进，**经基准工作树推进**（绕开 checked-out 拒绝）：`git -C ~/.andops/worktrees/andops/master fetch origin master && git -C ~/.andops/worktrees/andops/master merge --ff-only FETCH_HEAD`；
+2. 复核 bare `master` = `origin/master`，前后 SHA 写入报告（基线对齐留痕）；
+3. 对齐后重试 `-d`：通过 = 已回收；仍拒 = 判 `unmerged`，保留 + 记因。
 
 与 `safety-redlines.md` §三 末条的差异只在「误因形态」：那边是 upstream 配置，这边是 bare 基线；**处置结构完全相同**（去误因 → 原守卫仍把关）。
 

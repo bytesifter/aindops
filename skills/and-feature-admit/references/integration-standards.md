@@ -61,12 +61,23 @@
 
 | 对象 | 归谁 | 编排要点 |
 |------|------|---------|
-| 目标机工作树 | 本 skill | ssh 直驱目标机 git `worktree remove`；[禁止] `--force`，git 拒绝即停 |
+| 目标机工作树 | 本 skill | 先按 §五.1「基线对齐」推进目标机基线；ssh 直驱目标机 git `worktree remove`；[禁止] `--force`，git 拒绝即停 |
+| 目标机 bare 仓分支 ref（无树承载） | 本 skill | 基线对齐后由 `git -C ~/.andops/repos/<project>.git branch -d <分支>` 把关；拒绝时按假拒两态归因（`baseline-stale` → 重试对齐；`unmerged` → 保留记因）；[禁止] 就地 `-D` / `update-ref -d` |
 | ns + 镜像 tag | **标准入口** | `recycle --env <活跃环境> --branch <分支>`（幂等，可安全重入） |
 | Job / pod / 一次性域 | **入口** | 持有期由 `ttlSecondsAfterFinished` 兜底，`test --collect` 收证即清；域随 ns 连带 GC |
 | 远端 `feature` 分支 | 本 skill | 合并后 [必须] 删除**本次**的远端分支，尖端 SHA 记入报告（远端删除不可回滚，SHA 是唯一还原线索）；存量远端分支走 `and-feature-discard` 授权回收 |
 | 会话（`host` 对象） | 本 skill | `archive_session` 直驱（传 `wait_cleanup_ms` 有界等待）→ 复核 `archivedSessionIds` → 结果入报告；`cleanup` 只陈述状态，**不当作工作树已删的证据**。宿主拒绝记「宿主拒绝」；无该工具记「通道不可用」并回退宿主 UI 交人（保留 `blocked-host`），[禁止] 交给只读的 `and-env-tidy` |
 | 本地工作树 / 本地分支 | 本 skill | 先按 `../../_shared/references/safety-redlines.md` §三 判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；删除**载体无关**（`git worktree remove` 或宿主受控入口，选定一个后 [禁止] 混用）；本地分支删除前 [必须] 摘除 upstream 误拒（`--unset-upstream` → `branch -d`，`-d` 仍把关，全程 [禁止] `-D` / `--force`） |
+
+### 五.1 目标机基线对齐（目标机侧回收前置）
+
+[必须] 目标机 git 侧动作（工作树移除 / 分支 ref 删除）之前执行基线对齐；判据与归因的唯一正文在 `../../_shared/references/reclaim-contract.md` §二（分支可删性 = 对**本地** master 的 ancestor 成立），本节只写编排：
+
+1. 读 bare `master` 与 `origin/master` 尖端，落后即快进——**经基准工作树**推进（绕开「checked out at worktree」拒绝）：`git -C ~/.andops/worktrees/<project>/master fetch origin master && git -C ~/.andops/worktrees/<project>/master merge --ff-only FETCH_HEAD`；只快进、不改写提交，前后 SHA 双留痕入报告。
+   - **何时需要对齐（git 语义）**：`branch -d` 的「已合并」检查**先看 upstream、再看 HEAD**。ref 配了 upstream 且 upstream 已合并 → 与基线无关，直接可删；**无 upstream** 的 ref 才按 bare `master` 判，基线陈旧即假拒。故 [必须] 先探 `%(upstream)`，仅对**无 upstream** 的 ref 做基线对齐。
+2. 对齐后再执行 `branch -d`；仍被拒则按两态归因：`baseline-stale`（本地 `merge-base --is-ancestor <tip> origin/master` 通过 → 基线问题）记因并重试对齐；`unmerged`（判据不通过）保留 + 记因，[禁止] 就地升级 `-D`。
+3. 对齐失败（`--ff-only` 不可达 / 工作树不可用）→ 该对象停、记 `baseline-stale:unrefreshed`；其余对象照常处置（单对象记因不连坐）。
+4. 去误因失败且已获**逐对象授权**时，才可走 `../../_shared/references/reclaim-contract.md` §三 既有 `authorized` 通道（前置四件：本地 ancestor 复核 + 尖端未变 + 逐对象授权 + SHA 留痕）；报告记 `path=authorized`，因由另栏写 `baseline-stale:unrefreshed`（[禁止] 新增 `path` 取值）。
 
 - **会话前置**：本地工作树所属会话已归档或不存在才可删——归档在删工作树之前执行；仍未归档则记 `不应删（会话未归档）`，保留并写交接项。
 - 删除结果（目标机工作树 / ns / 镜像 tag / 宿主记录是否消失 / 目录 / 分支 / Job 与 pod 是否已清）记入收口报告；未收敛项记原因并入「异常」，[必须] 交 `and-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `and-env-tidy`（只读）。对象归属与术语见 `../../../norms/AGENTS-deploy.md` §五 / §八。**已合并载体带不可还原未跟踪 / 忽略件**（判据① 未全满足）→ [必须] 记 `blocked-human` + 在 `## 已合并载体残留（无主）` 的「未收敛项」栏标注「不可还原（N 件）」，交 discard **逐对象授权**；[禁止] 以「已合并」假定乙档无损。
