@@ -119,7 +119,7 @@
 
 [必须] **一轮一个证据目录**：全部入口调用（unit / systest / e2e / static）[必须] 经**同一显式 `EV_ROOT` / `EV_LATEST`** 驱动——`EV_ROOT` = 本轮档案袋 `evidence/` 目录（与报告目录同名时间戳）、`EV_LATEST` = `.`；[禁止] 逐层各自解析证据根（缺省时入口按调用时刻现造目录，轮内多层即分裂多目录）。
 
-[必须] **长动作异步**的三件顺序按 `../../_shared/references/closeout-orchestration.md` §二 执行；判定只读 `summary.json`，[禁止] 以 wait 退出码作结论。
+[必须] **长动作异步**的三件顺序按 `../../_shared/references/closeout-orchestration.md` §二 执行；判定只读 `summary.json`，[禁止] 以 wait 退出码作结论。`test --collect` 因执行树漂移拒收时（判据见 `../../../norms/AGENTS-deploy.md` §三）[必须] 先恢复树到快照 `tree.meta` 的 `sha` 后重收或重跑，判定仍只读 `summary.json`。
 
 [必须] **覆盖强度按 profile**（`delivery` 全层 / `unit-only` 仅 unit）；[禁止] 继承 feature 计划的 `not_needed`（见 §3.1）；T2 跳层 [必须] 有独立人工确认记录。
 

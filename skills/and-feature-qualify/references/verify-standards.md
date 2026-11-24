@@ -139,6 +139,8 @@
 
 [必须] 目标机运行期原始件**收证后回传入库**：入口 `test --collect` 取到的 `runs/` 闭集件（文件名闭集见 `../../../norms/AGENTS-test.md` §3.2，[禁止] 日志类 `*.log`）[必须] 回传为本迭代 `dev-notes/feature/<迭代>/test-reports/runs/` 下的同名文件，[禁止] 只留目标机一份（目标机是唯一副本时，下一次回收即永久丢失）。
 
+- **collect 因执行树漂移拒收**：`test --collect` 的收证三合一不符（判据见 `../../../norms/AGENTS-deploy.md` §三）时 [必须] 先把当前树恢复到快照 `tree.meta` 的 `sha` 后重收，或按本轮入口重跑；判定仍只读 `summary.json`，[禁止] 以 `wait` 退出码作结论。
+
 - **批次范围包含 static / checks**：`test --layer static` 的 `checks/*.json` 与 `runs/` 件同属强制回传面，[禁止] 因「件小 / 快」跳过；准出前置按 §三 第 11 门比对两侧集合。
 
 [必须] **回传验收**（逐项可机械判）：① 文件名集合相等（目标机 `runs/` 与迭代 `runs/` 无差集）；② 逐件 blob 相等（两侧各 `git hash-object` 比对）；③ 目标机该分支工作树 `git status --porcelain -uall` 输出为空（「证据不入工作树」判据，权威见 `../../../norms/AGENTS-test.md` §3.2）。任一不满足 → [必须] 记 `回传失败（项名）` 并在验证报告列出未回传 / 不一致件，[禁止] 以「已收集」替代回传事实。

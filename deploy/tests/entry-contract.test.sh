@@ -63,6 +63,8 @@ ITER_DIR=""      # (6i) 临时迭代目录（cleanup 兜底，防中断留垃圾
 GUARD_DIR=""     # (6n) 页脚守卫负例目录（同上）
 D6D_DIR=""       # (6d) 日粒度解析用例目录（同上；kubectl 守卫内赋值）
 D6M_DIR=""       # (6d) 月粒度退役负例目录（同上）
+D18_DIRTY=""     # (18) 受控脏树夹具（非排除段，测试自造自删）
+D18_EXCLUDED=""  # (18) 排除段内夹具（验证排除面过滤）
 cleanup() {
     bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1
     bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH:-}" >/dev/null 2>&1
@@ -72,6 +74,8 @@ cleanup() {
     [ -n "${GUARD_DIR}" ] && rm -rf "${GUARD_DIR}"
     [ -n "${D6D_DIR}" ] && rm -rf "${D6D_DIR}"
     [ -n "${D6M_DIR}" ] && rm -rf "${D6M_DIR}"
+    [ -n "${D18_DIRTY}" ] && rm -f "${D18_DIRTY}"
+    [ -n "${D18_EXCLUDED}" ] && rm -f "${D18_EXCLUDED}"
     rm -rf "${WORK}" 2>/dev/null
 }
 trap cleanup EXIT
@@ -819,8 +823,10 @@ creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 # F-59 夹具：手工造的一次性域需补共享快照身份（与真实提交形态一致；collect 三合一的前提）
 tree_fixture_f59() {
     local t="${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"
-    mkdir -p "${t}"
-    printf 'source=HEAD\nsha=%s\nfp8=%s\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" "${fp8}" >"${t}/tree.meta"
+    # 真实物化（含完整条目）：collect 判据二按 sha 复算条目数，纯 meta 桩会被判「快照不完整」。
+    rm -rf "${t}"
+    AM_LIB_ONLY=1 ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
+        bash -c '. "$1"; tree_snapshot_to "$2" "$3" >/dev/null' bash "${ENTRY}" "${ns_expect}" "${fp8}" >/dev/null 2>&1
 }
 
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${SANDBOX}/latest/unit/cli/.handle"   # 预置认领行（模拟提交时写入）
@@ -847,6 +853,7 @@ PY_EOF
 t "(11-a) summary 六字段齐（layer/unit/status/fingerprint/carrier/counts）" "ok" "${j}"
 t "(11-a) 认领行移除（collect 后本句柄行不在认领锚）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${latestdir}/.handle" 2>/dev/null && echo 0 || echo 1)"
 t "(11-a) 一次性域用后即清（job 目录已删）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
+t "(11-a) 快照无引用即清（D6）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 0 || echo 1)"
 
 # ---- (11-b) 句柄校验：非法格式 / 非 ns 归属拒绝 ----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
@@ -884,25 +891,80 @@ t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "$
 
 # ---- (11-e) 失败收证：证据状态由域内事实派生（rc=1 → fail；rc=2 → not_executed）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+tree_fixture_f59
 set_domain_fact "andops-unit-cli-${fp8}" 1 2 1
 rc=0; run_collect || rc=$?
 t "(11-e) 失败现场 collect rc=0（收证成功，判定交证据）" "0" "${rc}"
 t "(11-e) runner rc=1 → summary.status=fail" "fail" "$(jqf "${latestdir}/summary.json" status)"
 t "(11-e) fail 证据含 reason" "1" "$(jqf "${latestdir}/summary.json" reason | grep -q . && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+tree_fixture_f59
 set_domain_fact "andops-unit-cli-${fp8}" 2 2 0
 rc=0; run_collect || rc=$?
 t "(11-e) runner rc=2 → summary.status=not_executed" "not_executed" "$(jqf "${latestdir}/summary.json" status)"
 
-# ---- (11-f) 指纹拒绝：句柄 fp8 与当前树不符 → 不收证（证据与执行树必须对应）----
+# ---- (11-f) 指纹漂移：句柄 fp8 与当前树不符 → 不收证（证据与执行树必须对应）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 set_domain_fact "andops-unit-cli-deadbeef" 0 2 0
+printf 'andops-unit-cli-deadbeef\n' >"${latestdir}/.handle"   # F-59：三档失败后认领行保留的判定面
 mkdir -p "${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef"
-printf 'source=HEAD\nsha=fixture\nfp8=deadbeef\ncreated_at=fixture\n' >"${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef/tree.meta"   # F-59：身份齐备 -> 断言走到指纹漂移档
+printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef/tree.meta"   # F-59：身份齐备 -> 断言走到指纹漂移档
 rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --collect --job "andops-unit-cli-deadbeef" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
 t "(11-f) 指纹不符非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
-t "(11-f) 报错含「指纹」" "1" "$(grep -q '指纹' "${COLL_ERR}" && echo 1 || echo 0)"
+t "(11-f) 报错含两侧指纹与快照 sha" "1" \
+  "$(grep -q '指纹' "${COLL_ERR}" && grep -qF 'deadbeef' "${COLL_ERR}" && grep -qF "${fp8}" "${COLL_ERR}" && grep -qF "$(git -C "${REPO_ROOT}" rev-parse HEAD)" "${COLL_ERR}" && echo 1 || echo 0)"
+t "(11-f) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef" ] && echo 1 || echo 0)"
+t "(11-f) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-deadbeef" ] && echo 1 || echo 0)"
+t "(11-f) 失败后认领行保留" "1" "$(grep -qxF 'andops-unit-cli-deadbeef' "${latestdir}/.handle" && echo 1 || echo 0)"
+
+# ---- (11-h) 快照身份缺失：无 tree.meta 一律拒收（旧入口版本无兼容窗口，D5 判据一）----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
+rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"
+rc=0; run_collect || rc=$?
+t "(11-h) 无 tree.meta 拒收（非零退出）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(11-h) 文案点名快照身份缺失与旧入口处置" "1" \
+  "$(grep -q '快照身份缺失' "${COLL_ERR}" && grep -q '旧入口版本' "${COLL_ERR}" && grep -q 'recycle --ns' "${COLL_ERR}" && echo 1 || echo 0)"
+t "(11-h) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-h) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "${latestdir}/.handle" && echo 1 || echo 0)"
+
+# ---- (11-i) 快照指纹与句柄不符：meta fp8 ≠ 句柄 fp8 即拒收（D5 判据一）----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
+mkdir -p "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"
+printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}/tree.meta"
+rc=0; run_collect || rc=$?
+t "(11-i) 快照指纹与句柄不符拒收" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(11-i) 文案含 meta 与句柄两侧 fp8" "1" \
+  "$(grep -q '快照指纹与句柄不符' "${COLL_ERR}" && grep -qF 'deadbeef' "${COLL_ERR}" && grep -qF "${fp8}" "${COLL_ERR}" && echo 1 || echo 0)"
+t "(11-i) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
+t "(11-i) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-i) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "${latestdir}/.handle" && echo 1 || echo 0)"
+
+# ---- (11-j) 快照不完整：已物化快照被截断后 collect 复算条目数拒收（D5 判据二）----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
+tree_fixture_f59
+rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}/deploy"   # 人为截断（条目数少于 sha 树）
+rc=0; run_collect || rc=$?
+t "(11-j) 快照不完整拒收（非零退出）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(11-j) 文案含「快照不完整」与两侧条目数" "1" \
+  "$(grep -q '快照不完整' "${COLL_ERR}" && grep -q '条目' "${COLL_ERR}" && echo 1 || echo 0)"
+t "(11-j) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
+t "(11-j) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-j) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "${latestdir}/.handle" && echo 1 || echo 0)"
+
+# ---- (11-k) 有在途引用不清理：另一认领锚仍引用同 fp8 -> collect 后快照保留（D6）----
+creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
+printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
+mkdir -p "${SANDBOX}/latest/systest/andops"
+printf 'andops-systest-andops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/andops/.handle"   # 在途引用
+tree_fixture_f59
+rc=0; run_collect || rc=$?
+t "(11-k) 有在途引用时 collect 仍成功" "0" "${rc}"
+t "(11-k) 快照因仍有引用而保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
+rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/andops/.handle"
 
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
@@ -1416,7 +1478,9 @@ N18_ERR="${WORK}/err18"
 tree18() { printf '%s/%s/_tree/%s' "${ANDOPS_HOME:-${WORK}/home}" "$1" "$2"; }
 path18="$(tree18 "${ns_expect}" "${fp8}")"
 
-reset_lib; rc=0
+reset_lib
+rm -rf "${path18}"   # 从零物化一次，供幂等复用断言
+rc=0
 RC_JOB_STATE=absent RC_APPLY_BODY="${WORK}/apply18.body" \
     run_test_async17 || rc=$?
 t "(18-a) 提交成功（快照存在时的常规路径）" "0" "${rc}"
@@ -1427,10 +1491,18 @@ t "(18-b) apply 体 /work 改 emptyDir（不再挂实时工作树）" "1" \
 t "(18-c) 容器 args 以 cp -a /src/. /work/ 起首" "1" \
   "$(grep -q 'cp -a /src/. /work/' "${WORK}/apply18.body" && echo 1 || echo 0)"
 t "(18-d) 共享快照身份 tree.meta 四键齐" "4" \
-  "$(_f="$(find "${WORK}/home/tmp/andops" -name tree.meta -type f 2>/dev/null | head -1)";      [ -n "${_f}" ] && grep -cE '^(source|sha|fp8|created_at)=' "${_f}" || echo 0)"
+  "$([ -f "${path18}/tree.meta" ] && grep -cE '^(source|sha|fp8|created_at)=' "${path18}/tree.meta" || echo 0)"
 
+# ---- (18-i) 幂等复用：同 (ns, 指纹) 第二次提交不重物化（created_at 不变）----
+_ct18a="$(sed -n 's/^created_at=//p' "${path18}/tree.meta" 2>/dev/null | head -1)"
 reset_lib; rc=0
-RC_JOB_STATE=absent env -u ANDOPS_ALLOW_DIRTY run_test_async17 >/dev/null 2>&1 || rc=$?
+RC_JOB_STATE=absent run_test_async17 >/dev/null 2>&1 || rc=$?
+_ct18b="$(sed -n 's/^created_at=//p' "${path18}/tree.meta" 2>/dev/null | head -1)"
+t "(18-i) 复用路径 created_at 不变（幂等）" "${_ct18a}" "${_ct18b}"
+
+# ---- (18-e) 受控脏树：默认档（无 ANDOPS_ALLOW_DIRTY）拒提交 ----
+D18_DIRTY="${REPO_ROOT}/deploy/.contract-dirty-$RANDOM-$RANDOM"
+printf 'dirty fixture\n' >"${D18_DIRTY}"
 reset_lib; rc=0
 RC_JOB_STATE=absent env -u ANDOPS_ALLOW_DIRTY \
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
@@ -1438,8 +1510,26 @@ RC_JOB_STATE=absent env -u ANDOPS_ALLOW_DIRTY \
 t "(18-e) 默认档脏树拒提交（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(18-e) 报错点名「提交前置」与首个路径" "1" \
   "$(grep -q '提交前置' "${N18_ERR}" && grep -q '首个' "${N18_ERR}" && echo 1 || echo 0)"
-t "(18-g) 测试缝生效：ANDOPS_ALLOW_DIRTY=1 下同一脏树可提交" "0" \
-  "$(reset_lib; RC_JOB_STATE=absent run_test_async17 >/dev/null 2>&1; echo $?)"
+rm -f "${D18_DIRTY}"; D18_DIRTY=""
+
+# ---- (18-f) 排除段内改动不触发拒提交（指纹排除面单一权威）----
+mkdir -p "$(dirname "${REPO_ROOT}/dev-notes/test-reports/.contract-excluded-x")" 2>/dev/null || :
+D18_EXCLUDED="${REPO_ROOT}/dev-notes/test-reports/.contract-excluded-$RANDOM-$RANDOM"
+printf 'excluded fixture\n' >"${D18_EXCLUDED}"
+reset_lib; rc=0
+RC_JOB_STATE=absent env -u ANDOPS_ALLOW_DIRTY \
+    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >/dev/null 2>"${N18_ERR}" || rc=$?
+t "(18-f) 排除段脏改动不触发拒提交" "0" "${rc}"
+rm -f "${D18_EXCLUDED}"; D18_EXCLUDED=""
+
+# ---- (18-g) 同一受控脏树 + ANDOPS_ALLOW_DIRTY=1 -> 可提交（测试缝生效）----
+D18_DIRTY="${REPO_ROOT}/deploy/.contract-dirty-$RANDOM-$RANDOM"
+printf 'dirty fixture\n' >"${D18_DIRTY}"
+reset_lib; rc=0
+RC_JOB_STATE=absent run_test_async17 >/dev/null 2>&1 || rc=$?
+t "(18-g) 测试缝生效：ANDOPS_ALLOW_DIRTY=1 下同一脏树可提交" "0" "${rc}"
+rm -f "${D18_DIRTY}"; D18_DIRTY=""
 
 reset_lib
 # (18-h) 函数级：直接构造「meta 齐但条目数不足」的树，调 tree_snapshot_to 应拒（不依赖提交路径）

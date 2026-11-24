@@ -279,7 +279,7 @@ import os, subprocess, sys
 root = os.environ["REPO_ROOT"]
 sys.path.insert(0, os.path.join(root, "skills", "_shared"))
 from worktree_merge_check import FINGERPRINT_EXCLUDES, load_fingerprint_excludes
-ex = [str(p).strip("/") for p in list(FINGERPRINT_EXCLUDES) + list(load_fingerprint_excludes(root)) if str(p).strip()]
+ex = [str(p).strip("/") for p in list(FINGERPRINT_EXCLUDES) + list(load_fingerprint_excludes(root) or []) if str(p).strip()]
 out = subprocess.run(["git", "-C", root, "status", "--porcelain", "-uall"], capture_output=True, text=True).stdout
 for line in out.splitlines():
     path = line[3:].strip().strip(chr(34)) if len(line) > 3 else ""
@@ -305,7 +305,7 @@ tree_snapshot_to() { # $1=ns $2=期望 fp8 → stdout 共享快照目录（失�
     local ns="$1" want="$2" tree pin fp expect count
     tree="$(tree_of_ns_fp8 "${ns}" "${want}")"
     pin="$(git -C "${REPO_ROOT}" rev-parse HEAD)" || die "快照：无法读取 HEAD（${REPO_ROOT}）"
-    if [ ! -f "${tree}/tree.meta" ] || ! grep -qxF "sha=${pin}" "${tree}/tree.meta"; then
+    if [ ! -f "${tree}/tree.meta" ] || ! grep -qxF "sha=${pin}" "${tree}/tree.meta" || ! grep -qxF "fp8=${want}" "${tree}/tree.meta"; then
         rm -rf "${tree}" && mkdir -p "${tree}" || die "快照目录创建失败：${tree}"
         git -C "${REPO_ROOT}" archive --format=tar "${pin}" | tar -x -C "${tree}" || die "快照物化失败（git archive | tar）：${tree}"
         fp="$(_fingerprint_compute)" || die "快照：指纹计算失败（单一权威实现不可得）"
@@ -317,6 +317,17 @@ tree_snapshot_to() { # $1=ns $2=期望 fp8 → stdout 共享快照目录（失�
     count="$(find "${tree}" -type f ! -name tree.meta | wc -l | tr -d ' ')"   # tree.meta 是身份件，不计入条目数
     [ "${count}" = "${expect}" ] || die "快照不完整（条目 ${count} ≠ ${expect}）：${tree}"
     printf '%s' "${tree}"
+}
+
+snapshot_release() { # $1=ns $2=fp8 → 无认领引用即清共享快照（D6；无证据面信息则保留，交年龄门）
+    # 引用判定面 = 本轮证据面内全部 .handle 认领锚（latest/<layer>/<unit>/.handle + latest/checks/.handle）：
+    # 任一行句柄以 `-<fp8>` 结尾即视为仍有在途 / 未收证引用，快照保留。
+    local ns="$1" fp8="$2" ev refs
+    ev="${EV_ROOT:-}"
+    [ -n "${ev}" ] || return 0
+    refs="$(cat "${ev}/${EV_LATEST:-latest}"/*/*/.handle "${ev}/${EV_LATEST:-latest}/checks/.handle" 2>/dev/null | grep -E -- "-${fp8}$" || :)"
+    [ -z "${refs}" ] || return 0
+    rm -rf "$(tree_of_ns_fp8 "${ns}" "${fp8}")" && log "快照清理：${fp8}（无认领引用，D6）"
 }
 
 ns_ensure() { # $1=ns  幂等建 + 归属注记
@@ -852,16 +863,16 @@ job_probe_state() { # $1=job 名 $2=ns → stdout: absent | active | terminal:<C
 
 job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 [$6=一次性域路径覆盖] —— 装配 + apply 投递即返（无等待段），stdout 输出句柄（=Job 名），经全局 JOB_OUT 暴露一次性域路径
     # 底座拆分（design D8）：提交段独立可调用，异步动词族（test --async / wait / collect）与同步形态共用同一底座。
-    # 一次性域缺省嵌套 ns `tmp/andops/<ns>/<job>`（D6：消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
-    # 形态 `tmp/andops/<job>`（D6「同步路径不动」——hostPath 与清理语义保持现状）。
+    # 一次性域缺省嵌套 ns（`<ns>/<job>`，消歧继承 ns_derive）；第 6 参供同步 job_run 保持现行
+    # 形态 `<job>`（D6「同步路径不动」——hostPath 与清理语义保持现状）。
     # 提交即返约束（D1）：[禁止] 同名替换——无 delete 前置；同名存在性由 job_probe_state 前置探测判定
     # （F-60：apply 对同名未变对象返回成功，不报 AlreadyExists，故不能依赖 apiserver 报错）。
     local job="$1" layer="$2" envs="$3" image="$4" script="$5" out_path="${6:-}" ns ssh_dir tree
     ns="$(ns_derive "${BRANCH}")"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
     dirty_guard
-    tree="$(tree_snapshot_to "${ns}" "$(fp8_of)")" || die "执行树快照不可得（ns ${ns}）\""
-    JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}/${job}"
+    tree="$(tree_snapshot_to "${ns}" "$(fp8_of)")" || die "执行树快照不可得（ns ${ns}）"
+    JOB_OUT="$(job_domain_of "${ns}" "${job}")"
     [ -n "${out_path}" ] && JOB_OUT="${out_path}"
     ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
     # F-60 同名句柄探测（三分支；fail-closed 于探测失败）——[禁止] 静默返回旧句柄
@@ -975,13 +986,13 @@ job_pulse() { # $1=job名 $2=ns → 事件脉搏一段（D3 轮询回放 + D5 B2
 
 job_run() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相对引用) $5=容器脚本 —— 同步形态 = job_submit + 轮询 job_poll 组合（底座复用，design D8；外部行为与谓词化等待等价——先准入者为准）
     # 同步路径保留段（行为等价约束）：delete 同名重跑防御（D1 禁令仅约束异步路径）+ 一次性域现行
-    # 形态 `tmp/andops/<job>`（D6「同步路径不动」，经 job_submit 第 6 参覆盖）+ 超时兜底出口与失败
+    # 形态 `<job>`（D6「同步路径不动」，经 job_submit 第 6 参覆盖）+ 超时兜底出口与失败
     # 诊断 logs 转储。轮询判定权威与四态语义归 job_poll（§3.3）。
     local job="$1" layer="$2" envs="$3" image="$4" script="$5" ns rc_poll
     ns="$(ns_derive "${BRANCH}")"
     kubectl delete job "${job}" -n "${ns}" --ignore-not-found >/dev/null 2>&1
     job_submit "${job}" "${layer}" "${envs}" "${image}" "${script}" \
-        "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${job}" || return 1
+        "$(andops_tmp_root)/${job}" || return 1
     log "等待 Job ${job} 终态（轮询 conditions，任一终态即返回）…"
     local deadline=$(( $(date +%s) + JOB_WAIT_BUDGET ))
     while :; do
@@ -1017,10 +1028,10 @@ sweep_orphans() { # $1=ns $2=latest 基座（${EV_ROOT}/${EV_LATEST}）→ 一�
     # 判定面 = <layer>/<unit>/.handle 认领锚集合（逐行句柄集合锚）：域目录名不在集合且
     # job_poll 判终态（0=Complete / 1=Failed）即清；进行态与 GET 失败（rc=3）保守保留——
     # 清扫是垃圾回收辅助，不构成失败出口（线索缺失不改变行为，§3.3 同源纪律）。
-    local ns="$1" ev="$2" dom rc_sweep claim_set
-    local dom_root="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
+    local ns="$1" ev="$2" dom rc_sweep claim_set t fp8 age
+    local dom_root; dom_root="$(andops_tmp_root)/${ns}"
     [ -d "${dom_root}" ] || return 0
-    claim_set="$(cat "${ev}"/*/*/.handle 2>/dev/null || :)"
+    claim_set="$(cat "${ev}"/*/*/.handle "${ev}/checks/.handle" 2>/dev/null || :)"
     for dom in "${dom_root}"/*; do
         [ -d "${dom}" ] || continue
         dom="${dom##*/}"
@@ -1032,12 +1043,23 @@ sweep_orphans() { # $1=ns $2=latest 基座（${EV_ROOT}/${EV_LATEST}）→ 一�
             *) : ;;
         esac
     done
+    # 共享执行树快照（F-59 / D6）：只清「年龄 ≥ JOB_TTL 且无认领行引用」的 _tree/<fp8>。
+    # 年龄门防止误删另一进程刚提交、认领行尚未写入的在跑 Job 源树（提交 → 写认领之间的窗口）。
+    [ -d "${dom_root}/_tree" ] || return 0
+    for t in "${dom_root}/_tree"/*; do
+        [ -d "${t}" ] || continue
+        fp8="${t##*/}"
+        printf '%s\n' "${claim_set}" | grep -qE -- "-${fp8}$" && continue
+        age=$(( $(date +%s) - $(stat -c %Y "${t}" 2>/dev/null || date +%s) ))
+        [ "${age}" -ge "${JOB_TTL}" ] || continue
+        rm -rf "${t}" && log "孤儿快照清扫：${fp8}（年龄 ${age}s ≥ JOB_TTL=${JOB_TTL}s 且无认领行）"
+    done
 }
 
 gc_domain() { # $1=ns → 整 ns 一次性域连带 GC（design D6）：ns 确认删除后调用，域根随 ns 消失；
     # 幂等（目录不存在即无事可做）；句柄是 Job 身份、域根由 ns 派生，ns 已删则全部域必然无主。
     local ns="$1"
-    rm -rf "${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}"
+    rm -rf "$(andops_tmp_root)/${ns}"
 }
 
 suite_env_yaml() { # $1=worker数 $2=timeout秒 -> Job env 注入行（systest worker 池参数，design D2/D7）
@@ -1240,7 +1262,7 @@ verb_test() {
         # layer/unit 从句柄解析（句柄自带身份，--layer 不参与）；终态确认含 Failed（失败现场
         # 证据价值最高）；防重收由「域已清」承担（收证即清域，二次 collect 域不存在显式报错）。
         [ -n "${job}" ] || die "test --collect：缺 --job（句柄必填，来自 test --async 的 stdout）"
-        local col_layer col_tail col_unit col_fp8 ns_col dom_rc latest_rc handle_file rc_poll job_terminal carrier fp_full fp_cur rundir
+        local col_layer col_tail col_unit col_fp8 ns_col dom_rc latest_rc handle_file rc_poll job_terminal carrier fp_full fp_cur rundir col_sha col_expect col_count meta_fp8
         case "${job}" in
             andops-*) : ;;
             *) die "test --collect：句柄 ${job} 格式非法（期望 andops-<layer>-<unit>-<fp8>，见 test --async 输出）" ;;
@@ -1256,7 +1278,7 @@ verb_test() {
         [ -n "${col_unit}" ] || die "test --collect：句柄 ${job} 格式非法（缺身份段）"
         printf '%s' "${col_fp8}" | grep -qE '^[0-9a-f]{8}$' || die "test --collect：句柄 ${job} 格式非法（fp8 段须 8 位 hex 指纹）"
         ns_col="$(ns_derive "${BRANCH}")"
-        dom_rc="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns_col}/${job}"
+        dom_rc="$(job_domain_of "${ns_col}" "${job}")"
         if [ "${col_layer}" = "static" ]; then
             latest_rc="${EV_ROOT}/${EV_LATEST}/checks"          # static 证据寻址 = checks/<name>.json（§4.4）
         else
@@ -1277,11 +1299,21 @@ verb_test() {
         local col_tree
         col_tree="$(tree_of_ns_fp8 "${ns_col}" "${col_fp8}")"
         [ -f "${col_tree}/tree.meta" ] || die "test --collect：快照身份缺失（${col_tree}/tree.meta 不存在）——本 Job 由旧入口版本提交（无兼容窗口）：[禁止] 收证；请 recycle --ns ${ns_col} 清域后按本轮入口重新提交（合法路径要求收证先于合并，跨版本存活视为弃单 / 调试遗留）"
-        grep -qxF "fp8=${col_fp8}" "${col_tree}/tree.meta" || die "test --collect：快照指纹与句柄不符（${col_tree}/tree.meta 无 fp8=${col_fp8}；域被改动或句柄伪造）：[禁止] 收证（快照、域与认领行保留）"
+        if ! grep -qxF "fp8=${col_fp8}" "${col_tree}/tree.meta"; then
+            meta_fp8="$(sed -n 's/^fp8=//p' "${col_tree}/tree.meta" 2>/dev/null | head -1 | tr -d '\r')"
+            die "test --collect：快照指纹与句柄不符（tree.meta fp8=${meta_fp8:-缺失} / 句柄 ${col_fp8}；域被改动或句柄伪造）：[禁止] 收证（快照、域与认领行保留）"
+        fi
+        # 判据二（F-59 / design D5）：快照目录仍完整——以 tree.meta 的 sha 复算条目数，被外力清空 / 截断即拒收。
+        col_sha="$(sed -n 's/^sha=//p' "${col_tree}/tree.meta" 2>/dev/null | head -1 | tr -d '\r')"
+        printf '%s' "${col_sha}" | grep -qE '^[0-9a-f]{40}$' || die "test --collect：快照身份记录的 sha 缺失或非法（${col_tree}/tree.meta）：[禁止] 收证（快照、域与认领行保留）"
+        col_expect="$(git -C "${REPO_ROOT}" ls-tree -r --full-tree "${col_sha}" 2>/dev/null | wc -l | tr -d ' ')"
+        [ "${col_expect}" -ge 1 ] || die "test --collect：快照 sha 不在本仓库对象库（${col_sha}）：[禁止] 收证（快照、域与认领行保留）"
+        col_count="$(find "${col_tree}" \( -type f -o -type l \) ! -name tree.meta | wc -l | tr -d ' ')"
+        [ "${col_count}" = "${col_expect}" ] || die "test --collect：快照不完整（条目 ${col_count} ≠ ${col_expect}，sha ${col_sha}）：[禁止] 收证（快照、域与认领行保留）"
         # 收证即派生（design D1）：指纹校验 → derive_verdict → evidence_emit（latest 双文件 + runs 归档）。
         # [禁止] 把一次性域裸文件直接 cp 进 latest：双文件形状是 §3.2 契约，裸文件既不可寻址也会残留。
         fp_full="$(fingerprint)"; fp_cur="${fp_full:0:8}"
-        [ "${fp_cur}" = "${col_fp8}" ] || die "test --collect：执行树已固定为快照 ${col_fp8}，当前树指纹已漂移为 ${fp_cur}——证据对当前树无效：[禁止] 收证（快照、域与认领行保留）；处置：把当前树恢复到快照 sha（见 ${col_tree}/tree.meta）后重收"
+        [ "${fp_cur}" = "${col_fp8}" ] || die "test --collect：执行树已固定为快照 ${col_fp8}（sha ${col_sha}），当前树指纹已漂移为 ${fp_cur}——证据对当前树无效：[禁止] 收证（快照、域与认领行保留）；处置：把当前树恢复到快照 sha（见 ${col_tree}/tree.meta）后重收"
         carrier="$(test_units_for "${col_layer}" 2>/dev/null | tr -d '\r' | awk -v u="${col_unit}" '$1==u{print $2; exit}')"
         job_terminal=0; [ "${rc_poll}" = "1" ] && job_terminal=1
         if [ "${col_layer}" = "static" ]; then
@@ -1318,6 +1350,7 @@ verb_test() {
             mv "${handle_file}.tmp" "${handle_file}"
             log "认领行移除：${handle_file}（本句柄已收证，孤儿清扫判定面更新，D6）"
         fi
+        snapshot_release "${ns_col}" "${col_fp8}"   # 无认领引用即清共享执行树快照（D6）
         rm -rf "${dom_rc}"
         # 收证即清对象（§八 集群一次性负载）：删除 Job 连带其 pod。主删除归此处，TTL 只是兜底；
         # 删除请求失败只记账（不改变已收证结论，判定只读 summary.json）。
@@ -1435,6 +1468,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 log "test ${layer}/${spec_app}：status=${status}，证据已落 ${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
                 if [ "${status}" = "fail" ]; then any_fail=1; fi
             done <<< "${spec_manifest}"
+            snapshot_release "$(ns_derive "${BRANCH}")" "$(fingerprint | cut -c1-8)"   # 同步收尾：无认领引用即清（D6）
             [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一单位 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
             ;;
         e2e)
@@ -1554,6 +1588,7 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
                     fi
                 fi
             done <<< "${manifest}"
+            snapshot_release "$(ns_derive "${BRANCH}")" "$(fingerprint | cut -c1-8)"   # 同步 static 收尾（D6）
             ;;
         *) die "test：未知层 ${layer}（unit|systest|e2e|static）" ;;
     esac
@@ -1563,7 +1598,7 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
 # ---------- wait（判据权威：design D2/D3/D4/D5；norms/AGENTS-deploy.md §3.3 等待语义） ----------
 
 runner_rc_of() { # $1=job $2=ns -> stdout=一次性域 rc.txt 的 runner rc（文件缺失输出空）——仅作事实转述，不作判定
-    local f="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${2}/${1}/rc.txt"
+    local f; f="$(job_domain_of "${2}" "${1}")/rc.txt"
     [ -f "${f}" ] || return 0
     sed -n 's/^runner rc=//p' "${f}" | head -1 | tr -d '\r'
 }
