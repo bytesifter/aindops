@@ -26,7 +26,7 @@
 
 ## 5. 复跑与计数口径
 
-- [x] 5.1 套件全量复跑（目标机）：`bash deploy/tests/entry-contract.test.sh`；[必须] `fail=0`。实测 `pass=294 fail=0 skip=0`（全套件；组 (17) 29 条，组 (18) 12 条），`code_fingerprint=c7ac2cd9…`（运行树 ecd43a9b；最终树证据面 `bc20f458…` 见 F-59 5.4）。 <!-- window -->
+- [x] 5.1 套件全量复跑（目标机）：`bash deploy/tests/entry-contract.test.sh`；[必须] `fail=0`。实测 `pass=294 fail=0 skip=0`（全套件；组 (17) 29 条，组 (18) 12 条），`code_fingerprint=c7ac2cd9…`（运行树 ecd43a9b；merge master 后最终树 `4409ebe4…` 由 e2e 契约步复验绿）。 <!-- window -->
 - [x] 5.2 计数口径交接：把 5.1 实测三项（组内条数 / 全套件条数 / `code_fingerprint`）写入实施记录，并交接 `openspec/changes/pin-contract-test17-evidence-sandbox/tasks.md` 2.3 与 3.1 的写死计数（`pass=244`、`组内 11 → 18`）回写。已回写为实测 `pass=294`、`组 (17) 29 条`。 <!-- cross-domain -->
 - [x] 5.3 台账回写交接：本条关闭依据（本 change + 5.1 实测）与 `deploy/deploy.sh` 行号漂移（台账引 `:349` / `:1139`，实测入口行号以最终树为准）一并交台账单写者，[禁止] 在本 change 内改 `dev-notes/issues.md`。交接记录：关闭依据 = 本 change + `pass=294 fail=0`；台账 `F-162` 的证据行号由 `and-workitem-close` 回写。 <!-- cross-domain -->
 

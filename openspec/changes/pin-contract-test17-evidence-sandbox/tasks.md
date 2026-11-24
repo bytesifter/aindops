@@ -9,7 +9,7 @@
 
 - [x] 2.1 实现沙箱基座生命周期纠正：删除 `deploy/tests/entry-contract.test.sh:1098` 的主 shell `unset EV_ROOT EV_LATEST`，对四条受该块管辖的入口调用（`:1137` (6) e2e、`:1154` (6d-a) static、`:1164` (6d-b) static、`:1177` (6i) e2e）逐一加 `env -u EV_ROOT -u EV_LATEST` 前缀；同步改写 `:1096-1097` 注释为「逐调用摘除，[禁止] 主 shell unset——会拆掉其后离线用例的沙箱基座（(6n) `:882-883` 同纪律）」。验证：`grep -c 'env -u EV_ROOT -u EV_LATEST' deploy/tests/entry-contract.test.sh` ≥ 5（新增 4 处 + 既有 (6n) 1 处），且 `grep -nE '^\s+unset EV_ROOT EV_LATEST' deploy/tests/entry-contract.test.sh` 零命中。
 - [x] 2.2 实现组 (17) 双段显式钉入：`run_test_async17`（`deploy/tests/entry-contract.test.sh:1291-1294`）与 (17-e) 同步调用（`:1316-1320`）经 `env EV_ROOT="${SANDBOX}" EV_LATEST=latest` 钉入，不依赖 `:60` 顶部 `export` 的执行位置；组头 `:1284-1289` 的红/绿判别注释补记「钉入前该组全部场景在入口解析阶段拒跑，(17-a)/(17-b)/(17-d) 的非零退出以拒跑侥幸通过」这一事实。验证：`sed -n '1283,1330p' deploy/tests/entry-contract.test.sh` 可见两处双段钉入且无裸调用；运行时转绿由 2.3 承接。
-- [x] 2.3 转绿确认：目标机复跑套件，既有 7 红与守卫断言 [必须] 全部转绿。验证：目标机 101 实测 `pass=294 fail=0 skip=0`（运行树 ecd43a9b；最终树证据面 `bc20f458…`）；组 (17) 29 条无 FAIL 行。**计数口径**：本条预期的 244 只在 F-162 落地前成立；F-162 落地后按套件实测汇总验收。`<!-- window -->`
+- [x] 2.3 转绿确认：目标机复跑套件，既有 7 红与守卫断言 [必须] 全部转绿。验证：目标机 101 实测 `pass=294 fail=0 skip=0`（运行树 ecd43a9b；merge master 后最终树 `4409ebe4…` 由 e2e 契约步复验绿）；组 (17) 29 条无 FAIL 行。**计数口径**：本条预期的 244 只在 F-162 落地前成立；F-162 落地后按套件实测汇总验收。`<!-- window -->`
 
 ## 3. 文档同步
 
@@ -17,5 +17,5 @@
 
 ## 4. 集成核对（窗口外依赖）
 
-- [x] 4.1 迭代内 e2e 证据核对：在迭代工作树内经入口 `test --layer e2e --env test --branch feature/entry-contract-convergence` 驱动。验证：目标机 101（kubectl 可用）实测 `latest/e2e/summary.json` 的 `status=pass`、`reason` 为空、`code_fingerprint=bc20f458cd8…`；契约步 `pass=294 fail=0 skip=0`。`<!-- window -->`
+- [x] 4.1 迭代内 e2e 证据核对：在迭代工作树内经入口 `test --layer e2e --env test --branch feature/entry-contract-convergence` 驱动。验证：目标机 101（kubectl 可用）实测 `latest/e2e/summary.json` 的 `status=pass`、`reason` 为空、`code_fingerprint=4409ebe4…`（最终合并树 `dae5887f`）；契约步绿（套件 `pass=294 fail=0 skip=0`）。`<!-- window -->`
 - [x] 4.2 残余差交接（条件任务）：2.3 / 4.1 均无残红（套件 `fail=0`、e2e `status=pass`），条件不触发；无残余差需交接，本 change 改动面仍限于 `deploy/tests/entry-contract.test.sh` 与 `deploy/README.md`。`<!-- cross-domain -->`
