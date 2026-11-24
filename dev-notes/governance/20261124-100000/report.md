@@ -142,6 +142,8 @@ T2 追加（2026-11-24T10:20+08:00）：
 
 T2 追加二（2026-11-24T10:30+08:00，回收处置收敛）：`rc2-t2-worktree-1` → `reclaimed`——证据 blob 18/18 `blob-reachable`（bare 仓对 `604e5d67` evidence 树逐 blob `git cat-file -e` 全过，服务端原行解析）→ 通道 2 白名单清理（`git clean -fd -- dev-notes/governance/20261124-100000`，清理后 porcelain 空）→ `git worktree remove` rc=0（无 --force）；终态核查：base clone `worktree list` 无该行 + 目录消失。**取证勘误留痕**：前两轮探针报 MISS=18 系探针缺陷（① Windows 文件 CRLF 行尾污染 blob id；② ls-tree 提取段错把 `sha\tpath` 整段当 id），非真实缺失——移除发生在探针修正前，内容安全由移除前已成立的哈希链独立证明（T2 树文件 = 本地副本 = 已提交 blob，逐件 sha256 全等）+ 本次修正探针复验兜底。ns 终态（只读观测）：`andops-master` 已被 e2e 演练自闭环回收。
 
+T2 更正（2026-11-24T11:05+08:00，经人指正）：`rc2-session-converge-1` 记录有误——归档时误用 UUID `session-d8c0a595-92d7-…`（笔误串行）致宿主返回 `session/not-found`，被误记为「会话不存在」。真实会话 = `session-d8c0a595-8e17-4188-837e-a70c97d03da2`（A 指纹排除面收敛，converge 树归属），已于更正时刻经宿主 `archive_session` **归档成功**（检出清理=unknown）。修正后：三分支会话归档 3/3 全成（`17b828cf` / `1b9f9969` / `df0c24da` / 本条含上轮共 4 个 top-level 会话全归档）；「异常」区与 C 表原行的 not-found 记账作废，宿主投影残留交 discard 跟进的表述随之作废。**工作树删除的合法性复核**：converge 本地树删除当时依据的「会话不存在」前置虽然事实错误，但删除动作本身仍合规——其内容可还原性由通道 2 白名单取证独立成立（忽略件均为工具生成物、无受跟踪件、逐目录文件数已列），且全部受跟踪内容已随合并 `34783155` 入 master，无数据丢失。
+
 节尾说明：`git clean -fd` 对忽略件不生效（git 语义），白名单忽略件随 `git worktree remove` 目录级移除，例外三条件已证工具生成物、无人工内容。目标机 base clone 遗留单分支 fetch 引用不在本轮分属（§五），留待盘点对账。converge 目标树为 detached HEAD：其证据补推使用显式 refspec `HEAD:refs/heads/<branch>`（分离态 push 无 refspec 不生效——如实记录）。
 
 ## 实施发现登记
@@ -187,4 +189,4 @@ T2 追加二（2026-11-24T10:30+08:00，回收处置收敛）：`rc2-t2-worktree
 - 短把手：M = D:/code/andops（master worktree）。
 
 **最后更新**：2026-11-24
-**版本**：0.2（T1 骨架 0.1 + T2 填实与 T2 树处置收敛追加 0.2；后续只按追加纪律记「更正」行）
+**版本**：0.3（T1 骨架 0.1 + T2 填实 0.2 + 会话归档更正 0.3；后续只按追加纪律记「更正」行）
