@@ -9,6 +9,7 @@
 - 目标机侧投影补两类对象：**detached 工作树**（`git worktree list --porcelain` 中无 `branch` 行者）与**非工作树目录**（`~/.andops/worktrees/<project>/` 下不在 worktree 注册表内的子目录）。
 - 新增盘点字段 `target_worktrees`（含 `path` / `branch` / `detached` / `head_sha` / `locked` / `prunable` / `dirty_files` / `machine`）与计数投影 `target_worktree_summary`；`unobserved:<reason>` 三态沿用（[禁止] 用空集冒充）。
 - 治理报告稳定小节补「目标机游离工作树（detached / 非工作树目录）」；C 表按 A 表 `target-worktree` 投影逐对象落行（`identity_kind = path`）。
+- **A 表 identity 口径泛化**：`skills/_shared/references/lifecycle-object-contract.md` A 表 `target-worktree` 的 `identity_pattern` 由 `~/.andops/worktrees/<project>/<branch>` 改为 `~/.andops/worktrees/<project>/<worktree-name>`——detached 树没有 `<branch>` 可填，现措辞装不下它；对象语义与 `object_type` 均不变，只把写窄的占位符泛化（裁决 A，见 design D5）。
 - 契约面：`skills/_shared/references/inventory-contract.md` 数据面增该字段与记因口径；`skills/and-env-tidy/references/governance-standards.md` 沿用交办口径（不改删除归属）。
 - 复用同一 ssh 轮次：现有脚本已取 `worktree list --porcelain`，本 change 只把该面板的未用部分投影出来，不新增远端往返。
 
@@ -27,6 +28,7 @@
 - `skills/_shared/worktree_inventory.py`（`fetch_target_branches` → 面板解析扩展 + 新字段 + 计数投影）
 - `skills/_shared/tests/test_worktree_inventory.py`（新增 detached / 非工作树目录用例）
 - `skills/_shared/references/inventory-contract.md`（数据面与记因口径）
+- `skills/_shared/references/lifecycle-object-contract.md`（A 表 `target-worktree` 的 `identity_pattern` 泛化；`object_type` 不变）
 - `skills/_shared/templates/governance-report.md`（稳定小节）
 - 台账承接：F-85
 

@@ -7,7 +7,7 @@
 ## What Changes
 
 - **枚举面扩展**：项目会话目录集从「活 worktree 推导」扩为「`~/.dsh/sessions/` 全域中按项目前缀归属 + 首帧 / 投影 cwd 校验」——含已删 worktree 的孤儿会话目录；碰撞（前缀交叠）fail-closed 记 `ambiguous`，不猜测。
-- **归属态新增**：未匹配任何现存 worktree 的会话记 `directory = worktree-missing`（保留原始 cwd 指针），不再因目录不存在而被丢弃。
+- **归属态沿用既有三值（不新增枚举）**：未匹配任何现存 worktree 的会话按 `category = orphan` 归口（`directory` 保留原始 cwd），不再因目录不存在而被丢弃——`category` 的 `master` / `attached` / `orphan` 三值已由 `inventory-contract.md` 与引擎投影定义，新增值会与既有契约冲突。
 - **记因显式化**：`source_reasons.sessions` 增逐类计数（`orphan-dirs:<n>` / `skipped:<reason>`），漏扫必须留痕；三态纪律沿用（失败记 `degraded:<reason>`，[禁止] 空集冒充）。
 - 落点：`skills/_shared/dsh_source.py`（目录发现）、`skills/_shared/dsh_sessions.py`（归属与记因）、`skills/_shared/references/inventory-contract.md`（数据面与记因口径）。
 

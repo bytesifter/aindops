@@ -12,8 +12,9 @@
 
 ## 3. 契约与报告同步
 
-- [ ] 3.1 文档：`skills/_shared/references/inventory-contract.md` 数据面补 `target_worktrees` / `summary` / `source` 与记因口径；`skills/_shared/templates/governance-report.md` 补稳定小节。验证：两文件字段名与实现一致（grep 对拍），`check_lifecycle_object_list.py` rc=0。
-- [ ] 3.2 测试：跑全量盘点脚本对目标机 101 一次，确认 detached 树与非注册目录进入输出、`source = observed`，并把结果落 `test-reports/`。验证：输出对象数与目标机 `git worktree list` 实测一致。
+- [ ] 3.1 文档：`skills/_shared/references/inventory-contract.md` 数据面补 `target_worktrees` / `summary` / `source` 与记因口径；`skills/_shared/references/lifecycle-object-contract.md` §二 A 表 `target-worktree` 的 `identity_pattern` 泛化为 `~/.andops/worktrees/<project>/<worktree-name>`（`object_type` / `lifetime` / `owner` / `validation` 不变）；`skills/_shared/templates/governance-report.md` 补稳定小节。验证：两文件字段名与实现一致（grep 对拍），`check_lifecycle_object_list.py` rc=0。
+- [ ] 3.2 测试：C 表闭集回归——用一条 detached 树实例构造 C 行（`object_type = target-worktree`、`identity_value` 为 path）跑 `check_lifecycle_object_list.py`，断言 rc=0。验证：实例通过；并记明该 checker 只校 `object_type` ∈ A、`lifetime` / `owner` / `state` 与闭集，**不校 identity 形态**——形态守卫不在本 change 范围，若需另立后续 change。
+- [ ] 3.3 测试：跑全量盘点脚本对目标机 101 一次，确认 detached 树与非注册目录进入输出、`source` 为 `observed`，并把结果落 `test-reports/`。验证：输出对象数与目标机 `git worktree list` 实测一致。
 
 ## Workflow follow-up
 

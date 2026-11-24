@@ -36,6 +36,18 @@ variants：`target_worktrees` 支持 `--only` / `--item` 范围过滤（沿用�
 
 ssh 失败 / 项目命名空间缺失 → `unobserved:<reason>`，`target_worktrees = None`；不得以空数组表示「无对象」。
 
+### D5 identity 口径裁决 = A（泛化占位符，不新增对象类型）
+
+A 表现状：`target-worktree | identity_kind=path | identity_pattern=~/.andops/worktrees/<project>/<branch>`。detached 树的路径里没有 `<branch>` 段，现措辞装不下它。三选对比：
+
+| 选项 | 内容 | 判定 |
+|---|---|---|
+| **A（采用）** | `identity_pattern` 改 `~/.andops/worktrees/<project>/<worktree-name>` | 对象语义不变、C 表可直接落行；`<worktree-name>` 覆盖分支名与 detached 目录名两形态 |
+| B | 新增 `object_type = target-worktree-detached` | A/B/C 三表各加一行，与既有类型几乎无差别，放大维护面 |
+| C | 不动 A 表，detached 只存在于盘点 JSON | 报告有对象而 C 表无类型，复制 F-70（stash 缺类型）的同款缺口 |
+
+采用 A：A 表只改一个占位符措辞，`validation = validate-identity` 语义不变（仍校验 path 归属与存在性）。
+
 ## 风险与缓解
 
 | 风险 | 缓解 |
