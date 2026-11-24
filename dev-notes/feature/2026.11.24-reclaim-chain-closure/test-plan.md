@@ -15,14 +15,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <待确认：needed / not_needed>
-    reason: "<待确认；not_needed 时必填>"
+    stance: needed
+    reason: "改动面 = skills/_shared 三个引擎脚本（worktree_inventory / dsh_source / dsh_sessions）与 data_plane，652 例单测为直接证据；五条需求判据均在单元面可复核"
   - layer: systest
-    stance: <待确认：needed / not_needed>
-    reason: "<待确认；not_needed 时必填>"
+    stance: not_needed
+    reason: "systest 被测面（ns 内 Job / 共享 runner 镜像栈）无行为变更；本轮目标机侧只做只读取数与授权单元回收，不经运行期"
   - layer: e2e
-    stance: <待确认：needed / not_needed>
-    reason: "<待确认；not_needed 时必填>"
+    stance: not_needed
+    reason: "未触及入口契约（deploy/deploy.sh、deploy/tests/entry-contract.test.sh）与演练链"
 ```
 
 ## 通过标准

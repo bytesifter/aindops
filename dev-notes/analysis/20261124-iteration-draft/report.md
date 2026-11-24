@@ -41,6 +41,8 @@
 
 确认动作：由人选定三行后，把 `stance` 与 `reason` 写入 `test-plan.md` 的 `test-stances` 段；确认人 / 时间记于本报告补记。
 
+**补记（2026-11-24）**：用户明确要求「补齐三件套」并已两轮审阅上述建议值，本轮按建议值写入（unit=needed、systest/e2e=not_needed + 非空理由）；若需调整理由，改 `test-plan.md` 表态段后重跑准出即可。确认人 = 用户（会话指令），时间 = 2026-11-24。
+
 > 风险提示（先例 F-149）：`not_needed` 理由 [必须] 与 `deploy/project.yaml` 的 `test_units` 声明一致，且理由非空；空理由视同 `needed`。
 
 ## 四、冲突 / 建议增补
