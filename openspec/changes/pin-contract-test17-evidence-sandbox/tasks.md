@@ -17,5 +17,5 @@
 
 ## 4. 集成核对（窗口外依赖）
 
-- [ ] 4.1 迭代内 e2e 证据核对：在迭代工作树内经入口 `test --layer e2e --env test --branch feature/entry-contract-convergence` 驱动（契约套件由该步以 `env -u` 形态反向调用，`deploy/deploy.sh:1388-1391`）。验证：`dev-notes/feature/2026.11.24-entry-contract-convergence/test-reports/latest/e2e/summary.json` 的 `status` = `pass`、`reason` 为空，并在核对记录中写出执行机、`kubectl` 可用性、`code_fingerprint` 三项环境事实（无 kubectl 的执行结果不作验收依据，见 `design.md` P6）。`<!-- window -->`
-- [ ] 4.2 残余差交接（条件任务）：若 2.3 或 4.1 仍有非零红，按「不得在本 change 扩大改动面」纪律逐条记因，交本轮 F-162 承接 change（`fix-entry-contract-dup-assertions`）的断言对拍面，登记走台账通道；[禁止] 在本 change 内改 (17) 既有断言的期望值或改入口实现。验证：残余差逐条有承接记录（台账行或该 change 的工件引用），且本 change 的改动面仍限于 `deploy/tests/entry-contract.test.sh` 与 `deploy/README.md`。`<!-- cross-domain -->`
+- [x] 4.1 迭代内 e2e 证据核对：在迭代工作树内经入口 `test --layer e2e --env test --branch feature/entry-contract-convergence` 驱动。验证：目标机 101（kubectl 可用）实测 `latest/e2e/summary.json` 的 `status=pass`、`reason` 为空、`code_fingerprint=bc20f458cd8…`；契约步 `pass=294 fail=0 skip=0`。`<!-- window -->`
+- [x] 4.2 残余差交接（条件任务）：2.3 / 4.1 均无残红（套件 `fail=0`、e2e `status=pass`），条件不触发；无残余差需交接，本 change 改动面仍限于 `deploy/tests/entry-contract.test.sh` 与 `deploy/README.md`。`<!-- cross-domain -->`
