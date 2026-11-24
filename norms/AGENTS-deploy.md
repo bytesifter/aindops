@@ -252,7 +252,7 @@
 - [必须] 生命周期终点（分支并入主干时）回收 `分支` **三对象**：
   - **目标机工作树**：归 **skill**（`git worktree remove`）。
   - **命名空间 `ns` + 镜像 tag**：归**入口** `recycle --env <活跃环境> --branch <分支>`。
-- [必须] **集群一次性负载**（测试 `Job` / `pod` / 一次性域）的回收归**入口**：持有期由 `Job` 自身的 `ttlSecondsAfterFinished` 声明（下限 = `activeDeadlineSeconds` + 收证窗口），收证成功即清（`test --collect`）；看管侧只做**对象侧对账**，不承担主删除。
+- [必须] **集群一次性负载**（测试 `Job` / `pod` / 一次性域，含其执行树快照）的回收归**入口**：持有期由 `Job` 自身的 `ttlSecondsAfterFinished` 声明（下限 = `activeDeadlineSeconds` + 收证窗口），收证成功即清（`test --collect`）；看管侧只做**对象侧对账**，不承担主删除。
 - [必须] **远端 `feature` 分支**归**兜底链**：合并当轮由 `and-feature-admit` 删除**本次**（尖端 SHA 入收口报告）；**存量与历史漏项**由 `and-env-tidy` **只读出清单**（逐条尖端 SHA），经**批量授权**后由 `and-feature-discard` 执行，判据 = 已并入主干。
 - [必须] **主回收**在生命终点由收口 skill 执行；**审计 + 兜底**由看管 skill 负责（经 skill 的 git 动作与入口 `recycle`）。
 - [必须] 回收遇「`分支` 派生不命中但存量对象在」（派生规则变更 / 主回收跳过所致）：经入口**显式指认形态**（§三）回收；存量迁移义务的规则正文见 §四。
