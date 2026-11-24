@@ -23,7 +23,7 @@
 ## 4. 交接与台账回写（跨域 · 窗口）
 
 - [x] 4.1 **F-99 交接（help 面与派生口径，不含动词表行）**：`deploy/deploy.sh:26-33` 的 usage 缺 `wait` 与 `test --collect`、`deploy/README.md` 缺 `--branch` 缺省与 detached 后果的口径 → 均归 F-99 的 change（`document-async-verbs-and-ns-derivation`，`dev-notes/issues.md:59`）。配对约束：本 change [禁止] 改 usage 与 README `:34-38`；F-99 [禁止] 改 README `:22-30` 动词表（`prune` 行归本 change 2.4）。验证：交接记录含两侧行号；`git status --short deploy/deploy.sh` 为空。 <!-- cross-domain -->
-- [ ] 4.2 **F-89 台账证据回写**：把证据指针由 `docs/architecture/system-model.md:116` 修正为 `:133`，并附本 change 的关闭依据（三份文档对拍结果）。写动作经治理线单写者（`and-workitem-register` / `and-workitem-close`），[禁止] 在本 change 内直接改台账状态列。验证：`python skills/_shared/tests/check_issue_ledger.py` rc=0；台账行证据字段含 `:133`。 <!-- cross-domain -->
+- [ ] 4.2 **F-89 台账证据回写**：把证据指针由 `docs/architecture/system-model.md:116` 修正为 `:133`，并附本 change 的关闭依据（三份文档对拍结果）。写动作经治理线单写者（`and-workitem-register` / `and-workitem-close`），[禁止] 在本 change 内直接改台账状态列。**阻断事实（2026-11-24）**：`ledger.py` 的 `update` 事件 schema 仅接受状态 / 去向 / 评分 / 优先级四列（`EVENT_CHANGE_KEYS`），证据列不可经事件流改写；直接改投影会破坏「投影 ≡ render(events)」对拍。**处置**：由 `and-feature-admit` 归档阶段在 `close` 事件的「关闭依据」中写入 `docs/architecture/system-model.md:133` 与三份文档对拍结果，或另立 change 扩展事件类型；本 change 内不做台账写动作。验证：`python skills/_shared/tests/check_issue_ledger.py` rc=0；关闭事件落地后回填。 <!-- cross-domain -->
 - [x] 4.3 **F-53 窗口边界记录**：prune 判据四步（`./norms/AGENTS-deploy.md` §3.2:149-153）不在本迭代窗口（派发集见 `dev-notes/feature/2026.11.24-entry-contract-convergence/README.md:5`，F-53 未入选），本 change 只交付契约表挂靠点与「判据待补」表述；留复议触发点 = F-53 判据落地后回改该单元格状态。验证：交接与复议触发点记录可指认；本 change 的 diff 不含 `deploy/` 与 `./norms/` 任何改动。 <!-- window -->
 
 ## Workflow follow-up
