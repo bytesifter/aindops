@@ -73,17 +73,20 @@
 
 - 收口判定：提交范围仅限本次运行产物（归档移动 + 报告骨架）；台账写动作由 ledger CLI 独立提交，不计入本表。
 - 发布判定：`rev-list --count origin/master..master` > 0 → `push origin master`；与提交解耦。
+- **更正（T2 追加，2026-11-24T10:20+08:00）**：T1 实际为一笔提交完成——`cdcaa19b`（`integrate: … master 收口`）同时包含六 change 归档产物与报告骨架（提交时报告已随 governance 目录一并 add），原表两笔（结构 / 骨架分列）与 git 实况不符；骨架内容判定不变，仅提交笔数更正为 1 笔，hash 由 git log 提供。
 
 ## master 集成验证结果
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 原因位：T2 序列未开始 |
-| unit | 未执行(待 T2) | 原因位：T2 序列未开始 |
-| integration（系统内） | 未执行(待 T2) | 原因位：T2 序列未开始 |
-| e2e | 未执行(待 T2) | 原因位：T2 序列未开始 |
+| 部署（`--branch`=master） | 已执行 | `check --json` 就绪 pass（隔离树 @ `origin/master` cdcaa19b）；`down` 未暴露 → 记「竞争环境」，本轮耗时不可作基线；`warm` 未暴露 → 不适用；build 零清单幂等、up/e2e 演练自闭环（ns andops-master 演练末已 recycle） |
+| unit | 已执行 | pass——unit/andops 与 unit/cli 双单位（`evidence/latest/unit/*/summary.json`，`code_fingerprint=23de726b…` 与 T2 树 cdcaa19b 一致，scheme=`0bb77c301f39`） |
+| integration（系统内） | 已执行 | pass——systest/andops（同树指纹同口径） |
+| e2e | 已执行 | fail——整包 1 例，`reason=演练步失败：entry-contract`（F-162 同因复现，维持待修；其余演练步 build/up/check/smoke/recycle×2 全过）；按 §九不阻断收口、不自动回滚 |
 
-- T2 于隔离 detached 工作树 `101:~/.andops/worktrees/andops/master-t2-<ts>` @ `origin/master` 执行；本轮 T2 同时兑现 converge bootstrap 第 3 件「合并后 master 侧复核」（新口径引擎在新 master 树上全链取证）。
+- T2 序列：隔离 detached 工作树 `101:~/.andops/worktrees/andops/master-t2-20261124-100900` @ `origin/master`（cdcaa19b）→ `check --json` pass → `down` 未暴露（竞争环境）→ `test --layer unit` → `build` / `up`（零工作负载幂等）→ `test --layer systest` → `test --layer e2e`；同一 `EV_ROOT=<隔离树>/dev-notes/governance/20261124-100000/evidence`、`EV_LATEST=latest` 驱动。
+- **converge bootstrap 第 3 件兑现（合并后 master 侧复核）**：合并后 master 树已含新口径引擎——① T2 unit/systest 在新口径下对新 master 树全绿（证据 scheme=`0bb77c301f39` 与树判定同源，无口径不可比）；② `test_worktree_merge_check.py` 套件 127 passed（含 parity 用例）在合并后 master 树全绿（2026-11-24T10:16+08:00）。三项（分支口径判一次 / 双指纹留痕 / 合并后复核）齐。
+- 证据回传验收：① 文件名集合相等（18=18）② 逐件 sha256 相等（PASS，2026-11-24T10:20+08:00 对拍）③ 隔离树除 EV_ROOT 证据件外无其他残留。
 
 ### T2 豁免（独立人工确认）
 
@@ -98,6 +101,8 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
+| `check_issue_ledger.py` | rc=0 | 复跑时刻 2026-11-24T10:20+08:00（master worktree，证据提交前） |
+| `check_norms.py` | rc=0 | 以规范体系根 `.` 为参数复跑 → errors=0（F-163 口径；F-44 文档命令字面误红问题已登记待修） |
 
 ## 生命周期对象清单
 
@@ -127,6 +132,13 @@
 | rc2-change-1..6 | active-change | 六 change（见归档表） | ephemeral | repo | admit | archived | archive | - | `openspec archive` rc=0 ×6；validate rc=0 | null | null | null |
 | rc2-evidence-1 | test-evidence | dev-notes/feature/2026.11.23-{ledger…,skill…,converge…}/test-reports/ | durable | repo | admit | promoted | promote | - | 三迭代证据随各自合并提交入 master（补齐轮重取证据在合并前入库于分支） | null | null | null |
 | rc2-master-commit-1..3 | master-commit | f7eadd5c / dcaacc73 / 34783155 | durable | repo | admit | promoted | merge | - | `worktree_merge_form.py --before` verdict=ok ×3 | null | null | null |
+
+T2 追加（2026-11-24T10:20+08:00）：
+
+| object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| rc2-t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261124-100900 | ephemeral | machine | admit | pending-reclaim | reclaim | reclaim | detached @ cdcaa19b；证据 18 件已回传对拍全等；移除随 blob 取证后执行（终态核查见后续追加） | null | null | null |
+| rc2-t2-evidence-1 | test-evidence | dev-notes/governance/20261124-100000/evidence/ | durable | repo | admit | promoted | promote | - | 回传验收三判据过（18=18 / 逐件 sha256 相等 / 隔离树无其他残留）；随 T2 证据提交入库 | null | null | null |
 
 节尾说明：`git clean -fd` 对忽略件不生效（git 语义），白名单忽略件随 `git worktree remove` 目录级移除，例外三条件已证工具生成物、无人工内容。目标机 base clone 遗留单分支 fetch 引用不在本轮分属（§五），留待盘点对账。converge 目标树为 detached HEAD：其证据补推使用显式 refspec `HEAD:refs/heads/<branch>`（分离态 push 无 refspec 不生效——如实记录）。
 

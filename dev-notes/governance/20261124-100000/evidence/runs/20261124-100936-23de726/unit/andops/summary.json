@@ -1,0 +1,23 @@
+{
+  "layer": "unit",
+  "unit": "andops",
+  "status": "pass",
+  "code_fingerprint": "23de726b53b596d32d8c4748e443bb34334963ef18e571c28eb9725d16ebbdca",
+  "fingerprint_scheme": "0bb77c301f39",
+  "timestamp": "2026-11-24T10:10:39+08:00",
+  "counts": {
+    "cases": 672,
+    "passed": 672,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "timing": {
+    "submit_at": 1795486179,
+    "terminal_at": 1795486239,
+    "collected_at": 1795486239,
+    "terminal_elapsed": 60
+  }
+}
