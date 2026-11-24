@@ -4,7 +4,7 @@ import { promises as fs } from "node:fs";
 import { isInstalledProject, detectLinkedWorktree, validateRepoRoot, } from "./project.js";
 import { checkSourceDirty, checkTargetDirty } from "./git.js";
 import { normalizePath, inspectPath, pathKey, samePath } from "./paths.js";
-import { SUPPORTED_TARGETS } from "./hosts.js";
+import { SUPPORTED_TARGETS, HOST_PROFILES } from "./hosts.js";
 import { CLI_VERSION } from "./version.js";
 import { applyUpdate, assertTarget, buildUpdatePlan, confirm, deployInit, manifestTargetsOf, planStatus, pruneManifestTargets, readManifest, } from "./opencode.js";
 import * as installs from "./installs.js";
@@ -251,7 +251,7 @@ async function planSourceWrite(options) {
     };
 }
 // ---- init 的宿主选择（design D7/D8）----
-const HOST_DIRS_INIT = [".opencode", ".dsh"];
+const HOST_DIRS_INIT = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
 const HOST_DIR_TO_TARGET = { ".opencode": "opencode", ".dsh": "dsh" };
 async function fileExists(p) {
     try {

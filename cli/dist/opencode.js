@@ -9,7 +9,7 @@ import { createInterface } from "node:readline";
 import { agentsFileExists, classifyAgents, renderAgentsTemplate, sha256 } from "./agents.js";
 import { commandIdFromFile, pathExists, samePath } from "./paths.js";
 import { CLI_VERSION } from "./version.js";
-import { hasCommandsFace, hostProfile, SUPPORTED_TARGETS, } from "./hosts.js";
+import { hasCommandsFace, hostProfile, HOST_PROFILES, SUPPORTED_TARGETS, } from "./hosts.js";
 export { CLI_VERSION };
 /** 目标项目宿主装配面根目录（按 profile 取） */
 function projectOpendir(targetDir, profile) {
@@ -35,7 +35,7 @@ function projectDeclPath(targetDir, profile) {
 }
 /** 部署清单所在宿主目录：已有清单 > 声明面根（含 andops.yaml）> target 的宿主目录 */
 function manifestHostDir(targetDir, target) {
-    const candidates = [".opencode", ".dsh"];
+    const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
     for (const host of candidates) {
         if (existsSync(path.join(targetDir, host, ".andops-manifest.json")))
             return host;
