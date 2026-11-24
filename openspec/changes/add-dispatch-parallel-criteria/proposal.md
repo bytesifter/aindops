@@ -30,3 +30,13 @@
 - 测试：`skills/_shared/tests/test_workitem_ledger.py` 增并行判定用例（有交集 / 无交集 / 未声明三态）。
 - skill：`skills/and-workitem-dispatch/SKILL.md`（第 2 步呈现义务）、`skills/and-workitem-register/references/ledger-standards.md`（§八 取数判据补并行维度）。
 - change 工件契约：`norms/AGENTS-openspec.md`（proposal 小节的机器可解析约定）与既有 change 工件（回溯可选，不强求）。
+
+## 触碰路径
+
+```text
+skills/_shared/scripts/ledger/ledger.py
+skills/_shared/tests/test_workitem_ledger.py
+skills/and-workitem-dispatch/SKILL.md
+skills/and-workitem-register/references/ledger-standards.md
+norms/AGENTS-openspec.md
+```

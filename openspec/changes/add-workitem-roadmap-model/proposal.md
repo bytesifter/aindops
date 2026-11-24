@@ -33,3 +33,19 @@
 - 台账：`dev-notes/milestones.md`（新增投影）、`dev-notes/issues.md` / `dev-notes/backlog.md`（重定类型行前缀变更后的投影更新）、事件流 `dev-notes/ledger/events/`（新增 `retype` 事件）。
 - 规范 / 文档：`norms/AGENTS-docs.md` §1.8、`norms/agents-defaults.yaml` `layout.dev_notes`、`docs/reference/objects.md` §2 / §6。
 - skill 契约：`skills/and-workitem-register/references/ledger-standards.md`（册语义与重定事件）、`skills/and-workitem-{register,grade,close,dispatch}/SKILL.md`（台账册取值闭集）。
+
+## 触碰路径
+
+```text
+skills/_shared/scripts/ledger/ledger.py
+skills/_shared/tests/check_milestone_ledger.py
+skills/_shared/tests/test_check_milestone_ledger.py
+skills/_shared/tests/test_ledger_retype.py
+skills/_shared/tests/test_workitem_ledger.py
+skills/_shared/worktree_merge_check.py
+norms/AGENTS-docs.md
+norms/agents-defaults.yaml
+docs/reference/objects.md
+skills/and-workitem-register/SKILL.md
+skills/and-workitem-register/references/ledger-standards.md
+```

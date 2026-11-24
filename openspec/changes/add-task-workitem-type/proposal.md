@@ -33,3 +33,17 @@
 - 台账：`dev-notes/tasks.md`（新增投影）、`dev-notes/issues.md` / `backlog.md`（T 候选重定后的投影更新）、事件流新增 `retype`（复用既有类型）。
 - 规范 / 文档：`norms/AGENTS-docs.md` §1.8、`norms/agents-defaults.yaml` `layout.dev_notes`、`docs/reference/objects.md` §2 / §6。
 - skill 契约：`ledger-standards.md`（T 册语义与「不参与定级派发」）、四个台账 skill 的 `SKILL.md`。
+
+## 触碰路径
+
+```text
+skills/_shared/scripts/ledger/ledger.py
+skills/_shared/tests/check_task_ledger.py
+skills/_shared/tests/test_check_task_ledger.py
+skills/_shared/tests/test_workitem_ledger.py
+norms/AGENTS-docs.md
+norms/agents-defaults.yaml
+docs/reference/objects.md
+skills/and-workitem-grade/SKILL.md
+skills/and-workitem-register/references/ledger-standards.md
+```

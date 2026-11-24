@@ -73,11 +73,11 @@
 
 ### 8.1 六步序列
 
-1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。M 行按「阶段」派发：一批承载该阶段的一个 change。
+1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。M 行按「阶段」派发：一批承载该阶段的一个 change。输出另含 **`parallel` 段**（并行维度）：`in_flight`（活批次的触碰路径集，来源 `declared` / `payload` / `derived`）、`candidates`、`conflicts`（候选 × 在途批次）、`batch_conflicts`（在途批次互查）、`suggestion`（`parallel_ok` / `conflict_hint` / `undeclared`）。路径集来源优先 change 工件的「触碰路径」小节，其次 dispatch 事件 payload 的 `触碰路径集`，否则从台账行证据列派生；排除面 = `dev-notes/` 与 `openspec/changes/`（`dev-notes/feature/` 保留）。判定只提示、不阻断，冲突时由人决定合批 / 拆批。
 2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
 3. **写台账（锁定）**：逐条经 `ledger.py append` 落 `dispatch` 事件（type 映射 §十）——payload 记 `状态=已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）与「去向」三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
 4. **落库（锁定成功判据）**：append 即自动提交（`docs(ledger): dispatch <id> -> <change_i>`，committer = ledger CLI）→ `precommit` 复核（投影对拍 + 结构断言）→ 领先 `origin/master` 即 push。失败即停（引擎已回退事件行），[禁止] 手工补救提交。
-5. **建树**：`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`（[必须] 只建**一棵**）；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
+5. **建树**：`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`（[必须] 只建**一棵**；openspec 侧宿主建树口径与「批次派发例外」见 `norms/AGENTS-openspec.md`「分支兜底」段，本步不复述）；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
 6. **迁入**：会话工作目录切至该树；终态复核 `dispatch-verify --feat-dir <feat_dir> --item <编号…> --ledger … --require-worktree`；交回 `/openspec-propose` 立本批 change（迭代页脚 `**change 清单**` 声明本批全部 change）。
 
 ### 8.2 顺序不变量

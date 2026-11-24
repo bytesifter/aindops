@@ -28,3 +28,10 @@
 - 规范：`norms/AGENTS-openspec.md` §「分支兜底」段（增例外与判据，保留单 change 规则）。
 - 随包标准：`skills/and-workitem-register/references/ledger-standards.md` §8.1（加指针，不复述）。
 - 无代码改动；`skills/_shared/tests/check_norms.py` 与 `check_skill_contracts.py` 应保持 rc=0。
+
+## 触碰路径
+
+```text
+norms/AGENTS-openspec.md
+skills/and-workitem-register/references/ledger-standards.md
+```

@@ -82,6 +82,8 @@ def parse_open_rows(ledger_text: str) -> list[dict]:
                 "total": total,
                 "status": cells[-2],
                 "disposition": cells[-1],
+                "cells": cells,
+                "text": " ".join(cells),
             }
         )
     return rows
@@ -437,6 +439,212 @@ def plan_dispatch(
         elif row["status"] == "暂缓":
             rejected.append({**row, "reason": "暂缓未触发复议点"})
     return {"candidates": candidates, "rejected": rejected, "recommended_batch": pick_n}
+
+
+# ---------------------------------------------------------------------------
+# 并行判据（change add-dispatch-parallel-criteria，design D1-D6）：声明式触碰路径集
+# + 冲突提示 + 留痕。排除面 = dev-notes/（台账单写者 master 侧提交）与
+# openspec/changes/（工作台自身）；dev-notes/feature/（迭代产物随分支）保留。
+# ---------------------------------------------------------------------------
+
+PATH_INLINE_RE = re.compile(r"`([^`\n]+)`")
+PATH_SHAPE_RE = re.compile(r"^[A-Za-z0-9_./\\-]+$")
+PATH_EXT_RE = re.compile(r"\.(py|md|sh|yaml|yml|json|mjs|ps1|test\.[a-z]+)$")
+PATH_EXCLUDE_PREFIXES = ("dev-notes/", "openspec/changes/")
+PATH_EXCLUDE_ALLOW = ("dev-notes/feature/",)
+
+
+def path_excluded(path: str) -> bool:
+    """路径是否落在并行判定排除面（台账 / 工作台自身；迭代目录保留）。"""
+    norm = str(path).strip().replace("\\", "/").lstrip("./")
+    if any(norm.startswith(prefix) for prefix in PATH_EXCLUDE_ALLOW):
+        return False
+    return any(norm.startswith(prefix) for prefix in PATH_EXCLUDE_PREFIXES)
+
+
+def extract_paths(text: str, *, file_like_only: bool = False) -> list[str]:
+    """从台账行文本抽取反引号路径（截断 :行号、去重、去排除面）。
+
+    `file_like_only=True` 时只保留文件形态（含扩展名）或显式目录（尾 `/`）——
+    用于「派生」面：台账证据列里的裸目录（如 `norms/`）与任何文件都必然前缀相同，
+    计入冲突只会制造噪音。
+    """
+    out: list[str] = []
+    for token in PATH_INLINE_RE.findall(text or ""):
+        cand = token.strip()
+        if not cand or cand.startswith(("http://", "https://")):
+            continue
+        cand = re.sub(r"[:\uff1a]\d+(-\d+)?$", "", cand).strip()
+        if not PATH_SHAPE_RE.match(cand):
+            continue
+        if "/" not in cand:
+            continue
+        if file_like_only and not PATH_EXT_RE.search(cand):
+            continue
+        cand = cand.replace("\\", "/").lstrip("./")
+        if cand.endswith("/"):
+            cand = cand.rstrip("/")
+        if path_excluded(cand):
+            continue
+        if cand not in out:
+            out.append(cand)
+    return out
+
+
+def touch_paths(change_dir: Path) -> list[str] | None:
+    """解析 change `proposal.md` 的「触碰路径」小节 fenced 块；缺小节返回 None。"""
+    proposal = Path(change_dir) / "proposal.md"
+    if not proposal.is_file():
+        return None
+    text = proposal.read_text(encoding="utf-8")
+    match = re.search(r"^#{2,}\s*触碰路径\s*$", text, flags=re.M)
+    if not match:
+        return None
+    index = match.end()
+    tail = text[index:]
+    fence = re.search(r"```[^\n]*\n(.*?)```", tail, flags=re.S)
+    body = fence.group(1) if fence else tail.split("\n\n", 1)[0]
+    paths: list[str] = []
+    for line in body.splitlines():
+        cand = line.strip().lstrip("-").strip()
+        if not cand or cand.startswith(("#", "//")):
+            continue
+        cand = cand.replace("\\", "/").lstrip("./")
+        if cand and cand not in paths:
+            paths.append(cand)
+    return paths
+
+
+def _path_conflict(left: str, right: str) -> bool:
+    """相等或一方为另一方前缀（目录前缀视为冲突）。"""
+    a, b = left.rstrip("/"), right.rstrip("/")
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def parallel_snapshot(
+    root: Path, rows: list[dict], carriers: list[dict], lookup_rows: list[dict] | None = None
+) -> dict:
+    """并行判据快照：在途批次路径集 × 候选路径集 -> conflicts / suggestion（design D4）。
+
+    `lookup_rows` 给在途批次的台账行（缺省同 `rows`）——候选集只收可派发行，
+    批次路径仍需从已派发行的证据列派生。
+    """
+    change_of: dict[str, str] = {}
+    payload_paths: dict[str, list[str]] = {}
+    for _, _, event in _iter_event_lines(root):
+        if event is None or event.get("type") != "dispatch":
+            continue
+        payload = event.get("payload") or {}
+        item = str(event.get("id") or "")
+        if payload.get("change"):
+            change_of[item] = str(payload["change"])
+        raw = str(payload.get("触碰路径集") or "")
+        if raw:
+            payload_paths[item] = [p.strip() for p in raw.split(",") if p.strip()]
+
+    batches: dict[str, dict] = {}
+    master = _master_root(root)
+    for carrier in carriers:
+        item = str(carrier.get("id") or "")
+        feat_dir = str(carrier.get("worktree") or carrier.get("iteration") or "?")
+        if carrier.get("legacy"):
+            continue  # 存量「承接: 历史…」不是活批次
+        if feat_dir in ("", "?", "-"):
+            continue
+        tree = master / ".agents" / "worktrees" / feat_dir
+        if not tree.is_dir():
+            continue  # 树已不在（已合并 / 已回收）——anomalies 已记，不参与并行判定
+        batch = batches.setdefault(
+            feat_dir,
+            {"feat_dir": feat_dir, "ids": [], "changes": [], "paths": [], "source": "none"},
+        )
+        if item and item not in batch["ids"]:
+            batch["ids"].append(item)
+
+    row_by_id = {str(row.get("id")): row for row in (lookup_rows if lookup_rows is not None else rows)}
+    for batch in batches.values():
+        for item in batch["ids"]:
+            change = change_of.get(item, "")
+            if change and change not in batch["changes"]:
+                batch["changes"].append(change)
+        declared: list[str] = []
+        for change in batch["changes"]:
+            found = touch_paths(root / "openspec" / "changes" / change)
+            if found:
+                declared.extend(path for path in found if path not in declared)
+        if declared:
+            batch["paths"], batch["source"] = declared, "declared"
+            continue
+        from_payload: list[str] = []
+        for item in batch["ids"]:
+            for path in payload_paths.get(item, []):
+                if path not in from_payload:
+                    from_payload.append(path)
+        if from_payload:
+            batch["paths"], batch["source"] = from_payload, "payload"
+            continue
+        derived: list[str] = []
+        for item in batch["ids"]:
+            row = row_by_id.get(item)
+            if not row:
+                continue
+            for path in extract_paths(str(row.get("text") or ""), file_like_only=True):
+                if path not in derived:
+                    derived.append(path)
+        if derived:
+            batch["paths"], batch["source"] = derived, "derived"
+
+    candidates: list[dict] = []
+    conflicts: list[dict] = []
+    for row in rows:
+        paths = extract_paths(str(row.get("text") or ""), file_like_only=True)
+        candidates.append({"id": row.get("id"), "paths": paths, "source": "derived" if paths else "none"})
+        for batch in batches.values():
+            shared = [
+                [mine, theirs]
+                for mine in paths
+                for theirs in batch["paths"]
+                if _path_conflict(mine, theirs)
+            ]
+            if shared:
+                conflicts.append({
+                    "candidate": row.get("id"),
+                    "batch": batch["feat_dir"],
+                    "shared_paths": sorted({pair[0] for pair in shared}),
+                })
+
+    any_empty = any(not batch["paths"] for batch in batches.values()) or any(
+        not cand["paths"] for cand in candidates
+    )
+    batch_conflicts: list[dict] = []
+    batch_list = list(batches.values())
+    for i, left in enumerate(batch_list):
+        for right in batch_list[i + 1:]:
+            shared = [
+                [a, b]
+                for a in left["paths"]
+                for b in right["paths"]
+                if _path_conflict(a, b)
+            ]
+            if shared:
+                batch_conflicts.append({
+                    "left": left["feat_dir"],
+                    "right": right["feat_dir"],
+                    "shared_paths": sorted({pair[0] for pair in shared}),
+                })
+    if conflicts or batch_conflicts:
+        suggestion = "conflict_hint"
+    elif any_empty:
+        suggestion = "undeclared"
+    else:
+        suggestion = "parallel_ok"
+    return {
+        "in_flight": [{**batch, "ids": list(batch["ids"])} for batch in batches.values()],
+        "candidates": candidates,
+        "conflicts": conflicts,
+        "batch_conflicts": batch_conflicts,
+        "suggestion": suggestion,
+    }
 
 
 def _git(root: Path, args: list[str]) -> str | None:
@@ -1382,6 +1590,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[ledger] 读取失败：{path}：{error}", file=sys.stderr)
                 return 2
         anomalies: list[str] = []
+        carriers: list[dict] = []
         try:
             if args.in_flight and Path(args.in_flight).is_file():
                 in_flight = set(json.loads(Path(args.in_flight).read_text(encoding="utf-8")))
@@ -1393,6 +1602,7 @@ def main(argv: list[str] | None = None) -> int:
                 derived = derive_in_flight(texts, root=Path(args.root))
                 in_flight = derived["ids"]
                 anomalies = derived["anomalies"]
+                carriers = derived.get("carriers") or []
                 in_flight_source = "ledger"
         except (OSError, json.JSONDecodeError) as error:
             print(f"[ledger] 读取失败：{error}", file=sys.stderr)
@@ -1410,6 +1620,7 @@ def main(argv: list[str] | None = None) -> int:
             in_flight=sorted(in_flight),
             in_flight_source=in_flight_source,
             anomalies=anomalies,
+            parallel=parallel_snapshot(Path(args.root), result["candidates"], carriers, lookup_rows=rows),
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

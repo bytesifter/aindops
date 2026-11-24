@@ -63,7 +63,7 @@ metadata:
 
 - **[义务] 六步序列**（判据 `../and-workitem-register/references/ledger-standards.md` §八）：
   1. 取数（`ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`，全量排序 / 在途从承接派生 / 弃选理由）；
-  2. 候选呈现，**人确认要派哪些**（门；可挑任意 N 条，全拒即结束，无台账写入）；
+  2. 候选呈现，**人确认要派哪些**（门；可挑任意 N 条，全拒即结束，无台账写入）；呈现 [必须] 同时给出 `parallel` 判定（`parallel_ok` / `conflict_hint` / `undeclared`）与冲突路径明细：有冲突时给「合批 / 拆批」建议，判定不阻断，人仍是唯一门；
   3. 写台账：**逐条**置 `已派发(<change_i>)`（需求侧 `已立项(<change_i>)`），「去向」记三段 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`（同一批次全部同值）；
   4. checker 双绿 → **一个**独立提交 `docs(ledger): dispatch <编号…> → <feat_dir>` → push；
   5. 建**一棵** worktree（`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`）；
