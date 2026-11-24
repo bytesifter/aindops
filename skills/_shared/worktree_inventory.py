@@ -1029,7 +1029,9 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         # 归属以会话目录为准（F-52）；目录集不可得即 fail-closed 记因。
         dirs, dirs_reason = dsh_source.project_session_dirs(master_dir)
         if dirs:
-            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(dirs)
+            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(
+                dirs, project_root=master_dir
+            )
             session_source = "dsh"
             archived_sessions_source = "dsh"
             attribution = dsh_reasons.get("attribution", "ok")

@@ -175,3 +175,83 @@ def test_scan_attribution_partial_and_single_dir(tmp_path, monkeypatch):
     assert reasons["attribution"] == "partial:1"
     _s, reasons = dsh_sessions.build_sessions(proj, home=home)
     assert reasons["attribution"] == "degraded:single-dir"
+
+
+def test_project_session_dirs_includes_orphaned_worktree_dir(tmp_path):
+    """F-157：已回收工作树的会话目录仍在枚举面；相邻项目按分隔符边界排除。"""
+    home = tmp_path / "dsh"
+    root = home / "sessions"
+    root.mkdir(parents=True)
+    master = r"D:\code\andops"
+    gone = master + r"\.agents\worktrees\gone-wt"
+    master_dir = root / dsh_source.mangled_name(master)
+    orphan_dir = root / dsh_source.mangled_name(gone)
+    adjacent = root / dsh_source.mangled_name(r"D:\code\andops2")
+    for d in (master_dir, orphan_dir, adjacent):
+        d.mkdir()
+    pairs, reason = dsh_source.project_session_dirs(master, home=home)
+    assert reason is None
+    assert pairs[master_dir] == dsh_source.normalize(master)
+    assert orphan_dir in pairs and pairs[orphan_dir] is None
+    assert adjacent not in pairs  # 前缀撞名不误收
+
+
+def test_scan_orphan_dir_keeps_original_directory(tmp_path, monkeypatch):
+    """孤儿目录照常产行：directory 保留原始 cwd，归属由既有 category 三值下游归口。"""
+    home = tmp_path / "dsh"
+    root = home / "sessions"
+    root.mkdir(parents=True)
+    master = r"D:\code\andops"
+    gone = master + r"\.agents\worktrees\gone-wt"
+    master_dir = root / dsh_source.mangled_name(master)
+    orphan_dir = root / dsh_source.mangled_name(gone)
+    master_dir.mkdir()
+    orphan_dir.mkdir()
+    sid = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    _add(orphan_dir, f"session-{sid}")
+    frames = {orphan_dir / f"session-{sid}" / "session.v4.jsonl.zstd": {"cwd": gone}}
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: frames.get(Path(p)))
+    sessions, reasons = dsh_sessions.build_sessions(
+        {master_dir: master, orphan_dir: None}, home=home, project_root=master
+    )
+    by = {s["id"]: s for s in sessions}
+    assert sid in by
+    assert by[sid]["directory"] == dsh_source.normalize(gone)
+    assert reasons["attribution"] == "ok"  # 孤儿目录不算归属未知
+    assert reasons["orphan-dirs"] == "1"
+
+
+def test_scan_orphan_dir_outside_project_skipped_with_reason(tmp_path, monkeypatch):
+    """cwd 不落项目内的孤儿目录：排除并记 cwd-mismatch（不静默）。"""
+    home = tmp_path / "dsh"
+    root = home / "sessions"
+    root.mkdir(parents=True)
+    master = r"D:\code\andops"
+    master_dir = root / dsh_source.mangled_name(master)
+    orphan_dir = root / dsh_source.mangled_name(master + r"\.agents\worktrees\gone-wt")
+    master_dir.mkdir()
+    orphan_dir.mkdir()
+    sid = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    _add(orphan_dir, f"session-{sid}")
+    frames = {orphan_dir / f"session-{sid}" / "session.v4.jsonl.zstd": {"cwd": r"D:\code\other"}}
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: frames.get(Path(p)))
+    sessions, reasons = dsh_sessions.build_sessions(
+        {master_dir: master, orphan_dir: None}, home=home, project_root=master
+    )
+    assert sessions == []
+    assert reasons["skipped"] == "cwd-mismatch:1"
+
+
+def test_scan_counts_dirs_without_session_file(tmp_path, monkeypatch):
+    """无 session 文件的目录也须落一类计数（[禁止] 静默跳过）。"""
+    home = tmp_path / "dsh"
+    root = home / "sessions"
+    root.mkdir(parents=True)
+    master = r"D:\code\andops"
+    master_dir = root / dsh_source.mangled_name(master)
+    master_dir.mkdir()
+    (master_dir / "a0a96ec5-5f8f-4fc6-a8b5-cb315bd9106d").mkdir()  # 无 session.v4.jsonl.zstd
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: None)
+    sessions, reasons = dsh_sessions.build_sessions({master_dir: master}, home=home)
+    assert sessions == []
+    assert reasons["skipped"] == "no-session-file:1"

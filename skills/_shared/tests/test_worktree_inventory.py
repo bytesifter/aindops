@@ -192,7 +192,7 @@ def test_build_inventory_dsh_branch(monkeypatch):
     monkeypatch.setattr(
         worktree_inventory.dsh_sessions,
         "scan",
-        lambda dirs: ([], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
+        lambda dirs, project_root=None: ([], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
     )
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
@@ -213,7 +213,7 @@ def test_capability_na_and_read_failure(monkeypatch):
         worktree_inventory.dsh_source, "project_session_dirs",
         lambda d: ({Path("D:/proj"): "D:/repo"}, None),
     )
-    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan", lambda dirs: ([], [], {}))
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan", lambda dirs, project_root=None: ([], [], {}))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
     dsh_inv = worktree_inventory.build_inventory("", "D:/repo")
@@ -407,7 +407,7 @@ def test_build_inventory_emits_data_plane(monkeypatch):
     monkeypatch.setattr(worktree_inventory.dsh_source, "project_session_dirs",
                         lambda d: ({Path("D:/proj"): "D:/repo"}, None))
     monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan",
-                        lambda dirs: ([], [], {"attribution": "ok"}))
+                        lambda dirs, project_root=None: ([], [], {"attribution": "ok"}))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
     inv = worktree_inventory.build_inventory("", "D:/repo")
