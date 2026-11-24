@@ -29,6 +29,8 @@
 
 每行一个 `object_type`；C 实例行的 `object_type` [必须] 在本表。
 
+> 机械执行归属（宿主通道 / AndOps 面 / 双轨）与宿主能力触达判据见 `./host-boundary.md`（指针消费，[禁止] 复述其格值）；宿主能力槽位（能不能做）见 `./inventory-contract.md` 能力登记表。
+
 | object_type | lifetime | owner | produced_by | consumed_by | close_disposition | identity_kind | identity_pattern | authority | validation |
 |---|---|---|---|---|---|---|---|---|---|
 | source | ephemeral（工作区）/ durable（master） | repo | qualify | compile / build / test | promote（经 merge） | path | `<repo>/...` | git | `validate-identity` |
@@ -60,7 +62,7 @@
 
 ## 三、B 动作表
 
-每行一个 `action_id`；C 实例行的 `last_action` / `next_action` [必须] 在本表。`phase` ∈ `qualify` / `admit` / `tidy` / `discard` / `release`；`executor` ∈ skill / entry / git / host / human。
+每行一个 `action_id`；C 实例行的 `last_action` / `next_action` [必须] 在本表。`phase` ∈ `qualify` / `admit` / `tidy` / `discard` / `release`；`executor` ∈ skill / entry / git / host / human。executor=host 的通道出处与回退口径见 `./host-boundary.md` 触达区（指针消费）。
 
 | action_id | phase | consumes | produces | executor | requires | requirement | skip_policy | evidence | failure |
 |---|---|---|---|---|---|---|---|---|---|
@@ -199,6 +201,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-11-20：`delete-session` phase 扩为 `discard / tidy`、executor 增 `and-env-tidy`；前置增「代码工作已入 git」，未满足降逐对象授权（change `upgrade-session-delete-channel` / F-94）。
 
-**最后更新**：2026-11-20
-**版本**：0.4
+- 2026-11-23：A 表 / B 表引言增宿主边界表指针（机械执行归属唯一权威 `./host-boundary.md`，change `demarcate-host-native-boundary` / D-31）；本表对象语义权威不变。
+
+**最后更新**：2026-11-23
+**版本**：0.5
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../and-feature-qualify/SKILL.md`、`../../and-feature-admit/SKILL.md`、`../../and-env-tidy/SKILL.md`、`../../and-feature-discard/SKILL.md`
