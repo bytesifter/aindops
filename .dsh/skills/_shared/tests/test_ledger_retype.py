@@ -88,7 +88,7 @@ def test_validate_event_rejects_prefix_mismatch():
 
 def test_validate_event_rejects_unregistered_ledger_prefix():
     event = _retype_event()
-    event["payload"]["to_id"] = "T-90"  # T 册未注册时先报形态非法（册集合闭集）
+    event["payload"]["to_id"] = "X-90"  # 未注册前缀先报形态非法（册集合闭集）
     assert any("形态非法" in finding for finding in ledger.validate_event(event))
 
 

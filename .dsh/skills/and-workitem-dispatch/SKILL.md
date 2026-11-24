@@ -38,7 +38,7 @@ metadata:
 | `feat_dir` | 必填 | — | 文本 | skills/_shared/scripts/ledger/ledger.py --feat-dir | 停止并报原因 |
 | `items` | 必填 | — | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --item | 停止并报原因 |
 | `batch` | 可选 | 当天 `YYYY.MM.DD` | 文本 | 不适用（无引擎消费面） | 取声明默认 |
-| `ledger` | 可选 | `dev-notes/issues.md` + `dev-notes/backlog.md` + `dev-notes/milestones.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+| `ledger` | 可选 | `dev-notes/issues.md` + `dev-notes/backlog.md` + `dev-notes/milestones.md`（T 册 `dev-notes/tasks.md` 不参与取数） | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
 
 - `feat_dir`：批次主题名（kebab-case）——worktree / 分支 / 迭代目录名由它派生，**一次派发只有一个**
 - `items`：本批台账编号清单（可跨 `issues.md` / `backlog.md`；条数由人挑，无硬上限）

@@ -247,11 +247,11 @@ def test_verify_dispatch_targets_items_rules(monkeypatch, tmp_path):
     assert hit["ok"] is True
 
 
-def _make_repo(tmp_path, issues_text, backlog_text, milestones_text=None):
+def _make_repo(tmp_path, issues_text, backlog_text, milestones_text=None, tasks_text=None):
     """最小仓库骨架：skills/_shared/{tests,scripts/ledger} + dev-notes 三台账，供 precommit 全链调用。"""
     (tmp_path / "skills" / "_shared" / "tests").mkdir(parents=True)
     tests_src = Path(__file__).resolve().parent
-    for name in ("check_issue_ledger.py", "check_demand_backlog.py", "check_milestone_ledger.py"):
+    for name in ("check_issue_ledger.py", "check_demand_backlog.py", "check_milestone_ledger.py", "check_task_ledger.py"):
         (tmp_path / "skills" / "_shared" / "tests" / name).write_text(
             (tests_src / name).read_text(encoding="utf-8"), encoding="utf-8"
         )
@@ -263,6 +263,7 @@ def _make_repo(tmp_path, issues_text, backlog_text, milestones_text=None):
     (tmp_path / "dev-notes").mkdir(parents=True)
     (tmp_path / "dev-notes" / "issues.md").write_text(issues_text, encoding="utf-8")
     (tmp_path / "dev-notes" / "backlog.md").write_text(backlog_text, encoding="utf-8")
+    (tmp_path / "dev-notes" / "tasks.md").write_text(tasks_text if tasks_text is not None else GOOD_TASKS, encoding="utf-8")
     (tmp_path / "dev-notes" / "milestones.md").write_text(
         milestones_text if milestones_text is not None else GOOD_MILESTONES, encoding="utf-8"
     )
@@ -306,6 +307,21 @@ GOOD_MILESTONES = """# 里程碑台账
 | M-98 | 测试样例行 | Phase 1 | 待登记:D-98 | e | i | 55 [3,3,1,2,3] | P1 | 待立项 | - |
 
 ## 已交付 / 已拒绝（索引）
+
+| 编号 | 结果 | 一句话 | 依据（change / 理由） | 日期 |
+|---|---|---|---|---|
+"""
+
+
+GOOD_TASKS = """# 任务台账
+
+## 开放任务
+
+| 编号 | 任务 | 关联 | 证据（短指针） | 状态 | 去向 |
+|---|---|---|---|---|---|
+| T-98 | 测试样例行 | 待登记:D-98 | e | 待办 | - |
+
+## 已完成 / 已转出（索引）
 
 | 编号 | 结果 | 一句话 | 依据（change / 理由） | 日期 |
 |---|---|---|---|---|
@@ -732,7 +748,7 @@ def test_query_filters_and_sort(tmp_path):
 def test_stats_counts_and_batches(tmp_path):
     _seed_query_fixture(tmp_path)
     stats = ledger.ledger_stats(tmp_path)
-    assert stats["open"] == {"F": 3, "D": 1, "M": 0}
+    assert stats["open"] == {"F": 3, "D": 1, "M": 0, "T": 0}
     assert stats["status_distribution"]["待修"] == 2
     assert stats["status_distribution"]["已派发(c1)"] == 1
     assert stats["registers_by_month"] == {"2026-10": 1, "2026-11": 3}  # 月切分边界（F-99 在 10 月）
@@ -837,3 +853,21 @@ def test_dispatch_verify_entry_positions(tmp_path):
     bad = ledger.verify_dispatch_targets(repo, "demo", items=["F-01"], ledger_texts=texts)
     assert bad["ok"] is False and bad["entry"] is None
     assert any("复核位置非法" in f for f in bad["findings"])
+
+def test_dispatch_plan_excludes_task_ledger(tmp_path):
+    """T 册不参与派发取数（design D2）：即使给了 tasks.md，候选也不含 T-*。"""
+    root = _make_repo(tmp_path, GOOD_ISSUES, GOOD_BACKLOG)
+    ledger_script = ROOT / "skills" / "_shared" / "scripts" / "ledger" / "ledger.py"
+    proc = subprocess.run(
+        [
+            sys.executable, str(ledger_script), "dispatch-plan",
+            "--ledger", str(root / "dev-notes" / "issues.md"),
+            "--ledger", str(root / "dev-notes" / "tasks.md"),
+            "--root", str(root),
+        ],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert not any(row["id"].startswith("T-") for row in payload["candidates"])
+    assert not any(row["id"].startswith("T-") for row in payload["rejected"])

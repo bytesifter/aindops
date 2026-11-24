@@ -16,7 +16,10 @@
 
 ## 待交接：T 候选重定
 
-- D-34 / D-35 / D-36 三条由 `add-task-workitem-type` 落地后随同一 master 侧窗口执行（清单见 `add-workitem-roadmap-model` design 附节表 B）。
+- **对象**：D-34 / D-35 / D-36（清单依据见 `add-workitem-roadmap-model` design 附节表 B）。
+- **前置**：`add-task-workitem-type` 的 T 册落地（本迭代第二条 change）。
+- **执行口径**：master 侧逐条 `ledger.py append`（`type=retype`、`to_ledger=T`、`to_id=T-34/T-35/T-36`、`row` 为 T 册六列内容且「关联」列填原编号、`理由` 引 design 表 B 一句依据）。
+- **验收**：`ledger.py query --ledger T` 行数 = 3；`check_task_ledger.py` rc=0；`precommit` 四册全绿。
 
 **批次**：2026.11.24
 **change 清单**：add-workitem-roadmap-model, add-task-workitem-type, add-dispatch-parallel-criteria, sync-batch-dispatch-with-openspec-branch-rule

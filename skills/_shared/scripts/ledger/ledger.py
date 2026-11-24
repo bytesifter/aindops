@@ -566,6 +566,7 @@ EVENT_STAGES = {"pre-dispatch", "dispatch", "in-iteration", "post-merge", "gover
 ISSUE_OPEN_KEYS = ("编号", "领域", "问题", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
 DEMAND_OPEN_KEYS = ("编号", "需求", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
 MILESTONE_OPEN_KEYS = ("编号", "里程碑项", "阶段", "子项", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
+TASK_OPEN_KEYS = ("编号", "任务", "关联", "证据（短指针）", "状态", "去向")
 EVENT_CHANGE_KEYS = ("状态", "去向", "评分", "优先级")
 EVENT_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 LEDGER_EVENTS_DIR = Path("dev-notes") / "ledger" / "events"
@@ -593,11 +594,26 @@ LEDGER_SPECS: dict[str, dict] = {
         "open_keys": MILESTONE_OPEN_KEYS,
         "checker": "check_milestone_ledger.py",
     },
+    "T": {
+        "file": Path("dev-notes") / "tasks.md",
+        "prefix": "T",
+        "open_keys": TASK_OPEN_KEYS,
+        "checker": "check_task_ledger.py",
+    },
 }
 LEDGER_KEYS: tuple[str, ...] = tuple(LEDGER_SPECS)
 EVENT_LEDGERS = set(LEDGER_SPECS)
 EVENT_ID_RE = re.compile("^(%s)-\\d{2,}$" % "|".join(LEDGER_KEYS))
 LEDGER_FILES = {key: spec["file"] for key, spec in LEDGER_SPECS.items()}
+
+
+def _ledger_key_for_path(path_text: str) -> str | None:
+    """路径 -> 册键（按投影文件名匹配；未知返回 None）。"""
+    name = Path(str(path_text)).name
+    for key, spec in LEDGER_SPECS.items():
+        if spec["file"].name == name:
+            return key
+    return None
 
 
 def _event_file_for(root: Path, ts: str) -> Path:
@@ -885,6 +901,22 @@ LEDGER_TEMPLATES = {
 - **父子**：「子项」列写逗号分隔的子编号（D / F / T），子册不设「父」列；子项 [必须] 可解析，未登记候选以 `待登记:` 前缀书写。
 - **阶段**：「阶段」列写当前阶段名（如 `Phase 1`）；派发对象是**一个阶段**的 change，去向列仍写三段承接。
 - 定级：沿用 `norms/AGENTS-priority.md` §七 原子记法 `总分 [D1,D2,D3,D4,D5]`；档位语义 = 下次立项优先。
+- 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
+    },
+    "T": {
+        "open_header": ["编号", "任务", "关联", "证据（短指针）", "状态", "去向"],
+        "closed_header": ["编号", "结果", "一句话", "依据（change / 理由）", "日期"],
+        "closed_result_field": "结果",
+        "doc_title": "# 任务台账",
+        "open_title": "## 开放任务",
+        "closed_title": "## 已完成 / 已转出（索引）",
+        "doc_header": """- 定位：对内、常驻、活的**探讨 / 待办**台账——承载学习任务、探索产出、尚未到立项时机的构思；**不参与定级与派发**，不进准出 / 准入门禁。
+- **判型三条**（满足任一即 T）：① 学习 / 探索类任务；② 产出是「值得继续探讨」的结论或素材，不是可交付能力；③ 尚未到立项时机（方案未定 / 依赖未成立）。现状缺陷走 `dev-notes/issues.md`（F），单一方向 / 能力缺失走 `dev-notes/backlog.md`（D），跨迭代多阶段走 `dev-notes/milestones.md`（M）。
+- **单写者**：仅 master 侧台账 skill（register / close）直接更新；[禁止] 在 feature worktree 修改本文件。
+- 状态闭集：开放表只 `待办` / `进行中`；终态移入「已完成 / 已转出（索引）」段——`已转(<change 或 M/D/F 编号>)` / `已完成(<依据>)` / `已拒绝(<理由>)`，依据非空。
+- 编号 `T-xx` 稳定、不复用、不重排；重定类型走 `retype` 事件（编号保留、前缀改）。
+- **关联**列可空；非空时写 M / D / F / T 编号（逗号分隔），[必须] 可解析；未登记候选以 `待登记:` 前缀书写。
+- 本册**无评分列**：T 不参与定级（`and-workitem-grade` 不适用），也不进 `dispatch-plan` 候选；排序 [推荐] 按登记时间倒序。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
     },
 }
@@ -1341,6 +1373,9 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         texts = []
         for path in paths:
+            key = _ledger_key_for_path(path)
+            if key == "T":
+                continue  # T 册不参与派发取数（无评分 / 不承诺节奏，design D2）
             try:
                 texts.append(Path(path).read_text(encoding="utf-8"))
             except OSError as error:

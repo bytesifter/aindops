@@ -15,7 +15,7 @@
 | 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
 | 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
 | 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
-| 治理 | 问题 F / 需求 D / 里程表 M / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / `milestones.md` / 报告 |
+| 治理 | 问题 F / 需求 D / 里程 M / 任务 T / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / `milestones.md` / `tasks.md` / 报告 |
 | 分发 | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
 
 ## 3. 知识对象
@@ -63,14 +63,14 @@
 
 ## 6. 治理对象
 
-- **对象**：问题 F、需求 D、里程表 M、优先级。
-- **判型**：现状不对（缺陷 / 债务）= F；单一方向 / 能力缺失 = D；跨迭代、分阶段、需多次派发的路线图级目标 = M（新行落 `dev-notes/milestones.md`，M 行「子项」列登记其 D / F / T 子项）。
-- **状态链**：发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭。
+- **对象**：问题 F、需求 D、里程碑 M、任务 T、优先级。
+- **判型**：现状不对（缺陷 / 债务）= F；单一方向 / 能力缺失 = D；跨迭代、分阶段、需多次派发的路线图级目标 = M（新行落 `dev-notes/milestones.md`，M 行「子项」列登记其 D / F / T 子项）；值得继续探讨 / 尚未到立项时机的学习或探索事项 = T（新行落 `dev-notes/tasks.md`，**不参与定级与派发**，「关联」列指向 M / D / F）。
+- **状态链**：发现 / 提出 → 查重 → 定级（T 不适用） → 派发 / 暂缓（T 不适用） → 关闭。
 - **owner**：`and-workitem-register`（单写者；feature 侧只写待登记清单）。
 - **门**：无门禁；定级只用于排序与取数；`P0 + 暂缓` 非法，暂缓必须写复议触发点。
-- **证据**：`issues.md` / `backlog.md` / `milestones.md` / 报告；F / D / M 条目带环锚与来源。
-- **终态**：关闭、派发、暂缓；跨台账分数不可比（同册内可排序）。
-- **边界**：S2 交接——qualify 报告“实施发现 + 待登记清单”；master 侧台账登记；下游逐条核对已登记 / 合并 / 暂缓，[禁止] 静默丢。M 的重定类型走 `retype` 事件（编号保留、前缀改），[禁止] 改写历史事件流。
+- **证据**：`issues.md` / `backlog.md` / `milestones.md` / `tasks.md` / 报告；F / D / M / T 条目带环锚与来源。
+- **终态**：关闭、派发、暂缓；跨台账分数不可比（同册内可排序）；T 终态只有 `已转(<change 或编号>)` / `已完成(<依据>)` / `已拒绝(<理由>)`。
+- **边界**：S2 交接——qualify 报告“实施发现 + 待登记清单”；master 侧台账登记；下游逐条核对已登记 / 合并 / 暂缓，[禁止] 静默丢。M / T 的重定类型走 `retype` 事件（编号保留、前缀改），[禁止] 改写历史事件流。
 
 ## 7. 分发对象
 
