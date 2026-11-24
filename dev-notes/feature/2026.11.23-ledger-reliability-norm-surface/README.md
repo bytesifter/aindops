@@ -19,6 +19,7 @@
 **批次**：2026.11.23
 **change 清单**：align-norm-surface-with-ledger-projection, converge-ledger-close-owner-wording, dedupe-ledger-participation-restatement, fix-ledger-append-render
 **内容面**：norm
+**分支**：feature/ledger-reliability-norm-surface
 
-**最后更新**：2026-11-23
-**版本**：0.1
+**最后更新**：2026-11-24
+**版本**：0.2
