@@ -1,6 +1,6 @@
 # change↔代码一致性核对报告（2026.11.24-workitem-object-model）
 
-- 时间：2026-11-24 15:55
+- 时间：2026-11-24 18:05
 - 档位（profile）：delivery
 - 核对范围：`add-workitem-roadmap-model` / `add-task-workitem-type` / `add-dispatch-parallel-criteria` / `sync-batch-dispatch-with-openspec-branch-rule`（本步重取分支携带集）
 - 核对方式：`openspec validate --changes`（内置 change 工件一致性）+ 逐 change tasks 完成度（`worktree_merge_check.py --completeness-only`）+ 关键交付物存在性抽查
@@ -13,6 +13,12 @@
 - `openspec validate --changes`：4 passed / 0 failed（四条均 `skip_specs: true`，按仓规不设 specs）。
 - change 完成度：四条全 `complete`（16/16、11/11、13/13、5/5，共 45 项）。
 - 交付物抽查（均可指认）：`dev-notes/milestones.md` / `dev-notes/tasks.md` 由 render 生成；`skills/_shared/tests/check_milestone_ledger.py` / `check_task_ledger.py` 在位；`ledger.py` 册注册表 `LEDGER_SPECS` 内 4 册（F/D/M/T）；`dispatch-plan` 输出含 `parallel` 段（实测取证 `test-reports/parallel-sample.md`）；`norms/AGENTS-openspec.md` 含「批次派发例外」；`test_dispatch_parallel.py` / `test_ledger_retype.py` 等 35 项新用例在册。
+
+## 本轮追加修正（范围外，已记账）
+
+| # | 修正 | 位置 | 验证 |
+|---|---|---|---|
+| C1 | 集群段后恢复契约沙箱（F-131），组 (17) 7 条断言转绿 | `deploy/tests/entry-contract.test.sh`（fi 后 `export EV_ROOT/EV_LATEST`） | 契约套件 rc=0；e2e 层 1/1 pass |
 
 ## 分组 findings
 
