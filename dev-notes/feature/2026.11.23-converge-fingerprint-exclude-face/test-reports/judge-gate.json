@@ -1,0 +1,86 @@
+{
+ "allowed": false,
+ "reasons": [
+  "unit/andops 证据缺失（计划承诺未兑现）：未在迭代 test-reports 的 latest/ 内找到代码指纹前 7 位为 8bc44d3 的证据（已扫描 1 个证据根目录）",
+  "systest/andops 证据缺失（计划承诺未兑现）：未在迭代 test-reports 的 latest/ 内找到代码指纹前 7 位为 8bc44d3 的证据（已扫描 1 个证据根目录）",
+  "checks/shell-syntax：已声明静态检查但无证据（视同未执行）——[必须] 在绑定的载体上执行并落 dev-notes/feature/<迭代>/test-reports/latest/checks/shell-syntax.json"
+ ],
+ "notes": [],
+ "per_layer": {
+  "unit": "missing",
+  "systest": "missing",
+  "e2e": "skipped"
+ },
+ "per_check": {
+  "shell-syntax": "not_executed"
+ },
+ "task_completeness": {
+  "total": 6,
+  "done": 6,
+  "incomplete": 0
+ },
+ "docs_triad": {
+  "requirements": "ok",
+  "design": "ok",
+  "test-plan": "ok",
+  "cross_refs": "ok"
+ },
+ "iteration_binding": {
+  "status": "ok",
+  "profile": "delivery",
+  "carried": [
+   "converge-fingerprint-exclude-face"
+  ],
+  "iterations": [
+   "2026.11.23-converge-fingerprint-exclude-face"
+  ],
+  "excluded_iterations": [],
+  "declared": {
+   "2026.11.23-converge-fingerprint-exclude-face": [
+    "converge-fingerprint-exclude-face"
+   ]
+  },
+  "batches": {
+   "2026.11.23-converge-fingerprint-exclude-face": "2026.11.23"
+  },
+  "orphans": [],
+  "undeclared": [],
+  "legacy": [],
+  "notes": []
+ },
+ "evidence_source": {},
+ "plan_source": "2026.11.23-converge-fingerprint-exclude-face",
+ "iteration": "2026.11.23-converge-fingerprint-exclude-face",
+ "iteration_status": null,
+ "iteration_reason": null,
+ "pure_doc": {
+  "declared": null,
+  "review": "not_declared",
+  "violations": []
+ },
+ "machine_pinning": {
+  "items": [],
+  "exempted_changes": []
+ },
+ "bootstrap": {
+  "required": true,
+  "touched": [
+   "skills/_shared/worktree_merge_check.py"
+  ],
+  "reason": null
+ },
+ "reverify": {
+  "expected_fingerprint": "8bc44d3fb97efb78eedc19c51c88f10b61df18fc26ffc8886fb86c550d50b17f",
+  "needed_layers": {
+   "unit": [
+    "andops",
+    "cli"
+   ],
+   "systest": [
+    "andops"
+   ]
+  },
+  "machine_pointer": "101",
+  "master_ahead_commits": 15
+ }
+}

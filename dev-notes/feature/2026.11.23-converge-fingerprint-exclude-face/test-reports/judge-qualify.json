@@ -1,0 +1,73 @@
+{
+ "allowed": true,
+ "reasons": [],
+ "notes": [],
+ "per_layer": {
+  "unit": "pass",
+  "systest": "pass",
+  "e2e": "skipped"
+ },
+ "per_check": {
+  "shell-syntax": "pass"
+ },
+ "task_completeness": {
+  "total": 7,
+  "done": 7,
+  "incomplete": 0
+ },
+ "docs_triad": {
+  "requirements": "ok",
+  "design": "ok",
+  "test-plan": "ok",
+  "cross_refs": "ok"
+ },
+ "iteration_binding": {
+  "status": "ok",
+  "profile": "delivery",
+  "carried": [
+   "converge-fingerprint-exclude-face"
+  ],
+  "iterations": [
+   "2026.11.23-converge-fingerprint-exclude-face"
+  ],
+  "excluded_iterations": [],
+  "declared": {
+   "2026.11.23-converge-fingerprint-exclude-face": [
+    "converge-fingerprint-exclude-face"
+   ]
+  },
+  "batches": {
+   "2026.11.23-converge-fingerprint-exclude-face": "2026.11.23"
+  },
+  "orphans": [],
+  "undeclared": [],
+  "legacy": [],
+  "notes": []
+ },
+ "evidence_source": {
+  "unit/andops": "2026.11.23-converge-fingerprint-exclude-face",
+  "unit/cli": "2026.11.23-converge-fingerprint-exclude-face",
+  "systest/andops": "2026.11.23-converge-fingerprint-exclude-face"
+ },
+ "plan_source": "2026.11.23-converge-fingerprint-exclude-face",
+ "iteration": "2026.11.23-converge-fingerprint-exclude-face",
+ "iteration_status": null,
+ "iteration_reason": null,
+ "pure_doc": {
+  "declared": null,
+  "review": "not_declared",
+  "violations": []
+ },
+ "machine_pinning": {
+  "items": [],
+  "exempted_changes": []
+ },
+ "bootstrap": {
+  "required": true,
+  "touched": [
+   "skills/_shared/worktree_merge_check.py"
+  ],
+  "reason": null
+ },
+ "reverify": null
+}

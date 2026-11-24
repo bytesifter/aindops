@@ -54,6 +54,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import worktree_merge_check  # noqa: E402
@@ -722,6 +724,92 @@ def test_fingerprint_excludes_nested_test_reports_segment(tmp_path):
     git("add", "-A")
     git("commit", "-m", "evidence")
     assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+
+def test_fingerprint_excludes_parity_with_defaults():
+    """① parity 守卫（design D2）：排除段闭集只在 `norms/agents-defaults.yaml`
+    `fingerprint.excludes` 手写一份，`FINGERPRINT_EXCLUDES` 是它的实现投影，
+    分叉即红。默认值文件缺失 / 缺段 / 解析失败 -> 跳过（兜底行为由其余
+    指纹用例覆盖：临时树无 norms/ 时走内置兜底）。"""
+    root = Path(__file__).resolve().parents[3]
+    loaded = worktree_merge_check.load_fingerprint_excludes(root)
+    if loaded is None:
+        pytest.skip("norms/agents-defaults.yaml 无 fingerprint.excludes（兜底形态，parity 无对象）")
+    assert tuple(loaded) == tuple(worktree_merge_check.FINGERPRINT_EXCLUDES)
+
+
+def test_code_fingerprint_loads_excludes_from_defaults(tmp_path):
+    """① 补充：默认值段被实现消费——tmp 树内 `norms/agents-defaults.yaml` 声明
+    `fingerprint.excludes: [zzz-seg]`，`data/zzz-seg/f.txt` 变更不影响指纹（读取路径生效）。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    _write(tmp_path, "src/a.py", "x = 1\n")
+    _write(tmp_path, "norms/agents-defaults.yaml",
+           "fingerprint:\n  excludes:\n    - zzz-seg\n")
+    _write(tmp_path, "data/zzz-seg/f.txt", "自定义排除段\n")
+    git("add", "-A")
+    git("commit", "-m", "init")
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+
+    _write(tmp_path, "data/zzz-seg/f.txt", "自定义排除段 2\n")
+    git("add", "-A")
+    git("commit", "-m", "custom-segment")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+
+def test_code_fingerprint_ignores_bookkeeping_files(tmp_path):
+    """② 记账面出树（F-93 / F-79）：`tasks.md`（进度勾选）/ `lifecycle.json`（C 表
+    运行时清单）/ `issues.md` / `backlog.md`（治理台账）变更不影响指纹；被测与
+    一致性面（`skills/` / `norms/`）变更必变——记账面各有自己的守卫面
+    （completeness 判定 / `check_lifecycle_object_list.py` / ledger checker），指纹只守被测面。"""
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    _write(tmp_path, "src/a.py", "x = 1\n")
+    _write(tmp_path, "skills/x.py", "y = 1\n")
+    _write(tmp_path, "norms/z.md", "# 规范\n")
+    _write(tmp_path, "openspec/changes/active-change/tasks.md", "# Tasks\n\n- [ ] 1.1 实现\n")
+    _write(tmp_path, "dev-notes/feature/2026.11.23-demo/lifecycle.json", "{}\n")
+    _write(tmp_path, "dev-notes/issues.md", "# 问题台账\n")
+    _write(tmp_path, "dev-notes/backlog.md", "# 需求台账\n")
+    git("add", "-A")
+    git("commit", "-m", "init")
+    fp1 = worktree_merge_check.code_fingerprint(tmp_path)
+
+    # ① 记账面变更：不影响指纹（勾任务 / C 表对齐 / 台账派发提交）
+    _write(tmp_path, "openspec/changes/active-change/tasks.md", "# Tasks\n\n- [x] 1.1 实现\n")
+    _write(tmp_path, "dev-notes/feature/2026.11.23-demo/lifecycle.json", "{\"c\": 1}\n")
+    _write(tmp_path, "dev-notes/issues.md", "# 问题台账\n\n| F-93 | 样例行 |\n")
+    _write(tmp_path, "dev-notes/backlog.md", "# 需求台账\n\n| D-32 | 样例行 |\n")
+    git("add", "-A")
+    git("commit", "-m", "bookkeeping")
+    assert worktree_merge_check.code_fingerprint(tmp_path) == fp1
+
+    # ② 被测与一致性面变更：必变
+    _write(tmp_path, "skills/x.py", "y = 2\n")
+    _write(tmp_path, "norms/z.md", "# 规范\n\n修订。\n")
+    git("add", "-A")
+    git("commit", "-m", "code+norm")
+    assert worktree_merge_check.code_fingerprint(tmp_path) != fp1
 
 
 def test_docs_triad_all_present_passes(tmp_path):

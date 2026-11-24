@@ -1,0 +1,11 @@
+﻿{
+    "change":  "converge-fingerprint-exclude-face",
+    "master_fingerprint":  "c9e217856497a1165ce16d4af01f50c0c3974afbc484eb892639bae6d756198a",
+    "kind":  "gate-changing bootstrap 双指纹留痕",
+    "branch_ref":  "feature/converge-fingerprint-exclude-face@44dbc9d1",
+    "note":  "分支口径 = 本轮四层证据绑定指纹（summary.json 一致）；master 口径 = admit 合并后 master 侧复核基准；两口径共用 fingerprint_scheme（design D2 单一权威）",
+    "evidence":  "dev-notes/feature/2026.11.23-converge-fingerprint-exclude-face/test-reports/judge-qualify.json（bootstrap.required=true，touched=worktree_merge_check.py）",
+    "scheme":  "0bb77c301f39",
+    "branch_fingerprint":  "a1dce33e3d2fdc10a97844e755c9083133bbe5f939642d837f6abbaab36cfb9f",
+    "master_ref":  "master@本地(ddaa2da3)"
+}
