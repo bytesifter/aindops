@@ -24,7 +24,7 @@ _OK_SOURCES = {
     "changes": ("cli",),
     "sessions": ("dsh", "db", "api", "cli"),
     "target_branches": ("observed",),
-    "stashes": ("git",),
+    "stashes": ("git", "observed"),
     "worktrees": ("git", "db"),
 }
 
@@ -49,9 +49,24 @@ def source_status(key, source):
     return "degraded:" + source
 
 
+def _worst_status(values):
+    """多子源聚合：`unobserved` > `degraded` > `ok`（部分可见即降级，fail-closed）。"""
+    rank = {"unobserved": 2, "degraded": 1, "ok": 0}
+    worst = "ok"
+    for value in values:
+        base = str(value).split(":", 1)[0]
+        if rank.get(base, 1) > rank.get(worst.split(":", 1)[0], 0):
+            worst = value
+    return worst
+
+
 def build(changes_source=None, sessions_source=None, attribution=None,
           target_branches_source=None, stashes_source=None, worktrees_source=None):
-    """组装盘点 `data_plane` 字段（逐源三态 + 原文 reason）。"""
+    """组装盘点 `data_plane` 字段（逐源三态 + 原文 reason）。
+
+    `stashes_source` 可为对象 `{local, target}`（F-158 双源）；此时面状态取子源最差态，
+    reason 记两源原值。
+    """
     raw = {
         "changes": changes_source,
         "sessions": sessions_source,
@@ -63,6 +78,13 @@ def build(changes_source=None, sessions_source=None, attribution=None,
     out = {}
     for key, value in raw.items():
         if value is None:
+            continue
+        if key == "stashes" and isinstance(value, dict):
+            subs = {k: source_status("stashes", v) for k, v in value.items()}
+            out[key] = {
+                "status": _worst_status(subs.values()),
+                "reason": "; ".join(f"{k}={v}" for k, v in sorted(value.items())),
+            }
             continue
         status = source_status(key, value) if key != "attribution" else _attribution_status(value)
         out[key] = {"status": status, "reason": str(value)}
