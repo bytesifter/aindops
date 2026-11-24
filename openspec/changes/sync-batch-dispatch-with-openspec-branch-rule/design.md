@@ -56,3 +56,15 @@ openspec 条只写：批次派发例外 + 判据 + 指针（`ledger-standards.md
 ## Open Questions
 
 无。
+
+## 附节：建树口径推演表（迁自迭代 design 占位，2026-11-24）
+
+| 场景 | `AGENTS-openspec.md` 结论 | `ledger-standards.md` §8.1 结论 | 一致 |
+|---|---|---|---|
+| 单 change（非批次派发） | DSH `create_worktree` name = change 名；分支 `feature/<change>` | 不适用（派发标准只约束批次） | 是 |
+| 批次派发（`and-workitem-dispatch`，≥1 条台账项且 `feat_dir` ≠ 任一 change 名） | 树名 = `<feat_dir>`、分支 `feature/<feat_dir>`；change 清单由迭代页脚承载 | 建一棵 `<feat_dir>` 树、分支 `feature/<feat_dir>`，六步同值承接 | 是（例外条与派发标准同文案） |
+| 改测试机 / 机器调整 | 仍为单 change 规则（name = change 名） | 不适用（非派发动作） | 是 |
+
+判据三条：① `feat_dir` 与任一拟立 change 名不等；② 台账存在指向该树的 `承接:` 已派发行；③ 承载 change 数 ≥1。三条同时成立才走例外。
+
+实例复核：本轮批次树 `workitem-object-model` ①四条 change 名均不等 ②台账四行承接指向该树 ③承载 4 条 → 走例外；`dispatch-verify --feat-dir workitem-object-model --item D-29 --item D-32 --item F-115 --item D-37 --require-worktree` 输出 `ok: true`（`entry` 如实记录执行位置）。
