@@ -35,7 +35,7 @@ metadata:
 
 | 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
 |------|------|------|------|----------|----------|
-| `ledger` | 可选 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+| `ledger` | 可选 | `dev-notes/issues.md` / `dev-notes/backlog.md` / `dev-notes/milestones.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
 | `id` | 必填 | — | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --item | 停止并报原因 |
 
 - `ledger`：目标台账

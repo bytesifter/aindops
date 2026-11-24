@@ -247,11 +247,11 @@ def test_verify_dispatch_targets_items_rules(monkeypatch, tmp_path):
     assert hit["ok"] is True
 
 
-def _make_repo(tmp_path, issues_text, backlog_text):
-    """最小仓库骨架：skills/_shared/{tests,scripts/ledger} + dev-notes 两台账，供 precommit 全链调用。"""
+def _make_repo(tmp_path, issues_text, backlog_text, milestones_text=None):
+    """最小仓库骨架：skills/_shared/{tests,scripts/ledger} + dev-notes 三台账，供 precommit 全链调用。"""
     (tmp_path / "skills" / "_shared" / "tests").mkdir(parents=True)
     tests_src = Path(__file__).resolve().parent
-    for name in ("check_issue_ledger.py", "check_demand_backlog.py"):
+    for name in ("check_issue_ledger.py", "check_demand_backlog.py", "check_milestone_ledger.py"):
         (tmp_path / "skills" / "_shared" / "tests" / name).write_text(
             (tests_src / name).read_text(encoding="utf-8"), encoding="utf-8"
         )
@@ -263,6 +263,9 @@ def _make_repo(tmp_path, issues_text, backlog_text):
     (tmp_path / "dev-notes").mkdir(parents=True)
     (tmp_path / "dev-notes" / "issues.md").write_text(issues_text, encoding="utf-8")
     (tmp_path / "dev-notes" / "backlog.md").write_text(backlog_text, encoding="utf-8")
+    (tmp_path / "dev-notes" / "milestones.md").write_text(
+        milestones_text if milestones_text is not None else GOOD_MILESTONES, encoding="utf-8"
+    )
     return tmp_path
 
 
@@ -287,6 +290,20 @@ GOOD_BACKLOG = """# 需求台账
 | 编号 | 需求 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|
 | D-98 | 测试样例行 | e | i | 30 [2,1,0,1,5] | P2 | 待立项 | - |
+
+## 已交付 / 已拒绝（索引）
+
+| 编号 | 结果 | 一句话 | 依据（change / 理由） | 日期 |
+|---|---|---|---|---|
+"""
+
+GOOD_MILESTONES = """# 里程碑台账
+
+## 开放里程碑项
+
+| 编号 | 里程碑项 | 阶段 | 子项 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
+|---|---|---|---|---|---|---|---|---|---|
+| M-98 | 测试样例行 | Phase 1 | 待登记:D-98 | e | i | 55 [3,3,1,2,3] | P1 | 待立项 | - |
 
 ## 已交付 / 已拒绝（索引）
 
@@ -715,7 +732,7 @@ def test_query_filters_and_sort(tmp_path):
 def test_stats_counts_and_batches(tmp_path):
     _seed_query_fixture(tmp_path)
     stats = ledger.ledger_stats(tmp_path)
-    assert stats["open"] == {"F": 3, "D": 1}
+    assert stats["open"] == {"F": 3, "D": 1, "M": 0}
     assert stats["status_distribution"]["待修"] == 2
     assert stats["status_distribution"]["已派发(c1)"] == 1
     assert stats["registers_by_month"] == {"2026-10": 1, "2026-11": 3}  # 月切分边界（F-99 在 10 月）

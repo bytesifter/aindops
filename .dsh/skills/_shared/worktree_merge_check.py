@@ -346,7 +346,7 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # parity 由 `test_worktree_merge_check.py` 的 parity 用例守卫，分叉即红。
 _FINGERPRINT_EXCLUDES_FALLBACK = (
     "test-reports", "governance", "archive", "docs", "articles",
-    "tasks.md", "lifecycle.json", "issues.md", "backlog.md",
+    "tasks.md", "lifecycle.json", "issues.md", "backlog.md", "milestones.md",
 )
 _DEFAULTS_REL = Path("norms") / "agents-defaults.yaml"
 

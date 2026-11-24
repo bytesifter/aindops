@@ -14,7 +14,7 @@
 
 ## 二、判型与查重
 
-- **最终判型**：现状不对（缺陷 / 债务）→ `issues.md`（F）；方向 / 能力缺失 → `backlog.md`（D）。harvest 等上游只给**建议类型**，最终类型由本 skill 判定；[禁止] 混记。
+- **最终判型**：现状不对（缺陷 / 债务）→ `issues.md`（F）；方向 / 能力缺失 → `backlog.md`（D）；跨迭代、分阶段、需多次派发的路线图级目标 → `milestones.md`（M）。harvest 等上游只给**建议类型**，最终类型由本 skill 判定；[禁止] 混记。
 - 同证据 / 同影响面 → 合并，不新增行。
 - 证据指针 [必须] 可指认；无证据的待登记项 [禁止] 登记。
 - 编号稳定、不复用、不重排；新增取当前最大编号 +1（F-xx / D-xx）。
@@ -73,7 +73,7 @@
 
 ### 8.1 六步序列
 
-1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。
+1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。M 行按「阶段」派发：一批承载该阶段的一个 change。
 2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
 3. **写台账（锁定）**：逐条经 `ledger.py append` 落 `dispatch` 事件（type 映射 §十）——payload 记 `状态=已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）与「去向」三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
 4. **落库（锁定成功判据）**：append 即自动提交（`docs(ledger): dispatch <id> -> <change_i>`，committer = ledger CLI）→ `precommit` 复核（投影对拍 + 结构断言）→ 领先 `origin/master` 即 push。失败即停（引擎已回退事件行），[禁止] 手工补救提交。
@@ -117,6 +117,7 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 | 派发锁定（§八） | `dispatch` | `dispatch` | `编号` / `状态` / `去向`（三段承接）/ `change` |
 | 关闭（§五） | `close` | `post-merge` | `编号` / 一句话 / 关闭依据 / 关闭日 |
 | 拒绝（问题侧，D-15 落点） | `reject` | `governance` | `编号` / 一句话 / 理由 |
+| 重定类型（§二 判型变更） | `retype` | `pre-dispatch` | `编号`（源编号）/ `to_id`（新编号）/ `to_ledger`（目标册）/ `row`（目标册开放行内容）/ `理由` |
 
 - **payload 必含 `编号` 键**（值 = `id` 同值；引擎 `validate_event` 必填校验——`ledger.py` 事件 schema 校验函数，缺键即拒）。历史事件为迁移前形态（无编号键），以现状校验为准，[禁止] 改写事件流。
 

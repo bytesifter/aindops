@@ -72,7 +72,7 @@ def parse_open_rows(ledger_text: str) -> list[dict]:
             cells = cells[1:]
         if not cells or cells[0] == "编号" or set(cells[0]) <= {"-", " "}:
             continue
-        if not re.match(r"^[FD]-\d{2,}$", cells[0]):
+        if not EVENT_ID_RE.match(cells[0]):
             continue
         score_cell = next((c for c in cells if re.match(r"^\d{1,3} \[\d,\d,\d,\d,\d\]$", c)), "")
         total = int(score_cell.split(" ")[0]) if score_cell else -1
@@ -109,7 +109,7 @@ def query_ledger(
     过滤维度：ledger（F/D）、status（前缀匹配，如 `已派发`）、domain（F 册）、
     priority（P0/P1/P2）、min_total（评分下限）、ids（编号清单）。JSON 友好输出。
     """
-    keys = [ledger_key] if ledger_key else ["F", "D"]
+    keys = [ledger_key] if ledger_key else list(LEDGER_KEYS)
     id_set = set(ids or [])
     rows: list[dict] = []
     for key in keys:
@@ -142,12 +142,12 @@ def query_ledger(
 
 def ledger_stats(root: Path) -> dict:
     """吞吐锚（D-11）：开放数 / 状态分布 / 按月净增（register）/ 在途数 / 派发批次链。"""
-    open_count = {"F": 0, "D": 0}
+    open_count = {key: 0 for key in LEDGER_KEYS}
     status_dist: dict[str, int] = {}
     monthly: dict[str, int] = {}
     dispatch_batches: dict[str, list] = {}
     closed_count = 0
-    for key in ("F", "D"):
+    for key in LEDGER_KEYS:
         replayed = replay_ledger(root, key)
         open_count[key] = len(replayed["open_rows"])
         for row in replayed["open_rows"]:
@@ -165,7 +165,7 @@ def ledger_stats(root: Path) -> dict:
             batch = dispatch_batches.setdefault(change, {"ids": [], "events": 0})
             batch["ids"].append(str(event.get("id")))
             batch["events"] += 1
-    texts = [render_ledger(root, key) for key in ("F", "D")]
+    texts = [render_ledger(root, key) for key in LEDGER_KEYS]
     in_flight = derive_in_flight(texts)
     return {
         "open": open_count,
@@ -222,7 +222,7 @@ def accept(root: Path, candidate: dict) -> dict:
     # Q4 在途同源：重放全册既有 payload 的证据列比对
     open_hit: str | None = None
     closed_hit: dict | None = None
-    for key in ("F", "D"):
+    for key in LEDGER_KEYS:
         replayed = replay_ledger(root, key)
         for row in replayed["open_rows"]:
             if evidence and evidence in str(row.get("证据（短指针）") or ""):
@@ -366,6 +366,13 @@ def derive_in_flight_from_events(root: Path) -> dict:
             state[item]["change"] = str(payload.get("change") or "")
             state[item]["carrier"] = str(payload.get("去向") or state[item]["carrier"])
             state[item]["status"] = str(payload.get("状态") or state[item]["status"])
+        elif etype == "retype":
+            to_id = str(payload.get("to_id") or "")
+            if to_id:
+                state[to_id] = dict(state[item])
+                order[order.index(item)] = to_id
+                del state[item]
+            continue
         elif etype in ("close", "reject"):
             state[item]["closed"] = True
             state[item]["status"] = str(payload.get("状态") or state[item]["status"])
@@ -528,14 +535,17 @@ def precommit(root: Path) -> dict:
     """
     tests = root / "skills" / "_shared" / "tests"
     findings: list[str] = []
-    for name in ("check_issue_ledger.py", "check_demand_backlog.py"):
+    for key in LEDGER_KEYS:
+        name = LEDGER_SPECS[key].get("checker")
+        if not name:
+            continue
         proc = subprocess.run(
             [sys.executable, str(tests / name), str(root)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(root),
         )
         lines = [l for l in (proc.stdout or "").splitlines() if l.startswith("[")]
         if proc.returncode != 0:
-            findings.extend(lines or [f"{name} rc={proc.returncode}"])
+            findings.extend([f"[{key}] {l}" for l in (lines or [f"{name} rc={proc.returncode}"])])
     return {"ok": not findings, "findings": findings}
 
 
@@ -549,18 +559,45 @@ def precommit(root: Path) -> dict:
 # [禁止] truncate 回滚他人数据——F-68 教训）。
 # ---------------------------------------------------------------------------
 
-EVENT_TYPES = {"register", "update", "grade", "close", "dispatch", "reject"}
+EVENT_TYPES = {"register", "update", "grade", "close", "dispatch", "reject", "retype"}
 EVENT_STAGES = {"pre-dispatch", "dispatch", "in-iteration", "post-merge", "governance"}
-EVENT_LEDGERS = {"F", "D"}
-EVENT_ID_RE = re.compile(r"^[FD]-\d{2,}$")
 
 # 台账开放行键（与 checker OPEN_HEADER 一致；register 事件 payload 必含，change ledger-write-chain D2）
 ISSUE_OPEN_KEYS = ("编号", "领域", "问题", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
 DEMAND_OPEN_KEYS = ("编号", "需求", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
+MILESTONE_OPEN_KEYS = ("编号", "里程碑项", "阶段", "子项", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
 EVENT_CHANGE_KEYS = ("状态", "去向", "评分", "优先级")
 EVENT_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 LEDGER_EVENTS_DIR = Path("dev-notes") / "ledger" / "events"
-LEDGER_FILES = {"F": Path("dev-notes") / "issues.md", "D": Path("dev-notes") / "backlog.md"}
+
+# 册注册表（单一权威，对象模型批 D1）：册键 -> 投影文件 / 编号前缀 /
+# 开放行键 / checker。新增册只改此表 + `LEDGER_TEMPLATES` 条目 + 该册 checker，
+# 其余消费面（render / replay / query / stats / dispatch-plan / precommit / append 提交）
+# 一律按 `LEDGER_KEYS` 遍历，[禁止] 再写散落元组。
+LEDGER_SPECS: dict[str, dict] = {
+    "F": {
+        "file": Path("dev-notes") / "issues.md",
+        "prefix": "F",
+        "open_keys": ISSUE_OPEN_KEYS,
+        "checker": "check_issue_ledger.py",
+    },
+    "D": {
+        "file": Path("dev-notes") / "backlog.md",
+        "prefix": "D",
+        "open_keys": DEMAND_OPEN_KEYS,
+        "checker": "check_demand_backlog.py",
+    },
+    "M": {
+        "file": Path("dev-notes") / "milestones.md",
+        "prefix": "M",
+        "open_keys": MILESTONE_OPEN_KEYS,
+        "checker": "check_milestone_ledger.py",
+    },
+}
+LEDGER_KEYS: tuple[str, ...] = tuple(LEDGER_SPECS)
+EVENT_LEDGERS = set(LEDGER_SPECS)
+EVENT_ID_RE = re.compile("^(%s)-\\d{2,}$" % "|".join(LEDGER_KEYS))
+LEDGER_FILES = {key: spec["file"] for key, spec in LEDGER_SPECS.items()}
 
 
 def _event_file_for(root: Path, ts: str) -> Path:
@@ -633,14 +670,30 @@ def validate_event(event: dict) -> list[str]:
     elif isinstance(payload, dict):
         if "编号" not in payload:
             findings.append("payload 缺必填键：编号")
-        if event["type"] == "register":
-            required = ISSUE_OPEN_KEYS if event["ledger"] == "F" else DEMAND_OPEN_KEYS
+        if event["type"] == "register" and event["ledger"] in LEDGER_SPECS:
+            required = LEDGER_SPECS[event["ledger"]]["open_keys"]
             for key in required:
                 if key not in payload:
                     findings.append(f"payload 缺必填键：{key}")
         elif event["type"] in ("update", "grade", "dispatch"):
             if not any(key in payload for key in EVENT_CHANGE_KEYS):
                 findings.append("payload 无变更列（状态 / 去向 / 评分 / 优先级）")
+        elif event["type"] == "retype":
+            # 重定类型（design D4）：编号保留、前缀改；`row` 承载目标册开放行内容
+            for key in ("to_id", "to_ledger", "row", "理由"):
+                if payload.get(key) in (None, "", {}):
+                    findings.append(f"retype payload 缺必填键：{key}")
+            to_ledger = str(payload.get("to_ledger") or "")
+            if to_ledger and to_ledger not in EVENT_LEDGERS:
+                findings.append(f"retype to_ledger 不在闭集：{to_ledger}")
+            to_id = str(payload.get("to_id") or "")
+            if to_id:
+                if not EVENT_ID_RE.match(to_id):
+                    findings.append(f"retype to_id 形态非法：{to_id}")
+                elif to_ledger and to_id.split("-")[0] != LEDGER_SPECS[to_ledger]["prefix"]:
+                    findings.append(f"retype to_id 前缀与 to_ledger 不符：{to_id} / {to_ledger}")
+            if event.get("stage") != "pre-dispatch":
+                findings.append("retype stage [必须] 为 pre-dispatch")
     lineage = event.get("lineage")
     if lineage is not None:
         if not isinstance(lineage, dict):
@@ -660,6 +713,23 @@ def append_event(root: Path, event: dict, *, expect: dict | None = None) -> dict
     findings = validate_event(event)
     if findings:
         return {"ok": False, "status": "invalid", "findings": findings, "event_file": "", "state": None}
+    if event.get("type") == "retype":
+        payload = event.get("payload") or {}
+        to_ledger = str(payload.get("to_ledger") or "")
+        to_id = str(payload.get("to_id") or "")
+        if to_ledger in LEDGER_KEYS:
+            replayed = replay_ledger(root, to_ledger)
+            existing = {str(r.get("id")) for r in replayed["open_rows"]} | {
+                str(r.get("id")) for r in replayed["closed_rows"]
+            }
+            if to_id in existing:
+                return {
+                    "ok": False, "status": "invalid",
+                    "findings": [
+                        f"retype 目标册 {to_ledger} 已存在 {to_id}（[禁止] 重号；改内容请用 update 事件）"
+                    ],
+                    "event_file": "", "state": None,
+                }
     duplicate = find_event(root, ts=str(event["ts"]), item=str(event["id"]), type_=str(event["type"]))
     if duplicate is not None:
         return {
@@ -727,7 +797,7 @@ def commit_event(root: Path, event: dict, append_result: dict) -> dict:
         if rollback:
             findings.append(f"回退未完成：{rollback}")
         return {"ok": False, "findings": findings, "commit": None, "rolled_back": rollback is None}
-    targets = [event_file] + [root / LEDGER_FILES[key] for key in ("F", "D")]
+    targets = [event_file] + [root / LEDGER_FILES[key] for key in LEDGER_KEYS]
     add_specs = [str(target.relative_to(root)) for target in targets if target.is_file()]
     add = subprocess.run(
         ["git", "-C", str(root), "add", *add_specs],
@@ -800,6 +870,23 @@ LEDGER_TEMPLATES = {
 - 关闭：移入「已交付 / 已拒绝（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
     },
+    "M": {
+        "open_header": ["编号", "里程碑项", "阶段", "子项", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向"],
+        "closed_header": ["编号", "结果", "一句话", "依据（change / 理由）", "日期"],
+        "closed_result_field": "结果",
+        "doc_title": "# 里程碑台账",
+        "open_title": "## 开放里程碑项",
+        "closed_title": "## 已交付 / 已拒绝（索引）",
+        "doc_header": """- 定位：对内、常驻、活的**路线图层级**台账——承载跨迭代、分阶段、需多次派发的目标（里程碑）；**不参与准出 / 准入门禁**。
+- **台账分工**：现状不对 = 问题（`dev-notes/issues.md`，F）；单一方向 / 能力缺失 = 需求（`dev-notes/backlog.md`，D）；跨迭代多阶段 / 路线图级 = 本表（M）；探讨 / 待办类 = 任务（`dev-notes/tasks.md`，T）。
+- **单写者**：仅 master 侧台账 skill（register / grade / close / dispatch）直接更新；[禁止] 在 feature worktree 修改本文件。
+- 状态闭集：`待立项` / `已立项(<change>)` / `暂缓` / `已交付(<change>)`；`暂缓` [必须] 写可判定的复议触发点；终态移入「已交付 / 已拒绝（索引）」段。
+- 编号 `M-xx` 稳定、不复用、不重排；重定类型走 `retype` 事件（编号保留、前缀改）。
+- **父子**：「子项」列写逗号分隔的子编号（D / F / T），子册不设「父」列；子项 [必须] 可解析，未登记候选以 `待登记:` 前缀书写。
+- **阶段**：「阶段」列写当前阶段名（如 `Phase 1`）；派发对象是**一个阶段**的 change，去向列仍写三段承接。
+- 定级：沿用 `norms/AGENTS-priority.md` §七 原子记法 `总分 [D1,D2,D3,D4,D5]`；档位语义 = 下次立项优先。
+- 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
+    },
 }
 
 
@@ -846,11 +933,36 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
         if event is None:
             findings.append(f"{path.name}:{lineno}: 事件行不可解析（非 JSON）")
             continue
-        if event.get("ledger") != ledger_key:
-            continue
         item = str(event.get("id") or "")
         etype = event.get("type")
         payload = event.get("payload") or {}
+        if etype == "retype":
+            # 重定类型（design D4）：源册移除、目标册以新编号落行；两册均需处理本事件
+            source_ledger = str(event.get("ledger") or "")
+            target_ledger = str(payload.get("to_ledger") or "")
+            to_id = str(payload.get("to_id") or "")
+            if ledger_key == source_ledger:
+                row = seen.pop(item, None)
+                if row is None:
+                    findings.append(f"{path.name}:{lineno}: {item} retype 源行不存在（已关闭或未登记）")
+                elif row in open_rows:
+                    open_rows.remove(row)
+            elif ledger_key == target_ledger:
+                if not to_id or not EVENT_ID_RE.match(to_id):
+                    findings.append(f"{path.name}:{lineno}: retype 目标编号非法（{to_id}）")
+                    continue
+                if to_id in seen:
+                    findings.append(f"{path.name}:{lineno}: {to_id} 目标册已存在同编号，重定被忽略")
+                    continue
+                row_cells = payload.get("row") or {}
+                row = {key: row_cells.get(key, "") for key in template["open_header"]}
+                row["编号"] = to_id
+                row["id"] = to_id
+                seen[to_id] = row
+                open_rows.append(row)
+            continue
+        if event.get("ledger") != ledger_key:
+            continue
         if etype == "register":
             if item in seen:
                 findings.append(f"{path.name}:{lineno}: {item} 重复 register（幂等键未拦住？）")
@@ -917,21 +1029,23 @@ def render_ledger(root: Path, ledger_key: str) -> str:
 
 
 def render_ledgers(root: Path) -> dict:
-    """两册投影 + 重放 findings：`{"F": text, "D": text, "findings": [...]}`。
+    """各册投影 + 重放 findings：`{"<册>": text, ..., "findings": [...]}`。
 
-    findings 跨册去重（坏行与 ledger 无关，两册重放各报一次，只保留首报）。
+    findings 跨册去重（坏行与 ledger 无关，各册重放各报一次，只保留首报）。
     """
-    rendered = {key: render_ledger(root, key) for key in ("F", "D")}
-    findings = replay_ledger(root, "F")["findings"] + [
-        f for f in replay_ledger(root, "D")["findings"] if "不可解析" not in f
-    ]
-    return {"F": rendered["F"], "D": rendered["D"], "findings": list(dict.fromkeys(findings))}
+    rendered = {key: render_ledger(root, key) for key in LEDGER_KEYS}
+    findings: list[str] = []
+    for key in LEDGER_KEYS:
+        findings.extend(replay_ledger(root, key)["findings"])
+    result: dict = dict(rendered)
+    result["findings"] = list(dict.fromkeys(findings))
+    return result
 
 
 def render_to_files(root: Path) -> dict:
     """render 产出写盘（只读投影的唯一生成点），返回各册 findings。"""
     rendered = render_ledgers(root)
-    for key in ("F", "D"):
+    for key in LEDGER_KEYS:
         target = root / LEDGER_FILES[key]
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_suffix(".md.render")
@@ -1082,17 +1196,17 @@ def _migration_replay_check(root: Path, events: list[dict]) -> list[str]:
             encoding="utf-8",
         )
         for key, rel in LEDGER_FILES.items():
+            if not (root / rel).is_file():
+                continue
+            template = LEDGER_TEMPLATES[key]
+            prefix = LEDGER_SPECS[key]["prefix"]
             source = (root / rel).read_text(encoding="utf-8")
-            source_open = source.split("## 开放问题" if key == "F" else "## 开放需求", 1)[-1]
-            source_open = source_open.split(
-                "## 已关闭（索引）" if key == "F" else "## 已交付 / 已拒绝（索引）", 1
-            )[0]
+            source_open = source.split(template["open_title"], 1)[-1]
+            source_open = source_open.split(template["closed_title"], 1)[0]
             source_rows = parse_open_rows(source_open)
             rendered = render_ledger(sandbox, key)
-            # 两册同口径：只取开放节对拍（parse_open_rows 全文扫描会把索引行误当开放行）
-            open_titles = {"F": "## 已关闭（索引）", "D": "## 已交付 / 已拒绝（索引）"}
-            rendered_open = rendered.split("## 开放问题" if key == "F" else "## 开放需求", 1)[-1]
-            rendered_open = rendered_open.split(open_titles[key], 1)[0]
+            rendered_open = rendered.split(template["open_title"], 1)[-1]
+            rendered_open = rendered_open.split(template["closed_title"], 1)[0]
             replayed_rows = parse_open_rows(rendered_open)
             # 守恒四项：开放编号集 / 开放行数 / 状态分布 / 评分记法（design D7）
             source_ids = {r["id"] for r in source_rows}
@@ -1111,27 +1225,15 @@ def _migration_replay_check(root: Path, events: list[dict]) -> list[str]:
                 if row["total"] < 0:
                     findings.append(f"{key} {row['id']} 重放后评分记法非法")
             # 索引段编号集（源索引行 vs render 索引行）
-            source_index_ids = set(re.findall(r"^\| ([FD]-\d{2,}) \|", source, flags=re.M))
-            if source_index_ids and key == "F":
-                closed_ids = {
-                    m for m in re.findall(r"^\| (F-\d{2,}) \|", rendered.split("## 已关闭（索引）")[-1], flags=re.M)
-                }
-                expected_closed = {
-                    m for m in re.findall(r"^\| (F-\d{2,}) \|", source.split("## 已关闭（索引）")[-1], flags=re.M)
-                }
-                if closed_ids != expected_closed:
-                    findings.append(f"{key} 索引段编号集不等：{sorted(expected_closed ^ closed_ids)[:5]}")
-            if source_index_ids and key == "D":
-                closed_ids = {
-                    m for m in re.findall(
-                        r"^\| (D-\d{2,}) \|", rendered.split("## 已交付 / 已拒绝（索引）")[-1], flags=re.M
-                    )
-                }
-                expected_closed = {
-                    m for m in re.findall(
-                        r"^\| (D-\d{2,}) \|", source.split("## 已交付 / 已拒绝（索引）")[-1], flags=re.M
-                    )
-                }
+            id_pattern = rf"^\| ({prefix}-\d{{2,}}) \|"
+            source_index_ids = set(re.findall(id_pattern, source, flags=re.M))
+            if source_index_ids:
+                closed_ids = set(
+                    re.findall(id_pattern, rendered.split(template["closed_title"])[-1], flags=re.M)
+                )
+                expected_closed = set(
+                    re.findall(id_pattern, source.split(template["closed_title"])[-1], flags=re.M)
+                )
                 if closed_ids != expected_closed:
                     findings.append(f"{key} 索引段编号集不等：{sorted(expected_closed ^ closed_ids)[:5]}")
     finally:
@@ -1192,7 +1294,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_q = sub.add_parser("query", help="台账查询（D-11）：事件流重放 + 五维过滤，JSON 输出")
     p_q.add_argument("--root", default=".", help="仓库根")
-    p_q.add_argument("--ledger", choices=["F", "D"], default=None, help="台账册（缺省两册）")
+    p_q.add_argument("--ledger", choices=list(LEDGER_KEYS), default=None, help="台账册（缺省全册）")
     p_q.add_argument("--status", default=None, help="状态前缀过滤（如 `已派发` / `待修`）")
     p_q.add_argument("--domain", default=None, help="领域过滤（F 册闭集：入口/skill/规范/环境/回收）")
     p_q.add_argument("--priority", choices=["P0", "P1", "P2"], default=None, help="优先级过滤")
