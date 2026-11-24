@@ -13,7 +13,7 @@
 | 治理 | `governance/` | `<YYYYmmdd-HHMMSS>/report.md`（master 集成验证证据落同目录 `evidence/`） | `and-env-tidy` / `and-feature-admit` / `and-feature-discard`（三类混居，靠报告头部标识区分） |
 | 主机治理 | `host/` | `<hostname>/` | `and-localenv-govern` |
 
-**常驻页（非动作类）**：`issues.md`（单文件问题台账）与 `backlog.md`（单文件需求台账：开放表 + 已交付 / 已拒绝索引）均为单文件常驻页——schema / 生命周期见各自文件，位置与类型规则见 `../norms/AGENTS-docs.md` §1.8；它们不是「一次动作一个子目录」的动作实例。
+**常驻页 / 常驻面（非动作类）**：`issues.md`（单文件问题台账）与 `backlog.md`（单文件需求台账：开放表 + 已交付 / 已拒绝索引）均为单文件常驻页——schema / 生命周期见各自文件，位置与类型规则见 `../norms/AGENTS-docs.md` §1.8；`ledger/`（台账事件流事实面，按月 JSONL 分片，两本台账 md 为其只读投影）与 `raw/`（证据原件外置 + `manifest` 指针面）为常驻目录面；它们不是「一次动作一个子目录」的动作实例。
 
 ## 二、迭代动作（`feature/`）
 

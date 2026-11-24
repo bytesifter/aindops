@@ -138,8 +138,8 @@
     ```
     存量边界：月粒度批次目录（前缀缺日段）零采纳——解析不再命中，无迁移规则；存量目录不动，新迭代一律按日粒度建。
     **历史迭代目录**（考古收敛产物，2026-11-08）：与活迭代同构但三件套不造——`README.md` 为**身份锚**（声明「考古还原，非当期产物」+ 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记），历史文档落 `legacy/<树名>/<change名>/`（保留当时形态），证据落 `test-reports/`；空迭代（无 dev-notes 产物的历史 merge）不回填。
-  - **顶层动作分类学**：`dev-notes/` 顶层只允许**动作类**目录——`feature/`（迭代）、`analysis/`（分析）、`governance/`（治理）、`host/`（主机治理）——与静态说明页 `README.md`；**每类动作一个目录，每次动作一个子目录**，动作实例 [禁止] 平铺顶层。各类唯一生产者总账见 `dev-notes/README.md`（静态说明页，不维护实时索引）。
-  - **常驻台账页（动作分类学例外，白名单两处）**：`dev-notes/` 下允许两个单文件常驻台账页——`dev-notes/issues.md`（问题台账）与 `dev-notes/backlog.md`（需求台账）；均为非动作目录、非动作实例；可在 master 侧由 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` / 台账四 skill（register / grade / close / dispatch）直接更新，`backlog.md` 另 [禁止] 在 feature worktree 修改（单写者细则见文件自身）；台账写动作经台账四 skill（register / grade / close / dispatch）执行并以独立提交落库推送（committer = skill；判据指针该 skill `references/ledger-standards.md`）；不参与准出 / 准入门禁——准出 / 准入不因台账缺失阻断，台账中存在承接指向本迭代的行时 [必须] 更新（qualify 写这些行的进展、admit 归档后按承接关闭）。各自列语义、状态 / 优先级闭集与生命周期写在文件自身（单一权威）；本处只给位置与类型规则，[禁止] 复述台账 schema。
+  - **顶层动作分类学**：`dev-notes/` 顶层只允许**动作类**目录——`feature/`（迭代）、`analysis/`（分析）、`governance/`（治理）、`host/`（主机治理）——与静态说明页 `README.md`，及**常驻面** `ledger/`（台账事件流事实面，按月 JSONL 分片）与 `raw/`（证据原件外置 + `manifest` 指针面）；常驻面非动作类、非动作实例，判据见「常驻台账页」条与 `./norms/agents-defaults.yaml` `layout.dev_notes`。**每类动作一个目录，每次动作一个子目录**，动作实例 [禁止] 平铺顶层。各类唯一生产者总账见 `dev-notes/README.md`（静态说明页，不维护实时索引）。
+  - **常驻台账页（动作分类学例外，白名单两处）**：`dev-notes/` 下允许两个单文件常驻台账页——`dev-notes/issues.md`（问题台账）与 `dev-notes/backlog.md`（需求台账）；均为非动作目录、非动作实例；可在 master 侧由 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` / 台账四 skill（register / grade / close / dispatch）直接更新，`backlog.md` 另 [禁止] 在 feature worktree 修改（单写者细则见文件自身）；台账事实面 = `dev-notes/ledger/events/` 事件流，两本 md 为 `ledger.py render` 产出的**只读投影**（[禁止] 直接编辑投影文件——checker 以投影对拍守卫）；台账写动作经台账 skill 的 `ledger.py append` 落事件即提交（事件文件 + 两投影一次 add + commit，committer = ledger CLI，失败自动回退事件行；schema / payload 键 / 提交序列判据见 `./skills/and-workitem-register/references/ledger-standards.md` §九-§十）；不参与准出 / 准入门禁——准出 / 准入不因台账缺失阻断，台账中存在承接指向本迭代的行时 [必须] 更新（qualify 写这些行的进展；关闭归口 admit——归档阶段按承接反查批量关闭，单件补关走 `and-workitem-close`，关闭细则见 `./skills/and-workitem-register/references/ledger-standards.md` §五）。各自列语义、状态 / 优先级闭集与生命周期写在文件自身（单一权威）；本处只给位置与类型规则，[禁止] 复述台账 schema。
   - **迭代身份权威（声明制）**：迭代 `README.md` 页脚 [必须] 含 `**批次**：<YYYY.MM.DD>` + `**change 清单**：<逗号分隔的 change 名>`；声明纯文档豁免的迭代另加一行 `**形态**：纯文档`（判据见「纯文档迭代豁免」）；[推荐] 另声明 `**内容面**：code | article | norm | design | mixed`（收口时据其强制调用对应审计 skill——内容面管**审计编排**，`**形态**` 管**豁免**，两者正交）。迭代身份由**声明**确定，与 worktree / 分支**无绑定**：`**分支**：<全 ref>` 已删除，不再作为身份锚或判定依据（存量迭代的旧 `**分支**` 行读入忽略、不回改）。迭代与 worktree / 分支是**多对多**：一个迭代可分多个 worktree 做，一个 worktree 可先后承载多个迭代。清单缺失（旧格式）按降级处理并记「清单缺失（旧格式）」，不静默通过。
   - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。三件套模板 [必须] 在 fence 外声明受众三面落点（`./norms/AGENTS-writing.md` §11.1），声明不进骨架、不参与判据
   - **模板双根**（[禁止] 第三处模板实体）：skill 产物模板唯一根 = `./skills/_shared/templates/`（AI 照抄 + 门禁机械读取，随 skill 契约演进）；分发模板唯一根 = `./cli/templates/`（渲染进用户项目，随 CLI 发版）。规范内嵌骨架定位为「骨架即规则正文」，不属模板实体、不迁出
@@ -231,7 +231,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-11-22
-**版本**：3.9
+**最后更新**：2026-11-23
+**版本**：3.10
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/AGENTS-project.md（通用开发规范）、./norms/AGENTS-test.md（测试规范）

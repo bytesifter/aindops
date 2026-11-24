@@ -132,6 +132,8 @@ layout:
     ├── README.md                      # 动作分类学总账（静态说明页，不维护实时索引；含无主文档处置规则）
     ├── issues.md                      # 问题台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
     ├── backlog.md                     # 需求台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
+    ├── ledger/                        # 台账事件流（按月 JSONL 分片，事实面；issues.md / backlog.md 为其只读投影，由 ledger.py render 生成；权威见 AGENTS-docs.md §1.8）
+    ├── raw/                           # 证据原件外置（raw-evidence-contract 外置机制；manifest 为指针面，预算判据见本文件 volume 段）
     ├── feature/                       # 迭代动作（人建目录，qualify / admit 消费）
     │   ├── <YYYY.MM.DD>-<feat_dir>/   # 活迭代：一个迭代（worktree = 分支 = feature）一个目录；前缀是受理日批次，不是发布版本
     │   │   ├── README.md              # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**；纯文档迭代加 **形态**：纯文档）
