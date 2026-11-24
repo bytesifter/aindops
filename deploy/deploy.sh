@@ -28,6 +28,9 @@ usage() {
   up --env <env> --branch <分支>              幂等建 ns（零工作负载）
   check --json                               就绪读面（overall / reason）
   test --layer <unit|systest|e2e|static> [--app <被测单位>] --env <env> --branch <分支>
+                [--async | --collect --job <句柄>]     异步提交形态 / 收证形态（同 test 动词）
+  wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]
+                                             burst 式等待 Job 终态（rc 词汇 0/1/2/3）
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
   prune [--dry-run] [--yes]                  应用制品 / 缓存占用清理（人工确认后执行；无候选即空操作）
@@ -260,6 +263,60 @@ ns_derive() { # $1=分支
         full="$(printf '%s' "${full}" | cut -c1-54)-${h}"
     fi
     printf '%s' "${full}"
+}
+
+# ---------- 执行树快照（F-59 / design D2，路径派生与身份留痕）----------
+andops_tmp_root() { printf '%s' "${ANDOPS_HOME:-/root/.andops}/tmp/andops"; }
+job_domain_of() { printf '%s/%s/%s' "$(andops_tmp_root)" "$1" "$2"; }
+tree_of_ns_fp8() { printf '%s/%s/_tree/%s' "$(andops_tmp_root)" "$1" "$2"; }
+fp8_of() { fingerprint | cut -c1-8; }
+
+_dirty_paths() { # 排除面之外的未提交 / 未跟踪路径（一次一行；空 = 干净；排除面单一权威 = worktree_merge_check）
+    local py
+    py="$(command -v python3 || command -v python)" || return 1
+    REPO_ROOT="${REPO_ROOT}" "${py}" -c '
+import os, subprocess, sys
+root = os.environ["REPO_ROOT"]
+sys.path.insert(0, os.path.join(root, "skills", "_shared"))
+from worktree_merge_check import FINGERPRINT_EXCLUDES, load_fingerprint_excludes
+ex = [str(p).strip("/") for p in list(FINGERPRINT_EXCLUDES) + list(load_fingerprint_excludes(root)) if str(p).strip()]
+out = subprocess.run(["git", "-C", root, "status", "--porcelain", "-uall"], capture_output=True, text=True).stdout
+for line in out.splitlines():
+    path = line[3:].strip().strip(chr(34)) if len(line) > 3 else ""
+    if not path or " -> " in path:
+        path = path.split(" -> ")[-1] if path else ""
+    if not path:
+        continue
+    if any(path == e or path.startswith(e + "/") or ("/" + e + "/") in path for e in ex):
+        continue
+    print(path)
+'
+}
+
+dirty_guard() { # 提交前置（D4）：排除面外脏树 fail-closed；ANDOPS_ALLOW_DIRTY=1 仅契约测试旁路
+    [ "${ANDOPS_ALLOW_DIRTY:-0}" = "1" ] && return 0
+    local first
+    first="$(_dirty_paths 2>/dev/null | head -1)" || return 0
+    [ -n "${first}" ] || return 0
+    die "提交前置：工作树在指纹排除面之外仍有未提交改动（首个：${first}）——快照取 HEAD 内容，放行会使证据与执行内容分叉；处置：先固化（commit）再取"
+}
+
+tree_snapshot_to() { # $1=ns $2=期望 fp8 → stdout 共享快照目录（失败 die；同 (ns, 指纹) 幂等复用）
+    local ns="$1" want="$2" tree pin fp expect count
+    tree="$(tree_of_ns_fp8 "${ns}" "${want}")"
+    pin="$(git -C "${REPO_ROOT}" rev-parse HEAD)" || die "快照：无法读取 HEAD（${REPO_ROOT}）"
+    if [ ! -f "${tree}/tree.meta" ] || ! grep -qxF "sha=${pin}" "${tree}/tree.meta"; then
+        rm -rf "${tree}" && mkdir -p "${tree}" || die "快照目录创建失败：${tree}"
+        git -C "${REPO_ROOT}" archive --format=tar "${pin}" | tar -x -C "${tree}" || die "快照物化失败（git archive | tar）：${tree}"
+        fp="$(_fingerprint_compute)" || die "快照：指纹计算失败（单一权威实现不可得）"
+        [ "${fp:0:8}" = "${want}" ] || die "快照指纹与期望不符（当前 ${fp:0:8} / 期望 ${want}）：${tree}"
+        printf 'source=HEAD\nsha=%s\nfp8=%s\ncreated_at=%s\n' "${pin}" "${want}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"${tree}/tree.meta"
+        [ "$(git -C "${REPO_ROOT}" rev-parse HEAD)" = "${pin}" ] || die "提交期间树被改动（HEAD 漂移）"
+    fi
+    expect="$(git -C "${REPO_ROOT}" ls-tree -r --full-tree "${pin}" | wc -l | tr -d ' ')"
+    count="$(find "${tree}" -type f ! -name tree.meta | wc -l | tr -d ' ')"   # tree.meta 是身份件，不计入条目数
+    [ "${count}" = "${expect}" ] || die "快照不完整（条目 ${count} ≠ ${expect}）：${tree}"
+    printf '%s' "${tree}"
 }
 
 ns_ensure() { # $1=ns  幂等建 + 归属注记
@@ -799,9 +856,11 @@ job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相
     # 形态 `tmp/andops/<job>`（D6「同步路径不动」——hostPath 与清理语义保持现状）。
     # 提交即返约束（D1）：[禁止] 同名替换——无 delete 前置；同名存在性由 job_probe_state 前置探测判定
     # （F-60：apply 对同名未变对象返回成功，不报 AlreadyExists，故不能依赖 apiserver 报错）。
-    local job="$1" layer="$2" envs="$3" image="$4" script="$5" out_path="${6:-}" ns ssh_dir
+    local job="$1" layer="$2" envs="$3" image="$4" script="$5" out_path="${6:-}" ns ssh_dir tree
     ns="$(ns_derive "${BRANCH}")"
     ns_ensure "${ns}" || die "ns 创建失败：${ns}"
+    dirty_guard
+    tree="$(tree_snapshot_to "${ns}" "$(fp8_of)")" || die "执行树快照不可得（ns ${ns}）\""
     JOB_OUT="${ANDOPS_HOME:-/root/.andops}/tmp/andops/${ns}/${job}"
     [ -n "${out_path}" ] && JOB_OUT="${out_path}"
     ssh_dir="${DEPLOY_KEY_PATH%/*}"; ssh_dir="${ssh_dir:-/root/.ssh}"
@@ -818,7 +877,7 @@ job_submit() { # $1=job名 $2=层 $3=env注入(YAML列表) $4=镜像(REGISTRY相
             die "Job 同名探测失败（不可判定是否可复用）：${job}（ns ${ns}）。处置：核对 kubectl 连通性后重试；[禁止] 探测失败时提交（fail-closed）" ;;
     esac
     local script_indent
-    script_indent="$(printf '%s\n' "${script}" | sed 's/^/          /')"   # YAML 字面量块内容统一缩进 10 空格
+    script_indent="$(printf 'cp -a /src/. /work/ || exit 1\n%s\n' "${script}" | sed 's/^/          /')"   # /src 只读共享快照 → pod 内可写 /work（D2）
     kubectl apply -n "${ns}" -f - >/dev/null <<EOF || die "Job 提交失败（apply 拒绝，竞态下同名对象刚出现）：${job}（ns ${ns}；错误含 AlreadyExists 时为重名竞态）。处置：test --collect --job ${job} 或 recycle --ns ${ns} 收域后重提；[禁止] 重试同一句柄"
 apiVersion: batch/v1
 kind: Job
@@ -842,12 +901,15 @@ ${script_indent}
         env:
 $(printf '%s' "${envs}" | sed 's/^/        /')
         volumeMounts:
+        - {name: src, mountPath: /src, readOnly: true}
         - {name: work, mountPath: /work}
         - {name: out, mountPath: /out}
         - {name: ssh, mountPath: /root/.ssh, readOnly: true}
       volumes:
       - name: work
-        hostPath: {path: ${REPO_ROOT}, type: Directory}
+        emptyDir: {}
+      - name: src
+        hostPath: {path: ${tree}, type: Directory}
       - name: out
         hostPath: {path: ${JOB_OUT}, type: DirectoryOrCreate}
       - name: ssh
@@ -1206,7 +1268,7 @@ verb_test() {
             0|1) : ;;   # 终态（Complete / Failed 均可收证——判定权威 conditions，§3.3）
             *)
                 if [ "${JOB_POLL_GET_OK:-1}" != "1" ]; then
-                    die "test --collect：句柄 ${job} 不在预期 ns ${ns_col}（kubectl 查无此 Job——核对 --branch 与提交分支一致）"
+                    die "test --collect：句柄 ${job} 不在预期 ns ${ns_col}（kubectl 查无此 Job——$(branch_ns_hint "${BRANCH}")）"
                 fi
                 die "test --collect：句柄 ${job} 未达终态（进行态——先用 wait --job ${job} 等待终态再收证）" ;;
         esac
@@ -1501,6 +1563,22 @@ runner_rc_of() { # $1=job $2=ns -> stdout=一次性域 rc.txt 的 runner rc（�
     sed -n 's/^runner rc=//p' "${f}" | head -1 | tr -d '\r'
 }
 
+branch_ns_hint() { # $1=BRANCH → stdout：括号内处置句（detached 形态给显式 --branch 指引，否则原文案）
+    # 纯函数：不调 git、不改全局状态；触发条件 = BRANCH 匹配 detached-<7 位以上 hex>（:1907 的自动值形态）。
+    local b="${1:-}" sha
+    case "${b}" in
+        detached-*) sha="${b#detached-}" ;;
+        *) printf '%s' '核对 --branch 与提交分支一致'; return 0 ;;
+    esac
+    case "${sha}" in
+        ''|*[!0-9a-f]*) printf '%s' '核对 --branch 与提交分支一致'; return 0 ;;
+    esac
+    if [ "${#sha}" -lt 7 ]; then
+        printf '%s' '核对 --branch 与提交分支一致'; return 0
+    fi
+    printf '当前树为 detached（HEAD %s）：ns 由缺省派生，与提交侧不同——请显式传 --branch <提交分支>（T2 场景为 --branch master）' "${sha}"
+}
+
 verb_wait() {
     # burst 式等待（D2）：判定权威 = Job conditions（job_poll 单次判定复用）；rc 词汇 0/1/2/3——
     # complete / failed 含 reason / --timeout 用尽（超时认负）/ burst 尽仍在跑（节拍非错误，消费方转述
@@ -1555,7 +1633,7 @@ verb_wait() {
         # （等不出终态）；[禁止] 烧满 --timeout。连接类失败继续走中断续报路径。
         if [ "${JOB_POLL_GET_OK}" != "1" ] && [ "${JOB_POLL_NOTFOUND}" = "1" ]; then
             if [ "${round}" -eq 1 ]; then
-                die "wait：句柄 ${job} 不在预期 ns ${ns}（kubectl 查无此 Job——核对 --branch 与提交分支一致）"
+                die "wait：句柄 ${job} 不在预期 ns ${ns}（kubectl 查无此 Job——$(branch_ns_hint "${BRANCH}")）"
             fi
             log "Job ${job} 对象已消失（NotFound，等不出终态，提前失败）"
             [ "${json}" = "1" ] && printf '{"phase":"failed","rc":1,"runner_rc":null,"reason":"对象消失（NotFound）"}\n'
@@ -1891,6 +1969,7 @@ if [ "${AM_LIB_ONLY:-0}" = "1" ]; then
 fi
 AM_JSON=0
 VERB="${1:-}"; [ -n "${VERB}" ] || { usage; exit 2; }
+case "${VERB}" in -h|--help) usage; exit 0 ;; esac   # 裸 --help / -h：帮助面成功退出（与动词契约的 usage 面一致）
 shift
 BRANCH=""
 while [ $# -gt 0 ]; do

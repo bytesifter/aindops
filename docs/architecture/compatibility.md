@@ -23,7 +23,7 @@
 
 | 要素 | 契约 |
 |---|---|
-| 动词 | `build` / `up` / `check` / `smoke` / `recycle`（回滚按 adapter 能力声明） |
+| 动词 | 见 `./norms/AGENTS-deploy.md` §三（必备 7 / 可选 2）；本 adapter 暴露 8，例外：`prune` 已暴露 · 判据待补、`warm` 未暴露（回滚按 adapter 能力声明） |
 | 输入 | `deploy/project.yaml`、`deploy/envs/<env>.env`、声明面根 |
 | 输出 | 就绪状态、部署实例、外部入口 host、证据 |
 | 证据 | 命令输出、`summary.json` / 报告、镜像与版本指纹 |
@@ -136,6 +136,6 @@
 | `artifact` | 发布环 | 候选 → 发布（观察项） |
 | `model` / `tool` | 宿主所有 | AndOps 不拥有 |
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-24
 **版本**：1.3.0
 **相关文件**：[system-model.md](system-model.md)（系统模型）、[deployment.md](deployment.md)（物理拓扑与参考 adapter）、[../reference/loops.md](../reference/loops.md)（五环详情）

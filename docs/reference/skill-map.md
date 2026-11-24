@@ -177,7 +177,7 @@
 |---|---|---|---|
 | 接入 / 就绪 | 五面诊断引擎 + 声明面（andops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`and-env-diagnose` references |
 | 供给 | 机器域能力单元集 + 集群基线 | [有] | `and-machine-provision` references |
-| 部署 | 入口动词族（build / up / check / smoke / recycle 等） | [有] | `deploy/deploy.sh`；契约权威 `norms/AGENTS-deploy.md` |
+| 部署 | 入口动词族（见 `norms/AGENTS-deploy.md` §三：必备 7 / 可选 2；本 adapter 暴露 8，`prune` 判据待补、`warm` 未暴露） | [有] | `deploy/deploy.sh`；契约权威 `norms/AGENTS-deploy.md` |
 | 盘点 | 盘点引擎（worktree / 会话 / ns / 镜像投影） | [有] | `skills/_shared/worktree_inventory.py` |
 | 盘点（范围过滤） | `--only` / `--item` / `--since` 与分片输出 | (缺) | D-24（在册，已立项 scope-and-shard-inventory-output） |
 | 看管 | 治理报告容器 + 宿主会话归档工具通道 | [有] | `dev-notes/governance/`；D-07 已交付 |
@@ -198,5 +198,5 @@
 | 治理 | [`AGENTS-priority`](../../norms/AGENTS-priority.md) §七 | [`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
 | 发布 / 运营 | 未建 | 未建 |
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-24
 **版本**：1.3.0
