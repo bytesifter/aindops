@@ -88,6 +88,16 @@
 
 - **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `and-env-tidy`（tidy 轮）或 `and-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
 
+## 目标机游离工作树（detached / 非工作树目录）
+
+> **契约小节**（`and-feature-discard` 候选来源之一）：目标机 `~/.andops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
+
+| 路径 | 形态 | HEAD | dirty | 判定 |
+|---|---|---|---|---|
+| <路径> | <detached / 非注册目录> | <短 SHA / -> | <件数 / -> | <已合并 / 未合并 / 未判定（附因）> |
+
+- **目标机游离工作树**：**契约小节**——`target_worktrees_source ∈ observed / unobserved:<原因>`；未观测（`target_worktrees: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。`ls` 子面不可得时「非注册目录」记 `未观测（ls 不可得）`。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 的授权与复验执行。
+
 ## stash 残留
 
 > **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`（**双源**：本地 master 树 + 目标机 bare 仓，按 `machine` 分列）；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在**排除 `refs/stash`** 的可达对象集内）。[禁止] 随人读层重排改名或改列语义。

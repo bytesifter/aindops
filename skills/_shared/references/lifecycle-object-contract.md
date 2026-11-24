@@ -44,7 +44,7 @@
 | release-artifact | released | machine | release | — | keep | version | release 规则 | 发布能力（未实现） | tag |
 | feature-branch | ephemeral | repo | qualify | merge | reclaim | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/AGENTS-openspec.md` §六 | `validate-identity` |
 | local-worktree | ephemeral | repo | qualify / 开发 | merge | reclaim | path | 分支派生 | git | 会话已归档或不存在 |
-| target-worktree | ephemeral | machine | qualify（供给） | merge | reclaim | path | `~/.andops/worktrees/<project>/<branch>` | `norms/AGENTS-deploy.md` §四 / §八 | `validate-identity` |
+| target-worktree | ephemeral | machine | qualify（供给） | merge | reclaim | path | `~/.andops/worktrees/<project>/<worktree-name>` | `norms/AGENTS-deploy.md` §四 / §八 | `validate-identity` |
 | k8s-ns | ephemeral | machine | up / deploy | collect / recycle | reclaim | name | `<namespace>[-<ns_prefix>]-<branch-normalized>`，DNS-1123，超长截断+哈希 | `norms/AGENTS-deploy.md` §四 | `validate-identity` |
 | pod | ephemeral | machine | up / test | collect | reclaim（随 ns 连带） | name | ns 内 | 入口 | job_poll |
 | job | ephemeral | machine | test --async | collect | reclaim（收证即清） | handle | 入口句柄 | 入口 | `.handle` 认领锚 |

@@ -371,6 +371,87 @@ def test_fetch_stashes_dir_missing_no_git_call(monkeypatch):
     assert source == "unobserved:dir-missing"
 
 
+def test_target_worktrees_face_registered_in_filter_and_source_keys():
+    """新面必须同时入 FILTER_TYPES / FACE_SOURCE_KEYS（否则 --only 过滤当未知面）。"""
+    assert "target_worktrees" in worktree_inventory.FILTER_TYPES
+    assert worktree_inventory.FILTER_TYPES["target_worktrees"]["anchor"] == "path"
+    assert worktree_inventory.FACE_SOURCE_KEYS["target_worktrees"] == "target_worktrees_source"
+    assert "target_worktree_summary" in worktree_inventory._SUMMARY_FACES
+
+
+def test_fetch_target_side_worktrees_detached_and_unregistered(monkeypatch):
+    """F-85：porcelain 的 detached / locked / prunable 记录 + 非注册目录都进投影。"""
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m101", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    sha = "a" * 40
+    out = "\n".join([
+        worktree_inventory.REFS_MARK,
+        "feature/a|" + sha,
+        worktree_inventory.WT_MARK,
+        "worktree /root/.andops/worktrees/proj/feature/a",
+        "HEAD " + sha,
+        "branch refs/heads/feature/a",
+        "",
+        "worktree /root/.andops/worktrees/proj/master-t2-1",
+        "HEAD " + "b" * 40,
+        "detached",
+        "locked",
+        "",
+        "worktree /root/.andops/worktrees/proj/stale",
+        "HEAD " + "c" * 40,
+        "detached",
+        "prunable",
+        worktree_inventory.LS_MARK,
+        "feature",
+        "dev-notes",
+        "feature",
+    ])
+    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    facts = {sha: {"merged_to_master": True, "behind_master": 0, "subject": "s",
+                   "last_commit_unix": 1, "undecidable": None}}
+    monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, s: facts.get(s))
+    side = worktree_inventory.fetch_target_side(".")
+    assert side["source"] == "observed"
+    rows = side["worktrees"]
+    by_path = {r["path"].rsplit("/", 1)[-1]: r for r in rows}
+    assert by_path["a"]["branch"] == "feature/a" and by_path["a"]["detached"] is False
+    assert by_path["master-t2-1"]["detached"] is True and by_path["master-t2-1"]["locked"] is True
+    assert by_path["stale"]["prunable"] is True
+    # 非注册目录：`dev-notes` / `feature` 各一行（重复名去重）
+    assert "dev-notes" in by_path and by_path["dev-notes"]["registered"] is False
+    assert "feature" in by_path and by_path["feature"]["registered"] is False
+    assert sum(1 for r in rows if not r["registered"]) == 2
+    # 路径前缀与注册树一致（不混用 `~` 与绝对路径）
+    assert by_path["dev-notes"]["path"].startswith("/root/.andops/worktrees/proj/")
+    assert side["summary"] == {"attached": 1, "detached": 2, "unregistered": 2, "undecidable": 0}
+    assert side["branches"][0]["worktree_attached"] is True
+
+
+def test_fetch_target_side_unobserved_and_ls_missing(monkeypatch):
+    """未观测 -> None（[禁止] 空集冒充）；`ls` 面板缺失 -> unregistered 未观测。"""
+    monkeypatch.setattr(worktree_inventory, "_machine_coords", lambda d: (None, "active-missing"))
+    side = worktree_inventory.fetch_target_side(".")
+    assert side["source"] == "unobserved:active-missing"
+    assert side["branches"] is None and side["worktrees"] is None and side["summary"] is None
+
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    out = "\n".join([
+        worktree_inventory.REFS_MARK,
+        worktree_inventory.WT_MARK,
+        "worktree /root/.andops/worktrees/proj/x",
+        "HEAD " + "d" * 40,
+        "detached",
+    ])
+    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    side = worktree_inventory.fetch_target_side(".")
+    assert side["source"] == "observed"
+    assert side["summary"]["unregistered"] is None  # ls 子面未观测，[禁止] 记 0
+    assert any(r["undecidable"] == "ls-unavailable" for r in side["worktrees"])
+
+
 def test_fetch_target_stashes_rows_and_tri_state(monkeypatch):
     """目标机 stash 面：行含 machine/source；restorable 远端三态（不可判不得判可还原）。"""
     monkeypatch.setattr(worktree_inventory, "_machine_coords",

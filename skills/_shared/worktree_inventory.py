@@ -465,6 +465,7 @@ def fetch_feature_branches(master_dir):
 REMOTE_TIMEOUT = 10
 REFS_MARK = "===REFSPANEL==="
 WT_MARK = "===WTPANEL==="
+LS_MARK = "===LSPANEL==="
 
 
 def _machine_coords(master_dir):
@@ -579,39 +580,127 @@ def _branch_tip_facts(master_dir, sha):
     }
 
 
-def fetch_target_branches(master_dir, remote=None, facts=None):
-    """目标机 bare 仓分支面（只读）。返回 (rows|None, source)。
+def _parse_worktree_records(lines):
+    """`git worktree list --porcelain` -> 记录列表。
 
-    source ∈ `observed` / `unobserved:<reason>`；未观测时 rows = None
-    （[禁止] 用 `[]` 冒充空集，见 design D2）。三类由二元组投影：
-    `worktree_attached` × `merged_to_master`（design D1）。
-    祖先判定在**本机**对象库做（[禁止] 逐条 ssh，见 design Risks）。
+    记录字段：`path` / `branch`（None = detached 或 bare）/ `head_sha` /
+    `detached` / `locked` / `prunable` / `bare`。
+    """
+    records, cur = [], None
+    for raw in lines:
+        s = raw.rstrip()
+        if not s.strip():
+            continue
+        if s.startswith("worktree "):
+            if cur is not None:
+                records.append(cur)
+            cur = {"path": normalize(s[len("worktree "):].strip()), "branch": None,
+                   "head_sha": None, "detached": False, "locked": False,
+                   "prunable": False, "bare": False}
+            continue
+        if cur is None:
+            continue
+        if s.startswith("HEAD "):
+            cur["head_sha"] = s[len("HEAD "):].strip() or None
+        elif s.startswith("branch "):
+            ref = s[len("branch "):].strip()
+            cur["branch"] = ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref
+        elif s.strip() == "detached":
+            cur["detached"] = True
+        elif s.strip() == "bare":
+            cur["bare"] = True
+        elif s.startswith("locked"):
+            cur["locked"] = True
+        elif s.startswith("prunable"):
+            cur["prunable"] = True
+    if cur is not None:
+        records.append(cur)
+    return records
+
+
+def _target_worktree_summary(rows):
+    """目标机工作树面计数（`unregistered = None` 表示该子面未观测）。"""
+    if rows is None:
+        return None
+    attached = sum(1 for r in rows if r.get("registered") and r.get("branch"))
+    detached = sum(1 for r in rows if r.get("registered") and not r.get("branch"))
+    unreg = [r for r in rows if not r.get("registered")]
+    unregistered = None if any(r.get("undecidable") == "ls-unavailable" for r in rows) else len(unreg)
+    return {"attached": attached, "detached": detached,
+            "unregistered": unregistered,
+            "undecidable": sum(1 for r in rows if r.get("undecidable"))}
+
+
+def fetch_target_side(master_dir, remote=None, facts=None):
+    """目标机只读面一次性取数（分支 + 工作树）。返回 dict。
+
+    `source ∈ observed / unobserved:<reason>`；未观测时 `branches` / `worktrees` 均为
+    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.andops/worktrees/
+    <project>/` 下**非注册目录**；`ls` 面不可得时 `unregistered = None`（子面未观测，
+    见 `_target_worktree_summary`），不以空集冒充。
     """
     remote = remote or _remote_read
     facts = facts or _branch_tip_facts
     coords, why = _machine_coords(master_dir)
     if not coords:
-        return None, "unobserved:" + str(why)
+        return {"source": "unobserved:" + str(why), "branches": None, "worktrees": None, "summary": None}
     namespace = _project_namespace(master_dir)
     if not namespace:
-        return None, "unobserved:project-namespace-missing"
+        return {"source": "unobserved:project-namespace-missing",
+                "branches": None, "worktrees": None, "summary": None}
     repo = f"~/.andops/repos/{namespace}.git"
+    wt_root = f"~/.andops/worktrees/{namespace}"
     script = (
         f"echo {REFS_MARK}\n"
         f"git -C {repo} for-each-ref --format='%(refname:short)|%(objectname)' refs/heads\n"
         f"echo {WT_MARK}\n"
         f"git -C {repo} worktree list --porcelain\n"
+        f"echo {LS_MARK}\n"
+        f"ls -1 {wt_root}/ 2>/dev/null || echo \"#ERR ls\"\n"
     )
     rc, out, err = remote(coords["host"], coords["ssh_user"], script)
     if rc != 0:
         tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
-        return None, "unobserved:ssh-failed:" + tail
-    refs, wt = _split_panels(out)
-    attached = _parse_worktree_branches(wt)
-    rows = []
-    for name, sha in _parse_target_refs(refs):
+        return {"source": "unobserved:ssh-failed:" + tail, "branches": None, "worktrees": None, "summary": None}
+    refs_panel, wt_panel, ls_panel = _split_three_panels(out, REFS_MARK, WT_MARK, LS_MARK)
+    records = _parse_worktree_records(wt_panel)
+    ls_bad = (LS_MARK not in out) or any(ln.strip().startswith("#ERR") for ln in ls_panel)
+    names = [ln.strip() for ln in ls_panel if ln.strip() and not ln.strip().startswith("#ERR")]
+    registered_paths = {r["path"] for r in records if not r["bare"]}
+    registered_names = {p.rsplit("/", 1)[-1] for p in registered_paths}
+    worktrees = []
+    for rec in records:
+        if rec["bare"]:
+            continue
+        worktrees.append({
+            "path": rec["path"], "branch": rec["branch"], "head_sha": rec["head_sha"],
+            "detached": rec["detached"], "locked": rec["locked"], "prunable": rec["prunable"],
+            "registered": True, "machine": coords["machine"], "dirty_files": None,
+            "undecidable": None if rec["head_sha"] is not None else "head-missing",
+        })
+    if not ls_bad:
+        # 路径前缀对齐：优先取注册树的实际前缀（避免 `~` 与绝对路径两种形态并存）
+        base = sorted(registered_paths)[0].rsplit("/", 1)[0] if registered_paths else wt_root
+        for name in sorted(set(names)):
+            if name in registered_names:
+                continue
+            worktrees.append({
+                "path": f"{base}/{name}", "branch": None, "head_sha": None,
+                "detached": False, "locked": False, "prunable": False,
+                "registered": False, "machine": coords["machine"], "dirty_files": None,
+                "undecidable": None,
+            })
+    else:
+        worktrees.append({
+            "path": f"{wt_root}/<unregistered>", "branch": None, "head_sha": None,
+            "detached": False, "locked": False, "prunable": False, "registered": False,
+            "machine": coords["machine"], "dirty_files": None, "undecidable": "ls-unavailable",
+        })
+    attached = {r["branch"]: r["path"] for r in worktrees if r.get("registered") and r.get("branch")}
+    branches = []
+    for name, sha in _parse_target_refs(refs_panel):
         f = facts(master_dir, sha) or {}
-        rows.append({
+        branches.append({
             "name": name,
             "tip_sha": sha,
             "worktree_attached": name in attached,
@@ -623,7 +712,14 @@ def fetch_target_branches(master_dir, remote=None, facts=None):
             "undecidable": f.get("undecidable"),
             "machine": coords["machine"],
         })
-    return rows, "observed"
+    return {"source": "observed", "branches": branches, "worktrees": worktrees,
+            "summary": _target_worktree_summary(worktrees)}
+
+
+def fetch_target_branches(master_dir, remote=None, facts=None):
+    """目标机 bare 仓分支面（兼容入口）。返回 (rows|None, source)。"""
+    side = fetch_target_side(master_dir, remote=remote, facts=facts)
+    return side["branches"], side["source"]
 
 
 def _target_branch_summary(rows):
@@ -1229,7 +1325,12 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     git_worktrees = fetch_git_worktrees(master_dir)
     feature_branches = fetch_feature_branches(master_dir)
     # 只读增量面（task 1.x / 3.x）：目标机 bare 仓分支、stash 清单
-    target_branches, target_branches_source = fetch_target_branches(master_dir)
+    target_side = fetch_target_side(master_dir)
+    target_branches = target_side["branches"]
+    target_branches_source = target_side["source"]
+    target_worktrees = target_side["worktrees"]
+    target_worktrees_source = target_side["source"]
+    target_worktree_summary = target_side["summary"]
     stashes, stashes_source = fetch_stashes(master_dir)
 
     master_dir_n = normalize(master_dir)
@@ -1478,6 +1579,9 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "target_branches": target_branches,
         "target_branches_source": target_branches_source,
         "target_branch_summary": _target_branch_summary(target_branches),
+        "target_worktrees": target_worktrees,
+        "target_worktrees_source": target_worktrees_source,
+        "target_worktree_summary": target_worktree_summary,
         "stashes": stashes,
         "stashes_source": stashes_source,
         "archived_sessions": archived_sessions,
@@ -1497,6 +1601,7 @@ FILTER_TYPES: dict[str, dict] = {
     "git_worktrees": {"anchor": "directory", "activity": "last_activity.unix"},
     "feature_branches": {"anchor": "name", "activity": "committerdate_unix.str"},
     "target_branches": {"anchor": "name", "activity": "last_activity.unix"},
+    "target_worktrees": {"anchor": "path", "activity": None},
     "worktrees_api": {"anchor": "directory", "activity": None},
     "orphan_records": {"anchor": "directory", "activity": None},
     "unregistered_worktrees": {"anchor": "directory", "activity": None},
@@ -1597,8 +1702,15 @@ def _activity_unix(inv: dict, face: str, obj) -> int | None:
 # 对象面被省略时一并移除的连带 source 键
 FACE_SOURCE_KEYS = {
     "target_branches": "target_branches_source",
+    "target_worktrees": "target_worktrees_source",
     "stashes": "stashes_source",
     "archived_sessions": "archived_sessions_source",
+}
+
+# 投影面 -> (成员面, 重算函数)：随成员面走，成员面不在输出中即一并省略
+_SUMMARY_FACES = {
+    "target_branch_summary": ("target_branches", _target_branch_summary),
+    "target_worktree_summary": ("target_worktrees", _target_worktree_summary),
 }
 
 
@@ -1690,10 +1802,11 @@ def apply_filter(inv: dict, spec: dict) -> tuple[dict, dict, list[str]]:
             faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
             continue
 
-        # 投影面（target_branch_summary）：随 target_branches 走
-        if face == "target_branch_summary":
-            if "target_branches" in out:
-                out[face] = _target_branch_summary(out["target_branches"])
+        # 投影面（summary）：随其成员面走
+        if face in _SUMMARY_FACES:
+            member, fn = _SUMMARY_FACES[face]
+            if member in out:
+                out[face] = fn(out[member])
                 faces[face] = {"kept": 0, "excluded": 0, "kept_unverifiable": 0}
             else:
                 out.pop(face, None)
