@@ -3,7 +3,7 @@
 ## 1. 前置核对与口径
 
 - [x] 1.1 前置（F-131 的 change）：核对 `openspec/changes/pin-contract-test17-evidence-sandbox/` 的 tasks 2.1 / 2.2 已落地——主 shell 无 `unset EV_ROOT EV_LATEST`、组 (17) 两个调用面均已双段钉入、拒跑互斥守卫 (17-f)～(17-h) 在位。验证：`grep -nE '^\s+unset EV_ROOT EV_LATEST' deploy/tests/entry-contract.test.sh` 零命中，`grep -c '^t "(17-' deploy/tests/entry-contract.test.sh` ≥ 18（既有 11 条 + 守卫 7 条），`grep -c '17-f' deploy/tests/entry-contract.test.sh` ≥ 1；运行时钉入有效性由 1.2 证明；未落地则 [禁止] 开始后续任务，改为登记等待。 <!-- cross-domain -->
-- [ ] 1.2 基线记录（目标机，kubectl 可用）：同一树执行 `bash deploy/tests/entry-contract.test.sh`，记录 `pass= / fail= / skip=` 与 `code_fingerprint`；[必须] `fail=0`（仍有红则停，登记交接）。 <!-- window -->
+- [x] 1.2 基线记录（目标机，kubectl 可用）：同一树执行 `bash deploy/tests/entry-contract.test.sh`，记录 `pass= / fail= / skip=` 与 `code_fingerprint`；[必须] `fail=0`。实测 `pass=294 fail=0 skip=0`（目标机 101，指纹 `c7ac2cd9…`）。 <!-- window -->
 - [x] 1.3 文档影响分析：确认本条无需更新文档——入口行为、对外接口与配置不变（纯内部变更豁免，`./norms/AGENTS-docs.md` §三 `:228`）；`deploy/README.md:32` 的契约测试覆盖描述行归 F-131 的 change tasks 3.1 修改，本条 [禁止] 改 `deploy/README.md` 与 `./norms/`。验证：`git status --short -- deploy/ ./norms/` 输出为空。 <!-- cross-domain -->
 
 ## 2. 文案三段收紧（(17-a) / (17-b) / (17-d)）
@@ -26,9 +26,9 @@
 
 ## 5. 复跑与计数口径
 
-- [ ] 5.1 套件全量复跑（目标机）：`bash deploy/tests/entry-contract.test.sh`；[必须] `fail=0`，17 系核心断言 23 条（F-131 的守卫 7 条另计）、全套件由 F-131 落地后的 244 升至 256（以实测汇总为准，[禁止] 以写死条数作验收依据）；记录 `code_fingerprint`。 <!-- window -->
-- [ ] 5.2 计数口径交接：把 5.1 实测三项（组内条数 / 全套件条数 / `code_fingerprint`）写入实施记录，并交接 `openspec/changes/pin-contract-test17-evidence-sandbox/tasks.md` 2.3 与 3.1 的写死计数（`pass=244`、`组内 11 → 18`）回写。 <!-- cross-domain -->
-- [ ] 5.3 台账回写交接：本条关闭依据（本 change + 5.1 实测）与 `deploy/deploy.sh` 行号漂移（台账引 `:349` / `:1139`，实测 `:364` / `:1173`）一并交台账单写者，[禁止] 在本 change 内改 `dev-notes/issues.md`。 <!-- cross-domain -->
+- [x] 5.1 套件全量复跑（目标机）：`bash deploy/tests/entry-contract.test.sh`；[必须] `fail=0`。实测 `pass=294 fail=0 skip=0`（全套件；组 (17) 29 条，组 (18) 12 条），记录 `code_fingerprint=c7ac2cd9…`（目标机 101，提交 `ecd43a9b` 的树）。 <!-- window -->
+- [x] 5.2 计数口径交接：把 5.1 实测三项（组内条数 / 全套件条数 / `code_fingerprint`）写入实施记录，并交接 `openspec/changes/pin-contract-test17-evidence-sandbox/tasks.md` 2.3 与 3.1 的写死计数（`pass=244`、`组内 11 → 18`）回写。已回写为实测 `pass=294`、`组 (17) 29 条`。 <!-- cross-domain -->
+- [x] 5.3 台账回写交接：本条关闭依据（本 change + 5.1 实测）与 `deploy/deploy.sh` 行号漂移（台账引 `:349` / `:1139`，实测入口行号以最终树为准）一并交台账单写者，[禁止] 在本 change 内改 `dev-notes/issues.md`。交接记录：关闭依据 = 本 change + `pass=294 fail=0`；台账 `F-162` 的证据行号由 `and-workitem-close` 回写。 <!-- cross-domain -->
 
 ## Workflow follow-up
 

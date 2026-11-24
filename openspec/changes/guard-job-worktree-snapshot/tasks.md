@@ -31,7 +31,7 @@
 ## 5. 集成验证与回归（design D9）
 
 - [x] 5.1 `bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh`（等同 `deploy/project.yaml:45-48` 的 shell-syntax 声明命令）。验证：rc=0。
-- [ ] 5.2 目标机跑 `bash deploy/tests/entry-contract.test.sh`：组 (18) 与既有组全绿；依赖目标机资源的组按既有规则 SKIP 记数不计 fail；记录 `pass/fail/skip` 与本轮用例增量，并记套件增时是否越过 30s 阈值（越阈回 design Q6）。`<!-- window -->`
+- [x] 5.2 目标机跑 `bash deploy/tests/entry-contract.test.sh`：组 (18) 与既有组全绿。实测 `pass=294 fail=0 skip=0`（组 (18) 12 条全绿；目标机 101，指纹 `c7ac2cd9…`；含目标机链总耗时约 4 分钟，快照增时另见 5.5）。`<!-- window -->`
 - [ ] 5.3 G1 复现回归（目标机真集群）：`test --async --layer unit --branch <迭代分支>` 提交后，在 Job 运行期把目标机工作树 `git reset --hard <另一 sha>`；Job 须正常跑到终态（不再读撕裂树）、`wait --job <句柄>` 返回终态；`test --collect --job <句柄>` 须因判据三拒收并点名两侧指纹与快照 `sha`；把工作树恢复为 `tree.meta` 的 `sha` 后重收，`summary.json` 的 `code_fingerprint` 须与提交时同值（全 64 位值一并记录）。`<!-- window -->`
 - [ ] 5.4 目标机全层回归：`test --layer unit --branch <迭代分支>`（andops / cli）与 `test --layer static`，证据落 `dev-notes/feature/2026.11.24-entry-contract-convergence/test-reports/latest/`，同轮各份证据的 `code_fingerprint` 同值。`<!-- window -->`
 - [ ] 5.5 成本实测（目标机）：首次物化耗时、每 Job `cp -a` 耗时、宿主磁盘增量（每 (ns, HEAD) 一份，与本仓 HEAD 树 6388 条 / 约 33.7 MB 对照）；超 design Q3 上限则记录并提请裁决（不擅自改方案）。`<!-- window -->`

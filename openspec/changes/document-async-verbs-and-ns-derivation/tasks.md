@@ -21,8 +21,8 @@
 ## 4. 集成验证
 
 - [x] 4.1 `bash -n deploy/deploy.sh deploy/tests/*.test.sh` 通过（等同 `deploy/project.yaml:45-48` 声明的 `shell-syntax` 静态检查命令）。`<!-- window -->`
-- [ ] 4.2 目标机跑 `bash deploy/tests/entry-contract.test.sh`：离线组全绿；依赖目标机的组在无 kubectl / registry 不可达时按既有规则 SKIP 记数，不计 fail。`<!-- window -->`
-- [ ] 4.3 在 detached 隔离树上人核一次真实场景：`wait --job <句柄>` 报错出现提示 → 补 `--branch master` 后派生 ns 变为 `andops-master`（台账 F-99 记录的 T2 场景复现）。`<!-- window -->` `<!-- cross-domain -->`
+- [x] 4.2 目标机跑 `bash deploy/tests/entry-contract.test.sh`：离线组全绿；依赖目标机的组在无 kubectl / registry 不可达时按既有规则 SKIP 记数，不计 fail。实测 `pass=294 fail=0 skip=0`（目标机 101，kubectl 可用，指纹 `c7ac2cd9…`）。`<!-- window -->`
+- [x] 4.3 在 detached 隔离树上人核一次真实场景：`wait --job <句柄>` 报错出现提示 → 补 `--branch master` 后派生 ns 变为 `andops-master`。实测（目标机 101，detached `ecd43a9b`）：缺省报 `不在预期 ns andops-detached-ecd43a9b（…当前树为 detached（HEAD ecd43a9b）…请显式传 --branch…）`；补 `--branch master` 后报 `不在预期 ns andops-master（…核对 --branch 与提交分支一致）`。`<!-- window -->` `<!-- cross-domain -->`
 - [x] 4.4 改动范围复核：`git status --short` 与 `git diff --stat` 仅含 `deploy/deploy.sh`、`deploy/README.md`、`deploy/tests/entry-contract.test.sh`；[禁止] 出现 `docs/architecture/system-model.md` 的契约表改动、`deploy/README.md:22-30` 动词表新增 `prune` 行、`norms/`、`skills/`、`dev-notes/` 的改动（契约表与 `prune` 行归同批 `sync-deploy-port-verbs`）。
 
 ## Workflow follow-up
