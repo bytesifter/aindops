@@ -31,7 +31,7 @@
 ## 5. 集成验证与回归（design D9）
 
 - [x] 5.1 `bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh`（等同 `deploy/project.yaml:45-48` 的 shell-syntax 声明命令）。验证：rc=0。
-- [x] 5.2 目标机跑 `bash deploy/tests/entry-contract.test.sh`：组 (18) 与既有组全绿。实测 `pass=294 fail=0 skip=0`（组 (18) 12 条全绿；目标机 101，指纹 `c7ac2cd9…`；含目标机链总耗时约 4 分钟，快照增时另见 5.5）。`<!-- window -->`
+- [x] 5.2 目标机跑 `bash deploy/tests/entry-contract.test.sh`：组 (18) 与既有组全绿。实测 `pass=294 fail=0 skip=0`（运行树 ecd43a9b；组 (18) 12 条全绿；含目标机链总耗时约 4 分钟；最终树证据面指纹 `bc20f458…`；快照增时另见 5.5）。`<!-- window -->`
 - [x] 5.3 G1 复现回归（目标机真集群）：提交 `andops-unit-andops-bc20f458` 后把工作树 `git reset --hard 8bba241c`（并恢复同版本入口与迭代目录用于 collect）。Job 正常到终态（`Complete`，域内 `runner rc=0`，`wait` 返回终态）；`test --collect` 因判据三拒收并点名两侧指纹（`bc20f458` / `c2515c60`）与快照 `sha 86ccaa4f23a7…`；把工作树恢复到 `86ccaa4f` 后重收成功，`summary.json` 的 `code_fingerprint` = `bc20f458cd8cbddcde138410c277aca6b020fcf45ba7fa1319d8fc8715273459`（与提交时同值）。`<!-- window -->`
 - [x] 5.4 目标机全层回归：`test --layer unit`（andops / cli）与 `test --layer static`，证据落 `dev-notes/feature/2026.11.24-entry-contract-convergence/test-reports/latest/`。实测 unit/andops `pass`（672 例）、unit/cli `pass`（117 例，2 skip）、static `shell-syntax rc=0`；同轮各份证据 `code_fingerprint` 同值 `bc20f458…`（目标机 101，提交 `86ccaa4f`）。`<!-- window -->`
 - [x] 5.5 成本实测（目标机）：首次物化 `1642 ms`；每 Job `cp -a` 约 `499 ms`；宿主磁盘增量 `du -sh` = `50M`（HEAD 树 6413 条 + `tree.meta` 1 件；与本仓原估 6388 条 / 33.7 MB 对照，随树增长）。未设 Q3 硬上限，记录供裁决。`<!-- window -->`
