@@ -66,14 +66,14 @@
     {
       "object_id": "job-unit-andops",
       "object_type": "job",
-      "identity_value": "andops-unit-andops-e5a1c94b",
+      "identity_value": "andops-unit-andops-c512be35",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
       "state": "reclaimed",
       "last_action": "collect",
       "next_action": null,
-      "evidence": "test-reports/latest/unit/andops/summary.json（status=pass）",
+      "evidence": "test-reports/latest/unit/andops/summary.json（status=pass，687 例）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -81,7 +81,7 @@
     {
       "object_id": "job-unit-cli",
       "object_type": "job",
-      "identity_value": "andops-unit-cli-e5a1c94b",
+      "identity_value": "andops-unit-cli-c512be35",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
@@ -96,7 +96,7 @@
     {
       "object_id": "job-static-shell-syntax",
       "object_type": "job",
-      "identity_value": "andops-static-shell-syntax-1795505280",
+      "identity_value": "andops-static-shell-syntax-1795513549",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
