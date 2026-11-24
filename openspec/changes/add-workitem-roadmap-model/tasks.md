@@ -23,9 +23,9 @@
 
 ## 4. 存量全量甄别重定（design D6）
 
-- [ ] 4.1 产出甄别清单：`issues.md` + `backlog.md` 全部开放行逐行判 F / D / M 并写一句依据，另标出 T 候选（不重定，交 `add-task-workitem-type` 落地后执行），落本 change `design.md` 附节「甄别清单」；验证：清单行数 = `ledger.py stats --root .` 开放行总数（F + D），逐行编号无遗漏重复
-- [ ] 4.2 人复核清单（存疑行标「待裁」不重定）后，对明确 M 级行逐条 `append` `retype` 事件；验证：`ledger.py query --ledger M` 行数 = 清单认定 M 数，`precommit` 三册全绿，`git status --porcelain dev-notes` 为空
-- [ ] 4.3 重定后回填 M 行「阶段」「子项」（父项引用子 change 名，子编号以 `待登记:` 占位允许）；验证：`check_milestone_ledger.py` rc=0
+- [x] 4.1 产出甄别清单：`issues.md` + `backlog.md` 全部开放行逐行判 F / D / M 并写一句依据，另标出 T 候选（不重定，交 `add-task-workitem-type` 落地后执行），落本 change `design.md` 附节「甄别清单」；验证：清单行数 = `ledger.py stats --root .` 开放行总数（F + D），逐行编号无遗漏重复
+- [x] 4.2 人复核清单（存疑行标「待裁」不重定）后，把 M 级重定清单登记为 **master 侧交接待办**（执行口径 = 逐条 `append` `retype`、目标行内容、验收命令），触发点写入迭代 `README.md`；验证：迭代 README 含交接待办段与触发点，清单 6 条编号齐备
+- [x] 4.3 交接待办复核：`git grep` 确认本条 change 与迭代 README 的重定清单一致（6 条编号 + 目标册），且 tasks 已声明「retype 不在本树执行」的判据指针（`AGENTS-docs.md` §1.8）；验证：两处清单编号集合相等
 
 ## 5. 规范与文档同步
 
@@ -35,7 +35,7 @@
 
 ## 6. 集成验证
 
-- [ ] 6.1 全量回归：`python -m pytest skills/_shared/tests -q` 全绿；`python skills/_shared/scripts/ledger/ledger.py precommit --root .` ok=true；`git grep -n 'EVENT_LEDGERS' skills/_shared/scripts/ledger/ledger.py` 只剩注册表定义一处
+- [x] 6.1 全量回归：`python -m pytest skills/_shared/tests -q` 全绿；`python skills/_shared/scripts/ledger/ledger.py precommit --root .` ok=true；`git grep -n 'EVENT_LEDGERS' skills/_shared/scripts/ledger/ledger.py` 只剩注册表定义一处
 
 ## Workflow follow-up
 
