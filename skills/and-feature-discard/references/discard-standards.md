@@ -103,9 +103,11 @@
 | 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | 判据 = `../../_shared/references/reclaim-contract.md` §二（对**本地** master 的 ancestor 成立）；删除前**先探 `%(upstream)`**：有 upstream 且 upstream 已合并 → git 按 upstream 判、与基线无关，直接 `-d`；**无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧即假拒 → 先基线对齐（经基准工作树 `--ff-only`，前后 SHA 留痕）再 `-d`。拒绝归因两态——`baseline-stale` 重试对齐、`unmerged` 保留记因（[禁止] 就地 `-D`）；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.andops/worktrees/andops/master` |
 | stash | **本 skill**（甲档） | `git stash drop <ref>`（逐对象授权；可还原判定指针 `../../_shared/references/safety-redlines.md` §三；不可还原 [必须] 展示丢失清单） |
 
+[必须] **授权单元（F-87，本 skill 的执行口径）**：一个回收对象 = 「工作树（如有）+ 其 checkout 的分支 ref（本地 / 目标机 bare 侧）」。候选清单 [必须] 按**单元**立目，成员列名（含尖端 SHA、合并判定、`orphan-after-removal` 标记——即该 ref 将随树删除而失去承载）；**一次授权覆盖单元内全部成员**，ref [禁止] 另起一轮授权。执行顺序 = 先删工作树（释放 checkout）、再删 ref；逐成员独立记四态，任一失败不连坐其余成员。可删性判据仍按 `../../_shared/references/reclaim-contract.md` §二，本单元只解决**授权与候选面**，不放宽任何门槛。
+
 [必须] **「载体 / 残留」二分与三档授权**：已合并对象的 **git 载体** [禁止] **逐对象废弃**（甲档）；仅可经**乙档批量兜底**回收（批量清单 + 一次授权 + 全量尖端 SHA）。其**派生残留**（`ns` / 镜像 tag）[必须] 仅经上表显式指认形态回收（丙档）。承载理由：无损对象不需要逐对象仪式，但远端删除不可回滚，授权形态变、门槛不降。对象归属与术语见 `./norms/AGENTS-deploy.md` §五、§八。
 
-[必须] **乙档删除序列（已合并载体，无损）**：
+[必须] **乙档删除序列（已合并载体，无损）**（步骤 1 / 2 / 4–7 按**授权单元**成对执行：树与其实 ref 同批授权、先树后 ref）：
 1. **本地工作树**：按 `../../_shared/references/safety-redlines.md` §三 判通道——**通道 1**（无未跟踪 / 无忽略 / 无修改件）直删；**通道 2**（有件但逐件带 `same-path-equal` / `blob-reachable` 证据，**忽略件并入判定**）先取证（`git status --porcelain --ignored=matching -uall` 展开到文件粒度，`!! <目录>/` 条目再递归展开；清单 `path | blob | proof` 落报告）→ `git clean -fd -- <白名单路径…>` / `git restore -- <白名单路径…>` → `git worktree remove <路径>`；**含不可还原件** → 通道 3（甲档逐对象，保留 + 丢失清单）。载体无关（`git worktree remove` 或宿主受控入口皆可），[禁止] `--force`、`[禁止]` `git clean -x`、`[禁止]` 手写通配白名单。
 2. **本地分支**（已合并）：先摘除过期 upstream 误拒（探 `%(upstream)` → 有则 `git branch --unset-upstream <分支>`）→ `git branch -d <分支>`（`-d` 仍把关；全程 [禁止] `-D`）。该序列 [禁止] 视为「绕过 git 拒绝」。
 3. **目标机基线对齐**：读 bare `master` 与 `origin/master` 尖端，落后即经基准工作树快进（`fetch origin master` → `merge --ff-only FETCH_HEAD`，只快进不改写）；前后 SHA 双留痕。判据与归因正文见 `../../_shared/references/reclaim-contract.md` §二，本序列不复述。
