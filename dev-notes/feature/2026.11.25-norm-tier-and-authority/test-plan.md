@@ -15,14 +15,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "待确认（建议 needed）：四套 checker + 快照生成 + CLI 默认值分发均可在 pytest / node --test 内机械断言"
+    stance: needed
+    reason: "人确认：四套 checker + 快照生成 + CLI 默认值分发均在载体上可机械断言（cli 118 项用例）"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "待确认（建议 needed）：全仓引用可达与快照对拍需命令级 rc；入口契约测试覆盖 deploy.sh 文案改动"
+    stance: needed
+    reason: "人确认：全仓引用可达、快照双向对拍与契约守卫九面需命令级 rc；入口契约套件覆盖 deploy.sh 文案与路径改动"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "待确认（建议 not_needed）：部署域运行时行为未变；若选 needed 需写明演练范围与目标机就绪前提"
+    stance: needed
+    reason: "人确认：三层全跑，部署域全动词演练（build → up → smoke → recycle）作为本轮环境级回归"
 ```
 
 ## 通过标准
