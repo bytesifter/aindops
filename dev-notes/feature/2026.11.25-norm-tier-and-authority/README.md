@@ -8,6 +8,7 @@
 - 内容面取 `code`：本批除规范正文外，改动含 `cli/src/opencode.ts`（默认值分发泛化）、`deploy/deploy.sh`（注释与 reason）、`skills/_shared/tests/`（checker 扩面与新增对拍）。
 
 **批次**：2026.11.25
+**分支**：feature/norm-tier-and-authority
 **change 清单**：align-defaults-hosts-readers, record-env-abandon-gap-anchor, relocate-input-note-rule, align-target-write-domains-authority, align-norm-tiers, widen-retired-name-scan
 **内容面**：code
 
