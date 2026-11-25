@@ -15,7 +15,7 @@
 ## 要点（先看这里）
 
 - 需要你处理：18 个本轮新归档会话（下轮删除授权）；15 条子会话 `blocked-host`（F-138）；目标机 2 个非注册目录 + 3 条 stash 待 discard；目标机 home 游离物待物主确认；`runs` 体积超线 27.7%（F-137 / F-142 待修）。
-- 本轮动作（结果）：判定 50 个闲置会话——18 个 top-level 已归档、32 个子会话 `session/not-found`（17 条随父联动、15 条残留）；删除既有归档会话 22 个（dry_run 22/22 通过）；固化 0 / 清理 0 / 环境回收 0（ns / 镜像空集）。
+- 本轮动作（结果）：判定 50 个闲置会话——18 个 top-level 已归档、32 个子会话 `session/not-found`（复点后 15 条 blocked-host、10 条转活跃保留、7 条随父会话记录联动移除）；删除既有归档会话 22 个（dry_run 22/22 通过）；固化 0 / 清理 0 / 环境回收 0（ns / 镜像空集）。
 - 未完成 / 异常：15 条子会话阻塞（宿主无 top-level 归档通道）；目标机 2 个非注册目录与 3 条 stash 未删（交 discard）；master 工作区并发进程未跟踪临时件保留。
 
 - 动手前基线：68 会话 / 50 闲置 / 22 已归档；结果：43 未归档 + 18 新归档；22 删除。
@@ -202,7 +202,7 @@
 | 类别 | 会话 | 闲置 | 结果 |
 |------|------|------|------|
 | master 会话（top-level） | 18 个（`147c3719` / `1f014737` / `234c2d25` / `37316b31` / `408f3865` / `41091d36` / `43195a7f` / `5ec61de3` / `72a9953b` / `82b8dac3` / `89cf1da4` / `a2eb9703` / `b17e8428` / `b3e80fe1` / `bc6b3e7e` / `d4adb952` / `e4b35d86` / `e87f0e4b`） | ≥2 天 | 已归档（cleanup=unknown） |
-| master 会话（子会话） | 32 个 | ≥2 天 | 宿主拒绝 `session/not-found`（子会话非 top-level，F-138）；17 条随父联动、15 条残留 blocked-host |
+| master 会话（子会话） | 32 个 | ≥2 天 | 宿主拒绝 `session/not-found`（子会话非 top-level，F-138）；复点后 15 条 blocked-host、10 条转活跃保留、7 条随父记录联动移除 |
 | 既有归档会话 | 22 个（id 见下表） | 已归档 | 已删除（delete_session；dry_run 22/22） |
 
 - **已删除会话清单（22）**：
@@ -283,7 +283,7 @@
 
 | 停止点 | 原因 |
 |--------|------|
-| 会话（子会话） | 32 条子会话 `archive_session` 返回 `session/not-found`（非 top-level）；17 条随父联动、15 条残留；F-138 同族 |
+| 会话（子会话） | 32 条子会话 `archive_session` 返回 `session/not-found`（非 top-level）；复点后 15 条 blocked-host、10 条转活跃保留、7 条随父记录联动移除；F-138 同族 |
 | 盘点 | 最近一份 worktree-audit 报告为 2026-11-16（9 天前），不覆盖当前环境，改自跑全量盘点 |
 | 工作区 | 并发进程未跟踪临时件（`.dsh/tmp-plan*.json` / `.dsh/tmp_*.py` / `.dsh/tmp-sim/`），本会话不清理 |
 | 台账（已消解） | 快照后并发提交 `cecbd539` 修复 F-115 误入 D 册索引；本轮复跑 `check_issue_ledger` / `check_demand_backlog` / `precommit` 全绿；非本轮环境动作 |
