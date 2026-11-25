@@ -58,7 +58,8 @@
 | D-29 | 已交付 | M/D/F 对象模型与里程碑册交付（M 重定 6 条交接待办） | add-workitem-roadmap-model；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-workitem-roadmap-model；M 重定 6 条（D-03/04/05/23/30/33）master 侧交接待办未执行，去向见迭代 README「交接待办」；关闭日 2026-11-25 | 2026-11-25 |
 | D-32 | 已交付 | 批次派发并行判据交付（触碰面冲突矩阵 + dispatch 并行元数据） | add-dispatch-parallel-criteria；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-dispatch-parallel-criteria；关闭日 2026-11-25 | 2026-11-25 |
 | D-37 | 已交付 | T 任务册与 retype 事件类型交付（T 重定 3 条交接待办） | add-task-workitem-type；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-task-workitem-type；T 重定 3 条（D-34/35/36）交接待办未执行，去向见迭代 README「待交接」；关闭日 2026-11-25 | 2026-11-25 |
+| F-115 | 已交付 | openspec 分支规则与批次派发一树多 change 口径对齐 | sync-batch-dispatch-with-openspec-branch-rule；merge ae384296；归档 openspec/changes/archive/2026-11-25-sync-batch-dispatch-with-openspec-branch-rule；关闭日 2026-11-25 | 2026-11-25 |
 
 
 **最后更新**：2026-11-25
-**版本**：e321
+**版本**：e322
