@@ -81,10 +81,10 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | T2 隔离树 @ `origin/master` 后 `check --json` |
-| unit | 未执行(待 T2) | 三层全跑（delivery） |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `check --json` overall=pass（隔离树 `master-t2-20261125-112000` @ `origin/master` `1a3e6d10`）；`down` 未暴露→竞争环境（本轮耗时不可作基线）；`warm` 未暴露→不适用；`build` 零清单幂等、`up` ns `andops-master` 幂等 |
+| unit | 已执行 | andops **fail**：723 例（722 pass / 1 fail，`test_check_demand_backlog.test_repo_backlog_passes`，根因 backlog 索引 F-115 非法）；cli pass 117（115 pass / 2 skip）。fp `ef171c1c` / scheme `aeba16f6acd1` |
+| integration（系统内） | 已执行 | systest/andops pass 29/29（同 fp / scheme） |
+| e2e | 已执行 | pass（1/1，`status=pass`、`reason` 空）；首选跑进程 rc=1 与 `summary.json` pass 矛盾，复跑 rc=0 同 fp，采信复跑证据；e2e 自闭环（build→up→check→smoke→recycle×2），ns `andops-master` 末态已 recycle |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行；失败不阻断收口，仅出报告驱动新迭代。
 - T2 每轮独立 detached 工作树 `~/.andops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>` @ `origin/master`；不复用共享 master worktree。
@@ -102,6 +102,14 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
+| `check_issue_ledger.py` | rc=0 | 复跑时刻 2026-11-25T11:44+08:00（master worktree，证据提交前） |
+| `check_norms.py` | rc=0 | 以规范体系根 `.` 为参数复跑（F-163 口径）；同刻 |
+| `check_demand_backlog.py` | rc=1 | 非 §8.4 门禁项，但红因与 unit fail 同源：F-115 误写事件致 backlog 索引非法；见异常 |
+| `ledger.py precommit` | rc=1 | 同上；不把红树证据当已绿（§8.4 仅要求上两项） |
+
+- **T2 结论**：T2 未全绿——unit/andops 1 例 fail（与本轮 F-115 close 事件误写直接相关），部署 / build / up / systest / e2e 均 pass。按 `integration-standards.md` §九 不阻断收口、不自动回滚，缺陷由本报告驱动下轮。
+- **证据回传**：`evidence/latest/` 8 件（4 层 summary + report）+ `runs/` 11 件 = 19 件；与目标机隔离树逐件 sha256 相等；3 个空 `.handle` 认领标记不属证据件，回传前剔除；隔离树除 `EV_ROOT` 外无其他残留（`git status --porcelain -uall` 仅证据目录）。
+- **更正（T2 追加，2026-11-25T11:44+08:00）**：① T1「precommit rc=0」为 close 前状态，作废——首个 close 前 M/T 投影 footer 经 `ledger.py render` 自愈后 precommit 绿，但 F-115 关闭事件首轮误写 `ledger=D`（脚本笔误），使 D 册投影出现 F-115 索引行，`check_demand_backlog` / `precommit` 转红；已补正确 F close（提交 `1a3e6d10`）使 F 侧关闭完成。② 事件流 append-only，不可回改；D 册残留行由下轮修 `replay_ledger` 的「ledger 与编号前缀一致」守卫清出（已登记去向）。③ T1「承接复验 14/14 … checker 三绿」中 `check_demand_backlog rc=0` 不成立，以本更正为准；F 侧 14/14 关闭仍成立。④ T2 前置更正提交 `1a3e6d10`（ledger close F-115）已推送。
 
 ## 生命周期对象清单
 
@@ -155,9 +163,12 @@
 | ecc-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-entry-contract-convergence/report.md | durable | repo | admit | promoted | report | keep | 同日并行起草报告按迭代归档（人工裁决）；内容随 ecc 合并入 master | null | null | null |
 | rcc-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-reclaim-chain-closure/report.md | durable | repo | admit | promoted | report | keep | 同上；内容随 rcc 合并入 master | null | null | null |
 | wom-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-workitem-object-model/report.md | durable | repo | admit | promoted | report | keep | 同上；内容随 wom 合并入 master | null | null | null |
+| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-112000 | ephemeral | machine | admit | pending-reclaim | supply-worktree | reclaim | detached @ `1a3e6d10`；19 件证据已回传且 sha256 相等；待证据入库后移除 | null | null | null |
+| t2-evidence-1 | test-evidence | dev-notes/governance/20261125-105800/evidence/ | durable | repo | admit | promoted | promote | - | 19 件（latest 8 + runs 11）；逐件 sha256 与目标机相等；随 T2 证据提交入库 | null | null | null |
 
 - 会话：3 条 top-level 全归档；entry 工作树下 5 条子会话（`0ce80ae8` / `3f3a7c61` / `50498f82` / `6d358302` / `74955d65`）经宿主 `archive_session` 全部 `session/not-found`（非 top-level，F-138 同族）→ 记 `blocked-host` 保留，不在 C 表建 session 行（契约 A 表 session 只对 top-level）。
-- 目标机面：三树删除前均已取终态（目录消失、注册行消失）；bare 仓 feature ref 尚存 3 条，待 T2 基线对齐后 `branch -d` 回收（本表 pending-reclaim 行）。
+- 目标机面：三树删除前均已取终态（目录消失、注册行消失）。
+- **T2 追加（2026-11-25T11:44+08:00）**：`ecc-target-branch-1` / `rcc-target-branch-1` / `wom-target-branch-1` → `reclaimed`——目标机 bare `master` 对齐 `1a3e6d10` 后 `git branch -d` rc=0（was `fe8604d1` / `e6a318e6` / `acaa4014`）；bare 仓仅剩 `master`。`t2-worktree-1` 在证据入库后按红线 §三 判据移除（终态见 T2 末次追加）。
 - 忽略件取证：目标机与本地各树 `.pytest_cache` / `__pycache__` / `cli/node_modules` 均为工具生成、`tracked=0`、`.gitignore` 覆盖（文件级抽样），文件数见证据列；无人工内容。
 
 ## 未合并（原因）
@@ -196,6 +207,9 @@
 | entry qualify 报告「契约套件 pass=247」与实测 294 不一致；R-10 一次性对拍产物未落迭代 `test-reports/` | 前者为历史报告笔误（冻结不改）；后者由准入 design 审计复跑并记录本报告；后续同类落 `test-reports/` |
 | entry 5 条子会话不可归档（`session/not-found`） | 既有 F-138 / F-151 通道面，维持 `blocked-host`，不新增台账 |
 | 目标机 bare 仓 3 条 feature ref 待回收 | 本轮 C 表 pending-reclaim；T2 基线对齐后 `branch -d`，失败则交 `and-feature-discard` 兜底 |
+| **T2 追加**：F-115 close 事件首轮误写 `ledger=D`；事件 schema 未校验 ledger 与编号前缀一致，D 册投影出现 F-115 索引行，`check_demand_backlog` 与 T2 unit 转红 | `and-workitem-register` 登记（拟立 `fix-ledger-close-ledger-guard`：append 校验 + replay 跳过前缀不一致事件）；本轮已补正确 F close，缺陷保留跟踪 |
+| **T2 追加**：目标机 bare 仓 3 条 feature ref 已回收（基线对齐 `1a3e6d10` 后 `branch -d` rc=0） | 无（已收敛）；C 表 T2 追加行留痕 |
+| **T2 追加**：e2e 首选跑进程 rc=1 与 `summary.json` pass 矛盾；复跑 rc=0 同 fp | 记账：判据以 `summary.json` 为准，采信复跑证据；若复现再登记台账 |
 
 ## 异常
 
@@ -207,6 +221,10 @@
 | 回收（目标机） | 目标机 bare `master` 仍 `8bba241c`（落后本轮合并 master），3 条 feature ref 暂留待 T2 基线对齐 |
 | 收口（台账） | 首个 close 事件前 `dev-notes/milestones.md` / `tasks.md` 投影 footer 与事件流哈希不一致（分支末尾事件后 master 又增事件），经 `ledger.py render` 自愈并随 close 提交入库；precommit 转绿 |
 | 证据（entry） | qualify 报告 247 vs 实测 294 笔误；R-10 一次性对拍产物缺迭代落盘，准入审计复跑补证（见内容面审计） |
+| **T2 追加**：集成验证（unit） | unit/andops 1 例 fail：`test_check_demand_backlog.test_repo_backlog_passes`，原因 = D 册投影含 F-115 索引行（本轮 close 事件误写 ledger D）；按 §九 不阻断收口，下轮修 guard |
+| **T2 追加**：集成验证（e2e） | 首选跑 ssh/进程 rc=1 与 `summary.json` pass 矛盾；复跑 rc=0 同 fp，采信复跑证据；首轮异常记账 |
+| **T2 追加**：台账更正 | F-115 首轮事件误写 ledger D → `check_demand_backlog` / `precommit` 红；事件流不可改写，已补 F close（`1a3e6d10`）；缺陷登记 |
+| **T2 追加**：回收（目标机） | 目标机 bare `master` 已对齐 `1a3e6d10`，3 条 feature ref `branch -d` rc=0；T2 树待证据入库后移除 |
 
 ## 图例
 
