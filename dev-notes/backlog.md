@@ -60,5 +60,5 @@
 | D-31 | 已交付 | 环境环治理语义与宿主原生能力的边界显式重划落地：宿主边界表 host-boundary.md 交付「谁管什么」归属判据（动作级划线 + 三件套表头法默认值 + 触达区 6 行与非触达区 23 行零例外 + 能力槽位消费映射） | demarcate-host-native-boundary（归档 openspec/changes/archive/2026-11-23-demarcate-host-native-boundary/，merge 0b675ddb） | 2026-11-23 |
 
 
-**最后更新**：2026-11-24
-**版本**：e306
+**最后更新**：2026-11-25
+**版本**：e307
