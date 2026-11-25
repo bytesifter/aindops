@@ -108,7 +108,7 @@
 | `ledger.py precommit` | rc=1 | 同上；不把红树证据当已绿（§8.4 仅要求上两项） |
 
 - **T2 结论**：T2 未全绿——unit/andops 1 例 fail（与本轮 F-115 close 事件误写直接相关），部署 / build / up / systest / e2e 均 pass。按 `integration-standards.md` §九 不阻断收口、不自动回滚，缺陷由本报告驱动下轮。
-- **证据回传**：`evidence/latest/` 8 件（4 层 summary + report）+ `runs/` 11 件 = 19 件；与目标机隔离树逐件 sha256 相等；3 个空 `.handle` 认领标记不属证据件，回传前剔除；隔离树除 `EV_ROOT` 外无其他残留（`git status --porcelain -uall` 仅证据目录）。
+- **证据回传**：`evidence/latest/` 8 件（4 层 summary + report）+ `runs/` 12 件 = 20 件；与目标机隔离树逐件 sha256 相等；3 个空 `.handle` 认领标记不属证据件，回传前剔除；隔离树除 `EV_ROOT` 外无其他残留（`git status --porcelain -uall` 仅证据目录）。**补归档**：首轮 e2e `report.md` 原只在隔离树 `latest/`，补归档到 `runs/20261125-112741-ef171c1/e2e/report.md`（与目标机 blob `88b22070…` 相等），故件数由 19 更正为 20。
 - **更正（T2 追加，2026-11-25T11:44+08:00）**：① T1「precommit rc=0」为 close 前状态，作废——首个 close 前 M/T 投影 footer 经 `ledger.py render` 自愈后 precommit 绿，但 F-115 关闭事件首轮误写 `ledger=D`（脚本笔误），使 D 册投影出现 F-115 索引行，`check_demand_backlog` / `precommit` 转红；已补正确 F close（提交 `1a3e6d10`）使 F 侧关闭完成。② 事件流 append-only，不可回改；D 册残留行由下轮修 `replay_ledger` 的「ledger 与编号前缀一致」守卫清出（已登记去向）。③ T1「承接复验 14/14 … checker 三绿」中 `check_demand_backlog rc=0` 不成立，以本更正为准；F 侧 14/14 关闭仍成立。④ T2 前置更正提交 `1a3e6d10`（ledger close F-115）已推送。
 
 ## 生命周期对象清单
@@ -163,8 +163,8 @@
 | ecc-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-entry-contract-convergence/report.md | durable | repo | admit | promoted | report | keep | 同日并行起草报告按迭代归档（人工裁决）；内容随 ecc 合并入 master | null | null | null |
 | rcc-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-reclaim-chain-closure/report.md | durable | repo | admit | promoted | report | keep | 同上；内容随 rcc 合并入 master | null | null | null |
 | wom-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-workitem-object-model/report.md | durable | repo | admit | promoted | report | keep | 同上；内容随 wom 合并入 master | null | null | null |
-| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-112000 | ephemeral | machine | admit | pending-reclaim | supply-worktree | reclaim | detached @ `1a3e6d10`；19 件证据已回传且 sha256 相等；待证据入库后移除 | null | null | null |
-| t2-evidence-1 | test-evidence | dev-notes/governance/20261125-105800/evidence/ | durable | repo | admit | promoted | promote | - | 19 件（latest 8 + runs 11）；逐件 sha256 与目标机相等；随 T2 证据提交入库 | null | null | null |
+| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-112000 | ephemeral | machine | admit | pending-reclaim | supply-worktree | reclaim | detached @ `1a3e6d10`；20 件证据已回传且 sha256 相等；待证据入库后移除 | null | null | null |
+| t2-evidence-1 | test-evidence | dev-notes/governance/20261125-105800/evidence/ | durable | repo | admit | promoted | promote | - | 20 件（latest 8 + runs 12；含补归档首轮 e2e report）；逐件 sha256 与目标机相等；随 T2 证据提交入库 | null | null | null |
 
 - 会话：3 条 top-level 全归档；entry 工作树下 5 条子会话（`0ce80ae8` / `3f3a7c61` / `50498f82` / `6d358302` / `74955d65`）经宿主 `archive_session` 全部 `session/not-found`（非 top-level，F-138 同族）→ 记 `blocked-host` 保留，不在 C 表建 session 行（契约 A 表 session 只对 top-level）。
 - 目标机面：三树删除前均已取终态（目录消失、注册行消失）。
