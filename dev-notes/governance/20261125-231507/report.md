@@ -16,6 +16,7 @@
 - 归档：6 个 change（`2026-11-25-*` 六目录）；收口提交 / 发布：T1 结构 + 骨架，已推送
 - 需要你处理 / 异常：目标机 bare 仓 feature ref 待 T2 基线对齐后回收；活跃面旧布局路径残留（`.dsh/machines` / `deploy/envs` / `cli/templates` / `docs/reference/contracts` / `openspec/config.yaml` context）已记账并给登记去向；`align-norm-tiers` 24/26 为跨阶段任务，经人判放行
 - **T2 追加**：集成验证全绿（部署 `check` = pass、unit 723 / cli 118、systest 29、e2e 1）；T2 证据 18 件已回传入库；目标机 bare feature ref、T2 ns 已回收
+- **T2 追加（末次）**：T2 工作树 `master-t2-20261125-231507` 已按通道 2 回收；目标机仅剩 bare + 基准 `master` worktree（`094b4a27`）
 
 ## 合并门禁与合并
 
@@ -119,13 +120,14 @@
 | chg-widen-retired-name-scan | active-change | widen-retired-name-scan | ephemeral | repo | admit | archived | archive | -> | openspec archive rc=0 → archive/2026-11-25-widen-retired-name-scan | null | null | null |
 | merge-master-norm-tier-and-authority | master-commit | bd1bc6f3ef30a71a5c67837f3bb591c3493b8332 | durable | repo | admit | promoted | merge | -> | worktree_merge_form.py --before verdict=ok；两父 = master@bad442a0 + feature@2d3d0080 | null | null | null |
 | report-norm-tier-and-authority | report | dev-notes/governance/20261125-231507/report.md | durable | repo | admit | kept | report | -> | T1 骨架 + T2 填实（只追加） | null | null | null |
-| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-231507 | ephemeral | machine | admit | pending-reclaim | reclaim | reclaim | detached @ c3fdccce；18 件证据已回传且 sha256 相等；待证据入库后定向清理并 worktree remove | null | null | null |
+| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-231507 | ephemeral | machine | admit | reclaimed | reclaim | -> | 18 件逐件 same-path-equal 对 origin/master `094b4a27`；skills/_shared/__pycache__ 5 件工具生成例外（tracked=0）；git clean 定向 → worktree remove rc=0；目录消失、注册消失；目标机仅剩 bare + master | null | null | null |
 | t2-evidence-1 | test-evidence | dev-notes/governance/20261125-231507/evidence/ | durable | repo | admit | promoted | promote | -> | 18 件（latest 8 + runs 10）；逐件 sha256 与目标机相等；fp f361a0a3 / scheme aeba16f6acd1；随 T2 证据提交入库 | null | null | null |
 | t2-ns-1 | k8s-ns | andops-master | ephemeral | machine | admit | reclaimed | reclaim | -> | e2e 全动词演练第 5 步 recycle ×2；事后 kubectl get ns 无 andops-master（NotFound） | null | null | null |
 
 - 会话：`session-0af75557`（开发会话）与 `session-f0da43df`（准出执行会话）均经宿主 `archive_session` 归档；检出清理 `unknown`（分支始终保留），不当作工作树已删的证据。
 - 目标机面：`target-wt` 通道 2 清理后 `worktree remove` rc=0，目录与注册行均消失；`target-branch` 待 T2 基线对齐后 `branch -d`。
 - **T2 追加**：`target-branch-1` → `reclaimed`——目标机 bare `master` 由 `1a3e6d10` 快进至 `c3fdccce`，`--unset-upstream` 后 `branch -d` rc=0（was `07e7dc41`）；bare 仓仅剩 `master`。`t2-worktree-1` 处于 `pending-reclaim`（18 件证据已入库，待末次定向清理 + `worktree remove`）。`t2-ns-1` 已由 e2e 第 5 步 `recycle` ×2 回收，事后 `kubectl get ns` 无 `andops-master`。
+- **T2 追加（末次）**：`t2-worktree-1` → `reclaimed`——18 件逐件 `same-path-equal` 对 `origin/master` `094b4a27`；`skills/_shared/__pycache__` 5 件工具生成例外（`tracked=0`、gitignore 覆盖）；定向 `git clean` → `worktree remove` rc=0（无 `--force`）；目录消失、注册消失，目标机仅剩 bare + 基准 master worktree。基准 master worktree 同步快进 `c3fdccce` → `094b4a27`。
 - 忽略件取证：本地 / 目标机各树 `.pytest_cache` / `__pycache__` / `cli/node_modules` 均为工具生成、`tracked=0`、`.gitignore` 覆盖（文件级抽样），文件数见证据列；无人工内容。
 
 ## 未合并（原因）
@@ -169,10 +171,11 @@
 | **T2 追加**：T2 证据门禁口径 | `check_norms.py norms` 在四层布局下 rc=1（根 `norms/` 无 `AGENTS.md`，属旧命令口径失效）；以仓库根 `.` 复跑 rc=0，非树红；修正去向见实施发现 |
 | **T2 追加**：回收（目标机） | 已收敛：bare `master` 对齐 `c3fdccce`，feature ref `branch -d` rc=0（was `07e7dc41`）；`t2-ns` 已回收；`t2-worktree` 待末次移除 |
 | **T2 追加**：证据回传 | 无异常——18 件逐件 sha256 与目标机相等；隔离树除 `EV_ROOT` 外无残留（`git status --porcelain -uall` 仅证据目录） |
+| **T2 追加（末次）**：回收（T2 工作树） | 已收敛：18 件逐件 `same-path-equal` 对 `origin/master` `094b4a27`；`skills/_shared/__pycache__` 5 件工具生成例外；定向 `git clean` → `worktree remove` rc=0；目录 / 注册消失 |
 
 ## 图例
 
 - 短把手：M = D:/code/andops（master worktree 完整路径）。
 
 **最后更新**：2026-11-25
-**版本**：0.2（T1 骨架 0.1 + T2 填实 0.2；T2 工作树末次清理见后续追加）
+**版本**：0.3（T1 骨架 0.1 + T2 填实 0.2 + T2 收尾 0.3）

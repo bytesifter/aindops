@@ -355,10 +355,10 @@
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "admit",
-      "state": "pending-reclaim",
+      "state": "reclaimed",
       "last_action": "reclaim",
-      "next_action": "reclaim",
-      "evidence": "detached @ c3fdccce；18 件证据已回传且 sha256 相等；待证据入库后定向清理并 worktree remove",
+      "next_action": "->",
+      "evidence": "18 件逐件 same-path-equal 对 origin/master `094b4a27`；skills/_shared/__pycache__ 5 件工具生成例外（tracked=0）；git clean 定向 → worktree remove rc=0；目录消失、注册消失；目标机仅剩 bare + master",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
