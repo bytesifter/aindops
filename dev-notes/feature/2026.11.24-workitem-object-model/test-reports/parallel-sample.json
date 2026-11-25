@@ -1,0 +1,292 @@
+{
+    "ran_at":  "2026-11-24T14:47:35+08:00",
+    "command":  "ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md --root .",
+    "suggestion":  "conflict_hint",
+    "live_batches":  [
+                         {
+                             "feat_dir":  "entry-contract-convergence",
+                             "source":  "derived",
+                             "paths":  [
+                                           "dev-notes/feature/2026.11.16-closeout-chain-hardening/test-reports/qualify-report.md",
+                                           "docs/architecture/system-model.md",
+                                           "deploy/deploy.sh",
+                                           "deploy/README.md",
+                                           "deploy/tests/entry-contract.test.sh",
+                                           "evidence/runs/20261121-105556-21f63c3/e2e/summary.json"
+                                       ]
+                         },
+                         {
+                             "feat_dir":  "reclaim-chain-closure",
+                             "source":  "derived",
+                             "paths":  [
+                                           "skills/_shared/worktree_inventory.py",
+                                           "dev-notes/feature/2026.11.20-reclaim-and-fingerprint-scope/drill-reclaim.md"
+                                       ]
+                         },
+                         {
+                             "feat_dir":  "workitem-object-model",
+                             "source":  "declared",
+                             "paths":  [
+                                           "norms/AGENTS-openspec.md",
+                                           "skills/and-workitem-register/references/ledger-standards.md",
+                                           "skills/_shared/scripts/ledger/ledger.py",
+                                           "skills/_shared/tests/check_milestone_ledger.py",
+                                           "skills/_shared/tests/test_check_milestone_ledger.py",
+                                           "skills/_shared/tests/test_ledger_retype.py",
+                                           "skills/_shared/tests/test_workitem_ledger.py",
+                                           "skills/_shared/worktree_merge_check.py",
+                                           "norms/AGENTS-docs.md",
+                                           "norms/agents-defaults.yaml",
+                                           "docs/reference/objects.md",
+                                           "skills/and-workitem-register/SKILL.md",
+                                           "skills/and-workitem-dispatch/SKILL.md",
+                                           "skills/_shared/tests/check_task_ledger.py",
+                                           "skills/_shared/tests/test_check_task_ledger.py",
+                                           "skills/and-workitem-grade/SKILL.md"
+                                       ]
+                         }
+                     ],
+    "batch_conflicts":  [
+
+                        ],
+    "candidate_conflicts":  [
+                                {
+                                    "candidate":  "F-108",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md",
+                                                   "norms/AGENTS-openspec.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "D-23",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/deploy.sh",
+                                                   "deploy/tests/entry-contract.test.sh"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-65",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "dev-notes/feature/2026.11.16-closeout-chain-hardening/test-reports/qualify-report.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-118",
+                                    "batch":  "reclaim-chain-closure",
+                                    "shared":  [
+                                                   "skills/_shared/worktree_inventory.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "D-16",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md",
+                                                   "skills/_shared/worktree_merge_check.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-137",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-02",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/deploy.sh"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-63",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "dev-notes/feature/2026.11.16-closeout-chain-hardening/test-reports/qualify-report.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-77",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "skills/_shared/worktree_merge_check.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-132",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "skills/_shared/worktree_merge_check.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-53",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/deploy.sh"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-10",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-97",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-128",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-104",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/README.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-153",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md",
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "D-18",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "skills/_shared/worktree_merge_check.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "D-28",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/README.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-150",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "skills/_shared/worktree_merge_check.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-14",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-61",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/deploy.sh",
+                                                   "dev-notes/feature/2026.11.16-closeout-chain-hardening/test-reports/qualify-report.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-125",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-152",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md",
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-154",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "docs/architecture/system-model.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-154",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-155",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md",
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-113",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-156",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/agents-defaults.yaml"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-58",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "skills/_shared/worktree_merge_check.py"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-129",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-111",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "norms/AGENTS-docs.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "F-41",
+                                    "batch":  "workitem-object-model",
+                                    "shared":  [
+                                                   "docs/reference/objects.md"
+                                               ]
+                                },
+                                {
+                                    "candidate":  "D-08",
+                                    "batch":  "entry-contract-convergence",
+                                    "shared":  [
+                                                   "deploy/README.md"
+                                               ]
+                                }
+                            ]
+}

@@ -36,7 +36,7 @@ metadata:
 | 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
 |------|------|------|------|----------|----------|
 | `input` | 必填 | — | 路径 | 不适用（无引擎消费面） | 停止并报原因 |
-| `ledger` | 可选 | `dev-notes/issues.md` 或 `dev-notes/backlog.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
+| `ledger` | 可选 | `dev-notes/issues.md` / `dev-notes/backlog.md` / `dev-notes/milestones.md` / `dev-notes/tasks.md` | 编号 / 清单 | skills/_shared/scripts/ledger/ledger.py --ledger | 取声明默认 |
 
 - `input`：待登记清单（报告节 / JSON）
 - `ledger`：目标台账
@@ -57,7 +57,7 @@ metadata:
 - **[义务]** 表行插入 [禁止] 带前导 / 尾随空行、[禁止] 以「表尾 + 空行 + 标题」为插入锚；写入后 [必须] 跑 `check_issue_ledger` / `check_demand_backlog` 复核（判据 `ledger-standards.md` §九）。
 
 - **[义务]** 读入待登记清单，逐条**受理预检**（`ledger.py accept`，判据 `references/ledger-standards.md` §2.1：受理 / 合并 / 拒绝 / 暂缓四态 + 人判字段逐条处置留痕）。
-- **[义务]** **判型**：现状不对（缺陷 / 债务）→ `issues.md`（F）；方向 / 能力缺失 → `backlog.md`（D）；[禁止] 混记。
+- **[义务]** **判型**：现状不对（缺陷 / 债务）→ `issues.md`（F）；单一方向 / 能力缺失 → `backlog.md`（D）；跨迭代多阶段 / 路线图级 → `milestones.md`（M）；值得继续探讨 / 未到立项时机 → `tasks.md`（T，不参与定级与派发）；[禁止] 混记。
 - **[义务]** 编号稳定、不复用、不重排；新增取当前最大编号 +1；证据指针 [必须] 可指认，无证据 [禁止] 登记。
 - **[义务]** 登记 / 更新状态 / 去向；当期不处置标 `暂缓` + 复议触发点；复发候选带 `lineage: {first, count}`（[禁止] 改旧行编号）。
 - **[义务]** 输出登记结果（编号 / 评分 / 档位 / 去向）供调用方报告留痕。
