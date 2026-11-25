@@ -1404,7 +1404,8 @@ def test_static_checks_explicit_empty_allows_without_note(tmp_path):
     r = _judge(tmp_path)
     assert r["allowed"] is True
     assert r["per_check"] == {}
-    assert r["notes"] == []
+    # 显式 `static_checks: []` 不得产生「未声明静态检查」备注；其他 notes（如声明面覆盖提示）不受本用例约束
+    assert not any("未声明静态检查" in note for note in r["notes"])
     checks, err = worktree_merge_check.static_checks_of(tmp_path)
     assert (checks, err) == ([], None)
 
