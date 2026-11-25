@@ -1708,11 +1708,14 @@ def _feature_change_commit(git, tmp_path, name="feature-x"):
     git("commit", "-q", "-m", f"change {name}")
 
 
-def _declare_changes(tmp_path, changes, feature="feature-x"):
-    """给迭代 README 追加 change 清单声明（A1 声明制；旧页脚分支行读入忽略）。"""
+def _declare_changes(tmp_path, changes, feature="feature-x", sep=", "):
+    """给迭代 README 追加 change 清单声明（A1 声明制；旧页脚分支行读入忽略）。
+
+    `sep` 供分隔符口径用例注入（合法闭集 `,` / `，` / `、`；非法 `/`、`|` 应被拒）。
+    """
     readme = tmp_path / "dev-notes" / "feature" / f"2026.11.08-{feature}" / "README.md"
     text = readme.read_text(encoding="utf-8")
-    text = text.rstrip() + "\n**change 清单**：" + ", ".join(changes) + "\n"
+    text = text.rstrip() + "\n**change 清单**：" + sep.join(changes) + "\n"
     readme.write_text(text, encoding="utf-8")
 
 
@@ -1739,6 +1742,18 @@ def test_iteration_binding_declared_stacked_passes(tmp_path):
     assert b["status"] == "ok"
     assert b["carried"] == ["feature-x", "other-change"]
     assert not any("孤儿 change" in x for x in r["reasons"])
+
+
+def test_iteration_binding_invalid_separator_blocks(tmp_path):
+    """页脚清单含非法分隔符（`/`）-> 声明面畸形：fail-closed 且 reason 可读（F-150）。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _write(tmp_path, "openspec/changes/other-change/.openspec.yaml", _YAML)
+    _declare_changes(tmp_path, ["feature-x", "other-change"], sep="/")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    b = r["iteration_binding"]
+    assert b["status"] == "violated"
+    assert any("非法分隔符" in x for x in r["reasons"])
 
 
 def test_iteration_binding_orphan_change_blocks(tmp_path):

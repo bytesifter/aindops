@@ -161,26 +161,28 @@ RE_FOOTER_CHANGES = re.compile(r"\*\*change 清单\*\*\s*[：:]\s*(.+)")
 
 
 def read_iter_declaration(iter_dir):
-    """读迭代 `README.md` 页脚的**声明**：返回 (batch, changes, has_changes)。
+    """读迭代 `README.md` 页脚的**声明**：返回 (batch, changes, has_changes, error)。
 
-    `changes` 为逗号分隔的 change 名清单（去空白）；`has_changes=False` 表示旧格式
-    缺清单（调用方按降级推断处理并记因）。`**分支**` 行读入但不返回（A1 已删该锚）。
+    `changes` 为分隔符闭集（`,` / `，` / `、`）切出的 change 名清单；`error` 非空表示
+    清单含非法分隔符（`/` / `|`，由 `dev_notes_layout.split_change_list` 统一拒绝）。
+    `has_changes=False` 表示旧格式缺清单（调用方按降级推断处理并记因）。
+    `**分支**` 行读入但不返回（A1 已删该锚）。
     """
     readme = Path(iter_dir) / "README.md"
     if not readme.is_file():
-        return None, [], False
+        return None, [], False, None
     try:
         text = readme.read_text(encoding="utf-8-sig", errors="replace")
     except OSError:
-        return None, [], False
+        return None, [], False, None
     m_batch = RE_FOOTER_BATCH.search(text)
     m_changes = RE_FOOTER_CHANGES.search(text)
     batch = m_batch.group(1) if m_batch else None
     if not m_changes:
-        return batch, [], False
+        return batch, [], False, None
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
-    return batch, [x for x in items if x], True
+    items, err = layout.split_change_list(raw)
+    return batch, items, True, err
 
 
 def _read_at(dirpath, rel, ref="HEAD"):
@@ -196,18 +198,18 @@ def _read_at(dirpath, rel, ref="HEAD"):
 
 
 def read_iter_declaration_at(dirpath, iteration, ref="HEAD"):
-    """按 ref 读迭代 README 页脚声明，返回 (batch, changes, has_changes)。"""
+    """按 ref 读取迭代 README 页脚声明，返回 (batch, changes, has_changes, error)。"""
     text = _read_at(dirpath, f"dev-notes/feature/{iteration}/README.md", ref)
     if not text:
-        return None, [], False
+        return None, [], False, None
     m_batch = RE_FOOTER_BATCH.search(text)
     m_changes = RE_FOOTER_CHANGES.search(text)
     batch = m_batch.group(1) if m_batch else None
     if not m_changes:
-        return batch, [], False
+        return batch, [], False, None
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
-    return batch, [x for x in items if x], True
+    items, err = layout.split_change_list(raw)
+    return batch, items, True, err
 
 
 LEGACY_ITER_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
@@ -266,17 +268,20 @@ def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
     declared = {}
     legacy = []
     batches = {}
+    decl_errors = []
     for name in iters:
-        batch, changes, has_changes = read_iter_declaration_at(dirpath, name, ref)
+        batch, changes, has_changes, decl_err = read_iter_declaration_at(dirpath, name, ref)
         batches[name] = batch
         declared[name] = changes
         if not has_changes:
             legacy.append(name)
+        if decl_err:
+            decl_errors.append(f"迭代 {name}：{decl_err}")
     declared_all = {c for names in declared.values() for c in names}
     orphans = sorted(set(carried) - declared_all)
     undeclared = sorted(declared_all - set(carried))
     notes = []
-    reasons = []
+    reasons = list(decl_errors)
     if legacy:
         notes.append(
             "清单缺失（旧格式）：" + ", ".join(legacy) + "（未声明 change 清单，A1/A2 按记账处理）"
