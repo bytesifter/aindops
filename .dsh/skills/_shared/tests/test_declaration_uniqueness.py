@@ -14,8 +14,8 @@ import check_declaration_uniqueness as guard  # noqa: E402
 
 
 def _root(tmp_path: Path) -> Path:
-    (tmp_path / "norms").mkdir(parents=True)
-    (tmp_path / "norms" / "agents-defaults.yaml").write_text(
+    (tmp_path / "norms" / "defaults").mkdir(parents=True)
+    (tmp_path / "norms" / "defaults" / "agents-defaults.yaml").write_text(
         "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"andops.yaml\"\n", encoding="utf-8")
     (tmp_path / "skills" / "_shared" / "tests").mkdir(parents=True)
     return tmp_path
@@ -30,7 +30,7 @@ def _setup(monkeypatch, tmp_path: Path) -> Path:
 def test_defaults_hosts_section_required(monkeypatch, tmp_path):
     root = _root(tmp_path)
     monkeypatch.setattr(guard, "ROOT", root)
-    (root / "norms" / "agents-defaults.yaml").write_text("toolchain:\n  go: '1'\n", encoding="utf-8")
+    (root / "norms" / "defaults" / "agents-defaults.yaml").write_text("toolchain:\n  go: '1'\n", encoding="utf-8")
     issues = guard.uniqueness_issues()
     assert any("hosts" in i for i in issues), issues
 

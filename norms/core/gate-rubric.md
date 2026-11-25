@@ -91,4 +91,4 @@ gate-changing（bootstrap.required=true） -> allow + bootstrap 留痕
 
 **最后更新**：2026-11-22
 **版本**：2.2
-**相关文件**：`../worktree_merge_check.py`、`../../../norms/core/AGENTS-test.md` §1.3 / §3.2、`../../../norms/core/AGENTS-docs.md` §1.8
+**相关文件**：`../worktree_merge_check.py`、`../../../norms/core/AGENTS-test.md` §1.3；证据形状见 `../../../norms/flow/AGENTS-test-flow.md` §1.2、`../../../norms/core/AGENTS-docs.md` §1.8

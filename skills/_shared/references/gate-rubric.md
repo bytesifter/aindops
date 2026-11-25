@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/gate-rubric.md @ ccc466063ec8 -->
+<!-- andops:snapshot from norms/core/gate-rubric.md @ 08d291e72919 -->
 # 准入准出判定 rubric（gate-rubric）
 
 本文件是 `and-feature-assess` 的**语义判据唯一权威**：定义机械面 / 语义面、findings schema、建议处置与边界。机械事实由 `../worktree_merge_check.py` 产出；放行动作归流程，本文件与评估器都不做 gate。
@@ -92,4 +92,4 @@ gate-changing（bootstrap.required=true） -> allow + bootstrap 留痕
 
 **最后更新**：2026-11-22
 **版本**：2.2
-**相关文件**：`../worktree_merge_check.py`、`../../../norms/core/AGENTS-test.md` §1.3 / §3.2、`../../../norms/core/AGENTS-docs.md` §1.8
+**相关文件**：`../worktree_merge_check.py`、`../../../norms/core/AGENTS-test.md` §1.3；证据形状见 `../../../norms/flow/AGENTS-test-flow.md` §1.2、`../../../norms/core/AGENTS-docs.md` §1.8

@@ -1,6 +1,6 @@
 # 证据契约（Evidence Contract）
 
-本文件是 AndOps 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/core/AGENTS-test.md` §1.1 / §3.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
+本文件是 AndOps 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/core/AGENTS-test.md` §1.1；证据形状见 `../../norms/flow/AGENTS-test-flow.md` §1.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -73,4 +73,4 @@ evidence = summary.json（机器读） + report.md（人读）
 
 **最后更新**：2026-11-22
 **版本**：2.2
-**相关文件**：`../../norms/core/AGENTS-test.md`（§1.1 / §3.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`
+**相关文件**：`../../norms/core/AGENTS-test.md`（§1.1）、`../../norms/flow/AGENTS-test-flow.md`（§1.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

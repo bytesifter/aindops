@@ -48,8 +48,8 @@ def make_root(tmp_path, docs_lines, root_sec2_lines=None):
             "## 三、使用方式", "\n".join(root_sec2_lines) + "\n\n## 三、使用方式"
         )
     (tmp_path / "AGENTS.md").write_text(body, encoding="utf-8")
-    nd = tmp_path / "norms"
-    nd.mkdir()
+    nd = tmp_path / "norms" / "core"
+    nd.mkdir(parents=True)
     (nd / "AGENTS-article.md").write_text(ARTICLE_MD, encoding="utf-8")
     (nd / "AGENTS-docs.md").write_text(
         "# AGENTS-docs.md 文档规范\n\n" + "\n".join(docs_lines) + "\n",

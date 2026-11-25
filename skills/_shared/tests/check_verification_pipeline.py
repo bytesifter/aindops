@@ -22,7 +22,7 @@ QUALIFY_STD = ROOT / "skills" / "and-feature-qualify" / "references" / "verify-s
 QUALIFY_SKILL = ROOT / "skills" / "and-feature-qualify" / "SKILL.md"
 ADMIT_STD = ROOT / "skills" / "and-feature-admit" / "references" / "integration-standards.md"
 ADMIT_SKILL = ROOT / "skills" / "and-feature-admit" / "SKILL.md"
-DEPLOY = ROOT / "norms" / "AGENTS-deploy.md"
+DEPLOY = ROOT / "norms" / "flow" / "AGENTS-deploy.md"
 
 REQUIRED_SECTIONS = [
     "## 一、步骤与偏序",
@@ -48,7 +48,7 @@ ADMIT_PROFILE_HEADER = "| 检查项 | delivery（默认） | smoke |"
 ADMIT_PROFILE_NOTE = "`smoke` 只放宽"
 ADMIT_SKILL_SMOKE = "`smoke` 仅 unit"
 
-RE_NORM_REF = re.compile(r"\./norms/AGENTS-[a-z-]+\.md")
+RE_NORM_REF = re.compile(r"\./norms/(?:[a-z0-9-]+/)?AGENTS-[a-z-]+\.md")
 RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
 # 路径 token（认领边界，design D3）：含 `/` 且末段带已知扩展名。保守判定——
 # 漏判方向安全（维持旧行为），普通代码段（`smoke`、`test --layer` 等）不构成边界。

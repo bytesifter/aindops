@@ -5,7 +5,7 @@
 - **单写者**：[禁止] 在 feature worktree 修改本文件；feature / 会话侧先记「实施发现 + 待登记清单」，master 侧（人驱动或收口 skill 顺手）统一登记、派发、关闭。
 - 状态闭集：`待立项` / `已立项(<change>)` / `暂缓`；`暂缓` [必须] 写可判定的复议触发点。终态移入「已交付 / 已拒绝（索引）」段：`已交付(<change>)` / `已拒绝`（[必须] 含理由）。
 - 编号 `D-xx` 稳定、不复用、不重排；登记前先查重（同方向合并）。与 `R-x`（迭代内细化，每迭代重起）、`F-xx`（问题台账）三套编号各管一层。
-- 定级：按 `norms/AGENTS-priority.md` §七 台账需求行记法——开放表「评分」列写原子记法 `总分 [D1,D2,D3,D4,D5]`（checker 断言），「证据（短指针）」列只放证据指针与一句话理由；档位语义：台账需求 P0 = 下次立项优先。校准锚 = `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9 需求样例。
+- 定级：按 `norms/flow/AGENTS-priority.md` §七 台账需求行记法——开放表「评分」列写原子记法 `总分 [D1,D2,D3,D4,D5]`（checker 断言），「证据（短指针）」列只放证据指针与一句话理由；档位语义：台账需求 P0 = 下次立项优先。校准锚 = `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9 需求样例。
 - 首批 `D-01..D-05` 取数自立项材料 §六「半建 / 未建」清单（2026-11-12 迁出登记）。
 - 关闭：移入「已交付 / 已拒绝（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。

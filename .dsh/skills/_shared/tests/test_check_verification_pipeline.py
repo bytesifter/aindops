@@ -81,7 +81,7 @@ def test_pair_anchor_refs_nearest_ref_wins():
     # 多引用行：各锚取最近认领者（旧语义保留）
     line = "证据判据 `./norms/flow/AGENTS-test-flow.md` §1.2；部署判据 `./norms/flow/AGENTS-deploy.md` §九。"
     assert c.pair_anchor_refs(line) == [
-        ("./norms/core/AGENTS-test.md", "3.2"),
+        ("./norms/flow/AGENTS-test-flow.md", "1.2"),
         ("./norms/flow/AGENTS-deploy.md", "九"),
     ]
 

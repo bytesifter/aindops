@@ -48,7 +48,7 @@ RE_CN_HEADING = re.compile(r"^#{2,4}\s*([一二三四五六七八九十]+)、")
 RE_NUM_HEADING = re.compile(r"^#{2,4}\s*(\d+(?:\.\d+)*)\b")
 RE_SEC6_ITEM = re.compile(r"^(\d+)\.\s+\*\*", re.M)
 RE_LAYER_REF = re.compile(r"\.\/norms\/(?:[a-z0-9-]+\/)?AGENTS-[a-z-]+\.md|\.\/AGENTS\.md")
-RE_NORM_REF = re.compile(r"(?:\.\.\/AGENTS\.md|\.\/AGENTS\.md|\.\/norms\/AGENTS-[a-z-]+\.md)")
+RE_NORM_REF = re.compile(r"(?:\.\.\/AGENTS\.md|\.\/AGENTS\.md|\.\/norms\/(?:[a-z0-9-]+\/)?AGENTS-[a-z-]+\.md)")
 RE_MD_REF = re.compile(r"[\w./-]+\.md")
 RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
 # 加粗承担模态：加粗片段**以模态词开头**（`**必须**`、`**禁止使用 X**`）。

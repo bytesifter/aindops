@@ -11,13 +11,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BASE = ROOT / "skills" / "_shared" / "references" / "base-definition.md"
+BASE = ROOT / "norms" / "core" / "base-definition.md"
 SKILLS = ["and-feature-qualify", "and-feature-admit", "and-env-tidy", "and-feature-discard"]
 REPORT_STANDARDS = [
-    "and-env-tidy/references/governance-standards.md",
-    "and-feature-discard/references/discard-standards.md",
-    "and-feature-admit/references/integration-standards.md",
-    "and-feature-qualify/references/verify-standards.md",
+    "norms/flow/governance-standards.md",
+    "norms/flow/discard-standards.md",
+    "skills/and-feature-admit/references/integration-standards.md",
+    "skills/and-feature-qualify/references/verify-standards.md",
 ]
 BASE_SECTIONS = ["一、价值序", "二、不变量", "三、委托边界"]
 
@@ -44,7 +44,7 @@ def main() -> int:
         elif "base-definition.md" not in read(p):
             hits.append(f"skill 未引用基础定义：skills/{s}/SKILL.md")
     for rel in REPORT_STANDARDS:
-        p = ROOT / "skills" / rel
+        p = ROOT / rel
         if not p.is_file():
             hits.append(f"标准缺失：skills/{rel}")
         elif "base-definition.md" not in read(p):
