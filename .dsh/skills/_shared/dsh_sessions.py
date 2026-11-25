@@ -35,15 +35,23 @@ def _norm_id(value):
     return dsh_source.session_id(value) if value else None
 
 
+def _map_worktree(value):
+    """入参 value 归一：`None` = 孤儿目录（不属任何现存工作树）；空串 = 归属未知。"""
+    if value is None:
+        return None
+    return dsh_source.normalize(value) if value else ""
+
+
 def _project_pairs(project_dirs):
-    """归一入参：str / Path / list / dict(目录→worktree) -> ([(Path, worktree)], 归属状态)。"""
+    """归一入参：str / Path / list / dict(目录→worktree) -> ([(Path, worktree)], 归属状态, 孤儿数)。"""
     if isinstance(project_dirs, dict):
-        pairs = [(Path(p), dsh_source.normalize(w) if w else "") for p, w in project_dirs.items()]
-        unknown = sum(1 for _p, w in pairs if not w)
-        return pairs, (f"partial:{unknown}" if unknown else "ok")
+        pairs = [(Path(p), _map_worktree(w)) for p, w in project_dirs.items()]
+        unknown = sum(1 for _p, w in pairs if w == "")
+        orphans = sum(1 for _p, w in pairs if w is None)
+        return pairs, (f"partial:{unknown}" if unknown else "ok"), orphans
     if isinstance(project_dirs, (list, tuple, set)):
-        return [(Path(p), "") for p in project_dirs], "degraded:dir-list-without-worktree"
-    return [(Path(project_dirs), "")], "degraded:single-dir"
+        return [(Path(p), "") for p in project_dirs], "degraded:dir-list-without-worktree", 0
+    return [(Path(project_dirs), "")], "degraded:single-dir", 0
 
 
 def read_projections(home=None):
@@ -96,26 +104,44 @@ def _dir_size(path):
     return total
 
 
-def scan(project_dirs, home=None):
+def _under(cwd, root):
+    """cwd 是否落在 root 之下（规范化后比较；root 自身也算）。"""
+    c, r = dsh_source.normalize(cwd or ""), dsh_source.normalize(root or "")
+    if not c or not r:
+        return False
+    return c == r or c.startswith(r + "/")
+
+
+def scan(project_dirs, home=None, project_root=None):
     """单次扫描（双出口唯一 I/O）：返回 (active, archived, reasons)。
 
     `project_dirs` 可为单目录（旧调用，归属记 `degraded:single-dir`）或
-    `{目录: worktree}` 映射（由 `dsh_source.project_session_dirs` 产出）。
-    `reasons["attribution"]` 三态：`ok` / `partial:<n>` / `degraded:<reason>`。
+    `{目录: worktree|None}` 映射（由 `dsh_source.project_session_dirs` 产出；
+    `None` = 目录属本项目但**无现存工作树**，典型为已回收工作树的孤儿会话，F-157）。
+    `project_root` 给定时对孤儿目录做 cwd 边界校验（不落项目内即排除并记因）。
+    `reasons["attribution"]` 三态：`ok` / `partial:<n>` / `degraded:<reason>`；
+    另记 `orphan-dirs`（孤儿目录数）与 `skipped`（逐类跳过计数，[禁止] 静默跳过）。
     """
     reasons = {}
     used_sources = set()
+    skipped = {}
     archive = workspace_archive_ids(home)
     if archive is None:
         reasons["archive"] = "workspace-missing"
     projections = read_projections(home)
-    pairs, attribution = _project_pairs(project_dirs)
+    pairs, attribution, orphans = _project_pairs(project_dirs)
     reasons["attribution"] = attribution
     active, archived = [], []
     for pdir, worktree in pairs:
         if not pdir.is_dir():
+            skipped["dir-missing"] = skipped.get("dir-missing", 0) + 1
             continue
-        for d in dsh_source.session_dirs(pdir):
+        listed = dsh_source.session_dirs(pdir)
+        entries = [e for e in pdir.iterdir() if e.is_dir() and dsh_source.session_id(e.name)]
+        missing = len(entries) - len(listed)
+        if missing > 0:
+            skipped["no-session-file"] = skipped.get("no-session-file", 0) + missing
+        for d in listed:
             sid = d["id"]
             frame = dsh_source.read_first_frame(d["session_file"]) or {}
             if not frame:
@@ -128,6 +154,10 @@ def scan(project_dirs, home=None):
             cwd = frame.get("cwd") or _projection_cwd(proj)
             if not cwd:
                 reasons.setdefault("cwd", "missing")
+            # 孤儿目录（无现存工作树）须落在项目内，否则排除并记因（fail-closed）
+            if worktree is None and project_root is not None and not _under(cwd, project_root):
+                skipped["cwd-mismatch"] = skipped.get("cwd-mismatch", 0) + 1
+                continue
             # 归属以会话目录为准（dir 权威）；cwd 只作校验，不符记因
             directory = worktree or dsh_source.normalize(cwd)
             if worktree and cwd and dsh_source.norm_key(cwd) != dsh_source.norm_key(worktree):
@@ -162,7 +192,10 @@ def scan(project_dirs, home=None):
             if proj is None:
                 reasons.setdefault("projection", "cache-miss")
             if archived_state is True:
-                if not d.get("subagent"):
+                if d.get("subagent"):
+                    # 子会话随父归档：不进活跃面、也不进归档候选面，但须落一类计数
+                    skipped["subagent-archived"] = skipped.get("subagent-archived", 0) + 1
+                else:
                     archived.append({
                         "id": sid,
                         "title": title,
@@ -178,28 +211,33 @@ def scan(project_dirs, home=None):
                 continue
             active.append(item)
     # DSH 源名记因（设计 D6：`source_reasons.sessions` 记源名，成功也记）
+    if orphans:
+        reasons["orphan-dirs"] = str(orphans)
+    if skipped:
+        reasons["skipped"] = ", ".join(f"{k}:{v}" for k, v in sorted(skipped.items()))
     reasons["source"] = "+".join(sorted(used_sources or {"dsh-dir-scan"}))
     return active, archived, reasons
 
 
-def build_sessions(project_dirs, home=None):
+def build_sessions(project_dirs, home=None, project_root=None):
     """读取项目会话清单。
 
     返回 (sessions, source_reasons)：
       - sessions: 契约形状列表（已排除已归档 top-level；subagent 按父继承）
       - source_reasons: 逐项记因（`dir-scan` / `cache-miss` / `parent-unknown` /
-        `format-unknown` / `zstd-unavailable` / `attribution`），无则空 dict。
+        `format-unknown` / `zstd-unavailable` / `attribution` / `orphan-dirs` / `skipped`），
+        无则空 dict。
     """
-    active, _archived, reasons = scan(project_dirs, home)
+    active, _archived, reasons = scan(project_dirs, home, project_root)
     return active, reasons
 
 
-def build_archived_sessions(project_dirs, home=None):
+def build_archived_sessions(project_dirs, home=None, project_root=None):
     """已归档会话候选面（`archivedSessionIds ∩ 目录存在`）。
 
     返回 (archived_sessions, source_reasons)；与 `build_sessions` 同一次扫描口径
     （各自调用会各扫一遍，调用方应择一或共享 `scan` 结果）。
     `idle_days` 按会话文件 mtime 现算；候选 ≠ 授权（删除仍按 discard 标准）。
     """
-    _active, archived, reasons = scan(project_dirs, home)
+    _active, archived, reasons = scan(project_dirs, home, project_root)
     return archived, reasons

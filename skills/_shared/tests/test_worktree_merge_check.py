@@ -230,6 +230,26 @@ def _triad(root, feature="feature-x"):
         "test-plan.md": _plan(("unit", "not_needed", "样例：无单元改动"),
                               ("systest", "not_needed", "样例：无系统内改动"),
                               ("e2e", "not_needed", "样例：无用户场景改动")),
+        "lifecycle.json": json.dumps({
+            "iteration": ITER,
+            "branch": f"feature/{feature}",
+            "run_id": "20261108-000000",
+            "objects": [{
+                "object_id": "sample-commit",
+                "object_type": "commit",
+                "identity_value": "0" * 40,
+                "lifetime": "ephemeral",
+                "owner": "repo",
+                "stage": "qualify",
+                "state": "created",
+                "last_action": "commit",
+                "next_action": "push",
+                "evidence": "样例",
+                "blocked": None,
+                "skip_reason": None,
+                "skip_authority": None,
+            }],
+        }, ensure_ascii=False),
     }
     for filename, content in docs.items():
         rel = f"dev-notes/feature/{ITER}/{filename}"
@@ -2294,3 +2314,60 @@ def test_completeness_incomplete_preserved(tmp_path):
                     "- [ ] 1.2 普通未完成任务\n")
     v = worktree_merge_check.completeness_verdict(d)
     assert v["verdict"] == "incomplete"
+
+# ---------- C 实例表门禁（F-161 / change create-lifecycle-json-at-qualify） ----------
+
+
+def test_lifecycle_instance_present_passes(tmp_path):
+    """本轮实例存在且结构合法 -> lifecycle_instance=ok，不阻断。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"),
+                                 ("systest", "not_needed", "样例：无系统内改动"),
+                                 ("e2e", "not_needed", "样例：无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["lifecycle_instance"]["status"] == "ok"
+    assert r["lifecycle_instance"]["iterations"][ITER] == "ok"
+
+
+def test_lifecycle_instance_missing_blocks(tmp_path):
+    """本轮缺 lifecycle.json -> violated + 阻断，reason 指 F-161 修复路径。"""
+    _triad(tmp_path)
+    (tmp_path / f"dev-notes/feature/{ITER}/lifecycle.json").unlink()
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["lifecycle_instance"]["status"] == "violated"
+    assert r["lifecycle_instance"]["iterations"][ITER] == "missing"
+    assert any("C 实例表" in x and "F-161" in x for x in r["reasons"])
+
+
+def test_lifecycle_instance_broken_structure_blocks(tmp_path):
+    """实例缺 objects 键 -> broken + 阻断。"""
+    _triad(tmp_path)
+    (tmp_path / f"dev-notes/feature/{ITER}/lifecycle.json").write_text(
+        json.dumps({"iteration": ITER, "branch": "feature/x"}, ensure_ascii=False),
+        encoding="utf-8")
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path, triad=False)
+    assert r["allowed"] is False
+    assert r["lifecycle_instance"]["iterations"][ITER] == "broken"
+    assert any("结构非法" in x for x in r["reasons"])
+
+
+def test_lifecycle_instance_legacy_iteration_not_judged(tmp_path):
+    """历史迭代缺实例不入判定面（只判本轮被触碰迭代）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"),
+                                 ("systest", "not_needed", "样例：无系统内改动"),
+                                 ("e2e", "not_needed", "样例：无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    _write(tmp_path, "dev-notes/feature/2026.01.01-legacy/README.md", "# 历史迭代\n")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert list(r["lifecycle_instance"]["iterations"]) == [ITER]

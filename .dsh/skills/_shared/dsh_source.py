@@ -169,27 +169,43 @@ def resolve_project(master_dir, home=None):
 
 
 def project_session_dirs(master_dir, home=None):
-    """本仓会话目录集：master 目录 ∪ 其 `.agents/worktrees/*` 的 mangled 目录。
+    """本仓会话目录集：master ∪ 现存 `.agents/worktrees/*` ∪ **前缀归属的孤儿目录**。
 
-    返回 `({目录 Path: worktree 路径}, reason)`：
-      - reason ∈ `None`（命中）/ `no-session-root`（宿主无会话根）/ `not-found`（无匹配目录）；
-      - 目录映射由 `mangled_name` **正向计算**得出（不做反解、不做前缀猜测），
-        只收实际存在的目录；master 目录与其工作树目录同权（宿主为每个 cwd 各建一目录）。
+    返回 `({目录 Path: worktree 路径 | None}, reason)`：
+      - `None` = 该目录属本项目（mangled 名以本项目锚点前缀开头）但**不对应任何现存工作树**
+        （典型：工作树已被回收，F-157）；调用方据此照常扫目录、保留原始 cwd；
+      - reason ∈ `None`（命中）/ `no-session-root` / `not-found`；
+      - 前两源由 `mangled_name` **正向计算**、只收实际存在的目录；第三源为全域枚举后按
+        **前缀 + 分隔符边界**归属（不做反解），相邻项目（如 `--D-code-andops2--`）不被误收；
+        cwd 校验与逐类记因归调用方（`dsh_sessions.scan` 读首帧后判定）。
     """
     root = dsh_home(home) / "sessions"
     if not root.is_dir():
         return {}, "no-session-root"
-    candidates = [normalize(master_dir)]
-    wt_root = Path(normalize(master_dir)) / ".agents" / "worktrees"
+    master_n = normalize(master_dir)
+    known = [master_n]
+    wt_root = Path(master_n) / ".agents" / "worktrees"
     if wt_root.is_dir():
         for wt in sorted(wt_root.iterdir()):
             if wt.is_dir():
-                candidates.append(normalize(wt))
+                known.append(normalize(wt))
     pairs = {}
-    for cwd in candidates:
+    for cwd in known:
         d = root / mangled_name(cwd)
         if d.is_dir():
             pairs[d] = cwd
+    # 第三源：全域前缀归属（含已删工作树的孤儿目录）
+    prefix = mangled_name(master_n)[:-2]  # 去掉尾部 `--`
+    for d in sorted(root.iterdir()):
+        if not d.is_dir() or d in pairs:
+            continue
+        name = d.name
+        if not name.startswith(prefix):
+            continue
+        rest = name[len(prefix):]
+        if not (rest == "--" or rest.startswith("-")):
+            continue  # 分隔符边界：相邻项目 / 前缀撞名一律排除
+        pairs[d] = None
     if not pairs:
         return {}, "not-found"
     return pairs, None

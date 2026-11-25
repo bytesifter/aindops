@@ -66,7 +66,7 @@
 |------|------|----------|------------------------------------------|
 | <分支名 / 工作树路径> | <remote-branch / target-worktree / local-worktree / local-branch> | <40 位 SHA> | <目标机 git 拒绝（脏且不可还原）/ 主回收未执行 / 记录未消失 / ...> |
 
-- **已合并载体残留（无主）**：**契约小节**——主回收后仍残留的已合并 git 载体（远端 `feature` 分支 / 目标机工作树 / 本地工作树 / 分支）；逐条带**尖端 SHA**，由 `and-feature-discard` **乙档**批量授权回收，本 skill 只读枚举、[禁止] 自动删。
+- **已合并载体残留（无主）**：**契约小节**——主回收后仍残留的已合并 git 载体（远端 `feature` 分支 / 目标机工作树 / 本地工作树 / 分支）；逐条带**尖端 SHA**，由 `and-feature-discard` **乙档**批量授权回收，本 skill 只读枚举、[禁止] 自动删。**按授权单元立目**（F-87）：同一单元内「工作树 + 其 checkout 的分支 ref」列在一起（ref 标 `orphan-after-removal`），一次授权覆盖单元全部成员；C 表按单元落行并以 `members[]` 逐项投影，[禁止] 把 ref 拆成独立候选等下一轮。
 
 ## 目标机分支残留（无主）
 
@@ -88,15 +88,25 @@
 
 - **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `and-env-tidy`（tidy 轮）或 `and-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
 
+## 目标机游离工作树（detached / 非工作树目录）
+
+> **契约小节**（`and-feature-discard` 候选来源之一）：目标机 `~/.andops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
+
+| 路径 | 形态 | HEAD | dirty | 判定 |
+|---|---|---|---|---|
+| <路径> | <detached / 非注册目录> | <短 SHA / -> | <件数 / -> | <已合并 / 未合并 / 未判定（附因）> |
+
+- **目标机游离工作树**：**契约小节**——`target_worktrees_source ∈ observed / unobserved:<原因>`；未观测（`target_worktrees: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。`ls` 子面不可得时「非注册目录」记 `未观测（ls 不可得）`。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 的授权与复验执行。
+
 ## stash 残留
 
-> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在可达对象集内）。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`（**双源**：本地 master 树 + 目标机 bare 仓，按 `machine` 分列）；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在**排除 `refs/stash`** 的可达对象集内）。[禁止] 随人读层重排改名或改列语义。
 
-| ref | 提交 | 改动文件面 | 可还原 |
-|---|---|---|---|
-| <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
+| 机器 | ref | 提交 | 改动文件面 | 可还原 |
+|---|---|---|---|---|
+| <machine / local> | <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
 
-- **stash 残留**：**契约小节**——`stashes_source ∈ observed / unobserved:<原因>`；可还原 = 全部改动件在可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
+- **stash 残留**：**契约小节**——`stashes_source` 为对象 `{local, target}`，逐值 ∈ `git` / `observed` / `unobserved:<原因>`，两侧均未观测置 `null`（[禁止] 空集冒充）；可还原 = 全部改动件在**排除 `refs/stash`** 的可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
 
 ## 生命周期对象清单
 

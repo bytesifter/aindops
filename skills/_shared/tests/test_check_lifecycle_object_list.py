@@ -77,6 +77,41 @@ def test_valid_session_row(ctx):
     assert issues == []
 
 
+def test_target_worktree_detached_identity_passes(tmp_path: Path):
+    """F-85：A 表 identity_pattern 泛化为 `<worktree-name>` 后，detached 路径实例合法。
+
+    detached 树没有 `<branch>` 段可填，故闭集校验不得因「无名分支」判非法。
+    """
+    extra = (
+        "| target-worktree | ephemeral | machine | qualify | merge | reclaim | path | "
+        "`~/.andops/worktrees/<project>/<worktree-name>` | deploy | validate-identity |"
+    )
+    contract = CONTRACT.replace(
+        "| k8s-ns | ephemeral | machine | up | collect | reclaim | name | ns 规则 | deploy | validate-identity |",
+        "| k8s-ns | ephemeral | machine | up | collect | reclaim | name | ns 规则 | deploy | validate-identity |\n"
+        + extra,
+    )
+    ref = tmp_path / "lifecycle-object-contract.md"
+    ref.write_text(contract, encoding="utf-8")
+    objects, actions, issues, _ = parse_contract(ref)
+    assert issues == []
+    assert "target-worktree" in objects
+    assert "<worktree-name>" in contract
+
+    inst = obj(
+        object_id="tw-detached",
+        object_type="target-worktree",
+        identity_value="/root/.andops/worktrees/proj/master-t2-20261115-001218",
+        owner="machine",
+        state="kept",
+        last_action="audit",
+        next_action=None,
+    )
+    findings: list[str] = []
+    validate_instance(inst, 0, objects, actions, "f", findings)
+    assert findings == []
+
+
 def test_unknown_object_type(ctx):
     objects, actions = ctx
     issues: list[str] = []

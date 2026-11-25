@@ -63,6 +63,7 @@ metadata:
 - **[门禁]** 三件套未齐备 → 停下补齐后重跑，不空跑；机械判定字段与本 skill 的 `recommended_disposition` 处置见 `../_shared/references/closeout-orchestration.md` §一，报告落点见 `references/verify-standards.md` §九。
 - **[义务]** **change 工件机器名硬编码自查**（advisory，非阻断）：前置门禁环读取 `_shared/worktree_merge_check.py` 判定输出的 `machine_pinning` 字段——命中条目提示改写为机制表述（判据与三态口径唯一权威 `./norms/AGENTS-deploy.md` §九，[禁止] 复述）；`dated` 条目（历史事实形态）与 `exempted_changes`（指针主题）不提示；自查结论与当轮 `machines/active` 环境快照留痕验证报告（供 admit 复判）。命中 [禁止] 阻断闭环。
 - **[条件性义务]** 游离态 → 落 `feature/<change>`；有改动 → 提交。
+- **[义务]** 创建 / 更新本轮 C 实例表 `dev-notes/feature/<迭代>/lifecycle.json`：对象行随本轮**实际发生**的动作更新（`object_type` / `last_action` / `next_action` 引用 A / B 表、`state` ∈ §4.2 闭集；[禁止] 写未发生动作的行）；契约指针 `../_shared/references/lifecycle-object-contract.md` §四，本文件不复述 schema。
 - **[条件性义务]** **验证前本地镜像同步**（本轮改动触及 `skills/` 时）：运行 `python skills/_shared/local_copy_sync.py` 同步本 worktree 运行期副本再进入验证，使测试的 skill = 本轮改的 skill（适用判定与留痕见 standards §二）。
 - **[义务]** 合入 master（同步主干）；冲突：机械自动解 / 语义停下交人（见 standards）。
 - **[条件性义务]** **change↔代码一致性核对**（见 standards §三）：入参 = 前置门禁**口径**的 change 列表（本步**重取**，不复用前置门禁时刻快照；宿主逐个喂入，不交互选择）；按 finding 的**证据强度**判定——仅**带 `<file>:<lines>` 证据的 CRITICAL** 停下，其余 finding 记账继续；列表为空 → 判「不适用（无关联 change）」并继续；核对报告落迭代目录 `dev-notes/feature/<迭代>/test-reports/`，[禁止] 作为 `and-feature-admit` 门禁输入。
