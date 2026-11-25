@@ -80,7 +80,10 @@
 4. 去误因失败且已获**逐对象授权**时，才可走 `../../_shared/references/reclaim-contract.md` §三 既有 `authorized` 通道（前置四件：本地 ancestor 复核 + 尖端未变 + 逐对象授权 + SHA 留痕）；报告记 `path=authorized`，因由另栏写 `baseline-stale:unrefreshed`（[禁止] 新增 `path` 取值）。
 
 - **授权单元（F-87）**：回收对象按**单元**立目——「工作树（如有）+ 其 checkout 的分支 ref」为一个单元，一次授权覆盖单元全部成员（ref [禁止] 另起一轮授权）；执行先树后 ref，逐成员记四态。上表各行为单元成员，不各自独立成批。
-- **会话前置**：本地工作树所属会话已归档或不存在才可删——归档在删工作树之前执行；仍未归档则记 `不应删（会话未归档）`，保留并写交接项。
+- **会话前置**：本地工作树所属会话已归档或不存在才可删——归档在删工作树之前执行。未归档时按两支记因：
+  - `不应删（会话未归档）`：可归档而未归档 → 保留 + 写交接项，下一轮可收敛；
+  - `不应删（会话为执行入口）`：工作树创建会话 = 本轮 admit 的 `entry_fingerprint.session`（宿主无自归档通道）→ **预期态**：保留载体、C 行记 `blocked-host`、交接 `and-feature-discard`，[禁止] 计入「异常」或记缺陷。报告 [必须] 并列三值（工作树路径 / 创建会话 id / 本轮入口会话 id），使「预期」可复核而非自证。
+- **会话编排口径**：每迭代 [推荐] 两会话（`and-feature-qualify` 会话在树内 → `and-feature-admit` 会话在 master），使树归属会话可在合并后归档、删除前置可满足；单会话模式（同一会话切 cwd 走完两段）在收口报告记「单会话降级」，并接受一个 `不应删（会话为执行入口）` 的预期残留。
 - 删除结果（目标机工作树 / ns / 镜像 tag / 宿主记录是否消失 / 目录 / 分支 / Job 与 pod 是否已清）记入收口报告；未收敛项记原因并入「异常」，[必须] 交 `and-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `and-env-tidy`（只读）。对象归属与术语见 `../../../norms/AGENTS-deploy.md` §五 / §八。**已合并载体带不可还原未跟踪 / 忽略件**（判据① 未全满足）→ [必须] 记 `blocked-human` + 在 `## 已合并载体残留（无主）` 的「未收敛项」栏标注「不可还原（N 件）」，交 discard **逐对象授权**；[禁止] 以「已合并」假定乙档无损。
 
 ## 六、变更归档（编排）
@@ -200,6 +203,6 @@
 | 报告结构 | `../../_shared/templates/integration-report.md` |
 | 台账 schema / 记法 | `../../../dev-notes/issues.md`、`../../_shared/references/ledger-contract.md` |
 
-**最后更新**：2026-11-23
-**版本**：3.2
+**最后更新**：2026-11-25
+**版本**：3.3
 **相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/worktree_merge_check.py`（门禁判定）、`../../../norms/AGENTS-deploy.md`（部署接口 / 对象归属）、`../../../norms/AGENTS-openspec.md`（归档钩子）、`../../../norms/AGENTS-test.md`（§三 计划 / 证据）

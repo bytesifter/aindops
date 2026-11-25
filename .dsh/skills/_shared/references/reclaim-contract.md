@@ -54,7 +54,7 @@
 - `path` ∈ `clean`（通道 1 已干净直删）/ `whitelist`（通道 2 白名单清理）/ `authorized`（通道 3 甲档经授权）——记录对象经哪条通道到达终态。「对齐可回收」**不是第五态**，只是 `path` 的取值口径（合并 `--ff-only` 已被实测证伪，见 change `closeout-reclaim-channel` design §D3）。
 - `proof` ∈ `same-path-equal` / `blob-reachable`——通道 2 的逐件取证证据标签（清单 `path | blob | proof` 随报告落盘）；通道 1 无内容需证明时记 `null`。
 
-**会话不走本表**：`session` 是 `host` 对象，归档动作为 `archive-session`（宿主工具 / 回退宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`；删除动作为 `delete-session`（discard / tidy 经授权），终态为 C 的 `deleted`。[禁止] 把「已回收」误读成「会话已删」，也 [禁止] 把归档当成删除。
+**会话不走本表**：`session` 是 `host` 对象，归档动作为 `archive-session`（宿主工具 / 回退宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`；删除动作为 `delete-session`（discard / tidy 经授权），终态为 C 的 `deleted`。`blocked-host` 的合法来源 = **执行入口会话**（宿主不可自归档）/ **宿主拒绝或通道不可用**；两者都不计失败（前者按预期态记）。[禁止] 把「已回收」误读成「会话已删」，也 [禁止] 把归档当成删除。
 
 ## 四、不变量
 
@@ -89,5 +89,5 @@
 
 **相关文件**：`./norms/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
 
-**最后更新**：2026-11-20
-**版本**：0.3
+**最后更新**：2026-11-25
+**版本**：0.4
