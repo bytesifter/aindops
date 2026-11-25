@@ -811,15 +811,17 @@ def extract_declared_stances(plan_text: str):
     未豁免，计划缺失从严 D3 的同向延伸）。计划散文不再参与激活判定
     （机器读面权威，散文矛盾交 AI 门禁 / 人判）。
 
-    返回 (stances, error)：
+    返回 (stances, reasons, error)：
       stances=dict、error=None -> {layer: "needed" | "not_needed"}（仅显式表态的层；
                                   not_needed 且 reason 为空已在解析时归一为 needed）
-      stances=None、error=str  -> 表态段畸形（调用方 [必须] fail-closed）
-    空文本 / 无表态段 -> ({}, None)：全层视同 needed，由调用方装配。
+      reasons=dict            -> {layer: 该层 not_needed 的理由原文}（供声明面交叉判定，F-149）
+      stances=None、error=str -> 表态段畸形（调用方 [必须] fail-closed）
+    空文本 / 无表态段 -> ({}, {}, None)：全层视同 needed，由调用方装配。
     """
     stances = {}
+    reasons = {}
     if not plan_text:
-        return stances, None
+        return stances, reasons, None
     lines = plan_text.splitlines()
     in_fence = False
     cur_layer = None
@@ -845,12 +847,12 @@ def extract_declared_stances(plan_text: str):
         if s.startswith("- "):
             body = s[2:].strip()
             if not body.startswith("layer:"):
-                return None, f"测试计划表态段第 {i} 行：列表项仅支持 layer 键起头"
+                return None, None, f"测试计划表态段第 {i} 行：列表项仅支持 layer 键起头"
             layer = body[len("layer:"):].strip()
             if layer not in LAYERS:
-                return None, f"测试计划表态段第 {i} 行：layer 取值非法（{layer!r}，仅 unit / systest / e2e）"
+                return None, None, f"测试计划表态段第 {i} 行：layer 取值非法（{layer!r}，仅 unit / systest / e2e）"
             if layer in raw:
-                return None, f"测试计划表态段第 {i} 行：层 {layer} 重复表态"
+                return None, None, f"测试计划表态段第 {i} 行：层 {layer} 重复表态"
             cur_layer = layer
             raw[layer] = {"stance": None, "reason": None}
             continue
@@ -858,25 +860,56 @@ def extract_declared_stances(plan_text: str):
         k, v = k.strip(), v.strip()
         if k == "stance" and cur_layer is not None:
             if v not in STANCE_VALUES:
-                return None, f"测试计划表态段第 {i} 行：stance 取值非法（{v!r}，仅 needed / not_needed）"
+                return None, None, f"测试计划表态段第 {i} 行：stance 取值非法（{v!r}，仅 needed / not_needed）"
             raw[cur_layer]["stance"] = v
         elif k == "reason" and cur_layer is not None:
             raw[cur_layer]["reason"] = v
         else:
-            return None, (
+            return None, None, (
                 f"测试计划表态段第 {i} 行：无法识别的行（仅 layer_stances / - layer: / stance: / reason:）"
             )
     if in_fence:
-        return None, "测试计划表态段 fence 未闭合（```test-stances 缺收尾 ```）"
+        return None, None, "测试计划表态段 fence 未闭合（```test-stances 缺收尾 ```）"
     if saw_fence:
         for layer, item in raw.items():
             if item["stance"] is None:
-                return None, f"测试计划表态段：层 {layer} 缺 stance 取值（needed / not_needed）"
+                return None, None, f"测试计划表态段：层 {layer} 缺 stance 取值（needed / not_needed）"
             # 空原因豁免无效（§1.3）：not_needed 的 reason [必须] 非空，空 / 缺失视同 needed
             if item["stance"] == "not_needed" and not (item["reason"] or "").strip():
                 item["stance"] = "needed"
             stances[layer] = item["stance"]
-    return stances, None
+            if item["stance"] == "not_needed":
+                reasons[layer] = (item["reason"] or "").strip()
+    return stances, reasons, None
+
+
+# 表态理由的否定声明词（F-149）：只有理由声称「该层未被声明」时才与声明面比对；
+# 「无对象 / 本轮无改动」等正当豁免理由不含这些词，不受影响。
+RE_STANCE_ABSENCE_CLAIM = re.compile(r"未声明|未在声明面声明|not\s+declared", re.I)
+
+
+def stance_declaration_conflict(layer, reason, units):
+    """表态理由与声明面的机械矛盾判定（F-149）：返回冲突文案，None 表示不构成矛盾。
+
+    三条同时成立才算矛盾：[必须] ①理由含否定声明词；②理由点到该层名（层名 ASCII，
+    大小写不敏感）；③声明面确有单位负该层义务。只挡「可机械判的假事实」，
+    不挡主观豁免理由（那由语义面 `waiver` 判）。
+    """
+    if layer == "e2e" or not reason or not units:
+        return None
+    text = str(reason)
+    if not RE_STANCE_ABSENCE_CLAIM.search(text):
+        return None
+    if layer.lower() not in text.lower():
+        return None
+    obliged = _expected_units_for(layer, units)
+    if not obliged:
+        return None
+    return (
+        f"{layer}：表态理由与声明面矛盾——理由称「{text}」，而声明面 "
+        f"{' / '.join(obliged)} 负该层义务（deploy/project.yaml）；"
+        "改理由（引声明面结论或「人判」+ 依据）或删该表态"
+    )
 
 
 def test_units_of(dirpath):
@@ -1883,7 +1916,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         plan_text = plan_text_of(dirpath, iteration)
         # 计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 -> fail-closed
         # 全层 fail；无段 / 层缺失 / 无计划视同 needed（未表态 = 未豁免）。
-        stances, st_err = extract_declared_stances(plan_text)
+        stances, stance_reasons, st_err = extract_declared_stances(plan_text)
         if st_err:
             stances = None
             reasons.append(st_err)
@@ -1898,6 +1931,21 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
                 continue
             if stances.get(layer, "needed") != "needed":
                 per_layer[layer] = "skipped"
+                # 表态理由与声明面交叉（F-149）：可机械判的矛盾即阻断；
+                # 仅「声明面覆盖但计划豁免」时记 notes（不阻断，语义面留痕）。
+                conflict = stance_declaration_conflict(
+                    layer, stance_reasons.get(layer, ""), units
+                )
+                if conflict:
+                    reasons.append(conflict)
+                elif layer != "e2e" and not tu_err:
+                    obliged = _expected_units_for(layer, units)
+                    if obliged:
+                        notes.append(
+                            f"{layer}：声明面 {' / '.join(obliged)} 负该层义务，"
+                            "计划标 not_needed——豁免需语义面留痕"
+                            "（理由引声明面结论或「人判」+ 依据）"
+                        )
                 continue
             expected = _expected_units_for(layer, units)
             if tu_err and layer != "e2e":

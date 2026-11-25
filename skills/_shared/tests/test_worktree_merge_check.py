@@ -383,6 +383,37 @@ def test_stance_not_needed_explicit_exemption_allows(tmp_path):
     assert r["per_layer"]["e2e"] == "skipped"
 
 
+def test_stance_reason_contradicted_by_declaration_blocks(tmp_path):
+    """理由称「未声明该层」而声明面确有单位负该层义务 -> 阻断（F-149 D1）。"""
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "test_units 未声明 systest 层"), ("e2e", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert any("与声明面矛盾" in x for x in r["reasons"])
+
+
+def test_stance_legit_waiver_noted_not_blocked(tmp_path):
+    """合法豁免（理由不含否定声明）-> 放行；声明面覆盖时只记 notes，不改 allowed。"""
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "本轮无运行时改动，无环境对象"), ("e2e", "not_needed", "无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["per_layer"]["systest"] == "skipped"
+    assert any("systest" in n and "not_needed" in n for n in r["notes"])
+
+
+def test_stance_undeclared_layer_no_note(tmp_path):
+    """声明面不含该层 -> 既不阻断也无声明面提示（理由不受声明面约束）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "本轮无环境对象"), ("e2e", "not_needed", "无用户场景")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert not any("systest" in n and "not_needed" in n for n in r["notes"])
+
+
 def test_stance_not_needed_empty_reason_treated_needed(tmp_path):
     """not_needed 空 reason -> 视同 needed（未给理由的豁免无效），缺证据即阻断。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
@@ -1031,7 +1062,7 @@ def test_completeness_verdict_complete(tmp_path):
 def test_stances_parser_three_states(tmp_path):
     """表态段三态直测：needed / not_needed（reason 非空）/ 未表态层不在返回中。"""
     text = _plan(("unit", "needed"), ("systest", "not_needed", "无环境行为改动"))
-    stances, err = worktree_merge_check.extract_declared_stances(text)
+    stances, _reasons, err = worktree_merge_check.extract_declared_stances(text)
     assert err is None
     assert stances == {"unit": "needed", "systest": "not_needed"}
     assert "e2e" not in stances  # 未表态层缺失，由装配层视同 needed
@@ -1039,9 +1070,9 @@ def test_stances_parser_three_states(tmp_path):
 
 def test_stances_parser_no_fence_means_all_needed():
     """无表态段（空文本 / 无 fence）-> ({}, None)：全层视同 needed。"""
-    stances, err = worktree_merge_check.extract_declared_stances("")
+    stances, _reasons, err = worktree_merge_check.extract_declared_stances("")
     assert err is None and stances == {}
-    stances, err = worktree_merge_check.extract_declared_stances("# 只有散文，无表态段\n")
+    stances, _reasons, err = worktree_merge_check.extract_declared_stances("# 只有散文，无表态段\n")
     assert err is None and stances == {}
 
 
@@ -1057,7 +1088,7 @@ def test_stances_parser_malformed_fails_closed():
         "```test-stances\nlayer_stances:\n  - layer: unit\n```\n",                  # 缺 stance
     ]
     for text in cases:
-        stances, err = worktree_merge_check.extract_declared_stances(text)
+        stances, _reasons, err = worktree_merge_check.extract_declared_stances(text)
         assert stances is None, text
         assert err, text
         assert "行" in err or "fence" in err or "stance" in err, err  # 定位信息
