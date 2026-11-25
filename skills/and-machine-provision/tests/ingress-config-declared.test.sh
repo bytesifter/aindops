@@ -13,7 +13,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
 K8S="${HERE}/../scripts/provision/configure-k8s.sh"
-DEFAULTS="${ROOT}/norms/agents-defaults.yaml"
+DEFAULTS="${ROOT}/norms/defaults/agents-defaults.yaml"
 
 pass=0; fail=0
 t() { # $1=desc  $2=期望  $3=实际

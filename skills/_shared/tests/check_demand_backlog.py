@@ -3,7 +3,7 @@
 
 判据（schema / 状态闭集来自台账文件头，单一权威）：
   - 编号 `D-<n>` 唯一（跨开放表与索引段，稳定不复用）；
-  - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`（判据 norms/AGENTS-priority.md §七，与 check_issue_ledger 同款）；
+  - 开放表评分列 [必须] 为原子记法 `总分 [D1,D2,D3,D4,D5]`（判据 norms/flow/AGENTS-priority.md §七，与 check_issue_ledger 同款）；
   - 开放表状态 ∈ {待立项, 已立项(<change>), 暂缓}；`已立项` 去向 [必须] 含三段承接 `承接: <迭代>/<worktree>/<branch>`（存量 `承接: 历史…` 豁免；判据 ledger-standards §八）；
     `暂缓` 的去向 [必须] 含「复议触发点」；
   - 开放表优先级 ∈ {P0, P1, P2}；需求 / 证据 / 影响 [禁止] 为空；

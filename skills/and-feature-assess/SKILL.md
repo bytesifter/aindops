@@ -75,7 +75,7 @@ metadata:
 ## 标准驱动
 
 - 机械映射、语义判据、findings schema、disposition、边界 [必须] 运行时引用 `references/assessment-standards.md` 与 `../_shared/references/gate-rubric.md`。
-- 测试证据判据遵循 `./norms/AGENTS-test.md` §3.2；迭代三件套判据遵循 `./norms/AGENTS-docs.md` §1.8。
+- 测试证据判据遵循 `./norms/flow/AGENTS-test-flow.md` §1.2；迭代三件套判据遵循 `./norms/core/AGENTS-docs.md` §1.8。
 
 ## 反触发
 

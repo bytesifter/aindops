@@ -38,7 +38,7 @@
   - branch_binding（AGENTS-openspec.md §六绑定判定机械面）：1:1 / 基数 0 放行 /
     堆叠 fail-closed（reasons 含逐字 change 清单）/ 纯文档豁免不覆盖绑定 /
     merge master 后三点 diff 无 master 侧污染（关联集恒等自身）
-  - 静态检查（AGENTS-test.md §4.4）：声明 + 证据 rc=0 -> per_check=pass；
+  - 静态检查（AGENTS-test-flow.md §2.4）：声明 + 证据 rc=0 -> per_check=pass；
     声明后证据缺失 -> not_executed 阻断；rc≠0 -> fail 阻断；指纹不符 -> stale 阻断；
     声明键缺失 -> 只进 notes 不阻断；`[]` = 显式无检查；
     畸形声明（未知键 / 缺字段 / 折叠 / 流式 / 重名 / unit 引用不存在的单位）fail-closed
@@ -747,19 +747,19 @@ def test_fingerprint_excludes_nested_test_reports_segment(tmp_path):
 
 
 def test_fingerprint_excludes_parity_with_defaults():
-    """① parity 守卫（design D2）：排除段闭集只在 `norms/agents-defaults.yaml`
+    """① parity 守卫（design D2）：排除段闭集只在 `norms/defaults/agents-defaults.yaml`
     `fingerprint.excludes` 手写一份，`FINGERPRINT_EXCLUDES` 是它的实现投影，
     分叉即红。默认值文件缺失 / 缺段 / 解析失败 -> 跳过（兜底行为由其余
     指纹用例覆盖：临时树无 norms/ 时走内置兜底）。"""
     root = Path(__file__).resolve().parents[3]
     loaded = worktree_merge_check.load_fingerprint_excludes(root)
     if loaded is None:
-        pytest.skip("norms/agents-defaults.yaml 无 fingerprint.excludes（兜底形态，parity 无对象）")
+        pytest.skip("norms/defaults/agents-defaults.yaml 无 fingerprint.excludes（兜底形态，parity 无对象）")
     assert tuple(loaded) == tuple(worktree_merge_check.FINGERPRINT_EXCLUDES)
 
 
 def test_code_fingerprint_loads_excludes_from_defaults(tmp_path):
-    """① 补充：默认值段被实现消费——tmp 树内 `norms/agents-defaults.yaml` 声明
+    """① 补充：默认值段被实现消费——tmp 树内 `norms/defaults/agents-defaults.yaml` 声明
     `fingerprint.excludes: [zzz-seg]`，`data/zzz-seg/f.txt` 变更不影响指纹（读取路径生效）。"""
 
     def git(*args):
@@ -774,7 +774,7 @@ def test_code_fingerprint_loads_excludes_from_defaults(tmp_path):
     git("config", "user.email", "test@example.com")
     git("config", "user.name", "test")
     _write(tmp_path, "src/a.py", "x = 1\n")
-    _write(tmp_path, "norms/agents-defaults.yaml",
+    _write(tmp_path, "norms/defaults/agents-defaults.yaml",
            "fingerprint:\n  excludes:\n    - zzz-seg\n")
     _write(tmp_path, "data/zzz-seg/f.txt", "自定义排除段\n")
     git("add", "-A")
@@ -1255,7 +1255,7 @@ def test_tier_machinery_absent(tmp_path):
     assert b"--base" not in proc.stdout + proc.stderr, "--help 仍暴露 --base 参数"
 
 
-# ---------------- 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1） ----------------
+# ---------------- 静态检查（AGENTS-test-flow.md §2.4 / AGENTS-deploy.md §10.1） ----------------
 
 def _static(*specs):
     """拼 `static_checks` 段（受限形状；specs = [(name, cmd, unit)]）。"""
@@ -1694,7 +1694,7 @@ def test_pure_doc_review_unverifiable_blocks(tmp_path):
     assert any("无法复核纯文档声明" in x for x in r["reasons"])
 
 
-# ---------------- 分支绑定基数（norms/AGENTS-openspec.md §六「幂等键与绑定判定」机械面） ----------------
+# ---------------- 分支绑定基数（norms/flow/AGENTS-openspec.md §六「幂等键与绑定判定」机械面） ----------------
 
 _YAML = "schema: spec-driven\ncreated: 2026-11-08\n"
 
@@ -1904,7 +1904,7 @@ def test_machine_pointer_with_comment_lines_resolves_value(tmp_path):
     _feature_change_commit(git, tmp_path)
     _declare(tmp_path, ("svc-a", ["unit"]))
     _write(tmp_path, PLAN, _plan(("unit", "needed")))
-    _machine_active(tmp_path, "# 当前目标机（机器层指针）\n# 内容为机器名；消费方据此选目标机。\n# 见 norms/AGENTS-deploy.md 声明面。\n115\n")
+    _machine_active(tmp_path, "# 当前目标机（机器层指针）\n# 内容为机器名；消费方据此选目标机。\n# 见 norms/flow/AGENTS-deploy.md 声明面。\n115\n")
     r = worktree_merge_check.judge(tmp_path, iteration=ITER)
     assert r["allowed"] is False
     assert r["reverify"]["machine_pointer"] == "115"
@@ -2069,7 +2069,7 @@ def test_reverify_missing_declaration_projects_degraded_unit(tmp_path):
 # design D2/D3）：机械只出原始信号（条目 + dated 标注），「将来时指令 vs 过去时
 # 事实」的合规判定交 and-feature-assess（gate-rubric）；白名单豁免指针主题 change
 # （名含 machine/rebind/repoint）；fail-open：独立字段，不进 reasons / notes、
-# 不改 allowed。判据权威：./norms/AGENTS-deploy.md §九 三态口径。
+# 不改 allowed。判据权威：./norms/flow/AGENTS-deploy.md §九 三态口径。
 # ---------------------------------------------------------------------------
 
 def _pin_change(tmp_path, git, name="close-qualify-gaps", tasks_text=None):

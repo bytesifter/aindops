@@ -1,6 +1,6 @@
 # 台账操作标准（and-workitem-register 内部权威）
 
-本文件是 `and-workitem-register` 的**操作标准**：登记 / 定级 / 派发 / 关闭 / 查重 / 索引。台账 schema / 状态闭集在 `dev-notes/issues.md` / `backlog.md` 文件头；定级判据在 `norms/AGENTS-priority.md`；本文件只写操作面，不复述上述正文。
+本文件是 `and-workitem-register` 的**操作标准**：登记 / 定级 / 派发 / 关闭 / 查重 / 索引。台账 schema / 状态闭集在 `dev-notes/issues.md` / `backlog.md` 文件头；定级判据在 `norms/flow/AGENTS-priority.md`；本文件只写操作面，不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -59,7 +59,7 @@
 
 - `check_issue_ledger.py` / `check_demand_backlog.py` 必须 rc=0。
 - 评分列原子记法、P0 状态、暂缓复议点由 checker 断言；`已派发` / `已立项` 行「去向」须含 `承接:`（同 checker 断言）。
-- 台账门禁与参与口径唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条；分数语义判据 = `../../../norms/AGENTS-priority.md` §六，本文件不复述。
+- 台账门禁与参与口径唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条；分数语义判据 = `../../../norms/flow/AGENTS-priority.md` §六，本文件不复述。
 
 ## 七、边界
 
@@ -69,7 +69,7 @@
 
 ## 八、派发（dispatch，流程）
 
-全程在 **master worktree / master 分支**执行。**派发单位是「批次」，不是「单件」**：一次派发把 N 条台账项（可跨 `issues.md` / `backlog.md`）锁进同一迭代、同一工作树、同一分支；批次条数由人挑，无硬上限（`pick_n` 只作推荐提示，不截断取数）。取数判据消费 `norms/AGENTS-priority.md` §五-§六，数值取 `agents-defaults.yaml` `priority` 段，脚本内置兜底同值。
+全程在 **master worktree / master 分支**执行。**派发单位是「批次」，不是「单件」**：一次派发把 N 条台账项（可跨 `issues.md` / `backlog.md`）锁进同一迭代、同一工作树、同一分支；批次条数由人挑，无硬上限（`pick_n` 只作推荐提示，不截断取数）。取数判据消费 `norms/flow/AGENTS-priority.md` §五-§六，数值取 `agents-defaults.yaml` `priority` 段，脚本内置兜底同值。
 
 ### 8.1 六步序列
 
@@ -77,7 +77,7 @@
 2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
 3. **写台账（锁定）**：逐条经 `ledger.py append` 落 `dispatch` 事件（type 映射 §十）——payload 记 `状态=已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）与「去向」三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
 4. **落库（锁定成功判据）**：append 即自动提交（`docs(ledger): dispatch <id> -> <change_i>`，committer = ledger CLI）→ `precommit` 复核（投影对拍 + 结构断言）→ 领先 `origin/master` 即 push。失败即停（引擎已回退事件行），[禁止] 手工补救提交。
-5. **建树**：`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`（[必须] 只建**一棵**；openspec 侧宿主建树口径与「批次派发例外」见 `norms/AGENTS-openspec.md`「分支兜底」段，本步不复述）；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
+5. **建树**：`git worktree add .agents/worktrees/<feat_dir> -b feature/<feat_dir>`（[必须] 只建**一棵**；openspec 侧宿主建树口径与「批次派发例外」见 `norms/flow/AGENTS-openspec.md`「分支兜底」段，本步不复述）；失败 → 异常记账，**台账行保留**（名字确定性派生，排除障碍后重试）；确要放弃由 master 侧追加更正行。
 6. **迁入**：会话工作目录切至该树；终态复核 `dispatch-verify --feat-dir <feat_dir> --item <编号…> --ledger … --require-worktree`；交回 `/openspec-propose` 立本批 change（迭代页脚 `**change 清单**` 声明本批全部 change）。
 
 ### 8.2 顺序不变量
@@ -126,4 +126,4 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 
 **最后更新**：2026-11-23
 **版本**：0.6.0
-**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md`、`scripts/ledger.py`
+**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/flow/AGENTS-priority.md`、`scripts/ledger.py`

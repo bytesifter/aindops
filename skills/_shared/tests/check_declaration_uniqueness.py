@@ -3,7 +3,7 @@
 
 两条不变量：
 
-1. **候选宿主目录清单唯一权威** = `norms/agents-defaults.yaml` 的 `hosts` 段（`dirs` / `marker`）。
+1. **候选宿主目录清单唯一权威** = `norms/defaults/agents-defaults.yaml` 的 `hosts` 段（`dirs` / `marker`）。
    代码面（`.py` / `.sh` / `.ts` / `.js` / `.mjs`）里出现的「`.opencode` + `.dsh` 成对清单」[必须]
    读该段或由其派生，或在白名单内（带 reason）。TS 侧 `cli/src/hosts.ts` 是 profile 权威，
    本守卫反向校验其 `hostDir` 与 defaults 一致。
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULTS_REL = "norms/agents-defaults.yaml"
+DEFAULTS_REL = "norms/defaults/agents-defaults.yaml"
 CODE_EXTS = (".py", ".sh", ".ts", ".js", ".mjs")
 SKIP_PREFIXES = (
     "openspec/changes/",
@@ -33,7 +33,7 @@ SKIP_PREFIXES = (
 )
 # 允许保留清单字面的位置（带 reason；[禁止] 无 reason 放行）
 LIST_ALLOW = {
-    "norms/agents-defaults.yaml": "清单唯一权威",
+    "norms/defaults/agents-defaults.yaml": "清单唯一权威",
     "skills/_shared/tests/check_declaration_uniqueness.py": "守卫自指（规则词表）",
     "skills/_shared/tests/test_declaration_uniqueness.py": "守卫测试夹具",
     "cli/src/hosts.ts": "TS 侧 profile 权威（由本守卫反向校验与 defaults 一致）",

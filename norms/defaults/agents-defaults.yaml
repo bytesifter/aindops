@@ -1,0 +1,421 @@
+# agents-defaults.yaml —— 规范默认值（可迭代）
+#
+# 规范文件（AGENTS-*.md）通过「默认值见 ./agents-defaults.yaml」引用本文件。
+# 本文件承载会随迭代变化的默认值；规范本身保持稳定。
+# 项目以其自身声明文件（go.mod / pyproject.toml / package.json / build.gradle* 等）为准，
+# 本文件的值为项目未声明时的兜底默认。
+
+toolchain:
+  go: "1.27"
+  java: "25" # LTS
+  typescript: "7.x"
+  python: "3.14"
+  bun: "1.4.x"
+  node: "26.x"
+
+layout:
+  java:
+    base_package: "com.tech"
+    structure: |
+      <base_package>.<project>/
+      ├── interfaces/          # 接口层：Controller、DTO、请求/响应对象
+      │   └── controller/
+      ├── application/         # 应用层：应用服务、任务调度、DTO转换
+      │   └── service/
+      ├── domain/              # 领域层：实体、值对象、聚合根、领域服务、Repository接口
+      │   ├── entity/
+      │   ├── vo/
+      │   ├── aggregate/
+      │   ├── service/
+      │   └── repository/
+      └── infrastructure/      # 基础设施层：Repository实现、消息、持久化、外部集成
+          ├── repository/
+          ├── message/
+          └── config/
+    gradle_project: |
+      java-project/
+      ├── src/main/java/       # Java 源码
+      ├── src/main/resources/  # 资源文件
+      ├── src/test/java/       # 测试代码
+      ├── src/test/resources/  # 测试资源
+      ├── build.gradle(.kts)   # Gradle 构建文件
+      ├── settings.gradle(.kts)
+      ├── gradlew / gradlew.bat
+      └── README.md
+    spring_cloud: |
+      spring-cloud-project/            # Gradle 多模块
+      ├── common/                      # 公共模块：DTO、工具、统一返回体
+      ├── gateway/                     # 网关服务
+      ├── service-<name>/              # 各微服务模块
+      │   └── src/main/java/<base>/<svc>/
+      │       ├── controller/          # 仅参数校验与路由转发
+      │       ├── service/             # 应用服务/领域服务
+      │       ├── repository/          # 数据访问
+      │       ├── model/{dto,entity,vo}/
+      │       ├── config/              # @Configuration
+      │       └── common/              # 服务私有的常量、异常、工具类
+      ├── settings.gradle.kts          # 模块声明
+      └── build.gradle.kts
+  go:
+    structure: |
+      go-project/
+      ├── cmd/<app>/main.go    # 可执行程序入口（每程序一子目录）
+      ├── internal/            # 私有包（外部不可导入）：handler/service/repository
+      ├── pkg/                 # 公开可复用包
+      ├── api/                 # API 定义（protobuf / OpenAPI）
+      ├── configs/             # 配置文件
+      ├── scripts/             # 构建/部署脚本
+      ├── go.mod / go.sum
+      └── Makefile             # （可选）
+  typescript:
+    structure: |
+      project/
+      ├── src/                 # .ts 源码；可扁平或按功能组织子目录
+      ├── tests/
+      ├── package.json
+      ├── tsconfig.json
+      ├── eslint.config.js
+      └── bun.lock
+  typescript-vue:
+    structure: |
+      src/
+      ├── <feature>/           # 功能自治：页面、组件、composable、store 同居
+      │   ├── *.vue            # 页面/组件（PascalCase）
+      │   ├── use-<name>.ts    # composable（文件名 kebab-case）
+      │   └── <name>-store.ts  # Pinia store（kebab-case）
+      ├── shared/              # 纯公共：UI 组件、工具
+      │   ├── components/
+      │   ├── composables/
+      │   └── types/
+      ├── App.vue
+      └── main.ts
+  python:
+    structure: |
+      project/
+      ├── src/<package_name>/  # src-layout：与 pyproject 项目名一致，含 __init__.py
+      ├── tests/
+      ├── scripts/
+      ├── docs/
+      ├── pyproject.toml       # 包发现 where=["src"]
+      └── uv.lock
+      # 禁止 flat-layout（代码直接放项目根目录）
+  docs: |
+    # 链相关目录（charter.md / architecture/ / technical/）为强制落点，权威见 AGENTS-project.md §6.3，非可覆盖默认
+    docs/                  # 技术文档
+    ├── getting-started/   # 安装和快速上手（installation.md, quick-start.md）
+    ├── charter.md         # 立项材料/项目章程
+    ├── architecture/      # 架构文档（类型枚举见 AGENTS-docs.md §1.2）
+    ├── technical/         # 技术方案
+    ├── concepts/          # 概念文档（声明行与纪律见 AGENTS-docs.md §1.3）
+    ├── user-guide/        # 教程、最佳实践（核心概念归 concepts/）
+    ├── api-reference/     # API 接口文档
+    ├── developer-guide/   # 开发贡献/本地开发
+    └── assets/            # 图片等静态资源
+    articles/              # 宣传文章
+    ├── assets/            # 文章配图等静态资源
+    └── *.md               # 文章文件（kebab-case 命名）
+  test: |
+    # 单位内测试目录（无 ① ② 约束时的默认；权威见 AGENTS-test.md §二）
+    # 落点三级优先序：
+    #   ① 语言机制强制共置（Go 的 _test.go 必须与包同目录）
+    #   ② 生态默认共置（TS *.test.ts 与源同目录；Python <package>/tests/）
+    #   ③ 单位根 tests/<层>/（本树即 ③ 的默认）
+    <单位根>/
+    └── tests/
+        ├── unit/     # 单元测试
+        ├── systest/  # 系统内测试
+        └── e2e/      # 端到端测试
+  dev_notes: |
+    # 迭代层目录——动作分类学（权威见 AGENTS-docs.md §1.8 四层分层；总账见 dev-notes/README.md）
+    # 顶层只允许动作类目录：每类动作一个目录，每次动作一个子目录，实例禁止平铺顶层
+    dev-notes/
+    ├── README.md                      # 动作分类学总账（静态说明页，不维护实时索引；含无主文档处置规则）
+    ├── issues.md                      # 问题台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
+    ├── backlog.md                     # 需求台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
+    ├── milestones.md                     # 里程碑台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
+    ├── tasks.md                          # 任务台账（单文件常驻页，非动作类；位置规则见 AGENTS-docs.md §1.8，schema 见文件自身）
+    ├── ledger/                        # 台账事件流（按月 JSONL 分片，事实面；各本台账 md 为其只读投影，由 ledger.py render 生成；权威见 AGENTS-docs.md §1.8）
+    ├── raw/                           # 证据原件外置（raw-evidence-contract 外置机制；manifest 为指针面，预算判据见本文件 volume 段）
+    ├── feature/                       # 迭代动作（人建目录，qualify / admit 消费）
+    │   ├── <YYYY.MM.DD>-<feat_dir>/   # 活迭代：一个迭代（worktree = 分支 = feature）一个目录；前缀是受理日批次，不是发布版本
+    │   │   ├── README.md              # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**；纯文档迭代加 **形态**：纯文档）
+    │   │   ├── requirements.md        # 迭代需求（结构以 _shared/templates/dev-notes/requirements.md 为唯一权威）
+    │   │   ├── design.md              # 迭代技术方案（区别于 docs/technical/ 全局技术方案）
+    │   │   ├── test-plan.md           # 测试计划（含 test-stances 表态段；权威见 AGENTS-test-flow.md §1.1）
+    │   │   ├── test-reports/          # 迭代测试证据（权威见 AGENTS-test-flow.md §1.2）
+    │   │   │   ├── latest/            # 准出与合并门禁读取
+    │   │   │   │   ├── <层>/<被测单位>/   # summary.json（机器读）+ report.md（人读）
+    │   │   │   │   └── e2e/               # 端到端整项目一份
+    │   │   │   └── runs/              # 每次执行留档：<时间戳>-<指纹前 7 位>/
+    │   │   └── changes/               # 按需拆篇视图（复杂需求 / 方案单一主题一篇）
+    │   └── <merge日期>-<feat_dir>/    # 历史迭代（考古收敛产物，2026-11-08）：与活迭代同构但三件套不造
+    │       ├── README.md              # 身份锚（声明「考古还原，非当期产物」+ 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记）
+    │       ├── legacy/                # 历史文档：legacy/<树名>/<change名>/ 保留当时形态（树名 = requirements / proposals / test-plans）
+    │       └── test-reports/          # 该迭代历史证据（<单位>/<层> 原样搬入）
+    ├── analysis/                      # 分析动作（and-worktree-audit + 人工）
+    │   └── <YYYYMMDD>-<主题>/
+    │       └── report.md              # 分析报告（基调「假设 -> 数据 -> 判决」，权威见 AGENTS-docs.md §1.8）
+    ├── governance/                    # 治理动作（and-env-tidy / and-feature-admit / and-feature-discard；三类混居靠报告头部标识区分）
+    │   └── <YYYYmmdd-HHMMSS>/
+    │       ├── report.md              # 环境治理见 and-env-tidy/references/governance-standards.md §八；集成收口见 and-feature-admit/references/integration-standards.md §八
+    │       └── evidence/              # master 集成验证证据（档案袋平铺，不设 latest/ 指针层；权威见 AGENTS-test-flow.md §1.2）
+    │           ├── <层>/<被测单位>/   # summary.json + report.md（e2e 整项目一份）
+    │           └── runs/              # 目标机执行留档回传：<时间戳>-<指纹前 7 位>/
+    ├── host/                          # 主机治理运行证据（落点规则随 and-localenv-clean / and-localenv-migrate）
+    │   └── <hostname>/
+  notebook: |
+    notebook/
+    ├── <topic>/           # 按主题分类，一层子目录
+    │   ├── note-1.md      # 笔记平铺，不嵌套
+    │   └── note-2.md
+    ├── articles/          # 正式文章
+    │   ├── drafts/        # 草稿
+    │   └── published/     # 已发布
+    ├── temp/              # 临时文件（草稿、摘录、待整理）
+    ├── README.md          # 目录索引
+    └── openspec/          # 变更记录
+  monorepo: |
+    monorepo-root/
+    ├── services/          # Java 微服务
+    │   ├── user-svc/
+    │   ├── order-svc/
+    │   └── payment-svc/
+    ├── apps/              # 前端/CLI 应用
+    │   ├── web/           # TypeScript + Vue
+    │   └── cli/           # Go CLI 工具
+    ├── workers/           # Python 数据处理
+    │   └── analytics/
+    ├── packages/          # 共享库
+    │   ├── shared-types/  # TS 共享类型
+    │   └── common-utils/  # Java 公共工具
+    └── docs/              # 项目文档
+
+# ================================================================
+# deploy —— 部署域可迭代默认值（入口契约）
+#
+# 用途：部署域长动作执行读面的缺省阈值唯一落点。
+# 消费者：各项目 `deploy/deploy.sh`（入口）与其消费方 skill；
+#       规范正文只引用不写死（权威见 norms/flow/AGENTS-deploy.md §3.1 与 ../AGENTS.md §六.5）。
+# ================================================================
+deploy:
+  # 长动作（build/up/warm）执行读面的全静默上限（秒）：全静默超过该时长即违约；
+  # 存活由入口自身心跳保证，不依赖内层构建工具的输出行为（见 AGENTS-deploy.md §3.1）。
+  progress_heartbeat_seconds: 30
+  # wait 动词（异步测试等待）预算缺省：
+  #   pulse_interval —— 事件脉搏轮询节拍（秒）；
+  #   burst_wait —— 单次 burst 等待预算缺省（秒，到期仍在跑 rc=3 节拍非错误，消费方驱动下一轮 burst）。
+  # 消费面：deploy/deploy.sh def_deploy_key（缺键时入口内置兜底）；ANDOPS_PULSE_INTERVAL 为测试缝，
+  # 仅测试注入不入契约面。语义权威见 deploy/README.md wait 动词条目。
+  pulse_interval: 10
+  burst_wait: 300
+  # 测试 Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关。
+  # 下限 = Job 自身 activeDeadlineSeconds(3600) + 收证窗口 120s——失败现场必须先收证再销毁。
+  # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；ANDOPS_JOB_TTL 为测试缝。
+  # 语义权威见 norms/flow/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
+  job_ttl: 7200
+  # 测试执行并行缺省（AGENTS-deploy.md §三「层内并行执行语义」；执行机制不在约束内，本段只供缺省值）：
+  #   suite_workers —— systest 套件 Job 内并行 worker 数缺省（自适应控制律的 N 钳位下界起点与冷启动值）；
+  #   suite_timeout_seconds —— 单套件 timeout 包裹缺省（超时 rc=124 按失败计，防单套件卡死烧满 Job 预算）；
+  #   workers_max —— 控制律 N 钳位上界；
+  #   stage_target_seconds —— 阶段目标耗时（秒，报告对照列用，不阻断；初值 4 分钟，按真实数据修订）；
+  #   tuning_window —— 控制律取样的历史轮数 K（中位数窗口）。
+  # 消费面：deploy/deploy.sh def_deploy_key / 控制律模块（缺键时入口内置兜底）；ANDOPS_SUITE_WORKERS /
+  # ANDOPS_SUITE_TIMEOUT 为测试缝，仅测试注入不入契约面。语义权威见 deploy/README.md test 动词条目。
+  suite_workers: 4
+  suite_timeout_seconds: 600
+  workers_max: 8
+  stage_target_seconds: 240
+  tuning_window: 3
+
+# ================================================================
+# machine —— 机器域可迭代默认值（机械基线）
+#
+# 用途：机器域（`<声明面根>/machines/<machine>.env` 那张面）的**缺省值**的唯一落点。
+#       项目/机器以自身声明面覆盖；本段只提供缺省，[禁止] 在此写项目特有值。
+# 消费者：机器域四 skill（provision / repair / observe / retire；口径见 norms/flow/AGENTS-deploy.md §九 与
+#       skills/and-machine-provision/references/machine-standards.md）。
+# 读取：`norms/` 不随安装分发到项目，故由**调用方（AI）读本段后经 env 注入**；
+#       供给脚本不再自带版本默认，缺失即报错（见 change align-machine-domain-value-flow）。
+# 纪律：[禁止] 在本段写**派生式**（值含变量的表达式，如 `${HOST}:5000`）——
+#       派生表达式留在脚本，只有其**字面分量**进本段（如 `registry_port`）。
+# ================================================================
+machine:
+  # ---- 画像（落点 / 端口 / 架构 / 出网事实）----
+  ssh_user: root
+  arch: amd64
+  registry_port: 5000
+  registry_ui_port: 5001
+  # 组件自证指标（消费者级归因；仅回环，见 skills/and-machine-provision/references/machine-standards.md §4.12）
+  containerd_metrics_addr: 127.0.0.1:1338
+  registry_metrics_port: 5002
+  cache_dir: /var/cache/andops-prep
+  registry_data_dir: /srv/registry
+  local_path_dir: /opt/local-path-provisioner
+  storage_class: local-path
+  andops_home: /root/.andops
+  containerd_endpoint: unix:///run/containerd/containerd.sock
+  buildkitd_addr: unix:///run/buildkit/buildkitd.sock
+  deploy_key_path: /root/.ssh/id_rsa
+  monitor_ns: monitoring
+  grafana_datasource_url: http://127.0.0.1:9090
+  grafana_dashboards_dir: /var/lib/grafana/dashboards
+  # 社区看板固定 revision（grafana.com；[必须] 固定、[禁止] latest，见 machine-standards.md §4.12）
+  grafana_dashboard_revisions: "1860:46,13332:12,16367:1"
+  proxy_enable: off
+  monitor: on
+  pod_subnet: 192.168.57.0/24
+  service_cidr: 192.168.58.0/24
+
+  # ---- 宿主基线（下限语义：判据是「实测 >= 下限」，[禁止] 等值匹配）----
+  # 规定见 skills/and-machine-provision/references/machine-standards.md §4.15；
+  # 门禁在 provision 入口（全量硬拦、--only 软告警），判定在 check（三项下限）。
+  # 只收字面分量：比较与派生在脚本（lib/version-compare.lib.sh 的 am_version_ge）。
+  host_baseline:
+    os_family: ubuntu
+    os_min: "26.04"
+    kernel_min: "7.0.0"
+    apparmor_min: "5.0"
+
+  # ---- 外部入口寻址（基域名由 HOST 派生；机器面不再声明）----
+  # `BASE_DOMAIN = <HOST>.nip.io`（规范见 ../norms/flow/AGENTS-deploy.md §4.1）；
+  # [禁止] 在机器面声明 base_domain（键已退役）；命名域形态已删除。
+  # 机器寻址清单落点（机器域供给发布；消费方只依赖清单，不依赖解析机制）。
+  addressing_manifest: /etc/andops/addressing.json
+
+  # ---- 版本与镜像引用（外部件）----
+  versions:
+    k8s: v1.37.0
+    calico: v3.32.2
+    helm: v4.3.0
+    buildkit: v0.33.1
+    local_path_provisioner: v0.0.37
+    ingress_controller: v1.15.1
+    ingress_webhook: v1.6.9
+    ingress: controller-v1.15.1
+    ksm: v2.20.0
+    sandbox: "" # 空默认＝可选覆盖口
+  registry_image: registry:2
+  # 注：`:latest` 违反 norms/flow/AGENTS-deploy.md §十「镜像引用不可变」——独立缺陷，另案处理，本处按现状登记
+  registry_ui_image: joxit/docker-registry-ui:latest
+  registry_title: andops registry
+  # ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品）----
+  # 供给期构建一次进本地 registry，供各项目测试 Job 作执行载体；
+  # 应用 [禁止] FROM / 进任何项目镜像清单（machine-standards.md §4.14）。
+  # 版本对齐 toolchain 段（python / node / go）；tag 不可变（§十）。
+  # go 基座自带工具链，版本段 [必须] 等于 toolchain.go（无独立版本键，防漂移）。
+  runner_python_base: python:3.14-slim
+  runner_node_base: node:26-slim
+  runner_go_base: golang:1.27
+  runner_python_image: andops/runner-python:3.14
+  runner_node_image: andops/runner-node:26
+  runner_go_image: andops/runner-go:1.27
+
+  # ---- 阈值与策略 ----
+  clock_offset_threshold: 1
+  journal_max_use: 500M
+  # 观测段界（秒）：observe 尺寸采集（du -sh）的单段上限；超时记 `?`（未测得）并计入 truncated。
+  # 消费链：本键 → AM_MACHINE_ENV_KEYS 转发 → 目标侧 payload 缺键 fail-fast（见 machine-standards.md §4.4）。
+  observe_section_timeout: 60
+  # ingress rollout 超时（秒）：rollout 失败即 die（[禁止] 静默降级）。
+  # [必须] >= 该 Deployment 的 terminationGracePeriodSeconds（当前 300）+ 调度余量；
+  # 单副本 + hostNetwork ⇒ 同节点只能一个实例 ⇒ 更新呈 Recreate 语义 ⇒ 断服窗口≈优雅期。
+  ingress_rollout_timeout: 600
+  buildkit_gc:
+    max_used_space: 10GB
+    reserved_space: 512MB
+  # buildkitd --debugaddr（构建级指标端点；[必须] 仅回环，见 machine-standards.md §4.13）
+  buildkit_debug_addr: 127.0.0.1:6060
+  # 构建组件算力上限（systemd CPUQuota；见 skills/and-machine-provision/references/machine-standards.md §4.11）
+  buildkit_cpu_quota: 400%
+
+  # ---- 出网解析与加速源 ----
+  dns_servers: "223.5.5.5 114.114.114.114"
+  netprep_dns_fallback: "223.5.5.5 119.29.29.29"
+  netprep_probe_domain: mirrors.aliyun.com
+  netprep_netplan_file: /etc/netplan/99-andops-dns.yaml
+  # 注：以下两项与 netprep_* 同值（现存三处重复，按现状登记，不合并）
+  dns_fallback: "223.5.5.5 119.29.29.29"
+  dns_probe_domain: mirrors.aliyun.com
+  gh_mirror: https://gh-proxy.com
+  docker_mirror: https://docker.m.daocloud.io
+  k8s_image_mirror: m.daocloud.io/registry.k8s.io
+
+# ---- prose：文风纪律黑名单默认值 ----
+#
+# 权威规则：norms/core/AGENTS-writing.md §十「词汇与语气纪律」（判据一刀 / 豁免面五项 / 不猎杀修辞）。
+# 本段只承载清单本身（../AGENTS.md §六.5 默认值分离）；初版为纯填充词，不带语境歧义词。
+prose:
+  blacklist:
+    - 总之
+    - 综上
+    - 值得注意的是
+    - 赋能
+    - 不难发现
+    - 众所周知
+
+# ================================================================
+# priority —— 工作项优先级打分的可迭代默认值
+#
+# 用途：工作项（迭代需求 R-x / 问题台账 F-xx）优先级打分的**数值**唯一落点。
+#       判据正文（维度 / 标签 / 公式 / 记法 / 降级）见 norms/flow/AGENTS-priority.md，
+#       正文只引用不写死（../AGENTS.md §六.5）。
+# 消费者：登记与定级动作（and-feature-qualify / and-feature-admit / and-env-tidy /
+#       and-feature-discard）与人工复评。读取方式同 machine 段：norms/ 不随安装分发，
+#       由调用方读本段后使用。
+# 纪律：五维权重之和 [必须] 为 100；改数值需同步 AGENTS-priority.md 的版本号，正文不变。
+# ================================================================
+priority:
+  # ---- 五维权重（标签分 0–5；总分 = Σ(权重 × 标签分 / 5)，满分 100）----
+  weights:
+    impact: 30            # D1 影响面：不做会怎样（阻断 / 失真 / 绕行 / 记录 / 观感）
+    frequency: 25         # D2 频率与累积：每轮 / 每迭代 / 每周 / 每月 / 偶发
+    irreversibility: 20   # D3 不可逆：不可还原 / 需重跑 / 可由 git 还原 / 只误导
+    leverage: 15          # D4 解锁：修完能让多少其他工作项可关闭或可开工
+    cost: 10              # D5 成本：人类介入点 + 验证轮次（分越高越便宜）
+
+  # ---- 保底（先算分再取大；只托底、不改序；两条同时命中取较大值）----
+  floors:
+    impact_blocking: 65        # D1=5（阻断）时总分下限
+    irreversibility_max: 60    # D3=5（不可逆）时总分下限
+
+  # ---- 分带（仅阅读用；执行按总分降序取前 N）----
+  bands:
+    p0_min: 68
+    p1_min: 50
+
+  # ---- 推荐批次提示位（非过滤；批次条数由人挑，无硬上限）----
+  pick_n:
+    issues: 3          # 问题台账「推荐批次」提示位（取数全量展示、不截断；需求侧取「本次承诺范围」，不设固定 N）
+
+volume:
+  # 仓库体积预算（软监控，change repo-volume-budget；测量器 skills/_shared/scripts/volume_report.py）。
+  # 超线只在治理报告标 over，不阻断（硬门禁待预算数据积累后另评）；[禁止] 以历史重写冒充瘦身。
+  runs_max_bytes: 12582912      # 12MB——runs 闭集留仓面（现 ~6.8MB）
+  raw_manifest_max_bytes: 1048576   # 1MB——manifest 指针面（raw 原件已外置）
+  events_max_bytes: 2097152     # 2MB——台账事件面（按月分片可归档）
+  archive_max_bytes: 8388608    # 8MB——changes/archive（现 ~4.6MB，不动只监控）
+
+# ---- 证据指纹排除面（单一权威；worktree_merge_check.FINGERPRINT_EXCLUDES 是本段的实现投影，parity 由单测守卫）----
+# 语义判据见 norms/flow/AGENTS-test-flow.md §1.2：记账面（进度 / 运行时清单 / 治理台账）与交付内容出树，
+# 被测与一致性面（skills/ norms/ scripts/ deploy/ 等）计入，三件套保持计入（faf43de 教训）。
+# 按路径段匹配：任一段名出现即排除（排除面变更自动换 fingerprint scheme，存量证据如实报 incomparable）。
+fingerprint:
+  excludes:
+    - test-reports    # 证据目录自身（取证入库不自毁）
+    - governance      # 治理报告（记录指纹本身，留树自指过期）
+    - archive         # 归档快照（openspec/changes/archive/ 同性质，路径段级防御）
+    - docs            # 交付内容：规划层文档（F-27）
+    - articles        # 交付内容：文章产物（F-27）
+    - tasks.md        # 进度勾选（F-93；completeness 判定守卫，不靠指纹）+ 任务台账投影（add-task-workitem-type；同名段名一并排除）
+    - lifecycle.json  # C 表运行时清单（F-79；check_lifecycle_object_list.py 守卫）
+    - issues.md       # 问题台账（F-93；ledger 引擎 + checker 守卫）
+    - backlog.md      # 需求台账（F-93；ledger 引擎 + checker 守卫）
+    - milestones.md      # 里程碑台账（对象模型批；ledger 引擎 + checker 守卫）
+    - tasks.md        # 任务台账投影（任务类型批；ledger 引擎 + checker 守卫；同名段已因进度勾选排除）
+
+# ---- 声明面候选宿主目录（本段唯一权威；读者：declaration_root.py / declaration_root.sh，用于声明面根解析）----
+# CLI 装配面布局（hostDir / skillsSubdir / commandsSubdir / machinesSubdir / manifestFile）另行以
+# cli/src/hosts.ts 的 HOST_PROFILES 为唯一权威；两段职责不同、互指，[禁止] 复述对方字段。
+hosts:
+  dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
+  marker: "andops.yaml"

@@ -337,7 +337,7 @@ else
         probs=""
         [ -n "${miss_verbs}" ] && probs="${probs} 缺标准动词:${miss_verbs};"
         [ "${JSON_BAD}" = 1 ] && probs="${probs} check --json 形态非法（不接受 --json）;"
-        ad_rec 项目实现 I0 入口形态 FAIL "入口形态不齐（${probs} 见 norms/AGENTS-deploy.md §三）"
+        ad_rec 项目实现 I0 入口形态 FAIL "入口形态不齐（${probs} 见 norms/flow/AGENTS-deploy.md §三）"
     else
         ad_rec 项目实现 I0 入口形态 PASS "入口形态齐（入口存在 · 标准动词 build/up/check/smoke/recycle 具备 · check --json 形态可调用）"
     fi
@@ -361,7 +361,7 @@ else
     jreason="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"reason"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
     jhost="$(printf '%s' "${ENTRY_OUT}" | sed -n 's/.*"host"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
     # 外部入口寻址核对（消费方兜底）：入口 host 必须落在机器寻址清单的 base_domain 之下。
-    # 只比**配置内容**（界内），不判解析结果；清单缺位 fail-closed（见 norms/AGENTS-deploy.md §4.1）。
+    # 只比**配置内容**（界内），不判解析结果；清单缺位 fail-closed（见 norms/flow/AGENTS-deploy.md §4.1）。
     ADDR_MANIFEST="${ADDR_MANIFEST_FILE:-/etc/andops/addressing.json}"
     manifest_problem=""; manifest_mbd=""
     if [ -n "${jhost}" ]; then

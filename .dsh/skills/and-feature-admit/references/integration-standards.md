@@ -10,7 +10,7 @@
 
 - 归属：skill 内部参考文件（随 `and-feature-admit` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
-- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）、分支派生对象（合并后回收；形态判据 `../../../norms/AGENTS-deploy.md` §四）
+- 操作对象：feature 分支（合并）、master（收口提交）、change（归档）、分支派生对象（合并后回收；形态判据 `../../../norms/flow/AGENTS-deploy.md` §四）
 - 加载条件：执行 `and-feature-admit` 时加载
 - 边界：本文件只收集成收口编排
 
@@ -26,22 +26,22 @@
 
 - **门禁输入键** = 迭代 / 分支；`--change` 可选，只附带 `task_completeness` 报数，不参与证据寻址与三件套判定。
 - **判据全集**（顺序与逐项处置）：`docs_triad`（三件套齐备）→ `iteration_binding`（迭代↔change 双向一致）→ `task_completeness`（只报数，见下）→ 文档差异或豁免 → config 目录结构 / 协议技术栈一致 → **G3 测试完整性**。判据正文指针见「指针索引」。
-- **无计划即阻断**：计划缺失 = 未表态 = 未豁免，[禁止] 以「任务文本里没有『实现』二字」为由跳过 G3（判据 `../../../norms/AGENTS-test.md` §3.1）。**等价捷径**：计划三层全 `not_needed`（各带非空理由）→ G3 无需证据即通过（其余判据照旧）。
-- **纯文档豁免**（唯一例外）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → G3 整体判 `not_applicable`，计划与三件套义务整体豁免，复核结论 `pure_doc` 留痕（判据 `../../../norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」）。
+- **无计划即阻断**：计划缺失 = 未表态 = 未豁免，[禁止] 以「任务文本里没有『实现』二字」为由跳过 G3（判据 `../../../norms/flow/AGENTS-test-flow.md` §1.1）。**等价捷径**：计划三层全 `not_needed`（各带非空理由）→ G3 无需证据即通过（其余判据照旧）。
+- **纯文档豁免**（唯一例外）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → G3 整体判 `not_applicable`，计划与三件套义务整体豁免，复核结论 `pure_doc` 留痕（判据 `../../../norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」）。
 
 [必须] **任务完整性只报数、不自动阻断**：引擎 `task_completeness`（仅在给 `--change` 时输出）存在未完成任务 → 列出 + **交人判**（apply 没做完=停 / archive 阶段=放行），判定与理由留痕。
 
-[必须] **迭代↔change 双向一致**由引擎 `iteration_binding` 判定块输出：携带集与迭代 `**change 清单**` 双向核对，孤儿 change / 声明了没做均阻断；一条分支可合法承载多个 change。判据指针 `../../../norms/AGENTS-openspec.md` §六；携带集口径的单一权威是 `../../_shared/worktree_branch_changes.py`。
+[必须] **迭代↔change 双向一致**由引擎 `iteration_binding` 判定块输出：携带集与迭代 `**change 清单**` 双向核对，孤儿 change / 声明了没做均阻断；一条分支可合法承载多个 change。判据指针 `../../../norms/flow/AGENTS-openspec.md` §六；携带集口径的单一权威是 `../../_shared/worktree_branch_changes.py`。
 
 [必须] **门禁未过** → [禁止] 合并，把未合并原因（`reasons`）记入报告「未合并（原因）」区，并把引擎 `reverify` 重验指引块**原样透传**进该区作为回 `and-feature-qualify` 重验的交接基座（指纹 / 义务面 / 机器指针 / 主干落后数直接取块内值，[禁止] 手工转录或重算）。块不是豁免通道；字段语义的唯一权威是 `../../_shared/worktree_merge_check.py` docstring「输出」段。不阻断其他对象。
 
-[必须] 门禁判定的每个对象，把引擎 `machine_pinning` 字段摘要（条目数与 `dated` 分布 / `exempted_changes`）转录进报告门禁判定材料区（advisory：条目 ≠ 违规、[禁止] 进「未合并（原因）」区、[禁止] 据此阻断；语义判定交 `and-feature-assess`，判据 `../../../norms/AGENTS-deploy.md` §九）。
+[必须] 门禁判定的每个对象，把引擎 `machine_pinning` 字段摘要（条目数与 `dated` 分布 / `exempted_changes`）转录进报告门禁判定材料区（advisory：条目 ≠ 违规、[禁止] 进「未合并（原因）」区、[禁止] 据此阻断；语义判定交 `and-feature-assess`，判据 `../../../norms/flow/AGENTS-deploy.md` §九）。
 
 ### 3.1 豁免语义分离（BREAKING：计划表态只豁免证据义务）
 
 [必须] 两条语义显式分开、[禁止] 混用：
 
-- **T1 / G3（证据义务）**：只由迭代测试计划的 ` ```test-stances `` 表态段决定（`needed` 有证据义务；`not_needed` + 非空 `reason` 豁免；缺失 / 空 reason / 段畸形 → 从严按 `needed`）。判据 `../../../norms/AGENTS-test.md` §1.3 / §3.1。T1 无独立 profile waiver。
+- **T1 / G3（证据义务）**：只由迭代测试计划的 ` ```test-stances `` 表态段决定（`needed` 有证据义务；`not_needed` + 非空 `reason` 豁免；缺失 / 空 reason / 段畸形 → 从严按 `needed`）。判据 `../../../norms/core/AGENTS-test.md` §1.3；表态段结构见 `../../../norms/flow/AGENTS-test-flow.md` §1.1。T1 无独立 profile waiver。
 - **T2（集成覆盖）**：master 集成验证按 **profile** 走（`delivery` 全层 / `unit-only` 仅 unit），**不继承** feature 计划的 `not_needed`。T2 若要跳层，[必须] 有**独立人工确认记录**（收口报告「T2 豁免」行：层 / 理由 / 确认人 / 时间），且不得与计划 waiver 混用。
 - 同一轮 T1 跳层、T2 跑层（或反之）**不构成矛盾**：前者是证据义务、后者是集成覆盖，报告分栏记。
 
@@ -81,7 +81,7 @@
 
 - **授权单元（F-87）**：回收对象按**单元**立目——「工作树（如有）+ 其 checkout 的分支 ref」为一个单元，一次授权覆盖单元全部成员（ref [禁止] 另起一轮授权）；执行先树后 ref，逐成员记四态。上表各行为单元成员，不各自独立成批。
 - **会话前置**：本地工作树所属会话已归档或不存在才可删——归档在删工作树之前执行；仍未归档则记 `不应删（会话未归档）`，保留并写交接项。
-- 删除结果（目标机工作树 / ns / 镜像 tag / 宿主记录是否消失 / 目录 / 分支 / Job 与 pod 是否已清）记入收口报告；未收敛项记原因并入「异常」，[必须] 交 `and-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `and-env-tidy`（只读）。对象归属与术语见 `../../../norms/AGENTS-deploy.md` §五 / §八。**已合并载体带不可还原未跟踪 / 忽略件**（判据① 未全满足）→ [必须] 记 `blocked-human` + 在 `## 已合并载体残留（无主）` 的「未收敛项」栏标注「不可还原（N 件）」，交 discard **逐对象授权**；[禁止] 以「已合并」假定乙档无损。
+- 删除结果（目标机工作树 / ns / 镜像 tag / 宿主记录是否消失 / 目录 / 分支 / Job 与 pod 是否已清）记入收口报告；未收敛项记原因并入「异常」，[必须] 交 `and-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `and-env-tidy`（只读）。对象归属与术语见 `../../../norms/flow/AGENTS-deploy.md` §五 / §八。**已合并载体带不可还原未跟踪 / 忽略件**（判据① 未全满足）→ [必须] 记 `blocked-human` + 在 `## 已合并载体残留（无主）` 的「未收敛项」栏标注「不可还原（N 件）」，交 discard **逐对象授权**；[禁止] 以「已合并」假定乙档无损。
 
 ## 六、变更归档（编排）
 
@@ -121,17 +121,17 @@
 
 ### 8.2 收证回传（与 qualify 同强度，[禁止] 两处强度不一）
 
-[必须] T2 的 `runs/` 原始件同样 [必须] 回传入本轮档案袋 `evidence/runs/`：闭集指针 `../../../norms/AGENTS-test.md` §3.2；副本唯一性、逐件 blob 相等、目标机隔离树 `git status --porcelain -uall` 为空三项验收，与 `../../and-feature-qualify/references/verify-standards.md` 的「收证回传」条**逐项同强度**（闭集 / 副本唯一性 / 验收 / 失败处置四栏口径一致）。
+[必须] T2 的 `runs/` 原始件同样 [必须] 回传入本轮档案袋 `evidence/runs/`：闭集指针 `../../../norms/flow/AGENTS-test-flow.md` §1.2；副本唯一性、逐件 blob 相等、目标机隔离树 `git status --porcelain -uall` 为空三项验收，与 `../../and-feature-qualify/references/verify-standards.md` 的「收证回传」条**逐项同强度**（闭集 / 副本唯一性 / 验收 / 失败处置四栏口径一致）。
 
 [必须] 失败处置：任一项不满足 → 收口报告「异常」列明未回传 / 不一致件，[禁止] 以「已收集」替代回传事实，[禁止] 因回传失败阻断收口（记账 + 继续）。
 
 ### 8.3 序列
 
-[必须] 在隔离树内按 `../../_shared/references/verification-pipeline.md` 的偏序执行：**ensure-ready** → **环境隔离**（unit 之前经入口 `down` 拆掉目标 ns 上的上一轮部署：只拆服务、不删 ns；`down` 不可用（入口未暴露或目标机不可达）→ 记「竞争环境」并在报告标注「该轮耗时不可作基线」）→ 入口 `test --layer unit`（先于构建）→ 入口暴露 `warm` 时先预热 → `build` / `up` → `test --layer systest` / `e2e`。层与证据体例见 `../../../norms/AGENTS-test.md` §1.1 / §3.2；就绪三态见 `../../../norms/AGENTS-deploy.md` §七（未就绪 → 环境层证据记 `not_executed`，不阻断收口）。
+[必须] 在隔离树内按 `../../_shared/references/verification-pipeline.md` 的偏序执行：**ensure-ready** → **环境隔离**（unit 之前经入口 `down` 拆掉目标 ns 上的上一轮部署：只拆服务、不删 ns；`down` 不可用（入口未暴露或目标机不可达）→ 记「竞争环境」并在报告标注「该轮耗时不可作基线」）→ 入口 `test --layer unit`（先于构建）→ 入口暴露 `warm` 时先预热 → `build` / `up` → `test --layer systest` / `e2e`。层定义见 `../../../norms/core/AGENTS-test.md` §1.1。证据体例见 `../../../norms/flow/AGENTS-test-flow.md` §1.2。就绪三态见 `../../../norms/flow/AGENTS-deploy.md` §七（未就绪 → 环境层证据记 `not_executed`，不阻断收口）。
 
 [必须] **一轮一个证据目录**：全部入口调用（unit / systest / e2e / static）[必须] 经**同一显式 `EV_ROOT` / `EV_LATEST`** 驱动——`EV_ROOT` = 本轮档案袋 `evidence/` 目录（与报告目录同名时间戳）、`EV_LATEST` = `.`；[禁止] 逐层各自解析证据根（缺省时入口按调用时刻现造目录，轮内多层即分裂多目录）。
 
-[必须] **长动作异步**的三件顺序按 `../../_shared/references/closeout-orchestration.md` §二 执行；判定只读 `summary.json`，[禁止] 以 wait 退出码作结论。`test --collect` 因执行树漂移拒收时（判据见 `../../../norms/AGENTS-deploy.md` §三）[必须] 先恢复树到快照 `tree.meta` 的 `sha` 后重收或重跑，判定仍只读 `summary.json`。
+[必须] **长动作异步**的三件顺序按 `../../_shared/references/closeout-orchestration.md` §二 执行；判定只读 `summary.json`，[禁止] 以 wait 退出码作结论。`test --collect` 因执行树漂移拒收时（判据见 `../../../norms/flow/AGENTS-deploy.md` §三）[必须] 先恢复树到快照 `tree.meta` 的 `sha` 后重收或重跑，判定仍只读 `summary.json`。
 
 [必须] **覆盖强度按 profile**（`delivery` 全层 / `unit-only` 仅 unit）；[禁止] 继承 feature 计划的 `not_needed`（见 §3.1）；T2 跳层 [必须] 有独立人工确认记录。
 
@@ -139,9 +139,9 @@
 
 ### 8.4 证据入库前复跑门禁（F-44）
 
-[必须] **T2 证据提交之前**，[必须] 在 master worktree 复跑下列 checker：`python skills/_shared/tests/check_issue_ledger.py`、`python skills/_shared/tests/check_norms.py norms`。任一非零 → **先修正**再提交，[禁止] 把红树证据入库。复跑命令与结果 [必须] 写进收口报告「T2 证据门禁」行（checker / 结果 / 时刻）。
+[必须] **T2 证据提交之前**，[必须] 在 master worktree 复跑下列 checker：`python skills/_shared/tests/check_issue_ledger.py`、`python skills/_shared/tests/check_norms.py norms`、`python skills/_shared/tests/check_core_snapshot.py`（核心层快照与 `norms/core/` 权威对拍；红即重跑 `skills/_shared/sync_core_snapshot.py`）。任一非零 → **先修正**再提交，[禁止] 把红树证据入库。复跑命令与结果 [必须] 写进收口报告「T2 证据门禁」行（checker / 结果 / 时刻）。
 
-[必须] 证据落本轮档案袋 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`；目录结构按 `../../../norms/AGENTS-test.md` §3.2，[禁止] 臆造声明面不存在的目录名。目标机产出的 `evidence/runs/<时间戳>-<指纹前 7 位>/` 原始件 [必须] **回传入库**，[禁止] 只留目标机。证据经 T2 证据提交入库并推送（`../../_shared/references/base-definition.md` §二）。
+[必须] 证据落本轮档案袋 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`；目录结构按 `../../../norms/flow/AGENTS-test-flow.md` §1.2，[禁止] 臆造声明面不存在的目录名。目标机产出的 `evidence/runs/<时间戳>-<指纹前 7 位>/` 原始件 [必须] **回传入库**，[禁止] 只留目标机。证据经 T2 证据提交入库并推送（`../../_shared/references/base-definition.md` §二）。
 
 ## 九、停止纪律（少用阻断）
 
@@ -153,11 +153,11 @@
 
 ## 十、报告要求
 
-[必须] 产出**集成收口报告**，落项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次收口一个时间戳子目录，判据 `../../../norms/AGENTS-docs.md` §1.8；「最新报告」按**最新目录名**定位，[禁止] 依赖 mtime）。报告作为证据留存，[必须] 独立于被删除的会话存在。
+[必须] 产出**集成收口报告**，落项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次收口一个时间戳子目录，判据 `../../../norms/core/AGENTS-docs.md` §1.8；「最新报告」按**最新目录名**定位，[禁止] 依赖 mtime）。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
-[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为唯一权威，本文件不复述结构，只定义内容规则（§八 的集成验证结果并入本报告）。[必须] 按**受众三面**落点（`../../../norms/AGENTS-writing.md` §11.1）：人读面可自由排布；交接面（表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
+[必须] 报告**结构**（小节与表格）以 `../../_shared/templates/integration-report.md` 为唯一权威，本文件不复述结构，只定义内容规则（§八 的集成验证结果并入本报告）。[必须] 按**受众三面**落点（`../../../norms/core/AGENTS-writing.md` §11.1）：人读面可自由排布；交接面（表格固定列语义）稳定、[禁止] 改动；机器读面 = 无。
 
-[必须] **实施发现必带去向；台账关闭归口本 skill**：收口中发现的本批之外的既有缺口 [必须] 交 `and-workitem-register` 登记 / `and-workitem-grade` 定级；本 skill 只保证每条带去向，[禁止] 仅在报告内记录而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 归档时按承接反查本迭代的台账项（`承接:` 迭代段 = 本迭代），命中行 [必须] 执行关闭并移入索引段（依据 = change + merge SHA + 归档路径 + 关闭日），幂等、独立提交 `docs(ledger): close <编号…>` 并推送；无承接行则跳过。台账 schema / 记法 / 状态闭集见 `../../../dev-notes/issues.md` 与 `../../_shared/references/ledger-contract.md`。
+[必须] **实施发现必带去向；台账关闭归口本 skill**：收口中发现的本批之外的既有缺口 [必须] 交 `and-workitem-register` 登记 / `and-workitem-grade` 定级；本 skill 只保证每条带去向，[禁止] 仅在报告内记录而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 归档时按承接反查本迭代的台账项（`承接:` 迭代段 = 本迭代），命中行 [必须] 执行关闭并移入索引段（依据 = change + merge SHA + 归档路径 + 关闭日），幂等、独立提交 `docs(ledger): close <编号…>` 并推送；无承接行则跳过。台账 schema / 记法 / 状态闭集见 `../../../dev-notes/issues.md` 与 `../../_shared/references/ledger-contract.md`。
 
 **未合并（原因）区**只列门禁拦下的质量类原因（计划 / 证据缺失、证据过期、任务未勾完、文档豁免失效、config 不一致、分支绑定违规、三件套缺失 / 未填 / 结构不符 / 互引断裂）；git 状态类（未推送 / 未提交工作 / 游离）由各 skill 的固化链自愈，[禁止] 列为未合并原因。原因来源 = 引擎判定结果 + AI 语义判定。
 
@@ -170,7 +170,7 @@
 | 检查项 | delivery（默认） | unit-only |
 |--------|------------------|-----------|
 | 安全红线（入口 / 部署入口 / 不可逆） | 全查 | 全查（[禁止] 放宽） |
-| 合并门禁 G3（证据兑现） | 全查 | 全查（[禁止] 放宽；激活哪些层由 `../../../norms/AGENTS-test.md` §3.1 的计划表态决定） |
+| 合并门禁 G3（证据兑现） | 全查 | 全查（[禁止] 放宽；激活哪些层由 `../../../norms/flow/AGENTS-test-flow.md` §1.1 的计划表态决定） |
 | master 集成验证（T2） | 三层全跑 | 仅 unit |
 | 报告 | 摘要 + 明细 | 仅摘要 |
 
@@ -189,10 +189,10 @@
 | 门禁三件套 / 长动作异步 / 内容面路由 / 标准分工 / 引擎边界 | `../../_shared/references/closeout-orchestration.md` §一–§五 |
 | 语义判据 / findings schema / 建议处置 | `../../_shared/references/gate-rubric.md` §二–§六 |
 | 验证步骤身份 / 偏序 / 前置闭包 / 失败即停 / 证据产出点 | `../../_shared/references/verification-pipeline.md` |
-| G3 证据兑现 / 计划表态 / 无计划即阻断 / 证据形状与指纹 | `../../../norms/AGENTS-test.md` §1.1 / §1.3 / §3.1 / §3.2 / §4.3 |
-| 三件套齐备与对齐 / 纯文档豁免 / 报告落点 | `../../../norms/AGENTS-docs.md` §1.8 |
-| 迭代↔change 绑定 / 归档钩子 / delta 退役裁定 | `../../../norms/AGENTS-openspec.md` §三 / §六 |
-| 部署接口 / 就绪三态 / 目标机目录 / 对象归属 / 机器取值口径 | `../../../norms/AGENTS-deploy.md` §二 / §三 / §五 / §七 / §八 / §九 / §10.1 |
+| G3 证据兑现 / 计划表态 / 无计划即阻断 / 证据形状与指纹 | `../../../norms/core/AGENTS-test.md` §1.1 / §1.3。证据与过程见 `../../../norms/flow/AGENTS-test-flow.md` §1.1 / §1.2 / §2.3 |
+| 三件套齐备与对齐 / 纯文档豁免 / 报告落点 | `../../../norms/core/AGENTS-docs.md` §1.8 |
+| 迭代↔change 绑定 / 归档钩子 / delta 退役裁定 | `../../../norms/flow/AGENTS-openspec.md` §三 / §六 |
+| 部署接口 / 就绪三态 / 目标机目录 / 对象归属 / 机器取值口径 | `../../../norms/flow/AGENTS-deploy.md` §二 / §三 / §五 / §七 / §八 / §九 / §10.1 |
 | 回收判据 / 四态账 / 会话交接 5+1 | `../../_shared/references/reclaim-contract.md` §一 / §二 / §三 |
 | 对象类型 / 动作 / 阶段 owner | `../../_shared/references/lifecycle-object-contract.md` §二 / §三 / §五 |
 | 运行时裁决基础 / 产物必达 | `../../_shared/references/base-definition.md` §二 |
@@ -202,4 +202,4 @@
 
 **最后更新**：2026-11-23
 **版本**：3.2
-**相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/worktree_merge_check.py`（门禁判定）、`../../../norms/AGENTS-deploy.md`（部署接口 / 对象归属）、`../../../norms/AGENTS-openspec.md`（归档钩子）、`../../../norms/AGENTS-test.md`（§三 计划 / 证据）
+**相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/worktree_merge_check.py`（门禁判定）、`../../../norms/flow/AGENTS-deploy.md`（部署接口 / 对象归属）、`../../../norms/flow/AGENTS-openspec.md`（归档钩子）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）

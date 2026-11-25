@@ -51,7 +51,7 @@ metadata:
 ## 需要做的事（义务）
 
 - **[义务] 解析输入**：迭代页脚（批次 / change 清单 / 内容面 / 分支）+ change 的 proposal / design / tasks + `git diff master...HEAD`。
-- **[义务] 派生三件套草案**：按 `skills/_shared/templates/dev-notes/` 的 requirements / design / test-plan 三段契约；R 编号全迭代唯一，测试计划以同一 R 编号互引（判据 `./norms/AGENTS-test.md` §3.1）。
+- **[义务] 派生三件套草案**：按 `skills/_shared/templates/dev-notes/` 的 requirements / design / test-plan 三段契约；R 编号全迭代唯一，测试计划以同一 R 编号互引（判据 `./norms/flow/AGENTS-test-flow.md` §1.1）。
 - **[义务] 冲突报告**：已有文件与派生草案不一致处逐条列出（建议增补 / 冲突），落 `dev-notes/analysis/<YYYYMMDD>-iteration-draft/report.md`。
 - **[义务] 人的唯一确认点**：分层表态（unit / systest / e2e）——只给槽位与建议理由，等人口确认后才写入。
 - **[义务] 报告留痕**：草案来源（change / diff 范围）与未覆盖项。

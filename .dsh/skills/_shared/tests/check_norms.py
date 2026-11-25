@@ -37,7 +37,7 @@ CHECKS = [
     ("skill-discipline-header", "⑧ skill 标准文件纪律头完整性", "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"),
     ("skill-restatement", "⑨ skill 复述回潮（关键词行须同现指针句）", "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"),
     ("skill-pointer-health", "⑩ skill 规范指针链健康（文件与锚可达）", "根 AGENTS.md §六.4 引用格式 + config.yaml context 引用白名单"),
-    ("skill-count-consistency", "④ 文档声明计数与目录数一致", "norms/AGENTS-skill.md §7.2（mode-matrix 为唯一投影，[禁止] 维护第二份计数）"),
+    ("skill-count-consistency", "④ 文档声明计数与目录数一致", "norms/core/AGENTS-skill.md §7.2（mode-matrix 为唯一投影，[禁止] 维护第二份计数）"),
 ]
 
 CN_DIGITS = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
@@ -47,7 +47,7 @@ RE_FENCE = re.compile(r"^\s*```")
 RE_CN_HEADING = re.compile(r"^#{2,4}\s*([一二三四五六七八九十]+)、")
 RE_NUM_HEADING = re.compile(r"^#{2,4}\s*(\d+(?:\.\d+)*)\b")
 RE_SEC6_ITEM = re.compile(r"^(\d+)\.\s+\*\*", re.M)
-RE_LAYER_REF = re.compile(r"\.\/norms\/AGENTS-[a-z-]+\.md|\.\/AGENTS\.md")
+RE_LAYER_REF = re.compile(r"\.\/norms\/(?:[a-z0-9-]+\/)?AGENTS-[a-z-]+\.md|\.\/AGENTS\.md")
 RE_NORM_REF = re.compile(r"(?:\.\.\/AGENTS\.md|\.\/AGENTS\.md|\.\/norms\/AGENTS-[a-z-]+\.md)")
 RE_MD_REF = re.compile(r"[\w./-]+\.md")
 RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
@@ -134,7 +134,10 @@ def norm_files(root: Path):
     files = [root / "AGENTS.md"]
     nd = root / "norms"
     if nd.is_dir():
-        files += sorted(nd.glob("AGENTS-*.md"))
+        files += sorted(
+            p for p in nd.rglob("AGENTS-*.md")
+            if p.is_file() and "business" not in p.relative_to(nd).parts
+        )
     return [p for p in files if p.is_file()]
 
 
@@ -202,7 +205,11 @@ def check_layer_membership(root: Path, findings):
             "无法定位 §二 层归属表（缺少「## 二、」小节）", "error")
         return
     declared = set(RE_LAYER_REF.findall(sec2))
-    present = {"./AGENTS.md"} | {"./norms/" + p.name for p in norm_files(root) if p.name != "AGENTS.md"}
+    present = {"./AGENTS.md"} | {
+        "./norms/" + p.relative_to(root / "norms").as_posix()
+        for p in norm_files(root)
+        if p.name != "AGENTS.md"
+    }
     for p in sorted(present - declared):
         add(findings, "norm-layer-membership", doc, root, 1,
             f"目录成员未在 §二 声明：{p}", "error")
@@ -570,7 +577,7 @@ def check_pointer_health(skills_dir: Path, norm_root: Path, findings):
 def check_skill_count_consistency(norm_root: Path, skills_dir: Path, findings):
     """文档声明的 skill 计数须等于 `skills/and-*/` 目录数。
 
-    判据：`norms/AGENTS-skill.md` §7.2（`docs/reference/mode-matrix.md` 是唯一投影，
+    判据：`norms/core/AGENTS-skill.md` §7.2（`docs/reference/mode-matrix.md` 是唯一投影，
     [禁止] 在规范文件维护第二份清单或计数）。声明位取 mode-matrix 导语的「N 个 `and-*` skill」。
     """
     mm = norm_root / "docs" / "reference" / "mode-matrix.md"

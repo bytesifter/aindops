@@ -42,7 +42,7 @@
 ## 5. 边界
 
 - 不建报告生成 skill；渲染 / 校验是机械层，正文判断归流程。
-- 不复制受众三面与产物必达；只引用 `norms/AGENTS-writing.md` §11.1 与 `skills/_shared/references/base-definition.md` §二。
+- 不复制受众三面与产物必达；只引用 `norms/core/AGENTS-writing.md` §11.1 与 `skills/_shared/references/base-definition.md` §二。
 - 报告类型与环的映射是唯一的一份；其他页只指针引用本表。
 
 **最后更新**：2026-11-22

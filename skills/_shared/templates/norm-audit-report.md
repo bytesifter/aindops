@@ -2,7 +2,7 @@
 
 本模板是**规范体系审计报告结构的唯一权威**（`and-norm-audit` 的 `references/audit-standards.md` 报告口径只定义规则与词表，结构以本文件为准）。报告为只读结论，按下列骨架依次输出。
 
-**受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**人读面** = 一行结论 + 各区标题；**交接面** = 判定板与各 finding 区固定列语义（判定态 / 证据强度取值词表见 `references/audit-standards.md`，[禁止] 改名）；机器读面 = 无。
+**受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 一行结论 + 各区标题；**交接面** = 判定板与各 finding 区固定列语义（判定态 / 证据强度取值词表见 `references/audit-standards.md`，[禁止] 改名）；机器读面 = 无。
 
 ```markdown
 # 规范体系审计报告

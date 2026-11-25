@@ -1,4 +1,4 @@
-# 项目级声明（项目身份）—— 规范 `norms/AGENTS-deploy.md` §10.1
+# 项目级声明（项目身份）—— 规范 `norms/flow/AGENTS-deploy.md` §10.1
 #
 # 与另外两处配置的边界：
 #   - `deploy/envs/<env>.env`            项目作用域（随环境变；换机器不变）
@@ -14,11 +14,11 @@
 namespace: andops
 
 # ns_prefix（可选）：namespace 派生的**项目级身份段**（DNS-1123；env 无关、机器无关、入库、非密）。
-# 缺省为空即省略该段。派生 = --ns 显式 > <namespace>-[<ns_prefix>-]<分支归一>（见 `norms/AGENTS-deploy.md` §四）。
+# 缺省为空即省略该段。派生 = --ns 显式 > <namespace>-[<ns_prefix>-]<分支归一>（见 `norms/flow/AGENTS-deploy.md` §四）。
 ns_prefix:
 
-# test_units：被测单位声明（测试义务的计量单位，定义见 norms/AGENTS-test.md §1.1，
-# schema 见 norms/AGENTS-deploy.md §10.1）。每项 name + layers（unit / systest）+ carrier
+# test_units：被测单位声明（测试义务的计量单位，定义见 norms/core/AGENTS-test.md §1.1，
+# schema 见 norms/flow/AGENTS-deploy.md §10.1）。每项 name + layers（unit / systest）+ carrier
 # （执行载体：local / in-image / shared-runner；本仓测试经 ns 内 Job + 共享 runner
 # 镜像栈执行 = shared-runner）；
 # 端到端恒为项目一份，不进清单。形状限制（两空格缩进平铺、无锚点 / 流式 / 折叠）：
@@ -35,8 +35,8 @@ test_units:
       - unit
     carrier: shared-runner
 
-# static_checks（可选）：静态检查声明（判定口径 norms/AGENTS-test.md §4.4，schema 见
-# norms/AGENTS-deploy.md §10.1）。每项 name + cmd + unit；unit 决定**用哪个被测单位的
+# static_checks（可选）：静态检查声明（判定口径 norms/flow/AGENTS-test-flow.md §2.4，schema 见
+# norms/flow/AGENTS-deploy.md §10.1）。每项 name + cmd + unit；unit 决定**用哪个被测单位的
 # carrier 跑**（不决定检查哪个目录，cmd 工作目录恒为整棵源码树）。
 # 声明驱动：本键缺失 -> 门禁只记一条备注、不阻断；写 `[]` = 显式声明无检查；
 # 一旦声明，证据缺失 / rc≠0 / 指纹不符均阻断合并。

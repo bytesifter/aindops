@@ -1,6 +1,6 @@
 # 声明面根探测（POSIX shell 实现，与 declaration_root.py 同一规则、同一清单权威）
 # 规则正文唯一权威：skills/_shared/references/base-definition.md §六
-# 候选清单唯一权威：norms/agents-defaults.yaml 的 `hosts` 段（读不到即回落内置兜底并记因）
+# 候选清单唯一权威：norms/defaults/agents-defaults.yaml 的 `hosts` 段（读不到即回落内置兜底并记因）
 #
 # 用法：ad_declaration_root <project_dir>
 #   成功：stdout 输出宿主目录名，退出 0
@@ -12,7 +12,7 @@ ad_declaration_root() {
     _adr_dirs=""
     _adr_marker=""
     # 读 defaults hosts 段（轻量行解析；失败回落兜底同值并 stderr 记因）
-    _adr_defaults="${_adr_root}/norms/agents-defaults.yaml"
+    _adr_defaults="${_adr_root}/norms/defaults/agents-defaults.yaml"
     if [ -f "${_adr_defaults}" ]; then
         _adr_block="$(grep -A3 '^hosts:' "${_adr_defaults}")"
         _adr_dirs="$(printf '%s\n' "${_adr_block}" | grep 'dirs:' | head -1 \
@@ -21,7 +21,7 @@ ad_declaration_root() {
             | sed 's/.*marker:[[:space:]]*//' | sed 's/[[:space:]]*#.*//' | tr -d ' "\x27')"
     fi
     if [ -z "${_adr_dirs}" ] || [ -z "${_adr_marker}" ]; then
-        printf '[declaration-root] 未读到 norms/agents-defaults.yaml 的 hosts 段，回落内置兜底清单\n' >&2
+        printf '[declaration-root] 未读到 norms/defaults/agents-defaults.yaml 的 hosts 段，回落内置兜底清单\n' >&2
         _adr_dirs=".opencode .dsh"
         _adr_marker="andops.yaml"
     fi

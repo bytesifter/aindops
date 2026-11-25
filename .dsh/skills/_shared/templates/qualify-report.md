@@ -2,7 +2,7 @@
 
 本模板是**验证报告（qualify-report）结构的唯一权威**（`and-feature-qualify` 的 `references/verify-standards.md` §八 只定义落点与规则，结构以本文件为准）。报告写入 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`，随验证产物提交入库。
 
-**受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**人读面** = 要点 + 各区小节 + 各节尾说明（可自由重排）；**交接面** = 各区表格的固定列语义（供下游 AI 逐列复判）；机器读面 = 无。固定列 [禁止] 改名或改列语义，交接面落点 [禁止] 随人读面重排而改动。
+**受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 要点 + 各区小节 + 各节尾说明（可自由重排）；**交接面** = 各区表格的固定列语义（供下游 AI 逐列复判）；机器读面 = 无。固定列 [禁止] 改名或改列语义，交接面落点 [禁止] 随人读面重排而改动。
 
 **写入时机**：门禁判定区在验证闭环开始前填实（前置门禁留痕）；步骤表随闭环逐格填实；偏差记账与语义对齐结论收尾定稿。报告随验证产物一并提交推送（产物必达）。
 
@@ -90,7 +90,7 @@
 | static | <—> | <—> | <—> | <—> |
 | e2e | <—> | <—> | <—> | <—> |
 
-<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
+<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/defaults/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
 
 ## 图例（optional）
 
@@ -100,14 +100,14 @@
 ## 填写规则
 
 - **要点**：结论先行，3 条以内；汇总验证结论 / 证据产出 / 待处理异常；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。
-- **门禁判定**：四项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，判据 `AGENTS-docs.md` §1.8「纯文档迭代豁免」），判据 `AGENTS-docs.md` §1.8），语义结论由 AI 留痕；形态声明 / 复核结果行照抄引擎输出 `pure_doc`（`declared` = 页脚 `**形态**` 声明值；`review` ∈ `not_declared` / `passed` / `failed` / `unknown_value`；`failed` 时 [必须] 附 `violations` 越界路径摘要）；change 完整性三态判定与理由按 verify-standards §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。**环境快照**行 [必须] 记当轮机器声明面解析值与解析时间（判据 `AGENTS-deploy.md` §九 机器指针格式）；**机器名硬编码自查**行转录引擎 `machine_pinning` 字段（条目 ≠ 违规，合规判定交 and-feature-assess；advisory 非阻断，verify-standards §二 末段）。
+- **门禁判定**：四项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，判据 `./norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」），判据 `./norms/core/AGENTS-docs.md` §1.8），语义结论由 AI 留痕；形态声明 / 复核结果行照抄引擎输出 `pure_doc`（`declared` = 页脚 `**形态**` 声明值；`review` ∈ `not_declared` / `passed` / `failed` / `unknown_value`；`failed` 时 [必须] 附 `violations` 越界路径摘要）；change 完整性三态判定与理由按 verify-standards §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。**环境快照**行 [必须] 记当轮机器声明面解析值与解析时间（判据 `AGENTS-deploy.md` §九 机器指针格式）；**机器名硬编码自查**行转录引擎 `machine_pinning` 字段（条目 ≠ 违规，合规判定交 and-feature-assess；advisory 非阻断，verify-standards §二 末段）。
 - **步骤表**：11 步逐行填三态结局（执行 / 不适用 / 阻塞，定义见 verify-standards §三），[禁止] 删行；「不适用」写无内容原因，「阻塞」即停下并在要点区提示。步骤 4 行记核对退出判定，finding 明细落 `consistency-report.md`（verify-standards §六）。
 - **偏差记账**：所有「记账 + 继续」类失败逐条落此（verify-standards §七），写明判定依据（三态处置条款或档位条款），使事后可判「为何没停下」。
 - **格子锚点化**：判定依据 / 理由列写条款锚（`文件 §锚`）+ 短事实，[禁止] 在单元格内铺陈完整论证；完整论证移至该节尾说明（人读区）。
-- **三件套语义对齐结论**：逐迭代记「R 项 → 技术决策 → needed 层通过标准」链覆盖结论与理由（语义判据见 `AGENTS-docs.md` §1.8），与门禁判定同刻或收尾定稿。
+- **三件套语义对齐结论**：逐迭代记「R 项 → 技术决策 → needed 层通过标准」链覆盖结论与理由（语义判据见 `./norms/core/AGENTS-docs.md` §1.8），与门禁判定同刻或收尾定稿。
 - **档位差异**：`delivery` 报告 = 摘要 + 明细；`smoke` 报告 = 仅摘要（档位定义见 verify-standards「档位（profile）」节）。
 - **内容面审计**：一行一面，按页脚 `**内容面**` 取值填；`code` 面写「不适用（无 audit 面）」，[禁止] 省略本节（省略即「调而不记」）。
-- **阶段耗时与目标**：数据源 = 各层 `summary.json` 的 `timing`（submit/terminal/collected 三点 + elapsed，入口产出）与 `parallelism`（worker 数留痕）；本轮起的证据有字段即填，存量证据无字段记「—」（字段可选，不阻断）；目标值取 `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`；建议列只记事实性建议（建议自动，执行经人——调参落正常 change），[禁止] 把建议记为已执行；`smoke` 档位该表随明细省略。
+- **阶段耗时与目标**：数据源 = 各层 `summary.json` 的 `timing`（submit/terminal/collected 三点 + elapsed，入口产出）与 `parallelism`（worker 数留痕）；本轮起的证据有字段即填，存量证据无字段记「—」（字段可选，不阻断）；目标值取 `norms/defaults/agents-defaults.yaml` 的 `deploy.stage_target_seconds`；建议列只记事实性建议（建议自动，执行经人——调参落正常 change），[禁止] 把建议记为已执行；`smoke` 档位该表随明细省略。
 - 报告 [必须] 独立于被删除的会话存在；随验证产物提交入库（产物必达，verify-standards §八）。
 
 ## 版本记录
@@ -115,7 +115,7 @@
 - 2026-11-16：补「内容面审计」节（原计划的 W2 前序不成立，本 change 落）；F-6 字段复核无缺项。
 
 - 2026-11-05：初版（wire-plan-stance-assembly：终结「验证报告」幽灵概念，四区结构正典化——头部 / 门禁判定 / 验证闭环步骤 / 偏差记账与三方案语义对齐结论）
-- 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/AGENTS-writing.md` §11.1）+ 要点示范句 + 填写规则增「格子锚点化」
+- 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/core/AGENTS-writing.md` §11.1）+ 要点示范句 + 填写规则增「格子锚点化」
 - 2026-11-08：随 dev-notes 动作分类学改版——门禁判定表新增「形态声明 / 复核结果」行（转录引擎 `pure_doc` 留痕）；三件套取值枚举加 `exempt`；短把手迭代路径改 `dev-notes/feature/`
 - 2026-11-12：新增「阶段耗时与目标」小节（add-test-parallelism-and-stage-metering：summary 计量字段对照 `deploy.stage_target_seconds`，建议自动、执行经人；smoke 档随明细省略）
 - 2026-11-13：门禁判定表新增「环境快照 / 机器名硬编码自查」两行（add-machine-pinning-guard：当轮 `machines/active` 解析值留痕供 admit 复判 + `machine_pinning` advisory 转录，条目 ≠ 违规、非阻断）

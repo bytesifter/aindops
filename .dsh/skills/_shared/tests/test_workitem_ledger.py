@@ -769,7 +769,7 @@ def test_accept_dispositions(tmp_path):
     no_ev = ledger.accept(tmp_path, {"title": "无证据候选"})
     assert no_ev["disposition"] == "拒绝" and "Q3" in no_ev["rationale"]
     # 暂缓：证据指 norms 面
-    norm_ev = ledger.accept(tmp_path, {"title": "规范问题", "evidence": "norms/AGENTS-docs.md:141"})
+    norm_ev = ledger.accept(tmp_path, {"title": "规范问题", "evidence": "norms/core/AGENTS-docs.md:141"})
     assert norm_ev["disposition"] == "暂缓" and norm_ev["checks"]["q1"].startswith("证据指向")
     # 合并：在途同源（F-10 证据 report.md:12）
     dup = ledger.accept(tmp_path, {"title": "重复候选", "evidence": "report.md:12"})

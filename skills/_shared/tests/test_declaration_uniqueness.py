@@ -2,7 +2,7 @@
 """check_declaration_uniqueness.py 的单元测试（pytest）。
 
 判据（change `harden-declaration-face-uniqueness`）：
-- 候选宿主目录清单唯一权威 = `norms/agents-defaults.yaml` 的 `hosts` 段；
+- 候选宿主目录清单唯一权威 = `norms/defaults/agents-defaults.yaml` 的 `hosts` 段；
 - 写 `andops.yaml` 的写点 [必须] 白名单化（新增写点带 reason）。
 """
 
@@ -55,7 +55,7 @@ def test_derived_reference_passes(monkeypatch, tmp_path):
     """读 defaults / 由 profile 派生（行内点明权威来源）-> 过。"""
     root = _setup(monkeypatch, tmp_path)
     (root / "skills" / "_shared" / "ok.py").write_text(
-        '# 清单单一权威：norms/agents-defaults.yaml hosts 段\nHOST_DIRS = _hosts_config()[0]\n',
+        '# 清单单一权威：norms/defaults/agents-defaults.yaml hosts 段\nHOST_DIRS = _hosts_config()[0]\n',
         encoding="utf-8")
     (root / "cli" / "src").mkdir(parents=True)
     (root / "cli" / "src" / "hosts.ts").write_text(

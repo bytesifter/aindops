@@ -4,7 +4,7 @@
 
 - **本文**：证据契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/evidence-contract.md`](../../../skills/_shared/references/evidence-contract.md)。
 - **读者**：qualify / admit 作者、审计者、报告消费者。
-- **不覆盖**：层定义 / 义务 / 证据形状（归 `norms/AGENTS-test.md`）；执行顺序（归 `verification-pipeline.md`）。
+- **不覆盖**：层定义 / 义务 / 证据形状（归 `norms/core/AGENTS-test.md`）；执行顺序（归 `verification-pipeline.md`）。
 
 ## 2. 证据单元
 
@@ -36,7 +36,7 @@ evidence = summary.json（机器读） + report.md（人读）
 
 ## 5. 路径
 
-> 目标机运行期落点与「证据不入工作树」判据的唯一权威 = `norms/AGENTS-test.md` §3.2（本节只留指针）。
+> 目标机运行期落点与「证据不入工作树」判据的唯一权威 = `./norms/flow/AGENTS-test-flow.md` §1.2（本节只留指针）。
 
 迭代内 `dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋；非迭代执行单元走显式 `EV_ROOT` 临时面（不入库）。
 

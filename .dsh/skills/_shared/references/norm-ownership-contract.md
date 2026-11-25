@@ -1,3 +1,4 @@
+<!-- andops:snapshot from norms/core/norm-ownership-contract.md @ 6bcc2574edab -->
 # 规范归属契约（Norm Ownership Contract）
 
 本文件是 AndOps 2.x **规范所有权 / 分发 / 优先级**的跨体系契约。规范体系元规则归 `../../AGENTS.md` §二 / §六.8；分发动作归 `../../cli/README.md`；本文件只定义 core / business / 声明值三类归属与分发语义，不复述规范正文。

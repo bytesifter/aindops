@@ -11,7 +11,7 @@ metadata:
 
 本 skill 是**项目级环境收敛的唯一入口**：以项目（**宿主源链**解析的 projectID：opencode 经 `project` 表、dsh 经会话首帧 `identity.cwd` 反向命中）为锚点，一次盘点关联四类对象——openspec change / 本地工作树 / 功能分支 / 会话，**先落报告总览（动手前，看清）**再快速处理（游离态固化 → 清理审计（只读，出残留清单）→ 会话闲置回收），最后向同一报告补落结果节。代码对象的删除 [禁止] 在本 skill 执行（主回收归 `and-feature-admit`、兜底归 `and-feature-discard`）。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计；形态判据 `./norms/AGENTS-deploy.md` §四）。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 项目全部本地工作树 / 分支 / 会话（含游离态，`git -C <目录>` 定向）与目标机分支派生对象（审计；形态判据 `./norms/flow/AGENTS-deploy.md` §四）。
 
 **标准权威源**：`references/governance-standards.md`（skill 内部唯一权威，随 skill 分发）。
 **共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
@@ -45,7 +45,7 @@ metadata:
 - `idle_days`：会话闲置阈值（天）
 - `recycle_scope`：回收范围（会话 / 沙箱 / 分支 / 制品）
 
-- 当前机器取机器声明面（判据 `./norms/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
+- 当前机器取机器声明面（判据 `./norms/flow/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；部署环境另取（项目 `deploy/envs/`；机器与环境是不同输入）；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
 - `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime），两种宿主同一天数口径。项目未声明该键 → 用兜底并提示「未声明」。
 
 

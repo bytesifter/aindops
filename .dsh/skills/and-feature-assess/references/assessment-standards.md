@@ -43,7 +43,7 @@ AI 按 `gate-rubric.md` §三 逐项产出 findings：
 3. `task_judgment`：未完成任务属 apply 未完成还是 archive 放行；未判即 `needs_human`。
 4. `content_face`：内容面对应审计已跑、结论足够；调而不记即 fail。
 5. `waiver`：`not_needed` 有非空理由，且与执行面一致；沉默从严。
-6. `machine_pinning_judgment`：对引擎 `machine_pinning.items` 逐条按 `./norms/AGENTS-deploy.md` §九「change 工件的机器取值口径（三态）」判定——`dated=true`（历史事实形态）→ `pass`（从宽，带日期的历史实测不改写）；未 dated 的指令式条目 → `warning`（提示改写为机制表述）；条目为空 / `exempted_changes`（指针主题）→ 不产 finding。[禁止] 将条目直接判 `fail`（advisory 非阻断）。
+6. `machine_pinning_judgment`：对引擎 `machine_pinning.items` 逐条按 `./norms/flow/AGENTS-deploy.md` §九「change 工件的机器取值口径（三态）」判定——`dated=true`（历史事实形态）→ `pass`（从宽，带日期的历史实测不改写）；未 dated 的指令式条目 → `warning`（提示改写为机制表述）；条目为空 / `exempted_changes`（指针主题）→ 不产 finding。[禁止] 将条目直接判 `fail`（advisory 非阻断）。
 
 - 每条 [必须] 带 `source`（文件 + 行 / 报告路径）；无来源 → `unknown`。
 - [禁止] 用「机械判定已放行」豁免语义复核。

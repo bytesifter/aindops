@@ -7,7 +7,7 @@
 # ================================================================
 set -euo pipefail
 
-HELM_VERSION="${HELM_VERSION:?缺 HELM_VERSION：见 norms/agents-defaults.yaml 的 machine.versions.helm（由调用方注入）}"
+HELM_VERSION="${HELM_VERSION:?缺 HELM_VERSION：见 norms/defaults/agents-defaults.yaml 的 machine.versions.helm（由调用方注入）}"
 case "$(uname -m)" in x86_64) ARCH="amd64" ;; aarch64) ARCH="arm64" ;; *) die "不支持的架构 $(uname -m)" ;; esac
 [ "$(id -u)" -eq 0 ] || die "需要 root 权限"
 command -v tar >/dev/null || die "缺少 tar"

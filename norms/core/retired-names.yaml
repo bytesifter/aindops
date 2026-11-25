@@ -1,0 +1,139 @@
+# 旧名台账（单一来源）
+#
+# 用途：`skills/_shared/tests/check_skill_contracts.py` 读取本文件，扫描活跃面中的旧名。
+# 规则：
+#   - `retired`：旧名 → 现行名；`since` 记录改名生效日期。
+#   - `allow`：有意保留旧名的文件与原因（历史教训 / 退役示例 / 台账自身）。
+#   - 扫描范围：AGENTS.md / README.md / cli/README.md / norms/ / docs/ / skills/ / deploy/ /
+#     cli/templates/ / cli/src/ / <宿主装配面> 声明面（仅 andops.yaml 与 machines/*.env）；
+#     排除 openspec/changes/**、dev-notes/**、articles/** 与 <宿主装配面>/skills 镜像副本。
+#   - `and-machine-manage` 既是历史 new 值、也是现行旧名（拆为 provision / repair / retire / observe）。
+#   - 匹配使用「前后非 [a-z0-9-]」边界，避免 `and-machine` 误命中 `and-machine-manage`。
+
+version: 1
+
+retired:
+  - old: audit-openspec
+    new: and-upstream-audit
+    since: 2026-10-17
+  - old: audit-design-system
+    new: and-design-audit
+    since: 2026-10-17
+  - old: audit-implementation
+    new: and-implementation-audit
+    since: 2026-10-17
+  - old: validate-article
+    new: and-article-validate
+    since: 2026-10-17
+  - old: and-validate-article
+    new: and-article-validate
+    since: 2026-10-17
+  - old: and-machine
+    new: and-machine-manage
+    since: 2026-10-17
+  - old: and-qualify
+    new: and-feature-qualify
+    since: 2026-10-17
+  - old: and-admit
+    new: and-feature-admit
+    since: 2026-10-17
+  - old: and-discard
+    new: and-feature-discard
+    since: 2026-10-17
+  - old: and-tidy
+    new: and-env-tidy
+    since: 2026-10-17
+
+
+    new: and-env-ready
+    since: 2026-10-17
+
+
+    new: and-version-release
+    since: 2026-10-17
+  - old: and-doctor
+    new: and-env-ready
+    since: 2026-10-17
+  - old: and-worktree-governance
+    new: "(merged; see and-env-tidy / and-feature-admit)"
+    since: 2026-10-07
+  - old: and-worktree-analyze
+    new: "(merged; see and-env-tidy)"
+    since: 2026-10-07
+  - old: and-worktree-cleanup
+    new: "(merged; see and-env-tidy)"
+    since: 2026-10-07
+  - old: and-worktree-solidify
+    new: "(merged; see and-feature-qualify / and-env-tidy)"
+    since: 2026-10-07
+  - old: and-stale-cleanup
+    new: "(merged; see and-env-tidy)"
+    since: 2026-10-07
+  - old: and-local-governance
+    new: and-env-tidy
+    since: 2026-10-07
+  - old: and-verify
+    new: and-feature-qualify
+    since: 2026-10-07
+  - old: and-integrate
+    new: and-feature-admit
+    since: 2026-10-07
+  - old: and-design-system-audit
+    new: and-design-audit
+    since: 2026-10-24
+  - old: and-openspec-upstream-audit
+    new: and-upstream-audit
+    since: 2026-10-24
+  - old: and-host-govern
+    new: and-localenv-govern
+    since: 2026-11-02
+  # 标题级旧名（规范文档标题改名同样入账，守卫 I2 同闸）
+  - old: OpenSpec Skill 协作契约
+    new: OpenSpec 变更工作台规范
+    since: 2026-10-25
+  # 文件名级旧名（AGENTS-*.md 改名入账；串含大写与点号，边界规则不变）
+  - old: AGENTS-language.md
+    new: AGENTS-writing.md
+    since: 2026-11-05
+  # 文件名级旧名（参照系文档改名入账；纯小写词，边界规则不变）
+  - old: roadmap
+    new: charter
+    since: 2026-11-12
+  # 词级旧名（规范正文用词改名入账；串含空格与中文，边界规则不变——只命中整词，
+  # 不误伤 base-definition.md / base clone / `FROM` base 等 git 与 Dockerfile 语境）
+  - old: base 镜像
+    new: 基础镜像
+    since: 2026-11-05
+  # 产物受众词级旧名（三面词表正典化，AGENTS-writing.md §十一；扫描面内旧词改挂三面口径）
+  - old: 双面结构
+    new: 产物受众三面（原契约层归交接面）
+    since: 2026-11-08
+  - old: 两面口径
+    new: 产物受众三面
+    since: 2026-11-08
+  - old: 两件套
+    new: 机器读面 + 人读面（双文件实现）
+    since: 2026-11-08
+  # 一 mode 一 skill 拆分（2026-11-19）：旧包名退役，一行对应多个新 name
+  - old: and-env-ready
+    new: and-env-diagnose / and-env-fix / and-env-warm
+    since: 2026-11-19
+  - old: and-localenv-govern
+    new: and-localenv-clean / and-localenv-migrate
+    since: 2026-11-19
+  - old: and-machine-manage
+    new: and-machine-provision / and-machine-repair / and-machine-observe / and-machine-retire
+    since: 2026-11-19
+  - old: and-workitem-ledger
+    new: and-workitem-register / and-workitem-grade / and-workitem-close / and-workitem-dispatch
+    since: 2026-11-19
+
+allow:
+  - path: skills/and-machine-provision/references/machine-standards.md
+    reason: 改名教训（and-machine → and-machine-manage）；作为反例保留
+  - path: skills/_shared/tests/check_skill_self_ref.py
+    reason: 改名教训（同上）；作为反例保留
+  - path: norms/core/retired-names.yaml
+    reason: 台账自身，包含全部旧名
+  - path: norms/core/AGENTS-writing.md
+    reason: §11.3 旧词映射表需提及旧词本身（收敛权威）

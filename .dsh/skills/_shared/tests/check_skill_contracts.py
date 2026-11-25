@@ -8,7 +8,7 @@
   有命令面的宿主要求（`.opencode` 与「存在 `commands/` 目录的宿主」；`dsh` 无命令面）。
   （原第五面 spec 目录已随 specs 机制退役——change `remove-specs` 删除全部能力
   spec，采用登记由本面 + `skills/` 目录存在性承接。）
-- I2 旧名：`norms/retired-names.yaml` 的 `retired` 不得出现在活跃面；
+- I2 旧名：`norms/core/retired-names.yaml` 的 `retired` 不得出现在活跃面；
   `allow` 中的路径豁免（必须带 reason）。
 - I3 指针式 spec 声明：**已退役**（specs 机制整体删除，无对象可查）。
 - I4 模态：`skills/**/*.md` 与 `skills/**/*.py` 无 `SHALL` / `MUST`
@@ -16,15 +16,15 @@
   与行内代码豁免；`skills/_shared/tests/` 豁免（守卫脚本词表 / 用例自指）。
 - I5 对齐版本：**已退役**（随 specs 机制删除；版本唯一锚 =
   `SKILL.md` frontmatter `version`，分发副本一致性由 check_skill_copy_sync 守护）。
-- I6 章结构：`SKILL.md` 正文必含九章概念章（`norms/AGENTS-skill.md` §三「正文必须含章」）；
+- I6 章结构：`SKILL.md` 正文必含九章概念章（`norms/core/AGENTS-skill.md` §三「正文必须含章」）；
   概念→标题包含模式匹配，flow 家族变体标题（如 `停止（目标塌）`、`需要做的事（义务）`）合法。
 - I6d 入参说明行：入参章第一张表**上方最近非空行** [必须] 含「加载面零参数」
-  （判据 = `norms/AGENTS-skill.md` §三「入参表」的缓解条款；样例见 `_shared/references/skill-input-contract.md` §一）。
+  （判据 = `norms/core/AGENTS-skill.md` §三「入参说明行」；样例见 `_shared/references/skill-input-contract.md` §一）。
 - I7 frontmatter：字段许可集（§三：必含 `name`/`version`/`description`，可含 `metadata`；
   metadata 子键 `requires` / `distribute`——后者为 §二「仅本仓」正式标记）；超集报错。
 - I8 模板受众声明：两个模板根（`skills/_shared/templates/` + `cli/templates/`）每份模板
   [必须] 含受众面声明行（fence 外；cli 分发模板按各自注释形态，渲染产物无污染），
-  权威 = `norms/AGENTS-writing.md` §11.1；`README.md` 为目录说明，不在检查面。
+  权威 = `norms/core/AGENTS-writing.md` §11.1；`README.md` 为目录说明，不在检查面。
   I8 扫描面独立于 I1-I7 的 skill 扫描面（`_shared` 与 `cli/` 均不在后者内）。
 
 豁免：占位 skill 以 description 含「占位」「未实现」自我声明，豁免 I4-I7
@@ -44,7 +44,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-LEDGER = ROOT / "norms" / "retired-names.yaml"
+LEDGER = ROOT / "norms" / "core" / "retired-names.yaml"
 TAG = "[skill-contracts]"
 NON_SKILL = "_shared"
 
@@ -76,7 +76,7 @@ CHAPTER_PATTERNS = (
 TOP_LEVEL_FIELDS = {"name", "version", "description", "metadata"}
 METADATA_FIELDS = {"requires", "distribute"}
 
-# I6a / I6b / I6c / I6d 入参表形态（判据：`norms/AGENTS-skill.md` §三；样例：`_shared/references/skill-input-contract.md`）
+# I6a / I6b / I6c / I6d 入参表形态（判据：`norms/core/AGENTS-skill.md` §三；样例：`_shared/references/skill-input-contract.md`）
 INPUT_TABLE_COLUMNS = ("参数", "必填", "默认", "类型", "引擎绑定", "缺席行为")
 INPUT_REQUIRED_VALUES = ("必填", "可选")
 INPUT_ABSENCE_VALUES = ("停止并报原因", "取声明默认")
@@ -99,6 +99,13 @@ SCAN_GLOBS = (
     "skills/**/*.md",
     "skills/**/*.py",
     "skills/**/*.sh",
+    ".dsh/andops.yaml",
+    ".dsh/machines/**/*.env",
+    "deploy/**/*.md",
+    "deploy/**/*.sh",
+    "cli/templates/**/*.md",
+    "cli/templates/**/*.template",
+    "cli/src/**/*.ts",
 )
 SKIP_PREFIXES = (
     ".git/",
@@ -304,7 +311,7 @@ CLOSEOUT_SKILLS = (
 def closeout_reference_issues() -> list[str]:
     """I9 收口链钩子：四个收口 skill 各自 [必须] 引用 closeout-orchestration.md 与 safety-redlines.md。
 
-    守的纪律：`norms/AGENTS-skill.md` §四「skill 标准不复述规范正文」+ change
+    守的纪律：`norms/core/AGENTS-skill.md` §四「skill 标准不复述规范正文」+ change
     `closeout-residue-surface` design D7——跨 skill 编排事实收敛到
     `_shared/references/closeout-orchestration.md` 单一正文、安全地板只留指针；
     钩子缺失即意味着正文回流进 SKILL（漂移起点）。
@@ -353,7 +360,7 @@ def _md_table_rows(section: str) -> list[list[str]]:
 def input_table_issues() -> list[str]:
     """I6a / I6b：入参章须含结构化表（列闭集 + 取值闭集）。
 
-    判据权威：`norms/AGENTS-skill.md` §三「入参表」；样例：`_shared/references/skill-input-contract.md`；本守卫是其实现面之一。
+    判据权威：`norms/core/AGENTS-skill.md` §三「入参表」；样例：`_shared/references/skill-input-contract.md`；本守卫是其实现面之一。
     """
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -397,7 +404,7 @@ def input_table_issues() -> list[str]:
 def binding_issues() -> list[str]:
     """I6c：引擎绑定可解析（脚本存在 + 参数解析段命中，或显式「不适用」）。
 
-    判定口径见 `norms/AGENTS-skill.md` §三「参数解析段判据」。
+    判定口径见 `norms/core/AGENTS-skill.md` §三「参数解析段判据」。
     """
     issues: list[str] = []
     for skill_dir in skill_dirs():
@@ -438,7 +445,7 @@ def binding_issues() -> list[str]:
 def input_note_issues() -> list[str]:
     """I6d：入参表上方须有一行说明（含「加载面零参数」）。
 
-    判据：`norms/AGENTS-skill.md` §三「入参表」缓解条款（表上方 [必须] 一行说明）。
+    判据：`norms/core/AGENTS-skill.md` §三「入参表」缓解条款（表上方 [必须] 一行说明）。
     位置判定：入参章第一张表（非分隔行的首个 `|` 行）之上、最近的非空行即为说明行。
     """
     issues: list[str] = []
@@ -472,7 +479,7 @@ def input_note_issues() -> list[str]:
         if "加载面零参数" not in note:
             issues.append(
                 f"{rel(skill_md)}：入参表上方缺说明行（I6d；须含「加载面零参数」，"
-                f"判据见 norms/AGENTS-skill.md §三）")
+                f"判据见 norms/core/AGENTS-skill.md §三）")
     return issues
 
 
@@ -626,7 +633,7 @@ def fence_outside_text(text: str) -> str:
 
 
 def template_audience_issues() -> list[str]:
-    """I8：每份模板 [必须] 含受众面声明行（fence 外，见 norms/AGENTS-writing.md §11.1）。"""
+    """I8：每份模板 [必须] 含受众面声明行（fence 外，见 norms/core/AGENTS-writing.md §11.1）。"""
     issues: list[str] = []
     for root in TEMPLATE_ROOTS:
         if not root.is_dir():
@@ -640,7 +647,7 @@ def template_audience_issues() -> list[str]:
                 continue
             outside = fence_outside_text(path.read_text(encoding="utf-8"))
             if "受众面" not in outside:
-                issues.append(f"{rel(path)}：模板缺受众面声明行（fence 外，见 norms/AGENTS-writing.md §11.1）")
+                issues.append(f"{rel(path)}：模板缺受众面声明行（fence 外，见 norms/core/AGENTS-writing.md §11.1）")
     return issues
 
 

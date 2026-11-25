@@ -2,9 +2,9 @@
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
-本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：`summary.json` + `report.md` 双文件布局与字段约定的唯一权威在 `./norms/AGENTS-test.md` §3.2（双文件 = 机器读面 + 人读面的实现形态，`norms/AGENTS-writing.md` §11.3），`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两个文件组成：
+本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：`summary.json` + `report.md` 双文件布局与字段约定的唯一权威在 `./norms/flow/AGENTS-test-flow.md` §1.2（双文件 = 机器读面 + 人读面的实现形态，`norms/core/AGENTS-writing.md` §11.3），`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两个文件组成：
 
-**受众面**（三面定义见 `norms/AGENTS-writing.md` §11.1）：**机器读面** = `summary.json`（门禁判定唯一输入）；**人读面** = `report.md`（渲染面）；交接面 = 无。
+**受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**机器读面** = `summary.json`（门禁判定唯一输入）；**人读面** = `report.md`（渲染面）；交接面 = 无。
 
 ```
 dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/summary.json   机器读（判定唯一输入）
@@ -41,7 +41,7 @@ dev-notes/feature/<迭代>/test-reports/latest/e2e/summary.json + report.md   �
 ```
 
 - `status` 三态：`pass` / `fail` / `not_executed`；非 `pass` 时 [必须] 附 `reason`（条件字段，`pass` 时不写）。
-- `carrier`：执行载体，口径唯一权威 = `./norms/AGENTS-test.md` §3.2（unit / systest 随入口装配产出携带，端到端 / 退化单位无声明省略字段）；取值源 = 声明面 `test_units` 的 `carrier`（`./norms/AGENTS-deploy.md` §10.1）；无字段的历史证据由门禁放行（存量兼容），有字段则与声明对账、不符判过期。
+- `carrier`：执行载体，口径唯一权威 = `./norms/flow/AGENTS-test-flow.md` §1.2（unit / systest 随入口装配产出携带，端到端 / 退化单位无声明省略字段）；取值源 = 声明面 `test_units` 的 `carrier`（`./norms/flow/AGENTS-deploy.md` §10.1）；无字段的历史证据由门禁放行（存量兼容），有字段则与声明对账、不符判过期。
 - `counts` 未采集 [必须] 写 `null`，[禁止] 写 `0`（`0` 只表示「采集到且为零」）。
 - 端到端证据 `unit` 写 `null`（整项目一份，无被测单位）。
 
@@ -52,7 +52,7 @@ dev-notes/feature/<迭代>/test-reports/latest/e2e/summary.json + report.md   �
 
 - 时间：<YYYY-mm-dd HH:MM:SS>
 - 层：unit / systest / e2e
-- 被测单位：<被测单位名>（端到端写「整个项目」；义务清单见 `deploy/project.yaml` 的 `test_units`，`norms/AGENTS-test.md` §1.1）
+- 被测单位：<被测单位名>（端到端写「整个项目」；义务清单见 `deploy/project.yaml` 的 `test_units`，`norms/core/AGENTS-test.md` §1.1）
 - 分支：<feature/<change>>
 - 档位（profile）：delivery / smoke
 - 代码指纹：<前 12 位>

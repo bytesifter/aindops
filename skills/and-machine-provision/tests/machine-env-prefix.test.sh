@@ -2,7 +2,7 @@
 # ================================================================
 # @component: and-machine-provision/tests/machine-env-prefix
 # @desc:      机器域值 env 前缀单元测试：断言 `am_machine_env_prefix` 覆盖全部机器域
-#             落点 / 版本 / 镜像键（取自 norms/agents-defaults.yaml 的 machine 段，经注入），
+#             落点 / 版本 / 镜像键（取自 norms/defaults/agents-defaults.yaml 的 machine 段，经注入），
 #             不含机制与护栏键，且【两个转发点的四处调用】均已复用它。
 #             失败=0 方为通过。
 # @type:      test
