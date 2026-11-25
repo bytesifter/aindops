@@ -6,11 +6,13 @@
 - **读者**：AndOps 维护者、skill 作者、需要接入新部署方式 / 新宿主 / 新基础设施的人。
 - **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/and-machine-provision/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
 
-## 2. 为什么需要扩展层
+## 2. 为什么需要架构扩展层
+
+> 术语分野：本文件的「架构扩展层」指 Port / Adapter / Declaration / Conformance（部署 / 宿主 / 基础设施的可替换实现）；规范体系的「项目扩展层」指项目自己的约定与声明，见 `../../AGENTS.md` §二。两处同名不加区分会互相污染。
 
 `deploy/deploy.sh` 是**一种部署实现**，不是部署契约。它当前承担入口动词、环境声明、就绪读面与证据产出；未来可能出现 Compose、Helm、Terraform、云 CI、Serverless 等等实现。如果把这些具体实现写进活动环或对象契约，换一种实现就要改模型。
 
-扩展层的目标：**把“做什么”与“怎么做”分开**。
+架构扩展层的目标：**把“做什么”与“怎么做”分开**。
 
 - Port：稳定的接口契约（动词、输入、输出、证据、能力、失败态）。
 - Adapter：具体实现（`deploy.sh`、`.opencode`、`and-machine-provision` 等）。
@@ -23,7 +25,7 @@
 
 | 要素 | 契约 |
 |---|---|
-| 动词 | 见 `./norms/AGENTS-deploy.md` §三（必备 7 / 可选 2）；本 adapter 暴露 8，例外：`prune` 已暴露 · 判据待补、`warm` 未暴露（回滚按 adapter 能力声明） |
+| 动词 | 见 `./norms/flow/AGENTS-deploy.md` §三（必备 7 / 可选 2）；本 adapter 暴露 8，例外：`prune` 已暴露 · 判据待补、`warm` 未暴露（回滚按 adapter 能力声明） |
 | 输入 | `deploy/project.yaml`、`deploy/envs/<env>.env`、声明面根 |
 | 输出 | 就绪状态、部署实例、外部入口 host、证据 |
 | 证据 | 命令输出、`summary.json` / 报告、镜像与版本指纹 |
@@ -100,7 +102,7 @@
 
 | 版本线 | 载体 | 语义 | 现行 |
 |---|---|---|---|
-| 产品 | git tag `v<主>.<次>.<补>` + `docs/**` 页脚 | 主 = 产品代际；次 = 代际内发布；补 = 修复（规则 `norms/AGENTS-project.md` §5.3） | `1.3.0`（发布事件待打） |
+| 产品 | git tag `v<主>.<次>.<补>` + `docs/**` 页脚 | 主 = 产品代际；次 = 代际内发布；补 = 修复（规则 `norms/core/AGENTS-project.md` §5.3） | `1.3.0`（发布事件待打） |
 | 端口 | port 契约版本（`deploy/v1` / `host/v1` / `infra/v1`） | 契约兼容性：破坏 +1，新增能力走 minor | `v1` |
 | skill 契约 | `skills/<name>/SKILL.md` frontmatter `version` | 行为契约变更；分发副本一致性由守卫守 | 各 skill |
 | CLI | `cli/package.json` 的 `version` | 分发器自身 | `0.2.0` |
@@ -108,7 +110,7 @@
 - Adapter manifest [必须] 带 `port_version` 与 `adapter_version`。
 - 破坏性变更走 major（端口线）；新增能力走 minor；弃用 [必须] 给弃用窗与替代路径。
 - 旧 adapter 在新 port 下不能静默运行：不匹配时 [必须] 显式阻断，并给迁移提示。
-- 产品版本与兼容性分离：破坏性变更 [必须] 由端口 / skill 契约版本表达，[禁止] 用产品 tag 主号代替（`norms/AGENTS-project.md` §5.3）。
+- 产品版本与兼容性分离：破坏性变更 [必须] 由端口 / skill 契约版本表达，[禁止] 用产品 tag 主号代替（`norms/core/AGENTS-project.md` §5.3）。
 
 **历史 tag 映射**（旧名已删，历史文本按本表解析）：
 

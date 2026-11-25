@@ -19,8 +19,8 @@ AM_HOST_DIR=""
 
 # ---- 机器出网事实：DNS 解析器键（声明面键，由调用方经 agents-defaults.yaml 注入）----
 # 出网/网络预处理（DNS 自愈）应用的唯一权威在本 skill（见 references/machine-standards.md §四）。
-# [禁止] 在此提供兜底字面值：值来源唯一在 norms/agents-defaults.yaml 的 machine 段。
-: "${DNS_SERVERS:?缺 DNS_SERVERS：见 norms/agents-defaults.yaml 的 machine.dns_servers（由调用方注入）}"
+# [禁止] 在此提供兜底字面值：值来源唯一在 norms/defaults/agents-defaults.yaml 的 machine 段。
+: "${DNS_SERVERS:?缺 DNS_SERVERS：见 norms/defaults/agents-defaults.yaml 的 machine.dns_servers（由调用方注入）}"
 export DNS_SERVERS
 
 # ---- 日志 ----
@@ -77,22 +77,22 @@ am_load_machine() { # $1=仓库根  $2=机器名
     . "${envf}"
     AM_ROOT="${root}"; AM_MACHINE="${machine}"
     [ -n "${HOST:-}" ] || am_die "机器配置 ${envf} 缺 HOST"
-    # 机器域其余值：来源唯一在 norms/agents-defaults.yaml 的 machine 段（由调用方注入）；
+    # 机器域其余值：来源唯一在 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）；
     # [禁止] 在此提供兜底字面值（那会把"值来源"变成两处）。
-    SSH_USER="${SSH_USER:?缺 SSH_USER：见 norms/agents-defaults.yaml 的 machine.ssh_user（由调用方注入）}"
-    REGISTRY="${REGISTRY:-${HOST}:${REGISTRY_PORT:?缺 REGISTRY_PORT：见 norms/agents-defaults.yaml 的 machine.registry_port（由调用方注入）}}"
-    CACHE_DIR="${CACHE_DIR:?缺 CACHE_DIR：见 norms/agents-defaults.yaml 的 machine.cache_dir（由调用方注入）}"
-    REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:?缺 REGISTRY_DATA_DIR：见 norms/agents-defaults.yaml 的 machine.registry_data_dir（由调用方注入）}"
+    SSH_USER="${SSH_USER:?缺 SSH_USER：见 norms/defaults/agents-defaults.yaml 的 machine.ssh_user（由调用方注入）}"
+    REGISTRY="${REGISTRY:-${HOST}:${REGISTRY_PORT:?缺 REGISTRY_PORT：见 norms/defaults/agents-defaults.yaml 的 machine.registry_port（由调用方注入）}}"
+    CACHE_DIR="${CACHE_DIR:?缺 CACHE_DIR：见 norms/defaults/agents-defaults.yaml 的 machine.cache_dir（由调用方注入）}"
+    REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:?缺 REGISTRY_DATA_DIR：见 norms/defaults/agents-defaults.yaml 的 machine.registry_data_dir（由调用方注入）}"
     # 应用宿主数据落点（孤儿回收判定用；属应用域、这里只读不写）
-    LOCAL_PATH_DIR="${LOCAL_PATH_DIR:?缺 LOCAL_PATH_DIR：见 norms/agents-defaults.yaml 的 machine.local_path_dir（由调用方注入）}"
-    CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine.containerd_endpoint（由调用方注入）}"
-    STORAGE_CLASS="${STORAGE_CLASS:?缺 STORAGE_CLASS：见 norms/agents-defaults.yaml 的 machine.storage_class（由调用方注入）}"
+    LOCAL_PATH_DIR="${LOCAL_PATH_DIR:?缺 LOCAL_PATH_DIR：见 norms/defaults/agents-defaults.yaml 的 machine.local_path_dir（由调用方注入）}"
+    CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/defaults/agents-defaults.yaml 的 machine.containerd_endpoint（由调用方注入）}"
+    STORAGE_CLASS="${STORAGE_CLASS:?缺 STORAGE_CLASS：见 norms/defaults/agents-defaults.yaml 的 machine.storage_class（由调用方注入）}"
     # 宿主基线四键（下限语义：判据为「实测 >= 下限」，见 references/machine-standards.md §4.15）：
-    # 值来源唯一在 norms/agents-defaults.yaml 的 machine.host_baseline；此处只做 fail-fast。
-    HOST_BASELINE_OS_FAMILY="${HOST_BASELINE_OS_FAMILY:?缺 HOST_BASELINE_OS_FAMILY：见 norms/agents-defaults.yaml 的 machine.host_baseline.os_family（由调用方注入）}"
-    HOST_BASELINE_OS_MIN="${HOST_BASELINE_OS_MIN:?缺 HOST_BASELINE_OS_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.os_min（由调用方注入）}"
-    HOST_BASELINE_KERNEL_MIN="${HOST_BASELINE_KERNEL_MIN:?缺 HOST_BASELINE_KERNEL_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.kernel_min（由调用方注入）}"
-    HOST_BASELINE_APPARMOR_MIN="${HOST_BASELINE_APPARMOR_MIN:?缺 HOST_BASELINE_APPARMOR_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.apparmor_min（由调用方注入）}"
+    # 值来源唯一在 norms/defaults/agents-defaults.yaml 的 machine.host_baseline；此处只做 fail-fast。
+    HOST_BASELINE_OS_FAMILY="${HOST_BASELINE_OS_FAMILY:?缺 HOST_BASELINE_OS_FAMILY：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.os_family（由调用方注入）}"
+    HOST_BASELINE_OS_MIN="${HOST_BASELINE_OS_MIN:?缺 HOST_BASELINE_OS_MIN：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.os_min（由调用方注入）}"
+    HOST_BASELINE_KERNEL_MIN="${HOST_BASELINE_KERNEL_MIN:?缺 HOST_BASELINE_KERNEL_MIN：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.kernel_min（由调用方注入）}"
+    HOST_BASELINE_APPARMOR_MIN="${HOST_BASELINE_APPARMOR_MIN:?缺 HOST_BASELINE_APPARMOR_MIN：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.apparmor_min（由调用方注入）}"
     # 外部入口基域名不再声明：由 HOST 派生（= <HOST>.nip.io），见 lib/addressing.lib.sh。
     # 机器面若残留 BASE_DOMAIN，目标侧守卫会报「已退役」——[禁止] 在此静默丢弃。
     export AM_ROOT AM_MACHINE HOST SSH_USER REGISTRY
@@ -102,7 +102,7 @@ am_load_machine() { # $1=仓库根  $2=机器名
 }
 
 # ---- 机器域值的 env 前缀（payload / AM_EXPORT 统一复用）----
-# 单一来源：值由调用方（AI）自 norms/agents-defaults.yaml 的 machine 段读入、经 env 注入宿主侧；
+# 单一来源：值由调用方（AI）自 norms/defaults/agents-defaults.yaml 的 machine 段读入、经 env 注入宿主侧；
 # 本函数只做【转发】——把机器域键原样带给**目标机侧**（守卫 floor*.sh / 供给脚本 provision/*）。
 # [禁止] 在本函数提供兜底字面值：那会把"值来源"变成两处（见 change align-machine-domain-value-flow）。
 AM_MACHINE_ENV_KEYS="SSH_USER ARCH REGISTRY_PORT REGISTRY_UI_PORT REGISTRY_UI CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR ANDOPS_HOME CONTAINERD_ENDPOINT BUILDKITD_ADDR DEPLOY_KEY_PATH MONITOR_NS GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR GRAFANA_DASHBOARD_REVISIONS PROXY_ENABLE PROXY MONITOR POD_SUBNET SERVICE_CIDR STORAGE_CLASS CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS DNS_FALLBACK DNS_PROBE_DOMAIN NETPREP_DNS_FALLBACK NETPREP_PROBE_DOMAIN NETPREP_NETPLAN_FILE GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION SANDBOX_VERSION BUILDKIT_MAX_USED_SPACE BUILDKIT_RESERVED_SPACE BUILDKIT_DEBUG_ADDR BUILDKIT_CPU_QUOTA CONTAINERD_METRICS_ADDR REGISTRY_METRICS_PORT REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE MACHINE_SCOPE_UNITS MACHINE_SCOPE_PACKAGES MACHINE_BASELINE_NS OWNER_GATE OBSERVE_SECTION_TIMEOUT BUILDKIT_KEEP_DURATION RUNNER_PYTHON_BASE RUNNER_NODE_BASE RUNNER_GO_BASE RUNNER_PYTHON_IMAGE RUNNER_NODE_IMAGE RUNNER_GO_IMAGE HOST_BASELINE_OS_FAMILY HOST_BASELINE_OS_MIN HOST_BASELINE_KERNEL_MIN HOST_BASELINE_APPARMOR_MIN INGRESS_ROLLOUT_TIMEOUT"
@@ -245,7 +245,7 @@ am_host_baseline_gate() {
         name="${name%$'\r'}"; how="${how%$'\r'}"; key="${key%$'\r'}"
         case "${name}" in ''|\#*) continue ;; esac
         want="${!key:-}"
-        [ -n "${want}" ] || am_die "缺注入键 ${key}：见 norms/agents-defaults.yaml 的 machine 段（宿主基线门禁需要）"
+        [ -n "${want}" ] || am_die "缺注入键 ${key}：见 norms/defaults/agents-defaults.yaml 的 machine 段（宿主基线门禁需要）"
         have="${HAVE[${name}]:-}"
         ok=0
         if [ -n "${have}" ]; then

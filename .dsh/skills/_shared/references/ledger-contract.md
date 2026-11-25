@@ -1,6 +1,7 @@
+<!-- andops:snapshot from norms/core/ledger-contract.md @ e21b15bcc71e -->
 # 台账契约（Ledger Contract）
 
-本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../../norms/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
+本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../../norms/flow/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -34,10 +35,10 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
   -> 关闭（移入索引，写关闭依据与日期）
 ```
 
-- **定级与台账门禁口径**：唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条（不参与准出 / 准入门禁），本文件不复述。
+- **定级与台账门禁口径**：唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条（不参与准出 / 准入门禁），本文件不复述。
 - `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
 - **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记三段承接 `承接: <迭代>/<worktree>/<branch>`，三段均为**真实值**（迭代名在派发时按批次派生，[禁止] 占位值）；一次派发可锁**一批**（N 条同一迭代 / 同一工作树），锁定（提交已推送）先于建树，判据 `../../and-workitem-register/references/ledger-standards.md` §八。格式判据由两本台账 checker 断言，本文件不复述。
-- 关闭 **归口** 到 `and-feature-admit`（口径唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述）；本 skill 执行面 = 归档该 change 时按承接反查关闭其派发的台账项（幂等）。
+- 关闭 **归口** 到 `and-feature-admit`（口径唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述）；本 skill 执行面 = 归档该 change 时按承接反查关闭其派发的台账项（幂等）。
 
 ## 四、交接缝（S2 治理 ↔ 交付）
 
@@ -63,7 +64,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 | 问题台账结构 / 记法 / P0 状态 | `../tests/check_issue_ledger.py` |
 | 需求台账结构 / 记法 | `../tests/check_demand_backlog.py` |
 | 投影 ≡ render(events) 全量对拍 | 两 checker 内嵌（事件流存在即生效） |
-| 定级判据 / 校准锚 | `../../../norms/AGENTS-priority.md` §四-§十 |
+| 定级判据 / 校准锚 | `../../../norms/flow/AGENTS-priority.md` §四-§十 |
 
 ## 六、边界
 
@@ -73,4 +74,4 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 
 **最后更新**：2026-11-23
 **版本**：2.3
-**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`、`../scripts/ledger/ledger.py`
+**相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/flow/AGENTS-priority.md` §七、`../tests/check_issue_ledger.py`、`../tests/check_demand_backlog.py`、`../scripts/ledger/ledger.py`

@@ -1,6 +1,6 @@
 # and-worktree-audit 价值盘点标准（skill 内部唯一权威）
 
-本文件是 `and-worktree-audit` 的判定标准唯一权威：在途定义、看板与双轴判据、非价值对账清单、合成口径（活跃取源映射 + L2.5 证据预消化）、报告口径（结论页 = 人读面 + 证据附录 = 交接面，受众三面见 `norms/AGENTS-writing.md` §11.1）、只读红线。运行时 [必须] 依本文件判定，[禁止] 发明标准外分类。
+本文件是 `and-worktree-audit` 的判定标准唯一权威：在途定义、看板与双轴判据、非价值对账清单、合成口径（活跃取源映射 + L2.5 证据预消化）、报告口径（结论页 = 人读面 + 证据附录 = 交接面，受众三面见 `norms/core/AGENTS-writing.md` §11.1）、只读红线。运行时 [必须] 依本文件判定，[禁止] 发明标准外分类。
 
 > 引用基准：AndOps 仓库根。判定依据的事实基础：`openspec/changes/add-worktree-audit-skill/proposal.md`「Why」四个陷阱 + 2026-11-06 手工盘点校准集（7 个在盘现场 + 10 条幽灵注册记录，现场名随判据标注）+ 2026-11-06 正式轮（`dev-notes/analysis/20261106-worktree-audit-full-run.md`）。运行时裁决依 `../../_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）。
 
@@ -160,7 +160,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 
 ## 七、报告口径（规则与词表；结构唯一权威 = `../../_shared/templates/worktree-audit-report.md`）
 
-报告分**结论页**（5 秒扫读层，人读）与**证据附录**（覆核层，机械转录），同一文件落盘（§八），[必须] 可由 L0-L2.5 脚本 JSON + L3 推理直接组装，无需额外脚本取数（L3 读 worktree 内 `openspec/changes/<name>/proposal.md` 属合成输入，不属取数）。**分区结构、各区别语义与组装顺序以模板为唯一权威**（原两面措辞正典化为受众三面：结论页 = 人读面、证据附录 = 交接面，见 `norms/AGENTS-writing.md` §11.1），本节不复述分区清单。两面以 `#` 编号为唯一桥：结论页每条判定 [必须] 回指附录同号条目；附录 [禁止] 出现无结论页回指的孤立新判断（机械字段原值除外）。
+报告分**结论页**（5 秒扫读层，人读）与**证据附录**（覆核层，机械转录），同一文件落盘（§八），[必须] 可由 L0-L2.5 脚本 JSON + L3 推理直接组装，无需额外脚本取数（L3 读 worktree 内 `openspec/changes/<name>/proposal.md` 属合成输入，不属取数）。**分区结构、各区别语义与组装顺序以模板为唯一权威**（原两面措辞正典化为受众三面：结论页 = 人读面、证据附录 = 交接面，见 `norms/core/AGENTS-writing.md` §11.1），本节不复述分区清单。两面以 `#` 编号为唯一桥：结论页每条判定 [必须] 回指附录同号条目；附录 [禁止] 出现无结论页回指的孤立新判断（机械字段原值除外）。
 
 ### 1. 组装顺序（顺序关乎正确）
 
@@ -219,7 +219,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
   - 纯审计 skill（`../and-norm-audit/` / `../and-implementation-audit/`）：报告仅对话内输出，无落盘与提交义务——结论由人即时消费。
   - 治理 / 废弃 skill（`../and-env-tidy/references/governance-standards.md` §八 / `../and-feature-discard/references/discard-standards.md` §六）：报告 [必须] 落盘并显式路径提交推送——其报告是对账基线与后续动作的输入，[必须] 可追溯。
   - 本 skill 介于两者之间：盘点只读，但报告是破坏性处置（tidy / discard）的**判定上游**，证据指针（提交号 / verdict / E 命中）[必须] 可追溯 → 按治理家族口径承担提交义务。
-- **落盘**：报告 [必须] 落盘至执行入口侧 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-<主题>/report.md`（§七 报告口径；每次盘点一个日期主题子目录 + 固定文件名 `report.md`，判据 `./norms/AGENTS-docs.md` §1.8）。
+- **落盘**：报告 [必须] 落盘至执行入口侧 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-<主题>/report.md`（§七 报告口径；每次盘点一个日期主题子目录 + 固定文件名 `report.md`，判据 `./norms/core/AGENTS-docs.md` §1.8）。
 - **提交**：[必须] 产物必达（`../../_shared/references/base-definition.md` §二.2）——运行末以**显式路径**提交本轮报告（`git -C <master worktree> add dev-notes/analysis/<本轮子目录>/report.md` → commit → HEAD 领先 `origin/master` 时 push）；[禁止] `git add -A`；提交 / 推送失败 → 记账（报告已在盘上），不阻断盘点链收尾（对齐 tidy §八机制）。
 - **与只读红线的边界**：红线约束**被盘对象**（被审计现场的状态）；本 skill 自身报告在执行入口侧的落盘与提交属产物必达，不属现场状态变更。admit 的收口提交专权指主干**结构变更**（合并 / 归档 / 收口结构提交），治理报告提交不在此列（tidy 同型先例）。
 
@@ -231,8 +231,8 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 - 2026-11-07：0.4 判据换代（A-D 档位 → 在途看板：在途 = 未完成 × 活跃（14 天政策线、载体三源取活跃、登记未提交视为新生）；看板行键 site → change（载体三分 A/B/C 入榜、进度来源标注、同名双份不并组）；原 C 档（自述被取代）迁处置侧；值得/可以双轴 2×2 替代 A-D 档位；新增 L2.5 证据预消化（mismatch 四分类，仅真未知上送）；报告四块 → 三块（在途看板可空头条 → 非在途残留对账 → 待人工确认仅真未知）；§四 E1-E4 判据 / §六 只读红线 / §八 提交义务原样保留）
 - 2026-11-07：0.5 报告口径换代（三块 → 两面：结论页（头条计数 / 只读声明 / 动词要点 / 残留清单含「它是什么」列，喂 §5.1 补落点）+ 证据附录（判据字段投影 + 复跑命令 + 口径与记因，`#` 编号回指为唯一桥）；组装顺序条款（先机械转录附录、后撰写结论页，防结论先行合理化）；受控动作词表 5 词（可回收 / 需固化 / 可弃 / 裁决 / 待确认，映射 §四 / §3.3 / §5.3，[禁止] 词表外动词）；排版禁令 4 条（结论页禁判据逻辑符号 / 括号 / 证据短哈希、`#` 编号强制、零条目节省略、一格一句）；头部记因 4 行封顶（旧 9 条记因块与尾随行合并下沉）；同质对象折叠（结论页折行、附录逐条）；E 判据冲突与 E3 处置指针条款由 §四 继续承载，本节不再重复；判据层 §一 / §三 / §四 / §五 / §六 与提交义务 §八 零改动）
 - 2026-11-07：0.6 身份与数据面换代（§3.2 双层看板：主表行键 = 现场、列为「现场(会话标题) | 在做什么 | change / 进度 | 活跃 | 建议下一步」，一个现场多 change 行内并列 [禁止] 拆行，无现场在途 B/C 入附表；载体A/B/C 字母前缀与进度来源标注保留，A 形态含 detached 现场自身携带 change 的情形（标 `detached`），一现场多 change 时「全勾」按全部 change 判定；§5.1 会话标题升级为**行标识 / 索引信号**（无会话以 HEAD 提交主题兜底标「信号弱」），[禁止] 单独以标题充当主要内容，陷阱 4 条款保留；§5.2 现场型活跃会话侧改取 `time_idle`（不可得回退 `time_updated` 并记 `session_clock`）；§四 E3 改机械表差集——`worktree` 表 ∖ `git worktree` = 注册表幽灵、反向 = 无会话孤儿，`unregistered_worktrees` 仅 `worktree_source = "db"` 时可信；§六 只读红线改宿主 SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT，失败按互斥源逐级降级记因）；§七 头部记因 4 行 → 5 行（新增口径版本 + 宿主 CLI 版本 + 命中表名），结论页 [禁止] 目录 / 分支 / 提交短哈希，地址与可粘贴 `git -C` 命令只入附录「复核」列；§一 / §二 / §3.1 / §3.3 / §5.3 / §八 零改动）
-- 2026-11-08：0.7 报告结构迁入共享模板根（分区结构 / 列语义 / 组装顺序以 `../../_shared/templates/worktree-audit-report.md` 为唯一权威，§七只留规则与词表）；两面措辞正典化为受众三面（结论页 = 人读面、证据附录 = 交接面，`norms/AGENTS-writing.md` §11.1）；判定标准、动作词表、排版禁令、纪律原地保留
-- 2026-11-08：§八 落盘路径随 dev-notes 动作分类学改版——`analysis/<YYYYMMDD>-worktree-audit-<主题>.md` 平文件 → `analysis/<YYYYMMDD>-worktree-audit-<主题>/report.md` 日期主题子目录 + 固定文件名（判据 `./norms/AGENTS-docs.md` §1.8），提交路径同步
+- 2026-11-08：0.7 报告结构迁入共享模板根（分区结构 / 列语义 / 组装顺序以 `../../_shared/templates/worktree-audit-report.md` 为唯一权威，§七只留规则与词表）；两面措辞正典化为受众三面（结论页 = 人读面、证据附录 = 交接面，`norms/core/AGENTS-writing.md` §11.1）；判定标准、动作词表、排版禁令、纪律原地保留
+- 2026-11-08：§八 落盘路径随 dev-notes 动作分类学改版——`analysis/<YYYYMMDD>-worktree-audit-<主题>.md` 平文件 → `analysis/<YYYYMMDD>-worktree-audit-<主题>/report.md` 日期主题子目录 + 固定文件名（判据 `./norms/core/AGENTS-docs.md` §1.8），提交路径同步
 - 2026-11-14：0.8 宿主源链换代——§四 E3 补 `worktree_source=git`（宿主无注册表）→ `N/A` 判据（`unregistered_worktrees=null`，[禁止] 空表差集），并把「仅 db 时可信」细化为 db / api+cli / git 三档；§5.1 会话元数据取数改宿主源链指针；§六 只读红线改「引擎按宿主源链」（opencode 三表 / dsh 首帧 + 投影 + workspace，互斥源逐级降级），绕过引擎与写语句仍禁；§七.2 头部「口径与指纹」行放宽为宿主标识与版本 + 命中数据面（dsh 记 `session_source=dsh` 与投影 / 目录来源，版本 / 表名不可得记 `N/A`）；取值枚举权威统一指向 `inventory-contract.md`
 
 **最后更新**：2026-11-14

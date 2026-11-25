@@ -10,7 +10,7 @@
 
 ## audience
 
-**受众面**：人读面 / 交接面 / 机器读面（三面定义见 `norms/AGENTS-writing.md` §11.1）。
+**受众面**：人读面 / 交接面 / 机器读面（三面定义见 `norms/core/AGENTS-writing.md` §11.1）。
 
 - 人读面：判定板 + findings + 结论。
 - 交接面：findings 表固定列。

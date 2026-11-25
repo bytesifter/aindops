@@ -1,3 +1,4 @@
+<!-- andops:snapshot from norms/core/safety-redlines.md @ 0ac32e06cc64 -->
 # 安全地板（收口、看管与废弃共享权威）
 
 本文件是 AndOps skill **基础定义（`./base-definition.md`）的安全地板**，也是收口、看管与废弃 skill（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。
@@ -44,16 +45,16 @@
 - **降级记法**：机械面不可执行时按 `../references/base-definition.md` §七 记 `N/A（<宿主> 不支持 <能力>）`（如 DSH 宿主无会话映射 → `N/A（dsh 不支持 会话映射）`），[禁止] 静默跳过。
 - **host 域口径（裁决见 change `align-skill-entry-anchors` design D4；当前按 B 档落地）**：不强制固定 master；[必须] 入口事实可指认（本机执行 / 仅 andops 仓库）+ 执行指纹。若后续裁决为 A（固定 master + change 例外），须同步改本表并与例外表保持单一权威。
 
-## 二、目标机写操作（git 归 skill · runtime 归入口 · 机器供给归 and-machine-provision）
+## 二、目标机写操作（红线；分工正文见 `./norms/flow/AGENTS-deploy.md` §二）
 
-- `[必须]` 目标机写操作按**操作类型**分属：**git 归 skill**（base clone / `fetch` / worktree 建删），**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / 升级 / `recycle` / 可选 `warm` / 可选 `prune`），**机器供给归 andops `and-machine-provision`**（环境初始化 / 机器回收）。**应用制品**（基础镜像 / 应用镜像）的生产 / 清理归**入口**（应用 runtime；预热由收口 / 准入 skill 驱动、清理由看管 skill 经人工确认驱动），`[禁止]` 机器域生产或选择性删除应用制品。接口、动词与就绪判定的**单一权威**见 `./norms/AGENTS-deploy.md`，本节不复述其正文。
+- `[必须]` 目标机写操作按**操作类型**分属三域；**分工正文（各域动作清单、接口、动词、就绪判定）以 `./norms/flow/AGENTS-deploy.md` §二为单一权威**，本节只立不可放宽的红线：`[禁止]` 机器域生产或选择性删除**应用制品**（基础镜像 / 应用镜像）；`[禁止]` 机器域 ↔ 项目域传递写指令。
 - `[禁止]` 三件套管**机器供给**（直连 `kubectl` / `helm` / `containerd` 装机器 / 建集群 / 回收）；机器供给须经 andops `and-machine-provision`（显式、用户输入驱动）。
 - `[禁止]` 直连 `kubectl` / `helm` / 集群 API 执行变更动作；`[禁止]` skill 操作目标机**非 git 文件 / 容器**。
 - `[必须]` 目标机 **git** 破坏性动作（worktree 移除）由 **skill 自守**：`[禁止]` `-D` / `--force`，git 拒绝即停、记原因继续。
 - 测试验证类只读访问（读状态 / 探针 / 日志）可直连，不受本约束。
 - 测试验证类**受控变更动作**可直连，当且仅当以下门槛全部满足（任一不满足即回落「人工代执行」通道，判据见消费 skill 内部标准）：
   1. **依据在先**：动作与判定口径预先记载于验证依据（change tasks / test-plans 明文；`[禁止]` 执行时临时发明）；
-  2. **目标锚定**：对象限当前被测分支派生的 ns（派生与身份权威见 `./norms/AGENTS-deploy.md` §四；与部署环境同源），动作前经只读探针确认对象归属当前环境（标签 / 命名归属）；
+  2. **目标锚定**：对象限当前被测分支派生的 ns（派生与身份权威见 `./norms/flow/AGENTS-deploy.md` §四；与部署环境同源），动作前经只读探针确认对象归属当前环境（标签 / 命名归属）；
   3. **自愈可逆**：被作用对象由控制器自动重建（如 StatefulSet / Deployment 的 pod）；`[禁止]` 触碰数据载体本体（PVC / 宿主数据目录）与 release 级对象（uninstall / scale 至 0 / 对象规格改写）；
   4. **探针取证**：动作前后只读探针取证入证据（前态 + 恢复态）；
   5. **执行留痕**：命令、时间戳与依据指针记入验证报告。
@@ -63,7 +64,7 @@
 
 - 删会话 / 删分支 / push master 等不可逆动作：失败即停；[禁止] `--force` / `branch -D` / `worktree remove --force`（`and-feature-discard` 经逐对象授权的**未合并**对象例外，见 §四）。
 - `[必须]` **宿主会话删除只经宿主工具**：DSH 下 `delete_session`（前置：会话已归档 + 代码工作已入 git + 默认 dry-run；admit / tidy / discard 任一阶段经授权均走此唯一通道，授权形态见消费 skill）是唯一合法通道；[禁止] 直接删 `~/.dsh/sessions` 等宿主文件（绕过宿主状态账）。工具不可用 → 记原因交人，[禁止] 以文件删除替代。归档（`archive_session`）是可恢复动作，不受本条不可逆约束，但同样只经宿主工具或宿主 UI。
-- `[必须]` **本地工作树**（会话工作树，消费方侧；术语见 `./norms/AGENTS-deploy.md` §五）删除**载体无关**：`git worktree remove <路径>` 与宿主受控入口（如 OpenCode `DELETE /api/worktree {projectID, directory, force}`）皆可；[必须] 以本节「删除终态四项核查」判终态。**选定一个载体后 [禁止] 混用**（先 git 移除再删宿主记录会制造不可删孤儿）；`[禁止]` 无授权 `force:true` / `--force`；删除失败 [必须] 按本节处置，`[禁止]` 回落到另一载体。目标机工作树（分支派生）归 skill（ssh 直驱目标机 git）。
+- `[必须]` **本地工作树**（会话工作树，消费方侧；术语见 `./norms/flow/AGENTS-deploy.md` §五）删除**载体无关**：`git worktree remove <路径>` 与宿主受控入口（如 OpenCode `DELETE /api/worktree {projectID, directory, force}`）皆可；[必须] 以本节「删除终态四项核查」判终态。**选定一个载体后 [禁止] 混用**（先 git 移除再删宿主记录会制造不可删孤儿）；`[禁止]` 无授权 `force:true` / `--force`；删除失败 [必须] 按本节处置，`[禁止]` 回落到另一载体。目标机工作树（分支派生）归 skill（ssh 直驱目标机 git）。
 - 会话 / 工作树删除前 [必须] 证明其内容**可完全由 git 还原**。可判定口径（三条全满足才可删，**判据按内容可还原性而非「干净与否」**）：① **无不可还原内容**——现场每一件未跟踪 / 忽略 / 已修改的文件，都须带一项可复核证据：`blob-reachable`（其 blob 在 `git rev-list --objects --all` 可达集内）或 `same-path-equal`（与任一 ref 的同路径 blob 逐字节相同）；**忽略文件 [必须] 一并判定**，且取证 [必须] 展开到**文件粒度**：`git status --porcelain --ignored=matching -uall`；其中 `!! <目录>/` 条目 [必须] **二次展开**（递归列出该目录内的文件）后再逐件取 blob——忽略目录在 git 侧始终按目录聚合，不展开即漏判。（传统 `--ignored` 连未跟踪目录也按目录聚合，`dir/` 形态无法逐件取 blob，会让判定退化为「目录无证据」而误保留或误删）——只含忽略文件的现场 `git worktree remove` 会**静默连带删除**，判据不覆盖即丢件；② 每个修改文件的工作区内容等于某 **ref 可达** 的 blob（**例外**：由**工具拥有且不承载人工改动**的生成物——如 `<声明面根>/.andops-manifest.json`（归 `andops-cli`）——不计入本条，删除前 [必须] 在报告中列明该文件与判定依据）；③ **每条被删内容都有 ref 可达落点**（受跟踪文件以 `HEAD` 为落点；**已修改件**以 ② 的同 `ref` 可达 blob 为落点；未跟踪 / 忽略件以 ① 的 `same-path-equal` / `blob-reachable` 证据为落点）。**「脏」不构成阻断**；任一内容缺证据 → 保留并记原因 + 丢失清单。纯会话回收豁免该前提。
 - `[必须]` **判据① 例外（工具生成忽略物，change `close-target-worktree-reclaim` / F-64）**：目录形态白名单 `node_modules/` / `__pycache__/` / `.pytest_cache/` / `.ruff_cache/` / `.mypy_cache/` 内的文件**免逐件 blob 证据**，[必须] 同时满足三条：① 该目录被 `.gitignore` 覆盖（`git check-ignore -q -- <路径>` 抽样成立）；② 目录内 [禁止] 含受跟踪文件（`git ls-files -- <目录>` 为空）；③ 报告逐目录列**文件数**与「工具生成、不承载人工改动」判定依据。[禁止] 把 `temp/` / `runs/` / `build/` / `dist/` 等可能承载人工产物或证据的目录纳入白名单；本例外与判据② 的生成物例外同源，不扩范围。
 - `[必须]` **三条删除通道**（可判定序列；判据正文仅在本节，消费方只写指针）：
@@ -89,4 +90,4 @@
 
 **最后更新**：2026-11-20
 **版本**：2.4
-**相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`
+**相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/flow/AGENTS-deploy.md`、`../../and-feature-qualify/references/verify-standards.md`、`../../and-feature-admit/references/integration-standards.md`、`../../and-env-tidy/references/governance-standards.md`、`../../and-feature-discard/references/`

@@ -35,7 +35,7 @@ function projectDeclPath(targetDir, profile) {
 }
 /** 部署清单所在宿主目录：已有清单 > 声明面根（含 andops.yaml）> target 的宿主目录 */
 function manifestHostDir(targetDir, target) {
-    const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
+    const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/defaults/agents-defaults.yaml `hosts` 段
     for (const host of candidates) {
         if (existsSync(path.join(targetDir, host, ".andops-manifest.json")))
             return host;
@@ -665,7 +665,7 @@ export async function applyUpdate(plan, options = {}) {
     for (const skill of plan.skills) {
         await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir, hostProfile(plan.target)), skill.name));
     }
-    const businessNorms = await deployBusinessNorms({
+    const defaultNorms = await deployDefaultNorms({
         repoRoot: plan.repoRoot,
         targetDir: plan.targetDir,
         yes: true,
@@ -673,8 +673,8 @@ export async function applyUpdate(plan, options = {}) {
         mode: "update",
         forceNorms: options.forceNorms,
     });
-    actions.push(...businessNorms);
-    if (businessNorms.some((line) => line.includes("已复制")))
+    actions.push(...defaultNorms);
+    if (defaultNorms.some((line) => line.includes("已复制")))
         faceWrites = true;
     // 清单落点与逐宿主面在计划期已定；此处只回填最终的 AGENTS 哈希，避免 apply 中途声明面生成导致落点漂移
     const manifestDoc = JSON.parse(plan.manifest.content);
@@ -839,15 +839,28 @@ async function deployManifestWithHash(opts, agentsSha) {
     await fs.writeFile(manifest.targetPath, manifest.content, "utf8");
     return [`部署清单：已写入 ${manifest.targetPath}`];
 }
-/** business 规范：复制模板到项目 `norms/business/`；未改 refresh、已改 blocked、`--force-norms` 覆盖。
- * 哈希存项目本地 `norms/business/.andops-norms.json`（不塞部署 manifest，避免与装配面清单混责）。
+/** 默认值层规范的分发集（模板源 → 项目落点）：business 与语言 / 栈默认共用同一链路。
+ * 每集独立哈希基线 `<落点>/.andops-norms.json`（不塞部署 manifest，避免与装配面清单混责）；
+ * 基线 [必须] 入库——不入库时新克隆会把全部默认值判 `blocked`。
  */
-export async function deployBusinessNorms(opts) {
-    const srcDir = path.join(opts.repoRoot, "cli", "templates", "norms", "business");
-    const dstDir = path.join(opts.targetDir, "norms", "business");
+const DEFAULT_NORM_SETS = [
+    { label: "business", src: path.join("cli", "templates", "norms", "business"), dst: path.join("norms", "business") },
+    { label: "defaults", src: path.join("cli", "templates", "norms", "defaults"), dst: path.join("norms", "defaults") },
+];
+export async function deployDefaultNorms(opts) {
+    const results = [];
+    for (const set of DEFAULT_NORM_SETS) {
+        results.push(...(await deployNormSet(opts, set.label, set.src, set.dst)));
+    }
+    return results;
+}
+/** 单集分发：未改 refresh、已改 blocked、`--force-norms` 覆盖。 */
+async function deployNormSet(opts, label, srcRel, dstRel) {
+    const srcDir = path.join(opts.repoRoot, srcRel);
+    const dstDir = path.join(opts.targetDir, dstRel);
     const ledgerPath = path.join(dstDir, ".andops-norms.json");
     if (!(await pathExists(srcDir))) {
-        return ["norms/business：模板缺失，跳过"];
+        return [`norms/${label}：模板缺失，跳过`];
     }
     let ledger = {};
     try {
@@ -869,18 +882,18 @@ export async function deployBusinessNorms(opts) {
         const currentSha = exists ? sha256(await fs.readFile(dst, "utf8")) : null;
         const untouched = exists && ledger[entry.name] === currentSha;
         if (exists && !untouched && !opts.forceNorms) {
-            results.push(`norms/business：${entry.name} 已改，blocked（--force-norms 可覆盖）`);
+            results.push(`norms/${label}：${entry.name} 已改，blocked（--force-norms 可覆盖）`);
             continue;
         }
         await fs.mkdir(dstDir, { recursive: true });
         await fs.writeFile(dst, srcText, "utf8");
         ledger[entry.name] = srcSha;
-        results.push(`norms/business：${entry.name} ${exists ? (untouched ? "已刷新" : "已强制覆盖") : "已复制"}`);
+        results.push(`norms/${label}：${entry.name} ${exists ? (untouched ? "已刷新" : "已强制覆盖") : "已复制"}`);
     }
     await fs.writeFile(ledgerPath, JSON.stringify(ledger, null, 2) + "\n", "utf8");
     return results;
 }
-/** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → business 规范 → manifest */
+/** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → 默认值层规范 → manifest */
 export async function deployInit(opts) {
     const deployOpts = { ...opts, mode: "init", target: opts.target ?? "opencode" };
     const results = [];
@@ -910,7 +923,7 @@ export async function deployInit(opts) {
     results.push(...(await copySkills(deployOpts)));
     results.push(...(await deployDeclaration(deployOpts)));
     results.push(...(await deployMachinesFace(deployOpts)));
-    results.push(...(await deployBusinessNorms(deployOpts)));
+    results.push(...(await deployDefaultNorms(deployOpts)));
     results.push(...(await deployManifestWithHash(deployOpts, agentsSha)));
     return { results, agentsSha };
 }

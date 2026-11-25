@@ -54,6 +54,8 @@ def check_contract_file(path: Path, require_metadata: bool) -> list[str]:
     if not path.is_file():
         return [f"契约缺失：{path.name}"]
     text = path.read_text(encoding="utf-8")
+    if text.startswith("<!-- andops:snapshot"):
+        text = text.split("\n", 1)[1] if "\n" in text else ""
     if not text.startswith("# "):
         findings.append(f"{path.name}：缺 `# ` 标题")
     if "\n## " not in text and not text.startswith("## "):

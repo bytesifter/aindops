@@ -1,6 +1,7 @@
+<!-- andops:snapshot from norms/core/evidence-contract.md @ 9e0b76015f14 -->
 # 证据契约（Evidence Contract）
 
-本文件是 AndOps 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/AGENTS-test.md` §1.1 / §3.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
+本文件是 AndOps 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/core/AGENTS-test.md` §1.1；证据形状见 `../../norms/flow/AGENTS-test-flow.md` §1.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -54,10 +55,10 @@ evidence = summary.json（机器读） + report.md（人读）
 | 非迭代执行单元 | 显式 `EV_ROOT` 指定的临时面（不入库、不常驻、轮次即弃） |
 | 原始留档 | 证据根下 `runs/<ts>-<指纹前 7 位>/` |
 
-- 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/AGENTS-test.md` §3.2）。
+- 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/flow/AGENTS-test-flow.md` §1.2）。
 - [禁止] 第三处证据根；[禁止] 只留目标机不回传。
 
-- **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `../../norms/AGENTS-test.md` §3.2（本文件只留指针，不复述落点规则与判据命令）。
+- **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `../../norms/flow/AGENTS-test-flow.md` §1.2（本文件只留指针，不复述落点规则与判据命令）。
 
 ## 五、校验
 
@@ -73,4 +74,4 @@ evidence = summary.json（机器读） + report.md（人读）
 
 **最后更新**：2026-11-22
 **版本**：2.2
-**相关文件**：`../../norms/AGENTS-test.md`（§1.1 / §3.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`
+**相关文件**：`../../norms/core/AGENTS-test.md`（§1.1）、`../../norms/flow/AGENTS-test-flow.md`（§1.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

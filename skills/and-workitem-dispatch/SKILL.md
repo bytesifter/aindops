@@ -79,7 +79,7 @@ metadata:
 ## 标准驱动
 
 - 派发六步、取数判据、失败矩阵、承接格式、落库 [必须] 引用 `../and-workitem-register/references/ledger-standards.md`。
-- 取数判据消费 `./norms/AGENTS-priority.md` §五-§六；数值取 `agents-defaults.yaml` `priority` 段。
+- 取数判据消费 `./norms/flow/AGENTS-priority.md` §五-§六；数值取 `agents-defaults.yaml` `priority` 段。
 - 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）

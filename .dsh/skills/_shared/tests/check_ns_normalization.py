@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[ns] `ns` 归一规则的可执行校验（规则正文见 norms/AGENTS-deploy.md §四）。
+"""[ns] `ns` 归一规则的可执行校验（规则正文见 norms/flow/AGENTS-deploy.md §四）。
 
 判据：
   1. 对本仓**真实分支名**套用规则，产出 [必须] 是合法 DNS-1123 名（`[a-z0-9-]`、不以 `-` 起止、≤63）；

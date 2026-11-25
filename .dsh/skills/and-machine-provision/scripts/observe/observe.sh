@@ -47,7 +47,7 @@ probe="$(cat <<'PROBE'
 set -uo pipefail
 # 段界与投影：缺段界键仅在有尺寸采集（默认模式）时 fail-fast；投影模式无尺寸采集不依赖
 if [ "${AM_NO_SIZE:-0}" != "1" ]; then
-    : "${OBSERVE_SECTION_TIMEOUT:?缺 OBSERVE_SECTION_TIMEOUT：见 norms/agents-defaults.yaml 的 machine.observe_section_timeout（由调用方注入）}"
+    : "${OBSERVE_SECTION_TIMEOUT:?缺 OBSERVE_SECTION_TIMEOUT：见 norms/defaults/agents-defaults.yaml 的 machine.observe_section_timeout（由调用方注入）}"
 fi
 N_TRUNC=0
 # 活 ns 快照（一次采集一个时点）：逐镜像归属判定经 fl_live_ns 读缓存，
@@ -67,7 +67,7 @@ szof() {
     if [ "${rc:-0}" -eq 124 ]; then N_TRUNC=$((N_TRUNC+1)); printf '?'; return 0; fi
     printf '%s' "${s}"
 }
-DIR="${ANDOPS_HOME:?缺 ANDOPS_HOME：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+DIR="${ANDOPS_HOME:?缺 ANDOPS_HOME：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 # 1) 组件独占数据（保护集合；机器自证）——机器域
 for d in "${FL_PROTECTED[@]:-}"; do
@@ -81,7 +81,7 @@ for d in /root/andops-* /root/*-prep; do
     emit machine intermediate "$d" "$(szof "$d")" 机器 fs yes "机器自建暂存/prep(用完即弃)"
 done
 # 3) 制品缓存（二进制）+ 构建缓存（组件 GC）
-if [ -d "${CACHE_DIR:?缺 CACHE_DIR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" ]; then
+if [ -d "${CACHE_DIR:?缺 CACHE_DIR：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}" ]; then
     emit machine cache "${CACHE_DIR}" "$(szof "${CACHE_DIR}")" 机器 fs yes "二进制制品缓存"
 fi
 if [ "${AM_NO_SIZE:-0}" != "1" ] && command -v buildctl >/dev/null 2>&1; then

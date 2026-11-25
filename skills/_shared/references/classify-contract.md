@@ -1,3 +1,4 @@
+<!-- andops:snapshot from norms/core/classify-contract.md @ acfcc4dded1f -->
 # 处置判定引擎契约（worktree_classify.py）
 
 本文件是 `worktree_classify.py` 的处置判定口径契约，供 AI 引用核对，不内嵌默认常量。

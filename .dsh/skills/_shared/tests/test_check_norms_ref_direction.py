@@ -30,7 +30,7 @@ ROOT_AGENTS = "\n".join([
     "",
     "| 文件 | 用途 | 触发条件 |",
     "|------|------|----------|",
-    "| **./norms/AGENTS-article.md** | 技术文章写作规范 | 存在 articles/ 产物时 |",
+    "| **./norms/core/AGENTS-article.md** | 技术文章写作规范 | 存在 articles/ 产物时 |",
     "",
     "## 三、使用方式",
     "",
@@ -48,8 +48,8 @@ def make_root(tmp_path, docs_lines, root_sec2_lines=None):
             "## 三、使用方式", "\n".join(root_sec2_lines) + "\n\n## 三、使用方式"
         )
     (tmp_path / "AGENTS.md").write_text(body, encoding="utf-8")
-    nd = tmp_path / "norms"
-    nd.mkdir()
+    nd = tmp_path / "norms" / "core"
+    nd.mkdir(parents=True)
     (nd / "AGENTS-article.md").write_text(ARTICLE_MD, encoding="utf-8")
     (nd / "AGENTS-docs.md").write_text(
         "# AGENTS-docs.md 文档规范\n\n" + "\n".join(docs_lines) + "\n",
@@ -69,7 +69,7 @@ def run_check(root):
 def test_ref_direction_selfcontained_ok(tmp_path):
     root = make_root(tmp_path, [
         "- 出处闸门（本条为正文的本地完整表述；articles 的闸门权威仍是 "
-        "`./norms/AGENTS-article.md` §3.4，两者按产物分工、互不替代）："
+        "`./norms/core/AGENTS-article.md` §3.4，两者按产物分工、互不替代）："
         "正文每个断言 [必须] 属三类之一。",
     ])
     assert run_check(root) == []
@@ -79,7 +79,7 @@ def test_ref_direction_selfcontained_ok(tmp_path):
 
 def test_ref_direction_bearing_flagged(tmp_path):
     root = make_root(tmp_path, [
-        "- [必须] 出处三类判据以 `./norms/AGENTS-article.md` §3.4 为准，三类皆不属则删。",
+        "- [必须] 出处三类判据以 `./norms/core/AGENTS-article.md` §3.4 为准，三类皆不属则删。",
     ])
     findings = run_check(root)
     assert len(findings) == 1
@@ -94,8 +94,8 @@ def test_ref_direction_bearing_flagged(tmp_path):
 
 def test_ref_direction_navigation_exempt(tmp_path):
     root = make_root(tmp_path, [
-        "- 骨架参考见 `./norms/AGENTS-article.md` §3.2。",
-        "- 术语索引：`./norms/AGENTS-article.md` §3.4。",
+        "- 骨架参考见 `./norms/core/AGENTS-article.md` §3.2。",
+        "- 术语索引：`./norms/core/AGENTS-article.md` §3.4。",
     ])
     assert run_check(root) == []
 
@@ -104,14 +104,14 @@ def test_ref_direction_navigation_exempt(tmp_path):
 
 def test_ref_direction_nav_prefix_with_modal_exempt(tmp_path):
     root = make_root(tmp_path, [
-        "- [必须] 以被测单位计量义务（声明 schema 见 `./norms/AGENTS-article.md` §3.4）。",
+        "- [必须] 以被测单位计量义务（声明 schema 见 `./norms/core/AGENTS-article.md` §3.4）。",
     ])
     assert run_check(root) == []
 
 
 def test_ref_direction_routing_table_exempt(tmp_path):
     root = make_root(tmp_path, [], root_sec2_lines=[
-        "| **./norms/AGENTS-article.md** | 文章规范（[禁止] 空壳章节） | 存在 articles/ 时 |",
+        "| **./norms/core/AGENTS-article.md** | 文章规范（[禁止] 空壳章节） | 存在 articles/ 时 |",
     ])
     assert run_check(root) == []
 
@@ -120,7 +120,7 @@ def test_ref_direction_routing_table_exempt(tmp_path):
 
 def test_ref_direction_in_paren_exempt(tmp_path):
     root = make_root(tmp_path, [
-        "- [禁止] 借用部署域实体「应用」（`./norms/AGENTS-article.md` §3.4）作计量锚。",
-        "- 缺口判 fail（fail-closed，与 `./norms/AGENTS-article.md` §3.4 核对同构），[禁止] 记入跳过。",
+        "- [禁止] 借用部署域实体「应用」（`./norms/core/AGENTS-article.md` §3.4）作计量锚。",
+        "- 缺口判 fail（fail-closed，与 `./norms/core/AGENTS-article.md` §3.4 核对同构），[禁止] 记入跳过。",
     ])
     assert run_check(root) == []

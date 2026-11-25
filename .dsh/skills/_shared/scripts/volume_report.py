@@ -78,7 +78,7 @@ def measure(root: Path, budget: dict | None = None) -> dict:
 
 def load_budget(root: Path) -> dict | None:
     """从 agents-defaults.yaml 读 volume 段（极简解析：volume: 下两层键值）。"""
-    path = root / "norms" / "agents-defaults.yaml"
+    path = root / "norms" / "defaults" / "agents-defaults.yaml"
     if not path.is_file():
         return None
     in_volume = False

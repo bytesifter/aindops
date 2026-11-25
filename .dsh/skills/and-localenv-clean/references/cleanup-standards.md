@@ -270,7 +270,7 @@ deny-list 由机器声明提供，命中判定为**路径包含**（目标等于
 
 ### 7.1 落点与形态
 
-每次运行 [必须] 在 `dev-notes/host/<hostname>/` 下产出四类产物（受众三面归位，定义见 `norms/AGENTS-writing.md` §11.1：`result.json` / `ledger.jsonl` / `suggestions.json` = 机器读面，`<yyyyMMdd-HHmmss>.md` = 人读面；结构以本文件为权威、不迁模板根）：
+每次运行 [必须] 在 `dev-notes/host/<hostname>/` 下产出四类产物（受众三面归位，定义见 `norms/core/AGENTS-writing.md` §11.1：`result.json` / `ledger.jsonl` / `suggestions.json` = 机器读面，`<yyyyMMdd-HHmmss>.md` = 人读面；结构以本文件为权威、不迁模板根）：
 
 | 产物 | 形态 | 写入方式 |
 |------|------|----------|
@@ -399,4 +399,4 @@ marker 探测 [禁止] 递归读取目录内容：只做固定相对位置的 `T
 
 **最后更新**：2026-11-03
 **版本**：0.18
-**相关文件**：../SKILL.md（执行入口与安全红线）、../../_shared/references/safety-redlines.md（共享安全地板）、./norms/AGENTS-skill.md（skill 开发规范）
+**相关文件**：../SKILL.md（执行入口与安全红线）、../../_shared/references/safety-redlines.md（共享安全地板）、./norms/core/AGENTS-skill.md（skill 开发规范）

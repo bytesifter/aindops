@@ -4,7 +4,7 @@
 
 - **本文**：声明契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/declaration-contract.md`](../../../skills/_shared/references/declaration-contract.md)。
 - **读者**：项目接入者、skill 作者、入口维护者。
-- **不覆盖**：部署域规则正文（归 `norms/AGENTS-deploy.md` §九 / §十）；装配动作（归 `system-model.md` §6）。
+- **不覆盖**：部署域规则正文（归 `norms/flow/AGENTS-deploy.md` §九 / §十）；装配动作（归 `system-model.md` §6）。
 
 ## 2. 声明面
 

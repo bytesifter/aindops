@@ -4,7 +4,7 @@
 # @desc:      构建组件算力上限的【声明面】守卫（确定性、离线）：
 #             (a) 静态：configure-buildkit 的 CPU 上限 [必须] 走「声明面注入 + 缺失即失败」形式
 #                 （`${BUILDKIT_CPU_QUOTA:?…}`）；[禁止] 内联字面缺省——缺省唯一权威在
-#                 norms/agents-defaults.yaml 的 machine.buildkit_cpu_quota；
+#                 norms/defaults/agents-defaults.yaml 的 machine.buildkit_cpu_quota；
 #                 且 [必须] 把该值写进 systemd unit 的 [Service]（见 machine-standards.md §4.11）。
 #             (b) 语义：声明面键**存在**时取声明值；**缺失**时立即失败（不回落字面默认）。
 #             可执行负向：`AM_BUILDKIT_SCRIPT=<带内联字面缺省的脚本> bash cpu-quota-default.test.sh` 应失败。

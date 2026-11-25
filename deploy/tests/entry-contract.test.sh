@@ -3,7 +3,7 @@
 # @component: andops-deploy-domain/tests/entry-contract
 # @desc:      部署域入口动词契约校验（宿主侧执行；AM_CONTRACT_GUARD=1 防递归）：
 #             (5)  recycle 契约场景矩阵 —— 假 kubectl / 假 curl 桩（临时目录 PATH
-#                  注入，离线确定性，不依赖集群；判据 norms/AGENTS-deploy.md §3.2）：
+#                  注入，离线确定性，不依赖集群；判据 norms/flow/AGENTS-deploy.md §3.2）：
 #                  a 幂等重入 rc=0（已不存在）/ b 正常回收 rc=0（已回收）/
 #                  c 仍被引用 rc=0（附引用方，记「不应删」）/ d 删除失败 rc=1 /
 #                  e 判据不可得（快照失败 + 候选非空）rc=0、候选记「不应删」、ns 照删 /
@@ -11,7 +11,7 @@
 #                  g 逐类记因（采集失败报因点名失败类型）/ h 目标事实不可得 rc=2 全停（零删除、ns 不删），
 #                  + --json 机器读面可解析与四态 / 聚合退出码断言；
 #             (7)  job_run 等待谓词契约三场景 —— 同假 kubectl 桩，离线确定性（判据
-#                  norms/AGENTS-deploy.md §3.3 等待语义早失败义务）：a 失败早返回（首查即
+#                  norms/flow/AGENTS-deploy.md §3.3 等待语义早失败义务）：a 失败早返回（首查即
 #                  Failed 含 reason：输出 Job 名 + reason=、调用序列轮询 GET 而非长 timeout
 #                  wait、logs 转储被调用）/ b 首查空 conditions 次查 Complete（空 conditions
 #                  继续等待；新旧实现皆绿的回归守卫）/ c 恒进行态 + ANDOPS_JOB_WAIT_BUDGET
@@ -478,7 +478,7 @@ t "(5-l) 报告含「已不存在」" "1" "$(grep -q '已不存在' "${OUT}" && 
 t "(5-l) ns 未删（幂等命中即返）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 
 # ================================================================
-# (7) job_run 等待谓词契约三场景（离线；判据 norms/AGENTS-deploy.md §3.3 等待语义早失败义务）
+# (7) job_run 等待谓词契约三场景（离线；判据 norms/flow/AGENTS-deploy.md §3.3 等待语义早失败义务）
 # ================================================================
 # 驱动方式：test --layer unit --app cli 全链进 job_run（假 kubectl 桩接管 ns / apply / 终态读 /
 # logs 面，ANDOPS_HOME 沙箱化 JOB_OUT）。断言经 stderr 标记与 kubectl 调用留痕代理判定——桩即时
@@ -1021,7 +1021,7 @@ t "(12-c) 不存在的 env 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || e
 t "(12-c) 报错含 env 文件不存在" "1" "$(grep -q 'deploy/envs/nope.env' "${E2E_ERR}" && echo 1 || echo 0)"
 
 # ================================================================
-# (13) 层内并行执行与计量契约（离线；判据 design.md D2-D8 与 norms/AGENTS-deploy.md
+# (13) 层内并行执行与计量契约（离线；判据 design.md D2-D8 与 norms/flow/AGENTS-deploy.md
 #      §三「层内并行执行语义」）：static --async 全形态 / wait NotFound 分型 / systest
 #      worker 池装配与 suites.rc 计量 / 控制律 / 指纹调用级缓存 / 并行提交义务。
 # ================================================================
@@ -1234,7 +1234,7 @@ if command -v kubectl >/dev/null 2>&1; then
     t "(5r) recycle 重入 rc=0（「已不存在」路径）" "0" "${rc}"
 
     # ---- (6) e2e 全动词演练（GUARD=1：入口 e2e 末步会反向调用本测试，置位截断防递归）----
-    #      retire-fallback：无迭代目录 = 拒跑（回落收容退役，AGENTS-test.md §3.2 修订）——
+    #      retire-fallback：无迭代目录 = 拒跑（回落收容退役，AGENTS-test-flow.md §1.2 修订）——
     #      两种合法路径：建迭代目录三件套 / 显式 EV_ROOT 沙箱模式（默认模式即拒）。
     FEATDIR="$(printf '%s' "${BRANCH}" | sed 's#^feature/##; s#/#-#g')"
     rc=0; env -u EV_ROOT -u EV_LATEST AM_CONTRACT_GUARD=1 bash "${ENTRY}" test --layer e2e --env test --branch "${BRANCH}" >/dev/null 2>"${ERR}" || rc=$?
@@ -1344,7 +1344,7 @@ t "(15-b) e2e 契约步 env -u 形态守卫" "1" \
       "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/deploy/deploy.sh" && echo 1 || echo 0)"
 
 # ================================================================
-# (16) check --json 位序无关契约（F-91，离线；判据 norms/AGENTS-deploy.md §三 就绪读面）
+# (16) check --json 位序无关契约（F-91，离线；判据 norms/flow/AGENTS-deploy.md §三 就绪读面）
 # ================================================================
 # 桩形态出处（防与真实形态漂移）：verb_check 的唯一 kubectl 调用面 = 裸 `get ns` 探针；
 # curl registry tags 恒连接失败（走 fail 档 → overall=fail 且 reason 非空；键集契约不变）。

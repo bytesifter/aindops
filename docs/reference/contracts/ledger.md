@@ -4,7 +4,7 @@
 
 - **本文**：台账契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/ledger-contract.md`](../../../skills/_shared/references/ledger-contract.md)。
 - **读者**：admit / tidy / discard / ledger 作者、治理者。
-- **不覆盖**：台账 schema（在 `dev-notes/issues.md` / `backlog.md` 文件头）；定级判据（归 `norms/AGENTS-priority.md`）。
+- **不覆盖**：台账 schema（在 `dev-notes/issues.md` / `backlog.md` 文件头）；定级判据（归 `norms/flow/AGENTS-priority.md`）。
 
 ## 2. 对象与生命周期
 

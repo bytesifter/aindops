@@ -1,6 +1,7 @@
+<!-- andops:snapshot from norms/core/declaration-contract.md @ b3f6db29028a -->
 # 声明契约（Declaration Contract）
 
-本文件是 AndOps 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
+本文件是 AndOps 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -49,4 +50,4 @@
 
 **最后更新**：2026-11-13
 **版本**：2.0
-**相关文件**：`../../norms/AGENTS-deploy.md` §九 / §十、`../../application.md` §3 / §4、`./declaration_root.py`、`../tests/check_declaration_keys.py`
+**相关文件**：`../../norms/flow/AGENTS-deploy.md` §九 / §十、`../../application.md` §3 / §4、`./declaration_root.py`、`../tests/check_declaration_keys.py`

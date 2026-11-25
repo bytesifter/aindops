@@ -310,5 +310,13 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 - **多宿主**：`--target opencode`（默认，命令面 + 技能副本）或 `dsh`（仅技能副本，无命令面）；部署清单为**单份**，落在声明面根（含 `andops.yaml` 的宿主目录），以 `targets` 数组与逐宿主 `faces` 记录已装宿主
 - **`and update` 默认遍历全部已装宿主**（按 manifest 的 `targets`）；`--target` 显式只更一个
 - **声明面根**（`.opencode/` 或 `.dsh/`，含 `andops.yaml` 者）：`andops.yaml` / `machines/` / `exec-env.local.env` / 部署清单一律落在其下；两者同时存在判「声明面分裂」（`and-env-diagnose` 记红，CLI 取先存在者）
+- **宿主信息权威分工**：装配面布局（`hostDir` / `skillsSubdir` / `commandsSubdir` / `machinesSubdir` / `manifestFile`）以 `cli/src/hosts.ts` 的 `HOST_PROFILES` 为唯一权威；声明面根候选目录（`dirs` / `marker`）以 `norms/defaults/agents-defaults.yaml` 的 `hosts` 段为唯一权威（读者 `declaration_root.py` / `declaration_root.sh`）。两处互指、不复述
 - **存量全局配置**：CLI 不写 opencode 全局配置；历史全局 `and-*.md` 与全局 `skills` 数组可按需手动清理
 - **项目侧副本**：`.opencode/skills/` 是副本，随项目 git 走；更新由 `and update` 负责
+
+## 默认值层规范分发
+
+- **分发集**：`business`（业务可改约定）与 `defaults`（语言 / 栈默认）共用同一链路；模板源 `cli/templates/norms/<集>/` → 项目落点 `norms/<集>/`。
+- **语义**：新文件 → `已复制`；未改 → `已刷新`；已改且与基线不一致 → `blocked`（`--force-norms` 显式覆盖）；模板缺失 → 跳过。
+- **基线**：每集独立 `<落点>/.andops-norms.json`（上次部署的哈希），[必须] 入库——不入库时新克隆后基线丢失，`and update` 会把全部默认值判 `blocked`。
+- **覆盖公式**：项目扩展 > 默认值 > 流程层 > 核心层（核心层不可覆盖，见根 `AGENTS.md` §二）。

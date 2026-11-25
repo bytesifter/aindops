@@ -64,6 +64,25 @@ class NormRef:
         return self.anchor is not None
 
 
+def _find_norm(norms_root: Path, filename: str) -> Path | None:
+    """在 `norms/` 下找规范文件：先顶层，再按层子目录（core / flow / defaults）。
+
+    归属层目录（`norms/core` / `norms/flow` / `norms/defaults`）是四层模型的物理落点，
+    skill / 守卫的远引仍按文件名消费（`AGENTS-test.md`），由本函数解析到实际落点。
+    """
+    direct = norms_root / filename
+    if direct.is_file():
+        return direct
+    for layer in ("core", "flow", "defaults"):
+        candidate = norms_root / layer / filename
+        if candidate.is_file():
+            return candidate
+    for candidate in sorted(norms_root.glob("**/" + filename)):
+        if candidate.is_file() and "business" not in candidate.parts:
+            return candidate
+    return None
+
+
 def parse_norm_ref(norm_ref: str) -> NormRef:
     """拆分 `AGENTS-x.md#§y` 为文件名与锚；[禁止] 路径穿越（文件名仅取末段）。"""
     if "#" in norm_ref:
@@ -118,18 +137,18 @@ def resolve(project_root: Path, norm_ref: str) -> Path:
     project_root = project_root.resolve()
     tried: list[str] = []
 
-    # 步骤 1：项目本地 norms/
-    local = project_root / "norms" / ref.file
-    tried.append(str(local))
-    if local.is_file():
+    # 步骤 1：项目本地 norms/（按层子目录解析）
+    local = _find_norm(project_root / "norms", ref.file)
+    tried.append(str(project_root / "norms" / ref.file))
+    if local is not None:
         return local
 
     # 步骤 2：AGENTS.md 指针 → 目标仓库根 norms/
     target_root = _pointer_target_root(project_root)
     if target_root is not None:
-        remote = target_root / "norms" / ref.file
-        tried.append(str(remote))
-        if remote.is_file():
+        remote = _find_norm(target_root / "norms", ref.file)
+        tried.append(str(target_root / "norms" / ref.file))
+        if remote is not None:
             return remote
 
     raise NormUnreachableError(

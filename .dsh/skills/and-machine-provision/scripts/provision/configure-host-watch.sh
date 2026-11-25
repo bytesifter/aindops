@@ -13,10 +13,10 @@
 # ================================================================
 set -euo pipefail
 
-HOST_BASELINE_OS_FAMILY="${HOST_BASELINE_OS_FAMILY:?缺 HOST_BASELINE_OS_FAMILY：见 norms/agents-defaults.yaml 的 machine.host_baseline.os_family（由调用方注入）}"
-HOST_BASELINE_OS_MIN="${HOST_BASELINE_OS_MIN:?缺 HOST_BASELINE_OS_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.os_min（由调用方注入）}"
-HOST_BASELINE_KERNEL_MIN="${HOST_BASELINE_KERNEL_MIN:?缺 HOST_BASELINE_KERNEL_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.kernel_min（由调用方注入）}"
-HOST_BASELINE_APPARMOR_MIN="${HOST_BASELINE_APPARMOR_MIN:?缺 HOST_BASELINE_APPARMOR_MIN：见 norms/agents-defaults.yaml 的 machine.host_baseline.apparmor_min（由调用方注入）}"
+HOST_BASELINE_OS_FAMILY="${HOST_BASELINE_OS_FAMILY:?缺 HOST_BASELINE_OS_FAMILY：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.os_family（由调用方注入）}"
+HOST_BASELINE_OS_MIN="${HOST_BASELINE_OS_MIN:?缺 HOST_BASELINE_OS_MIN：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.os_min（由调用方注入）}"
+HOST_BASELINE_KERNEL_MIN="${HOST_BASELINE_KERNEL_MIN:?缺 HOST_BASELINE_KERNEL_MIN：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.kernel_min（由调用方注入）}"
+HOST_BASELINE_APPARMOR_MIN="${HOST_BASELINE_APPARMOR_MIN:?缺 HOST_BASELINE_APPARMOR_MIN：见 norms/defaults/agents-defaults.yaml 的 machine.host_baseline.apparmor_min（由调用方注入）}"
 
 log() { printf '[configure-host-watch] %s\n' "$*"; }
 die() { printf '[configure-host-watch][ERROR] %s\n' "$*" >&2; exit 1; }
@@ -39,7 +39,7 @@ trap 'rm -rf "${STAGE}"' EXIT
 # ---- 1) 下限配置（字面量只来自注入键，[禁止] 在本脚本内写死版本）----
 cat > "${STAGE}/host-baseline.conf" <<EOF
 # 由 and-machine-provision ensure-host-watch 生成（[禁止] 手改）
-# 下限值来源唯一：norms/agents-defaults.yaml 的 machine.host_baseline
+# 下限值来源唯一：norms/defaults/agents-defaults.yaml 的 machine.host_baseline
 HOST_BASELINE_OS_FAMILY='${HOST_BASELINE_OS_FAMILY}'
 HOST_BASELINE_OS_MIN='${HOST_BASELINE_OS_MIN}'
 HOST_BASELINE_KERNEL_MIN='${HOST_BASELINE_KERNEL_MIN}'

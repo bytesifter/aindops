@@ -7,6 +7,7 @@ import { detectLinkedWorktree, isInstalledProject } from "../dist/project.js";
 import {
   applyUpdate,
   buildUpdatePlan,
+  deployDefaultNorms,
   deployInit,
   planStatus,
   projectManifestPath,
@@ -253,5 +254,28 @@ test("源仓库 init：AGENTS 跳过，manifest 哈希为 null", async () => {
   await makeFakeRepo(repo);
   await deployInit({ repoRoot: repo, targetDir: repo, yes: true });
   assert.equal((await readManifest(repo)).manifest.agentsMdSha256, null);
+  await cleanup(root);
+});
+
+test("默认值层分发：基线丢失才 blocked，未改 refresh", async () => {
+  const root = await tempDir();
+  const repo = path.join(root, "repo");
+  const project = path.join(root, "proj");
+  await makeFakeRepo(repo);
+  const tplDir = path.join(repo, "cli", "templates", "norms", "defaults");
+  await fs.mkdir(tplDir, { recursive: true });
+  await fs.writeFile(path.join(tplDir, "code-ts.md"), "# ts default\n", "utf8");
+  await fs.mkdir(project, { recursive: true });
+
+  const first = await deployDefaultNorms({ repoRoot: repo, targetDir: project, yes: true });
+  assert.ok(first.some((line) => line.includes("norms/defaults：code-ts.md 已复制")));
+
+  const second = await deployDefaultNorms({ repoRoot: repo, targetDir: project, yes: true });
+  assert.ok(second.some((line) => line.includes("已刷新")));
+
+  await fs.writeFile(path.join(project, "norms", "defaults", "code-ts.md"), "# edited\n", "utf8");
+  await fs.rm(path.join(project, "norms", "defaults", ".andops-norms.json"), { force: true });
+  const third = await deployDefaultNorms({ repoRoot: repo, targetDir: project, yes: true });
+  assert.ok(third.some((line) => line.includes("已改，blocked")));
   await cleanup(root);
 });

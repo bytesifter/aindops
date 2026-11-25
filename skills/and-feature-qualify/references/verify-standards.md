@@ -26,20 +26,20 @@
 |---|----|--------------------|----------|
 | 1 | 执行入口 | 入口不符 → 停，[禁止] 换入口重试 | `../../_shared/references/safety-redlines.md` §一 |
 | 2 | 改动门槛 | 相对 master 无 diff 且无未提交改动（含文档 / 配置）→ 停下报告，[禁止] 空跑 | 本文件 §四 步骤 1 |
-| 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/AGENTS-openspec.md` §六 |
-| 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/AGENTS-openspec.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
-| 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → 按 `reasons` 的补课路径补齐后重跑（fail-closed） | `../../../norms/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
-| 6 | 计划表态装配 | 读迭代 `test-plan.md` 的 `` ```test-stances `` 段，按三态装配本轮层 | `../../../norms/AGENTS-test.md` §1.3 |
+| 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/flow/AGENTS-openspec.md` §六 |
+| 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/flow/AGENTS-openspec.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
+| 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → 按 `reasons` 的补课路径补齐后重跑（fail-closed） | `../../../norms/core/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
+| 6 | 计划表态装配 | 读迭代 `test-plan.md` 的 `` ```test-stances `` 段，按三态装配本轮层 | `../../../norms/core/AGENTS-test.md` §1.3 |
 | 7 | 本地镜像同步 | 本轮改动命中 `skills/` → 运行 `python skills/_shared/local_copy_sync.py` 并留痕；未命中记「不适用（本轮未改 skills/）」 | 本 skill 私有编排列；同步脚本 `../../_shared/local_copy_sync.py` |
-| 8 | 机器取值自查 | 取引擎 `machine_pinning` 字段（advisory，非阻断）；`dated` 条目与 `exempted_changes` 不提示；同刻落 `machines/active` 环境快照 | `../../../norms/AGENTS-deploy.md` §九 |
+| 8 | 机器取值自查 | 取引擎 `machine_pinning` 字段（advisory，非阻断）；`dated` 条目与 `exempted_changes` 不提示；同刻落 `machines/active` 环境快照 | `../../../norms/flow/AGENTS-deploy.md` §九 |
 | 9 | C 表闭集 | 迭代 `lifecycle.json` 逐行校验：`python skills/_shared/tests/check_lifecycle_object_list.py <仓库根>`（脚本递归扫描 `lifecycle.json`，参数是仓库根而非迭代目录），红即停（[禁止] 以「admit 会手改」放行） | `../../_shared/references/lifecycle-object-contract.md` §四；检查器 `../../_shared/tests/check_lifecycle_object_list.py` |
 | 10 | 报告体例 | `python skills/_shared/tests/check_report_schema.py --type qualify <报告路径>`，红即停（只对**本轮产出**报告；历史冻结报告不回改） | `../../_shared/references/report-contract.md` §四 / §七；检查器 `../../_shared/tests/check_report_schema.py` |
-| 11 | 收证集合相等 | 迭代 `test-reports/runs/` 与目标机本轮 `runs/` 文件名集合相等（逐件 blob 比对）→ 不等记「回传失败（项名）」；无法比对记 `not_executed` + 原因，[禁止] 伪造绿 | 本文件 §7.1；`../../../norms/AGENTS-test.md` §3.2 |
+| 11 | 收证集合相等 | 迭代 `test-reports/runs/` 与目标机本轮 `runs/` 文件名集合相等（逐件 blob 比对）→ 不等记「回传失败（项名）」；无法比对记 `not_executed` + 原因，[禁止] 伪造绿 | 本文件 §7.1；`../../../norms/flow/AGENTS-test-flow.md` §1.2 |
 | 12 | C 实例存在 | 本轮迭代 `dev-notes/feature/<迭代>/lifecycle.json` [必须] 存在且含 `iteration` / `branch` / `objects[]`（引擎 `worktree_merge_check.py` 的 `lifecycle_instance` 判定，按 `iteration_binding` 迭代集定位）；缺件 / 解析失败 / 结构非法红即停，[禁止] 以「admit 会补」放行（修复路径 = F-161；审计面「无实例=通过」语义不变，见 `../../_shared/tests/check_lifecycle_object_list.py`） | `../../_shared/references/lifecycle-object-contract.md` §四；引擎 `../../_shared/worktree_merge_check.py` |
 | 12 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
 
-- **第 5 门的纯文档豁免**（本 skill 的消费方式）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（第 6 门随之整体不适用，G3 记 `not_applicable`）；声明与复核结论 `pure_doc` 留痕。判据指针 `../../../norms/AGENTS-docs.md` §1.8「纯文档迭代豁免」——豁免的**成立条件**由该节定义，本文件只写「豁免成立后本 skill 怎么消费」。
-- **第 6 门的三态消费方式**（语义由 `../../../norms/AGENTS-test.md` §1.3 定义）：`needed` → 有证据义务；`not_needed` + 非空 `reason` → 显式豁免、不产生证据义务；`not_needed` 而 `reason` 空 / 段或层缺失 / 畸形 → 视同 `needed`（从严）。[禁止] 由任务文本关键词推断激活立场。
+- **第 5 门的纯文档豁免**（本 skill 的消费方式）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（第 6 门随之整体不适用，G3 记 `not_applicable`）；声明与复核结论 `pure_doc` 留痕。判据指针 `../../../norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」——豁免的**成立条件**由该节定义，本文件只写「豁免成立后本 skill 怎么消费」。
+- **第 6 门的三态消费方式**（语义由 `../../../norms/core/AGENTS-test.md` §1.3 定义）：`needed` → 有证据义务；`not_needed` + 非空 `reason` → 显式豁免、不产生证据义务；`not_needed` 而 `reason` 空 / 段或层缺失 / 畸形 → 视同 `needed`（从严）。[禁止] 由任务文本关键词推断激活立场。
 - [必须] 任一判定与理由 **留痕**（写入验证报告）。[禁止] 未经人判即对未完成 / 不可判定 change 继续验证或推送。
 - [必须] 前置门禁阻断时，把引擎 `reverify` 重验指引块**原样透传**进验证报告作为补课事实基座（指纹 / 义务面 / 机器指针 / 主干落后数直接取块内值，[禁止] 手工转录或重算）。块不是豁免通道；字段语义的唯一权威是 `../../_shared/worktree_merge_check.py` docstring「输出」段。
 
@@ -102,23 +102,23 @@
 
 ## 六、部署驱动（git 归 skill · runtime 归入口）
 
-[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 装配，见 `../../../norms/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下文执行。
+[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 装配，见 `../../../norms/flow/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下文执行。
 
-[必须] 目标机写入按**操作类型**分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）。分工、接口与就绪三态的单一权威见 `../../../norms/AGENTS-deploy.md` §二 / §三 / §七；本文件不复述。
+[必须] 目标机写入按**操作类型**分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）。分工、接口与就绪三态的单一权威见 `../../../norms/flow/AGENTS-deploy.md` §二 / §三 / §七；本文件不复述。
 
-[必须] **供给归 skill**：确保 base clone（`~/.andops/repos/<project>.git`）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → 在该 worktree 内驱动入口。目标机工作树路径为 `分支` 的纯函数（`../../../norms/AGENTS-deploy.md` §五）；[禁止] 直连目标机**非 git 文件 / 容器 / 集群**。
+[必须] **供给归 skill**：确保 base clone（`~/.andops/repos/<project>.git`）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → 在该 worktree 内驱动入口。目标机工作树路径为 `分支` 的纯函数（`../../../norms/flow/AGENTS-deploy.md` §五）；[禁止] 直连目标机**非 git 文件 / 容器 / 集群**。
 
-[必须] **一次性工作产物落点与用后即清**：运行日志 / 临时脚本 / 临时 env 文件 [必须] 落 `~/.andops/tmp/<project>/`（`../../../norms/AGENTS-deploy.md` §五）；验证结束 [必须] **先归档、后清理**（先把需留存的证据写进分层证据，再清一次性域）。
+[必须] **一次性工作产物落点与用后即清**：运行日志 / 临时脚本 / 临时 env 文件 [必须] 落 `~/.andops/tmp/<project>/`（`../../../norms/flow/AGENTS-deploy.md` §五）；验证结束 [必须] **先归档、后清理**（先把需留存的证据写进分层证据，再清一次性域）。
 
-[必须] 验证用的**工作副本** [必须] 复用迭代分支工作树；[禁止] 另建「验证装置 / 沙箱」副本，[禁止] 在目标机直接 clone 一份仓库替代工作树。工作树移除按 `../../../norms/AGENTS-deploy.md` §八，[禁止] `--force`。
+[必须] 验证用的**工作副本** [必须] 复用迭代分支工作树；[禁止] 另建「验证装置 / 沙箱」副本，[禁止] 在目标机直接 clone 一份仓库替代工作树。工作树移除按 `../../../norms/flow/AGENTS-deploy.md` §八，[禁止] `--force`。
 
-[必须] **ensure-ready**：驱动入口前先探就绪读面（`check --env <活跃环境> --json`，含凭据缺失 reason）；未就绪 → 驱动入口初始化；仍不就绪 → 记「未就绪」+ 提示（不阻断闭环，见 `../../../norms/AGENTS-deploy.md` §七 ②）。无运行时（③）→ 记账 + 提示换机。标准入口缺失 / 未声明活跃环境（①）→ 有运行时产物则阻塞、无则记 `not_executed`。
+[必须] **ensure-ready**：驱动入口前先探就绪读面（`check --env <活跃环境> --json`，含凭据缺失 reason）；未就绪 → 驱动入口初始化；仍不就绪 → 记「未就绪」+ 提示（不阻断闭环，见 `../../../norms/flow/AGENTS-deploy.md` §七 ②）。无运行时（③）→ 记账 + 提示换机。标准入口缺失 / 未声明活跃环境（①）→ 有运行时产物则阻塞、无则记 `not_executed`。
 
-[必须] 外部入口地址取值（基域名由机器面 `HOST` 派生）与机器寻址清单核对，判据与留痕要求见 `../../../norms/AGENTS-deploy.md` §4.1；本文件不复述取值规则与核对项。
+[必须] 外部入口地址取值（基域名由机器面 `HOST` 派生）与机器寻址清单核对，判据与留痕要求见 `../../../norms/flow/AGENTS-deploy.md` §4.1；本文件不复述取值规则与核对项。
 
 ## 七、分层测试与证据（编排与落点）
 
-[必须] 三个测试步一律经**入口动词 `test --layer`** 执行，[禁止] 在 skill 内自跑任何层。层定义、义务范围、证据形状、状态语义、指纹规则的唯一权威见 `../../../norms/AGENTS-test.md` §1.1 / §1.2 / §3.2 / §4.3；执行顺序与前置闭包见 `../../_shared/references/verification-pipeline.md` §一–§四。本文件只给**落点**：
+[必须] 三个测试步一律经**入口动词 `test --layer`** 执行，[禁止] 在 skill 内自跑任何层。层定义、义务范围、证据形状、状态语义、指纹规则的唯一权威见 `../../../norms/core/AGENTS-test.md` §1.1 / §1.2。证据与执行见 `../../../norms/flow/AGENTS-test-flow.md` §1.2 / §2.3。执行顺序与前置闭包见 `../../_shared/references/verification-pipeline.md` §一–§四。本文件只给**落点**：
 
 | 层 | 入口动词 | 证据落点（迭代内） |
 |----|---------|------------------|
@@ -129,26 +129,26 @@
 - **raw 原始件外置**（change repo-volume-budget，契约 `../../_shared/references/raw-evidence-contract.md`）：raw 类原始输出件（排查线索层）[禁止] 入仓——收证后经 `../../_shared/scripts/raw_evidence.py externalize` 外置 + manifest 登记，仓内只留 manifest 指针。**协调注记**：本条只覆盖 raw 外置义务，runs/ 闭集件回传义务见 §7.1 正文不动；与 F-105（static runs 回传断言）同文件不同小节。
 
 - 每份证据 [必须] 含 `summary.json` + `report.md`，**体例**见 `../../_shared/templates/test-report.md`；[禁止] 手写 / 手抄 `summary.json`（由收集方从 junit 与 Job 结果派生）。
-- 迭代目录未命中时入口拒跑并报缺——两条合法路径（建迭代目录 / 显式 `EV_ROOT` 沙箱）见 `../../../norms/AGENTS-test.md` §3.2。
+- 迭代目录未命中时入口拒跑并报缺——两条合法路径（建迭代目录 / 显式 `EV_ROOT` 沙箱）见 `../../../norms/flow/AGENTS-test-flow.md` §1.2。
 - **两类层语义分清**（判据同上 §1.1 / §1.3）：计划**显式豁免**的层不产生证据义务、无需记证据；计划**激活而实际未执行**的层 [必须] 记 `not_executed` + 原因（承诺未兑现的事实记录）。[禁止] 两者混用。
-- 证据 [必须] 绑定代码指纹（计算与排除面语义见 `../../../norms/AGENTS-test.md` §3.2）；改任一字即失效须重跑，[禁止] 复用上一版。
+- 证据 [必须] 绑定代码指纹（计算与排除面语义见 `../../../norms/flow/AGENTS-test-flow.md` §1.2）；改任一字即失效须重跑，[禁止] 复用上一版。
 - **gate-changing change 的 bootstrap**（判据 `../../_shared/references/gate-rubric.md` §五、口径契约 `../../_shared/references/evidence-contract.md` §二）：本轮改动触碰门禁规则文件集时，准出 [必须] 记「双指纹留痕（分支口径 fp / master 口径 fp）」，合并后由 master 侧复核；bootstrap 只解锁口径自指，[禁止] 当作层证据豁免。
 - **任务完整性窗口类**（判据 `../../_shared/references/gate-rubric.md` §三、引擎 `completeness_verdict`）：未完成项为窗口内任务记「本轮窗口内闭环」并放行；跨域交接记 `not_executed` + 交接留痕，不阻断。
 - **C 表闭集产出**（契约 `../../_shared/references/lifecycle-object-contract.md` §四）：`object_type` / `last_action` / `next_action` [必须] 引用 A / B 表，`state` ∈ §4.2 闭集；[禁止] 自由词（`ready` / `collected` / `pushed` 等）与自造对象类型进入 C 表。检查器 `../../_shared/tests/check_lifecycle_object_list.py`，已挂 §三 第 9 门（红即不放行）。
 
 ### 7.1 收证回传（目标机运行期证据）
 
-[必须] 目标机运行期原始件**收证后回传入库**：入口 `test --collect` 取到的 `runs/` 闭集件（文件名闭集见 `../../../norms/AGENTS-test.md` §3.2，[禁止] 日志类 `*.log`）[必须] 回传为本迭代 `dev-notes/feature/<迭代>/test-reports/runs/` 下的同名文件，[禁止] 只留目标机一份（目标机是唯一副本时，下一次回收即永久丢失）。
+[必须] 目标机运行期原始件**收证后回传入库**：入口 `test --collect` 取到的 `runs/` 闭集件（文件名闭集见 `../../../norms/flow/AGENTS-test-flow.md` §1.2，[禁止] 日志类 `*.log`）[必须] 回传为本迭代 `dev-notes/feature/<迭代>/test-reports/runs/` 下的同名文件，[禁止] 只留目标机一份（目标机是唯一副本时，下一次回收即永久丢失）。
 
-- **collect 因执行树漂移拒收**：`test --collect` 的收证三合一不符（判据见 `../../../norms/AGENTS-deploy.md` §三）时 [必须] 先把当前树恢复到快照 `tree.meta` 的 `sha` 后重收，或按本轮入口重跑；判定仍只读 `summary.json`，[禁止] 以 `wait` 退出码作结论。
+- **collect 因执行树漂移拒收**：`test --collect` 的收证三合一不符（判据见 `../../../norms/flow/AGENTS-deploy.md` §三）时 [必须] 先把当前树恢复到快照 `tree.meta` 的 `sha` 后重收，或按本轮入口重跑；判定仍只读 `summary.json`，[禁止] 以 `wait` 退出码作结论。
 
 - **批次范围包含 static / checks**：`test --layer static` 的 `checks/*.json` 与 `runs/` 件同属强制回传面，[禁止] 因「件小 / 快」跳过；准出前置按 §三 第 11 门比对两侧集合。
 
-[必须] **回传验收**（逐项可机械判）：① 文件名集合相等（目标机 `runs/` 与迭代 `runs/` 无差集）；② 逐件 blob 相等（两侧各 `git hash-object` 比对）；③ 目标机该分支工作树 `git status --porcelain -uall` 输出为空（「证据不入工作树」判据，权威见 `../../../norms/AGENTS-test.md` §3.2）。任一不满足 → [必须] 记 `回传失败（项名）` 并在验证报告列出未回传 / 不一致件，[禁止] 以「已收集」替代回传事实。
+[必须] **回传验收**（逐项可机械判）：① 文件名集合相等（目标机 `runs/` 与迭代 `runs/` 无差集）；② 逐件 blob 相等（两侧各 `git hash-object` 比对）；③ 目标机该分支工作树 `git status --porcelain -uall` 输出为空（「证据不入工作树」判据，权威见 `../../../norms/flow/AGENTS-test-flow.md` §1.2）。任一不满足 → [必须] 记 `回传失败（项名）` 并在验证报告列出未回传 / 不一致件，[禁止] 以「已收集」替代回传事实。
 
 [必须] **回传清单入验证报告**：报告 [必须] 记回传文件数、失败件清单、以及第 ③ 项的判据结论（工作树输出原值）；栏目与 `../../_shared/templates/qualify-report.md` 的「验证闭环步骤」表对应行一致（模板若无专列，并入步骤 10 的明细列）。
 - 分层证据 `summary.json` 是 `and-feature-admit` 合并门禁的输入；门禁 [禁止] 解析 `report.md` 正文。
-- 归档前**场景覆盖核对**的判定标准与失败处理见 `../../../norms/AGENTS-test.md` §4.2 门禁表「场景覆盖（归档前）」行。
+- 归档前**场景覆盖核对**的判定标准与失败处理见 `../../../norms/flow/AGENTS-test-flow.md` §2.2 门禁表「场景覆盖（归档前）」行。
 
 **change↔代码一致性核对报告**（步骤 4 产物，落 `test-reports/consistency-report.md`）：
 
@@ -171,7 +171,7 @@
 **记账 + 继续**（落报告对应区）：
 - 环境层「已声明 skip」→ 记「不适用（已声明）」，跳过部署与环境层测试（unit 照跑）
 - 部署失败 / 标准入口缺失（有运行时产物）→ 记「部署失败」，环境层证据记 `not_executed`
-- 未就绪（`../../../norms/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层 `not_executed`
+- 未就绪（`../../../norms/flow/AGENTS-deploy.md` §七 ②）→ 记「未就绪」+ 提示，环境层 `not_executed`
 - 无运行时（③）→ `not_executed` + 提示换机
 - 部署「不适用」（无运行时产物）→ `not_executed`
 - 某层失败 / 未执行 → 证据按实际状态记 `fail` / `not_executed`
@@ -185,7 +185,7 @@
 
 [必须] 另产出**验证报告**（`test-reports/qualify-report.md`）：留痕前置门禁判定（三件套 `docs_triad` / change 完整性三态 / 镜像同步 / 环境快照与机器取值自查）、闭环每步三态结局、偏差记账与三件套语义对齐结论。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为唯一权威，本文件不复述结构，只定义规则。验证报告属产物必达范围。
 
-[必须] **实施发现必带去向；台账参与按「存在即必更」**：发现的既有缺口 [必须] 在验证报告写「实施发现 + 去向」，每条至少给去向（承接 change 名，或 `暂缓(<可判定复议触发点>)`），[禁止] 仅写「实施中发现」而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 存在承接指向本迭代的行时在报告里写这些行的进展（完成 / 未完成 / 结转），不存在则记「无台账承接项」。台账**单写者**：qualify 在 feature 分支 [禁止] 改 `../../../dev-notes/issues.md` / `backlog.md`；登记与关闭由 master 侧（`and-workitem-register` / `and-feature-admit`）执行（台账 schema / 状态闭集 / 优先级记法见 `../../_shared/references/ledger-contract.md`）。实施发现行 [禁止] 自行定档。
+[必须] **实施发现必带去向；台账参与按「存在即必更」**：发现的既有缺口 [必须] 在验证报告写「实施发现 + 去向」，每条至少给去向（承接 change 名，或 `暂缓(<可判定复议触发点>)`），[禁止] 仅写「实施中发现」而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 存在承接指向本迭代的行时在报告里写这些行的进展（完成 / 未完成 / 结转），不存在则记「无台账承接项」。台账**单写者**：qualify 在 feature 分支 [禁止] 改 `../../../dev-notes/issues.md` / `backlog.md`；登记与关闭由 master 侧（`and-workitem-register` / `and-feature-admit`）执行（台账 schema / 状态闭集 / 优先级记法见 `../../_shared/references/ledger-contract.md`）。实施发现行 [禁止] 自行定档。
 
 ## 十、档位（profile）
 
@@ -209,10 +209,10 @@
 | 门禁三件套 / 长动作异步 / 内容面路由 / 标准分工 / 引擎边界 | `../../_shared/references/closeout-orchestration.md` §一–§五 |
 | 验证步骤身份 / 偏序 / 前置闭包 / 失败即停 / 证据产出点 | `../../_shared/references/verification-pipeline.md` |
 | 语义判据 / findings schema / 建议处置 | `../../_shared/references/gate-rubric.md` |
-| 层定义 / 义务 / 证据形状 / 指纹 | `../../../norms/AGENTS-test.md` §1.1 / §1.2 / §1.3 / §3.2 / §4.2 / §4.3 |
-| 三件套齐备与对齐 / 纯文档豁免 / 报告落点 | `../../../norms/AGENTS-docs.md` §1.8 |
-| 迭代↔change 绑定 | `../../../norms/AGENTS-openspec.md` §六 |
-| 部署接口 / 目标机目录 / 就绪三态 / 机器取值口径 | `../../../norms/AGENTS-deploy.md` §二 / §三 / §五 / §七 / §八 / §九 / §10.1 |
+| 层定义 / 义务 / 证据形状 / 指纹 | `../../../norms/core/AGENTS-test.md` §1.1 / §1.2 / §1.3。证据与执行见 `../../../norms/flow/AGENTS-test-flow.md` §1.2 / §2.2 / §2.3 |
+| 三件套齐备与对齐 / 纯文档豁免 / 报告落点 | `../../../norms/core/AGENTS-docs.md` §1.8 |
+| 迭代↔change 绑定 | `../../../norms/flow/AGENTS-openspec.md` §六 |
+| 部署接口 / 目标机目录 / 就绪三态 / 机器取值口径 | `../../../norms/flow/AGENTS-deploy.md` §二 / §三 / §五 / §七 / §八 / §九 / §10.1 |
 | 回收判据与四态账（含会话交接 5+1） | `../../_shared/references/reclaim-contract.md` §一 / §二 / §三 |
 | 对象类型 / 动作 / 阶段 owner | `../../_shared/references/lifecycle-object-contract.md` |
 | 运行时裁决基础 / 产物必达 | `../../_shared/references/base-definition.md` §二 |
@@ -221,4 +221,4 @@
 
 **最后更新**：2026-11-23
 **版本**：2.10
-**相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/references/verification-pipeline.md`（执行偏序）、`../../../norms/AGENTS-deploy.md`（部署接口）、`../../../norms/AGENTS-test.md`（§三 计划 / 证据）、`../../../norms/AGENTS-docs.md`（§1.8 分层）
+**相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/references/verification-pipeline.md`（执行偏序）、`../../../norms/flow/AGENTS-deploy.md`（部署接口）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）、`../../../norms/core/AGENTS-docs.md`（§1.8 分层）

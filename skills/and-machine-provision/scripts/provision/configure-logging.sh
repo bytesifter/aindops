@@ -9,7 +9,7 @@
 # ================================================================
 set -euo pipefail
 
-JOURNAL_MAX_USE="${JOURNAL_MAX_USE:?缺 JOURNAL_MAX_USE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+JOURNAL_MAX_USE="${JOURNAL_MAX_USE:?缺 JOURNAL_MAX_USE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 conf="/etc/systemd/journald.conf.d/99-andops.conf"
 
 command -v systemctl >/dev/null || die "缺少 systemd"

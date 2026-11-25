@@ -8,7 +8,7 @@
 # ================================================================
 set -euo pipefail
 
-ARCH="${ARCH:?缺 ARCH：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+ARCH="${ARCH:?缺 ARCH：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 command -v curl >/dev/null || die "缺少 curl"
 command -v tar  >/dev/null || die "缺少 tar"
 mkdir -p "${CACHE_DIR}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ledger.py —— 工作项台账评分 / 登记计划 / 派发取数 / 事件写入（纯标准库）
 
-评分判据：`norms/AGENTS-priority.md` §四-§六；记法：§七。取数上限与保底数值取
+评分判据：`norms/flow/AGENTS-priority.md` §四-§六；记法：§七。取数上限与保底数值取
 `agents-defaults.yaml` 的 `priority` 段（缺省用内置兜底）。机械计算、查重与目标
 校验之外，本脚本自 ledger-event-store 起承载台账**唯一写入口**：`append` 事件
 追加（CAS 互斥 + 幂等查重），两本 md 是 render 的只读投影——[禁止] 直接编辑投影。
@@ -1072,7 +1072,7 @@ LEDGER_TEMPLATES = {
 - **单写者**：feature 侧（`and-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）统一登记、派发、关闭。
 - 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已拒绝(<change 或 理由>)` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点；`已拒绝` 行入「已关闭（索引）」段（result 列语义见索引表头）。
 - 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。
-- 定级：按 `norms/AGENTS-priority.md`（v0.2）的五维打分（总分 + 标签记入「评分」列，判据 §七）；档位只是分带，排批次按总分降序取前 N。依据锚点：既有开放行转录 declare-priority-rules §D9 校准锚；F-33..F-36 首评逐维依据见 `openspec/changes/wire-priority-contract-consumers/design.md` 校准补遗。
+- 定级：按 `norms/flow/AGENTS-priority.md`（v0.2）的五维打分（总分 + 标签记入「评分」列，判据 §七）；档位只是分带，排批次按总分降序取前 N。依据锚点：既有开放行转录 declare-priority-rules §D9 校准锚；F-33..F-36 首评逐维依据见 `openspec/changes/wire-priority-contract-consumers/design.md` 校准补遗。
 - 编号 `F-xx` 稳定、不复用、不重排；登记前先受理预检查重（`ledger.py accept`，判据 ledger-standards §2.1）；复发行去向列带「复发<count>（首次 <first>）」前缀（D2 取数锚 = lineage.count）。
 - 关闭：移入「已关闭（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
@@ -1089,7 +1089,7 @@ LEDGER_TEMPLATES = {
 - **单写者**：[禁止] 在 feature worktree 修改本文件；feature / 会话侧先记「实施发现 + 待登记清单」，master 侧（人驱动或收口 skill 顺手）统一登记、派发、关闭。
 - 状态闭集：`待立项` / `已立项(<change>)` / `暂缓`；`暂缓` [必须] 写可判定的复议触发点。终态移入「已交付 / 已拒绝（索引）」段：`已交付(<change>)` / `已拒绝`（[必须] 含理由）。
 - 编号 `D-xx` 稳定、不复用、不重排；登记前先查重（同方向合并）。与 `R-x`（迭代内细化，每迭代重起）、`F-xx`（问题台账）三套编号各管一层。
-- 定级：按 `norms/AGENTS-priority.md` §七 台账需求行记法——开放表「评分」列写原子记法 `总分 [D1,D2,D3,D4,D5]`（checker 断言），「证据（短指针）」列只放证据指针与一句话理由；档位语义：台账需求 P0 = 下次立项优先。校准锚 = `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9 需求样例。
+- 定级：按 `norms/flow/AGENTS-priority.md` §七 台账需求行记法——开放表「评分」列写原子记法 `总分 [D1,D2,D3,D4,D5]`（checker 断言），「证据（短指针）」列只放证据指针与一句话理由；档位语义：台账需求 P0 = 下次立项优先。校准锚 = `openspec/changes/archive/2026-11-12-declare-priority-rules/design.md` §D9 需求样例。
 - 首批 `D-01..D-05` 取数自立项材料 §六「半建 / 未建」清单（2026-11-12 迁出登记）。
 - 关闭：移入「已交付 / 已拒绝（索引）」一行，完整证据与决策留在关闭它的 change / 报告。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
@@ -1108,7 +1108,7 @@ LEDGER_TEMPLATES = {
 - 编号 `M-xx` 稳定、不复用、不重排；重定类型走 `retype` 事件（编号保留、前缀改）。
 - **父子**：「子项」列写逗号分隔的子编号（D / F / T），子册不设「父」列；子项 [必须] 可解析，未登记候选以 `待登记:` 前缀书写。
 - **阶段**：「阶段」列写当前阶段名（如 `Phase 1`）；派发对象是**一个阶段**的 change，去向列仍写三段承接。
-- 定级：沿用 `norms/AGENTS-priority.md` §七 原子记法 `总分 [D1,D2,D3,D4,D5]`；档位语义 = 下次立项优先。
+- 定级：沿用 `norms/flow/AGENTS-priority.md` §七 原子记法 `总分 [D1,D2,D3,D4,D5]`；档位语义 = 下次立项优先。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
     },
     "T": {

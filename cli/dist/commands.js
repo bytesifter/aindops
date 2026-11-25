@@ -251,7 +251,7 @@ async function planSourceWrite(options) {
     };
 }
 // ---- init 的宿主选择（design D7/D8）----
-const HOST_DIRS_INIT = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
+const HOST_DIRS_INIT = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/defaults/agents-defaults.yaml `hosts` 段
 const HOST_DIR_TO_TARGET = { ".opencode": "opencode", ".dsh": "dsh" };
 async function fileExists(p) {
     try {

@@ -9,12 +9,12 @@ context: |
   cli/      分发器 @andops/cli（and init / update / list / forget）；行为契约权威 = cli/README.md
   ## 工作台（仅本仓，不分发）
   openspec/ 变更工作台（changes/ 的 proposal+design+tasks 与 archive/；不设 specs，见 AGENTS.md §六.9）
-  dev-notes/ 迭代层文档：一次迭代（worktree = 分支 = feature）一个目录 <YYYY.MM.DD>-<feat_dir>/（README 页脚身份锚 + 三件套 requirements.md / design.md / test-plan.md + 迭代内 test-reports/）；历史迭代目录 <merge日期>-<feat_dir>/（考古还原，README 身份锚 + legacy/ 历史文档，不进门禁解析）；非迭代产物 governance/（含 evidence/ 档案袋）analysis/ host/；常驻台账 issues.md（问题台账）与 backlog.md（需求台账）（规则见 AGENTS-docs.md §1.8）；无 archive/（无主文档优先考古归位，真无主开 change 定去处）；权威见 AGENTS-docs.md §1.8，嵌套布局见 norms/agents-defaults.yaml layout.dev_notes
+  dev-notes/ 迭代层文档：一次迭代（worktree = 分支 = feature）一个目录 <YYYY.MM.DD>-<feat_dir>/（README 页脚身份锚 + 三件套 requirements.md / design.md / test-plan.md + 迭代内 test-reports/）；历史迭代目录 <merge日期>-<feat_dir>/（考古还原，README 身份锚 + legacy/ 历史文档，不进门禁解析）；非迭代产物 governance/（含 evidence/ 档案袋）analysis/ host/；常驻台账 issues.md（问题台账）与 backlog.md（需求台账）（规则见 AGENTS-docs.md §1.8）；无 archive/（无主文档优先考古归位，真无主开 change 定去处）；权威见 AGENTS-docs.md §1.8，嵌套布局见 norms/defaults/agents-defaults.yaml layout.dev_notes
   scripts/  仓库工具（opencode-orphan-reclaim）
   ## 项目实现（仅本仓，不分发）
   deploy/   部署域（零工作负载入口：deploy.sh + project.yaml + envs/ + tests/；空镜像清单；入口契约见 deploy/README.md）
   ## 发布版本
-  产品版本 1.3.0（代际 1；产品版本按代际推进，规则见 norms/AGENTS-project.md §5.3；历史 tag 映射与四条版本线见 docs/architecture/compatibility.md §7）
+  产品版本 1.3.0（代际 1；产品版本按代际推进，规则见 norms/core/AGENTS-project.md §5.3；历史 tag 映射与四条版本线见 docs/architecture/compatibility.md §7）
   ## 参照系（指针式，不承载规则）
   AGENTS.md 规范路由表 + 体系宪法
   docs/     charter.md 立项材料（项目章程）、architecture/ 系统概览、user-guide/ 操作手册
@@ -33,7 +33,7 @@ context: |
   根目录不散落规范文件（AGENTS-*.md 一律在 norms/ 下）
   禁止重建能力 spec 目录（AGENTS.md §六.9）
   # 接口清单
-  andops 零工作负载（无应用入口，deploy/ 空镜像清单）：应用接口清单未声明，接口清单核对（norms/AGENTS-test.md §3.2）记「不适用」
+  andops 零工作负载（无应用入口，deploy/ 空镜像清单）：应用接口清单未声明，接口清单核对（norms/flow/AGENTS-test-flow.md §1.2）记「不适用」
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
