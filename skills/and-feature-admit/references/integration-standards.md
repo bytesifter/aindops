@@ -139,7 +139,7 @@
 
 ### 8.4 证据入库前复跑门禁（F-44）
 
-[必须] **T2 证据提交之前**，[必须] 在 master worktree 复跑下列 checker：`python skills/_shared/tests/check_issue_ledger.py`、`python skills/_shared/tests/check_norms.py norms`。任一非零 → **先修正**再提交，[禁止] 把红树证据入库。复跑命令与结果 [必须] 写进收口报告「T2 证据门禁」行（checker / 结果 / 时刻）。
+[必须] **T2 证据提交之前**，[必须] 在 master worktree 复跑下列 checker：`python skills/_shared/tests/check_issue_ledger.py`、`python skills/_shared/tests/check_norms.py .`。参数 = 仓库根（含根 `AGENTS.md` 的那一级），**不是** `norms/` 子目录（传子目录会被判成「规范文件缺失」的误红）。任一非零 → **先修正**再提交，[禁止] 把红树证据入库。复跑命令与结果 [必须] 写进收口报告「T2 证据门禁」行（checker / 结果 / 时刻）。
 
 [必须] 证据落本轮档案袋 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`：`evidence/<层>/<被测单位>/` + `evidence/e2e/`，每份 `summary.json` + `report.md`；目录结构按 `../../../norms/AGENTS-test.md` §3.2，[禁止] 臆造声明面不存在的目录名。目标机产出的 `evidence/runs/<时间戳>-<指纹前 7 位>/` 原始件 [必须] **回传入库**，[禁止] 只留目标机。证据经 T2 证据提交入库并推送（`../../_shared/references/base-definition.md` §二）。
 
