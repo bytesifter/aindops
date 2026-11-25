@@ -82,11 +82,11 @@
 - `build`：构建镜像。
 - `up`：部署 / 升级集群与应用；[必须] 在部署动作前完成环境数据态重置（语义与判据见 §3.4）。
 - `check --json`：**就绪读面**——退出 0 = 就绪、非 0 = 未就绪；[必须] 含**凭据缺失** reason，并 [必须] 可判**镜像就绪**（本地 registry ⊇ 镜像清单全集）；[必须] 暴露该环境的**外部入口 host**（启用外部入口时），使消费方与人可读「这个环境叫什么、怎么访问」。镜像清单 [禁止] 含测试镜像（见下）。
-- `test --layer <unit|systest|e2e> [--app <被测单位>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/AGENTS-test.md` §3.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--app` 取值 [必须] 为 `test_units` 声明且负有该层义务的被测单位（§10.1）；`--layer unit` [禁止] 依赖被测应用与外部中间件的运行态（无需应用已部署、无需真实 DB / Redis 可达），执行载体按 `test_units` 的 `carrier` 声明装配（§10.1）。单份证据的判定只取**本 Job** 事实；同轮其他 Job 失败不改变其状态（失败聚合仅影响动词退出码）。
+- `test --layer <unit|systest|e2e> [--app <被测单位>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/AGENTS-test.md` §3.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--app` 取值 [必须] 为 `test_units` 声明且负有该层义务的被测单位（§10.1）；`--layer unit` [禁止] 依赖被测应用与外部中间件的运行态（无需应用已部署、无需真实 DB / Redis 可达），执行载体按 `test_units` 的 `carrier` 声明装配（§10.1）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/andops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；快照身份随一次性域留痕。单份证据的判定只取**本 Job** 事实；同轮其他 Job 失败不改变其状态（失败聚合仅影响动词退出码）。
 - `test --layer static`：**静态检查动词**——按 `static_checks` 声明的每项检查（`name` / `cmd` / `unit`，§10.1）在绑定单位的载体上执行，证据落 `latest/checks/<name>.json`；**不属测试层**，不产出 `summary.json`（判定口径见 `./norms/AGENTS-test.md` §4.4）。未声明或写 `static_checks: []` 时无事可做、退出 0。
-- `test --async --layer <unit|systest|static> [--app <被测单位>]`：**异步提交形态**——装配并提交测试 Job 后**立即返回**，stdout 输出**确定性句柄** `andops-<layer>-<unit>-<fp8>`（`fp8` = 被测代码树指纹前 8 位，并发安全件；static 层身份段 = **检查名**，句柄 `andops-static-<检查名>-<fp8>`，与证据寻址 `checks/<name>.json` 同名同源）。提交 [必须] 覆盖层内**全部**义务对象（unit / systest 的被测单位、static 的声明检查；`--app` 过滤断言除外）后一次返回，[禁止] 只提交首个或部分义务对象。ns 内重名提交 [必须] 显式报错失败，[禁止] 同名替换（替换会使在途等待者的判定来自替换后 Job——错误证据进门禁）；提交即返 [禁止] 附带任何等待段。`/out` 一次性域嵌套 ns：`tmp/andops/<ns>/<job>`（消歧继承 §四 ns 派生）；提交成功后[必须]向认领锚追加本句柄认领行（孤儿清扫判定面，集合语义；unit / systest 锚位于 `latest/<layer>/<unit>/.handle`，static 锚位于 `latest/checks/.handle`）；提交前[推荐]清扫同 ns 内「终态且无认领行」的孤儿句柄域（预算内、幂等）。e2e 层无异步形态（整项目一份，保持同步）。
+- `test --async --layer <unit|systest|static> [--app <被测单位>]`：**异步提交形态**——装配并提交测试 Job 后**立即返回**，stdout 输出**确定性句柄** `andops-<layer>-<unit>-<fp8>`（`fp8` = 被测代码树指纹前 8 位，并发安全件；static 层身份段 = **检查名**，句柄 `andops-static-<检查名>-<fp8>`，与证据寻址 `checks/<name>.json` 同名同源）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/andops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；指纹排除面之外的未提交 / 未跟踪改动 [必须] 拒提交（先固化再取）。提交 [必须] 覆盖层内**全部**义务对象（unit / systest 的被测单位、static 的声明检查；`--app` 过滤断言除外）后一次返回，[禁止] 只提交首个或部分义务对象。ns 内重名提交 [必须] 显式报错失败，[禁止] 同名替换（替换会使在途等待者的判定来自替换后 Job——错误证据进门禁）；提交即返 [禁止] 附带任何等待段。`/out` 一次性域嵌套 ns：`tmp/andops/<ns>/<job>`（消歧继承 §四 ns 派生）；提交成功后[必须]向认领锚追加本句柄认领行（孤儿清扫判定面，集合语义；unit / systest 锚位于 `latest/<layer>/<unit>/.handle`，static 锚位于 `latest/checks/.handle`）；提交前[推荐]清扫同 ns 内「终态且无认领行」的孤儿句柄域（预算内、幂等）。e2e 层无异步形态（整项目一份，保持同步）。
 - `wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]`：**burst 式等待动词**——单次调用轮询至多 `--max-wait` 秒（默认值见 `./norms/agents-defaults.yaml` 的 `deploy.burst_wait`），执行期向 stderr 输出事件脉搏与心跳（义务形态见 §3.1；空闲心跳间隔默认值见 `./norms/agents-defaults.yaml` 的 `deploy.pulse_interval`）；判定权威 = 被等 Job 的真实终态条件（纪律见 §3.3）。退出码词汇：`0` = complete 且（域内 `runner_rc` 缺失或为 0）；`1` = failed 或 Job Complete 但域内 `runner_rc≠0`（[必须] 含失败对象与首要原因）；`2` = `--timeout` 用尽（超时兜底出口）；`3` = burst 到期仍在跑（**节拍非错误**——消费方转述脉搏后驱动下一轮 burst）。查询失败分两类：**观测中断**（连接 / 权限类失败——线索缺失而非对象事实，[禁止] 据此提前失败返回（§3.3 线索缺失禁令），以中断心跳续报至 `--timeout` 认负）与**对象 NotFound**（查无此 Job——句柄与派生 ns 不符或句柄非法：首轮 [必须] 显式拒绝并报因，等待期中途 NotFound 视为对象已消失 [必须] 提前非零退出（等不出终态），[禁止] 烧满超时）。`--json` 时 stdout 输出单对象 JSON（终态与就绪度），`[必须]` 含 `runner_rc`（域内 `rc.txt` 的 runner 事实，缺失为 `null`）；进度与脉搏[禁止]进 stdout。`wait` 的 rc 只是**生命周期词汇**，[禁止] 作测试判定——判定唯一输入 = collect 后 `summary.json`。`--branch` 缺省当前分支：句柄不含 ns 段，ns 归属经 `--branch` 派生校验，[必须] 拒绝句柄与派生 ns 不符的等待。
-- `test --collect --job <句柄> [--branch <分支>]`：**收证形态**——确认句柄 Job 真实终态后**派生**证据至 `latest/<layer>/<unit>/`（static 句柄 `andops-static-<检查名>-<fp8>` 同形支持：身份段 = 检查名、认领锚 `latest/checks/.handle`、证据派生 `latest/checks/<name>.json`，判定与同步路径同源）（证据形状见 `./norms/AGENTS-test.md` §3.2；判定与同步路径同源，collect 不另立第二套判定），并把域内 junit / rc.txt / suites.* 归档至 `runs/`；[必须] 以句柄 `fp8` 校验当前树指纹（不符即拒绝收证，[禁止] 证据与执行树不一致）；[必须] 移除认领锚 `.handle` 中本句柄认领行（防重收由一次性域已清承担），随后[必须]清除该句柄的一次性域目录（用后即清，§五）；[必须] 拒绝非法格式与 ns 归属不符的句柄。
+- `test --collect --job <句柄> [--branch <分支>]`：**收证形态**——确认句柄 Job 真实终态后**派生**证据至 `latest/<layer>/<unit>/`（static 句柄 `andops-static-<检查名>-<fp8>` 同形支持：身份段 = 检查名、认领锚 `latest/checks/.handle`、证据派生 `latest/checks/<name>.json`，判定与同步路径同源）（证据形状见 `./norms/AGENTS-test.md` §3.2；判定与同步路径同源，collect 不另立第二套判定），并把域内 junit / rc.txt / suites.* 归档至 `runs/`；[必须] **三合一**校验——句柄 `fp8` = 快照身份记录 `tree.meta` = 当前树指纹，并复算快照完整性；任一不符即拒绝收证（文案点名两侧指纹与快照 `sha`，[禁止] 证据与执行树不一致）；无 `tree.meta` 的旧形态 Job [禁止] 收证（无兼容窗口，处置见 `./norms/AGENTS-deploy.md` §八）；[必须] 移除认领锚 `.handle` 中本句柄认领行（防重收由一次性域已清承担），随后[必须]清除该句柄的一次性域目录（用后即清，§五）并在无其他认领行引用该 `fp8` 时清理共享快照；[必须] 拒绝非法格式与 ns 归属不符的句柄。
 - `smoke`：载体感知的**快速档读面**——只回答「环境与主链路活着吗」，供消费方快速确认；[禁止] 作为测试证据使用（证据一律经 `test` 产出并入 `summary.json`）。
 - `recycle --env <活跃环境> --branch <分支>`：回收该分支的 **命名空间 `ns` + 镜像 tag**（**幂等**，主回收后兜底可安全重入）。目标机 worktree 不由入口回收（见 §八）。回收的判据、单位与四态报告见 §3.2；`ns` 确认删除后 [必须] 连带清除该 ns 的一次性域目录 `tmp/andops/<ns>/`（同生共死，§五）；`ns` 未确认删除时 [禁止] 清除一次性域。
 - `recycle --env <活跃环境> --ns <ns> --branch <分支>`（**显式指认形态**，`[必须]` 提供）：`ns` 为回收目标，`分支` 为归属断言来源（不参与派生）；**幂等语义与回收范围与派生形态完全一致**。定位**存量 / 迁移回收**——派生规则变更后旧规则物化的对象、主回收被跳过的对象（存量迁移义务见 §四，兜底路径见 §八）。判据、单位与四态报告同 §3.2。
@@ -215,6 +215,7 @@
 - [必须] **目标机工作树路径为 `分支` 的纯函数**；由 **skill** 计算并执行 `git worktree add/remove`。
 - [必须] **一次性域**只装**一次性工作产物**（验证 / 部署过程产生的运行日志、临时脚本、临时 env 文件）；[必须] **用后即清**，清理前 [必须] 先把需留存的证据归档进测试报告。
 - [必须] 一次性域里 [禁止] 放代码副本：验证用工作副本 [必须] 复用**迭代分支 worktree**（`master` 也是分支），由 skill 检出与移除；[禁止] 新造「验证装置 / 沙箱」一类对象。
+- [必须] **唯一有界例外**：入口为测试 Job 物化的**共享执行树快照**——路径固定 `tmp/andops/<ns>/_tree/<fp8>/`；按 (ns, HEAD 指针) 共享，同键只物化一份；随本域清理（无认领行引用即清 / `JOB_TTL` 年龄门 / ns 回收）；[禁止] 供人使用、[禁止] 扩为通用代码副本或长期沙箱。除此之外本条的「代码副本 / 验证装置」禁令不变。
 - [禁止] 一次性产物落在 home 根等无归属位置（那是无法被看管与清理的游离物）。
 - [必须] 入口**不读取也不拼接**该路径：入口在自己的 worktree 内执行，以自身工作目录定位源码。
 
@@ -251,7 +252,7 @@
 - [必须] 生命周期终点（分支并入主干时）回收 `分支` **三对象**：
   - **目标机工作树**：归 **skill**（`git worktree remove`）。
   - **命名空间 `ns` + 镜像 tag**：归**入口** `recycle --env <活跃环境> --branch <分支>`。
-- [必须] **集群一次性负载**（测试 `Job` / `pod` / 一次性域）的回收归**入口**：持有期由 `Job` 自身的 `ttlSecondsAfterFinished` 声明（下限 = `activeDeadlineSeconds` + 收证窗口），收证成功即清（`test --collect`）；看管侧只做**对象侧对账**，不承担主删除。
+- [必须] **集群一次性负载**（测试 `Job` / `pod` / 一次性域，含其执行树快照）的回收归**入口**：持有期由 `Job` 自身的 `ttlSecondsAfterFinished` 声明（下限 = `activeDeadlineSeconds` + 收证窗口），收证成功即清（`test --collect`）；看管侧只做**对象侧对账**，不承担主删除。
 - [必须] **远端 `feature` 分支**归**兜底链**：合并当轮由 `and-feature-admit` 删除**本次**（尖端 SHA 入收口报告）；**存量与历史漏项**由 `and-env-tidy` **只读出清单**（逐条尖端 SHA），经**批量授权**后由 `and-feature-discard` 执行，判据 = 已并入主干。
 - [必须] **主回收**在生命终点由收口 skill 执行；**审计 + 兜底**由看管 skill 负责（经 skill 的 git 动作与入口 `recycle`）。
 - [必须] 回收遇「`分支` 派生不命中但存量对象在」（派生规则变更 / 主回收跳过所致）：经入口**显式指认形态**（§三）回收；存量迁移义务的规则正文见 §四。
@@ -341,6 +342,6 @@
 
 [必须] 本文件与被删除的 `deploy/.env` **不同 scope**：后者是 env 默认别名（第二配置源），本文件 env 无关、与 `deploy/envs/<env>.env` 正交，[禁止] 视其为第二配置源。
 
-**最后更新**：2026-11-13
-**版本**：4.8
+**最后更新**：2026-11-24
+**版本**：4.9
 **相关文件**：../AGENTS.md（路由表）、./norms/AGENTS-skill.md（skill 产物落点）、./norms/AGENTS-openspec.md（规范与 spec 边界）

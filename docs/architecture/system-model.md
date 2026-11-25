@@ -130,7 +130,7 @@ Z 层（抽象层级）                  权限（能做什么）
 
 | Port | 当前 adapter | 归属环 | 稳定契约 | 下一候选 |
 |---|---|---|---|---|
-| **deploy** | `deploy/deploy.sh` | 环境 / 发布 | `build / up / check / smoke / recycle` + 就绪状态 + 证据 | Compose / Helm / Terraform / 云 CI |
+| **deploy** | `deploy/deploy.sh` | 环境 / 发布 | 动词面以 `./norms/AGENTS-deploy.md` §三 为唯一权威（必备 7 / 可选 2）；本 adapter 暴露 8 个分发动词，例外 = `prune`（已暴露 · 判据待补）/ `warm`（未暴露）＋ 就绪状态 + 证据 | Compose / Helm / Terraform / 云 CI |
 | **host** | `.opencode` / `.dsh` | 定义 + 全环 | skill / command manifest + 安装 / 更新 / 调用 | Claude Code / Codex / 其他宿主 |
 | **infra** | `and-machine-provision` | 环境 | 能力单元 + 前置条件 + 证据 | 裸机 / VM / k8s / 云 |
 
@@ -154,6 +154,6 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归�
 
 版本线如何形成产品理念，见 [`../concepts/product-philosophy/README.md`](../concepts/product-philosophy/README.md)。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-24
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（架构导航）、[compatibility.md](compatibility.md)（扩展与兼容）、[../reference/loops.md](../reference/loops.md)（五环详情）、[../reference/objects.md](../reference/objects.md)（对象登记）
