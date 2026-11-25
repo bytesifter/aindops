@@ -153,6 +153,13 @@ TRIAD_FILES = (
 # 需求项标识与互引锚（§1.8：requirements 条目带 R-<n>，test-plan 以该标识引用）
 RE_R_ITEM = re.compile(r"R-\d+")
 
+# 三件套补课方式（F-77）：生产者 = `and-iteration-draft`（只读起草 + 人确认分层表态）。
+# 缺件时随 reasons 追加一条，执行者据此可直接起草，而非手写补齐。
+TRIAD_REMEDY_HINT = (
+    "三件套起草方式：`/and-iteration-draft`（输入 change 工件 + 本轮 diff）起草 → "
+    "人确认分层表态 → 重跑门禁；手写仅在无 change / 无法派生时经人判"
+)
+
 # 迭代 README.md 页脚身份锚（§1.8：目录名只是投影，页脚才是权威）
 RE_FOOTER_BRANCH = re.compile(r"\*\*分支\*\*\s*[：:]\s*(\S+)")
 RE_FOOTER_BATCH = re.compile(r"\*\*批次\*\*\s*[：:]\s*(\d{4}\.\d{2}\.\d{2})")
@@ -1748,6 +1755,13 @@ def docs_triad(dirpath, iteration, exempt=False, ref="HEAD"):
     if missing_refs:
         result["cross_refs"] = "broken"
         result["reasons"].append("三件套互引断裂：" + "；".join(missing_refs))
+    if any(
+        result[key] != "ok"
+        for key in ("requirements", "design", "test-plan", "cross_refs")
+    ):
+        # 起草方式（F-77）：缺件时把「谁产出、怎么确认、何时重跑」写进同一条 reason，
+        # 使执行者不必自己找生产者；三件齐备时不追加（避免「已齐备也提示缺件」）。
+        result["reasons"].append(TRIAD_REMEDY_HINT)
     return result
 
 

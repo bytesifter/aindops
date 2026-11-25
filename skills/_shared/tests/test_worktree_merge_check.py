@@ -897,6 +897,22 @@ def test_docs_triad_missing_file_blocks(tmp_path):
     assert any("design" in x and "补课" in x for x in r["reasons"])
 
 
+def test_docs_triad_missing_includes_producer_hint(tmp_path):
+    """缺件时 reasons 追加补课方式（生产者 = and-iteration-draft）（F-77 D1）。"""
+    _triad(tmp_path)
+    (tmp_path / f"dev-notes/feature/{ITER}/requirements.md").unlink()
+    t = worktree_merge_check.docs_triad(tmp_path, ITER)
+    assert any("and-iteration-draft" in x and "人确认分层表态" in x for x in t["reasons"])
+
+
+def test_docs_triad_complete_has_no_producer_hint(tmp_path):
+    """三件套齐备时不得出现补课指引（防「已齐备也提示缺件」）。"""
+    _triad(tmp_path)
+    t = worktree_merge_check.docs_triad(tmp_path, ITER)
+    assert t["reasons"] == []
+    assert not any("and-iteration-draft" in x for x in t["reasons"])
+
+
 def test_docs_triad_placeholder_only_blocks(tmp_path):
     """只剩占位（照抄模板未填）-> requirements=unfilled，阻断且 reasons 可见。"""
     _triad(tmp_path)
