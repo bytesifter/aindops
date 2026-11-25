@@ -163,12 +163,13 @@
 | ecc-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-entry-contract-convergence/report.md | durable | repo | admit | promoted | report | keep | 同日并行起草报告按迭代归档（人工裁决）；内容随 ecc 合并入 master | null | null | null |
 | rcc-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-reclaim-chain-closure/report.md | durable | repo | admit | promoted | report | keep | 同上；内容随 rcc 合并入 master | null | null | null |
 | wom-analysis-1 | report | dev-notes/analysis/20261124-iteration-draft-workitem-object-model/report.md | durable | repo | admit | promoted | report | keep | 同上；内容随 wom 合并入 master | null | null | null |
-| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-112000 | ephemeral | machine | admit | pending-reclaim | supply-worktree | reclaim | detached @ `1a3e6d10`；20 件证据已回传且 sha256 相等；待证据入库后移除 | null | null | null |
+| t2-worktree-1 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261125-112000 | ephemeral | machine | admit | reclaimed | reclaim | - | detached @ `1a3e6d10`；20 件证据已回传且 sha256 相等；18 条非 `.handle` 路径逐件 blob 可达（3 个空 `.handle` 为入口工具生成例外）→ `git clean` 定向 → `worktree remove` rc=0（无 --force）；终态目录消失、注册行消失 | null | null | null |
 | t2-evidence-1 | test-evidence | dev-notes/governance/20261125-105800/evidence/ | durable | repo | admit | promoted | promote | - | 20 件（latest 8 + runs 12；含补归档首轮 e2e report）；逐件 sha256 与目标机相等；随 T2 证据提交入库 | null | null | null |
 
 - 会话：3 条 top-level 全归档；entry 工作树下 5 条子会话（`0ce80ae8` / `3f3a7c61` / `50498f82` / `6d358302` / `74955d65`）经宿主 `archive_session` 全部 `session/not-found`（非 top-level，F-138 同族）→ 记 `blocked-host` 保留，不在 C 表建 session 行（契约 A 表 session 只对 top-level）。
 - 目标机面：三树删除前均已取终态（目录消失、注册行消失）。
-- **T2 追加（2026-11-25T11:44+08:00）**：`ecc-target-branch-1` / `rcc-target-branch-1` / `wom-target-branch-1` → `reclaimed`——目标机 bare `master` 对齐 `1a3e6d10` 后 `git branch -d` rc=0（was `fe8604d1` / `e6a318e6` / `acaa4014`）；bare 仓仅剩 `master`。`t2-worktree-1` 在证据入库后按红线 §三 判据移除（终态见 T2 末次追加）。
+- **T2 追加（2026-11-25T11:44+08:00）**：`ecc-target-branch-1` / `rcc-target-branch-1` / `wom-target-branch-1` → `reclaimed`——目标机 bare `master` 对齐 `1a3e6d10` 后 `git branch -d` rc=0（was `fe8604d1` / `e6a318e6` / `acaa4014`）；bare 仓仅剩 `master`。
+- **T2 追加（末次，2026-11-25T12:05+08:00）**：`t2-worktree-1` → `reclaimed`——证据 20 件已入库（逐件 sha256 相等），18 条非 `.handle` 路径逐件 blob 可达 → 定向 `git clean` → `worktree remove` rc=0（无 `--force`）；目录消失、注册行消失，目标机仅剩 bare + master。临时 e2e 复跑目录内容已入 `runs/20261125-114030-ef171c1/`，清理不丢件。
 - 忽略件取证：目标机与本地各树 `.pytest_cache` / `__pycache__` / `cli/node_modules` 均为工具生成、`tracked=0`、`.gitignore` 覆盖（文件级抽样），文件数见证据列；无人工内容。
 
 ## 未合并（原因）
@@ -231,4 +232,4 @@
 - 短把手：M = D:/code/andops（master worktree 完整路径）。
 
 **最后更新**：2026-11-25
-**版本**：0.1（T1 骨架；T2 只追加）
+**版本**：0.2（T1 骨架 0.1 + T2 填实 0.2；后续只按追加纪律记「更正」行）
