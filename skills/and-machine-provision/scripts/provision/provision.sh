@@ -144,7 +144,7 @@ am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
 # `--only` 定向修复只告警放行（否则「先在旧机上装监测」这类合法动作无法落地）。
 baseline_advice() {
     printf '[and-machine-provision][基线] 出路（三选一）:\n' >&2
-    printf '  1) 升级基线: 确认该版本组合可用后，改 norms/defaults/agents-defaults.yaml 的 machine.host_baseline（附实测依据）\n' >&2
+    printf '  1) 升级基线: 确认该版本组合可用后，改 norms/agents-defaults.yaml 的 machine.host_baseline（附实测依据）\n' >&2
     printf '  2) 重建机器: 按当前基线重建（环境级破坏，走机主闸门）\n' >&2
     printf '  3) 定向修复: provision --only <单元>[,…]（门禁对 --only 仅告警，不拦）\n' >&2
 }

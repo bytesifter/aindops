@@ -14,7 +14,7 @@ ROOT="$(cd "${SKILL}/../.." && pwd)"
 LIB="${SKILL}/scripts/lib/monitor-dashboards.lib.sh"
 PREP="${SKILL}/scripts/provision/prepare-monitor.sh"
 CFG="${SKILL}/scripts/provision/configure-monitor.sh"
-DEFAULTS="${ROOT}/norms/defaults/agents-defaults.yaml"
+DEFAULTS="${ROOT}/norms/agents-defaults.yaml"
 
 # 提供 die / log（清单表与两个脚本同源依赖这两个原语）
 # shellcheck source=../scripts/lib/baseline.env

@@ -1,6 +1,7 @@
 # AGENTS-skill.md Skill 产物规范
 
-> 归属：**核心层**；加载条件：开发 / 修改 `skills/` 下 skill（见 `../AGENTS.md` §二）。本文件是 skill 产物形态规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 归属：**核心层**（无偏离）；加载条件：开发 / 修改 `skills/` 下 skill（见 `../AGENTS.md` §二）。本文件是 skill 产物形态规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 类型：**规范正文**
 > 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2025-12-18 起为跨平台开放标准）；只收 AndOps 团队增量，标准正文不复述（§六.10）。
 > **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/user-guide/maintainer.md`。
 

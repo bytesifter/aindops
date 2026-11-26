@@ -341,18 +341,18 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
 # 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
 # 单一权威（design D2，change converge-fingerprint-exclude-face）：排除段闭集只在
-# `norms/defaults/agents-defaults.yaml` 的 `fingerprint.excludes` 手写一份，本常量是其实现投影
+# `norms/agents-defaults.yaml` 的 `fingerprint.excludes` 手写一份，本常量是其实现投影
 # （模块根读取；缺文件 / 缺段 / 解析失败走内置兜底同值——`ledger.py` priority 段先例）；
 # parity 由 `test_worktree_merge_check.py` 的 parity 用例守卫，分叉即红。
 _FINGERPRINT_EXCLUDES_FALLBACK = (
     "test-reports", "governance", "archive", "docs", "articles",
     "tasks.md", "lifecycle.json", "issues.md", "backlog.md", "milestones.md",
 )
-_DEFAULTS_REL = Path("norms") / "defaults" / "agents-defaults.yaml"
+_DEFAULTS_REL = Path("norms") / "agents-defaults.yaml"
 
 
 def load_fingerprint_excludes(root):
-    """读仓库根 `norms/defaults/agents-defaults.yaml` 的 `fingerprint.excludes`（design D2）。
+    """读仓库根 `norms/agents-defaults.yaml` 的 `fingerprint.excludes`（design D2）。
 
     极简解析（`volume_report.load_budget` 先例）：只认 `fingerprint:` 段下
     `excludes:` 列表的 `- 段名` 行；文件 / 段 / 列表缺失或解析异常返回 None

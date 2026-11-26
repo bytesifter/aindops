@@ -1,6 +1,7 @@
 # AGENTS-test-flow.md 测试流程规范（流程层）
 
-> 归属：**流程层**（步骤与不变量不可改；取值可覆盖，覆盖公式见 `../AGENTS.md` §二）；测试对象 / 分层 / 目录定义见 `./AGENTS-test.md`。
+> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；测试对象 / 分层 / 目录定义见 `../core/AGENTS-test.md`；加载条件：迭代准出、测试计划与证据环节（见 `../AGENTS.md` §二）。
+> 类型：**规范正文**
 
 ## 一、测试计划与测试证据
 
@@ -48,7 +49,7 @@
 - **计数口径**：计数单元 = 被测框架的**原子用例**；无法产出原子计数的套件级执行（如 shell 套件整包执行）按套件计 1 例，且 [必须] 在 `report.md` 标注计数口径
 - **跳过**：[必须] 写理由（真实外部依赖可跳过）；空理由记 `invalid_skips`，该证据判 `fail`
 - **零用例或全部跳过** [必须] 判 `not_executed`（[禁止] 判 `pass`）
-- **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除面按**路径段**匹配——排除段作为任一路径段出现即排除——证据 / 收口报告自身入库不使证据失效，治理报告记录指纹本身、留在树内会使证据自指过期）。排除段闭集的**唯一权威** = `./norms/defaults/agents-defaults.yaml` 的 `fingerprint.excludes`（实现常量是它的投影，parity 由单测守卫；改排除面即换指纹口径，存量证据按口径三态如实报红、重取即愈）。语义判据：**记账面**（进度勾选 `tasks.md`、运行时清单 `lifecycle.json`、治理台账 `issues.md` / `backlog.md`——三者各有自己的守卫面：completeness 判定 / 生命周期清单 checker / 台账 checker，指纹只守被测面）与**交付内容**（`docs/` / `articles/`，F-27 先例）出树；被测与一致性对象（`skills/` / `norms/` / `scripts/` / `deploy/` 等）保持计入。迭代三件套（`requirements.md` / `design.md` / `test-plan.md`，判据见 `./norms/core/AGENTS-docs.md` §1.8）[必须] 保持计入：三件套是被验证对象的一部分，证据指纹必须覆盖含计划的树（faf43de 教训：被验证对象已变而证据照旧即诚实性损失）；被测代码改任一字即失效，证据须重跑。取证后至收口前材料冻结是**契约预期**：期间 [推荐] 冻结全树改动，任何改动（含三件套）都使已取证据指纹过期，[必须] 重跑取证后再收口
+- **代码指纹**：`summary.json` [必须] 记被测代码的树指纹（排除面按**路径段**匹配——排除段作为任一路径段出现即排除——证据 / 收口报告自身入库不使证据失效，治理报告记录指纹本身、留在树内会使证据自指过期）。排除段闭集的**唯一权威** = `./norms/agents-defaults.yaml` 的 `fingerprint.excludes`（实现常量是它的投影，parity 由单测守卫；改排除面即换指纹口径，存量证据按口径三态如实报红、重取即愈）。语义判据：**记账面**（进度勾选 `tasks.md`、运行时清单 `lifecycle.json`、治理台账 `issues.md` / `backlog.md`——三者各有自己的守卫面：completeness 判定 / 生命周期清单 checker / 台账 checker，指纹只守被测面）与**交付内容**（`docs/` / `articles/`，F-27 先例）出树；被测与一致性对象（`skills/` / `norms/` / `scripts/` / `deploy/` 等）保持计入。迭代三件套（`requirements.md` / `design.md` / `test-plan.md`，判据见 `./norms/core/AGENTS-docs.md` §1.8）[必须] 保持计入：三件套是被验证对象的一部分，证据指纹必须覆盖含计划的树（faf43de 教训：被验证对象已变而证据照旧即诚实性损失）；被测代码改任一字即失效，证据须重跑。取证后至收口前材料冻结是**契约预期**：期间 [推荐] 冻结全树改动，任何改动（含三件套）都使已取证据指纹过期，[必须] 重跑取证后再收口
 - **未执行** [禁止] 以「文件缺省」表达；[必须] 产出 `not_executed` 证据并写明原因
 - **用例数变化** [推荐] 在 `report.md` 中列出（相对上一轮），供人判断覆盖是否被稀释
 - **接口清单核对**（系统内测试）：项目 [推荐] 在声明面声明被测单位接口清单；已声明的，收集方 [必须] 核对「触达 ⊇ 全集」，缺口判 `fail`（fail-closed，与 `./norms/flow/AGENTS-deploy.md` §三镜像清单核对同构），[禁止] 记入 `invalid_skips`（该字段仅承载无理由跳过）；`report.md` [必须] 含核对段（清单数 / 触达数 / 缺口）；未声明的记不适用，不豁免其余义务
@@ -71,10 +72,10 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 | 检查类别 | 检查内容 | 失败处理 |
 |---------|---------|---------|
-| 重复实现检查 | 新建文件 / 模块前是否已按 `./norms/core/AGENTS-code.md` §1.6 检查现有实现 | 按 §1.6 重叠分档处置 |
+| 重复实现检查 | 新建文件 / 模块前是否已按 `./norms/team/AGENTS-code.md` §1.6 检查现有实现 | 按 §1.6 重叠分档处置 |
 | 废弃清理 | 新增功能后旧模块应标记废弃或删除 | 补充清理任务 |
 | 硬编码路径 | 代码中不包含 `"./data/"`、`"config/"` 等文件系统路径 | 改为从项目配置模块读取 |
-| 魔法数字 | 魔法数字是否已按 `./norms/core/AGENTS-code.md` §1.2 处置 | 提取为模块级常量 |
+| 魔法数字 | 魔法数字是否已按 `./norms/team/AGENTS-code.md` §1.2 处置 | 提取为模块级常量 |
 | 提交信息 | 是否符合 `./norms/core/AGENTS-project.md` §5.1 | 按 §5.1 重写 |
 | 归档一致性（归档前） | `openspec/config.yaml` 的 `context` 目录结构描述与当前代码一致 | 阻止归档，提示先更新 context |
 | 归档一致性（归档前） | `openspec/config.yaml` 协议和技术栈描述与当前代码一致 | 阻止归档，提示先更新 config.yaml |
@@ -104,7 +105,7 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 **执行载体**：每条检查[必须]绑定一个 `test_units` 中**已声明**的被测单位（`unit` 字段），复用该单位的 `carrier` 与**同一份源码树**。检查[禁止]在门禁宿主机上直接执行：执行机是薄基线（`./norms/flow/AGENTS-deploy.md` §6.2），装语言工具链会破该边界。
 
-**声明面**：项目在 `deploy/project.yaml` 的 `static_checks` 声明（schema 见 `./norms/flow/AGENTS-deploy.md` §10.1），每项 `name` + `cmd` + `unit`。`cmd` 由项目自选，本规范只给推荐工具与命令（见 `./norms/core/AGENTS-code.md` §三）；[禁止]在本规范固定具体工具。
+**声明面**：项目在 `deploy/project.yaml` 的 `static_checks` 声明（schema 见 `./norms/flow/AGENTS-deploy.md` §10.1），每项 `name` + `cmd` + `unit`。`cmd` 由项目自选，本规范只给推荐工具与命令（见 `./norms/team/AGENTS-code.md` §三）；[禁止]在本规范固定具体工具。
 
 **产物形态**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/latest/checks/<name>.json`（迭代）、`dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/checks/<name>.json`（master 集成验证），字段 `{name, unit, cmd, rc, code_fingerprint, ts}`。判定：`rc = 0` → `pass`；`rc ≠ 0` → `fail`；声明的检查无证据 → `not_executed`；`code_fingerprint` 与当前代码树不符 → `stale`（视同未执行，重跑即愈）。[禁止]并入层证据 `summary.json` 的 `counts` 五桶——那五桶的语义是「测试用例五桶」，混入检查会让计数失真。
 
@@ -116,4 +117,4 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 **最后更新**：2026-11-25
 **版本**：1.0
-**相关文件**：`./AGENTS-test.md`（测试对象 / 分层 / 目录）、`../defaults/agents-defaults.yaml`（`layout.test` 默认）
+**相关文件**：`../core/AGENTS-test.md`（测试对象 / 分层 / 目录）、`../defaults/agents-defaults.yaml`（`layout.test` 默认）

@@ -4,7 +4,7 @@
 
 - **本文**：对象登记（第二轴）的**详细契约**——五类对象的生命周期、owner、门、证据与终态处置。
 - **读者**：skill 作者、环境维护者、台账 / 分发维护者。
-- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；五环见 [`loops.md`](loops.md)；对象生命周期权威表见 [`../../skills/_shared/references/lifecycle-object-contract.md`](../../skills/_shared/references/lifecycle-object-contract.md)。
+- **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；五环见 [`loops.md`](loops.md)；对象生命周期权威表见 [`../../norms/core/lifecycle-object-contract.md`](../../norms/core/lifecycle-object-contract.md)。
 
 对象登记不是“一线一文件”：五类对象共用一张登记表 + 五个分节；环是活动，对象是环里出现的东西。
 
@@ -77,10 +77,10 @@
 - **对象**：源仓、CLI、装配面、manifest、command、installs。
 - **状态链**：未装 → 安装 → 更新 → 漂移 / 退役。
 - **owner**：`and` CLI（carrier）。
-- **门**：dirty source / `--force-agents` / `--force-norms`；命名空间边界。
+- **门**：dirty source / `--force-agents`；命名空间边界（`--force-norms` 已退役，接受但空操作）。
 - **证据**：manifest、installs.json、sync check。
 - **终态**：安装、更新、退役；linked worktree 不是安装目标。
-- **边界**：S5——CLI 把 core 指针 + skills 副本 + business 规范 + 声明面装配到目标项目；`and update` 只刷新未改的 business 规范，已改 → blocked；`--force-norms` 显式覆盖。
+- **边界**：S5——CLI 把 core / flow / team 单源指针 + skills 副本 + 声明面装配到目标项目；`and update` 刷新指针并把存量规范副本一次性迁移（未改动删除、已改动移入 `norms/project/`）；[禁止] 复制规范正文进项目。
 
 ## 8. 终态处置
 
@@ -92,7 +92,7 @@
 | `archive` | 历史 / 已结束对象 | 归档，保留证据 |
 | `release` | 发布环的 durable 对象 | 从候选版本转为已发布 |
 
-对象生命周期的 A / B / C 三表与 `lifetime` / `owner` 的唯一权威是 [`../../skills/_shared/references/lifecycle-object-contract.md`](../../skills/_shared/references/lifecycle-object-contract.md)；本文只做登记与投影。
+对象生命周期的 A / B / C 三表与 `lifetime` / `owner` 的唯一权威是 [`../../norms/core/lifecycle-object-contract.md`](../../norms/core/lifecycle-object-contract.md)；本文只做登记与投影。
 
 **最后更新**：2026-11-22
 **版本**：1.3.0

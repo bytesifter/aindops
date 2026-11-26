@@ -34,7 +34,7 @@ AM_ROOT="$(am_repo_root)" || am_die "未找到仓库根（用 --repo 指定）"
 am_load_machine "${AM_ROOT}" "${machine}"
 AM_ACTION="check"
 export AM_MACHINE="${machine}" AM_JSON="${AM_JSON:-0}" AM_ACTION
-export CLOCK_OFFSET_THRESHOLD="${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+export CLOCK_OFFSET_THRESHOLD="${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 am_ssh_reachable || am_die "目标机不可达：$(am_ssh_target)"
 
@@ -193,10 +193,10 @@ fi
 if command -v chronyc >/dev/null 2>&1; then
     off="$(chronyc tracking 2>/dev/null | awk -F': ' '/System time/{gsub(/[^0-9.-]/,"",$2); print $2}')"
     if [ -n "${off}" ]; then
-        if awk "BEGIN{exit !( ${off#-} <= ${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）} )}" 2>/dev/null; then
+        if awk "BEGIN{exit !( ${off#-} <= ${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）} )}" 2>/dev/null; then
             p "时钟偏移" PASS "${off}s"
         else
-            p "时钟偏移" FAIL "${off}s（阈值 ${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}s）"
+            p "时钟偏移" FAIL "${off}s（阈值 ${CLOCK_OFFSET_THRESHOLD:?缺 CLOCK_OFFSET_THRESHOLD：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}s）"
         fi
     else
         p "时钟偏移" FAIL "chronyc 无输出"
@@ -225,7 +225,7 @@ fi
 # ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品，machine-standards §4.14）----
 # 判定 = 本地 registry 目录含 runner 仓库（键缺失/registry 不可达分别显式报告，不静默）。
 if [ -z "${RUNNER_PYTHON_IMAGE:-}" ] || [ -z "${RUNNER_NODE_IMAGE:-}" ] || [ -z "${RUNNER_GO_IMAGE:-}" ]; then
-    p "测试runner镜像" FAIL "缺 RUNNER_PYTHON_IMAGE / RUNNER_NODE_IMAGE / RUNNER_GO_IMAGE（norms/defaults/agents-defaults.yaml 的 machine 段，由调用方注入）"
+    p "测试runner镜像" FAIL "缺 RUNNER_PYTHON_IMAGE / RUNNER_NODE_IMAGE / RUNNER_GO_IMAGE（norms/agents-defaults.yaml 的 machine 段，由调用方注入）"
 elif ! curl -fsS -m 3 "http://127.0.0.1:5000/v2/" >/dev/null 2>&1; then
     p "测试runner镜像" SKIP "registry 未就绪（载体不可达）"
 else
@@ -375,7 +375,7 @@ else
     p "自证:执行器指标" FAIL "未暴露或 present=${_exec_present:-无}（textfile 采集面 / 采样 timer 未就绪）"
 fi
 # ---- 监控层 ----
-if [ "${MONITOR:?缺 MONITOR：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ]; then
+if [ "${MONITOR:?缺 MONITOR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}" = "on" ]; then
     for s in prometheus node_exporter grafana-server; do
         systemctl is-active --quiet "${s}" 2>/dev/null && p "监控:${s}" PASS "运行中" || p "监控:${s}" FAIL "未运行"
     done

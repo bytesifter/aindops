@@ -35,7 +35,7 @@ function projectDeclPath(targetDir, profile) {
 }
 /** 部署清单所在宿主目录：已有清单 > 声明面根（含 andops.yaml）> target 的宿主目录 */
 function manifestHostDir(targetDir, target) {
-    const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/defaults/agents-defaults.yaml `hosts` 段
+    const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
     for (const host of candidates) {
         if (existsSync(path.join(targetDir, host, ".andops-manifest.json")))
             return host;
@@ -532,6 +532,7 @@ export async function buildUpdatePlan(options) {
     const stale = await planStale(options.repoRoot, options.targetDir, expected, target);
     const declaration = await planDeclaration(options.repoRoot, options.targetDir, target, warnings);
     const machines = await planMachines(options.targetDir, target, warnings);
+    const normMigration = await planNormMigration(options.repoRoot, options.targetDir);
     const manifest = await buildManifestContent(options.repoRoot, options.targetDir, agents.sha, target);
     const manifestChanged = read.raw !== manifest.content;
     return {
@@ -547,6 +548,7 @@ export async function buildUpdatePlan(options) {
         declaration,
         machines,
         manifest: { ...manifest, changed: manifestChanged },
+        normMigration,
         warnings,
         blockers,
     };
@@ -560,7 +562,8 @@ export function hasFaceWrites(plan) {
         plan.declaration.action === "create" ||
         plan.declaration.action === "backfill" ||
         plan.machines.action === "create" ||
-        plan.machines.action === "gitkeep");
+        plan.machines.action === "gitkeep" ||
+        plan.normMigration.items.some((item) => item.action === "move" || item.action === "delete"));
 }
 export function hasAnyWrites(plan) {
     return hasFaceWrites(plan) || plan.manifest.changed;
@@ -665,17 +668,13 @@ export async function applyUpdate(plan, options = {}) {
     for (const skill of plan.skills) {
         await removeEmptyDirs(path.join(projectSkillsDir(plan.targetDir, hostProfile(plan.target)), skill.name));
     }
-    const defaultNorms = await deployDefaultNorms({
-        repoRoot: plan.repoRoot,
-        targetDir: plan.targetDir,
-        yes: true,
-        target: plan.target,
-        mode: "update",
-        forceNorms: options.forceNorms,
-    });
-    actions.push(...defaultNorms);
-    if (defaultNorms.some((line) => line.includes("已复制")))
+    const migration = await applyNormMigration(plan.targetDir, plan.normMigration);
+    actions.push(...migration);
+    if (migration.length > 0)
         faceWrites = true;
+    if (options.forceNorms) {
+        warnings.push("--force-norms 已退役：团队层改走单源指针，本次忽略");
+    }
     // 清单落点与逐宿主面在计划期已定；此处只回填最终的 AGENTS 哈希，避免 apply 中途声明面生成导致落点漂移
     const manifestDoc = JSON.parse(plan.manifest.content);
     manifestDoc.agentsMdSha256 = agentsSha;
@@ -839,59 +838,132 @@ async function deployManifestWithHash(opts, agentsSha) {
     await fs.writeFile(manifest.targetPath, manifest.content, "utf8");
     return [`部署清单：已写入 ${manifest.targetPath}`];
 }
-/** 默认值层规范的分发集（模板源 → 项目落点）：business 与语言 / 栈默认共用同一链路。
- * 每集独立哈希基线 `<落点>/.andops-norms.json`（不塞部署 manifest，避免与装配面清单混责）；
- * 基线 [必须] 入库——不入库时新克隆会把全部默认值判 `blocked`。
- */
-const DEFAULT_NORM_SETS = [
-    { label: "business", src: path.join("cli", "templates", "norms", "business"), dst: path.join("norms", "business") },
-    { label: "defaults", src: path.join("cli", "templates", "norms", "defaults"), dst: path.join("norms", "defaults") },
-];
-export async function deployDefaultNorms(opts) {
-    const results = [];
-    for (const set of DEFAULT_NORM_SETS) {
-        results.push(...(await deployNormSet(opts, set.label, set.src, set.dst)));
-    }
-    return results;
+/** 项目层规范目录（随项目走）：init 脚手架；update 不写其中内容 */
+export const PROJECT_NORM_DIR = path.join("norms", "project");
+/** 旧版团队层副本目录（3.x 起退役，由 update 一次性迁移到项目层或删除） */
+const LEGACY_NORM_DIRS = [path.join("norms", "business"), path.join("norms", "defaults")];
+/** 旧副本名 → 团队层种子名（语言默认由 `code-<lang>.md` 统一为 `AGENTS-code-<lang>.md`） */
+function teamSeedName(name) {
+    const m = /^code-([a-z-]+)\.md$/.exec(name);
+    return m ? `AGENTS-code-${m[1]}.md` : name;
 }
-/** 单集分发：未改 refresh、已改 blocked、`--force-norms` 覆盖。 */
-async function deployNormSet(opts, label, srcRel, dstRel) {
-    const srcDir = path.join(opts.repoRoot, srcRel);
-    const dstDir = path.join(opts.targetDir, dstRel);
-    const ledgerPath = path.join(dstDir, ".andops-norms.json");
-    if (!(await pathExists(srcDir))) {
-        return [`norms/${label}：模板缺失，跳过`];
-    }
-    let ledger = {};
+async function readTeamSeed(repoRoot, name) {
+    const seed = path.join(repoRoot, "cli", "templates", "norms", "team", teamSeedName(name));
     try {
-        ledger = JSON.parse(await fs.readFile(ledgerPath, "utf8"));
+        return await fs.readFile(seed, "utf8");
     }
     catch {
-        ledger = {};
+        return null;
     }
-    const entries = await fs.readdir(srcDir, { withFileTypes: true });
-    const results = [];
-    for (const entry of entries) {
-        if (!entry.isFile() || !entry.name.endsWith(".md"))
+}
+/** 存量副本迁移计划（只读）：已改 → 项目层；未改 → 删除；判不了 → 保留 */
+export async function planNormMigration(repoRoot, targetDir) {
+    const items = [];
+    for (const dir of LEGACY_NORM_DIRS) {
+        const srcDir = path.join(targetDir, dir);
+        if (!(await pathExists(srcDir)))
             continue;
-        const src = path.join(srcDir, entry.name);
-        const dst = path.join(dstDir, entry.name);
-        const srcText = await fs.readFile(src, "utf8");
-        const srcSha = sha256(srcText);
-        const exists = await pathExists(dst);
-        const currentSha = exists ? sha256(await fs.readFile(dst, "utf8")) : null;
-        const untouched = exists && ledger[entry.name] === currentSha;
-        if (exists && !untouched && !opts.forceNorms) {
-            results.push(`norms/${label}：${entry.name} 已改，blocked（--force-norms 可覆盖）`);
+        const ledgerPath = path.join(srcDir, ".andops-norms.json");
+        let ledger = {};
+        if (await pathExists(ledgerPath)) {
+            try {
+                ledger = JSON.parse(await fs.readFile(ledgerPath, "utf8"));
+                items.push({
+                    action: "delete",
+                    from: ledgerPath,
+                    to: null,
+                    reason: "哈希基线随复制机制退役",
+                });
+            }
+            catch {
+                items.push({
+                    action: "keep",
+                    from: ledgerPath,
+                    to: null,
+                    reason: "基线不可解析，保留待人工确认",
+                });
+            }
+        }
+        let entries = [];
+        try {
+            entries = await fs.readdir(srcDir);
+        }
+        catch {
+            items.push({ action: "keep", from: srcDir, to: null, reason: "目录不可读，保留待人工确认" });
             continue;
         }
-        await fs.mkdir(dstDir, { recursive: true });
-        await fs.writeFile(dst, srcText, "utf8");
-        ledger[entry.name] = srcSha;
-        results.push(`norms/${label}：${entry.name} ${exists ? (untouched ? "已刷新" : "已强制覆盖") : "已复制"}`);
+        for (const name of entries) {
+            if (!name.endsWith(".md"))
+                continue;
+            const from = path.join(srcDir, name);
+            const current = sha256(await fs.readFile(from, "utf8"));
+            const baseline = ledger[name] ?? null;
+            const seed = await readTeamSeed(repoRoot, name);
+            const untouched = baseline !== null ? baseline === current : seed !== null ? sha256(seed) === current : false;
+            if (name === "README.md") {
+                items.push({ action: "delete", from, to: null, reason: "目录说明随复制机制退役" });
+                continue;
+            }
+            if (untouched) {
+                items.push({
+                    action: "delete",
+                    from,
+                    to: null,
+                    reason: "未改动副本（团队层改走单源指针）",
+                });
+                continue;
+            }
+            const to = path.join(targetDir, PROJECT_NORM_DIR, name);
+            if (await pathExists(to)) {
+                items.push({ action: "keep", from, to, reason: "项目层已有同名文件，未覆盖" });
+            }
+            else {
+                items.push({ action: "move", from, to, reason: "已改动副本 → 项目特例" });
+            }
+        }
     }
-    await fs.writeFile(ledgerPath, JSON.stringify(ledger, null, 2) + "\n", "utf8");
-    return results;
+    return { items };
+}
+/** 执行迁移计划（幂等；只移动 / 删除，不改内容） */
+export async function applyNormMigration(targetDir, plan) {
+    const actions = [];
+    for (const item of plan.items) {
+        if (item.action === "delete") {
+            if (!(await pathExists(item.from)))
+                continue;
+            await fs.rm(item.from, { recursive: false, force: true });
+            actions.push(`规范副本：删除 ${item.from}`);
+        }
+        else if (item.action === "move" && item.to) {
+            if (!(await pathExists(item.from)))
+                continue;
+            await fs.mkdir(path.dirname(item.to), { recursive: true });
+            await fs.rename(item.from, item.to);
+            actions.push(`规范副本：迁移 ${item.from} → ${item.to}（项目特例）`);
+        }
+    }
+    for (const dir of LEGACY_NORM_DIRS) {
+        await removeEmptyDirs(path.join(targetDir, dir));
+    }
+    return actions;
+}
+/** init 脚手架项目层规范目录（空目录 + 说明；[禁止] 写项目正文） */
+export async function deployProjectNormDir(opts) {
+    const dst = path.join(opts.targetDir, PROJECT_NORM_DIR);
+    if (await pathExists(dst)) {
+        return [`项目层规范目录：已存在（不覆盖）${dst}`];
+    }
+    await fs.mkdir(dst, { recursive: true });
+    const readme = [
+        "# 项目特例（project）",
+        "",
+        "- 本目录只放**本项目对团队约定的偏离与自定**（项目特例）；团队层正文在 AndOps 仓，经项目根 `AGENTS.md` 指针读取。",
+        "- `and update` 不写本目录任何文件；新增 / 修改请人工维护。",
+        "- 与团队约定冲突时以本目录为准，但 [必须] 在此显式声明（[禁止] 改写团队正文）。",
+        "",
+    ].join("\n");
+    await fs.writeFile(path.join(dst, "README.md"), readme, "utf8");
+    return [`项目层规范目录：已创建 ${dst}`];
 }
 /** init 主流程：AGENTS（严格中断）→ command → skills → 声明面 → 机器面 → 默认值层规范 → manifest */
 export async function deployInit(opts) {
@@ -923,7 +995,7 @@ export async function deployInit(opts) {
     results.push(...(await copySkills(deployOpts)));
     results.push(...(await deployDeclaration(deployOpts)));
     results.push(...(await deployMachinesFace(deployOpts)));
-    results.push(...(await deployDefaultNorms(deployOpts)));
+    results.push(...(await deployProjectNormDir(deployOpts)));
     results.push(...(await deployManifestWithHash(deployOpts, agentsSha)));
     return { results, agentsSha };
 }

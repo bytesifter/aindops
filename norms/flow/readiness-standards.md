@@ -1,4 +1,5 @@
 # 就绪标准（流程层正文）
+> 类型：**标准**
 
 本文档是就绪诊断 / 修复 / 整备三 skill 的**流程层正文唯一权威**：定义**项目智能诊断器**（**诊断宽**五面 · **修复窄**仅配置 · **整备**经入口）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
 
@@ -24,7 +25,7 @@
 |----|--------|--------|--------|
 | 配置 | 指针面：根 `AGENTS.md`；源仓库模式识别 | 源仓库：路由表存在；下游：指针可解析且源可达 | 缺 `AGENTS.md`；指针无法解析 / 源不可达 |
 | 配置 | 声明面：`<声明面根>/machines/active`（当前机器）与 `<声明面根>/andops.yaml` 的 `env` | 文件存在；`active` 非空；`env` ∈ {`auto`,`skip`} | 文件缺；`active` 未声明；`env` 取值非法 |
-| 配置 | 声明面唯一性：`declaration_root` 原语（候选清单见 `norms/defaults/agents-defaults.yaml` 的 `hosts` 段） | 命中一个宿主目录（退出 0） | 退出 2 = 声明面分裂（双面并存）→ 红项 [必须] 带**处置三要素**：保留哪一份（判据 machines 非空 + manifest 在位优先，其次 marker 较新，由 `declaration_root.py` 输出）/ 依据 / 删除命令 `rm -rf <多余面>/`；[禁止] 自动删除（只读诊断，删由人确认后手工执行） |
+| 配置 | 声明面唯一性：`declaration_root` 原语（候选清单见 `norms/agents-defaults.yaml` 的 `hosts` 段） | 命中一个宿主目录（退出 0） | 退出 2 = 声明面分裂（双面并存）→ 红项 [必须] 带**处置三要素**：保留哪一份（判据 machines 非空 + manifest 在位优先，其次 marker 较新，由 `declaration_root.py` 输出）/ 依据 / 删除命令 `rm -rf <多余面>/`；[禁止] 自动删除（只读诊断，删由人确认后手工执行） |
 | 配置 | 机器声明面（判据 `./norms/flow/AGENTS-deploy.md` §九）：`<声明面根>/machines/<active>.env` 与键 | env 存在；必填键齐（含 `HOST`）；无禁填键 | env 缺；必填键缺；混入应用 / 项目键 |
 | 配置 | 执行环境面：`<声明面根>/exec-env.local.env` 的 `POSIX_SHELL`；已被 `.gitignore` 忽略 | 缺文件（回退 `bash`）或 键非空且被忽略 | 键为空 / 未被 `.gitignore` 忽略 |
 | 配置 | 项目层面：`deploy/envs/<env>.env` 齐 / 种类归位；`deploy/project.yaml` 存在与首键 `namespace` | `env: skip` → 不适用；`env: auto` → env 齐、无机器作用域键、`project.yaml` 含 `namespace` | `env: auto` 下缺 `project.yaml` / 首键缺；env 文件混入机器作用域键 |

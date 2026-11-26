@@ -1,6 +1,7 @@
 # AGENTS-docs-flow.md 文档流程规范（流程层）
 
-> 归属：**流程层**（步骤与不变量不可改；取值可覆盖，覆盖公式见 `../AGENTS.md` §二）；文档类型 / 目录结构 / 落点见 `./AGENTS-docs.md`。
+> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；文档类型 / 目录结构 / 落点见 `../core/AGENTS-docs.md`；加载条件：文档编写 / 变更映射判定（见 `../AGENTS.md` §二）。
+> 类型：**规范正文**
 
 ## 一、LLM 工作流指南
 
@@ -78,4 +79,4 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 
 **最后更新**：2026-11-25
 **版本**：1.0
-**相关文件**：`./AGENTS-docs.md`（文档类型与落点）、`./AGENTS-project.md`（细化链）
+**相关文件**：`../core/AGENTS-docs.md`（文档类型与落点）、`../core/AGENTS-project.md`（细化链）

@@ -14,12 +14,12 @@
 
 # 声明面键 `DNS_SERVERS` 优先（由 common.sh 导出并经 payload env 前缀传入）；
 # NETPREP_DNS_FALLBACK 保留为**实现内**兜底默认（非声明面契约，可覆盖）。
-NETPREP_DNS_FALLBACK="${NETPREP_DNS_FALLBACK:?缺 NETPREP_DNS_FALLBACK：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-NETPREP_PROBE_DOMAIN="${NETPREP_PROBE_DOMAIN:?缺 NETPREP_PROBE_DOMAIN：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+NETPREP_DNS_FALLBACK="${NETPREP_DNS_FALLBACK:?缺 NETPREP_DNS_FALLBACK：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+NETPREP_PROBE_DOMAIN="${NETPREP_PROBE_DOMAIN:?缺 NETPREP_PROBE_DOMAIN：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 DNS_SERVERS="${DNS_SERVERS:-${NETPREP_DNS_FALLBACK}}"
 
 # 持久化落点（独立文件；不改 subiquity 生成的既有 netplan 文件，见 change design D1）
-NETPREP_NETPLAN_FILE="${NETPREP_NETPLAN_FILE:?缺 NETPREP_NETPLAN_FILE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+NETPREP_NETPLAN_FILE="${NETPREP_NETPLAN_FILE:?缺 NETPREP_NETPLAN_FILE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 netprep_resolvable() { timeout 8 getent hosts "${NETPREP_PROBE_DOMAIN}" >/dev/null 2>&1; }
 

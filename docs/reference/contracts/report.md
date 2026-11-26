@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：报告契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/report-contract.md`](../../../skills/_shared/references/report-contract.md)。
+- **本文**：报告契约的**文档投影**；权威正文在 [`../../../norms/core/report-contract.md`](../../../norms/core/report-contract.md)。
 - **读者**：流程作者、报告消费者、审计者。
 - **不覆盖**：报告 schema 正文、renderer 实现、具体报告内容。
 

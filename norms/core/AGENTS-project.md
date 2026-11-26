@@ -1,6 +1,7 @@
 # AGENTS-project.md 项目类型规范
 
-> 归属：**核心层**；加载条件：无条件（横切，见 `../AGENTS.md` §二）。
+> 归属：**核心层**（无偏离）；加载条件：无条件（横切，见 `../AGENTS.md` §二）。
+> 类型：**规范正文**
 
 ## 一、项目类型判定
 
@@ -71,9 +72,9 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 | 项目类型   | 标志文件        | 加载的层                                                     |
 | ---------- | --------------- | ------------------------------------------------------------ |
-| 配置项目   | `.pd-config`    | 横切层 + 触发层命中项                                        |
-| 文档项目   | `.pd-notebook`  | 横切层 + 文档项目层 + 触发层命中项                           |
-| 单一项目   | 无              | 横切层 + 程序项目层 + 触发层命中项                           |
+| 配置项目   | `.pd-config`    | 核心层横切文件 + 触发加载项                                  |
+| 文档项目   | `.pd-notebook`  | 核心层横切文件 + 文档项目条件文件 + 触发加载项               |
+| 单一项目   | 无              | 核心层横切文件 + 程序项目条件文件 + 触发加载项               |
 | 多项目仓库 | 无              | 同单一项目，并按 §四 报告子项目给人确认                      |
 | 无法识别   | 无              | 报错退出                                                     |
 | 程序错误   | 无              | 报告给人                                                     |
@@ -96,9 +97,9 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ### 2.3 加载规范
 
-配置项目按 `../AGENTS.md` §二 加载：横切层 + 触发层命中项。
+配置项目按 `../AGENTS.md` §二 加载：核心层横切文件 + 触发加载项。
 
-**不加载**：程序项目层、文档项目层文件。
+**不加载**：程序项目、文档项目的条件文件。
 
 ## 三、文档项目规范（.pd-notebook）
 
@@ -108,11 +109,11 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ### 3.2 加载规范
 
-文档项目按 `../AGENTS.md` §二 加载：横切层 + 文档项目层 + 触发层命中项。
+文档项目按 `../AGENTS.md` §二 加载：核心层横切文件 + 文档项目条件文件 + 触发加载项。
 
-**不加载**：程序项目层文件。
+**不加载**：程序项目条件文件。
 
-文档项目的目录结构详见 `./norms/core/AGENTS-notebook.md` §二。
+文档项目的目录结构详见 `./norms/team/AGENTS-notebook.md` §二。
 
 ## 四、程序项目规范
 
@@ -122,7 +123,7 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 ```text
 根目录发现 build.gradle.kts
--> "检测到 Java 单一项目，应用 ./norms/defaults/code-java.md 规范"
+-> "检测到 Java 单一项目，应用 ./norms/team/AGENTS-code-java.md 规范"
 -> 正常执行后续开发流程
 ```
 
@@ -131,18 +132,18 @@ LLM 进入目录后，按照以下流程判定项目类型（采用标志文件�
 
 | 检测到                                    | 应用的规范                                       |
 | ----------------------------------------- | ------------------------------------------------ |
-| `build.gradle.kts` + Nacos 依赖           | ./norms/defaults/code-spring-cloud.md（Spring Cloud）              |
-| `build.gradle.kts`（无 Nacos）            | ./norms/defaults/code-java.md（Java）                      |
-| `package.json` + `bun.lock` + `.vue` 文件 | `./norms/defaults/code-ts.md` + `./norms/defaults/code-vue.md`（TS + Vue）           |
-| `package.json` + `bun.lock`               | ./norms/defaults/code-ts.md（TS）                        |
-| `pyproject.toml` + `uv.lock`              | ./norms/defaults/code-python.md（Python）                    |
-| `go.mod`                                  | ./norms/defaults/code-go.md（Go）                        |
+| `build.gradle.kts` + Nacos 依赖           | ./norms/team/AGENTS-code-spring-cloud.md（Spring Cloud）              |
+| `build.gradle.kts`（无 Nacos）            | ./norms/team/AGENTS-code-java.md（Java）                      |
+| `package.json` + `bun.lock` + `.vue` 文件 | `./norms/team/AGENTS-code-ts.md` + `./norms/team/AGENTS-code-vue.md`（TS + Vue）           |
+| `package.json` + `bun.lock`               | ./norms/team/AGENTS-code-ts.md（TS）                        |
+| `pyproject.toml` + `uv.lock`              | ./norms/team/AGENTS-code-python.md（Python）                    |
+| `go.mod`                                  | ./norms/team/AGENTS-code-go.md（Go）                        |
 
 ### 4.3 多项目仓库目录结构
 
 多项目仓库推荐使用以下目录结构，按技术栈和应用类型组织：
 
-结构见 `./norms/defaults/agents-defaults.yaml` 的 `layout.monorepo`。
+结构见 `./norms/agents-defaults.yaml` 的 `layout.monorepo`。
 
 - `services/`：Java 后端微服务
 - `apps/`：可部署的前端或 CLI 应用
@@ -269,9 +270,9 @@ LLM 进入项目后，必须按以下格式声明：
 
 **示例：**
 
-- "检测到配置项目，应用横切层规范"
+- "检测到配置项目，应用核心层横切规范"
 - "检测到文档项目，应用 AGENTS-notebook.md 规范"
-- "检测到 Java 单一项目，应用 ./norms/defaults/code-java.md 规范"
+- "检测到 Java 单一项目，应用 ./norms/team/AGENTS-code-java.md 规范"
 - "检测到多项目仓库，共发现 3 个子项目（Java/TS/Python），建议 cd 到对应子目录操作"
 
 ### 7.2 检查清单
@@ -302,4 +303,4 @@ LLM 进入项目后，必须按以下格式声明：
 **最后更新**：2026-11-20
 **版本**：4.6
 **相关文件**：../AGENTS.md（主索引）
-**参考规范**：./norms/core/AGENTS-code.md、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-test.md、./norms/core/AGENTS-notebook.md
+**参考规范**：./norms/team/AGENTS-code.md、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-test.md、./norms/team/AGENTS-notebook.md

@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：证据契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/evidence-contract.md`](../../../skills/_shared/references/evidence-contract.md)。
+- **本文**：证据契约的**文档投影**；权威正文在 [`../../../norms/core/evidence-contract.md`](../../../norms/core/evidence-contract.md)。
 - **读者**：qualify / admit 作者、审计者、报告消费者。
 - **不覆盖**：层定义 / 义务 / 证据形状（归 `norms/core/AGENTS-test.md`）；执行顺序（归 `verification-pipeline.md`）。
 
@@ -32,7 +32,7 @@ evidence = summary.json（机器读） + report.md（人读）
 
 `status` / `counts` / `carrier` / `code_fingerprint` / `fingerprint_scheme` / `timestamp` / `layer` / `unit`。缺 `fingerprint_scheme` = 旧证据，判 `missing`。
 
-指纹比较四态（`comparable` / `incomparable` / `missing` / `stale`）的判据与实现指针见 [`../../../skills/_shared/references/evidence-contract.md`](../../../skills/_shared/references/evidence-contract.md) §二；本页只留字段名。
+指纹比较四态（`comparable` / `incomparable` / `missing` / `stale`）的判据与实现指针见 [`../../../norms/core/evidence-contract.md`](../../../norms/core/evidence-contract.md) §二；本页只留字段名。
 
 ## 5. 路径
 

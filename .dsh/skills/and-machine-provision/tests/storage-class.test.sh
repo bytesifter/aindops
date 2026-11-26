@@ -32,7 +32,7 @@ t "configure-k8s.sh 注解用声明" "1" "$([ "$(cnt 'annotate storageclass "${S
 t "configure-k8s.sh 缺 SC 报错用声明" "1" "$([ "$(cnt 'die "${STORAGE_CLASS} StorageClass 缺失"' "${SCRIPTS}/provision/configure-k8s.sh")" -gt 0 ] && echo 1 || echo 0)"
 
 echo "声明面：默认值落点在 agents-defaults.yaml"
-t "agents-defaults.yaml 有 storage_class 键" "1" "$([ "$(cnt '^  storage_class:' "${NORMROOT}/norms/defaults/agents-defaults.yaml")" -gt 0 ] && echo 1 || echo 0)"
+t "agents-defaults.yaml 有 storage_class 键" "1" "$([ "$(cnt '^  storage_class:' "${NORMROOT}/norms/agents-defaults.yaml")" -gt 0 ] && echo 1 || echo 0)"
 t "common.sh 装载 STORAGE_CLASS" "1" "$([ "$(cnt '^    STORAGE_CLASS=' "${SCRIPTS}/lib/common.sh")" -gt 0 ] && echo 1 || echo 0)"
 
 echo "行为：STORAGE_CLASS 缺失即非零退出（机制甲）"

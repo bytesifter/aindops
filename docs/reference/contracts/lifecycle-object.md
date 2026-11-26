@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：对象生命周期契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/lifecycle-object-contract.md`](../../../skills/_shared/references/lifecycle-object-contract.md)。
+- **本文**：对象生命周期契约的**文档投影**；权威正文在 [`../../../norms/core/lifecycle-object-contract.md`](../../../norms/core/lifecycle-object-contract.md)。
 - **读者**：skill 作者、环境维护者、收口 / 回收流程作者。
 - **不覆盖**：回收判据与授权（归 `reclaim-contract.md` / `safety-redlines.md`）；对象登记总表见 [`../../reference/objects.md`](../objects.md)。
 
@@ -14,7 +14,7 @@
 | **B** | 动作（register / advance / close / reclaim / release） | 对象能做什么 |
 | **C** | 运行期实例与终态 | 本轮实际对象的状态 |
 
-- 唯一权威：`../../../skills/_shared/references/lifecycle-object-contract.md`。
+- 唯一权威：`../../../norms/core/lifecycle-object-contract.md`。
 - 本页只做投影；[禁止] 在本页另造对象类型或终态词汇。
 
 ## 3. 寿命与归属

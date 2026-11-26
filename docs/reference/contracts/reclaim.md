@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：回收契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/reclaim-contract.md`](../../../skills/_shared/references/reclaim-contract.md)；对象类型 / 寿命 / 归属 / 阶段 owner 的唯一权威在 [`../../../skills/_shared/references/lifecycle-object-contract.md`](../../../skills/_shared/references/lifecycle-object-contract.md)（A/B/C 三表）。
+- **本文**：回收契约的**文档投影**；权威正文在 [`../../../norms/core/reclaim-contract.md`](../../../norms/core/reclaim-contract.md)；对象类型 / 寿命 / 归属 / 阶段 owner 的唯一权威在 [`../../../norms/core/lifecycle-object-contract.md`](../../../norms/core/lifecycle-object-contract.md)（A/B/C 三表）。
 - **读者**：admit / tidy / discard 作者、环境维护者。
 - **不覆盖**：删除前置判据与终态核查（归 `skills/_shared/references/safety-redlines.md` §三）；入口 `recycle` 判据（归 `norms/flow/AGENTS-deploy.md` §3.2）。
 

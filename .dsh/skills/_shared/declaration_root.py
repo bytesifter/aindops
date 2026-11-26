@@ -1,5 +1,5 @@
 """声明面根探测（唯一原语）：以 marker（缺省 `andops.yaml`）为标记，候选宿主目录由
-`norms/defaults/agents-defaults.yaml` 的 `hosts` 段给（唯一权威；本文件与 `declaration_root.sh` 读同一段）。
+`norms/agents-defaults.yaml` 的 `hosts` 段给（唯一权威；本文件与 `declaration_root.sh` 读同一段）。
 
 规则正文（唯一权威）：`skills/_shared/references/base-definition.md` §六。
 - 命中一个 → 该目录即声明面根；
@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-DEFAULTS_REL = Path("norms") / "defaults" / "agents-defaults.yaml"
+DEFAULTS_REL = Path("norms") / "agents-defaults.yaml"
 FALLBACK_DIRS = (".opencode", ".dsh")
 FALLBACK_MARKER = "andops.yaml"
 

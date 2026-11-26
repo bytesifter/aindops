@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：面向**目标项目**的接入指南——安装、core/business 规范、声明面、就绪、迭代。
+- **本文**：面向**目标项目**的接入指南——安装、四层规范（core / flow / team / project）、声明面、项目特例、就绪、迭代。
 - **读者**：项目负责人、团队开发者。
 - **不覆盖**：CLI 命令细节见 `../../cli/README.md`；操作流程见 `operator.md`。
 
@@ -14,19 +14,27 @@ and init --repo <AndOps 源仓>
 and update --yes
 ```
 
-- `and init` 生成根 `AGENTS.md`（组合根：core 指针 + business 规范 + 声明值）、skills 副本、声明面、manifest。
+- `and init` 生成根 `AGENTS.md`（组合根：core / flow / team 指针 + `norms/project/` 目录指针 + 声明值）、skills 副本、声明面、manifest。
 - 已有 `AGENTS.md` 时 init 严格中断；先人工处理。
 
-## 3. 规范归属
+## 3. 规范归属（四层）
 
-| 类 | 位置 | 可改 |
+| 层 | 位置 | 项目能改吗 |
 |---|---|---|
-| core 契约 | 指向 AndOps 源仓 | 否 |
-| business 约定 | `<项目>/norms/`（副本） | **是** |
+| core（AndOps 原则与契约） | `{{ANDOPS_REPO}}/norms/core/`（项目根 `AGENTS.md` 指针） | 否（无偏离） |
+| flow（AndOps 内置流程） | `{{ANDOPS_REPO}}/norms/flow/`（同一指针） | 步骤不改；取值经声明面覆盖 |
+| team（团队约定） | `{{ANDOPS_REPO}}/norms/team/`（同一指针） | 团队整份改；项目只能声明特例 |
+| project（项目特例） | `<项目>/norms/project/`（随项目走） | **是**（项目自定） |
 | 声明值 | `openspec/config.yaml` context / `<宿主>/andops.yaml` / `deploy/project.yaml` / `machines/` | **是** |
 
-- 业务改 `norms/` 后，`and update` 会 blocked，不覆盖；`--force-norms` 显式覆盖。
-- 优先级：core > business > default。
+- 层定义、成员与偏离权以根 `AGENTS.md` §二 为唯一权威；本表只是接入视角的投影。
+- 团队层与 core / flow 一样住 AndOps 仓、经指针送达；[禁止] 把规范正文复制进项目。
+
+### 3.1 写项目特例
+
+1. 在 `<项目>/norms/project/` 下建 `AGENTS-<主题>.md`，文件头写 `> 归属：**项目层**（项目特例）`，并写明偏离的是哪条团队约定 / 流程取值。
+2. 只写偏离与自定，不复制团队正文；与团队约定冲突时以项目特例为准，但 [必须] 在此显式声明。
+3. `and update` 不写该目录；**存量项目升级**时，旧的 `norms/business/`、`norms/defaults/` 副本会由 `and update` 一次性迁移：未改动副本删除、已改动副本移入本目录（内容不改），`--dry-run` 可预览迁移清单。
 
 ## 4. 就绪
 
@@ -50,6 +58,6 @@ deploy/deploy.sh check --json
 
 项目接入后，先走环境环就绪，再进入定义环或实现环；发布 / 运营暂未建，不把测试部署当发布。
 
-**最后更新**：2026-11-22
-**版本**：1.3.0
+**最后更新**：2026-11-26
+**版本**：2.0.0
 **相关文件**：[operator.md](operator.md)、[../technical/norm-ownership/README.md](../technical/norm-ownership/README.md)、[../reference/loops.md](../reference/loops.md)

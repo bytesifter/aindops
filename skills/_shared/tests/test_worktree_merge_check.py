@@ -747,19 +747,19 @@ def test_fingerprint_excludes_nested_test_reports_segment(tmp_path):
 
 
 def test_fingerprint_excludes_parity_with_defaults():
-    """① parity 守卫（design D2）：排除段闭集只在 `norms/defaults/agents-defaults.yaml`
+    """① parity 守卫（design D2）：排除段闭集只在 `norms/agents-defaults.yaml`
     `fingerprint.excludes` 手写一份，`FINGERPRINT_EXCLUDES` 是它的实现投影，
     分叉即红。默认值文件缺失 / 缺段 / 解析失败 -> 跳过（兜底行为由其余
     指纹用例覆盖：临时树无 norms/ 时走内置兜底）。"""
     root = Path(__file__).resolve().parents[3]
     loaded = worktree_merge_check.load_fingerprint_excludes(root)
     if loaded is None:
-        pytest.skip("norms/defaults/agents-defaults.yaml 无 fingerprint.excludes（兜底形态，parity 无对象）")
+        pytest.skip("norms/agents-defaults.yaml 无 fingerprint.excludes（兜底形态，parity 无对象）")
     assert tuple(loaded) == tuple(worktree_merge_check.FINGERPRINT_EXCLUDES)
 
 
 def test_code_fingerprint_loads_excludes_from_defaults(tmp_path):
-    """① 补充：默认值段被实现消费——tmp 树内 `norms/defaults/agents-defaults.yaml` 声明
+    """① 补充：默认值段被实现消费——tmp 树内 `norms/agents-defaults.yaml` 声明
     `fingerprint.excludes: [zzz-seg]`，`data/zzz-seg/f.txt` 变更不影响指纹（读取路径生效）。"""
 
     def git(*args):
@@ -774,7 +774,7 @@ def test_code_fingerprint_loads_excludes_from_defaults(tmp_path):
     git("config", "user.email", "test@example.com")
     git("config", "user.name", "test")
     _write(tmp_path, "src/a.py", "x = 1\n")
-    _write(tmp_path, "norms/defaults/agents-defaults.yaml",
+    _write(tmp_path, "norms/agents-defaults.yaml",
            "fingerprint:\n  excludes:\n    - zzz-seg\n")
     _write(tmp_path, "data/zzz-seg/f.txt", "自定义排除段\n")
     git("add", "-A")

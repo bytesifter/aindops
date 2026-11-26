@@ -21,7 +21,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../.." && pwd)"
 SKILL="${HERE}/.."
 SCRIPTS="${SKILL}/scripts"
-DEFAULTS="${ROOT}/norms/defaults/agents-defaults.yaml"
+DEFAULTS="${ROOT}/norms/agents-defaults.yaml"
 
 pass=0; fail=0
 t() { # $1=desc  $2=期望  $3=实际

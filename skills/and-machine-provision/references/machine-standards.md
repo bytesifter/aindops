@@ -32,7 +32,7 @@
 - [必须] **面向人的服务面开关**在声明面声明：`MONITOR`（监控栈）与 `REGISTRY_UI` / `REGISTRY_UI_PORT`（本地 registry UI）；缺省 `on` / `5001`，off = 该面**整体 no-op 且不播报地址**。对外可达端点 [必须] 满足 §四.7 四闭合。
 - [必须] 机器**外部入口寻址**由声明面 `HOST` **派生** `BASE_DOMAIN = <HOST>.nip.io`；其**配置供给**（`*.<基域名>` → 本机地址）与**机器寻址清单**的唯一权威见 §四.10。缺 `HOST` 即**不就绪**，[禁止] 回落项目声明面（`deploy/envs/`）或内置默认。
 - [必须] **声明面是护栏锚**：`lib/baseline.env`（机器基线）与 `AGENTS-deploy.md` §五（目录约定）是护栏判定的输入，[必须] 准确（schema 齐、禁项目派生项）。
-- [必须] **键集与默认值落点**：本面装**覆盖**；**缺省值**的唯一点是 `./norms/defaults/agents-defaults.yaml` 的 **`machine` 段**（按五节组织：`images` / `versions` / `dirs` / `net` / `thresholds`，对应 design D7 的 A–D 四类：画像 / 版本与镜像引用 / 出网解析与加速源 / 阈值与策略；完整键集以该段为准）。调用方（AI）[必须] 读该段并**经 env 注入**。
+- [必须] **键集与默认值落点**：本面装**覆盖**；**缺省值**的唯一点是 `./norms/agents-defaults.yaml` 的 **`machine` 段**（按五节组织：`images` / `versions` / `dirs` / `net` / `thresholds`，对应 design D7 的 A–D 四类：画像 / 版本与镜像引用 / 出网解析与加速源 / 阈值与策略；完整键集以该段为准）。调用方（AI）[必须] 读该段并**经 env 注入**。
 - [禁止] **脚本自带字面默认**：供给脚本（`scripts/provision/*`）与守卫（`scripts/lib/floor*.sh`）[禁止] 为机器域键提供兜底字面值——缺失即报错（`${X:?…}`）或**不归类**（守卫 fail-safe，见 §五）。值来源唯一在 `agents-defaults.yaml` 的 `machine` 段。
 - [必须] **分发契约（两条转发链）**：机器域值经 `am_machine_env_prefix`（守卫 / act / observe 的 payload）与 `provision.sh` 的 `AM_EXPORT`（供给）到达目标机；[禁止] 只补其一。
 - [必须] **画像键归本面**：含 `SSH_USER` / `ARCH` / `REGISTRY_PORT` / `REGISTRY_UI_PORT` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `LOCAL_PATH_DIR` / `ANDOPS_HOME` / `CONTAINERD_ENDPOINT` / `BUILDKITD_ADDR` / `DEPLOY_KEY_PATH` / `MONITOR` / `MONITOR_NS` / `GRAFANA_DATASOURCE_URL` / `GRAFANA_DASHBOARDS_DIR` / `PROXY_ENABLE` / `POD_SUBNET` / `SERVICE_CIDR` / **`STORAGE_CLASS`**。
@@ -140,7 +140,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 - [必须] 缺 `HOST` → 供给与就绪判定**报告并失败**（原因含键名），[禁止] 回落项目声明面或内置默认。
 - [必须] `BASE_DOMAIN` 键**已退役**：机器面出现即报告「已退役」并失败，[禁止] 静默采用其值。
-- [必须] 供给**同次发布机器寻址清单**（机制中立；落点见 `./norms/defaults/agents-defaults.yaml` 的 `machine` 段；含 `schema_version` / `host` / `base_domain`），作为机器对自身已供给配置的**只读观测**；[禁止] 人工另填清单内容。
+- [必须] 供给**同次发布机器寻址清单**（机制中立；落点见 `./norms/agents-defaults.yaml` 的 `machine` 段；含 `schema_version` / `host` / `base_domain`），作为机器对自身已供给配置的**只读观测**；[禁止] 人工另填清单内容。
 - [必须] 就绪判据：清单存在 且 `host = HOST` 且 `base_domain = <HOST>.nip.io` 且 `base_domain` 与解析映射逐字一致；清单**缺位**或任一不一致 → 非零退出、原因含两值（fail-closed），[禁止] 降级为 advisory。
 - [必须] 幂等：配置 / 清单内容一致即跳过写入与服务重启；重复执行结果一致。
 - [禁止] 把基域名写进项目声明面（`deploy/envs/`）——基域名由 `HOST` 派生，不是可独立声明的机器事实。
@@ -158,7 +158,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - 判据 [必须] 是可观测的结果：unit 参数与 `/buildkit/cpu.max` 都与声明值一致，且构建期 `/buildkit/cpu.stat` 出现 `nr_throttled` 增量。
 
 > 与 §4.6 对称：§4.6 管**增长**（磁盘），本节管**争用**（算力）。
-> 缺省权威在 `./norms/defaults/agents-defaults.yaml` 的 `machine.buildkit_cpu_quota`（[禁止] 在脚本内写死字面默认）。
+> 缺省权威在 `./norms/agents-defaults.yaml` 的 `machine.buildkit_cpu_quota`（[禁止] 在脚本内写死字面默认）。
 
 ### 4.12 运行期观测（消费者 / 占用归因）
 
@@ -178,7 +178,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 - **tags**：固定五项 `andops` / `machine` / `source:<upstream|generated>` / `domain:<域>` / `machine:<HOST>`。
 - **机器维度**：每张看板 [必须] 带 `machine:<HOST>` tag；`description` [必须] 写明机器与来源（上游件含 grafana.com id、原名与 revision）。
 - **文件名**：统一 `<uid>.json`；[禁止] 文件名携带 grafana.com id / slug。
-- **上游 revision**：来源为 grafana.com 的看板 [必须] 按**固定 revision** 下载，取值唯一来源为 `norms/defaults/agents-defaults.yaml` 的 `machine.grafana_dashboard_revisions`；[禁止] 使用 `revisions/latest`。
+- **上游 revision**：来源为 grafana.com 的看板 [必须] 按**固定 revision** 下载，取值唯一来源为 `norms/agents-defaults.yaml` 的 `machine.grafana_dashboard_revisions`；[禁止] 使用 `revisions/latest`。
 
 ### 4.13 构建级观测（buildkitd 原生 instrument）
 
@@ -200,7 +200,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 [必须] 供给含**共享测试 runner 镜像**能力单元（`ensure-runner-images`，pre = `ensure-artifacts` + `ensure-buildkit`）：以 buildkit 构建基座（python / node / go 栈）+ 测试工具链（pytest / vitest / go test / bash / ssh / git）的 runner 镜像，推送本地 registry，供各项目测试 Job 作执行载体（挂载 worktree、零镜像构建的测试路径）。
 
 - [必须] 镜像引用（基座 / 本地名）来自 `agents-defaults.yaml` machine 段（`runner_*` 六键：`runner_<栈>_base` / `runner_<栈>_image` × python / node / go，由调用方注入）；本地名 = `<REGISTRY>/<规范路径>`，tag 不可变（`norms/flow/AGENTS-deploy.md` §十）。
-- [必须] runner 的工具链版本与 `toolchain` 段（`./norms/defaults/agents-defaults.yaml`）**单点对齐**：[禁止] 为 runner 另设独立版本键（多一个可独立漂移的值来源）。
+- [必须] runner 的工具链版本与 `toolchain` 段（`./norms/agents-defaults.yaml`）**单点对齐**：[禁止] 为 runner 另设独立版本键（多一个可独立漂移的值来源）。
 - [必须] 基座自带工具链的语言（如 go）[禁止] 在镜像内再装一份：安装第二份同语言工具链会破坏「基座即版本」的同源要求，只补测试侧依赖（bash / ssh / git / curl / jq 与包管理加速源）。
 - [必须] 构建期包依赖走**加速镜像源**（apt / pip / npm / GOPROXY 镜像 ARG 内置于 payload，见 `norms/flow/AGENTS-deploy.md` §十）。
 - [禁止] 将 runner 镜像定性为**应用制品**：应用 [禁止] 以其为构建基础镜像、[禁止] 进任何项目镜像清单；其回收不在 ns 启发式应用镜像删除口径（带 tag 镜像机器域本就不回收，随机器生命周期存续）。
@@ -208,7 +208,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 ### 4.15 宿主基线（下限语义 + 入口门禁）
 
-[必须] 机器宿主基线以**下限**表达（`norms/defaults/agents-defaults.yaml` 的 `machine.host_baseline` 四键：`os_family` / `os_min` / `kernel_min` / `apparmor_min`，由调用方注入并经 `lib/common.sh` 的 `AM_MACHINE_ENV_KEYS` 转发）：判据一律为**实测 >= 下限**，[禁止] 任何一处写回等值匹配（`24.04|26.04`、`= 7.0.0`）——下限语义使合规机器不因「比基线更新」而被判红。
+[必须] 机器宿主基线以**下限**表达（`norms/agents-defaults.yaml` 的 `machine.host_baseline` 四键：`os_family` / `os_min` / `kernel_min` / `apparmor_min`，由调用方注入并经 `lib/common.sh` 的 `AM_MACHINE_ENV_KEYS` 转发）：判据一律为**实测 >= 下限**，[禁止] 任何一处写回等值匹配（`24.04|26.04`、`= 7.0.0`）——下限语义使合规机器不因「比基线更新」而被判红。
 
 - **期望值单一来源**：断言清单 `lib/host-baseline.env` 为「名称 | 远端只读探针 | 比较方式 | 期望键」四段式，[禁止] 在清单内写版本字面量；版本比较器 `lib/version-compare.lib.sh` 的 `am_version_ge` 为目标侧与控制侧**同一实现**（随 `am_pipe_payload` 串接下发），[禁止] 依赖 `dpkg --compare-versions`（控制侧可能无）或 `sort -V`（行为需另验）。
 - **门禁在入口、分级执行**：门禁 [必须] 位于 `provision` 入口（`--plan` 之后、机主闸门 G7 之前），[禁止] 做成能力单元（见 §4.1 不变量）；**全量供给硬拦**（零写流量，退出码 `4`），**`--only` 软告警放行**（偏离项记 `WARN` 并继续）——定向修复不得被基线拦死，否则「先在旧机上装监测」这类合法动作无法落地。

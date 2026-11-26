@@ -2,44 +2,46 @@
 
 ## 1. 定位与读者
 
-- **本文**：规范归属契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/norm-ownership-contract.md`](../../../skills/_shared/references/norm-ownership-contract.md)。
+- **本文**：规范归属契约的**文档投影**；权威正文在 [`../../../norms/core/norm-ownership-contract.md`](../../../norms/core/norm-ownership-contract.md)，层成员与偏离权权威在 [`../../../AGENTS.md`](../../../AGENTS.md) §二。
 - **读者**：项目接入者、规范作者、CLI 维护者。
-- **不覆盖**：规范正文（归各 `norms/AGENTS-*.md`）；分发命令细节（归 `cli/README.md`）。
+- **不覆盖**：规范正文归各 `norms/` 文件；分发命令细节归 `cli/README.md`。
 
-## 2. 三类归属
+## 2. 四层
 
-| 类 | 谁拥有 | 分发 |
-|---|---|---|
-| core 契约 | AndOps | 单源指针 |
-| business 约定 | 业务项目 | 副本（可改，哈希 blocked / refresh） |
-| 声明值 | 业务项目 | data（andops.yaml / config context / project.yaml / machines） |
+| 层 | 主体 | 偏离权 | 基址 |
+|---|---|---|---|
+| core | AndOps（原则 / 契约 / 安全） | 无 | AndOps 仓 `norms/core/`（单源指针 + 契约快照） |
+| flow | AndOps（内置流程） | 可调整与扩充（机制另立） | AndOps 仓 `norms/flow/` + skill 随包标准 |
+| team | 团队（团队约定） | 团队整份改；项目可声明特例 | AndOps 仓 `norms/team/`（单源指针） |
+| project | 项目（项目特例） | 项目自定 | `<项目>/norms/project/` |
 
-## 3. 优先级与两基址
+- 层定义与成员只在根 `AGENTS.md` §二 维护；本表不复述成员清单。
+- 已退役的层名：`business`（旧团队层）、`默认值层`（现为团队层的送达机制与取值面）。
+
+## 3. 基址与送达
 
 ```text
-core 契约 > business 约定 > default / 声明值
+core / flow / team：AndOps 仓 → 项目根 AGENTS.md 单源指针（[禁止] 复制进项目）
+project：项目内 norms/project/（and update 不写）
+取值：norms/agents-defaults.yaml + 项目声明面覆盖
+快照：core 契约在 skills/_shared/references/ 为生成物（[禁止] 手改）
 ```
 
-core 基址 = AndOps 源仓；business 基址 = 目标项目根；skill 指针 [必须] 标 `[core]` / `[business]`。
+## 4. 偏离与冲突
 
-## 4. 混合文件
+- 层是四个域，互不重叠，[禁止] 按层排序做冲突裁决：同层同主题两份正文 = 配置错误（检查器报红）；项目特例与团队约定冲突以特例为准，但 [必须] 在 `norms/project/` 显式声明；用户明确指令最高。
+- 团队约定 [禁止] 重定义 core 主题。
 
-`AGENTS-test` / `AGENTS-docs` 物理拆 core 契约 + business 约定；`AGENTS-writing` 语言 core / 文风 business。
+## 5. 组合根
 
-## 5. 自举缝
-
-- **定义环产出规范 / skill**：规范与 skill 是定义环固化出来的 durable 对象，不是独立于产品的“规则库”。
-- **分发环装配**：CLI 把 core 指针 + business 副本 + 声明面装配到目标项目；`and update` 只刷新未改的 business 规范。
-- **产物归属**：core 契约归 AndOps 源仓；business 约定归目标项目；声明值归项目 / 机器。
-- **自举纪律**：规范 / skill 变更走“旧基线 + 新规则双跑 → 独立审计 → 版本冻结”，不以新规则自证。
+项目根 `AGENTS.md` = core / flow / team 指针 + `norms/project/` 指针 + 声明面（config context / andops.yaml / machines / deploy/project.yaml）。旧版纯指针与旧副本布局视为 3.x BREAKING，由 `and update` 迁移。
 
 ## 6. 边界
 
-- 业务约定 [禁止] 重定义 core 主题。
-- core [禁止] 复制到项目（会漂移）。
-- 项目根 `AGENTS.md` 是组合根（core 指针 + business 规范 + 声明值）。
-- 自举缝不改变 core / business / 声明值的既有归属，只说明它们如何进入分发环。
+- 本契约不定义规范正文；正文归 `norms/`。
+- 本契约不定义层成员；成员归根 `AGENTS.md` §二。
+- 本契约不定义 skill 行为；行为归 `skills/`。
 
-**最后更新**：2026-11-22
-**版本**：1.3.0
-**相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）
+**最后更新**：2026-11-26
+**版本**：1.4.0
+**相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../../../AGENTS.md](../../../AGENTS.md) §二
