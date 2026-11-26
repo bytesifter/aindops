@@ -1549,6 +1549,40 @@ AM_LIB_ONLY=1 ANDOPS_HOME="${_u18}" bash -c '. "${1}"; tree_snapshot_to u18 "${2
 t "(18-h) 快照不完整 -> tree_snapshot_to 拒收并点名条目数" "1" \
   "$([ "${rc}" -ne 0 ] && grep -q '快照不完整' "${N18_ERR}" && echo 1 || echo 0)"
 
+# ================================================================
+# (19) EV_ROOT 合法性（F-71；离线）
+# ================================================================
+# 判据：norms/core/evidence-contract.md §四——绝对路径 / 禁全角冒号与反斜杠 / 落点范围；
+# EV_LATEST 只允许 "." 或单段目录名。入口在写盘前断言（[禁止] 以非法落点建目录）。
+N19="${WORK}/n19"; mkdir -p "${N19}"
+_rc19() { # $1=断言代码片段（在 AM_LIB_ONLY 源入的函数环境里 eval）
+    rc=0
+    ENTRY="${ENTRY}" CODE="$1" AM_LIB_ONLY=1 bash -c '. "$ENTRY"; eval "$CODE"' >/dev/null 2>"${N19}/err" || rc=$?
+}
+_rc19 '_assert_ev_root "D：codeandopsdev-notesgovernance20261114-092523 2"'
+t "(19-a) 全角冒号拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(19-a) 报因含全角冒号" "1" "$(grep -q '全角冒号' "${N19}/err" && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "relative/x"'
+t "(19-b) 相对路径拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "C:\\code\\andops\\x"'
+t "(19-c) 反斜杠拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "./tmp/ev"'
+t "(19-d) 点相对路径拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "$PWD/temp/ev"'
+t "(19-e) 仓库内绝对路径放行" "0" "$rc"
+_rc19 '_assert_ev_latest "a/b"'
+t "(19-f) EV_LATEST 含分隔符拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_latest "."'
+t "(19-g) EV_LATEST 为 . 放行" "0" "$rc"
+_rc19 '_assert_ev_root "/tmp/andops-ev"'
+t "(19-h) 执行机临时根放行" "0" "$rc"
+_rc19 '_assert_ev_root "/tmp/andops-ev 2"'
+t "(19-h2) 含空格合法路径放行" "0" "$rc"
+rc=0
+EV_ROOT="relative/ev" EV_LATEST="." bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >/dev/null 2>"${N19}/entry" || rc=$?
+t "(19-i) 入口对非法 EV_ROOT 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(19-i) 入口未建非法落点目录" "0" "$([ -d "${REPO_ROOT}/relative/ev" ] && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

@@ -407,12 +407,45 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     return 0
 }
 
+# ---------- EV_ROOT 合法性（F-71）：绝对路径 + 无损坏字符 + 落点范围 ----------
+# 判据权威：norms/core/evidence-contract.md §四/§五。非法值 [禁止] 建任何目录（fail-closed）。
+_norm_ev_path() { printf '%s' "$1" | sed -e 's#\\#/#g' | sed -E 's#^([A-Za-z]):/#/\L\1/#'; }
+_assert_ev_root() { # $1=值 → 0 合法 / 1 非法（stderr 写原因；[禁止] 建目录）
+    local v="$1" nv nroot nhome ntmp
+    case "${v}" in
+        *：*) printf 'EV_ROOT 含全角冒号（疑似路径已损坏）：%s\n' "${v}" >&2; return 1 ;;
+        *\\*) printf 'EV_ROOT 含反斜杠（应为 / 分隔）：%s\n' "${v}" >&2; return 1 ;;
+    esac
+    case "${v}" in
+        /*|[A-Za-z]:/*) : ;;
+        *) printf 'EV_ROOT 不是绝对路径（期望 / 或 X:/ 起头）：%s\n' "${v}" >&2; return 1 ;;
+    esac
+    nv="$(_norm_ev_path "${v}")"
+    nroot="$(_norm_ev_path "${REPO_ROOT}")"
+    nhome="$(_norm_ev_path "${HOME:-/root}")"
+    ntmp="$(_norm_ev_path "${TMPDIR:-/tmp}")"
+    case "${nv}" in
+        "${nroot}"/*|"${nhome}"/.andops/*|"/root/.andops"/*|"${ntmp}"/*|"/tmp"/*|"/var/tmp"/*) : ;;
+        *) printf 'EV_ROOT 落点越界（须在仓库根 %s、~/.andops 或执行机临时根内）：%s\n' "${nroot}" "${v}" >&2; return 1 ;;
+    esac
+    return 0
+}
+_assert_ev_latest() { # $1=值 → 0 合法（"." 或单段目录名）
+    local v="$1"
+    case "${v}" in
+        ""|*/*|*\\*|*：*) printf 'EV_LATEST 非法（期望 "." 或单段目录名）：%s\n' "${v}" >&2; return 1 ;;
+    esac
+    return 0
+}
+
 evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内=latest，master=档案袋平铺`.`）；缺迭代目录 -> 拒跑返回 1
     local b="$1" it
     # 环境显式 EV_ROOT / EV_LATEST 优先（F-27）：admit T2 逐层调用经同一显式证据面钉住本轮
     # 档案袋目录（一次 admit 一个目录），契约沙箱同理；缺省段按分支形态推导补齐；
     # 双段显式完全采用环境值（跳过迭代解析——钉目录即显式声明证据面）。
     if [ -n "${EV_ROOT:-}" ] && [ -n "${EV_LATEST:-}" ]; then
+        _assert_ev_root "${EV_ROOT}" || return 1
+        _assert_ev_latest "${EV_LATEST}" || return 1
         printf '%s\n%s\n' "${EV_ROOT}" "${EV_LATEST}"
         return 0
     fi
@@ -432,6 +465,7 @@ evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭�
         printf '缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-%s/（回落收容已退役——建迭代目录 / 显式 EV_ROOT 沙箱两种合法路径）\n' "$(feat_dir "${b}")" >&2
         return 1
     fi
+    _assert_ev_root "${EV_ROOT:-${d_root}}" || return 1
     printf '%s\n%s\n' "${EV_ROOT:-${d_root}}" "${EV_LATEST:-${d_latest}}"
 }
 
@@ -1257,6 +1291,10 @@ verb_test() {
     EV_ROOT="$(evidence_root "${BRANCH}")" || { die "test：迭代目录解析失败（见上方原因）——[禁止] 静默复用同名迭代目录"; }
     EV_LATEST="$(printf '%s\n' "${EV_ROOT}" | sed -n 2p)"
     EV_ROOT="$(printf '%s\n' "${EV_ROOT}" | sed -n 1p)"
+    _assert_ev_root "${EV_ROOT}" || die "test：证据根非法（见上方原因）——[禁止] 以非法落点写证据"
+    _assert_ev_latest "${EV_LATEST}" || die "test：EV_LATEST 非法（见上方原因）"
+    mkdir -p "${EV_ROOT}" 2>/dev/null || die "test：证据根不可创建：${EV_ROOT}"
+    _assert_ev_root "${EV_ROOT}" || { rmdir "${EV_ROOT}" 2>/dev/null || true; die "test：证据根创建后形态回查失败（已尝试清理空目录）：${EV_ROOT}"; }
     if [ "${collect}" = "1" ]; then
         # collect 收证形态（design D6 五步：校验 → 终态确认 → 收证 → 移除认领行 → 清域）：
         # layer/unit 从句柄解析（句柄自带身份，--layer 不参与）；终态确认含 Failed（失败现场

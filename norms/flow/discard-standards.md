@@ -68,6 +68,7 @@
 
 ```
 1. 本地 worktree（如有）：**载体无关**——`git worktree remove <路径>` 或宿主受控入口（如 `DELETE /api/worktree {projectID, directory, force:false}`）；选定一个后 [禁止] 混用，[禁止] `--force`
+    —— 删除后空壳目录节点删不掉（注册已移除 + 目录空 + 宿主锁）→ 用 `python skills/_shared/worktree_shell_clean.py <目录> [--repo <主仓>]` 退避重试并记 `blocked-shell`；判据指 `./norms/core/reclaim-contract.md` §三（本步只写调用面，不复述判据）。
      —— opencode 宿主：本地工作树归其注册表管理（projectID 为完整 id，见 ../_shared/references/inventory-contract.md）
      —— [禁止] 用 git worktree remove 删 OpenCode 工作树（会制造不可删孤儿）
      —— dsh 宿主：无工作树注册表，`git worktree remove` 即完整处置（无孤儿记录可留）

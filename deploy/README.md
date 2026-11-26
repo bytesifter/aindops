@@ -32,6 +32,8 @@ andops 自身的构建部署域：定义零工作负载项目如何经标准入�
 
 e2e 层为部署域全动词演练：按 `build → up → check → smoke → recycle`（幂等重入）完成链路并产出整项目一份端到端证据。env 解析顺序：`--env` > `deploy/envs/` 唯一 `*.env`（排除 `example.env` / `*.local.env` / `*.secrets.env`）> 快速失败（多环境未显式指定时报「缺 --env」并列出可选）；六步以数组传参，空值不改变参数结构。契约测试（`tests/entry-contract.test.sh`）离线覆盖：(1r)-(6r) 等既有场景矩阵 + 底座函数组（job_submit/job_poll）+ `test --async`/`--collect` 全形态 + `wait` rc 词汇四态与脉搏回放 + 同名 Job 拒复用（组 (17)：29 条，含沙箱基座自证 1 / 拒跑文案互斥 4 / 源码形态守卫 1 / 场景断言 23） + 执行树快照（组 (18)：12 条——`/src` 只读卷 / `/work` emptyDir / `cp -a` 前缀 / `tree.meta` 四键 / 受控脏树拒提交 / 排除面免拒 / 旁路生效 / 幂等复用 / 截断拒收） + `recycle` 五场景矩阵与一次性域 GC（幂等重入 / 正常回收 / 仍被引用 / 删除失败 rc=1 / 快照全停 rc=2）+ e2e env 解析三场景，真集群幂等重入另经 (5r) 场景补外部效度。整套件实测 `pass=294 fail=0 skip=0`（目标机 101，指纹 `c7ac2cd9…`）。
 
+证据根约束：显式 `EV_ROOT` 必须为**绝对路径**、[禁止] 含全角冒号与反斜杠，且落点限于仓库根、`~/.andops` 或执行机临时根（`/tmp` / `$TMPDIR` / `/var/tmp`）；`EV_LATEST` 只允许 `.` 或单段目录名。入口在写盘前断言，非法值拒跑并回显原值（判据见 `norms/core/evidence-contract.md` §四）。
+
 ## 流水线顺序与 ns 自举
 
 - 偏序 `unit < build < up < systest < e2e`；任一后续步执行前其全部前置步已满足（唯一权威：`skills/_shared/references/verification-pipeline.md` §一 / §二）。

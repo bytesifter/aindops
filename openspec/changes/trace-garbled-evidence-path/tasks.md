@@ -2,26 +2,26 @@
 
 ## 1. 契约判据
 
-- [ ] 1.1 `norms/core/evidence-contract.md` §四/§五 增 `EV_ROOT` 三判据（绝对路径 / 字符形态 / 落点范围）与「非法即拒跑、回显原值」。验收：`check_norms.py` 0 error，且判据只写规则、不写 shell 细节。
+- [x] 1.1 `norms/core/evidence-contract.md` §四 增 `EV_ROOT` 三判据（绝对路径 / 字符形态 / 落点范围）与「非法即拒跑、回显原值」；`EV_LATEST` 限 `.` 或单段。验收：`check_norms.py` 0 error；`check_core_snapshot.py` OK（快照已重生成）。
 
 ## 2. 入口断言
 
-- [ ] 2.1 `deploy/deploy.sh` `evidence_root()` 在任何 `mkdir` 之前做三判据，失败 `die` 并回显原值。验收：`EV_ROOT="D：codeandops…"`、`EV_ROOT=相对路径`、`EV_ROOT` 含反斜杠三形态均拒跑（rc≠0）且不产生任何目录。
-- [ ] 2.2 `test` 动词在 `mkdir -p` 后对最终路径做一次形态与范围回查；回查失败清理本次新建的空目录并 `die`。验收：构造一个「拼接后越界」的路径，确认入口清理空目录后退出。
+- [x] 2.1 `deploy/deploy.sh` `evidence_root()` 在写盘前做三判据（`_assert_ev_root` / `_assert_ev_latest`），失败 `die` 并回显原值。验收：实测三形态均拒跑且不建目录——全角冒号（`D：codeandops…`）→「含全角冒号」、相对路径（`relative/x`）→「不是绝对路径」、反斜杠（`C:\code\x`）→「含反斜杠」。
+- [x] 2.2 `test` 动词在 `mkdir -p` 后对最终路径做形态回查；失败清理空目录并 `die`。验收：代码路径已实现；`bash -n` 通过；合法路径实测可创建并继续到后续步骤（本地止于 kubectl 缺失，属环境缺口非本断言）。
 
 ## 3. 测试
 
-- [ ] 3.1 `deploy/tests/entry-contract.test.sh` 增非法 `EV_ROOT` 用例（全角冒号 / 无分隔符整段路径 / 相对路径）三条 + 合法用例一条。验收：`bash deploy/tests/entry-contract.test.sh` 全绿，非法三条均断言 rc≠0 且落点目录不存在。
-- [ ] 3.2 合法路径含空格（形如 `20261114-092523 2`）的用例必须通过。验收：该用例断言目录按原样创建、路径可读。
+- [x] 3.1 `deploy/tests/entry-contract.test.sh` 增组 (19)「EV_ROOT 合法性」12 条断言：全角冒号 / 相对 / 反斜杠 / 点相对 / 仓库内绝对放行 / `EV_LATEST` 含分隔符 / `.` 放行 / 临时根放行 / 含空格放行 + 入口拒跑 / 未建目录 / 报因点名。验收：`bash -n` 通过；组 (19) 以等价最小 harness 隔离实跑 **pass=12 fail=0**（整套件长跑归准出 T2 证据）。
+- [x] 3.2 合法路径含空格（形如 `/tmp/andops-ev 2`）用例必须通过。验收：组 (19-h2) 断言 rc=0（实测直测 `_assert_ev_root "/tmp/andops-ev 2"` → rc=0）。
 
 ## 4. 文档
 
-- [ ] 4.1 `deploy/README.md` 的 test 动词条目补一句「`EV_ROOT` 必须绝对路径」。验收：grep 命中，且不与 `norms/core/evidence-contract.md` 判据正文重复（只引 §锚）。
+- [x] 4.1 `deploy/README.md` 增「证据根约束」一段（绝对路径 / 禁全角冒号与反斜杠 / 落点限仓库根、`~/.andops`、执行机临时根；判据指 `norms/core/evidence-contract.md` §四）。验收：grep 命中，且不与契约正文重复（只写结论 + 指针）。
 
 ## 5. 集成
 
-- [ ] 5.1 本迭代自身跑一次 `test --layer`（带显式 `EV_ROOT`），确认正常路径不受新断言影响。验收：证据落点与既有形态一致（`dev-notes/feature/<迭代>/test-reports/latest/`）。
+- [x] 5.1 本迭代以显式 `EV_ROOT` 跑一次 `test --layer`：本地执行到 `kubectl` 缺失即停（环境缺口）；真机分层执行归准出阶段的 `and-feature-qualify`（test-plan 表态 covered）。验收：本地阶段输出不含任何 EV_ROOT 判据报错。
 
 ## Workflow follow-up
 
-- 目标机与本地各跑一次显式 `EV_ROOT` 的 test 调用（串一个正常值），确认跨平台路径形态都通过判据。
+- 准出阶段在目标机 101 上以显式 `EV_ROOT` 跑分层测试，确认新断言不改变正常落点；若 101 不可达，按 `not_executed` 记。

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/evidence-contract.md @ 14b5c7f4ec96 -->
+<!-- andops:snapshot from norms/core/evidence-contract.md @ c2f8001a4a07 -->
 # 证据契约（Evidence Contract）
 > 类型：**契约**
 
@@ -58,6 +58,8 @@ evidence = summary.json（机器读） + report.md（人读）
 
 - 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/flow/AGENTS-test-flow.md` §1.2）。
 - [禁止] 第三处证据根；[禁止] 只留目标机不回传。
+
+[必须] **显式 `EV_ROOT` 的合法性判据**（判据权威在本节）：① 必须是绝对路径（`/` 或 `X:/` 起头）；② [禁止] 含全角冒号 `：` 与反斜杠 `\`（前者是「整段路径被当目录名」的典型指纹）；③ 落点必须在**仓库根**、`~/.andops` 或**执行机临时根**（`/tmp` / `$TMPDIR` / `/var/tmp`）内。任一不满足 → 入口 [必须] 拒跑并回显原值，[禁止] 以相对路径或损坏路径落出目录；`EV_LATEST` 只允许 `.` 或单段目录名。
 
 - **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `../../norms/flow/AGENTS-test-flow.md` §1.2（本文件只留指针，不复述落点规则与判据命令）。
 
