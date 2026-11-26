@@ -1,4 +1,4 @@
-﻿{
+{
   "iteration": "2026.11.25-evidence-reclaim-chain",
   "branch": "feature/evidence-reclaim-chain",
   "run_id": "20261126-2040",
@@ -21,14 +21,14 @@
     {
       "object_id": "commit-1",
       "object_type": "commit",
-      "identity_value": "cb1d005b",
+      "identity_value": "955c37fb",
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "commit",
       "next_action": "push",
-      "evidence": "git -C . log --oneline master..HEAD（8 提交）",
+      "evidence": "git -C . log --oneline master..HEAD（11 提交，含 merge 9fa9db72 与证据提交 955c37fb）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -43,7 +43,7 @@
       "state": "active",
       "last_action": "commit",
       "next_action": "push",
-      "evidence": "git branch --show-current；origin/feature/evidence-reclaim-chain = cb1d005b",
+      "evidence": "git branch --show-current；origin/feature/evidence-reclaim-chain = 955c37fb",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
