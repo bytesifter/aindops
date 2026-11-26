@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/report-contract.md @ 131e2f975b41 -->
+<!-- andops:snapshot from norms/core/report-contract.md @ 14f7d80ca49b -->
 # 报告契约（Report Contract）
 > 类型：**契约**
 
@@ -76,6 +76,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | `overview-then-result` | 动手前先落总览节（保证会话删除前已在盘），结果节后补。 |
 
 - 报告随产物提交并推送（`./base-definition.md` §二 产物必达）；[禁止] 只留本地。
+- **结果节非空是完成前置**：`overview-then-result` 报告在结果节写完后、视为「报告完成」之前，[必须] 跑 `python skills/_shared/tests/check_report_schema.py --type <governance|discard> --report <本报告>`；非零即停并补写——必填节不得只剩 HTML 注释 / 模板占位 / 纯结构键。
 - 归档冻结：报告随归档成为历史快照，[禁止] 回改；更正走 T2 追加。
 - 报告是菜单 / 交接，不是通行证：下游 [必须] 复验实时状态（如 discard 对候选逐条复验）。
 
