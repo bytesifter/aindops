@@ -15,7 +15,8 @@
 - 本轮合并：1 个分支（align-norm-four-layers，1 条 change）；未合并：0
 - 归档：1 个 change（`2026-11-26-align-norm-four-layers`）；收口提交 / 发布：T1 结构 + 骨架，已推送
 - 需要你处理 / 异常：assess 三条 warn（F-1 qualify 侧计数写反已勘误、F-2 systest 层证据对应断裂、F-3 e2e 层内容错位）已登记实施发现并给去向；`feature/closeout-gate-consistency` 未推送（git 状态类），回 `and-feature-qualify` 固化；`evidence-reclaim-chain` 为在途批次载体（8 条台账承接），本轮不回收
-- **T2 追加**：集成验证全绿（部署 `check` = pass；unit 723 / cli 119、systest 29、e2e 1）；T2 证据回传入库；回收全链终态达成
+- **T2 追加**：集成验证四层已执行——部署 `check` overall=pass；unit/andops 723 全绿、**unit/cli fail（flaky，见更正）**、systest 29 全绿、e2e 整包 1 例 pass；T2 证据 27 件回传入库；回收全链终态达成（目标机仅剩 bare + 基准 master worktree）
+- **更正（T2）**：T1 骨架「T2 追加」行预写的「集成验证全绿（unit cli 119）」与实测不符——unit/cli 实测 fail（119 例中 3 轮分别 12/2/2 fail，失败集随机漂移、全聚夹具 git spawn 链，同代码 qualify 侧两轮全绿），定性 runner 环境瞬态 flaky、非代码回归；T1 骨架该行系 T1 时点按计划表态预填的期望值，未删改、以本更正行为准
 
 ## 合并门禁与合并
 
@@ -65,12 +66,15 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <原因位> |
-| unit | 未执行(待 T2) | <原因位> |
-| integration（系统内） | 未执行(待 T2) | <原因位> |
-| e2e | 未执行(待 T2) | <原因位> |
+| 部署（`--branch`=master） | 已执行 | `check --json` overall=pass；`build` 零清单幂等（零镜像产出）；`up --env test --branch master` 确保 ns `andops-master`；隔离树 detached @ `48e662fd`（origin/master），未复用共享 master worktree |
+| unit | 已执行 | andops **723 pass**（runner_rc=0）；cli **fail**——3 轮执行（14:56 / 15:04 / 15:12）失败数 12/2/2，失败用例集互斥漂移（第 2、3 轮失败集不同），全部聚在 `cli.test.mjs` 夹具 `initProject` 的 git spawn 链（`git -C /tmp/... status` 报 not a git repository 或断言 rc=null≠0）；同代码 qualify 侧 fp `4f3ca432` 两轮 117 pass 全绿、目标机 git 冒烟独立通过 → 定性 **runner 环境瞬态 flaky，非代码回归**；同 fp `5e0e0c58`，carrier=shared-runner |
+| integration（系统内） | 已执行 | andops 29 pass；同 fp `5e0e0c58` |
+| e2e | 已执行 | 整包 1 pass（build → up → check → smoke → recycle ×2 → 入口契约；同步动词不设 --async）；同 fp `5e0e0c58` |
 
-- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，`delivery` 全层；失败**不阻断收口**，仅出报告驱动新迭代。
+- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，`delivery` 全层；unit/cli fail **不阻断收口**（`integration-standards.md` §八），由报告与实施发现驱动新迭代。
+- **T2 追加**：环境隔离 = 入口未暴露 `down`（`--help` 无该动词）→ 记「竞争环境」，本轮耗时不可作基线；`warm` 未暴露 → 不适用。T2 工作树 `101:/root/.andops/worktrees/andops/master-t2-20261126-142045`，checkout 于 `origin/master` `48e662fd`。三轮 cli 证据全部入库（runs/ 三目录），供复算。
+- **T2 追加**：收证回传验收三项——闭集 27=27（目标机 evidence 全树 vs 本机档案袋）、逐件 md5 相等（27/27）、目标隔离树 `git status --porcelain -uall` = 0；一次性域 `admit-t2-20261126-142045` 用后即清，本机档案袋为唯一留存面。
+- **T2 追加**：`test --collect` 首次因 ns 派生口径拒收（detached 树缺省派生 `andops-detached-48e662fd` ≠ 提交侧 `andops-master`），按提示显式 `--branch master` 重收成功；属参数口径非执行树漂移，未发生恢复重跑。
 
 ### T2 豁免（独立人工确认）
 
@@ -82,9 +86,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 | <红因 / -> |
-| `check_norms.py` | 待 T2 | <红因 / -> |
-| `check_core_snapshot.py` | 待 T2 | <红因 / -> |
+| `check_issue_ledger.py` | rc=0 | OK（2026-11-26 15:3x，T2 证据入库前复跑） |
+| `check_norms.py` | rc=0 | 仓库根口径（`.`）；四层布局下 `norms` 目录口径已退役（warnings 11 非红） |
+| `check_core_snapshot.py` | rc=0 | OK（权威对拍；快照 19 件） |
 
 ## 生命周期对象清单
 
@@ -92,18 +96,20 @@
 
 | object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| fb-align-norm-four-layers | feature-branch | feature/align-norm-four-layers | ephemeral | repo | admit | pending-reclaim | merge | reclaim | merge --no-ff `65d095c2` 形态 ok；pending 本地分支回收 | null | null | null |
+| fb-align-norm-four-layers | feature-branch | feature/align-norm-four-layers | ephemeral | repo | admit | reclaimed | reclaim | -> | 本地 --unset-upstream 后 branch -d rc=0（was `d386300e`） | null | null | null |
 | merge-align-norm-four-layers | commit | 65d095c2 | ephemeral | repo | admit | promoted | merge | -> | 双亲 `fd9ee3af` + `d386300e`；bootstrap master 口径 fp=4f3ca432 与分支一致 | null | null | null |
 | commit-1456433e | commit | 1456433e | ephemeral | repo | admit | promoted | merge | -> | 验证产物提交随 merge `65d095c2` 入 master | null | null | null |
-| remote-ref-align-norm-four-layers | remote-ref | origin/feature/align-norm-four-layers | ephemeral | repo | admit | pending-reclaim | merge | reclaim | 尖端 `d386300e`；pending push --delete（SHA 还原线索入报告） | null | null | null |
-| local-wt-align-norm-four-layers | local-worktree | D:/code/andops/.agents/worktrees/align-norm-four-layers | ephemeral | repo | admit | pending-reclaim | merge | reclaim | pending 会话归档 + 内容可还原判定后 remove | null | null | null |
-| target-wt-align-norm-four-layers | target-worktree | 101:/root/.andops/worktrees/andops/align-norm-four-layers | ephemeral | machine | admit | pending-reclaim | merge | reclaim | @ `c945ea6a`；pending 基线对齐后 remove | null | null | null |
-| target-branch-align-norm-four-layers | feature-branch | 101:/root/.andops/repos/andops.git refs/heads/feature/align-norm-four-layers | ephemeral | machine | admit | pending-reclaim | merge | reclaim | pending 基线对齐后 branch -d（upstream 探测先行） | null | null | null |
-| ns-align-norm-four-layers | k8s-ns | andops-feature-align-norm-four-layers | ephemeral | machine | admit | pending-reclaim | merge | reclaim | pending 入口 recycle --env test --branch feature/align-norm-four-layers | null | null | null |
+| remote-ref-align-norm-four-layers | remote-ref | origin/feature/align-norm-four-layers | ephemeral | repo | admit | reclaimed | reclaim | -> | push origin --delete 回执 [deleted]；还原线索 SHA `d386300e33224067da26077c68b2ebbc0bbaa9a2` | null | null | null |
+| local-wt-align-norm-four-layers | local-worktree | D:/code/andops/.agents/worktrees/align-norm-four-layers | ephemeral | repo | admit | reclaimed | reclaim | -> | 通道 1（tracked 0 / dirty 0）；忽略件 .pytest_cache 5 / cli/node_modules 254 / __pycache__ 86（白名单例外，tracked=0，嵌套 .gitignore 按 F-80 口径）；remove 注册删、内容 0 文件；**空目录删除被进程占用留空壳（F-84 场景，交 and-feature-discard 兜底）**；分支 rc=0 | null | 空壳目录待删 | null |
+| target-wt-align-norm-four-layers | target-worktree | 101:/root/.andops/worktrees/andops/align-norm-four-layers | ephemeral | machine | admit | reclaimed | reclaim | -> | 通道 1（status 0）；remove rc=0；目录消失、注册消失 | null | null | null |
+| target-branch-align-norm-four-layers | feature-branch | 101:/root/.andops/repos/andops.git refs/heads/feature/align-norm-four-layers | ephemeral | machine | admit | reclaimed | reclaim | -> | T2 基线对齐：bare master ff `fd9ee3af`→`48e662fd`；branch -d rc=0（was `1456433e`） | null | null | null |
+| ns-align-norm-four-layers | k8s-ns | andops-feature-align-norm-four-layers | ephemeral | machine | admit | reclaimed | reclaim | -> | 入口 recycle 四态：已回收=0 / 已不存在=1（幂等命中）/ 不应删=0 / 删除失败=0 | null | null | null |
 | image-tag-align-norm-four-layers | image-tag | （零工作负载，候选空集） | ephemeral | machine | admit | not_applicable | reclaim | -> | 零工作负载项目，构建镜像清单空；候选空集免采快照 | 候选空集 | null | policy |
 | chg-align-norm-four-layers | active-change | align-norm-four-layers | ephemeral | repo | admit | archived | archive | -> | openspec archive rc=0 → `archive/2026-11-26-align-norm-four-layers`；validate rc=0 | null | null | null |
-| ev-align-norm-four-layers | test-evidence | dev-notes/feature/2026.11.26-align-norm-four-layers/test-reports | durable | repo | admit | pending-promote | gate | promote | G3 全层 pass（fp=4f3ca432）；计数勘误见 F-1（summary.json 为准） | null | null | null |
+| ev-align-norm-four-layers | test-evidence | dev-notes/governance/20261126-142045/evidence | durable | repo | admit | promoted | promote | -> | T2 证据 27 件入库：闭集 27=27、逐件 md5 相等、目标树 status 0 | null | null | null |
 | docs-iter-2026.11.26 | iteration-docs | dev-notes/feature/2026.11.26-align-norm-four-layers | durable | repo | admit | promoted | archive | -> | 三件套 + 报告随 T1 入库；change 已归档 | null | null | null |
+| session-admit-3fe7b3a3 | session | session-3fe7b3a3-fd87-4e6a-9c1c-99b7f3834def | ephemeral | host | admit | archived | archive-session | -> | archive_session 已归档（调用方点名）；检出清理 retained（分支始终保留） | null | null | null |
+| t2-wt-master-t2-20261126-142045 | target-worktree | 101:/root/.andops/worktrees/andops/master-t2-20261126-142045 | ephemeral | machine | admit | reclaimed | reclaim | -> | detached @ `48e662fd`；通道 1（dirty 0，忽略件 __pycache__ 白名单）；remove rc=0；一次性域用后即清 | null | null | null |
 
 ## 未合并（原因）
 
@@ -130,12 +136,15 @@
 | F-2（本轮 assess） | systest 层证据内容与计划通过标准错位：六检查器 exit 0 落 apply 期 closeout-assertions（未绑最终指纹），systest 层证据为正交 shell 套件；共享套件计数 692→723 漂移 | 交 `and-workitem-register` 登记「检查器行为回归纳入对应层证据根」 |
 | F-3（本轮 assess） | e2e 层执行内容与计划表态双向错位：计划为迁移演练、执行为部署域全动词演练；迁移幂等证明由 apply 期断言与 cli 迁移单测承载，e2e summary 无 timing 与原始日志 | 交 `and-workitem-register` 登记「e2e 证据原始件完整性与计划-执行对齐」 |
 | F-8（本轮 assess，info） | `norms_resolver.py:68-70` docstring 旧层名滞后（逻辑已迁移） | 交 `and-workitem-register` 登记（低代价注释修正） |
+| F-9（本轮 T2） | unit/cli runner 瞬态 flaky：同 fp 三轮失败集互斥漂移（12/2/2），全聚 `cli.test.mjs` 夹具 git spawn 链，同代码 qualify 侧全绿——疑似 shared-runner 并发下 Node spawn 间歇失败 | 交 `and-workitem-register` 登记（runner flaky 排查） |
 
 ## 异常
 
 | 停止点 | 原因 |
 |--------|------|
-| （无） | |
+| （无停止——本轮无目标塌事件） | |
+| 记账项 | 本地 worktree 空目录删除被进程占用（F-84 场景）：git 注册已删、内容 0 文件、分支已删，空壳目录 `D:/code/andops/.agents/worktrees/align-norm-four-layers` 保留，交 `and-feature-discard` 兜底 |
+| 记账项 | `bare` 仓远端跟踪 ref `origin/feature/align-norm-four-layers` 等历史缓存未 prune（存量跟踪缓存非本次删除对象，如需清理经 discard 授权） |
 
 ## 图例
 
