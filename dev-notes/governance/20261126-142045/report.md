@@ -138,6 +138,8 @@
 | F-8（本轮 assess，info） | `norms_resolver.py:68-70` docstring 旧层名滞后（逻辑已迁移） | 交 `and-workitem-register` 登记（低代价注释修正） |
 | F-9（本轮 T2） | unit/cli runner 瞬态 flaky：同 fp 三轮失败集互斥漂移（12/2/2），全聚 `cli.test.mjs` 夹具 git spawn 链，同代码 qualify 侧全绿——疑似 shared-runner 并发下 Node spawn 间歇失败 | 交 `and-workitem-register` 登记（runner flaky 排查） |
 
+- **T2 追加（登记落点终态）**：上表 5 条已由 `and-workitem-register` 落库——F-166（43 [2,3,1,2,3] P2）/ F-167（52 P1）/ F-168（52 P1）/ F-169（23 P2）/ F-170（54 [3,4,1,2,3] P1·环境），均「待修」、去向列带拟立 change 名；5 笔独立提交 `91790fb8` / `7c647a17` / `9fd0d939` / `51e99f01` / `29470ef9` 已推送（`e7549a68..29470ef9`）；checker（issue-ledger / demand-backlog / precommit）全 rc=0。
+
 ## 异常
 
 | 停止点 | 原因 |
