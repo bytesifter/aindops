@@ -36,7 +36,7 @@
 | 10 | 报告体例 | `python skills/_shared/tests/check_report_schema.py --type qualify <报告路径>`，红即停（只对**本轮产出**报告；历史冻结报告不回改） | `../../_shared/references/report-contract.md` §四 / §七；检查器 `../../_shared/tests/check_report_schema.py` |
 | 11 | 收证集合相等 | 迭代 `test-reports/runs/` 与目标机本轮 `runs/` 文件名集合相等（逐件 blob 比对）→ 不等记「回传失败（项名）」；无法比对记 `not_executed` + 原因，[禁止] 伪造绿 | 本文件 §7.1；`../../../norms/flow/AGENTS-test-flow.md` §1.2 |
 | 12 | C 实例存在 | 本轮迭代 `dev-notes/feature/<迭代>/lifecycle.json` [必须] 存在且含 `iteration` / `branch` / `objects[]`（引擎 `worktree_merge_check.py` 的 `lifecycle_instance` 判定，按 `iteration_binding` 迭代集定位）；缺件 / 解析失败 / 结构非法红即停，[禁止] 以「admit 会补」放行（修复路径 = F-161；审计面「无实例=通过」语义不变，见 `../../_shared/tests/check_lifecycle_object_list.py`） | `../../_shared/references/lifecycle-object-contract.md` §四；引擎 `../../_shared/worktree_merge_check.py` |
-| 12 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
+| 13 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
 
 - **第 5 门的纯文档豁免**（本 skill 的消费方式）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（第 6 门随之整体不适用，G3 记 `not_applicable`）；声明与复核结论 `pure_doc` 留痕。判据指针 `../../../norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」——豁免的**成立条件**由该节定义，本文件只写「豁免成立后本 skill 怎么消费」。
 - **第 6 门的三态消费方式**（语义由 `../../../norms/core/AGENTS-test.md` §1.3 定义）：`needed` → 有证据义务；`not_needed` + 非空 `reason` → 显式豁免、不产生证据义务；`not_needed` 而 `reason` 空 / 段或层缺失 / 畸形 → 视同 `needed`（从严）。[禁止] 由任务文本关键词推断激活立场。
