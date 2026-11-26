@@ -7,7 +7,7 @@
 - 内容面取 `code`：除规范正文与 docs 外，改动含 `cli/src/opencode.ts`（复制链退役 + 迁移）、`cli/src/commands.ts` / `args.ts`、`skills/_shared/tests/`（check_norms 选区改写 + check_norm_map 新增）。
 
 **批次**：2026.11.26
-**分支**：align-norm-four-layers
+**分支**：feature/align-norm-four-layers
 **change 清单**：align-norm-four-layers
 **内容面**：code
 

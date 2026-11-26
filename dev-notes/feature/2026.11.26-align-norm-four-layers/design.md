@@ -1,6 +1,6 @@
 # 迭代技术方案：align-norm-four-layers
 
-- 分支：align-norm-four-layers
+- 分支：feature/align-norm-four-layers
 - 批次：2026.11.26
 
 ## 背景与约束

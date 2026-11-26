@@ -1,0 +1,52 @@
+{
+  "iteration": "2026.11.26-align-norm-four-layers",
+  "branch": "feature/align-norm-four-layers",
+  "run_id": "20261126-130500",
+  "objects": [
+    {
+      "object_id": "fb-align-norm-four-layers",
+      "object_type": "feature-branch",
+      "identity_value": "feature/align-norm-four-layers",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "c2827f45（四层模型主体，225 文件）+ a0978d17（三件套起草）；分支由 align-norm-four-layers 重命名为 feature/align-norm-four-layers（身份链要求 feature/ 前缀）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "iteration-docs-2026.11.26",
+      "object_type": "iteration-docs",
+      "identity_value": "dev-notes/feature/2026.11.26-align-norm-four-layers",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "report",
+      "next_action": "test",
+      "evidence": "三件套 README/requirements/design/test-plan 齐备（docs_triad 全 ok）；起草报告 dev-notes/analysis/20261126-iteration-draft/report.md",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "generated-mirror-dsh",
+      "object_type": "generated-file",
+      "identity_value": ".dsh/skills",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "test",
+      "evidence": "local_copy_sync.py 镜像 61 件；check_skill_copy_sync 0 处不一致（随 C 表创建后再同步一次留痕于 qualify-report）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
