@@ -53,6 +53,7 @@
 | 步骤 7/9（静态检查并发） | 与 e2e 并发时 ns 处于 terminating，`shell-syntax` rc≠0 | 改**顺序执行**后 rc=0；dev/deploy 纪律「长动作不并发抢域」 |
 | 步骤 10（收证范围） | 目标机 `runs/` 与迭代 `runs/` 51:51 相等、逐件 SHA1 相等；目标机工作树在提交前含未跟踪证据件（`??`），推送后复拉为空 | verify-standards §7.1 三项回传验收 |
 | bootstrap（gate-changing change 双指纹） | 本轮触及门禁规则文件集（`skills/_shared/references/evidence-contract.md`、`skills/and-feature-qualify/references/verify-standards.md`）→ 引擎 `bootstrap.required=true` | **双指纹留痕**：分支口径 `349e9266e2b7…` / master 口径 `32c4fe03bc39…`（master@`0f69c76e` 实测）；两侧 `fingerprint_scheme` 同为 `aeba16f6acd1` → 排除面与算法未变，无口径自指；合并后由 master 侧复核（verify-standards §七 bootstrap 条） |
+| 步骤 11（C 表回写） | 用 PowerShell `Set-Content -Encoding UTF8` 回写 `lifecycle.json` 引入 UTF-8 BOM，`check_lifecycle_object_list.py` 报「解析失败」（本迭代 1 条） | 自查发现 → 改 Python 无 BOM 重写（`newline='\n'`）并复检「本迭代 0 条」（提交 `0ba4cde9`）；判据 verify-standards §三 第 9 门 |
 
 ## 三件套语义对齐结论（AI 判定）
 
