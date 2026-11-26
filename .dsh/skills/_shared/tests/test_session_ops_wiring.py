@@ -129,7 +129,7 @@ def test_tidy_archives_and_deletes_archived_sessions_via_tool():
     """F-94：tidy 可删已归档会话（前置 = 已归档 + 代码工作已入 git + `dry_run` + 批清单一次授权）；
     旧「只归档不删除」红线已退役，宿主工具仍是唯一通道、[禁止] 未经授权删。"""
     skill_rel = "skills/and-env-tidy/SKILL.md"
-    gs_rel = "skills/and-env-tidy/references/governance-standards.md"
+    gs_rel = "norms/flow/governance-standards.md"
     for rel in (skill_rel, gs_rel):
         text = _read(rel)
         assert "archive_session" in text, rel
@@ -159,7 +159,7 @@ def test_governance_report_session_values():
 
 
 def test_discard_deletes_archived_session_via_tool():
-    text = _read("skills/and-feature-discard/references/discard-standards.md")
+    text = _read("norms/flow/discard-standards.md")
     assert "delete_session" in text
     assert "dry_run:true" in text
     assert "dry_run:false" in text

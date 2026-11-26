@@ -2,7 +2,7 @@
 
 ## Context
 
-- `check_norms.py` 的位置参数是**规范体系根**（含根 `AGENTS.md` 与 `norms/` 的那一级；用法见 `:15-17`，参数声明 `:623`），`norm_files()` 只收 `<root>/AGENTS.md` 与 `<root>/norms/AGENTS-*.md`（`:133-139`）。
+- `check_norms.py` 的位置参数是**规范体系根**（含根 `AGENTS.md` 与 `norms/` 的那一级；用法见 `:15-17`，参数声明 `:623`），`norm_files()` 只收 `<root>/AGENTS.md` 与 `<root>/norms/` 下递归的规范文件（四层布局 = `norms/core|flow|team/`）。
 - `main()` 在 `:633` 直接 `norm_files(root)`，不校验根形态；根不对时 `files` 为空，各检查逐条报「文件缺失」，实测 23 条。
 - 两处文档缺陷：`integration-standards.md:142`（§8.4 命令）、`verify-standards.md:38/:39`（§三门表两个 `12`）。
 - 既有消费按「非零即红」：`test_check_norms.py:21` 断言 rc=0；收口套件与 `and-norm-audit` 均以退出码判定。

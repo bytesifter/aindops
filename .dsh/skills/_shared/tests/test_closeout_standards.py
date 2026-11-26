@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """两份收口标准「只含编排」一致性断言（change refactor-closeout-standards 2.4）。
 
-守的纪律（`norms/AGENTS-skill.md` §四）：skill 标准 [禁止] 复述规范正文，只写编排与指针。
+守的纪律（`norms/core/AGENTS-skill.md` §四）：skill 标准 [禁止] 复述规范正文，只写编排与指针。
 
 断言：
   C1 两份标准各有五类编排章（入口 / 步骤 / 停止 / 报告 / profile）
@@ -93,7 +93,7 @@ def test_two_standards_pointers_reachable():
 
 SAFETY = ROOT / "skills/_shared/references/safety-redlines.md"
 RECLAIM = ROOT / "skills/_shared/references/reclaim-contract.md"
-DISCARD = ROOT / "skills/and-feature-discard/references/discard-standards.md"
+DISCARD = ROOT / "norms/flow/discard-standards.md"
 
 
 def test_safety_criterion_one_generator_exception():

@@ -32,7 +32,7 @@
 
 ## 上游引用
 
-- 三件套齐备与对齐判据：`norms/AGENTS-docs.md` §1.8
+- 三件套齐备与对齐判据：`norms/core/AGENTS-docs.md` §1.8
 - 门禁编排事实：`skills/_shared/references/closeout-orchestration.md` §一.3
 - 生产者能力：`skills/and-iteration-draft/SKILL.md` 与 `references/draft-standards.md`
 - 台账承接：F-77（原证据列的 D-01 / D-02 / D-13 已由 `add-iteration-draft` 交付，缺口收窄为「准出侧无调用义务」）

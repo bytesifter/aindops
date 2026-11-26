@@ -12,7 +12,7 @@
 `code_fingerprint` 是否等于当前代码树指纹；逐「层 × 被测单位」解析，
 同指纹多命中按完整路径排序取第一，采信来源记入输出的 `evidence_source`。
 
-证据形状（与 `AGENTS-test.md` §3.2 一致）：
+证据形状（与 `./norms/flow/AGENTS-test-flow.md` §1.2 一致）：
     latest/<层>/<被测单位>/summary.json  单元 / 系统内（每个被测单位一份）
     latest/e2e/summary.json             端到端（整个项目一份）
 
@@ -21,14 +21,14 @@
     （受限解析，形状不符即 fail-closed）；未声明按退化单位（整项目 = 一个单位
     `_project`）。
 
-静态检查（与 `AGENTS-test.md` §4.4 / `AGENTS-deploy.md` §10.1 一致）：
+静态检查（与 `./norms/flow/AGENTS-test-flow.md` §2.4 / `AGENTS-deploy.md` §10.1 一致）：
     同一声明文件的 `static_checks` 声明检查清单（`name` / `cmd` / `unit`；受限解析、
     形状不符 fail-closed）；证据形状 `latest/checks/<name>.json`（`rc` +
     `code_fingerprint`），独立于层证据，不进 `summary.json` 的 counts。
     声明驱动：键**缺失**只进 `notes` 不阻断；`[]` = 显式无检查；声明之后证据缺失
     -> `not_executed`、`rc≠0` -> `fail`、指纹不符 -> `stale`，三者均阻断。
 
-激活来源（与 `AGENTS-test.md` §1.3 一致）：
+激活来源（与 `./norms/core/AGENTS-test.md` §1.3 一致）：
     测试计划 README 的 ```test-stances 机器读表态段（受限解析，畸形 fail-closed）；
     三态：needed 激活 / not_needed 显式豁免（reason 非空）/ 段或层缺失视同 needed
     （未表态 = 未豁免）。计划散文不参与激活判定（机器读面权威）。
@@ -122,7 +122,7 @@
     （YYYY-MM-DD）则 dated=true（历史事实形态，语义层从宽）。白名单豁免：change 名含
     machine / rebind / repoint（指针主题，机器名即其主题）与 dev-notes/ 路径
     （exempted_changes 列出）。**条目不等于违规**：「将来时指令 vs 过去时事实」的
-    合规判定交 and-feature-assess（gate-rubric；判据权威 `./norms/AGENTS-deploy.md`
+    合规判定交 and-feature-assess（gate-rubric；判据权威 `./norms/flow/AGENTS-deploy.md`
     §九 三态口径）。本字段 fail-open：独立 advisory 字段，不进 reasons / notes、
     不影响 allowed，调用方 [必须] 随报告透出。
 """
@@ -226,7 +226,7 @@ def split_legacy_iterations(names):
     """迭代目录名集 -> (活跃层 kept, 历史层 excluded)（change exempt-legacy-iterations-from-triad-gate）。
 
     历史层形态 = merge 日期格式 `YYYY-MM-DD-*`（考古还原目录，判据
-    `norms/AGENTS-docs.md` §1.8「不进门禁解析」；活跃格式为 `YYYY.MM.DD-*` 点分，
+    `norms/core/AGENTS-docs.md` §1.8「不进门禁解析」；活跃格式为 `YYYY.MM.DD-*` 点分，
     本仓两代格式严格分型）。排除留痕不静默：excluded 逐条 {dir, reason}。
     """
     kept, excluded = [], []
@@ -242,7 +242,7 @@ def touched_iterations(dirpath, base="master", ref="HEAD"):
     """被本分支触碰的迭代目录（历史层过滤后），返回 `{"kept": [...], "excluded": [...]}`。
 
     **历史层过滤**（change exempt-legacy-iterations-from-triad-gate；判据
-    `norms/AGENTS-docs.md` §1.8「历史迭代目录（考古还原产物）……不进门禁解析」）：
+    `norms/core/AGENTS-docs.md` §1.8「历史迭代目录（考古还原产物）……不进门禁解析」）：
     考古还原目录不产出任何门禁判定项，排除留痕见 `split_legacy_iterations`。
 
     ref 为工作树 HEAD 时要求目录实有；评估其它 ref（admit 在 master 上看 feature
@@ -258,7 +258,7 @@ def touched_iterations(dirpath, base="master", ref="HEAD"):
 
 
 def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
-    """迭代 ↔ change 双向核对（norms/AGENTS-openspec.md §六，替代分支基数判定）。
+    """迭代 ↔ change 双向核对（norms/flow/AGENTS-openspec.md §六，替代分支基数判定）。
 
     返回 dict：`{status, profile, carried, iterations, declared, orphans, undeclared,
     legacy, notes, reasons}`。
@@ -321,17 +321,17 @@ def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
 # 退化被测单位（AGENTS-test.md §1.1）：项目未声明 test_units 时，整项目视为一个单位
 DEGRADED_UNIT = "_project"
 
-# test_units 层标志合法取值（norms/AGENTS-deploy.md §10.1；e2e 恒项目一份，不进清单）
+# test_units 层标志合法取值（norms/flow/AGENTS-deploy.md §10.1；e2e 恒项目一份，不进清单）
 UNIT_LAYERS = ("unit", "systest")
 
-# test_units 执行载体合法取值（norms/AGENTS-deploy.md §10.1）：执行环境原型，
-# 只管执行环境，被测形态归 AGENTS-test.md §4.3
+# test_units 执行载体合法取值（norms/flow/AGENTS-deploy.md §10.1）：执行环境原型，
+# 只管执行环境，被测形态归 AGENTS-test-flow.md §2.3
 CARRIER_VALUES = ("local", "in-image", "shared-runner")
 
-# 计划机器读表态段（norms/AGENTS-test.md §1.3）：自定义 fence 标记，防误匹配普通 yaml 块
+# 计划机器读表态段（norms/core/AGENTS-test.md §1.3）：自定义 fence 标记，防误匹配普通 yaml 块
 STANCE_FENCE_OPEN = "```test-stances"
 
-# 表态 stance 合法取值（norms/AGENTS-test.md §1.3）；段或层缺失视同 needed（未表态 = 未豁免）
+# 表态 stance 合法取值（norms/core/AGENTS-test.md §1.3）；段或层缺失视同 needed（未表态 = 未豁免）
 STANCE_VALUES = ("needed", "not_needed")
 
 # 证据状态严重度：用于同层多应用时取最坏结果
@@ -348,7 +348,7 @@ _SEVERITY = {"pass": 0, "not_executed": 1, "stale": 2, "fail": 3}
 # 治理台账（ledger 引擎 + checker 守卫）——三者各有自己的守卫面，指纹只守被测与一致性面；
 # 实现侧扩面政策「无实测失败不扩，出现即扩」于 2026-11-23 触发（F-93 勾任务必过期实测、
 # F-79 C 表对齐自指循环实测）。
-# 按**路径段**匹配：任一段名出现即排除（迭代内证据面同规则，AGENTS-test.md §3.2）。
+# 按**路径段**匹配：任一段名出现即排除（迭代内证据面同规则，AGENTS-test-flow.md §1.2）。
 # `archive` 按路径段排除：`openspec/changes/archive/`（归档 change）同性质——时间点快照
 # 不是被测代码；本仓原史前存档目录已拆除（2026-11-08 考古还原为 feature/ 历史迭代），
 # 排除项保留作路径段级防御（同类目录复活即退出指纹树，语义不随目录存在性变化）。
@@ -1031,7 +1031,7 @@ def test_units_of(dirpath):
 def static_checks_of(dirpath):
     """读 `deploy/project.yaml` 的 `static_checks` 静态检查声明（受限解析）。
 
-    schema 与形状禁令见 `AGENTS-deploy.md` §10.1；判定口径见 `AGENTS-test.md` §4.4。
+    schema 与形状禁令见 `AGENTS-deploy.md` §10.1；判定口径见 `./norms/flow/AGENTS-test-flow.md` §2.4。
     合法输入域与 `test_units` 同规则 = 两空格缩进的平铺列表 / 键值对 + `#` 注释；
     锚点 / 流式 / 多行折叠一律不可解析（fail-closed，报文件与行号）。
 
@@ -1125,7 +1125,7 @@ def _evidence_roots(dirpath, iteration=None):
     """证据根清单（迭代内单路径），返回 [(base, prefix)]，prefix 恒为空串。
 
     迭代内布局：`dev-notes/feature/<迭代>/test-reports/latest/...`，证据直接挂在
-    迭代目录的 `test-reports/` 下（AGENTS-test.md §3.2）。根回落收容面
+    迭代目录的 `test-reports/` 下（AGENTS-test-flow.md §1.2）。根回落收容面
     （`dev-notes/test-reports/<收容批次>/`）已退役，不进门禁寻址；master 集成验证
     证据随 admit 档案袋落 `dev-notes/governance/<ts>/evidence/`，同样不进门禁扫描面。
     """
@@ -1553,7 +1553,7 @@ def completeness_verdict(change_dir):
 def _machine_pointer(dirpath):
     """读装配面机器指针（design D4）：工作树相对 `<宿主目录>/machines/active`，
     `#` 开头行整行忽略（注释行，指针含义自述），其余唯一非空行即机器名
-    （文件格式权威 `./norms/AGENTS-deploy.md` §九；change align-machine-active-format）。
+    （文件格式权威 `./norms/flow/AGENTS-deploy.md` §九；change align-machine-active-format）。
 
     `<宿主目录>` 由 `declaration_root.detect()` 解析（`.opencode` / `.dsh` 中含
     `andops.yaml` 者；分裂 / 未安装 -> 机器指针降级为 null，不新增阻断）。
@@ -1583,7 +1583,7 @@ def _machine_pointer(dirpath):
 # 原始信号（条目 + dated 标注），「将来时指令 vs 过去时事实」的合规判定交
 # and-feature-assess（gate-rubric）；白名单豁免指针主题 change 与 dev-notes/ 路径；
 # fail-open：独立字段，不进 reasons / notes、不改 allowed。
-# 判据权威：./norms/AGENTS-deploy.md §九「change 工件的机器取值口径（三态）」。
+# 判据权威：./norms/flow/AGENTS-deploy.md §九「change 工件的机器取值口径（三态）」。
 _RE_MACHINE_NUMBER = re.compile(r"\b[12]\d\d\b")
 _RE_MACHINE_KEYWORD = re.compile(r"目标机|部署机|机器|host", re.IGNORECASE)
 _RE_DATE_ANCHOR = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -1689,7 +1689,7 @@ def _engine_skeleton(doc_key):
 
 
 def docs_triad(dirpath, iteration, exempt=False, ref="HEAD"):
-    """迭代三件套齐备检查（norms/AGENTS-docs.md §1.8，机械判据）。
+    """迭代三件套齐备检查（norms/core/AGENTS-docs.md §1.8，机械判据）。
 
     对迭代目录 `dev-notes/feature/<迭代>/` 逐一验证：
       - 三固定文件存在（`requirements.md` / `design.md` / `test-plan.md`）；
@@ -2002,7 +2002,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         lifecycle_inst = lifecycle_instance(dirpath, triad_iters)
         reasons.extend(lifecycle_inst["reasons"])
 
-    # 静态检查（AGENTS-test.md §4.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
+    # 静态检查（AGENTS-test-flow.md §2.4 / AGENTS-deploy.md §10.1）：声明驱动——键缺失只记
     # notes 不阻断（与 §1.1 的 test_units 退化同构）；声明之后证据缺失 / rc≠0 / 指纹不符
     # 均阻断。声明面损坏（畸形 / unit 引用不存在的单位）fail-closed。豁免不豁免静态
     # 检查——静态判定独立于测试表态（§4.4），纯文档迭代照常受声明约束。

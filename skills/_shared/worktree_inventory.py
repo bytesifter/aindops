@@ -473,7 +473,7 @@ def _machine_coords(master_dir):
 
     坐标读法：`<声明面根>/machines/active` 取机器名（忽略 `#` 行后须恰一条），
     再读 `machines/<名>.env` 的 `HOST` / `SSH_USER`。[禁止] 臆测默认机。
-    规则正文 = `./norms/AGENTS-deploy.md` §九（本函数只做读取）。
+    规则正文 = `./norms/flow/AGENTS-deploy.md` §九（本函数只做读取）。
     """
     host_dir, why = declaration_root.detect(master_dir)
     if not host_dir:

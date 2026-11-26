@@ -1,9 +1,11 @@
+<!-- andops:snapshot from norms/core/reclaim-contract.md @ f9a65a5569a1 -->
 # 残留物回收契约（跨载体）
+> 类型：**契约**
 
 本文件是**残留物回收的执行契约**：定义「凭什么判据删、以什么账记账、授权门槛怎么定」。对象类型、寿命、归属与阶段 owner 的唯一权威是 `./lifecycle-object-contract.md`（A 对象生命周期表 + B 动作表）；本文件只保留回收侧的判据、授权与账目投影。[禁止] 在本文件或 skill 标准内维护第二份对象矩阵。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
-> 判据权威分工：对象归属与生命周期终点 = `./norms/AGENTS-deploy.md` §八；`recycle` / `prune` 的判据与四步 = `./norms/AGENTS-deploy.md` §3.2；删除前置判据与终态核查 = `./safety-redlines.md` §三；对象 / 动作 / 阶段 owner = `./lifecycle-object-contract.md` §二 / §三 / §五。
+> 判据权威分工：对象归属与生命周期终点 = `./norms/flow/AGENTS-deploy.md` §八；`recycle` / `prune` 的判据与四步 = `./norms/flow/AGENTS-deploy.md` §3.2；删除前置判据与终态核查 = `./safety-redlines.md` §三；对象 / 动作 / 阶段 owner = `./lifecycle-object-contract.md` §二 / §三 / §五。
 
 ## 一、对象与阶段 owner（指针）
 
@@ -27,14 +29,14 @@
 |---|---|---|
 | feature 分支（本地 / 远端） | `merge-base --is-ancestor <尖端> master` 成立（A 类） | `../worktree_branch_changes.py` 的 `branch_ledger` |
 | 本地工作树 / 目标机工作树 | **无不可还原内容**（逐件带 `same-path-equal` / `blob-reachable` 两档证据，**忽略文件并入判定**）+ 删除终态四项核查；通道判定（干净 / 白名单 / 甲档）见 `./safety-redlines.md` §三 | `./safety-redlines.md` §三 |
-| `ns` + 镜像 tag | `recycle` 四步（运行态目标 + 引用快照 + digest 判据 + 四态） | `./norms/AGENTS-deploy.md` §3.2 |
+| `ns` + 镜像 tag | `recycle` 四步（运行态目标 + 引用快照 + digest 判据 + 四态） | `./norms/flow/AGENTS-deploy.md` §3.2 |
 | Job / pod | 终态（Complete / Failed）+ 无认领行 | 入口 `job_poll` / 认领锚 `.handle` |
 | 一次性域 | 终态且无认领行；`ns` 确认删除后整域连带 | 本仓 `deploy/deploy.sh` 的 `sweep_orphans` / `gc_domain` |
 | change（归档） | `openspec list` 报 complete 且关联分支已合并 | `and-feature-admit` 的归档资格条款 |
 
 **三档之外的补充判据**：
 
-- **候选为空集时判据不适用**：镜像候选为空集 → `recycle` 的引用快照与 digest 判据无判定对象，免采（`./norms/AGENTS-deploy.md` §3.2 第 2 步）；此为**精化**，不是「降级为无引用」。
+- **候选为空集时判据不适用**：镜像候选为空集 → `recycle` 的引用快照与 digest 判据无判定对象，免采（`./norms/flow/AGENTS-deploy.md` §3.2 第 2 步）；此为**精化**，不是「降级为无引用」。
 - **候选非空时判据失败只锁该层**：镜像判据取不到 → 只锁镜像 tag（记「不应删（判据不可得）」），不阻断 `ns` 回收与域 GC。
 - **「脏」不构成阻断**：工作树「脏」只要内容可由 git 还原即可删；不可还原才保留并记原因。
 
@@ -87,7 +89,7 @@
 - 2026-11-16：会话归档接入宿主工具通道（admit / tidy 直驱，缺失回退宿主 UI）；新增 discard 经授权的 `delete-session`（终态 `deleted`），删除仍不走四态账。
 - 2026-11-16：乙档加「可还原」前置（含不可还原件降逐对象授权、`path=authorized`）；判据树③ 补授权出口（change close-target-worktree-reclaim / F-38）。
 
-**相关文件**：`./norms/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
+**相关文件**：`./norms/flow/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../and-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
 
-**最后更新**：2026-11-25
+**最后更新**：2026-11-26
 **版本**：0.4

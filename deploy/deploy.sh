@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ================================================================
 # @component: andops/deploy/entry
-# @desc:      andops 部署域入口（**零工作负载项目**）——规范 norms/AGENTS-deploy.md §三。
+# @desc:      andops 部署域入口（**零工作负载项目**）——规范 norms/flow/AGENTS-deploy.md §三。
 #             生产镜像清单为空：build 幂等成功且不产出镜像；up 仅幂等建 ns；
 #             test 以 ns 内 Job（共享 runner 镜像 + hostPath 挂载本 worktree，零镜像构建）
-#             执行分层测试并落证据（§3.2 两件套）；e2e = 部署域全动词演练；
+#             执行分层测试并落证据（证据见 `norms/flow/AGENTS-test-flow.md` §1.2）；e2e = 部署域全动词演练；
 #             recycle 幂等回收 ns（本仓无应用镜像 tag）。
 #             [必须] 在目标机（worktree 内）本地执行；机器事实读本仓机器声明面
-#             （<宿主目录>/machines/，即 .opencode 或 .dsh），runner 引用读本仓 agents-defaults.yaml machine 段。
+#             （<宿主目录>/machines/，即 .opencode 或 .dsh），runner 引用读本仓 `norms/agents-defaults.yaml` machine 段。
 # @type:      entry（入口）
 # ================================================================
 set -uo pipefail
@@ -42,7 +42,7 @@ NAMESPACE="$(sed -n 's/^namespace:[[:space:]]*//p' deploy/project.yaml | head -1
 NAMESPACE="${NAMESPACE:?deploy/project.yaml 缺 namespace 首键}"
 NS_PREFIX_CFG="$(sed -n 's/^ns_prefix:[[:space:]]*//p' deploy/project.yaml | head -1 | tr -d '\"')"
 
-test_units_for() { # $1=layer(unit|systest) -> 负有该层义务的被测单位（每行「unit carrier」；schema norms/AGENTS-deploy.md §10.1）
+test_units_for() { # $1=layer(unit|systest) -> 负有该层义务的被测单位（每行「unit carrier」；schema norms/flow/AGENTS-deploy.md §10.1）
     # 受限解析（合法输入域 = 两空格缩进平铺 + # 注释；锚点/流式/折叠不可解析 -> fail-closed，与合并门禁同规则）；
     # carrier 形状（取值 local/in-image/shared-runner）随解析一并校验（§10.1 必填）；
     # 未声明 test_units -> 退化单位 _project（整项目一个单位，AGENTS-test.md §1.1；无 carrier 声明，入口按默认装配）；
@@ -119,7 +119,7 @@ for i, raw in enumerate(lines, 1):
             err = f"未知键 {k}（第 {i} 行；仅 name / layers / carrier）"
             break
 if err:
-    sys.exit(f"deploy: project.yaml 的 test_units 声明不可解析：{err}（形状见 norms/AGENTS-deploy.md §10.1）")
+    sys.exit(f"deploy: project.yaml 的 test_units 声明不可解析：{err}（形状见 norms/flow/AGENTS-deploy.md §10.1）")
 if not declared_key:
     print("_project")                      # 退化：整项目视为一个被测单位（AGENTS-test.md §1.1；无 carrier，入口按默认装配）
     raise SystemExit(0)
@@ -128,17 +128,17 @@ bad = [u for u in units
        or (u["layers"] and not set(u["layers"]) <= {"unit", "systest"})
        or u.get("carrier") not in CARRIERS]
 if bad or not units:
-    sys.exit("deploy: test_units 形状不符：每项须含 name，layers 取值仅 unit / systest，carrier 取值仅 local / in-image / shared-runner（norms/AGENTS-deploy.md §10.1）")
+    sys.exit("deploy: test_units 形状不符：每项须含 name，layers 取值仅 unit / systest，carrier 取值仅 local / in-image / shared-runner（norms/flow/AGENTS-deploy.md §10.1）")
 owed = [u for u in units if layer in u["layers"]]
 if not owed:
-    sys.exit(f"deploy: test_units 无单位声明 {layer} 层义务（norms/AGENTS-test.md §1.1）")
+    sys.exit(f"deploy: test_units 无单位声明 {layer} 层义务（norms/core/AGENTS-test.md §1.1）")
 for u in owed:
     print(f'{u["name"]} {u["carrier"]}')
 PYEOF
 }
 
 static_checks_for() { # -> 每行「name<TAB>unit<TAB>cmd」（未声明 / 显式空列表 -> 无输出；畸形 -> stderr + rc=1）
-    # 静态检查声明（norms/AGENTS-deploy.md §10.1；判定口径 norms/AGENTS-test.md §4.4）。
+    # 静态检查声明（norms/flow/AGENTS-deploy.md §10.1；判定口径 norms/flow/AGENTS-test-flow.md §2.4）。
     # 受限解析与 test_units 同规则（两空格平铺 + # 注释；锚点/流式/折叠不可解析 -> fail-closed）；
     # `unit` 只决定用哪个单位的 carrier 跑，不决定检查哪个目录（cmd 工作目录恒为 /work）。
     # 与合并门禁 skills/_shared/worktree_merge_check.py `static_checks_of` 同构同规则，
@@ -207,9 +207,9 @@ for i, raw in enumerate(lines, 1):
             err = f"未知键 {k}（第 {i} 行；仅 name / cmd / unit）"
             break
 if err:
-    sys.exit(f"deploy: project.yaml 的 static_checks 声明不可解析：{err}（形状见 norms/AGENTS-deploy.md §10.1）")
+    sys.exit(f"deploy: project.yaml 的 static_checks 声明不可解析：{err}（形状见 norms/flow/AGENTS-deploy.md §10.1）")
 if not declared:
-    raise SystemExit(0)                            # 未声明：无事可做（不阻断，AGENTS-test.md §4.4）
+    raise SystemExit(0)                            # 未声明：无事可做（不阻断，AGENTS-test-flow.md §2.4）
 for c in checks:
     for key in ("name", "cmd", "unit"):
         if not c[key]:
@@ -421,13 +421,13 @@ evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭�
     if [ -n "${it}" ]; then
         d_root="${it}/test-reports"; d_latest="latest"
     elif [ "${b}" = "master" ]; then
-        # AGENTS-test.md §3.2：master 集成验证证据随 admit 档案袋平铺（无 latest/ 指针层，
+        # AGENTS-test-flow.md §1.2：master 集成验证证据随 admit 档案袋平铺（无 latest/ 指针层，
         # EV_LATEST=`.` 使 ${EV_ROOT}/${EV_LATEST}/<层>/ 拼接语义成立）；runs 落 evidence/runs/。
         # 按调用时刻现造 = 独立取证轮；admit T2 须经显式 EV_ROOT 钉住本轮目录（integration-standards）。
         d_root="${REPO_ROOT}/dev-notes/governance/$(date +%Y%m%d-%H%M%S)/evidence"; d_latest="."
     else
         # 回落收容已退役（retire-fallback-evidence-face）：缺迭代目录 = 拒跑（fail-closed，
-        # AGENTS-test.md §3.2 修订）。两种合法路径：建迭代目录（三件套随迭代建立）/
+        # AGENTS-test-flow.md §1.2 修订）。两种合法路径：建迭代目录（三件套随迭代建立）/
         # 显式 EV_ROOT 沙箱模式（非迭代执行单元；双段显式时上方已短路采用，不会走到这里）。
         printf '缺迭代目录：未找到 dev-notes/feature/<YYYY.MM.DD>-%s/（回落收容已退役——建迭代目录 / 显式 EV_ROOT 沙箱两种合法路径）\n' "$(feat_dir "${b}")" >&2
         return 1
@@ -484,7 +484,7 @@ argv = sys.argv[1:]
 latest, rundir, layer, unit, status, reason, fp, ts, junit = argv[:9]
 unit = unit or None   # e2e 整项目一份，无被测单位（§3.2：unit 记 null）
 carrier = argv[11] if len(argv) > 11 else ""
-carrier = carrier or None   # 端到端 / 退化单位无声明 -> 省略 carrier 字段，不写 null（AGENTS-test.md §3.2；历史证据无字段，门禁放行）
+carrier = carrier or None   # 端到端 / 退化单位无声明 -> 省略 carrier 字段，不写 null（AGENTS-test-flow.md §1.2；历史证据无字段，门禁放行）
 scheme = argv[14] if len(argv) > 14 else ""
 scheme = scheme or None    # 口径标识（design D1）：旧证据无字段合法，门禁判 missing
 counts_json = argv[9] if len(argv) > 9 else ""
@@ -551,7 +551,7 @@ PYEOF
 }
 
 evidence_emit_check() { # $1=name $2=unit $3=cmd $4=/out 目录 $5=runs 子目录 —— 落 latest/checks/<name>.json
-    # 静态检查证据（norms/AGENTS-test.md §4.4）：独立于层证据、不进 summary.json 的 counts；
+    # 静态检查证据（norms/flow/AGENTS-test-flow.md §2.4）：独立于层证据、不进 summary.json 的 counts；
     # 新鲜度用与层证据同一 code_fingerprint（改代码即失效）。容器侧 rc 缺失 -> 127（Job 未跑完命令）。
     local name="$1" unit="$2" cmd="$3" outdir="$4" rundir="$5"
     local latest fp ts rc scheme
@@ -633,7 +633,7 @@ verb_check() {
                 || miss="${miss} ${repo}:${tag}"
         done
         if [ -n "${miss}" ]; then
-            overall="fail"; reason="本地 registry 缺 runner 镜像:${miss}（经 and-machine-manage provision 的 ensure-runner-images 供给）"
+            overall="fail"; reason="本地 registry 缺 runner 镜像:${miss}（经 and-machine-provision 的 ensure-runner-images 供给）"
         fi
     fi
     if [ "${AM_JSON:-0}" = "1" ] || [ "${1:-}" = "--json" ]; then
@@ -748,7 +748,7 @@ fi
 echo "runner rc=${rc}" > /out/rc.txt
 exit 0'
 
-# 静态检查容器脚本（norms/AGENTS-test.md §4.4）：检查名 / 单位 / 命令经 env 注入（
+# 静态检查容器脚本（norms/flow/AGENTS-test-flow.md §2.4）：检查名 / 单位 / 命令经 env 注入（
 # 不走字符串拼接，避免引号转义）；在 /work（整棵源码树）下以 bash -c 执行，仅凭 rc 判定。
 # 产物：/out/checks/<name>.json（{name, unit, cmd, rc, ts}）+ .log（输出）+ .rc（判定用）。
 STATIC_CHECK_SCRIPT='set -uo pipefail
@@ -781,7 +781,7 @@ job_script_for() { # $1=层 $2=app → 容器脚本
     else printf '%s' "${UNIT_PY_SCRIPT}"; fi
 }
 
-# 本地载体（carrier: local，AGENTS-deploy.md §10.1 / AGENTS-test.md §3.2）：把容器脚本的
+# 本地载体（carrier: local，AGENTS-deploy.md §10.1 / AGENTS-test-flow.md §1.2）：把容器脚本的
 # `/work` 映射到入口所在机器的仓库检出、`/out` 映射到临时域，在**入口所在机器**本机执行同一份
 # 脚本（不启容器）——证据形态与容器路径保持同构（rc.txt + junit.xml）。注意：local 指
 # 「目标机本机」，不是「开发机」；[禁止] 用它跑环境相关层（systest/e2e）。
@@ -836,7 +836,7 @@ case "${SUITE_TIMEOUT}" in *[!0-9]*) SUITE_TIMEOUT=600 ;; esac
 
 # Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关——
 # 兜底不依赖 skill 崩溃与否。下限 = activeDeadlineSeconds(3600) + 收证窗口 120s（失败现场必须先收证，
-# 见 AGENTS-test.md §3.2 与 collect 义务）；取值走 norms/agents-defaults.yaml 的 deploy.job_ttl（§六.5），
+# 见 AGENTS-test-flow.md §1.2 与 collect 义务）；取值走 norms/agents-defaults.yaml 的 deploy.job_ttl（§六.5），
 # ANDOPS_JOB_TTL 为测试缝。
 JOB_TTL="${ANDOPS_JOB_TTL:-$(def_deploy_key job_ttl)}"
 [ -n "${JOB_TTL}" ] || JOB_TTL=7200
@@ -1169,7 +1169,7 @@ else:
     tjs = len(r.findall(".//testcase")); bad = len(r.findall(".//testcase/failure"))
     errs = len(r.findall(".//testcase/error")); skip = len(r.findall(".//testcase/skipped"))
 
-# 跳过理由有效性（norms/AGENTS-test.md §3.2）：<skipped> 的 message/type 为**文本**才算理由；
+# 跳过理由有效性（norms/flow/AGENTS-test-flow.md §1.2）：<skipped> 的 message/type 为**文本**才算理由；
 # 空值 / 布尔序列化（"true" / "false"，来自 node:test 的 { skip: <boolean> }）视为**无理由**，
 # 计入 invalid_skips 并使该证据 fail（[禁止] 静默 pass）。
 invalid = 0
@@ -1187,7 +1187,7 @@ PYEOF
     fi
     DV_SUITES_MAX="${suites_max}"
     if [ "${layer}" = "systest" ]; then
-        # systest 计数单位 = 套件（norms/AGENTS-test.md §3.2）；无论 pass / fail 都按套件覆盖，
+        # systest 计数单位 = 套件（norms/flow/AGENTS-test-flow.md §1.2）；无论 pass / fail 都按套件覆盖，
         # 否则失败证据会回落到 junit 用例计数（323 例），与「28 套件 1 失败」的语义不符。
         DV_COUNTS="{\"cases\":${suites_total},\"passed\":$((suites_total - suites_bad)),\"failed\":${suites_bad},\"errors\":0,\"skipped\":0,\"not_executed\":0}"
     fi
@@ -1204,7 +1204,7 @@ PYEOF
         DV_REASON="systest 套件数为 0（suites.rc 为空，套件 glob 未命中）"; return 0
     fi
     if [ "${invalid}" -gt 0 ]; then
-        DV_REASON="跳过理由无效（invalid_skips=${invalid}；AGENTS-test.md §3.2 空理由判 fail）"; return 0
+        DV_REASON="跳过理由无效（invalid_skips=${invalid}；AGENTS-test-flow.md §1.2 空理由判 fail）"; return 0
     fi
     if [ "${bad}" -gt 0 ] || [ "${errs}" -gt 0 ]; then
         DV_REASON="存在失败/错误用例（failures=${bad} errors=${errs}）"; return 0
@@ -1318,7 +1318,7 @@ verb_test() {
         job_terminal=0; [ "${rc_poll}" = "1" ] && job_terminal=1
         if [ "${col_layer}" = "static" ]; then
             # static 收证（design D4）：声明驱动——检查名不在当前 static_checks 声明即拒绝（[禁止] 收已变更声明的旧证据）；
-            # 判定 = 域内 checks/<name>.rc（check rc，AGENTS-test.md §4.4 口径，不产 summary.json）；
+            # 判定 = 域内 checks/<name>.rc（check rc，AGENTS-test-flow.md §2.4 口径，不产 summary.json）；
             # 认领锚 = latest/checks/.handle（design D4，恰好命中孤儿清扫既有 glob 形态）。
             local col_line col_cmd col_unit2 col_rc_seen
             col_line="$(static_checks_for | tr -d '\r' | awk -F '\t' -v n="${col_unit}" '$1==n{print; exit}')"
@@ -1396,7 +1396,7 @@ verb_test() {
                     case "${spec_carrier}" in
                         shared-runner|"") ;;
                         local) die "test --async：carrier=local 不支持异步提交（本地即时执行，请用同步 test --layer ${layer}）" ;;
-                        *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
+                        *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/flow/AGENTS-deploy.md §10.1）" ;;
                     esac
                     handle="andops-${layer}-${spec_app}-${fp8}"
                     control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环，其余层返回缺省
@@ -1422,7 +1422,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 case "${spec_carrier}" in
                     shared-runner|"") ;;
                     local) ;;
-                    *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
+                    *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/flow/AGENTS-deploy.md §10.1）" ;;
                 esac
                 job_terminal=0
                 sync_job_submitted=0   # F-83：逐单位复位（混合 carrier 时 local 不复用上一单位的删除状态）
@@ -1492,7 +1492,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     || { drc=1; reason="演练步失败：entry-contract"; }
             fi
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
-            # e2e 计数口径（norms/AGENTS-test.md §3.2）：演练整包计 1 例——整项目一份，
+            # e2e 计数口径（norms/flow/AGENTS-test-flow.md §1.2）：演练整包计 1 例——整项目一份，
             # 任一步失败即整包 fail；[禁止] 留 counts 全 null（那会让「通过了几步」不可复核）。
             if [ "${status}" = "pass" ]; then
                 local e2e_counts='{"cases":1,"passed":1,"failed":0,"errors":0,"skipped":0,"not_executed":0}'
@@ -1504,7 +1504,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
             [ "${status}" = "pass" ] || rc=1
             ;;
         static)
-            # 静态检查（AGENTS-test.md §4.4）：**声明驱动**——未声明 / 显式空列表 -> 无事可做（不阻断）；
+            # 静态检查（AGENTS-test-flow.md §2.4）：**声明驱动**——未声明 / 显式空列表 -> 无事可做（不阻断）；
             # 声明后逐条在**绑定单位的载体**上执行（复用 carrier 与同一份源码树），
             # 证据落 latest/checks/<name>.json，独立于层证据（不进 summary.json 的 counts）。
             local manifest c_name c_unit c_cmd c_carrier check_root rc_seen
@@ -1532,7 +1532,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     case "${c_carrier}" in
                         shared-runner|"") ;;
                         local) die "test --async：carrier=local 不支持异步提交（本地即时执行，请用同步 test --layer static）" ;;
-                        *) die "test：carrier=${c_carrier} 的装配未实现（static/${c_name}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
+                        *) die "test：carrier=${c_carrier} 的装配未实现（static/${c_name}；当前入口实现 shared-runner / local，见 norms/flow/AGENTS-deploy.md §10.1）" ;;
                     esac
                     s_handle="andops-static-${c_name}-${fp8_static}"
                     job_submit "${s_handle}" static \
@@ -1560,7 +1560,7 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
                 case "${c_carrier}" in
                     shared-runner|"") ;;
                     local) ;;
-                    *) die "test static：carrier=${c_carrier} 的装配未实现（${c_name}；当前入口实现 shared-runner / local，见 norms/AGENTS-deploy.md §10.1）" ;;
+                    *) die "test static：carrier=${c_carrier} 的装配未实现（${c_name}；当前入口实现 shared-runner / local，见 norms/flow/AGENTS-deploy.md §10.1）" ;;
                 esac
                 if [ "${c_carrier}" = "local" ]; then
                     local_static_run "${c_name}" "${c_unit}" "${c_cmd}"
@@ -1595,7 +1595,7 @@ $(check_env_yaml "${c_name}" "${c_unit}" "${c_cmd}")" \
     return "${rc}"
 }
 
-# ---------- wait（判据权威：design D2/D3/D4/D5；norms/AGENTS-deploy.md §3.3 等待语义） ----------
+# ---------- wait（判据权威：design D2/D3/D4/D5；norms/flow/AGENTS-deploy.md §3.3 等待语义） ----------
 
 runner_rc_of() { # $1=job $2=ns -> stdout=一次性域 rc.txt 的 runner rc（文件缺失输出空）——仅作事实转述，不作判定
     local f; f="$(job_domain_of "${2}" "${1}")/rc.txt"
@@ -1701,7 +1701,7 @@ verb_wait() {
     done
 }
 
-# ---------- recycle（判据权威：norms/AGENTS-deploy.md §3.2 四步；本仓 = 机制骨架范本，registry 深查询留接口） ----------
+# ---------- recycle（判据权威：norms/flow/AGENTS-deploy.md §3.2 四步；本仓 = 机制骨架范本，registry 深查询留接口） ----------
 
 # 快照类型闭集（§3.2 [禁止] 以对象类型裁剪而漏掉一次性负载）：deploy/sts/ds/rs/job
 # 模板路径同构合一条采集；cronjob（jobTemplate 两层嵌套）与 pod（直接 spec）各一条。
@@ -1892,7 +1892,7 @@ SNAP_EOF
         for img in ${ns_images}; do
             [ -n "${img}" ] || continue
             case "${seen}" in *"|${img}|"*) continue ;; esac
-            # 平台件保留集（机器域，不随项目回收；判据见 skills/and-machine-manage/references/machine-standards.md §4.14）
+            # 平台件保留集（机器域，不随项目回收；判据见 skills/and-machine-provision/references/machine-standards.md §4.14）
             case "${img}" in
                 *"/runner-"*) items+="retained|${img}|平台件保留（共享 runner 镜像，归机器域）"$'\n'; n_ref=$((n_ref+1)); continue ;;
             esac

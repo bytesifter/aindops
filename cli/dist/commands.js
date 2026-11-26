@@ -107,6 +107,10 @@ function actionsOfPlan(plan) {
     actions.push({ face: "declaration", action: plan.declaration.action });
     actions.push({ face: "machines", action: plan.machines.action });
     actions.push({ face: "manifest", action: plan.manifest.changed ? "write" : "noop" });
+    const migrationCount = plan.normMigration.items.filter((item) => item.action === "move" || item.action === "delete").length;
+    if (migrationCount > 0) {
+        actions.push({ face: "normMigration", action: "write", count: migrationCount });
+    }
     return actions;
 }
 function agentsLabel(action) {
@@ -148,6 +152,9 @@ function formatPlanLines(plan) {
             : "无变更";
     lines.push(`机器配置面：${machines}`);
     lines.push(`部署清单：${plan.manifest.changed ? "更新" : "无变更"}`);
+    const moves = plan.normMigration.items.filter((item) => item.action === "move").length;
+    const deletes = plan.normMigration.items.filter((item) => item.action === "delete").length;
+    lines.push(`规范副本：${moves + deletes > 0 ? `${moves} 项迁入项目层 / ${deletes} 项删除` : "无变更"}`);
     for (const warning of plan.warnings)
         lines.push(`警告：${warning}`);
     for (const blocker of plan.blockers)
@@ -382,12 +389,14 @@ export async function runInit(args) {
         else if (dirty.unavailable && dirty.warning) {
             reporter.warn(dirty.warning);
         }
+        if (args.forceNorms) {
+            reporter.warn("--force-norms 已退役：团队层改走单源指针，本次忽略");
+        }
         const result = await deployInit({
             repoRoot,
             targetDir,
             yes: args.yes,
             target,
-            forceNorms: args.forceNorms,
         });
         for (const line of result.results)
             reporter.info(`  ✓ ${line}`);

@@ -5,9 +5,12 @@ import * as path from "node:path";
 import { tempDir, cleanup, makeFakeRepo, snapshotTree } from "./helpers.mjs";
 import { detectLinkedWorktree, isInstalledProject } from "../dist/project.js";
 import {
+  applyNormMigration,
   applyUpdate,
   buildUpdatePlan,
   deployInit,
+  deployProjectNormDir,
+  planNormMigration,
   planStatus,
   projectManifestPath,
   readManifest,
@@ -253,5 +256,55 @@ test("源仓库 init：AGENTS 跳过，manifest 哈希为 null", async () => {
   await makeFakeRepo(repo);
   await deployInit({ repoRoot: repo, targetDir: repo, yes: true });
   assert.equal((await readManifest(repo)).manifest.agentsMdSha256, null);
+  await cleanup(root);
+});
+
+test("项目层脚手架：建 norms/project 与说明，且不写规范正文", async () => {
+  const root = await tempDir();
+  const repo = path.join(root, "repo");
+  const project = path.join(root, "proj");
+  await makeFakeRepo(repo);
+  await fs.mkdir(project, { recursive: true });
+
+  const lines = await deployProjectNormDir({ repoRoot: repo, targetDir: project, yes: true });
+  assert.ok(lines.some((line) => line.includes("已创建")));
+  const readme = path.join(project, "norms", "project", "README.md");
+  assert.ok(await fs.readFile(readme, "utf8"));
+  const again = await deployProjectNormDir({ repoRoot: repo, targetDir: project, yes: true });
+  assert.ok(again.some((line) => line.includes("已存在")));
+  await cleanup(root);
+});
+
+test("存量副本迁移：未改删除、已改迁入项目层、基线退役", async () => {
+  const root = await tempDir();
+  const repo = path.join(root, "repo");
+  const project = path.join(root, "proj");
+  await makeFakeRepo(repo);
+  const seedDir = path.join(repo, "cli", "templates", "norms", "team");
+  await fs.mkdir(seedDir, { recursive: true });
+  await fs.writeFile(path.join(seedDir, "AGENTS-code-ts.md"), "# ts default\n", "utf8");
+
+  const defaultsDir = path.join(project, "norms", "defaults");
+  const businessDir = path.join(project, "norms", "business");
+  await fs.mkdir(defaultsDir, { recursive: true });
+  await fs.mkdir(businessDir, { recursive: true });
+  await fs.writeFile(path.join(defaultsDir, "code-ts.md"), "# ts default\n", "utf8");
+  await fs.writeFile(path.join(businessDir, "AGENTS-feishu.md"), "# 本项目改了飞书约定\n", "utf8");
+
+  const plan = await planNormMigration(repo, project);
+  const deleted = plan.items.filter((item) => item.action === "delete").map((item) => item.from);
+  const moved = plan.items.filter((item) => item.action === "move");
+  assert.ok(deleted.some((p) => p.endsWith(path.join("defaults", "code-ts.md"))));
+  assert.ok(moved.some((item) => item.from.endsWith(path.join("business", "AGENTS-feishu.md"))));
+
+  const actions = await applyNormMigration(project, plan);
+  assert.ok(actions.length > 0);
+  assert.equal(await fs.stat(defaultsDir).catch(() => null), null);
+  assert.equal(await fs.stat(businessDir).catch(() => null), null);
+  const migrated = path.join(project, "norms", "project", "AGENTS-feishu.md");
+  assert.equal(await fs.readFile(migrated, "utf8"), "# 本项目改了飞书约定\n");
+
+  const second = await planNormMigration(repo, project);
+  assert.equal(second.items.filter((item) => item.action === "move" || item.action === "delete").length, 0);
   await cleanup(root);
 });

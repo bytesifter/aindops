@@ -4,7 +4,7 @@
 
 F-149 登记的「表态理由与声明面不符」在本轮复核仍成立：门禁对 `not_needed` 只校 `reason` **非空**（`worktree_merge_check.py` 的 `extract_declared_stances`），命中即 `per_layer = skipped`。于是表态理由可以写**假事实**而照样放行——实案理由「`test_units` 未声明 systest 层」，而 `deploy/project.yaml` 的 `test_units` 明确声明 `andops` 有 `systest` 层。
 
-同一份计划里还有第二重矛盾：散文写「三层建议全 needed」，表态段却把 systest 标 `not_needed`。`norms/AGENTS-test.md` §1.3 只定了「表态段与散文矛盾时以表态段为准、矛盾交 AI / 人判」，没有覆盖「表态**理由** vs 声明面事实」这一层。
+同一份计划里还有第二重矛盾：散文写「三层建议全 needed」，表态段却把 systest 标 `not_needed`。`norms/core/AGENTS-test.md` §1.3 只定了「表态段与散文矛盾时以表态段为准、矛盾交 AI / 人判」，没有覆盖「表态**理由** vs 声明面事实」这一层。
 
 声明面本来就可机械读（`test_units_of` 已解析 `layers`），只是没接进表态判定。
 
@@ -36,7 +36,7 @@ F-149 登记的「表态理由与声明面不符」在本轮复核仍成立：�
 
 ## 上游引用
 
-- 表态三态与义务分离：`norms/AGENTS-test.md` §1.3（语义不动）
-- 义务单位与声明面 schema：`norms/AGENTS-test.md` §1.1、`norms/AGENTS-deploy.md` §10.1
+- 表态三态与义务分离：`norms/core/AGENTS-test.md` §1.3（语义不动）
+- 义务单位与声明面 schema：`norms/core/AGENTS-test.md` §1.1、`norms/flow/AGENTS-deploy.md` §10.1
 - 语义判据：`skills/_shared/references/gate-rubric.md` §三 `waiver`
 - 台账承接：F-149

@@ -10,7 +10,7 @@
 
 ## audience
 
-**受众面**：人读面 / 交接面 / 机器读面（三面定义见 `norms/AGENTS-writing.md` §11.1）。
+**受众面**：人读面 / 交接面 / 机器读面（三面定义见 `norms/core/AGENTS-writing.md` §11.1）。
 
 - 人读面：结果摘要 + 关键观测。
 - 交接面：机器可读 JSON。

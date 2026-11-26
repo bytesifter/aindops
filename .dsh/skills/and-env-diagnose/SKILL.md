@@ -32,10 +32,10 @@ metadata:
 
 | 面 | 只读诊断内容 |
 |----|--------------|
-| 配置 | `声明面根`（`andops.yaml` / `exec-env.local.env` / manifest / 副本）· 机器声明面 `machines/<m>.env` 与 `machines/active`（判据 `./norms/AGENTS-deploy.md` §九）· 项目层面 `deploy/envs/<env>.env` 与 `deploy/project.yaml` |
+| 配置 | `声明面根`（`andops.yaml` / `exec-env.local.env` / manifest / 副本）· 机器声明面 `machines/<m>.env` 与 `machines/active`（判据 `./norms/flow/AGENTS-deploy.md` §九）· 项目层面 `deploy/envs/<env>.env` 与 `deploy/project.yaml` |
 | skill | 工具面 / 副本一致性 / 版本漂移 |
 | 机器 | 环境就绪（**只读**，经入口 `check --json` 就绪读面；未产出 JSON → 位置态跳过）· 机器底座（**只读转述** `and-machine-provision check`；仅 andops，下游 SKIP） |
-| 项目实现 | 入口契约的**可观测形态**（判据 `./norms/AGENTS-deploy.md` §三；入口存在 / 标准动词具备 / 就绪读面形态） |
+| 项目实现 | 入口契约的**可观测形态**（判据 `./norms/flow/AGENTS-deploy.md` §三；入口存在 / 标准动词具备 / 就绪读面形态） |
 | 制品 | 镜像清单（Dockerfile `FROM` ∪ 部署清单 `image`）齐备性 / 命名合规 |
 
 ## 入参

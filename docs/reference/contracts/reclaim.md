@@ -2,9 +2,9 @@
 
 ## 1. 定位与读者
 
-- **本文**：回收契约的**文档投影**；权威正文在 [`../../../skills/_shared/references/reclaim-contract.md`](../../../skills/_shared/references/reclaim-contract.md)；对象类型 / 寿命 / 归属 / 阶段 owner 的唯一权威在 [`../../../skills/_shared/references/lifecycle-object-contract.md`](../../../skills/_shared/references/lifecycle-object-contract.md)（A/B/C 三表）。
+- **本文**：回收契约的**文档投影**；权威正文在 [`../../../norms/core/reclaim-contract.md`](../../../norms/core/reclaim-contract.md)；对象类型 / 寿命 / 归属 / 阶段 owner 的唯一权威在 [`../../../norms/core/lifecycle-object-contract.md`](../../../norms/core/lifecycle-object-contract.md)（A/B/C 三表）。
 - **读者**：admit / tidy / discard 作者、环境维护者。
-- **不覆盖**：删除前置判据与终态核查（归 `skills/_shared/references/safety-redlines.md` §三）；入口 `recycle` 判据（归 `norms/AGENTS-deploy.md` §3.2）。
+- **不覆盖**：删除前置判据与终态核查（归 `skills/_shared/references/safety-redlines.md` §三）；入口 `recycle` 判据（归 `norms/flow/AGENTS-deploy.md` §3.2）。
 
 ## 2. 对象与 owner
 
@@ -21,7 +21,7 @@
 - **通道 1「已干净」**：无未跟踪 / 无忽略 / 无修改件 → 直接 `worktree remove` + `branch -d`。
 - **通道 2「白名单清理」**：有件但逐件带 `same-path-equal` / `blob-reachable` 证据（忽略件并入、目录级 `!!` 需二次展开）→ 取证清单落报告 → `git clean -fd --` / `git restore --` → 再删。
 - **通道 3「甲档」**：含不可还原件 → 保留 + 丢失清单，逐对象授权后方可强制删除。
-- **通道分流演练**：通道 1 / 2 / 3 各 ≥1 对象执行一轮，逐条四态 + `path` + `proof`（判据与证据落点见 `../../../skills/and-feature-discard/references/discard-standards.md` §九）。
+- **通道分流演练**：通道 1 / 2 / 3 各 ≥1 对象执行一轮，逐条四态 + `path` + `proof`（判据与证据落点见 `../../../norms/flow/discard-standards.md` §九）。
 
 ## 4. 四态账
 

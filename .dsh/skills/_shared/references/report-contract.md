@@ -1,6 +1,8 @@
+<!-- andops:snapshot from norms/core/report-contract.md @ 131e2f975b41 -->
 # 报告契约（Report Contract）
+> 类型：**契约**
 
-本文件是 AndOps 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
+本文件是 AndOps 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -90,7 +92,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | readiness | `dev-notes/` 就绪报告落点（见 `and-env-diagnose` 标准） |
 
 - 落点规则以各报告 schema 为准；本表只列常用路径，不替代 schema。
-- 时间戳目录按 `AGENTS-docs.md` §1.8；「最新报告」按最新目录名定位，[禁止] 依赖 mtime。
+- 时间戳目录按 `./norms/core/AGENTS-docs.md` §1.8；「最新报告」按最新目录名定位，[禁止] 依赖 mtime。
 
 ## 七、Validation
 
@@ -116,4 +118,4 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 **最后更新**：2026-11-22
 **版本**：2.1
-**相关文件**：`../report.py`（renderer / validator）、`../templates/reports/`（8 类 schema）、`./base-definition.md`（产物必达）、`../../norms/AGENTS-writing.md` §11.1（受众三面）
+**相关文件**：`../report.py`（renderer / validator）、`../templates/reports/`（8 类 schema）、`./base-definition.md`（产物必达）、`../../norms/core/AGENTS-writing.md` §11.1（受众三面）

@@ -1,4 +1,6 @@
+<!-- andops:snapshot from norms/core/closeout-orchestration.md @ dfe1d271bc95 -->
 # 收口链编排事实（closeout-orchestration）
+> 类型：**契约**
 
 本文件承载**四个收口 skill**（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。
 
@@ -12,9 +14,9 @@
 
 1. **执行入口门禁**：入口不符即停，[禁止] 换入口重试。入口归属的唯一权威见 `./safety-redlines.md` §一。
 2. **改动 / 对象门槛**：本轮必须确有对象可处理（如「相对 master 有 diff 或未提交改动」），否则停下报告，[禁止] 空跑。
-3. **迭代 ↔ change 双向一致 + 三件套齐备**：判据 = 携带 change 集 [必须] 被被触碰迭代的 `**change 清单**` 声明，且清单成员 [必须] 都在携带集内；三件套（`requirements.md` / `design.md` / `test-plan.md`）存在且结构 ⊇ 模板骨架、互引可检。判据指针：`../../../norms/AGENTS-openspec.md` §六「迭代与 change 的关系」、`../../../norms/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」；机械面由 `../worktree_merge_check.py` 的 `iteration_binding` / `docs_triad` 判定块承担，语义面由 `and-feature-assess` 产出 findings。本文件不复述判据。
+3. **迭代 ↔ change 双向一致 + 三件套齐备**：判据 = 携带 change 集 [必须] 被被触碰迭代的 `**change 清单**` 声明，且清单成员 [必须] 都在携带集内；三件套（`requirements.md` / `design.md` / `test-plan.md`）存在且结构 ⊇ 模板骨架、互引可检。判据指针：`../../../norms/flow/AGENTS-openspec.md` §六「迭代与 change 的关系」、`../../../norms/core/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」；机械面由 `../worktree_merge_check.py` 的 `iteration_binding` / `docs_triad` 判定块承担，语义面由 `and-feature-assess` 产出 findings。本文件不复述判据。
 
-**豁免**：纯文档迭代（页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过）→ `docs_triad` 全 `exempt`、三件套与测试计划义务整体豁免；未声明 / 取值未知 / 复核未通过 → 从严照旧阻断。判据指针同上 §1.8。
+**豁免**：纯文档迭代（页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过）→ `docs_triad` 全 `exempt`、三件套与测试计划义务整体豁免；未声明 / 取值未知 / 复核未通过 → 从严照旧阻断。判据指针见 `./norms/core/AGENTS-docs.md` §1.8。
 
 **失败处置**：门禁不过 → 记「未通过（原因）」并停该对象；[禁止] 以「部分通过」推进，[禁止] 把未通过对象递给下一个 skill 兜底。
 
@@ -23,7 +25,7 @@
 长动作（`build` / `up` / `warm` 与预计分钟级的 `test`）[必须] 走三件顺序，缺一不可：
 
 1. **取句柄**：入口 `--async` 形态（`test --async` / `build --async`）拿句柄；
-2. **轮询**：`wait --job <句柄>`，burst 可多轮，按 `../../../norms/AGENTS-deploy.md` 的长动作义务向会话转述存活与阶段；
+2. **轮询**：`wait --job <句柄>`，burst 可多轮，按 `../../../norms/flow/AGENTS-deploy.md` 的长动作义务向会话转述存活与阶段；
 3. **收证**：wait 终态后 [必须] 经 `test --collect --job <句柄>` 收证再推进——Job Failed 也要收证（失败现场证据价值最高）。
 
 **判定口径**：阶段结论只读 `summary.json`，[禁止] 以 wait 的退出码作测试结论；[禁止] 同步阻塞等待长动作；[禁止] skill 自起后台进程（句柄与 collector 归入口）。执行顺序与前置闭包见 `./verification-pipeline.md`。
@@ -34,13 +36,13 @@
 
 | 取值 | 审计能力 |
 |------|----------|
-| `code` | 无独立审计面（按 `norms/AGENTS-code.md` 的既有纪律）；本轮机器判定按「不适用（无 audit 面）」记，口径以 `./gate-rubric.md` 为准 |
+| `code` | 无独立审计面（按 `norms/team/AGENTS-code.md` 的既有纪律）；本轮机器判定按「不适用（无 audit 面）」记，口径以 `./gate-rubric.md` 为准 |
 | `article` | `and-article-validate` |
 | `norm` | `and-norm-audit` |
 | `design` | `and-design-audit` |
 | `mixed` | 按命中面逐个调用 |
 
-[必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。取值闭集与路由义务的判据指针见 `../../../norms/AGENTS-docs.md` §1.8。
+[必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。取值闭集与路由义务的判据指针见 `../../../norms/core/AGENTS-docs.md` §1.8。
 
 ## 四、标准驱动
 
@@ -55,8 +57,8 @@
 | `_shared/*.py` | **判定引擎**（只读、确定性） | `worktree_inventory` / `worktree_merge_check` / `worktree_classify` |
 
 **纪律**：
-- skill 标准 [禁止] 复述规范正文（判据 `../../../norms/AGENTS-skill.md` §四），只写编排与指针；
-- 引用其他规范用相对路径 + `§x.y` 锚（`../../../norms/AGENTS-writing.md`）；
+- skill 标准 [禁止] 复述规范正文（判据 `../../../norms/core/AGENTS-skill.md` §四），只写编排与指针；
+- 引用其他规范用相对路径 + `§x.y` 锚（`../../../norms/core/AGENTS-writing.md`）；
 - 引用基准恒为 AndOps 仓库根（`norms/...` 按仓库根解析）；
 - 可迭代默认值走 `../../../norms/agents-defaults.yaml`，[禁止] 在标准里写死。
 

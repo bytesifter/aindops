@@ -4,7 +4,7 @@
 
 - **本文**：AndOps 的**部署架构**——系统物理上如何分布、装配到哪些环境、跑在什么运行时上、漂移了怎么发现与处置。
 - **读者**：接入目标项目的工程师与 AndOps 维护者。
-- **不覆盖**：组合根 / 线语义见 `system-model.md` 与 `../../cli/README.md`；部署域规则正文见 `../../norms/AGENTS-deploy.md`。
+- **不覆盖**：组合根 / 线语义见 `system-model.md` 与 `../../cli/README.md`；部署域规则正文见 `../../norms/flow/AGENTS-deploy.md`。
 
 ## 2. 分发拓扑
 
@@ -42,14 +42,14 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["A 机器初始化<br/>and-machine-provision<br/>裸机 → 运行时 + registry UI + k8s + 监控 + buildkit"] --> B["B 项目接入<br/>and CLI + and-env-diagnose<br/>目标项目 → .opencode 装配 + 就绪"]
-  B --> C["C 目标机代码供给<br/>norms/AGENTS-deploy.md<br/>git 派生 worktree + 标准入口部署"]
+  B --> C["C 目标机代码供给<br/>norms/flow/AGENTS-deploy.md<br/>git 派生 worktree + 标准入口部署"]
 ```
 
 | 阶段 | 从 | 到 | 归属（权威源） |
 |------|----|----|----------------|
 | 基础设施供给 | 裸机 / 半装 | runtime + registry（含**人面向 UI**，声明 `REGISTRY_UI`）→ k8s → 监控 → buildkit 就绪 | `and-machine-provision`（基础设施，历史名“机器域”） |
 | 项目接入 | 目标项目（空 `<宿主装配面>`） | 规范入口 + skill 副本 + 声明面就绪 | `and` CLI + `and-env-diagnose` |
-| 目标机代码供给 | 已接入项目 + 已就绪基础设施 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `../../norms/AGENTS-deploy.md`） |
+| 目标机代码供给 | 已接入项目 + 已就绪基础设施 | 目标机上的 worktree + 部署实例 | 收口 / 看管 skill + 项目入口 `deploy/deploy.sh`（契约见 `../../norms/flow/AGENTS-deploy.md`） |
 
 - 三段**单向依赖**：目标机代码供给依赖项目接入，项目接入依赖基础设施就绪；基础设施未就绪则项目接入无法验证环境、目标机无法部署。
 - 三段是**环境环内部子阶段**，不是三条独立时间线，也不占价值链阶段。
@@ -82,4 +82,4 @@ flowchart LR
 
 **最后更新**：2026-11-20
 **版本**：1.3.0
-**相关文件**：system-model.md（系统模型）、../user-guide/maintainer.md（扩展点）、../../norms/AGENTS-deploy.md（部署域规则正文）、../../cli/README.md（安装器权威正文）
+**相关文件**：system-model.md（系统模型）、../user-guide/maintainer.md（扩展点）、../../norms/flow/AGENTS-deploy.md（部署域规则正文）、../../cli/README.md（安装器权威正文）

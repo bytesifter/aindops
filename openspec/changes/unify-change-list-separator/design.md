@@ -11,7 +11,7 @@
 
 **Goals**：切分规则单一实现、两消费方同文同集；非法分隔符给出可执行错误而不是静默多解；回归覆盖三种合法分隔符。
 
-**Non-Goals**：不改页脚声明格式本身（`norms/AGENTS-docs.md` §1.8「逗号分隔」原文不动）；不做「清单容错猜测」（不猜作者意图）；不改 `openspec list` 的 change 来源。
+**Non-Goals**：不改页脚声明格式本身（`norms/core/AGENTS-docs.md` §1.8「逗号分隔」原文不动）；不做「清单容错猜测」（不猜作者意图）；不改 `openspec list` 的 change 来源。
 
 ## Decisions
 

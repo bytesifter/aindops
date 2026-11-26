@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """本地镜像：feature worktree 内自举同步 skill 运行期副本（按已装宿主枚举）。
 
-场景分工（规范唯一权威见 norms/AGENTS-skill.md §五）：
+场景分工（规范唯一权威见 norms/core/AGENTS-skill.md §五）：
 - feature worktree：本脚本把【当前 worktree】的 skills/ 镜像到同 worktree 的
   各已装宿主技能目录（`.opencode/skills/`、`.dsh/skills/`，取宿主目录存在者），
   使会话运行期读到本轮改动——测试的 skill = 本轮改的 skill。

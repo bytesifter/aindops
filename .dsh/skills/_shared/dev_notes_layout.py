@@ -3,7 +3,7 @@
 
 单一权威分工：
 - 三件套的**结构**以 `templates/dev-notes/*.md` 的列为准（本模块只解析，不定义小节）；
-- 三件套的**落点**以 `norms/AGENTS-docs.md` §1.8 为准（迭代目录 `dev-notes/feature/YYYY.MM.DD-<feat_dir>`，
+- 三件套的**落点**以 `norms/core/AGENTS-docs.md` §1.8 为准（迭代目录 `dev-notes/feature/YYYY.MM.DD-<feat_dir>`，
   顶层动作分类学：迭代收进 `feature/`，每类动作一个目录、每次动作一个子目录）；
 - 本模块供门禁（`worktree_merge_check.py`）与契约测试共用，避免两份解析实现漂移。
 

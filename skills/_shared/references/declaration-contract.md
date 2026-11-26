@@ -1,6 +1,8 @@
+<!-- andops:snapshot from norms/core/declaration-contract.md @ 9ff6993144ba -->
 # 声明契约（Declaration Contract）
+> 类型：**契约**
 
-本文件是 AndOps 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
+本文件是 AndOps 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
 
 > 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 
@@ -24,7 +26,7 @@
 ```
 
 - 声明面是**唯一事实源**；skill [禁止] 自行拼路径、[禁止] 读其他项目仓。
-- 缺项 = **未声明**，[禁止] 按存在性推断；未声明按「未声明」处置（见 `AGENTS-deploy.md` §七）。
+- 缺项 = **未声明**，[禁止] 按存在性推断；未声明按「未声明」处置（见 `./norms/flow/AGENTS-deploy.md` §七）。
 - 机器与环境是两个输入；不要求同名或同数。
 
 ## 三、单一归属
@@ -49,4 +51,4 @@
 
 **最后更新**：2026-11-13
 **版本**：2.0
-**相关文件**：`../../norms/AGENTS-deploy.md` §九 / §十、`../../application.md` §3 / §4、`./declaration_root.py`、`../tests/check_declaration_keys.py`
+**相关文件**：`../../norms/flow/AGENTS-deploy.md` §九 / §十、`../../application.md` §3 / §4、`./declaration_root.py`、`../tests/check_declaration_keys.py`

@@ -1,4 +1,6 @@
+<!-- andops:snapshot from norms/core/host-boundary.md @ d45f59fb0bb5 -->
 # 宿主边界表（host-boundary）
+> 类型：**契约**
 
 > **定位与三权威分工**：本表是环境环治理语义与宿主原生能力的**归属边界唯一权威**——只裁「谁管什么」（对象 × 动作 × 机械执行归属）。
 > - **能不能做**（宿主能力槽位）权威：`./inventory-contract.md` §能力登记表——本表消费其槽位，[禁止] 复述槽位清单；
@@ -20,7 +22,7 @@
 | 判定权 | AndOps | 全表默认：何时做 / 凭何证据 / 是否允许，由 skill 与门承担（裁决层坚守） |
 | 执行权 | 按格值 | `宿主通道` / `双轨` → 宿主原生能力；`AndOps面` → skill / entry / git |
 | 事实权威 | 宿主 | 凡宿主有该事实面（会话目录、归档状态、调度清单等）；引擎派生失配以宿主为准 + 逐对象记因 |
-| 失败态 | 按格值 | 宿主通道不可用 → `blocked-host`（能力协商语义，`compatibility.md` §5）；AndOps 面失败 → `blocked`（带原因） |
+| 失败态 | 按格值 | 宿主通道不可用 → `blocked-host`（能力协商语义，`./docs/architecture/compatibility.md` §5）；AndOps 面失败 → `blocked`（带原因） |
 
 **格值闭集**（机械执行归属，checker 校验）：`宿主通道` · `AndOps面` · `双轨`（两通道并存，例外注记 [必须] 指明纪律或收敛方向）· `N/A（理由）`（该动作类别对此行不存在，理由 [必须] 内联）。
 
@@ -29,7 +31,7 @@
 | 行 | 种类 | 供给/创建 | 观测/盘点 | 固化裁决 | 归档/回收执行 | 时机触发 | 授权 | 例外注记 |
 |---|---|---|---|---|---|---|---|---|
 | local-worktree | 对象 | 双轨 | AndOps面 | AndOps面 | AndOps面 | N/A（随 admit / tidy 链触发） | AndOps面 | 供给双轨：入口 `supply-worktree`（git）与宿主 `create_worktree` 并存，双轨期裁决恒在 qualify / admit；观测归属判定 [必须] 对拍宿主会话事实（F-95 消费点） |
-| feature-branch | 对象 | 双轨 | AndOps面 | AndOps面 | AndOps面 | N/A（随 qualify 链） | AndOps面 | 供给双轨：git 派生（`norms/AGENTS-deploy.md` §分支派生）与宿主 `create_worktree -b` 并存；分支生命周期语义权仍在 git 面 |
+| feature-branch | 对象 | 双轨 | AndOps面 | AndOps面 | AndOps面 | N/A（随 qualify 链） | AndOps面 | 供给双轨：git 派生（`norms/flow/AGENTS-deploy.md` §分支派生）与宿主 `create_worktree -b` 并存；分支生命周期语义权仍在 git 面 |
 | session | 对象 | N/A（宿主生成，AndOps 不建模创建） | 宿主通道 | AndOps面 | 宿主通道 | AndOps面 | AndOps面 | 观测：会话目录 + 归档状态为宿主权威事实源；归档执行：经 `archive_session` 工具直驱，工具缺失 / 语义不符回退宿主 UI（能力登记表 `session_archive=tool/host-ui`）；固化：游离态固化归 and-feature-qualify（F-95 对拍口径）；时机触发：现无独立触发面，D-19 立项后此格裁决升级 |
 | child-session | 预留 | N/A（宿主生成，随父编排） | 宿主通道 | AndOps面 | N/A（宿主无子会话归档通道；回收随父级联或豁免记因，F-138 口径） | N/A（随父） | AndOps面 | **预留行（F-151 落地后生效，行集守卫白名单豁免）**：三型细分归 F-151 design；归档通道补齐后按能力协商升「宿主通道」 |
 | scheduled-trigger | 设施 | 宿主通道 | AndOps面 | AndOps面 | N/A（宿主生命周期自管） | 宿主通道 | AndOps面 | 设施行（非 A 表对象）：rrule 定时投递为宿主原生能力；触发后「跑什么 / 是否跑」裁决恒在 AndOps；D-19 立项时裁决是否升格为 A 表对象 |
@@ -81,7 +83,7 @@
 ## 六、行集守卫义务
 
 - 本表行集由 `skills/_shared/tests/check_host_boundary_rows.py` 守卫：对象行集 ≡ A 表 `object_type` 闭集 ∪ 预留白名单（`child-session`，F-151 合并后摘除）；设施行按 `种类=设施` 标注解析，不参与对象闭集比对。
-- 改 A 表（增 / 删 / 改名 `object_type`）或改本表行集，[必须] 复跑守卫，红即停；`skills/` 改动后 [必须] 刷新副本并复跑 `check_skill_copy_sync.py`（§4.4 副本同步）。
+- 改 A 表（增 / 删 / 改名 `object_type`）或改本表行集，[必须] 复跑守卫，红即停；`skills/` 改动后 [必须] 刷新副本并复跑 `check_skill_copy_sync.py`（副本同步见 `./docs/architecture/system-model.md` §4）。
 
 ## 变更记录
 

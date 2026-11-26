@@ -6,7 +6,7 @@
 - 判定循环 `:1890-1896`：`stances.get(layer) != "needed"` → `per_layer[layer] = "skipped"`，**不读声明面**。
 - 声明面已可机械读：`test_units_of()`（`:877`）返回 `[{"name", "layers", "carrier"}]`，`_expected_units_for(layer, units)`（`:1612`）给出该层的义务单位。
 - 实案：`dev-notes/feature/2026.11.22-skill-evidence-engine/test-plan.md:24` 的理由称「`test_units` 未声明 systest 层」，而 `deploy/project.yaml:27-36` 声明 `andops` 有 `systest`；同文件 `:13` 散文又写「三层建议全 needed」。
-- `norms/AGENTS-test.md:67` 已定「表态段与散文矛盾以表态段为准，矛盾交 AI / 人判」，未覆盖「理由 vs 声明面事实」。
+- `norms/core/AGENTS-test.md` §1.3 已定「表态段与散文矛盾以表态段为准，矛盾交 AI / 人判」，未覆盖「理由 vs 声明面事实」。
 
 ## Goals / Non-Goals
 
@@ -47,7 +47,7 @@
 
 ### D5 拒绝 `basis:` 字段方案（本轮不做）
 
-- 理由：给 `not_needed` 增字段要改 `norms/AGENTS-test.md` §1.3 正文 + 解析器 + 全部既有 test-plan，代价大于收益；若后续 D1 误伤频发再升级为字段方案。
+- 理由：给 `not_needed` 增字段要改 `norms/core/AGENTS-test.md` §1.3 正文 + 解析器 + 全部既有 test-plan，代价大于收益；若后续 D1 误伤频发再升级为字段方案。
 
 ## Risks / Trade-offs
 

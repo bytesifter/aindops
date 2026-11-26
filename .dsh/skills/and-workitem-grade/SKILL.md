@@ -1,7 +1,7 @@
 ---
 name: and-workitem-grade
 version: .0.3.1
-description: "工作项台账定级（能力 · 治理线单写者 · 执行入口=master worktree）：按 norms/AGENTS-priority.md §七 原子记法为台账行写入「评分」列（总分 [D1..D5]）与「优先级」列（P0/P1/P2），带证据与档位依据，写动作以独立提交结束。当需要对已登记项打分、定档、复评时使用。反触发：登记（走 and-workitem-register）、关闭（走 and-workitem-close）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
+description: "工作项台账定级（能力 · 治理线单写者 · 执行入口=master worktree）：按 norms/flow/AGENTS-priority.md §七 原子记法为台账行写入「评分」列（总分 [D1..D5]）与「优先级」列（P0/P1/P2），带证据与档位依据，写动作以独立提交结束。当需要对已登记项打分、定档、复评时使用。反触发：登记（走 and-workitem-register）、关闭（走 and-workitem-close）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:
     bins: [python, git]
@@ -63,7 +63,7 @@ metadata:
 
 ## 标准驱动
 
-- 定级判据 / 记法 / 保底 / 分带 [必须] 遵循 `./norms/AGENTS-priority.md` §四-§七。
+- 定级判据 / 记法 / 保底 / 分带 [必须] 遵循 `./norms/flow/AGENTS-priority.md` §四-§七。
 - 台账 schema / 状态闭集 / 落库判据 [必须] 引用 `../and-workitem-register/references/ledger-standards.md`。
 - 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
 

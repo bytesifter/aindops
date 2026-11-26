@@ -1,4 +1,5 @@
 # agents-defaults.yaml —— 规范默认值（可迭代）
+# 类型：取值（不属任何层；各层读取，项目经声明面覆盖）
 #
 # 规范文件（AGENTS-*.md）通过「默认值见 ./agents-defaults.yaml」引用本文件。
 # 本文件承载会随迭代变化的默认值；规范本身保持稳定。
@@ -141,8 +142,8 @@ layout:
     │   │   ├── README.md              # 迭代索引 + 身份锚（页脚 **分支** 全 ref / **批次**；纯文档迭代加 **形态**：纯文档）
     │   │   ├── requirements.md        # 迭代需求（结构以 _shared/templates/dev-notes/requirements.md 为唯一权威）
     │   │   ├── design.md              # 迭代技术方案（区别于 docs/technical/ 全局技术方案）
-    │   │   ├── test-plan.md           # 测试计划（含 test-stances 表态段；权威见 AGENTS-test.md §3.1）
-    │   │   ├── test-reports/          # 迭代测试证据（权威见 AGENTS-test.md §3.2）
+    │   │   ├── test-plan.md           # 测试计划（含 test-stances 表态段；权威见 AGENTS-test-flow.md §1.1）
+    │   │   ├── test-reports/          # 迭代测试证据（权威见 AGENTS-test-flow.md §1.2）
     │   │   │   ├── latest/            # 准出与合并门禁读取
     │   │   │   │   ├── <层>/<被测单位>/   # summary.json（机器读）+ report.md（人读）
     │   │   │   │   └── e2e/               # 端到端整项目一份
@@ -158,7 +159,7 @@ layout:
     ├── governance/                    # 治理动作（and-env-tidy / and-feature-admit / and-feature-discard；三类混居靠报告头部标识区分）
     │   └── <YYYYmmdd-HHMMSS>/
     │       ├── report.md              # 环境治理见 and-env-tidy/references/governance-standards.md §八；集成收口见 and-feature-admit/references/integration-standards.md §八
-    │       └── evidence/              # master 集成验证证据（档案袋平铺，不设 latest/ 指针层；权威见 AGENTS-test.md §3.2）
+    │       └── evidence/              # master 集成验证证据（档案袋平铺，不设 latest/ 指针层；权威见 AGENTS-test-flow.md §1.2）
     │           ├── <层>/<被测单位>/   # summary.json + report.md（e2e 整项目一份）
     │           └── runs/              # 目标机执行留档回传：<时间戳>-<指纹前 7 位>/
     ├── host/                          # 主机治理运行证据（落点规则随 and-localenv-clean / and-localenv-migrate）
@@ -195,7 +196,7 @@ layout:
 #
 # 用途：部署域长动作执行读面的缺省阈值唯一落点。
 # 消费者：各项目 `deploy/deploy.sh`（入口）与其消费方 skill；
-#       规范正文只引用不写死（权威见 norms/AGENTS-deploy.md §3.1 与 ../AGENTS.md §六.5）。
+#       规范正文只引用不写死（权威见 norms/flow/AGENTS-deploy.md §3.1 与 ../AGENTS.md §六.5）。
 # ================================================================
 deploy:
   # 长动作（build/up/warm）执行读面的全静默上限（秒）：全静默超过该时长即违约；
@@ -211,7 +212,7 @@ deploy:
   # 测试 Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关。
   # 下限 = Job 自身 activeDeadlineSeconds(3600) + 收证窗口 120s——失败现场必须先收证再销毁。
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；ANDOPS_JOB_TTL 为测试缝。
-  # 语义权威见 norms/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
+  # 语义权威见 norms/flow/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
   job_ttl: 7200
   # 测试执行并行缺省（AGENTS-deploy.md §三「层内并行执行语义」；执行机制不在约束内，本段只供缺省值）：
   #   suite_workers —— systest 套件 Job 内并行 worker 数缺省（自适应控制律的 N 钳位下界起点与冷启动值）；
@@ -232,7 +233,7 @@ deploy:
 #
 # 用途：机器域（`<声明面根>/machines/<machine>.env` 那张面）的**缺省值**的唯一落点。
 #       项目/机器以自身声明面覆盖；本段只提供缺省，[禁止] 在此写项目特有值。
-# 消费者：机器域四 skill（provision / repair / observe / retire；口径见 norms/AGENTS-deploy.md §九 与
+# 消费者：机器域四 skill（provision / repair / observe / retire；口径见 norms/flow/AGENTS-deploy.md §九 与
 #       skills/and-machine-provision/references/machine-standards.md）。
 # 读取：`norms/` 不随安装分发到项目，故由**调用方（AI）读本段后经 env 注入**；
 #       供给脚本不再自带版本默认，缺失即报错（见 change align-machine-domain-value-flow）。
@@ -277,7 +278,7 @@ machine:
     apparmor_min: "5.0"
 
   # ---- 外部入口寻址（基域名由 HOST 派生；机器面不再声明）----
-  # `BASE_DOMAIN = <HOST>.nip.io`（规范见 ../norms/AGENTS-deploy.md §4.1）；
+  # `BASE_DOMAIN = <HOST>.nip.io`（规范见 ../norms/flow/AGENTS-deploy.md §4.1）；
   # [禁止] 在机器面声明 base_domain（键已退役）；命名域形态已删除。
   # 机器寻址清单落点（机器域供给发布；消费方只依赖清单，不依赖解析机制）。
   addressing_manifest: /etc/andops/addressing.json
@@ -295,7 +296,7 @@ machine:
     ksm: v2.20.0
     sandbox: "" # 空默认＝可选覆盖口
   registry_image: registry:2
-  # 注：`:latest` 违反 norms/AGENTS-deploy.md §十「镜像引用不可变」——独立缺陷，另案处理，本处按现状登记
+  # 注：`:latest` 违反 norms/flow/AGENTS-deploy.md §十「镜像引用不可变」——独立缺陷，另案处理，本处按现状登记
   registry_ui_image: joxit/docker-registry-ui:latest
   registry_title: andops registry
   # ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品）----
@@ -342,7 +343,7 @@ machine:
 
 # ---- prose：文风纪律黑名单默认值 ----
 #
-# 权威规则：norms/AGENTS-writing.md §十「词汇与语气纪律」（判据一刀 / 豁免面五项 / 不猎杀修辞）。
+# 权威规则：norms/core/AGENTS-writing.md §十「词汇与语气纪律」（判据一刀 / 豁免面五项 / 不猎杀修辞）。
 # 本段只承载清单本身（../AGENTS.md §六.5 默认值分离）；初版为纯填充词，不带语境歧义词。
 prose:
   blacklist:
@@ -357,7 +358,7 @@ prose:
 # priority —— 工作项优先级打分的可迭代默认值
 #
 # 用途：工作项（迭代需求 R-x / 问题台账 F-xx）优先级打分的**数值**唯一落点。
-#       判据正文（维度 / 标签 / 公式 / 记法 / 降级）见 norms/AGENTS-priority.md，
+#       判据正文（维度 / 标签 / 公式 / 记法 / 降级）见 norms/flow/AGENTS-priority.md，
 #       正文只引用不写死（../AGENTS.md §六.5）。
 # 消费者：登记与定级动作（and-feature-qualify / and-feature-admit / and-env-tidy /
 #       and-feature-discard）与人工复评。读取方式同 machine 段：norms/ 不随安装分发，
@@ -396,7 +397,7 @@ volume:
   archive_max_bytes: 8388608    # 8MB——changes/archive（现 ~4.6MB，不动只监控）
 
 # ---- 证据指纹排除面（单一权威；worktree_merge_check.FINGERPRINT_EXCLUDES 是本段的实现投影，parity 由单测守卫）----
-# 语义判据见 norms/AGENTS-test.md §3.2：记账面（进度 / 运行时清单 / 治理台账）与交付内容出树，
+# 语义判据见 norms/flow/AGENTS-test-flow.md §1.2：记账面（进度 / 运行时清单 / 治理台账）与交付内容出树，
 # 被测与一致性面（skills/ norms/ scripts/ deploy/ 等）计入，三件套保持计入（faf43de 教训）。
 # 按路径段匹配：任一段名出现即排除（排除面变更自动换 fingerprint scheme，存量证据如实报 incomparable）。
 fingerprint:
@@ -413,7 +414,9 @@ fingerprint:
     - milestones.md      # 里程碑台账（对象模型批；ledger 引擎 + checker 守卫）
     - tasks.md        # 任务台账投影（任务类型批；ledger 引擎 + checker 守卫；同名段已因进度勾选排除）
 
-# ---- 声明面候选宿主目录（唯一权威：declaration_root.py / declaration_root.sh / cli/src/hosts.ts 读此段）----
+# ---- 声明面候选宿主目录（本段唯一权威；读者：declaration_root.py / declaration_root.sh，用于声明面根解析）----
+# CLI 装配面布局（hostDir / skillsSubdir / commandsSubdir / machinesSubdir / manifestFile）另行以
+# cli/src/hosts.ts 的 HOST_PROFILES 为唯一权威；两段职责不同、互指，[禁止] 复述对方字段。
 hosts:
   dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
   marker: "andops.yaml"

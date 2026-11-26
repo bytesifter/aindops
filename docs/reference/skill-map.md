@@ -143,7 +143,7 @@
 - skill 名 = `and-<对象>-<动作>`，对象段单词、动作段 [必须] 为动词。
 - 名称即命令名（宿主按目录生成），skill 层目标态 28 条，独立计数；机制层清单（§6）只记承载与缺口、另行计数，[禁止] 并入 28；占位**不产生命令、不建目录、不计数**。
 - mode 长期保留：每个 skill 的 `SKILL.md` 保留恰好一行 mode，类型 / 环 / 线 / path / 终态 / 门 / 契约仍由 mode 声明。
-- 旧名终检：`norms/retired-names.yaml` 登记退役名；活跃面 0 命中。
+- 旧名终检：`norms/core/retired-names.yaml` 登记退役名；活跃面 0 命中。
 
 ## 6. 机制层清单（三已建环）
 
@@ -153,7 +153,7 @@
 
 | 步骤 | 机制承载 | 状态 | 锚 / 指针 |
 |---|---|---|---|
-| 采集 | 采集报告容器 `dev-notes/analysis/` | [有] | `norms/AGENTS-docs.md` §1.8 |
+| 采集 | 采集报告容器 `dev-notes/analysis/` | [有] | `norms/core/AGENTS-docs.md` §1.8 |
 | 审计门 | 规范 / skill 契约检查器（机器读面 + 人读面，双文件实现） | [有] | `skills/_shared/tests/check_norms.py` / `check_skill_contracts.py` |
 | 拍板与处置 | 台账终态容器（已拒绝 / 暂缓 + 理由 + 复议触发点） | [有] | `dev-notes/backlog.md` 头部口径 |
 | 台账事件化 | append-only 事件源 + 查询 / 派发面 | (缺) | D-27（在册，已立项 ledger-event-store） |
@@ -165,7 +165,7 @@
 | 步骤 | 机制承载 | 状态 | 锚 / 指针 |
 |---|---|---|---|
 | 立 change | openspec 工作台（changes/ + schema 声明） | [有] | `openspec/config.yaml` |
-| 开发 | worktree 分治与分支身份链 | [有] | `norms/AGENTS-openspec.md` §六 |
+| 开发 | worktree 分治与分支身份链 | [有] | `norms/flow/AGENTS-openspec.md` §六 |
 | 门禁 | 合并门禁引擎（机械事实取数） | [有] | `skills/_shared/worktree_merge_check.py` |
 | 集成验证 | 入口测试动词 + 运行实例表 lifecycle.json | [有] | `deploy/README.md`；`skills/_shared/references/lifecycle-object-contract.md` |
 | 在途放弃（abandon） | 生命周期 B 表 abandon 动作、change 定义受控退出 | (缺) | D-22（在册待立项） |
@@ -177,26 +177,26 @@
 |---|---|---|---|
 | 接入 / 就绪 | 五面诊断引擎 + 声明面（andops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`and-env-diagnose` references |
 | 供给 | 机器域能力单元集 + 集群基线 | [有] | `and-machine-provision` references |
-| 部署 | 入口动词族（见 `norms/AGENTS-deploy.md` §三：必备 7 / 可选 2；本 adapter 暴露 8，`prune` 判据待补、`warm` 未暴露） | [有] | `deploy/deploy.sh`；契约权威 `norms/AGENTS-deploy.md` |
+| 部署 | 入口动词族（见 `norms/flow/AGENTS-deploy.md` §三：必备 7 / 可选 2；本 adapter 暴露 8，`prune` 判据待补、`warm` 未暴露） | [有] | `deploy/deploy.sh`；契约权威 `norms/flow/AGENTS-deploy.md` |
 | 盘点 | 盘点引擎（worktree / 会话 / ns / 镜像投影） | [有] | `skills/_shared/worktree_inventory.py` |
 | 盘点（范围过滤） | `--only` / `--item` / `--since` 与分片输出 | (缺) | D-24（在册，已立项 scope-and-shard-inventory-output） |
 | 看管 | 治理报告容器 + 宿主会话归档工具通道 | [有] | `dev-notes/governance/`；D-07 已交付 |
 | 看管（触发） | 会话回收独立触发面 | (缺) | D-19（在册） |
-| 废弃（回收动词） | 入口派生残留回收动词（ns / 镜像 tag） | [有] | `norms/AGENTS-deploy.md` §三 |
-| 废弃（意图入口） | 意图驱动的废弃入口（按对象点名废弃） | (缺) | 未登记（`charter` §七 / `loops` §4） |
+| 废弃（回收动词） | 入口派生残留回收动词（ns / 镜像 tag） | [有] | `norms/flow/AGENTS-deploy.md` §三 |
+| 废弃（意图入口） | 意图驱动的废弃入口（按对象点名废弃） | (缺) | 未登记（`charter` §七 / `loops` §4）；承接台账 D-22（`add-iteration-abandon-skill`，待立项） |
 | 本机 | OS catalog 边界 + 应用状态回收适配器 | [有] | `and-localenv-clean` references |
 
 ## 7. 判据层清单（三已建环）
 
-判据部分是**指针面**：规范权威在 [`../../norms/`](../../norms/)，契约权威在 [`../../skills/_shared/references/`](../../skills/_shared/references/)；本节只记「本环消费哪些」，不复述正文，也不并入 §3 的 skill 计数。
+判据部分是**指针面**：规范权威在 [`../../norms/`](../../norms/)，契约权威在 [`../../norms/core/`](../../norms/core/)（skill 侧为生成快照）；本节只记「本环消费哪些」，不复述正文，也不并入 §3 的 skill 计数。
 
 | 环 | 规范指针（节） | 契约指针 |
 |---|---|---|
-| 定义 | [`AGENTS-writing`](../../norms/AGENTS-writing.md) / [`AGENTS-docs`](../../norms/AGENTS-docs.md) §1.8 / [`AGENTS-project`](../../norms/AGENTS-project.md) | 采集报告容器；审计报告体例；[`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
-| 实现 | [`AGENTS-test`](../../norms/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/AGENTS-docs.md) §1.8 / [`AGENTS-openspec`](../../norms/AGENTS-openspec.md) §六 / [`AGENTS-deploy`](../../norms/AGENTS-deploy.md) | [`gate-rubric`](../../skills/_shared/references/gate-rubric.md) / [`closeout-orchestration`](../../skills/_shared/references/closeout-orchestration.md) / [`lifecycle-object-contract`](../../skills/_shared/references/lifecycle-object-contract.md) / [`evidence-contract`](../../skills/_shared/references/evidence-contract.md) / [`report-contract`](../../skills/_shared/references/report-contract.md) |
-| 环境 | [`AGENTS-deploy`](../../norms/AGENTS-deploy.md) §三 / §八 | [`declaration-contract`](../../skills/_shared/references/declaration-contract.md) / [`inventory-contract`](../../skills/_shared/references/inventory-contract.md) / [`reclaim-contract`](../../skills/_shared/references/reclaim-contract.md) / [`safety-redlines`](../../skills/_shared/references/safety-redlines.md) / [`lifecycle-object-contract`](../../skills/_shared/references/lifecycle-object-contract.md) |
-| 治理 | [`AGENTS-priority`](../../norms/AGENTS-priority.md) §七 | [`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
+| 定义 | [`AGENTS-writing`](../../norms/core/AGENTS-writing.md) / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-project`](../../norms/core/AGENTS-project.md) | 采集报告容器；审计报告体例；[`ledger-contract`](../../norms/core/ledger-contract.md) |
+| 实现 | [`AGENTS-test`](../../norms/core/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-openspec`](../../norms/flow/AGENTS-openspec.md) §六 / [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) | [`gate-rubric`](../../norms/core/gate-rubric.md) / [`closeout-orchestration`](../../norms/core/closeout-orchestration.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) / [`evidence-contract`](../../norms/core/evidence-contract.md) / [`report-contract`](../../norms/core/report-contract.md) |
+| 环境 | [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) §三 / §八 | [`declaration-contract`](../../norms/core/declaration-contract.md) / [`inventory-contract`](../../norms/core/inventory-contract.md) / [`reclaim-contract`](../../norms/core/reclaim-contract.md) / [`safety-redlines`](../../norms/core/safety-redlines.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) |
+| 治理 | [`AGENTS-priority`](../../norms/flow/AGENTS-priority.md) §七 | [`ledger-contract`](../../norms/core/ledger-contract.md) |
 | 发布 / 运营 | 未建 | 未建 |
 
-**最后更新**：2026-11-24
+**最后更新**：2026-11-25
 **版本**：1.3.0

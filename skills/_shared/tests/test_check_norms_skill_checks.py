@@ -21,13 +21,13 @@ FULL_HEADER = "\n".join([
     "> 引用基准：AndOps 仓库根（norms/... 按仓库根解析）。",
     "**边界**：[禁止] 在本文件复述规范规则正文（只可指针）。",
     "正文",
-    "**相关文件**：`./norms/AGENTS-test.md`（测试判据）",
+    "**相关文件**：`./norms/core/AGENTS-test.md`（测试判据）",
 ])
 LITE_HEADER = "\n".join([
     "# y 判定权威源",
     "> 引用基准：AndOps 仓库根（norms/... 按仓库根解析）。",
     "判定标准全部在审计执行时从规范文本抽取。",
-    "**相关文件**：`./norms/AGENTS-article.md`（§3.7 发布红线）",
+    "**相关文件**：`./norms/team/AGENTS-article.md`（§3.7 发布红线）",
 ])
 
 
@@ -74,7 +74,7 @@ def test_discipline_lite_ok_without_boundary(skills_dir):
 
 
 def test_discipline_lite_missing_related(skills_dir):
-    bad = LITE_HEADER.replace("**相关文件**：`./norms/AGENTS-article.md`（§3.7 发布红线）", "")
+    bad = LITE_HEADER.replace("**相关文件**：`./norms/team/AGENTS-article.md`（§3.7 发布红线）", "")
     sd = skills_dir([("b/references/y.md", bad, "lite")])
     findings = []
     check_norms.check_discipline_header(sd, findings)

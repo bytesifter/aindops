@@ -1,5 +1,9 @@
 // 宿主 profile 数据表：装配面差异只以数据表达，加宿主 = 加一行记录（不引入接口层）
 //
+// 权威分工：本表是 **CLI 装配面 profile 的唯一权威**（hostDir / 子目录 / manifestFile 以本表为准）；
+// 声明面根候选目录（dirs / marker）以 `norms/agents-defaults.yaml` 的 `hosts` 段为唯一权威，
+// 读者为 `declaration_root.py` / `declaration_root.sh`。两处互指，[禁止] 复述对方字段。
+//
 // 字段口径（行为契约见 cli/README.md）：
 // - `hostDir`        宿主装配面根目录（声明面 / manifest / 机器面都落在它下面）
 // - `skillsSubdir`   技能副本目录（两宿主都扫描 `<hostDir>/skills/`）

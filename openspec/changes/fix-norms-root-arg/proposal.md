@@ -45,5 +45,5 @@ check_norms.py .      -> errors=0,  rc=0
 
 - 检查器位置唯一权威：根 `AGENTS.md` §六「规范一致性检查器」声明行
 - 门禁偏序：`skills/_shared/references/verification-pipeline.md`（证据入库前复跑门禁）
-- 报告与证据落点：`norms/AGENTS-docs.md` §1.8
+- 报告与证据落点：`norms/core/AGENTS-docs.md` §1.8
 - 台账记法与关闭归口：`skills/and-workitem-register/references/ledger-standards.md` §五 / §九

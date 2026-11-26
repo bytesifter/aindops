@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：报告 renderer / validator 的技术方案投影；权威契约见 [`../../skills/_shared/references/report-contract.md`](../../../skills/_shared/references/report-contract.md)。
+- **本文**：报告 renderer / validator 的技术方案投影；权威契约见 [`../../norms/core/report-contract.md`](../../../norms/core/report-contract.md)。
 - **读者**：流程作者、报告消费者。
 - **不覆盖**：schema 正文见 `../../skills/_shared/templates/reports/`。
 

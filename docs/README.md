@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：`docs/` 的**文档地图（组合根）**——给文档分组、受众、权威入口与阅读路径；文档类型 / 落点 / 结构的规则权威在 `../norms/AGENTS-docs.md`（§1.2 / §1.3 / §1.8），本文只做投影。新增 / 移动 / 删除文档时先改本图，再改正文。
+- **本文**：`docs/` 的**文档地图（组合根）**——给文档分组、受众、权威入口与阅读路径；文档类型 / 落点 / 结构的规则权威在 `../norms/core/AGENTS-docs.md`（§1.2 / §1.3 / §1.8），本文只做投影。新增 / 移动 / 删除文档时先改本图，再改正文。
 - **读者**：AndOps 维护者、项目接入者、操作者、决策者。
 - **不覆盖**：规则正文见 `../norms/`；skill 行为见 `../skills/`；change 见 `../openspec/`；本文只做导航与类型投影，不复述内容。
 
@@ -14,7 +14,7 @@
 | **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | 架构文档（应用 / 部署 / 技术 / 集成） | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) |
 | **technical** | 维护者 | 具体怎么做（schema / 契约 / 引擎） | 参考 / 教程 | [technical/mode-system/README.md](technical/mode-system/README.md) / [technical/report-renderer/README.md](technical/report-renderer/README.md) |
 | **guide** | 项目方 / 操作者 | 怎么用、怎么接入、怎么扩展 | 教程文档 | [user-guide/operator.md](user-guide/operator.md) |
-| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill / 契约） | 参考文档 | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) |
+| **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill / 契约） | 参考文档 | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) / [reference/norm-map.md](reference/norm-map.md) |
 | **getting-started** | 新接入者 | 最短路径跑起来 | 入门文档 | [getting-started/quick-start.md](getting-started/quick-start.md) |
 | **concepts** | 学习者 | 为什么这样设计（机制论证） | 概念文档 | [concepts/product-philosophy/README.md](concepts/product-philosophy/README.md) |
 
@@ -32,10 +32,10 @@
 | 路径 | 读者 | 顺序 | 目标 |
 |---|---|---|---|
 | **决策路径** | 决策者 | [charter.md](charter.md) → [architecture/system-model.md](architecture/system-model.md) → [architecture/compatibility.md](architecture/compatibility.md) | 30 分钟内回答“为什么做、是什么、未来怎么扩展” |
-| **参考路径** | 维护者 / skill 作者 | [reference/loops.md](reference/loops.md) → [reference/objects.md](reference/objects.md) → [reference/skill-map.md](reference/skill-map.md) → [reference/contracts/README.md](reference/contracts/README.md) → technical 页 | 查五环、对象、skill、契约与 mode |
+| **参考路径** | 维护者 / skill 作者 | [reference/loops.md](reference/loops.md) → [reference/objects.md](reference/objects.md) → [reference/skill-map.md](reference/skill-map.md) → [reference/norm-map.md](reference/norm-map.md) → [reference/contracts/README.md](reference/contracts/README.md) → technical 页 | 查五环、对象、skill、契约与 mode |
 | **操作路径** | 项目方 / 操作者 | [user-guide/project-owner.md](user-guide/project-owner.md) → [user-guide/operator.md](user-guide/operator.md) → [getting-started/quick-start.md](getting-started/quick-start.md) | 接入、准出、准入、看管 |
 
-本表是**受众阅读路径**；`AGENTS-docs.md` §1.8 的「对外层 / 顶层规划层 / 迭代层 / 落地层」是**产物分层**，两者坐标不同，不互相替代。
+本表是**受众阅读路径**；`./norms/core/AGENTS-docs.md` §1.8 的「对外层 / 顶层规划层 / 迭代层 / 落地层」是**产物分层**，两者坐标不同，不互相替代。
 
 ## 4. 目标目录树
 
@@ -65,6 +65,7 @@ docs/
 │   ├─ objects.md                    # 对象登记 + 生命周期（一文件五节）
 │   ├─ mode-matrix.md                # skill × mode × 环
 │   ├─ skill-map.md                  # 环资源清单：skill 层 + 机制层 + 判据层
+│   ├─ norm-map.md                   # 规范地图：主题 × 层 × 加载 × 消费方
 │   ├─ report-schemas.md             # 报告 schema 索引
 │   └─ contracts/                    # 契约投影（接口 / 证据 / 声明 schema）
 │       ├─ README.md
@@ -91,6 +92,7 @@ docs/
 | [reference/objects.md](reference/objects.md) | 对象登记 + 生命周期 | 已建 |
 | [reference/mode-matrix.md](reference/mode-matrix.md) | skill × mode × 环 | 已建 |
 | [reference/skill-map.md](reference/skill-map.md) | 环资源清单（skill 层 + 机制层 + 判据层） | 已建 |
+| [reference/norm-map.md](reference/norm-map.md) | 规范地图（主题 × 层 × 加载 × 消费方 + 缺口与规划） | 已建 |
 | [reference/report-schemas.md](reference/report-schemas.md) | 报告 schema 索引 | 已建 |
 | [technical/mode-system/README.md](technical/mode-system/README.md) | mode 级类型 | 已建 |
 | [technical/assessment/README.md](technical/assessment/README.md) | 判定器 | 已建 |
@@ -109,7 +111,7 @@ docs/
 
 - **一文件一主题**：同一主题只在一处维护；其他文档只指针引用。
 - **单一模型**：五环（含每环三部分）+ 对象登记 + 6 权限 + 环间接口 + 扩展缝只在 `architecture/system-model.md` 维护；其余文档做投影。
-- **类型模型不在本文维护**：文档类型、落点与结构的权威在 `../norms/AGENTS-docs.md` §1.2 / §1.3 / §1.8，本文只做投影。
+- **类型模型不在本文维护**：文档类型、落点与结构的权威在 `../norms/core/AGENTS-docs.md` §1.2 / §1.3 / §1.8，本文只做投影。
 - **不复制规则**：docs 只解释与导航，规则正文在 `../norms/`，skill 行为在 `../skills/`。
 - **不并存旧代**：docs 原地改写；上一代由 git 历史保留，不建并行目录；历史关系只在 `system-model.md` §10 说明。
 - **抽象可指认**：每个抽象名词必须能指到一个对象、动作、门、证据或终态；指不到的删掉。

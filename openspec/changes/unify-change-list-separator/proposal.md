@@ -20,7 +20,7 @@ skills/_shared/worktree_branch_changes.py:79        re.split(r"[、,，/|]")    
   - `worktree_merge_check` 侧进 `reasons`（`iteration_binding` 判违规，阻断并可读）；
   - `worktree_branch_changes` 侧进 `collect` 的 `reason`（携带集不静默多解）。
 - **回归**：三种合法分隔各一例（同一文本两入口集合相等断言）+ 非法分隔一例（两入口都给出明确错误）；测试助手参数化分隔符，不再写死 `", ".join`。
-- 不改 `norms/AGENTS-docs.md` §1.8 的表态（「逗号分隔」原文不动；顿号作为既有事实被容错，非法分隔符由引擎拒绝）。
+- 不改 `norms/core/AGENTS-docs.md` §1.8 的表态（「逗号分隔」原文不动；顿号作为既有事实被容错，非法分隔符由引擎拒绝）。
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ skills/_shared/worktree_branch_changes.py:79        re.split(r"[、,，/|]")    
 
 ## 上游引用
 
-- 页脚声明面判据：`norms/AGENTS-docs.md` §1.8（迭代 `README.md` 页脚 `**批次**` / `**change 清单**`）
-- 迭代↔change 绑定：`norms/AGENTS-openspec.md` §六
+- 页脚声明面判据：`norms/core/AGENTS-docs.md` §1.8（迭代 `README.md` 页脚 `**批次**` / `**change 清单**`）
+- 迭代↔change 绑定：`norms/flow/AGENTS-openspec.md` §六
 - 携带集口径：`skills/_shared/worktree_branch_changes.py`（单一权威）
 - 台账承接：F-150
