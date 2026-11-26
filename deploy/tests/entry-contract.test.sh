@@ -116,6 +116,16 @@ if [ "${RC_KSTUB_MODE:-}" = "unreachable" ]; then
     printf 'The connection to the server 127.0.0.1:6443 was refused - did you specify the right host or port?\n' >&2
     exit 1
 fi
+# F-61 守卫读取面（pods / jobs 的 `-o json` 形态，调用可能带前置 `-n <ns>`）：
+# 默认空集（等价「ns 内无 Running pod」）；需要 stale 场景时用 RC_PODS_JSON / RC_JOBS_JSON 覆写。
+case "$*" in
+    *"get pods -o json"*)
+        v="${RC_PODS_JSON:-}"; [ -n "${v}" ] || v='{"items":[]}'
+        printf '%s\n' "${v}"; exit 0 ;;
+    *"get jobs -o json"*)
+        v="${RC_JOBS_JSON:-}"; [ -n "${v}" ] || v='{"items":[]}'
+        printf '%s\n' "${v}"; exit 0 ;;
+esac
 case "$1:$2" in
     get:ns)
         # F-82 ns-notfound 档：get ns 恒 NotFound（真幂等重入分类的回归锁 (5-l) 输入面）
@@ -1548,6 +1558,110 @@ rc=0
 AM_LIB_ONLY=1 ANDOPS_HOME="${_u18}" bash -c '. "${1}"; tree_snapshot_to u18 "${2}"' _ "${ENTRY}" "${fp8}" >/dev/null 2>"${N18_ERR}" || rc=$?
 t "(18-h) 快照不完整 -> tree_snapshot_to 拒收并点名条目数" "1" \
   "$([ "${rc}" -ne 0 ] && grep -q '快照不完整' "${N18_ERR}" && echo 1 || echo 0)"
+
+# ================================================================
+# (19) EV_ROOT 合法性（F-71；离线）
+# ================================================================
+# 判据：norms/core/evidence-contract.md §四——绝对路径 / 禁全角冒号与反斜杠 / 落点范围；
+# EV_LATEST 只允许 "." 或单段目录名。入口在写盘前断言（[禁止] 以非法落点建目录）。
+N19="${WORK}/n19"; mkdir -p "${N19}"
+_rc19() { # $1=断言代码片段（在 AM_LIB_ONLY 源入的函数环境里 eval）
+    rc=0
+    ENTRY="${ENTRY}" CODE="$1" AM_LIB_ONLY=1 bash -c '. "$ENTRY"; eval "$CODE"' >/dev/null 2>"${N19}/err" || rc=$?
+}
+_rc19 '_assert_ev_root "D：codeandopsdev-notesgovernance20261114-092523 2"'
+t "(19-a) 全角冒号拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(19-a) 报因含全角冒号" "1" "$(grep -q '全角冒号' "${N19}/err" && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "relative/x"'
+t "(19-b) 相对路径拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "C:\\code\\andops\\x"'
+t "(19-c) 反斜杠拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "./tmp/ev"'
+t "(19-d) 点相对路径拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_root "$PWD/temp/ev"'
+t "(19-e) 仓库内绝对路径放行" "0" "$rc"
+_rc19 '_assert_ev_latest "a/b"'
+t "(19-f) EV_LATEST 含分隔符拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+_rc19 '_assert_ev_latest "."'
+t "(19-g) EV_LATEST 为 . 放行" "0" "$rc"
+_rc19 '_assert_ev_root "/tmp/andops-ev"'
+t "(19-h) 执行机临时根放行" "0" "$rc"
+_rc19 '_assert_ev_root "/tmp/andops-ev 2"'
+t "(19-h2) 含空格合法路径放行" "0" "$rc"
+rc=0
+EV_ROOT="relative/ev" EV_LATEST="." bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >/dev/null 2>"${N19}/entry" || rc=$?
+t "(19-i) 入口对非法 EV_ROOT 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+t "(19-i) 入口未建非法落点目录" "0" "$([ -d "${REPO_ROOT}/relative/ev" ] && echo 1 || echo 0)"
+
+# ================================================================
+# (20) prune --scope tmp（F-100；离线，假 ANDOPS_HOME）
+# ================================================================
+N20="${WORK}/n20"; PHOME="${N20}/home"; POUT="${N20}/prune.out"
+mkdir -p "${PHOME}/tmp/andops/domain-old/d" "${PHOME}/tmp/andops/domain-new"
+printf x >"${PHOME}/tmp/andops/domain-old/d/f.txt"
+printf y >"${PHOME}/tmp/debug-old.log"
+printf z >"${PHOME}/tmp/fresh.log"
+touch -d "10 days ago" "${PHOME}/tmp/andops/domain-old/d/f.txt" "${PHOME}/tmp/andops/domain-old" "${PHOME}/tmp/debug-old.log" 2>/dev/null || sk "(20) touch -d 不可用，跳过年龄门用例"
+rc=0; ANDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
+t "(20-a) tmp 面 dry-run rc=0" "0" "$rc"
+t "(20-a) dry-run 列出 2 个旧候选" "2" "$(grep -c '^  - ' "${POUT}")"
+t "(20-a) dry-run 未删（旧域仍在）" "1" "$([ -d "${PHOME}/tmp/andops/domain-old" ] && echo 1 || echo 0)"
+rc=0; ANDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --yes >"${POUT}" 2>&1 || rc=$?
+t "(20-b) tmp 面 --yes rc=0" "0" "$rc"
+t "(20-b) 旧域已回收" "0" "$([ -e "${PHOME}/tmp/andops/domain-old" ] && echo 1 || echo 0)"
+t "(20-b) 旧件已回收" "0" "$([ -e "${PHOME}/tmp/debug-old.log" ] && echo 1 || echo 0)"
+t "(20-b) 新鲜件保留" "1" "$([ -e "${PHOME}/tmp/fresh.log" ] && echo 1 || echo 0)"
+t "(20-b) 新域保留（未过年龄门）" "1" "$([ -d "${PHOME}/tmp/andops/domain-new" ] && echo 1 || echo 0)"
+rc=0; bash "${ENTRY}" prune --scope bogus >/dev/null 2>"${POUT}" || rc=$?
+t "(20-c) 非法 scope 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+PHOME2="${N20}/home2"; mkdir -p "${PHOME2}/tmp"
+rc=0; ANDOPS_HOME="${PHOME2}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
+t "(20-d) 空集 not_applicable rc=0" "0" "$rc"
+t "(20-d) 文案含 not_applicable" "1" "$(grep -q 'not_applicable' "${POUT}" && echo 1 || echo 0)"
+
+# ================================================================
+# (21) recycle --reclaim-stale 守卫分类（F-61；离线，最小假 kubectl）
+# ================================================================
+N21="${WORK}/n21"; mkdir -p "${N21}/bin"
+cat >"${N21}/bin/kubectl" <<'K21'
+#!/usr/bin/env bash
+args="$*"
+pods="${K21_PODS:-}"; [ -n "${pods}" ] || pods='{"items":[]}'
+jobs="${K21_JOBS:-}"; [ -n "${jobs}" ] || jobs='{"items":[]}'
+case "${args}" in
+    "get ns "*) exit 0 ;;
+    *"get pods -o json"*) printf '%s\n' "${pods}" ;;
+    *"get jobs -o json"*) printf '%s\n' "${jobs}" ;;
+    *) exit 0 ;;
+esac
+K21
+chmod +x "${N21}/bin/kubectl"
+_start21() { "${PY}" -c 'import datetime,sys;d=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=int(sys.argv[1]));print(d.strftime("%Y-%m-%dT%H:%M:%SZ"))' "$1"; }
+_pods21() { "${PY}" -c '
+import json,sys
+start, mode = sys.argv[1], sys.argv[2]
+items = [] if mode == "none" else [{"metadata":{"name":"pod1","ownerReferences":[{"kind":"Job","name":"job1"}]},"status":{"phase":"Running","startTime":start}}]
+print(json.dumps({"items": items}))
+' "$1" "$2"; }
+K21_JOBS='{"items":[{"metadata":{"name":"job1"},"spec":{"activeDeadlineSeconds":60}}]}'
+HPODS_NOW="$(_pods21 "$(_start21 0)" jobpod)"
+HPODS_OLD="$(_pods21 "$(_start21 1)" jobpod)"
+HPODS_NONE="$(_pods21 "$(_start21 0)" none)"
+_run21() { # $1=pods $2=额外参数
+    rc=0
+    PATH="${N21}/bin:${PATH}" K21_PODS="$1" K21_JOBS="${K21_JOBS}" bash "${ENTRY}" recycle --env test --branch "${BRANCH}-21" $2 >"${N21}/out" 2>&1 || rc=$?
+}
+_run21 "${HPODS_NOW}" ""
+t "(21-a) 健康 Running 拒收（rc=0 合法成功态）" "0" "$rc"
+t "(21-a) 文案含「不应删」" "1" "$(grep -q '不应删' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_NOW}" "--reclaim-stale"
+t "(21-b) 健康 Running + 开关仍拒收" "1" "$(grep -q '不应删' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_OLD}" ""
+t "(21-c) 全 stale 无开关拒收" "1" "$(grep -q 'flag-missing' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_OLD}" "--reclaim-stale"
+t "(21-d) 全 stale + 开关放行" "1" "$(grep -q 'stale 判定通过' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_NONE}" ""
+t "(21-e) 无 Running 通过" "1" "$(grep -q '防护通过' "${N21}/out" && echo 1 || echo 0)"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"

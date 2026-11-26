@@ -48,7 +48,7 @@
 [必须] 步骤**身份、偏序、前置闭包、失败即停**按 `../../_shared/references/verification-pipeline.md` 执行；下表只给本 skill 的编排顺序与驱动动词。
 
 ```
-1. 固化      游离态先 switch -c feature/<change>；再 git -C <worktree> add -A && commit（message 主题化）
+1. 固化      游离态先 switch -c feature/<change>；再 git -C <worktree> add -A -- <本次改动路径…> && commit（message 主题化）；路径集来自 change 工件的「触碰路径」与迭代产物落点，[禁止] 裸 `git add -A`（会把未跟踪件带进分支，判据见 `../../../norms/core/AGENTS-project.md` §5.2）
 2. 同步主干  git -C <worktree> merge master --no-edit
 3. 冲突解决  见 §五
 4. 一致性核对 见本节末「change↔代码一致性核对」

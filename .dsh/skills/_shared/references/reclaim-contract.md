@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/reclaim-contract.md @ f9a65a5569a1 -->
+<!-- andops:snapshot from norms/core/reclaim-contract.md @ 01f88d54c561 -->
 # 残留物回收契约（跨载体）
 > 类型：**契约**
 
@@ -55,6 +55,7 @@
 
 - `path` ∈ `clean`（通道 1 已干净直删）/ `whitelist`（通道 2 白名单清理）/ `authorized`（通道 3 甲档经授权）——记录对象经哪条通道到达终态。「对齐可回收」**不是第五态**，只是 `path` 的取值口径（合并 `--ff-only` 已被实测证伪，见 change `closeout-reclaim-channel` design §D3）。
 - `proof` ∈ `same-path-equal` / `blob-reachable`——通道 2 的逐件取证证据标签（清单 `path | blob | proof` 随报告落盘）；通道 1 无内容需证明时记 `null`。
+- `blocked-shell`（**「失败」态子因，不是第五态**）：注册已移除 + 目录为空 + **目录节点删不掉**（宿主锁）。处置序列：退避重试 3 次 → 采集锁诊断（持有者 / 本进程 cwd / 最后错误，取不到记 `unknown`）→ 终态记 `失败(blocked-shell)`，对象交 `and-feature-discard`；[禁止] 以 `--force` 或换载体绕过（F-84）。
 
 **会话不走本表**：`session` 是 `host` 对象，归档动作为 `archive-session`（宿主工具 / 回退宿主 UI），状态投影用 C 的 `pending-archive` / `archived` / `blocked-host`；删除动作为 `delete-session`（discard / tidy 经授权），终态为 C 的 `deleted`。`blocked-host` 的合法来源 = **执行入口会话**（宿主不可自归档）/ **宿主拒绝或通道不可用**；两者都不计失败（前者按预期态记）。[禁止] 把「已回收」误读成「会话已删」，也 [禁止] 把归档当成删除。
 

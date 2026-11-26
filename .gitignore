@@ -12,6 +12,11 @@ credentials*
 __pycache__/
 *.pyc
 
+# 工具缓存（回收判据① 白名单：目录本身即被忽略，目录级探针可直判）
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
 # 机器配置明文（age 加密文件 `.secrets.env.age` 入库；明文密钥与 per-person 覆盖不入库）
 .opencode/machines/*.secrets.env
 .opencode/machines/*.local.env
