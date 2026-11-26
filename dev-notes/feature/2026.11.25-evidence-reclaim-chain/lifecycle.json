@@ -1,0 +1,52 @@
+{
+  "iteration": "2026.11.25-evidence-reclaim-chain",
+  "branch": "feature/evidence-reclaim-chain",
+  "run_id": "20261126-2040",
+  "objects": [
+    {
+      "object_id": "src-1",
+      "object_type": "source",
+      "identity_value": "norms/ + skills/ + deploy/ + dev-notes/ + openspec/",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "commits a199739c / 20312eeb / 68648f4e / 2cb794a7",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "commit-1",
+      "object_type": "commit",
+      "identity_value": "2cb794a7",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "git -C . log --oneline master..HEAD（4 提交）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "branch-1",
+      "object_type": "feature-branch",
+      "identity_value": "feature/evidence-reclaim-chain",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "git branch --show-current",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}

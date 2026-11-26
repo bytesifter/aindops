@@ -12,7 +12,7 @@
 - `norms/flow/AGENTS-deploy.md` §3.2 补 prune 的 tmp 面口径（可删性判据指向 `norms/core/reclaim-contract.md` 的「一次性域」行，不新增判据正文）。
 - `norms/agents-defaults.yaml` `deploy:` 段增 `tmp_reclaim_age_days`（默认值，缺键入口内置兜底）。
 - `deploy/tests/entry-contract.test.sh` 增 prune `--scope tmp` 用例（空集 / 有候选 dry-run / `--yes` 删除）。
-- 目标机 101 真机验证：`--dry-run` 清单与 `--yes` 后清单递减。
+- machines/active 声明的目标机真机验证：`--dry-run` 清单与 `--yes` 后清单递减。
 
 ## Capabilities
 

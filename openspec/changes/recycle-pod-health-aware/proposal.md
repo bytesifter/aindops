@@ -13,7 +13,7 @@
 - `norms/flow/AGENTS-deploy.md` §3.2 增 stale 判据与授权形态（显式开关 + 逐 pod 依据），可删性判据仍指向 `norms/core/reclaim-contract.md`。
 - `norms/agents-defaults.yaml` `deploy:` 段增 `reclaim_stale_grace_seconds`（缺键入口内置兜底）。
 - `deploy/tests/entry-contract.test.sh` 增两例：「健康 Running 仍拒收」与「全部 stale 且带开关才放行」。
-- 目标机 101 真机验证：构造超 deadline 的卡死 Job，`--reclaim-stale` 放行、不超 deadline 的 Job 仍拒收。
+- machines/active 声明的目标机真机验证：构造超 deadline 的卡死 Job，`--reclaim-stale` 放行、不超 deadline 的 Job 仍拒收。
 
 ## Capabilities
 

@@ -7,6 +7,7 @@
 - 证据寻址默认落本目录 `test-reports/`；三件套在准出阶段按 `and-iteration-draft` 起草。
 - 待登记（master 侧）：规范正文相对链接基址不统一（读法约定，可与 F-169 同族；见收口报告「实施发现 / 待登记清单」）。
 
+**分支**：feature/evidence-reclaim-chain
 **批次**：2026.11.25
 **change 清单**：trace-garbled-evidence-path, anchor-discard-result, recycle-pod-health-aware, extend-once-domain-reclaim, audit-workspace-strays, clarify-ignored-exemption-coverage, retry-empty-worktree-dir, exclude-deploy-baseline-from-residue
 **内容面**：mixed
