@@ -7,7 +7,7 @@
 #             执行分层测试并落证据（证据见 `norms/flow/AGENTS-test-flow.md` §1.2）；e2e = 部署域全动词演练；
 #             recycle 幂等回收 ns（本仓无应用镜像 tag）。
 #             [必须] 在目标机（worktree 内）本地执行；机器事实读本仓机器声明面
-#             （<宿主目录>/machines/，即 .opencode 或 .dsh），runner 引用读本仓 `norms/defaults/agents-defaults.yaml` machine 段。
+#             （<宿主目录>/machines/，即 .opencode 或 .dsh），runner 引用读本仓 `norms/agents-defaults.yaml` machine 段。
 # @type:      entry（入口）
 # ================================================================
 set -uo pipefail
@@ -225,7 +225,7 @@ PYEOF
 
 # ---------- 声明面根（宿主目录）+ 机器声明面 + defaults（runner 引用）----------
 # 规则正文唯一权威：skills/_shared/references/base-definition.md §六；
-# 候选清单一唯一权威：norms/defaults/agents-defaults.yaml 的 `hosts` 段；本段 [禁止] 内联清单
+# 候选清单一唯一权威：norms/agents-defaults.yaml 的 `hosts` 段；本段 [禁止] 内联清单
 # （漂移即声明面分裂风险，见 change harden-declaration-face-uniqueness）。
 # shellcheck source=../skills/_shared/declaration_root.sh
 . "${REPO_ROOT}/skills/_shared/declaration_root.sh"
@@ -235,7 +235,7 @@ HOST_DIR="$(ad_declaration_root "${REPO_ROOT}" 2>/dev/null)" || _adr_rc=$?
 case "${_adr_rc}" in
     0) : ;;
     2) die "声明面分裂：宿主目录并存（[禁止] 双面并存；处置见 declaration_root.py 输出的三要素）" ;;
-    *) die "未安装：缺 <宿主目录>/andops.yaml（候选清单见 norms/defaults/agents-defaults.yaml 的 hosts 段）" ;;
+    *) die "未安装：缺 <宿主目录>/andops.yaml（候选清单见 norms/agents-defaults.yaml 的 hosts 段）" ;;
 esac
 MACHINE="$(sed -n 's/^[^#]*$/&/p' "${HOST_DIR}/machines/active" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
 [ -n "${MACHINE:-}" ] || die "未读到当前机器（${HOST_DIR}/machines/active）"
@@ -248,7 +248,7 @@ source "${MACHINE_ENV}"
 HOST="${HOST:?机器声明面缺 HOST}"
 REGISTRY_PORT="${REGISTRY_PORT:-5000}"
 REGISTRY="${PRSET_REGISTRY:-${REGISTRY:-${HOST}:${REGISTRY_PORT}}}"
-def_key() { sed -n '/^machine:/,/^[a-z_]*:$/p' norms/defaults/agents-defaults.yaml | sed -n "s/^  ${2}:[[:space:]]*//p" | head -1 | tr -d '\"'; }
+def_key() { sed -n '/^machine:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${2}:[[:space:]]*//p" | head -1 | tr -d '\"'; }
 RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:-$(def_key x runner_python_image)}"
 RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:-$(def_key x runner_node_image)}"
 DEPLOY_KEY_PATH="${DEPLOY_KEY_PATH:-$(def_key x deploy_key_path)}"
@@ -624,7 +624,7 @@ verb_check() {
     if ! kubectl get ns >/dev/null 2>&1; then
         overall="fail"; reason="kubectl 不可用（目标机集群未就绪）"
     elif [ -z "${RUNNER_PYTHON_IMAGE}" ] || [ -z "${RUNNER_NODE_IMAGE}" ]; then
-        overall="fail"; reason="缺 runner 镜像引用（norms/defaults/agents-defaults.yaml machine 段 runner_*）"
+        overall="fail"; reason="缺 runner 镜像引用（norms/agents-defaults.yaml machine 段 runner_*）"
     else
         local miss="" r repo tag
         for r in "${RUNNER_PYTHON_IMAGE}" "${RUNNER_NODE_IMAGE}"; do
@@ -812,13 +812,13 @@ JOB_WAIT_BUDGET="${ANDOPS_JOB_WAIT_BUDGET:-3600}"
 
 # wait 动词默认值（design D7：deploy.pulse_interval / deploy.burst_wait 两键——5.2 落 agents-defaults.yaml，
 # 规范只引用不写死 §六.5；键未落时退化内置兜底）。ANDOPS_PULSE_INTERVAL 为测试缝（关键实现约束），仅测试注入。
-def_deploy_key() { sed -n '/^deploy:/,/^[a-z_]*:$/p' norms/defaults/agents-defaults.yaml | sed -n "s/^  ${1}:[[:space:]]*//p" | head -1 | tr -d '"'; }
+def_deploy_key() { sed -n '/^deploy:/,/^[a-z_]*:$/p' norms/agents-defaults.yaml | sed -n "s/^  ${1}:[[:space:]]*//p" | head -1 | tr -d '"'; }
 PULSE_INTERVAL="${ANDOPS_PULSE_INTERVAL:-$(def_deploy_key pulse_interval)}"
 [ -n "${PULSE_INTERVAL}" ] || PULSE_INTERVAL=10
 BURST_WAIT_DEFAULT="$(def_deploy_key burst_wait)"
 [ -n "${BURST_WAIT_DEFAULT}" ] || BURST_WAIT_DEFAULT=300
 
-# systest 套件并行缺省（design D2/D7；键见 norms/defaults/agents-defaults.yaml deploy 段）：
+# systest 套件并行缺省（design D2/D7；键见 norms/agents-defaults.yaml deploy 段）：
 #   SUITE_WORKERS / SUITE_TIMEOUT 经 env 注入容器脚本；WORKERS_MAX / STAGE_TARGET / TUNING_WINDOW 为控制律参数。
 # ANDOPS_SUITE_WORKERS 为测试缝（强制覆盖控制律输出，契约测试用），仅测试注入不入契约面。
 SUITE_WORKERS="${ANDOPS_SUITE_WORKERS:-$(def_deploy_key suite_workers)}"
@@ -836,7 +836,7 @@ case "${SUITE_TIMEOUT}" in *[!0-9]*) SUITE_TIMEOUT=600 ;; esac
 
 # Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关——
 # 兜底不依赖 skill 崩溃与否。下限 = activeDeadlineSeconds(3600) + 收证窗口 120s（失败现场必须先收证，
-# 见 AGENTS-test-flow.md §1.2 与 collect 义务）；取值走 norms/defaults/agents-defaults.yaml 的 deploy.job_ttl（§六.5），
+# 见 AGENTS-test-flow.md §1.2 与 collect 义务）；取值走 norms/agents-defaults.yaml 的 deploy.job_ttl（§六.5），
 # ANDOPS_JOB_TTL 为测试缝。
 JOB_TTL="${ANDOPS_JOB_TTL:-$(def_deploy_key job_ttl)}"
 [ -n "${JOB_TTL}" ] || JOB_TTL=7200

@@ -2,7 +2,7 @@
 """check_declaration_uniqueness.py 的单元测试（pytest）。
 
 判据（change `harden-declaration-face-uniqueness`）：
-- 候选宿主目录清单唯一权威 = `norms/defaults/agents-defaults.yaml` 的 `hosts` 段；
+- 候选宿主目录清单唯一权威 = `norms/agents-defaults.yaml` 的 `hosts` 段；
 - 写 `andops.yaml` 的写点 [必须] 白名单化（新增写点带 reason）。
 """
 
@@ -14,8 +14,8 @@ import check_declaration_uniqueness as guard  # noqa: E402
 
 
 def _root(tmp_path: Path) -> Path:
-    (tmp_path / "norms" / "defaults").mkdir(parents=True)
-    (tmp_path / "norms" / "defaults" / "agents-defaults.yaml").write_text(
+    (tmp_path / "norms").mkdir(parents=True)
+    (tmp_path / "norms" / "agents-defaults.yaml").write_text(
         "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"andops.yaml\"\n", encoding="utf-8")
     (tmp_path / "skills" / "_shared" / "tests").mkdir(parents=True)
     return tmp_path
@@ -30,7 +30,7 @@ def _setup(monkeypatch, tmp_path: Path) -> Path:
 def test_defaults_hosts_section_required(monkeypatch, tmp_path):
     root = _root(tmp_path)
     monkeypatch.setattr(guard, "ROOT", root)
-    (root / "norms" / "defaults" / "agents-defaults.yaml").write_text("toolchain:\n  go: '1'\n", encoding="utf-8")
+    (root / "norms" / "agents-defaults.yaml").write_text("toolchain:\n  go: '1'\n", encoding="utf-8")
     issues = guard.uniqueness_issues()
     assert any("hosts" in i for i in issues), issues
 
@@ -55,7 +55,7 @@ def test_derived_reference_passes(monkeypatch, tmp_path):
     """读 defaults / 由 profile 派生（行内点明权威来源）-> 过。"""
     root = _setup(monkeypatch, tmp_path)
     (root / "skills" / "_shared" / "ok.py").write_text(
-        '# 清单单一权威：norms/defaults/agents-defaults.yaml hosts 段\nHOST_DIRS = _hosts_config()[0]\n',
+        '# 清单单一权威：norms/agents-defaults.yaml hosts 段\nHOST_DIRS = _hosts_config()[0]\n',
         encoding="utf-8")
     (root / "cli" / "src").mkdir(parents=True)
     (root / "cli" / "src" / "hosts.ts").write_text(

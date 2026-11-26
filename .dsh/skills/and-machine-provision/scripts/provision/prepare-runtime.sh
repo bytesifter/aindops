@@ -11,12 +11,12 @@ set -euo pipefail
 
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
-ARCH="${ARCH:?缺 ARCH：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-REGISTRY_IMAGE="${REGISTRY_IMAGE:?缺 REGISTRY_IMAGE：见 norms/defaults/agents-defaults.yaml 的 machine.registry_image（由调用方注入）}"
+ARCH="${ARCH:?缺 ARCH：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+REGISTRY_IMAGE="${REGISTRY_IMAGE:?缺 REGISTRY_IMAGE：见 norms/agents-defaults.yaml 的 machine.registry_image（由调用方注入）}"
 REGISTRY_UI="${REGISTRY_UI:-on}"
-REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:?缺 REGISTRY_DATA_DIR：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-DOCKER_MIRROR="${DOCKER_MIRROR:?缺 DOCKER_MIRROR：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+REGISTRY_DATA_DIR="${REGISTRY_DATA_DIR:?缺 REGISTRY_DATA_DIR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+DOCKER_MIRROR="${DOCKER_MIRROR:?缺 DOCKER_MIRROR：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+CONTAINERD_ENDPOINT="${CONTAINERD_ENDPOINT:?缺 CONTAINERD_ENDPOINT：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 RUNTIME_ITEMS="containerd runc cni-plugins nerdctl crictl age"
 
 command -v curl >/dev/null || die "缺少 curl（基础依赖未就绪）"

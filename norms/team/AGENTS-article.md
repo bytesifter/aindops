@@ -1,6 +1,7 @@
 # AGENTS-article.md 技术文章写作规范
 
-> 归属：**核心层**（不可改的能力规则）；加载条件：存在 `articles/` 产物，或撰写 / 校验 articles 类文章（见 `../AGENTS.md` §二）。本文件是写作规划与文章质量标准的单一正文。
+> 归属：**团队层**（团队约定，团队可整份改，项目可声明特例）；加载条件：存在 `articles/` 产物，或撰写 / 校验 articles 类文章（见 `../AGENTS.md` §二）。本文件是写作规划与文章质量标准的单一正文。
+> 类型：**规范正文**
 
 > **与 AGENTS-docs.md 的分工（按产物划分）**：宣传文章的骨架与内容质量权威在本文件（连贯正文结构、标题内容化、类型骨架）。
 > 类型骨架见本文 §3.2；程序项目 `docs/concepts/` 概念文档的类型身体权威在 `./norms/core/AGENTS-docs.md` §1.3；文档编写格式（markdown well-formed、目录结构）权威在 `./norms/core/AGENTS-docs.md`；两者按产物分工、互不替代，语义一致性由 and-norm-audit 边界与重复维度复核。
@@ -256,5 +257,5 @@ LLM 进入有文章写作需求的项目后，声明应用 AGENTS-article.md 规
 
 **最后更新**：2026-11-20
 **版本**：4.4
-**适用范围**：所有项目的 `articles/` 类文章（触发层）
+**适用范围**：所有项目的 `articles/` 类文章（团队层，触发加载）
 **参考规范**：../AGENTS.md（总规范）、./norms/core/AGENTS-docs.md（文档格式规范）、./norms/core/AGENTS-writing.md（语言与文风规范）

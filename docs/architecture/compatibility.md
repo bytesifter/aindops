@@ -8,7 +8,7 @@
 
 ## 2. 为什么需要架构扩展层
 
-> 术语分野：本文件的「架构扩展层」指 Port / Adapter / Declaration / Conformance（部署 / 宿主 / 基础设施的可替换实现）；规范体系的「项目扩展层」指项目自己的约定与声明，见 `../../AGENTS.md` §二。两处同名不加区分会互相污染。
+> 术语分野：本文件的「架构扩展层」指 Port / Adapter / Declaration / Conformance（部署 / 宿主 / 基础设施的可替换实现）；规范体系的「项目层」指项目特例与项目自己的声明，见 `../../AGENTS.md` §二。两处同名不加区分会互相污染。
 
 `deploy/deploy.sh` 是**一种部署实现**，不是部署契约。它当前承担入口动词、环境声明、就绪读面与证据产出；未来可能出现 Compose、Helm、Terraform、云 CI、Serverless 等等实现。如果把这些具体实现写进活动环或对象契约，换一种实现就要改模型。
 
@@ -111,6 +111,7 @@
 - 破坏性变更走 major（端口线）；新增能力走 minor；弃用 [必须] 给弃用窗与替代路径。
 - 旧 adapter 在新 port 下不能静默运行：不匹配时 [必须] 显式阻断，并给迁移提示。
 - 产品版本与兼容性分离：破坏性变更 [必须] 由端口 / skill 契约版本表达，[禁止] 用产品 tag 主号代替（`norms/core/AGENTS-project.md` §5.3）。
+- **规范层模型 3.x 迁移（BREAKING）**：层名改为 `core` / `flow` / `team` / `project`（`business` 与「默认值层」退役）；`norms/business/`、`norms/defaults/` 不再复制进项目，团队层改单源指针送达；项目特例落 `<项目>/norms/project/`；`--force-norms` 与 `.andops-norms.json` 退役。旧项目由 `and update` 一次性迁移（未改动副本删除、已改动副本移入 `norms/project/`），迁移口径见 `cli/README.md`「团队层规范：单源指针」。
 
 **历史 tag 映射**（旧名已删，历史文本按本表解析）：
 

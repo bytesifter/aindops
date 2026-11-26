@@ -1,4 +1,5 @@
 # raw 证据外置契约（raw-evidence-contract）
+> 类型：**契约**
 
 本文档是 raw 原始件**外置形态的跨能力契约**（change repo-volume-budget，D-26 裁决 B1）：raw 原始件不入仓，仓内只留可校验指针。消费方：`and-feature-qualify`（收证外置）、`and-env-tidy`（审计与预算测量）、`and-localenv-clean`（外置根保护）、`and-feature-discard`（回收对账）。
 
@@ -32,4 +33,4 @@
 
 **最后更新**：2026-11-20
 **版本**：1.0
-**相关文件**：`../scripts/raw_evidence.py`、`../../../dev-notes/raw/manifest.jsonl`、`../../norms/defaults/agents-defaults.yaml`（volume 预算段）
+**相关文件**：`../scripts/raw_evidence.py`、`../../../dev-notes/raw/manifest.jsonl`、`../../norms/agents-defaults.yaml`（volume 预算段）

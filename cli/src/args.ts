@@ -294,7 +294,7 @@ export function usage(): string {
   --all                    更新安装登记表中的全部项目
   --include-worktrees      与 --all 连用，把 linked worktree 纳入部署（默认跳过并移出登记表）
   --force-agents           覆盖被判为 blocked 的 AGENTS.md（仅 update）
-  --force-norms            覆盖已改的 business 规范（仅 update）
+  --force-norms            （已退役，空操作；团队层改走单源指针，仅更新时告警）
   --strict                 存在 blocked / partial / unreachable / failed 时退出 1
   --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
   --dry-run                只生成计划，零写入（不确认）

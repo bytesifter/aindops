@@ -29,6 +29,7 @@ CHECKS = [
     ("norm-anchor-resolves", "② 章节锚可解析", "根 AGENTS.md §六.4 引用格式"),
     ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 and-norm-audit references/audit-standards.md）"),
     ("norm-metadata", "⑥ 元数据齐全且不重复", "根 AGENTS.md §六.2 元数据标准"),
+    ("norm-type-metadata", "⑥ 类型元数据齐备（v3.0 类型面）", "根 AGENTS.md §六.2 元数据标准"),
     ("norm-bold-modal", "⑦ 无加粗承担模态", "根 AGENTS.md §六.3 模态标记统一"),
     ("norm-shall-must", "⑦ 散文无 SHALL/MUST", "根 AGENTS.md §六.3 模态标记统一"),
     ("norm-en-emphasis", "⑦ 无中英夹杂强调词", "语言政策 §四 禁止中英文夹杂"),
@@ -47,8 +48,14 @@ RE_FENCE = re.compile(r"^\s*```")
 RE_CN_HEADING = re.compile(r"^#{2,4}\s*([一二三四五六七八九十]+)、")
 RE_NUM_HEADING = re.compile(r"^#{2,4}\s*(\d+(?:\.\d+)*)\b")
 RE_SEC6_ITEM = re.compile(r"^(\d+)\.\s+\*\*", re.M)
-RE_LAYER_REF = re.compile(r"\.\/norms\/(?:[a-z0-9-]+\/)?AGENTS-[a-z-]+\.md|\.\/AGENTS\.md")
-RE_NORM_REF = re.compile(r"(?:\.\.\/AGENTS\.md|\.\/AGENTS\.md|\.\/norms\/(?:[a-z0-9-]+\/)?AGENTS-[a-z-]+\.md)")
+RE_LAYER_REF = re.compile(r"\.\/norms\/(?:core|flow|team)\/AGENTS-[a-z0-9<>-]+\.md|\.\/AGENTS\.md")
+RE_LAYER_MEMBER = re.compile(r"\.\/norms\/(?:(?:core|flow|team)\/)?[A-Za-z0-9._<>-]+\.(?:md|yaml)|\.\/AGENTS\.md")
+RE_NORM_REF = re.compile(
+    r"(?:\.\./AGENTS\.md|\./AGENTS\.md"
+    r"|(?:\.\./)?norms\/(?:core|flow|team)\/AGENTS-[a-z0-9-]+\.md"
+    r"|\.\.\/(?:core|flow|team)\/AGENTS-[a-z0-9-]+\.md"
+    r"|\.\/(?:core|flow|team)\/AGENTS-[a-z0-9-]+\.md)"
+)
 RE_MD_REF = re.compile(r"[\w./-]+\.md")
 RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
 # 加粗承担模态：加粗片段**以模态词开头**（`**必须**`、`**禁止使用 X**`）。
@@ -131,12 +138,17 @@ def rel(root: Path, path: Path) -> str:
 
 
 def norm_files(root: Path):
+    """规范检查对象：根路由表 + `norms/**/*.md`（README 为目录说明、不属层成员）。
+
+    v3.0 起选区不再按 `AGENTS-*` 前缀：类型由文件内 `> 类型：` 元数据表达
+    （规范正文 / 契约 / 标准 / 取值），目录编码层（core / flow / team）。
+    """
     files = [root / "AGENTS.md"]
     nd = root / "norms"
     if nd.is_dir():
         files += sorted(
-            p for p in nd.rglob("AGENTS-*.md")
-            if p.is_file() and "business" not in p.relative_to(nd).parts
+            p for p in nd.rglob("*.md")
+            if p.is_file() and p.name != "README.md"
         )
     return [p for p in files if p.is_file()]
 
@@ -188,9 +200,19 @@ def heading_index(path: Path):
 
 
 def resolve_ref(root: Path, ref: str) -> Path:
-    """规范引用路径归一：./norms/X 与 ../AGENTS.md 均按规范体系根解析（根相对，对齐审计口径）。"""
+    """规范引用路径归一：`./norms/X` 按仓库根解析（§六.4 引用基准）。"""
     r = ref.strip("`").lstrip("./")
     return (root / r).resolve()
+
+
+def _candidates(root: Path, base_file: Path, ref: str):
+    """ref 的候选落点：仓库根相对（主口径）、文件目录相对（兄弟引用）、norms 下同名。"""
+    raw = ref.strip("`")
+    norm = raw.lstrip("./")
+    cands = [resolve_ref(root, ref), (base_file.parent / raw).resolve()]
+    if norm and not norm.startswith("norms/"):
+        cands.append((root / "norms" / norm).resolve())
+    return cands
 
 
 def check_layer_membership(root: Path, findings):
@@ -204,16 +226,24 @@ def check_layer_membership(root: Path, findings):
         add(findings, "norm-layer-membership", doc, root, 1,
             "无法定位 §二 层归属表（缺少「## 二、」小节）", "error")
         return
-    declared = set(RE_LAYER_REF.findall(sec2))
-    present = {"./AGENTS.md"} | {
-        "./norms/" + p.relative_to(root / "norms").as_posix()
+    declared = set(RE_LAYER_MEMBER.findall(sec2))
+    # 语言族占位展开：AGENTS-code-<lang>.md -> 目录实有 6 份
+    if "./norms/team/AGENTS-code-<lang>.md" in declared:
+        declared.discard("./norms/team/AGENTS-code-<lang>.md")
+        for p in (root / "norms" / "team").glob("AGENTS-code-*.md"):
+            declared.add("./" + rel(root, p).replace("\\", "/"))
+    actual = {"./AGENTS.md"} | {
+        "./" + rel(root, p).replace("\\", "/")
         for p in norm_files(root)
         if p.name != "AGENTS.md"
     }
-    for p in sorted(present - declared):
+    yaml = sorted((root / "norms").rglob("*.yaml"))
+    for p in yaml:
+        actual.add("./" + rel(root, p).replace("\\", "/"))
+    for p in sorted(actual - declared):
         add(findings, "norm-layer-membership", doc, root, 1,
             f"目录成员未在 §二 声明：{p}", "error")
-    for p in sorted(declared - present):
+    for p in sorted(declared - actual):
         add(findings, "norm-layer-membership", doc, root, 1,
             f"§二 声明但目录不存在：{p}", "error")
 
@@ -227,8 +257,7 @@ def check_ref_exists(root: Path, files, findings):
             for ref in RE_NORM_REF.findall(line):
                 if ref.endswith("AGENTS-x.md"):
                     continue  # 元规则里的占位符
-                target = resolve_ref(root, ref)
-                if not target.is_file():
+                if not any(c.is_file() for c in _candidates(root, f, ref)):
                     add(findings, "norm-ref-exists", f, root, n,
                         f"引用不存在的规范文件：{ref}", "error")
 
@@ -255,7 +284,7 @@ def check_anchor_resolves(root: Path, files, findings):
                 # 锚点为「目标存在」判定，任一候选含该章节号即通过。
                 cands = []
                 if refs:
-                    cands.append((root / refs[-1].lstrip("./")).resolve())
+                    cands.extend(_candidates(root, f, refs[-1]))
                 else:
                     cands.append(f)
                 cands.append(root / "AGENTS.md")
@@ -283,6 +312,7 @@ def check_chapter_number(root: Path, files, findings):
 
 
 def check_metadata(root: Path, files, findings):
+    types = {"规范正文", "契约", "标准", "取值"}
     for f in files:
         text = read_text(f)
         upd = len(re.findall(r"^\*\*最后更新\*\*\s*[:：]", text, re.M))
@@ -292,6 +322,16 @@ def check_metadata(root: Path, files, findings):
         if not ok_upd or not ok_ver:
             add(findings, "norm-metadata", f, root, 1,
                 f"元数据不合规（最后更新={upd}，版本={ver}）", "error")
+        # 类型面（v3.0）：每份规范恰一行 `> 类型：`，值属闭集
+        tl = [line for line in text.splitlines() if line.startswith("> 类型：")]
+        if len(tl) != 1:
+            add(findings, "norm-type-metadata", f, root, 1,
+                f"类型元数据应恰一行（实际 {len(tl)} 行）", "error")
+        else:
+            m = re.match(r"^> 类型：\*\*(.+?)\*\*", tl[0])
+            if not m or m.group(1) not in types:
+                add(findings, "norm-type-metadata", f, root, 1,
+                    f"类型值不在闭集：{tl[0]}", "error")
 
 
 def check_bold_modal(root: Path, files, findings):
@@ -341,7 +381,7 @@ def check_platform_hint(root: Path, files, findings):
 
 
 # ---- 引用方向检查（M9 引用方向条件，fill-concept-doc-norm-gaps 任务 5.3）----
-# 触发层文件名集合从根 AGENTS.md §二「触发层」子节解析（层归属唯一权威，不硬编码清单）。
+# 触发型加载文件名集合从根 AGENTS.md §二「触发层」子节解析（层归属唯一权威，不硬编码清单）。
 RE_H3_HEADING = re.compile(r"^###\s")
 RE_MODAL_TOKEN = re.compile(r"\[(?:必须|禁止|推荐)\]")
 # 合规豁免注记：「本地完整表述 + 权威/分工注记」形态（出处闸门先例）——行级豁免。
@@ -358,7 +398,7 @@ def _in_paren(line: str, pos: int) -> bool:
 
 
 def _trigger_layer_names(root: Path):
-    """根 AGENTS.md §二「触发层」子节声明的文件名集合（解析失败返回空集，检查 no-op）。"""
+    """根 AGENTS.md §二 表内「加载条件」为触发型的规范文件名集合（解析失败返回空集，检查 no-op）。"""
     doc = root / "AGENTS.md"
     if not doc.is_file():
         return set()
@@ -366,21 +406,18 @@ def _trigger_layer_names(root: Path):
     if not sec2:
         return set()
     trigger = set()
-    in_trigger = False
     for line in sec2.splitlines():
-        if RE_H3_HEADING.match(line):
-            in_trigger = "触发层" in line
+        if "触发：" not in line:
             continue
-        if in_trigger:
-            for ref in RE_LAYER_REF.findall(line):
-                trigger.add(ref.rsplit("/", 1)[-1])
+        for ref in RE_LAYER_REF.findall(line):
+            trigger.add(ref.rsplit("/", 1)[-1])
     return trigger
 
 
 def check_ref_direction(root: Path, files, findings):
     """跨层承载引用清单化（根 AGENTS.md §六.4 引用方向条件）。
 
-    v1 半机械：以「模态 token + 触发层文件引用 + 无豁免注记」作承载式引用的机械
+    v1 半机械：以「模态 token + 触发型加载文件引用 + 无豁免注记」作承载式引用的机械
     代理，命中记 warning 供 AI 复核，不硬阻断（design D9：承载 vs 导航是语义判定，
     机械硬判会误伤出处闸门式合法注记）；豁免三形态——「本地完整表述 / 产物分工」
     行级注记、「见 X」ref 级导航前缀、根 AGENTS.md §二层归属声明面（路由表行的
@@ -392,7 +429,7 @@ def check_ref_direction(root: Path, files, findings):
         return
     for f in files:
         if f.name in trigger:
-            continue  # 触发层文件自身引用不属「非触发层 → 触发层」方向
+            continue  # 触发型加载文件自身引用不属「非触发层 → 触发层」方向
         in_sec2 = False
         for n, line, infence in iter_lines(read_text(f)):
             if infence:
@@ -423,7 +460,7 @@ def check_ref_direction(root: Path, files, findings):
                     continue  # 括号内条款定位引用（附注地位，义务主体在正文）
                 add(findings, "norm-ref-direction", f, root, n,
                     f"跨层承载引用嫌疑（v1 清单，供 AI 复核）：{ref}"
-                    f"（触发层文件，未加载时义务断链；若义务已本地完整表述，"
+                    f"（触发型加载文件，未加载时义务断链；若义务已本地完整表述，"
                     f"请补「本地完整表述 / 产物分工」注记，否则改为纯导航引用）",
                     "warning")
 

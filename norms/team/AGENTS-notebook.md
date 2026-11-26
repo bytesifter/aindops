@@ -1,6 +1,7 @@
 # AGENTS-notebook.md 文档项目结构规范
 
-> 归属：**核心层**；加载条件：文档项目（`.pd-notebook` 标志，见 `../AGENTS.md` §二）。本规范只定义主题目录 / `temp/` / 目录布局等结构规则，不承载文章内容质量（后者见 `./AGENTS-article.md`）。
+> 归属：**团队层**（团队约定，团队可整份改，项目可声明特例）；加载条件：文档项目（`.pd-notebook` 标志，见 `../AGENTS.md` §二）。本规范只定义主题目录 / `temp/` / 目录布局等结构规则，不承载文章内容质量（后者见 `./AGENTS-article.md`）。
+> 类型：**规范正文**
 
 ## 一、概述
 
@@ -19,12 +20,12 @@
 
 ### 2.1 推荐结构
 
-结构见 `./norms/defaults/agents-defaults.yaml` 的 `layout.notebook`。
+结构见 `./norms/agents-defaults.yaml` 的 `layout.notebook`。
 
 **规则：**
 - 根目录[必须]只放子目录和配置文件，[禁止]在根目录散落 `.md` 文件（`README.md` 目录索引除外）
 - 笔记按主题分目录，子目录内[禁止]嵌套更深层级（一层到底）
-- `articles/` 目录结构按本文件 §二 布局；文章内容质量遵循触发层 `./norms/core/AGENTS-article.md`
+- `articles/` 目录结构按本文件 §二 布局；文章内容质量遵循团队层 `./AGENTS-article.md`
 - `temp/` 统一管理临时文件
 
 ### 2.2 子目录命名
@@ -56,12 +57,12 @@ temp/
 
 ## 四、加载规范
 
-文档项目按 `../AGENTS.md` §二 加载：横切层 + 文档项目层 + 触发层命中项（存在 `articles/` 类文章时加载 `./norms/core/AGENTS-article.md`）。
+文档项目按 `../AGENTS.md` §二 加载：核心层横切文件 + 文档项目条件文件 + 触发加载项（存在 `articles/` 类文章时加载 `./AGENTS-article.md`）。
 
 **不加载的规范：**
-- 程序项目层文件（层成员见 `../AGENTS.md` §二）
+- 程序项目条件文件（层成员见 `../AGENTS.md` §二）
 
 **最后更新**：2026-09-12
 **版本**：3.1
 **相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-project.md（项目类型判定）
-**参考规范**：./norms/core/AGENTS-article.md（文章内容质量）、./norms/core/AGENTS-docs.md（职责区分）、./norms/flow/AGENTS-openspec.md（流程规范）
+**参考规范**：./norms/team/AGENTS-article.md（文章内容质量）、./norms/core/AGENTS-docs.md（职责区分）、./norms/flow/AGENTS-openspec.md（流程规范）

@@ -1,6 +1,7 @@
 # AGENTS-openspec.md OpenSpec 变更工作台规范
 
-> 归属：**流程层**（流程步骤不可改）；加载条件：执行 openspec 操作（见 `../AGENTS.md` §二）。
+> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；加载条件：执行 openspec 操作（见 `../AGENTS.md` §二）。
+> 类型：**规范正文**
 
 ## 一、openspec 与规范体系的边界
 

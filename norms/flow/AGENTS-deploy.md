@@ -1,6 +1,7 @@
 # AGENTS-deploy.md 开发/测试机部署域规范
 
-> 归属：**流程层**（步骤与不变量不可改；取值可覆盖）；加载条件：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill（见 `../AGENTS.md` §二）。本文件是部署域规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；加载条件：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill（见 `../AGENTS.md` §二）。本文件是部署域规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 类型：**规范正文**
 > **读者**：实现 `deploy/` 的项目方，与驱动 `deploy/` 的消费方（收口 / 看管 / 废弃 skill）。
 > **范围**：仅**开发 / 测试机器**的部署；生产部署不在本规范范围（见 §一）。
 
@@ -87,7 +88,7 @@
 - `test --layer <unit|systest|e2e> [--app <被测单位>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/flow/AGENTS-test-flow.md` §1.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--app` 取值 [必须] 为 `test_units` 声明且负有该层义务的被测单位（§10.1）；`--layer unit` [禁止] 依赖被测应用与外部中间件的运行态（无需应用已部署、无需真实 DB / Redis 可达），执行载体按 `test_units` 的 `carrier` 声明装配（§10.1）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/andops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；快照身份随一次性域留痕。单份证据的判定只取**本 Job** 事实；同轮其他 Job 失败不改变其状态（失败聚合仅影响动词退出码）。
 - `test --layer static`：**静态检查动词**——按 `static_checks` 声明的每项检查（`name` / `cmd` / `unit`，§10.1）在绑定单位的载体上执行，证据落 `latest/checks/<name>.json`；**不属测试层**，不产出 `summary.json`（判定口径见 `./norms/flow/AGENTS-test-flow.md` §2.4）。未声明或写 `static_checks: []` 时无事可做、退出 0。
 - `test --async --layer <unit|systest|static> [--app <被测单位>]`：**异步提交形态**——装配并提交测试 Job 后**立即返回**，stdout 输出**确定性句柄** `andops-<layer>-<unit>-<fp8>`（`fp8` = 被测代码树指纹前 8 位，并发安全件；static 层身份段 = **检查名**，句柄 `andops-static-<检查名>-<fp8>`，与证据寻址 `checks/<name>.json` 同名同源）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/andops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；指纹排除面之外的未提交 / 未跟踪改动 [必须] 拒提交（先固化再取）。提交 [必须] 覆盖层内**全部**义务对象（unit / systest 的被测单位、static 的声明检查；`--app` 过滤断言除外）后一次返回，[禁止] 只提交首个或部分义务对象。ns 内重名提交 [必须] 显式报错失败，[禁止] 同名替换（替换会使在途等待者的判定来自替换后 Job——错误证据进门禁）；提交即返 [禁止] 附带任何等待段。`/out` 一次性域嵌套 ns：`tmp/andops/<ns>/<job>`（消歧继承 §四 ns 派生）；提交成功后[必须]向认领锚追加本句柄认领行（孤儿清扫判定面，集合语义；unit / systest 锚位于 `latest/<layer>/<unit>/.handle`，static 锚位于 `latest/checks/.handle`）；提交前[推荐]清扫同 ns 内「终态且无认领行」的孤儿句柄域（预算内、幂等）。e2e 层无异步形态（整项目一份，保持同步）。
-- `wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]`：**burst 式等待动词**——单次调用轮询至多 `--max-wait` 秒（默认值见 `./norms/defaults/agents-defaults.yaml` 的 `deploy.burst_wait`），执行期向 stderr 输出事件脉搏与心跳（义务形态见 §3.1；空闲心跳间隔默认值见 `./norms/defaults/agents-defaults.yaml` 的 `deploy.pulse_interval`）；判定权威 = 被等 Job 的真实终态条件（纪律见 §3.3）。退出码词汇：`0` = complete 且（域内 `runner_rc` 缺失或为 0）；`1` = failed 或 Job Complete 但域内 `runner_rc≠0`（[必须] 含失败对象与首要原因）；`2` = `--timeout` 用尽（超时兜底出口）；`3` = burst 到期仍在跑（**节拍非错误**——消费方转述脉搏后驱动下一轮 burst）。查询失败分两类：**观测中断**（连接 / 权限类失败——线索缺失而非对象事实，[禁止] 据此提前失败返回（§3.3 线索缺失禁令），以中断心跳续报至 `--timeout` 认负）与**对象 NotFound**（查无此 Job——句柄与派生 ns 不符或句柄非法：首轮 [必须] 显式拒绝并报因，等待期中途 NotFound 视为对象已消失 [必须] 提前非零退出（等不出终态），[禁止] 烧满超时）。`--json` 时 stdout 输出单对象 JSON（终态与就绪度），`[必须]` 含 `runner_rc`（域内 `rc.txt` 的 runner 事实，缺失为 `null`）；进度与脉搏[禁止]进 stdout。`wait` 的 rc 只是**生命周期词汇**，[禁止] 作测试判定——判定唯一输入 = collect 后 `summary.json`。`--branch` 缺省当前分支：句柄不含 ns 段，ns 归属经 `--branch` 派生校验，[必须] 拒绝句柄与派生 ns 不符的等待。
+- `wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]`：**burst 式等待动词**——单次调用轮询至多 `--max-wait` 秒（默认值见 `./norms/agents-defaults.yaml` 的 `deploy.burst_wait`），执行期向 stderr 输出事件脉搏与心跳（义务形态见 §3.1；空闲心跳间隔默认值见 `./norms/agents-defaults.yaml` 的 `deploy.pulse_interval`）；判定权威 = 被等 Job 的真实终态条件（纪律见 §3.3）。退出码词汇：`0` = complete 且（域内 `runner_rc` 缺失或为 0）；`1` = failed 或 Job Complete 但域内 `runner_rc≠0`（[必须] 含失败对象与首要原因）；`2` = `--timeout` 用尽（超时兜底出口）；`3` = burst 到期仍在跑（**节拍非错误**——消费方转述脉搏后驱动下一轮 burst）。查询失败分两类：**观测中断**（连接 / 权限类失败——线索缺失而非对象事实，[禁止] 据此提前失败返回（§3.3 线索缺失禁令），以中断心跳续报至 `--timeout` 认负）与**对象 NotFound**（查无此 Job——句柄与派生 ns 不符或句柄非法：首轮 [必须] 显式拒绝并报因，等待期中途 NotFound 视为对象已消失 [必须] 提前非零退出（等不出终态），[禁止] 烧满超时）。`--json` 时 stdout 输出单对象 JSON（终态与就绪度），`[必须]` 含 `runner_rc`（域内 `rc.txt` 的 runner 事实，缺失为 `null`）；进度与脉搏[禁止]进 stdout。`wait` 的 rc 只是**生命周期词汇**，[禁止] 作测试判定——判定唯一输入 = collect 后 `summary.json`。`--branch` 缺省当前分支：句柄不含 ns 段，ns 归属经 `--branch` 派生校验，[必须] 拒绝句柄与派生 ns 不符的等待。
 - `test --collect --job <句柄> [--branch <分支>]`：**收证形态**——确认句柄 Job 真实终态后**派生**证据至 `latest/<layer>/<unit>/`（static 句柄 `andops-static-<检查名>-<fp8>` 同形支持：身份段 = 检查名、认领锚 `latest/checks/.handle`、证据派生 `latest/checks/<name>.json`，判定与同步路径同源）（证据形状见 `./norms/flow/AGENTS-test-flow.md` §1.2；判定与同步路径同源，collect 不另立第二套判定），并把域内 junit / rc.txt / suites.* 归档至 `runs/`；[必须] **三合一**校验——句柄 `fp8` = 快照身份记录 `tree.meta` = 当前树指纹，并复算快照完整性；任一不符即拒绝收证（文案点名两侧指纹与快照 `sha`，[禁止] 证据与执行树不一致）；无 `tree.meta` 的旧形态 Job [禁止] 收证（无兼容窗口，处置见 `./norms/flow/AGENTS-deploy.md` §八）；[必须] 移除认领锚 `.handle` 中本句柄认领行（防重收由一次性域已清承担），随后[必须]清除该句柄的一次性域目录（用后即清，§五）并在无其他认领行引用该 `fp8` 时清理共享快照；[必须] 拒绝非法格式与 ns 归属不符的句柄。
 - `smoke`：载体感知的**快速档读面**——只回答「环境与主链路活着吗」，供消费方快速确认；[禁止] 作为测试证据使用（证据一律经 `test` 产出并入 `summary.json`）。
 - `recycle --env <活跃环境> --branch <分支>`：回收该分支的 **命名空间 `ns` + 镜像 tag**（**幂等**，主回收后兜底可安全重入）。目标机 worktree 不由入口回收（见 §八）。回收的判据、单位与四态报告见 §3.2；`ns` 确认删除后 [必须] 连带清除该 ns 的一次性域目录 `tmp/andops/<ns>/`（同生共死，§五）；`ns` 未确认删除时 [禁止] 清除一次性域。
@@ -121,7 +122,7 @@
 
 [必须] **长动作**指 `build`、`up`、`warm` 三个执行期动辄数分钟的动词（`test` 同步形态豁免——执行期输出经长连接直通终端、终态可见性由测试证据承担，见 `./norms/flow/AGENTS-test-flow.md` §1.2；**`test` 异步形态的等待期不豁免**：等待由 `wait` 动词承载，事件脉搏与心跳即本节义务的履行形态，「测试框架自带过程输出」的豁免理由对异步形态不再成立）。本节约束长动作执行期的**跨缝可观测**：入口产出可观测流，消费方采样中继；机制（心跳实现 / 驱动通道 / 采样方式）不在约束内（§二）。
 
-[必须] **入口义务**：长动作执行期间向 **stderr** 持续输出进度或心跳；全静默时长[禁止]超过阈值（默认值见 `./norms/defaults/agents-defaults.yaml` 的 `deploy.progress_heartbeat_seconds`）。存活[必须]由入口自身保证（如包装层看门狗心跳），[禁止]依赖内层构建工具的输出行为；[必须]进度与提示一律走 stderr（stdout 不承载进度），[禁止]把长动作输出全量重定向进文件而终端零输出。
+[必须] **入口义务**：长动作执行期间向 **stderr** 持续输出进度或心跳；全静默时长[禁止]超过阈值（默认值见 `./norms/agents-defaults.yaml` 的 `deploy.progress_heartbeat_seconds`）。存活[必须]由入口自身保证（如包装层看门狗心跳），[禁止]依赖内层构建工具的输出行为；[必须]进度与提示一律走 stderr（stdout 不承载进度），[禁止]把长动作输出全量重定向进文件而终端零输出。
 
 [必须] **消费方义务**：以可中继方式驱动长动作并向会话转述存活与阶段（尾随 / 轮询 / 重探等机制不约束），[禁止]前台盲等，[禁止]把长动作全量输出灌入会话上下文。三分义务：
 
@@ -314,7 +315,7 @@
 
 [必须] 初始化完成后，**镜像依赖**（运行期 pod 拉取 + 构建期基础镜像拉取）[必须]只指向**本地 registry**：本地 registry 是运行期与构建期镜像的**唯一来源**，[禁止] 去公网镜像源现拉。
 
-**构建期包依赖**（语言生态依赖，如包管理器）的镜像源策略见 `./norms/core/AGENTS-code.md` §1.7（依赖管理主题唯一权威）。与**镜像依赖**（上一条，硬不变量：镜像集有限、可清单化、可确定性校验）强度不同：**包依赖**为**策略义务**（包集随提交变、不可清单化）。
+**构建期包依赖**（语言生态依赖，如包管理器）的镜像源策略见 `./norms/team/AGENTS-code.md` §1.7（依赖管理主题唯一权威）。与**镜像依赖**（上一条，硬不变量：镜像集有限、可清单化、可确定性校验）强度不同：**包依赖**为**策略义务**（包集随提交变、不可清单化）。
 
 [禁止] 把**应用业务出网**（业务调用外部服务等）纳入本约束——那是应用行为，非部署供给。
 
@@ -328,7 +329,7 @@
 
 [必须] **镜像引用不可变**：镜像引用 [必须] 以**不可变 tag** 或 digest 固化（[禁止] `latest` 等浮动 tag），否则「清单 ⊇ 本地镜像」不可复现。
 
-**变更源必重锁**：变更镜像源 / 加速源时的锁文件重锁要求见 `./norms/core/AGENTS-code.md` §1.7（依赖管理主题唯一权威）。
+**变更源必重锁**：变更镜像源 / 加速源时的锁文件重锁要求见 `./norms/team/AGENTS-code.md` §1.7（依赖管理主题唯一权威）。
 
 ### 10.1 项目级声明 `deploy/project.yaml`
 

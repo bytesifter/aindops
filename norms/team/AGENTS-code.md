@@ -1,6 +1,7 @@
 # AGENTS-code.md 程序代码规范
 
-> 归属：**核心层**（跨语言通用规则不可改）；语言 / 框架默认值见 `./defaults/`（项目可覆盖）。加载条件：程序项目（见 `../AGENTS.md` §二）。
+> 归属：**团队层**（团队约定，团队可整份改，项目可声明特例）；加载条件：程序项目（见 `../AGENTS.md` §二）。语言 / 框架默认见同目录 `./AGENTS-code-<lang>.md`；本文件只收跨语言通用规则与注释原则。
+> 类型：**规范正文**
 
 ## 一、跨语言通用
 
@@ -85,22 +86,22 @@
 - 生成的代码命中 §2.2 必须场景时，添加对应的行内注释
 - 修改已有代码逻辑时，检查相关注释与代码是否一致，不一致时同步更新
 
-## 三、各语言小节（默认值层）
+## 三、各语言小节（团队层）
 
-各语言 / 框架默认值已移入**默认值层**（项目可覆盖，覆盖公式见 `../AGENTS.md` §二）：
+各语言 / 框架默认值见同目录 `AGENTS-code-<lang>.md`（团队层，项目可声明特例；偏离权见 `../AGENTS.md` §二）：
 
 | 语言 / 框架 | 默认文件 |
 |---|---|
-| TypeScript | `../norms/defaults/code-ts.md` |
-| Vue | `../norms/defaults/code-vue.md` |
-| Java | `../norms/defaults/code-java.md` |
-| Java Spring Cloud | `../norms/defaults/code-spring-cloud.md` |
-| Python | `../norms/defaults/code-python.md` |
-| Go | `../norms/defaults/code-go.md` |
+| TypeScript | `../norms/team/AGENTS-code-ts.md` |
+| Vue | `./AGENTS-code-vue.md` |
+| Java | `./AGENTS-code-java.md` |
+| Java Spring Cloud | `./AGENTS-code-spring-cloud.md` |
+| Python | `./AGENTS-code-python.md` |
+| Go | `./AGENTS-code-go.md` |
 
-[必须] 项目覆盖方式：复制到项目 `norms/defaults/` 后按覆盖公式生效；[禁止] 在本文件内改写默认值。
+[必须] 项目偏离方式：在项目 `norms/project/` 声明特例（写明偏离条目与取值）；[禁止] 在本文件内改写团队正文；可迭代取值以项目声明面覆盖 `norms/agents-defaults.yaml`。
 
 **最后更新**：2026-11-05
 **版本**：1.4
-**相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-writing.md（语言与文风）、./norms/core/AGENTS-project.md（开发流程）、./norms/core/AGENTS-docs.md（文档规范）、./norms/core/AGENTS-test.md（测试规范）
+**相关文件**：`../AGENTS.md`（主索引）、`../core/AGENTS-writing.md`（语言政策）、`../core/AGENTS-project.md`（开发流程）、`../core/AGENTS-docs.md`（文档规范）、`../core/AGENTS-test.md`（测试规范）
 **参考规范**：TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

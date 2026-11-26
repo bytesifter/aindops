@@ -20,7 +20,7 @@ MONITOR_DASHBOARDS=(
     "generated|||andops-buildkit|AndOps · 构建级指标"
 )
 
-# 上游件 revision：唯一来源 norms/defaults/agents-defaults.yaml 的 machine.grafana_dashboard_revisions。
+# 上游件 revision：唯一来源 norms/agents-defaults.yaml 的 machine.grafana_dashboard_revisions。
 # 缺失即 fail-fast：[禁止] 回落 revisions/latest —— 那正是两台机器对不齐的根因。
 dashboard_revision() { # $1=grafana.com id
     local id="$1" pair
@@ -29,7 +29,7 @@ dashboard_revision() { # $1=grafana.com id
             "${id}:"*) printf '%s' "${pair#*:}"; return 0 ;;
         esac
     done
-    die "看板 ${id} 的 revision 缺失：见 norms/defaults/agents-defaults.yaml 的 machine.grafana_dashboard_revisions（[禁止] 回落 latest 修订）"
+    die "看板 ${id} 的 revision 缺失：见 norms/agents-defaults.yaml 的 machine.grafana_dashboard_revisions（[禁止] 回落 latest 修订）"
 }
 
 # 看板域（tags 的 domain:<域>）：按 uid 派生，避免清单表多一列与域定义两处维护。

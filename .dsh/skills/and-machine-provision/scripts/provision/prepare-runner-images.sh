@@ -16,12 +16,12 @@ set -euo pipefail
 
 NODE_IP="${NODE_IP:-${HOST:-}}"
 REGISTRY="${REGISTRY:-${NODE_IP}:5000}"
-RUNNER_PYTHON_BASE="${RUNNER_PYTHON_BASE:?缺 RUNNER_PYTHON_BASE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-RUNNER_NODE_BASE="${RUNNER_NODE_BASE:?缺 RUNNER_NODE_BASE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-RUNNER_GO_BASE="${RUNNER_GO_BASE:?缺 RUNNER_GO_BASE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:?缺 RUNNER_PYTHON_IMAGE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:?缺 RUNNER_NODE_IMAGE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
-RUNNER_GO_IMAGE="${RUNNER_GO_IMAGE:?缺 RUNNER_GO_IMAGE：见 norms/defaults/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_PYTHON_BASE="${RUNNER_PYTHON_BASE:?缺 RUNNER_PYTHON_BASE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_NODE_BASE="${RUNNER_NODE_BASE:?缺 RUNNER_NODE_BASE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_GO_BASE="${RUNNER_GO_BASE:?缺 RUNNER_GO_BASE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_PYTHON_IMAGE="${RUNNER_PYTHON_IMAGE:?缺 RUNNER_PYTHON_IMAGE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_NODE_IMAGE="${RUNNER_NODE_IMAGE:?缺 RUNNER_NODE_IMAGE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
+RUNNER_GO_IMAGE="${RUNNER_GO_IMAGE:?缺 RUNNER_GO_IMAGE：见 norms/agents-defaults.yaml 的 machine 段（由调用方注入）}"
 
 command -v nerdctl >/dev/null 2>&1 || die "缺少 nerdctl（ensure-runtime 未就绪？）"
 systemctl is-active --quiet buildkitd 2>/dev/null || die "buildkitd 未运行（ensure-buildkit 未就绪？）"

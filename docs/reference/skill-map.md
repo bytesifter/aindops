@@ -188,14 +188,14 @@
 
 ## 7. 判据层清单（三已建环）
 
-判据部分是**指针面**：规范权威在 [`../../norms/`](../../norms/)，契约权威在 [`../../skills/_shared/references/`](../../skills/_shared/references/)；本节只记「本环消费哪些」，不复述正文，也不并入 §3 的 skill 计数。
+判据部分是**指针面**：规范权威在 [`../../norms/`](../../norms/)，契约权威在 [`../../norms/core/`](../../norms/core/)（skill 侧为生成快照）；本节只记「本环消费哪些」，不复述正文，也不并入 §3 的 skill 计数。
 
 | 环 | 规范指针（节） | 契约指针 |
 |---|---|---|
-| 定义 | [`AGENTS-writing`](../../norms/core/AGENTS-writing.md) / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-project`](../../norms/core/AGENTS-project.md) | 采集报告容器；审计报告体例；[`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
-| 实现 | [`AGENTS-test`](../../norms/core/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-openspec`](../../norms/flow/AGENTS-openspec.md) §六 / [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) | [`gate-rubric`](../../skills/_shared/references/gate-rubric.md) / [`closeout-orchestration`](../../skills/_shared/references/closeout-orchestration.md) / [`lifecycle-object-contract`](../../skills/_shared/references/lifecycle-object-contract.md) / [`evidence-contract`](../../skills/_shared/references/evidence-contract.md) / [`report-contract`](../../skills/_shared/references/report-contract.md) |
-| 环境 | [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) §三 / §八 | [`declaration-contract`](../../skills/_shared/references/declaration-contract.md) / [`inventory-contract`](../../skills/_shared/references/inventory-contract.md) / [`reclaim-contract`](../../skills/_shared/references/reclaim-contract.md) / [`safety-redlines`](../../skills/_shared/references/safety-redlines.md) / [`lifecycle-object-contract`](../../skills/_shared/references/lifecycle-object-contract.md) |
-| 治理 | [`AGENTS-priority`](../../norms/flow/AGENTS-priority.md) §七 | [`ledger-contract`](../../skills/_shared/references/ledger-contract.md) |
+| 定义 | [`AGENTS-writing`](../../norms/core/AGENTS-writing.md) / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-project`](../../norms/core/AGENTS-project.md) | 采集报告容器；审计报告体例；[`ledger-contract`](../../norms/core/ledger-contract.md) |
+| 实现 | [`AGENTS-test`](../../norms/core/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-openspec`](../../norms/flow/AGENTS-openspec.md) §六 / [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) | [`gate-rubric`](../../norms/core/gate-rubric.md) / [`closeout-orchestration`](../../norms/core/closeout-orchestration.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) / [`evidence-contract`](../../norms/core/evidence-contract.md) / [`report-contract`](../../norms/core/report-contract.md) |
+| 环境 | [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) §三 / §八 | [`declaration-contract`](../../norms/core/declaration-contract.md) / [`inventory-contract`](../../norms/core/inventory-contract.md) / [`reclaim-contract`](../../norms/core/reclaim-contract.md) / [`safety-redlines`](../../norms/core/safety-redlines.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) |
+| 治理 | [`AGENTS-priority`](../../norms/flow/AGENTS-priority.md) §七 | [`ledger-contract`](../../norms/core/ledger-contract.md) |
 | 发布 / 运营 | 未建 | 未建 |
 
 **最后更新**：2026-11-25

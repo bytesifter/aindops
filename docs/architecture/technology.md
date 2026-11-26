@@ -15,7 +15,7 @@
 | Python | skill 共享判定引擎与一致性检查器 | `../../skills/_shared/`（`worktree_*.py` · `iteration_metrics.py` · `skill_cache.py`） |
 | pytest | 引擎与检查器单元测试 | `../../skills/_shared/tests/`（`test_*.py`） |
 | Markdown | 规范正文、`SKILL.md`、架构与技术文档、行为契约、文章 | `../../norms/` · `../../skills/` · `../../docs/` · `../../openspec/` · `../../articles/` |
-| YAML | 可迭代默认值、change 元数据、项目声明 | `../../norms/defaults/agents-defaults.yaml` · `../../openspec/changes/*/.openspec.yaml` · `../../<宿主装配面>/andops.yaml` |
+| YAML | 可迭代默认值、change 元数据、项目声明 | `../../norms/agents-defaults.yaml` · `../../openspec/changes/*/.openspec.yaml` · `../../<宿主装配面>/andops.yaml` |
 | JSON | 部署清单、安装登记表、测试证据摘要 | `../../<宿主装配面>/.andops-manifest.json` · `~/.andops/installs.json` · `dev-notes/**/summary.json` |
 | git | 分发通道、版本化、脏源检测、worktree 派生 | 全仓库 |
 | mermaid | 架构图 / 流程图 / 数据流转图 | `../../docs/` 与规范内图示 |

@@ -1,5 +1,6 @@
-<!-- andops:snapshot from norms/core/inventory-contract.md @ 0cc1a7020ff7 -->
+<!-- andops:snapshot from norms/core/inventory-contract.md @ a71982667a59 -->
 # 盘点模块契约（worktree_inventory.py）
+> 类型：**契约**
 
 本文件是 `worktree_inventory.py` 的数据源与输出契约，供 AI 引用核对，不内嵌默认常量。
 

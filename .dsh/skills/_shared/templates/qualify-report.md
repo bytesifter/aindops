@@ -92,7 +92,7 @@
 | static | <—> | <—> | <—> | <—> |
 | e2e | <—> | <—> | <—> | <—> |
 
-<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/defaults/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
+<数据源 = 各层 `summary.json` 的 `timing` / `parallelism` 字段（本轮起产出；存量证据无字段记「—」，不阻断）；目标值 = `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`（项目本地可覆盖）。建议列只记事实性建议（如「systest 连续 N 轮超目标，下轮 change 评估 worker 调整」），[禁止] 视为已执行；调参经正常 change 由人裁决。>
 
 ## 图例（optional）
 
@@ -109,7 +109,7 @@
 - **三件套语义对齐结论**：逐迭代记「R 项 → 技术决策 → needed 层通过标准」链覆盖结论与理由（语义判据见 `./norms/core/AGENTS-docs.md` §1.8），与门禁判定同刻或收尾定稿。
 - **档位差异**：`delivery` 报告 = 摘要 + 明细；`smoke` 报告 = 仅摘要（档位定义见 verify-standards「档位（profile）」节）。
 - **内容面审计**：一行一面，按页脚 `**内容面**` 取值填；`code` 面写「不适用（无 audit 面）」，[禁止] 省略本节（省略即「调而不记」）。
-- **阶段耗时与目标**：数据源 = 各层 `summary.json` 的 `timing`（submit/terminal/collected 三点 + elapsed，入口产出）与 `parallelism`（worker 数留痕）；本轮起的证据有字段即填，存量证据无字段记「—」（字段可选，不阻断）；目标值取 `norms/defaults/agents-defaults.yaml` 的 `deploy.stage_target_seconds`；建议列只记事实性建议（建议自动，执行经人——调参落正常 change），[禁止] 把建议记为已执行；`smoke` 档位该表随明细省略。
+- **阶段耗时与目标**：数据源 = 各层 `summary.json` 的 `timing`（submit/terminal/collected 三点 + elapsed，入口产出）与 `parallelism`（worker 数留痕）；本轮起的证据有字段即填，存量证据无字段记「—」（字段可选，不阻断）；目标值取 `norms/agents-defaults.yaml` 的 `deploy.stage_target_seconds`；建议列只记事实性建议（建议自动，执行经人——调参落正常 change），[禁止] 把建议记为已执行；`smoke` 档位该表随明细省略。
 - 报告 [必须] 独立于被删除的会话存在；随验证产物提交入库（产物必达，verify-standards §八）。
 
 ## 版本记录

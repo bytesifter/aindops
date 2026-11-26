@@ -1,8 +1,9 @@
 # AGENTS-test.md 测试规范
 
-> 归属：**核心层**（测试对象 / 分层 / 目录定义不可改；计划 / 过程 / 报告流程见 `./flow/`）；加载条件：程序项目（见 `../AGENTS.md` §二）。本文件是测试主题的唯一权威源（`../AGENTS.md` §六.7）。
+> 归属：**核心层**（测试对象 / 分层 / 目录定义，无偏离；计划 / 过程 / 报告流程见 `./flow/`）；加载条件：程序项目（见 `../AGENTS.md` §二）。本文件是测试主题的唯一权威源（`../AGENTS.md` §六.7）；栈约定见团队层 `../team/AGENTS-test-conventions.md`。
+> 类型：**规范正文**
 >
-> **business 约定**：测试框架 / 命名 / 覆盖率等栈约定见 `./business/AGENTS-test-conventions.md`（业务项目可改）；本文件是 core 契约。
+> **团队层约定**：测试框架 / 命名 / 覆盖率等栈约定见 `./norms/team/AGENTS-test-conventions.md`（团队整份改、项目可声明特例）；本文件是核心层契约。
 
 ## 一、测试对象、范围与义务
 
@@ -83,7 +84,7 @@
 
 1. **语言机制强制共置**：Go 的 `_test.go` 必须与所在包同目录（编译单位即包，`go test ./...` 依赖此布局，无法写成集中目录）。
 2. **生态默认共置**：TypeScript 的 `*.test.ts` 与源文件同目录（测试运行器默认收集 `**/*.test.ts`）；Python 的 `<package>/tests/`（与 `pytest` 的 rootdir 习惯一致）。
-3. **其余**：单位根下的 `tests/<层>/`，结构默认见 `./norms/defaults/agents-defaults.yaml` 的 `layout.test`。
+3. **其余**：单位根下的 `tests/<层>/`，结构默认见 `./norms/agents-defaults.yaml` 的 `layout.test`。
 
 - 目录是**默认值不是强制**：存量项目无需搬迁，仅新增测试遵循本节（测试证据的寻址只依赖代码树指纹，与目录形态无关）
 - 测试代码直接写入上述落点，**不经过临时目录**
@@ -92,7 +93,7 @@
 
 ## 三、语言专项
 
-各语言测试框架约定（从 `./norms/core/AGENTS-code.md` §三 迁移）：
+各语言测试框架约定（从 `./norms/team/AGENTS-code.md` §三 迁移）：
 
 | 语言 | 测试运行器与约定 | 证据适配（junit 从哪来） |
 |------|-----------------|------------------------|
@@ -107,9 +108,9 @@
 
 **载体语言**：系统内 / 端到端测试的语言由项目**执行载体声明**（声明面 `test_units` 的 `carrier` 字段，见 `./norms/flow/AGENTS-deploy.md` §10.1）决定（如共享 runner 镜像栈即 `shared-runner`），与被测应用语言解耦；载体即应用自身运行时（如上表 Spring Test 在应用 JVM 内）则自然一致。[禁止] 以「应用是某语言」回填载体选择——测试侧语言不约束应用技术栈，反之亦然；载体选型的决策理由留技术方案文档（细化链见 `./norms/core/AGENTS-project.md` §6.3），声明面只落结论。
 
-> 测试分层默认见 `./norms/defaults/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
+> 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
 **最后更新**：2026-11-23
 **版本**：2.16
-**相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-project.md（细化链 / 临时文件）、./norms/core/AGENTS-code.md（代码规范）、./norms/core/AGENTS-docs.md（文档类型 / 四层分层）
+**相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-project.md（细化链 / 临时文件）、./norms/team/AGENTS-code.md（代码规范）、./norms/core/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

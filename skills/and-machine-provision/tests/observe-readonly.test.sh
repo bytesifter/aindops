@@ -116,7 +116,7 @@ cd "${ROOT}" || exit 2
 [ -f "${ENTRY}" ] || { echo "FAIL  入口缺失：${ENTRY}"; exit 2; }
 if ! ( set -e; . "${SKILL}/scripts/lib/common.sh"; . "${SKILL}/scripts/lib/ssh.sh"; \
        am_load_machine "$(am_repo_root)" "${MACHINE}" ) >/dev/null 2>&1; then
-    echo "FAIL  preflight：env_missing（声明面键未注入或机器配置缺失；见 norms/defaults/agents-defaults.yaml 的 machine 段 + <声明面根>/machines/${MACHINE}.env）"
+    echo "FAIL  preflight：env_missing（声明面键未注入或机器配置缺失；见 norms/agents-defaults.yaml 的 machine 段 + <声明面根>/machines/${MACHINE}.env）"
     exit 1
 fi
 if ! ( set -e; . "${SKILL}/scripts/lib/common.sh"; . "${SKILL}/scripts/lib/ssh.sh"; \

@@ -1,4 +1,5 @@
 # 安全地板（收口、看管与废弃共享权威）
+> 类型：**契约**
 
 本文件是 AndOps skill **基础定义（`./base-definition.md`）的安全地板**，也是收口、看管与废弃 skill（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。
 
@@ -41,7 +42,7 @@
 
 - [禁止] 在错误入口执行；入口不符即停。
 - **机械面三档**：`G1`（`../worktree_gate.py`，会话 worktree 须 checkout 在 master）/ `Step 0`（入口自查步骤，含 `git branch --show-current` 与 PWD 核对）/ `无（仅指认 + 指纹）`——第三档 [必须] 在 `SKILL.md` 入口章写 `entry_fingerprint` 义务句。`governance` 域 [必须] 取 `G1` 或 `Step 0`。
-- **降级记法**：机械面不可执行时按 `../references/base-definition.md` §七 记 `N/A（<宿主> 不支持 <能力>）`（如 DSH 宿主无会话映射 → `N/A（dsh 不支持 会话映射）`），[禁止] 静默跳过。
+- **降级记法**：机械面不可执行时按 `./norms/core/base-definition.md` §七 记 `N/A（<宿主> 不支持 <能力>）`（如 DSH 宿主无会话映射 → `N/A（dsh 不支持 会话映射）`），[禁止] 静默跳过。
 - **host 域口径（裁决见 change `align-skill-entry-anchors` design D4；当前按 B 档落地）**：不强制固定 master；[必须] 入口事实可指认（本机执行 / 仅 andops 仓库）+ 执行指纹。若后续裁决为 A（固定 master + change 例外），须同步改本表并与例外表保持单一权威。
 
 ## 二、目标机写操作（红线；分工正文见 `./norms/flow/AGENTS-deploy.md` §二）

@@ -73,7 +73,7 @@ def _find_norm(norms_root: Path, filename: str) -> Path | None:
     direct = norms_root / filename
     if direct.is_file():
         return direct
-    for layer in ("core", "flow", "defaults"):
+    for layer in ("core", "flow", "team"):
         candidate = norms_root / layer / filename
         if candidate.is_file():
             return candidate

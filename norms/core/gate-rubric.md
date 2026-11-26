@@ -1,4 +1,5 @@
 # 准入准出判定 rubric（gate-rubric）
+> 类型：**契约**
 
 本文件是 `and-feature-assess` 的**语义判据唯一权威**：定义机械面 / 语义面、findings schema、建议处置与边界。机械事实由 `../worktree_merge_check.py` 产出；放行动作归流程，本文件与评估器都不做 gate。
 

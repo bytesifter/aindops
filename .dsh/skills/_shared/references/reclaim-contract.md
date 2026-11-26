@@ -1,5 +1,6 @@
-<!-- andops:snapshot from norms/core/reclaim-contract.md @ 1a97441a5edb -->
+<!-- andops:snapshot from norms/core/reclaim-contract.md @ 621ded3c2e8d -->
 # 残留物回收契约（跨载体）
+> 类型：**契约**
 
 本文件是**残留物回收的执行契约**：定义「凭什么判据删、以什么账记账、授权门槛怎么定」。对象类型、寿命、归属与阶段 owner 的唯一权威是 `./lifecycle-object-contract.md`（A 对象生命周期表 + B 动作表）；本文件只保留回收侧的判据、授权与账目投影。[禁止] 在本文件或 skill 标准内维护第二份对象矩阵。
 

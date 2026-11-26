@@ -25,7 +25,7 @@ Z 层（抽象层级）                  权限（能做什么）
 - **环** = 一组有目的、触发、对象、负责、门、处置、证据、终态的活动。
 - **对象登记** = 环里出现的对象类型、寿命、owner、门、证据；它不是第一轴，不按“一线一文件”展开。
 - **权限** = 一个单元对对象能做的事，6 档：observe / assess / prepare / execute / gate / destroy。
-- **层** = 规范 / 契约 / 能力 / 流程 / 载体；环是活动层，对象登记是对象层。**归属层**（核心层 / 流程层 / 默认值层 / 项目扩展层）与覆盖公式见 `../../AGENTS.md` §二，本节不复述。
+- **层** = 规范 / 契约 / 能力 / 流程 / 载体；环是活动层，对象登记是对象层。**归属层**（核心层 `core` / 流程层 `flow` / 团队层 `team` / 项目层 `project`）与偏离权见 `../../AGENTS.md` §二，本节不复述。
 - **环的三个部分** = skill 部分（调用面）+ 机制部分（执行面）+ 判据部分（判据面）；定义见 §3「环的三个部分」。三部分是**每个活动环的内部载体结构**，不外推到对象登记、权限、环间接口、扩展缝与分发；核心层规范与契约是判据部分的权威来源（归属见 `../../AGENTS.md` §二），环内只放指针。
 
 ## 3. 五个活动环
@@ -74,7 +74,7 @@ Z 层（抽象层级）                  权限（能做什么）
 | **交付** | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
 | **环境** | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
 | **治理** | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
-| **分发** | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
+| **分发** | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` | manifest / installs.json / sync check |
 
 对象登记是第二轴；详细生命周期见 [`../reference/objects.md`](../reference/objects.md) 与 [`../reference/contracts/lifecycle-object.md`](../reference/contracts/lifecycle-object.md)。
 

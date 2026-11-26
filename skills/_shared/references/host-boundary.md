@@ -1,5 +1,6 @@
-<!-- andops:snapshot from norms/core/host-boundary.md @ c637e3fc58c3 -->
+<!-- andops:snapshot from norms/core/host-boundary.md @ d45f59fb0bb5 -->
 # 宿主边界表（host-boundary）
+> 类型：**契约**
 
 > **定位与三权威分工**：本表是环境环治理语义与宿主原生能力的**归属边界唯一权威**——只裁「谁管什么」（对象 × 动作 × 机械执行归属）。
 > - **能不能做**（宿主能力槽位）权威：`./inventory-contract.md` §能力登记表——本表消费其槽位，[禁止] 复述槽位清单；
@@ -21,7 +22,7 @@
 | 判定权 | AndOps | 全表默认：何时做 / 凭何证据 / 是否允许，由 skill 与门承担（裁决层坚守） |
 | 执行权 | 按格值 | `宿主通道` / `双轨` → 宿主原生能力；`AndOps面` → skill / entry / git |
 | 事实权威 | 宿主 | 凡宿主有该事实面（会话目录、归档状态、调度清单等）；引擎派生失配以宿主为准 + 逐对象记因 |
-| 失败态 | 按格值 | 宿主通道不可用 → `blocked-host`（能力协商语义，`compatibility.md` §5）；AndOps 面失败 → `blocked`（带原因） |
+| 失败态 | 按格值 | 宿主通道不可用 → `blocked-host`（能力协商语义，`./docs/architecture/compatibility.md` §5）；AndOps 面失败 → `blocked`（带原因） |
 
 **格值闭集**（机械执行归属，checker 校验）：`宿主通道` · `AndOps面` · `双轨`（两通道并存，例外注记 [必须] 指明纪律或收敛方向）· `N/A（理由）`（该动作类别对此行不存在，理由 [必须] 内联）。
 
@@ -82,7 +83,7 @@
 ## 六、行集守卫义务
 
 - 本表行集由 `skills/_shared/tests/check_host_boundary_rows.py` 守卫：对象行集 ≡ A 表 `object_type` 闭集 ∪ 预留白名单（`child-session`，F-151 合并后摘除）；设施行按 `种类=设施` 标注解析，不参与对象闭集比对。
-- 改 A 表（增 / 删 / 改名 `object_type`）或改本表行集，[必须] 复跑守卫，红即停；`skills/` 改动后 [必须] 刷新副本并复跑 `check_skill_copy_sync.py`（§4.4 副本同步）。
+- 改 A 表（增 / 删 / 改名 `object_type`）或改本表行集，[必须] 复跑守卫，红即停；`skills/` 改动后 [必须] 刷新副本并复跑 `check_skill_copy_sync.py`（副本同步见 `./docs/architecture/system-model.md` §4）。
 
 ## 变更记录
 
