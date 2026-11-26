@@ -6,6 +6,7 @@
 - 档位（profile）：delivery
 - 验证标准版本：2.10（references/verify-standards.md）
 - 代码指纹：4f3ca432d3b9eea7574f1fd64cd8119d5b21e32b3b916dbd2e89d75a99dbfbbe
+- entry_fingerprint：branch=`feature/align-norm-four-layers`；worktree=`D:/code/andops/.agents/worktrees/align-norm-four-layers`；host=本机（Windows / DSH）；session=`N/A（dsh 不支持 会话映射）`
 
 ## 要点（先看这里）
 
