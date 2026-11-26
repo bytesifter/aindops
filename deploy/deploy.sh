@@ -20,6 +20,7 @@ cd "${REPO_ROOT}"
 
 die() { printf 'deploy: %s\n' "$*" >&2; exit 1; }
 log() { printf '[deploy] %s\n' "$*" >&2; }   # 进度一律 stderr（§3.1：stdout 不承载进度）
+say() { if [ "${AM_JSON:-0}" = "1" ]; then printf '%s\n' "$*" >&2; else printf '%s\n' "$*"; fi; }   # 人读面：--json 时让出 stdout
 
 usage() {
     cat <<'EOF'
@@ -1994,15 +1995,15 @@ PYEOF
 )"
                 case "$(printf '%s\n' "${verdict}" | head -1)" in
                     empty)
-                        printf 'recycle %s：ns 内无运行中 pod（防护通过）\n' "${ns}"
+                        say "recycle ${ns}：ns 内无运行中 pod（防护通过）"
                         ;;
                     refuse)
-                        printf 'recycle %s：不应删（目标 ns 含运行中 pod，拒收回）\n' "${ns}"
+                        say "recycle ${ns}：不应删（目标 ns 含运行中 pod，拒收回）"
                         printf '%s\n' "${verdict}" | sed '1d' | sed 's/^/  /' >&2
                         rm -f "${guard_err}" "${pod_f}" "${job_f}"
                         return 0 ;;
                     allow)
-                        printf 'recycle %s：stale 判定通过（--reclaim-stale）\n' "${ns}"
+                        say "recycle ${ns}：stale 判定通过（--reclaim-stale）"
                         printf '%s\n' "${verdict}" | sed '1d' | sed 's/^/  /' >&2
                         ;;
                     *)
