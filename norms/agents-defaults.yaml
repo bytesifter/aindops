@@ -214,6 +214,10 @@ deploy:
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；ANDOPS_JOB_TTL 为测试缝。
   # 语义权威见 norms/flow/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
   job_ttl: 7200
+  # 目标机一次性域回收的年龄门（天）：`prune --scope tmp` 只枚举 mtime 超过该天数的域目录与根级一次性件；
+  # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7；[禁止] 未过年龄门的对象进删除面）。
+  # 语义权威见 norms/core/reclaim-contract.md 的可删性表「一次性域」行与 deploy/README.md prune 条目。
+  tmp_reclaim_age_days: 7
   # 测试执行并行缺省（AGENTS-deploy.md §三「层内并行执行语义」；执行机制不在约束内，本段只供缺省值）：
   #   suite_workers —— systest 套件 Job 内并行 worker 数缺省（自适应控制律的 N 钳位下界起点与冷启动值）；
   #   suite_timeout_seconds —— 单套件 timeout 包裹缺省（超时 rc=124 按失败计，防单套件卡死烧满 Job 预算）；

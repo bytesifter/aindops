@@ -1583,6 +1583,32 @@ EV_ROOT="relative/ev" EV_LATEST="." bash "${ENTRY}" test --layer unit --branch "
 t "(19-i) 入口对非法 EV_ROOT 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(19-i) 入口未建非法落点目录" "0" "$([ -d "${REPO_ROOT}/relative/ev" ] && echo 1 || echo 0)"
 
+# ================================================================
+# (20) prune --scope tmp（F-100；离线，假 ANDOPS_HOME）
+# ================================================================
+N20="${WORK}/n20"; PHOME="${N20}/home"; POUT="${N20}/prune.out"
+mkdir -p "${PHOME}/tmp/andops/domain-old/d" "${PHOME}/tmp/andops/domain-new"
+printf x >"${PHOME}/tmp/andops/domain-old/d/f.txt"
+printf y >"${PHOME}/tmp/debug-old.log"
+printf z >"${PHOME}/tmp/fresh.log"
+touch -d "10 days ago" "${PHOME}/tmp/andops/domain-old/d/f.txt" "${PHOME}/tmp/andops/domain-old" "${PHOME}/tmp/debug-old.log" 2>/dev/null || sk "(20) touch -d 不可用，跳过年龄门用例"
+rc=0; ANDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
+t "(20-a) tmp 面 dry-run rc=0" "0" "$rc"
+t "(20-a) dry-run 列出 2 个旧候选" "2" "$(grep -c '^  - ' "${POUT}")"
+t "(20-a) dry-run 未删（旧域仍在）" "1" "$([ -d "${PHOME}/tmp/andops/domain-old" ] && echo 1 || echo 0)"
+rc=0; ANDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --yes >"${POUT}" 2>&1 || rc=$?
+t "(20-b) tmp 面 --yes rc=0" "0" "$rc"
+t "(20-b) 旧域已回收" "0" "$([ -e "${PHOME}/tmp/andops/domain-old" ] && echo 1 || echo 0)"
+t "(20-b) 旧件已回收" "0" "$([ -e "${PHOME}/tmp/debug-old.log" ] && echo 1 || echo 0)"
+t "(20-b) 新鲜件保留" "1" "$([ -e "${PHOME}/tmp/fresh.log" ] && echo 1 || echo 0)"
+t "(20-b) 新域保留（未过年龄门）" "1" "$([ -d "${PHOME}/tmp/andops/domain-new" ] && echo 1 || echo 0)"
+rc=0; bash "${ENTRY}" prune --scope bogus >/dev/null 2>"${POUT}" || rc=$?
+t "(20-c) 非法 scope 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
+PHOME2="${N20}/home2"; mkdir -p "${PHOME2}/tmp"
+rc=0; ANDOPS_HOME="${PHOME2}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
+t "(20-d) 空集 not_applicable rc=0" "0" "$rc"
+t "(20-d) 文案含 not_applicable" "1" "$(grep -q 'not_applicable' "${POUT}" && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

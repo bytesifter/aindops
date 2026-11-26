@@ -33,7 +33,7 @@ usage() {
                                              burst 式等待 Job 终态（rc 词汇 0/1/2/3）
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
-  prune [--dry-run] [--yes]                  应用制品 / 缓存占用清理（人工确认后执行；无候选即空操作）
+  prune [--dry-run] [--yes] [--scope images|tmp|all]  应用制品 / 一次性域清理（人工确认后执行；无候选即空操作）
 EOF
 }
 
@@ -1776,19 +1776,86 @@ _recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry
     printf '%s' "${digest}"
 }
 
+def_deploy_tmp_age_days() { # 读 norms/agents-defaults.yaml deploy.tmp_reclaim_age_days；缺键兜底 7
+    local raw
+    raw="$(sed -n 's/^[[:space:]]*tmp_reclaim_age_days:[[:space:]]*//p' norms/agents-defaults.yaml 2>/dev/null | head -1 | tr -d ' "')"
+    case "${raw}" in ''|*[!0-9]*) printf '7' ;; *) printf '%s' "${raw}" ;; esac
+}
+
+_prune_tmp() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有失败；一次性域回收（F-100）
+    local dry="$1" yes="$2" root parent age
+    root="$(andops_tmp_root)" || return 1
+    parent="$(dirname "${root}")"
+    age="$(def_deploy_tmp_age_days)"
+    if [ ! -d "${parent}" ]; then
+        printf 'prune(tmp): 候选=空集（%s 不存在：非目标机或未产生一次性域）\n' "${parent}"
+        printf '状态: not_applicable\n'
+        return 0
+    fi
+    local list; list="$(mktemp)"
+    { find "${root}" -mindepth 1 -maxdepth 1 -type d -mtime +"${age}" 2>/dev/null;
+      find "${parent}" -mindepth 1 -maxdepth 1 -type f -mtime +"${age}" 2>/dev/null; } | sort >"${list}"
+    if [ ! -s "${list}" ]; then
+        printf 'prune(tmp): 候选=空集（年龄门 >%s 天无命中）\n' "${age}"
+        printf '状态: not_applicable\n'
+        rm -f "${list}"
+        return 0
+    fi
+    printf 'prune(tmp): 候选=%d 项（年龄门 >%s 天；根 %s）\n' "$(wc -l <"${list}")" "${age}" "${parent}"
+    local p bytes mtime
+    while IFS= read -r p; do
+        [ -n "${p}" ] || continue
+        bytes="$(du -sb "${p}" 2>/dev/null | awk '{print $1}')"; bytes="${bytes:-0}"
+        mtime="$(date -d "@$(stat -c %Y "${p}" 2>/dev/null || echo 0)" '+%Y-%m-%d' 2>/dev/null || true)"
+        printf '  - %s | %s B | mtime=%s\n' "${p}" "${bytes}" "${mtime:-unknown}"
+    done <"${list}"
+    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+        printf '状态: 计划输出（未执行）——人工确认后以 --yes 重跑\n'
+        rm -f "${list}"
+        return 0
+    fi
+    local fail=0 ok=0 gone=0
+    while IFS= read -r p; do
+        [ -n "${p}" ] || continue
+        if [ ! -e "${p}" ]; then printf '  - %s：已不存在\n' "${p}"; gone=$((gone+1)); continue; fi
+        if rm -rf -- "${p}" 2>/dev/null && [ ! -e "${p}" ]; then
+            printf '  - %s：已回收\n' "${p}"; ok=$((ok+1))
+        else
+            printf '  - %s：失败\n' "${p}"; fail=$((fail+1))
+        fi
+    done <"${list}"
+    rm -f "${list}"
+    printf 'prune(tmp): 已回收=%d 已不存在=%d 失败=%d\n' "${ok}" "${gone}" "${fail}"
+    [ "${fail}" -eq 0 ] && return 0
+    return 1
+}
+
 verb_prune() {
-    # 应用制品 / 缓存占用清理（F-53）。判据与本仓「零工作负载」形态：
+    # 应用制品 / 缓存占用清理（F-53）+ 目标机一次性域回收（F-100，§3.2 只增面不换判据）。
     #   - 本仓应用镜像清单为空 -> 候选空集是**事实**，不是未观测（照判据免采，见 AGENTS-deploy §3.2）
-    #   - 候选非空时 [必须] 经引用快照 + digest 判据；本次实现只覆盖「空集免采」与「显式 --yes 前的计划输出」两态
+    #   - `--scope tmp` 只枚举年龄门内的一次性域目录与根级一次性件；非空域、未过年龄门只列不删
     #   幂等：重复调用 = not_applicable（空操作）；[禁止] 直连 registry 改（本动词只输出计划 / 执行已判候选）
-    local dry=0 yes=0
-    for a in "$@"; do
-        case "${a}" in
-            --dry-run) dry=1 ;;
-            --yes)     yes=1 ;;
-            *) die "prune: 未知参数 ${a}" ;;
+    local dry=0 yes=0 scope="images"
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --dry-run) dry=1; shift ;;
+            --yes)     yes=1; shift ;;
+            --scope)   scope="$2"; shift 2 ;;
+            *) die "prune: 未知参数 $1" ;;
         esac
     done
+    case "${scope}" in
+        images|tmp|all) : ;;
+        *) die "prune: --scope 只接受 images|tmp|all（收到 ${scope}）" ;;
+    esac
+    local prc=0
+    if [ "${scope}" = "images" ] || [ "${scope}" = "all" ]; then _prune_images "${dry}" "${yes}" || prc=$?; fi
+    if [ "${scope}" = "tmp" ] || [ "${scope}" = "all" ]; then _prune_tmp "${dry}" "${yes}" || prc=$?; fi
+    return "${prc}"
+}
+
+_prune_images() { # $1=dry $2=yes；应用制品候选（F-53，判据未落地的部分实现保持原样）
+    local dry="$1" yes="$2"
     local candidates
     candidates="${PRUNE_CANDIDATES:-}"        # 机器侧占用画像经环境注入（线下）；缺省即空集
     if [ -z "${candidates}" ]; then
