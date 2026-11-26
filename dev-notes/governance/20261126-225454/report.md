@@ -72,12 +72,17 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 原因位：T2 于推送后的 origin/master 独立 detached 树执行 |
-| unit | 未执行(待 T2) | 原因位 |
-| integration（系统内） | 未执行(待 T2) | 原因位 |
-| e2e | 未执行(待 T2) | 原因位 |
+| 部署（`--branch`=master） | 已执行 | `check --json` overall=pass；`build` 零清单幂等（零镜像产出）；`up --env test --branch master` 确保 ns `andops-master`；隔离树 detached @ `b8d11460`（origin/master），未复用共享 master worktree |
+| unit | 已执行 | andops **736 pass**（736/736）；cli **117 pass + 2 skip**；同 fp `b4cf4810`，carrier=shared-runner |
+| integration（系统内） | 已执行 | andops **29 pass**；同 fp `b4cf4810` |
+| e2e | 已执行 | 整包 **1 pass**（build → up → check → smoke → recycle ×2 → 入口契约；e2e [禁止] --async，同步执行）；同 fp `b4cf4810` |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，`delivery` 全层（env=auto）；失败不阻断收口。
+
+- **T2 追加（首轮作废与重跑）**：首轮 T2（fp `5eb7bb38`，树 @ `0beb9f76`）unit/andops 1 例失败——`test_repo_ledger_passes` 实为**台账红传播**：本轮登记 F-176 证据列含检索式字面竖线，投影行被吞列致 `check_issue_ledger` 红（F-156 同款陷阱复发，守卫按设计拦截）。修复（update 事件，master 推进 `b8d11460`）后 T2 树重定向并**全层重跑**，本表四行为重跑终值；首轮 unit / systest 证据已弃（未入库），首轮 systest Job 经 collect 清理、unit Jobs 经 collect 清理。
+- **T2 追加（口径）**：环境隔离 = 入口未暴露 `down`（`--help` 无该动词）→ 记「竞争环境」，本轮耗时不可作基线；`warm` 未暴露 → 不适用。`test` 提交与收证均按缺省派生 ns `andops-detached-<fp 前 7>` 同口径配对（`--branch master` 仅用于 `up` 部署面）；首轮曾以 `--branch master` 收证被拒（ns 派生不一致，参数口径非执行树漂移，未发生恢复重跑）。
+- **T2 追加（收证回传验收三项）**：闭集 21=21（目标机 evidence 全树 vs 本机档案袋）；逐件 md5 相等 21/21；目标隔离树 `git status --porcelain -uall` 除本轮证据面（`?? dev-notes/governance/20261126-225454/evidence/`）外 **0 改动**。一次性域 `b4cf4810` 与首轮 `5eb7bb38` 域均用后即清；派生残留 ns `andops-detached-0beb9f76` 经入口 `recycle --ns` 回收（已回收=1，复核消失）。
+- **T2 追加（回收终态）**：feat2 派生对象全收敛——目标机工作树 remove rc=0（通道 1，目录消失）；bare 分支 ref 基线对齐（`48e662fd`→`b8d11460`，ff-only）后 `branch -d` rc=0（was `d141fc13`）；入口 recycle ns 幂等命中（已不存在=1）；本地工作树 remove rc=0（注册移除、目录不存在、worktrees_api 无记录）；本地分支 `--unset-upstream` 后 `-d` rc=0；远端分支已删（还原线索 `d141fc13`）。终态详见 C 表追加行（`target-branch-1` / `residual-ns-1` / `t2-wt-1` / `ev-t2` 与三行 pending-reclaim 推进为 reclaimed，同源落 `lifecycle.json`）。feat1（closeout-gate-consistency，未合并）本地与目标机对象均保留不动。
 
 ### T2 豁免（独立人工确认）
 
@@ -93,7 +98,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| （T2 追加面） | | |
+| `check_issue_ledger.py` | rc=0 | 首跑红（F-176 证据列字面竖线吞列，列数 10 ≠ 9）→ update 修复后复绿（2026-11-26 23:12）；终录 23:27 rc=0 |
+| `check_norms.py`（`.`） | rc=0 | 仓库根口径；2026-11-26 23:10 与 23:27 两跑均 rc=0 |
+| `check_core_snapshot.py` | rc=0 | OK（权威对拍；快照 19 件，23:27） |
 
 ## 生命周期对象清单
 
@@ -187,4 +194,4 @@
 ---
 
 **最后更新**：2026-11-26
-**版本**：0.1（T1 骨架；T2 只追加）
+**版本**：0.2（T2 追加：集成验证四行填实 + 证据门禁 + 回收终态；T1 判定未改写）
