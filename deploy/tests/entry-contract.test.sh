@@ -1609,6 +1609,50 @@ rc=0; ANDOPS_HOME="${PHOME2}" bash "${ENTRY}" prune --scope tmp --dry-run >"${PO
 t "(20-d) 空集 not_applicable rc=0" "0" "$rc"
 t "(20-d) 文案含 not_applicable" "1" "$(grep -q 'not_applicable' "${POUT}" && echo 1 || echo 0)"
 
+# ================================================================
+# (21) recycle --reclaim-stale 守卫分类（F-61；离线，最小假 kubectl）
+# ================================================================
+N21="${WORK}/n21"; mkdir -p "${N21}/bin"
+cat >"${N21}/bin/kubectl" <<'K21'
+#!/usr/bin/env bash
+args="$*"
+pods="${K21_PODS:-}"; [ -n "${pods}" ] || pods='{"items":[]}'
+jobs="${K21_JOBS:-}"; [ -n "${jobs}" ] || jobs='{"items":[]}'
+case "${args}" in
+    "get ns "*) exit 0 ;;
+    *"get pods -o json"*) printf '%s\n' "${pods}" ;;
+    *"get jobs -o json"*) printf '%s\n' "${jobs}" ;;
+    *) exit 0 ;;
+esac
+K21
+chmod +x "${N21}/bin/kubectl"
+_start21() { "${PY}" -c 'import datetime,sys;d=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=int(sys.argv[1]));print(d.strftime("%Y-%m-%dT%H:%M:%SZ"))' "$1"; }
+_pods21() { "${PY}" -c '
+import json,sys
+start, mode = sys.argv[1], sys.argv[2]
+items = [] if mode == "none" else [{"metadata":{"name":"pod1","ownerReferences":[{"kind":"Job","name":"job1"}]},"status":{"phase":"Running","startTime":start}}]
+print(json.dumps({"items": items}))
+' "$1" "$2"; }
+K21_JOBS='{"items":[{"metadata":{"name":"job1"},"spec":{"activeDeadlineSeconds":60}}]}'
+HPODS_NOW="$(_pods21 "$(_start21 0)" jobpod)"
+HPODS_OLD="$(_pods21 "$(_start21 1)" jobpod)"
+HPODS_NONE="$(_pods21 "$(_start21 0)" none)"
+_run21() { # $1=pods $2=额外参数
+    rc=0
+    PATH="${N21}/bin:${PATH}" K21_PODS="$1" K21_JOBS="${K21_JOBS}" bash "${ENTRY}" recycle --env test --branch "${BRANCH}-21" $2 >"${N21}/out" 2>&1 || rc=$?
+}
+_run21 "${HPODS_NOW}" ""
+t "(21-a) 健康 Running 拒收（rc=0 合法成功态）" "0" "$rc"
+t "(21-a) 文案含「不应删」" "1" "$(grep -q '不应删' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_NOW}" "--reclaim-stale"
+t "(21-b) 健康 Running + 开关仍拒收" "1" "$(grep -q '不应删' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_OLD}" ""
+t "(21-c) 全 stale 无开关拒收" "1" "$(grep -q 'flag-missing' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_OLD}" "--reclaim-stale"
+t "(21-d) 全 stale + 开关放行" "1" "$(grep -q 'stale 判定通过' "${N21}/out" && echo 1 || echo 0)"
+_run21 "${HPODS_NONE}" ""
+t "(21-e) 无 Running 通过" "1" "$(grep -q '防护通过' "${N21}/out" && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

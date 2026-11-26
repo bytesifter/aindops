@@ -147,6 +147,8 @@
 3. **判据**：候选 digest 若被快照中**任一**引用（排除目标自身）共享，[禁止] 删除；否则删除。
 4. **四态报告 + 退出码**：逐项报 **已回收** / **已不存在**（幂等重入命中）/ **仍被引用**（合法成功态，附引用方）/ **删除失败**。前三态不判失败；存在「删除失败」→ 汇总后**非零退出**，[禁止] 静默吞掉。
 
+[必须] **`recycle` 的运行态防护与 stale 越权**：目标 `ns` 内含 `phase=Running` 的 pod 时 [必须] 拒收回（防共享 runner 镜像被目标 ns 自撑排除后误删，见 §八）；唯一例外 = **全部** Running pod 都属 Job 且 `now > startTime + activeDeadlineSeconds + deploy.reclaim_stale_grace_seconds`（「stale」判定），且调用方显式给 `--reclaim-stale`。越权时 [必须] 逐 pod 输出 `name / startTime / deadline / overdue-seconds`；任一项不满足、或未给开关，一律拒收；[禁止] 自动放行、[禁止] 以 `--force` 代替该判据。
+
 [必须] **边界**：引用判据以**本机集群**为界；成立前提是 registry 的全部消费者均在本机集群内。跨机共享 registry 时该前提不成立，属**已命名缺口**（§四），[禁止] 以「未发现引用」断言「无引用」。
 
 [必须] **`prune` 的三条**：

@@ -32,7 +32,7 @@ usage() {
   wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]
                                              burst 式等待 Job 终态（rc 词汇 0/1/2/3）
   smoke                                      ns 与入口自身存活快判
-  recycle --env <env> --branch <分支> [--ns <ns>]   幂等回收（显式指认形态供存量迁移）
+  recycle --env <env> --branch <分支> [--ns <ns>] [--reclaim-stale]   幂等回收（--reclaim-stale 仅对「全部 Running 均为超 deadline 的 Job pod」生效）
   prune [--dry-run] [--yes] [--scope images|tmp|all]  应用制品 / 一次性域清理（人工确认后执行；无候选即空操作）
 EOF
 }
@@ -1776,6 +1776,12 @@ _recycle_image_digest() { # <image-ref> -> digest（stdout）；rc0=本 registry
     printf '%s' "${digest}"
 }
 
+def_deploy_reclaim_grace() { # 读 norms/agents-defaults.yaml deploy.reclaim_stale_grace_seconds；缺键兜底 300
+    local raw
+    raw="$(sed -n 's/^[[:space:]]*reclaim_stale_grace_seconds:[[:space:]]*//p' norms/agents-defaults.yaml 2>/dev/null | head -1 | tr -d ' "')"
+    case "${raw}" in ''|*[!0-9]*) printf '300' ;; *) printf '%s' "${raw}" ;; esac
+}
+
 def_deploy_tmp_age_days() { # 读 norms/agents-defaults.yaml deploy.tmp_reclaim_age_days；缺键兜底 7
     local raw
     raw="$(sed -n 's/^[[:space:]]*tmp_reclaim_age_days:[[:space:]]*//p' norms/agents-defaults.yaml 2>/dev/null | head -1 | tr -d ' "')"
@@ -1891,12 +1897,13 @@ ns_state() { # $1=ns → stdout = present|absent|unreachable（F-82：执行侧�
 }
 
 verb_recycle() {
-    local ns=""
+    local ns="" reclaim_stale=0
     while [ $# -gt 0 ]; do
         case "$1" in
             --ns) ns="$2"; shift 2 ;;
             --env) shift 2 ;;
             --branch) BRANCH="$2"; shift 2 ;;
+            --reclaim-stale) reclaim_stale=1; shift ;;
             --json) AM_JSON=1; shift ;;   # --json 可出现在 --env/--branch 之后（主解析器遇 --ns/--env 即 break），此处兜底置位
             *) die "recycle：未知参数 $1" ;;
         esac
@@ -1922,16 +1929,87 @@ verb_recycle() {
     # F-82：防护自身读取失败（连接类）[禁止] 视为「无 Running」静默放行——NotFound = ns 已消失
     # （跳过防护，交幂等路径收口），其余失败 = 判据不可得（hard_stop，零删除全停）。
     if [ -z "${hard_stop}" ]; then
-        local guard_out guard_err guard_rc=0
+        local guard_err guard_rc=0 pod_json job_json pod_f job_f verdict
         guard_err="$(mktemp)"
-        guard_out="$(kubectl -n "${ns}" get pods --no-headers 2>"${guard_err}")" || guard_rc=$?
+        pod_json="$(kubectl -n "${ns}" get pods -o json 2>"${guard_err}")" || guard_rc=$?
+        job_json="$(kubectl -n "${ns}" get jobs -o json 2>>"${guard_err}")" || guard_rc=$?
         if [ "${guard_rc}" -ne 0 ] && ! grep -qi 'not found' "${guard_err}"; then
             hard_stop="判据不可得：F-36 防护读运行态失败（$(head -c 200 "${guard_err}" | tr '\n' ' ')；保守不回收，零删除全停）"
-        elif [ "${guard_rc}" -eq 0 ] && printf '%s\n' "${guard_out}" | grep -q " Running"; then
-            printf 'recycle %s：不应删（目标 ns 含运行中 pod，拒收回：%s）\n' "${ns}" \
-                "$(printf '%s\n' "${guard_out}" | awk '{print $1}' | paste -sd, -)"
-            rm -f "${guard_err}"
-            return 0
+        elif [ "${guard_rc}" -eq 0 ]; then
+            pod_f="$(mktemp)"; job_f="$(mktemp)"
+            printf '%s' "${pod_json}" >"${pod_f}"
+            printf '%s' "${job_json}" >"${job_f}"
+            local py grace
+            grace="$(def_deploy_reclaim_grace)"
+            if ! py="$(command -v python3 || command -v python)"; then
+                hard_stop="判据不可得：F-36 防护分类需要 python（执行侧缺失）——零删除全停"
+            else
+                verdict="$("${py}" - "${pod_f}" "${job_f}" "${reclaim_stale}" "${grace}" <<'PYEOF'
+import datetime, json, sys
+
+pod_path, job_path, flag, grace = sys.argv[1:5]
+with open(pod_path, encoding="utf-8") as handle:
+    pods = json.load(handle).get("items") or []
+with open(job_path, encoding="utf-8") as handle:
+    jobs = json.load(handle).get("items") or []
+job_specs = {j.get("metadata", {}).get("name"): (j.get("spec") or {}).get("activeDeadlineSeconds") for j in jobs}
+running = [p for p in pods if (p.get("status") or {}).get("phase") == "Running"]
+if not running:
+    print("empty")
+    sys.exit(0)
+now = datetime.datetime.now(datetime.timezone.utc)
+stale, healthy = [], []
+for p in running:
+    name = p.get("metadata", {}).get("name", "?")
+    owners = p.get("metadata", {}).get("ownerReferences") or []
+    job = owners[0].get("name") if owners else ""
+    deadline = job_specs.get(job)
+    start = (p.get("status") or {}).get("startTime")
+    if not deadline or not start:
+        healthy.append((name, "no-deadline-or-owner"))
+        continue
+    try:
+        started = datetime.datetime.fromisoformat(start.replace("Z", "+00:00"))
+    except ValueError:
+        healthy.append((name, "startTime-unparsable"))
+        continue
+    overdue = int((now - started).total_seconds()) - int(deadline)
+    if overdue > int(grace):
+        stale.append((name, overdue))
+    else:
+        healthy.append((name, "within-deadline"))
+if healthy or flag != "1":
+    print("refuse")
+    for name, why in healthy:
+        print(f"healthy {name} {why}")
+    if not healthy:
+        print(f"flag-missing {len(stale)} stale")
+elif stale:
+    print("allow")
+    for name, overdue in stale:
+        print(f"stale {name} {overdue}")
+else:
+    print("refuse")
+PYEOF
+)"
+                case "$(printf '%s\n' "${verdict}" | head -1)" in
+                    empty)
+                        printf 'recycle %s：ns 内无运行中 pod（防护通过）\n' "${ns}"
+                        ;;
+                    refuse)
+                        printf 'recycle %s：不应删（目标 ns 含运行中 pod，拒收回）\n' "${ns}"
+                        printf '%s\n' "${verdict}" | sed '1d' | sed 's/^/  /' >&2
+                        rm -f "${guard_err}" "${pod_f}" "${job_f}"
+                        return 0 ;;
+                    allow)
+                        printf 'recycle %s：stale 判定通过（--reclaim-stale）\n' "${ns}"
+                        printf '%s\n' "${verdict}" | sed '1d' | sed 's/^/  /' >&2
+                        ;;
+                    *)
+                        hard_stop="判据不可得：F-36 防护分类输出不可解析（${verdict}）——零删除全停" ;;
+                esac
+            fi
+            rm -f "${pod_f}" "${job_f}"
         fi
         rm -f "${guard_err}"
     fi
