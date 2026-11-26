@@ -116,6 +116,16 @@ if [ "${RC_KSTUB_MODE:-}" = "unreachable" ]; then
     printf 'The connection to the server 127.0.0.1:6443 was refused - did you specify the right host or port?\n' >&2
     exit 1
 fi
+# F-61 守卫读取面（pods / jobs 的 `-o json` 形态，调用可能带前置 `-n <ns>`）：
+# 默认空集（等价「ns 内无 Running pod」）；需要 stale 场景时用 RC_PODS_JSON / RC_JOBS_JSON 覆写。
+case "$*" in
+    *"get pods -o json"*)
+        v="${RC_PODS_JSON:-}"; [ -n "${v}" ] || v='{"items":[]}'
+        printf '%s\n' "${v}"; exit 0 ;;
+    *"get jobs -o json"*)
+        v="${RC_JOBS_JSON:-}"; [ -n "${v}" ] || v='{"items":[]}'
+        printf '%s\n' "${v}"; exit 0 ;;
+esac
 case "$1:$2" in
     get:ns)
         # F-82 ns-notfound 档：get ns 恒 NotFound（真幂等重入分类的回归锁 (5-l) 输入面）
