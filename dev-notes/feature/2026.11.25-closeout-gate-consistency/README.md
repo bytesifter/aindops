@@ -13,7 +13,7 @@
 - **F-161** `create-lifecycle-json-at-qualify`：`e6a318e6` 已实现（`lifecycle_instance` 门禁 + verify-standards 第 9 / 12 门），归档 tasks 全完成；同上。
 
 **批次**：2026.11.25
-**change 清单**：fix-norms-root-arg, wire-triad-producer, define-session-handoff, check-stance-declaration, unify-change-list-separator
+**change 清单**：fix-norms-root-arg, wire-triad-producer, define-session-handoff, check-stance-declaration, unify-change-list-separator, scope-iteration-gates
 **内容面**：code
 
 **最后更新**：2026-11-25

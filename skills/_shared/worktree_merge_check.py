@@ -257,21 +257,30 @@ def touched_iterations(dirpath, base="master", ref="HEAD"):
     return {"kept": kept, "excluded": excluded}
 
 
-def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
+def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD", iteration=None):
     """迭代 ↔ change 双向核对（norms/flow/AGENTS-openspec.md §六，替代分支基数判定）。
 
     返回 dict：`{status, profile, carried, iterations, declared, orphans, undeclared,
     legacy, notes, reasons}`。
-      - A1 每个携带 change 必须被某个被触碰迭代的清单声明 -> 否则「孤儿 change」；
+      - A1 每个携带 change 必须被**本迭代**清单声明 -> 否则「孤儿 change」；
       - A2 每个清单成员必须 ∈ 携带集 -> 否则「声明了没做」；
       - 旧格式（迭代缺 `**change 清单**`）-> 记 notes 不阻断（`legacy` 列出）。
+
+    **判定面 = 当前迭代**（`iteration` 给定即只判它）：分支 ↔ 迭代是一对一身份链；
+    「顺手改到的其他迭代目录」（如历史 `lifecycle.json` 修复）[禁止] 拖入判定面——
+    历史债由台账 / 审计面统一记录与修复，不阻塞后续迭代（change scope-iteration-gates D1）。
+    `iteration` 缺省时回退「本分支触碰的迭代」（兼容非 judge 调用）。
     `removal` 档同样跑本判定（移除交付也要清单），只是不做四关系与三件套。
     """
     paths = wbc.changed_paths(dirpath, base, ref)
     carried = sorted(wbc.carried_from_paths(paths))
-    touched = touched_iterations(dirpath, base, ref)
-    iters = touched["kept"]
-    excluded_iterations = touched["excluded"]
+    if iteration:
+        iters = [iteration]
+        excluded_iterations = []
+    else:
+        touched = touched_iterations(dirpath, base, ref)
+        iters = touched["kept"]
+        excluded_iterations = touched["excluded"]
     declared = {}
     legacy = []
     batches = {}
@@ -1860,7 +1869,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     # 分支绑定基数（AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）：堆叠分支
     # fail-closed；纯文档豁免不覆盖本判定（豁免对象是三件套与测试义务，绑定属 git 结构面）。
-    binding = iteration_binding(dirpath, review_base, profile, ref)
+    binding = iteration_binding(dirpath, review_base, profile, ref, iteration=iteration)
     reasons.extend(binding["reasons"])
     notes.extend(binding["notes"])
 

@@ -1804,6 +1804,29 @@ def test_iteration_binding_invalid_separator_blocks(tmp_path):
     assert any("非法分隔符" in x for x in r["reasons"])
 
 
+def test_iteration_binding_scoped_to_current_iteration(tmp_path):
+    """历史迭代被触碰不影响当前迭代判定（change scope-iteration-gates D1）。
+
+    场景：本迭代 + 另一历史迭代（其 README 声明一条未携带的历史 change，
+    且其 lifecycle.json 被本轮修改）——旧行为会把历史迭代拉入判定面 → 假「声明了没做」；
+    收窄后判定面 = 当前迭代，binding 保持 ok。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare_changes(tmp_path, ["feature-x"])
+    _write(
+        tmp_path,
+        "dev-notes/feature/2026.11.08-old/README.md",
+        "# 迭代：old\n\n**批次**：2026.11.08\n**change 清单**：legacy-change\n",
+    )
+    _write(tmp_path, "dev-notes/feature/2026.11.08-old/lifecycle.json", "{}\n")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    b = r["iteration_binding"]
+    assert b["iterations"] == [ITER]
+    assert b["status"] == "ok"
+    assert b["undeclared"] == []
+
+
 def test_iteration_binding_orphan_change_blocks(tmp_path):
     """清单声明的 change 之外还有携带项 -> 孤儿 change，fail-closed。"""
     git = _git_repo(tmp_path)

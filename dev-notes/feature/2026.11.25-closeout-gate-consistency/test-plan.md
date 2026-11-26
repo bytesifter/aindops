@@ -31,4 +31,5 @@ layer_stances:
 - R-4：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q -k stance` 全绿（矛盾阻断 / 合法豁免 / 无声明面三态）。
 - R-5：`python -m pytest skills/_shared/tests/test_worktree_merge_check.py -q -k docs_triad` 全绿；缺件 reason 含 `/and-iteration-draft`。
 - R-6：`integration-standards.md` §五 两支可检索；`norms/core/reclaim-contract.md` §三 含 `blocked-host` 两来源。
+- R-7：`pytest ... -k "iteration_binding or iteration_filter"` 全绿；本迭代 `--iteration` 形态 rc=0、缺省全仓仍 rc=1（构造历史脏数据场景）。
 - 全量 unit：`python -m pytest skills/_shared/tests` 全绿（本轮基线 709 passed）。
