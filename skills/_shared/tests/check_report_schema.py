@@ -19,6 +19,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+SHARED = Path(__file__).resolve().parents[1]
+if str(SHARED) not in sys.path:
+    sys.path.insert(0, str(SHARED))
+import dev_notes_layout  # noqa: E402
+
 SCHEMA_DIR = ROOT / "skills" / "_shared" / "templates" / "reports"
 TEMPLATE_DIR = ROOT / "skills" / "_shared" / "templates"
 
@@ -26,6 +31,22 @@ SECTION_RE = re.compile(r"^\s*(\d+)\.\s+(.+?)\s*$")
 OPTIONAL_RE = re.compile(r"^\s*-\s+(.+?)(\s*（optional）)?\s*$")
 TABLE_RE = re.compile(r"^\s*-\s+(.+?)：`([^`]+)`\s*$")
 H2_RE = re.compile(r"^##\s+(.+?)\s*$")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
+
+def _section_has_content(body: str) -> bool:
+    """必填节非空判据：去掉 HTML 注释 / 标题 / 表格分隔行 / 模板占位后仍有实义行。"""
+    text = COMMENT_RE.sub("", body)
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if set(s) <= set("|-: "):
+            continue
+        if dev_notes_layout.is_placeholder_line(s):
+            continue
+        return True
+    return False
 
 
 def _fence_text(text: str) -> str:
@@ -65,17 +86,23 @@ def parse_schema(path: Path) -> dict:
 
 
 def parse_markdown(path: Path) -> dict:
-    """解析骨架 / 实际报告：H2 标题序列 + 各表列名。"""
+    """解析骨架 / 实际报告：H2 标题序列 + 各表列名 + 各节正文（用于非空判据）。"""
     text = _fence_text(path.read_text(encoding="utf-8"))
     headings: list[str] = []
     tables: list[list[str]] = []
+    bodies: dict[str, list[str]] = {}
     in_table = False
+    current: str | None = None
     for line in text.splitlines():
         m = H2_RE.match(line)
         if m:
-            headings.append(m.group(1).strip())
+            current = m.group(1).strip()
+            headings.append(current)
+            bodies[current] = []
             in_table = False
             continue
+        if current is not None:
+            bodies[current].append(line)
         if line.strip().startswith("|"):
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if not in_table:
@@ -83,7 +110,7 @@ def parse_markdown(path: Path) -> dict:
                 in_table = True
         else:
             in_table = False
-    return {"headings": headings, "tables": tables}
+    return {"headings": headings, "tables": tables, "bodies": bodies}
 
 
 def _norm(title: str) -> str:
@@ -91,7 +118,7 @@ def _norm(title: str) -> str:
     return re.sub(r"（optional）|\(optional\)|（[^）]*）|\([^)]*\)", "", title).strip()
 
 
-def check(schema: dict, doc: dict, *, require_all: bool) -> list[str]:
+def check(schema: dict, doc: dict, *, require_all: bool, require_nonempty: bool = False) -> list[str]:
     findings: list[str] = []
     headings = [_norm(h) for h in doc["headings"]]
     required = [_norm(s) for s in schema["required"]]
@@ -101,6 +128,13 @@ def check(schema: dict, doc: dict, *, require_all: bool) -> list[str]:
     present = [h for h in headings if h in required]
     if len(present) != len(required) or present != required:
         findings.append(f"必填小节顺序不符：期望 {required}，实际 {present}")
+    if require_nonempty:
+        bodies = doc.get("bodies") or {}
+        for title, body in bodies.items():
+            if _norm(title) not in required:
+                continue
+            if not _section_has_content("\n".join(body)):
+                findings.append(f"必填小节为空：{title}")
     if require_all:
         doc_cols = [[_norm(c) for c in row] for row in doc["tables"]]
         for name, cols in schema["tables"].items():
@@ -131,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                 findings.append(f"报告不存在：{doc_path}")
                 continue
             findings.extend(f"{type_name}: {f}" for f in check(schema, parse_markdown(doc_path),
-                                                              require_all=False))
+                                                              require_all=False, require_nonempty=True))
         else:
             tpl = TEMPLATE_DIR / f"{type_name}-report.md"
             if not tpl.is_file():
