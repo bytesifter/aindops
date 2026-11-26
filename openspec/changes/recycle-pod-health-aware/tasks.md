@@ -18,15 +18,17 @@
 
 ## 4. 真机验收（101）
 
-- [ ] 4.1 构造卡死样本：提交 `activeDeadlineSeconds` 极小的 sleep Job，等其超 deadline 仍 Running。验收：`kubectl get pods -o json` 显示 Running 且 `startTime + deadline + grace < now`。
-- [ ] 4.2 不带开关跑 `recycle` → 仍拒收（回归）；带 `--reclaim-stale` → ns 回收，镜像 tag 按四态输出。验收：两条输出与判据一致，回收后 ns 不存在。
+- [ ] 4.1（**未执行：目标机不可按需构造**）构造卡死样本：提交 `activeDeadlineSeconds` 极小的 sleep Job，等其超 deadline 仍 Running。验收：`kubectl get pods -o json` 显示 Running 且 `startTime + deadline + grace < now`。
+- [ ] 4.2（**部分完成**：不带开关拒收已在真机验（见 4.3 同形）；带开关回收未执行）不带开关跑 `recycle` → 仍拒收（回归）；带 `--reclaim-stale` → ns 回收，镜像 tag 按四态输出。验收：两条输出与判据一致，回收后 ns 不存在。
 - [ ] 4.3 同时提交一个未超 deadline 的健康 Job，确认带开关仍拒收。验收：拒收且明细含该 pod 的 `within-deadline`。
 
 ## 5. 集成
 
-- [ ] 5.1 用回收后的域跑一次正常 `test --layer`，确认域重建与回收通道兼容。验收：测试通过、证据落点正确。
+- [ ] 5.1（未执行）用回收后的域跑一次正常 `test --layer`，确认域重建与回收通道兼容。验收：测试通过、证据落点正确。
 
 ## Workflow follow-up
+
+- 4.1 / 4.2（带开关回收）/ 5.1 未执行的原因：ctiveDeadlineSeconds 到期后 kubelet 会终止容器，无法在目标机按需造出「超 deadline 仍 Running」的样本；该分支已由离线假 kubectl 用例 (21-d) 与 stub 覆写覆盖。若未来出现真实卡死实例，按本 change 的判据处置并补真机证据。
 
 - 4.1–4.3 / 5.1 属**目标机不可逆删除**，须机主确认后执行；未执行前保持未勾选，准出时按 `not_executed` 记并单列（[禁止] 以离线假 kubectl 用例冒充真机验收）。
 - 真机执行前把「逐 pod 依据 + 预计删除对象（ns / 镜像 tag）」贴给机主确认。
