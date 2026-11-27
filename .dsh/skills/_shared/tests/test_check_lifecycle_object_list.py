@@ -275,3 +275,49 @@ def test_iter_json_files_finds_iteration_instance(tmp_path: Path):
     f = it / "lifecycle.json"
     f.write_text(json.dumps({"objects": []}), encoding="utf-8")
     assert f in iter_json_files(root)
+
+DELETE_SESSION_OK = "| delete-session | discard | session | deleted | and-feature-discard | archive-session | required | 未归档 → blocked | C 行 | 失败即停 |"
+DELETE_SESSION_BAD = "| delete-session | discard / tidy | session | deleted | and-feature-discard / and-env-tidy | archive-session | required | 未归档 → blocked | C 行 | 失败即停 |"
+
+
+def _contract_with(tmp_path: Path, delete_row: str):
+    text = CONTRACT.replace("| audit | tidy |", delete_row + "\n| audit | tidy |")
+    ref = tmp_path / "c.md"
+    ref.write_text(text, encoding="utf-8")
+    return parse_contract(ref)
+
+
+def test_delete_session_single_owner_ok(tmp_path: Path):
+    """B 表 delete-session 单 owner（discard）→ 契约解析无 issue。"""
+    _, _, issues, _ = _contract_with(tmp_path, DELETE_SESSION_OK)
+    assert issues == []
+
+
+def test_delete_session_tidy_executor_flagged(tmp_path: Path):
+    """B 表 delete-session executor 含 tidy → 与 A 表「discard 实删唯一」矛盾，判红。"""
+    _, _, issues, _ = _contract_with(tmp_path, DELETE_SESSION_BAD)
+    assert any("delete-session" in i for i in issues), issues
+
+
+def test_blocked_shell_now_valid(ctx):
+    """`blocked-shell` 入闭集后合法（载体被进程占用 / 可退避重试）。"""
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(state="blocked", blocked="blocked-shell"), 0, objects, actions, "t", issues)
+    assert issues == [], issues
+
+
+def test_blocked_out_of_set_still_flagged(ctx):
+    """闭集外原因仍红（扩项不放宽判据强度）。"""
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(state="blocked", blocked="blocked-foo"), 0, objects, actions, "t", issues)
+    assert any("blocked 原因非法" in i for i in issues), issues
+
+
+def test_next_action_dash_still_flagged(ctx):
+    """`next_action: "-"` 仍红（占位符不作为 null 的宽容读法）。"""
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(obj(next_action="-"), 0, objects, actions, "t", issues)
+    assert any("next_action" in i for i in issues), issues
