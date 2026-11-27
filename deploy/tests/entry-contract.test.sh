@@ -1899,7 +1899,7 @@ t "(27-a) Job 模板声明 requests.cpu（取值来自 deploy 段）" "1" "$(gre
 t "(27-b) Job 模板声明 requests.memory（取值来自 deploy 段）" "1" "$(grep -qF -- 'memory: "${JOB_MEM_REQUEST}"' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-c) Job 模板不含 limits（禁 limits 的硬约束）" "0" "$(grep -c -- 'limits:' "${ENTRY}" || true)"
 t "(27-d) 控制律接收同层单位数（折减接线）" "1" "$(grep -qF -- 'control_law_workers "${layer}" "${spec_app}" "${units_n}"' "${ENTRY}" && echo 1 || echo 0)"
-t "(27-e) evidence 记 units / unit_share（可复算折减）" "1" "$(grep -qF -- '\"units\":%s,\"unit_share\":%s' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-e) evidence 记 units / unit_share（可复算折减）" "1" "$(grep -qF -- '"units":%s,"unit_share":%s' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-f) 提交时刻留痕（submit_at.txt，供 elapsed）" "1" "$(grep -qF -- 'submit_at=' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-g) collect 后置证据落盘断言（空证据 fail-closed）" "1" "$(grep -qF -- '证据未落盘' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-h) 删 Job 前采集容器终态原因（OOM 可采）" "1" "$(grep -qF -- 'last_terminated_reason' "${ENTRY}" && echo 1 || echo 0)"
