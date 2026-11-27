@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 // 测试辅助：临时项目 / fake AndOps 源仓库 / 临时 ANDOPS_HOME / CLI spawn / 目录快照
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
@@ -105,6 +106,12 @@ export async function runNode(args, options = {}) {
 /** spawn CLI（不依赖全局 and），显式清理 ANDOPS_* 环境变量 */
 export async function runCli(args, options = {}) {
   return runNode([BIN, ...args], options);
+}
+
+/** 断言退出码：失败消息默认带 stderr（含 [runner-diagnostics]），使「被环境杀」与「业务失败」在 junit 里可读 */
+export function assertCode(result, expected, extra = "") {
+  const detail = [extra, result?.stderr].filter(Boolean).join("\n");
+  assert.equal(result?.code, expected, detail);
 }
 
 export async function readJsonFile(file) {

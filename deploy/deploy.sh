@@ -1460,7 +1460,26 @@ verb_test() {
             EVIDENCE_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"suite_max_elapsed":%s,"target_seconds":%s,"law":"v1"}' \
                 "${col_workers}" "${col_units}" "${col_share}" "${DV_SUITES_MAX:-0}" "${STAGE_TARGET}")"
             rundir="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-${fp_full:0:7}/${col_layer}/${col_unit}"
+            # OOM 取证（design D7）：删 Job 之前抓容器终态原因（Job 收证即删，事后不可采）
+            local pod_reason
+            pod_reason="$(kubectl get pods -n "${ns_col}" -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.lastState.terminated.reason}{"\n"}{end}{end}' 2>/dev/null | grep -v '^$' | sort -u | head -1 || true)"
             evidence_emit "${col_layer}" "${DV_STATUS}" "${DV_REASON}" "${dom_rc}/junit.xml" "${rundir}" "${DV_COUNTS}" "${dom_rc}" "${col_unit}" "${carrier}"
+            if [ -n "${pod_reason:-}" ] && [ -s "${latest_rc}/summary.json" ]; then
+                python3 - "${latest_rc}/summary.json" "${pod_reason}" <<'PYEOF'
+import json, sys
+path, reason = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as f:
+    doc = json.load(f)
+doc.setdefault("runner", {})["last_terminated_reason"] = reason
+with open(path, "w", encoding="utf-8") as f:
+    f.write(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+PYEOF
+            fi
+            # 证据落盘断言（design D7）：collect 自报成功却零证据 = 结论不可复核，[禁止] 静默通过
+            if [ ! -s "${latest_rc}/summary.json" ]; then
+                printf 'collect：证据未落盘（%s/summary.json 缺失或为空）——[禁止] 以「完成」冒充已取证\n' "${latest_rc}" >&2
+                return 1
+            fi
             log "收证：${dom_rc}/ -> ${latest_rc}/（${job}；status=${DV_STATUS}）"
         fi
         if [ -f "${handle_file}" ]; then

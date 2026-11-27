@@ -1901,6 +1901,10 @@ t "(27-c) Job 模板不含 limits（禁 limits 的硬约束）" "0" "$(grep -c -
 t "(27-d) 控制律接收同层单位数（折减接线）" "1" "$(grep -qF -- 'control_law_workers "${layer}" "${spec_app}" "${units_n}"' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-e) evidence 记 units / unit_share（可复算折减）" "1" "$(grep -qF -- '\"units\":%s,\"unit_share\":%s' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-f) 提交时刻留痕（submit_at.txt，供 elapsed）" "1" "$(grep -qF -- 'submit_at=' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-g) collect 后置证据落盘断言（空证据 fail-closed）" "1" "$(grep -qF -- '证据未落盘' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-h) 删 Job 前采集容器终态原因（OOM 可采）" "1" "$(grep -qF -- 'last_terminated_reason' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-i) assertCode 导出（断言失败默认带 stderr）" "1" "$(grep -qF -- 'export function assertCode' "${REPO_ROOT}/cli/test/helpers.mjs" && echo 1 || echo 0)"
+t "(27-j) 22 处裸断言已改造（无消息形态残留为 0）" "0" "$(grep -cE 'assert\.equal\(\s*[A-Za-z_]+\.code,\s*[^,()]+\)' "${REPO_ROOT}"/cli/test/*.mjs 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
