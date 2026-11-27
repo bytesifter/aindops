@@ -1398,6 +1398,9 @@ t "(14-l) --iteration 命中但页脚声明别的分支：fail-closed" "RC=1" "$
 t "(14-l) stderr 点名页脚不符" "1" "$(grep -q '页脚声明分支' "${ERR8}" && echo 1 || echo 0)"
 t "(14-m) verb_test 解析 --iteration（源码形态守卫）" "1" "$(grep -qF -- '--iteration) ITERATION="$2"; shift 2 ;;' "${ENTRY}" && echo 1 || echo 0)"
 t "(14-m) usage 声明 --iteration" "1" "$(grep -qF -- '--iteration <迭代目录名>' "${ENTRY}" && echo 1 || echo 0)"
+# 探针目录立即移除：组 (15)~(21) 的脏树 / 快照判定以「排除面外无未跟踪件」为前提（F-02 用例 [禁止] 污染该前提）；
+# 组 (22) 重建同名探针后再跑按名解析用例。
+rm -rf "${P14A}" "${P14B}"; P14A=""; P14B=""
 
 # (15) F-46：e2e 契约步不继承调用方证据面（离线断言二条）
 #   (15-a) 机制自证：`env -u` 确实清空 EV_ROOT / EV_LATEST（桩子进程输出）
@@ -1721,8 +1724,14 @@ t "(21-e) 无 Running 通过" "1" "$(grep -q '防护通过' "${N21}/out" && echo
 # ================================================================
 # (22) 迭代目录按名解析（F-02；离线，AM_LIB_ONLY 直测 iter_dir_named）
 #      判据：--iteration 语义是「声明」——形态校验（单段 / 批次前缀 / 存在性）+ 页脚分支冲突
-#      fail-closed；[禁止] 模糊匹配与发明目录。探针目录由 group (14) 创建、cleanup 统一移除。
+#      fail-closed；[禁止] 模糊匹配与发明目录。探针目录此处重建、用例后即删（cleanup 兜底）。
 # ================================================================
+P14A="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-p14probe-$$"
+mkdir -p "${P14A}"
+printf '# 迭代：--iteration 探针\n\n**批次**：%s\n**change 清单**：p14probe\n' "$(date +%Y.%m.%d)" >"${P14A}/README.md"
+P14B="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-p14conflict-$$"
+mkdir -p "${P14B}"
+printf '# 迭代：页脚冲突探针\n\n**分支**：someone-elses-branch\n**批次**：%s\n' "$(date +%Y.%m.%d)" >"${P14B}/README.md"
 reset_lib
 run_lib "iter_dir_named '$(basename "${P14A}")' '${BRANCH}'"
 t "(22-a) 声明制页脚（无 **分支** 行）+ 目录存在 → 输出该目录" "1" "$(grep -qF "${P14A}" "${OUT}" && echo 1 || echo 0)"

@@ -1920,7 +1920,7 @@ for it in doc.get("items") or []:
     if (now - t).total_seconds() <= age * 86400:
         continue
     print(name)
-' "${age}"
+' "${age}" | tr -d '\r'   # Windows 宿主 python 的 stdout 会把 \n 写成 CRLF；候选行 [禁止] 带 CR
 }
 
 _prune_ns() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有删除失败；契约测试 ns 存量收敛（F-33）
@@ -1947,6 +1947,7 @@ _prune_ns() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有删除失败；�
     printf 'prune(ns): 候选=%d 项（形态 <ns>-contract-<ts>；年龄门 >%s 天；活跃性守卫=有活动对象即跳过）\n' "$(wc -l <"${list}")" "${age}"
     local ns ok=0 gone=0 live=0 fail=0 plan=0
     while IFS= read -r ns; do
+        ns="$(printf '%s' "${ns}" | tr -d '\r')"
         [ -n "${ns}" ] || continue
         if ! kubectl get ns "${ns}" >/dev/null 2>&1; then
             printf '  - %s：已不存在\n' "${ns}"; gone=$((gone + 1)); continue
