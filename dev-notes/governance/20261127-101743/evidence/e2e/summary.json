@@ -1,0 +1,16 @@
+{
+  "layer": "e2e",
+  "unit": null,
+  "status": "pass",
+  "code_fingerprint": "14e69dcebd84db252069fafac33ea8ada7ca287e5a1c81a429c10f54f8c259d4",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "timestamp": "2026-11-27T10:52:48+08:00",
+  "counts": {
+    "cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  }
+}

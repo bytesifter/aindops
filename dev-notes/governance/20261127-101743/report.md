@@ -70,12 +70,17 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 原因位：T2 于推送后的 origin/master 独立 detached 树执行 |
-| unit | 未执行(待 T2) | 原因位 |
-| integration（系统内） | 未执行(待 T2) | 原因位 |
-| e2e | 未执行(待 T2) | 原因位 |
+| 部署（`--branch`=master） | 已执行 | `check --json` overall=pass；`build` 零清单幂等；`up --env test --branch master` 确保 ns `andops-master`；隔离树 detached @ `18abdd44`（origin/master），未复用共享 master worktree |
+| unit | 已执行 | andops **755 pass**（755/755）；cli 首轮 **fail（2 例）→ 补跑第 1 轮 pass**（F-170 同款 spawn 链漂移，失败集随机）；全层 fp `14e69dce`，carrier=shared-runner |
+| integration（系统内） | 已执行 | andops **29 pass**；同 fp `14e69dce` |
+| e2e | 已执行 | 整包 **1 pass**（build → up → check → smoke → recycle ×2 → 入口契约；同步执行）；同 fp `14e69dce` |
 
 - 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，`delivery` 全层（env=auto）；失败不阻断收口。
+
+- **T2 追加（口径）**：环境隔离 = 入口未暴露 `down` → 记「竞争环境」，本轮耗时不可作基线；`warm` 未暴露 → 不适用。`test` 提交与收证按缺省派生 ns `andops-detached-<fp 前 7>` 同口径配对（`--branch master` 仅用于 `up` 部署面）。
+- **T2 追加（unit/cli 三轮记账）**：首轮 fail（115/117，2 例失败）、补跑第 1 轮即 pass——与 F-170（在册，shared-runner 并发下 Node spawn 链间歇失败、失败集随机漂移）定性一致；两轮证据全部入库（runs/ 逐目录），供复算。
+- **T2 追加（收证回传验收三项）**：闭集 24=24；逐件 md5 相等 24/24；目标隔离树 `git status --porcelain -uall` 除本轮证据面外 **0 改动**。一次性域 `14e69dce` 用后即清。
+- **T2 追加（回收终态）**：feat1 派生对象全收敛——目标机工作树通道 2（45 件逐件取证：44 EQ + 4 `.handle` 工具生成物（句柄值在 C 表 durable 行）+ `__pycache__` 白名单 tracked=0）restore + 白名单 clean 后 status 0、remove rc=0；bare 分支 ref 基线对齐（`48e662fd`→`18abdd44`，ff-only）后 `branch -d` rc=0（was `68ab6156`）；本地 `--unset-upstream` 后 `branch -d` rc=0（was `6be50d55`）、git 注册移除；本地空壳目录节点被占用删不掉（`blocked-shell`，内容 0 件——`worktree_shell_clean.py` 首次真实调用即崩溃，登记 F-182；手工退避 3 次失败）→ 交 `and-feature-discard` 兜底；会话 `f0da43df` 调用方点名 `archive_session` 已归档（检出清理 unknown，分支始终保留）。终态详见 C 表追加行与 `lifecycle.json`（30 行全终态）。
 
 ### T2 豁免（独立人工确认）
 
@@ -87,7 +92,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| （T2 追加面） | | |
+| `check_issue_ledger.py` | rc=0 | 2026-11-27 10:55（T2 证据入库前复跑，含本轮 9 close + F-182 register 后） |
+| `check_norms.py`（`.`） | rc=0 | 仓库根口径；2026-11-27 10:55 |
+| `check_core_snapshot.py` | rc=0 | OK（权威对拍；快照 19 件，10:55） |
 
 ## 生命周期对象清单
 
@@ -138,4 +145,4 @@
 ---
 
 **最后更新**：2026-11-27
-**版本**：0.1（T1 骨架；T2 只追加）
+**版本**：0.2（T2 追加：集成验证四行填实 + 证据门禁 + 回收终态；T1 判定未改写）
