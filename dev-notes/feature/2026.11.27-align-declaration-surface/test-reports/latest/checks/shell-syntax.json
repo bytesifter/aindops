@@ -1,0 +1,9 @@
+{
+  "name": "shell-syntax",
+  "unit": "andops",
+  "cmd": "bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh",
+  "rc": 0,
+  "code_fingerprint": "36b21aa5cc0e5f915e3550bdf92c2aee65b33bba098636a001cd6129df8034e4",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "ts": "2026-11-27T18:03:26+08:00"
+}
