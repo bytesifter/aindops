@@ -53,6 +53,8 @@
 
 [必须] **人挑选**：把候选（含归纳与丢失清单）呈现给人，由人**逐对象**授权（对象 + 理由）。未授权对象 [必须] 保留、不处置。
 
+[必须] **会话闲置复核门（入批与删除两面）**：会话候选须过闲置门方可处置——① **入批**：`idle ≥ idle_days` 者才进候选批清单，未过线者不入批；② **删除时刻**：对每个已授权会话 [必须] **复验实时 `idle`**（清单可跨轮滞留，「当时过线」不等于「删除时过线」），未过线 → 拒收、记 `blocked-human`、保留交人判，**不计异常**。`idle_days` 解析链与阈值口径指 `./governance-standards.md` §五（本处不复述数值与源链）。admit 轮刚归档的活跃会话因此不可在同一轮进入删除批。
+
 [必须] **逐对象复验（删前）**：对每个被授权对象，删除前 [必须] 以 git 实读复验其**实时**状态与报告/归纳时一致：
 
 - 本地分支仍存在；
@@ -60,6 +62,7 @@
 - 工作树脏否 / 提交 tip 无未预期新增（有变化 → 停、重报）；
 - 远端 ref 存在且 sha 未变；
 - 会话仍存在；
+- 会话候选：**实时 `idle` ≥ `idle_days`**（见上条闲置复核门；未过线 → 拒收并记 `blocked-human`）；
 - **派生残留候选**（来自 `## 派生残留（无主）`）：ns / 镜像 tag **仍在**；归属标注（`*-ns-owner`）与报告**归属分支一致**；未被他人处置（仍被判「无主」——若归属分支已复活为活迭代 → 停、保留）。
 
 任一不符 → 该对象**停**、报告；[禁止] 按过时信息删除。
@@ -102,7 +105,7 @@
 | 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **载体无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `../../_shared/references/safety-redlines.md` §三；[禁止] `--force` |
 | 本地分支 | **本 skill**（甲档 / 乙档） | 未合并经甲档（经授权 `-D`）；已合并经乙档 `-d`（先去 upstream 误拒，[禁止] `-D`） |
 | 远端分支 | **本 skill**（甲档 / 乙档） | 甲档单独确认后 `push --delete`；乙档批量清单 + 一次授权 + SHA 留痕 |
-| 会话 | **本 skill / and-env-tidy**（乙档形态：批清单 + 一次授权；含未入 git 内容降甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档 + 代码工作已入 git；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
+| 会话 | **本 skill**（实删唯一入口；乙档形态：批清单 + 一次授权；含未入 git 内容降甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档 + 代码工作已入 git + **闲置 ≥ `idle_days`（删除时刻复验实时值）**；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；tidy 只归档与出清单、显式交接本 skill，不执行实删；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/flow/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/flow/AGENTS-deploy.md` §三 / §八） |
 | 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | 判据 = `../../_shared/references/reclaim-contract.md` §二（对**本地** master 的 ancestor 成立）；删除前**先探 `%(upstream)`**：有 upstream 且 upstream 已合并 → git 按 upstream 判、与基线无关，直接 `-d`；**无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧即假拒 → 先基线对齐（经基准工作树 `--ff-only`，前后 SHA 留痕）再 `-d`。拒绝归因两态——`baseline-stale` 重试对齐、`unmerged` 保留记因（[禁止] 就地 `-D`）；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.andops/worktrees/andops/master` |
@@ -154,6 +157,6 @@
 
 两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-11-20
-**版本**：1.9
+**最后更新**：2026-11-27
+**版本**：2.0
 **相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（对象归属 / 分支派生）

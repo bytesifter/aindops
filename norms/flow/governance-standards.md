@@ -82,11 +82,11 @@
 
 ## 五、会话闲置回收与未合并对象
 
-[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。会话删除不可逆，删除前 [必须] 保证代码工作已入 git。opencode 删除会话；dsh **归档 + 经授权删除**（已归档会话按 §四 / §三 授权形态，经宿主 `delete_session` 执行）——闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留（能力表见 `../../_shared/references/inventory-contract.md`；[禁止] 未经授权删，[禁止] 直接删 `~/.dsh/sessions` 文件）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
+[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。opencode 回收会话记录；dsh 由本 skill 执行**三件可恢复动作**——① 归档：闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留；② 出候选批清单：按 `idle_days` 过滤，逐条带 `idle` 值与「代码工作已入 git」判定，落治理报告稳定小节；③ 显式交接：清单交 `and-feature-discard`（实删 owner 见 `../../_shared/references/lifecycle-object-contract.md` §三）。**本 skill 不执行实删**：[禁止] 调用 `delete_session`，[禁止] 直接删 `~/.dsh/sessions` 文件（能力表见 `../../_shared/references/inventory-contract.md`）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
 
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
-[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 回收（opencode 删会话记录；dsh 归档，已归档会话经授权删除），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
+[必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 归档并出候选批清单交接 `and-feature-discard`（opencode 回收会话记录；dsh 归档 + 交接），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
 
 [必须] 对未合并 master 的分支：分支 [必须] 保留（change in-progress → 迭代在飞；否则待合并 pending_merge，**合并门禁与 feature→master 合并归 `and-feature-admit`**）；其沙箱与会话按会话闲置判定回收（recycle：opencode 回收沙箱 + 会话；dsh 回收沙箱并归档会话；保留分支）。
 
@@ -143,6 +143,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-23
-**版本**：2.7
+**最后更新**：2026-11-27
+**版本**：2.8
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/core/AGENTS-docs.md（§1.8 四层分层）

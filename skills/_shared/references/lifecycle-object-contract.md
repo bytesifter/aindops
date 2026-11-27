@@ -56,7 +56,7 @@
 | archived-change | durable | repo | archive | — | keep | change-name | 归档目录 | `and-feature-admit` | 归档产物 |
 | iteration-docs | durable | repo | pre-qualify | gate / audit | keep | path | `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/` | `norms/core/AGENTS-docs.md` §1.8 | 三件套 |
 | report | durable | repo | report 动作 | 人 / 审计 | keep | path | `dev-notes/governance/<时间戳>/` 等 | `norms/core/AGENTS-docs.md` §1.8 | 落盘 |
-| session | ephemeral | host | qualify（运行） | merge | archive；delete（discard，仅经授权） | session-id | 宿主生成（top-level） | `./inventory-contract.md` | `archivedSessionIds` |
+| session | ephemeral | host | qualify（运行） | merge | archive；delete（**discard 实删唯一**，仅经授权） | session-id | 宿主生成（top-level） | `./inventory-contract.md` | `archivedSessionIds` |
 | ledger-entry | durable | repo | any | ledger | keep / close | F-xx / D-xx | `F-<两位>` / `D-<两位>` | `dev-notes/issues.md` / `backlog.md` 头 | checker |
 | requirement | durable | repo | any | ledger | keep | D-xx | `D-<两位>` | `dev-notes/backlog.md` | checker |
 | declaration | durable | repo / machine | 项目 / 机器 | deploy | keep | path / key | `deploy/` / `machines/` | 声明面 | — |
@@ -87,7 +87,7 @@
 | reclaim | admit | ephemeral（repo / machine 对象） | deleted | and-feature-admit / entry | merge + archive | required | 对象不存在 → not_applicable | 四态账 | 不应删 / 失败 |
 | handoff | admit | session | 待归档清单 | and-feature-admit | merge | required | 无会话 → not_applicable | 清单 + `archivedSessionIds` | blocked-host |
 | archive-session | admit / tidy | session | 已归档会话 | and-feature-admit / and-env-tidy（经宿主工具）；人（回退） | handoff | required | 工具拒绝（仍有运行中工作）→ blocked；通道不可用 → 回退宿主 UI | `archivedSessionIds` | blocked-host |
-| delete-session | discard / tidy | session | deleted | and-feature-discard / and-env-tidy（经宿主工具；工具不可用 → blocked-host） | archive-session + 代码工作已入 git | required | 未归档 → blocked（先归档）；含未入 git 内容 → 降逐对象授权 | C 行 + 废弃 / 治理报告 | 失败即停 |
+| delete-session | discard | session | deleted | and-feature-discard（经宿主工具；工具不可用 → blocked-host） | archive-session + 代码工作已入 git + 闲置 ≥ `idle_days`（删除时刻复验实时值） | required | 未归档 → blocked（先归档）；含未入 git 内容 → 降逐对象授权；闲置未过线 → 拒收（`blocked-human`，保留交人判） | C 行 + 废弃报告 | 失败即停 |
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | and-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | and-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
 | release | release | master-commit / durable image | release-artifact | 发布能力（未实现） | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
@@ -100,12 +100,12 @@ commit --> compile --> build --> up --> test --> collect
 commit --> push --> gate --> merge --> archive --> reclaim
                               merge --> push-master
                               merge --> promote
-                              merge --> handoff --> archive-session --> delete-session（discard / tidy，经授权）
+                              merge --> handoff --> archive-session --> delete-session（discard，经授权）
 （全部）--> report
 ```
 
 - `reclaim` 与 `handoff` 可并行（`parallel_with`）；`reclaim` 中本地工作树行依赖 `archive-session` 前置（会话已归档或不存在才可删）；
-- `delete-session` 在 discard / tidy 阶段、经授权后执行（授权形态见消费 skill：已归档且代码工作已入 git → 批量清单 + 一次授权；含未入 git 内容者降逐对象），不参与 admit 主链；
+- `delete-session` 在 discard 阶段、经授权后执行（授权形态见消费 skill：已归档且代码工作已入 git 且闲置 ≥ `idle_days` → 批量清单 + 一次授权；含未入 git 内容者降逐对象），不参与 admit 主链；
 - `release` 依赖 `push-master`，与 tidy / discard 同为 admit 后旁路，[禁止] 并入 admit 主链。
 
 ### 3.2 跳过语义
@@ -174,7 +174,15 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 `state` ∈ `created` / `active` / `pending-promote` / `promoted` / `pending-archive` / `archived` / `pending-reclaim` / `reclaimed` / `deleted` / `not_applicable` / `skipped(waived)` / `blocked` / `failed` / `kept`。
 
-`blocked` 取值（`blocked` 字段）：`blocked-host` / `blocked-env` / `blocked-human` / `blocked-policy`。
+`blocked` 取值（`blocked` 字段）：`blocked-host` / `blocked-env` / `blocked-human` / `blocked-policy` / `blocked-shell`。
+
+原因语义与区分判据：`blocked-host` = 宿主通道缺失（工具不可用 / 无该能力）；`blocked-env` = 环境不可用（机器 / 集群 / 依赖不可达，需换环境或修环境）；`blocked-shell` = **载体被进程占用**（如空壳目录仍被进程持有）——可**退避重试**，下一步是重试而非换环境；`blocked-human` = 待人工裁决；`blocked-policy` = 被策略禁止。
+
+### 4.4 编写纪律（实例编写方）
+
+- 无下一步动作 [必须] 写 `null`，[禁止] 用 `-` / `N/A` / 空串等占位符（占位符使「是否已推进」不可机械判定）。
+- `owner` / `lifetime` [必须] 与 A 表同值；[禁止] 按对象外观自行判定（如把 `repo` 对象写成 `machine`）。
+- [禁止] 以「表征归一」为由改写 `evidence` / `state` / `last_action` 等语义字段；表征归一仅限 `next_action` 占位符与闭集内取值纠正。
 
 ## 五、阶段 owner
 
@@ -182,8 +190,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 |---|---|---|---|
 | qualify | feature 会话 | commit / compile / build / test / ensure-ready / supply-worktree / up / collect / push / report | [禁止] 回收 |
 | admit | master（and-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
-| tidy | master（and-env-tidy） | audit / archive-session / delete-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档，已归档会话经授权可删（前置：代码工作已入 git）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
-| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档 + 代码工作已入 git；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
+| tidy | master（and-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（可恢复动作），并出候选批清单**显式交接** `and-feature-discard`；**不执行实删**（`delete-session` 归 discard）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
+| discard | master（and-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档 + 代码工作已入 git + 闲置 ≥ `idle_days`（删除时刻复验实时值）；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
 | release | master（发布能力，未实现） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
@@ -205,6 +213,10 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-11-23：A 表 / B 表引言增宿主边界表指针（机械执行归属唯一权威 `./host-boundary.md`，change `demarcate-host-native-boundary` / D-31）；本表对象语义权威不变。
 
-**最后更新**：2026-11-23
-**版本**：0.5
+- 2026-11-27：**归属回退**——`delete-session` phase / executor 由 `discard / tidy` 回退为 `discard` / `and-feature-discard` 单 owner（原 F-94 扩权 tidy 被重裁）；requires 增「闲置 ≥ `idle_days`（删除时刻复验实时值）」；A 表 session `close_disposition` 明写「**discard 实删唯一**」为该归属的唯一声明位；tidy 阶段 owner 改「归档 + 出清单 + 交接」（change `restore-session-delete-ownership` / F-172）。
+
+- 2026-11-27：`blocked` 闭集增 `blocked-shell`（载体被进程占用 / 可退避重试，与 `blocked-env` 区分）；§4.4 增编写纪律（`next_action` 空值写 `null` 禁占位符、`owner` / `lifetime` 与 A 表同值、禁以表征归一改语义字段）（change `fix-legacy-lifecycle-instances` / F-159）。
+
+**最后更新**：2026-11-27
+**版本**：0.6
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../and-feature-qualify/SKILL.md`、`../../and-feature-admit/SKILL.md`、`../../and-env-tidy/SKILL.md`、`../../and-feature-discard/SKILL.md`
