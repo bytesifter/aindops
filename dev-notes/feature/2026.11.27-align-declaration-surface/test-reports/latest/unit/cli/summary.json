@@ -2,9 +2,9 @@
   "layer": "unit",
   "unit": "cli",
   "status": "pass",
-  "code_fingerprint": "cd88792de133063d333ad8b0147455ed859145b30f3995896fffb3d969bc6c0c",
+  "code_fingerprint": "f55dc22b71f5ea8a3f776537f56e7cf189c5265116038de1d17d26e234520b05",
   "fingerprint_scheme": "aeba16f6acd1",
-  "timestamp": "2026-11-27T19:24:21+08:00",
+  "timestamp": "2026-11-27T19:50:02+08:00",
   "counts": {
     "cases": 119,
     "passed": 117,
@@ -15,9 +15,9 @@
   },
   "carrier": "shared-runner",
   "timing": {
-    "submit_at": 1795778392,
-    "terminal_at": 1795778659,
-    "collected_at": 1795778660,
-    "terminal_elapsed": 267
+    "submit_at": 1795779960,
+    "terminal_at": 1795780199,
+    "collected_at": 1795780200,
+    "terminal_elapsed": 239
   }
 }
