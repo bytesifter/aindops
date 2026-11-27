@@ -16,14 +16,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "本轮行为改动集中在入口脚本与契约套件，离线契约组（组 14/22/23/24/25/26/27）给出可判据；目标机 andops 755 / cli 120 pass 实跑验证"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "改动了 norms/ 三件与新增取值键，共享套件（含 check_norms 行为回归）须由目标机 ns 内共享 runner 承载入库；29 套件实跑通过"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "部署域全动词演练（build→up→check→smoke→recycle×2→entry-contract）是入口自身不被打断的唯一整链证据；本轮实跑通过，且 --iteration / prune 两条真机实跑均在其内"
 ```
 
 ## 通过标准
