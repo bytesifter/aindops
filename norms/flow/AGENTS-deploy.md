@@ -118,6 +118,8 @@
 
 [必须] 入口从**自身工作目录**（迭代分支 worktree 内 `deploy/` 的上级）取部署源码；[禁止] 依赖目标机上另一份固定 checkout。
 
+[必须] **测试 Job 的资源申报**：入口提交的测试 Job [必须] 声明 `resources.requests.cpu` 与 `resources.requests.memory`（取值走 `./norms/agents-defaults.yaml` 的 `deploy.job_cpu_request` / `deploy.job_mem_request`，项目可覆盖）；[禁止] 声明 `limits`——cgroup 节流会拖慢定时器与并行 worker、容器内内存限额会 OOM-kill 并行 worker，实测形态即「junit 残缺 + 连锁红」（先例：`myagent` 入口 `deploy/deploy.sh` 的 vitest / asyncio 用例在 1500m 节流与内存限额下连锁失败）。竞争由「层内并发折减」（同层 N 单位 → 每 Job 份额 floor 折减，evidence 记 `units` / `unit_share`）与调度侧收敛，[禁止] 在单 pod 内硬切。
+
 ### 3.1 执行读面（长动作可观测）
 
 [必须] **长动作**指 `build`、`up`、`warm` 三个执行期动辄数分钟的动词（`test` 同步形态豁免——执行期输出经长连接直通终端、终态可见性由测试证据承担，见 `./norms/flow/AGENTS-test-flow.md` §1.2；**`test` 异步形态的等待期不豁免**：等待由 `wait` 动词承载，事件脉搏与心跳即本节义务的履行形态，「测试框架自带过程输出」的豁免理由对异步形态不再成立）。本节约束长动作执行期的**跨缝可观测**：入口产出可观测流，消费方采样中继；机制（心跳实现 / 驱动通道 / 采样方式）不在约束内（§二）。

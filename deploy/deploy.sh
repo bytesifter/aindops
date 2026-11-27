@@ -918,6 +918,16 @@ case "${JOB_TTL}" in
 esac
 [ "${JOB_TTL}" -ge 3720 ] || die "deploy：job_ttl=${JOB_TTL} 小于下限 3720（activeDeadlineSeconds + 收证窗口），会先于收证销毁失败现场"
 
+# 测试 Job 资源申报（F-170 / design D5）：[必须] 声明 requests，[禁止] 声明 limits——
+# limits 会触发 cgroup 节流与容器内 OOM-kill，实测形态即「junit 残缺 + 连锁红」（先例：myagent
+# deploy.sh 的 vitest/asyncio 用例在 1500m 节流下连锁失败）。携带者只申报体量，竞争由调度侧
+# 与「层内并发折减」（D6）收敛，不在单 pod 内硬切。取值走 agents-defaults 的 deploy 段（§六.5），
+# ANDOPS_JOB_CPU_REQUEST / ANDOPS_JOB_MEM_REQUEST 为测试缝。
+JOB_CPU_REQUEST="${ANDOPS_JOB_CPU_REQUEST:-$(def_deploy_key job_cpu_request)}"
+[ -n "${JOB_CPU_REQUEST}" ] || JOB_CPU_REQUEST=500m
+JOB_MEM_REQUEST="${ANDOPS_JOB_MEM_REQUEST:-$(def_deploy_key job_mem_request)}"
+[ -n "${JOB_MEM_REQUEST}" ] || JOB_MEM_REQUEST=512Mi
+
 job_probe_state() { # $1=job 名 $2=ns → stdout: absent | active | terminal:<Complete|Failed> | unknown
     # F-60：提交前只读探测（[禁止] 变更动作）。`kubectl apply` 对同名且 spec 未变的 Job 返回
     # 成功（unchanged），**不报 AlreadyExists**（`create` 才报）——故「重名由 apiserver 报错」
@@ -978,6 +988,10 @@ spec:
       containers:
       - name: runner
         image: ${REGISTRY}/${image}
+        resources:
+          requests:
+            cpu: "${JOB_CPU_REQUEST}"
+            memory: "${JOB_MEM_REQUEST}"
         command: ["/bin/bash","-c"]
         args:
         - |
@@ -1140,15 +1154,27 @@ suite_env_yaml() { # $1=worker数 $2=timeout秒 -> Job env 注入行（systest w
     printf -- '- {name: ANDOPS_SUITE_TIMEOUT, value: "%s"}\n' "$2"
 }
 
-control_law_workers() { # $1=layer $2=unit -> 设 CL_WORKERS / CL_PARALLELISM_JSON（并行度自适应控制律 v1，design D7）
+control_law_workers() { # $1=layer $2=unit $3=同层单位数（缺省 1）-> 设 CL_WORKERS / CL_PARALLELISM_JSON（控制律 v1，design D6/D7）
     # git 历史即账本：读本 worktree 已提交证据（迭代袋 + governance 档案袋的 latest / runs 归档）中
     # 最近 TUNING_WINDOW 轮同层同单位的 terminal_elapsed 与上轮 workers；中位数对目标比值缩放；
     # 噪声免疫（>=5 样本离群剔除 + 中位数）、钳位 [1, WORKERS_MAX]、收益递减下界（最长套件≈总耗时不加 N）。
     # 无历史（冷启动）→ suite_workers 缺省。只读证据、零状态存储；每轮结论经 summary.parallelism 留痕（可审计可回滚）。
-    # 仅 systest 入环（e2e 内容性瓶颈 / static 轻量 / unit 已并行，design Non-Goals）。
+    # **层内折减（design D6）**：同层 N 个单位并行 → 每 Job 份额 = floor(CL_WORKERS / N)，下限 1；
+    # evidence 记 units / unit_share，使「为什么这轮只给 2 个 worker」可事后复算。
+    # 仅 systest 入控制律（e2e 内容性瓶颈 / static 轻量 / unit 已并行，design Non-Goals）。
+    local units="${3:-1}" share
+    case "${units}" in ''|*[!0-9]*) units=1 ;; esac
+    [ "${units}" -ge 1 ] || units=1
     CL_WORKERS="${SUITE_WORKERS}"
     CL_PARALLELISM_JSON=""
-    [ "$1" = "systest" ] || return 0
+    if [ "$1" != "systest" ]; then
+        share=$(( CL_WORKERS / units ))
+        [ "${share}" -ge 1 ] || share=1
+        CL_WORKERS="${share}"
+        CL_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"target_seconds":%s,"window":%s,"law":"v1"}' \
+            "${CL_WORKERS}" "${units}" "${share}" "${STAGE_TARGET}" "${TUNING_WINDOW}")"
+        return 0
+    fi
     local unit="${2:-}" py
     py="$(command -v python3 || command -v python)" || return 0
     CL_WORKERS="$(REPO_ROOT="${REPO_ROOT}" UNIT="${unit}" DEFAULT_N="${SUITE_WORKERS}" N_MAX="${WORKERS_MAX}" TARGET="${STAGE_TARGET}" WINDOW="${TUNING_WINDOW}" "${py}" - <<'PYEOF'
@@ -1200,8 +1226,11 @@ print(max(1, min(n, n_max)))
 PYEOF
 )" || CL_WORKERS="${SUITE_WORKERS}"
     case "${CL_WORKERS}" in ''|*[!0-9]*) CL_WORKERS="${SUITE_WORKERS}" ;; esac
-    CL_PARALLELISM_JSON="$(printf '{"workers":%s,"target_seconds":%s,"window":%s,"law":"v1"}' \
-        "${CL_WORKERS}" "${STAGE_TARGET}" "${TUNING_WINDOW}")"
+    share=$(( CL_WORKERS / units ))
+    [ "${share}" -ge 1 ] || share=1
+    CL_WORKERS="${share}"
+    CL_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"target_seconds":%s,"window":%s,"law":"v1"}' \
+        "${CL_WORKERS}" "${units}" "${share}" "${STAGE_TARGET}" "${TUNING_WINDOW}")"
 }
 
 derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Failed） $3=层 -> 设 DV_STATUS / DV_REASON / DV_COUNTS / DV_SUITES_MAX
@@ -1410,15 +1439,26 @@ verb_test() {
             log "收证：${dom_rc}/ -> ${latest_rc}/${col_unit}.json（${job}；check rc=${col_rc_seen}）"
         else
             derive_verdict "${dom_rc}" "${job_terminal}" "${col_layer}"
-            # 阶段计量（design D6）+ 并行度留痕（design D7）：terminal 时点 = 本次终态确认，collected = 收证时刻，
-            # submit 不在 collect 视野（记 null）；并行度读提交时写入一次性域的 parallelism.txt。
-            local col_workers collected_at
+            # 阶段计量（design D7）+ 并行度留痕（design D6/D7）：terminal 时点 = 本次终态确认，
+            # collected = 收证时刻；submit_at 读提交时写入一次性域的 submit_at.txt（跨进程仍可算 elapsed）。
+            local col_workers col_units col_share col_submit collected_at
             col_workers="$(sed -n 's/^workers=//p' "${dom_rc}/parallelism.txt" 2>/dev/null | head -1)"
+            col_units="$(sed -n 's/^units=//p' "${dom_rc}/parallelism.txt" 2>/dev/null | head -1)"
+            col_share="$(sed -n 's/^unit_share=//p' "${dom_rc}/parallelism.txt" 2>/dev/null | head -1)"
             case "${col_workers}" in ''|*[!0-9]*) col_workers="${SUITE_WORKERS}" ;; esac
+            case "${col_units}" in ''|*[!0-9]*) col_units=1 ;; esac
+            case "${col_share}" in ''|*[!0-9]*) col_share="${col_workers}" ;; esac
+            col_submit="$(sed -n 's/^submit_at=//p' "${dom_rc}/submit_at.txt" 2>/dev/null | head -1)"
+            case "${col_submit}" in ''|*[!0-9]*) col_submit="" ;; esac
             collected_at="$(date +%s)"
-            EVIDENCE_TIMING_JSON="$(printf '{"submit_at":null,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":null}' "${collected_at}" "${collected_at}")"
-            EVIDENCE_PARALLELISM_JSON="$(printf '{"workers":%s,"suite_max_elapsed":%s,"target_seconds":%s,"law":"v1"}' \
-                "${col_workers}" "${DV_SUITES_MAX:-0}" "${STAGE_TARGET}")"
+            if [ -n "${col_submit}" ]; then
+                EVIDENCE_TIMING_JSON="$(printf '{"submit_at":%s,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":%s}' \
+                    "${col_submit}" "${collected_at}" "${collected_at}" "$((collected_at - col_submit))")"
+            else
+                EVIDENCE_TIMING_JSON="$(printf '{"submit_at":null,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":null}' "${collected_at}" "${collected_at}")"
+            fi
+            EVIDENCE_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"suite_max_elapsed":%s,"target_seconds":%s,"law":"v1"}' \
+                "${col_workers}" "${col_units}" "${col_share}" "${DV_SUITES_MAX:-0}" "${STAGE_TARGET}")"
             rundir="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-${fp_full:0:7}/${col_layer}/${col_unit}"
             evidence_emit "${col_layer}" "${DV_STATUS}" "${DV_REASON}" "${dom_rc}/junit.xml" "${rundir}" "${DV_COUNTS}" "${dom_rc}" "${col_unit}" "${carrier}"
             log "收证：${dom_rc}/ -> ${latest_rc}/（${job}；status=${DV_STATUS}）"
@@ -1460,6 +1500,10 @@ verb_test() {
                 fi
                 spec_manifest="${filtered}"
             fi
+            # 同层单位数（design D6 折减输入）：本层实际要提交的单位个数（--app 过滤后）
+            units_n="$(printf '%s\n' "${spec_manifest}" | grep -c . || true)"
+            case "${units_n}" in ''|*[!0-9]*) units_n=1 ;; esac
+            [ "${units_n}" -ge 1 ] || units_n=1
             if [ "${async}" = "1" ]; then
                 # 异步提交形态（design D1/D6）：孤儿清扫（幂等，提交前）→ 装配 + job_submit（一次性域
                 # 缺省嵌套 ns）→ 写认领行 → stdout 句柄（逐单位一行），提交即返。认领行 [必须] 在
@@ -1477,7 +1521,7 @@ verb_test() {
                         *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/flow/AGENTS-deploy.md §10.1）" ;;
                     esac
                     handle="andops-${layer}-${spec_app}-${fp8}"
-                    control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环，其余层返回缺省
+                    control_law_workers "${layer}" "${spec_app}" "${units_n}"   # 并行度自适应 + 层内折减（design D6）
                     local spec_envs
                     spec_envs="$(compose_machine_env)
 $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
@@ -1488,7 +1532,8 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                     job_submit "${handle}" "${layer}" "${spec_envs}" \
                         "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
                     mkdir -p "${JOB_OUT}"   # 桩模式 / 提交早期：宿主侧先建一次性域（真实集群由 hostPath DirectoryOrCreate 兜底）
-                    printf 'workers=%s\n' "${CL_WORKERS}" >"${JOB_OUT}/parallelism.txt"   # 并行度留痕：collect 收证时入 summary.parallelism（D7）
+                    printf 'workers=%s\nunits=%s\nunit_share=%s\n' "${CL_WORKERS}" "${units_n}" "${CL_WORKERS}" >"${JOB_OUT}/parallelism.txt"   # 并行度留痕（D6/D7）
+                    printf 'submit_at=%s\n' "$(date +%s)" >"${JOB_OUT}/submit_at.txt"   # 阶段计量：collect 侧算 terminal_elapsed（D7）
                     mkdir -p "${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
                     printf '%s\n' "${handle}" >>"${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}/.handle"
                     log "test --async：已提交 ${layer}/${spec_app}，句柄=${handle}（等待用 wait --job ${handle}，收证用 test --collect --job ${handle}）"
@@ -1507,7 +1552,7 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 esac
                 job_terminal=0
                 sync_job_submitted=0   # F-83：逐单位复位（混合 carrier 时 local 不复用上一单位的删除状态）
-                control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环
+                control_law_workers "${layer}" "${spec_app}" "${units_n}"   # 并行度自适应 + 层内折减（design D6）
                 local spec_envs submit_ts terminal_ts
                 spec_envs="$(compose_machine_env)
 $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"

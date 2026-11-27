@@ -1890,6 +1890,18 @@ t "(26-a) unit/cli 容器脚本含 --test-concurrency 且引用 ANDOPS_SUITE_WOR
 t "(26-b) 并发度缺省 = suite_workers 兜底 4（不随 CPU 数裸奔）" "1" "$(grep -qF -- '${ANDOPS_SUITE_WORKERS:-4}' "${ENTRY}" && echo 1 || echo 0)"
 t "(26-c) Job env 注入面对 unit/cli 与 systest 同路（case 分支守卫）" "1" "$(grep -qF -- 'systest/*|unit/cli)' "${ENTRY}" && echo 1 || echo 0)"
 
+# ================================================================
+# (27) Job 资源契约与层内折减留痕（F-170；形态守卫）
+#      判据：Job 模板 [必须] 有 requests.cpu/memory，[禁止] 有 limits；
+#      控制律带同层单位数、evidence 记 units/unit_share；提交时刻留痕供 elapsed 计算。
+# ================================================================
+t "(27-a) Job 模板声明 requests.cpu（取值来自 deploy 段）" "1" "$(grep -qF -- 'cpu: "${JOB_CPU_REQUEST}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-b) Job 模板声明 requests.memory（取值来自 deploy 段）" "1" "$(grep -qF -- 'memory: "${JOB_MEM_REQUEST}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-c) Job 模板不含 limits（禁 limits 的硬约束）" "0" "$(grep -c -- 'limits:' "${ENTRY}" || true)"
+t "(27-d) 控制律接收同层单位数（折减接线）" "1" "$(grep -qF -- 'control_law_workers "${layer}" "${spec_app}" "${units_n}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-e) evidence 记 units / unit_share（可复算折减）" "1" "$(grep -qF -- '\"units\":%s,\"unit_share\":%s' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-f) 提交时刻留痕（submit_at.txt，供 elapsed）" "1" "$(grep -qF -- 'submit_at=' "${ENTRY}" && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

@@ -222,6 +222,12 @@ deploy:
   # 且创建时间超过该天数的 ns；命中但存在活动对象（Running/Pending pod 或未终态 Job）一律跳过。
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7）；语义权威见 norms/flow/AGENTS-deploy.md §3.2。
   contract_ns_reclaim_age_days: 7
+  # 测试 Job 的资源申报（F-170 / design D5）：只申报 requests，[禁止] 声明 limits
+  # （limits 的 cgroup 节流与容器内 OOM-kill 会造成「junit 残缺 + 连锁红」，先例见 myagent 入口）。
+  # 消费面：deploy/deploy.sh（缺键兜底 cpu 500m / memory 512Mi）；ANDOPS_JOB_CPU_REQUEST /
+  # ANDOPS_JOB_MEM_REQUEST 为测试缝。语义权威见 norms/flow/AGENTS-deploy.md §三。
+  job_cpu_request: 500m
+  job_mem_request: 512Mi
   # 卡死 pod 回收的宽限（秒）：判据 = pod 属 Job 且 now > startTime + activeDeadlineSeconds + 该宽限，
   # 全部 Running pod 满足才允许在 `recycle --reclaim-stale` 下回收；宽限用于容忍 kubelet/apiserver 的 deadline 执行延迟。
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 300）；语义权威见 norms/flow/AGENTS-deploy.md §3.2。

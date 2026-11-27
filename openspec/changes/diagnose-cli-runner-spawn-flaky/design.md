@@ -49,11 +49,45 @@
 
 修完在本批树重跑 unit 层（含一轮并发=1 对照），再把本批 qualify 继续。
 
+### D5 Job 声明 requests，[禁止] 声明 limits
+
+Job 模板补 `resources.requests.cpu` / `resources.requests.memory`，取值走 `agents-defaults.yaml` 的 `deploy.job_cpu_request` / `deploy.job_mem_request`（缺键兜底 cpu 500m / memory 512Mi）；[禁止] 写 `limits`。
+
+- 理由：`limits` 触发 cgroup 节流与容器内 OOM-kill，实测形态就是「junit 残缺 + 连锁红」——与我们要治的病同形（myagent `deploy.sh:2685-2692` 已记下 vitest/asyncio 在 1500m 节流下连锁失败的实证）。requests-only 只影响调度申报，不制造节流。
+- 备选：设 `limits: 3Gi` —— 否决：自己制造 OOM-kill，且无法区分「被杀」是宿主压力还是容器限额。
+
+### D6 层内折减在控制律侧算，并留痕
+
+`control_law_workers` 增第三参 `units_in_layer`；`unit_share = floor(SUITE_WORKERS / units)`（下限 1），`workers = unit_share`。`CL_PARALLELISM_JSON` 与 `parallelism.txt`、`summary.parallelism` 统一记 `{workers, units, unit_share, target_seconds, window, law}`。
+
+- 理由：折减口径只在一处（控制律），证据里能复算「为什么这轮给 2 个 worker」；入口侧直接改会把口径散成两份。
+- 备选：入口提交前直接折减 —— 否决：口径分散、evidence 不可复算，违背「结论可复核」。
+
+### D7 证据闭合三件
+
+1. `collect` 后置断言：`runs/<ts>/<layer>/<unit>/summary.json` 必须存在且非空，否则非零退出并报「证据未落盘」；
+2. `terminal_elapsed`：提交时把 `submit_at` 写进一次性域，`collect` 用 `collected_at - submit_at` 计算（缺省记 null 并注明「提交不在本进程视野」）；
+3. OOM 取证：删 Job 之前先抓 `pod.status.containerStatuses[].lastState.terminated.reason`，落 `summary.runner.last_terminated_reason`。
+
+- 理由：空证据、无计时、无退出原因三者都让结论不可复核；「先取证后清理」是既有原则（`AGENTS-deploy` §八），这里只是补字段。
+- 备选：只补计时 —— 否决：空证据与 OOM 仍是盲区。
+
+### D8 断言带诊断
+
+`cli/test/helpers.mjs` 增 `assertCode(res, expected)`：失败时抛 `assert.equal` 并把 `res.stderr`（含 `[runner-diagnostics]`）作为消息；22 处裸 `assert.equal(x.code, n)` 改用。
+
+- 理由：诊断字段已产生但读不到，等于没做；包装一次，新增断言不再回潮。
+- 备选：逐处手补 stderr —— 否决：22 处易漏，且下次新增断言仍会忘。
+
 ## Risks / Trade-offs
 
 - [Risk] 并发降到 1 会让 unit/cli 变慢 → 缓解：并发度由控制律给（缺省 4），仅诊断轮用 1；`summary.parallelism` 留痕便于比较。
 - [Risk] `--test-concurrency` 在低版本 Node 上的可用性 → 缓解：目标机 Node 版本由 runner 镜像固定（`npm ci` 已锁 devDeps）；任务里先验一次 `node --test --help` 可检出该参数。
 - [Trade-off] 本次不擅改 Job 内存上限 → 接受：若判别指向 OOM，本 change 只产出「资源缺口」结论，另立项，不混改载体。
+- [Risk] requests-only 不阻止并发争抢 → 缓解：D6 折减配套；单独上 D5 不足以让 unit 层稳。
+- [Risk] 折减降低单 Job 吞吐 → 缓解：仅在「同层单位数 > 1」时生效，evidence 留痕 `units/unit_share` 可对比。
+- [Trade-off] 不设 limits → 宿主机仍有被压风险；接受：以调度申报 + 折减收敛，避免 cgroup 节流自伤。
+- [Risk] `collect` 后置断言会让「空证据」从静默变红 → 接受：这正是要的 fail-closed。
 
 ## Migration Plan
 
@@ -61,4 +95,8 @@
 2. 用例先行：容器脚本形态守卫（含 `--test-concurrency` 与取值来源）+ `runCli` 诊断字段用例；
 3. 实现：接线 + 诊断字段 + `summary.parallelism`；
 4. 回归：unit/cli 三轮（并发缺省）+ 一轮并发=1；
-5. 回填：本批迭代 change 清单、F-170 根因更正（master 侧）。
+5. 资源契约：Job requests + 取值键 + 规范条文 + 形态守卫；
+6. 折减与留痕：控制律第三参 + 三处 evidence 记 `units/unit_share`；
+7. 证据闭合：collect 后置断言 + `terminal_elapsed` + OOM 取证字段；
+8. 断言带诊断：`assertCode` + 22 处改用；
+9. 回归与回填：unit 层双绿、对照轮、本批迭代 change 清单、F-170 根因更正（master 侧）。
