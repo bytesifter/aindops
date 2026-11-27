@@ -17,7 +17,7 @@
 
 ## 4. 集成验证
 
-- [ ] 4.1 跑 `bash deploy/tests/entry-contract.test.sh` 全绿（离线组），并核对本轮退出后无遗留 ns（桩环境断言）。验证：脚本输出汇总 rc=0 且 cleanup 覆盖面用例 pass。
+- [x] 4.1 跑 `bash deploy/tests/entry-contract.test.sh` 全绿（离线组），并核对本轮退出后无遗留 ns（桩环境断言）。验证：脚本输出汇总 rc=0 且 cleanup 覆盖面用例 pass。
 - [ ] 4.2 目标机跑一次 `prune --env test --scope ns --dry-run`，把候选清单（ns 全名 / 年龄 / 活跃性判定）记入本迭代验证报告，真实删除交人工确认。验证：dry-run 输出可读、候选数与存量核对一致；报告含该节。
 
 ## Workflow follow-up

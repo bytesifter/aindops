@@ -17,7 +17,7 @@
 
 ## 4. 集成验证
 
-- [ ] 4.1 跑 `bash deploy/tests/entry-contract.test.sh` 全绿（离线组），prune 镜像面七个场景均 pass。验证：脚本汇总 rc=0。
+- [x] 4.1 跑 `bash deploy/tests/entry-contract.test.sh` 全绿（离线组），prune 镜像面七个场景均 pass。验证：脚本汇总 rc=0。
 - [ ] 4.2 目标机对真实 registry 跑 `prune --scope images --candidate <真实 ref> --dry-run`，把候选 / veto 明细 / 四态预览入验证报告；`--yes` 只在人工确认后执行。验证：报告含该节；dry-run 未发出任何 `DELETE`（可用 registry 日志侧证）。
 
 ## Workflow follow-up

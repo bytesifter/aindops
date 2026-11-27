@@ -16,7 +16,7 @@
 
 ## 4. 集成验证
 
-- [ ] 4.1 跑 `bash deploy/tests/entry-contract.test.sh` 全绿（离线组），组 (14) 与新用例均 pass。验证：脚本汇总 rc=0。
+- [x] 4.1 跑 `bash deploy/tests/entry-contract.test.sh` 全绿（离线组），组 (14) 与新用例均 pass。验证：脚本汇总 rc=0。
 - [ ] 4.2 在本迭代实跑一次「分支名与迭代名不一致」的形态：`bash deploy/deploy.sh test --layer static --env test --branch <无关分支> --iteration <本迭代目录>`，断言证据落到指定迭代且 `ns` 仍由 `--branch` 派生。验证：证据文件出现在目标迭代目录、`ns` 名与 `--branch` 一致；结论入验证报告。
 
 ## Workflow follow-up
