@@ -6,7 +6,7 @@
 - 内容面取 `code`：改动面 = `deploy/deploy.sh`、`deploy/tests/entry-contract.test.sh`、`norms/flow/AGENTS-deploy.md`、`norms/agents-defaults.yaml`、`norms/flow/governance-standards.md`、`dev-notes/README.md`。
 
 **批次**：2026.11.27
-**change 清单**：prune-contract-ns, align-entry-iteration-parse, add-entry-prune-verb, refresh-dev-notes-ledger
+**change 清单**：prune-contract-ns, align-entry-iteration-parse, add-entry-prune-verb, refresh-dev-notes-ledger, diagnose-cli-runner-spawn-flaky
 **内容面**：code
 
 **最后更新**：2026-11-27

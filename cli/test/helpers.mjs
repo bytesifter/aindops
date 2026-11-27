@@ -56,29 +56,53 @@ export function cleanEnv(extra = {}) {
   return { ...env, ...extra };
 }
 
-/** spawn CLI（不依赖全局 and），显式清理 ANDOPS_* 环境变量 */
-export async function runCli(args, options = {}) {
+/** 核心：跑一个 node 子进程，返回码 + 被杀诊断（signal / killed / durationMs；F-170 诊断面） */
+export async function runNode(args, options = {}) {
   const env = cleanEnv({
     ...(options.home ? { ANDOPS_HOME: options.home } : {}),
     ...(options.env ?? {}),
   });
+  const timeout = options.timeout ?? 30000;
+  const startedAt = Date.now();
   return new Promise((resolve, reject) => {
     const child = execFile(
       process.execPath,
-      [BIN, ...args],
-      { cwd: options.cwd ?? CLI_DIR, env, windowsHide: true, timeout: 30000 },
+      args,
+      { cwd: options.cwd ?? CLI_DIR, env, windowsHide: true, timeout },
       (error, stdout, stderr) => {
+        const durationMs = Date.now() - startedAt;
         if (error && typeof error.code === "string") {
           reject(error);
           return;
         }
-        resolve({ code: error ? error.code : 0, stdout, stderr });
+        if (error) {
+          // 被杀（超时 SIGTERM / OOM SIGKILL）：code=null。把信号与耗时显式留在失败消息里，
+          // [禁止] 让下一个人再从 stderr 里的无关告警（如 fake repo 的 git 噪声）去猜病因。
+          const signal = error.signal ?? null;
+          const killed = Boolean(error.killed);
+          const diag = `signal=${signal ?? "null"} killed=${killed} durationMs=${durationMs} timeoutMs=${timeout}`;
+          resolve({
+            code: null,
+            signal,
+            killed,
+            durationMs,
+            stdout,
+            stderr: `${stderr ? `${stderr}\n` : ""}[runner-diagnostics] ${diag}`,
+          });
+          return;
+        }
+        resolve({ code: 0, signal: null, killed: false, durationMs, stdout, stderr });
       },
     );
     if (options.input !== undefined) {
       child.stdin?.end(options.input);
     }
   });
+}
+
+/** spawn CLI（不依赖全局 and），显式清理 ANDOPS_* 环境变量 */
+export async function runCli(args, options = {}) {
+  return runNode([BIN, ...args], options);
 }
 
 export async function readJsonFile(file) {
