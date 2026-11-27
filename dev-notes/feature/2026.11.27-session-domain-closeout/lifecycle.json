@@ -1,0 +1,52 @@
+{
+  "iteration": "2026.11.27-session-domain-closeout",
+  "branch": "feature/session-domain-closeout",
+  "run_id": "20261127-165213",
+  "objects": [
+    {
+      "object_id": "chg-restore-delete",
+      "object_type": "active-change",
+      "identity_value": "restore-session-delete-ownership",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "pending-promote",
+      "last_action": "commit",
+      "next_action": "promote",
+      "evidence": "feature/session-domain-closeout @ 1e9b9599（proposal/design/tasks 齐备，12/12 任务完成）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "chg-legacy-instances",
+      "object_type": "active-change",
+      "identity_value": "fix-legacy-lifecycle-instances",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "pending-promote",
+      "last_action": "commit",
+      "next_action": "promote",
+      "evidence": "feature/session-domain-closeout @ 1e9b9599（10/10 任务完成）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "chg-host-slots",
+      "object_type": "active-change",
+      "identity_value": "declare-host-capability-slots",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "pending-promote",
+      "last_action": "commit",
+      "next_action": "promote",
+      "evidence": "feature/session-domain-closeout @ d02fe1b7（13/13 任务完成）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
