@@ -33,6 +33,10 @@
 
 - [x] 7.1 文档影响分析：本 change 只改 `norms/flow/` 与 `skills/` 面；实测 `docs/` 仅 1 处 `delete-session` 引用——`docs/reference/contracts/reclaim.md:11`，其表述（「discard 经逐对象授权后执行 `delete-session`」「tidy 不删除会话」）与本 change **一致**，无需改动；故**不外溢文档任务**，豁免声明落本节。验证：该处复核结论记入本行（原「0 命中」断言按实测更正为「1 处且与 change 一致」）。
 
+## 8. 接线用例随契约更新（apply 期补课，准出首轮 unit 暴露）
+
+- [x] 8.1 `skills/_shared/tests/test_session_ops_wiring.py`：两条 F-94 期断言（`test_lifecycle_delete_session_action_row` / `test_tidy_archives_and_deletes_archived_sessions_via_tool`）改写为新契约——前者断言 `phase == discard`、executor 不含 `and-env-tidy`、`requires` 含 `idle_days`；后者改名为 `test_tidy_archives_and_hands_off_sessions_via_tool`，断言 tidy 侧 `delete_session` 0 命中 + 含「不执行实删」「出候选批清单」「交接」，并断言实删落 `discard-standards.md`（含 `idle_days`）。验证：该文件 12 passed；全套 `skills/_shared/tests` + `skills/and-article-validate/tests` 原 2 failed（760 中）转 0 failed。
+
 ## Workflow follow-up
 
 - 本 change 的会话删除归属重裁属 F-172；准出 / 准入 / 台账关闭按上层状态驱动，[禁止] 在本 tasks 写收口动作。

@@ -69,18 +69,19 @@ def test_lifecycle_archive_session_executor_includes_skills_and_tool():
 
 
 def test_lifecycle_delete_session_action_row():
-    """F-94：`delete-session` 的 phase 扩为 discard / tidy、executor 增 and-env-tidy，
-    前置增「代码工作已入 git」（未满足降逐对象授权）。"""
+    """F-172（重裁 F-94 D1）：`delete-session` 归 discard **单 owner**（phase=discard、
+    executor 仅 and-feature-discard），前置增「闲置 ≥ `idle_days`（删除时刻复验实时值）」。"""
     text = _read("skills/_shared/references/lifecycle-object-contract.md")
     cells = _row(text, "| delete-session |")
     assert len(cells) == 10
-    assert cells[1] == "discard / tidy"
+    assert cells[1] == "discard"
     assert cells[2] == "session"
     assert cells[3] == "deleted"
     assert "and-feature-discard" in cells[4]
-    assert "and-env-tidy" in cells[4]
+    assert "and-env-tidy" not in cells[4]
     assert "archive-session" in cells[5]
     assert "代码工作已入 git" in cells[5]
+    assert "idle_days" in cells[5]
     assert cells[6] == "required"
     assert "失败即停" in cells[9]
 
@@ -125,25 +126,26 @@ def test_admit_archives_via_tool_before_worktree_removal():
 # ------------------------------------------------------- 4. tidy 与治理报告
 
 
-def test_tidy_archives_and_deletes_archived_sessions_via_tool():
-    """F-94：tidy 可删已归档会话（前置 = 已归档 + 代码工作已入 git + `dry_run` + 批清单一次授权）；
-    旧「只归档不删除」红线已退役，宿主工具仍是唯一通道、[禁止] 未经授权删。"""
+def test_tidy_archives_and_hands_off_sessions_via_tool():
+    """F-172：tidy 只做可恢复动作（归档 + 出候选批清单 + 显式交接 discard），**不执行实删**；
+    宿主工具仍是唯一归档通道、[禁止] 未经授权删。"""
     skill_rel = "skills/and-env-tidy/SKILL.md"
     gs_rel = "norms/flow/governance-standards.md"
     for rel in (skill_rel, gs_rel):
         text = _read(rel)
         assert "archive_session" in text, rel
-        assert "delete_session" in text, rel
         assert "宿主拒绝" in text, rel
         assert "通道不可用" in text, rel
         assert "当前会话" in text, rel
-        assert "代码工作已入 git" in text, rel
+        assert "出候选批清单" in text, rel
+        assert "交接" in text, rel
     skill = _read(skill_rel)
-    assert "只归档" not in skill
-    assert "批清单一次人工授权" in skill
-    assert "dry_run" in skill
-    assert "[禁止] 未经授权删" in skill
-    assert "~/.dsh/sessions" in skill
+    assert "delete_session" not in skill
+    assert "不执行实删" in skill
+    discard = _read("norms/flow/discard-standards.md")
+    assert "delete_session" in discard
+    assert "idle_days" in discard
+    assert "[禁止] 直接删 `~/.dsh/sessions`" in skill
 
 
 def test_governance_report_session_values():
