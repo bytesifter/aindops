@@ -24,3 +24,7 @@
 ## Workflow follow-up
 
 - 归档阶段由 `and-feature-admit` 关闭台账 F-153，并在报告中记明 F-10 / F-02 为同域关联但不在本 change 范围。
+## 5. 引擎侧声明制放行（实施期新增）
+
+- [x] 5.1 skills/_shared/worktree_merge_check.py 的 esolve_iteration 在唯一候选且页脚无 ` **分支** ` 时按 **change 清单** 声明放行，两者皆无仍 mismatch；验证：真实树 esolve_iteration(., feature/align-declaration-surface) 返回 ok（reason 含「声明制形态」）
+- [x] 5.2 补两条回归用例（声明制放行 / 两者皆无 → mismatch）；验证：pytest test_worktree_merge_check.py -k resolve_iteration 全通过（8 passed）

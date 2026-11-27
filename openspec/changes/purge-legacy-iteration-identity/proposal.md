@@ -19,6 +19,7 @@
 - `openspec/config.yaml:12`：dev-notes 行删恒等式。
 - `norms/core/AGENTS-glossary.md` 的「迭代」词条：改为「迭代 ⊃ change」+ 与 worktree / 分支无绑定（多对多）+ 声明制身份权威（实施期复核新发现，台账 F-153 未列）。
 - `norms/flow/AGENTS-test-flow.md`：落点句的「（迭代 = worktree = 分支 = feature）」改为指针「迭代身份见 `AGENTS-docs.md` §1.8 声明制」（同上，新发现）。
+- `skills/_shared/worktree_merge_check.py` 的 `resolve_iteration`：页脚无 `**分支**` 时按声明制放行（唯一候选 + 含 `**change 清单**`），口径对齐入口 `deploy.sh` 的 `iter_dir`；补两条回归用例（实施期发现：本批新建的声明制迭代 README 被门禁判 `mismatch`，说明引擎侧未跟上声明制——与 F-02 同源，属引擎侧）。
 - 不改存量迭代 README 的旧 `**分支**` 行（判据 `AGENTS-docs.md:144`：「存量迭代的旧 `**分支**` 行读入忽略、不回改」）。
 - [禁止] 在本 change 内改入口解析实现（F-02 是实现面，另案）。
 
