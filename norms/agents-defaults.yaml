@@ -422,6 +422,25 @@ fingerprint:
     - milestones.md      # 里程碑台账（对象模型批；ledger 引擎 + checker 守卫）
     - tasks.md        # 任务台账投影（任务类型批；ledger 引擎 + checker 守卫；同名段已因进度勾选排除）
 
+# ---- 程序面路径集（门禁：改动性质判定与纯文档豁免的单一权威；reader = worktree_merge_check.load_gate_paths，parity 由单测守卫）----
+# 语义判据见 skills/_shared/references/gate-rubric.md §三「program_surface」；本段只给取值面，不复述判据。
+# 口径：[必须] 两集合无交集；未登记路径一律视为程序面（fail-closed，最坏多跑一轮而非漏测）。
+# 行为载体例外：程序面目录内的 `.md` 由 AI 复核「纯措辞级 / 行为变更」，引擎只标 ambiguous、不自行判断。
+gate:
+  paths:
+    program:              # 程序面：代码 / 配置 / 行为取值面（改动即影响被测行为）
+      - skills/
+      - norms/
+      - cli/
+      - deploy/
+      - scripts/
+      - AGENTS.md
+    non_program:          # 非程序面：交付内容、记录面、变更工作台（不承载被测行为）
+      - docs/
+      - articles/
+      - dev-notes/
+      - openspec/
+
 # ---- 声明面候选宿主目录（本段唯一权威；读者：declaration_root.py / declaration_root.sh，用于声明面根解析）----
 # CLI 装配面布局（hostDir / skillsSubdir / commandsSubdir / machinesSubdir / manifestFile）另行以
 # cli/src/hosts.ts 的 HOST_PROFILES 为唯一权威；两段职责不同、互指，[禁止] 复述对方字段。

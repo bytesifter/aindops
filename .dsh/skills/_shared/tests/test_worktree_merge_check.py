@@ -2457,3 +2457,370 @@ def test_lifecycle_instance_legacy_iteration_not_judged(tmp_path):
     r = _judge(tmp_path)
     assert r["allowed"] is True
     assert list(r["lifecycle_instance"]["iterations"]) == [ITER]
+
+
+# ---- 程序面路径集与改动性质判定（D-16 / change skip-tests-for-non-program）----
+
+_GATE_DEFAULT_PROGRAM = ("skills/", "norms/", "cli/", "deploy/", "scripts/", "AGENTS.md")
+_GATE_DEFAULT_NON_PROGRAM = ("docs/", "articles/", "dev-notes/", "openspec/")
+
+
+def _gate_paths_yaml(program, non_program):
+    """拼 `gate.paths` 段（受限形状，与 agents-defaults.yaml 同体例）。"""
+    lines = ["gate:", "  paths:", "    program:"]
+    lines.extend(f"      - {p}" for p in program)
+    lines.append("    non_program:")
+    lines.extend(f"      - {p}" for p in non_program)
+    return "\n".join(lines) + "\n"
+
+
+def _declared_gate_repo(tmp_path, program, non_program):
+    """建仓库并把 `gate.paths` 声明提交入库（声明面 = 仓库根，与真实布局同构）。"""
+    git = _git_repo(tmp_path)
+    _write(tmp_path, "norms/agents-defaults.yaml", _gate_paths_yaml(program, non_program))
+    git("add", "-A")
+    git("commit", "-q", "-m", "declare gate paths")
+    return git
+
+
+def test_program_surface_docs_only_is_non_program(tmp_path):
+    """(a) 仅 docs/ 改动 -> non_program（可短路）。"""
+    _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    r = worktree_merge_check.program_surface_state(tmp_path)
+    assert r["state"] == "non_program"
+    assert r["judged_by"] == "declaration"
+    assert "docs/note.md" in r["paths"]
+
+
+def test_program_surface_code_change_is_program(tmp_path):
+    """(b) 含 skills/ 代码改动 -> program（照旧全跑）。"""
+    _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
+    _write(tmp_path, "skills/_shared/rogue.py", "x = 1\n")
+    r = worktree_merge_check.program_surface_state(tmp_path)
+    assert r["state"] == "program"
+    assert "skills/_shared/rogue.py" in r["paths"]
+
+
+def test_program_surface_unregistered_path_is_program(tmp_path):
+    """(c) 未登记路径（foo/）-> program（fail-closed：未登记一律视为程序面）。"""
+    _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
+    _write(tmp_path, "foo/bar.txt", "x\n")
+    r = worktree_merge_check.program_surface_state(tmp_path)
+    assert r["state"] == "program"
+    assert "foo/bar.txt" in r["paths"]
+
+
+def test_program_surface_overlapping_sets_undetermined(tmp_path):
+    """(d) program / non_program 交集非空 -> undetermined（声明面自相矛盾，fail-closed）。"""
+    _declared_gate_repo(tmp_path, ("skills/", "docs/"), ("docs/", "dev-notes/"))
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    r = worktree_merge_check.program_surface_state(tmp_path)
+    assert r["state"] == "undetermined"
+    assert "交集" in r["reason"]
+
+
+def test_program_surface_fallback_when_declaration_missing(tmp_path):
+    """声明面缺 `gate.paths` -> 内置兜底同值并记因（judged_by=fallback，不阻断判定）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    r = worktree_merge_check.program_surface_state(tmp_path)
+    assert r["state"] == "non_program"
+    assert r["judged_by"] == "fallback"
+
+
+def test_judge_exposes_program_surface(tmp_path):
+    """judge 输出含 `program_surface` 四态字段（advisory 一阶：不改 allowed）。"""
+    _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
+    _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert "program_surface" in r
+    assert r["program_surface"]["state"] in (
+        "program", "non_program", "ambiguous", "undetermined"
+    )
+    assert r["program_surface"]["judged_by"] in ("declaration", "fallback")
+
+
+def test_program_surface_carrier_only_is_ambiguous(tmp_path):
+    """仅行为载体（程序面内 `.md`）改动 -> ambiguous（交 AI 复核，缺省照旧全跑）。"""
+    _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
+    _write(tmp_path, "norms/core/AGENTS-extra.md", "# 说明\n\n措辞级修订。\n")
+    r = worktree_merge_check.program_surface_state(tmp_path)
+    assert r["state"] == "ambiguous"
+    assert r["carriers"] == ["norms/core/AGENTS-extra.md"]
+    assert "AI" in r["reason"]
+
+
+def _t2_repo(tmp_path, code=False):
+    """建 master + feature/t2 并完成一次 --no-ff 合并（T2 短路用例的现场）。"""
+    git = _git_repo(tmp_path)
+    git("checkout", "-q", "-b", "feature/t2")
+    _write(tmp_path, "docs/note.md", "# 文档\n\n分支改动。\n")
+    if code:
+        _write(tmp_path, "skills/x.py", "x = 1\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "branch work")
+    git("checkout", "-q", "master")
+    git("merge", "--no-ff", "-q", "feature/t2", "-m", "merge feature/t2")
+    return git
+
+
+def test_t2_short_circuit_single_branch_clean(tmp_path):
+    """单分支轮 + master↔分支尖端无被测面改动 + 两侧指纹相等 -> covered-by-qualify。"""
+    _t2_repo(tmp_path)
+    fp = worktree_merge_check.code_fingerprint(tmp_path)
+    r = worktree_merge_check.t2_short_circuit_state(
+        tmp_path, merged_objects=1, branch_ref="feature/t2", expected_fingerprint=fp)
+    assert r["state"] == "covered-by-qualify"
+    assert r["branch_fp"] == fp and r["master_fp"] == fp
+
+
+def test_t2_short_circuit_single_branch_with_code_still_covered(tmp_path):
+    """单分支含代码且树指纹相等 -> 仍 covered：T2 重测同一指纹树无新信息（design D4 前提）。"""
+    _t2_repo(tmp_path, code=True)
+    fp = worktree_merge_check.code_fingerprint(tmp_path)
+    r = worktree_merge_check.t2_short_circuit_state(
+        tmp_path, merged_objects=1, branch_ref="feature/t2", expected_fingerprint=fp)
+    assert r["state"] == "covered-by-qualify"
+
+
+def test_t2_short_circuit_dual_branch_is_none(tmp_path):
+    """多分支轮（合并对象数 ≠ 1）-> none（照旧全跑）。"""
+    _t2_repo(tmp_path)
+    fp = worktree_merge_check.code_fingerprint(tmp_path)
+    r = worktree_merge_check.t2_short_circuit_state(
+        tmp_path, merged_objects=2, branch_ref="feature/t2", expected_fingerprint=fp)
+    assert r["state"] == "none"
+    assert "合并对象数" in r["reason"]
+
+
+def test_t2_short_circuit_fingerprint_mismatch_is_none(tmp_path):
+    """两侧指纹不等 -> none（master 侧树已变，须重测）。"""
+    _t2_repo(tmp_path)
+    r = worktree_merge_check.t2_short_circuit_state(
+        tmp_path, merged_objects=1, branch_ref="feature/t2", expected_fingerprint="deadbeef")
+    assert r["state"] == "none"
+    assert "指纹不等" in r["reason"]
+
+
+def test_t2_short_circuit_master_side_code_change_is_none(tmp_path):
+    """master 侧合并后再改被测面 -> none（diff 触被测面）。"""
+    git = _t2_repo(tmp_path)
+    _write(tmp_path, "skills/y.py", "y = 2\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "master-side code")
+    fp = worktree_merge_check.code_fingerprint(tmp_path)
+    r = worktree_merge_check.t2_short_circuit_state(
+        tmp_path, merged_objects=1, branch_ref="feature/t2", expected_fingerprint=fp)
+    assert r["state"] == "none"
+    assert "被测面" in r["reason"]
+
+
+# ---- 三件套内容指纹与承继对拍（D-18 / change skip-tests-for-non-program）----
+
+def _triad_dir(tmp_path, feature=None):
+    """写本迭代三件套（存在即可；内容不参与指纹语义）。"""
+    base = f"dev-notes/feature/{feature or ITER}"
+    _write(tmp_path, f"{base}/requirements.md", "# 需求\n\nR-1 样例需求\n")
+    _write(tmp_path, f"{base}/design.md", "# 设计\n\nD1 样例决策\n")
+    _write(tmp_path, f"{base}/test-plan.md", "# 计划\n\n样例\n")
+    return base
+
+
+def test_triad_inheritance_equal_is_inherited(tmp_path):
+    """(a) 三文件指纹相等 -> inherited（承继准出结论，仅复核机械面）。"""
+    _triad_dir(tmp_path)
+    fp = worktree_merge_check.triad_fingerprint(tmp_path, ITER)["files"]
+    r = worktree_merge_check.triad_inheritance(tmp_path, ITER, fp)
+    assert r["state"] == "inherited"
+    assert r["computed"] == fp
+
+
+def test_triad_inheritance_changed_file_is_fresh(tmp_path):
+    """(b) 改 design.md 一字节 -> fresh（全量复判）。"""
+    _triad_dir(tmp_path)
+    fp = worktree_merge_check.triad_fingerprint(tmp_path, ITER)["files"]
+    _write(tmp_path, f"dev-notes/feature/{ITER}/design.md", "# 设计\n\nD1 样例决策（改）\n")
+    r = worktree_merge_check.triad_inheritance(tmp_path, ITER, fp)
+    assert r["state"] == "fresh"
+    assert "design.md" in r["reason"]
+
+
+def test_triad_inheritance_deleted_file_is_missing(tmp_path):
+    """(c) 删 requirements.md -> missing（不许承继，防准出后删文档）。"""
+    base = _triad_dir(tmp_path)
+    fp = worktree_merge_check.triad_fingerprint(tmp_path, ITER)["files"]
+    (tmp_path / base / "requirements.md").unlink()
+    r = worktree_merge_check.triad_inheritance(tmp_path, ITER, fp)
+    assert r["state"] == "missing"
+    assert "requirements.md" in r["reason"]
+
+
+def test_triad_inheritance_without_baseline_is_no_baseline(tmp_path):
+    """(d) 准出报告未留痕指纹 -> no-baseline（照旧全量复判）。"""
+    _triad_dir(tmp_path)
+    r = worktree_merge_check.triad_inheritance(tmp_path, ITER, None)
+    assert r["state"] == "no-baseline"
+
+
+def test_load_gate_paths_tolerates_inline_comments(tmp_path):
+    """声明面行内注释（`program:  # 说明`）不影响解析（真实文件即此形态）。"""
+    _write(tmp_path, "norms/agents-defaults.yaml",
+           "gate:\n"
+           "  paths:\n"
+           "    program:              # 程序面说明\n"
+           "      - skills/\n"
+           "      - norms/\n"
+           "    non_program:          # 非程序面说明\n"
+           "      - docs/\n"
+           "      - dev-notes/\n")
+    data = worktree_merge_check.load_gate_paths(tmp_path)
+    assert data == {"program": ("skills/", "norms/"),
+                    "non_program": ("docs/", "dev-notes/")}
+
+
+# ---- 散落未跟踪件（F-171 / change wire-temp-hygiene-into-closeout-gate）----
+
+def test_stray_files_detects_untracked(tmp_path):
+    """(a) 未跟踪且不在受管面 -> violation 并列出路径。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "stray.txt", "x\n")
+    r = worktree_merge_check.stray_files_state(tmp_path)
+    assert r["state"] == "violation"
+    assert "stray.txt" in r["paths"]
+
+
+def test_stray_files_temp_dir_allowed(tmp_path):
+    """(b) temp/ 内件不违规（§5.2 声明临时根）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "temp/stray.txt", "x\n")
+    assert worktree_merge_check.stray_files_state(tmp_path)["state"] == "ok"
+
+
+def test_stray_files_gitignored_allowed(tmp_path):
+    """(c) .gitignore 覆盖件不违规（工具生成忽略物本就不在 porcelain 面）。"""
+    git = _git_repo(tmp_path)
+    _write(tmp_path, ".gitignore", "*.log\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "ignore")
+    _write(tmp_path, "debug.log", "x\n")
+    assert worktree_merge_check.stray_files_state(tmp_path)["state"] == "ok"
+
+
+def test_stray_files_managed_faces_allowed(tmp_path):
+    """(d) 受管装配面（.dsh/）内件不违规。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, ".dsh/skills/x.md", "x\n")
+    assert worktree_merge_check.stray_files_state(tmp_path)["state"] == "ok"
+
+
+def test_stray_files_judge_note_not_blocking(tmp_path):
+    """一阶形态：违规进 notes、不改 allowed（阻断形态见 rubric §一 的 stage 说明）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "stray.txt", "x\n")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert r["stray_files"]["state"] == "violation"
+    assert any("散落未跟踪件" in n for n in r["notes"])
+
+
+def test_stray_files_consumers_wired():
+    """接线断言：两处消费点与引擎字段指向**同一**判据实现（F-179 教训：工具交付即终态）。"""
+    root = Path(worktree_merge_check.__file__).resolve().parents[2]
+    vs = (root / "skills/and-feature-qualify/references/verify-standards.md").read_text(encoding="utf-8")
+    ia = (root / "skills/and-feature-admit/references/integration-standards.md").read_text(encoding="utf-8")
+    assert "check_stray_files.py" in vs and "stray_files" in vs
+    assert "check_stray_files.py" in ia and "stray_files" in ia
+    r = worktree_merge_check.stray_files_state(root)
+    assert r["judged_by"] == "check_stray_files"
+
+
+# ---- 入口资格判定（F-132 / change add-closeout-entry-eligibility）----
+
+def _repo_with_remote(tmp_path):
+    """建仓库并配置 origin 到空 bare 仓（远程探测可通、但目标分支 ref 不存在）。"""
+    git = _git_repo(tmp_path)
+    bare = tmp_path.parent / f"{tmp_path.name}-remote.git"
+    subprocess.run(["git", "init", "--bare", "-q", str(bare)], check=True)
+    git("remote", "add", "origin", str(bare))
+    return git
+
+
+def test_eligibility_empty_carrier_is_no_object(tmp_path):
+    """(a) 空载体（无提交 / 无未提交 / 远端无 ref）-> no-closeout-object。"""
+    _repo_with_remote(tmp_path)
+    r = worktree_merge_check.closeout_eligibility(
+        tmp_path, carried=[], review_base="master", branch="feature/x")
+    assert r["state"] == "no-closeout-object"
+
+
+def test_eligibility_evidence_only_is_evidence_refresh(tmp_path):
+    """(b) 仅有证据 / 文书面改动 -> evidence-refresh（轻路径）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, f"dev-notes/feature/{ITER}/test-reports/latest/unit/svc-a/summary.json",
+           "{}\n")
+    r = worktree_merge_check.closeout_eligibility(tmp_path, carried=[], review_base="master")
+    assert r["state"] == "evidence-refresh"
+
+
+def test_eligibility_code_change_is_eligible(tmp_path):
+    """(c) 含程序面改动 -> eligible（走原闭环）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "skills/_shared/rogue.py", "x = 1\n")
+    r = worktree_merge_check.closeout_eligibility(tmp_path, carried=[], review_base="master")
+    assert r["state"] == "eligible"
+
+
+def test_eligibility_remote_probe_unavailable_is_eligible(tmp_path):
+    """(d) 远端探测不可得（无 origin）-> eligible（fail-closed：宁可多走一轮）。"""
+    _git_repo(tmp_path)
+    r = worktree_merge_check.closeout_eligibility(
+        tmp_path, carried=[], review_base="master", branch="feature/x")
+    assert r["state"] == "eligible"
+    assert "不可得" in r["reason"]
+
+
+def test_eligibility_active_change_is_eligible(tmp_path):
+    """(e) 携带 ≥1 活跃 change -> eligible（哪怕 diff 全在文书面）。"""
+    _git_repo(tmp_path)
+    r = worktree_merge_check.closeout_eligibility(
+        tmp_path, carried=["some-change"], review_base="master")
+    assert r["state"] == "eligible"
+
+
+def test_eligibility_follows_declared_gate_paths(tmp_path):
+    """可减面复用声明面（`gate.paths`）：把 foo/ 登记为非程序面后由 eligible 转 evidence-refresh。"""
+    _declared_gate_repo(tmp_path, ("skills/", "norms/"), ("docs/", "dev-notes/", "foo/"))
+    _write(tmp_path, "foo/note.txt", "x\n")
+    r = worktree_merge_check.closeout_eligibility(tmp_path, carried=[], review_base="master")
+    assert r["state"] == "evidence-refresh"
+    assert r["judged_by"] == "declaration"
+
+
+def test_eligibility_mixed_evidence_and_code_is_eligible(tmp_path):
+    """硬边界（design D4）：证据面与程序面混存 -> eligible（轻路径作废）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, f"dev-notes/feature/{ITER}/test-reports/latest/unit/svc-a/summary.json", "{}\n")
+    _write(tmp_path, "skills/_shared/rogue.py", "x = 1\n")
+    r = worktree_merge_check.closeout_eligibility(tmp_path, carried=[], review_base="master")
+    assert r["state"] == "eligible"
+    assert "skills/_shared/rogue.py" in r["substantive"]
+
+
+def test_eligibility_ledger_carried_on_branch_blocks(tmp_path):
+    """台账写产物随 feature 分支承载 -> 冲突 finding，judge 记阻断（design D5）。"""
+    _git_repo(tmp_path)
+    _write(tmp_path, "dev-notes/issues.md", "# 问题台账\n")
+    r = worktree_merge_check.closeout_eligibility(tmp_path, carried=[], review_base="master")
+    assert r["ledger_conflict"] == ["dev-notes/issues.md"]
+    j = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
+    assert any("master 侧独立提交" in x for x in j["reasons"])
+
+
+def test_eligibility_skips_program_surface_when_not_eligible(tmp_path):
+    """顺序不变量（design D6）：资格非 eligible 时不计算 program_surface（标 skipped）。"""
+    _repo_with_remote(tmp_path)
+    r = worktree_merge_check.judge(tmp_path, iteration=ITER, branch="feature/x",
+                                    expected_fingerprint="fp-irrelevant")
+    assert r["eligibility"]["state"] == "no-closeout-object"
+    assert r["program_surface"]["state"] is None
+    assert r["program_surface"]["judged_by"] == "skipped"

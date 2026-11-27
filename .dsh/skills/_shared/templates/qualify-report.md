@@ -99,6 +99,16 @@
 - 短把手：<迭代> = 当前分支对应的迭代目录名（`dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`）；<change> = 该分支携带的 change。
 ```
 
+## 三件套内容指纹（optional）
+
+| 文件 | sha256 |
+|------|--------|
+| requirements.md | <sha256> |
+| design.md | <sha256> |
+| test-plan.md | <sha256> |
+
+<用途 = 准入侧语义复判承继：admit 重算同三文件指纹，相等 -> 记 `inherited`（承继准出结论，仅复核机械面）；不等（删 / 改文档）-> 照旧全量复判。判据见 `../references/gate-rubric.md` §三 `triad_chain`；三件套豁免或缺失时本节记原因。>
+
 ## 填写规则
 
 - **要点**：结论先行，3 条以内；汇总验证结论 / 证据产出 / 待处理异常；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。

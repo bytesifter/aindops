@@ -136,6 +136,10 @@
 
 [必须] **长动作异步**的三件顺序按 `../../_shared/references/closeout-orchestration.md` §二 执行；判定只读 `summary.json`，[禁止] 以 wait 退出码作结论。`test --collect` 因执行树漂移拒收时（判据见 `../../../norms/flow/AGENTS-deploy.md` §三）[必须] 先恢复树到快照 `tree.meta` 的 `sha` 后重收或重跑，判定仍只读 `summary.json`。
 
+- **非程序改动短路（与准出同源）**：T2 [必须] 消费 `judge()` 输出的 `program_surface` 字段（与 qualify 侧**同一字段**，[禁止] 两处各算一遍）；`state == non_program` 时 T2 记 `not_applicable`（一等结局），跳过目标机供给与三层重测，验证义务由本地静态检查 / 内容面审计 / 一致性核对承接。`ambiguous` / `undetermined` [必须] 照旧全跑。判据正文只在 `../../_shared/references/gate-rubric.md` §三 维护，本节不复述。
+
+- **散落未跟踪件复跑（与准出同一判据）**：收口提交前 [必须] 复跑 `stray_files` 判定（消费 `judge()` 的**同一字段**，判据唯一实现 `../../_shared/tests/check_stray_files.py`）；违规 -> 停，处置 = `git add` / 迁入 `temp/` / 清理，[禁止] 检测面自行删除。
+
 [必须] **覆盖强度按 profile**（`delivery` 全层 / `unit-only` 仅 unit）；[禁止] 继承 feature 计划的 `not_needed`（见 §3.1）；T2 跳层 [必须] 有独立人工确认记录。
 
 [必须] 集成验证置于收口**末步**（镜像从推送的代码构建，部署必在推送之后）。[禁止] 集成验证失败阻断收口或自动回滚；失败仅产出报告，由报告驱动新迭代。

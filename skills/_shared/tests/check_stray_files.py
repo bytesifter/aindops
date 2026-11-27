@@ -46,8 +46,12 @@ def classify(porcelain_lines: list[str]) -> list[str]:
     return stray
 
 
-def collect(root: Path) -> list[str]:
-    """执行 git status 并分类；失败抛出 RuntimeError。"""
+def collect_stray_files(root: Path) -> list[str]:
+    """执行 git status 并分类；失败抛出 RuntimeError。
+
+    引擎（`worktree_merge_check.stray_files_state`）与 CLI 共用本函数：
+    判据只此一份，[禁止] 调用方复制 `classify` / `EXCLUDED_PREFIXES` 逻辑。
+    """
     proc = subprocess.run(
         ["git", "-C", str(root), "-c", "core.quotepath=false", "status", "--porcelain", "-uall"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -64,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     root = Path(argv[0])
     try:
-        stray = collect(root)
+        stray = collect_stray_files(root)
     except RuntimeError as error:
         print(f"[stray-files] {error}", file=sys.stderr)
         return 2
