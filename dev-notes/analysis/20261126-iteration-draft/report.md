@@ -1,44 +1,29 @@
-# 迭代三件套起草报告（20261126-iteration-draft）
+# 迭代三件套起草报告 20261126-iteration-draft
 
-- change：`align-norm-four-layers`；分支：`align-norm-four-layers`；批次：2026.11.26
-- entry_fingerprint：branch=`align-norm-four-layers`；worktree=`.agents/worktrees/align-norm-four-layers`；host=本机（Windows / DSH）；session=`N/A（dsh 不支持 会话映射）`
-- 锚点域：object（当前会话 worktree，非 master，符合 `safety-redlines.md` §一）
+- entry_fingerprint：branch=`feature/closeout-gate-consistency`；worktree=`D:/code/andops/.agents/worktrees/closeout-gate-consistency`；host=`dsh`；session=`session-f0da43df-3106-481b-a5c6-9e1b7e1516bf`
+- 迭代：`dev-notes/feature/2026.11.25-closeout-gate-consistency/`（页脚声明批次 2026.11.25 + 5 条 change 清单）
+- 输入：5 份 change 工件（proposal / design / tasks）+ `git diff master...HEAD`（本轮 10 个提交）
 
-## 输入解析
+## 草案清单
 
-| 输入 | 结果 |
-|---|---|
-| 迭代页脚 | 原缺失；经人口确认后按「批次 2026.11.26 / change align-norm-four-layers / 分支 align-norm-four-layers / 内容面 code」创建 `README.md`（确认记录见下） |
-| change 工件 | `proposal.md` / `design.md`（D1–D11）/ `tasks.md`（33 任务）全部可读 |
-| diff | `git diff master...HEAD`：225 文件，+2095 / −1015 |
-| 既有三件套 | 起草前三件均不存在；`test-reports/closeout-assertions.md` 为本轮已产出的收口断言（apply 阶段产物，非本 skill 生成） |
-
-## 草案清单（本 skill 产出）
-
-| 文件 | 动作 | 来源映射 |
+| 文件 | 状态 | 来源 |
 |---|---|---|
-| `../feature/2026.11.26-align-norm-four-layers/README.md` | 新建（人确认页脚） | 分支 / 批次 / change 清单 / 内容面 |
-| `../feature/2026.11.26-align-norm-four-layers/requirements.md` | 新建 | proposal What Changes + tasks 六组 → R-1..R-8；优先级依据取 proposal Why / 风险；判据摘要取 tasks 验证项 |
-| `../feature/2026.11.26-align-norm-four-layers/design.md` | 新建 | change design D1–D11 → 决策摘要；Risks / Trade-offs → 关键取舍；Context → 背景与约束 |
-| `../feature/2026.11.26-align-norm-four-layers/test-plan.md` | 新建（表态经人确认） | tasks 验证项 + diff 面 → 覆盖取舍 / 通过标准；分层表态三层 needed |
-
-## 确认记录（人的唯一确认点）
-
-- 确认人：用户（lead 会话，2026-11-26）
-- 确认 1：页脚声明按「批次 2026.11.26 / change align-norm-four-layers / 分支 align-norm-four-layers / 内容面 code」创建
-- 确认 2：分层表态 unit / systest / e2e 三层全部 `needed`，理由按建议文本写入 `test-stances`
+| `requirements.md` | 新建（原缺） | 5 条 change 的 What Changes + tasks 验收面 → R-1..R-6 |
+| `design.md` | 新建（原缺） | 5 条 change 的 Decisions + 合并决议（核心回迁 + 快照重生成）→ D1..D8 |
+| `test-plan.md` | 新建（原缺） | 改动面集中于判定器与标准文本 → 覆盖取舍 + 通过标准（按 R 编号互引） |
 
 ## 冲突 / 建议增补
 
-无（起草前三件套不存在，无覆盖冲突）。
+- 无既有文件，无冲突。
+- 注意：`test-plan.md` 的「分层表态」按规则留空（不代人选），待人确认三行后写入。
 
-## 未覆盖项与原因
+## 待确认的三行（人的唯一确认点）
 
-- 无 coverage gap：R-1..R-8 全部有对应分层覆盖（unit / systest / e2e 各自的通过标准引用同一 R 编号判据）。
-- 备注：R-4 的 `git mv` 语义在迁移实现中以 rename 落盘（目标项目非 git 操作面）；requirements 判据只约束「落点正确 + 幂等」，已满足，不另立条目。
+- unit：建议 `needed`（判定器与单测直接覆盖 R-1 / R-3 / R-4 / R-5）
+- systest：建议 `not_needed`，理由「本轮未改 deploy 域与 cli 运行时，系统内 shell 套件无对象」+ 人判 + 确认人 + 时间
+- e2e：建议 `not_needed`，理由「本轮未触部署路径与运行时，无用户可见面」+ 人判 + 确认人 + 时间
 
-## 边界声明
+## 未覆盖项
 
-本报告与三件套为草案与留痕；不跑测试、不写 `test-reports/`、不判门禁——准出（`docs_triad` 与分层证据）由 `and-feature-qualify` 消费本三件套后产出。
-
-**最后更新**：2026-11-26
+- 未生成任何证据（按能力边界）；证据由 `and-feature-qualify` 产出。
+- 未改代码 / skills / norms / change 工件。

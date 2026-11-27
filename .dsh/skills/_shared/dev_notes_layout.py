@@ -35,6 +35,12 @@ _ITER_RE = re.compile(r"^(?P<batch>\d{4}\.\d{2}\.\d{2})-(?P<feat>.+)$")
 RE_FOOTER_FORM = re.compile(r"\*\*形态\*\*\s*[：:]\s*(\S+)")
 FORM_PURE_DOC = "纯文档"
 
+# 页脚 `**change 清单**` 的合法分隔符闭集（AGENTS-docs.md §1.8「逗号分隔」）：
+# 半角逗号 / 全角逗号 / 顿号。`/` 与 `|` 是**非法**分隔符（会把一个名字切成两个解读），
+# 由 split_change_list 显式拒绝（change unify-change-list-separator，F-150）。
+RE_CHANGE_LIST_SEP = re.compile(r"[,，、]")
+CHANGE_LIST_SEP_HINT = "逗号（`,` / `，`）或顿号（`、`）"
+
 # 骨架 fence：`markdown` 或 4 反引号 `markdown`（骨架内含 test-stances 时必须用 4）
 _OPEN_RE = re.compile(r"^(`{3,})markdown$")
 
@@ -50,6 +56,25 @@ _TABLE_SEP_RE = re.compile(r"^\|(\s*:?-{2,}\s*\|)+\s*$")
 def iter_dir_name(batch, feat_dir):
     """迭代目录名 = `<YYYY.MM.DD>-<feat_dir>`。"""
     return f"{batch}-{feat_dir}"
+
+
+def split_change_list(raw):
+    """切分迭代页脚 `**change 清单**`：返回 `(items, error)`（单一实现，F-150）。
+
+    闭集 `,` / `，` / `、`（AGENTS-docs.md §1.8「逗号分隔」）；名字两侧空白与反引号 / 引号剥除。
+    含 `/` 或 `|` -> `([], 错误串)`：非法分隔符 [禁止] 静默容忍（同一文本两消费方会得出不同集合）。
+    门禁（`worktree_merge_check`）与携带集（`worktree_branch_changes`）[必须] 都调本函数。
+    """
+    text = str(raw or "").strip()
+    if not text:
+        return [], None
+    if "/" in text or "|" in text:
+        return [], (
+            "页脚 change 清单含非法分隔符（`/` 或 `|`）："
+            f"请改用{CHANGE_LIST_SEP_HINT}分隔"
+        )
+    items = [x.strip().strip("`'\"") for x in RE_CHANGE_LIST_SEP.split(text)]
+    return [x for x in items if x], None
 
 
 def iter_base_dir(dirpath):

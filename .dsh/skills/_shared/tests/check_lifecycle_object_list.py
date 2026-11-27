@@ -156,7 +156,15 @@ def validate_instance(
         issues.append(f"{where} 非 blocked 状态却填了 blocked：{blocked}")
 
 
-def iter_json_files(root: Path) -> list[Path]:
+def iter_json_files(root: Path, iteration: str | None = None) -> list[Path]:
+    """实例文件集：缺省全仓（审计 / 治理面）；给定 `iteration` 只取该迭代目录（门禁用）。
+
+    门禁只校当前迭代（change scope-iteration-gates D2）：历史实例由审计 / 治理面统一
+    记录与修复，不阻塞后续迭代。
+    """
+    if iteration:
+        p = root / "dev-notes" / "feature" / iteration / "lifecycle.json"
+        return [p] if p.is_file() else []
     files: list[Path] = []
     for pattern in ("dev-notes/feature/*/lifecycle.json", "dev-notes/feature/*/test-reports/**/lifecycle.json"):
         files.extend(p for p in root.glob(pattern) if p.is_file())
@@ -164,7 +172,20 @@ def iter_json_files(root: Path) -> list[Path]:
 
 
 def main(argv: list[str]) -> int:
-    root = Path(argv[1]).resolve() if len(argv) >= 2 else Path(__file__).resolve().parents[3]
+    args = list(argv[1:])
+    root_arg: str | None = None
+    iteration: str | None = None
+    i = 0
+    while i < len(args):
+        if args[i] == "--iteration":
+            iteration = args[i + 1] if i + 1 < len(args) else None
+            i += 2
+            continue
+        if root_arg is None:
+            root_arg = args[i]
+        i += 1
+    root = Path(root_arg).resolve() if root_arg else Path(__file__).resolve().parents[3]
+    scope = f"迭代 {iteration}" if iteration else "全仓"
     contract = root / "skills" / "_shared" / "references" / "lifecycle-object-contract.md"
     issues: list[str] = []
     if not contract.is_file():
@@ -172,9 +193,9 @@ def main(argv: list[str]) -> int:
         return 1
     objects, actions, issues, _ = parse_contract(contract)
 
-    json_files = iter_json_files(root)
+    json_files = iter_json_files(root, iteration)
     if not json_files:
-        print(f"{TAG} OK（A={len(objects)} 对象类型 / B={len(actions)} 动作 / 0 个实例文件）")
+        print(f"{TAG} OK（{scope}；A={len(objects)} 对象类型 / B={len(actions)} 动作 / 0 个实例文件）")
         return 0
     for path in json_files:
         try:
@@ -191,7 +212,7 @@ def main(argv: list[str]) -> int:
             print(f"{TAG} - {item}")
         return 1
     print(
-        f"{TAG} OK（A={len(objects)} 对象类型 / B={len(actions)} 动作 / "
+        f"{TAG} OK（{scope}；A={len(objects)} 对象类型 / B={len(actions)} 动作 / "
         f"{len(json_files)} 个实例文件）"
     )
     return 0

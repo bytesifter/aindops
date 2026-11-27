@@ -383,6 +383,37 @@ def test_stance_not_needed_explicit_exemption_allows(tmp_path):
     assert r["per_layer"]["e2e"] == "skipped"
 
 
+def test_stance_reason_contradicted_by_declaration_blocks(tmp_path):
+    """理由称「未声明该层」而声明面确有单位负该层义务 -> 阻断（F-149 D1）。"""
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "test_units 未声明 systest 层"), ("e2e", "needed")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert any("与声明面矛盾" in x for x in r["reasons"])
+
+
+def test_stance_legit_waiver_noted_not_blocked(tmp_path):
+    """合法豁免（理由不含否定声明）-> 放行；声明面覆盖时只记 notes，不改 allowed。"""
+    _declare(tmp_path, ("svc-a", ["unit", "systest"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "本轮无运行时改动，无环境对象"), ("e2e", "not_needed", "无用户场景改动")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert r["per_layer"]["systest"] == "skipped"
+    assert any("systest" in n and "not_needed" in n for n in r["notes"])
+
+
+def test_stance_undeclared_layer_no_note(tmp_path):
+    """声明面不含该层 -> 既不阻断也无声明面提示（理由不受声明面约束）。"""
+    _declare(tmp_path, ("svc-a", ["unit"]))
+    _write(tmp_path, PLAN, _plan(("unit", "needed"), ("systest", "not_needed", "本轮无环境对象"), ("e2e", "not_needed", "无用户场景")))
+    _evidence(tmp_path, "unit", app="svc-a")
+    r = _judge(tmp_path)
+    assert r["allowed"] is True
+    assert not any("systest" in n and "not_needed" in n for n in r["notes"])
+
+
 def test_stance_not_needed_empty_reason_treated_needed(tmp_path):
     """not_needed 空 reason -> 视同 needed（未给理由的豁免无效），缺证据即阻断。"""
     _declare(tmp_path, ("svc-a", ["unit"]))
@@ -866,6 +897,22 @@ def test_docs_triad_missing_file_blocks(tmp_path):
     assert any("design" in x and "补课" in x for x in r["reasons"])
 
 
+def test_docs_triad_missing_includes_producer_hint(tmp_path):
+    """缺件时 reasons 追加补课方式（生产者 = and-iteration-draft）（F-77 D1）。"""
+    _triad(tmp_path)
+    (tmp_path / f"dev-notes/feature/{ITER}/requirements.md").unlink()
+    t = worktree_merge_check.docs_triad(tmp_path, ITER)
+    assert any("and-iteration-draft" in x and "人确认分层表态" in x for x in t["reasons"])
+
+
+def test_docs_triad_complete_has_no_producer_hint(tmp_path):
+    """三件套齐备时不得出现补课指引（防「已齐备也提示缺件」）。"""
+    _triad(tmp_path)
+    t = worktree_merge_check.docs_triad(tmp_path, ITER)
+    assert t["reasons"] == []
+    assert not any("and-iteration-draft" in x for x in t["reasons"])
+
+
 def test_docs_triad_placeholder_only_blocks(tmp_path):
     """只剩占位（照抄模板未填）-> requirements=unfilled，阻断且 reasons 可见。"""
     _triad(tmp_path)
@@ -1031,7 +1078,7 @@ def test_completeness_verdict_complete(tmp_path):
 def test_stances_parser_three_states(tmp_path):
     """表态段三态直测：needed / not_needed（reason 非空）/ 未表态层不在返回中。"""
     text = _plan(("unit", "needed"), ("systest", "not_needed", "无环境行为改动"))
-    stances, err = worktree_merge_check.extract_declared_stances(text)
+    stances, _reasons, err = worktree_merge_check.extract_declared_stances(text)
     assert err is None
     assert stances == {"unit": "needed", "systest": "not_needed"}
     assert "e2e" not in stances  # 未表态层缺失，由装配层视同 needed
@@ -1039,9 +1086,9 @@ def test_stances_parser_three_states(tmp_path):
 
 def test_stances_parser_no_fence_means_all_needed():
     """无表态段（空文本 / 无 fence）-> ({}, None)：全层视同 needed。"""
-    stances, err = worktree_merge_check.extract_declared_stances("")
+    stances, _reasons, err = worktree_merge_check.extract_declared_stances("")
     assert err is None and stances == {}
-    stances, err = worktree_merge_check.extract_declared_stances("# 只有散文，无表态段\n")
+    stances, _reasons, err = worktree_merge_check.extract_declared_stances("# 只有散文，无表态段\n")
     assert err is None and stances == {}
 
 
@@ -1057,7 +1104,7 @@ def test_stances_parser_malformed_fails_closed():
         "```test-stances\nlayer_stances:\n  - layer: unit\n```\n",                  # 缺 stance
     ]
     for text in cases:
-        stances, err = worktree_merge_check.extract_declared_stances(text)
+        stances, _reasons, err = worktree_merge_check.extract_declared_stances(text)
         assert stances is None, text
         assert err, text
         assert "行" in err or "fence" in err or "stance" in err, err  # 定位信息
@@ -1357,7 +1404,8 @@ def test_static_checks_explicit_empty_allows_without_note(tmp_path):
     r = _judge(tmp_path)
     assert r["allowed"] is True
     assert r["per_check"] == {}
-    assert r["notes"] == []
+    # 显式 `static_checks: []` 不得产生「未声明静态检查」备注；其他 notes（如声明面覆盖提示）不受本用例约束
+    assert not any("未声明静态检查" in note for note in r["notes"])
     checks, err = worktree_merge_check.static_checks_of(tmp_path)
     assert (checks, err) == ([], None)
 
@@ -1708,11 +1756,14 @@ def _feature_change_commit(git, tmp_path, name="feature-x"):
     git("commit", "-q", "-m", f"change {name}")
 
 
-def _declare_changes(tmp_path, changes, feature="feature-x"):
-    """给迭代 README 追加 change 清单声明（A1 声明制；旧页脚分支行读入忽略）。"""
+def _declare_changes(tmp_path, changes, feature="feature-x", sep=", "):
+    """给迭代 README 追加 change 清单声明（A1 声明制；旧页脚分支行读入忽略）。
+
+    `sep` 供分隔符口径用例注入（合法闭集 `,` / `，` / `、`；非法 `/`、`|` 应被拒）。
+    """
     readme = tmp_path / "dev-notes" / "feature" / f"2026.11.08-{feature}" / "README.md"
     text = readme.read_text(encoding="utf-8")
-    text = text.rstrip() + "\n**change 清单**：" + ", ".join(changes) + "\n"
+    text = text.rstrip() + "\n**change 清单**：" + sep.join(changes) + "\n"
     readme.write_text(text, encoding="utf-8")
 
 
@@ -1739,6 +1790,41 @@ def test_iteration_binding_declared_stacked_passes(tmp_path):
     assert b["status"] == "ok"
     assert b["carried"] == ["feature-x", "other-change"]
     assert not any("孤儿 change" in x for x in r["reasons"])
+
+
+def test_iteration_binding_invalid_separator_blocks(tmp_path):
+    """页脚清单含非法分隔符（`/`）-> 声明面畸形：fail-closed 且 reason 可读（F-150）。"""
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _write(tmp_path, "openspec/changes/other-change/.openspec.yaml", _YAML)
+    _declare_changes(tmp_path, ["feature-x", "other-change"], sep="/")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    b = r["iteration_binding"]
+    assert b["status"] == "violated"
+    assert any("非法分隔符" in x for x in r["reasons"])
+
+
+def test_iteration_binding_scoped_to_current_iteration(tmp_path):
+    """历史迭代被触碰不影响当前迭代判定（change scope-iteration-gates D1）。
+
+    场景：本迭代 + 另一历史迭代（其 README 声明一条未携带的历史 change，
+    且其 lifecycle.json 被本轮修改）——旧行为会把历史迭代拉入判定面 → 假「声明了没做」；
+    收窄后判定面 = 当前迭代，binding 保持 ok。
+    """
+    git = _git_repo(tmp_path)
+    _feature_change_commit(git, tmp_path)
+    _declare_changes(tmp_path, ["feature-x"])
+    _write(
+        tmp_path,
+        "dev-notes/feature/2026.11.08-old/README.md",
+        "# 迭代：old\n\n**批次**：2026.11.08\n**change 清单**：legacy-change\n",
+    )
+    _write(tmp_path, "dev-notes/feature/2026.11.08-old/lifecycle.json", "{}\n")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    b = r["iteration_binding"]
+    assert b["iterations"] == [ITER]
+    assert b["status"] == "ok"
+    assert b["undeclared"] == []
 
 
 def test_iteration_binding_orphan_change_blocks(tmp_path):

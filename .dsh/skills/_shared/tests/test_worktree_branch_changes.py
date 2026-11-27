@@ -170,6 +170,52 @@ def test_collect_iteration_footer_adds_changes(monkeypatch, tmp_path):
     assert r["verdict"] == "complete"
 
 
+def test_iter_declared_changes_invalid_separator(tmp_path):
+    """页脚含非法分隔符（`/`）-> 名字不入清单且 error 可读（F-150）。"""
+    readme = tmp_path / "dev-notes/feature/2026.11.22-demo/README.md"
+    readme.parent.mkdir(parents=True)
+    readme.write_text("# 迭代\n\n**change 清单**：ch-a/ch-b\n", encoding="utf-8")
+    items, err = wbc.iter_declared_changes(tmp_path, "demo")
+    assert items == []
+    assert err and "非法分隔符" in err
+
+
+def test_collect_footer_invalid_separator_reports(monkeypatch, tmp_path):
+    """非法分隔符的页脚：名字不误纳，error 进 collect 的 reason（F-150）。"""
+    readme = tmp_path / "dev-notes/feature/2026.11.22-demo/README.md"
+    readme.parent.mkdir(parents=True)
+    readme.write_text("# 迭代\n\n**change 清单**：ch-a/ch-b\n", encoding="utf-8")
+    monkeypatch.setattr(wbc, "branch_name", lambda d: "feature/demo")
+    monkeypatch.setattr(wbc, "_change_dir_exists", lambda d, n, rel=wbc.CHANGES_REL: False)
+    monkeypatch.setattr(wbc, "diff_changes", lambda d, b: set())
+    monkeypatch.setattr(wbc, "worktree_changes", lambda d, rel=wbc.CHANGES_REL: set())
+    monkeypatch.setattr(
+        wbc, "change_statuses_with_source",
+        lambda d, o="openspec": ({}, "cli"),
+    )
+    r = wbc.collect(tmp_path, "master")
+    assert r["changes"] == []                      # 页脚名字未被误纳
+    assert [p["name"] for p in r["phantom"]] == ["demo"]
+    assert "非法分隔符" in r["reason"]
+
+
+def test_footer_split_same_across_consumers(tmp_path):
+    """同一页脚文本：门禁与携带集两入口解析出同一集合（F-150 D3）。"""
+    import worktree_merge_check as wmc
+
+    iter_dir = tmp_path / "dev-notes" / "feature" / "2026.11.08-demo"
+    iter_dir.mkdir(parents=True)
+    for sep in (", ", "，", "、"):
+        (iter_dir / "README.md").write_text(
+            "# 迭代\n\n**批次**：2026.11.08\n**change 清单**：a" + sep + "b" + sep + "c\n",
+            encoding="utf-8",
+        )
+        gate_items = wmc.read_iter_declaration(str(iter_dir))[1]
+        carried_items, err = wbc.iter_declared_changes(tmp_path, "demo")
+        assert err is None
+        assert gate_items == carried_items == ["a", "b", "c"]
+
+
 def test_named_change():
     """命名匹配：仅 `feature/<change>` 取值。"""
     assert wbc.named_change("feature/add-dark-mode") == "add-dark-mode"

@@ -47,6 +47,7 @@ import sys
 from pathlib import Path
 
 import data_plane
+import dev_notes_layout
 
 
 CHANGES_REL = "openspec/changes"
@@ -59,13 +60,16 @@ def _change_dir_exists(dirpath, name, changes_rel=CHANGES_REL):
 
 
 def iter_declared_changes(dirpath, feat_dir):
-    """迭代 README 页脚 `**change 清单**` 声明的 change 名（无声明返回空）。
+    """迭代 README 页脚 `**change 清单**` 声明的 change 名：返回 `(items, error)`。
+
+    切分 [必须] 走 `dev_notes_layout.split_change_list`（单一实现，F-150）；`error` 非空表示
+    清单含非法分隔符（`/` / `|`），调用方 [必须] 记进结论原因、[禁止] 静默按错集继续。
 
     批次多 change 时分支名不等于任何单个 change；页脚清单是唯一能表达
     「本批有哪些 change」的声明面（change fix-completeness-named-phantom D3）。
     """
     if not feat_dir:
-        return []
+        return [], None
     root = Path(dirpath) / "dev-notes" / "feature"
     for readme in sorted(root.glob(f"*-{feat_dir}/README.md")):
         try:
@@ -74,10 +78,10 @@ def iter_declared_changes(dirpath, feat_dir):
             continue
         m = RE_CHANGE_LIST.search(text)
         if not m:
-            return []
+            return [], None
         raw = m.group(1).strip()
-        return [x.strip().strip("`").strip() for x in re.split(r"[、,，/|]", raw) if x.strip().strip("`").strip()]
-    return []
+        return dev_notes_layout.split_change_list(raw)
+    return [], None
 
 
 def git(dirpath, *args):
@@ -360,7 +364,8 @@ def collect(dirpath, base="master", openspec_bin="openspec"):
     for x in worktree_changes(dirpath):
         names.add(x)
         sources.setdefault(x, "worktree")
-    for x in iter_declared_changes(dirpath, named_change(branch) or ""):
+    footer_items, footer_err = iter_declared_changes(dirpath, named_change(branch) or "")
+    for x in footer_items:
         if _change_dir_exists(dirpath, x):
             names.add(x)
             sources.setdefault(x, "iteration-footer")
@@ -395,6 +400,9 @@ def collect(dirpath, base="master", openspec_bin="openspec"):
         verdict, reason = verdict_of(changes)
     if phantom and verdict == "undecidable" and reason.startswith("空集"):
         reason += "；另见 phantom：" + "、".join(p["name"] for p in phantom)
+    if footer_err:
+        # 页脚清单畸形（非法分隔符）：名字不入携带集，但错误 [必须] 可见（F-150）
+        reason = (reason + "；" + footer_err) if reason else footer_err
     return {"verdict": verdict, "reason": reason, "changes": changes, "phantom": phantom}
 
 

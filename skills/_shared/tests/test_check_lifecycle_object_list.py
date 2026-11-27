@@ -77,6 +77,56 @@ def test_valid_session_row(ctx):
     assert issues == []
 
 
+def test_iter_json_files_iteration_filter(tmp_path: Path):
+    """`--iteration` 只校当前迭代；缺省全仓（change scope-iteration-gates D2）。
+
+    根内放两份实例：当前迭代合规、历史迭代不合规——缺省全仓 rc=1；
+    `--iteration <当前>` rc=0（历史债不进入本轮门禁）。
+    """
+    from check_lifecycle_object_list import main
+
+    root = tmp_path
+    ref_dir = root / "skills" / "_shared" / "references"
+    ref_dir.mkdir(parents=True)
+    (ref_dir / "lifecycle-object-contract.md").write_text(CONTRACT, encoding="utf-8")
+
+    cur = root / "dev-notes" / "feature" / "2026.11.26-current"
+    cur.mkdir(parents=True)
+    valid_row = {
+        "object_id": "s1",
+        "object_type": "session",
+        "identity_value": "ses_x",
+        "lifetime": "ephemeral",
+        "owner": "host",
+        "stage": "admit",
+        "state": "pending-archive",
+        "last_action": "handoff",
+        "next_action": "archive-session",
+        "evidence": "ev",
+        "blocked": None,
+        "skip_reason": None,
+        "skip_authority": None,
+    }
+    (cur / "lifecycle.json").write_text(
+        json.dumps({"iteration": "2026.11.26-current", "branch": "feature/current",
+                    "run_id": "x", "objects": [valid_row]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    old = root / "dev-notes" / "feature" / "2026.11.20-old"
+    old.mkdir(parents=True)
+    bad_row = dict(valid_row, object_id="s2", next_action="-")
+    (old / "lifecycle.json").write_text(
+        json.dumps({"iteration": "2026.11.20-old", "branch": "feature/old",
+                    "run_id": "x", "objects": [bad_row]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    assert main(["prog", str(root)]) == 1
+    assert main(["prog", str(root), "--iteration", "2026.11.26-current"]) == 0
+    assert iter_json_files(root, "2026.11.26-current") == [cur / "lifecycle.json"]
+
+
 def test_target_worktree_detached_identity_passes(tmp_path: Path):
     """F-85：A 表 identity_pattern 泛化为 `<worktree-name>` 后，detached 路径实例合法。
 

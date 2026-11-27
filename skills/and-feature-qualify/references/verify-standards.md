@@ -28,15 +28,15 @@
 | 2 | 改动门槛 | 相对 master 无 diff 且无未提交改动（含文档 / 配置）→ 停下报告，[禁止] 空跑 | 本文件 §四 步骤 1 |
 | 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/flow/AGENTS-openspec.md` §六 |
 | 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/flow/AGENTS-openspec.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
-| 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → 按 `reasons` 的补课路径补齐后重跑（fail-closed） | `../../../norms/core/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
+| 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → [必须] 先按 `reasons` 的起草指引跑 `/and-iteration-draft`（草案不覆盖既有文件）→ 人确认分层表态 → 重跑（fail-closed）；[禁止] 以手写补齐当默认路径（手写仅在无 change / 无法派生时经人判） | `../../../norms/core/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
 | 6 | 计划表态装配 | 读迭代 `test-plan.md` 的 `` ```test-stances `` 段，按三态装配本轮层 | `../../../norms/core/AGENTS-test.md` §1.3 |
 | 7 | 本地镜像同步 | 本轮改动命中 `skills/` → 运行 `python skills/_shared/local_copy_sync.py` 并留痕；未命中记「不适用（本轮未改 skills/）」 | 本 skill 私有编排列；同步脚本 `../../_shared/local_copy_sync.py` |
 | 8 | 机器取值自查 | 取引擎 `machine_pinning` 字段（advisory，非阻断）；`dated` 条目与 `exempted_changes` 不提示；同刻落 `machines/active` 环境快照 | `../../../norms/flow/AGENTS-deploy.md` §九 |
-| 9 | C 表闭集 | 迭代 `lifecycle.json` 逐行校验：`python skills/_shared/tests/check_lifecycle_object_list.py <仓库根>`（脚本递归扫描 `lifecycle.json`，参数是仓库根而非迭代目录），红即停（[禁止] 以「admit 会手改」放行） | `../../_shared/references/lifecycle-object-contract.md` §四；检查器 `../../_shared/tests/check_lifecycle_object_list.py` |
+| 9 | C 表闭集 | **只校本轮迭代**：`python skills/_shared/tests/check_lifecycle_object_list.py <仓库根> --iteration <迭代>`（参数 = 仓库根 + 当前迭代名；缺省全仓形态仅供审计 / 治理面），红即停（[禁止] 以「admit 会手改」放行）。历史实例不合规由审计 / 治理面**统一记录与修复**，[禁止] 拖入本轮门禁 | `../../_shared/references/lifecycle-object-contract.md` §四；检查器 `../../_shared/tests/check_lifecycle_object_list.py` |
 | 10 | 报告体例 | `python skills/_shared/tests/check_report_schema.py --type qualify <报告路径>`，红即停（只对**本轮产出**报告；历史冻结报告不回改） | `../../_shared/references/report-contract.md` §四 / §七；检查器 `../../_shared/tests/check_report_schema.py` |
 | 11 | 收证集合相等 | 迭代 `test-reports/runs/` 与目标机本轮 `runs/` 文件名集合相等（逐件 blob 比对）→ 不等记「回传失败（项名）」；无法比对记 `not_executed` + 原因，[禁止] 伪造绿 | 本文件 §7.1；`../../../norms/flow/AGENTS-test-flow.md` §1.2 |
 | 12 | C 实例存在 | 本轮迭代 `dev-notes/feature/<迭代>/lifecycle.json` [必须] 存在且含 `iteration` / `branch` / `objects[]`（引擎 `worktree_merge_check.py` 的 `lifecycle_instance` 判定，按 `iteration_binding` 迭代集定位）；缺件 / 解析失败 / 结构非法红即停，[禁止] 以「admit 会补」放行（修复路径 = F-161；审计面「无实例=通过」语义不变，见 `../../_shared/tests/check_lifecycle_object_list.py`） | `../../_shared/references/lifecycle-object-contract.md` §四；引擎 `../../_shared/worktree_merge_check.py` |
-| 12 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
+| 13 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
 
 - **第 5 门的纯文档豁免**（本 skill 的消费方式）：迭代 README 页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过 → `docs_triad` 全 `exempt`，三件套与测试计划义务整体豁免（第 6 门随之整体不适用，G3 记 `not_applicable`）；声明与复核结论 `pure_doc` 留痕。判据指针 `../../../norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」——豁免的**成立条件**由该节定义，本文件只写「豁免成立后本 skill 怎么消费」。
 - **第 6 门的三态消费方式**（语义由 `../../../norms/core/AGENTS-test.md` §1.3 定义）：`needed` → 有证据义务；`not_needed` + 非空 `reason` → 显式豁免、不产生证据义务；`not_needed` 而 `reason` 空 / 段或层缺失 / 畸形 → 视同 `needed`（从严）。[禁止] 由任务文本关键词推断激活立场。
@@ -219,6 +219,6 @@
 | 报告结构 | `../../_shared/templates/qualify-report.md`、`../../_shared/templates/test-report.md` |
 | 台账 schema / 记法 | `../../../dev-notes/issues.md`、`../../_shared/references/ledger-contract.md` |
 
-**最后更新**：2026-11-23
-**版本**：2.10
+**最后更新**：2026-11-26
+**版本**：2.11
 **相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/references/verification-pipeline.md`（执行偏序）、`../../../norms/flow/AGENTS-deploy.md`（部署接口）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）、`../../../norms/core/AGENTS-docs.md`（§1.8 分层）

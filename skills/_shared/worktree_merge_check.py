@@ -153,6 +153,13 @@ TRIAD_FILES = (
 # 需求项标识与互引锚（§1.8：requirements 条目带 R-<n>，test-plan 以该标识引用）
 RE_R_ITEM = re.compile(r"R-\d+")
 
+# 三件套补课方式（F-77）：生产者 = `and-iteration-draft`（只读起草 + 人确认分层表态）。
+# 缺件时随 reasons 追加一条，执行者据此可直接起草，而非手写补齐。
+TRIAD_REMEDY_HINT = (
+    "三件套起草方式：`/and-iteration-draft`（输入 change 工件 + 本轮 diff）起草 → "
+    "人确认分层表态 → 重跑门禁；手写仅在无 change / 无法派生时经人判"
+)
+
 # 迭代 README.md 页脚身份锚（§1.8：目录名只是投影，页脚才是权威）
 RE_FOOTER_BRANCH = re.compile(r"\*\*分支\*\*\s*[：:]\s*(\S+)")
 RE_FOOTER_BATCH = re.compile(r"\*\*批次\*\*\s*[：:]\s*(\d{4}\.\d{2}\.\d{2})")
@@ -161,26 +168,28 @@ RE_FOOTER_CHANGES = re.compile(r"\*\*change 清单\*\*\s*[：:]\s*(.+)")
 
 
 def read_iter_declaration(iter_dir):
-    """读迭代 `README.md` 页脚的**声明**：返回 (batch, changes, has_changes)。
+    """读迭代 `README.md` 页脚的**声明**：返回 (batch, changes, has_changes, error)。
 
-    `changes` 为逗号分隔的 change 名清单（去空白）；`has_changes=False` 表示旧格式
-    缺清单（调用方按降级推断处理并记因）。`**分支**` 行读入但不返回（A1 已删该锚）。
+    `changes` 为分隔符闭集（`,` / `，` / `、`）切出的 change 名清单；`error` 非空表示
+    清单含非法分隔符（`/` / `|`，由 `dev_notes_layout.split_change_list` 统一拒绝）。
+    `has_changes=False` 表示旧格式缺清单（调用方按降级推断处理并记因）。
+    `**分支**` 行读入但不返回（A1 已删该锚）。
     """
     readme = Path(iter_dir) / "README.md"
     if not readme.is_file():
-        return None, [], False
+        return None, [], False, None
     try:
         text = readme.read_text(encoding="utf-8-sig", errors="replace")
     except OSError:
-        return None, [], False
+        return None, [], False, None
     m_batch = RE_FOOTER_BATCH.search(text)
     m_changes = RE_FOOTER_CHANGES.search(text)
     batch = m_batch.group(1) if m_batch else None
     if not m_changes:
-        return batch, [], False
+        return batch, [], False, None
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
-    return batch, [x for x in items if x], True
+    items, err = layout.split_change_list(raw)
+    return batch, items, True, err
 
 
 def _read_at(dirpath, rel, ref="HEAD"):
@@ -196,18 +205,18 @@ def _read_at(dirpath, rel, ref="HEAD"):
 
 
 def read_iter_declaration_at(dirpath, iteration, ref="HEAD"):
-    """按 ref 读迭代 README 页脚声明，返回 (batch, changes, has_changes)。"""
+    """按 ref 读取迭代 README 页脚声明，返回 (batch, changes, has_changes, error)。"""
     text = _read_at(dirpath, f"dev-notes/feature/{iteration}/README.md", ref)
     if not text:
-        return None, [], False
+        return None, [], False, None
     m_batch = RE_FOOTER_BATCH.search(text)
     m_changes = RE_FOOTER_CHANGES.search(text)
     batch = m_batch.group(1) if m_batch else None
     if not m_changes:
-        return batch, [], False
+        return batch, [], False, None
     raw = m_changes.group(1).splitlines()[0]
-    items = [x.strip().strip("`'\"") for x in re.split(r"[,，、]", raw)]
-    return batch, [x for x in items if x], True
+    items, err = layout.split_change_list(raw)
+    return batch, items, True, err
 
 
 LEGACY_ITER_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
@@ -248,35 +257,47 @@ def touched_iterations(dirpath, base="master", ref="HEAD"):
     return {"kept": kept, "excluded": excluded}
 
 
-def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD"):
+def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD", iteration=None):
     """迭代 ↔ change 双向核对（norms/flow/AGENTS-openspec.md §六，替代分支基数判定）。
 
     返回 dict：`{status, profile, carried, iterations, declared, orphans, undeclared,
     legacy, notes, reasons}`。
-      - A1 每个携带 change 必须被某个被触碰迭代的清单声明 -> 否则「孤儿 change」；
+      - A1 每个携带 change 必须被**本迭代**清单声明 -> 否则「孤儿 change」；
       - A2 每个清单成员必须 ∈ 携带集 -> 否则「声明了没做」；
       - 旧格式（迭代缺 `**change 清单**`）-> 记 notes 不阻断（`legacy` 列出）。
+
+    **判定面 = 当前迭代**（`iteration` 给定即只判它）：分支 ↔ 迭代是一对一身份链；
+    「顺手改到的其他迭代目录」（如历史 `lifecycle.json` 修复）[禁止] 拖入判定面——
+    历史债由台账 / 审计面统一记录与修复，不阻塞后续迭代（change scope-iteration-gates D1）。
+    `iteration` 缺省时回退「本分支触碰的迭代」（兼容非 judge 调用）。
     `removal` 档同样跑本判定（移除交付也要清单），只是不做四关系与三件套。
     """
     paths = wbc.changed_paths(dirpath, base, ref)
     carried = sorted(wbc.carried_from_paths(paths))
-    touched = touched_iterations(dirpath, base, ref)
-    iters = touched["kept"]
-    excluded_iterations = touched["excluded"]
+    if iteration:
+        iters = [iteration]
+        excluded_iterations = []
+    else:
+        touched = touched_iterations(dirpath, base, ref)
+        iters = touched["kept"]
+        excluded_iterations = touched["excluded"]
     declared = {}
     legacy = []
     batches = {}
+    decl_errors = []
     for name in iters:
-        batch, changes, has_changes = read_iter_declaration_at(dirpath, name, ref)
+        batch, changes, has_changes, decl_err = read_iter_declaration_at(dirpath, name, ref)
         batches[name] = batch
         declared[name] = changes
         if not has_changes:
             legacy.append(name)
+        if decl_err:
+            decl_errors.append(f"迭代 {name}：{decl_err}")
     declared_all = {c for names in declared.values() for c in names}
     orphans = sorted(set(carried) - declared_all)
     undeclared = sorted(declared_all - set(carried))
     notes = []
-    reasons = []
+    reasons = list(decl_errors)
     if legacy:
         notes.append(
             "清单缺失（旧格式）：" + ", ".join(legacy) + "（未声明 change 清单，A1/A2 按记账处理）"
@@ -806,15 +827,17 @@ def extract_declared_stances(plan_text: str):
     未豁免，计划缺失从严 D3 的同向延伸）。计划散文不再参与激活判定
     （机器读面权威，散文矛盾交 AI 门禁 / 人判）。
 
-    返回 (stances, error)：
+    返回 (stances, reasons, error)：
       stances=dict、error=None -> {layer: "needed" | "not_needed"}（仅显式表态的层；
                                   not_needed 且 reason 为空已在解析时归一为 needed）
-      stances=None、error=str  -> 表态段畸形（调用方 [必须] fail-closed）
-    空文本 / 无表态段 -> ({}, None)：全层视同 needed，由调用方装配。
+      reasons=dict            -> {layer: 该层 not_needed 的理由原文}（供声明面交叉判定，F-149）
+      stances=None、error=str -> 表态段畸形（调用方 [必须] fail-closed）
+    空文本 / 无表态段 -> ({}, {}, None)：全层视同 needed，由调用方装配。
     """
     stances = {}
+    reasons = {}
     if not plan_text:
-        return stances, None
+        return stances, reasons, None
     lines = plan_text.splitlines()
     in_fence = False
     cur_layer = None
@@ -840,12 +863,12 @@ def extract_declared_stances(plan_text: str):
         if s.startswith("- "):
             body = s[2:].strip()
             if not body.startswith("layer:"):
-                return None, f"测试计划表态段第 {i} 行：列表项仅支持 layer 键起头"
+                return None, None, f"测试计划表态段第 {i} 行：列表项仅支持 layer 键起头"
             layer = body[len("layer:"):].strip()
             if layer not in LAYERS:
-                return None, f"测试计划表态段第 {i} 行：layer 取值非法（{layer!r}，仅 unit / systest / e2e）"
+                return None, None, f"测试计划表态段第 {i} 行：layer 取值非法（{layer!r}，仅 unit / systest / e2e）"
             if layer in raw:
-                return None, f"测试计划表态段第 {i} 行：层 {layer} 重复表态"
+                return None, None, f"测试计划表态段第 {i} 行：层 {layer} 重复表态"
             cur_layer = layer
             raw[layer] = {"stance": None, "reason": None}
             continue
@@ -853,25 +876,56 @@ def extract_declared_stances(plan_text: str):
         k, v = k.strip(), v.strip()
         if k == "stance" and cur_layer is not None:
             if v not in STANCE_VALUES:
-                return None, f"测试计划表态段第 {i} 行：stance 取值非法（{v!r}，仅 needed / not_needed）"
+                return None, None, f"测试计划表态段第 {i} 行：stance 取值非法（{v!r}，仅 needed / not_needed）"
             raw[cur_layer]["stance"] = v
         elif k == "reason" and cur_layer is not None:
             raw[cur_layer]["reason"] = v
         else:
-            return None, (
+            return None, None, (
                 f"测试计划表态段第 {i} 行：无法识别的行（仅 layer_stances / - layer: / stance: / reason:）"
             )
     if in_fence:
-        return None, "测试计划表态段 fence 未闭合（```test-stances 缺收尾 ```）"
+        return None, None, "测试计划表态段 fence 未闭合（```test-stances 缺收尾 ```）"
     if saw_fence:
         for layer, item in raw.items():
             if item["stance"] is None:
-                return None, f"测试计划表态段：层 {layer} 缺 stance 取值（needed / not_needed）"
+                return None, None, f"测试计划表态段：层 {layer} 缺 stance 取值（needed / not_needed）"
             # 空原因豁免无效（§1.3）：not_needed 的 reason [必须] 非空，空 / 缺失视同 needed
             if item["stance"] == "not_needed" and not (item["reason"] or "").strip():
                 item["stance"] = "needed"
             stances[layer] = item["stance"]
-    return stances, None
+            if item["stance"] == "not_needed":
+                reasons[layer] = (item["reason"] or "").strip()
+    return stances, reasons, None
+
+
+# 表态理由的否定声明词（F-149）：只有理由声称「该层未被声明」时才与声明面比对；
+# 「无对象 / 本轮无改动」等正当豁免理由不含这些词，不受影响。
+RE_STANCE_ABSENCE_CLAIM = re.compile(r"未声明|未在声明面声明|not\s+declared", re.I)
+
+
+def stance_declaration_conflict(layer, reason, units):
+    """表态理由与声明面的机械矛盾判定（F-149）：返回冲突文案，None 表示不构成矛盾。
+
+    三条同时成立才算矛盾：[必须] ①理由含否定声明词；②理由点到该层名（层名 ASCII，
+    大小写不敏感）；③声明面确有单位负该层义务。只挡「可机械判的假事实」，
+    不挡主观豁免理由（那由语义面 `waiver` 判）。
+    """
+    if layer == "e2e" or not reason or not units:
+        return None
+    text = str(reason)
+    if not RE_STANCE_ABSENCE_CLAIM.search(text):
+        return None
+    if layer.lower() not in text.lower():
+        return None
+    obliged = _expected_units_for(layer, units)
+    if not obliged:
+        return None
+    return (
+        f"{layer}：表态理由与声明面矛盾——理由称「{text}」，而声明面 "
+        f"{' / '.join(obliged)} 负该层义务（deploy/project.yaml）；"
+        "改理由（引声明面结论或「人判」+ 依据）或删该表态"
+    )
 
 
 def test_units_of(dirpath):
@@ -1710,6 +1764,13 @@ def docs_triad(dirpath, iteration, exempt=False, ref="HEAD"):
     if missing_refs:
         result["cross_refs"] = "broken"
         result["reasons"].append("三件套互引断裂：" + "；".join(missing_refs))
+    if any(
+        result[key] != "ok"
+        for key in ("requirements", "design", "test-plan", "cross_refs")
+    ):
+        # 起草方式（F-77）：缺件时把「谁产出、怎么确认、何时重跑」写进同一条 reason，
+        # 使执行者不必自己找生产者；三件齐备时不追加（避免「已齐备也提示缺件」）。
+        result["reasons"].append(TRIAD_REMEDY_HINT)
     return result
 
 
@@ -1808,7 +1869,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
 
     # 分支绑定基数（AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）：堆叠分支
     # fail-closed；纯文档豁免不覆盖本判定（豁免对象是三件套与测试义务，绑定属 git 结构面）。
-    binding = iteration_binding(dirpath, review_base, profile, ref)
+    binding = iteration_binding(dirpath, review_base, profile, ref, iteration=iteration)
     reasons.extend(binding["reasons"])
     notes.extend(binding["notes"])
 
@@ -1878,7 +1939,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         plan_text = plan_text_of(dirpath, iteration)
         # 计划机器读表态段三态解析（AGENTS-test.md §1.3）。表态段畸形 -> fail-closed
         # 全层 fail；无段 / 层缺失 / 无计划视同 needed（未表态 = 未豁免）。
-        stances, st_err = extract_declared_stances(plan_text)
+        stances, stance_reasons, st_err = extract_declared_stances(plan_text)
         if st_err:
             stances = None
             reasons.append(st_err)
@@ -1893,6 +1954,21 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
                 continue
             if stances.get(layer, "needed") != "needed":
                 per_layer[layer] = "skipped"
+                # 表态理由与声明面交叉（F-149）：可机械判的矛盾即阻断；
+                # 仅「声明面覆盖但计划豁免」时记 notes（不阻断，语义面留痕）。
+                conflict = stance_declaration_conflict(
+                    layer, stance_reasons.get(layer, ""), units
+                )
+                if conflict:
+                    reasons.append(conflict)
+                elif layer != "e2e" and not tu_err:
+                    obliged = _expected_units_for(layer, units)
+                    if obliged:
+                        notes.append(
+                            f"{layer}：声明面 {' / '.join(obliged)} 负该层义务，"
+                            "计划标 not_needed——豁免需语义面留痕"
+                            "（理由引声明面结论或「人判」+ 依据）"
+                        )
                 continue
             expected = _expected_units_for(layer, units)
             if tu_err and layer != "e2e":

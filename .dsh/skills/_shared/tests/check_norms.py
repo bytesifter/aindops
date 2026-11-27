@@ -675,9 +675,40 @@ def main() -> int:
     args = ap.parse_args()
 
     root = Path(args.norm_root).resolve()
-    findings = []
     files = norm_files(root)
 
+    # 根目录形态前置断言（F-63 / F-163）：位置参数是「规范体系根」——含根 AGENTS.md
+    # 与 norms/ 的那一级。传 norms/ 子目录时必须报一条可执行的用法错误（rc=2），
+    # 而不是把「路径错」伪装成 22+ 条「规范文件缺失」（2026-11-25 实测 23 条误报）。
+    if not (root / "AGENTS.md").is_file():
+        issue = (
+            "给定根不含根 AGENTS.md（疑似传了 norms/ 子目录）："
+            "请传仓库根（含根 AGENTS.md 与 norms/ 的那一级）"
+        )
+        finding = {
+            "rule": "norm-root",
+            "dim": "输入",
+            "clause": "用法：check_norms.py <规范体系根目录>",
+            "file": "",
+            "line": 0,
+            "issue": issue,
+            "severity": "error",
+        }
+        result = {
+            "normRoot": str(root),
+            "checks": [],
+            "findings": [finding],
+            "summary": {"errors": 1, "warnings": 0},
+        }
+        if args.format == "text":
+            print(f"  [error] {issue}  ({finding['clause']})")
+            print("规范一致性：errors=1 warnings=0")
+        else:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(f"[check_norms] 用法错误：{issue}", file=sys.stderr)
+        return 2
+
+    findings = []
     assert len({c[0] for c in CHECKS}) == len(CHECKS), "CHECKS 映射表存在重复登记"
 
     check_layer_membership(root, findings)
