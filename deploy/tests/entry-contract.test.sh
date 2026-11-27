@@ -1881,6 +1881,15 @@ N25_SNAP="" run_n25 '_prune_images 0 1 "reg.local:5000/andops/app:1" ""'
 t "(25-f) 快照采集失败：判据不可得、不发删除" "0" "$(grep -c -- '-X DELETE' "${N25_CURL}" || true)"
 t "(25-f) 报文记「不应删（判据不可得）」" "1" "$(grep -q '判据不可得' "${OUT}" && echo 1 || echo 0)"
 
+# ================================================================
+# (26) unit/cli 并发度接线（F-170；形态守卫——控制律必须真正作用于 node --test）
+#      判据：容器脚本显式给 --test-concurrency 且取值引用 ANDOPS_SUITE_WORKERS；
+#      Job env 对 unit/cli 不被清空（与 systest 同路注入）。
+# ================================================================
+t "(26-a) unit/cli 容器脚本含 --test-concurrency 且引用 ANDOPS_SUITE_WORKERS" "1" "$(grep -qF -- '--test-concurrency="${ANDOPS_SUITE_WORKERS:-4}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(26-b) 并发度缺省 = suite_workers 兜底 4（不随 CPU 数裸奔）" "1" "$(grep -qF -- '${ANDOPS_SUITE_WORKERS:-4}' "${ENTRY}" && echo 1 || echo 0)"
+t "(26-c) Job env 注入面对 unit/cli 与 systest 同路（case 分支守卫）" "1" "$(grep -qF -- 'systest/*|unit/cli)' "${ENTRY}" && echo 1 || echo 0)"
+
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]

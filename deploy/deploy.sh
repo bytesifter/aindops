@@ -816,7 +816,7 @@ if ! npm ci --no-audit --no-fund; then
 fi
 npm run build || rc=1
 if [ "${rc}" -eq 0 ]; then
-  node --test --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs || rc=1
+  node --test --test-concurrency="${ANDOPS_SUITE_WORKERS:-4}" --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs || rc=1
 fi
 echo "runner rc=${rc}" > /out/rc.txt
 exit 0'
@@ -1481,7 +1481,10 @@ verb_test() {
                     local spec_envs
                     spec_envs="$(compose_machine_env)
 $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
-                    [ "${layer}" = "systest" ] || spec_envs="$(compose_machine_env)"
+                    case "${layer}/${spec_app}" in
+                        systest/*|unit/cli) : ;;   # 已带 suite env（F-170：unit/cli 的并发度此前从未接线）
+                        *) spec_envs="$(compose_machine_env)" ;;
+                    esac
                     job_submit "${handle}" "${layer}" "${spec_envs}" \
                         "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
                     mkdir -p "${JOB_OUT}"   # 桩模式 / 提交早期：宿主侧先建一次性域（真实集群由 hostPath DirectoryOrCreate 兜底）
@@ -1506,9 +1509,12 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 sync_job_submitted=0   # F-83：逐单位复位（混合 carrier 时 local 不复用上一单位的删除状态）
                 control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环
                 local spec_envs submit_ts terminal_ts
-                spec_envs="$(compose_machine_env)"
-                [ "${layer}" = "systest" ] && spec_envs="$(compose_machine_env)
+                spec_envs="$(compose_machine_env)
 $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
+                case "${layer}/${spec_app}" in
+                    systest/*|unit/cli) : ;;   # 已带 suite env（F-170：unit/cli 的并发度此前从未接线）
+                    *) spec_envs="$(compose_machine_env)" ;;
+                esac
                 submit_ts="$(date +%s)"
                 if [ "${spec_carrier}" = "local" ]; then
                     local_run "${layer}" "${spec_app}"
