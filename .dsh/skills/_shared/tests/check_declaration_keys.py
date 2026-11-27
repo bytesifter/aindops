@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """4.3 声明面键校验：契约引用的键必须在项目声明面 `<宿主目录>/andops.yaml` 存在（空头键检测）。
 
 `<宿主目录>` 由 `declaration_root.detect()` 解析（候选为两个宿主目录中含 `andops.yaml` 者；

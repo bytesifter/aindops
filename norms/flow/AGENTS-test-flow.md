@@ -12,7 +12,7 @@
 测试计划是测试方案的文档载体，属于测试主题的文档类型。
 
 - **文档类型遵循 IEEE 829（测试文档标准）与 ISO/IEC 29119（测试标准）**：引用权威源（https://standards.ieee.org/standard/829-2008.html · https://www.iso.org/standard/79428.html），不复述官方章节
-- **落点**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-plan.md`——迭代目录内的固定文件名，结构以 `./skills/_shared/templates/dev-notes/test-plan.md` 为**唯一权威**（含 `test-stances` 机器读表态段）；**按迭代分目录**（迭代 = worktree = 分支 = feature，见 `./norms/core/AGENTS-docs.md` §1.8），准出与合并门禁按分支解析出的迭代目录读取
+- **落点**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-plan.md`——迭代目录内的固定文件名，结构以 `./skills/_shared/templates/dev-notes/test-plan.md` 为**唯一权威**（含 `test-stances` 机器读表态段）；**按迭代分目录**（迭代身份见 `./norms/core/AGENTS-docs.md` §1.8 声明制），准出与合并门禁按分支解析出的迭代目录读取
 - **团队增量**（规范价值，写全）：
   - 分层映射：按 §1.2 三层**逐层**表态（层粒度；单位维度的义务由声明面 `test_units` 承载，无需逐单位表态，见 §1.1）：[必须] 以 `./norms/core/AGENTS-test.md` §1.3 机器读表态段（` ```test-stances `）声明 `needed` / `not_needed`；声明 `not_needed` 的 [必须] 写理由；散文承载范围细节与决策依据，激活立场以表态段为准
   - **通过标准先于实现**：测试计划在技术方案阶段与实现方案互锁，验证标准先于实现（对齐愿景「方案互锁」）

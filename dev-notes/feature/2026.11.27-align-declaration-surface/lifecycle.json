@@ -1,0 +1,37 @@
+{
+  "iteration": "2026.11.27-align-declaration-surface",
+  "branch": "feature/align-declaration-surface",
+  "run_id": "20261127-164600",
+  "objects": [
+    {
+      "object_id": "local-wt-align-declaration-surface",
+      "object_type": "local-worktree",
+      "identity_value": "D:/code/andops/.agents/worktrees/align-declaration-surface",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "handoff",
+      "evidence": "本轮准出在此树执行；改动集见 git status（11 改 + 新增 change 目录与迭代目录）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "fb-align-declaration-surface",
+      "object_type": "feature-branch",
+      "identity_value": "feature/align-declaration-surface",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "分支基点 2eba641b（含并发批次派发提交）；本轮提交后推送",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
