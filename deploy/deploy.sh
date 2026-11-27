@@ -29,12 +29,14 @@ usage() {
   up --env <env> --branch <分支>              幂等建 ns（零工作负载）
   check --json                               就绪读面（overall / reason）
   test --layer <unit|systest|e2e|static> [--app <被测单位>] --env <env> --branch <分支>
+                [--iteration <迭代目录名>]           显式钉证据根（不派生 ns；优先于 EV_ROOT / EV_LATEST）
                 [--async | --collect --job <句柄>]     异步提交形态 / 收证形态（同 test 动词）
   wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]
                                              burst 式等待 Job 终态（rc 词汇 0/1/2/3）
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>] [--reclaim-stale]   幂等回收（--reclaim-stale 仅对「全部 Running 均为超 deadline 的 Job pod」生效）
-  prune [--dry-run] [--yes] [--scope images|tmp|all]  应用制品 / 一次性域清理（人工确认后执行；无候选即空操作）
+  prune [--dry-run] [--yes] [--scope images|tmp|ns|all] [--candidate <ref>]... [--candidates-file <path>] [--keep <ref>]...
+                                             应用制品 / 一次性域 / 契约测试 ns 存量清理（人工确认后执行；无候选即空操作）
 EOF
 }
 
@@ -408,6 +410,31 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     return 0
 }
 
+iter_dir_named() { # $1=目录名 $2=分支（可空）→ stdout=迭代目录；形态非法 / 不存在 / 页脚冲突 -> 1（fail-closed）
+    # 按名精确解析（F-02）：--iteration 的语义是「声明」而非「暗示」——[禁止] 后缀 / 前缀模糊匹配、
+    # [禁止] 发明目录；形态 = 单段 <YYYY.MM.DD>-<feat_dir>，须在 dev-notes/feature/ 下实际存在。
+    # 页脚声明了与当前分支不符的 **分支** 行 -> 拒绝（与 --branch 派生的 fail-closed 同口径；
+    # 页脚无 **分支** 行 = 声明制形态，放行）。
+    local n="${1:-}" b="${2:-}" d footer
+    case "${n}" in
+        "") printf '迭代目录名非法：--iteration 不接受空值（期望单段 <YYYY.MM.DD>-<feat_dir>）\n' >&2; return 1 ;;
+        */*|*\\*) printf '迭代目录名非法：--iteration 只接受单段目录名（收到 %s；期望 <YYYY.MM.DD>-<feat_dir>）\n' "${n}" >&2; return 1 ;;
+        20[0-9][0-9].[0-9][0-9].[0-9][0-9]-?*) : ;;
+        *) printf '迭代目录名非法：缺批次前缀 <YYYY.MM.DD>-（收到 %s）\n' "${n}" >&2; return 1 ;;
+    esac
+    d="${REPO_ROOT}/dev-notes/feature/${n}"
+    if [ ! -d "${d}" ]; then
+        printf '迭代目录不存在：%s（--iteration 按名解析，入口不发明目录）\n' "${d}" >&2
+        return 1
+    fi
+    footer="$(sed -n -e 's/^\*\*分支\*\*：//p' -e 's/^\*\*分支\*\*://p' "${d}/README.md" 2>/dev/null | tr -d '\r' | head -1)"
+    if [ -n "${footer}" ] && [ -n "${b}" ] && [ "${footer}" != "${b}" ]; then
+        printf '迭代目录页脚声明分支（%s）与当前分支（%s）不符：%s——[禁止] 静默复用同名迭代目录\n' "${footer}" "${b}" "${d}" >&2
+        return 1
+    fi
+    printf '%s\n' "${d}"
+}
+
 # ---------- EV_ROOT 合法性（F-71）：绝对路径 + 无损坏字符 + 落点范围 ----------
 # 判据权威：norms/core/evidence-contract.md §四/§五。非法值 [禁止] 建任何目录（fail-closed）。
 _norm_ev_path() { printf '%s' "$1" | sed -e 's#\\#/#g' | sed -E 's#^([A-Za-z]):/#/\L\1/#'; }
@@ -441,6 +468,17 @@ _assert_ev_latest() { # $1=值 → 0 合法（"." 或单段目录名）
 
 evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内=latest，master=档案袋平铺`.`）；缺迭代目录 -> 拒跑返回 1
     local b="$1" it
+    # 显式迭代优先（F-02）：--iteration 只钉证据根，不派生 ns（ns 恒由 --branch 派生）。
+    # 与双段显式 EV_ROOT / EV_LATEST 同时给时以 --iteration 为准，并明示被忽略的环境值。
+    if [ -n "${ITERATION:-}" ]; then
+        if [ -n "${EV_ROOT:-}" ] || [ -n "${EV_LATEST:-}" ]; then
+            printf 'evidence_root：--iteration 优先，已忽略 EV_ROOT=%s / EV_LATEST=%s\n' "${EV_ROOT:-}" "${EV_LATEST:-}" >&2
+        fi
+        it="$(iter_dir_named "${ITERATION}" "${b}")" || return 1
+        _assert_ev_root "${it}/test-reports" || return 1
+        printf '%s\n%s\n' "${it}/test-reports" "latest"
+        return 0
+    fi
     # 环境显式 EV_ROOT / EV_LATEST 优先（F-27）：admit T2 逐层调用经同一显式证据面钉住本轮
     # 档案袋目录（一次 admit 一个目录），契约沙箱同理；缺省段按分支形态推导补齐；
     # 双段显式完全采用环境值（跳过迭代解析——钉目录即显式声明证据面）。
@@ -1280,6 +1318,7 @@ verb_test() {
             --collect) collect=1; shift ;;
             --job) job="$2"; shift 2 ;;
             --branch) BRANCH="$2"; shift 2 ;;
+            --iteration) ITERATION="$2"; shift 2 ;;
             *) die "test：未知参数 $1" ;;
         esac
     done
@@ -1789,6 +1828,12 @@ def_deploy_tmp_age_days() { # 读 norms/agents-defaults.yaml deploy.tmp_reclaim_
     case "${raw}" in ''|*[!0-9]*) printf '7' ;; *) printf '%s' "${raw}" ;; esac
 }
 
+def_deploy_contract_ns_age_days() { # 读 norms/agents-defaults.yaml deploy.contract_ns_reclaim_age_days；缺键兜底 7
+    local raw
+    raw="$(sed -n 's/^[[:space:]]*contract_ns_reclaim_age_days:[[:space:]]*//p' norms/agents-defaults.yaml 2>/dev/null | head -1 | tr -d ' "')"
+    case "${raw}" in ''|*[!0-9]*) printf '7' ;; *) printf '%s' "${raw}" ;; esac
+}
+
 _prune_tmp() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有失败；一次性域回收（F-100）
     local dry="$1" yes="$2" root parent age
     root="$(andops_tmp_root)" || return 1
@@ -1837,49 +1882,234 @@ _prune_tmp() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有失败；一次
     return 1
 }
 
+_prune_ns_active() { # $1=ns → 0 = 存在活动对象（Running/Pending pod 或 active>0 的 Job）；[禁止] 据此删除
+    local ns="$1" n
+    n="$(kubectl get pods -n "${ns}" -o jsonpath='{range .items[*]}{.status.phase}{"\n"}{end}' 2>/dev/null | grep -cE '^(Running|Pending)$' || true)"
+    [ "${n:-0}" -gt 0 ] && return 0
+    n="$(kubectl get jobs -n "${ns}" -o jsonpath='{range .items[*]}{.status.active}{"\n"}{end}' 2>/dev/null | grep -cE '^[1-9]' || true)"
+    [ "${n:-0}" -gt 0 ] && return 0
+    return 1
+}
+
+_prune_ns_candidates() { # → stdout 每行候选 ns；rc=2 = kubectl / python 不可用（判据不可得）
+    # 候选面 = ns_derive("contract-<ts>") 形态（`<namespace>-contract-<数字>`）+ 年龄门（§3.2）；
+    # [禁止] 泛前缀匹配（会把手工造的 contract- 分支 ns 纳入删除面）。
+    local age py
+    age="$(def_deploy_contract_ns_age_days)"
+    command -v kubectl >/dev/null 2>&1 || return 2
+    py="$(command -v python3 || command -v python)" || return 2
+    kubectl get ns -o json 2>/dev/null | "${py}" -c '
+import json, re, sys, datetime
+age = float(sys.argv[1])
+pat = re.compile(r"^[A-Za-z0-9-]+-contract-[0-9]+$")
+now = datetime.datetime.now(datetime.timezone.utc)
+try:
+    doc = json.load(sys.stdin)
+except Exception:
+    sys.exit(2)
+for it in doc.get("items") or []:
+    meta = it.get("metadata") or {}
+    name = meta.get("name") or ""
+    ts = meta.get("creationTimestamp") or ""
+    if not pat.match(name) or not ts:
+        continue
+    try:
+        t = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        continue
+    if (now - t).total_seconds() <= age * 86400:
+        continue
+    print(name)
+' "${age}"
+}
+
+_prune_ns() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有删除失败；契约测试 ns 存量收敛（F-33）
+    local dry="$1" yes="$2" age list
+    if ! command -v kubectl >/dev/null 2>&1; then
+        printf 'prune(ns): 候选=空集（无 kubectl：非目标机）\n'
+        printf '状态: not_applicable\n'
+        return 0
+    fi
+    age="$(def_deploy_contract_ns_age_days)"
+    list="$(mktemp)"
+    if ! _prune_ns_candidates >"${list}" 2>/dev/null; then
+        rm -f "${list}"
+        printf 'prune(ns): 判据不可得（kubectl / python 不可用）——[禁止] 降级为「无候选」删除\n'
+        printf '状态: not_applicable\n'
+        return 0
+    fi
+    if [ ! -s "${list}" ]; then
+        printf 'prune(ns): 候选=空集（形态 <ns>-contract-<ts> 且年龄门 >%s 天无命中）\n' "${age}"
+        printf '状态: not_applicable\n'
+        rm -f "${list}"
+        return 0
+    fi
+    printf 'prune(ns): 候选=%d 项（形态 <ns>-contract-<ts>；年龄门 >%s 天；活跃性守卫=有活动对象即跳过）\n' "$(wc -l <"${list}")" "${age}"
+    local ns ok=0 gone=0 live=0 fail=0 plan=0
+    while IFS= read -r ns; do
+        [ -n "${ns}" ] || continue
+        if ! kubectl get ns "${ns}" >/dev/null 2>&1; then
+            printf '  - %s：已不存在\n' "${ns}"; gone=$((gone + 1)); continue
+        fi
+        if _prune_ns_active "${ns}"; then
+            printf '  - %s：仍在使用（活动 pod / 未终态 Job 存在，跳过）\n' "${ns}"; live=$((live + 1)); continue
+        fi
+        if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+            printf '  - %s：待删（计划输出）\n' "${ns}"; plan=$((plan + 1)); continue
+        fi
+        if kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1; then
+            printf '  - %s：已回收\n' "${ns}"; ok=$((ok + 1))
+        else
+            printf '  - %s：删除失败\n' "${ns}"; fail=$((fail + 1))
+        fi
+    done <"${list}"
+    rm -f "${list}"
+    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+        printf 'prune(ns): 待删=%d 仍在使用=%d 已不存在=%d（计划输出未执行——人工确认后以 --yes 重跑）\n' "${plan}" "${live}" "${gone}"
+        printf '状态: 计划输出（未执行）\n'
+        return 0
+    fi
+    printf 'prune(ns): 已回收=%d 已不存在=%d 仍在使用=%d 删除失败=%d\n' "${ok}" "${gone}" "${live}" "${fail}"
+    [ "${fail}" -eq 0 ] && return 0
+    return 1
+}
+
 verb_prune() {
     # 应用制品 / 缓存占用清理（F-53）+ 目标机一次性域回收（F-100，§3.2 只增面不换判据）。
-    #   - 本仓应用镜像清单为空 -> 候选空集是**事实**，不是未观测（照判据免采，见 AGENTS-deploy §3.2）
-    #   - `--scope tmp` 只枚举年龄门内的一次性域目录与根级一次性件；非空域、未过年龄门只列不删
-    #   幂等：重复调用 = not_applicable（空操作）；[禁止] 直连 registry 改（本动词只输出计划 / 执行已判候选）
-    local dry=0 yes=0 scope="images"
+    #   - 候选由调用方显式指认（--candidate / --candidates-file；PRUNE_CANDIDATES 环境变量为兼容通道）
+    #   - `--scope tmp` 只枚举年龄门内的一次性域目录与根级一次性件；`--scope ns` 只枚举契约派生形态
+    #   幂等：重复调用 = not_applicable（空操作）；[禁止] 直连 registry 枚举全集（本动词只判已指认候选）
+    local dry=0 yes=0 scope="images" cand="" keep="" line
     while [ $# -gt 0 ]; do
         case "$1" in
             --dry-run) dry=1; shift ;;
             --yes)     yes=1; shift ;;
             --scope)   scope="$2"; shift 2 ;;
+            --candidate) cand="$(_append_line "${cand}" "$2")"; shift 2 ;;
+            --candidates-file)
+                [ -r "$2" ] || die "prune: 候选文件不可读：$2"
+                while IFS= read -r line; do
+                    case "${line}" in ''|'#'*) continue ;; esac
+                    cand="$(_append_line "${cand}" "${line}")"
+                done < <(tr -d '\r' <"$2")
+                shift 2 ;;
+            --keep) keep="$(_append_line "${keep}" "$2")"; shift 2 ;;
             *) die "prune: 未知参数 $1" ;;
         esac
     done
     case "${scope}" in
-        images|tmp|all) : ;;
-        *) die "prune: --scope 只接受 images|tmp|all（收到 ${scope}）" ;;
+        images|tmp|ns|all) : ;;
+        *) die "prune: --scope 只接受 images|tmp|ns|all（收到 ${scope}）" ;;
     esac
     local prc=0
-    if [ "${scope}" = "images" ] || [ "${scope}" = "all" ]; then _prune_images "${dry}" "${yes}" || prc=$?; fi
+    if [ "${scope}" = "images" ] || [ "${scope}" = "all" ]; then _prune_images "${dry}" "${yes}" "${cand}" "${keep}" || prc=$?; fi
     if [ "${scope}" = "tmp" ] || [ "${scope}" = "all" ]; then _prune_tmp "${dry}" "${yes}" || prc=$?; fi
+    if [ "${scope}" = "ns" ] || [ "${scope}" = "all" ]; then _prune_ns "${dry}" "${yes}" || prc=$?; fi
     return "${prc}"
 }
 
-_prune_images() { # $1=dry $2=yes；应用制品候选（F-53，判据未落地的部分实现保持原样）
-    local dry="$1" yes="$2"
-    local candidates
-    candidates="${PRUNE_CANDIDATES:-}"        # 机器侧占用画像经环境注入（线下）；缺省即空集
-    if [ -z "${candidates}" ]; then
-        printf 'prune: 候选=%s\n' '空集（本仓应用镜像清单为空，按 AGENTS-deploy §3.2 免采）'
+_append_line() { # $1=累积值 $2=新行 → stdout（多行累积，空值安全）
+    if [ -n "${1:-}" ]; then printf '%s\n%s' "$1" "$2"; else printf '%s' "$2"; fi
+}
+
+_prune_snapshot_to() { # $1=输出文件 → 0 成功 / 1 任一类型采集失败（判据不可得）；§3.2 第 2 步同源采集
+    local out="$1" t tmp rc=0
+    tmp="$(mktemp)"
+    : >"${tmp}"
+    for t in deploy sts ds rs job; do
+        kubectl get "${t}" -A -o jsonpath='{range .items[*]}{range .spec.template.spec.containers[*]}{.image}{"\n"}{end}{range .spec.template.spec.initContainers[*]}{.image}{"\n"}{end}{end}' 2>/dev/null >>"${tmp}" || rc=1
+    done
+    kubectl get cronjob -A -o jsonpath='{range .items[*]}{range .spec.jobTemplate.spec.template.spec.containers[*]}{.image}{"\n"}{end}{range .spec.jobTemplate.spec.template.spec.initContainers[*]}{.image}{"\n"}{end}{end}' 2>/dev/null >>"${tmp}" || rc=1
+    kubectl get pod -A -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{range .spec.initContainers[*]}{.image}{"\n"}{end}{end}' 2>/dev/null >>"${tmp}" || rc=1
+    tr -d '\r' <"${tmp}" | sed 's/[[:space:]]*$//' | grep -v '^$' | sort -u >"${out}"
+    rm -f "${tmp}"
+    return "${rc}"
+}
+
+_prune_veto_digests() { # $1=快照引用文件 $2=keep 文件 → stdout 每行 digest；rc=1 = 保留集解析失败（判据不可得）
+    local snap="$1" keep="$2" all ref d rc=0
+    all="$(mktemp)"
+    { cat "${snap}" 2>/dev/null; cat "${keep}" 2>/dev/null; } | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' | sort -u >"${all}"
+    while IFS= read -r ref; do
+        [ -n "${ref}" ] || continue
+        d="$(_recycle_image_digest "${ref}")"; rc=$?
+        case "${rc}" in
+            0) printf '%s\n' "${d}" ;;
+            8|9) : ;;   # 死引用 / 非本 registry：不贡献保留集（也不可能成为候选）
+            *) rm -f "${all}"; return 1 ;;
+        esac
+    done <"${all}"
+    rm -f "${all}"
+    return 0
+}
+
+_prune_images() { # $1=dry $2=yes $3=候选（换行分隔；空即回退 PRUNE_CANDIDATES）$4=keep（换行分隔）
+    # 判据：norms/flow/AGENTS-deploy.md §3.2 prune 三条——候选由调用方显式指认（[禁止] 入口自行枚举
+    # registry 全集）；保留集 ⊇ 引用快照 ∪ 镜像清单全集 ∪ 显式保留项；删除以 digest 为单位并事后复验。
+    local dry="$1" yes="$2" cands="$3" keeps="$4"
+    local snap keepf veto ref digest rc repo
+    if [ -z "${cands}" ]; then
+        cands="$(printf '%s' "${PRUNE_CANDIDATES:-}" | tr ',' '\n')"
+    fi
+    cands="$(printf '%s\n' "${cands}" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' || true)"
+    if [ -z "${cands}" ]; then
+        printf 'prune: 候选=%s\n' '空集（调用方未显式指认；本仓应用镜像清单为空，按 AGENTS-deploy §3.2 免采）'
         printf '状态: not_applicable\n'
         return 0
     fi
-    printf 'prune: 候选=%s\n' "${candidates}"
-    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
-        printf '状态: 计划输出（未执行）——人工确认后以 --yes 重跑\n'
+    printf 'prune: 候选=%d 项（调用方显式指认）\n' "$(printf '%s\n' "${cands}" | grep -c .)"
+    snap="$(mktemp)"; keepf="$(mktemp)"; veto="$(mktemp)"
+    printf '%s\n' "${keeps}" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' >"${keepf}" || true
+    if ! _prune_snapshot_to "${snap}"; then
+        printf 'prune: 判据不可得（引用快照采集失败）——候选一律不删（§3.2 第 2 步）\n'
+        printf '状态: 不应删（判据不可得）\n'
+        rm -f "${snap}" "${keepf}" "${veto}"
         return 0
     fi
-    # 部分实现声明：候选判据（§3.2 四步：运行态目标 / 引用快照 / digest 判据 / 四态）尚未落地。
-    # [禁止] 以「已驱动入口」冒充回收完成（AGENTS-deploy §八），故此处明确记「未执行」而不假装闭环。
-    printf 'prune: 未执行——候选判据（AGENTS-deploy §3.2 四步）待补；本动词不绕过入口、不直连 registry\n'
-    printf '状态: 不应删（判据不可得）\n'
-    return 0
+    if ! _prune_veto_digests "${snap}" "${keepf}" >"${veto}"; then
+        printf 'prune: 判据不可得（保留集解析失败）——候选一律不删\n'
+        printf '状态: 不应删（判据不可得）\n'
+        rm -f "${snap}" "${keepf}" "${veto}"
+        return 0
+    fi
+    local ok=0 gone=0 kept=0 fail=0 plan=0
+    while IFS= read -r ref; do
+        [ -n "${ref}" ] || continue
+        digest="$(_recycle_image_digest "${ref}")"; rc=$?
+        case "${rc}" in
+            8) printf '  - %s：已不存在（registry 无此 manifest）\n' "${ref}"; gone=$((gone + 1)); continue ;;
+            9) printf '  - %s：判据不可得（非本 registry 引用）\n' "${ref}"; kept=$((kept + 1)); continue ;;
+            0) : ;;
+            *) printf '  - %s：删除失败（digest 解析失败）\n' "${ref}"; fail=$((fail + 1)); continue ;;
+        esac
+        if grep -qx -- "${digest}" "${veto}" 2>/dev/null; then
+            printf '  - %s：仍被引用（veto 命中：引用快照 / 镜像清单 / --keep）\n' "${ref}"; kept=$((kept + 1)); continue
+        fi
+        if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+            printf '  - %s：待删（计划输出；digest=%s）\n' "${ref}" "${digest}"; plan=$((plan + 1)); continue
+        fi
+        repo="${ref}"
+        case "${repo}" in "${REGISTRY%/}"/*) repo="${repo#"${REGISTRY%/}"/}" ;; esac
+        repo="${repo%%:*}"
+        if curl -fsS -m 5 -X DELETE "http://${REGISTRY%/}/v2/${repo}/manifests/${digest}" >/dev/null 2>&1; then
+            if curl -fsS -m 5 -o /dev/null "http://${REGISTRY%/}/v2/${repo}/manifests/${digest}" 2>/dev/null; then
+                printf '  - %s：删除失败（删除后仍可读）\n' "${ref}"; fail=$((fail + 1))
+            else
+                printf '  - %s：已回收（%s）\n' "${ref}" "${digest}"; ok=$((ok + 1))
+            fi
+        else
+            printf '  - %s：删除失败（DELETE 请求被拒）\n' "${ref}"; fail=$((fail + 1))
+        fi
+    done <<<"${cands}"
+    rm -f "${snap}" "${keepf}" "${veto}"
+    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+        printf 'prune: 待删=%d 仍被引用=%d 已不存在=%d（计划输出未执行——人工确认后以 --yes 重跑）\n' "${plan}" "${kept}" "${gone}"
+        printf '状态: 计划输出（未执行）\n'
+        return 0
+    fi
+    printf 'prune: 已回收=%d 已不存在=%d 仍被引用=%d 删除失败=%d\n' "${ok}" "${gone}" "${kept}" "${fail}"
+    [ "${fail}" -eq 0 ] && return 0
+    return 1
 }
 
 ns_state() { # $1=ns → stdout = present|absent|unreachable（F-82：执行侧判据唯一分类器）
@@ -2196,6 +2426,7 @@ VERB="${1:-}"; [ -n "${VERB}" ] || { usage; exit 2; }
 case "${VERB}" in -h|--help) usage; exit 0 ;; esac   # 裸 --help / -h：帮助面成功退出（与动词契约的 usage 面一致）
 shift
 BRANCH=""
+ITERATION=""   # 显式迭代目录名（--iteration；F-02）——只钉证据根，不派生 ns
 while [ $# -gt 0 ]; do
     case "$1" in
         --branch) BRANCH="$2"; shift 2 ;;
