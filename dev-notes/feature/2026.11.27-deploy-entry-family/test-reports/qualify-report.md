@@ -60,11 +60,13 @@
 
 | 发现 | 去向 |
 |---|---|
+| **门禁引擎与声明制断层**：`skills/_shared/worktree_merge_check.py:765-778` 的 `resolve_iteration` 仍**硬要求**迭代页脚 `**分支**`（缺失即 `mismatch` → `iteration=None` → 证据扫描「0 个根目录」→ 全层判 missing）。而声明制（`norms/core/AGENTS-docs.md` §1.8）已删除该行、入口 `iter_dir` 已支持声明制 | **新问题，必须登记**：建议立 change 修引擎解析（接受「页脚无分支 + 目录名唯一命中」）。本迭代暂以兼容行解封（README 已注记「仅过门禁、非身份权威、引擎对齐后删除」） |
 | `and-feature-assess` 语义判定未执行（仅跑引擎面 `worktree_merge_check.py`） | admit 前补执行 |
-| 分层表态三行仍为占位 | 人确认后写入 `test-plan.md` |
+| 分层表态三行原为占位，门禁判「stance 非法」后按实跑结果定稿（三层全 needed） | 已定稿（本报告同批） |
+| 证据指纹随内容变更而失效：修 27-e、加兼容行、填表态、提交 evidence 都会改 fp（`test-reports/` 与 `lifecycle.json` 在排除面内，README/三件套不在） | 运维口径：**内容定稿后一次性重跑全层**，再回传；本报告即为该口径的实证 |
 | 仓内存量 `lifecycle.json` 24 处不合规（F-159 已知） | 台账 F-159 承接批统一修复 |
-| `collect` 曾出现「完成但零证据」（第三轮空 run 目录） | 已由 D7 后置断言兜住（本轮不再复现） |
-| 迭代解析 note「未按分支解析（mismatch）」在声明制下仍出现 | 文案清理，另立小 change |
+| `collect` 曾出现「完成但零证据」 | 已由 D7 后置断言兜住 |
+| 迭代解析 note「未按分支解析（mismatch）」在声明制下仍出现（同第一条根因） | 随引擎修复一并消失 |
 
 ## 阶段耗时与目标
 
