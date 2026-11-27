@@ -14,6 +14,14 @@ test("runNode 超时被杀：code=null，保留 signal / killed / durationMs 且
   assert.match(result.stderr, /durationMs=\d+/);
 });
 
+test("runNode 正常非零退出：code 保持数字（[禁止] 被诊断改造吞成 null）", async () => {
+  const result = await runNode(["-e", "process.exit(1)"], { timeout: 30000 });
+  assert.equal(result.code, 1, "业务错误路径的退出码必须原样保留");
+  assert.equal(result.killed, false);
+  assert.equal(result.signal, null);
+  assert.doesNotMatch(result.stderr, /\[runner-diagnostics\]/, "非被杀态不得写诊断行");
+});
+
 test("runNode 正常退出：code=0 且诊断字段为空值", async () => {
   const result = await runNode(["-e", "process.exit(0)"], { timeout: 30000 });
   assert.equal(result.code, 0);

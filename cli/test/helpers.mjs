@@ -75,23 +75,25 @@ export async function runNode(args, options = {}) {
           reject(error);
           return;
         }
-        if (error) {
-          // 被杀（超时 SIGTERM / OOM SIGKILL）：code=null。把信号与耗时显式留在失败消息里，
-          // [禁止] 让下一个人再从 stderr 里的无关告警（如 fake repo 的 git 噪声）去猜病因。
-          const signal = error.signal ?? null;
-          const killed = Boolean(error.killed);
-          const diag = `signal=${signal ?? "null"} killed=${killed} durationMs=${durationMs} timeoutMs=${timeout}`;
-          resolve({
-            code: null,
-            signal,
-            killed,
-            durationMs,
-            stdout,
-            stderr: `${stderr ? `${stderr}\n` : ""}[runner-diagnostics] ${diag}`,
-          });
+        // 三态必须分开（回归护栏）：① 正常退出 code=0；② **正常非零退出** code 为数字（业务错误路径，
+        // 语义不变，绝不可被诊断改造吞成 null）；③ 被杀（超时 SIGTERM / OOM SIGKILL）code=null——
+        // 只有这一态才写诊断行，避免把「业务失败」误标为「被环境杀」。
+        const code = error ? error.code : 0;
+        if (typeof code === "number") {
+          resolve({ code, signal: error?.signal ?? null, killed: false, durationMs, stdout, stderr });
           return;
         }
-        resolve({ code: 0, signal: null, killed: false, durationMs, stdout, stderr });
+        const signal = error?.signal ?? null;
+        const killed = Boolean(error?.killed);
+        const diag = `signal=${signal ?? "null"} killed=${killed} durationMs=${durationMs} timeoutMs=${timeout}`;
+        resolve({
+          code: null,
+          signal,
+          killed,
+          durationMs,
+          stdout,
+          stderr: `${stderr ? `${stderr}\n` : ""}[runner-diagnostics] ${diag}`,
+        });
       },
     );
     if (options.input !== undefined) {
