@@ -1,23 +1,24 @@
 {
   "layer": "unit",
   "unit": "cli",
-  "status": "pass",
-  "code_fingerprint": "c5cece5c41004de86a4d5754d6e70dfe894fb77e0838d47b8f66e690591f7eeb",
+  "status": "fail",
+  "code_fingerprint": "afd3f0c9a1a58ad6ea364bfeeee5e1209afd94c244afdda743f92e05be15f478",
   "fingerprint_scheme": "aeba16f6acd1",
-  "timestamp": "2026-11-26T20:17:34+08:00",
+  "timestamp": "2026-11-27T09:04:15+08:00",
   "counts": {
     "cases": 119,
-    "passed": 117,
-    "failed": 0,
+    "passed": 116,
+    "failed": 1,
     "errors": 0,
     "skipped": 2,
     "not_executed": 0
   },
   "carrier": "shared-runner",
+  "reason": "runner rc=1（用例或执行失败）",
   "timing": {
     "submit_at": null,
-    "terminal_at": 1795695454,
-    "collected_at": 1795695454,
+    "terminal_at": 1795741455,
+    "collected_at": 1795741455,
     "terminal_elapsed": null
   },
   "parallelism": {

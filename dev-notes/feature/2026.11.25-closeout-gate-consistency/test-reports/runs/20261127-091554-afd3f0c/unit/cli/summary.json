@@ -1,23 +1,23 @@
 {
   "layer": "unit",
-  "unit": "andops",
+  "unit": "cli",
   "status": "pass",
-  "code_fingerprint": "c5cece5c41004de86a4d5754d6e70dfe894fb77e0838d47b8f66e690591f7eeb",
+  "code_fingerprint": "afd3f0c9a1a58ad6ea364bfeeee5e1209afd94c244afdda743f92e05be15f478",
   "fingerprint_scheme": "aeba16f6acd1",
-  "timestamp": "2026-11-26T20:17:16+08:00",
+  "timestamp": "2026-11-27T09:15:54+08:00",
   "counts": {
-    "cases": 742,
-    "passed": 742,
+    "cases": 119,
+    "passed": 117,
     "failed": 0,
     "errors": 0,
-    "skipped": 0,
+    "skipped": 2,
     "not_executed": 0
   },
   "carrier": "shared-runner",
   "timing": {
     "submit_at": null,
-    "terminal_at": 1795695436,
-    "collected_at": 1795695436,
+    "terminal_at": 1795742154,
+    "collected_at": 1795742154,
     "terminal_elapsed": null
   },
   "parallelism": {

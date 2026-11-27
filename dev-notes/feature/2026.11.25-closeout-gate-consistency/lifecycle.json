@@ -13,22 +13,22 @@
       "state": "active",
       "last_action": "push",
       "next_action": "gate",
-      "evidence": "origin/feature/closeout-gate-consistency = 05dbe5b3（本轮 11 提交，已推送）",
+      "evidence": "origin/feature/closeout-gate-consistency = 68ab6156（含 master f393f9b6 合并；已推送）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
     },
     {
-      "object_id": "commit-05dbe5b3",
+      "object_id": "commit-68ab6156",
       "object_type": "commit",
-      "identity_value": "05dbe5b3",
+      "identity_value": "68ab6156",
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "commit",
       "next_action": "push",
-      "evidence": "HEAD 05dbe5b3；链：37b191b0 / 1f3c9690 / 84fb493f / c5c7818a / aee791f3 / 35e1c3ac / 0e4e2bac / d375858e / b5f24dc3(merge) / 5c9d624d / 71074d52 / 05dbe5b3",
+      "evidence": "HEAD 68ab6156（merge master f393f9b6）；链：37b191b0 / 1f3c9690 / 84fb493f / c5c7818a / aee791f3 / 35e1c3ac / 0e4e2bac / d375858e / b5f24dc3 / 5c9d624d / 71074d52 / 05dbe5b3 / c3fbf744 / 68ab6156(merge)",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -163,7 +163,7 @@
       "state": "active",
       "last_action": "supply-worktree",
       "next_action": "reclaim",
-      "evidence": "git worktree add @ feature/closeout-gate-consistency；HEAD 05dbe5b3；status 0 件",
+      "evidence": "git worktree add @ feature/closeout-gate-consistency；HEAD 68ab6156；status 0 件",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -186,7 +186,7 @@
     {
       "object_id": "job-unit-andops",
       "object_type": "job",
-      "identity_value": "andops-unit-andops-c5cece5c",
+      "identity_value": "andops-unit-andops-afd3f0c9",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
@@ -201,7 +201,7 @@
     {
       "object_id": "job-unit-cli",
       "object_type": "job",
-      "identity_value": "andops-unit-cli-c5cece5c",
+      "identity_value": "andops-unit-cli-afd3f0c9",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
@@ -216,7 +216,7 @@
     {
       "object_id": "job-systest-andops",
       "object_type": "job",
-      "identity_value": "andops-systest-andops-c5cece5c",
+      "identity_value": "andops-systest-andops-afd3f0c9",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
@@ -231,7 +231,7 @@
     {
       "object_id": "job-static-shell-syntax",
       "object_type": "job",
-      "identity_value": "andops-static-shell-syntax-c5cece5c",
+      "identity_value": "andops-static-shell-syntax-afd3f0c9",
       "lifetime": "ephemeral",
       "owner": "machine",
       "stage": "qualify",
@@ -253,7 +253,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "summary.json status=pass / code_fingerprint=c5cece5c；runs/20261126-201x-.../unit/andops 已回传",
+      "evidence": "summary.json status=pass / code_fingerprint=afd3f0c9；runs/20261126-201x-.../unit/andops 已回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -268,7 +268,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "summary.json status=pass / 指纹 c5cece5c；runs 已回传",
+      "evidence": "summary.json status=pass / 指纹 afd3f0c9；runs 已回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -283,7 +283,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "summary.json status=pass / 指纹 c5cece5c；runs 已回传",
+      "evidence": "summary.json status=pass / 指纹 afd3f0c9；runs 已回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -298,7 +298,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "summary.json status=pass / 指纹 c5cece5c；runs 已回传",
+      "evidence": "summary.json status=pass / 指纹 afd3f0c9；runs 已回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -313,7 +313,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "rc=0 / 指纹 c5cece5c；runs/.../checks/shell-syntax 已回传",
+      "evidence": "rc=0 / 指纹 afd3f0c9；runs/.../checks/shell-syntax 已回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
