@@ -14,7 +14,7 @@
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
 | F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(align-closeout-testplan-prose) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立 |
-| F-02 | 入口 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284`；**复现（2026-11-18）**：`2026.11.18-recycle-chain-convergence` 与 `2026.11.18-retire-skill-type-doctrine` 两迭代均须在页脚补 `**分支**` 行，入口才解析出迭代（缺行时 `iteration=null`，计划表态与证据根目录失联） | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | 55 [4,2,1,3,4] | P1 | 待修 | `align-entry-iteration-parse`（拟立） |
+| F-02 | 入口 | 入口迭代解析仍以页脚 `**分支**` 为匹配键，声明制未落到执行面 | `deploy/deploy.sh:284`；**复现（2026-11-18）**：`2026.11.18-recycle-chain-convergence` 与 `2026.11.18-retire-skill-type-doctrine` 两迭代均须在页脚补 `**分支**` 行，入口才解析出迭代（缺行时 `iteration=null`，计划表态与证据根目录失联） | 声明制与执行面不一致；根因：入口只有 `--branch`、缺迭代入参，声明制未落到落盘面（改分支名属临时对齐） | 55 [4,2,1,3,4] | P1 | 已派发(align-entry-iteration-parse) | 承接: 2026.11.27-deploy-entry-family/deploy-entry-family/feature/deploy-entry-family；落地计划（原拟立）：align-entry-iteration-parse（拟立） |
 | F-26 | 环境 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | 61 [3,4,1,3,5] | P1 | 待修 | `add-eol-policy`（拟立） |
 | F-33 | 入口 | 契约测试 ns 泄漏：`andops-contract-*` 系列测试轮结束不回收（cleanup 只回收本轮 `BRANCH` / `ITER_BRANCH` 派生 ns），历史累积 30 个、最老 3 天 | `dev-notes/feature/2026.11.12-fix-recycle-snapshot/test-reports/qualify-report.md:53`；入口清理段只覆盖本轮分支派生 ns | 契约 ns 在目标机持续累积、etcd 对象无上限增长；每轮需人工一次性清（本轮已清零一次） | 56 [3,5,1,1,3] | P1 | 已派发(prune-contract-ns) | 承接: 2026.11.27-deploy-entry-family/deploy-entry-family/feature/deploy-entry-family；落地计划（原拟立）：prune-contract-ns（拟立） |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 已派发(conform-qualify-report) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立；余项 = 报告体例校验器或明确的冻结豁免口径 |
@@ -205,4 +205,4 @@
 
 
 **最后更新**：2026-11-27
-**版本**：e406
+**版本**：e407
