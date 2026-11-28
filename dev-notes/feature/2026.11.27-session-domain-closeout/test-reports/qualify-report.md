@@ -37,7 +37,7 @@
 | 7. 单元测试 | 执行 | **合并后重跑（115）**：`unit/andops` **794 pass / 0 fail**（fp `80b7395`）；`unit/cli` **120 pass / 2 skipped / 0 fail**（fp 同值）。首轮（101，fp `12f3b71`）为 760 pass + cli 首轮 1 例失败→重跑 rc=0（F-170 runner flaky 定性，非本 change 回归） |
 | 8. 构建/部署 | 执行 | `build` 零清单幂等成功（零镜像产出）；`up` 幂等建 ns；`check --json` = pass |
 | 9. 系统内 / 端到端 | 执行 | `systest/andops` **pass**；`e2e` 部署域七步（build→up→check→smoke→recycle×2→entry-contract）**全过**；`static/shell-syntax` **rc=0** |
-| 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,e2e}` + `latest/checks/shell-syntax.json` + `runs/`（首轮 6 批次 + 合并后重跑 3 批次）；首轮经 `635d2a3a` 回传，重跑经 `c6a81859` 回传分支 |
+| 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,e2e}` + `latest/checks/shell-syntax.json` + `runs/`（首轮 6 批次 + 合并后重跑 3 批次）；首轮经 `635d2a3a` 回传，重跑经 `c6a81859` 回传分支。**收证集合相等复核**（第 11 门）：本地与 115 目标机 `runs/` 逐件比对 = **32 件对 32 件、归一化分隔符后集合相等** |
 | 11. 提交并推送 | 执行 | 证据由目标树提交推送（`635d2a3a`），本地 `pull --ff-only` 对齐；本轮报告与 C 实例随本提交推送 |
 
 ## 偏差记账
