@@ -1,5 +1,8 @@
 # 迭代三件套起草报告（align-declaration-surface）
 
+- 迭代：`dev-notes/feature/2026.11.27-align-declaration-surface/`（页脚 `**批次**` 2026.11.27 / `**change 清单**` 3 条）
+- 落点：本报告按迭代隔离命名（`<YYYYMMDD>-iteration-draft-<feat_dir>`），依据 F-165 的修法；原固定路径 `20261127-iteration-draft/report.md` 归 `deploy-entry-family` 所有（master 已发布）
+
 ## 入口指纹
 
 - branch：`feature/align-declaration-surface`；worktree：`D:\code\andops\.agents\worktrees\align-declaration-surface`
