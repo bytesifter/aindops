@@ -63,7 +63,8 @@
 | D-16 |  | 已交付：非程序改动短路测试与环境链（skip-tests-for-non-program） |  |  |
 | D-17 |  | 已交付：admit T2 同树短路 / 覆盖口径（skip-tests-for-non-program） |  |  |
 | D-18 |  | 已交付：准入三件套语义复判指纹承继（skip-tests-for-non-program） |  |  |
+| D-16 | 已交付 | 已交付：非程序改动短路测试与环境链（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca704640ded8d065d697851262f6） | 2026-11-28 |
 
 
 **最后更新**：2026-11-28
-**版本**：e426
+**版本**：e427
