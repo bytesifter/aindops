@@ -13,6 +13,7 @@
 - 本轮合并 2 个分支（`align-declaration-surface` / `session-domain-closeout`），共 7 个 change；未合并 0。
 - 归档 7 个 change；台账关闭归口 8 条（F-97 / F-128 / F-152 / F-153 / F-159 / F-160 / F-172 / F-165）；T1 提交与推送后进入 T2。
 - 需要你处理 / 异常：session 分支把四处核心契约只改在 `skills/_shared/references/` 快照面，`check_core_snapshot` 红；已按权威方向把快照正文回写 `norms/core/` 并重跑 `sync_core_snapshot.py`（内容不丢、快照重新生成）；101 上仍留上一轮的 deploy / closeout 目标机工作树；session 工作树一个未提交测试微调已 stash 保留。
+- T2 追记（22:02 后）：check / build / up 全过；unit andops **799 pass**、cli **120 pass + 2 skip**、systest **29 pass**、e2e **1 pass**、static `shell-syntax` rc=0；全族 fp `f1ca929`；证据 21 件回传 `dev-notes/governance/20261128-220245/evidence/`。会话归档：`session-26650b34-...`（声明面对齐）与 `session-3af38fb9-...`（会话域收尾）已归档，子代理随父继承。
 
 ## 合并门禁与合并
 
@@ -52,6 +53,7 @@
 | M | `integrate: align-declaration-surface + session-domain-closeout 收口` | 成功（随 T1 发布） | T1 结构提交：7 个归档目录 + 2 个 lifecycle admit 更新 + 核心快照漂移修正（`norms/core` 四件 + 快照重生成）；hash 由 git log 提供，不写入报告 |
 | M | `docs(admit): 集成收口报告骨架 20261128-220245` | 成功（随 T1 发布） | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
 | M | `push origin master` | 成功 | HEAD 领先 `origin/master` → 发布 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261128-220245` | 成功（T2 发布） | T2 证据提交：21 件回传 + 报告填空；只追加，不改 T1 判定 |
 
 - 收口判定：提交仅限**本次运行产物**（归档产物 + 2 个 lifecycle 实例 + 报告骨架 + 核心快照漂移修正）；无超范围改动。
 
@@ -59,10 +61,11 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 目标机 115（`10.126.126.1`），隔离树 `master-t2-*` 建立后执行 |
-| unit | 未执行(待 T2) | 待 T2 全层执行 |
-| integration（系统内） | 未执行(待 T2) | 待 T2 全层执行 |
-| e2e | 未执行(待 T2) | 待 T2 全层执行 |
+| 部署（`--branch`=master） | 已执行 | 目标机 115（`10.126.126.1`），隔离树 `~/.andops/worktrees/andops/master-t2-20261128-220600`（detached @ `1c31ea87`）；`check --json` overall=pass；`build` 零清单幂等；`up --env test --branch master` 确保 ns `andops-master` |
+| unit | 已执行 | andops **799 pass**；cli **120 pass + 2 skip**；同 fp `f1ca929`；carrier=shared-runner |
+| integration（系统内） | 已执行 | andops **29 pass**；同 fp `f1ca929` |
+| e2e | 已执行 | 整包 **1 pass**（build → up → check → smoke → recycle ×2 → 入口契约）；同 fp `f1ca929` |
+| static | 已执行 | `shell-syntax` rc=0；同 fp `f1ca929` |
 
 ### T2 豁免（独立人工确认）
 
@@ -132,8 +135,8 @@
 | T2 证据门禁（core 快照） | session 分支只改了 `skills/_shared/references/` 四件快照（host-boundary / inventory-contract / lifecycle-object-contract / safety-redlines），未同步 `norms/core` 权威 → `check_core_snapshot` 红；已把快照正文回写 `norms/core` 并重跑 `sync_core_snapshot.py`（19 件重生成）+ `local_copy_sync.py`；checker 复绿 |
 | 回收（101 历史残留） | 上一轮 deploy / closeout 目标机工作树仍在 101；本轮两条迭代目标机为 115，已回收 115 目标树/ns；101 仍不可达，交 `and-feature-discard` 兜底 |
 | 回收（session 本地工作树） | 本地树含一处未提交测试微调（`test_worktree_merge_check.py` 的 eligibility 前置）；已 `git stash` 保留后移除工作树，stash 可恢复 |
-| 会话归档 | 两条迭代的准出会话未归档（align 为子代理 `b326f11b`，子会话通道不可单独归档；session 为 top-level `session-3af38fb9` 未归档）；本轮入口会话不可自归档；回退宿主 UI 交人 |
-| 集成验证 | T2 待执行（本报告骨架阶段） |
+| 会话归档 | 已归档 top-level `session-26650b34-...`（声明面对齐）与 `session-3af38fb9-...`（会话域收尾），`archivedSessionIds` 复核命中；align 子代理 `b326f11b` / `faf6dd38` 随父归档继承（不单列）；本轮入口会话不可自归档 |
+| 集成验证（T2） | 已执行：check / build / up / unit / systest / e2e / static 全绿，无未就绪；证据 21 件回传 |
 
 ## 图例
 
