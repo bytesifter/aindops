@@ -1,7 +1,7 @@
 {
   "iteration": "2026.11.27-align-declaration-surface",
   "branch": "feature/align-declaration-surface",
-  "run_id": "20261128-211600",
+  "run_id": "20261128-212600",
   "objects": [
     {
       "object_id": "local-wt-align-declaration-surface",
@@ -28,7 +28,7 @@
       "state": "active",
       "last_action": "push",
       "next_action": "merge",
-      "evidence": "远端 origin/feature/align-declaration-surface @ 082b572b（含同步主干 merge 1617db18）",
+      "evidence": "远端 origin/feature/align-declaration-surface @ 8afde3d38（含同步主干 merge 1617db18）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -43,7 +43,7 @@
       "state": "active",
       "last_action": "push",
       "next_action": "promote",
-      "evidence": "gitee refs/heads/feature/align-declaration-surface @ 082b572b",
+      "evidence": "gitee refs/heads/feature/align-declaration-surface @ 8afde3d38",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -73,7 +73,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "四类证据全 pass、fp ea22aa15、scheme aeba16f6acd1；unit 794 + cli 122 + systest 29 + e2e 1 + shell-syntax rc=0；由 115 提交 082b572b 回传",
+      "evidence": "四类证据全 pass、fp 7e30041、scheme aeba16f6acd1；unit 794 + cli 122 + systest 29 + e2e 1 + shell-syntax rc=0；由 115 提交 8afde3d38 回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null

@@ -5,12 +5,12 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.11
-- 代码指纹：ea22aa15227c3ba1d5f61a18c7f59ce2ae7a4e48f82ce9c38fdc2ee7f25a2c1d
+- 代码指纹：7e3004115c224340766b28cd3102ea951b5368b6282b51f4a15fa09e64314c15
 
 ## 要点（先看这里）
 
 - 本轮验证：同步主干后重跑全链，11 步全走完、无阻塞；机械判定 `allowed=true`、`per_layer` 三层全 `pass`、`reasons=[]`。
-- 证据：4 类产出（unit 2 单位 / systest 1 / e2e 1 / static 1），全部同指纹 `ea22aa15`、`scheme=aeba16f6acd1`；计数 = unit/andops 794 pass、unit/cli 122（120 pass / 2 skip）、systest/andops 29 pass、e2e 1 pass、shell-syntax rc=0。
+- 证据：4 类产出（unit 2 单位 / systest 1 / e2e 1 / static 1），全部同指纹 `7e30041`、`scheme=aeba16f6acd1`；计数 = unit/andops 794 pass、unit/cli 122（120 pass / 2 skip）、systest/andops 29 pass、e2e 1 pass、shell-syntax rc=0。
 - 需要你处理 / 异常：无阻塞。本轮的两次结构性变动已留痕——① F-165 的 add/add 冲突通过「起草报告按迭代改名」消解（改名先于合并，合并 0 冲突）；② 目标机随 master 的机器面改动由 101 切到 115。
 
 ## 门禁判定
@@ -20,7 +20,7 @@
 | change 完整性 | complete | 三条 change 的 tasks 全勾 25/25（5 + 11 + 9），逐条对应实施记录 |
 | 迭代解析 / 三件套齐备 | 迭代解析=ok；R=ok / D=ok / T=ok / 互引=ok | `docs_triad` 机械值全 `ok`；`resolve_iteration` 声明制形态确认（`**批次** 2026.11.27`、change 清单 3 条）；`iteration_binding=ok`（携带 3 条 = 声明 3 条） |
 | 形态声明 / 复核结果 | 未声明（`not_declared`） | 引擎 `pure_doc`：`declared=null` / `review=not_declared` / `violations=[]`——本迭代非纯文档迭代 |
-| 本地镜像同步 | 已同步 | `local_copy_sync.py` 累计 mirrored 7（末轮 2 件，含 master 带入的 skills 改动）；`check_skill_copy_sync.py` rc=0（0 处不一致） |
+| 本地镜像同步 | 已同步（先于重测入库） | `local_copy_sync.py` 累计 mirrored 7；镜像改动先于重测提交（`7285fa4a`），使被测树与运行期副本同源、指纹稳定在 `7e30041`；`check_skill_copy_sync.py` rc=0 |
 | 环境快照 | 115（解析自 `.dsh/machines/active`） | 机器声明面解析于 2026-11-28T21:11（`115.env`：HOST=10.126.126.1、SSH_USER=root；随 master 的 rebind 批次生效） |
 | 机器名硬编码自查 | 无命中 | `machine_pinning`：`items=[]` / `exempted_changes=[]`；advisory 非阻断 |
 
@@ -37,8 +37,8 @@
 | 7. 单元测试 | 执行 | ensure-ready `check --json` → `{"overall":"pass"}`；unit/andops 794 pass、unit/cli 122（120 pass / 2 skip），同指纹 ea22aa15 |
 | 8. 构建/部署 | 不适用 | 零工作负载入口（`deploy/` 空镜像清单）：e2e 自闭环内含 build / up / check / smoke / recycle ×2 演练（步骤 9 覆盖），无独立部署对象 |
 | 9. 系统内 / 端到端 | 执行 | systest/andops 29 pass；e2e 部署域全动词演练 1 pass；static（shell-syntax）rc=0 |
-| 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,e2e}` + `latest/checks/shell-syntax.json` + `runs/` 本轮批次；summary 全 status=pass、fp ea22aa15；norm 审计报告 `norm-audit.md` 落迭代 |
-| 11. 提交并推送 | 执行 | 证据由 115 工作树提交推送（082b572b），本地 ff pull 同步；本报告随最终提交推送 |
+| 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,e2e}` + `latest/checks/shell-syntax.json` + `runs/` 本轮批次；summary 全 status=pass、fp `7e30041`；由 115 工作树提交推送（8afde3d38） |
+| 11. 提交并推送 | 执行 | 证据 8afde3d38（115）；本报告与 C 表随最终提交推送（仅 `test-reports/` 与 `lifecycle.json`，均在指纹排除面，不改指纹） |
 
 ## 偏差记账
 
@@ -53,6 +53,8 @@
 | 步骤 2（本轮） | 与主干同路径 `dev-notes/analysis/20261127-iteration-draft/report.md` 报 `add/add`（master 侧为 `deploy-entry-family` 版本） | F-165 修法：本方报告按迭代改名（31f026b0）后再合并 → 0 冲突（1617db18）；改名先于合并使冲突不出现 |
 | 步骤 6（本轮首试） | 按上一轮记录直奔 101（192.168.56.101）→ ssh 连接超时；master rebind 批次已把机器面改指 115 | 读声明面 `.dsh/machines/active`=115、`115.env` HOST=10.126.126.1 → 切 115 供给并重跑；101 未再使用 |
 | 步骤 7–9（本轮） | 同步主干带入 49 个提交（`norms/`、`skills/` 指纹面文件均有改动）→ 指纹由 `f55dc22b` 变 `ea22aa15`，上一轮证据 stale | 指纹判据 fail-closed；处置 = 在 115 上重跑四层（重跑即愈），证据 082b572b |
+| 步骤 10–11（本轮） | **顺序失误**：`.dsh` 镜像改动排在测试之后提交 → `.dsh` 计入指纹，提交后指纹由 `ea22aa15` 变 `7e30041`，刚产出的一轮证据又 stale | 判据 `verify-standards.md` §三 前置门禁 7（「验证前本地镜像同步」）——镜像 [必须] 先入库再测；处置 = 把镜像提交前移（`7285fa4a`）后再跑一轮，证据 8afde3d38 |
+| 步骤 10（记录体例） | `norm-audit.md` 收口记录行因 PowerShell here-string 吃字符残损为 `orms/core/...` | 已修为 `` `norms/core/AGENTS-docs.md:130` ``（随本轮提交）；审计正文仍保留当时判定事实不回改 |
 
 ## 三件套语义对齐结论（AI 判定）
 
