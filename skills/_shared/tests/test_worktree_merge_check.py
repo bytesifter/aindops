@@ -1473,6 +1473,25 @@ def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
     assert Path(r["dir"]).name == "2026.11.08-feature-x"
 
 
+def test_resolve_iteration_declaration_form_without_branch_footer(tmp_path):
+    """声明制形态：页脚无 `**分支**`、目录名唯一 + `**change 清单**` -> ok（F-02 引擎侧落地）。"""
+    _write(tmp_path, "dev-notes/feature/2026.11.08-feature-x/README.md",
+           "# 迭代：feature-x\n\n**批次**：2026.11.08\n**change 清单**：a, b\n")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "ok"
+    assert Path(r["dir"]).name == "2026.11.08-feature-x"
+    assert "声明制形态" in r["reason"]
+
+
+def test_resolve_iteration_without_branch_and_declaration_is_mismatch(tmp_path):
+    """页脚既无 `**分支**` 也无 `**change 清单**` -> mismatch（身份不可确认，fail-closed）。"""
+    _write(tmp_path, "dev-notes/feature/2026.11.08-feature-x/README.md",
+           "# 迭代\n\n无身份声明。\n")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "mismatch"
+    assert "无 **change 清单** 声明" in r["reason"]
+
+
 def test_identity_chain_requires_feature_prefix(tmp_path):
     """DSH 建树补步必要：`feature/<change>` 全 ref -> ok；裸 `<change>`（未 switch）-> missing。"""
     _iter_readme(

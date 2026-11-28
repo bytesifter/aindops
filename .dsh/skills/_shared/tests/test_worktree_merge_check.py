@@ -1473,6 +1473,25 @@ def test_resolve_iteration_ok_by_suffix_and_footer(tmp_path):
     assert Path(r["dir"]).name == "2026.11.08-feature-x"
 
 
+def test_resolve_iteration_declaration_form_without_branch_footer(tmp_path):
+    """声明制形态：页脚无 `**分支**`、目录名唯一 + `**change 清单**` -> ok（F-02 引擎侧落地）。"""
+    _write(tmp_path, "dev-notes/feature/2026.11.08-feature-x/README.md",
+           "# 迭代：feature-x\n\n**批次**：2026.11.08\n**change 清单**：a, b\n")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "ok"
+    assert Path(r["dir"]).name == "2026.11.08-feature-x"
+    assert "声明制形态" in r["reason"]
+
+
+def test_resolve_iteration_without_branch_and_declaration_is_mismatch(tmp_path):
+    """页脚既无 `**分支**` 也无 `**change 清单**` -> mismatch（身份不可确认，fail-closed）。"""
+    _write(tmp_path, "dev-notes/feature/2026.11.08-feature-x/README.md",
+           "# 迭代\n\n无身份声明。\n")
+    r = worktree_merge_check.resolve_iteration(tmp_path, "feature/feature-x")
+    assert r["status"] == "mismatch"
+    assert "无 **change 清单** 声明" in r["reason"]
+
+
 def test_identity_chain_requires_feature_prefix(tmp_path):
     """DSH 建树补步必要：`feature/<change>` 全 ref -> ok；裸 `<change>`（未 switch）-> missing。"""
     _iter_readme(
@@ -2530,9 +2549,13 @@ def test_program_surface_fallback_when_declaration_missing(tmp_path):
 
 
 def test_judge_exposes_program_surface(tmp_path):
-    """judge 输出含 `program_surface` 四态字段（advisory 一阶：不改 allowed）。"""
+    """judge 输出含 `program_surface` 四态字段（advisory 一阶：不改 allowed）。
+
+    前置须为 `eligible`（否则按 D6 顺序不变量跳过 program_surface），故本轮含程序面改动。
+    """
     _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
     _write(tmp_path, "docs/note.md", "# 文档\n\n修订。\n")
+    _write(tmp_path, "skills/_shared/rogue.py", "x = 1\n")
     r = worktree_merge_check.judge(tmp_path, expected_fingerprint="fp-irrelevant")
     assert "program_surface" in r
     assert r["program_surface"]["state"] in (

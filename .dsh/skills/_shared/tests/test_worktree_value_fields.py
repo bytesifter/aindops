@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """worktree_inventory.py 价值盘点扩展字段单元测试（pytest）。
 
 覆盖（可选键；None = 不可得，消费方按存疑处理）：

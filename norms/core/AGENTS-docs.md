@@ -127,7 +127,7 @@
 - **对外层**：面向社区/潜在用户的交付物，见 `./norms/team/AGENTS-article.md`（触发加载）
 - **顶层规划层**：稳定、对外可见的规划与说明文档——回答「系统长什么样 / 往哪走」；承载细化链上游（愿景/架构/技术方案），见 `./norms/core/AGENTS-project.md` §6.3
 - **迭代层**：过程产物、对内——回答「这次迭代实际做了什么」；治理报告、三件套、测试证据与分析报告均在此层，规则见 `norms/flow/governance-standards.md` §八（环境治理报告）、`skills/and-feature-admit/references/integration-standards.md` §八（集成收口报告）与 `./norms/core/AGENTS-test.md` §三（测试报告）
-  - **布局**：一次迭代（worktree = 分支 = feature）一个目录 `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`——前缀是**受理日批次**（不是发布版本），`<feat_dir>` 由入口按分支派生（剥 `feature/` 前缀、余斜杠转连字符；纯组织标签）：
+  - **布局**：一个迭代一个目录 `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`——前缀是**受理日批次**（不是发布版本），`<feat_dir>` 由入口按分支派生（剥 `feature/` 前缀、余斜杠转连字符；纯组织标签）；迭代身份与 worktree / 分支的关系见 §1.8「迭代身份权威（声明制）」：
     ```
     dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/
     ├── README.md          迭代索引与身份锚（页脚 **批次** / **change 清单**；纯文档迭代加 **形态** 行，见下）
@@ -158,7 +158,7 @@
 
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 
-**最后更新**：2026-11-23
-**版本**：3.11
+**最后更新**：2026-11-27
+**版本**：3.12
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）
