@@ -1,7 +1,7 @@
 {
   "iteration": "2026.11.27-session-domain-closeout",
   "branch": "feature/session-domain-closeout",
-  "run_id": "20261127-165213",
+  "run_id": "20261128-211241",
   "objects": [
     {
       "object_id": "chg-restore-delete",
@@ -13,7 +13,7 @@
       "state": "pending-promote",
       "last_action": "commit",
       "next_action": "promote",
-      "evidence": "branch feature/session-domain-closeout @ bce43be9（12+1 任务完成；接线用例随契约更新）",
+      "evidence": "branch feature/session-domain-closeout @ e46d15fd（12+1 任务完成）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -49,16 +49,31 @@
       "skip_authority": null
     },
     {
+      "object_id": "chg-iteration-draft",
+      "object_type": "active-change",
+      "identity_value": "fix-iteration-draft-report-scope",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "pending-promote",
+      "last_action": "commit",
+      "next_action": "promote",
+      "evidence": "branch feature/session-domain-closeout @ e46d15fd（9/9 任务完成；合并后新增，清单同步 3→4）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
       "object_id": "ev-unit",
       "object_type": "report",
-      "identity_value": "test-reports/latest/unit（andops 760 pass / cli 116 pass on rerun）",
+      "identity_value": "test-reports/latest/unit（合并后重取：andops 794 / cli 120+2 skipped）",
       "lifetime": "durable",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "collect",
       "next_action": null,
-      "evidence": "latest/unit/{andops,cli}/summary.json；fp=12f3b71 scheme=aeba16f6acd1；cli 首轮 1 failed 经重跑 rc=0（F-170 flaky）",
+      "evidence": "fp=80b7395 scheme=aeba16f6acd1；目标机 115；首轮 101/fp 12f3b71 的失败现场同样入库 runs/",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -66,14 +81,14 @@
     {
       "object_id": "ev-systest",
       "object_type": "report",
-      "identity_value": "test-reports/latest/systest/andops",
+      "identity_value": "test-reports/latest/systest/andops（合并后重取）",
       "lifetime": "durable",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "collect",
       "next_action": null,
-      "evidence": "summary.json status=pass；fp=12f3b71",
+      "evidence": "summary.json status=pass；fp=80b7395",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -81,14 +96,14 @@
     {
       "object_id": "ev-e2e",
       "object_type": "report",
-      "identity_value": "test-reports/latest/e2e",
+      "identity_value": "test-reports/latest/e2e（合并后重取）",
       "lifetime": "durable",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "test",
       "next_action": null,
-      "evidence": "部署域七步（build→up→check→smoke→recycle×2→entry-contract）全过；summary.json status=pass",
+      "evidence": "部署域七步（build→up→check→smoke→recycle×2→entry-contract）全过；fp=80b7395",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -96,14 +111,14 @@
     {
       "object_id": "ev-shell-syntax",
       "object_type": "report",
-      "identity_value": "test-reports/latest/checks/shell-syntax.json",
+      "identity_value": "test-reports/latest/checks/shell-syntax.json（合并后重取）",
       "lifetime": "durable",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "test",
       "next_action": null,
-      "evidence": "static/shell-syntax rc=0（unit=andops 载体）",
+      "evidence": "static/shell-syntax rc=0（unit=andops 载体）；fp=80b7395",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -118,7 +133,7 @@
       "state": "active",
       "last_action": "push",
       "next_action": "merge",
-      "evidence": "origin/feature/session-domain-closeout @ 635d2a3a；含 master 同步提交 27f11f54",
+      "evidence": "origin/feature/session-domain-closeout @ c6a81859；含 master 同步提交 e0faea5b（解 iteration-draft 报告 add/add）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -133,7 +148,7 @@
       "state": "active",
       "last_action": "report",
       "next_action": null,
-      "evidence": "本轮准出验证报告（体例校验 check_report_schema --type qualify）",
+      "evidence": "已按合并后重跑更新（环境 115 / fp 80b7395 / 4 条 change）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null

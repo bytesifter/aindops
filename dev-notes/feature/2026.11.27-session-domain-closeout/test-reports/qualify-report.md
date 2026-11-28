@@ -8,19 +8,20 @@
 ## 要点（先看这里）
 
 - 结论：**可合并分支 + 三层证据齐备**。门禁 `allowed=true`，`per_layer={unit:pass, systest:pass, e2e:pass}`，`per_check={shell-syntax:pass}`。
-- 三条 change 全 `complete`（12 / 10 / 13），迭代清单与携带集双向一致。
-- 目标机 = 101；`check --json` = `{"overall":"pass"}`。
+- **四条** change 全 `complete`（12 / 10 / 13 / 9），迭代清单（4 条）与携带集双向一致。
+- 目标机 = **115**（`10.126.126.1`，2026-11-28 合并后重跑；首轮在 101）；`check --json` = `{"overall":"pass"}`。
 - 两处需人工知悉：① `unit/cli` 首轮 1 例失败、重跑 rc=0（F-170 runner flaky，非本 change 回归）；② 本仓 `static_checks shell-syntax` 由 unit `andops` 载体执行（`test --layer static`）。
+- **合并后重跑**：master（`1659f9c0`）并入后代码指纹由 `12f3b71` 变为 `80b7395`，三层证据按计划承诺**全部重取**（`unit 794 / cli 120 / systest pass / e2e 七步 / shell-syntax rc=0`），门禁复判 `allowed=true`。重跑的必要性 = 合并带入 `worktree_merge_check.py`、`check_stray_files.py`、`deploy/deploy.sh`、`cli/test/*`，正是三层测试的覆盖面。
 
 ## 门禁判定
 
 | 项 | 判定 | 理由 |
 |---|---|---|
-| change 完整性 | complete | `worktree_branch_changes.py`：3 条全 complete（12/10/13），无 incomplete / undecidable |
-| 迭代解析 / 三件套齐备 | 迭代=ok / R=ok / D=ok / T=ok / 互引=ok | `docs_triad` 四字段全 `ok`；`iteration_binding=ok`（carried 3 / declared 3） |
+| change 完整性 | complete | `worktree_branch_changes.py`：**4 条**全 complete（12/10/13/9），无 incomplete / undecidable |
+| 迭代解析 / 三件套齐备 | 迭代=ok / R=ok / D=ok / T=ok / 互引=ok | `docs_triad` 四字段全 `ok`；`iteration_binding=ok`（carried **4** / declared **4**，清单于合并后由 3 扩为 4） |
 | 形态声明 / 复核结果 | 未声明 | 页脚无 `**形态**：纯文档`；`pure_doc` 未触发 |
 | 本地镜像同步 | 已同步 | `local_copy_sync` 三轮（6 / 2 / 1 件），`check_skill_copy_sync` rc=0 |
-| 环境快照 | 101（解析自 `.dsh/machines/active`） | 2026-11-27T17:0x 读取；`env: auto`（`.dsh/andops.yaml`） |
+| 环境快照 | **115**（解析自 `.dsh/machines/active`） | 2026-11-28 读取；`env: auto`（`.dsh/andops.yaml`）。首轮为 101，master 合并带入机器声明切换后改走 115 |
 | 机器名硬编码自查 | 命中 2 条（0 条 dated） | `machine_pinning`：`declare-host-capability-slots/tasks.md:31`、`fix-legacy-lifecycle-instances/tasks.md:26`；advisory 非阻断，两条均为**路径/文件指针**表述（非机器名），按 §九 三态口径记「建议改机制表述」，不阻断 |
 
 ## 验证闭环步骤
@@ -30,13 +31,13 @@
 | 1. 固化 | 执行 | 本轮改动已全部提交（`a2677932`、`1e9b9599`、`d02fe1b7`、`d2bead8a`、`d6b36080`、`8dfcb5de`、`bce43be9`）；工作区净 |
 | 2. 同步主干 | 执行 | `git merge master --no-edit` → `27f11f54`（仅带入 master 侧派发报告，无冲突） |
 | 3. 冲突解决 | 不适用 | 无冲突 |
-| 4. 一致性核对 | 执行 | 可复核 CRITICAL 数 = **0**；三条 change 见 `test-reports/consistency-report.md`（含 1 条 SUGGESTION：契约 A→B `sync` 悬空，非本轮引入） |
+| 4. 一致性核对 | 执行 | 可复核 CRITICAL 数 = **0**；前三条 change 见 `test-reports/consistency-report.md`（含 1 条 SUGGESTION：契约 A→B `sync` 悬空，非本轮引入）。第 4 条 `fix-iteration-draft-report-scope` 为合并后新增的文本面 change（改一个标准 + 一个 SKILL 指针），其「工件 ↔ 落地」对拍由 tasks 九条验证行逐条给出，未另出报告 |
 | 5. 推送 | 执行 | `origin/feature/session-domain-closeout` 建分支并两次推送（`8dfcb5de` → `bce43be9` → `635d2a3a`） |
 | 6. 检出 | 执行 | base clone `~/.andops/repos/andops.git` fetch 后 `worktree add ~/.andops/worktrees/andops/feature/session-domain-closeout` |
-| 7. 单元测试 | 执行 | `unit/andops` **760 pass / 0 fail**（fp `12f3b71`）；`unit/cli` 首轮 116/119（1 fail）→ 重跑 **rc=0** 并收证（fp 同值）。首轮失败定性：F-170 runner flaky（`FailedMount`/`BackoffLimitExceeded` 一轮 + 用例一轮），非本 change 回归（本 change 未触 `cli/`） |
+| 7. 单元测试 | 执行 | **合并后重跑（115）**：`unit/andops` **794 pass / 0 fail**（fp `80b7395`）；`unit/cli` **120 pass / 2 skipped / 0 fail**（fp 同值）。首轮（101，fp `12f3b71`）为 760 pass + cli 首轮 1 例失败→重跑 rc=0（F-170 runner flaky 定性，非本 change 回归） |
 | 8. 构建/部署 | 执行 | `build` 零清单幂等成功（零镜像产出）；`up` 幂等建 ns；`check --json` = pass |
 | 9. 系统内 / 端到端 | 执行 | `systest/andops` **pass**；`e2e` 部署域七步（build→up→check→smoke→recycle×2→entry-contract）**全过**；`static/shell-syntax` **rc=0** |
-| 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,e2e}` + `latest/checks/shell-syntax.json` + `runs/`（6 批次）；证据经目标树提交 `635d2a3a` 回传分支 |
+| 10. 证据 | 执行 | `latest/{unit/andops,unit/cli,systest/andops,e2e}` + `latest/checks/shell-syntax.json` + `runs/`（首轮 6 批次 + 合并后重跑 3 批次）；首轮经 `635d2a3a` 回传，重跑经 `c6a81859` 回传分支 |
 | 11. 提交并推送 | 执行 | 证据由目标树提交推送（`635d2a3a`），本地 `pull --ff-only` 对齐；本轮报告与 C 实例随本提交推送 |
 
 ## 偏差记账
