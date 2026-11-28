@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 // 测试辅助：临时项目 / fake AndOps 源仓库 / 临时 ANDOPS_HOME / CLI spawn / 目录快照
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
@@ -56,29 +57,61 @@ export function cleanEnv(extra = {}) {
   return { ...env, ...extra };
 }
 
-/** spawn CLI（不依赖全局 and），显式清理 ANDOPS_* 环境变量 */
-export async function runCli(args, options = {}) {
+/** 核心：跑一个 node 子进程，返回码 + 被杀诊断（signal / killed / durationMs；F-170 诊断面） */
+export async function runNode(args, options = {}) {
   const env = cleanEnv({
     ...(options.home ? { ANDOPS_HOME: options.home } : {}),
     ...(options.env ?? {}),
   });
+  const timeout = options.timeout ?? 30000;
+  const startedAt = Date.now();
   return new Promise((resolve, reject) => {
     const child = execFile(
       process.execPath,
-      [BIN, ...args],
-      { cwd: options.cwd ?? CLI_DIR, env, windowsHide: true, timeout: 30000 },
+      args,
+      { cwd: options.cwd ?? CLI_DIR, env, windowsHide: true, timeout },
       (error, stdout, stderr) => {
+        const durationMs = Date.now() - startedAt;
         if (error && typeof error.code === "string") {
           reject(error);
           return;
         }
-        resolve({ code: error ? error.code : 0, stdout, stderr });
+        // 三态必须分开（回归护栏）：① 正常退出 code=0；② **正常非零退出** code 为数字（业务错误路径，
+        // 语义不变，绝不可被诊断改造吞成 null）；③ 被杀（超时 SIGTERM / OOM SIGKILL）code=null——
+        // 只有这一态才写诊断行，避免把「业务失败」误标为「被环境杀」。
+        const code = error ? error.code : 0;
+        if (typeof code === "number") {
+          resolve({ code, signal: error?.signal ?? null, killed: false, durationMs, stdout, stderr });
+          return;
+        }
+        const signal = error?.signal ?? null;
+        const killed = Boolean(error?.killed);
+        const diag = `signal=${signal ?? "null"} killed=${killed} durationMs=${durationMs} timeoutMs=${timeout}`;
+        resolve({
+          code: null,
+          signal,
+          killed,
+          durationMs,
+          stdout,
+          stderr: `${stderr ? `${stderr}\n` : ""}[runner-diagnostics] ${diag}`,
+        });
       },
     );
     if (options.input !== undefined) {
       child.stdin?.end(options.input);
     }
   });
+}
+
+/** spawn CLI（不依赖全局 and），显式清理 ANDOPS_* 环境变量 */
+export async function runCli(args, options = {}) {
+  return runNode([BIN, ...args], options);
+}
+
+/** 断言退出码：失败消息默认带 stderr（含 [runner-diagnostics]），使「被环境杀」与「业务失败」在 junit 里可读 */
+export function assertCode(result, expected, extra = "") {
+  const detail = [extra, result?.stderr].filter(Boolean).join("\n");
+  assert.equal(result?.code, expected, detail);
 }
 
 export async function readJsonFile(file) {

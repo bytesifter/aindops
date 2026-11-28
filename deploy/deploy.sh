@@ -29,12 +29,14 @@ usage() {
   up --env <env> --branch <分支>              幂等建 ns（零工作负载）
   check --json                               就绪读面（overall / reason）
   test --layer <unit|systest|e2e|static> [--app <被测单位>] --env <env> --branch <分支>
+                [--iteration <迭代目录名>]           显式钉证据根（不派生 ns；优先于 EV_ROOT / EV_LATEST）
                 [--async | --collect --job <句柄>]     异步提交形态 / 收证形态（同 test 动词）
   wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]
                                              burst 式等待 Job 终态（rc 词汇 0/1/2/3）
   smoke                                      ns 与入口自身存活快判
   recycle --env <env> --branch <分支> [--ns <ns>] [--reclaim-stale]   幂等回收（--reclaim-stale 仅对「全部 Running 均为超 deadline 的 Job pod」生效）
-  prune [--dry-run] [--yes] [--scope images|tmp|all]  应用制品 / 一次性域清理（人工确认后执行；无候选即空操作）
+  prune [--dry-run] [--yes] [--scope images|tmp|ns|all] [--candidate <ref>]... [--candidates-file <path>] [--keep <ref>]...
+                                             应用制品 / 一次性域 / 契约测试 ns 存量清理（人工确认后执行；无候选即空操作）
 EOF
 }
 
@@ -408,6 +410,31 @@ iter_dir() { # $1=分支 → stdout=迭代目录（命中）；未命中 stdout 
     return 0
 }
 
+iter_dir_named() { # $1=目录名 $2=分支（可空）→ stdout=迭代目录；形态非法 / 不存在 / 页脚冲突 -> 1（fail-closed）
+    # 按名精确解析（F-02）：--iteration 的语义是「声明」而非「暗示」——[禁止] 后缀 / 前缀模糊匹配、
+    # [禁止] 发明目录；形态 = 单段 <YYYY.MM.DD>-<feat_dir>，须在 dev-notes/feature/ 下实际存在。
+    # 页脚声明了与当前分支不符的 **分支** 行 -> 拒绝（与 --branch 派生的 fail-closed 同口径；
+    # 页脚无 **分支** 行 = 声明制形态，放行）。
+    local n="${1:-}" b="${2:-}" d footer
+    case "${n}" in
+        "") printf '迭代目录名非法：--iteration 不接受空值（期望单段 <YYYY.MM.DD>-<feat_dir>）\n' >&2; return 1 ;;
+        */*|*\\*) printf '迭代目录名非法：--iteration 只接受单段目录名（收到 %s；期望 <YYYY.MM.DD>-<feat_dir>）\n' "${n}" >&2; return 1 ;;
+        20[0-9][0-9].[0-9][0-9].[0-9][0-9]-?*) : ;;
+        *) printf '迭代目录名非法：缺批次前缀 <YYYY.MM.DD>-（收到 %s）\n' "${n}" >&2; return 1 ;;
+    esac
+    d="${REPO_ROOT}/dev-notes/feature/${n}"
+    if [ ! -d "${d}" ]; then
+        printf '迭代目录不存在：%s（--iteration 按名解析，入口不发明目录）\n' "${d}" >&2
+        return 1
+    fi
+    footer="$(sed -n -e 's/^\*\*分支\*\*：//p' -e 's/^\*\*分支\*\*://p' "${d}/README.md" 2>/dev/null | tr -d '\r' | head -1)"
+    if [ -n "${footer}" ] && [ -n "${b}" ] && [ "${footer}" != "${b}" ]; then
+        printf '迭代目录页脚声明分支（%s）与当前分支（%s）不符：%s——[禁止] 静默复用同名迭代目录\n' "${footer}" "${b}" "${d}" >&2
+        return 1
+    fi
+    printf '%s\n' "${d}"
+}
+
 # ---------- EV_ROOT 合法性（F-71）：绝对路径 + 无损坏字符 + 落点范围 ----------
 # 判据权威：norms/core/evidence-contract.md §四/§五。非法值 [禁止] 建任何目录（fail-closed）。
 _norm_ev_path() { printf '%s' "$1" | sed -e 's#\\#/#g' | sed -E 's#^([A-Za-z]):/#/\L\1/#'; }
@@ -441,6 +468,17 @@ _assert_ev_latest() { # $1=值 → 0 合法（"." 或单段目录名）
 
 evidence_root() { # $1=分支 → stdout 两行：EV_ROOT、EV_LATEST 段（迭代内=latest，master=档案袋平铺`.`）；缺迭代目录 -> 拒跑返回 1
     local b="$1" it
+    # 显式迭代优先（F-02）：--iteration 只钉证据根，不派生 ns（ns 恒由 --branch 派生）。
+    # 与双段显式 EV_ROOT / EV_LATEST 同时给时以 --iteration 为准，并明示被忽略的环境值。
+    if [ -n "${ITERATION:-}" ]; then
+        if [ -n "${EV_ROOT:-}" ] || [ -n "${EV_LATEST:-}" ]; then
+            printf 'evidence_root：--iteration 优先，已忽略 EV_ROOT=%s / EV_LATEST=%s\n' "${EV_ROOT:-}" "${EV_LATEST:-}" >&2
+        fi
+        it="$(iter_dir_named "${ITERATION}" "${b}")" || return 1
+        _assert_ev_root "${it}/test-reports" || return 1
+        printf '%s\n%s\n' "${it}/test-reports" "latest"
+        return 0
+    fi
     # 环境显式 EV_ROOT / EV_LATEST 优先（F-27）：admit T2 逐层调用经同一显式证据面钉住本轮
     # 档案袋目录（一次 admit 一个目录），契约沙箱同理；缺省段按分支形态推导补齐；
     # 双段显式完全采用环境值（跳过迭代解析——钉目录即显式声明证据面）。
@@ -778,7 +816,7 @@ if ! npm ci --no-audit --no-fund; then
 fi
 npm run build || rc=1
 if [ "${rc}" -eq 0 ]; then
-  node --test --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs || rc=1
+  node --test --test-concurrency="${ANDOPS_SUITE_WORKERS:-4}" --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs || rc=1
 fi
 echo "runner rc=${rc}" > /out/rc.txt
 exit 0'
@@ -880,6 +918,16 @@ case "${JOB_TTL}" in
 esac
 [ "${JOB_TTL}" -ge 3720 ] || die "deploy：job_ttl=${JOB_TTL} 小于下限 3720（activeDeadlineSeconds + 收证窗口），会先于收证销毁失败现场"
 
+# 测试 Job 资源申报（F-170 / design D5）：[必须] 声明 requests，[禁止] 声明 limits——
+# limits 会触发 cgroup 节流与容器内 OOM-kill，实测形态即「junit 残缺 + 连锁红」（先例：myagent
+# deploy.sh 的 vitest/asyncio 用例在 1500m 节流下连锁失败）。携带者只申报体量，竞争由调度侧
+# 与「层内并发折减」（D6）收敛，不在单 pod 内硬切。取值走 agents-defaults 的 deploy 段（§六.5），
+# ANDOPS_JOB_CPU_REQUEST / ANDOPS_JOB_MEM_REQUEST 为测试缝。
+JOB_CPU_REQUEST="${ANDOPS_JOB_CPU_REQUEST:-$(def_deploy_key job_cpu_request)}"
+[ -n "${JOB_CPU_REQUEST}" ] || JOB_CPU_REQUEST=500m
+JOB_MEM_REQUEST="${ANDOPS_JOB_MEM_REQUEST:-$(def_deploy_key job_mem_request)}"
+[ -n "${JOB_MEM_REQUEST}" ] || JOB_MEM_REQUEST=512Mi
+
 job_probe_state() { # $1=job 名 $2=ns → stdout: absent | active | terminal:<Complete|Failed> | unknown
     # F-60：提交前只读探测（[禁止] 变更动作）。`kubectl apply` 对同名且 spec 未变的 Job 返回
     # 成功（unchanged），**不报 AlreadyExists**（`create` 才报）——故「重名由 apiserver 报错」
@@ -940,6 +988,10 @@ spec:
       containers:
       - name: runner
         image: ${REGISTRY}/${image}
+        resources:
+          requests:
+            cpu: "${JOB_CPU_REQUEST}"
+            memory: "${JOB_MEM_REQUEST}"
         command: ["/bin/bash","-c"]
         args:
         - |
@@ -1102,15 +1154,27 @@ suite_env_yaml() { # $1=worker数 $2=timeout秒 -> Job env 注入行（systest w
     printf -- '- {name: ANDOPS_SUITE_TIMEOUT, value: "%s"}\n' "$2"
 }
 
-control_law_workers() { # $1=layer $2=unit -> 设 CL_WORKERS / CL_PARALLELISM_JSON（并行度自适应控制律 v1，design D7）
+control_law_workers() { # $1=layer $2=unit $3=同层单位数（缺省 1）-> 设 CL_WORKERS / CL_PARALLELISM_JSON（控制律 v1，design D6/D7）
     # git 历史即账本：读本 worktree 已提交证据（迭代袋 + governance 档案袋的 latest / runs 归档）中
     # 最近 TUNING_WINDOW 轮同层同单位的 terminal_elapsed 与上轮 workers；中位数对目标比值缩放；
     # 噪声免疫（>=5 样本离群剔除 + 中位数）、钳位 [1, WORKERS_MAX]、收益递减下界（最长套件≈总耗时不加 N）。
     # 无历史（冷启动）→ suite_workers 缺省。只读证据、零状态存储；每轮结论经 summary.parallelism 留痕（可审计可回滚）。
-    # 仅 systest 入环（e2e 内容性瓶颈 / static 轻量 / unit 已并行，design Non-Goals）。
+    # **层内折减（design D6）**：同层 N 个单位并行 → 每 Job 份额 = floor(CL_WORKERS / N)，下限 1；
+    # evidence 记 units / unit_share，使「为什么这轮只给 2 个 worker」可事后复算。
+    # 仅 systest 入控制律（e2e 内容性瓶颈 / static 轻量 / unit 已并行，design Non-Goals）。
+    local units="${3:-1}" share
+    case "${units}" in ''|*[!0-9]*) units=1 ;; esac
+    [ "${units}" -ge 1 ] || units=1
     CL_WORKERS="${SUITE_WORKERS}"
     CL_PARALLELISM_JSON=""
-    [ "$1" = "systest" ] || return 0
+    if [ "$1" != "systest" ]; then
+        share=$(( CL_WORKERS / units ))
+        [ "${share}" -ge 1 ] || share=1
+        CL_WORKERS="${share}"
+        CL_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"target_seconds":%s,"window":%s,"law":"v1"}' \
+            "${CL_WORKERS}" "${units}" "${share}" "${STAGE_TARGET}" "${TUNING_WINDOW}")"
+        return 0
+    fi
     local unit="${2:-}" py
     py="$(command -v python3 || command -v python)" || return 0
     CL_WORKERS="$(REPO_ROOT="${REPO_ROOT}" UNIT="${unit}" DEFAULT_N="${SUITE_WORKERS}" N_MAX="${WORKERS_MAX}" TARGET="${STAGE_TARGET}" WINDOW="${TUNING_WINDOW}" "${py}" - <<'PYEOF'
@@ -1162,8 +1226,11 @@ print(max(1, min(n, n_max)))
 PYEOF
 )" || CL_WORKERS="${SUITE_WORKERS}"
     case "${CL_WORKERS}" in ''|*[!0-9]*) CL_WORKERS="${SUITE_WORKERS}" ;; esac
-    CL_PARALLELISM_JSON="$(printf '{"workers":%s,"target_seconds":%s,"window":%s,"law":"v1"}' \
-        "${CL_WORKERS}" "${STAGE_TARGET}" "${TUNING_WINDOW}")"
+    share=$(( CL_WORKERS / units ))
+    [ "${share}" -ge 1 ] || share=1
+    CL_WORKERS="${share}"
+    CL_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"target_seconds":%s,"window":%s,"law":"v1"}' \
+        "${CL_WORKERS}" "${units}" "${share}" "${STAGE_TARGET}" "${TUNING_WINDOW}")"
 }
 
 derive_verdict() { # $1=一次性域目录 $2=本 Job 终态（0=Complete / 1=Failed） $3=层 -> 设 DV_STATUS / DV_REASON / DV_COUNTS / DV_SUITES_MAX
@@ -1280,6 +1347,7 @@ verb_test() {
             --collect) collect=1; shift ;;
             --job) job="$2"; shift 2 ;;
             --branch) BRANCH="$2"; shift 2 ;;
+            --iteration) ITERATION="$2"; shift 2 ;;
             *) die "test：未知参数 $1" ;;
         esac
     done
@@ -1371,17 +1439,47 @@ verb_test() {
             log "收证：${dom_rc}/ -> ${latest_rc}/${col_unit}.json（${job}；check rc=${col_rc_seen}）"
         else
             derive_verdict "${dom_rc}" "${job_terminal}" "${col_layer}"
-            # 阶段计量（design D6）+ 并行度留痕（design D7）：terminal 时点 = 本次终态确认，collected = 收证时刻，
-            # submit 不在 collect 视野（记 null）；并行度读提交时写入一次性域的 parallelism.txt。
-            local col_workers collected_at
+            # 阶段计量（design D7）+ 并行度留痕（design D6/D7）：terminal 时点 = 本次终态确认，
+            # collected = 收证时刻；submit_at 读提交时写入一次性域的 submit_at.txt（跨进程仍可算 elapsed）。
+            local col_workers col_units col_share col_submit collected_at
             col_workers="$(sed -n 's/^workers=//p' "${dom_rc}/parallelism.txt" 2>/dev/null | head -1)"
+            col_units="$(sed -n 's/^units=//p' "${dom_rc}/parallelism.txt" 2>/dev/null | head -1)"
+            col_share="$(sed -n 's/^unit_share=//p' "${dom_rc}/parallelism.txt" 2>/dev/null | head -1)"
             case "${col_workers}" in ''|*[!0-9]*) col_workers="${SUITE_WORKERS}" ;; esac
+            case "${col_units}" in ''|*[!0-9]*) col_units=1 ;; esac
+            case "${col_share}" in ''|*[!0-9]*) col_share="${col_workers}" ;; esac
+            col_submit="$(sed -n 's/^submit_at=//p' "${dom_rc}/submit_at.txt" 2>/dev/null | head -1)"
+            case "${col_submit}" in ''|*[!0-9]*) col_submit="" ;; esac
             collected_at="$(date +%s)"
-            EVIDENCE_TIMING_JSON="$(printf '{"submit_at":null,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":null}' "${collected_at}" "${collected_at}")"
-            EVIDENCE_PARALLELISM_JSON="$(printf '{"workers":%s,"suite_max_elapsed":%s,"target_seconds":%s,"law":"v1"}' \
-                "${col_workers}" "${DV_SUITES_MAX:-0}" "${STAGE_TARGET}")"
+            if [ -n "${col_submit}" ]; then
+                EVIDENCE_TIMING_JSON="$(printf '{"submit_at":%s,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":%s}' \
+                    "${col_submit}" "${collected_at}" "${collected_at}" "$((collected_at - col_submit))")"
+            else
+                EVIDENCE_TIMING_JSON="$(printf '{"submit_at":null,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":null}' "${collected_at}" "${collected_at}")"
+            fi
+            EVIDENCE_PARALLELISM_JSON="$(printf '{"workers":%s,"units":%s,"unit_share":%s,"suite_max_elapsed":%s,"target_seconds":%s,"law":"v1"}' \
+                "${col_workers}" "${col_units}" "${col_share}" "${DV_SUITES_MAX:-0}" "${STAGE_TARGET}")"
             rundir="${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-${fp_full:0:7}/${col_layer}/${col_unit}"
+            # OOM 取证（design D7）：删 Job 之前抓容器终态原因（Job 收证即删，事后不可采）
+            local pod_reason
+            pod_reason="$(kubectl get pods -n "${ns_col}" -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.lastState.terminated.reason}{"\n"}{end}{end}' 2>/dev/null | grep -v '^$' | sort -u | head -1 || true)"
             evidence_emit "${col_layer}" "${DV_STATUS}" "${DV_REASON}" "${dom_rc}/junit.xml" "${rundir}" "${DV_COUNTS}" "${dom_rc}" "${col_unit}" "${carrier}"
+            if [ -n "${pod_reason:-}" ] && [ -s "${latest_rc}/summary.json" ]; then
+                python3 - "${latest_rc}/summary.json" "${pod_reason}" <<'PYEOF'
+import json, sys
+path, reason = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as f:
+    doc = json.load(f)
+doc.setdefault("runner", {})["last_terminated_reason"] = reason
+with open(path, "w", encoding="utf-8") as f:
+    f.write(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+PYEOF
+            fi
+            # 证据落盘断言（design D7）：collect 自报成功却零证据 = 结论不可复核，[禁止] 静默通过
+            if [ ! -s "${latest_rc}/summary.json" ]; then
+                printf 'collect：证据未落盘（%s/summary.json 缺失或为空）——[禁止] 以「完成」冒充已取证\n' "${latest_rc}" >&2
+                return 1
+            fi
             log "收证：${dom_rc}/ -> ${latest_rc}/（${job}；status=${DV_STATUS}）"
         fi
         if [ -f "${handle_file}" ]; then
@@ -1421,6 +1519,10 @@ verb_test() {
                 fi
                 spec_manifest="${filtered}"
             fi
+            # 同层单位数（design D6 折减输入）：本层实际要提交的单位个数（--app 过滤后）
+            units_n="$(printf '%s\n' "${spec_manifest}" | grep -c . || true)"
+            case "${units_n}" in ''|*[!0-9]*) units_n=1 ;; esac
+            [ "${units_n}" -ge 1 ] || units_n=1
             if [ "${async}" = "1" ]; then
                 # 异步提交形态（design D1/D6）：孤儿清扫（幂等，提交前）→ 装配 + job_submit（一次性域
                 # 缺省嵌套 ns）→ 写认领行 → stdout 句柄（逐单位一行），提交即返。认领行 [必须] 在
@@ -1438,15 +1540,19 @@ verb_test() {
                         *) die "test：carrier=${spec_carrier} 的装配未实现（${layer}/${spec_app}；当前入口实现 shared-runner / local，见 norms/flow/AGENTS-deploy.md §10.1）" ;;
                     esac
                     handle="andops-${layer}-${spec_app}-${fp8}"
-                    control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环，其余层返回缺省
+                    control_law_workers "${layer}" "${spec_app}" "${units_n}"   # 并行度自适应 + 层内折减（design D6）
                     local spec_envs
                     spec_envs="$(compose_machine_env)
 $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
-                    [ "${layer}" = "systest" ] || spec_envs="$(compose_machine_env)"
+                    case "${layer}/${spec_app}" in
+                        systest/*|unit/cli) : ;;   # 已带 suite env（F-170：unit/cli 的并发度此前从未接线）
+                        *) spec_envs="$(compose_machine_env)" ;;
+                    esac
                     job_submit "${handle}" "${layer}" "${spec_envs}" \
                         "$(job_image_for "${layer}" "${spec_app}")" "$(job_script_for "${layer}" "${spec_app}")" >/dev/null </dev/null
                     mkdir -p "${JOB_OUT}"   # 桩模式 / 提交早期：宿主侧先建一次性域（真实集群由 hostPath DirectoryOrCreate 兜底）
-                    printf 'workers=%s\n' "${CL_WORKERS}" >"${JOB_OUT}/parallelism.txt"   # 并行度留痕：collect 收证时入 summary.parallelism（D7）
+                    printf 'workers=%s\nunits=%s\nunit_share=%s\n' "${CL_WORKERS}" "${units_n}" "${CL_WORKERS}" >"${JOB_OUT}/parallelism.txt"   # 并行度留痕（D6/D7）
+                    printf 'submit_at=%s\n' "$(date +%s)" >"${JOB_OUT}/submit_at.txt"   # 阶段计量：collect 侧算 terminal_elapsed（D7）
                     mkdir -p "${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}"
                     printf '%s\n' "${handle}" >>"${EV_ROOT}/${EV_LATEST}/${layer}/${spec_app}/.handle"
                     log "test --async：已提交 ${layer}/${spec_app}，句柄=${handle}（等待用 wait --job ${handle}，收证用 test --collect --job ${handle}）"
@@ -1465,11 +1571,14 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 esac
                 job_terminal=0
                 sync_job_submitted=0   # F-83：逐单位复位（混合 carrier 时 local 不复用上一单位的删除状态）
-                control_law_workers "${layer}" "${spec_app}"   # 并行度自适应（design D7）：仅 systest 入环
+                control_law_workers "${layer}" "${spec_app}" "${units_n}"   # 并行度自适应 + 层内折减（design D6）
                 local spec_envs submit_ts terminal_ts
-                spec_envs="$(compose_machine_env)"
-                [ "${layer}" = "systest" ] && spec_envs="$(compose_machine_env)
+                spec_envs="$(compose_machine_env)
 $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
+                case "${layer}/${spec_app}" in
+                    systest/*|unit/cli) : ;;   # 已带 suite env（F-170：unit/cli 的并发度此前从未接线）
+                    *) spec_envs="$(compose_machine_env)" ;;
+                esac
                 submit_ts="$(date +%s)"
                 if [ "${spec_carrier}" = "local" ]; then
                     local_run "${layer}" "${spec_app}"
@@ -1789,6 +1898,12 @@ def_deploy_tmp_age_days() { # 读 norms/agents-defaults.yaml deploy.tmp_reclaim_
     case "${raw}" in ''|*[!0-9]*) printf '7' ;; *) printf '%s' "${raw}" ;; esac
 }
 
+def_deploy_contract_ns_age_days() { # 读 norms/agents-defaults.yaml deploy.contract_ns_reclaim_age_days；缺键兜底 7
+    local raw
+    raw="$(sed -n 's/^[[:space:]]*contract_ns_reclaim_age_days:[[:space:]]*//p' norms/agents-defaults.yaml 2>/dev/null | head -1 | tr -d ' "')"
+    case "${raw}" in ''|*[!0-9]*) printf '7' ;; *) printf '%s' "${raw}" ;; esac
+}
+
 _prune_tmp() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有失败；一次性域回收（F-100）
     local dry="$1" yes="$2" root parent age
     root="$(andops_tmp_root)" || return 1
@@ -1837,49 +1952,235 @@ _prune_tmp() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有失败；一次
     return 1
 }
 
+_prune_ns_active() { # $1=ns → 0 = 存在活动对象（Running/Pending pod 或 active>0 的 Job）；[禁止] 据此删除
+    local ns="$1" n
+    n="$(kubectl get pods -n "${ns}" -o jsonpath='{range .items[*]}{.status.phase}{"\n"}{end}' 2>/dev/null | grep -cE '^(Running|Pending)$' || true)"
+    [ "${n:-0}" -gt 0 ] && return 0
+    n="$(kubectl get jobs -n "${ns}" -o jsonpath='{range .items[*]}{.status.active}{"\n"}{end}' 2>/dev/null | grep -cE '^[1-9]' || true)"
+    [ "${n:-0}" -gt 0 ] && return 0
+    return 1
+}
+
+_prune_ns_candidates() { # → stdout 每行候选 ns；rc=2 = kubectl / python 不可用（判据不可得）
+    # 候选面 = ns_derive("contract-<ts>") 形态（`<namespace>-contract-<数字>`）+ 年龄门（§3.2）；
+    # [禁止] 泛前缀匹配（会把手工造的 contract- 分支 ns 纳入删除面）。
+    local age py
+    age="$(def_deploy_contract_ns_age_days)"
+    command -v kubectl >/dev/null 2>&1 || return 2
+    py="$(command -v python3 || command -v python)" || return 2
+    kubectl get ns -o json 2>/dev/null | "${py}" -c '
+import json, re, sys, datetime
+age = float(sys.argv[1])
+pat = re.compile(r"^[A-Za-z0-9-]+-contract-[0-9]+$")
+now = datetime.datetime.now(datetime.timezone.utc)
+try:
+    doc = json.load(sys.stdin)
+except Exception:
+    sys.exit(2)
+for it in doc.get("items") or []:
+    meta = it.get("metadata") or {}
+    name = meta.get("name") or ""
+    ts = meta.get("creationTimestamp") or ""
+    if not pat.match(name) or not ts:
+        continue
+    try:
+        t = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        continue
+    if (now - t).total_seconds() <= age * 86400:
+        continue
+    print(name)
+' "${age}" | tr -d '\r'   # Windows 宿主 python 的 stdout 会把 \n 写成 CRLF；候选行 [禁止] 带 CR
+}
+
+_prune_ns() { # $1=dry $2=yes → 0 成功（含空集）/ 1 有删除失败；契约测试 ns 存量收敛（F-33）
+    local dry="$1" yes="$2" age list
+    if ! command -v kubectl >/dev/null 2>&1; then
+        printf 'prune(ns): 候选=空集（无 kubectl：非目标机）\n'
+        printf '状态: not_applicable\n'
+        return 0
+    fi
+    age="$(def_deploy_contract_ns_age_days)"
+    list="$(mktemp)"
+    if ! _prune_ns_candidates >"${list}" 2>/dev/null; then
+        rm -f "${list}"
+        printf 'prune(ns): 判据不可得（kubectl / python 不可用）——[禁止] 降级为「无候选」删除\n'
+        printf '状态: not_applicable\n'
+        return 0
+    fi
+    if [ ! -s "${list}" ]; then
+        printf 'prune(ns): 候选=空集（形态 <ns>-contract-<ts> 且年龄门 >%s 天无命中）\n' "${age}"
+        printf '状态: not_applicable\n'
+        rm -f "${list}"
+        return 0
+    fi
+    printf 'prune(ns): 候选=%d 项（形态 <ns>-contract-<ts>；年龄门 >%s 天；活跃性守卫=有活动对象即跳过）\n' "$(wc -l <"${list}")" "${age}"
+    local ns ok=0 gone=0 live=0 fail=0 plan=0
+    while IFS= read -r ns; do
+        ns="$(printf '%s' "${ns}" | tr -d '\r')"
+        [ -n "${ns}" ] || continue
+        if ! kubectl get ns "${ns}" >/dev/null 2>&1; then
+            printf '  - %s：已不存在\n' "${ns}"; gone=$((gone + 1)); continue
+        fi
+        if _prune_ns_active "${ns}"; then
+            printf '  - %s：仍在使用（活动 pod / 未终态 Job 存在，跳过）\n' "${ns}"; live=$((live + 1)); continue
+        fi
+        if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+            printf '  - %s：待删（计划输出）\n' "${ns}"; plan=$((plan + 1)); continue
+        fi
+        if kubectl delete ns "${ns}" --ignore-not-found --wait=true >/dev/null 2>&1; then
+            printf '  - %s：已回收\n' "${ns}"; ok=$((ok + 1))
+        else
+            printf '  - %s：删除失败\n' "${ns}"; fail=$((fail + 1))
+        fi
+    done <"${list}"
+    rm -f "${list}"
+    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+        printf 'prune(ns): 待删=%d 仍在使用=%d 已不存在=%d（计划输出未执行——人工确认后以 --yes 重跑）\n' "${plan}" "${live}" "${gone}"
+        printf '状态: 计划输出（未执行）\n'
+        return 0
+    fi
+    printf 'prune(ns): 已回收=%d 已不存在=%d 仍在使用=%d 删除失败=%d\n' "${ok}" "${gone}" "${live}" "${fail}"
+    [ "${fail}" -eq 0 ] && return 0
+    return 1
+}
+
 verb_prune() {
     # 应用制品 / 缓存占用清理（F-53）+ 目标机一次性域回收（F-100，§3.2 只增面不换判据）。
-    #   - 本仓应用镜像清单为空 -> 候选空集是**事实**，不是未观测（照判据免采，见 AGENTS-deploy §3.2）
-    #   - `--scope tmp` 只枚举年龄门内的一次性域目录与根级一次性件；非空域、未过年龄门只列不删
-    #   幂等：重复调用 = not_applicable（空操作）；[禁止] 直连 registry 改（本动词只输出计划 / 执行已判候选）
-    local dry=0 yes=0 scope="images"
+    #   - 候选由调用方显式指认（--candidate / --candidates-file；PRUNE_CANDIDATES 环境变量为兼容通道）
+    #   - `--scope tmp` 只枚举年龄门内的一次性域目录与根级一次性件；`--scope ns` 只枚举契约派生形态
+    #   幂等：重复调用 = not_applicable（空操作）；[禁止] 直连 registry 枚举全集（本动词只判已指认候选）
+    local dry=0 yes=0 scope="images" cand="" keep="" line
     while [ $# -gt 0 ]; do
         case "$1" in
             --dry-run) dry=1; shift ;;
             --yes)     yes=1; shift ;;
             --scope)   scope="$2"; shift 2 ;;
+            --candidate) cand="$(_append_line "${cand}" "$2")"; shift 2 ;;
+            --candidates-file)
+                [ -r "$2" ] || die "prune: 候选文件不可读：$2"
+                while IFS= read -r line; do
+                    case "${line}" in ''|'#'*) continue ;; esac
+                    cand="$(_append_line "${cand}" "${line}")"
+                done < <(tr -d '\r' <"$2")
+                shift 2 ;;
+            --keep) keep="$(_append_line "${keep}" "$2")"; shift 2 ;;
             *) die "prune: 未知参数 $1" ;;
         esac
     done
     case "${scope}" in
-        images|tmp|all) : ;;
-        *) die "prune: --scope 只接受 images|tmp|all（收到 ${scope}）" ;;
+        images|tmp|ns|all) : ;;
+        *) die "prune: --scope 只接受 images|tmp|ns|all（收到 ${scope}）" ;;
     esac
     local prc=0
-    if [ "${scope}" = "images" ] || [ "${scope}" = "all" ]; then _prune_images "${dry}" "${yes}" || prc=$?; fi
+    if [ "${scope}" = "images" ] || [ "${scope}" = "all" ]; then _prune_images "${dry}" "${yes}" "${cand}" "${keep}" || prc=$?; fi
     if [ "${scope}" = "tmp" ] || [ "${scope}" = "all" ]; then _prune_tmp "${dry}" "${yes}" || prc=$?; fi
+    if [ "${scope}" = "ns" ] || [ "${scope}" = "all" ]; then _prune_ns "${dry}" "${yes}" || prc=$?; fi
     return "${prc}"
 }
 
-_prune_images() { # $1=dry $2=yes；应用制品候选（F-53，判据未落地的部分实现保持原样）
-    local dry="$1" yes="$2"
-    local candidates
-    candidates="${PRUNE_CANDIDATES:-}"        # 机器侧占用画像经环境注入（线下）；缺省即空集
-    if [ -z "${candidates}" ]; then
-        printf 'prune: 候选=%s\n' '空集（本仓应用镜像清单为空，按 AGENTS-deploy §3.2 免采）'
+_append_line() { # $1=累积值 $2=新行 → stdout（多行累积，空值安全）
+    if [ -n "${1:-}" ]; then printf '%s\n%s' "$1" "$2"; else printf '%s' "$2"; fi
+}
+
+_prune_snapshot_to() { # $1=输出文件 → 0 成功 / 1 任一类型采集失败（判据不可得）；§3.2 第 2 步同源采集
+    local out="$1" t tmp rc=0
+    tmp="$(mktemp)"
+    : >"${tmp}"
+    for t in deploy sts ds rs job; do
+        kubectl get "${t}" -A -o jsonpath='{range .items[*]}{range .spec.template.spec.containers[*]}{.image}{"\n"}{end}{range .spec.template.spec.initContainers[*]}{.image}{"\n"}{end}{end}' 2>/dev/null >>"${tmp}" || rc=1
+    done
+    kubectl get cronjob -A -o jsonpath='{range .items[*]}{range .spec.jobTemplate.spec.template.spec.containers[*]}{.image}{"\n"}{end}{range .spec.jobTemplate.spec.template.spec.initContainers[*]}{.image}{"\n"}{end}{end}' 2>/dev/null >>"${tmp}" || rc=1
+    kubectl get pod -A -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{range .spec.initContainers[*]}{.image}{"\n"}{end}{end}' 2>/dev/null >>"${tmp}" || rc=1
+    tr -d '\r' <"${tmp}" | sed 's/[[:space:]]*$//' | grep -v '^$' | sort -u >"${out}"
+    rm -f "${tmp}"
+    return "${rc}"
+}
+
+_prune_veto_digests() { # $1=快照引用文件 $2=keep 文件 → stdout 每行 digest；rc=1 = 保留集解析失败（判据不可得）
+    local snap="$1" keep="$2" all ref d rc=0
+    all="$(mktemp)"
+    { cat "${snap}" 2>/dev/null; cat "${keep}" 2>/dev/null; } | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' | sort -u >"${all}"
+    while IFS= read -r ref; do
+        [ -n "${ref}" ] || continue
+        d="$(_recycle_image_digest "${ref}")"; rc=$?
+        case "${rc}" in
+            0) printf '%s\n' "${d}" ;;
+            8|9) : ;;   # 死引用 / 非本 registry：不贡献保留集（也不可能成为候选）
+            *) rm -f "${all}"; return 1 ;;
+        esac
+    done <"${all}"
+    rm -f "${all}"
+    return 0
+}
+
+_prune_images() { # $1=dry $2=yes $3=候选（换行分隔；空即回退 PRUNE_CANDIDATES）$4=keep（换行分隔）
+    # 判据：norms/flow/AGENTS-deploy.md §3.2 prune 三条——候选由调用方显式指认（[禁止] 入口自行枚举
+    # registry 全集）；保留集 ⊇ 引用快照 ∪ 镜像清单全集 ∪ 显式保留项；删除以 digest 为单位并事后复验。
+    local dry="$1" yes="$2" cands="$3" keeps="$4"
+    local snap keepf veto ref digest rc repo
+    if [ -z "${cands}" ]; then
+        cands="$(printf '%s' "${PRUNE_CANDIDATES:-}" | tr ',' '\n')"
+    fi
+    cands="$(printf '%s\n' "${cands}" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' || true)"
+    if [ -z "${cands}" ]; then
+        printf 'prune: 候选=%s\n' '空集（调用方未显式指认；本仓应用镜像清单为空，按 AGENTS-deploy §3.2 免采）'
         printf '状态: not_applicable\n'
         return 0
     fi
-    printf 'prune: 候选=%s\n' "${candidates}"
-    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
-        printf '状态: 计划输出（未执行）——人工确认后以 --yes 重跑\n'
+    printf 'prune: 候选=%d 项（调用方显式指认）\n' "$(printf '%s\n' "${cands}" | grep -c .)"
+    snap="$(mktemp)"; keepf="$(mktemp)"; veto="$(mktemp)"
+    printf '%s\n' "${keeps}" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' >"${keepf}" || true
+    if ! _prune_snapshot_to "${snap}"; then
+        printf 'prune: 判据不可得（引用快照采集失败）——候选一律不删（§3.2 第 2 步）\n'
+        printf '状态: 不应删（判据不可得）\n'
+        rm -f "${snap}" "${keepf}" "${veto}"
         return 0
     fi
-    # 部分实现声明：候选判据（§3.2 四步：运行态目标 / 引用快照 / digest 判据 / 四态）尚未落地。
-    # [禁止] 以「已驱动入口」冒充回收完成（AGENTS-deploy §八），故此处明确记「未执行」而不假装闭环。
-    printf 'prune: 未执行——候选判据（AGENTS-deploy §3.2 四步）待补；本动词不绕过入口、不直连 registry\n'
-    printf '状态: 不应删（判据不可得）\n'
-    return 0
+    if ! _prune_veto_digests "${snap}" "${keepf}" >"${veto}"; then
+        printf 'prune: 判据不可得（保留集解析失败）——候选一律不删\n'
+        printf '状态: 不应删（判据不可得）\n'
+        rm -f "${snap}" "${keepf}" "${veto}"
+        return 0
+    fi
+    local ok=0 gone=0 kept=0 fail=0 plan=0
+    while IFS= read -r ref; do
+        [ -n "${ref}" ] || continue
+        digest="$(_recycle_image_digest "${ref}")"; rc=$?
+        case "${rc}" in
+            8) printf '  - %s：已不存在（registry 无此 manifest）\n' "${ref}"; gone=$((gone + 1)); continue ;;
+            9) printf '  - %s：判据不可得（非本 registry 引用）\n' "${ref}"; kept=$((kept + 1)); continue ;;
+            0) : ;;
+            *) printf '  - %s：删除失败（digest 解析失败）\n' "${ref}"; fail=$((fail + 1)); continue ;;
+        esac
+        if grep -qx -- "${digest}" "${veto}" 2>/dev/null; then
+            printf '  - %s：仍被引用（veto 命中：引用快照 / 镜像清单 / --keep）\n' "${ref}"; kept=$((kept + 1)); continue
+        fi
+        if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+            printf '  - %s：待删（计划输出；digest=%s）\n' "${ref}" "${digest}"; plan=$((plan + 1)); continue
+        fi
+        repo="${ref}"
+        case "${repo}" in "${REGISTRY%/}"/*) repo="${repo#"${REGISTRY%/}"/}" ;; esac
+        repo="${repo%%:*}"
+        if curl -fsS -m 5 -X DELETE "http://${REGISTRY%/}/v2/${repo}/manifests/${digest}" >/dev/null 2>&1; then
+            if curl -fsS -m 5 -o /dev/null "http://${REGISTRY%/}/v2/${repo}/manifests/${digest}" 2>/dev/null; then
+                printf '  - %s：删除失败（删除后仍可读）\n' "${ref}"; fail=$((fail + 1))
+            else
+                printf '  - %s：已回收（%s）\n' "${ref}" "${digest}"; ok=$((ok + 1))
+            fi
+        else
+            printf '  - %s：删除失败（DELETE 请求被拒）\n' "${ref}"; fail=$((fail + 1))
+        fi
+    done <<<"${cands}"
+    rm -f "${snap}" "${keepf}" "${veto}"
+    if [ "${dry}" -eq 1 ] || [ "${yes}" -ne 1 ]; then
+        printf 'prune: 待删=%d 仍被引用=%d 已不存在=%d（计划输出未执行——人工确认后以 --yes 重跑）\n' "${plan}" "${kept}" "${gone}"
+        printf '状态: 计划输出（未执行）\n'
+        return 0
+    fi
+    printf 'prune: 已回收=%d 已不存在=%d 仍被引用=%d 删除失败=%d\n' "${ok}" "${gone}" "${kept}" "${fail}"
+    [ "${fail}" -eq 0 ] && return 0
+    return 1
 }
 
 ns_state() { # $1=ns → stdout = present|absent|unreachable（F-82：执行侧判据唯一分类器）
@@ -2196,6 +2497,7 @@ VERB="${1:-}"; [ -n "${VERB}" ] || { usage; exit 2; }
 case "${VERB}" in -h|--help) usage; exit 0 ;; esac   # 裸 --help / -h：帮助面成功退出（与动词契约的 usage 面一致）
 shift
 BRANCH=""
+ITERATION=""   # 显式迭代目录名（--iteration；F-02）——只钉证据根，不派生 ns
 while [ $# -gt 0 ]; do
     case "$1" in
         --branch) BRANCH="$2"; shift 2 ;;

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 
-import { cleanup, makeFakeRepo, makeHome, makeProject, runCli, tempDir } from "./helpers.mjs";
+import {cleanup, makeFakeRepo, makeHome, makeProject, runCli, tempDir, assertCode } from "./helpers.mjs";
 import { manifestFaces, readManifest } from "../dist/opencode.js";
 
 async function fixture() {
@@ -61,7 +61,7 @@ test("init 无 --target 且无声明面 -> 报错要求显式（不猜宿主）"
       cwd: project,
       home,
     });
-    assert.equal(result.code, 1);
+    assertCode(result, 1);
     assert.match(result.stderr, /未指定宿主/);
     assert.match(result.stderr, /--target/);
     assert.equal(await exists(path.join(project, ".opencode")), false);
@@ -83,7 +83,7 @@ test("init 已有 .dsh 声明面 + 无 --target -> 提示走 update（不新装�
       cwd: project,
       home,
     });
-    assert.equal(second.code, 1);
+    assertCode(second, 1);
     assert.equal(await exists(path.join(project, ".opencode")), false);
   } finally {
     await cleanup(root);
@@ -102,7 +102,7 @@ test("init 已装 .opencode 面 + --target dsh -> fail-closed 且不改盘", asy
       cwd: project,
       home,
     });
-    assert.equal(second.code, 1);
+    assertCode(second, 1);
     assert.match(second.stderr, /换宿主被拒绝/);
     assert.equal(await exists(path.join(project, ".dsh", "andops.yaml")), false);
   } finally {

@@ -2,8 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
-import {
-  cleanup,
+import {cleanup,
   initGit,
   makeFakeRepo,
   makeHome,
@@ -12,8 +11,7 @@ import {
   runCli,
   snapshotTree,
   tempDir,
-  writeRegistry,
-} from "./helpers.mjs";
+  writeRegistry, assertCode } from "./helpers.mjs";
 import { sha256, POINTER_MARKER } from "../dist/agents.js";
 import { readManifest } from "../dist/opencode.js";
 import { normalizePath } from "../dist/paths.js";
@@ -134,7 +132,7 @@ test("init 遇已有 AGENTS 中断且不登记", async () => {
   const { root, repo, project, home } = await fixture();
   await fs.writeFile(path.join(project, "AGENTS.md"), "# custom\n", "utf8");
   const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
   await assert.rejects(fs.access(path.join(home, "installs.json")));
   await cleanup(root);
@@ -165,7 +163,7 @@ test("init 遇损坏登记表在部署前失败", async () => {
   const { root, repo, project, home } = await fixture();
   await fs.writeFile(path.join(home, "installs.json"), "{broken", "utf8");
   const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
   await cleanup(root);
 });
@@ -173,7 +171,7 @@ test("init 遇损坏登记表在部署前失败", async () => {
 test("update 未安装报错；已装未登记自动登记；已登记保留 registeredAt", async () => {
   const { root, repo, project, home } = await fixture();
   const notInstalled = await runCli(["update", "--repo", repo, "--yes"], { cwd: project, home });
-  assert.equal(notInstalled.code, 1);
+  assertCode(notInstalled, 1);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
 
   await initProject(repo, project, home);
@@ -227,7 +225,7 @@ test("update --json 非 dry-run 缺 --yes 报错；有 --yes 输出单一 JSON",
   await initProject(repo, project, home);
 
   const missingYes = await runCli(["update", "--json", "--repo", repo], { cwd: project, home });
-  assert.equal(missingYes.code, 1);
+  assertCode(missingYes, 1);
   assert.equal(JSON.parse(missingYes.stdout).ok, false);
 
   const ok = await runCli(["update", "--json", "--repo", repo, "--yes"], { cwd: project, home });
@@ -258,7 +256,7 @@ test("blocked AGENTS：非 strict 0 / strict 1；其他面仍更新；--force-ag
   assert.equal((await readManifest(project)).manifest.agentsMdSha256, oldHash);
 
   const strict = await runCli(["update", "--repo", repo, "--yes", "--strict"], { cwd: project, home });
-  assert.equal(strict.code, 1);
+  assertCode(strict, 1);
 
   const forced = await runCli(["update", "--repo", repo, "--yes", "--force-agents"], {
     cwd: project,
@@ -420,7 +418,7 @@ test("init / update 在 linked worktree 内拒绝且零写入", async () => {
   await markAsWorktree(worktree, path.join(root, "git", "worktree"));
   const initBefore = await snapshotTree(worktree);
   const init = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: worktree, home });
-  assert.equal(init.code, 1);
+  assertCode(init, 1);
   assert.match(init.stderr, /linked worktree/);
   assert.match(init.stderr, /主工作树/);
   assert.deepEqual(await snapshotTree(worktree), initBefore, "init 零写入");
@@ -430,7 +428,7 @@ test("init / update 在 linked worktree 内拒绝且零写入", async () => {
   await markAsWorktree(project, path.join(root, "git", "project"));
   const updateBefore = await snapshotTree(project);
   const update = await runCli(["update", "--yes"], { cwd: project, home });
-  assert.equal(update.code, 1);
+  assertCode(update, 1);
   assert.match(update.stderr, /linked worktree/);
   assert.match(update.stderr, /主工作树/);
   assert.deepEqual(await snapshotTree(project), updateBefore, "update 零写入");
@@ -577,7 +575,7 @@ test("update --all 全局源无效且未覆盖时整批报错", async () => {
   await fs.rm(path.join(repo, "cli"), { recursive: true, force: true });
 
   const result = await runCli(["update", "--all", "--json", "--yes"], { home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   assert.match(result.stderr, /不是有效的 AndOps 仓库/);
   assert.equal((await readRegistry(home)).installs.length, 1, "报错前不清理任何项");
   await cleanup(root);
@@ -588,7 +586,7 @@ test("全局源失效且未覆盖时单项目报错", async () => {
   await initProject(repo, project, home);
   await fs.rm(path.join(repo, "cli"), { recursive: true, force: true });
   const result = await runCli(["update", "--yes"], { cwd: project, home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   assert.match(result.stderr, /不是有效的 AndOps 仓库/);
   await cleanup(root);
 });
@@ -608,7 +606,7 @@ test("清理写入失败时不开始 apply 并退出 1", async () => {
   const before = await snapshotTree(project);
 
   const result = await runCli(["update", "--all", "--json", "--yes"], { home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   assert.match(result.stderr, /安装登记表被占用|清理失效登记失败/);
   assert.deepEqual(await snapshotTree(project), before, "清理失败时未开始任何 apply");
   await cleanup(root);
@@ -620,7 +618,7 @@ test("ANDOPS_HOME 不可写时在部署前失败", async () => {
   await fs.writeFile(blocker, "not a directory", "utf8");
   const home = path.join(blocker, "home");
   const result = await runCli(["update", "--all", "--yes"], { home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   assert.match(result.stderr, /不可写/);
   assert.deepEqual(await snapshotTree(project), await snapshotTree(project));
   await cleanup(root);
@@ -642,7 +640,7 @@ test("update --all 单项 apply 失败隔离，其他项继续", async () => {
   await fs.writeFile(commandsA, "not a directory", "utf8");
 
   const result = await runCli(["update", "--all", "--json", "--yes"], { home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   const payload = JSON.parse(result.stdout);
   const byName = Object.fromEntries(payload.projects.map((item) => [path.basename(item.path), item]));
   assert.equal(byName.a.status, "failed");
@@ -704,7 +702,7 @@ test("list 报告 ok / missing / not-installed，JSON 可解析且零写入", as
   await makeHome(corruptHome);
   await fs.writeFile(path.join(corruptHome, "installs.json"), "{broken", "utf8");
   const corrupt = await runCli(["list"], { home: corruptHome });
-  assert.equal(corrupt.code, 1);
+  assertCode(corrupt, 1);
   await cleanup(root);
 });
 
@@ -752,7 +750,7 @@ test("forget 移除登记但不删项目；重新 update 自动登记；--no-reg
   assert.equal((await readRegistry(home)).installs.length, 0);
 
   const notFound = await runCli(["forget", path.join(root, "nope"), "--json"], { home });
-  assert.equal(notFound.code, 0);
+  assertCode(notFound, 0);
   assert.equal(JSON.parse(notFound.stdout).notFound.length, 1);
   await cleanup(root);
 });
@@ -841,10 +839,10 @@ test("list 对无效全局源给出警告", async () => {
 test("update all 不是正式写法；init 拒绝批量参数", async () => {
   const { root, home } = await fixture();
   const updateAll = await runCli(["update", "all"], { home });
-  assert.equal(updateAll.code, 1);
+  assertCode(updateAll, 1);
   assert.match(updateAll.stderr, /and update --all/);
   const initAll = await runCli(["init", "--all"], { home });
-  assert.equal(initAll.code, 1);
+  assertCode(initAll, 1);
   await cleanup(root);
 });
 
@@ -853,7 +851,7 @@ test("门禁：init 空源且源为 linked worktree 时报错，不部署不登�
   const worktree = await makeWorktreeSource(root, "repo-worktree");
 
   const result = await runCli(["init", "--repo", worktree, "--target", "opencode", "--yes"], { cwd: project, home });
-  assert.equal(result.code, 1);
+  assertCode(result, 1);
   assert.match(result.stderr, /linked worktree/);
   await assert.rejects(fs.access(path.join(project, ".opencode")));
   await assert.rejects(fs.access(path.join(home, "installs.json")));
@@ -916,6 +914,6 @@ test("unreachable：卷不可达的登记项保留且 --strict 退出 1", { skip
   assert.equal((await readRegistry(home)).installs.length, 1, "不可达项不被清理");
 
   const strict = await runCli(["update", "--all", "--json", "--yes", "--strict"], { home });
-  assert.equal(strict.code, 1);
+  assertCode(strict, 1);
   await cleanup(root);
 });
