@@ -103,6 +103,11 @@ t "C2 记 FAIL" "1" "$(printf '%s' "${c2}" | grep -c '"status":"FAIL"')"
 t "C2 原因含「已退役」" "1" "$(printf '%s' "${c2}" | grep -c '已退役')"
 printf 'HOST=10.0.0.5\n' > "${FIX}/.opencode/machines/test.env"
 
+echo "(9) 同一载体的不同地址（HOST 与 REGISTRY/BUILD_HOST）-> C2 PASS（自洽 ≠ 同值）"
+printf 'HOST=10.0.0.5\nREGISTRY=192.168.56.101:5000\nBUILD_HOST=192.168.56.101\n' > "${FIX}/.opencode/machines/test.env"
+c2="$(bash "${CHECK}" --repo "${FIX}" --json 2>/dev/null | sed -n 's/.*\("id":"C2"[^}]*}\).*/\1/p')"
+t "C2 记 PASS" "1" "$(printf '%s' "${c2}" | grep -c '"status":"PASS"')"
+
 echo
 printf 'read-face-contract.test: pass=%d fail=%d\n' "${pass}" "${fail}"
 [ "${fail}" -eq 0 ]
