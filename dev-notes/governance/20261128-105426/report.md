@@ -153,6 +153,7 @@
 | 台账（D 册 close 事件） | 首轮 3 条 D close payload 缺「结果 / 依据 / 日期」→ 投影空行与编号重复；已移除 4 条坏事件并重渲染，再按 D 册 schema 重放正确 3 条；`check_issue_ledger` / `check_demand_backlog` 复绿 |
 | 回收（closeout 目标机工作树） | 收尾发现 101 `/root/.andops/worktrees/andops/closeout-gate-shortcut` 仍注册（101 转 SSH 不可达），未回收；交 `and-feature-discard` 兜底 |
 | 回收（T2 隔离树） | 115 `master-t2-20261128-110500` 留未跟踪证据副本；证据已回传 21 件，工作树待清理（交 tidy / discard） |
+| 会话归档 | 三个迭代的准出会话不在 DSH 会话库（OpenCode 遗留，存档通道不可用）；本轮入口会话不可自归档；按宿主边界回退宿主 UI 交人 |
 
 ## 图例
 
