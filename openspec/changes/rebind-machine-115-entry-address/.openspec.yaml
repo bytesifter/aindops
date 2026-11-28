@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-28
+goal: 115 外部入口地址迁到 10.126.126.1（只翻 HOST、服务地址留旧地址），不碰 k8s；补「同一载体可不同地址」的规范读法与机械守卫
+skip_specs: true
