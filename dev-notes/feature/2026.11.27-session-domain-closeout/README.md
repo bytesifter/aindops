@@ -7,8 +7,8 @@
 - 内容面取 `mixed`：改动含 `norms/flow/`（治理与废弃标准）、`skills/**`（契约 + 两个 SKILL + 引擎断言），以及两条历史迭代的 `lifecycle.json` 表征归一。
 
 **批次**：2026.11.27
-**change 清单**：restore-session-delete-ownership, fix-legacy-lifecycle-instances, declare-host-capability-slots
+**change 清单**：restore-session-delete-ownership, fix-legacy-lifecycle-instances, declare-host-capability-slots, fix-iteration-draft-report-scope
 **内容面**：mixed
 
-**最后更新**：2026-11-27
-**版本**：0.1
+**最后更新**：2026-11-28
+**版本**：0.2
