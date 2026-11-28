@@ -15,7 +15,6 @@
 |---|---|---|---|---|---|---|---|---|
 | F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(align-closeout-testplan-prose) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立 |
 | F-26 | 环境 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | 61 [3,4,1,3,5] | P1 | 待修 | `add-eol-policy`（拟立） |
-| F-33 | 入口 | 契约测试 ns 泄漏：`andops-contract-*` 系列测试轮结束不回收（cleanup 只回收本轮 `BRANCH` / `ITER_BRANCH` 派生 ns），历史累积 30 个、最老 3 天 | `dev-notes/feature/2026.11.12-fix-recycle-snapshot/test-reports/qualify-report.md:53`；入口清理段只覆盖本轮分支派生 ns | 契约 ns 在目标机持续累积、etcd 对象无上限增长；每轮需人工一次性清（本轮已清零一次） | 56 [3,5,1,1,3] | P1 | 已派发(prune-contract-ns) | 承接: 2026.11.27-deploy-entry-family/deploy-entry-family/feature/deploy-entry-family；落地计划（原拟立）：prune-contract-ns（拟立） |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 已派发(conform-qualify-report) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立；余项 = 报告体例校验器或明确的冻结豁免口径 |
 | F-08 | skill | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 30 [2,1,0,1,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 补 5.2；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
 | F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 27 [2,1,0,0,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
@@ -202,7 +201,8 @@
 | F-175 | 绑定扫描面收窄到当前迭代 + 页脚锚退出判定（scope-iteration-gates 随本合并落地，C 表过滤 + 旧页脚行读入忽略）；本行非本迭代承接行，实质修复随合并落地故一并关闭；与 F-02 / F-153 同族——F-02 的页脚匹配键对象亦随本合并移出判定路径 | scope-iteration-gates（归档 openspec/changes/archive/2026-11-27-scope-iteration-gates，merge 536455bf）；登记后次日即由承载批次内 change 修复 | 2026-11-27 |
 | F-171 | 已交付：收口链接入临时资源零入库检测（check_stray_files 接线 + 引擎 stray_files + rubric fail-closed） | wire-temp-hygiene-into-closeout-gate（归档 openspec/changes/archive/2026-11-28-wire-temp-hygiene-into-closeout-gate，merge d7ab04f2e716ca704640ded8d065d697851262f6） | 2026-11-28 |
 | F-02 | 已交付：入口迭代解析支持声明制迭代入参（align-entry-iteration-parse） | align-entry-iteration-parse（归档 openspec/changes/archive/2026-11-28-align-entry-iteration-parse，merge e407c563aba5bbea69b1b52403bfe747fb28ebf8） | 2026-11-28 |
+| F-33 | 已交付：入口 prune 覆盖契约测试 ns 泄漏（prune-contract-ns） | prune-contract-ns（归档 openspec/changes/archive/2026-11-28-prune-contract-ns，merge e407c563aba5bbea69b1b52403bfe747fb28ebf8） | 2026-11-28 |
 
 
 **最后更新**：2026-11-28
-**版本**：e419
+**版本**：e420
