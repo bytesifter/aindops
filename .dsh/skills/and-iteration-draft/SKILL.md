@@ -1,6 +1,6 @@
 ---
 name: and-iteration-draft
-version: .0.1.1
+version: 0.2.0
 description: "迭代三件套起草（能力 · 只读输出草案）：从 change 工件（proposal / design / tasks）+ 本轮 diff + 迭代页脚派生 requirements / design / test-plan 草案（按 _shared 模板三段契约），分层表态留空待人确认；不覆盖已有文件、不代人选表态、不生成测试证据。当用户要求为本迭代起稿或补齐三件套时使用。反触发：准出 / 准入（走 and-feature-qualify / and-feature-admit）、需求采集（走 and-requirement-harvest）、台账登记（走 and-workitem-register）、审计（走 5 审计 skill）。"
 metadata:
   requires:
@@ -52,7 +52,7 @@ metadata:
 
 - **[义务] 解析输入**：迭代页脚（批次 / change 清单 / 内容面 / 分支）+ change 的 proposal / design / tasks + `git diff master...HEAD`。
 - **[义务] 派生三件套草案**：按 `skills/_shared/templates/dev-notes/` 的 requirements / design / test-plan 三段契约；R 编号全迭代唯一，测试计划以同一 R 编号互引（判据 `./norms/flow/AGENTS-test-flow.md` §1.1）。
-- **[义务] 冲突报告**：已有文件与派生草案不一致处逐条列出（建议增补 / 冲突），落 `dev-notes/analysis/<YYYYMMDD>-iteration-draft/report.md`。
+- **[义务] 冲突报告**：已有文件与派生草案不一致处逐条列出（建议增补 / 冲突）；报告落点与命名 [必须] 运行时引用 `references/draft-standards.md` §五（本条款不复述路径）。
 - **[义务] 人的唯一确认点**：分层表态（unit / systest / e2e）——只给槽位与建议理由，等人口确认后才写入。
 - **[义务] 报告留痕**：草案来源（change / diff 范围）与未覆盖项。
 
