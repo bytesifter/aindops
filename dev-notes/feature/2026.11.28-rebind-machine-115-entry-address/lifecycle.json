@@ -73,7 +73,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": "promote",
-      "evidence": "unit 2 单位 + systest（29 例全过）+ e2e + static rc=0；25 件回传，逐件 git hash-object 相等，目标树 status 空",
+      "evidence": "unit 2 单位 + systest（29 例全过）+ e2e + static rc=0；按最终树重跑（fp bd6088ee）；latest + runs 回传，逐件 git hash-object 相等，目标树 status 空",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
