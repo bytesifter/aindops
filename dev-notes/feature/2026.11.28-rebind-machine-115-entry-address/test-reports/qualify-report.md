@@ -5,12 +5,12 @@
 - 受众面：人读面 = 要点 + 各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.11
-- 代码指纹：ec644b764c93d22c478c0d6a33176a67d644f18d8cda82f8d698aadb577dfbf5
+- 代码指纹：bd6088ee347a2ca06a38b6e2650e2890de04a733646b3c4c1244a5e0ead1a9f6
 
 ## 要点（先看这里）
 
 - 本轮验证：全链绿，11 步全执行、无阻塞；合并门禁 `allowed=true`（unit / systest / e2e 三层 pass + `shell-syntax` pass + 三件套 ok + C 实例 ok），`and-feature-assess` 判 `allow`（findings 0）。
-- 证据：4 面产出（unit 2 单位、systest 29 例、e2e 1 例、static 1 项），25 件回传，逐件 `git hash-object` 相等，目标机工作树 `status` 空。
+- 证据：4 面产出（unit 2 单位、systest 29 例、e2e 1 例、static 1 项），39 件回传（`latest` + `runs`，含 fp `bd6088e` 重跑轮），逐件 `git hash-object` 相等，目标机工作树 `status` 空。
 - 需要你处理 / 异常：无。两条既有红项（`registry-ui` :5001、buildkit GC 10.29GB>10GB）与本轮无关，随机器看管面处置。
 
 ## 门禁判定
@@ -37,8 +37,8 @@
 | 7. 单元测试 | 执行 | `test --layer unit` 两单位一次提交：`andops-unit-andops-ec644b76` / `andops-unit-cli-ec644b76`，均 `phase=complete rc=0 runner_rc=0`；收证后 `latest/unit/*` status=pass |
 | 8. 构建/部署 | 执行 | `build`（零清单幂等成功，零镜像）；`up` 幂等建 `andops-feature-rebind-machine-115-entry-address`（零工作负载） |
 | 9. 系统内 / 端到端 | 执行 | systest：`andops-systest-andops-ec644b76` complete rc=0，29 例全过（含 `env-ready-read-face.test.sh` 新用例 (9)）；e2e：build → up → check → smoke → recycle ×2 → entry-contract，rc=0，`latest/e2e` pass |
-| 10. 证据 | 执行 | 25 件回传（`latest/` + `runs/`）：文件名集合相等、逐件 `git hash-object` 相等、目标树 `git status --porcelain -uall` 空；static `latest/checks/shell-syntax.json` rc=0 |
-| 11. 提交并推送 | 执行 | 本报告与分层证据随提交入库，分支再次推送 |
+| 10. 证据 | 执行 | 39 件回传（`latest/` + `runs/`）：文件名集合相等、逐件 `git hash-object` 相等、目标树 `git status --porcelain -uall` 空（目标树 reset 至最终提交 `5fb3d373`）；static `latest/checks/shell-syntax.json` rc=0 |
+| 11. 提交并推送 | 执行 | 提交 `444bc2d0`（证据 + 报告 + C 实例 + 副本同步）→ `92c5510f..444bc2d0` 推送；重跑轮 `5fb3d373` 再推 → 目标机 reset 至该提交 |
 
 ## 偏差记账
 
@@ -47,6 +47,7 @@
 | 步骤 6 | 验证目标机 = 101（非本 change 主题的 115） | `AGENTS-deploy.md` §九 机器指针语义（`active` 决定目标机；本 change 不改 `active`）；环境层证据取 101，属「执行」不属偏差 |
 | 步骤 8/9 | 目标机 `registry-ui`（:5001）与 buildkit GC 两条既有红项 | `verify-standards.md` §八「记账 + 继续」：与本轮改动无关，随机器看管面处置，不阻断闭环 |
 | 步骤 7 | systest `parallelism.workers = 1`（默认 4） | 运行期事实留痕，不影响判定；调参经正常 change 由人裁决 |
+| 步骤 7-10 | 首轮证据指纹 `ec644b7` 在 `local_copy_sync` 提交副本后被作废（`.dsh/skills` 不在指纹排除面） | `AGENTS-test-flow.md` §1.2：改任一字即失效须重跑；处置 = 先提交副本同步，再在 101 上按最终树重跑四层（`bd6088e`），旧轮证据保留于 `runs/` 作历史 |
 
 ## 三件套语义对齐结论（AI 判定）
 
