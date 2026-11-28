@@ -133,6 +133,10 @@
 - 迭代目录未命中时入口拒跑并报缺——两条合法路径（建迭代目录 / 显式 `EV_ROOT` 沙箱）见 `../../../norms/flow/AGENTS-test-flow.md` §1.2。
 - **两类层语义分清**（判据同上 §1.1 / §1.3）：计划**显式豁免**的层不产生证据义务、无需记证据；计划**激活而实际未执行**的层 [必须] 记 `not_executed` + 原因（承诺未兑现的事实记录）。[禁止] 两者混用。
 - 证据 [必须] 绑定代码指纹（计算与排除面语义见 `../../../norms/flow/AGENTS-test-flow.md` §1.2）；改任一字即失效须重跑，[禁止] 复用上一版。
+- **非程序改动短路**（判据 `../../_shared/references/gate-rubric.md` §三 `program_surface`；取值面 = `../../../norms/agents-defaults.yaml` 的 `gate.paths`）：引擎 `judge()` 输出的 `program_surface.state == non_program`（全部改动落非程序面）时，[必须] 跳过目标机供给与 `check` / `build` / `up` 动词、并跳过三层测试执行；验证义务由**本地静态检查 + 内容面审计 + 一致性核对**承接（三项 [必须] 各自在本轮留痕）。结论 [必须] 记 `not_applicable`（一等结局），[禁止] 记 `skipped(waived)`。
+- `program_surface.state` 为 `ambiguous`（仅行为载体改动、语义未判）或 `undetermined`（声明面矛盾 / git 不可复核）时 [必须] 照旧全跑，[禁止] 由本节自行放宽；两态的含义与 fail-closed 口径只在 `../../_shared/references/gate-rubric.md` §三 维护，本文件不复述判据正文。
+- **散落未跟踪件守卫**（判据唯一实现 `../../_shared/tests/check_stray_files.py`；义务来源 `../../../norms/core/AGENTS-project.md` §5.2；引擎字段 `stray_files`，口径见 `../../_shared/references/gate-rubric.md` §一）：**提交前** [必须] 跑一次 `python ../../_shared/tests/check_stray_files.py <仓库根>` 或消费 `judge()` 的 `stray_files` 字段；违规处置只有两条合法路径——`git add` 正式化，或迁入 `temp/` / 按 §5.2 清理；[禁止] 以「先提交后清理」绕过。本判定**不删除任何件**（删除须经 `../../_shared/references/safety-redlines.md` §三 授权通道）。
+- **证据刷新轻路径**（`eligibility.state == evidence-refresh`，判据见 `../../_shared/references/gate-rubric.md` §一 `eligibility`）：同树重取证——重跑 checker 与内容面审计，**不重走全层测试、T2 不重跑**；结论 [必须] 记 `refreshed` 并留痕「原指纹 / 新指纹」。**硬边界**：本轮 diff 出现任一程序面路径（引擎 `substantive` 非空）-> 轻路径作废、转 `eligible` 走原闭环。
 - **gate-changing change 的 bootstrap**（判据 `../../_shared/references/gate-rubric.md` §五、口径契约 `../../_shared/references/evidence-contract.md` §二）：本轮改动触碰门禁规则文件集时，准出 [必须] 记「双指纹留痕（分支口径 fp / master 口径 fp）」，合并后由 master 侧复核；bootstrap 只解锁口径自指，[禁止] 当作层证据豁免。
 - **任务完整性窗口类**（判据 `../../_shared/references/gate-rubric.md` §三、引擎 `completeness_verdict`）：未完成项为窗口内任务记「本轮窗口内闭环」并放行；跨域交接记 `not_executed` + 交接留痕，不阻断。
 - **C 表闭集产出**（契约 `../../_shared/references/lifecycle-object-contract.md` §四）：`object_type` / `last_action` / `next_action` [必须] 引用 A / B 表，`state` ∈ §4.2 闭集；[禁止] 自由词（`ready` / `collected` / `pushed` 等）与自造对象类型进入 C 表。检查器 `../../_shared/tests/check_lifecycle_object_list.py`，已挂 §三 第 9 门（红即不放行）。
@@ -183,6 +187,8 @@
 ## 九、报告要求
 
 [必须] 产出分层证据与一致性核对报告（§七），落迭代内 `dev-notes/feature/<迭代>/test-reports/`。不产出环境治理报告（归 `and-env-tidy`）或集成收口报告（归 `and-feature-admit`）。[必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：推送前提交进当前分支。
+
+[必须] **三件套内容指纹留痕**：三件套（`requirements` / `design` / `test-plan` 三文件）齐备时，验证报告 [必须] 在 `triad_fingerprint` 节留痕三文件各 sha256（供准入侧复判承继对拍，判据 `../../_shared/references/gate-rubric.md` §三 `triad_chain`）；三件套豁免或缺失时，该节 [必须] 记原因。指纹口径与文件取 `HEAD` 版本，[禁止] 手填推算值。
 
 [必须] 另产出**验证报告**（`test-reports/qualify-report.md`）：留痕前置门禁判定（三件套 `docs_triad` / change 完整性三态 / 镜像同步 / 环境快照与机器取值自查）、闭环每步三态结局、偏差记账与三件套语义对齐结论。报告**结构**（小节与表格）以 `../../_shared/templates/qualify-report.md` 为唯一权威，本文件不复述结构，只定义规则。验证报告属产物必达范围。
 
