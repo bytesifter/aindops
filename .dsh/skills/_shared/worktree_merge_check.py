@@ -1019,8 +1019,9 @@ def pure_doc_review(dirpath, review_base="master"):
 def resolve_iteration(dirpath, branch):
     """按分支解析迭代目录（AGENTS-docs.md §1.8 身份规则）。
 
-    次序：目录名后缀 `<YYYY.MM.DD>-<feat_dir>` 快路径 -> 迭代 `README.md` 页脚
-    `**分支**`（全 ref）确认（页脚权威，目录名只是投影）。
+    次序：目录名后缀 `<YYYY.MM.DD>-<feat_dir>` 快路径 -> 身份确认（页脚权威，目录名只是投影）：
+    先按页脚 `**分支**`（全 ref）比对；页脚无该行（声明制形态，A1 已删该锚）时，
+    唯一候选且含 `**change 清单**` 声明即放行（口径同入口 `deploy.sh` 的 `iter_dir`）。
 
     身份链只认 `feature/<迭代>` 全 ref：裸 `<迭代>`（无前缀）→ `missing`
     （AGENTS-openspec.md §六 分支兜底；DSH 建树后必须补 `git switch -c feature/<change>`）。
@@ -1068,8 +1069,16 @@ def resolve_iteration(dirpath, branch):
         d = cands[0]
         ref, _ = footers[d]
         if ref is None:
+            # 声明制形态：页脚无 `**分支**` 行（A1 已删该锚）时，目录名唯一命中即放行
+            # （与入口 `deploy.sh` 的 `iter_dir` 同口径；身份由 `**批次**` + `**change 清单**` 承载）
+            batch, changes, has_changes, _err = read_iter_declaration(d)
+            if has_changes:
+                return {"status": "ok", "dir": str(d), "branch": branch,
+                        "reason": (f"迭代目录 {d.name} 声明制形态确认（页脚无 **分支**；"
+                                   f"**批次** {batch}，change 清单 {len(changes)} 条）")}
             return {"status": "mismatch", "dir": str(d), "branch": branch,
-                    "reason": f"迭代目录 {d.name} 的 README.md 缺页脚 **分支**（全 ref），无法确认身份"}
+                    "reason": (f"迭代目录 {d.name} 的 README.md 既缺页脚 **分支**（全 ref），"
+                               "也无 **change 清单** 声明，无法确认身份")}
         return {"status": "mismatch", "dir": str(d), "branch": branch,
                 "reason": f"迭代目录 {d.name} 页脚分支（{ref}）与当前分支（{branch}）不符"}
     names = " / ".join(d.name for d in cands)
