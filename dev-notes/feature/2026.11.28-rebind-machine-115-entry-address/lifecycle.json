@@ -1,0 +1,52 @@
+{
+  "iteration": "2026.11.28-rebind-machine-115-entry-address",
+  "branch": "feature/rebind-machine-115-entry-address",
+  "run_id": "20261128-084430",
+  "objects": [
+    {
+      "object_id": "fb-rebind-machine-115-entry-address",
+      "object_type": "feature-branch",
+      "identity_value": "feature/rebind-machine-115-entry-address",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": null,
+      "next_action": "commit",
+      "evidence": "worktree 分支（from master 885f7197）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "docs-iter-2026.11.28",
+      "object_type": "iteration-docs",
+      "identity_value": "dev-notes/feature/2026.11.28-rebind-machine-115-entry-address",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": null,
+      "next_action": "commit",
+      "evidence": "README 页脚 + 三件套（requirements / design / test-plan，表态三层 needed）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "chg-rebind-machine-115-entry-address",
+      "object_type": "active-change",
+      "identity_value": "rebind-machine-115-entry-address",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": null,
+      "next_action": "push",
+      "evidence": "openspec/changes/rebind-machine-115-entry-address（18/18 任务完成、validate --strict 通过）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
