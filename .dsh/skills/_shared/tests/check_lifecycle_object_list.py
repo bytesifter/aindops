@@ -22,7 +22,7 @@ LIFETIMES = {"ephemeral", "durable", "released"}
 OWNERS = {"repo", "host", "machine"}
 PHASES = {"qualify", "admit", "tidy", "discard", "release"}
 REQUIREMENTS = {"required", "conditional", "optional", "manual"}
-BLOCKED_REASONS = {"blocked-host", "blocked-env", "blocked-human", "blocked-policy"}
+BLOCKED_REASONS = {"blocked-host", "blocked-env", "blocked-human", "blocked-policy", "blocked-shell"}
 # 状态闭集（契约 §4.2）
 STATES = {
     "created", "active", "pending-promote", "promoted", "pending-archive",
@@ -75,7 +75,8 @@ def parse_contract(path: Path) -> tuple[dict, dict, list[str], list[str]]:
             phase_raw = re.sub(r"（[^）]*）", "", cells[1]).strip()
             phases = [t.strip() for t in phase_raw.split("/")]
             req = re.sub(r"（[^）]*）", "", (cells[6] if len(cells) > 6 else "")).strip()
-            actions[aid] = {"phase": phase_raw, "requirement": req}
+            executor = (cells[4] if len(cells) > 4 else "").strip()
+            actions[aid] = {"phase": phase_raw, "requirement": req, "executor": executor}
             bad = [t for t in phases if t != "全阶段" and t not in PHASES]
             if not phases or bad:
                 issues.append(f"B 表 `{aid}` phase 非法：{cells[1]}")
@@ -85,6 +86,17 @@ def parse_contract(path: Path) -> tuple[dict, dict, list[str], list[str]]:
         issues.append("A 表未解析到任何对象行")
     if not actions:
         issues.append("B 表未解析到任何动作行")
+    # 会话实删的归属唯一性：A 表 session `close_disposition` 声明「discard 实删唯一」，
+    # B 表 `delete-session` 必须单 owner（phase=discard、executor 不含 tidy）。
+    dele = actions.get("delete-session")
+    if dele:
+        phase = dele.get("phase", "")
+        executor = dele.get("executor", "")
+        if phase != "discard" or "tidy" in executor:
+            issues.append(
+                "B 表 `delete-session` 与 A 表 session `close_disposition`「discard 实删唯一」不一致："
+                f"phase={phase}，executor={executor}"
+            )
     return objects, actions, issues, []
 
 

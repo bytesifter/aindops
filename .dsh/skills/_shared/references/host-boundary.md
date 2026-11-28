@@ -74,9 +74,11 @@
 | 本表行.列 | 消费槽位 |
 |---|---|
 | session.观测/盘点 | `sessions`（dsh = 读 + 写）——事实权威落宿主会话目录 |
-| session.归档/回收执行 | `session_archive`（dsh = `tool` / `host-ui` 回退） |
-| local-worktree / feature-branch.供给（双轨注记） | `worktrees`（dsh 现记「读（git 原生）」）——宿主 `create_worktree` 建删槽位**未入登记表**，缺口发现交登记表维护者收编（见本表变更记录） |
-| scheduled-trigger / subagent-orchestration | 登记表无对应槽位列——定时触发、子代理编排、子会话归档通道缺失均待收编（F-138 / F-151 / D-19 消费） |
+| session.归档/回收执行 | `session_archive`（见登记表对应列） |
+| local-worktree / feature-branch.供给（双轨注记） | `worktrees` / `worktree_write`（建删槽位，见登记表对应列） |
+| scheduled-trigger | `scheduled_trigger`（见登记表对应列） |
+| subagent-orchestration | `subagent_orchestration`（见登记表对应列） |
+| 子会话归档通道 | `child_session_archive`——登记表该列 = N/A（能力缺失）；模型侧缺口归 F-151、触发侧归 D-19 |
 
 槽位消费映射随治理轮复核：宿主升级 → 登记表收编槽位 → 本表行移动 / 格值升级，顺序不可逆（登记表先于本表）。
 
@@ -89,6 +91,8 @@
 
 - 2026-11-23：初版（change `demarcate-host-native-boundary` / 台账 D-31，承接 `2026.11.23-session-lifecycle-boundary`）——动作级划线、三件套表头法、触达区 6 行（3 对象 + 1 预留 + 2 设施）、非触达区 23 行零例外、槽位消费映射与缺口发现（worktrees 建删 / schedule / subagent 编排未入登记表）、行集守卫义务。
 
-**最后更新**：2026-11-23
-**版本**：0.1
+- 2026-11-27：**槽位收编（4 列）**——登记表增 `worktree_write` / `scheduled_trigger` / `subagent_orchestration` / `child_session_archive` 四列，§五 两行缺口注记随之改为指向新列的指针（子会话通道单列一行，值为 N/A）；顺序按 §六「登记表先于本表」（change `declare-host-capability-slots` / F-160）。
+
+**最后更新**：2026-11-27
+**版本**：0.2
 **相关文件**：`./lifecycle-object-contract.md`（对象语义权威）、`./inventory-contract.md`（能力槽位权威）、`../../../docs/architecture/compatibility.md` §4（人读入口）、`../tests/check_host_boundary_rows.py`（行集守卫）

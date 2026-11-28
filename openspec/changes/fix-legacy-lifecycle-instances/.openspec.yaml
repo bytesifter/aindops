@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-11-27
+skip_specs: true  # 本仓不设 specs（AGENTS.md §六.9）；本 change 改存量证据数据处置与门禁口径，属规范 + 工具面，无 spec 级行为声明（AGENTS-openspec.md §一）

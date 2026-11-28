@@ -398,7 +398,7 @@
       "object_type": "feature-branch",
       "identity_value": "101:/root/.andops/repos/andops.git refs/heads/feature/closeout-gate-consistency",
       "lifetime": "ephemeral",
-      "owner": "machine",
+      "owner": "repo",
       "stage": "admit",
       "state": "reclaimed",
       "last_action": "reclaim",
