@@ -629,9 +629,297 @@ def read_iter_form(dirpath, iteration):
     return read_iter_form_at(dirpath, iteration, ref="HEAD")
 
 
-# 纯文档迭代 diff 白名单（AGENTS-docs.md §1.8「纯文档迭代豁免」）：路径前缀匹配；
-# norms/ 与 skills/ 是产品行为本体，[禁止] 视作纯文档
-PURE_DOC_WHITELIST = ("docs/", "articles/", "dev-notes/")
+# ---- 程序面路径集（门禁：改动性质判定 / 纯文档豁免；单一权威 = norms/agents-defaults.yaml 的 gate.paths）----
+# `_GATE_PATHS_FALLBACK` 是声明面缺文件 / 缺段 / 解析失败时的内置兜底**同值**（分叉即单测红）。
+# 口径：两集合 [必须] 无交集；未登记路径一律视为程序面（fail-closed，最坏多跑一轮而非漏测）。
+_GATE_PATHS_FALLBACK = {
+    "program": ("skills/", "norms/", "cli/", "deploy/", "scripts/", "AGENTS.md"),
+    "non_program": ("docs/", "articles/", "dev-notes/", "openspec/"),
+}
+
+# 行为载体：程序面目录内的 markdown 改动由 AI 复核语义影响（纯措辞级 / 行为变更），
+# 引擎不自行判断，只标 `ambiguous`（缺省照旧全跑）。
+BEHAVIOR_CARRIER_SUFFIX = ".md"
+
+
+def load_gate_paths(root):
+    """读 `<root>/norms/agents-defaults.yaml` 的 `gate.paths`（极简解析，`load_fingerprint_excludes` 先例）。
+
+    返回 `{"program": tuple, "non_program": tuple}`；文件 / 段 / 两列表任一缺失或解析异常返回 None
+    （调用方走 `_GATE_PATHS_FALLBACK` 内置兜底）。
+    """
+    path = Path(root) / _DEFAULTS_REL
+    if not path.is_file():
+        return None
+    try:
+        in_gate = False
+        in_paths = False
+        current = None
+        program: list[str] = []
+        non_program: list[str] = []
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            stripped = raw.strip()
+            if in_paths and stripped and not raw[:1].isspace():
+                break  # 离开 gate.paths 段（下一个顶层键）
+            if not in_gate:
+                if raw.startswith("gate:"):
+                    in_gate = True
+                continue
+            if not in_paths:
+                if stripped == "paths:":
+                    in_paths = True
+                continue
+            head = stripped.split("#", 1)[0].strip()
+            if head in ("program:", "non_program:"):
+                current = "program" if head == "program:" else "non_program"
+                continue
+            if stripped.startswith("- ") and current is not None:
+                item = stripped[2:].split("#", 1)[0].strip().strip("'\"").strip()
+                if item:
+                    (program if current == "program" else non_program).append(item)
+                continue
+            if stripped and not stripped.startswith("#"):
+                break  # 列表结束
+        return {"program": tuple(program), "non_program": tuple(non_program)}
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _resolve_repo_root(anchor):
+    """按**仓库根**解析默认值文件位置。
+
+    [禁止] 按模块位置推根（`parents[2]`）：分发副本位于 `<repo>/.dsh/skills/_shared/`，
+    会解析到 `.dsh/`、读不到 `norms/agents-defaults.yaml`（F-173 同族缺陷）。
+    次序：`git rev-parse --show-toplevel` -> 沿父链找含 `norms/agents-defaults.yaml` 的目录；
+    两途皆不可得返回 None（调用方走内置兜底）。
+    """
+    anchor = Path(anchor).resolve()
+    top = _git_ok(anchor, ["rev-parse", "--show-toplevel"])
+    candidates = ([Path(top.strip())] if top else []) + [anchor] + list(anchor.parents)
+    for cand in candidates:
+        if (cand / _DEFAULTS_REL).is_file():
+            return cand
+    return None
+
+
+def gate_paths_for(dirpath, root=None):
+    """取本次判定用的 `(program, non_program, judged_by, problem)`。
+
+    `problem` 非空 = 声明面不可用（两集合交集非空 / 缺一列表），调用方按 `undetermined` 处置。
+    """
+    base = Path(root) if root is not None else _resolve_repo_root(dirpath)
+    data = load_gate_paths(base) if base is not None else None
+    if data is None:
+        return (
+            _GATE_PATHS_FALLBACK["program"],
+            _GATE_PATHS_FALLBACK["non_program"],
+            "fallback",
+            "",
+        )
+    program, non_program = data["program"], data["non_program"]
+    if not program or not non_program:
+        return program, non_program, "declaration", "gate.paths 缺 program 或 non_program 列表"
+    overlap = set(program) & set(non_program)
+    if overlap:
+        return program, non_program, "declaration", (
+            "gate.paths 两集合交集非空：" + ", ".join(sorted(overlap))
+        )
+    return program, non_program, "declaration", ""
+
+
+def _classify_path(path, program, non_program):
+    """单路径归类：`non_program` / `carrier`（程序面内 markdown）/ `program`（含未登记，fail-closed）。"""
+    p = str(path).replace("\\", "/")
+    if any(p.startswith(prefix) for prefix in non_program):
+        return "non_program"
+    if any(p.startswith(prefix) for prefix in program):
+        return "carrier" if p.endswith(BEHAVIOR_CARRIER_SUFFIX) else "program"
+    return "program"
+
+
+def _stray_collector():
+    """取散落件判据的**唯一实现**（`skills/_shared/tests/check_stray_files.py`）。
+
+    延迟导入：判据正文（`EXCLUDED_PREFIXES` / 只判 `??`）只在彼处维护，
+    本模块只消费 `collect_stray_files`，[禁止] 复制判据。
+    """
+    tests_dir = Path(__file__).resolve().parent / "tests"
+    if str(tests_dir) not in sys.path:
+        sys.path.insert(0, str(tests_dir))
+    import check_stray_files  # noqa: E402  （判据唯一实现）
+    return check_stray_files.collect_stray_files
+
+
+def stray_files_state(dirpath):
+    """散落未跟踪件判定（§5.2 事前义务；见 `norms/core/AGENTS-project.md` §5.2）。
+
+    三态：`ok` / `violation` / `undetermined`。`undetermined`（非 git 目录 / 判据模块不可导入）
+    只记 `notes`、不改 `allowed`——「检查不了」不等于「已污染」，与 git 读取失败的降级口径同族。
+    执行腿分档：本判定**不删除任何件**（删除须经 `safety-redlines.md` §三 授权通道）。
+    """
+    out = {"state": "ok", "paths": [], "judged_by": "check_stray_files", "reason": ""}
+    try:
+        stray = _stray_collector()(Path(dirpath))
+    except Exception as error:  # noqa: BLE001  （判据不可得即降级，不吞掉其它面）
+        out["state"] = "undetermined"
+        out["reason"] = f"散落件判定不可得：{error}"
+        return out
+    if stray:
+        out["state"] = "violation"
+        out["paths"] = sorted(stray)
+        out["reason"] = f"未跟踪散落件 {len(stray)} 件（不在 temp/ 或受管面）"
+    return out
+
+
+# 入口资格判定（design D1-D4）：三结局全是一等结局（非豁免），fail-closed 默认走原闭环
+ELIGIBILITY_STATES = ("eligible", "evidence-refresh", "no-closeout-object")
+# 可减面：台账单写者件与归档移动不算实质增量（design D2）
+_ELIGIBILITY_BOOKKEEPING = (
+    "dev-notes/issues.md", "dev-notes/backlog.md", "dev-notes/milestones.md",
+)
+_ELIGIBILITY_BOOKKEEPING_PREFIX = ("openspec/changes/",)
+
+
+def _remote_has_branch(dirpath, branch):
+    """远端分支存在性：True / False / None（探测不可得：无 origin / 不可达）。"""
+    if not branch:
+        return None
+    proc = subprocess.run(
+        ["git", "-C", str(dirpath), "ls-remote", "--heads", "origin", f"refs/heads/{branch}"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return None
+    return bool(proc.stdout.strip())
+
+
+def closeout_eligibility(dirpath, carried=(), review_base="master", branch=None, root=None):
+    """收口入口资格判定（design D1-D4）。
+
+    - `eligible`：携带 ≥1 活跃 change，或存在实质 diff（去非程序面 / 台账 / 归档移动后非空；
+      判定面复用声明面 `gate.paths`，[禁止] 另存前缀清单）
+    - `evidence-refresh`：diff 非空但全落证据 / 文书面（轻路径：同树重取证，不重走全层、T2 不重跑）
+    - `no-closeout-object`：无提交、无未提交、远端无该分支（停在原地，载体交 tidy）
+
+    **fail-closed 默认**：任一条件不可判（声明面矛盾 / git 不可读 / 远端探测不可得）
+    -> `eligible`，[禁止] 判成不达标。
+    """
+    out = {"state": "eligible", "paths": [], "substantive": [], "carried": list(carried),
+           "judged_by": "engine", "reason": ""}
+    program, non_program, judged_by, problem = gate_paths_for(dirpath, root)
+    out["judged_by"] = judged_by
+    if problem:
+        out["reason"] = problem + "——按 fail-closed 走原闭环"
+        return out
+    paths: list[str] = []
+    mb = _git_ok(dirpath, ["merge-base", review_base, "HEAD"])
+    if mb is None:
+        out["reason"] = f"git merge-base {review_base} 不可得——按 fail-closed 走原闭环"
+        return out
+    diff = _git_ok(dirpath, ["diff", "--name-only", "--no-renames", f"{mb.strip()}..HEAD"])
+    if diff is None:
+        out["reason"] = "git diff 不可得——按 fail-closed 走原闭环"
+        return out
+    paths.extend(diff.splitlines())
+    status = _status_paths(dirpath)
+    if status is None:
+        out["reason"] = "git status 不可得——按 fail-closed 走原闭环"
+        return out
+    paths.extend(status)
+    out["paths"] = sorted({p.replace("\\", "/") for p in paths if p.strip()})
+    substantive: list[str] = []
+    for p in out["paths"]:
+        if p in _ELIGIBILITY_BOOKKEEPING or any(
+            p.startswith(x) for x in _ELIGIBILITY_BOOKKEEPING_PREFIX
+        ):
+            continue
+        if _classify_path(p, program, non_program) != "non_program":
+            substantive.append(p)
+    out["substantive"] = substantive
+    # 台账写产物 [禁止] 经 feature 分支承载（design D5）：出现即冲突，由 judge 记阻断
+    conflicts = [p for p in out["paths"] if p in _ELIGIBILITY_BOOKKEEPING]
+    out["ledger_conflict"] = conflicts
+    if conflicts:
+        out["reason"] = (
+            "台账写产物经 feature 分支承载（应在 master 侧独立提交）：" + ", ".join(conflicts)
+        )
+        return out
+    if carried:
+        out["reason"] = f"携带 {len(carried)} 个活跃 change"
+        return out
+    if substantive:
+        out["reason"] = "存在实质 diff：" + ", ".join(substantive[:5])
+        return out
+    if out["paths"]:
+        out["state"] = "evidence-refresh"
+        out["reason"] = "diff 全落证据 / 文书面（轻路径：同树重取证，不重走全层）"
+        return out
+    remote = _remote_has_branch(dirpath, branch)
+    if remote is None:
+        out["reason"] = "远端分支探测不可得（无 origin / 不可达）——按 fail-closed 走原闭环"
+        return out
+    if not remote:
+        out["state"] = "no-closeout-object"
+        out["reason"] = "空载体：无提交、无未提交、远端无该分支（载体交 tidy）"
+        return out
+    out["reason"] = "远端存在该分支（有已推送内容）"
+    return out
+
+
+def program_surface_state(dirpath, review_base="master", root=None):
+    """改动性质判定四态（判据 `skills/_shared/references/gate-rubric.md` §三 `program_surface`）。
+
+    路径集 = `merge-base(review_base, HEAD)..HEAD` ∪ 未提交（含未跟踪，文件级展开）。
+
+    - `program`      命中程序面（含未登记路径）-> 照旧全跑
+    - `non_program`  全部落非程序面 -> 可短路（`not_applicable`）
+    - `ambiguous`    仅行为载体（程序面内 `.md`）改动 -> 交 AI 复核语义影响，缺省照旧全跑
+    - `undetermined` 声明面矛盾 / git 不可复核 -> 照旧全跑（fail-closed）
+
+    返回 dict：`{state, paths, carriers, judged_by, reason}`；`judged_by` ∈ `declaration` / `fallback`。
+    """
+    dirpath = Path(dirpath)
+    program, non_program, judged_by, problem = gate_paths_for(dirpath, root)
+    out = {"state": "undetermined", "paths": [], "carriers": [],
+           "judged_by": judged_by, "reason": ""}
+    if problem:
+        out["reason"] = problem
+        return out
+    mb = _git_ok(dirpath, ["merge-base", review_base, "HEAD"])
+    if mb is None:
+        out["reason"] = (
+            f"git merge-base {review_base} 不可用（base 分支不存在或目录不是 git 仓库）——从严全跑"
+        )
+        return out
+    diff = _git_ok(dirpath, ["diff", "--name-only", "--no-renames", f"{mb.strip()}..HEAD"])
+    if diff is None:
+        out["reason"] = "git diff 失败——从严全跑"
+        return out
+    files = list(diff.splitlines())
+    status = _status_paths(dirpath)
+    if status is None:
+        out["reason"] = "git status 失败——从严全跑"
+        return out
+    files.extend(status)
+    paths = sorted({f.replace("\\", "/") for f in files if f.strip()})
+    out["paths"] = paths
+    if not paths:
+        out["state"] = "non_program"
+        out["reason"] = "本轮无改动路径"
+        return out
+    kinds = {_classify_path(p, program, non_program) for p in paths}
+    if "program" in kinds:
+        out["state"] = "program"
+        out["reason"] = "命中程序面（含未登记路径，fail-closed）"
+    elif "carrier" in kinds:
+        out["state"] = "ambiguous"
+        out["carriers"] = sorted(
+            p for p in paths if _classify_path(p, program, non_program) == "carrier"
+        )
+        out["reason"] = "仅行为载体（程序面内 .md）改动：需 AI 复核语义影响，缺省照旧全跑"
+    else:
+        out["state"] = "non_program"
+    return out
 
 # 门禁规则文件集（design D3）：改动这些文件即 gate-changing change，需 bootstrap 通道
 BOOTSTRAP_RULE_FILES = (
@@ -684,14 +972,14 @@ def _unquote(path):
     return p
 
 
-def _in_whitelist(path):
-    """路径是否落在纯文档白名单内（前缀匹配；git 输出恒为正斜杠）。"""
+def _in_non_program(path, non_program):
+    """路径是否落在非程序面名单内（前缀匹配；git 输出恒为正斜杠）。"""
     p = str(path).replace("\\", "/")
-    return any(p.startswith(prefix) for prefix in PURE_DOC_WHITELIST)
+    return any(p.startswith(prefix) for prefix in non_program)
 
 
 def pure_doc_review(dirpath, review_base="master"):
-    """纯文档豁免机械复核：本轮 diff ⊆ 白名单（AGENTS-docs.md §1.8）。
+    """纯文档豁免机械复核：本轮 diff ⊆ 声明面的非程序面名单（AGENTS-docs.md §1.8）。
 
     本轮 diff = merge-base(review_base, HEAD)..HEAD 变更文件（含重命名两侧）∪
     未提交变更（含未跟踪）。git 不可用 / review_base 不存在 / merge-base 失败 ->
@@ -718,7 +1006,13 @@ def pure_doc_review(dirpath, review_base="master"):
     if status is None:
         return [], "无法复核纯文档声明：git status 失败——从严阻断"
     files.extend(status)
-    bad = sorted({f.replace("\\", "/") for f in files if f.strip() and not _in_whitelist(f)})
+    _program, non_program, _judged_by, problem = gate_paths_for(dirpath)
+    if problem:
+        return [], f"无法复核纯文档声明：{problem}——从严阻断"
+    bad = sorted({
+        f.replace("\\", "/") for f in files
+        if f.strip() and not _in_non_program(f, non_program)
+    })
     return bad, ""
 
 
@@ -1815,9 +2109,121 @@ def lifecycle_instance(dirpath, iterations):
     return out
 
 
+# T2 单分支轮可减面：非程序面之外，台账单写者件与归档移动同样不算被测面（design D4）。
+_T2_ALLOWED_EXTRA = ("dev-notes/issues.md",)
+_T2_ALLOWED_PREFIX = ("openspec/changes/",)
+
+
+# 三件套内容指纹（design D5）：qualify 侧留痕、admit 侧对拍承继
+TRIAD_FILE_NAMES = ("requirements.md", "design.md", "test-plan.md")
+
+
+def triad_fingerprint(dirpath, iteration):
+    """三件套三文件内容指纹（sha256，工作区版本）。
+
+    返回 `{"files": {文件名: sha256}, "missing": [...], "state": "complete"|"incomplete"}`。
+    """
+    base = Path(dirpath) / "dev-notes" / "feature" / str(iteration)
+    files: dict[str, str] = {}
+    missing: list[str] = []
+    for name in TRIAD_FILE_NAMES:
+        try:
+            files[name] = hashlib.sha256((base / name).read_bytes()).hexdigest()
+        except OSError:
+            missing.append(name)
+    return {"files": files, "missing": missing,
+            "state": "incomplete" if missing else "complete"}
+
+
+def triad_inheritance(dirpath, iteration, expected=None):
+    """三件套语义复判承继对拍（design D5）。
+
+    `expected` = 准出报告 `triad_fingerprint` 节记录的 {文件名: sha256}。
+    三文件全等 -> `inherited`（承继准出结论，仅复核机械面）；
+    不等（删 / 改 / 换文件）-> `fresh`（全量复判，保留防「准出后删文档」窗口）。
+
+    返回 `{state, computed, expected, reason}`；`state ∈ inherited | fresh | no-baseline | missing`。
+    """
+    computed = triad_fingerprint(dirpath, iteration)
+    out = {"state": "no-baseline", "computed": computed["files"],
+           "expected": dict(expected or {}), "reason": ""}
+    if computed["state"] != "complete":
+        out["state"] = "missing"
+        out["reason"] = "三件套缺失：" + ", ".join(computed["missing"])
+        return out
+    exp = expected or {}
+    if not all(k in exp for k in TRIAD_FILE_NAMES):
+        out["reason"] = "准出报告未留痕完整指纹，无法承继"
+        return out
+    changed = [k for k in TRIAD_FILE_NAMES if exp[k] != computed["files"][k]]
+    if changed:
+        out["state"] = "fresh"
+        out["reason"] = "三件套内容已变：" + ", ".join(changed) + "——全量复判"
+        return out
+    out["state"] = "inherited"
+    out["reason"] = "三文件指纹相等（承继准出结论）"
+    return out
+
+
+def t2_short_circuit_state(dirpath, merged_objects=0, branch_ref=None,
+                           expected_fingerprint=_UNSET, root=None):
+    """T2 单分支轮同树短路判定（design D4；一等结局 `covered-by-qualify`，非 waiver）。
+
+    三条件合取（任一不成立 -> `none`，照旧三层全跑）：
+      1. 本轮合并对象数 == 1（多分支轮不短路）；
+      2. `branch_ref..HEAD` 的 diff ⊆ 非程序面 ∪ `dev-notes/issues.md` ∪ `openspec/changes/`；
+      3. 准出侧证据指纹与 master 侧重算指纹**相等**（两侧等式留痕）。
+
+    返回 dict：`{state, branch_fp, master_fp, paths, reason}`；`state ∈ covered-by-qualify | none`。
+    """
+    out = {"state": "none", "branch_fp": None, "master_fp": None, "paths": [], "reason": ""}
+    if merged_objects != 1:
+        out["reason"] = f"本轮合并对象数 = {merged_objects}（仅单分支轮可短路）"
+        return out
+    if not branch_ref:
+        out["reason"] = "未提供分支尖端 ref，无法判 diff 子集"
+        return out
+    if expected_fingerprint is _UNSET or expected_fingerprint is None:
+        out["reason"] = "缺少准出侧证据指纹，无法留痕两侧等式"
+        return out
+    program, non_program, _judged_by, problem = gate_paths_for(dirpath, root)
+    if problem:
+        out["reason"] = problem
+        return out
+    diff = _git_ok(dirpath, ["diff", "--name-only", "--no-renames", f"{branch_ref}..HEAD"])
+    if diff is None:
+        out["reason"] = f"git diff {branch_ref}..HEAD 失败——从严全跑"
+        return out
+    paths = sorted({p.replace("\\", "/") for p in diff.splitlines() if p.strip()})
+    out["paths"] = paths
+    bad = []
+    for p in paths:
+        if p in _T2_ALLOWED_EXTRA or any(p.startswith(x) for x in _T2_ALLOWED_PREFIX):
+            continue
+        if _classify_path(p, program, non_program) != "non_program":
+            bad.append(p)
+    if bad:
+        out["reason"] = "diff 含被测面路径：" + ", ".join(bad[:5])
+        return out
+    master_fp = code_fingerprint(dirpath)
+    if not master_fp:
+        out["reason"] = "master 侧代码指纹不可算（目录不是 git 仓库 / 排除面不可读）"
+        return out
+    out["master_fp"] = master_fp
+    out["branch_fp"] = expected_fingerprint
+    if master_fp != expected_fingerprint:
+        out["reason"] = (
+            f"两侧指纹不等（分支 {str(expected_fingerprint)[:7]} / master {master_fp[:7]}）——照旧全跑"
+        )
+        return out
+    out["state"] = "covered-by-qualify"
+    out["reason"] = "单分支轮 ∧ diff ⊆ 非被测面 ∧ 两侧指纹相等"
+    return out
+
+
 def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_fingerprint=_UNSET,
           review_base="master", profile="delivery", ref="HEAD", expected_scheme=None,
-          engine_check=True):
+          engine_check=True, t2_branch_ref=None, expected_triad_fingerprint=None):
     """门禁判定：迭代解析 -> 纯文档豁免判定 -> 计划表态 -> G3 测试完整性（计划是唯一通道）。
 
     `iteration` / `branch`：迭代目录由其解析（AGENTS-docs.md §1.8）——两者都不给时
@@ -2048,6 +2454,38 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # 机器取值声明面化信号（advisory，design D2/D3）：机械出原始信号，不进
     # reasons / notes、不改 allowed；合规判定交 and-feature-assess（§九 三态口径）。
     machine_pinning = machine_pinning_findings(dirpath, binding["carried"], ref=ref)
+    stray = stray_files_state(dirpath)
+    if stray["state"] == "violation":
+        notes.append(
+            f"散落未跟踪件（§5.2）：{stray['reason']}——"
+            + "、".join(stray["paths"][:5])
+            + ("…" if len(stray["paths"]) > 5 else "")
+            + "；处置 = git add 正式化 / 迁入 temp/ / 清理，[禁止] 检测面自行删除"
+        )
+    t2_short = t2_short_circuit_state(
+        dirpath,
+        merged_objects=len(binding["carried"]),
+        branch_ref=t2_branch_ref,
+        expected_fingerprint=(None if expected_fingerprint is _UNSET else expected_fingerprint),
+    )
+    triad_inherit = (
+        triad_inheritance(dirpath, iteration, expected_triad_fingerprint)
+        if iteration
+        else {"state": "no-baseline", "computed": {}, "expected": {}, "reason": "迭代未解析"}
+    )
+    # 顺序不变量（design D6）：资格判定先于改动性质判定；资格非 eligible 时不计算后者
+    eligibility = closeout_eligibility(
+        dirpath, binding["carried"], review_base, branch=branch
+    )
+    if eligibility.get("ledger_conflict"):
+        reasons.append(eligibility["reason"])
+    if eligibility["state"] == "eligible":
+        program_surface = program_surface_state(dirpath, review_base)
+    else:
+        program_surface = {
+            "state": None, "paths": [], "carriers": [], "judged_by": "skipped",
+            "reason": f"资格判定为 {eligibility['state']}，不改动性质判定",
+        }
     bootstrap = bootstrap_state(dirpath, review_base)
 
     allowed = len(reasons) == 0
@@ -2067,6 +2505,20 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         "iteration_status": iteration_status,
         "iteration_reason": iteration_reason,
         "pure_doc": pure_doc,
+        # 改动性质判定四态（advisory 一阶：独立字段，[禁止] 直接改 allowed；
+        # 短路消费点 = qualify / admit 标准，判据见 gate-rubric.md §三 program_surface）
+        "program_surface": program_surface,
+        # 入口资格判定（design D1-D4）：三结局均为一等结局；fail-closed 默认 eligible
+        "eligibility": eligibility,
+        # 散落未跟踪件判定（§5.2 事前义务）：判据唯一实现 = skills/_shared/tests/check_stray_files.py。
+        # 一阶形态 = advisory（进 notes，不改 allowed）；阻断形态见 gate-rubric.md §一 的 stage 说明。
+        "stray_files": stray,
+        # 三件套内容指纹与承继对拍（design D5）：`inherited` = 指纹相等、仅复核机械面；
+        # `fresh` / `missing` / `no-baseline` = 照旧全量语义复判
+        "triad_fingerprint": triad_inherit,
+        # T2 单分支轮同树短路（design D4）：covered-by-qualify 为一等结局，条件全机械可复核；
+        # `none` = 照旧三层全跑（多分支轮 / diff 触被测面 / 指纹不等 / 不可判）
+        "t2_short_circuit": t2_short,
         # 机器取值声明面化信号（advisory，design D2/D3）：独立字段，fail-open，
         # 不进 reasons / notes、不改 allowed；合规判定交 and-feature-assess
         "machine_pinning": machine_pinning,

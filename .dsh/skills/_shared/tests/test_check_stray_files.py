@@ -42,3 +42,23 @@ def test_exclusion_constant_matches_expected_set():
         ".opencode/",
         "openspec/changes/",
     )
+
+
+def test_collect_stray_files_is_importable_and_pure(tmp_path):
+    """判定主体可被引擎消费：返回清单、不自行退出（退出码语义留 `__main__`）。"""
+    import subprocess
+
+    root = tmp_path
+    subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
+    (root / "stray.txt").write_text("x\n", encoding="utf-8")
+    (root / "temp").mkdir()
+    (root / "temp" / "ok.txt").write_text("x\n", encoding="utf-8")
+    assert check_stray_files.collect_stray_files(root) == ["stray.txt"]
+
+
+def test_collect_stray_files_raises_on_non_git(tmp_path):
+    """非 git 目录抛 RuntimeError（由调用方降级，不在判据内吞掉）。"""
+    import pytest
+
+    with pytest.raises(RuntimeError):
+        check_stray_files.collect_stray_files(tmp_path)
