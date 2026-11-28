@@ -102,6 +102,7 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 ### 9.2 纪律
 
 - **独立提交**：append 天然一笔事件一提交；一次批次派发（N 条）由同一 change 承接、各自 append 即各自提交，revert 粒度对齐事件粒度，事件历史本身即履历。
+- **落点**：register / grade / close / dispatch 的写产物 [必须] 在 **master 侧独立提交**；[禁止] 经 feature 分支承载进收口链（引擎 `closeout_eligibility` 检出 `dev-notes/issues.md` / `backlog.md` / `milestones.md` 改动即判冲突并阻断合并）。
 - **幂等**：引擎按幂等键（ts+id+type）查重，重放同事件返回 `duplicate` 不重复落盘；无新事件即无提交。
 - **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <type> <id> …`。
 

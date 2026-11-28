@@ -42,6 +42,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENTRY="${DEPLOY_ENTRY:-${HERE}/../deploy.sh}"
+REAL_ENTRY="${ENTRY}"   # 库模式派生（ns_derive 等）恒用真实入口；ENTRY 可在用例内临时改写（如自清覆盖面断言）
 REPO_ROOT="$(cd "${HERE}/../.." && pwd)"
 BRANCH="${DEPLOY_TEST_BRANCH:-contract-$(date +%s)}"
 NS_PREFIX_NS="andops-${BRANCH}"   # 与入口派生一致（namespace=andops、ns_prefix 空）
@@ -63,17 +64,43 @@ ITER_DIR=""      # (6i) 临时迭代目录（cleanup 兜底，防中断留垃圾
 GUARD_DIR=""     # (6n) 页脚守卫负例目录（同上）
 D6D_DIR=""       # (6d) 日粒度解析用例目录（同上；kubectl 守卫内赋值）
 D6M_DIR=""       # (6d) 月粒度退役负例目录（同上）
+P14A=""          # (14)(22) --iteration 探针迭代目录（cleanup 兜底，防中断留垃圾）
+P14B=""          # (14)(22) 页脚冲突探针迭代目录（同上）
 D18_DIRTY=""     # (18) 受控脏树夹具（非排除段，测试自造自删）
 D18_EXCLUDED=""  # (18) 排除段内夹具（验证排除面过滤）
+_ns_of() { # $1=分支 → ns（库模式经入口 ns_derive 派生——派生规则单源）；空分支返回 1
+    [ -n "${1:-}" ] || return 1
+    ANDOPS_HOME="${WORK:-/tmp}" BRANCH="$1" \
+        bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || exit 1; ns_derive "$BRANCH"' \
+        bash "${REAL_ENTRY}" 2>/dev/null
+}
+
+recycle_branch() { # $1=分支（空即跳过）——逐分支**显式**回收（F-33：契约轮每个派生 ns 都要收回）
+    local b="${1:-}" ns
+    [ -n "${b}" ] || return 0
+    ns="$(_ns_of "${b}")"
+    if [ -n "${ns}" ]; then
+        bash "${ENTRY}" recycle --env test --ns "${ns}" --branch "${b}" >/dev/null 2>&1 || true
+    else
+        bash "${ENTRY}" recycle --env test --branch "${b}" >/dev/null 2>&1 || true
+    fi
+}
+
 cleanup() {
-    bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1
-    bash "${ENTRY}" recycle --env test --branch "${ITER_BRANCH:-}" >/dev/null 2>&1
+    # 本轮每条派生分支各回收一次（F-33）：只回收 BRANCH / ITER_BRANCH 会漏掉 GUARD / D6D / D6M 派生的 ns
+    recycle_branch "${BRANCH}"
+    recycle_branch "${GUARD_BRANCH:-}"
+    recycle_branch "${D6D_BRANCH:-}"
+    recycle_branch "${D6M_BRANCH:-}"
+    recycle_branch "${ITER_BRANCH:-}"
     # 自身证据沙箱（branch=contract-<ts> 一次性唯一值）：契约证据不落真实分支证据面；case 守卫防误删 DEPLOY_TEST_BRANCH 覆盖场景
     case "${BRANCH}" in contract-*) rm -rf "${SANDBOX}" ;; esac
     [ -n "${ITER_DIR}" ] && rm -rf "${ITER_DIR}"
     [ -n "${GUARD_DIR}" ] && rm -rf "${GUARD_DIR}"
     [ -n "${D6D_DIR}" ] && rm -rf "${D6D_DIR}"
     [ -n "${D6M_DIR}" ] && rm -rf "${D6M_DIR}"
+    [ -n "${P14A}" ] && rm -rf "${P14A}"
+    [ -n "${P14B}" ] && rm -rf "${P14B}"
     [ -n "${D18_DIRTY}" ] && rm -f "${D18_DIRTY}"
     [ -n "${D18_EXCLUDED}" ] && rm -f "${D18_EXCLUDED}"
     rm -rf "${WORK}" 2>/dev/null
@@ -1344,6 +1371,37 @@ t "(14-g) 链路级钉目录（显式继承形态下 verb_test 同款调用环�
 ." "$(cat "${OUT}")"
 t "(14-h) verb_test 源码形态守卫（裸 local 声明清空继承——local-shadow 回潮即红）" "1" "$(grep -qF 'local EV_ROOT="${EV_ROOT:-}" EV_LATEST="${EV_LATEST:-}"' "${ENTRY}" && echo 1 || echo 0)"
 
+# ---- (14-i..m) --iteration 显式钉证据根（F-02：声明制落到落盘面；探针目录 group (22) 复用）----
+P14A="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-p14probe-$$"
+mkdir -p "${P14A}"
+printf '# 迭代：--iteration 探针\n\n**批次**：%s\n**change 清单**：p14probe\n' "$(date +%Y.%m.%d)" >"${P14A}/README.md"
+P14B="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-p14conflict-$$"
+mkdir -p "${P14B}"
+printf '# 迭代：页脚冲突探针\n\n**分支**：someone-elses-branch\n**批次**：%s\n' "$(date +%Y.%m.%d)" >"${P14B}/README.md"
+reset_lib
+run_lib "ITERATION='$(basename "${P14A}")' evidence_root '${BRANCH}'"
+t "(14-i) 仅 --iteration：证据根 = 该迭代 test-reports / latest" "${P14A}/test-reports
+latest" "$(cat "${OUT}")"
+reset_lib
+run_lib "ITERATION='$(basename "${P14A}")' EV_ROOT=/tmp/ev-x EV_LATEST=. evidence_root '${BRANCH}'; echo RC=\$?"
+t "(14-j) --iteration 与双段显式同时给：以 --iteration 为准" "1" "$(grep -qF "${P14A}/test-reports" "${OUT}" && echo 1 || echo 0)"
+t "(14-j) stderr 明示已忽略 EV_ROOT / EV_LATEST" "1" "$(grep -q '已忽略' "${ERR8}" && echo 1 || echo 0)"
+t "(14-j) rc=0" "RC=0" "$(grep '^RC=' "${OUT}" | head -1)"
+reset_lib
+run_lib "ITERATION='not-a-dated-name' evidence_root '${BRANCH}'; echo RC=\$?"
+t "(14-k) --iteration 形态非法：非零退出" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+t "(14-k) 非法时不输出证据根（stdout 只有 RC 行）" "0" "$(grep -vc '^RC=' "${OUT}" || true)"
+t "(14-k) stderr 点名期望形态" "1" "$(grep -q '迭代目录名非法' "${ERR8}" && echo 1 || echo 0)"
+reset_lib
+run_lib "ITERATION='$(basename "${P14B}")' evidence_root '${BRANCH}'; echo RC=\$?"
+t "(14-l) --iteration 命中但页脚声明别的分支：fail-closed" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+t "(14-l) stderr 点名页脚不符" "1" "$(grep -q '页脚声明分支' "${ERR8}" && echo 1 || echo 0)"
+t "(14-m) verb_test 解析 --iteration（源码形态守卫）" "1" "$(grep -qF -- '--iteration) ITERATION="$2"; shift 2 ;;' "${ENTRY}" && echo 1 || echo 0)"
+t "(14-m) usage 声明 --iteration" "1" "$(grep -qF -- '--iteration <迭代目录名>' "${ENTRY}" && echo 1 || echo 0)"
+# 探针目录立即移除：组 (15)~(21) 的脏树 / 快照判定以「排除面外无未跟踪件」为前提（F-02 用例 [禁止] 污染该前提）；
+# 组 (22) 重建同名探针后再跑按名解析用例。
+rm -rf "${P14A}" "${P14B}"; P14A=""; P14B=""
+
 # (15) F-46：e2e 契约步不继承调用方证据面（离线断言二条）
 #   (15-a) 机制自证：`env -u` 确实清空 EV_ROOT / EV_LATEST（桩子进程输出）
 t "(15-a) env -u 清空证据面（机制自证）" "" \
@@ -1662,6 +1720,191 @@ _run21 "${HPODS_OLD}" "--reclaim-stale"
 t "(21-d) 全 stale + 开关放行" "1" "$(grep -q 'stale 判定通过' "${N21}/out" && echo 1 || echo 0)"
 _run21 "${HPODS_NONE}" ""
 t "(21-e) 无 Running 通过" "1" "$(grep -q '防护通过' "${N21}/out" && echo 1 || echo 0)"
+
+# ================================================================
+# (22) 迭代目录按名解析（F-02；离线，AM_LIB_ONLY 直测 iter_dir_named）
+#      判据：--iteration 语义是「声明」——形态校验（单段 / 批次前缀 / 存在性）+ 页脚分支冲突
+#      fail-closed；[禁止] 模糊匹配与发明目录。探针目录此处重建、用例后即删（cleanup 兜底）。
+# ================================================================
+P14A="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-p14probe-$$"
+mkdir -p "${P14A}"
+printf '# 迭代：--iteration 探针\n\n**批次**：%s\n**change 清单**：p14probe\n' "$(date +%Y.%m.%d)" >"${P14A}/README.md"
+P14B="${REPO_ROOT}/dev-notes/feature/$(date +%Y.%m.%d)-p14conflict-$$"
+mkdir -p "${P14B}"
+printf '# 迭代：页脚冲突探针\n\n**分支**：someone-elses-branch\n**批次**：%s\n' "$(date +%Y.%m.%d)" >"${P14B}/README.md"
+reset_lib
+run_lib "iter_dir_named '$(basename "${P14A}")' '${BRANCH}'"
+t "(22-a) 声明制页脚（无 **分支** 行）+ 目录存在 → 输出该目录" "1" "$(grep -qF "${P14A}" "${OUT}" && echo 1 || echo 0)"
+reset_lib
+run_lib "iter_dir_named '' '${BRANCH}'; echo RC=\$?"
+t "(22-b) 空目录名：非零退出" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+t "(22-b) stdout 无目录输出" "0" "$(grep -vc '^RC=' "${OUT}" || true)"
+t "(22-b) stderr 点名期望形态" "1" "$(grep -q '不接受空值' "${ERR8}" && echo 1 || echo 0)"
+reset_lib
+run_lib "iter_dir_named 'a/b' '${BRANCH}'; echo RC=\$?"
+t "(22-c) 多段路径：非零退出（只接受单段目录名）" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+reset_lib
+run_lib "iter_dir_named '2099.01.01-ghost' '${BRANCH}'; echo RC=\$?"
+t "(22-d) 形态合法但目录不存在：非零退出（不发明目录）" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+t "(22-d) stderr 报目录不存在" "1" "$(grep -q '迭代目录不存在' "${ERR8}" && echo 1 || echo 0)"
+reset_lib
+run_lib "iter_dir_named '$(basename "${P14B}")' '${BRANCH}'; echo RC=\$?"
+t "(22-e) 页脚声明别的分支：非零退出（fail-closed）" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+reset_lib
+run_lib "iter_dir_named '$(basename "${P14B}")' 'someone-elses-branch'"
+t "(22-f) 页脚分支与传入分支一致：放行" "1" "$(grep -qF "${P14B}" "${OUT}" && echo 1 || echo 0)"
+
+# ================================================================
+# (23) 契约 ns 自清覆盖面（F-33；离线，假入口记录调用）
+#      判据：一轮契约测试派生的每条分支各回收一次，走显式 --ns 形态；空分支不发回收。
+# ================================================================
+N23="${WORK}/n23"; mkdir -p "${N23}"
+cat > "${N23}/fake-entry" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${N23_CALLS}"
+EOF
+chmod +x "${N23}/fake-entry"
+N23_CALLS="${N23}/calls.log"; export N23_CALLS
+: > "${N23_CALLS}"
+ENTRY_BAK="${ENTRY}"; BRANCH_BAK="${BRANCH}"
+GUARD_BAK="${GUARD_BRANCH:-}"; D6D_BAK="${D6D_BRANCH:-}"; D6M_BAK="${D6M_BRANCH:-}"; ITER_BAK="${ITER_BRANCH:-}"
+ENTRY="${N23}/fake-entry"
+BRANCH="contract-a"; GUARD_BRANCH="contract-b"; D6D_BRANCH="contract-c"; D6M_BRANCH="contract-d"; ITER_BRANCH="contract-e"
+recycle_branch "${BRANCH}"; recycle_branch "${GUARD_BRANCH}"; recycle_branch "${D6D_BRANCH}"
+recycle_branch "${D6M_BRANCH}"; recycle_branch "${ITER_BRANCH}"
+recycle_branch ""
+t "(23-a) 五条派生分支各发起一次回收" "5" "$(grep -c 'recycle' "${N23_CALLS}" || true)"
+t "(23-b) 每次回收走显式 --ns 形态" "5" "$(grep -c -- '--ns' "${N23_CALLS}" || true)"
+t "(23-c) 空分支不发回收" "0" "$(grep -c -- '--ns  --branch' "${N23_CALLS}" || true)"
+t "(23-d) cleanup 源码覆盖五条分支（形态守卫）" "1" "$(grep -cE 'recycle_branch "\$\{(BRANCH|GUARD_BRANCH|D6D_BRANCH|D6M_BRANCH|ITER_BRANCH)' "${0}" | awk '$1>=5{print 1}' | head -1)"
+ENTRY="${ENTRY_BAK}"; BRANCH="${BRANCH_BAK}"
+GUARD_BRANCH="${GUARD_BAK}"; D6D_BRANCH="${D6D_BAK}"; D6M_BRANCH="${D6M_BAK}"; ITER_BRANCH="${ITER_BAK}"
+
+# ================================================================
+# (24) prune --scope ns 存量收敛（F-33；离线，假 kubectl + json 夹具）
+#      判据：候选 = 契约派生形态 + 年龄门；活跃性守卫（活动 pod / active Job 跳过）；dry-run 不动手。
+# ================================================================
+N24="${WORK}/n24"; mkdir -p "${N24}/bin"
+cat > "${N24}/bin/kubectl" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+  get)
+    case "$2" in
+      ns)
+        if [ "${3:-}" = "-o" ]; then cat "${N24_NS}"; exit 0; fi
+        grep -qx "${3:-}" "${N24_LIVE}" 2>/dev/null && exit 0 || exit 1 ;;
+      pods) printf '%s\n' "${N24_POD_PHASE:-}"; exit 0 ;;
+      jobs) printf '%s\n' "${N24_JOB_ACTIVE:-}"; exit 0 ;;
+    esac ;;
+  delete) printf '%s\n' "${3:-}" >>"${N24_DELETED}"; exit 0 ;;
+esac
+exit 0
+EOF
+chmod +x "${N24}/bin/kubectl"
+export N24_NS="${N24}/ns.json" N24_LIVE="${N24}/live" N24_DELETED="${N24}/deleted"
+: >"${N24_LIVE}"; : >"${N24_DELETED}"
+OLD_TS="$(date -u -d '10 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-10d +%Y-%m-%dT%H:%M:%SZ)"
+NEW_TS="$(date -u -d '1 day ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1d +%Y-%m-%dT%H:%M:%SZ)"
+printf '{"items":[{"metadata":{"name":"andops-contract-100","creationTimestamp":"%s"}},{"metadata":{"name":"andops-contract-200","creationTimestamp":"%s"}},{"metadata":{"name":"andops-prod","creationTimestamp":"%s"}}]}\n' \
+    "${OLD_TS}" "${NEW_TS}" "${OLD_TS}" >"${N24_NS}"
+printf 'andops-contract-100\n' >"${N24_LIVE}"
+run_n24() { # $1=bash 片段 → OUT / ERR8
+    PATH="${N24}/bin:${PATH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || { echo LIB_FAIL; exit 99; }; eval "$2"' \
+        bash "${REAL_ENTRY}" "$1" >"${OUT}" 2>"${ERR8}"
+}
+run_n24 '_prune_ns_candidates'
+t "(24-a) 候选=契约形态且过年龄门（新件与非契约 ns 不入选）" "andops-contract-100" "$(cat "${OUT}")"
+run_n24 'export N24_POD_PHASE=Running; _prune_ns_active andops-contract-100; echo RC=$?'
+t "(24-b) 活动 pod → 判为仍在使用" "RC=0" "$(grep '^RC=' "${OUT}" | head -1)"
+run_n24 'export N24_POD_PHASE=""; export N24_JOB_ACTIVE=""; _prune_ns_active andops-contract-100; echo RC=$?'
+t "(24-c) 无活动对象 → 判可删" "RC=1" "$(grep '^RC=' "${OUT}" | head -1)"
+run_n24 '_prune_ns 1 0'
+t "(24-d) dry-run 输出待删" "1" "$(grep -q '待删' "${OUT}" && echo 1 || echo 0)"
+t "(24-d) dry-run 不发删除请求" "0" "$(wc -l <"${N24_DELETED}")"
+run_n24 'export N24_POD_PHASE=Running; _prune_ns 0 1; echo RC=$?'
+t "(24-e) --yes 但仍有活动 pod：跳过并记仍在使用" "1" "$(grep -q '仍在使用' "${OUT}" && echo 1 || echo 0)"
+t "(24-e) 跳过者不发删除请求" "0" "$(wc -l <"${N24_DELETED}")"
+run_n24 'export N24_POD_PHASE=""; _prune_ns 0 1; echo RC=$?'
+t "(24-f) 无活动对象 + --yes：已回收" "1" "$(grep -q '已回收' "${OUT}" && echo 1 || echo 0)"
+t "(24-f) 发起 delete ns" "1" "$(grep -qx 'andops-contract-100' "${N24_DELETED}" && echo 1 || echo 0)"
+t "(24-f) rc=0" "RC=0" "$(grep '^RC=' "${OUT}" | head -1)"
+
+# ================================================================
+# (25) prune --scope images 判据（F-53；离线，假 kubectl + 假 curl）
+#      判据：候选显式指认；保留集 ⊇ 引用快照 ∪ 显式 --keep；digest 为单位删除并事后复验；
+#      四态报告；快照采集失败一律「不应删」。
+# ================================================================
+N25="${WORK}/n25"; mkdir -p "${N25}/bin"
+cat > "${N25}/bin/kubectl" <<'EOF'
+#!/usr/bin/env bash
+if [ "$1" = "get" ] && [ "$2" = "deploy" ]; then printf '%s\n' "${N25_SNAP:-}"; fi
+exit 0
+EOF
+cat > "${N25}/bin/curl" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"${N25_CURL}"
+case "$*" in
+  *"-X DELETE"*) exit 0 ;;
+  *"-D -"*) printf 'Docker-Content-Digest: sha256:%s\n' "$(printf '%s' "$*" | md5sum | cut -c1-32)"; exit 0 ;;
+  *manifests/*) exit 22 ;;
+esac
+exit 0
+EOF
+chmod +x "${N25}/bin/kubectl" "${N25}/bin/curl"
+export N25_CURL="${N25}/curl.log"; : >"${N25_CURL}"
+run_n25() { # $1=bash 片段 → OUT / ERR8
+    PATH="${N25}/bin:${PATH}" REGISTRY="reg.local:5000" N25_CURL="${N25_CURL}" \
+        N25_SNAP="${N25_SNAP:-}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || { echo LIB_FAIL; exit 99; }; eval "$2"' \
+        bash "${REAL_ENTRY}" "$1" >"${OUT}" 2>"${ERR8}"
+}
+run_n25 '_prune_images 1 0 "" ""'
+t "(25-a) 空候选：not_applicable（事实态）" "1" "$(grep -q 'not_applicable' "${OUT}" && echo 1 || echo 0)"
+N25_SNAP="reg.local:5000/andops/other:1" run_n25 '_prune_images 1 0 "reg.local:5000/andops/app:1" ""'
+t "(25-b) 候选未被保留集命中：dry-run 报待删" "1" "$(grep -q '待删' "${OUT}" && echo 1 || echo 0)"
+t "(25-b) dry-run 不发删除请求" "0" "$(grep -c -- '-X DELETE' "${N25_CURL}" || true)"
+N25_SNAP="reg.local:5000/andops/app:1" run_n25 '_prune_images 1 0 "reg.local:5000/andops/app:1" ""'
+t "(25-c) 引用快照命中同 digest：仍被引用（veto）" "1" "$(grep -q '仍被引用' "${OUT}" && echo 1 || echo 0)"
+t "(25-c) veto 命中不发删除请求" "0" "$(grep -c -- '-X DELETE' "${N25_CURL}" || true)"
+N25_SNAP="reg.local:5000/andops/other:1" run_n25 '_prune_images 1 0 "reg.local:5000/andops/app:1" "reg.local:5000/andops/app:1"'
+t "(25-d) --keep 命中：仍被引用" "1" "$(grep -q '仍被引用' "${OUT}" && echo 1 || echo 0)"
+N25_SNAP="reg.local:5000/andops/other:1" run_n25 '_prune_images 0 1 "reg.local:5000/andops/app:1" ""; echo RC=$?'
+t "(25-e) --yes 未被 veto：已回收" "1" "$(grep -q '已回收' "${OUT}" && echo 1 || echo 0)"
+t "(25-e) 发起一次 DELETE 并事后复验" "1" "$(grep -c -- '-X DELETE' "${N25_CURL}" || true)"
+t "(25-e) rc=0" "RC=0" "$(grep '^RC=' "${OUT}" | head -1)"
+cat > "${N25}/bin/kubectl" <<'EOF'
+#!/usr/bin/env bash
+exit 1
+EOF
+chmod +x "${N25}/bin/kubectl"
+: >"${N25_CURL}"
+N25_SNAP="" run_n25 '_prune_images 0 1 "reg.local:5000/andops/app:1" ""'
+t "(25-f) 快照采集失败：判据不可得、不发删除" "0" "$(grep -c -- '-X DELETE' "${N25_CURL}" || true)"
+t "(25-f) 报文记「不应删（判据不可得）」" "1" "$(grep -q '判据不可得' "${OUT}" && echo 1 || echo 0)"
+
+# ================================================================
+# (26) unit/cli 并发度接线（F-170；形态守卫——控制律必须真正作用于 node --test）
+#      判据：容器脚本显式给 --test-concurrency 且取值引用 ANDOPS_SUITE_WORKERS；
+#      Job env 对 unit/cli 不被清空（与 systest 同路注入）。
+# ================================================================
+t "(26-a) unit/cli 容器脚本含 --test-concurrency 且引用 ANDOPS_SUITE_WORKERS" "1" "$(grep -qF -- '--test-concurrency="${ANDOPS_SUITE_WORKERS:-4}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(26-b) 并发度缺省 = suite_workers 兜底 4（不随 CPU 数裸奔）" "1" "$(grep -qF -- '${ANDOPS_SUITE_WORKERS:-4}' "${ENTRY}" && echo 1 || echo 0)"
+t "(26-c) Job env 注入面对 unit/cli 与 systest 同路（case 分支守卫）" "1" "$(grep -qF -- 'systest/*|unit/cli)' "${ENTRY}" && echo 1 || echo 0)"
+
+# ================================================================
+# (27) Job 资源契约与层内折减留痕（F-170；形态守卫）
+#      判据：Job 模板 [必须] 有 requests.cpu/memory，[禁止] 有 limits；
+#      控制律带同层单位数、evidence 记 units/unit_share；提交时刻留痕供 elapsed 计算。
+# ================================================================
+t "(27-a) Job 模板声明 requests.cpu（取值来自 deploy 段）" "1" "$(grep -qF -- 'cpu: "${JOB_CPU_REQUEST}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-b) Job 模板声明 requests.memory（取值来自 deploy 段）" "1" "$(grep -qF -- 'memory: "${JOB_MEM_REQUEST}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-c) Job 模板不含 limits（禁 limits 的硬约束）" "0" "$(grep -c -- 'limits:' "${ENTRY}" || true)"
+t "(27-d) 控制律接收同层单位数（折减接线）" "1" "$(grep -qF -- 'control_law_workers "${layer}" "${spec_app}" "${units_n}"' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-e) evidence 记 units / unit_share（可复算折减）" "1" "$(grep -qF -- '"units":%s,"unit_share":%s' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-f) 提交时刻留痕（submit_at.txt，供 elapsed）" "1" "$(grep -qF -- 'submit_at=' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-g) collect 后置证据落盘断言（空证据 fail-closed）" "1" "$(grep -qF -- '证据未落盘' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-h) 删 Job 前采集容器终态原因（OOM 可采）" "1" "$(grep -qF -- 'last_terminated_reason' "${ENTRY}" && echo 1 || echo 0)"
+t "(27-i) assertCode 导出（断言失败默认带 stderr）" "1" "$(grep -qF -- 'export function assertCode' "${REPO_ROOT}/cli/test/helpers.mjs" && echo 1 || echo 0)"
+t "(27-j) 22 处裸断言已改造（无消息形态残留为 0）" "0" "$(grep -cE 'assert\.equal\(\s*[A-Za-z_]+\.code,\s*[^,()]+\)' "${REPO_ROOT}"/cli/test/*.mjs 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"

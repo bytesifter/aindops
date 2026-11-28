@@ -218,6 +218,16 @@ deploy:
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7；[禁止] 未过年龄门的对象进删除面）。
   # 语义权威见 norms/core/reclaim-contract.md 的可删性表「一次性域」行与 deploy/README.md prune 条目。
   tmp_reclaim_age_days: 7
+  # 契约测试 ns 存量收敛的年龄门（天）：`prune --scope ns` 只枚举 `ns_derive("contract-<ts>")` 形态
+  # 且创建时间超过该天数的 ns；命中但存在活动对象（Running/Pending pod 或未终态 Job）一律跳过。
+  # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7）；语义权威见 norms/flow/AGENTS-deploy.md §3.2。
+  contract_ns_reclaim_age_days: 7
+  # 测试 Job 的资源申报（F-170 / design D5）：只申报 requests，[禁止] 声明 limits
+  # （limits 的 cgroup 节流与容器内 OOM-kill 会造成「junit 残缺 + 连锁红」，先例见 myagent 入口）。
+  # 消费面：deploy/deploy.sh（缺键兜底 cpu 500m / memory 512Mi）；ANDOPS_JOB_CPU_REQUEST /
+  # ANDOPS_JOB_MEM_REQUEST 为测试缝。语义权威见 norms/flow/AGENTS-deploy.md §三。
+  job_cpu_request: 500m
+  job_mem_request: 512Mi
   # 卡死 pod 回收的宽限（秒）：判据 = pod 属 Job 且 now > startTime + activeDeadlineSeconds + 该宽限，
   # 全部 Running pod 满足才允许在 `recycle --reclaim-stale` 下回收；宽限用于容忍 kubelet/apiserver 的 deadline 执行延迟。
   # 消费面：deploy/deploy.sh（缺键时入口内置兜底 300）；语义权威见 norms/flow/AGENTS-deploy.md §3.2。
@@ -421,6 +431,25 @@ fingerprint:
     - backlog.md      # 需求台账（F-93；ledger 引擎 + checker 守卫）
     - milestones.md      # 里程碑台账（对象模型批；ledger 引擎 + checker 守卫）
     - tasks.md        # 任务台账投影（任务类型批；ledger 引擎 + checker 守卫；同名段已因进度勾选排除）
+
+# ---- 程序面路径集（门禁：改动性质判定与纯文档豁免的单一权威；reader = worktree_merge_check.load_gate_paths，parity 由单测守卫）----
+# 语义判据见 skills/_shared/references/gate-rubric.md §三「program_surface」；本段只给取值面，不复述判据。
+# 口径：[必须] 两集合无交集；未登记路径一律视为程序面（fail-closed，最坏多跑一轮而非漏测）。
+# 行为载体例外：程序面目录内的 `.md` 由 AI 复核「纯措辞级 / 行为变更」，引擎只标 ambiguous、不自行判断。
+gate:
+  paths:
+    program:              # 程序面：代码 / 配置 / 行为取值面（改动即影响被测行为）
+      - skills/
+      - norms/
+      - cli/
+      - deploy/
+      - scripts/
+      - AGENTS.md
+    non_program:          # 非程序面：交付内容、记录面、变更工作台（不承载被测行为）
+      - docs/
+      - articles/
+      - dev-notes/
+      - openspec/
 
 # ---- 声明面候选宿主目录（本段唯一权威；读者：declaration_root.py / declaration_root.sh，用于声明面根解析）----
 # CLI 装配面布局（hostDir / skillsSubdir / commandsSubdir / machinesSubdir / manifestFile）另行以

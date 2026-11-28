@@ -1,52 +1,59 @@
-# 迭代三件套起草报告：session-domain-closeout
+# 迭代三件套起草报告：deploy-entry-family
 
-## 入口指纹
+- 入口指纹：`entry_fingerprint` = branch `feature/deploy-entry-family` / worktree `.agents/worktrees/deploy-entry-family` / host Windows（DSH desktop）/ session `session-51102fb6-b3f9-4560-b1bb-206fd636d6d3`
+- 起草时刻：2026-11-27
+- 动作：`and-iteration-draft`（draft · 知识线 · 只读源码与 diff，产出草案）
 
-- branch：`feature/session-domain-closeout`；worktree：`D:\code\andops\.agents\worktrees\session-domain-closeout`（与 `git rev-parse --show-toplevel` 一致）
-- host：DSH Web GUI（127.0.0.1:51230）
-- session：`N/A`（宿主清单多条 `dir` 相同，无法唯一映射当前会话，按 `base_definition.md` §七记因）
+## 一、输入解析结果
 
-## 输入
-
-- 迭代页脚：本次由人明确指令「建立三件套」后**先建**迭代目录与页脚（批次 `2026.11.27` / change 清单 3 条 / 内容面 `mixed`），再据此派生（页脚即输入，来源可复核）。
-- change 工件：`restore-session-delete-ownership`（12 任务）· `fix-legacy-lifecycle-instances`（10）· `declare-host-capability-slots`（13），全 `complete`。
-- diff 范围：`master...HEAD`（3 个实施提交 `1e9b9599` / `d02fe1b7` / `d2bead8a` + propose 提交 `a2677932`）。
-
-## 产出
-
-| 文件 | 骨架小节 | 说明 |
+| 输入 | 来源 | 结果 |
 |---|---|---|
-| `README.md` | —（页脚四行：批次 / change 清单 / 内容面） | 身份锚 + 迭代说明；未写 `**分支**` 行（声明制） |
-| `requirements.md` | 需求清单 / 优先级 / 判据摘要 / 下游承接项 | `R-1..R-8`，逐条绑台账编号与可机械判据 |
-| `design.md` | 背景与约束 / 决策摘要 / 关键取舍 / 下游承接项 | `D-1..D-8`，三条 change 的设计裁决合并成一张决策表 |
-| `test-plan.md` | 覆盖取舍 / 分层表态 / 通过标准 | 表态段按**人裁**（三层全 `needed`，确认时点 2026-11-27）；互引 `R-1..R-8` |
-| `lifecycle.json` | —（C 表实例，引擎 `lifecycle_instance` 判 ok） | 只写**已发生**动作（3 条 change = `commit`）；`test` / `push` 行待准出阶段按实补 |
+| 迭代页脚 | `dev-notes/feature/2026.11.27-deploy-entry-family/README.md` | 批次 `2026.11.27`；change 清单 4 条；内容面 `code`；**无 `**分支**` 行**（声明制形态） |
+| change 工件 | `openspec/changes/` 四份 | `prune-contract-ns`（7/8）、`align-entry-iteration-parse`（6/7）、`add-entry-prune-verb`（7/8）、`refresh-dev-notes-ledger`（6/6）；余项均为 4.2（目标机验证） |
+| diff | `git diff master...HEAD` | 22 文件 +1034 / −32；行为面 = `deploy/deploy.sh`（+144 行级）、`deploy/tests/entry-contract.test.sh`（+161）、`dev-notes/README.md`、`norms/` 三件 |
+| 既有三件套 | 迭代目录 | 起草前**均不存在**（无覆盖判定，无冲突） |
 
-## 冲突报告
+> 迭代目录与 README 由本轮人确认后新建（确认依据：用户以 `/and-iteration-draft` 重申执行；目录名与批次取派发日 `2026.11.27`，与台账承接行 `2026.11.27-deploy-entry-family` 一致，非机器发明）。
 
-三件套此前**均不存在** → 无「建议增补 / 冲突」项（`不覆盖` 规则未触发）。本次落盘由**人明确指令**（对话：「/and-iteration-draft 建立三件套」）授权，非本 skill 默认只读形态，故留痕于此。
+## 二、草案清单
 
-## 人的确认点（分层表态）
+| 文件 | 节（门禁读取的二级标题集合） | 需求/决策映射 |
+|---|---|---|
+| `requirements.md` | 需求清单 / 优先级 / 判据摘要 / 下游承接项 | R-1..R-7，逐条给可验收判据 |
+| `design.md` | 背景与约束 / 决策摘要 / 关键取舍 / 下游承接项 | D1..D7，逐条含理由与否决备选 |
+| `test-plan.md` | 覆盖取舍 / 分层表态 / 通过标准 | 覆盖取舍与三层通过标准已成文；**三行表态留空** |
 
-- 已确认：`unit` / `systest` / `e2e` 全 `needed`（人裁，2026-11-27；理由为「不按 diff 收窄，e2e 用于证明合并后主干仍可部署」）。
-- `not_needed` 未使用 → 无「理由须指声明面」义务。
+需求与决策的对应：R-1↔D1·D2·D3（入口入参）、R-2↔D2（按名解析）、R-3↔D4（测试侧自清）、R-4↔D5（`--scope ns`）、R-5↔D6（`--scope images`）、R-6↔D6 的记账面、R-7↔D7（README）。
 
-## 实施发现（未登记，交 master 侧裁定）
+## 三、冲突 / 建议增补
 
-**契约 A→B 悬空**：`lifecycle-object-contract.md` §二 A 表 `generated-file` 行的 `consumed_by` 写 `sync`，但 §三 B 表**没有 `sync` 动作**——A 表引用了不存在的动作。校验器只校验**实例行**的 `last_action ∈ B`，从不校验 A 表 `consumed_by`/`produced_by` 是否 ∈ B，故该悬空长期未被发现（本次是本迭代 C 实例先写了 `sync` 行才撞出来）。建议：登记为问题项，修法二选一——① B 表补 `sync` 动作（含 phase / executor / requires 等列）；② 改 A 表该行 `consumed_by` 为既有动作（如 `report`）。
+- 无冲突：起草前三件套一个都不存在，按「缺失才创建」写入，未覆盖任何既有内容。
+- 建议增补（**本轮未做，交人判**）：
+  1. 迭代 README 现只有四行页脚，未写「承载 4 条 change 的任务完成度」——若希望 qualify 前一眼看到 `7/8 · 6/7 · 7/8 · 6/6`，可在正文补一行索引；目前完成度由各 change `tasks.md` 承担。
+  2. `test-plan.md` 的「风险提示」列了一条**不阻断**观察项（并发契约轮下验活跃性守卫），若人不希望留观察项可直接删除该条。
 
-## 门禁复核（起草后首跑，`--iteration 2026.11.27-session-domain-closeout --profile delivery`）
+## 四、待确认的三行（人唯一确认点）
 
-```
-iteration_binding  ok（carried 3 / declared 3 / 无孤儿、无「声明了没做」）
-docs_triad         ok（requirements / design / test-plan / cross_refs 全 ok）
-lifecycle_instance ok
-C 表闭集           ok（迭代级 1 实例；全仓 29 实例仍 rc=0）
-仍红（预期）：unit / systest / e2e 证据缺失 + checks/shell-syntax 无证据
-            —— 以上由 and-feature-qualify 取证阶段产出，非结构化缺口
-```
+`test-plan.md` 的 `test-stances` 三行**保持占位**（[禁止] 代选）。以下只是建议文本与依据，不入文件：
 
-## 未覆盖项
+| 层 | 建议槽位（待确认） | 建议理由（供参考，未写入） |
+|---|---|---|
+| unit | （建议 `needed`） | 本轮行为改动全在入口脚本，离线契约组已给 R-1..R-5 判据（344 pass / 0 fail / 7 skip），成本低、信号直接 |
+| systest | （建议 `needed`） | 改了 `norms/` 三件与新增取值键，`check_norms.py` 等共享套件的行为回归必须由目标机 ns 内共享 runner 承载入库 |
+| e2e | （建议 `needed`） | R-1 的 `--iteration` 实跑与 `prune --scope ns|images` 的 dry-run 只有目标机有判定对象；另含部署域全动词演练 |
 
-- 本轮未跑任何测试、未写 `test-reports/`（本 skill 红线）。
-- 未登记上述「A→B 悬空」发现（登记归 `and-workitem-register`，master 侧单写者）。
+确认后由本 skill（或人）把三行写入 `test-plan.md`，报告补记确认人 / 时间。
+
+## 五、未覆盖项与原因
+
+| 项 | 原因 | 去向 |
+|---|---|---|
+| 三条 change 的 4.2（目标机实跑） | 本机无 `kubectl`、无 registry；在线层证据只能由目标机产出 | `and-feature-qualify` 的部署与验证义务段 |
+| 镜像清单全集无项目声明键 | 规范 §三 未定义该键名与形状，本迭代 [禁止] 自造键名（decision D6 的取舍项） | master 侧台账登记（实施发现），另开 change |
+| `dev-notes/README.md` 旧 `**分支**` 行存量 | 声明制规定「读入忽略、不回改」，本轮只改口径不迁存量 | 无（不回改） |
+| F-153 的 `norms/` 三处恒等式残留 | 属 F-153 承接批，本轮只闭合 `dev-notes/README.md` 一处 | 台账 F-153 承接批 |
+| 报告落点同日多迭代并列风险 | 台账 F-165 已登记、尚未修复；本轮当日无第二迭代起草，未触发 | 台账 F-165（`fix-iteration-draft-report-scope`） |
+
+## 六、结论
+
+四件 change 的工件已可翻译为齐备的三件套草案；除分层表态（人）与目标机验证（qualify）外，无阻塞项。下一步：人确认三行表态 → `and-feature-qualify`。
