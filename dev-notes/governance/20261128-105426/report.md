@@ -12,7 +12,8 @@
 
 - 本轮合并 3 个分支（`rebind-machine-115-entry-address` / `closeout-gate-shortcut` / `deploy-entry-family`），共 9 个 change；未合并 2 个（`align-declaration-surface` / `session-domain-closeout`，原因见下）。
 - 归档 9 个 change；T1 结构提交与报告骨架推送后进入 T2；缺省目标机已由用户切换为 115（`10.126.126.1`）。
-- 需要你处理 / 异常：`rebind` 合并时 `.dsh/machines/115.env` 注释块冲突（两侧 `HOST` 同为 `10.126.126.1`），按 master 已提交注释解决；`deploy` 目标机工作树含未提交证据件，`git worktree remove` 拒绝，记 `blocked-human` 交 `and-feature-discard`；T2 待执行。
+- 需要你处理 / 异常：`rebind` 合并时 `.dsh/machines/115.env` 注释块冲突（两侧 `HOST` 同为 `10.126.126.1`），按 master 已提交注释解决；`deploy` 目标机工作树含未提交证据件，`git worktree remove` 拒绝，记 `blocked-human` 交 `and-feature-discard`。
+- T2 追记（10:54 后）：部署 `check` pass；unit andops 789 + cli 120/2 skip、systest 29、e2e 1、shell-syntax rc=0，全族 fp `8090da8`；证据 21 件回传 `dev-notes/governance/20261128-105426/evidence/`。台账关闭归口 9 条（F-02 / F-10 / F-33 / F-53 / F-132 / F-171 + D-16 / D-17 / D-18）。
 
 ## 合并门禁与合并
 
@@ -57,6 +58,7 @@
 | M | `integrate: rebind + closeout-gate + deploy-entry 收口` | 成功（随 T1 发布） | T1 结构提交：9 个归档目录 + 3 个 lifecycle admit 更新；hash 由 git log 提供，不写入报告 |
 | M | `docs(admit): 集成收口报告骨架 20261128-105426` | 成功（随 T1 发布） | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
 | M | `push origin master` | 成功 | HEAD 领先 `origin/master` → 发布 |
+| M | `docs(admit): T2 集成验证证据与报告填实 20261128-105426` | 成功（T2 发布） | T2 证据提交：21 件回传 + 报告填空；只追加，不改 T1 判定 |
 
 - 收口判定：提交仅限**本次运行产物**（归档产物 + 3 个 lifecycle 实例 + 报告骨架）；用户手工提交 `caa8546c`（切换 115）与两次 feature 合并提交属于本轮已发生的结构事实，随发布一并推送；T2 未完成前不改写已记录判定。
 
@@ -64,10 +66,11 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 目标机 115（`10.126.126.1`），隔离树 `master-t2-*` 建立后执行 |
-| unit | 未执行(待 T2) | 待 T2 全层执行 |
-| integration（系统内） | 未执行(待 T2) | 待 T2 全层执行 |
-| e2e | 未执行(待 T2) | 待 T2 全层执行 |
+| 部署（`--branch`=master） | 已执行 | 目标机 115（`10.126.126.1`），隔离树 `~/.andops/worktrees/andops/master-t2-20261128-110500`（detached @ `c821db67`）；`check --json` overall=pass；`build` 零清单幂等；`up --env test --branch master` 确保 ns `andops-master` |
+| unit | 已执行 | andops **789 pass**；cli **120 pass + 2 skip**；同 fp `8090da8`；carrier=shared-runner |
+| integration（系统内） | 已执行 | andops **29 pass**；同 fp `8090da8` |
+| e2e | 已执行 | 整包 **1 pass**（build → up → check → smoke → recycle ×2 → 入口契约）；同 fp `8090da8` |
+| static | 已执行 | `shell-syntax` rc=0；同 fp `8090da8` |
 
 ### T2 豁免（独立人工确认）
 
@@ -75,14 +78,16 @@
 |----|------|--------|------|
 
 - 未落行 = 未豁免，按 delivery 全层执行。
+- 本轮无豁免：delivery 全层（unit / systest / e2e）+ static 全跑。
 
 ### T2 证据门禁
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 | 证据入库前复跑 |
-| `check_norms.py` | 待 T2 | 参数 = 仓库根 |
-| `check_core_snapshot.py` | 待 T2 | 红则先跑 `sync_core_snapshot.py` |
+| `check_issue_ledger.py` | rc=0 | 9 条 close（F 6 + D 3）；投影 ≡ render(events) 对拍通过 |
+| `check_demand_backlog.py` | rc=0 | D-16 / D-17 / D-18 按 D 册 schema 重放后通过 |
+| `check_norms.py` | rc=0 | errors=0 / warnings=11（既有跨层引用 advisory，非本轮引入） |
+| `check_core_snapshot.py` | rc=0 | 快照 19 件权威对拍通过 |
 
 ## 生命周期对象清单
 
@@ -144,7 +149,10 @@
 | 合并（rebind） | `.dsh/machines/115.env` 注释块 content 冲突；两侧 `HOST` 同为 `10.126.126.1`，按 master 已提交注释解决并提交 `f034ae34`；相对分支仅注释与 `active=115` 两处差异 |
 | 回收（deploy 目标机工作树） | 目标机 `~/.andops/worktrees/andops/feature/deploy-entry-family` 含未提交 / 未跟踪证据件，`git worktree remove` 拒绝；未用 `--force`，记 `blocked-human` 交 `and-feature-discard` 逐对象授权 |
 | 校验（lifecycle） | `check_lifecycle_object_list.py` 报 24 处既有 schema 违规（`2026.11.25-closeout-gate-consistency` / `2026.11.25-evidence-reclaim-chain`），非本轮引入；本轮 3 个实例无新增违规 |
-| 集成验证 | T2 待执行（本报告骨架阶段） |
+| 集成验证（T2） | 已执行：check / build / up / unit / systest / e2e / static 全绿，无未就绪；证据 21 件回传 |
+| 台账（D 册 close 事件） | 首轮 3 条 D close payload 缺「结果 / 依据 / 日期」→ 投影空行与编号重复；已移除 4 条坏事件并重渲染，再按 D 册 schema 重放正确 3 条；`check_issue_ledger` / `check_demand_backlog` 复绿 |
+| 回收（closeout 目标机工作树） | 收尾发现 101 `/root/.andops/worktrees/andops/closeout-gate-shortcut` 仍注册（101 转 SSH 不可达），未回收；交 `and-feature-discard` 兜底 |
+| 回收（T2 隔离树） | 115 `master-t2-20261128-110500` 留未跟踪证据副本；证据已回传 21 件，工作树待清理（交 tidy / discard） |
 
 ## 图例
 
