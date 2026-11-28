@@ -38,7 +38,7 @@
 | 8. 构建/部署 | 执行 | `build`（零清单幂等成功，零镜像）；`up` 幂等建 `andops-feature-rebind-machine-115-entry-address`（零工作负载） |
 | 9. 系统内 / 端到端 | 执行 | systest：`andops-systest-andops-ec644b76` complete rc=0，29 例全过（含 `env-ready-read-face.test.sh` 新用例 (9)）；e2e：build → up → check → smoke → recycle ×2 → entry-contract，rc=0，`latest/e2e` pass |
 | 10. 证据 | 执行 | 39 件回传（`latest/` + `runs/`）：文件名集合相等、逐件 `git hash-object` 相等、目标树 `git status --porcelain -uall` 空（目标树 reset 至最终提交 `5fb3d373`）；static `latest/checks/shell-syntax.json` rc=0 |
-| 11. 提交并推送 | 执行 | 提交 `444bc2d0`（证据 + 报告 + C 实例 + 副本同步）→ `92c5510f..444bc2d0` 推送；重跑轮 `5fb3d373` 再推 → 目标机 reset 至该提交 |
+| 11. 提交并推送 | 执行 | 提交 `444bc2d0`（证据 + 报告 + C 实例 + 副本同步）→ 推送；重跑轮 `5fb3d373` 再推；报告修订 `f26e3067` 为最终 tip（目标机 reset 至该提交，`status` 空） |
 
 ## 偏差记账
 
