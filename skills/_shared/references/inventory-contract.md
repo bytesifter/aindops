@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/inventory-contract.md @ a71982667a59 -->
+<!-- andops:snapshot from norms/core/inventory-contract.md @ 6433bb0071c4 -->
 # 盘点模块契约（worktree_inventory.py）
 > 类型：**契约**
 

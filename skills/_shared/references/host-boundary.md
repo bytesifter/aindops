@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/host-boundary.md @ d45f59fb0bb5 -->
+<!-- andops:snapshot from norms/core/host-boundary.md @ 16400337d165 -->
 # 宿主边界表（host-boundary）
 > 类型：**契约**
 
