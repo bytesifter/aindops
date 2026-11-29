@@ -2,7 +2,7 @@
 
 - 分支：`feature/converge-article-docs`
 - 档位：`delivery`
-- 代码指纹：`33d02a0aff609e093b3822a62ebe6340ea899df64bcf42827c54ae8e3be7c134`
+- 代码指纹：`83474ff48a477c5e6ef3e63564a4b64e2be829dd6ad54d65060a46358277b203`
 - 核对范围：第 3/4 门口径的 4 个携带 change（本步重取，非前置门禁快照）
 - 核对方式：`openspec validate`（4 绿）+ change 声明面 vs `git diff master...HEAD` 实际路径逐条对照
 

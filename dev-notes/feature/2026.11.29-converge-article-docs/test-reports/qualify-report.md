@@ -5,7 +5,7 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.11
-- 代码指纹：33d02a0aff609e093b3822a62ebe6340ea899df64bcf42827c54ae8e3be7c134
+- 代码指纹：83474ff48a477c5e6ef3e63564a4b64e2be829dd6ad54d65060a46358277b203
 
 ## 要点（先看这里）
 
@@ -32,12 +32,12 @@
 | 2. 同步主干 | 执行 | merge master → `30db0cc6`，无冲突；master_ahead=0 |
 | 3. 冲突解决 | 不适用 | 无冲突 |
 | 4. 一致性核对 | 执行 | 可复核 CRITICAL 数 **0**；明细落 `consistency-report.md` |
-| 5. 推送 | 执行 | `origin/feature/converge-article-docs = 814e54cc`（先推后拉，目标机可 fetch） |
+| 5. 推送 | 执行 | 首次 `origin/feature/converge-article-docs = 814e54cc`；证据稳定点重推 `70d673a8`（先推后拉，目标机可 fetch） |
 | 6. 检出 | 执行 | 115 base clone fetch + worktree add；`git status -uall` 空 |
 | 7. 单元测试 | 执行 | unit/andops pass 799、unit/cli pass 120（2 skip） |
 | 8. 构建/部署 | 执行 | build 零镜像幂等成功；up 幂等确保 ns `andops-feature-converge-article-docs` |
 | 9. 系统内 / 端到端 | 执行 | systest pass 29 套件；e2e pass 1（全动词演练） |
-| 10. 证据 | 执行 | `latest/`（4 层 + checks）与 `runs/` 回传 21 件；目标树 `git status -uall` 空；static rc=0 |
+| 10. 证据 | 执行 | `latest/`（9 件：4 层 + checks）与 `runs/`（24 件，含首轮）回传；目标树 `git status -uall` 空；static rc=0 |
 | 11. 提交并推送 | 执行 | 本报告、证据、lifecycle 与内容面修正随分支提交推送 |
 
 ## 偏差记账

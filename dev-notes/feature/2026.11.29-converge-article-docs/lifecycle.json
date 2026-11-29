@@ -81,14 +81,14 @@
     {
       "object_id": "feat-commit",
       "object_type": "commit",
-      "identity_value": "814e54ccf",
+      "identity_value": "70d673a88",
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
       "state": "active",
       "last_action": "push",
       "next_action": "merge",
-      "evidence": "被测提交 814e54cc（实现 c9028da0 + master 合并 30db0cc6 + 内容面修正 814e54cc）；验证产物随本 C 表同笔提交；origin 已推",
+      "evidence": "被测提交 70d673a8（实现 c9028da0 + master 合并 30db0cc6 + 内容面修正 814e54cc + 证据提交 3c228c1f + C 表去指纹化 70d673a8）；验证产物随本 C 表同笔提交；origin 已推",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
