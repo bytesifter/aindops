@@ -61,8 +61,8 @@
 | D-16 | 已交付 | 已交付：非程序改动短路测试与环境链（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca704640ded8d065d697851262f6） | 2026-11-28 |
 | D-17 | 已交付 | 已交付：admit T2 同树短路 / 覆盖口径（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca704640ded8d065d697851262f6） | 2026-11-28 |
 | D-18 | 已交付 | 已交付：准入三件套语义复判指纹承继（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca704640ded8d065d697851262f6） | 2026-11-28 |
-| D-40 |  | 已交付：§3.10 代码引用可定位两形态（地址式 / 嵌入式）+ 机械候选 / llm 分层判据（add-article-code-ref-addressability） |  |  |
-| D-42 |  | 已交付：articles 产物形态 / 系列索引义务 / 存量豁免闭集与命名纪律（unify-articles-product-shape） |  |  |
+| D-40 | 已交付 | 已交付：§3.10 代码引用可定位两形态（地址式 / 嵌入式）+ 机械候选 / llm 分层判据（add-article-code-ref-addressability） | add-article-code-ref-addressability（归档 openspec/changes/archive/2026-11-29-add-article-code-ref-addressability，merge 0a872c4e887a110a94b9a510cffbf85d017ec321） | 2026-11-29 |
+| D-42 | 已交付 | 已交付：articles 产物形态 / 系列索引义务 / 存量豁免闭集与命名纪律（unify-articles-product-shape） | unify-articles-product-shape（归档 openspec/changes/archive/2026-11-29-unify-articles-product-shape，merge 0a872c4e887a110a94b9a510cffbf85d017ec321） | 2026-11-29 |
 
 
 **最后更新**：2026-11-29
