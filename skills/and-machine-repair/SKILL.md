@@ -1,6 +1,6 @@
 ---
 name: and-machine-repair
-version: .0.8.1
+version: 0.8.1
 description: "测试机基线修复（仅 andops · 用户输入驱动）：对既有偏差按同一能力单元集与 `pre` 拓扑序重新规划供给（幂等），收敛回基线并末段只读判定；破坏性动作显式确认，环境级破坏经机主闸门。当用户要求修复测试机偏差、把机器拉回基线时使用。反触发：首次供给 / 初始化（走 and-machine-provision）、只读观测（走 and-machine-observe）、退役回收（走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:

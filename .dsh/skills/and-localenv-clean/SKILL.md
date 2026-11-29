@@ -1,6 +1,6 @@
 ---
 name: and-localenv-clean
-version: .0.7.1
+version: 0.7.1
 description: "本机磁盘与应用状态清理（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 clean——年龄门 / 逐文件扫描 / 官方命令 / 提权门 / 应用状态回收（项目档案 / worktree 注册表 / 孤儿会话 / 数据库备份，经 app-reclaim 适配器执行并产出回滚脚本）；deny-list 是硬地板，删除前复验，未知目录与孤儿只进建议箱。一次运行只执行 clean。当用户要求清理本机磁盘垃圾、释放 C 盘空间、清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站、清理 agent 应用历史状态时使用。反触发：迁移 / 搬运 / 改道（走 and-localenv-migrate）、远程测试机治理（走 and-machine-provision / and-machine-repair）、项目环境 / worktree / 会话收敛（走 and-env-tidy）、分区调整 / 卷管理 / 硬件故障。"
 metadata:
   distribute: false

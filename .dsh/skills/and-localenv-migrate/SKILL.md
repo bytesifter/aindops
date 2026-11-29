@@ -1,6 +1,6 @@
 ---
 name: and-localenv-migrate
-version: .0.7.1
+version: 0.7.1
 description: "本机缓存与工作目录迁移（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 migrate——预检 → 搬运 / 改道（config-redirect / move-link / official-relocate）→ 对账，失败回滚并记账；系统目录禁迁移，deny-list 是硬地板，必须显式指定目标。一次运行只执行 migrate。当用户要求把缓存或工作目录迁到其他卷、建立重定向时使用。反触发：清理 / 删除（走 and-localenv-clean）、远程测试机治理（走 and-machine-provision / and-machine-repair）、项目环境 / worktree 收敛（走 and-env-tidy）、分区调整 / 卷管理 / 磁盘扩容 / 硬件故障。"
 metadata:
   distribute: false

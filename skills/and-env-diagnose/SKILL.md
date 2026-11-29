@@ -1,6 +1,6 @@
 ---
 name: and-env-diagnose
-version: .0.1.1
+version: 0.1.1
 description: "项目五面只读诊断（执行入口=当前项目，可分发）：对配置（声明面根 / 机器声明面 / 项目层面 deploy 配置）· skill（工具面 / 副本 / 漂移）· 机器（环境就绪经入口 check --json + 机器底座只读转述）· 项目实现（入口契约可观测形态）· 制品（镜像清单与命名）逐面产出绿 / 红 / 跳过 + 原因，并出就绪度报告（`--json` 机器读面）。只读：不修复、不整备、不动机器。当用户要求检查项目配置与就绪、and init/update 后上手诊断时使用。反触发：配置修复（走 and-env-fix）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复 / 回收（走 and-machine-provision）、机械安装 / 更新（走 and CLI）、部署环境诊断（走 and-feature-qualify / and-feature-admit / and-env-tidy）。"
 metadata:
   requires:

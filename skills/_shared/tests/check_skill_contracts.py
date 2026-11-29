@@ -75,6 +75,8 @@ CHAPTER_PATTERNS = (
 # I7 frontmatter 许可集（§三 必含/可含 + §二 distribute 标记）
 TOP_LEVEL_FIELDS = {"name", "version", "description", "metadata"}
 METADATA_FIELDS = {"requires", "distribute"}
+# I7 版本形态（台账 F-123；`version` 是行为契约的唯一版本锚，须为三段 x.y.z）
+_VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
 # I6a / I6b / I6c / I6d 入参表形态（判据：`norms/core/AGENTS-skill.md` §三；样例：`_shared/references/skill-input-contract.md`）
 INPUT_TABLE_COLUMNS = ("参数", "必填", "默认", "类型", "引擎绑定", "缺席行为")
@@ -618,6 +620,11 @@ def frontmatter_issues() -> list[str]:
             continue
         for field in sorted(set(data) - TOP_LEVEL_FIELDS):
             issues.append(f"{rel(skill_md)}：frontmatter 顶层字段 `{field}` 不在许可集")
+        version = data.get("version")
+        if version in (None, ""):
+            issues.append(f"{rel(skill_md)}：frontmatter 缺 version")
+        elif not _VERSION_RE.match(str(version).strip()):
+            issues.append(f"{rel(skill_md)}：version 形态非法（须 x.y.z）：{version}")
         metadata = data.get("metadata")
         if metadata is not None and not isinstance(metadata, dict):
             issues.append(f"{rel(skill_md)}：metadata 非映射")

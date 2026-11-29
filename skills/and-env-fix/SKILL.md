@@ -1,6 +1,6 @@
 ---
 name: and-env-fix
-version: .0.1.1
+version: 0.1.1
 description: "项目配置智能修复（执行入口=当前项目，可分发）：先跑只读五面诊断取红项，只对**配置问题**（缺补 / 错正 / 错位 / 不自洽）在白名单内生成或修正声明（经确认 · 幂等 · 复检为绿）；能力问题只报告与引导，[禁止] 改实现、[禁止] 动机器。当用户要求修复 AndOps 在本项目的配置缺失或错误时使用。反触发：只读诊断（走 and-env-diagnose）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复（走 and-machine-provision / and-machine-repair）、机械安装 / 更新（走 and CLI）、部署缺陷（走项目自身）。"
 metadata:
   requires:

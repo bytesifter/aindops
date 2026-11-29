@@ -65,3 +65,14 @@
 
 **最后更新**：2026-11-29
 **版本**：0.1.0
+
+## 9. 版本锚复位（change `normalize-skill-version-anchor` / 台账 F-123）
+
+- 形态断言已落 `check_skill_contracts.py`（`_VERSION_RE = ^[0-9]+\.[0-9]+\.[0-9]+$`），四态用例（合法 / 首点 / 两段 / 四段 / 缺字段）五条归入 `test_check_skill_contracts.py`；`python -m pytest skills/_shared/tests/test_check_skill_contracts.py -q` = 43 passed。
+- 复位范围：`skills/and-*/SKILL.md` 25 份，只去前导点、数字不动（`.0.4.1` -> `0.4.1`）；3 份合法值（`0.14.0` / `0.4.0` / `0.2.0`）零改动。
+- 逐份对拍（两树 56 份）：合法 `x.y.z` = **56**，非法 = **0**。
+- 镜像同步：`local_copy_sync.py` mirrored=28；`check_skill_copy_sync.py` rc=0；`.dsh` 侧 `^version: \\.` 命中 0。
+- 断言先红后绿：实现断言后 `check_skill_contracts.py` 报 25 份畸变（预期），复位后 rc=0。
+
+**最后更新**：2026-11-29
+**版本**：0.1.1

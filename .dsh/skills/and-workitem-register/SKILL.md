@@ -1,6 +1,6 @@
 ---
 name: and-workitem-register
-version: .0.3.1
+version: 0.3.1
 description: "工作项台账登记（能力 · 治理线单写者 · 执行入口=master worktree）：读入「实施发现 + 待登记清单」，查重后判定 D/F 类型并写入 dev-notes/issues.md / backlog.md（编号稳定、证据可指认），输出登记结果供调用方报告留痕，写动作以独立提交结束。当收口 / 治理中发现需入台账的事项、要把报告里的待登记清单落库时使用。反触发：定级（走 and-workitem-grade）、关闭（走 and-workitem-close）、派发（走 and-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:

@@ -1,6 +1,6 @@
 ---
 name: and-machine-retire
-version: .0.8.1
+version: 0.8.1
 description: "测试机退役 / 软拆（仅 andops · 环境级破坏）：经机主闸门两段式（确认单 + 回执）放行后，按档位重置集群与控制面下电，回收机器域对象并留痕；破坏性动作显式确认。当用户要求退役测试机、重置集群、软拆机器时使用。反触发：供给 / 初始化（走 and-machine-provision）、修复（走 and-machine-repair）、只读观测（走 and-machine-observe）、项目对象回收（走 and-env-tidy / and-feature-discard）、生产部署（不在范围）。"
 metadata:
   requires:

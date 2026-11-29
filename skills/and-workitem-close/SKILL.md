@@ -1,6 +1,6 @@
 ---
 name: and-workitem-close
-version: .0.4.1
+version: 0.4.1
 description: "工作项台账关闭（能力 · 治理线单写者 · 执行入口=master worktree）：单件 / 手工通道——把指定条目移入索引段，写关闭依据与日期；批量归口在 and-feature-admit 归档阶段（按承接反查、幂等执行），本 skill 供无承接行的手工关闭与单件补关。写动作以独立提交结束。当需要手工关闭某条台账项、或补齐单件关闭时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、派发（走 and-workitem-dispatch）、批次关闭（走 and-feature-admit）、准出 / 准入 / 看管 / 废弃主流程（走 and-feature-qualify / and-feature-admit / and-env-tidy / and-feature-discard）。"
 metadata:
   requires:
