@@ -11,7 +11,7 @@
 | 类型 | 受众 | 回答的问题 | 规范类型（`AGENTS-docs` §1.3） | 权威入口 |
 |---|---|---|---|---|
 | **charter** | 决策者 | 为什么做、是什么、做到哪、还差什么 | 产品层（§1.3 未列，待裁决） | [charter.md](charter.md) |
-| **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | 架构文档（应用 / 部署 / 技术 / 集成） | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) |
+| **architecture** | 维护者 / 决策者 | 系统是什么、怎么运转、未来怎么扩展 | 架构文档（业务 / 应用 / 部署 / 数据 / 技术 / 集成） | [architecture/system-model.md](architecture/system-model.md) / [architecture/compatibility.md](architecture/compatibility.md) |
 | **technical** | 维护者 | 具体怎么做（schema / 契约 / 引擎） | 参考 / 教程 | [technical/mode-system/README.md](technical/mode-system/README.md) / [technical/report-renderer/README.md](technical/report-renderer/README.md) |
 | **guide** | 项目方 / 操作者 | 怎么用、怎么接入、怎么扩展 | 教程文档 | [user-guide/operator.md](user-guide/operator.md) |
 | **reference** | 所有人 | 查表（环 / 对象 / 矩阵 / schema / skill / 契约） | 参考文档 | [reference/loops.md](reference/loops.md) / [reference/objects.md](reference/objects.md) / [reference/skill-map.md](reference/skill-map.md) / [reference/norm-map.md](reference/norm-map.md) |
@@ -47,6 +47,7 @@ docs/
 ├─ architecture/
 │   ├─ README.md                     # 架构导航
 │   ├─ system-model.md               # 决策层：五环 + 对象登记 + 6 权限 + 环间接口 + 扩展缝
+│   ├─ data-model.md                       # 参考层：数据面（台账 / 证据 / 声明）
 │   ├─ compatibility.md              # 决策层：Port / Adapter / 兼容矩阵 / 版本
 │   ├─ deployment.md                 # 参考层：物理拓扑与参考 adapter
 │   └─ technology.md                 # 参考层：技术栈与检查器
@@ -83,6 +84,7 @@ docs/
 |---|---|---|
 | [charter.md](charter.md) | 产品身份、五环、权限、按环现状、范围 | 已建（读者 / 不覆盖已补） |
 | [architecture/system-model.md](architecture/system-model.md) | 五环 + 环三部分 + 对象登记 + 6 权限 + 环间接口 + 扩展缝 | 已建 |
+| [architecture/data-model.md](architecture/data-model.md) | 数据面：台账 / 证据 / 声明的模型、存储与流转 | 已建 |
 | [architecture/compatibility.md](architecture/compatibility.md) | Port / Adapter、兼容矩阵、版本与一致性测试 | 已建 |
 | [architecture/README.md](architecture/README.md) | 架构族导航 | 已建 |
 | [architecture/deployment.md](architecture/deployment.md) | 物理拓扑、参考 adapter | 已建 |
@@ -122,6 +124,6 @@ docs/
 - **元数据**：每份文档 [必须] 含 `定位 / 读者 / 不覆盖`；[推荐] 含 `类型 / 权威 / 版本`；结尾 [必须] 含 `最后更新` 与 `版本`。
 - **链接可达**：`docs/README.md` 的链接 [必须] 指向存在文件；待建文档标「待建」且不加链接。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-29
 **版本**：1.3.0
-**相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[architecture/README.md](architecture/README.md)（架构导航）
+**相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/data-model.md](architecture/data-model.md)（数据面）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[architecture/README.md](architecture/README.md)（架构导航）
