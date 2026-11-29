@@ -1,0 +1,67 @@
+# 一致性核对：行尾策略（change `add-eol-policy` / 台账 F-26）
+
+## 1. 策略面
+
+- 新增 `.gitattributes`（仓库根），提交 `2d236fdf`：
+  - `* text=auto eol=lf`——文本一律 LF 入库、检出亦为 LF。
+  - 二进制后缀 `*.png` / `*.jpg` / `*.jpeg` / `*.gif` / `*.ico` / `*.zip` / `*.gz` / `*.pdf` → `binary`（`-text -diff -merge`）。
+- 属性生效实证（2026-11-29 本树）：
+  - `git check-attr text eol -- skills/_shared/data_plane.py` → `text: auto`、`eol: lf`
+  - `git check-attr text -- articles/a.png` / `docs/b.pdf` / `docs/b.zip` → `text: unset`（binary 宏生效；路径不存在亦可查）
+- 解析面已无告警：`.gitattributes` 不支持行内注释，本轮首版写成行内注释被 git 判 `# is not a valid attribute name`，已改为整行注释 + 裸模式行，复检零告警。
+
+## 2. 二进制名单实例数（任务 1.2）
+
+| 后缀 | 仓内跟踪文件实例 | 处置 |
+|---|---|---|
+| `png` / `jpg` / `jpeg` / `gif` / `ico` | 0 | 文件内标「预置（当前无实例）」 |
+| `zip` / `gz` | 0 | 同上 |
+| `pdf` | 0 | 同上 |
+
+判据：`git ls-files` 全扫 7354 件（含本轮新增 2 件），逐后缀匹配计数为 0；名单按「明确会引入」预置，每条带说明注释。
+
+## 3. 索引归一（任务 2.1 / 2.2 / 2.3）
+
+- `git add --renormalize .` rc=0；**未产生任何既有文件的行尾变更**——暂存面仅 `.gitattributes`（新增）与 `tasks.md`（勾选），即索引面原本已全 LF，无待归一内容。
+- 内容级差异复核：`git diff --cached --ignore-cr-at-eol` 对既有文件为空（归一前后内容一致）。
+- 索引面终态：`git ls-files --eol` 全量 7354 件，`i/crlf = 0`。
+- 工作区终态：`git status --porcelain` 为空（无行尾引发的脏面）。
+
+## 4. 三列读面（任务 3.1）
+
+| 项 | 实测值 |
+|---|---|
+| 跟踪文件总数 | 7354 |
+| 索引面 `i/crlf` | 0 |
+| 工作区 `w/crlf` | 6923 |
+| 工作区 `w/lf` | 19（本轮新建 / 重新检出的文件） |
+| 属性列 `text=auto eol=lf` | 7354（全量命中） |
+
+- 文本类 20 份抽样：索引全 `i/lf`、属性列全 `text=auto eol=lf`；工作区多数仍 `w/crlf`。
+- **为什么工作区仍是 `w/crlf`**：存量检出是在 `.gitattributes` 之前落到磁盘的；`eol=lf` 只在下一次检出时生效，`git checkout -- .` 与 `git checkout-index -f -a` 对「内容等价」的文件是空操作。
+- **单文件实证（策略确实生效）**：删除 `skills/_shared/data_plane.py` 后 `git checkout -- <file>`，该文件由 `w/crlf` 转为 `i/lf w/lf`，工作区 `w/crlf` 计数 6924 → 6923。证明连续重新检出即可全量转 LF，且不改内容。
+- 二进制 3 份抽样：仓内无二进制实例（见 §2），改以 `git check-attr` 对三条后缀路径取证（`text: unset`），实例抽样记 **N/A（无实例）**。
+
+## 5. 内容不变（任务 3.2）
+
+- `git diff --ignore-cr-at-eol --stat` 为空。
+- `git status --porcelain` 为空。
+- 结论：本轮零内容变更，只有策略声明面新增。
+
+## 6. 六检查器（任务 4.1）
+
+`check_norms.py` / `check_norm_map.py` / `check_core_snapshot.py` / `check_docs.py` / `check_skill_contracts.py` / `check_skill_copy_sync.py` 六条命令均 rc=0。
+
+## 7. 迁移说明（任务 3.3，不改他人工作区）
+
+1. **旧 clone 如何采纳 LF**：重新检出即可（`git rm --cached -r . && git reset --hard`，或重新 clone）。不重写历史、不改远端对象，索引面本就全是 LF，因此无需重跑任何提交。
+2. **编辑器保存 CRLF 的反馈**：`eol=lf` 生效后，用强制 CRLF 的编辑器保存文件会立刻显示为「已修改」——这是策略在示警，不是脏；按 LF 保存即消失。
+3. **不重写历史**：无 `filter-branch`、无重写式 rebase；本轮 `git add --renormalize` 也未产生既有文件的索引变更。
+
+## 8. 边界复核（任务 4.2）
+
+- 本 change 的改动集 = `.gitattributes`（新增）+ `openspec/changes/add-eol-policy/tasks.md`（勾选）+ 本证据件（`dev-notes/feature/2026.11.29-norm-gate-hygiene/test-reports/consistency-report.md`）。
+- 未触碰 `.gitignore`，无历史重写痕迹。
+
+**最后更新**：2026-11-29
+**版本**：0.1.0

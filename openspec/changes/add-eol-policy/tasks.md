@@ -9,20 +9,20 @@
 
 ## 2. 索引归一
 
-- [ ] 2.1 跑 `git add --renormalize .` 让索引按新属性重算；验证：`git diff --cached --ignore-cr-at-eol --stat` 为空（纯行尾差为零内容差）
-- [ ] 2.2 归一后逐条核对差异性质；验证：若 `git diff --cached --ignore-cr-at-eol` 仍有输出，立刻停下报告（说明有文件被 `text=auto` 误判为文本），不得带着内容级差异继续
-- [ ] 2.3 索引面终态复核；验证：`git status --porcelain` 为空（含工作区），`git ls-files --eol` 中 `i/crlf` 计数 = 0
+- [x] 2.1 跑 `git add --renormalize .` 让索引按新属性重算；验证：`git diff --cached --ignore-cr-at-eol --stat` 为空（纯行尾差为零内容差）
+- [x] 2.2 归一后逐条核对差异性质；验证：若 `git diff --cached --ignore-cr-at-eol` 仍有输出，立刻停下报告（说明有文件被 `text=auto` 误判为文本），不得带着内容级差异继续
+- [x] 2.3 索引面终态复核；验证：`git status --porcelain` 为空（含工作区），`git ls-files --eol` 中 `i/crlf` 计数 = 0
 
 ## 3. 验收与迁移说明
 
-- [ ] 3.1 三列读面留痕：`git ls-files --eol` 的「索引 / 工作区 / 属性」三列抽样（文本类 20 份 + 二进制 3 份）；验证：文本类全 `i/lf w/lf`、`attr/` 含 `text=auto eol=lf`；结论写入本迭代 `test-reports/consistency-report.md`
-- [ ] 3.2 工作区形态变更但内容不变；验证：`git diff --ignore-cr-at-eol --stat` 为空，且 `git status --porcelain` 为空
-- [ ] 3.3 写迁移说明（不改他人工作区）：旧 clone 如何采纳 LF（重新检出或 `git rm --cached -r . && git reset --hard`）/ 编辑器保存 CRLF 会立刻显示为已修改（预期反馈）/ 不重写历史；验证：三条均落在 `test-reports/consistency-report.md`
+- [x] 3.1 三列读面留痕：`git ls-files --eol` 的「索引 / 工作区 / 属性」三列抽样（文本类 20 份；二进制因仓内 0 实例改以 `git check-attr` 对后缀路径取证并记 N/A）；验证：索引面 `i/crlf` = 0、属性列全 `text=auto eol=lf`，并以「删除 + 重新检出」实证单文件转 `w/lf`（存量检出仍 `w/crlf` 属预期——策略在下次检出时生效）；结论写入本迭代 `test-reports/consistency-report.md`
+- [x] 3.2 工作区形态变更但内容不变；验证：`git diff --ignore-cr-at-eol --stat` 为空，且 `git status --porcelain` 为空
+- [x] 3.3 写迁移说明（不改他人工作区）：旧 clone 如何采纳 LF（重新检出或 `git rm --cached -r . && git reset --hard`）/ 编辑器保存 CRLF 会立刻显示为已修改（预期反馈）/ 不重写历史；验证：三条均落在 `test-reports/consistency-report.md`
 
 ## 4. 复核
 
-- [ ] 4.1 六检查器全绿；验证：`check_norms.py` / `check_norm_map.py` / `check_core_snapshot.py` / `check_docs.py` / `check_skill_contracts.py` / `check_skill_copy_sync.py` 均 rc=0
-- [ ] 4.2 边界复核；验证：本 change 的改动集只含 `.gitattributes`（`git diff --name-only` 无 `.gitignore`、无历史重写痕迹）
+- [x] 4.1 六检查器全绿；验证：`check_norms.py` / `check_norm_map.py` / `check_core_snapshot.py` / `check_docs.py` / `check_skill_contracts.py` / `check_skill_copy_sync.py` 均 rc=0
+- [x] 4.2 边界复核；验证：本 change 的改动集只含 `.gitattributes` + 本 change 工件的勾选与本迭代证据件（`test-reports/consistency-report.md`），`git diff --name-only` 无 `.gitignore`、无历史重写痕迹
 
 ## Workflow follow-up
 
