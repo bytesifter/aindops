@@ -94,3 +94,27 @@
 
 **最后更新**：2026-11-29
 **版本**：0.1.2
+## 11. 规范迁移记录清点（change `audit-migration-logic-in-norms` / 台账 F-108）
+
+- 判据落条：根 `AGENTS.md` §六.6 增「一次性迁移记录」判据（动作方法 [禁止] 收进 norms；约定后果与文件修订记录保留），页脚 2026-11-29 / 4.16。
+- 清点面：`norms/` 全量（core 25 / flow 8 / team 14 + `agents-defaults.yaml` + `retired-names.yaml`），检索面 = `考古` / `迁移` / `退役` / `拆除` / `回填` / `还原` / `搬移` / `存量边界`，设计附录 18 行逐条复核。
+- 动作项 7 处全部完成：
+
+  | # | 位置 | 处置 | 结果 |
+  |---|---|---|---|
+  | 2 | `AGENTS-docs.md` §1.8 历史迭代目录 | 改写为冻结形态 | 保留类型要素（身份锚 / `legacy/` / `test-reports/` / 空迭代不回填），去时点与还原方法细目 |
+  | 3 | 同上 `:155` 存量地层考古收敛 | 删除 | 旧树路径 / 守恒核对 / 映射留痕叙述清零 |
+  | 4 | 同上 `:155` 无主文档处置 | 抽出独立条 | 常驻规则保留 |
+  | 5 | 同上 `:155` 回落收容退役 | 删除 | 现行结论（`EV_ROOT` 临时面）已在 `AGENTS-test-flow.md` §1.2 |
+  | 6 | 同上 `:155` 下游迁移指引 | 删除 | 本仓方法已由历史迭代 `test-reports/` 留痕 |
+  | 7 | `agents-defaults.yaml` layout 注释 | 改写 | 去时点与「原分支全 ref + merge 哈希 + 认领键清单 + 互引失效注记」 |
+  | 10 | `AGENTS-test.md:96` | 删迁移括注 | 改为「约定出处」，保留 team 层为来源 |
+
+- 复核不改 11 处（版本记录段 4 处按 D1 边界保留；`norm-ownership-contract` 3.x BREAKING 条原文已含「由 `and update` 一次性迁移」指针，判「已具备」未改；下游现行指引 `AGENTS-openspec.md` §4.3 保留；其余为约定后果）。
+- 时点叙述清零：三处已改写文件 `2026-11-08` / `2026-11-13` 命中均 0。
+- 边界：版本记录段 4 件、`AGENTS-openspec.md` §4.3、`retired-names.yaml`、`openspec/changes/archive/` 与 `dev-notes/` 全部零改动（`git status --porcelain` 为空）。
+- 机械：六检查器全绿（修改面含 `norms/` 与根 `AGENTS.md`；`check_norm_map` 成员 48 / 地图 48；`check_core_snapshot` 19 件对拍通过）。
+- `openspec/config.yaml` 的 `context` 无时点叙述（`2026-11` 命中 0），身份锚 token 保留，未改。
+
+**最后更新**：2026-11-29
+**版本**：0.1.3

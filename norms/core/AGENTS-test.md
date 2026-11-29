@@ -93,7 +93,7 @@
 
 ## 三、语言专项
 
-各语言测试框架约定（从 `./norms/team/AGENTS-code.md` §三 迁移）：
+各语言测试框架约定（约定出处：`./norms/team/AGENTS-code.md` §三）：
 
 | 语言 | 测试运行器与约定 | 证据适配（junit 从哪来） |
 |------|-----------------|------------------------|
@@ -110,7 +110,7 @@
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-11-23
-**版本**：2.16
+**最后更新**：2026-11-29
+**版本**：2.17
 **相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-project.md（细化链 / 临时文件）、./norms/team/AGENTS-code.md（代码规范）、./norms/core/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go
