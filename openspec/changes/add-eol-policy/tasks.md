@@ -4,8 +4,8 @@
 
 ## 1. 策略声明
 
-- [ ] 1.1 新建仓库根 `.gitattributes`：`* text=auto eol=lf` + 二进制后缀 `binary`（`*.png` / `*.jpg` / `*.jpeg` / `*.gif` / `*.ico` / `*.zip` / `*.gz` / `*.pdf`）+ 逐条理由注释；验证：`git check-attr text eol -- skills/_shared/data_plane.py` 输出 `text: auto` 与 `eol: lf`，`git check-attr text -- <任一匹配后缀文件>` 输出 `text: unset`
-- [ ] 1.2 复核二进制名单：逐条统计仓内实际匹配文件数；验证：每条给出计数，计数为 0 的后缀在文件内注释标「预置（当前无实例）」，不留无注释条目
+- [x] 1.1 新建仓库根 `.gitattributes`：`* text=auto eol=lf` + 二进制后缀 `binary`（`*.png` / `*.jpg` / `*.jpeg` / `*.gif` / `*.ico` / `*.zip` / `*.gz` / `*.pdf`）+ 逐条理由注释；验证：`git check-attr text eol -- skills/_shared/data_plane.py` 输出 `text: auto` 与 `eol: lf`，`git check-attr text -- <任一匹配后缀文件>` 输出 `text: unset`
+- [x] 1.2 复核二进制名单：逐条统计仓内实际匹配文件数；验证：每条给出计数，计数为 0 的后缀在文件内注释标「预置（当前无实例）」，不留无注释条目
 
 ## 2. 索引归一
 
