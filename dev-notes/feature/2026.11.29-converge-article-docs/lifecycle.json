@@ -133,7 +133,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": "gate",
-      "evidence": "status=pass；799 passed；fp=33d02a0a",
+      "evidence": "status=pass；799 passed",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -148,7 +148,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": "gate",
-      "evidence": "status=pass；120 passed / 2 skipped；fp=33d02a0a",
+      "evidence": "status=pass；120 passed / 2 skipped",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -163,7 +163,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": "gate",
-      "evidence": "status=pass；29 suites passed；fp=33d02a0a；workers=1",
+      "evidence": "status=pass；29 suites passed；workers=1",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -178,7 +178,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": "gate",
-      "evidence": "status=pass；1 case passed；fp=33d02a0a",
+      "evidence": "status=pass；1 case passed",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -193,7 +193,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": "gate",
-      "evidence": "rc=0；fp=33d02a0a",
+      "evidence": "rc=0",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
