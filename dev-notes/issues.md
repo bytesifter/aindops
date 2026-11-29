@@ -14,7 +14,6 @@
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
 | F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(align-closeout-testplan-prose) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立 |
-| F-26 | 环境 | 无行尾策略：`core.autocrlf=true` 且无 `.gitattributes`，Windows 工作区常驻 CRLF 脏 | 12 个 `.dsh/skills` 文件 `git status` 为 M，而 `git diff --ignore-cr-at-eol` 为空 | master 被判「脏 → solidify」，准入反复做前置归一；易误判他人在途 | 61 [3,4,1,3,5] | P1 | 已派发(add-eol-policy) | 承接: 2026.11.29-norm-gate-hygiene/norm-gate-hygiene/feature/norm-gate-hygiene；落地计划（原拟立）：`add-eol-policy`（拟立） |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 已派发(conform-qualify-report) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立；余项 = 报告体例校验器或明确的冻结豁免口径 |
 | F-08 | skill | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 30 [2,1,0,1,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 补 5.2；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
 | F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 27 [2,1,0,0,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
@@ -204,7 +203,8 @@
 | F-65 | 已交付：归档门槛 13 条余项逐条定界并落承接清单；运行级项按目标机门槛留痕，不记作已执行（carry-closeout-threshold-tasks） | carry-closeout-threshold-tasks（归档 openspec/changes/archive/2026-11-29-carry-closeout-threshold-tasks，merge 009dd2d053379829131f1f437e8d19fb64142928） | 2026-11-29 |
 | F-176 | 已交付：台账写链 append 后自担推送，结果五档可判（pushed / deferred / skipped_*）（wire-ledger-push-after-append） | wire-ledger-push-after-append（归档 openspec/changes/archive/2026-11-29-wire-ledger-push-after-append，merge 009dd2d053379829131f1f437e8d19fb64142928） | 2026-11-29 |
 | F-184 | 已交付：承接载体四态判定 + stale 出口建议 + legacy 只减不增，两派生入口共用单一实现（fix-inflight-carrier-closure） | fix-inflight-carrier-closure（归档 openspec/changes/archive/2026-11-29-fix-inflight-carrier-closure，merge 009dd2d053379829131f1f437e8d19fb64142928） | 2026-11-29 |
+| F-26 | 已交付：仓库行尾策略声明 .gitattributes（* text=auto eol=lf + binary 宏）（add-eol-policy） | add-eol-policy（归档 openspec/changes/archive/2026-11-29-add-eol-policy，merge 085180f7c758c26d311a4a6bdd36ea86c35fa2de） | 2026-11-29 |
 
 
 **最后更新**：2026-11-29
-**版本**：e453
+**版本**：e454
