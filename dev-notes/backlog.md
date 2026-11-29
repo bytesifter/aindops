@@ -65,5 +65,5 @@
 | D-18 | 已交付 | 已交付：准入三件套语义复判指纹承继（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca704640ded8d065d697851262f6） | 2026-11-28 |
 
 
-**最后更新**：2026-11-28
-**版本**：e435
+**最后更新**：2026-11-29
+**版本**：e436
