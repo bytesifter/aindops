@@ -137,6 +137,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import declaration_root  # noqa: E402  （共享模块：声明面根探测，规则唯一权威）
+import repo_root  # noqa: E402  （共享模块：仓库根解析唯一原语，判据来源 F-173）
 import dev_notes_layout as layout  # noqa: E402  （共享模块：模板解析 + 迭代目录命名）
 import worktree_branch_changes as wbc  # noqa: E402  （共享模块：worktree 携带 change 口径单一权威）
 
@@ -412,8 +413,17 @@ def load_fingerprint_excludes(root):
         return None
 
 
+# 仅**最后兜底**：正常路径由 `repo_root.resolve` 给出——分发副本位于 `<repo>/.dsh/skills/_shared/`，
+# `parents[2]` 会解析到 `<repo>/.dsh/`、读不到 `norms/agents-defaults.yaml`（F-173 缺陷）。
 _MODULE_ROOT = Path(__file__).resolve().parents[2]
-FINGERPRINT_EXCLUDES = load_fingerprint_excludes(_MODULE_ROOT) or _FINGERPRINT_EXCLUDES_FALLBACK
+
+
+def _defaults_root():
+    """默认值文件的读取根：仓库根优先，解析失败回模块位置兜底。"""
+    return repo_root.resolve(Path(__file__)) or _MODULE_ROOT
+
+
+FINGERPRINT_EXCLUDES = load_fingerprint_excludes(_defaults_root()) or _FINGERPRINT_EXCLUDES_FALLBACK
 
 _UNSET = object()
 
@@ -686,20 +696,14 @@ def load_gate_paths(root):
 
 
 def _resolve_repo_root(anchor):
-    """按**仓库根**解析默认值文件位置。
+    """按**仓库根**解析默认值文件位置（薄委托 `repo_root.resolve`，单份实现）。
 
     [禁止] 按模块位置推根（`parents[2]`）：分发副本位于 `<repo>/.dsh/skills/_shared/`，
     会解析到 `.dsh/`、读不到 `norms/agents-defaults.yaml`（F-173 同族缺陷）。
     次序：`git rev-parse --show-toplevel` -> 沿父链找含 `norms/agents-defaults.yaml` 的目录；
     两途皆不可得返回 None（调用方走内置兜底）。
     """
-    anchor = Path(anchor).resolve()
-    top = _git_ok(anchor, ["rev-parse", "--show-toplevel"])
-    candidates = ([Path(top.strip())] if top else []) + [anchor] + list(anchor.parents)
-    for cand in candidates:
-        if (cand / _DEFAULTS_REL).is_file():
-            return cand
-    return None
+    return repo_root.resolve(anchor)
 
 
 def gate_paths_for(dirpath, root=None):

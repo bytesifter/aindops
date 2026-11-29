@@ -76,3 +76,21 @@
 
 **最后更新**：2026-11-29
 **版本**：0.1.1
+## 10. 引擎取根统一（change `align-fingerprint-scheme-replica-root` / 台账 F-173）
+
+- 新增 `skills/_shared/repo_root.py`：`resolve(anchor)` 次序 = git 工作树边界 -> 沿父链找 `norms/agents-defaults.yaml` -> None；新增用例 `test_repo_root.py` 四态（git / 仅 marker / 皆无 / anchor 为文件）。
+- 两处调用方改委托：`worktree_merge_check._defaults_root()`（`FINGERPRINT_EXCLUDES` 取根）与 `declaration_root._repo_root()`（`_MODULE_ROOT` 降为最后兜底）。
+- 修前 / 修后对拍（本树实测）：
+
+  | 面 | 修前 scheme | 修后 scheme |
+  |---|---|---|
+  | 源 `skills/_shared/` | `aeba16f6acd1` | `aeba16f6acd1` |
+  | 分发 `.dsh/skills/_shared/` | `0adb34168f2f`（兜底清单） | `aeba16f6acd1` |
+
+- 分发面假告警消失：修前每次加载副本打印 `[declaration-root] 未读到 norms\\agents-defaults.yaml，回落内置兜底清单`；修后副本 `_repo_root()` = 仓根，无告警。
+- 口径未变（[禁止] 去重在本 change 生效）：`FINGERPRINT_EXCLUDES` 仍为声明清单原样（含重复 `tasks.md`），`fingerprint_scheme()` 仍为 `aeba16f6acd1`，与仓内 186 份存量证据一致。
+- 用例：`pytest skills/_shared/tests/test_repo_root.py skills/_shared/tests/test_worktree_merge_check.py skills/_shared/tests/test_declaration_root.py -q` = 186 passed（含两条分发面回归：临时仓 + `.dsh/skills/_shared` 副本 import）。
+- 镜像：`local_copy_sync.py` mirrored=6；`check_skill_copy_sync.py` rc=0。
+
+**最后更新**：2026-11-29
+**版本**：0.1.2

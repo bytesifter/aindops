@@ -18,14 +18,21 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import repo_root  # noqa: E402  （共享原语：仓库根解析，判据来源 F-173）
+
 DEFAULTS_REL = Path("norms") / "agents-defaults.yaml"
 FALLBACK_DIRS = (".opencode", ".dsh")
 FALLBACK_MARKER = "andops.yaml"
 
 
 def _repo_root() -> Path:
-    """本文件位于 `<repo>/skills/_shared/`；分发副本同构（目标项目根下）。"""
-    return Path(__file__).resolve().parents[2]
+    """默认值文件的读取根：仓库根优先（`repo_root.resolve`），失败回模块位置兜底。
+
+    本文件位于 `<repo>/skills/_shared/`；分发副本在 `<repo>/.dsh/skills/_shared/`——
+    后者按模块位置推根会解析到 `.dsh/`、读不到 `norms/agents-defaults.yaml`（F-173 缺陷）。
+    """
+    return repo_root.resolve(Path(__file__)) or Path(__file__).resolve().parents[2]
 
 
 def _hosts_config() -> tuple[tuple[str, ...], str]:
