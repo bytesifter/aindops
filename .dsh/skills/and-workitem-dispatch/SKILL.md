@@ -1,6 +1,6 @@
 ---
 name: and-workitem-dispatch
-version: .0.4.1
+version: 0.4.2
 description: "工作项批次派发（流程 · 治理线单写者 · 执行入口=master worktree）：取数（两本台账全量排序 + 在途从承接派生 + 弃选理由）→ 候选呈现、人确认选 N 条 → 写台账锁定 N 条（已派发 / 已立项 + 三段承接）→ checker → 独立提交推送 → 建一棵 worktree + feature 分支 → 会话迁入，交回 /openspec-propose 立本批 change。当需要从台账一次派发一批高价值项、把它们锁进同一迭代时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、关闭（走 and-workitem-close / 归口 admit）、已承接树内的开发（走 propose / apply-change）。"
 metadata:
   requires:
@@ -62,7 +62,7 @@ metadata:
 - **[义务]** 终态复核 [可] 在 **master 侧或目标树内**执行（双入口；结果带 `entry` 字段指明位置，[禁止] 以「树内跑不了」当作跳过复核的理由）。
 
 - **[义务] 六步序列**（判据 `../and-workitem-register/references/ledger-standards.md` §八）：
-  1. 取数（`ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`，全量排序 / 在途从承接派生 / 弃选理由）；
+  1. 取数（`ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`，全量排序 / 在途从承接派生 / 弃选理由）；[必须] 先读 `carrier_state`：`stale` 行按 `stale_in_flight` 的 `recommendation` 处置（`close` → 交 `and-workitem-close`；`redispatch` → 本 skill 派发），`legacy` 行走 `legacy_in_flight` 交人一次性收尾（判据指针 `../and-workitem-register/references/ledger-standards.md` §八.1，[禁止] 在本文件复述判据正文）；
   2. 候选呈现，**人确认要派哪些**（门；可挑任意 N 条，全拒即结束，无台账写入）；呈现 [必须] 同时给出 `parallel` 判定（`parallel_ok` / `conflict_hint` / `undeclared`）与冲突路径明细：有冲突时给「合批 / 拆批」建议，判定不阻断，人仍是唯一门；
   3. 写台账：**逐条**置 `已派发(<change_i>)`（需求侧 `已立项(<change_i>)`），「去向」记三段 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`（同一批次全部同值）；
   4. checker 双绿 → **一个**独立提交 `docs(ledger): dispatch <编号…> → <feat_dir>` → push；
