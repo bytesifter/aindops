@@ -10,7 +10,7 @@
 **批次**：2026.11.29
 **分支**：feature/converge-article-docs
 **change 清单**：align-series-ref-notation-closed-set, unify-articles-product-shape, add-article-code-ref-addressability, align-docs-audit-residue
-**内容面**：docs
+**内容面**：mixed
 
 **最后更新**：2026-11-29
 **版本**：0.1
