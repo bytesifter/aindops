@@ -8,6 +8,8 @@
 
 对象登记不是“一线一文件”：五类对象共用一张登记表 + 五个分节；环是活动，对象是环里出现的东西。
 
+> 枚举归属注记：本表五类是**生命周期对象**；架构文档的「数据」类（[`../architecture/data-model.md`](../architecture/data-model.md)）是文档视图——数据载体（台账 / 证据 / 声明 / manifest）归治理 / 交付 / 分发 / 知识四类，不新增第六类对象。
+
 ## 2. 对象登记总表
 
 | 对象类 | 对象 | 状态链 | 主 owner | 门 | 证据 |
@@ -94,6 +96,6 @@
 
 对象生命周期的 A / B / C 三表与 `lifetime` / `owner` 的唯一权威是 [`../../norms/core/lifecycle-object-contract.md`](../../norms/core/lifecycle-object-contract.md)；本文只做登记与投影。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-29
 **版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[loops.md](loops.md)（五环详情）、[../reference/contracts/lifecycle-object.md](../reference/contracts/lifecycle-object.md)（对象生命周期契约）

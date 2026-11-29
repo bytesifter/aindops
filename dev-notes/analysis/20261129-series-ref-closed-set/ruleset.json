@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "source": "norm:andops/AGENTS-article.md",
+  "extracted_at": "2026-11-29",
+  "rules": [
+    {
+      "id": "series-ref-bare-section",
+      "dimension": "系列引用",
+      "mode": "machine",
+      "primitive": "regex_line_scan",
+      "params": {
+        "pattern": "^(?!.*A\\d+\\s*§).*§[一二三四五六七八九十百零〇]+",
+        "scope": "body"
+      },
+      "severity": "error",
+      "norm": "norms/team/AGENTS-article.md §3.9",
+      "desc": "裸 §中文数字（同一行无篇号式），属非法悬挂引用"
+    },
+    {
+      "id": "series-ref-addressability",
+      "dimension": "系列引用",
+      "mode": "llm",
+      "severity": "warning",
+      "norm": "norms/team/AGENTS-article.md §3.9",
+      "desc": "篇号 / 篇名在系列索引内；跨系列引用内联篇名或正式链接；无索引时只允许描述式或链接"
+    },
+    {
+      "id": "series-ref-integrity",
+      "dimension": "系列引用",
+      "mode": "llm",
+      "severity": "error",
+      "norm": "norms/team/AGENTS-article.md §3.9",
+      "desc": "被引节存在且被引结论确在该节；无挂名引用 / 节号错误"
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "id": "series-ref-same-line",
+      "reason": "同一行同时含合法篇号式与裸 § 时，机械规则按整行跳过（负向先行断言），该裸 § 需 llm 兜底",
+      "norm": "norms/team/AGENTS-article.md §3.9"
+    },
+    {
+      "id": "series-ref-descriptive",
+      "reason": "描述式引用的篇名是否在索引内，机械层拿不到系列索引，落 llm",
+      "norm": "norms/team/AGENTS-article.md §3.9"
+    }
+  ]
+}

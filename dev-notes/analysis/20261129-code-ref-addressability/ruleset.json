@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "source": "norm:andops/AGENTS-article.md",
+  "extracted_at": "2026-11-29",
+  "rules": [
+    {
+      "id": "code-ref-bare-file-line",
+      "dimension": "代码引用",
+      "mode": "machine",
+      "primitive": "regex_line_scan",
+      "params": {
+        "pattern": "^(?!.*(?:https?://|github\\.com|gitee\\.com)).*[\\w./\\\\-]+\\.(py|ts|js|mjs|go|java|md):\\d+",
+        "scope": "body"
+      },
+      "severity": "warning",
+      "norm": "norms/team/AGENTS-article.md §3.10",
+      "desc": "候选：文件:行号且同一行无仓库地址；需 llm 判是否为文章代码引用"
+    },
+    {
+      "id": "code-ref-context",
+      "dimension": "代码引用",
+      "mode": "llm",
+      "severity": "error",
+      "norm": "norms/team/AGENTS-article.md §3.10",
+      "desc": "同一引用块内 [必须] 有仓库地址（github / gitee）或代码块；行号引用带 as-of 或 commit 锚；日志 / 堆栈 / 测试输出不属文章引用，放行"
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "id": "code-ref-cross-line-context",
+      "reason": "仓库地址可能在上文 / 上一行，机械层只看同一行，跨行上下文落 llm",
+      "norm": "norms/team/AGENTS-article.md §3.10"
+    },
+    {
+      "id": "code-ref-private-repo",
+      "reason": "私有仓地址不可公开访问时改用嵌入式，机械层无法判可达性，落 llm",
+      "norm": "norms/team/AGENTS-article.md §3.10"
+    }
+  ]
+}
