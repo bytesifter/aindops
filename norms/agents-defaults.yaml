@@ -150,8 +150,8 @@ layout:
     │   │   │   │   └── e2e/               # 端到端整项目一份
     │   │   │   └── runs/              # 每次执行留档：<时间戳>-<指纹前 7 位>/
     │   │   └── changes/               # 按需拆篇视图（复杂需求 / 方案单一主题一篇）
-    │   └── <merge日期>-<feat_dir>/    # 历史迭代（考古收敛产物，2026-11-08）：与活迭代同构但三件套不造
-    │       ├── README.md              # 身份锚（声明「考古还原，非当期产物」+ 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记）
+    │   └── <merge日期>-<feat_dir>/    # 历史迭代（冻结形态）：与活迭代同构但三件套不造
+    │       ├── README.md              # 身份锚（声明「考古还原，非当期产物」）
     │       ├── legacy/                # 历史文档：legacy/<树名>/<change名>/ 保留当时形态（树名 = requirements / proposals / test-plans）
     │       └── test-reports/          # 该迭代历史证据（<单位>/<层> 原样搬入）
     ├── analysis/                      # 分析动作（and-worktree-audit + 人工）

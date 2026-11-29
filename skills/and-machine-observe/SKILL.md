@@ -1,6 +1,6 @@
 ---
 name: and-machine-observe
-version: .0.8.1
+version: 0.8.1
 description: "测试机机器域只读观测（仅 andops）：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制 + 可逆性，输出候选清单（机器域候选 + 非机器域只读清单，带 owner 标签）；无写动作。当用户要求观测测试机现状、判定某对象归属与机制、列出可治理候选时使用。反触发：写动作（供给走 and-machine-provision、修复走 and-machine-repair、退役走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:

@@ -1,6 +1,6 @@
 ---
 name: and-env-warm
-version: .0.1.1
+version: 0.1.1
 description: "项目整备（执行入口=当前项目，可分发）：对诊断红项经**入口**驱动整备——制品预热 `warm`、就绪读面 `check`，并生成缺失的本机 / 项目声明（`machines/active`、`deploy/project.yaml`）。[禁止] 自行推镜像、[禁止] 动机器、[禁止] 改实现。当用户要求 and init/update 后整备项目、预热制品、补齐缺失声明时使用。反触发：只读诊断（走 and-env-diagnose）、配置修复（走 and-env-fix）、机器供给 / 修复（走 and-machine-provision / and-machine-repair）、制品清理（走 and-env-tidy）、机械安装 / 更新（走 and CLI）。"
 metadata:
   requires:

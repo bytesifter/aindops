@@ -2847,3 +2847,44 @@ def test_eligibility_skips_program_surface_when_not_eligible(tmp_path):
     assert r["eligibility"]["state"] == "no-closeout-object"
     assert r["program_surface"]["state"] is None
     assert r["program_surface"]["judged_by"] == "skipped"
+
+
+# ---- F-173 分发面取根（change align-fingerprint-scheme-replica-root）----
+
+
+def _load_module(path: Path, name: str):
+    """按文件路径加载模块（副本 import 面真实复现 `__file__` 位置）。"""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.pop(0)
+    return mod
+
+
+def _mirror_repo(tmp_path: Path, *, excludes=("zzz-mirror",)) -> Path:
+    """临时 git 仓 + 把 `skills/_shared/` 镜像到 `<repo>/.dsh/skills/_shared/`。"""
+    import shutil
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True, capture_output=True)
+    (repo / "norms").mkdir()
+    text = "fingerprint:\n  excludes:\n" + "".join(f"    - {item}\n" for item in excludes)
+    (repo / "norms" / "agents-defaults.yaml").write_text(text, encoding="utf-8")
+    shutil.copytree(Path(__file__).resolve().parents[1], repo / ".dsh" / "skills" / "_shared")
+    return repo
+
+
+def test_fingerprint_excludes_resolve_from_mirror_root(tmp_path):
+    """分发副本读取临时仓的声明清单，而不是内置兜底（原缺陷：parents[2] 取到 `.dsh/`）。"""
+    repo = _mirror_repo(tmp_path)
+    mirrored = repo / ".dsh" / "skills" / "_shared" / "worktree_merge_check.py"
+    mod = _load_module(mirrored, "wmc_mirror_f173")
+    assert tuple(mod.FINGERPRINT_EXCLUDES) == ("zzz-mirror",)
+    assert mod.fingerprint_scheme() == worktree_merge_check.fingerprint_scheme(
+        excludes=("zzz-mirror",))

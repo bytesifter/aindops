@@ -536,3 +536,50 @@ def test_anchor_dangling_pointer_flagged(monkeypatch, tmp_path):
                              "## 执行入口\n\n按 `../_shared/references/safety-redlines.md` §一 执行。\n"))
     issues = guard.entry_anchor_issues()
     assert any("悬空" in i for i in issues), issues
+
+
+# ---- I7 版本形态（台账 F-123：首点畸变 50 处；形态 = x.y.z）----
+
+
+def _version_root(monkeypatch, tmp_path: Path, version_line: str) -> Path:
+    root = setup_root(monkeypatch, tmp_path)
+    text = DEMO_SKILL if version_line is None else DEMO_SKILL.replace(
+        "version: 0.1.0\n", version_line + "\n")
+    if version_line is None:
+        text = DEMO_SKILL.replace("version: 0.1.0\n", "")
+    write(root / "skills" / "and-demo" / "SKILL.md", text)
+    return root
+
+
+def test_version_xyz_passes(monkeypatch, tmp_path):
+    """合法三段 x.y.z 不报。"""
+    _version_root(monkeypatch, tmp_path, "version: 1.2.3")
+    assert guard.frontmatter_issues() == []
+
+
+def test_version_leading_dot_flagged(monkeypatch, tmp_path):
+    """首点畸变（.0.1.1）报红。"""
+    _version_root(monkeypatch, tmp_path, "version: .0.1.1")
+    issues = guard.frontmatter_issues()
+    assert any("version 形态非法" in item for item in issues), issues
+
+
+def test_version_two_segments_flagged(monkeypatch, tmp_path):
+    """两段（0.1）报红。"""
+    _version_root(monkeypatch, tmp_path, "version: 0.1")
+    issues = guard.frontmatter_issues()
+    assert any("version 形态非法" in item for item in issues), issues
+
+
+def test_version_four_segments_flagged(monkeypatch, tmp_path):
+    """四段（0.1.1.1）报红。"""
+    _version_root(monkeypatch, tmp_path, "version: 0.1.1.1")
+    issues = guard.frontmatter_issues()
+    assert any("version 形态非法" in item for item in issues), issues
+
+
+def test_version_missing_flagged(monkeypatch, tmp_path):
+    """缺 version 字段报红。"""
+    _version_root(monkeypatch, tmp_path, None)
+    issues = guard.frontmatter_issues()
+    assert any("缺 version" in item for item in issues), issues

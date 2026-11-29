@@ -1,0 +1,19 @@
+# 行尾策略（台账 F-26 / change add-eol-policy）
+# 文本一律 LF 入库、检出亦为 LF：行尾去向由本文件决定，不随开发机的 core.autocrlf 漂移。
+# Windows 上编辑器若强制 CRLF 保存，会立刻显示为「已修改」——这是策略生效的预期反馈，不是脏。
+# 注意：本文件不支持行内注释（`#` 只在行首生效），注释一律独占一行。
+* text=auto eol=lf
+
+# 二进制：退出行尾归一（binary 宏 = -text -diff -merge），避免被 text=auto 误判为文本而损坏内容。
+# 以下后缀 2026-11-29 实测在仓内跟踪文件中均为 0 实例（`git ls-files` 7353 件全扫），按「明确会引入」预置：
+# png / jpg / jpeg / gif / ico：文章与文档配图
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+# zip / gz：证据打包
+*.zip binary
+*.gz binary
+# pdf：对外文档
+*.pdf binary

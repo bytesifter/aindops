@@ -107,3 +107,36 @@ def test_hosts_config_from_defaults_and_fallback(monkeypatch, tmp_path):
     assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "andops.yaml")
     (repo / "norms" / "agents-defaults.yaml").write_text("toolchain: {}\n", encoding="utf-8")
     assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "andops.yaml")
+
+
+# ---------- F-173：分发副本取声明值而非内置兜底 ----------
+
+
+def _load_mirror(path: Path, name: str):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.pop(0)
+    return mod
+
+
+def test_host_dirs_resolve_from_mirror_root(tmp_path):
+    """分发副本（`<repo>/.dsh/skills/_shared/`）读临时仓的 hosts 段，而非内置兜底。"""
+    import shutil
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True, capture_output=True)
+    (repo / "norms").mkdir()
+    (repo / "norms" / "agents-defaults.yaml").write_text(
+        "hosts:\n  dirs: [.foo, .bar]\n  marker: \"custom.yaml\"\n", encoding="utf-8")
+    shutil.copytree(Path(__file__).resolve().parents[1], repo / ".dsh" / "skills" / "_shared")
+    mirrored = repo / ".dsh" / "skills" / "_shared" / "declaration_root.py"
+    mod = _load_mirror(mirrored, "dr_mirror_f173")
+    assert mod.HOST_DIRS == (".foo", ".bar")
+    assert mod.MARKER == "custom.yaml"

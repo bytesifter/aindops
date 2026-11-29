@@ -1,6 +1,6 @@
 ---
 name: and-requirement-harvest
-version: .0.1.1
+version: 0.1.1
 description: "and-requirement-harvest 需求采集（capability，只读）：从 docs / norms / code / 台账 / change 五轮采集，产出候选（含**建议**类型）+ 变更覆盖矩阵 + 证据，报告落 dev-notes/analysis/。只采候选、不改 docs、不写台账、不消费他轮审计报告。反触发：设计文档审计（走 and-design-audit）、规范审计（走 and-norm-audit）、实现审计（走 and-implementation-audit）、change 上游审计（走 and-upstream-audit）、台账登记 / 判型 / 定级（走 and-workitem-register / and-workitem-grade）、准出 / 准入（走 and-feature-qualify / and-feature-admit）。"
 metadata:
   requires:

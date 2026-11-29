@@ -1,6 +1,6 @@
 ---
 name: and-machine-provision
-version: .0.8.1
+version: 0.8.1
 description: "测试机基线供给（仅 andops · 用户输入驱动）：按带前置条件（pre）与幂等语义的能力单元集，由 AI 拓扑排序收敛到机器基线（runtime / registry → k8s → 集群验证 → 监控 → buildkit → age），末段只读就绪判定；环境级破坏单元经机主闸门（G7 确认单 + 回执两段式）。当用户要求供给 / 初始化测试机、把机器收敛到基线时使用。反触发：修复既有偏差（走 and-machine-repair）、只读观测（走 and-machine-observe）、退役回收（走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:

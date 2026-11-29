@@ -138,7 +138,7 @@
     └── changes/           按需拆篇视图（复杂需求 / 方案单一主题一篇）
     ```
     存量边界：月粒度批次目录（前缀缺日段）零采纳——解析不再命中，无迁移规则；存量目录不动，新迭代一律按日粒度建。
-    **历史迭代目录**（考古收敛产物，2026-11-08）：与活迭代同构但三件套不造——`README.md` 为**身份锚**（声明「考古还原，非当期产物」+ 原分支全 ref + merge 哈希 + 认领键清单 + 互引路径失效注记），历史文档落 `legacy/<树名>/<change名>/`（保留当时形态），证据落 `test-reports/`；空迭代（无 dev-notes 产物的历史 merge）不回填。
+    **历史迭代目录**（冻结形态）：与活迭代同构但三件套不造——目录名 `<merge日期>-<feat_dir>/`；`README.md` 为**身份锚**（声明「考古还原，非当期产物」），历史文档落 `legacy/<树名>/<change名>/`（保留当时形态），证据落 `test-reports/`；空迭代（无 dev-notes 产物的历史 merge）不回填。还原方法与过程留痕由历史迭代 `test-reports/` 承担，不进本规范。
   - **顶层动作分类学**：`dev-notes/` 顶层只允许**动作类**目录——`feature/`（迭代）、`analysis/`（分析）、`governance/`（治理）、`host/`（主机治理）——与静态说明页 `README.md`，及**常驻面** `ledger/`（台账事件流事实面，按月 JSONL 分片）与 `raw/`（证据原件外置 + `manifest` 指针面）；常驻面非动作类、非动作实例，判据见「常驻台账页」条与 `./norms/agents-defaults.yaml` `layout.dev_notes`。**每类动作一个目录，每次动作一个子目录**，动作实例 [禁止] 平铺顶层。各类唯一生产者总账见 `dev-notes/README.md`（静态说明页，不维护实时索引）。
   - **常驻台账页（动作分类学例外，白名单四处）**：`dev-notes/` 下允许四个单文件常驻台账页——`dev-notes/issues.md`（问题台账）、`dev-notes/backlog.md`（需求台账）、`dev-notes/milestones.md`（里程碑台账）与 `dev-notes/tasks.md`（任务台账）；均为非动作目录、非动作实例；可在 master 侧由 `and-feature-admit` / `and-env-tidy` / `and-feature-discard` / 台账四 skill（register / grade / close / dispatch）直接更新，各本台账均 [禁止] 在 feature worktree 修改（单写者细则见文件自身）；台账事实面 = `dev-notes/ledger/events/` 事件流，各本 md 为 `ledger.py render` 产出的**只读投影**（[禁止] 直接编辑投影文件——checker 以投影对拍守卫）；台账写动作经台账 skill 的 `ledger.py append` 落事件即提交（事件文件 + 各投影一次 add + commit，committer = ledger CLI，失败自动回退事件行；schema / payload 键 / 提交序列判据见 `./skills/and-workitem-register/references/ledger-standards.md` §九-§十）；不参与准出 / 准入门禁——准出 / 准入不因台账缺失阻断，台账中存在承接指向本迭代的行时 [必须] 更新（qualify 写这些行的进展；关闭归口 admit——归档阶段按承接反查批量关闭，单件补关走 `and-workitem-close`，关闭细则见 `./skills/and-workitem-register/references/ledger-standards.md` §五）。各自列语义、状态 / 优先级闭集与生命周期写在文件自身（单一权威）；本处只给位置与类型规则，[禁止] 复述台账 schema。
   - **迭代身份权威（声明制）**：迭代 `README.md` 页脚 [必须] 含 `**批次**：<YYYY.MM.DD>` + `**change 清单**：<逗号分隔的 change 名>`；声明纯文档豁免的迭代另加一行 `**形态**：纯文档`（判据见「纯文档迭代豁免」）；[推荐] 另声明 `**内容面**：code | article | norm | design | mixed`（收口时据其强制调用对应审计 skill——内容面管**审计编排**，`**形态**` 管**豁免**，两者正交）。迭代身份由**声明**确定，与 worktree / 分支**无绑定**：`**分支**：<全 ref>` 已删除，不再作为身份锚或判定依据（存量迭代的旧 `**分支**` 行读入忽略、不回改）。迭代与 worktree / 分支是**多对多**：一个迭代可分多个 worktree 做，一个 worktree 可先后承载多个迭代。清单缺失（旧格式）按降级处理并记「清单缺失（旧格式）」，不静默通过。
@@ -152,13 +152,13 @@
     - **对齐（语义判据，AI 判定 + 留痕）**：R 项 -> 技术决策 -> needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
     - **不齐备即不通过**（fail-closed）：机械判据任一不满足即门禁不通过，无过渡期；补齐后重判——判据是存在性的，补一篇薄文档成本低，被拦即是提醒
   - **纯文档迭代豁免**（声明制 + 机械复核，未声明从严）：仅触及 `docs/`、`articles/`、`dev-notes/` 三类路径（无代码改动）的迭代，可在迭代 `README.md` 页脚声明 `**形态**：纯文档` 豁免三件套与测试计划。判定链：**未声明** -> 从严，三件套照旧（与 test-stances「未表态 = 未豁免」同构）；**已声明** -> 门禁机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/` 路径前缀），声明与实际不符即阻断并列出违例路径；复核通过 -> `docs_triad` 判 `exempt`、G3 判 `not_applicable`（一等结局，非 missing），准出/准入 AI 层留痕声明与复核结果。[禁止] 把「norms/」「skills/」等行为载体视作纯文档——它们是产品本体，改它们照常走全三件套。
-  - **存量地层考古收敛**（2026-11-08）：前三件套时代旧树（`proposals|requirements|test-plans/<change>/`）与散置证据已按 master 第一父链 merge 还原为 `dev-notes/feature/` 迭代目录（三树文档落 `legacy/<树名>/<change名>/`、证据落迭代 `test-reports/`、README 身份锚声明还原方法）；原 `dev-notes/archive/`（史前封闭存档）拆除，根 `test-reports/master/`（master 集成验证证据）归位 `dev-notes/governance/<ts>/evidence/`。树间互引路径为时间点快照，不回改。**无主文档处置**：优先考古归位，真无主（对不上任何 change 与迭代）开 change 定去处——不开常设收容目录（总账见 `dev-notes/README.md`）。**存量项目迁移指引**（下游一次性）：布局变更经 `and update` 继承规范后，对各自 `dev-notes/` 旧形态目录按上述方法自行考古搬移——搬移用 `git mv` 保持历史可追溯、搬移前后做文件数与字节数守恒核对、映射清单与判定表留痕于执行迭代 `test-reports/`；本仓方法可参照（还原脚本形态见本仓 `dev-notes/feature/2026.11.08-converge-dev-notes-strata/test-reports/` 留痕），不作行为标准。**回落收容退役**（2026-11-13，change `retire-fallback-evidence-face`）：根 `dev-notes/test-reports/` 回落收容面拆除——门禁寻址面收窄为迭代内单路径，非迭代执行单元证据走显式 `EV_ROOT` 临时面（不入库，见 `./norms/flow/AGENTS-test-flow.md` §1.2）；存量根批次 `rebind-andops-machine-101-temp/runs/` 归位 `dev-notes/feature/2026.11.08-rebind-andops-machine-101-temp/test-reports/runs/`，其余无独立信息件清除（映射清单留痕执行迭代 `test-reports/`）。
+  - **无主文档处置**：优先考古归位，真无主（对不上任何 change 与迭代）开 change 定去处——不开常设收容目录（总账见 `dev-notes/README.md` 第四节）。
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/flow/AGENTS-openspec.md`
 
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 
-**最后更新**：2026-11-27
-**版本**：3.12
+**最后更新**：2026-11-29
+**版本**：3.13
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）
