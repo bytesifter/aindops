@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-11-29
+skip_specs: true  # 本仓不设 specs（AGENTS.md §六.9）；本 change 只加行尾策略声明与归一面，属仓库工具面，无 spec 级行为声明（AGENTS-openspec.md §一）
