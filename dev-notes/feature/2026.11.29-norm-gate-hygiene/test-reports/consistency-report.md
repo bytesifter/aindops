@@ -118,3 +118,27 @@
 
 **最后更新**：2026-11-29
 **版本**：0.1.3
+## 12. change↔代码一致性核对（qualify 步骤 4）
+
+- 核对对象（本步重取）：dd-eol-policy、
+ormalize-skill-version-anchor、lign-fingerprint-scheme-replica-root、udit-migration-logic-in-norms
+- 判定档位：delivery
+- **可复核 CRITICAL 数：0**
+- 逐条判定依据：
+
+| change | 声明的交付 | 代码 / 文件证据 | 结论 |
+|---|---|---|---|
+| dd-eol-policy | 行尾策略声明 | .gitattributes:5（* text=auto eol=lf）、:10（*.png binary） | 一致 |
+| 
+ormalize-skill-version-anchor | 56 处复位 + 形态断言 | 两树 56 份 SKILL.md 审计：合法 56 / 非法 0；check_skill_contracts.py 的 _VERSION_RE 与五态用例在档 | 一致 |
+| lign-fingerprint-scheme-replica-root | 单原语取根 | skills/_shared/repo_root.py 存在；worktree_merge_check.py:423 / :426 / :706 均走 epo_root.resolve | 一致 |
+| udit-migration-logic-in-norms | 判据落条 + 清点改写 | AGENTS.md:152 含「一次性迁移记录」判据；
+orms/ 内 2026-11-08 命中 0 | 一致 |
+
+- **WARNING（记账，继续）**：台账 F-123 行记「28 份 / 56 处」畸变，实测为「25 份 / 50 处」（位置：dev-notes/issues.md F-123 行；已随本迭代证据件 §9 记因）。处置去向 = nd-workitem-register 更正行内口径，不阻断本闭环。
+- **SUGGESTION（记账，继续）**：
+orms/core/AGENTS-docs.md 的「考古」字样仍出现于身份锚 token「考古还原，非当期产物」（属类型定义字面，非迁移叙述）；无需动作。
+- 报告定位：本文件即 	est-reports/consistency-report.md；[禁止] 作为 admit 门禁输入（门禁只消费 summary.json）。
+
+**最后更新**：2026-11-29
+**版本**：0.2.0
