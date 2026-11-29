@@ -94,6 +94,9 @@ CARRIER_MARK = "承接:"
 CARRIER_PLACEHOLDERS = {"待建迭代", "待定", "-", ""}
 LEGACY_CARRIER_PREFIX = "历史"
 CARRIER_IN_FLIGHT_PREFIX = ("已派发", "已立项")
+# 承接载体四态（change fix-inflight-carrier-closure D1）：legacy / live / dangling / stale
+CARRIER_STATES = ("legacy", "live", "dangling", "stale", "unknown")
+STALE_CANDIDATE_REASON = "承接失效（载体已回收）→ 可重派"
 
 
 def query_ledger(
@@ -304,11 +307,47 @@ def parse_carrier(disposition: str) -> dict:
     return info
 
 
+def _feature_branches(master: Path) -> list[str]:
+    """一次采集 `feature/*` 分支全集（[禁止] 逐条承接行各开一次 git 子进程）。"""
+    out = _git(master, ["for-each-ref", "--format=%(refname:short)", "refs/heads/feature/"])
+    if not out:
+        return []
+    return [line.strip() for line in out.splitlines() if line.strip()]
+
+
+def _classify_carrier(master: Path, info: dict, *, branches: list[str] | None = None) -> dict:
+    """承接载体四态判定：legacy -> live -> dangling -> stale（change fix-inflight-carrier-closure D1）。
+
+    `live` = 承接 worktree 目录在；`dangling` = 树不在但 `feature/<…>` 分支在（工作未丢，
+    [禁止] 双派）；`stale` = 树与分支都不在（载体已回收，可重派）。结构问题（缺 worktree
+    段）按 `stale` 处理，由 `parse_carrier` 的 problems 另行报告。
+    """
+    if info.get("legacy"):
+        return {"state": "legacy", "worktree_exists": False, "branch_exists": False}
+    worktree = str(info.get("worktree") or "")
+    branch = str(info.get("branch") or "") or (f"feature/{worktree}" if worktree else "")
+    if not worktree:
+        return {"state": "stale", "worktree_exists": False, "branch_exists": False}
+    tree = master / ".agents" / "worktrees" / worktree
+    tree_exists = tree.is_dir()
+    names = branches if branches is not None else _feature_branches(master)
+    branch_exists = branch in names
+    if tree_exists:
+        state = "live"
+    elif branch_exists:
+        state = "dangling"
+    else:
+        state = "stale"
+    return {"state": state, "worktree_exists": tree_exists, "branch_exists": branch_exists}
+
+
 def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None) -> dict:
     """从台账派生在途集：扫 `已派发` / `已立项` 行的承接记录。
 
-    返回 `{ids, carriers, anomalies}`。`root` 给定时校验承接的 worktree 是否还在，
-    不在则记 anomaly（「台账说占用、树已不在」），[禁止] 静默当在途。
+    返回 `{ids, carriers, anomalies}`。`ids` = **有效在途**（载体四态里的 `live` / `dangling`）；
+    `stale` 行不进 `ids`（出口建议见 `stale_in_flight_report`），`legacy` 单列。`root` 给定时
+    校验承接载体（worktree 目录 + `feature/*` 分支全集）；[禁止] 静默当在途——`dangling`
+    （树缺失、分支在）与 `stale`（载体已回收）都记 anomaly。
     worktree 目录按**主工作树**判定（`.git` common dir 的父目录）——从 feature
     worktree 内运行时，`.agents/` 只在主工作树里。
     """
@@ -321,19 +360,39 @@ def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None
         # 事件流在位（迁移后）：在途从事件流重放派生，md 状态列降级为投影显示
         derived = derive_in_flight_from_events(root)
         return derived
+    branches = _feature_branches(master) if master is not None else []
     for text in ledger_texts or []:
         for row in parse_open_rows(text):
             if not row["status"].startswith(CARRIER_IN_FLIGHT_PREFIX):
                 continue
-            ids.add(row["id"])
             info = parse_carrier(row["disposition"])
-            carriers.append({"id": row["id"], **info})
             for problem in info["problems"]:
                 anomalies.append(f"{row['id']}: {problem}")
-            if master is not None and info["worktree"]:
-                tree = master / ".agents" / "worktrees" / info["worktree"]
-                if not tree.is_dir():
-                    anomalies.append(f"{row['id']}: 承接的 worktree 不存在（{info['worktree']}）")
+            if master is None:
+                ids.add(row["id"])
+                carriers.append(
+                    {"id": row["id"], "去向": row["disposition"], **info, "carrier_state": "unknown"}
+                )
+                continue
+            state = _classify_carrier(master, info, branches=branches)
+            carriers.append(
+                {
+                    "id": row["id"],
+                    "change": _change_from_status(row["status"]),
+                    "status": row["status"],
+                    "去向": row["disposition"],
+                    **info,
+                    "carrier_state": state["state"],
+                }
+            )
+            if state["state"] in ("live", "dangling"):
+                ids.add(row["id"])
+            if state["state"] == "dangling":
+                anomalies.append(f"{row['id']}: 承接的 worktree 缺失、分支仍在（{info['worktree']}）")
+            elif state["state"] == "stale":
+                anomalies.append(
+                    f"{row['id']}: 承接载体已回收（worktree 与分支均不在：{info['worktree'] or '空'}）"
+                )
     return {"ids": ids, "carriers": carriers, "anomalies": anomalies}
 
 
@@ -342,9 +401,11 @@ def derive_in_flight_from_events(root: Path) -> dict:
 
     在途 = 有 dispatch 且未被 close/reject 关闭、且最后已知状态仍属已派发 / 已立项。
     返回与 `derive_in_flight` 同构的 `{ids, carriers, anomalies}`（承接信息从
-    dispatch payload 的去向列解析；承接 worktree 存在性校验同旧口径）。
+    dispatch payload 的去向列解析；`ids` 只收载体 `live` / `dangling`，`stale` / `legacy`
+    进 `carriers` 交出口分流，[禁止] 静默当在途）。
     """
     master = _master_root(root)
+    branches = _feature_branches(master)
     state: dict[str, dict] = {}
     order: list[str] = []
     for path, lineno, event in _iter_event_lines(root):
@@ -393,19 +454,32 @@ def derive_in_flight_from_events(root: Path) -> dict:
         # 在途两形态：迁移 register（状态列即已派发/已立项）与 dispatch 事件等价
         if not info["status"].startswith(CARRIER_IN_FLIGHT_PREFIX):
             continue
-        ids.add(item)
         carrier_raw = info["carrier"]
         if not carrier_raw:
             # 从状态列的括号名兜底（如 已派发(c1) -> c1），承接仍按缺承接记录
             m = re.match(r"^(?:已派发|已立项)\(([^)]+)\)$", info["status"])
             carrier_raw = f"change={m.group(1)}" if m else ""
         parsed = parse_carrier(carrier_raw) if carrier_raw else {"iteration": "", "worktree": "", "branch": "", "legacy": False, "problems": ["缺承接记录"]}
-        carriers.append({"id": item, **parsed})
+        classified = _classify_carrier(master, parsed, branches=branches)
+        carriers.append(
+            {
+                "id": item,
+                "change": str(info["change"] or "") or _change_from_status(info["status"]),
+                "status": info["status"],
+                "去向": carrier_raw,
+                **parsed,
+                "carrier_state": classified["state"],
+            }
+        )
         anomalies.extend(f"{item}: {p}" for p in parsed["problems"])
-        if parsed["worktree"]:
-            tree = master / ".agents" / "worktrees" / parsed["worktree"]
-            if not tree.is_dir():
-                anomalies.append(f"{item}: 承接的 worktree 不存在（{parsed['worktree']}）")
+        if classified["state"] in ("live", "dangling"):
+            ids.add(item)
+        if classified["state"] == "dangling":
+            anomalies.append(f"{item}: 承接的 worktree 缺失、分支仍在（{parsed['worktree']}）")
+        elif classified["state"] == "stale":
+            anomalies.append(
+                f"{item}: 承接载体已回收（worktree 与分支均不在：{parsed['worktree'] or '空'}）"
+            )
     return {"ids": ids, "carriers": carriers, "anomalies": anomalies}
 
 
@@ -413,32 +487,104 @@ def plan_dispatch(
     rows: list[dict],
     *,
     in_flight: set[str] | None = None,
+    stale: dict[str, dict] | None = None,
     priority: dict | None = None,
     pick_n: int | None = None,
 ) -> dict:
     """派发取数：开放集排序 + 逐条弃选理由（机械，判据归调用方确认）。
 
-    rows: parse_open_rows 输出；in_flight: 已被在途迭代承接的编号集；
+    rows: parse_open_rows 输出；in_flight: **有效在途**编号集（载体 `live` / `dangling`）；
+    stale: `stale` 在途行的编号 -> 承接记录（承接载体已回收，可重派）。
     priority: {"p0_min", "p1_min"}；pick_n: 推荐批次数（**仅提示，不做截断**）。
 
-    候选 = 全部可派发行按总分降序（全量出表，批次条数由人挑）；
-    rejected 只收两类：暂缓未触发复议点 / 在途。
+    候选 = 可派发状态（`待修` / `待立项`）∪ `stale` 在途行，按总分降序（全量出表，批次条数
+    由人挑）；`stale` 候选必带 `carrier_state: "stale"` 与理由、保留原状态，[禁止] 静默混入
+    普通候选。rejected 只收两类：暂缓未触发复议点 / 有效在途。`legacy` 行两者都不进（只出现在
+    `stale_in_flight_report` 的 legacy 段）。
     """
     priority = priority or BANDS
     pick_n = pick_n or PICK_N
     in_flight = in_flight or set()
+    stale = stale or {}
     rejected: list[dict] = []
-    dispatchable = [
-        r for r in rows if r["status"].startswith(DISPATCHABLE_PREFIX) and r["id"] not in in_flight
-    ]
-    dispatchable.sort(key=lambda r: r["total"], reverse=True)
-    candidates = [{**row, "reason": ""} for row in dispatchable]
+    candidates: list[dict] = []
+    for row in rows:
+        if row["id"] in in_flight:
+            continue
+        if row["status"].startswith(DISPATCHABLE_PREFIX):
+            candidates.append({**row, "reason": ""})
+        elif row["id"] in stale:
+            candidates.append(
+                {**row, "carrier_state": "stale", "reason": STALE_CANDIDATE_REASON}
+            )
+    candidates.sort(key=lambda r: r["total"], reverse=True)
     for row in rows:
         if row["id"] in in_flight:
             rejected.append({**row, "reason": "在途（已被迭代承接，台账待更新）"})
         elif row["status"] == "暂缓":
             rejected.append({**row, "reason": "暂缓未触发复议点"})
     return {"candidates": candidates, "rejected": rejected, "recommended_batch": pick_n}
+
+
+def _change_from_status(status: str) -> str:
+    """从状态列括号名取 change（迁移事件 payload 无 `change` 键时的回退）。"""
+    match = re.match(r"^(?:已派发|已立项)\(([^)]+)\)$", status or "")
+    return match.group(1) if match else ""
+
+
+def _change_from_disposition(disposition: str) -> str:
+    """从 legacy 承接的「原去向」文本取 change（存量迁移形态的回退）。"""
+    match = re.search(r"原去向[：:]\s*`?([A-Za-z0-9][A-Za-z0-9._-]*)`?", disposition or "")
+    return match.group(1) if match else ""
+
+
+def _archived_change_path(root: Path, change: str) -> str:
+    """归档区按目录名后缀 `-<change>` 匹配（[禁止] 只按日期前缀判）。"""
+    if not change:
+        return ""
+    archive = Path(root) / "openspec" / "changes" / "archive"
+    if not archive.is_dir():
+        return ""
+    for entry in sorted(archive.iterdir()):
+        if entry.is_dir() and entry.name.endswith("-" + change):
+            return str(entry)
+    return ""
+
+
+def stale_in_flight_report(root: Path, carriers: list[dict]) -> dict:
+    """`stale` / `legacy` 在途行的出口分流（只出 `recommendation`，[禁止] 写台账）。
+
+    承接 change 已归档 -> `close`（依据 = 归档目录 + merge）；未归档 -> `redispatch`
+    （`dispatch` 事件本身覆盖状态与去向，无需中间重置态）。`legacy` 行按同一证据分流，
+    并回带原去向文本供人复核。
+    """
+    stale: list[dict] = []
+    legacy: list[dict] = []
+    for carrier in carriers:
+        item = str(carrier.get("id") or "")
+        change = str(carrier.get("change") or "")
+        state = str(carrier.get("carrier_state") or "")
+        if state not in ("stale", "legacy"):
+            continue
+        if not change:
+            # 迁移前存量：change 只在状态括号或「原去向」文本里（[禁止] 编造）
+            change = _change_from_status(str(carrier.get("status") or "")) or _change_from_disposition(
+                str(carrier.get("去向") or "")
+            )
+        archive_path = _archived_change_path(root, change)
+        row = {
+            "id": item,
+            "change": change,
+            "archived": bool(archive_path),
+            "recommendation": "close" if archive_path else "redispatch",
+            "archive_path": archive_path,
+        }
+        if state == "legacy":
+            row["去向"] = str(carrier.get("去向") or "")
+            legacy.append(row)
+        else:
+            stale.append(row)
+    return {"stale": stale, "legacy": legacy}
 
 
 # ---------------------------------------------------------------------------
@@ -547,16 +693,27 @@ def parallel_snapshot(
     for carrier in carriers:
         item = str(carrier.get("id") or "")
         feat_dir = str(carrier.get("worktree") or carrier.get("iteration") or "?")
-        if carrier.get("legacy"):
+        state = str(carrier.get("carrier_state") or "")
+        if carrier.get("legacy") or state == "legacy":
             continue  # 存量「承接: 历史…」不是活批次
+        if state == "stale":
+            continue  # 载体已回收——无工作可冲突（出口建议见 stale_in_flight_report）
         if feat_dir in ("", "?", "-"):
             continue
         tree = master / ".agents" / "worktrees" / feat_dir
-        if not tree.is_dir():
-            continue  # 树已不在（已合并 / 已回收）——anomalies 已记，不参与并行判定
+        tree_missing = not tree.is_dir()
+        if tree_missing and state != "dangling":
+            continue  # 旧口径兜底：态未知且树不在 -> 不参与并行判定
         batch = batches.setdefault(
             feat_dir,
-            {"feat_dir": feat_dir, "ids": [], "changes": [], "paths": [], "source": "none"},
+            {
+                "feat_dir": feat_dir,
+                "ids": [],
+                "changes": [],
+                "paths": [],
+                "source": "none",
+                "tree_missing": tree_missing,
+            },
         )
         if item and item not in batch["ids"]:
             batch["ids"].append(item)
@@ -902,6 +1059,13 @@ def validate_event(event: dict) -> list[str]:
         elif event["type"] in ("update", "grade", "dispatch"):
             if not any(key in payload for key in EVENT_CHANGE_KEYS):
                 findings.append("payload 无变更列（状态 / 去向 / 评分 / 优先级）")
+            if event["type"] == "dispatch":
+                destination = str(payload.get("去向") or "")
+                if _carrier_segment(destination).startswith(LEGACY_CARRIER_PREFIX):
+                    findings.append(
+                        "dispatch payload 去向 [禁止] 写 `承接: 历史…`"
+                        "（legacy 仅对迁移前存量成立，新增会让死链再次静默）"
+                    )
         elif event["type"] == "retype":
             # 重定类型（design D4）：编号保留、前缀改；`row` 承载目标册开放行内容
             for key in ("to_id", "to_ledger", "row", "理由"):
@@ -1005,12 +1169,73 @@ def _remove_event_line(path: Path, line: bytes) -> str | None:
     return None
 
 
-def commit_event(root: Path, event: dict, append_result: dict) -> dict:
-    """追加成功后的单提交（design D4）：**先重渲染投影**，再把事件文件 + 两本投影一次 add + commit。
+def _upstream_ref(root: Path) -> str:
+    """当前分支的 upstream（缺省空串）。"""
+    return (
+        _git(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"]) or ""
+    ).strip()
+
+
+def _push_reason(proc: subprocess.CompletedProcess) -> str:
+    """取 git 失败输出的最后一条非空行（供报告写明 deferred 原因）。"""
+    lines = [line.strip() for line in (proc.stderr or proc.stdout or "").splitlines() if line.strip()]
+    return (lines[-1] if lines else "")[:300]
+
+
+def _push_ledger(root: Path, *, disabled: bool = False) -> dict:
+    """写动作的推送面（change wire-ledger-push-after-append D1-D5）。
+
+    返回 `{attempted, ok, status, reason, ahead_before, pushed_commits}`；`status` 闭集 =
+    `pushed` / `deferred` / `skipped_nothing_to_push` / `skipped_no_upstream` / `skipped_by_request`。
+    失败 [禁止] `--force`：非 fast-forward 记 `deferred`（可见性降级），不阻断写动作、不回退事件行
+    —— 提交与投影一致即台账事实成立，回退反而丢有效写动作。每次写动作都尝试一次 push，早先
+    `deferred` 的提交被同一条命令顺带推出（无需补推队列）。
+    """
+    result = {
+        "attempted": False,
+        "ok": False,
+        "status": "skipped",
+        "reason": "",
+        "ahead_before": 0,
+        "pushed_commits": 0,
+    }
+    if disabled:
+        result.update(status="skipped_by_request", reason="--no-push / ANDOPS_LEDGER_NO_PUSH")
+        return result
+    upstream = _upstream_ref(root)
+    if not upstream:
+        result.update(status="skipped_no_upstream", reason="当前分支无 upstream")
+        return result
+    ahead_text = (_git(root, ["rev-list", "--count", f"{upstream}..HEAD"]) or "").strip()
+    try:
+        ahead = int(ahead_text or 0)
+    except ValueError:
+        ahead = 0
+    result["ahead_before"] = ahead
+    if ahead <= 0:
+        result.update(status="skipped_nothing_to_push")
+        return result
+    proc = subprocess.run(
+        ["git", "-C", str(root), "push"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    result["attempted"] = True
+    if proc.returncode == 0:
+        result.update(ok=True, status="pushed", pushed_commits=ahead)
+        return result
+    result.update(status="deferred", reason=_push_reason(proc) or f"git push rc={proc.returncode}")
+    return result
+
+
+def commit_event(
+    root: Path, event: dict, append_result: dict, *, disable_push: bool = False
+) -> dict:
+    """追加成功后的单提交（design D4）：**先重渲染投影**，再把事件文件 + 各册投影一次 add + commit，最后尝试推送。
 
     committer = ledger CLI（消息 `docs(ledger): <type> <id>[ -> <change>]`）；
     渲染失败或提交失败 -> 移除本次事件行回退并报错（事件面、投影面与 git 面
-    不产生半提交态，change ledger-write-chain D1）。
+    不产生半提交态，change ledger-write-chain D1）。推送失败属可见性降级：不回退，
+    结果带 `push` 段（`deferred` / `skipped_*`），见 `_push_ledger`。
     """
     findings: list[str] = []
     event_file = Path(append_result["event_file"])
@@ -1047,7 +1272,11 @@ def commit_event(root: Path, event: dict, append_result: dict) -> dict:
         else:
             findings.append(f"回退未完成：{rollback}")
         return {"ok": False, "findings": findings, "commit": None, "rolled_back": rollback is None}
-    return {"ok": True, "findings": [], "commit": message, "rolled_back": False}
+    push = _push_ledger(root, disabled=disable_push)
+    if push["status"] == "deferred":
+        findings = [f"远端待补推（{push['reason']}）：本地提交已落库，下一写动作顺带补推"]
+        return {"ok": True, "findings": findings, "commit": message, "rolled_back": False, "push": push}
+    return {"ok": True, "findings": [], "commit": message, "rolled_back": False, "push": push}
 
 
 def _event_line_bytes(event: dict) -> bytes:
@@ -1526,6 +1755,12 @@ def main(argv: list[str] | None = None) -> int:
     p_ap.add_argument("--root", default=".", help="仓库根")
     p_ap.add_argument("--event", required=True, help="事件 JSON（文件路径；`-` 读 stdin）")
     p_ap.add_argument("--no-commit", dest="commit", action="store_false", help="只追加不自动提交（默认追加即提交）")
+    p_ap.add_argument(
+        "--no-push",
+        dest="no_push",
+        action="store_true",
+        help="不推送远端（离线 / 无凭据场景；等同 ANDOPS_LEDGER_NO_PUSH）",
+    )
 
     p_mg = sub.add_parser("migrate", help="存量迁移：两本 md -> 初始事件流（守恒对拍后落盘）")
     p_mg.add_argument("--root", default=".", help="仓库根")
@@ -1610,15 +1845,24 @@ def main(argv: list[str] | None = None) -> int:
         rows: list[dict] = []
         for text in texts:
             rows.extend(parse_open_rows(text))
+        stale_carriers = {
+            str(carrier.get("id")): carrier
+            for carrier in carriers
+            if str(carrier.get("carrier_state") or "") == "stale"
+        }
         result = plan_dispatch(
             rows,
             in_flight=in_flight,
+            stale=stale_carriers,
             priority={"p0_min": args.p0_min, "p1_min": args.p1_min},
             pick_n=args.pick_n,
         )
+        carrier_report = stale_in_flight_report(Path(args.root), carriers)
         result.update(
             in_flight=sorted(in_flight),
             in_flight_source=in_flight_source,
+            stale_in_flight=carrier_report["stale"],
+            legacy_in_flight=carrier_report["legacy"],
             anomalies=anomalies,
             parallel=parallel_snapshot(Path(args.root), result["candidates"], carriers, lookup_rows=rows),
         )
@@ -1665,10 +1909,14 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 1
         if args.commit and result["status"] == "appended":
-            result["commit"] = commit_event(root, event, result)
+            disabled = bool(getattr(args, "no_push", False)) or bool(
+                os.environ.get("ANDOPS_LEDGER_NO_PUSH")
+            )
+            result["commit"] = commit_event(root, event, result, disable_push=disabled)
             if not result["commit"]["ok"]:
                 print(json.dumps(result, ensure_ascii=False, indent=2))
                 return 1
+            result["push"] = result["commit"]["push"]
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 

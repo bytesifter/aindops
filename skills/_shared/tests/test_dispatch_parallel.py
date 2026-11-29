@@ -132,3 +132,101 @@ def test_dispatch_payload_accepts_trace_keys():
                     "触碰路径集": "deploy/z.sh", "并行判定": "parallel_ok"},
     }
     assert ledger.validate_event(event) == []
+
+
+# --- change fix-inflight-carrier-closure：候选 / stale_in_flight / legacy_in_flight / parallel 口径 ---
+
+
+def _dispatch_row(item, status, total=50, text=""):
+    return {"id": item, "total": total, "status": status, "disposition": "-", "cells": [item, text], "text": text}
+
+
+def test_plan_dispatch_stale_rows_become_candidates():
+    """候选 = 可派发状态 ∪ stale 在途行；stale 带标记与理由、保留原状态（design D2）。"""
+    rows = [
+        _dispatch_row("F-01", "已派发(c1)", 60),
+        _dispatch_row("F-02", "已派发(c2)", 55),
+        _dispatch_row("F-03", "待修", 40),
+    ]
+    result = ledger.plan_dispatch(
+        rows,
+        in_flight={"F-01"},
+        stale={"F-02": {"id": "F-02", "change": "c2", "carrier_state": "stale"}},
+    )
+    candidates = {row["id"]: row for row in result["candidates"]}
+    assert set(candidates) == {"F-02", "F-03"}
+    assert candidates["F-02"]["carrier_state"] == "stale"
+    assert candidates["F-02"]["reason"] == "承接失效（载体已回收）→ 可重派"
+    assert candidates["F-02"]["status"] == "已派发(c2)"
+    assert [row["id"] for row in result["candidates"]] == ["F-02", "F-03"]
+    assert [row["id"] for row in result["rejected"]] == ["F-01"]
+
+
+def test_stale_in_flight_recommendations(tmp_path):
+    """出口分流：承接 change 已归档 -> close（带 archive_path）；否则 redispatch（design D3）。"""
+    archive = tmp_path / "openspec" / "changes" / "archive"
+    (archive / "2026-11-13-closeout-chain-gaps").mkdir(parents=True)
+    (archive / "2026-11-28-add-entry-prune-verb").mkdir(parents=True)
+    carriers = [
+        {"id": "F-08", "change": "closeout-chain-gaps", "carrier_state": "legacy",
+         "去向": "承接: 历史（原去向：closeout-chain-gaps）"},
+        {"id": "F-09", "carrier_state": "legacy",
+         "去向": "承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移）"},
+        {"id": "F-95", "change": "fix-worktree-session-attribution", "carrier_state": "stale",
+         "去向": "承接: 2026.11.23-x/session-lifecycle-boundary/feature/session-lifecycle-boundary"},
+        {"id": "F-53", "change": "add-entry-prune-verb", "carrier_state": "stale",
+         "去向": "承接: 2026.11.28-y/deploy-entry-family/feature/deploy-entry-family"},
+    ]
+    report = ledger.stale_in_flight_report(tmp_path, carriers)
+    stale = {row["id"]: row for row in report["stale"]}
+    assert set(stale) == {"F-95", "F-53"}
+    assert stale["F-95"]["archived"] is False and stale["F-95"]["recommendation"] == "redispatch"
+    assert stale["F-95"]["archive_path"] == ""
+    assert stale["F-53"]["archived"] is True and stale["F-53"]["recommendation"] == "close"
+    assert stale["F-53"]["archive_path"].endswith("2026-11-28-add-entry-prune-verb")
+    legacy = {row["id"]: row for row in report["legacy"]}
+    assert legacy["F-08"]["recommendation"] == "close"
+    assert legacy["F-08"]["去向"].startswith("承接: 历史")
+    # 迁移前存量：carrier 无 change 键 -> 从「原去向」文本回退解析（[禁止] 编造）
+    assert legacy["F-09"]["change"] == "closeout-chain-gaps"
+    assert legacy["F-09"]["archived"] is True and legacy["F-09"]["recommendation"] == "close"
+
+
+def test_legacy_rows_only_in_legacy_section(tmp_path):
+    """legacy 行不进候选也不进 rejected，只出现在 legacy_in_flight（design D4）。"""
+    rows = [_dispatch_row("F-08", "已派发(closeout-chain-gaps)", 30)]
+    result = ledger.plan_dispatch(rows, in_flight=set(), stale={})
+    assert result["candidates"] == []
+    assert result["rejected"] == []
+    carriers = [{"id": "F-08", "change": "closeout-chain-gaps", "carrier_state": "legacy",
+                 "去向": "承接: 历史（原去向：closeout-chain-gaps）"}]
+    report = ledger.stale_in_flight_report(tmp_path, carriers)
+    assert [row["id"] for row in report["legacy"]] == ["F-08"]
+    assert report["stale"] == []
+
+
+def test_parallel_batches_by_carrier_state(tmp_path):
+    """批批次集合 = live ∪ dangling；stale / legacy 不计；dangling 标 tree_missing（design D5）。"""
+    (tmp_path / ".agents" / "worktrees" / "live-batch").mkdir(parents=True)
+    carriers = [
+        dict(_carrier("F-01", "live-batch"), carrier_state="live"),
+        dict(_carrier("F-02", "dangle-batch"), carrier_state="dangling"),
+        dict(_carrier("F-03", "stale-batch"), carrier_state="stale"),
+        dict(_carrier("F-08", "old"), legacy=True, carrier_state="legacy"),
+    ]
+    lookup = [
+        _dispatch_row("F-01", "已派发(c1)", text="批次行 `deploy/y.sh`"),
+        _dispatch_row("F-02", "已派发(c2)", text="批次行 `deploy/z.sh`"),
+        _dispatch_row("F-03", "已派发(c3)", text="批次行 `deploy/w.sh`"),
+    ]
+    snap = ledger.parallel_snapshot(tmp_path, [], carriers, lookup_rows=lookup)
+    batches = {b["feat_dir"]: b for b in snap["in_flight"]}
+    assert set(batches) == {"live-batch", "dangle-batch"}
+    assert batches["dangle-batch"]["tree_missing"] is True
+    assert batches["live-batch"]["tree_missing"] is False
+    assert snap["suggestion"] == "parallel_ok"
+
+    dead_only = [carriers[2], carriers[3]]
+    snap2 = ledger.parallel_snapshot(tmp_path, [_dispatch_row("F-10", "待修")], dead_only)
+    assert snap2["in_flight"] == []
+    assert snap2["suggestion"] == "undeclared"

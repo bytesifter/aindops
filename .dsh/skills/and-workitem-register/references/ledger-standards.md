@@ -73,7 +73,7 @@
 
 ### 8.1 六步序列
 
-1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`），承接的 worktree 不在现场即记 `anomalies`（[禁止] 静默当在途）；弃选理由只有「暂缓未触发复议点」「在途」两类。`已派发` / `已立项` 行直接不在候选内。M 行按「阶段」派发：一批承载该阶段的一个 change。输出另含 **`parallel` 段**（并行维度）：`in_flight`（活批次的触碰路径集，来源 `declared` / `payload` / `derived`）、`candidates`、`conflicts`（候选 × 在途批次）、`batch_conflicts`（在途批次互查）、`suggestion`（`parallel_ok` / `conflict_hint` / `undeclared`）。路径集来源优先 change 工件的「触碰路径」小节，其次 dispatch 事件 payload 的 `触碰路径集`，否则从台账行证据列派生；排除面 = `dev-notes/` 与 `openspec/changes/`（`dev-notes/feature/` 保留）。判定只提示、不阻断，冲突时由人决定合批 / 拆批。
+1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`）。承接按**载体四态**判定（`carrier_state`，判据 change `fix-inflight-carrier-closure`）：`live`（worktree 在）/ `dangling`（树不在但 `feature/<feat_dir>` 分支在）/ `stale`（树与分支均不在）/ `legacy`（`承接: 历史…`）；[禁止] 只看状态列、[禁止] 静默当在途——`dangling` 与 `stale` 都记 `anomalies`。**候选 = 可派发状态 ∪ `stale` 行**：`stale` 候选带 `carrier_state: "stale"` 与理由「承接失效（载体已回收）→ 可重派」，并保留原状态；`dangling` 仍算在途（工作未丢，[禁止] 双派）；弃选理由仍只有「暂缓未触发复议点」「在途」两类。输出另含 **`stale_in_flight`** 与 **`legacy_in_flight`** 两段：前者逐条 `{id, change, archived, recommendation, archive_path}`——承接 change 已归档 → `recommendation=close`（交 `and-workitem-close`），未归档 → `redispatch`（本 skill 重派）；后者列存量 legacy（[禁止] 新增，见 §十）。引擎只出建议，[禁止] 自动改台账（单写者 + 人门）。M 行按「阶段」派发：一批承载该阶段的一个 change。输出另含 **`parallel` 段**（并行维度）：`in_flight`（活批次的触碰路径集，来源 `declared` / `payload` / `derived`；活批次 = `carrier_state` 为 `live` / `dangling` 者，`dangling` 批次带 `tree_missing: true`，`stale` / `legacy` 不计）、`candidates`、`conflicts`（候选 × 在途批次）、`batch_conflicts`（在途批次互查）、`suggestion`（`parallel_ok` / `conflict_hint` / `undeclared`）。路径集来源优先 change 工件的「触碰路径」小节，其次 dispatch 事件 payload 的 `触碰路径集`，否则从台账行证据列派生；排除面 = `dev-notes/` 与 `openspec/changes/`（`dev-notes/feature/` 保留）。判定只提示、不阻断，冲突时由人决定合批 / 拆批。
 2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
 3. **写台账（锁定）**：逐条经 `ledger.py append` 落 `dispatch` 事件（type 映射 §十）——payload 记 `状态=已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）与「去向」三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
 4. **落库（锁定成功判据）**：append 即自动提交（`docs(ledger): dispatch <id> -> <change_i>`，committer = ledger CLI）→ `precommit` 复核（投影对拍 + 结构断言）→ 领先 `origin/master` 即 push。失败即停（引擎已回退事件行），[禁止] 手工补救提交。
@@ -97,14 +97,14 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 1. **写入口**：每条写动作 [必须] 经 `scripts/ledger.py append --event <json>` 落一条事件（type / payload 映射见 §十）；[禁止] 直接编辑 `issues.md` / `backlog.md`（只读投影，checker 以「投影 ≡ render(events)」对拍守卫）。事件 schema / 幂等 / check-and-set 由引擎裁决（冲突即停交人）。
 2. **提交即落库（append 即渲染）**：append 的在提交前 [必须] 先重渲染两本投影（事件文件 + 两本 md 同一次 add + commit，消息 `docs(ledger): <type> <id>[ -> <change>]`）——投影与事件同事务，[禁止] 让调用方手工补渲染；渲染失败或提交失败，引擎自动回退本次事件行并报错，[禁止] 手工补救提交。
 3. **checker 复核**：提交后跑 `scripts/ledger.py precommit`（投影对拍 + 结构断言），红即停——事件与投影失配 [禁止] 靠改投影修复，只能修复事件侧。
-4. **推送**：`rev-list --count origin/master..master > 0` → `push`（与 admit 收口提交的发布判据同款，不另造口径）。push 失败 → 停并报告，提交已在本地，[禁止] `--force`；origin 不可达 → 记 `push deferred`，不阻断写动作，下一动作顺带补推。
+4. **推送（引擎执行，change `wire-ledger-push-after-append`）**：`commit_event` 成功后由引擎在同一写动作内执行 `git push`——目标 = **当前分支 upstream**（[禁止] 硬编码 `origin/master`；无 upstream → `skipped_no_upstream`）。判据 = `rev-list --count @{upstream}..HEAD > 0`（与 admit 收口提交的发布判据同源，不另造口径）；每次写动作都尝试一次，早先 `deferred` 的提交被同一条命令顺带推出（[禁止] 建补推队列 / 后台进程）。**失败分两档**：完整性失败（渲染 / `git add` / `git commit`）→ 回退事件行并报错；**可见性失败**（push 非 fast-forward / 无权限 / 不可达）→ **不回退**，记 `push: {status: "deferred", reason}`，写动作仍判落库成功。离线 / 无凭据场景用 `--no-push` 或 `ANDOPS_LEDGER_NO_PUSH=1` **显式关停**（记 `skipped_by_request`），[禁止] `--force`。
 
 ### 9.2 纪律
 
 - **独立提交**：append 天然一笔事件一提交；一次批次派发（N 条）由同一 change 承接、各自 append 即各自提交，revert 粒度对齐事件粒度，事件历史本身即履历。
 - **落点**：register / grade / close / dispatch 的写产物 [必须] 在 **master 侧独立提交**；[禁止] 经 feature 分支承载进收口链（引擎 `closeout_eligibility` 检出 `dev-notes/issues.md` / `backlog.md` / `milestones.md` 改动即判冲突并阻断合并）。
 - **幂等**：引擎按幂等键（ts+id+type）查重，重放同事件返回 `duplicate` 不重复落盘；无新事件即无提交。
-- **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <type> <id> …`。
+- **落库验收**：动作结束后 `git status --porcelain dev-notes` 为空且 `git log -1` 形如 `docs(ledger): <type> <id> …`；推送面以 `git rev-list --count @{upstream}..HEAD` 为 0 为验收——`push.status = deferred` 时记「本地已提交、远端待补推」，**不构成落库失败**（下一写动作补推）。
 
 ## 十、写入口（事件面，type 与动作映射）
 
@@ -122,9 +122,11 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 
 - **payload 必含 `编号` 键**（值 = `id` 同值；引擎 `validate_event` 必填校验——`ledger.py` 事件 schema 校验函数，缺键即拒）。历史事件为迁移前形态（无编号键），以现状校验为准，[禁止] 改写事件流。
 
+- **`dispatch` 事件 [禁止] 写 `承接: 历史…`**：引擎 `validate_event` 对该形态拒收（`invalid`）。`历史` 只对迁移前存量成立（只读语义不改），存量 legacy 行由 `dispatch-plan` 的 `legacy_in_flight` 段一次性处置——原去向点名的 change 已归档 → `close`，否则 `redispatch`。
+
 - `ts` = 写入时刻 ISO 形态；`actor` = 当前 skill 名；`id` = 台账编号；`lineage`（复发：`first` / `count`）为预留字段，语义归 `ledger-query-dispatch`。
 - 迁移前的事件流为空（`ledger.py migrate` 一次性生成初始流，[禁止] 二次迁移）。
 
-**最后更新**：2026-11-23
-**版本**：0.6.0
+**最后更新**：2026-11-29
+**版本**：0.8.0
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/flow/AGENTS-priority.md`、`scripts/ledger.py`

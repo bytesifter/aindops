@@ -115,10 +115,14 @@ def test_derive_in_flight_four_states(tmp_path):
 | F-04 | skill | 丁 | e4 | i4 | 30 [2,1,0,1,5] | P2 | 已派发(gone) | 承接: 2026.11.20-bar/bar/feature/bar |
 """
     result = ledger.derive_in_flight([text], root=tmp_path)
-    assert result["ids"] == {"F-01", "F-02", "F-03", "F-04"}
+    # 新口径（change fix-inflight-carrier-closure D2）：ids = 有效在途（live ∪ dangling）；
+    # stale / legacy 进 carriers 交出口分流，不再占取数名额。
+    assert result["ids"] == {"F-01", "F-02"}
+    states = {carrier["id"]: carrier["carrier_state"] for carrier in result["carriers"]}
+    assert states == {"F-01": "live", "F-02": "live", "F-03": "legacy", "F-04": "stale"}
     joined = " ".join(result["anomalies"])
     assert "占位值" in joined
-    assert "worktree 不存在" in joined and "bar" in joined
+    assert "承接载体已回收" in joined and "bar" in joined
     assert not any("F-01" in anomaly for anomaly in result["anomalies"])
     assert not any("F-03" in anomaly for anomaly in result["anomalies"])
 
@@ -871,3 +875,82 @@ def test_dispatch_plan_excludes_task_ledger(tmp_path):
     payload = json.loads(proc.stdout)
     assert not any(row["id"].startswith("T-") for row in payload["candidates"])
     assert not any(row["id"].startswith("T-") for row in payload["rejected"])
+
+# --- change fix-inflight-carrier-closure：承接载体四态 / 入口同构 / legacy 写入口拒收 ---
+
+
+def _carrier_info(worktree="demo-tree"):
+    return ledger.parse_carrier(f"承接: 2026.11.20-x/{worktree}/feature/{worktree}")
+
+
+def test_classify_carrier_four_states(tmp_path):
+    """四态判定顺序 legacy -> live -> dangling -> stale（design D1）。"""
+    repo = _git_repo(tmp_path)
+    subprocess.run(["git", "-C", str(repo), "branch", "feature/demo-tree"], check=True)
+    info = _carrier_info()
+    tree = repo / ".agents" / "worktrees" / "demo-tree"
+
+    tree.mkdir(parents=True)
+    live = ledger._classify_carrier(repo, info)
+    assert live == {"state": "live", "worktree_exists": True, "branch_exists": True}
+
+    tree.rmdir()
+    dangling = ledger._classify_carrier(repo, info)
+    assert dangling == {"state": "dangling", "worktree_exists": False, "branch_exists": True}
+
+    subprocess.run(["git", "-C", str(repo), "branch", "-D", "feature/demo-tree"], check=True)
+    stale = ledger._classify_carrier(repo, info)
+    assert stale == {"state": "stale", "worktree_exists": False, "branch_exists": False}
+
+    legacy = ledger._classify_carrier(repo, ledger.parse_carrier("承接: 历史（原去向：closeout-chain-gaps）"))
+    assert legacy["state"] == "legacy"
+
+
+def test_derive_in_flight_entries_agree_on_carrier_state(tmp_path):
+    """md 兜底入口与事件源入口对同一现场产同构 carrier_state（design D6）。"""
+    issues = GOOD_ISSUES.replace(
+        "| F-98 | skill | 测试样例行 | e | i | 30 [2,1,0,1,5] | P2 | 已派发(c1) | 承接: it-x/w-x/feature/c1 |",
+        "| F-91 | skill | 活行 | e | i | 30 [2,1,0,1,5] | P2 | 已派发(c1) | 承接: it/live-tree/feature/live-tree |\n"
+        "| F-92 | skill | 死行 | e | i | 30 [2,1,0,1,5] | P2 | 已派发(c2) | 承接: it/dead-tree/feature/dead-tree |",
+    )
+    md_root = _make_repo(tmp_path / "md", issues, GOOD_BACKLOG)
+    (md_root / ".agents" / "worktrees" / "live-tree").mkdir(parents=True)
+    md_text = (md_root / "dev-notes" / "issues.md").read_text(encoding="utf-8")
+    md_derived = ledger.derive_in_flight([md_text], root=md_root)
+    md_states = {c["id"]: c["carrier_state"] for c in md_derived["carriers"]}
+    assert md_states == {"F-91": "live", "F-92": "stale"}
+    assert md_derived["ids"] == {"F-91"}
+    assert any("载体已回收" in a for a in md_derived["anomalies"])
+    assert not any("分支仍在" in a for a in md_derived["anomalies"])
+
+    ev_root = tmp_path / "ev"
+    ev_root.mkdir()
+    ev_repo = _git_repo(ev_root)
+    (ev_repo / ".agents" / "worktrees" / "live-tree").mkdir(parents=True)
+    _seed_events(ev_repo, [
+        _f_register("F-91"), _f_register("F-92"),
+        {"ts": "2026-11-20T11:00:00+08:00", "actor": "t", "type": "dispatch", "ledger": "F", "id": "F-91",
+         "stage": "dispatch", "payload": {"编号": "F-91", "状态": "已派发(c1)",
+                                         "去向": "承接: it/live-tree/feature/live-tree", "change": "c1"}},
+        {"ts": "2026-11-20T12:00:00+08:00", "actor": "t", "type": "dispatch", "ledger": "F", "id": "F-92",
+         "stage": "dispatch", "payload": {"编号": "F-92", "状态": "已派发(c2)",
+                                         "去向": "承接: it/dead-tree/feature/dead-tree", "change": "c2"}},
+    ])
+    ev_derived = ledger.derive_in_flight_from_events(ev_repo)
+    ev_states = {c["id"]: c["carrier_state"] for c in ev_derived["carriers"]}
+    assert ev_states == md_states
+    assert ev_derived["ids"] == {"F-91"}
+
+
+def test_validate_event_rejects_new_legacy_carrier():
+    """写入口拒收新增 `承接: 历史…`；迁移前存量读取仍放行（design D4）。"""
+    event = {
+        **EVENT_OK,
+        "type": "dispatch", "id": "F-08", "stage": "dispatch",
+        "payload": {"编号": "F-08", "状态": "已派发(c1)",
+                    "去向": "承接: 历史（原去向：closeout-chain-gaps）", "change": "c1"},
+    }
+    findings = ledger.validate_event(event)
+    assert any("历史" in f for f in findings)
+    info = ledger.parse_carrier("承接: 历史（原去向：closeout-chain-gaps）")
+    assert info["legacy"] is True and info["problems"] == []
