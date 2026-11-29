@@ -71,6 +71,7 @@
 | F-184（承接本迭代） | F | 四态/候选/出口/legacy/parallel 落地，真现场复算 11/5/2 对齐；5 条 stale 回池 + 2 条 legacy 关闭的处置由 master 侧执行 | 归档后关闭（依据 = 本 change + `integration-evidence.md`） |
 | F-176（承接本迭代） | F | 引擎推送五档落地；真机写链复算待下一次 master 侧写动作顺带完成 | 归档后关闭（依据 = 本 change + `push-chain-evidence.md`） |
 | 新发现（待登记） | F | 入口 `test` 在**未给 `EV_ROOT` 而用 `--iteration` 时**会把证据写进分支工作树，违「证据不入工作树」判据 | 拟立 change `align-test-evidence-root-with-one-time-domain`（承接方 = 入口 `test` 落点派生；本次已以 `EV_ROOT` 绕开） |
+| F-173（既有，在途他批） | F | 门禁引擎**镜像副本** `_MODULE_ROOT` 解析到 `.dsh` → 读不到 `norms/agents-defaults.yaml`，回落 10 项 excludes → scheme `0adb34168f2f`，与证据 `aeba16f6acd1` 不可比 → 会周期性制造「假阻断」（本轮 assess 用镜像副本实测 `block`，仓库副本 `allow`） | 证据追加至在途 change `align-fingerprint-scheme-replica-root`（台账 F-173 承接）；准出 / 准入统一用仓库副本 |
 
 ## 三件套内容指纹
 
