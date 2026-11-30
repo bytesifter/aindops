@@ -267,11 +267,11 @@ case "$1:$2" in
                     esac
                     mkdir -p "${out_dir}"
                     printf 'runner rc=%s\n' "${jrc}" >"${out_dir}/rc.txt"
-                    # F-83 static 同步档：Job 名 aindops-static-<检查名>-<epoch> → 预置 checks/<检查名>.rc
+                    # F-83 static 同步档：Job 名 andops-static-<检查名>-<epoch> → 预置 checks/<检查名>.rc
                     # （evidence_emit_check 只读 checks/<name>.rc，同步 static 离线全链出证用）
                     case "${job_name}" in
-                        aindops-static-*)
-                            static_name="${job_name#aindops-static-}"; static_name="${static_name%-*}"
+                        andops-static-*)
+                            static_name="${job_name#andops-static-}"; static_name="${static_name%-*}"
                             mkdir -p "${out_dir}/checks"
                             printf 'check rc=%s\n' "${jrc}" >"${out_dir}/checks/${static_name}.rc" ;;
                     esac
@@ -617,7 +617,7 @@ reset_lib
 run_lib '{ mkdir -p "${ANDOPS_HOME}" && job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi" >"${ANDOPS_HOME}/submit.out"; } || { echo "SUBMIT_FAIL" >&2; exit 1; }; H="$(sed -n "1p" "${ANDOPS_HOME}/submit.out")"; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
 t "(8-a) job_submit rc=0（提交即返）" "0" "$?"
 t "(8-a) stdout 输出句柄（=Job 名）" "andops-unit-cli-deadbeef" "$(sed -n 's/^HANDLE=//p' "${OUT}" | head -1)"
-t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/andops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
+t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/aindops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
 t "(8-a) 提交走 apply（装配体已投递）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 t "(8-a) 调用序列无等待段（无 wait / 无 job 轮询；提交前同名探测不计，(17) 组专测）" "1" \
   "$( { grep -qE '^wait ' "${RC_KUB_LOG}" \
@@ -1073,19 +1073,19 @@ run_wait_s() { # static 句柄版 run_wait：$@ = wait CLI 附加参数 + env �
         case "${a}" in ANDOPS_*=*) envs+=("${a}") ;; *) args+=("${a}") ;; esac
     done
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "${envs[@]}" \
-        bash "${ENTRY}" wait --job "aindops-static-shell-syntax-${fp8}" --branch "${BRANCH}" "${args[@]}" >"${WAIT_OUT}" 2>"${WAIT_ERR}"
+        bash "${ENTRY}" wait --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" "${args[@]}" >"${WAIT_OUT}" 2>"${WAIT_ERR}"
 }
 run_test_async_systest() { # $@ = 附加 env 赋值；systest 层（义务单位 andops）
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --layer systest --branch "${BRANCH}" --async >"${OUT}" 2>"${ASYNC_ERR}"
 }
 
-# ---- (13-a) static --async 提交形态：句柄 = aindops-static-<检查名>-<fp8> + 认领锚 checks/.handle + 提交即返 ----
+# ---- (13-a) static --async 提交形态：句柄 = andops-static-<检查名>-<fp8> + 认领锚 checks/.handle + 提交即返 ----
 reset_lib
 rc=0; run_test_async_static || rc=$?
 t "(13-a) static --async rc=0（提交成功即返）" "0" "${rc}"
-t "(13-a) stdout 句柄格式 aindops-static-shell-syntax-<fp8>" "aindops-static-shell-syntax-${fp8}" "$(grep -E '^aindops-static-[a-z-]+-[0-9a-f]{8}$' "${OUT}" | head -1)"
-t "(13-a) 认领锚落 latest/checks/.handle（design D4）" "1" "$(grep -q "^aindops-static-shell-syntax-${fp8}$" "${SANDBOX}/latest/checks/.handle" 2>/dev/null && echo 1 || echo 0)"
+t "(13-a) stdout 句柄格式 andops-static-shell-syntax-<fp8>" "andops-static-shell-syntax-${fp8}" "$(grep -E '^andops-static-[a-z-]+-[0-9a-f]{8}$' "${OUT}" | head -1)"
+t "(13-a) 认领锚落 latest/checks/.handle（design D4）" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${SANDBOX}/latest/checks/.handle" 2>/dev/null && echo 1 || echo 0)"
 t "(13-a) 提交即返（无 wait / job 轮询 / logs；提交前同名探测不计，(17) 组专测）" "1" \
   "$( { grep -qE '^wait |^logs ' "${RC_KUB_LOG}" \
        || grep -E '^get job ' "${RC_KUB_LOG}" | grep -qvF '.status.active'; } && echo 0 || echo 1)"
@@ -1098,15 +1098,15 @@ t "(13-a2) apply 次数 == static_checks 声明数（${n_declared}）" "1" "$([ 
 
 # ---- (13-b) collect static 全流程：声明校验 → 终态 → 指纹 → checks/<name>.json → 认领移除 → 清域 → 删 Job；防重收 ----
 reset_lib; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-dom13="${WORK}/home/tmp/andops/${ns_expect}/aindops-static-shell-syntax-${fp8}"
+dom13="${WORK}/home/tmp/andops/${ns_expect}/andops-static-shell-syntax-${fp8}"
 mkdir -p "${dom13}/checks"
 printf 'check rc=0\n' >"${dom13}/checks/shell-syntax.rc"
 latestdir13="${SANDBOX}/latest/checks"
 rm -rf "${latestdir13}"; mkdir -p "${latestdir13}"
-printf 'aindops-static-shell-syntax-%s\n' "${fp8}" >"${latestdir13}/.handle"
+printf 'andops-static-shell-syntax-%s\n' "${fp8}" >"${latestdir13}/.handle"
 tree_fixture_f59
 rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
-    bash "${ENTRY}" test --collect --job "aindops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
+    bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
 t "(13-b) collect static rc=0" "0" "${rc}"
 t "(13-b) checks/shell-syntax.json 落 latest（§4.4 寻址）" "1" "$([ -f "${latestdir13}/shell-syntax.json" ] && echo 1 || echo 0)"
 t "(13-b) 证据 rc=0 入档" "0" "$("${PY}" - "${latestdir13}/shell-syntax.json" <<'PY_EOF'
@@ -1114,25 +1114,25 @@ import json, sys
 print(json.load(open(sys.argv[1], encoding="utf-8"))["rc"])
 PY_EOF
 )"
-t "(13-b) 认领行移除" "1" "$(grep -q "^aindops-static-shell-syntax-${fp8}$" "${latestdir13}/.handle" 2>/dev/null && echo 0 || echo 1)"
+t "(13-b) 认领行移除" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" "${latestdir13}/.handle" 2>/dev/null && echo 0 || echo 1)"
 t "(13-b) 一次性域用后即清" "1" "$([ -d "${dom13}" ] && echo 0 || echo 1)"
-t "(13-b) 收证后删 Job（delete job 留痕）" "1" "$(grep -q '^delete job aindops-static-shell-syntax-' "${RC_KUB_LOG}" && echo 1 || echo 0)"
+t "(13-b) 收证后删 Job（delete job 留痕）" "1" "$(grep -q '^delete job andops-static-shell-syntax-' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
-    bash "${ENTRY}" test --collect --job "aindops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
+    bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(13-b) 防重收：域已清后二次 collect 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 
 # ---- (13-i) 同步 static 收证即删 Job（F-83）：job_run 全链出证 + delete job（防御 + 收证 = 2 笔）；删除失败只记账 ----
 # [注意] 桩档位一律命令域前缀赋值（不 export，防泄漏后续 wait/collect 场景——同 (7-e) 教训）。
 static_sync_files="${WORK}/static.sync.files"
-printf '%s 0 -\n' "aindops-static-shell-syntax-" >"${static_sync_files}"
+printf '%s 0 -\n' "andops-static-shell-syntax-" >"${static_sync_files}"
 reset_lib
 rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" \
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer static --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
 t "(13-i) 同步 static rc=0（checks rc 出证）" "0" "${rc}"
 t "(13-i) 证据落 latest/checks/shell-syntax.json" "1" "$([ -f "${SANDBOX}/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
-t "(13-i) 收证后删 Job（防御 + 收证 = 2 笔 delete job）" "2" "$(grep -c '^delete job aindops-static-shell-syntax-' "${RC_KUB_LOG}")"
+t "(13-i) 收证后删 Job（防御 + 收证 = 2 笔 delete job）" "2" "$(grep -c '^delete job andops-static-shell-syntax-' "${RC_KUB_LOG}")"
 reset_lib
 rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" RC_DEL_JOB_FAIL=1 \
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
@@ -1537,7 +1537,7 @@ run_test_async17s() { # $@ = env 赋值
 reset_lib; rc=0; run_test_async17s RC_JOB_STATE=active || rc=$?
 t "(17-s) static 同名非终态 -> 拒复用且非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(17-s) 文案含精确 static 句柄（检查名 + fp8）" "1" \
-  "$(grep -qF 'aindops-static-' "${N17_ERR}" && grep -qF 'shell-syntax' "${N17_ERR}" && grep -qF "${fp8}" "${N17_ERR}" && echo 1 || echo 0)"
+  "$(grep -qF 'andops-static-' "${N17_ERR}" && grep -qF 'shell-syntax' "${N17_ERR}" && grep -qF "${fp8}" "${N17_ERR}" && echo 1 || echo 0)"
 t "(17-s) 文案含「非终态」" "1" "$(grep -q '非终态' "${N17_ERR}" && echo 1 || echo 0)"
 t "(17-s) 未再提交（apply 未被调用）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 0 || echo 1)"
 
