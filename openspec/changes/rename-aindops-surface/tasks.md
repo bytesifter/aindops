@@ -31,7 +31,7 @@
 - [x] 4.2 CLI / deploy / 注释 / 文档中的 `and <verb>` 命令语境全量改 `aind`（只替换命令，不扫普通英文 and）；`cli/README` / `README` / `docs/user-guide` / `docs/getting-started` / `docs/architecture` 同步。验证：`rg '\\band (init|update|list|forget|--version)'` 活跃面零命中；`check_docs` 绿
 - [x] 4.3 `cli npm test`（122 例 + 新 upgrade / 旧前缀 / manifest 迁移用例）全绿；`check_norms` / `check_skill_contracts` / `check_core_snapshot` / `check_skill_copy_sync` / `check_docs` / `check_bom_free` / `check_stray_files` / `check_declaration_keys` / `check_declaration_uniqueness` / `check_report_schema --type qualify` 全绿。验证：全量留痕（unit 层证据）
 - [x] 4.4 迭代三件套与证据：`dev-notes/feature/<本轮迭代>/` 的 requirements / design / test-plan 起草（test-stances 按层表态）；升级报告 / 迁移备份 / 守恒计数落 `test-reports/`。验证：`docs_triad` 门禁 ok
-- [ ] 4.5 提交与推送：按仓内收口规范提交，推送 feature 分支；与 `restate-product-definition` 同批交 qualify / admit。验证：推送成功；门禁 `allowed=true`（证据齐全后）
+- [x] 4.5 提交与推送：按仓内收口规范提交，推送 feature 分支；与 `restate-product-definition` 同批交 qualify / admit。验证：推送成功；门禁 `allowed=true`（证据齐全后）
 
 ## Workflow follow-up
 

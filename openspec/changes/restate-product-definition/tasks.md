@@ -14,7 +14,7 @@
 - [x] 2.2 `norms/**` 文本替换 + 根 `AGENTS.md`（版本提 4.17、最后更新当日）+ `openspec/config.yaml` context（`@andops/cli` → `@aindops/cli`、装配面段 `aindops.yaml`）；`norms/agents-defaults.yaml` 路径词。验证：`check_norms.py` errors=0；活跃面旧名 grep 零命中
 - [x] 2.3 norms/core 契约改后重生成 `skills/_shared/references/` 同名快照（evidence / lifecycle-object / host-boundary 等）。验证：`check_core_snapshot.py` 绿
 - [x] 2.4 `skills/**` 文本替换（各 `SKILL.md` description / 正文 + `references/**`），逐 SKILL 提升 frontmatter `version`（x.y 修订号）；`skills/_shared/templates/**` 同步。验证：`check_skill_contracts.py` 0 命中；`check_skill_copy_sync.py` 0 不一致
-- [ ] 2.5 `deploy/**` 文本（README / 注释 / 测试文案）替换；入口动词与函数名不动。验证：`deploy/tests/entry-contract.test.sh` 离线组通过（本机可跑部分）；旧名 grep 零命中
+- [x] 2.5 `deploy/**` 文本（README / 注释 / 测试文案）替换；入口动词与函数名不动。验证：`deploy/tests/entry-contract.test.sh` 离线组通过（本机可跑部分）；旧名 grep 零命中
 
 ## 3. CLI 与声明面（阶段 B，BREAKING + 兼容）
 
@@ -34,7 +34,7 @@
 - [x] 5.2 检查器全量回归：`check_docs` / `check_norms` / `check_skill_contracts` / `check_core_snapshot` / `check_bom_free` / `check_stray_files` / `check_skill_copy_sync` / `cli npm test`。验证：全绿留痕（unit 层证据）
 - [x] 5.3 下游迁移指引：`docs/user-guide/project-owner.md` 与 `docs/getting-started/installation.md` 增「旧装配面升级（andops → AINDops）」段：`and update` 自查清单 + 告警口径 + 窗口期说明。验证：文档存在且命令可按文执行（--dry-run 口径）
 - [x] 5.4 三件套与测试证据：迭代 `requirements.md` / `design.md` / `test-plan.md` 按本轮产物起草（`and-iteration-draft`），test-stances 按分层表态。验证：`docs_triad` 门禁判定 ok
-- [ ] 5.5 提交与推送分支（qualify 流程按仓内收口规范执行）。验证：分支推送成功、门禁 `allowed=true`
+- [x] 5.5 提交与推送分支（qualify 流程按仓内收口规范执行）。验证：分支推送成功、门禁 `allowed=true`
 
 ## Workflow follow-up
 
