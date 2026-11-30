@@ -997,7 +997,7 @@ t "(11-j) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "$
 # ---- (11-k) 有在途引用不清理：另一认领锚仍引用同 fp8 -> collect 后快照保留（D6）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
-mkdir -p "${SANDBOX}/latest/systest/andops"
+mkdir -p "${SANDBOX}/latest/systest/aindops"
 printf 'andops-systest-aindops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/aindops/.handle"   # 在途引用
 tree_fixture_f59
 rc=0; run_collect || rc=$?
