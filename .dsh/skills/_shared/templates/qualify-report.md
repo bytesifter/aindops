@@ -1,6 +1,6 @@
 # 验证报告模板（and-feature-qualify）
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 本模板是**验证报告（qualify-report）结构的唯一权威**（`and-feature-qualify` 的 `references/verify-standards.md` §八 只定义落点与规则，结构以本文件为准）。报告写入 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`，随验证产物提交入库。
 

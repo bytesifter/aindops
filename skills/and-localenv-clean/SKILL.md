@@ -1,6 +1,6 @@
 ---
 name: and-localenv-clean
-version: 0.7.1
+version: 0.7.2
 description: "本机磁盘与应用状态清理（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 clean——年龄门 / 逐文件扫描 / 官方命令 / 提权门 / 应用状态回收（项目档案 / worktree 注册表 / 孤儿会话 / 数据库备份，经 app-reclaim 适配器执行并产出回滚脚本）；deny-list 是硬地板，删除前复验，未知目录与孤儿只进建议箱。一次运行只执行 clean。当用户要求清理本机磁盘垃圾、释放 C 盘空间、清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站、清理 agent 应用历史状态时使用。反触发：迁移 / 搬运 / 改道（走 and-localenv-migrate）、远程测试机治理（走 and-machine-provision / and-machine-repair）、项目环境 / worktree / 会话收敛（走 and-env-tidy）、分区调整 / 卷管理 / 硬件故障。"
 metadata:
   distribute: false
@@ -10,7 +10,7 @@ metadata:
 
 本 skill 是**本机清理**的唯一入口：按「当前 OS catalog ∪ 机器声明」的边界删除可再生内容与应用持久状态，产出证据产物与建议箱。它**只做 clean**；迁移归 `and-localenv-migrate`。
 
-**仅本仓**：`metadata.distribute: false`——仅 andops 安装 / 使用，不随 CLI 分发；动作直接作用于执行机本身，跨项目、跨用户。
+**仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用，不随 CLI 分发；动作直接作用于执行机本身，跨项目、跨用户。
 
 **执行入口 vs 操作对象**：执行入口 = **本地执行主机**（agent 独跑，单次运行内全自动）；操作对象 = 本机由声明圈定的垃圾对象与 agent 应用的持久状态。
 **标准权威源**：`references/cleanup-standards.md`（skill 内部唯一权威）。
@@ -28,7 +28,7 @@ metadata:
 | `clean` | 流程 | 环境.本地 | gate→execute→destroy | 已清理 | 风险档/提权 | safety |
 
 - 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
-- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 andops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
+- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -75,7 +75,7 @@ metadata:
 - `app_active_window_days`：应用对象判「活跃」的时间窗（天）
 - `data_root`：产物根目录
 
-解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-localenv-clean.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
+解析链：**本次输入 > `<声明面根>/aindops.yaml` 的 `skills.and-localenv-clean.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
 
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -114,7 +114,7 @@ metadata:
 
 - 清理侧机制语义、年龄门与删除判定、风险档 / 提权行为矩阵、扫描有界与防环、证据产物与建议回路、`app-reclaim` 适配器契约 [必须] 运行时引用 `references/cleanup-standards.md`。
 - 新增操作系统 [必须] 只新增「适配器 + 对应 catalog」，[禁止] 改变机制语义。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 反触发
 

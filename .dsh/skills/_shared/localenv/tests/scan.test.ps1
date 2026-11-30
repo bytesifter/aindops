@@ -423,7 +423,7 @@ $script:probeCalls = @{ process = 0; path = 0; 'npm-global' = 0; 'registry-unins
 $countingCollectors = @{
     'process'            = { $script:probeCalls['process']++; @('Copilot-Runtime') }
     'path'               = { $script:probeCalls['path']++; @('arkcli.ps1') }
-    'npm-global'         = { $script:probeCalls['npm-global']++; @('@andops/cli') }
+    'npm-global'         = { $script:probeCalls['npm-global']++; @('@aindops/cli') }
     'registry-uninstall' = { $script:probeCalls['registry-uninstall']++; @('SwitchHosts 4.2.0') }
     'install-dirs'       = { $script:probeCalls['install-dirs']++; @('Xmind') }
     'user-assist'        = { $script:probeCalls['user-assist']++; @('{6D809377}\Tencent\WeChat\WeChat.exe') }

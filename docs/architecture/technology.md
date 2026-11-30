@@ -1,22 +1,22 @@
-# AndOps 技术架构
+# AINDops 技术架构
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 的**技术架构**——用了什么技术、各自落点在哪、靠什么机器自检、基础设施立场是什么。
-- **读者**：AndOps 贡献者。
+- **本文**：AINDops 的**技术架构**——用了什么技术、各自落点在哪、靠什么机器自检、基础设施立场是什么。
+- **读者**：AINDops 贡献者。
 - **不覆盖**：组件职责见 `system-model.md`；选型动机无成文记录处显式标注「待维护者确认」（§3），本文不编造依据。
 
 ## 2. 技术栈清单
 
 | 技术 | 用途 | 落点（可指认） |
 |------|------|----------------|
-| TypeScript | 自举安装器 CLI（npm 包 `@andops/cli`，bin `and`，`tsc` 构建） | `../../cli/`（`src/` · `templates/` · `package.json`） |
+| TypeScript | 自举安装器 CLI（npm 包 `@aindops/cli`，bin `and`，`tsc` 构建） | `../../cli/`（`src/` · `templates/` · `package.json`） |
 | node --test | CLI 自身单元测试 | `../../cli/test/*.test.mjs` |
 | Python | skill 共享判定引擎与一致性检查器 | `../../skills/_shared/`（`worktree_*.py` · `iteration_metrics.py` · `skill_cache.py`） |
 | pytest | 引擎与检查器单元测试 | `../../skills/_shared/tests/`（`test_*.py`） |
 | Markdown | 规范正文、`SKILL.md`、架构与技术文档、行为契约、文章 | `../../norms/` · `../../skills/` · `../../docs/` · `../../openspec/` · `../../articles/` |
-| YAML | 可迭代默认值、change 元数据、项目声明 | `../../norms/agents-defaults.yaml` · `../../openspec/changes/*/.openspec.yaml` · `../../<宿主装配面>/andops.yaml` |
-| JSON | 部署清单、安装登记表、测试证据摘要 | `../../<宿主装配面>/.andops-manifest.json` · `~/.andops/installs.json` · `dev-notes/**/summary.json` |
+| YAML | 可迭代默认值、change 元数据、项目声明 | `../../norms/agents-defaults.yaml` · `../../openspec/changes/*/.openspec.yaml` · `../../<宿主装配面>/aindops.yaml` |
+| JSON | 部署清单、安装登记表、测试证据摘要 | `../../<宿主装配面>/.aindops-manifest.json` · `~/.aindops/installs.json` · `dev-notes/**/summary.json` |
 | git | 分发通道、版本化、脏源检测、worktree 派生 | 全仓库 |
 | mermaid | 架构图 / 流程图 / 数据流转图 | `../../docs/` 与规范内图示 |
 
@@ -56,8 +56,8 @@
 ## 5. 基础设施立场
 
 - **无运行时服务**：无数据库、无消息中间件、无常驻进程；git 远端即分发基础设施（见 `deployment.md` §2）。
-- **CLI 获取通道**：npm registry（`npm install -g @andops/cli`）或 `npm link` 开发模式（见 `../../cli/README.md`）。
-- **用户级状态仅一处**：`~/.andops/installs.json`（安装登记表），损坏报错不自动重建（见 `../../cli/README.md`）。
+- **CLI 获取通道**：npm registry（`npm install -g @aindops/cli`）或 `npm link` 开发模式（见 `../../cli/README.md`）。
+- **用户级状态仅一处**：`~/.aindops/installs.json`（安装登记表），损坏报错不自动重建（见 `../../cli/README.md`）。
 
 **最后更新**：2026-11-20
 **版本**：1.3.0

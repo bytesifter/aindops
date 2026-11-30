@@ -23,7 +23,7 @@ import {
 export { CLI_VERSION };
 
 export interface DeployOptions {
-  /** AndOps 仓库根目录 */
+  /** AINDops 仓库根目录 */
   repoRoot: string;
   /** 目标项目目录 */
   targetDir: string;
@@ -59,18 +59,22 @@ function projectMachinesDir(targetDir: string, profile: HostProfile): string {
   return path.join(targetDir, profile.hostDir, profile.machinesSubdir);
 }
 
-/** 目标项目声明面 andops.yaml（项目声明面） */
+/** 目标项目声明面 aindops.yaml（项目声明面） */
 function projectDeclPath(targetDir: string, profile: HostProfile): string {
-  return path.join(targetDir, profile.hostDir, "andops.yaml");
+  return path.join(targetDir, profile.hostDir, "aindops.yaml");
 }
 
-/** 部署清单所在宿主目录：已有清单 > 声明面根（含 andops.yaml）> target 的宿主目录 */
+/** 部署清单所在宿主目录：已有清单 > 声明面根（含 aindops.yaml）> target 的宿主目录 */
 function manifestHostDir(targetDir: string, target: string): string {
   const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir);   // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
   for (const host of candidates) {
     if (existsSync(path.join(targetDir, host, ".andops-manifest.json"))) return host;
   }
   for (const host of candidates) {
+    if (existsSync(path.join(targetDir, host, "aindops.yaml"))) return host;
+  }
+  for (const host of candidates) {
+    // 旧名声明面（andops.yaml，更名前形态）：兼容识别一版
     if (existsSync(path.join(targetDir, host, "andops.yaml"))) return host;
   }
   return hostProfile(target).hostDir;
@@ -162,7 +166,7 @@ async function removeEmptyDirs(root: string): Promise<void> {
   }
 }
 
-// ---- skill 清单（单一权威：AndOps 仓库 skills/ 目录） ----
+// ---- skill 清单（单一权威：AINDops 仓库 skills/ 目录） ----
 
 /** skill 存在判据：`skills/<name>/` 目录且含 `SKILL.md` */
 async function isSkillDir(repoRoot: string, name: string): Promise<boolean> {
@@ -367,7 +371,7 @@ async function buildManifestContent(
     agentsMd: true,
     commands: hasCommandsFace(profile) ? skills : [],
     skills: [...skills, "_shared"],
-    declarations: ["andops.yaml"],
+    declarations: ["aindops.yaml"],
     machines: true,
   };
   const manifest = {
@@ -416,6 +420,8 @@ export interface DeclarationPlan {
   targetPath: string;
   content: string | null;
   keys: string[];
+  /** 旧名声明面（andops.yaml，更名 AINDops 前的形态）；写入新名后移除 */
+  legacyPath: string | null;
 }
 
 export interface MachinesPlan {
@@ -635,23 +641,30 @@ async function planDeclaration(
 ): Promise<DeclarationPlan> {
   const profile = hostProfile(target);
   const targetPath = projectDeclPath(targetDir, profile);
-  if (!(await pathExists(targetPath))) {
-    const templatePath = path.join(repoRoot, "cli", "templates", "andops.yaml.template");
+  // 旧名声明面（产品更名 AINDops 前）：兼容读一版，写入一律新名
+  const legacyPath = path.join(targetDir, profile.hostDir, "andops.yaml");
+  let existingPath: string = targetPath;
+  if (!(await pathExists(targetPath)) && (await pathExists(legacyPath))) {
+    existingPath = legacyPath;
+    warnings.push("声明面 andops.yaml 已更名 aindops.yaml（本版兼容读取；写入一律新名）");
+  }
+  if (!(await pathExists(existingPath))) {
+    const templatePath = path.join(repoRoot, "cli", "templates", "aindops.yaml.template");
     try {
       const content = await fs.readFile(templatePath, "utf8");
-      return { action: "create", targetPath, content, keys: [] };
+      return { action: "create", targetPath, content, keys: [], legacyPath: null };
     } catch {
-      warnings.push("声明面模板缺失（cli/templates/andops.yaml.template），跳过生成");
-      return { action: "skip", targetPath, content: null, keys: [] };
+      warnings.push("声明面模板缺失（cli/templates/aindops.yaml.template），跳过生成");
+      return { action: "skip", targetPath, content: null, keys: [], legacyPath: null };
     }
   }
 
   let text: string;
   try {
-    text = await fs.readFile(targetPath, "utf8");
+    text = await fs.readFile(existingPath, "utf8");
   } catch {
     warnings.push("声明面读取失败，跳过校验");
-    return { action: "skip", targetPath, content: null, keys: [] };
+    return { action: "skip", targetPath, content: null, keys: [], legacyPath: null };
   }
 
   const keys: string[] = [];
@@ -667,9 +680,15 @@ async function planDeclaration(
   }
 
   if (keys.length === 0) {
-    return { action: "validate", targetPath, content: null, keys: [] };
+    return { action: "validate", targetPath, content: null, keys: [], legacyPath: null };
   }
-  return { action: "backfill", targetPath, content: next, keys };
+  return {
+    action: "backfill",
+    targetPath,
+    content: next,
+    keys,
+    legacyPath: existingPath === legacyPath ? legacyPath : null,
+  };
 }
 
 async function planMachines(
@@ -865,6 +884,11 @@ export async function applyUpdate(
         ? "声明面：已生成"
         : `声明面：已补齐 ${plan.declaration.keys.join("、")}`,
     );
+    // 旧名声明面迁移：新名写入成功后移除旧文件，避免声明面分裂
+    if (plan.declaration.legacyPath && (await pathExists(plan.declaration.legacyPath))) {
+      await fs.rm(plan.declaration.legacyPath, { force: true });
+      actions.push("声明面：旧 andops.yaml 已移除（更名 aindops.yaml）");
+    }
     faceWrites = true;
   }
 
@@ -998,12 +1022,12 @@ export async function copySkills(opts: DeployOptions): Promise<string[]> {
 export async function deployDeclaration(opts: DeployOptions): Promise<string[]> {
   const dst = projectDeclPath(opts.targetDir, hostProfile(opts.target ?? "opencode"));
   if (!(await pathExists(dst))) {
-    const tmplPath = path.join(opts.repoRoot, "cli", "templates", "andops.yaml.template");
+    const tmplPath = path.join(opts.repoRoot, "cli", "templates", "aindops.yaml.template");
     let content: string;
     try {
       content = await fs.readFile(tmplPath, "utf8");
     } catch {
-      return ["声明面：模板缺失（cli/templates/andops.yaml.template），跳过生成"];
+      return ["声明面：模板缺失（cli/templates/aindops.yaml.template），跳过生成"];
     }
     const ok = await confirm(`将生成项目声明面 ${dst}，确认？`, opts.yes);
     if (!ok) return ["声明面：未确认，跳过生成"];
@@ -1210,7 +1234,7 @@ export async function deployProjectNormDir(opts: DeployOptions): Promise<string[
   const readme = [
     "# 项目特例（project）",
     "",
-    "- 本目录只放**本项目对团队约定的偏离与自定**（项目特例）；团队层正文在 AndOps 仓，经项目根 `AGENTS.md` 指针读取。",
+    "- 本目录只放**本项目对团队约定的偏离与自定**（项目特例）；团队层正文在 AINDops 仓，经项目根 `AGENTS.md` 指针读取。",
     "- `and update` 不写本目录任何文件；新增 / 修改请人工维护。",
     "- 与团队约定冲突时以本目录为准，但 [必须] 在此显式声明（[禁止] 改写团队正文）。",
     "",
@@ -1226,7 +1250,7 @@ export async function deployInit(opts: InitOptions): Promise<InitResult> {
   let agentsSha: string | null = null;
 
   if (samePath(opts.targetDir, opts.repoRoot)) {
-    results.push("AGENTS.md：源仓库跳过（目标即 AndOps 源仓库，已有权威路由表）");
+    results.push("AGENTS.md：源仓库跳过（目标即 AINDops 源仓库，已有权威路由表）");
   } else {
     if (await agentsFileExists(opts.targetDir)) {
       const targetPath = path.join(opts.targetDir, "AGENTS.md");
@@ -1236,7 +1260,7 @@ export async function deployInit(opts: InitOptions): Promise<InitResult> {
     }
     const content = await renderAgentsTemplate(opts.repoRoot, opts.targetDir);
     const targetPath = path.join(opts.targetDir, "AGENTS.md");
-    const ok = await confirm(`将在 ${targetPath} 生成 AndOps 指针，确认？`, opts.yes);
+    const ok = await confirm(`将在 ${targetPath} 生成 AINDops 指针，确认？`, opts.yes);
     if (!ok) {
       results.push("AGENTS.md：未确认，跳过生成");
     } else {

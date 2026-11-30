@@ -74,7 +74,10 @@ Assert-Match $rootReadme 'and-localenv' 'D4.1 README 提及本能力'
 
 Write-Host 'D5 机器声明路径'
 
-$andopsPath = Join-Path $repoRoot '.opencode/andops.yaml'
+$declCandidate = Join-Path $repoRoot '.opencode/aindops.yaml'
+$legacyDecl = Join-Path $repoRoot '.opencode/andops.yaml'   # 旧名兼容读（产品更名 AINDops 过渡期）
+if (-not (Test-Path -LiteralPath $declCandidate) -and (Test-Path -LiteralPath $legacyDecl)) { $declCandidate = $legacyDecl }
+$andopsPath = $declCandidate
 $andopsText = ''
 if (Test-Path -LiteralPath $andopsPath) { $andopsText = Get-Content -LiteralPath $andopsPath -Raw -Encoding UTF8 }
 # 旧名（改名前的能力名）拼装后再匹配：既守住「声明面无旧名」，

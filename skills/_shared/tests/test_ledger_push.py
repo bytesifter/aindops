@@ -153,7 +153,7 @@ def test_cli_no_push_switch_and_env(tmp_path):
     assert payload["push"]["status"] == "skipped_by_request"
 
     env = os.environ.copy()
-    env["ANDOPS_LEDGER_NO_PUSH"] = "1"
+    env["AINDOPS_LEDGER_NO_PUSH"] = "1"
     event = {**EVENT, "id": "F-02", "ts": "2026-11-29T17:01:00+08:00",
              "payload": {**EVENT["payload"], "编号": "F-02"}}
     event_path = tmp_path / "event2.json"

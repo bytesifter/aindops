@@ -1,6 +1,6 @@
 # and-design-audit 判定权威源
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 权威源：本 skill 的初始规格（openspec change `add-audit-design-system`）与本项目采用声明（根 `AGENTS.md` 路由表）：
 - 规范引导发现：项目级入口定位规范体系

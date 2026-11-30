@@ -3,7 +3,7 @@
 
 本文档是受控废弃与只读勘察的**流程层正文唯一权威**：定义环境收敛中**受控废弃未合并迭代对象**的判定规则。本文件随 skill 分发（位于 `skills/and-feature-discard/references/`），skill 运行时直接引用本文件执行。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 废弃**未合并**的迭代对象（甲档）、**已合并载体残留**（乙档，批量授权）与**已合并对象的派生残留**（丙档，ns / 镜像 tag，仅经入口）；主回收（生命终点）归 `and-feature-admit`，扫描盘点归 `and-env-tidy`（只读）。[禁止] 在本文件定义主干退出规则。规范判据 [禁止] 复述规范规则正文（对象归属 / 分支派生 / 回收入口只可指针引用 `./norms/flow/AGENTS-deploy.md` §三/§四/§五/§八）。
 
@@ -108,7 +108,7 @@
 | 会话 | **本 skill**（实删唯一入口；乙档形态：批清单 + 一次授权；含未入 git 内容降甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档 + 代码工作已入 git + **闲置 ≥ `idle_days`（删除时刻复验实时值）**；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；tidy 只归档与出清单、显式交接本 skill，不执行实删；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/flow/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/flow/AGENTS-deploy.md` §三 / §八） |
-| 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | 判据 = `../../_shared/references/reclaim-contract.md` §二（对**本地** master 的 ancestor 成立）；删除前**先探 `%(upstream)`**：有 upstream 且 upstream 已合并 → git 按 upstream 判、与基线无关，直接 `-d`；**无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧即假拒 → 先基线对齐（经基准工作树 `--ff-only`，前后 SHA 留痕）再 `-d`。拒绝归因两态——`baseline-stale` 重试对齐、`unmerged` 保留记因（[禁止] 就地 `-D`）；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.andops/worktrees/andops/master` |
+| 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | 判据 = `../../_shared/references/reclaim-contract.md` §二（对**本地** master 的 ancestor 成立）；删除前**先探 `%(upstream)`**：有 upstream 且 upstream 已合并 → git 按 upstream 判、与基线无关，直接 `-d`；**无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧即假拒 → 先基线对齐（经基准工作树 `--ff-only`，前后 SHA 留痕）再 `-d`。拒绝归因两态——`baseline-stale` 重试对齐、`unmerged` 保留记因（[禁止] 就地 `-D`）；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.aindops/worktrees/aindops/master` |
 | stash | **本 skill**（甲档） | `git stash drop <ref>`（逐对象授权；可还原判定指针 `../../_shared/references/safety-redlines.md` §三；不可还原 [必须] 展示丢失清单） |
 
 [必须] **授权单元（F-87，本 skill 的执行口径）**：一个回收对象 = 「工作树（如有）+ 其 checkout 的分支 ref（本地 / 目标机 bare 侧）」。候选清单 [必须] 按**单元**立目，成员列名（含尖端 SHA、合并判定、`orphan-after-removal` 标记——即该 ref 将随树删除而失去承载）；**一次授权覆盖单元内全部成员**，ref [禁止] 另起一轮授权。执行顺序 = 先删工作树（释放 checkout）、再删 ref；逐成员独立记四态，任一失败不连坐其余成员。可删性判据仍按 `../../_shared/references/reclaim-contract.md` §二，本单元只解决**授权与候选面**，不放宽任何门槛。

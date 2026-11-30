@@ -90,7 +90,7 @@ def _write(path: Path, text: str) -> None:
 
 
 def _make_repo(root: Path, entry: str) -> Path:
-    _write(root / ".opencode" / "andops.yaml", 'env: "auto"\n')
+    _write(root / ".opencode" / "aindops.yaml", 'env: "auto"\n')
     _write(root / ".opencode" / "machines" / "active", "m1\n")
     _write(root / ".opencode" / "machines" / "m1.env", "HOST=127.0.0.1\n")
     _write(root / "deploy" / "deploy.sh", entry)

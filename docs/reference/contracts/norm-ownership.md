@@ -10,9 +10,9 @@
 
 | 层 | 主体 | 偏离权 | 基址 |
 |---|---|---|---|
-| core | AndOps（原则 / 契约 / 安全） | 无 | AndOps 仓 `norms/core/`（单源指针 + 契约快照） |
-| flow | AndOps（内置流程） | 可调整与扩充（机制另立） | AndOps 仓 `norms/flow/` + skill 随包标准 |
-| team | 团队（团队约定） | 团队整份改；项目可声明特例 | AndOps 仓 `norms/team/`（单源指针） |
+| core | AINDops（原则 / 契约 / 安全） | 无 | AINDops 仓 `norms/core/`（单源指针 + 契约快照） |
+| flow | AINDops（内置流程） | 可调整与扩充（机制另立） | AINDops 仓 `norms/flow/` + skill 随包标准 |
+| team | 团队（团队约定） | 团队整份改；项目可声明特例 | AINDops 仓 `norms/team/`（单源指针） |
 | project | 项目（项目特例） | 项目自定 | `<项目>/norms/project/` |
 
 - 层定义与成员只在根 `AGENTS.md` §二 维护；本表不复述成员清单。
@@ -21,7 +21,7 @@
 ## 3. 基址与送达
 
 ```text
-core / flow / team：AndOps 仓 → 项目根 AGENTS.md 单源指针（[禁止] 复制进项目）
+core / flow / team：AINDops 仓 → 项目根 AGENTS.md 单源指针（[禁止] 复制进项目）
 project：项目内 norms/project/（and update 不写）
 取值：norms/agents-defaults.yaml + 项目声明面覆盖
 快照：core 契约在 skills/_shared/references/ 为生成物（[禁止] 手改）
@@ -34,7 +34,7 @@ project：项目内 norms/project/（and update 不写）
 
 ## 5. 组合根
 
-项目根 `AGENTS.md` = core / flow / team 指针 + `norms/project/` 指针 + 声明面（config context / andops.yaml / machines / deploy/project.yaml）。旧版纯指针与旧副本布局视为 3.x BREAKING，由 `and update` 迁移。
+项目根 `AGENTS.md` = core / flow / team 指针 + `norms/project/` 指针 + 声明面（config context / aindops.yaml / machines / deploy/project.yaml）。旧版纯指针与旧副本布局视为 3.x BREAKING，由 `and update` 迁移。
 
 ## 6. 边界
 

@@ -1,6 +1,6 @@
 ---
 name: and-feature-assess
-version: 0.1.1
+version: 0.1.2
 description: "准入准出判定器（能力，只读出结论）：消费迭代 / 分支 / 证据 / 审计报告，调用 worktree_merge_check.py 取机械事实，按 gate-rubric 做语义判据，输出 findings + recommended_disposition；[禁止] 放行 / 阻断 / 合并 / 归档。供 and-feature-qualify 与 and-feature-admit 共用，消除两份重复的准入准出语义判断。当需要「这个分支现在能不能过门禁」的可复核判定时使用。反触发：feature 准出编排（走 and-feature-qualify）、master 准入合并归档（走 and-feature-admit）、审计（走 5 审计 skill）。"
 metadata:
   requires:
@@ -13,7 +13,7 @@ metadata:
 
 **标准权威源**：`references/assessment-standards.md`（skill 内部唯一权威）；判据正文 `../_shared/references/gate-rubric.md`。
 **共享引擎**：`../_shared/worktree_merge_check.py`。
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 目标（终态，AI 判定）
 
@@ -21,7 +21,7 @@ metadata:
 
 ## 执行入口
 
-任意包含 AndOps 仓库的 worktree（只读）；[禁止] 在无 git 仓库 / 无迭代目录的环境推断。
+任意包含 AINDops 仓库的 worktree（只读）；[禁止] 在无 git 仓库 / 无迭代目录的环境推断。
 
 **模式**（`profile` / `action` 选择）：
 

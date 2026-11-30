@@ -3,7 +3,7 @@
 
 本文件是 `SKILL.md`「入参」章的**操作面**（示例 / 陷阱 / 迁移维护）。**形态判据的规则正文**在 `norms/core/AGENTS-skill.md` §三「入参表」；本文件不复述判据，只给可直接照抄的样例与结构说明。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 > 守护：`../tests/check_skill_contracts.py` 的 I6a / I6b / I6c / I6d。
 
 ## 一、为什么要有表

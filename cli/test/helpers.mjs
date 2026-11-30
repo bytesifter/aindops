@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-// 测试辅助：临时项目 / fake AndOps 源仓库 / 临时 ANDOPS_HOME / CLI spawn / 目录快照
+// 测试辅助：临时项目 / fake AINDops 源仓库 / 临时 AINDOPS_HOME / CLI spawn / 目录快照
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import * as os from "node:os";
@@ -13,7 +13,7 @@ export const CLI_DIR = path.resolve(fileURLToPath(new URL("..", import.meta.url)
 export const BIN = path.join(CLI_DIR, "bin", "and.js");
 export const TEMPLATES_DIR = path.join(CLI_DIR, "templates");
 
-export async function tempDir(prefix = "andops-test-") {
+export async function tempDir(prefix = "aindops-test-") {
   return fs.mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
@@ -21,11 +21,11 @@ export async function cleanup(...dirs) {
   await Promise.all(dirs.map((dir) => fs.rm(dir, { recursive: true, force: true }).catch(() => undefined)));
 }
 
-/** fake AndOps 源仓库：模板 + skills/and-foo + skills/_shared */
+/** fake AINDops 源仓库：模板 + skills/and-foo + skills/_shared */
 export async function makeFakeRepo(root) {
   const templates = path.join(root, "cli", "templates");
   await fs.mkdir(templates, { recursive: true });
-  for (const name of ["AGENTS.md.template", "command.md", "andops.yaml.template"]) {
+  for (const name of ["AGENTS.md.template", "command.md", "aindops.yaml.template"]) {
     await fs.copyFile(path.join(TEMPLATES_DIR, name), path.join(templates, name));
   }
   await fs.mkdir(path.join(root, "skills", "and-foo"), { recursive: true });
@@ -52,15 +52,15 @@ export async function makeHome(root) {
 
 export function cleanEnv(extra = {}) {
   const env = { ...process.env };
-  delete env.ANDOPS_REPO;
-  delete env.ANDOPS_HOME;
+  delete env.AINDOPS_REPO;
+  delete env.AINDOPS_HOME;
   return { ...env, ...extra };
 }
 
 /** 核心：跑一个 node 子进程，返回码 + 被杀诊断（signal / killed / durationMs；F-170 诊断面） */
 export async function runNode(args, options = {}) {
   const env = cleanEnv({
-    ...(options.home ? { ANDOPS_HOME: options.home } : {}),
+    ...(options.home ? { AINDOPS_HOME: options.home } : {}),
     ...(options.env ?? {}),
   });
   const timeout = options.timeout ?? 30000;
@@ -160,7 +160,7 @@ export async function git(cwd, args) {
 export async function initGit(dir) {
   await git(dir, ["init"]);
   await git(dir, ["config", "user.email", "test@example.com"]);
-  await git(dir, ["config", "user.name", "AndOps Test"]);
+  await git(dir, ["config", "user.name", "AINDops Test"]);
   await git(dir, ["add", "."]);
   await git(dir, ["commit", "-m", "init"]);
 }

@@ -1,4 +1,4 @@
-# 项目声明面（AndOps）
+# 项目声明面（AINDops）
 
 # 项目对收口 / 看管三件套（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy`）的**唯一声明**。
 # 其余能力由 skill **识别标准入口** `deploy/deploy.sh` 获得（动词经 `--help` 识别；就绪读面 `check --json`）。
@@ -6,7 +6,7 @@
 
 # 机器（当前目标机）不再在此声明：其归属**机器声明面** `.dsh/machines/`（指针文件 `machines/active`），
 # 与应用 / 技能层分开（见 `./norms/flow/AGENTS-deploy.md`）。机器供给/回收（runtime / registry / k8s /
-# 监控 / buildkit / 基础镜像）归 andops `and-machine-provision`（供给；修复 `and-machine-repair` / 退役 `and-machine-retire`）。
+# 监控 / buildkit / 基础镜像）归 aindops `and-machine-provision`（供给；修复 `and-machine-repair` / 退役 `and-machine-retire`）。
 
 # 环境层适用性：部署域已建立（零工作负载入口 deploy/deploy.sh，空镜像清单）→ auto。
 # 由 `and-env-diagnose` 诊 / `and-env-fix` 修；ops 三件套（and-feature-qualify / and-feature-admit / and-env-tidy）读取。
@@ -33,6 +33,6 @@ skills:
     deny_list:
       # 证据外置根（change repo-volume-budget，raw-evidence-contract §四）：raw 原始件
       # 唯一副本面，清理 / 迁移 [禁止] 触及——哈希可校验但删除即不可还原。
-      - '%USERPROFILE%\.andops\evidence'
+      - '%USERPROFILE%\.aindops\evidence'
       - '%USERPROFILE%\Documents'
       - '%USERPROFILE%\Desktop'

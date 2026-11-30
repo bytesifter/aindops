@@ -1,6 +1,6 @@
 ---
 name: and-feature-qualify
-version: 0.5.4
+version: 0.5.5
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 and-feature-admit）、环境看管与其他/无会话游离态固化（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -84,7 +84,7 @@ metadata:
 
 ## 标准驱动
 
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 - 本 skill 专属（执行入口、验证闭环、档位差异、冲突判定、change↔代码一致性核对、部署驱动、报告体例）[必须] 运行时引用 `references/verify-standards.md`（skill 内部唯一权威）。
 - 文档层分工（编排 / 专属标准 / 跨 skill 契约 / 规范 / 引擎）见 `../_shared/references/closeout-orchestration.md` §四。

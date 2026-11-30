@@ -2,7 +2,7 @@
 
 本文档是 `and-feature-qualify` skill 的**行为标准唯一权威**，但只写**编排**：执行入口、前置门禁的顺序、验证闭环 11 步、每步三态结局、停止与记账、报告角色、档位映射。**判据正文不在本文件**——三件套齐备、迭代↔change 绑定、G3 证据兑现、计划表态语义、部署接口、证据体例、回收四态账、安全地板全部以指针消费（清单见「指针索引」）。本文件随 skill 分发（位于 `skills/and-feature-qualify/references/`）。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 在**当前会话所在 worktree（非 master；`feature/<change>` 或游离态）**内执行；**其他会话 / 无会话的游离态**固化与环境看管归 `and-env-tidy`，feature→master 合并、master 收口提交、变更归档归 `and-feature-admit`。
 
@@ -54,7 +54,7 @@
 3. 冲突解决  见 §五
 4. 一致性核对 见本节末「change↔代码一致性核对」
 5. 推送      git -C <worktree> push -u origin <当前分支>（先推后拉，使目标机可 fetch）
-6. 检出      skill 直驱目标机 git：base clone 缺则建、否则 fetch → git worktree add ~/.andops/worktrees/<project>/<分支> <分支>
+6. 检出      skill 直驱目标机 git：base clone 缺则建、否则 fetch → git worktree add ~/.aindops/worktrees/<project>/<分支> <分支>
 7. 单元测试  ensure-ready → 入口 test --layer unit（先于构建；失败即停，[禁止] 继续构建生产镜像）
 8. 构建/部署 入口暴露 warm 时先预热 → build / up
 9. 系统内/端到端 入口 test --layer systest / test --layer e2e（偏序见流水线契约）
@@ -103,13 +103,13 @@
 
 ## 六、部署驱动（git 归 skill · runtime 归入口）
 
-[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 装配，见 `../../../norms/flow/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下文执行。
+[必须] **环境层适用性先读声明**：`<声明面根>/aindops.yaml` 的 `env`——`skip` → 记「**不适用（已声明 skip）**」，不部署、不跑环境层测试（unit 仍必跑——经入口按声明面 `test_units` 的 `carrier` 装配，见 `../../../norms/flow/AGENTS-deploy.md` §10.1）；`auto`（缺省）→ 按下文执行。
 
 [必须] 目标机写入按**操作类型**分属：**git 归 skill**（base clone / fetch / worktree 建删）、**runtime 归入口 `deploy/deploy.sh`**（`build` / `up` / `check` / `test` / `smoke` / `recycle` / 可选 `warm`）。分工、接口与就绪三态的单一权威见 `../../../norms/flow/AGENTS-deploy.md` §二 / §三 / §七；本文件不复述。
 
-[必须] **供给归 skill**：确保 base clone（`~/.andops/repos/<project>.git`）→ `git worktree add ~/.andops/worktrees/<project>/<分支> <分支>` → 在该 worktree 内驱动入口。目标机工作树路径为 `分支` 的纯函数（`../../../norms/flow/AGENTS-deploy.md` §五）；[禁止] 直连目标机**非 git 文件 / 容器 / 集群**。
+[必须] **供给归 skill**：确保 base clone（`~/.aindops/repos/<project>.git`）→ `git worktree add ~/.aindops/worktrees/<project>/<分支> <分支>` → 在该 worktree 内驱动入口。目标机工作树路径为 `分支` 的纯函数（`../../../norms/flow/AGENTS-deploy.md` §五）；[禁止] 直连目标机**非 git 文件 / 容器 / 集群**。
 
-[必须] **一次性工作产物落点与用后即清**：运行日志 / 临时脚本 / 临时 env 文件 [必须] 落 `~/.andops/tmp/<project>/`（`../../../norms/flow/AGENTS-deploy.md` §五）；验证结束 [必须] **先归档、后清理**（先把需留存的证据写进分层证据，再清一次性域）。
+[必须] **一次性工作产物落点与用后即清**：运行日志 / 临时脚本 / 临时 env 文件 [必须] 落 `~/.aindops/tmp/<project>/`（`../../../norms/flow/AGENTS-deploy.md` §五）；验证结束 [必须] **先归档、后清理**（先把需留存的证据写进分层证据，再清一次性域）。
 
 [必须] 验证用的**工作副本** [必须] 复用迭代分支工作树；[禁止] 另建「验证装置 / 沙箱」副本，[禁止] 在目标机直接 clone 一份仓库替代工作树。工作树移除按 `../../../norms/flow/AGENTS-deploy.md` §八，[禁止] `--force`。
 

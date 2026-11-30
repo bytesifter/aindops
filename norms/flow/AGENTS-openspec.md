@@ -1,6 +1,6 @@
 # AGENTS-openspec.md OpenSpec 变更工作台规范
 
-> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；加载条件：执行 openspec 操作（见 `../AGENTS.md` §二）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：执行 openspec 操作（见 `../AGENTS.md` §二）。
 > 类型：**规范正文**
 
 ## 一、openspec 与规范体系的边界
@@ -141,7 +141,7 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
   |--------|----------|--------|------|
   | worktree 迁移检查 | 非 opencode 宿主 / 迁移动作无法完成 | `degraded:worktree-check` | **skip**（改为人工确认落点），其余检查继续 |
   | 分支身份确认 | `git branch --show-current` 为空 | `fail:detached-head` | **fail**（停，不进入生成 / 实施） |
-  | 宿主探测 | 装配面无 `andops.yaml` / 宿主 CLI 不可用 | `degraded:host-probe` | **skip** 宿主侧动作；git 侧检查仍 [必须] 执行 |
+  | 宿主探测 | 装配面无 `aindops.yaml` / 宿主 CLI 不可用 | `degraded:host-probe` | **skip** 宿主侧动作；git 侧检查仍 [必须] 执行 |
   | openspec 可用性 | CLI 缺失或不可执行 | `fail:openspec-missing` | **fail**（不进入生成 / 实施） |
 
 ### 归档时机（master 分支）

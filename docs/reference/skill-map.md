@@ -91,7 +91,7 @@
 
 ### 2.4 发布环 / 2.5 运营环
 
-本轮未建，留白：发布输入 = 实现环的已合并 master + 证据 + 候选制品；输出 = 已发布版本 / 回滚记录。运营输入 = 已发布版本 + 生产验证；输出 = 反馈回定义环。
+发布环 / 运营环为模板占位（不计入 28 skill 计数）。发布输入 = 实现环的已合并 master + 证据 + 候选制品；输出 = AINDops 已发布版本 / 回滚记录（发布能力未来可被其他产品借用发自己的版本）。运营输入 = 已发布版本 + 安装验证；观测对象 = AINDops 在所有安装处的使用行为（安装实例 / 使用行为 / 使用成本 / 使用事故 / 使用反馈）；输出 = 使用反馈回定义环。宿主产品自身的线上运营不在范围。
 
 ## 3. 环内 skill（目标态 28）
 
@@ -132,8 +132,8 @@
 
 | 环 | 能力 | 说明 |
 |---|---|---|
-| 发布 | release / approve / deploy / rollback | 版本与 tag、发布审批、生产部署、回滚；待发布环立项 |
-| 运营 | monitor / incident / feedback | 监控、事故处置、运营反馈；待运营环立项 |
+| 发布 | release / approve / deploy / rollback | 版本与 tag、发布审批、发布部署、回滚；待发布环立项（能力可借给其他产品发版） |
+| 运营 | monitor / incident / feedback | 使用观测、使用事故处置、使用反馈；待运营环立项（观测对象 = AINDops 在所有安装处的使用行为） |
 | 实现 | 迭代 abandon（在途迭代主动放弃） | 生命周期缺意图路径：A 表 `consumed_by` 只有 merge、B 表无 abandon 动作；D-22 在册待立项（拟立 `add-iteration-abandon-skill`），机制面随其立项落地 |
 | 环境 | 独立部署编排 skill | 不经收口链直接部署指定分支到测试环境，编排入口既有动词族（check / warm / build / up / smoke）；需求未登记，待 master 侧登记 |
 | 环境 | registry / cluster / network / storage / monitor / runtime | 基础设施对象面拆分；当前由机器域四个 skill 覆盖，出现独立门 / owner 时再拆 |
@@ -175,7 +175,7 @@
 
 | 步骤 | 机制承载 | 状态 | 锚 / 指针 |
 |---|---|---|---|
-| 接入 / 就绪 | 五面诊断引擎 + 声明面（andops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`and-env-diagnose` references |
+| 接入 / 就绪 | 五面诊断引擎 + 声明面（aindops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`and-env-diagnose` references |
 | 供给 | 机器域能力单元集 + 集群基线 | [有] | `and-machine-provision` references |
 | 部署 | 入口动词族（见 `norms/flow/AGENTS-deploy.md` §三：必备 7 / 可选 2；本 adapter 暴露 8，`prune` 判据待补、`warm` 未暴露） | [有] | `deploy/deploy.sh`；契约权威 `norms/flow/AGENTS-deploy.md` |
 | 盘点 | 盘点引擎（worktree / 会话 / ns / 镜像投影） | [有] | `skills/_shared/worktree_inventory.py` |

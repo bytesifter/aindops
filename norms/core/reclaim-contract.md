@@ -3,7 +3,7 @@
 
 本文件是**残留物回收的执行契约**：定义「凭什么判据删、以什么账记账、授权门槛怎么定」。对象类型、寿命、归属与阶段 owner 的唯一权威是 `./lifecycle-object-contract.md`（A 对象生命周期表 + B 动作表）；本文件只保留回收侧的判据、授权与账目投影。[禁止] 在本文件或 skill 标准内维护第二份对象矩阵。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 > 判据权威分工：对象归属与生命周期终点 = `./norms/flow/AGENTS-deploy.md` §八；`recycle` / `prune` 的判据与四步 = `./norms/flow/AGENTS-deploy.md` §3.2；删除前置判据与终态核查 = `./safety-redlines.md` §三；对象 / 动作 / 阶段 owner = `./lifecycle-object-contract.md` §二 / §三 / §五。
 
 ## 一、对象与阶段 owner（指针）

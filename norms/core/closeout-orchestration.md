@@ -3,7 +3,7 @@
 
 本文件承载**四个收口 skill**（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。
 
-> 引用基准：AndOps 仓库根（`./norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`./norms/...` 按仓库根解析）。
 
 **边界**：本文件只收**跨 skill 编排事实**。安全地板不在此列——永久安全约束的唯一正文仍是 `./safety-redlines.md`（本文件只留指针）；各 skill 的专属行为标准仍在各自 `references/`；判据正文仍在 `norms/` 与 `_shared/references/` 的各契约。本文件 [禁止] 出现任何「固定条数」作为判据。
 
@@ -58,7 +58,7 @@
 **纪律**：
 - skill 标准 [禁止] 复述规范正文（判据 `../../../norms/core/AGENTS-skill.md` §四），只写编排与指针；
 - 引用其他规范用相对路径 + `§x.y` 锚（`../../../norms/core/AGENTS-writing.md`）；
-- 引用基准恒为 AndOps 仓库根（`norms/...` 按仓库根解析）；
+- 引用基准恒为 AINDops 仓库根（`norms/...` 按仓库根解析）；
 - 可迭代默认值走 `../../../norms/agents-defaults.yaml`，[禁止] 在标准里写死。
 
 ## 五、与共享模块的协作边界

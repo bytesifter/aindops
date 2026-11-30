@@ -1,6 +1,6 @@
 ---
 name: and-feature-inspect
-version: 0.1.1
+version: 0.1.2
 description: "未合并迭代对象的只读勘察（执行入口=master worktree，硬顺序在 and-env-tidy 之后）：读最近一份治理报告 / 分支台账的候选小节，逐个对象归纳主要内容、删除会丢什么、是否已被 master 取代，产出可挑选的废弃候选表与丢失清单；只读——不询问、不授权、不删除。当用户要求先看清「哪些未合并对象可废弃、删了会丢什么」时使用。反触发：受控删除与远端删除（走 and-feature-discard）、环境盘点与看管（走 and-env-tidy）、迭代退出主干（走 and-feature-qualify / and-feature-admit）。"
 metadata:
   requires:
@@ -66,7 +66,7 @@ metadata:
 
 ## 标准驱动
 
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 - 本 skill 专属（候选来源与报告定位、报告=菜单口径、对象清单与丢失清单、报告要求）[必须] 运行时引用 `references/inspection-standards.md`（skill 内部唯一权威）。
 - 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。

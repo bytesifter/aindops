@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 1.3 **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
+- **本文**：AINDops 1.3 **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
 - **读者**：skill 作者、维护者。
 - **不覆盖**：系统模型见 [`../architecture/system-model.md`](../../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../../skills/_shared/references/mode-schema.md)。
 

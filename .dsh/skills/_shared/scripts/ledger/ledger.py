@@ -1200,7 +1200,7 @@ def _push_ledger(root: Path, *, disabled: bool = False) -> dict:
         "pushed_commits": 0,
     }
     if disabled:
-        result.update(status="skipped_by_request", reason="--no-push / ANDOPS_LEDGER_NO_PUSH")
+        result.update(status="skipped_by_request", reason="--no-push / AINDOPS_LEDGER_NO_PUSH")
         return result
     upstream = _upstream_ref(root)
     if not upstream:
@@ -1759,7 +1759,7 @@ def main(argv: list[str] | None = None) -> int:
         "--no-push",
         dest="no_push",
         action="store_true",
-        help="不推送远端（离线 / 无凭据场景；等同 ANDOPS_LEDGER_NO_PUSH）",
+        help="不推送远端（离线 / 无凭据场景；等同 AINDOPS_LEDGER_NO_PUSH，旧名 ANDOPS_LEDGER_NO_PUSH 兼容读）",
     )
 
     p_mg = sub.add_parser("migrate", help="存量迁移：两本 md -> 初始事件流（守恒对拍后落盘）")
@@ -1910,7 +1910,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if args.commit and result["status"] == "appended":
             disabled = bool(getattr(args, "no_push", False)) or bool(
-                os.environ.get("ANDOPS_LEDGER_NO_PUSH")
+                os.environ.get("AINDOPS_LEDGER_NO_PUSH") or os.environ.get("ANDOPS_LEDGER_NO_PUSH")
             )
             result["commit"] = commit_event(root, event, result, disable_push=disabled)
             if not result["commit"]["ok"]:

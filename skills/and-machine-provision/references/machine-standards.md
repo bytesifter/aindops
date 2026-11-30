@@ -1,8 +1,8 @@
 # and-machine-provision 机器域行为标准（skill 内部唯一权威）
 
-本文档是 `and-machine-provision` skill 的**行为标准唯一权威**：定义**机器域**（测试机的**机器供给 / 修复 / 观测 / 执行**）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+本文档是 `and-machine-provision` skill 的**行为标准唯一权威**：定义**机器域**（测试机的**机器供给 / 修复 / 观测 / 执行**）的判定与动作规则。本文件随 skill 分发；规范语义依赖 AINDops 规范体系（根相对引用），本文件只写编排。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做**机器域**（机器供给 / 修复 / 观测 / 执行）；项目侧部署归项目 `deploy/deploy.sh`；目标机 git / worktree 的建删归收口 / 看管三件套。[禁止] 在本文件定义项目部署或本地对象规则。
 
@@ -11,7 +11,7 @@
 ## 一、定位与加载
 
 - 归属：skill 内部参考文件（随 `and-machine-provision` skill 分发）
-- 执行入口：**仅 andops 仓库**（`<声明面根>/skills/and-machine-provision/`）；非 andops [必须] 拒绝
+- 执行入口：**仅 aindops 仓库**（`<声明面根>/skills/and-machine-provision/`）；非 aindops [必须] 拒绝
 - 操作对象：`<声明面根>/machines/` 声明的机器（由显式 `--machine` 指定）
 - 加载条件：执行 `and-machine-provision` 时加载
 
@@ -35,7 +35,7 @@
 - [必须] **键集与默认值落点**：本面装**覆盖**；**缺省值**的唯一点是 `./norms/agents-defaults.yaml` 的 **`machine` 段**（按五节组织：`images` / `versions` / `dirs` / `net` / `thresholds`，对应 design D7 的 A–D 四类：画像 / 版本与镜像引用 / 出网解析与加速源 / 阈值与策略；完整键集以该段为准）。调用方（AI）[必须] 读该段并**经 env 注入**。
 - [禁止] **脚本自带字面默认**：供给脚本（`scripts/provision/*`）与守卫（`scripts/lib/floor*.sh`）[禁止] 为机器域键提供兜底字面值——缺失即报错（`${X:?…}`）或**不归类**（守卫 fail-safe，见 §五）。值来源唯一在 `agents-defaults.yaml` 的 `machine` 段。
 - [必须] **分发契约（两条转发链）**：机器域值经 `am_machine_env_prefix`（守卫 / act / observe 的 payload）与 `provision.sh` 的 `AM_EXPORT`（供给）到达目标机；[禁止] 只补其一。
-- [必须] **画像键归本面**：含 `SSH_USER` / `ARCH` / `REGISTRY_PORT` / `REGISTRY_UI_PORT` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `LOCAL_PATH_DIR` / `ANDOPS_HOME` / `CONTAINERD_ENDPOINT` / `BUILDKITD_ADDR` / `DEPLOY_KEY_PATH` / `MONITOR` / `MONITOR_NS` / `GRAFANA_DATASOURCE_URL` / `GRAFANA_DASHBOARDS_DIR` / `PROXY_ENABLE` / `POD_SUBNET` / `SERVICE_CIDR` / **`STORAGE_CLASS`**。
+- [必须] **画像键归本面**：含 `SSH_USER` / `ARCH` / `REGISTRY_PORT` / `REGISTRY_UI_PORT` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `LOCAL_PATH_DIR` / `AINDOPS_HOME` / `CONTAINERD_ENDPOINT` / `BUILDKITD_ADDR` / `DEPLOY_KEY_PATH` / `MONITOR` / `MONITOR_NS` / `GRAFANA_DATASOURCE_URL` / `GRAFANA_DASHBOARDS_DIR` / `PROXY_ENABLE` / `POD_SUBNET` / `SERVICE_CIDR` / **`STORAGE_CLASS`**。
 
 ## 四、能力面
 
@@ -172,10 +172,10 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 **整机看板命名与归属**（本节与 §4.13 的看板同受本条约束）：
 
-- **folder**：统一 `AndOps`；[禁止] 落在 Grafana 默认 General（与手工导入件混在一起就无法分辨归属）。
-- **uid**：统一 `andops-` 前缀并按域命名（`andops-node` / `andops-kube-state` / `andops-kube-compute` / `andops-observability` / `andops-buildkit`）；[禁止] 沿用上游 uid（grafana.com 数字 id、个人前缀、哈希三套制式无法收敛）。
-- **标题**：统一 `AndOps · <中文主题>`；上游件的英文原名 [禁止] 直接充当界面标题，须移入 `description`。
-- **tags**：固定五项 `andops` / `machine` / `source:<upstream|generated>` / `domain:<域>` / `machine:<HOST>`。
+- **folder**：统一 `AINDops`；[禁止] 落在 Grafana 默认 General（与手工导入件混在一起就无法分辨归属）。
+- **uid**：统一 `aindops-` 前缀并按域命名（`aindops-node` / `aindops-kube-state` / `aindops-kube-compute` / `aindops-observability` / `aindops-buildkit`）；[禁止] 沿用上游 uid（grafana.com 数字 id、个人前缀、哈希三套制式无法收敛）。
+- **标题**：统一 `AINDops · <中文主题>`；上游件的英文原名 [禁止] 直接充当界面标题，须移入 `description`。
+- **tags**：固定五项 `aindops` / `machine` / `source:<upstream|generated>` / `domain:<域>` / `machine:<HOST>`。
 - **机器维度**：每张看板 [必须] 带 `machine:<HOST>` tag；`description` [必须] 写明机器与来源（上游件含 grafana.com id、原名与 revision）。
 - **文件名**：统一 `<uid>.json`；[禁止] 文件名携带 grafana.com id / slug。
 - **上游 revision**：来源为 grafana.com 的看板 [必须] 按**固定 revision** 下载，取值唯一来源为 `norms/agents-defaults.yaml` 的 `machine.grafana_dashboard_revisions`；[禁止] 使用 `revisions/latest`。
@@ -255,8 +255,8 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 - **探针三条**：`/etc/os-release` 的 `ID` 与 `VERSION_ID`、`uname -r`、`apparmor_parser --version`；`apparmor_parser` 缺失记「未安装」，[禁止] 留空值（空值会被误读成「与上次一致」）。
 - **比较同源**：与 §4.15 四键**同源同判**（`os_family` 等值，其余 `ge` 下限）；比较器由 payload 内的 `am_version_ge` **导出**到机器上，[禁止] 在机器上另抄一份实现（两套实现 = 两套判据，早晚分叉）。
-- **快照字段**（`/var/lib/andops/host-baseline.state`，**原子写**：临时文件落 `.tmp/` 后 `mv -f`）：`CHECKED_AT` / `OS_FAMILY` / `OS_VERSION` / `KERNEL` / `APPARMOR` / `BASELINE_OK` / `BASELINE_DETAIL` / `DRIFT` / `DRIFT_FIELDS`。
-- **指标**：`andops_host_baseline_ok` / `_drift` / `_checked_at_timestamp_seconds` 落 node_exporter 的 textfile 目录（与 `node_exporter` 的 `--collector.textfile.directory` **同值**，`tests/host-watch.test.sh` 守卫防分叉）；目录自建，[禁止] 依赖 `ensure-monitor` 是否跑过。
+- **快照字段**（`/var/lib/aindops/host-baseline.state`，**原子写**：临时文件落 `.tmp/` 后 `mv -f`）：`CHECKED_AT` / `OS_FAMILY` / `OS_VERSION` / `KERNEL` / `APPARMOR` / `BASELINE_OK` / `BASELINE_DETAIL` / `DRIFT` / `DRIFT_FIELDS`。
+- **指标**：`aindops_host_baseline_ok` / `_drift` / `_checked_at_timestamp_seconds` 落 node_exporter 的 textfile 目录（与 `node_exporter` 的 `--collector.textfile.directory` **同值**，`tests/host-watch.test.sh` 守卫防分叉）；目录自建，[禁止] 依赖 `ensure-monitor` 是否跑过。
 
 **调度**：`host-baseline-watch.service`（`Type=oneshot`）+ `host-baseline-watch.timer`（`OnBootSec=2min` / `OnCalendar=hourly` / `Persistent=true` / `AccuracySec=1min`）；`systemctl enable --now`。**新鲜度判据 = 2 个周期**（`CHECKED_AT` 超过 2 小时即判「监测停摆」），避免单次抖动被判停摆、也避免真停摆长期无人知。
 
@@ -267,7 +267,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 | `OS发行版` / `OS版本` / `内核基线` / `AppArmor` | 这台机器**该不该用** | 任一下限不达（115 长期红，登记债务） |
 | `系统版本监测` | 监测**自己有没有活着** | 状态文件缺失 / `CHECKED_AT` 超过 2 周期 / 状态值与本次实测不一致（防监测脚本与 `check` 悄悄分叉） |
 
-漂移（`DRIFT=1`）**只记不判红**：进 `check` 的 detail 与 `andops_host_baseline_drift` 指标，由告警通道按需取——版本变化本身不是故障，故障是「变了且行为不对」。
+漂移（`DRIFT=1`）**只记不判红**：进 `check` 的 detail 与 `aindops_host_baseline_drift` 指标，由告警通道按需取——版本变化本身不是故障，故障是「变了且行为不对」。
 
 **为何独立于 `MONITOR`**：`MONITOR` 是声明面开关，`off` 时 `ensure-monitor` 不在计划里；监测若挂在它名下，关掉监控就把「机器变了没人知道」这条能力一起关掉，而本次事故正是「没人知道」。
 
@@ -283,12 +283,12 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 | G2 可逆性 | 不可逆动作 → 拒绝并交人 | 不可逆交人 |
 | G3 组件路由 | 组件独占数据 且机制=`fs` → 拒绝，改走组件机制 | 数据保全 |
 | G4 确认 | 破坏性动作 → 显式确认 | 显式驱动 |
-| G5 入口 | 仅 andops；不下发跨域写指令 | 入口 / 跨域只读 |
+| G5 入口 | 仅 aindops；不下发跨域写指令 | 入口 / 跨域只读 |
 | G6 留痕 | 无记录 → 动作失败 | 决定留痕 |
 | G7 机主闸门 | 环境级破坏动作 → 确认单（含租户证据）+ 回执两段式，HOLD 拒绝 | 环境破坏经机主知情放行 |
 
 - [必须] 组件独占数据的**保护集合**由**机器自证推导**（`systemctl show … StateDirectory/DataDirectory/LogsDirectory`）叠加声明面，[禁止] 仅靠人工枚举维护。
-- [必须] 路径归属只编码**稳定边界**：`~/.andops/worktrees/*` = **分支域**（有主不碰、无主交孤儿）；`~/.andops/repos/*` = **机器域，仅 `decommission` 清**（D7）；`~/.andops/tmp/*` = **一次性域**（项目的一次性工作产物：验证用日志 / 脚本 / 临时 env；用后即清，机器域可整体清）；应用域边界含 `/var/log/pods`、`/var/log/containers`、`LOCAL_PATH_DIR/pvc-*`。
+- [必须] 路径归属只编码**稳定边界**：`~/.aindops/worktrees/*` = **分支域**（有主不碰、无主交孤儿）；`~/.aindops/repos/*` = **机器域，仅 `decommission` 清**（D7）；`~/.aindops/tmp/*` = **一次性域**（项目的一次性工作产物：验证用日志 / 脚本 / 临时 env；用后即清，机器域可整体清）；应用域边界含 `/var/log/pods`、`/var/log/containers`、`LOCAL_PATH_DIR/pvc-*`。
 - [禁止] 机器域选择性删除应用制品（应用镜像）。
 
 ### 五.1 归属判定的锚与边界（G1 补充）
@@ -396,7 +396,7 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 | stop-services | 停控制面 / 监控 / 运行时 | 无 |
 | kubeadm-reset | `act cluster reset` | 存在 `/etc/kubernetes/admin.conf` 或 `kubelet` 在跑 |
 | keep-cache | 保留制品缓存（不清 `REGISTRY_DATA_DIR` / `CACHE_DIR`） | 无 |
-| retire-clone | 提示可移除 base clone（`~/.andops/repos/<project>.git`，D7：机器域仅退役清） | 无 |
+| retire-clone | 提示可移除 base clone（`~/.aindops/repos/<project>.git`，D7：机器域仅退役清） | 无 |
 
 > [禁止] 把上述顺序固化为线性脚本——顺序由 `pre` 决定，其余交 AI 排序并留痕。
 

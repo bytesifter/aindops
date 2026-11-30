@@ -1,6 +1,6 @@
 ---
 name: and-localenv-migrate
-version: 0.7.1
+version: 0.7.2
 description: "本机缓存与工作目录迁移（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 migrate——预检 → 搬运 / 改道（config-redirect / move-link / official-relocate）→ 对账，失败回滚并记账；系统目录禁迁移，deny-list 是硬地板，必须显式指定目标。一次运行只执行 migrate。当用户要求把缓存或工作目录迁到其他卷、建立重定向时使用。反触发：清理 / 删除（走 and-localenv-clean）、远程测试机治理（走 and-machine-provision / and-machine-repair）、项目环境 / worktree 收敛（走 and-env-tidy）、分区调整 / 卷管理 / 磁盘扩容 / 硬件故障。"
 metadata:
   distribute: false
@@ -10,7 +10,7 @@ metadata:
 
 本 skill 是**本机迁移**的唯一入口：把可搬移对象搬到声明目标位置并建立重定向，三段式（预检 → 搬运 / 改道 → 对账），失败回滚。它**只做 migrate**；清理归 `and-localenv-clean`。
 
-**仅本仓**：`metadata.distribute: false`——仅 andops 安装 / 使用，不随 CLI 分发。
+**仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用，不随 CLI 分发。
 
 **执行入口 vs 操作对象**：执行入口 = **本地执行主机**（agent 独跑）；操作对象 = 本机由声明圈定的可搬移对象（用户缓存 / 包管理器缓存 / 系统缓存 / OS 专有对象）。
 **标准权威源**：`references/migration-standards.md`（skill 内部唯一权威）。
@@ -28,7 +28,7 @@ metadata:
 | `migrate` | 流程 | 环境.本地 | gate→execute→destroy | 已迁移 | 风险档/提权 | safety |
 
 - 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
-- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 andops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
+- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -51,7 +51,7 @@ metadata:
 - `data_root`：产物根目录
 - `target`：迁移目标卷 / 根
 
-解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-localenv-migrate.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
+解析链：**本次输入 > `<声明面根>/aindops.yaml` 的 `skills.and-localenv-migrate.*`（缺省回退 `skills.and-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
 
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -83,7 +83,7 @@ metadata:
 
 - 迁移侧机制语义、三段式、禁区清单、回滚记账 [必须] 运行时引用 `references/migration-standards.md`。
 - 新增操作系统 [必须] 只新增「适配器 + 对应 catalog」，[禁止] 改变机制语义。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 反触发
 

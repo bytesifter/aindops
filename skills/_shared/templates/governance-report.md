@@ -71,7 +71,7 @@
 
 ## 目标机分支残留（无主）
 
-> **契约小节**（`and-feature-discard` 候选来源）：目标机 bare 仓（`~/.andops/repos/<project>.git`）中**无工作树承载**的分支 ref——已合并孤儿与未合并孤儿两类（被工作树占用的分支不进本节，见「残区」）。数据面 = 盘点 JSON 的 `target_branches`，三类由 `worktree_attached` / `merged_to_master` 二元组投影。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**。
+> **契约小节**（`and-feature-discard` 候选来源）：目标机 bare 仓（`~/.aindops/repos/<project>.git`）中**无工作树承载**的分支 ref——已合并孤儿与未合并孤儿两类（被工作树占用的分支不进本节，见「残区」）。数据面 = 盘点 JSON 的 `target_branches`，三类由 `worktree_attached` / `merged_to_master` 二元组投影。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**。
 
 | 对象（分支名） | 类型 | 尖端 SHA | 未收敛项 |
 |---|---|---|---|
@@ -91,7 +91,7 @@
 
 ## 目标机游离工作树（detached / 非工作树目录）
 
-> **契约小节**（`and-feature-discard` 候选来源之一）：目标机 `~/.andops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`and-feature-discard` 候选来源之一）：目标机 `~/.aindops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
 
 | 路径 | 形态 | HEAD | dirty | 判定 |
 |---|---|---|---|---|

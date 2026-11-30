@@ -1,7 +1,7 @@
 ---
 name: and-machine-observe
-version: 0.8.1
-description: "测试机机器域只读观测（仅 andops）：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制 + 可逆性，输出候选清单（机器域候选 + 非机器域只读清单，带 owner 标签）；无写动作。当用户要求观测测试机现状、判定某对象归属与机制、列出可治理候选时使用。反触发：写动作（供给走 and-machine-provision、修复走 and-machine-repair、退役走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
+version: 0.8.2
+description: "测试机机器域只读观测（仅 aindops）：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制 + 可逆性，输出候选清单（机器域候选 + 非机器域只读清单，带 owner 标签）；无写动作。当用户要求观测测试机现状、判定某对象归属与机制、列出可治理候选时使用。反触发：写动作（供给走 and-machine-provision、修复走 and-machine-repair、退役走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -12,13 +12,13 @@ metadata:
 
 本 skill 是**机器域只读观测**的唯一入口：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制与可逆性，产出候选清单。它**不写**。
 
-**仅本仓**：`metadata.distribute: false`——仅 andops 安装 / 使用。
+**仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
 **执行载体**：`../and-machine-provision/scripts/machine.sh`（机器域共用引擎）。
 **标准权威源**：`../and-machine-provision/references/machine-standards.md`。
 
 ## 执行入口
 
-仅 **andops 仓库**内；[禁止] 在非-andops 项目执行。
+仅 **aindops 仓库**内；[禁止] 在非-aindops 项目执行。
 **操作对象**：`<声明面根>/machines/` 声明的机器（显式 `--machine`；缺省取 `machines/active`）。
 
 **模式**（`profile` / `action` 选择）：
@@ -28,7 +28,7 @@ metadata:
 | `observe` | 能力 | 环境.机器 | observe→assess | — | — | declaration, safety |
 
 - 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
-- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 andops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
+- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -47,7 +47,7 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - **只读**：[禁止] 任何写动作（供给 / 修复 / 退役 / 机制执行）；观测不产生机器状态变化。
-- **仅 andops 使用**：[禁止] 在非-andops 项目执行；[禁止] 分发。
+- **仅 aindops 使用**：[禁止] 在非-aindops 项目执行；[禁止] 分发。
 - **本仓闭环**：只读本仓 `machines/`；[禁止] 读其他项目仓。
 - 共享安全地板见 `../_shared/references/safety-redlines.md`（只读条款）；运行时基础定义见 `../_shared/references/base-definition.md`。
 
@@ -64,7 +64,7 @@ metadata:
 ## 标准驱动
 
 - 分工边界、观测契约、域 / owner / 机制判据 [必须] 运行时引用 `../and-machine-provision/references/machine-standards.md`。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 

@@ -2,7 +2,7 @@
 
 本文件是 `and-iteration-draft` 的唯一行为标准：输入解析、三件套映射、不覆盖规则、人的确认点、报告落点。三件套结构本身由 `skills/_shared/templates/dev-notes/` 定义，本文件不复述。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、输入
 

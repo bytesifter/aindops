@@ -1,11 +1,11 @@
-// 项目状态判定：是否已安装 AndOps、是否为 linked worktree
+// 项目状态判定：是否已安装 AINDops、是否为 linked worktree
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { pathExists } from "./paths.js";
 import { HOST_PROFILES, SUPPORTED_TARGETS } from "./hosts.js";
 /**
  * 已安装判据（任一宿主面板）：manifest / `commands/and-*.md` / `skills/and-*` 目录。
- * 只看直接子项；`_shared/`、`andops.yaml`、`AGENTS.md` 单独存在都不算安装。
+ * 只看直接子项；`_shared/`、`aindops.yaml`、`AGENTS.md` 单独存在都不算安装。
  * 逐宿主探测 `.opencode/` 与 `.dsh/`（后者无命令面，故只查 manifest 与 skills）。
  */
 export async function isInstalledProject(targetDir) {
@@ -40,7 +40,7 @@ export async function isInstalledProject(targetDir) {
     return false;
 }
 /**
- * AndOps 仓库判定：含 `cli/templates/AGENTS.md.template`。
+ * AINDops 仓库判定：含 `cli/templates/AGENTS.md.template`。
  * 仅做存在性判定，供登记表迁移筛选源时复用。
  */
 export async function isValidRepoRoot(repoRoot) {
@@ -50,7 +50,7 @@ export async function isValidRepoRoot(repoRoot) {
 export async function validateRepoRoot(repoRoot) {
     const marker = path.join(repoRoot, "cli", "templates", "AGENTS.md.template");
     if (!(await pathExists(marker))) {
-        throw new Error(`不是有效的 AndOps 仓库（缺 ${marker}）：${repoRoot}`);
+        throw new Error(`不是有效的 AINDops 仓库（缺 ${marker}）：${repoRoot}`);
     }
 }
 /**

@@ -1,8 +1,8 @@
 # and-localenv-clean 主机清理标准（skill 内部权威）
 
-本文档是 `and-localenv-clean` skill 的**行为标准唯一权威**：定义本地执行主机垃圾清理的机制语义、判定判据与护栏。本文件随 skill 分发（位于 `skills/and-localenv-clean/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+本文档是 `and-localenv-clean` skill 的**行为标准唯一权威**：定义本地执行主机垃圾清理的机制语义、判定判据与护栏。本文件随 skill 分发（位于 `skills/and-localenv-clean/references/`）；规范语义依赖 AINDops 规范体系（根相对引用），本文件只写编排。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做**本地执行主机**的垃圾清理（观测 / 执行 / 留痕 / 建议）；远程测试机归 `and-machine-provision`，项目环境与工作树归 `and-env-tidy`。[禁止] 在本文件定义远程机器治理、项目环境回收或 git 载体处置规则。
 

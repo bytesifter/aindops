@@ -11,7 +11,7 @@
 ## 2. 四层与基址
 
 ```text
-core / flow / team ── AndOps 仓 ── 项目根 AGENTS.md 单源指针（[禁止] 复制进项目）
+core / flow / team ── AINDops 仓 ── 项目根 AGENTS.md 单源指针（[禁止] 复制进项目）
 project            ── <项目>/norms/project/ ── 随项目走（and update 不写）
 取值面              ── norms/agents-defaults.yaml ── 各层读取，项目经声明面覆盖
 ```

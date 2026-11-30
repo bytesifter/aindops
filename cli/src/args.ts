@@ -267,7 +267,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
 }
 
 export function usage(): string {
-  return `AndOps — AI 原生产研工具 自举安装器（v${CLI_VERSION}）
+  return `AINDops — 把研发规范与 AI 执行能力装进项目的自举安装器（v${CLI_VERSION}）
 
 用法:
   and init [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
@@ -288,7 +288,7 @@ export function usage(): string {
 
 选项:
   --target <agent>         目标宿主（默认 opencode；可选 dsh）
-  --repo <path>            AndOps 仓库根目录（缺省读环境变量 ANDOPS_REPO；update 还可回退登记表全局源）
+  --repo <path>            AINDops 仓库根目录（缺省读环境变量 AINDOPS_REPO；update 还可回退登记表全局源）
   --yes, -y                跳过交互确认
   --no-register            本次不写安装登记表（不新增、不刷新时间戳、不写全局源、不清理失效项）
   --all                    更新安装登记表中的全部项目
@@ -302,8 +302,8 @@ export function usage(): string {
   --prune-targets          把部署清单 targets 收敛为现存声明面（去掉已卸载宿主；仅 update）
 
 环境变量:
-  ANDOPS_REPO              AndOps 仓库根目录（--repo 优先；仅空源时用于建立全局源）
-  ANDOPS_HOME              安装登记表目录（默认 ~/.andops）
+  AINDOPS_REPO              AINDops 仓库根目录（--repo 优先；仅空源时用于建立全局源；旧名 ANDOPS_REPO 本版兼容读取）
+  AINDOPS_HOME              安装登记表目录（默认 ~/.aindops；旧名 ANDOPS_HOME 本版兼容读取）
 
 全局源:
   and init 与自动登记在全局源为空时种下；仅 and update --repo <path> 重钉。

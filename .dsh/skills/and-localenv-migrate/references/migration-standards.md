@@ -2,7 +2,7 @@
 
 本文档是 `and-localenv-clean` skill 迁移动作（`migrate`）的**行为标准唯一权威**：定义迁移机制语义、三段式执行、系统目录禁区与回滚责任。本文件随 skill 分发（位于 `skills/and-localenv-clean/references/`）；清理侧标准见同目录 `cleanup-standards.md`，本文件不复述。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做**本地执行主机**的迁移（观测 / 预检 / 执行 / 对账 / 回滚 / 留痕）；远程测试机归 `and-machine-provision`，项目环境与工作树归 `and-env-tidy`。[禁止] 在本文件定义远程机器治理、项目环境回收或 git 载体处置规则。
 

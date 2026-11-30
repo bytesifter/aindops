@@ -1,7 +1,7 @@
 ---
 name: and-machine-repair
-version: 0.8.1
-description: "测试机基线修复（仅 andops · 用户输入驱动）：对既有偏差按同一能力单元集与 `pre` 拓扑序重新规划供给（幂等），收敛回基线并末段只读判定；破坏性动作显式确认，环境级破坏经机主闸门。当用户要求修复测试机偏差、把机器拉回基线时使用。反触发：首次供给 / 初始化（走 and-machine-provision）、只读观测（走 and-machine-observe）、退役回收（走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
+version: 0.8.2
+description: "测试机基线修复（仅 aindops · 用户输入驱动）：对既有偏差按同一能力单元集与 `pre` 拓扑序重新规划供给（幂等），收敛回基线并末段只读判定；破坏性动作显式确认，环境级破坏经机主闸门。当用户要求修复测试机偏差、把机器拉回基线时使用。反触发：首次供给 / 初始化（走 and-machine-provision）、只读观测（走 and-machine-observe）、退役回收（走 and-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -12,13 +12,13 @@ metadata:
 
 本 skill 是**机器域修复**的唯一入口：对既有偏差，按与供给同一套能力单元与 `pre` 拓扑序重新规划并收敛（幂等）。
 
-**仅本仓**：`metadata.distribute: false`——仅 andops 安装 / 使用。
+**仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
 **执行载体**：`../and-machine-provision/scripts/machine.sh`（机器域共用引擎，承载者为 `and-machine-provision`）。
 **标准权威源**：`../and-machine-provision/references/machine-standards.md`（机器域唯一权威）。
 
 ## 执行入口
 
-仅 **andops 仓库**内；[禁止] 在非-andops 项目执行。
+仅 **aindops 仓库**内；[禁止] 在非-aindops 项目执行。
 **操作对象**：`<声明面根>/machines/` 声明的机器（显式 `--machine`；缺省取 `machines/active`）。
 
 **模式**（`profile` / `action` 选择）：
@@ -28,7 +28,7 @@ metadata:
 | `repair` | 流程 | 环境.机器 | prepare→execute→assess | 基线恢复 | 确认 | declaration, safety |
 
 - 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
-- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 andops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
+- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -51,7 +51,7 @@ metadata:
 
 ## 安全红线（永久 · 不随档位放宽）
 
-- **仅 andops 使用**：[禁止] 在非-andops 项目执行；[禁止] 分发。
+- **仅 aindops 使用**：[禁止] 在非-aindops 项目执行；[禁止] 分发。
 - **显式驱动**：[禁止] 自动触发；破坏性动作 [必须] 显式确认（`--yes`）。
 - **本仓闭环**：只读本仓 `machines/`；[禁止] 读其他项目仓。
 - **环境级破坏** [必须] 经机主闸门（G7 确认单 + 回执两段式）；[禁止] 自算回执码。
@@ -71,7 +71,7 @@ metadata:
 ## 标准驱动
 
 - 修复判据、能力面、四闭合、prepare↔configure、G7 [必须] 运行时引用 `../and-machine-provision/references/machine-standards.md`。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 

@@ -2,14 +2,14 @@
 
 本文件是 `and-worktree-audit` 的判定标准唯一权威：在途定义、看板与双轴判据、非价值对账清单、合成口径（活跃取源映射 + L2.5 证据预消化）、报告口径（结论页 = 人读面 + 证据附录 = 交接面，受众三面见 `norms/core/AGENTS-writing.md` §11.1）、只读红线。运行时 [必须] 依本文件判定，[禁止] 发明标准外分类。
 
-> 引用基准：AndOps 仓库根。判定依据的事实基础：`openspec/changes/add-worktree-audit-skill/proposal.md`「Why」四个陷阱 + 2026-11-06 手工盘点校准集（7 个在盘现场 + 10 条幽灵注册记录，现场名随判据标注）+ 2026-11-06 正式轮（`dev-notes/analysis/20261106-worktree-audit-full-run.md`）。运行时裁决依 `../../_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）。
+> 引用基准：AINDops 仓库根。判定依据的事实基础：`openspec/changes/add-worktree-audit-skill/proposal.md`「Why」四个陷阱 + 2026-11-06 手工盘点校准集（7 个在盘现场 + 10 条幽灵注册记录，现场名随判据标注）+ 2026-11-06 正式轮（`dev-notes/analysis/20261106-worktree-audit-full-run.md`）。运行时裁决依 `../../_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）。
 
 ## 一、在途与价值定义（唯一口径）
 
 **在途 = 未完成 × 活跃（判据见 §三）；看板头条直接回答「什么还在途」，零在途即可空一行结论。**
 
 - 「未收口」而非「未完成」：已完成未合并的现场（任务全勾、证据齐全）往往是最该先跑的——校准集锚点 `add-runner-go-image`（陷阱 1），对应看板分组「已完成待落地」。
-- 「未被 master 取代」：未合并不等于在途，被取代的留档不是在途工作——锚点 `feature/rebind-andops-115-draft`（陷阱 2），对应双轴「值得？」的否决臂。
+- 「未被 master 取代」：未合并不等于在途，被取代的留档不是在途工作——锚点 `feature/rebind-aindops-115-draft`（陷阱 2），对应双轴「值得？」的否决臂。
 - 象限与标注是**处置分类**，[禁止] 引入严重度 / 优先级分级（对齐 `../and-norm-audit/` 纪律）。
 
 ## 二、判定流水线
@@ -75,7 +75,7 @@ L3 在途看板与价值判定（AI，判据见 §三 / §5.1 / §5.2）
 - **值得？= 目标仍成立且未被取代**（陷阱 2 机制，命中即否）：
   - 提交信息 / 文档自述被取代；证据：`commit_subjects` / proposal 文本；
   - 口径已被 master 现行声明覆盖；证据：与 master 权威文件比对。
-  - 锚点：`feature/rebind-andops-115-draft` 提交 `c8dd097` 自述被取代（陷阱 2 实例）。
+  - 锚点：`feature/rebind-aindops-115-draft` 提交 `c8dd097` 自述被取代（陷阱 2 实例）。
 - **可以？= 无冲突 ∧ 阻塞解除 ∧ 非滞后镜像**（原 A 档判据 3/4 机械继承）：
   - 无未解决合并冲突：`in_merge = false`；证据：`in_merge`；
   - 已知阻塞已在 master 侧解除（修复类提交已并入 master 或本分支）；证据：`commit_subjects` / master log；
@@ -98,7 +98,7 @@ E 清单不进在途看板，仅进报告对账节并指向 `../and-env-tidy/`�
 
 | 编号 | 判据（机械可判） | 校准集锚点 |
 |------|------|------|
-| E1 | `merged_to_master ∧ ¬dirty ∧ ¬in_merge`（代码终端态） | `rebind-andops-machine-115`（已并入 + 干净） |
+| E1 | `merged_to_master ∧ ¬dirty ∧ ¬in_merge`（代码终端态） | `rebind-aindops-machine-115`（已并入 + 干净） |
 | E2 | detached HEAD 且 HEAD 为 master 可达提交且无未提交内容 | `stellar-meadow` @ `21f26f3`（落后一天的收口证据提交） |
 | E3 | 表差集（机械）：`worktree` 表 ∖ `git worktree` = 注册表幽灵（记录在、git 无）→ inventory `orphan_records`；`git worktree` ∖ `worktree` 表 = 无会话孤儿（git 在、记录无）→ inventory `unregistered_worktrees`；两侧以 `normalize` + 小写比较。仅 `worktree_source = "db"` 时做双向差集；`worktree_source ∈ api / cli`（注册表为空表）时反方向按存疑；`worktree_source = "git"`（宿主无注册表，如 dsh）时注册表不可得 → **E3 记 `N/A`**（`unregistered_worktrees = null`），[禁止] 以空表当「全量未登记」。双孤儿即两侧皆不在对侧 | `swift-cabin`（双孤儿）；`add-host-clean-skill` / `stellar-meadow`（无会话孤儿） |
 | E4 | dirty 但未提交内容逐文件等于 master blob，或现场 change 经 L2 核销为「master 归档已完成」 | `upgrade-buildkit-and-realign-gc-policy`（worktree 0/23 vs 归档 23/23）；`add-owner-gate-for-environment-destructive-ops`（12/13 vs 13/13） |

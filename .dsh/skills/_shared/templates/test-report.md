@@ -1,6 +1,6 @@
 # 分层测试证据模板（and-feature-qualify）
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：`summary.json` + `report.md` 双文件布局与字段约定的唯一权威在 `./norms/flow/AGENTS-test-flow.md` §1.2（双文件 = 机器读面 + 人读面的实现形态，`norms/core/AGENTS-writing.md` §11.3），`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两个文件组成：
 

@@ -39,7 +39,7 @@ test("init --target dsh：技能落 .dsh/skills、无 commands 面、manifest �
     assert.equal(await exists(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md")), true);
     assert.equal(await exists(path.join(project, ".dsh", "skills", "_shared", "util.md")), true);
     assert.equal(await exists(path.join(project, ".dsh", "commands")), false);
-    assert.equal(await exists(path.join(project, ".dsh", "andops.yaml")), true);
+    assert.equal(await exists(path.join(project, ".dsh", "aindops.yaml")), true);
     assert.equal(await exists(path.join(project, ".dsh", "machines", ".gitkeep")), true);
     assert.equal(await exists(path.join(project, ".opencode")), false);
 
@@ -104,7 +104,7 @@ test("init 已装 .opencode 面 + --target dsh -> fail-closed 且不改盘", asy
     });
     assertCode(second, 1);
     assert.match(second.stderr, /换宿主被拒绝/);
-    assert.equal(await exists(path.join(project, ".dsh", "andops.yaml")), false);
+    assert.equal(await exists(path.join(project, ".dsh", "aindops.yaml")), false);
   } finally {
     await cleanup(root);
   }

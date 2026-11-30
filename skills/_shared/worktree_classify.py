@@ -26,7 +26,7 @@
 「代码对象终端态清理」「会话闲置回收」「未合并对象处置」「合并边界」及治理规范一致。
 
 git 命令全部显式 `git -C <目录>` 锁定；已合并判定用 master_dir，游离 HEAD 祖先判定用 worktree 目录。
-`session_idle_days` 由 `--idle-days` 传入（**必传**；解析链：本次输入 > 项目 `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2），
+`session_idle_days` 由 `--idle-days` 传入（**必传**；解析链：本次输入 > 项目 `<声明面根>/aindops.yaml`（旧名 andops.yaml 兼容）的 `skills.and-env-tidy.idle_days` > 兜底 2），
 本模块不内嵌常量（兜底默认 2 仅作参数缺失兜底）。
 
 用法:
@@ -504,7 +504,7 @@ def main():
     ap.add_argument("--inventory", help="项目盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
     ap.add_argument("--idle-days", type=int, required=True,
-                    help="会话闲置阈值天数（必传；由调用方从项目 <声明面根>/andops.yaml 的 skills.and-env-tidy.idle_days 解析，缺则兜底 2）")
+                    help="会话闲置阈值天数（必传；由调用方从项目 <声明面根>/aindops.yaml（旧名兼容）的 skills.and-env-tidy.idle_days 解析，缺则兜底 2）")
     a = ap.parse_args()
 
     if a.inventory:

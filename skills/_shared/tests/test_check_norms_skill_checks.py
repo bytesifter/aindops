@@ -18,14 +18,14 @@ import check_norms  # noqa: E402
 
 FULL_HEADER = "\n".join([
     "# x 行为标准（skill 内部唯一权威）",
-    "> 引用基准：AndOps 仓库根（norms/... 按仓库根解析）。",
+    "> 引用基准：AINDops 仓库根（norms/... 按仓库根解析）。",
     "**边界**：[禁止] 在本文件复述规范规则正文（只可指针）。",
     "正文",
     "**相关文件**：`./norms/core/AGENTS-test.md`（测试判据）",
 ])
 LITE_HEADER = "\n".join([
     "# y 判定权威源",
-    "> 引用基准：AndOps 仓库根（norms/... 按仓库根解析）。",
+    "> 引用基准：AINDops 仓库根（norms/... 按仓库根解析）。",
     "判定标准全部在审计执行时从规范文本抽取。",
     "**相关文件**：`./norms/team/AGENTS-article.md`（§3.7 发布红线）",
 ])

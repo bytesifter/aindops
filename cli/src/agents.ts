@@ -8,7 +8,7 @@ export const POINTER_MARKER = "<!-- andops:pointer -->";
 
 /** 旧模板正文（去掉标题与 AGENTS.md 指针行后应恰好剩余这两句） */
 export const LEGACY_BODY = [
-  "本项目遵循团队规范体系（AndOps）：",
+  "本项目遵循团队规范体系（AINDops）：",
   "项目目录结构规范的唯一权威源为 `openspec/config.yaml` 的 context 字段。",
 ];
 
@@ -68,12 +68,12 @@ export async function renderAgentsTemplate(repoRoot: string, targetDir: string):
     template = await fs.readFile(templatePath, "utf8");
   } catch {
     throw new Error(
-      `AGENTS.md 模板缺失（${templatePath}），请确认 AndOps 仓库包含 cli/templates/AGENTS.md.template`,
+      `AGENTS.md 模板缺失（${templatePath}），请确认 AINDops 仓库包含 cli/templates/AGENTS.md.template`,
     );
   }
   const content = template
     .replaceAll("{{PROJECT_NAME}}", path.basename(targetDir))
-    .replaceAll("{{ANDOPS_REPO}}", path.resolve(repoRoot).replace(/\\/g, "/"));
+    .replaceAll("{{AINDOPS_REPO}}", path.resolve(repoRoot).replace(/\\/g, "/"));
   return normalizeContent(content);
 }
 
@@ -111,7 +111,7 @@ export async function classifyAgents(options: ClassifyAgentsOptions): Promise<Ag
       content: null,
       sha: null,
       currentSha: null,
-      reason: "源仓库跳过（目标即 AndOps 源仓库，已有权威路由表）",
+      reason: "源仓库跳过（目标即 AINDops 源仓库，已有权威路由表）",
     };
   }
 
@@ -159,7 +159,7 @@ export async function classifyAgents(options: ClassifyAgentsOptions): Promise<Ag
         content: rendered,
         sha: renderedSha,
         currentSha,
-        reason: "AGENTS.md 含 andops 标记但 manifest 无哈希（旧版安装）",
+        reason: "AGENTS.md 含 aindops 标记但 manifest 无哈希（旧版安装）",
       };
     }
     if (options.manifestSha === currentSha) {
@@ -169,7 +169,7 @@ export async function classifyAgents(options: ClassifyAgentsOptions): Promise<Ag
         content: rendered,
         sha: renderedSha,
         currentSha,
-        reason: "AGENTS.md 含 andops 标记且哈希匹配",
+        reason: "AGENTS.md 含 aindops 标记且哈希匹配",
       };
     }
     if (options.force) {
@@ -188,7 +188,7 @@ export async function classifyAgents(options: ClassifyAgentsOptions): Promise<Ag
       content: null,
       sha: options.manifestSha,
       currentSha,
-      reason: "AGENTS.md 含 andops 标记但哈希不匹配（用户修改过），未覆盖",
+      reason: "AGENTS.md 含 aindops 标记但哈希不匹配（用户修改过），未覆盖",
     };
   }
 
@@ -220,7 +220,7 @@ export async function classifyAgents(options: ClassifyAgentsOptions): Promise<Ag
     content: null,
     sha: options.manifestSha ?? null,
     currentSha,
-    reason: "AGENTS.md 无 andops 标记且含自定义内容，未覆盖",
+    reason: "AGENTS.md 无 aindops 标记且含自定义内容，未覆盖",
   };
 }
 

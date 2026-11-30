@@ -238,15 +238,40 @@ test("prune 清理退役 command / skill / _shared 文件，不碰命名空间�
 test("声明面 backfill 与机器面 gitkeep", async () => {
   const { root, repo, project } = await setupInstalled();
   const open = path.join(project, ".opencode");
-  await fs.writeFile(path.join(open, "andops.yaml"), "foo: bar\n", "utf8");
+  await fs.writeFile(path.join(open, "aindops.yaml"), "foo: bar\n", "utf8");
   await fs.rm(path.join(open, "machines", ".gitkeep"), { force: true });
 
   const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
   assert.equal(plan.declaration.action, "backfill");
   assert.equal(plan.machines.action, "gitkeep");
   await applyUpdate(plan);
-  assert.ok((await fs.readFile(path.join(open, "andops.yaml"), "utf8")).includes("idle_days"));
+  assert.ok((await fs.readFile(path.join(open, "aindops.yaml"), "utf8")).includes("idle_days"));
   await fs.access(path.join(open, "machines", ".gitkeep"));
+  await cleanup(root);
+});
+
+test("旧名声明面兼容读：andops.yaml 迁移写 aindops.yaml 并移除旧件（告警）", async () => {
+  const { root, repo, project } = await setupInstalled();
+  const open = path.join(project, ".opencode");
+  await fs.rm(path.join(open, "aindops.yaml"), { force: true });
+  await fs.writeFile(path.join(open, "andops.yaml"), "foo: bar\n", "utf8");
+
+  const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
+  assert.equal(plan.declaration.action, "backfill");
+  assert.ok(plan.declaration.legacyPath && plan.declaration.legacyPath.endsWith("andops.yaml"));
+  await applyUpdate(plan);
+  assert.ok((await fs.readFile(path.join(open, "aindops.yaml"), "utf8")).includes("idle_days"));
+  await assert.rejects(fs.access(path.join(open, "andops.yaml")));
+  await cleanup(root);
+});
+
+test("声明面旧名识别：无新名时 manifest 宿主目录回退命中旧 andops.yaml", async () => {
+  const { root, repo, project } = await setupInstalled();
+  const open = path.join(project, ".opencode");
+  await fs.writeFile(path.join(open, "andops.yaml"), "foo: bar\n", "utf8");
+  const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
+  assert.equal(path.dirname(plan.declaration.targetPath), open);
+  assert.equal(path.basename(plan.declaration.targetPath), "aindops.yaml");
   await cleanup(root);
 });
 

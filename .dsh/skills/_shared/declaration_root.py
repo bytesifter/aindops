@@ -1,4 +1,4 @@
-"""声明面根探测（唯一原语）：以 marker（缺省 `andops.yaml`）为标记，候选宿主目录由
+"""声明面根探测（唯一原语）：以 marker（缺省 `aindops.yaml`，旧名 `andops.yaml` 兼容识别）为标记，候选宿主目录由
 `norms/agents-defaults.yaml` 的 `hosts` 段给（唯一权威；本文件与 `declaration_root.sh` 读同一段）。
 
 规则正文（唯一权威）：`skills/_shared/references/base-definition.md` §六。
@@ -6,8 +6,8 @@
 - 命中两个 → 声明面分裂（fail-closed，本工具不自动删，但 [必须] 给出处置三要素）；
 - 都不命中 → 未安装（调用方按「未安装」处置）。
 
-缺失 defaults 段或解析失败 → 回落内置兜底同值（`.opencode` / `.dsh` + `andops.yaml`）并 stderr 记因，
-[禁止] 静默采用其它值。
+缺失 defaults 段或解析失败 → 回落内置兜底同值（`.opencode` / `.dsh` + `aindops.yaml`）并 stderr 记因，
+[禁止] 静默采用其它值。旧名 `andops.yaml` 兼容识别（产品更名过渡期），命中时 stderr 记因。
 
 退出码（CLI）：0 命中；2 分裂；1 未安装。
 """
@@ -23,7 +23,8 @@ import repo_root  # noqa: E402  （共享原语：仓库根解析，判据来源
 
 DEFAULTS_REL = Path("norms") / "agents-defaults.yaml"
 FALLBACK_DIRS = (".opencode", ".dsh")
-FALLBACK_MARKER = "andops.yaml"
+FALLBACK_MARKER = "aindops.yaml"
+LEGACY_MARKER = "andops.yaml"
 
 
 def _repo_root() -> Path:
@@ -67,6 +68,14 @@ def detect(project_dir: str | Path) -> tuple[str | None, str]:
     """返回 `(宿主目录名, 状态)`；状态 ∈ `ok` / `split:<目录清单>` / `missing`。"""
     root = Path(project_dir)
     hits = [d for d in HOST_DIRS if (root / d / MARKER).is_file()]
+    if not hits:
+        legacy = [d for d in HOST_DIRS if (root / d / LEGACY_MARKER).is_file()]
+        if legacy:
+            print(
+                "[declaration-root] 旧名 andops.yaml 兼容识别（已更名 aindops.yaml；and update 将写新名）",
+                file=sys.stderr,
+            )
+            hits = legacy
     if len(hits) == 1:
         return hits[0], "ok"
     if len(hits) > 1:

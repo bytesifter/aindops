@@ -7,7 +7,7 @@
    代码面（`.py` / `.sh` / `.ts` / `.js` / `.mjs`）里出现的「`.opencode` + `.dsh` 成对清单」[必须]
    读该段或由其派生，或在白名单内（带 reason）。TS 侧 `cli/src/hosts.ts` 是 profile 权威，
    本守卫反向校验其 `hostDir` 与 defaults 一致。
-2. **写点白名单化**：写 `andops.yaml`（含经 `declarationPath` 间接构造）的调用只允许在白名单内；
+2. **写点白名单化**：写 `aindops.yaml`（旧名 andops.yaml 兼容；含经 `declarationPath` 间接构造）的调用只允许在白名单内；
    新增写点 [必须] 登记 + reason。
 
 用法：`python check_declaration_uniqueness.py`（rc=0 全绿；rc=1 有命中）。
@@ -28,6 +28,7 @@ SKIP_PREFIXES = (
     "cli/dist/",
     ".dsh/",
     ".opencode/",
+    ".agents/",
     "__pycache__/",
     ".git/",
 )
@@ -52,9 +53,10 @@ LIST_AUTHORITY_MARKERS = (
 # 写点白名单（带 reason）
 WRITE_ALLOW = {
     "cli/src/opencode.ts": "声明面唯一写点（declarationPath → 计划写函数）",
+    "skills/_shared/tests/test_declaration_uniqueness.py": "守卫测试夹具（写点形态样例，非真实写入）",
 }
 WRITE_CALL_RE = re.compile(r"writeFileSync\(|writeFile\(|copyFile\(|copyFileSync\(")
-TARGET_HINT = ("andops.yaml", "declarationPath", "plan.declaration")
+TARGET_HINT = ("aindops.yaml", "andops.yaml", "declarationPath", "plan.declaration")
 WINDOW = 4
 
 
@@ -217,7 +219,7 @@ def write_point_issues() -> list[str]:
             if not any(hint in window for hint in TARGET_HINT):
                 continue
             issues.append(
-                f"{rel}:{index + 1}：`andops.yaml` 写点未白名单化，"
+                f"{rel}:{index + 1}：`aindops.yaml` 写点未白名单化，"
                 "[必须] 收口到唯一写点或登记 WRITE_ALLOW + reason")
             break
     return issues

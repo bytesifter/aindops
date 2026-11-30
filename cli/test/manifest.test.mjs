@@ -27,11 +27,11 @@ test("双目标 manifest：targets 与逐宿主 faces", () => {
 });
 
 test("manifest 落在声明面根（.opencode 或 .dsh）", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "andops-manifest-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aindops-manifest-"));
   try {
     const openProject = path.join(root, "a");
     await fs.mkdir(path.join(openProject, ".opencode"), { recursive: true });
-    await fs.writeFile(path.join(openProject, ".opencode", "andops.yaml"), "env: auto\n");
+    await fs.writeFile(path.join(openProject, ".opencode", "aindops.yaml"), "env: auto\n");
     assert.equal(
       projectManifestPath(openProject, "dsh"),
       path.join(openProject, ".opencode", ".andops-manifest.json"),
@@ -39,7 +39,7 @@ test("manifest 落在声明面根（.opencode 或 .dsh）", async () => {
 
     const dshProject = path.join(root, "b");
     await fs.mkdir(path.join(dshProject, ".dsh"), { recursive: true });
-    await fs.writeFile(path.join(dshProject, ".dsh", "andops.yaml"), "env: auto\n");
+    await fs.writeFile(path.join(dshProject, ".dsh", "aindops.yaml"), "env: auto\n");
     assert.equal(
       projectManifestPath(dshProject),
       path.join(dshProject, ".dsh", ".andops-manifest.json"),

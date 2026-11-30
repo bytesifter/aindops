@@ -1,6 +1,6 @@
 ---
 name: and-env-inspect
-version: 0.1.2
+version: 0.1.3
 description: "项目级环境巡检（只读，执行入口=master worktree）：以项目（宿主源链解析的 projectID）为锚盘点 openspec change / 本地 worktree / 功能分支 / 会话，复核对账集群侧派生残留（ns / 镜像）与应用制品占用，产出治理报告与回收候选清单；不动手——不固化 / 不清理 / 不回收 / 不归档。当用户要求盘点环境、看清在途与残留、出回收候选清单时使用。反触发：执行看管与游离态固化（走 and-env-tidy）、受控废弃与删除（走 and-feature-discard）、feature 侧准出（走 and-feature-qualify）、合并收口（走 and-feature-admit）。"
 metadata:
   requires:
@@ -46,7 +46,7 @@ metadata:
 - `recycle_scope`：巡检范围（会话 / 沙箱 / 分支 / 制品）
 
 - 当前机器取机器声明面（判据 `./norms/flow/AGENTS-deploy.md` §九）`<声明面根>/machines/active`；其余参数默认来源：**本次输入 > 项目声明 > skill 兜底**。
-- `idle_days` 解析链：**本次输入 > `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime）。
+- `idle_days` 解析链：**本次输入 > `<声明面根>/aindops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 `2`**；解析后 [必须] 以 `--idle-days` 传入 `../_shared/`（classify / gate 均必传）。闲置时长按宿主源链换算（opencode `time_updated` / dsh 会话文件 mtime）。
 
 
 ## 安全红线（永久 · 不随档位放宽）
@@ -74,7 +74,7 @@ metadata:
 
 ## 标准驱动
 
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 - 本 skill 专属（盘点复用口径、清理审计、孤儿对账、会话闲置口径、派生残留、制品占用、报告要求）[必须] 运行时引用 `references/inspection-standards.md`（skill 内部唯一权威）。
 - 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。

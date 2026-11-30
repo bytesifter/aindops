@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ================================================================
-# @component: andops/deploy/entry
-# @desc:      andops 部署域入口（**零工作负载项目**）——规范 norms/flow/AGENTS-deploy.md §三。
+# @component: aindops/deploy/entry
+# @desc:      aindops 部署域入口（**零工作负载项目**）——规范 norms/flow/AGENTS-deploy.md §三。
 #             生产镜像清单为空：build 幂等成功且不产出镜像；up 仅幂等建 ns；
 #             test 以 ns 内 Job（共享 runner 镜像 + hostPath 挂载本 worktree，零镜像构建）
 #             执行分层测试并落证据（证据见 `norms/flow/AGENTS-test-flow.md` §1.2）；e2e = 部署域全动词演练；
@@ -238,7 +238,7 @@ HOST_DIR="$(ad_declaration_root "${REPO_ROOT}" 2>/dev/null)" || _adr_rc=$?
 case "${_adr_rc}" in
     0) : ;;
     2) die "声明面分裂：宿主目录并存（[禁止] 双面并存；处置见 declaration_root.py 输出的三要素）" ;;
-    *) die "未安装：缺 <宿主目录>/andops.yaml（候选清单见 norms/agents-defaults.yaml 的 hosts 段）" ;;
+    *) die "未安装：缺 <宿主目录>/aindops.yaml（旧名 andops.yaml 兼容识别；候选清单见 norms/agents-defaults.yaml 的 hosts 段）" ;;
 esac
 MACHINE="$(sed -n 's/^[^#]*$/&/p' "${HOST_DIR}/machines/active" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -1 | tr -d '[:space:]')"
 [ -n "${MACHINE:-}" ] || die "未读到当前机器（${HOST_DIR}/machines/active）"
@@ -453,8 +453,8 @@ _assert_ev_root() { # $1=值 → 0 合法 / 1 非法（stderr 写原因；[禁�
     nhome="$(_norm_ev_path "${HOME:-/root}")"
     ntmp="$(_norm_ev_path "${TMPDIR:-/tmp}")"
     case "${nv}" in
-        "${nroot}"/*|"${nhome}"/.andops/*|"/root/.andops"/*|"${ntmp}"/*|"/tmp"/*|"/var/tmp"/*) : ;;
-        *) printf 'EV_ROOT 落点越界（须在仓库根 %s、~/.andops 或执行机临时根内）：%s\n' "${nroot}" "${v}" >&2; return 1 ;;
+        "${nroot}"/*|"${nhome}"/.aindops/*|"/root/.aindops"/*|"${nhome}"/.andops/*|"/root/.andops"/*|"${ntmp}"/*|"/tmp"/*|"/var/tmp"/*) : ;;
+        *) printf 'EV_ROOT 落点越界（须在仓库根 %s、~/.aindops（旧 ~/.andops 兼容）或执行机临时根内）：%s\n' "${nroot}" "${v}" >&2; return 1 ;;
     esac
     return 0
 }

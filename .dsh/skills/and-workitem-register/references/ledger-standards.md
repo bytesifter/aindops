@@ -2,7 +2,7 @@
 
 本文件是 `and-workitem-register` 的**操作标准**：登记 / 定级 / 派发 / 关闭 / 查重 / 索引。台账 schema / 状态闭集在 `dev-notes/issues.md` / `backlog.md` 文件头；定级判据在 `norms/flow/AGENTS-priority.md`；本文件只写操作面，不复述上述正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、输入
 
@@ -97,7 +97,7 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 1. **写入口**：每条写动作 [必须] 经 `scripts/ledger.py append --event <json>` 落一条事件（type / payload 映射见 §十）；[禁止] 直接编辑 `issues.md` / `backlog.md`（只读投影，checker 以「投影 ≡ render(events)」对拍守卫）。事件 schema / 幂等 / check-and-set 由引擎裁决（冲突即停交人）。
 2. **提交即落库（append 即渲染）**：append 的在提交前 [必须] 先重渲染两本投影（事件文件 + 两本 md 同一次 add + commit，消息 `docs(ledger): <type> <id>[ -> <change>]`）——投影与事件同事务，[禁止] 让调用方手工补渲染；渲染失败或提交失败，引擎自动回退本次事件行并报错，[禁止] 手工补救提交。
 3. **checker 复核**：提交后跑 `scripts/ledger.py precommit`（投影对拍 + 结构断言），红即停——事件与投影失配 [禁止] 靠改投影修复，只能修复事件侧。
-4. **推送（引擎执行，change `wire-ledger-push-after-append`）**：`commit_event` 成功后由引擎在同一写动作内执行 `git push`——目标 = **当前分支 upstream**（[禁止] 硬编码 `origin/master`；无 upstream → `skipped_no_upstream`）。判据 = `rev-list --count @{upstream}..HEAD > 0`（与 admit 收口提交的发布判据同源，不另造口径）；每次写动作都尝试一次，早先 `deferred` 的提交被同一条命令顺带推出（[禁止] 建补推队列 / 后台进程）。**失败分两档**：完整性失败（渲染 / `git add` / `git commit`）→ 回退事件行并报错；**可见性失败**（push 非 fast-forward / 无权限 / 不可达）→ **不回退**，记 `push: {status: "deferred", reason}`，写动作仍判落库成功。离线 / 无凭据场景用 `--no-push` 或 `ANDOPS_LEDGER_NO_PUSH=1` **显式关停**（记 `skipped_by_request`），[禁止] `--force`。
+4. **推送（引擎执行，change `wire-ledger-push-after-append`）**：`commit_event` 成功后由引擎在同一写动作内执行 `git push`——目标 = **当前分支 upstream**（[禁止] 硬编码 `origin/master`；无 upstream → `skipped_no_upstream`）。判据 = `rev-list --count @{upstream}..HEAD > 0`（与 admit 收口提交的发布判据同源，不另造口径）；每次写动作都尝试一次，早先 `deferred` 的提交被同一条命令顺带推出（[禁止] 建补推队列 / 后台进程）。**失败分两档**：完整性失败（渲染 / `git add` / `git commit`）→ 回退事件行并报错；**可见性失败**（push 非 fast-forward / 无权限 / 不可达）→ **不回退**，记 `push: {status: "deferred", reason}`，写动作仍判落库成功。离线 / 无凭据场景用 `--no-push` 或 `AINDOPS_LEDGER_NO_PUSH=1` **显式关停**（记 `skipped_by_request`），[禁止] `--force`。
 
 ### 9.2 纪律
 

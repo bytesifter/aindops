@@ -5,7 +5,7 @@
 - 解析 `skills/_shared/references/lifecycle-object-contract.md` A 表 object_type 闭集；
 - 解析 `skills/_shared/references/host-boundary.md` 触达区 / 非触达区行（种类：对象 / 预留 / 设施）；
 - 断言：A 表每行在边界表有行；边界表对象行不出闭集 ∪ 白名单（child-session，F-151 合并后摘除）；
-  设施行 [禁止] 与 A 表对象重名；触达 / 非触达区机械归属格 ∈ 格值闭集（宿主通道 / AndOps面 / 双轨 / N/A（理由））。
+  设施行 [禁止] 与 A 表对象重名；触达 / 非触达区机械归属格 ∈ 格值闭集（宿主通道 / AINDops面 / 双轨 / N/A（理由））。
 rc=0 通过；任何违例 rc=1。
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ TAG = "[host-boundary-rows]"
 
 RESERVED = {"child-session"}  # 预留白名单（F-151 落地后摘除）
 FACILITY_KIND = {"设施"}
-CELL_VALUES = ("宿主通道", "AndOps面", "双轨")
+CELL_VALUES = ("宿主通道", "AINDops面", "双轨")
 CELL_NA = "N/A（"
 
 
@@ -69,10 +69,10 @@ def check_cells(name: str, row: dict, issues: list[str]) -> None:
     cells = row["cells"]
     if row["section"] == "touch":
         action_cells = cells[:6]
-        base = r"^(宿主通道|AndOps面|双轨|N/A（[^）]+）)(（[^）]+）)?$"  # 触达区闭集；N/A 必带理由
+        base = r"^(宿主通道|AINDops面|双轨|N/A（[^）]+）)(（[^）]+）)?$"  # 触达区闭集；N/A 必带理由
     else:
         action_cells = cells[:6]
-        base = r"^(AndOps面|N/A)(（[^）]+）)?$"  # 非触达区：宿主无通道区，[禁止] 宿主通道 / 双轨漏入
+        base = r"^(AINDops面|N/A)(（[^）]+）)?$"  # 非触达区：宿主无通道区，[禁止] 宿主通道 / 双轨漏入
         if len(cells) >= 7 and "零例外确认" not in cells[6]:
             issues.append(f"`{name}` 非触达区注记未履行确认义务（须含「零例外确认」或记例外）")
     for idx, cell in enumerate(action_cells):
@@ -80,7 +80,7 @@ def check_cells(name: str, row: dict, issues: list[str]) -> None:
             continue
         issues.append(
             f"`{name}` 第 {idx + 1} 动作格非法：{cell}"
-            f"（口径：{'宿主通道 / AndOps面 / 双轨（可带括注）' if row['section'] == 'touch' else 'AndOps面 / N/A（可带括注）'}）"
+            f"（口径：{'宿主通道 / AINDops面 / 双轨（可带括注）' if row['section'] == 'touch' else 'AINDops面 / N/A（可带括注）'}）"
         )
 
 

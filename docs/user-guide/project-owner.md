@@ -10,7 +10,7 @@
 
 ```bash
 cd <你的项目>
-and init --repo <AndOps 源仓>
+and init --repo <AINDops 源仓>
 and update --yes
 ```
 
@@ -21,14 +21,14 @@ and update --yes
 
 | 层 | 位置 | 项目能改吗 |
 |---|---|---|
-| core（AndOps 原则与契约） | `{{ANDOPS_REPO}}/norms/core/`（项目根 `AGENTS.md` 指针） | 否（无偏离） |
-| flow（AndOps 内置流程） | `{{ANDOPS_REPO}}/norms/flow/`（同一指针） | 步骤不改；取值经声明面覆盖 |
-| team（团队约定） | `{{ANDOPS_REPO}}/norms/team/`（同一指针） | 团队整份改；项目只能声明特例 |
+| core（AINDops 原则与契约） | `{{AINDOPS_REPO}}/norms/core/`（项目根 `AGENTS.md` 指针） | 否（无偏离） |
+| flow（AINDops 内置流程） | `{{AINDOPS_REPO}}/norms/flow/`（同一指针） | 步骤不改；取值经声明面覆盖 |
+| team（团队约定） | `{{AINDOPS_REPO}}/norms/team/`（同一指针） | 团队整份改；项目只能声明特例 |
 | project（项目特例） | `<项目>/norms/project/`（随项目走） | **是**（项目自定） |
-| 声明值 | `openspec/config.yaml` context / `<宿主>/andops.yaml` / `deploy/project.yaml` / `machines/` | **是** |
+| 声明值 | `openspec/config.yaml` context / `<宿主>/aindops.yaml` / `deploy/project.yaml` / `machines/` | **是** |
 
 - 层定义、成员与偏离权以根 `AGENTS.md` §二 为唯一权威；本表只是接入视角的投影。
-- 团队层与 core / flow 一样住 AndOps 仓、经指针送达；[禁止] 把规范正文复制进项目。
+- 团队层与 core / flow 一样住 AINDops 仓、经指针送达；[禁止] 把规范正文复制进项目。
 
 ### 3.1 写项目特例
 
@@ -58,6 +58,21 @@ deploy/deploy.sh check --json
 
 项目接入后，先走环境环就绪，再进入定义环或实现环；发布 / 运营暂未建，不把测试部署当发布。
 
-**最后更新**：2026-11-26
-**版本**：2.0.0
+## 6. 旧装配面升级（andops → AINDops）
+
+本版起产品更名 **AINDops**，装配面随迁；旧名保留一个版本窗口的读兼容（写一律新名）：
+
+| 旧 | 新 | 处置 |
+|---|---|---|
+| `andops.yaml` | `aindops.yaml` | `and update` 自动读取旧声明、写新名并移除旧件（stderr 告警） |
+| `@andops/cli` | `@aindops/cli` | 重新安装新包；旧包标 deprecated（发布动作） |
+| `ANDOPS_REPO` / `ANDOPS_HOME` | `AINDOPS_REPO` / `AINDOPS_HOME` | 新名优先；旧名回退读取并告警 |
+| `~/.andops`（登记表 / 外置证据 / tmp） | `~/.aindops` | 复制迁移（守恒核对）；旧根保留作回退 |
+
+**自查清单**：① `and update --dry-run` 预览计划；② `and update` 执行；③ 确认 `<宿主目录>/aindops.yaml` 存在、旧 `andops.yaml` 已移除；④ `and list` 与 `and --version` 正常；⑤ 若收到旧名告警，按提示改新名。
+
+**保留面（不随更名迁移）**：命令 `and` 与 `and-*` skill 前缀；`.andops-manifest.json` 与 `<!-- andops:pointer -->` 协议 token；目标机机制品（`/var/lib/andops`、`andops_buildkit_*` 指标、`andops-` Job 句柄、Grafana `andops-*`）。
+
+**最后更新**：2026-11-30
+**版本**：2.1.0
 **相关文件**：[operator.md](operator.md)、[../technical/norm-ownership/README.md](../technical/norm-ownership/README.md)、[../reference/loops.md](../reference/loops.md)

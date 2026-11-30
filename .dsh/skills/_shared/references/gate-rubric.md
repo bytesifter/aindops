@@ -1,10 +1,10 @@
-<!-- andops:snapshot from norms/core/gate-rubric.md @ fddb58b72f8c -->
+<!-- andops:snapshot from norms/core/gate-rubric.md @ a98122f794ce -->
 # 准入准出判定 rubric（gate-rubric）
 > 类型：**契约**
 
 本文件是 `and-feature-assess` 的**语义判据唯一权威**：定义机械面 / 语义面、findings schema、建议处置与边界。机械事实由 `../worktree_merge_check.py` 产出；放行动作归流程，本文件与评估器都不做 gate。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、输入
 

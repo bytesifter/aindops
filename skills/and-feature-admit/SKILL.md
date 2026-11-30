@@ -1,6 +1,6 @@
 ---
 name: and-feature-admit
-version: 0.6.6
+version: 0.6.7
 description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费迭代三件套（技术方案阶段产出）与迭代分层证据（and-feature-qualify 产出），计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 and-feature-qualify）、环境看管与游离态固化 + 会话回收（走 and-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -69,7 +69,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 - **[义务]** 归档资格【合并后复判】+ 归档。
 - **[义务][非门禁] 台账关闭归口**：归档完成后按承接反查本迭代的台账项（`承接:` 的迭代段 = 本迭代），**存在时**逐条经 `ledger.py append` 落 `close` 事件（payload = 一句话 / 关闭依据 / 关闭日；映射见 ledger-standards §十）移入索引段（依据 = change 名 + merge SHA + 归档路径 + 关闭日），幂等（无匹配行即跳过）；append 即自动提交推送（committer = ledger CLI；推送失败记 `deferred`、不阻断本步，语义见标准 §9.1-4），[禁止] 直接编辑投影 md；台账**不存在**承接行时本步不执行、也不阻断收口（台账不是准出 / 准入的必选项）。判据指针 `../and-workitem-register/references/ledger-standards.md` §五 / §九 / §十。
 - **[义务]** 收口提交与发布（提交范围 / 超范围停下 / 发布判据见 `references/integration-standards.md` §七，不复述）。
-- **[义务][非门禁]** 经标准入口对 master 做集成验证（T2）：在**本轮独立 detached 工作树** `~/.andops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>`（@ `origin/master`）内执行，[禁止] 复用共享 master worktree——隔离、序列、`EV_ROOT` 固定与「证据入库前复跑门禁」见 `references/integration-standards.md` §8.1 / §8.2 / §8.3（执行偏序按 `../_shared/references/verification-pipeline.md`）；覆盖强度按 profile，不继承 feature 计划的 `not_needed`（§3.1）。未就绪处置见 `./norms/flow/AGENTS-deploy.md` §七（提示 + 环境层证据记 `not_executed`，不阻断收口）。
+- **[义务][非门禁]** 经标准入口对 master 做集成验证（T2）：在**本轮独立 detached 工作树** `~/.aindops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>`（@ `origin/master`）内执行，[禁止] 复用共享 master worktree——隔离、序列、`EV_ROOT` 固定与「证据入库前复跑门禁」见 `references/integration-standards.md` §8.1 / §8.2 / §8.3（执行偏序按 `../_shared/references/verification-pipeline.md`）；覆盖强度按 profile，不继承 feature 计划的 `not_needed`（§3.1）。未就绪处置见 `./norms/flow/AGENTS-deploy.md` §七（提示 + 环境层证据记 `not_executed`，不阻断收口）。
 
 ## 停止（目标塌）
 
@@ -77,7 +77,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 ## 标准驱动
 
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 - 本 skill 专属（合并门禁的计划表态 / G3、合并、归档、收口提交与发布、master 集成验证、报告）[必须] 运行时引用 `references/integration-standards.md`（skill 内部唯一权威）。
 - 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。

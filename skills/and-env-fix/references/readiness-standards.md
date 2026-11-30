@@ -2,7 +2,7 @@
 
 > 本 skill 行为标准的**唯一权威**是 `../../../norms/flow/readiness-standards.md`（流程层正文；覆盖公式见 `../../../AGENTS.md` §二）。本文件只保留调用差异，[禁止] 复述正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 - 正文权威：`../../../norms/flow/readiness-standards.md`
 - 本 skill 差异：修复动作的档位与提权门（见 `SKILL.md` 执行入口与安全红线段）。

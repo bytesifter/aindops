@@ -70,7 +70,15 @@ if ($PSBoundParameters.ContainsKey('AppDatabase')) { $explicit.AppDatabase = $Ap
 if ($PSBoundParameters.ContainsKey('AppActiveWindowDays')) { $explicit.AppActiveWindowDays = $AppActiveWindowDays }
 
 if (-not $PSBoundParameters.ContainsKey('DeclarationPath')) {
-    $DeclarationPath = Join-Path (Get-Location).Path '.opencode/andops.yaml'
+    # 声明面：新名 aindops.yaml 优先；旧名 andops.yaml 兼容读（产品更名 AINDops 过渡期）
+    $DeclarationPath = Join-Path (Get-Location).Path '.opencode/aindops.yaml'
+    if (-not (Test-Path -LiteralPath $DeclarationPath)) {
+        $legacyDecl = Join-Path (Get-Location).Path '.opencode/andops.yaml'
+        if (Test-Path -LiteralPath $legacyDecl) {
+            Write-Warning '声明面 andops.yaml 已更名 aindops.yaml（本版兼容读取；请迁移到新名）'
+            $DeclarationPath = $legacyDecl
+        }
+    }
 }
 if (-not $PSBoundParameters.ContainsKey('Now')) { $Now = Get-Date }
 if (-not $PSBoundParameters.ContainsKey('Platform')) { $Platform = Get-HostCleanPlatform }

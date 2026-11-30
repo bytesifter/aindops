@@ -25,7 +25,7 @@ Assert-Equal 'apply' $cfg.values.Profile 'G1.1 profile 兜底为 apply'
 Assert-Equal 'default' $cfg.sources.Profile 'G1.2 兜底来源标记为 default'
 Assert-Equal 14 $cfg.values.AgeDays 'G1.3 age_days 兜底为 14'
 
-$decl = Join-Path $tmp 'andops.yaml'
+$decl = Join-Path $tmp 'aindops.yaml'
 $declText = @(
     '# 项目声明面',
     'env: "auto"',

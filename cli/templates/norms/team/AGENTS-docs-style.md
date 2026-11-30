@@ -1,4 +1,4 @@
-<!-- andops:business-norm -->
+<!-- aindops:business-norm -->
 # 文档风格（business）
 
 **受众面**：人读面 = 业务项目开发者；交接面 = 无；机器读面 = 无。

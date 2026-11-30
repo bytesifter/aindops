@@ -30,7 +30,7 @@ usage() {
 env-ready 只读五面诊断（diagnose / fix / warm 共用）（配置 / skill / 机器 / 项目实现 / 制品）
 
 用法: check.sh [--repo <路径>] [--json]
-  --repo <路径>  仓库根（缺省自 $PWD 上溯找声明面（.opencode/ 或 .dsh/ 下的 andops.yaml））
+  --repo <路径>  仓库根（缺省自 $PWD 上溯找声明面（.opencode/ 或 .dsh/ 下的 aindops.yaml，旧名兼容））
   --json         机器可读结果（JSON）
   -h|--help      本帮助
 EOF
@@ -88,7 +88,7 @@ ad_kv_json() { # 取 JSON 字符串值：ad_kv_json <文件> <键>
     sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$1" | head -n1
 }
 
-ROOT="$(ad_find_root)" || { printf '未找到仓库根（缺声明面 andops.yaml：.opencode/ 或 .dsh/ 下）；用 --repo 指定\n' >&2; exit 2; }
+ROOT="$(ad_find_root)" || { printf '未找到仓库根（缺声明面 aindops.yaml：.opencode/ 或 .dsh/ 下）；用 --repo 指定\n' >&2; exit 2; }
 # 声明面根（宿主目录名）：命令替换里赋值无法回传父 shell，故在父 shell 再算一次
 AD_HOST_DIR="$(ad_declaration_root "${ROOT}" 2>/dev/null)" || {
     ad_declaration_root "${ROOT}" >&2
@@ -98,7 +98,8 @@ AD_HOST_DIR="$(ad_declaration_root "${ROOT}" 2>/dev/null)" || {
 AD_HOST="${ROOT}/${AD_HOST_DIR}"
 PROJ="$(basename "${ROOT}")"
 DEPLOY_DIR="${ROOT}/deploy"
-YAML="${AD_HOST}/andops.yaml"
+YAML="${AD_HOST}/aindops.yaml"
+[ -f "${YAML}" ] || YAML="${AD_HOST}/andops.yaml"   # 旧名 andops.yaml 兼容读（更名 AINDops 过渡期）
 ACTIVE_FILE="${AD_HOST}/machines/active"
 EXECF="${AD_HOST}/exec-env.local.env"
 
@@ -135,7 +136,7 @@ ad_rec 配置 C0 指针面 "${PTR_STATUS}" "${PTR_DETAIL}"
 # ---- 声明面（机器 active + env 适用性）----
 ACTIVE=""; ENV_VAL=""
 if [ ! -f "${YAML}" ]; then
-    ad_rec 配置 C1 声明面 FAIL "缺 ${AD_HOST_DIR}/andops.yaml（跑 and update 生成）"
+    ad_rec 配置 C1 声明面 FAIL "缺 ${AD_HOST_DIR}/aindops.yaml（跑 and update 生成）"
 else
     [ -f "${ACTIVE_FILE}" ] && ACTIVE="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${ACTIVE_FILE}" | head -n1)"
     ENV_VAL="$(ad_kv "${YAML}" env)"
@@ -346,7 +347,7 @@ fi
 # ================================================================
 # 机器面（环境就绪 + 机器底座只读转述；只读、不抢判者）
 #   M0 环境就绪 ：经入口 check --json 就绪读面（含应用 / 镜像）
-#   M1 机器底座 ：只读转述 and-machine-provision check 的结论（仅 andops；下游 SKIP）
+#   M1 机器底座 ：只读转述 and-machine-provision check 的结论（仅 aindops 自用；下游 SKIP）
 # ================================================================
 if [ "${ENV_VAL}" = "skip" ]; then
     ad_rec 机器 M0 环境就绪 SKIP "env=skip（本项目未声明环境层）"

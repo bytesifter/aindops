@@ -1,9 +1,9 @@
 # 环境看管标准（流程层正文）
 > 类型：**标准**
 
-本文档是环境看管与只读巡检的**流程层正文唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-env-tidy/references/`）；规范语义依赖 AndOps 规范体系（根相对引用），本文件只写编排。
+本文档是环境看管与只读巡检的**流程层正文唯一权威**：定义项目级**本地环境看管 + 游离态固化**的判定规则。本文件随 skill 分发（位于 `skills/and-env-tidy/references/`）；规范语义依赖 AINDops 规范体系（根相对引用），本文件只写编排。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 只做本地环境看管（盘点 / 清理 / 回收 / 报告）、**游离态固化**与应用制品 / 缓存占用分析（经入口清理）；feature 态固化归 `and-feature-qualify`，feature→master 合并、master 收口提交（M 链）、变更归档归 `and-feature-admit`，**基础镜像预热归 `and-feature-qualify` / `and-feature-admit`**。[禁止] 在本文件定义 feature 态固化、合并规则或预热规则。
 
@@ -20,7 +20,7 @@
 [必须] 处置判定以双信号驱动；判定机制（会话活跃计算、处置分类、git 判定命令）的权威实现与契约见 `../_shared/references/classify-contract.md`（本文件不复述实现细节）：
 
 1. **代码对象**（分支/worktree）由 **git 状态**驱动：分支已合并 master + 工作区干净 = 代码终端态，直接清理，[禁止] 因会话未闲置而推迟代码对象清理。
-2. **会话对象**由**会话闲置时间**驱动：会话闲置天数按**宿主源链**换算——opencode 取 `time_updated`，dsh 取会话文件 `session.v4.jsonl.zstd` 的 mtime（`idle_source=file-mtime`，[禁止] 用目录 mtime），距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/andops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号；两宿主口径同一天数轴，可比性由 `idle_source` 记因。
+2. **会话对象**由**会话闲置时间**驱动：会话闲置天数按**宿主源链**换算——opencode 取 `time_updated`，dsh 取会话文件 `session.v4.jsonl.zstd` 的 mtime（`idle_source=file-mtime`，[禁止] 用目录 mtime），距今超过 `session_idle_days`（默认来自 and-env-tidy skill（可经项目 `<声明面根>/aindops.yaml` 覆盖））视为过期。会话对话内容对 git 不可见，闲置时间是其「没有新内容」的代理信号；两宿主口径同一天数轴，可比性由 `idle_source` 记因。
 
 [必须] **数据面三态先于处置**：盘点 `data_plane`（`changes` / `sessions` / `attribution`，三态 `ok` / `degraded:<reason>` / `unobserved:<reason>`；字段语义唯一权威 `../../_shared/references/inventory-contract.md`，依赖矩阵唯一权威 `../../_shared/references/classify-contract.md`「数据面三态与拒判」）任一非 `ok` 时，依赖该源的处置 [禁止] 出清理结论——引擎已降为 `keep` + `undecidable=true`；报告 [必须] 如实记「未可判 + 原因」，[禁止] 把退化读成「空集是事实」。
 
@@ -38,7 +38,7 @@
 
 ## 四、清理审计与兜底（代码对象 / host 对象）
 
-[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
+[必须] **环境层适用性先读声明**：`<声明面根>/aindops.yaml` 的 `env`——`skip` → 无环境层：派生对象（ns / 镜像 tag）回收审计记「**不适用（已声明 skip）**」；`auto`（缺省）→ 按本节执行。
 
 [必须] 回收的**对象归属 / 可删性判据 / 四态账**的唯一权威见 `../../_shared/references/reclaim-contract.md`；本 skill 只做**只读枚举与清单输出**，[禁止] 复述契约正文，[禁止] 在本 skill 内执行代码对象删除（由 `and-feature-admit` 主回收、`and-feature-discard` 兜底）。
 
@@ -52,7 +52,7 @@
 
 [必须] 游离态纯残留（干净 + HEAD 已入 master）在会话过期 / 无会话时 [必须] 记入 `## 已合并载体残留（无主）` 交 `and-feature-discard` 乙档；会话仍活跃时保留沙箱（固化链见 §三）。
 
-[必须] **目标机分支残留审计（只读枚举）**：枚举目标机 bare 仓（`~/.andops/repos/<project>.git`）的分支 ref，按「被工作树占用 / 无工作树已合并孤儿 / 无工作树未合并孤儿」三类投影（三类由盘点字段二元组得出），后两类 [必须] 逐条带**尖端 SHA** 入报告 `## 目标机分支残留（无主）`。列语义与表格骨架的唯一权威 = `../../_shared/templates/governance-report.md`，字段结构与降级三态的唯一权威 = `../../_shared/references/inventory-contract.md`（`target_branches` / `target_branches_source`），本条 [禁止] 复述列语义。`target_branches: null`（未观测）→ 记「**未观测（原因）**」，[禁止] 以「空集」代替。本项 **候选 ≠ 授权**：删除归 `and-feature-discard`（乙档批量 / 逐对象授权），本 skill [禁止] 删除目标机分支。
+[必须] **目标机分支残留审计（只读枚举）**：枚举目标机 bare 仓（`~/.aindops/repos/<project>.git`）的分支 ref，按「被工作树占用 / 无工作树已合并孤儿 / 无工作树未合并孤儿」三类投影（三类由盘点字段二元组得出），后两类 [必须] 逐条带**尖端 SHA** 入报告 `## 目标机分支残留（无主）`。列语义与表格骨架的唯一权威 = `../../_shared/templates/governance-report.md`，字段结构与降级三态的唯一权威 = `../../_shared/references/inventory-contract.md`（`target_branches` / `target_branches_source`），本条 [禁止] 复述列语义。`target_branches: null`（未观测）→ 记「**未观测（原因）**」，[禁止] 以「空集」代替。本项 **候选 ≠ 授权**：删除归 `and-feature-discard`（乙档批量 / 逐对象授权），本 skill [禁止] 删除目标机分支。
 
 [必须] **已归档会话审计（只读枚举）**：枚举宿主归档面命中（`archivedSessionIds`）且会话目录仍在的对象（盘点字段 `archived_sessions`），入报告 `## 已归档会话（可删候选）`；「可删候选」**不构成授权**——删除 [必须] 经批清单 + 一次人工授权后由本 skill（tidy 轮）或 `and-feature-discard`（存量兜底，同形态）执行，前置 = 已归档 + **代码工作已入 git** + `dry_run` 预览；含未入 git 内容者降逐对象授权（形态见 `../../_shared/references/reclaim-contract.md` §一，判据指针见 `../../and-feature-discard/references/discard-standards.md` §四）。删除结果 [必须] 逐条落：会话 id / 代码工作已入 git 判定 / 授权标记 / `dry_run` 预览结果 / 四态；`blocked-host` 记原因并标注「已复查 N 轮」。`archived_sessions_source` 取值与未观测记法同上。
 
@@ -130,7 +130,7 @@
 
 ## 默认值
 
-- `session_idle_days`：见 and-env-tidy skill 默认（可经项目 `<声明面根>/andops.yaml` 覆盖）
+- `session_idle_days`：见 and-env-tidy skill 默认（可经项目 `<声明面根>/aindops.yaml` 覆盖）
 - 报告目录：**`dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`**（master worktree 根下相对路径；时间戳子目录 + 固定文件名；skill 内置）
 
 [推荐] 执行时可按需手动输入覆盖（如 `--idle-days <天数>`）。

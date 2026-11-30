@@ -1,18 +1,18 @@
-# AndOps 部署架构
+# AINDops 部署架构
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 的**部署架构**——系统物理上如何分布、装配到哪些环境、跑在什么运行时上、漂移了怎么发现与处置。
-- **读者**：接入目标项目的工程师与 AndOps 维护者。
+- **本文**：AINDops 的**部署架构**——系统物理上如何分布、装配到哪些环境、跑在什么运行时上、漂移了怎么发现与处置。
+- **读者**：接入目标项目的工程师与 AINDops 维护者。
 - **不覆盖**：组合根 / 线语义见 `system-model.md` 与 `../../cli/README.md`；部署域规则正文见 `../../norms/flow/AGENTS-deploy.md`。
 
 ## 2. 分发拓扑
 
-AndOps 是**仓库形态的工具**（不是运行时服务）：以 git 分发「规范 + skill + 安装器」。
+AINDops 是**仓库形态的工具**（不是运行时服务）：以 git 分发「规范 + skill + 安装器」。
 
 ```mermaid
 flowchart LR
-  subgraph Source["AndOps 源仓库（主 checkout）"]
+  subgraph Source["AINDops 源仓库（主 checkout）"]
     S["norms/ + skills/ + cli/"]
   end
   S -->|"and init / and update"| T
@@ -25,7 +25,7 @@ flowchart LR
 
 - `../../<宿主装配面>/` 副本**随项目 git 走**：团队 clone 即得完整能力，无需各自执行安装。
 - **linked worktree 不是安装目标**：其 `../../<宿主装配面>/` 由 git 检出提供；主工作树更新后由 git 传递到 worktree。
-- 用户级安装登记表（`~/.andops/installs.json`）不进任何项目 git，只服务 `and update --all` 的批量遍历。
+- 用户级安装登记表（`~/.aindops/installs.json`）不进任何项目 git，只服务 `and update --all` 的批量遍历。
 
 ## 3. 环境清单
 
@@ -57,9 +57,9 @@ flowchart LR
 
 ## 5. 发布环的物理提升
 
-- 候选制品来自实现环合并后的 master，由 deploy adapter 的 `build` 产出。
-- 制品进入 registry；发布环审批后，由发布 adapter 部署到生产环境。
-- 当前发布能力未实现；生产部署、审批、回滚未建。
+- AINDops 的候选制品来自实现环合并后的 master（CLI 包 / 装配面 / 镜像）；发布环审批后，由发布 adapter 完成发布与安装分发（`and init` / `and update` 面向安装处）。
+- 目标产品借用发布能力时，其制品同样经发布 adapter 发布到其自己的生产环境——借的是能力，环属于 AINDops 生命周期。
+- 当前发布能力未实现；发布审批、发布部署、回滚未建。
 - `deploy.sh` 只覆盖开发 / 测试环境；生产发布不能复用测试入口当发布契约。
 
 ## 6. 运行时依赖
@@ -77,7 +77,7 @@ flowchart LR
 
 - `../../<宿主装配面>/skills/` 副本与源不同步：用 `../../skills/_shared/tests/check_skill_copy_sync.py` 发现，`and update` 修复。
 - `manifest` 过期：部署清单与实际文件不一致时，`and update` 按 manifest 做增量与反向清理。
-- `andops.yaml` 缺项：skill 按「未声明」处理，不臆断（声明面缝，见 `system-model.md` §4）。
+- `aindops.yaml` 缺项：skill 按「未声明」处理，不臆断（声明面缝，见 `system-model.md` §4）。
 - 维护者的扩展点与各面修改入口见 `../user-guide/maintainer.md`。
 
 **最后更新**：2026-11-20

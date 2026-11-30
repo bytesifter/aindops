@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：面向 **AndOps 维护者**的扩展指南——加环、加对象、加 mode、加契约、改 docs。
+- **本文**：面向 **AINDops 维护者**的扩展指南——加环、加对象、加 mode、加契约、改 docs。
 - **读者**：skill / 规范 / CLI 维护者。
 - **不覆盖**：系统模型见 [`../architecture/system-model.md`](../architecture/system-model.md)；扩展与兼容见 [`../architecture/compatibility.md`](../architecture/compatibility.md)；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
 

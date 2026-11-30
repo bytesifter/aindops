@@ -23,7 +23,7 @@ ad_declaration_root() {
     if [ -z "${_adr_dirs}" ] || [ -z "${_adr_marker}" ]; then
         printf '[declaration-root] 未读到 norms/agents-defaults.yaml 的 hosts 段，回落内置兜底清单\n' >&2
         _adr_dirs=".opencode .dsh"
-        _adr_marker="andops.yaml"
+        _adr_marker="aindops.yaml"
     fi
     _adr_hits=""
     _adr_facts=""
@@ -33,6 +33,15 @@ ad_declaration_root() {
             _adr_hits="${_adr_hits}${_adr_hits:+ }${_adr_d}"
         fi
     done
+    # 旧名 andops.yaml 兼容识别（产品更名 AINDops 过渡期；写入一律新名）
+    if [ -z "${_adr_hits}" ] && [ "${_adr_marker}" = "aindops.yaml" ]; then
+        for _adr_d in ${_adr_dirs}; do
+            if [ -f "${_adr_root}/${_adr_d}/andops.yaml" ]; then
+                printf '[declaration-root] 旧名 andops.yaml 兼容识别（已更名 aindops.yaml；and update 将写新名）\n' >&2
+                _adr_hits="${_adr_hits}${_adr_hits:+ }${_adr_d}"
+            fi
+        done
+    fi
     case "${_adr_hits}" in
         "")
             return 1

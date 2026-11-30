@@ -1,6 +1,6 @@
 # AGENTS-deploy.md 开发/测试机部署域规范
 
-> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；加载条件：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill（见 `../AGENTS.md` §二）。本文件是部署域规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill（见 `../AGENTS.md` §二）。本文件是部署域规则正文的唯一权威（`../AGENTS.md` §六.7）。
 > 类型：**规范正文**
 > **读者**：实现 `deploy/` 的项目方，与驱动 `deploy/` 的消费方（收口 / 看管 / 废弃 skill）。
 > **范围**：仅**开发 / 测试机器**的部署；生产部署不在本规范范围（见 §一）。
@@ -60,7 +60,7 @@
 
 - **git 归 skill**（消费方）：目标机上的 base clone / `fetch` / worktree 建与删 / worktree 清单读取。
 - **runtime 归入口**（`deploy/deploy.sh`）：构建（含镜像生产、基础镜像预热）、部署、升级、命名空间、镜像、就绪 / 冒烟检查、回收、**应用制品**（应用镜像）清理。
-- **机器供给归 skill**（andops `and-machine-provision`，**仅本仓**）：目标机 runtime / registry / **registry UI**（人面向浏览器表面）/ k8s / 监控 / buildkit（**环境初始化**）与**机器回收**（集群重置 / 软拆 / **机器制品缓存**（二进制缓存）/ 脏机器 / 孤儿）。[禁止] 生产或选择性删除**应用制品**（应用镜像）。
+- **机器供给归 skill**（aindops `and-machine-provision`，**仅本仓**）：目标机 runtime / registry / **registry UI**（人面向浏览器表面）/ k8s / 监控 / buildkit（**环境初始化**）与**机器回收**（集群重置 / 软拆 / **机器制品缓存**（二进制缓存）/ 脏机器 / 孤儿）。[禁止] 生产或选择性删除**应用制品**（应用镜像）。
 
 [必须] **入口 = 被部署分支自带的版本**：入口位于**目标机上该分支的 git worktree** 内（由 skill 检出，见 §五），以**自身工作目录**定位部署源码；[禁止] 以与所部署分支不同的副本作为**入口或源码**（如目标机上的固定 checkout）。
 
@@ -85,13 +85,13 @@
 - `build`：构建镜像。
 - `up`：部署 / 升级集群与应用；[必须] 在部署动作前完成环境数据态重置（语义与判据见 §3.4）。
 - `check --json`：**就绪读面**——退出 0 = 就绪、非 0 = 未就绪；[必须] 含**凭据缺失** reason，并 [必须] 可判**镜像就绪**（本地 registry ⊇ 镜像清单全集）；[必须] 暴露该环境的**外部入口 host**（启用外部入口时），使消费方与人可读「这个环境叫什么、怎么访问」。镜像清单 [禁止] 含测试镜像（见下）。
-- `test --layer <unit|systest|e2e> [--app <被测单位>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/flow/AGENTS-test-flow.md` §1.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--app` 取值 [必须] 为 `test_units` 声明且负有该层义务的被测单位（§10.1）；`--layer unit` [禁止] 依赖被测应用与外部中间件的运行态（无需应用已部署、无需真实 DB / Redis 可达），执行载体按 `test_units` 的 `carrier` 声明装配（§10.1）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/andops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；快照身份随一次性域留痕。单份证据的判定只取**本 Job** 事实；同轮其他 Job 失败不改变其状态（失败聚合仅影响动词退出码）。`--iteration <迭代目录名>`：**显式证据根形态**——[必须] 只钉证据根，[禁止] 参与 `ns` 派生（`ns` 恒由 `--branch` 派生）；解析按名**精确**进行（单段 `<YYYY.MM.DD>-<feat_dir>` 形态 + `dev-notes/feature/` 下存在性 + 页脚声明分支与当前分支冲突即 fail-closed），[禁止] 模糊匹配、[禁止] 发明目录；优先级 = 显式 `--iteration` > 双段显式 `EV_ROOT` / `EV_LATEST` > 分支派生，与双段环境值同时给时 [必须] 向 stderr 明示被忽略的环境值（[禁止] 静默取其一）。
+- `test --layer <unit|systest|e2e> [--app <被测单位>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/flow/AGENTS-test-flow.md` §1.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--app` 取值 [必须] 为 `test_units` 声明且负有该层义务的被测单位（§10.1）；`--layer unit` [禁止] 依赖被测应用与外部中间件的运行态（无需应用已部署、无需真实 DB / Redis 可达），执行载体按 `test_units` 的 `carrier` 声明装配（§10.1）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/aindops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；快照身份随一次性域留痕。单份证据的判定只取**本 Job** 事实；同轮其他 Job 失败不改变其状态（失败聚合仅影响动词退出码）。`--iteration <迭代目录名>`：**显式证据根形态**——[必须] 只钉证据根，[禁止] 参与 `ns` 派生（`ns` 恒由 `--branch` 派生）；解析按名**精确**进行（单段 `<YYYY.MM.DD>-<feat_dir>` 形态 + `dev-notes/feature/` 下存在性 + 页脚声明分支与当前分支冲突即 fail-closed），[禁止] 模糊匹配、[禁止] 发明目录；优先级 = 显式 `--iteration` > 双段显式 `EV_ROOT` / `EV_LATEST` > 分支派生，与双段环境值同时给时 [必须] 向 stderr 明示被忽略的环境值（[禁止] 静默取其一）。
 - `test --layer static`：**静态检查动词**——按 `static_checks` 声明的每项检查（`name` / `cmd` / `unit`，§10.1）在绑定单位的载体上执行，证据落 `latest/checks/<name>.json`；**不属测试层**，不产出 `summary.json`（判定口径见 `./norms/flow/AGENTS-test-flow.md` §2.4）。未声明或写 `static_checks: []` 时无事可做、退出 0。
-- `test --async --layer <unit|systest|static> [--app <被测单位>]`：**异步提交形态**——装配并提交测试 Job 后**立即返回**，stdout 输出**确定性句柄** `andops-<layer>-<unit>-<fp8>`（`fp8` = 被测代码树指纹前 8 位，并发安全件；static 层身份段 = **检查名**，句柄 `andops-static-<检查名>-<fp8>`，与证据寻址 `checks/<name>.json` 同名同源）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/andops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；指纹排除面之外的未提交 / 未跟踪改动 [必须] 拒提交（先固化再取）。提交 [必须] 覆盖层内**全部**义务对象（unit / systest 的被测单位、static 的声明检查；`--app` 过滤断言除外）后一次返回，[禁止] 只提交首个或部分义务对象。ns 内重名提交 [必须] 显式报错失败，[禁止] 同名替换（替换会使在途等待者的判定来自替换后 Job——错误证据进门禁）；提交即返 [禁止] 附带任何等待段。`/out` 一次性域嵌套 ns：`tmp/andops/<ns>/<job>`（消歧继承 §四 ns 派生）；提交成功后[必须]向认领锚追加本句柄认领行（孤儿清扫判定面，集合语义；unit / systest 锚位于 `latest/<layer>/<unit>/.handle`，static 锚位于 `latest/checks/.handle`）；提交前[推荐]清扫同 ns 内「终态且无认领行」的孤儿句柄域（预算内、幂等）。e2e 层无异步形态（整项目一份，保持同步）。
+- `test --async --layer <unit|systest|static> [--app <被测单位>]`：**异步提交形态**——装配并提交测试 Job 后**立即返回**，stdout 输出**确定性句柄** `aindops-<layer>-<unit>-<fp8>`（`fp8` = 被测代码树指纹前 8 位，并发安全件；static 层身份段 = **检查名**，句柄 `aindops-static-<检查名>-<fp8>`，与证据寻址 `checks/<name>.json` 同名同源）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/aindops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；指纹排除面之外的未提交 / 未跟踪改动 [必须] 拒提交（先固化再取）。提交 [必须] 覆盖层内**全部**义务对象（unit / systest 的被测单位、static 的声明检查；`--app` 过滤断言除外）后一次返回，[禁止] 只提交首个或部分义务对象。ns 内重名提交 [必须] 显式报错失败，[禁止] 同名替换（替换会使在途等待者的判定来自替换后 Job——错误证据进门禁）；提交即返 [禁止] 附带任何等待段。`/out` 一次性域嵌套 ns：`tmp/aindops/<ns>/<job>`（消歧继承 §四 ns 派生）；提交成功后[必须]向认领锚追加本句柄认领行（孤儿清扫判定面，集合语义；unit / systest 锚位于 `latest/<layer>/<unit>/.handle`，static 锚位于 `latest/checks/.handle`）；提交前[推荐]清扫同 ns 内「终态且无认领行」的孤儿句柄域（预算内、幂等）。e2e 层无异步形态（整项目一份，保持同步）。
 - `wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]`：**burst 式等待动词**——单次调用轮询至多 `--max-wait` 秒（默认值见 `./norms/agents-defaults.yaml` 的 `deploy.burst_wait`），执行期向 stderr 输出事件脉搏与心跳（义务形态见 §3.1；空闲心跳间隔默认值见 `./norms/agents-defaults.yaml` 的 `deploy.pulse_interval`）；判定权威 = 被等 Job 的真实终态条件（纪律见 §3.3）。退出码词汇：`0` = complete 且（域内 `runner_rc` 缺失或为 0）；`1` = failed 或 Job Complete 但域内 `runner_rc≠0`（[必须] 含失败对象与首要原因）；`2` = `--timeout` 用尽（超时兜底出口）；`3` = burst 到期仍在跑（**节拍非错误**——消费方转述脉搏后驱动下一轮 burst）。查询失败分两类：**观测中断**（连接 / 权限类失败——线索缺失而非对象事实，[禁止] 据此提前失败返回（§3.3 线索缺失禁令），以中断心跳续报至 `--timeout` 认负）与**对象 NotFound**（查无此 Job——句柄与派生 ns 不符或句柄非法：首轮 [必须] 显式拒绝并报因，等待期中途 NotFound 视为对象已消失 [必须] 提前非零退出（等不出终态），[禁止] 烧满超时）。`--json` 时 stdout 输出单对象 JSON（终态与就绪度），`[必须]` 含 `runner_rc`（域内 `rc.txt` 的 runner 事实，缺失为 `null`）；进度与脉搏[禁止]进 stdout。`wait` 的 rc 只是**生命周期词汇**，[禁止] 作测试判定——判定唯一输入 = collect 后 `summary.json`。`--branch` 缺省当前分支：句柄不含 ns 段，ns 归属经 `--branch` 派生校验，[必须] 拒绝句柄与派生 ns 不符的等待。
-- `test --collect --job <句柄> [--branch <分支>]`：**收证形态**——确认句柄 Job 真实终态后**派生**证据至 `latest/<layer>/<unit>/`（static 句柄 `andops-static-<检查名>-<fp8>` 同形支持：身份段 = 检查名、认领锚 `latest/checks/.handle`、证据派生 `latest/checks/<name>.json`，判定与同步路径同源）（证据形状见 `./norms/flow/AGENTS-test-flow.md` §1.2；判定与同步路径同源，collect 不另立第二套判定），并把域内 junit / rc.txt / suites.* 归档至 `runs/`；[必须] **三合一**校验——句柄 `fp8` = 快照身份记录 `tree.meta` = 当前树指纹，并复算快照完整性；任一不符即拒绝收证（文案点名两侧指纹与快照 `sha`，[禁止] 证据与执行树不一致）；无 `tree.meta` 的旧形态 Job [禁止] 收证（无兼容窗口，处置见 `./norms/flow/AGENTS-deploy.md` §八）；[必须] 移除认领锚 `.handle` 中本句柄认领行（防重收由一次性域已清承担），随后[必须]清除该句柄的一次性域目录（用后即清，§五）并在无其他认领行引用该 `fp8` 时清理共享快照；[必须] 拒绝非法格式与 ns 归属不符的句柄。
+- `test --collect --job <句柄> [--branch <分支>]`：**收证形态**——确认句柄 Job 真实终态后**派生**证据至 `latest/<layer>/<unit>/`（static 句柄 `aindops-static-<检查名>-<fp8>` 同形支持：身份段 = 检查名、认领锚 `latest/checks/.handle`、证据派生 `latest/checks/<name>.json`，判定与同步路径同源）（证据形状见 `./norms/flow/AGENTS-test-flow.md` §1.2；判定与同步路径同源，collect 不另立第二套判定），并把域内 junit / rc.txt / suites.* 归档至 `runs/`；[必须] **三合一**校验——句柄 `fp8` = 快照身份记录 `tree.meta` = 当前树指纹，并复算快照完整性；任一不符即拒绝收证（文案点名两侧指纹与快照 `sha`，[禁止] 证据与执行树不一致）；无 `tree.meta` 的旧形态 Job [禁止] 收证（无兼容窗口，处置见 `./norms/flow/AGENTS-deploy.md` §八）；[必须] 移除认领锚 `.handle` 中本句柄认领行（防重收由一次性域已清承担），随后[必须]清除该句柄的一次性域目录（用后即清，§五）并在无其他认领行引用该 `fp8` 时清理共享快照；[必须] 拒绝非法格式与 ns 归属不符的句柄。
 - `smoke`：载体感知的**快速档读面**——只回答「环境与主链路活着吗」，供消费方快速确认；[禁止] 作为测试证据使用（证据一律经 `test` 产出并入 `summary.json`）。
-- `recycle --env <活跃环境> --branch <分支>`：回收该分支的 **命名空间 `ns` + 镜像 tag**（**幂等**，主回收后兜底可安全重入）。目标机 worktree 不由入口回收（见 §八）。回收的判据、单位与四态报告见 §3.2；`ns` 确认删除后 [必须] 连带清除该 ns 的一次性域目录 `tmp/andops/<ns>/`（同生共死，§五）；`ns` 未确认删除时 [禁止] 清除一次性域。
+- `recycle --env <活跃环境> --branch <分支>`：回收该分支的 **命名空间 `ns` + 镜像 tag**（**幂等**，主回收后兜底可安全重入）。目标机 worktree 不由入口回收（见 §八）。回收的判据、单位与四态报告见 §3.2；`ns` 确认删除后 [必须] 连带清除该 ns 的一次性域目录 `tmp/aindops/<ns>/`（同生共死，§五）；`ns` 未确认删除时 [禁止] 清除一次性域。
 - `recycle --env <活跃环境> --ns <ns> --branch <分支>`（**显式指认形态**，`[必须]` 提供）：`ns` 为回收目标，`分支` 为归属断言来源（不参与派生）；**幂等语义与回收范围与派生形态完全一致**。定位**存量 / 迁移回收**——派生规则变更后旧规则物化的对象、主回收被跳过的对象（存量迁移义务见 §四，兜底路径见 §八）。判据、单位与四态报告同 §3.2。
 - `warm`（**可选**）：**镜像预热**抓手；入口暴露时 [必须] 覆盖**镜像清单全集**（构建基础镜像 + 运行期镜像），供消费方（收口 / 准入 skill）于构建前驱动，未暴露按「不适用」处理。
 - `prune`（**可选**）：应用制品**清理**抓手；供看管 skill 经**人工确认**后驱动，判据见 §3.2。buildkit 构建缓存（构建引擎本地层缓存）属**机器域**（见 §二），[禁止] 纳入本动词；registry 内的构建基础镜像属应用制品，受 §3.2 保留集约束。
@@ -161,7 +161,7 @@
 
 [必须] **`prune` 的候选通道与显式保留**：候选经入口参数显式指认——`--candidate <ref>`（可重复）或 `--candidates-file <path>`（每行一个 ref，忽略空行与 `#` 注释）；环境变量 `PRUNE_CANDIDATES` 仅为兼容通道，[必须] 在两者均缺省时生效。显式保留项经 `--keep <ref>`（可重复）并入保留集。入口 [禁止] 自行枚举 registry 全集，[禁止] 以「镜像清单为空」冒充「候选已观测」（空集 [必须] 记 `not_applicable` 这一事实态）；保留集来源 [必须] 在报告内明示（引用快照 / 镜像清单全集 / `--keep`），判据不可得 [必须] 记「不应删」并保留回收索引。
 
-[必须] **`prune --scope tmp` 的一次性域面**（判据精化，不换 `prune` 的镜像判据）：只枚举 `~/.andops/tmp/andops/` 下的域目录与 `~/.andops/tmp/` 根级一次性件，按 `deploy.tmp_reclaim_age_days` 年龄门筛选；`--dry-run` 逐条输出路径 / 字节 / mtime，`--yes` 才删；非目标机（该目录不存在）记 `not_applicable`；[禁止] 把「应用制品候选」与「一次性域候选」混在同一判定里，也 [禁止] 让未过年龄门的对象进删除面。
+[必须] **`prune --scope tmp` 的一次性域面**（判据精化，不换 `prune` 的镜像判据）：只枚举 `~/.aindops/tmp/aindops/` 下的域目录与 `~/.aindops/tmp/` 根级一次性件，按 `deploy.tmp_reclaim_age_days` 年龄门筛选；`--dry-run` 逐条输出路径 / 字节 / mtime，`--yes` 才删；非目标机（该目录不存在）记 `not_applicable`；[禁止] 把「应用制品候选」与「一次性域候选」混在同一判定里，也 [禁止] 让未过年龄门的对象进删除面。
 
 [必须] **`prune --scope ns` 的契约测试 ns 存量面**（判据精化，不换 `prune` 的镜像判据）：候选 = 按 §四 派生规则物化的 `<namespace>-contract-<ts>` 形态 ns（[禁止] 泛前缀匹配），按 `deploy.contract_ns_reclaim_age_days` 年龄门筛选；**活跃性守卫**——ns 内存在 `Running` / `Pending` pod 或 `active>0` 的 Job 时 [禁止] 删除（逐条记「仍在使用」并跳过），并发的契约测试轮 [禁止] 被他人收敛动作误伤；`--dry-run` 逐条输出 ns 与判定，`--yes` 才删；非目标机（无 kubectl）与判据不可得（kubectl / python 不可用）记 `not_applicable`，[禁止] 降级为「无候选」删除；[禁止] 与「应用制品候选」「一次性域候选」混在同一判定里。
 
@@ -220,15 +220,15 @@
 [必须] 目标机目录约定（**skill ↔ 入口 共享契约**，单一维护于本规范）：
 
 ```
-~/.andops/repos/<project>.git            base clone（机器域，机器退役时清）
-~/.andops/worktrees/<project>/<分支>     迭代分支 worktree（分支域，移除时清）
-~/.andops/tmp/<project>/                 一次性工作产物（一次性域，用后即清）
+~/.aindops/repos/<project>.git            base clone（机器域，机器退役时清）
+~/.aindops/worktrees/<project>/<分支>     迭代分支 worktree（分支域，移除时清）
+~/.aindops/tmp/<project>/                 一次性工作产物（一次性域，用后即清）
 ```
 
 - [必须] **目标机工作树路径为 `分支` 的纯函数**；由 **skill** 计算并执行 `git worktree add/remove`。
 - [必须] **一次性域**只装**一次性工作产物**（验证 / 部署过程产生的运行日志、临时脚本、临时 env 文件）；[必须] **用后即清**，清理前 [必须] 先把需留存的证据归档进测试报告。
 - [必须] 一次性域里 [禁止] 放代码副本：验证用工作副本 [必须] 复用**迭代分支 worktree**（`master` 也是分支），由 skill 检出与移除；[禁止] 新造「验证装置 / 沙箱」一类对象。
-- [必须] **唯一有界例外**：入口为测试 Job 物化的**共享执行树快照**——路径固定 `tmp/andops/<ns>/_tree/<fp8>/`；按 (ns, HEAD 指针) 共享，同键只物化一份；随本域清理（无认领行引用即清 / `JOB_TTL` 年龄门 / ns 回收）；[禁止] 供人使用、[禁止] 扩为通用代码副本或长期沙箱。除此之外本条的「代码副本 / 验证装置」禁令不变。
+- [必须] **唯一有界例外**：入口为测试 Job 物化的**共享执行树快照**——路径固定 `tmp/aindops/<ns>/_tree/<fp8>/`；按 (ns, HEAD 指针) 共享，同键只物化一份；随本域清理（无认领行引用即清 / `JOB_TTL` 年龄门 / ns 回收）；[禁止] 供人使用、[禁止] 扩为通用代码副本或长期沙箱。除此之外本条的「代码副本 / 验证装置」禁令不变。
 - [禁止] 一次性产物落在 home 根等无归属位置（那是无法被看管与清理的游离物）。
 - [必须] 入口**不读取也不拼接**该路径：入口在自己的 worktree 内执行，以自身工作目录定位源码。
 
@@ -237,7 +237,7 @@
 ### 6.1 目标机基线
 
 - [必须] 目标机 [必须]**可被 git 驱动**（缝）：具备 `git`、可达 origin 的凭据、专用代码目录。
-- [必须] **前置（缝）**：① origin 有该仓且可克隆；② 目标机凭据可达 origin（放入 `~/.ssh` 密钥）。其余（base clone / 迭代分支 worktree / 构建 / 部署 / 回收 / 审计）自动；**"装 git / 放密钥"的 how（机制）归 andops `and-machine-provision`**（机器供给），不在入口职责内，本规范不复述。
+- [必须] **前置（缝）**：① origin 有该仓且可克隆；② 目标机凭据可达 origin（放入 `~/.ssh` 密钥）。其余（base clone / 迭代分支 worktree / 构建 / 部署 / 回收 / 审计）自动；**"装 git / 放密钥"的 how（机制）归 aindops `and-machine-provision`**（机器供给），不在入口职责内，本规范不复述。
 - [必须] base clone 缺失时由 **skill** 幂等创建，存在则 `fetch`；[禁止] 依赖人工把源码快照放上目标机。
 
 ### 6.2 执行机基线
@@ -283,7 +283,7 @@
 
 - **机器**：由**机器声明面**指针 `<声明面根>/machines/active` 指定 → 消费方选定目标机 → 读 `machines/<machine>.env`。**文件格式**：`#` 开头的行为**注释行** [推荐]（用于指针含义自述，消费方整行忽略）；其余内容 [必须] 为**唯一非空行**，即机器名；[禁止] 出现多个非空行；空 / 全注释 / 多非空行为**畸形**（fail-open：消费方记提示、指针值按缺失处理，[禁止] 臆测取值）。[禁止] 默认绑定单一「当前机」以外的隐式选择，无 `active` 即**未声明**（见 §七①）。
 - **环境**：由**项目层** `deploy/envs/` 声明；入口以 `--env <部署环境>` 取值。机器与环境是**不同输入**，不要求同名或同数。
-- **适用性**：`<声明面根>/andops.yaml` 的 `env`（`auto` | `skip`）仅表**环境层适用性**，非环境名、非机器名。
+- **适用性**：`<声明面根>/aindops.yaml` 的 `env`（`auto` | `skip`）仅表**环境层适用性**，非环境名、非机器名。
 
 [必须] **change 工件的机器取值口径（三态）**：机器是**运行时输入**（真值见上条指针），change 工件（proposal / design / tasks 及同类计划工件）中——
 

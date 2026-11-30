@@ -1,16 +1,16 @@
-<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ b4b1cb4f6939 -->
+<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ 8f1c55319698 -->
 # raw 证据外置契约（raw-evidence-contract）
 > 类型：**契约**
 
 本文档是 raw 原始件**外置形态的跨能力契约**（change repo-volume-budget，D-26 裁决 B1）：raw 原始件不入仓，仓内只留可校验指针。消费方：`and-feature-qualify`（收证外置）、`and-env-tidy`（审计与预算测量）、`and-localenv-clean`（外置根保护）、`and-feature-discard`（回收对账）。
 
-> 引用基准：AndOps 仓库根。
+> 引用基准：AINDops 仓库根。
 
 ## 一、对象与落点
 
 | 对象 | 落点 | 说明 |
 |---|---|---|
-| 外置原件 | `~/.andops/evidence/<项目>/` | zip 压缩包，按采集轮次命名 |
+| 外置原件 | `~/.aindops/evidence/<项目>/` | zip 压缩包，按采集轮次命名 |
 | manifest | `dev-notes/raw/manifest.jsonl` | 仓内唯一指针面，append-only JSONL |
 | 外置工具 | `../scripts/raw_evidence.py` | 外置 + 守恒校验的唯一入口 |
 
@@ -30,7 +30,7 @@
 
 ## 四、保护
 
-外置根 `~/.andops/evidence/` [必须] 在 `and-localenv-clean` 的 deny-list（机器清理硬地板）。
+外置根 `~/.aindops/evidence/` [必须] 在 `and-localenv-clean` 的 deny-list（机器清理硬地板）。
 
 **最后更新**：2026-11-20
 **版本**：1.0

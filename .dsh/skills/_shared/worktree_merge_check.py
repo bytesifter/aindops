@@ -1872,7 +1872,7 @@ def _machine_pointer(dirpath):
     （文件格式权威 `./norms/flow/AGENTS-deploy.md` §九；change align-machine-active-format）。
 
     `<宿主目录>` 由 `declaration_root.detect()` 解析（`.opencode` / `.dsh` 中含
-    `andops.yaml` 者；分裂 / 未安装 -> 机器指针降级为 null，不新增阻断）。
+    `aindops.yaml`（旧名 andops.yaml 兼容）者；分裂 / 未安装 -> 机器指针降级为 null，不新增阻断）。
     指引字段 fail-open：缺失 / 畸形（空 / 全注释 / 多非空行）-> (None, note)——note
     并入 `notes`（非阻断提示，含格式修复指引），不参与判定、不新增任何阻断。
     机器指针唯一声明处即该文件（config 装配面声明）；目标项目未装配时重验执行者
@@ -1880,7 +1880,7 @@ def _machine_pointer(dirpath):
     """
     host_dir, _status = declaration_root.detect(dirpath)
     if host_dir is None:
-        return None, "机器指针未声明（声明面根未解析：缺 andops.yaml 或声明面分裂）——reverify 指引降级为 null"
+        return None, "机器指针未声明（声明面根未解析：缺 aindops.yaml（旧名兼容）或声明面分裂）——reverify 指引降级为 null"
     path = Path(dirpath) / host_dir / "machines" / "active"
     try:
         raw = path.read_text(encoding="utf-8-sig", errors="replace")

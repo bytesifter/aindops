@@ -1,6 +1,6 @@
 ---
 name: and-iteration-draft
-version: 0.2.0
+version: 0.2.1
 description: "迭代三件套起草（能力 · 只读输出草案）：从 change 工件（proposal / design / tasks）+ 本轮 diff + 迭代页脚派生 requirements / design / test-plan 草案（按 _shared 模板三段契约），分层表态留空待人确认；不覆盖已有文件、不代人选表态、不生成测试证据。当用户要求为本迭代起稿或补齐三件套时使用。反触发：准出 / 准入（走 and-feature-qualify / and-feature-admit）、需求采集（走 and-requirement-harvest）、台账登记（走 and-workitem-register）、审计（走 5 审计 skill）。"
 metadata:
   requires:
@@ -64,7 +64,7 @@ metadata:
 
 - 输入解析、三件套映射、不覆盖规则、人的确认点、报告落点 [必须] 运行时引用 `references/draft-standards.md`。
 - 三件套结构权威 = `skills/_shared/templates/dev-notes/`（模板即结构，本 skill 不复述）。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 反触发
 

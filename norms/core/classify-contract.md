@@ -3,7 +3,7 @@
 
 本文件是 `worktree_classify.py` 的处置判定口径契约，供 AI 引用核对，不内嵌默认常量。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 双信号模型
 
@@ -71,7 +71,7 @@
 ## 输入输出
 
 - 输入：项目盘点 JSON（inventory 输出，含 `git_worktrees[].dirty/in_merge/is_master/merged_to_master`、`sessions[].time_updated`、`correlations.change_to_branch`）
-- `--idle-days`：会话闲置阈值（**必传**；解析链见 and-env-tidy skill：本次输入 > 项目 `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
+- `--idle-days`：会话闲置阈值（**必传**；解析链见 and-env-tidy skill：本次输入 > 项目 `<声明面根>/aindops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
 
 ```
 {

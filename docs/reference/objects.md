@@ -48,7 +48,7 @@
 
 - **对象**：机器、runtime 组件、registry、cluster、network、storage、monitor。
 - **状态链**：裸机 / 半装 → 基线就绪 → 供给 / 修复 → 退役。
-- **owner**：`and-machine-provision`（历史名“机器域”，仅 andops）。
+- **owner**：`and-machine-provision`（历史名“机器域”，仅 aindops）。
 - **门**：就绪判定；人工确认；G7 机主闸门。
 - **证据**：机器结果、就绪报告、执行留痕、回执。
 - **终态**：就绪、退役或回收；不生产 / 不选择性删除应用制品。
@@ -83,6 +83,7 @@
 - **证据**：manifest、installs.json、sync check。
 - **终态**：安装、更新、退役；linked worktree 不是安装目标。
 - **边界**：S5——CLI 把 core / flow / team 单源指针 + skills 副本 + 声明面装配到目标项目；`and update` 刷新指针并把存量规范副本一次性迁移（未改动删除、已改动移入 `norms/project/`）；[禁止] 复制规范正文进项目。
+- **运营环观测面**：分发对象同时是运营环（使用运营）的观测对象——安装实例 / manifest / drift 记录 AINDops 在该安装处的状态；使用反馈与使用事故经台账回流定义环。
 
 ## 8. 终态处置
 

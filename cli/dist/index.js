@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AndOps CLI 入口：参数解析与命令分发
+// AINDops CLI 入口：参数解析与命令分发
 import { parseArgs, usage } from "./args.js";
 import { runForget, runInit, runList, runUpdate } from "./commands.js";
 import { CLI_VERSION } from "./version.js";

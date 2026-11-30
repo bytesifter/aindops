@@ -2,8 +2,8 @@
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 的**扩展与兼容性规划**——哪些能力要抽象成稳定端口，哪些只是当前实现，未来如何替换而不改活动环与对象契约。
-- **读者**：AndOps 维护者、skill 作者、需要接入新部署方式 / 新宿主 / 新基础设施的人。
+- **本文**：AINDops 的**扩展与兼容性规划**——哪些能力要抽象成稳定端口，哪些只是当前实现，未来如何替换而不改活动环与对象契约。
+- **读者**：AINDops 维护者、skill 作者、需要接入新部署方式 / 新宿主 / 新基础设施的人。
 - **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/and-machine-provision/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
 
 ## 2. 为什么需要架构扩展层
@@ -58,7 +58,7 @@
 | 能力声明 | `fs` / `service` / `package` / `runtime` / `cluster` / `git` 等机制支持 |
 | 失败态 | 不可达、凭据缺失、未确认、闸门 HOLD、未归类对象 |
 
-当前 adapter：`and-machine-provision`（历史名“机器域”，仅 andops）。下一候选：裸机 / VM / k8s / 云。
+当前 adapter：`and-machine-provision`（历史名“机器域”，仅 aindops）。下一候选：裸机 / VM / k8s / 云。
 
 “机器”仍是基础设施下的一个对象；“infra”是域 / 端口名，不是新增层级。环境环的两个子层见 [`system-model.md`](system-model.md) §5。
 
@@ -77,7 +77,7 @@
 | 模型 / 工具 | 宿主所有 | 工具声明（MCP 等） | provider 切换 | **不拥有** |
 | 版本 | core + project | manifest + `and update` | 版本线分离（产品 / 端口 / skill 契约）+ 弃用窗 | 现在做 |
 
-“抽象”= 本 change 的模型与文档要写端口契约；“观察”= 保持契约稳定，暂不建 adapter 层；“不拥有”= 归宿主，AndOps 只声明工具需求。
+“抽象”= 本 change 的模型与文档要写端口契约；“观察”= 保持契约稳定，暂不建 adapter 层；“不拥有”= 归宿主，AINDops 只声明工具需求。
 
 **宿主边界展开**：「模型 / 工具」行的治理语义面（哪些对象哪些动作的机械执行让渡宿主通道、裁决层如何坚守、事实权威在谁）唯一权威 = `skills/_shared/references/host-boundary.md`（随包契约，行集由 `check_host_boundary_rows.py` 守卫）。触达区行名：local-worktree · feature-branch · session · child-session（预留）· scheduled-trigger（设施）· subagent-orchestration（设施）。宿主能力槽位（能不能做）权威 = `inventory-contract.md` 能力登记表。
 
@@ -111,6 +111,7 @@
 - 破坏性变更走 major（端口线）；新增能力走 minor；弃用 [必须] 给弃用窗与替代路径。
 - 旧 adapter 在新 port 下不能静默运行：不匹配时 [必须] 显式阻断，并给迁移提示。
 - 产品版本与兼容性分离：破坏性变更 [必须] 由端口 / skill 契约版本表达，[禁止] 用产品 tag 主号代替（`norms/core/AGENTS-project.md` §5.3）。
+- 版本线按产品归属：`产品` 线 = AINDops 自身的产品版本（本仓 tag 线）；其他产品借用 AINDops 能力时持各自独立的产品版本线，互不冒充。
 - **规范层模型 3.x 迁移（BREAKING）**：层名改为 `core` / `flow` / `team` / `project`（`business` 与「默认值层」退役）；`norms/business/`、`norms/defaults/` 不再复制进项目，团队层改单源指针送达；项目特例落 `<项目>/norms/project/`；`--force-norms` 与 `.andops-norms.json` 退役。旧项目由 `and update` 一次性迁移（未改动副本删除、已改动副本移入 `norms/project/`），迁移口径见 `cli/README.md`「团队层规范：单源指针」。
 
 **历史 tag 映射**（旧名已删，历史文本按本表解析）：
@@ -125,7 +126,7 @@
 
 - 不做通用插件运行时，不做动态代码加载；adapter 是脚本 / 入口 / 声明。
 - 不把具体实现写进活动环与对象契约；`system-model` 只写端口与归属环。
-- 不拥有模型 / 工具协议；AndOps 声明工具需求，provider 归宿主。
+- 不拥有模型 / 工具协议；AINDops 声明工具需求，provider 归宿主。
 - 只抽象有第二实现迹象的端口；其余保持契约稳定，避免过度设计。
 
 ## 9. 端口归属环
@@ -137,7 +138,7 @@
 | `infra` | 环境环 | 基础设施供给 / 观测 / 执行 |
 | `scm` / `test` | 实现环 | 分支 / 合并 / 测试（观察项） |
 | `artifact` | 发布环 | 候选 → 发布（观察项） |
-| `model` / `tool` | 宿主所有 | AndOps 不拥有 |
+| `model` / `tool` | 宿主所有 | AINDops 不拥有 |
 
 **最后更新**：2026-11-24
 **版本**：1.3.0

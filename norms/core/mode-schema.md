@@ -1,9 +1,9 @@
 # mode 声明 schema（mode 类型契约）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。一个 skill = 一组 mode 的包。系统模型见 `../../../docs/architecture/system-model.md`。
+本文件是 AINDops 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。一个 skill = 一组 mode 的包。系统模型见 `../../../docs/architecture/system-model.md`。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、字段
 

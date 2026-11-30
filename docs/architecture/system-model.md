@@ -1,9 +1,9 @@
-# AndOps 1.3 系统模型
+# AINDops 1.3 系统模型
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 1.3 的**系统模型单一权威**——五个活动环、对象登记、6 档权限、环间接口、扩展缝。所有架构文档、skill 规划、mode 声明都指向本文，不另立分类。
-- **读者**：AndOps 维护者、skill 作者、架构评审者。
+- **本文**：AINDops 1.3 的**系统模型单一权威**——五个活动环、对象登记、6 档权限、环间接口、扩展缝。所有架构文档、skill 规划、mode 声明都指向本文，不另立分类。
+- **读者**：AINDops 维护者、skill 作者、架构评审者。
 - **不覆盖**：规则正文见 `../../norms/`；skill 行为见 `../../skills/`；具体 schema 见 `../../skills/_shared/references/`；本文只定义坐标系与边界。
 
 ## 2. 坐标系
@@ -23,6 +23,7 @@ Z 层（抽象层级）                  权限（能做什么）
 ```
 
 - **环** = 一组有目的、触发、对象、负责、门、处置、证据、终态的活动。
+- **环的主语** = AINDops 自身：五环是 AINDops 自己的产品生命周期（自举）；其他产品借用环的能力（流程 / 入口 / 引擎）跑自己的迭代——被借用的是能力，环始终属于 AINDops。运营环的对象恒为 AINDops 在所有安装处的使用行为，不是宿主产品自身的线上运营。
 - **对象登记** = 环里出现的对象类型、寿命、owner、门、证据；它不是第一轴，不按“一线一文件”展开。
 - **权限** = 一个单元对对象能做的事，6 档：observe / assess / prepare / execute / gate / destroy。
 - **层** = 规范 / 契约 / 能力 / 流程 / 载体；环是活动层，对象登记是对象层。**归属层**（核心层 `core` / 流程层 `flow` / 团队层 `team` / 项目层 `project`）与偏离权见 `../../AGENTS.md` §二，本节不复述。
@@ -35,8 +36,8 @@ Z 层（抽象层级）                  权限（能做什么）
 | **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人；`and-requirement-harvest` / `and-workitem-register`；5 审计为传感器；`qualify` / `admit` 收口时回写 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建 |
 | **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
 | **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施对象 + 项目环境对象 | `and-machine-provision`（基础设施）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建 |
-| **发布** | 把候选制品变成已发布版本 | 实现环产出候选制品，准备上线 | 制品 / 版本 / 发布审批 / 生产部署 / 回滚 | 发布能力（未实现，见 `docs/reference/skill-map.md` 占位）；`deploy/deploy.sh` 为参考 adapter | 发布审批；生产验证 | 已发布，或已回滚 | 未建 |
-| **运营** | 观测运行中的价值，处理事故，把反馈送回定义 | 生产运行、监控告警、事故、运营复盘 | 监控 / 事故 / 运营反馈 | 未建 | 事故决策；人拍板 | 反馈已记录并进入定义环 | 未建 |
+| **发布** | 把候选制品变成 AINDops 的已发布版本（发布能力未来可被其他产品借用发自己的版本） | 实现环产出候选制品，准备发版 | 制品 / 版本 / 发布审批 / 发布部署 / 回滚 | 发布能力（未实现，见 `docs/reference/skill-map.md` 占位）；`deploy/deploy.sh` 为参考 adapter | 发布审批；发布验证 | 已发布，或已回滚 | 未建 |
+| **运营** | 观测 AINDops 在所有安装处的使用行为，处理使用事故，把使用反馈送回定义 | 安装 / 升级发生、使用事故、使用反馈、健康指标越线 | 安装实例（installs / manifest / drift）/ 使用行为 / 使用成本 / 使用事故 / 使用反馈 | 未建（碎片已在：分发对象、台账、审计、tidy） | 事故决策；预算阈值；人拍板 | 反馈已记录并进入定义环；事故有结论 | 未建 |
 
 环境环是并行环；发布环消费环境证据；运营环把反馈送回定义环。详细契约见 [`../reference/loops.md`](../reference/loops.md)。
 
@@ -50,7 +51,7 @@ Z 层（抽象层级）                  权限（能做什么）
 | **机制部分** | 执行面——功能实现 | 入口动词 / 引擎脚本 / 声明面 | `deploy/`、`skills/_shared/`、声明面 |
 | **判据部分** | 判据面——规则与证据形状 | 规范指针 + 契约指针（不复述正文） | `norms/`、`skills/_shared/references/` |
 
-- **三部分只描述环的内部载体**，不构成 AndOps 的整体结构：对象登记（§5）、6 档权限（§6）、环间接口（§4）、扩展缝（§8）、规范体系、分发载体与台账各自独立；[禁止] 把「三维一体」写成产品组织原则。
+- **三部分只描述环的内部载体**，不构成 AINDops 的整体结构：对象登记（§5）、6 档权限（§6）、环间接口（§4）、扩展缝（§8）、规范体系、分发载体与台账各自独立；[禁止] 把「三维一体」写成产品组织原则。
 - **判据部分只放指针**：规范与契约的权威在环外，由定义环产出（[`../../skills/_shared/references/norm-ownership-contract.md`](../../skills/_shared/references/norm-ownership-contract.md) §5）；每个环只列「本环消费哪些节 / 哪些契约」。
 - **「载体」是 §2 的正式术语**（skill / entry / CLI）；本表用「承载形态」描述三部分落点，[禁止] 把引擎脚本 / 声明面 / 规范 / 契约称作载体。
 - 三部分的衔接由流程承载：流程（skill）以动词调用入口，[禁止] 绕过直连（见 §7「流程 vs 能力」）。机制部分不建 skill 目录、不写 mode 表（mode-schema 边界）；其「有 / 缺」由 [`../reference/skill-map.md`](../reference/skill-map.md) §6 记载，判据部分由同文件 §7 记载。
@@ -82,7 +83,7 @@ Z 层（抽象层级）                  权限（能做什么）
 
 | 子层 | 对象 | owner | 边界 |
 |---|---|---|---|
-| **基础设施（infra）** | 机器 / runtime 组件 / registry / cluster / network / storage / monitor | `and-machine-provision`（仅 andops） | 主机层 + 平台服务层；可替换为裸机 / VM / 云 adapter |
+| **基础设施（infra）** | 机器 / runtime 组件 / registry / cluster / network / storage / monitor | `and-machine-provision`（仅 aindops） | 主机层 + 平台服务层；可替换为裸机 / VM / 云 adapter |
 | **项目环境** | 项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime 实例 | `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 项目接入、开发 / 测试部署、残留回收 |
 
 “机器”仍是基础设施下的一个对象；“基础设施”是域 / 端口名，不是新增层级。
@@ -144,7 +145,9 @@ Z 层（抽象层级）                  权限（能做什么）
 | 实现 | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit` | 准出 / 判定 / 准入 |
 | 环境 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 基础设施 / 项目环境 / 回收 |
 | 发布 | 发布能力（未实现，见 `docs/reference/skill-map.md` 占位）/ `deploy/deploy.sh`（参考 adapter） | 发布 / 部署载体 |
-| 运营 | — | 未建 |
+| 运营 | — | 未建（使用运营：观测 AINDops 在所有安装处的使用行为） |
+
+发布与运营为模板占位，不计入 28 skill 计数。
 
 mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归属。
 

@@ -49,7 +49,7 @@ test("dsh 项目上 update --target opencode：拒绝，且零写入（不复活
     );
     assert.notEqual(second.code, 0);
     assert.match(second.stderr, /update \[禁止\] 安装新宿主/);
-    assert.equal(await exists(path.join(project, ".opencode", "andops.yaml")), false);
+    assert.equal(await exists(path.join(project, ".opencode", "aindops.yaml")), false);
 
     const read = await readManifest(project);
     assert.deepEqual([...(read.manifest?.targets ?? [])].sort(), ["dsh"]);

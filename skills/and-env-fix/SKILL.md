@@ -1,7 +1,7 @@
 ---
 name: and-env-fix
-version: 0.1.1
-description: "项目配置智能修复（执行入口=当前项目，可分发）：先跑只读五面诊断取红项，只对**配置问题**（缺补 / 错正 / 错位 / 不自洽）在白名单内生成或修正声明（经确认 · 幂等 · 复检为绿）；能力问题只报告与引导，[禁止] 改实现、[禁止] 动机器。当用户要求修复 AndOps 在本项目的配置缺失或错误时使用。反触发：只读诊断（走 and-env-diagnose）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复（走 and-machine-provision / and-machine-repair）、机械安装 / 更新（走 and CLI）、部署缺陷（走项目自身）。"
+version: 0.1.2
+description: "项目配置智能修复（执行入口=当前项目，可分发）：先跑只读五面诊断取红项，只对**配置问题**（缺补 / 错正 / 错位 / 不自洽）在白名单内生成或修正声明（经确认 · 幂等 · 复检为绿）；能力问题只报告与引导，[禁止] 改实现、[禁止] 动机器。当用户要求修复 AINDops 在本项目的配置缺失或错误时使用。反触发：只读诊断（走 and-env-diagnose）、制品预热与缺失声明生成（走 and-env-warm）、机器供给 / 修复（走 and-machine-provision / and-machine-repair）、机械安装 / 更新（走 and CLI）、部署缺陷（走项目自身）。"
 metadata:
   requires:
     bins: [bash, git]
@@ -41,7 +41,7 @@ metadata:
 
 ## 安全红线（永久 · 不随档位放宽）
 
-- **修复白名单**（唯一可写面）：`<声明面根>/andops.yaml`、`<声明面根>/machines/<machine>.env`、`<声明面根>/machines/active`、`<声明面根>/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`；[禁止] 写白名单外任何文件、[禁止] 覆盖项目已有值。
+- **修复白名单**（唯一可写面）：`<声明面根>/aindops.yaml`、`<声明面根>/machines/<machine>.env`、`<声明面根>/machines/active`、`<声明面根>/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`；[禁止] 写白名单外任何文件、[禁止] 覆盖项目已有值。
 - 修复 [必须] **经确认 · 幂等 · 复检为绿**；仍红 → 停下交人，[禁止] 假装完成。
 - [禁止] **修能力问题**（`deploy/*` 实现 / 运行态缺陷）；[禁止] **机器写**动作（→ 机器域 skill）；[禁止] 重复机械安装（→ `and` CLI）。
 - 共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
@@ -61,7 +61,7 @@ metadata:
 
 - 修复白名单、事实来源、幂等与复检纪律 [必须] 运行时引用 `references/readiness-standards.md`（skill 内部唯一权威）。
 - 机器域边界指针引用 `../and-machine-provision/references/machine-standards.md`（复述即违规）。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 

@@ -2,7 +2,7 @@
 
 本文档是 `and-feature-admit` skill 的**行为标准唯一权威**，但只写**编排**：执行入口、合并门禁的编排顺序、feature→master 合并动作、合并后回收分属、变更归档编排、收口提交与发布、master 集成验证（T2）序列、停止与记账、报告角色、档位映射。**判据正文不在本文件**——G3 证据兑现、迭代↔change 绑定、三件套齐备、计划表态语义、回收四态账、安全地板全部以指针消费（清单见「指针索引」）。本文件随 skill 分发（位于 `skills/and-feature-admit/references/`）。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 **边界**：本 skill 是唯一**合并 / 归档 / 收口主干结构**的 skill（**证据类产物**由各产出 skill 各自提交推送，见 `../../_shared/references/base-definition.md` §二）；环境看管与游离态固化归 `and-env-tidy`，feature 侧验证与固化归 `and-feature-qualify`。
 
@@ -62,7 +62,7 @@
 | 对象 | 归谁 | 编排要点 |
 |------|------|---------|
 | 目标机工作树 | 本 skill | 先按 §五.1「基线对齐」推进目标机基线；ssh 直驱目标机 git `worktree remove`；[禁止] `--force`，git 拒绝即停 |
-| 目标机 bare 仓分支 ref（无树承载） | 本 skill | 基线对齐后由 `git -C ~/.andops/repos/<project>.git branch -d <分支>` 把关；拒绝时按假拒两态归因（`baseline-stale` → 重试对齐；`unmerged` → 保留记因）；[禁止] 就地 `-D` / `update-ref -d` |
+| 目标机 bare 仓分支 ref（无树承载） | 本 skill | 基线对齐后由 `git -C ~/.aindops/repos/<project>.git branch -d <分支>` 把关；拒绝时按假拒两态归因（`baseline-stale` → 重试对齐；`unmerged` → 保留记因）；[禁止] 就地 `-D` / `update-ref -d` |
 | ns + 镜像 tag | **标准入口** | `recycle --env <活跃环境> --branch <分支>`（幂等，可安全重入） |
 | Job / pod / 一次性域 | **入口** | 持有期由 `ttlSecondsAfterFinished` 兜底，`test --collect` 收证即清；域随 ns 连带 GC |
 | 远端 `feature` 分支 | 本 skill | 合并后 [必须] 删除**本次**的远端分支，尖端 SHA 记入报告（远端删除不可回滚，SHA 是唯一还原线索）；存量远端分支走 `and-feature-discard` 授权回收 |
@@ -73,7 +73,7 @@
 
 [必须] 目标机 git 侧动作（工作树移除 / 分支 ref 删除）之前执行基线对齐；判据与归因的唯一正文在 `../../_shared/references/reclaim-contract.md` §二（分支可删性 = 对**本地** master 的 ancestor 成立），本节只写编排：
 
-1. 读 bare `master` 与 `origin/master` 尖端，落后即快进——**经基准工作树**推进（绕开「checked out at worktree」拒绝）：`git -C ~/.andops/worktrees/<project>/master fetch origin master && git -C ~/.andops/worktrees/<project>/master merge --ff-only FETCH_HEAD`；只快进、不改写提交，前后 SHA 双留痕入报告。
+1. 读 bare `master` 与 `origin/master` 尖端，落后即快进——**经基准工作树**推进（绕开「checked out at worktree」拒绝）：`git -C ~/.aindops/worktrees/<project>/master fetch origin master && git -C ~/.aindops/worktrees/<project>/master merge --ff-only FETCH_HEAD`；只快进、不改写提交，前后 SHA 双留痕入报告。
    - **何时需要对齐（git 语义）**：`branch -d` 的「已合并」检查**先看 upstream、再看 HEAD**。ref 配了 upstream 且 upstream 已合并 → 与基线无关，直接可删；**无 upstream** 的 ref 才按 bare `master` 判，基线陈旧即假拒。故 [必须] 先探 `%(upstream)`，仅对**无 upstream** 的 ref 做基线对齐。
 2. 对齐后再执行 `branch -d`；仍被拒则按两态归因：`baseline-stale`（本地 `merge-base --is-ancestor <tip> origin/master` 通过 → 基线问题）记因并重试对齐；`unmerged`（判据不通过）保留 + 记因，[禁止] 就地升级 `-D`。
 3. 对齐失败（`--ff-only` 不可达 / 工作树不可用）→ 该对象停、记 `baseline-stale:unrefreshed`；其余对象照常处置（单对象记因不连坐）。
@@ -114,11 +114,11 @@
 
 ## 八、master 集成验证（T2，收口末步）
 
-[必须] **环境层适用性先读声明**：`<声明面根>/andops.yaml` 的 `env`——`skip` → 记「**不适用（已声明 skip）**」，不跑环境层测试（unit 仍跑）；`auto`（缺省）→ 按下文执行。
+[必须] **环境层适用性先读声明**：`<声明面根>/aindops.yaml` 的 `env`——`skip` → 记「**不适用（已声明 skip）**」，不跑环境层测试（unit 仍跑）；`auto`（缺省）→ 按下文执行。
 
 ### 8.1 隔离工作树（每轮一树，不复用共享 master worktree）
 
-[必须] 每轮 admit 在目标机建**独立 detached 工作树** `~/.andops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>`，checkout 于 `origin/master`（即本轮已推送的 master）。[禁止] 复用共享的 master worktree 做集成验证——并行 admit / 快进会污染证据指纹（判据见台账 F-43 的历史实测）。
+[必须] 每轮 admit 在目标机建**独立 detached 工作树** `~/.aindops/worktrees/<project>/master-t2-<YYYYmmdd-HHMMSS>`，checkout 于 `origin/master`（即本轮已推送的 master）。[禁止] 复用共享的 master worktree 做集成验证——并行 admit / 快进会污染证据指纹（判据见台账 F-43 的历史实测）。
 
 [必须] 该工作树在 T2 结束、证据收齐后按 `../../_shared/references/safety-redlines.md` §三 判据移除（判据与终态核查的唯一权威在该节）；不可删即记原因，[禁止] `--force`。
 

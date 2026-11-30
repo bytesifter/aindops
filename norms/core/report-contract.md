@@ -1,9 +1,9 @@
 # 报告契约（Report Contract）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
+本文件是 AINDops 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、报告是什么
 
@@ -41,7 +41,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | 字段 | 语义 | 例 |
 |---|---|---|
 | `time` | 报告生成时刻 | `2026-11-13 12:00:00` |
-| `app` | 应用 / projectID | `andops` |
+| `app` | 应用 / projectID | `aindops` |
 | `entry` | 执行入口 | `master worktree` / `feature worktree` / `目标机` |
 | `entry_fingerprint` | **执行指纹**（四字段对象，判据 `./safety-redlines.md` §一 + change `align-skill-entry-anchors` D5） | `{"branch":"master","worktree":"D:/code/andops","host":"dsh","session":"N/A（宿主不支持会话映射）"}` |
 | `profile` | 档位 | `delivery` / `unit-only` / `smoke` / `apply` / `report-only` |

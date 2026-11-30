@@ -466,7 +466,7 @@ def test_parser_valid_flat_and_comments(tmp_path):
         "namespace: demo\n"
         "test_units:   # 行尾注释\n"
         "  # 单位一\n"
-        "  - name: andops\n"
+        "  - name: aindops\n"
         "    layers:\n"
         "      - unit\n"
         "      - systest\n"
@@ -480,7 +480,7 @@ def test_parser_valid_flat_and_comments(tmp_path):
     units, err = worktree_merge_check.test_units_of(tmp_path)
     assert err is None
     assert units == [
-        {"name": "andops", "layers": ["unit", "systest"], "carrier": "local"},
+        {"name": "aindops", "layers": ["unit", "systest"], "carrier": "local"},
         {"name": "cli", "layers": ["unit"], "carrier": "in-image"},
     ]
 
@@ -1894,8 +1894,8 @@ def test_iteration_binding_merge_master_no_master_side_pollution(tmp_path):
 # ---------------------------------------------------------------------------
 
 def _machine_active(tmp_path, value="m-101\n"):
-    """写装配面机器指针声明（D4：声明面根由 andops.yaml 判定，指针为 `<宿主目录>/machines/active`）。"""
-    _write(tmp_path, ".opencode/andops.yaml", "env: auto\n")
+    """写装配面机器指针声明（D4：声明面根由 aindops.yaml（旧名兼容）判定，指针为 `<宿主目录>/machines/active`）。"""
+    _write(tmp_path, ".opencode/aindops.yaml", "env: auto\n")
     _write(tmp_path, ".opencode/machines/active", value)
 
 
@@ -2017,7 +2017,7 @@ def test_machine_pointer_with_comment_lines_resolves_value(tmp_path):
 
 
 def test_machine_pointer_single_line_unchanged(tmp_path):
-    """单行无注释（andops 现状）：解析行为不变（回归锚）。"""
+    """单行无注释（aindops 现状）：解析行为不变（回归锚）。"""
     git = _git_repo(tmp_path)
     _feature_change_commit(git, tmp_path)
     _declare(tmp_path, ("svc-a", ["unit"]))

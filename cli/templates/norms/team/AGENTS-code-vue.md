@@ -2,7 +2,7 @@
 
 **受众面**：人读面 = 程序项目开发者；交接面 = 无；机器读面 = 无（语言 / 栈默认值，项目可覆盖）。
 
-> 归属：**默认值层**（AndOps 出默认、项目可覆盖；覆盖公式见根 `AGENTS.md` §二）；父规则（跨语言通用 / 注释原则）见 `norms/team/AGENTS-code.md`（项目经根 `AGENTS.md` 指针回读）。
+> 归属：**默认值层**（AINDops 出默认、项目可覆盖；覆盖公式见根 `AGENTS.md` §二）；父规则（跨语言通用 / 注释原则）见 `norms/team/AGENTS-code.md`（项目经根 `AGENTS.md` 指针回读）。
 
 - 版本接线：同 §3.1（`package.json` / `bun.lock`；未声明取 `toolchain.typescript` 与 `toolchain.bun`）
 - 遵循 Vue 官方 Style Guide（https://vuejs.org/style-guide/）

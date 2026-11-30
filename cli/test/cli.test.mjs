@@ -59,7 +59,7 @@ async function markAsWorktree(dir, gitdir) {
   await fs.writeFile(path.join(dir, ".git"), `gitdir: ${gitdir.replace(/\\/g, "/")}\n`, "utf8");
 }
 
-/** 合法的 AndOps 仓库 + linked worktree 标记（用于源门禁） */
+/** 合法的 AINDops 仓库 + linked worktree 标记（用于源门禁） */
 async function makeWorktreeSource(root, name) {
   const dir = path.join(root, name);
   await makeFakeRepo(dir);
@@ -75,7 +75,7 @@ test("init 成功部署并登记，空源时种下全局源", async () => {
   await fs.access(path.join(project, ".opencode", "commands", "and-foo.md"));
   await fs.access(path.join(project, ".opencode", "skills", "and-foo", "SKILL.md"));
   await fs.access(path.join(project, ".opencode", "skills", "_shared", "util.md"));
-  await fs.access(path.join(project, ".opencode", "andops.yaml"));
+  await fs.access(path.join(project, ".opencode", "aindops.yaml"));
   await fs.access(path.join(project, ".opencode", "machines", ".gitkeep"));
 
   const registry = await readRegistry(home);
@@ -90,11 +90,11 @@ test("init 成功部署并登记，空源时种下全局源", async () => {
   await cleanup(root);
 });
 
-test("init 用 ANDOPS_REPO 种源；--no-register 不登记也不种源", async () => {
+test("init 用 AINDOPS_REPO 种源；--no-register 不登记也不种源", async () => {
   const { root, repo, home } = await fixture();
   const first = path.join(root, "first");
   await makeProject(first);
-  const seeded = await runCli(["init", "--target", "opencode", "--yes"], { cwd: first, home, env: { ANDOPS_REPO: repo } });
+  const seeded = await runCli(["init", "--target", "opencode", "--yes"], { cwd: first, home, env: { AINDOPS_REPO: repo } });
   assert.equal(seeded.code, 0, seeded.stderr);
   assert.equal((await readRegistry(home)).source.repoRoot, await normalizePath(repo));
 
@@ -104,7 +104,7 @@ test("init 用 ANDOPS_REPO 种源；--no-register 不登记也不种源", async 
   const noRegister = await runCli(["init", "--target", "opencode", "--no-register", "--yes"], {
     cwd: second,
     home: otherHome,
-    env: { ANDOPS_REPO: repo },
+    env: { AINDOPS_REPO: repo },
   });
   assert.equal(noRegister.code, 0, noRegister.stderr);
   await assert.rejects(fs.access(path.join(otherHome, "installs.json")));
@@ -202,7 +202,7 @@ test("update --no-register 不写登记表", async () => {
   await cleanup(root);
 });
 
-test("update --dry-run 零写入且不创建 ANDOPS_HOME；JSON 可解析", async () => {
+test("update --dry-run 零写入且不创建 AINDOPS_HOME；JSON 可解析", async () => {
   const { root, repo, project } = await fixture();
   const home = path.join(root, "never-created");
   await initProject(repo, project, path.join(root, "other-home"));
@@ -267,7 +267,7 @@ test("blocked AGENTS：非 strict 0 / strict 1；其他面仍更新；--force-ag
   await cleanup(root);
 });
 
-test("源解析：--repo > ANDOPS_REPO > 全局源；--repo 重钉，env / dry-run / no-register 不重钉", async () => {
+test("源解析：--repo > AINDOPS_REPO > 全局源；--repo 重钉，env / dry-run / no-register 不重钉", async () => {
   const { root, repo, project, home } = await fixture();
   const repoB = await makeFakeRepo(path.join(root, "repo-b"));
   const repoC = await makeFakeRepo(path.join(root, "repo-c"));
@@ -282,14 +282,14 @@ test("源解析：--repo > ANDOPS_REPO > 全局源；--repo 重钉，env / dry-r
   const envResult = await runCli(["update", "--json", "--yes"], {
     cwd: project,
     home,
-    env: { ANDOPS_REPO: repoC },
+    env: { AINDOPS_REPO: repoC },
   });
   assert.equal(envResult.code, 0, envResult.stderr);
   assert.equal(JSON.parse(envResult.stdout).projects[0].repoRoot, await normalizePath(repoC));
   assert.equal(
     (await readRegistry(home)).source.repoRoot,
     await normalizePath(repoB),
-    "ANDOPS_REPO 不重钉",
+    "AINDOPS_REPO 不重钉",
   );
 
   await runCli(["update", "--repo", repoD, "--dry-run", "--yes"], { cwd: project, home });
@@ -576,7 +576,7 @@ test("update --all 全局源无效且未覆盖时整批报错", async () => {
 
   const result = await runCli(["update", "--all", "--json", "--yes"], { home });
   assertCode(result, 1);
-  assert.match(result.stderr, /不是有效的 AndOps 仓库/);
+  assert.match(result.stderr, /不是有效的 AINDops 仓库/);
   assert.equal((await readRegistry(home)).installs.length, 1, "报错前不清理任何项");
   await cleanup(root);
 });
@@ -587,7 +587,7 @@ test("全局源失效且未覆盖时单项目报错", async () => {
   await fs.rm(path.join(repo, "cli"), { recursive: true, force: true });
   const result = await runCli(["update", "--yes"], { cwd: project, home });
   assertCode(result, 1);
-  assert.match(result.stderr, /不是有效的 AndOps 仓库/);
+  assert.match(result.stderr, /不是有效的 AINDops 仓库/);
   await cleanup(root);
 });
 
@@ -612,7 +612,7 @@ test("清理写入失败时不开始 apply 并退出 1", async () => {
   await cleanup(root);
 });
 
-test("ANDOPS_HOME 不可写时在部署前失败", async () => {
+test("AINDOPS_HOME 不可写时在部署前失败", async () => {
   const { root, repo, project } = await fixture();
   const blocker = path.join(root, "blocker");
   await fs.writeFile(blocker, "not a directory", "utf8");
@@ -902,7 +902,7 @@ test("unreachable：卷不可达的登记项保留且 --strict 退出 1", { skip
     t.skip("没有可用的未挂载盘符");
     return;
   }
-  const ghost = `${drive}:/andops-missing-project`;
+  const ghost = `${drive}:/aindops-missing-project`;
   await writeV2(home, await normalizePath(repo), [entry(ghost)]);
 
   const result = await runCli(["update", "--all", "--json", "--yes"], { home });

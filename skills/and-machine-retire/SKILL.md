@@ -1,7 +1,7 @@
 ---
 name: and-machine-retire
-version: 0.8.1
-description: "测试机退役 / 软拆（仅 andops · 环境级破坏）：经机主闸门两段式（确认单 + 回执）放行后，按档位重置集群与控制面下电，回收机器域对象并留痕；破坏性动作显式确认。当用户要求退役测试机、重置集群、软拆机器时使用。反触发：供给 / 初始化（走 and-machine-provision）、修复（走 and-machine-repair）、只读观测（走 and-machine-observe）、项目对象回收（走 and-env-tidy / and-feature-discard）、生产部署（不在范围）。"
+version: 0.8.2
+description: "测试机退役 / 软拆（仅 aindops · 环境级破坏）：经机主闸门两段式（确认单 + 回执）放行后，按档位重置集群与控制面下电，回收机器域对象并留痕；破坏性动作显式确认。当用户要求退役测试机、重置集群、软拆机器时使用。反触发：供给 / 初始化（走 and-machine-provision）、修复（走 and-machine-repair）、只读观测（走 and-machine-observe）、项目对象回收（走 and-env-tidy / and-feature-discard）、生产部署（不在范围）。"
 metadata:
   requires:
     bins: [bash, ssh, git]
@@ -12,13 +12,13 @@ metadata:
 
 本 skill 是**机器域退役**的唯一入口：环境级破坏动作，[必须] 经机主闸门（G7）两段式放行后执行；留痕并产出机器可读结果。
 
-**仅本仓**：`metadata.distribute: false`——仅 andops 安装 / 使用。
+**仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
 **执行载体**：`../and-machine-provision/scripts/machine.sh`（机器域共用引擎；本 skill 走 `reclaim`，须显式 `--tier`）。
 **标准权威源**：`../and-machine-provision/references/machine-standards.md`（G7 语义见 §五.2）。
 
 ## 执行入口
 
-仅 **andops 仓库**内；[禁止] 在非-andops 项目执行。
+仅 **aindops 仓库**内；[禁止] 在非-aindops 项目执行。
 **操作对象**：`<声明面根>/machines/` 声明的机器（显式 `--machine`；缺省取 `machines/active`）。
 
 **模式**（`profile` / `action` 选择）：
@@ -28,7 +28,7 @@ metadata:
 | `retire` | 流程 | 环境.机器 | gate→destroy | 已退役 | G7 | declaration, safety |
 
 - 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
-- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 andops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
+- **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -52,7 +52,7 @@ metadata:
 
 ## 安全红线（永久 · 不随档位放宽）
 
-- **仅 andops 使用**：[禁止] 在非-andops 项目执行；[禁止] 分发。
+- **仅 aindops 使用**：[禁止] 在非-aindops 项目执行；[禁止] 分发。
 - **显式驱动**：[禁止] 自动触发；[必须] 显式 `--machine` 与 `--tier`。
 - **环境级破坏** [必须] 经**机主闸门**：先出确认单（含租户证据）再凭回执两段式放行；[禁止] 未出示确认单前计算或猜测回执码。
 - **破坏性动作** [必须] 显式确认（`--yes`）。
@@ -72,7 +72,7 @@ metadata:
 ## 标准驱动
 
 - 回收档位、G7 语义、不变量地板 [必须] 运行时引用 `../and-machine-provision/references/machine-standards.md`。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 

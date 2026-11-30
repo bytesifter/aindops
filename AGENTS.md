@@ -21,15 +21,15 @@
 ## 二、规范体系（层归属与加载的唯一权威源）
 
 > 本节是各规范文件**归属层**（主体与偏离权）与**加载条件**（何时加载）的唯一权威源；其他文件仅以指针引用，[禁止] 复制本清单。
-> 四层是四个域：`core`（AndOps 核心原则能力）、`flow`（AndOps 内置流程）、`team`（团队约定）、`project`（项目特例）。**偏离权**取代覆盖公式：core 无偏离；flow 可调整与扩充；team 由团队整份改、项目可声明特例；project 即特例。
-> 送达：`core` / `flow` / `team` 住 AndOps 仓，经项目根 `AGENTS.md` 单源指针送达（[禁止] 复制进项目）；`project` 随项目走。core 契约在 skill 侧为同名生成快照（`skills/_shared/references/`，[禁止] 手改）。
+> 四层是四个域：`core`（AINDops 核心原则能力）、`flow`（AINDops 内置流程）、`team`（团队约定）、`project`（项目特例）。**偏离权**取代覆盖公式：core 无偏离；flow 可调整与扩充；team 由团队整份改、项目可声明特例；project 即特例。
+> 送达：`core` / `flow` / `team` 住 AINDops 仓，经项目根 `AGENTS.md` 单源指针送达（[禁止] 复制进项目）；`project` 随项目走。core 契约在 skill 侧为同名生成快照（`skills/_shared/references/`，[禁止] 手改）。
 
 ### 2.1 归属层
 
 | 层 | 主体 | 定义与判据 | 偏离权 | 基址 |
 |---|---|---|---|---|
-| 核心层 `core` | AndOps | AndOps 核心原则能力：语言政策、路由、skill 产物形态、跨 skill 契约、安全地板 | 无 | `norms/core/`；契约在 skill 侧同名快照 |
-| 流程层 `flow` | AndOps | AndOps 内置流程：工作台、部署、定级、收口 / 准入 / 看管 / 废弃 | 可调整与扩充（机制另立） | `norms/flow/` + `skills/*/references/` |
+| 核心层 `core` | AINDops | AINDops 核心原则能力：语言政策、路由、skill 产物形态、跨 skill 契约、安全地板 | 无 | `norms/core/`；契约在 skill 侧同名快照 |
+| 流程层 `flow` | AINDops | AINDops 内置流程：工作台、部署、定级、收口 / 准入 / 看管 / 废弃 | 可调整与扩充（机制另立） | `norms/flow/` + `skills/*/references/` |
 | 团队层 `team` | 团队 | 团队约定：飞书使用、开发语言规范、写作与文档文风、测试栈约定 | 团队整份改；项目可声明特例 | `norms/team/` |
 | 项目层 `project` | 项目 | 项目特例：本项目对团队约定的偏离与自定 | 项目自定 | `<项目>/norms/project/` |
 
@@ -58,7 +58,7 @@
 | 团队层 | `./norms/team/AGENTS-notebook.md` | 文档项目结构、临时文件管理、加载规范 | 文档项目 |
 | 团队层 | `./norms/team/AGENTS-feishu.md` | 飞书使用约定（路由 + 安全；外部系统经登记通道访问） | 触发：遇到飞书链接 |
 | 项目层 | `<项目>/norms/project/AGENTS-*.md` | 项目特例（对团队约定的偏离与自定） | 项目启动；缺目录按「未声明」处理 |
-| 项目层 | 项目根 `AGENTS.md` / `openspec/config.yaml` / `<宿主>/andops.yaml` | 项目自己的约定与声明 | 项目启动 |
+| 项目层 | 项目根 `AGENTS.md` / `openspec/config.yaml` / `<宿主>/aindops.yaml` | 项目自己的约定与声明 | 项目启动 |
 
 ### 2.3 契约、标准与取值面
 
@@ -160,5 +160,5 @@
 9. **规范与变更工作台边界**（流程边界族）：`openspec/` 仅作**变更工作台**（proposal / design / tasks / 归档），不设 specs；内容归所属体系——规范归 `./norms/`，能力行为归 `skills/` 随包文件（`SKILL.md` + `references/`），工具契约归 `./cli/README.md`，项目放置规则归本项目 `openspec/config.yaml` 的 `context`（见 §六.8）。
 10. **引用化原则**（单一权威族）：[禁止]复述开源 / 官方标准正文，须引用权威源（附链接）+ 只收团队增量；工具已强制的规则不写进规范。
 
-**最后更新**：2026-11-29
-**版本**：4.16
+**最后更新**：2026-11-30
+**版本**：4.17

@@ -1,6 +1,6 @@
 # ================================================================
 # @component: and-localenv/scripts/lib/config
-# @desc:      参数解析链——本次输入 > 声明面 `.opencode/andops.yaml` 的
+# @desc:      参数解析链——本次输入 > 声明面 `.opencode/aindops.yaml`（旧名 andops.yaml 兼容） 的
 #              `skills.and-localenv.*` > 内置兜底；声明面用最小 YAML 子集
 #              读取（缩进映射 + 键: 标量 + 简单列表），越界结构降级为未声明；
 #              已退役声明键（改名前的段名）只报 warning，不解析、不双写。

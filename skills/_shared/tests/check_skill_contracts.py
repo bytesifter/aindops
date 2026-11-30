@@ -101,6 +101,7 @@ SCAN_GLOBS = (
     "skills/**/*.md",
     "skills/**/*.py",
     "skills/**/*.sh",
+    ".dsh/aindops.yaml",
     ".dsh/andops.yaml",
     ".dsh/machines/**/*.env",
     "deploy/**/*.md",

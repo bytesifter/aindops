@@ -10,8 +10,8 @@
 
 | 层 | 谁拥有 | 偏离权 | 送达 |
 |---|---|---|---|
-| core | AndOps | 无 | 单源指针 + 契约快照 |
-| flow | AndOps | 可调整与扩充（机制另立） | 单源指针 + skill 随包标准 |
+| core | AINDops | 无 | 单源指针 + 契约快照 |
+| flow | AINDops | 可调整与扩充（机制另立） | 单源指针 + skill 随包标准 |
 | team | 团队 | 团队整份改、项目可声明特例 | 单源指针（不复制） |
 | project | 项目 | 项目自定 | 项目内 `norms/project/` |
 
@@ -19,7 +19,7 @@
 
 ## 3. 基址与偏离
 
-- 两基址：**AndOps 仓**（core / flow / team）、**项目目录**（project）；skill 指针 [必须] 标 `[core]` / `[team]` / `[project]`。
+- 两基址：**AINDops 仓**（core / flow / team）、**项目目录**（project）；skill 指针 [必须] 标 `[core]` / `[team]` / `[project]`。
 - 层是四个域，[禁止] 按层排序做冲突裁决；同层同主题两份正文判配置错误，项目特例 [必须] 显式声明。
 
 ## 4. 分发

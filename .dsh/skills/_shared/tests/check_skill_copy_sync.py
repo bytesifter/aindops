@@ -22,7 +22,7 @@ def mirror_dirs():
 
 
 def walk(base):
-    """只遍历 AndOps 管理的面：顶层 `and-*/` 与 `_shared/`（其余生态 skill 不属本副本）。"""
+    """只遍历 AINDops 管理的面：顶层 `and-*/` 与 `_shared/`（其余生态 skill 不属本副本）。"""
     out = set()
     if not base.is_dir():
         return out

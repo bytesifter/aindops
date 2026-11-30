@@ -5,7 +5,7 @@
 #   - `retired`：旧名 → 现行名；`since` 记录改名生效日期。
 #   - `allow`：有意保留旧名的文件与原因（历史教训 / 退役示例 / 台账自身）。
 #   - 扫描范围：AGENTS.md / README.md / cli/README.md / norms/ / docs/ / skills/ / deploy/ /
-#     cli/templates/ / cli/src/ / <宿主装配面> 声明面（仅 andops.yaml 与 machines/*.env）；
+#     cli/templates/ / cli/src/ / <宿主装配面> 声明面（仅 aindops.yaml 与 machines/*.env）；
 #     排除 openspec/changes/**、dev-notes/**、articles/** 与 <宿主装配面>/skills 镜像副本。
 #   - `and-machine-manage` 既是历史 new 值、也是现行旧名（拆为 provision / repair / retire / observe）。
 #   - 匹配使用「前后非 [a-z0-9-]」边界，避免 `and-machine` 误命中 `and-machine-manage`。

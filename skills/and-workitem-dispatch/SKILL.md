@@ -1,6 +1,6 @@
 ---
 name: and-workitem-dispatch
-version: 0.4.2
+version: 0.4.3
 description: "工作项批次派发（流程 · 治理线单写者 · 执行入口=master worktree）：取数（两本台账全量排序 + 在途从承接派生 + 弃选理由）→ 候选呈现、人确认选 N 条 → 写台账锁定 N 条（已派发 / 已立项 + 三段承接）→ checker → 独立提交推送 → 建一棵 worktree + feature 分支 → 会话迁入，交回 /openspec-propose 立本批 change。当需要从台账一次派发一批高价值项、把它们锁进同一迭代时使用。反触发：登记（走 and-workitem-register）、定级（走 and-workitem-grade）、关闭（走 and-workitem-close / 归口 admit）、已承接树内的开发（走 propose / apply-change）。"
 metadata:
   requires:
@@ -80,7 +80,7 @@ metadata:
 
 - 派发六步、取数判据、失败矩阵、承接格式、落库 [必须] 引用 `../and-workitem-register/references/ledger-standards.md`。
 - 取数判据消费 `./norms/flow/AGENTS-priority.md` §五-§六；数值取 `agents-defaults.yaml` `priority` 段。
-- 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+- 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 

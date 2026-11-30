@@ -56,7 +56,9 @@ am_machine_name() {
         name="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${f}" | head -n1)"
     fi
     if [ -z "${name}" ]; then
-        f="${root}/${host}/andops.yaml"
+        # 声明面：新名 aindops.yaml 优先；旧名 andops.yaml 兼容读（产品更名 AINDops 过渡期）
+        f="${root}/${host}/aindops.yaml"
+        [ -f "${f}" ] || f="${root}/${host}/andops.yaml"
         [ -f "${f}" ] || return 1
         name="$(sed -n 's/^[[:space:]]*active[[:space:]]*:[[:space:]]*//p' "${f}" | head -n1)"
         name="${name%%#*}"

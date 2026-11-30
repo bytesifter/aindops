@@ -11,7 +11,7 @@
 # 零工作负载项目：生产镜像清单为**空**。本仓部署域的存在意义是「先测试、后构建」
 # 的执行载体（ns 内 Job 跑分层测试）；`build` 幂等成功且不产出任何镜像。
 
-namespace: andops
+namespace: aindops
 
 # ns_prefix（可选）：namespace 派生的**项目级身份段**（DNS-1123；env 无关、机器无关、入库、非密）。
 # 缺省为空即省略该段。派生 = --ns 显式 > <namespace>-[<ns_prefix>-]<分支归一>（见 `norms/flow/AGENTS-deploy.md` §四）。
@@ -25,7 +25,7 @@ ns_prefix:
 # 合并门禁以受限解析器读取（skills/_shared/worktree_merge_check.py），解析失败 fail-closed。
 # 义务 = Σ 各单位层标志数 + 1 = 2 unit + 1 systest + 1 e2e = 4 份。
 test_units:
-  - name: andops
+  - name: aindops
     layers:
       - unit
       - systest
@@ -44,5 +44,5 @@ test_units:
 # 全链路，而不是覆盖率；引入 ruff 会带出存量告警清理，不属本变更范围。
 static_checks:
   - name: shell-syntax
-    unit: andops
+    unit: aindops
     cmd: bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh

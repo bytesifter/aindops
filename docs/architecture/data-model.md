@@ -5,7 +5,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 的数据模型、存储形态、写入 / 读取路径与失效面。
+- **本文**：AINDops 的数据模型、存储形态、写入 / 读取路径与失效面。
 - **读者**：skill 作者、台账 / 证据维护者、审计者。
 - **不覆盖**：对象生命周期（[`objects.md`](../reference/objects.md)）、五环（[`loops.md`](../reference/loops.md)）、技术栈（[`technology.md`](technology.md)）。
 
@@ -34,7 +34,7 @@
 
 ## 5. 声明面（项目事实）
 
-- **存储**：`<声明面根>/andops.yaml`、`machines/`、`exec-env.local.env`（不入库）、`openspec/changes/*/.openspec.yaml`、CLI manifest / `installs.json`。
+- **存储**：`<声明面根>/aindops.yaml`、`machines/`、`exec-env.local.env`（不入库）、`openspec/changes/*/.openspec.yaml`、CLI manifest / `installs.json`。
 - **写者**：`and-env-fix` / `and-env-warm` / 机器域 skill / `and` CLI / openspec propose。
 - **读者**：`and-env-diagnose` / qualify / admit / dispatch 取数。
 - **生命周期**：可变；项目声明优先于 `norms/agents-defaults.yaml` 兜底；漂移由 `check` / diagnose 检出。
@@ -45,7 +45,7 @@
 ```text
 台账事件流 ──render──> 四本投影 ──dispatch-plan / query──> 派发 / 关闭
 测试执行 ──qualify / admit──> evidence/summary.json + runs ──> assess / 集成报告
-声明面 andops.yaml / machines ──check / diagnose──> 就绪 / 部署
+声明面 aindops.yaml / machines ──check / diagnose──> 就绪 / 部署
 ```
 
 - **枚举归属**：本文的「数据」是**架构文档视图**，不是第六类生命周期对象；数据载体归现有四类——台账（治理）、证据（交付）、声明 / manifest（分发）、文档（知识）。对象生命周期权威 = [`lifecycle-object-contract.md`](../../norms/core/lifecycle-object-contract.md)。
