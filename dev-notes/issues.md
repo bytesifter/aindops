@@ -206,5 +206,5 @@
 | F-173 | 已交付：指纹口径取根收敛为 repo_root.resolve 单原语，源面与 .dsh 副本 scheme 相等且假告警消失（align-fingerprint-scheme-replica-root） | align-fingerprint-scheme-replica-root（归档 openspec/changes/archive/2026-11-29-align-fingerprint-scheme-replica-root，merge 085180f7c758c26d311a4a6bdd36ea86c35fa2de） | 2026-11-29 |
 
 
-**最后更新**：2026-11-29
-**版本**：e458
+**最后更新**：2026-11-30
+**版本**：e459
