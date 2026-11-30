@@ -10,11 +10,11 @@
 
 ```bash
 cd <你的项目>
-and init --repo <AINDops 源仓>
-and update --yes
+aind init --repo <AINDops 源仓>
+aind update --yes
 ```
 
-- `and init` 生成根 `AGENTS.md`（组合根：core / flow / team 指针 + `norms/project/` 目录指针 + 声明值）、skills 副本、声明面、manifest。
+- `aind init` 生成根 `AGENTS.md`（组合根：core / flow / team 指针 + `norms/project/` 目录指针 + 声明值）、skills 副本、声明面、manifest。
 - 已有 `AGENTS.md` 时 init 严格中断；先人工处理。
 
 ## 3. 规范归属（四层）
@@ -34,7 +34,7 @@ and update --yes
 
 1. 在 `<项目>/norms/project/` 下建 `AGENTS-<主题>.md`，文件头写 `> 归属：**项目层**（项目特例）`，并写明偏离的是哪条团队约定 / 流程取值。
 2. 只写偏离与自定，不复制团队正文；与团队约定冲突时以项目特例为准，但 [必须] 在此显式声明。
-3. `and update` 不写该目录；**存量项目升级**时，旧的 `norms/business/`、`norms/defaults/` 副本会由 `and update` 一次性迁移：未改动副本删除、已改动副本移入本目录（内容不改），`--dry-run` 可预览迁移清单。
+3. `aind update` 不写该目录；**存量项目升级**时，旧的 `norms/business/`、`norms/defaults/` 副本会由 `aind update` 一次性迁移：未改动副本删除、已改动副本移入本目录（内容不改），`--dry-run` 可预览迁移清单。
 
 ## 4. 就绪
 
@@ -44,15 +44,15 @@ deploy/deploy.sh check --json
 ```
 
 - 五面诊断：配置 / skill / 机器 / 项目实现 / 制品。
-- 未就绪 → `and-env-diagnose` 诊断；配置问题可修，能力问题只报告。
+- 未就绪 → `aind-env-diagnose` 诊断；配置问题可修，能力问题只报告。
 
 ## 5. 进入定义环 / 实现环
 
 | 环 | 项目入口 | 出口 | 说明 |
 |---|---|---|---|
-| 定义 | 需求 / 问题 / 能力升级意图；`and-requirement-harvest` 采集；`and-workitem-register` 登记 | 需求 / 方案被接受，或规范 / skill 固化 | 人拍板；定义环暂无独立生产者 skill |
-| 实现 | feature worktree 开发 → `and-feature-qualify` → `and-feature-assess` → `and-feature-admit` | master 已集成；临时对象回收 | 收口在实现环内 |
-| 环境 | `and-env-diagnose` 就绪；`and-worktree-audit` / `and-env-tidy` 看管 | 就绪，或已回收 | 并行环，不占价值链阶段 |
+| 定义 | 需求 / 问题 / 能力升级意图；`aind-requirement-harvest` 采集；`aind-workitem-register` 登记 | 需求 / 方案被接受，或规范 / skill 固化 | 人拍板；定义环暂无独立生产者 skill |
+| 实现 | feature worktree 开发 → `aind-feature-qualify` → `aind-feature-assess` → `aind-feature-admit` | master 已集成；临时对象回收 | 收口在实现环内 |
+| 环境 | `aind-env-diagnose` 就绪；`aind-worktree-audit` / `aind-env-tidy` 看管 | 就绪，或已回收 | 并行环，不占价值链阶段 |
 | 发布 | 发布能力（未实现）；`deploy/deploy.sh` 只覆盖开发 / 测试部署 | 已发布，或已回滚 | 未建；生产发布未实现 |
 | 运营 | 监控 / 事故 / 反馈 | 反馈进入定义环 | 未建 |
 
@@ -64,15 +64,18 @@ deploy/deploy.sh check --json
 
 | 旧 | 新 | 处置 |
 |---|---|---|
-| `andops.yaml` | `aindops.yaml` | `and update` 自动读取旧声明、写新名并移除旧件（stderr 告警） |
+| `andops.yaml` | `aindops.yaml` | `aind upgrade` 迁移并移除旧件（备份保留） |
+| `.andops-manifest.json` | `.aindops-manifest.json` | `aind upgrade` 迁移；新 CLI 读旧写新一版 |
+| `and-*` skill / `and-*.md` 命令 | `aind-*` skill / `aind-*.md` 命令 | `aind upgrade` 重建并删除旧目录 / 旧命令 |
+| `.andops-norms.json`（退役台账） | 删除 | 备份后删除，不重命名 |
 | `@andops/cli` | `@aindops/cli` | 重新安装新包；旧包标 deprecated（发布动作） |
 | `ANDOPS_REPO` / `ANDOPS_HOME` | `AINDOPS_REPO` / `AINDOPS_HOME` | 新名优先；旧名回退读取并告警 |
-| `~/.andops`（登记表 / 外置证据 / tmp） | `~/.aindops` | 复制迁移（守恒核对）；旧根保留作回退 |
+| `~/.andops`（登记表 / 外置证据 / tmp） | `~/.aindops` | `aind upgrade --home` 守恒迁移；删除旧根（备份保留） |
 
-**自查清单**：① `and update --dry-run` 预览计划；② `and update` 执行；③ 确认 `<宿主目录>/aindops.yaml` 存在、旧 `andops.yaml` 已移除；④ `and list` 与 `and --version` 正常；⑤ 若收到旧名告警，按提示改新名。
+**自查清单**：① 先 `npm i -g @aindops/cli` 得到 `aind`；② `aind upgrade --all --dry-run` 预览；③ `aind upgrade --all --yes` 执行；④ 确认 `<宿主目录>/aindops.yaml`、`.aindops-manifest.json` 存在，旧 `andops.yaml` / `.andops-manifest.json` / `and-*` / `and-*.md` 已删除（备份除外）；⑤ `aind list` 与 `aind --version` 正常；⑥ 业务脚本中的 `and ...` 按升级报告改 `aind ...`。
 
-**保留面（不随更名迁移）**：命令 `and` 与 `and-*` skill 前缀；`.andops-manifest.json` 与 `<!-- andops:pointer -->` 协议 token；目标机机制品（`/var/lib/andops`、`andops_buildkit_*` 指标、`andops-` Job 句柄、Grafana `andops-*`）。
+**保留面（不随更名迁移）**：命令 `aind`；协议 token `<!-- andops:pointer -->` 与 `<!-- andops:snapshot`（本 change 暂不改）；目标机机制品（`/var/lib/andops`、`andops_buildkit_*` 指标、`andops-` Job 句柄、Grafana `andops-*`）。
 
 **最后更新**：2026-11-30
-**版本**：2.1.0
+**版本**：2.2.0
 **相关文件**：[operator.md](operator.md)、[../technical/norm-ownership/README.md](../technical/norm-ownership/README.md)、[../reference/loops.md](../reference/loops.md)

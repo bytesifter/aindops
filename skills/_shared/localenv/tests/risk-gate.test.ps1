@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/risk-gate
+# @component: aind-localenv/tests/risk-gate
 # @desc:      风险档与提权门——high 默认只建议、声明显式开启后执行、
 #              无提权降级为只报告、系统域 age-sweep 被拒、
 #              official-cmd / special 按声明执行（以桩命令 / 桩执行器替代）。

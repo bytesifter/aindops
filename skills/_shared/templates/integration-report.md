@@ -1,6 +1,6 @@
-# 集成收口报告模板（and-feature-admit）
+# 集成收口报告模板（aind-feature-admit）
 
-本模板是**集成收口报告结构的唯一权威**（`and-feature-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名，判据 AGENTS-docs.md §1.8）。
+本模板是**集成收口报告结构的唯一权威**（`aind-feature-admit` 的 `references/integration-standards.md` §八 只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名，判据 AGENTS-docs.md §1.8）。
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 要点 + 各动作小节 + 各节尾说明段（可自由重排）；**交接面** = 各动作小节表格的固定列语义（供下游 AI 逐列复判）；机器读面 = 无。固定列 [禁止] 改名或改列语义，交接面落点 [禁止] 随人读面重排而改动。
 
@@ -82,7 +82,7 @@
 
 ### T2 证据门禁
 
-> T2 证据入库前复跑门禁（`../and-feature-admit/references/integration-standards.md` §六）；任一无红才可提交，[禁止] 把红树证据入库。
+> T2 证据入库前复跑门禁（`../aind-feature-admit/references/integration-standards.md` §六）；任一无红才可提交，[禁止] 把红树证据入库。
 
 | checker | 结果 | 备注 |
 |---------|------|------|
@@ -109,7 +109,7 @@
 
 | 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
 |------|--------|-----------|------|----------|
-| <迭代目录名> | article / norm / design / mixed | and-article-validate / and-norm-audit / and-design-audit | <findings 数 / 判定板摘要 / 豁免理由> | <路径> |
+| <迭代目录名> | article / norm / design / mixed | aind-article-validate / aind-norm-audit / aind-design-audit | <findings 数 / 判定板摘要 / 豁免理由> | <路径> |
 
 ## 异常
 
@@ -141,7 +141,7 @@
 
 - 2026-11-16：增「T2 豁免」与「T2 证据门禁」两张追加表（计划 waiver 与 T2 覆盖分离 + 证据入库前复跑门禁）。
 
-- 2026-10-04：初版（从 `and-env-tidy` 的合并/归档/M 链报告小节拆出）
+- 2026-10-04：初版（从 `aind-env-tidy` 的合并/归档/M 链报告小节拆出）
 - 2026-10-06：迁入 `_shared/templates/`（报告结构唯一权威），补「master 集成验证结果」小节
 - 2026-10-09：双面重构（结论先行「要点」节；worktree 短把手 `M` + 图例）
 - 2026-10-21：T1 报告骨架（集成验证四行第三态 `未执行(待 T2)`）；收口提交表分结构 / 骨架两行；补 T2 追加规则

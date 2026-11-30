@@ -10,7 +10,7 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 export const CLI_DIR = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
-export const BIN = path.join(CLI_DIR, "bin", "and.js");
+export const BIN = path.join(CLI_DIR, "bin", "aind.js");
 export const TEMPLATES_DIR = path.join(CLI_DIR, "templates");
 
 export async function tempDir(prefix = "aindops-test-") {
@@ -21,16 +21,16 @@ export async function cleanup(...dirs) {
   await Promise.all(dirs.map((dir) => fs.rm(dir, { recursive: true, force: true }).catch(() => undefined)));
 }
 
-/** fake AINDops 源仓库：模板 + skills/and-foo + skills/_shared */
+/** fake AINDops 源仓库：模板 + skills/aind-foo + skills/_shared */
 export async function makeFakeRepo(root) {
   const templates = path.join(root, "cli", "templates");
   await fs.mkdir(templates, { recursive: true });
   for (const name of ["AGENTS.md.template", "command.md", "aindops.yaml.template"]) {
     await fs.copyFile(path.join(TEMPLATES_DIR, name), path.join(templates, name));
   }
-  await fs.mkdir(path.join(root, "skills", "and-foo"), { recursive: true });
+  await fs.mkdir(path.join(root, "skills", "aind-foo"), { recursive: true });
   await fs.writeFile(
-    path.join(root, "skills", "and-foo", "SKILL.md"),
+    path.join(root, "skills", "aind-foo", "SKILL.md"),
     "---\ndescription: foo skill\n---\n\n# foo\n",
     "utf8",
   );

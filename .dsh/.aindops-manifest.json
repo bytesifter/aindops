@@ -1,0 +1,49 @@
+{
+  "cliVersion": "0.2.0",
+  "schema": 1,
+  "agentsMdSha256": null,
+  "targets": [
+    "dsh"
+  ],
+  "faces": {
+    "dsh": {
+      "agentsMd": true,
+      "commands": [],
+      "skills": [
+        "aind-article-validate",
+        "aind-design-audit",
+        "aind-env-diagnose",
+        "aind-env-fix",
+        "aind-env-inspect",
+        "aind-env-tidy",
+        "aind-env-warm",
+        "aind-feature-admit",
+        "aind-feature-assess",
+        "aind-feature-discard",
+        "aind-feature-inspect",
+        "aind-feature-qualify",
+        "aind-implementation-audit",
+        "aind-iteration-draft",
+        "aind-localenv-clean",
+        "aind-localenv-migrate",
+        "aind-machine-observe",
+        "aind-machine-provision",
+        "aind-machine-repair",
+        "aind-machine-retire",
+        "aind-norm-audit",
+        "aind-requirement-harvest",
+        "aind-upstream-audit",
+        "aind-workitem-close",
+        "aind-workitem-dispatch",
+        "aind-workitem-grade",
+        "aind-workitem-register",
+        "aind-worktree-audit",
+        "_shared"
+      ],
+      "declarations": [
+        "aindops.yaml"
+      ],
+      "machines": true
+    }
+  }
+}

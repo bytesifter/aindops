@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/catalog
+# @component: aind-localenv/tests/catalog
 # @desc:      catalog 声明校验——两表存在且表名正确、清理表八列 /
 #              迁移表十一列、域 / 机制 / scope 枚举、scope 与 elevated
 #              不可互推、系统域禁 age-sweep、迁移表禁系统目录、

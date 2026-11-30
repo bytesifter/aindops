@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/_testlib
+# @component: aind-localenv/tests/_testlib
 # @desc:      测试公共库——断言计数、fixture 目录、mtime 控制、汇总退出。
 #              仅被 *.test.ps1 点源加载，不参与运行时。
 # @type:      test
@@ -57,7 +57,7 @@ function Assert-FileExists {
 
 function New-TestRoot {
     param([string]$Name)
-    $path = Join-Path $env:TEMP ("and-localenv-" + $Name + "-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    $path = Join-Path $env:TEMP ("aind-localenv-" + $Name + "-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
     [void](New-Item -ItemType Directory -Path $path -Force)
     return (Get-Item -LiteralPath $path -Force).FullName
 }

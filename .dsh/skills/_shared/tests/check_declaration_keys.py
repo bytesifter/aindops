@@ -18,7 +18,7 @@ _HOST, _STATUS = declaration_root.detect(ROOT)
 _DECL_NEW = ROOT / _HOST / "aindops.yaml" if _HOST else None
 _DECL_LEGACY = ROOT / _HOST / "andops.yaml" if _HOST else None
 DECL = _DECL_NEW if (_DECL_NEW and _DECL_NEW.is_file()) else _DECL_LEGACY
-REQUIRED = ["skills.and-env-tidy.idle_days"]
+REQUIRED = ["skills.aind-env-tidy.idle_days"]
 
 
 def has_key(text, dotted):

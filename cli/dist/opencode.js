@@ -33,10 +33,15 @@ function projectMachinesDir(targetDir, profile) {
 function projectDeclPath(targetDir, profile) {
     return path.join(targetDir, profile.hostDir, "aindops.yaml");
 }
-/** 部署清单所在宿主目录：已有清单 > 声明面根（含 aindops.yaml）> target 的宿主目录 */
+/** 部署清单所在宿主目录：新清单 > 旧清单 > 声明面根（含 aindops.yaml）> target 的宿主目录 */
 function manifestHostDir(targetDir, target) {
     const candidates = Object.values(HOST_PROFILES).map((p) => p.hostDir); // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
     for (const host of candidates) {
+        if (existsSync(path.join(targetDir, host, ".aindops-manifest.json")))
+            return host;
+    }
+    for (const host of candidates) {
+        // 旧清单（.andops-manifest.json，更名前形态）：兼容识别一版
         if (existsSync(path.join(targetDir, host, ".andops-manifest.json")))
             return host;
     }
@@ -53,6 +58,10 @@ function manifestHostDir(targetDir, target) {
 }
 /** 目标项目部署清单（单份，落在声明面根；见 AGENTS-openspec §六 声明面根） */
 export function projectManifestPath(targetDir, target = "opencode") {
+    return path.join(targetDir, manifestHostDir(targetDir, target), ".aindops-manifest.json");
+}
+/** 旧目标项目部署清单路径（迁移窗口兼容读） */
+function legacyManifestPath(targetDir, target = "opencode") {
     return path.join(targetDir, manifestHostDir(targetDir, target), ".andops-manifest.json");
 }
 /** 交互确认（非交互时按 yes 决定） */
@@ -144,13 +153,13 @@ async function removeEmptyDirs(root) {
 async function isSkillDir(repoRoot, name) {
     return pathExists(path.join(repoRoot, "skills", name, "SKILL.md"));
 }
-/** 源仓库 skills/ 目录下的 and-* skill 目录名清单（含 `SKILL.md` 者） */
+/** 源仓库 skills/ 目录下的 aind-* skill 目录名清单（含 `SKILL.md` 者；旧 aind-* 用于迁移窗口） */
 async function listSourceSkills(repoRoot) {
     const srcDir = path.join(repoRoot, "skills");
     const entries = (await fs.readdir(srcDir, { withFileTypes: true }))
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name)
-        .filter((name) => name.startsWith("and-"));
+        .filter((name) => name.startsWith("aind-") || name.startsWith("and-"));
     const out = [];
     for (const name of entries) {
         if (await isSkillDir(repoRoot, name))
@@ -196,7 +205,7 @@ async function readSkillDistributable(skillDir) {
         return true;
     }
 }
-/** 源仓库 skills/ 下可分发的 and-* skill */
+/** 源仓库 skills/ 下可分发的 aind-* skill */
 async function listDistributableSkills(repoRoot) {
     const all = await listSourceSkills(repoRoot);
     const out = [];
@@ -206,7 +215,7 @@ async function listDistributableSkills(repoRoot) {
     }
     return out;
 }
-/** 目标期望 skill 集：源仓库 = 全部 and-*；其他项目 = 仅可分发 and-* */
+/** 目标期望 skill 集：源仓库 = 全部 aind-*；其他项目 = 仅可分发 aind-* */
 export async function listExpectedSkillsFor(repoRoot, targetDir) {
     if (samePath(targetDir, repoRoot))
         return listSourceSkills(repoRoot);
@@ -218,15 +227,27 @@ async function listExpectedSkills(opts) {
 /** 读取部署清单；缺失 / 解析失败均按旧版安装处理（update 会重建） */
 export async function readManifest(targetDir, target = "opencode") {
     const targetPath = projectManifestPath(targetDir, target);
+    const legacyPath = legacyManifestPath(targetDir, target);
     let raw;
     try {
         raw = await fs.readFile(targetPath, "utf8");
     }
     catch (err) {
         const code = err.code;
-        if (code === "ENOENT")
-            return { manifest: null, raw: null };
-        return { manifest: null, raw: null, warning: `部署清单读取失败：${targetPath}` };
+        if (code === "ENOENT") {
+            try {
+                raw = await fs.readFile(legacyPath, "utf8");
+            }
+            catch (legacyErr) {
+                const legacyCode = legacyErr.code;
+                if (legacyCode === "ENOENT")
+                    return { manifest: null, raw: null };
+                return { manifest: null, raw: null, warning: `部署清单读取失败：${legacyPath}` };
+            }
+        }
+        else {
+            return { manifest: null, raw: null, warning: `部署清单读取失败：${targetPath}` };
+        }
     }
     try {
         const parsed = JSON.parse(raw);
@@ -271,11 +292,11 @@ export function manifestTargetsOf(manifest) {
 export async function pruneManifestTargets(targetDir, keep) {
     const keepIds = [...new Set(keep)].sort();
     if (keepIds.length === 0) {
-        throw new Error("prune-targets 拒绝：目标项目没有任何现存声明面可保留（先 and init）");
+        throw new Error("prune-targets 拒绝：目标项目没有任何现存声明面可保留（先 aind init）");
     }
     const read = await readManifest(targetDir);
     if (!read.raw) {
-        throw new Error(`部署清单不存在：${projectManifestPath(targetDir)}（先 and init）`);
+        throw new Error(`部署清单不存在：${projectManifestPath(targetDir)}（先 aind init）`);
     }
     const current = manifestTargetsOf(read.manifest).slice().sort();
     const changed = current.join(",") !== keepIds.join(",");
@@ -396,11 +417,11 @@ async function planStale(repoRoot, targetDir, expected, target) {
     const profile = hostProfile(target);
     const expectedSet = new Set(expected);
     const stale = [];
-    // commands：目标 and-*.md，id 不在源清单（无命令面的宿主天然无 stale command）
+    // commands：目标 aind-*.md（旧 aind-*.md 迁移窗口），id 不在源清单（无命令面的宿主天然无 stale command）
     const commandsDir = projectCommandsDir(targetDir, profile);
     try {
         const files = (commandsDir ? await fs.readdir(commandsDir, { withFileTypes: true }) : [])
-            .filter((entry) => entry.isFile() && entry.name.startsWith("and-") && entry.name.endsWith(".md"))
+            .filter((entry) => entry.isFile() && (entry.name.startsWith("aind-") || entry.name.startsWith("and-")) && entry.name.endsWith(".md"))
             .map((entry) => entry.name);
         for (const name of files) {
             const id = commandIdFromFile(name);
@@ -412,7 +433,7 @@ async function planStale(repoRoot, targetDir, expected, target) {
     catch {
         // 目录不存在
     }
-    // skills：受管子树（and-*/ 与 _shared/）内递归比对
+    // skills：受管子树（aind-*/ 与旧 aind-*/ 与 _shared/）内递归比对
     const srcSkillsDir = path.join(repoRoot, "skills");
     const skillsDir = projectSkillsDir(targetDir, profile);
     try {
@@ -420,7 +441,7 @@ async function planStale(repoRoot, targetDir, expected, target) {
             .filter((entry) => entry.isDirectory())
             .map((entry) => entry.name);
         for (const name of skillDirs) {
-            const managed = name.startsWith("and-") || name === "_shared";
+            const managed = name.startsWith("aind-") || name.startsWith("and-") || name === "_shared";
             if (!managed)
                 continue;
             const dstSub = path.join(skillsDir, name);
@@ -450,10 +471,10 @@ async function planStale(repoRoot, targetDir, expected, target) {
 }
 const DECL_KEYS = [
     {
-        path: "skills.and-env-tidy.idle_days",
+        path: "skills.aind-env-tidy.idle_days",
         present: (text) => /(^|\n)[^\S\n]*idle_days\s*:/.test(text),
         canBackfill: (text) => !/(^|\n)skills\s*:/.test(text),
-        snippet: "skills:\n  and-env-tidy:\n    idle_days: 2\n",
+        snippet: "skills:\n  aind-env-tidy:\n    idle_days: 2\n",
     },
 ];
 async function planDeclaration(repoRoot, targetDir, target, warnings) {
@@ -981,7 +1002,7 @@ export async function deployProjectNormDir(opts) {
         "# 项目特例（project）",
         "",
         "- 本目录只放**本项目对团队约定的偏离与自定**（项目特例）；团队层正文在 AINDops 仓，经项目根 `AGENTS.md` 指针读取。",
-        "- `and update` 不写本目录任何文件；新增 / 修改请人工维护。",
+        "- `aind update` 不写本目录任何文件；新增 / 修改请人工维护。",
         "- 与团队约定冲突时以本目录为准，但 [必须] 在此显式声明（[禁止] 改写团队正文）。",
         "",
     ].join("\n");

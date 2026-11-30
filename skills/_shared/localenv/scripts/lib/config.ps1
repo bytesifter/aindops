@@ -1,7 +1,7 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/config
+# @component: aind-localenv/scripts/lib/config
 # @desc:      参数解析链——本次输入 > 声明面 `.opencode/aindops.yaml`（旧名 andops.yaml 兼容） 的
-#              `skills.and-localenv.*` > 内置兜底；声明面用最小 YAML 子集
+#              `skills.aind-localenv.*` > 内置兜底；声明面用最小 YAML 子集
 #              读取（缩进映射 + 键: 标量 + 简单列表），越界结构降级为未声明；
 #              已退役声明键（改名前的段名）只报 warning，不解析、不双写。
 # @type:      impl
@@ -82,11 +82,11 @@ function Read-HostCleanDeclaration {
 
     $warnings = New-Object System.Collections.ArrayList
     if ([string]::IsNullOrWhiteSpace($Path)) {
-        [void]$warnings.Add('未指定声明面，skills.and-localenv.* 未声明')
+        [void]$warnings.Add('未指定声明面，skills.aind-localenv.* 未声明')
         return @{ ok = $false; data = $null; warnings = $warnings }
     }
     if (-not (Test-Path -LiteralPath $Path)) {
-        [void]$warnings.Add('声明面不存在（' + $Path + '），skills.and-localenv.* 未声明')
+        [void]$warnings.Add('声明面不存在（' + $Path + '），skills.aind-localenv.* 未声明')
         return @{ ok = $false; data = $null; warnings = $warnings }
     }
 
@@ -219,13 +219,13 @@ function Resolve-HostCleanConfig {
     $declData = $null
     if ($read.ok) {
         $declData = $read.data
-        $section = Get-HostCleanDeclValue -Data $declData -Path 'skills.and-localenv'
+        $section = Get-HostCleanDeclValue -Data $declData -Path 'skills.aind-localenv'
         if ($null -eq $section) {
-            [void]$warnings.Add('skills.and-localenv 未声明，全部使用兜底')
+            [void]$warnings.Add('skills.aind-localenv 未声明，全部使用兜底')
         }
         # 已退役声明键：只报 warning，不解析、不做双写——静默忽略会让「以为还是 45 天，实际走了兜底」无人察觉。
         if ($null -ne (Get-HostCleanDeclValue -Data $declData -Path $script:HostCleanRetiredDeclPath)) {
-            [void]$warnings.Add('检测到已退役声明键 ' + $script:HostCleanRetiredDeclPath + '，请迁移至 skills.and-localenv（旧键不再解析）')
+            [void]$warnings.Add('检测到已退役声明键 ' + $script:HostCleanRetiredDeclPath + '，请迁移至 skills.aind-localenv（旧键不再解析）')
         }
     }
 
@@ -265,7 +265,7 @@ function Resolve-HostCleanConfig {
         } else {
             $declValue = $null
             if ($null -ne $declData) {
-                $declValue = Get-HostCleanDeclValue -Data $declData -Path ('skills.and-localenv.' + $declNames[$key])
+                $declValue = Get-HostCleanDeclValue -Data $declData -Path ('skills.aind-localenv.' + $declNames[$key])
             }
             if ($null -ne $declValue -and -not ($declValue -is [string] -and $declValue -eq '')) {
                 $raw = $declValue

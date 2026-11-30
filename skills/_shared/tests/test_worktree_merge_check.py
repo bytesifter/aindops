@@ -898,11 +898,11 @@ def test_docs_triad_missing_file_blocks(tmp_path):
 
 
 def test_docs_triad_missing_includes_producer_hint(tmp_path):
-    """缺件时 reasons 追加补课方式（生产者 = and-iteration-draft）（F-77 D1）。"""
+    """缺件时 reasons 追加补课方式（生产者 = aind-iteration-draft）（F-77 D1）。"""
     _triad(tmp_path)
     (tmp_path / f"dev-notes/feature/{ITER}/requirements.md").unlink()
     t = worktree_merge_check.docs_triad(tmp_path, ITER)
-    assert any("and-iteration-draft" in x and "人确认分层表态" in x for x in t["reasons"])
+    assert any("aind-iteration-draft" in x and "人确认分层表态" in x for x in t["reasons"])
 
 
 def test_docs_triad_complete_has_no_producer_hint(tmp_path):
@@ -910,7 +910,7 @@ def test_docs_triad_complete_has_no_producer_hint(tmp_path):
     _triad(tmp_path)
     t = worktree_merge_check.docs_triad(tmp_path, ITER)
     assert t["reasons"] == []
-    assert not any("and-iteration-draft" in x for x in t["reasons"])
+    assert not any("aind-iteration-draft" in x for x in t["reasons"])
 
 
 def test_docs_triad_placeholder_only_blocks(tmp_path):
@@ -2172,7 +2172,7 @@ def test_reverify_missing_declaration_projects_degraded_unit(tmp_path):
 # ---------------------------------------------------------------------------
 # 机器取值声明面化信号 machine_pinning（change add-machine-pinning-guard，
 # design D2/D3）：机械只出原始信号（条目 + dated 标注），「将来时指令 vs 过去时
-# 事实」的合规判定交 and-feature-assess（gate-rubric）；白名单豁免指针主题 change
+# 事实」的合规判定交 aind-feature-assess（gate-rubric）；白名单豁免指针主题 change
 # （名含 machine/rebind/repoint）；fail-open：独立字段，不进 reasons / notes、
 # 不改 allowed。判据权威：./norms/flow/AGENTS-deploy.md §九 三态口径。
 # ---------------------------------------------------------------------------
@@ -2243,17 +2243,17 @@ def test_machine_pinning_fail_open(tmp_path):
 
 def test_split_legacy_iterations_three_forms():
     kept, excluded = worktree_merge_check.split_legacy_iterations([
-        '2026-10-24-upgrade-buildkit-and-realign-gc-policy',   # 考古（横线月日）
+        '2026-10-24-upgrade-buildkit-aind-realign-gc-policy',   # 考古（横线月日）
         '2026-11-07-recast-worktree-audit-report-for-human-reading',
         '2026.11.20-ledger-systemization',                     # 活跃（点分月日）
-        '2026.11.08-restore-executor-quota-and-dash-idle-semantics',
+        '2026.11.08-restore-executor-quota-aind-dash-idle-semantics',
     ])
     assert kept == [
-        '2026.11.08-restore-executor-quota-and-dash-idle-semantics',
+        '2026.11.08-restore-executor-quota-aind-dash-idle-semantics',
         '2026.11.20-ledger-systemization',
     ]
     assert excluded == [
-        {'dir': '2026-10-24-upgrade-buildkit-and-realign-gc-policy', 'reason': 'legacy-archaeology'},
+        {'dir': '2026-10-24-upgrade-buildkit-aind-realign-gc-policy', 'reason': 'legacy-archaeology'},
         {'dir': '2026-11-07-recast-worktree-audit-report-for-human-reading', 'reason': 'legacy-archaeology'},
     ]
 
@@ -2749,8 +2749,8 @@ def test_stray_files_judge_note_not_blocking(tmp_path):
 def test_stray_files_consumers_wired():
     """接线断言：两处消费点与引擎字段指向**同一**判据实现（F-179 教训：工具交付即终态）。"""
     root = Path(worktree_merge_check.__file__).resolve().parents[2]
-    vs = (root / "skills/and-feature-qualify/references/verify-standards.md").read_text(encoding="utf-8")
-    ia = (root / "skills/and-feature-admit/references/integration-standards.md").read_text(encoding="utf-8")
+    vs = (root / "skills/aind-feature-qualify/references/verify-standards.md").read_text(encoding="utf-8")
+    ia = (root / "skills/aind-feature-admit/references/integration-standards.md").read_text(encoding="utf-8")
     assert "check_stray_files.py" in vs and "stray_files" in vs
     assert "check_stray_files.py" in ia and "stray_files" in ia
     r = worktree_merge_check.stray_files_state(root)

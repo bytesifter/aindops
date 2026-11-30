@@ -13,10 +13,10 @@ import local_copy_sync as lcs  # noqa: E402
 
 def build_src_tree(skills: Path) -> int:
     """构造源树，返回受管文件数（口径与 walk 一致）。"""
-    (skills / "and-foo").mkdir(parents=True)
-    (skills / "and-foo" / "SKILL.md").write_text("foo\n", encoding="utf-8")
-    (skills / "and-foo" / "references").mkdir()
-    (skills / "and-foo" / "references" / "a.md").write_text("a\n", encoding="utf-8")
+    (skills / "aind-foo").mkdir(parents=True)
+    (skills / "aind-foo" / "SKILL.md").write_text("foo\n", encoding="utf-8")
+    (skills / "aind-foo" / "references").mkdir()
+    (skills / "aind-foo" / "references" / "a.md").write_text("a\n", encoding="utf-8")
     shared = skills / "_shared"
     shared.mkdir()
     (shared / "util.py").write_text("x = 1\n", encoding="utf-8")
@@ -72,7 +72,7 @@ def test_mirror_two_hosts(monkeypatch, tmp_path, capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["targets"] == [".opencode/skills", ".dsh/skills"]
     assert payload["mirrored"] == expected * 2
-    assert (tmp_path / ".dsh" / "skills" / "and-foo" / "SKILL.md").is_file()
+    assert (tmp_path / ".dsh" / "skills" / "aind-foo" / "SKILL.md").is_file()
 
 
 def test_mirror_removes_only_dst(monkeypatch, tmp_path, capsys):
@@ -82,7 +82,7 @@ def test_mirror_removes_only_dst(monkeypatch, tmp_path, capsys):
     assert lcs.main() == 0
     capsys.readouterr()
 
-    stale = dst / "and-foo" / "stale.md"
+    stale = dst / "aind-foo" / "stale.md"
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_text("stale\n", encoding="utf-8")
 
@@ -106,7 +106,7 @@ def test_checker_flags_drift_in_second_host(monkeypatch, tmp_path, capsys):
     assert lcs.main() == 0
     capsys.readouterr()
 
-    drifted = root / ".dsh" / "skills" / "and-foo" / "SKILL.md"
+    drifted = root / ".dsh" / "skills" / "aind-foo" / "SKILL.md"
     drifted.write_text("drifted\n", encoding="utf-8")
 
     monkeypatch.setattr(copy_checker, "ROOT", root)
@@ -120,12 +120,12 @@ def test_mirror_does_not_inherit_source_mtime(monkeypatch, tmp_path, capsys):
     import os
 
     root, _ = prepare(monkeypatch, tmp_path)
-    src = root / "skills" / "and-foo" / "SKILL.md"
+    src = root / "skills" / "aind-foo" / "SKILL.md"
     old = 1_000_000_000
     os.utime(src, (old, old))
     assert lcs.main() == 0
     capsys.readouterr()
-    dst = root / ".opencode" / "skills" / "and-foo" / "SKILL.md"
+    dst = root / ".opencode" / "skills" / "aind-foo" / "SKILL.md"
     assert dst.read_text(encoding="utf-8") == src.read_text(encoding="utf-8")
     assert dst.stat().st_mtime != src.stat().st_mtime
     assert dst.stat().st_mtime > old

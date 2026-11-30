@@ -22,7 +22,7 @@
 
 ```text
 core / flow / team：AINDops 仓 → 项目根 AGENTS.md 单源指针（[禁止] 复制进项目）
-project：项目内 norms/project/（and update 不写）
+project：项目内 norms/project/（aind update 不写）
 取值：norms/agents-defaults.yaml + 项目声明面覆盖
 快照：core 契约在 skills/_shared/references/ 为生成物（[禁止] 手改）
 ```
@@ -34,7 +34,7 @@ project：项目内 norms/project/（and update 不写）
 
 ## 5. 组合根
 
-项目根 `AGENTS.md` = core / flow / team 指针 + `norms/project/` 指针 + 声明面（config context / aindops.yaml / machines / deploy/project.yaml）。旧版纯指针与旧副本布局视为 3.x BREAKING，由 `and update` 迁移。
+项目根 `AGENTS.md` = core / flow / team 指针 + `norms/project/` 指针 + 声明面（config context / aindops.yaml / machines / deploy/project.yaml）。旧版纯指针与旧副本布局视为 3.x BREAKING，由 `aind update` 迁移。
 
 ## 6. 边界
 

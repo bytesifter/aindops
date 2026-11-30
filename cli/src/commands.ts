@@ -281,7 +281,7 @@ function resolveUpdateSource(args: ParsedArgs, registry: installs.Registry): Pro
     const globalSource = registry.source.repoRoot;
     if (globalSource) return { repoRoot: globalSource, pinnedBy: "registry" as const };
     throw new Error(
-      "缺少 AINDops 仓库路径：请传 --repo <path>、设置环境变量 AINDOPS_REPO，或先建立全局源（and init --repo <path>）",
+      "缺少 AINDops 仓库路径：请传 --repo <path>、设置环境变量 AINDOPS_REPO，或先建立全局源（aind init --repo <path>）",
     );
   })();
 }
@@ -326,8 +326,8 @@ async function planSourceWrite(options: {
     return {
       intent: { mode: "none" },
       warning:
-        `本次安装源自 ${sourceRepoRoot}，但本机登记源为 ${currentSource}；后续 and update 将使用后者。` +
-        `如需切换全局源，请在已登记项目内执行：and update --repo ${sourceRepoRoot}`,
+        `本次安装源自 ${sourceRepoRoot}，但本机登记源为 ${currentSource}；后续 aind update 将使用后者。` +
+        `如需切换全局源，请在已登记项目内执行：aind update --repo ${sourceRepoRoot}`,
       error: null,
     };
   }
@@ -390,14 +390,14 @@ async function resolveInitTarget(targetDir: string, args: ParsedArgs): Promise<s
     if (installedTarget && installedTarget !== args.target) {
       throw new Error(
         `换宿主被拒绝：检测到 ${faces[0]}/aindops.yaml（${installedTarget}），本轮 target=${args.target}；` +
-          "请先删除旧面后重装，或等待 and switch 能力（[禁止] 产出双声明面）",
+          "请先删除旧面后重装，或等待 aind switch 能力（[禁止] 产出双声明面）",
       );
     }
     return args.target;
   }
   if (installedTarget) {
     throw new Error(
-      `目标已安装 ${installedTarget} 面：请用 and update 更新；若要换宿主，先删除 ${faces[0]}/ 后重装`,
+      `目标已安装 ${installedTarget} 面：请用 aind update 更新；若要换宿主，先删除 ${faces[0]}/ 后重装`,
     );
   }
   throw new Error(
@@ -433,7 +433,7 @@ async function effectiveUpdateTargets(
     if (!installed.includes(args.target)) {
       throw new Error(
         `目标未安装 ${args.target} 面：update [禁止] 安装新宿主。` +
-          `如需安装：先移除现有 ${faces[0] ?? "（无）"}/ 声明面，再 and init --target ${args.target}`,
+          `如需安装：先移除现有 ${faces[0] ?? "（无）"}/ 声明面，再 aind init --target ${args.target}`,
       );
     }
     return { targets: [args.target], warnings: [] };
@@ -443,7 +443,7 @@ async function effectiveUpdateTargets(
   const targets = declared.filter((t) => installed.includes(t));
   const warnings = declared
     .filter((t) => !installed.includes(t))
-    .map((t) => `已卸载宿主 ${t}：manifest 仍记，跳过（and update --prune-targets 可收敛）`);
+    .map((t) => `已卸载宿主 ${t}：manifest 仍记，跳过（aind update --prune-targets 可收敛）`);
   if (targets.length === 0) {
     throw new Error(
       `无可更新的宿主面：manifest targets=[${declared.join(", ")}]，现存声明面=[${installed.join(", ")}]`,
@@ -476,7 +476,7 @@ export async function runInit(args: ParsedArgs): Promise<number> {
     await assertTargetDir(targetDir);
 
     if (await isInstalledProject(targetDir)) {
-      reporter.warn("目标已安装 AINDops，建议使用 and update；继续首次安装流程");
+      reporter.warn("目标已安装 AINDops，建议使用 aind update；继续首次安装流程");
     }
 
     let registry: installs.Registry | null = null;
@@ -553,7 +553,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
     }
     if (!(await isInstalledProject(targetDir))) {
-      throw new Error(`目标项目未安装 AINDops：${targetDir}（请先执行 and init）`);
+      throw new Error(`目标项目未安装 AINDops：${targetDir}（请先执行 aind init）`);
     }
 
     const warnings: string[] = [];
@@ -902,7 +902,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
       source = { repoRoot: read.registry.source.repoRoot, pinnedBy: "registry" };
     } else {
       throw new Error(
-        "缺少 AINDops 仓库路径：请传 --repo <path>、设置环境变量 AINDOPS_REPO，或先建立全局源（and init --repo <path>）",
+        "缺少 AINDops 仓库路径：请传 --repo <path>、设置环境变量 AINDOPS_REPO，或先建立全局源（aind init --repo <path>）",
       );
     }
 

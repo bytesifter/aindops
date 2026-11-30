@@ -12,7 +12,7 @@
 ## 维护
 
 - 新增 / 删除团队规范时同改三处：根 `AGENTS.md` §二、本目录、`docs/reference/norm-map.md`（三方对拍由 `skills/_shared/tests/check_norm_map.py` 守护）。
-- 模板种子在 `../../cli/templates/norms/team/`（`and init` 只用于目标项目脚手架，[禁止] 把项目侧改动回写种子）。
+- 模板种子在 `../../cli/templates/norms/team/`（`aind init` 只用于目标项目脚手架，[禁止] 把项目侧改动回写种子）。
 
 **最后更新**：2026-11-26
 **版本**：3.0

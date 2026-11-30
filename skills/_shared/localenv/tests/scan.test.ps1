@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/scan
+# @component: aind-localenv/tests/scan
 # @desc:      观测（scan）契约——画像字段（字节数 / 条目数 / 子树最大
 #              最后写入时间）、子树判据、缺项 no-op、非 Windows 不支持、
 #              未知发现的大小与深度阈值。

@@ -24,8 +24,8 @@
 
 ## 4. 分发
 
-- `and init`：生成 core / flow / team 指针 + `norms/project/` 脚手架 + 声明模板。
-- `and update`：刷新指针；把旧 `norms/business/`、`norms/defaults/` 副本一次性迁移（未改动删除、已改动移入 `norms/project/`、判不了保留记因）。
+- `aind init`：生成 core / flow / team 指针 + `norms/project/` 脚手架 + 声明模板。
+- `aind update`：刷新指针；把旧 `norms/business/`、`norms/defaults/` 副本一次性迁移（未改动删除、已改动移入 `norms/project/`、判不了保留记因）。
 - `--force-norms` 已退役（空操作）；`.andops-norms.json` 基线退役。
 
 ## 5. 边界

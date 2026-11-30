@@ -1,7 +1,7 @@
 # 项目声明面（AINDops）
 # 受众面：机器读面（YAML 声明，skill 机器解析；三面定义见 norms/AGENTS-writing.md §11.1）
 
-# 项目对收口 / 看管三件套（and-feature-qualify / and-feature-admit / and-env-tidy）的唯一声明：
+# 项目对收口 / 看管三件套（aind-feature-qualify / aind-feature-admit / aind-env-tidy）的唯一声明：
 # 环境层适用性 + skill 可迭代默认值。
 # 其余能力由 skill 识别标准入口 deploy/deploy.sh 获得（动词经 --help 识别；就绪读面 check --json）。
 # 本文件由项目维护；缺项时 skill 按「未声明」处理（提示 / 记原因，不臆断）。
@@ -10,10 +10,10 @@
 # 环境层适用性（可选）：
 #   auto（默认，缺省不写）= 由 ops 三件套按标准入口推断
 #   skip              = 本项目无环境层（不部署、不跑环境层测试）
-# 由 `and-env-diagnose` 诊 / `and-env-fix` 修；ops 三件套（and-feature-qualify / and-feature-admit / and-env-tidy）读取。
+# 由 `aind-env-diagnose` 诊 / `aind-env-fix` 修；ops 三件套（aind-feature-qualify / aind-feature-admit / aind-env-tidy）读取。
 # env: "skip"
 
 # skill 可迭代默认值（缺项时 skill 用兜底并提示「未声明」）
 skills:
-  and-env-tidy:
+  aind-env-tidy:
     idle_days: 2

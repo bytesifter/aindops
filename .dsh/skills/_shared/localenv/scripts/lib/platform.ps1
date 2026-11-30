@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/platform
+# @component: aind-localenv/scripts/lib/platform
 # @desc:      平台判定与提权判定——平台只用于选择适配器与 catalog 域，
 #              不改变机制语义；提权判定只读。
 # @type:      impl

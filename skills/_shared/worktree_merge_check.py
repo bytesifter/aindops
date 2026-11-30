@@ -33,9 +33,9 @@
     三态：needed 激活 / not_needed 显式豁免（reason 非空）/ 段或层缺失视同 needed
     （未表态 = 未豁免）。计划散文不参与激活判定（机器读面权威）。
 
-判定口径（与 `and-feature-admit/references/integration-standards.md` §三 G3 一致）：
+判定口径（与 `aind-feature-admit/references/integration-standards.md` §三 G3 一致）：
   - change 任务完整性（`task_completeness`）：**只报数，不据此阻断**（未完成任务交人判）
-  - change 任务完整性**三态**（`completeness_verdict`，供 `and-feature-qualify` 前置门禁）：
+  - change 任务完整性**三态**（`completeness_verdict`，供 `aind-feature-qualify` 前置门禁）：
     `total == 0`（tasks.md 缺失/为空）-> `undecidable`（[禁止] 表达为 complete）；
     `incomplete > 0` -> `incomplete`；否则 `complete`。
   - 计划是唯一通道（无档位）：无计划 -> 阻断（未表态 = 未豁免）；
@@ -68,7 +68,7 @@
     「清单缺失（旧格式）」不阻断。一条分支可合法承载多个 change（无基数限制）。
 
 本模块只做**确定性判定**（文件存在性 + JSON 字段 + 代码指纹）；
-语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `and-feature-admit` AI 门禁层补充（D7）。
+语义性检查（技术方案内容完整、文档豁免有效性、OCR）由 `aind-feature-admit` AI 门禁层补充（D7）。
 
 用法:
     python worktree_merge_check.py --dir <feature worktree> [--branch <全 ref>] [--change <name>]
@@ -93,7 +93,7 @@
     { declared, review, violations }——declared = 页脚 `**形态**` 声明值（未声明 null）；
     review ∈ not_declared / passed / failed / unknown_value；violations = 越界路径清单。
     reverify 为重验指引块（design D1-D7）：机械契约唯一权威即本段，双消费 skill
-    （and-feature-qualify / and-feature-admit）指针消费，[禁止] 复述字段清单——
+    （aind-feature-qualify / aind-feature-admit）指针消费，[禁止] 复述字段清单——
     仅 allowed=false 时填充，allowed=true 恒为 null。字段：
       {
         expected_fingerprint,   判定时刻的代码树指纹（`code_fingerprint(dirpath)` 现算，
@@ -122,7 +122,7 @@
     （YYYY-MM-DD）则 dated=true（历史事实形态，语义层从宽）。白名单豁免：change 名含
     machine / rebind / repoint（指针主题，机器名即其主题）与 dev-notes/ 路径
     （exempted_changes 列出）。**条目不等于违规**：「将来时指令 vs 过去时事实」的
-    合规判定交 and-feature-assess（gate-rubric；判据权威 `./norms/flow/AGENTS-deploy.md`
+    合规判定交 aind-feature-assess（gate-rubric；判据权威 `./norms/flow/AGENTS-deploy.md`
     §九 三态口径）。本字段 fail-open：独立 advisory 字段，不进 reasons / notes、
     不影响 allowed，调用方 [必须] 随报告透出。
 """
@@ -154,10 +154,10 @@ TRIAD_FILES = (
 # 需求项标识与互引锚（§1.8：requirements 条目带 R-<n>，test-plan 以该标识引用）
 RE_R_ITEM = re.compile(r"R-\d+")
 
-# 三件套补课方式（F-77）：生产者 = `and-iteration-draft`（只读起草 + 人确认分层表态）。
+# 三件套补课方式（F-77）：生产者 = `aind-iteration-draft`（只读起草 + 人确认分层表态）。
 # 缺件时随 reasons 追加一条，执行者据此可直接起草，而非手写补齐。
 TRIAD_REMEDY_HINT = (
-    "三件套起草方式：`/and-iteration-draft`（输入 change 工件 + 本轮 diff）起草 → "
+    "三件套起草方式：`/aind-iteration-draft`（输入 change 工件 + 本轮 diff）起草 → "
     "人确认分层表态 → 重跑门禁；手写仅在无 change / 无法派生时经人判"
 )
 
@@ -930,7 +930,7 @@ BOOTSTRAP_RULE_FILES = (
     "skills/_shared/worktree_merge_check.py",
     "skills/_shared/references/evidence-contract.md",
     "skills/_shared/references/gate-rubric.md",
-    "skills/and-feature-qualify/references/verify-standards.md",
+    "skills/aind-feature-qualify/references/verify-standards.md",
 )
 
 
@@ -1758,7 +1758,7 @@ def task_completeness(change_dir):
     """change 任务完整性：读 change 目录下 `tasks.md`，统计 done/total。
 
     计数全部任务行（`- [x]` / `- [ ]`）。返回 `{total, done, incomplete}`。
-    供 and-feature-qualify 前置门禁与 and-feature-admit 判定**读取**（只报数，不阻断；是否阻断由 SKILL 层人判）。
+    供 aind-feature-qualify 前置门禁与 aind-feature-admit 判定**读取**（只报数，不阻断；是否阻断由 SKILL 层人判）。
     """
     tasks_file = Path(change_dir) / "tasks.md"
     if not tasks_file.is_file():
@@ -1808,7 +1808,7 @@ def task_categories(change_dir):
 
 
 def completeness_verdict(change_dir):
-    """change 完整性判定（供 `and-feature-qualify` 前置门禁消费）。
+    """change 完整性判定（供 `aind-feature-qualify` 前置门禁消费）。
 
     在 `task_completeness` 的报数之上补 `verdict` / `reason`（**增量字段**，报数不变）：
       - `total == 0`（tasks.md 缺失或为空）-> `undecidable`：任务数不可信，
@@ -1897,7 +1897,7 @@ def _machine_pointer(dirpath):
 
 # 机器取值声明面化信号（change add-machine-pinning-guard，design D2/D3）：机械只出
 # 原始信号（条目 + dated 标注），「将来时指令 vs 过去时事实」的合规判定交
-# and-feature-assess（gate-rubric）；白名单豁免指针主题 change 与 dev-notes/ 路径；
+# aind-feature-assess（gate-rubric）；白名单豁免指针主题 change 与 dev-notes/ 路径；
 # fail-open：独立字段，不进 reasons / notes、不改 allowed。
 # 判据权威：./norms/flow/AGENTS-deploy.md §九「change 工件的机器取值口径（三态）」。
 _RE_MACHINE_NUMBER = re.compile(r"\b[12]\d\d\b")
@@ -1914,7 +1914,7 @@ def machine_pinning_findings(dirpath, carried, ref="HEAD"):
     proposal / design / tasks：行内机器式数字 ∧ 机器关键词 -> 条目；日期锚标注
     `dated`（历史事实形态）。返回 `{"items": [...], "exempted_changes": [...]}`；
     文件读不到 / 解析异常逐项跳过（fail-open）。**条目不等于违规**——合规判定
-    （将来时指令 / 过去时事实）由 and-feature-assess 按规范口径语义判定。
+    （将来时指令 / 过去时事实）由 aind-feature-assess 按规范口径语义判定。
     """
     items = []
     exempted = []
@@ -2465,7 +2465,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         )
 
     # 机器取值声明面化信号（advisory，design D2/D3）：机械出原始信号，不进
-    # reasons / notes、不改 allowed；合规判定交 and-feature-assess（§九 三态口径）。
+    # reasons / notes、不改 allowed；合规判定交 aind-feature-assess（§九 三态口径）。
     machine_pinning = machine_pinning_findings(dirpath, binding["carried"], ref=ref)
     stray = stray_files_state(dirpath)
     if stray["state"] == "violation":
@@ -2533,7 +2533,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         # `none` = 照旧三层全跑（多分支轮 / diff 触被测面 / 指纹不等 / 不可判）
         "t2_short_circuit": t2_short,
         # 机器取值声明面化信号（advisory，design D2/D3）：独立字段，fail-open，
-        # 不进 reasons / notes、不改 allowed；合规判定交 and-feature-assess
+        # 不进 reasons / notes、不改 allowed；合规判定交 aind-feature-assess
         "machine_pinning": machine_pinning,
         # gate-changing change 的 bootstrap 触发面（design D3）：advisory 不阻断；
         # 需要 bootstrap 时由 qualify / admit 落「双指纹留痕 + 合并后 master 复核」
@@ -2608,7 +2608,7 @@ def main():
     ap.add_argument("--changes-dir", default="openspec/changes",
                     help="openspec changes 目录相对路径（定位 change tasks.md，默认 openspec/changes）")
     ap.add_argument("--completeness-only", action="store_true",
-                    help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 and-feature-qualify 前置门禁消费）")
+                    help="只输出 change 任务完整性三态判定（complete/incomplete/undecidable，供 aind-feature-qualify 前置门禁消费）")
     ap.add_argument("--profile", default="delivery", choices=["delivery", "smoke", "removal"],
                     help="验收档：delivery（全量）/ smoke（证据强度放宽）/ removal（受控废弃：三件套与四关系豁免、只保移除清单）")
     ap.add_argument("--ref", default="HEAD",

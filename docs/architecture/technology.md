@@ -10,7 +10,7 @@
 
 | 技术 | 用途 | 落点（可指认） |
 |------|------|----------------|
-| TypeScript | 自举安装器 CLI（npm 包 `@aindops/cli`，bin `and`，`tsc` 构建） | `../../cli/`（`src/` · `templates/` · `package.json`） |
+| TypeScript | 自举安装器 CLI（npm 包 `@aindops/cli`，bin `aind`，`tsc` 构建） | `../../cli/`（`src/` · `templates/` · `package.json`） |
 | node --test | CLI 自身单元测试 | `../../cli/test/*.test.mjs` |
 | Python | skill 共享判定引擎与一致性检查器 | `../../skills/_shared/`（`worktree_*.py` · `iteration_metrics.py` · `skill_cache.py`） |
 | pytest | 引擎与检查器单元测试 | `../../skills/_shared/tests/`（`test_*.py`） |
@@ -45,7 +45,7 @@
 | `check_no_action_verbs.py` · `check_no_loose_defaults.py` · `check_ns_normalization.py` · `check_skill_residue.py` · `check_skill_self_ref.py` | 职责见各脚本内注释与规范引用，未逐一并入本文 |
 | `test_*.py` | 引擎与检查器单元测试（pytest 运行） |
 
-落点统一在 `../../skills/_shared/tests/`；收口套件与 `and-norm-audit` 按绝对路径调用（`../../AGENTS.md` §六）。
+落点统一在 `../../skills/_shared/tests/`；收口套件与 `aind-norm-audit` 按绝对路径调用（`../../AGENTS.md` §六）。
 
 1.3 目标增量（待后续 change 实现，不在本 change 改 checker）：
 

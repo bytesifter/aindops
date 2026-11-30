@@ -2,10 +2,10 @@
 
 ## 1. 定位与读者
 
-- **本文**：`and-feature-assess` 的**技术方案投影**——输入、输出、判据、与流程的边界。
+- **本文**：`aind-feature-assess` 的**技术方案投影**——输入、输出、判据、与流程的边界。
 - **读者**：qualify / admit 作者、评审者。
 - **环位置**：实现环内部；判定器只服务实现环的准出 / 准入，不构成独立环。
-- **不覆盖**：判据正文见 [`../../skills/_shared/references/gate-rubric.md`](../../../skills/_shared/references/gate-rubric.md)；skill 行为见 [`../../skills/and-feature-assess/SKILL.md`](../../../skills/and-feature-assess/SKILL.md)。
+- **不覆盖**：判据正文见 [`../../skills/_shared/references/gate-rubric.md`](../../../skills/_shared/references/gate-rubric.md)；skill 行为见 [`../../skills/aind-feature-assess/SKILL.md`](../../../skills/aind-feature-assess/SKILL.md)。
 
 ## 2. 为什么提取
 

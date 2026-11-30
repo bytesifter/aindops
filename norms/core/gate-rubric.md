@@ -1,7 +1,7 @@
 # 准入准出判定 rubric（gate-rubric）
 > 类型：**契约**
 
-本文件是 `and-feature-assess` 的**语义判据唯一权威**：定义机械面 / 语义面、findings schema、建议处置与边界。机械事实由 `../worktree_merge_check.py` 产出；放行动作归流程，本文件与评估器都不做 gate。
+本文件是 `aind-feature-assess` 的**语义判据唯一权威**：定义机械面 / 语义面、findings schema、建议处置与边界。机械事实由 `../worktree_merge_check.py` 产出；放行动作归流程，本文件与评估器都不做 gate。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
@@ -49,7 +49,7 @@
 | `allowed=false`（判定器身份不一致） | `evidence.engine_identity` | `fail` |
 
 - **口径三态**（`comparable` / `incomparable` / `missing` / `stale`）由引擎 `reasons` 透出；`incomparable` 的 reason [必须] 含双方 `scheme` 与指纹前 7 位（契约 `./evidence-contract.md` §二）。
-- **`eligibility` 三态**（引擎 `closeout_eligibility`；编排位置见 `./closeout-orchestration.md` §一）：`eligible` 走原闭环；`evidence-refresh` 走轻路径（同树重取证，不重走全层、T2 不重跑，结论记 `refreshed`）；`no-closeout-object` 停在原地（[禁止] 自行删除载体，交 `and-env-tidy`）。**fail-closed 默认 = `eligible`**（任一条件不可判不判成不达标）；可减面复用声明面 `gate.paths`，[禁止] 另存前缀清单。
+- **`eligibility` 三态**（引擎 `closeout_eligibility`；编排位置见 `./closeout-orchestration.md` §一）：`eligible` 走原闭环；`evidence-refresh` 走轻路径（同树重取证，不重走全层、T2 不重跑，结论记 `refreshed`）；`no-closeout-object` 停在原地（[禁止] 自行删除载体，交 `aind-env-tidy`）。**fail-closed 默认 = `eligible`**（任一条件不可判不判成不达标）；可减面复用声明面 `gate.paths`，[禁止] 另存前缀清单。
 - **`stray_files` 分阶与执行腿**（判据唯一实现 = `skills/_shared/tests/check_stray_files.py`，判据正文 = `./norms/core/AGENTS-project.md` §5.2）：**一阶**（本 change 落地轮）违规只进 `notes`、不改 `allowed`；**阻断形态**（`fail`）须在「准出前提交面已闭合」的前提成立后启用——否则测试夹具的合法未跟踪件会全线误拦（本 change 实测边界）。执行腿分档：检测面 [禁止] 删除任何件；清理与删除仍须经 `./safety-redlines.md` §三 授权通道，或由处置人 `git add` / 迁入 `temp/`。
 - **判定器身份**：引擎入口自校验「判定器文件 ≡ `HEAD` blob」；不一致即 `allowed=false`（reason 含「判定器与 HEAD 不一致」），[禁止] 把工作区版本当作判定依据（design D4）。
 

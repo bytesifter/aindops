@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/mode-schema.md @ 75618c63c633 -->
+<!-- andops:snapshot from norms/core/mode-schema.md @ 273cec822054 -->
 # mode 声明 schema（mode 类型契约）
 > 类型：**契约**
 
@@ -51,7 +51,7 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 
 `../tests/check_skill_contracts.py` 的 `mode_issues()` 断言：
 
-1. 每个 `and-*` skill（占位除外）含 `**模式**` 表。
+1. 每个 `aind-*` skill（占位除外）含 `**模式**` 表。
 2. 至少一行 mode；`id` 非空且同 skill 内唯一。
 3. `type` ∈ {`流程`, `能力`}。
 4. 流程行 `终态` 与 `门` 非 `—`；能力行两者为 `—`。

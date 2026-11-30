@@ -8,7 +8,7 @@
 
 ## 2. 对象与 owner
 
-对象类型、`lifetime`（ephemeral / durable / released）与 `owner`（repo / host / machine）以 A 表为唯一权威；回收动作只作用于 `ephemeral`。每对象一个主回收（admit，本轮）与一个兜底（`and-feature-discard`，漏项 / 存量）；**会话由 admit / tidy 收口**（`archive-session`：经宿主工具直驱，工具不可用回退宿主 UI；discard 经逐对象授权后执行 `delete-session`），tidy 不删除会话。
+对象类型、`lifetime`（ephemeral / durable / released）与 `owner`（repo / host / machine）以 A 表为唯一权威；回收动作只作用于 `ephemeral`。每对象一个主回收（admit，本轮）与一个兜底（`aind-feature-discard`，漏项 / 存量）；**会话由 admit / tidy 收口**（`archive-session`：经宿主工具直驱，工具不可用回退宿主 UI；discard 经逐对象授权后执行 `delete-session`），tidy 不删除会话。
 
 ## 3. 授权三档
 

@@ -13,8 +13,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-QUALIFY = ROOT / "skills/and-feature-qualify/references/verify-standards.md"
-ADMIT = ROOT / "skills/and-feature-admit/references/integration-standards.md"
+QUALIFY = ROOT / "skills/aind-feature-qualify/references/verify-standards.md"
+ADMIT = ROOT / "skills/aind-feature-admit/references/integration-standards.md"
 
 STANDARDS = {"qualify": QUALIFY, "admit": ADMIT}
 

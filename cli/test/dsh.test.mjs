@@ -36,7 +36,7 @@ test("init --target dsh：技能落 .dsh/skills、无 commands 面、manifest �
     );
     assert.equal(result.code, 0, result.stderr);
 
-    assert.equal(await exists(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md")), true);
+    assert.equal(await exists(path.join(project, ".dsh", "skills", "aind-foo", "SKILL.md")), true);
     assert.equal(await exists(path.join(project, ".dsh", "skills", "_shared", "util.md")), true);
     assert.equal(await exists(path.join(project, ".dsh", "commands")), false);
     assert.equal(await exists(path.join(project, ".dsh", "aindops.yaml")), true);
@@ -48,7 +48,7 @@ test("init --target dsh：技能落 .dsh/skills、无 commands 面、manifest �
     assert.deepEqual(read.manifest?.targets, ["dsh"]);
     const faces = manifestFaces(read.manifest);
     assert.deepEqual(faces.dsh.commands, []);
-    assert.deepEqual(faces.dsh.skills, ["and-foo", "_shared"]);
+    assert.deepEqual(faces.dsh.skills, ["aind-foo", "_shared"]);
   } finally {
     await cleanup(root);
   }

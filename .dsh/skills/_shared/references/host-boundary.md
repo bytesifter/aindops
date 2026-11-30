@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/host-boundary.md @ b5ac19a702fe -->
+<!-- andops:snapshot from norms/core/host-boundary.md @ 629932abc29a -->
 # 宿主边界表（host-boundary）
 > 类型：**契约**
 
@@ -32,7 +32,7 @@
 |---|---|---|---|---|---|---|---|---|
 | local-worktree | 对象 | 双轨 | AINDops面 | AINDops面 | AINDops面 | N/A（随 admit / tidy 链触发） | AINDops面 | 供给双轨：入口 `supply-worktree`（git）与宿主 `create_worktree` 并存，双轨期裁决恒在 qualify / admit；观测归属判定 [必须] 对拍宿主会话事实（F-95 消费点） |
 | feature-branch | 对象 | 双轨 | AINDops面 | AINDops面 | AINDops面 | N/A（随 qualify 链） | AINDops面 | 供给双轨：git 派生（`norms/flow/AGENTS-deploy.md` §分支派生）与宿主 `create_worktree -b` 并存；分支生命周期语义权仍在 git 面 |
-| session | 对象 | N/A（宿主生成，AINDops 不建模创建） | 宿主通道 | AINDops面 | 宿主通道 | AINDops面 | AINDops面 | 观测：会话目录 + 归档状态为宿主权威事实源；归档执行：经 `archive_session` 工具直驱，工具缺失 / 语义不符回退宿主 UI（能力登记表 `session_archive=tool/host-ui`）；固化：游离态固化归 and-feature-qualify（F-95 对拍口径）；时机触发：现无独立触发面，D-19 立项后此格裁决升级 |
+| session | 对象 | N/A（宿主生成，AINDops 不建模创建） | 宿主通道 | AINDops面 | 宿主通道 | AINDops面 | AINDops面 | 观测：会话目录 + 归档状态为宿主权威事实源；归档执行：经 `archive_session` 工具直驱，工具缺失 / 语义不符回退宿主 UI（能力登记表 `session_archive=tool/host-ui`）；固化：游离态固化归 aind-feature-qualify（F-95 对拍口径）；时机触发：现无独立触发面，D-19 立项后此格裁决升级 |
 | child-session | 预留 | N/A（宿主生成，随父编排） | 宿主通道 | AINDops面 | N/A（宿主无子会话归档通道；回收随父级联或豁免记因，F-138 口径） | N/A（随父） | AINDops面 | **预留行（F-151 落地后生效，行集守卫白名单豁免）**：三型细分归 F-151 design；归档通道补齐后按能力协商升「宿主通道」 |
 | scheduled-trigger | 设施 | 宿主通道 | AINDops面 | AINDops面 | N/A（宿主生命周期自管） | 宿主通道 | AINDops面 | 设施行（非 A 表对象）：rrule 定时投递为宿主原生能力；触发后「跑什么 / 是否跑」裁决恒在 AINDops；D-19 立项时裁决是否升格为 A 表对象 |
 | subagent-orchestration | 设施 | 宿主通道 | 宿主通道 | N/A（产物入 git 归 commit / session 面） | N/A（宿主无子会话独立归档通道） | N/A（随编排生命周期） | N/A（编排受宿主语义约束） | 设施行（非 A 表对象）：编排树 / 消息 / fork 为宿主原生；子代理无独立归档通道——随父级联（F-138 / F-151 消费） |

@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/clean
+# @component: aind-localenv/scripts/lib/clean
 # @desc:      清理执行（clean）——门判定、逐目标复验、deny-list 地板、
 #              边界校验、删除容错记账、report-only 短路。
 #              只处理已过 scan 的候选；边界与地板在删除时刻再次强制。

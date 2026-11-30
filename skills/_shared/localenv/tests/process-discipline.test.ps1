@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/process-discipline
+# @component: aind-localenv/tests/process-discipline
 # @desc:      测试载体契约——入口调用器的超时强杀、退出码透传、
 #              输出捕获与「失败不留后台进程」；防止再次出现无界子进程孤儿。
 # @type:      test

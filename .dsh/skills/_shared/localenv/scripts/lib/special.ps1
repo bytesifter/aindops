@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/special
+# @component: aind-localenv/scripts/lib/special
 # @desc:      特殊域机制实现——OS 专有对象按 catalog 参数列的专有标识分派。
 #              每个处理器返回 { ok, reason, reclaimed_bytes }；判断（能否删）
 #              由 clean 的门负责，本文件只做「按声明执行」并回报结果。

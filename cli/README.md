@@ -1,8 +1,8 @@
 # @aindops/cli — AINDops 自举安装器
 
-AINDops 的安装器：把团队规范入口（AGENTS.md 指针）、and-* skill 命令、and-* skills 副本部署到目标项目的**宿主目录**（`opencode` 宿主 → `.opencode/`；`dsh` 宿主 → `.dsh/`，无命令面），随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
+AINDops 的安装器：把团队规范入口（AGENTS.md 指针）、aind-* skill 命令、aind-* skills 副本部署到目标项目的**宿主目录**（`opencode` 宿主 → `.opencode/`；`dsh` 宿主 → `.dsh/`，无命令面），随项目 git 走，团队 clone 即得完整能力（对齐 openspec 模式）。
 
-同时维护一份**用户级安装登记表**，让 `and update --all` 能反复更新全部已安装项目，而不做目录扫描或自动采纳。
+同时维护一份**用户级安装登记表**，让 `aind update --all` 能反复更新全部已安装项目，而不做目录扫描或自动采纳。
 
 ## 安装
 
@@ -18,38 +18,39 @@ npm install -g @aindops/cli
 npm pack && npm install -g ./aindops-cli-*.tgz
 ```
 
-> **源码与全局命令解耦**：全局 `and` 是**构建产物**（`cli/dist/`）。改了 `cli/src/` 后 [必须] 重新构建并重装（`npm run build && npm link` 或 `npm i -g`）才生效；`--repo <路径>` 只提供**内容**（skills / norms / AGENTS 指针），不替换 CLI 逻辑。
+> **源码与全局命令解耦**：全局 `aind` 是**构建产物**（`cli/dist/`）。改了 `cli/src/` 后 [必须] 重新构建并重装（`npm run build && npm link` 或 `npm i -g`）才生效；`--repo <路径>` 只提供**内容**（skills / norms / AGENTS 指针），不替换 CLI 逻辑。
 
 ## 快速开始
 
 ```bash
 cd <你的项目>
-and init --repo D:/code/aindops
+aind init --repo D:/code/aindops
 # 或设环境变量后省略 --repo
 export AINDOPS_REPO=D:/code/aindops
-and init
+aind init
 
 # 之后反复更新
-and update --yes
+aind update --yes
 
 # 查看登记与安装状态
-and list
+aind list
 
 # 批量更新全部登记项目（先计划，再一次确认）
-and update --all --dry-run
-and update --all
+aind update --all --dry-run
+aind update --all
 ```
 
 ## 命令表
 
 | 命令 | 作用 |
 |------|------|
-| `and init` | 在**当前目录**首次安装：AGENTS.md 指针（已有则严格中断）、command、skills、声明面、机器配置面、部署清单，并登记到安装登记表 |
-| `and update` | 更新**当前目录**的已安装项目；自动登记“已安装但未登记”的存量项目。**只更新已存在的宿主声明面**（`.opencode` / `.dsh` 中含 `aindops.yaml` 者）；清单里已卸宿主只告警跳过、不重建（`--prune-targets` 可收敛） |
-| `and update --all` | 遍历安装登记表，先为全部登记项出计划，再一次确认后逐个更新，并清理失效登记项 |
-| `and list` | 只读列出登记表结构版本、全局源、登记项与安装状态 |
-| `and forget <path>...` | 只从登记表移除索引；不删项目文件，不是排除态 |
-| `and --help` / `and --version` | 帮助 / 版本 |
+| `aind init` | 在**当前目录**首次安装：AGENTS.md 指针（已有则严格中断）、command、skills、声明面、机器配置面、部署清单，并登记到安装登记表 |
+| `aind update` | 更新**当前目录**的已安装项目；自动登记“已安装但未登记”的存量项目。**只更新已存在的宿主声明面**（`.opencode` / `.dsh` 中含 `aindops.yaml` 者）；清单里已卸宿主只告警跳过、不重建（`--prune-targets` 可收敛） |
+| `aind update --all` | 遍历安装登记表，先为全部登记项出计划，再一次确认后逐个更新，并清理失效登记项 |
+| `aind list` | 只读列出登记表结构版本、全局源、登记项与安装状态 |
+| `aind forget <path>...` | 只从登记表移除索引；不删项目文件，不是排除态 |
+| `aind upgrade` | 一次性迁移旧 `and` / `and-*` / `.andops*` 面到 `aind` / `aind-*` / `.aindops*`；下一版移除 |
+| `aind --help` / `aind --version` | 帮助 / 版本 |
 
 通用参数：
 
@@ -68,36 +69,36 @@ and update --all
 | `--all` | update | 更新安装登记表中的全部项目 |
 | `--include-worktrees` | update --all | 把 linked worktree 纳入部署（默认跳过并移出登记表） |
 
-> `and update` 只作用于当前目录；全量更新必须显式使用 `and update --all`，不提供目录扫描，也没有 `-g` / `--workspace`。
-> `and update all` 不是合法写法，会提示改用 `and update --all`。
+> `aind update` 只作用于当前目录；全量更新必须显式使用 `aind update --all`，不提供目录扫描，也没有 `-g` / `--workspace`。
+> `aind update all` 不是合法写法，会提示改用 `aind update --all`。
 
-## `and init` 做什么
+## `aind init` 做什么
 
 在**当前目录**（目标项目）执行：
 
 1. **生成 AGENTS.md 指针**：读 `cli/templates/AGENTS.md.template`，替换 `{{PROJECT_NAME}}`（当前目录名）与 `{{AINDOPS_REPO}}`（AINDops 仓库路径），生成项目 `AGENTS.md`
-2. **部署 command**（仅 `opencode` 宿主，有命令面）：按 AINDops 仓库 `skills/` 下的可分发 and-* skill 生成 `and-*.md` 到 `<宿主装配面>/commands/`
-3. **拷贝 skills**：把可分发 and-* skill 与 `_shared/` 拷贝到 `<宿主装配面>/skills/`（副本，随 git 走；`dsh` 宿主止于本步）
+2. **部署 command**（仅 `opencode` 宿主，有命令面）：按 AINDops 仓库 `skills/` 下的可分发 aind-* skill 生成 `aind-*.md` 到 `<宿主装配面>/commands/`
+3. **拷贝 skills**：把可分发 aind-* skill 与 `_shared/` 拷贝到 `<宿主装配面>/skills/`（副本，随 git 走；`dsh` 宿主止于本步）
 4. **声明面 / 机器配置面**：缺 `aindops.yaml` 时按模板生成；缺 `.opencode/machines/` 时创建并补 `.gitkeep`
 5. **部署清单**：写 `.opencode/.andops-manifest.json`，记录 faces、CLI 版本、schema 与 `agentsMdSha256`
 6. **登记**：部署成功且目标满足“已安装”判据时，写入安装登记表（`--no-register` 除外）
 
 已有 `AGENTS.md` 时 **init 严格中断**，不覆盖、不登记，提示人工先处理。
 
-## `and update` 与 `and update --all`
+## `aind update` 与 `aind update --all`
 
-单项目 `and update`：
+单项目 `aind update`：
 
 - **只更新已存在的宿主声明面**（`.opencode` / `.dsh` 中含 `aindops.yaml` 者）；清单中的已卸载宿主只告警跳过，不重建
-- **安装宿主只走 `and init`**：`update --target X` 在 X 面无声明时报错（[禁止] 借 update 安装/换宿主，那会产出双声明面）
+- **安装宿主只走 `aind init`**：`update --target X` 在 X 面无声明时报错（[禁止] 借 update 安装/换宿主，那会产出双声明面）
 - `--prune-targets` 把部署清单 `targets` 收敛为现存声明面（幂等；用于清理历史残留的已卸宿主）
-- 目标未安装 → 报错退出 1（先 `and init`）
+- 目标未安装 → 报错退出 1（先 `aind init`）
 - 已安装但未登记 → 更新并自动登记（除非 `--no-register`）
 - 已登记 → 更新并刷新 `lastUpdatedAt` / `cliVersion`；保留 `registeredAt`
 - 默认先出计划，再一次确认；`--yes` 跳过确认
 - 单项失败不自动回滚已写入内容；登记失败退出 1
 
-批量 `and update --all`：
+批量 `aind update --all`：
 
 - 只遍历登记表，不扫描目录；空登记表直接退出 0
 - 先为全部登记项出计划，再一次确认（含将清理项）；`--yes` 跳过确认
@@ -109,17 +110,17 @@ and update --all
 - **BREAKING**：linked worktree 默认**不部署**（其 `.opencode/` 由 git 检出提供，外部部署会与分支状态竞争），并在确认后移出登记表；确需批量写入时显式传 `--include-worktrees`。`--skip-worktrees` 已退役，出现即报错
 - `--repo` / `AINDOPS_REPO` 对本次批量一次性覆盖，不回写全局源
 
-## `and list` 与 `and forget`
+## `aind list` 与 `aind forget`
 
 ```bash
-and list
-and list --json
+aind list
+aind list --json
 
-and forget D:/code/old-project
-and forget D:/code/a D:/code/b --json
+aind forget D:/code/old-project
+aind forget D:/code/a D:/code/b --json
 ```
 
-`and list` 只读，报告登记表结构版本、全局源与逐项状态：
+`aind list` 只读，报告登记表结构版本、全局源与逐项状态：
 
 - `ok`：路径存在且满足已安装判据
 - `missing`：登记路径不存在（卷可达）
@@ -128,18 +129,18 @@ and forget D:/code/a D:/code/b --json
 
 v1 登记表按 v1 语义展示（含各项 `repoRoot`），**不会触发迁移**。
 
-`and forget` 只移除索引：
+`aind forget` 只移除索引：
 
 - 路径按规范化绝对路径精确匹配（Windows 大小写不敏感）
 - 未匹配路径 no-op，不报错
 - 不删除项目文件、`.opencode/`、manifest，也不写“排除态”
-- 之后在项目内执行 `and update` 会**自动重新登记**；若不想登记，用 `and update --no-register`
+- 之后在项目内执行 `aind update` 会**自动重新登记**；若不想登记，用 `aind update --no-register`
 
 ## 安装登记表
 
 默认位置：`~/.aindops/installs.json`；设置 `AINDOPS_HOME=<dir>` 可整体覆盖到 `<dir>/installs.json`。
 
-**全局源（`source.repoRoot`）行为**：登记表全局源为空时，`and init` / `and update` 的自动登记用本次解析出的源（`--repo` 或 `AINDOPS_REPO`）种下全局源；非空时不覆盖。`and init` 发现本次源与已有全局源不一致时继续部署并登记，但警告分歧及切换命令。linked worktree（`.git` 为文件）不作全局源：`and init` 需要种子时直接报错退出（exit 1），`and update` 继续更新但跳过源写入并提示改用稳定 checkout。`--no-register` 与 `--dry-run` 不写全局源。
+**全局源（`source.repoRoot`）行为**：登记表全局源为空时，`aind init` / `aind update` 的自动登记用本次解析出的源（`--repo` 或 `AINDOPS_REPO`）种下全局源；非空时不覆盖。`aind init` 发现本次源与已有全局源不一致时继续部署并登记，但警告分歧及切换命令。linked worktree（`.git` 为文件）不作全局源：`aind init` 需要种子时直接报错退出（exit 1），`aind update` 继续更新但跳过源写入并提示改用稳定 checkout。`--no-register` 与 `--dry-run` 不写全局源。
 
 ```json
 {
@@ -157,7 +158,7 @@ v1 登记表按 v1 语义展示（含各项 `repoRoot`），**不会触发迁移
 ```
 
 - **源只存一份**（`source.repoRoot`），登记项不再各存 `repoRoot`
-- v1（逐条 `repoRoot`）仍可读：`and list` 按 v1 展示且不迁移；任何写操作一律落 v2
+- v1（逐条 `repoRoot`）仍可读：`aind list` 按 v1 展示且不迁移；任何写操作一律落 v2
 - v1→v2 迁移：取数组顺序中第一条"有效且非 linked worktree"的 `repoRoot` 作为全局源；无则 `null`
 - 登记表只做索引，不复制项目 `.opencode/.andops-manifest.json` 的部署面
 - 目录尽力 `0700`、文件尽力 `0600`；写入走独占锁 + 同目录临时文件 `rename`，并发登记不丢项
@@ -171,23 +172,23 @@ v1 登记表按 v1 语义展示（含各项 `repoRoot`），**不会触发迁移
 
 | 场景 | 优先级 |
 |------|--------|
-| `and update`（单项目） | `--repo` > `AINDOPS_REPO` > 全局 `source.repoRoot` > 报错 |
-| `and init` | `--repo` > `AINDOPS_REPO` > 报错（不回退全局源） |
-| `and update --all` | `--repo` / `AINDOPS_REPO` 一次性覆盖；否则使用全局源 |
+| `aind update`（单项目） | `--repo` > `AINDOPS_REPO` > 全局 `source.repoRoot` > 报错 |
+| `aind init` | `--repo` > `AINDOPS_REPO` > 报错（不回退全局源） |
+| `aind update --all` | `--repo` / `AINDOPS_REPO` 一次性覆盖；否则使用全局源 |
 
 写入规则：
 
 | 动作 | 何时写 | 结果 |
 |------|--------|------|
-| 种子 | `and init`、`and update` 的自动登记，且全局源为空 | 写入本次源（`--repo` 或 `AINDOPS_REPO` 均可） |
-| 重钉 | 单项目显式 `and update --repo <path>` | 覆盖全局源（影响全部登记项） |
+| 种子 | `aind init`、`aind update` 的自动登记，且全局源为空 | 写入本次源（`--repo` 或 `AINDOPS_REPO` 均可） |
+| 重钉 | 单项目显式 `aind update --repo <path>` | 覆盖全局源（影响全部登记项） |
 | 不写 | `AINDOPS_REPO` 覆盖、`--all --repo`、`--no-register`、`--dry-run` | 保持原值 |
 
-- `and init` 已有全局源时**不覆盖**；本次源不同会警告，并提示用 `and update --repo <本次源>` 切换
+- `aind init` 已有全局源时**不覆盖**；本次源不同会警告，并提示用 `aind update --repo <本次源>` 切换
 - 写入前校验：源必须是**主 checkout**；linked worktree 不会被写成全局源
-  - `and init` 需要种子而源是 worktree → 直接报错（`--no-register` 可只安装不登记）
-  - `and update --repo <worktree>` → 照常更新，但跳过写源并警告
-- 换源后，各项目 `AGENTS.md` 指针里的源路径由下一次 `and update` 刷新（blocked 的项目不会自动跟随）
+  - `aind init` 需要种子而源是 worktree → 直接报错（`--no-register` 可只安装不登记）
+  - `aind update --repo <worktree>` → 照常更新，但跳过写源并警告
+- 换源后，各项目 `AGENTS.md` 指针里的源路径由下一次 `aind update` 刷新（blocked 的项目不会自动跟随）
 
 ## 多项目接入与日常更新
 
@@ -195,36 +196,36 @@ v1 登记表按 v1 语义展示（含各项 `repoRoot`），**不会触发迁移
 
 ```bash
 export AINDOPS_REPO=D:/code/aindops
-cd D:/code/myagent   && and init --yes      # 第一次 init 种下全局源
-cd D:/code/mynewapi  && and init --yes      # 源已相同：静默
-cd D:/code/legacy    && and update --repo D:/code/aindops --yes   # 存量已装项目：更新并自动登记
-and list
-and update --all --dry-run
-and update --all
+cd D:/code/myagent   && aind init --yes      # 第一次 init 种下全局源
+cd D:/code/mynewapi  && aind init --yes      # 源已相同：静默
+cd D:/code/legacy    && aind update --repo D:/code/aindops --yes   # 存量已装项目：更新并自动登记
+aind list
+aind update --all --dry-run
+aind update --all
 ```
 
 日常：
 
 ```bash
-and update --all                   # 计划 -> 确认 -> 清理失效项 -> 逐个更新
-and update --all --include-worktrees  # 显式纳入 linked worktree（默认跳过）
+aind update --all                   # 计划 -> 确认 -> 清理失效项 -> 逐个更新
+aind update --all --include-worktrees  # 显式纳入 linked worktree（默认跳过）
 ```
 
-新增一个项目：源相同静默；源不同则保留原源并警告——切换全局源用 `and update --repo <新源>`，一次性安装用 `--no-register`。
+新增一个项目：源相同静默；源不同则保留原源并警告——切换全局源用 `aind update --repo <新源>`，一次性安装用 `--no-register`。
 
-换源：`and update --repo <新>` 重钉全局源；`--all --repo` / `AINDOPS_REPO` 只覆盖本轮。换源后各项目 `AGENTS.md` 指针在下一次 update 时刷新。
+换源：`aind update --repo <新>` 重钉全局源；`--all --repo` / `AINDOPS_REPO` 只覆盖本轮。换源后各项目 `AGENTS.md` 指针在下一次 update 时刷新。
 
 worktree：不能作为安装目标——`.opencode/` 由 git 检出提供，部署会覆盖分支状态。批量默认跳过并移出登记表；确需批量写入时用 `--include-worktrees`。worktree 内需要最新 `.opencode` 时，在主工作树更新后由 git 传递。
 
 ## 安全边界
 
-- **脏源默认阻止**：`and update` 检测源仓库 `skills/` 是否有未提交改动（`git status --porcelain -- skills`）；有则 blocked，`--allow-dirty-source` 放行
+- **脏源默认阻止**：`aind update` 检测源仓库 `skills/` 是否有未提交改动（`git status --porcelain -- skills`）；有则 blocked，`--allow-dirty-source` 放行
 - **源仓库自身豁免**：目标就是源仓库时不做脏源阻止（避免无法更新自己）
 - **git 不可用 / 非 git 工作树**：警告并继续
 - **目标项目脏**：仅警告，不阻止；CLI 不执行 `git commit` / `git push`
-- **linked worktree 不是安装目标**：`and init` / `and update` 在 linked worktree 内直接报错退出 1、零写入；`and update --all` 默认跳过并在确认后移出登记表（检测 `.git` 文件 → `gitdir:` → `commondir`）；仅 `--include-worktrees` 显式纳入
+- **linked worktree 不是安装目标**：`aind init` / `aind update` 在 linked worktree 内直接报错退出 1、零写入；`aind update --all` 默认跳过并在确认后移出登记表（检测 `.git` 文件 → `gitdir:` → `commondir`）；仅 `--include-worktrees` 显式纳入
 - **不触碰** `openspec-*` / `opsx-*`；不提交、不推送任何项目改动
-- **`and-` 命名空间保留**：CLI 只管理 `.opencode/commands/and-*.md` 与 `.opencode/skills/and-*` / `_shared/`，其余内容不清理
+- **`aind-` 命名空间保留**：CLI 只管理 `.opencode/commands/aind-*.md` 与 `.opencode/skills/aind-*` / `_shared/`，其余内容不清理
 
 ## AGENTS.md 归属
 
@@ -245,14 +246,14 @@ update 的分类：
 
 - `blocked` 不阻塞其他面；其他面有更新时整体报告 `partial`，否则 `blocked`
 - `blocked` 时保留 manifest 原哈希
-- `--force-agents` 仅 update 可用：把 `blocked` 转为 `refresh` 并写新哈希；`and init --force-agents` 报错
-- `and init` 遇已有 AGENTS.md 仍严格中断，不做智能判断
+- `--force-agents` 仅 update 可用：把 `blocked` 转为 `refresh` 并写新哈希；`aind init --force-agents` 报错
+- `aind init` 遇已有 AGENTS.md 仍严格中断，不做智能判断
 
 内容规范化：去 BOM、CRLF/CR → LF、逐行去尾随空白、折叠尾部空行、保留一个结尾换行；因此仅换行符或尾随空白差异不会触发刷新或 blocked。
 
 ## 输出与退出码
 
-- `--json`：stdout 只输出一个 JSON 文档，进度与警告走 stderr；`and update --json` 非 `--dry-run` 时必须同时 `--yes`
+- `--json`：stdout 只输出一个 JSON 文档，进度与警告走 stderr；`aind update --json` 非 `--dry-run` 时必须同时 `--yes`
 - 致命错误在 `--json` 下也以 JSON 输出（`{"command": ..., "ok": false, "error": {"message": ...}}`）
 - `--dry-run`：只 plan、不确认、不写项目 / 登记表，也不创建 `AINDOPS_HOME`
 - `--strict`：单项目与批量都在 `blocked` / `partial`（批量另含 `unreachable` / `failed`）时退出 1；`pruned` 与 `skipped` 不算失败
@@ -267,7 +268,7 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 | `{{PROJECT_NAME}}` | 目标项目目录名 |
 | `{{AINDOPS_REPO}}` | AINDops 仓库路径（规范化绝对路径） |
 
-修改模板后执行 `and update` 重新生成。command 模板为 `cli/templates/command.md`，声明面模板为 `cli/templates/aindops.yaml.template`。
+修改模板后执行 `aind update` 重新生成。command 模板为 `cli/templates/command.md`，声明面模板为 `cli/templates/aindops.yaml.template`。
 
 ## 迁移存量项目（`D:\code` 示例）
 
@@ -276,48 +277,48 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 1. **构建当前 CLI**：在 AINDops 主 checkout 的 `cli/` 执行 `npm run build`（`bin/and.js` 加载 `dist/index.js`）
 2. **核对清单**：
    ```bash
-   and list
-   and update --all --dry-run
+   aind list
+   aind update --all --dry-run
    ```
 3. **已安装项目逐个登记**（在项目内执行）：
    ```bash
    cd D:/code/myagent
-   and update --repo D:/code/aindops --yes
+   aind update --repo D:/code/aindops --yes
    ```
    对每个已安装项目重复；成功后自动登记。
 4. **`py-example`**：其 `AGENTS.md` 指向已删除的 worktree。先人工处理 `AGENTS.md`（备份/删除），再：
    ```bash
    cd D:/code/py-example
-   and init --repo D:/code/aindops --yes
+   aind init --repo D:/code/aindops --yes
    ```
 5. **`go-example`**：自定义 `AGENTS.md`，暂缓接入；如要接入，先人工确认是否保留自定义内容，再按 blocked / `--force-agents` 策略处理。
 6. **`offline_models`**：无 AINDops 标记，排除，不登记。
 7. **批量复核与执行**：
    ```bash
-   and update --all --dry-run
-   and update --all --yes
+   aind update --all --dry-run
+   aind update --all --yes
    ```
 
 ## 回滚
 
-- **只移除登记**：`and forget <path>`；项目文件保持不变
-- **恢复某个项目的部署面**：用项目自己的 git 回退 `.opencode/` 与 `AGENTS.md`，再按需重新 `and init` / `and update`
-- **回退 CLI 版本**：切回上一版代码，在 `cli/` 重新 `npm run build` / `npm link`。若上一版不认识 v2 登记表，先备份 `~/.aindops/installs.json`，再把 `source.repoRoot` 回填到各登记项的 `repoRoot`（或删除登记表后逐个 `and update --repo <源>`）
+- **只移除登记**：`aind forget <path>`；项目文件保持不变
+- **恢复某个项目的部署面**：用项目自己的 git 回退 `.opencode/` 与 `AGENTS.md`，再按需重新 `aind init` / `aind update`
+- **回退 CLI 版本**：切回上一版代码，在 `cli/` 重新 `npm run build` / `npm link`。若上一版不认识 v2 登记表，先备份 `~/.aindops/installs.json`，再把 `source.repoRoot` 回填到各登记项的 `repoRoot`（或删除登记表后逐个 `aind update --repo <源>`）
 - 如需重置登记表，先备份 `~/.aindops/installs.json`，再删除；CLI 下次写入会重新创建（损坏文件不会被自动重建）
 
 ## 注意
 
 - **多宿主**：`--target opencode`（默认，命令面 + 技能副本）或 `dsh`（仅技能副本，无命令面）；部署清单为**单份**，落在声明面根（含 `aindops.yaml` 的宿主目录），以 `targets` 数组与逐宿主 `faces` 记录已装宿主
-- **`and update` 默认遍历全部已装宿主**（按 manifest 的 `targets`）；`--target` 显式只更一个
-- **声明面根**（`.opencode/` 或 `.dsh/`，含 `aindops.yaml` 者）：`aindops.yaml` / `machines/` / `exec-env.local.env` / 部署清单一律落在其下；两者同时存在判「声明面分裂」（`and-env-diagnose` 记红，CLI 取先存在者）
+- **`aind update` 默认遍历全部已装宿主**（按 manifest 的 `targets`）；`--target` 显式只更一个
+- **声明面根**（`.opencode/` 或 `.dsh/`，含 `aindops.yaml` 者）：`aindops.yaml` / `machines/` / `exec-env.local.env` / 部署清单一律落在其下；两者同时存在判「声明面分裂」（`aind-env-diagnose` 记红，CLI 取先存在者）
 - **宿主信息权威分工**：装配面布局（`hostDir` / `skillsSubdir` / `commandsSubdir` / `machinesSubdir` / `manifestFile`）以 `cli/src/hosts.ts` 的 `HOST_PROFILES` 为唯一权威；声明面根候选目录（`dirs` / `marker`）以 `norms/agents-defaults.yaml` 的 `hosts` 段为唯一权威（读者 `declaration_root.py` / `declaration_root.sh`）。两处互指、不复述
-- **存量全局配置**：CLI 不写 opencode 全局配置；历史全局 `and-*.md` 与全局 `skills` 数组可按需手动清理
-- **项目侧副本**：`.opencode/skills/` 是副本，随项目 git 走；更新由 `and update` 负责
+- **存量全局配置**：CLI 不写 opencode 全局配置；历史全局 `aind-*.md` 与全局 `skills` 数组可按需手动清理
+- **项目侧副本**：`.opencode/skills/` 是副本，随项目 git 走；更新由 `aind update` 负责
 
 ## 团队层规范：单源指针（不复制）
 
-- **送达**：`core` / `flow` / `team` 均住 AINDops 仓，目标项目根 `AGENTS.md` 持指针；`and init` 生成指针，`and update` 刷新指针。`[禁止]` 把规范正文复制进项目（判据见 `../AGENTS.md` §二）。
-- **项目层**：`and init` 脚手架 `<项目>/norms/project/`（空目录 + 说明），`and update` 不写其中内容；项目特例由项目维护（`norms/project/AGENTS-*.md`）。
-- **存量迁移（3.x BREAKING）**：旧 `norms/business/`、`norms/defaults/` 副本由 `and update` 一次性迁移——未改动副本删除、已改动副本移入 `norms/project/`（内容不改）、判不了即保留并记原因；`.andops-norms.json` 基线退役。迁移计划在 `--dry-run` 输出「规范副本」行，可预览。
+- **送达**：`core` / `flow` / `team` 均住 AINDops 仓，目标项目根 `AGENTS.md` 持指针；`aind init` 生成指针，`aind update` 刷新指针。`[禁止]` 把规范正文复制进项目（判据见 `../AGENTS.md` §二）。
+- **项目层**：`aind init` 脚手架 `<项目>/norms/project/`（空目录 + 说明），`aind update` 不写其中内容；项目特例由项目维护（`norms/project/AGENTS-*.md`）。
+- **存量迁移（3.x BREAKING）**：旧 `norms/business/`、`norms/defaults/` 副本由 `aind update` 一次性迁移——未改动副本删除、已改动副本移入 `norms/project/`（内容不改）、判不了即保留并记原因；`.andops-norms.json` 基线退役。迁移计划在 `--dry-run` 输出「规范副本」行，可预览。
 - **参数**：`--force-norms` 已退役（接受但空操作，仅告警），保留仅为不破坏既有脚本。
 - **模板源**：`cli/templates/norms/team/` 仅作存量迁移的「未改动」比对基线（旧内容），[禁止] 作为分发源回写项目。

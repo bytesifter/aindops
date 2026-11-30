@@ -44,20 +44,20 @@ e2e 层为部署域全动词演练：按 `build → up → check → smoke → r
 
 - 派生唯一实现：`ns_derive`（`deploy/deploy.sh:254-263`）→ `<namespace>[-<ns_prefix>]-<分支归一>`（归一 = 小写、非字母数字转 `-`、折叠连续 `-`、去首尾；超 63 截断 + 8 位哈希）。本仓 `namespace: aindops`、`ns_prefix` 空（`deploy/project.yaml:14`、`:18`）。
 - `--branch` 缺省由分发层一次性填充：`deploy/deploy.sh:1906-1907` 取当前分支；detached 树退化为 `detached-<HEAD 短 SHA>`（**不是**证据指纹 `fp8`——`fp8` 是被测树指纹前 8 位）。接受 `--branch` 的动词：`up` / `test` / `wait` / `recycle`。
-- 因此「不传 `--branch`」不报缺参，而是静默按当前树派生。T2 树按 `skills/and-feature-admit/references/integration-standards.md` §8.1 恒为 detached，缺省派生的 ns 与提交侧（`--branch master`）不一致，`wait` / `test --collect` 会报「不在预期 ns」。
+- 因此「不传 `--branch`」不报缺参，而是静默按当前树派生。T2 树按 `skills/aind-feature-admit/references/integration-standards.md` §8.1 恒为 detached，缺省派生的 ns 与提交侧（`--branch master`）不一致，`wait` / `test --collect` 会报「不在预期 ns」。
 - 可执行处置：在 detached 树内对等待 / 收证显式传提交侧分支——`wait --job <句柄> --branch master`、`test --collect --job <句柄> --branch master`。入口在命中 detached 形态时也会在报错里给出同一指引。派生规则与存量迁移权威见 `norms/flow/AGENTS-deploy.md` §四（本节只写后果与处置，不复述规则正文）。
 
 ## 测试执行载体（共享 runner 镜像 Job）
 
-- unit / systest 在目标环境 ns 内以 Job 执行——unit 为**双 Job**（python runner 跑仓库运行时 pytest 双目标：`skills/_shared/tests` + `skills/and-article-validate/tests`，单 junit；node runner 跑 CLI 套件：`npm ci` → `npm run build` → `node --test`）；被测代码以提交时 HEAD 快照为执行源（只读卷 `/src`，运行前拷贝进 pod 内 `/work`，入口自身工作目录取快照），全程零镜像构建。
+- unit / systest 在目标环境 ns 内以 Job 执行——unit 为**双 Job**（python runner 跑仓库运行时 pytest 双目标：`skills/_shared/tests` + `skills/aind-article-validate/tests`，单 junit；node runner 跑 CLI 套件：`npm ci` → `npm run build` → `node --test`）；被测代码以提交时 HEAD 快照为执行源（只读卷 `/src`，运行前拷贝进 pod 内 `/work`，入口自身工作目录取快照），全程零镜像构建。
 - **systest = shell 套件层**（AGENTS-test.md §1.2 替身边界：pytest 纯函数内容归 unit，不在本层重跑）：单 Job 内 **worker 池并行**执行 `skills/*/tests/*.test.sh`（并发数 = `deploy.suite_workers`，可被自适应控制律覆盖——入口提交时读本 worktree 已提交证据历史迭代 worker 数，慢于 `deploy.stage_target_seconds` 加 N、收益递减钳位，结论经 `summary.parallelism` 留痕）；每套件 `timeout` 包裹（`deploy.suite_timeout_seconds`，超时 rc=124 按失败计，防单套件卡死烧满 Job 预算）。`suites.rc` 行格式 `suite <path> rc=<n> elapsed=<s>`（elapsed = 套件耗时秒，旧格式无该列兼容读取），suites.log 按声明顺序确定性组装。
 - 各层执行对象（spec_apps）由 `project.yaml` 的 `test_units` 声明派生（schema：`norms/flow/AGENTS-deploy.md` §10.1；义务口径：`norms/core/AGENTS-test.md` §1.1）；`--app` 过滤须为负有该层义务的已声明单位，未声明即快速失败。`summary.json` 键 `unit` = 被测单位（e2e 整项目一份，记 `null`）。
-- 执行载体为机器域预热的**共享测试 runner 镜像**（python / node 栈，自本地 registry 拉取；供给与就绪判定归 `and-machine-provision`，只读观测归 `and-machine-observe`）。runner 镜像属**测试基础设施平台件**：不出现在任何项目的构建 `FROM` 或镜像清单中，不适用 ns 启发式的应用镜像删除口径。
+- 执行载体为机器域预热的**共享测试 runner 镜像**（python / node 栈，自本地 registry 拉取；供给与就绪判定归 `aind-machine-provision`，只读观测归 `aind-machine-observe`）。runner 镜像属**测试基础设施平台件**：不出现在任何项目的构建 `FROM` 或镜像清单中，不适用 ns 启发式的应用镜像删除口径。
 - Job 只产出 junit 与原始计数；`summary.json` 的 `status` 由收集方派生。systest 层的 shell 套件经同一载体执行（含机器声明面 env 注入）。CLI Job 的 `npm ci` 属**被测前置**：失败记 `runner rc=2` → `status=not_executed`（区别于被测行为失败 `rc=1` → `fail`）。判定唯一实现 = 入口 `derive_verdict`（同步路径与 `test --collect` 共用）；单单位判定只读**本 Job** 事实，失败聚合只影响动词退出码，不污染单份证据状态。
 - 共享 runner 镜像在本地 registry 不可达时，该层执行显式失败并报告缺失的镜像引用；不以等待超时或静默跳过替代。
 - e2e 演练末步在**宿主侧**执行入口契约测试（`deploy/tests/entry-contract.test.sh`：runner 容器无 kubectl；`AM_CONTRACT_GUARD=1` 置位防递归），兼作 e2e 证据布局（`latest/e2e/` 无被测单位段）的永久回归守卫。
 - `--layer static` 按 `project.yaml` 的 `static_checks` 声明逐条执行（每项绑定一个被测单位，复用其 `carrier`）；命令在 `/work` 下以 `bash -c` 执行、仅凭退出码判定，产物落 `/out/checks/<name>.json`，收集方补 `code_fingerprint` 后写 `latest/checks/<name>.json`。静态检查**不是测试层**：不产出 `summary.json`，不进其 `counts`（判定口径：`./norms/flow/AGENTS-test-flow.md` §2.4）。未声明或显式空列表 -> 无事可做、退出 0。
-- **static 批次同样强制回传**：`runs/.../checks/<name>/` 原始件 [必须] 与层证据同强度收证回传（义务见 `../skills/and-feature-qualify/references/verify-standards.md` §7.1 与 §三 第 11 门）；[禁止] 因「件小 / 快」跳过。
+- **static 批次同样强制回传**：`runs/.../checks/<name>/` 原始件 [必须] 与层证据同强度收证回传（义务见 `../skills/aind-feature-qualify/references/verify-standards.md` §7.1 与 §三 第 11 门）；[禁止] 因「件小 / 快」跳过。
 
 ## 就绪与证据
 

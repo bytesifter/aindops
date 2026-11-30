@@ -4,7 +4,7 @@
 > 类型：**规范正文**
 
 > **与 AGENTS-docs.md 的分工（按产物划分）**：宣传文章的骨架与内容质量权威在本文件（连贯正文结构、标题内容化、类型骨架）。
-> 类型骨架见本文 §3.2；程序项目 `docs/concepts/` 概念文档的类型身体权威在 `./norms/core/AGENTS-docs.md` §1.3；文档编写格式（markdown well-formed、目录结构）权威在 `./norms/core/AGENTS-docs.md`；两者按产物分工、互不替代，语义一致性由 and-norm-audit 边界与重复维度复核。
+> 类型骨架见本文 §3.2；程序项目 `docs/concepts/` 概念文档的类型身体权威在 `./norms/core/AGENTS-docs.md` §1.3；文档编写格式（markdown well-formed、目录结构）权威在 `./norms/core/AGENTS-docs.md`；两者按产物分工、互不替代，语义一致性由 aind-norm-audit 边界与重复维度复核。
 
 ## 一、三层模型
 
@@ -15,7 +15,7 @@
               │ 遵循
   层2 规划（写作规划文档）  文章本身的规划（文章清单 / 逐篇大纲 / 公式 / 优先级）
               │ 生成
-  层3 校验（校验 skill）   校验成品文章（如 and-article-validate）
+  层3 校验（校验 skill）   校验成品文章（如 aind-article-validate）
 ```
 
 - **层 1 规范只管写作**：规定写作规划与文章的质量标准，不规定校验器的内部实现方式。

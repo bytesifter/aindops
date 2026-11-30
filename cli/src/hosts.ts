@@ -30,7 +30,7 @@ export const HOST_PROFILES: Record<TargetId, HostProfile> = {
     skillsSubdir: "skills",
     commandsSubdir: "commands",
     machinesSubdir: "machines",
-    manifestFile: ".andops-manifest.json",
+    manifestFile: ".aindops-manifest.json",
   },
   dsh: {
     id: "dsh",
@@ -38,7 +38,7 @@ export const HOST_PROFILES: Record<TargetId, HostProfile> = {
     skillsSubdir: "skills",
     commandsSubdir: null,
     machinesSubdir: "machines",
-    manifestFile: ".andops-manifest.json",
+    manifestFile: ".aindops-manifest.json",
   },
 };
 

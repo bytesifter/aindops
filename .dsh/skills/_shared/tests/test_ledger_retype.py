@@ -13,7 +13,7 @@ TS = "2026-11-24T20:00:00+08:00"
 
 REGISTER_D = {
     "ts": "2026-11-20T09:00:00+08:00",
-    "actor": "and-workitem-register",
+    "actor": "aind-workitem-register",
     "type": "register",
     "ledger": "D",
     "stage": "pre-dispatch",
@@ -43,7 +43,7 @@ def _seed(tmp_path):
 def _retype_event(**overrides):
     event = {
         "ts": TS,
-        "actor": "and-workitem-register",
+        "actor": "aind-workitem-register",
         "type": "retype",
         "ledger": "D",
         "stage": "pre-dispatch",

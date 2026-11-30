@@ -1,8 +1,8 @@
-# 验证报告模板（and-feature-qualify）
+# 验证报告模板（aind-feature-qualify）
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
-本模板是**验证报告（qualify-report）结构的唯一权威**（`and-feature-qualify` 的 `references/verify-standards.md` §八 只定义落点与规则，结构以本文件为准）。报告写入 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`，随验证产物提交入库。
+本模板是**验证报告（qualify-report）结构的唯一权威**（`aind-feature-qualify` 的 `references/verify-standards.md` §八 只定义落点与规则，结构以本文件为准）。报告写入 `dev-notes/feature/<迭代>/test-reports/qualify-report.md`，随验证产物提交入库。
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 要点 + 各区小节 + 各节尾说明（可自由重排）；**交接面** = 各区表格的固定列语义（供下游 AI 逐列复判）；机器读面 = 无。固定列 [禁止] 改名或改列语义，交接面落点 [禁止] 随人读面重排而改动。
 
@@ -67,7 +67,7 @@
 
 ## 内容面审计
 
-> 按迭代页脚 `**内容面**` 路由（判据 = `../../_shared/references/closeout-orchestration.md` §三）：`article` → `and-article-validate` / `norm` → `and-norm-audit` / `design` → `and-design-audit` / `mixed` 逐个；`code` 面记「不适用（无 audit 面）」。结论 [必须] 落本节，[禁止] 调而不记。
+> 按迭代页脚 `**内容面**` 路由（判据 = `../../_shared/references/closeout-orchestration.md` §三）：`article` → `aind-article-validate` / `norm` → `aind-norm-audit` / `design` → `aind-design-audit` / `mixed` 逐个；`code` 面记「不适用（无 audit 面）」。结论 [必须] 落本节，[禁止] 调而不记。
 
 | 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
 |----|----------|------|--------------------------|------|
@@ -77,7 +77,7 @@
 
 ## 实施发现 + 去向 / 待登记清单
 
-> 交接面（`../../skills/_shared/references/ledger-contract.md`）：本区是 `and-feature-admit` 关闭台账条目的输入；一行一条，[禁止] 省略本节。
+> 交接面（`../../skills/_shared/references/ledger-contract.md`）：本区是 `aind-feature-admit` 关闭台账条目的输入；一行一条，[禁止] 省略本节。
 
 | 编号 | 类型(D/F) | 一句话 | 去向 / 建议承接 |
 |------|-----------|--------|----------------|
@@ -112,7 +112,7 @@
 ## 填写规则
 
 - **要点**：结论先行，3 条以内；汇总验证结论 / 证据产出 / 待处理异常；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。
-- **门禁判定**：四项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，判据 `./norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」），判据 `./norms/core/AGENTS-docs.md` §1.8），语义结论由 AI 留痕；形态声明 / 复核结果行照抄引擎输出 `pure_doc`（`declared` = 页脚 `**形态**` 声明值；`review` ∈ `not_declared` / `passed` / `failed` / `unknown_value`；`failed` 时 [必须] 附 `violations` 越界路径摘要）；change 完整性三态判定与理由按 `skills/and-feature-qualify/references/verify-standards.md` §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。**环境快照**行 [必须] 记当轮机器声明面解析值与解析时间（判据 `./norms/flow/AGENTS-deploy.md` §九 机器指针格式）；**机器名硬编码自查**行转录引擎 `machine_pinning` 字段（条目 ≠ 违规，合规判定交 and-feature-assess；advisory 非阻断，`skills/and-feature-qualify/references/verify-standards.md` §二 末段）。
+- **门禁判定**：四项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，判据 `./norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」），判据 `./norms/core/AGENTS-docs.md` §1.8），语义结论由 AI 留痕；形态声明 / 复核结果行照抄引擎输出 `pure_doc`（`declared` = 页脚 `**形态**` 声明值；`review` ∈ `not_declared` / `passed` / `failed` / `unknown_value`；`failed` 时 [必须] 附 `violations` 越界路径摘要）；change 完整性三态判定与理由按 `skills/aind-feature-qualify/references/verify-standards.md` §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。**环境快照**行 [必须] 记当轮机器声明面解析值与解析时间（判据 `./norms/flow/AGENTS-deploy.md` §九 机器指针格式）；**机器名硬编码自查**行转录引擎 `machine_pinning` 字段（条目 ≠ 违规，合规判定交 aind-feature-assess；advisory 非阻断，`skills/aind-feature-qualify/references/verify-standards.md` §二 末段）。
 - **步骤表**：11 步逐行填三态结局（执行 / 不适用 / 阻塞，定义见 verify-standards §三），[禁止] 删行；「不适用」写无内容原因，「阻塞」即停下并在要点区提示。步骤 4 行记核对退出判定，finding 明细落 `consistency-report.md`（verify-standards §六）。
 - **偏差记账**：所有「记账 + 继续」类失败逐条落此（verify-standards §七），写明判定依据（三态处置条款或档位条款），使事后可判「为何没停下」。
 - **格子锚点化**：判定依据 / 理由列写条款锚（`文件 §锚`）+ 短事实，[禁止] 在单元格内铺陈完整论证；完整论证移至该节尾说明（人读区）。
@@ -129,5 +129,5 @@
 - 2026-11-05：初版（wire-plan-stance-assembly：终结「验证报告」幽灵概念，四区结构正典化——头部 / 门禁判定 / 验证闭环步骤 / 偏差记账与三方案语义对齐结论）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/core/AGENTS-writing.md` §11.1）+ 要点示范句 + 填写规则增「格子锚点化」
 - 2026-11-08：随 dev-notes 动作分类学改版——门禁判定表新增「形态声明 / 复核结果」行（转录引擎 `pure_doc` 留痕）；三件套取值枚举加 `exempt`；短把手迭代路径改 `dev-notes/feature/`
-- 2026-11-12：新增「阶段耗时与目标」小节（add-test-parallelism-and-stage-metering：summary 计量字段对照 `deploy.stage_target_seconds`，建议自动、执行经人；smoke 档随明细省略）
+- 2026-11-12：新增「阶段耗时与目标」小节（add-test-parallelism-aind-stage-metering：summary 计量字段对照 `deploy.stage_target_seconds`，建议自动、执行经人；smoke 档随明细省略）
 - 2026-11-13：门禁判定表新增「环境快照 / 机器名硬编码自查」两行（add-machine-pinning-guard：当轮 `machines/active` 解析值留痕供 admit 复判 + `machine_pinning` advisory 转录，条目 ≠ 违规、非阻断）

@@ -39,7 +39,7 @@
 
 ## 五、执行环境声明
 
-需要 POSIX shell 的 skill [必须] 读**执行环境声明** `<声明面根>/exec-env.local.env`（声明面根见 §六）的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-env-diagnose`（配置层），[禁止] 各 skill 自行按名探测。
+需要 POSIX shell 的 skill [必须] 读**执行环境声明** `<声明面根>/exec-env.local.env`（声明面根见 §六）的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `aind-env-diagnose`（配置层），[禁止] 各 skill 自行按名探测。
 
 **宿主无前置门控时的自检**：宿主可能不读 skill frontmatter 的 `metadata.requires`（如 DSH 忽略超集键）。此类宿主下，skill [必须] 在正文自检前置，缺 `POSIX_SHELL` 且 `bash` 不可用时 [必须] 报「前置不可得」并停止，[禁止] 假设 `bash` 可用（Windows 下 `bash` 可能解析到不可用的存根，[必须] 显式指向可用的 POSIX shell）。
 

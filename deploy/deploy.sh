@@ -706,7 +706,7 @@ verb_check() {
                 || miss="${miss} ${repo}:${tag}"
         done
         if [ -n "${miss}" ]; then
-            overall="fail"; reason="本地 registry 缺 runner 镜像:${miss}（经 and-machine-provision 的 ensure-runner-images 供给）"
+            overall="fail"; reason="本地 registry 缺 runner 镜像:${miss}（经 aind-machine-provision 的 ensure-runner-images 供给）"
         fi
     fi
     if [ "${AM_JSON:-0}" = "1" ] || [ "${1:-}" = "--json" ]; then
@@ -749,7 +749,7 @@ UNIT_PY_SCRIPT='set -uo pipefail
 mkdir -p /out
 cd /work
 rc=0
-python3 -m pytest skills/_shared/tests skills/and-article-validate/tests -q --junitxml=/out/junit.xml || rc=1
+python3 -m pytest skills/_shared/tests skills/aind-article-validate/tests -q --junitxml=/out/junit.xml || rc=1
 echo "runner rc=${rc}" > /out/rc.txt
 exit 0'
 
@@ -2377,7 +2377,7 @@ SNAP_EOF
         for img in ${ns_images}; do
             [ -n "${img}" ] || continue
             case "${seen}" in *"|${img}|"*) continue ;; esac
-            # 平台件保留集（机器域，不随项目回收；判据见 skills/and-machine-provision/references/machine-standards.md §4.14）
+            # 平台件保留集（机器域，不随项目回收；判据见 skills/aind-machine-provision/references/machine-standards.md §4.14）
             case "${img}" in
                 *"/runner-"*) items+="retained|${img}|平台件保留（共享 runner 镜像，归机器域）"$'\n'; n_ref=$((n_ref+1)); continue ;;
             esac

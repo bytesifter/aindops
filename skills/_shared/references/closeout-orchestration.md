@@ -1,8 +1,8 @@
-<!-- andops:snapshot from norms/core/closeout-orchestration.md @ ba45fb851908 -->
+<!-- andops:snapshot from norms/core/closeout-orchestration.md @ b6e5d7a777d6 -->
 # 收口链编排事实（closeout-orchestration）
 > 类型：**契约**
 
-本文件承载**四个收口 skill**（`and-feature-qualify` / `and-feature-admit` / `and-env-tidy` / `and-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。
+本文件承载**四个收口 skill**（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。
 
 > 引用基准：AINDops 仓库根（`./norms/...` 按仓库根解析）。
 
@@ -13,8 +13,8 @@
 每个收口 skill 在动手前按本节判定「能不能往下走」，三件逐项 fail-closed：
 
 1. **执行入口门禁**：入口不符即停，[禁止] 换入口重试。入口归属的唯一权威见 `./safety-redlines.md` §一。
-2. **改动 / 对象门槛（入口资格三结局）**：判据 = 引擎 `closeout_eligibility`，结局三态——`eligible` 走原闭环；`evidence-refresh` 走轻路径（同树重取证，不重走全层、T2 不重跑，结论记 `refreshed` 并留痕原 / 新指纹）；`no-closeout-object` 停在原地（载体交 `and-env-tidy`，[禁止] 本 skill 自行删除）。fail-closed 默认 = `eligible`（任一条件不可判不判成不达标），[禁止] 空跑。台账写产物（`dev-notes/issues.md` / `backlog.md` / `milestones.md`）经 feature 分支承载 = 冲突，[禁止] 打包进合并，[必须] 回 master 侧独立提交。
-3. **迭代 ↔ change 双向一致 + 三件套齐备**：判据 = 携带 change 集 [必须] 被被触碰迭代的 `**change 清单**` 声明，且清单成员 [必须] 都在携带集内；三件套（`requirements.md` / `design.md` / `test-plan.md`）存在且结构 ⊇ 模板骨架、互引可检。判据指针：`../../../norms/flow/AGENTS-openspec.md` §六「迭代与 change 的关系」、`../../../norms/core/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」；机械面由 `../worktree_merge_check.py` 的 `iteration_binding` / `docs_triad` 判定块承担，语义面由 `and-feature-assess` 产出 findings。本文件不复述判据。
+2. **改动 / 对象门槛（入口资格三结局）**：判据 = 引擎 `closeout_eligibility`，结局三态——`eligible` 走原闭环；`evidence-refresh` 走轻路径（同树重取证，不重走全层、T2 不重跑，结论记 `refreshed` 并留痕原 / 新指纹）；`no-closeout-object` 停在原地（载体交 `aind-env-tidy`，[禁止] 本 skill 自行删除）。fail-closed 默认 = `eligible`（任一条件不可判不判成不达标），[禁止] 空跑。台账写产物（`dev-notes/issues.md` / `backlog.md` / `milestones.md`）经 feature 分支承载 = 冲突，[禁止] 打包进合并，[必须] 回 master 侧独立提交。
+3. **迭代 ↔ change 双向一致 + 三件套齐备**：判据 = 携带 change 集 [必须] 被被触碰迭代的 `**change 清单**` 声明，且清单成员 [必须] 都在携带集内；三件套（`requirements.md` / `design.md` / `test-plan.md`）存在且结构 ⊇ 模板骨架、互引可检。判据指针：`../../../norms/flow/AGENTS-openspec.md` §六「迭代与 change 的关系」、`../../../norms/core/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」；机械面由 `../worktree_merge_check.py` 的 `iteration_binding` / `docs_triad` 判定块承担，语义面由 `aind-feature-assess` 产出 findings。本文件不复述判据。
 
 **豁免**：纯文档迭代（页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过）→ `docs_triad` 全 `exempt`、三件套与测试计划义务整体豁免；未声明 / 取值未知 / 复核未通过 → 从严照旧阻断。判据指针见 `./norms/core/AGENTS-docs.md` §1.8。
 
@@ -37,9 +37,9 @@
 | 取值 | 审计能力 |
 |------|----------|
 | `code` | 无独立审计面（按 `norms/team/AGENTS-code.md` 的既有纪律）；本轮机器判定按「不适用（无 audit 面）」记，口径以 `./gate-rubric.md` 为准 |
-| `article` | `and-article-validate` |
-| `norm` | `and-norm-audit` |
-| `design` | `and-design-audit` |
+| `article` | `aind-article-validate` |
+| `norm` | `aind-norm-audit` |
+| `design` | `aind-design-audit` |
 | `mixed` | 按命中面逐个调用 |
 
 [必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。取值闭集与路由义务的判据指针见 `../../../norms/core/AGENTS-docs.md` §1.8。
@@ -76,10 +76,10 @@
 | `./*-contract.md` | 契约正文 | 消费方只指针，不复述 |
 
 **跨 skill 分工**（对象归属的唯一权威见 `./lifecycle-object-contract.md` §二 / §三）：
-- `and-feature-qualify`：feature 侧执行 `qualify` 阶段动作（commit / build / test / collect / push），[禁止] 回收；
-- `and-feature-admit`：master 侧执行 `admit` 阶段动作（gate / merge / archive / promote / reclaim / handoff），[禁止] 把本轮对象推给别人；
-- `and-env-tidy`：`tidy` 阶段 `audit` 与 `archive-session`，只读代码对象，[禁止] 发起 git 写动作或入口回收动词；
-- `and-feature-discard`：`discard` 阶段 `delete`（经人授权），[禁止] 碰 `durable` / `released`。
+- `aind-feature-qualify`：feature 侧执行 `qualify` 阶段动作（commit / build / test / collect / push），[禁止] 回收；
+- `aind-feature-admit`：master 侧执行 `admit` 阶段动作（gate / merge / archive / promote / reclaim / handoff），[禁止] 把本轮对象推给别人；
+- `aind-env-tidy`：`tidy` 阶段 `audit` 与 `archive-session`，只读代码对象，[禁止] 发起 git 写动作或入口回收动词；
+- `aind-feature-discard`：`discard` 阶段 `delete`（经人授权），[禁止] 碰 `durable` / `released`。
 
 同一对象同一时刻只有一个 owner；上游 skill 未收口的对象记「未收口（原因）」，[禁止] 接管。
 

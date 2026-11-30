@@ -1,10 +1,10 @@
-# 环境治理报告模板（and-env-tidy）
+# 环境治理报告模板（aind-env-tidy）
 
-本模板是**环境治理报告结构的唯一权威**（`and-env-tidy` 的 `references/governance-standards.md` 报告要求只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名）。[必须] 报告**分两次写同一文件**：**总览节在动手前先落盘** → 固化/清理 → **结果节动手后补落**（保证「会话删除前总览已在盘上」）。
+本模板是**环境治理报告结构的唯一权威**（`aind-env-tidy` 的 `references/governance-standards.md` 报告要求只定义规则，结构以本文件为准）。报告写入 `<master worktree>/dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名）。[必须] 报告**分两次写同一文件**：**总览节在动手前先落盘** → 固化/清理 → **结果节动手后补落**（保证「会话删除前总览已在盘上」）。
 
-**受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 要点 / 总览 / 残区 / 图例（可自由重排）；**交接面** = `## 候选对象（未合并）` 与 `## 派生残留（无主）`（契约小节，供 `and-feature-discard` 消费）；机器读面 = 无。交接面落点 [禁止] 随人读面重排而改动。
+**受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 要点 / 总览 / 残区 / 图例（可自由重排）；**交接面** = `## 候选对象（未合并）` 与 `## 派生残留（无主）`（契约小节，供 `aind-feature-discard` 消费）；机器读面 = 无。交接面落点 [禁止] 随人读面重排而改动。
 
-> 本报告只记录**环境看管**（游离态固化 / 清理 / 回收 / 环境回收）结果；合并、归档、M 链收口由 `and-feature-admit` 产出的集成收口报告记录。
+> 本报告只记录**环境看管**（游离态固化 / 清理 / 回收 / 环境回收）结果；合并、归档、M 链收口由 `aind-feature-admit` 产出的集成收口报告记录。
 
 ```markdown
 # worktree 环境治理报告 <时间戳>
@@ -44,15 +44,15 @@
 
 ## 候选对象（未合并）
 
-> **契约小节**（`and-feature-discard` 候选来源）：所有**未合并 master** 的对象。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`aind-feature-discard` 候选来源）：所有**未合并 master** 的对象。[禁止] 随人读层重排改名或改列语义。
 
 | 对象 | 类型 | change | 未合并原因 |
 |------|------|--------|-----------|
-| <短把手 / 分支名 / ses_…> | <worktree / branch / session> | <change / -> | <待合并 / 归 and-feature-qualify 固化 / ...> |
+| <短把手 / 分支名 / ses_…> | <worktree / branch / session> | <change / -> | <待合并 / 归 aind-feature-qualify 固化 / ...> |
 
 ## 派生残留（无主）
 
-> **契约小节**（`and-feature-discard` 第二候选来源）：集群侧对账发现的、归属分支**已合并或消亡**的派生对象（ns / 镜像 tag）。[禁止] 随人读层重排改名或改列语义。与「应用制品 / 缓存占用」节分工：本节由 **ns 归属标注 × 分支台账**驱动（判归属），后者由 **registry 占用画像**驱动（析容量）。
+> **契约小节**（`aind-feature-discard` 第二候选来源）：集群侧对账发现的、归属分支**已合并或消亡**的派生对象（ns / 镜像 tag）。[禁止] 随人读层重排改名或改列语义。与「应用制品 / 缓存占用」节分工：本节由 **ns 归属标注 × 分支台账**驱动（判归属），后者由 **registry 占用画像**驱动（析容量）。
 
 | 对象 | 归属分支 | 判定依据 | 丢失清单摘要 |
 |------|----------|----------|--------------|
@@ -60,48 +60,48 @@
 
 ## 已合并载体残留（无主）
 
-> **契约小节**（`and-feature-discard` **乙档**候选来源）：主回收（`and-feature-admit` 生命终点）之后仍残留的**已合并 git 载体**——远端 `feature` 分支、目标机工作树、未删净的本地工作树 / 分支。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**（远端删除不可回滚，SHA 是索引）。
+> **契约小节**（`aind-feature-discard` **乙档**候选来源）：主回收（`aind-feature-admit` 生命终点）之后仍残留的**已合并 git 载体**——远端 `feature` 分支、目标机工作树、未删净的本地工作树 / 分支。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**（远端删除不可回滚，SHA 是索引）。
 
 | 对象 | 类型 | 尖端 SHA | 未收敛项（附「可由 git 还原」判据结论） |
 |------|------|----------|------------------------------------------|
 | <分支名 / 工作树路径> | <remote-branch / target-worktree / local-worktree / local-branch> | <40 位 SHA> | <目标机 git 拒绝（脏且不可还原）/ 主回收未执行 / 记录未消失 / ...> |
 
-- **已合并载体残留（无主）**：**契约小节**——主回收后仍残留的已合并 git 载体（远端 `feature` 分支 / 目标机工作树 / 本地工作树 / 分支）；逐条带**尖端 SHA**，由 `and-feature-discard` **乙档**批量授权回收，本 skill 只读枚举、[禁止] 自动删。
+- **已合并载体残留（无主）**：**契约小节**——主回收后仍残留的已合并 git 载体（远端 `feature` 分支 / 目标机工作树 / 本地工作树 / 分支）；逐条带**尖端 SHA**，由 `aind-feature-discard` **乙档**批量授权回收，本 skill 只读枚举、[禁止] 自动删。
 - **执行入口（部署基准 `master`）不在本表**：其处置固定为 `keep`，只允许在「总览 / 图例」记名；本小节收到该对象即视为报告缺陷（判据见 `./norms/flow/governance-standards.md`）——不是「保留并标注」，而是根本不成行（F-86）。**按授权单元立目**（F-87）：同一单元内「工作树 + 其 checkout 的分支 ref」列在一起（ref 标 `orphan-after-removal`），一次授权覆盖单元全部成员；C 表按单元落行并以 `members[]` 逐项投影，[禁止] 把 ref 拆成独立候选等下一轮。
 
 ## 目标机分支残留（无主）
 
-> **契约小节**（`and-feature-discard` 候选来源）：目标机 bare 仓（`~/.aindops/repos/<project>.git`）中**无工作树承载**的分支 ref——已合并孤儿与未合并孤儿两类（被工作树占用的分支不进本节，见「残区」）。数据面 = 盘点 JSON 的 `target_branches`，三类由 `worktree_attached` / `merged_to_master` 二元组投影。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**。
+> **契约小节**（`aind-feature-discard` 候选来源）：目标机 bare 仓（`~/.aindops/repos/<project>.git`）中**无工作树承载**的分支 ref——已合并孤儿与未合并孤儿两类（被工作树占用的分支不进本节，见「残区」）。数据面 = 盘点 JSON 的 `target_branches`，三类由 `worktree_attached` / `merged_to_master` 二元组投影。[禁止] 随人读层重排改名或改列语义。逐条 [必须] 带**尖端 SHA**。
 
 | 对象（分支名） | 类型 | 尖端 SHA | 未收敛项 |
 |---|---|---|---|
 | <分支名> | <orphan-merged / orphan-unmerged> | <40 位 SHA> | <主回收未执行 / 盘点面此前未覆盖 / ...> |
 
-- **目标机分支残留（无主）**：**契约小节**——目标机 bare 仓里无工作树承载的分支 ref；`target_branches_source ∈ observed / unobserved:<原因>`，未观测（`target_branches: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 的授权与复验执行。
+- **目标机分支残留（无主）**：**契约小节**——目标机 bare 仓里无工作树承载的分支 ref；`target_branches_source ∈ observed / unobserved:<原因>`，未观测（`target_branches: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。**候选 ≠ 授权**：删除仍按 `../../aind-feature-discard/references/discard-standards.md` 的授权与复验执行。
 
 ## 已归档会话（可删候选）
 
-> **契约小节**（`and-env-tidy` / `and-feature-discard` 共同候选来源 · **批清单 + 一次授权**，含未入 git 内容降逐对象）：宿主归档面（`archivedSessionIds`）命中且会话目录仍存在的会话——已归档 ≠ 已删除，目录仍占盘。数据面 = 盘点 JSON 的 `archived_sessions`。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`aind-env-tidy` / `aind-feature-discard` 共同候选来源 · **批清单 + 一次授权**，含未入 git 内容降逐对象）：宿主归档面（`archivedSessionIds`）命中且会话目录仍存在的会话——已归档 ≠ 已删除，目录仍占盘。数据面 = 盘点 JSON 的 `archived_sessions`。[禁止] 随人读层重排改名或改列语义。
 
 | 会话 | 标题 | 目录 | 大小 | 闲置天数 |
 |---|---|---|---|---|
 | <会话 id> | <title / -> | <目录> | <MB> | <天数> |
 
-- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `and-env-tidy`（tidy 轮）或 `and-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
+- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `aind-env-tidy`（tidy 轮）或 `aind-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
 
 ## 目标机游离工作树（detached / 非工作树目录）
 
-> **契约小节**（`and-feature-discard` 候选来源之一）：目标机 `~/.aindops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`aind-feature-discard` 候选来源之一）：目标机 `~/.aindops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
 
 | 路径 | 形态 | HEAD | dirty | 判定 |
 |---|---|---|---|---|
 | <路径> | <detached / 非注册目录> | <短 SHA / -> | <件数 / -> | <已合并 / 未合并 / 未判定（附因）> |
 
-- **目标机游离工作树**：**契约小节**——`target_worktrees_source ∈ observed / unobserved:<原因>`；未观测（`target_worktrees: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。`ls` 子面不可得时「非注册目录」记 `未观测（ls 不可得）`。**候选 ≠ 授权**：删除仍按 `../../and-feature-discard/references/discard-standards.md` 的授权与复验执行。
+- **目标机游离工作树**：**契约小节**——`target_worktrees_source ∈ observed / unobserved:<原因>`；未观测（`target_worktrees: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。`ls` 子面不可得时「非注册目录」记 `未观测（ls 不可得）`。**候选 ≠ 授权**：删除仍按 `../../aind-feature-discard/references/discard-standards.md` 的授权与复验执行。
 
 ## stash 残留
 
-> **契约小节**（`and-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`（**双源**：本地 master 树 + 目标机 bare 仓，按 `machine` 分列）；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在**排除 `refs/stash`** 的可达对象集内）。[禁止] 随人读层重排改名或改列语义。
+> **契约小节**（`aind-feature-discard` 甲档候选来源 · **需逐对象授权**）：`git stash` 堆栈里长期未对账的保全条目。数据面 = 盘点 JSON 的 `stashes`（**双源**：本地 master 树 + 目标机 bare 仓，按 `machine` 分列）；「可还原」按 `../../_shared/references/safety-redlines.md` §三 判据机械投影（改动件是否在**排除 `refs/stash`** 的可达对象集内）。[禁止] 随人读层重排改名或改列语义。
 
 | 机器 | ref | 提交 | 改动文件面 | 可还原 |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@
 |------|------|-----------|------------------|------|
 | <W# / dir> | feature/<名> | <hash> | 成功 / 未合并(原因) | 成功 / 失败(原因) |
 
-- 仅游离态（detached）worktree 固化；feature 态固化归 `and-feature-qualify`，本 skill 不执行。
+- 仅游离态（detached）worktree 固化；feature 态固化归 `aind-feature-qualify`，本 skill 不执行。
 
 ### 清理（代码终端态：已合并+干净+非 in-progress）
 
@@ -152,7 +152,7 @@
 |------|-----------|-------------|----|---------|
 | <W#/dir>/<branch> | <分支> | 已移除 / 跳过(原因) | 已回收 / 跳过(原因) | 已清 / 跳过(原因) |
 
-- **目标机工作树**归 skill（`git worktree remove`）；**ns + 镜像 tag** 归入口 `recycle --env <活跃环境> --branch <分支>`（幂等）。**主回收在 `and-feature-admit` 合并该分支时执行**；本 skill **只读枚举 + 出清单**，残留交 `and-feature-discard`（乙 / 丙档），[禁止] 自行删除。未声明部署入口 → 跳过并记原因。
+- **目标机工作树**归 skill（`git worktree remove`）；**ns + 镜像 tag** 归入口 `recycle --env <活跃环境> --branch <分支>`（幂等）。**主回收在 `aind-feature-admit` 合并该分支时执行**；本 skill **只读枚举 + 出清单**，残留交 `aind-feature-discard`（乙 / 丙档），[禁止] 自行删除。未声明部署入口 → 跳过并记原因。
 
 ### 应用制品 / 缓存占用（建议清理 · 人工确认）
 
@@ -167,7 +167,7 @@
 
 | 对象 | 沙箱 | 会话 | 分支(保留) |
 |------|------|------|-----------|
-| <W# / dir> | 已删除 | 已归档（dsh）/ 已删除（opencode） | <branch> 待合并（交 and-feature-admit） |
+| <W# / dir> | 已删除 | 已归档（dsh）/ 已删除（opencode） | <branch> 待合并（交 aind-feature-admit） |
 
 ### 纯会话回收（master/游离会话, 仅删会话）
 
@@ -185,7 +185,7 @@
 
 | 对象 | 原因 |
 |------|------|
-| <W#/branch> | 活跃会话 / 非 feature 分支 / change in-progress / **feature 态脏（归 and-feature-qualify）** |
+| <W#/branch> | 活跃会话 / 非 feature 分支 / change in-progress / **feature 态脏（归 aind-feature-qualify）** |
 
 ### 卡死
 
@@ -220,10 +220,10 @@
 - **要点**：结论先行，3 条以内；「需要你处理」优先列需人工介入项（未合并待废弃 / 语义冲突 / 异常）；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。
 - **总览**：一行一会话（**会话为锚**）；`ses_…` 与 title 成对；master 会话（N:1）默认折叠为 `master 会话 ×N` 一行，明细见「会话明细」；迭代 worktree 与会话近 1:1。
 - **残区**：只列**无会话对象**（worktree / branch / 残留目录），不并入总览。
-- **候选对象（未合并）**：**契约小节**——`and-feature-discard` 的候选来源；列所有**未合并 master** 的对象。[禁止] 改名或改列语义。
-- **派生残留（无主）**：**契约小节**——集群侧对账产物；判主只读（归属标注优先、ns 前缀兜底），未归类对象**保守保留**并在「判定依据」列标注；回收一律交 `and-feature-discard` 经入口 `recycle --ns --branch` 执行，本 skill **不自动删**；观测不可达（未声明 / 未就绪 / 无运行时）时本节记「**未观测（原因）**」并同步「要点·需要你处理」，[禁止] 记「不适用」。
-- **目标机分支残留（无主）**：**契约小节**——数据面 = 盘点 JSON 的 `target_branches`（三类由 `worktree_attached` / `merged_to_master` 二元组投影，被工作树占用的分支不进本节）；`target_branches_source ∈ observed / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；空集也 [必须] 落行；**候选 ≠ 授权**，删除纪律指向 `../../and-feature-discard/references/discard-standards.md`。
-- **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档 + 代码工作已入 git）与 `dry_run` 预览见 `../../and-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
+- **候选对象（未合并）**：**契约小节**——`aind-feature-discard` 的候选来源；列所有**未合并 master** 的对象。[禁止] 改名或改列语义。
+- **派生残留（无主）**：**契约小节**——集群侧对账产物；判主只读（归属标注优先、ns 前缀兜底），未归类对象**保守保留**并在「判定依据」列标注；回收一律交 `aind-feature-discard` 经入口 `recycle --ns --branch` 执行，本 skill **不自动删**；观测不可达（未声明 / 未就绪 / 无运行时）时本节记「**未观测（原因）**」并同步「要点·需要你处理」，[禁止] 记「不适用」。
+- **目标机分支残留（无主）**：**契约小节**——数据面 = 盘点 JSON 的 `target_branches`（三类由 `worktree_attached` / `merged_to_master` 二元组投影，被工作树占用的分支不进本节）；`target_branches_source ∈ observed / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；空集也 [必须] 落行；**候选 ≠ 授权**，删除纪律指向 `../../aind-feature-discard/references/discard-standards.md`。
+- **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档 + 代码工作已入 git）与 `dry_run` 预览见 `../../aind-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
 - **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
@@ -241,12 +241,12 @@
 - 2026-09-29：master 工作区提交（M 链小节）
 - 2026-09-30：change 归档小节
 - 2026-10-03：合并小节 / 未合并（原因）
-- 2026-10-04：职责收窄（移出归档/合并/M 链小节，改为「待合并（交 and-feature-admit）」；固化限定游离态）
+- 2026-10-04：职责收窄（移出归档/合并/M 链小节，改为「待合并（交 aind-feature-admit）」；固化限定游离态）
 - 2026-10-06：迁入 `_shared/templates/`（报告结构唯一权威），补「环境回收（派生 ns）」小节
 - 2026-10-08：环境回收节改 `recycle`（目标机分支派生三对象：目标机工作树 / ns / 镜像 tag）
 - 2026-10-09：新增「应用制品 / 缓存占用（建议清理 · 人工确认）」节（机器画像 + 分支台账，经入口 `prune`，人工确认）
 - 2026-10-09：双面重构（要点 + 会话锚总览 + 残区 + 图例；契约小节 `## 候选对象（未合并）`；短把手/图例约定）
-- 2026-10-24：新增契约小节 `## 派生残留（无主）`（集群侧对账，`and-feature-discard` 第二候选来源；「未观测」三态）
+- 2026-10-24：新增契约小节 `## 派生残留（无主）`（集群侧对账，`aind-feature-discard` 第二候选来源；「未观测」三态）
 - 2026-11-08：受众三面声明（人读面 / 交接面 / 机器读面落点，见 `norms/core/AGENTS-writing.md` §11.1）+ 要点示范句（密度基准，[禁止] 照抄）
 - 2026-11-08：落盘路径随 dev-notes 动作分类学改版——`governance/<YYYYmmdd-HHMMSS>.md` 平文件 → `governance/<YYYYmmdd-HHMMSS>/report.md` 时间戳子目录 + 固定文件名（对齐文档规范顶层动作分类学）
 - 2026-11-16：DSH 会话经宿主 `archive_session` 工具归档；会话结果取值换代（`已归档（cleanup=…）` / `保留（宿主拒绝）` / `通道不可用`），删除仅 discard 经授权（`delete_session`）

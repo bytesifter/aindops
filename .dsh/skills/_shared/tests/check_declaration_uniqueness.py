@@ -43,7 +43,7 @@ LIST_ALLOW = {
 ALLOW_PREFIXES = {
     "skills/_shared/tests/": "测试面（夹具可含字面，语义由用例自重）",
     "cli/test/": "CLI 测试面（夹具可含字面）",
-    "skills/and-machine-provision/tests/": "机器域测试面（夹具可含字面）",
+    "skills/aind-machine-provision/tests/": "机器域测试面（夹具可含字面）",
 }
 # 「已引用权威」标记：命中任一即视为派生而非内联副本
 LIST_AUTHORITY_MARKERS = (

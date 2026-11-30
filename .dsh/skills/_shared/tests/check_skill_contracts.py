@@ -145,7 +145,7 @@ def skill_dirs() -> list[Path]:
     return [
         entry
         for entry in sorted(base.iterdir())
-        if entry.is_dir() and entry.name.startswith("and-")
+        if entry.is_dir() and entry.name.startswith("aind-")
     ]
 
 
@@ -304,10 +304,10 @@ def is_placeholder_skill(data: dict | None) -> bool:
 
 
 CLOSEOUT_SKILLS = (
-    "and-feature-qualify",
-    "and-feature-admit",
-    "and-env-tidy",
-    "and-feature-discard",
+    "aind-feature-qualify",
+    "aind-feature-admit",
+    "aind-env-tidy",
+    "aind-feature-discard",
 )
 
 
@@ -525,7 +525,7 @@ def _flag_in_parsing_section(text: str, flag: str) -> bool:
 def entry_anchor_issues() -> list[str]:
     """I9：执行入口锚点完整性（28 个 skill 全覆盖 / 域闭集 / 机械面最低线 / 指针不悬空）。
 
-    权威表落 `_shared/references/safety-redlines.md` §一；成员集按 `skills/and-*/` 目录推导，
+    权威表落 `_shared/references/safety-redlines.md` §一；成员集按 `skills/aind-*/` 目录推导，
     [禁止] 在本守卫写死清单。
     """
     issues: list[str] = []
@@ -551,7 +551,7 @@ def entry_anchor_issues() -> list[str]:
         name = row[col["skill"]].strip().strip("`")
         table[name] = {k: row[col[k]].strip().strip("`") for k in ANCHOR_TABLE_COLUMNS[1:]}
 
-    dirs = {d.name: d for d in (ROOT / "skills").glob("and-*")}
+    dirs = {d.name: d for d in (ROOT / "skills").glob("aind-*")}
     for name in sorted(set(table) - set(dirs)):
         issues.append(f"{ANCHOR_TABLE_FILE}：权威表收录 `{name}` 但 skills/ 下无该目录")
     for name in sorted(set(dirs) - set(table)):

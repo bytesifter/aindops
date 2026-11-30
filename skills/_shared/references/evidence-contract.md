@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/evidence-contract.md @ bfdae79b6dae -->
+<!-- andops:snapshot from norms/core/evidence-contract.md @ 132a46e3934b -->
 # 证据契约（Evidence Contract）
 > 类型：**契约**
 
@@ -44,7 +44,7 @@ evidence = summary.json（机器读） + report.md（人读）
 | 角色 | 谁 | 行为 |
 |---|---|---|
 | 生产者 | 项目入口 `test --layer` / `--async` + `--collect` | 产出 `summary.json` + `report.md` |
-| 消费者 | `and-feature-admit` G3 / `and-feature-qualify` 报告 | 只读 `summary.json`；按层 × 单位对账 |
+| 消费者 | `aind-feature-admit` G3 / `aind-feature-qualify` 报告 | 只读 `summary.json`；按层 × 单位对账 |
 | 只读旁路 | 审计 / 人 | 读证据，不写证据 |
 
 ## 四、路径

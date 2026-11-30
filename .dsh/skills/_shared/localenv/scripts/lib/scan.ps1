@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/scan
+# @component: aind-localenv/scripts/lib/scan
 # @desc:      观测（scan）——按 catalog 聚合画像（字节数 / 条目数 /
 #              子树最大最后写入时间）、年龄门判定、缺项 no-op、有界未知发现。
 #              只读：本文件不执行任何删除。

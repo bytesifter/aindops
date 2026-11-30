@@ -1,10 +1,10 @@
-"""and-feature-assess 评估器单测：机械映射 / disposition / 语义合并。"""
+"""aind-feature-assess 评估器单测：机械映射 / disposition / 语义合并。"""
 
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "skills" / "and-feature-assess" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "aind-feature-assess" / "scripts"))
 
 import assess  # noqa: E402
 

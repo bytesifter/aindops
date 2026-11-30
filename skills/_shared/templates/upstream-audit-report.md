@@ -1,6 +1,6 @@
-# 上游引用审计报告模板（and-upstream-audit）
+# 上游引用审计报告模板（aind-upstream-audit）
 
-本模板是**上游引用审计报告结构的唯一权威**（`and-upstream-audit` 的 `references/audit-standards.md` 只定义四维判定标准与红线框架，结构以本文件为准）。
+本模板是**上游引用审计报告结构的唯一权威**（`aind-upstream-audit` 的 `references/audit-standards.md` 只定义四维判定标准与红线框架，结构以本文件为准）。
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 一行结论 + 各区标题；**交接面** = 四维判定板与红线区固定列语义（判定取值 `通过 / 部分 / 缺失` 与红线四类型以 standards 为唯一权威，[禁止] 改名）；机器读面 = 无。
 
@@ -29,9 +29,9 @@
 
 ## 填写规则
 
-- 四维判定内容、判定取值语义、红线类型定义以 `and-upstream-audit/references/audit-standards.md` 为唯一权威，[禁止] 在本模板复述；红线命中任一即判偏差，修复方向由人决策（报告只给方向）。
+- 四维判定内容、判定取值语义、红线类型定义以 `aind-upstream-audit/references/audit-standards.md` 为唯一权威，[禁止] 在本模板复述；红线命中任一即判偏差，修复方向由人决策（报告只给方向）。
 - 每条判定 [必须] 附规范依据（文件+条款），供人工覆核。
 
 ## 版本记录
 
-- 2026-11-08：初版（从 `and-upstream-audit/references/audit-standards.md` 四维判定标准与红线框架抽出报告结构）
+- 2026-11-08：初版（从 `aind-upstream-audit/references/audit-standards.md` 四维判定标准与红线框架抽出报告结构）

@@ -1,32 +1,32 @@
 # 受控废弃标准（流程层正文）
 > 类型：**标准**
 
-本文档是受控废弃与只读勘察的**流程层正文唯一权威**：定义环境收敛中**受控废弃未合并迭代对象**的判定规则。本文件随 skill 分发（位于 `skills/and-feature-discard/references/`），skill 运行时直接引用本文件执行。
+本文档是受控废弃与只读勘察的**流程层正文唯一权威**：定义环境收敛中**受控废弃未合并迭代对象**的判定规则。本文件随 skill 分发（位于 `skills/aind-feature-discard/references/`），skill 运行时直接引用本文件执行。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 废弃**未合并**的迭代对象（甲档）、**已合并载体残留**（乙档，批量授权）与**已合并对象的派生残留**（丙档，ns / 镜像 tag，仅经入口）；主回收（生命终点）归 `and-feature-admit`，扫描盘点归 `and-env-tidy`（只读）。[禁止] 在本文件定义主干退出规则。规范判据 [禁止] 复述规范规则正文（对象归属 / 分支派生 / 回收入口只可指针引用 `./norms/flow/AGENTS-deploy.md` §三/§四/§五/§八）。
+**边界**：本 skill 废弃**未合并**的迭代对象（甲档）、**已合并载体残留**（乙档，批量授权）与**已合并对象的派生残留**（丙档，ns / 镜像 tag，仅经入口）；主回收（生命终点）归 `aind-feature-admit`，扫描盘点归 `aind-env-tidy`（只读）。[禁止] 在本文件定义主干退出规则。规范判据 [禁止] 复述规范规则正文（对象归属 / 分支派生 / 回收入口只可指针引用 `./norms/flow/AGENTS-deploy.md` §三/§四/§五/§八）。
 
 ## 一、定位与加载
 
-- 归属：skill 内部参考文件（随 `and-feature-discard` skill 分发）
+- 归属：skill 内部参考文件（随 `aind-feature-discard` skill 分发）
 - 执行入口：**master worktree**（非 master 会话拒绝）
 - 操作对象：候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机分支派生，形态判据见 `./norms/flow/AGENTS-deploy.md` §四，`git -C <目录>` 定向）
-- 加载条件：执行 `and-feature-discard` 时加载
+- 加载条件：执行 `aind-feature-discard` 时加载
 - 边界：本文件只收受控废弃约定
 
 ## 二、候选来源与报告定位（硬顺序）
 
-[必须] 候选**主来源**为分支台账（`../_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`and-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）。执行入口门禁（三源任一即可）：**`and-env-tidy` 治理报告** / **`and-feature-admit` 收口报告的「未收敛项」** / **分支台账**；三者皆无 → 停、提示「先出分支台账或执行 and-env-tidy / and-feature-admit」。
+[必须] 候选**主来源**为分支台账（`../_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`aind-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）。执行入口门禁（三源任一即可）：**`aind-env-tidy` 治理报告** / **`aind-feature-admit` 收口报告的「未收敛项」** / **分支台账**；三者皆无 → 停、提示「先出分支台账或执行 aind-env-tidy / aind-feature-admit」。
 
-[必须] 报告定位：在项目根 `dev-notes/governance/` 取**目录名时间戳最新**的 `<YYYYmmdd-HHMMSS>/` 子目录，其 `report.md` 头部标识为 `and-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）。该目录混有 `and-feature-admit` / `and-feature-discard` 报告，[禁止] 误用。[禁止] 依赖文件 mtime 判「最新」——以目录名排序为准。若当前上下文已有 `and-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
+[必须] 报告定位：在项目根 `dev-notes/governance/` 取**目录名时间戳最新**的 `<YYYYmmdd-HHMMSS>/` 子目录，其 `report.md` 头部标识为 `aind-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）。该目录混有 `aind-feature-admit` / `aind-feature-discard` 报告，[禁止] 误用。[禁止] 依赖文件 mtime 判「最新」——以目录名排序为准。若当前上下文已有 `aind-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
 
-[必须] **报告 = 菜单，非通行证**：报告是 `and-env-tidy` 那一刻的快照，只用于**指明看哪些对象**；[禁止] 把报告里的处置结论当作删除许可。删除决策 [必须] 经本 skill 逐对象复验（§四）+ 人工授权。
+[必须] **报告 = 菜单，非通行证**：报告是 `aind-env-tidy` 那一刻的快照，只用于**指明看哪些对象**；[禁止] 把报告里的处置结论当作删除许可。删除决策 [必须] 经本 skill 逐对象复验（§四）+ 人工授权。
 
 [必须] **结果节回写与校验**：本 skill 向治理报告补写结果节（或自产废弃报告）后，[必须] 跑 `python skills/_shared/tests/check_report_schema.py --type <governance|discard> --report <本报告>`；非零即停并补写（必填节不得只剩注释 / 占位）。判据见 `./norms/core/report-contract.md` §五（本 skill 只写调用点，不复述判据）。
 [必须] **第二候选来源（派生残留）**：治理报告稳定小节 `## 派生残留（无主）`——集群侧对账判为「归属分支已合并或消亡」的派生对象（ns / 镜像 tag）——为本 skill **第二候选来源**；该小节缺失或记「未观测（原因）」→ 本类候选为空，**不阻断**第一类候选流程。[禁止] 把该小节结论当作删除许可（同上「报告 = 菜单」）。派生残留候选的**丢失清单** [必须] 列明 ns 内数据载体（PVC / helm release / pod 等，经只读 `kubectl get` 取证）；[禁止] 以「空集群对象」为由跳过丢失清单。
 
-[必须] **第三候选来源（已合并载体残留，乙档）**：治理报告稳定小节 `## 已合并载体残留（无主）`，或 `and-feature-admit` 收口报告「异常 / 未收敛项」——已合并、主回收后仍残留的 **git 载体**（远端 `feature` 分支按 `branch_ledger` A 类、目标机工作树、未删净的本地工作树 / 分支），逐条带尖端 SHA。该小节缺失 → 本类候选为空，不阻断甲 / 丙档流程。**乙档 = 已合并且内容可还原**（判据① 全满足，或命中「工具生成忽略物」例外并在报告逐目录列明）：[必须] 批量清单 + **一次**授权，执行前逐条复验 `merge-base --is-ancestor`，漂移即摘出该条、不中止整批。**含不可还原未跟踪 / 忽略件者不适用乙档**——降为**逐对象授权**（形态同甲档，执行走通道 3，`path=authorized`），丢失清单逐条入报告（判据变更 `close-target-worktree-reclaim`，对应 F-38）。
+[必须] **第三候选来源（已合并载体残留，乙档）**：治理报告稳定小节 `## 已合并载体残留（无主）`，或 `aind-feature-admit` 收口报告「异常 / 未收敛项」——已合并、主回收后仍残留的 **git 载体**（远端 `feature` 分支按 `branch_ledger` A 类、目标机工作树、未删净的本地工作树 / 分支），逐条带尖端 SHA。该小节缺失 → 本类候选为空，不阻断甲 / 丙档流程。**乙档 = 已合并且内容可还原**（判据① 全满足，或命中「工具生成忽略物」例外并在报告逐目录列明）：[必须] 批量清单 + **一次**授权，执行前逐条复验 `merge-base --is-ancestor`，漂移即摘出该条、不中止整批。**含不可还原未跟踪 / 忽略件者不适用乙档**——降为**逐对象授权**（形态同甲档，执行走通道 3，`path=authorized`），丢失清单逐条入报告（判据变更 `close-target-worktree-reclaim`，对应 F-38）。
 
 [必须] **第四至第六候选来源**：治理报告三个新增稳定小节，各自独立成候选面、缺失即该类候选为空且**不阻断**既有三类流程——
 - `## 目标机分支残留（无主）` → **乙档**（目标机 bare 仓里无工作树承载的分支 ref：已合并孤儿走批量授权，未合并孤儿走甲档逐对象）。
@@ -58,7 +58,7 @@
 [必须] **逐对象复验（删前）**：对每个被授权对象，删除前 [必须] 以 git 实读复验其**实时**状态与报告/归纳时一致：
 
 - 本地分支仍存在；
-- `merged_to_master` 仍为**假**（若已为真 → 停、归 `and-env-tidy` / `and-feature-admit`）；
+- `merged_to_master` 仍为**假**（若已为真 → 停、归 `aind-env-tidy` / `aind-feature-admit`）；
 - 工作树脏否 / 提交 tip 无未预期新增（有变化 → 停、重报）；
 - 远端 ref 存在且 sha 未变；
 - 会话仍存在；
@@ -87,7 +87,7 @@
 5. 分支派生对象：目标机 worktree 归 skill（ssh 直驱目标机 git worktree remove）；
    ns + 镜像 tag 归标准入口 recycle --env <active> --branch <分支>（幂等，见 ./norms/flow/AGENTS-deploy.md）
 6. 已合并派生残留（来自「派生残留（无主）」小节）：[禁止] 触碰其 git 载体（分支 / worktree
-   已归 and-env-tidy / and-feature-admit）；仅经标准入口显式指认形态
+   已归 aind-env-tidy / aind-feature-admit）；仅经标准入口显式指认形态
    `recycle --env <活跃环境> --ns <ns> --branch <分支>` 回收
    （归属断言以标注分支为准、幂等；[禁止] 本 skill 直连集群执行变更，见 ./norms/flow/AGENTS-deploy.md §三/§八）
 ```
@@ -130,13 +130,13 @@
 
 [必须] 报告结构以 `../../_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节；候选呈现复用治理报告模板的**稳定小节**口径 `## 候选对象（未合并）`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
-[必须] **执行中发现的缺陷登记**：废弃执行中发现的需入台账事项 [必须] 委托 `and-workitem-register` 登记 / `and-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `./skills/and-workitem-register/references/ledger-standards.md` §九）。
+[必须] **执行中发现的缺陷登记**：废弃执行中发现的需入台账事项 [必须] 委托 `aind-workitem-register` 登记 / `aind-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `./skills/aind-workitem-register/references/ledger-standards.md` §九）。
 
 [必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的废弃报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断流程。
 
 ## 七、停止纪律
 
-[必须] 仅「目标塌」时停：入口不符 / 无 `and-env-tidy` 报告 / 单对象复验不一致 / git 写失败 / 调用者中断。其余失败记账 + 继续到出报告（[禁止] 因单对象失败丢弃整套流程的记录）。
+[必须] 仅「目标塌」时停：入口不符 / 无 `aind-env-tidy` 报告 / 单对象复验不一致 / git 写失败 / 调用者中断。其余失败记账 + 继续到出报告（[禁止] 因单对象失败丢弃整套流程的记录）。
 
 [必须] **无运行时三态（派生残留回收）**：入口未声明（`./norms/flow/AGENTS-deploy.md` §七①）/ 未就绪（②）/ 无运行时（③）→ 派生残留的入口回收 [必须] 记「未执行（原因）」并继续其他对象（不阻断）；已授权未执行的对象 [必须] 在报告「保留 / 停」节标注，留待下轮 discard 复验后再驱动。
 
@@ -159,4 +159,4 @@
 
 **最后更新**：2026-11-27
 **版本**：2.0
-**相关文件**：../SKILL.md（执行步骤）、../../and-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（对象归属 / 分支派生）
+**相关文件**：../SKILL.md（执行步骤）、../../aind-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（对象归属 / 分支派生）

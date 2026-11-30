@@ -13,7 +13,7 @@
 - **判定与放行分离**：评估只出 findings 与建议，放行 / 阻断归流程。
 - **证据可复核**：`summary.json` + 指纹口径 + 报告 schema，门禁只读机器面。
 - **环境可回收**：盘点 / 看管 / 受控废弃 / 本机清理，覆盖 worktree、分支、会话、ns、镜像。
-- **自举分发**：`and init` / `and update` 把规范入口、skill 命令与副本装配到目标项目。
+- **自举分发**：`aind init` / `aind update` 把规范入口、skill 命令与副本装配到目标项目。
 
 ## 工作方式
 
@@ -50,10 +50,10 @@ cd <本仓库>/cli && npm link
 
 # 2. 到目标项目接入
 cd <你的项目>
-and init --repo <本仓库>
+aind init --repo <本仓库>
 
 # 3. 更新
-and update
+aind update
 ```
 
 详见 `cli/README.md` 与 `docs/getting-started/quick-start.md`。

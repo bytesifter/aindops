@@ -2,6 +2,7 @@
 // AINDops CLI 入口：参数解析与命令分发
 import { parseArgs, usage } from "./args.js";
 import { runForget, runInit, runList, runUpdate } from "./commands.js";
+import { runUpgrade } from "./upgrade.js";
 import { CLI_VERSION } from "./version.js";
 function peekCommand(argv) {
     for (const token of argv) {
@@ -46,6 +47,9 @@ async function main() {
             return;
         case "forget":
             process.exitCode = await runForget(args);
+            return;
+        case "upgrade":
+            process.exitCode = await runUpgrade(args);
             return;
     }
 }

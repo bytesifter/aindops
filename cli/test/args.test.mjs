@@ -9,7 +9,7 @@ function parses(argv) {
 test("update all 报错并提示 --all", () => {
   assert.throws(() => parses(["update", "all"]), (err) => {
     assert.ok(err instanceof UsageError);
-    assert.match(err.message, /and update --all/);
+    assert.match(err.message, /aind update --all/);
     return true;
   });
 });

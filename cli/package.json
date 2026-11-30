@@ -1,10 +1,10 @@
 {
   "name": "@aindops/cli",
-  "version": "0.3.0",
-  "description": "AINDops 自举安装器：部署 AGENTS.md 规范入口、and-* skill 命令与 skills 配置到目标环境",
+  "version": "0.4.0",
+  "description": "AINDops 自举安装器：部署 AGENTS.md 规范入口、aind-* skill 命令与 skills 配置到目标环境",
   "type": "module",
   "bin": {
-    "and": "bin/and.js"
+    "aind": "bin/aind.js"
   },
   "files": [
     "bin",
@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/args.test.mjs test/agents.test.mjs test/installs.test.mjs test/paths.test.mjs test/opencode.test.mjs test/cli.test.mjs test/targets.test.mjs test/dsh.test.mjs test/manifest.test.mjs test/update-targets.test.mjs",
+    "test": "npm run build && node --test test/args.test.mjs test/agents.test.mjs test/installs.test.mjs test/paths.test.mjs test/opencode.test.mjs test/cli.test.mjs test/targets.test.mjs test/dsh.test.mjs test/manifest.test.mjs test/update-targets.test.mjs test/upgrade.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {

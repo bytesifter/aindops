@@ -9,7 +9,7 @@
 #               项目实现（入口契约的**可观测形态**：入口存在 / 标准动词具备 / check 形态）·
 #               制品（镜像命名合规 / 清单齐备）。
 #             逐面产出 绿(PASS)/红(FAIL)/跳过(SKIP) + 原因，支持 --json。**只读**：不发任何写动作。
-#             边界：[禁止] 改实现（deploy/* 语义）；[禁止] 机器写（→ and-machine-provision）；机器 / 实现只读诊断。
+#             边界：[禁止] 改实现（deploy/* 语义）；[禁止] 机器写（→ aind-machine-provision）；机器 / 实现只读诊断。
 #             行为标准唯一权威：references/readiness-standards.md。
 # @type:      check（判定，只读）
 # ================================================================
@@ -120,7 +120,7 @@ if [ "${SRC_MODE}" = 1 ]; then
     fi
 else
     if [ ! -f "${ROOT}/AGENTS.md" ]; then
-        PTR_STATUS=FAIL; PTR_DETAIL="缺根 AGENTS.md 指针（跑 and init/update 生成）"
+        PTR_STATUS=FAIL; PTR_DETAIL="缺根 AGENTS.md 指针（跑 aind init/update 生成）"
     else
         SRC_REPO="$(sed -n 's#^\([^#`].*\)/AGENTS\.md[[:space:]]*$#\1#p' "${ROOT}/AGENTS.md" | head -n1)"
         SRC_REPO="$(printf '%s' "${SRC_REPO}" | sed -e 's/[[:space:]]*$//')"
@@ -136,7 +136,7 @@ ad_rec 配置 C0 指针面 "${PTR_STATUS}" "${PTR_DETAIL}"
 # ---- 声明面（机器 active + env 适用性）----
 ACTIVE=""; ENV_VAL=""
 if [ ! -f "${YAML}" ]; then
-    ad_rec 配置 C1 声明面 FAIL "缺 ${AD_HOST_DIR}/aindops.yaml（跑 and update 生成）"
+    ad_rec 配置 C1 声明面 FAIL "缺 ${AD_HOST_DIR}/aindops.yaml（跑 aind update 生成）"
 else
     [ -f "${ACTIVE_FILE}" ] && ACTIVE="$(sed -n 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; p' "${ACTIVE_FILE}" | head -n1)"
     ENV_VAL="$(ad_kv "${YAML}" env)"
@@ -254,7 +254,7 @@ fi
 # ================================================================
 MANIFEST="${AD_HOST}/.andops-manifest.json"
 if [ ! -f "${MANIFEST}" ]; then
-    ad_rec skill S0 工具面/漂移 FAIL "缺 ${AD_HOST_DIR}/.andops-manifest.json（未安装？跑 and update）"
+    ad_rec skill S0 工具面/漂移 FAIL "缺 ${AD_HOST_DIR}/.andops-manifest.json（未安装？跑 aind update）"
 else
     miss=""
     for id in $(ad_manifest_array "${MANIFEST}" commands); do
@@ -284,7 +284,7 @@ else
         note="（源不可达，跳过源比对）"
     fi
     if [ -n "${miss}" ]; then
-        ad_rec skill S0 工具面/漂移 FAIL "漂移/缺项:${miss}（跑 and update 对齐）"
+        ad_rec skill S0 工具面/漂移 FAIL "漂移/缺项:${miss}（跑 aind update 对齐）"
     else
         ad_rec skill S0 工具面/漂移 PASS "manifest 与本地副本一致${note}"
     fi
@@ -347,7 +347,7 @@ fi
 # ================================================================
 # 机器面（环境就绪 + 机器底座只读转述；只读、不抢判者）
 #   M0 环境就绪 ：经入口 check --json 就绪读面（含应用 / 镜像）
-#   M1 机器底座 ：只读转述 and-machine-provision check 的结论（仅 aindops 自用；下游 SKIP）
+#   M1 机器底座 ：只读转述 aind-machine-provision check 的结论（仅 aindops 自用；下游 SKIP）
 # ================================================================
 if [ "${ENV_VAL}" = "skip" ]; then
     ad_rec 机器 M0 环境就绪 SKIP "env=skip（本项目未声明环境层）"
@@ -401,18 +401,18 @@ else
         reason="${jreason}"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_ERR}" | sed -n '/[^[:space:]]/p' | tail -n1)"
         [ -n "${reason}" ] || reason="$(printf '%s' "${ENTRY_OUT}" | sed -n '/[^[:space:]]/p' | tail -n1)"
-        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${jhost:+ host=${jhost}}${manifest_mbd:+ base_domain=${manifest_mbd}}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 and-machine-provision（本 skill 不自愈、不自推镜像）"
+        ad_rec 机器 M0 环境就绪 FAIL "入口 check 非零：环境未就绪（含应用 / 镜像）；env=${CAND:-default} rc=${ENTRY_RC} overall=${overall}${jhost:+ host=${jhost}}${manifest_mbd:+ base_domain=${manifest_mbd}}${reason:+ :: ${reason}} —— 整备经入口（check / warm）；机器底座就绪归 aind-machine-provision（本 skill 不自愈、不自推镜像）"
     fi
 fi
 
-# ---- M1 机器底座只读转述面（只读、不抢判者）：转述 and-machine-provision check，[禁止] 重判 / 动写 ----
-# and-machine-provision 为「仅本仓」skill：本仓可用（源或副本）；下游项目不安装 -> 跳过（不适用）。
+# ---- M1 机器底座只读转述面（只读、不抢判者）：转述 aind-machine-provision check，[禁止] 重判 / 动写 ----
+# aind-machine-provision 为「仅本仓」skill：本仓可用（源或副本）；下游项目不安装 -> 跳过（不适用）。
 AM_SKILL=""
-for _cand in "${ROOT}/skills/and-machine-provision" "${AD_HOST}/skills/and-machine-provision"; do
+for _cand in "${ROOT}/skills/aind-machine-provision" "${AD_HOST}/skills/aind-machine-provision"; do
     if [ -f "${_cand}/scripts/checks/check.sh" ]; then AM_SKILL="${_cand}"; break; fi
 done
 if [ -z "${AM_SKILL}" ]; then
-    ad_rec 机器 M1 机器底座 SKIP "不适用：无 and-machine-provision（仅本仓 skill，下游项目不安装）"
+    ad_rec 机器 M1 机器底座 SKIP "不适用：无 aind-machine-provision（仅本仓 skill，下游项目不安装）"
 elif [ -z "${ACTIVE}" ]; then
     ad_rec 机器 M1 机器底座 SKIP "未声明当前机器（${AD_HOST_DIR}/machines/active）→ 无从定位机器底座"
 else
@@ -421,12 +421,12 @@ else
         AM_TOTAL="$(printf '%s' "${AM_OUT}" | grep -o '"name":"' | wc -l | tr -d ' ')"
         AM_FAIL="$(printf '%s' "${AM_OUT}" | grep -o '"result":"FAIL"' | wc -l | tr -d ' ')"
         if [ "${AM_RC}" = 0 ]; then
-            ad_rec 机器 M1 机器底座 PASS "转述 and-machine-provision check：机器底座就绪（${AM_TOTAL} 项全通过）"
+            ad_rec 机器 M1 机器底座 PASS "转述 aind-machine-provision check：机器底座就绪（${AM_TOTAL} 项全通过）"
         else
-            ad_rec 机器 M1 机器底座 FAIL "转述 and-machine-provision check：机器底座未就绪（${AM_TOTAL} 项中 ${AM_FAIL} 项 FAIL）—— 修复经 and-machine-provision（本 skill 只读转述、不动机器）"
+            ad_rec 机器 M1 机器底座 FAIL "转述 aind-machine-provision check：机器底座未就绪（${AM_TOTAL} 项中 ${AM_FAIL} 项 FAIL）—— 修复经 aind-machine-provision（本 skill 只读转述、不动机器）"
         fi
     else
-        ad_rec 机器 M1 机器底座 SKIP "and-machine-provision check 未产出可转述结果（rc=${AM_RC}）—— 只读转述不可得，交人"
+        ad_rec 机器 M1 机器底座 SKIP "aind-machine-provision check 未产出可转述结果（rc=${AM_RC}）—— 只读转述不可得，交人"
     fi
 fi
 

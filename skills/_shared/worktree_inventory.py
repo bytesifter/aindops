@@ -1590,7 +1590,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     }
 
 
-# ---------- 范围过滤（change scope-and-shard-inventory-output；契约权威见
+# ---------- 范围过滤（change scope-aind-shard-inventory-output；契约权威见
 # references/inventory-contract.md「范围过滤与分片输出」节。闭集成员增删 [必须] 同轮改契约） ----------
 
 FILTER_TYPES: dict[str, dict] = {

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/declaration-contract.md @ 7909a97ec467 -->
+<!-- andops:snapshot from norms/core/declaration-contract.md @ 39f896076980 -->
 # 声明契约（Declaration Contract）
 > 类型：**契约**
 
@@ -16,8 +16,8 @@
 | 项目身份 | `deploy/project.yaml` | 项目 | 入口 |
 | 环境声明 | `deploy/envs/<env>.env` | 项目 | 入口 |
 | 执行环境 | `<声明面根>/exec-env.local.env` | 执行机 / per-person | 需要 POSIX shell 的 skill |
-| 部署清单 | `<声明面根>/.aindops-manifest.json` | CLI | `and update` |
-| 安装登记 | `~/.aindops/installs.json` | 用户级 | `and update --all` |
+| 部署清单 | `<声明面根>/.aindops-manifest.json` | CLI | `aind update` |
+| 安装登记 | `~/.aindops/installs.json` | 用户级 | `aind update --all` |
 
 ## 二、优先级
 

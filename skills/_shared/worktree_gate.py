@@ -23,7 +23,7 @@
     --inventory <file>  盘点 JSON 文件
     --stdin             从 stdin 读盘点 JSON
     --session <id>      调用会话 id（判定执行入口 + 自保护）
-    --idle-days <int>   会话闲置阈值天数（必传；由调用方从项目 <声明面根>/aindops.yaml（旧名兼容）的 skills.and-env-tidy.idle_days 解析，缺则兜底 2）
+    --idle-days <int>   会话闲置阈值天数（必传；由调用方从项目 <声明面根>/aindops.yaml（旧名兼容）的 skills.aind-env-tidy.idle_days 解析，缺则兜底 2）
     --exclude <dir>     额外排除的 worktree 目录（可多次）
 
 输出: JSON —— 原盘点（完整透传）+ 门禁结果 gate：
@@ -155,7 +155,7 @@ def main():
     ap.add_argument("--inventory", help="盘点 JSON 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从 stdin 读盘点 JSON")
     ap.add_argument("--session", required=True, help="调用会话 id（判定入口 + 自保护）")
-    ap.add_argument("--idle-days", type=int, required=True, help="会话闲置阈值天数（必传；由调用方从项目 <声明面根>/aindops.yaml（旧名兼容）的 skills.and-env-tidy.idle_days 解析，缺则兜底 2）")
+    ap.add_argument("--idle-days", type=int, required=True, help="会话闲置阈值天数（必传；由调用方从项目 <声明面根>/aindops.yaml（旧名兼容）的 skills.aind-env-tidy.idle_days 解析，缺则兜底 2）")
     ap.add_argument("--exclude", action="append", default=[], help="额外排除目录（可多次）")
     a = ap.parse_args()
 

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/classify-contract.md @ 7e38fc7cc32d -->
+<!-- andops:snapshot from norms/core/classify-contract.md @ 6bf04843e1e9 -->
 # 处置判定引擎契约（worktree_classify.py）
 > 类型：**契约**
 
@@ -16,7 +16,7 @@
 
 | 处置 | 判定 | 动作（skill 执行） |
 |------|------|------|
-| `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理）；**或 master 工作区脏**（`owner="and-feature-admit"`；in-progress change 不门控） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送；**master 分支的收口动作见 `and-feature-admit/references/integration-standards.md`（本引擎只出状态与归属，不复述动作）** |
+| `solidify` | 有未提交工作，或游离态有未入主干提交（无条件，每次治理）；**或 master 工作区脏**（`owner="aind-feature-admit"`；in-progress change 不门控） | 固化链：提交 → 游离态落分支 → 合并 master→feature 同步 → 推送；**master 分支的收口动作见 `aind-feature-admit/references/integration-standards.md`（本引擎只出状态与归属，不复述动作）** |
 | `cleanup` | 代码终端态：分支已合并+干净+change 非 in-progress（或孤儿已合并）；游离纯残留（干净+HEAD 已入 master + 会话过期/无会话） | 删 worktree + 删分支（+ 会话） |
 | `recycle` | 未合并干净分支 + 会话过期/无会话；**或已合并+干净但 change in-progress 且会话过期/无会话**（复合判定，见「判定顺序」5）；**或纯会话对象**（master 非当前会话 / 游离会话）闲置超阈值 | 删 worktree+会话（保留分支）；**纯会话回收仅删会话**（豁免先固化后回收，见「纯会话对象」） |
 | `keep` | 执行入口自保护 / 当前会话（会话 id 级） / change in-progress 分支（会话活跃）/ 未合并干净+会话活跃 / 非 feature 分支 / 游离纯残留+会话活跃 / 纯会话对象活跃 | 保留，报告原因 |
@@ -28,7 +28,7 @@
 ## 判定规则
 
 - **判定顺序**（每 worktree）：
-  1. 执行入口（is_master）→ 干净 `keep`；**脏 → `solidify` + `owner="and-feature-admit"`（收口动作见 and-feature-admit 标准；in-progress change 不门控）**
+  1. 执行入口（is_master）→ 干净 `keep`；**脏 → `solidify` + `owner="aind-feature-admit"`（收口动作见 aind-feature-admit 标准；in-progress change 不门控）**
   2. 合并冲突（dirty + in_merge）→ `stuck`
   3. **固化层（无条件）**：未提交工作或游离未入主干 → `solidify`
   4. **代码终端态层（git 驱动，不等会话）**：游离纯残留（会话过期/无）→ `cleanup`；分支已合并+干净+非 in-progress（或孤儿已合并）→ `cleanup`
@@ -44,10 +44,10 @@
 - **会话活跃判定**：`session_active(session)` = time_updated 距今 < `session_idle_days`（毫秒>10^12 自动转秒）；缺失/异常时间戳视为过期
 - **孤儿分支**（无 change）：已合并 → 代码终端态 cleanup；未合并 → keep/recycle + pending_merge
 - **游离态**：视为 feature 前置状态（落分支核心动作）；有提交未入主干 → solidify（落分支保提交）
-- **change 归档判定**（第四类对象，`archives` 字段，供 `and-feature-admit` 归档执行）：
+- **change 归档判定**（第四类对象，`archives` 字段，供 `aind-feature-admit` 归档执行）：
   - 仅 `inventory.changes` 中 `status=complete` 的 change 进入归档判定；in-progress 等非 complete 不标
   - 关联分支（`correlations.change_to_branch` 的 branch）已合并 master（复用 `feature_branches[].merged_to_master`，缺失回退 git `merged_into_master`）或无关联分支 → `archive_ready: true`（可归档）
-  - 关联分支未合并 master → `archive_ready: false` + `pending_merge: true`（待合并门禁判定，门禁通过后由 `and-feature-admit` 合并，归档等待分支合入）
+  - 关联分支未合并 master → `archive_ready: false` + `pending_merge: true`（待合并门禁判定，门禁通过后由 `aind-feature-admit` 合并，归档等待分支合入）
   - 判定数据复用 inventory 已有字段，不新增数据源
 
 ## 数据面三态与拒判（2026-11-16，change `fix-governance-dataplane-failopen`）
@@ -72,7 +72,7 @@
 ## 输入输出
 
 - 输入：项目盘点 JSON（inventory 输出，含 `git_worktrees[].dirty/in_merge/is_master/merged_to_master`、`sessions[].time_updated`、`correlations.change_to_branch`）
-- `--idle-days`：会话闲置阈值（**必传**；解析链见 and-env-tidy skill：本次输入 > 项目 `<声明面根>/aindops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
+- `--idle-days`：会话闲置阈值（**必传**；解析链见 aind-env-tidy skill：本次输入 > 项目 `<声明面根>/aindops.yaml` 的 `skills.aind-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
 
 ```
 {
@@ -90,11 +90,11 @@
       reason: string,
       pending_merge: bool,         # 待合并（门禁判定）
       reasons: [],                 # 未合并原因（默认空=待合并门禁判定回填；由 worktree_merge_check 判定结果填充）
-      owner: string|null           # 归属 skill（master 工作区脏 → "and-feature-admit"；其余 None）
+      owner: string|null           # 归属 skill（master 工作区脏 → "aind-feature-admit"；其余 None）
       undecidable: bool            # 数据面退化拒判标记（默认 false；见「数据面三态与拒判」）
     }
   ],
-  archives: [                      # change 归档判定（第四类对象，供 `and-feature-admit`）
+  archives: [                      # change 归档判定（第四类对象，供 `aind-feature-admit`）
     {
       change: string,              # change 名
       status: "complete",          # 仅 complete 进入（in-progress 不标）
@@ -125,7 +125,7 @@
 - 2026-10-05：master 收口解耦（脏即 `master_commit=true`，退役 in-progress / 锚点硬门控；提交与发布分离：脏则 commit、领先则 push）
 - 2026-10-05：多 change 门控（`change_by_branch` 单值→列表；分支携带任一 in-progress 即不 pending_merge；对象新增 `changes` 字段）
 - 2026-10-06：复合处置（已合并+干净+in-progress+会话闲置 → `recycle`；change 门控并入会话信号；见 change compound-verdict-gates）
-- 2026-10-07：master 收口动作移出引擎（`master_commit` → `owner="and-feature-admit"`；动作归 and-feature-admit；见 change harden-skill-contract-boundaries）
+- 2026-10-07：master 收口动作移出引擎（`master_commit` → `owner="aind-feature-admit"`；动作归 aind-feature-admit；见 change harden-skill-contract-boundaries）
 - 2026-11-16：数据面三态与拒判（`data_plane` 依赖矩阵；对象增 `undecidable`；原因码 `changes_undecidable:<status>`；见 change fix-governance-dataplane-failopen）
 
 **相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./gate-contract.md`（门禁规则）、`./inventory-contract.md`（盘点数据源）、../worktree_classify.py（实现）

@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/host-govern
+# @component: aind-localenv/scripts/host-govern
 # @desc:      本地主机清理入口——解析入参（本次输入 > 声明面 > 兜底）、
 #              判定平台与提权、读取 catalog、分派机制；观测 → 执行 → 留痕。
 #              单次运行内全自动，删除边界永不越出声明。
@@ -183,7 +183,7 @@ if ($hasAppEntry) {
 }
 
 $result = [ordered]@{
-    schema       = 'and-localenv/result/1'
+    schema       = 'aind-localenv/result/1'
     host         = $env:COMPUTERNAME
     platform     = $Platform
     supported    = $supported

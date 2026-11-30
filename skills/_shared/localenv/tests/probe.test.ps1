@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/probe
+# @component: aind-localenv/tests/probe
 # @desc:      存活探针契约——八路信号采集结构、归一化与合并、单次采集
 #              复用、失败与无命中分账、三态判定矩阵、marker 白名单与
 #              固定位置探测（不递归）。

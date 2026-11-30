@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/clean
+# @component: aind-localenv/tests/clean
 # @desc:      清理执行（clean）契约——过门即删、删前复验、deny-list 地板、
 #              单目标锁失败跳过继续、report-only 零删除、边界外永不删除。
 # @type:      test

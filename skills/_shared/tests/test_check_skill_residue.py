@@ -45,19 +45,19 @@ def test_clean_repo_passes():
 # ---- I1 空壳 skill ----
 
 def test_hollow_skill_detected(tmp_path):
-    _skill(tmp_path, "and-foo", with_skill_md=False)
-    (tmp_path / "skills" / "and-foo" / "__pycache__").mkdir()
-    assert residue.hollow_skill_dirs(tmp_path) == ["skills/and-foo/（缺 SKILL.md）"]
+    _skill(tmp_path, "aind-foo", with_skill_md=False)
+    (tmp_path / "skills" / "aind-foo" / "__pycache__").mkdir()
+    assert residue.hollow_skill_dirs(tmp_path) == ["skills/aind-foo/（缺 SKILL.md）"]
 
 
 def test_hollow_in_dot_opencode_detected(tmp_path):
-    (tmp_path / ".opencode" / "skills" / "and-bar").mkdir(parents=True)
-    assert residue.hollow_skill_dirs(tmp_path) == [".opencode/skills/and-bar/（缺 SKILL.md）"]
+    (tmp_path / ".opencode" / "skills" / "aind-bar").mkdir(parents=True)
+    assert residue.hollow_skill_dirs(tmp_path) == [".opencode/skills/aind-bar/（缺 SKILL.md）"]
 
 
 def test_shared_and_real_skill_not_flagged(tmp_path):
     (tmp_path / "skills" / "_shared").mkdir(parents=True)
-    _skill(tmp_path, "and-env-tidy")
+    _skill(tmp_path, "aind-env-tidy")
     assert residue.hollow_skill_dirs(tmp_path) == []
 
 
@@ -65,12 +65,12 @@ def test_shared_and_real_skill_not_flagged(tmp_path):
 
 def test_spec_dir_retired_no_effect(tmp_path):
     """specs 机制退役：悬空 spec 检查已删，spec 目录不再产生命中。"""
-    _spec(tmp_path, "and-retired-cap")
+    _spec(tmp_path, "aind-retired-cap")
     assert residue.hollow_skill_dirs(tmp_path) == []
 
 
 def test_clean_fixture_all_green(tmp_path):
-    _skill(tmp_path, "and-foo")
+    _skill(tmp_path, "aind-foo")
     (tmp_path / "skills" / "_shared").mkdir(parents=True)
     assert residue.hollow_skill_dirs(tmp_path) == []
 

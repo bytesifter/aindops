@@ -37,7 +37,7 @@ ad_declaration_root() {
     if [ -z "${_adr_hits}" ] && [ "${_adr_marker}" = "aindops.yaml" ]; then
         for _adr_d in ${_adr_dirs}; do
             if [ -f "${_adr_root}/${_adr_d}/andops.yaml" ]; then
-                printf '[declaration-root] 旧名 andops.yaml 兼容识别（已更名 aindops.yaml；and update 将写新名）\n' >&2
+                printf '[declaration-root] 旧名 andops.yaml 兼容识别（已更名 aindops.yaml；aind update 将写新名）\n' >&2
                 _adr_hits="${_adr_hits}${_adr_hits:+ }${_adr_d}"
             fi
         done

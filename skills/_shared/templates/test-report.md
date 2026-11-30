@@ -1,8 +1,8 @@
-# 分层测试证据模板（and-feature-qualify）
+# 分层测试证据模板（aind-feature-qualify）
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
-本模板给出 and-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：`summary.json` + `report.md` 双文件布局与字段约定的唯一权威在 `./norms/flow/AGENTS-test-flow.md` §1.2（双文件 = 机器读面 + 人读面的实现形态，`norms/core/AGENTS-writing.md` §11.3），`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两个文件组成：
+本模板给出 aind-feature-qualify 测试证据人读面（`report.md`）的**形状示例**：`summary.json` + `report.md` 双文件布局与字段约定的唯一权威在 `./norms/flow/AGENTS-test-flow.md` §1.2（双文件 = 机器读面 + 人读面的实现形态，`norms/core/AGENTS-writing.md` §11.3），`report.md` 实际渲染结构以入口 `deploy.sh` `evidence_emit` 产出为准（渲染面与模板的既有差异由渲染面权威解释）。每份证据由两个文件组成：
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**机器读面** = `summary.json`（门禁判定唯一输入）；**人读面** = `report.md`（渲染面）；交接面 = 无。
 
@@ -12,7 +12,7 @@ dev-notes/feature/<迭代>/test-reports/latest/<层>/<被测单位>/report.md   
 dev-notes/feature/<迭代>/test-reports/latest/e2e/summary.json + report.md   端到端整项目一份
 ```
 
-**与门禁的接口**：`and-feature-admit` 的合并门禁（`worktree_merge_check.py`）只读 `summary.json` 的 `status` 与 `code_fingerprint`，[禁止] 解析 `report.md` 正文推断结论。
+**与门禁的接口**：`aind-feature-admit` 的合并门禁（`worktree_merge_check.py`）只读 `summary.json` 的 `status` 与 `code_fingerprint`，[禁止] 解析 `report.md` 正文推断结论。
 
 **字段对应**：`report.md` 的每个数字 [必须] 直接来自同目录 `summary.json`，[禁止] 手抄或另算。
 
@@ -91,7 +91,7 @@ dev-notes/feature/<迭代>/test-reports/latest/e2e/summary.json + report.md   �
 
 - **数字**：摘要各数字 [必须] 与 `summary.json` 的 `counts` 一一对应；未采集渲染为 `—`，[禁止] 渲染为 `0`。
 - **结论**：直接取 `status`；`not_executed` 时 [必须] 写原因（如无环境 / 层未激活）。
-- **跳过**：[必须] 写理由；门禁对 `invalid_skips > 0` 判 `fail`（判定器通用规则——入口 `evidence_emit` 产出的计数桶不携带该键，空理由跳过由 AI 门禁层语义复核兜底，见 `../../and-feature-admit/references/integration-standards.md` AI 门禁层检查项）。
+- **跳过**：[必须] 写理由；门禁对 `invalid_skips > 0` 判 `fail`（判定器通用规则——入口 `evidence_emit` 产出的计数桶不携带该键，空理由跳过由 AI 门禁层语义复核兜底，见 `../../aind-feature-admit/references/integration-standards.md` AI 门禁层检查项）。
 - **零用例 / 全部跳过**：判 `not_executed`，[禁止] 判 `pass`。
 - **用例数变化**：相对同一「层 × 被测单位」上一份证据；首轮写「首轮」。只作提示，不作门禁判据。
 - **档位**：`delivery` 出「摘要 + 明细」；`smoke` 只出「摘要」（明细可省）。

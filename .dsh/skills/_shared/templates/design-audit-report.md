@@ -1,6 +1,6 @@
-# 设计文档体系审计报告模板（and-design-audit）
+# 设计文档体系审计报告模板（aind-design-audit）
 
-本模板是**设计文档体系审计报告结构的唯一权威**（`and-design-audit` 的 `references/audit-standards.md` 报告口径只定义规则，结构以本文件为准）。报告分两种形态：**文档审计报告**（抽取模型完备时）与**规范中断报告**（Step 0 门禁命中时，只输出规范问题清单、不审计文档）。
+本模板是**设计文档体系审计报告结构的唯一权威**（`aind-design-audit` 的 `references/audit-standards.md` 报告口径只定义规则，结构以本文件为准）。报告分两种形态：**文档审计报告**（抽取模型完备时）与**规范中断报告**（Step 0 门禁命中时，只输出规范问题清单、不审计文档）。
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 各区标题；**交接面** = 两种报告形态的固定列语义（判定取值与规范位置格式见 standards，[禁止] 改名）；机器读面 = 无。
 
@@ -22,9 +22,9 @@
 
 ## 填写规则
 
-- 修改方向语气、未定义文档类型处置、分级禁令以 `and-design-audit/references/audit-standards.md` 报告口径为唯一权威，[禁止] 在本模板复述。
+- 修改方向语气、未定义文档类型处置、分级禁令以 `aind-design-audit/references/audit-standards.md` 报告口径为唯一权威，[禁止] 在本模板复述。
 - 每条 finding [必须] 给规范依据（文件+条款）而非纯判定，允许人工覆核。
 
 ## 版本记录
 
-- 2026-11-08：初版（从 `and-design-audit/references/audit-standards.md` 报告口径抽出两种形态的分区与列语义）
+- 2026-11-08：初版（从 `aind-design-audit/references/audit-standards.md` 报告口径抽出两种形态的分区与列语义）

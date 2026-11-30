@@ -26,9 +26,9 @@
 
 | 环 | 目的 | 触发 | 主要对象 | 负责 | 门 | 终态 | 现状 |
 |---|---|---|---|---|---|---|---|
-| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `and-requirement-harvest` / `and-workitem-register`；5 审计为传感器；`and-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
-| **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
-| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `and-machine-provision`（基础设施，历史名“机器域”，仅 AINDops 自用）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 AINDops） |
+| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `aind-requirement-harvest` / `aind-workitem-register`；5 审计为传感器；`aind-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
+| **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
+| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `aind-machine-provision`（基础设施，历史名“机器域”，仅 AINDops 自用）/ `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 AINDops） |
 | **发布** | 把候选制品变成 AINDops 的已发布版本（发布能力未来可被其他产品借用发自己的版本） | 实现环产出候选制品，准备发版 | 制品 / 版本 / 发布审批 / 发布部署 / 回滚 | 发布能力（未实现）；`deploy/deploy.sh` 为参考 adapter | 发布审批；发布验证 | 已发布，或已回滚 | 未建 |
 | **运营** | 观测 AINDops 在所有安装处的使用行为，处理使用事故，把使用反馈送回定义 | 安装 / 升级发生、使用事故、使用反馈、健康指标越线 | 安装实例（installs / manifest / drift）/ 使用行为 / 使用成本 / 使用事故 / 使用反馈 | 未建（碎片已在：分发对象、台账、审计、tidy、volume） | 事故决策；预算阈值；人拍板 | 反馈已记录并进入定义环；事故有结论 | 未建 |
 
@@ -84,19 +84,19 @@
 
 **定义环（半建）**
 
-- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账；迭代三件套起草（`and-iteration-draft`，D-01 / D-02 / D-13 已交付）。
+- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账；迭代三件套起草（`aind-iteration-draft`，D-01 / D-02 / D-13 已交付）。
 - 缺：已派发需求的撤承接；能力升级意图的统一入口；评测闭环。
-- 注：需求与问题可以在实现环的 worktree 里被发现，经 `and-feature-qualify` / `and-feature-admit` 收口时回写定义环；迭代层的需求 / 方案文档由 `and-iteration-draft` 起草。
+- 注：需求与问题可以在实现环的 worktree 里被发现，经 `aind-feature-qualify` / `aind-feature-admit` 收口时回写定义环；迭代层的需求 / 方案文档由 `aind-iteration-draft` 起草。
 
 **实现环（已建）**
 
-- 已建：`and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口测试；证据；merge gate；归档；临时对象回收。
+- 已建：`aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit`；入口测试；证据；merge gate；归档；临时对象回收。
 - 缺：在途迭代主动放弃（abandon）无通道（D-22 在册待立项）；主干撤回（revert）无通道。
 - 注：收口在实现环内，不是独立阶段。
 
 **环境环（已建）**
 
-- 已建：`and-machine-provision`（基础设施，仅 AINDops 自用）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean`。
+- 已建：`aind-machine-provision`（基础设施，仅 AINDops 自用）/ `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean`。
 - 缺：独立部署编排 skill（不经收口链直接部署指定分支；未登记，占位见 `reference/skill-map.md` §4）；意图驱动的废弃入口（现仅报告候选驱动的受控废弃）。
 - 注：基础设施与项目环境是两个子层；机器、runtime、registry、cluster、network、storage 属基础设施；项目、worktree、分支、会话、ns、镜像、Job、runtime 实例属项目环境。
 

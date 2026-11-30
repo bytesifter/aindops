@@ -72,7 +72,7 @@ def detect(project_dir: str | Path) -> tuple[str | None, str]:
         legacy = [d for d in HOST_DIRS if (root / d / LEGACY_MARKER).is_file()]
         if legacy:
             print(
-                "[declaration-root] 旧名 andops.yaml 兼容识别（已更名 aindops.yaml；and update 将写新名）",
+                "[declaration-root] 旧名 andops.yaml 兼容识别（已更名 aindops.yaml；aind update 将写新名）",
                 file=sys.stderr,
             )
             hits = legacy

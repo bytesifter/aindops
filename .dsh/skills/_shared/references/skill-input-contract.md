@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/skill-input-contract.md @ 9d7d41ae6300 -->
+<!-- andops:snapshot from norms/core/skill-input-contract.md @ 0dcc5161aaef -->
 # skill 入参契约（skill-input-contract）
 > 类型：**契约**
 
@@ -17,7 +17,7 @@
 
 ## 二、样例（照抄模板，非判据）
 
-`and-workitem-close` 的入参章样例：
+`aind-workitem-close` 的入参章样例：
 
 ```markdown
 | 参数 | 必填 | 默认 | 类型 | 引擎绑定 | 缺席行为 |
@@ -50,10 +50,10 @@
 
 ## 五、F-118 测量口径草案（只记口径，不实现计量）
 
-- **现象**：单次 `and-env-tidy` 常驻加载 ≈45.6KB（`SKILL.md` 6.8KB + `governance-standards.md` 20KB + `governance-report.md` 18.8KB），动手前即付；全仓无 token / 上下文字节计量。
+- **现象**：单次 `aind-env-tidy` 常驻加载 ≈45.6KB（`SKILL.md` 6.8KB + `governance-standards.md` 20KB + `governance-report.md` 18.8KB），动手前即付；全仓无 token / 上下文字节计量。
 - **计量对象**：每 skill 常驻面（`SKILL.md` + 其「标准驱动」章引用的 `references/`）+ 每次执行的落盘产出字节。
 - **落点**：迭代 `test-reports/` 或治理报告的口径小节；**不进产品代码、不写守卫断言**。
-- **归属**：实现归同源需求 D-25（`budget-and-slim-skill-context`）；本契约只记录口径，避免与 D-25 双实现。
+- **归属**：实现归同源需求 D-25（`budget-aind-slim-skill-context`）；本契约只记录口径，避免与 D-25 双实现。
 
 ## 六、迁移与维护
 

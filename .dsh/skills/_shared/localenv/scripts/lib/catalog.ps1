@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/catalog
+# @component: aind-localenv/scripts/lib/catalog
 # @desc:      catalog 声明读取与校验——按动作分两表：清理表八列
 #              （域 / 对象 / 机制 / 参数 / 风险档 / 影响范围 / 提权 / 备注），
 #              迁移表十一列（域 / 源 / 机制 / 参数 / 目标 / 校验 / 回滚 /

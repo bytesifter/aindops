@@ -129,13 +129,13 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 | 专属 worktree 存在，会话不在 | [必须] 迁入该 worktree；[禁止] 新建 |
 | 专属 worktree 不存在 | propose：[必须] 新建 + 迁入；apply / update：[禁止] 新建，拒绝并提示该 change 无存活 worktree（未创建或已被治理回收），先确认产物落点，再由 propose 重建环境 |
 
-- **迭代与 change 的关系**：worktree / 分支与 change **无绑定**——一条分支可承载 0..N 个 change，一个 change 可分多处开发；worktree 只是执行场地。迭代身份由**声明**承载（`./norms/core/AGENTS-docs.md` §1.8：页脚 `**批次**` + `**change 清单**`），worktree / 分支与迭代是多对多。准出 / 准入门禁校验的是**内容关系**，由合并门禁机械断言（`skills/_shared/worktree_merge_check.py` 的 `iteration_binding` 判定块，判据指针 `skills/and-feature-admit/references/integration-standards.md` §三）：① 携带的 change [必须] 被被触碰迭代的清单声明，否则「孤儿 change」fail-closed；② 清单成员 [必须] 都在携带集内，否则「声明了没做」fail-closed；旧格式迭代（无清单）记「清单缺失（旧格式）」不阻断。验收档 `delivery` / `smoke` / `removal` 见 `skills/and-feature-qualify/references/verify-standards.md` §三。
+- **迭代与 change 的关系**：worktree / 分支与 change **无绑定**——一条分支可承载 0..N 个 change，一个 change 可分多处开发；worktree 只是执行场地。迭代身份由**声明**承载（`./norms/core/AGENTS-docs.md` §1.8：页脚 `**批次**` + `**change 清单**`），worktree / 分支与迭代是多对多。准出 / 准入门禁校验的是**内容关系**，由合并门禁机械断言（`skills/_shared/worktree_merge_check.py` 的 `iteration_binding` 判定块，判据指针 `skills/aind-feature-admit/references/integration-standards.md` §三）：① 携带的 change [必须] 被被触碰迭代的清单声明，否则「孤儿 change」fail-closed；② 清单成员 [必须] 都在携带集内，否则「声明了没做」fail-closed；旧格式迭代（无清单）记「清单缺失（旧格式）」不阻断。验收档 `delivery` / `smoke` / `removal` 见 `skills/aind-feature-qualify/references/verify-standards.md` §三。
 - **分支兜底**：迁入后 [必须] 确认脱离 detached HEAD（`git branch --show-current` 非空）。宿主建树口径：
   - **DSH 宿主**：`create_worktree` 的 name [必须] 传 **change 名**（目录名形成身份锚点），建后 [必须] `git switch -c feature/<change>`；`git branch --show-current` 为空（仍 detached）→ 失败，**停并报告**，[禁止] 在 detached 上生成 / 实施。
-  - **批次派发例外（`and-workitem-dispatch` 场景）**：一次派发把 ≥1 条台账项锁进同一迭代时，树名 = `<feat_dir>`、分支 = `feature/<feat_dir>`，[禁止] 以单 change 名建树；change 与分支的对应由迭代页脚 `**change 清单**` 承载（见下条「迭代与 change 的关系」）。判据三条 [必须] 同时成立才算批次：① `feat_dir` 与任一台账项拟立 change 名不等；② 台账存在指向该树的 `承接:` 已派发行；③ 该批次承载 change 数 ≥1。流程判据（六步 / 承接格式 / 锁定先于建树）见 `./skills/and-workitem-register/references/ledger-standards.md` §八——本节只写适用例外，不复述流程。
+  - **批次派发例外（`aind-workitem-dispatch` 场景）**：一次派发把 ≥1 条台账项锁进同一迭代时，树名 = `<feat_dir>`、分支 = `feature/<feat_dir>`，[禁止] 以单 change 名建树；change 与分支的对应由迭代页脚 `**change 清单**` 承载（见下条「迭代与 change 的关系」）。判据三条 [必须] 同时成立才算批次：① `feat_dir` 与任一台账项拟立 change 名不等；② 台账存在指向该树的 `承接:` 已派发行；③ 该批次承载 change 数 ≥1。流程判据（六步 / 承接格式 / 锁定先于建树）见 `./skills/aind-workitem-register/references/ledger-standards.md` §八——本节只写适用例外，不复述流程。
   - **其他宿主**：`git switch -c feature/<迭代>`（分支名以 `feature/` 前缀参与身份链）。
 - **产物落盘**：propose 产物 [推荐] 落地即提交（worktree 之间只共享已提交历史，不提交则跨会话不可见）
-- **触碰路径声明（批次并行判据的声明面）**：`proposal.md` [推荐] 含 `## 触碰路径` 小节——小节内 fenced 代码块，每行一个仓库根相对路径（`dir/` 前缀表示目录，`*` 作单段通配）；该小节是「这条 change 动哪些文件」的单一声明位，批次派发的并行判定优先读它（判据指针 `./skills/and-workitem-register/references/ledger-standards.md` §八；引擎实现不复述）。缺该小节时判定回退台账证据列派生，结论标 `derived` 并降级为参考。
+- **触碰路径声明（批次并行判据的声明面）**：`proposal.md` [推荐] 含 `## 触碰路径` 小节——小节内 fenced 代码块，每行一个仓库根相对路径（`dir/` 前缀表示目录，`*` 作单段通配）；该小节是「这条 change 动哪些文件」的单一声明位，批次派发的并行判定优先读它（判据指针 `./skills/aind-workitem-register/references/ledger-standards.md` §八；引擎实现不复述）。缺该小节时判定回退台账证据列派生，结论标 `derived` 并降级为参考。
 - **降级（可执行判据）**：仅下列检查不可执行时降级；每次降级 [必须] 记录「检查项 / 结果态 / 处置」三字段（对话结论 + 产物落点说明），[禁止] 以「环境不支持」笼统带过、[禁止] 静默跳过：
   | 检查项 | 触发条件 | 结果态 | 处置 |
   |--------|----------|--------|------|

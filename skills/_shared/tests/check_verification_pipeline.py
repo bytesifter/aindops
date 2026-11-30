@@ -18,10 +18,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "skills" / "_shared" / "references" / "verification-pipeline.md"
-QUALIFY_STD = ROOT / "skills" / "and-feature-qualify" / "references" / "verify-standards.md"
-QUALIFY_SKILL = ROOT / "skills" / "and-feature-qualify" / "SKILL.md"
-ADMIT_STD = ROOT / "skills" / "and-feature-admit" / "references" / "integration-standards.md"
-ADMIT_SKILL = ROOT / "skills" / "and-feature-admit" / "SKILL.md"
+QUALIFY_STD = ROOT / "skills" / "aind-feature-qualify" / "references" / "verify-standards.md"
+QUALIFY_SKILL = ROOT / "skills" / "aind-feature-qualify" / "SKILL.md"
+ADMIT_STD = ROOT / "skills" / "aind-feature-admit" / "references" / "integration-standards.md"
+ADMIT_SKILL = ROOT / "skills" / "aind-feature-admit" / "SKILL.md"
 DEPLOY = ROOT / "norms" / "flow" / "AGENTS-deploy.md"
 
 REQUIRED_SECTIONS = [

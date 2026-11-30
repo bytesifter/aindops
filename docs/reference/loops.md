@@ -14,21 +14,21 @@
 - **目的**：把需求、问题、能力升级意图变成可执行的定义——需求 / 方案 / 规范 / skill / 验收标准。
 - **触发**：需求提出、问题暴露、运营反馈、能力升级意图、技术债到期、审计发现。
 - **对象**：需求、问题、方案、规范、skill、验收标准、评测结论；临时对象是草稿与候选清单，成果对象是定义文档与固化能力。
-- **负责**：人（产品 / 技术负责人）拍板；`and-requirement-harvest` 采集候选；`and-workitem-register` 登记 F / D；5 审计作为传感器；`and-feature-qualify` / `and-feature-admit` 在实现环收口时回写需求 / 问题。
+- **负责**：人（产品 / 技术负责人）拍板；`aind-requirement-harvest` 采集候选；`aind-workitem-register` 登记 F / D；5 审计作为传感器；`aind-feature-qualify` / `aind-feature-admit` 在实现环收口时回写需求 / 问题。
 - **门**：upstream / design / norm audit；人拍板。门只回答“定义是否可进入实现”，不替人做价值判断。
 - **处置**：接受 → 进入实现；拒绝 → 归档并记录理由；暂缓 → 写可判定复议触发点；能力升级 → 转成一个 change 或 D 项。
 - **证据**：需求 / 设计文档、审计报告、台账条目、评测结论、人的拍板记录。
 - **终态**：需求 / 方案被接受，或规范 / skill 固化；被拒绝 / 暂缓的对象有明确去向。
 - **接口**：向实现环交付“被接受的定义 + 证据”；从运营环接收事故 / 反馈；从环境环接收就绪 / 残留证据（只读）。
-- **现状**：半建。需求 / 设计有结构与门禁，迭代三件套可由 `and-iteration-draft` 起草；缺已派发需求的撤承接、能力升级意图的统一入口、评测闭环。
+- **现状**：半建。需求 / 设计有结构与门禁，迭代三件套可由 `aind-iteration-draft` 起草；缺已派发需求的撤承接、能力升级意图的统一入口、评测闭环。
 
 ## 3. 实现环
 
 - **目的**：把已接受的定义变成可合并、可验证、可归档的变更。
 - **触发**：定义被接受，进入迭代；分支 / worktree 建立。
 - **对象**：change、迭代、分支、证据、master、临时工作树、会话、ns、镜像 tag。
-- **负责**：`and-feature-qualify`（准出）、`and-feature-assess`（只读判定）、`and-feature-admit`（准入 / 合并 / 归档 / 集成）；入口 `deploy/deploy.sh` 提供测试与证据。
-- **门**：入口 / 三件套 / 证据；`and-feature-assess` 出 findings；merge gate 由流程计算 `allowed`；人可在 gate 上拍板。
+- **负责**：`aind-feature-qualify`（准出）、`aind-feature-assess`（只读判定）、`aind-feature-admit`（准入 / 合并 / 归档 / 集成）；入口 `deploy/deploy.sh` 提供测试与证据。
+- **门**：入口 / 三件套 / 证据；`aind-feature-assess` 出 findings；merge gate 由流程计算 `allowed`；人可在 gate 上拍板。
 - **处置**：通过 → 合并、归档、临时对象回收；不通过 → 留在 feature 侧修复，或退回定义；豁免只按计划表态与 T2 规则处理，不静默降级。
 - **证据**：迭代三件套、`summary.json`、测试报告、集成报告、指纹、评审 / 评估 findings。
 - **终态**：master 已集成；本轮临时对象回收（删除 / 归档 / blocked）；成果对象（change / 迭代文档 / 证据）固化。
@@ -40,7 +40,7 @@
 - **目的**：保持执行底座就绪，并回收残留；它并行于价值链，不占阶段。
 - **触发**：项目接入、机器变化、对象空闲、残留暴露、部署请求、会话闲置。
 - **对象**：基础设施对象（机器 / runtime 组件 / registry / cluster / network / storage / monitor）与项目环境对象（项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime 实例）。
-- **负责**：`and-machine-provision`（基础设施，历史名“机器域”，仅 aindops）；`and-env-diagnose`（项目就绪）；`and-worktree-audit`（盘点）；`and-env-tidy`（看管）；`and-feature-discard`（受控废弃）；`and-localenv-clean`（本地环境）。
+- **负责**：`aind-machine-provision`（基础设施，历史名“机器域”，仅 aindops）；`aind-env-diagnose`（项目就绪）；`aind-worktree-audit`（盘点）；`aind-env-tidy`（看管）；`aind-feature-discard`（受控废弃）；`aind-localenv-clean`（本地环境）。
 - **门**：readiness（`check --json`）；人工确认；删除 / 回收授权（甲 / 乙 / 丙档）；G7 机主闸门。
 - **处置**：就绪 → 供实现 / 发布消费；未就绪 → 记 `blocked`，不自愈；残留 → 回收 / 保留 / 归档；无主对象 → 报告后受控删除。
 - **证据**：机器结果、就绪报告、盘点报告、治理报告、回收四态账、授权回执。
@@ -66,7 +66,7 @@
 - **目的**：观测 AINDops 在所有安装处（含自举仓）的使用行为，处理使用事故，把使用反馈送回定义环。宿主产品自身的线上运营不在本环范围。
 - **触发**：安装 / 升级发生、使用事故、使用反馈、健康指标越线（体积 / 成本 / 门禁可信度）。
 - **对象**：安装实例（installs / manifest / drift）、使用行为（run / 会话 / 动作）、使用成本（token / 时长 / 人工点）、使用事故、使用反馈、复盘结论。
-- **负责**：未建；碎片已在——分发对象（installs / drift）、台账（反馈去向）、5 审计（传感器）、`and-env-tidy`（环境健康，只读交叉）、体积预算（`volume_report.py`）。
+- **负责**：未建；碎片已在——分发对象（installs / drift）、台账（反馈去向）、5 审计（传感器）、`aind-env-tidy`（环境健康，只读交叉）、体积预算（`volume_report.py`）。
 - **门**：事故决策；预算阈值（体积 / 成本）；人拍板。
 - **处置**：事故 → 修复 / 回滚 / 记 F 项；反馈 → 进入定义环；超预算 → 瘦身 / 外置 / 冻结。
 - **证据**：体系运营报告、指标基线、事故报告、安装漂移清单、反馈条目。

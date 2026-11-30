@@ -15,10 +15,10 @@
 | 对象类 | 对象 | 状态链 | 主 owner | 门 | 证据 |
 |---|---|---|---|---|---|
 | 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
-| 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `and-feature-qualify` / `and-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
-| 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `and-machine-provision` / `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
-| 治理 | 问题 F / 需求 D / 里程 M / 任务 T / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `and-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / `milestones.md` / `tasks.md` / 报告 |
-| 分发 | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `and` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
+| 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `aind-feature-qualify` / `aind-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
+| 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `aind-machine-provision` / `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
+| 治理 | 问题 F / 需求 D / 里程 M / 任务 T / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `aind-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / `milestones.md` / `tasks.md` / 报告 |
+| 分发 | 源仓 / CLI / 装配面 / manifest / command / installs | 未装 → 安装 → 更新 → 漂移 / 退役 | `aind` CLI | dirty source / `--force-agents` / `--force-norms` | manifest / installs.json / sync check |
 
 ## 3. 知识对象
 
@@ -34,11 +34,11 @@
 
 - **对象**：change、迭代、分支、证据、master、release。
 - **状态链**：开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成。
-- **owner**：`and-feature-qualify`（准出）、`and-feature-admit`（准入 / 合并 / 归档 / 集成）；`and-feature-assess` 只出判定。
+- **owner**：`aind-feature-qualify`（准出）、`aind-feature-admit`（准入 / 合并 / 归档 / 集成）；`aind-feature-assess` 只出判定。
 - **门**：入口 / 三件套 / 证据；merge gate。
 - **证据**：`summary.json`、集成报告、指纹、评审 / 评估 findings。
 - **终态**：master 已集成；临时交付对象（分支 / worktree / 会话 / ns / 镜像 tag）回收；release 对象移交发布环。
-- **边界**：S3 例外——分支生命终点由 `and-feature-admit` 回收获分支的临时对象；T2 在独立 `master-t2-<时间戳>` worktree 执行；计划豁免只免证据义务，不继承 T2 集成覆盖。
+- **边界**：S3 例外——分支生命终点由 `aind-feature-admit` 回收获分支的临时对象；T2 在独立 `master-t2-<时间戳>` worktree 执行；计划豁免只免证据义务，不继承 T2 集成覆盖。
 
 ## 5. 环境对象
 
@@ -48,7 +48,7 @@
 
 - **对象**：机器、runtime 组件、registry、cluster、network、storage、monitor。
 - **状态链**：裸机 / 半装 → 基线就绪 → 供给 / 修复 → 退役。
-- **owner**：`and-machine-provision`（历史名“机器域”，仅 aindops）。
+- **owner**：`aind-machine-provision`（历史名“机器域”，仅 aindops）。
 - **门**：就绪判定；人工确认；G7 机主闸门。
 - **证据**：机器结果、就绪报告、执行留痕、回执。
 - **终态**：就绪、退役或回收；不生产 / 不选择性删除应用制品。
@@ -57,18 +57,18 @@
 
 - **对象**：项目、worktree、分支、会话、ns、镜像、Job、runtime 实例。
 - **状态链**：项目接入 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收。
-- **owner**：`and-env-diagnose`（就绪）、`and-worktree-audit`（盘点）、`and-env-tidy`（看管）、`and-feature-discard`（受控废弃）、`and-localenv-clean`（本地环境）。
+- **owner**：`aind-env-diagnose`（就绪）、`aind-worktree-audit`（盘点）、`aind-env-tidy`（看管）、`aind-feature-discard`（受控废弃）、`aind-localenv-clean`（本地环境）。
 - **门**：readiness；人工确认；删除 / 回收授权（甲 / 乙 / 丙档）；SHA / 复验。
 - **证据**：就绪报告、盘点报告、治理报告、回收四态账、授权回执。
 - **终态**：就绪、回收、保留或归档；无主残留有 owner 与去向。
-- **边界**：`and-env-tidy` 只承担 audit（历史 / 孤儿只读盘点），`and-feature-discard` 只承担 delete；不碰 durable / released；应用制品生产与清理归入口。
+- **边界**：`aind-env-tidy` 只承担 audit（历史 / 孤儿只读盘点），`aind-feature-discard` 只承担 delete；不碰 durable / released；应用制品生产与清理归入口。
 
 ## 6. 治理对象
 
 - **对象**：问题 F、需求 D、里程碑 M、任务 T、优先级。
 - **判型**：现状不对（缺陷 / 债务）= F；单一方向 / 能力缺失 = D；跨迭代、分阶段、需多次派发的路线图级目标 = M（新行落 `dev-notes/milestones.md`，M 行「子项」列登记其 D / F / T 子项）；值得继续探讨 / 尚未到立项时机的学习或探索事项 = T（新行落 `dev-notes/tasks.md`，**不参与定级与派发**，「关联」列指向 M / D / F）。
 - **状态链**：发现 / 提出 → 查重 → 定级（T 不适用） → 派发 / 暂缓（T 不适用） → 关闭。
-- **owner**：`and-workitem-register`（单写者；feature 侧只写待登记清单）。
+- **owner**：`aind-workitem-register`（单写者；feature 侧只写待登记清单）。
 - **门**：无门禁；定级只用于排序与取数；`P0 + 暂缓` 非法，暂缓必须写复议触发点。
 - **证据**：`issues.md` / `backlog.md` / `milestones.md` / `tasks.md` / 报告；F / D / M / T 条目带环锚与来源。
 - **终态**：关闭、派发、暂缓；跨台账分数不可比（同册内可排序）；T 终态只有 `已转(<change 或编号>)` / `已完成(<依据>)` / `已拒绝(<理由>)`。
@@ -78,11 +78,11 @@
 
 - **对象**：源仓、CLI、装配面、manifest、command、installs。
 - **状态链**：未装 → 安装 → 更新 → 漂移 / 退役。
-- **owner**：`and` CLI（carrier）。
+- **owner**：`aind` CLI（carrier）。
 - **门**：dirty source / `--force-agents`；命名空间边界（`--force-norms` 已退役，接受但空操作）。
 - **证据**：manifest、installs.json、sync check。
 - **终态**：安装、更新、退役；linked worktree 不是安装目标。
-- **边界**：S5——CLI 把 core / flow / team 单源指针 + skills 副本 + 声明面装配到目标项目；`and update` 刷新指针并把存量规范副本一次性迁移（未改动删除、已改动移入 `norms/project/`）；[禁止] 复制规范正文进项目。
+- **边界**：S5——CLI 把 core / flow / team 单源指针 + skills 副本 + 声明面装配到目标项目；`aind update` 刷新指针并把存量规范副本一次性迁移（未改动删除、已改动移入 `norms/project/`）；[禁止] 复制规范正文进项目。
 - **运营环观测面**：分发对象同时是运营环（使用运营）的观测对象——安装实例 / manifest / drift 记录 AINDops 在该安装处的状态；使用反馈与使用事故经台账回流定义环。
 
 ## 8. 终态处置

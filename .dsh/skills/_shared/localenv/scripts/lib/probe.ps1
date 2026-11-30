@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/probe
+# @component: aind-localenv/scripts/lib/probe
 # @desc:      存活探针（liveness probe）——八路信号采集（单轮一次、缓存
 #              复用）、三态判定（alive / orphan / undetermined）、分发器
 #              marker 白名单（固定相对位置定向探测）。

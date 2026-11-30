@@ -70,7 +70,7 @@
 | 核心层 | `./norms/core/declaration-contract.md` | 声明面 / 归属 / 优先级 / 缺省 | skill 指针 + 快照 |
 | 核心层 | `./norms/core/evidence-contract.md` | 证据单元 / 字段 / 状态 / 路径 / 消费 | skill 指针 + 快照 |
 | 核心层 | `./norms/core/gate-contract.md` | 门禁模块契约（`worktree_gate.py`） | 引擎契约 |
-| 核心层 | `./norms/core/gate-rubric.md` | 准入准出判定 rubric（`and-feature-assess` 语义判据） | skill 指针 + 快照 |
+| 核心层 | `./norms/core/gate-rubric.md` | 准入准出判定 rubric（`aind-feature-assess` 语义判据） | skill 指针 + 快照 |
 | 核心层 | `./norms/core/host-boundary.md` | 宿主边界（对象 × 动作 × 机械执行归属） | skill 指针 + 快照 |
 | 核心层 | `./norms/core/inventory-contract.md` | 盘点模块契约（`worktree_inventory.py`） | 引擎契约 |
 | 核心层 | `./norms/core/ledger-contract.md` | 台账（问题 / 需求）登记、定级、派发、关闭交接面 | skill 指针 + 快照 |
@@ -89,7 +89,7 @@
 | 流程层 | `./norms/flow/discard-standards.md` | 受控废弃与只读勘察标准 | 随 skill 分发、活读 |
 | 取值面（不属层） | `./norms/agents-defaults.yaml` | 可迭代取值：工具版本 / 目录布局 / 优先级权重 / 宿主候选 | 各层读取；项目经声明面覆盖 |
 
-> `norms/team/README.md` 是团队层目录说明，不属层成员。收口、看管与废弃 skill 的私有执行标准同属流程层（见 §2.3）；集成收口标准见 `./skills/and-feature-admit/references/integration-standards.md`、验证标准见 `./skills/and-feature-qualify/references/verify-standards.md`（随 skill 分发；随包标准 [禁止] 复述 norms 规则正文，判据一律指针 / 活读引用，见 `./norms/core/AGENTS-skill.md` §四）。发布能力（未实现，见 `./docs/reference/skill-map.md` §4 占位）。
+> `norms/team/README.md` 是团队层目录说明，不属层成员。收口、看管与废弃 skill 的私有执行标准同属流程层（见 §2.3）；集成收口标准见 `./skills/aind-feature-admit/references/integration-standards.md`、验证标准见 `./skills/aind-feature-qualify/references/verify-standards.md`（随 skill 分发；随包标准 [禁止] 复述 norms 规则正文，判据一律指针 / 活读引用，见 `./norms/core/AGENTS-skill.md` §四）。发布能力（未实现，见 `./docs/reference/skill-map.md` §4 占位）。
 
 ## 三、程序项目根 AGENTS.md 角色
 
@@ -99,7 +99,7 @@
 - [禁止] 复制权威源内容：不得复制规范体系或 config.yaml context 已有内容（目录结构、放置规则、约定、禁止模式等）
 - **保持精简**：仅含权威源指向与权威源未覆盖的项目特有信息
 
-对根 `AGENTS.md` 的合规校验由 `and-design-audit` skill 按本条款执行。
+对根 `AGENTS.md` 的合规校验由 `aind-design-audit` skill 按本条款执行。
 
 ## 四、使用方式
 
@@ -142,7 +142,7 @@
 | 表述规范 | §六.2 元数据 · §六.3 模态 · §六.4 引用格式 | 文件怎么写 |
 | 流程边界 | §六.9 规范与变更工作台 | 规范 vs 工作台 |
 
-> **规范一致性检查器**：本节规则的机器可判定部分由规范体系自带检查器 `skills/_shared/tests/check_norms.py` 与 skill 契约守卫 `skills/_shared/tests/check_skill_contracts.py` 守护（供 `and-norm-audit` Step1 与收口套件按绝对路径调用；检查项与其规范依据见脚本内）。本行为检查器位置的**唯一声明处**。
+> **规范一致性检查器**：本节规则的机器可判定部分由规范体系自带检查器 `skills/_shared/tests/check_norms.py` 与 skill 契约守卫 `skills/_shared/tests/check_skill_contracts.py` 守护（供 `aind-norm-audit` Step1 与收口套件按绝对路径调用；检查项与其规范依据见脚本内）。本行为检查器位置的**唯一声明处**。
 
 1. **层归属单一权威**（单一权威族）：层成员与触发条件仅在 §二 维护；其他文件不得复制清单，只可指针引用 §二。
 2. **元数据标准**（表述规范族）：每个文件结尾必备「最后更新」（YYYY-MM-DD）与「版本」字段；版本格式按产物类型分派——规范 / 标准 / skill 文件为文件修订号（x.y），`docs/` 文档为生效产品版本（x.y.z，语义见 `./norms/core/AGENTS-docs.md` §1.4）；可选归属层、相关文件、参考规范；禁止重复行。
@@ -153,7 +153,7 @@
 7. **主题单一权威**（单一权威族）：同一主题的规则正文仅在唯一权威文件维护；其他文件不得复述该规则正文，只可指针引用；权威文件之间不得就同一主题给出强度不一的重复规则。
 8. **规范准入**（内容纪律族）：规范收录范围见 §六.6（约定 + 已核实事实）；可迭代默认值走 `./norms/agents-defaults.yaml`（见 §六.5）；项目特定信息（目录 / 约定 / 放置规则）走项目 `openspec/config.yaml` 的 `context`；代码 / 脚本 / 测试 / 密钥 / 数据不进规范；项目根 `AGENTS.md` 保持指针式（见 §三）。
    **规范准入三问**：一条规则要进入规范，依次过三问——
-   - **Q1 归属**：跨项目通用 → 收进规范；项目特有（目录 / 技术栈 / 放置规则 / 禁止区）→ 走项目 `openspec/config.yaml` 的 `context`。产物规则归属依**作者集**判定：产物跨能力 / 跨项目产出 → 规则收进规范（如测试报告 → `./norms/core/AGENTS-test.md`）；产物由单一能力产出 → 规则随包维护在该能力 `references/`（如治理报告 → `and-env-tidy` 内部标准）
+   - **Q1 归属**：跨项目通用 → 收进规范；项目特有（目录 / 技术栈 / 放置规则 / 禁止区）→ 走项目 `openspec/config.yaml` 的 `context`。产物规则归属依**作者集**判定：产物跨能力 / 跨项目产出 → 规则收进规范（如测试报告 → `./norms/core/AGENTS-test.md`）；产物由单一能力产出 → 规则随包维护在该能力 `references/`（如治理报告 → `aind-env-tidy` 内部标准）
    - **Q2 注入**：违反代价高、需硬保证 → 摘要进根 `AGENTS.md`；代价中等 → openspec 钩子表（见 `./norms/flow/AGENTS-openspec.md` §三）检查；代价低 → 路由表指向即可
    - **Q3 引用**：官方 / 开源标准正文 → 一行引用 + 链接（见 §六.10）；团队增量 → 写全
    三问判据给方向与示例，具体裁决由人定。

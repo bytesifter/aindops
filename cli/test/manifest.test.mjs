@@ -8,17 +8,17 @@ import * as path from "node:path";
 import { manifestFaces, manifestTargetsOf, projectManifestPath } from "../dist/opencode.js";
 
 test("旧版扁平 faces 按 opencode 单宿主迁移", () => {
-  const legacy = { faces: { agentsMd: true, commands: ["and-foo"], skills: ["and-foo", "_shared"] } };
+  const legacy = { faces: { agentsMd: true, commands: ["aind-foo"], skills: ["aind-foo", "_shared"] } };
   assert.deepEqual(manifestTargetsOf(legacy), ["opencode"]);
-  assert.equal(manifestFaces(legacy).opencode.commands[0], "and-foo");
+  assert.equal(manifestFaces(legacy).opencode.commands[0], "aind-foo");
 });
 
 test("双目标 manifest：targets 与逐宿主 faces", () => {
   const manifest = {
     targets: ["opencode", "dsh"],
     faces: {
-      opencode: { agentsMd: true, commands: ["and-foo"], skills: ["and-foo"] },
-      dsh: { agentsMd: true, commands: [], skills: ["and-foo"] },
+      opencode: { agentsMd: true, commands: ["aind-foo"], skills: ["aind-foo"] },
+      dsh: { agentsMd: true, commands: [], skills: ["aind-foo"] },
     },
   };
   assert.deepEqual(manifestTargetsOf(manifest), ["opencode", "dsh"]);
@@ -34,7 +34,7 @@ test("manifest 落在声明面根（.opencode 或 .dsh）", async () => {
     await fs.writeFile(path.join(openProject, ".opencode", "aindops.yaml"), "env: auto\n");
     assert.equal(
       projectManifestPath(openProject, "dsh"),
-      path.join(openProject, ".opencode", ".andops-manifest.json"),
+      path.join(openProject, ".opencode", ".aindops-manifest.json"),
     );
 
     const dshProject = path.join(root, "b");
@@ -42,7 +42,7 @@ test("manifest 落在声明面根（.opencode 或 .dsh）", async () => {
     await fs.writeFile(path.join(dshProject, ".dsh", "aindops.yaml"), "env: auto\n");
     assert.equal(
       projectManifestPath(dshProject),
-      path.join(dshProject, ".dsh", ".andops-manifest.json"),
+      path.join(dshProject, ".dsh", ".aindops-manifest.json"),
     );
   } finally {
     await fs.rm(root, { recursive: true, force: true });

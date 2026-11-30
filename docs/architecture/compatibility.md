@@ -4,7 +4,7 @@
 
 - **本文**：AINDops 的**扩展与兼容性规划**——哪些能力要抽象成稳定端口，哪些只是当前实现，未来如何替换而不改活动环与对象契约。
 - **读者**：AINDops 维护者、skill 作者、需要接入新部署方式 / 新宿主 / 新基础设施的人。
-- **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/and-machine-provision/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
+- **不覆盖**：具体 adapter 的操作步骤见 `deploy/README.md` / `skills/aind-machine-provision/` / 宿主安装文档；系统模型见 [`system-model.md`](system-model.md)；五环见 [`../reference/loops.md`](../reference/loops.md)。
 
 ## 2. 为什么需要架构扩展层
 
@@ -15,7 +15,7 @@
 架构扩展层的目标：**把“做什么”与“怎么做”分开**。
 
 - Port：稳定的接口契约（动词、输入、输出、证据、能力、失败态）。
-- Adapter：具体实现（`deploy.sh`、`.opencode`、`and-machine-provision` 等）。
+- Adapter：具体实现（`deploy.sh`、`.opencode`、`aind-machine-provision` 等）。
 - Declaration：项目声明用哪个 adapter、哪些能力可用。
 - Conformance：adapter 必须通过端口契约测试，否则“兼容”只是宣称。
 
@@ -58,7 +58,7 @@
 | 能力声明 | `fs` / `service` / `package` / `runtime` / `cluster` / `git` 等机制支持 |
 | 失败态 | 不可达、凭据缺失、未确认、闸门 HOLD、未归类对象 |
 
-当前 adapter：`and-machine-provision`（历史名“机器域”，仅 aindops）。下一候选：裸机 / VM / k8s / 云。
+当前 adapter：`aind-machine-provision`（历史名“机器域”，仅 aindops）。下一候选：裸机 / VM / k8s / 云。
 
 “机器”仍是基础设施下的一个对象；“infra”是域 / 端口名，不是新增层级。环境环的两个子层见 [`system-model.md`](system-model.md) §5。
 
@@ -75,7 +75,7 @@
 | OS / Shell | Windows / Linux | 入口动词 | macOS | 观察 |
 | 项目类型 | 程序 / 文档 / 配置 | 声明 + adapter | monorepo / 多语言 | 观察 |
 | 模型 / 工具 | 宿主所有 | 工具声明（MCP 等） | provider 切换 | **不拥有** |
-| 版本 | core + project | manifest + `and update` | 版本线分离（产品 / 端口 / skill 契约）+ 弃用窗 | 现在做 |
+| 版本 | core + project | manifest + `aind update` | 版本线分离（产品 / 端口 / skill 契约）+ 弃用窗 | 现在做 |
 
 “抽象”= 本 change 的模型与文档要写端口契约；“观察”= 保持契约稳定，暂不建 adapter 层；“不拥有”= 归宿主，AINDops 只声明工具需求。
 
@@ -112,7 +112,7 @@
 - 旧 adapter 在新 port 下不能静默运行：不匹配时 [必须] 显式阻断，并给迁移提示。
 - 产品版本与兼容性分离：破坏性变更 [必须] 由端口 / skill 契约版本表达，[禁止] 用产品 tag 主号代替（`norms/core/AGENTS-project.md` §5.3）。
 - 版本线按产品归属：`产品` 线 = AINDops 自身的产品版本（本仓 tag 线）；其他产品借用 AINDops 能力时持各自独立的产品版本线，互不冒充。
-- **规范层模型 3.x 迁移（BREAKING）**：层名改为 `core` / `flow` / `team` / `project`（`business` 与「默认值层」退役）；`norms/business/`、`norms/defaults/` 不再复制进项目，团队层改单源指针送达；项目特例落 `<项目>/norms/project/`；`--force-norms` 与 `.andops-norms.json` 退役。旧项目由 `and update` 一次性迁移（未改动副本删除、已改动副本移入 `norms/project/`），迁移口径见 `cli/README.md`「团队层规范：单源指针」。
+- **规范层模型 3.x 迁移（BREAKING）**：层名改为 `core` / `flow` / `team` / `project`（`business` 与「默认值层」退役）；`norms/business/`、`norms/defaults/` 不再复制进项目，团队层改单源指针送达；项目特例落 `<项目>/norms/project/`；`--force-norms` 与 `.andops-norms.json` 退役。旧项目由 `aind update` 一次性迁移（未改动副本删除、已改动副本移入 `norms/project/`），迁移口径见 `cli/README.md`「团队层规范：单源指针」。
 
 **历史 tag 映射**（旧名已删，历史文本按本表解析）：
 

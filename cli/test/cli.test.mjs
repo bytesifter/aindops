@@ -72,8 +72,8 @@ test("init 成功部署并登记，空源时种下全局源", async () => {
   await initProject(repo, project, home);
 
   assert.equal((await fs.readFile(path.join(project, "AGENTS.md"), "utf8")).split("\n")[0], POINTER_MARKER);
-  await fs.access(path.join(project, ".opencode", "commands", "and-foo.md"));
-  await fs.access(path.join(project, ".opencode", "skills", "and-foo", "SKILL.md"));
+  await fs.access(path.join(project, ".opencode", "commands", "aind-foo.md"));
+  await fs.access(path.join(project, ".opencode", "skills", "aind-foo", "SKILL.md"));
   await fs.access(path.join(project, ".opencode", "skills", "_shared", "util.md"));
   await fs.access(path.join(project, ".opencode", "aindops.yaml"));
   await fs.access(path.join(project, ".opencode", "machines", ".gitkeep"));
@@ -141,10 +141,10 @@ test("init 遇已有 AGENTS 中断且不登记", async () => {
 test("init 对已安装项目提示并继续；--no-register 不登记", async () => {
   const { root, repo, project, home } = await fixture();
   await fs.mkdir(path.join(project, ".opencode", "commands"), { recursive: true });
-  await fs.writeFile(path.join(project, ".opencode", "commands", "and-old.md"), "old", "utf8");
+  await fs.writeFile(path.join(project, ".opencode", "commands", "aind-old.md"), "old", "utf8");
   const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 0, result.stderr);
-  assert.match(result.stderr, /建议使用 and update/);
+  assert.match(result.stderr, /建议使用 aind update/);
   await fs.access(path.join(home, "installs.json"));
 
   const second = path.join(root, "second");
@@ -247,12 +247,12 @@ test("blocked AGENTS：非 strict 0 / strict 1；其他面仍更新；--force-ag
     `${POINTER_MARKER}\n# 自定义\n\n用户自己的规范\n`,
     "utf8",
   );
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
 
   const normal = await runCli(["update", "--repo", repo, "--yes"], { cwd: project, home });
   assert.equal(normal.code, 0, normal.stderr);
   assert.match(normal.stdout, /partial/);
-  assert.ok((await fs.readFile(path.join(project, ".opencode", "skills", "and-foo", "SKILL.md"), "utf8")).includes("new"));
+  assert.ok((await fs.readFile(path.join(project, ".opencode", "skills", "aind-foo", "SKILL.md"), "utf8")).includes("new"));
   assert.equal((await readManifest(project)).manifest.agentsMdSha256, oldHash);
 
   const strict = await runCli(["update", "--repo", repo, "--yes", "--strict"], { cwd: project, home });
@@ -304,7 +304,7 @@ test("脏源阻止 update；--allow-dirty-source 放行；源仓库自身豁免"
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
   await initGit(repo);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "dirty.md"), "dirty\n", "utf8");
 
   const blocked = await runCli(["update", "--repo", repo, "--yes"], { cwd: project, home });
   assert.equal(blocked.code, 0, blocked.stderr);
@@ -320,7 +320,7 @@ test("脏源阻止 update；--allow-dirty-source 放行；源仓库自身豁免"
   await makeFakeRepo(sourceRepo);
   await initProject(sourceRepo, sourceRepo, home);
   await initGit(sourceRepo);
-  await fs.writeFile(path.join(sourceRepo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
+  await fs.writeFile(path.join(sourceRepo, "skills", "aind-foo", "dirty.md"), "dirty\n", "utf8");
   const sourceUpdate = await runCli(["update", "--repo", sourceRepo, "--yes"], {
     cwd: sourceRepo,
     home,
@@ -632,7 +632,7 @@ test("update --all 单项 apply 失败隔离，其他项继续", async () => {
   await makeProject(projectB);
   await initProject(repo, projectA, home);
   await initProject(repo, projectB, home);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
 
   // 让 A 的 commands 目标变成文件，写入时必然失败
   const commandsA = path.join(projectA, ".opencode", "commands");
@@ -661,7 +661,7 @@ test("update --all 全局源脏时全部 blocked；--allow-dirty-source 放行",
   await initProject(repo, p2, home);
 
   await initGit(repo);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "dirty.md"), "dirty\n", "utf8");
 
   const blocked = await runCli(["update", "--all", "--json", "--yes"], { home });
   assert.equal(blocked.code, 0, blocked.stderr);
@@ -758,7 +758,7 @@ test("forget 移除登记但不删项目；重新 update 自动登记；--no-reg
 test("单项目 update 取消后零写入", async () => {
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
   const before = await snapshotTree(project);
   const registryBefore = await readRegistry(home);
 
@@ -773,7 +773,7 @@ test("单项目 update 取消后零写入", async () => {
 test("update --all 取消后零写入", async () => {
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
   const before = await snapshotTree(project);
   const registryBefore = await readRegistry(home);
 
@@ -801,12 +801,12 @@ test("update --all 仅清理项时也请求确认", async () => {
 test("init 对脏源仅警告并继续", async () => {
   const { root, repo, project, home } = await fixture();
   await initGit(repo);
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "dirty.md"), "dirty\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "dirty.md"), "dirty\n", "utf8");
 
   const result = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes"], { cwd: project, home });
   assert.equal(result.code, 0, result.stderr);
   assert.match(result.stderr, /init 仅警告/);
-  await fs.access(path.join(project, ".opencode", ".andops-manifest.json"));
+  await fs.access(path.join(project, ".opencode", ".aindops-manifest.json"));
   await cleanup(root);
 });
 
@@ -814,7 +814,7 @@ test("目标项目脏仅警告，不阻止 update", async () => {
   const { root, repo, project, home } = await fixture();
   await initProject(repo, project, home);
   await initGit(project);
-  await fs.writeFile(path.join(project, ".opencode", "commands", "and-foo.md"), "本地改动\n", "utf8");
+  await fs.writeFile(path.join(project, ".opencode", "commands", "aind-foo.md"), "本地改动\n", "utf8");
 
   const result = await runCli(["update", "--repo", repo, "--yes"], { cwd: project, home });
   assert.equal(result.code, 0, result.stderr);
@@ -840,7 +840,7 @@ test("update all 不是正式写法；init 拒绝批量参数", async () => {
   const { root, home } = await fixture();
   const updateAll = await runCli(["update", "all"], { home });
   assertCode(updateAll, 1);
-  assert.match(updateAll.stderr, /and update --all/);
+  assert.match(updateAll.stderr, /aind update --all/);
   const initAll = await runCli(["init", "--all"], { home });
   assertCode(initAll, 1);
   await cleanup(root);
@@ -867,7 +867,7 @@ test("门禁：init --repo worktree --no-register 允许安装", async () => {
     home,
   });
   assert.equal(result.code, 0, result.stderr);
-  await fs.access(path.join(project, ".opencode", ".andops-manifest.json"));
+  await fs.access(path.join(project, ".opencode", ".aindops-manifest.json"));
   await assert.rejects(fs.access(path.join(home, "installs.json")));
   await cleanup(root);
 });
