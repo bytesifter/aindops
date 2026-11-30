@@ -68,11 +68,11 @@ deploy/deploy.sh check --json
 | `.andops-manifest.json` | `.aindops-manifest.json` | `aind upgrade` 迁移；新 CLI 读旧写新一版 |
 | `and-*` skill / `and-*.md` 命令 | `aind-*` skill / `aind-*.md` 命令 | `aind upgrade` 重建并删除旧目录 / 旧命令 |
 | `.andops-norms.json`（退役台账） | 删除 | 备份后删除，不重命名 |
-| `@andops/cli` | `@aindops/cli` | 重新安装新包；旧包标 deprecated（发布动作） |
+| `@andops/cli`（旧名） | `@aindops/cli` | 重新安装新包；旧包标 deprecated（发布动作） |
 | `ANDOPS_REPO` / `ANDOPS_HOME` | `AINDOPS_REPO` / `AINDOPS_HOME` | 新名优先；旧名回退读取并告警 |
 | `~/.andops`（登记表 / 外置证据 / tmp） | `~/.aindops` | `aind upgrade --home` 守恒迁移；删除旧根（备份保留） |
 
-**自查清单**：① 先 `npm i -g @aindops/cli` 得到 `aind`；② `aind upgrade --all --dry-run` 预览；③ `aind upgrade --all --yes` 执行；④ 确认 `<宿主目录>/aindops.yaml`、`.aindops-manifest.json` 存在，旧 `andops.yaml` / `.andops-manifest.json` / `and-*` / `and-*.md` 已删除（备份除外）；⑤ `aind list` 与 `aind --version` 正常；⑥ 业务脚本中的 `and ...` 按升级报告改 `aind ...`。
+**自查清单**：① 先 `npm i -g @aindops/cli` 得到 `aind`；② `aind upgrade --all --dry-run` 预览；③ `aind upgrade --all --yes` 执行；④ 确认（旧名迁移）`<宿主目录>/aindops.yaml`、`.aindops-manifest.json` 存在，旧名 `andops.yaml` / `.andops-manifest.json` / `and-*` / `and-*.md` 已删除（备份除外）；⑤ `aind list` 与 `aind --version` 正常；⑥ 业务脚本中的 `and ...` 按升级报告改 `aind ...`。
 
 **保留面（不随更名迁移）**：命令 `aind`；协议 token `<!-- andops:pointer -->` 与 `<!-- andops:snapshot`（本 change 暂不改）；目标机机制品（`/var/lib/andops`、`andops_buildkit_*` 指标、`andops-` Job 句柄、Grafana `andops-*`）。
 
