@@ -125,6 +125,7 @@
 | ns-inflight | ns | andops-feature-inflight-ledger-closeout | ephemeral | machine | admit | 已回收 | recycle | -> | `已不存在=1` | null | null | plan |
 | ns-norm-gate | ns | andops-feature-norm-gate-hygiene | ephemeral | machine | admit | 已回收 | recycle | -> | `已回收=1 删除失败=0`，复核消失 | null | null | plan |
 | img-master | image-tag | 无（生产镜像清单为空） | released | machine | admit | 不适用 | -> | -> | 零工作负载项目，`build` 幂等成功且零镜像产出 | null | 无制品对象 | plan |
+| t2-tree | target-worktree | ~/.andops/worktrees/andops/master-t2-20261129-234032 | ephemeral | machine | admit | 已回收 | reclaim | -> | 证据 21 件已入库（`2c9df82b`）→ 白名单清理 `dev-notes/governance/20261129-234032`（1 条目录级 dry-run 取证）→ `git worktree remove`（无 `--force`）→ 注册表与目录双消失 | null | null | plan |
 | s-converge | host-session | 归属会话未指认 | ephemeral | host | admit | 保留 | archive-session | archive | 宿主会话映射 `N/A（dsh 不支持 会话映射）`；inventory `session_source=dsh-failed:not-found` | blocked-host | 通道不可用（清单引擎读不到会话面），归档无法执行 | null |
 | s-inflight | host-session | 归属会话未指认 | ephemeral | host | admit | 保留 | archive-session | archive | 同上 | blocked-host | 同上 | null |
 | s-norm-gate | host-session | 归属会话未指认 | ephemeral | host | admit | 保留 | archive-session | archive | 同上 | blocked-host | 同上 | null |
