@@ -998,12 +998,12 @@ t "(11-j) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "$
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
 mkdir -p "${SANDBOX}/latest/systest/andops"
-printf 'andops-systest-andops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/andops/.handle"   # 在途引用
+printf 'andops-systest-aindops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/aindops/.handle"   # 在途引用
 tree_fixture_f59
 rc=0; run_collect || rc=$?
 t "(11-k) 有在途引用时 collect 仍成功" "0" "${rc}"
 t "(11-k) 快照因仍有引用而保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
-rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/andops/.handle"
+rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/aindops/.handle"
 
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
@@ -1171,10 +1171,10 @@ t "(13-e) systest 装配体注入 ANDOPS_SUITE_WORKERS（worker 池，design D2�
 t "(13-e) suite env 行独立成行（YAML 序列项不与前一行粘连）" "1" "$(grep -qE '^[[:space:]]*- \{name: ANDOPS_SUITE_WORKERS, value: "[0-9]+"\}$' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(13-e) systest 装配体不含 pytest 调用（替身边界修正，design D3）" "1" "$(grep -q 'python3 -m pytest' "${RC_APPLY_BODY}" && echo 0 || echo 1)"
 t "(13-e) systest 装配体含 worker 池脚本（轮转分片 + manifest）" "1" "$(grep -q 'suites-manifest' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
-t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-andops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
+t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-aindops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
 reset_lib; RC_APPLY_BODY="${WORK}/apply13u.body"; export RC_APPLY_BODY
 PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
-    bash "${ENTRY}" test --layer unit --app andops --branch "${BRANCH}" --async >/dev/null 2>&1
+    bash "${ENTRY}" test --layer unit --app aindops --branch "${BRANCH}" --async >/dev/null 2>&1
 t "(13-e) unit/aindops 装配体保留 pytest 调用（unit 内容不动）" "1" "$(grep -q 'python3 -m pytest' "${WORK}/apply13u.body" && echo 1 || echo 0)"
 
 # ---- (13-f) suites.rc 计量格式：新格式（elapsed 列）与旧格式兼容解析；derive_verdict 层感知（design D3）----
@@ -1522,7 +1522,7 @@ rc=0; run_test_unit EV_ROOT="${SANDBOX}" EV_LATEST=latest RC_JOB_STATE=absent \
     RC_JOB_FILE_MAP="${unit_sync17_files}" RC_APPLY_BODY="${apply17_body}" || rc=$?
 t "(17-e) 查无同名 -> 同步路径正常提交并收证（rc=0）" "0" "${rc}"
 t "(17-e) 提交体 Job 名带 epoch 后缀（区别于 fp8）" "1" \
-  "$(grep -qE '^  name: aindops-unit-cli-[0-9]{9,}$' "${apply17_body}" && echo 1 || echo 0)"
+  "$(grep -qE '^  name: andops-unit-cli-[0-9]{9,}$' "${apply17_body}" && echo 1 || echo 0)"
 t "(17-e) 底座共用守卫：job_run 体内经 job_submit" "1" \
   "$(sed -n '/^job_run() {/,/^}/p' "${ENTRY}" | grep -q 'job_submit' && echo 1 || echo 0)"
 # 迁移记因：原 (17-g-e) 随旧 (17-e) 场景一并删除——新场景是「查无同名」正例路径，
