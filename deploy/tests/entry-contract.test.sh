@@ -566,8 +566,8 @@ t "(7-c) 超时出口保留诊断转储（logs 被调用）" "1" "$(grep -q '^lo
 # 红/绿判别（TDD）：现行实现把聚合 rc 带进单单位判定（deploy.sh:931），第二个单位会被连带判 fail。
 # 判据 design.md D1「同函数修正（聚合污染）」；桩按 job 名前缀预置各自终态事实（RC_JOB_MAP / RC_JOB_FILE_MAP）。
 sync_map="${WORK}/sync.job.map"; sync_files="${WORK}/sync.job.files"
-printf '%s complete\n%s complete\n' "andops-unit-andops-" "andops-unit-cli-" >"${sync_map}"
-printf '%s 1 2 1\n%s 0 2 0\n' "andops-unit-andops-" "andops-unit-cli-" >"${sync_files}"
+printf '%s complete\n%s complete\n' "andops-unit-aindops-" "andops-unit-cli-" >"${sync_map}"
+printf '%s 1 2 1\n%s 0 2 0\n' "andops-unit-aindops-" "andops-unit-cli-" >"${sync_files}"
 reset_wait_scenario
 rc=0; RC_JOB_MAP="${sync_map}" RC_JOB_FILE_MAP="${sync_files}" \
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
