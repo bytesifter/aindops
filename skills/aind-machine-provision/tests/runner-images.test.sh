@@ -122,8 +122,8 @@ t "toolchain.go 可读（版本单点存在）" "1" "$([ -n "${gover}" ] && echo
 gobase="$(sed -n 's/^  runner_go_base:[[:space:]]*//p' "${DEFAULTS}" | head -1)"
 t "runner_go_base 版本段 == toolchain.go（${gover}，基座变体后缀不参与比较、无独立版本键）" \
     "${gover}" "$(printf '%s' "${gobase##*:}" | sed 's/-.*$//')"
-t "runner_go_image == andops/runner-go:${gover}" "1" \
-    "$(awk -v k="  runner_go_image: andops/runner-go:${gover}" '$0==k{c++} END{print c+0}' "${DEFAULTS}")"
+t "runner_go_image == aindops/runner-go:${gover}" "1" \
+    "$(awk -v k="  runner_go_image: aindops/runner-go:${gover}" '$0==k{c++} END{print c+0}' "${DEFAULTS}")"
 
 # ---- (g) 两条转发链 ----
 for k in RUNNER_PYTHON_BASE RUNNER_NODE_BASE RUNNER_GO_BASE \
