@@ -14,6 +14,7 @@
 - 归档 2 个 change；T1 结构提交 `bef1f4fc` 已推送；master 与 `origin/master` 同步于 `bef1f4fc`（当时快照）。
 - 需要你处理 / 异常：目标机旧根分支 ref 未删（`baseline-stale:unrefreshed`）；本地空壳目录节点被进程占用（`blocked-shell`）；工作区另有一处 CLI 生成的 manifest 版本行未纳入本轮。
 - 本轮对象来自会话点名 `session-eab1b71a…` → 其分支 `feature/relocate-workbench-norm`（作用范围 = 点名）。
+- T2 集成验证全层通过（指纹 `435c647f`：unit 828+126、systest 29、e2e 1、static rc=0）；证据 21 件已入库，目标机 T2 树已回收。
 
 ## 合并门禁与合并
 
@@ -56,6 +57,7 @@
 | M | `integrate: 工作台规范归位与文章重主题两 change master 收口（2 个 change 归档）` | 成功 | T1 结构提交 `bef1f4fc`：2 条归档路径随此入库 |
 | M | `chore(snapshot): 合并后重生成核心层快照与镜像（2 件）` | 成功 | `05a97c61`；`closeout-orchestration.md` / `lifecycle-object-contract.md` 头行与 `.dsh` 镜像同步 |
 | M | `docs(admit): 集成收口报告骨架 20261201-145127` | 成功 | T1 报告骨架：本报告随此入库，T2 只填空与追加 |
+| M | `docs(admit): T2 集成验证证据与报告补全 20261201-145127` | 成功 | T2 证据提交（21 件证据 + 报告补全） |
 
 - 收口判定：提交仅限本次运行产物（归档产物 + 快照 / 镜像重生成 + 报告骨架）；`git push origin master` 与提交解耦，推送前 `origin/master` 落后 2 笔，推送后同步 `bef1f4fc`。
 
@@ -63,12 +65,14 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` 幂等成功（零镜像）；`up` 幂等建 ns `aindops-master`；e2e 自闭环 `recycle` ×2 后 ns 消失 |
+| unit | 已执行 | unit/aindops 828/828 pass；unit/cli 126/126 pass（2 skipped）；carrier `shared-runner`；指纹 `435c647f` |
+| integration（系统内） | 已执行 | systest/aindops 29/29 pass；静态 `bash -n` rc=0（`evidence/checks/shell-syntax.json`） |
+| e2e | 已执行 | 部署域全动词演练 + `entry-contract` 1/1 pass；同步执行（入口禁 `--async`） |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑；失败不阻断收口，仅出报告驱动新迭代。
+- T2 命令面：`check --json`（`overall=pass`）→ `down` 不可用（记「竞争环境」）→ unit ×2（`--async` + `wait` + `collect`）→ `build` → `up` → `static` → systest → e2e（同步）。`EV_ROOT` = 本轮档案袋 `evidence/`、`EV_LATEST=.` 全程单一证据根；证据 21 件（`runs` 5 组 12 件）回传入库，目标机副本逐件 blob 相等后清理（副本唯一性成立）。
+- T2 环境树建在新根 `~/.aindops`（`origin/master` = `7ef94945`）；其指纹 `435c647f` 与分支门禁指纹 `c78f17e` 不同属预期——归档把 `openspec/changes/*` 移出非归档面，门禁消费的是分支树、T2 绑定的是合并后 master，两侧 scheme 同值（`aeba16f6acd1`）。
 
 ### T2 豁免（独立人工确认）
 
@@ -80,11 +84,11 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | — | T1 未复跑（T2 证据入库前填写） |
-| `check_norms.py` | — | 同上 |
-| `check_core_snapshot.py` | — | 同上 |
-| `check_stray_files.py` | — | 同上 |
-| `check_skill_copy_sync.py` | — | 同上 |
+| `check_issue_ledger.py` | rc=0 | 2026-12-01 15:08；`[issue-ledger] OK` |
+| `check_norms.py` | rc=0 | 同刻；`errors=0`、`warnings=11`（全既存） |
+| `check_core_snapshot.py` | rc=0 | 同刻；19 件权威对拍 |
+| `check_stray_files.py` | rc=0 | 同刻；证据先 `git add` 再复跑，0 散落 |
+| `check_skill_copy_sync.py` | rc=0 | 同刻；0 处不一致 |
 
 ## 生命周期对象清单
 
@@ -109,6 +113,10 @@
 | rl-chg2 | active-change | rewrite-skill-invocation-article | ephemeral | repo | admit | archived | archive | null | `openspec/changes/archive/2026-12-01-rewrite-skill-invocation-article/` | null | null | null |
 | rl-head | master-commit | 7bc00bd0 / 05a97c61 / bef1f4fc | durable | repo | admit | kept | push-master | null | `origin/master = bef1f4fc`（T1 当时快照） | null | null | null |
 | rl-report | report | dev-notes/governance/20261201-145127/report.md | durable | repo | admit | kept | report | null | 本报告；T2 只追加 | null | null | null |
+| rl-t2wt | target-worktree | 115:/root/.aindops/worktrees/andops/master-t2-20261201-145127 | ephemeral | machine | admit | reclaimed | reclaim | null | 建于 `origin/master`（`7ef94945`）；收证后 `git status -uall` = 0 → `worktree remove` rc=0 | null | null | null |
+| rl-t2ns | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | recycle | null | e2e 自闭环 `recycle --env test --branch master` ×2；复核 ns 不存在 | null | null | null |
+| rl-t2job | job | andops-unit-* / andops-static-* / andops-systest-* | ephemeral | machine | admit | reclaimed | collect | null | 4 个句柄逐一 `collect` 后即清（TTL 7200s 兜底） | null | null | null |
+| rl-t2ev | test-evidence | dev-notes/governance/20261201-145127/evidence/ | durable | repo | admit | kept | collect | null | 21 件（`checks` 1 / `unit` 4 / `systest` 2 / `e2e` 2 / `runs` 5 组 12 件）；逐件与目标机 blob 相等后入库 | null | null | null |
 
 ## 未合并（原因）
 
@@ -141,6 +149,7 @@
 | 回收（本地载体） | `git worktree remove` 报 `Permission denied`；注册已移除、目录为空但节点被另一进程占用；退避重试 3 次仍失败 → 终态 `失败(blocked-shell)`，不 `--force`、不换载体 |
 | 快照 | 合并后 `check_core_snapshot` 报 2 件过期（`closeout-orchestration.md` / `lifecycle-object-contract.md`）→ 重跑 `sync_core_snapshot.py` 与镜像同步，复绿；提交 `05a97c61` |
 | 门禁（材料） | `triad_fingerprint` 判 `no-baseline`（准出报告指纹区未被引擎识别）；引擎机械面仍 `allowed=true`，按 AI 语义复判 + 异常留痕推进，未阻断合并 |
+| 集成验证（入口） | 入口未暴露 `down` 动词 → 无法做 T2 前的上一轮部署拆除，按标准记「竞争环境」；该轮耗时不作基线。e2e 禁 `--async`，按入口回显同步执行 |
 
 ## 图例
 
