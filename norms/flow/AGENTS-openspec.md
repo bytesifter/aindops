@@ -156,7 +156,7 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 
 ### 7.1 注入语义
 
-- openspec 与 and-* skill 的命令注入面 [必须] 按宿主语义理解：DSH 宿主把 skill 正文作为一条 `user/message` 追加进会话历史（`source.kind = skill-invocation`），注入后常驻历史，不随回合失效。
+- openspec 与 aind-* skill 的命令注入面 [必须] 按宿主语义理解：DSH 宿主把 skill 正文作为一条 `user/message` 追加进会话历史（`source.kind = skill-invocation`），注入后常驻历史，不随回合失效。
 - [必须] 区分两类宿主语义：per-turn 宿主（本轮注入、下轮不带）与 persistent 宿主（进历史常驻）。本体系以 DSH 为准，按 persistent 语义执行；按 per-turn 直觉每轮重打，会在历史里叠加同一份正文的副本。
 - 全量压缩是唯一会把正文移出历史的机制；压缩后只保留摘要，细则丢失。
 
@@ -210,5 +210,5 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 > 实测口径与复算方式见 `../../dev-notes/analysis/20261130-token-cost-anatomy/README.md`；面向使用者的说明见 `../../articles/skill-invocation-discipline.md`。
 
 **最后更新**：2026-12-01
-**版本**：2.20
+**版本**：2.21
 **相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-test.md（TDD、质量门禁）、./norms/core/AGENTS-docs.md（变更-文档映射）
