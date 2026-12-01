@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/report-contract.md @ fdb010aed307 -->
+<!-- andops:snapshot from norms/core/report-contract.md @ de0fe66bedd4 -->
 # 报告契约（Report Contract）
 > 类型：**契约**
 

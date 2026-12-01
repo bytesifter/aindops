@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/ledger-contract.md @ 5afff0ce29b1 -->
+<!-- andops:snapshot from norms/core/ledger-contract.md @ c29ec6690f47 -->
 # 台账契约（Ledger Contract）
 > 类型：**契约**
 

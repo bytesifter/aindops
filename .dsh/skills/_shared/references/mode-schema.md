@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/mode-schema.md @ 273cec822054 -->
+<!-- andops:snapshot from norms/core/mode-schema.md @ fccaa04d2fac -->
 # mode 声明 schema（mode 类型契约）
 > 类型：**契约**
 

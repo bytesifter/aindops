@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/closeout-orchestration.md @ b6e5d7a777d6 -->
+<!-- andops:snapshot from norms/core/closeout-orchestration.md @ 571ee299e503 -->
 # 收口链编排事实（closeout-orchestration）
 > 类型：**契约**
 

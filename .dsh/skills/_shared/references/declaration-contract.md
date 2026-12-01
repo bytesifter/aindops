@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/declaration-contract.md @ 39f896076980 -->
+<!-- andops:snapshot from norms/core/declaration-contract.md @ daa15b5408a4 -->
 # 声明契约（Declaration Contract）
 > 类型：**契约**
 
