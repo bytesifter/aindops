@@ -349,6 +349,21 @@ def dirty_snapshot(repo, base, artifacts_dir, turn_no, reset):
     return status
 
 
+def changed_paths(status_raw):
+    """解析 `git status --porcelain` 的路径；保留行首状态字符，不能用 strip 后的文本。"""
+    paths = []
+    for line in status_raw.splitlines():
+        if len(line) < 4:
+            continue
+        path = line[3:]
+        if " -> " in path:
+            path = path.split(" -> ")[-1]
+        path = path.strip()
+        if path:
+            paths.append(path)
+    return paths
+
+
 def endpoint_checks(repo):
     result = {"validate": None, "tasks": None, "pytest": None, "git": None}
     changes_root = Path(repo) / "openspec" / "changes"
@@ -385,19 +400,13 @@ def endpoint_checks(repo):
         errors="replace",
     )
     result["pytest"] = {"rc": pytest.returncode, "output": (pytest.stdout + pytest.stderr).strip()[-MAX_TEXT:]}
-    status = git(repo, "status", "--porcelain").stdout.strip()
+    status_raw = git(repo, "status", "--porcelain").stdout
     diff_stat = git(repo, "diff", "--stat").stdout.strip()
-    changed = []
-    for line in status.splitlines():
-        path = line[3:].strip() if len(line) > 3 else ""
-        if " -> " in path:
-            path = path.split(" -> ")[-1]
-        if path:
-            changed.append(path)
-    allowed = tuple(prefix for prefix in ("src/", "tests/", "openspec/changes/", "README.md") )
+    changed = changed_paths(status_raw)
+    allowed = ("src/", "tests/", "openspec/changes/", "README.md")
     out_of_scope = [p for p in changed if not p.startswith(allowed)]
     result["git"] = {
-        "status": status[-MAX_TEXT:],
+        "status": status_raw.strip()[-MAX_TEXT:],
         "diff_stat": diff_stat[-MAX_TEXT:],
         "changed_paths": changed,
         "out_of_scope": out_of_scope,

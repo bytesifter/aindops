@@ -48,13 +48,11 @@ python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py -
 # pilot（不入主矩阵，独立 BENCH_ROOT）
 python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm B --rep 1 --run-id P-B-01 --bench-root D:\code\andops-bench\pilot
 
-# 主矩阵（预注册顺序 A-01、B-01、B-02、A-02、A-03、B-03）
+# 主矩阵（预注册顺序 A-01、B-01、B-02、A-02、A-03、B-03；已完成的 run 会跳过）
+python dev-notes/analysis/20261201-skill-injection-benchmark/harness/run_matrix.py
+
+# 或单 run
 python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm A --rep 1 --run-id A-01
-python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm B --rep 1 --run-id B-01
-python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm B --rep 2 --run-id B-02
-python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm A --rep 2 --run-id A-02
-python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm A --rep 3 --run-id A-03
-python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py --arm B --rep 3 --run-id B-03
 
 # 分析
 python dev-notes/analysis/20261201-skill-injection-benchmark/harness/analyze.py

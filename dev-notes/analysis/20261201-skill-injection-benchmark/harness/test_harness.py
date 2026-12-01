@@ -48,6 +48,11 @@ def test_prefix_stripped_text_identical():
         assert a_stripped == b_stripped == turn["text"]
 
 
+def test_changed_paths_keeps_first_status_char():
+    raw = " M README.md\n M src/taskq/cli.py\n?? openspec/changes/\n"
+    assert driver.changed_paths(raw) == ["README.md", "src/taskq/cli.py", "openspec/changes/"]
+
+
 def test_expected_injections():
     prompts = _prompts()
     a = driver.expected_injections("A", prompts)
