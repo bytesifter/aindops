@@ -36,20 +36,21 @@
 
 ## 待确认的三行（人的唯一确认点）
 
-| 层 | 建议 | 理由要点 |
+| 层 | 确认取值 | 理由要点 |
 |---|---|---|
 | unit | `not_needed` | 零代码、零引擎改动，无单元测试面 |
 | systest | `not_needed` | 本仓零工作负载，无部署载体，该层无被测单位 |
 | e2e | `not_needed` | 同上，本轮不改部署入口与运行链路 |
 
-- 确认后由本 skill 或人写入 `test-plan.md` 的 `test-stances`，并记录确认人与时间。
+- 确认记录：确认人 = 用户；时间 = 2026-12-01；结论 = 三层全 `not_needed`。
+- 已写入 `test-plan.md` 的 `test-stances` 段（版本 0.2）。
 
 ## 未覆盖项与原因
 
 - `lifecycle.json`：准出第 12 门要求，非本 skill 产物。
 - `test-reports/`：证据由 `and-feature-qualify` 产出；本 skill 不取证。
 - 内容面审计正式结论：属准出阶段（`and-norm-audit` / `and-article-validate`）；本轮仅静态自查——文章机械规则 0 错、`check_norms.py` rc=0、`check_docs.py` rc=0。
-- 分层表态未写入：按红线不代人选，留三行槽位待确认。
+- 分层表态：已按人确认写入（见上节），不属未覆盖项。
 
 **最后更新**：2026-12-01
-**版本**：0.1
+**版本**：0.2
