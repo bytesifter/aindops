@@ -51,6 +51,7 @@
 | restate-product-definition | 过(三层 needed) | 已归档（`2026-12-01-restate-product-definition`） | 同上 | 是（`84723148`） |
 
 - 归档资格在合并**之后**复判：两棵树枝尖以 `worktree_merge_form.py` 历史形态判定均为已合并（`2c937b6e` / `d7c7ad4e` 的第二父），`openspec archive` 3/3 rc=0，原生 validate 未报阻断。
+- 台账关闭归口（非门禁）：按 `承接:` 迭代段反查两本台账，无匹配本轮两迭代的行 → 本步不执行（判据 `aind-feature-admit` 标准 §十.2）。
 
 ## master 收口提交与发布
 
