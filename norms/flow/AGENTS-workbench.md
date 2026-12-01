@@ -1,13 +1,13 @@
-# AGENTS-openspec.md OpenSpec 变更工作台规范
+# AGENTS-workbench.md 变更工作台规范
 
-> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：执行 openspec 操作（见 `../AGENTS.md` §二）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作，见 `../AGENTS.md` §二）。
 > 类型：**规范正文**
 
-## 一、openspec 与规范体系的边界
+## 一、变更工作台与引擎的边界
 
 openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边界表述的唯一权威源（§六.7 主题单一权威）：
 
-- **定位**：openspec 是变更加工的**执行引擎**（new / propose / apply / archive）；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 产物语言）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）
+- **定位**：openspec 是变更加工的**执行引擎**；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 调用纪律）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）。本规范（及整个 AGENTS-*.md）的修改同样走 openspec 加工——修宪走修宪程序。
 - **适用场景**：openspec change 承载**迭代交付类工作**——有实现物、有验证物的工作单元（能力 / 规范 / 文档 / 工具的演进皆属之，即业务实现与业务测试）；[禁止] 承载流程编排（收口 / 归档 / 推送指派，判据见 §二）与纯探索（探索走会话探索模式，结论落 design.md 或另立 change）
 - **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / design / tasks）是加工过程，非成果物
 - **规范内容变更 [必须] 走 skip_specs**（不建 spec delta；`openspec/` 不承载 specs，边界见 `../AGENTS.md` §六.9）
@@ -15,7 +15,6 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 - **关系继承**：其他项目通过 `AGENTS.md` 指针继承本边界；项目内 openspec 加工项目代码，同样遵守指针指向的 AGENTS-*.md
 - **下游本地 spec 去重（关系继承的落地判据）**：「openspec/ 不承载 specs」（`../AGENTS.md` §六.9）经关系继承对下游项目同等适用——①规范已覆盖的条文，下游 [禁止] 复制为本地 spec requirement，只可指针引用（双事实源在漂移时无从判定何者为准）；②本地 spec 只收本地增量（规范未覆盖的契约），每条增量 [必须] 标注所补缺口；③规范补齐某缺口后，下游对应的复制条文 [必须] 删除，真增量按 `../AGENTS.md` §六.8 Q1 判定归属（项目私有的转该项目 `openspec/config.yaml` 的 context）
 - **回收钩子**：规范侧补齐缺口的变更，[必须] 在 proposal 的下游承接项中声明随之失效的下游条文（哪些下游 spec 条目因本次立法失去存在依据），使下游删除有据可依；「本仓只立法不清偿」不豁免本声明义务
-- **自指闭环**：本规范（及整个 AGENTS-*.md）的修改也走 openspec 加工——修宪走修宪程序
 
 ## 二、tasks.md 组织规则
 
@@ -25,13 +24,10 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 |---------|------|------|
 | `编写测试` -> `实现代码` | 同一功能点的测试先于实现 | 登录编写测试 -> 登录实现代码 |
 | 测试与源同目录或按单位分层 | 测试是持久资产，不经过临时目录；落点按 `./norms/core/AGENTS-test.md` §二 三级优先序 | `src/auth/user-auth.test.ts` |
-| 无需改动归类 | 三类任务（代码实现/测试编写/文档更新）通过任务文本关键词自动归类 | `实现`->代码实现、`测试`->测试编写、`文档`->文档更新 |
-
-> 三类任务关键词归类只用于**任务构成检查**（见 §三 钩子表「三类任务各至少一项」）；[禁止] 以其充当「是否需要测试」「测哪几层」的判据——该判据的唯一权威是测试计划的机器读表态段（见 `./norms/core/AGENTS-test.md` §1.3；表态段结构见 `./norms/flow/AGENTS-test-flow.md` §1.1）。
 
 ★ 测试执行时机（「实现代码」完成后、归档前）：见 `./norms/flow/AGENTS-test-flow.md` §二.2。
 
-**任务内容边界**：tasks.md 只装**本迭代任务**——功能点 TDD 对（`编写测试` → `实现代码`）与三类任务（代码实现 / 测试编写 / 文档更新）。
+**任务内容边界**：tasks.md 只装**本迭代任务**——功能点 TDD 对（`编写测试` → `实现代码`）与实现 / 测试 / 文档任务。
 
 - [禁止] 把**收口指派**写成任务：`准出` / `收口` / `归档` / `推送分支` / `合并主干` 等。判据为语义——「是否在指派一个收口动作」，**不**以是否点名具体 skill 为准绳（点名与否皆禁）。
 - 正例：`实现登录接口`、`编写登录单元测试`、`更新 deploy/README.md`；反例：`经 <skill> 固化为可合并分支`、`归档本 change`、`推送分支`。
@@ -40,25 +36,25 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 ## 三、Skill 协作规范
 
-以下钩子点定义各 openspec skill 阶段必须执行的检查。执行 openspec skill 时必须在对应阶段完成检查；检查所依据的规则正文见「依据」列所指文件，本节不复述。
+以下钩子点定义各 openspec skill 阶段必须执行的检查。执行 openspec skill 时必须在对应阶段完成检查；检查所依据的规则正文见「依据」列所指文件，本节不复述。阶段清单随工具版本演进，本节只附着团队检查；工具新增或改名阶段由后续变更补齐。
 
 ### openspec-propose 阶段
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 开始前 | worktree 迁移检查（三段式：原地 / 迁入 / 新建+迁入） | `./norms/flow/AGENTS-openspec.md` §六 |
+| 开始前 | worktree 迁移检查（三段式：原地 / 迁入 / 新建+迁入） | `./norms/flow/AGENTS-workbench.md` §六 |
 | tasks.md 创建后 | tasks.md 按功能点配对（编写测试 → 实现代码） | 本文件 §二 |
 | tasks.md 创建后 | 文档影响分析，生成文档任务或豁免声明 | `./norms/core/AGENTS-docs.md` §三 |
 | tasks.md 创建后 | 含「实现代码」任务的 change 至少含一个「测试编写」任务（无实现任务则不适用） | 本文件 §二 |
 | tasks.md 创建后 | tasks.md 无收口/归档指派任务（只装迭代任务） | 本文件 §二 |
-| tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/flow/AGENTS-openspec.md` §4.1 |
+| tasks.md 创建后 | `openspec/config.yaml` 的 `context` 含目录结构描述 | `./norms/flow/AGENTS-workbench.md` §4.1 |
 | tasks.md 创建后 | 上游引用完整性（愿景/架构/技术方案，缺层显式标注） | `./norms/core/AGENTS-project.md` §6.3 |
 
 ### openspec-apply-change 阶段
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 开始实施前 | worktree 迁移检查（三段式，见 §六） | `./norms/flow/AGENTS-openspec.md` §六 |
+| 开始实施前 | worktree 迁移检查（三段式，见 §六） | `./norms/flow/AGENTS-workbench.md` §六 |
 | 开始实施前 | 含「实现代码」任务的 change 至少含一个「测试编写」任务（无实现任务则不适用） | 本文件 §二 |
 | 每项「实现代码」完成后 | 运行对应测试并确认新增测试通过 | `./norms/flow/AGENTS-test-flow.md` §二.2 |
 | 所有任务完成后 | 测试下限义务已满足（含实现任务的 change 已有测试任务） | 本文件 §二 |
@@ -67,50 +63,23 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 开始更新前 | worktree 迁移检查（三段式，见 §六） | `./norms/flow/AGENTS-openspec.md` §六 |
+| 开始更新前 | worktree 迁移检查（三段式，见 §六） | `./norms/flow/AGENTS-workbench.md` §六 |
 
 ### openspec-archive-change 阶段
 
 | 触发时机 | 检查 | 依据 |
 |----------|------|------|
-| 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/flow/AGENTS-openspec.md` §六 |
+| 归档前 | 当前 worktree 处于 master 分支（feature worktree 不执行归档） | `./norms/flow/AGENTS-workbench.md` §六 |
 
-> 归档动作保留「master 分支」位置约束；openspec 工具原生 `validate` 作第二道防线。
+## 四、引擎契约
 
-## 四、项目配置要求与模板
-
-程序项目的 `openspec/config.yaml` 是目录结构的唯一权威源（取代已废弃的 `openspec/project.md`）。openspec 在 propose 与 apply 阶段自动将 `context` 注入 AI 上下文（`<project_context>` 块），使放置规则在写代码时即可见。
+字段 schema、注入时机与遗留 `project.md` 的迁移以 openspec 官方文档为准；本节只收团队增量（工具已强制的规则不入规范，§六.10）。
 
 ### 4.1 必须配置
 
 每个程序项目的 `openspec/config.yaml` [必须]包含 `context`，且 `context` [必须]含目录结构描述（顶层目录职责、放置规则、禁止区）。
 
-### 4.2 config.yaml 模板
-
-公共规范仓库只提供模板（占位符），不含任何具体目录名或技术栈；具体内容由每个项目自填：
-
-```yaml
-schema: spec-driven
-
-context: |
-  # 目录结构
-  <顶层目录及职责 -- 每个项目自填>
-  # 放置规则
-  <按文件类型/模块的归属 -- 每个项目自填>
-  # 禁止区
-  <不可放置的位置 -- 每个项目自填>
-
-# 可选：apply 阶段行为强化（advisory，openspec 原生注入，不可阻断）
-operations:
-  apply:
-    guidance:
-      - 新建文件前依据 context 目录结构确定目标目录；无法确定时暂停询问
-      - 新建文件后自检路径符合 context 描述；不符则移动修正
-```
-
-### 4.3 遗留 project.md 迁移
-
-已存在 `openspec/project.md` 的项目：将其有用内容迁至 `openspec/config.yaml` 的 `context` 后删除该文件。openspec 已将 `project.md` 视为遗留，推荐迁移至 `context`（`context` 会在每次请求时注入，比旧 `project.md` 方式更可靠）。
+[推荐] 在 config 的 `apply` guidance 中写入两句放置自检（新建文件前按 `context` 定位目标目录、写入后自检路径并修正），字段形态以工具文档为准。
 
 ## 五、工具用法
 
@@ -210,5 +179,5 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 > 实测口径与复算方式见 `../../dev-notes/analysis/20261130-token-cost-anatomy/README.md`；面向使用者的说明见 `../../articles/skill-invocation-discipline.md`。
 
 **最后更新**：2026-12-01
-**版本**：2.21
+**版本**：2.22
 **相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-test.md（TDD、质量门禁）、./norms/core/AGENTS-docs.md（变更-文档映射）

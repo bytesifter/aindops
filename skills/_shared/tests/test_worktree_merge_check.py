@@ -35,7 +35,7 @@
     指纹（留在树内）
   - docs_triad（AGENTS-docs.md §1.8 机械判据）：全齐放行 / 缺一 missing 阻断（含补课路径）/
     空壳 hollow 阻断 / 互引断 broken 阻断 / 全缺三项 missing 阻断
-  - branch_binding（AGENTS-openspec.md §六绑定判定机械面）：1:1 / 基数 0 放行 /
+  - branch_binding（AGENTS-workbench.md §六绑定判定机械面）：1:1 / 基数 0 放行 /
     堆叠 fail-closed（reasons 含逐字 change 清单）/ 纯文档豁免不覆盖绑定 /
     merge master 后三点 diff 无 master 侧污染（关联集恒等自身）
   - 静态检查（AGENTS-test-flow.md §2.4）：声明 + 证据 rc=0 -> per_check=pass；
@@ -1761,7 +1761,7 @@ def test_pure_doc_review_unverifiable_blocks(tmp_path):
     assert any("无法复核纯文档声明" in x for x in r["reasons"])
 
 
-# ---------------- 分支绑定基数（norms/flow/AGENTS-openspec.md §六「幂等键与绑定判定」机械面） ----------------
+# ---------------- 分支绑定基数（norms/flow/AGENTS-workbench.md §六「幂等键与绑定判定」机械面） ----------------
 
 _YAML = "schema: spec-driven\ncreated: 2026-11-08\n"
 

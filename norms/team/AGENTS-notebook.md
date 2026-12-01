@@ -65,4 +65,4 @@ temp/
 **最后更新**：2026-09-12
 **版本**：3.1
 **相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-project.md（项目类型判定）
-**参考规范**：./norms/team/AGENTS-article.md（文章内容质量）、./norms/core/AGENTS-docs.md（职责区分）、./norms/flow/AGENTS-openspec.md（流程规范）
+**参考规范**：./norms/team/AGENTS-article.md（文章内容质量）、./norms/core/AGENTS-docs.md（职责区分）、./norms/flow/AGENTS-workbench.md（流程规范）

@@ -37,10 +37,10 @@ keywords:
   # ---- AGENTS-project.md（项目类型判据）----
   - { keyword: 项目类型判定, source: AGENTS-project.md, anchor: "§1.1" }
   - { keyword: 标志文件, source: AGENTS-project.md, anchor: "§1.1" }
-  # ---- AGENTS-openspec.md（变更工作台判据）----
-  - { keyword: 变更工作台, source: AGENTS-openspec.md, anchor: "§一" }
-  - { keyword: tasks.md 组织规则, source: AGENTS-openspec.md, anchor: "§二" }
-  - { keyword: 钩子表, source: AGENTS-openspec.md, anchor: "§四" }
+  # ---- AGENTS-workbench.md（变更工作台判据）----
+  - { keyword: 变更工作台, source: AGENTS-workbench.md, anchor: "§一" }
+  - { keyword: tasks.md 组织规则, source: AGENTS-workbench.md, anchor: "§二" }
+  - { keyword: 钩子表, source: AGENTS-workbench.md, anchor: "§三" }
   # ---- AGENTS-article.md（技术文章判据）----
   - { keyword: 发布红线, source: AGENTS-article.md, anchor: "§3.7" }
   - { keyword: 标题内容化, source: AGENTS-article.md, anchor: "§3.1" }

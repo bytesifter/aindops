@@ -154,7 +154,7 @@
   - **纯文档迭代豁免**（声明制 + 机械复核，未声明从严）：仅触及 `docs/`、`articles/`、`dev-notes/` 三类路径（无代码改动）的迭代，可在迭代 `README.md` 页脚声明 `**形态**：纯文档` 豁免三件套与测试计划。判定链：**未声明** -> 从严，三件套照旧（与 test-stances「未表态 = 未豁免」同构）；**已声明** -> 门禁机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/` 路径前缀），声明与实际不符即阻断并列出违例路径；复核通过 -> `docs_triad` 判 `exempt`、G3 判 `not_applicable`（一等结局，非 missing），准出/准入 AI 层留痕声明与复核结果。[禁止] 把「norms/」「skills/」等行为载体视作纯文档——它们是产品本体，改它们照常走全三件套。
   - **无主文档处置**：优先考古归位，真无主（对不上任何 change 与迭代）开 change 定去处——不开常设收容目录（总账见 `dev-notes/README.md` 第四节）。
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
-- **落地层**：openspec 变更契约，独立目录不动，见 `./norms/flow/AGENTS-openspec.md`
+- **落地层**：openspec 变更契约，独立目录不动，见 `./norms/flow/AGENTS-workbench.md`
 
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 

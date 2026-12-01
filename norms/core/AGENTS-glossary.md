@@ -28,8 +28,8 @@
 | 运行域 | 概念 | AI 可靠承载技能的范围 | `./docs/charter.md` §四 |
 | 后备 / 交接 | 概念 | 可接管状态 / 带证据换手 | `./docs/charter.md` §四 |
 | 证据 | 概念 | 每个环节的可审产出 | `./docs/charter.md` §三 |
-| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/flow/AGENTS-openspec.md` §三、`./skills/aind-feature-admit/references/integration-standards.md` §三 |
-| change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/flow/AGENTS-openspec.md` §一 |
+| 门禁 | 概念 | 合并 / 归档前的检查关卡 | `./norms/flow/AGENTS-workbench.md` §三、`./skills/aind-feature-admit/references/integration-standards.md` §三 |
+| change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/flow/AGENTS-workbench.md` §一 |
 | feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/core/AGENTS-skill.md` §二 |
 | 迭代 | 实体 | 一次开发到准出的交付周期；**迭代 ⊃ change**（一轮迭代可承载多个 change）；与 worktree / 分支**无绑定**（多对多）；落点 `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`，身份权威是迭代 `README.md` 页脚（声明制） | `./norms/core/AGENTS-docs.md` §1.8 |
 | 文档版本 / 发布版本 | 概念 | **文档版本** = `docs/` 文档页脚 `**版本**`，即该文档生效的产品版本（最后一次内容变更所属的发布）；规范 / 标准 / skill 文件的页脚版本是该文件自身的修订号，与产品版本无关；**发布版本** = 产品 tag 声明的版本；两者同源于产品版本，载体不同 | `./norms/core/AGENTS-docs.md` §1.4、`./norms/core/AGENTS-project.md` §5.3 |
@@ -51,7 +51,7 @@
 | 孤儿回收 | 概念 | 回收「无主」残留（无主 ns / PVC 宿主目录 / 孤儿镜像 / 孤儿工作树）；有主对象归分支生命周期 | `./skills/aind-machine-provision/references/machine-standards.md` |
 | 仅本仓 skill | 概念 | 不随 CLI 分发、仅 aindops 安装 / 使用的 skill | `./norms/core/AGENTS-skill.md` §二 |
 | 被测单位 | 概念 | 测试义务的计量单位，由项目声明面 `test_units` 声明（每单位带层标志 unit / systest） | `./norms/core/AGENTS-test.md` §1.1、`./norms/flow/AGENTS-deploy.md` §10.1 |
-| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/flow/AGENTS-openspec.md` §三、`./skills/aind-feature-admit/references/integration-standards.md` §五 |
+| in-progress / complete / archived | 状态 | change 的生命周期取值 | `./norms/flow/AGENTS-workbench.md` §三、`./skills/aind-feature-admit/references/integration-standards.md` §五 |
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/charter.md` §八 |
 | 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/flow/AGENTS-deploy.md` §十、`./skills/aind-machine-provision/references/machine-standards.md` §4.14 |
 | 应用基础镜像 | 概念 | **应用半**的构建基座（应用 Dockerfile 的 `FROM`）；由入口预热、随分支 / 环境回收、进镜像清单，与「平台件」相对 | `./norms/flow/AGENTS-deploy.md` §十 |

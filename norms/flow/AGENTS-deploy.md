@@ -357,4 +357,4 @@
 
 **最后更新**：2026-11-24
 **版本**：4.9
-**相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-skill.md（skill 产物落点）、./norms/flow/AGENTS-openspec.md（规范与 spec 边界）
+**相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-skill.md（skill 产物落点）、./norms/flow/AGENTS-workbench.md（规范与 spec 边界）

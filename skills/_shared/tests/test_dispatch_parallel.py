@@ -39,10 +39,10 @@ def test_touch_paths_reads_heading_section(tmp_path):
     change.mkdir(parents=True)
     (change / "proposal.md").write_text(
         "# Proposal\n\n提到小节名 `## 触碰路径` 不算声明。\n\n## 触碰路径\n\n```text\n"
-        "skills/_shared/scripts/ledger/ledger.py\nnorms/flow/AGENTS-openspec.md\n```\n",
+        "skills/_shared/scripts/ledger/ledger.py\nnorms/flow/AGENTS-workbench.md\n```\n",
         encoding="utf-8",
     )
-    assert ledger.touch_paths(change) == ["skills/_shared/scripts/ledger/ledger.py", "norms/flow/AGENTS-openspec.md"]
+    assert ledger.touch_paths(change) == ["skills/_shared/scripts/ledger/ledger.py", "norms/flow/AGENTS-workbench.md"]
 
 
 def test_touch_paths_returns_none_without_section(tmp_path):

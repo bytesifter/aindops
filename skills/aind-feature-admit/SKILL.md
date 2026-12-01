@@ -81,7 +81,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 - 本 skill 专属（合并门禁的计划表态 / G3、合并、归档、收口提交与发布、master 集成验证、报告）[必须] 运行时引用 `references/integration-standards.md`（skill 内部唯一权威）。
 - 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。
-- 归档钩子遵循 `./norms/flow/AGENTS-openspec.md` §三；测试证据遵循 `./norms/core/AGENTS-test.md` §三。
+- 归档钩子遵循 `./norms/flow/AGENTS-workbench.md` §三；测试证据遵循 `./norms/core/AGENTS-test.md` §三。
 
 ## 反触发
 

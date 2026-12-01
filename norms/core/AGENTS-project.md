@@ -193,7 +193,7 @@ LLM 进入多项目仓库根目录后：
 
 ## 五、通用开发规范
 
-本章节适用所有项目类型（配置/文档/程序），从原 AGENTS-openspec.md 拆解而来。
+本章节适用所有项目类型（配置/文档/程序），从原 AGENTS-workbench.md 拆解而来。
 
 ### 5.1 提交信息规范
 
@@ -223,11 +223,11 @@ LLM 进入多项目仓库根目录后：
 
 ## 六、程序项目开发流程
 
-本章节仅适用于程序项目，从原 AGENTS-openspec.md 拆解而来。
+本章节仅适用于程序项目，从原 AGENTS-workbench.md 拆解而来。
 
 ### 6.1 TDD 原则
 
-TDD 原则（测试先于实现、测试落位、三类任务归类）见 `./norms/flow/AGENTS-openspec.md` §二。
+TDD 原则（测试先于实现、测试落位、三类任务归类）见 `./norms/flow/AGENTS-workbench.md` §二。
 
 ### 6.2 质量门禁（AI Quality Gate）
 
