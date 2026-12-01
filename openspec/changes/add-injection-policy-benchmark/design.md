@@ -64,7 +64,8 @@ driver 从 desktop profile 派生 `BENCH_ROOT/headless.patch.local.yml`（启用
 夹具 `taskq` 增加 due 与 `--due-before`：12 个 explore 轮 = 10 个决策点 + 1 个模式探针（第 6 轮）+ 1 个漂移诱饵（第 10 轮）；1 轮 propose；2 轮 apply。端点判据：`openspec validate --strict` 退出 0、tasks 全 `[x]`、pytest 全绿、diff 只在预期路径、explore 期零写。
 
 **D10 运行矩阵与重试规则。**
-2 臂 × 3 次 = 6 次运行 × 15 轮 = 90 个回合；顺序预注册为 A/B/B/A/A/B；每次运行独立 clone、独立 session、同 model/provider、`workspace-write` + `--approval-policy never`。仅进程崩溃/超时可重跑并在报告中标注；模型行为导致的失败保留为结果，不替换重跑。
+2 臂 × 3 次 = 6 次运行 × 15 轮 = 90 个回合；顺序预注册为 A/B/B/A/A/B；每次运行独立 clone、独立 session、同 model/provider、`danger-full-access` + `--approval-policy never`。仅进程崩溃/超时可重跑并在报告中标注；模型行为导致的失败保留为结果，不替换重跑。
+修订记录（2026-12-01 pilot #1）：Windows 沙箱在 workspace-write 下要求 TEMP 位于工作区外、同时拒写该 TEMP，pytest `tmp_path` 无法创建（WinError 5）；主矩阵改用与 GUI / 文章样本一致的 danger-full-access，并重新冻结协议。
 
 数据流：
 
@@ -90,7 +91,7 @@ meta.json                       data/runs.csv + data/manifest.jsonl
 - [技能正文上游漂移] → 协议与 manifest 记录三个 `SKILL.md` 的 sha256；漂移则重做基线。
 - [15 轮不触发全量压缩] → 记录压缩事件；结论限定在「无压缩」区间，「历史」维度仍属推理。
 - [每轮一个进程 vs GUI 长驻会话] → 作为效度威胁记录；token 账不受影响，行为可能有内存态差异；如需验证，后续做 SDK/headless 单轮等价性对照。
-- [沙箱拒绝工作区外写] → 场景验证全部收进夹具内；driver 在仓外管理运行根与日志；被拒记入 `behavior.csv`。
+- [沙箱拒绝工作区外写] → 主矩阵改用 danger-full-access（pilot #1 发现后修订）；场景仍要求验证收进夹具内，driver 记录仓库内 diff 与越界路径；不再依赖沙箱拒绝作为证据。
 - [凭据 patch 含内网地址] → local patch 不入库；仓内只留占位符示例；`.credentials.yaml` 不复制、不打印。
 - [质量盲评样本小] → 只做描述性报告，不做推断；双人/双评并报告一致性，样本不足处写明。
 - [4–6 小时运行时长与失败风险] → 后台运行、逐轮超时、失败逐条记录；不因赶进度删 run。

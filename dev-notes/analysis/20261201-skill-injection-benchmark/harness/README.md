@@ -59,6 +59,10 @@ python dev-notes/analysis/20261201-skill-injection-benchmark/harness/driver.py -
 # 分析
 python dev-notes/analysis/20261201-skill-injection-benchmark/harness/analyze.py
 python dev-notes/analysis/20261201-skill-injection-benchmark/harness/replay.py
+python dev-notes/analysis/20261201-skill-injection-benchmark/harness/behavior.py
+
+# 盲评包（样本匿名、私有映射落 BENCH_ROOT/blind-mapping.json）
+python dev-notes/analysis/20261201-skill-injection-benchmark/harness/quality_packet.py
 ```
 
 ## 安全

@@ -73,7 +73,8 @@
 
 - **Pilot**：`P-B-01`，B 臂 15 轮，独立 BENCH_ROOT（`D:\code\andops-bench\pilot`），只校验工具链 / 夹具 / 端点，不进入主矩阵分析。
 - **主矩阵**（预注册顺序）：`A-01`、`B-01`、`B-02`、`A-02`、`A-03`、`B-03`。
-- 每次运行独立夹具副本、独立 session、同 model/provider、`workspace-write` + `--approval-policy never`、单轮超时 900s。
+- 每次运行独立夹具副本、独立 session、同 model/provider、`danger-full-access` + `--approval-policy never`、单轮超时 900s。
+- **修订（pilot #1 后）**：workspace-write 在 Windows 沙箱下要求 TEMP 位于工作区外、同时拒写该 TEMP，pytest `tmp_path` 无法创建（WinError 5）；主矩阵改用与 GUI / 文章样本一致的 `danger-full-access`。本修订随 re-freeze commit 生效。
 - 不替换重跑：仅进程崩溃 / 超时可重跑并在报告标注；模型行为导致的失败保留为结果。
 
 ## 6. 预注册预测
@@ -103,5 +104,6 @@
 ## 9. 偏差与停止规则
 
 - Pilot 发现夹具 / 端点缺陷时允许修复并记录；修复后重新冻结（新 commit），主矩阵只用修复后版本。
+- 2026-12-01 pilot #1（P-B-01，workspace-write）因沙箱 TEMP 限制中止，不计入主矩阵；harness 改用 `danger-full-access` 并重新冻结。
 - 任何偏离本协议的改动必须写入 `report.md` 的「偏差」一节，不得静默处理。
 - 若 A/B 两侧出现端点失败，保留失败结果，不为了凑齐样本而重跑替换。

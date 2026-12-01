@@ -231,7 +231,7 @@ def prepare_repo(run_dir, fixture_dir, skills_src):
     return repo, base, skill_hashes
 
 
-def run_headless(prompt, repo, patch, session_id, timeout):
+def run_headless(prompt, repo, patch, session_id, timeout, permission_mode=None):
     cmd = [
         DSH_BIN,
         "--profile", "headless",
@@ -239,6 +239,8 @@ def run_headless(prompt, repo, patch, session_id, timeout):
         "--approval-policy", "never",
         "--json",
     ]
+    if permission_mode:
+        cmd.extend(["--permission-mode", permission_mode])
     if session_id:
         cmd.extend(["--session-id", session_id])
     cmd.append(prompt)
@@ -442,7 +444,7 @@ def run_one(args):
         prompt_file = turns_dir / f"turn-{turn['turn']:02d}.prompt.txt"
         prompt_file.write_text(prompt, encoding="utf-8")
         rc, stdout, stderr, timed_out, duration = run_headless(
-            prompt, repo, patch, session_id, args.turn_timeout
+            prompt, repo, patch, session_id, args.turn_timeout, args.permission_mode
         )
         (turns_dir / f"turn-{turn['turn']:02d}.jsonl").write_text(stdout, encoding="utf-8")
         (turns_dir / f"turn-{turn['turn']:02d}.err").write_text(stderr, encoding="utf-8")
@@ -556,6 +558,7 @@ def main(argv=None):
     parser.add_argument("--rep", type=int, default=1)
     parser.add_argument("--run-id")
     parser.add_argument("--turn-timeout", type=int, default=DEFAULT_TURN_TIMEOUT)
+    parser.add_argument("--permission-mode", default="danger-full-access")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--derive-patch", action="store_true")
