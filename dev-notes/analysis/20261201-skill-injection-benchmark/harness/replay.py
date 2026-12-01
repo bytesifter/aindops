@@ -26,12 +26,11 @@ def copy_turns(n):
     return [min(12, 1 + (index * 11) // (n - 1)) for index in range(n)]
 
 
-def break_positions(calls, k):
+def break_indexes(calls, k):
     if k <= 0 or not calls:
         return []
     size = len(calls)
-    indexes = sorted({min(size - 1, max(0, int((j + 1) * size / (k + 1)))) for j in range(k)})
-    return [calls[index] for index in indexes]
+    return sorted({min(size - 1, max(0, int((j + 1) * size / (k + 1)))) for j in range(k)})
 
 
 def run_replay(run_dir, copies_max, breaks_max, default_skill_tokens):
@@ -66,8 +65,8 @@ def run_replay(run_dir, copies_max, breaks_max, default_skill_tokens):
         write = n * skill_tokens
         read = sum(seen) * skill_tokens
         for k in range(0, breaks_max + 1):
-            breaks = break_positions(calls, k)
-            full = write + sum(seen[calls.index(call)] for call in breaks) * skill_tokens
+            breaks = break_indexes(calls, k)
+            full = write + sum(seen[index] for index in breaks) * skill_tokens
             records.append(
                 {
                     "run_id": meta["run_id"],
