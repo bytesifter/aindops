@@ -13,6 +13,7 @@
 - 本轮合并 2 个分支（add-skill-invocation-discipline / rename-aindops-surface，3 个 change）；未合并 0 个。
 - 归档 3 个 change；T1 结构提交 `84723148` 已推送，收口链另含 3 笔随附提交；master 与 `origin/master` 同步于 `0d141836`。
 - 需要你处理 / 异常：rename 分支缺准出报告与一致性核对产物（README 状态行亦陈旧）；核心层快照与技能镜像在合并后重生成（见「异常」）。
+- T2 集成验证全层通过（指纹 `e367b903`：unit 828+126、systest 29、e2e 1、static rc=0）；证据 21 件已入库，目标机 T2 树已回收。
 
 ## 合并门禁与合并
 
@@ -67,12 +68,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `build` 幂等成功（零镜像）；`up` 幂等建 ns `aindops-master`；e2e 自闭环 `recycle` ×2 后 ns 消失 |
+| unit | 已执行 | unit/aindops 828/828 pass；unit/cli 126/126 pass（2 skipped）；carrier `shared-runner`；指纹 `e367b903` |
+| integration（系统内） | 已执行 | systest/aindops 29/29 pass；静态 `bash -n` rc=0（`evidence/checks/shell-syntax.json`） |
+| e2e | 已执行 | 部署域全动词演练 + `entry-contract` 1/1 pass；同步执行（入口禁 `--async`） |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑；失败不阻断收口，仅出报告驱动新迭代。
+- T2 命令面：`check --json`（`overall=pass`）→ `down` 不可用（记「竞争环境」）→ unit ×2（`--async` + `wait` + `collect`）→ `build` → `up` → `static` → systest → e2e（同步）。`EV_ROOT` = 本轮档案袋 `evidence/`、`EV_LATEST=.` 全程单一证据根；证据 21 件 + `runs` 5 组回传入库，目标机副本逐件 blob 相等后清理（副本唯一性成立）。
 
 ### T2 豁免（独立人工确认）
 
@@ -84,9 +86,11 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | — | T1 未复跑（T2 证据入库前填写） |
-| `check_norms.py` | — | 同上 |
-| `check_core_snapshot.py` | — | 同上 |
+| `check_issue_ledger.py` | rc=0 | 2026-12-01 11:15；`[issue-ledger] OK` |
+| `check_norms.py` | rc=0 | 同刻；`errors=0`、`warnings=11`（全既存） |
+| `check_core_snapshot.py` | rc=0 | 同刻；19 件权威对拍（合并后已重生成） |
+| `check_stray_files.py` | rc=0 | 同刻；证据先 `git add` 再复跑，0 散落 |
+| `check_skill_copy_sync.py` | rc=0 | 同刻；0 处不一致 |
 
 ## 生命周期对象清单
 
@@ -118,6 +122,10 @@
 | r-session | session | session-b04e8bb3-43cb-43f6-b38d-354b0eb84901 | ephemeral | host | admit | archived | archive-session | null | `archivedSessionIds` 命中；检出清理 retained（分支始终保留） | null | null | null |
 | m-head | master-commit | 2c937b6e / d7c7ad4e / 84723148 / 4dc57e82 / eea42d37 / 0d141836 | durable | repo | admit | kept | push-master | null | `origin/master = 0d141836`（与本地一致） | null | null | null |
 | m-report | report | dev-notes/governance/20261201-105130/report.md | durable | repo | admit | kept | report | null | 本报告；T2 只追加 | null | null | null |
+| t2-wt | target-worktree | 115:/root/.aindops/worktrees/andops/master-t2-20261201-105130 | ephemeral | machine | admit | reclaimed | reclaim | null | 建于 `origin/master`（`25d496c1`）；收证后 `git status -uall` = 0 → `worktree remove` rc=0；终态 `worktree list` 仅 bare | null | null | null |
+| t2-ns | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | recycle | null | e2e 自闭环 `recycle --env test --branch master` ×2；复核 ns 不存在 | null | null | null |
+| t2-job | job | andops-unit-* / andops-static-* / andops-systest-* | ephemeral | machine | admit | reclaimed | collect | null | 4 个句柄逐一 `collect` 后即清（TTL 7200s 兜底） | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261201-105130/evidence/ | durable | repo | admit | kept | collect | null | 21 件（`checks` 1 / `unit` 4 / `systest` 3 / `e2e` 2 / `runs` 5 组 11 件）；逐件与目标机 blob 相等后入库 | null | null | null |
 
 ### 附录 A：目标机工作树取证清单（`path | blob | proof`）
 
