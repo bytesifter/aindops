@@ -65,6 +65,7 @@
 | M | `docs(admit): T2 集成验证证据与报告补全 20261201-105130` | 成功 | T2 证据提交 `5b7528ad`（21 件证据）；件数更正 `004cf440` |
 
 - 收口判定：提交仅限本次运行产物（归档产物 + 语义修正 + 快照 / 镜像重生成 + 报告骨架）；`git push origin master` 与提交解耦，推送前 `origin/master` 落后 3 笔、推送后同步 `0d141836`。
+- 收口末态：`master` 与 `origin/master` 同步；T1 记录 `0d141836` 为当时快照，后续 T2 证据与报告提交使 HEAD 推进（以 `git log` 为准）。
 
 ## master 集成验证结果
 
@@ -128,6 +129,7 @@
 | t2-ns | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | recycle | null | e2e 自闭环 `recycle --env test --branch master` ×2；复核 ns 不存在 | null | null | null |
 | t2-job | job | andops-unit-* / andops-static-* / andops-systest-* | ephemeral | machine | admit | reclaimed | collect | null | 4 个句柄逐一 `collect` 后即清（TTL 7200s 兜底） | null | null | null |
 | t2-evidence | test-evidence | dev-notes/governance/20261201-105130/evidence/ | durable | repo | admit | kept | collect | null | 21 件（`checks` 1 / `unit` 4 / `systest` 2 / `e2e` 2 / `runs` 5 组 12 件）；逐件与目标机 blob 相等后入库 | null | null | null |
+| m-head-final | master-commit | 5b7528ad / 004cf440 / 79b43935 / ebda4f87 | durable | repo | admit | kept | push-master | null | T2 至台账补记的提交链；报告提交后 HEAD 与 `origin/master` 同步（以 `git log` 为准） | null | null | null |
 
 ### 附录 A：目标机工作树取证清单（`path | blob | proof`）
 
