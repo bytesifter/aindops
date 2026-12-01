@@ -1,0 +1,5 @@
+# 原始运行件不入库（实际运行根在仓外 BENCH_ROOT）
+runs/
+
+# 本机凭据 patch（含内网地址，不入库）
+harness/*.local.yml

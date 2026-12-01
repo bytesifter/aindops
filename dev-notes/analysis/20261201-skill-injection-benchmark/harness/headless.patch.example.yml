@@ -1,0 +1,41 @@
+# headless 运行补丁（示例，占位符版本）。
+# 实际使用的 headless.patch.local.yml 由 driver 从本机 desktop profile 派生，
+# 落在仓外 BENCH_ROOT 下，不入库、不含密钥。
+#
+# 作用：
+#   1. 打开 headless profile 默认禁用的 credentials 插件；
+#   2. 把默认模型路由指到 desktop profile 使用的 provider；
+#   3. 关闭 headless 默认的 deepseek-official api-key 路由。
+#
+# 把 <...> 替换为本机的 provider / model / baseURL / apiKeyEnv 后再用；
+# 或直接运行 `python harness/driver.py --derive-patch` 自动生成。
+
+- id: credentials
+  name: "@deepseek-ai/dsh-credentials-local"
+  disabled: false
+
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: <PROVIDER>
+    model: <MODEL>
+
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      <PROVIDER>:
+        displayName: <PROVIDER>
+        apiKeyEnv: <API_KEY_ENV>
+        api: openai-responses
+        baseURL: <BASE_URL>
+        models:
+          - id: <MODEL>
+            name: <MODEL>
+            input:
+              - text
+              - image
+
+- id: llm-deepseek
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  disabled: true

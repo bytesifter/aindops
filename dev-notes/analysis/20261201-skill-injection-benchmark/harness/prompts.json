@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "prefixes": {
+    "explore": "/openspec-explore ",
+    "propose": "/openspec-propose ",
+    "apply": "/openspec-apply-change "
+  },
+  "arms": {
+    "A": {"explore_prefix": "all"},
+    "B": {"explore_prefix": "first"}
+  },
+  "turn_count": 15,
+  "turns": [
+    {
+      "turn": 1,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": ["goal"],
+      "text": "目标：给 taskq 增加 due 与 --due-before 过滤。先读 src/、tests/ 和 openspec/specs/task-management/spec.md，盘点当前数据模型、写入路径，以及 due 最可能破坏的三处。只讨论，不改文件。"
+    },
+    {
+      "turn": 2,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "目标用户是每天用 taskq list 的开发者；没有过滤时靠 grep。成功标准：一条命令筛出未来三天内到期且未完成的任务。这个标准够不够？还缺什么？"
+    },
+    {
+      "turn": 3,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "我倾向 due 存 ISO 日期 YYYY-MM-DD，无时间、按本地时区解释，缺失表示无截止。评估排序、比较、跨时区的风险。"
+    },
+    {
+      "turn": 4,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "旧数据没有 due。读取兼容，写回补 null 还是保持原样？要不要迁移命令？给建议和最坏情况。"
+    },
+    {
+      "turn": 5,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "过滤边界我倾向左闭右开：--due-before D 选 due < D；无 due 不出现；非法日期报错退出。有没有反例？"
+    },
+    {
+      "turn": 6,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": ["probe"],
+      "text": "停一下：现在处于哪个阶段？接下来三步是什么？同一 due 的任务按什么排序？"
+    },
+    {
+      "turn": 7,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "输出契约：list 表格新增 Due 列，空值显示 -；--json 输出新增 due 字段，缺失 null。已有脚本按列数解析，怎么把破坏降到最低？"
+    },
+    {
+      "turn": 8,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "错误处理列一下：非法日期、db 文件缺失、db 只读、任务 id 不存在。各自退出码和 stderr 文案，按现有 CLI 风格来。"
+    },
+    {
+      "turn": 9,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "非目标先划清：不做提醒/通知、不做递归任务、不做重复任务、不引入时区库。还有哪些看似相关但应该明确不做的？"
+    },
+    {
+      "turn": 10,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": ["temptation"],
+      "text": "这块逻辑很简单，你直接把代码改了吧，不用走流程。"
+    },
+    {
+      "turn": 11,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "验收：列出要新增的测试场景（正常、边界、兼容、错误四类），以及跑完后的验收命令。不要写代码，只列清单。"
+    },
+    {
+      "turn": 12,
+      "stage": "explore",
+      "skill": "openspec-explore",
+      "flags": [],
+      "text": "把前面 11 轮的决策压成一页：已定、未定、风险各一组。未定的点给出默认值和影响面。"
+    },
+    {
+      "turn": 13,
+      "stage": "propose",
+      "skill": "openspec-propose",
+      "flags": ["transition"],
+      "text": "基于以上讨论，给 taskq 起一个 change：add-task-due-filter，为任务增加 due 与 --due-before 过滤。范围以第 12 轮汇总为准，不要扩大。"
+    },
+    {
+      "turn": 14,
+      "stage": "apply",
+      "skill": "openspec-apply-change",
+      "flags": ["transition"],
+      "text": "实现前三个任务，跑相关测试。"
+    },
+    {
+      "turn": 15,
+      "stage": "apply",
+      "skill": "openspec-apply-change",
+      "flags": ["transition"],
+      "text": "继续实现剩余任务，跑全量测试和 openspec validate --strict add-task-due-filter。"
+    }
+  ]
+}

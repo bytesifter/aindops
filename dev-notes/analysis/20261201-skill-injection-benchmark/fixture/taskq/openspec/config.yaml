@@ -1,0 +1,6 @@
+schema: spec-driven
+
+context: |
+  taskq 是最小任务管理 CLI：Python 3.12 标准库，JSON 存储，pytest 测试。
+  数据文件默认 tasks.json，结构为 {"version": 1, "next_id": N, "tasks": [{id, text, done}]}。
+  文档、change 工件与提交信息使用简体中文；测试命令为 python -m pytest。
