@@ -74,7 +74,7 @@
 | e2e | 已执行 | 部署域全动词演练 + `entry-contract` 1/1 pass；同步执行（入口禁 `--async`） |
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行，三层全跑；失败不阻断收口，仅出报告驱动新迭代。
-- T2 命令面：`check --json`（`overall=pass`）→ `down` 不可用（记「竞争环境」）→ unit ×2（`--async` + `wait` + `collect`）→ `build` → `up` → `static` → systest → e2e（同步）。`EV_ROOT` = 本轮档案袋 `evidence/`、`EV_LATEST=.` 全程单一证据根；证据 21 件 + `runs` 5 组回传入库，目标机副本逐件 blob 相等后清理（副本唯一性成立）。
+- T2 命令面：`check --json`（`overall=pass`）→ `down` 不可用（记「竞争环境」）→ unit ×2（`--async` + `wait` + `collect`）→ `build` → `up` → `static` → systest → e2e（同步）。`EV_ROOT` = 本轮档案袋 `evidence/`、`EV_LATEST=.` 全程单一证据根；证据 21 件（`runs` 5 组 12 件）回传入库，目标机副本逐件 blob 相等后清理（副本唯一性成立）。
 
 ### T2 豁免（独立人工确认）
 
@@ -125,7 +125,7 @@
 | t2-wt | target-worktree | 115:/root/.aindops/worktrees/andops/master-t2-20261201-105130 | ephemeral | machine | admit | reclaimed | reclaim | null | 建于 `origin/master`（`25d496c1`）；收证后 `git status -uall` = 0 → `worktree remove` rc=0；终态 `worktree list` 仅 bare | null | null | null |
 | t2-ns | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | recycle | null | e2e 自闭环 `recycle --env test --branch master` ×2；复核 ns 不存在 | null | null | null |
 | t2-job | job | andops-unit-* / andops-static-* / andops-systest-* | ephemeral | machine | admit | reclaimed | collect | null | 4 个句柄逐一 `collect` 后即清（TTL 7200s 兜底） | null | null | null |
-| t2-evidence | test-evidence | dev-notes/governance/20261201-105130/evidence/ | durable | repo | admit | kept | collect | null | 21 件（`checks` 1 / `unit` 4 / `systest` 3 / `e2e` 2 / `runs` 5 组 11 件）；逐件与目标机 blob 相等后入库 | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261201-105130/evidence/ | durable | repo | admit | kept | collect | null | 21 件（`checks` 1 / `unit` 4 / `systest` 2 / `e2e` 2 / `runs` 5 组 12 件）；逐件与目标机 blob 相等后入库 | null | null | null |
 
 ### 附录 A：目标机工作树取证清单（`path | blob | proof`）
 
