@@ -165,7 +165,7 @@
 | 步骤 | 机制承载 | 状态 | 锚 / 指针 |
 |---|---|---|---|
 | 立 change | openspec 工作台（changes/ + schema 声明） | [有] | `openspec/config.yaml` |
-| 开发 | worktree 分治与分支身份链 | [有] | `norms/flow/AGENTS-openspec.md` §六 |
+| 开发 | worktree 分治与分支身份链 | [有] | `norms/flow/AGENTS-workbench.md` §六 |
 | 门禁 | 合并门禁引擎（机械事实取数） | [有] | `skills/_shared/worktree_merge_check.py` |
 | 集成验证 | 入口测试动词 + 运行实例表 lifecycle.json | [有] | `deploy/README.md`；`skills/_shared/references/lifecycle-object-contract.md` |
 | 在途放弃（abandon） | 生命周期 B 表 abandon 动作、change 定义受控退出 | (缺) | D-22（在册待立项） |
@@ -193,7 +193,7 @@
 | 环 | 规范指针（节） | 契约指针 |
 |---|---|---|
 | 定义 | [`AGENTS-writing`](../../norms/core/AGENTS-writing.md) / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-project`](../../norms/core/AGENTS-project.md) | 采集报告容器；审计报告体例；[`ledger-contract`](../../norms/core/ledger-contract.md) |
-| 实现 | [`AGENTS-test`](../../norms/core/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-openspec`](../../norms/flow/AGENTS-openspec.md) §六 / [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) | [`gate-rubric`](../../norms/core/gate-rubric.md) / [`closeout-orchestration`](../../norms/core/closeout-orchestration.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) / [`evidence-contract`](../../norms/core/evidence-contract.md) / [`report-contract`](../../norms/core/report-contract.md) |
+| 实现 | [`AGENTS-test`](../../norms/core/AGENTS-test.md) §1-§3 / [`AGENTS-docs`](../../norms/core/AGENTS-docs.md) §1.8 / [`AGENTS-workbench`](../../norms/flow/AGENTS-workbench.md) §六 / [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) | [`gate-rubric`](../../norms/core/gate-rubric.md) / [`closeout-orchestration`](../../norms/core/closeout-orchestration.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) / [`evidence-contract`](../../norms/core/evidence-contract.md) / [`report-contract`](../../norms/core/report-contract.md) |
 | 环境 | [`AGENTS-deploy`](../../norms/flow/AGENTS-deploy.md) §三 / §八 | [`declaration-contract`](../../norms/core/declaration-contract.md) / [`inventory-contract`](../../norms/core/inventory-contract.md) / [`reclaim-contract`](../../norms/core/reclaim-contract.md) / [`safety-redlines`](../../norms/core/safety-redlines.md) / [`lifecycle-object-contract`](../../norms/core/lifecycle-object-contract.md) |
 | 治理 | [`AGENTS-priority`](../../norms/flow/AGENTS-priority.md) §七 | [`ledger-contract`](../../norms/core/ledger-contract.md) |
 | 发布 / 运营 | 未建 | 未建 |

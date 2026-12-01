@@ -28,7 +28,7 @@ project            ── <项目>/norms/project/ ── 随项目走（aind upd
 | 测试对象与分层 | `./norms/core/AGENTS-test.md` | core | 程序项目 | aind-feature-qualify / admit（证据）；aind-feature-assess |
 | 文档类型与落点 | `./norms/core/AGENTS-docs.md` | core | 程序项目 | aind-design-audit；aind-feature-qualify（三件套） |
 | skill 产物形态 | `./norms/core/AGENTS-skill.md` | core | 触发：开发 / 修改 `skills/` | aind-norm-audit；check_skill_contracts |
-| 工作台流程 | `./norms/flow/AGENTS-openspec.md` | flow | 触发：openspec 操作 | 全部 change 操作 |
+| 工作台流程 | `./norms/flow/AGENTS-workbench.md` | flow | 触发：openspec 操作 | 全部 change 操作 |
 | 部署域 | `./norms/flow/AGENTS-deploy.md` | flow | 触发：修改 `deploy/` / 收口链 | aind-feature-qualify / admit / tidy / discard；aind-machine-* |
 | 工作项定级 | `./norms/flow/AGENTS-priority.md` | flow | 触发：登记 / 定级 / 排批次 | aind-workitem-register / grade / dispatch / close |
 | 测试流程 | `./norms/flow/AGENTS-test-flow.md` | flow | 触发：迭代准出 / 测试计划 | aind-feature-qualify |

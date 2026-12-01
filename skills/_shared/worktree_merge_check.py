@@ -61,7 +61,7 @@
     （fail-closed，无过渡期；reasons 直连补课路径）；纯文档豁免成立 -> 整体判
     `exempt`。语义对齐（R 项 → 技术决策 → needed 层链覆盖）不在此判，由门禁
     AI 判定并留痕。
-  - 迭代 ↔ change 双向一致（`iteration_binding`，AGENTS-openspec.md §六「迭代与
+  - 迭代 ↔ change 双向一致（`iteration_binding`，AGENTS-workbench.md §六「迭代与
     change 的关系」的机械面）：携带集（三点 diff ∪ 工作树未提交 / 未跟踪，经
     `worktree_branch_changes.py` 单一权威）与「被触碰迭代的 change 清单」双向核对；
     孤儿 change / 声明了没做 -> 违规 fail-closed；旧格式（无清单）记
@@ -259,7 +259,7 @@ def touched_iterations(dirpath, base="master", ref="HEAD"):
 
 
 def iteration_binding(dirpath, base="master", profile="delivery", ref="HEAD", iteration=None):
-    """迭代 ↔ change 双向核对（norms/flow/AGENTS-openspec.md §六，替代分支基数判定）。
+    """迭代 ↔ change 双向核对（norms/flow/AGENTS-workbench.md §六，替代分支基数判定）。
 
     返回 dict：`{status, profile, carried, iterations, declared, orphans, undeclared,
     legacy, notes, reasons}`。
@@ -1028,7 +1028,7 @@ def resolve_iteration(dirpath, branch):
     唯一候选且含 `**change 清单**` 声明即放行（口径同入口 `deploy.sh` 的 `iter_dir`）。
 
     身份链只认 `feature/<迭代>` 全 ref：裸 `<迭代>`（无前缀）→ `missing`
-    （AGENTS-openspec.md §六 分支兜底；DSH 建树后必须补 `git switch -c feature/<change>`）。
+    （AGENTS-workbench.md §六 分支兜底；DSH 建树后必须补 `git switch -c feature/<change>`）。
 
     四态（fail-closed 由调用方处理）：
       ok        -- 唯一命中（页脚与分支一致）；`dir` 为目录路径
@@ -2286,7 +2286,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
     # （apply 没做完=停 / archive 阶段=放行；见 change compound-verdict-gates）
     task_comp = task_completeness(change_dir) if change_dir is not None else None
 
-    # 分支绑定基数（AGENTS-openspec.md §六「幂等键与绑定判定」的机械面）：堆叠分支
+    # 分支绑定基数（AGENTS-workbench.md §六「幂等键与绑定判定」的机械面）：堆叠分支
     # fail-closed；纯文档豁免不覆盖本判定（豁免对象是三件套与测试义务，绑定属 git 结构面）。
     binding = iteration_binding(dirpath, review_base, profile, ref, iteration=iteration)
     reasons.extend(binding["reasons"])

@@ -26,8 +26,8 @@
 |---|----|--------------------|----------|
 | 1 | 执行入口 | 入口不符 → 停，[禁止] 换入口重试 | `../../_shared/references/safety-redlines.md` §一 |
 | 2 | 改动门槛 | 相对 master 无 diff 且无未提交改动（含文档 / 配置）→ 停下报告，[禁止] 空跑 | 本文件 §四 步骤 1 |
-| 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/flow/AGENTS-openspec.md` §六 |
-| 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/flow/AGENTS-openspec.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
+| 3 | change 完整性 | 取携带集 → `worktree_branch_changes.py` 判三态：`complete` 放行；`incomplete` 列出未完成任务 **交人判**（apply 未完=停 / archive 阶段任务=放行）；`undecidable` **交人判**，[禁止] 以空集当「全 complete」；输出 `phantom`（分支名 / 页脚清单点到未建 change）**只记不阻断**，[禁止] 据此判 undecidable | 携带集口径 `../../_shared/worktree_branch_changes.py`；判据 `../../../norms/flow/AGENTS-workbench.md` §六 |
+| 4 | 迭代↔change 双向一致 | 引擎 `iteration_binding` 判定块；违规即阻断 | `../../../norms/flow/AGENTS-workbench.md` §六；引擎 `../../_shared/worktree_merge_check.py` |
 | 5 | 迭代三件套齐备 | 引擎 `docs_triad` 输出；任一非 `ok` / `exempt` → [必须] 先按 `reasons` 的起草指引跑 `/aind-iteration-draft`（草案不覆盖既有文件）→ 人确认分层表态 → 重跑（fail-closed）；[禁止] 以手写补齐当默认路径（手写仅在无 change / 无法派生时经人判） | `../../../norms/core/AGENTS-docs.md` §1.8；编排事实 `../../_shared/references/closeout-orchestration.md` §一.3 |
 | 6 | 计划表态装配 | 读迭代 `test-plan.md` 的 `` ```test-stances `` 段，按三态装配本轮层 | `../../../norms/core/AGENTS-test.md` §1.3 |
 | 7 | 本地镜像同步 | 本轮改动命中 `skills/` → 运行 `python skills/_shared/local_copy_sync.py` 并留痕；未命中记「不适用（本轮未改 skills/）」 | 本 skill 私有编排列；同步脚本 `../../_shared/local_copy_sync.py` |
@@ -218,7 +218,7 @@
 | 语义判据 / findings schema / 建议处置 | `../../_shared/references/gate-rubric.md` |
 | 层定义 / 义务 / 证据形状 / 指纹 | `../../../norms/core/AGENTS-test.md` §1.1 / §1.2 / §1.3。证据与执行见 `../../../norms/flow/AGENTS-test-flow.md` §1.2 / §2.2 / §2.3 |
 | 三件套齐备与对齐 / 纯文档豁免 / 报告落点 | `../../../norms/core/AGENTS-docs.md` §1.8 |
-| 迭代↔change 绑定 | `../../../norms/flow/AGENTS-openspec.md` §六 |
+| 迭代↔change 绑定 | `../../../norms/flow/AGENTS-workbench.md` §六 |
 | 部署接口 / 目标机目录 / 就绪三态 / 机器取值口径 | `../../../norms/flow/AGENTS-deploy.md` §二 / §三 / §五 / §七 / §八 / §九 / §10.1 |
 | 回收判据与四态账（含会话交接 5+1） | `../../_shared/references/reclaim-contract.md` §一 / §二 / §三 |
 | 对象类型 / 动作 / 阶段 owner | `../../_shared/references/lifecycle-object-contract.md` |

@@ -31,7 +31,7 @@
 
 [必须] **任务完整性只报数、不自动阻断**：引擎 `task_completeness`（仅在给 `--change` 时输出）存在未完成任务 → 列出 + **交人判**（apply 没做完=停 / archive 阶段=放行），判定与理由留痕。
 
-[必须] **迭代↔change 双向一致**由引擎 `iteration_binding` 判定块输出：携带集与迭代 `**change 清单**` 双向核对，孤儿 change / 声明了没做均阻断；一条分支可合法承载多个 change。判据指针 `../../../norms/flow/AGENTS-openspec.md` §六；携带集口径的单一权威是 `../../_shared/worktree_branch_changes.py`。
+[必须] **迭代↔change 双向一致**由引擎 `iteration_binding` 判定块输出：携带集与迭代 `**change 清单**` 双向核对，孤儿 change / 声明了没做均阻断；一条分支可合法承载多个 change。判据指针 `../../../norms/flow/AGENTS-workbench.md` §六；携带集口径的单一权威是 `../../_shared/worktree_branch_changes.py`。
 
 [必须] **门禁未过** → [禁止] 合并，把未合并原因（`reasons`）记入报告「未合并（原因）」区，并把引擎 `reverify` 重验指引块**原样透传**进该区作为回 `aind-feature-qualify` 重验的交接基座（指纹 / 义务面 / 机器指针 / 主干落后数直接取块内值，[禁止] 手工转录或重算）。块不是豁免通道；字段语义的唯一权威是 `../../_shared/worktree_merge_check.py` docstring「输出」段。不阻断其他对象。
 
@@ -198,7 +198,7 @@
 | 验证步骤身份 / 偏序 / 前置闭包 / 失败即停 / 证据产出点 | `../../_shared/references/verification-pipeline.md` |
 | G3 证据兑现 / 计划表态 / 无计划即阻断 / 证据形状与指纹 | `../../../norms/core/AGENTS-test.md` §1.1 / §1.3。证据与过程见 `../../../norms/flow/AGENTS-test-flow.md` §1.1 / §1.2 / §2.3 |
 | 三件套齐备与对齐 / 纯文档豁免 / 报告落点 | `../../../norms/core/AGENTS-docs.md` §1.8 |
-| 迭代↔change 绑定 / 归档钩子 / delta 退役裁定 | `../../../norms/flow/AGENTS-openspec.md` §三 / §六 |
+| 迭代↔change 绑定 / 归档钩子 / delta 退役裁定 | `../../../norms/flow/AGENTS-workbench.md` §三 / §六 |
 | 部署接口 / 就绪三态 / 目标机目录 / 对象归属 / 机器取值口径 | `../../../norms/flow/AGENTS-deploy.md` §二 / §三 / §五 / §七 / §八 / §九 / §10.1 |
 | 回收判据 / 四态账 / 会话交接 5+1 | `../../_shared/references/reclaim-contract.md` §一 / §二 / §三 |
 | 对象类型 / 动作 / 阶段 owner | `../../_shared/references/lifecycle-object-contract.md` §二 / §三 / §五 |
@@ -209,4 +209,4 @@
 
 **最后更新**：2026-11-26
 **版本**：3.3
-**相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/worktree_merge_check.py`（门禁判定）、`../../../norms/flow/AGENTS-deploy.md`（部署接口 / 对象归属）、`../../../norms/flow/AGENTS-openspec.md`（归档钩子）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）
+**相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/worktree_merge_check.py`（门禁判定）、`../../../norms/flow/AGENTS-deploy.md`（部署接口 / 对象归属）、`../../../norms/flow/AGENTS-workbench.md`（归档钩子）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）

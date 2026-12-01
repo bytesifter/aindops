@@ -839,7 +839,7 @@ def verify_dispatch_targets(
     （当前分支 = `feature/<feat_dir>` 且当前根 = 主树下 `.agents/worktrees/<feat_dir>`）；
     其余位置 -> 红并给出两侧允许位置。
     三名一致 = worktree 目录名 = `feat_dir`、分支 = `feature/<feat_dir>`（幂等键，
-    判据 AGENTS-openspec.md §六）。`items` 给定时逐条断言编号形态且能在给定台账文本中命中。
+    判据 AGENTS-workbench.md §六）。`items` 给定时逐条断言编号形态且能在给定台账文本中命中。
     返回 `{"ok", "findings", "worktree", "branch", "items", "entry"}`。
     """
     findings: list[str] = []

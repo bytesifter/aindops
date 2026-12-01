@@ -84,7 +84,7 @@ function manifestHostDir(targetDir: string, target: string): string {
   return hostProfile(target).hostDir;
 }
 
-/** 目标项目部署清单（单份，落在声明面根；见 AGENTS-openspec §六 声明面根） */
+/** 目标项目部署清单（单份，落在声明面根；见 AGENTS-workbench §六 声明面根） */
 export function projectManifestPath(targetDir: string, target: string = "opencode"): string {
   return path.join(targetDir, manifestHostDir(targetDir, target), ".aindops-manifest.json");
 }

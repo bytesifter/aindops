@@ -44,7 +44,7 @@
 | 核心层 | `./norms/core/AGENTS-test.md` | 测试对象与范围 + 分层 + 目录定义；计划 / 过程 / 报告流程见 `./norms/flow/` | 程序项目 |
 | 核心层 | `./norms/core/AGENTS-docs.md` | 文档类型与落点 + 变更-文档映射；三件套与报告路径见 `./norms/flow/` | 程序项目 |
 | 核心层 | `./norms/core/AGENTS-skill.md` | Skill 产物规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 触发：开发 / 修改 `skills/` 下 skill |
-| 流程层 | `./norms/flow/AGENTS-openspec.md` | OpenSpec 变更工作台规范 | 触发：执行 openspec 操作 |
+| 流程层 | `./norms/flow/AGENTS-workbench.md` | 变更工作台规范（工作树 / tasks 政策 / 阶段钩子 / 调用纪律） | 触发：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作） |
 | 流程层 | `./norms/flow/AGENTS-deploy.md` | 开发/测试机部署域规范（入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态） | 触发：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill |
 | 流程层 | `./norms/flow/AGENTS-priority.md` | 工作项优先级打分判据（五维标签制 + 总分 / 保底 / 分带 + 记法与取数协议） | 触发：登记问题、定级需求、排批次 |
 | 流程层 | `./norms/flow/AGENTS-test-flow.md` | 测试计划 / 证据 / 过程流程 | 触发：迭代准出、测试计划与证据环节 |
@@ -107,7 +107,7 @@
 
 1. **Step 1 - 项目类型判定**：读取 `./norms/core/AGENTS-project.md`，判定当前项目是配置/文档/程序项目（程序项目再细分单一/多项目）
 2. **Step 2 - 规范加载**：按 §二 的归属层与加载条件加载
-   - 核心层：无条件（横切）文件所有项目加载；程序项目 / 文档项目文件按判定结果加载；触发条件命中时加载对应文件（articles/ 类文章 / 飞书链接 / openspec 操作 / skill 开发 / 工作项登记与定级）
+   - 核心层：无条件（横切）文件所有项目加载；程序项目 / 文档项目文件按判定结果加载；触发条件命中时加载对应文件（articles/ 类文章 / 飞书链接 / 变更工作台作业 / skill 开发 / 工作项登记与定级）
    - 流程层：命中流程操作（openspec / deploy / 定级 / 收口 / 看管 / 废弃）时加载；「可调整与扩充」的机制另立，当前只按内置流程执行
    - 团队层：项目类型与语言栈命中时加载；团队约定由团队维护，项目偏离只能写入项目层特例
    - 项目层：项目启动即加载 `<项目>/norms/project/`（缺目录按「未声明」处理）；取值以项目声明面覆盖 `./norms/agents-defaults.yaml`
@@ -154,7 +154,7 @@
 8. **规范准入**（内容纪律族）：规范收录范围见 §六.6（约定 + 已核实事实）；可迭代默认值走 `./norms/agents-defaults.yaml`（见 §六.5）；项目特定信息（目录 / 约定 / 放置规则）走项目 `openspec/config.yaml` 的 `context`；代码 / 脚本 / 测试 / 密钥 / 数据不进规范；项目根 `AGENTS.md` 保持指针式（见 §三）。
    **规范准入三问**：一条规则要进入规范，依次过三问——
    - **Q1 归属**：跨项目通用 → 收进规范；项目特有（目录 / 技术栈 / 放置规则 / 禁止区）→ 走项目 `openspec/config.yaml` 的 `context`。产物规则归属依**作者集**判定：产物跨能力 / 跨项目产出 → 规则收进规范（如测试报告 → `./norms/core/AGENTS-test.md`）；产物由单一能力产出 → 规则随包维护在该能力 `references/`（如治理报告 → `aind-env-tidy` 内部标准）
-   - **Q2 注入**：违反代价高、需硬保证 → 摘要进根 `AGENTS.md`；代价中等 → openspec 钩子表（见 `./norms/flow/AGENTS-openspec.md` §三）检查；代价低 → 路由表指向即可
+   - **Q2 注入**：违反代价高、需硬保证 → 摘要进根 `AGENTS.md`；代价中等 → openspec 钩子表（见 `./norms/flow/AGENTS-workbench.md` §三）检查；代价低 → 路由表指向即可
    - **Q3 引用**：官方 / 开源标准正文 → 一行引用 + 链接（见 §六.10）；团队增量 → 写全
    三问判据给方向与示例，具体裁决由人定。
 9. **规范与变更工作台边界**（流程边界族）：`openspec/` 仅作**变更工作台**（proposal / design / tasks / 归档），不设 specs；内容归所属体系——规范归 `./norms/`，能力行为归 `skills/` 随包文件（`SKILL.md` + `references/`），工具契约归 `./cli/README.md`，项目放置规则归本项目 `openspec/config.yaml` 的 `context`（见 §六.8）。

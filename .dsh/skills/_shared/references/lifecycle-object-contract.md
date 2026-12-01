@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ b2ff2b673278 -->
+<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ 6866f87304f1 -->
 # 生命周期对象契约（lifecycle-object-contract）
 > 类型：**契约**
 
@@ -44,7 +44,7 @@
 | remote-ref | ephemeral | repo | push | merge | reclaim | ref | `origin/feature/<...>` | git | ref 消失 |
 | master-commit | durable | repo | merge | release | keep | sha | 40 位十六进制 | git | `git log` |
 | release-artifact | released | machine | release | — | keep | version | release 规则 | 发布能力（未实现） | tag |
-| feature-branch | ephemeral | repo | qualify | merge | reclaim | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/flow/AGENTS-openspec.md` §六 | `validate-identity` |
+| feature-branch | ephemeral | repo | qualify | merge | reclaim | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/flow/AGENTS-workbench.md` §六 | `validate-identity` |
 | local-worktree | ephemeral | repo | qualify / 开发 | merge | reclaim | path | 分支派生 | git | 会话已归档或不存在 |
 | target-worktree | ephemeral | machine | qualify（供给） | merge | reclaim | path | `~/.aindops/worktrees/<project>/<worktree-name>` | `norms/flow/AGENTS-deploy.md` §四 / §八 | `validate-identity` |
 | k8s-ns | ephemeral | machine | up / deploy | collect / recycle | reclaim | name | `<namespace>[-<ns_prefix>]-<branch-normalized>`，DNS-1123，超长截断+哈希 | `norms/flow/AGENTS-deploy.md` §四 | `validate-identity` |
@@ -52,7 +52,7 @@
 | job | ephemeral | machine | test --async | collect | reclaim（收证即清） | handle | 入口句柄 | 入口 | `.handle` 认领锚 |
 | image-tag | ephemeral | machine | build | deploy / recycle | reclaim | tag | 与 branch-normalized 同源 | `norms/flow/AGENTS-deploy.md` §四 | `validate-identity` |
 | build-cache | ephemeral | machine | build | prune | reclaim / prune | path | registry / builder 缓存 | 入口 `prune` | 占用画像 |
-| active-change | ephemeral | repo | qualify | merge / archive | archive | change-name | kebab-case | `norms/flow/AGENTS-openspec.md` §三 | 归档资格 |
+| active-change | ephemeral | repo | qualify | merge / archive | archive | change-name | kebab-case | `norms/flow/AGENTS-workbench.md` §三 | 归档资格 |
 | archived-change | durable | repo | archive | — | keep | change-name | 归档目录 | `aind-feature-admit` | 归档产物 |
 | iteration-docs | durable | repo | pre-qualify | gate / audit | keep | path | `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/` | `norms/core/AGENTS-docs.md` §1.8 | 三件套 |
 | report | durable | repo | report 动作 | 人 / 审计 | keep | path | `dev-notes/governance/<时间戳>/` 等 | `norms/core/AGENTS-docs.md` §1.8 | 落盘 |

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/closeout-orchestration.md @ 571ee299e503 -->
+<!-- andops:snapshot from norms/core/closeout-orchestration.md @ bf0a79659354 -->
 # 收口链编排事实（closeout-orchestration）
 > 类型：**契约**
 
@@ -14,7 +14,7 @@
 
 1. **执行入口门禁**：入口不符即停，[禁止] 换入口重试。入口归属的唯一权威见 `./safety-redlines.md` §一。
 2. **改动 / 对象门槛（入口资格三结局）**：判据 = 引擎 `closeout_eligibility`，结局三态——`eligible` 走原闭环；`evidence-refresh` 走轻路径（同树重取证，不重走全层、T2 不重跑，结论记 `refreshed` 并留痕原 / 新指纹）；`no-closeout-object` 停在原地（载体交 `aind-env-tidy`，[禁止] 本 skill 自行删除）。fail-closed 默认 = `eligible`（任一条件不可判不判成不达标），[禁止] 空跑。台账写产物（`dev-notes/issues.md` / `backlog.md` / `milestones.md`）经 feature 分支承载 = 冲突，[禁止] 打包进合并，[必须] 回 master 侧独立提交。
-3. **迭代 ↔ change 双向一致 + 三件套齐备**：判据 = 携带 change 集 [必须] 被被触碰迭代的 `**change 清单**` 声明，且清单成员 [必须] 都在携带集内；三件套（`requirements.md` / `design.md` / `test-plan.md`）存在且结构 ⊇ 模板骨架、互引可检。判据指针：`../../../norms/flow/AGENTS-openspec.md` §六「迭代与 change 的关系」、`../../../norms/core/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」；机械面由 `../worktree_merge_check.py` 的 `iteration_binding` / `docs_triad` 判定块承担，语义面由 `aind-feature-assess` 产出 findings。本文件不复述判据。
+3. **迭代 ↔ change 双向一致 + 三件套齐备**：判据 = 携带 change 集 [必须] 被被触碰迭代的 `**change 清单**` 声明，且清单成员 [必须] 都在携带集内；三件套（`requirements.md` / `design.md` / `test-plan.md`）存在且结构 ⊇ 模板骨架、互引可检。判据指针：`../../../norms/flow/AGENTS-workbench.md` §六「迭代与 change 的关系」、`../../../norms/core/AGENTS-docs.md` §1.8「迭代三件套齐备与对齐」；机械面由 `../worktree_merge_check.py` 的 `iteration_binding` / `docs_triad` 判定块承担，语义面由 `aind-feature-assess` 产出 findings。本文件不复述判据。
 
 **豁免**：纯文档迭代（页脚声明 `**形态**：纯文档` 且引擎机械复核本轮 diff ⊆ 白名单通过）→ `docs_triad` 全 `exempt`、三件套与测试计划义务整体豁免；未声明 / 取值未知 / 复核未通过 → 从严照旧阻断。判据指针见 `./norms/core/AGENTS-docs.md` §1.8。
 
