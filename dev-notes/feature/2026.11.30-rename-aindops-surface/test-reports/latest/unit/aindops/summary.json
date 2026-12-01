@@ -2,9 +2,9 @@
   "layer": "unit",
   "unit": "aindops",
   "status": "pass",
-  "code_fingerprint": "ad1e34560d84588a88af5fa220d671d0f429dffd40e0df62b543c5d74b1b9917",
+  "code_fingerprint": "14676ae7e71dc3162fb27b664b4bde4c5f502f1fe7768b020f424419d801001c",
   "fingerprint_scheme": "aeba16f6acd1",
-  "timestamp": "2026-12-01T08:47:51+08:00",
+  "timestamp": "2026-12-01T08:57:46+08:00",
   "counts": {
     "cases": 828,
     "passed": 828,
@@ -15,9 +15,9 @@
   },
   "carrier": "shared-runner",
   "timing": {
-    "submit_at": 1796086045,
-    "terminal_at": 1796086071,
-    "collected_at": 1796086071,
+    "submit_at": 1796086640,
+    "terminal_at": 1796086666,
+    "collected_at": 1796086666,
     "terminal_elapsed": 26
   }
 }

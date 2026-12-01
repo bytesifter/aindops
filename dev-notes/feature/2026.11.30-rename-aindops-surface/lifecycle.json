@@ -6,14 +6,14 @@
     {
       "object_id": "commit",
       "object_type": "commit",
-      "identity_value": "92316e2c",
+      "identity_value": "838bdfc6",
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
       "state": "created",
       "last_action": "commit",
       "next_action": "push",
-      "evidence": "merge origin/master 后 HEAD（四层证据跑在此树）",
+      "evidence": "master 台账修复后 merge HEAD；四层证据跑在此树",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -28,7 +28,7 @@
       "state": "created",
       "last_action": "push",
       "next_action": "merge",
-      "evidence": "git ls-remote --heads origin feature/rename-aindops-surface（测试前已推 92316e2c）",
+      "evidence": "git ls-remote origin feature/rename-aindops-surface（测试前已推 838bdfc6）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -88,7 +88,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": null,
-      "evidence": "latest/unit/aindops + unit/cli + systest/aindops + e2e + checks/shell-syntax；summary status=pass；fp ad1e3456",
+      "evidence": "四层 summary status=pass；fp 14676ae7",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
