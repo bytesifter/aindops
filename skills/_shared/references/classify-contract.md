@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/classify-contract.md @ 6bf04843e1e9 -->
+<!-- andops:snapshot from norms/core/classify-contract.md @ ba0f54f36e67 -->
 # 处置判定引擎契约（worktree_classify.py）
 > 类型：**契约**
 

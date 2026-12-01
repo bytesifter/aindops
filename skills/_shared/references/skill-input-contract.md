@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/skill-input-contract.md @ 0dcc5161aaef -->
+<!-- andops:snapshot from norms/core/skill-input-contract.md @ 220e2ff84b34 -->
 # skill 入参契约（skill-input-contract）
 > 类型：**契约**
 

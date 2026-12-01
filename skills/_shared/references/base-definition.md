@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/base-definition.md @ cca33e774c7d -->
+<!-- andops:snapshot from norms/core/base-definition.md @ 229f207b73bc -->
 # AINDops skill 基础定义（所有 skill 共享的运行时裁决依据）
 > 类型：**契约**
 

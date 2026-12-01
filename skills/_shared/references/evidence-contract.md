@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/evidence-contract.md @ 132a46e3934b -->
+<!-- andops:snapshot from norms/core/evidence-contract.md @ 75832f84b68d -->
 # 证据契约（Evidence Contract）
 > 类型：**契约**
 

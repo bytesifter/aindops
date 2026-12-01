@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/gate-rubric.md @ 3db282fec310 -->
+<!-- andops:snapshot from norms/core/gate-rubric.md @ e9419c20aaed -->
 # 准入准出判定 rubric（gate-rubric）
 > 类型：**契约**
 
