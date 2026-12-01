@@ -15,6 +15,7 @@
 | `testing-lead-test-design.md` | 历史系列（无篇号） | **豁免** |
 | `testing-lead-test-layers.md` | 历史系列（无篇号） | **豁免** |
 | `testing-lead-management.md` | 历史系列（无篇号） | **豁免** |
+| `skill-invocation-discipline.md` | 单篇（无篇号） | 合规 |
 
 ## 2. 存量豁免清单
 
@@ -29,5 +30,5 @@
 - 新入 `articles/` 的文章 [必须] 按 §2.2 命名，不适用本清单。
 - 本清单变更时同步更新本节与 §1 判定表。
 
-**最后更新**：2026-11-29
-**版本**：0.1
+**最后更新**：2026-12-01
+**版本**：0.2
