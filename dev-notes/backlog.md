@@ -69,5 +69,5 @@
 | D-25 | 已拒绝 | 原批次放弃：拆分计量→D-44 / 自有预算→D-45；本批未产出，worktree 回收 | 理由：原批 2026.11.30-budget-and-slim-skill-context（dispatch 60d4c07d）未产出任何 change 工件，按原 Why 验收拿不出数；拆分承接 D-44（计量）/ D-45（自有预算）；分析报告 dev-notes/analysis/20261130-token-cost-anatomy/README.md | 2026-11-30 |
 
 
-**最后更新**：2026-11-30
-**版本**：e466
+**最后更新**：2026-12-01
+**版本**：e467
