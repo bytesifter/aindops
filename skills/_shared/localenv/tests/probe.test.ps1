@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/probe
+# @component: aind-localenv/tests/probe
 # @desc:      存活探针契约——八路信号采集结构、归一化与合并、单次采集
 #              复用、失败与无命中分账、三态判定矩阵、marker 白名单与
 #              固定位置探测（不递归）。
@@ -46,7 +46,7 @@ Assert-True ($routes -contains 'process' -and $routes -contains 'npm-global' -an
 $signals = Get-HostCleanLivenessSignals -Collectors @{
     'process'            = { @('Copilot-Runtime') }
     'path'               = { @('ARKCLI.PS1') }
-    'npm-global'         = { @('@andops/cli') }
+    'npm-global'         = { @('@aindops/cli') }
     'registry-uninstall' = { @('SwitchHosts 4.2.0') }
     'install-dirs'       = { @('Xmind') }
     'user-assist'        = { @('{6D809377}\Tencent\WeChat\WeChat.exe') }
@@ -63,7 +63,7 @@ foreach ($route in $routes) {
 Assert-True $fieldOk 'P1.5 每路含 route / ok / hits / error 四字段'
 Assert-Equal 'copilot-runtime' $signals['process'].hits[0] 'P2.1 命中归一化为小写 token'
 Assert-Equal 'arkcli.ps1' $signals['path'].hits[0] 'P2.2 PATH 采集器输出归一化为小写'
-Assert-Equal '@andops\cli' $signals['npm-global'].hits[0] 'P2.3 npm 包名斜杠方向归一化'
+Assert-Equal '@aindops\cli' $signals['npm-global'].hits[0] 'P2.3 npm 包名斜杠方向归一化'
 
 $merged = Get-HostCleanProbeTokens -Signals $signals
 Assert-True (@($merged) -contains 'switchhosts 4.2.0' -and @($merged) -contains 'workbuddy.workbuddy') 'P2.4 八路结果可合并为单一 token 集合'

@@ -2,8 +2,8 @@
 """声明面根探测原语单测（pytest）。
 
 不变量（规则权威 `skills/_shared/references/base-definition.md` §六）：
-- 仅 `.opencode/andops.yaml` → 返回 `.opencode`
-- 仅 `.dsh/andops.yaml` → 返回 `.dsh`
+- 仅 `.opencode/aindops.yaml` → 返回 `.opencode`（旧名 andops.yaml 兼容）
+- 仅 `.dsh/aindops.yaml` → 返回 `.dsh`（旧名 andops.yaml 兼容）
 - 两者都有 → 分裂（fail-closed）
 - 都没有 → 未安装
 """
@@ -20,7 +20,7 @@ import declaration_root  # noqa: E402
 def _install(project: Path, hosts):
     for host in hosts:
         (project / host).mkdir(parents=True, exist_ok=True)
-        (project / host / "andops.yaml").write_text("env: auto\n", encoding="utf-8")
+        (project / host / "aindops.yaml").write_text("env: auto\n", encoding="utf-8")
 
 
 def test_detect_opencode_only(tmp_path):
@@ -42,6 +42,13 @@ def test_detect_split_is_fail_closed(tmp_path):
 
 def test_detect_missing(tmp_path):
     assert declaration_root.detect(tmp_path) == (None, "missing")
+
+
+def test_detect_legacy_marker_compat(tmp_path):
+    """旧名 andops.yaml 兼容回退：新名缺省时仍能识别声明面（产品更名过渡期）。"""
+    (tmp_path / ".opencode").mkdir()
+    (tmp_path / ".opencode" / "andops.yaml").write_text("env: auto\n", encoding="utf-8")
+    assert declaration_root.detect(tmp_path) == (".opencode", "ok")
 
 
 def test_cli_exit_codes(tmp_path):
@@ -79,7 +86,7 @@ def test_split_disposal_has_three_elements_and_keeps_richer_face(tmp_path):
     """处置三要素：保留哪一份 / 依据 / 删除命令；评分优先 machines 非空 + manifest 在位。"""
     project = _split_face(tmp_path)
     advice = declaration_root.split_disposal(project, [".opencode", ".dsh"])
-    assert "建议保留 .opencode/andops.yaml" in advice
+    assert "建议保留 .opencode/aindops.yaml" in advice
     assert "依据：" in advice
     assert "rm -rf .dsh/" in advice
     assert "禁止" in advice and "自动执行" in advice
@@ -102,11 +109,11 @@ def test_hosts_config_from_defaults_and_fallback(monkeypatch, tmp_path):
     repo = tmp_path / "repo"
     (repo / "norms").mkdir(parents=True)
     (repo / "norms" / "agents-defaults.yaml").write_text(
-        "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"andops.yaml\"\n", encoding="utf-8")
+        "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"aindops.yaml\"\n", encoding="utf-8")
     monkeypatch.setattr(declaration_root, "_repo_root", lambda: repo)
-    assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "andops.yaml")
+    assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "aindops.yaml")
     (repo / "norms" / "agents-defaults.yaml").write_text("toolchain: {}\n", encoding="utf-8")
-    assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "andops.yaml")
+    assert declaration_root._hosts_config() == ((".opencode", ".dsh"), "aindops.yaml")
 
 
 # ---------- F-173：分发副本取声明值而非内置兜底 ----------

@@ -3,7 +3,7 @@
 
 判据（change `harden-declaration-face-uniqueness`）：
 - 候选宿主目录清单唯一权威 = `norms/agents-defaults.yaml` 的 `hosts` 段；
-- 写 `andops.yaml` 的写点 [必须] 白名单化（新增写点带 reason）。
+- 写 `aindops.yaml` 的写点 [必须] 白名单化（新增写点带 reason）。
 """
 
 import sys
@@ -16,7 +16,7 @@ import check_declaration_uniqueness as guard  # noqa: E402
 def _root(tmp_path: Path) -> Path:
     (tmp_path / "norms").mkdir(parents=True)
     (tmp_path / "norms" / "agents-defaults.yaml").write_text(
-        "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"andops.yaml\"\n", encoding="utf-8")
+        "hosts:\n  dirs: [.opencode, .dsh]\n  marker: \"aindops.yaml\"\n", encoding="utf-8")
     (tmp_path / "skills" / "_shared" / "tests").mkdir(parents=True)
     return tmp_path
 
@@ -77,7 +77,7 @@ def test_write_point_outside_allowlist_flagged(monkeypatch, tmp_path):
     root = _setup(monkeypatch, tmp_path)
     (root / "cli" / "src").mkdir(parents=True)
     (root / "cli" / "src" / "writer.ts").write_text(
-        'await fs.writeFile(path.join(targetDir, host, "andops.yaml"), content);\n', encoding="utf-8")
+        'await fs.writeFile(path.join(targetDir, host, "aindops.yaml"), content);\n', encoding="utf-8")
     issues = guard.write_point_issues()
     assert any("writer.ts" in i for i in issues), issues
 

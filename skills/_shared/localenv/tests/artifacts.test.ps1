@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/artifacts
+# @component: aind-localenv/tests/artifacts
 # @desc:      证据产物与建议回路——result.json + Markdown 双产物、账本单次
 #              追加一行、建议五类信号带证据、建议条数上限、低置信度观察中、
 #              未知目录只建议不删、clean 不读取建议箱。
@@ -52,7 +52,7 @@ function New-Result {
     }
     if ($null -eq $Totals) { $Totals = $defaultTotals }
     $doc = [ordered]@{
-        schema       = 'and-localenv/result/1'
+        schema       = 'aind-localenv/result/1'
         host         = 'TESTHOST'
         platform     = 'windows'
         supported    = $true
@@ -347,7 +347,7 @@ if (Test-Path -LiteralPath $partialMd) {
 
 $partialLedgerLine = @(Get-Content -LiteralPath (Join-Path $partialDir 'ledger.jsonl') -Encoding UTF8 |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) })[0] | ConvertFrom-Json
-Assert-Equal 'and-localenv/ledger/1' ([string]$partialLedgerLine.schema) 'A10.7 账本 schema 保持 1'
+Assert-Equal 'aind-localenv/ledger/1' ([string]$partialLedgerLine.schema) 'A10.7 账本 schema 保持 1'
 Assert-Equal 1 ([int]$partialLedgerLine.totals.partial) 'A10.8 账本 totals 含 partial'
 Assert-Equal 5 ([int]$partialLedgerLine.totals.files_deleted) 'A10.9 账本 totals 含文件删除合计'
 Assert-Equal 2 ([int]$partialLedgerLine.totals.files_retained) 'A10.10 账本 totals 含文件保留合计'
@@ -384,14 +384,14 @@ Assert-Equal $legacyLine $historyLines[0] 'A11.3 历史行不被回改'
 $historySuggestions = $null
 try { $historySuggestions = Get-Content -LiteralPath (Join-Path $historyDir 'suggestions.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
 Assert-True ($null -ne $historySuggestions) 'A11.4 建议箱在历史行在场时正常产出'
-Assert-Equal 'and-localenv/suggestions/1' ([string]$historySuggestions.schema) 'A11.5 建议箱写入新标识'
+Assert-Equal 'aind-localenv/suggestions/1' ([string]$historySuggestions.schema) 'A11.5 建议箱写入新标识'
 
 $historyRead = @(Read-HostCleanLedger -Path $historyLedger)
 Assert-Equal 2 $historyRead.Count 'A11.6 新旧两行都可读回'
 if ($historyRead.Count -eq 2) {
     Assert-Equal $legacySchema ([string]$historyRead[0].schema) 'A11.7 旧标识行原样读回'
     Assert-True ([bool]$historyRead[0].legacy) 'A11.8 旧标识行被标注 legacy'
-    Assert-Equal 'and-localenv/ledger/1' ([string]$historyRead[1].schema) 'A11.9 新行写入新标识'
+    Assert-Equal 'aind-localenv/ledger/1' ([string]$historyRead[1].schema) 'A11.9 新行写入新标识'
     Assert-False ([bool]$historyRead[1].legacy) 'A11.10 新标识行不标 legacy'
 }
 
@@ -453,7 +453,7 @@ if (Test-Path -LiteralPath $appMd) {
 
 $appLedgerLine = @(Get-Content -LiteralPath (Join-Path $appDir 'ledger.jsonl') -Encoding UTF8 |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) })[0] | ConvertFrom-Json
-Assert-Equal 'and-localenv/ledger/1' ([string]$appLedgerLine.schema) 'A12.8 app 行写入同一 schema'
+Assert-Equal 'aind-localenv/ledger/1' ([string]$appLedgerLine.schema) 'A12.8 app 行写入同一 schema'
 $appLedgerAction = @($appLedgerLine.actions | Where-Object { [string]$_.target -eq 'opencode' })[0]
 Assert-Equal 'app-reclaim' ([string]$appLedgerAction.mechanism) 'A12.9 账本动作行带 mechanism'
 Assert-Equal 'dedupe-worktree-registry' ([string]$appLedgerAction.param) 'A12.10 账本动作行带 param'
@@ -551,7 +551,7 @@ try {
 Assert-True $orphanLedgerOk 'A14.1 携带 orphans 的结果写账本不报错'
 $orphanLedgerLine = @(Get-Content -LiteralPath (Join-Path $orphanLedgerDir 'ledger.jsonl') -Encoding UTF8 |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) })[0] | ConvertFrom-Json
-Assert-Equal 'and-localenv/ledger/1' ([string]$orphanLedgerLine.schema) 'A14.2 schema 仍为 and-localenv/ledger/1'
+Assert-Equal 'aind-localenv/ledger/1' ([string]$orphanLedgerLine.schema) 'A14.2 schema 仍为 aind-localenv/ledger/1'
 $ledgerOrphans = @($orphanLedgerLine.orphans)
 Assert-Equal 2 $ledgerOrphans.Count 'A14.3 新行 orphans 数组两条观测'
 if ($ledgerOrphans.Count -eq 2) {

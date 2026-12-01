@@ -1,4 +1,4 @@
-// 用户级安装登记表：~/.andops/installs.json（ANDOPS_HOME 可覆盖）
+// 用户级安装登记表：~/.aindops/installs.json（AINDOPS_HOME 可覆盖）
 //
 // 设计约束（openspec change: rework-installs-registry）：
 // - v2：源提升为顶层唯一 `source.repoRoot`，登记项不再存 `repoRoot`；
@@ -6,7 +6,7 @@
 // - 缺失 = 空登记；损坏 / 版本不支持 = 报错，绝不静默重建；
 // - 全局源写入分 none / seed / pin 三态（见 SourceIntent）；
 // - 写操作走独占锁 + 同目录临时文件 rename（Windows 下尽力保证 0600）。
-import { promises as fs } from "node:fs";
+import { promises as fs, existsSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { normalizePath, pathExists, pathKey, toSlash } from "./paths.js";
@@ -63,11 +63,30 @@ export class RegistryError extends Error {
   }
 }
 
-/** 登记表目录：ANDOPS_HOME 优先，否则 ~/.andops */
+/** 登记表目录：AINDOPS_HOME 优先（旧名 ANDOPS_HOME 兼容读一版，告警），否则 ~/.aindops（旧根 ~/.andops 回退读 + 告警） */
+let legacyHomeWarned = false;
+function warnLegacyHome(message: string): void {
+  if (legacyHomeWarned) return;
+  legacyHomeWarned = true;
+  process.stderr.write(`[aindops] ${message}\n`);
+}
+
 export function resolveAndopsHome(env: NodeJS.ProcessEnv = process.env): string {
-  const custom = env.ANDOPS_HOME;
+  const custom = env.AINDOPS_HOME;
   if (custom && custom.trim().length > 0) return path.resolve(custom.trim());
-  return path.join(os.homedir(), ".andops");
+  const legacyCustom = env.ANDOPS_HOME;
+  if (legacyCustom && legacyCustom.trim().length > 0) {
+    warnLegacyHome("环境变量 ANDOPS_HOME 已更名 AINDOPS_HOME（本版兼容读取；请改用新名）");
+    return path.resolve(legacyCustom.trim());
+  }
+  const nuHome = path.join(os.homedir(), ".aindops");
+  if (existsSync(nuHome)) return nuHome;
+  const legacyHome = path.join(os.homedir(), ".andops");
+  if (existsSync(legacyHome)) {
+    warnLegacyHome("~/.andops 已更名 ~/.aindops（本版兼容读取；请迁移目录内容到新根）");
+    return legacyHome;
+  }
+  return nuHome;
 }
 
 export function registryPath(home?: string): string {
@@ -93,7 +112,7 @@ function newerThan(a: InstallRecord, b: InstallRecord): boolean {
   return ta > tb;
 }
 
-/** 可作为全局源的目录：有效 AndOps 仓库且不是 linked worktree */
+/** 可作为全局源的目录：有效 AINDops 仓库且不是 linked worktree */
 async function isStableRepoRoot(candidate: string): Promise<boolean> {
   if (!(await isValidRepoRoot(candidate))) return false;
   const worktree = await detectLinkedWorktree(candidate);

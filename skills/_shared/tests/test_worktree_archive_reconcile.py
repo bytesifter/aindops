@@ -33,11 +33,11 @@ def _mk_master(root, archive_name, done=0, undone=0, with_tasks=True):
 
 def test_reconciled_upgrade_buildkit_replica(tmp_path):
     """upgrade-buildkit 滞后副本：worktree 0/23，master 归档 23/23 -> reconciled。"""
-    _mk_master(tmp_path, "2026-10-24-upgrade-buildkit-and-realign-gc-policy",
+    _mk_master(tmp_path, "2026-10-24-upgrade-buildkit-aind-realign-gc-policy",
                done=23, undone=0)
-    r = war.reconcile_change(str(tmp_path), "upgrade-buildkit-and-realign-gc-policy")
+    r = war.reconcile_change(str(tmp_path), "upgrade-buildkit-aind-realign-gc-policy")
     assert r["verdict"] == "reconciled"
-    assert r["archive_dir"] == "2026-10-24-upgrade-buildkit-and-realign-gc-policy"
+    assert r["archive_dir"] == "2026-10-24-upgrade-buildkit-aind-realign-gc-policy"
     assert r["archive_tasks"] == {"total": 23, "done": 23, "incomplete": 0}
     assert "滞后副本" in r["reason"]
 

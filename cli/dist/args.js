@@ -6,7 +6,7 @@ export class UsageError extends Error {
         this.name = "UsageError";
     }
 }
-const VALUE_FLAGS = new Set(["--target", "--repo"]);
+const VALUE_FLAGS = new Set(["--target", "--repo", "--project"]);
 const BOOL_FLAGS = new Map([
     ["--yes", "--yes"],
     ["-y", "--yes"],
@@ -20,6 +20,7 @@ const BOOL_FLAGS = new Map([
     ["--json", "--json"],
     ["--allow-dirty-source", "--allow-dirty-source"],
     ["--prune-targets", "--prune-targets"],
+    ["--home", "--home"],
     ["--help", "--help"],
     ["-h", "--help"],
     ["--version", "--version"],
@@ -42,6 +43,7 @@ const ALLOWED = {
         "--allow-dirty-source",
         "--prune-targets",
     ]),
+    upgrade: new Set(["--repo", "--yes", "--all", "--dry-run", "--json", "--project", "--home"]),
     list: new Set(["--json"]),
     forget: new Set(["--json"]),
     help: new Set(["--help"]),
@@ -75,6 +77,8 @@ export function parseArgs(argv) {
         json: false,
         allowDirtySource: false,
         pruneTargets: false,
+        projects: [],
+        home: false,
         paths: [],
         seen: new Set(),
     };
@@ -97,7 +101,7 @@ export function parseArgs(argv) {
             const flag = eq >= 0 ? token.slice(0, eq) : token;
             const inlineValue = eq >= 0 ? token.slice(eq + 1) : null;
             if (flag === "--skip-worktrees") {
-                throw new UsageError("--skip-worktrees 已退役：and update --all 默认跳过 linked worktree；如需纳入请改用 --include-worktrees");
+                throw new UsageError("--skip-worktrees 已退役：aind update --all 默认跳过 linked worktree；如需纳入请改用 --include-worktrees");
             }
             if (VALUE_FLAGS.has(flag)) {
                 let value;
@@ -114,6 +118,8 @@ export function parseArgs(argv) {
                 args.seen.add(flag);
                 if (flag === "--repo")
                     args.repo = value;
+                else if (flag === "--project")
+                    args.projects.push(value);
                 else {
                     args.target = value;
                     args.targetExplicit = true;
@@ -159,6 +165,9 @@ export function parseArgs(argv) {
                     case "--prune-targets":
                         args.pruneTargets = true;
                         break;
+                    case "--home":
+                        args.home = true;
+                        break;
                     case "--help":
                         helpRequested = true;
                         break;
@@ -195,29 +204,29 @@ export function parseArgs(argv) {
     }
     const [commandToken, ...rest] = positional;
     if (!commandToken)
-        throw new UsageError("缺少命令（可用：init / update / list / forget）");
+        throw new UsageError("缺少命令（可用：init / update / list / forget / upgrade）");
     if (!(commandToken in ALLOWED)) {
-        throw new UsageError(`未知命令：${commandToken}（可用：init / update / list / forget）`);
+        throw new UsageError(`未知命令：${commandToken}（可用：init / update / list / forget / upgrade）`);
     }
     const command = commandToken;
     args.command = command;
     if (command === "update" && rest[0] === "all") {
-        throw new UsageError("不支持 `and update all`，请改用 `and update --all`");
+        throw new UsageError("不支持 `aind update all`，请改用 `aind update --all`");
     }
     if (command === "forget") {
         args.paths = rest;
         if (args.paths.length === 0)
-            throw new UsageError("and forget 需要至少一个路径");
+            throw new UsageError("aind forget 需要至少一个路径");
     }
-    else if (command === "init" || command === "update" || command === "list") {
+    else if (command === "init" || command === "update" || command === "list" || command === "upgrade") {
         if (rest.length > 0) {
-            throw new UsageError(`and ${command} 不接受位置参数：${rest.join(" ")}`);
+            throw new UsageError(`aind ${command} 不接受位置参数：${rest.join(" ")}`);
         }
     }
     const allowed = ALLOWED[command];
     for (const flag of args.seen) {
         if (!allowed.has(flag)) {
-            throw new UsageError(`参数 ${flag} 不适用于 and ${command}`);
+            throw new UsageError(`参数 ${flag} 不适用于 aind ${command}`);
         }
     }
     if (args.includeWorktrees && !args.all) {
@@ -229,28 +238,30 @@ export function parseArgs(argv) {
     return args;
 }
 export function usage() {
-    return `AndOps — AI 原生产研工具 自举安装器（v${CLI_VERSION}）
+    return `AINDops — 把研发规范与 AI 执行能力装进项目的自举安装器（v${CLI_VERSION}）
 
 用法:
-  and init [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
-      在【当前目录】首次安装：生成 AGENTS.md 指针、部署 and-* command（仅 opencode）与 skills 副本
-  and update [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
+  aind init [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
+      在【当前目录】首次安装：生成 AGENTS.md 指针、部署 aind-* command（仅 opencode）与 skills 副本
+  aind update [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
              [--force-agents] [--strict] [--json] [--dry-run] [--allow-dirty-source]
              [--prune-targets]
-      更新当前已安装项目到仓库最新状态（必须先 and init；只更新已存在的宿主面，安装宿主只走 init）
-  and update --all [--repo <path>] [--yes] [--include-worktrees] [--force-agents]
+      更新当前已安装项目到仓库最新状态（必须先 aind init；只更新已存在的宿主面，安装宿主只走 init）
+  aind update --all [--repo <path>] [--yes] [--include-worktrees] [--force-agents]
              [--strict] [--json] [--dry-run] [--allow-dirty-source] [--no-register]
       遍历用户级安装登记表，先计划全部再一次确认后逐个更新，并清理失效登记项
       （linked worktree 默认跳过并移出登记表；仅在主工作树更新）
-  and list [--json]
+  aind list [--json]
       只读列出安装登记与安装状态
-  and forget <path>... [--json]
+  aind forget <path>... [--json]
       从安装登记表移除指定项目（不删除项目文件，不是排除态）
-  and --help / --version
+  aind upgrade (--all | --project <path>... | --repo <path> | --home) [--yes] [--dry-run] [--json]
+      一次性迁移旧 aind-* / .andops* 面到 aind-* / .aindops*；下一版移除本命令
+  aind --help / --version
 
 选项:
   --target <agent>         目标宿主（默认 opencode；可选 dsh）
-  --repo <path>            AndOps 仓库根目录（缺省读环境变量 ANDOPS_REPO；update 还可回退登记表全局源）
+  --repo <path>            AINDops 仓库根目录（缺省读环境变量 AINDOPS_REPO；update 还可回退登记表全局源）
   --yes, -y                跳过交互确认
   --no-register            本次不写安装登记表（不新增、不刷新时间戳、不写全局源、不清理失效项）
   --all                    更新安装登记表中的全部项目
@@ -262,13 +273,15 @@ export function usage() {
   --dry-run                只生成计划，零写入（不确认）
   --allow-dirty-source     源仓库 skills/ 有未提交改动时仍允许 apply
   --prune-targets          把部署清单 targets 收敛为现存声明面（去掉已卸载宿主；仅 update）
+  --project <path>         upgrade 的项目路径（可重复；与 --all / --home 互斥）
+  --home                   upgrade 迁移用户主目录 ~/.andops -> ~/.aindops
 
 环境变量:
-  ANDOPS_REPO              AndOps 仓库根目录（--repo 优先；仅空源时用于建立全局源）
-  ANDOPS_HOME              安装登记表目录（默认 ~/.andops）
+  AINDOPS_REPO              AINDops 仓库根目录（--repo 优先；仅空源时用于建立全局源；旧名 ANDOPS_REPO 本版兼容读取）
+  AINDOPS_HOME              安装登记表目录（默认 ~/.aindops；旧名 ANDOPS_HOME 本版兼容读取）
 
 全局源:
-  and init 与自动登记在全局源为空时种下；仅 and update --repo <path> 重钉。
+  aind init 与自动登记在全局源为空时种下；仅 aind update --repo <path> 重钉。
   linked worktree 不会被写成全局源，也不能作为部署目标（请在主工作树执行）。
 `;
 }

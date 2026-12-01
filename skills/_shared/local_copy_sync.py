@@ -5,9 +5,9 @@
 - feature worktree：本脚本把【当前 worktree】的 skills/ 镜像到同 worktree 的
   各已装宿主技能目录（`.opencode/skills/`、`.dsh/skills/`，取宿主目录存在者），
   使会话运行期读到本轮改动——测试的 skill = 本轮改的 skill。
-- master 主工作树：副本再生归 `and update`（正源部署），[禁止] 用本脚本替代。
+- master 主工作树：副本再生归 `aind update`（正源部署），[禁止] 用本脚本替代。
 
-口径与 check_skill_copy_sync.walk 一致（tests/ 有用例锚定）：顶层 `and-*/`
+口径与 check_skill_copy_sync.walk 一致（tests/ 有用例锚定）：顶层 `aind-*/`
 与 `_shared/`，跳过 __pycache__。单向全量镜像：源 -> 每个副本，幂等，
 并清除副本侧源中不存在的文件（副本面归工具所有，不承载人工改动）。
 
@@ -37,14 +37,14 @@ def mirror_dirs() -> list[Path]:
 
 
 def walk(base: Path) -> set[str]:
-    """受管文件集合：顶层 and-*/ 与 _shared/ 下的普通文件（跳过 SKIP_DIRS）。"""
+    """受管文件集合：顶层 aind-*/ 与 _shared/ 下的普通文件（跳过 SKIP_DIRS）。"""
     out: set[str] = set()
     if not base.is_dir():
         return out
     for entry in sorted(base.iterdir()):
         if not entry.is_dir():
             continue
-        if not (entry.name.startswith("and-") or entry.name == "_shared"):
+        if not (entry.name.startswith("aind-") or entry.name == "_shared"):
             continue
         for p in entry.rglob("*"):
             if p.is_file() and not any(part in SKIP_DIRS for part in p.parts):

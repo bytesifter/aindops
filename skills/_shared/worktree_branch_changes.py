@@ -29,7 +29,7 @@
   - inventory 的 `branch_touched_changes` 用「命名 ∪ 三点 diff」，语义是「某**分支**
     触及过哪些 change」，用于治理盘点（分支↔change 关联）。
   - 本模块用「命名 ∪ diff ∪ **工作树未提交 / 未跟踪**」，语义是「这个 **worktree 现在**
-    携带什么」，供 `and-feature-qualify` 前置门禁消费。故本模块**不**声称与 inventory 口径一致。
+    携带什么」，供 `aind-feature-qualify` 前置门禁消费。故本模块**不**声称与 inventory 口径一致。
 
 用法:
     python worktree_branch_changes.py --dir <worktree> [--base master] [--openspec openspec]
@@ -198,7 +198,7 @@ def branch_ledger(dirpath, remote="origin", base="master"):
     分类：
       A 已并入 base（可删，本地 + 远端均属此类）
       B 未合并但有现场（该分支树内含 `dev-notes/feature/<feat_dir>/` 迭代目录）
-      C 孤儿（未合并且无现场）-> 交 and-feature-discard 人挑
+      C 孤儿（未合并且无现场）-> 交 aind-feature-discard 人挑
     台账 [必须] 记录尖端 SHA：远端删除不可回滚，删除前以此留痕。
     """
     def refs(pattern):

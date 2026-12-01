@@ -36,16 +36,16 @@ test("已安装判定：manifest / 旧 command / 旧 skill；其余不算", asyn
   }
 
   const manifest = await project("manifest");
-  await fs.writeFile(path.join(manifest, ".opencode", ".andops-manifest.json"), "{}", "utf8");
+  await fs.writeFile(path.join(manifest, ".opencode", ".aindops-manifest.json"), "{}", "utf8");
   assert.equal(await isInstalledProject(manifest), true);
 
   const command = await project("command");
   await fs.mkdir(path.join(command, ".opencode", "commands"), { recursive: true });
-  await fs.writeFile(path.join(command, ".opencode", "commands", "and-x.md"), "x", "utf8");
+  await fs.writeFile(path.join(command, ".opencode", "commands", "aind-x.md"), "x", "utf8");
   assert.equal(await isInstalledProject(command), true);
 
   const skill = await project("skill");
-  await fs.mkdir(path.join(skill, ".opencode", "skills", "and-x"), { recursive: true });
+  await fs.mkdir(path.join(skill, ".opencode", "skills", "aind-x"), { recursive: true });
   assert.equal(await isInstalledProject(skill), true);
 
   const empty = await project("empty");
@@ -186,14 +186,14 @@ test("AGENTS blocked 但其他面可写 → partial，并保留 AGENTS", async (
     `${POINTER_MARKER}\n# 自定义\n\n用户自己的规范\n`,
     "utf8",
   );
-  await fs.writeFile(path.join(repo, "skills", "and-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
+  await fs.writeFile(path.join(repo, "skills", "aind-foo", "SKILL.md"), "---\ndescription: changed\n---\n\nnew\n", "utf8");
 
   const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
   assert.equal(plan.agents.action, "blocked");
   assert.equal(planStatus(plan), "partial");
   const result = await applyUpdate(plan);
   assert.equal(result.status, "partial");
-  assert.ok((await fs.readFile(path.join(project, ".opencode", "skills", "and-foo", "SKILL.md"), "utf8")).includes("new"));
+  assert.ok((await fs.readFile(path.join(project, ".opencode", "skills", "aind-foo", "SKILL.md"), "utf8")).includes("new"));
   assert.equal((await readManifest(project)).manifest.agentsMdSha256, oldHash);
   await cleanup(root);
 });
@@ -215,21 +215,21 @@ test("plan 后用户改 AGENTS：apply 降级 blocked", async () => {
 test("prune 清理退役 command / skill / _shared 文件，不碰命名空间外", async () => {
   const { root, repo, project } = await setupInstalled();
   const open = path.join(project, ".opencode");
-  await fs.writeFile(path.join(open, "commands", "and-old.md"), "old", "utf8");
-  await fs.mkdir(path.join(open, "skills", "and-old"), { recursive: true });
-  await fs.writeFile(path.join(open, "skills", "and-old", "SKILL.md"), "old", "utf8");
+  await fs.writeFile(path.join(open, "commands", "aind-old.md"), "old", "utf8");
+  await fs.mkdir(path.join(open, "skills", "aind-old"), { recursive: true });
+  await fs.writeFile(path.join(open, "skills", "aind-old", "SKILL.md"), "old", "utf8");
   await fs.writeFile(path.join(open, "skills", "_shared", "old.md"), "old", "utf8");
   await fs.mkdir(path.join(open, "skills", "my-tool"), { recursive: true });
   await fs.writeFile(path.join(open, "skills", "my-tool", "SKILL.md"), "mine", "utf8");
 
   const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
-  assert.ok(plan.stale.some((item) => item.label === "command and-old.md"));
-  assert.ok(plan.stale.some((item) => item.label === "skill and-old/"));
+  assert.ok(plan.stale.some((item) => item.label === "command aind-old.md"));
+  assert.ok(plan.stale.some((item) => item.label === "skill aind-old/"));
   assert.ok(plan.stale.some((item) => item.label === "_shared/old.md"));
   await applyUpdate(plan);
 
-  await assert.rejects(fs.access(path.join(open, "commands", "and-old.md")));
-  await assert.rejects(fs.access(path.join(open, "skills", "and-old")));
+  await assert.rejects(fs.access(path.join(open, "commands", "aind-old.md")));
+  await assert.rejects(fs.access(path.join(open, "skills", "aind-old")));
   await assert.rejects(fs.access(path.join(open, "skills", "_shared", "old.md")));
   assert.equal(await fs.readFile(path.join(open, "skills", "my-tool", "SKILL.md"), "utf8"), "mine");
   await cleanup(root);
@@ -238,15 +238,40 @@ test("prune 清理退役 command / skill / _shared 文件，不碰命名空间�
 test("声明面 backfill 与机器面 gitkeep", async () => {
   const { root, repo, project } = await setupInstalled();
   const open = path.join(project, ".opencode");
-  await fs.writeFile(path.join(open, "andops.yaml"), "foo: bar\n", "utf8");
+  await fs.writeFile(path.join(open, "aindops.yaml"), "foo: bar\n", "utf8");
   await fs.rm(path.join(open, "machines", ".gitkeep"), { force: true });
 
   const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
   assert.equal(plan.declaration.action, "backfill");
   assert.equal(plan.machines.action, "gitkeep");
   await applyUpdate(plan);
-  assert.ok((await fs.readFile(path.join(open, "andops.yaml"), "utf8")).includes("idle_days"));
+  assert.ok((await fs.readFile(path.join(open, "aindops.yaml"), "utf8")).includes("idle_days"));
   await fs.access(path.join(open, "machines", ".gitkeep"));
+  await cleanup(root);
+});
+
+test("旧名声明面兼容读：andops.yaml 迁移写 aindops.yaml 并移除旧件（告警）", async () => {
+  const { root, repo, project } = await setupInstalled();
+  const open = path.join(project, ".opencode");
+  await fs.rm(path.join(open, "aindops.yaml"), { force: true });
+  await fs.writeFile(path.join(open, "andops.yaml"), "foo: bar\n", "utf8");
+
+  const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
+  assert.equal(plan.declaration.action, "backfill");
+  assert.ok(plan.declaration.legacyPath && plan.declaration.legacyPath.endsWith("andops.yaml"));
+  await applyUpdate(plan);
+  assert.ok((await fs.readFile(path.join(open, "aindops.yaml"), "utf8")).includes("idle_days"));
+  await assert.rejects(fs.access(path.join(open, "andops.yaml")));
+  await cleanup(root);
+});
+
+test("声明面旧名识别：无新名时 manifest 宿主目录回退命中旧 andops.yaml", async () => {
+  const { root, repo, project } = await setupInstalled();
+  const open = path.join(project, ".opencode");
+  await fs.writeFile(path.join(open, "andops.yaml"), "foo: bar\n", "utf8");
+  const plan = await buildUpdatePlan({ repoRoot: repo, targetDir: project });
+  assert.equal(path.dirname(plan.declaration.targetPath), open);
+  assert.equal(path.basename(plan.declaration.targetPath), "aindops.yaml");
   await cleanup(root);
 });
 

@@ -2,7 +2,7 @@
 
 - 类型：报告 schema（按缝）
 - 权威：本文件定义本节 schema；envelope / 生命周期 / 校验见 `../../references/report-contract.md`。
-- 消费者：`and-env-diagnose` / 人。
+- 消费者：`aind-env-diagnose` / 人。
 
 ## envelope
 
@@ -36,7 +36,7 @@
 
 ## path
 
-按 `and-machine-provision` 的机器结果落点；本 schema 只约定结构。
+按 `aind-machine-provision` 的机器结果落点；本 schema 只约定结构。
 
 ## lifecycle
 

@@ -276,8 +276,8 @@ def test_iter_json_files_finds_iteration_instance(tmp_path: Path):
     f.write_text(json.dumps({"objects": []}), encoding="utf-8")
     assert f in iter_json_files(root)
 
-DELETE_SESSION_OK = "| delete-session | discard | session | deleted | and-feature-discard | archive-session | required | 未归档 → blocked | C 行 | 失败即停 |"
-DELETE_SESSION_BAD = "| delete-session | discard / tidy | session | deleted | and-feature-discard / and-env-tidy | archive-session | required | 未归档 → blocked | C 行 | 失败即停 |"
+DELETE_SESSION_OK = "| delete-session | discard | session | deleted | aind-feature-discard | archive-session | required | 未归档 → blocked | C 行 | 失败即停 |"
+DELETE_SESSION_BAD = "| delete-session | discard / tidy | session | deleted | aind-feature-discard / aind-env-tidy | archive-session | required | 未归档 → blocked | C 行 | 失败即停 |"
 
 
 def _contract_with(tmp_path: Path, delete_row: str):

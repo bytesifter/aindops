@@ -36,7 +36,7 @@
 
 ## path
 
-按 `and-env-diagnose` 的就绪报告落点；本 schema 只约定结构。
+按 `aind-env-diagnose` 的就绪报告落点；本 schema 只约定结构。
 
 ## lifecycle
 

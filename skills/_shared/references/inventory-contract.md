@@ -1,10 +1,10 @@
-<!-- andops:snapshot from norms/core/inventory-contract.md @ 6433bb0071c4 -->
+<!-- andops:snapshot from norms/core/inventory-contract.md @ 96a80ed797f6 -->
 # 盘点模块契约（worktree_inventory.py）
 > 类型：**契约**
 
 本文件是 `worktree_inventory.py` 的数据源与输出契约，供 AI 引用核对，不内嵌默认常量。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 执行入口约束
 
@@ -147,9 +147,9 @@
 - `correlations`：change↔分支按 **命名（`feature/<change>`）优先、回退分支 diff 命中 `openspec/changes/<name>/`（排除 `archive/`）**、分支↔worktree 按 checkout、worktree↔会话按 location；孤儿区标记未关联对象——`orphans.sessions` 含 directory 为空或无 worktree 归属的会话（含空目录会话）
 - `orphan_records`：OpenCode 已保存 worktree 中**不在 `git_worktrees`** 的目录（记录在、git 无）；供治理对账处置（判据见 `../../worktree_classify.py`）
 - `target_branches` / `target_branches_source`（2026-11-16 起，change `closeout-residue-surface`）：**目标机 bare 仓分支面**（经只读 ssh 一条 `for-each-ref refs/heads` + 一条 `worktree list --porcelain` 求差；祖先判定在**本机**对象库做，[禁止] 逐条 ssh）。三类 = 二元组投影 `worktree_attached` × `merged_to_master`（`attached` / `!attached && merged` / `!attached && !merged`），`target_branch_summary` 为计数投影。`target_branches_source` ∈ `observed` / `unobserved:<reason>`（`declaration-root-*` / `active-missing` / `active-malformed` / `machine-env-*` / `project-namespace-missing` / `ssh-failed:<尾部>`）；**未观测时 `target_branches: null`**，[禁止] 用 `[]` 冒充空集（判据同 `F-28`）。`veredict`：本机缺对象 -> `merged_to_master: null` + `undecidable: object-not-local`（[禁止] 默认 false）。
-- `target_worktrees` / `target_worktrees_source` / `target_worktree_summary`（**F-85 起**）：**目标机工作树面** = `git worktree list --porcelain` 全量记录（**含 detached** 与 `locked` / `prunable`）+ `~/.andops/worktrees/<project>/` 下**非注册目录**（`registered: false`）。行含 `path` / `branch`（detached 为 null）/ `head_sha` / `detached` / `locked` / `prunable` / `registered` / `machine` / `dirty_files` / `undecidable`。`source ∈ observed / unobserved:<reason>`；**未观测时 `target_worktrees: null`**，[禁止] 用 `[]` 冒充空集。`summary = {attached, detached, unregistered, undecidable}`；`ls` 子面不可得时 `unregistered: null`（子面未观测，[禁止] 以 0 冒充），并出一行 `undecidable: ls-unavailable` 记因。
-- `stashes` / `stashes_source`（2026-11-16 起；**F-158 起双源**）：**仓库级 stash 清单**——本地 master 树 ∪ 目标机 bare 仓（`~/.andops/repos/<project>.git`），行内 `machine` / `source`（`local` / `target`）标明来源，按 `machine` → `ref` 稳定排序。`restorable` = `skills/_shared/references/safety-redlines.md` §三「内容可由 git 还原」的机械投影（每个改动文件 stash 侧 blob 是否在**排除 `refs/stash`** 的可达集内——`--all` 含 `refs/stash` 自身，不排除则活 stash 恒判可还原、结论假绿），不可达文件入 `unreachable_files`；远端不可判（可达集空 / blob 解析失败）记 `restorable: null` + `undecidable:<reason>`，[禁止] 默认判可还原。`stashes_source` 为对象 `{local, target}`：`local ∈ git` / `unobserved:<reason>`；`target ∈ observed` / `unobserved:<reason>`；两侧均未观测置 `null`。
-- `archived_sessions` / `archived_sessions_source`（2026-11-16 起，DSH）：**已归档会话候选面** = `archivedSessionIds ∩ 目录存在`，与 `sessions` 的 id 集合**无交集**（`sessions` 语义不变）。行含 `size_bytes`（目录递归字节）/ `mtime_unix` / `idle_days`（按会话文件 mtime 现算）。非 DSH 宿主或无 `workspace.json` -> `unobserved:not-dsh-host` / `unobserved:project-<reason>`，[禁止] 记空集。**候选 ≠ 授权**：删除按 `../../and-feature-discard/references/discard-standards.md` §三 授权形态（已归档 + 代码工作已入 git → 批清单 + 一次授权；含未入 git 内容降逐对象）与删前复验。
+- `target_worktrees` / `target_worktrees_source` / `target_worktree_summary`（**F-85 起**）：**目标机工作树面** = `git worktree list --porcelain` 全量记录（**含 detached** 与 `locked` / `prunable`）+ `~/.aindops/worktrees/<project>/` 下**非注册目录**（`registered: false`）。行含 `path` / `branch`（detached 为 null）/ `head_sha` / `detached` / `locked` / `prunable` / `registered` / `machine` / `dirty_files` / `undecidable`。`source ∈ observed / unobserved:<reason>`；**未观测时 `target_worktrees: null`**，[禁止] 用 `[]` 冒充空集。`summary = {attached, detached, unregistered, undecidable}`；`ls` 子面不可得时 `unregistered: null`（子面未观测，[禁止] 以 0 冒充），并出一行 `undecidable: ls-unavailable` 记因。
+- `stashes` / `stashes_source`（2026-11-16 起；**F-158 起双源**）：**仓库级 stash 清单**——本地 master 树 ∪ 目标机 bare 仓（`~/.aindops/repos/<project>.git`），行内 `machine` / `source`（`local` / `target`）标明来源，按 `machine` → `ref` 稳定排序。`restorable` = `skills/_shared/references/safety-redlines.md` §三「内容可由 git 还原」的机械投影（每个改动文件 stash 侧 blob 是否在**排除 `refs/stash`** 的可达集内——`--all` 含 `refs/stash` 自身，不排除则活 stash 恒判可还原、结论假绿），不可达文件入 `unreachable_files`；远端不可判（可达集空 / blob 解析失败）记 `restorable: null` + `undecidable:<reason>`，[禁止] 默认判可还原。`stashes_source` 为对象 `{local, target}`：`local ∈ git` / `unobserved:<reason>`；`target ∈ observed` / `unobserved:<reason>`；两侧均未观测置 `null`。
+- `archived_sessions` / `archived_sessions_source`（2026-11-16 起，DSH）：**已归档会话候选面** = `archivedSessionIds ∩ 目录存在`，与 `sessions` 的 id 集合**无交集**（`sessions` 语义不变）。行含 `size_bytes`（目录递归字节）/ `mtime_unix` / `idle_days`（按会话文件 mtime 现算）。非 DSH 宿主或无 `workspace.json` -> `unobserved:not-dsh-host` / `unobserved:project-<reason>`，[禁止] 记空集。**候选 ≠ 授权**：删除按 `../../aind-feature-discard/references/discard-standards.md` §三 授权形态（已归档 + 代码工作已入 git → 批清单 + 一次授权；含未入 git 内容降逐对象）与删前复验。
 - `unregistered_worktrees`（2026-11-07 起）：`git_worktrees` 中**不在已保存 worktree 注册表**的目录（git 在、记录无），`[{directory, branch, head}]`；**仅 `worktree_source = "db"` 时可信**，API / CLI 回退时注册表不可得会给空表、差集变全量误报，故置 `null`（存疑）。E3 的机械判据 = `orphan_records` ∪ `unregistered_worktrees` 双向差集
 - `source_reasons`（2026-11-07 起）：回退链逐级记因 `{project?, sessions?, worktrees?}`，值为被淘汰级别的失败原值（如 `db-failed:<...>`）；成功走一审时为空对象 `{}`。**DSH 例外**：`sessions` 兼记源名与记因值（`source=dsh-projcache` / `source=dsh-dir-scan`，混合来源为 `source=dsh-dir-scan+dsh-projcache`，另叠加 `cache-miss` / `format-unknown` / `zstd-unavailable` 等）。**F-157 起**：另记 `orphan-dirs=<n>`（mangled 前缀归属本项目、但无现存工作树对应的会话目录数——典型为已回收工作树的孤儿会话）与 `skipped=<reason>:<n>,…`（逐类跳过计数：`dir-missing` / `cwd-mismatch` / `no-session-file`；无法归类记 `degraded:unclassified:<n>`）。任一目录被跳过 [必须] 落一类计数，[禁止] 静默跳过（漏扫必须可从记因面反推）。报告「口径与记因」原值引用
 - `data_plane`（2026-11-16 起，change `fix-governance-dataplane-failopen`）：**数据面三态**——逐源 `{status, reason}`，`status` ∈ `ok` / `degraded:<source 原值>` / `unobserved:<reason>`；至少含 `changes` / `sessions` / `attribution`（另含 `target_branches` / `stashes` / `worktrees`）。`attribution` 取 `ok` / `partial:<n>` / `degraded:<reason>`，**partial 视同降级**；输入缺本字段（旧输入）一律按 `degraded:legacy-input`，[禁止] 当「可信空集」。处置侧依赖矩阵（哪个源退化禁哪类处置）见 `./classify-contract.md`
@@ -157,7 +157,7 @@
 - `project_id_source`：projectID 解析来源——`resolved`（按 `project.worktree`）/ `arg`（完整 id 入参）/ `dsh`（DSH 装配面按会话根解析）/ `not-found` / `db-failed:<...>` / `api-failed:<...>`（后四者下 OpenCode 侧对象跳过）
 - `session_source`：会话清单供数来源——`db`（一审，活表 `session_v2`）/ `api` / `cli` / `dsh`（DSH 源链）/ `db-failed:<...>` / `api+cli-failed:<...>` / `dsh-failed:<...>` / `skipped:projectID-unresolved`
 - `worktree_source`：已保存 worktree 注册表供数来源——`db`（一审，`worktree` 表）/ `api` / `git`（DSH：git 原生，无宿主注册表）/ `db-failed:<...>` / `api-failed:<...>` / `skipped:projectID-unresolved`
-- `sessions[].time_idle`（2026-11-07 起，可选键）：会话真正空闲时间（毫秒原值）；`time_updated` 会被 TUI / 桌面端浏览抬升，**审计侧活跃取 `time_idle`**（不可得才回退 `time_updated` 并记因）。`and-env-tidy` 的闲置判定仍取 `time_updated`（`./classify-contract.md` 不变），本字段只增不改其语义。
+- `sessions[].time_idle`（2026-11-07 起，可选键）：会话真正空闲时间（毫秒原值）；`time_updated` 会被 TUI / 桌面端浏览抬升，**审计侧活跃取 `time_idle`**（不可得才回退 `time_updated` 并记因）。`aind-env-tidy` 的闲置判定仍取 `time_updated`（`./classify-contract.md` 不变），本字段只增不改其语义。
 - `sessions[].parent_id`（可选键）：父会话 id；同目录多会话选主时只取**顶层会话**（`parent_id is null`）中 `time_idle` 最新者，子会话标题不升为现场主键。
 - `idle_source`（2026-11-14 起，顶层键）：会话闲置取源——`file-mtime`（DSH：会话文件 mtime）/ `table`（OpenCode：宿主表时间字段）/ `unknown`（会话源降级或不可得）。两宿主同一天数轴，可比性以本键为可核事实。
 - `sessions[].source`（2026-11-14 起，可选键，DSH）：该会话元数据实际取源——`projcache`（投影命中）/ `dir-scan`（投影缺失，目录 + 首帧兜底）。
@@ -230,14 +230,14 @@ filter: {
 
 ### 消费侧分工
 
-- 扫描型（`../../and-worktree-audit/`）：L0 采集 [禁止] 传过滤参数，全量发现能力不变。
-- 处置型自跑方（`../../and-env-tidy/` / `../../and-env-inspect/`）：自跑盘点可带过滤收窄，[必须] 在报告记 `inventory_scope`（值 = 索引摘要 `filter` 面），收窄结论 [禁止] 冒充全量口径；现行「复用历史报告优先、缺失自跑」链不破（复用仍全量口径）。
-- 处置型消费方（`../../and-feature-discard/`）：候选报告带 `inventory_scope` 时 [必须] 沿用其遗漏口径。
+- 扫描型（`../../aind-worktree-audit/`）：L0 采集 [禁止] 传过滤参数，全量发现能力不变。
+- 处置型自跑方（`../../aind-env-tidy/` / `../../aind-env-inspect/`）：自跑盘点可带过滤收窄，[必须] 在报告记 `inventory_scope`（值 = 索引摘要 `filter` 面），收窄结论 [禁止] 冒充全量口径；现行「复用历史报告优先、缺失自跑」链不破（复用仍全量口径）。
+- 处置型消费方（`../../aind-feature-discard/`）：候选报告带 `inventory_scope` 时 [必须] 沿用其遗漏口径。
 - `../worktree_classify.py` 全量入参行为不变；对含 `filter` 键的子集输入，被省略对象面按**未观测**容错记因（同 `data_plane` 的 `degraded:legacy-input` 语义），[禁止] 判「可信空集」。
 
 ## DSH 源（2026-11-14 起）
 
-DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不发起 `opencode` 查询；OpenCode 装配面行为不变。
+DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不发起 `opencode` 查询；OpenCode 装配面行为不变。
 
 | 数据 | 来源 | 位置 / 调用 | 语义 |
 |------|------|-------------|------|
@@ -259,7 +259,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 | 宿主 | sessions | session_archive | worktrees | app-state | worktree_write | scheduled_trigger | subagent_orchestration | child_session_archive |
 |---|---|---|---|---|---|---|---|---|
 | opencode | 读 + 写（`session delete`） | 无（`N/A（opencode 无归档）`） | 读 + 建删（治理） | 读（`opencode.db` 回收） | 读 + 建删（治理） | `未验证` | `未验证` | `未验证` |
-| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具；实删 owner 单值为 `and-feature-discard`，tidy 只归档与出清单） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） | 读 + 建删（`create_worktree` 建 + git 原生移除） | `tool` | `tool` | 无（`N/A（dsh 不支持 子会话归档）`） |
+| dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具；实删 owner 单值为 `aind-feature-discard`，tidy 只归档与出清单） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） | 读 + 建删（`create_worktree` 建 + git 原生移除） | `tool` | `tool` | 无（`N/A（dsh 不支持 子会话归档）`） |
 
 - **格值语义**：`未验证` = 本仓**无实证**、**不等于不可用**——消费方须先实测再填，[禁止] 凭推断填「可用」；`无（N/A（<宿主> 不支持 <能力>））` = 已实证的能力缺失；其余沿用既有记法（`读` / `读 + 写（<通道>）` / `tool` / `host-ui`）。
 - **F-138 实证**：`child_session_archive` 的 `N/A（dsh 不支持 子会话归档）` 依据 = 台账 F-138 复核（13 条子会话经宿主 `archive_session` 全数返 `session/not-found`；通道侧处置口径另立）。
@@ -284,7 +284,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 
 - 2026-11-16：dsh 会话写动作接入宿主插件工具通道（`archive_session` / `delete_session`）——能力以当前会话实际可用工具为准，缺失或语义不符回退 `host-ui`；删除不再是绝对 `N/A`。
 - 2026-11-20：删除通道扩为 tidy 可消费（前置增「代码工作已入 git」、授权形态批量化；change `upgrade-session-delete-channel` / F-94）。
-- 2026-11-27：能力登记表扩列 4 项——`worktree_write` / `scheduled_trigger` / `subagent_orchestration` / `child_session_archive`（此前 `host-boundary.md` §五 自记「未入登记表 / 无对应槽位列」，声明面与权威表不闭合；change `declare-host-capability-slots` / F-160）；同轮修正 `dsh` 行「tidy 亦可消费删除通道」为「实删 owner 单值 `and-feature-discard`」（随 change `restore-session-delete-ownership` / F-172 归属回退）。登记表**无机械守卫**，改列须人工复核。
+- 2026-11-27：能力登记表扩列 4 项——`worktree_write` / `scheduled_trigger` / `subagent_orchestration` / `child_session_archive`（此前 `host-boundary.md` §五 自记「未入登记表 / 无对应槽位列」，声明面与权威表不闭合；change `declare-host-capability-slots` / F-160）；同轮修正 `dsh` 行「tidy 亦可消费删除通道」为「实删 owner 单值 `aind-feature-discard`」（随 change `restore-session-delete-ownership` / F-172 归属回退）。登记表**无机械守卫**，改列须人工复核。
 - 2026-09-27：初版（三 skill 共用盘点）
 - 2026-09-28：治理化改造（dirty/in_merge/is_master、`-C` 锁定）
 - 2026-09-28：项目锚点改造（openspec changes 数据源、四对象关联、orphan 标记、merged_to_master 前置）
@@ -297,7 +297,7 @@ DSH 装配面（`<master_dir>/.dsh/andops.yaml` 存在）走独立源链，不�
 - 2026-11-15：能力登记表新增 `session_archive` 列（dsh=`host-ui`，sessions=`读 + 归档（宿主 UI）`，删除仍 `N/A（dsh 不支持 会话删除）`）；对象语义改指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威），本表只登记宿主能力槽位。
 - 2026-11-07：数据面换代（一审入口改 `opencode db` 只读 SELECT：Q1 `project` / Q2 `session_v2` / Q3 `worktree`；回退链 db → API → CLI 逐级记因；四条护栏（SELECT 闸 / argv 数组 / schema 指纹 / 禁碰 db 文件）；空集 ≠ 失败；`sessions[]` 增 `time_idle` + `parent_id`，`session_source` 增 `db`，新增 `worktree_source` / `unregistered_worktrees`（双向差集，E3 机械判据）/ `source_reasons` / `db_probe`，`worktree_to_session` 增主会话标题、`time_idle` 与 `session_count`；per-site 活跃改取 `time_idle` 并记 `session_clock`；`project.worktree` 取代 `project_directory` 为 projectID canonical；tidy 闲置判定仍取 `time_updated`——有意留边界，另立 change 再议）
 
-- 2026-11-21：范围过滤与分片输出（`--only` / `--item` / `--since` 三参数 + 13 类对象闭集与锚点映射表 + `filter` 记因面 + 显式 `--output-dir` 分片 + `read_inventory_slice.py` 按对象读 + 兼容锁定「无参调用形态不变」+ 扫描型 / 处置型消费分工；设计裁决见 change `scope-and-shard-inventory-output` 的 design D1-D7）
+- 2026-11-21：范围过滤与分片输出（`--only` / `--item` / `--since` 三参数 + 13 类对象闭集与锚点映射表 + `filter` 记因面 + 显式 `--output-dir` 分片 + `read_inventory_slice.py` 按对象读 + 兼容锁定「无参调用形态不变」+ 扫描型 / 处置型消费分工；设计裁决见 change `scope-aind-shard-inventory-output` 的 design D1-D7）
 
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../read_inventory_slice.py（按对象读）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
 

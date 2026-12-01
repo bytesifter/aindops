@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-ADMIT = ROOT / "skills/and-feature-admit/references/integration-standards.md"
+ADMIT = ROOT / "skills/aind-feature-admit/references/integration-standards.md"
 
 
 def _text():

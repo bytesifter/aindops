@@ -40,8 +40,9 @@ def dsh_home(home=None):
 
 
 def detect_host(master_dir):
-    """DSH 装配面判定：`.dsh/andops.yaml` 存在即 dsh。"""
-    return "dsh" if (Path(master_dir) / ".dsh" / "andops.yaml").is_file() else None
+    """DSH 装配面判定：`.dsh/aindops.yaml`（新名）或 `.dsh/andops.yaml`（旧名兼容）存在即 dsh。"""
+    base = Path(master_dir) / ".dsh"
+    return "dsh" if (base / "aindops.yaml").is_file() or (base / "andops.yaml").is_file() else None
 
 
 def mangled_name(cwd):

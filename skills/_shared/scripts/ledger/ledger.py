@@ -218,7 +218,7 @@ def accept(root: Path, candidate: dict) -> dict:
         checks["q1"] = f"证据指向 {pointer_target.split('/')[0]}/ 面——疑入规范 / 文档审计而非台账"
         return {
             "disposition": "暂缓",
-            "rationale": "Q1 范围归属：证据在规范 / 文档面，走 and-norm-audit / and-design-audit 复议（复议触发点 = 归属裁决）",
+            "rationale": "Q1 范围归属：证据在规范 / 文档面，走 aind-norm-audit / aind-design-audit 复议（复议触发点 = 归属裁决）",
             "checks": checks, "lineage": None, "human_fields": ["范围归属裁决"],
         }
     checks["q1"] = "通过（证据在台账受理面）"
@@ -920,7 +920,7 @@ def precommit(root: Path) -> dict:
 # 事实 = append-only JSONL 事件流（dev-notes/ledger/events/events-YYYY-MM.jsonl，
 # 按事件 ts 的年月分片）；两本 md 投影由 render 产出（见 render_ledgers）。
 # 写入三防（design D2-D4）：schema 闭集校验、幂等键 (ts,id,type) 查重、
-# check-and-set 互斥（mtime + 字节哈希，冲突即停交人，[禁止] 自动重试 /
+# check-aind-set 互斥（mtime + 字节哈希，冲突即停交人，[禁止] 自动重试 /
 # [禁止] truncate 回滚他人数据——F-68 教训）。
 # ---------------------------------------------------------------------------
 
@@ -1130,7 +1130,7 @@ def append_event(root: Path, event: dict, *, expect: dict | None = None) -> dict
     if expect is not None and old != expect:
         return {
             "ok": False, "status": "conflict",
-            "findings": [f"check-and-set 失配：文件已被并发修改（expect size={expect.get('size')}，现 size={old['size']}）"],
+            "findings": [f"check-aind-set 失配：文件已被并发修改（expect size={expect.get('size')}，现 size={old['size']}）"],
             "event_file": str(path), "state": old,
         }
     line = (json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
@@ -1200,7 +1200,7 @@ def _push_ledger(root: Path, *, disabled: bool = False) -> dict:
         "pushed_commits": 0,
     }
     if disabled:
-        result.update(status="skipped_by_request", reason="--no-push / ANDOPS_LEDGER_NO_PUSH")
+        result.update(status="skipped_by_request", reason="--no-push / AINDOPS_LEDGER_NO_PUSH")
         return result
     upstream = _upstream_ref(root)
     if not upstream:
@@ -1298,7 +1298,7 @@ LEDGER_TEMPLATES = {
         "closed_title": "## 已关闭（索引）",
         # 文档头契约导语（定版于存量迁移 2026-11-20；变更走 change 改本常量）
         "doc_header": """- 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/charter.md` 只留立项定位与指针。
-- **单写者**：feature 侧（`and-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`and-feature-admit` / `and-env-tidy` / `and-feature-discard`）统一登记、派发、关闭。
+- **单写者**：feature 侧（`aind-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）统一登记、派发、关闭。
 - 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已拒绝(<change 或 理由>)` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点；`已拒绝` 行入「已关闭（索引）」段（result 列语义见索引表头）。
 - 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。
 - 定级：按 `norms/flow/AGENTS-priority.md`（v0.2）的五维打分（总分 + 标签记入「评分」列，判据 §七）；档位只是分带，排批次按总分降序取前 N。依据锚点：既有开放行转录 declare-priority-rules §D9 校准锚；F-33..F-36 首评逐维依据见 `openspec/changes/wire-priority-contract-consumers/design.md` 校准补遗。
@@ -1353,7 +1353,7 @@ LEDGER_TEMPLATES = {
 - 状态闭集：开放表只 `待办` / `进行中`；终态移入「已完成 / 已转出（索引）」段——`已转(<change 或 M/D/F 编号>)` / `已完成(<依据>)` / `已拒绝(<理由>)`，依据非空。
 - 编号 `T-xx` 稳定、不复用、不重排；重定类型走 `retype` 事件（编号保留、前缀改）。
 - **关联**列可空；非空时写 M / D / F / T 编号（逗号分隔），[必须] 可解析；未登记候选以 `待登记:` 前缀书写。
-- 本册**无评分列**：T 不参与定级（`and-workitem-grade` 不适用），也不进 `dispatch-plan` 候选；排序 [推荐] 按登记时间倒序。
+- 本册**无评分列**：T 不参与定级（`aind-workitem-grade` 不适用），也不进 `dispatch-plan` 候选；排序 [推荐] 按登记时间倒序。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
     },
 }
@@ -1759,7 +1759,7 @@ def main(argv: list[str] | None = None) -> int:
         "--no-push",
         dest="no_push",
         action="store_true",
-        help="不推送远端（离线 / 无凭据场景；等同 ANDOPS_LEDGER_NO_PUSH）",
+        help="不推送远端（离线 / 无凭据场景；等同 AINDOPS_LEDGER_NO_PUSH，旧名 ANDOPS_LEDGER_NO_PUSH 兼容读）",
     )
 
     p_mg = sub.add_parser("migrate", help="存量迁移：两本 md -> 初始事件流（守恒对拍后落盘）")
@@ -1910,7 +1910,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if args.commit and result["status"] == "appended":
             disabled = bool(getattr(args, "no_push", False)) or bool(
-                os.environ.get("ANDOPS_LEDGER_NO_PUSH")
+                os.environ.get("AINDOPS_LEDGER_NO_PUSH") or os.environ.get("ANDOPS_LEDGER_NO_PUSH")
             )
             result["commit"] = commit_event(root, event, result, disable_push=disabled)
             if not result["commit"]["ok"]:

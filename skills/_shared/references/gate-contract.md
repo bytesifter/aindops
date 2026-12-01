@@ -1,10 +1,10 @@
-<!-- andops:snapshot from norms/core/gate-contract.md @ 69bfc787d749 -->
+<!-- andops:snapshot from norms/core/gate-contract.md @ 4e376bc9893a -->
 # 门禁模块契约（worktree_gate.py）
 > 类型：**契约**
 
 本文件是 `worktree_gate.py` 的门禁规则契约，供 AI 引用核对。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 门禁规则
 
@@ -22,7 +22,7 @@
   - 执行入口目录（`master_dir`）+ `--exclude` 追加目录
   - 活跃会话 worktree：`inventory.sessions` 中其他会话指向的目录，**且会话活跃**（判定口径见 `./classify-contract.md`「会话活跃判定」，本模块不复述）；闲置会话可回收，不入排除集
   - in-progress change：`correlations.change_to_branch` 中 status=in-progress 的分支及其 worktree（经 `branch_to_worktree`）
-- `--idle-days`：会话闲置阈值天数（**必传**；解析链见 and-env-tidy skill：本次输入 > 项目 `<声明面根>/andops.yaml` 的 `skills.and-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
+- `--idle-days`：会话闲置阈值天数（**必传**；解析链见 aind-env-tidy skill：本次输入 > 项目 `<声明面根>/aindops.yaml` 的 `skills.aind-env-tidy.idle_days` > 兜底 2；本模块不内嵌常量）
 - **盘点数据完整透传**（`**inventory`）：classify 需全量对象做项目总览，保护对象由 classify 标 keep，不从盘点中剥离
 
 ## 输出 JSON 结构

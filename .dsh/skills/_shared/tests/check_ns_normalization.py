@@ -67,7 +67,7 @@ def main() -> int:
     if not names:
         print("[ns] 未取到分支名（git 不可用或无分支）")
         return 1
-    for prefix in ("andops", "opencode-plan-mate"):
+    for prefix in ("aindops", "opencode-plan-mate"):
         seen: dict[str, str] = {}
         for br in names:
             ns = normalize_ns(f"{prefix}-{br}")

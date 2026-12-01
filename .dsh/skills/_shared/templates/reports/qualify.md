@@ -2,7 +2,7 @@
 
 - 类型：报告 schema（按缝）
 - 权威：本文件定义本节 schema；envelope / 生命周期 / 校验见 `../../references/report-contract.md`；正文骨架见 `../qualify-report.md`。
-- 消费者：`and-feature-admit` / 人。
+- 消费者：`aind-feature-admit` / 人。
 
 ## envelope
 

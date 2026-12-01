@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """规范体系确定性一致性检查器（规范体系自带）
 
-归属：本脚本是「规范体系自带的一致性校验脚本」，供 and-norm-audit Step 1 与收口套件
+归属：本脚本是「规范体系自带的一致性校验脚本」，供 aind-norm-audit Step 1 与收口套件
       按绝对路径调用。其位置由根 AGENTS.md §六 的一行声明**唯一指定**（单一权威）。
       物理落点 `skills/_shared/tests/` 与既有守卫 `check_*.py` 同类（独立脚本、收口可跑）。
 
@@ -27,7 +27,7 @@ CHECKS = [
     ("norm-layer-membership", "① 层归属双向一致", "根 AGENTS.md §六.1 层归属单一权威"),
     ("norm-ref-exists", "② 规范引用目标存在", "根 AGENTS.md §六.4 引用格式"),
     ("norm-anchor-resolves", "② 章节锚可解析", "根 AGENTS.md §六.4 引用格式"),
-    ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 and-norm-audit references/audit-standards.md）"),
+    ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 aind-norm-audit references/audit-standards.md）"),
     ("norm-metadata", "⑥ 元数据齐全且不重复", "根 AGENTS.md §六.2 元数据标准"),
     ("norm-type-metadata", "⑥ 类型元数据齐备（v3.0 类型面）", "根 AGENTS.md §六.2 元数据标准"),
     ("norm-bold-modal", "⑦ 无加粗承担模态", "根 AGENTS.md §六.3 模态标记统一"),
@@ -76,21 +76,21 @@ SHALL_MUST_EXEMPT_FILES = {"AGENTS-writing.md"}
 # 禁复述边界 / 相关文件尾注）；lite = 活读机制档轻量头（引用基准 + 相关文件）。
 # 治理约束：清单显式维护（自动发现会误伤纯契约文档）；每条变更随 L1 任务同步。
 SKILL_STANDARDS = [
-    ("and-article-validate/references/red-lines.md", "lite"),
-    ("and-design-audit/references/audit-standards.md", "lite"),
-    ("and-env-diagnose/references/readiness-standards.md", "full"),
-    ("and-env-fix/references/readiness-standards.md", "full"),
-    ("and-env-warm/references/readiness-standards.md", "full"),
-    ("and-env-tidy/references/governance-standards.md", "full"),
-    ("and-feature-admit/references/integration-standards.md", "full"),
-    ("and-feature-discard/references/discard-standards.md", "full"),
-    ("and-feature-qualify/references/verify-standards.md", "full"),
-    ("and-implementation-audit/references/audit-standards.md", "lite"),
-    ("and-localenv-clean/references/cleanup-standards.md", "full"),
-    ("and-localenv-migrate/references/migration-standards.md", "full"),
-    ("and-machine-provision/references/machine-standards.md", "full"),
-    ("and-norm-audit/references/audit-standards.md", "full"),
-    ("and-upstream-audit/references/audit-standards.md", "lite"),
+    ("aind-article-validate/references/red-lines.md", "lite"),
+    ("aind-design-audit/references/audit-standards.md", "lite"),
+    ("aind-env-diagnose/references/readiness-standards.md", "full"),
+    ("aind-env-fix/references/readiness-standards.md", "full"),
+    ("aind-env-warm/references/readiness-standards.md", "full"),
+    ("aind-env-tidy/references/governance-standards.md", "full"),
+    ("aind-feature-admit/references/integration-standards.md", "full"),
+    ("aind-feature-discard/references/discard-standards.md", "full"),
+    ("aind-feature-qualify/references/verify-standards.md", "full"),
+    ("aind-implementation-audit/references/audit-standards.md", "lite"),
+    ("aind-localenv-clean/references/cleanup-standards.md", "full"),
+    ("aind-localenv-migrate/references/migration-standards.md", "full"),
+    ("aind-machine-provision/references/machine-standards.md", "full"),
+    ("aind-norm-audit/references/audit-standards.md", "full"),
+    ("aind-upstream-audit/references/audit-standards.md", "lite"),
     # _shared 契约文档（align-skill-norm-pointer 任务 3.3 纳管）
     ("_shared/references/base-definition.md", "lite"),
     ("_shared/references/safety-redlines.md", "lite"),
@@ -110,8 +110,8 @@ RE_POINTER_SENT = re.compile(r"AGENTS-[a-z]+\.md|AGENTS\.md|norms/|§")
 # 规范引用提取（指针链健康检查对象）：norms 文件引用与根路由表引用
 RE_SKILL_NORM_REF = re.compile(r"(?:\./norms/|\.\./norms/)?(AGENTS-[a-z]+\.md)")
 RE_SKILL_ROOT_REF = re.compile(r"(?:\.\./|\'|\")?AGENTS\.md")
-# skill 计数声明（mode-matrix.md 导语形态：「N 个 `and-*` skill」）
-RE_SKILL_COUNT = re.compile(r"([0-9]+)\s*个\s*`and-\*`\s*skill")
+# skill 计数声明（mode-matrix.md 导语形态：「N 个 `aind-*` skill」）
+RE_SKILL_COUNT = re.compile(r"([0-9]+)\s*个\s*`aind-\*`\s*skill")
 # 复述回潮的标题豁免：标题行是主题命名，非判据正文（复用上方 RE_MD_HEADING 定义）
 
 
@@ -612,10 +612,10 @@ def check_pointer_health(skills_dir: Path, norm_root: Path, findings):
 
 
 def check_skill_count_consistency(norm_root: Path, skills_dir: Path, findings):
-    """文档声明的 skill 计数须等于 `skills/and-*/` 目录数。
+    """文档声明的 skill 计数须等于 `skills/aind-*/` 目录数。
 
     判据：`norms/core/AGENTS-skill.md` §7.2（`docs/reference/mode-matrix.md` 是唯一投影，
-    [禁止] 在规范文件维护第二份清单或计数）。声明位取 mode-matrix 导语的「N 个 `and-*` skill」。
+    [禁止] 在规范文件维护第二份清单或计数）。声明位取 mode-matrix 导语的「N 个 `aind-*` skill」。
     """
     mm = norm_root / "docs" / "reference" / "mode-matrix.md"
     if not mm.is_file():
@@ -625,13 +625,13 @@ def check_skill_count_consistency(norm_root: Path, skills_dir: Path, findings):
     m = RE_SKILL_COUNT.search(read_text(mm))
     if not m:
         add(findings, "skill-count-consistency", mm, norm_root, 1,
-            "mode-matrix.md 导语未声明 skill 计数（无法核对；声明形态 = 「N 个 `and-*` skill」）",
+            "mode-matrix.md 导语未声明 skill 计数（无法核对；声明形态 = 「N 个 `aind-*` skill」）",
             "error")
         return
     declared = int(m.group(1))
     actual = 0
     if skills_dir.is_dir():
-        actual = sum(1 for p in skills_dir.iterdir() if p.is_dir() and p.name.startswith("and-"))
+        actual = sum(1 for p in skills_dir.iterdir() if p.is_dir() and p.name.startswith("aind-"))
     if declared != actual:
         add(findings, "skill-count-consistency", mm, norm_root, 1,
             f"skill 计数不一致：文档声明 {declared} 个，实际目录 {actual} 个", "error")

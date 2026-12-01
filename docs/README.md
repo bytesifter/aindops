@@ -1,9 +1,9 @@
-# AndOps 1.3 文档地图
+# AINDops 1.3 文档地图
 
 ## 1. 定位与读者
 
 - **本文**：`docs/` 的**文档地图（组合根）**——给文档分组、受众、权威入口与阅读路径；文档类型 / 落点 / 结构的规则权威在 `../norms/core/AGENTS-docs.md`（§1.2 / §1.3 / §1.8），本文只做投影。新增 / 移动 / 删除文档时先改本图，再改正文。
-- **读者**：AndOps 维护者、项目接入者、操作者、决策者。
+- **读者**：AINDops 维护者、项目接入者、操作者、决策者。
 - **不覆盖**：规则正文见 `../norms/`；skill 行为见 `../skills/`；change 见 `../openspec/`；本文只做导航与类型投影，不复述内容。
 
 ## 2. 文档类型模型（6 类地图分组 + concepts 概念层）
@@ -82,7 +82,7 @@ docs/
 
 | 文档 | 内容 | 状态 |
 |---|---|---|
-| [charter.md](charter.md) | 产品身份、五环、权限、按环现状、范围 | 已建（读者 / 不覆盖已补） |
+| [charter.md](charter.md) | 产品身份（名字 / 定义句 / 五环主语）、五环、权限、按环现状、范围 | 已建（读者 / 不覆盖已补） |
 | [architecture/system-model.md](architecture/system-model.md) | 五环 + 环三部分 + 对象登记 + 6 权限 + 环间接口 + 扩展缝 | 已建 |
 | [architecture/data-model.md](architecture/data-model.md) | 数据面：台账 / 证据 / 声明的模型、存储与流转 | 已建 |
 | [architecture/compatibility.md](architecture/compatibility.md) | Port / Adapter、兼容矩阵、版本与一致性测试 | 已建 |

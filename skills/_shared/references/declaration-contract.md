@@ -1,23 +1,23 @@
-<!-- andops:snapshot from norms/core/declaration-contract.md @ 9ff6993144ba -->
+<!-- andops:snapshot from norms/core/declaration-contract.md @ 39f896076980 -->
 # 声明契约（Declaration Contract）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
+本文件是 AINDops 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、声明面清单
 
 | 面 | 文件 / 目录 | 归属 | 消费者 |
 |---|---|---|---|
-| 项目声明 | `<声明面根>/andops.yaml` | 项目 | 全部 skill / 入口 |
+| 项目声明 | `<声明面根>/aindops.yaml` | 项目 | 全部 skill / 入口 |
 | 机器指针 | `<声明面根>/machines/active` | 项目 / 机器 | 全部 skill / 入口 |
 | 机器事实 | `<声明面根>/machines/<machine>.env` | 机器 | machine-manage / 入口 |
 | 项目身份 | `deploy/project.yaml` | 项目 | 入口 |
 | 环境声明 | `deploy/envs/<env>.env` | 项目 | 入口 |
 | 执行环境 | `<声明面根>/exec-env.local.env` | 执行机 / per-person | 需要 POSIX shell 的 skill |
-| 部署清单 | `<声明面根>/.andops-manifest.json` | CLI | `and update` |
-| 安装登记 | `~/.andops/installs.json` | 用户级 | `and update --all` |
+| 部署清单 | `<声明面根>/.aindops-manifest.json` | CLI | `aind update` |
+| 安装登记 | `~/.aindops/installs.json` | 用户级 | `aind update --all` |
 
 ## 二、优先级
 

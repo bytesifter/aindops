@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/migrate
+# @component: aind-localenv/scripts/lib/migrate
 # @desc:      迁移执行（migrate）——预检（空间 / 源子树 / 占用 / 目标盘）、
 #              三机制执行器（配置改道 / 搬移加联接 / 厂商入口）、
 #              对账（字节一致 + 原路径可达）、失败回滚与记账、

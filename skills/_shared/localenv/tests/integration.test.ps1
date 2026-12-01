@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/integration
+# @component: aind-localenv/tests/integration
 # @desc:      端到端验收——受控 fixture 上跑 report-only 与 apply 两档，
 #              断言结果 JSON 可解析、报告与账本落盘、连续两次运行幂等、
 #              空 catalog 全项 no-op 且不报错。
@@ -213,7 +213,7 @@ Assert-Equal 1 ([int]$sweepResult2.clean.totals.partial) 'I9.18 合计 partial �
 $sweepLedger = @(Get-Content -LiteralPath (Join-Path $sweepHostDir 'ledger.jsonl') -Encoding UTF8 | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 Assert-Equal 2 $sweepLedger.Count 'I9.19 report-only 与 apply 各追加一行账本'
 $sweepLedgerLast = $sweepLedger[$sweepLedger.Count - 1] | ConvertFrom-Json
-Assert-Equal 'and-localenv/ledger/1' ([string]$sweepLedgerLast.schema) 'I9.20 账本 schema 未变'
+Assert-Equal 'aind-localenv/ledger/1' ([string]$sweepLedgerLast.schema) 'I9.20 账本 schema 未变'
 Assert-Equal 2 ([int]$sweepLedgerLast.totals.files_deleted) 'I9.21 账本文件删除合计与结果一致'
 Assert-Equal 300 ([long]$sweepLedgerLast.totals.reclaimed_bytes) 'I9.22 账本回收字节与结果一致'
 Assert-FileExists (Join-Path $sweepHostDir 'suggestions.json') 'I9.23 建议箱照常产出'
@@ -245,7 +245,7 @@ $gateHostDir = Join-Path $gateData $env:COMPUTERNAME
 $gateDecl = Join-Path $gateRoot 'andops.yaml'
 $gateDeclText = @(
     'skills:'
-    '  and-localenv:'
+    '  aind-localenv:'
     '    profile: apply'
     '    high_risk: off'
     '    deny_list:'
@@ -286,7 +286,7 @@ Assert-False (Test-Path -LiteralPath $highDest) 'I10.15 高风险档默认不创
 $gateDeclOn = Join-Path $gateRoot 'andops-on.yaml'
 $gateDeclOnText = @(
     'skills:'
-    '  and-localenv:'
+    '  aind-localenv:'
     '    profile: apply'
     '    high_risk: on'
     '    deny_list:'

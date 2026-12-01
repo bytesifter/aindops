@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// AndOps CLI 入口：参数解析与命令分发
+// AINDops CLI 入口：参数解析与命令分发
 import { parseArgs, usage } from "./args.js";
 import { runForget, runInit, runList, runUpdate } from "./commands.js";
+import { runUpgrade } from "./upgrade.js";
 import { CLI_VERSION } from "./version.js";
 
 function peekCommand(argv: string[]): string | null {
@@ -50,6 +51,9 @@ async function main(): Promise<void> {
       return;
     case "forget":
       process.exitCode = await runForget(args);
+      return;
+    case "upgrade":
+      process.exitCode = await runUpgrade(args);
       return;
   }
 }

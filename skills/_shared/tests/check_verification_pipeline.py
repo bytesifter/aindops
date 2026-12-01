@@ -18,10 +18,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "skills" / "_shared" / "references" / "verification-pipeline.md"
-QUALIFY_STD = ROOT / "skills" / "and-feature-qualify" / "references" / "verify-standards.md"
-QUALIFY_SKILL = ROOT / "skills" / "and-feature-qualify" / "SKILL.md"
-ADMIT_STD = ROOT / "skills" / "and-feature-admit" / "references" / "integration-standards.md"
-ADMIT_SKILL = ROOT / "skills" / "and-feature-admit" / "SKILL.md"
+QUALIFY_STD = ROOT / "skills" / "aind-feature-qualify" / "references" / "verify-standards.md"
+QUALIFY_SKILL = ROOT / "skills" / "aind-feature-qualify" / "SKILL.md"
+ADMIT_STD = ROOT / "skills" / "aind-feature-admit" / "references" / "integration-standards.md"
+ADMIT_SKILL = ROOT / "skills" / "aind-feature-admit" / "SKILL.md"
 DEPLOY = ROOT / "norms" / "flow" / "AGENTS-deploy.md"
 
 REQUIRED_SECTIONS = [
@@ -34,7 +34,7 @@ REQUIRED_STEPS = ["unit", "build", "up", "systest", "e2e"]
 CONTRACT_NEEDLES = [
     "unit < build < up < systest < e2e",
     "本文件不复述",
-    "引用基准：AndOps 仓库根",
+    "引用基准：AINDops 仓库根",
     "AGENTS-test.md",
     "AGENTS-deploy.md",
     "safety-redlines.md",
@@ -212,7 +212,7 @@ def check_norm_refs() -> list[str]:
         if not RE_NORM_REF.search(text):
             continue
         rel = path.relative_to(ROOT).as_posix()
-        if "引用基准：AndOps 仓库根" not in text:
+        if "引用基准：AINDops 仓库根" not in text:
             hits.append(f"未声明引用基准：{rel}")
         for n, line in enumerate(text.splitlines(), 1):
             if not RE_NORM_REF.search(line):

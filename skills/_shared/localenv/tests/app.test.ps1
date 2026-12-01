@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/app
+# @component: aind-localenv/tests/app
 # @desc:      app-reclaim 适配器框架——sqlite 访问器探测与三种调用形态、
 #              适配器三段式契约（三函数齐备 / 未知适配器 / 未知动作）、
 #              report-only 只出候选、apply 产出回滚脚本、多条目互不影响、

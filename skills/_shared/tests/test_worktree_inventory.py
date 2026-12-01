@@ -571,7 +571,7 @@ def test_build_inventory_emits_data_plane(monkeypatch):
     assert data_plane.allow(inv)[0] is False
 
 
-# ---------- 范围过滤参数面（F-D24 / change scope-and-shard-inventory-output 2.x） ----------
+# ---------- 范围过滤参数面（F-D24 / change scope-aind-shard-inventory-output 2.x） ----------
 
 import json  # noqa: E402
 import pytest  # noqa: E402

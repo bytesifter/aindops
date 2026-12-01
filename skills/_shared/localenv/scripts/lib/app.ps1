@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/app
+# @component: aind-localenv/scripts/lib/app
 # @desc:      应用状态回收（app-reclaim）——sqlite 访问器按序探测
 #              （sqlite3 → node:sqlite → bun:sqlite）、只读查询 / 带
 #              busy_timeout 的写入、适配器动态加载与三段式契约分派、

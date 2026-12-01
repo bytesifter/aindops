@@ -3,7 +3,7 @@
 
 结构不变式（**不依赖旧名清单**，对任何改名 / 退役残留都有效）：
 
-- **I1 空壳 skill**：`skills/` 与 `.opencode/skills/` 下每个 `and-*` 目录必须含 `SKILL.md`。
+- **I1 空壳 skill**：`skills/` 与 `.opencode/skills/` 下每个 `aind-*` 目录必须含 `SKILL.md`。
   （改名 / 退役后 `git mv` 删不掉被忽略产物（如 `__pycache__/`），会留下只含被忽略文件的
   空壳目录；CLI 若以「目录存在」判定 skill，空壳会被提升为幽灵 skill。）
 - （原 I2「悬空 spec」已随 specs 机制退役——change `remove-specs` 删除全部能力
@@ -19,13 +19,13 @@ TAG = "[skill-residue]"
 
 
 def hollow_skill_dirs(root: Path) -> list[str]:
-    """I1：返回「`and-*` 目录缺 `SKILL.md`」的相对路径清单。"""
+    """I1：返回「`aind-*` 目录缺 `SKILL.md`」的相对路径清单。"""
     out: list[str] = []
     for base in (root / "skills", root / ".opencode" / "skills", root / ".dsh" / "skills"):
         if not base.is_dir():
             continue
         for entry in sorted(base.iterdir()):
-            if not entry.is_dir() or not entry.name.startswith("and-"):
+            if not entry.is_dir() or not entry.name.startswith("aind-"):
                 continue
             if not (entry / "SKILL.md").is_file():
                 rel = str(entry.relative_to(root)).replace("\\", "/")

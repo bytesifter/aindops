@@ -1,6 +1,6 @@
-# 规范体系审计报告模板（and-norm-audit）
+# 规范体系审计报告模板（aind-norm-audit）
 
-本模板是**规范体系审计报告结构的唯一权威**（`and-norm-audit` 的 `references/audit-standards.md` 报告口径只定义规则与词表，结构以本文件为准）。报告为只读结论，按下列骨架依次输出。
+本模板是**规范体系审计报告结构的唯一权威**（`aind-norm-audit` 的 `references/audit-standards.md` 报告口径只定义规则与词表，结构以本文件为准）。报告为只读结论，按下列骨架依次输出。
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 一行结论 + 各区标题；**交接面** = 判定板与各 finding 区固定列语义（判定态 / 证据强度取值词表见 `references/audit-standards.md`，[禁止] 改名）；机器读面 = 无。
 
@@ -38,9 +38,9 @@
 
 ## 填写规则
 
-- 每维度在判定板输出且仅输出一行判定态（结论为「通过」也要输出）；判定态词表、rollup 规则、证据强度词表、确证问题区准入以 `and-norm-audit/references/audit-standards.md` 为唯一权威，[禁止] 在本模板复述。
+- 每维度在判定板输出且仅输出一行判定态（结论为「通过」也要输出）；判定态词表、rollup 规则、证据强度词表、确证问题区准入以 `aind-norm-audit/references/audit-standards.md` 为唯一权威，[禁止] 在本模板复述。
 - 判定依据一律引自规范正文（`AGENTS.md` §六 与 `AGENTS-*.md` 相应条款），不引 openspec 工作台内部产物（见 standards 边界声明）。
 
 ## 版本记录
 
-- 2026-11-08：初版（从 `and-norm-audit/references/audit-standards.md` 报告口径抽出分区结构与列语义）
+- 2026-11-08：初版（从 `aind-norm-audit/references/audit-standards.md` 报告口径抽出分区结构与列语义）

@@ -28,7 +28,7 @@ async function exists(targetPath) {
 }
 
 async function writeTargets(project, targets) {
-  const manifestPath = path.join(project, ".dsh", ".andops-manifest.json");
+  const manifestPath = path.join(project, ".dsh", ".aindops-manifest.json");
   const doc = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   doc.targets = targets;
   await fs.writeFile(manifestPath, JSON.stringify(doc, null, 2) + "\n", "utf8");
@@ -49,7 +49,7 @@ test("dsh 项目上 update --target opencode：拒绝，且零写入（不复活
     );
     assert.notEqual(second.code, 0);
     assert.match(second.stderr, /update \[禁止\] 安装新宿主/);
-    assert.equal(await exists(path.join(project, ".opencode", "andops.yaml")), false);
+    assert.equal(await exists(path.join(project, ".opencode", "aindops.yaml")), false);
 
     const read = await readManifest(project);
     assert.deepEqual([...(read.manifest?.targets ?? [])].sort(), ["dsh"]);
@@ -65,11 +65,11 @@ test("dsh-only 项目缺省 update：只更 dsh，不新建第二面", async () 
       cwd: project,
       home,
     });
-    await fs.rm(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md"), { force: true });
+    await fs.rm(path.join(project, ".dsh", "skills", "aind-foo", "SKILL.md"), { force: true });
 
     const upd = await runCli(["update", "--repo", repo, "--yes", "--no-register"], { cwd: project, home });
     assert.equal(upd.code, 0, upd.stderr);
-    assert.equal(await exists(path.join(project, ".dsh", "skills", "and-foo", "SKILL.md")), true);
+    assert.equal(await exists(path.join(project, ".dsh", "skills", "aind-foo", "SKILL.md")), true);
     assert.equal(await exists(path.join(project, ".opencode")), false);
   } finally {
     await cleanup(root);

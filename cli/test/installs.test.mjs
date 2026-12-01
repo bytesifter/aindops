@@ -34,7 +34,7 @@ function entry(overrides = {}) {
   };
 }
 
-/** 合法 AndOps 仓库 + 伪装成 linked worktree（.git 为文件且 gitdir 含 commondir） */
+/** 合法 AINDops 仓库 + 伪装成 linked worktree（.git 为文件且 gitdir 含 commondir） */
 async function makeWorktreeSource(root, name) {
   const dir = path.join(root, name);
   await makeFakeRepo(dir);
@@ -302,16 +302,33 @@ test("路径规范化：相对路径转绝对、大小写比较键", async () =>
   await cleanup(root);
 });
 
-test("ANDOPS_HOME 覆盖登记位置", async () => {
+test("AINDOPS_HOME 覆盖登记位置", async () => {
   const { root, home } = await fresh();
-  const previous = process.env.ANDOPS_HOME;
-  process.env.ANDOPS_HOME = home;
+  const previous = process.env.AINDOPS_HOME;
+  process.env.AINDOPS_HOME = home;
   try {
     assert.equal(await normalizePath(resolveAndopsHome()), await normalizePath(home));
     assert.equal(registryPath(), `${await normalizePath(home)}/installs.json`);
   } finally {
-    if (previous === undefined) delete process.env.ANDOPS_HOME;
-    else process.env.ANDOPS_HOME = previous;
+    if (previous === undefined) delete process.env.AINDOPS_HOME;
+    else process.env.AINDOPS_HOME = previous;
+  }
+  await cleanup(root);
+});
+
+test("旧名 ANDOPS_HOME 兼容读：新名缺省时回退生效（告警）", async () => {
+  const { root, home } = await fresh();
+  const prevNew = process.env.AINDOPS_HOME;
+  const prevLegacy = process.env.ANDOPS_HOME;
+  delete process.env.AINDOPS_HOME;
+  process.env.ANDOPS_HOME = home;
+  try {
+    assert.equal(await normalizePath(resolveAndopsHome()), await normalizePath(home));
+  } finally {
+    if (prevNew === undefined) delete process.env.AINDOPS_HOME;
+    else process.env.AINDOPS_HOME = prevNew;
+    if (prevLegacy === undefined) delete process.env.ANDOPS_HOME;
+    else process.env.ANDOPS_HOME = prevLegacy;
   }
   await cleanup(root);
 });

@@ -1,0 +1,38 @@
+# 项目声明面（AINDops）
+
+# 项目对收口 / 看管三件套（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy`）的**唯一声明**。
+# 其余能力由 skill **识别标准入口** `deploy/deploy.sh` 获得（动词经 `--help` 识别；就绪读面 `check --json`）。
+# 本文件由项目维护；缺项时 skill 按"未声明"处理（提示 / 记原因，不臆断）。
+
+# 机器（当前目标机）不再在此声明：其归属**机器声明面** `.dsh/machines/`（指针文件 `machines/active`），
+# 与应用 / 技能层分开（见 `./norms/flow/AGENTS-deploy.md`）。机器供给/回收（runtime / registry / k8s /
+# 监控 / buildkit / 基础镜像）归 aindops `aind-machine-provision`（供给；修复 `aind-machine-repair` / 退役 `aind-machine-retire`）。
+
+# 环境层适用性：部署域已建立（零工作负载入口 deploy/deploy.sh，空镜像清单）→ auto。
+# 由 `aind-env-diagnose` 诊 / `aind-env-fix` 修；ops 三件套（aind-feature-qualify / aind-feature-admit / aind-env-tidy）读取。
+env: "auto"
+
+# skill 可迭代默认值（缺项时 skill 用兜底并提示「未声明」）
+skills:
+  aind-env-tidy:
+    idle_days: 2
+  # 本地 agent 开发环境治理（aind-localenv-clean / aind-localenv-migrate）：本次输入 > 本节声明 > 内置兜底。
+  # 删除 / 迁移边界额外并入当前 OS catalog；deny_list 是清理与迁移共用地板，永不因条目在 catalog 内而放行。
+  aind-localenv:
+    # 年龄门：机器级默认，缓存 / 临时类条目随它；诊断材料等条目在 catalog 的 param 列
+    # 显式声明更长天数（gradle 30 / maven 90 / cargo 60 / cpptools 30 / VS 90 / WER 30 / CrashDumps 30）。
+    age_days: 7
+    scan_depth: 2
+    unknown_min_bytes: 200MB
+    max_suggestions: 5
+    # 逐文件清理机制（file-sweep）的文件条目上限；整树机制仍用子树上限。
+    file_cap: 200000
+    # 单目标墙钟上限（秒）。注意它同时且分别约束计数遍历与删除遍历，
+    # 单目标名义最坏耗时为该值的两倍；360 覆盖本机 7 天门的积压清理（约 297 秒删除）。
+    subtree_seconds: 360
+    deny_list:
+      # 证据外置根（change repo-volume-budget，raw-evidence-contract §四）：raw 原始件
+      # 唯一副本面，清理 / 迁移 [禁止] 触及——哈希可校验但删除即不可还原。
+      - '%USERPROFILE%\.aindops\evidence'
+      - '%USERPROFILE%\Documents'
+      - '%USERPROFILE%\Desktop'

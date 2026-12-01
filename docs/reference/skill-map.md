@@ -91,40 +91,40 @@
 
 ### 2.4 发布环 / 2.5 运营环
 
-本轮未建，留白：发布输入 = 实现环的已合并 master + 证据 + 候选制品；输出 = 已发布版本 / 回滚记录。运营输入 = 已发布版本 + 生产验证；输出 = 反馈回定义环。
+发布环 / 运营环为模板占位（不计入 28 skill 计数）。发布输入 = 实现环的已合并 master + 证据 + 候选制品；输出 = AINDops 已发布版本 / 回滚记录（发布能力未来可被其他产品借用发自己的版本）。运营输入 = 已发布版本 + 安装验证；观测对象 = AINDops 在所有安装处的使用行为（安装实例 / 使用行为 / 使用成本 / 使用事故 / 使用反馈）；输出 = 使用反馈回定义环。宿主产品自身的线上运营不在范围。
 
 ## 3. 环内 skill（目标态 28）
 
 | 环 | 对象 | 能力 | skill |
 |---|---|---|---|
-| 定义 | 需求 / 问题 / 变更声明 | 采集 | `and-requirement-harvest` |
-| 定义 | 迭代文档 | 三件套起草 | `and-iteration-draft` |
-| 实现 | change / 迭代 / 分支 / 证据 | 准出 | `and-feature-qualify` |
-| 实现 | 同上 | 只读判定 | `and-feature-assess` |
-| 实现 | master / change | 准入 / 合并 / 归档 | `and-feature-admit` |
-| 环境 | 项目环境 | 诊断 | `and-env-diagnose` |
-| 环境 | 项目环境 | 修复 | `and-env-fix` |
-| 环境 | 项目环境 | 预热 | `and-env-warm` |
-| 环境 | 环境残留 | 看管执行 | `and-env-tidy` |
-| 环境 | 环境残留 | 只报 | `and-env-inspect` |
-| 环境 | 交付载体 | 废弃执行 | `and-feature-discard` |
-| 环境 | 交付载体 | 只报 | `and-feature-inspect` |
-| 环境 | 本机 | 清理 | `and-localenv-clean` |
-| 环境 | 本机 | 迁移 | `and-localenv-migrate` |
-| 环境 | worktree / 会话 / ns / 镜像 | 盘点 | `and-worktree-audit` |
-| 环境 | 基础设施·机器 | 供给 | `and-machine-provision` |
-| 环境 | 基础设施·机器 | 修复 | `and-machine-repair` |
-| 环境 | 基础设施·机器 | 观测 | `and-machine-observe` |
-| 环境 | 基础设施·机器 | 退役 | `and-machine-retire` |
-| 治理 | 台账 | 登记 | `and-workitem-register` |
-| 治理 | 台账 | 定级 | `and-workitem-grade` |
-| 治理 | 台账 | 关闭 | `and-workitem-close` |
-| 治理 | 台账 | 派发 | `and-workitem-dispatch` |
-| 全环 | 规范 | 审计 | `and-norm-audit` |
-| 全环 | 设计文档 | 审计 | `and-design-audit` |
-| 全环 | 实现 | 审计 | `and-implementation-audit` |
-| 全环 | change 上游 | 审计 | `and-upstream-audit` |
-| 全环 | 文章 | 校验 | `and-article-validate` |
+| 定义 | 需求 / 问题 / 变更声明 | 采集 | `aind-requirement-harvest` |
+| 定义 | 迭代文档 | 三件套起草 | `aind-iteration-draft` |
+| 实现 | change / 迭代 / 分支 / 证据 | 准出 | `aind-feature-qualify` |
+| 实现 | 同上 | 只读判定 | `aind-feature-assess` |
+| 实现 | master / change | 准入 / 合并 / 归档 | `aind-feature-admit` |
+| 环境 | 项目环境 | 诊断 | `aind-env-diagnose` |
+| 环境 | 项目环境 | 修复 | `aind-env-fix` |
+| 环境 | 项目环境 | 预热 | `aind-env-warm` |
+| 环境 | 环境残留 | 看管执行 | `aind-env-tidy` |
+| 环境 | 环境残留 | 只报 | `aind-env-inspect` |
+| 环境 | 交付载体 | 废弃执行 | `aind-feature-discard` |
+| 环境 | 交付载体 | 只报 | `aind-feature-inspect` |
+| 环境 | 本机 | 清理 | `aind-localenv-clean` |
+| 环境 | 本机 | 迁移 | `aind-localenv-migrate` |
+| 环境 | worktree / 会话 / ns / 镜像 | 盘点 | `aind-worktree-audit` |
+| 环境 | 基础设施·机器 | 供给 | `aind-machine-provision` |
+| 环境 | 基础设施·机器 | 修复 | `aind-machine-repair` |
+| 环境 | 基础设施·机器 | 观测 | `aind-machine-observe` |
+| 环境 | 基础设施·机器 | 退役 | `aind-machine-retire` |
+| 治理 | 台账 | 登记 | `aind-workitem-register` |
+| 治理 | 台账 | 定级 | `aind-workitem-grade` |
+| 治理 | 台账 | 关闭 | `aind-workitem-close` |
+| 治理 | 台账 | 派发 | `aind-workitem-dispatch` |
+| 全环 | 规范 | 审计 | `aind-norm-audit` |
+| 全环 | 设计文档 | 审计 | `aind-design-audit` |
+| 全环 | 实现 | 审计 | `aind-implementation-audit` |
+| 全环 | change 上游 | 审计 | `aind-upstream-audit` |
+| 全环 | 文章 | 校验 | `aind-article-validate` |
 
 计数：定义 2 + 实现 3 + 环境 14 + 治理 4 + 全环 5 = **28**。
 
@@ -132,15 +132,15 @@
 
 | 环 | 能力 | 说明 |
 |---|---|---|
-| 发布 | release / approve / deploy / rollback | 版本与 tag、发布审批、生产部署、回滚；待发布环立项 |
-| 运营 | monitor / incident / feedback | 监控、事故处置、运营反馈；待运营环立项 |
+| 发布 | release / approve / deploy / rollback | 版本与 tag、发布审批、发布部署、回滚；待发布环立项（能力可借给其他产品发版） |
+| 运营 | monitor / incident / feedback | 使用观测、使用事故处置、使用反馈；待运营环立项（观测对象 = AINDops 在所有安装处的使用行为） |
 | 实现 | 迭代 abandon（在途迭代主动放弃） | 生命周期缺意图路径：A 表 `consumed_by` 只有 merge、B 表无 abandon 动作；D-22 在册待立项（拟立 `add-iteration-abandon-skill`），机制面随其立项落地 |
 | 环境 | 独立部署编排 skill | 不经收口链直接部署指定分支到测试环境，编排入口既有动词族（check / warm / build / up / smoke）；需求未登记，待 master 侧登记 |
 | 环境 | registry / cluster / network / storage / monitor / runtime | 基础设施对象面拆分；当前由机器域四个 skill 覆盖，出现独立门 / owner 时再拆 |
 
 ## 5. 命名与计数口径
 
-- skill 名 = `and-<对象>-<动作>`，对象段单词、动作段 [必须] 为动词。
+- skill 名 = `aind-<对象>-<动作>`，对象段单词、动作段 [必须] 为动词。
 - 名称即命令名（宿主按目录生成），skill 层目标态 28 条，独立计数；机制层清单（§6）只记承载与缺口、另行计数，[禁止] 并入 28；占位**不产生命令、不建目录、不计数**。
 - mode 长期保留：每个 skill 的 `SKILL.md` 保留恰好一行 mode，类型 / 环 / 线 / path / 终态 / 门 / 契约仍由 mode 声明。
 - 旧名终检：`norms/core/retired-names.yaml` 登记退役名；活跃面 0 命中。
@@ -175,16 +175,16 @@
 
 | 步骤 | 机制承载 | 状态 | 锚 / 指针 |
 |---|---|---|---|
-| 接入 / 就绪 | 五面诊断引擎 + 声明面（andops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`and-env-diagnose` references |
-| 供给 | 机器域能力单元集 + 集群基线 | [有] | `and-machine-provision` references |
+| 接入 / 就绪 | 五面诊断引擎 + 声明面（aindops.yaml / project.yaml / envs/ / machines/） | [有] | `deploy/README.md`；`aind-env-diagnose` references |
+| 供给 | 机器域能力单元集 + 集群基线 | [有] | `aind-machine-provision` references |
 | 部署 | 入口动词族（见 `norms/flow/AGENTS-deploy.md` §三：必备 7 / 可选 2；本 adapter 暴露 8，`prune` 判据待补、`warm` 未暴露） | [有] | `deploy/deploy.sh`；契约权威 `norms/flow/AGENTS-deploy.md` |
 | 盘点 | 盘点引擎（worktree / 会话 / ns / 镜像投影） | [有] | `skills/_shared/worktree_inventory.py` |
-| 盘点（范围过滤） | `--only` / `--item` / `--since` 与分片输出 | (缺) | D-24（在册，已立项 scope-and-shard-inventory-output） |
+| 盘点（范围过滤） | `--only` / `--item` / `--since` 与分片输出 | (缺) | D-24（在册，已立项 scope-aind-shard-inventory-output） |
 | 看管 | 治理报告容器 + 宿主会话归档工具通道 | [有] | `dev-notes/governance/`；D-07 已交付 |
 | 看管（触发） | 会话回收独立触发面 | (缺) | D-19（在册） |
 | 废弃（回收动词） | 入口派生残留回收动词（ns / 镜像 tag） | [有] | `norms/flow/AGENTS-deploy.md` §三 |
 | 废弃（意图入口） | 意图驱动的废弃入口（按对象点名废弃） | (缺) | 未登记（`charter` §七 / `loops` §4）；承接台账 D-22（`add-iteration-abandon-skill`，待立项） |
-| 本机 | OS catalog 边界 + 应用状态回收适配器 | [有] | `and-localenv-clean` references |
+| 本机 | OS catalog 边界 + 应用状态回收适配器 | [有] | `aind-localenv-clean` references |
 
 ## 7. 判据层清单（三已建环）
 

@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/config
+# @component: aind-localenv/tests/config
 # @desc:      参数解析链（本次输入 > 声明面 > 兜底）、profile 默认、
 #              report-only 只读、未知参数报错、声明缺失 / 越界降级、
 #              未知机制条目拒收并记账。
@@ -25,12 +25,12 @@ Assert-Equal 'apply' $cfg.values.Profile 'G1.1 profile 兜底为 apply'
 Assert-Equal 'default' $cfg.sources.Profile 'G1.2 兜底来源标记为 default'
 Assert-Equal 14 $cfg.values.AgeDays 'G1.3 age_days 兜底为 14'
 
-$decl = Join-Path $tmp 'andops.yaml'
+$decl = Join-Path $tmp 'aindops.yaml'
 $declText = @(
     '# 项目声明面',
     'env: "auto"',
     'skills:',
-    '  and-localenv:',
+    '  aind-localenv:',
     '    age_days: 45',
     '    profile: report-only',
     '    deny_list:',
@@ -56,7 +56,7 @@ $cfg = Resolve-HostCleanConfig -Explicit @{} -DeclarationPath $missingDecl
 Assert-True (@($cfg.warnings | Where-Object { $_ -match '未声明' }).Count -ge 1) 'G2.1 声明缺失提示未声明'
 
 $flowDecl = Join-Path $tmp 'flow.yaml'
-[IO.File]::WriteAllText($flowDecl, "skills: { and-localenv: { age_days: 45 } }`n", $utf8NoBom)
+[IO.File]::WriteAllText($flowDecl, "skills: { aind-localenv: { age_days: 45 } }`n", $utf8NoBom)
 $cfg = Resolve-HostCleanConfig -Explicit @{} -DeclarationPath $flowDecl
 Assert-True (@($cfg.warnings | Where-Object { $_ -match '未声明' }).Count -ge 1) 'G2.2 越界结构降级为未声明'
 Assert-Equal 14 $cfg.values.AgeDays 'G2.3 越界结构回落兜底'
@@ -134,7 +134,7 @@ Assert-Equal 'input' $cfg.sources.Action 'G5.4 来源标记为 input'
 $actionDecl = Join-Path $tmp 'action.yaml'
 [IO.File]::WriteAllText($actionDecl, @(
         'skills:',
-        '  and-localenv:',
+        '  aind-localenv:',
         '    action: migrate',
         ''
     ) -join "`n", $utf8NoBom)
@@ -189,7 +189,7 @@ Assert-Equal 'default' $cfg.sources.FileCap 'G8.2 file_cap 兜底来源标记为
 $capDecl = Join-Path $tmp 'file-cap.yaml'
 $capDeclText = @(
     'skills:',
-    '  and-localenv:',
+    '  aind-localenv:',
     '    file_cap: 123456',
     ''
 ) -join "`n"
@@ -253,7 +253,7 @@ Assert-Equal 'default' $cfg.sources.SubtreeSeconds 'G10.2 subtree_seconds 兜底
 $tuneDecl = Join-Path $tmp 'threshold.yaml'
 [IO.File]::WriteAllText($tuneDecl, @(
         'skills:',
-        '  and-localenv:',
+        '  aind-localenv:',
         '    age_days: 7',
         '    subtree_seconds: 360',
         ''
@@ -295,7 +295,7 @@ Assert-Equal 'default' $cfg.sources.ProbeDepth 'G11.6 probe_depth 兜底来源�
 $probeDecl = Join-Path $tmp 'probe.yaml'
 [IO.File]::WriteAllText($probeDecl, @(
         'skills:',
-        '  and-localenv:',
+        '  aind-localenv:',
         '    probe_depth: 2',
         '    probe_budget_seconds: 45',
         '    probe_roots:',
@@ -312,7 +312,7 @@ Assert-Equal 2 @($cfg.values.ProbeRoots).Count 'G11.10 声明面 probe_roots 覆
 $badProbeDecl = Join-Path $tmp 'probe-bad.yaml'
 [IO.File]::WriteAllText($badProbeDecl, @(
         'skills:',
-        '  and-localenv:',
+        '  aind-localenv:',
         '    probe_depth: 0',
         '    probe_budget_seconds: -5',
         ''

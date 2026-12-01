@@ -5,7 +5,7 @@
 #   - `retired`：旧名 → 现行名；`since` 记录改名生效日期。
 #   - `allow`：有意保留旧名的文件与原因（历史教训 / 退役示例 / 台账自身）。
 #   - 扫描范围：AGENTS.md / README.md / cli/README.md / norms/ / docs/ / skills/ / deploy/ /
-#     cli/templates/ / cli/src/ / <宿主装配面> 声明面（仅 andops.yaml 与 machines/*.env）；
+#     cli/templates/ / cli/src/ / <宿主装配面> 声明面（仅 aindops.yaml 与 machines/*.env）；
 #     排除 openspec/changes/**、dev-notes/**、articles/** 与 <宿主装配面>/skills 镜像副本。
 #   - `and-machine-manage` 既是历史 new 值、也是现行旧名（拆为 provision / repair / retire / observe）。
 #   - 匹配使用「前后非 [a-z0-9-]」边界，避免 `and-machine` 误命中 `and-machine-manage`。
@@ -128,8 +128,123 @@ retired:
     new: and-workitem-register / and-workitem-grade / and-workitem-close / and-workitem-dispatch
     since: 2026-11-19
 
+  # 产品名 AINDops 统一（2026-11-30）：技能前缀 and-* → aind-*
+  - old: and-article-validate
+    new: aind-article-validate
+    since: 2026-11-30
+  - old: and-design-audit
+    new: aind-design-audit
+    since: 2026-11-30
+  - old: and-env-diagnose
+    new: aind-env-diagnose
+    since: 2026-11-30
+  - old: and-env-fix
+    new: aind-env-fix
+    since: 2026-11-30
+  - old: and-env-inspect
+    new: aind-env-inspect
+    since: 2026-11-30
+  - old: and-env-tidy
+    new: aind-env-tidy
+    since: 2026-11-30
+  - old: and-env-warm
+    new: aind-env-warm
+    since: 2026-11-30
+  - old: and-feature-admit
+    new: aind-feature-admit
+    since: 2026-11-30
+  - old: and-feature-assess
+    new: aind-feature-assess
+    since: 2026-11-30
+  - old: and-feature-discard
+    new: aind-feature-discard
+    since: 2026-11-30
+  - old: and-feature-inspect
+    new: aind-feature-inspect
+    since: 2026-11-30
+  - old: and-feature-qualify
+    new: aind-feature-qualify
+    since: 2026-11-30
+  - old: and-implementation-audit
+    new: aind-implementation-audit
+    since: 2026-11-30
+  - old: and-iteration-draft
+    new: aind-iteration-draft
+    since: 2026-11-30
+  - old: and-localenv-clean
+    new: aind-localenv-clean
+    since: 2026-11-30
+  - old: and-localenv-migrate
+    new: aind-localenv-migrate
+    since: 2026-11-30
+  - old: and-machine-observe
+    new: aind-machine-observe
+    since: 2026-11-30
+  - old: and-machine-provision
+    new: aind-machine-provision
+    since: 2026-11-30
+  - old: and-machine-repair
+    new: aind-machine-repair
+    since: 2026-11-30
+  - old: and-machine-retire
+    new: aind-machine-retire
+    since: 2026-11-30
+  - old: and-norm-audit
+    new: aind-norm-audit
+    since: 2026-11-30
+  - old: and-requirement-harvest
+    new: aind-requirement-harvest
+    since: 2026-11-30
+  - old: and-upstream-audit
+    new: aind-upstream-audit
+    since: 2026-11-30
+  - old: and-workitem-close
+    new: aind-workitem-close
+    since: 2026-11-30
+  - old: and-workitem-dispatch
+    new: aind-workitem-dispatch
+    since: 2026-11-30
+  - old: and-workitem-grade
+    new: aind-workitem-grade
+    since: 2026-11-30
+  - old: and-workitem-register
+    new: aind-workitem-register
+    since: 2026-11-30
+  - old: and-worktree-audit
+    new: aind-worktree-audit
+    since: 2026-11-30
+
 allow:
-  - path: skills/and-machine-provision/references/machine-standards.md
+  - path: cli/src/opencode.ts
+    reason: 旧前缀迁移窗口兼容读（一次性）
+  - path: cli/src/project.ts
+    reason: 旧前缀安装判定兼容（一次性）
+  - path: cli/src/upgrade.ts
+    reason: 升级脚本识别旧前缀（一次性）
+  - path: cli/test/upgrade.test.mjs
+    reason: 升级测试夹具（旧前缀样例）
+  - path: skills/_shared/local_copy_sync.py
+    reason: 受管子面新旧前缀兼容（一次性）
+  - path: skills/_shared/tests/check_skill_contracts.py
+    reason: 契约守卫新旧前缀兼容（一次性）
+  - path: skills/_shared/tests/check_skill_copy_sync.py
+    reason: 副本守卫新旧前缀兼容（一次性）
+  - path: skills/_shared/tests/check_skill_residue.py
+    reason: 空壳守卫新旧前缀兼容（一次性）
+  - path: skills/_shared/tests/check_skill_self_ref.py
+    reason: 自引用守卫旧名反例
+  - path: skills/_shared/localenv/scripts/lib/config.ps1
+    reason: 旧配置键退役识别
+  - path: skills/_shared/localenv/scripts/lib/report.ps1
+    reason: 历史账本标识
+  - path: skills/_shared/localenv/tests/artifacts.test.ps1
+    reason: 历史账本测试夹具
+  - path: skills/_shared/localenv/tests/config.test.ps1
+    reason: 旧配置键退役测试夹具
+  - path: skills/_shared/localenv/tests/docs-consistency.test.ps1
+    reason: 旧 skill 名历史测试夹具
+
+  - path: skills/aind-machine-provision/references/machine-standards.md
     reason: 改名教训（and-machine → and-machine-manage）；作为反例保留
   - path: skills/_shared/tests/check_skill_self_ref.py
     reason: 改名教训（同上）；作为反例保留

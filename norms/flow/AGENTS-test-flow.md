@@ -1,6 +1,6 @@
 # AGENTS-test-flow.md 测试流程规范（流程层）
 
-> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；测试对象 / 分层 / 目录定义见 `../core/AGENTS-test.md`；加载条件：迭代准出、测试计划与证据环节（见 `../AGENTS.md` §二）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；测试对象 / 分层 / 目录定义见 `../core/AGENTS-test.md`；加载条件：迭代准出、测试计划与证据环节（见 `../AGENTS.md` §二）。
 > 类型：**规范正文**
 
 ## 一、测试计划与测试证据
@@ -24,7 +24,7 @@
 
 测试证据是测试执行的**成果物**：它记录事实、作为准出与合并门禁的输入、并留作审计证据；不进 openspec（openspec 是变更过程产物），落迭代层。
 
-- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`；master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元，收口产物不进门禁证据扫描面；**一轮 admit 一个档案袋目录**——T2 全层经显式 `EV_ROOT` 固定，判据见 `skills/and-feature-admit/references/integration-standards.md` §九）。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，不参与任何判定）：
+- **落点**：按执行单元分两类，两类内部结构一致——迭代证据落 `dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-reports/`；master 集成验证证据随 admit 档案袋落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/evidence/`（master 非迭代执行单元，收口产物不进门禁证据扫描面；**一轮 admit 一个档案袋目录**——T2 全层经显式 `EV_ROOT` 固定，判据见 `skills/aind-feature-admit/references/integration-standards.md` §九）。均按「层 × 被测单位」组织（`<执行单元>` 只是**组织标签**，不参与任何判定）：
 
   ```
   <证据根>/latest/<层>/<被测单位>/summary.json    单元 / 系统内（每个被测单位一份）
@@ -37,7 +37,7 @@
 
 - **非迭代执行单元证据面**：契约沙箱 / 违规直跑 / 散装手动验证等非迭代执行单元的证据面 = 显式 `EV_ROOT` 指定的**临时面**（不入库、不常驻、轮次即弃），[禁止] 向 `dev-notes/` 持久落证据（根回落收容已退役，史实见 `./norms/core/AGENTS-docs.md` §1.8）
 
-- **目标机运行期证据落点 = 一次性域**：测试执行**在目标机**产生原始件时，运行期 [必须] 落**一次性域**（落点与清理约定见 `./norms/flow/AGENTS-deploy.md` §五），[禁止] 直接落迭代分支工作树——工作树里长未跟踪证据会让 `git worktree remove` 在生命周期终点被拒（判据见 `skills/_shared/references/safety-redlines.md` §三）。交付时经**收证回传**入迭代 `test-reports/runs/`（义务见 `skills/and-feature-qualify/references/verify-standards.md` §七 与 `skills/and-feature-admit/references/integration-standards.md` §八）。
+- **目标机运行期证据落点 = 一次性域**：测试执行**在目标机**产生原始件时，运行期 [必须] 落**一次性域**（落点与清理约定见 `./norms/flow/AGENTS-deploy.md` §五），[禁止] 直接落迭代分支工作树——工作树里长未跟踪证据会让 `git worktree remove` 在生命周期终点被拒（判据见 `skills/_shared/references/safety-redlines.md` §三）。交付时经**收证回传**入迭代 `test-reports/runs/`（义务见 `skills/aind-feature-qualify/references/verify-standards.md` §七 与 `skills/aind-feature-admit/references/integration-standards.md` §八）。
 - **「证据不入工作树」的可验判据**（取证后就地可查，容器见 `./norms/flow/AGENTS-deploy.md` §七）：目标机该分支工作树 `git status --porcelain -uall` 输出为空即合规；非空 → 修落点后重取，[禁止] 以「工作树里的副本」替代回传。
 
 - **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/latest/**`** 内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；governance 档案袋证据是收口产物，不参与门禁寻址），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性

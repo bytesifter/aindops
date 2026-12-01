@@ -10,13 +10,13 @@
 
 | 面 | 文件 / 目录 | 归属 |
 |---|---|---|
-| 项目声明 | `<声明面根>/andops.yaml` | 项目 |
+| 项目声明 | `<声明面根>/aindops.yaml` | 项目 |
 | 机器指针 | `<声明面根>/machines/active` | 项目 / 机器 |
 | 机器事实 | `<声明面根>/machines/<machine>.env` | 机器 |
 | 项目身份 | `deploy/project.yaml` | 项目 |
 | 环境声明 | `deploy/envs/<env>.env` | 项目 |
 | 执行环境 | `<声明面根>/exec-env.local.env` | 执行机 / per-person |
-| 部署清单 | `<声明面根>/.andops-manifest.json` | CLI |
+| 部署清单 | `<声明面根>/.aindops-manifest.json` | CLI |
 
 ## 3. 优先级与缺省
 

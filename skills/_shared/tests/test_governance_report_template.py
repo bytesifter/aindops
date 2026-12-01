@@ -4,7 +4,7 @@
 只守结构与稳定性，不守报告内容：断言模板保留三个新增交接面小节、
 位置相邻关系成立、填写规则各有一条目、版本记录有对应新增行。
 
-时序（本轮治理是否真的按新小节落报告）由 `and-env-tidy` 的
+时序（本轮治理是否真的按新小节落报告）由 `aind-env-tidy` 的
 `references/governance-standards.md` 义务约束，本测试不声称校验时序。
 """
 from pathlib import Path

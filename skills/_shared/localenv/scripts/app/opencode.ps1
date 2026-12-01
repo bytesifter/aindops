@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/app/opencode
+# @component: aind-localenv/scripts/app/opencode
 # @desc:      opencode 应用状态回收适配器——五个动作：worktree 注册表去重、
 #              空壳 worktree 清理、项目归档、孤儿会话归档、数据库备份裁剪。
 #              三段式契约：Get-AppActions（声明）/ Get-AppCandidates（只读勘探）
@@ -362,7 +362,7 @@ function Write-OpenCodeRollback {
     $sb = New-Object System.Text.StringBuilder
     [void]$sb.AppendLine('-- ' + $Header)
     [void]$sb.AppendLine('-- 生成时间：' + (Get-Date).ToString('o'))
-    [void]$sb.AppendLine('-- 由 and-localenv 生成；重放该脚本即可撤销本次动作。')
+    [void]$sb.AppendLine('-- 由 aind-localenv 生成；重放该脚本即可撤销本次动作。')
     foreach ($note in @($Notes)) {
         if (-not [string]::IsNullOrWhiteSpace($note)) { [void]$sb.AppendLine('-- ' + $note) }
     }

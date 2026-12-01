@@ -1,10 +1,10 @@
-<!-- andops:snapshot from norms/core/report-contract.md @ 14f7d80ca49b -->
+<!-- andops:snapshot from norms/core/report-contract.md @ fdb010aed307 -->
 # 报告契约（Report Contract）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
+本文件是 AINDops 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、报告是什么
 
@@ -25,14 +25,14 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 | 类型 | 缝 / 线 | 生产者 | 消费者 | 生命周期 | schema |
 |---|---|---|---|---|---|
-| qualify | 交付内部 | `and-feature-qualify` | `and-feature-admit` / 人 | 单次 + 随分支提交 | `reports/qualify.md` |
-| integration | 交付 ↔ 环境 | `and-feature-admit` | 人 / 审计 | T1 骨架 → T2 追加 | `reports/integration.md` |
+| qualify | 交付内部 | `aind-feature-qualify` | `aind-feature-admit` / 人 | 单次 + 随分支提交 | `reports/qualify.md` |
+| integration | 交付 ↔ 环境 | `aind-feature-admit` | 人 / 审计 | T1 骨架 → T2 追加 | `reports/integration.md` |
 | test | 交付 ↔ 环境 | 入口 `test` | admit 门禁 | 每次运行 | `reports/test.md` |
-| governance | 环境内部 | `and-env-tidy` | `and-feature-discard` | 总览先落 → 结果补落 | `reports/governance.md` |
-| discard | 环境内部 | `and-feature-discard` | 人 | 总览 + 结果 | `reports/discard.md` |
+| governance | 环境内部 | `aind-env-tidy` | `aind-feature-discard` | 总览先落 → 结果补落 | `reports/governance.md` |
+| discard | 环境内部 | `aind-feature-discard` | 人 | 总览 + 结果 | `reports/discard.md` |
 | audit | 知识线 | 5 审计 | 人 / 流程 | 单次 | `reports/audit.md` |
-| machine | 环境 ↔ 机器 | `and-machine-provision` | `and-env-diagnose` / 人 | 单次 | `reports/machine.md` |
-| readiness | 环境 ↔ 项目 | `and-env-diagnose` | 人 | 单次 | `reports/readiness.md` |
+| machine | 环境 ↔ 机器 | `aind-machine-provision` | `aind-env-diagnose` / 人 | 单次 | `reports/machine.md` |
+| readiness | 环境 ↔ 项目 | `aind-env-diagnose` | 人 | 单次 | `reports/readiness.md` |
 
 - 一类报告一个 schema；[禁止] 一个流程自造第二套 envelope。
 - 既有完整模板（`../templates/qualify-report.md` 等）是该类 schema 的**正文骨架**；`reports/<type>.md` 只声明 envelope / 必填节 / 路径 / 生命周期，不复制正文。
@@ -42,7 +42,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | 字段 | 语义 | 例 |
 |---|---|---|
 | `time` | 报告生成时刻 | `2026-11-13 12:00:00` |
-| `app` | 应用 / projectID | `andops` |
+| `app` | 应用 / projectID | `aindops` |
 | `entry` | 执行入口 | `master worktree` / `feature worktree` / `目标机` |
 | `entry_fingerprint` | **执行指纹**（四字段对象，判据 `./safety-redlines.md` §一 + change `align-skill-entry-anchors` D5） | `{"branch":"master","worktree":"D:/code/andops","host":"dsh","session":"N/A（宿主不支持会话映射）"}` |
 | `profile` | 档位 | `delivery` / `unit-only` / `smoke` / `apply` / `report-only` |
@@ -89,8 +89,8 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | test | 迭代内 `test-reports/latest/<层>/<被测单位>/`；master 证据随 admit 档案袋 `evidence/` |
 | governance / discard | `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md` |
 | audit | 各审计 skill 的标准落点（见其 references） |
-| machine | `dev-notes/host/<hostname>/` 或机器结果落点（见 `and-machine-provision` 标准） |
-| readiness | `dev-notes/` 就绪报告落点（见 `and-env-diagnose` 标准） |
+| machine | `dev-notes/host/<hostname>/` 或机器结果落点（见 `aind-machine-provision` 标准） |
+| readiness | `dev-notes/` 就绪报告落点（见 `aind-env-diagnose` 标准） |
 
 - 落点规则以各报告 schema 为准；本表只列常用路径，不替代 schema。
 - 时间戳目录按 `./norms/core/AGENTS-docs.md` §1.8；「最新报告」按最新目录名定位，[禁止] 依赖 mtime。
@@ -109,7 +109,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 **不检查**：判断是否正确、分数是否合理、叙述是否优美——这些归流程 / 审计，不归 validator。
 
-**执行点（change closeout-evidence-chain）**：`../report.py validate` 是 **JSON 报告**校验器；**markdown 正文骨架**（`../templates/<type>-report.md`）的一致性由 `../tests/check_report_schema.py --type <type>` 校验——比对「schema 声明（`../templates/reports/<type>.md`）的必填节 / 节序 / 表列」与骨架实际形态。该检查已挂准出前置（`../../../skills/and-feature-qualify/references/verify-standards.md` §三 第 10 门），只对**本轮产出**报告执行；历史冻结报告不回改。
+**执行点（change closeout-evidence-chain）**：`../report.py validate` 是 **JSON 报告**校验器；**markdown 正文骨架**（`../templates/<type>-report.md`）的一致性由 `../tests/check_report_schema.py --type <type>` 校验——比对「schema 声明（`../templates/reports/<type>.md`）的必填节 / 节序 / 表列」与骨架实际形态。该检查已挂准出前置（`../../../skills/aind-feature-qualify/references/verify-standards.md` §三 第 10 门），只对**本轮产出**报告执行；历史冻结报告不回改。
 
 ## 八、边界
 

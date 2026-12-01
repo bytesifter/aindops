@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ================================================================
-# @component: andops-deploy-domain/tests/entry-contract
+# @component: aindops-deploy-domain/tests/entry-contract
 # @desc:      部署域入口动词契约校验（宿主侧执行；AM_CONTRACT_GUARD=1 防递归）：
 #             (5)  recycle 契约场景矩阵 —— 假 kubectl / 假 curl 桩（临时目录 PATH
 #                  注入，离线确定性，不依赖集群；判据 norms/flow/AGENTS-deploy.md §3.2）：
@@ -45,7 +45,7 @@ ENTRY="${DEPLOY_ENTRY:-${HERE}/../deploy.sh}"
 REAL_ENTRY="${ENTRY}"   # 库模式派生（ns_derive 等）恒用真实入口；ENTRY 可在用例内临时改写（如自清覆盖面断言）
 REPO_ROOT="$(cd "${HERE}/../.." && pwd)"
 BRANCH="${DEPLOY_TEST_BRANCH:-contract-$(date +%s)}"
-NS_PREFIX_NS="andops-${BRANCH}"   # 与入口派生一致（namespace=andops、ns_prefix 空）
+NS_PREFIX_NS="aindops-${BRANCH}"   # 与入口派生一致（namespace=aindops、ns_prefix 空）
 
 pass=0; fail=0; skip=0
 t() { if [ "$2" = "$3" ]; then printf '  PASS  %s\n' "$1"; pass=$((pass+1));
@@ -566,15 +566,15 @@ t "(7-c) 超时出口保留诊断转储（logs 被调用）" "1" "$(grep -q '^lo
 # 红/绿判别（TDD）：现行实现把聚合 rc 带进单单位判定（deploy.sh:931），第二个单位会被连带判 fail。
 # 判据 design.md D1「同函数修正（聚合污染）」；桩按 job 名前缀预置各自终态事实（RC_JOB_MAP / RC_JOB_FILE_MAP）。
 sync_map="${WORK}/sync.job.map"; sync_files="${WORK}/sync.job.files"
-printf '%s complete\n%s complete\n' "andops-unit-andops-" "andops-unit-cli-" >"${sync_map}"
-printf '%s 1 2 1\n%s 0 2 0\n' "andops-unit-andops-" "andops-unit-cli-" >"${sync_files}"
+printf '%s complete\n%s complete\n' "andops-unit-aindops-" "andops-unit-cli-" >"${sync_map}"
+printf '%s 1 2 1\n%s 0 2 0\n' "andops-unit-aindops-" "andops-unit-cli-" >"${sync_files}"
 reset_wait_scenario
 rc=0; RC_JOB_MAP="${sync_map}" RC_JOB_FILE_MAP="${sync_files}" \
     PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
 t "(7-d) 两单位异质结果：聚合退出码非零" "1" "${rc}"
 t "(7-d) 失败单位证据 status=fail" "fail" \
-    "$(jqf "${SANDBOX}/latest/unit/andops/summary.json" status)"
+    "$(jqf "${SANDBOX}/latest/unit/aindops/summary.json" status)"
 t "(7-d) 通过单位证据 status=pass（不受前一单位失败污染）" "pass" \
     "$(jqf "${SANDBOX}/latest/unit/cli/summary.json" status)"
 
@@ -617,7 +617,7 @@ reset_lib
 run_lib '{ mkdir -p "${ANDOPS_HOME}" && job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi" >"${ANDOPS_HOME}/submit.out"; } || { echo "SUBMIT_FAIL" >&2; exit 1; }; H="$(sed -n "1p" "${ANDOPS_HOME}/submit.out")"; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
 t "(8-a) job_submit rc=0（提交即返）" "0" "$?"
 t "(8-a) stdout 输出句柄（=Job 名）" "andops-unit-cli-deadbeef" "$(sed -n 's/^HANDLE=//p' "${OUT}" | head -1)"
-t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/andops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
+t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/aindops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
 t "(8-a) 提交走 apply（装配体已投递）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 t "(8-a) 调用序列无等待段（无 wait / 无 job 轮询；提交前同名探测不计，(17) 组专测）" "1" \
   "$( { grep -qE '^wait ' "${RC_KUB_LOG}" \
@@ -997,13 +997,13 @@ t "(11-j) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "$
 # ---- (11-k) 有在途引用不清理：另一认领锚仍引用同 fp8 -> collect 后快照保留（D6）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
-mkdir -p "${SANDBOX}/latest/systest/andops"
-printf 'andops-systest-andops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/andops/.handle"   # 在途引用
+mkdir -p "${SANDBOX}/latest/systest/aindops"
+printf 'andops-systest-aindops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/aindops/.handle"   # 在途引用
 tree_fixture_f59
 rc=0; run_collect || rc=$?
 t "(11-k) 有在途引用时 collect 仍成功" "0" "${rc}"
 t "(11-k) 快照因仍有引用而保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
-rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/andops/.handle"
+rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/aindops/.handle"
 
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
@@ -1164,18 +1164,18 @@ wreset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
 rc=0; run_wait_s --max-wait 1 --timeout 30 ANDOPS_PULSE_INTERVAL=1 || rc=$?
 t "(13-d) static 句柄 burst 尽 → rc=3" "3" "${rc}"
 
-# ---- (13-e) systest 装配体：worker 池 env 注入 + 内容去 pytest；unit/andops 装配体保留 pytest ----
+# ---- (13-e) systest 装配体：worker 池 env 注入 + 内容去 pytest；unit/aindops 装配体保留 pytest ----
 reset_lib; RC_APPLY_BODY="${WORK}/apply13s.body"; export RC_APPLY_BODY
 run_test_async_systest
 t "(13-e) systest 装配体注入 ANDOPS_SUITE_WORKERS（worker 池，design D2）" "1" "$(grep -q 'ANDOPS_SUITE_WORKERS' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(13-e) suite env 行独立成行（YAML 序列项不与前一行粘连）" "1" "$(grep -qE '^[[:space:]]*- \{name: ANDOPS_SUITE_WORKERS, value: "[0-9]+"\}$' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(13-e) systest 装配体不含 pytest 调用（替身边界修正，design D3）" "1" "$(grep -q 'python3 -m pytest' "${RC_APPLY_BODY}" && echo 0 || echo 1)"
 t "(13-e) systest 装配体含 worker 池脚本（轮转分片 + manifest）" "1" "$(grep -q 'suites-manifest' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
-t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-andops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
+t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-aindops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
 reset_lib; RC_APPLY_BODY="${WORK}/apply13u.body"; export RC_APPLY_BODY
 PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
-    bash "${ENTRY}" test --layer unit --app andops --branch "${BRANCH}" --async >/dev/null 2>&1
-t "(13-e) unit/andops 装配体保留 pytest 调用（unit 内容不动）" "1" "$(grep -q 'python3 -m pytest' "${WORK}/apply13u.body" && echo 1 || echo 0)"
+    bash "${ENTRY}" test --layer unit --app aindops --branch "${BRANCH}" --async >/dev/null 2>&1
+t "(13-e) unit/aindops 装配体保留 pytest 调用（unit 内容不动）" "1" "$(grep -q 'python3 -m pytest' "${WORK}/apply13u.body" && echo 1 || echo 0)"
 
 # ---- (13-f) suites.rc 计量格式：新格式（elapsed 列）与旧格式兼容解析；derive_verdict 层感知（design D3）----
 run_lib 'd="${ANDOPS_HOME}/dv13"; mkdir -p "$d"

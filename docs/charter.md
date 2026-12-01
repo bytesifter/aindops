@@ -1,17 +1,20 @@
-# AndOps 产品章程
+# AINDops 产品章程
 
 ## 一、定位
 
-AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发布、运营五个活动环组织产研活动，以对象登记管理每个环里出现的东西，以证据与门约束环与环之间的交接。
+**AINDops 把团队的研发规范和 AI 执行能力装进项目，让产品迭代从需求跑到交付。**
 
-本文件是 **AndOps 产品章程**，回答四个问题：**为什么做、是什么、做到哪、还差什么**。规则正文在 `../norms/` 与 `../skills/`，系统结构见 [`architecture/system-model.md`](architecture/system-model.md)，扩展与兼容见 [`architecture/compatibility.md`](architecture/compatibility.md)。本文件不承载规则，只作参照系与现状。
+五环的主语是 **AINDops 自身的产品生命周期**：AINDops 自己就是被这套环开发和运营的产品（自举）；其他产品**借用环的能力**（流程 / 入口 / 引擎）跑自己的迭代——被借用的是能力，环始终属于 AINDops。运营环的对象因此恒为 AINDops 在所有安装处的使用行为，不是宿主产品自身的线上运营。
+
+本文件是 **AINDops 产品章程**，回答四个问题：**为什么做、是什么、做到哪、还差什么**。规则正文在 `../norms/` 与 `../skills/`，系统结构见 [`architecture/system-model.md`](architecture/system-model.md)，扩展与兼容见 [`architecture/compatibility.md`](architecture/compatibility.md)。本文件不承载规则，只作参照系与现状。
 
 - **读者**：决策者、维护者、项目接入者。
 - **不覆盖**：规则正文见 `../norms/`；skill 行为见 `../skills/`；change 见 `../openspec/`；本文只作参照系与现状。
 
 ## 二、产品身份
 
-- **产品不是“能力仓库”，是“活动闭环”**：能力（规范 + skill + 工具）是定义环固化出来的耐用产物，同时又是运行其他环的生产规则。
+- **双身份**：平台身份——为其他产品的迭代提供可借用的环与能力；产品身份——自举，AINDops 自己也被这套环开发、发布与运营。
+- **产品不是“能力仓库”，是“活动组织”**：能力（规范 + skill + 工具）是定义环固化出来的耐用产物，同时又是运行其他环的生产规则。
 - **AI 是环中的执行者，不是产品的组织原则**：环按工作目的切分，不按“AI 能做什么”切分。
 - **每个环必须可判定**：没有目的、触发、对象、负责、门、处置、证据、终态的“环”，不成立。
 - **临时对象回收，成果对象固化**：迭代、分支、工作树、会话、命名空间、镜像 tag 等临时对象在环终态回收；需求、设计、规范、skill、发布版本等成果对象固化下来，进入下一轮。
@@ -23,11 +26,11 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 
 | 环 | 目的 | 触发 | 主要对象 | 负责 | 门 | 终态 | 现状 |
 |---|---|---|---|---|---|---|---|
-| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `and-requirement-harvest` / `and-workitem-register`；5 审计为传感器；`and-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
-| **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
-| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `and-machine-provision`（基础设施，历史名“机器域”）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 andops） |
-| **发布** | 把候选制品变成已发布版本 | 实现环产出候选制品，准备上线 | 制品 / 版本 / 发布审批 / 生产部署 / 回滚 | 发布能力（未实现）；`deploy/deploy.sh` 为参考 adapter | 发布审批；生产验证 | 已发布，或已回滚 | 未建 |
-| **运营** | 观测运行中的价值，处理事故，把反馈送回定义 | 生产运行、监控告警、事故、运营复盘 | 监控 / 事故 / 运营反馈 | 未建 | 事故决策；人拍板 | 反馈已记录并进入定义环 | 未建 |
+| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `aind-requirement-harvest` / `aind-workitem-register`；5 审计为传感器；`aind-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
+| **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
+| **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `aind-machine-provision`（基础设施，历史名“机器域”，仅 AINDops 自用）/ `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 AINDops） |
+| **发布** | 把候选制品变成 AINDops 的已发布版本（发布能力未来可被其他产品借用发自己的版本） | 实现环产出候选制品，准备发版 | 制品 / 版本 / 发布审批 / 发布部署 / 回滚 | 发布能力（未实现）；`deploy/deploy.sh` 为参考 adapter | 发布审批；发布验证 | 已发布，或已回滚 | 未建 |
+| **运营** | 观测 AINDops 在所有安装处的使用行为，处理使用事故，把使用反馈送回定义 | 安装 / 升级发生、使用事故、使用反馈、健康指标越线 | 安装实例（installs / manifest / drift）/ 使用行为 / 使用成本 / 使用事故 / 使用反馈 | 未建（碎片已在：分发对象、台账、审计、tidy、volume） | 事故决策；预算阈值；人拍板 | 反馈已记录并进入定义环；事故有结论 | 未建 |
 
 环境环是**并行环**，不占价值链阶段；发布环消费环境证据，运营环把反馈送回定义环。
 
@@ -39,7 +42,7 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 | 实现环：提交 / 合并 | AI | 人 / AI（按门） | — | 测试、评审、收口 |
 | 环境环：供给 / 回收 | AI | 人（按档） | 人 | 就绪、治理、回收四态 |
 | 发布环：上线 / 回滚 | AI | 人 | 人 | 审批、生产验证 |
-| 运营环：事故处置 | AI | 人 | — | 监控、事故报告 |
+| 运营环：事故处置 | AI | 人 | — | 使用运营报告、事故报告 |
 
 权限档位沿用 6 档：observe / assess / prepare / execute / gate / destroy。**判定（assess）与放行（gate）分离**：能力只出结论，放行 / 阻断由流程或入口执行。
 
@@ -64,6 +67,7 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 
 | 旧说法 | 1.3 位置 | 说明 |
 |---|---|---|
+| 产品（被做出来的对象） | 五环主语 | 五环的主语 = AINDops 自身；其他产品借用环能力跑自己的迭代；宿主产品的线上运营不在五环内 |
 | 需求 / 方案 | 定义环 | 需求与问题先进入定义，方案是定义环的输出之一 |
 | 实现 / 验证 / 收口 | 实现环 | 测试、评审、评估、合并、归档、临时对象回收都在实现环内；收口不是独立阶段 |
 | 交付（制品） | 发布环 | 候选制品是发布环的输入；不再作为独立“交付阶段” |
@@ -80,29 +84,29 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 
 **定义环（半建）**
 
-- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账；迭代三件套起草（`and-iteration-draft`，D-01 / D-02 / D-13 已交付）。
+- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账；迭代三件套起草（`aind-iteration-draft`，D-01 / D-02 / D-13 已交付）。
 - 缺：已派发需求的撤承接；能力升级意图的统一入口；评测闭环。
-- 注：需求与问题可以在实现环的 worktree 里被发现，经 `and-feature-qualify` / `and-feature-admit` 收口时回写定义环；迭代层的需求 / 方案文档由 `and-iteration-draft` 起草。
+- 注：需求与问题可以在实现环的 worktree 里被发现，经 `aind-feature-qualify` / `aind-feature-admit` 收口时回写定义环；迭代层的需求 / 方案文档由 `aind-iteration-draft` 起草。
 
 **实现环（已建）**
 
-- 已建：`and-feature-qualify` / `and-feature-assess` / `and-feature-admit`；入口测试；证据；merge gate；归档；临时对象回收。
+- 已建：`aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit`；入口测试；证据；merge gate；归档；临时对象回收。
 - 缺：在途迭代主动放弃（abandon）无通道（D-22 在册待立项）；主干撤回（revert）无通道。
 - 注：收口在实现环内，不是独立阶段。
 
 **环境环（已建）**
 
-- 已建：`and-machine-provision`（基础设施，仅 andops）/ `and-env-diagnose` / `and-worktree-audit` / `and-env-tidy` / `and-feature-discard` / `and-localenv-clean`。
+- 已建：`aind-machine-provision`（基础设施，仅 AINDops 自用）/ `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean`。
 - 缺：独立部署编排 skill（不经收口链直接部署指定分支；未登记，占位见 `reference/skill-map.md` §4）；意图驱动的废弃入口（现仅报告候选驱动的受控废弃）。
 - 注：基础设施与项目环境是两个子层；机器、runtime、registry、cluster、network、storage 属基础设施；项目、worktree、分支、会话、ns、镜像、Job、runtime 实例属项目环境。
 
-**发布环（未建）**
+**发布环（模板已定义；能力未建）**
 
-- 发布能力未实现；生产部署、发布审批、回滚、生产密钥、高可用均未建。
+- 发布能力未实现：AINDops 版本 / tag / 发布流水线（D-03 在册）；发布审批、发布部署、回滚属发布能力实现范围。发布能力未来可被其他产品借用发自己的版本。
 
-**运营环（未建）**
+**运营环（模板已定义；未建）**
 
-- 监控、事故、运营反馈未建。
+- 使用运营未建：观测 AINDops 在所有安装处的使用行为（安装实例 / 使用行为 / 使用成本 / 使用事故 / 使用反馈）。碎片已存在：分发对象（installs / manifest / drift）、台账、5 审计、tidy、体积预算；宿主产品自身的线上运营不在范围。
 
 ## 八、范围
 
@@ -116,6 +120,6 @@ AndOps 是一套**产研活动闭环系统**：以定义、实现、环境、发
 - 闭环红线：一个环以“八项判据 + 证据落点 + 终态处置”三件为准（唯一判据见 §五，三部分载体不另立判据）；只有规范 + skill + 证据、没有终态处置的，不算闭环。
 - 自举纪律：规范 / skill 变更走“旧基线 + 新规则双跑 → 独立审计 → 版本冻结”，不以新规则自证。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[reference/loops.md](reference/loops.md)（五环详情）、[reference/objects.md](reference/objects.md)（对象登记）

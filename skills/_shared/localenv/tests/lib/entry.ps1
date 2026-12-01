@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/lib/entry
+# @component: aind-localenv/tests/lib/entry
 # @desc:      测试用入口调用器——统一以 .NET Process 启动入口脚本，
 #              超时（默认 120 秒）后 taskkill /T /F 连同子进程树强杀，
 #              超时判失败（退出码 -1）并回显最后若干行 stdout/stderr。

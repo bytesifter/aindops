@@ -23,7 +23,7 @@ test("opencode profile 字段", () => {
   assert.equal(p.skillsSubdir, "skills");
   assert.equal(p.commandsSubdir, "commands");
   assert.equal(p.machinesSubdir, "machines");
-  assert.equal(p.manifestFile, ".andops-manifest.json");
+  assert.equal(p.manifestFile, ".aindops-manifest.json");
   assert.equal(hasCommandsFace(p), true);
 });
 
@@ -45,6 +45,6 @@ test("hostProfile 取已知宿主、未知宿主抛错", () => {
 });
 
 test("manifest 路径按宿主落点", () => {
-  assert.equal(projectManifestPath("proj"), path.join("proj", ".opencode", ".andops-manifest.json"));
-  assert.equal(projectManifestPath("proj", "dsh"), path.join("proj", ".dsh", ".andops-manifest.json"));
+  assert.equal(projectManifestPath("proj"), path.join("proj", ".opencode", ".aindops-manifest.json"));
+  assert.equal(projectManifestPath("proj", "dsh"), path.join("proj", ".dsh", ".aindops-manifest.json"));
 });

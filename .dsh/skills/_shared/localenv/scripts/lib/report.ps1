@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/report
+# @component: aind-localenv/scripts/lib/report
 # @desc:      证据产物——result.json + Markdown 报告、单行追加账本、
 #              建议箱（五类信号 + 证据字段 + 上限 + 观察中降级）。
 #              建议箱只写不回灌：清理判定不读建议。
@@ -14,8 +14,8 @@ if (-not (Get-Command Get-HostCleanProbeRouteNames -ErrorAction SilentlyContinue
 }
 
 # 写入侧只允许当前标识；旧标识仅读取兼容（更早两代账本行仍要读得回，[禁止] 回写）。
-$script:HostCleanLedgerSchema = 'and-localenv/ledger/1'
-$script:HostCleanSuggestionSchema = 'and-localenv/suggestions/1'
+$script:HostCleanLedgerSchema = 'aind-localenv/ledger/1'
+$script:HostCleanSuggestionSchema = 'aind-localenv/suggestions/1'
 $script:HostCleanLegacySchemas = @(
     'and-' + 'host-govern' + '/ledger/1'   # 中间代（本次改名前的标识）
     'and-' + 'host-clean' + '/ledger/1'    # 最早一代（add-host-clean-skill 时期，历史账本中仍有 1 行）

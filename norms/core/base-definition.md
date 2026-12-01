@@ -1,9 +1,9 @@
-# AndOps skill 基础定义（所有 skill 共享的运行时裁决依据）
+# AINDops skill 基础定义（所有 skill 共享的运行时裁决依据）
 > 类型：**契约**
 
-本文件是 AndOps skill 的**共享基础定义唯一权威**：所有 skill 运行时遵守本定义，用以裁决**未被写死**的「手段」选择（写死与交 AI 的边界见 `./norms/core/AGENTS-skill.md` §四）。安全底线由 `./safety-redlines.md` 单列（见 §四），本文件不复述其正文。各 skill 以指针引用本文件。
+本文件是 AINDops skill 的**共享基础定义唯一权威**：所有 skill 运行时遵守本定义，用以裁决**未被写死**的「手段」选择（写死与交 AI 的边界见 `./norms/core/AGENTS-skill.md` §四）。安全底线由 `./safety-redlines.md` 单列（见 §四），本文件不复述其正文。各 skill 以指针引用本文件。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、价值序
 
@@ -39,15 +39,15 @@
 
 ## 五、执行环境声明
 
-需要 POSIX shell 的 skill [必须] 读**执行环境声明** `<声明面根>/exec-env.local.env`（声明面根见 §六）的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `and-env-diagnose`（配置层），[禁止] 各 skill 自行按名探测。
+需要 POSIX shell 的 skill [必须] 读**执行环境声明** `<声明面根>/exec-env.local.env`（声明面根见 §六）的 `POSIX_SHELL` 作为运行命令；缺失回退 `bash`。该声明为**本机（执行机）作用域**、per-person、gitignored、不入库。发现 / 确认本机 shell 只归 `aind-env-diagnose`（配置层），[禁止] 各 skill 自行按名探测。
 
 **宿主无前置门控时的自检**：宿主可能不读 skill frontmatter 的 `metadata.requires`（如 DSH 忽略超集键）。此类宿主下，skill [必须] 在正文自检前置，缺 `POSIX_SHELL` 且 `bash` 不可用时 [必须] 报「前置不可得」并停止，[禁止] 假设 `bash` 可用（Windows 下 `bash` 可能解析到不可用的存根，[必须] 显式指向可用的 POSIX shell）。
 
 ## 六、声明面根
 
-**声明面根 = 项目内含 `andops.yaml` 的宿主目录**，候选集取 `../../norms/agents-defaults.yaml` 的 `hosts` 段（`dirs` / `marker`；默认值分离，见 `../../AGENTS.md` §六.5）。本节是规则的**唯一权威**；实现原语为 `./declaration_root.py`（Python）与 `./declaration_root.sh`（POSIX shell，两侧同一规则、同一清单源），消费方 [必须] 调原语，[禁止] 各自拼路径。
+**声明面根 = 项目内含 `aindops.yaml` 的宿主目录**，候选集取 `../../norms/agents-defaults.yaml` 的 `hosts` 段（`dirs` / `marker`；默认值分离，见 `../../AGENTS.md` §六.5）。本节是规则的**唯一权威**；实现原语为 `./declaration_root.py`（Python）与 `./declaration_root.sh`（POSIX shell，两侧同一规则、同一清单源），消费方 [必须] 调原语，[禁止] 各自拼路径。
 
-- 命中一个 → 该目录即声明面根；`andops.yaml` / `machines/` / `exec-env.local.env` / 部署清单都落在其下。
+- 命中一个 → 该目录即声明面根；`aindops.yaml` / `machines/` / `exec-env.local.env` / 部署清单都落在其下。
 - 命中两个 → **声明面分裂**，[必须] 报错并 fail-closed（给出两份路径与处置建议），[禁止] 自动删除其中一份。
 - 都不命中 → 未安装，由调用方按「未安装」处置。
 - 首个 target 决定落点；加装第二个宿主 **不迁移** 声明面，只追加技能镜像。

@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：AndOps 1.3 **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
+- **本文**：AINDops 1.3 **mode 级类型系统**的技术方案——6 档权限、流程 / 能力判据、环声明、mode 声明与 checker。
 - **读者**：skill 作者、维护者。
 - **不覆盖**：系统模型见 [`../architecture/system-model.md`](../../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../../skills/_shared/references/mode-schema.md)。
 
@@ -51,7 +51,7 @@ skill（包）
 
 ## 5. 示例
 
-`and-machine-provision`：
+`aind-machine-provision`：
 
 | mode | 类型 | 环 | 线 | 路径 | 终态 | 门 |
 |---|---|---|---|---|---|---|
@@ -60,14 +60,14 @@ skill（包）
 | act | 能力 | 环境 | 环境.基础设施 | execute | — | — |
 | retire | 流程 | 环境 | 环境.基础设施 | gate→destroy | 已退役 | G7 |
 
-`and-env-tidy`：
+`aind-env-tidy`：
 
 | mode | 类型 | 环 | 线 | 路径 | 终态 | 门 |
 |---|---|---|---|---|---|---|
 | apply | 流程 | 环境 | 环境 | observe→assess→execute | 环境收敛 | 信号/人工 |
 | report-only | 能力 | 环境 | 环境 | observe→assess | — | — |
 
-`and-feature-discard`：
+`aind-feature-discard`：
 
 | mode | 类型 | 环 | 线 | 路径 | 终态 | 门 |
 |---|---|---|---|---|---|---|
@@ -78,7 +78,7 @@ skill（包）
 
 [`../../skills/_shared/tests/check_skill_contracts.py`](../../../skills/_shared/tests/check_skill_contracts.py) 的 `mode_issues()` 当前断言：
 
-- 每个 `and-*` skill（占位除外）含 `**模式**` 表；
+- 每个 `aind-*` skill（占位除外）含 `**模式**` 表；
 - 至少一行 mode，`id` 非空且唯一；
 - 类型 ∈ {流程, 能力}；
 - 流程有终态与门；能力无终态/门，路径不含 `gate`；

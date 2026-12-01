@@ -10,7 +10,7 @@ import check_skill_contracts as guard  # noqa: E402
 
 # 合规样例：frontmatter 许可集内 + 九章齐（含 flow 家族变体标题）
 DEMO_SKILL = """---
-name: and-demo
+name: aind-demo
 version: 0.1.0
 description: demo
 metadata:
@@ -18,7 +18,7 @@ metadata:
     bins: []
 ---
 
-# and-demo
+# aind-demo
 
 ## 目标
 
@@ -77,15 +77,15 @@ def write(path: Path, text: str) -> None:
 
 def make_root(tmp_path: Path) -> Path:
     root = tmp_path
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL)
-    write(root / ".opencode" / "commands" / "and-demo.md", "demo\n")
-    write(root / ".opencode" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL)
+    write(root / ".opencode" / "commands" / "aind-demo.md", "demo\n")
+    write(root / ".opencode" / "skills" / "aind-demo" / "SKILL.md", "demo\n")
     write(
         root / "norms" / "retired-names.yaml",
         yaml.safe_dump(
             {
                 "retired": [
-                    {"old": "legacy-skill", "new": "and-demo", "since": "2026-10-20"}
+                    {"old": "legacy-skill", "new": "aind-demo", "since": "2026-10-20"}
                 ],
                 "allow": [],
             },
@@ -113,7 +113,7 @@ def test_clean(monkeypatch, tmp_path):
 
 def test_missing_mode_table_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "**模式**（`profile` / `action` 选择）：\n\n"
         "| mode | 类型 | 线 | 路径 | 终态 | 门 | 契约 |\n"
         "|------|------|----|------|------|----|------|\n"
@@ -124,7 +124,7 @@ def test_missing_mode_table_flagged(monkeypatch, tmp_path):
 
 def test_capability_with_gate_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
         "| `demo` | 能力 | 交付 | execute | — | demo | — |"))
     issues = guard.mode_issues()
@@ -133,7 +133,7 @@ def test_capability_with_gate_flagged(monkeypatch, tmp_path):
 
 def test_invalid_line_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
         "| `demo` | 流程 | 未知 | execute→gate | 已就绪 | demo | — |"))
     issues = guard.mode_issues()
@@ -142,7 +142,7 @@ def test_invalid_line_flagged(monkeypatch, tmp_path):
 
 def test_invalid_path_token_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
         "| `demo` | 流程 | 交付 | execute→unknown | 已就绪 | demo | — |"))
     issues = guard.mode_issues()
@@ -151,7 +151,7 @@ def test_invalid_path_token_flagged(monkeypatch, tmp_path):
 
 def test_invalid_contract_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | — |",
         "| `demo` | 流程 | 交付 | execute→gate | 已就绪 | demo | foo |"))
     issues = guard.mode_issues()
@@ -160,7 +160,7 @@ def test_invalid_contract_flagged(monkeypatch, tmp_path):
 
 def test_skill_type_label_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "## 目标\n\ndemo\n", "## 目标\n\n流程类\n"))
     issues = guard.mode_issues()
     assert any("skill 级类型标签" in item for item in issues)
@@ -168,7 +168,7 @@ def test_skill_type_label_flagged(monkeypatch, tmp_path):
 
 def test_missing_chapter_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "## 反触发\n\ndemo\n\n## 与共享模块的协作边界\n\ndemo\n", ""))
     issues = guard.chapter_issues()
     flagged = "；".join(issues)
@@ -179,7 +179,7 @@ def test_missing_chapter_flagged(monkeypatch, tmp_path):
 
 def test_frontmatter_superset_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "metadata:\n", "cliHelp: \"python3 x.py\"\nmetadata:\n").replace(
         "  requires:\n    bins: []\n", "  requires:\n    bins: []\n  extra: 1\n"))
     issues = guard.frontmatter_issues()
@@ -191,14 +191,14 @@ def test_frontmatter_superset_flagged(monkeypatch, tmp_path):
 
 def test_frontmatter_distribute_allowed(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "  requires:\n    bins: []\n", "  requires:\n    bins: []\n  distribute: false\n"))
     assert guard.frontmatter_issues() == []
 
 
 def test_placeholder_self_declared_exempt(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md", DEMO_SKILL.replace(
+    write(root / "skills" / "aind-demo" / "SKILL.md", DEMO_SKILL.replace(
         "description: demo\n", "description: 【占位·未实现】demo\n").replace(
         "metadata:\n  requires:\n    bins: []\n---\n", "---\n").replace(
         "## 执行入口\n\ndemo\n\n", ""))
@@ -225,40 +225,40 @@ def test_allow_exempts(monkeypatch, tmp_path):
 def test_four_surface_mismatch(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(
-        root / "skills" / "and-demo" / "SKILL.md",
-        "---\nname: and-other\nversion: 0.1.0\ndescription: demo\n---\n",
+        root / "skills" / "aind-demo" / "SKILL.md",
+        "---\nname: aind-other\nversion: 0.1.0\ndescription: demo\n---\n",
     )
     issues = guard.four_surface_issues()
-    assert any("name=and-other" in issue for issue in issues)
+    assert any("name=aind-other" in issue for issue in issues)
 
 
 def test_four_surface_ignores_spec_dir(monkeypatch, tmp_path):
     """specs 机制退役回归：spec 目录存在与否不再进四面检查。"""
     root = setup_root(monkeypatch, tmp_path)
     write(
-        root / "openspec" / "specs" / "and-demo" / "spec.md",
-        "# and-demo Specification\n\n## Purpose\n\nA demo.\n",
+        root / "openspec" / "specs" / "aind-demo" / "spec.md",
+        "# aind-demo Specification\n\n## Purpose\n\nA demo.\n",
     )
-    write(root / "openspec" / "specs" / "and-orphan" / "spec.md", "x\n")
+    write(root / "openspec" / "specs" / "aind-orphan" / "spec.md", "x\n")
     assert guard.four_surface_issues() == []
 
 
 def test_placeholder_skipped(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(
-        root / "skills" / "and-version-release" / "SKILL.md",
-        "---\nname: and-version-release\nversion: 0.0.0\ndescription: placeholder\n---\n",
+        root / "skills" / "aind-version-release" / "SKILL.md",
+        "---\nname: aind-version-release\nversion: 0.0.0\ndescription: placeholder\n---\n",
     )
-    write(root / ".opencode" / "commands" / "and-version-release.md", "placeholder\n")
-    write(root / ".opencode" / "skills" / "and-version-release" / "SKILL.md", "placeholder\n")
+    write(root / ".opencode" / "commands" / "aind-version-release.md", "placeholder\n")
+    write(root / ".opencode" / "skills" / "aind-version-release" / "SKILL.md", "placeholder\n")
     issues = guard.four_surface_issues()
-    assert not any("and-version-release" in issue for issue in issues)
+    assert not any("aind-version-release" in issue for issue in issues)
 
 
 def test_modality_md_hit(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(
-        root / "skills" / "and-demo" / "references" / "std.md",
+        root / "skills" / "aind-demo" / "references" / "std.md",
         "调用方 SHALL 停下报告。\n",
     )
     issues = guard.modality_issues()
@@ -269,7 +269,7 @@ def test_modality_md_hit(monkeypatch, tmp_path):
 def test_modality_md_code_span_and_fence_exempt(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     write(
-        root / "skills" / "and-demo" / "references" / "std.md",
+        root / "skills" / "aind-demo" / "references" / "std.md",
         "提及 `SHALL` 词表本身不算；\n\n"
         "```text\n"
         "MUST inside fence\n"
@@ -280,7 +280,7 @@ def test_modality_md_code_span_and_fence_exempt(monkeypatch, tmp_path):
 
 def test_dsh_mirror_without_commands_face_passes(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / ".dsh" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    write(root / ".dsh" / "skills" / "aind-demo" / "SKILL.md", "demo\n")
     # dsh 无命令面：不产生「缺 command」项；副本存在即满足 I1
     assert guard.four_surface_issues() == []
 
@@ -294,7 +294,7 @@ def test_dsh_face_without_copy_flagged(monkeypatch, tmp_path):
 
 def test_dsh_mirror_without_commands_face_passes(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / ".dsh" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    write(root / ".dsh" / "skills" / "aind-demo" / "SKILL.md", "demo\n")
     # dsh 无命令面：不产生「缺 command」项；副本存在即满足 I1
     assert guard.four_surface_issues() == []
 
@@ -308,7 +308,7 @@ def test_dsh_face_without_copy_flagged(monkeypatch, tmp_path):
 
 def test_dsh_mirror_without_commands_face_passes(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    write(root / ".dsh" / "skills" / "and-demo" / "SKILL.md", "demo\n")
+    write(root / ".dsh" / "skills" / "aind-demo" / "SKILL.md", "demo\n")
     # dsh 无命令面：不产生「缺 command」项；副本存在即满足 I1
     assert guard.four_surface_issues() == []
 
@@ -351,7 +351,7 @@ def _replace_input_section(text: str, new_section: str) -> str:
 def test_input_table_missing_flagged(monkeypatch, tmp_path):
     """入参章无表 -> I6a 红（章存在不再是充分条件）。"""
     root = setup_root(monkeypatch, tmp_path)
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\ndemo\n\n"))
     issues = guard.chapter_issues()
     assert any("入参" in i and "表" in i for i in issues), issues
@@ -363,7 +363,7 @@ def test_input_table_missing_column_flagged(monkeypatch, tmp_path):
     table = ("| 参数 | 必填 | 默认 | 类型 | 引擎绑定 |\n"
              "|------|------|------|------|----------|\n"
              "| `--scope` | 可选 | `—` | 枚举 | 不适用（无引擎消费面） |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     issues = guard.chapter_issues()
     assert any("缺席行为" in i for i in issues), issues
@@ -374,7 +374,7 @@ def test_input_table_required_value_outside_closure_flagged(monkeypatch, tmp_pat
     root = setup_root(monkeypatch, tmp_path)
     table = (INPUT_HEADER +
              "| `--scope` | 必须 | `—` | 枚举 | 不适用（无引擎消费面） | 取声明默认 |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     issues = guard.chapter_issues()
     assert any("必填" in i for i in issues), issues
@@ -386,7 +386,7 @@ def test_input_table_absence_behavior_blank_or_vague_flagged(monkeypatch, tmp_pa
     for cell in ("", "视情况"):
         table = (INPUT_HEADER +
                  f"| `--scope` | 必填 | `—` | 枚举 | 不适用（无引擎消费面） | {cell} |\n")
-        write(root / "skills" / "and-demo" / "SKILL.md",
+        write(root / "skills" / "aind-demo" / "SKILL.md",
               _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
         issues = guard.chapter_issues()
         assert any("缺席行为" in i for i in issues), (cell, issues)
@@ -408,7 +408,7 @@ def test_binding_script_missing_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
     table = (INPUT_HEADER +
              "| `--item` | 必填 | `—` | 编号 | `skills/_shared/nope.py --item` | 停止并报原因 |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     issues = guard.binding_issues()
     assert any("nope.py" in i for i in issues), issues
@@ -420,7 +420,7 @@ def test_binding_flag_not_in_script_flagged(monkeypatch, tmp_path):
                   "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--item')\n")
     table = (INPUT_HEADER +
              "| `--items` | 必填 | `—` | 编号 | `skills/_shared/engine.py --items` | 停止并报原因 |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     issues = guard.binding_issues()
     assert any("--items" in i for i in issues), issues
@@ -437,7 +437,7 @@ def test_binding_positive_switch_flag_passes(monkeypatch, tmp_path):
                   "import argparse\nap.add_argument('--item', action='append')\n")
     table = (INPUT_HEADER +
              "| `--item` | 必填 | `—` | 编号 | `skills/_shared/engine.py --item` | 停止并报原因 |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     assert guard.binding_issues() == []
 
@@ -450,7 +450,7 @@ def test_binding_verb_form_passes(monkeypatch, tmp_path):
                   "      --async) async=1; shift ;;\n    esac\n  done\n}\n")
     table = (INPUT_HEADER +
              "| `--async` | 可选 | `—` | 布尔 | `deploy/deploy.sh test --async` | 取声明默认 |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     assert guard.binding_issues() == []
 
@@ -462,7 +462,7 @@ def test_binding_comment_only_mention_flagged(monkeypatch, tmp_path):
                   "# 历史参数 --legacy 已迁移，勿用\nX = 1\n")
     table = (INPUT_HEADER +
              "| `--legacy` | 可选 | `—` | 文本 | `skills/_shared/engine.py --legacy` | 取声明默认 |\n")
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           _replace_input_section(DEMO_SKILL, "## 入参\n\n" + table))
     issues = guard.binding_issues()
     assert any("--legacy" in i for i in issues), issues
@@ -484,24 +484,24 @@ def _anchor_row(skill: str, domain: str = "object", mech: str = "无（仅指认
 
 
 def test_anchor_missing_skill_flagged(monkeypatch, tmp_path):
-    """skills/ 下有 and-* 目录但权威表未收录 -> 红（未入表）。"""
+    """skills/ 下有 aind-* 目录但权威表未收录 -> 红（未入表）。"""
     root = setup_root(monkeypatch, tmp_path)
-    _write_anchors(root, [_anchor_row("and-ghost")])
+    _write_anchors(root, [_anchor_row("aind-ghost")])
     issues = guard.entry_anchor_issues()
-    assert any("and-demo" in i for i in issues), issues
+    assert any("aind-demo" in i for i in issues), issues
 
 
 def test_anchor_extra_row_flagged(monkeypatch, tmp_path):
     """权威表收录非 skills/ 目录 -> 红。"""
     root = setup_root(monkeypatch, tmp_path)
-    _write_anchors(root, [_anchor_row("and-demo"), _anchor_row("and-ghost")])
+    _write_anchors(root, [_anchor_row("aind-demo"), _anchor_row("aind-ghost")])
     issues = guard.entry_anchor_issues()
-    assert any("and-ghost" in i for i in issues), issues
+    assert any("aind-ghost" in i for i in issues), issues
 
 
 def test_anchor_domain_outside_closure_flagged(monkeypatch, tmp_path):
     root = setup_root(monkeypatch, tmp_path)
-    _write_anchors(root, [_anchor_row("and-demo", domain="feature")])
+    _write_anchors(root, [_anchor_row("aind-demo", domain="feature")])
     issues = guard.entry_anchor_issues()
     assert any("锚点域" in i for i in issues), issues
 
@@ -509,7 +509,7 @@ def test_anchor_domain_outside_closure_flagged(monkeypatch, tmp_path):
 def test_anchor_governance_without_mechanical_face_flagged(monkeypatch, tmp_path):
     """governance 域 [必须] 有机械面（G1 / Step 0），「无」非法。"""
     root = setup_root(monkeypatch, tmp_path)
-    _write_anchors(root, [_anchor_row("and-demo", domain="governance", mech="无（仅指认 + 指纹）")])
+    _write_anchors(root, [_anchor_row("aind-demo", domain="governance", mech="无（仅指认 + 指纹）")])
     issues = guard.entry_anchor_issues()
     assert any("governance" in i for i in issues), issues
 
@@ -517,11 +517,11 @@ def test_anchor_governance_without_mechanical_face_flagged(monkeypatch, tmp_path
 def test_anchor_fingerprint_clause_required_when_no_mechanical_face(monkeypatch, tmp_path):
     """机械面为「无（仅指认 + 指纹）」时入口章须含指纹义务句。"""
     root = setup_root(monkeypatch, tmp_path)
-    _write_anchors(root, [_anchor_row("and-demo")])
+    _write_anchors(root, [_anchor_row("aind-demo")])
     # DEMO_SKILL 入口章无指纹义务句
     issues = guard.entry_anchor_issues()
     assert any("指纹" in i for i in issues), issues
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           DEMO_SKILL.replace("## 执行入口\n\ndemo\n",
                              "## 执行入口\n\ndemo\n\n- [必须] 报告落 `entry_fingerprint`。\n"))
     assert guard.entry_anchor_issues() == []
@@ -531,7 +531,7 @@ def test_anchor_dangling_pointer_flagged(monkeypatch, tmp_path):
     """入口章引用 §一 权威表但表不含自身 -> 悬空指针。"""
     root = setup_root(monkeypatch, tmp_path)
     _write_anchors(root, [])
-    write(root / "skills" / "and-demo" / "SKILL.md",
+    write(root / "skills" / "aind-demo" / "SKILL.md",
           DEMO_SKILL.replace("## 执行入口\n\ndemo\n",
                              "## 执行入口\n\n按 `../_shared/references/safety-redlines.md` §一 执行。\n"))
     issues = guard.entry_anchor_issues()
@@ -547,7 +547,7 @@ def _version_root(monkeypatch, tmp_path: Path, version_line: str) -> Path:
         "version: 0.1.0\n", version_line + "\n")
     if version_line is None:
         text = DEMO_SKILL.replace("version: 0.1.0\n", "")
-    write(root / "skills" / "and-demo" / "SKILL.md", text)
+    write(root / "skills" / "aind-demo" / "SKILL.md", text)
     return root
 
 

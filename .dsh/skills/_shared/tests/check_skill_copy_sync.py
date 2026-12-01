@@ -4,7 +4,7 @@
 目标集合 = 宿主目录存在者的 `<host>/skills/`（`.opencode/skills/`、`.dsh/skills/`）。
 不一致 -> 运行期读的是旧契约（等于没改）。修复按层分场景：
 - feature worktree：`python skills/_shared/local_copy_sync.py`（本地镜像，当前 worktree 自举）
-- master 主工作树：`and update`（正源再生）
+- master 主工作树：`aind update`（正源再生）
 """
 import filecmp
 import sys
@@ -22,14 +22,14 @@ def mirror_dirs():
 
 
 def walk(base):
-    """只遍历 AndOps 管理的面：顶层 `and-*/` 与 `_shared/`（其余生态 skill 不属本副本）。"""
+    """只遍历 AINDops 管理的面：顶层 `aind-*/` 与 `_shared/`（其余生态 skill 不属本副本）。"""
     out = set()
     if not base.is_dir():
         return out
     for entry in sorted(base.iterdir()):
         if not entry.is_dir():
             continue
-        if not (entry.name.startswith("and-") or entry.name == "_shared"):
+        if not (entry.name.startswith("aind-") or entry.name == "_shared"):
             continue
         for p in entry.rglob("*"):
             if p.is_file() and not any(part in SKIP for part in p.parts):

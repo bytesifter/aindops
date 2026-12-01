@@ -1,9 +1,9 @@
 # 规范归属契约（Norm Ownership Contract）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **规范归属 / 分发 / 基址**的跨体系契约。**层归属与成员只在根 `../../AGENTS.md` §二 维护**（§六.1）；分发动作归 `../../cli/README.md`（§六.9 工具契约）；本文件只定义基址、送达与校验语义，不复述层清单与规范正文。
+本文件是 AINDops 2.x **规范归属 / 分发 / 基址**的跨体系契约。**层归属与成员只在根 `../../AGENTS.md` §二 维护**（§六.1）；分发动作归 `../../cli/README.md`（§六.9 工具契约）；本文件只定义基址、送达与校验语义，不复述层清单与规范正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、归属（指针）
 
@@ -16,16 +16,16 @@
 ## 二、基址与送达
 
 ```text
-core / flow / team：住 AndOps 仓，项目根 AGENTS.md 单源指针送达
-                     （{{ANDOPS_REPO}}/AGENTS.md → norms/{core,flow,team}/）
-                     and init 脚手架指针；and update 刷新指针；[禁止] 复制规范正文进项目
-project：随项目走，住 <项目>/norms/project/；and init 建目录，and update 不写其中内容
-取值：norms/agents-defaults.yaml 在 AndOps 仓；项目以声明面覆盖（andops.yaml / config context / machines）
+core / flow / team：住 AINDops 仓，项目根 AGENTS.md 单源指针送达
+                     （{{AINDOPS_REPO}}/AGENTS.md → norms/{core,flow,team}/）
+                     aind init 脚手架指针；aind update 刷新指针；[禁止] 复制规范正文进项目
+project：随项目走，住 <项目>/norms/project/；aind init 建目录，aind update 不写其中内容
+取值：norms/agents-defaults.yaml 在 AINDops 仓；项目以声明面覆盖（aindops.yaml / config context / machines）
 快照：core 契约在 skills/_shared/references/ 为生成物（[禁止] 手改），供跨机 / 源仓不可达时读
 ```
 
-- 两基址：**AndOps 仓**（core / flow / team）与**项目目录**（project）；skill 指针 [必须] 标 `[core]` / `[team]` / `[project]`。
-- [禁止] 用 `and update` 覆盖项目层内容；[禁止] 把 core / flow / team 复制进项目（会漂移）。
+- 两基址：**AINDops 仓**（core / flow / team）与**项目目录**（project）；skill 指针 [必须] 标 `[core]` / `[team]` / `[project]`。
+- [禁止] 用 `aind update` 覆盖项目层内容；[禁止] 把 core / flow / team 复制进项目（会漂移）。
 
 ## 三、偏离与冲突
 
@@ -40,13 +40,13 @@ project：随项目走，住 <项目>/norms/project/；and init 建目录，and 
 
 ```text
 <项目>/AGENTS.md
-  +-- core: {{ANDOPS_REPO}}/AGENTS.md       （core / flow / team 路由）
+  +-- core: {{AINDOPS_REPO}}/AGENTS.md       （core / flow / team 路由）
   +-- project: ./norms/project/AGENTS-*.md  （项目特例；缺目录按「未声明」）
-  +-- declarations: openspec/config.yaml context / <宿主>/andops.yaml / machines / deploy/project.yaml
+  +-- declarations: openspec/config.yaml context / <宿主>/aindops.yaml / machines / deploy/project.yaml
 ```
 
 - [禁止] 只写 core 指针而漏 project 指针；[禁止] 把团队层或项目层内容并进指针文件。
-- 旧版「纯指针」根 AGENTS.md 与旧 `norms/business/` + `norms/defaults/` 副本视为 3.x BREAKING，由 `and update` 一次性迁移（已改副本转入 `norms/project/`，未改删除）。
+- 旧版「纯指针」根 AGENTS.md 与旧 `norms/business/` + `norms/defaults/` 副本视为 3.x BREAKING，由 `aind update` 一次性迁移（已改副本转入 `norms/project/`，未改删除）。
 
 ## 五、校验
 

@@ -62,23 +62,23 @@ def test_lifecycle_session_close_disposition_allows_authorized_delete():
 def test_lifecycle_archive_session_executor_includes_skills_and_tool():
     text = _read("skills/_shared/references/lifecycle-object-contract.md")
     cells = _row(text, "| archive-session |")
-    assert "and-feature-admit" in cells[4]
-    assert "and-env-tidy" in cells[4]
+    assert "aind-feature-admit" in cells[4]
+    assert "aind-env-tidy" in cells[4]
     assert "工具" in cells[4]
     assert "人" in cells[4]
 
 
 def test_lifecycle_delete_session_action_row():
     """F-172（重裁 F-94 D1）：`delete-session` 归 discard **单 owner**（phase=discard、
-    executor 仅 and-feature-discard），前置增「闲置 ≥ `idle_days`（删除时刻复验实时值）」。"""
+    executor 仅 aind-feature-discard），前置增「闲置 ≥ `idle_days`（删除时刻复验实时值）」。"""
     text = _read("skills/_shared/references/lifecycle-object-contract.md")
     cells = _row(text, "| delete-session |")
     assert len(cells) == 10
     assert cells[1] == "discard"
     assert cells[2] == "session"
     assert cells[3] == "deleted"
-    assert "and-feature-discard" in cells[4]
-    assert "and-env-tidy" not in cells[4]
+    assert "aind-feature-discard" in cells[4]
+    assert "aind-env-tidy" not in cells[4]
     assert "archive-session" in cells[5]
     assert "代码工作已入 git" in cells[5]
     assert "idle_days" in cells[5]
@@ -107,8 +107,8 @@ def test_docs_reclaim_projection_matches_contract():
 
 def test_admit_archives_via_tool_before_worktree_removal():
     paths = (
-        "skills/and-feature-admit/SKILL.md",
-        "skills/and-feature-admit/references/integration-standards.md",
+        "skills/aind-feature-admit/SKILL.md",
+        "skills/aind-feature-admit/references/integration-standards.md",
     )
     for rel in paths:
         text = _read(rel)
@@ -129,7 +129,7 @@ def test_admit_archives_via_tool_before_worktree_removal():
 def test_tidy_archives_and_hands_off_sessions_via_tool():
     """F-172：tidy 只做可恢复动作（归档 + 出候选批清单 + 显式交接 discard），**不执行实删**；
     宿主工具仍是唯一归档通道、[禁止] 未经授权删。"""
-    skill_rel = "skills/and-env-tidy/SKILL.md"
+    skill_rel = "skills/aind-env-tidy/SKILL.md"
     gs_rel = "norms/flow/governance-standards.md"
     for rel in (skill_rel, gs_rel):
         text = _read(rel)

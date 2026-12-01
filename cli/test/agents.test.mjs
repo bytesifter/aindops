@@ -15,7 +15,7 @@ import {
 } from "../dist/agents.js";
 
 function legacyText(projectName, repoPath) {
-  return `# ${projectName}\n\n本项目遵循团队规范体系（AndOps）：\n${repoPath}/AGENTS.md\n\n${LEGACY_BODY[1]}\n`;
+  return `# ${projectName}\n\n本项目遵循团队规范体系（AINDops）：\n${repoPath}/AGENTS.md\n\n${LEGACY_BODY[1]}\n`;
 }
 
 async function setup() {
@@ -42,17 +42,17 @@ test("规范化：BOM / CRLF / 尾随空白 / 尾部空行等价同哈希", () =
 });
 
 test("legacy 判定：标题 / 仓库路径可变，额外正文或缺失正文不通过", () => {
-  assert.equal(isLegacyPointer(legacyText("proj", "D:/code/andops")), true);
-  assert.equal(isLegacyPointer(legacyText("renamed", "E:/other/andops")), true);
+  assert.equal(isLegacyPointer(legacyText("proj", "D:/code/aindops")), true);
+  assert.equal(isLegacyPointer(legacyText("renamed", "E:/other/aindops")), true);
   assert.equal(
-    isLegacyPointer(legacyText("proj", "https://example.com/andops")),
+    isLegacyPointer(legacyText("proj", "https://example.com/aindops")),
     true,
   );
   assert.equal(
-    isLegacyPointer(`${legacyText("proj", "D:/code/andops")}\n额外自定义规范\n`),
+    isLegacyPointer(`${legacyText("proj", "D:/code/aindops")}\n额外自定义规范\n`),
     false,
   );
-  assert.equal(isLegacyPointer("# proj\n\n本项目遵循团队规范体系（AndOps）：\n"), false);
+  assert.equal(isLegacyPointer("# proj\n\n本项目遵循团队规范体系（AINDops）：\n"), false);
   assert.equal(isLegacyPointer(`${POINTER_MARKER}\n${legacyText("proj", "D:/x")}`), false);
 });
 
@@ -122,7 +122,7 @@ test("分类：标记但无哈希时 refresh", async () => {
 test("分类：legacy 指针 refresh，自定义内容 blocked", async () => {
   const { root, repo, project } = await setup();
   const agents = path.join(project, "AGENTS.md");
-  await fs.writeFile(agents, legacyText("proj", "D:/code/andops"), "utf8");
+  await fs.writeFile(agents, legacyText("proj", "D:/code/aindops"), "utf8");
   assert.equal(
     (await classifyAgents({ repoRoot: repo, targetDir: project, manifestSha: null })).action,
     "refresh",

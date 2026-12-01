@@ -154,16 +154,16 @@ layout:
     │       ├── README.md              # 身份锚（声明「考古还原，非当期产物」）
     │       ├── legacy/                # 历史文档：legacy/<树名>/<change名>/ 保留当时形态（树名 = requirements / proposals / test-plans）
     │       └── test-reports/          # 该迭代历史证据（<单位>/<层> 原样搬入）
-    ├── analysis/                      # 分析动作（and-worktree-audit + 人工）
+    ├── analysis/                      # 分析动作（aind-worktree-audit + 人工）
     │   └── <YYYYMMDD>-<主题>/
     │       └── report.md              # 分析报告（基调「假设 -> 数据 -> 判决」，权威见 AGENTS-docs.md §1.8）
-    ├── governance/                    # 治理动作（and-env-tidy / and-feature-admit / and-feature-discard；三类混居靠报告头部标识区分）
+    ├── governance/                    # 治理动作（aind-env-tidy / aind-feature-admit / aind-feature-discard；三类混居靠报告头部标识区分）
     │   └── <YYYYmmdd-HHMMSS>/
-    │       ├── report.md              # 环境治理见 and-env-tidy/references/governance-standards.md §八；集成收口见 and-feature-admit/references/integration-standards.md §八
+    │       ├── report.md              # 环境治理见 aind-env-tidy/references/governance-standards.md §八；集成收口见 aind-feature-admit/references/integration-standards.md §八
     │       └── evidence/              # master 集成验证证据（档案袋平铺，不设 latest/ 指针层；权威见 AGENTS-test-flow.md §1.2）
     │           ├── <层>/<被测单位>/   # summary.json + report.md（e2e 整项目一份）
     │           └── runs/              # 目标机执行留档回传：<时间戳>-<指纹前 7 位>/
-    ├── host/                          # 主机治理运行证据（落点规则随 and-localenv-clean / and-localenv-migrate）
+    ├── host/                          # 主机治理运行证据（落点规则随 aind-localenv-clean / aind-localenv-migrate）
     │   └── <hostname>/
   notebook: |
     notebook/
@@ -206,13 +206,13 @@ deploy:
   # wait 动词（异步测试等待）预算缺省：
   #   pulse_interval —— 事件脉搏轮询节拍（秒）；
   #   burst_wait —— 单次 burst 等待预算缺省（秒，到期仍在跑 rc=3 节拍非错误，消费方驱动下一轮 burst）。
-  # 消费面：deploy/deploy.sh def_deploy_key（缺键时入口内置兜底）；ANDOPS_PULSE_INTERVAL 为测试缝，
+  # 消费面：deploy/deploy.sh def_deploy_key（缺键时入口内置兜底）；AINDOPS_PULSE_INTERVAL 为测试缝，
   # 仅测试注入不入契约面。语义权威见 deploy/README.md wait 动词条目。
   pulse_interval: 10
   burst_wait: 300
   # 测试 Job 持有期（秒）：终态后由 apiserver 自动删除（ttlSecondsAfterFinished），与流程是否走完无关。
   # 下限 = Job 自身 activeDeadlineSeconds(3600) + 收证窗口 120s——失败现场必须先收证再销毁。
-  # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；ANDOPS_JOB_TTL 为测试缝。
+  # 消费面：deploy/deploy.sh（缺键时入口内置兜底 7200；低于下限直接 die）；AINDOPS_JOB_TTL 为测试缝。
   # 语义权威见 norms/flow/AGENTS-deploy.md §八「集群一次性负载」与 deploy/README.md test 动词条目。
   job_ttl: 7200
   # 目标机一次性域回收的年龄门（天）：`prune --scope tmp` 只枚举 mtime 超过该天数的域目录与根级一次性件；
@@ -225,8 +225,8 @@ deploy:
   contract_ns_reclaim_age_days: 7
   # 测试 Job 的资源申报（F-170 / design D5）：只申报 requests，[禁止] 声明 limits
   # （limits 的 cgroup 节流与容器内 OOM-kill 会造成「junit 残缺 + 连锁红」，先例见 myagent 入口）。
-  # 消费面：deploy/deploy.sh（缺键兜底 cpu 500m / memory 512Mi）；ANDOPS_JOB_CPU_REQUEST /
-  # ANDOPS_JOB_MEM_REQUEST 为测试缝。语义权威见 norms/flow/AGENTS-deploy.md §三。
+  # 消费面：deploy/deploy.sh（缺键兜底 cpu 500m / memory 512Mi）；AINDOPS_JOB_CPU_REQUEST /
+  # AINDOPS_JOB_MEM_REQUEST 为测试缝。语义权威见 norms/flow/AGENTS-deploy.md §三。
   job_cpu_request: 500m
   job_mem_request: 512Mi
   # 卡死 pod 回收的宽限（秒）：判据 = pod 属 Job 且 now > startTime + activeDeadlineSeconds + 该宽限，
@@ -239,8 +239,8 @@ deploy:
   #   workers_max —— 控制律 N 钳位上界；
   #   stage_target_seconds —— 阶段目标耗时（秒，报告对照列用，不阻断；初值 4 分钟，按真实数据修订）；
   #   tuning_window —— 控制律取样的历史轮数 K（中位数窗口）。
-  # 消费面：deploy/deploy.sh def_deploy_key / 控制律模块（缺键时入口内置兜底）；ANDOPS_SUITE_WORKERS /
-  # ANDOPS_SUITE_TIMEOUT 为测试缝，仅测试注入不入契约面。语义权威见 deploy/README.md test 动词条目。
+  # 消费面：deploy/deploy.sh def_deploy_key / 控制律模块（缺键时入口内置兜底）；AINDOPS_SUITE_WORKERS /
+  # AINDOPS_SUITE_TIMEOUT 为测试缝，仅测试注入不入契约面。语义权威见 deploy/README.md test 动词条目。
   suite_workers: 4
   suite_timeout_seconds: 600
   workers_max: 8
@@ -253,7 +253,7 @@ deploy:
 # 用途：机器域（`<声明面根>/machines/<machine>.env` 那张面）的**缺省值**的唯一落点。
 #       项目/机器以自身声明面覆盖；本段只提供缺省，[禁止] 在此写项目特有值。
 # 消费者：机器域四 skill（provision / repair / observe / retire；口径见 norms/flow/AGENTS-deploy.md §九 与
-#       skills/and-machine-provision/references/machine-standards.md）。
+#       skills/aind-machine-provision/references/machine-standards.md）。
 # 读取：`norms/` 不随安装分发到项目，故由**调用方（AI）读本段后经 env 注入**；
 #       供给脚本不再自带版本默认，缺失即报错（见 change align-machine-domain-value-flow）。
 # 纪律：[禁止] 在本段写**派生式**（值含变量的表达式，如 `${HOST}:5000`）——
@@ -265,14 +265,14 @@ machine:
   arch: amd64
   registry_port: 5000
   registry_ui_port: 5001
-  # 组件自证指标（消费者级归因；仅回环，见 skills/and-machine-provision/references/machine-standards.md §4.12）
+  # 组件自证指标（消费者级归因；仅回环，见 skills/aind-machine-provision/references/machine-standards.md §4.12）
   containerd_metrics_addr: 127.0.0.1:1338
   registry_metrics_port: 5002
-  cache_dir: /var/cache/andops-prep
+  cache_dir: /var/cache/aindops-prep
   registry_data_dir: /srv/registry
   local_path_dir: /opt/local-path-provisioner
   storage_class: local-path
-  andops_home: /root/.andops
+  aindops_home: /root/.aindops
   containerd_endpoint: unix:///run/containerd/containerd.sock
   buildkitd_addr: unix:///run/buildkit/buildkitd.sock
   deploy_key_path: /root/.ssh/id_rsa
@@ -287,7 +287,7 @@ machine:
   service_cidr: 192.168.58.0/24
 
   # ---- 宿主基线（下限语义：判据是「实测 >= 下限」，[禁止] 等值匹配）----
-  # 规定见 skills/and-machine-provision/references/machine-standards.md §4.15；
+  # 规定见 skills/aind-machine-provision/references/machine-standards.md §4.15；
   # 门禁在 provision 入口（全量硬拦、--only 软告警），判定在 check（三项下限）。
   # 只收字面分量：比较与派生在脚本（lib/version-compare.lib.sh 的 am_version_ge）。
   host_baseline:
@@ -300,7 +300,7 @@ machine:
   # `BASE_DOMAIN = <HOST>.nip.io`（规范见 ../norms/flow/AGENTS-deploy.md §4.1）；
   # [禁止] 在机器面声明 base_domain（键已退役）；命名域形态已删除。
   # 机器寻址清单落点（机器域供给发布；消费方只依赖清单，不依赖解析机制）。
-  addressing_manifest: /etc/andops/addressing.json
+  addressing_manifest: /etc/aindops/addressing.json
 
   # ---- 版本与镜像引用（外部件）----
   versions:
@@ -317,7 +317,7 @@ machine:
   registry_image: registry:2
   # 注：`:latest` 违反 norms/flow/AGENTS-deploy.md §十「镜像引用不可变」——独立缺陷，另案处理，本处按现状登记
   registry_ui_image: joxit/docker-registry-ui:latest
-  registry_title: andops registry
+  registry_title: aindops registry
   # ---- 共享测试 runner 镜像（测试基础设施平台件；非应用制品）----
   # 供给期构建一次进本地 registry，供各项目测试 Job 作执行载体；
   # 应用 [禁止] FROM / 进任何项目镜像清单（machine-standards.md §4.14）。
@@ -326,9 +326,9 @@ machine:
   runner_python_base: python:3.14-slim
   runner_node_base: node:26-slim
   runner_go_base: golang:1.27
-  runner_python_image: andops/runner-python:3.14
-  runner_node_image: andops/runner-node:26
-  runner_go_image: andops/runner-go:1.27
+  runner_python_image: aindops/runner-python:3.14
+  runner_node_image: aindops/runner-node:26
+  runner_go_image: aindops/runner-go:1.27
 
   # ---- 阈值与策略 ----
   clock_offset_threshold: 1
@@ -345,14 +345,14 @@ machine:
     reserved_space: 512MB
   # buildkitd --debugaddr（构建级指标端点；[必须] 仅回环，见 machine-standards.md §4.13）
   buildkit_debug_addr: 127.0.0.1:6060
-  # 构建组件算力上限（systemd CPUQuota；见 skills/and-machine-provision/references/machine-standards.md §4.11）
+  # 构建组件算力上限（systemd CPUQuota；见 skills/aind-machine-provision/references/machine-standards.md §4.11）
   buildkit_cpu_quota: 400%
 
   # ---- 出网解析与加速源 ----
   dns_servers: "223.5.5.5 114.114.114.114"
   netprep_dns_fallback: "223.5.5.5 119.29.29.29"
   netprep_probe_domain: mirrors.aliyun.com
-  netprep_netplan_file: /etc/netplan/99-andops-dns.yaml
+  netprep_netplan_file: /etc/netplan/99-aindops-dns.yaml
   # 注：以下两项与 netprep_* 同值（现存三处重复，按现状登记，不合并）
   dns_fallback: "223.5.5.5 119.29.29.29"
   dns_probe_domain: mirrors.aliyun.com
@@ -379,8 +379,8 @@ prose:
 # 用途：工作项（迭代需求 R-x / 问题台账 F-xx）优先级打分的**数值**唯一落点。
 #       判据正文（维度 / 标签 / 公式 / 记法 / 降级）见 norms/flow/AGENTS-priority.md，
 #       正文只引用不写死（../AGENTS.md §六.5）。
-# 消费者：登记与定级动作（and-feature-qualify / and-feature-admit / and-env-tidy /
-#       and-feature-discard）与人工复评。读取方式同 machine 段：norms/ 不随安装分发，
+# 消费者：登记与定级动作（aind-feature-qualify / aind-feature-admit / aind-env-tidy /
+#       aind-feature-discard）与人工复评。读取方式同 machine 段：norms/ 不随安装分发，
 #       由调用方读本段后使用。
 # 纪律：五维权重之和 [必须] 为 100；改数值需同步 AGENTS-priority.md 的版本号，正文不变。
 # ================================================================
@@ -457,4 +457,4 @@ gate:
 # cli/src/hosts.ts 的 HOST_PROFILES 为唯一权威；两段职责不同、互指，[禁止] 复述对方字段。
 hosts:
   dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
-  marker: "andops.yaml"
+  marker: "aindops.yaml"

@@ -22,7 +22,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MANIFEST = Path("dev-notes") / "raw" / "manifest.jsonl"
-DEFAULT_EVIDENCE_ROOT = Path.home() / ".andops" / "evidence"
+
+
+def _default_evidence_root() -> Path:
+    """外置根缺省：~/.aindops/evidence 优先；旧根 ~/.andops/evidence 兼容回退（更名过渡期，stderr 记因）。"""
+    home = Path.home()
+    nu = home / ".aindops" / "evidence"
+    if nu.is_dir():
+        return nu
+    legacy = home / ".andops" / "evidence"
+    if legacy.is_dir():
+        print(
+            "[raw-evidence] 外置根 ~/.andops 已更名 ~/.aindops（本版兼容读旧根；请迁移目录后使用新根）",
+            file=sys.stderr,
+        )
+        return legacy
+    return nu
+
+
+DEFAULT_EVIDENCE_ROOT = _default_evidence_root()
 
 
 def _sha256(data: bytes) -> str:
@@ -134,11 +152,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ex.add_argument("--root", default=".", help="仓库根")
     p_ex.add_argument("--files", required=True, help="待外置文件（逗号分隔，仓库根相对或绝对）")
     p_ex.add_argument("--round", required=True, help="采集轮次标识（如迭代名）")
-    p_ex.add_argument("--evidence-root", default=None, help="外置根（缺省 ~/.andops/evidence）")
+    p_ex.add_argument("--evidence-root", default=None, help="外置根（缺省 ~/.aindops/evidence；旧根兼容回退）")
 
     p_vf = sub.add_parser("verify", help="manifest 全量对账：外置件存在 + 哈希复核")
     p_vf.add_argument("--root", default=".", help="仓库根")
-    p_vf.add_argument("--evidence-root", default=None, help="外置根（缺省 ~/.andops/evidence）")
+    p_vf.add_argument("--evidence-root", default=None, help="外置根（缺省 ~/.aindops/evidence；旧根兼容回退）")
 
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()

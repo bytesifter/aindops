@@ -1,16 +1,16 @@
 # AGENTS-priority.md 工作项优先级判据
 
-> 归属：**流程层**（AndOps 内置流程，可调整与扩充，机制另立）；加载条件：登记问题、定级需求、排批次（见 `../AGENTS.md` §二）。本文件是工作项优先级打分判据的唯一权威（`../AGENTS.md` §六.7）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：登记问题、定级需求、排批次（见 `../AGENTS.md` §二）。本文件是工作项优先级打分判据的唯一权威（`../AGENTS.md` §六.7）。
 > 类型：**规范正文**
 > 读者：执行登记与定级的 agent / 人。判据产出物见 `./norms/core/AGENTS-docs.md` §1.8 的迭代需求表与常驻台账。
-> **分发前提**：本判据随规范体系**单源分发**——目标项目根 `AGENTS.md` 只是指向本机 andops 源仓的指针（`{{ANDOPS_REPO}}/AGENTS.md`）。源仓检出被删除或移动则本判据不可达，此时按 §九 降级。
+> **分发前提**：本判据随规范体系**单源分发**——目标项目根 `AGENTS.md` 只是指向本机 aindops 源仓的指针（`{{AINDOPS_REPO}}/AGENTS.md`）。源仓检出被删除或移动则本判据不可达，此时按 §九 降级。
 > **相关文件**：`./norms/core/AGENTS-docs.md` §1.8（产物落点：迭代需求表与常驻台账）、`../norms/agents-defaults.yaml`（数值段 `priority`）。**参考规范**：`../AGENTS.md` §六.5（默认值分离）、§六.7（主题单一权威）、§六.8（准入）。
 
 ## 一、定位与适用范围
 
 - 适用对象：迭代需求 `R-x`（`dev-notes/feature/<迭代>/requirements.md`）、需求台账 `D-xx`（`dev-notes/backlog.md`）与问题台账 `F-xx`（`dev-notes/issues.md`）。
 - 产出：每个工作项一行**可复算的分数 + 标签**，写入产物本身；档位只是分数的分带，供阅读。
-- [禁止] 用于审计发现分级：`and-design-audit` / `and-norm-audit` / `and-implementation-audit` 的「禁止引入严重度 / 优先级分级」约束不因本文件而放宽。
+- [禁止] 用于审计发现分级：`aind-design-audit` / `aind-norm-audit` / `aind-implementation-audit` 的「禁止引入严重度 / 优先级分级」约束不因本文件而放宽。
 - [禁止] 参与准出 / 准入门禁：分数只用于排序与取数，不作放行判据。
 - 数值（权重、分带切线、取数上限）的唯一落点是 `agents-defaults.yaml` 的 `priority` 段（`../AGENTS.md` §六.5）；本文件只引用，不写死。
 

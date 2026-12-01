@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/migrate
+# @component: aind-localenv/tests/migrate
 # @desc:      迁移执行（migrate）契约——预检三条件、三机制成功路径、
 #              对账失败回滚、系统目录禁区、deny-list 地板、风险档 / 提权门、
 #              report-only 零搬移、动作门与状态计数。测试夹具使用真实文件操作，

@@ -6,13 +6,13 @@ import * as path from "node:path";
 import { inspectPath } from "../dist/paths.js";
 
 test("存在路径判定为 present", async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "andops-path-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aindops-path-"));
   assert.equal(await inspectPath(dir), "present");
   await fs.rm(dir, { recursive: true, force: true });
 });
 
 test("卷可达但目录不存在判定为 missing", async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "andops-path-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aindops-path-"));
   const missing = path.join(dir, "does-not-exist");
   assert.equal(await inspectPath(missing), "missing");
   await fs.rm(dir, { recursive: true, force: true });
@@ -32,5 +32,5 @@ test("卷根不存在判定为 unreachable", { skip: process.platform !== "win32
     t.skip("没有可用的未挂载盘符");
     return;
   }
-  assert.equal(await inspectPath(`${root}andops-missing`), "unreachable");
+  assert.equal(await inspectPath(`${root}aindops-missing`), "unreachable");
 });

@@ -3,10 +3,10 @@ schema: spec-driven
 # 项目上下文（注入 AI 的项目事实）
 context: |
   # 目录结构（内容→落点总图）
-  ## 出厂系统（由 and init / and update 分发）
+  ## 出厂系统（由 aind init / aind update 分发）
   norms/    规则体系：core / flow / team 三目录（单源远引，目标项目持指针不复制）+ agents-defaults.yaml（取值面）+ core/retired-names.yaml（旧名台账）
-  skills/   能力体系：and-* skill（SKILL.md 编排 + references/ 行为标准，随包复制分发）+ _shared/（共享引擎脚本、base-definition.md 运行时裁决基础、safety-redlines.md 安全地板、tests/ 守卫）
-  cli/      分发器 @andops/cli（and init / update / list / forget）；行为契约权威 = cli/README.md
+  skills/   能力体系：aind-* skill（SKILL.md 编排 + references/ 行为标准，随包复制分发）+ _shared/（共享引擎脚本、base-definition.md 运行时裁决基础、safety-redlines.md 安全地板、tests/ 守卫）
+  cli/      分发器 @aindops/cli（aind init / update / list / forget）；行为契约权威 = cli/README.md
   ## 工作台（仅本仓，不分发）
   openspec/ 变更工作台（changes/ 的 proposal+design+tasks 与 archive/；不设 specs，见 AGENTS.md §六.9）
   dev-notes/ 迭代层文档：一个迭代一个目录 <YYYY.MM.DD>-<feat_dir>/（README 页脚身份锚 + 三件套 requirements.md / design.md / test-plan.md + 迭代内 test-reports/）；历史迭代目录 <merge日期>-<feat_dir>/（考古还原，README 身份锚 + legacy/ 历史文档，不进门禁解析）；非迭代产物 governance/（含 evidence/ 档案袋）analysis/ host/；常驻台账 issues.md（问题台账）与 backlog.md（需求台账）（规则见 AGENTS-docs.md §1.8）；无 archive/（无主文档优先考古归位，真无主开 change 定去处）；权威见 AGENTS-docs.md §1.8，嵌套布局见 norms/agents-defaults.yaml layout.dev_notes
@@ -21,19 +21,19 @@ context: |
   ## 产物
   articles/ 技术文章产物
   ## 装配面（本仓与目标项目各一份）
-  <宿主装配面>/ 本仓自用面 = .dsh/（仅技能副本，无命令面）；.opencode/（命令面 + 技能副本）仅在目标项目装 opencode 时存在；andops.yaml 声明面、machines/ 机器声明、exec-env.local.env（本机执行环境声明，不入库）落在声明面根（含 andops.yaml 的宿主目录）
+  <宿主装配面>/ 本仓自用面 = .dsh/（仅技能副本，无命令面）；.opencode/（命令面 + 技能副本）仅在目标项目装 opencode 时存在；aindops.yaml 声明面、machines/ 机器声明、exec-env.local.env（本机执行环境声明，不入库）落在声明面根（含 aindops.yaml 的宿主目录）
   # 放置规则
   规范正文放 norms/，根目录只留 AGENTS.md 路由表
   新增 skill 放 skills/<name>/（含 SKILL.md + references/）
   # 跨体系引用白名单（norms 与 skills 之间）
   skills → norms：指针消费（SKILL.md 标准驱动章 + §锚），[禁止] 复述规范正文
-  norms → skills 仅两种合法引用：①分工指名（哪个 skill 负责哪类动作）②产物规则指针（产物由单一能力产出时，规则指到该能力 references/ 并带 §锚，如治理报告规则指 and-env-tidy 内部标准）
+  norms → skills 仅两种合法引用：①分工指名（哪个 skill 负责哪类动作）②产物规则指针（产物由单一能力产出时，规则指到该能力 references/ 并带 §锚，如治理报告规则指 aind-env-tidy 内部标准）
   产物规则归属 = 作者集（AGENTS.md §六.8 Q1）：产物跨能力/跨项目产出 → 规则收 norms；单一能力产出 → 规则随该能力 references/
   # 禁止区
   根目录不散落规范文件（AGENTS-*.md 一律在 norms/ 下）
   禁止重建能力 spec 目录（AGENTS.md §六.9）
   # 接口清单
-  andops 零工作负载（无应用入口，deploy/ 空镜像清单）：应用接口清单未声明，接口清单核对（norms/flow/AGENTS-test-flow.md §1.2）记「不适用」
+  aindops 零工作负载（无应用入口，deploy/ 空镜像清单）：应用接口清单未声明，接口清单核对（norms/flow/AGENTS-test-flow.md §1.2）记「不适用」
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.

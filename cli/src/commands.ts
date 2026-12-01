@@ -243,11 +243,27 @@ async function rejectLinkedWorktreeTarget(targetDir: string, reporter: Reporter)
   }
 }
 
+/** 读源仓库环境变量：AINDOPS_REPO 优先；旧名 ANDOPS_REPO 兼容读一版（告警一次） */
+let legacyRepoEnvWarned = false;
+function readRepoEnv(): string | null {
+  const nu = process.env.AINDOPS_REPO;
+  if (nu && nu.trim().length > 0) return nu;
+  const legacy = process.env.ANDOPS_REPO;
+  if (legacy && legacy.trim().length > 0) {
+    if (!legacyRepoEnvWarned) {
+      legacyRepoEnvWarned = true;
+      process.stderr.write("[aindops] 环境变量 ANDOPS_REPO 已更名 AINDOPS_REPO（本版兼容读取；请改用新名）\n");
+    }
+    return legacy;
+  }
+  return null;
+}
+
 function resolveInitSource(args: ParsedArgs): Promise<string> {
   if (args.repo) return normalizePath(args.repo);
-  const envRepo = process.env.ANDOPS_REPO;
+  const envRepo = readRepoEnv();
   if (envRepo && envRepo.trim().length > 0) return normalizePath(envRepo.trim());
-  throw new Error("缺少 AndOps 仓库路径：请传 --repo <path> 或设置环境变量 ANDOPS_REPO");
+  throw new Error("缺少 AINDops 仓库路径：请传 --repo <path> 或设置环境变量 AINDOPS_REPO");
 }
 
 interface ResolvedSource {
@@ -258,14 +274,14 @@ interface ResolvedSource {
 function resolveUpdateSource(args: ParsedArgs, registry: installs.Registry): Promise<ResolvedSource> {
   return (async () => {
     if (args.repo) return { repoRoot: await normalizePath(args.repo), pinnedBy: "flag" as const };
-    const envRepo = process.env.ANDOPS_REPO;
+    const envRepo = readRepoEnv();
     if (envRepo && envRepo.trim().length > 0) {
       return { repoRoot: await normalizePath(envRepo.trim()), pinnedBy: "env" as const };
     }
     const globalSource = registry.source.repoRoot;
     if (globalSource) return { repoRoot: globalSource, pinnedBy: "registry" as const };
     throw new Error(
-      "缺少 AndOps 仓库路径：请传 --repo <path>、设置环境变量 ANDOPS_REPO，或先建立全局源（and init --repo <path>）",
+      "缺少 AINDops 仓库路径：请传 --repo <path>、设置环境变量 AINDOPS_REPO，或先建立全局源（aind init --repo <path>）",
     );
   })();
 }
@@ -279,7 +295,7 @@ interface SourceDecision {
 /**
  * 全局源写入决策（见 design D12）：
  * - init：仅空源时 seed；非空不改，源不同时警告
- * - update：显式 --repo 为 pin；ANDOPS_REPO 仅空源时 seed；取自登记表则 none
+ * - update：显式 --repo 为 pin；AINDOPS_REPO 仅空源时 seed；取自登记表则 none
  * - 任何写入前：源为 linked worktree 则拒绝写入（init 需要 seed 时直接报错）
  */
 async function planSourceWrite(options: {
@@ -310,8 +326,8 @@ async function planSourceWrite(options: {
     return {
       intent: { mode: "none" },
       warning:
-        `本次安装源自 ${sourceRepoRoot}，但本机登记源为 ${currentSource}；后续 and update 将使用后者。` +
-        `如需切换全局源，请在已登记项目内执行：and update --repo ${sourceRepoRoot}`,
+        `本次安装源自 ${sourceRepoRoot}，但本机登记源为 ${currentSource}；后续 aind update 将使用后者。` +
+        `如需切换全局源，请在已登记项目内执行：aind update --repo ${sourceRepoRoot}`,
       error: null,
     };
   }
@@ -347,11 +363,11 @@ async function fileExists(p: string): Promise<boolean> {
   }
 }
 
-/** 目标目录中已存在的宿主声明面（.opencode / .dsh 中含 andops.yaml 者） */
+/** 目标目录中已存在的宿主声明面（.opencode / .dsh 中含 aindops.yaml 者） */
 async function declaredHostFaces(targetDir: string): Promise<string[]> {
   const hits: string[] = [];
   for (const host of HOST_DIRS_INIT) {
-    if (await fileExists(path.join(targetDir, host, "andops.yaml"))) hits.push(host);
+    if (await fileExists(path.join(targetDir, host, "aindops.yaml")) || await fileExists(path.join(targetDir, host, "andops.yaml"))) hits.push(host);
   }
   return hits;
 }
@@ -365,7 +381,7 @@ async function resolveInitTarget(targetDir: string, args: ParsedArgs): Promise<s
   const faces = await declaredHostFaces(targetDir);
   if (faces.length > 1) {
     throw new Error(
-      `声明面分裂：${faces.map((h) => h + "/andops.yaml").join(" 与 ")} 并存——` +
+      `声明面分裂：${faces.map((h) => h + "/aindops.yaml").join(" 与 ")} 并存——` +
         "当前项目已进入不可用态，请先删除多余的一份再 init",
     );
   }
@@ -373,19 +389,19 @@ async function resolveInitTarget(targetDir: string, args: ParsedArgs): Promise<s
   if (args.targetExplicit) {
     if (installedTarget && installedTarget !== args.target) {
       throw new Error(
-        `换宿主被拒绝：检测到 ${faces[0]}/andops.yaml（${installedTarget}），本轮 target=${args.target}；` +
-          "请先删除旧面后重装，或等待 and switch 能力（[禁止] 产出双声明面）",
+        `换宿主被拒绝：检测到 ${faces[0]}/aindops.yaml（${installedTarget}），本轮 target=${args.target}；` +
+          "请先删除旧面后重装，或等待 aind switch 能力（[禁止] 产出双声明面）",
       );
     }
     return args.target;
   }
   if (installedTarget) {
     throw new Error(
-      `目标已安装 ${installedTarget} 面：请用 and update 更新；若要换宿主，先删除 ${faces[0]}/ 后重装`,
+      `目标已安装 ${installedTarget} 面：请用 aind update 更新；若要换宿主，先删除 ${faces[0]}/ 后重装`,
     );
   }
   throw new Error(
-    `未指定宿主：目标目录无 andops.yaml 声明面，且未显式传 --target（可选：${SUPPORTED_TARGETS.join(" | ")}）`,
+    `未指定宿主：目标目录无 aindops.yaml 声明面，且未显式传 --target（可选：${SUPPORTED_TARGETS.join(" | ")}）`,
   );
 }
 
@@ -394,7 +410,7 @@ async function resolveInitTarget(targetDir: string, args: ParsedArgs): Promise<s
 /** 拆分文案与 init 同一口径（唯一出处：本常量） */
 function splitFacesError(faces: string[]): Error {
   return new Error(
-    `声明面分裂：${faces.map((h) => h + "/andops.yaml").join(" 与 ")} 并存——` +
+    `声明面分裂：${faces.map((h) => h + "/aindops.yaml").join(" 与 ")} 并存——` +
       "当前项目已进入不可用态，请先删除多余的一份再 update",
   );
 }
@@ -417,7 +433,7 @@ async function effectiveUpdateTargets(
     if (!installed.includes(args.target)) {
       throw new Error(
         `目标未安装 ${args.target} 面：update [禁止] 安装新宿主。` +
-          `如需安装：先移除现有 ${faces[0] ?? "（无）"}/ 声明面，再 and init --target ${args.target}`,
+          `如需安装：先移除现有 ${faces[0] ?? "（无）"}/ 声明面，再 aind init --target ${args.target}`,
       );
     }
     return { targets: [args.target], warnings: [] };
@@ -427,7 +443,7 @@ async function effectiveUpdateTargets(
   const targets = declared.filter((t) => installed.includes(t));
   const warnings = declared
     .filter((t) => !installed.includes(t))
-    .map((t) => `已卸载宿主 ${t}：manifest 仍记，跳过（and update --prune-targets 可收敛）`);
+    .map((t) => `已卸载宿主 ${t}：manifest 仍记，跳过（aind update --prune-targets 可收敛）`);
   if (targets.length === 0) {
     throw new Error(
       `无可更新的宿主面：manifest targets=[${declared.join(", ")}]，现存声明面=[${installed.join(", ")}]`,
@@ -460,7 +476,7 @@ export async function runInit(args: ParsedArgs): Promise<number> {
     await assertTargetDir(targetDir);
 
     if (await isInstalledProject(targetDir)) {
-      reporter.warn("目标已安装 AndOps，建议使用 and update；继续首次安装流程");
+      reporter.warn("目标已安装 AINDops，建议使用 aind update；继续首次安装流程");
     }
 
     let registry: installs.Registry | null = null;
@@ -537,7 +553,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       throw new Error("--json 且非 --dry-run 时必须同时传 --yes（避免交互提示与 JSON 混流）");
     }
     if (!(await isInstalledProject(targetDir))) {
-      throw new Error(`目标项目未安装 AndOps：${targetDir}（请先执行 and init）`);
+      throw new Error(`目标项目未安装 AINDops：${targetDir}（请先执行 aind init）`);
     }
 
     const warnings: string[] = [];
@@ -602,11 +618,11 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       if (faces.length > 1) throw splitFacesError(faces);
       const keep = faces.map((h) => HOST_DIR_TO_TARGET[h]);
       if (args.dryRun) {
-        reporter.info(`AndOps update --prune-targets（dry-run）：targets 将收敛为 [${keep.join(", ")}]`);
+        reporter.info(`AINDops update --prune-targets（dry-run）：targets 将收敛为 [${keep.join(", ")}]`);
         return 0;
       }
       const pruned = await pruneUpdateTargets(targetDir);
-      reporter.info(`AndOps update --prune-targets：${targetDir}`);
+      reporter.info(`AINDops update --prune-targets：${targetDir}`);
       reporter.info(`  targets -> [${pruned.targets.join(", ")}]${pruned.changed ? "" : "（无变化，幂等）"}`);
       if (args.json) {
         reporter.jsonOut({
@@ -656,7 +672,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
     };
     const predicted: PlanStatus = worst(allPlans.map((p) => planStatus(p)));
 
-    reporter.info(`AndOps update：${targetDir}`);
+    reporter.info(`AINDops update：${targetDir}`);
     reporter.info(`源仓库：${source.repoRoot}（${source.pinnedBy}）`);
     for (const p of allPlans) {
       reporter.info(`  宿主 ${p.target}：`);
@@ -880,13 +896,13 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
 
     let source: ResolvedSource;
     if (args.repo) source = { repoRoot: await normalizePath(args.repo), pinnedBy: "flag" };
-    else if (process.env.ANDOPS_REPO && process.env.ANDOPS_REPO.trim().length > 0) {
-      source = { repoRoot: await normalizePath(process.env.ANDOPS_REPO.trim()), pinnedBy: "env" };
+    else if (readRepoEnv() && readRepoEnv()!.trim().length > 0) {
+      source = { repoRoot: await normalizePath(readRepoEnv()!.trim()), pinnedBy: "env" };
     } else if (read.registry.source.repoRoot) {
       source = { repoRoot: read.registry.source.repoRoot, pinnedBy: "registry" };
     } else {
       throw new Error(
-        "缺少 AndOps 仓库路径：请传 --repo <path>、设置环境变量 ANDOPS_REPO，或先建立全局源（and init --repo <path>）",
+        "缺少 AINDops 仓库路径：请传 --repo <path>、设置环境变量 AINDOPS_REPO，或先建立全局源（aind init --repo <path>）",
       );
     }
 
@@ -1016,7 +1032,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         });
       } else {
         reporter.info(
-          `AndOps update --all（dry-run）：${items.length} 项登记，${writable.length} 项待更新${
+          `AINDops update --all（dry-run）：${items.length} 项登记，${writable.length} 项待更新${
             prunable.length > 0 ? `，${prunable.length} 项将清理` : ""
           }`,
         );
@@ -1033,7 +1049,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
     const needsConfirm = writable.length > 0 || prunable.length > 0;
     if (needsConfirm && !args.yes) {
       reporter.info(
-        `AndOps update --all：${items.length} 项登记，${writable.length} 项待更新${
+        `AINDops update --all：${items.length} 项登记，${writable.length} 项待更新${
           prunable.length > 0 ? `，${prunable.length} 项将清理` : ""
         }`,
       );
@@ -1163,7 +1179,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         summary: summarize(items),
       });
     } else {
-      reporter.info(`AndOps update --all：${items.length} 项登记`);
+      reporter.info(`AINDops update --all：${items.length} 项登记`);
       for (const item of items) {
         reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
         if (item.error) reporter.warn(`${item.path}：${item.error}`);

@@ -1,10 +1,10 @@
-<!-- andops:snapshot from norms/core/evidence-contract.md @ c2f8001a4a07 -->
+<!-- andops:snapshot from norms/core/evidence-contract.md @ 132a46e3934b -->
 # 证据契约（Evidence Contract）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/core/AGENTS-test.md` §1.1；证据形状见 `../../norms/flow/AGENTS-test-flow.md` §1.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
+本文件是 AINDops 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/core/AGENTS-test.md` §1.1；证据形状见 `../../norms/flow/AGENTS-test-flow.md` §1.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、证据单元
 
@@ -44,7 +44,7 @@ evidence = summary.json（机器读） + report.md（人读）
 | 角色 | 谁 | 行为 |
 |---|---|---|
 | 生产者 | 项目入口 `test --layer` / `--async` + `--collect` | 产出 `summary.json` + `report.md` |
-| 消费者 | `and-feature-admit` G3 / `and-feature-qualify` 报告 | 只读 `summary.json`；按层 × 单位对账 |
+| 消费者 | `aind-feature-admit` G3 / `aind-feature-qualify` 报告 | 只读 `summary.json`；按层 × 单位对账 |
 | 只读旁路 | 审计 / 人 | 读证据，不写证据 |
 
 ## 四、路径
@@ -59,7 +59,7 @@ evidence = summary.json（机器读） + report.md（人读）
 - 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/flow/AGENTS-test-flow.md` §1.2）。
 - [禁止] 第三处证据根；[禁止] 只留目标机不回传。
 
-[必须] **显式 `EV_ROOT` 的合法性判据**（判据权威在本节）：① 必须是绝对路径（`/` 或 `X:/` 起头）；② [禁止] 含全角冒号 `：` 与反斜杠 `\`（前者是「整段路径被当目录名」的典型指纹）；③ 落点必须在**仓库根**、`~/.andops` 或**执行机临时根**（`/tmp` / `$TMPDIR` / `/var/tmp`）内。任一不满足 → 入口 [必须] 拒跑并回显原值，[禁止] 以相对路径或损坏路径落出目录；`EV_LATEST` 只允许 `.` 或单段目录名。
+[必须] **显式 `EV_ROOT` 的合法性判据**（判据权威在本节）：① 必须是绝对路径（`/` 或 `X:/` 起头）；② [禁止] 含全角冒号 `：` 与反斜杠 `\`（前者是「整段路径被当目录名」的典型指纹）；③ 落点必须在**仓库根**、`~/.aindops` 或**执行机临时根**（`/tmp` / `$TMPDIR` / `/var/tmp`）内。任一不满足 → 入口 [必须] 拒跑并回显原值，[禁止] 以相对路径或损坏路径落出目录；`EV_LATEST` 只允许 `.` 或单段目录名。
 
 - **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `../../norms/flow/AGENTS-test-flow.md` §1.2（本文件只留指针，不复述落点规则与判据命令）。
 

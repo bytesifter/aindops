@@ -16,7 +16,7 @@ worktree 侧「未完成」若是滞后副本（本地 openspec 状态未随 mas
 
 只读：仅读 master 归档文件系统，[禁止] 任何写操作。与 worktree 侧任务完成度
 （`worktree_inventory.worktree_change_tasks`，cwd=worktree 的 openspec list --json）
-配合使用：worktree 侧给「本地报数」，本模块给「归档对照」，消费方（and-worktree-audit
+配合使用：worktree 侧给「本地报数」，本模块给「归档对照」，消费方（aind-worktree-audit
 L2）合成核销结论——本模块不做合成。
 
 用法:

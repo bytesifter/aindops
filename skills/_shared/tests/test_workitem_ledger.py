@@ -387,7 +387,7 @@ def test_append_appended_duplicate_conflict_invalid(tmp_path):
     other = {**EVENT_OK, "id": "F-02"}
     hit = ledger.append_event(tmp_path, other, expect=stale)
     assert hit["ok"] is False and hit["status"] == "conflict"
-    assert "check-and-set 失配" in hit["findings"][0]
+    assert "check-aind-set 失配" in hit["findings"][0]
     assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 1
     # conflict 之后同一事件正常追加（无 expect）应成功 -> 行数 2
     retried = ledger.append_event(tmp_path, other)

@@ -6,7 +6,7 @@
 
 定位（对应 change add-iteration-efficiency-analysis-report 任务 4.2 的评估结论）：
   - **只读**：仅调用 `git log` 与读取 `openspec/changes/archive/` 目录名，不写任何对象；
-  - **非行为路径**：不被任何 `and-*` skill 引用，不进入任何 skill 的运行时裁决；
+  - **非行为路径**：不被任何 `aind-*` skill 引用，不进入任何 skill 的运行时裁决；
     它是团队级分析工具（与分析报告同族），放置于 `_shared/` 仅为共享落点。
   - 口径：排除 `openspec/` 与 `.opencode/skills`（镜像）后统计「耐久源」改动。
 

@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/tests/scan
+# @component: aind-localenv/tests/scan
 # @desc:      观测（scan）契约——画像字段（字节数 / 条目数 / 子树最大
 #              最后写入时间）、子树判据、缺项 no-op、非 Windows 不支持、
 #              未知发现的大小与深度阈值。
@@ -423,7 +423,7 @@ $script:probeCalls = @{ process = 0; path = 0; 'npm-global' = 0; 'registry-unins
 $countingCollectors = @{
     'process'            = { $script:probeCalls['process']++; @('Copilot-Runtime') }
     'path'               = { $script:probeCalls['path']++; @('arkcli.ps1') }
-    'npm-global'         = { $script:probeCalls['npm-global']++; @('@andops/cli') }
+    'npm-global'         = { $script:probeCalls['npm-global']++; @('@aindops/cli') }
     'registry-uninstall' = { $script:probeCalls['registry-uninstall']++; @('SwitchHosts 4.2.0') }
     'install-dirs'       = { $script:probeCalls['install-dirs']++; @('Xmind') }
     'user-assist'        = { $script:probeCalls['user-assist']++; @('{6D809377}\Tencent\WeChat\WeChat.exe') }

@@ -6,39 +6,39 @@
 
 ```bash
 cd <你的项目>
-and init --repo D:/code/andops
+aind init --repo D:/code/andops
 
-# 之后反复更新（AndOps 侧能力演进后同步到本项目）
-and update --yes
+# 之后反复更新（AINDops 侧能力演进后同步到本项目）
+aind update --yes
 
 # 查看登记与安装状态
-and list
+aind list
 ```
 
-`and init` 会在当前项目生成 `AGENTS.md` 规范入口指针、部署 `and-*` command 与 skills 副本到 `<宿主装配面>/`；项目已有 `AGENTS.md` 时 init 严格中断，先人工处理再重试。
+`aind init` 会在当前项目生成 `AGENTS.md` 规范入口指针、部署 `aind-*` command 与 skills 副本到 `<宿主装配面>/`；项目已有 `AGENTS.md` 时 init 严格中断，先人工处理再重试。
 
-多项目批量接入与日常全量更新（`and update --all`）见 [`cli/README.md`](../../cli/README.md)「多项目接入与日常更新」节。
+多项目批量接入与日常全量更新（`aind update --all`）见 [`cli/README.md`](../../cli/README.md)「多项目接入与日常更新」节。
 
 ## 2. 环境环：项目就绪
 
-部署完成后，在项目内运行 `and-env-diagnose` 做五面只读诊断（配置 / skill / 机器 / 项目实现 / 制品），红项智能修复并复检为绿：
+部署完成后，在项目内运行 `aind-env-diagnose` 做五面只读诊断（配置 / skill / 机器 / 项目实现 / 制品），红项智能修复并复检为绿：
 
-- 五面诊断口径与修复边界：见 `skills/and-env-diagnose/SKILL.md`（行为标准权威在其 `references/`）。
+- 五面诊断口径与修复边界：见 `skills/aind-env-diagnose/SKILL.md`（行为标准权威在其 `references/`）。
 - 未就绪 → 记 `blocked`，不自愈；环境环是并行环，不占价值链阶段。
 
 ## 3. 进入定义环 / 实现环
 
 就绪后按两个入口开始：
 
-- **定义环**：需求 / 问题 / 能力升级意图 → `and-requirement-harvest` 采集 → `and-workitem-register` 登记；人拍板后进入实现。
-- **实现环**：feature worktree 开发 → `and-feature-qualify` 准出 → `and-feature-assess` 判定 → `and-feature-admit` 准入 → 环境看管 / 废弃。
+- **定义环**：需求 / 问题 / 能力升级意图 → `aind-requirement-harvest` 采集 → `aind-workitem-register` 登记；人拍板后进入实现。
+- **实现环**：feature worktree 开发 → `aind-feature-qualify` 准出 → `aind-feature-assess` 判定 → `aind-feature-admit` 准入 → 环境看管 / 废弃。
 
 五环全貌见 [`../reference/loops.md`](../reference/loops.md)，对象登记见 [`../reference/objects.md`](../reference/objects.md)。
 
 ## 4. 发布环 / 运营环
 
-- 发布环：发布能力未实现（占位见 `../reference/skill-map.md`）；生产部署、审批、回滚未建。
-- 运营环：监控、事故、反馈未建。
+- 发布环：发布能力未实现（占位见 `../reference/skill-map.md`）；AINDops 版本 / tag / 发布流水线、发布审批、发布部署、回滚未建。
+- 运营环：使用运营未建——观测 AINDops 在所有安装处的使用行为；使用事故 / 反馈先进台账，再进定义环。
 - 当前只做到开发 / 测试环境部署，不等于发布。
 
 **最后更新**：2026-11-20

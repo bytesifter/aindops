@@ -1,10 +1,10 @@
-<!-- andops:snapshot from norms/core/ledger-contract.md @ a6e49adae963 -->
+<!-- andops:snapshot from norms/core/ledger-contract.md @ 5afff0ce29b1 -->
 # 台账契约（Ledger Contract）
 > 类型：**契约**
 
-本文件是 AndOps 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../../norms/flow/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
+本文件是 AINDops 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`../../../dev-notes/issues.md` / `../../../dev-notes/backlog.md`）；定级记法归 `../../../norms/flow/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
 
-> 引用基准：AndOps 仓库根（`norms/...` 按仓库根解析）。
+> 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 一、对象
 
@@ -22,7 +22,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 ```
 
 - [禁止] 在 feature worktree 修改 `issues.md` / `backlog.md`。
-- **台账为只读投影**（change ledger-event-store）：事实 = `dev-notes/ledger/events/` 事件流，两本 md 由 `ledger.py render` 生成；一切事实修改 [必须] 经 `ledger.py append`（唯一写入口），[禁止] 直接编辑投影 md（checker 以「投影 ≡ render」对拍守卫）。写动作判据唯一权威：`./skills/and-workitem-register/references/ledger-standards.md` §九-§十。
+- **台账为只读投影**（change ledger-event-store）：事实 = `dev-notes/ledger/events/` 事件流，两本 md 由 `ledger.py render` 生成；一切事实修改 [必须] 经 `ledger.py append`（唯一写入口），[禁止] 直接编辑投影 md（checker 以「投影 ≡ render」对拍守卫）。写动作判据唯一权威：`./skills/aind-workitem-register/references/ledger-standards.md` §九-§十。
 - 一条待登记项 [必须] 有去向：承接 change、`暂缓(<复议触发点>)`、或关闭依据。
 - 登记前查重（同证据 / 同影响面合并）；编号稳定、不复用、不重排。
 
@@ -32,28 +32,28 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 发现 / 提出
   -> 查重
   -> 定级（评分 + 档位，按 AGENTS-priority §七）
-  -> 派发 / 暂缓     ← 派发动作锚：`and-workitem-dispatch`（流程，门=人工确认）
+  -> 派发 / 暂缓     ← 派发动作锚：`aind-workitem-dispatch`（流程，门=人工确认）
   -> 关闭（移入索引，写关闭依据与日期）
 ```
 
 - **定级与台账门禁口径**：唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条（不参与准出 / 准入门禁），本文件不复述。
 - `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
-- **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记三段承接 `承接: <迭代>/<worktree>/<branch>`，三段均为**真实值**（迭代名在派发时按批次派生，[禁止] 占位值）；一次派发可锁**一批**（N 条同一迭代 / 同一工作树），锁定（提交已推送）先于建树，判据 `./skills/and-workitem-register/references/ledger-standards.md` §八。格式判据由两本台账 checker 断言，本文件不复述。
-- 关闭 **归口** 到 `and-feature-admit`（口径唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述）；本 skill 执行面 = 归档该 change 时按承接反查关闭其派发的台账项（幂等）。
+- **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记三段承接 `承接: <迭代>/<worktree>/<branch>`，三段均为**真实值**（迭代名在派发时按批次派生，[禁止] 占位值）；一次派发可锁**一批**（N 条同一迭代 / 同一工作树），锁定（提交已推送）先于建树，判据 `./skills/aind-workitem-register/references/ledger-standards.md` §八。格式判据由两本台账 checker 断言，本文件不复述。
+- 关闭 **归口** 到 `aind-feature-admit`（口径唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述）；本 skill 执行面 = 归档该 change 时按承接反查关闭其派发的台账项（幂等）。
 
 ## 四、交接缝（S2 治理 ↔ 交付）
 
 | 输入 | 输出 | 责任 |
 |---|---|---|
-| harvest 分析报告「候选 + 证据 + 建议类型」 | 新 `F-xx` / `D-xx`（最终判型 + 查重） | `and-workitem-register` |
+| harvest 分析报告「候选 + 证据 + 建议类型」 | 新 `F-xx` / `D-xx`（最终判型 + 查重） | `aind-workitem-register` |
 | qualify 报告「实施发现 + 待登记清单」 | 新 `F-xx` / 更新既有行 | master 侧 |
 | admit 收口「未合并原因 / 异常」 | 新 `F-xx` 或更新 | admit |
 | tidy / discard 执行发现 | 新 `F-xx` 或更新 | tidy / discard |
 | 需求（方向 / 能力缺失） | `D-xx` | master 侧 / 人 |
 | **dispatch 出口** | `已派发` / `已立项` 行（含三段承接，一批 N 条同迭代）+ 就绪 worktree（批次共用一棵） | ledger `dispatch` |
-| **admit 关闭出口** | 承接指向本迭代的行移入索引段（依据 = change + merge SHA + 归档路径 + 日期） | `and-feature-admit`（存在承接行时执行，幂等） |
+| **admit 关闭出口** | 承接指向本迭代的行移入索引段（依据 = change + merge SHA + 归档路径 + 日期） | `aind-feature-admit`（存在承接行时执行，幂等） |
 
-- **落库义务**：台账写动作 [必须] 经 `ledger.py append` 完成——事件落盘即自动提交（`docs(ledger): <type> <id>`，committer = ledger CLI）+ 领先即 push；[禁止] 并入收口提交，[禁止] 手工编辑投影后补提交。义务正文唯一权威：`./skills/and-workitem-register/references/ledger-standards.md` §九。
+- **落库义务**：台账写动作 [必须] 经 `ledger.py append` 完成——事件落盘即自动提交（`docs(ledger): <type> <id>`，committer = ledger CLI）+ 领先即 push；[禁止] 并入收口提交，[禁止] 手工编辑投影后补提交。义务正文唯一权威：`./skills/aind-workitem-register/references/ledger-standards.md` §九。
 
 - 下游 [必须] 逐条核对：已登记 / 合并 / 暂缓（复议点）；[禁止] 静默丢。
 - 台账登记结果 [必须] 在收口 / 治理报告里留痕（编号 + 评分 + 去向）。

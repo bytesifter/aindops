@@ -6,7 +6,7 @@
 
   1. 项目本地 `norms/<file>`（andops 仓自身 / 持有 norms 的项目）
   2. 项目根 `AGENTS.md` 的 `<!-- andops:pointer -->` 指针 → 目标仓库根 → 其 `norms/<file>`
-     （单源远引：目标项目持指针不复制，指针由 `and init` 生成，见 cli/src/agents.ts）
+     （单源远引：目标项目持指针不复制，指针由 `aind init` 生成，见 cli/src/agents.ts）
   3. 均不可达 → NormUnreachableError（fail-closed）——[禁止] 静默降级或以旧文兜底：
      指针断链时停下报错比按旧规则继续更诚实，由守卫（check_norms 指针链健康检查）提前暴露。
 

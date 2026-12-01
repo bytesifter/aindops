@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """read_inventory_slice.py 单元测试（pytest）。
 
-按对象读盘点索引（change scope-and-shard-inventory-output 3.3）：
+按对象读盘点索引（change scope-aind-shard-inventory-output 3.3）：
 工具是**纯文件读取面**，[禁止] 发起任何数据源查询。
 """
 

@@ -1,5 +1,5 @@
 # ================================================================
-# @component: and-localenv/scripts/lib/json
+# @component: aind-localenv/scripts/lib/json
 # @desc:      确定性 JSON 序列化——不依赖 ConvertTo-Json（PS 5.1 对哈希表 /
 #              集合存在发散与爆炸问题）；只输出 JSON 基本类型，支持
 #              [ordered] / Hashtable / 数组 / 标量 / 一般对象属性；带深度上限

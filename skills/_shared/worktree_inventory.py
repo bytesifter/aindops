@@ -635,7 +635,7 @@ def fetch_target_side(master_dir, remote=None, facts=None):
     """目标机只读面一次性取数（分支 + 工作树）。返回 dict。
 
     `source ∈ observed / unobserved:<reason>`；未观测时 `branches` / `worktrees` 均为
-    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.andops/worktrees/
+    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.andops/worktrees/（目标机旧根，保留兼容）
     <project>/` 下**非注册目录**；`ls` 面不可得时 `unregistered = None`（子面未观测，
     见 `_target_worktree_summary`），不以空集冒充。
     """
@@ -1590,7 +1590,7 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     }
 
 
-# ---------- 范围过滤（change scope-and-shard-inventory-output；契约权威见
+# ---------- 范围过滤（change scope-aind-shard-inventory-output；契约权威见
 # references/inventory-contract.md「范围过滤与分片输出」节。闭集成员增删 [必须] 同轮改契约） ----------
 
 FILTER_TYPES: dict[str, dict] = {
