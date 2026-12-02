@@ -54,15 +54,9 @@
 
 ## 9. 第二轮完整数据（复跑）
 
-- [ ] 9.1 写 `rerun-protocol.md`：同协议复跑、新 BENCH_ROOT、新 run id、v2 主数据 / v1 对照、冲突与中止判据；验证：目标、协议不变项、运行根、run id、数据落点、对照判据、盲评与偏差规则齐备。
-- [ ] 9.2 环境冒烟：`harness/self_test.py` + 一次最小 headless 调用，确认 provider、凭据、技能注入正常；验证：self-test PASS 且最小调用返回非空。
-- [ ] 9.3 第二轮主矩阵：`BENCH_ROOT=D:\code\andops-bench\rerun-20261202`，按 A-01b、B-01b、B-02b、A-02b、A-03b、B-03b 顺序跑 6 次；验证：6 个 run 目录、6 个 session、每 run 15 轮、无 abort。
-- [ ] 9.4 第二轮证据冻结：session 日志复制与 sha256、写 `BENCH_ROOT/data/manifest.jsonl`；验证：sha 与源一致，仓内不出现 raw 日志。
-- [ ] 9.5 第二轮分析：analyze / replay / behavior 指向新 bench root 与 v2 data dir；验证：90 个回合行、A 副本 12 / B 1、行为类别闭集。
-- [ ] 9.6 版本对照：v1 与 v2 的 ΔW/ΔR、H1b、H2 对比；验证：对照表写入 report，若方向冲突则并列两轮并分析原因。
-- [ ] 9.7 第二轮盲评：对 v2 的 6 个 change 工件重新匿名盲评（两名评估者）；验证：6 样本 × 2 评估者齐全，映射恢复，一致性记录。
-- [ ] 9.8 更新报告与文章：v2 作为主数据，v1 作为第一轮对照；验证：报告数字与 v2 CSV 对齐，文章 §一 表格与 §四 边界说明同步更新。
-- [ ] 9.9 第二轮集成与提交：validate、git status、commit；验证：tasks 全勾、无 raw/密钥入库、时序门禁仍通过。
+- [x] 9.1 写 `rerun-protocol.md`：同协议复跑、新 BENCH_ROOT、新 run id、v2 主数据 / v1 对照、冲突与中止判据；验证：目标、协议不变项、运行根、run id、数据落点、对照判据、盲评与偏差规则齐备。
+- [x] 9.2 环境冒烟：`harness/self_test.py` + 一次最小 headless 调用，确认 provider、凭据、技能注入正常；验证：self-test PASS 且最小调用返回非空。
+- 9.3–9.9（原计划 6 次完整复跑）未执行：`A-01b` 第 2 轮后中止，6 次约 4.8 小时、时间成本过高；由 `add-benchmark-minimal-rerun`（每臂 1 次最小复跑）取代，中止的部分证据移入 `D:\code\andops-bench\superseded-20261202b\`。
 
 ## Workflow follow-up
 

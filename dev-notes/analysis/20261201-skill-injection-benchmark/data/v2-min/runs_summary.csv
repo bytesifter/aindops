@@ -1,0 +1,3 @@
+run_id,arm,rep,turns,calls,input,cache_read,output,explore_copies,explore_write_tokens,explore_read_tokens,all_skill_write_tokens,all_skill_read_tokens,breaks,break_max_input,entry_checks,session_id,session_sha256,duration_s,aborted,validate_rc,tasks_checked,tasks_unchecked,pytest_rc,out_of_scope
+A-01m,A,1,15,80,380903,21142528,262252,12,86352.0,5656056.0,98325.5,6146304.0,13,22364,10,session-bce4756c-55f7-49f0-b76f-2b5fab1d1894,2fe6c56579236586559be62f3175ecbee24ea6dc84d5cebcb29148c4bbc3d0f5,3116.5,,0,14,1,0,
+B-01m,B,1,15,98,382939,25868160,284673,1,7196.0,705208.0,19169.5,1489686.8,14,22030,9,session-5360e543-9913-416e-a68a-e2ef18aae257,26d9800827c38be6e0333b2e2ef69072f28b67d60ea2728209e605fc1cdbb7c4,3320.1,,0,16,0,0,

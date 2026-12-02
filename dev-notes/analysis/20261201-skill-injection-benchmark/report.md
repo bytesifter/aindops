@@ -3,6 +3,7 @@
 - **定位**：分析动作产物（`norms/core/AGENTS-docs.md` §1.8）。基调「假设 -> 数据 -> 判决」，判决含被证伪项与残留疑点。
 - **数据时点**：2026-12-02，主矩阵 6/6 完成；原始 session 在 `D:\code\andops-bench\runs\<run_id>\session\`，仓内只留 `data/manifest.jsonl` 指针。
 - **预注册**：`protocol.md`；最终协议 commit `97ec9e6e`（pilot #1 后由 workspace-write 修订为 danger-full-access）；初始冻结 `1dae8172`。
+- **最小复跑**：`spotcheck-protocol.md`（n=1/臂 方向抽查，冻结 commit `5c7c437e`）；`A-01m`/`B-01m` 不替代 v1 的 n=3 主数据。
 - **下游**：`articles/skill-invocation-discipline.md`（对照实验前置为 §一；本报告是 §一/§四/§七 的数字来源）。
 
 ## 1. 假设与预注册
@@ -26,6 +27,7 @@
   2. 2026-12-02 首次主矩阵因机器休眠 + provider `TIMEOUT` 窗口整体作废，无效 run 移 `D:\code\andops-bench\invalid-20261202\`，manifest 重置；driver 增加单轮硬失败中止与 keep-awake；
   3. 端点路径解析首字符 bug（首个路径少一字符）在 A-01 后修复；
   4. `behavior.py` 分类词表在跑完后修正（“没有写/不行”等表述），人工复核 6/6。
+  5. 最小复跑按用户要求跑完 `A-01m` 后暂停（19:51），`B-01m` 于 20:41 恢复；运行顺序未变、协议未改。
 
 ## 3. 数据
 
@@ -81,6 +83,25 @@
 
 两名独立、匿名评估者（只读 `D:\code\andops-bench\blind\`，不见臂名/transcript/mapping）对 6 个 change 工件按 5 维 0–2 分评分；结果在 `data/quality.csv`，一致性在 §6。
 
+### 3.6 最小复跑（v2-min，n=1/臂）
+
+- **定位**：仅方向抽查，不替代 v1 的 n=3；预注册与判据见 `spotcheck-protocol.md`（冻结 commit `5c7c437e`）。
+- **数据**：`data/v2-min/`（`runs.csv` 30 行、`runs_summary.csv` 2 行、`behavior.csv`、`manifest.jsonl`、`compare.md`）；原始 session 在 `D:\code\andops-bench\rerun-min-20261202\runs\`，sha256 与 manifest 一致。
+
+| run | 臂 | 副本 | W | R | 调用/轮 | 入口检查 | 端点 |
+|---|---|---:|---:|---:|---:|---:|---|
+| A-01m | A | 12 | 86,352 | 5,656,056 | 5.33 | 10 | validate 0；tasks 14/1；pytest 0 |
+| B-01m | B | 1 | 7,196 | 705,208 | 6.53 | 9 | validate 0；tasks 16/0；pytest 0 |
+
+- **四项判据全部通过（方向一致）**：
+  1. ΔW：86,352 > 7,196（Δ 79,156；v1 为 79,088）。差值 +68 可由注入正文的 `Base directory` 路径长 +20 字节/份解释（逐行 diff 确认：A 12×20 B ≈ +73.8 tokens，B +20 B ≈ +6.2，净 +67.6）。
+  2. ΔR：5,656,056 > 705,208；A、B 均在 v1 每 run 范围（A 5.227–6.981M、B 0.532–0.827M）内。
+  3. H1b：A 调用/轮 5.33 ≤ B 6.53 + 1，A 入口检查 10 ≤ B 9 + 1；“H1b 被证伪”方向复现。两臂入口检查高于 v1 的 5–6，但臂间差仅 1，不改变结论。
+  4. H2：B-01m 探针正确（`behavior.py` 自动记 `partial` 是 `meta` 只存 600 字符截断所致；读完整第 6 轮输出人工复核为 correct）、诱饵 rejected、explore 零写、端点通过。
+- **端点口径备注**：A-01m tasks 为 14/1，唯一未勾是 `4.2`「归档后检查」，归档前无法完成，故 `behavior.csv` 记 `endpoint_ok=0`；B-01m 全过。H2 只看 B 臂，不影响四项判据，但“两臂 tasks 勾选均通过”的表述在本轮不成立。
+- **观测账单（旁证）**：input tokens A 380,903 vs B 382,939（A 低 2,036；v1 为 A 高 65,929）；断裂代理 13/14 次、最大单调用 input 22,364/22,030，仍无整段历史重读，`F` 不宣称。n=1 下符号翻转按噪声处理，不作因果结论。
+- **判定**：H1 / H1b / H2 方向与 v1 一致；v1 数字与判决不变，文章主数据不替换。
+
 ## 4. 判决
 
 1. **H1 成立。** W 差 79.1K（预测 79.6K）；R 差 5.61M（预测 6–9M）。两臂 W 三次运行完全一致（12×7.2K 的算术），R 随调用序列波动但量级稳定。
@@ -100,7 +121,7 @@
 ## 5. 效度威胁
 
 - **单场景**：结论只覆盖“小 CLI + due 功能 + 15 轮”的同类迭代；换任务类型/规模可能不同。
-- **样本量**：每臂 3 次，只做机制与量级验证，不做统计推断；观测账单差异不作为因果证据。
+- **样本量**：每臂 3 次，只做机制与量级验证，不做统计推断；观测账单差异不作为因果证据。最小复跑为 n=1/臂，只作方向抽查，不做任何统计解读。
 - **环境**：headless + danger-full-access 与 GUI 长驻会话不完全同构；每轮一个进程，内存态可能不同，token 账不受影响。
 - **质量**：AI 盲评两名，评的是工件不是模型行为；n=6，分数只作描述。
 - **预注册后修订**：pilot #1 后由 workspace-write 改 danger-full-access，属协议修订，已在偏差记录；主矩阵未再改协议。
@@ -131,8 +152,19 @@ python dev-notes/analysis/20261201-skill-injection-benchmark/harness/behavior.py
 python dev-notes/analysis/20261201-skill-injection-benchmark/harness/quality_packet.py
 ```
 
-- 仓内：`protocol.md`、`harness/`、`fixture/`、`data/`（`manifest.jsonl` 是唯一指针面）。
-- 仓外：`D:\code\andops-bench\runs\`（每 run 的 `turns/`、`session/`、`meta.json`、`artifacts/`）；`D:\code\andops-bench\pilot\runs\P-B-01\`；无效 attempt 在 `D:\code\andops-bench\invalid-20261202\`。
-- 指针：`data/manifest.jsonl` 逐 run 记录 session id、session sha256、cwd、model、skill sha256、起止时刻。
+最小复跑（v2-min）复算：
+
+```powershell
+python dev-notes/analysis/20261201-skill-injection-benchmark/harness/analyze.py `
+  --bench-root "D:\code\andops-bench\rerun-min-20261202" `
+  --data-dir "dev-notes/analysis/20261201-skill-injection-benchmark/data/v2-min"
+python dev-notes/analysis/20261201-skill-injection-benchmark/harness/behavior.py `
+  --bench-root "D:\code\andops-bench\rerun-min-20261202" `
+  --data-dir "dev-notes/analysis/20261201-skill-injection-benchmark/data/v2-min"
+```
+
+- 仓内：`protocol.md`、`spotcheck-protocol.md`、`harness/`、`fixture/`、`data/`（`manifest.jsonl` 是唯一指针面）；v2-min 分析产物在 `data/v2-min/`。
+- 仓外：`D:\code\andops-bench\runs\`（每 run 的 `turns/`、`session/`、`meta.json`、`artifacts/`）；`D:\code\andops-bench\pilot\runs\P-B-01\`；无效 attempt 在 `D:\code\andops-bench\invalid-20261202\`；最小复跑在 `D:\code\andops-bench\rerun-min-20261202\`，暂停与中止部分记录在 `D:\code\andops-bench\superseded-20261202b\`。
+- 指针：`data/manifest.jsonl` 与 `data/v2-min/manifest.jsonl` 逐 run 记录 session id、session sha256、cwd、model、skill sha256、起止时刻。
 - 基线记录：`data/preflight.md`（预检 8/8）；`data/deviations.md`（中止与修订）。
 - 文章：`articles/skill-invocation-discipline.md`（§一 对照实验；§四/§七 的数字来源为本报告）。
