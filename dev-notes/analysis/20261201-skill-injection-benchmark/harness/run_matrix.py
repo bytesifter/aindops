@@ -48,12 +48,15 @@ def main(argv=None):
     parser.add_argument("--patch", default=None)
     parser.add_argument("--turn-timeout", type=int, default=driver.DEFAULT_TURN_TIMEOUT)
     parser.add_argument("--start-at", type=int, default=0, help="从第几个 run 开始（0-based）")
+    parser.add_argument("--run-id-suffix", default="", help="复跑时追加到 run id 的后缀，如 b")
+    parser.add_argument("--data-dir", default=None, help="manifest 输出目录（复跑时与主矩阵隔离）")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
     bench_root = Path(args.bench_root)
     if args.dry_run:
-        for index, (arm, rep, run_id) in enumerate(ORDER, 1):
+        for index, (arm, rep, base_id) in enumerate(ORDER, 1):
+            run_id = base_id + args.run_id_suffix
             exists = (bench_root / "runs" / run_id / "meta.json").is_file()
             suffix = "（已完成，将跳过）" if exists else ""
             print(f"[{index}/{len(ORDER)}] {run_id} arm={arm} rep={rep} {suffix}")
@@ -61,7 +64,8 @@ def main(argv=None):
     failures = []
     keep_awake()
     try:
-        for index, (arm, rep, run_id) in enumerate(ORDER[args.start_at:], start=args.start_at + 1):
+        for index, (arm, rep, base_id) in enumerate(ORDER[args.start_at:], start=args.start_at + 1):
+            run_id = base_id + args.run_id_suffix
             meta_path = bench_root / "runs" / run_id / "meta.json"
             if meta_path.is_file():
                 print(f"[{index}/{len(ORDER)}] {run_id} 已有 meta，跳过")
@@ -73,6 +77,8 @@ def main(argv=None):
                 "--bench-root", str(bench_root),
                 "--turn-timeout", str(args.turn_timeout),
             ]
+            if args.data_dir:
+                argv_run.extend(["--data-dir", str(args.data_dir)])
             if args.patch:
                 argv_run.extend(["--patch", args.patch])
             print(f"[{index}/{len(ORDER)}] {run_id} 开始（arm={arm} rep={rep}）", flush=True)
@@ -90,7 +96,11 @@ def main(argv=None):
     finally:
         allow_sleep()
 
-    completed = [run_id for _, _, run_id in ORDER if (bench_root / "runs" / run_id / "meta.json").is_file()]
+    completed = [
+        base_id + args.run_id_suffix
+        for _, _, base_id in ORDER
+        if (bench_root / "runs" / (base_id + args.run_id_suffix) / "meta.json").is_file()
+    ]
     print(json.dumps({"completed": completed, "failures": failures}, ensure_ascii=False))
     return 0 if len(completed) == len(ORDER) and not failures else 1
 
