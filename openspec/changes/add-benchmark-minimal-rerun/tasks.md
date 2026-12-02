@@ -27,7 +27,7 @@
 
 ## 6. 集成
 
-- [ ] 6.1 集成检查与提交：`openspec validate --strict` 两个 change、`git status` 只含预期文件、无 raw/密钥、时序门禁仍通过；验证：tasks 全勾、提交成功。
+- [x] 6.1 集成检查与提交：`openspec validate --strict` 两个 change、`git status` 只含预期文件、无 raw/密钥、时序门禁仍通过；验证：tasks 全勾、提交成功。
 
 ## Workflow follow-up
 
