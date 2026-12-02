@@ -48,8 +48,8 @@
 ## 8. 集成检查
 
 - [x] 8.1 仓库卫生：`git status` 只含预期文件；`git grep` 命不中 `10.126.126.3` 与 `NEWAPI_API_KEY` 值；无 `.zstd`/session 日志入库；`.gitignore` 生效。
-- [ ] 8.2 变更校验：`openspec validate --strict add-injection-policy-benchmark` 通过；`openspec status --change add-injection-policy-benchmark` 的 proposal/design/tasks 全部 done。
-- [ ] 8.3 时序审计：`git log` 证明协议提交早于首个 run（`data/manifest.jsonl` 首次提交晚于协议），报告与文章提交在其后；验证：`git log --format="%H %s"` 记录顺序。
+- [x] 8.2 变更校验：`openspec validate --strict add-injection-policy-benchmark` 通过；`openspec status --change add-injection-policy-benchmark` 的 proposal/design/tasks 全部 done。
+- [x] 8.3 时序审计：`git log` 证明协议提交早于首个 run（`data/manifest.jsonl` 首次提交晚于协议），报告与文章提交在其后；验证：`git log --format="%H %s"` 记录顺序。
 - [x] 8.4 复现演练：按 `harness/README.md` 跑 `--dry-run` + 用已有 session 日志跑 `analyze.py`；验证：两条命令在新 shell 可复现，输出与已提交 CSV 一致。
 
 ## Workflow follow-up
