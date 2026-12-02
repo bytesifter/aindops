@@ -23,7 +23,7 @@
 
 - [x] 5.1 数字对拍：逐项核对副本 12/1、W 86,352/7,196、R 5,656,056/705,208、ΔW 79,156、ΔR 4,950,848、miss 380,903/382,939、5.33/6.53、22,364/22,030、tasks 14/1 与 16/0、validate/pytest rc=0；验证：全部与 `data/v2-min/` CSV/behavior 一致。
 - [x] 5.2 逻辑衔接与可读性验收：按 design D11 检查四组桥句；n=1 至少两处标注；无“臂/重注”；术语首现解释、成本图在位、无题眼章节；验证：逐项勾检通过。
-- [ ] 5.3 集成检查与提交：`git status` 只含文章与 change 文件；`openspec validate --strict` 通过；提交中文信息；验证：commit 成功、tasks 全勾。
+- [x] 5.3 集成检查与提交：`git status` 只含文章与 change 文件；`openspec validate --strict` 通过；提交中文信息；验证：commit 成功、tasks 全勾。
 
 ## Workflow follow-up
 
