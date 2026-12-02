@@ -26,7 +26,7 @@
 ## 3. 校验与提交
 
 - [x] 3.1 数字对拍：与 `data/runs_summary.csv` 和 `report.md` 逐项核对（副本、W/R、ΔW/ΔR、调用/轮、miss、22K、19 份、7.2K、86%、702K/14%、450KB、3.1%/23.0%、336K）；验证：数字无改动、无来源不明数字。
-- [ ] 3.2 集成检查与提交：`git status` 只含文章与 change 文件；无 raw/密钥；提交中文信息；验证：commit 成功、tasks 全勾。
+- [x] 3.2 集成检查与提交：`git status` 只含文章与 change 文件；无 raw/密钥；提交中文信息；验证：commit 成功、tasks 全勾。
 
 ## Workflow follow-up
 
