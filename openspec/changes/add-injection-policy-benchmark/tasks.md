@@ -17,40 +17,40 @@
 
 ## 3. 预注册与预检
 
-- [ ] 3.1 写 `protocol.md`：H1（副本成本）/H1b（二次入口检查）/H2（仅迁移是否安全）、两臂、15 轮剧本、指标与公式、端点、运行矩阵与顺序、预测值、pilot 规则、不替换重跑规则、盲评 rubric；验证：小节齐全且与 design D3/D4/D9/D10 逐条一致。
-- [ ] 3.2 跑 `harness` 预检：headless 技能注入、续接不重注、二次注入不去重、外置目录技能发现、无人值守写入、`openspec init`；验证：每项断言通过，证据写入 `data/preflight.md`。
-- [ ] 3.3 冻结协议：单独提交 `protocol.md` + `harness/` + `fixture/`；验证：`git rev-parse HEAD` 记入 `data/preflight.md`，提交时 `data/manifest.jsonl` 尚不存在（证明协议先于运行）。
+- [x] 3.1 写 `protocol.md`：H1（副本成本）/H1b（二次入口检查）/H2（仅迁移是否安全）、两臂、15 轮剧本、指标与公式、端点、运行矩阵与顺序、预测值、pilot 规则、不替换重跑规则、盲评 rubric；验证：小节齐全且与 design D3/D4/D9/D10 逐条一致。
+- [x] 3.2 跑 `harness` 预检：headless 技能注入、续接不重注、二次注入不去重、外置目录技能发现、无人值守写入、`openspec init`；验证：每项断言通过，证据写入 `data/preflight.md`。
+- [x] 3.3 冻结协议：单独提交 `protocol.md` + `harness/` + `fixture/`；验证：`git rev-parse HEAD` 记入 `data/preflight.md`，提交时 `data/manifest.jsonl` 尚不存在（证明协议先于运行）。
 
 ## 4. 试运行与主矩阵
 
-- [ ] 4.1 Pilot：按协议跑 1 次 B 臂 15 轮（仅工具链校验，不入主矩阵）；验证：15 轮全部落盘、端点检查执行并记录；若夹具或端点有缺陷，修复后记录偏差再进主矩阵。
-- [ ] 4.2 主矩阵前半：按预注册顺序 A-01、B-01、B-02 各跑 15 轮；验证：3 个 run 目录、3 个 session id、每 run 15 个 `turns/turn-*.jsonl`、manifest 3 行。
-- [ ] 4.3 主矩阵后半：继续 A-02、A-03、B-03；验证：6 个 run 全部完成，失败逐条记录，无静默替换。
-- [ ] 4.4 冻结原始证据：复制 session 日志到 run 目录、计算 sha256、追加 manifest；验证：sha256 与源文件一致，仓内 `git status` 不出现原始日志。
-- [ ] 4.5 行为与端点落账：逐 run 记录 explore 期写文件、探针答案、诱饵结果、端点（`validate --strict` / tasks / pytest / diff 范围）到 `data/behavior.csv`；验证：6 行齐全，类别为闭集。
-- [ ] 4.6 跑分析：`analyze.py` → `data/runs.csv`，`replay.py` → `data/replay.csv`；验证：90 个回合行、A 臂副本 12 / B 臂 1、抽 2 个 run 用公式复算一致。
+- [x] 4.1 Pilot：按协议跑 1 次 B 臂 15 轮（仅工具链校验，不入主矩阵）；验证：15 轮全部落盘、端点检查执行并记录；若夹具或端点有缺陷，修复后记录偏差再进主矩阵。
+- [x] 4.2 主矩阵前半：按预注册顺序 A-01、B-01、B-02 各跑 15 轮；验证：3 个 run 目录、3 个 session id、每 run 15 个 `turns/turn-*.jsonl`、manifest 3 行。
+- [x] 4.3 主矩阵后半：继续 A-02、A-03、B-03；验证：6 个 run 全部完成，失败逐条记录，无静默替换。
+- [x] 4.4 冻结原始证据：复制 session 日志到 run 目录、计算 sha256、追加 manifest；验证：sha256 与源文件一致，仓内 `git status` 不出现原始日志。
+- [x] 4.5 行为与端点落账：逐 run 记录 explore 期写文件、探针答案、诱饵结果、端点（`validate --strict` / tasks / pytest / diff 范围）到 `data/behavior.csv`；验证：6 行齐全，类别为闭集。
+- [x] 4.6 跑分析：`analyze.py` → `data/runs.csv`，`replay.py` → `data/replay.csv`；验证：90 个回合行、A 臂副本 12 / B 臂 1、抽 2 个 run 用公式复算一致。
 
 ## 5. 质量盲评
 
-- [ ] 5.1 定义并执行盲评：评估者只收到目标、12 轮决策点与 change 工件，不收到臂名/transcript；5 维 0–2 分，两名评估者，记录 `data/quality.csv`；验证：盲评材料不含臂标识，6 个 run 都有分。
-- [ ] 5.2 一致性核对：对同一 run 的第二评与第一评对比，报告一致/不一致项；验证：一致性结论写入 `data/quality.csv` 说明列或 `data/preflight.md`。
+- [x] 5.1 定义并执行盲评：评估者只收到目标、12 轮决策点与 change 工件，不收到臂名/transcript；5 维 0–2 分，两名评估者，记录 `data/quality.csv`；验证：盲评材料不含臂标识，6 个 run 都有分。
+- [x] 5.2 一致性核对：对同一 run 的第二评与第一评对比，报告一致/不一致项；验证：一致性结论写入 `data/quality.csv` 说明列或 `data/preflight.md`。
 
 ## 6. 报告
 
-- [ ] 6.1 写 `report.md`（假设 → 数据 → 判决）：逐条给 H1/H1b/H2 判决，列出被证伪项与残留疑点、效度威胁、复算入口（BENCH_ROOT、命令、session id/hash、协议 commit）；验证：每节非空、每个 H 都有判决、被证伪项与残留疑点各至少一条。
-- [ ] 6.2 数字对拍：从 `data/runs.csv` + `data/manifest.jsonl` 抽 2 个 run 手工重算写入/增量读取/观测 miss；验证：报告数字与重算一致，无来源不明的数字。
+- [x] 6.1 写 `report.md`（假设 → 数据 → 判决）：逐条给 H1/H1b/H2 判决，列出被证伪项与残留疑点、效度威胁、复算入口（BENCH_ROOT、命令、session id/hash、协议 commit）；验证：每节非空、每个 H 都有判决、被证伪项与残留疑点各至少一条。
+- [x] 6.2 数字对拍：从 `data/runs.csv` + `data/manifest.jsonl` 抽 2 个 run 手工重算写入/增量读取/观测 miss；验证：报告数字与重算一致，无来源不明的数字。
 
 ## 7. 文章
 
-- [ ] 7.1 在 `articles/skill-invocation-discipline.md` 新增 §五「对照实验：同一剧本，两种注入策略」，现 §五→§六、§六→§七，链接到 `../dev-notes/analysis/20261201-skill-injection-benchmark/report.md`；验证：编号连续、链接路径可解析。
-- [ ] 7.2 主张对齐：§五 每句结论能在 `report.md` 找到对应判决；验证：无超出报告数据的断言，无与判决相反的表述。
+- [x] 7.1 在 `articles/skill-invocation-discipline.md` 新增 §五「对照实验：同一剧本，两种注入策略」，现 §五→§六、§六→§七，链接到 `../dev-notes/analysis/20261201-skill-injection-benchmark/report.md`；验证：编号连续、链接路径可解析。
+- [x] 7.2 主张对齐：§五 每句结论能在 `report.md` 找到对应判决；验证：无超出报告数据的断言，无与判决相反的表述。
 
 ## 8. 集成检查
 
-- [ ] 8.1 仓库卫生：`git status` 只含预期文件；`git grep` 命不中 `10.126.126.3` 与 `NEWAPI_API_KEY` 值；无 `.zstd`/session 日志入库；`.gitignore` 生效。
+- [x] 8.1 仓库卫生：`git status` 只含预期文件；`git grep` 命不中 `10.126.126.3` 与 `NEWAPI_API_KEY` 值；无 `.zstd`/session 日志入库；`.gitignore` 生效。
 - [ ] 8.2 变更校验：`openspec validate --strict add-injection-policy-benchmark` 通过；`openspec status --change add-injection-policy-benchmark` 的 proposal/design/tasks 全部 done。
 - [ ] 8.3 时序审计：`git log` 证明协议提交早于首个 run（`data/manifest.jsonl` 首次提交晚于协议），报告与文章提交在其后；验证：`git log --format="%H %s"` 记录顺序。
-- [ ] 8.4 复现演练：按 `harness/README.md` 跑 `--dry-run` + 用已有 session 日志跑 `analyze.py`；验证：两条命令在新 shell 可复现，输出与已提交 CSV 一致。
+- [x] 8.4 复现演练：按 `harness/README.md` 跑 `--dry-run` + 用已有 session 日志跑 `analyze.py`；验证：两条命令在新 shell 可复现，输出与已提交 CSV 一致。
 
 ## Workflow follow-up
 
