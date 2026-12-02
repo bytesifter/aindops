@@ -22,7 +22,7 @@
 
 ## 5. 校验与提交
 
-- [ ] 5.1 数字对拍与集成：核对 v1 主表与 v2-min 新句数字、标题与编号、可读性基线；`git status` 只含文章与 change 文件；提交中文信息；验证：commit 成功、tasks 全勾。
+- [x] 5.1 数字对拍与集成：核对 v1 主表与 v2-min 新句数字、标题与编号、可读性基线；`git status` 只含文章与 change 文件；提交中文信息；验证：commit 成功、tasks 全勾。
 
 ## Workflow follow-up
 
