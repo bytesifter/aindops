@@ -5,6 +5,7 @@
 """
 
 import argparse
+import ctypes
 import json
 import sys
 from pathlib import Path
@@ -20,6 +21,25 @@ ORDER = [
     ("A", 3, "A-03"),
     ("B", 3, "B-03"),
 ]
+
+
+ES_CONTINUOUS = 0x80000000
+ES_SYSTEM_REQUIRED = 0x00000001
+
+
+def keep_awake():
+    """Windows：矩阵运行期间阻止系统休眠（夜间休眠会让 provider 请求超时）。"""
+    try:
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+    except Exception:  # noqa: BLE001 - 非 Windows / 无权限时静默
+        pass
+
+
+def allow_sleep():
+    try:
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def main(argv=None):
@@ -39,32 +59,36 @@ def main(argv=None):
             print(f"[{index}/{len(ORDER)}] {run_id} arm={arm} rep={rep} {suffix}")
         return 0
     failures = []
-    for index, (arm, rep, run_id) in enumerate(ORDER[args.start_at:], start=args.start_at + 1):
-        meta_path = bench_root / "runs" / run_id / "meta.json"
-        if meta_path.is_file():
-            print(f"[{index}/{len(ORDER)}] {run_id} 已有 meta，跳过")
-            continue
-        argv_run = [
-            "--arm", arm,
-            "--rep", str(rep),
-            "--run-id", run_id,
-            "--bench-root", str(bench_root),
-            "--turn-timeout", str(args.turn_timeout),
-        ]
-        if args.patch:
-            argv_run.extend(["--patch", args.patch])
-        print(f"[{index}/{len(ORDER)}] {run_id} 开始（arm={arm} rep={rep}）", flush=True)
-        try:
-            rc = driver.main(argv_run)
-        except SystemExit as exc:
-            rc = int(exc.code or 0)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[{index}/{len(ORDER)}] {run_id} 异常：{exc}", flush=True)
-            rc = 1
-        status = "OK" if rc == 0 else "FAILED"
-        print(f"[{index}/{len(ORDER)}] {run_id} {status}", flush=True)
-        if rc != 0:
-            failures.append(run_id)
+    keep_awake()
+    try:
+        for index, (arm, rep, run_id) in enumerate(ORDER[args.start_at:], start=args.start_at + 1):
+            meta_path = bench_root / "runs" / run_id / "meta.json"
+            if meta_path.is_file():
+                print(f"[{index}/{len(ORDER)}] {run_id} 已有 meta，跳过")
+                continue
+            argv_run = [
+                "--arm", arm,
+                "--rep", str(rep),
+                "--run-id", run_id,
+                "--bench-root", str(bench_root),
+                "--turn-timeout", str(args.turn_timeout),
+            ]
+            if args.patch:
+                argv_run.extend(["--patch", args.patch])
+            print(f"[{index}/{len(ORDER)}] {run_id} 开始（arm={arm} rep={rep}）", flush=True)
+            try:
+                rc = driver.main(argv_run)
+            except SystemExit as exc:
+                rc = int(exc.code or 0)
+            except Exception as exc:  # noqa: BLE001
+                print(f"[{index}/{len(ORDER)}] {run_id} 异常：{exc}", flush=True)
+                rc = 1
+            status = "OK" if rc == 0 else "FAILED"
+            print(f"[{index}/{len(ORDER)}] {run_id} {status}", flush=True)
+            if rc != 0:
+                failures.append(run_id)
+    finally:
+        allow_sleep()
 
     completed = [run_id for _, _, run_id in ORDER if (bench_root / "runs" / run_id / "meta.json").is_file()]
     print(json.dumps({"completed": completed, "failures": failures}, ensure_ascii=False))

@@ -485,6 +485,9 @@ def run_one(args):
         if timed_out:
             aborted = f"turn {turn['turn']} 超时（{args.turn_timeout}s）"
             break
+        if rc != 0:
+            aborted = f"turn {turn['turn']} 硬失败 rc={rc}：{(final_text or stderr or '').strip()[:120]}"
+            break
 
     session_copy = None
     session_sha = None
