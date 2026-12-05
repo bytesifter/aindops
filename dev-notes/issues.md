@@ -1,7 +1,7 @@
 # 问题台账
 
 - 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/charter.md` 只留立项定位与指针。
-- **单写者**：feature 侧（`aind-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）统一登记、派发、关闭。
+- **单写者**：feature 侧（收口 skill）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（准入 / 看护 / 废弃 skill）统一登记、派发、关闭。
 - 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已拒绝(<change 或 理由>)` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点；`已拒绝` 行入「已关闭（索引）」段（result 列语义见索引表头）。
 - 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。
 - 定级：按 `norms/flow/AGENTS-priority.md`（v0.2）的五维打分（总分 + 标签记入「评分」列，判据 §七）；档位只是分带，排批次按总分降序取前 N。依据锚点：既有开放行转录 declare-priority-rules §D9 校准锚；F-33..F-36 首评逐维依据见 `openspec/changes/wire-priority-contract-consumers/design.md` 校准补遗。
