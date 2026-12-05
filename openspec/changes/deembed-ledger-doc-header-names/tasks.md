@@ -2,18 +2,18 @@
 
 ## 1. 前置与基线
 
-- [ ] 1.1 确认 master 无并发台账写入：`git -C ../../../ status --porcelain` 只剩既知本地改动、`git -C ../../../ log --since="10.minutes" --grep="docs(ledger)" --oneline` 为空或已与在跑会话确认错峰；验证：两条命令输出记录进 change 附注。
-- [ ] 1.2 记录迁移基线：`git -C ../../../ rev-parse HEAD` 与四册投影当前 sha256；验证：哈希与 `git -C ../../../ log -1 --format=%h` 一致。
+- [x] 1.1 确认 master 无并发台账写入：`git -C ../../../ status --porcelain` 只剩既知本地改动、`git -C ../../../ log --since="10.minutes" --grep="docs(ledger)" --oneline` 为空或已与在跑会话确认错峰；验证：两条命令输出记录进 change 附注。
+- [x] 1.2 记录迁移基线：`git -C ../../../ rev-parse HEAD` 与四册投影当前 sha256；验证：哈希与 `git -C ../../../ log -1 --format=%h` 一致。
 
 ## 2. master 侧迁移提交（代码 + 投影）
 
-- [ ] 2.1 改写 F 册 `doc_header` 单写者行：`aind-feature-qualify` → 「收口 skill」，`aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard` → 「准入 / 看护 / 废弃 skill」；验证：`grep -n "aind-feature-qualify\|aind-workitem-grade" skills/_shared/scripts/ledger/ledger.py` 零命中（F 段）。
-- [ ] 2.2 改写 T 册 `doc_header`：去掉 `aind-workitem-grade`，改为「定级能力不适用」；验证：同上 grep 零命中，且该句仍表达「T 不参与定级、不进 dispatch-plan 候选」。
-- [ ] 2.3 在 `LEDGER_TEMPLATES` 常量注释补「`doc_header` [禁止] 写 skill 名」注记并点名本 change；验证：`grep -n "doc_header.*禁止.*skill" skills/_shared/scripts/ledger/ledger.py` 命中 1 行。
-- [ ] 2.4 同步 `.dsh/skills/` 镜像（优先 `python skills/_shared/local_copy_sync.py`，不可用则手工等值拷贝）；验证：`python skills/_shared/tests/check_skill_copy_sync.py` rc=0。
-- [ ] 2.5 `python skills/_shared/scripts/ledger/ledger.py render` 重渲染四册投影；验证：`git -C ../../../ diff --stat dev-notes/issues.md dev-notes/backlog.md dev-notes/milestones.md dev-notes/tasks.md` 仅 4 文件、每文件仅文档头两行措辞变化（行数不变）。
-- [ ] 2.6 跑台账全册与旧名守卫：`python skills/_shared/scripts/ledger/ledger.py precommit` 与 `python skills/_shared/tests/check_skill_contracts.py`；验证：两条均 rc=0、无 findings。
-- [ ] 2.7 master 侧独立提交并推送：`git -C ../../../ add` 上述文件后提交消息含 `(change deembed-ledger-doc-header-names)`；验证：`git -C ../../../ log -1 --format=%s` 含 change 名，`git -C ../../../ rev-list --count @{upstream}..HEAD` = 0。
+- [x] 2.1 改写 F 册 `doc_header` 单写者行：`aind-feature-qualify` → 「收口 skill」，`aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard` → 「准入 / 看护 / 废弃 skill」；验证：`grep -n "aind-feature-qualify\|aind-workitem-grade" skills/_shared/scripts/ledger/ledger.py` 零命中（F 段）。
+- [x] 2.2 改写 T 册 `doc_header`：去掉 `aind-workitem-grade`，改为「定级能力不适用」；验证：同上 grep 零命中，且该句仍表达「T 不参与定级、不进 dispatch-plan 候选」。
+- [x] 2.3 在 `LEDGER_TEMPLATES` 常量注释补「`doc_header` [禁止] 写 skill 名」注记并点名本 change；验证：`grep -n "doc_header.*禁止.*skill" skills/_shared/scripts/ledger/ledger.py` 命中 1 行。
+- [x] 2.4 同步 `.dsh/skills/` 镜像（优先 `python skills/_shared/local_copy_sync.py`，不可用则手工等值拷贝）；验证：`python skills/_shared/tests/check_skill_copy_sync.py` rc=0。
+- [x] 2.5 `python skills/_shared/scripts/ledger/ledger.py render` 重渲染四册投影；验证：`git -C ../../../ diff --stat dev-notes/issues.md dev-notes/backlog.md dev-notes/milestones.md dev-notes/tasks.md` 仅 4 文件、每文件仅文档头两行措辞变化（行数不变）。
+- [x] 2.6 跑台账全册与旧名守卫：`python skills/_shared/scripts/ledger/ledger.py precommit` 与 `python skills/_shared/tests/check_skill_contracts.py`；验证：两条均 rc=0、无 findings。
+- [x] 2.7 master 侧独立提交并推送：`git -C ../../../ add` 上述文件后提交消息含 `(change deembed-ledger-doc-header-names)`；验证：`git -C ../../../ log -1 --format=%s` 含 change 名，`git -C ../../../ rev-list --count @{upstream}..HEAD` = 0。
 
 ## 3. 守卫测试与镜像
 
