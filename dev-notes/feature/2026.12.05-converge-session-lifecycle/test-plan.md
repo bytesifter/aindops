@@ -7,9 +7,9 @@
 
 - 改动面（`git diff master...HEAD`）：六个 change 合计 50+ 文件；面分布以 `skills/`、`.dsh/skills/`、`norms/`（core 契约 + flow 标准）、`docs/reference/` 与 `openspec/` 为主。
 - 程序面判定 `program`（`gate.paths` 含 `skills/` 与 `norms/`）；改动语义为契约 / 守卫 / 模板 / skill 义务为主，另含 2 个 pytest 文件与 2 个 PowerShell 测试文件（localenv 声明面）。
-- 覆盖对应：R-1~R-3 → 契约行数断言 + `check_lifecycle_object_list` / `check_host_boundary_rows`；R-4 / R-6 / R-7 → `check_skill_contracts` / `check_norms` / 模板 schema 对拍 / `check_core_snapshot` / `check_skill_copy_sync`；R-5 → 两份 pytest。
+- 覆盖对应：R-1~R-3 → 契约行数断言 + `check_lifecycle_object_list` / `check_host_boundary_rows`；R-4 / R-6 / R-7 → `check_skill_contracts` / `check_norms` / 模板 schema 对拍 / `check_core_snapshot` / `check_skill_copy_sync`；R-5 → 两份 pytest；R-8~R-12（其余 5 个 change）→ 各 change 的契约 / 守卫断言 + 两份 PowerShell 测试（`config.test.ps1` 78/0、`docs-consistency` D5 组）。
 - 分层取舍（**已确认：三层 needed**，人判 2026-12-06）：unit 是义务层（pytest + 7 个结构检查器，成本低、覆盖机械判据）；systest / e2e 从严保留（程序面 + 与先例 `norm-gate-hygiene` 同档；本仓零工作负载，证据经标准部署入口在目标测试环境取证，成本主要在环境就绪而非执行）。
-- 未覆盖：子会话真实归档 / 删除行为（宿主通道 `N/A`；F-138 已裁「随父级联 / 父态投影」，真实通道行为仍不可测，不做假证据）；其余 5 个 change 已 apply，三件套的需求面按增量增补（本轮只覆盖首个 change 的 R-1~R-7）。
+- 未覆盖：子会话真实归档 / 删除行为（宿主通道 `N/A`；F-138 已裁「随父级联 / 父态投影」，真实通道行为仍不可测，不做假证据）；localenv `docs-consistency` 的 62 条既有漂移断言（非本轮引入，仅 D5 组纳入本轮判据，见实施发现）。
 
 ## 分层表态
 

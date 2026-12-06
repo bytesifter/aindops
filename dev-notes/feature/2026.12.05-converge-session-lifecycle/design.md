@@ -25,6 +25,11 @@
 | D7 | 不变引擎，父锚取 `sessions[].parent_id` | 数据面已供父锚与 `archived` 继承，改引擎会与同批 `fix-worktree-session-attribution` 同文件竞争 | 改 `dsh_sessions.py`：同批文件竞争且收益为零 |
 | D8 | 契约改动落 `norms/core/` 权威并重生成快照（实施纠正） | 直接改 `skills/_shared/references/` 会被判「快照被手改」且被 `aind update` 覆盖；提案初稿误把快照当正文 | 直接改快照：checker 红 + 分发面覆盖，改动不可持久 |
 | D9 | 级联 DAG 边取 `archive-session --> cascade`、`delete-session --> cascade`（非 `handoff --> cascade`） | `handoff` 只出待归档清单，归档 / 删除动作才触发子级联；凭 `handoff` 直连会把因果画错 | 提案初稿的 `handoff --> cascade`：语义错位，级联可能先于归档发生 |
+| D10 | stash 身份带机器前缀（`<machine>:stash@{<n>}`）、新增动作 `drop-stash` 不复用 `delete` | 双源（本地树 ∪ 目标机 bare 仓）是既有数据面事实；`stash@{0}` 两侧撞名，机器前缀是唯一性来源；`drop` 是 git 原语，证据需丢件清单 + 回执 | 只用 `ref`：跨机器撞名；复用 `delete`：动作集丢执行面，载体 / 残留二分被污染 |
+| D11 | 新建 `aind-feature-abandon`（不扩 discard 模式）+ 新 phase `abandon`；**不新增** C 持久态 | discard 是候选驱动（候选 [必须] 来自报告），abandon 是意图驱动；phase owner 需有落点；「已废弃」由报告 + 台账关闭承载，C 不承载意图 | 扩 discard 增模式：候选门禁冲突；新增 `state=abandoned`：与 §4.3 冻结规则打架且需三段推进 |
+| D12 | 子会话随父级联（[禁止] 单独 `archive_session`）+ 孤儿子行父行缺席仅 `blocked-host` 合法 | 实证 13/13 not-found；`archived` 随父继承已由数据面供；父行缺席例外保住父锚可判定性 | 无条件允许父行缺席：级联条件不可复核；补空壳父行：伪造对象事实 |
+| D13 | 触发面 = 宿主定时任务 + 会话面增量轮（`inventory_scope=sessions`）；`idle_days` 天数阈值不变 | 宿主 `scheduled_trigger` 槽位已建模；全量 tidy 成本高不适合 6h 频次；过线即收会让临界会话被误归档 | 插件内建：宿主侧不可交付；全量轮：成本高且与别的会话扫描争用 |
+| D14 | localenv 唯一键 `skills.aind-localenv` + 退役告警六值闭集 + 测试读 `.dsh` 并 fail-closed | `deny_list` 是 clean / migrate 共用地板，分节必漂移；静默跳过使门禁形同虚设（F-103 实证） | 实现兼容三种旧键：制造多源；保留静默跳过：等于没测 |
 
 ## 关键取舍
 
@@ -33,6 +38,7 @@
 - 报告与 C 表单源，代价 = 治理轮多写一个 JSON 文件（空对象也落盘）；收益 = 逐轮可推进、可机械复核。
 - 子会话三型细分、`idle_days` 口径、`cascade` 在 discard 阶段的授权形态**本轮不做**（归 F-138），代价 = 通道补齐前子会话终态多为 `blocked-host`（属预期）。
 - 权威 / 快照纠正的代价：与同批 A 批在 `inventory-contract.md` / `governance-report.md` 上**真实重叠**（派发时判「零重叠」）；快照头行哈希随权威内容变化，合并后 [必须] 重跑 `sync_core_snapshot.py` 并 rebase。
+- 三件套首轮只覆盖 F-151 的需求与决策；其余 5 个 change 已按增量补入 R-8~R-12 / D10~D14（覆盖优先于「首轮不补」的省事口径——否则 admit 的链覆盖复判会记缺口）。
 
 ## 下游承接项
 

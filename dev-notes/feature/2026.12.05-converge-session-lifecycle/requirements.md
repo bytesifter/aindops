@@ -12,6 +12,11 @@
 - R-5 守卫可判定：`check_lifecycle_object_list.py` 拒 host 聚合行 / 缺父锚 / 父不存在 / 父类型不符 / `object_id` 重复 / `scope` 非法，扫描面增治理轮目录；`check_host_boundary_rows.py` 摘预留白名单、改严格闭集；两份 checker 各配单测（同上）。
 - R-6 模板与数据面契约：`governance-report.md` C 表加 `parent_object_id` 列并声明「报告为投影」；`inventory-contract.md` DSH 输出要点补 `sessions[].parent_id` 即父锚、`archived` 随父继承（同上）。
 - R-7 权威与副本一致：契约改动落 `norms/core/`（`skills/_shared/references/` 为 `sync_core_snapshot.py` 生成快照），流程层写盘义务落 `norms/flow/governance-standards.md` §八，`.dsh/skills/` 镜像同源（本轮实施纠正，提案原按快照为正文）。
+- R-8 stash 入生命周期：A 表增 `stash`（`repo / machine` 双源、`<machine>:stash@{<n>}`、`drop（经授权）`）+ B 表 `drop-stash` + 治理轮 C 投影 + 边界表补行（change `add-stash-lifecycle-object`）。
+- R-9 在途迭代主动废弃：新建 `aind-feature-abandon`（意图驱动 / 逐对象授权 / 丢件清单 / `dry_run`）+ phase `abandon`（闭集 5→6）+ A 表放弃边 + skill-map / mode-matrix 计数 28→29（change `add-iteration-abandon-skill`）。
+- R-10 子会话收敛通道：子会话 [禁止] 单独归档，随父级联；父态投影三态；孤儿子行父行缺席仅 `blocked-host` 合法（checker 分层放宽）（change `tidy-child-session-channel`）。
+- R-11 会话回收触发面：宿主定时任务触发会话面增量轮（`inventory_scope=sessions`），`reclaim_trigger.interval_hours` 声明，`idle_days` 阈值语义不变（change `add-session-reclaim-trigger`）。
+- R-12 localenv 声明键对齐：唯一键 `skills.aind-localenv`、退役告警六值闭集、一致性测试读 `.dsh` 装配面并 fail-closed（change `align-localenv-declaration-key`）。
 
 ## 优先级
 
@@ -24,6 +29,11 @@
 | R-5 | P1 | 校验缺位是根因：只校 `object_type ∈ A` 时聚合行一路绿灯，模型改了也会回潮 |
 | R-6 | P1 | C 表无 `parent_object_id` 列则 R-4 的投影无落点；数据面无父锚句则 tidy 无从取值 |
 | R-7 | P1 | 权威错位则改动会被 `aind update` 以权威覆盖，且 `check_core_snapshot.py` 判「快照被手改」——等于白做 |
+| R-8 | P2 | 三处契约（数据面 / 报告 / 废弃标准）已齐、缺 A 表类型与 B 表动作，stash 只能凭散文取数（台账 F-70 评 38 / P2） |
+| R-9 | P1 | 中途放弃只能借道台账关闭 + 手工 `rm -rf` + 悬空载体，已致未入库 blob 永久丢失（台账 D-22 评 54 / P1） |
+| R-10 | P1 | 13 条子会话 `archive_session` 全返 not-found，会话面终态不可达（台账 F-138 评 55 / P1） |
+| R-11 | P1 | 快照时点错位：过线后无触发者，积压结构性增长（台账 D-19 评 60 / P1） |
+| R-12 | P1 | 声明在却被静默忽略，`deny_list` 硬地板与参数全走兜底（台账 F-103 评 57 / P1） |
 
 ## 判据摘要
 
@@ -34,6 +44,11 @@
 - R-5：`python -m pytest skills/_shared/tests/test_check_lifecycle_object_list.py -q` 25 passed、`test_check_host_boundary_rows.py` 3 passed；`check_host_boundary_rows.py .` rc=0（A=27 / 对象行 27 / 设施行 2）。
 - R-6：`governance-report.md` C 表含 `parent_object_id` 列；`check_report_schema.py --type governance` 与改动前 master 同值（8 条基线、0 新增）；`inventory-contract.md` DSH 段含父锚与 `archived` 继承句。
 - R-7：`python skills/_shared/tests/check_core_snapshot.py` rc=0（19 件快照对拍）；`check_skill_copy_sync.py .` 0 处不一致。
+- R-8：A 表对象行 = 28 且含 `stash`；B 表动作行 = 26 且含 `drop-stash`；边界表 A=28 / 对象行 28；stash 单测通过。
+- R-9：`skills/aind-feature-abandon/` 存在（SKILL.md + references）；契约 phase 含 `abandon`、A 表三对象放弃边、§五 阶段 owner 行；`mode-matrix.md` 计数 29 且含 `aind-feature-abandon` 行。
+- R-10：`check_lifecycle_object_list.py` 对 `blocked-host` + 父行缺席的实例放行，其余父行缺席仍拒收；§五 三态文本齐备；pytest 30 passed。
+- R-11：`.dsh/aindops.yaml` 含 `skills.aind-env-tidy.reclaim_trigger.interval_hours`；§五 / §八 触发面与报告记法齐备；报告模板含 `inventory_scope` 行。
+- R-12：`config.test.ps1` 78/0；`docs-consistency.test.ps1` 的 D5.0–D5.2 全 PASS（声明面 = `.dsh/aindops.yaml`）；六个旧键 0 命中。
 
 ## 下游承接项
 
