@@ -10,6 +10,7 @@
 - **守卫现状**：`check_lifecycle_object_list.py` 只校 `object_type ∈ A`、`lifetime/owner` 与 A 一致、动作 ∈ B、状态闭集；**不校身份形态**，聚合行可过。`check_host_boundary_rows.py` 用 `RESERVED = {"child-session"}` 白名单允许边界表先立预留行。
 - **实例现状**：`check_lifecycle_object_list` 全仓扫描面 39 个 `lifecycle.json` / 728 个对象行（迭代目录主面 38 个 / 710 个，另含 1 份 `test-reports/**` 嵌套实例），无一处 `parent_object_id`；含聚合分隔符的行仅 2 条（`report` 与 `job`，非 host 对象）。历史实例是冻结快照。
 - **存量红（基线）**：主干 `check_lifecycle_object_list` 已有 1 条 finding——`dev-notes/feature/2026.11.30-rename-aindops-surface/lifecycle.json#objects[3]` 的 `k8s-ns` 行 `last_action=recycle` 未在 B 表声明（`recycle` 是入口动词，非 B 动作）。本 change 不回改历史，验收口径为「**0 新增 findings**」；该债记实施发现、交台账登记。
+- **权威 / 快照落点**：契约权威在 `norms/core/*.md`；`skills/_shared/references/` 同名文件是 `skills/_shared/sync_core_snapshot.py` 生成的快照（头行带源哈希、`check_core_snapshot.py` 双相对拍，[禁止] 手改）。本 change 的契约改动一律落 `norms/core/`，再重生成快照（初稿曾误按快照为正文，实施中已纠正）。
 
 ## Goals / Non-Goals
 
@@ -51,16 +52,17 @@ A 表每行承载一组不可拆的语义：`produced_by`（宿主编排 vs qual
 C 契约现落点只有迭代目录 `dev-notes/feature/<iteration>/lifecycle.json`；治理轮无迭代归属，把治理行塞进某迭代目录会污染该迭代的冻结 C（§4.3 明禁回改）。
 实例 schema 增实例级 `scope`：`iteration`（现路径，`iteration` 字段 [必须]）/ `governance`（新路径，`iteration` 省略）。
 治理报告「生命周期对象清单」= 该文件的只读投影，[禁止] 手写第二份；无会话对象时也 [必须] 落盘 `objects: []`（未观测 ≠ 空集，沿用 `inventory-contract` 的数据面三态口径）。
+口径落点：**流程层正文** `norms/flow/governance-standards.md` §八（治理轮 C 先落盘 + 投影关系，形态判据指针本契约 §4.5）；`skills/aind-env-tidy/references/governance-standards.md` 是正文的指针壳，只加调用差异指针，[禁止] 复述正文。
 
 **D5 历史实例冻结，不回写。**
 
-38 个 `lifecycle.json` 保持原样；新规则只作用于新写实例与 host 对象。实测历史 host 对象无聚合行（2 条聚合均为 `report` / `job`），故全仓跑 checker 预期 0 新增红。如需修正历史，走迭代审计面（§4.3 只允许在归档前的活跃实例上推进）。
+39 个 `lifecycle.json`（全仓扫描面 / 728 个对象行）保持原样；新规则只作用于新写实例与 host 对象。实测历史 host 对象无聚合行（2 条聚合均为 `report` / `job`），故全仓跑 checker 预期 0 新增红。如需修正历史，走迭代审计面（§4.3 只允许在归档前的活跃实例上推进）。
 
 **D6 边界表 `child-session` 行由「预留」升「对象」，并摘除守卫白名单。**
 
 格值定稿：供给 `N/A（宿主生成，随父编排）`、观测 `宿主通道`、固化裁决 `AINDops面`、归档/回收 `N/A（宿主无子会话归档通道；回收随父级联或豁免记因，F-138 口径）`、时机触发 `N/A（随父）`、授权 `AINDops面`；例外注记写明「F-138 通道补齐后按能力协商升『宿主通道』」。
 `check_host_boundary_rows.py` 的 `RESERVED` 白名单摘除，行集守卫改严格闭集。
-**执行顺序不可倒**：先 A 表增行 → 再边界表改行 → 再摘白名单；中间态守卫必然红（A 行缺边界行 / 边界行不在闭集），按任务分步跑、逐步排红。
+**执行顺序**：先 A 表增行 → 再边界表改对象行 → 再摘白名单。原稿假设「中间态守卫必红」，实测不成立——边界表已预立 `child-session` 预留行且白名单在，A 表先加行时守卫 rc=0（只报「预留 1」）；三步各自跑均是 rc=0，守卫强度由 4.4 的负样例单测覆盖。
 
 **D7 身份来源与引擎边界。**
 
@@ -69,23 +71,25 @@ C 契约现落点只有迭代目录 `dev-notes/feature/<iteration>/lifecycle.jso
 
 ## Risks / Trade-offs
 
-- [边界表与白名单改序错位 → 中间态双红] → 任务按 D6 顺序拆分，每步跑 `check_lifecycle_object_list` + `check_host_boundary_rows`，红即停在本步。
-- [历史快照误伤] → 严格面限定 host 对象；改完跑全仓 checker，预期 0 新增红（38 文件 / 710 行）。
+- [边界表与白名单改序错位 → 中间态双红] → 实测边界表已预立预留行，三步均 rc=0；守卫改严格闭集后的拒收能力由 `test_check_host_boundary_rows.py` 三用例覆盖。
+- [历史快照误伤] → 严格面限定 host 对象；改完跑全仓 checker，实测 0 新增红（39 文件 / 728 行，仅存量 1 条）。
+- [快照被当正文误改] → 直接改 `skills/_shared/references/*.md` 会被 `check_core_snapshot.py` 判「快照被手改 / 快照过期」；本 change 只改 `norms/core/` 权威并重生成快照。A 批若也改同名权威（`inventory-contract.md`），合并后 [必须] 重跑 `sync_core_snapshot.py`（头行哈希随权威内容变化，注定冲突）。
 - [tidy 多写一份 C 与报告投影不同源] → 规定「先写 `lifecycle.json`，再由它渲染报告 C 表」，报告小节不得手写第二份；空 objects 也落盘。
-- [与 F-138 同批同文件] → `aind-env-tidy/SKILL.md` 与 `governance-standards.md` 由 F-138 先改通道口径、本 change 只加「写 C 文件」义务一句；同树串行提交，冲突面为相邻段落。
+- [与 F-138 同批同文件] → `aind-env-tidy/SKILL.md` 会话回收段与 `governance-standards.md` §五 由 F-138 先改通道口径；本 change 已落 §八 C 写盘义务、SKILL 义务行并修正「只读 C 实例表」表述，F-138 落地时 rebase 相邻段。
 - [子会话终态多为 blocked-host] → 属预期（通道 N/A）；报告分列 blocked 与 skipped，不得把 blocked 记成豁免（契约 §六.5）。
 - [报告模板加列触发 schema 漂移] → governance schema 的 `tables` 只声明三张稳定小节表，C 表不在其中；改后跑 `check_report_schema.py --type governance` 确认只校小节 / 不校该表。
 
 ## Migration Plan
 
-1. A 表增 `child-session` 行（含 `identity_kind` / `identity_pattern` / `close_disposition`）→ 跑两 checker，预期 `check_host_boundary_rows` 报「A 表对象 `child-session` 未在边界表立行」（守卫生效即正确）。
-2. B 表增 `cascade` 行 + 三动作 `consumes` 扩语义 → 跑 `check_lifecycle_object_list`（动作闭集校验）。
-3. C 表 schema：`parent_object_id` / `scope` / 一行一对象；同步 `check_lifecycle_object_list.py` 的严格校验与 governance 路径扫描 → 跑全仓，预期 0 红。
-4. `host-boundary.md` 行升格 + 摘 `RESERVED` 白名单 → 两 checker 绿。
-5. `governance-report.md` C 表加 `parent_object_id` 列与禁聚合小节；`inventory-contract.md` 补父锚指针一句。
-6. `aind-env-tidy` 义务：治理轮先写 `dev-notes/governance/<ts>/lifecycle.json` 再渲染报告 C 表 → 跑 `check_skill_contracts`。
-7. 副本同步（`skills/` → `.dsh/skills/`）→ 跑 `check_skill_copy_sync` + `check_report_schema`。
-8. 补单测：checker 的新规则（聚合行拒绝 / 父锚缺失拒绝 / 父不存在拒绝 / 历史 report·job 聚合不误伤）。
+1. **权威先行**：改 `norms/core/lifecycle-object-contract.md` / `host-boundary.md` / `inventory-contract.md` → `python skills/_shared/sync_core_snapshot.py` 重生成 `skills/_shared/references/` 快照 → `check_core_snapshot.py` 绿。
+2. A 表增 `child-session` 行（含 `identity_kind` / `identity_pattern` / `close_disposition`）→ 跑两 checker；边界表已预立预留行，预期 rc=0（不出现「未在边界表立行」）。
+3. B 表增 `cascade` 行 + 三动作 `consumes` 扩语义 → 跑 `check_lifecycle_object_list`（动作闭集校验）。
+4. C 表 schema：`parent_object_id` / `scope` / 一行一对象；同步 `check_lifecycle_object_list.py` 的严格校验与 governance 路径扫描 → 跑全仓，预期 0 新增红。
+5. `host-boundary.md` 行升格 + 摘 `RESERVED` 白名单 → 两 checker 绿。
+6. `governance-report.md` C 表加 `parent_object_id` 列与禁聚合小节；`inventory-contract.md` 补父锚指针一句。
+7. `aind-env-tidy` 义务：`norms/flow/governance-standards.md` §八 落「治理轮先写 `dev-notes/governance/<ts>/lifecycle.json` 再渲染报告 C 表」，SKILL 义务行与指针壳同步 → 跑 `check_skill_contracts` / `check_norms`。
+8. 副本同步（`skills/` → `.dsh/skills/`）→ 跑 `check_skill_copy_sync` + `check_report_schema`。
+9. 补单测：checker 的新规则（聚合行拒绝 / 父锚缺失拒绝 / 父不存在拒绝 / 历史 report·job 聚合不误伤）。
 
 回滚：全部为契约 / 守卫 / 模板 / skill 文本改动，无数据迁移；回滚 = `git revert` 本 change 的提交并重跑 5 个 checker。
 
