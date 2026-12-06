@@ -30,6 +30,8 @@
 
 每行一个 `object_type`；C 实例行的 `object_type` [必须] 在本表。
 
+host 对象含两型：`session`（top-level，宿主生成）与 `child-session`（subagent，随父级联）；父锚由 C 表 `parent_object_id` 承载，本表不复制父子关系。
+
 > 机械执行归属（宿主通道 / AINDops 面 / 双轨）与宿主能力触达判据见 `./host-boundary.md`（指针消费，[禁止] 复述其格值）；宿主能力槽位（能不能做）见 `./inventory-contract.md` 能力登记表。
 
 | object_type | lifetime | owner | produced_by | consumed_by | close_disposition | identity_kind | identity_pattern | authority | validation |
@@ -56,6 +58,7 @@
 | iteration-docs | durable | repo | pre-qualify | gate / audit | keep | path | `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/` | `norms/core/AGENTS-docs.md` §1.8 | 三件套 |
 | report | durable | repo | report 动作 | 人 / 审计 | keep | path | `dev-notes/governance/<时间戳>/` 等 | `norms/core/AGENTS-docs.md` §1.8 | 落盘 |
 | session | ephemeral | host | qualify（运行） | merge | archive；delete（**discard 实删唯一**，仅经授权） | session-id | 宿主生成（top-level） | `./inventory-contract.md` | `archivedSessionIds` |
+| child-session | ephemeral | host | 宿主编排（qualify 运行） | merge | cascade（随父归档 / 删除，不单列通道） | child-session-id | 宿主生成（subagent 裸 UUID，[必须] 带父锚） | `./inventory-contract.md` | `validate-identity` |
 | ledger-entry | durable | repo | any | ledger | keep / close | F-xx / D-xx | `F-<两位>` / `D-<两位>` | `dev-notes/issues.md` / `backlog.md` 头 | checker |
 | requirement | durable | repo | any | ledger | keep | D-xx | `D-<两位>` | `dev-notes/backlog.md` | checker |
 | declaration | durable | repo / machine | 项目 / 机器 | deploy | keep | path / key | `deploy/` / `machines/` | 声明面 | — |
@@ -84,9 +87,10 @@
 | push-master | admit | master-commit | 远端 master | aind-feature-admit | merge | required | 无领先 → not_applicable | push 结果 | push-failed |
 | promote | admit | code / docs / evidence / iteration-docs | durable（已并入） | aind-feature-admit | merge | required | 无（不可跳） | merge_sha | promote-failed |
 | reclaim | admit | ephemeral（repo / machine 对象） | deleted | aind-feature-admit / entry | merge + archive | required | 对象不存在 → not_applicable | 四态账 | 不应删 / 失败 |
-| handoff | admit | session | 待归档清单 | aind-feature-admit | merge | required | 无会话 → not_applicable | 清单 + `archivedSessionIds` | blocked-host |
-| archive-session | admit / tidy | session | 已归档会话 | aind-feature-admit / aind-env-tidy（经宿主工具）；人（回退） | handoff | required | 工具拒绝（仍有运行中工作）→ blocked；通道不可用 → 回退宿主 UI | `archivedSessionIds` | blocked-host |
-| delete-session | discard | session | deleted | aind-feature-discard（经宿主工具；工具不可用 → blocked-host） | archive-session + 代码工作已入 git + 闲置 ≥ `idle_days`（删除时刻复验实时值） | required | 未归档 → blocked（先归档）；含未入 git 内容 → 降逐对象授权；闲置未过线 → 拒收（`blocked-human`，保留交人判） | C 行 + 废弃报告 | 失败即停 |
+| handoff | admit | session / child-session | 待归档清单 | aind-feature-admit | merge | required | 无会话 → not_applicable | 清单 + `archivedSessionIds` | blocked-host |
+| archive-session | admit / tidy | session / child-session | 已归档会话 | aind-feature-admit / aind-env-tidy（经宿主工具）；人（回退） | handoff | required | 工具拒绝（仍有运行中工作）→ blocked；通道不可用 → 回退宿主 UI | `archivedSessionIds` | blocked-host |
+| delete-session | discard | session / child-session | deleted | aind-feature-discard（经宿主工具；工具不可用 → blocked-host） | archive-session + 代码工作已入 git + 闲置 ≥ `idle_days`（删除时刻复验实时值） | required | 未归档 → blocked（先归档）；含未入 git 内容 → 降逐对象授权；闲置未过线 → 拒收（`blocked-human`，保留交人判） | C 行 + 废弃报告 | 失败即停 |
+| cascade | admit / tidy / discard | child-session | archived / deleted | host | archive-session（父）/ delete-session（父） | required | 父对象不在宿主账（父已归档 / 已删 / 不可解析）→ blocked-host | 父会话 `archivedSessionIds` / 父删除回执 | 级联未发生记 blocked-host |
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | aind-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | aind-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
 | release | release | master-commit / durable image | release-artifact | 发布能力（未实现） | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
@@ -100,8 +104,13 @@ commit --> push --> gate --> merge --> archive --> reclaim
                               merge --> push-master
                               merge --> promote
                               merge --> handoff --> archive-session --> delete-session（discard，经授权）
+                              archive-session --> cascade（随父级联）
+                              delete-session --> cascade
 （全部）--> report
 ```
+
+- 父动作覆盖子对象：`handoff` / `archive-session` / `delete-session` 的 `consumes` 含 `child-session`——父行记 `archive-session` / `delete-session`，子行记 `cascade`；
+- `cascade` 不参与主链：子会话随父归档 / 删除连带，父对象不在宿主账时子行记 `blocked-host`；
 
 - `reclaim` 与 `handoff` 可并行（`parallel_with`）；`reclaim` 中本地工作树行依赖 `archive-session` 前置（会话已归档或不存在才可删）；
 - `delete-session` 在 discard 阶段、经授权后执行（授权形态见消费 skill：已归档且代码工作已入 git 且闲置 ≥ `idle_days` → 批量清单 + 一次授权；含未入 git 内容者降逐对象），不参与 admit 主链；
@@ -133,6 +142,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 ```json
 {
+  "scope": "iteration",
   "iteration": "<YYYY.MM.DD>-<feat_dir>",
   "branch": "feature/<...>",
   "run_id": "<YYYYmmdd-HHMMSS>",
@@ -140,7 +150,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
     {
       "object_id": "<稳定短 id>",
       "object_type": "session",
-      "identity_value": "ses_...",
+      "identity_value": "session-<uuid>（top-level）",
+      "parent_object_id": null,
       "lifetime": "ephemeral",
       "owner": "host",
       "stage": "admit",
@@ -151,10 +162,30 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
+    },
+    {
+      "object_id": "<子会话短 id>",
+      "object_type": "child-session",
+      "identity_value": "<uuid>（subagent 裸 UUID）",
+      "parent_object_id": "<父 session 行的 object_id>",
+      "lifetime": "ephemeral",
+      "owner": "host",
+      "stage": "admit",
+      "state": "blocked",
+      "last_action": "cascade",
+      "next_action": "cascade",
+      "evidence": "父会话 archivedSessionIds",
+      "blocked": "blocked-host",
+      "skip_reason": null,
+      "skip_authority": null
     }
   ]
 }
 ```
+
+- 实例级 `scope` ∈ `iteration` / `governance`：`iteration` scope 用 `dev-notes/feature/<iteration>/lifecycle.json`（`iteration` 字段 [必须]）；`governance` scope 用 §4.5 落点（`iteration` 字段省略）。
+- `parent_object_id`：`child-session` 行 [必须] 填，且必须在**同一实例文件**内指向 `object_type = session` 的行；其余对象行可 `null`。
+- **一行一对象**：`identity_value` 单值；host 对象（`session` / `child-session`）[禁止] 用 `×N` 聚合，或把多个 id 分隔后写进同一行；`object_id` 在文件内唯一。聚合行不再合法。
 
 ### 4.3 `blocked` 行的终态推进（owner / 触发器）
 
@@ -183,6 +214,12 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 - `owner` / `lifetime` [必须] 与 A 表同值；[禁止] 按对象外观自行判定（如把 `repo` 对象写成 `machine`）。
 - [禁止] 以「表征归一」为由改写 `evidence` / `state` / `last_action` 等语义字段；表征归一仅限 `next_action` 占位符与闭集内取值纠正。
 
+### 4.5 治理轮 C 持久化
+
+- 治理轮（`aind-env-tidy`）的会话对象 C 行 [必须] 先落机器读面 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`），再由该文件渲染治理报告的「生命周期对象清单」——报告是只读投影，[禁止] 手写第二份。
+- 无会话对象时也 [必须] 落盘 `objects: []`（未观测 ≠ 空集，记因口径见 `./inventory-contract.md` 数据面三态）。
+- 对象行按 §4.1 与 §4.4 编写：`child-session` 行 [必须] 带 `parent_object_id`，父行 [必须] 在同一文件内（父行 `object_type = session`）。
+
 ## 五、阶段 owner
 
 | 阶段 | owner | 动作 | 边界 |
@@ -202,6 +239,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 5. **blocked 不等于 skipped**：报告分列；[禁止] 用 skip 掩盖 blocked。
 6. **release 不参与主链**：admit 的终态是「可发布」，不是「已发布」。
 7. **同一对象同一时刻一个 owner**：tidy / discard 只接管「无主」对象。
+8. **一行一对象**：host 对象 `identity_value` 单值、`object_id` 在文件内唯一；[禁止] 以 `×N` / 多 id 分隔把多个对象写进一行。
 
 ## 变更记录
 
@@ -216,6 +254,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-11-27：`blocked` 闭集增 `blocked-shell`（载体被进程占用 / 可退避重试，与 `blocked-env` 区分）；§4.4 增编写纪律（`next_action` 空值写 `null` 禁占位符、`owner` / `lifetime` 与 A 表同值、禁以表征归一改语义字段）（change `fix-legacy-lifecycle-instances` / F-159）。
 
-**最后更新**：2026-11-27
-**版本**：0.6
+- 2026-12-06：子会话建模——A 表增 `child-session`（`ephemeral` / `host` / `cascade` 随父级联）；B 表增 `cascade` 动作、`handoff` / `archive-session` / `delete-session` 的 `consumes` 扩 `child-session`；C 表增 `parent_object_id` 与实例级 `scope`，明确「一行一对象」；治理轮 C 持久化落 `dev-notes/governance/<时间戳>/lifecycle.json`（change `model-child-session-lifecycle` / F-151）。
+
+**最后更新**：2026-12-06
+**版本**：0.7
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`

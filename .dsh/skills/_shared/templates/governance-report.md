@@ -111,11 +111,11 @@
 
 ## 生命周期对象清单
 
-> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：tidy / discard 只读本轮 C 实例行；`audit` / `delete` 动作结果回写对应行的 `state`。`object_type` / `last_action` / `next_action` [必须] 引用契约 A / B 表。
+> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：tidy / discard 只读本轮 C 实例行；`audit` / `delete` 动作结果回写对应行的 `state`。`object_type` / `last_action` / `next_action` [必须] 引用契约 A / B 表。**一行一对象**：host 对象 `identity_value` 单值、[禁止] `×N` 聚合；`child-session` 行 [必须] 带 `parent_object_id`（父行同表）；本节以治理轮 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`）为源，报告为只读投影（[禁止] 手写第二份）。
 
-| object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| <短 id> | <A 表 object_type> | <identity> | <ephemeral / durable / released> | <repo / host / machine> | <tidy / discard> | <C 状态闭集> | <B 表 action> | <B 表 action / -> | <路径 / 输出指针> | <null / blocked-host 等> | <null / 原因> | <null / plan / gate / human / policy> |
+| object_id | object_type | identity_value | parent_object_id | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| <短 id> | <A 表 object_type> | <identity> | <父对象 id / null> | <ephemeral / durable / released> | <repo / host / machine> | <tidy / discard> | <C 状态闭集> | <B 表 action> | <B 表 action / -> | <路径 / 输出指针> | <null / blocked-host 等> | <null / 原因> | <null / plan / gate / human / policy> |
 
 ## 体积预算（测量 · 软监控）
 

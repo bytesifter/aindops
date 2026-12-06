@@ -4,11 +4,12 @@
 
 动机见 `proposal.md - Why`。本设计要解决的现状与约束：
 
-- **对象词表**：`lifecycle-object-contract.md`（v0.6）A 表 26 个 `object_type`，`session` 行 `identity_pattern = 宿主生成（top-level）`、`close_disposition = archive；delete（discard 实删唯一）`；B 表动作 23 行，`archive-session` / `delete-session` 均以 top-level 会话为对象。
+- **对象词表**：`lifecycle-object-contract.md`（v0.6）A 表 26 个 `object_type`，`session` 行 `identity_pattern = 宿主生成（top-level）`、`close_disposition = archive；delete（discard 实删唯一）`；B 表动作 24 行，`archive-session` / `delete-session` 均以 top-level 会话为对象。
 - **数据面已就绪**：`dsh_sessions.py` 枚举 `session-<id>/` 与 subagent 裸 `<id>/` 双形态，按首帧 `parentSession` 归 `parent_id`，`archived` 随父继承、父不可解析记 `unknown`；`inventory-contract.md` 的 `sessions[]` 已带 `parent_id` / `archived` / `source`。
 - **实证缺口**：`dev-notes/governance/20261122-084430/report.md` C 表把 12 条子会话写成一行 `session ×12`（父 `0166fc5e ×9` / `d88f0b78 ×3`），`blocked-host`；`archive_session` 对其 12/12 返 `session/not-found`（F-138 在册复核）。同一轮 C 表还有 `session ×10` 的删除聚合行。
 - **守卫现状**：`check_lifecycle_object_list.py` 只校 `object_type ∈ A`、`lifetime/owner` 与 A 一致、动作 ∈ B、状态闭集；**不校身份形态**，聚合行可过。`check_host_boundary_rows.py` 用 `RESERVED = {"child-session"}` 白名单允许边界表先立预留行。
-- **实例现状**：38 个 `lifecycle.json` / 710 个对象，无一处 `parent_object_id`；聚合行仅 2 条（`report` 与 `job`，非 host 对象）。历史实例是冻结快照。
+- **实例现状**：`check_lifecycle_object_list` 全仓扫描面 39 个 `lifecycle.json` / 728 个对象行（迭代目录主面 38 个 / 710 个，另含 1 份 `test-reports/**` 嵌套实例），无一处 `parent_object_id`；含聚合分隔符的行仅 2 条（`report` 与 `job`，非 host 对象）。历史实例是冻结快照。
+- **存量红（基线）**：主干 `check_lifecycle_object_list` 已有 1 条 finding——`dev-notes/feature/2026.11.30-rename-aindops-surface/lifecycle.json#objects[3]` 的 `k8s-ns` 行 `last_action=recycle` 未在 B 表声明（`recycle` 是入口动词，非 B 动作）。本 change 不回改历史，验收口径为「**0 新增 findings**」；该债记实施发现、交台账登记。
 
 ## Goals / Non-Goals
 

@@ -1,6 +1,6 @@
 ---
 name: aind-env-tidy
-version: 0.14.3
+version: 0.15.0
 description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（宿主源链解析的 projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 aind-feature-qualify）→ 清理审计（只读；已合并载体残留逐条带尖端 SHA 入清单，交 aind-feature-discard 乙档）→ 集群侧派生残留对账（只读；残留入报告稳定小节，交 aind-feature-discard 经入口回收）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 aind-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 aind-feature-admit，基础镜像预热归 aind-feature-qualify / aind-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、排查集群侧无主残留、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 aind-feature-qualify）、feature→master 合并 / 归档（走 aind-feature-admit）、基础镜像预热（走 aind-feature-qualify / aind-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
@@ -65,6 +65,7 @@ metadata:
 - **[门禁]** 执行入口与对象门槛按 `../_shared/references/closeout-orchestration.md` §一 执行（三件套 / 迭代绑定项不适用本 skill：环境审计不判定交付完整性）。
 - **[义务]** 盘点读取 [必须] 委托 `aind-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。**自跑可收窄**（点名 / 过滤盘点）时 [必须] 同段记 `inventory_scope`（值 = 索引摘要的 `filter` 面），收窄结论 [禁止] 冒充全量口径（契约见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工；复用历史报告仍为全量口径）。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
+- **[义务]** **治理轮 C 实例表先落盘**：报告「生命周期对象清单」节的数据源 = 本轮 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`）——[必须] 先写该文件（无会话对象也落盘 `objects: []`，未观测 ≠ 空集），再据其渲染报告 C 表（报告是只读投影，[禁止] 手写第二份）；表形态判据 `../_shared/references/lifecycle-object-contract.md` §4.5。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `aind-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `aind-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。
 - **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（宿主注册表记录在、git 无）——空且非活跃 / 当前会话落点 → 清空壳（删除空目录并核验目录消失；判据与终态见 `../_shared/references/safety-redlines.md` §三，细则见 `references/governance-standards.md` §四）；被引用 / 非空 → 保留标注。**宿主无注册表时**（`worktree_source=git`，如 dsh）→ E3 对账记 `N/A`（[禁止] 以空表当「全量未登记」；判据见 `../_shared/references/inventory-contract.md` 能力登记表）。
@@ -85,7 +86,7 @@ metadata:
 - 本 skill 专属（双信号模型、游离态固化、清理审计与兜底、回收、change 分支门控、报告要求）[必须] 运行时引用 `references/governance-standards.md`（skill 内部唯一权威）。
 - 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。
 - 双信号模型机制（会话活跃计算、处置分类）指针引用 `../_shared/references/classify-contract.md`。
-- 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `tidy` 阶段 `audit` 动作——只读历史 / 孤儿 / 超期，只读 C 实例表；当轮未收口记「admit 未收口」，[禁止] 接管 owner。
+- 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `tidy` 阶段 `audit` / `archive-session` 动作——只读代码对象与历史 / 孤儿 / 超期，历史轮 C 表只读，本轮治理 C 表（`scope=governance`）由本 skill 写盘并按 `audit` 结果推进 `state` / `last_action`；当轮未收口记「admit 未收口」，[禁止] 接管 owner。
 
 ## 反触发
 

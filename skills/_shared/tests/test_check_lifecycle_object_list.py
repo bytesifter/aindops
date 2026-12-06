@@ -321,3 +321,120 @@ def test_next_action_dash_still_flagged(ctx):
     issues: list[str] = []
     validate_instance(obj(next_action="-"), 0, objects, actions, "t", issues)
     assert any("next_action" in i for i in issues), issues
+
+
+# --- F-151：一行一对象 / 子会话父锚 -----------------------------------------
+
+CHILD_A_ROW = (
+    "| child-session | ephemeral | host | 宿主编排（qualify 运行） | merge | cascade | "
+    "child-session-id | 宿主生成（subagent 裸 UUID） | inventory | validate-identity |"
+)
+CASCADE_B_ROW = (
+    "| cascade | admit / tidy / discard | child-session | archived / deleted | host | "
+    "archive-session | required | 父对象不在宿主账 → blocked-host | 清单 | blocked-host |"
+)
+
+
+def _ctx_with_rows(tmp_path: Path, a_rows=(), b_rows=()):
+    """在基础契约的 A / B 表各追加行，返回 (objects, actions)。"""
+    text = CONTRACT
+    if a_rows:
+        text = text.replace(
+            "| k8s-ns | ephemeral | machine | up | collect | reclaim | name | ns 规则 | deploy | validate-identity |",
+            "| k8s-ns | ephemeral | machine | up | collect | reclaim | name | ns 规则 | deploy | validate-identity |\n"
+            + "\n".join(a_rows),
+        )
+    if b_rows:
+        text = text.replace(
+            "| reclaim | admit | k8s-ns | deleted | entry | merge | required | 对象不存在 → not_applicable | 四态 | 不应删 |",
+            "| reclaim | admit | k8s-ns | deleted | entry | merge | required | 对象不存在 → not_applicable | 四态 | 不应删 |\n"
+            + "\n".join(b_rows),
+        )
+    ref = tmp_path / "lifecycle-object-contract.md"
+    ref.write_text(text, encoding="utf-8")
+    objects, actions, issues, _ = parse_contract(ref)
+    assert issues == []
+    return objects, actions
+
+
+def child_obj(**kw):
+    base = obj(
+        object_id="c1",
+        object_type="child-session",
+        identity_value="uuid-1",
+        stage="admit",
+        state="blocked",
+        last_action="cascade",
+        next_action="cascade",
+        blocked="blocked-host",
+    )
+    base.update(kw)
+    return base
+
+
+def test_host_aggregate_identity_rejected(ctx):
+    """host 对象 identity_value 聚合（`×N` / 多 id 分隔）→ 红（一行一对象）。"""
+    objects, actions = ctx
+    for bad in ("ses_a / ses_b", "ses ×2", "ses_a、ses_b"):
+        issues: list[str] = []
+        validate_instance(obj(identity_value=bad), 0, objects, actions, "t", issues)
+        assert any("一行一对象" in i for i in issues), (bad, issues)
+
+
+def test_child_session_missing_parent_rejected(tmp_path: Path):
+    """child-session 缺 parent_object_id → 红。"""
+    objects, actions = _ctx_with_rows(tmp_path, [CHILD_A_ROW], [CASCADE_B_ROW])
+    issues: list[str] = []
+    validate_instance(child_obj(), 0, objects, actions, "t", issues)
+    assert any("缺 parent_object_id" in i for i in issues), issues
+
+
+def test_child_session_parent_not_found_or_wrong_type_rejected(tmp_path: Path):
+    """父行不在同文件 / 父行不是 session → 红。"""
+    objects, actions = _ctx_with_rows(tmp_path, [CHILD_A_ROW], [CASCADE_B_ROW])
+    issues: list[str] = []
+    validate_instance(child_obj(parent_object_id="p-missing"), 0, objects, actions, "t", issues, {})
+    assert any("指向不存在的行" in i for i in issues), issues
+
+    issues2: list[str] = []
+    siblings = {"p1": {"object_id": "p1", "object_type": "k8s-ns"}}
+    validate_instance(child_obj(parent_object_id="p1"), 0, objects, actions, "t", issues2, siblings)
+    assert any("不是 session" in i for i in issues2), issues2
+
+
+def test_non_host_aggregate_rows_not_flagged(tmp_path: Path):
+    """历史 report / job 行含分隔符不误伤（聚合判据只对 host 对象生效）。"""
+    a_rows = [
+        "| report | durable | repo | report 动作 | 人 / 审计 | keep | path | dev-notes/governance/<ts>/ | docs | 落盘 |",
+        "| job | ephemeral | machine | test --async | collect | reclaim | handle | 入口句柄 | entry | .handle |",
+    ]
+    objects, actions = _ctx_with_rows(tmp_path, a_rows)
+    issues: list[str] = []
+    validate_instance(
+        obj(
+            object_type="report",
+            identity_value="dev-notes/a/report.md / dev-notes/b/report.md",
+            lifetime="durable",
+            owner="repo",
+            state="kept",
+            last_action=None,
+            next_action=None,
+        ),
+        0, objects, actions, "t", issues,
+    )
+    assert issues == [], issues
+
+    issues2: list[str] = []
+    validate_instance(
+        obj(
+            object_type="job",
+            identity_value="h1 / h2",
+            lifetime="ephemeral",
+            owner="machine",
+            state="reclaimed",
+            last_action="reclaim",
+            next_action=None,
+        ),
+        0, objects, actions, "t", issues2,
+    )
+    assert issues2 == [], issues2

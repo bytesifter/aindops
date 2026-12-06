@@ -272,7 +272,7 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 
 ## DSH 输出要点（与统一 JSON 的差异）
 
-- `sessions[]` 同时含 top-level 与 subagent；`parent_id` 取首帧 `parentSession`（归一）。
+- `sessions[]` 同时含 top-level 与 subagent；`parent_id` 取首帧 `parentSession`（归一）。该字段即 `child-session` 的父锚（对象语义见 `./lifecycle-object-contract.md` §二 `child-session` 行、§四 `parent_object_id`）；`sessions[].archived` 随父继承，供 C 行判定（[禁止] 默认活跃）。
 - `time_idle` / `time_updated` 由文件 mtime 换算毫秒；`time_created` 取首帧 `createdAt`。
 - `session_source=dsh`；`worktree_source=git`；`project_id_source=dsh`；顶层 `idle_source=file-mtime`；`sessions[].source` ∈ `projcache` / `dir-scan`。
 - 已归档 top-level 与随父归档的 subagent 不进入活跃 `sessions[]`；归档态不可判定时保留并记 `archived=null` + `unknown`。
@@ -300,5 +300,5 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../read_inventory_slice.py（按对象读）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
 
-**最后更新**：2026-11-27
-**版本**：0.5
+**最后更新**：2026-12-06
+**版本**：0.6

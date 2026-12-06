@@ -122,6 +122,8 @@
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/core/AGENTS-docs.md` §1.8）。
 
+[必须] **治理轮 C 实例表先落盘**：报告「生命周期对象清单」节的数据源 = 同一时间戳子目录下的 `lifecycle.json`（`scope=governance`、`objects[]`）——[必须] 先写该文件（无会话对象也落盘 `objects: []`，未观测 ≠ 空集），再据其渲染报告 C 表；表形态（schema / `parent_object_id` / 一行一对象）与「报告是只读投影」的判据指针引用 `skills/_shared/references/lifecycle-object-contract.md` §4.5，本文件不复述。
+
 [必须] **缺陷 / 债务登记与定级**：治理中发现的需入台账事项 [必须] 委托 `aind-workitem-register` 登记 / `aind-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `.././skills/aind-workitem-register/references/ledger-standards.md` §九）。
 
 [必须] **集群侧对账的观测三态**：入口未声明（`./norms/flow/AGENTS-deploy.md` §七①）/ 未就绪（②）/ 无运行时（③）→ 集群侧派生残留对账 [必须] 记「**未观测（原因）**」并入报告「要点·需要你处理」，[禁止] 记「不适用」——三态判据指针引用 `./norms/flow/AGENTS-deploy.md` §七，本文件不复述；`env: skip` 项目整体不适用（§四 环境层适用性先读声明）。
@@ -143,6 +145,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-11-29
-**版本**：2.9
+**最后更新**：2026-12-06
+**版本**：3.0
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/core/AGENTS-docs.md（§1.8 四层分层）

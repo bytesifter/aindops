@@ -15,7 +15,7 @@ DSH 的子会话（subagent）是真实对象，但生命周期词表没有它�
 - **C 表 schema 扩展**：新增 `parent_object_id`（`child-session` 行 [必须] 填，指向同文件的 `session` 行）；新增实例级 `scope`（`iteration` / `governance`）；明确「一行一对象」不变量——`identity_value` 单值，[禁止] `×N` / 多 id 分隔聚合。
 - **governance 侧 C 持久化口径**：治理轮（`aind-env-tidy`）把会话对象 C 行写为机器读面 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`）；治理报告的「生命周期对象清单」退化为该文件的只读投影，不再各自折叠。
 - **守卫升级**：`check_lifecycle_object_list.py` 增身份形态、父锚、`object_id` 唯一性校验（严格面只对 host 对象 `session` / `child-session`，避免历史 `report` / `job` 聚合行误伤）；`check_host_boundary_rows.py` 摘除 `child-session` 预留白名单，`host-boundary.md` 该行由「预留」升「对象」并定稿格值。
-- **不变面**：宿主通道能力仍按 `child_session_archive = N/A（dsh 不支持子会话归档）`——补齐通道归 F-138，本 change 不碰；38 个历史 `lifecycle.json` 冻结不回写；`idle_days` / 三型细分等策略参数归 F-138 与 D-19 的 design。
+- **不变面**：宿主通道能力仍按 `child_session_archive = N/A（dsh 不支持子会话归档）`——补齐通道归 F-138，本 change 不碰；历史 `lifecycle.json`（全仓扫描面 39 个 / 728 行）冻结不回写；`idle_days` / 三型细分等策略参数归 F-138 与 D-19 的 design。
 
 ## Capabilities
 
@@ -29,21 +29,26 @@ DSH 的子会话（subagent）是真实对象，但生命周期词表没有它�
 
 ## Impact
 
-- 契约与守卫：`skills/_shared/references/lifecycle-object-contract.md`、`skills/_shared/references/host-boundary.md`、`skills/_shared/references/inventory-contract.md`、`skills/_shared/tests/check_lifecycle_object_list.py`、`skills/_shared/tests/check_host_boundary_rows.py`。
+- 契约与守卫：`norms/core/lifecycle-object-contract.md`、`norms/core/host-boundary.md`、`norms/core/inventory-contract.md`（**权威**；`skills/_shared/references/` 同名文件是 `sync_core_snapshot.py` 生成的快照，[禁止] 手改）；`skills/_shared/tests/check_lifecycle_object_list.py`、`skills/_shared/tests/check_host_boundary_rows.py` 及其单测。
 - 报告模板：`skills/_shared/templates/governance-report.md`（C 表加 `parent_object_id` 列 + 禁聚合契约小节）。
-- 治理侧义务：`skills/aind-env-tidy/SKILL.md`、`skills/aind-env-tidy/references/governance-standards.md`（治理轮 C 写盘义务）。
+- 治理侧义务：`norms/flow/governance-standards.md` §八（流程层正文：治理轮 C 实例表先落盘）、`skills/aind-env-tidy/SKILL.md`、`skills/aind-env-tidy/references/governance-standards.md`（只加调用差异指针）。
 - 副本同步：`.dsh/skills/` 同名镜像随改（`check_skill_copy_sync.py` 守卫）。
-- 不改 `norms/`、`cli/`、`deploy/`、宿主插件；不新增对象创建动作（子会话由宿主编排产生）。
+- 不改 `cli/`、`deploy/`、宿主插件；不新增对象创建动作（子会话由宿主编排产生）。
 
 ## 触碰路径
 
 ```text
+norms/core/lifecycle-object-contract.md
+norms/core/host-boundary.md
+norms/core/inventory-contract.md
 skills/_shared/references/lifecycle-object-contract.md
 skills/_shared/references/host-boundary.md
 skills/_shared/references/inventory-contract.md
+norms/flow/governance-standards.md
 skills/_shared/tests/check_lifecycle_object_list.py
 skills/_shared/tests/check_host_boundary_rows.py
 skills/_shared/tests/test_check_lifecycle_object_list.py
+skills/_shared/tests/test_check_host_boundary_rows.py
 skills/_shared/templates/governance-report.md
 skills/aind-env-tidy/SKILL.md
 skills/aind-env-tidy/references/governance-standards.md
