@@ -63,7 +63,7 @@
       "state": "kept",
       "last_action": "collect",
       "next_action": null,
-      "evidence": "三层 + static 证据（指纹 cb3319a8，提交 09028c2c）",
+      "evidence": "三层 + static 证据（指纹 57e41ed，提交 33dd3362）",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
