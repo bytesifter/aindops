@@ -48,6 +48,7 @@
 1. **权威 / 快照落点被提案误判**：提案与任务初稿把 `skills/_shared/references/*.md` 当可写正文，实际它们是 `norms/core/*.md` 的生成快照（头行 `andops:snapshot from … @ <sha12>`，`check_core_snapshot.py` 对拍，`[禁止]` 手改）。已改为「改 `norms/core` 权威 + `sync_core_snapshot.py` 重生成」，并据此修正 proposal 的 Impact 与「触碰路径」块。**派生风险**：同批 A 批（`fix-worktree-session-attribution` 等）声明改 `inventory-contract.md` / `governance-report.md`，与 B 批在 2 个文件上真实重叠（派发时判「零重叠」）；快照头行哈希必然冲突，合并后需重跑 `sync_core_snapshot.py`。
 2. **两条基线红（非本 change 引入，验收口径 = 0 新增）**：① `check_lifecycle_object_list` 存量 1 条——历史实例 `2026.11.30-rename-aindops-surface` 的 `k8s-ns` 行 `last_action=recycle`（入口动词非 B 动作）；② `check_report_schema --type governance` 对模板 8 条（F-177：模板非实例，必填小节缺失）。
 3. **提案计数偏差已按实测修正**：B 表基线实为 24 行（非 23）；边界表对象行 27（非 28）；实例扫描面 39 / 728（迭代目录主面 38 / 710）。
+4. **孤儿子行无合法落点**：`child-session` 行 [必须] 带同文件父行（§4.1 / §4.5），但父会话已从宿主账消失（父目录被删、仅子目录残留）时，严格规则下该子行无法落盘。本 change 不放宽 schema，候选路径（`parent_missing` 记因 / 补 `state=deleted` 空壳父行）交 F-138 裁决；已记入 design Open Questions。
 
 ## Workflow follow-up
 

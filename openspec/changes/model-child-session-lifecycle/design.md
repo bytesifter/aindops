@@ -97,3 +97,4 @@ C 契约现落点只有迭代目录 `dev-notes/feature/<iteration>/lifecycle.jso
 
 - 子会话三型细分（`ephemeral` / `host` / `cascade`）与 `idle_days` 口径：显式交给同批 `tidy-child-session-channel`（F-138）的 design，本 change 不预设。
 - `cascade` 在 discard 阶段是否需要独立授权形态：随 F-138 通道裁决与 `discard-standards` 一并定，本 change 只声明动作语义与失败态。
+- **父子会话的「孤儿子行」**：C schema 要求 `child-session` 行带同文件父行（§4.1 / §4.5），但若父会话已从宿主账消失（父目录被删、仅子目录残留），严格规则下该子行无法合法落盘。两条候选路径——① `parent_object_id` 允许指「已消失父」并另设 `parent_missing` 记因；② 治理轮为该父补一行 `state=deleted` / `reclaimed` 的空壳行——都需裁决。本 change 不放宽 §4.1，裁决与实现归 F-138（`tidy-child-session-channel`），先记入台账观察。
