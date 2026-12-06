@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- **repo 定位**：不再由 namespace 拼路径。改为「声明优先 → 实存探测兜底」：先按目标机声明（若声明面存在 repo 字段）取根，否则依次探测 `~/.aindops/repos/<repo>.git`、`~/.andops/repos/<repo>.git`（旧根保留兼容），并用 `git -C <repo> rev-parse --is-bare-repository` 验证；全部不中记 `unobserved:repo-not-found`。
+- **repo 定位**：不再由 namespace 拼路径，也不读声明面（现状两处声明均无 repo 字段）。改为实存探测：依次探测 `~/.aindops/repos/<repo>.git`、`~/.andops/repos/<repo>.git`（新根优先、旧根仅兼容窗口兜底），并用 `git -C <repo> rev-parse --is-bare-repository` 验证；全部不中记 `unobserved:repo-not-found`。
 - **面板逐段失败显式化**：ssh 脚本三段（refs / worktree list / ls）各自尾带哨兵 rc（`echo <MARK>-rc=$?`），解析逐段 rc；某段失败只把该面记 `None` + 记因，其余面照常返回。
 - **source 三态**：`observed`（三面全成）／`partial:<faces>`（部分面失败）／`unobserved:<reason>`（整体不可达）；`branches` / `worktrees` 失败面必须为 `None`，[禁止] 用 `[]` 冒充空集。
 - **测试**：补「repo 不存在但 ssh rc=0」「git 段失败但末段 echo 成功」「实存探测命中旧根 / 新根」三类用例；现有 ssh 整体失败用例保持。

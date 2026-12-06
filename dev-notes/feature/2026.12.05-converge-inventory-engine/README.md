@@ -4,7 +4,7 @@
 
 - 本迭代树（`feature/converge-inventory-engine`）承载上述 9 个 change，逐名见页脚 `**change 清单**`。
 - 台账承接：9 条登记项由 `aind-workitem-dispatch` 于 2026-12-05 锁定（提交 `f083105f`…`aeb6d38b`），派发报告 `dev-notes/analysis/20261205-dispatch-converge-inventory-engine/report.md`。
-- 实施顺序建议：`fix-target-face-probe-path` → `unify-andops-home-root` → `fix-worktree-session-attribution` → `summarize-engine-output` → `volume-runs-budget-trim` → `derive-context-cost-ledger` → `derive-loop-ops-metrics` → `converge-audit-value-board` → `stale-sample-machine-capability`（D-44 先交付 `dsh_session_log.py`，D-46 只消费；同文件 `volume_report.py` 由 summarize 先落信封）。
+- 实施顺序建议：`unify-andops-home-root` → `fix-target-face-probe-path` → `fix-worktree-session-attribution` → `summarize-engine-output` → `volume-runs-budget-trim` → `derive-context-cost-ledger` → `derive-loop-ops-metrics` → `converge-audit-value-board` → `stale-sample-machine-capability`（D-47 先定根、F-187 后修点位；D-44 先交付 `dsh_session_log.py`，D-46 只消费；同文件 `volume_report.py` 由 summarize 先落信封）。
 - 证据寻址默认落本目录 `test-reports/`，由 `aind-feature-qualify` 产出。
 
 **批次**：2026.12.05

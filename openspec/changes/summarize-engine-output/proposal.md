@@ -31,5 +31,5 @@ AndOps 自有引擎默认把全量结果整包写到 stdout：本轮核实（202
 - `skills/_shared/scripts/ledger/ledger.py`、`.dsh/skills/_shared/scripts/ledger/ledger.py`：`query` 默认摘要、`--full`、`--out`、`--top`、过滤条件回显；`stats` 不动（D-46 后续扩展）。
 - `skills/_shared/scripts/volume_report.py`、`.dsh/skills/_shared/scripts/volume_report.py`：统一信封 + `--out`；四计数 `sections` 与 `any_over` 原值不变。
 - 下游只读消费面：`aind-worktree-audit`（`--json` 全量不变）、`worktree_gate.py` / `worktree_classify.py`（全量文件入参不变）、`aind-env-tidy` / `aind-env-inspect` 自跑、治理报告「体积预算」小节（四计数原值）。
-- 未来消费面：D-46（`derive-loop-ops-metrics`）用 `counts` / `as_of` / `data_plane`，明细时序另走全量落盘；D-44（`derive-context-cost-ledger`）用 `schema` / `engine` / `as_of` 区分旧全量与摘要，并保留 `volume_report` 的 `bytes` / `files` 原值。
+- 未来消费面：D-44（`derive-context-cost-ledger`）用 `schema` / `engine` / `as_of` 区分旧全量与摘要，并保留 `volume_report` 的 `bytes` / `files` 原值；D-46（`derive-loop-ops-metrics`）的盘点取数固定 `worktree_inventory.py --json` 全量，摘要层只作人读面，不改为其取数源。
 - 不做：不改消费方 SKILL.md（`--json` 兼容已够）、不改测试文件、不新增 specs；契约正文同步若超出初始触碰路径集，另记待裁决。

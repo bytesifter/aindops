@@ -16,7 +16,7 @@
 - **派发事件路径记误**：F-185 派发事件的 `触碰路径集` 把台账引擎记为 `skills/_shared/scripts/ledger.py`，实际文件是 `skills/_shared/scripts/ledger/ledger.py`；本 change 以实际路径为准（proposal / design / tasks 均已用实际路径），台账事件流只增不补，实施与合并以 diff 为准。
 - `aind-worktree-audit` L0 以 `--json` 取全量四类对象；`worktree_gate.py` / `worktree_classify.py` 消费全量 JSON 文件或 stdin；`aind-env-tidy` / `aind-env-inspect` 自跑盘点。故 `--json` 的现行全量语义不能直接翻转。
 - 归档 change `2026-11-21-scope-and-shard-inventory-output` 的 D5 锁定「无 `--output-dir` 维持全量 stdout」；本 change 以显式摘要层取代该默认，但保留 `--json` 全量兼容。
-- 下游 D-46（`derive-loop-ops-metrics`）需要计数、`as_of`、数据面状态与逐对象时点；D-44（`derive-context-cost-ledger`）需要区分旧全量 / 新摘要，并保留体积原值。
+- 下游 D-46（`derive-loop-ops-metrics`）需要逐对象时点与数据面状态，取 `--json` 全量（不消费摘要层）；D-44（`derive-context-cost-ledger`）需要区分旧全量 / 新摘要，并保留体积原值。
 - 初始触碰路径集 = 三引擎及 `.dsh` 镜像共 6 个文件；不编辑测试、SKILL.md、契约正文。
 
 ## Goals / Non-Goals

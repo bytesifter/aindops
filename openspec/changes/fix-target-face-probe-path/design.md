@@ -12,13 +12,15 @@
 
 约束：目标机为只读面（安全地板 §一 禁止目标机写）；`aind-env-tidy` / `aind-worktree-audit` / `aind-feature-admit` 消费 `source` 与 `branches` / `worktrees`；现有测试以 monkeypatch `_remote_read` 注入 `(rc, out, err)`（`test_worktree_inventory.py:250-310`）。声明面（`.dsh/aindops.yaml`）与机器声明（`.dsh/machines/101.env`）**均无 repo 名字段**。
 
+实施顺序：本 change 在 D-47（`unify-andops-home-root`）之后合入（迭代 README）；届时根已收敛到 `~/.aindops`，双根探测中的旧根只作兼容窗口兜底，旧根移除后候选集删旧根即可。
+
 ## Goals / Non-Goals
 
 **Goals：**
 
 - 目标机 refs / worktree / ls 三面在 repo 存在时真观测，在 repo 缺失或命令失败时逐面记因；
 - 「空集」与「未观测」在返回值上可判（`[]` vs `None`），且 `source` 能表达部分失败；
-- 旧仓名（`andops`）与新仓名（`aindops`）、旧根（`~/.aindops`? 见下）与新根的并存期可容错，探测结果留痕。
+- 旧仓名（`andops`）与新仓名（`aindops`）、旧根（`~/.andops`）与新根（`~/.aindops`）的并存期可容错，探测结果留痕。
 
 **Non-Goals：**
 
@@ -64,7 +66,7 @@
 
 ## Migration Plan
 
-无数据迁移与回滚面：纯只读取数改造，随分支合并生效；回滚 = revert 该 change。合并后下一轮 `aind-env-tidy` 重测目标机三面，对照基线；差异记入治理报告。
+无数据迁移与回滚面：纯只读取数改造，随分支合并生效；回滚 = revert 该 change。合并顺序 = D-47 先、本 change 后；本 change 分支需 rebase 到含 D-47 的 HEAD 后重跑目标机用例。合并后下一轮 `aind-env-tidy` 重测目标机三面，对照基线；差异记入治理报告。
 
 ## Open Questions
 

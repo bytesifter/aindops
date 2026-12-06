@@ -23,4 +23,5 @@
 
 ## Workflow follow-up
 
+- 实施顺序：本 change 在 D-47（`unify-andops-home-root`）之后（迭代 README）；分支需 rebase 到含 D-47 的 HEAD 后重跑目标机用例。
 - 合并后由 `aind-env-tidy` 重测目标机三面，对照 `dev-notes/governance/20261128-223600/report.md` 的 100 条基线（F-187 原验收条件），差异记入治理报告。
