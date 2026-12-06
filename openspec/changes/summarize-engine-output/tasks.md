@@ -24,6 +24,8 @@
 
 - [ ] 4.1 把 `skills/_shared/worktree_inventory.py`、`skills/_shared/scripts/ledger/ledger.py`、`skills/_shared/scripts/volume_report.py` 逐字节同步到 `.dsh/skills/_shared/` 对应镜像；不单独演化镜像逻辑。验证：三对文件 `git hash-object` 相等；分别运行 `python .dsh/skills/_shared/worktree_inventory.py --help`、`python .dsh/skills/_shared/scripts/ledger/ledger.py query --help`、`python .dsh/skills/_shared/scripts/volume_report.py .` 均 rc=0。
 - [ ] 4.2 在三个引擎 docstring 与 `--help` 写明层级约定：默认摘要 / `--full` 全量 / `--out` 落盘 / `--json` 为全量兼容别名 / 体积报告无 `--full`。验证：三份 `--help` 文本含上述五条约定，且默认命令实际行为与文本一致。
+- [ ] 4.3 更新 `norms/core/inventory-contract.md` 的输出形态条款：默认摘要信封（`schema` / `engine` / `as_of` / `root` / `detail_path`）、`--json` 全量兼容、`--full`、`--out`；文件尾版本升；`ledger-contract.md` 不动。验证：`grep -n "默认摘要\|--full\|--out" norms/core/inventory-contract.md` 命中，`python skills/_shared/tests/check_norms.py .` rc=0。
+- [ ] 4.4 再生快照与镜像：`python skills/_shared/sync_core_snapshot.py` → `python skills/_shared/local_copy_sync.py`；验证 = `python skills/_shared/tests/check_core_snapshot.py` 与 `check_skill_copy_sync.py` rc=0，`skills/_shared/references/inventory-contract.md` 哈希与 `.dsh` 副本一致且快照头含新源哈希。
 
 ## 5. 集成验证与回归
 

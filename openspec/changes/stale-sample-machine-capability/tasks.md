@@ -20,7 +20,7 @@
 
 ## 4. 真机验收（专用样本机 · 运行时输入）
 
-- [ ] 4.1 在**专用样本机**的 `machines/<样本机>.env` 置 `SAMPLE_MACHINE=on` 与 `SAMPLE_WINDOW_TTL_SECONDS=<秒>`（`<样本机>` 由运行时 `--machine` 解析，[禁止] 写死；[禁止] 在共享机 / `active` 上声明）。验证：`bash skills/aind-machine-provision/scripts/machine.sh sample status --machine <样本机> --repo .` rc=0 且报「未开窗」；`grep -n 'SAMPLE_MACHINE=on' .dsh/machines/<样本机>.env` 命中；`git diff -- .dsh/machines/101.env .dsh/machines/active` 为空。
+- [ ] 4.1 在本轮机主指定的样本机 `115`（`10.126.126.1`，见 design D6）的 `machines/115.env` 置 `SAMPLE_MACHINE=on` 与 `SAMPLE_WINDOW_TTL_SECONDS=<秒>`，D-47 迁移完成后执行；[禁止] 在 `active` 或其他共享机上声明。验证：`bash skills/aind-machine-provision/scripts/machine.sh sample status --machine 115 --repo .` rc=0 且报「未开窗」；`grep -n 'SAMPLE_MACHINE=on' .dsh/machines/115.env` 命中；`git diff -- .dsh/machines/101.env .dsh/machines/active` 为空。
 - [ ] 4.2 预检与 G7：`machine.sh sample open --machine <样本机> --sample-ns <ns> --ttl <秒>` 首次 rc=3，确认单含机器 / 范围 / 后果 / 非基线 `ns` 证据 / `LOCAL_PATH_DIR` 占用证据 / 回执码，**零写流量**；只读复核 kubelet 仍 `active`。验证：命令输出含「环境级破坏动作确认单」；`ssh <样本机> systemctl is-active kubelet` 返回 `active`。
 - [ ] 4.3 轮 A（健康拒收）：按 test-plan 预先记载的夹具动作（附件：一次性 Job 清单，`activeDeadlineSeconds: <d>`，容器命令 `sleep`），用 `kubectl apply -n <ns> -f <夹具清单>` 创建未超 deadline 的健康 Job 并等 Running；凭 4.2 回执开窗；`deploy/deploy.sh recycle --ns <ns> --branch <branch> --reclaim-stale` 输出「不应删」与 `within-deadline`；`sample close` 后 kubelet `active`、`check --json overall=pass`。验证：`recycle` 输出含 `within-deadline`；`check` rc=0；证据入 test-report。
 - [ ] 4.4 轮 B（stale 放行）：在**新窗口**按 test-plan 附件创建超 deadline 夹具（`activeDeadlineSeconds: <d>`；夹具 deadline + grace + 余量已过），`kubectl get pods -o json` 显示 `phase=Running` 且 `startTime + deadline + grace < now`；`recycle --reclaim-stale` 输出「stale 判定通过」并逐 pod 输出 `stale <name> <overdue>`；`kubectl delete ns --wait=true` 在窗口内等待，TTL 到点自动启回 kubelet 后 `ns` 消失、`recycle` 复核「已回收」。验证：`kubectl get ns <ns>` 返回 NotFound；`sample status` 报「未开窗」；状态文件不存在；`check` rc=0。
@@ -35,5 +35,5 @@
 ## Workflow follow-up
 
 - 本轮只做规划：proposal / design / tasks 三件套落 `openspec/changes/stale-sample-machine-capability/`，产品代码零改动。
-- 真机两轮验收依赖**专用样本机**这一运行时输入；若本迭代没有可用样本机，4.1–4.5 保持未勾选并记 `not_executed`，不得以离线证据替代。
+- 真机两轮验收依赖样本机这一运行时输入；本轮机主指定 115（D-47 迁移完成后执行，见 design D6）。若迁移未完成或 G7 租户证据不为空，4.1–4.5 保持未勾选并记 `not_executed`，不得以离线证据替代。
 - 归档前按项目收口流程跑准出 / 准入；`capabilities.tsv` 与 `deploy/deploy.sh` 的零改动是本 change 的回归红线。

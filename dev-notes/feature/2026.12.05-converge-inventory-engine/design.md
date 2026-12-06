@@ -5,8 +5,8 @@
 
 ## 背景与约束
 
-- 本迭代为 **feature worktree**，承载 9 个 `skip_specs: true` 的 change（`openspec/` 不设 specs，判据 `AGENTS.md` §六.9）；台账锁定与写动作只在 master 侧，本树不执行 `append`。
-- 共享文件冲突链决定实施顺序：`worktree_inventory.py`（D-47 → F-187 → F-95）、`ledger.py`（F-185 `query` → D-46 `stats`）、`volume_report.py`（F-185 信封 → F-137 口径）、`dsh_sessions.py`（F-95）。
+- 本迭代为 **feature worktree**，承载 10 个 `skip_specs: true` 的 change（`openspec/` 不设 specs，判据 `AGENTS.md` §六.9）；台账锁定与写动作只在 master 侧，本树不执行 `append`。
+- 共享文件冲突链决定实施顺序：`worktree_inventory.py`（D-47 → F-187 → F-95）、`ledger.py`（F-185 `query` → D-46 `stats`）、`volume_report.py`（F-185 信封 → F-137 口径）、`raw-evidence-contract`（F-137 §五 → F-142 追加 runs 通道边界）、`dsh_sessions.py`（F-95）。
 - 跨 change 依赖：D-44 先交付 `skills/_shared/dsh_session_log.py`，D-46 只消费；D-47 先收敛目标机根，F-187 在其后修点位（D-47 design D5）。
 - 目标机为只读取数面；D-47 的存量迁移与 F-180 的样本窗口都需机主授权，D-47 还要求全量备份与迁移对账。
 - `runs` 体积软线 12 MiB 不变；[禁止] 历史重写（`norms/flow/AGENTS-deploy.md:278`）；F-137 与 F-142 对同一批存量互斥或分阶段，先后待人裁决。
@@ -32,6 +32,7 @@
 | D12 | 审计看板收敛为单一产品：结论页三块，E1-E4 / ns / 镜像移附录对账清单；「价值」= 判定动作；D-46 / D-44 指标后置 | 5 秒面回答「在途 / 值不值得 / 下一步」，对账回答「环境脏不脏」，两者混页会稀释主题 | 删除残留输出：增加 tidy / discard 跨 skill 契约改动；预留空指标列：会误导为「不可得」，否决 |
 | D13 | 专用样本机 + 有界窗口：`SAMPLE_MACHINE` / `SAMPLE_WINDOW_TTL_SECONDS` 声明，`machine.sh sample open/close/status` 走 G7 两段式与定时回退；不新增基线单元 | 停 kubelet 属环境级破坏，共享机不可用；过程型意图挂在 `ensure-k8s` / `ensure-kubelet-autostart` 下游即可 | 混沌注入授权面：扩大破坏面；停共享机 kubelet：影响同机租户，否决 |
 | D14 | 目标机迁移 = 备份 → 预清理 → 并仓 → 迁树 `repair` → 旧根 symlink → `check` 验收；基准树按 `origin/master` 重建，不搬脏态 | worktree 的 `.git` 指针含绝对路径，裸 `mv` 后必须 repair；基准树 6506 条 staged 删除是陈旧脏态 | 裸 `mv` 后不管：树不可用；原样搬脏态：把陈旧基线带入新根，否决 |
+| D15 | `runs` 未来轮次按龄外置：F-137 管存量仓内归档、F-142 管未来轮次外置；每根保留 `latest/` + 3 轮，更早 zip 到 `~/.aindops/evidence/` 并写同根 `runs/manifest.jsonl`，门 11 后、证据提交前执行 | F-137 一次性降不到增长机制；门禁只扫 `latest/`、门 11 只看当前轮，历史轮次外置不影响判据；独立工具 / manifest 与 raw 通道分开 | 收证时就外置：要改收证路径与门 11 两侧，超出本批；复用 raw 通道：manifest 语义混账，否决 |
 
 ## 关键取舍
 
@@ -41,11 +42,12 @@
 - **会话归属 fail-closed（D5）**：`partial` / `unobserved` 时保留工作树并记 `blocked-host`，付出「回收被暂缓」的代价；换来删除前置不再被失真判定满足。
 - **契约扩触碰集（D9）**：`norms/core/raw-evidence-contract.md` 不在初始触碰集，扩范围需人裁决；不批准则 §五 不落文字，边界只留 design。
 - **F-137 与 F-142 的先后（D8）**：默认本批先瘦身；若人裁决外置先行，删除第 3 组数据动作，只落口径、边界与预算段注释。
-- **专用样本机的机器占用（D13）**：付出「需一台专用机 + 一次性窗口」的成本；换真机 stale 放行判据可验，不再以离线证据代偿。
+- **专用样本机的机器占用（D13）**：付出「需一台专用机 + 一次性窗口」的成本；换真机 stale 放行判据可验，不再以离线证据代偿。2026-12-06 机主指定 115 在迁移后执行（见 D13 的 change 裁决），G7 与租户证据不豁免。
+- **HEAD 稳定 vs 克隆仍增（D15）**：F-142 只把 `runs` 的 HEAD 树稳定在保留窗口内，当前轮仍会入一次 git 历史；付出「克隆每轮仍有一次增量」的代价，换不重写历史与门禁零改动。
 
 ## 下游承接项
 
 | 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |
 |----------|----------|---------------|-----------------|
-| 所有经 `aind update` 安装本体系的项目 | 盘点 JSON 增 `ghost_sessions` / `source` 三态 / `faces`，对象闭集升 15 类；`volume_report` 增信封与 `basis` / `growth_30d_bytes`；`machine-standards.md` 增样本窗口规则；`AGENTS-deploy.md` §五 / §3.2 / §九 更新 | 是（严格按旧 schema 解析的消费方需同步） | 本迭代各 change，随版本分发 |
+| 所有经 `aind update` 安装本体系的项目 | 盘点 JSON 增 `ghost_sessions` / `source` 三态 / `faces`，对象闭集升 15 类；`volume_report` 增信封与 `basis` / `growth_30d_bytes`；`machine-standards.md` 增样本窗口规则；`AGENTS-deploy.md` §五 / §3.2 / §九 更新；`runs` 留档件外置通道（每根 `runs/manifest.jsonl` + `runs_evidence.py`） | 是（严格按旧 schema 解析的消费方需同步；runs 外置须在收口链路执行） | 本迭代各 change，随版本分发 |
 | 目标机存量数据与入口调用方（`~/.andops` 旧根） | 一次性迁移到 `~/.aindops`；旧根仅保留一个部署周期 symlink；显式 `ANDOPS_HOME` 旧名读时告警 | 是（直写旧路径的机器域脚本需在兼容期内改新名） | `unify-andops-home-root` |

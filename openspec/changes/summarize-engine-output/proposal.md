@@ -23,13 +23,14 @@ AndOps 自有引擎默认把全量结果整包写到 stdout：本轮核实（202
 - `skills/_shared/worktree_inventory.py`：`main()` 输出分支（现行 `:1972-1983`）与新增摘要构造；`--output-dir` 分片输出（`:1893-1921`）不变。
 - `skills/_shared/scripts/ledger/ledger.py`：`query` 输出分支（现行 `:1957-1967`）。
 - `skills/_shared/scripts/volume_report.py`：`main()`（现行 `:103-107`）。
-- 接口口径若实现阶段判定需同步，以 `skills/_shared/references/inventory-contract.md` / `ledger-contract.md` 为唯一权威；不新增 spec。
+- 接口口径同轮同步：`norms/core/inventory-contract.md` 的输出形态条款按 2026-12-06 裁决更新（默认摘要 / `--json` 全量 / `--full` / `--out`）；`ledger-contract.md` 不描述 `query` 输出，不动；不新增 spec。
 
 ## Impact
 
 - `skills/_shared/worktree_inventory.py`、`.dsh/skills/_shared/worktree_inventory.py`：默认摘要、`--full`、`--out`、`--top`；`--json` 与 `--output-dir` 行为保持。
 - `skills/_shared/scripts/ledger/ledger.py`、`.dsh/skills/_shared/scripts/ledger/ledger.py`：`query` 默认摘要、`--full`、`--out`、`--top`、过滤条件回显；`stats` 不动（D-46 后续扩展）。
 - `skills/_shared/scripts/volume_report.py`、`.dsh/skills/_shared/scripts/volume_report.py`：统一信封 + `--out`；四计数 `sections` 与 `any_over` 原值不变。
+- `norms/core/inventory-contract.md`（输出形态条款）、`skills/_shared/references/inventory-contract.md`（生成快照）、`.dsh/skills/_shared/references/inventory-contract.md`（镜像）：同轮同步摘要信封 / `--json` 全量 / `--full` / `--out`，版本升。
 - 下游只读消费面：`aind-worktree-audit`（`--json` 全量不变）、`worktree_gate.py` / `worktree_classify.py`（全量文件入参不变）、`aind-env-tidy` / `aind-env-inspect` 自跑、治理报告「体积预算」小节（四计数原值）。
 - 未来消费面：D-44（`derive-context-cost-ledger`）用 `schema` / `engine` / `as_of` 区分旧全量与摘要，并保留 `volume_report` 的 `bytes` / `files` 原值；D-46（`derive-loop-ops-metrics`）的盘点取数固定 `worktree_inventory.py --json` 全量，摘要层只作人读面，不改为其取数源。
-- 不做：不改消费方 SKILL.md（`--json` 兼容已够）、不改测试文件、不新增 specs；契约正文同步若超出初始触碰路径集，另记待裁决。
+- 不做：不改消费方 SKILL.md（`--json` 兼容已够）、不改测试文件、不新增 specs；`norms/core/ledger-contract.md` 不描述 `query` 输出，本轮不动。

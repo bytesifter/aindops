@@ -15,6 +15,8 @@
 
 ## 3. 目标机存量收敛（机主授权的一次性迁移）
 
+- [x] 3.0 机主授权（2026-12-06）：完整迁移到 `10.126.126.1`（115）；冻结窗口、基准树重建与 tmp 清理按 3.1 / 3.5 逐项确认后执行。验证 = 本任务与 design「Migration Plan」授权记录一致。
+
 - [ ] 3.1 迁移前置重盘：冻结 andops / myagent / mynewapi 入口写动作，ssh 重列两根规模、三仓、`worktree list`、tmp 与用户级文件，与 D-47 基线逐项对账并写入迁移报告。验证：`ssh root@10.126.126.1 'du -sh /root/.andops /root/.aindops; find /root/.andops/repos -mindepth 1 -maxdepth 1 -type d; git -C /root/.andops/repos/andops.git worktree list; git -C /root/.aindops/repos/andops.git worktree list'` 输出与迁移报告基线表一致；差异项带因记录后才可继续。
 - [ ] 3.2 全量备份两根：`tar` 到 `/root/aindops-home-backup-<ts>/old-root.tar` 与 `new-root.tar`，记录 `sha256` 与文件数；空间预检不够即停。验证：`ssh root@10.126.126.1 'cd /root/aindops-home-backup-<ts> && sha256sum -c SHA256SUMS && tar -tf old-root.tar | wc -l && tar -tf new-root.tar | wc -l'` rc=0，且行数与迁移报告记录一致。
 - [ ] 3.3 预清理：经 `aind-feature-discard` 回收已合并 / stale 目标机树；把 `~/.andops/tmp/andops` 中需留存证据归档到 `~/.aindops/evidence/andops/`，其余按年龄门与 Job 认领检查清理；未过门或仍有认领的对象留原处并记因。验证：`ssh root@10.126.126.1 'du -sh /root/.andops/tmp/andops 2>/dev/null; ls /root/.aindops/evidence/andops 2>/dev/null | head; kubectl get jobs -A -o jsonpath="{range .items[*]}{.metadata.namespace}/{.metadata.name} {.status.active}{end}"'` 中无 Running Job 引用待清域，旧 tmp 体积下降或只剩带因保留项。

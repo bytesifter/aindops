@@ -32,7 +32,7 @@
 
 - 不做 token 计量、归因或预算（D-44 / D-45）。
 - 不改 `ledger.py stats` 为时间序列（D-46 后续扩展）。
-- 不改消费方 SKILL.md、测试文件、`inventory-contract.md` / `ledger-contract.md` 正文（如需同步另裁）。
+- 不改消费方 SKILL.md、测试文件；`norms/core/inventory-contract.md` 的输出形态条款按 2026-12-06 裁决同轮更新（见 D7），`norms/core/ledger-contract.md` 不记 `query` 输出，不动。
 - 不改数据源取数面、回退链、`filter` 投影与分片文件布局。
 
 ## Decisions
@@ -92,6 +92,13 @@
 - **落盘**：`--out` 先写同目录临时文件再 `os.replace`；写失败 rc=2、stderr 记因、旧文件不动、stdout 不出半截摘要。父目录不存在时创建。
 - **镜像**：`skills/` 源与 `.dsh/skills/` 镜像保持逐字节同内容（`git hash-object` 相等）；镜像不单独演化。
 
+### D7 输出形态契约同步（2026-12-06 人裁决）
+
+- `norms/core/inventory-contract.md` 的「输出 JSON 结构」与「分片输出形态」两处补默认摘要信封、`--json` 全量兼容、`--full`、`--out` 与 `detail_path` 语义；版本按文件尾规则升。
+- `skills/_shared/references/inventory-contract.md` 是生成快照，由 `sync_core_snapshot.py` 再生；`.dsh/skills/_shared/references/inventory-contract.md` 由 `local_copy_sync.py` 同步；[禁止] 手改快照 / 镜像。
+- `norms/core/ledger-contract.md` 不描述 `query` 输出形态，本轮不动；实现期若发现相关条文，按同一裁决补并记因。
+- 备选：只留 change design 不改契约——契约明写「无 `--output-dir` 时维持现行全量 stdout」，与实现相反，否决。
+
 ## Risks / Trade-offs
 
 - [摘要与全量计数漂移] → 摘要与全量从同一内存对象派生；验证命令断言 `counts` 与全量数组长度 / 分桶相等。
@@ -112,5 +119,5 @@
 
 ## Open Questions
 
-- `inventory-contract.md` / `ledger-contract.md` 是否需同轮记录摘要 schema：初始触碰路径集未含这两个契约文件；若迭代 owner 判定必须同步，需扩容触碰路径集（交人工裁决，不影响本设计的接口形态）。
+- **已裁决（2026-12-06）：`inventory-contract.md` 同轮同步**——更新 `norms/core/inventory-contract.md` 输出形态条款 + 生成快照 + `.dsh` 镜像；`ledger-contract.md` 不描述 `query` 输出，不动（见 D7）。
 - `--json` 兼容别名是否在后续代际移除：本 change 保留，不设移除时点（避免在无消费方迁移证据前做破坏性决定）。

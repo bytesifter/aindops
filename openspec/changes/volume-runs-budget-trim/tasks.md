@@ -2,7 +2,7 @@
 
 ## 0. 前置裁决与基线
 
-- [ ] 0.1 记录两项人裁决：F-142 先后（A：本 change 先行 / B：外置先行）与 `norms/core/raw-evidence-contract.md` 是否纳入触碰集；验证 = design.md「Open Questions」两条写入日期与结论，B 或「不扩范围」时把第 2.2 / 第 3 组标为取消并记因。
+- [x] 0.1 记录两项人裁决（2026-12-06）：F-142 同批处理（本 change 存量仓内归档、F-142 未来轮次外置，顺序 F-137 → F-142；同一批 run 目不得各处理一次）与 `norms/core/raw-evidence-contract.md` 纳入触碰集（批准 A，§五 落文字、版本 1.1）。验证 = design.md「Open Questions」两条已写日期与结论。
 - [ ] 0.2 记录清理前基线：`python skills/_shared/scripts/volume_report.py D:/code/andops`；验证 = 输出 `sections.runs.bytes=20608177`（修复前工作树口径）/ `files=2627` / `budget_bytes=12582912` / `over=true`，原值抄入本任务完成记录与收口报告。
 
 ## 1. 测量口径修正
@@ -22,6 +22,8 @@
 
 ## 3. 存量归档压缩（数据面）
 
+前置：F-142（`relocate-runs-volume`）同批但后置，只处理未来轮次；本组 [禁止] 写 `~/.aindops/evidence` / manifest，F-142 [禁止] 触碰本组已归档的 392 目。
+
 - [ ] 3.1 dry-run：按「每个证据根保留最近 3 个 run 目、其余归档」生成清单与预估，不落盘；验证 = 输出 `roots=206 / kept_runs=510 / to_archive_dirs=392 / zip_roots=98 / projected_bytes≈9,989,632`，且 `projected_bytes < 12,582,912`、无证据根被整根删除。
 - [ ] 3.2 执行归档：逐根把更早 run 目按原相对路径写入 `runs/archive.zip`（固定排序 / 时间戳 / 权限），随后 `git rm -r` 已归档的跟踪目录；验证 = `git status --porcelain` 显示 98 个新增 zip 与 392 个目录删除，`latest/` 与 `raw/` 零改动，忽略件（`*.log`）不进入 zip。
 - [ ] 3.3 完整性校验：对 98 个 zip 逐个 `zipfile.ZipFile(...).testzip()` 并核对 namelist 覆盖全部被删跟踪文件；验证 = 校验脚本输出 `zips=98 / files=ok / failures=0`，抽 3 个 zip 解压后与 git 历史原文件字节相等。
@@ -36,5 +38,5 @@
 ## Workflow follow-up
 
 - 归档 change 后由 `aind-feature-admit` 按承接关闭台账 F-137；F-183（证据档案 runs 超预算）复核后关闭或记因。
-- 若人裁决 F-142 先行，第 3 组标取消并在 design「Open Questions」记因；同一批 run 目不得被本 change 与 F-142 各处理一次。
-- 合并后保留 `growth_30d_bytes` 观测；下一治理轮若 `runs` 复超，按台账复议点与 F-142 裁决推进，不静默上调预算线。
+- F-142（`relocate-runs-volume`）同批后置：本 change 合流并完成数据提交后，F-142 才启用未来轮次外置；[禁止] 两个 change 对同一批 run 目各处理一次。
+- 合并后保留 `growth_30d_bytes` 观测；下一治理轮若 `runs` 复超，按台账复议点与 F-142 的结构止损推进，不静默上调预算线。

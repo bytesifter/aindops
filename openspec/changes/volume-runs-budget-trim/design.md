@@ -61,21 +61,20 @@
 - `DEFAULT_BUDGET` 保留为 `agents-defaults.yaml` 缺失时的兜底，并与 YAML 同值，防止分发副本缺文件时测量器崩溃。
 - **与同批 `summarize-engine-output` 的兼容**：该 change 先合入，为 `volume_report.py` 加统一信封（`schema` / `engine` / `as_of` / `root` / `detail_path`）与 `--out`；本 change 不改该信封，`basis` 作顶层新增键、`growth_30d_bytes` 归入 `sections.runs`。若两 change 顺序反转，以后合入的信封为准补齐，不建第二套输出形态。
 
-**D3 与 F-142 的边界：本 change 不实施外置；两案对同一存量互斥或分阶段，须人裁决。**
+**D3 与 F-142 的边界：两 change 同批处理，按「存量 vs 增量」分工，不处理同一批字节。**
 
-- 同一对象：`runs` 体积。F-142（`relocate-runs-volume`）主张按龄归档 / 外置到 `~/.aindops/evidence` 并 manifest 记账；本 change 主张仓内归档压缩。两者都要搬同一批存量字节，不能并行执行，否则 zip / manifest 对不上，出现双份或空指针。
-- 两案都不改历史，且都只解决当前存量；「每轮收证即入库」的增量止损是 F-142 的外置方向（需改契约与 §7.1），不是本 change 范围。
-- 备选顺序：
-  - **A（默认，本批次）**：本 change 先行——落口径 + 存量压缩 + 边界；F-142 若后续立项，范围收敛到「增量不再入库」，或按新裁决关闭。
-  - **B**：F-142 先行——本 change 只落 D2 口径、D4 边界与预算段注释，删除第 3 组数据动作。
-- 护栏（写进 tasks 前置）：[禁止] 写 `~/.aindops/evidence`、`manifest.jsonl`、`raw_evidence.py` 或收证路径；裁决未记录前不执行数据压缩；同一批 run 目不得被本 change 与 F-142 各处理一次。
+- 同一对象：`runs` 体积。F-142（`relocate-runs-volume`）做**未来轮次**按龄外置到 `~/.aindops/evidence` 并 manifest 记账；本 change 只做**当前存量**的仓内归档压缩。两者都搬同一对象，但时间面互斥，不在同一批 run 目上各执行一次。
+- 分工：本 change 的 392 个旧 run 目 → 98 个仓内 `archive.zip`；F-142 从本 change 合流后的下一轮取证起生效，把超出保留窗口的 run 目外置，[禁止] 触碰本 change 已归档的 392 目与 98 个 zip。
+- 顺序：**F-137 先、F-142 后**。F-137 先把存量降到预算内并锁定边界；F-142 再改未来轮次的落点与保留策略。两 change 同迭代承载，F-142 的实施前置 = 本 change 的数据提交已合流。
+- 备选与否决：① F-142 先行、本 change 只留口径/边界（原 B 案）——本迭代无法验收 `over=false`，且 F-142 会处理本 change 已规划的存量，双份处理，否决；② 两 change 合并为一个——对象虽同、验收与回滚面不同（存量数据提交 vs 未来取证策略），合并会放大评审面，否决。
+- 护栏（写进 tasks 前置）：本 change [禁止] 写 `~/.aindops/evidence`、`manifest.jsonl`、`raw_evidence.py` 或收证路径；F-142 [禁止] 处理本 change 已归档的 392 目；同一批 run 目不得被两 change 各处理一次。
 
 **D4 契约权威源与触碰集：落 §五须扩 `norms/core/raw-evidence-contract.md`；快照与镜像只能生成。**
 
 - 事实：主触碰集只列 `skills/_shared/references/raw-evidence-contract.md` 与 `.dsh/...` 两份副本，但前者是生成快照（文件头 `<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ 5f2530908f84 -->`，由 `sync_core_snapshot.py` 生成、`check_core_snapshot.py` 对拍），手改即红且违反核心层单一权威。
-- 决定：触碰集补入权威源 `norms/core/raw-evidence-contract.md` 与新增测试 `skills/_shared/tests/test_volume_report.py`；顺序 = 改核心源 → `sync_core_snapshot.py` → `local_copy_sync.py` → 三个守卫。
-- §五 内容边界（不含 F-142 的台账编号，避免规范绑定工单）：`runs` 留档件不是 raw 原件，[禁止] 走 raw 外置通道；`runs` 的体积治理 = 仓内留存窗口 + 归档压缩；把 `runs` 原件外置到外置根是另一方案，须另立 change 并先修订本契约。版本 1.0 → 1.1，`最后更新` → 2026-12-05。
-- 若人不批准扩范围：契约保持不动，边界只留在本 design / proposal，快照零改动；不手改生成物。
+- 决定（2026-12-06 人裁决：批准）：触碰集补入权威源 `norms/core/raw-evidence-contract.md` 与新增测试 `skills/_shared/tests/test_volume_report.py`；顺序 = 改核心源 → `sync_core_snapshot.py` → `local_copy_sync.py` → 三个守卫。
+- §五 内容边界（不含 F-142 的台账编号，避免规范绑定工单）：`runs` 留档件不是 raw 原件，[禁止] 走 raw 外置通道；`runs` 的体积治理 = 仓内留存窗口 + 归档压缩；把 `runs` 原件外置到外置根属 F-142 的独立通道，本契约不为其授权。版本 1.0 → 1.1，`最后更新` → 2026-12-05。
+- 已批准，不再保留「不扩范围」分支；若实现期发现契约与代码不可调和，停下交人，不手改生成快照。
 - 备选：把边界写进 `norms/flow/governance-standards.md`——归属错位（raw 与 runs 的证据形态归 `_shared` 契约，治理标准只管超线处置动作），弃。
 
 ## Risks / Trade-offs
@@ -87,13 +86,13 @@
 - [98 个二进制 zip 不可 diff、损坏风险] → 确定性打包 + CRC + 每个 zip 可从 git 历史重取原目录；数据提交单独一个，便于整体回退。
 - [计量面从工作树改为 HEAD 影响历史可比性] → 输出 `basis` 字段；变更点写入 design 与报告；旧值不追溯（差值已量化）。
 - [30 天净增仍以行计，对 XML 字节不敏感] → 新增 `growth_30d_bytes` 供预算判断；表头迁移另案，不阻塞本 change。
-- [契约源扩范围未获准] → 任务 2.2 以确认结果为前置；未获准则不写契约、不改快照。
-- [F-142 裁决未下] → 任务 3.1 以裁决记录为前置；未裁决不执行数据动作。
-- [收证闭集不变，未来仍会入库] → 明列为 Non-Goal；本 change 只解当前存量，结构性止损由 F-142 承接。
+- [契约源扩范围未获准] → 已获准（2026-12-06），任务 2.2 直接执行；若实现期发现不可调和，停下交人，不手改快照。
+- [F-142 裁决未下] → 已裁决同批（2026-12-06）：本 change 先做存量、F-142 后做未来轮次；F-142 落地前本 change 的数据组即可执行。
+- [收证闭集不变，未来仍会入库] → 明列为 Non-Goal；本 change 只解当前存量，结构性止损由同批 F-142（`relocate-runs-volume`）承接。
 
 ## Migration Plan
 
-1. **裁决与基线**：记录 F-142 先后（默认 A）与契约触碰集确认；跑 `python skills/_shared/scripts/volume_report.py D:/code/andops` 留清理前基线。
+1. **裁决与基线**：决策已记录（F-142 同批按存量/增量分工、契约扩触碰集获准）；跑 `python skills/_shared/scripts/volume_report.py D:/code/andops` 留清理前基线。
 2. **口径修正**：改 `volume_report.py`（预算路径 / HEAD 树计量 / 净增覆盖与字节字段）→ 新增 `test_volume_report.py` → `python -m pytest skills/_shared/tests/test_volume_report.py -q` 与相关共享测试绿。
 3. **取值面与契约**：改 `agents-defaults.yaml` `volume` 段注释（值不变）→ 改 `norms/core/raw-evidence-contract.md` §五 → `sync_core_snapshot.py` → `local_copy_sync.py` → `check_core_snapshot.py` / `check_skill_copy_sync.py` / `check_norms.py .` 绿。
 4. **存量归档**：先 dry-run 生成「每根保留 3 / 归档清单 / 预估总量」，确认 `projected < 12,582,912` 且无整根删除；再逐根打包并 `git rm` 已归档目录；zip 全量 `testzip()` 校验；独立数据提交。
@@ -102,6 +101,6 @@
 
 ## Open Questions
 
-- **F-142 先后裁决（人）**：默认按 A 执行；若改 B，删除第 3 组数据动作。属阻塞实施的前置，不是实现细节。
-- **契约权威源是否纳入触碰集（人）**：不批准则 §五 不落文字，只保留本 design 的边界说明。
-- **30 天增长速率是否典型**（近 30 天含派发批次）：不影响本 change 验收，留待下一治理轮复核；若持续，则优先推 F-142。
+- **已裁决（2026-12-06）：F-142 同批处理**——本 change 存量仓内归档，F-142 未来轮次按龄外置；顺序 F-137 → F-142，互不处理同一批 run 目。
+- **已裁决（2026-12-06）：契约权威源纳入触碰集**——`norms/core/raw-evidence-contract.md` 写 §五并升版 1.1，快照与 `.dsh` 镜像由生成器同步。
+- **30 天增长速率是否典型**（近 30 天含派发批次）：不影响本 change 验收，留待下一治理轮复核；若持续，由同批 F-142 的结构止损承接。

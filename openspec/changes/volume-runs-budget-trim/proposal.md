@@ -41,6 +41,6 @@
 - **代码 / 脚本**：`volume_report.py` 三处口径修正；新增 `skills/_shared/tests/test_volume_report.py` 固化回归。
 - **取值面 / 契约**：`agents-defaults.yaml` `volume` 段注释更新（值不变）；核心层契约新增 §五（版本 1.0 → 1.1）；快照与 `.dsh` 副本由 `sync_core_snapshot.py` / `local_copy_sync.py` 再生，[禁止] 手改。
 - **数据**：392 个旧 run 目移入 98 个 `archive.zip`；902 → 510 个原样 run 目；`latest/`、`summary.json` / `report.md` 与 `raw/` 全部不动。
-- **范围扩展**：初始触碰集未含契约权威源 `norms/core/raw-evidence-contract.md`（`skills/_shared/references/` 侧是生成快照）与新增测试文件；两者需补入（见 design D4）。
-- **依赖 / 需人裁决**：F-142（`relocate-runs-volume`）与本 change 同对象（`runs` 体积）：F-137 = 仓内归档瘦身、F-142 = 原始件外置；两案对同一批存量字节**互斥或分阶段**，本 change 不实施外置，先后需人裁决（design D3）。
-- **风险**：zip 使旧证据需解压读取；归档新增约 1.9 MB git 对象，克隆体积不降反增（历史不可重写）；预算线维持后若按近 30 天速率增长会复超（交 F-142 裁决 / 台账复议）。
+- **范围扩展（已获准）**：2026-12-06 人裁决批准把契约权威源 `norms/core/raw-evidence-contract.md`（`skills/_shared/references/` 侧是生成快照）与新增测试文件补入触碰集（见 design D4）。
+- **同批边界（已裁决）**：F-142（`relocate-runs-volume`）同批承载，但按「存量 vs 增量」分工——本 change 只做当前存量的仓内归档，F-142 只做本 change 合流后的未来轮次外置；顺序 F-137 → F-142，同一批 run 目不得被两者各处理一次（design D3）。
+- **风险**：zip 使旧证据需解压读取；归档新增约 1.9 MB git 对象，克隆体积不降反增（历史不可重写）；预算线维持后若按近 30 天速率增长会复超（由同批 F-142 的结构止损承接 / 台账复议）。

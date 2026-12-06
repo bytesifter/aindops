@@ -16,6 +16,7 @@
 - R-9 运营指标观测：台账 `stats` 增可选日序列（迁移批次单列、lead time 覆盖记因），新增 `loop_ops_metrics.py` 输出 skill 命中 / 迭代载体 / change / 台账吞吐四段与 V0 基线，冻结键与快照键分列。
 - R-10 审计看板收敛：`aind-worktree-audit` 收敛为单一在途价值看板，结论页只答「什么还在途 / 值不值得 / 下一步」，E1-E4 / ns / 镜像残留移入证据附录对账清单，「价值」措辞裁决为判定动作。
 - R-11 专用样本机能力：机器声明面增 `SAMPLE_MACHINE` / `SAMPLE_WINDOW_TTL_SECONDS`，`machine.sh sample` 提供 `open` / `close` / `status`，走 G7 两段式与有界自动回退，[禁止] 共享机 / `active` 缺省 / 新增基线单元。
+- R-12 `runs` 未来轮次按龄外置：F-137 合流后，每个证据根保留 `latest/` + 最近 3 个 run 目，更早轮次按确定性 zip 外置到 `~/.aindops/evidence/` 并写同根 `runs/manifest.jsonl`，`runs_evidence.py` 提供 `externalize` / `verify`，门 11 后、证据提交前执行，[禁止] 触碰 F-137 已归档的 392 目 / 98 个 zip。
 
 ## 优先级
 
@@ -32,6 +33,7 @@
 | R-9 | P1 | 台账 D-46 评分 52；运营环观测面缺失，skill 价值与加载预算裁决无机械锚 |
 | R-10 | P2 | 台账 D-10 评分 49；5 秒结论页混入对账，主题稀释但不阻断闭环 |
 | R-11 | P2 | 台账 F-180 评分 40；真机 stale 样本长期只有离线代偿证据 |
+| R-12 | P1 | 台账 F-142 评分 51；F-137 只解当前存量，不外置未来轮次则 HEAD tree 继续线性增长 |
 
 ## 判据摘要
 
@@ -46,10 +48,11 @@
 - R-9：固定窗口 `loop_ops_metrics.py --json` 的 `skill_hits` / `changes` / `ledger.daily` / `ledger.lead_time` 重跑 JSON 等值；`stats --daily` 默认键不变且 `migration_batch` 不入日序列；缺 zstd / 无会话根记因不吞 0。
 - R-10：`worktree-audit-report.md` 结论页三块、无 `### 残留清单`、附录含 `### 对账清单（E1-E4 / ns / 镜像）`；`audit-standards.md` 禁用词只出现在 `[禁止]` 行；`check_skill_contracts.py` / `check_skill_copy_sync.py` rc=0。
 - R-11：`sample-window.test.sh` 全绿（声明 off / 缺键 / 非显式机器 / `OWNER_GATE=off` / TTL 越界 / 租户证据 / 定时器不可用均 rc=4 零写）；`SAMPLE_MACHINE=on` 仅命中样本机声明；`capabilities.tsv` 零改动；真机两轮验收有证据或如实 `not_executed`。
+- R-12：`runs_evidence.py externalize --dry-run` 对当前仓输出 `to_externalize=0` 且 `archive.zip` 不在清单；4 个 run 目的临时用例只移最旧 1 目、manifest 字段齐备、`verify` rc=0；重复外置报 duplicate；门 11 后、证据提交前的 `git status` 显示当前轮未动。
 
 ## 下游承接项
 
 | 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |
 |----------|----------|---------------|-----------------|
-| 所有经 `aind update` 安装本体系的项目 | 盘点 JSON 增 `ghost_sessions` / `source` 三态 / `faces`，对象闭集升 15 类；`volume_report` 增信封与 `basis` / `growth_30d_bytes`；`machine-standards.md` 增样本窗口规则；`AGENTS-deploy.md` §五 / §3.2 / §九 更新 | 是（严格按旧 schema 解析的消费方需同步） | 本迭代各 change，随版本分发 |
+| 所有经 `aind update` 安装本体系的项目 | 盘点 JSON 增 `ghost_sessions` / `source` 三态 / `faces`，对象闭集升 15 类；`volume_report` 增信封与 `basis` / `growth_30d_bytes`；`machine-standards.md` 增样本窗口规则；`AGENTS-deploy.md` §五 / §3.2 / §九 更新；`runs` 留档件外置通道（每根 `runs/manifest.jsonl` + `runs_evidence.py`） | 是（严格按旧 schema 解析的消费方需同步；runs 外置须在收口链路执行） | 本迭代各 change，随版本分发 |
 | 目标机存量数据与入口调用方（`~/.andops` 旧根） | 一次性迁移到 `~/.aindops`；旧根仅保留一个部署周期 symlink；显式 `ANDOPS_HOME` 旧名读时告警 | 是（直写旧路径的机器域脚本需在兼容期内改新名） | `unify-andops-home-root` |
