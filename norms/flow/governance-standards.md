@@ -86,6 +86,8 @@
 
 [必须] **子会话不单列归档动作**：`child-session` [禁止] 单独调用 `archive_session`（宿主对非 top-level 恒返 `session/not-found`）；按父态投影——父 `archived` → 子判「已归档（继承）」，不产生动作；父活跃 → 子随父保留；父不可解析（父目录不在宿主账）→ 子行 `blocked = blocked-host` 记因（父行缺席例外见 `skills/_shared/references/lifecycle-object-contract.md` §4.1），报告逐条列原因并保留。子会话删除只能随父（`delete-session` + `cascade`），本 skill 不出子会话可删候选。
 
+[必须] **回收触发面**：会话回收 [必须] 由宿主定时任务（`scheduled_trigger` 槽位按 rrule 投递）按声明周期触发本 skill 的**会话面增量轮**——周期取项目声明 `skills.aind-env-tidy.reclaim_trigger.interval_hours`（兜底 6h），[必须] ≤ `idle_days` 判定粒度；[禁止] 过线即收（阈值语义不变）。增量轮 [必须] 只取 `sessions` 面（`inventory_scope=sessions`）、只做会话归档与 C 行推进，不跑代码对象审计 / 清理 / 集群对账；每轮 [必须] 复验实时闲置、同一会话一轮只归档一次；宿主拒绝记 `blocked-host`、触发不可用（会话被占 / 定时任务未注册）记因保留、不阻断下一轮。触发 [禁止] 扩删除权（过保删除仍归 `aind-feature-discard` 经授权执行）。
+
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
 [必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 归档并出候选批清单交接 `aind-feature-discard`（opencode 回收会话记录；dsh 归档 + 交接），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
@@ -125,6 +127,8 @@
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/core/AGENTS-docs.md` §1.8）。
 
 [必须] **治理轮 C 实例表先落盘**：报告「生命周期对象清单」节的数据源 = 同一时间戳子目录下的 `lifecycle.json`（`scope=governance`、`objects[]`）——[必须] 先写该文件（无对象也落盘 `objects: []`，未观测 ≠ 空集），再据其渲染报告 C 表；对象面含会话与 stash（`object_type=stash`，与盘点 `stashes` 面一一对应）。表形态（schema / `parent_object_id` / 一行一对象）与「报告是只读投影」的判据指针引用 `skills/_shared/references/lifecycle-object-contract.md` §4.5，本文件不复述。
+
+[必须] **会话面增量轮的报告记法**：报告头部 `操作档` 行 [必须] 记 `apply（会话面增量）`、数据面行 [必须] 记 `inventory_scope=sessions`；非会话小节 [必须] 记「不适用（会话面增量：本轮未扫描 / 未观测）」，[禁止] 留空或冒充全量结论；`## 会话回收` 与 C 表为实质内容。
 
 [必须] **缺陷 / 债务登记与定级**：治理中发现的需入台账事项 [必须] 委托 `aind-workitem-register` 登记 / `aind-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `.././skills/aind-workitem-register/references/ledger-standards.md` §九）。
 

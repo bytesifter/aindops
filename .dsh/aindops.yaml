@@ -16,6 +16,10 @@ env: "auto"
 skills:
   aind-env-tidy:
     idle_days: 2
+    # 回收触发（宿主定时任务经 `scheduled_trigger` 槽位投递）：按此周期触发会话面增量轮。
+    # 周期 [必须] ≤ idle_days 判定粒度（过线后最迟一个周期被收）；[禁止] 过线即收（阈值语义不变）。
+    reclaim_trigger:
+      interval_hours: 6
   # 本地 agent 开发环境治理（aind-localenv-clean / aind-localenv-migrate）：本次输入 > 本节声明 > 内置兜底。
   # 删除 / 迁移边界额外并入当前 OS catalog；deny_list 是清理与迁移共用地板，永不因条目在 catalog 内而放行。
   aind-localenv:

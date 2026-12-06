@@ -13,8 +13,9 @@
 - 应用：<projectID（由宿主源链解析：opencode project 表 / dsh 会话首帧 identity.cwd）>
 - 执行入口：<master worktree 目录>
 - 数据面：<宿主与版本（opencode / dsh，不可得记 N/A）+ session_source + worktree_source；`git` 宿主 E3 记 N/A>
+- 盘点范围（inventory_scope）：full / sessions（`sessions` = 会话面增量轮，非会话小节记「不适用」）
 - 受众面：人读面 = 要点/总览/残区/图例；交接面 = 候选对象（未合并）+ 派生残留（无主）；机器读面 = 无
-- 操作档（profile）：apply / report-only
+- 操作档（profile）：apply / report-only / apply（会话面增量）
 - 环境看管规范版本：<references/governance-standards.md 版本>
 - 会话闲置阈值：<session_idle_days> 天（取源：opencode `time_updated` / dsh `idle_source=file-mtime`）
 
@@ -226,6 +227,7 @@
 - **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档 + 代码工作已入 git）与 `dry_run` 预览见 `../../aind-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
 - **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
+- **会话面增量轮**：`inventory_scope=sessions` 时，非会话小节逐节记「不适用（会话面增量：本轮未扫描 / 未观测）」，[禁止] 留空或写全量结论；`## 会话回收` 与 C 表照常填。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
 - **短把手**：`M` = master；`W1/W2…` = 迭代 worktree；完整路径**只在「图例」出现一次**；图例**随每份报告自带**（快照自洽），不复用跨报告编号。
 - **取值枚举**（权威在 `../../references/inventory-contract.md`，此处只列报告可见值）：`worktree_source` ∈ `db` / `api` / `cli` / `git`；`idle_source` ∈ `file-mtime` / `table` / `unknown`；`session_source` ∈ `db` / `dsh` / 降级值；宿主能力缺失记 `N/A（<宿主> 不支持 <能力>）`。DSH 会话：有 `archive_session` 工具 → `已归档（cleanup=…）`；无工具 → `通道不可用` 并引导人工；宿主拒绝（仍有运行中工作）→ `保留（宿主拒绝）`。[禁止] 直接删 `~/.dsh/sessions` 文件；`worktree_source=git` 时 E3 / 注册表对账记 `N/A`。
@@ -233,6 +235,7 @@
 
 ## 版本记录
 
+- 2026-12-06：新增头部 `盘点范围（inventory_scope）` 行与「apply（会话面增量）」操作档取值、非会话小节「不适用」写法（change `add-session-reclaim-trigger` / D-19）。
 - 2026-11-20：新增「体积预算（测量 · 软监控）」节（`## 动作结果` 之前；四分项 + 超线登记判据；change repo-volume-budget）。
 
 - 2026-11-16：动作结果节增「声明落点之外的游离物（物主清理 · 验收）」（只读清单升级为动作 + 验收 + 下轮复核）。

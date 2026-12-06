@@ -1,6 +1,6 @@
 ---
 name: aind-env-tidy
-version: 0.15.2
+version: 0.15.3
 description: "项目级环境收敛（执行入口=master worktree，单 skill，AI 自主执行，双信号模型）：以项目（宿主源链解析的 projectID）为锚点盘点关联 change / worktree / 功能分支 / 会话，先落报告总览再快速处理——游离态固化（其他/无会话的 detached worktree 有工作即落分支保工作；当前会话游离态归 aind-feature-qualify）→ 清理审计（只读；已合并载体残留逐条带尖端 SHA 入清单，交 aind-feature-discard 乙档）→ 集群侧派生残留对账（只读；残留入报告稳定小节，交 aind-feature-discard 经入口回收）→ 会话闲置回收 → 应用制品/缓存占用分析（报告 · 人工确认后经入口清理）。feature 态固化与当前会话游离态固化归 aind-feature-qualify，feature→master 合并与 master 收口提交与变更归档归 aind-feature-admit，基础镜像预热归 aind-feature-qualify / aind-feature-admit，本 skill 只做环境看管、其他/无会话游离态固化与应用制品清理。当用户要求看管项目 worktree 状态、游离态收尾固化、回收本地残留与过期会话、排查集群侧无主残留、分析清理应用制品/缓存时使用。反触发：feature 侧准出与固化、当前会话游离态固化（走 aind-feature-qualify）、feature→master 合并 / 归档（走 aind-feature-admit）、基础镜像预热（走 aind-feature-qualify / aind-feature-admit）、worktree 创建（opencode 内置）、普通 git 操作。"
 metadata:
   requires:
@@ -41,6 +41,7 @@ metadata:
 |------|------|------|------|----------|----------|
 | `idle_days` | 可选 | 本次输入 > 项目声明 > 兜底 2（见下） | 天数 | skills/_shared/worktree_classify.py --idle-days | 取声明默认 |
 | `recycle_scope` | 可选 | 见 `references/governance-standards.md` | 枚举(见标准驱动) | 不适用（无引擎消费面） | 取声明默认 |
+| `reclaim_trigger` | 可选 | 本次输入 > 项目声明 > 兜底 6h | 文本（`interval_hours`） | 不适用（无引擎消费面） | 取声明默认 |
 
 - `idle_days`：会话闲置阈值（天）
 - `recycle_scope`：回收范围（会话 / 沙箱 / 分支 / 制品）
@@ -66,6 +67,8 @@ metadata:
 - **[义务]** 盘点读取 [必须] 委托 `aind-worktree-audit`（环境盘点唯一能力，in-flight + 残留 + ns/镜像）：**复用优先、缺失自跑并记因**——按目录名排序取最近一份 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-*/report.md`（头部标识校验，[禁止] 用 mtime）→ 命中记 `inventory_source=reuse:<路径>`；未命中则自跑 `../_shared/worktree_inventory.py` 并记 `inventory_source=self-run:<原因>`。**自跑可收窄**（点名 / 过滤盘点）时 [必须] 同段记 `inventory_scope`（值 = 索引摘要的 `filter` 面），收窄结论 [禁止] 冒充全量口径（契约见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工；复用历史报告仍为全量口径）。本 skill 只做处置，不另立盘点语义；三类对象的审计义务与取数口径见 `references/governance-standards.md` §四 / §八。
 - **[义务]** 动手前：报告**总览节**先落盘（保证会话删除前总览已在盘）。
 - **[义务]** **治理轮 C 实例表先落盘**：报告「生命周期对象清单」节的数据源 = 本轮 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`）——[必须] 先写该文件（无对象也落盘 `objects: []`，未观测 ≠ 空集），再据其渲染报告 C 表（报告是只读投影，[禁止] 手写第二份）；对象面含会话与 stash（`object_type=stash`，与盘点 `stashes` 面一一对应）；表形态判据 `../_shared/references/lifecycle-object-contract.md` §4.5。
+- **[义务]** **回收触发注册 / 复查**：按声明周期（`reclaim_trigger.interval_hours`，兜底 6h）确认宿主定时任务已注册（`scheduled_trigger` 槽位）；首轮报告 [必须] 记「已注册 / 未注册」与实际间隔；未注册 [必须] 记因并保留 follow-up，[禁止] 静默当已触发。
+- **[义务]** **会话面增量轮**：触发轮 [必须] 只取 `sessions` 面（`inventory_scope=sessions`）、只跑会话回收与 C 行推进；非会话小节记「不适用（会话面增量：本轮未扫描 / 未观测）」；[禁止] 冒充全量结论、[禁止] 扩删除权（过保删除仍归 `aind-feature-discard`）。
 - **[义务]** 游离态（非当前会话）固化：落分支 + 提交 + 合入 master + 推送。
 - **[义务]** 清理**审计（只读）**：核查 `aind-feature-admit` 合并后应删的**本地工作树 / 分支**、目标机工作树、`ns` / 镜像 tag 是否真收敛（判据与四态账的唯一权威 = `../_shared/references/reclaim-contract.md` §二）；发现残留 → [必须] 落报告稳定小节 `## 已合并载体残留（无主）`（逐条带尖端 SHA）或 `## 派生残留（无主）`，交 `aind-feature-discard` 乙 / 丙档。本 skill [禁止] 执行任何代码对象删除。
 - **[义务]** **孤儿记录对账**：处置盘点产出的 `orphan_records`（宿主注册表记录在、git 无）——空且非活跃 / 当前会话落点 → 清空壳（删除空目录并核验目录消失；判据与终态见 `../_shared/references/safety-redlines.md` §三，细则见 `references/governance-standards.md` §四）；被引用 / 非空 → 保留标注。**宿主无注册表时**（`worktree_source=git`，如 dsh）→ E3 对账记 `N/A`（[禁止] 以空表当「全量未登记」；判据见 `../_shared/references/inventory-contract.md` 能力登记表）。
@@ -77,7 +80,7 @@ metadata:
 
 ## 停止（目标塌）
 
-非 master（门禁）→ 停；单对象 git 拒绝 → 该对象停、继续其他对象；标准未覆盖某对象 → 停、不臆断；调用者显式中断。其余记账 + 继续。
+非 master（门禁）→ 停；单对象 git 拒绝 → 该对象停、继续其他对象；标准未覆盖某对象 → 停、不臆断；调用者显式中断。触发不可用（master 会话被占 / 定时任务未注册）→ 记因保留、不阻断下一轮（非停）。其余记账 + 继续。
 
 ## 标准驱动
 
