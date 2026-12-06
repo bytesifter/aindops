@@ -22,7 +22,7 @@
 
 ## 3. 存量归档压缩（数据面）
 
-- [ ] 3.1 dry-run：按「每个证据根保留最近 3 个 run 目、其余归档」生成清单与预估，不落盘；验证 = 输出 `roots=206 / kept_runs=510 / to_archive_dirs=392 / zip_roots=98 / projected_bytes≈9,962,693`，且 `projected_bytes < 12,582,912`、无证据根被整根删除。
+- [ ] 3.1 dry-run：按「每个证据根保留最近 3 个 run 目、其余归档」生成清单与预估，不落盘；验证 = 输出 `roots=206 / kept_runs=510 / to_archive_dirs=392 / zip_roots=98 / projected_bytes≈9,989,632`，且 `projected_bytes < 12,582,912`、无证据根被整根删除。
 - [ ] 3.2 执行归档：逐根把更早 run 目按原相对路径写入 `runs/archive.zip`（固定排序 / 时间戳 / 权限），随后 `git rm -r` 已归档的跟踪目录；验证 = `git status --porcelain` 显示 98 个新增 zip 与 392 个目录删除，`latest/` 与 `raw/` 零改动，忽略件（`*.log`）不进入 zip。
 - [ ] 3.3 完整性校验：对 98 个 zip 逐个 `zipfile.ZipFile(...).testzip()` 并核对 namelist 覆盖全部被删跟踪文件；验证 = 校验脚本输出 `zips=98 / files=ok / failures=0`，抽 3 个 zip 解压后与 git 历史原文件字节相等。
 - [ ] 3.4 独立数据提交并复测：验证 = `git show --stat HEAD` 只含 `dev-notes/**/runs/**` 的 zip 与删除；`python skills/_shared/scripts/volume_report.py .` 输出 `sections.runs.over=false`、`basis="git-head"`、`any_over=false`。
