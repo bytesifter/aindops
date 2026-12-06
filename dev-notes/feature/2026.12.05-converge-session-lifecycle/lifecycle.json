@@ -1,0 +1,56 @@
+{
+  "scope": "iteration",
+  "iteration": "2026.12.05-converge-session-lifecycle",
+  "branch": "feature/converge-session-lifecycle",
+  "run_id": "20261206-1948",
+  "objects": [
+    {
+      "object_id": "fb-1",
+      "object_type": "feature-branch",
+      "identity_value": "feature/converge-session-lifecycle",
+      "parent_object_id": null,
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "pending-promote",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "分支提交 41de7c23..0f8033c8（6 个 change 工件与实现）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "wt-1",
+      "object_type": "local-worktree",
+      "identity_value": "D:\\code\\andops\\.agents\\worktrees\\converge-session-lifecycle",
+      "parent_object_id": null,
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "commit",
+      "next_action": "push",
+      "evidence": "本 worktree 已提交且将推送 feature/converge-session-lifecycle",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "docs-1",
+      "object_type": "iteration-docs",
+      "identity_value": "dev-notes/feature/2026.12.05-converge-session-lifecycle/",
+      "parent_object_id": null,
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "kept",
+      "last_action": "commit",
+      "next_action": null,
+      "evidence": "README + 三件套已提交（fe1f9697 / 0f8033c8）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
