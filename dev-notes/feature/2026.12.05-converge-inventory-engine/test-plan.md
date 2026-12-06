@@ -12,21 +12,21 @@
 - **端到端层（建议覆盖 R-1 / R-2 / R-11）**：目标机根迁移、目标机三面重测、真机 stale 样本窗口只能在部署链上验；项目义务恒含 1 份 e2e，`summary.json` 由 `aind-feature-qualify` 收集，本 skill 不代取证据。
 - **不入本轮验证面**：F-142（`relocate-runs-volume`）未立项，其外置通道与 manifest 不测；`docs/` 文档面不改（D-10 的失效指针只作记录）；历史证据不追溯重取。
 
-分层表态尚未确认：三行槽位留空，人确认后由本 skill 或人写入；建议理由见 `dev-notes/analysis/20261206-iteration-draft-converge-inventory-engine/report.md` 的「待确认三行」。
-
 ## 分层表态
+
+> 已确认（2026-12-06，用户裁决）：三层均 `needed`；理由见下。
 
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "<待人工确认>"
+    stance: needed
+    reason: "引擎与脚本改动可在 pytest / 假 ssh / 假 kubectl 内机械断言；本轮新增引擎、读取器与降级用例"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "<待人工确认>"
+    stance: needed
+    reason: "契约 / 快照镜像 / 报告模板 / 入口脚本是跨文件一致性面，需命令级 rc 与 grep 判定；项目义务含 1 份 systest"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "<待人工确认>"
+    stance: needed
+    reason: "项目义务恒含 1 份 e2e；D-47 根迁移、F-187 三面重测、F-180 真机样本窗口只能经部署链验证；无样本机时按实际记 not_executed"
 ```
 
 ## 通过标准

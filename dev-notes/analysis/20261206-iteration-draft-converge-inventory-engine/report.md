@@ -13,7 +13,7 @@
 
 - 迭代页脚：批次 `2026.12.05`；change 清单 9 项；内容面 `mixed`；分支 `feature/converge-inventory-engine`。
 - change 工件：9 个 change 的 `proposal.md` / `design.md` / `tasks.md` 全部齐备，`openspec status` 均 `isPlanningComplete: true`，`openspec validate` 9/9 valid（`skip_specs: true`）。
-- diff：`git diff master...HEAD` = 37 文件 / 1681 行新增，全部为 `openspec/changes/**`（36）与 `dev-notes/feature/2026.12.05-converge-inventory-engine/README.md`（1）；**无代码 diff**（实施尚未开始），merge-base = `aeb6d38b`，master HEAD = `b46b8ec9`，本分支 HEAD = `a3168d9f`。
+- diff：起草时点 `git diff master...HEAD` = 37 文件 / 1681 行新增，全部为 `openspec/changes/**`（36）与 `dev-notes/feature/2026.12.05-converge-inventory-engine/README.md`（1）；**无代码 diff**（实施尚未开始），merge-base = `aeb6d38b`，master HEAD = `b46b8ec9`，本分支 HEAD = `a3168d9f`（三件套与报告入库前）。
 - 既有三件套：迭代目录仅有 `README.md`；`requirements.md` / `design.md` / `test-plan.md` 均不存在，故本轮为新建草案，无覆盖冲突。
 
 ### change → 需求映射
@@ -34,7 +34,7 @@
 
 - `requirements.md`：11 条需求（R-1…R-11），优先级按台账评分映射（P0 × 1、P1 × 8、P2 × 2）；判据均取 change tasks 的可观察验证面。
 - `design.md`：14 条决策（D1…D14），含跨 change 实施顺序、根收敛、点位探测、会话归属、引擎摘要、体积口径与瘦身、raw/runs 边界、读取器复用、运营指标、看板收敛、样本机、目标机迁移。
-- `test-plan.md`：覆盖取舍按「验证成本 × 风险」；三层表态**留空**，只列槽位与待确认标记；通过标准给出 unit / systest / e2e 的可判定命令与阈值。
+- `test-plan.md`：覆盖取舍按「验证成本 × 风险」；三层表态已确认（三层均 `needed`）；通过标准给出 unit / systest / e2e 的可判定命令与阈值。
 
 ## 冲突 / 建议增补
 
@@ -44,17 +44,17 @@
 - **无建议增补**：三件套新建内容已覆盖 9 个 change 的 Why / What / Decisions / Risks；未发现需补的独立需求。
 - **待人裁决（不进草案正文）**：F-137 与 F-142 先后（默认本批先瘦身）；`norms/core/raw-evidence-contract.md` 是否扩入触碰集；D-47 目标机迁移与 F-180 样本窗口的机主授权。
 
-## 待确认的三行（分层表态）
+## 分层表态（已确认）
 
-以下仅为建议，[禁止] 视为已写入；三份文件中的 `test-stances` 仍是待确认占位。
+确认记录：2026-12-06，用户裁决「三层均 needed」。三行已写入 `test-plan.md` 的 `test-stances` 段。
 
-| 层 | 建议 stance | 建议理由（供人确认） | 状态 |
+| 层 | stance | 理由 | 状态 |
 |---|---|---|---|
-| unit | `needed` | 5 个共享引擎 + 3 个新增脚本的判定逻辑、降级路径与事件重放均可在 pytest / 假 ssh / 假 kubectl 内机械断言，验证成本低、误判风险高 | 待确认 |
-| systest | `needed` | 契约 / 快照镜像 / 报告模板 / skill 契约 / 入口脚本是跨文件一致性面，需命令级 rc 与 grep 判定；项目义务含 1 份 systest | 待确认 |
-| e2e | `needed` | 项目义务恒含 1 份 e2e；R-1 根迁移、R-2 目标机三面重测、R-11 真机样本窗口只能在部署链上验；F-180 无样本机时按实际记 `not_executed` | 待确认 |
+| unit | `needed` | 5 个共享引擎 + 3 个新增脚本的判定逻辑、降级路径与事件重放均可在 pytest / 假 ssh / 假 kubectl 内机械断言，验证成本低、误判风险高 | 已确认 |
+| systest | `needed` | 契约 / 快照镜像 / 报告模板 / skill 契约 / 入口脚本是跨文件一致性面，需命令级 rc 与 grep 判定；项目义务含 1 份 systest | 已确认 |
+| e2e | `needed` | 项目义务恒含 1 份 e2e；R-1 根迁移、R-2 目标机三面重测、R-11 真机样本窗口只能在部署链上验；F-180 无样本机时按实际记 `not_executed` | 已确认 |
 
-确认方式：人给出三层 `needed` / `not_needed` 与理由后，由本 skill 或人写入 `test-plan.md` 的 `test-stances` 段；`not_needed` 理由 [必须] 非空且与声明面一致。
+`not_needed` 理由 [必须] 非空且与声明面一致；本轮三层均为 `needed`，不涉及豁免理由。
 
 ## 未覆盖项与原因
 
@@ -68,7 +68,8 @@
 ## 结构校验（起草时点）
 
 - `dev_notes_layout.check_doc`：`requirements` / `design` / `test-plan` 三个骨架小节集合与占位判定均 **OK**（相对 `skills/_shared/templates/dev-notes/` 模板）。
-- `worktree_merge_check.extract_declared_stances`：`test-plan.md` 第 22 行 `stance` 为占位值，解析 fail-closed（`stance 取值非法`）。这是**起草的预期状态**——人确认三行后写入合法值即恢复；在此之前 `docs_triad` 的 stance 面按未表态处理。
+- `worktree_merge_check.extract_declared_stances`：`test-plan.md` 的 `test-stances` 三行均为合法值（`unit` / `systest` / `e2e` = `needed`），解析通过。
+- `worktree_merge_check.docs_triad`：`requirements` / `design` / `test-plan` 均 `ok`，`cross_refs` = `ok`。
 
 ## 报告落点
 
