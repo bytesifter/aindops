@@ -61,7 +61,8 @@
 ## Risks / Trade-offs
 
 - [目标项目按旧文档键声明] → 文档改键后旧声明不生效；退役告警闭集覆盖 `.aind-localenv-clean` / `.migrate`，用户能看到迁移提示；迁移说明写进两处 SKILL 的申报段。
-- [测试 fail-closed 变噪声] → 无声明面的项目会红并提示期望路径；这是有意的（缺声明面本就不该静默通过），但错误信息 [必须] 列出三条候选路径与本仓实际装配面。
+- [测试 fail-closed 变噪声] → 无声明面的项目会红并提示期望路径；这是有意的（缺声明面本就不该静默通过），但错误信息 [必须] 列出三条候选路径与本仓实际装配面。既有 62 条漂移断言（探针机制 / 文档路径 / `.opencode/commands` 缺失）不属本 change，另记台账。
+- [测试脚本读不到仓库文件] → `docs-consistency.test.ps1` 的 `$repoRoot` 层级在迁移后错位（指向 `skills/`）；本 change 顺带修为 4 层，否则 D5 之外整脚本都无从运行。
 - [两装配面并存时优先级] `.dsh` 优先可能不是用户意图 → 测试报告「实际读取的声明面路径」，歧义可复核；本仓为 `.dsh`。
 - [旧名活跃面泄漏] 旧名字面量 [禁止] 出现在活跃文件 → 沿用既有拼接写法（`'and-' + 'host-govern'`）构造旧名，避免改名终检红。
 - [PowerShell 测试跨平台] 本 change 只改测试脚本逻辑，不改运行方式；验证在本机 `pwsh -File` 跑通。
@@ -72,7 +73,7 @@
 2. 实现：`config.ps1` 退役检测扩为六值闭集（拼接写法保留），warn 文案统一。
 3. 测试：`docs-consistency.test.ps1` D5 改为声明面根解析 + 键存在断言 + 旧键 0 命中 + fail-closed。
 4. 声明面：确认 `.dsh/aindops.yaml` 的键正确、六个旧键 0 命中（`grep` 拼接旧名）。
-5. 验证：`pwsh -File skills/_shared/localenv/tests/docs-consistency.test.ps1` 通过；`check_skill_contracts` / `check_norms` / `check_skill_copy_sync` 绿。
+5. 验证：`powershell -NoProfile -ExecutionPolicy Bypass -File skills/_shared/localenv/tests/docs-consistency.test.ps1` 的 D5 组通过（其余既有漂移另记）；`config.test.ps1` 78/0；`check_skill_contracts` / `check_norms` / `check_skill_copy_sync` 绿。
 6. 副本：`local_copy_sync.py` 同步 `.dsh/skills`。
 
 回滚：`git revert` 本 change 提交；声明面无数据迁移（`skills.aind-localenv` 本来就在）。

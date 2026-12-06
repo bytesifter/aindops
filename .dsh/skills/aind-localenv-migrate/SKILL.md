@@ -51,7 +51,7 @@ metadata:
 - `data_root`：产物根目录
 - `target`：迁移目标卷 / 根
 
-解析链：**本次输入 > `<声明面根>/aindops.yaml` 的 `skills.aind-localenv-migrate.*`（缺省回退 `skills.aind-localenv-clean.*`）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。
+解析链：**本次输入 > `<声明面根>/aindops.yaml` 的 `skills.aind-localenv.*`（clean / migrate 共用的声明块；缺键回退内置兜底）> 内置兜底**；声明结构越界 → 降级为「未声明」并提示。旧键（改名前的 `and-*` 键，以及本 change 前的 `aind-localenv-clean` / `aind-localenv-migrate` 键）不再解析，命中即报迁移告警。
 
 
 ## 安全红线（永久 · 不随档位放宽）

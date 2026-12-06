@@ -8,7 +8,14 @@
 # ================================================================
 
 # 已退役声明段名按片段拼装：活跃面 [禁止] 出现旧名字面量，但迁移提示必须点名。
-$script:HostCleanRetiredDeclPath = 'skills.' + 'and-' + 'host-govern'
+$script:HostCleanRetiredDeclPaths = @(
+    ('skills.' + 'and-' + 'host-govern'),
+    ('skills.' + 'and-' + 'host-clean'),
+    ('skills.' + 'and-' + 'localenv-govern'),
+    ('skills.' + 'and-' + 'localenv-clean'),
+    'skills.aind-localenv-clean',
+    'skills.aind-localenv-migrate'
+)
 
 
 function ConvertTo-HostCleanScalar {
@@ -224,8 +231,9 @@ function Resolve-HostCleanConfig {
             [void]$warnings.Add('skills.aind-localenv 未声明，全部使用兜底')
         }
         # 已退役声明键：只报 warning，不解析、不做双写——静默忽略会让「以为还是 45 天，实际走了兜底」无人察觉。
-        if ($null -ne (Get-HostCleanDeclValue -Data $declData -Path $script:HostCleanRetiredDeclPath)) {
-            [void]$warnings.Add('检测到已退役声明键 ' + $script:HostCleanRetiredDeclPath + '，请迁移至 skills.aind-localenv（旧键不再解析）')
+        $retiredHits = @($script:HostCleanRetiredDeclPaths | Where-Object { $null -ne (Get-HostCleanDeclValue -Data $declData -Path $_) })
+        if ($retiredHits.Count -gt 0) {
+            [void]$warnings.Add('检测到已退役声明键 ' + ($retiredHits -join ' / ') + '，请迁移至 skills.aind-localenv（旧键不再解析）')
         }
     }
 
