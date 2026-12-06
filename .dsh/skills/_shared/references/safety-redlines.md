@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/safety-redlines.md @ ba52ebb20ff4 -->
+<!-- andops:snapshot from norms/core/safety-redlines.md @ ec71c92bc4fb -->
 # 安全地板（收口、看管与废弃共享权威）
 > 类型：**契约**
 
@@ -8,11 +8,12 @@
 
 ## 一、执行入口（全 skill 权威表）
 
-本表是 **28 个 `aind-*` skill 执行入口判定的唯一权威**；各 `SKILL.md` 入口章只留本 skill 的入口细节并指回本表（[禁止] 复述表内判据）。锚点三分法（闭集）：`governance` = master worktree 固定；`object` = 当前项目 / 当前会话 worktree / 任意只读树；`host` = 本机或仅 aindops 仓库的机器域。**最低线**：入口可指认 + 报告落 `entry_fingerprint`。
+本表是 **29 个 `aind-*` skill 执行入口判定的唯一权威**；各 `SKILL.md` 入口章只留本 skill 的入口细节并指回本表（[禁止] 复述表内判据）。锚点三分法（闭集）：`governance` = master worktree 固定；`object` = 当前项目 / 当前会话 worktree / 任意只读树；`host` = 本机或仅 aindops 仓库的机器域。**最低线**：入口可指认 + 报告落 `entry_fingerprint`。
 
 | skill | 锚点域 | 入口判定 | 机械面 | 指纹要求 |
 |-------|--------|----------|--------|----------|
 | `aind-feature-admit` | governance | master worktree（checkout 在 master） | G1 | 报告 `entry_fingerprint` |
+| `aind-feature-abandon` | governance | master worktree（承接行反查须可读） | Step 0 | 报告 `entry_fingerprint` |
 | `aind-env-tidy` | governance | master worktree | Step 0 | 报告 `entry_fingerprint` |
 | `aind-env-inspect` | governance | master worktree | Step 0 | 报告 `entry_fingerprint` |
 | `aind-feature-discard` | governance | master worktree，且须有本轮输入（分支台账 / tidy 治理报告） | Step 0 | 报告 `entry_fingerprint` |
@@ -87,8 +88,8 @@
 
 ## 五、只写自己该写的对象
 
-- `aind-feature-qualify` 不写 master；`aind-feature-admit` 不碰他人脏工作；`aind-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`aind-feature-discard` 只废弃**未合并**对象、不自动发现。
+- `aind-feature-qualify` 不写 master；`aind-feature-admit` 不碰他人脏工作；`aind-env-tidy` 不碰 feature 态、不做合并 / 归档、**清理应用制品须经入口且以治理报告人工确认为前提**；`aind-feature-discard` 只废弃**未合并**对象、不自动发现；`aind-feature-abandon` 只碰**经人指定**的未合并且在途对象、丢件清单 + 逐对象授权、不写台账。
 
-**最后更新**：2026-11-20
-**版本**：2.4
+**最后更新**：2026-12-06
+**版本**：2.5
 **相关文件**：`./base-definition.md`（基础定义，本文件为其安全地板）、`./norms/flow/AGENTS-deploy.md`、`../../aind-feature-qualify/references/verify-standards.md`、`../../aind-feature-admit/references/integration-standards.md`、`../../aind-env-tidy/references/governance-standards.md`、`../../aind-feature-discard/references/`

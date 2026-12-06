@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""生命周期对象清单检查器（A/B/C 引用闭包 + 跳过 / blocked 合法性）。
+"""生命周期对象清单检查器（A/B/C 引用闭包 + 跳过 / blocked 合法性 + 一行一对象）。
 
 用法：python check_lifecycle_object_list.py [root]
 - 解析 `skills/_shared/references/lifecycle-object-contract.md` 的 A（对象表）/ B（动作表）/ 状态闭集；
-- 校验所有 `lifecycle.json` 实例文件（迭代目录；无实例文件 = 合法通过）：
+- 校验所有 `lifecycle.json` 实例文件（迭代目录 + 治理轮目录；无实例文件 = 合法通过）：
   * object_type ∈ A；last_action / next_action ∈ B（可空）；
   * lifetime / owner 与 A 行一致；state ∈ 状态闭集；
-  * required 动作 [禁止] skipped；skipped(waived) 必须带 reason+authority；blocked 必须有原因。
+  * required 动作 [禁止] skipped；skipped(waived) 必须带 reason+authority；blocked 必须有原因；
+  * 一行一对象：host 对象（session / child-session）identity_value 单值禁聚合、object_id 文件内唯一；
+  * child-session [必须] 带 parent_object_id，且父行在同文件、object_type=session
+    （父行缺席仅限 blocked=blocked-host，F-138 例外）；
+  * 实例级 scope ∈ iteration / governance（iteration scope 必带 iteration）。
 rc=0 通过；任何违例 rc=1。
 """
 from __future__ import annotations
@@ -20,9 +24,13 @@ TAG = "[lifecycle-object-list]"
 
 LIFETIMES = {"ephemeral", "durable", "released"}
 OWNERS = {"repo", "host", "machine"}
-PHASES = {"qualify", "admit", "tidy", "discard", "release"}
+PHASES = {"qualify", "abandon", "admit", "tidy", "discard", "release"}
 REQUIREMENTS = {"required", "conditional", "optional", "manual"}
 BLOCKED_REASONS = {"blocked-host", "blocked-env", "blocked-human", "blocked-policy", "blocked-shell"}
+# host 对象：一行一对象严格面（child-session 建模，F-151）
+HOST_TYPES = {"session", "child-session"}
+AGG_MARKERS = ("×", " / ", "、")
+SCOPES = {"iteration", "governance"}
 # 状态闭集（契约 §4.2）
 STATES = {
     "created", "active", "pending-promote", "promoted", "pending-archive",
@@ -107,6 +115,7 @@ def validate_instance(
     actions: dict,
     source: str,
     issues: list[str],
+    siblings: dict | None = None,
 ) -> None:
     where = f"{source}#objects[{idx}]"
 
@@ -143,6 +152,31 @@ def validate_instance(
     if state and state not in STATES:
         issues.append(f"{where} state 未在状态闭集：{state}")
 
+    if otype in HOST_TYPES:
+        identity = str(obj.get("identity_value") or "")
+        if any(marker in identity for marker in AGG_MARKERS):
+            issues.append(
+                f"{where} identity_value 含聚合分隔（host 对象 [必须] 一行一对象）：{identity[:60]}"
+            )
+    if otype == "child-session":
+        parent = obj.get("parent_object_id")
+        if not parent:
+            issues.append(f"{where} child-session 缺 parent_object_id")
+        elif siblings is not None:
+            parent_row = siblings.get(str(parent))
+            blocked = str(obj.get("blocked") or "")
+            if parent_row is None:
+                if blocked != "blocked-host":
+                    issues.append(
+                        f"{where} parent_object_id 指向不存在的行"
+                        f"（父行缺席仅允许 blocked-host）：{parent}"
+                    )
+            elif str(parent_row.get("object_type")) != "session":
+                issues.append(
+                    f"{where} parent_object_id 指向的对象不是 session：{parent}"
+                    f"（{parent_row.get('object_type')}）"
+                )
+
     for key in ("last_action", "next_action"):
         act = obj.get(key)
         if act in (None, ""):
@@ -178,7 +212,11 @@ def iter_json_files(root: Path, iteration: str | None = None) -> list[Path]:
         p = root / "dev-notes" / "feature" / iteration / "lifecycle.json"
         return [p] if p.is_file() else []
     files: list[Path] = []
-    for pattern in ("dev-notes/feature/*/lifecycle.json", "dev-notes/feature/*/test-reports/**/lifecycle.json"):
+    for pattern in (
+        "dev-notes/feature/*/lifecycle.json",
+        "dev-notes/feature/*/test-reports/**/lifecycle.json",
+        "dev-notes/governance/*/lifecycle.json",
+    ):
         files.extend(p for p in root.glob(pattern) if p.is_file())
     return files
 
@@ -210,13 +248,29 @@ def main(argv: list[str]) -> int:
         print(f"{TAG} OK（{scope}；A={len(objects)} 对象类型 / B={len(actions)} 动作 / 0 个实例文件）")
         return 0
     for path in json_files:
+        rel = str(path.relative_to(root))
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             issues.append(f"{path} 解析失败：{exc}")
             continue
-        for idx, obj in enumerate(data.get("objects", [])):
-            validate_instance(obj, idx, objects, actions, str(path.relative_to(root)), issues)
+        if not isinstance(data, dict):
+            issues.append(f"{rel} 实例文件必须是 JSON 对象")
+            continue
+        scope = data.get("scope", "iteration")
+        if scope not in SCOPES:
+            issues.append(f"{rel} scope 非法：{scope}")
+        elif scope == "iteration" and not data.get("iteration"):
+            issues.append(f"{rel} scope=iteration 缺 iteration 字段")
+        objs = [o for o in data.get("objects", []) if isinstance(o, dict)]
+        siblings = {str(o.get("object_id")): o for o in objs if o.get("object_id")}
+        seen: set[str] = set()
+        for idx, obj in enumerate(objs):
+            oid = str(obj.get("object_id") or "")
+            if oid and oid in seen:
+                issues.append(f"{rel}#objects[{idx}] object_id 重复：{oid}")
+            seen.add(oid)
+            validate_instance(obj, idx, objects, actions, rel, issues, siblings)
 
     if issues:
         print(f"{TAG} {len(issues)} 处问题：")

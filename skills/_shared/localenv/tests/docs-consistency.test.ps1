@@ -7,7 +7,7 @@
 # ================================================================
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $PSCommandPath
-$repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $here))
+$repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $here)))
 . (Join-Path $here '_testlib.ps1')
 
 function Get-DocText {
@@ -74,38 +74,55 @@ Assert-Match $rootReadme 'aind-localenv' 'D4.1 README 提及本能力'
 
 Write-Host 'D5 机器声明路径'
 
-$declCandidate = Join-Path $repoRoot '.opencode/aindops.yaml'
-$legacyDecl = Join-Path $repoRoot '.opencode/andops.yaml'   # 旧名兼容读（产品更名 AINDops 过渡期）
-if (-not (Test-Path -LiteralPath $declCandidate) -and (Test-Path -LiteralPath $legacyDecl)) { $declCandidate = $legacyDecl }
-$andopsPath = $declCandidate
+# 声明面根解析顺序：.dsh/aindops.yaml（本仓 / DSH 装配面）→ .opencode/aindops.yaml（opencode 装配面）→
+# .opencode/andops.yaml（产品更名过渡期兼容）。找不到任何声明面 -> 显式失败（[禁止] 静默跳过）。
+$declCandidates = @(
+    (Join-Path $repoRoot '.dsh/aindops.yaml'),
+    (Join-Path $repoRoot '.opencode/aindops.yaml'),
+    (Join-Path $repoRoot '.opencode/andops.yaml')
+)
+$andopsPath = $null
+foreach ($cand in $declCandidates) {
+    if (Test-Path -LiteralPath $cand) { $andopsPath = $cand; break }
+}
+Assert-True ($null -ne $andopsPath) ('D5.0 找到声明面（候选：' + ($declCandidates -join ' / ') + '）')
 $andopsText = ''
-if (Test-Path -LiteralPath $andopsPath) { $andopsText = Get-Content -LiteralPath $andopsPath -Raw -Encoding UTF8 }
-# 旧名（改名前的能力名）拼装后再匹配：既守住「声明面无旧名」，
+if ($null -ne $andopsPath) {
+    $andopsText = Get-Content -LiteralPath $andopsPath -Raw -Encoding UTF8
+    Write-Host ('  声明面实际读取：' + $andopsPath)
+}
+
+# 旧名（改名前的能力名）与本 change 前的文档旧键，拼装后再匹配：既守住「声明面无旧键」，
 # 又不在活跃面留下旧名字面量（改名终检要求 0 命中）。
-# 两代旧名都要查：本次改名前的 name + 更早一代（host-clean 时期）的 name。
-$legacyNames = @(('and-' + 'host-govern'), ('and-' + 'host-clean'))
-if ($andopsText -match 'aind-localenv') {
-    # 逐行解析而非一条跨行正则：`(?ms)` 下 `.*` 会跨行匹配，叠加惰性组在注释行
-    # 变多后退化为灾难性回溯（实测卡死在 D5）。
+$legacyNames = @(
+    ('and-' + 'host-govern'),
+    ('and-' + 'host-clean'),
+    ('and-' + 'localenv-govern'),
+    ('and-' + 'localenv-clean'),
+    ('aind-localenv' + '-clean'),
+    ('aind-localenv' + '-migrate')
+)
+if ($null -ne $andopsPath) {
+    # 逐行解析而非跨行正则（避免灾难性回溯）：取 skills: 下缩进 2 的键。
     $andopsLines = @(Get-Content -LiteralPath $andopsPath)
     $skillsIndex = -1
     for ($i = 0; $i -lt $andopsLines.Count; $i++) {
         if ($andopsLines[$i] -match '^skills:\s*$') { $skillsIndex = $i; break }
     }
-    $declaredAtTop = $false
+    $declKeys = @()
     if ($skillsIndex -ge 0) {
         for ($i = $skillsIndex + 1; $i -lt $andopsLines.Count; $i++) {
             $line = $andopsLines[$i]
             if ($line -match '^\S') { break }
-            if ($line -match '^  aind-localenv:\s*$') { $declaredAtTop = $true; break }
+            if ($line -match '^\s*#') { continue }
+            $km = [regex]::Match($line, '^  ([A-Za-z0-9._-]+):')
+            if ($km.Success) { $declKeys += $km.Groups[1].Value }
         }
     }
-    Assert-True $declaredAtTop 'D5.1 声明路径位于 skills.aind-localenv'
+    Assert-True ($declKeys -contains 'aind-localenv') ('D5.1 声明键位于 skills.aind-localenv（实际：' + $andopsPath + '）')
     foreach ($legacy in $legacyNames) {
-        Assert-False ($andopsText -match ([regex]::Escape($legacy))) ('D5.2 声明面无旧名残留：' + $legacy)
+        Assert-False ($declKeys -contains $legacy) ('D5.2 声明面无旧键残留：' + $legacy)
     }
-} else {
-    Assert-True $true 'D5.3 声明面未声明本能力（走兜底）'
 }
 
 Write-Host 'D6 机制名与标准一致'

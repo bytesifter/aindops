@@ -83,6 +83,7 @@ metadata:
 
 - 已合并对象的 **git 载体**删除（分支 / worktree）/ 环境看管 / 扫描盘点 / 会话闲置回收 → `aind-env-tidy`（合并后的分支删除归 `aind-feature-admit`），不在本 skill 范围。
 - 迭代退出主干（做完并入）→ `aind-feature-qualify` / `aind-feature-admit`，不在本 skill 范围。
+- 在途迭代主动放弃（人指名、未合并且在途）→ `aind-feature-abandon`；本 skill 只接候选驱动的孤儿 / 残留，[禁止] 接点名单。
 - 普通 git 操作（改文件、rebase 等）不涉及废弃 → 不触发本 skill。
 - 非当前项目（其他 projectID）的对象 → 不处理。
 
