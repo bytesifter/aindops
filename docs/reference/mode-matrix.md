@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：28 个 `aind-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
+- **本文**：29 个 `aind-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
 - **读者**：操作者、维护者。
 - **不覆盖**：各 mode 行为见 `SKILL.md`。
 
@@ -13,6 +13,7 @@
 | aind-feature-qualify | qualify | 流程 | 实现 | 交付 | 可合并分支 / 入口+三件套+证据 |
 | aind-feature-assess | assess | 能力 | 实现 | 交付 | — |
 | aind-feature-admit | admit | 流程 | 实现 | 交付 | master 已集成 / merge gate |
+| aind-feature-abandon | abandon | 流程 | 实现 | 交付 | 在途迭代已废弃 / 确认+丢件清单 |
 | aind-env-diagnose | diagnose | 能力 | 环境 | 环境.项目环境 | — |
 | aind-env-fix | fix | 能力 | 环境 | 环境.项目环境 | — |
 | aind-env-warm | warm | 能力 | 环境 | 环境.项目环境 | — |

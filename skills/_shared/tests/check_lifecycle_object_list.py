@@ -23,7 +23,7 @@ TAG = "[lifecycle-object-list]"
 
 LIFETIMES = {"ephemeral", "durable", "released"}
 OWNERS = {"repo", "host", "machine"}
-PHASES = {"qualify", "admit", "tidy", "discard", "release"}
+PHASES = {"qualify", "abandon", "admit", "tidy", "discard", "release"}
 REQUIREMENTS = {"required", "conditional", "optional", "manual"}
 BLOCKED_REASONS = {"blocked-host", "blocked-env", "blocked-human", "blocked-policy", "blocked-shell"}
 # host 对象：一行一对象严格面（child-session 建模，F-151）

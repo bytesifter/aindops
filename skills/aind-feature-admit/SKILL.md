@@ -86,6 +86,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 ## 反触发
 
 - feature 侧准出 / 固化 / 推送 → `aind-feature-qualify`，不在本 skill 范围。
+- 在途迭代主动放弃 / 撤销承接（未进合并门禁）→ `aind-feature-abandon`，不在本 skill 范围。
 - 环境看管 / 游离态固化 / 清理回收 / 会话回收 → `aind-env-tidy`，不在本 skill 范围。
 - 普通 git 操作（改文件、rebase 等）不涉及准入收口 → 不触发本 skill。
 

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ cccc2e3485ca -->
+<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ 691740a83e6e -->
 # 生命周期对象契约（lifecycle-object-contract）
 > 类型：**契约**
 
@@ -47,15 +47,15 @@ host 对象含两型：`session`（top-level，宿主生成）与 `child-session
 | stash | ephemeral | repo / machine | any（保全 / 开发） | audit / drop-stash | drop（经授权） | ref | `<machine>:stash@{<n>}`（`machine` = `local` / `target`） | git | `git stash list` |
 | master-commit | durable | repo | merge | release | keep | sha | 40 位十六进制 | git | `git log` |
 | release-artifact | released | machine | release | — | keep | version | release 规则 | 发布能力（未实现） | tag |
-| feature-branch | ephemeral | repo | qualify | merge | reclaim | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/flow/AGENTS-workbench.md` §六 | `validate-identity` |
-| local-worktree | ephemeral | repo | qualify / 开发 | merge | reclaim | path | 分支派生 | git | 会话已归档或不存在 |
+| feature-branch | ephemeral | repo | qualify | merge | reclaim；abandon（经授权，未合并且在途） | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/flow/AGENTS-workbench.md` §六 | `validate-identity` |
+| local-worktree | ephemeral | repo | qualify / 开发 | merge | reclaim；abandon（经授权，未合并且在途） | path | 分支派生 | git | 会话已归档或不存在 |
 | target-worktree | ephemeral | machine | qualify（供给） | merge | reclaim | path | `~/.aindops/worktrees/<project>/<worktree-name>` | `norms/flow/AGENTS-deploy.md` §四 / §八 | `validate-identity` |
 | k8s-ns | ephemeral | machine | up / deploy | collect / recycle | reclaim | name | `<namespace>[-<ns_prefix>]-<branch-normalized>`，DNS-1123，超长截断+哈希 | `norms/flow/AGENTS-deploy.md` §四 | `validate-identity` |
 | pod | ephemeral | machine | up / test | collect | reclaim（随 ns 连带） | name | ns 内 | 入口 | job_poll |
 | job | ephemeral | machine | test --async | collect | reclaim（收证即清） | handle | 入口句柄 | 入口 | `.handle` 认领锚 |
 | image-tag | ephemeral | machine | build | deploy / recycle | reclaim | tag | 与 branch-normalized 同源 | `norms/flow/AGENTS-deploy.md` §四 | `validate-identity` |
 | build-cache | ephemeral | machine | build | prune | reclaim / prune | path | registry / builder 缓存 | 入口 `prune` | 占用画像 |
-| active-change | ephemeral | repo | qualify | merge / archive | archive | change-name | kebab-case | `norms/flow/AGENTS-workbench.md` §三 | 归档资格 |
+| active-change | ephemeral | repo | qualify | merge / archive | archive；abandon（经授权，未合并且在途） | change-name | kebab-case | `norms/flow/AGENTS-workbench.md` §三 | 归档资格 |
 | archived-change | durable | repo | archive | — | keep | change-name | 归档目录 | `aind-feature-admit` | 归档产物 |
 | iteration-docs | durable | repo | pre-qualify | gate / audit | keep | path | `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/` | `norms/core/AGENTS-docs.md` §1.8 | 三件套 |
 | report | durable | repo | report 动作 | 人 / 审计 | keep | path | `dev-notes/governance/<时间戳>/` 等 | `norms/core/AGENTS-docs.md` §1.8 | 落盘 |
@@ -68,7 +68,7 @@ host 对象含两型：`session`（top-level，宿主生成）与 `child-session
 
 ## 三、B 动作表
 
-每行一个 `action_id`；C 实例行的 `last_action` / `next_action` [必须] 在本表。`phase` ∈ `qualify` / `admit` / `tidy` / `discard` / `release`；`executor` ∈ skill / entry / git / host / human。executor=host 的通道出处与回退口径见 `./host-boundary.md` 触达区（指针消费）。
+每行一个 `action_id`；C 实例行的 `last_action` / `next_action` [必须] 在本表。`phase` ∈ `qualify` / `abandon` / `admit` / `tidy` / `discard` / `release`；`executor` ∈ skill / entry / git / host / human。executor=host 的通道出处与回退口径见 `./host-boundary.md` 触达区（指针消费）。
 
 | action_id | phase | consumes | produces | executor | requires | requirement | skip_policy | evidence | failure |
 |---|---|---|---|---|---|---|---|---|---|
@@ -96,6 +96,7 @@ host 对象含两型：`session`（top-level，宿主生成）与 `child-session
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | aind-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | aind-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
 | drop-stash | discard | stash | deleted | aind-feature-discard（经 git） | audit | required | 无候选 → not_applicable；不可还原件未获授权 → blocked-human | 丢件清单 + `git stash drop` 回执 | 失败即停 |
+| abandon | abandon | active-change / local-worktree / feature-branch | deleted / reclaimed | aind-feature-abandon | validate-identity + audit（清单） | required | 无在途对象 → not_applicable；未授权 → blocked-human | 废弃报告 + 丢件清单 + 授权记录 | 删除即停 |
 | release | release | master-commit / durable image | release-artifact | 发布能力（未实现） | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
 | report | 全阶段 | C 实例 | report | 各 skill | 本阶段动作终态 | required | 无（不可跳） | 报告路径 | 报告失败记异常 |
 
@@ -231,6 +232,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 | admit | master（aind-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
 | tidy | master（aind-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（可恢复动作），并出候选批清单**显式交接** `aind-feature-discard`；**不执行实删**（`delete-session` 归 discard）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
 | discard | master（aind-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档 + 代码工作已入 git + 闲置 ≥ `idle_days`（删除时刻复验实时值）；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
+| abandon | master（aind-feature-abandon） | abandon / report | 只废弃经人指定的**未合并且在途**迭代；丢件清单 + 逐对象授权；[禁止] 碰已合并载体 / `durable` / `released`；关联会话只列交接项（归档归 tidy、实删归 discard）；台账关闭不越权（承接行处置单交 `aind-workitem-close`） |
 | release | master（发布能力，未实现） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
@@ -243,6 +245,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 6. **release 不参与主链**：admit 的终态是「可发布」，不是「已发布」。
 7. **同一对象同一时刻一个 owner**：tidy / discard 只接管「无主」对象。
 8. **一行一对象**：host 对象 `identity_value` 单值、`object_id` 在文件内唯一；[禁止] 以 `×N` / 多 id 分隔把多个对象写进一行。
+9. **abandon 只碰未合并且在途**：已合并载体仍归 `aind-feature-admit` 主回收 / `aind-feature-discard` 乙丙档；[禁止] 以 `abandon` 绕过合并门禁或删除已入主干的载体。
 
 ## 变更记录
 
@@ -261,6 +264,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-12-06：stash 入生命周期——A 表增 `stash`（`repo / machine` 双源、身份 `<machine>:stash@{<n>}`、`drop（经授权）`）；B 表增 `drop-stash`（discard、executor = aind-feature-discard 经 git、证据 = 丢件清单 + drop 回执）；§4.5 对象面由「会话对象」泛化为「本轮纳入的对象行」（change `add-stash-lifecycle-object` / F-70）。
 
+- 2026-12-06：在途放弃入生命周期——phase 闭集增 `abandon`（5→6）；B 表增 `abandon`（executor = aind-feature-abandon、证据 = 废弃报告 + 丢件清单 + 授权记录）；A 表 `active-change` / `local-worktree` / `feature-branch` 的 `close_disposition` 增 `abandon（经授权，未合并且在途）`；§五 增 abandon 阶段 owner 行；§六 增不变量 9（change `add-iteration-abandon-skill` / D-22）。
+
 **最后更新**：2026-12-06
-**版本**：0.8
+**版本**：0.9
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`

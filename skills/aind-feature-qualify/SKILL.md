@@ -94,6 +94,7 @@ metadata:
 ## 反触发
 
 - master 侧准入收口 / 合并 / 归档 → `aind-feature-admit`，不在本 skill 范围。
+- 在途迭代主动放弃 / 撤销承接 → `aind-feature-abandon`，不在本 skill 范围（本 skill [禁止] 回收）。
 - 环境看管 / **其他与无会话**游离态固化 / 会话回收 → `aind-env-tidy`，不在本 skill 范围。
 - 普通 git 操作（改文件、rebase 等）不涉及准出 → 不触发本 skill。
 
