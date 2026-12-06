@@ -8,7 +8,8 @@
   * lifetime / owner 与 A 行一致；state ∈ 状态闭集；
   * required 动作 [禁止] skipped；skipped(waived) 必须带 reason+authority；blocked 必须有原因；
   * 一行一对象：host 对象（session / child-session）identity_value 单值禁聚合、object_id 文件内唯一；
-  * child-session [必须] 带 parent_object_id，且父行在同文件、object_type=session；
+  * child-session [必须] 带 parent_object_id，且父行在同文件、object_type=session
+    （父行缺席仅限 blocked=blocked-host，F-138 例外）；
   * 实例级 scope ∈ iteration / governance（iteration scope 必带 iteration）。
 rc=0 通过；任何违例 rc=1。
 """
@@ -163,8 +164,13 @@ def validate_instance(
             issues.append(f"{where} child-session 缺 parent_object_id")
         elif siblings is not None:
             parent_row = siblings.get(str(parent))
+            blocked = str(obj.get("blocked") or "")
             if parent_row is None:
-                issues.append(f"{where} parent_object_id 指向不存在的行：{parent}")
+                if blocked != "blocked-host":
+                    issues.append(
+                        f"{where} parent_object_id 指向不存在的行"
+                        f"（父行缺席仅允许 blocked-host）：{parent}"
+                    )
             elif str(parent_row.get("object_type")) != "session":
                 issues.append(
                     f"{where} parent_object_id 指向的对象不是 session：{parent}"

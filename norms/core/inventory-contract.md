@@ -261,7 +261,7 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 | dsh | 读 + 写（`archive_session` / `delete_session`，经宿主插件工具；实删 owner 单值为 `aind-feature-discard`，tidy 只归档与出清单） | `tool`（工具可用）/ `host-ui`（回退） | 读（git 原生） | 无（`N/A（dsh 不支持 应用状态回收）`） | 读 + 建删（`create_worktree` 建 + git 原生移除） | `tool` | `tool` | 无（`N/A（dsh 不支持 子会话归档）`） |
 
 - **格值语义**：`未验证` = 本仓**无实证**、**不等于不可用**——消费方须先实测再填，[禁止] 凭推断填「可用」；`无（N/A（<宿主> 不支持 <能力>））` = 已实证的能力缺失；其余沿用既有记法（`读` / `读 + 写（<通道>）` / `tool` / `host-ui`）。
-- **F-138 实证**：`child_session_archive` 的 `N/A（dsh 不支持 子会话归档）` 依据 = 台账 F-138 复核（13 条子会话经宿主 `archive_session` 全数返 `session/not-found`；通道侧处置口径另立）。
+- **F-138 实证**：`child_session_archive` 的 `N/A（dsh 不支持 子会话归档）` 依据 = 台账 F-138 复核（13 条子会话经宿主 `archive_session` 全数返 `session/not-found`；处置口径已定 = 随父级联 / 父态投影 / 父不可解析记 `blocked-host`，见 change `tidy-child-session-channel`）。
 - **守卫缺口**：本表当前**无机械守卫**（`check_host_boundary_rows.py` 只守 `./host-boundary.md` 的行集）——改列 / 删列 [必须] 人工复核（列数与两行格数对齐），缺口登记为后续候选。
 
 - dsh 的会话写动作以**当前会话实际可用工具**为准：当前会话具备 `archive_session` / `delete_session` 且语义为宿主归档集合 → skill 直驱；工具缺失或语义不符 → 回退宿主 UI（`session_archive=host-ui`）：归档交人、删除记 `N/A（dsh 不支持 会话删除）` 并说明「通道不可用」。插件装配归宿主 profile，不落项目声明面。

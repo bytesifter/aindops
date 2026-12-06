@@ -390,16 +390,33 @@ def test_child_session_missing_parent_rejected(tmp_path: Path):
 
 
 def test_child_session_parent_not_found_or_wrong_type_rejected(tmp_path: Path):
-    """父行不在同文件 / 父行不是 session → 红。"""
+    """父行不在同文件（且非 blocked-host）/ 父行不是 session → 红。"""
     objects, actions = _ctx_with_rows(tmp_path, [CHILD_A_ROW], [CASCADE_B_ROW])
     issues: list[str] = []
-    validate_instance(child_obj(parent_object_id="p-missing"), 0, objects, actions, "t", issues, {})
+    validate_instance(
+        child_obj(
+            parent_object_id="p-missing",
+            state="pending-archive",
+            blocked=None,
+            last_action="audit",
+            next_action=None,
+        ),
+        0, objects, actions, "t", issues, {},
+    )
     assert any("指向不存在的行" in i for i in issues), issues
 
     issues2: list[str] = []
     siblings = {"p1": {"object_id": "p1", "object_type": "k8s-ns"}}
     validate_instance(child_obj(parent_object_id="p1"), 0, objects, actions, "t", issues2, siblings)
     assert any("不是 session" in i for i in issues2), issues2
+
+
+def test_child_session_orphan_parent_allowed_when_blocked_host(tmp_path: Path):
+    """父行缺席仅当 blocked=blocked-host 合法（F-138 例外：父已从宿主账消失）。"""
+    objects, actions = _ctx_with_rows(tmp_path, [CHILD_A_ROW], [CASCADE_B_ROW])
+    issues: list[str] = []
+    validate_instance(child_obj(parent_object_id="p-gone"), 0, objects, actions, "t", issues, {})
+    assert issues == [], issues
 
 
 def test_non_host_aggregate_rows_not_flagged(tmp_path: Path):

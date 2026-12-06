@@ -82,7 +82,9 @@
 
 ## 五、会话闲置回收与未合并对象
 
-[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。opencode 回收会话记录；dsh 由本 skill 执行**三件可恢复动作**——① 归档：闲置会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留；② 出候选批清单：按 `idle_days` 过滤，逐条带 `idle` 值与「代码工作已入 git」判定，落治理报告稳定小节；③ 显式交接：清单交 `aind-feature-discard`（实删 owner 见 `../../_shared/references/lifecycle-object-contract.md` §三）。**本 skill 不执行实删**：[禁止] 调用 `delete_session`，[禁止] 直接删 `~/.dsh/sessions` 文件（能力表见 `../../_shared/references/inventory-contract.md`）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
+[必须] 会话闲置天数按宿主源链换算（opencode `time_updated` / dsh `idle_source=file-mtime`）超过 `session_idle_days` 的过期会话：其代码工作已固化后 [必须] 回收；活跃会话（阈值内）[必须] 保留。opencode 回收会话记录；dsh 由本 skill 执行**三件可恢复动作**——① 归档：闲置 **top-level** 会话经宿主 `archive_session` 工具批量归档（可恢复），工具不可用回退宿主 UI 交人并复核 `archivedSessionIds`，记「通道不可用」；宿主拒绝（仍有运行中工作）记「宿主拒绝」并保留；② 出候选批清单：按 `idle_days` 过滤，逐条带 `idle` 值与「代码工作已入 git」判定，落治理报告稳定小节；③ 显式交接：清单交 `aind-feature-discard`（实删 owner 见 `../../_shared/references/lifecycle-object-contract.md` §三）。**本 skill 不执行实删**：[禁止] 调用 `delete_session`，[禁止] 直接删 `~/.dsh/sessions` 文件（能力表见 `../../_shared/references/inventory-contract.md`）。subagent 归档态沿父会话继承、父不可解析记 `unknown`（[禁止] 默认活跃）。
+
+[必须] **子会话不单列归档动作**：`child-session` [禁止] 单独调用 `archive_session`（宿主对非 top-level 恒返 `session/not-found`）；按父态投影——父 `archived` → 子判「已归档（继承）」，不产生动作；父活跃 → 子随父保留；父不可解析（父目录不在宿主账）→ 子行 `blocked = blocked-host` 记因（父行缺席例外见 `skills/_shared/references/lifecycle-object-contract.md` §4.1），报告逐条列原因并保留。子会话删除只能随父（`delete-session` + `cascade`），本 skill 不出子会话可删候选。
 
 [必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 

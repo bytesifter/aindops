@@ -87,7 +87,7 @@
 |---|---|---|---|---|
 | <会话 id> | <title / -> | <目录> | <MB> | <天数> |
 
-- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `aind-env-tidy`（tidy 轮）或 `aind-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
+- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `aind-env-tidy`（tidy 轮）或 `aind-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。**子会话随父**（归档态继承 / 删除随父级联），不单列本节；其处置只在 C 表与「会话回收」结果节（保留 / 已归档（继承）/ `blocked-host`）。
 
 ## 目标机游离工作树（detached / 非工作树目录）
 

@@ -113,7 +113,7 @@ commit --> push --> gate --> merge --> archive --> reclaim
 ```
 
 - 父动作覆盖子对象：`handoff` / `archive-session` / `delete-session` 的 `consumes` 含 `child-session`——父行记 `archive-session` / `delete-session`，子行记 `cascade`；
-- `cascade` 不参与主链：子会话随父归档 / 删除连带，父对象不在宿主账时子行记 `blocked-host`；
+- `cascade` 不参与主链：子会话随父归档 / 删除连带，父对象不在宿主账时子行记 `blocked-host`（父行缺席例外见 §4.1）；子会话 [禁止] 单独调用宿主归档工具（父归档覆盖子，`archived` 随父继承）。
 
 - `reclaim` 与 `handoff` 可并行（`parallel_with`）；`reclaim` 中本地工作树行依赖 `archive-session` 前置（会话已归档或不存在才可删）；
 - `delete-session` 在 discard 阶段、经授权后执行（授权形态见消费 skill：已归档且代码工作已入 git 且闲置 ≥ `idle_days` → 批量清单 + 一次授权；含未入 git 内容者降逐对象），不参与 admit 主链；
@@ -187,7 +187,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 ```
 
 - 实例级 `scope` ∈ `iteration` / `governance`：`iteration` scope 用 `dev-notes/feature/<iteration>/lifecycle.json`（`iteration` 字段 [必须]）；`governance` scope 用 §4.5 落点（`iteration` 字段省略）。
-- `parent_object_id`：`child-session` 行 [必须] 填，且必须在**同一实例文件**内指向 `object_type = session` 的行；其余对象行可 `null`。
+- `parent_object_id`：`child-session` 行 [必须] 填，且必须在**同一实例文件**内指向 `object_type = session` 的行；其余对象行可 `null`。**例外**：父行缺席仅当该子行 `blocked = blocked-host`（父已从宿主账消失）时合法——此时 `parent_object_id` 仍 [必须] 填宿主侧父 id，`evidence` [必须] 记「父 id + 父不可解析判据」（盘点 `parent_id` + 父目录缺失）。
 - **一行一对象**：`identity_value` 单值；host 对象（`session` / `child-session`）[禁止] 用 `×N` 聚合，或把多个 id 分隔后写进同一行；`object_id` 在文件内唯一。聚合行不再合法。
 
 ### 4.3 `blocked` 行的终态推进（owner / 触发器）
@@ -221,7 +221,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 治理轮（`aind-env-tidy`）纳入的对象行（会话 / stash 等，按本轮盘点面）[必须] 先落机器读面 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`），再由该文件渲染治理报告的「生命周期对象清单」——报告是只读投影，[禁止] 手写第二份。
 - 无对象时也 [必须] 落盘 `objects: []`（未观测 ≠ 空集，记因口径见 `./inventory-contract.md` 数据面三态）。
-- 对象行按 §4.1 与 §4.4 编写：`child-session` 行 [必须] 带 `parent_object_id`，父行 [必须] 在同一文件内（父行 `object_type = session`）。
+- 对象行按 §4.1 与 §4.4 编写：`child-session` 行 [必须] 带 `parent_object_id`，父行 [必须] 在同一文件内（父行 `object_type = session`）；父行缺席仅限 §4.1 的 `blocked-host` 例外（记父 id + 不可解析判据）。
 
 ## 五、阶段 owner
 
@@ -265,6 +265,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-12-06：在途放弃入生命周期——phase 闭集增 `abandon`（5→6）；B 表增 `abandon`（executor = aind-feature-abandon、证据 = 废弃报告 + 丢件清单 + 授权记录）；A 表 `active-change` / `local-worktree` / `feature-branch` 的 `close_disposition` 增 `abandon（经授权，未合并且在途）`；§五 增 abandon 阶段 owner 行；§六 增不变量 9（change `add-iteration-abandon-skill` / D-22）。
 
+- 2026-12-06：子会话收敛通道裁决——父行缺席仅当 `blocked = blocked-host` 时合法（§4.1 / §4.5 例外 + 记因要求）；§三 `cascade` 注记补「子会话 [禁止] 单独调用归档工具，`archived` 随父继承」（change `tidy-child-session-channel` / F-138）。
+
 **最后更新**：2026-12-06
-**版本**：0.9
+**版本**：0.10
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`
