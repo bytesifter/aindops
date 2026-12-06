@@ -466,6 +466,8 @@ REMOTE_TIMEOUT = 10
 REFS_MARK = "===REFSPANEL==="
 WT_MARK = "===WTPANEL==="
 LS_MARK = "===LSPANEL==="
+# 目标机 home 根（D-47：双根收敛后唯一物理根；旧根仅兼容窗口 symlink，不由本引擎探测）
+TARGET_HOME_ROOT = "~/.aindops"
 
 
 def _machine_coords(master_dir):
@@ -635,8 +637,8 @@ def fetch_target_side(master_dir, remote=None, facts=None):
     """目标机只读面一次性取数（分支 + 工作树）。返回 dict。
 
     `source ∈ observed / unobserved:<reason>`；未观测时 `branches` / `worktrees` 均为
-    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.andops/worktrees/（目标机旧根，保留兼容）
-    <project>/` 下**非注册目录**；`ls` 面不可得时 `unregistered = None`（子面未观测，
+    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.aindops/worktrees/<project>/`
+    下**非注册目录**；`ls` 面不可得时 `unregistered = None`（子面未观测，
     见 `_target_worktree_summary`），不以空集冒充。
     """
     remote = remote or _remote_read
@@ -648,8 +650,8 @@ def fetch_target_side(master_dir, remote=None, facts=None):
     if not namespace:
         return {"source": "unobserved:project-namespace-missing",
                 "branches": None, "worktrees": None, "summary": None}
-    repo = f"~/.andops/repos/{namespace}.git"
-    wt_root = f"~/.andops/worktrees/{namespace}"
+    repo = f"{TARGET_HOME_ROOT}/repos/{namespace}.git"
+    wt_root = f"{TARGET_HOME_ROOT}/worktrees/{namespace}"
     script = (
         f"echo {REFS_MARK}\n"
         f"git -C {repo} for-each-ref --format='%(refname:short)|%(objectname)' refs/heads\n"
@@ -880,7 +882,7 @@ def fetch_target_stashes(master_dir):
     namespace = _project_namespace(master_dir)
     if not namespace:
         return None, "unobserved:project-namespace-missing"
-    repo = f"~/.andops/repos/{namespace}.git"
+    repo = f"{TARGET_HOME_ROOT}/repos/{namespace}.git"
     script = _TARGET_STASH_SCRIPT.format(
         m1=STASH_MARK, m2=STASH_REACH_MARK, m3=STASH_DETAIL_MARK, repo=repo
     )

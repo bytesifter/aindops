@@ -428,6 +428,34 @@ def test_fetch_target_side_worktrees_detached_and_unregistered(monkeypatch):
     assert side["branches"][0]["worktree_attached"] is True
 
 
+def test_target_root_repo_literal_is_aindops(monkeypatch):
+    """D-47：目标机 repo / worktree 根统一走 `TARGET_HOME_ROOT`（~/.aindops），不再出现旧根字面量。"""
+    captured = []
+
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+
+    def fake_remote(host, user, script):
+        captured.append(script)
+        return 0, "\n".join([
+            worktree_inventory.REFS_MARK,
+            worktree_inventory.WT_MARK,
+            worktree_inventory.LS_MARK,
+        ]), ""
+
+    monkeypatch.setattr(worktree_inventory, "_remote_read", fake_remote)
+    monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, s: None)
+
+    worktree_inventory.fetch_target_side(".")
+    assert "~/.aindops/repos/proj.git" in captured[-1]
+    assert "~/.andops" not in captured[-1]
+
+    worktree_inventory.fetch_target_stashes(".")
+    assert "~/.aindops/repos/proj.git" in captured[-1]
+    assert "~/.andops" not in captured[-1]
+
+
 def test_fetch_target_side_unobserved_and_ls_missing(monkeypatch):
     """未观测 -> None（[禁止] 空集冒充）；`ls` 面板缺失 -> unregistered 未观测。"""
     monkeypatch.setattr(worktree_inventory, "_machine_coords", lambda d: (None, "active-missing"))

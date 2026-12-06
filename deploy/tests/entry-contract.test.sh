@@ -70,7 +70,7 @@ D18_DIRTY=""     # (18) 受控脏树夹具（非排除段，测试自造自删�
 D18_EXCLUDED=""  # (18) 排除段内夹具（验证排除面过滤）
 _ns_of() { # $1=分支 → ns（库模式经入口 ns_derive 派生——派生规则单源）；空分支返回 1
     [ -n "${1:-}" ] || return 1
-    ANDOPS_HOME="${WORK:-/tmp}" BRANCH="$1" \
+    AINDOPS_HOME="${WORK:-/tmp}" BRANCH="$1" \
         bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || exit 1; ns_derive "$BRANCH"' \
         bash "${REAL_ENTRY}" 2>/dev/null
 }
@@ -108,6 +108,20 @@ cleanup() {
 trap cleanup EXIT
 
 [ -x "${ENTRY}" ] || { echo "入口不存在或不可执行：${ENTRY}"; exit 1; }
+
+# ================================================================
+# (0) home 根解析（D-47）：默认 / AINDOPS_HOME / 旧名 ANDOPS_HOME 兼容
+# ================================================================
+rc=0; out="$(env -u AINDOPS_HOME -u ANDOPS_HOME HOME=/root bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || exit 1; resolve_aindops_home' bash "${REAL_ENTRY}")" || rc=$?
+t "(0-a) 默认根 = ~/.aindops" "0|/root/.aindops" "${rc}|${out}"
+
+rc=0; out="$(env -u ANDOPS_HOME AINDOPS_HOME=/tmp/ah bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || exit 1; resolve_aindops_home; printf "\n%s" "$(andops_tmp_root)"' bash "${REAL_ENTRY}")" || rc=$?
+t "(0-b) 新名覆盖 + 一次性域 tmp/aindops" "0|/tmp/ah|/tmp/ah/tmp/aindops" "${rc}|$(printf '%s' "${out}" | sed -n '1p')|$(printf '%s' "${out}" | sed -n '2p')"
+
+_err0c="${WORK}/home-warn.err"
+rc=0; out="$(env -u AINDOPS_HOME ANDOPS_HOME=/tmp/legacy bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || exit 1; resolve_aindops_home' bash "${REAL_ENTRY}" 2>"${_err0c}")" || rc=$?
+warn=0; grep -q 'ANDOPS_HOME' "${_err0c}" 2>/dev/null && warn=1
+t "(0-c) 旧名兼容读取 + 告警" "0|/tmp/legacy|1" "${rc}|${out}|${warn}"
 
 # ================================================================
 # (5) recycle 契约五场景矩阵（离线；假 kubectl + 假 curl 桩，逐命令 PATH 前置注入）
@@ -250,7 +264,7 @@ case "$1:$2" in
             printf 'Error from server (AlreadyExists): jobs "%s" already exists in namespace "%s"\n' "${RC_APPLY_DUP:-andops-x}" "${3}" >&2
             exit 1
         fi
-        body="${RC_APPLY_BODY:-${ANDOPS_HOME:-/tmp}/apply.last}"
+        body="${RC_APPLY_BODY:-${AINDOPS_HOME:-/tmp}/apply.last}"
         mkdir -p "$(dirname "${body}")"
         cat >"${body}"
         # 单单位判定回归档（RC_JOB_FILE_MAP）：按 job 名前缀预置一次性域事实（rc.txt + junit.xml），
@@ -427,7 +441,7 @@ RC_SWEEP_JOBS="$(printf 'job-done True \njob-run False ')"
 export RC_SWEEP_JOBS
 mkdir -p "${WORK}/ev/unit/app"
 : >"${WORK}/sweep.log"
-PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/ahome" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; _sweep_jobs_account 'ns-x'" 2>"${WORK}/sweep.log"
+PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/ahome" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; _sweep_jobs_account 'ns-x'" 2>"${WORK}/sweep.log"
 t "(5-j) 对账两行" "2" "$(grep -c 'Job 对账' "${WORK}/sweep.log")"
 t "(5-j) 进行态记「不应删」" "1" "$(grep 'job-run' "${WORK}/sweep.log" | grep -q '不应删' && echo 1 || echo 0)"
 t "(5-j) 终态记「不应删」" "1" "$(grep 'job-done' "${WORK}/sweep.log" | grep -q '不应删' && echo 1 || echo 0)"
@@ -518,7 +532,7 @@ t "(5-l) ns 未删（幂等命中即返）" "1" "$(grep -q 'DELETE-NS' "${RC_KUB
 # (7) job_run 等待谓词契约三场景（离线；判据 norms/flow/AGENTS-deploy.md §3.3 等待语义早失败义务）
 # ================================================================
 # 驱动方式：test --layer unit --app cli 全链进 job_run（假 kubectl 桩接管 ns / apply / 终态读 /
-# logs 面，ANDOPS_HOME 沙箱化 JOB_OUT）。断言经 stderr 标记与 kubectl 调用留痕代理判定——桩即时
+# logs 面，AINDOPS_HOME 沙箱化 JOB_OUT）。断言经 stderr 标记与 kubectl 调用留痕代理判定——桩即时
 # 应答、无真实时长可测，job_run 内部 rc 不可直接观测，代理面映射见该分支迭代 `test-plan.md`
 # 的场景矩阵。BRANCH=contract-<ts> 一次性分支：证据落根
 # SANDBOX/${BRANCH}/（无迭代目录；EV_ROOT 显式钉入一次性沙箱；EXIT trap 随 WORK 清理），不污真实分支证据面。
@@ -534,7 +548,7 @@ reset_wait_scenario() { # (7) 组场景复位：ns 在位（走 ns_ensure 免建
 }
 run_test_unit() { # $@ = 附加 env 赋值（预算缝经 ANDOPS_JOB_WAIT_BUDGET 注入短预算）；stdout→$OUT、stderr→$ERR
     # [注意] 附加赋值必须经 env 中转：bash 不把 "$@" 的展开结果识别为赋值前缀（展开词按命令名处理）
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" >"${OUT}" 2>"${ERR}"
 }
 
@@ -570,7 +584,7 @@ printf '%s complete\n%s complete\n' "andops-unit-aindops-" "andops-unit-cli-" >"
 printf '%s 1 2 1\n%s 0 2 0\n' "andops-unit-aindops-" "andops-unit-cli-" >"${sync_files}"
 reset_wait_scenario
 rc=0; RC_JOB_MAP="${sync_map}" RC_JOB_FILE_MAP="${sync_files}" \
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >"${OUT}" 2>"${ERR}" || rc=$?
 t "(7-d) 两单位异质结果：聚合退出码非零" "1" "${rc}"
 t "(7-d) 失败单位证据 status=fail" "fail" \
@@ -594,7 +608,7 @@ t "(7-e) 收证后删 Job（防御 + 收证 = 2 笔 delete job）" "2" "$(grep -
 # ================================================================
 # 驱动方式：AM_LIB_ONLY=1 source 入口后直测内部函数（LIB 早退模式——实现任务 1.2 落地：
 # 入口参数解析前遇 AM_LIB_ONLY=1 即早退，不触发 VERB 分发；测试规格的一部分）。
-# BRANCH 经环境传入（ns 派生输入）；ANDOPS_HOME 沙箱化一次性域。
+# BRANCH 经环境传入（ns 派生输入）；AINDOPS_HOME 沙箱化一次性域。
 # 红/绿判别（TDD）：现行实现无 AM_LIB_ONLY（source 即 usage exit 2 → LIB_SOURCE_FAIL）且无
 # job_submit / job_poll 函数——场景全红（红因：现行 job_run 提交与等待一体，无可独立调用面）。
 ERR8="${WORK}/err8"
@@ -607,17 +621,17 @@ reset_lib() {
 }
 run_lib() { # $1=bash 片段（LIB source 后执行）；stdout → $OUT、stderr → ERR8；rc = 片段末命令
     # bash -c 的首个尾随参数是 $0（占位）、其后才是 $1/$2——source 取 $1=入口、eval 取 $2=片段。
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
         bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1 || { echo LIB_SOURCE_FAIL >&2; exit 99; }; eval "$2"' \
         bash "${ENTRY}" "$1" >"${OUT}" 2>"${ERR8}"
 }
 
 # ---- (8-a) job_submit 提交即返：装配 + apply 投递即返句柄，无等待段、无同名替换 ----
 reset_lib
-run_lib '{ mkdir -p "${ANDOPS_HOME}" && job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi" >"${ANDOPS_HOME}/submit.out"; } || { echo "SUBMIT_FAIL" >&2; exit 1; }; H="$(sed -n "1p" "${ANDOPS_HOME}/submit.out")"; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
+run_lib '{ mkdir -p "${AINDOPS_HOME}" && job_submit andops-unit-cli-deadbeef unit "" "andops/runner:py" "echo hi" >"${AINDOPS_HOME}/submit.out"; } || { echo "SUBMIT_FAIL" >&2; exit 1; }; H="$(sed -n "1p" "${AINDOPS_HOME}/submit.out")"; echo "HANDLE=${H}"; echo "JOB_OUT=${JOB_OUT}"'
 t "(8-a) job_submit rc=0（提交即返）" "0" "$?"
 t "(8-a) stdout 输出句柄（=Job 名）" "andops-unit-cli-deadbeef" "$(sed -n 's/^HANDLE=//p' "${OUT}" | head -1)"
-t "(8-a) JOB_OUT 嵌套 ns（tmp/andops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/andops/aindops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
+t "(8-a) JOB_OUT 嵌套 ns（tmp/aindops/<ns>/<job>，design D6）" "1" "$(grep -qE '^JOB_OUT=/.*tmp/aindops/aindops-.+/andops-unit-cli-deadbeef$' "${OUT}" && echo 1 || echo 0)"
 t "(8-a) 提交走 apply（装配体已投递）" "1" "$(grep -q '^apply ' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 t "(8-a) 调用序列无等待段（无 wait / 无 job 轮询；提交前同名探测不计，(17) 组专测）" "1" \
   "$( { grep -qE '^wait ' "${RC_KUB_LOG}" \
@@ -642,15 +656,15 @@ t "(8-b) 判定走轮询 GET（调用序列含 get job）" "1" "$(grep -q '^get 
 # (9) test --async 异步提交契约（离线；判据 design.md D1 句柄 / D6 一次性域嵌套）
 # ================================================================
 # 驱动方式：全链 test --layer unit --app cli --async（假 kubectl 桩接管 apply 体捕获与
-# 条件档位；ANDOPS_HOME 沙箱化一次性域；run_test_unit 同 (7) 组形态）。
+# 条件档位；AINDOPS_HOME 沙箱化一次性域；run_test_unit 同 (7) 组形态）。
 # 红/绿判别（TDD）：现行 verb_test 无 --async 形态（未知参数即 die）——场景全红；
 # fp 一致性断言的期望值经 LIB 模式取 fingerprint 前 8 位（实现沿用同一函数即恒一致）。
 ASYNC_ERR="${WORK}/err9"
 run_test_async() { # $@ = 附加 env 赋值；stdout → OUT、stderr → ASYNC_ERR
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >"${OUT}" 2>"${ASYNC_ERR}"
 }
-fp8="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; printf "%s" "$(fingerprint)" | cut -c1-8' bash "${ENTRY}")"
+fp8="$(PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; printf "%s" "$(fingerprint)" | cut -c1-8' bash "${ENTRY}")"
 
 # ---- (9-a) 句柄格式：andops-<layer>-<unit>-<fp8>，fp 与 fingerprint 实现一致 ----
 reset_lib
@@ -660,11 +674,11 @@ t "(9-a) stdout 句柄格式 andops-unit-cli-<fp8>" "andops-unit-cli-${fp8}" "$(
 t "(9-a) 句柄仅一行（stdout 无其他内容）" "1" "$([ "$(grep -c . "${OUT}")" = "1" ] && echo 1 || echo 0)"
 t "(9-a) 提交写认领行（latest/unit/cli/.handle 追加句柄行，清扫判定面）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${SANDBOX}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
 
-# ---- (9-b) /out 一次性域嵌套：apply 体 hostPath = tmp/andops/<ns>/<job> ----
+# ---- (9-b) /out 一次性域嵌套：apply 体 hostPath = tmp/aindops/<ns>/<job> ----
 reset_lib; RC_APPLY_BODY="${WORK}/apply.body"; export RC_APPLY_BODY
-ns_expect="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; ns_derive "$BRANCH"' bash "${ENTRY}")"
+ns_expect="$(PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; ns_derive "$BRANCH"' bash "${ENTRY}")"
 run_test_async
-t "(9-b) apply 体 hostPath 嵌套 ns（tmp/andops/<ns>/<job>）" "1" "$(grep -qE 'path: .*tmp/andops/'"${ns_expect}"'/andops-unit-cli-' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
+t "(9-b) apply 体 hostPath 嵌套 ns（tmp/aindops/<ns>/<job>）" "1" "$(grep -qE 'path: .*tmp/aindops/'"${ns_expect}"'/andops-unit-cli-' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(9-b) apply 体保持 backoffLimit: 0（失败不重试语义不变）" "1" "$(grep -q 'backoffLimit: 0' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(9-b) apply 体含 Job 持有期 ttlSecondsAfterFinished（≥ 下限 3720）" "1" "$(grep -qE 'ttlSecondsAfterFinished: (3[7-9][2-9][0-9]|[4-9][0-9]{3,})' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 
@@ -696,7 +710,7 @@ run_wait() { # $@ = wait CLI 附加参数 + env 赋值（ANDOPS_*=* 经 env 中�
     for a in "$@"; do
         case "${a}" in ANDOPS_*=*) envs+=("${a}") ;; *) args+=("${a}") ;; esac
     done
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "${envs[@]}" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "${envs[@]}" \
         bash "${ENTRY}" wait --job "andops-unit-cli-${fp8}" --branch "${BRANCH}" "${args[@]}" >"${WAIT_OUT}" 2>"${WAIT_ERR}"
 }
 wreset() { # (10) 组场景复位：桩档位 + 序列文件
@@ -771,7 +785,7 @@ t "(10-e) 脉搏只在 stderr（stdout 无事件行）" "1" "$(grep -q 'Schedule
 # ---- (10-f) Complete + runner rc≠0：退出码不掩盖失败事实；域内无 rc.txt 时 runner_rc=null 且不判失败 ----
 # 红/绿判别（TDD）：现行 wait 只读 conditions（Complete → rc=0），不读一次性域 rc.txt（F-20 假绿）。
 wreset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-dom10="${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}"
+dom10="${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}"
 mkdir -p "${dom10}"; printf 'runner rc=1\n' >"${dom10}/rc.txt"
 rc=0; run_wait --max-wait 2 --timeout 10 --json ANDOPS_PULSE_INTERVAL=1 || rc=$?
 t "(10-f) Complete + runner rc=1 → 退出 1（不掩盖失败）" "1" "${rc}"
@@ -803,7 +817,7 @@ t "(10-f) --json runner_rc=null" "ok" "${j}"
 # ---- (10-g) detached 树提示：NotFound 现场按分支形态给出显式 --branch 处置（F-99）----
 # 判据 design.md D3/D4：命中 `detached-<hex>` 形态时按 detached 措辞改写括号处置，否则保持原文案。
 wreset; RC_JOB_NOTFOUND=1; export RC_JOB_NOTFOUND
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" wait --job "andops-unit-cli-${fp8}" --branch "detached-abc1234" --timeout 3 \
     >"${WAIT_OUT}" 2>"${WAIT_ERR}" || rc=$?
 t "(10-g) detached 树 NotFound -> 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
@@ -812,7 +826,7 @@ t "(10-g) 报错点名 detached 与「显式传 --branch」" "1" \
 t "(10-g) 保留原关键串「不在预期 ns」" "1" "$(grep -q '不在预期 ns' "${WAIT_ERR}" && echo 1 || echo 0)"
 
 wreset; RC_JOB_NOTFOUND=1; export RC_JOB_NOTFOUND
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" wait --job "andops-unit-cli-${fp8}" --branch "${BRANCH}" --timeout 3 \
     >"${WAIT_OUT}" 2>"${WAIT_ERR}" || rc=$?
 t "(10-g) 非 detached 形态保留原文案（不产生噪声）" "1" \
@@ -830,19 +844,19 @@ t "(10-h) help 动词行数 = 8" "8" \
 # (11) test --collect 收证 + recycle 一次性域 GC 契约（离线；判据 design.md D6/D8）
 # ================================================================
 # 驱动方式：collect = test --collect --job <句柄> --branch（layer/unit 从句柄解析）；
-# GC = recycle 正常路径 + ANDOPS_HOME 沙箱预置一次性域目录。收讫锚落
+# GC = recycle 正常路径 + AINDOPS_HOME 沙箱预置一次性域目录。收讫锚落
 # latest/<layer>/<unit>/.handle（防重收 + async 孤儿清扫的判定面，测试规格钉死）。
 # 红/绿判别（TDD）：--collect 形态与 recycle GC 段不存在——场景全红（负断言守卫除外）。
 COLL_ERR="${WORK}/err11"
 run_collect() { # $@ = 附加 env 赋值（经 env 中转）；CLI 参数固定；stdout → OUT、stderr → COLL_ERR
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --collect --job "andops-unit-cli-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${COLL_ERR}"
 }
 creset() { # (11) 组场景复位 + 一次性域沙箱预置（rc.txt + junit.xml 事实，供 collect 派生）
     reset_lib
     RC_EVENTS_MODE="" RC_EVENTS_BASE="" RC_EVENTS_EXTRA="" RC_JOB_FAIL_TIMES=0 RC_NS_DELETE_FAIL=0 RC_JOB_ABSENT=0 RC_JOB_NOTFOUND=0 RC_JOB_NOTFOUND_AFTER=""
     export RC_EVENTS_MODE RC_EVENTS_BASE RC_EVENTS_EXTRA RC_JOB_FAIL_TIMES RC_NS_DELETE_FAIL RC_JOB_ABSENT RC_JOB_NOTFOUND RC_JOB_NOTFOUND_AFTER
-    domroot="${WORK}/home/tmp/andops/${ns_expect}"; mkdir -p "${domroot}/andops-unit-cli-${fp8}"
+    domroot="${WORK}/home/tmp/aindops/${ns_expect}"; mkdir -p "${domroot}/andops-unit-cli-${fp8}"
     printf 'runner rc=0\n' >"${domroot}/andops-unit-cli-${fp8}/rc.txt"
     printf '<testsuites><testsuite name="stub" tests="2" failures="0" errors="0" skipped="0"></testsuite></testsuites>\n' >"${domroot}/andops-unit-cli-${fp8}/junit.xml"
     printf 'suite: stub\n' >"${domroot}/andops-unit-cli-${fp8}/suites.log"   # (11-g) 红态预置：真实跑的域内会有白名单日志件
@@ -859,10 +873,10 @@ set_domain_fact() { # $1=job $2=runner rc $3=tests $4=failures —— 覆盖一�
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 # F-59 夹具：手工造的一次性域需补共享快照身份（与真实提交形态一致；collect 三合一的前提）
 tree_fixture_f59() {
-    local t="${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"
+    local t="${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}"
     # 真实物化（含完整条目）：collect 判据二按 sha 复算条目数，纯 meta 桩会被判「快照不完整」。
     rm -rf "${t}"
-    AM_LIB_ONLY=1 ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
+    AM_LIB_ONLY=1 AINDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" \
         bash -c '. "$1"; tree_snapshot_to "$2" "$3" >/dev/null' bash "${ENTRY}" "${ns_expect}" "${fp8}" >/dev/null 2>&1
 }
 
@@ -889,42 +903,42 @@ PY_EOF
 )"
 t "(11-a) summary 六字段齐（layer/unit/status/fingerprint/carrier/counts）" "ok" "${j}"
 t "(11-a) 认领行移除（collect 后本句柄行不在认领锚）" "1" "$(grep -q "^andops-unit-cli-${fp8}$" "${latestdir}/.handle" 2>/dev/null && echo 0 || echo 1)"
-t "(11-a) 一次性域用后即清（job 目录已删）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
-t "(11-a) 快照无引用即清（D6）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 0 || echo 1)"
+t "(11-a) 一次性域用后即清（job 目录已删）" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 0 || echo 1)"
+t "(11-a) 快照无引用即清（D6）" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}" ] && echo 0 || echo 1)"
 
 # ---- (11-b) 句柄校验：非法格式 / 非 ns 归属拒绝 ----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" bash "${ENTRY}" test --collect --job "foo" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" bash "${ENTRY}" test --collect --job "foo" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
 t "(11-b) 非法句柄非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(11-b) 非法句柄报错含「句柄」" "1" "$(grep -q '句柄' "${COLL_ERR}" && echo 1 || echo 0)"
 creset; RC_JOB_ABSENT=1; export RC_JOB_ABSENT
 rc=0; run_collect || rc=$?
 t "(11-b) 句柄不在预期 ns（桩查无此 Job）非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 
-# ---- (11-c) recycle 顺带 GC：ns 确认删除后连带清 tmp/andops/<ns>/；删除失败不动 ----
+# ---- (11-c) recycle 顺带 GC：ns 确认删除后连带清 tmp/aindops/<ns>/；删除失败不动 ----
 creset; RC_NS_PRESENT=1
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(11-c) recycle rc=0（正常回收）" "0" "${rc}"
-t "(11-c) ns 一次性域连带 GC（tmp/andops/<ns>/ 消失）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}" ] && echo 0 || echo 1)"
+t "(11-c) ns 一次性域连带 GC（tmp/aindops/<ns>/ 消失）" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}" ] && echo 0 || echo 1)"
 creset; RC_NS_PRESENT=1; RC_NS_DELETE_FAIL=1; export RC_NS_DELETE_FAIL
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" bash "${ENTRY}" recycle --env test --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(11-c) ns 删除失败 rc≠0" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
-t "(11-c) ns 未删时一次性域不动（GC 只随 ns 确认删除）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}" ] && echo 1 || echo 0)"
+t "(11-c) ns 未删时一次性域不动（GC 只随 ns 确认删除）" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}" ] && echo 1 || echo 0)"
 
 # ---- (11-d) 孤儿清扫与认领保护：async 提交前清扫「终态且无认领行」域，认领在则留 ----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${SANDBOX}/latest/unit/cli/.handle"   # 预置认领行（模拟在途 waiter 的提交认领）
 tree_fixture_f59
 run_test_async
-t "(11-d) 认领行保护的域不被清扫（认领在，域仍在）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-d) 认领行保护的域不被清扫（认领在，域仍在）" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 run_test_async
 # 清扫语义（句柄确定性：同 fp 重提交会重建同名域——合法在途态，认领行随提交写入）：
 # 断言收敛为「不留无认领域」——域不在（被清且未重建）或域在（必有本句柄认领行，受清扫保护）。
-t "(11-d) 终态孤儿域被清扫（不留无认领域：域在则认领必在）" "1" "$([ ! -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] || grep -q "^andops-unit-cli-${fp8}$" "${SANDBOX}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
+t "(11-d) 终态孤儿域被清扫（不留无认领域：域在则认领必在）" "1" "$([ ! -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] || grep -q "^andops-unit-cli-${fp8}$" "${SANDBOX}/latest/unit/cli/.handle" 2>/dev/null && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="inprogress"; export RC_JOB_COND_MODE
 run_test_async
-t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-d) 进行态域不被清扫（只在终态候选中清）" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 
 # ---- (11-e) 失败收证：证据状态由域内事实派生（rc=1 → fail；rc=2 → not_executed）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
@@ -946,52 +960,52 @@ set_domain_fact "andops-unit-cli-deadbeef" 0 2 0
 printf 'andops-unit-cli-deadbeef\n' >"${latestdir}/.handle"   # F-59：三档失败后认领行保留的判定面
 # 先物化完整快照（否则会先撞完整性判据），再把身份件 fp8 改为与句柄一致、sha 保留 HEAD → 走到漂移档。
 tree_fixture_f59
-mv "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef"
-printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef/tree.meta"
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+mv "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}" "${WORK}/home/tmp/aindops/${ns_expect}/_tree/deadbeef"
+printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/aindops/${ns_expect}/_tree/deadbeef/tree.meta"
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --collect --job "andops-unit-cli-deadbeef" --branch "${BRANCH}" >/dev/null 2>"${COLL_ERR}" || rc=$?
 t "(11-f) 指纹不符非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(11-f) 报错含两侧指纹与快照 sha" "1" \
   "$(grep -q '指纹' "${COLL_ERR}" && grep -qF 'deadbeef' "${COLL_ERR}" && grep -qF "${fp8}" "${COLL_ERR}" && grep -qF "$(git -C "${REPO_ROOT}" rev-parse HEAD)" "${COLL_ERR}" && echo 1 || echo 0)"
-t "(11-f) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/deadbeef" ] && echo 1 || echo 0)"
-t "(11-f) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-deadbeef" ] && echo 1 || echo 0)"
+t "(11-f) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/_tree/deadbeef" ] && echo 1 || echo 0)"
+t "(11-f) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-deadbeef" ] && echo 1 || echo 0)"
 t "(11-f) 失败后认领行保留" "1" "$(grep -qxF 'andops-unit-cli-deadbeef' "${latestdir}/.handle" && echo 1 || echo 0)"
 
 # ---- (11-h) 快照身份缺失：无 tree.meta 一律拒收（旧入口版本无兼容窗口，D5 判据一）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
-rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"
+rm -rf "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}"
 rc=0; run_collect || rc=$?
 t "(11-h) 无 tree.meta 拒收（非零退出）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(11-h) 文案点名快照身份缺失与旧入口处置" "1" \
   "$(grep -q '快照身份缺失' "${COLL_ERR}" && grep -q '旧入口版本' "${COLL_ERR}" && grep -q 'recycle --ns' "${COLL_ERR}" && echo 1 || echo 0)"
-t "(11-h) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-h) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 t "(11-h) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "${latestdir}/.handle" && echo 1 || echo 0)"
 
 # ---- (11-i) 快照指纹与句柄不符：meta fp8 ≠ 句柄 fp8 即拒收（D5 判据一）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
-mkdir -p "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"
-printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}/tree.meta"
+mkdir -p "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}"
+printf 'source=HEAD\nsha=%s\nfp8=deadbeef\ncreated_at=fixture\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" >"${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}/tree.meta"
 rc=0; run_collect || rc=$?
 t "(11-i) 快照指纹与句柄不符拒收" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(11-i) 文案含 meta 与句柄两侧 fp8" "1" \
   "$(grep -q '快照指纹与句柄不符' "${COLL_ERR}" && grep -qF 'deadbeef' "${COLL_ERR}" && grep -qF "${fp8}" "${COLL_ERR}" && echo 1 || echo 0)"
-t "(11-i) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
-t "(11-i) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-i) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
+t "(11-i) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 t "(11-i) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "${latestdir}/.handle" && echo 1 || echo 0)"
 
 # ---- (11-j) 快照不完整：已物化快照被截断后 collect 复算条目数拒收（D5 判据二）----
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
 printf 'andops-unit-cli-%s\n' "${fp8}" >"${latestdir}/.handle"
 tree_fixture_f59
-rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}/deploy"   # 人为截断（条目数少于 sha 树）
+rm -rf "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}/deploy"   # 人为截断（条目数少于 sha 树）
 rc=0; run_collect || rc=$?
 t "(11-j) 快照不完整拒收（非零退出）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(11-j) 文案含「快照不完整」与两侧条目数" "1" \
   "$(grep -q '快照不完整' "${COLL_ERR}" && grep -q '条目' "${COLL_ERR}" && echo 1 || echo 0)"
-t "(11-j) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
-t "(11-j) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
+t "(11-j) 失败后快照目录保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
+t "(11-j) 失败后一次性域保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/andops-unit-cli-${fp8}" ] && echo 1 || echo 0)"
 t "(11-j) 失败后认领行保留" "1" "$(grep -qxF "andops-unit-cli-${fp8}" "${latestdir}/.handle" && echo 1 || echo 0)"
 
 # ---- (11-k) 有在途引用不清理：另一认领锚仍引用同 fp8 -> collect 后快照保留（D6）----
@@ -1002,8 +1016,8 @@ printf 'andops-systest-aindops-%s\n' "${fp8}" >"${SANDBOX}/latest/systest/aindop
 tree_fixture_f59
 rc=0; run_collect || rc=$?
 t "(11-k) 有在途引用时 collect 仍成功" "0" "${rc}"
-t "(11-k) 快照因仍有引用而保留" "1" "$([ -d "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
-rm -rf "${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/aindops/.handle"
+t "(11-k) 快照因仍有引用而保留" "1" "$([ -d "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}" ] && echo 1 || echo 0)"
+rm -rf "${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}" "${SANDBOX}/latest/systest/aindops/.handle"
 
 # 桩环境收敛：unset 后集群链用真实 kubectl/registry（cleanup 同理）
 unset REGISTRY RC_NS_PRESENT RC_CAND_IMAGE RC_SNAP_DEPLOY RC_SNAP_POD RC_SNAP_FAIL RC_DEL_FAIL RC_DEAD_MARK \
@@ -1032,7 +1046,7 @@ rm -rf "${GUARD_DIR}"; GUARD_DIR=""
 # （F-03：11.1s 必败）；多环境/不存在环境也不快速失败。
 E2E_ERR="${WORK}/err-e2e"
 run_e2e() { # $@ = env 赋值（ANDOPS_ENVS_DIR 等）；CLI 不带 --env；stdout→OUT、stderr→E2E_ERR
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 env "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 env "$@" \
         bash "${ENTRY}" test --layer e2e --branch "${BRANCH}" >"${OUT}" 2>"${E2E_ERR}"
 }
 # ---- (12-a) 无 --env + 唯一 envs/*.env（本仓仅 test.env）→ 六步全跑、env 自动解析为 test ----
@@ -1052,7 +1066,7 @@ t "(12-b) 多环境无 --env 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 ||
 t "(12-b) 报错含「缺 --env」并列出可选环境" "1" "$(grep -q '缺 --env' "${E2E_ERR}" && grep -q 'alpha' "${E2E_ERR}" && echo 1 || echo 0)"
 # ---- (12-c) --env 指向不存在的环境声明 → 快速失败 ----
 reset_scenario
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 \
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" AM_CONTRACT_GUARD=1 \
     bash "${ENTRY}" test --layer e2e --env nope --branch "${BRANCH}" >"${OUT}" 2>"${E2E_ERR}" || rc=$?
 t "(12-c) 不存在的 env 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(12-c) 报错含 env 文件不存在" "1" "$(grep -q 'deploy/envs/nope.env' "${E2E_ERR}" && echo 1 || echo 0)"
@@ -1064,7 +1078,7 @@ t "(12-c) 报错含 env 文件不存在" "1" "$(grep -q 'deploy/envs/nope.env' "
 # ================================================================
 STATIC_ERR="${WORK}/err13"
 run_test_async_static() { # $@ = 附加 env 赋值；stdout → OUT、stderr → STATIC_ERR
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --layer static --branch "${BRANCH}" --async >"${OUT}" 2>"${STATIC_ERR}"
 }
 run_wait_s() { # static 句柄版 run_wait：$@ = wait CLI 附加参数 + env 赋值
@@ -1072,11 +1086,11 @@ run_wait_s() { # static 句柄版 run_wait：$@ = wait CLI 附加参数 + env �
     for a in "$@"; do
         case "${a}" in ANDOPS_*=*) envs+=("${a}") ;; *) args+=("${a}") ;; esac
     done
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "${envs[@]}" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "${envs[@]}" \
         bash "${ENTRY}" wait --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" "${args[@]}" >"${WAIT_OUT}" 2>"${WAIT_ERR}"
 }
 run_test_async_systest() { # $@ = 附加 env 赋值；systest 层（义务单位 andops）
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env "$@" \
         bash "${ENTRY}" test --layer systest --branch "${BRANCH}" --async >"${OUT}" 2>"${ASYNC_ERR}"
 }
 
@@ -1093,19 +1107,19 @@ t "(13-a) 提交即返（无 wait / job 轮询 / logs；提交前同名探测不
 reset_lib; RC_APPLY_BODY="${WORK}/apply13.body"; export RC_APPLY_BODY
 run_test_async_static
 n_apply="$(grep -c '^apply ' "${RC_KUB_LOG}")"
-n_declared="$(PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; static_checks_for | grep -c .' bash "${ENTRY}")"
+n_declared="$(PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" BRANCH="${BRANCH}" bash -c 'AM_LIB_ONLY=1 source "$1" >/dev/null 2>&1; static_checks_for | grep -c .' bash "${ENTRY}")"
 t "(13-a2) apply 次数 == static_checks 声明数（${n_declared}）" "1" "$([ "${n_apply}" = "${n_declared}" ] && echo 1 || echo 0)"
 
 # ---- (13-b) collect static 全流程：声明校验 → 终态 → 指纹 → checks/<name>.json → 认领移除 → 清域 → 删 Job；防重收 ----
 reset_lib; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-dom13="${WORK}/home/tmp/andops/${ns_expect}/andops-static-shell-syntax-${fp8}"
+dom13="${WORK}/home/tmp/aindops/${ns_expect}/andops-static-shell-syntax-${fp8}"
 mkdir -p "${dom13}/checks"
 printf 'check rc=0\n' >"${dom13}/checks/shell-syntax.rc"
 latestdir13="${SANDBOX}/latest/checks"
 rm -rf "${latestdir13}"; mkdir -p "${latestdir13}"
 printf 'andops-static-shell-syntax-%s\n' "${fp8}" >"${latestdir13}/.handle"
 tree_fixture_f59
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
 t "(13-b) collect static rc=0" "0" "${rc}"
 t "(13-b) checks/shell-syntax.json 落 latest（§4.4 寻址）" "1" "$([ -f "${latestdir13}/shell-syntax.json" ] && echo 1 || echo 0)"
@@ -1118,7 +1132,7 @@ t "(13-b) 认领行移除" "1" "$(grep -q "^andops-static-shell-syntax-${fp8}$" 
 t "(13-b) 一次性域用后即清" "1" "$([ -d "${dom13}" ] && echo 0 || echo 1)"
 t "(13-b) 收证后删 Job（delete job 留痕）" "1" "$(grep -q '^delete job andops-static-shell-syntax-' "${RC_KUB_LOG}" && echo 1 || echo 0)"
 creset; RC_JOB_COND_MODE="complete"; export RC_JOB_COND_MODE
-rc=0; PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+rc=0; PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --collect --job "andops-static-shell-syntax-${fp8}" --branch "${BRANCH}" >/dev/null 2>&1 || rc=$?
 t "(13-b) 防重收：域已清后二次 collect 非零退出" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 
@@ -1128,14 +1142,14 @@ static_sync_files="${WORK}/static.sync.files"
 printf '%s 0 -\n' "andops-static-shell-syntax-" >"${static_sync_files}"
 reset_lib
 rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" \
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer static --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
 t "(13-i) 同步 static rc=0（checks rc 出证）" "0" "${rc}"
 t "(13-i) 证据落 latest/checks/shell-syntax.json" "1" "$([ -f "${SANDBOX}/latest/checks/shell-syntax.json" ] && echo 1 || echo 0)"
 t "(13-i) 收证后删 Job（防御 + 收证 = 2 笔 delete job）" "2" "$(grep -c '^delete job andops-static-shell-syntax-' "${RC_KUB_LOG}")"
 reset_lib
 rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" RC_DEL_JOB_FAIL=1 \
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer static --branch "${BRANCH}" >"${OUT}" 2>"${STATIC_ERR}" || rc=$?
 t "(13-i) 删除请求失败：动词 rc 不变（证据判定不受影响）" "0" "${rc}"
 t "(13-i) 删除失败 log 记账（TTL 兜底）" "1" "$(grep -q '删除请求失败（记账' "${STATIC_ERR}" && echo 1 || echo 0)"
@@ -1171,14 +1185,14 @@ t "(13-e) systest 装配体注入 ANDOPS_SUITE_WORKERS（worker 池，design D2�
 t "(13-e) suite env 行独立成行（YAML 序列项不与前一行粘连）" "1" "$(grep -qE '^[[:space:]]*- \{name: ANDOPS_SUITE_WORKERS, value: "[0-9]+"\}$' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
 t "(13-e) systest 装配体不含 pytest 调用（替身边界修正，design D3）" "1" "$(grep -q 'python3 -m pytest' "${RC_APPLY_BODY}" && echo 0 || echo 1)"
 t "(13-e) systest 装配体含 worker 池脚本（轮转分片 + manifest）" "1" "$(grep -q 'suites-manifest' "${RC_APPLY_BODY}" && echo 1 || echo 0)"
-t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/andops/${ns_expect}/andops-systest-aindops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
+t "(13-e) 一次性域留痕 parallelism.txt（design D7）" "1" "$(grep -q '^workers=[0-9]*$' "${WORK}/home/tmp/aindops/${ns_expect}/andops-systest-aindops-${fp8}/parallelism.txt" 2>/dev/null && echo 1 || echo 0)"
 reset_lib; RC_APPLY_BODY="${WORK}/apply13u.body"; export RC_APPLY_BODY
-PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer unit --app aindops --branch "${BRANCH}" --async >/dev/null 2>&1
 t "(13-e) unit/aindops 装配体保留 pytest 调用（unit 内容不动）" "1" "$(grep -q 'python3 -m pytest' "${WORK}/apply13u.body" && echo 1 || echo 0)"
 
 # ---- (13-f) suites.rc 计量格式：新格式（elapsed 列）与旧格式兼容解析；derive_verdict 层感知（design D3）----
-run_lib 'd="${ANDOPS_HOME}/dv13"; mkdir -p "$d"
+run_lib 'd="${AINDOPS_HOME}/dv13"; mkdir -p "$d"
 printf "runner rc=0\n" > "$d/rc.txt"
 printf "suite a.test.sh rc=0 elapsed=10\nsuite b.test.sh rc=2 elapsed=20\nsuite c.test.sh rc=0\n" > "$d/suites.rc"
 derive_verdict "$d" 0 systest
@@ -1186,7 +1200,7 @@ echo "STATUS=${DV_STATUS}"; echo "COUNTS=${DV_COUNTS}"; echo "MAX=${DV_SUITES_MA
 t "(13-f) 混合格式解析：一失败套件 → fail" "STATUS=fail" "$(grep '^STATUS=' "${OUT}" | head -1)"
 t "(13-f) systest 计数 = 套件口径（3 套件 1 失败）" "COUNTS={\"cases\":3,\"passed\":2,\"failed\":1,\"errors\":0,\"skipped\":0,\"not_executed\":0}" "$(grep '^COUNTS=' "${OUT}" | head -1)"
 t "(13-f) 套件最大耗时入档（DV_SUITES_MAX=20）" "MAX=20" "$(grep '^MAX=' "${OUT}" | head -1)"
-run_lib 'd="${ANDOPS_HOME}/dv13b"; mkdir -p "$d"
+run_lib 'd="${AINDOPS_HOME}/dv13b"; mkdir -p "$d"
 printf "runner rc=0\n" > "$d/rc.txt"
 printf "suite a.test.sh rc=0\nsuite b.test.sh rc=0\n" > "$d/suites.rc"
 derive_verdict "$d" 0 systest
@@ -1194,7 +1208,7 @@ echo "STATUS=${DV_STATUS}"; echo "JUNIT_GATE=skipped"
 test -f "$d/junit.xml" || echo "NO_JUNIT"'
 t "(13-f) 全过旧格式 + 无 junit → pass（junit 门不适用 systest，§1.2 修正）" "STATUS=pass" "$(grep '^STATUS=' "${OUT}" | head -1)"
 t "(13-f) 样本确无 junit（证明确实未走 junit 门）" "NO_JUNIT" "$(grep 'NO_JUNIT' "${OUT}" | head -1)"
-run_lib 'd="${ANDOPS_HOME}/dv13c"; mkdir -p "$d"
+run_lib 'd="${AINDOPS_HOME}/dv13c"; mkdir -p "$d"
 printf "runner rc=0\n" > "$d/rc.txt"
 derive_verdict "$d" 0 unit
 echo "STATUS=${DV_STATUS}"; echo "REASON=${DV_REASON}"'
@@ -1219,7 +1233,7 @@ t "(13-g) 收益递减（最长套件 280 ≈ 总耗 300）→ 不越过上轮 N
 CLROOT=""; unset CLROOT 2>/dev/null || :
 
 # ---- (13-h) 指纹调用级缓存：同一次执行内多次调用只计算一次（design D8）----
-run_lib 'CNT="${ANDOPS_HOME}/fp.count"; : >"$CNT"
+run_lib 'CNT="${AINDOPS_HOME}/fp.count"; : >"$CNT"
 _fingerprint_compute(){ echo 1 >>"$CNT"; printf "cached123"; }
 a="$(fingerprint)"; b="$(fingerprint)"; c="$(fingerprint)"
 echo "COMPUTES=$(cat "$CNT")"; echo "SAME=$([ "$a" = "$b" ] && [ "$b" = "$c" ] && echo yes || echo no)"'
@@ -1474,7 +1488,7 @@ N17_ERR="${WORK}/err17"
 
 t "(17-f) 组 (17) 沙箱基座自证（EV_ROOT / EV_LATEST 均非空）" "1" "$([ -n "${EV_ROOT:-}" ] && [ -n "${EV_LATEST:-}" ] && echo 1 || echo 0)"
 run_test_async17() { # $@ = env 赋值（RC_JOB_STATE 经 env 中转给桩）
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env EV_ROOT="${SANDBOX}" EV_LATEST=latest "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env EV_ROOT="${SANDBOX}" EV_LATEST=latest "$@" \
         bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >"${OUT}" 2>"${N17_ERR}"
 }
 
@@ -1530,7 +1544,7 @@ t "(17-e) 底座共用守卫：job_run 体内经 job_submit" "1" \
 
 # ---- (17-s) static 形态补测（§三 :87 static 身份段 = 检查名，底座同源） ----
 run_test_async17s() { # $@ = env 赋值
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" env EV_ROOT="${SANDBOX}" EV_LATEST=latest "$@" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" env EV_ROOT="${SANDBOX}" EV_LATEST=latest "$@" \
         bash "${ENTRY}" test --layer static --branch "${BRANCH}" --async >"${OUT}" 2>"${N17_ERR}"
 }
 
@@ -1550,7 +1564,7 @@ t "(17-h) 主 shell 不 unset 沙箱基座（源码形态守卫）" "0" \
 # ================================================================
 # 驱动：异步 unit 提交（stub PATH + 共享快照）；(18-e) 以 env -u 关闭脏树旁路复验默认档。
 N18_ERR="${WORK}/err18"
-path18="${WORK}/home/tmp/andops/${ns_expect}/_tree/${fp8}"   # 与 run_test_async17 的 ANDOPS_HOME 同一基座
+path18="${WORK}/home/tmp/aindops/${ns_expect}/_tree/${fp8}"   # 与 run_test_async17 的 AINDOPS_HOME 同一基座
 
 reset_lib
 rm -rf "${path18}"   # 从零物化一次，供幂等复用断言
@@ -1580,7 +1594,7 @@ D18_DIRTY="${REPO_ROOT}/deploy/.contract-dirty-$RANDOM-$RANDOM"
 printf 'dirty fixture\n' >"${D18_DIRTY}"
 reset_lib; rc=0
 RC_JOB_STATE=absent env -u ANDOPS_ALLOW_DIRTY \
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >/dev/null 2>"${N18_ERR}" || rc=$?
 t "(18-e) 默认档脏树拒提交（fail-closed）" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 t "(18-e) 报错点名「提交前置」与首个路径" "1" \
@@ -1593,7 +1607,7 @@ D18_EXCLUDED="${REPO_ROOT}/dev-notes/test-reports/.contract-excluded-$RANDOM-$RA
 printf 'excluded fixture\n' >"${D18_EXCLUDED}"
 reset_lib; rc=0
 RC_JOB_STATE=absent env -u ANDOPS_ALLOW_DIRTY \
-    PATH="${STUB}:${PATH}" ANDOPS_HOME="${WORK}/home" \
+    PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
     bash "${ENTRY}" test --layer unit --app cli --branch "${BRANCH}" --async >/dev/null 2>"${N18_ERR}" || rc=$?
 t "(18-f) 排除段脏改动不触发拒提交" "0" "${rc}"
 rm -f "${D18_EXCLUDED}"; D18_EXCLUDED=""
@@ -1608,12 +1622,12 @@ rm -f "${D18_DIRTY}"; D18_DIRTY=""
 
 reset_lib
 # (18-h) 函数级：直接构造「meta 齐但条目数不足」的树，调 tree_snapshot_to 应拒（不依赖提交路径）
-_u18="${WORK}/snapunit"; _t="${_u18}/tmp/andops/u18/_tree/${fp8}"
+_u18="${WORK}/snapunit"; _t="${_u18}/tmp/aindops/u18/_tree/${fp8}"
 rm -rf "${_u18}"; mkdir -p "${_t}/deploy"
 printf 'x' >"${_t}/deploy/README.md"
 printf 'source=HEAD\nsha=%s\nfp8=%s\ncreated_at=u\n' "$(git -C "${REPO_ROOT}" rev-parse HEAD)" "${fp8}" >"${_t}/tree.meta"
 rc=0
-AM_LIB_ONLY=1 ANDOPS_HOME="${_u18}" bash -c '. "${1}"; tree_snapshot_to u18 "${2}"' _ "${ENTRY}" "${fp8}" >/dev/null 2>"${N18_ERR}" || rc=$?
+AM_LIB_ONLY=1 AINDOPS_HOME="${_u18}" bash -c '. "${1}"; tree_snapshot_to u18 "${2}"' _ "${ENTRY}" "${fp8}" >/dev/null 2>"${N18_ERR}" || rc=$?
 t "(18-h) 快照不完整 -> tree_snapshot_to 拒收并点名条目数" "1" \
   "$([ "${rc}" -ne 0 ] && grep -q '快照不完整' "${N18_ERR}" && echo 1 || echo 0)"
 
@@ -1642,9 +1656,9 @@ _rc19 '_assert_ev_latest "a/b"'
 t "(19-f) EV_LATEST 含分隔符拒判" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 _rc19 '_assert_ev_latest "."'
 t "(19-g) EV_LATEST 为 . 放行" "0" "$rc"
-_rc19 '_assert_ev_root "/tmp/andops-ev"'
+_rc19 '_assert_ev_root "/tmp/aindops-ev"'
 t "(19-h) 执行机临时根放行" "0" "$rc"
-_rc19 '_assert_ev_root "/tmp/andops-ev 2"'
+_rc19 '_assert_ev_root "/tmp/aindops-ev 2"'
 t "(19-h2) 含空格合法路径放行" "0" "$rc"
 rc=0
 EV_ROOT="relative/ev" EV_LATEST="." bash "${ENTRY}" test --layer unit --branch "${BRANCH}" >/dev/null 2>"${N19}/entry" || rc=$?
@@ -1652,28 +1666,28 @@ t "(19-i) 入口对非法 EV_ROOT 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || 
 t "(19-i) 入口未建非法落点目录" "0" "$([ -d "${REPO_ROOT}/relative/ev" ] && echo 1 || echo 0)"
 
 # ================================================================
-# (20) prune --scope tmp（F-100；离线，假 ANDOPS_HOME）
+# (20) prune --scope tmp（F-100；离线，假 AINDOPS_HOME）
 # ================================================================
 N20="${WORK}/n20"; PHOME="${N20}/home"; POUT="${N20}/prune.out"
-mkdir -p "${PHOME}/tmp/andops/domain-old/d" "${PHOME}/tmp/andops/domain-new"
-printf x >"${PHOME}/tmp/andops/domain-old/d/f.txt"
+mkdir -p "${PHOME}/tmp/aindops/domain-old/d" "${PHOME}/tmp/aindops/domain-new"
+printf x >"${PHOME}/tmp/aindops/domain-old/d/f.txt"
 printf y >"${PHOME}/tmp/debug-old.log"
 printf z >"${PHOME}/tmp/fresh.log"
-touch -d "10 days ago" "${PHOME}/tmp/andops/domain-old/d/f.txt" "${PHOME}/tmp/andops/domain-old" "${PHOME}/tmp/debug-old.log" 2>/dev/null || sk "(20) touch -d 不可用，跳过年龄门用例"
-rc=0; ANDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
+touch -d "10 days ago" "${PHOME}/tmp/aindops/domain-old/d/f.txt" "${PHOME}/tmp/aindops/domain-old" "${PHOME}/tmp/debug-old.log" 2>/dev/null || sk "(20) touch -d 不可用，跳过年龄门用例"
+rc=0; AINDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
 t "(20-a) tmp 面 dry-run rc=0" "0" "$rc"
 t "(20-a) dry-run 列出 2 个旧候选" "2" "$(grep -c '^  - ' "${POUT}")"
-t "(20-a) dry-run 未删（旧域仍在）" "1" "$([ -d "${PHOME}/tmp/andops/domain-old" ] && echo 1 || echo 0)"
-rc=0; ANDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --yes >"${POUT}" 2>&1 || rc=$?
+t "(20-a) dry-run 未删（旧域仍在）" "1" "$([ -d "${PHOME}/tmp/aindops/domain-old" ] && echo 1 || echo 0)"
+rc=0; AINDOPS_HOME="${PHOME}" bash "${ENTRY}" prune --scope tmp --yes >"${POUT}" 2>&1 || rc=$?
 t "(20-b) tmp 面 --yes rc=0" "0" "$rc"
-t "(20-b) 旧域已回收" "0" "$([ -e "${PHOME}/tmp/andops/domain-old" ] && echo 1 || echo 0)"
+t "(20-b) 旧域已回收" "0" "$([ -e "${PHOME}/tmp/aindops/domain-old" ] && echo 1 || echo 0)"
 t "(20-b) 旧件已回收" "0" "$([ -e "${PHOME}/tmp/debug-old.log" ] && echo 1 || echo 0)"
 t "(20-b) 新鲜件保留" "1" "$([ -e "${PHOME}/tmp/fresh.log" ] && echo 1 || echo 0)"
-t "(20-b) 新域保留（未过年龄门）" "1" "$([ -d "${PHOME}/tmp/andops/domain-new" ] && echo 1 || echo 0)"
+t "(20-b) 新域保留（未过年龄门）" "1" "$([ -d "${PHOME}/tmp/aindops/domain-new" ] && echo 1 || echo 0)"
 rc=0; bash "${ENTRY}" prune --scope bogus >/dev/null 2>"${POUT}" || rc=$?
 t "(20-c) 非法 scope 拒跑" "1" "$([ "${rc}" -ne 0 ] && echo 1 || echo 0)"
 PHOME2="${N20}/home2"; mkdir -p "${PHOME2}/tmp"
-rc=0; ANDOPS_HOME="${PHOME2}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
+rc=0; AINDOPS_HOME="${PHOME2}" bash "${ENTRY}" prune --scope tmp --dry-run >"${POUT}" 2>&1 || rc=$?
 t "(20-d) 空集 not_applicable rc=0" "0" "$rc"
 t "(20-d) 文案含 not_applicable" "1" "$(grep -q 'not_applicable' "${POUT}" && echo 1 || echo 0)"
 
