@@ -5,7 +5,7 @@
 
 ## 背景与约束
 
-- 本迭代承载 6 个 change（批 B / 322 分）；截至本稿已立 1 个（`model-child-session-lifecycle`，tasks 20/20），其余 5 个待 propose。三件套随 change 落地按增量增补，本稿覆盖已立的 1 个。
+- 本迭代承载 6 个 change（批 B / 322 分）；截至 2026-12-06 **全部已立并 apply**（各 change tasks 全 done）。三件套首轮覆盖 `model-child-session-lifecycle` 的需求与决策，其余 5 个 change 的需求 / 决策按增量增补（工件见各自 `openspec/changes/<change>/`）。
 - 改动面（`git diff master...HEAD`）：28 文件 / +954 −90；面分布 = `skills/` 10、`.dsh/skills/` 10、`norms/` 4（3 核心契约 + 1 流程层标准）、`openspec/` 4。语义 = 契约 / 守卫 / 模板 / skill 义务，**零运行时行为变更**。
 - 数据面现状：全仓 39 个 `lifecycle.json` / 728 个对象行；含聚合分隔符的行仅 2 条（`report` 与 `job`，非 host 对象）；**无一处 `parent_object_id`**（父锚从未落盘）。历史实例是冻结快照。
 - 权威落点：契约权威在 `norms/core/*.md`；`skills/_shared/references/` 同名文件是 `sync_core_snapshot.py` 生成的快照（头行带源哈希、`check_core_snapshot.py` 双相对拍，[禁止] 手改）。
