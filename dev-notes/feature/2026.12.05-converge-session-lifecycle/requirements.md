@@ -37,11 +37,11 @@
 
 ## 判据摘要
 
-- R-1：`norms/core/lifecycle-object-contract.md` A 表含 `child-session` 行且 A 表对象行 = 27；`python skills/_shared/tests/check_lifecycle_object_list.py .` 0 新增 findings（仅存量 1 条 `recycle`）。
-- R-2：B 表动作行 = 25 且含 `cascade`；`handoff` / `archive-session` / `delete-session` 三行 `consumes` 均含 `child-session`；DAG 含 `archive-session --> cascade`、`delete-session --> cascade`。
+- R-1：`norms/core/lifecycle-object-contract.md` A 表含 `child-session` 行且 A 表对象行 = 28（F-70 后含 `stash`）；`python skills/_shared/tests/check_lifecycle_object_list.py .` 0 新增 findings（仅存量 1 条 `recycle`）。
+- R-2：B 表动作行 = 27（含 `cascade` / `drop-stash` / `abandon`）；`handoff` / `archive-session` / `delete-session` 三行 `consumes` 均含 `child-session`；DAG 含 `archive-session --> cascade`、`delete-session --> cascade`。
 - R-3：§4.1 示例 JSON 块 `json.loads` 通过且含 `scope` / `parent_object_id`；构造的四类违例（聚合行 / 缺父锚 / 父不存在 / 父类型不符）在单测中 rc=1。
 - R-4：`norms/flow/governance-standards.md` §八 含 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json` 与 `scope=governance`；`skills/aind-env-tidy/SKILL.md` 义务行命中同一路径；`check_skill_contracts.py` rc=0；`check_norms.py .` errors=0。
-- R-5：`python -m pytest skills/_shared/tests/test_check_lifecycle_object_list.py -q` 25 passed、`test_check_host_boundary_rows.py` 3 passed；`check_host_boundary_rows.py .` rc=0（A=27 / 对象行 27 / 设施行 2）。
+- R-5：`python -m pytest skills/_shared/tests/test_check_lifecycle_object_list.py -q` 27 passed、`test_check_host_boundary_rows.py` 3 passed（合计 30）；`check_host_boundary_rows.py .` rc=0（A=28 / 对象行 28 / 设施行 2）。
 - R-6：`governance-report.md` C 表含 `parent_object_id` 列；`check_report_schema.py --type governance` 与改动前 master 同值（8 条基线、0 新增）；`inventory-contract.md` DSH 段含父锚与 `archived` 继承句。
 - R-7：`python skills/_shared/tests/check_core_snapshot.py` rc=0（19 件快照对拍）；`check_skill_copy_sync.py .` 0 处不一致。
 - R-8：A 表对象行 = 28 且含 `stash`；B 表动作行 = 26 且含 `drop-stash`；边界表 A=28 / 对象行 28；stash 单测通过。
