@@ -40,23 +40,23 @@
   以上均为**尚未 propose**，无 proposal 可派生，故本稿不预写 R / D（[禁止] 猜需求）。
 - **内容面声明**：本稿判 `norm`（改动主体为核心契约 / 流程层标准 / skill 声明面，零运行时行为）；若人认为应以 skill 行为面为主，可改 `mixed`，审计路由随之变（`closeout-orchestration.md` §三）。
 
-## 待确认的三行（分层表态 · 唯一人工确认点）
+## 分层表态（唯一人工确认点 · 已确认）
 
-| 层 | 建议 stance | 建议理由 | 确认人 / 时间 |
+| 层 | stance | 理由 | 确认人 / 时间 |
 |---|---|---|---|
-| unit | `needed` | 程序面义务层：本轮新增 4 + 3 例 pytest + 7 个结构检查器，成本低且恰好覆盖机械判据 | 待填 |
-| systest | `needed` | 程序面从严、与先例 `norm-gate-hygiene` 同档；本仓零工作负载，证据经标准部署入口在目标测试环境取证 | 待填 |
-| e2e | `needed` | 与 systest 同源从严保留；整项目一份 e2e 义务，接受该层证据成本 | 待填 |
+| unit | `needed` | 程序面义务层：pytest（lifecycle 27 + boundary 3）+ 7 个结构检查器，成本低且恰好覆盖机械判据 | 用户 / 2026-12-06 |
+| systest | `needed` | 程序面从严、与先例 `norm-gate-hygiene` 同档；本仓零工作负载，证据经标准部署入口在目标测试环境取证 | 用户 / 2026-12-06 |
+| e2e | `needed` | 与 systest 同源从严保留；整项目一份 e2e 义务，接受该层证据成本 | 用户 / 2026-12-06 |
 
-- `test-plan.md` 的 `test-stances` 段已保留 `<待确认>` 占位，**未写入正式表态**；人确认后由本 skill（或人）写入并回填本节确认人 / 时间。
+- 已按用户 2026-12-06 的确认写入 `test-plan.md` 的 `test-stances` 段（三层 `needed`，理由带「人判，确认人=用户，2026-12-06」）；`worktree_merge_check.extract_declared_stances` 解析结果 = `{unit, systest, e2e} → needed`、`error=None`。
 
 ## 未覆盖项与原因
 
-1. 其余 5 个 change 的需求 / 决策：未 propose，无工件可派生（见上节建议增补）。
-2. 子会话真实归档 / 删除行为：宿主通道 `N/A`（补齐归 F-138），本轮无该行为可测，不做假证据。
+1. 其余 5 个 change 的需求 / 决策：本批次已全部 propose 并 apply；三件套按增量增补，未在本稿展开（工件见各 `openspec/changes/<change>/`）。
+2. 子会话真实归档 / 删除行为：宿主通道 `N/A`（F-138 已裁「随父级联 / 父态投影」），真实通道行为仍不可测，不做假证据。
 3. 测试证据（`test-reports/`）：归 `aind-feature-qualify`，本 skill 不跑测试、不写证据。
-4. 分层表态：待人确认（本 skill 不代选）。
-5. 孤儿子行落盘口径（父已从宿主账消失）：已在 change design「Open Questions」记录，裁决归 F-138；本稿不预设。
+4. 分层表态：**已确认**（三层 `needed`，用户 2026-12-06），不再待填。
+5. 孤儿子行落盘口径（父已从宿主账消失）：已由 F-138 裁决并落地（父行缺席仅 `blocked-host` 合法），本稿不预设的结论已由 change 实现取代。
 
 ## 实施发现（交台账登记）
 
@@ -66,4 +66,4 @@
 4. **权威 / 快照落点纠偏**：提案与 tasks 初稿误把快照当正文，已在 change 的 proposal / design / tasks 落痕（本批后续 change 的 propose 应直接按「改 `norms/core` + 重生成快照」写）。
 
 **最后更新**：2026-12-06
-**版本**：0.1
+**版本**：0.2
