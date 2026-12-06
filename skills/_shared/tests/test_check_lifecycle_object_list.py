@@ -438,3 +438,37 @@ def test_non_host_aggregate_rows_not_flagged(tmp_path: Path):
         0, objects, actions, "t", issues2,
     )
     assert issues2 == [], issues2
+
+
+# --- F-70：stash 对象与 drop-stash -------------------------------------------
+
+STASH_A_ROW = (
+    "| stash | ephemeral | repo / machine | any（保全 / 开发） | audit / drop-stash | "
+    "drop（经授权） | ref | <machine>:stash@{<n>} | git | git stash list |"
+)
+DROP_STASH_B_ROW = (
+    "| drop-stash | discard | stash | deleted | aind-feature-discard（经 git） | audit | "
+    "required | 无候选 → not_applicable；不可还原件未获授权 → blocked-human | 丢件清单 | 失败即停 |"
+)
+
+
+def test_stash_row_with_drop_stash_passes(tmp_path: Path):
+    """F-70：stash 行（owner 多值 `repo / machine`）与 drop-stash 动作合法。
+
+    非 host 对象不触发聚合判据（与历史 `report` / `job` 同口径）。
+    """
+    objects, actions = _ctx_with_rows(tmp_path, [STASH_A_ROW], [DROP_STASH_B_ROW])
+    assert actions["drop-stash"]["requirement"] == "required"
+    issues: list[str] = []
+    validate_instance(
+        obj(
+            object_type="stash",
+            identity_value="local:stash@{0}",
+            owner="machine",
+            state="pending-reclaim",
+            last_action="audit",
+            next_action="drop-stash",
+        ),
+        0, objects, actions, "t", issues,
+    )
+    assert issues == [], issues

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ 03b0af411d76 -->
+<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ cccc2e3485ca -->
 # 生命周期对象契约（lifecycle-object-contract）
 > 类型：**契约**
 
@@ -44,6 +44,7 @@ host 对象含两型：`session`（top-level，宿主生成）与 `child-session
 | test-evidence | durable | repo | test / collect | admit / report | keep / promote | path | `dev-notes/feature/<迭代>/test-reports/` | `./norms/flow/AGENTS-test-flow.md` §1.2 | summary.json |
 | commit | ephemeral（分支）/ durable（master） | repo | commit | push / merge | promote（经 merge） | sha | 40 位十六进制 | git | `git cat-file -e` |
 | remote-ref | ephemeral | repo | push | merge | reclaim | ref | `origin/feature/<...>` | git | ref 消失 |
+| stash | ephemeral | repo / machine | any（保全 / 开发） | audit / drop-stash | drop（经授权） | ref | `<machine>:stash@{<n>}`（`machine` = `local` / `target`） | git | `git stash list` |
 | master-commit | durable | repo | merge | release | keep | sha | 40 位十六进制 | git | `git log` |
 | release-artifact | released | machine | release | — | keep | version | release 规则 | 发布能力（未实现） | tag |
 | feature-branch | ephemeral | repo | qualify | merge | reclaim | branch | `feature/<iteration>` 优先；`feature/<change>` 允许 | `norms/flow/AGENTS-workbench.md` §六 | `validate-identity` |
@@ -94,6 +95,7 @@ host 对象含两型：`session`（top-level，宿主生成）与 `child-session
 | cascade | admit / tidy / discard | child-session | archived / deleted | host | archive-session（父）/ delete-session（父） | required | 父对象不在宿主账（父已归档 / 已删 / 不可解析）→ blocked-host | 父会话 `archivedSessionIds` / 父删除回执 | 级联未发生记 blocked-host |
 | audit | tidy | ephemeral 孤儿 / 超期 | 盘点发现 | aind-env-tidy | — | required | 无（report-only 也产出） | 治理报告 | 未观测（原因） |
 | delete | discard | 经授权孤儿 | deleted | aind-feature-discard | audit | required | 无候选 → not_applicable | 废弃报告 | 停 |
+| drop-stash | discard | stash | deleted | aind-feature-discard（经 git） | audit | required | 无候选 → not_applicable；不可还原件未获授权 → blocked-human | 丢件清单 + `git stash drop` 回执 | 失败即停 |
 | release | release | master-commit / durable image | release-artifact | 发布能力（未实现） | push-master | manual | 无版本计划 → not_applicable | tag / 制品 | release-failed |
 | report | 全阶段 | C 实例 | report | 各 skill | 本阶段动作终态 | required | 无（不可跳） | 报告路径 | 报告失败记异常 |
 
@@ -217,8 +219,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 ### 4.5 治理轮 C 持久化
 
-- 治理轮（`aind-env-tidy`）的会话对象 C 行 [必须] 先落机器读面 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`），再由该文件渲染治理报告的「生命周期对象清单」——报告是只读投影，[禁止] 手写第二份。
-- 无会话对象时也 [必须] 落盘 `objects: []`（未观测 ≠ 空集，记因口径见 `./inventory-contract.md` 数据面三态）。
+- 治理轮（`aind-env-tidy`）纳入的对象行（会话 / stash 等，按本轮盘点面）[必须] 先落机器读面 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`），再由该文件渲染治理报告的「生命周期对象清单」——报告是只读投影，[禁止] 手写第二份。
+- 无对象时也 [必须] 落盘 `objects: []`（未观测 ≠ 空集，记因口径见 `./inventory-contract.md` 数据面三态）。
 - 对象行按 §4.1 与 §4.4 编写：`child-session` 行 [必须] 带 `parent_object_id`，父行 [必须] 在同一文件内（父行 `object_type = session`）。
 
 ## 五、阶段 owner
@@ -257,6 +259,8 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-12-06：子会话建模——A 表增 `child-session`（`ephemeral` / `host` / `cascade` 随父级联）；B 表增 `cascade` 动作、`handoff` / `archive-session` / `delete-session` 的 `consumes` 扩 `child-session`；C 表增 `parent_object_id` 与实例级 `scope`，明确「一行一对象」；治理轮 C 持久化落 `dev-notes/governance/<时间戳>/lifecycle.json`（change `model-child-session-lifecycle` / F-151）。
 
+- 2026-12-06：stash 入生命周期——A 表增 `stash`（`repo / machine` 双源、身份 `<machine>:stash@{<n>}`、`drop（经授权）`）；B 表增 `drop-stash`（discard、executor = aind-feature-discard 经 git、证据 = 丢件清单 + drop 回执）；§4.5 对象面由「会话对象」泛化为「本轮纳入的对象行」（change `add-stash-lifecycle-object` / F-70）。
+
 **最后更新**：2026-12-06
-**版本**：0.7
+**版本**：0.8
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`

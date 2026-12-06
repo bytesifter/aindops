@@ -107,7 +107,7 @@
 |---|---|---|---|---|
 | <machine / local> | <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
 
-- **stash 残留**：**契约小节**——`stashes_source` 为对象 `{local, target}`，逐值 ∈ `git` / `observed` / `unobserved:<原因>`，两侧均未观测置 `null`（[禁止] 空集冒充）；可还原 = 全部改动件在**排除 `refs/stash`** 的可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
+- **stash 残留**：**契约小节**——`stashes_source` 为对象 `{local, target}`，逐值 ∈ `git` / `observed` / `unobserved:<原因>`，两侧均未观测置 `null`（[禁止] 空集冒充）；可还原 = 全部改动件在**排除 `refs/stash`** 的可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。本节行 [必须] 可投影为 C 行（`object_type=stash`、`identity_value=<machine>:stash@{<n>}`、`<machine>` 取盘点行的 `machine` 字段），报告为只读投影（[禁止] 手写第二份）。
 
 ## 生命周期对象清单
 

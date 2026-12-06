@@ -122,7 +122,7 @@
 
 报告作为证据留存，[必须] 独立于被删除的会话存在。报告落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（每次治理一个时间戳子目录 + 固定文件名 `report.md`，判据 `./norms/core/AGENTS-docs.md` §1.8）。
 
-[必须] **治理轮 C 实例表先落盘**：报告「生命周期对象清单」节的数据源 = 同一时间戳子目录下的 `lifecycle.json`（`scope=governance`、`objects[]`）——[必须] 先写该文件（无会话对象也落盘 `objects: []`，未观测 ≠ 空集），再据其渲染报告 C 表；表形态（schema / `parent_object_id` / 一行一对象）与「报告是只读投影」的判据指针引用 `skills/_shared/references/lifecycle-object-contract.md` §4.5，本文件不复述。
+[必须] **治理轮 C 实例表先落盘**：报告「生命周期对象清单」节的数据源 = 同一时间戳子目录下的 `lifecycle.json`（`scope=governance`、`objects[]`）——[必须] 先写该文件（无对象也落盘 `objects: []`，未观测 ≠ 空集），再据其渲染报告 C 表；对象面含会话与 stash（`object_type=stash`，与盘点 `stashes` 面一一对应）。表形态（schema / `parent_object_id` / 一行一对象）与「报告是只读投影」的判据指针引用 `skills/_shared/references/lifecycle-object-contract.md` §4.5，本文件不复述。
 
 [必须] **缺陷 / 债务登记与定级**：治理中发现的需入台账事项 [必须] 委托 `aind-workitem-register` 登记 / `aind-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `.././skills/aind-workitem-register/references/ledger-standards.md` §九）。
 
