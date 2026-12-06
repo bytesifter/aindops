@@ -8,11 +8,13 @@
 
 ## 2. 循环运营派生脚本
 
+前置：`skills/_shared/dsh_session_log.py` 由 D-44 先行交付；本组只消费其读取面（[禁止] 在本脚本内 `import zstandard` 或实现第二套解码）。
+
 - [ ] 2.1 新增 `skills/_shared/loop_ops_metrics.py` 骨架：`--repo --home --since --until --json`、`meta`（窗口 / as_of / 来源 / 原因）、四段固定键、只读约束（不写仓库、不调宿主 CLI）。验证：`python skills/_shared/loop_ops_metrics.py --help` 列出五个参数；在临时仓库（有 `openspec/changes`、无台账事件流 / 无会话根）运行 `--json` 返回 exit 0 + `meta.reasons` 非空、四段键存在。
 - [ ] 2.2 接入 change 面：从活动与归档 `.openspec.yaml` 读 `created`、从归档目录名读归档日、计算 `created→archived` 周期；同时把 `iteration_metrics.py` 的归档日期解析抽为可复用 `archive_entries(repo)`（行为等价，默认 CLI 不变）；补 `test_loop_ops_metrics.py` 的 change 用例。验证：`python -m pytest skills/_shared/tests/test_loop_ops_metrics.py -q` 通过；`python skills/_shared/iteration_metrics.py --repo . --json` 输出与抽取前快照 diff 为空。
 - [ ] 2.3 接入台账面：经 `ledger_timeseries` 复用日序列与 lead time，不复制 JSONL 解析；输出与 `ledger.py stats --daily` 对齐。验证：`python skills/_shared/loop_ops_metrics.py --repo . --json` 的 `ledger.daily` 与 `python skills/_shared/scripts/ledger/ledger.py stats --root . --daily --since 2026-11-21 --until 2026-12-05` 的 `timeseries` 数值一致。
-- [ ] 2.4 接入载体面：复用 `worktree_inventory` 盘点，输出每日新开（dispatch 最早时点 / `created` 回退 / `unobserved`）、当前在途存量与时长（`snapshot_only: true`、`anchored` / `unanchored`）；补 `test_loop_ops_metrics.py` 的载体用例（含无 inventory 降级）。验证：`python -m pytest skills/_shared/tests/test_loop_ops_metrics.py -q` 通过；实跑输出 `carriers.snapshot_only=true` 且 `in_flight` 与 `anchor` 计数自洽。
-- [ ] 2.5 接入 skill 命中面：全帧流式解码，只计顶层会话、按最后一条 `session/end-seed` 去重，输出 `raw` / `counted` / `by_skill` / `session_coverage` / `zero_hit` / `legacy_names` / `forms` / `excluded`；补 `test_loop_ops_metrics.py` 的合成日志用例（有边界 / 无边界 / 空会话 / 子代理种子）。验证：`python -m pytest skills/_shared/tests/test_loop_ops_metrics.py -q` 通过；实跑输出原始 79 与去重 6 同量级（以当日日志为准，README 记快照）。
+- [ ] 2.4 接入载体面：复用 `worktree_inventory.py --json` 全量盘点（不消费摘要层），输出每日新开（dispatch 最早时点 / `created` 回退 / `unobserved`）、当前在途存量与时长（`snapshot_only: true`、`anchored` / `unanchored`）；补 `test_loop_ops_metrics.py` 的载体用例（含无 inventory 降级）。验证：`python -m pytest skills/_shared/tests/test_loop_ops_metrics.py -q` 通过；实跑输出 `carriers.snapshot_only=true` 且 `in_flight` 与 `anchor` 计数自洽。
+- [ ] 2.5 接入 skill 命中面：经 `dsh_session_log` 全帧流式读取与 `row_identity`，只计顶层会话、按最后一条 `session/end-seed` 去重，输出 `raw` / `counted` / `by_skill` / `session_coverage` / `zero_hit` / `legacy_names` / `forms` / `excluded`；补 `test_loop_ops_metrics.py` 的合成日志用例（有边界 / 无边界 / 空会话 / 子代理种子）。验证：`python -m pytest skills/_shared/tests/test_loop_ops_metrics.py -q` 通过；实跑输出原始 79 与去重 6 同量级（以当日日志为准，README 记快照）；`grep -n "import zstandard" skills/_shared/loop_ops_metrics.py` 无命中。
 - [ ] 2.6 聚合与降级：四段合并为稳定排序 JSON；缺 `zstandard` 或会话根时记 `zstd-unavailable` / `no-session-root` 并跳过 skill 段，change / 台账 / 载体继续；退出码 0（部分降级）/ 2（致命仓库错误）。验证：同一命令连跑两次 `--json` 输出逐字节一致；用临时空 `--home` 运行返回 0 且 `meta.reasons` 含会话根原因。
 
 ## 3. 降级与只读守卫
@@ -38,3 +40,4 @@
 ## Workflow follow-up
 
 - 评审通过后归档 `derive-loop-ops-metrics`，确认 `openspec list` 不再列出。
+- 实施顺序：本 change 在 D-44 之后（迭代 README）；合并前用 D-44 `design.md` D6 的守卫命令复核 `skills/_shared` 内 `import zstandard` 仅命中 `dsh_source.py` / `dsh_session_log.py`。

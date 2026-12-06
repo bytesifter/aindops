@@ -59,6 +59,7 @@
   - 保持工作树口径、删除忽略残留：残留会随本机测试再次出现，治标不治本，弃。
 - 实施后历史对比注记：2026-12-05 起「字节」= HEAD 树面；旧报告含工作树残留，差值已量化，不追溯。
 - `DEFAULT_BUDGET` 保留为 `agents-defaults.yaml` 缺失时的兜底，并与 YAML 同值，防止分发副本缺文件时测量器崩溃。
+- **与同批 `summarize-engine-output` 的兼容**：该 change 先合入，为 `volume_report.py` 加统一信封（`schema` / `engine` / `as_of` / `root` / `detail_path`）与 `--out`；本 change 不改该信封，`basis` 作顶层新增键、`growth_30d_bytes` 归入 `sections.runs`。若两 change 顺序反转，以后合入的信封为准补齐，不建第二套输出形态。
 
 **D3 与 F-142 的边界：本 change 不实施外置；两案对同一存量互斥或分阶段，须人裁决。**
 

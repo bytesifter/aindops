@@ -5,7 +5,7 @@
 本 change 的动机见 `proposal.md`。设计只需回答四类指标如何从既有事实源只读派生、口径如何固定、V0 基线如何复核。现状约束（2026-12-05 在 `feature/converge-inventory-engine` worktree 核实）：
 
 - **运营环未建**：`docs/charter.md:33` 记运营环「未建」，`:107-109` 只列已有碎片；本 change 不建环，只补观测面。
-- **DSH 会话日志**：`~/.dsh/sessions/<mangled-cwd>/session.v4.jsonl.zstd` 可解码；`dsh_source.py` 只读首帧，`dsh_sessions.py` 只枚举投影 / 归档态，二者都不提供全帧扫描。抽查 `--D-code-andops--` 下 77 个会话目录（7 个顶层 + 70 个子代理），原始 `skill-invocation` 79 条，按种子边界去重后 6 条。
+- **DSH 会话日志**：`~/.dsh/sessions/<mangled-cwd>/session.v4.jsonl.zstd` 可解码；`dsh_source.py` 只读首帧，`dsh_sessions.py` 只枚举投影 / 归档态，二者都不提供全帧扫描。全帧读取器由同批 D-44 的 `skills/_shared/dsh_session_log.py` 提供，本 change 只消费，不另写 zstd 解码。抽查 `--D-code-andops--` 下 77 个会话目录（7 个顶层 + 70 个子代理），原始 `skill-invocation` 79 条，按种子边界去重后 6 条。
 - **台账事件流**：`dev-notes/ledger/events/*.jsonl` 共 482 条（register 191 / close 159 / dispatch 111 / update 18 / reject 2 / grade 1）；`ledger.py stats` 只给当前开放数、按月 register 与派发链，无时间序列；其中 102 条 register 与 43 条 close 是 `ledger-migrate` 迁移批次，`ts` 统一为 2026-11-20，不是业务日。
 - **change 目录**：`openspec/changes/` 有 12 个活动 change、`archive/` 有 389 个归档；两边都能读到 `.openspec.yaml` 的 `created`，归档目录名 389/389 带 `YYYY-MM-DD` 前缀。
 - **载体盘点**：`worktree_inventory.py` 的 `git worktree list --porcelain`（`:398-424`）只有 path / HEAD / branch，`for-each-ref`（`:441-460`）的 `committerdate` 是最后提交时间；都没有 worktree / 分支创建时间。
@@ -71,7 +71,10 @@
 
 **D5 派生落点：新增 `loop_ops_metrics.py`，不扩 `iteration_metrics.py` 的 CLI。**
 
-- 新增 `skills/_shared/loop_ops_metrics.py` 为四类指标唯一入口；复用 `dsh_source.project_session_dirs` / `dsh_sessions` 的会话根与归属口径，复用 `ledger.py` 的 `ledger_timeseries`，复用 `worktree_inventory` 的盘点 JSON，复用 `iteration_metrics` 抽出的归档日期函数。
+- 新增 `skills/_shared/loop_ops_metrics.py` 为四类指标唯一入口；复用 `dsh_session_log` 的目录发现 / 首帧元数据 / 全帧流式 / `row_identity` / `session_chain`（D-44 交付的只读读取器），复用 `dsh_sessions` 的归档态口径，复用 `ledger.py` 的 `ledger_timeseries`，复用 `worktree_inventory` 的盘点 JSON，复用 `iteration_metrics` 抽出的归档日期函数。
+- 实施前置：`skills/_shared/dsh_session_log.py` 由 D-44（`derive-context-cost-ledger`）先合入；未合入时本 change 不实施 skill 段，也不自建解码器（实施顺序见迭代 README）。
+- 盘点取数：固定 `worktree_inventory.py --json` 全量（`summarize-engine-output` 合入后默认输出已收为摘要，`--json` 保留现行全量语义）；本 change 不消费摘要层。
+- 守卫：`grep -n "import zstandard" skills/_shared/loop_ops_metrics.py` 无命中；全部 zstd 解码只经 `dsh_session_log`，本脚本只做指标派生。
 - `iteration_metrics.py` 只做行为等价抽取（`archive_entries(repo)` 返回日期 + 名称，`archived_in_window` 改为消费它），不把 zstd 解码 / 台账重放塞进去：它的契约是「复现 iteration-efficiency 报告 §八 的固定窗口数字」，默认窗口 2026-09-25..2026-10-09；混入会话扫描会把单次分析工具变成通用 CLI，并给它引入可选 zstd 依赖。
 - 不扩 `iteration_metrics.py` 为主入口的理由：定位冲突（报告复现 vs 运营观测）、口径冲突（git 提交 / 耐久源 vs 会话事件 / 台账事件）、依赖冲突（纯标准库 vs 可选 `zstandard`）。
 - 输出：`meta`（repo / home / 窗口 / as_of / 来源 / 原因）+ `skill_hits` + `carriers` + `changes` + `ledger` 四段；`--json` 排序稳定；`--since/--until` 按事件时间截断；缺 zstd 时报 `zstd-unavailable` 并跳过 skill 段，其他段照常。
@@ -95,6 +98,7 @@
 - [口径漂移：skill 改名、归档命名、迁移批次] → 只报原始名，`legacy_names` 不自动映射；`migration_batch` 永久单列；基线带 `caliber_version`，口径变更必须升版并重跑。
 - [在途存量不可回溯] → 强制 `snapshot_only: true`；README 只给当前快照与锚覆盖率，不产出历史存量曲线。
 - [可选依赖 `zstandard` 缺失] → 记 `zstd-unavailable` 并跳过 skill 段，change / 台账 / 载体三段继续；禁止把缺失读成 0 命中。
+- [D-44 读取器未先行交付] → skill 段以 `dsh_session_log` 存在为前置；缺失时记 `reader-unavailable` 并跳过 skill 段，不自写解码、不把缺失读成 0 命中。
 - [台账 `stats` 兼容性] → 默认输出键不变，`timeseries` 仅在 `--daily` 出现；新增测试锁定旧键，并覆盖迁移批次、关闭日回退、retype 与负存量防护。
 - [时区 / 日界] → 统一 Asia/Shanghai 日桶；所有原始时间戳保留在 JSON，避免跨时区复核差异。
 - [样本期短 / 迁移前数据缺失] → lead time 只报可用覆盖（当前 45/161）；不外推、不插补，README 明示「迁移前不可观测」。
@@ -102,7 +106,7 @@
 ## Migration Plan
 
 1. `ledger.py` 加 `ledger_timeseries` 与 `stats --daily`；先跑旧 `stats` 对比默认键不变。
-2. 新增 `loop_ops_metrics.py`：先接 change 面与台账面（无 zstd 也可跑），再接会话面与载体面。
+2. 新增 `loop_ops_metrics.py`：先接 change 面、台账面与载体面（无 zstd 也可跑）；skill 段等 D-44 的 `dsh_session_log.py` 合入后接入。
 3. `iteration_metrics.py` 做行为等价抽取，跑其默认命令对比 `--json` 输出不变。
 4. 跑固定窗口生成 V0 基线与 README；按 D6 复核稳定键。
 5. 同步 `.dsh/skills/_shared`，跑 `check_skill_copy_sync.py`、目标测试与 `openspec validate`。

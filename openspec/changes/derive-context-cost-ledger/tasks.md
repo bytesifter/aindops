@@ -41,4 +41,4 @@
 ## Workflow follow-up
 
 - 本 change 的归档、D-44 台账关闭与准入由 `aind-feature-admit` 在准出后统一处理；本任务表不重复归档动作。
-- D-46（`derive-loop-ops-metrics`）若在本批并行实施，按 `design.md` D6 的接口消费 `dsh_session_log.py`；其 skill 命中 / 载体 / change / 台账吞吐指标不在本 change 内实现。
+- D-46（`derive-loop-ops-metrics`）在本 change 之后实施（迭代 README），按 `design.md` D6 的接口消费 `dsh_session_log.py`；其 skill 命中 / 载体 / change / 台账吞吐指标不在本 change 内实现。

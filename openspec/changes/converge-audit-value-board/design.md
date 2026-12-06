@@ -6,7 +6,7 @@
 - **现状措辞**：`audit-standards.md:1`、`:7-13`、`:73-93`——标准名「价值盘点」、看板名「在途价值看板」，四象限含「值得？=否 → 裁决 / 弃坑候选」。文本未交代「价值」是判定动作还是「对象都有价值」的集合断言，主题句与象限表面自相矛盾。
 - **结构权威**：报告结构唯一权威 = `skills/_shared/templates/worktree-audit-report.md`；`audit-standards.md:161-163` 明示该文件只留规则 / 词表，结构以模板为准。模板与判据层必须同批改，否则实现层会按旧模板落盘。
 - **单源契约现状**：台账 D-10 引用的 `docs/architecture/lines/environment.md:27-37`（「盘点读取单源 = aind-worktree-audit；tidy / discard [禁止] 自行盘点」）已随 3.x 文档骨架重构整文件删除（commit `6b537f36`，该文件 -53 行）。当前可执行契约 = `skills/aind-env-tidy/SKILL.md:66`（盘点读取委托 audit，复用优先、缺失自跑并记因），盘点 owner 仍登记在 `docs/reference/skill-map.md:114` 与 `docs/reference/objects.md:60`。本 change 不改 `docs/`，也不恢复旧条文。
-- **同批指标**：D-46 `derive-loop-ops-metrics`（在途存量 / 在途时长等运营度量）当前只有 `.openspec.yaml`，无 proposal；D-44 `derive-context-cost-ledger`（每会话 / 每动作 token 成本）的 change 尚未建立。看板当前数据面 = `worktree_inventory.py` 的 `last_activity` / `stale_days` / 勾选比分等字段。
+- **同批指标**：D-46 `derive-loop-ops-metrics`（在途存量 / 在途时长等运营度量）与 D-44 `derive-context-cost-ledger`（每会话 / 每动作 token 成本）与本 change 同批起草，口径与产物均未落定；本 change 不以其工件现状作为消费前提（起草时 2026-12-05 D-46 仅有 `.openspec.yaml`、D-44 的 change 尚未建立）。看板当前数据面 = `worktree_inventory.py` 的 `last_activity` / `stale_days` / 勾选比分等字段。
 - **约束**：本 change 只改 skill 文本与共享模板（含 `.dsh` 镜像），`skip_specs: true`；不碰盘点引擎、不碰 tidy / discard 文本；历史报告不追改；新增报告 schema 类型会触发 `docs/reference/` 登记链，本 change 不引入。
 
 ## Goals / Non-Goals
@@ -59,7 +59,7 @@
 ### D5 D-46 / D-44 指标消费后置，不在本 change 预留伪字段
 
 - **结论**：本 change 不消费 D-46 与 D-44。看板继续只用盘点引擎字段；附录「口径与记因」可记录「本轮未消费派生指标」。后续消费的前置条件：① D-46 / D-44 的口径与产物落定，且字段可机械复算；② 指标来源有版本化指针，不要求看板自行派生；③ 以独立 change 决定进附录字段还是进看板列，并同步 evidence / 复核命令。
-- **理由**：D-46 当前只有 `.openspec.yaml`、无 proposal；D-44 的 change 尚未建立——口径未定就加列，会把不可复核的数字带进 5 秒面。看板现有 `stale_days` 是逐现场活跃信号，D-46 的「在途存量 / 在途时长」是台账 + 注册表派生，两者不能混名；D-44 的 token 成本是会话 / 动作级，也与逐现场行不同粒度。先保持单一数据面，避免「看板自己算指标」破坏证据链。
+- **理由**：D-46 / D-44 的口径与产物在本批内尚在起草（起草时 2026-12-05 D-46 仅有 `.openspec.yaml`、D-44 尚未建立），口径未定就加列，会把不可复核的数字带进 5 秒面。看板现有 `stale_days` 是逐现场活跃信号，D-46 的「在途存量 / 在途时长」是台账 + 注册表派生，两者不能混名；D-44 的 token 成本是会话 / 动作级，也与逐现场行不同粒度。先保持单一数据面，避免「看板自己算指标」破坏证据链。
 - **备选与否决**：① 现在就加「在途时长 / 成本」列——无口径、无证据、无法复核，否决；② 在本 change 预留空列占位——空列会被误读为「不可得」，且违反「每条判定附证据」，否决；③ 把 D-46 / D-44 并入本 change——跨主题，违反 change 单主题边界，否决。
 
 ### D6 证据指针失效按事实记录，不在本 change 修 docs

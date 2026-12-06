@@ -84,7 +84,7 @@
 - 本变更（D-44）持有：`context_cost_ledger.py` 中的 usage 三列、miss / 上下文 / 注入字节口径、去重归属（最早 `createdAt`）、ledger JSON + verify。
 - D-46（`derive-loop-ops-metrics`）复用 `dsh_session_log` 的读取器 / 身份键 / 父链，自己实现 skill 命中、载体、change、台账吞吐指标；[禁止] 新增第二个 zstd 解码器或另立一套去重口径。若 D-46 需要读取器未暴露的字段，只允许**加性扩展**（新增函数或返回字段），不得改变既有函数语义。
 - 守卫：`grep -rn --include="*.py" --exclude-dir=tests "import zstandard" skills/_shared` 只允许命中 `dsh_source.py` 与 `dsh_session_log.py`；新增测试固定 `row_identity` 的键名与字段路径，作为 D-46 的契约样例。该边界同时写进 V0 报告的「分工」小节，作为两 change 的交接面。
-- 现状偏差（2026-12-05 并行草稿）：D-46 的 design 目前只写复用 `dsh_source` / `dsh_sessions` 并自建会话面，尚未引用本读取器；两 change 合并前须对齐到本节，否则就是第二套 zstd 解码。该项列为本批的协调事项，不在本 change 内改 D-46 的工件。
+- 对齐结论（2026-12-05 批次规划）：D-46 的工件已按本节改为消费 `dsh_session_log`；迭代 README 的实施顺序调整为本 change 先于 D-46。两 change 合并前以本节接口与守卫命令复核，不再保留「另写解码器」的余地。
 
 ### D7 路径集调整：新增脚本，不改 `iteration_metrics.py`
 
@@ -106,7 +106,7 @@
 - [活动日志追加导致「同一次运行两次结果不同」] → cutoff 早停 + 摘要排除易变字段 + `--verify` 只按记录 cutoff 重放；源 hash 变化单列 `driftSources`，不误判为解析错误。
 - [尾帧未写完 / 解码失败] → 读到 cutoff 即停，通常不触碰尾帧；仍在 cutoff 内失败时记 `tail-incomplete` 并按已解行入账，`--strict` 拒绝该源并提示换 cutoff 重跑。
 - [zstandard 缺失或 stdlib 接口差异] → 显式依赖错误（退出 4），不静默返回空账；两后端用同一 fixture 对拍（3.14 环境可用时）。
-- [D-46 并行时复制读取逻辑] → D6 固定接口与守卫命令；若 D-46 先行，也只允许按本设计接口消费，合并时由 review 检查无第二套 `zstandard` 导入。
+- [D-46 复制读取逻辑] → D6 固定接口与守卫命令；D-46 在本 change 之后实施，只允许按本设计接口消费，合并时由 review 检查无第二套 `zstandard` 导入。
 
 ## Migration Plan
 
