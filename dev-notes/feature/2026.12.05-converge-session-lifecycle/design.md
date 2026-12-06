@@ -1,0 +1,44 @@
+# 迭代技术方案：converge-session-lifecycle
+
+- 分支：feature/converge-session-lifecycle
+- 批次：2026.12.05
+
+## 背景与约束
+
+- 本迭代承载 6 个 change（批 B / 322 分）；截至本稿已立 1 个（`model-child-session-lifecycle`，tasks 20/20），其余 5 个待 propose。三件套随 change 落地按增量增补，本稿覆盖已立的 1 个。
+- 改动面（`git diff master...HEAD`）：28 文件 / +954 −90；面分布 = `skills/` 10、`.dsh/skills/` 10、`norms/` 4（3 核心契约 + 1 流程层标准）、`openspec/` 4。语义 = 契约 / 守卫 / 模板 / skill 义务，**零运行时行为变更**。
+- 数据面现状：全仓 39 个 `lifecycle.json` / 728 个对象行；含聚合分隔符的行仅 2 条（`report` 与 `job`，非 host 对象）；**无一处 `parent_object_id`**（父锚从未落盘）。历史实例是冻结快照。
+- 权威落点：契约权威在 `norms/core/*.md`；`skills/_shared/references/` 同名文件是 `sync_core_snapshot.py` 生成的快照（头行带源哈希、`check_core_snapshot.py` 双相对拍，[禁止] 手改）。
+- 基线红 2 条（非本轮引入）：① `check_lifecycle_object_list` 存量 1 条——历史 `k8s-ns` 行 `last_action=recycle`（入口动词非 B 动作）；② `check_report_schema --type governance` 对模板 8 条（F-177，模板本身非实例）。本轮验收口径 = **0 新增**。
+- 硬约束：历史实例冻结不回写；子会话宿主通道仍 `N/A`（补齐归 F-138）；不改 `dsh_sessions.py` / `worktree_inventory.py`（避免与同批 A 批同文件竞争）。
+
+## 决策摘要
+
+| 序号 | 决策 | 理由 | 备选与否决原因 |
+|---|---|---|---|
+| D1 | 新增 `object_type = child-session`，不给 `session` 加父字段 | A 表一行承载一组不可拆语义（`produced_by` / `close_disposition` / `identity_kind` 均分叉）；父行动作集是 `archive-session` / `delete-session`，子行只能 `cascade` | `session` 行放宽并加父字段：同一类型两种关闭语义，违反「一 object_type 一规则」 |
+| D2 | 新增动作 `cascade`，不把 `archive-session` 的 skip_policy 改成「子会话恒 not_applicable」 | 子会话只能随父发生；若复用 `required` 的 `archive-session`，实际必失败（实证 12/12 not-found）、每行只能记 `failed`；`cascade` 把「随父级联」写成动作，失败态收敛为 `blocked-host` | 复用 `archive-session`：C 行动作集缺一个合法取值，checker 必拒 |
+| D3 | C 表加 `parent_object_id` 与实例级 `scope`，把「一行一对象」升为不变量；严格面只对 host 对象 | 父锚是级联可判定与 §4.3 blocked 逐对象推进的前提；严格面窄化避免历史 `report` / `job` 聚合行被误伤 | 全类型禁聚合：为兼容历史被迫开白名单，规则强度反而降 |
+| D4 | 治理轮 C 落 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`），报告为只读投影 | 治理轮无迭代归属；塞进某迭代目录会污染该迭代的冻结 C（§4.3 明禁回改）；报告与机器读面单源才可逐轮推进 | 沿用报告内 C 表：每轮重推、无持久面，正是 F-151 的实证缺口 |
+| D5 | 历史实例冻结，不回写 | 冻结快照不可回改；只前向生效，实测历史 host 对象无聚合行 | 回写历史：篡改证据，且违反 §4.3 |
+| D6 | 边界表 `child-session` 由「预留」升「对象」，同步摘 `RESERVED` 白名单 | 对象与机械执行归属必须同步；闭集严格后「预留态」不再有语义 | 保留白名单：预留与对象两种读法并存，守卫失效 |
+| D7 | 不变引擎，父锚取 `sessions[].parent_id` | 数据面已供父锚与 `archived` 继承，改引擎会与同批 `fix-worktree-session-attribution` 同文件竞争 | 改 `dsh_sessions.py`：同批文件竞争且收益为零 |
+| D8 | 契约改动落 `norms/core/` 权威并重生成快照（实施纠正） | 直接改 `skills/_shared/references/` 会被判「快照被手改」且被 `aind update` 覆盖；提案初稿误把快照当正文 | 直接改快照：checker 红 + 分发面覆盖，改动不可持久 |
+| D9 | 级联 DAG 边取 `archive-session --> cascade`、`delete-session --> cascade`（非 `handoff --> cascade`） | `handoff` 只出待归档清单，归档 / 删除动作才触发子级联；凭 `handoff` 直连会把因果画错 | 提案初稿的 `handoff --> cascade`：语义错位，级联可能先于归档发生 |
+
+## 关键取舍
+
+- 「一行一对象」从 §4.1 一句话升为 §六 不变量，代价 = 聚合行从此非法；历史 2 条 `report` / `job` 聚合依靠「严格面只对 host 对象」豁免，非 host 聚合仍可过（未来另议）。
+- 守卫收窄到 host 对象的代价：子会话以外的重复 / 聚合身份不校；换来的是历史零新增红、不被迫开白名单。
+- 报告与 C 表单源，代价 = 治理轮多写一个 JSON 文件（空对象也落盘）；收益 = 逐轮可推进、可机械复核。
+- 子会话三型细分、`idle_days` 口径、`cascade` 在 discard 阶段的授权形态**本轮不做**（归 F-138），代价 = 通道补齐前子会话终态多为 `blocked-host`（属预期）。
+- 权威 / 快照纠正的代价：与同批 A 批在 `inventory-contract.md` / `governance-report.md` 上**真实重叠**（派发时判「零重叠」）；快照头行哈希随权威内容变化，合并后 [必须] 重跑 `sync_core_snapshot.py` 并 rebase。
+
+## 下游承接项
+
+| 对象项目 | 要改什么 | 是否 BREAKING | 归属下游 change |
+|----------|----------|---------------|-----------------|
+| 经 `aind update` 的下游项目 | 核心契约与流程层标准随分发刷新（A 表新增对象、B 表新增动作、C 表新增字段与 `scope`、治理轮 C 落盘义务）；旧 `lifecycle.json` 仍合法，但 host 对象上的聚合行会被新版 checker 判红 | 否 | 无 |
+
+**最后更新**：2026-12-06
+**版本**：0.1
