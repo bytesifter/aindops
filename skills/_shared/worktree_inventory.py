@@ -468,6 +468,14 @@ WT_MARK = "===WTPANEL==="
 LS_MARK = "===LSPANEL==="
 # 目标机 home 根（D-47：双根收敛后唯一物理根；旧根仅兼容窗口 symlink，不由本引擎探测）
 TARGET_HOME_ROOT = "~/.aindops"
+# F-187：repo 实存探测的候选面（新根优先；旧根仅兼容窗口兜底）
+TARGET_HOME_ROOTS = ("~/.aindops", "~/.andops")
+TARGET_REPO_NAMES = ("aindops", "andops")
+REPO_MARK = "===REPOPANEL==="
+
+
+class TargetRepoProbeError(Exception):
+    """repo 探测的 ssh 整体失败（连接 / 权限层），由调用方转 unobserved。"""
 
 
 def _machine_coords(master_dir):
@@ -633,90 +641,199 @@ def _target_worktree_summary(rows):
             "undecidable": sum(1 for r in rows if r.get("undecidable"))}
 
 
+def _parse_panel_rc(out, mark):
+    """从面板输出取 `<MARK>-rc=<n>`；缺失或非整数返回 None（调用方按 rc-missing 记因）。"""
+    prefix = f"{mark}-rc="
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith(prefix):
+            try:
+                return int(s[len(prefix):].strip())
+            except ValueError:
+                return None
+    return None
+
+
+def _strip_panel_rc(lines, mark):
+    """去掉面板尾部的哨兵 rc 行，返回纯数据行。"""
+    prefix = f"{mark}-rc="
+    return [ln for ln in lines if not ln.strip().startswith(prefix)]
+
+
+def _resolve_target_repo(remote, coords, names=None):
+    """一次 ssh 探测「候选根 × 候选仓名」的实存 bare 仓；返回 probe 或 None。
+
+    命中判据 = 目录存在 + `git -C <repo> rev-parse --is-bare-repository` 成功；
+    多命中按候选顺序（新根优先、声明命名空间优先）取第一，全部命中写入 candidates。
+    ssh 整体失败抛 `TargetRepoProbeError`，由调用方转 `unobserved:ssh-failed:<tail>`。
+    """
+    repo_names = []
+    for n in (names or TARGET_REPO_NAMES):
+        n = str(n or "").strip()
+        if n and n not in repo_names:
+            repo_names.append(n)
+    if not repo_names:
+        repo_names = list(TARGET_REPO_NAMES)
+    paths = []
+    for root in TARGET_HOME_ROOTS:
+        for name in repo_names:
+            paths.append((root, name, f"{root}/repos/{name}.git"))
+    script = "set +e\n"
+    for root, name, path in paths:
+        script += (
+            f"if [ -d {path} ] && git -C {path} rev-parse --is-bare-repository >/dev/null 2>&1; "
+            f"then echo \"{REPO_MARK}|{root}|{name}|{path}\"; fi\n"
+        )
+    rc, out, err = remote(coords["host"], coords["ssh_user"], script)
+    if rc != 0:
+        tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
+        raise TargetRepoProbeError("ssh-failed:" + tail)
+    candidates = []
+    for line in out.splitlines():
+        s = line.strip()
+        if not s.startswith(REPO_MARK + "|"):
+            continue
+        parts = s.split("|", 3)
+        if len(parts) != 4:
+            continue
+        _, root, name, path = parts
+        if not root or not name or not path:
+            continue
+        candidates.append({"root": root, "repo_name": name, "repo_path": path})
+    if not candidates:
+        return None
+    chosen = candidates[0]
+    return {
+        "root": chosen["root"],
+        "repo_name": chosen["repo_name"],
+        "repo_path": chosen["repo_path"],
+        "worktrees_root": f"{chosen['root']}/worktrees/{chosen['repo_name']}",
+        "candidates": candidates,
+    }
+
+
 def fetch_target_side(master_dir, remote=None, facts=None):
     """目标机只读面一次性取数（分支 + 工作树）。返回 dict。
 
-    `source ∈ observed / unobserved:<reason>`；未观测时 `branches` / `worktrees` 均为
-    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.aindops/worktrees/<project>/`
-    下**非注册目录**；`ls` 面不可得时 `unregistered = None`（子面未观测，
-    见 `_target_worktree_summary`），不以空集冒充。
+    `source ∈ observed / partial:<faces> / unobserved:<reason>`；`faces` 逐面记
+    `{rc, reason}`（rc=None 表示哨兵缺失）。未观测或某面失败时对应面为 None
+    （[禁止] 用 `[]` 冒充空集）；失败面不阻断其余面。repo 由实存探测定位
+    （`probe.repo_candidates` 留痕），不再由 namespace 拼路径。
     """
     remote = remote or _remote_read
     facts = facts or _branch_tip_facts
     coords, why = _machine_coords(master_dir)
     if not coords:
-        return {"source": "unobserved:" + str(why), "branches": None, "worktrees": None, "summary": None}
+        return {"source": "unobserved:" + str(why), "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": None}
     namespace = _project_namespace(master_dir)
     if not namespace:
-        return {"source": "unobserved:project-namespace-missing",
-                "branches": None, "worktrees": None, "summary": None}
-    repo = f"{TARGET_HOME_ROOT}/repos/{namespace}.git"
-    wt_root = f"{TARGET_HOME_ROOT}/worktrees/{namespace}"
+        return {"source": "unobserved:project-namespace-missing", "branches": None,
+                "worktrees": None, "summary": None, "faces": None, "probe": None}
+    names = [namespace]
+    for n in TARGET_REPO_NAMES:
+        if n not in names:
+            names.append(n)
+    try:
+        probe = _resolve_target_repo(remote, coords, names=names)
+    except TargetRepoProbeError as exc:
+        return {"source": "unobserved:" + str(exc), "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": None}
+    if not probe:
+        return {"source": "unobserved:repo-not-found", "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": None}
+    repo = probe["repo_path"]
+    wt_root = probe["worktrees_root"]
     script = (
         f"echo {REFS_MARK}\n"
         f"git -C {repo} for-each-ref --format='%(refname:short)|%(objectname)' refs/heads\n"
+        f"echo \"{REFS_MARK}-rc=$?\"\n"
         f"echo {WT_MARK}\n"
         f"git -C {repo} worktree list --porcelain\n"
+        f"echo \"{WT_MARK}-rc=$?\"\n"
         f"echo {LS_MARK}\n"
-        f"ls -1 {wt_root}/ 2>/dev/null || echo \"#ERR ls\"\n"
+        f"ls -1 {wt_root}/ 2>/dev/null\n"
+        f"echo \"{LS_MARK}-rc=$?\"\n"
     )
     rc, out, err = remote(coords["host"], coords["ssh_user"], script)
     if rc != 0:
         tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
-        return {"source": "unobserved:ssh-failed:" + tail, "branches": None, "worktrees": None, "summary": None}
+        return {"source": "unobserved:ssh-failed:" + tail, "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": probe}
     refs_panel, wt_panel, ls_panel = _split_three_panels(out, REFS_MARK, WT_MARK, LS_MARK)
-    records = _parse_worktree_records(wt_panel)
-    ls_bad = (LS_MARK not in out) or any(ln.strip().startswith("#ERR") for ln in ls_panel)
-    names = [ln.strip() for ln in ls_panel if ln.strip() and not ln.strip().startswith("#ERR")]
+    faces = {}
+    face_failures = []
+    panel_rcs = {}
+    for face, mark in (("refs", REFS_MARK), ("worktrees", WT_MARK), ("ls", LS_MARK)):
+        panel_rc = _parse_panel_rc(out, mark)
+        panel_rcs[face] = panel_rc
+        if panel_rc == 0:
+            faces[face] = {"rc": 0, "reason": None}
+        else:
+            reason = "rc-missing" if panel_rc is None else f"rc={panel_rc}"
+            faces[face] = {"rc": panel_rc, "reason": reason}
+            face_failures.append(face)
+    refs_data = _strip_panel_rc(refs_panel, REFS_MARK)
+    wt_data = _strip_panel_rc(wt_panel, WT_MARK)
+    ls_data = _strip_panel_rc(ls_panel, LS_MARK)
+    records = _parse_worktree_records(wt_data)
+    wt_ok = panel_rcs["worktrees"] == 0
+    ls_ok = panel_rcs["ls"] == 0
+    names_ls = [ln.strip() for ln in ls_data if ln.strip()]
     registered_paths = {r["path"] for r in records if not r["bare"]}
     registered_names = {p.rsplit("/", 1)[-1] for p in registered_paths}
     worktrees = []
-    for rec in records:
-        if rec["bare"]:
-            continue
-        worktrees.append({
-            "path": rec["path"], "branch": rec["branch"], "head_sha": rec["head_sha"],
-            "detached": rec["detached"], "locked": rec["locked"], "prunable": rec["prunable"],
-            "registered": True, "machine": coords["machine"], "dirty_files": None,
-            "undecidable": None if rec["head_sha"] is not None else "head-missing",
-        })
-    if not ls_bad:
-        # 路径前缀对齐：优先取注册树的实际前缀（避免 `~` 与绝对路径两种形态并存）
-        base = sorted(registered_paths)[0].rsplit("/", 1)[0] if registered_paths else wt_root
-        for name in sorted(set(names)):
-            if name in registered_names:
+    if wt_ok:
+        for rec in records:
+            if rec["bare"]:
                 continue
             worktrees.append({
-                "path": f"{base}/{name}", "branch": None, "head_sha": None,
-                "detached": False, "locked": False, "prunable": False,
-                "registered": False, "machine": coords["machine"], "dirty_files": None,
-                "undecidable": None,
+                "path": rec["path"], "branch": rec["branch"], "head_sha": rec["head_sha"],
+                "detached": rec["detached"], "locked": rec["locked"], "prunable": rec["prunable"],
+                "registered": True, "machine": coords["machine"], "dirty_files": None,
+                "undecidable": None if rec["head_sha"] is not None else "head-missing",
             })
-    else:
-        worktrees.append({
-            "path": f"{wt_root}/<unregistered>", "branch": None, "head_sha": None,
-            "detached": False, "locked": False, "prunable": False, "registered": False,
-            "machine": coords["machine"], "dirty_files": None, "undecidable": "ls-unavailable",
-        })
-    attached = {r["branch"]: r["path"] for r in worktrees if r.get("registered") and r.get("branch")}
-    branches = []
-    for name, sha in _parse_target_refs(refs_panel):
-        f = facts(master_dir, sha) or {}
-        branches.append({
-            "name": name,
-            "tip_sha": sha,
-            "worktree_attached": name in attached,
-            "worktree_path": attached.get(name),
-            "merged_to_master": f.get("merged_to_master"),
-            "behind_master": f.get("behind_master"),
-            "subject": f.get("subject"),
-            "last_commit_unix": f.get("last_commit_unix"),
-            "undecidable": f.get("undecidable"),
-            "machine": coords["machine"],
-        })
-    return {"source": "observed", "branches": branches, "worktrees": worktrees,
-            "summary": _target_worktree_summary(worktrees)}
-
+        if ls_ok:
+            base = sorted(registered_paths)[0].rsplit("/", 1)[0] if registered_paths else wt_root
+            for name in sorted(set(names_ls)):
+                if name in registered_names:
+                    continue
+                worktrees.append({
+                    "path": f"{base}/{name}", "branch": None, "head_sha": None,
+                    "detached": False, "locked": False, "prunable": False,
+                    "registered": False, "machine": coords["machine"], "dirty_files": None,
+                    "undecidable": None,
+                })
+        else:
+            worktrees.append({
+                "path": f"{wt_root}/<unregistered>", "branch": None, "head_sha": None,
+                "detached": False, "locked": False, "prunable": False, "registered": False,
+                "machine": coords["machine"], "dirty_files": None, "undecidable": "ls-unavailable",
+            })
+    attached = ({r["branch"]: r["path"] for r in worktrees
+                 if r.get("registered") and r.get("branch")} if wt_ok else {})
+    branches = None
+    if panel_rcs["refs"] == 0:
+        branches = []
+        for name, sha in _parse_target_refs(refs_data):
+            f = facts(master_dir, sha) or {}
+            branches.append({
+                "name": name,
+                "tip_sha": sha,
+                "worktree_attached": (name in attached) if wt_ok else None,
+                "worktree_path": attached.get(name) if wt_ok else None,
+                "merged_to_master": f.get("merged_to_master"),
+                "behind_master": f.get("behind_master"),
+                "subject": f.get("subject"),
+                "last_commit_unix": f.get("last_commit_unix"),
+                "undecidable": f.get("undecidable"),
+                "machine": coords["machine"],
+            })
+    source = "observed" if not face_failures else "partial:" + ",".join(face_failures)
+    return {"source": source, "branches": branches,
+            "worktrees": worktrees if wt_ok else None,
+            "summary": _target_worktree_summary(worktrees) if wt_ok else None,
+            "faces": faces, "probe": probe}
 
 def fetch_target_branches(master_dir, remote=None, facts=None):
     """目标机 bare 仓分支面（兼容入口）。返回 (rows|None, source)。"""

@@ -13,6 +13,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import worktree_inventory  # noqa: E402
 
 
+def _probe_line(root="~/.aindops", name="proj", path=None):
+    path = path or f"{root}/repos/{name}.git"
+    return f"{worktree_inventory.REPO_MARK}|{root}|{name}|{path}"
+
+
+def _panel_out(refs=(), wt=(), ls=(), refs_rc=0, wt_rc=0, ls_rc=0):
+    lines = [
+        worktree_inventory.REFS_MARK, *refs, f"{worktree_inventory.REFS_MARK}-rc={refs_rc}",
+        worktree_inventory.WT_MARK, *wt, f"{worktree_inventory.WT_MARK}-rc={wt_rc}",
+        worktree_inventory.LS_MARK, *ls, f"{worktree_inventory.LS_MARK}-rc={ls_rc}",
+    ]
+    return "\n".join(lines)
+
+
+def _target_remote(panel, probe=None, probe_rc=0):
+    calls = []
+
+    def fake(host, user, script):
+        calls.append(script)
+        if worktree_inventory.REPO_MARK in script:
+            if probe_rc:
+                return probe_rc, "", "probe-failed"
+            return 0, probe if probe is not None else _probe_line(), ""
+        return 0, panel, ""
+
+    return fake, calls
+
+
 def test_branch_touched_changes_parses_and_excludes_archive(monkeypatch):
     """diff 输出解析：取 openspec/changes/<name>/ 直接子目录，排除 archive/。"""
     def fake_git(dirpath, *args):
@@ -250,15 +278,12 @@ def test_target_branches_three_class_projection(monkeypatch):
                         lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
     monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
     sha_a, sha_b, sha_c = "a" * 40, "b" * 40, "c" * 40
-    out = "\n".join([
-        worktree_inventory.REFS_MARK,
-        "feature/a|" + sha_a,
-        "feature/b|" + sha_b,
-        "feature/c|" + sha_c,
-        worktree_inventory.WT_MARK,
-        "worktree /w/a", "HEAD " + sha_a, "branch refs/heads/feature/a", "",
-    ])
-    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    out = _panel_out(
+        refs=["feature/a|" + sha_a, "feature/b|" + sha_b, "feature/c|" + sha_c],
+        wt=["worktree /w/a", "HEAD " + sha_a, "branch refs/heads/feature/a", ""],
+    )
+    remote, _ = _target_remote(out)
+    monkeypatch.setattr(worktree_inventory, "_remote_read", remote)
     facts = {
         sha_a: _tip_facts(merged_to_master=True, behind_master=0, subject="sa", last_commit_unix=1, undecidable=None),
         sha_b: _tip_facts(merged_to_master=True, behind_master=1, subject="sb", last_commit_unix=2, undecidable=None),
@@ -299,12 +324,9 @@ def test_target_branches_object_missing_is_undecidable(monkeypatch):
     monkeypatch.setattr(worktree_inventory, "_machine_coords",
                         lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
     monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
-    out = "\n".join([
-        worktree_inventory.REFS_MARK,
-        "feature/lost|" + "d" * 40,
-        worktree_inventory.WT_MARK,
-    ])
-    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    out = _panel_out(refs=["feature/lost|" + "d" * 40])
+    remote, _ = _target_remote(out)
+    monkeypatch.setattr(worktree_inventory, "_remote_read", remote)
     monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, sha: _tip_facts())
     rows, _ = worktree_inventory.fetch_target_branches(".")
     assert rows[0]["merged_to_master"] is None
@@ -385,29 +407,27 @@ def test_fetch_target_side_worktrees_detached_and_unregistered(monkeypatch):
                         lambda d: ({"machine": "m101", "host": "h", "ssh_user": "u"}, None))
     monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
     sha = "a" * 40
-    out = "\n".join([
-        worktree_inventory.REFS_MARK,
-        "feature/a|" + sha,
-        worktree_inventory.WT_MARK,
-        "worktree /root/.andops/worktrees/proj/feature/a",
-        "HEAD " + sha,
-        "branch refs/heads/feature/a",
-        "",
-        "worktree /root/.andops/worktrees/proj/master-t2-1",
-        "HEAD " + "b" * 40,
-        "detached",
-        "locked",
-        "",
-        "worktree /root/.andops/worktrees/proj/stale",
-        "HEAD " + "c" * 40,
-        "detached",
-        "prunable",
-        worktree_inventory.LS_MARK,
-        "feature",
-        "dev-notes",
-        "feature",
-    ])
-    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    out = _panel_out(
+        refs=["feature/a|" + sha],
+        wt=[
+            "worktree /root/.andops/worktrees/proj/feature/a",
+            "HEAD " + sha,
+            "branch refs/heads/feature/a",
+            "",
+            "worktree /root/.andops/worktrees/proj/master-t2-1",
+            "HEAD " + "b" * 40,
+            "detached",
+            "locked",
+            "",
+            "worktree /root/.andops/worktrees/proj/stale",
+            "HEAD " + "c" * 40,
+            "detached",
+            "prunable",
+        ],
+        ls=["feature", "dev-notes", "feature"],
+    )
+    remote, _ = _target_remote(out)
+    monkeypatch.setattr(worktree_inventory, "_remote_read", remote)
     facts = {sha: {"merged_to_master": True, "behind_master": 0, "subject": "s",
                    "last_commit_unix": 1, "undecidable": None}}
     monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, s: facts.get(s))
@@ -428,8 +448,8 @@ def test_fetch_target_side_worktrees_detached_and_unregistered(monkeypatch):
     assert side["branches"][0]["worktree_attached"] is True
 
 
-def test_target_root_repo_literal_is_aindops(monkeypatch):
-    """D-47：目标机 repo / worktree 根统一走 `TARGET_HOME_ROOT`（~/.aindops），不再出现旧根字面量。"""
+def test_target_side_repo_probe_new_root_and_stash_root(monkeypatch):
+    """F-187：repo 探测覆盖新旧根，命中新根后面板只取新根；stash 面仍走 D-47 单一根。"""
     captured = []
 
     monkeypatch.setattr(worktree_inventory, "_machine_coords",
@@ -438,22 +458,72 @@ def test_target_root_repo_literal_is_aindops(monkeypatch):
 
     def fake_remote(host, user, script):
         captured.append(script)
-        return 0, "\n".join([
-            worktree_inventory.REFS_MARK,
-            worktree_inventory.WT_MARK,
-            worktree_inventory.LS_MARK,
-        ]), ""
+        if worktree_inventory.REPO_MARK in script:
+            return 0, _probe_line(), ""
+        return 0, _panel_out(), ""
 
     monkeypatch.setattr(worktree_inventory, "_remote_read", fake_remote)
     monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, s: None)
 
     worktree_inventory.fetch_target_side(".")
-    assert "~/.aindops/repos/proj.git" in captured[-1]
-    assert "~/.andops" not in captured[-1]
+    assert "~/.aindops/repos/proj.git" in captured[0]
+    assert "~/.andops/repos/proj.git" in captured[0]
+    assert "~/.aindops/repos/proj.git" in captured[1]
+    assert "~/.andops" not in captured[1]
 
     worktree_inventory.fetch_target_stashes(".")
     assert "~/.aindops/repos/proj.git" in captured[-1]
     assert "~/.andops" not in captured[-1]
+
+
+def _target_side(monkeypatch, panel, probe=None, probe_rc=0):
+    monkeypatch.setattr(worktree_inventory, "_machine_coords",
+                        lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
+    monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
+    remote, calls = _target_remote(panel, probe=probe, probe_rc=probe_rc)
+    monkeypatch.setattr(worktree_inventory, "_remote_read", remote)
+    monkeypatch.setattr(worktree_inventory, "_branch_tip_facts", lambda d, s: None)
+    return worktree_inventory.fetch_target_side("."), calls
+
+
+def test_target_repo_missing_with_ssh_ok(monkeypatch):
+    """repo 不存在但 ssh rc=0 -> unobserved:repo-not-found（[禁止] 空集冒充）。"""
+    side, _ = _target_side(monkeypatch, _panel_out(), probe="")
+    assert side["source"] == "unobserved:repo-not-found"
+    assert side["branches"] is None and side["worktrees"] is None and side["summary"] is None
+
+
+def test_target_refs_rc_failure_is_partial_and_not_empty(monkeypatch):
+    """git 段失败但末段 echo 成功（复现现行 bug）-> refs 面 None + partial，不再产出 branches=[]。"""
+    panel = _panel_out(refs=["feature/a|" + "a" * 40], refs_rc=1)
+    side, _ = _target_side(monkeypatch, panel)
+    assert side["source"] == "partial:refs"
+    assert side["branches"] is None
+    assert side["faces"]["refs"]["reason"] == "rc=1"
+    assert side["worktrees"] is not None
+
+
+def test_target_worktrees_rc_failure_is_partial(monkeypatch):
+    """worktree 段失败 -> worktrees/summary None，refs 面照常。"""
+    panel = _panel_out(refs=["feature/a|" + "a" * 40], wt_rc=1)
+    side, _ = _target_side(monkeypatch, panel)
+    assert side["source"] == "partial:worktrees"
+    assert side["worktrees"] is None and side["summary"] is None
+    assert side["branches"] and side["branches"][0]["worktree_attached"] is None
+
+
+def test_target_repo_probe_hits_new_root_then_old_root(monkeypatch):
+    """旧根命中：probe 留痕 root/worktrees_root，worktrees 前缀随命中根。"""
+    for root in ("~/.aindops", "~/.andops"):
+        side, _ = _target_side(
+            monkeypatch,
+            _panel_out(wt=["worktree " + root + "/worktrees/proj/x", "HEAD " + "a" * 40, "detached"]),
+            probe=_probe_line(root=root),
+        )
+        assert side["source"] == "observed"
+        assert side["probe"]["root"] == root
+        assert side["probe"]["worktrees_root"] == root + "/worktrees/proj"
+        assert side["worktrees"][0]["path"].startswith(root + "/worktrees/proj/")
 
 
 def test_fetch_target_side_unobserved_and_ls_missing(monkeypatch):
@@ -466,16 +536,14 @@ def test_fetch_target_side_unobserved_and_ls_missing(monkeypatch):
     monkeypatch.setattr(worktree_inventory, "_machine_coords",
                         lambda d: ({"machine": "m", "host": "h", "ssh_user": "u"}, None))
     monkeypatch.setattr(worktree_inventory, "_project_namespace", lambda d: "proj")
-    out = "\n".join([
-        worktree_inventory.REFS_MARK,
-        worktree_inventory.WT_MARK,
-        "worktree /root/.andops/worktrees/proj/x",
-        "HEAD " + "d" * 40,
-        "detached",
-    ])
-    monkeypatch.setattr(worktree_inventory, "_remote_read", lambda *a, **k: (0, out, ""))
+    out = _panel_out(
+        wt=["worktree /root/.andops/worktrees/proj/x", "HEAD " + "d" * 40, "detached"],
+        ls_rc=1,
+    )
+    remote, _ = _target_remote(out)
+    monkeypatch.setattr(worktree_inventory, "_remote_read", remote)
     side = worktree_inventory.fetch_target_side(".")
-    assert side["source"] == "observed"
+    assert side["source"] == "partial:ls"
     assert side["summary"]["unregistered"] is None  # ls 子面未观测，[禁止] 记 0
     assert any(r["undecidable"] == "ls-unavailable" for r in side["worktrees"])
 
