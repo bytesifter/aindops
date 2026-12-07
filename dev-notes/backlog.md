@@ -68,10 +68,9 @@
 | D-40 | 已交付 | 已交付：§3.10 代码引用可定位两形态（地址式 / 嵌入式）+ 机械候选 / llm 分层判据（add-article-code-ref-addressability） | add-article-code-ref-addressability（归档 openspec/changes/archive/2026-11-29-add-article-code-ref-addressability，merge 0a872c4e887a110a94b9a510cffbf85d017ec321） | 2026-11-29 |
 | D-42 | 已交付 | 已交付：articles 产物形态 / 系列索引义务 / 存量豁免闭集与命名纪律（unify-articles-product-shape） | unify-articles-product-shape（归档 openspec/changes/archive/2026-11-29-unify-articles-product-shape，merge 0a872c4e887a110a94b9a510cffbf85d017ec321） | 2026-11-29 |
 | D-25 | 已拒绝 | 原批次放弃：拆分计量→D-44 / 自有预算→D-45；本批未产出，worktree 回收 | 理由：原批 2026.11.30-budget-and-slim-skill-context（dispatch 60d4c07d）未产出任何 change 工件，按原 Why 验收拿不出数；拆分承接 D-44（计量）/ D-45（自有预算）；分析报告 dev-notes/analysis/20261130-token-cost-anatomy/README.md | 2026-11-30 |
-| D-19 | 已交付(add-session-reclaim-trigger) | 会话回收触发面（宿主定时 + 会话面增量轮 + reclaim_trigger 声明） | change add-session-reclaim-trigger @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-session-reclaim-trigger/ | 2026-12-07 |
 | D-19 | 已交付 | 会话回收触发面（宿主定时 + 会话面增量轮 + reclaim_trigger 声明） | change add-session-reclaim-trigger @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-session-reclaim-trigger/ | 2026-12-07 |
 | D-22 | 已交付 | 在途迭代主动废弃（aind-feature-abandon + phase abandon） | change add-iteration-abandon-skill @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-iteration-abandon-skill/ | 2026-12-07 |
 
 
 **最后更新**：2026-12-07
-**版本**：e506
+**版本**：e505
