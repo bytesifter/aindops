@@ -10,8 +10,8 @@
 ## 要点（先看这里）
 
 - 本轮合并：1 个分支（`feature/converge-session-lifecycle`，6 个 change）；未合并：0
-- 归档：6 个 change；收口提交 / 发布：已提交、已推送（merge `2f1fdc71`）
-- 需要你处理 / 异常：无；单会话降级产生一个预期残留（本地 worktree + 分支，见生命周期对象清单）
+- 归档：6 个 change；收口提交 / 发布：已提交、已推送（merge `2f1fdc71`）；台账 6 条已关闭
+- 需要你处理 / 异常：无；单会话降级产生一个预期残留（本地 worktree + 分支，见生命周期对象清单）；T2 全绿（指纹 `1718625`）
 
 ## 合并门禁与合并
 
@@ -56,12 +56,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | `check --env test --json` `overall=pass`；`build` 零工作负载幂等成功；`up` 幂等确保 ns `aindops-master`；`down` 不可用 → 记「竞争环境」（本轮耗时不作基线） |
+| unit | 已执行 | aindops 837/837 pass；cli 126 pass + 2 skip（eslint 类跳过）；指纹 `1718625` |
+| integration（系统内） | 已执行 | systest/aindops 29/29 pass（指纹 `1718625`） |
+| e2e | 已执行 | 部署域全动词演练（build→up→check→smoke→recycle×2→entry-contract）1/1 pass（指纹 `1718625`） |
 
-- 集成验证在合并 / 归档 / 收口提交之后执行；失败不阻断收口，仅出报告驱动新迭代。
+- 集成验证在合并 / 归档 / 收口提交之后执行；三层全跑，无 T2 豁免。
+- 证据落 `dev-notes/governance/20261207-194500/evidence/`（unit ×2 / systest / e2e + `runs/` 3 目录，18 件）；隔离树 `master-t2-20261207-194500` @ `329cc79a`，收证后已按 §三 判据移除。
 
 ### T2 豁免（独立人工确认）
 
@@ -73,8 +74,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 | — |
-| `check_norms.py` | 待 T2 | — |
+| `check_issue_ledger.py` | rc=0 | 6 条 close 事件重放后面板一致 |
+| `check_norms.py` | rc=0 | 0 error / 11 存量 warning |
+| `check_core_snapshot.py` | rc=0 | 19 件快照对拍通过 |
 
 ## 生命周期对象清单
 
@@ -84,6 +86,7 @@
 | wt-1 | local-worktree | D:\code\andops\.agents\worktrees\converge-session-lifecycle | ephemeral | repo | admit | blocked | reclaim | null | 本地树保留；目标机树已移除 | blocked-host | null | null |
 | rr-1 | remote-ref | origin/feature/converge-session-lifecycle | ephemeral | repo | admit | reclaimed | reclaim | null | `git push --delete`，tip `098d09ce40d6f89d38d09716a1b9f9bb50429153` | null | null | null |
 | ch-1..6 | archived-change | openspec/changes/archive/2026-12-06-* | durable | repo | admit | kept | archive | null | 6 个 change 归档路径 | null | null | null |
+| ev-1 | test-evidence | dev-notes/governance/20261207-194500/evidence/ | durable | repo | admit | kept | collect | null | 18 件（unit ×2 / systest / e2e / runs ×3，指纹 `1718625`） | null | null | null |
 | ses-1 | session | 当前 admit 会话（宿主不支持自身 id 映射） | ephemeral | host | admit | blocked | archive-session | null | 单会话降级：会话为执行入口，无法自归档 | blocked-host | null | null |
 
 - 预期残留：单会话模式（同一会话先 feature 后切 master）产生「会话为执行入口」的本地 worktree / 分支 / 会话三行 `blocked-host`；[禁止] 计入异常，交 `aind-feature-discard` 兜底。
