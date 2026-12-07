@@ -232,6 +232,32 @@ def test_build_inventory_dsh_branch(monkeypatch):
     assert "dsh-projcache" in inv["source_reasons"]["sessions"]
 
 
+def test_inventory_summary_counts_and_unobserved_nulls():
+    """F-185：摘要 counts 与全量数组一致；未观测面保持 null，不折成 0。"""
+    inv = {
+        "master_dir": "D:/repo",
+        "sessions": [{"id": "a", "category": "attached", "time_idle": 1},
+                     {"id": "b", "category": "orphan", "time_idle": 2}],
+        "git_worktrees": [{"directory": "D:/repo"}],
+        "changes": [{"name": "c"}],
+        "unregistered_worktrees": None,
+        "target_branches": None,
+        "target_branch_summary": None,
+        "target_branches_source": "unobserved:repo-not-found",
+        "target_worktrees": None,
+        "target_worktree_summary": None,
+        "target_worktrees_source": "unobserved:repo-not-found",
+    }
+    summary = worktree_inventory.build_inventory_summary(inv, top_n=1)
+    assert summary["counts"]["sessions"]["total"] == len(inv["sessions"])
+    assert summary["counts"]["sessions"]["by_category"] == {"attached": 1, "orphan": 1}
+    assert summary["counts"]["git_worktrees"]["total"] == len(inv["git_worktrees"])
+    assert summary["counts"]["unregistered_worktrees"] is None
+    assert summary["counts"]["target_branches"]["summary"] is None
+    assert summary["counts"]["target_worktrees"]["summary"] is None
+    assert len(summary["top"]) == 1
+
+
 def test_attribute_session_boundaries_case_nested_adjacent():
     """归属对拍：大小写归一、内嵌 worktree 最长前缀、andops2 相邻前缀不误收。"""
     master = "D:/repo"

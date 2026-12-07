@@ -7,9 +7,11 @@ runs / raw+manifest / events / changes-archive。输出 JSON（字节 / 件数 /
 """
 
 import json
+import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_BUDGET = {
@@ -100,10 +102,34 @@ def load_budget(root: Path) -> dict | None:
     return budget or None
 
 
+def _atomic_write_json(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def main(argv: list[str] | None = None) -> int:
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+    import argparse
+
+    ap = argparse.ArgumentParser(description="仓库体积预算测量")
+    ap.add_argument("root", nargs="?", default=".", help="仓库根（缺省当前目录）")
+    ap.add_argument("--out", default=None, help="完整 JSON 落盘；stdout 仍输出摘要 + detail_path")
+    a = ap.parse_args(argv)
+    root = Path(a.root)
     result = measure(root, load_budget(root))
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    payload = {
+        "schema": "volume-report/v1",
+        "engine": "volume_report",
+        "as_of": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "root": str(root.resolve()),
+        **result,
+    }
+    if a.out:
+        _atomic_write_json(a.out, payload)
+        payload["detail_path"] = str(Path(a.out))
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 
 

@@ -2161,17 +2161,90 @@ def write_shards(inv: dict, out_dir: str) -> dict:
     return summary
 
 
+def _count_face(inv, face):
+    val = inv.get(face)
+    if val is None:
+        return None
+    if isinstance(val, list):
+        return {"total": len(val)}
+    return {"total": None}
+
+
+def build_inventory_summary(inv, detail_path=None, top_n=10):
+    """盘点摘要信封（D1）：有界计数 + top-N，明细只在 `--full` / `--out`。"""
+    sessions = inv.get("sessions") or []
+    by_cat = {}
+    for s in sessions:
+        key = s.get("category") or "unknown"
+        by_cat[key] = by_cat.get(key, 0) + 1
+    counts = {
+        "changes": _count_face(inv, "changes"),
+        "changes_registry": _count_face(inv, "changes_registry"),
+        "sessions": {"total": len(sessions), "by_category": by_cat},
+        "ghost_sessions": _count_face(inv, "ghost_sessions"),
+        "archived_sessions": _count_face(inv, "archived_sessions"),
+        "git_worktrees": _count_face(inv, "git_worktrees"),
+        "feature_branches": _count_face(inv, "feature_branches"),
+        "target_branches": {
+            "total": None if inv.get("target_branches") is None else len(inv["target_branches"]),
+            "summary": inv.get("target_branch_summary"),
+            "source": inv.get("target_branches_source"),
+        },
+        "target_worktrees": {
+            "total": None if inv.get("target_worktrees") is None else len(inv["target_worktrees"]),
+            "summary": inv.get("target_worktree_summary"),
+            "source": inv.get("target_worktrees_source"),
+        },
+        "stashes": _count_face(inv, "stashes"),
+        "unregistered_worktrees": _count_face(inv, "unregistered_worktrees"),
+    }
+    top = []
+    if top_n and sessions:
+        ordered = sorted(sessions, key=lambda s: s.get("time_idle") or 0, reverse=True)[:top_n]
+        top = [{"id": s.get("id"), "title": s.get("title"), "directory": s.get("directory"),
+                "category": s.get("category"), "time_idle": s.get("time_idle")} for s in ordered]
+    summary = {
+        "schema": "inventory-summary/v1",
+        "engine": "worktree_inventory",
+        "as_of": _iso_from_unix(time.time()),
+        "root": inv.get("master_dir"),
+        "counts": counts,
+    }
+    if detail_path:
+        summary["detail_path"] = str(detail_path)
+    if top:
+        summary["top"] = top
+    return summary
+
+
+def _atomic_write_json(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def main():
     ap = argparse.ArgumentParser(description="项目治理共享盘点模块")
     ap.add_argument("--project", required=True, help="当前应用 projectID（完整 id；仅为回退，优先按 master-dir 的 canonical 解析）")
     ap.add_argument("--master-dir", required=True, help="执行入口 worktree 目录（当前会话，须 master 分支）")
     ap.add_argument("--opencode", default="opencode", help="opencode 可执行文件路径")
-    ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--json", action="store_true", help="全量兼容别名（等同 --full；不带 --out / --output-dir）")
+    ap.add_argument("--full", action="store_true", help="输出全量 JSON（默认输出摘要）")
+    ap.add_argument("--out", default=None, help="全量 JSON 落盘；stdout 仍输出摘要 + detail_path")
+    ap.add_argument("--top", type=int, default=10, help="摘要 top-N（缺省 10；0 = 省略 top）")
     ap.add_argument("--only", default=None, help="对象类型清单（逗号分隔；闭集见 inventory-contract.md「范围过滤」节）")
     ap.add_argument("--item", action="append", default=None, help="点名对象 <type>:<id>（可重复；最左 ':' 切分）")
     ap.add_argument("--since", default=None, help="只保留近 N 天有活跃的对象（正整数）")
     ap.add_argument("--output-dir", default=None, help="分片输出目录（索引 + 逐对象文件；缺省为全量 stdout）")
     a = ap.parse_args()
+    if a.top < 0:
+        print("worktree_inventory：--top 必须 >= 0", file=sys.stderr)
+        return 2
+    if a.out and a.output_dir:
+        print("worktree_inventory：--out 与 --output-dir 互斥", file=sys.stderr)
+        return 2
 
     try:
         spec = build_filter_spec(a.only, a.item, a.since)
@@ -2209,6 +2282,12 @@ def main():
         if spec["since"] is not None:
             filter_face["since"] = spec["since"]
         inv["filter"] = filter_face
+    if a.out:
+        target = Path(a.out)
+        _atomic_write_json(target, inv)
+        print(json.dumps(build_inventory_summary(inv, detail_path=target, top_n=a.top),
+                         ensure_ascii=False, indent=2))
+        return 0
     if a.output_dir:
         summary = write_shards(inv, a.output_dir)
         if a.json:
@@ -2217,10 +2296,10 @@ def main():
             print(f"索引落盘：{summary['output_dir']}（对象 {summary['object_count']} 件；"
                   f"按对象读用 read_inventory_slice.py）")
         return 0
-    if a.json:
+    if a.full or a.json:
         print(json.dumps(inv, ensure_ascii=False, indent=2))
     else:
-        print(json.dumps(inv, ensure_ascii=False))
+        print(json.dumps(build_inventory_summary(inv, top_n=a.top), ensure_ascii=False, indent=2))
     return 0
 
 

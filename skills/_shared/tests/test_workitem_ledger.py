@@ -729,6 +729,19 @@ def _seed_query_fixture(root):
     _seed_events(root, events)
 
 
+def test_query_summary_counts_and_grouping(tmp_path):
+    """F-185：query 摘要计数 / 状态前缀分组 / top-N；filters 原值回显。"""
+    _seed_query_fixture(tmp_path)
+    rows = ledger.query_ledger(tmp_path, ledger_key="F", priority="P1")
+    summary = ledger.build_query_summary(rows, {"ledger": "F", "priority": "P1"}, tmp_path, top_n=1)
+    assert summary["count"] == len(rows) == 1
+    assert summary["filters"] == {"ledger": "F", "priority": "P1"}
+    assert summary["by_ledger"]["F"] == 1
+    assert all("(" not in key and "（" not in key for key in summary["by_status"])
+    assert summary["by_priority"]["P1"] == 1
+    assert len(summary["top"]) == 1
+
+
 def test_query_filters_and_sort(tmp_path):
     _seed_query_fixture(tmp_path)
     all_rows = ledger.query_ledger(tmp_path)

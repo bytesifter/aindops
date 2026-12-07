@@ -91,6 +91,8 @@
 
 ## 输出 JSON 结构
 
+默认输出为**摘要信封** `{schema, engine, as_of, root, detail_path?, counts, top?}`（`inventory-summary/v1`）；`--full` 输出下列全量；`--json` 为全量兼容别名；`--out <file>` 全量落盘且 stdout 回摘要 + `detail_path`；`--out` 与 `--output-dir` 互斥。体积报告 `volume_report.py` 只加信封与 `--out`，无 `--full`（无更深明细）。
+
 ```
 {
   projectID, project_id_source, master_dir, changes_source, session_source, idle_source, worktree_source,
@@ -288,6 +290,8 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 
 ## 版本记录
 
+- 2026-12-06：默认摘要信封（`schema` / `engine` / `as_of` / `root` / `detail_path` / `counts` / `top`）+ `--full` / `--out` / `--top`；`--json` 保留全量兼容（change `summarize-engine-output` / F-185）。
+
 - 2026-12-06：会话归属四值（`master` / `attached` / `ghost` / `orphan`）+ 宿主投影工作树 / `workingDirectory` 读取 + `ghost_sessions` 面与 `ghost_sessions_source` 三态 + 对象闭集补 `target_worktrees` / `ghost_sessions` 至 15 类（change `fix-worktree-session-attribution` / F-95）。
 - 2026-12-06：目标机取数面改为 repo 实存探测（候选根 × 候选仓名，`probe.repo_candidates` 留痕）+ 三段哨兵 rc + `source` 三态（`observed` / `partial:<faces>` / `unobserved:<reason>`）；`faces` 逐面记 `{rc, reason}`，失败面 `None` 不用空集冒充（change `fix-target-face-probe-path` / F-187）。
 
@@ -313,4 +317,4 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../read_inventory_slice.py（按对象读）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
 
 **最后更新**：2026-12-06
-**版本**：0.7
+**版本**：0.8

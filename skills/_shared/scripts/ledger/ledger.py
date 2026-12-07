@@ -145,6 +145,48 @@ def query_ledger(
     return rows
 
 
+def build_query_summary(rows, filters, root, top_n=10):
+    """query 摘要信封（F-185）：计数 / 分组 / top-N，明细走 `--full` 或 `--out`。"""
+    by_status = {}
+    by_priority = {key: 0 for key in ("P0", "P1", "P2", "未知")}
+    by_ledger = {key: 0 for key in LEDGER_KEYS}
+    for row in rows:
+        ledger_key = str(row.get("ledger") or "")
+        if ledger_key in by_ledger:
+            by_ledger[ledger_key] += 1
+        status_key = re.split(r"[（(]", str(row.get("status") or ""))[0].strip() or "未知"
+        by_status[status_key] = by_status.get(status_key, 0) + 1
+        priority = str(row.get("priority") or "")
+        by_priority[priority if priority in ("P0", "P1", "P2") else "未知"] += 1
+    summary = {
+        "schema": "ledger-query-summary/v1",
+        "engine": "ledger.query",
+        "as_of": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "root": str(root),
+        "count": len(rows),
+        "by_ledger": by_ledger,
+        "by_status": by_status,
+        "by_priority": by_priority,
+        "filters": {k: v for k, v in filters.items() if v is not None},
+    }
+    if top_n:
+        ordered = sorted(rows, key=lambda r: int(r.get("total") or -1), reverse=True)[:top_n]
+        summary["top"] = [
+            {"id": r.get("id"), "ledger": r.get("ledger"), "status": r.get("status"),
+             "priority": r.get("priority"), "total": r.get("total")}
+            for r in ordered
+        ]
+    return summary
+
+
+def _atomic_write_json(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def ledger_stats(root: Path) -> dict:
     """吞吐锚（D-11）：开放数 / 状态分布 / 按月净增（register）/ 在途数 / 派发批次链。"""
     open_count = {key: 0 for key in LEDGER_KEYS}
@@ -1775,6 +1817,9 @@ def main(argv: list[str] | None = None) -> int:
     p_q.add_argument("--priority", choices=["P0", "P1", "P2"], default=None, help="优先级过滤")
     p_q.add_argument("--min-total", dest="min_total", type=int, default=None, help="评分下限过滤")
     p_q.add_argument("--id", dest="ids", action="append", default=None, help="编号过滤（可重复）")
+    p_q.add_argument("--full", action="store_true", help="输出全量 rows（默认摘要）")
+    p_q.add_argument("--out", default=None, help="全量 rows 落盘；stdout 输出摘要 + detail_path")
+    p_q.add_argument("--top", type=int, default=10, help="摘要 top-N（缺省 10；0 = 省略 top）")
 
     p_st = sub.add_parser("stats", help="台账吞吐锚（D-11）：开放数 / 状态分布 / 月净增 / 在途 / 派发链")
     p_st.add_argument("--root", default=".", help="仓库根")
@@ -1955,6 +2000,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result["invariants_ok"] else 1
 
     if args.command == "query":
+        if args.top < 0:
+            print("ledger：--top 必须 >= 0", file=sys.stderr)
+            return 2
         rows = query_ledger(
             Path(args.root),
             ledger_key=args.ledger,
@@ -1964,7 +2012,21 @@ def main(argv: list[str] | None = None) -> int:
             min_total=args.min_total,
             ids=args.ids,
         )
-        print(json.dumps({"rows": rows, "count": len(rows)}, ensure_ascii=False, indent=2))
+        filters = {
+            "ledger": args.ledger, "status": args.status, "domain": args.domain,
+            "priority": args.priority, "min_total": args.min_total, "ids": args.ids,
+        }
+        if args.out:
+            _atomic_write_json(args.out, {"rows": rows, "count": len(rows)})
+            summary = build_query_summary(rows, filters, args.root, top_n=args.top)
+            summary["detail_path"] = str(Path(args.out))
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+            return 0
+        if args.full:
+            print(json.dumps({"rows": rows, "count": len(rows)}, ensure_ascii=False, indent=2))
+            return 0
+        print(json.dumps(build_query_summary(rows, filters, args.root, top_n=args.top),
+                         ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "stats":
