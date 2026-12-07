@@ -90,6 +90,8 @@
 
 [必须] 对未合并 master 的分支：分支 [必须] 保留（change in-progress → 迭代在飞；否则待合并 pending_merge，**合并门禁与 feature→master 合并归 `aind-feature-admit`**）；其沙箱与会话按会话闲置判定回收（recycle：opencode 回收沙箱 + 会话；dsh 回收沙箱并归档会话；保留分支）。
 
+[必须] **幽灵会话候选义务**：宿主投影仍记录、但工作树已不在磁盘或不在 git 注册的 top-level 会话（盘点 `ghost_sessions`），[必须] 入治理报告 `## 幽灵会话（工作树已不在磁盘）` 稳定小节；归档仅当 `session_dir_present=true`；`false` 记 `blocked-host` 并交 `aind-feature-discard`，本 skill 不实删，[禁止] 以「会话目录不存在」自证会话不存在。
+
 ## 六、change 状态门控
 
 [必须] 以 openspec change 状态门控**分支**处置：change in-progress → 其关联分支 [禁止] 清理（迭代在飞）；complete / archived → 分支可进入终端态 / 待合并判定。孤儿对象（无 change）按代码状态判定（已合并=完成可清理，未合并=待合并保留），会话仍按 §五 闲置单独判定。
@@ -114,7 +116,7 @@
 
 [必须] 每次治理产出**环境治理报告**并落盘。[必须] 报告**分两次写同一文件**：**总览节**在动手前先落盘 → 固化/清理 → **结果节**动手后补落（保证「会话删除前总览已在盘上」）。结果节补落后、报告视为完成之前，[必须] 跑 `python skills/_shared/tests/check_report_schema.py --type governance --report <本报告>`；非零即停并补写（判据见 `./norms/core/report-contract.md` §五，本节只写调用点、不复述判据）。
 
-[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告按**受众三面**落点（`norms/core/AGENTS-writing.md` §11.1）：**人读面**（要点 / 总览 / 残区 / 图例）可自由排布，**交接面**（契约小节 `## 候选对象（未合并）` / `## 派生残留（无主）` / `## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` / `## 已归档会话（可删候选）` / `## stash 残留`）稳定、[禁止] 改动；机器读面 = 无。
+[必须] 报告**结构**（总览节与结果节的小节、表格）以 `../../_shared/templates/governance-report.md` 为**唯一权威**；本文件不复述结构，只定义规则。[必须] 报告按**受众三面**落点（`norms/core/AGENTS-writing.md` §11.1）：**人读面**（要点 / 总览 / 残区 / 图例）可自由排布，**交接面**（契约小节 `## 候选对象（未合并）` / `## 派生残留（无主）` / `## 已合并载体残留（无主）` / `## 目标机分支残留（无主）` / `## 已归档会话（可删候选）` / `## 幽灵会话（工作树已不在磁盘）` / `## 目标机游离工作树（detached / 非工作树目录）` / `## stash 残留`）稳定、[禁止] 改动；机器读面 = 无。
 
 [必须] **盘点取源记法 `inventory_source`**：报告头部「数据面」行 [必须] 记盘点取源——复用最近一份盘点报告 → `inventory_source=reuse:<报告路径>`；未命中而自跑引擎 → `inventory_source=self-run:<原因>`。取值口径见 §四 的审计义务与 `../SKILL.md` 的委托段，本文件不复述判定顺序。
 

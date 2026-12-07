@@ -69,6 +69,8 @@
 | 会话（`host` 对象） | 本 skill | `archive_session` 直驱（传 `wait_cleanup_ms` 有界等待）→ 复核 `archivedSessionIds` → 结果入报告；`cleanup` 只陈述状态，**不当作工作树已删的证据**。宿主拒绝记「宿主拒绝」；无该工具记「通道不可用」并回退宿主 UI 交人（保留 `blocked-host`），[禁止] 交给只读的 `aind-env-tidy` |
 | 本地工作树 / 本地分支 | 本 skill | 先按 `../../_shared/references/safety-redlines.md` §三 判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；删除**载体无关**（`git worktree remove` 或宿主受控入口，选定一个后 [禁止] 混用）；本地分支删除前 [必须] 摘除 upstream 误拒（`--unset-upstream` → `branch -d`，`-d` 仍把关，全程 [禁止] `-D` / `--force`） |
 
+[必须] **会话前置（工作树删除前）**：删除工作树前 [必须] 同时满足——① 盘点 `data_plane.attribution` 为 `ok`（`partial` / `degraded` 即停删）；② DSH 宿主另要求 `ghost_sessions_source` 为 `observed`（`partial` / `unobserved:project-*` 即停删；`unobserved:not-dsh-host` 按 OpenCode 既有 `session_source` 口径判）；③ 该工作树的归属会话已归档（`archivedSessionIds` 命中 / `sessions[].archived=true`），或归属面确无活跃会话（`worktree_to_session` 无该工作树行且 `ghost_sessions` 无该工作树行、宿主投影无该工作树关联）；④ 报告并列工作树路径 / 宿主会话 id / 归属记因。归属面或幽灵面降级 → 保留载体，C 行记 `blocked-host` 并交 `aind-feature-discard`；[禁止] 以 `~/.dsh/sessions` 无目录或 `worktree_to_session` 空表自证「会话不存在」——[禁止] 以无目录 / 无映射自证不存在。
+
 ### 五.1 目标机基线对齐（目标机侧回收前置）
 
 [必须] 目标机 git 侧动作（工作树移除 / 分支 ref 删除）之前执行基线对齐；判据与归因的唯一正文在 `../../_shared/references/reclaim-contract.md` §二（分支可删性 = 对**本地** master 的 ancestor 成立），本节只写编排：

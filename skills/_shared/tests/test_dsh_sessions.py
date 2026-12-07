@@ -177,6 +177,111 @@ def test_scan_attribution_partial_and_single_dir(tmp_path, monkeypatch):
     assert reasons["attribution"] == "degraded:single-dir"
 
 
+def test_read_projections_reads_worktree_and_working_directory(tmp_path):
+    """新旧 schema worktree 关联与 workingDirectory 进入投影记录；冲突取新并留痕。"""
+    home, proj, cache = _setup(tmp_path)
+    sid = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    old_wt = r"D:\code\andops\.agents\worktrees\old-a"
+    new_wt = r"D:\code\andops\.agents\worktrees\new-b"
+    rec = {
+        "record": {
+            "identity": {"cwd": r"D:\code\andops"},
+            "rows": {
+                "title": {"val": "t"},
+                "workingDirectory": {"val": new_wt},
+                "worktree": {"val": {"created": [
+                    {"worktree": {"path": old_wt, "branch": "feature/old"}, "owned": False}
+                ]}},
+                "forgeWorktree": {"val": {"created": [
+                    {"worktree": {"path": new_wt, "branch": "feature/new"}, "owned": True}
+                ]}},
+                "timeContext": {"val": {"lastMessageTime": 12345}},
+            },
+        }
+    }
+    (cache / f"{sid}.json").write_text(json.dumps(rec), encoding="utf-8")
+    projections, unreadable = dsh_sessions.read_projections(home)
+    p = projections[sid]
+    assert p["working_directory"] == new_wt
+    assert p["worktree_path"] == new_wt          # 冲突取新
+    assert p["worktree_branch"] == "feature/new"
+    assert p["worktree_owned"] is True
+    assert p["last_activity"] == 12345
+    assert p["worktree_conflict"] is True
+    assert unreadable == 0
+
+
+def test_scan_uses_host_worktree_and_keeps_working_directory(tmp_path, monkeypatch):
+    """归属字段：宿主工作树优先于目录映射；working_directory 保留真实 cwd。"""
+    home, proj, cache = _setup(tmp_path)
+    sid = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    _add(proj, f"session-{sid}")
+    wt = r"D:\code\andops\.agents\worktrees\wt-host"
+    (cache / f"{sid}.json").write_text(json.dumps({
+        "record": {"identity": {"cwd": r"D:\code\andops"}, "rows": {
+            "title": {"val": "t"},
+            "workingDirectory": {"val": wt},
+            "worktree": {"val": {"created": [
+                {"worktree": {"path": wt, "branch": "feature/host"}, "owned": False}
+            ]}},
+        }}
+    }), encoding="utf-8")
+    frames = {proj / f"session-{sid}" / "session.v4.jsonl.zstd": {"cwd": r"D:\code\andops"}}
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: frames.get(Path(p)))
+    sessions, reasons = dsh_sessions.build_sessions({proj: r"D:\code\andops"}, home=home)
+    row = sessions[0]
+    assert row["directory"] == dsh_source.normalize(wt)
+    assert row["host_worktree"] == dsh_source.normalize(wt)
+    assert row["working_directory"] == dsh_source.normalize(wt)
+    assert row["worktree_branch"] == "feature/host"
+    assert row["attribution_source"] == "host-worktree"
+
+
+def test_scan_projection_only_record(tmp_path, monkeypatch):
+    """投影有、会话目录无 -> projection_only 记录（session_dir_present=false），不进 active。"""
+    home, proj, cache = _setup(tmp_path)
+    sid = "5a3779e1-6147-41f7-9a5b-8c657590e691"
+    wt = r"D:\code\andops\.agents\worktrees\gone"
+    (cache / f"{sid}.json").write_text(json.dumps({
+        "record": {"identity": {"cwd": wt}, "rows": {
+            "title": {"val": "gone"},
+            "workingDirectory": {"val": wt},
+            "worktree": {"val": {"created": [
+                {"worktree": {"path": wt, "branch": "feature/gone"}, "owned": False}
+            ]}},
+        }}
+    }), encoding="utf-8")
+    monkeypatch.setattr(dsh_source, "read_first_frame", lambda p: None)
+    active, archived, projection_only, reasons = dsh_sessions.scan(
+        {proj: r"D:\code\andops"}, home=home, project_root=r"D:\code\andops"
+    )
+    assert active == [] and archived == []
+    assert len(projection_only) == 1
+    row = projection_only[0]
+    assert row["id"] == sid and row["session_dir_present"] is False
+    assert row["host_worktree"] == dsh_source.normalize(wt)
+    assert reasons.get("projection-only") == "1"
+
+
+def test_scan_projection_reasons_cache_missing_and_unreadable(tmp_path):
+    """投影记因：cache-missing / unreadable:<n>，不静默吞。"""
+    home = tmp_path / "dsh"
+    sessions_root = home / "sessions" / dsh_source.mangled_name(r"D:\code\andops")
+    sessions_root.mkdir(parents=True)
+    _active, _archived, _po, reasons = dsh_sessions.scan(
+        {sessions_root: r"D:\code\andops"}, home=home
+    )
+    assert reasons.get("projection") == "cache-missing"
+
+    cache = home / "storages" / "session_projcache" / "sessions"
+    cache.mkdir(parents=True)
+    (cache / "5a3779e1-6147-41f7-9a5b-8c657590e691.json").write_text("{not-json", encoding="utf-8")
+    _a, _b, _c, reasons = dsh_sessions.scan(
+        {sessions_root: r"D:\code\andops"}, home=home
+    )
+    assert reasons.get("projection") == "unreadable:1"
+
+
 def test_project_session_dirs_includes_orphaned_worktree_dir(tmp_path):
     """F-157：已回收工作树的会话目录仍在枚举面；相邻项目按分隔符边界排除。"""
     home = tmp_path / "dsh"

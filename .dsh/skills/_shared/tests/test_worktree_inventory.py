@@ -220,7 +220,7 @@ def test_build_inventory_dsh_branch(monkeypatch):
     monkeypatch.setattr(
         worktree_inventory.dsh_sessions,
         "scan",
-        lambda dirs, project_root=None: ([], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
+        lambda dirs, project_root=None: ([], [], [], {"source": "dsh-projcache", "projection": "cache-miss"}),
     )
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
@@ -232,6 +232,106 @@ def test_build_inventory_dsh_branch(monkeypatch):
     assert "dsh-projcache" in inv["source_reasons"]["sessions"]
 
 
+def test_build_inventory_ghost_face_and_attribution(tmp_path, monkeypatch):
+    """四值 category + ghost_sessions 面 + worktree_to_session 子目录聚合（F-95）。"""
+    master = str(tmp_path)
+    live = str(tmp_path / ".agents" / "worktrees" / "wt-live")
+    gone = str(tmp_path / ".agents" / "worktrees" / "wt-gone")
+    unreg = str(tmp_path / ".agents" / "worktrees" / "wt-unreg")
+    (tmp_path / ".agents" / "worktrees" / "wt-live").mkdir(parents=True)
+    (tmp_path / ".agents" / "worktrees" / "wt-unreg").mkdir(parents=True)
+    sessions = [
+        {"id": "s-master", "directory": master + "/docs", "time_idle": 1},
+        {"id": "s-live", "directory": live, "host_worktree": live,
+         "working_directory": live, "worktree_branch": "feature/a", "time_idle": 2},
+        {"id": "s-sub", "directory": live + "/sub", "working_directory": live + "/sub", "time_idle": 3},
+        {"id": "s-gone", "directory": gone, "host_worktree": gone, "time_idle": 4},
+        {"id": "s-unreg", "directory": unreg, "host_worktree": unreg, "time_idle": 5},
+    ]
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
+    monkeypatch.setattr(
+        worktree_inventory.dsh_source, "project_session_dirs",
+        lambda d: ({Path("D:/proj"): master}, None),
+    )
+    monkeypatch.setattr(
+        worktree_inventory.dsh_sessions, "scan",
+        lambda dirs, project_root=None: (sessions, [], [], {"attribution": "ok"}),
+    )
+    live_n = worktree_inventory.dsh_source.normalize(live)
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [
+        {"directory": worktree_inventory.dsh_source.normalize(master), "branch": "master", "head": "h1"},
+        {"directory": live_n, "branch": "feature/a", "head": "h2"},
+    ])
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_target_side", lambda d: {
+        "source": "observed", "branches": [], "worktrees": [], "summary": None,
+        "faces": {}, "probe": {},
+    })
+    monkeypatch.setattr(worktree_inventory, "fetch_stashes", lambda d: ([], "unobserved:not-dsh-host"))
+    monkeypatch.setattr(worktree_inventory, "probe_worktree_state",
+                        lambda d: {"dirty_files": 0, "in_merge": False})
+    monkeypatch.setattr(worktree_inventory, "ahead_behind", lambda *a, **k: {"ahead": 0, "behind": 0})
+    monkeypatch.setattr(worktree_inventory, "merged_into_master", lambda *a, **k: False)
+    monkeypatch.setattr(worktree_inventory, "commit_subjects", lambda *a, **k: [])
+    monkeypatch.setattr(worktree_inventory, "origin_counterpart", lambda *a, **k: None)
+    monkeypatch.setattr(worktree_inventory, "ref_committerdate", lambda *a, **k: None)
+    monkeypatch.setattr(worktree_inventory, "worktree_change_tasks", lambda d: (None, None))
+
+    inv = worktree_inventory.build_inventory("", master)
+    by = {s["id"]: s for s in inv["sessions"]}
+    assert by["s-master"]["category"] == "master"
+    assert by["s-live"]["category"] == "attached"
+    assert by["s-sub"]["category"] == "attached" and by["s-sub"]["worktree_path"] == worktree_inventory.dsh_source.normalize(live)
+    assert by["s-gone"]["category"] == "ghost" and by["s-gone"]["ghost_kind"] == "both"
+    assert by["s-unreg"]["category"] == "ghost" and by["s-unreg"]["ghost_kind"] == "worktree-unregistered"
+    assert [g["id"] for g in inv["ghost_sessions"]] == ["s-gone", "s-unreg"]
+    assert inv["ghost_sessions_source"] == "observed"
+    assert "s-gone" not in inv["correlations"]["orphans"]["sessions"]
+    live_row = next(r for r in inv["correlations"]["worktree_to_session"] if r["directory"] == live_n)
+    assert live_row["session_count"] == 2  # live + 子目录会话
+    filtered, _faces, _missing = worktree_inventory.apply_filter(
+        inv, {"only": ["ghost_sessions"], "item": [], "since": None}
+    )
+    assert "ghost_sessions" in filtered and "ghost_sessions_source" in filtered
+
+
+def test_build_inventory_ghost_source_states_and_filter_count(monkeypatch):
+    """ghost_sessions_source 三态：observed 空集 / partial / unobserved；过滤闭集 15 类。"""
+    monkeypatch.setattr(worktree_inventory, "fetch_changes", lambda *a, **k: ([], "cli"))
+    monkeypatch.setattr(worktree_inventory.dsh_source, "detect_host", lambda d: "dsh")
+    monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
+    monkeypatch.setattr(worktree_inventory, "fetch_target_side", lambda d: {
+        "source": "observed", "branches": [], "worktrees": [], "summary": None,
+        "faces": {}, "probe": {},
+    })
+    monkeypatch.setattr(worktree_inventory, "fetch_stashes", lambda d: ([], "unobserved:not-dsh-host"))
+
+    monkeypatch.setattr(worktree_inventory.dsh_source, "project_session_dirs",
+                        lambda d: (None, "project-dir-missing"))
+    inv = worktree_inventory.build_inventory("", "D:/repo")
+    assert inv["ghost_sessions_source"] == "unobserved:project-dir-missing"
+    assert inv["ghost_sessions"] is None
+
+    monkeypatch.setattr(worktree_inventory.dsh_source, "project_session_dirs",
+                        lambda d: ({Path("D:/proj"): "D:/repo"}, None))
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan",
+                        lambda dirs, project_root=None: ([], [], [], {"attribution": "ok"}))
+    inv = worktree_inventory.build_inventory("", "D:/repo")
+    assert inv["ghost_sessions_source"] == "observed"
+    assert inv["ghost_sessions"] == []
+
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan",
+                        lambda dirs, project_root=None: ([], [], [], {"projection": "cache-miss"}))
+    inv = worktree_inventory.build_inventory("", "D:/repo")
+    assert inv["ghost_sessions_source"].startswith("partial:projection")
+
+    assert len(worktree_inventory.FILTER_TYPES) == 15
+    assert "ghost_sessions" in worktree_inventory.FILTER_TYPES
+    assert worktree_inventory.FACE_SOURCE_KEYS["ghost_sessions"] == "ghost_sessions_source"
+
+
 def test_capability_na_and_read_failure(monkeypatch):
     """能力登记表消费：写 / 注册表能力缺失 -> N/A；读能力存在但失败 -> 红（fail-closed）。"""
     # 1) DSH：无宿主 worktree 注册表（写能力缺失）-> unregistered_worktrees=null，不构造空表差集
@@ -241,7 +341,7 @@ def test_capability_na_and_read_failure(monkeypatch):
         worktree_inventory.dsh_source, "project_session_dirs",
         lambda d: ({Path("D:/proj"): "D:/repo"}, None),
     )
-    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan", lambda dirs, project_root=None: ([], [], {}))
+    monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan", lambda dirs, project_root=None: ([], [], [], {}))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
     dsh_inv = worktree_inventory.build_inventory("", "D:/repo")
@@ -656,7 +756,7 @@ def test_build_inventory_emits_data_plane(monkeypatch):
     monkeypatch.setattr(worktree_inventory.dsh_source, "project_session_dirs",
                         lambda d: ({Path("D:/proj"): "D:/repo"}, None))
     monkeypatch.setattr(worktree_inventory.dsh_sessions, "scan",
-                        lambda dirs, project_root=None: ([], [], {"attribution": "ok"}))
+                        lambda dirs, project_root=None: ([], [], [], {"attribution": "ok"}))
     monkeypatch.setattr(worktree_inventory, "fetch_git_worktrees", lambda d: [])
     monkeypatch.setattr(worktree_inventory, "fetch_feature_branches", lambda d: [])
     inv = worktree_inventory.build_inventory("", "D:/repo")

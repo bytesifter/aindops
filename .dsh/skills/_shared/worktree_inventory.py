@@ -289,7 +289,8 @@ def _normalize_session(s):
         "parent_id": s.get("parent_id", s.get("parentID")),
     }
     # 可选键（DSH 源与未来宿主）：存在才透传，OpenCode 形状保持原样
-    for key in ("archived", "source", "idle_source"):
+    for key in ("archived", "source", "idle_source", "host_worktree", "working_directory",
+                "worktree_branch", "attribution_source", "session_dir_present", "on_disk"):
         if key in s:
             out[key] = s[key]
     return out
@@ -1395,6 +1396,89 @@ def branch_change_tasks(master_dir, branch, name):
     return {**parse_tasks_md(out), "source": "branch-tasks-md"}
 
 
+def _attribute_session(directory, host_worktree, master_dir_n, wt_dir_set, project_wt_prefix):
+    """归属判定（D2/D3）：返回 category / worktree_path / registered / on_disk / ghost_kind。
+
+    先按宿主工作树（或目录）在注册 worktree 集合内取最长前缀；宿主声明属本项目
+    worktree 命名空间但磁盘缺失或未注册 -> ghost；否则 master（含普通子目录）/
+    attached / orphan。
+    """
+    master_key = norm_key(master_dir_n)
+    project_key = norm_key(project_wt_prefix or "")
+    wt_keys = {norm_key(p): p for p in wt_dir_set if p}
+    base_key = norm_key(host_worktree or directory or "")
+    matched = None
+    for k, p in wt_keys.items():
+        if base_key == k or base_key.startswith(k + "/"):
+            if matched is None or len(k) > len(norm_key(matched)):
+                matched = p
+    on_disk = os.path.isdir(host_worktree) if host_worktree else None
+    registered = (norm_key(host_worktree) in wt_keys) if host_worktree else None
+    in_project_ns = bool(
+        host_worktree and project_key
+        and (norm_key(host_worktree) == project_key
+             or norm_key(host_worktree).startswith(project_key + "/"))
+    )
+    ghost_kind = None
+    if host_worktree and in_project_ns and (not on_disk or not registered):
+        if not on_disk and not registered:
+            ghost_kind = "both"
+        elif not on_disk:
+            ghost_kind = "worktree-missing"
+        else:
+            ghost_kind = "worktree-unregistered"
+        return {
+            "category": "ghost", "worktree_path": host_worktree,
+            "worktree_registered": registered, "on_disk": on_disk, "ghost_kind": ghost_kind,
+        }
+    if matched:
+        if norm_key(matched) == master_key:
+            return {
+                "category": "master", "worktree_path": master_dir_n,
+                "worktree_registered": True, "on_disk": True, "ghost_kind": None,
+            }
+        return {
+            "category": "attached", "worktree_path": matched,
+            "worktree_registered": True, "on_disk": True, "ghost_kind": None,
+        }
+    if directory and (norm_key(directory) == master_key
+                      or norm_key(directory).startswith(master_key + "/")):
+        return {
+            "category": "master", "worktree_path": master_dir_n,
+            "worktree_registered": True, "on_disk": True, "ghost_kind": None,
+        }
+    return {
+        "category": "orphan", "worktree_path": None,
+        "worktree_registered": None, "on_disk": None, "ghost_kind": None,
+    }
+
+
+def _ghost_row(s, session_dir_present):
+    """幽灵会话行（D4 字段：工作树路径 / 磁盘 / git 注册 / 归属记因）。"""
+    last = s.get("time_idle")
+    idle_days = None
+    if isinstance(last, (int, float)):
+        idle_days = round((time.time() - float(last) / 1000.0) / 86400.0, 2)
+    return {
+        "id": s.get("id"),
+        "title": s.get("title") or "",
+        "parent_id": s.get("parent_id"),
+        "host_worktree": s.get("host_worktree") or s.get("directory"),
+        "working_directory": s.get("working_directory"),
+        "worktree_branch": s.get("worktree_branch"),
+        "directory": s.get("directory"),
+        "session_dir_present": session_dir_present,
+        "on_disk": s.get("on_disk"),
+        "registered_in_git": s.get("worktree_registered"),
+        "ghost_kind": s.get("ghost_kind"),
+        "archived": s.get("archived"),
+        "time_idle": last,
+        "idle_days": idle_days,
+        "source": s.get("source"),
+        "idle_source": s.get("idle_source"),
+    }
+
+
 def build_inventory(project, master_dir, opencode_bin="opencode", project_source="arg"):
     """组装项目盘点 JSON（四对象 + 关联 + 载体感知活跃字段）。master_dir 为执行入口（当前会话，须 master 分支）。
 
@@ -1408,17 +1492,24 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     host = dsh_source.detect_host(master_dir)
     # 归档会话候选面（task 2.3）：非 DSH 宿主无 `archivedSessionIds` 概念 -> 未观测
     archived_sessions, archived_sessions_source = None, "unobserved:not-dsh-host"
+    projection_only = []
+    ghost_sessions_source = "unobserved:not-dsh-host"
     if host == "dsh":
         # DSH 源链：会话按宿主目录集（master ∪ `.agents/worktrees/*`）聚合，
         # 归属以会话目录为准（F-52）；目录集不可得即 fail-closed 记因。
         dirs, dirs_reason = dsh_source.project_session_dirs(master_dir)
         if dirs:
-            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(
+            sessions, archived_sessions, projection_only, dsh_reasons = dsh_sessions.scan(
                 dirs, project_root=master_dir
             )
             session_source = "dsh"
             archived_sessions_source = "dsh"
             attribution = dsh_reasons.get("attribution", "ok")
+            ghost_sessions_source = "observed"
+            if dsh_reasons.get("projection"):
+                ghost_sessions_source = "partial:projection-" + str(dsh_reasons["projection"])
+            elif attribution not in ("ok",):
+                ghost_sessions_source = "partial:attribution-gap:" + str(attribution)
             if dsh_reasons:
                 _SOURCE_REASONS["sessions"] = "; ".join(
                     f"{k}={v}" for k, v in sorted(dsh_reasons.items())
@@ -1428,6 +1519,10 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             session_source = "dsh-failed:" + str(dirs_reason or "unknown")
             attribution = "degraded:" + str(dirs_reason or "unknown")
             archived_sessions_source = "unobserved:project-" + str(dirs_reason or "unknown")
+            _reason = str(dirs_reason or "unknown")
+            ghost_sessions_source = "unobserved:" + (
+                _reason if _reason.startswith("project-") else "project-" + _reason
+            )
         worktrees_api = []
         worktree_source = "git"
         idle_source = "file-mtime" if session_source == "dsh" else "unknown"
@@ -1455,24 +1550,41 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     master_dir_n = normalize(master_dir)
     change_by_name = {c["name"]: c for c in changes}
 
-    # worktree 目录集合（会话归属判定：master / attached / orphan）
+    # worktree 目录集合（会话归属判定：master / attached / ghost / orphan）
     wt_dirs = {normalize(w.get("directory", "")) for w in git_worktrees if w.get("directory")}
+    project_wt_prefix = str(Path(master_dir) / ".agents" / "worktrees")
 
-    # 会话归一化（category: master=master worktree 目录 / attached=其他 worktree / orphan=无有效归属含空目录）
+    # 会话归一化（category: master / attached / ghost / orphan；归属按 D2/D3）
     normalized_sessions = []
     for s in sessions:
         n = _normalize_session(s)
-        directory = n["directory"]
-        if directory and directory == master_dir_n:
-            category = "master"
-        elif directory and directory in wt_dirs:
-            category = "attached"
-        else:
-            category = "orphan"
-        n["category"] = category
+        attr = _attribute_session(
+            n["directory"], n.get("host_worktree"), master_dir_n, wt_dirs, project_wt_prefix,
+        )
+        n.update(attr)
+        n.setdefault("session_dir_present", True)
         if not n.get("projectID"):
             n["projectID"] = project
         normalized_sessions.append(n)
+
+    # 幽灵会话面（D4）：活跃 ghost + 投影有目录无的 ghost；未观测 -> null
+    ghost_sessions = None
+    if ghost_sessions_source.startswith(("observed", "partial")):
+        ghost_rows = []
+        for s in normalized_sessions:
+            if s.get("category") != "ghost" or s.get("parent_id"):
+                continue
+            ghost_rows.append(_ghost_row(s, s.get("session_dir_present", True)))
+        for p in projection_only:
+            n = _normalize_session(p)
+            attr = _attribute_session(
+                n["directory"], n.get("host_worktree"), master_dir_n, wt_dirs, project_wt_prefix,
+            )
+            n.update(attr)
+            n["session_dir_present"] = False
+            if n.get("category") == "ghost" and not n.get("parent_id"):
+                ghost_rows.append(_ghost_row(n, False))
+        ghost_sessions = ghost_rows
 
     # 会话按目录分组的活跃时间（现场型 last_activity 取源：目录内最大 time_idle，
     # 不可得回退 time_updated；clock 记因供报告口径）
@@ -1591,13 +1703,18 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         for w in enriched_git_wt if w.get("branch")
     ]
 
-    # worktree -> session（location 指向；同目录多会话选主 + 计条数）
-    wt_dir_set = {w["directory"] for w in enriched_git_wt}
+    # worktree -> session（按归属工作树聚合；子目录启动的会话也命中）
+    sessions_by_worktree = {}
+    for s in normalized_sessions:
+        wp = s.get("worktree_path")
+        if wp:
+            sessions_by_worktree.setdefault(wp, []).append(s)
     worktree_to_session = []
-    for d in sorted(sessions_by_dir):
-        if d not in wt_dir_set:
+    for w in enriched_git_wt:
+        d = w["directory"]
+        group = sessions_by_worktree.get(d, [])
+        if not group:
             continue
-        group = sessions_by_dir[d]
         primary = pick_primary_session(group)
         worktree_to_session.append({
             "directory": d,
@@ -1705,6 +1822,8 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "stashes_source": stashes_source,
         "archived_sessions": archived_sessions,
         "archived_sessions_source": archived_sessions_source,
+        "ghost_sessions": ghost_sessions,
+        "ghost_sessions_source": ghost_sessions_source,
         "correlations": correlations,
     }
 
@@ -1716,6 +1835,7 @@ FILTER_TYPES: dict[str, dict] = {
     "changes": {"anchor": "name", "activity": "changes_registry.join"},
     "changes_registry": {"anchor": "name", "activity": "last_activity.unix"},
     "sessions": {"anchor": "id", "activity": "time_idle.ms"},
+    "ghost_sessions": {"anchor": "id", "activity": "time_idle.ms"},
     "archived_sessions": {"anchor": "id", "activity": "mtime_unix"},
     "git_worktrees": {"anchor": "directory", "activity": "last_activity.unix"},
     "feature_branches": {"anchor": "name", "activity": "committerdate_unix.str"},
@@ -1824,6 +1944,7 @@ FACE_SOURCE_KEYS = {
     "target_worktrees": "target_worktrees_source",
     "stashes": "stashes_source",
     "archived_sessions": "archived_sessions_source",
+    "ghost_sessions": "ghost_sessions_source",
 }
 
 # 投影面 -> (成员面, 重算函数)：随成员面走，成员面不在输出中即一并省略
