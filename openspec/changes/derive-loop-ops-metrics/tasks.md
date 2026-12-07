@@ -30,7 +30,7 @@
 
 ## 5. 镜像与验证
 
-- [ ] 5.1 同步 `.dsh` 装配面：`python skills/_shared/local_copy_sync.py`，确认新增 / 修改文件已镜像。验证：`python skills/_shared/tests/check_skill_copy_sync.py` exit 0。
+- [x] 5.1 同步 `.dsh` 装配面：`python skills/_shared/local_copy_sync.py`，确认新增 / 修改文件已镜像。验证：`python skills/_shared/tests/check_skill_copy_sync.py` exit 0。
 - [x] 5.2 跑目标测试与 openspec 校验：`python -m pytest skills/_shared/tests/test_loop_ops_metrics.py skills/_shared/tests/test_ledger_timeseries.py -q`；`openspec validate derive-loop-ops-metrics`。验证：两项均返回 0 / valid，无未跟踪的临时文件。
 
 ## 6. 集成检查
