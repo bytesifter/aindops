@@ -111,7 +111,7 @@
 
 ### 2.2 迭代载体面（新开序列 + 当前在途快照）
 
-- 新开：锚表覆盖 427 个 change（dispatch 101 + created 回退 326 + unobserved 0）；窗口内新开 426 个（1 个 created 落在窗口外：`relocate-runs-volume`，created 2026-12-06）。
+- 新开：锚表覆盖 427 个 change（dispatch 101 + created 回退 326 + unobserved 0）；窗口内新开 426 个 = change 面 created 403 + 仅出现在 dispatch payload 的 23 个 change 名（当前 change 目录无对应目录）；1 个 created 落在窗口外：`relocate-runs-volume`，created 2026-12-06。
 - 当前在途：`in_flight.total = 3`（`snapshot_only: true`，快照日 2026-12-07），其中 anchored 0 / unanchored 3；`merged_present = 1`（已合并但工作树仍在，按「非 master worktree」定义计入）。
 
 | 分支 | 工作树 | merged_to_master | 锚 | 在途时长（天） |

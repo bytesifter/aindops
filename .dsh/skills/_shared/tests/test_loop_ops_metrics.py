@@ -163,6 +163,31 @@ def test_changes_missing_created_and_archive_reported(tmp_path):
     assert created_map == {}
 
 
+def test_changes_reuses_iteration_metrics_archive_entries(tmp_path, monkeypatch):
+    repo = _repo(tmp_path)
+    _change(repo, "beta", "2026-08-10", archived="2026-08-12")
+    monkeypatch.setattr(
+        loop.iteration_metrics, "archive_entries",
+        lambda _repo: [("2026-08-11", "2026-08-12-beta")],
+    )
+    section, _created = loop.collect_changes(repo, "2026-08-01", "2026-12-05")
+    assert section["archived_per_day"] == [{"date": "2026-08-11", "count": 1}]
+    assert section["archive_date_parsed"] == 1
+
+
+def test_changes_archive_dir_without_date_recorded(tmp_path):
+    repo = _repo(tmp_path)
+    _change(repo, "beta", "2026-08-10", archived="2026-08-12")
+    _change(repo, "orphan-name", "2026-08-20")
+    # 手工造一个无日期前缀的归档目录（[禁止] 静默跳过）
+    orphan = repo / "openspec" / "changes" / "archive" / "no-date-orphan"
+    (repo / "openspec" / "changes" / "orphan-name").rename(orphan)
+    section, _created = loop.collect_changes(repo, "2026-08-01", "2026-12-05")
+    assert section["status"] == "partial"
+    assert section["archive_date_missing"] == 1
+    assert "archive-date-unparsed:no-date-orphan" in section["reasons"]
+
+
 # ---------------------------------------------------------------------------
 # 载体面
 # ---------------------------------------------------------------------------

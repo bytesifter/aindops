@@ -707,15 +707,11 @@ def collect_skill_hits(repo, master_root, home, since_day, until_day):
         reasons.append("archive-state-unavailable")
 
     cutoff_ms = None
-    since_ms = None
     if until_day:
         until_dt = datetime.combine(
             date.fromisoformat(until_day) + timedelta(days=1), time.min, tzinfo=_TZ
         )
         cutoff_ms = int(until_dt.timestamp() * 1000) - 1
-    if since_day:
-        since_dt = datetime.combine(date.fromisoformat(since_day), time.min, tzinfo=_TZ)
-        since_ms = int(since_dt.timestamp() * 1000)
 
     statuses = Counter()
     excluded = Counter()

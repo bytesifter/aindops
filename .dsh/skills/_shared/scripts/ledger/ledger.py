@@ -298,8 +298,8 @@ def _ledger_net(event: dict, ledger_key: str) -> int:
 def _close_day(payload: dict) -> tuple[str | None, str | None]:
     """close / reject 的关闭日：payload `关闭日` 优先，`日期` 回退。
 
-    返回 (日期, 原因)：缺键 -> ("", "close-date-fallback")；形态非法 ->
-    ("", "invalid-close-date")；合法 -> (日期, None)。
+    返回 (日期, 原因)：缺键 -> (None, "close-date-fallback")；形态非法 ->
+    (None, "invalid-close-date")；合法 -> (日期, None)。
     """
     for key in CLOSE_DATE_KEYS:
         raw = payload.get(key)
