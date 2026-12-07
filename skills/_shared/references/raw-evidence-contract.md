@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ ca7cb906d166 -->
+<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ da4e66e1a1a0 -->
 # raw 证据外置契约（raw-evidence-contract）
 > 类型：**契约**
 
@@ -36,7 +36,7 @@
 
 - `runs` 留档件不是 raw 原始件：本契约的 raw 外置通道 [禁止] 用于 `runs`，[禁止] 把 `runs` 混入 `dev-notes/raw/manifest.jsonl`。
 - `runs` 的体积治理 = 仓内留存窗口 + 归档压缩 + 台账登记；预算线不因超线上调（见 `../../norms/agents-defaults.yaml` 的 `volume` 段）。
-- 把 `runs` 原件外置到外置根属 `relocate-runs-volume` 的独立通道，本契约不为其授权；该通道的 manifest 与守恒判据另立，[禁止] 借用本契约的 manifest schema。
+- 把 `runs` 原件外置到外置根属 `relocate-runs-volume` 的独立通道（`skills/_shared/scripts/runs_evidence.py` + 同根 `runs/manifest.jsonl`），本契约不为其授权；该通道的 manifest 与守恒判据另立，[禁止] 借用本契约的 manifest schema。
 
 **最后更新**：2026-12-06
 **版本**：1.1

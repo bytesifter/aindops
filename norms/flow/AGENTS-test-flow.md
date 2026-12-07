@@ -37,6 +37,7 @@
 
 - **非迭代执行单元证据面**：契约沙箱 / 违规直跑 / 散装手动验证等非迭代执行单元的证据面 = 显式 `EV_ROOT` 指定的**临时面**（不入库、不常驻、轮次即弃），[禁止] 向 `dev-notes/` 持久落证据（根回落收容已退役，史实见 `./norms/core/AGENTS-docs.md` §1.8）
 
+- **`runs/` 保留窗口与外置指针**（F-142）：每个证据根保留 `latest/` + 最近 3 个 run 目；更早轮次可经 `skills/_shared/scripts/runs_evidence.py externalize` 外置到 `~/.aindops/evidence/<namespace>/runs/`，同根 `runs/manifest.jsonl` 留指针；门 11 通过后、证据提交前执行；[禁止] 历史重写，[禁止] 与 `dev-notes/raw/manifest.jsonl` 混账。
 - **目标机运行期证据落点 = 一次性域**：测试执行**在目标机**产生原始件时，运行期 [必须] 落**一次性域**（落点与清理约定见 `./norms/flow/AGENTS-deploy.md` §五），[禁止] 直接落迭代分支工作树——工作树里长未跟踪证据会让 `git worktree remove` 在生命周期终点被拒（判据见 `skills/_shared/references/safety-redlines.md` §三）。交付时经**收证回传**入迭代 `test-reports/runs/`（义务见 `skills/aind-feature-qualify/references/verify-standards.md` §七 与 `skills/aind-feature-admit/references/integration-standards.md` §八）。
 - **「证据不入工作树」的可验判据**（取证后就地可查，容器见 `./norms/flow/AGENTS-deploy.md` §七）：目标机该分支工作树 `git status --porcelain -uall` 输出为空即合规；非空 → 修落点后重取，[禁止] 以「工作树里的副本」替代回传。
 

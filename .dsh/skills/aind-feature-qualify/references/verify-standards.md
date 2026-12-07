@@ -151,6 +151,8 @@
 
 [必须] **回传验收**（逐项可机械判）：① 文件名集合相等（目标机 `runs/` 与迭代 `runs/` 无差集）；② 逐件 blob 相等（两侧各 `git hash-object` 比对）；③ 目标机该分支工作树 `git status --porcelain -uall` 输出为空（「证据不入工作树」判据，权威见 `../../../norms/flow/AGENTS-test-flow.md` §1.2）。任一不满足 → [必须] 记 `回传失败（项名）` 并在验证报告列出未回传 / 不一致件，[禁止] 以「已收集」替代回传事实。
 
+[必须] **runs 保留窗口外置时机**：门 11 通过后、证据提交前执行 `python skills/_shared/scripts/runs_evidence.py externalize --repo . --keep 3`；当前轮 run 目在窗口内保留，更早轮次按 `../../../norms/flow/AGENTS-test-flow.md` §1.2 外置并写 `runs/manifest.jsonl`；执行后 `git status` 复核当前轮未动，[禁止] 外置 F-137 的 `runs/archive.zip`。
+
 [必须] **回传清单入验证报告**：报告 [必须] 记回传文件数、失败件清单、以及第 ③ 项的判据结论（工作树输出原值）；栏目与 `../../_shared/templates/qualify-report.md` 的「验证闭环步骤」表对应行一致（模板若无专列，并入步骤 10 的明细列）。
 - 分层证据 `summary.json` 是 `aind-feature-admit` 合并门禁的输入；门禁 [禁止] 解析 `report.md` 正文。
 - 归档前**场景覆盖核对**的判定标准与失败处理见 `../../../norms/flow/AGENTS-test-flow.md` §2.2 门禁表「场景覆盖（归档前）」行。

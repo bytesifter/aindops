@@ -130,6 +130,8 @@
 
 [必须] 失败处置：任一项不满足 → 收口报告「异常」列明未回传 / 不一致件，[禁止] 以「已收集」替代回传事实，[禁止] 因回传失败阻断收口（记账 + 继续）。
 
+[必须] **runs 外置时机（T2）**：T2 证据提交前执行 `python skills/_shared/scripts/runs_evidence.py externalize --repo . --keep 3`；当前 T2 run 目在窗口内保留，历史治理档案袋按同一窗口外置并写 `runs/manifest.jsonl`；[禁止] 外置 F-137 的 `runs/archive.zip`，[禁止] 与 `dev-notes/raw/manifest.jsonl` 混账。
+
 ### 8.3 序列
 
 [必须] 在隔离树内按 `../../_shared/references/verification-pipeline.md` 的偏序执行：**ensure-ready** → **环境隔离**（unit 之前经入口 `down` 拆掉目标 ns 上的上一轮部署：只拆服务、不删 ns；`down` 不可用（入口未暴露或目标机不可达）→ 记「竞争环境」并在报告标注「该轮耗时不可作基线」）→ 入口 `test --layer unit`（先于构建）→ 入口暴露 `warm` 时先预热 → `build` / `up` → `test --layer systest` / `e2e`。层定义见 `../../../norms/core/AGENTS-test.md` §1.1。证据体例见 `../../../norms/flow/AGENTS-test-flow.md` §1.2。就绪三态见 `../../../norms/flow/AGENTS-deploy.md` §七（未就绪 → 环境层证据记 `not_executed`，不阻断收口）。
