@@ -10,11 +10,13 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
+import statistics
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 WEIGHTS = {"impact": 30, "frequency": 25, "irreversibility": 20, "leverage": 15, "cost": 10}
@@ -222,6 +224,341 @@ def ledger_stats(root: Path) -> dict:
         "in_flight_ids": sorted(in_flight["ids"]),
         "in_flight_anomalies": in_flight["anomalies"],
         "dispatch_batches": dispatch_batches,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 日序列读面（change derive-loop-ops-metrics D4）：只读派生，默认 stats 键不变。
+# 口径：活动日按事件 `ts`；迁移批次（actor=ledger-migrate）单列、不入日序列；
+# 开放存量按日净变反推（register − close − reject；retype 源册 −1 / 目标册 +1）；
+# lead time 只配对「register 非迁移批次 + close 有效关闭日」。
+# ---------------------------------------------------------------------------
+
+MIGRATION_ACTOR = "ledger-migrate"
+TIMESERIES_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TIMESERIES_TYPES = ("register", "grade", "dispatch", "close", "reject", "retype")
+CLOSE_DATE_KEYS = ("关闭日", "日期")
+
+
+def _parse_day_arg(value, name: str) -> str | None:
+    """校验 YYYY-MM-DD 入参（None / 空串透传）；非法抛 ValueError（CLI 转 rc=2）。"""
+    if value is None or str(value).strip() == "":
+        return None
+    text = str(value).strip()
+    if not TIMESERIES_DATE_RE.match(text):
+        raise ValueError(f"{name} 须为 YYYY-MM-DD：{value}")
+    try:
+        date.fromisoformat(text)
+    except ValueError as exc:
+        raise ValueError(f"{name} 非法日期：{value}（{exc}）")
+    return text
+
+
+def _event_day(event: dict) -> str | None:
+    """事件 ts -> 日期（YYYY-MM-DD）；ts 非 ISO 形态返回 None（不臆断）。"""
+    match = EVENT_TS_RE.match(str((event or {}).get("ts") or ""))
+    return match.group(0)[:10] if match else None
+
+
+def _day_add(day: str, amount: int) -> str:
+    return (date.fromisoformat(day) + timedelta(days=amount)).isoformat()
+
+
+def _percentile(values: list, ratio: float):
+    """最近秩百分位（可复核、不插值）；空集返回 None。"""
+    if not values:
+        return None
+    ordered = sorted(values)
+    rank = max(1, math.ceil(ratio * len(ordered)))
+    return ordered[min(rank - 1, len(ordered) - 1)]
+
+
+def _median(values: list):
+    if not values:
+        return None
+    result = statistics.median(values)
+    return int(result) if float(result).is_integer() else result
+
+
+def _ledger_net(event: dict, ledger_key: str) -> int:
+    """单事件对某册开放存量的净变（retype 按源册 −1 / 目标册 +1 同日生效）。"""
+    etype = event.get("type")
+    if etype == "register":
+        return 1 if event.get("ledger") == ledger_key else 0
+    if etype in ("close", "reject"):
+        return -1 if event.get("ledger") == ledger_key else 0
+    if etype == "retype":
+        target = str((event.get("payload") or {}).get("to_ledger") or "")
+        return (-1 if event.get("ledger") == ledger_key else 0) + (
+            1 if target == ledger_key else 0
+        )
+    return 0
+
+
+def _close_day(payload: dict) -> tuple[str | None, str | None]:
+    """close / reject 的关闭日：payload `关闭日` 优先，`日期` 回退。
+
+    返回 (日期, 原因)：缺键 -> (None, "close-date-fallback")；形态非法 ->
+    (None, "invalid-close-date")；合法 -> (日期, None)。
+    """
+    for key in CLOSE_DATE_KEYS:
+        raw = payload.get(key)
+        if raw in (None, ""):
+            continue
+        text = str(raw).strip()[:10]
+        if TIMESERIES_DATE_RE.match(text):
+            try:
+                date.fromisoformat(text)
+            except ValueError:
+                return None, "invalid-close-date"
+            return text, None
+        return None, "invalid-close-date"
+    return None, "close-date-fallback"
+
+
+def ledger_timeseries(root: Path, since: str | None = None, until: str | None = None) -> dict:
+    """台账日序列读面（D-46，只读）：日计数 / 开放存量 / lead time / 覆盖率。
+
+    默认 `stats` 输出键不受影响（本函数单独调用 / 仅 `--daily` 追加 `timeseries`）。
+    返回键：`status` / `window` / `daily` / `totals` / `lead_time` / `grade` /
+    `migration_batch` / `backlog` / `coverage` / `reasons`。
+    """
+    root = Path(root)
+    since_day = _parse_day_arg(since, "since")
+    until_day = _parse_day_arg(until, "until")
+    if since_day and until_day and since_day > until_day:
+        raise ValueError(f"since 晚于 until：{since_day} .. {until_day}")
+
+    events_dir = root / LEDGER_EVENTS_DIR
+    event_files = sorted(events_dir.glob("events-*.jsonl")) if events_dir.is_dir() else []
+    reasons: list[str] = []
+    bad_lines: list[str] = []
+    events: list[dict] = []
+    undated = 0
+    for path, lineno, event in _iter_event_lines(root):
+        if event is None:
+            bad_lines.append(f"{path.name}:{lineno}")
+            continue
+        events.append(event)
+        if _event_day(event) is None:
+            undated += 1
+
+    window = {"since": since_day, "until": until_day, "series_start": None, "series_end": None}
+    if not event_files:
+        return {
+            "status": "unavailable",
+            "window": window,
+            "daily": None,
+            "totals": None,
+            "lead_time": None,
+            "grade": None,
+            "migration_batch": None,
+            "backlog": None,
+            "coverage": {"event_files": 0, "events_total": 0, "bad_event_lines": len(bad_lines)},
+            "reasons": ["no-event-stream"],
+        }
+
+    migration = [event for event in events if event.get("actor") == MIGRATION_ACTOR]
+    migration_types: dict[str, int] = {}
+    for event in migration:
+        key = str(event.get("type") or "")
+        migration_types[key] = migration_types.get(key, 0) + 1
+    migration_dates = sorted({day for day in (_event_day(e) for e in migration) if day})
+
+    dated = [day for day in (_event_day(event) for event in events) if day]
+    if migration_dates:
+        start = _day_add(migration_dates[-1], 1)
+    else:
+        start = min(dated) if dated else None
+    if since_day:
+        start = max(start, since_day) if start else since_day
+    end = until_day or (max(dated) if dated else start)
+    if start is None:
+        start = end
+
+    daily: list[dict] = []
+    days: list[str] = []
+    if start and end and start <= end:
+        cursor = date.fromisoformat(start)
+        stop = date.fromisoformat(end)
+        while cursor <= stop:
+            days.append(cursor.isoformat())
+            cursor += timedelta(days=1)
+
+    daily_counts = {
+        day: {etype: 0 for etype in TIMESERIES_TYPES} for day in days
+    }
+    per_ledger_net_day = {
+        key: {day: 0 for day in days} for key in LEDGER_KEYS
+    }
+    events_in_series = 0
+    for event in events:
+        if event.get("actor") == MIGRATION_ACTOR:
+            continue
+        day = _event_day(event)
+        if day is None or day not in daily_counts:
+            continue
+        events_in_series += 1
+        etype = str(event.get("type") or "")
+        if etype in daily_counts[day]:
+            daily_counts[day][etype] += 1
+        for key in LEDGER_KEYS:
+            per_ledger_net_day[key][day] += _ledger_net(event, key)
+
+    totals = {etype: sum(row[etype] for row in daily_counts.values()) for etype in TIMESERIES_TYPES}
+    totals["net"] = totals["register"] - totals["close"] - totals["reject"]
+
+    # 开放存量：以 replay 当前开放数为终点，先扣窗口之后事件的净变，再按日反推。
+    dated_events = [
+        (day, event) for event in events for day in [_event_day(event)] if day is not None
+    ]
+    open_current: dict[str, int] = {}
+    replay_findings = 0
+    for key in LEDGER_KEYS:
+        replayed = replay_ledger(root, key)
+        open_current[key] = len(replayed["open_rows"])
+        replay_findings += len(replayed["findings"])
+    stock_end: dict[str, int] = {}
+    for key in LEDGER_KEYS:
+        value = open_current[key] - sum(
+            _ledger_net(event, key) for day, event in dated_events if day > end
+        )
+        if value < 0:
+            value = 0
+            reasons.append(f"negative-stock-guard:{key}:window-end")
+        stock_end[key] = value
+    by_ledger_per_day = {day: {} for day in days}
+    running = dict(stock_end)
+    for day in reversed(days):
+        guarded = False
+        for key in LEDGER_KEYS:
+            if running[key] < 0:
+                running[key] = 0
+                guarded = True
+        by_ledger_per_day[day] = dict(running)
+        if guarded:
+            reasons.append(f"negative-stock-guard:{day}")
+        for key in LEDGER_KEYS:
+            running[key] -= per_ledger_net_day[key][day]
+
+    for day in days:
+        counts = daily_counts[day]
+        daily.append(
+            {
+                "date": day,
+                **counts,
+                "net": counts["register"] - counts["close"] - counts["reject"],
+                "open_end": sum(by_ledger_per_day[day].values()),
+            }
+        )
+
+    registers: dict[str, dict] = {}
+    for event in events:
+        if event.get("type") == "register":
+            registers.setdefault(str(event.get("id") or ""), event)
+    closes = [event for event in events if event.get("type") in ("close", "reject")]
+    lead_reasons: dict[str, int] = {}
+    pairs: list[int] = []
+
+    def _lead_reason(name: str) -> None:
+        lead_reasons[name] = lead_reasons.get(name, 0) + 1
+
+    for event in closes:
+        item = str(event.get("id") or "")
+        register = registers.get(item)
+        if register is None:
+            _lead_reason("no-register")
+            continue
+        if register.get("actor") == MIGRATION_ACTOR:
+            _lead_reason("register-migration")
+            continue
+        register_day = _event_day(register)
+        if register_day is None:
+            _lead_reason("undated-register")
+            continue
+        close_day, reason = _close_day(event.get("payload") or {})
+        if reason:
+            _lead_reason(reason)
+            continue
+        delta = (date.fromisoformat(close_day) - date.fromisoformat(register_day)).days
+        if delta < 0:
+            _lead_reason("negative-lead-time")
+            continue
+        pairs.append(delta)
+
+    if bad_lines:
+        reasons.extend(f"bad-event-line:{item}" for item in bad_lines)
+    if undated:
+        reasons.append(f"undated-events:{undated}")
+    if not days:
+        reasons.append(f"empty-window:{start}..{end}")
+    if replay_findings:
+        reasons.append(f"replay-findings:{replay_findings}")
+
+    status = "ok"
+    if bad_lines or not days or replay_findings or any("negative-stock-guard" in r for r in reasons):
+        status = "partial"
+
+    window.update({"series_start": start, "series_end": end})
+    return {
+        "status": status,
+        "window": window,
+        "daily": daily,
+        "totals": totals,
+        "lead_time": {
+            "pairs_usable": len(pairs),
+            "closes_total": len(closes),
+            "unavailable": len(closes) - len(pairs),
+            "reasons": dict(sorted(lead_reasons.items())),
+            "median_days": _median(pairs),
+            "p90_days": _percentile(pairs, 0.9),
+            "max_days": max(pairs) if pairs else None,
+            "min_days": min(pairs) if pairs else None,
+        },
+        "grade": {
+            "grade_events": sum(1 for event in events if event.get("type") == "grade"),
+            "register_with_score": sum(
+                1
+                for event in events
+                if event.get("type") == "register"
+                and str((event.get("payload") or {}).get("评分") or "").strip()
+            ),
+        },
+        "migration_batch": {
+            "actor": MIGRATION_ACTOR,
+            "events": len(migration),
+            "register": migration_types.get("register", 0),
+            "close": migration_types.get("close", 0),
+            "reject": migration_types.get("reject", 0),
+            "other": sum(
+                count for etype, count in migration_types.items()
+                if etype not in ("register", "close", "reject")
+            ),
+            "dates": migration_dates,
+            "excluded_from_daily": True,
+        },
+        "backlog": {
+            "basis": "replay 当前开放数扣窗口后净变，再按日反推（retype 按册）",
+            "open_current": open_current,
+            "open_total_current": sum(open_current.values()),
+            "open_end": stock_end,
+            "open_total_end": sum(stock_end.values()),
+            "per_day": [
+                {"date": day, "open_end": dict(by_ledger_per_day[day])} for day in days
+            ],
+        },
+        "coverage": {
+            "event_files": len(event_files),
+            "events_total": len(events),
+            "bad_event_lines": len(bad_lines),
+            "events_in_series": events_in_series,
+            "migration_events_excluded": len(migration),
+            "series_days": len(days),
+            "closes_total": len(closes),
+            "lead_time_pairs": len(pairs),
+            "replay_findings": replay_findings,
+        },
+        "reasons": list(dict.fromkeys(reasons)),
     }
 
 
@@ -1823,6 +2160,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_st = sub.add_parser("stats", help="台账吞吐锚（D-11）：开放数 / 状态分布 / 月净增 / 在途 / 派发链")
     p_st.add_argument("--root", default=".", help="仓库根")
+    p_st.add_argument("--daily", action="store_true", help="追加 timeseries 日序列（默认输出键不变）")
+    p_st.add_argument("--since", default=None, help="日序列窗口起（含，YYYY-MM-DD；仅 --daily）")
+    p_st.add_argument("--until", default=None, help="日序列窗口止（含，YYYY-MM-DD；仅 --daily）")
 
     p_ac = sub.add_parser("accept", help="受理判定（D-15，assess 非 gate）：四问 -> 四态 finding")
     p_ac.add_argument("--root", default=".", help="仓库根")
@@ -2030,7 +2370,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
-        print(json.dumps(ledger_stats(Path(args.root)), ensure_ascii=False, indent=2))
+        result = ledger_stats(Path(args.root))
+        if args.daily:
+            try:
+                result["timeseries"] = ledger_timeseries(Path(args.root), args.since, args.until)
+            except ValueError as error:
+                print(f"[ledger] {error}", file=sys.stderr)
+                return 2
+        elif args.since or args.until:
+            print("[ledger] --since / --until 仅与 --daily 同用，本次已忽略", file=sys.stderr)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "accept":

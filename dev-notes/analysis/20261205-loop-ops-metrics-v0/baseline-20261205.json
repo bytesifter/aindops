@@ -1,0 +1,1577 @@
+{
+  "meta": {
+    "schema": "loop-ops-metrics/v1",
+    "engine": "loop_ops_metrics",
+    "caliber_version": "v0.1",
+    "argv": [
+      "skills/_shared/loop_ops_metrics.py",
+      "--repo",
+      ".",
+      "--since",
+      "2026-08-01",
+      "--until",
+      "2026-12-05",
+      "--json"
+    ],
+    "repo": "D:/code/andops/.agents/worktrees/converge-inventory-engine",
+    "project_root": "D:/code/andops",
+    "home": "C:/Users/nixgn/.dsh",
+    "timezone": "UTC+08:00",
+    "window": {
+      "since": "2026-08-01",
+      "until": "2026-12-05"
+    },
+    "as_of": "2026-12-05T22:51:06+08:00",
+    "runtime": {
+      "python": "3.12.10",
+      "zstandard": "0.25.0",
+      "decoder": {
+        "backend": "zstandard",
+        "version": "0.25.0"
+      }
+    },
+    "sources": {
+      "changes": "openspec/changes (.openspec.yaml created + archive dir date)",
+      "carriers": "worktree_inventory --json",
+      "ledger": "dev-notes/ledger/events (ledger.ledger_timeseries)",
+      "skill_hits": "ok:dsh_session_log"
+    },
+    "counts": {
+      "ledger_events": 482,
+      "session_files": 103,
+      "change_dirs": 404
+    },
+    "reasons": []
+  },
+  "skill_hits": {
+    "status": "ok",
+    "source": "dsh_session_log",
+    "decoder": {
+      "backend": "zstandard",
+      "version": "0.25.0"
+    },
+    "session_dirs": 18,
+    "sessions_total": 103,
+    "top_sessions": 29,
+    "subagent_sessions": 74,
+    "parented_sessions": 0,
+    "archived_excluded": 0,
+    "raw": 205,
+    "raw_top_level": 132,
+    "counted": 24,
+    "by_skill": {
+      "aind-env-tidy": 1,
+      "aind-feature-discard": 1,
+      "aind-workitem-dispatch": 1,
+      "openspec-apply-change": 14,
+      "openspec-explore": 4,
+      "openspec-propose": 3
+    },
+    "session_coverage": {
+      "denominator": 27,
+      "numerator": 20,
+      "ratio": 0.7407
+    },
+    "zero_hit": [
+      "aind-article-validate",
+      "aind-design-audit",
+      "aind-env-diagnose",
+      "aind-env-fix",
+      "aind-env-inspect",
+      "aind-env-warm",
+      "aind-feature-admit",
+      "aind-feature-assess",
+      "aind-feature-inspect",
+      "aind-feature-qualify",
+      "aind-implementation-audit",
+      "aind-iteration-draft",
+      "aind-localenv-clean",
+      "aind-localenv-migrate",
+      "aind-machine-observe",
+      "aind-machine-provision",
+      "aind-machine-repair",
+      "aind-machine-retire",
+      "aind-norm-audit",
+      "aind-requirement-harvest",
+      "aind-upstream-audit",
+      "aind-workitem-close",
+      "aind-workitem-grade",
+      "aind-workitem-register",
+      "aind-worktree-audit"
+    ],
+    "legacy_names": [],
+    "forms": {
+      "instructions": 24
+    },
+    "excluded": {
+      "empty-session": 2,
+      "no-seed-boundary": 5
+    },
+    "statuses": {
+      "ok": 103
+    },
+    "hits": [
+      {
+        "sessionId": "edafc988-e5d8-48bd-8d80-c1105612ed1b",
+        "skill": "openspec-explore",
+        "form": "instructions",
+        "time": 1796132222463,
+        "date": "2026-12-01"
+      },
+      {
+        "sessionId": "2718b98b-770f-4170-8144-9b4ed44fafdb",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796136502632,
+        "date": "2026-12-01"
+      },
+      {
+        "sessionId": "75a94a9c-beb5-4c1f-93f7-700ec7f435bd",
+        "skill": "openspec-explore",
+        "form": "instructions",
+        "time": 1796138545352,
+        "date": "2026-12-01"
+      },
+      {
+        "sessionId": "147e92e1-2fed-412f-8dc0-bace526beb30",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796173597398,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "2a8611f8-0562-4423-bbe0-780167ee88f2",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796174318918,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "10aab24f-c4d6-438a-b8c0-49d8f0625a9e",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796175038500,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "a78b99a5-c316-48db-a9d4-5a4a77af940a",
+        "skill": "openspec-explore",
+        "form": "instructions",
+        "time": 1796175409323,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "2cd97082-1fae-4a8b-ba2e-220fcf835179",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796177841819,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "4685b37d-28d1-4e75-a144-345e6b1933ff",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796180516487,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "80468c4f-56e3-412a-ac11-b0dde2f9580e",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796182744166,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "099fb675-1234-4733-aa15-acbd8884139a",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796185832179,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "47282f69-4c59-4df7-9446-10e8f4c4129a",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796188957433,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "ff7b5e8c-9c0c-4cf8-83b2-ad5f8c6d22cd",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796192361753,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "22178084-aa8a-40bd-ae44-688c1910bc71",
+        "skill": "openspec-explore",
+        "form": "instructions",
+        "time": 1796208203691,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "bce4756c-55f7-49f0-b76f-2b5fab1d1894",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796211907786,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "5360e543-9913-416e-a68a-e2ef18aae257",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796217937167,
+        "date": "2026-12-02"
+      },
+      {
+        "sessionId": "3afb36dc-daae-41a4-94c3-c6938923603c",
+        "skill": "aind-env-tidy",
+        "form": "instructions",
+        "time": 1796443917389,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "3afb36dc-daae-41a4-94c3-c6938923603c",
+        "skill": "aind-feature-discard",
+        "form": "instructions",
+        "time": 1796447239854,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "3430066f-0400-4cff-b26c-9016347586d7",
+        "skill": "aind-workitem-dispatch",
+        "form": "instructions",
+        "time": 1796464401129,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "17378c7c-9cbc-4781-828a-d8425a491b96",
+        "skill": "openspec-propose",
+        "form": "instructions",
+        "time": 1796480503441,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "3430066f-0400-4cff-b26c-9016347586d7",
+        "skill": "openspec-propose",
+        "form": "instructions",
+        "time": 1796480513137,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "33592190-84f3-44ac-aa68-f09f29764bf8",
+        "skill": "openspec-propose",
+        "form": "instructions",
+        "time": 1796480528597,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "17378c7c-9cbc-4781-828a-d8425a491b96",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796481373525,
+        "date": "2026-12-05"
+      },
+      {
+        "sessionId": "3430066f-0400-4cff-b26c-9016347586d7",
+        "skill": "openspec-apply-change",
+        "form": "instructions",
+        "time": 1796481432928,
+        "date": "2026-12-05"
+      }
+    ],
+    "chain": {
+      "sessions": 103,
+      "counts": {
+        "parentUnknown": 62,
+        "cycle": 0,
+        "cycleSessions": 0
+      },
+      "status": {
+        "ok": 41,
+        "parent-unknown": 62
+      }
+    },
+    "max_event_time": "2026-12-05T22:51:06+08:00",
+    "reasons": []
+  },
+  "carriers": {
+    "snapshot_only": true,
+    "snapshot_day": "2026-12-07",
+    "new_per_day": [
+      {
+        "date": "2026-08-04",
+        "count": 1
+      },
+      {
+        "date": "2026-08-07",
+        "count": 1
+      },
+      {
+        "date": "2026-08-08",
+        "count": 8
+      },
+      {
+        "date": "2026-08-09",
+        "count": 1
+      },
+      {
+        "date": "2026-08-30",
+        "count": 5
+      },
+      {
+        "date": "2026-08-31",
+        "count": 1
+      },
+      {
+        "date": "2026-09-10",
+        "count": 1
+      },
+      {
+        "date": "2026-09-12",
+        "count": 14
+      },
+      {
+        "date": "2026-09-13",
+        "count": 9
+      },
+      {
+        "date": "2026-09-26",
+        "count": 4
+      },
+      {
+        "date": "2026-09-27",
+        "count": 19
+      },
+      {
+        "date": "2026-09-28",
+        "count": 4
+      },
+      {
+        "date": "2026-09-29",
+        "count": 7
+      },
+      {
+        "date": "2026-09-30",
+        "count": 7
+      },
+      {
+        "date": "2026-10-02",
+        "count": 1
+      },
+      {
+        "date": "2026-10-03",
+        "count": 1
+      },
+      {
+        "date": "2026-10-04",
+        "count": 2
+      },
+      {
+        "date": "2026-10-05",
+        "count": 5
+      },
+      {
+        "date": "2026-10-06",
+        "count": 7
+      },
+      {
+        "date": "2026-10-07",
+        "count": 7
+      },
+      {
+        "date": "2026-10-08",
+        "count": 6
+      },
+      {
+        "date": "2026-10-09",
+        "count": 8
+      },
+      {
+        "date": "2026-10-10",
+        "count": 5
+      },
+      {
+        "date": "2026-10-11",
+        "count": 7
+      },
+      {
+        "date": "2026-10-12",
+        "count": 1
+      },
+      {
+        "date": "2026-10-13",
+        "count": 2
+      },
+      {
+        "date": "2026-10-16",
+        "count": 3
+      },
+      {
+        "date": "2026-10-17",
+        "count": 9
+      },
+      {
+        "date": "2026-10-18",
+        "count": 8
+      },
+      {
+        "date": "2026-10-19",
+        "count": 3
+      },
+      {
+        "date": "2026-10-20",
+        "count": 3
+      },
+      {
+        "date": "2026-10-21",
+        "count": 1
+      },
+      {
+        "date": "2026-10-23",
+        "count": 2
+      },
+      {
+        "date": "2026-10-24",
+        "count": 9
+      },
+      {
+        "date": "2026-10-25",
+        "count": 10
+      },
+      {
+        "date": "2026-10-26",
+        "count": 1
+      },
+      {
+        "date": "2026-10-28",
+        "count": 1
+      },
+      {
+        "date": "2026-10-31",
+        "count": 1
+      },
+      {
+        "date": "2026-11-01",
+        "count": 7
+      },
+      {
+        "date": "2026-11-02",
+        "count": 3
+      },
+      {
+        "date": "2026-11-03",
+        "count": 1
+      },
+      {
+        "date": "2026-11-04",
+        "count": 7
+      },
+      {
+        "date": "2026-11-05",
+        "count": 9
+      },
+      {
+        "date": "2026-11-06",
+        "count": 6
+      },
+      {
+        "date": "2026-11-07",
+        "count": 6
+      },
+      {
+        "date": "2026-11-08",
+        "count": 11
+      },
+      {
+        "date": "2026-11-09",
+        "count": 1
+      },
+      {
+        "date": "2026-11-10",
+        "count": 5
+      },
+      {
+        "date": "2026-11-11",
+        "count": 7
+      },
+      {
+        "date": "2026-11-12",
+        "count": 5
+      },
+      {
+        "date": "2026-11-13",
+        "count": 9
+      },
+      {
+        "date": "2026-11-14",
+        "count": 4
+      },
+      {
+        "date": "2026-11-15",
+        "count": 2
+      },
+      {
+        "date": "2026-11-16",
+        "count": 7
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 5
+      },
+      {
+        "date": "2026-11-19",
+        "count": 5
+      },
+      {
+        "date": "2026-11-20",
+        "count": 10
+      },
+      {
+        "date": "2026-11-21",
+        "count": 9
+      },
+      {
+        "date": "2026-11-22",
+        "count": 18
+      },
+      {
+        "date": "2026-11-23",
+        "count": 14
+      },
+      {
+        "date": "2026-11-24",
+        "count": 14
+      },
+      {
+        "date": "2026-11-25",
+        "count": 26
+      },
+      {
+        "date": "2026-11-26",
+        "count": 2
+      },
+      {
+        "date": "2026-11-27",
+        "count": 15
+      },
+      {
+        "date": "2026-11-28",
+        "count": 2
+      },
+      {
+        "date": "2026-11-29",
+        "count": 11
+      },
+      {
+        "date": "2026-11-30",
+        "count": 4
+      },
+      {
+        "date": "2026-12-01",
+        "count": 3
+      },
+      {
+        "date": "2026-12-02",
+        "count": 4
+      },
+      {
+        "date": "2026-12-05",
+        "count": 8
+      }
+    ],
+    "new_total_in_window": 426,
+    "anchors": {
+      "changes_total": 427,
+      "dispatch": 101,
+      "change-created": 326,
+      "unobserved": 0,
+      "coverage": {
+        "anchored": 427,
+        "total": 427
+      },
+      "in_flight_anchored": 0,
+      "in_flight_unanchored": 3
+    },
+    "in_flight": {
+      "total": 3,
+      "items": [
+        {
+          "id": "feature/converge-inventory-engine",
+          "branch": "feature/converge-inventory-engine",
+          "directory": "D:/code/andops/.agents/worktrees/converge-inventory-engine",
+          "source": "worktree",
+          "detached": false,
+          "merged_to_master": false,
+          "change": "converge-inventory-engine",
+          "anchor": null,
+          "anchor_kind": "unobserved",
+          "age_days": null
+        },
+        {
+          "id": "feature/converge-ledger-delivery-chain",
+          "branch": "feature/converge-ledger-delivery-chain",
+          "directory": "D:/code/andops/.agents/worktrees/converge-ledger-delivery-chain",
+          "source": "worktree",
+          "detached": false,
+          "merged_to_master": false,
+          "change": "converge-ledger-delivery-chain",
+          "anchor": null,
+          "anchor_kind": "unobserved",
+          "age_days": null
+        },
+        {
+          "id": "feature/converge-session-lifecycle",
+          "branch": "feature/converge-session-lifecycle",
+          "directory": "D:/code/andops/.agents/worktrees/converge-session-lifecycle",
+          "source": "worktree",
+          "detached": false,
+          "merged_to_master": true,
+          "change": "converge-session-lifecycle",
+          "anchor": null,
+          "anchor_kind": "unobserved",
+          "age_days": null
+        }
+      ],
+      "anchored": 0,
+      "unanchored": 3,
+      "merged_present": 1,
+      "age_days": {
+        "count": 0,
+        "median": null,
+        "p90": null,
+        "max": null
+      }
+    },
+    "source": "worktree_inventory --json",
+    "reasons": []
+  },
+  "changes": {
+    "status": "ok",
+    "active_total": 15,
+    "archived_total": 389,
+    "created_parsed": 404,
+    "created_missing": 0,
+    "archive_date_parsed": 389,
+    "archive_date_missing": 0,
+    "new_per_day": [
+      {
+        "date": "2026-08-04",
+        "count": 1
+      },
+      {
+        "date": "2026-08-07",
+        "count": 1
+      },
+      {
+        "date": "2026-08-08",
+        "count": 8
+      },
+      {
+        "date": "2026-08-09",
+        "count": 1
+      },
+      {
+        "date": "2026-08-30",
+        "count": 5
+      },
+      {
+        "date": "2026-08-31",
+        "count": 1
+      },
+      {
+        "date": "2026-09-10",
+        "count": 1
+      },
+      {
+        "date": "2026-09-12",
+        "count": 14
+      },
+      {
+        "date": "2026-09-13",
+        "count": 9
+      },
+      {
+        "date": "2026-09-26",
+        "count": 4
+      },
+      {
+        "date": "2026-09-27",
+        "count": 19
+      },
+      {
+        "date": "2026-09-28",
+        "count": 4
+      },
+      {
+        "date": "2026-09-29",
+        "count": 7
+      },
+      {
+        "date": "2026-09-30",
+        "count": 7
+      },
+      {
+        "date": "2026-10-02",
+        "count": 1
+      },
+      {
+        "date": "2026-10-03",
+        "count": 1
+      },
+      {
+        "date": "2026-10-04",
+        "count": 2
+      },
+      {
+        "date": "2026-10-05",
+        "count": 5
+      },
+      {
+        "date": "2026-10-06",
+        "count": 7
+      },
+      {
+        "date": "2026-10-07",
+        "count": 7
+      },
+      {
+        "date": "2026-10-08",
+        "count": 6
+      },
+      {
+        "date": "2026-10-09",
+        "count": 8
+      },
+      {
+        "date": "2026-10-10",
+        "count": 5
+      },
+      {
+        "date": "2026-10-11",
+        "count": 7
+      },
+      {
+        "date": "2026-10-12",
+        "count": 1
+      },
+      {
+        "date": "2026-10-13",
+        "count": 2
+      },
+      {
+        "date": "2026-10-16",
+        "count": 3
+      },
+      {
+        "date": "2026-10-17",
+        "count": 9
+      },
+      {
+        "date": "2026-10-18",
+        "count": 8
+      },
+      {
+        "date": "2026-10-19",
+        "count": 3
+      },
+      {
+        "date": "2026-10-20",
+        "count": 3
+      },
+      {
+        "date": "2026-10-21",
+        "count": 1
+      },
+      {
+        "date": "2026-10-23",
+        "count": 2
+      },
+      {
+        "date": "2026-10-24",
+        "count": 9
+      },
+      {
+        "date": "2026-10-25",
+        "count": 10
+      },
+      {
+        "date": "2026-10-26",
+        "count": 1
+      },
+      {
+        "date": "2026-10-28",
+        "count": 1
+      },
+      {
+        "date": "2026-10-31",
+        "count": 1
+      },
+      {
+        "date": "2026-11-01",
+        "count": 7
+      },
+      {
+        "date": "2026-11-02",
+        "count": 3
+      },
+      {
+        "date": "2026-11-03",
+        "count": 1
+      },
+      {
+        "date": "2026-11-04",
+        "count": 7
+      },
+      {
+        "date": "2026-11-05",
+        "count": 9
+      },
+      {
+        "date": "2026-11-06",
+        "count": 6
+      },
+      {
+        "date": "2026-11-07",
+        "count": 6
+      },
+      {
+        "date": "2026-11-08",
+        "count": 11
+      },
+      {
+        "date": "2026-11-09",
+        "count": 1
+      },
+      {
+        "date": "2026-11-10",
+        "count": 5
+      },
+      {
+        "date": "2026-11-11",
+        "count": 7
+      },
+      {
+        "date": "2026-11-12",
+        "count": 5
+      },
+      {
+        "date": "2026-11-13",
+        "count": 9
+      },
+      {
+        "date": "2026-11-14",
+        "count": 4
+      },
+      {
+        "date": "2026-11-15",
+        "count": 2
+      },
+      {
+        "date": "2026-11-16",
+        "count": 7
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 5
+      },
+      {
+        "date": "2026-11-19",
+        "count": 5
+      },
+      {
+        "date": "2026-11-20",
+        "count": 16
+      },
+      {
+        "date": "2026-11-21",
+        "count": 3
+      },
+      {
+        "date": "2026-11-22",
+        "count": 9
+      },
+      {
+        "date": "2026-11-23",
+        "count": 7
+      },
+      {
+        "date": "2026-11-24",
+        "count": 15
+      },
+      {
+        "date": "2026-11-25",
+        "count": 11
+      },
+      {
+        "date": "2026-11-26",
+        "count": 10
+      },
+      {
+        "date": "2026-11-27",
+        "count": 14
+      },
+      {
+        "date": "2026-11-28",
+        "count": 2
+      },
+      {
+        "date": "2026-11-29",
+        "count": 11
+      },
+      {
+        "date": "2026-11-30",
+        "count": 3
+      },
+      {
+        "date": "2026-12-01",
+        "count": 3
+      },
+      {
+        "date": "2026-12-02",
+        "count": 4
+      },
+      {
+        "date": "2026-12-05",
+        "count": 9
+      }
+    ],
+    "new_total_in_window": 403,
+    "archived_per_day": [
+      {
+        "date": "2026-08-08",
+        "count": 8
+      },
+      {
+        "date": "2026-08-30",
+        "count": 5
+      },
+      {
+        "date": "2026-09-05",
+        "count": 4
+      },
+      {
+        "date": "2026-09-12",
+        "count": 14
+      },
+      {
+        "date": "2026-09-13",
+        "count": 4
+      },
+      {
+        "date": "2026-09-26",
+        "count": 1
+      },
+      {
+        "date": "2026-09-27",
+        "count": 21
+      },
+      {
+        "date": "2026-09-29",
+        "count": 13
+      },
+      {
+        "date": "2026-09-30",
+        "count": 7
+      },
+      {
+        "date": "2026-10-03",
+        "count": 5
+      },
+      {
+        "date": "2026-10-04",
+        "count": 1
+      },
+      {
+        "date": "2026-10-05",
+        "count": 7
+      },
+      {
+        "date": "2026-10-06",
+        "count": 4
+      },
+      {
+        "date": "2026-10-07",
+        "count": 11
+      },
+      {
+        "date": "2026-10-08",
+        "count": 6
+      },
+      {
+        "date": "2026-10-10",
+        "count": 12
+      },
+      {
+        "date": "2026-10-11",
+        "count": 4
+      },
+      {
+        "date": "2026-10-12",
+        "count": 4
+      },
+      {
+        "date": "2026-10-13",
+        "count": 1
+      },
+      {
+        "date": "2026-10-17",
+        "count": 7
+      },
+      {
+        "date": "2026-10-18",
+        "count": 12
+      },
+      {
+        "date": "2026-10-20",
+        "count": 4
+      },
+      {
+        "date": "2026-10-21",
+        "count": 3
+      },
+      {
+        "date": "2026-10-22",
+        "count": 2
+      },
+      {
+        "date": "2026-10-24",
+        "count": 11
+      },
+      {
+        "date": "2026-10-25",
+        "count": 8
+      },
+      {
+        "date": "2026-10-26",
+        "count": 1
+      },
+      {
+        "date": "2026-10-27",
+        "count": 1
+      },
+      {
+        "date": "2026-10-28",
+        "count": 1
+      },
+      {
+        "date": "2026-11-01",
+        "count": 4
+      },
+      {
+        "date": "2026-11-02",
+        "count": 5
+      },
+      {
+        "date": "2026-11-03",
+        "count": 4
+      },
+      {
+        "date": "2026-11-04",
+        "count": 1
+      },
+      {
+        "date": "2026-11-05",
+        "count": 9
+      },
+      {
+        "date": "2026-11-06",
+        "count": 11
+      },
+      {
+        "date": "2026-11-07",
+        "count": 3
+      },
+      {
+        "date": "2026-11-08",
+        "count": 13
+      },
+      {
+        "date": "2026-11-09",
+        "count": 3
+      },
+      {
+        "date": "2026-11-10",
+        "count": 2
+      },
+      {
+        "date": "2026-11-11",
+        "count": 3
+      },
+      {
+        "date": "2026-11-12",
+        "count": 8
+      },
+      {
+        "date": "2026-11-13",
+        "count": 10
+      },
+      {
+        "date": "2026-11-14",
+        "count": 4
+      },
+      {
+        "date": "2026-11-15",
+        "count": 5
+      },
+      {
+        "date": "2026-11-16",
+        "count": 5
+      },
+      {
+        "date": "2026-11-17",
+        "count": 4
+      },
+      {
+        "date": "2026-11-18",
+        "count": 3
+      },
+      {
+        "date": "2026-11-19",
+        "count": 7
+      },
+      {
+        "date": "2026-11-20",
+        "count": 2
+      },
+      {
+        "date": "2026-11-21",
+        "count": 17
+      },
+      {
+        "date": "2026-11-22",
+        "count": 9
+      },
+      {
+        "date": "2026-11-23",
+        "count": 1
+      },
+      {
+        "date": "2026-11-24",
+        "count": 6
+      },
+      {
+        "date": "2026-11-25",
+        "count": 21
+      },
+      {
+        "date": "2026-11-26",
+        "count": 9
+      },
+      {
+        "date": "2026-11-27",
+        "count": 6
+      },
+      {
+        "date": "2026-11-28",
+        "count": 16
+      },
+      {
+        "date": "2026-11-29",
+        "count": 11
+      },
+      {
+        "date": "2026-12-01",
+        "count": 5
+      }
+    ],
+    "archived_in_window": 389,
+    "cycle_days": {
+      "pairs": 389,
+      "median": 0,
+      "p90": 2,
+      "max": 28,
+      "min": 0,
+      "same_day": 197
+    },
+    "reasons": []
+  },
+  "ledger": {
+    "status": "ok",
+    "window": {
+      "since": "2026-08-01",
+      "until": "2026-12-05",
+      "series_start": "2026-11-21",
+      "series_end": "2026-12-05"
+    },
+    "daily": [
+      {
+        "date": "2026-11-21",
+        "register": 23,
+        "grade": 0,
+        "dispatch": 6,
+        "close": 21,
+        "reject": 0,
+        "retype": 0,
+        "net": 2,
+        "open_end": 104
+      },
+      {
+        "date": "2026-11-22",
+        "register": 17,
+        "grade": 1,
+        "dispatch": 12,
+        "close": 12,
+        "reject": 0,
+        "retype": 0,
+        "net": 5,
+        "open_end": 109
+      },
+      {
+        "date": "2026-11-23",
+        "register": 9,
+        "grade": 0,
+        "dispatch": 17,
+        "close": 1,
+        "reject": 0,
+        "retype": 0,
+        "net": 8,
+        "open_end": 117
+      },
+      {
+        "date": "2026-11-24",
+        "register": 5,
+        "grade": 0,
+        "dispatch": 14,
+        "close": 13,
+        "reject": 0,
+        "retype": 0,
+        "net": -8,
+        "open_end": 109
+      },
+      {
+        "date": "2026-11-25",
+        "register": 3,
+        "grade": 0,
+        "dispatch": 25,
+        "close": 24,
+        "reject": 0,
+        "retype": 0,
+        "net": -21,
+        "open_end": 88
+      },
+      {
+        "date": "2026-11-26",
+        "register": 17,
+        "grade": 0,
+        "dispatch": 0,
+        "close": 8,
+        "reject": 0,
+        "retype": 0,
+        "net": 9,
+        "open_end": 97
+      },
+      {
+        "date": "2026-11-27",
+        "register": 3,
+        "grade": 0,
+        "dispatch": 16,
+        "close": 9,
+        "reject": 0,
+        "retype": 0,
+        "net": -6,
+        "open_end": 91
+      },
+      {
+        "date": "2026-11-28",
+        "register": 1,
+        "grade": 0,
+        "dispatch": 0,
+        "close": 17,
+        "reject": 0,
+        "retype": 0,
+        "net": -16,
+        "open_end": 75
+      },
+      {
+        "date": "2026-11-29",
+        "register": 2,
+        "grade": 0,
+        "dispatch": 11,
+        "close": 10,
+        "reject": 0,
+        "retype": 0,
+        "net": -8,
+        "open_end": 67
+      },
+      {
+        "date": "2026-11-30",
+        "register": 4,
+        "grade": 0,
+        "dispatch": 1,
+        "close": 1,
+        "reject": 0,
+        "retype": 0,
+        "net": 3,
+        "open_end": 70
+      },
+      {
+        "date": "2026-12-01",
+        "register": 1,
+        "grade": 0,
+        "dispatch": 0,
+        "close": 0,
+        "reject": 0,
+        "retype": 0,
+        "net": 1,
+        "open_end": 71
+      },
+      {
+        "date": "2026-12-02",
+        "register": 2,
+        "grade": 0,
+        "dispatch": 0,
+        "close": 0,
+        "reject": 0,
+        "retype": 0,
+        "net": 2,
+        "open_end": 73
+      },
+      {
+        "date": "2026-12-03",
+        "register": 2,
+        "grade": 0,
+        "dispatch": 0,
+        "close": 0,
+        "reject": 0,
+        "retype": 0,
+        "net": 2,
+        "open_end": 75
+      },
+      {
+        "date": "2026-12-04",
+        "register": 0,
+        "grade": 0,
+        "dispatch": 0,
+        "close": 0,
+        "reject": 0,
+        "retype": 0,
+        "net": 0,
+        "open_end": 75
+      },
+      {
+        "date": "2026-12-05",
+        "register": 0,
+        "grade": 0,
+        "dispatch": 9,
+        "close": 0,
+        "reject": 0,
+        "retype": 0,
+        "net": 0,
+        "open_end": 75
+      }
+    ],
+    "totals": {
+      "register": 89,
+      "grade": 1,
+      "dispatch": 111,
+      "close": 116,
+      "reject": 0,
+      "retype": 0,
+      "net": -27
+    },
+    "lead_time": {
+      "pairs_usable": 45,
+      "closes_total": 161,
+      "unavailable": 116,
+      "reasons": {
+        "no-register": 45,
+        "register-migration": 71
+      },
+      "median_days": 3,
+      "p90_days": 6,
+      "max_days": 8,
+      "min_days": 0
+    },
+    "grade": {
+      "grade_events": 1,
+      "register_with_score": 191
+    },
+    "migration_batch": {
+      "actor": "ledger-migrate",
+      "events": 147,
+      "register": 102,
+      "close": 43,
+      "reject": 2,
+      "other": 0,
+      "dates": [
+        "2026-11-20"
+      ],
+      "excluded_from_daily": true
+    },
+    "backlog": {
+      "basis": "replay 当前开放数扣窗口后净变，再按日反推（retype 按册）",
+      "open_current": {
+        "F": 53,
+        "D": 22,
+        "M": 0,
+        "T": 0
+      },
+      "open_total_current": 75,
+      "open_end": {
+        "F": 53,
+        "D": 22,
+        "M": 0,
+        "T": 0
+      },
+      "open_total_end": 75,
+      "per_day": [
+        {
+          "date": "2026-11-21",
+          "open_end": {
+            "F": 90,
+            "D": 14,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-22",
+          "open_end": {
+            "F": 93,
+            "D": 16,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-23",
+          "open_end": {
+            "F": 100,
+            "D": 17,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-24",
+          "open_end": {
+            "F": 88,
+            "D": 21,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-25",
+          "open_end": {
+            "F": 69,
+            "D": 19,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-26",
+          "open_end": {
+            "F": 77,
+            "D": 20,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-27",
+          "open_end": {
+            "F": 69,
+            "D": 22,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-28",
+          "open_end": {
+            "F": 56,
+            "D": 19,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-29",
+          "open_end": {
+            "F": 49,
+            "D": 18,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-11-30",
+          "open_end": {
+            "F": 50,
+            "D": 20,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-12-01",
+          "open_end": {
+            "F": 51,
+            "D": 20,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-12-02",
+          "open_end": {
+            "F": 52,
+            "D": 21,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-12-03",
+          "open_end": {
+            "F": 53,
+            "D": 22,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "open_end": {
+            "F": 53,
+            "D": 22,
+            "M": 0,
+            "T": 0
+          }
+        },
+        {
+          "date": "2026-12-05",
+          "open_end": {
+            "F": 53,
+            "D": 22,
+            "M": 0,
+            "T": 0
+          }
+        }
+      ]
+    },
+    "coverage": {
+      "event_files": 2,
+      "events_total": 482,
+      "bad_event_lines": 0,
+      "events_in_series": 335,
+      "migration_events_excluded": 147,
+      "series_days": 15,
+      "closes_total": 161,
+      "lead_time_pairs": 45,
+      "replay_findings": 0
+    },
+    "reasons": []
+  }
+}

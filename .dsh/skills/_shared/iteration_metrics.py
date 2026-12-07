@@ -78,20 +78,26 @@ def rename_aware(repo, since, until):
     return counts
 
 
-def archived_in_window(repo, since, until):
-    """`openspec/changes/archive/` 下创建日期前缀落在 [since, until]（含）的变更数。"""
+def archive_entries(repo):
+    """`openspec/changes/archive/` 条目：[(YYYY-MM-DD, 目录名)]，按 (日期, 名称) 升序。
+
+    日期只取目录名的 `YYYY-MM-DD` 前缀（归档日口径）；无法解析的目录跳过。
+    供 `archived_in_window` 与运营指标派生（`loop_ops_metrics`）共用同一口径。
+    """
     arch = Path(repo) / "openspec" / "changes" / "archive"
     if not arch.is_dir():
-        return 0
-    n = 0
+        return []
+    out = []
     for child in arch.iterdir():
         m = DATE_RE.match(child.name)
-        if not m:
-            continue
-        d = m.group(1)
-        if since <= d <= until:
-            n += 1
-    return n
+        if m:
+            out.append((m.group(1), child.name))
+    return sorted(out)
+
+
+def archived_in_window(repo, since, until):
+    """`openspec/changes/archive/` 下创建日期前缀落在 [since, until]（含）的变更数。"""
+    return sum(1 for d, _name in archive_entries(repo) if since <= d <= until)
 
 
 def main(argv):

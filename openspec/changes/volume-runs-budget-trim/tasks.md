@@ -11,7 +11,7 @@
 - [x] 1.2 修计量面：`measure` 的「字节 / 件数」改按 `git ls-tree -r -l HEAD` 的 blob 面计算，输出增 `basis`（git 不可用时回退工作树扫描）；验证 = `python skills/_shared/scripts/volume_report.py .` 输出 `basis="git-head"`，`sections.runs.bytes` 不含 `.gitignore` 忽略件（与 `git ls-files` 的 `dev-notes/**/runs/**` 字节和一致）。
 - [x] 1.3 修 30 天净增：pathspec 覆盖全部 `runs` 根（含 governance `evidence/runs`），并新增 HEAD 与 30 天前树的 `growth_30d_bytes`（保留修复后的 `growth_30d_lines`）；验证 = `git log --since=30.days --numstat --format= -- 'dev-notes/**/runs/**'` 行数非 0，且 `python -c "import json,subprocess;d=json.loads(subprocess.check_output(['python','skills/_shared/scripts/volume_report.py','.']));r=d['sections']['runs'];print(r['growth_30d_lines'],r['growth_30d_bytes'])"` 两值均非 0（基线期 `growth_30d_bytes` 约 17,360,606）。
 - [x] 1.4 新增 `skills/_shared/tests/test_volume_report.py`：覆盖「预算从 YAML 读而非兜底」「忽略件不计入字节 / 件数」「runs 净增面非 0 且覆盖 evidence/runs」三条；验证 = `python -m pytest skills/_shared/tests/test_volume_report.py -q` 全绿（≥3 passed）。
-- [ ] 1.5 共享测试回归；验证 = `python -m pytest skills/_shared/tests -q` 全绿（无新增 failure）。
+- [x] 1.5 共享测试回归；验证 = `python -m pytest skills/_shared/tests -q` 全绿（无新增 failure）。
 
 ## 2. 取值面与契约边界
 

@@ -30,11 +30,11 @@
 - [x] 4.1 同步运行期副本：`python skills/_shared/local_copy_sync.py`；验证：`python skills/_shared/tests/check_skill_copy_sync.py .` 退出 0，且 `skills/_shared/{dsh_session_log,context_cost_ledger}.py` 与 `.dsh/skills/_shared/` 同名文件 SHA256 相等。
 - [x] 4.2 新增用例全量：`python -m pytest skills/_shared/tests/test_dsh_session_log.py skills/_shared/tests/test_context_cost_ledger.py -q`。验证：全部通过、0 skipped（宿主 Python 3.12 + `zstandard` 0.25.0 可用；若缺依赖，先按退出码 4 语义排查，不允许 skip 掩盖）。
 - [x] 4.3 共享套件回归：`python -m pytest skills/_shared/tests -q`。验证：全绿、0 failed；若存在既有红项，记录改动前基线并以「无新增失败」为准。
-- [ ] 4.4 体系守卫：`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py`、`python skills/_shared/tests/check_stray_files.py .`。验证：三条命令均退出 0（`check_norms` errors=0；新增文件不被判为 stray）。
+- [x] 4.4 体系守卫：`python skills/_shared/tests/check_norms.py .`、`python skills/_shared/tests/check_skill_contracts.py`、`python skills/_shared/tests/check_stray_files.py .`。验证：三条命令均退出 0（`check_norms` errors=0；新增文件不被判为 stray）。
 
 ## 5. 收口与范围核对
 
-- [ ] 5.1 范围核对：`git status --short` / `git diff --stat` 只出现 `skills/_shared/dsh_session_log.py`、`skills/_shared/context_cost_ledger.py`、`skills/_shared/tests/`（两个测试文件 + 夹具 helper）、`.dsh/skills/_shared/` 镜像、`dev-notes/analysis/20261205-context-cost-ledger/`；`iteration_metrics.py` 与 `openspec/specs/` 无改动。验证：两条命令输出逐项对照上述清单，无额外路径。
+- [x] 5.1 范围核对：`git status --short` / `git diff --stat` 只出现 `skills/_shared/dsh_session_log.py`、`skills/_shared/context_cost_ledger.py`、`skills/_shared/tests/`（两个测试文件 + 夹具 helper）、`.dsh/skills/_shared/` 镜像、`dev-notes/analysis/20261205-context-cost-ledger/`；`iteration_metrics.py` 与 `openspec/specs/` 无改动。验证：两条命令输出逐项对照上述清单，无额外路径。
 - [x] 5.2 change 校验：`openspec validate derive-context-cost-ledger` 与 `openspec status --change derive-context-cost-ledger --json`。验证：validate 报 valid（`skip_specs: true` 被识别、无零 delta 报错），status 三件套 `done`、`specs` 为 `skipped`。
 - [x] 5.3 复算终检：实现侧最后再跑一次 `python skills/_shared/context_cost_ledger.py --verify dev-notes/analysis/20261205-context-cost-ledger/ledger.json`。验证：退出 0 或仅 `driftSources`（append-only 增长），无 `mismatch` / `unavailable`；结果写入报告或迭代测试证据。
 
