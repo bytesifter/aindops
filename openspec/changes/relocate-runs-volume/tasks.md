@@ -24,7 +24,7 @@
 
 - [x] 3.1 当前仓 dry-run：`python skills/_shared/scripts/runs_evidence.py externalize --repo . --keep 3 --dry-run`；预期每根恰好 3 轮 → 待外置 0 目。验证 = 输出 `roots=206 / kept=510 / to_externalize=0 / existing_archives=98`，且 `archive.zip` 不在待外置清单。
 - [x] 3.2 构造第 4 轮验证：在临时证据根造 4 个 run 目（不落主仓）→ `externalize` → 断言只移最旧 1 目、manifest 1 行、`verify` rc=0。验证 = 临时目录与单测通过，主仓 `git status` 不变。
-- [ ] 3.3 首次实仓接入：下一轮 `aind-feature-qualify` 在门 11 后、证据提交前执行 `externalize`；当前轮保留、更早轮次外置；证据提交只含 manifest 与删除。验证 = `git show --stat <证据提交>` 只含 `dev-notes/**/runs/**`（manifest + 删除），当前轮 run 目仍在。
+- [x] 3.3 首次实仓接入：下一轮 `aind-feature-qualify` 在门 11 后、证据提交前执行 `externalize`；当前轮保留、更早轮次外置；证据提交只含 manifest 与删除。验证 = `git show --stat <证据提交>` 只含 `dev-notes/**/runs/**`（manifest + 删除），当前轮 run 目仍在。完成记录：2026-12-08 本轮执行 `externalize --repo . --keep 3`，`roots=208 / kept=516 / to_externalize=1 / zips=1 / manifest_rows=2`；外置对象 = `2026.12.05-converge-session-lifecycle` 的 1 个历史 run 目，当前轮 5 个 run 目未入 HEAD 故原样保留；外置提交 `81c01a38` 仅含 manifest 与删除。
 - [ ] 3.4 治理侧接入：下一轮 `aind-feature-admit` 的 T2 收证回传后、证据提交前执行同一命令；历史档案袋按窗口。验证 = T2 证据提交含 manifest / 删除，当前 T2 run 目保留；`docs_triad` / 门禁不受影响。
 
 ## 4. 集成检查与回归

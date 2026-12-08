@@ -3,7 +3,7 @@
 ## 0. 前置裁决与基线
 
 - [x] 0.1 记录两项人裁决（2026-12-06）：F-142 同批处理（本 change 存量仓内归档、F-142 未来轮次外置，顺序 F-137 → F-142；同一批 run 目不得各处理一次）与 `norms/core/raw-evidence-contract.md` 纳入触碰集（批准 A，§五 落文字、版本 1.1）。验证 = design.md「Open Questions」两条已写日期与结论。
-- [ ] 0.2 记录清理前基线：`python skills/_shared/scripts/volume_report.py D:/code/andops`；验证 = 输出 `sections.runs.bytes=20608177`（修复前工作树口径）/ `files=2627` / `budget_bytes=12582912` / `over=true`，原值抄入本任务完成记录与收口报告。
+- [x] 0.2 记录清理前基线：`python skills/_shared/scripts/volume_report.py D:/code/andops`；验证 = 输出 `sections.runs.bytes=20608177`（修复前工作树口径）/ `files=2627` / `budget_bytes=12582912` / `over=true`，原值抄入本任务完成记录与收口报告。完成记录：历史预清理基线 = `runs.bytes=20608177` / `files=2627` / `budget_bytes=12582912` / `over=true`（`dev-notes/governance/20261205-121620/report.md:155`）；清理后值见数据提交 `89667537`。
 
 ## 1. 测量口径修正
 
