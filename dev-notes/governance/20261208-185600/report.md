@@ -140,7 +140,7 @@
 | fb-1 | local-branch | feature/converge-inventory-engine @ 51ebd442 | ephemeral | repo | admit | blocked | reclaim | handoff | 与 wt-1 同单元（F-87 授权单元：树+ref），随树一并交 discard 逐对象授权 | blocked-human | 不可还原（6 件） | null |
 | fb-2 | local-branch | feature/converge-ledger-delivery-chain @ e302ecee | ephemeral | repo | admit | blocked | reclaim | handoff | 与 wt-2 同单元 | blocked-human | 不可还原（15 件） | null |
 | ss-1 | session（×13） | ledger: session-3430066f；inventory: session-33592190 等 12 个（清单见报告附录） | ephemeral | host | admit | archived | archive-session | - | archive_session 直驱 13/13 成功，检出清理=unknown（只陈述，不作工作树已删证据） | null | null | null |
-| t2-1 | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-20261208-190000（detached @ origin/master） | ephemeral | machine | admit | pending-reclaim | test | reclaim | 三层证据收齐 + 回传 10/10 相等 → 按判据移除（见「T2 隔离树回收」追加行） | null | null | null |
+| t2-1 | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-20261208-190000（detached @ origin/master） | ephemeral | machine | admit | reclaimed | reclaim | - | 证据收齐回传 10/10 相等 + 证据提交 3831f90e 入库后：受跟踪 report.md 经 `git checkout --` 还原（T1 骨架 blob @90a636f6 可达）、树 porcelain=0、`worktree remove` rc=0（无 --force）；空壳 `feature/` 目录已删 | null | null | null |
 
 - 会话清单（13）：session-3430066f-0400-4cff-b26c-9016347586d7（ledger 承载）；session-33592190-84f3-44ac-aa68-f09f29764bf8（inventory qualify 主会话）、06fdfa4e、1917107f、2f8b7a40、3deada52、5c3ae37d、6f674665、7cc7bf7c、b1b11d13、e34a901d、e9e49fb4、f5020389（inventory 树内迭代窗口会话，均经 cwd 投影甄别）。本轮 admit 入口会话（cwd=M）不在清单内，无自归档。
 
