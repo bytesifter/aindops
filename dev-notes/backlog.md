@@ -70,7 +70,8 @@
 | D-44 |  | DSH 会话日志派生上下文成本账（V0 基线 + 口径） |  |  |
 | D-46 |  | 活动闭环运营度量观测面（V0 基线 + 口径） |  |  |
 | D-47 |  | 目标机 AINDops 根收敛（新根 ~/.aindops 迁移 + 旧根别名兼容） |  |  |
+| D-10 | 已交付(converge-audit-value-board) | worktree-audit 收敛为在途价值看板单产品 | change converge-audit-value-board @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-converge-audit-value-board/ | 2026-12-08 |
 
 
 **最后更新**：2026-12-08
-**版本**：e516
+**版本**：e517
