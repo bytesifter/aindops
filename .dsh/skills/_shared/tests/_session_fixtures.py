@@ -3,13 +3,19 @@
 
 只造**读取面所需的形状**：首帧 session、带 `time` 的事件、D3 身份键字段；
 支持多 zstd 帧、截断尾帧、未知版本、父子链与分叉副本。
+压缩后端与生产读取器同序：Python 3.14+ stdlib `compression.zstd` 优先，`zstandard` 兜底。
 时间一律用真实 epoch 毫秒量级（BASE 起偏移），便于 `--until` 的 ISO / ms 两种入参。
 """
 
 import json
 from pathlib import Path
 
-import zstandard
+try:
+    from compression import zstd as _zstd  # Python 3.14+ stdlib
+except ImportError:  # pragma: no cover - 开发机 Python 3.12
+    import pytest
+
+    _zstd = pytest.importorskip("zstandard")
 
 BASE = 1_700_000_000_000
 
@@ -52,7 +58,7 @@ def encode_rows(rows, frame_splits=None):
         return b""
     if frame_splits is None:
         frame_splits = [len(rows)]
-    compressor = zstandard.ZstdCompressor()
+    compressor = _zstd.ZstdCompressor()
     out, pos = b"", 0
     for count in frame_splits:
         chunk = rows[pos:pos + count]
