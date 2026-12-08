@@ -79,10 +79,22 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 原因位：T1 骨架；T2 在目标机隔离 detached 树执行 |
-| unit | 未执行(待 T2) | 原因位：T1 骨架 |
-| integration（系统内） | 未执行(待 T2) | 原因位：T1 骨架 |
-| e2e | 未执行(待 T2) | 原因位：T1 骨架 |
+| 部署（`--branch`=master） | 已执行 | 隔离 detached 树 115:~/.aindops/worktrees/andops/master-t2-20261208-190000 @ 90a636f6（= origin/master 发布点）；`build` 零清单幂等成功；`up --env test --branch master` 建 ns `aindops-master`；`check --json {"overall":"pass"}` |
+| unit | 已执行 | unit/aindops pass 920/920；unit/cli pass 126+2 skipped / 0 fail；指纹 `21ce90fb`（runs/20261208-190023 / 20261208-190024） |
+| integration（系统内） | 已执行 | systest/aindops pass 30/30；指纹 `21ce90fb`（runs/20261208-190145） |
+| e2e | 已执行 | e2e pass 1/1（build→up→check→smoke→recycle×2→entry-contract）；指纹 `21ce90fb`（runs/20261208-190410） |
+
+- 集成验证于合并 / 归档 / T1 提交与发布之后执行（19:00-19:04，Asia/Shanghai）；判定只读 `summary.json`（各层 status=pass、code_fingerprint 一致 21ce90fb4ce242049ace6275a5181e5dcfb08b061276c09ec75aeb74f1ed32a5），未以 wait 退出码作结论。
+- 环境隔离：入口未暴露 `down` 动词（usage 回显）→ 记「竞争环境」，**该轮耗时不可作基线**；unit 前无上一轮部署在 ns（本轮 up 前为空 ns），竞争面为零工作负载项目，实际风险受限。
+- EV_ROOT 固定 = 本轮档案袋 `evidence/`（隔离树内同名时间戳目录），EV_LATEST=`.`，轮内多层同目录未分裂。
+- 收证回传（与 qualify 同强度）：目标机 `evidence/runs/` 4 组 10 件已回传本地档案袋；逐件 sha256 对账 **10/10 相等**；回传后目标机树残留证据件随隔离树回收（blob 落点 = 本轮 T2 证据提交）。
+- 窗口义务兑现：F-142 3.4 = 收证回传后、证据提交前执行 `runs_evidence.py externalize --repo . --keep 3`（to_externalize=4 / zips=2 / manifest_rows=12，本轮 T2 run 目保留、删除+manifest 随 T2 证据提交入库）；F-137 4.3 = 本节下方体积预算留痕。
+
+### 体积预算（F-137 4.3 处置留痕）
+
+- 超线处置 = 仓内归档压缩（volume-runs-budget-trim），预算线 12 MiB 不变。
+- T2 实测（2026-12-08 19:06，`volume_report.py .`）：`runs` bytes=10,528,086 / files=1,551 / budget_bytes=12,582,912 / **over=false**（外置 4 目后回到线下）；raw_manifest / events / archive 三分项均未超（any_over=false）。
+- F-137 tasks 4.2（条件任务：若 over=true 再压一轮）未触发。
 
 - env 适用性：`.dsh/aindops.yaml` `env: "auto"`（未声明 skip）→ 环境层按主文执行；profile=delivery 三层全跑。
 - program_surface：两迭代 `state=program`（命中程序面）→ T2 照旧全跑，无短路。
@@ -102,7 +114,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| （T2 追加面） | - | - |
+| `check_issue_ledger.py` | rc=0 | 2026-12-08 19:06（T2 证据提交前复跑） |
+| `check_norms.py .` | rc=0 | 同上（参数 = 仓库根） |
+| `check_core_snapshot.py` | rc=0 | 同上（快照 19 件对拍通过） |
 
 ## 生命周期对象清单
 
@@ -126,7 +140,7 @@
 | fb-1 | local-branch | feature/converge-inventory-engine @ 51ebd442 | ephemeral | repo | admit | blocked | reclaim | handoff | 与 wt-1 同单元（F-87 授权单元：树+ref），随树一并交 discard 逐对象授权 | blocked-human | 不可还原（6 件） | null |
 | fb-2 | local-branch | feature/converge-ledger-delivery-chain @ e302ecee | ephemeral | repo | admit | blocked | reclaim | handoff | 与 wt-2 同单元 | blocked-human | 不可还原（15 件） | null |
 | ss-1 | session（×13） | ledger: session-3430066f；inventory: session-33592190 等 12 个（清单见报告附录） | ephemeral | host | admit | archived | archive-session | - | archive_session 直驱 13/13 成功，检出清理=unknown（只陈述，不作工作树已删证据） | null | null | null |
-| t2-1 | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-<TS>（detached @ origin/master） | ephemeral | machine | admit | active | deploy | reclaim | T2 隔离树（每轮一树，[禁止] 复用共享 master） | null | null | null |
+| t2-1 | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-20261208-190000（detached @ origin/master） | ephemeral | machine | admit | pending-reclaim | test | reclaim | 三层证据收齐 + 回传 10/10 相等 → 按判据移除（见「T2 隔离树回收」追加行） | null | null | null |
 
 - 会话清单（13）：session-3430066f-0400-4cff-b26c-9016347586d7（ledger 承载）；session-33592190-84f3-44ac-aa68-f09f29764bf8（inventory qualify 主会话）、06fdfa4e、1917107f、2f8b7a40、3deada52、5c3ae37d、6f674665、7cc7bf7c、b1b11d13、e34a901d、e9e49fb4、f5020389（inventory 树内迭代窗口会话，均经 cwd 投影甄别）。本轮 admit 入口会话（cwd=M）不在清单内，无自归档。
 
@@ -156,4 +170,4 @@
 - 短把手：M = D:\code\andops（master worktree）
 
 **最后更新**：2026-12-08
-**版本**：0.1（T1 骨架；T2 只填空与追加）
+**版本**：0.2（T2 证据定稿；T1 判定未改写，仅填空与追加）

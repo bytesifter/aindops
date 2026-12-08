@@ -1,24 +1,24 @@
 {
   "layer": "unit",
-  "unit": "cli",
+  "unit": "aindops",
   "status": "pass",
-  "code_fingerprint": "710fc48f9da4b1ddbe2a4c5023d0da3fc42286aca306f09bf773b4b1a3388421",
+  "code_fingerprint": "21ce90fb4ce242049ace6275a5181e5dcfb08b061276c09ec75aeb74f1ed32a5",
   "fingerprint_scheme": "aeba16f6acd1",
-  "timestamp": "2026-12-06T11:34:53+08:00",
+  "timestamp": "2026-12-08T19:00:23+08:00",
   "counts": {
-    "cases": 128,
-    "passed": 126,
+    "cases": 920,
+    "passed": 920,
     "failed": 0,
     "errors": 0,
-    "skipped": 2,
+    "skipped": 0,
     "not_executed": 0
   },
   "carrier": "shared-runner",
   "timing": {
-    "submit_at": 1796528052,
-    "terminal_at": 1796528093,
-    "collected_at": 1796528093,
-    "terminal_elapsed": 41
+    "submit_at": 1796727540,
+    "terminal_at": 1796727623,
+    "collected_at": 1796727623,
+    "terminal_elapsed": 83
   },
   "parallelism": {
     "workers": 2,
