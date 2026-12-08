@@ -64,7 +64,7 @@
 
 | 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
 |----|----------|------|--------------------------|------|
-| 2026.12.05-converge-inventory-engine | norm | aind-norm-audit（只读抽检） | pass：确定性 0 errors / 11 advisory；八维无确证问题 | `dev-notes/analysis/20261208-norm-audit-converge-inventory-engine/report.md` |
+| 2026.12.05-converge-inventory-engine | norm | aind-norm-audit（只读抽检） | pass：确定性 0 errors / 11 advisory；八维无确证问题 | `dev-notes/feature/2026.12.05-converge-inventory-engine/test-reports/norm-audit-report.md` |
 | 2026.12.05-converge-inventory-engine | code | 不适用（无 audit 面） | 不适用 | 按 `norms/team/AGENTS-code.md` 既有纪律；机械守卫见门禁判定 |
 | 2026.12.05-converge-inventory-engine | article / design | 不适用（本轮无对应产物） | 不适用 | 未改 `articles/` / 项目 `docs/` 设计文档 |
 
