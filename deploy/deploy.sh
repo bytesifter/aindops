@@ -268,8 +268,26 @@ ns_derive() { # $1=分支
     printf '%s' "${full}"
 }
 
+# ---------- home 根解析（D-47：AINDOPS_HOME > 旧名 ANDOPS_HOME（告警一次）> ${HOME:-/root}/.aindops）----------
+_AINDOPS_HOME_LEGACY_WARNED="${_AINDOPS_HOME_LEGACY_WARNED:-0}"
+resolve_aindops_home() {
+    if [ -n "${AINDOPS_HOME:-}" ]; then
+        printf '%s' "${AINDOPS_HOME}"
+        return 0
+    fi
+    if [ -n "${ANDOPS_HOME:-}" ]; then
+        if [ "${_AINDOPS_HOME_LEGACY_WARNED}" != "1" ]; then
+            printf '%s\n' "deploy: ANDOPS_HOME 已退役，请改用 AINDOPS_HOME；本次按旧名兼容读取（窗口期一个部署周期）" >&2
+            _AINDOPS_HOME_LEGACY_WARNED=1
+        fi
+        printf '%s' "${ANDOPS_HOME}"
+        return 0
+    fi
+    printf '%s' "${HOME:-/root}/.aindops"
+}
+
 # ---------- 执行树快照（F-59 / design D2，路径派生与身份留痕）----------
-andops_tmp_root() { printf '%s' "${ANDOPS_HOME:-/root/.andops}/tmp/andops"; }
+andops_tmp_root() { printf '%s' "$(resolve_aindops_home)/tmp/${NAMESPACE}"; }
 job_domain_of() { printf '%s/%s/%s' "$(andops_tmp_root)" "$1" "$2"; }
 tree_of_ns_fp8() { printf '%s/%s/_tree/%s' "$(andops_tmp_root)" "$1" "$2"; }
 fp8_of() { fingerprint | cut -c1-8; }
@@ -730,7 +748,7 @@ compose_machine_env() { # 机器域键合成 → kubectl env 列表（YAML 行�
         out+="${line}"
     done < "${MACHINE_ENV}"
     for k in ssh_user arch registry_port registry_ui_port cache_dir registry_data_dir local_path_dir \
-             andops_home storage_class containerd_endpoint buildkitd_addr deploy_key_path \
+             aindops_home storage_class containerd_endpoint buildkitd_addr deploy_key_path \
              dns_servers netprep_dns_fallback netprep_probe_domain monitor \
              runner_python_image runner_node_image; do
         K="$(printf '%s' "${k}" | tr '[:lower:]' '[:upper:]')"

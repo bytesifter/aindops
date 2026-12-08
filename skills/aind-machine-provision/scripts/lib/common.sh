@@ -107,7 +107,7 @@ am_load_machine() { # $1=仓库根  $2=机器名
 # 单一来源：值由调用方（AI）自 norms/agents-defaults.yaml 的 machine 段读入、经 env 注入宿主侧；
 # 本函数只做【转发】——把机器域键原样带给**目标机侧**（守卫 floor*.sh / 供给脚本 provision/*）。
 # [禁止] 在本函数提供兜底字面值：那会把"值来源"变成两处（见 change align-machine-domain-value-flow）。
-AM_MACHINE_ENV_KEYS="SSH_USER ARCH REGISTRY_PORT REGISTRY_UI_PORT REGISTRY_UI CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR ANDOPS_HOME CONTAINERD_ENDPOINT BUILDKITD_ADDR DEPLOY_KEY_PATH MONITOR_NS GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR GRAFANA_DASHBOARD_REVISIONS PROXY_ENABLE PROXY MONITOR POD_SUBNET SERVICE_CIDR STORAGE_CLASS CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS DNS_FALLBACK DNS_PROBE_DOMAIN NETPREP_DNS_FALLBACK NETPREP_PROBE_DOMAIN NETPREP_NETPLAN_FILE GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION SANDBOX_VERSION BUILDKIT_MAX_USED_SPACE BUILDKIT_RESERVED_SPACE BUILDKIT_DEBUG_ADDR BUILDKIT_CPU_QUOTA CONTAINERD_METRICS_ADDR REGISTRY_METRICS_PORT REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE MACHINE_SCOPE_UNITS MACHINE_SCOPE_PACKAGES MACHINE_BASELINE_NS OWNER_GATE OBSERVE_SECTION_TIMEOUT BUILDKIT_KEEP_DURATION RUNNER_PYTHON_BASE RUNNER_NODE_BASE RUNNER_GO_BASE RUNNER_PYTHON_IMAGE RUNNER_NODE_IMAGE RUNNER_GO_IMAGE HOST_BASELINE_OS_FAMILY HOST_BASELINE_OS_MIN HOST_BASELINE_KERNEL_MIN HOST_BASELINE_APPARMOR_MIN INGRESS_ROLLOUT_TIMEOUT"
+AM_MACHINE_ENV_KEYS="SSH_USER ARCH REGISTRY_PORT REGISTRY_UI_PORT REGISTRY_UI CACHE_DIR REGISTRY_DATA_DIR LOCAL_PATH_DIR ANDOPS_HOME CONTAINERD_ENDPOINT BUILDKITD_ADDR DEPLOY_KEY_PATH MONITOR_NS GRAFANA_DATASOURCE_URL GRAFANA_DASHBOARDS_DIR GRAFANA_DASHBOARD_REVISIONS PROXY_ENABLE PROXY MONITOR POD_SUBNET SERVICE_CIDR STORAGE_CLASS CLOCK_OFFSET_THRESHOLD JOURNAL_MAX_USE DNS_SERVERS DNS_FALLBACK DNS_PROBE_DOMAIN NETPREP_DNS_FALLBACK NETPREP_PROBE_DOMAIN NETPREP_NETPLAN_FILE GH_MIRROR DOCKER_MIRROR K8S_IMAGE_MIRROR K8S_VERSION CALICO_VERSION HELM_VERSION BUILDKIT_VERSION LPP_VERSION INGRESS_CONTROLLER_TAG INGRESS_WEBHOOK_TAG INGRESS_VERSION KSM_VERSION SANDBOX_VERSION BUILDKIT_MAX_USED_SPACE BUILDKIT_RESERVED_SPACE BUILDKIT_DEBUG_ADDR BUILDKIT_CPU_QUOTA CONTAINERD_METRICS_ADDR REGISTRY_METRICS_PORT REGISTRY_IMAGE REGISTRY_UI_IMAGE REGISTRY_TITLE MACHINE_SCOPE_UNITS MACHINE_SCOPE_PACKAGES MACHINE_BASELINE_NS OWNER_GATE SAMPLE_MACHINE SAMPLE_WINDOW_TTL_SECONDS OBSERVE_SECTION_TIMEOUT BUILDKIT_KEEP_DURATION RUNNER_PYTHON_BASE RUNNER_NODE_BASE RUNNER_GO_BASE RUNNER_PYTHON_IMAGE RUNNER_NODE_IMAGE RUNNER_GO_IMAGE HOST_BASELINE_OS_FAMILY HOST_BASELINE_OS_MIN HOST_BASELINE_KERNEL_MIN HOST_BASELINE_APPARMOR_MIN INGRESS_ROLLOUT_TIMEOUT"
 am_machine_env_prefix() { # 输出 `NAME='value' NAME='value'`（未设者输出空值，由目标机侧 fail-safe 处理）
     local k out=""
     for k in ${AM_MACHINE_ENV_KEYS}; do
@@ -134,6 +134,7 @@ am_confirm() { # $1=动作描述
 #   · [禁止] 未向人出示确认单前计算或猜测回执码（G7 红线，正文见 machine-standards.md）
 AM_EXIT_HOLD=3   # HOLD 退出码：闸门拦截（零写流量）与一般失败的区分位
 AM_EXIT_BASELINE=4   # 宿主基线低于下限：入口门禁拒绝（零写流量）
+AM_EXIT_SAMPLE_REJECT=4   # 样本窗口预检拒绝（零写流量；与基线门禁共用码值 4，区分于 HOLD=3）
 
 # 回执码：引用 floor 纯函数 fl_owner_receipt（machine + 计划范围要素 + 当日日期 短哈希）。
 # 仅确认单产出流程内调用（见上方红线）。
@@ -143,10 +144,11 @@ am_owner_receipt() { # $1..=计划范围要素（环境级单元名，按计划�
 }
 
 # 现场租户证据（ssh 只读）：非基线 ns / PVC 宿主占用；每行「栏目|内容」。
+# $1=附加扣除 ns（空格分隔，可空）：样本窗口传 `--sample-ns`，使被测分支的派生 ns 不被算作租户。
 # [禁止] 任何写动作；取不到 [禁止] 编造——记「未观测（原因）」，调用方仍 HOLD。
 am_owner_evidence() {
     command -v fl_owner_receipt >/dev/null 2>&1 || . "${AM_LIB_DIR}/floor.lib.sh"
-    local raw rc ns x skip found list
+    local raw rc ns x skip found list exclude="${1:-}"
     raw="$(am_ssh_run "kubectl get ns -o name" 2>&1)"; rc=$?
     if [ "${rc}" -ne 0 ]; then
         printf '非基线命名空间|未观测（kubectl 不可得：%s）\n' "$(printf '%s\n' "${raw}" | head -n1)"
@@ -155,7 +157,7 @@ am_owner_evidence() {
         for ns in ${raw}; do
             ns="${ns#namespace/}"; [ "${ns}" = "namespace/" ] && continue
             skip=0
-            for x in ${FL_BASELINE_NS}; do [ "${x}" = "${ns}" ] && { skip=1; break; }; done
+            for x in ${FL_BASELINE_NS} ${exclude}; do [ "${x}" = "${ns}" ] && { skip=1; break; }; done
             [ "${skip}" -eq 0 ] && { list="${list} ${ns}"; found=$((found+1)); }
         done
         if [ "${found}" -gt 0 ]; then
@@ -176,7 +178,15 @@ am_owner_evidence() {
 # 确认单（人面向，stderr；--json 模式下 stdout 保留给机器可读结果）：
 # 机器、计划范围、后果、现场租户证据、回执码、放行方式。回执码随单印出——出示前 [禁止] 在别处计算/使用。
 am_owner_sheet() { # $1=后果声明  $2..=计划范围要素（环境级单元名）
-    local consequence="${1:-}" code line; shift 2>/dev/null || true
+    am_owner_sheet_ex "" "$@"
+}
+
+# 同 am_owner_sheet，额外扣除 ns（样本窗口用：租户证据中排除 --sample-ns）。
+# $1=附加扣除 ns（空格分隔，可空）  $2=后果声明  $3..=计划范围要素
+am_owner_sheet_ex() {
+    local excludes="${1:-}"; shift || true
+    local consequence="${1:-}"; shift || true
+    local code line
     code="$(am_owner_receipt "$@")"
     {
         printf '[aind-machine-provision][机主闸门] ====== 环境级破坏动作确认单 ======\n'
@@ -184,7 +194,7 @@ am_owner_sheet() { # $1=后果声明  $2..=计划范围要素（环境级单元�
         printf '  计划范围: %s\n' "$*"
         printf '  后果: %s\n' "${consequence}"
         printf '  现场租户证据（只读取证）:\n'
-        while IFS= read -r line; do printf '    %s\n' "${line}"; done < <(am_owner_evidence)
+        while IFS= read -r line; do printf '    %s\n' "${line}"; done < <(am_owner_evidence "${excludes}")
         printf '  回执码: %s\n' "${code}"
         printf '  放行方式: 机主复核上列范围与后果后，携 --owner-confirm %s 重跑同一命令\n' "${code}"
         printf '  回执码与计划范围、当日绑定（范围或日期变化即失效）；一段式 --yes 不构成放行。\n'
@@ -192,22 +202,31 @@ am_owner_sheet() { # $1=后果声明  $2..=计划范围要素（环境级单元�
     } >&2
 }
 
-# 机主闸门两段式判定（控制侧；provision / 回收档共用）：
+# 机主闸门两段式判定（控制侧；provision / 回收 / 样本窗口档共用）：
 #   返回 0 → 放行（闸门 off，或回执与计划范围一致）
 #   返回 1 → HOLD：确认单已出示；调用方 [必须] 记留痕（am_record … HOLD 机主闸门）并以 AM_EXIT_HOLD 退出（零写流量）
 am_owner_gate() { # $1=后果声明  $2..=环境级单元（按计划序传入）
-    local consequence="${1:-}"; shift 2>/dev/null || true
+    am_owner_gate_ex "" "$@"
+}
+
+# 同 am_owner_gate，确认单的租户证据额外扣除 ns（样本窗口传 --sample-ns）。
+# $1=附加扣除 ns（空格分隔，可空）  $2=后果声明  $3..=计划范围要素
+am_owner_gate_ex() {
+    local excludes="${1:-}"; shift || true
+    local consequence="${1:-}"; shift || true
     [ "${OWNER_GATE:-on}" = "on" ] || return 0
     [ "${AM_OWNER_CONFIRM:-}" = "$(am_owner_receipt "$@")" ] && return 0
-    am_owner_sheet "${consequence}" "$@"
+    am_owner_sheet_ex "${excludes}" "${consequence}" "$@"
     return 1
 }
 
 # 环境级单元 → 后果声明（点名操作与后果；[禁止] 以「幂等」替代后果表述）。
 # 闭集对应 capabilities.tsv 的 risk=env；新增环境级单元 [必须] 在此登记后果；未登记输出空（[禁止] 编造）。
-am_env_consequence() { # $1=单元名 → 后果文本
+# 入口级档（如 `stale-sample-window`）同样登记在这里，保证确认单文案单点维护。
+am_env_consequence() { # $1=单元名 / 入口级档名 → 后果文本
     case "$1" in
         ensure-k8s) printf '将 kubeadm reset 并重建集群，抹除全部 ns/workload/PVC 对象' ;;
+        stale-sample-window) printf '将停止 kubelet 并冻结该机全部集群工作负载，直到窗口 close 或 TTL 到点自动启回；窗口内同机全部租户不可用，仅限机主声明的专用样本机' ;;
         *) printf '' ;;
     esac
 }

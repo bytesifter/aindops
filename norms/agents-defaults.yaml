@@ -408,12 +408,13 @@ priority:
     issues: 3          # 问题台账「推荐批次」提示位（取数全量展示、不截断；需求侧取「本次承诺范围」，不设固定 N）
 
 volume:
-  # 仓库体积预算（软监控，change repo-volume-budget；测量器 skills/_shared/scripts/volume_report.py）。
-  # 超线只在治理报告标 over，不阻断（硬门禁待预算数据积累后另评）；[禁止] 以历史重写冒充瘦身。
-  runs_max_bytes: 12582912      # 12MB——runs 闭集留仓面（现 ~6.8MB）
+  # 仓库体积预算（软监控；测量器 skills/_shared/scripts/volume_report.py）。
+  # 超线只在治理报告标 over，不阻断；处置 = 仓内留存窗口 + runs/archive.zip + 台账登记，
+  # [禁止] 因超线上调预算线，[禁止] 以历史重写冒充瘦身。
+  runs_max_bytes: 12582912      # 12MB——runs 闭集留仓面（预算线不随超线上调）
   raw_manifest_max_bytes: 1048576   # 1MB——manifest 指针面（raw 原件已外置）
   events_max_bytes: 2097152     # 2MB——台账事件面（按月分片可归档）
-  archive_max_bytes: 8388608    # 8MB——changes/archive（现 ~4.6MB，不动只监控）
+  archive_max_bytes: 8388608    # 8MB——changes/archive（不动只监控）
 
 # ---- 证据指纹排除面（单一权威；worktree_merge_check.FINGERPRINT_EXCLUDES 是本段的实现投影，parity 由单测守卫）----
 # 语义判据见 norms/flow/AGENTS-test-flow.md §1.2：记账面（进度 / 运行时清单 / 治理台账）与交付内容出树，

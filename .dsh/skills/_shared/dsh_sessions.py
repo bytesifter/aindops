@@ -54,12 +54,44 @@ def _project_pairs(project_dirs):
     return [(Path(project_dirs), "")], "degraded:single-dir", 0
 
 
+def _worktree_from_rows(rows):
+    """从投影 rows 解出 (worktree_path, worktree_branch, worktree_owned, conflict)。
+
+    新 schema `forgeWorktree.val.created` 优先；缺失回退旧 schema
+    `worktree.val.created[-1]`。两者都给出且路径不同 -> conflict（新为准，留痕）。
+    """
+    forge = ((rows.get("forgeWorktree") or {}).get("val") or {}) if isinstance(rows, dict) else {}
+    old = ((rows.get("worktree") or {}).get("val") or {}) if isinstance(rows, dict) else {}
+
+    def _one(created):
+        if isinstance(created, list):
+            created = created[-1] if created else None
+        if not isinstance(created, dict):
+            return None, None, None
+        wt = created.get("worktree") if isinstance(created.get("worktree"), dict) else created
+        return wt.get("path"), wt.get("branch"), created.get("owned")
+
+    new_path, new_branch, new_owned = _one(forge.get("created"))
+    old_path, old_branch, old_owned = _one((old.get("created") or [])[-1] if old.get("created") else None)
+    conflict = bool(new_path and old_path and dsh_source.norm_key(new_path) != dsh_source.norm_key(old_path))
+    if new_path:
+        return new_path, new_branch, new_owned, conflict
+    if old_path:
+        return old_path, old_branch, old_owned, conflict
+    return None, None, None, conflict
+
+
 def read_projections(home=None):
-    """返回 {canonical id: projection dict}（投影缺失的 id 不在表内）。"""
+    """返回 ({canonical id: projection dict}, 不可读投影数)。
+
+    除 `cwd` / `title` / `stats` 外，兼读 `workingDirectory`、旧 / 新 schema 的
+    worktree 关联与 `timeContext.lastMessageTime`；schema 缺失 / 冲突不静默吞。
+    """
     cache = dsh_source.dsh_home(home) / "storages" / "session_projcache" / "sessions"
     out = {}
+    unreadable = 0
     if not cache.is_dir():
-        return out
+        return out, unreadable
     for p in sorted(cache.glob("*.json")):
         sid = _norm_id(p.stem)
         if not sid:
@@ -67,12 +99,28 @@ def read_projections(home=None):
         try:
             rec = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            unreadable += 1
             continue
         ident = rec.get("record", {}).get("identity", {}) or {}
         rows = rec.get("record", {}).get("rows", {}) or {}
         title = (rows.get("title", {}) or {}).get("val") or ""
-        out[sid] = {"cwd": ident.get("cwd"), "title": title, "stats": rows.get("sessionStats", {})}
-    return out
+        working_directory = (rows.get("workingDirectory", {}) or {}).get("val")
+        wt_path, wt_branch, wt_owned, conflict = _worktree_from_rows(rows)
+        last_activity = (
+            ((rows.get("timeContext", {}) or {}).get("val") or {}).get("lastMessageTime")
+        )
+        out[sid] = {
+            "cwd": ident.get("cwd"),
+            "title": title,
+            "stats": rows.get("sessionStats", {}),
+            "working_directory": working_directory,
+            "worktree_path": wt_path,
+            "worktree_branch": wt_branch,
+            "worktree_owned": wt_owned,
+            "last_activity": last_activity,
+            "worktree_conflict": conflict,
+        }
+    return out, unreadable
 
 
 def workspace_archive_ids(home=None):
@@ -113,7 +161,7 @@ def _under(cwd, root):
 
 
 def scan(project_dirs, home=None, project_root=None):
-    """单次扫描（双出口唯一 I/O）：返回 (active, archived, reasons)。
+    """单次扫描（双出口唯一 I/O）：返回 (active, archived, projection_only, reasons)。
 
     `project_dirs` 可为单目录（旧调用，归属记 `degraded:single-dir`）或
     `{目录: worktree|None}` 映射（由 `dsh_source.project_session_dirs` 产出；
@@ -128,7 +176,13 @@ def scan(project_dirs, home=None, project_root=None):
     archive = workspace_archive_ids(home)
     if archive is None:
         reasons["archive"] = "workspace-missing"
-    projections = read_projections(home)
+    projections, projection_unreadable = read_projections(home)
+    cache_present = (dsh_source.dsh_home(home) / "storages" / "session_projcache" / "sessions").is_dir()
+    if not cache_present:
+        reasons["projection"] = "cache-missing"
+    elif projection_unreadable:
+        reasons["projection"] = f"unreadable:{projection_unreadable}"
+    used_projection_ids = set()
     pairs, attribution, orphans = _project_pairs(project_dirs)
     reasons["attribution"] = attribution
     active, archived = [], []
@@ -149,18 +203,27 @@ def scan(project_dirs, home=None, project_root=None):
             proj = projections.get(sid)
             if proj is not None:
                 used_sources.add("dsh-projcache")
+                used_projection_ids.add(sid)
             else:
                 used_sources.add("dsh-dir-scan")
             cwd = frame.get("cwd") or _projection_cwd(proj)
             if not cwd:
                 reasons.setdefault("cwd", "missing")
+            host_wt = dsh_source.normalize((proj or {}).get("worktree_path") or "")
+            working_directory = dsh_source.normalize(
+                (proj or {}).get("working_directory") or cwd or ""
+            )
+            wt_branch = (proj or {}).get("worktree_branch")
+            if proj is not None and proj.get("worktree_conflict"):
+                reasons.setdefault("projection", "worktree-conflict")
             # 孤儿目录（无现存工作树）须落在项目内，否则排除并记因（fail-closed）
-            if worktree is None and project_root is not None and not _under(cwd, project_root):
+            if worktree is None and not host_wt and project_root is not None and not _under(cwd, project_root):
                 skipped["cwd-mismatch"] = skipped.get("cwd-mismatch", 0) + 1
                 continue
-            # 归属以会话目录为准（dir 权威）；cwd 只作校验，不符记因
-            directory = worktree or dsh_source.normalize(cwd)
-            if worktree and cwd and dsh_source.norm_key(cwd) != dsh_source.norm_key(worktree):
+            # 归属取值优先级：宿主工作树 -> 会话目录映射 -> cwd（D1）
+            directory = host_wt or worktree or dsh_source.normalize(cwd)
+            attribution_source = "host-worktree" if host_wt else ("dir-map" if worktree else "cwd")
+            if worktree and cwd and not host_wt and dsh_source.norm_key(cwd) != dsh_source.norm_key(worktree):
                 reasons.setdefault("cwd", "mismatch")
             parent = _norm_id(frame.get("parentSession"))
             if d["version"] != dsh_source.SUPPORTED_VERSION:
@@ -188,6 +251,10 @@ def scan(project_dirs, home=None, project_root=None):
                 "archived": archived_state,
                 "source": "projcache" if proj is not None else "dir-scan",
                 "idle_source": "file-mtime",
+                "host_worktree": host_wt or None,
+                "working_directory": working_directory or None,
+                "worktree_branch": wt_branch,
+                "attribution_source": attribution_source,
             }
             if proj is None:
                 reasons.setdefault("projection", "cache-miss")
@@ -210,13 +277,45 @@ def scan(project_dirs, home=None, project_root=None):
                     })
                 continue
             active.append(item)
+    # 投影有、会话目录无的记录（只供幽灵面；不进 sessions[] 计数）
+    projection_only = []
+    for sid, proj in sorted(projections.items()):
+        if sid in used_projection_ids:
+            continue
+        host_wt = dsh_source.normalize((proj or {}).get("worktree_path") or "")
+        if not host_wt:
+            continue  # 无宿主工作树关联的纯 cache 幽灵不在本面（design Non-Goals）
+        last = (proj or {}).get("last_activity")
+        archived_state = sid in archive if archive is not None else None
+        projection_only.append({
+            "id": sid,
+            "title": (proj or {}).get("title") or "",
+            "projectID": "",
+            "time_idle": last,
+            "time_updated": last,
+            "time_created": None,
+            "directory": host_wt,
+            "parent_id": None,
+            "archived": archived_state,
+            "source": "projcache-only",
+            "idle_source": "projection",
+            "host_worktree": host_wt,
+            "working_directory": dsh_source.normalize((proj or {}).get("working_directory") or "")
+            or None,
+            "worktree_branch": (proj or {}).get("worktree_branch"),
+            "attribution_source": "host-worktree",
+            "session_dir_present": False,
+            "on_disk": os.path.isdir(host_wt),
+        })
+    if projection_only:
+        reasons["projection-only"] = str(len(projection_only))
     # DSH 源名记因（设计 D6：`source_reasons.sessions` 记源名，成功也记）
     if orphans:
         reasons["orphan-dirs"] = str(orphans)
     if skipped:
         reasons["skipped"] = ", ".join(f"{k}:{v}" for k, v in sorted(skipped.items()))
     reasons["source"] = "+".join(sorted(used_sources or {"dsh-dir-scan"}))
-    return active, archived, reasons
+    return active, archived, projection_only, reasons
 
 
 def build_sessions(project_dirs, home=None, project_root=None):
@@ -228,7 +327,7 @@ def build_sessions(project_dirs, home=None, project_root=None):
         `format-unknown` / `zstd-unavailable` / `attribution` / `orphan-dirs` / `skipped`），
         无则空 dict。
     """
-    active, _archived, reasons = scan(project_dirs, home, project_root)
+    active, _archived, _projection_only, reasons = scan(project_dirs, home, project_root)
     return active, reasons
 
 
@@ -239,5 +338,5 @@ def build_archived_sessions(project_dirs, home=None, project_root=None):
     （各自调用会各扫一遍，调用方应择一或共享 `scan` 结果）。
     `idle_days` 按会话文件 mtime 现算；候选 ≠ 授权（删除仍按 discard 标准）。
     """
-    _active, archived, reasons = scan(project_dirs, home, project_root)
+    _active, archived, _projection_only, reasons = scan(project_dirs, home, project_root)
     return archived, reasons

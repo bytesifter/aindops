@@ -15,6 +15,7 @@ TEMPLATE = ROOT / "skills" / "_shared" / "templates" / "governance-report.md"
 NEW_SECTIONS = (
     "## 目标机分支残留（无主）",
     "## 已归档会话（可删候选）",
+    "## 幽灵会话（工作树已不在磁盘）",
     "## stash 残留",
 )
 ANCHOR_BEFORE = "## 已合并载体残留（无主）"
@@ -58,7 +59,8 @@ def test_filling_rules_cover_each_section():
     """填写规则节必须为三小节各有一条，且各带其数据面字段名。"""
     text = template_text()
     rules = text[text.index(FILLING_RULES):]
-    for title, field in zip(NEW_SECTIONS, ("target_branches", "archived_sessions", "stashes")):
+    for title, field in zip(NEW_SECTIONS, ("target_branches", "archived_sessions",
+                                           "ghost_sessions", "stashes")):
         name = title.lstrip("# ").strip()
         line = next((ln for ln in rules.splitlines() if name in ln), None)
         assert line is not None, f"填写规则缺「{name}」条目"
@@ -85,3 +87,4 @@ def test_version_log_has_entry():
     log = text[text.index("## 版本记录"):]
     assert "2026-11-16" in log, "版本记录缺本次改动日期行"
     assert "目标机分支残留" in log, "版本记录新增行未提及新增小节"
+    assert "幽灵会话" in log, "版本记录未提及幽灵会话小节"

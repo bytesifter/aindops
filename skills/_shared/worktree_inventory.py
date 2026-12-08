@@ -289,7 +289,8 @@ def _normalize_session(s):
         "parent_id": s.get("parent_id", s.get("parentID")),
     }
     # 可选键（DSH 源与未来宿主）：存在才透传，OpenCode 形状保持原样
-    for key in ("archived", "source", "idle_source"):
+    for key in ("archived", "source", "idle_source", "host_worktree", "working_directory",
+                "worktree_branch", "attribution_source", "session_dir_present", "on_disk"):
         if key in s:
             out[key] = s[key]
     return out
@@ -466,6 +467,16 @@ REMOTE_TIMEOUT = 10
 REFS_MARK = "===REFSPANEL==="
 WT_MARK = "===WTPANEL==="
 LS_MARK = "===LSPANEL==="
+# 目标机 home 根（D-47：双根收敛后唯一物理根；旧根仅兼容窗口 symlink，不由本引擎探测）
+TARGET_HOME_ROOT = "~/.aindops"
+# F-187：repo 实存探测的候选面（新根优先；旧根仅兼容窗口兜底）
+TARGET_HOME_ROOTS = ("~/.aindops", "~/.andops")
+TARGET_REPO_NAMES = ("aindops", "andops")
+REPO_MARK = "===REPOPANEL==="
+
+
+class TargetRepoProbeError(Exception):
+    """repo 探测的 ssh 整体失败（连接 / 权限层），由调用方转 unobserved。"""
 
 
 def _machine_coords(master_dir):
@@ -631,90 +642,199 @@ def _target_worktree_summary(rows):
             "undecidable": sum(1 for r in rows if r.get("undecidable"))}
 
 
+def _parse_panel_rc(out, mark):
+    """从面板输出取 `<MARK>-rc=<n>`；缺失或非整数返回 None（调用方按 rc-missing 记因）。"""
+    prefix = f"{mark}-rc="
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith(prefix):
+            try:
+                return int(s[len(prefix):].strip())
+            except ValueError:
+                return None
+    return None
+
+
+def _strip_panel_rc(lines, mark):
+    """去掉面板尾部的哨兵 rc 行，返回纯数据行。"""
+    prefix = f"{mark}-rc="
+    return [ln for ln in lines if not ln.strip().startswith(prefix)]
+
+
+def _resolve_target_repo(remote, coords, names=None):
+    """一次 ssh 探测「候选根 × 候选仓名」的实存 bare 仓；返回 probe 或 None。
+
+    命中判据 = 目录存在 + `git -C <repo> rev-parse --is-bare-repository` 成功；
+    多命中按候选顺序（新根优先、声明命名空间优先）取第一，全部命中写入 candidates。
+    ssh 整体失败抛 `TargetRepoProbeError`，由调用方转 `unobserved:ssh-failed:<tail>`。
+    """
+    repo_names = []
+    for n in (names or TARGET_REPO_NAMES):
+        n = str(n or "").strip()
+        if n and n not in repo_names:
+            repo_names.append(n)
+    if not repo_names:
+        repo_names = list(TARGET_REPO_NAMES)
+    paths = []
+    for root in TARGET_HOME_ROOTS:
+        for name in repo_names:
+            paths.append((root, name, f"{root}/repos/{name}.git"))
+    script = "set +e\n"
+    for root, name, path in paths:
+        script += (
+            f"if [ -d {path} ] && git -C {path} rev-parse --is-bare-repository >/dev/null 2>&1; "
+            f"then echo \"{REPO_MARK}|{root}|{name}|{path}\"; fi\n"
+        )
+    rc, out, err = remote(coords["host"], coords["ssh_user"], script)
+    if rc != 0:
+        tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
+        raise TargetRepoProbeError("ssh-failed:" + tail)
+    candidates = []
+    for line in out.splitlines():
+        s = line.strip()
+        if not s.startswith(REPO_MARK + "|"):
+            continue
+        parts = s.split("|", 3)
+        if len(parts) != 4:
+            continue
+        _, root, name, path = parts
+        if not root or not name or not path:
+            continue
+        candidates.append({"root": root, "repo_name": name, "repo_path": path})
+    if not candidates:
+        return None
+    chosen = candidates[0]
+    return {
+        "root": chosen["root"],
+        "repo_name": chosen["repo_name"],
+        "repo_path": chosen["repo_path"],
+        "worktrees_root": f"{chosen['root']}/worktrees/{chosen['repo_name']}",
+        "candidates": candidates,
+    }
+
+
 def fetch_target_side(master_dir, remote=None, facts=None):
     """目标机只读面一次性取数（分支 + 工作树）。返回 dict。
 
-    `source ∈ observed / unobserved:<reason>`；未观测时 `branches` / `worktrees` 均为
-    None（[禁止] 用 `[]` 冒充空集）。工作树面含 **detached 树**与 `~/.andops/worktrees/（目标机旧根，保留兼容）
-    <project>/` 下**非注册目录**；`ls` 面不可得时 `unregistered = None`（子面未观测，
-    见 `_target_worktree_summary`），不以空集冒充。
+    `source ∈ observed / partial:<faces> / unobserved:<reason>`；`faces` 逐面记
+    `{rc, reason}`（rc=None 表示哨兵缺失）。未观测或某面失败时对应面为 None
+    （[禁止] 用 `[]` 冒充空集）；失败面不阻断其余面。repo 由实存探测定位
+    （`probe.repo_candidates` 留痕），不再由 namespace 拼路径。
     """
     remote = remote or _remote_read
     facts = facts or _branch_tip_facts
     coords, why = _machine_coords(master_dir)
     if not coords:
-        return {"source": "unobserved:" + str(why), "branches": None, "worktrees": None, "summary": None}
+        return {"source": "unobserved:" + str(why), "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": None}
     namespace = _project_namespace(master_dir)
     if not namespace:
-        return {"source": "unobserved:project-namespace-missing",
-                "branches": None, "worktrees": None, "summary": None}
-    repo = f"~/.andops/repos/{namespace}.git"
-    wt_root = f"~/.andops/worktrees/{namespace}"
+        return {"source": "unobserved:project-namespace-missing", "branches": None,
+                "worktrees": None, "summary": None, "faces": None, "probe": None}
+    names = [namespace]
+    for n in TARGET_REPO_NAMES:
+        if n not in names:
+            names.append(n)
+    try:
+        probe = _resolve_target_repo(remote, coords, names=names)
+    except TargetRepoProbeError as exc:
+        return {"source": "unobserved:" + str(exc), "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": None}
+    if not probe:
+        return {"source": "unobserved:repo-not-found", "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": None}
+    repo = probe["repo_path"]
+    wt_root = probe["worktrees_root"]
     script = (
         f"echo {REFS_MARK}\n"
         f"git -C {repo} for-each-ref --format='%(refname:short)|%(objectname)' refs/heads\n"
+        f"echo \"{REFS_MARK}-rc=$?\"\n"
         f"echo {WT_MARK}\n"
         f"git -C {repo} worktree list --porcelain\n"
+        f"echo \"{WT_MARK}-rc=$?\"\n"
         f"echo {LS_MARK}\n"
-        f"ls -1 {wt_root}/ 2>/dev/null || echo \"#ERR ls\"\n"
+        f"ls -1 {wt_root}/ 2>/dev/null\n"
+        f"echo \"{LS_MARK}-rc=$?\"\n"
     )
     rc, out, err = remote(coords["host"], coords["ssh_user"], script)
     if rc != 0:
         tail = (err.strip().splitlines() or ["rc=" + str(rc)])[-1]
-        return {"source": "unobserved:ssh-failed:" + tail, "branches": None, "worktrees": None, "summary": None}
+        return {"source": "unobserved:ssh-failed:" + tail, "branches": None, "worktrees": None,
+                "summary": None, "faces": None, "probe": probe}
     refs_panel, wt_panel, ls_panel = _split_three_panels(out, REFS_MARK, WT_MARK, LS_MARK)
-    records = _parse_worktree_records(wt_panel)
-    ls_bad = (LS_MARK not in out) or any(ln.strip().startswith("#ERR") for ln in ls_panel)
-    names = [ln.strip() for ln in ls_panel if ln.strip() and not ln.strip().startswith("#ERR")]
+    faces = {}
+    face_failures = []
+    panel_rcs = {}
+    for face, mark in (("refs", REFS_MARK), ("worktrees", WT_MARK), ("ls", LS_MARK)):
+        panel_rc = _parse_panel_rc(out, mark)
+        panel_rcs[face] = panel_rc
+        if panel_rc == 0:
+            faces[face] = {"rc": 0, "reason": None}
+        else:
+            reason = "rc-missing" if panel_rc is None else f"rc={panel_rc}"
+            faces[face] = {"rc": panel_rc, "reason": reason}
+            face_failures.append(face)
+    refs_data = _strip_panel_rc(refs_panel, REFS_MARK)
+    wt_data = _strip_panel_rc(wt_panel, WT_MARK)
+    ls_data = _strip_panel_rc(ls_panel, LS_MARK)
+    records = _parse_worktree_records(wt_data)
+    wt_ok = panel_rcs["worktrees"] == 0
+    ls_ok = panel_rcs["ls"] == 0
+    names_ls = [ln.strip() for ln in ls_data if ln.strip()]
     registered_paths = {r["path"] for r in records if not r["bare"]}
     registered_names = {p.rsplit("/", 1)[-1] for p in registered_paths}
     worktrees = []
-    for rec in records:
-        if rec["bare"]:
-            continue
-        worktrees.append({
-            "path": rec["path"], "branch": rec["branch"], "head_sha": rec["head_sha"],
-            "detached": rec["detached"], "locked": rec["locked"], "prunable": rec["prunable"],
-            "registered": True, "machine": coords["machine"], "dirty_files": None,
-            "undecidable": None if rec["head_sha"] is not None else "head-missing",
-        })
-    if not ls_bad:
-        # 路径前缀对齐：优先取注册树的实际前缀（避免 `~` 与绝对路径两种形态并存）
-        base = sorted(registered_paths)[0].rsplit("/", 1)[0] if registered_paths else wt_root
-        for name in sorted(set(names)):
-            if name in registered_names:
+    if wt_ok:
+        for rec in records:
+            if rec["bare"]:
                 continue
             worktrees.append({
-                "path": f"{base}/{name}", "branch": None, "head_sha": None,
-                "detached": False, "locked": False, "prunable": False,
-                "registered": False, "machine": coords["machine"], "dirty_files": None,
-                "undecidable": None,
+                "path": rec["path"], "branch": rec["branch"], "head_sha": rec["head_sha"],
+                "detached": rec["detached"], "locked": rec["locked"], "prunable": rec["prunable"],
+                "registered": True, "machine": coords["machine"], "dirty_files": None,
+                "undecidable": None if rec["head_sha"] is not None else "head-missing",
             })
-    else:
-        worktrees.append({
-            "path": f"{wt_root}/<unregistered>", "branch": None, "head_sha": None,
-            "detached": False, "locked": False, "prunable": False, "registered": False,
-            "machine": coords["machine"], "dirty_files": None, "undecidable": "ls-unavailable",
-        })
-    attached = {r["branch"]: r["path"] for r in worktrees if r.get("registered") and r.get("branch")}
-    branches = []
-    for name, sha in _parse_target_refs(refs_panel):
-        f = facts(master_dir, sha) or {}
-        branches.append({
-            "name": name,
-            "tip_sha": sha,
-            "worktree_attached": name in attached,
-            "worktree_path": attached.get(name),
-            "merged_to_master": f.get("merged_to_master"),
-            "behind_master": f.get("behind_master"),
-            "subject": f.get("subject"),
-            "last_commit_unix": f.get("last_commit_unix"),
-            "undecidable": f.get("undecidable"),
-            "machine": coords["machine"],
-        })
-    return {"source": "observed", "branches": branches, "worktrees": worktrees,
-            "summary": _target_worktree_summary(worktrees)}
-
+        if ls_ok:
+            base = sorted(registered_paths)[0].rsplit("/", 1)[0] if registered_paths else wt_root
+            for name in sorted(set(names_ls)):
+                if name in registered_names:
+                    continue
+                worktrees.append({
+                    "path": f"{base}/{name}", "branch": None, "head_sha": None,
+                    "detached": False, "locked": False, "prunable": False,
+                    "registered": False, "machine": coords["machine"], "dirty_files": None,
+                    "undecidable": None,
+                })
+        else:
+            worktrees.append({
+                "path": f"{wt_root}/<unregistered>", "branch": None, "head_sha": None,
+                "detached": False, "locked": False, "prunable": False, "registered": False,
+                "machine": coords["machine"], "dirty_files": None, "undecidable": "ls-unavailable",
+            })
+    attached = ({r["branch"]: r["path"] for r in worktrees
+                 if r.get("registered") and r.get("branch")} if wt_ok else {})
+    branches = None
+    if panel_rcs["refs"] == 0:
+        branches = []
+        for name, sha in _parse_target_refs(refs_data):
+            f = facts(master_dir, sha) or {}
+            branches.append({
+                "name": name,
+                "tip_sha": sha,
+                "worktree_attached": (name in attached) if wt_ok else None,
+                "worktree_path": attached.get(name) if wt_ok else None,
+                "merged_to_master": f.get("merged_to_master"),
+                "behind_master": f.get("behind_master"),
+                "subject": f.get("subject"),
+                "last_commit_unix": f.get("last_commit_unix"),
+                "undecidable": f.get("undecidable"),
+                "machine": coords["machine"],
+            })
+    source = "observed" if not face_failures else "partial:" + ",".join(face_failures)
+    return {"source": source, "branches": branches,
+            "worktrees": worktrees if wt_ok else None,
+            "summary": _target_worktree_summary(worktrees) if wt_ok else None,
+            "faces": faces, "probe": probe}
 
 def fetch_target_branches(master_dir, remote=None, facts=None):
     """目标机 bare 仓分支面（兼容入口）。返回 (rows|None, source)。"""
@@ -880,7 +1000,7 @@ def fetch_target_stashes(master_dir):
     namespace = _project_namespace(master_dir)
     if not namespace:
         return None, "unobserved:project-namespace-missing"
-    repo = f"~/.andops/repos/{namespace}.git"
+    repo = f"{TARGET_HOME_ROOT}/repos/{namespace}.git"
     script = _TARGET_STASH_SCRIPT.format(
         m1=STASH_MARK, m2=STASH_REACH_MARK, m3=STASH_DETAIL_MARK, repo=repo
     )
@@ -1276,6 +1396,89 @@ def branch_change_tasks(master_dir, branch, name):
     return {**parse_tasks_md(out), "source": "branch-tasks-md"}
 
 
+def _attribute_session(directory, host_worktree, master_dir_n, wt_dir_set, project_wt_prefix):
+    """归属判定（D2/D3）：返回 category / worktree_path / registered / on_disk / ghost_kind。
+
+    先按宿主工作树（或目录）在注册 worktree 集合内取最长前缀；宿主声明属本项目
+    worktree 命名空间但磁盘缺失或未注册 -> ghost；否则 master（含普通子目录）/
+    attached / orphan。
+    """
+    master_key = norm_key(master_dir_n)
+    project_key = norm_key(project_wt_prefix or "")
+    wt_keys = {norm_key(p): p for p in wt_dir_set if p}
+    base_key = norm_key(host_worktree or directory or "")
+    matched = None
+    for k, p in wt_keys.items():
+        if base_key == k or base_key.startswith(k + "/"):
+            if matched is None or len(k) > len(norm_key(matched)):
+                matched = p
+    on_disk = os.path.isdir(host_worktree) if host_worktree else None
+    registered = (norm_key(host_worktree) in wt_keys) if host_worktree else None
+    in_project_ns = bool(
+        host_worktree and project_key
+        and (norm_key(host_worktree) == project_key
+             or norm_key(host_worktree).startswith(project_key + "/"))
+    )
+    ghost_kind = None
+    if host_worktree and in_project_ns and (not on_disk or not registered):
+        if not on_disk and not registered:
+            ghost_kind = "both"
+        elif not on_disk:
+            ghost_kind = "worktree-missing"
+        else:
+            ghost_kind = "worktree-unregistered"
+        return {
+            "category": "ghost", "worktree_path": host_worktree,
+            "worktree_registered": registered, "on_disk": on_disk, "ghost_kind": ghost_kind,
+        }
+    if matched:
+        if norm_key(matched) == master_key:
+            return {
+                "category": "master", "worktree_path": master_dir_n,
+                "worktree_registered": True, "on_disk": True, "ghost_kind": None,
+            }
+        return {
+            "category": "attached", "worktree_path": matched,
+            "worktree_registered": True, "on_disk": True, "ghost_kind": None,
+        }
+    if directory and (norm_key(directory) == master_key
+                      or norm_key(directory).startswith(master_key + "/")):
+        return {
+            "category": "master", "worktree_path": master_dir_n,
+            "worktree_registered": True, "on_disk": True, "ghost_kind": None,
+        }
+    return {
+        "category": "orphan", "worktree_path": None,
+        "worktree_registered": None, "on_disk": None, "ghost_kind": None,
+    }
+
+
+def _ghost_row(s, session_dir_present):
+    """幽灵会话行（D4 字段：工作树路径 / 磁盘 / git 注册 / 归属记因）。"""
+    last = s.get("time_idle")
+    idle_days = None
+    if isinstance(last, (int, float)):
+        idle_days = round((time.time() - float(last) / 1000.0) / 86400.0, 2)
+    return {
+        "id": s.get("id"),
+        "title": s.get("title") or "",
+        "parent_id": s.get("parent_id"),
+        "host_worktree": s.get("host_worktree") or s.get("directory"),
+        "working_directory": s.get("working_directory"),
+        "worktree_branch": s.get("worktree_branch"),
+        "directory": s.get("directory"),
+        "session_dir_present": session_dir_present,
+        "on_disk": s.get("on_disk"),
+        "registered_in_git": s.get("worktree_registered"),
+        "ghost_kind": s.get("ghost_kind"),
+        "archived": s.get("archived"),
+        "time_idle": last,
+        "idle_days": idle_days,
+        "source": s.get("source"),
+        "idle_source": s.get("idle_source"),
+    }
+
+
 def build_inventory(project, master_dir, opencode_bin="opencode", project_source="arg"):
     """组装项目盘点 JSON（四对象 + 关联 + 载体感知活跃字段）。master_dir 为执行入口（当前会话，须 master 分支）。
 
@@ -1289,17 +1492,24 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     host = dsh_source.detect_host(master_dir)
     # 归档会话候选面（task 2.3）：非 DSH 宿主无 `archivedSessionIds` 概念 -> 未观测
     archived_sessions, archived_sessions_source = None, "unobserved:not-dsh-host"
+    projection_only = []
+    ghost_sessions_source = "unobserved:not-dsh-host"
     if host == "dsh":
         # DSH 源链：会话按宿主目录集（master ∪ `.agents/worktrees/*`）聚合，
         # 归属以会话目录为准（F-52）；目录集不可得即 fail-closed 记因。
         dirs, dirs_reason = dsh_source.project_session_dirs(master_dir)
         if dirs:
-            sessions, archived_sessions, dsh_reasons = dsh_sessions.scan(
+            sessions, archived_sessions, projection_only, dsh_reasons = dsh_sessions.scan(
                 dirs, project_root=master_dir
             )
             session_source = "dsh"
             archived_sessions_source = "dsh"
             attribution = dsh_reasons.get("attribution", "ok")
+            ghost_sessions_source = "observed"
+            if dsh_reasons.get("projection"):
+                ghost_sessions_source = "partial:projection-" + str(dsh_reasons["projection"])
+            elif attribution not in ("ok",):
+                ghost_sessions_source = "partial:attribution-gap:" + str(attribution)
             if dsh_reasons:
                 _SOURCE_REASONS["sessions"] = "; ".join(
                     f"{k}={v}" for k, v in sorted(dsh_reasons.items())
@@ -1309,6 +1519,10 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
             session_source = "dsh-failed:" + str(dirs_reason or "unknown")
             attribution = "degraded:" + str(dirs_reason or "unknown")
             archived_sessions_source = "unobserved:project-" + str(dirs_reason or "unknown")
+            _reason = str(dirs_reason or "unknown")
+            ghost_sessions_source = "unobserved:" + (
+                _reason if _reason.startswith("project-") else "project-" + _reason
+            )
         worktrees_api = []
         worktree_source = "git"
         idle_source = "file-mtime" if session_source == "dsh" else "unknown"
@@ -1336,24 +1550,41 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
     master_dir_n = normalize(master_dir)
     change_by_name = {c["name"]: c for c in changes}
 
-    # worktree 目录集合（会话归属判定：master / attached / orphan）
+    # worktree 目录集合（会话归属判定：master / attached / ghost / orphan）
     wt_dirs = {normalize(w.get("directory", "")) for w in git_worktrees if w.get("directory")}
+    project_wt_prefix = str(Path(master_dir) / ".agents" / "worktrees")
 
-    # 会话归一化（category: master=master worktree 目录 / attached=其他 worktree / orphan=无有效归属含空目录）
+    # 会话归一化（category: master / attached / ghost / orphan；归属按 D2/D3）
     normalized_sessions = []
     for s in sessions:
         n = _normalize_session(s)
-        directory = n["directory"]
-        if directory and directory == master_dir_n:
-            category = "master"
-        elif directory and directory in wt_dirs:
-            category = "attached"
-        else:
-            category = "orphan"
-        n["category"] = category
+        attr = _attribute_session(
+            n["directory"], n.get("host_worktree"), master_dir_n, wt_dirs, project_wt_prefix,
+        )
+        n.update(attr)
+        n.setdefault("session_dir_present", True)
         if not n.get("projectID"):
             n["projectID"] = project
         normalized_sessions.append(n)
+
+    # 幽灵会话面（D4）：活跃 ghost + 投影有目录无的 ghost；未观测 -> null
+    ghost_sessions = None
+    if ghost_sessions_source.startswith(("observed", "partial")):
+        ghost_rows = []
+        for s in normalized_sessions:
+            if s.get("category") != "ghost" or s.get("parent_id"):
+                continue
+            ghost_rows.append(_ghost_row(s, s.get("session_dir_present", True)))
+        for p in projection_only:
+            n = _normalize_session(p)
+            attr = _attribute_session(
+                n["directory"], n.get("host_worktree"), master_dir_n, wt_dirs, project_wt_prefix,
+            )
+            n.update(attr)
+            n["session_dir_present"] = False
+            if n.get("category") == "ghost" and not n.get("parent_id"):
+                ghost_rows.append(_ghost_row(n, False))
+        ghost_sessions = ghost_rows
 
     # 会话按目录分组的活跃时间（现场型 last_activity 取源：目录内最大 time_idle，
     # 不可得回退 time_updated；clock 记因供报告口径）
@@ -1472,13 +1703,18 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         for w in enriched_git_wt if w.get("branch")
     ]
 
-    # worktree -> session（location 指向；同目录多会话选主 + 计条数）
-    wt_dir_set = {w["directory"] for w in enriched_git_wt}
+    # worktree -> session（按归属工作树聚合；子目录启动的会话也命中）
+    sessions_by_worktree = {}
+    for s in normalized_sessions:
+        wp = s.get("worktree_path")
+        if wp:
+            sessions_by_worktree.setdefault(wp, []).append(s)
     worktree_to_session = []
-    for d in sorted(sessions_by_dir):
-        if d not in wt_dir_set:
+    for w in enriched_git_wt:
+        d = w["directory"]
+        group = sessions_by_worktree.get(d, [])
+        if not group:
             continue
-        group = sessions_by_dir[d]
         primary = pick_primary_session(group)
         worktree_to_session.append({
             "directory": d,
@@ -1586,6 +1822,8 @@ def build_inventory(project, master_dir, opencode_bin="opencode", project_source
         "stashes_source": stashes_source,
         "archived_sessions": archived_sessions,
         "archived_sessions_source": archived_sessions_source,
+        "ghost_sessions": ghost_sessions,
+        "ghost_sessions_source": ghost_sessions_source,
         "correlations": correlations,
     }
 
@@ -1597,6 +1835,7 @@ FILTER_TYPES: dict[str, dict] = {
     "changes": {"anchor": "name", "activity": "changes_registry.join"},
     "changes_registry": {"anchor": "name", "activity": "last_activity.unix"},
     "sessions": {"anchor": "id", "activity": "time_idle.ms"},
+    "ghost_sessions": {"anchor": "id", "activity": "time_idle.ms"},
     "archived_sessions": {"anchor": "id", "activity": "mtime_unix"},
     "git_worktrees": {"anchor": "directory", "activity": "last_activity.unix"},
     "feature_branches": {"anchor": "name", "activity": "committerdate_unix.str"},
@@ -1705,6 +1944,7 @@ FACE_SOURCE_KEYS = {
     "target_worktrees": "target_worktrees_source",
     "stashes": "stashes_source",
     "archived_sessions": "archived_sessions_source",
+    "ghost_sessions": "ghost_sessions_source",
 }
 
 # 投影面 -> (成员面, 重算函数)：随成员面走，成员面不在输出中即一并省略
@@ -1921,17 +2161,90 @@ def write_shards(inv: dict, out_dir: str) -> dict:
     return summary
 
 
+def _count_face(inv, face):
+    val = inv.get(face)
+    if val is None:
+        return None
+    if isinstance(val, list):
+        return {"total": len(val)}
+    return {"total": None}
+
+
+def build_inventory_summary(inv, detail_path=None, top_n=10):
+    """盘点摘要信封（D1）：有界计数 + top-N，明细只在 `--full` / `--out`。"""
+    sessions = inv.get("sessions") or []
+    by_cat = {}
+    for s in sessions:
+        key = s.get("category") or "unknown"
+        by_cat[key] = by_cat.get(key, 0) + 1
+    counts = {
+        "changes": _count_face(inv, "changes"),
+        "changes_registry": _count_face(inv, "changes_registry"),
+        "sessions": {"total": len(sessions), "by_category": by_cat},
+        "ghost_sessions": _count_face(inv, "ghost_sessions"),
+        "archived_sessions": _count_face(inv, "archived_sessions"),
+        "git_worktrees": _count_face(inv, "git_worktrees"),
+        "feature_branches": _count_face(inv, "feature_branches"),
+        "target_branches": {
+            "total": None if inv.get("target_branches") is None else len(inv["target_branches"]),
+            "summary": inv.get("target_branch_summary"),
+            "source": inv.get("target_branches_source"),
+        },
+        "target_worktrees": {
+            "total": None if inv.get("target_worktrees") is None else len(inv["target_worktrees"]),
+            "summary": inv.get("target_worktree_summary"),
+            "source": inv.get("target_worktrees_source"),
+        },
+        "stashes": _count_face(inv, "stashes"),
+        "unregistered_worktrees": _count_face(inv, "unregistered_worktrees"),
+    }
+    top = []
+    if top_n and sessions:
+        ordered = sorted(sessions, key=lambda s: s.get("time_idle") or 0, reverse=True)[:top_n]
+        top = [{"id": s.get("id"), "title": s.get("title"), "directory": s.get("directory"),
+                "category": s.get("category"), "time_idle": s.get("time_idle")} for s in ordered]
+    summary = {
+        "schema": "inventory-summary/v1",
+        "engine": "worktree_inventory",
+        "as_of": _iso_from_unix(time.time()),
+        "root": inv.get("master_dir"),
+        "counts": counts,
+    }
+    if detail_path:
+        summary["detail_path"] = str(detail_path)
+    if top:
+        summary["top"] = top
+    return summary
+
+
+def _atomic_write_json(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def main():
     ap = argparse.ArgumentParser(description="项目治理共享盘点模块")
     ap.add_argument("--project", required=True, help="当前应用 projectID（完整 id；仅为回退，优先按 master-dir 的 canonical 解析）")
     ap.add_argument("--master-dir", required=True, help="执行入口 worktree 目录（当前会话，须 master 分支）")
     ap.add_argument("--opencode", default="opencode", help="opencode 可执行文件路径")
-    ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--json", action="store_true", help="全量兼容别名（等同 --full；不带 --out / --output-dir）")
+    ap.add_argument("--full", action="store_true", help="输出全量 JSON（默认输出摘要）")
+    ap.add_argument("--out", default=None, help="全量 JSON 落盘；stdout 仍输出摘要 + detail_path")
+    ap.add_argument("--top", type=int, default=10, help="摘要 top-N（缺省 10；0 = 省略 top）")
     ap.add_argument("--only", default=None, help="对象类型清单（逗号分隔；闭集见 inventory-contract.md「范围过滤」节）")
     ap.add_argument("--item", action="append", default=None, help="点名对象 <type>:<id>（可重复；最左 ':' 切分）")
     ap.add_argument("--since", default=None, help="只保留近 N 天有活跃的对象（正整数）")
     ap.add_argument("--output-dir", default=None, help="分片输出目录（索引 + 逐对象文件；缺省为全量 stdout）")
     a = ap.parse_args()
+    if a.top < 0:
+        print("worktree_inventory：--top 必须 >= 0", file=sys.stderr)
+        return 2
+    if a.out and a.output_dir:
+        print("worktree_inventory：--out 与 --output-dir 互斥", file=sys.stderr)
+        return 2
 
     try:
         spec = build_filter_spec(a.only, a.item, a.since)
@@ -1969,6 +2282,12 @@ def main():
         if spec["since"] is not None:
             filter_face["since"] = spec["since"]
         inv["filter"] = filter_face
+    if a.out:
+        target = Path(a.out)
+        _atomic_write_json(target, inv)
+        print(json.dumps(build_inventory_summary(inv, detail_path=target, top_n=a.top),
+                         ensure_ascii=False, indent=2))
+        return 0
     if a.output_dir:
         summary = write_shards(inv, a.output_dir)
         if a.json:
@@ -1977,10 +2296,10 @@ def main():
             print(f"索引落盘：{summary['output_dir']}（对象 {summary['object_count']} 件；"
                   f"按对象读用 read_inventory_slice.py）")
         return 0
-    if a.json:
+    if a.full or a.json:
         print(json.dumps(inv, ensure_ascii=False, indent=2))
     else:
-        print(json.dumps(inv, ensure_ascii=False))
+        print(json.dumps(build_inventory_summary(inv, top_n=a.top), ensure_ascii=False, indent=2))
     return 0
 
 

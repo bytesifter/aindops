@@ -151,6 +151,8 @@
 
 [必须] **`recycle` 的运行态防护与 stale 越权**：目标 `ns` 内含 `phase=Running` 的 pod 时 [必须] 拒收回（防共享 runner 镜像被目标 ns 自撑排除后误删，见 §八）；唯一例外 = **全部** Running pod 都属 Job 且 `now > startTime + activeDeadlineSeconds + deploy.reclaim_stale_grace_seconds`（「stale」判定），且调用方显式给 `--reclaim-stale`。越权时 [必须] 逐 pod 输出 `name / startTime / deadline / overdue-seconds`；任一项不满足、或未给开关，一律拒收；[禁止] 自动放行、[禁止] 以 `--force` 代替该判据。
 
+[必须] **真机 stale 样本的构造边界**：stale 判据本身不随本节改动——`--reclaim-stale` 的放行条件、`reclaim_stale_grace_seconds` 取值面与 fail-closed 缺省 [禁止] 变更。真机触达 stale 放行分支 [必须] 经机器域**样本窗口**：窗口 [必须] 开在机主声明的专用样本机（`SAMPLE_MACHINE=on`）、显式 `--machine`、过机主闸门（确认单 + 回执）；[禁止] 在共享测试机 / 生产机开窗，[禁止] 以改系统时间构造 stale。窗口规则唯一权威 = `../skills/aind-machine-provision/references/machine-standards.md` §4.17；本节只定**消费方边界**：夹具与 `recycle` 由消费方在自己的分支派生 `ns` 内按「测试验证类受控变更动作」（`./norms/core/safety-redlines.md` §二）执行，机器域只停 / 启 kubelet，[禁止] 向项目域传递写指令；`ns` 删除在 kubelet 停止期间等待，由窗口 TTL 自动回退后完成。
+
 [必须] **边界**：引用判据以**本机集群**为界；成立前提是 registry 的全部消费者均在本机集群内。跨机共享 registry 时该前提不成立，属**已命名缺口**（§四），[禁止] 以「未发现引用」断言「无引用」。
 
 [必须] **`prune` 的三条**：
@@ -229,6 +231,8 @@
 - [必须] **一次性域**只装**一次性工作产物**（验证 / 部署过程产生的运行日志、临时脚本、临时 env 文件）；[必须] **用后即清**，清理前 [必须] 先把需留存的证据归档进测试报告。
 - [必须] 一次性域里 [禁止] 放代码副本：验证用工作副本 [必须] 复用**迭代分支 worktree**（`master` 也是分支），由 skill 检出与移除；[禁止] 新造「验证装置 / 沙箱」一类对象。
 - [必须] **唯一有界例外**：入口为测试 Job 物化的**共享执行树快照**——路径固定 `tmp/aindops/<ns>/_tree/<fp8>/`；按 (ns, HEAD 指针) 共享，同键只物化一份；随本域清理（无认领行引用即清 / `JOB_TTL` 年龄门 / ns 回收）；[禁止] 供人使用、[禁止] 扩为通用代码副本或长期沙箱。除此之外本条的「代码副本 / 验证装置」禁令不变。
+- [必须] **home 根默认与覆盖**：入口默认根 = `${HOME:-/root}/.aindops`；`AINDOPS_HOME` 可覆盖；旧名 `ANDOPS_HOME` 仅兼容读一个部署周期（读时 stderr 告警一次），旧根 `/root/.andops` 仅在兼容窗口内以指向新根的 symlink 别名存在；窗口结束由后续 change 移除旧名与别名。
+- [必须] **迁移判据**：旧根存量（repos / 在用 worktrees / 用户级文件）并入新根后，`readlink -f ~/.andops` [必须] 等于 `~/.aindops`；[禁止] 在旧路径下产生新物理对象；`~/.andops` 不是第二个物理根。
 - [禁止] 一次性产物落在 home 根等无归属位置（那是无法被看管与清理的游离物）。
 - [必须] 入口**不读取也不拼接**该路径：入口在自己的 worktree 内执行，以自身工作目录定位源码。
 
@@ -284,6 +288,8 @@
 - **机器**：由**机器声明面**指针 `<声明面根>/machines/active` 指定 → 消费方选定目标机 → 读 `machines/<machine>.env`。**文件格式**：`#` 开头的行为**注释行** [推荐]（用于指针含义自述，消费方整行忽略）；其余内容 [必须] 为**唯一非空行**，即机器名；[禁止] 出现多个非空行；空 / 全注释 / 多非空行为**畸形**（fail-open：消费方记提示、指针值按缺失处理，[禁止] 臆测取值）。[禁止] 默认绑定单一「当前机」以外的隐式选择，无 `active` 即**未声明**（见 §七①）。
 - **环境**：由**项目层** `deploy/envs/` 声明；入口以 `--env <部署环境>` 取值。机器与环境是**不同输入**，不要求同名或同数。
 - **适用性**：`<声明面根>/aindops.yaml` 的 `env`（`auto` | `skip`）仅表**环境层适用性**，非环境名、非机器名。
+
+[必须] **样本机声明口径**：`SAMPLE_MACHINE=on` 与 `SAMPLE_WINDOW_TTL_SECONDS` 是**机器事实**，[必须] 落 `<声明面根>/machines/<machine>.env`；[禁止] 写进项目声明面（`deploy/project.yaml` / `deploy/envs/`）。样本窗口 [必须] 显式 `--machine`，[禁止] 缺省取 `machines/active`；窗口状态文件与定时回退属**机器域临时状态**，[禁止] 当作项目声明或环境声明。机主指定的临时样本窗口在 `close` 后 [必须] 撤销 `SAMPLE_MACHINE=on`（回到非样本机缺省）。规则正文见 `../skills/aind-machine-provision/references/machine-standards.md` §4.17。
 
 [必须] **change 工件的机器取值口径（三态）**：机器是**运行时输入**（真值见上条指针），change 工件（proposal / design / tasks 及同类计划工件）中——
 
@@ -355,6 +361,6 @@
 
 [必须] 本文件与被删除的 `deploy/.env` **不同 scope**：后者是 env 默认别名（第二配置源），本文件 env 无关、与 `deploy/envs/<env>.env` 正交，[禁止] 视其为第二配置源。
 
-**最后更新**：2026-11-24
-**版本**：4.9
+**最后更新**：2026-12-07
+**版本**：5.1
 **相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-skill.md（skill 产物落点）、./norms/flow/AGENTS-workbench.md（规范与 spec 边界）

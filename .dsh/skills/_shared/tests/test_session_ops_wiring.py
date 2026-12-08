@@ -126,6 +126,15 @@ def test_admit_archives_via_tool_before_worktree_removal():
     assert "会话已归档或不存在" in skill
 
 
+def test_admit_requires_host_attribution_and_ghost_source():
+    """工作树删除前置：attribution=ok + ghost_sessions_source=observed，[禁止] 无目录/无映射自证不存在。"""
+    text = _read("skills/aind-feature-admit/references/integration-standards.md")
+    assert "`data_plane.attribution` 为 `ok`" in text
+    assert "`ghost_sessions_source` 为 `observed`" in text
+    assert "blocked-host" in text
+    assert "[禁止] 以无目录 / 无映射自证不存在" in text
+
+
 # ------------------------------------------------------- 4. tidy 与治理报告
 
 

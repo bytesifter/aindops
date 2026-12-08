@@ -90,6 +90,16 @@
 
 - **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `aind-env-tidy`（tidy 轮）或 `aind-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。**子会话随父**（归档态继承 / 删除随父级联），不单列本节；其处置只在 C 表与「会话回收」结果节（保留 / 已归档（继承）/ `blocked-host`）。
 
+## 幽灵会话（工作树已不在磁盘）
+
+> **契约小节**（`aind-feature-discard` / `aind-env-tidy` 共同候选来源之一 · **候选 ≠ 授权**）：宿主投影仍记录、但工作树已不在磁盘或不在 git 注册的会话。数据面 = 盘点 JSON 的 `ghost_sessions`（`ghost_kind` 四态：`worktree-missing` / `worktree-unregistered` / `both`）。[禁止] 随人读层重排改名或改列语义。
+
+| 会话 | 标题 | 宿主工作树 | 分支 | 会话目录 | 磁盘 | git 注册 | 闲置天数 | 处置 |
+|---|---|---|---|---|---|---|---|---|
+| <会话 id> | <title / -> | <宿主工作树> | <分支 / -> | <有 / 无> | <在 / 不在> | <已注册 / 未注册> | <天数 / -> | <交 discard / 保留 / 待人工确认> |
+
+- **幽灵会话（工作树已不在磁盘）**：**契约小节**——`ghost_sessions_source ∈ observed / partial:<原因> / unobserved:<原因>`；未观测（`ghost_sessions: null`）时本节记「**未观测（原因）**」，[禁止] 以「空集」代替未观测；空集也 [必须] 落行。归档前置 = `session_dir_present=true`；`false` 记 `blocked-host` 交 `aind-feature-discard`，本 skill 不实删。**候选 ≠ 授权**：删除仍按 `../../aind-feature-discard/references/discard-standards.md` 的授权与复验执行。
+
 ## 目标机游离工作树（detached / 非工作树目录）
 
 > **契约小节**（`aind-feature-discard` 候选来源之一）：目标机 `~/.aindops/worktrees/<project>/` 下**未被当前分支面覆盖**的工作树——`detached` 树（无分支承载）与**非注册目录**（不在 `git worktree list` 注册表中）。数据面 = 盘点 JSON 的 `target_worktrees`（`detached` / `registered` 两维投影）。[禁止] 随人读层重排改名或改列语义。
@@ -225,6 +235,7 @@
 - **派生残留（无主）**：**契约小节**——集群侧对账产物；判主只读（归属标注优先、ns 前缀兜底），未归类对象**保守保留**并在「判定依据」列标注；回收一律交 `aind-feature-discard` 经入口 `recycle --ns --branch` 执行，本 skill **不自动删**；观测不可达（未声明 / 未就绪 / 无运行时）时本节记「**未观测（原因）**」并同步「要点·需要你处理」，[禁止] 记「不适用」。
 - **目标机分支残留（无主）**：**契约小节**——数据面 = 盘点 JSON 的 `target_branches`（三类由 `worktree_attached` / `merged_to_master` 二元组投影，被工作树占用的分支不进本节）；`target_branches_source ∈ observed / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；空集也 [必须] 落行；**候选 ≠ 授权**，删除纪律指向 `../../aind-feature-discard/references/discard-standards.md`。
 - **已归档会话（可删候选）**：**契约小节**——数据面 = 盘点 JSON 的 `archived_sessions`；「可删候选」[禁止] 读作授权，删除前置（已归档 + 代码工作已入 git）与 `dry_run` 预览见 `../../aind-feature-discard/references/discard-standards.md` §四；空集也 [必须] 落行。
+- **幽灵会话（工作树已不在磁盘）**：**契约小节**——数据面 = 盘点 JSON 的 `ghost_sessions`；`ghost_sessions_source ∈ observed / partial:<原因> / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；归档前置 = `session_dir_present=true`，否则记 `blocked-host` 交 `aind-feature-discard`；空集也 [必须] 落行。
 - **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
 - **会话面增量轮**：`inventory_scope=sessions` 时，非会话小节逐节记「不适用（会话面增量：本轮未扫描 / 未观测）」，[禁止] 留空或写全量结论；`## 会话回收` 与 C 表照常填。
@@ -234,6 +245,8 @@
 - **报告 [必须] 独立于被删除的会话存在**；**总览节在动手（含删会话）前先落盘**，结果节动手后补落。
 
 ## 版本记录
+
+- 2026-12-06：新增「幽灵会话（工作树已不在磁盘）」契约小节（位置在「已归档会话（可删候选）」之后、「目标机游离工作树」之前；数据面 `ghost_sessions` / `ghost_sessions_source`；change fix-worktree-session-attribution）。
 
 - 2026-12-06：新增头部 `盘点范围（inventory_scope）` 行与「apply（会话面增量）」操作档取值、非会话小节「不适用」写法（change `add-session-reclaim-trigger` / D-19）。
 - 2026-11-20：新增「体积预算（测量 · 软监控）」节（`## 动作结果` 之前；四分项 + 超线登记判据；change repo-volume-budget）。

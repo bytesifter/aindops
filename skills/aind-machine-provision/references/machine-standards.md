@@ -275,6 +275,37 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 
 **与其他段的关系**：与 §4.15 的门禁同源同判（同一清单、同一比较器），但**职责不同**——门禁拒绝进入，监测回答「基线有没有漂移」；[禁止] 把监测当门禁的替代（监测不能阻止一次供给）。
 
+### 4.17 专用样本机与样本窗口（`stale-sample-window`）
+
+**样本窗口**是在**专用样本机**上构造真机 stale 样本的瞬时破坏性窗口：窗口内停 kubelet（冻结该机全部集群工作负载），由**有界 TTL** 自动启回。它是**过程型意图**（§八.2），[禁止] 进入基线能力集（`scripts/provision/capabilities.tsv` 零新增；理由见 change `stale-sample-machine-capability` design D2）。
+
+**声明面（机器事实，[禁止] 脚本默认）**：
+
+- `SAMPLE_MACHINE=on` 表示本机为**专用样本机**（同机无其他租户）；缺键 / `off` = 非样本机。该键是**机主断言**，[禁止] 在共享测试机 / 生产机声明。
+- `SAMPLE_WINDOW_TTL_SECONDS` 在 `on` 时 [必须] 为 **[60, 86400]** 秒的整数（无脚本默认；缺键 / 越界即拒绝开窗）。`sample open --ttl` [必须] ≤ 该声明值且 ≥ 60。
+- 样本窗口 [必须] 显式 `--machine`；[禁止] 缺省取 `machines/active`（共享测试机常是 active）。
+
+**入口级 G7（不豁免、不新增机制）**：
+
+- 停 / 启 kubelet 仍按**环境级破坏**过机主闸门（入口级形态同 `scripts/reclaim/retire.sh` 的 `am_owner_gate`，不进 `capabilities.tsv` 的 `risk` 列）：任何写流量发出前 [必须] 出确认单并 HOLD（退出码 3），凭**确认单印出的回执码**二次调用放行；`--yes` 一段式不构成放行。
+- 闸门 [必须] 满足 `OWNER_GATE=on`（缺键 ≡ on，fail-safe）；显式 `off` 的机器 [禁止] 开窗。`close` / `status` 不受该项阻塞（恢复动作不得被闸门开关拦住）。
+- 确认单 [必须] 逐字展示 `--sample-ns` 与 TTL，并载明后果（`lib/common.sh` 的 `am_env_consequence stale-sample-window`）与**现场租户证据**：非基线 ns = 全部 ns − 基线集合 − `--sample-ns` [必须] 为空；`LOCAL_PATH_DIR` 最近占用 [必须] 为空。取证只读，失败即拒绝（不猜）。
+- `--sample-ns` [必须] 为被测分支派生的 `ns`（派生规则见 `./norms/flow/AGENTS-deploy.md` §四；机主对照计划批准），仅作租户证据扣除项；[禁止] 用它隐藏其他租户。
+
+**有界回退与状态**：
+
+- 开窗前 [必须] 只读核对前置：`ensure-k8s`（`/etc/kubernetes/admin.conf` 存在）与 `ensure-kubelet-autostart`（`kubelet` 为 `enabled`）= 已满足；`systemd-run` 不可用即拒绝开窗（[禁止] 无可自动回退的停服窗口）。
+- 开窗写动作 = 先安排 `systemd-run --on-active=<ttl>` 定时回退（到点 `service:start kubelet` 并清状态；失败即拒绝开窗、不进入停服）+ `service:stop kubelet` + 窗口状态文件（`STATUS` / `MACHINE` / `SAMPLE_NS` / `TTL_SECONDS` / `OPENED_AT` / 前后 kubelet 态 / `RECEIPT` / `TIMER_UNIT`）；停服后任一步失败 [必须] 取消定时器并立即启回 kubelet。动作 [必须] 留痕（G6：机器 / 范围 / 回执 / 前后 kubelet 状态）。
+- 关闭 [必须] 幂等：启回 kubelet + 清状态与定时器 + 末段只读 `check`；已关闭窗口的重入为 no-op。会话中断 / 机器重启由定时回退与 `ensure-kubelet-autostart` 兜底。
+- 同一机器同一时点 [禁止] 叠加第二个窗口（已有窗口状态即拒绝开窗）。
+
+**边界（不引入生产破坏面）**：
+
+- 窗口只做 `service:stop` / `service:start` 于机器作用域单元 `kubelet`；[禁止] 创建 workload、写应用对象、删应用制品、向项目域传递写指令。
+- 真机 stale 夹具与 `recycle` 属**项目域**，由消费方在自己的分支派生 `ns` 内按「测试验证类受控变更动作」执行；机器域只停 / 启 kubelet。消费方边界见 `./norms/flow/AGENTS-deploy.md` §3.2（该节 [禁止] 复述本节规则）。
+- [禁止] 共享测试机 / 生产机开窗；[禁止] 以改系统时间构造 stale；[禁止] 为停 kubelet 申请红线豁免或扩展 `act` 机制闭集（`fs` / `service` / `package` / `runtime` / `cluster` / `git`）。
+- 本节的机器窗口规则是**唯一权威**；`./norms/flow/AGENTS-deploy.md` §九 只写样本机声明口径（机器事实、显式 `--machine`、不写项目声明面），[禁止] 在此另立声明面归类。
+
 ## 五、不变量地板（确定性，写死 + 可校验）
 
 | 护栏 | 内容 | 守护不变量 |
@@ -398,8 +429,19 @@ SKILL="$(cd "${HERE}/.." && pwd)"
 | keep-cache | 保留制品缓存（不清 `REGISTRY_DATA_DIR` / `CACHE_DIR`） | 无 |
 | retire-clone | 提示可移除 base clone（`~/.aindops/repos/<project>.git`，D7：机器域仅退役清） | 无 |
 
+#### 意图：`stale-sample-window`（专用样本机窗口）
+
+| 步骤 | 动作 | `pre` |
+|------|------|-------|
+| preflight | 只读核对：显式 `--machine` / `SAMPLE_MACHINE=on` / TTL 有界 / `OWNER_GATE=on` / 租户证据（扣 `--sample-ns`）/ `systemd-run` 可用 / 前置能力 | 无（只读；`ensure-k8s` 与 `ensure-kubelet-autostart` [必须] 已满足，否则拒绝） |
+| open-window | 安排定时回退 + `service:stop kubelet` + 写窗口状态 + G6 留痕 | `ensure-k8s` 与 `ensure-kubelet-autostart` 已完成；preflight 通过；G7 回执已到；`systemd-run` 已成功 |
+| stale-hold | 窗口保持；消费方在自己的 `ns` 内构造夹具并等 stale；机器域只读观测 | open-window |
+| close-window | `service:start kubelet` + 清状态与定时器 + 只读 `check` | open-window（或已关闭）；幂等 |
+
+> 拓扑插入点：作为 `ensure-k8s` 与 `ensure-kubelet-autostart` 这两个既有单元的**下游消费者**，[禁止] 向 `capabilities.tsv` 增节点（`ensure-kubelet-autostart` 是崩溃 / 重启后的回退保证，`ensure-k8s` 是集群存在性前置）。
+
 > [禁止] 把上述顺序固化为线性脚本——顺序由 `pre` 决定，其余交 AI 排序并留痕。
 
-**最后更新**：2026-11-05
-**版本**：0.17
+**最后更新**：2026-12-07
+**版本**：0.18
 **相关文件**：../SKILL.md、`./norms/flow/AGENTS-deploy.md`（部署契约 / 分工边界）、`../../../<声明面根>/skills/_shared/references/base-definition.md`
