@@ -17,7 +17,7 @@
 
 | 项 | 判定 | 理由 |
 |----|------|------|
-| change 完整性 | incomplete（人判放行） | 4 个 change / 8 个未完成任务：F-187 3.3（master 侧 tidy，跨域）；F-137 4.2–4.3（master 合流后复测，跨域）；F-142 3.4（下一轮 admit T2，跨域）；F-180 4.1–4.5（真机窗口，blocked-human）。均非 apply 未完成；2026-12-08 用户指示继续准出。 |
+| change 完整性 | incomplete（人判放行） | 4 个 change / 9 个未完成任务：F-187 3.3（master 侧 tidy，跨域）；F-137 4.2–4.3（master 合流后复测，跨域）；F-142 3.4（下一轮 admit T2，跨域）；F-180 4.1–4.5（真机窗口，blocked-human）。均非 apply 未完成；2026-12-08 用户指示继续准出。 |
 | 迭代解析 / 三件套齐备 | 迭代解析=ok / R=ok / D=ok / T=ok / 互引=ok | `docs_triad` 机械值全 `ok`；语义链见「三件套语义对齐结论」；stale 行已在 `65c01c0b` 对齐。 |
 | 形态声明 / 复核结果 | 未声明（`not_declared`） | README 无 `**形态**` 页脚；`pure_doc.review=not_declared`，非纯文档。 |
 | 本地镜像同步 | 已同步 | 本轮改 `skills/`；`local_copy_sync.py` 多次同步，`check_skill_copy_sync.py` 0 处不一致。 |
