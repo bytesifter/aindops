@@ -12,10 +12,12 @@ from pathlib import Path
 
 try:
     from compression import zstd as _zstd  # Python 3.14+ stdlib
+    _STDLIB_ZSTD = True
 except ImportError:  # pragma: no cover - 开发机 Python 3.12
     import pytest
 
     _zstd = pytest.importorskip("zstandard")
+    _STDLIB_ZSTD = False
 
 BASE = 1_700_000_000_000
 
@@ -52,27 +54,34 @@ def make_project(tmp_path, repo_name="repo"):
     return {"home": home, "repo": repo, "project_dir": project_dir}
 
 
+def _compress_frame(payload):
+    """产出一个完整 zstd 帧；stdlib 的 `compress` 会缓冲到 `flush`，zstandard 一次成型。"""
+    compressor = _zstd.ZstdCompressor()
+    if _STDLIB_ZSTD:
+        return compressor.compress(payload) + compressor.flush()
+    return compressor.compress(payload)
+
+
 def encode_rows(rows, frame_splits=None):
-    """行 -> 多帧 zstd 字节；每次 `ZstdCompressor().compress` 产出一个完整帧。"""
+    """行 -> 多帧 zstd 字节；每个分片独立压缩为一个完整帧。"""
     if not rows:
         return b""
     if frame_splits is None:
         frame_splits = [len(rows)]
-    compressor = _zstd.ZstdCompressor()
     out, pos = b"", 0
     for count in frame_splits:
         chunk = rows[pos:pos + count]
         payload = b"".join(
             json.dumps(row, ensure_ascii=False).encode("utf-8") + b"\n" for row in chunk
         )
-        out += compressor.compress(payload)
+        out += _compress_frame(payload)
         pos += count
     if pos < len(rows):
         rest = b"".join(
             json.dumps(row, ensure_ascii=False).encode("utf-8") + b"\n"
             for row in rows[pos:]
         )
-        out += compressor.compress(rest)
+        out += _compress_frame(rest)
     return out
 
 
