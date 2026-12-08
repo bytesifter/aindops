@@ -9,7 +9,7 @@
 - 共享文件冲突链决定实施顺序：`worktree_inventory.py`（D-47 → F-187 → F-95）、`ledger.py`（F-185 `query` → D-46 `stats`）、`volume_report.py`（F-185 信封 → F-137 口径）、`raw-evidence-contract`（F-137 §五 → F-142 追加 runs 通道边界）、`dsh_sessions.py`（F-95）。
 - 跨 change 依赖：D-44 先交付 `skills/_shared/dsh_session_log.py`，D-46 只消费；D-47 先收敛目标机根，F-187 在其后修点位（D-47 design D5）。
 - 目标机为只读取数面；D-47 的存量迁移与 F-180 的样本窗口都需机主授权，D-47 还要求全量备份与迁移对账。
-- `runs` 体积软线 12 MiB 不变；[禁止] 历史重写（`norms/flow/AGENTS-deploy.md:278`）；F-137 与 F-142 对同一批存量互斥或分阶段，先后待人裁决。
+- `runs` 体积软线 12 MiB 不变；[禁止] 历史重写（`norms/flow/AGENTS-deploy.md:278`）；F-137 与 F-142 同批串行——F-137 先处理存量、F-142 后处理未来轮次，同一批 run 目不得各处理一次（2026-12-06 裁决）。
 - 契约权威源：`norms/core/raw-evidence-contract.md` 是正文，`skills/_shared/references/` 是生成快照；快照与 `.dsh` 副本只能由生成器同步，[禁止] 手改。
 - 项目测试义务 = 2 unit + 1 systest + 1 e2e（`deploy/project.yaml`：`aindops` unit / systest，`cli` unit，e2e 项目一份）。
 - F-180 的真机两轮验收依赖**专用样本机**这一运行时输入；无样本机时按 `not_executed` 如实记录，不得以离线证据替代。
@@ -41,7 +41,7 @@
 - **仓内归档而非纯删除（D8）**：多付约 2.0 MB git 对象、克隆体积不降反增，换 HEAD 可直接解压复核与审计可读性；预算余量约 2.5 MB，按近 30 天增速仍可能复超，届时交 F-142 或台账复议。
 - **会话归属 fail-closed（D5）**：`partial` / `unobserved` 时保留工作树并记 `blocked-host`，付出「回收被暂缓」的代价；换来删除前置不再被失真判定满足。
 - **契约扩触碰集（D9）**：`norms/core/raw-evidence-contract.md` 不在初始触碰集，扩范围需人裁决；不批准则 §五 不落文字，边界只留 design。
-- **F-137 与 F-142 的先后（D8）**：默认本批先瘦身；若人裁决外置先行，删除第 3 组数据动作，只落口径、边界与预算段注释。
+- **F-137 与 F-142 的先后（D8/D15）**：同批串行——F-137 先保留存量仓内归档（第 3 组数据动作保留），F-142 后落未来轮次外置；同一批 run 目不得各处理一次。
 - **专用样本机的机器占用（D13）**：付出「需一台专用机 + 一次性窗口」的成本；换真机 stale 放行判据可验，不再以离线证据代偿。2026-12-06 机主指定 115 在迁移后执行（见 D13 的 change 裁决），G7 与租户证据不豁免。
 - **HEAD 稳定 vs 克隆仍增（D15）**：F-142 只把 `runs` 的 HEAD 树稳定在保留窗口内，当前轮仍会入一次 git 历史；付出「克隆每轮仍有一次增量」的代价，换不重写历史与门禁零改动。
 

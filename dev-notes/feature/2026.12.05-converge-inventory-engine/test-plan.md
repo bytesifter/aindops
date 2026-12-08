@@ -10,7 +10,7 @@
 - **单元层（建议覆盖 R-2 / R-3 / R-5 / R-6 / R-8 / R-9 / R-11 / R-12）**：引擎改动是纯函数 / 事件流重放 / 脚本分派，可用 `tmp_path`、假 ssh、假 kubectl 与合成会话日志在 pytest 内机械断言；分层取舍按「验证成本 × 风险」——判定逻辑与降级路径成本低、误判风险高，优先入单元层。
 - **系统内层（建议覆盖 R-1 / R-2 / R-3 / R-4 / R-7 / R-10 / R-11 / R-12）**：跨文件一致性（契约 / 快照镜像 / 报告模板 / skill 契约 / 入口脚本）需要命令级 rc 与 grep 断言；本仓 `deploy/project.yaml` 的 `aindops` 单位声明 unit + systest，`cli` 单位声明 unit。
 - **端到端层（建议覆盖 R-1 / R-2 / R-11）**：目标机根迁移、目标机三面重测、真机 stale 样本窗口只能在部署链上验；项目义务恒含 1 份 e2e，`summary.json` 由 `aind-feature-qualify` 收集，本 skill 不代取证据。
-- **不入本轮验证面**：F-142（`relocate-runs-volume`）未立项，其外置通道与 manifest 不测；`docs/` 文档面不改（D-10 的失效指针只作记录）；历史证据不追溯重取。
+- **F-142 已同批立项并纳入验证面**：外置通道（`runs_evidence.py externalize` / `verify`）与 manifest 在单元层（`test_runs_evidence.py`）覆盖，并在本轮门 11 后、证据提交前完成首次实仓接入（`relocate-runs-volume` 3.3）；`docs/` 文档面不改（D-10 的失效指针只作记录）；历史证据不追溯重取。
 
 ## 分层表态
 
