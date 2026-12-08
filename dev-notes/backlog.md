@@ -72,5 +72,5 @@
 | D-22 | 已交付 | 在途迭代主动废弃（aind-feature-abandon + phase abandon） | change add-iteration-abandon-skill @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-iteration-abandon-skill/ | 2026-12-07 |
 
 
-**最后更新**：2026-12-07
-**版本**：e505
+**最后更新**：2026-12-08
+**版本**：e506
