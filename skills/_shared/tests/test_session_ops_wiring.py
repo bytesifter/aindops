@@ -70,12 +70,15 @@ def test_lifecycle_archive_session_executor_includes_skills_and_tool():
 
 def test_lifecycle_delete_session_action_row():
     """F-172（重裁 F-94 D1）：`delete-session` 归 discard **单 owner**（phase=discard、
-    executor 仅 aind-feature-discard），前置增「闲置 ≥ `idle_days`（删除时刻复验实时值）」。"""
+    executor 仅 aind-feature-discard），前置增「闲置 ≥ `idle_days`（删除时刻复验实时值）」。
+
+    F-151：`consumes` 扩为 `session / child-session`（父动作覆盖子对象；子会话随父级联）。
+    """
     text = _read("skills/_shared/references/lifecycle-object-contract.md")
     cells = _row(text, "| delete-session |")
     assert len(cells) == 10
     assert cells[1] == "discard"
-    assert cells[2] == "session"
+    assert cells[2] == "session / child-session"
     assert cells[3] == "deleted"
     assert "aind-feature-discard" in cells[4]
     assert "aind-env-tidy" not in cells[4]

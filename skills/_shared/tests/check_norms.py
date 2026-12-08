@@ -83,6 +83,7 @@ SKILL_STANDARDS = [
     ("aind-env-warm/references/readiness-standards.md", "full"),
     ("aind-env-tidy/references/governance-standards.md", "full"),
     ("aind-feature-admit/references/integration-standards.md", "full"),
+    ("aind-feature-abandon/references/abandon-standards.md", "full"),
     ("aind-feature-discard/references/discard-standards.md", "full"),
     ("aind-feature-qualify/references/verify-standards.md", "full"),
     ("aind-implementation-audit/references/audit-standards.md", "lite"),

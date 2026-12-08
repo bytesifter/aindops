@@ -32,7 +32,8 @@
 | local-worktree | 对象 | 双轨 | AINDops面 | AINDops面 | AINDops面 | N/A（随 admit / tidy 链触发） | AINDops面 | 供给双轨：入口 `supply-worktree`（git）与宿主 `create_worktree` 并存，双轨期裁决恒在 qualify / admit；观测归属判定 [必须] 对拍宿主会话事实（F-95 消费点） |
 | feature-branch | 对象 | 双轨 | AINDops面 | AINDops面 | AINDops面 | N/A（随 qualify 链） | AINDops面 | 供给双轨：git 派生（`norms/flow/AGENTS-deploy.md` §分支派生）与宿主 `create_worktree -b` 并存；分支生命周期语义权仍在 git 面 |
 | session | 对象 | N/A（宿主生成，AINDops 不建模创建） | 宿主通道 | AINDops面 | 宿主通道 | AINDops面 | AINDops面 | 观测：会话目录 + 归档状态为宿主权威事实源；归档执行：经 `archive_session` 工具直驱，工具缺失 / 语义不符回退宿主 UI（能力登记表 `session_archive=tool/host-ui`）；固化：游离态固化归 aind-feature-qualify（F-95 对拍口径）；时机触发：现无独立触发面，D-19 立项后此格裁决升级 |
-| child-session | 预留 | N/A（宿主生成，随父编排） | 宿主通道 | AINDops面 | N/A（宿主无子会话归档通道；回收随父级联或豁免记因，F-138 口径） | N/A（随父） | AINDops面 | **预留行（F-151 落地后生效，行集守卫白名单豁免）**：三型细分归 F-151 design；归档通道补齐后按能力协商升「宿主通道」 |
+| child-session | 对象 | N/A（宿主生成，随父编排） | 宿主通道 | AINDops面 | N/A（宿主无子会话归档通道；随父级联，F-138 口径） | N/A（随父） | AINDops面 | 对象行（F-151 落地）：三型细分归 F-138 design；级联语义见 `./lifecycle-object-contract.md` §三 `cascade`；通道补齐后按能力协商升「宿主通道」 |
+| stash | 对象 | N/A（git 原生） | AINDops面 | N/A（git 原生，无固化面） | AINDops面 | N/A（随盘点） | AINDops面 | 对象行（F-70 落地）：本地 master 树 ∪ 目标机 bare 仓双源，身份 `<machine>:stash@{<n>}`；回收 = `git stash drop`（逐对象授权、丢件清单）；可还原判据指针 `./safety-redlines.md` §三；目标机 drop 通道归 discard 后续细化 |
 | scheduled-trigger | 设施 | 宿主通道 | AINDops面 | AINDops面 | N/A（宿主生命周期自管） | 宿主通道 | AINDops面 | 设施行（非 A 表对象）：rrule 定时投递为宿主原生能力；触发后「跑什么 / 是否跑」裁决恒在 AINDops；D-19 立项时裁决是否升格为 A 表对象 |
 | subagent-orchestration | 设施 | 宿主通道 | 宿主通道 | N/A（产物入 git 归 commit / session 面） | N/A（宿主无子会话独立归档通道） | N/A（随编排生命周期） | N/A（编排受宿主语义约束） | 设施行（非 A 表对象）：编排树 / 消息 / fork 为宿主原生；子代理无独立归档通道——随父级联（F-138 / F-151 消费） |
 
@@ -77,13 +78,13 @@
 | local-worktree / feature-branch.供给（双轨注记） | `worktrees` / `worktree_write`（建删槽位，见登记表对应列） |
 | scheduled-trigger | `scheduled_trigger`（见登记表对应列） |
 | subagent-orchestration | `subagent_orchestration`（见登记表对应列） |
-| 子会话归档通道 | `child_session_archive`——登记表该列 = N/A（能力缺失）；模型侧缺口归 F-151、触发侧归 D-19 |
+| child-session.归档/回收执行 | `child_session_archive`——登记表该列 = N/A（能力缺失）；级联语义归 `./lifecycle-object-contract.md` §三 `cascade`，通道补齐归 F-138 |
 
 槽位消费映射随治理轮复核：宿主升级 → 登记表收编槽位 → 本表行移动 / 格值升级，顺序不可逆（登记表先于本表）。
 
 ## 六、行集守卫义务
 
-- 本表行集由 `skills/_shared/tests/check_host_boundary_rows.py` 守卫：对象行集 ≡ A 表 `object_type` 闭集 ∪ 预留白名单（`child-session`，F-151 合并后摘除）；设施行按 `种类=设施` 标注解析，不参与对象闭集比对。
+- 本表行集由 `skills/_shared/tests/check_host_boundary_rows.py` 守卫：对象行集 ≡ A 表 `object_type` 闭集（无预留白名单，`child-session` 已随 F-151 落为对象行）；设施行按 `种类=设施` 标注解析，不参与对象闭集比对。
 - 改 A 表（增 / 删 / 改名 `object_type`）或改本表行集，[必须] 复跑守卫，红即停；`skills/` 改动后 [必须] 刷新副本并复跑 `check_skill_copy_sync.py`（副本同步见 `./docs/architecture/system-model.md` §4）。
 
 ## 变更记录
@@ -92,6 +93,10 @@
 
 - 2026-11-27：**槽位收编（4 列）**——登记表增 `worktree_write` / `scheduled_trigger` / `subagent_orchestration` / `child_session_archive` 四列，§五 两行缺口注记随之改为指向新列的指针（子会话通道单列一行，值为 N/A）；顺序按 §六「登记表先于本表」（change `declare-host-capability-slots` / F-160）。
 
-**最后更新**：2026-11-27
-**版本**：0.2
+- 2026-12-06：`child-session` 预留 → 对象行（供给 / 观测 / 固化 / 归档回收 / 时机 / 授权六列定稿，归档回收格记「N/A（随父级联）」）；§五 槽位映射行改写为 `child-session.归档/回收执行`；§六 摘除预留白名单（对象行集严格 ≡ A 表闭集）；行集守卫同步删白名单（change `model-child-session-lifecycle` / F-151）。
+
+- 2026-12-06：`stash` 对象行落地（供给 `N/A（git 原生）` / 观测 `AINDops面` / 固化 `N/A` / 归档回收 `AINDops面` / 时机 `N/A（随盘点）` / 授权 `AINDops面`）；回收 = `git stash drop`（逐对象授权、丢件清单），可还原判据指针 `./safety-redlines.md` §三；行集严格闭集随 A 表扩到 28（change `add-stash-lifecycle-object` / F-70）。
+
+**最后更新**：2026-12-06
+**版本**：0.4
 **相关文件**：`./lifecycle-object-contract.md`（对象语义权威）、`./inventory-contract.md`（能力槽位权威）、`../../../docs/architecture/compatibility.md` §4（人读入口）、`../tests/check_host_boundary_rows.py`（行集守卫）

@@ -13,8 +13,9 @@
 - 应用：<projectID（由宿主源链解析：opencode project 表 / dsh 会话首帧 identity.cwd）>
 - 执行入口：<master worktree 目录>
 - 数据面：<宿主与版本（opencode / dsh，不可得记 N/A）+ session_source + worktree_source；`git` 宿主 E3 记 N/A>
+- 盘点范围（inventory_scope）：full / sessions（`sessions` = 会话面增量轮，非会话小节记「不适用」）
 - 受众面：人读面 = 要点/总览/残区/图例；交接面 = 候选对象（未合并）+ 派生残留（无主）；机器读面 = 无
-- 操作档（profile）：apply / report-only
+- 操作档（profile）：apply / report-only / apply（会话面增量）
 - 环境看管规范版本：<references/governance-standards.md 版本>
 - 会话闲置阈值：<session_idle_days> 天（取源：opencode `time_updated` / dsh `idle_source=file-mtime`）
 
@@ -87,7 +88,7 @@
 |---|---|---|---|---|
 | <会话 id> | <title / -> | <目录> | <MB> | <天数> |
 
-- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `aind-env-tidy`（tidy 轮）或 `aind-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。
+- **已归档会话（可删候选）**：**契约小节**——「可删候选」[禁止] 读作授权：删除由 `aind-env-tidy`（tidy 轮）或 `aind-feature-discard`（存量兜底）经 `delete_session` 执行（前置：已归档 + 代码工作已入 git + `dry_run` 预览），[必须] 批清单 + 一次授权，含未入 git 内容降逐对象授权并展示丢失清单；`archived_sessions_source ∈ observed / unobserved:<原因>`；空集也 [必须] 落行。**子会话随父**（归档态继承 / 删除随父级联），不单列本节；其处置只在 C 表与「会话回收」结果节（保留 / 已归档（继承）/ `blocked-host`）。
 
 ## 幽灵会话（工作树已不在磁盘）
 
@@ -117,15 +118,15 @@
 |---|---|---|---|---|
 | <machine / local> | <stash@{n}> | <40 位 SHA / -> | <n> 文件（<主题>） | <是 / 否（附因）/ 未判定> |
 
-- **stash 残留**：**契约小节**——`stashes_source` 为对象 `{local, target}`，逐值 ∈ `git` / `observed` / `unobserved:<原因>`，两侧均未观测置 `null`（[禁止] 空集冒充）；可还原 = 全部改动件在**排除 `refs/stash`** 的可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。
+- **stash 残留**：**契约小节**——`stashes_source` 为对象 `{local, target}`，逐值 ∈ `git` / `observed` / `unobserved:<原因>`，两侧均未观测置 `null`（[禁止] 空集冒充）；可还原 = 全部改动件在**排除 `refs/stash`** 的可达对象集内；不可还原 [必须] 附因并列入丢失清单，删除 [必须] 逐对象授权；空集也 [必须] 落行。本节行 [必须] 可投影为 C 行（`object_type=stash`、`identity_value=<machine>:stash@{<n>}`、`<machine>` 取盘点行的 `machine` 字段），报告为只读投影（[禁止] 手写第二份）。
 
 ## 生命周期对象清单
 
-> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：tidy / discard 只读本轮 C 实例行；`audit` / `delete` 动作结果回写对应行的 `state`。`object_type` / `last_action` / `next_action` [必须] 引用契约 A / B 表。
+> **C 表**（唯一运行清单；权威 = `../../_shared/references/lifecycle-object-contract.md` §四）：tidy / discard 只读本轮 C 实例行；`audit` / `delete` 动作结果回写对应行的 `state`。`object_type` / `last_action` / `next_action` [必须] 引用契约 A / B 表。**一行一对象**：host 对象 `identity_value` 单值、[禁止] `×N` 聚合；`child-session` 行 [必须] 带 `parent_object_id`（父行同表）；本节以治理轮 `dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json`（`scope=governance`）为源，报告为只读投影（[禁止] 手写第二份）。
 
-| object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| <短 id> | <A 表 object_type> | <identity> | <ephemeral / durable / released> | <repo / host / machine> | <tidy / discard> | <C 状态闭集> | <B 表 action> | <B 表 action / -> | <路径 / 输出指针> | <null / blocked-host 等> | <null / 原因> | <null / plan / gate / human / policy> |
+| object_id | object_type | identity_value | parent_object_id | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| <短 id> | <A 表 object_type> | <identity> | <父对象 id / null> | <ephemeral / durable / released> | <repo / host / machine> | <tidy / discard> | <C 状态闭集> | <B 表 action> | <B 表 action / -> | <路径 / 输出指针> | <null / blocked-host 等> | <null / 原因> | <null / plan / gate / human / policy> |
 
 ## 体积预算（测量 · 软监控）
 
@@ -237,6 +238,7 @@
 - **幽灵会话（工作树已不在磁盘）**：**契约小节**——数据面 = 盘点 JSON 的 `ghost_sessions`；`ghost_sessions_source ∈ observed / partial:<原因> / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；归档前置 = `session_dir_present=true`，否则记 `blocked-host` 交 `aind-feature-discard`；空集也 [必须] 落行。
 - **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
+- **会话面增量轮**：`inventory_scope=sessions` 时，非会话小节逐节记「不适用（会话面增量：本轮未扫描 / 未观测）」，[禁止] 留空或写全量结论；`## 会话回收` 与 C 表照常填。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
 - **短把手**：`M` = master；`W1/W2…` = 迭代 worktree；完整路径**只在「图例」出现一次**；图例**随每份报告自带**（快照自洽），不复用跨报告编号。
 - **取值枚举**（权威在 `../../references/inventory-contract.md`，此处只列报告可见值）：`worktree_source` ∈ `db` / `api` / `cli` / `git`；`idle_source` ∈ `file-mtime` / `table` / `unknown`；`session_source` ∈ `db` / `dsh` / 降级值；宿主能力缺失记 `N/A（<宿主> 不支持 <能力>）`。DSH 会话：有 `archive_session` 工具 → `已归档（cleanup=…）`；无工具 → `通道不可用` 并引导人工；宿主拒绝（仍有运行中工作）→ `保留（宿主拒绝）`。[禁止] 直接删 `~/.dsh/sessions` 文件；`worktree_source=git` 时 E3 / 注册表对账记 `N/A`。
@@ -246,6 +248,7 @@
 
 - 2026-12-06：新增「幽灵会话（工作树已不在磁盘）」契约小节（位置在「已归档会话（可删候选）」之后、「目标机游离工作树」之前；数据面 `ghost_sessions` / `ghost_sessions_source`；change fix-worktree-session-attribution）。
 
+- 2026-12-06：新增头部 `盘点范围（inventory_scope）` 行与「apply（会话面增量）」操作档取值、非会话小节「不适用」写法（change `add-session-reclaim-trigger` / D-19）。
 - 2026-11-20：新增「体积预算（测量 · 软监控）」节（`## 动作结果` 之前；四分项 + 超线登记判据；change repo-volume-budget）。
 
 - 2026-11-16：动作结果节增「声明落点之外的游离物（物主清理 · 验收）」（只读清单升级为动作 + 验收 + 下轮复核）。

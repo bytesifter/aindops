@@ -1676,8 +1676,11 @@ LEDGER_TEMPLATES = {
         "open_title": "## 开放问题",
         "closed_title": "## 已关闭（索引）",
         # 文档头契约导语（定版于存量迁移 2026-11-20；变更走 change 改本常量）
+        # `doc_header` [禁止] 写 skill 名：改名会让四册投影必须随代码同笔重渲染，
+        # 经 feature 分支承载即被判「台账写产物经 feature 分支承载」冲突
+        # （change deembed-ledger-doc-header-names；改角色泛称即可，如「收口 skill」）。
         "doc_header": """- 定位：对内、常驻、活的缺陷 / 债务台账；**不参与准出 / 准入门禁**；`docs/charter.md` 只留立项定位与指针。
-- **单写者**：feature 侧（`aind-feature-qualify`）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（`aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）统一登记、派发、关闭。
+- **单写者**：feature 侧（收口 skill）在验证报告写「实施发现 + 去向 / 待登记清单」，不改本文件；master 侧（准入 / 看护 / 废弃 skill）统一登记、派发、关闭。
 - 状态闭集：`待修` / `已派发(<change>)` / `暂缓` / `已拒绝(<change 或 理由>)` / `已关闭(<change 或 commit>)`；`暂缓` 必须写可判定的复议触发点；`已拒绝` 行入「已关闭（索引）」段（result 列语义见索引表头）。
 - 领域闭集：`入口` / `skill` / `规范` / `环境` / `回收`；优先级闭集：`P0` / `P1` / `P2`。
 - 定级：按 `norms/flow/AGENTS-priority.md`（v0.2）的五维打分（总分 + 标签记入「评分」列，判据 §七）；档位只是分带，排批次按总分降序取前 N。依据锚点：既有开放行转录 declare-priority-rules §D9 校准锚；F-33..F-36 首评逐维依据见 `openspec/changes/wire-priority-contract-consumers/design.md` 校准补遗。
@@ -1732,7 +1735,7 @@ LEDGER_TEMPLATES = {
 - 状态闭集：开放表只 `待办` / `进行中`；终态移入「已完成 / 已转出（索引）」段——`已转(<change 或 M/D/F 编号>)` / `已完成(<依据>)` / `已拒绝(<理由>)`，依据非空。
 - 编号 `T-xx` 稳定、不复用、不重排；重定类型走 `retype` 事件（编号保留、前缀改）。
 - **关联**列可空；非空时写 M / D / F / T 编号（逗号分隔），[必须] 可解析；未登记候选以 `待登记:` 前缀书写。
-- 本册**无评分列**：T 不参与定级（`aind-workitem-grade` 不适用），也不进 `dispatch-plan` 候选；排序 [推荐] 按登记时间倒序。
+- 本册**无评分列**：T 不参与定级（定级能力不适用），也不进 `dispatch-plan` 候选；排序 [推荐] 按登记时间倒序。
 - 本文件为只读投影：由 `ledger.py render` 从 `dev-notes/ledger/events/` 事件流生成，事实修改走 `ledger.py append`（[禁止] 直接编辑本文件——checker 以投影对拍守卫）。""",
     },
 }

@@ -4,7 +4,7 @@
 用法：python check_host_boundary_rows.py [root]
 - 解析 `skills/_shared/references/lifecycle-object-contract.md` A 表 object_type 闭集；
 - 解析 `skills/_shared/references/host-boundary.md` 触达区 / 非触达区行（种类：对象 / 预留 / 设施）；
-- 断言：A 表每行在边界表有行；边界表对象行不出闭集 ∪ 白名单（child-session，F-151 合并后摘除）；
+- 断言：A 表每行在边界表有行；边界表对象行不出闭集（无预留白名单）；
   设施行 [禁止] 与 A 表对象重名；触达 / 非触达区机械归属格 ∈ 格值闭集（宿主通道 / AINDops面 / 双轨 / N/A（理由））。
 rc=0 通过；任何违例 rc=1。
 """
@@ -19,7 +19,6 @@ from check_lifecycle_object_list import parse_contract  # noqa: E402
 
 TAG = "[host-boundary-rows]"
 
-RESERVED = {"child-session"}  # 预留白名单（F-151 落地后摘除）
 FACILITY_KIND = {"设施"}
 CELL_VALUES = ("宿主通道", "AINDops面", "双轨")
 CELL_NA = "N/A（"
@@ -103,13 +102,12 @@ def main(argv: list[str]) -> int:
         return 1
 
     object_rows = {n for n, r in rows.items() if r["kind"] not in FACILITY_KIND}
-    reserved_in_table = object_rows & RESERVED
     for otype in sorted(objects):
         if otype not in object_rows:
             issues.append(f"A 表对象 `{otype}` 未在边界表立行")
-    extra = sorted(object_rows - set(objects) - RESERVED)
+    extra = sorted(object_rows - set(objects))
     for name in extra:
-        issues.append(f"边界表行 `{name}` 不在 A 表闭集且不在预留白名单")
+        issues.append(f"边界表行 `{name}` 不在 A 表闭集")
     for name in sorted(facility):
         if name in objects:
             issues.append(f"设施行 `{name}` 与 A 表对象重名（升格对象须改种类并移出设施）")
@@ -124,7 +122,7 @@ def main(argv: list[str]) -> int:
         return 1
     print(
         f"{TAG} OK（A={len(objects)} 对象 / 边界表对象行={len(object_rows)}"
-        f"（预留 {len(reserved_in_table)}）/ 设施行={len(facility)}）"
+        f" / 设施行={len(facility)}）"
     )
     return 0
 

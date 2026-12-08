@@ -1,0 +1,72 @@
+{
+  "scope": "iteration",
+  "iteration": "2026.12.05-converge-session-lifecycle",
+  "branch": "feature/converge-session-lifecycle",
+  "run_id": "20261206-2010",
+  "objects": [
+    {
+      "object_id": "fb-1",
+      "object_type": "feature-branch",
+      "identity_value": "feature/converge-session-lifecycle",
+      "parent_object_id": null,
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "pending-promote",
+      "last_action": "push",
+      "next_action": null,
+      "evidence": "推送至 origin（09028c2c），待 admit 合并",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "wt-1",
+      "object_type": "local-worktree",
+      "identity_value": "D:\\code\\andops\\.agents\\worktrees\\converge-session-lifecycle",
+      "parent_object_id": null,
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "push",
+      "next_action": null,
+      "evidence": "本 worktree 已推送 feature/converge-session-lifecycle",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "docs-1",
+      "object_type": "iteration-docs",
+      "identity_value": "dev-notes/feature/2026.12.05-converge-session-lifecycle/",
+      "parent_object_id": null,
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "kept",
+      "last_action": "report",
+      "next_action": null,
+      "evidence": "README + 三件套（R-1~R-12 / D1~D14）已提交",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "ev-1",
+      "object_type": "test-evidence",
+      "identity_value": "dev-notes/feature/2026.12.05-converge-session-lifecycle/test-reports/",
+      "parent_object_id": null,
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "kept",
+      "last_action": "collect",
+      "next_action": null,
+      "evidence": "三层 + static 证据（指纹 3bbe1ed，提交 85236b03）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
