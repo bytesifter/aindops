@@ -559,7 +559,7 @@ fp_scheme() { # 指纹口径标识（design D1：单一权威 = _shared/worktree
 
 evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs子目录 $6=counts覆盖JSON(可空) $7=附加产物目录(可空) $8=unit被测单位(可空;e2e整项目无单位) $9=carrier执行载体(可空;取自声明面test_units.carrier,e2e/退化无声明时空)
     local layer="$1" status="$2" reason="$3" junit="$4" rundir="$5"
-    local counts_json="${6:-}" extra_dir="${7:-}" unit="${8:-}" carrier="${9:-}"
+    local counts_json="${6:-}" extra_dir="${7:-}" unit="${8:-}" carrier="${9:-}" steps_arg="${10:-}"
     local latest
     if [ "${layer}" = "e2e" ]; then   # §3.2 契约：端到端整项目一份，<latest>/e2e/ 无被测单位段（与 G3 门禁解析口径一致）
         latest="${EV_ROOT:-${REPO_ROOT}/dev-notes/test-reports/$(feat_dir "${BRANCH}")}/${EV_LATEST:-latest}/e2e"
@@ -569,7 +569,7 @@ evidence_emit() { # $1=layer $2=status $3=reason $4=junit路径(可空) $5=runs�
     local fp ts scheme
     fp="$(fingerprint)"; ts="$(date -Is)"; scheme="$(fp_scheme)"
     mkdir -p "${latest}" "${rundir}"
-    python3 - "${latest}" "${rundir}" "${layer}" "${unit}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" "${carrier}" "${EVIDENCE_TIMING_JSON:-}" "${EVIDENCE_PARALLELISM_JSON:-}" "${scheme}" <<'PYEOF'
+    python3 - "${latest}" "${rundir}" "${layer}" "${unit}" "${status}" "${reason}" "${fp}" "${ts}" "${junit}" "${counts_json}" "${extra_dir}" "${carrier}" "${EVIDENCE_TIMING_JSON:-}" "${EVIDENCE_PARALLELISM_JSON:-}" "${scheme}" "${steps_arg}" <<'PYEOF'
 import json, sys, xml.etree.ElementTree as ET, pathlib, re, shutil
 argv = sys.argv[1:]
 latest, rundir, layer, unit, status, reason, fp, ts, junit = argv[:9]

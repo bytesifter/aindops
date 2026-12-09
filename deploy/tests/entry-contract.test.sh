@@ -1145,7 +1145,9 @@ t "(13-b) 防重收：域已清后二次 collect 非零退出" "1" "$([ "${rc}" 
 # ---- (13-i) 同步 static 收证即删 Job（F-83）：job_run 全链出证 + delete job（防御 + 收证 = 2 笔）；删除失败只记账 ----
 # [注意] 桩档位一律命令域前缀赋值（不 export，防泄漏后续 wait/collect 场景——同 (7-e) 教训）。
 static_sync_files="${WORK}/static.sync.files"
-printf '%s 0 -\n' "andops-static-shell-syntax-" >"${static_sync_files}"
+# F-167：声明面含七项检查（shell-syntax + 六检查器），桩映射按声明逐项生成 rc=0 行
+AINDOPS_HOME="${WORK}/home" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; static_checks_for" 2>/dev/null \
+    | awk -F'\t' 'NF>=1 {printf "andops-static-%s- 0 -\n", $1}' >"${static_sync_files}"
 reset_lib
 rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" \
     PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
@@ -1935,7 +1937,7 @@ t "(27-j) 22 处裸断言已改造（无消息形态残留为 0）" "0" "$(grep 
 D28_OUT="${WORK}/d28-checks.txt"; D28_ERR="${WORK}/d28-err.txt"
 rc=0; AINDOPS_HOME="${WORK}/home" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; static_checks_for" >"${D28_OUT}" 2>"${D28_ERR}" || rc=$?
 t "(28-a) 声明可解析（static_checks_for rc=0）" "0" "${rc}"
-t "(28-b) 声明项数 = 6" "6" "$(grep -c . "${D28_OUT}" 2>/dev/null || echo 0)"
+t "(28-b) 声明项数 = 7（shell-syntax + 六检查器）" "7" "$(grep -c . "${D28_OUT}" 2>/dev/null || echo 0)"
 t "(28-c) 每项三字段（name/unit/cmd）齐备" "0" "$(awk -F'\t' 'NF!=3' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
 t "(28-d) 六个检查名在册" "6" "$(awk -F'\t' '$1 ~ /^check-(norms|norm-map|core-snapshot|skill-contracts|docs|skill-copy-sync)$/' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
 t "(28-e) unit 均为 aindops（已声明被测单位）" "0" "$(awk -F'\t' '$2!="aindops"' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
