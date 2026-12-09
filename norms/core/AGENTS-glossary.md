@@ -60,6 +60,7 @@
 | 交接面 | 概念 | 产物受众三面之一：供下游 AI 交接复判的面（契约小节或固定列 + 取值词表） | `./norms/core/AGENTS-writing.md` §11.1 |
 | 人读面 | 概念 | 产物受众三面之一：供人扫读的面（要点 / 结论区），密度由示范句驱动 | `./norms/core/AGENTS-writing.md` §11.1 |
 | 需求台账 | 实体 | 单文件常驻需求池 + 履历（`D-xx` 编号；与 `F-xx` / `R-x` 三套编号分域） | `./dev-notes/backlog.md`、`./norms/core/AGENTS-docs.md` §1.8 |
+| 里程碑台账 | 实体 | 路线图层级台账（`M-xx` 编号，行对象 = 里程碑项，按「阶段」派发，判型本质 = 建新换形）；历史词「里程表 / roadmap」已退役（add-workitem-roadmap-model 因退役名约束改名），勿混用 | `./dev-notes/milestones.md`、`./skills/aind-workitem-register/references/ledger-standards.md` §二 |
 | 立项材料 | 概念 | 项目章程（项目要变成什么、承诺走到哪）；运营期条目不入 | `./docs/charter.md` §一 |
 
 ## 三、分层 ≠ 链（关键区分）
@@ -71,6 +72,6 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
-**最后更新**：2026-11-27
-**版本**：1.6
+**最后更新**：2026-12-09
+**版本**：1.7
 **相关文件**：../AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-project.md

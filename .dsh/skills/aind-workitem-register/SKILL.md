@@ -1,7 +1,7 @@
 ---
 name: aind-workitem-register
-version: 0.3.3
-description: "工作项台账登记（能力 · 治理线单写者 · 执行入口=master worktree）：读入「实施发现 + 待登记清单」，查重后判定 D/F 类型并写入 dev-notes/issues.md / backlog.md（编号稳定、证据可指认），输出登记结果供调用方报告留痕，写动作以独立提交结束。当收口 / 治理中发现需入台账的事项、要把报告里的待登记清单落库时使用。反触发：定级（走 aind-workitem-grade）、关闭（走 aind-workitem-close）、派发（走 aind-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 aind-feature-qualify / aind-feature-admit / aind-env-tidy / aind-feature-discard）。"
+version: 0.3.4
+description: "工作项台账登记（能力 · 治理线单写者 · 执行入口=master worktree）：读入「实施发现 + 待登记清单」，查重后按能力轴判型（T 任务 / F 问题 / M 里程碑 / D 需求，判据见 references/ledger-standards.md §二）写入对应台账（编号稳定、证据可指认），输出登记结果供调用方报告留痕，写动作以独立提交结束。当收口 / 治理中发现需入台账的事项、要把报告里的待登记清单落库时使用。反触发：定级（走 aind-workitem-grade）、关闭（走 aind-workitem-close）、派发（走 aind-workitem-dispatch）、准出 / 准入 / 看管 / 废弃主流程（走 aind-feature-qualify / aind-feature-admit / aind-env-tidy / aind-feature-discard）。"
 metadata:
   requires:
     bins: [python, git]
@@ -9,7 +9,7 @@ metadata:
 
 # aind-workitem-register 台账登记（能力 · 单写者）
 
-本 skill 是**台账登记**的唯一入口：读入待登记清单 → 查重 → 判型（D/F）→ 写台账 → 输出登记结果 → 独立提交。它不做定级、关闭、派发。
+本 skill 是**台账登记**的唯一入口：读入待登记清单 → 查重 → 判型（T/F/M/D，判据见 `references/ledger-standards.md` §二）→ 写台账 → 输出登记结果 → 独立提交。它不做定级、关闭、派发。
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`references/ledger-standards.md`（台账操作唯一权威；grade / close / dispatch 亦引用它）。
@@ -57,7 +57,7 @@ metadata:
 - **[义务]** 表行插入 [禁止] 带前导 / 尾随空行、[禁止] 以「表尾 + 空行 + 标题」为插入锚；写入后 [必须] 跑 `check_issue_ledger` / `check_demand_backlog` 复核（判据 `ledger-standards.md` §九）。
 
 - **[义务]** 读入待登记清单，逐条**受理预检**（`ledger.py accept`，判据 `references/ledger-standards.md` §2.1：受理 / 合并 / 拒绝 / 暂缓四态 + 人判字段逐条处置留痕）。
-- **[义务]** **判型**：现状不对（缺陷 / 债务）→ `issues.md`（F）；单一方向 / 能力缺失 → `backlog.md`（D）；跨迭代多阶段 / 路线图级 → `milestones.md`（M）；值得继续探讨 / 未到立项时机 → `tasks.md`（T，不参与定级与派发）；[禁止] 混记。
+- **[义务]** **判型**：按能力轴问序 T→F→M→D 首中即入册（F 坏了拉回 / M 建新换形 / D 既有增改，硬判据与边界先例以 `references/ledger-standards.md` §二为唯一权威）；[禁止] 混记，全不中交人裁决。
 - **[义务]** 编号稳定、不复用、不重排；新增取当前最大编号 +1；证据指针 [必须] 可指认，无证据 [禁止] 登记。
 - **[义务]** 登记 / 更新状态 / 去向；当期不处置标 `暂缓` + 复议触发点；复发候选带 `lineage: {first, count}`（[禁止] 改旧行编号）。
 - **[义务]** 输出登记结果（编号 / 评分 / 档位 / 去向）供调用方报告留痕。
