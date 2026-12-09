@@ -15,7 +15,6 @@
 |---|---|---|---|---|---|---|---|---|
 | F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(align-closeout-testplan-prose) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立 |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 已派发(conform-qualify-report) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立；余项 = 报告体例校验器或明确的冻结豁免口径 |
-| F-08 | skill | closeout 5.2 未闭环，且报告与任务口径不同（「需目标机」vs「本地一次」） | `closeout-chain-gaps/tasks.md` 5.2 vs 验证报告 §2 | change 差一条未交付 | 30 [2,1,0,1,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 补 5.2；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
 | F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 27 [2,1,0,0,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
 | F-13 | 环境 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 26 [2,1,0,1,3] | P2 | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
 | F-14 | skill | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article / norm / design；`norms/AGENTS-docs.md:138` 取值闭集无对应面；**复核（2026-11-16）**：refactor-closeout-standards 只把路由收敛到单一权威（`SKILL.md:64` / `:59` 指向 `closeout-orchestration.md` §三），路由闭集仍为 code / article / norm / design / mixed（`closeout-orchestration.md:35-42`），`gate-rubric.md:48` 明写 `code` 面口径由后续 change 承载 | 「不够智能」仅闭环一半：实现 / 上游两类内容仍无审计编排（误用先例风险见 F-42） | 43 [3,2,0,3,3] | P2 | 待修 | `complete-content-face-routing`（拟立；仍缺：两审计是否纳入取值闭集与路由的裁决） |
@@ -209,7 +208,8 @@
 | F-185 | 盘点引擎全量 JSON 输出信封化收敛 | change summarize-engine-output @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-summarize-engine-output/ | 2026-12-08 |
 | F-187 | 盘点引擎目标机取数路径错位修复（repo 目录名按仓实际） | change fix-target-face-probe-path @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-fix-target-face-probe-path/ | 2026-12-08 |
 | F-186 | 台账投影头去 skill 名写死（doc_header 改由事件流派生） | change deembed-ledger-doc-header-names @ merge 9fde20983b2b406fed38d847691f18a5861e9992；归档 openspec/changes/archive/2026-12-08-deembed-ledger-doc-header-names/ | 2026-12-08 |
+| F-08 | closeout 5.2 入口 carrier:local 派发未闭环 | change closeout-chain-gaps（归档 openspec/changes/archive/2026-11-13-closeout-chain-gaps，merge 9cfae8a6；归档件 tasks 5.2 [x]——入口 test --layer 支持 carrier:local 派发、本地派发一次并比对指纹已交付）；台账判型复核 2026-12-09 关闭归口补漏 | 2026-12-09 |
 
 
 **最后更新**：2026-12-09
-**版本**：e534
+**版本**：e535
