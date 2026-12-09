@@ -30,8 +30,8 @@
 **D3 M 定位词：保持「里程碑」，「里程表」标为退役旧词。**
 复名「路线图」撞 `roadmap` 退役名约束（需动 retired-names.yaml + 全量改语），收益纯命名、零能力；「系统规划」等新词与 charter 五环语言脱节。决定：行名保持 `里程碑`（编号 M-xx 已分发且稳定），两处补定位——① `doc_header` M 册句强化「路线图层级」措辞（现文已有，核对后保留）；② `AGENTS-glossary.md` 增「里程碑（M 册）」条目并记命名史一句（历史词「里程表 / roadmap」，add-workitem-roadmap-model 因退役名约束改名——正是「里程表这个描述不对」困惑的根源）。**裁决已确认（2026-12-09 用户拍板）：判据定稿 + 保持「里程碑」、明确不叫「里程表」——glossary 注记将「里程表」标为退役旧词。**
 
-**D4 册头同步机制：引擎串改 → 本地 render 验证 → 正式刷新随收口轮 retype 同笔落库。**
-判据摘要句更新 `ledger.py` 四册 `doc_header` 配置；勘察结论（断言面）：四 checker 只断言列结构、不触册头文本，唯一守卫 = `test_ledger_doc_header.py`（禁 skill 名与旧名 token → 册头用泛称「登记 skill / 台账操作标准」，[禁止] 具体名）。**落库通道约束**：四册投影 md 被 `closeout_eligibility` 按路径禁止经 feature 分支承载（§9.2）→ feature 上只做本地 render 验证（diff 后还原，不入提交）；正式刷新走 master 收口轮 retype 的 append——「提交前先重渲染两本投影」（§9.1.2）自带四册头同笔落库。`.dsh/skills/` 装配副本与 `skills/` 正本同批同改，grep 对拍零漂移。
+**D4 册头同步机制：ledger.py 改写 + render 重渲染四册，落成 master 侧独立提交（deembed D2 先例序列）。**
+判据摘要句更新 `ledger.py` 三册 `doc_header`（D/M/T；F 册头本无判型句）；勘察结论：四 checker 只断言列结构、不触册头文本，唯一守卫 = `test_ledger_doc_header.py`（禁 skill 名与旧名 token → 册头用泛称「登记 skill / 台账操作标准」，[禁止] 具体名）。**落库通道（先例强制）**：四册投影 md 被 `closeout_eligibility` 按路径禁止经 feature 分支承载——故 ledger.py 改写 + `render` 四册 + precommit / 守卫 / 三 checker 绿后，**同一次 master 侧独立提交**落库（实现：`74c29e37`，推送对拍计数 0）；feature 分支还原本地 ledger.py 改动并 rebase 到该提交，不承载 ledger.py / 投影差异。弃「feature 承载 + 合并后补渲染」：合并后到补渲染之间 master 必红（投影 ≠ render）、分支质检先红——全量套件实测验证（对拍用例 `test_repo_backlog_passes` 在承载态红、rebase 后绿）。`.dsh/skills/` 装配副本与 `skills/` 正本同批同改，SHA256 对拍零漂移。
 
 **D5 retype 欠账归属：标准合入后、本 change 归档前，收口轮顺手执行。**
 retype 是 master 侧登记动作（append 事件即提交），不是开发工作，无需 change 承载——随收口轮执行 D-23→M-23（子项 D-28、阶段草案三段）、D-03→M-03（子项 D-04/D-05，保持暂缓与复议点）。D-27 遗留的「待重定类型」已随其关闭清账（close 事件在流），与本次无交叉，记因一句即可。Alternative（另批派发）否决：登记动作不值得一个迭代。
