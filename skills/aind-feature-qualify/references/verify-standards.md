@@ -228,6 +228,6 @@
 | 报告结构 | `../../_shared/templates/qualify-report.md`、`../../_shared/templates/test-report.md` |
 | 台账 schema / 记法 | `../../../dev-notes/issues.md`、`../../_shared/references/ledger-contract.md` |
 
-**最后更新**：2026-11-26
-**版本**：2.11
+**最后更新**：2026-12-09
+**版本**：2.12
 **相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/references/verification-pipeline.md`（执行偏序）、`../../../norms/flow/AGENTS-deploy.md`（部署接口）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）、`../../../norms/core/AGENTS-docs.md`（§1.8 分层）
