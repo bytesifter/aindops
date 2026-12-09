@@ -57,6 +57,24 @@
 | D-29「M 重定 6 条（D-03/04/05/23/30/33）」 | 6 | D-03 / D-23 首笔已清；D-04 / D-05 本轮清；D-30 新尺先例明判 D（裁决落定若换形态再 retype）；D-33 已关闭不追溯 → **待办清账完毕** |
 | D-37「T 重定 3 条（D-34/35/36）」 | 3 | D-36 本轮清；D-34 / D-35 新尺先例 / 复核明判 D（偏离旧待办，依据见 keep 组） → **待办清账完毕（部分反向，有据）** |
 
+## 裁决结果（2026-12-09 20:02 人裁：放弃）
+
+确认单第 1–6 行（承接失效簇）+ 第 9 行（F-09，与「记录修复无收益」建议同向）经人裁决**放弃**，落 7 笔拒绝关闭事件：
+
+| 行 | 事件 | 理由要点 |
+|----|------|----------|
+| D-38 | close（已拒绝） | 承接批次失效（merge e302ecee 仅含证据件，change 从未 propose）；重启另行登记 |
+| D-39 | close（已拒绝） | 同上；aind-worktree-switch 未落地 |
+| F-174 | reject | 同上；重启前提 = 独立裁决 scheme 迁移窗口 |
+| F-179 | reject | stray 半边已由 wire-temp-hygiene-into-closeout-gate 交付（d7ab04f2）；shellclean 接线余项随行放弃、重启另行登记 |
+| F-181 | reject | ledger-standards §三/§四 现有分节承载部分判据；如需完整落档另行登记 |
+| F-182 | reject | 工具无消费点（缺陷不暴露于主链）；修复与接线如需重启一并另行登记 |
+| F-09 | reject | 冻结报告不可回改；分支已并入 master，状态 git 可直判，记录修复无收益 |
+
+- **不在放弃范围**：F-45 / F-06（真实缺陷，待复位重派）、F-183（重测后定）——三行保持开放。
+- 载体残留：worktree `.agents/worktrees/converge-ledger-delivery-chain`（分支 `feature/converge-ledger-delivery-chain` @ e302ecee，已合并、领先 0）随批次放弃成为**已合并载体残留**，交 `aind-env-tidy` / `aind-feature-discard` 乙档兜底（本轮不动）。
+- 落库验收：precommit 绿 + check_milestone_ledger rc=0；7 笔独立提交。
+
 ## 记账
 
 - 本轮 8 笔事件均为独立提交（committer = ledger CLI），落库验收 = precommit 绿 + check_milestone_ledger rc=0；推送随本报告提交统一执行。
