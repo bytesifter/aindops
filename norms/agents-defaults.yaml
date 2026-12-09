@@ -492,3 +492,22 @@ triggers:
       norms: ["norms/core/AGENTS-norm-authoring.md"]
     - match: "norms/**/AGENTS-*.md"
       norms: ["norms/core/AGENTS-norm-authoring.md"]
+
+# ---- 准入轻量通道（change define-openspec-admission-criteria）----
+# 判据正文：norms/flow/AGENTS-workbench.md §一（唯一权威，§六.7）；本段只承载可迭代取值，
+# [禁止] 当作判据的第二份正文。消费方：skills/_shared/tests/check_lightweight_channel.py。
+admission:
+  lightweight:
+    paths:                # 轻量白名单（仓库根相对；`dir/` 前缀表目录）
+      - "docs/"
+      - "articles/"
+      - "dev-notes/"
+    exclude:              # 白名单内排除面：台账四册与事件流由 ledger CLI 单写者提交
+      - "dev-notes/issues.md"
+      - "dev-notes/backlog.md"
+      - "dev-notes/milestones.md"
+      - "dev-notes/tasks.md"
+      - "dev-notes/ledger/"
+    max_files: 3
+    max_changed_lines: 60
+    trailer: "Lightweight-Channel"

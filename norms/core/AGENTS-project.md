@@ -214,6 +214,7 @@ LLM 进入多项目仓库根目录后：
 - 团队约定：
   - 开发分支 `feature/<kebab-case 动词短语>`：唯一开发分支，经 worktree 承载，合并 master 后即回收
   - [禁止] 直接向 master 提交开发工作；[禁止] 维护旧版本线（只向前修复，修复同样走 `feature/*` → master → 新 tag）
+  - 本条的「开发工作」= 触碰行为契约 / 部署面 / 规范正文的改动；文档措辞类小改按 `./norms/flow/AGENTS-workbench.md` §一 轻量通道处置（白名单 / 阈值 / trailer 与守卫口径在那里维护，本处不复述）
   - 合并 master 保留合并提交（--no-ff），一 feature 一 merge 节点；master 测试失败快速恢复（就地修或 revert）
 - 发布：master 测试通过后打 tag `v<主>.<次>.<补>`，事件驱动，由人工 / CI 执行
   - **产品版本语义**：`主` = 产品代际（产品模型或对外身份换代才 +1）；`次` = 代际内发布（一个代际收尾 +1）；`补` = 已发布版本的缺陷修复
@@ -300,7 +301,7 @@ LLM 进入项目后，必须按以下格式声明：
 - [ ]  **规范符合性**：检查工作是否符合对应语言规范
 - [ ]  **临时文件管理**：临时文件存放于 `temp/`，提交前清理
 
-**最后更新**：2026-11-20
-**版本**：4.6
+**最后更新**：2026-12-09
+**版本**：4.7
 **相关文件**：../AGENTS.md（主索引）
 **参考规范**：./norms/team/AGENTS-code.md、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-test.md、./norms/team/AGENTS-notebook.md

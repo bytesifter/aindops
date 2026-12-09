@@ -2,25 +2,25 @@
 
 ## 1. 取值面
 
-- [ ] 1.1 `norms/agents-defaults.yaml` 新增 `admission:` 段：`lightweight` 下含 `paths`（`docs/` / `articles/` / `dev-notes/`）、`exclude`（台账四册与 `dev-notes/ledger/`）、`max_files: 3`、`max_changed_lines: 60`、`trailer: Lightweight-Channel`；验证：yaml 可解析（`python -c "import yaml,pathlib;yaml.safe_load(pathlib.Path('norms/agents-defaults.yaml').read_text(encoding='utf-8'));print('ok')"`）且 `python skills/_shared/tests/check_no_loose_defaults.py` rc=0
+- [x] 1.1 `norms/agents-defaults.yaml` 新增 `admission:` 段（`max_files` / `max_changed_lines` / `trailer` / 白名单 + 排除面）
 
 ## 2. 守卫实现（TDD 配对）
 
-- [ ] 2.1 **编写测试** `skills/_shared/tests/test_check_lightweight_channel.py`：用例覆盖——① 合规提交（trailer + 白名单 + 阈值内）rc=0；② 缺 trailer rc=1；③ trailer 理由为空 rc=1；④ 触碰路径越白名单 rc=1；⑤ 触碰排除面（`dev-notes/issues.md`）rc=1；⑥ 文件数超阈值 rc=1；⑦ 行数超阈值 rc=1；⑧ 含 `norms/**` 或 `skills/**/SKILL.md` rc=1；验证：`python -m pytest skills/_shared/tests/test_check_lightweight_channel.py -q` 全绿（实现前应红）
-- [ ] 2.2 **实现** `skills/_shared/tests/check_lightweight_channel.py`：参数 `--commit`（缺省 `HEAD`，读 `git show --format=%B` 与 `--numstat`）；输出 JSON `{ok, findings, trailer, files, changed_lines}`；退出码 0/1；验证：2.1 测试转绿，且对当前 HEAD（非通道提交）应 rc=1 或明确 skip 语义
-- [ ] 2.3 边界：空提交 / 非 git 目录 / `admission:` 段缺失三种输入返回明确 JSON（不抛栈）；验证：`--commit ""` rc 为 2 或明确错误 JSON
+- [x] 2.1 **编写测试** `skills/_shared/tests/test_check_lightweight_channel.py`（8 违规/合规用例 + 边界，实现前 9 failed）
+- [x] 2.2 **实现** `skills/_shared/tests/check_lightweight_channel.py`（`--root` / `--commit`，`git show` 读 message 与 numstat；四项硬判；9 passed；对非通道提交实跑 rc=1 正确）
+- [x] 2.3 边界：空 commit / 非 git 目录 / `admission:` 段缺失三种输入返回明确 JSON + rc=2（单测 `test_boundary_errors` 覆盖）
 
 ## 3. 判据正文
 
-- [ ] 3.1 `norms/flow/AGENTS-workbench.md` §一 在「适用场景」之后追加三条：负向面清单（纯措辞修订 / 单文件文档修正 / 配置值调整 / 注释与排版）、规模阈值（`≤ 3` 文件且 `≤ 60` 行且触碰路径 ⊆ 白名单）、免开通道（trailer 留痕 + 守卫四项，指向 `check_lightweight_channel.py`）；验证：`python skills/_shared/tests/check_norms.py .` rc=0，且 `grep -c 'Lightweight-Channel' norms/flow/AGENTS-workbench.md` ≥ 1
-- [ ] 3.2 `norms/core/AGENTS-project.md` §5.3：`[禁止] 直接向 master 提交开发工作` 行后补「『开发工作』= 触碰行为契约 / 部署面 / 规范正文的改动；文档措辞类改动按 `./norms/flow/AGENTS-workbench.md` §一 轻量通道处置」；验证：`check_norms.py .` rc=0 且两文件互指锚可达（`check_anchor_resolves` 无 error）
-- [ ] 3.3 两章各自更新元数据尾（最后更新 / 版本 +1）：验证：`check_norms.py .` 的 `norm-metadata` 无 error
+- [x] 3.1 `norms/flow/AGENTS-workbench.md` §一 追加四条（负向面 / 规模阈值 / 免开通道 / 与 §5.3 互指）
+- [x] 3.2 `norms/core/AGENTS-project.md` §5.3 补「开发工作」定义 + 轻量通道指针（`check_norms` rc=0，互指锚可达）
+- [x] 3.3 两章元数据尾更新：workbench 2026-12-01 / 2.22 → 2026-12-09 / 2.23；AGENTS-project 2026-11-20 / 4.6 → 2026-12-09 / 4.7（`norm-metadata` 无 error）
 
 ## 4. 集成验证
 
-- [ ] 4.1 全量守卫绿：`check_norms.py .`、`check_norm_map.py .`、`check_skill_contracts.py`、`check_no_loose_defaults.py`、`check_bom_free.py` 均 rc=0；新单测全绿
-- [ ] 4.2 判据自洽回归：构造一笔违规样例（改 `norms/` 两文件 + 带 trailer）→ 守卫 rc=1；构造合规样例（改 `docs/` 一文件 5 行 + trailer）→ rc=0；验证：两次实跑输出与 §一 三条判据逐条对应
-- [ ] 4.3 与 D-35 一致性：确认 `admission:` 与 `triggers:` 两段都住 `agents-defaults.yaml` 且路径口径一致（同一 `dir/` 前缀语义）；验证：`grep -n 'admission:\|triggers:' norms/agents-defaults.yaml` 各 1 处，两段 `paths` 前缀语义对照无冲突
+- [x] 4.1 全量守卫：`check_norms` rc=0（errors=0 / warnings=11）、`check_norm_map` rc=0（49/49）、`check_no_loose_defaults` rc=0、`check_bom_free` rc=0、新单测 9 passed。`check_skill_contracts` 报 2 处旧名命中（`roadmap` 词根，`AGENTS-glossary.md:63` / `ledger-standards.md:51`）——与 master 基线同值、非本 change 引入（既有红留档，与 `add-trigger-mechanical-signals` 同一既有项）
+- [x] 4.2 判据自洽回归（双向实跑，临时脚本已删）：违规样例（改 `norms/` 两文件 + trailer）→ rc=1，命中「行为契约面改动」+「不在白名单」两条；合规样例（`docs/` 一文件 5 行 + trailer）→ rc=0 ok=True
+- [x] 4.3 与 D-35 一致性：`admission:`（L499）与 `triggers:`（L469）各 1 处、同在 `norms/agents-defaults.yaml`，`dir/` 前缀语义一致
 
 ## Workflow follow-up
 
