@@ -62,6 +62,12 @@ def test_example_line_is_skipped(tmp_path):
     assert findings == []
 
 
+def test_ellipsis_token_is_skipped(tmp_path):
+    """`skills/...` 一类省略号占位不是可断言路径（Windows 会把它规范化成父目录）。"""
+    findings = _findings_for(tmp_path, "- 脚本写 `skills/...`，入口写 `deploy/...`。\n")
+    assert findings == []
+
+
 def _count_findings(root: Path, declared: str | None, aind_dirs: int):
     skills = root / "skills"
     skills.mkdir(parents=True, exist_ok=True)

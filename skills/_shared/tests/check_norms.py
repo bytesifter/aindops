@@ -681,6 +681,8 @@ def check_norm_path_existence(root: Path, files, findings):
                 raw = _RE_PATH_LINE_SUFFIX.sub("", raw).strip()
                 if not raw.startswith(_PATH_PREFIXES):
                     continue
+                if ".." in raw:
+                    continue  # 省略号 / 路径穿越形态（`skills/...` 之类占位），非可断言路径
                 if any(ch in raw for ch in ("<", ">", "*", "…", "{", "}", "$")) or " " in raw:
                     continue
                 rel = raw.lstrip("./")
