@@ -100,7 +100,7 @@
 - 同一对象的多动作 [必须] 按动作拆成多个 skill（如台账的 register / grade / close / dispatch）；跨对象 / 域另立 skill；[禁止] 把不同动作塞进一个包。
 - `mode` 层长期保留：`type / 环 / 线 / path / 终态 / 门 / 契约` 仍由 mode 声明；「skill 两类型」是唯一 mode 类型的派生属性，[禁止] 在 frontmatter 或正文给 skill 贴类型标签。
 - 内部方法（`references/` 中的步骤 / 检查表）不是 mode，不因「有步骤」另立 mode 或 skill（`../docs/technical/mode-system.md` §4）。
-- 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或 14 / 16 / 17 计数。
+- 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或计数。
 
 **最后更新**：2026-11-22
 **版本**：3.2

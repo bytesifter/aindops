@@ -65,9 +65,9 @@ class NormRef:
 
 
 def _find_norm(norms_root: Path, filename: str) -> Path | None:
-    """在 `norms/` 下找规范文件：先顶层，再按层子目录（core / flow / defaults）。
+    """在 `norms/` 下找规范文件：先顶层，再按层子目录（core / flow / team）。
 
-    归属层目录（`norms/core` / `norms/flow` / `norms/defaults`）是四层模型的物理落点，
+    归属层目录（`norms/core` / `norms/flow` / `norms/team`）是四层模型的物理落点，
     skill / 守卫的远引仍按文件名消费（`AGENTS-test.md`），由本函数解析到实际落点。
     """
     direct = norms_root / filename

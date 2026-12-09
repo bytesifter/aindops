@@ -88,3 +88,19 @@ def test_version_log_has_entry():
     assert "2026-11-16" in log, "版本记录缺本次改动日期行"
     assert "目标机分支残留" in log, "版本记录新增行未提及新增小节"
     assert "幽灵会话" in log, "版本记录未提及幽灵会话小节"
+
+RESULT_SECTION = "## 结果"
+ACTION_SECTION = "## 动作结果（证据）"
+LEGEND_SECTION = "## 图例"
+
+
+def test_result_section_exists_once():
+    text = template_text()
+    heading = "\n" + RESULT_SECTION + "\n"
+    assert text.count(heading) == 1, f"「结果」节出现 {text.count(heading)} 次（应为 1）"
+
+
+def test_result_section_positioned_between_action_and_legend():
+    text = template_text()
+    positions = [text.index(ACTION_SECTION), text.index(RESULT_SECTION), text.index(LEGEND_SECTION)]
+    assert positions == sorted(positions), f"结果节位置不符：{positions}"

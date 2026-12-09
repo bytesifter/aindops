@@ -291,11 +291,12 @@
 
 [必须] **样本机声明口径**：`SAMPLE_MACHINE=on` 与 `SAMPLE_WINDOW_TTL_SECONDS` 是**机器事实**，[必须] 落 `<声明面根>/machines/<machine>.env`；[禁止] 写进项目声明面（`deploy/project.yaml` / `deploy/envs/`）。样本窗口 [必须] 显式 `--machine`，[禁止] 缺省取 `machines/active`；窗口状态文件与定时回退属**机器域临时状态**，[禁止] 当作项目声明或环境声明。机主指定的临时样本窗口在 `close` 后 [必须] 撤销 `SAMPLE_MACHINE=on`（回到非样本机缺省）。规则正文见 `../skills/aind-machine-provision/references/machine-standards.md` §4.17。
 
-[必须] **change 工件的机器取值口径（三态）**：机器是**运行时输入**（真值见上条指针），change 工件（proposal / design / tasks 及同类计划工件）中——
+[必须] **change 工件与持久条目的机器取值口径（三态）**：机器是**运行时输入**（真值见上条指针），change 工件（proposal / design / tasks 及同类计划工件）与 `openspec/specs/**` 持久条目中——
 
 - **未来动作**：[必须] 写机制（如「目标机取声明面 active」）；[禁止] 将具体机器名写成未来动作的参数（执行时以 `<声明面根>/machines/active` 解析为准，指针翻动 [禁止] 追溯改写 change 工件）；
 - **历史事实**：[必须] 保留机器名并附日期（如「2026-11-13 在 101 上实测」）——已发生的实测与证据记录 [禁止] 为指针翻动而改写（改写会使已完成任务的描述失真）；
-- **指针主题 change**（change 主题即机器指针迁移，如 `rebind-machine-115`）：机器名即其主题，豁免本条。
+- **持久条目（`openspec/specs/**`）**：无 change 的时间上下文——写具体机器名 [必须] 附日期（按历史事实处置），否则 [必须] 写机制表述；指针迁移主题的持久条目同样写机制表述即可，[禁止] 为此另造豁免声明（spec 无 `.openspec.yaml`）。
+- **指针主题 change**（change 主题即机器指针迁移，如 `rebind-machine-115`）：机器名即其主题，豁免本条。豁免来源两档：[必须] 优先用 change `.openspec.yaml` 的 `machine_scope: pointer` 显式声明（机械面记 `exempted_via=declaration`）；change 名含 `machine` / `rebind` / `repoint` 作兜底（记 `via=name`，供 assess 复核，[禁止] 只靠名字判定主题）。
 
 **参数来源（D4）**：
 

@@ -1,4 +1,4 @@
----
+﻿---
 name: aind-worktree-audit
 version: 0.6.0
 description: "aind-worktree-audit 在途价值看板（单产品）：以双层看板直接回答「什么还在途、值不值得、下一步」——主表按现场立目（现场会话标题作人话索引 | 在做什么 | change / 进度 | 活跃（14 天政策线）| 建议下一步），一个现场多 change 行内并列；无现场在途（B 分支承载 / C master 登记）单列入附表，避免覆盖丢失；在途 = 未完成 × 活跃，零在途即可空头条；非在途残留（E1-E4 / ns / 镜像）只入证据附录「对账清单」，不进结论页。输入为项目（经 master worktree 入口锚定，元数据经盘点引擎按宿主源链只读取数，失败逐级降级记因），输出为面向人的盘点报告（结论页 5 秒扫读 + 证据附录可复核，地址只入附录，结论页与证据附录同文件落盘）。反触发：环境收敛 / 回收 / 会话闲置回收（走 aind-env-tidy）、受控废弃（走 aind-feature-discard）、feature 侧准出（走 aind-feature-qualify）、master 侧准入收口（走 aind-feature-admit）。"
@@ -129,5 +129,4 @@ metadata:
 - 2026-12-05：0.6.0——在途价值看板收敛为单产品：结论页三块（头条 / 只读声明 / 动词要点），删除残留清单；E1-E4 / ns / 镜像只入附录对账清单（`R#` 与 `#` 编号分立）；「环境盘点扩面（2.x）」改写为「残留对账面（只入附录）」（change converge-audit-value-board / D-10）
 - 2026-11-21：0.5.1——L0 采集补红线「[禁止] 传过滤参数」（扫描型须全量发现，收窄只属处置型；口径见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）
 
-**最后更新**：2026-11-07
 **相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../aind-env-tidy/references/governance-standards.md`（E3 对账判据指针）
