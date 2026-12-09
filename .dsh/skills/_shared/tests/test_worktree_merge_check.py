@@ -2564,13 +2564,13 @@ def test_judge_exposes_program_surface(tmp_path):
     assert r["program_surface"]["judged_by"] in ("declaration", "fallback")
 
 
-def test_program_surface_carrier_only_is_ambiguous(tmp_path):
+def test_program_surface_behavior_surface_only_is_ambiguous(tmp_path):
     """仅行为载体（程序面内 `.md`）改动 -> ambiguous（交 AI 复核，缺省照旧全跑）。"""
     _declared_gate_repo(tmp_path, _GATE_DEFAULT_PROGRAM, _GATE_DEFAULT_NON_PROGRAM)
     _write(tmp_path, "norms/core/AGENTS-extra.md", "# 说明\n\n措辞级修订。\n")
     r = worktree_merge_check.program_surface_state(tmp_path)
     assert r["state"] == "ambiguous"
-    assert r["carriers"] == ["norms/core/AGENTS-extra.md"]
+    assert r["behavior_surfaces"] == ["norms/core/AGENTS-extra.md"]
     assert "AI" in r["reason"]
 
 

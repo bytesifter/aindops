@@ -64,8 +64,8 @@
 | 领先提交主题 | git | `git -C <master-dir> log --format=%H%x1f%s master..<ref>` | 新到旧 `[{sha, subject}]`；空区间 `[]` 与失败 `None` 区分；单元分隔符切分，主题含 `|`/空格不受影响 |
 | origin 同名 ref | git | `git -C <master-dir> rev-parse -q --verify refs/remotes/origin/<branch>` | 存在 -> `origin/<branch>`；否则 None（未推送 / 无远端） |
 | 逐 worktree change 完成度 | openspec CLI | `openspec list --json`（cwd=worktree，经 `worktree_branch_changes.change_statuses_with_source`） | name -> {status, total, done}；**含基线继承的 change**（滞后副本信号源：worktree 0/23 vs master 归档 23/23）；来源标记 cli / cli-failed |
-| ref 最后提交时间（载体活跃） | git | `git -C <master-dir> log -1 --format=%ct <ref>` | ref 取分支名，detached 取 head sha；空 ref / 失败 / 无提交 -> None（存疑） |
-| change 目录最后提交时间（载体活跃） | git | `git -C <master-dir> log -1 --format=%ct -- openspec/changes/<name>` | 前提 = change 目录在 master 工作树实有；空输出 = 未提交登记（`registered-uncommitted`，stale_days = 0 新生）；目录缺失 / 失败 -> None（存疑） |
+| ref 最后提交时间（在途活跃） | git | `git -C <master-dir> log -1 --format=%ct <ref>` | ref 取分支名，detached 取 head sha；空 ref / 失败 / 无提交 -> None（存疑） |
+| change 目录最后提交时间（在途活跃） | git | `git -C <master-dir> log -1 --format=%ct -- openspec/changes/<name>` | 前提 = change 目录在 master 工作树实有；空输出 = 未提交登记（`registered-uncommitted`，stale_days = 0 新生）；目录缺失 / 失败 -> None（存疑） |
 | 分支树上 tasks.md 存在性（B 形态） | git | `git -C <master-dir> ls-tree --name-only <branch> -- openspec/changes/<name>/tasks.md` | rc 0 + 空输出 = 路径不在树上（`branch-file-missing`）；rc != 0 = 读取失败（存疑）；不依赖本地化错误消息判别 |
 | 分支侧 tasks.md 读取（B 形态） | git | `git -C <master-dir> show <branch>:openspec/changes/<name>/tasks.md` | 勾选计数 -> `branch_tasks`（source = branch-tasks-md）；解析口径见下 |
 
@@ -143,7 +143,7 @@
   - `commit_subjects`：`master..<ref>` 领先提交主题（新到旧 `[{sha, subject}]`）；空区间 `[]` 与失败 `null` 区分
   - `origin_ref` / `ahead_origin` / `behind_origin`：本地 ref 相对 `origin/<branch>` 的推送差距（`ahead_origin` = 未推送量）；`origin_ref` 为 null 即无远端同名 ref
   - `changes_tasks` / `changes_tasks_source`（仅 `git_worktrees[]`）：worktree 内 `openspec list --json` 的任务完成度 `[{name, status, total, done, incomplete}]`（按名排序）；**含基线继承的 change**——滞后副本信号源；source ∈ `cli` / `cli-failed` / `skipped:dir-missing`，失败时清单为空（禁止当作「无 change」臆断）
-- **载体感知活跃字段（可选键，2026-11-07 起，向后兼容；`last_activity` / `stale_days` 同为 null = 不可得，消费方按存疑处理）**：
+- **在途活跃感知字段（可选键，2026-11-07 起，向后兼容；`last_activity` / `stale_days` 同为 null = 不可得，消费方按存疑处理）**：
   - `last_activity` = `{unix, iso, source}`（unix 秒）；`stale_days` = 距盘点整天数（向下取整，未来时间戳按 0）
   - 挂点一 **现场型 per-site**（`git_worktrees[]`）：= max(目录内会话 `time_idle` 最大值（不可得回退 `time_updated`）, committerdate)，source ∈ `session` / `branch` / `session+branch`（两源并列）；会话侧参与时附 `session_clock` ∈ `idle` / `updated`（记因——`time_updated` 会被浏览抬升）；detached 以 head sha 充当 ref
   - 挂点二 **分支型 per-branch**（`feature_branches[]`）：= committerdate（source = `branch`）
@@ -307,7 +307,7 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 - 2026-10-05：关联补充（`change_to_branch` 由命名匹配扩为「命名匹配 ∪ 分支 diff 命中 `openspec/changes/<name>/`」，支持一分支多 change）
 - 2026-10-17：OpenCode 记录对账（增 `project_id_source` / `orphan_records`；补 projectID 解析 + OpenCode worktree 写操作 / loaded location 契约；删「git worktree list 已覆盖仓库侧」错假设）
 - 2026-11-06：价值盘点扩展（可选键：领先提交主题 / ahead-behind 计数（vs master 与 vs origin）/ 逐 worktree change 任务完成度；detached 以 head sha 充当 ref；逐 worktree openspec 调用复用 `../worktree_branch_changes.py` 的 Windows shim 兼容入口）
-- 2026-11-07：载体感知活跃 + B 形态进度（可选键：`last_activity` 三挂点——per-site = max(会话 time_updated, committerdate) / per-branch = committerdate / per-change = change 目录 master 最后提交时间（登记未提交 = `registered-uncommitted` 新生，stale_days = 0）+ `stale_days`（距盘点整天数）+ 顶层 `changes_registry[]`（per-change 行）+ `branch_tasks` 分支侧 tasks.md 勾选读取（`ls-tree` 判存缺、失败存疑、勾选口径与 openspec 一致））
+- 2026-11-07：在途活跃感知 + B 形态进度（可选键：`last_activity` 三挂点——per-site = max(会话 time_updated, committerdate) / per-branch = committerdate / per-change = change 目录 master 最后提交时间（登记未提交 = `registered-uncommitted` 新生，stale_days = 0）+ `stale_days`（距盘点整天数）+ 顶层 `changes_registry[]`（per-change 行）+ `branch_tasks` 分支侧 tasks.md 勾选读取（`ls-tree` 判存缺、失败存疑、勾选口径与 openspec 一致））
 - 2026-11-14：DSH 源（项目锚点 / 双形态会话 / 投影兜底 / subagent 归档继承 / 文件 mtime 闲置 / `worktree_source=git` + E3 N/A；新增 `session_source=dsh`、顶层 `idle_source`、`sessions[].source` / `idle_source` / `archived`、`source_reasons.sessions` DSH 源名 + 记因值，与能力登记表）
 - 2026-11-15：能力登记表新增 `session_archive` 列（dsh=`host-ui`，sessions=`读 + 归档（宿主 UI）`，删除仍 `N/A（dsh 不支持 会话删除）`）；对象语义改指针 `./lifecycle-object-contract.md`（A/B/C 唯一权威），本表只登记宿主能力槽位。
 - 2026-11-07：数据面换代（一审入口改 `opencode db` 只读 SELECT：Q1 `project` / Q2 `session_v2` / Q3 `worktree`；回退链 db → API → CLI 逐级记因；四条护栏（SELECT 闸 / argv 数组 / schema 指纹 / 禁碰 db 文件）；空集 ≠ 失败；`sessions[]` 增 `time_idle` + `parent_id`，`session_source` 增 `db`，新增 `worktree_source` / `unregistered_worktrees`（双向差集，E3 机械判据）/ `source_reasons` / `db_probe`，`worktree_to_session` 增主会话标题、`time_idle` 与 `session_count`；per-site 活跃改取 `time_idle` 并记 `session_clock`；`project.worktree` 取代 `project_directory` 为 projectID canonical；tidy 闲置判定仍取 `time_updated`——有意留边界，另立 change 再议）
@@ -318,5 +318,5 @@ DSH 装配面（`<master_dir>/.dsh/aindops.yaml` 存在）走独立源链，不�
 
 **相关文件**：`./classify-contract.md`（处置判定）、`./gate-contract.md`（门禁规则）、../worktree_inventory.py（实现）、../read_inventory_slice.py（按对象读）、../worktree_branch_changes.py（逐 worktree openspec 调用复用）
 
-**最后更新**：2026-12-08
-**版本**：0.9
+**最后更新**：2026-12-09
+**版本**：0.10

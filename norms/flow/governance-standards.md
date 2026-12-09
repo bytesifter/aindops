@@ -88,7 +88,7 @@
 
 [必须] **回收触发面**：会话回收 [必须] 由宿主定时任务（`scheduled_trigger` 槽位按 rrule 投递）按声明周期触发本 skill 的**会话面增量轮**——周期取项目声明 `skills.aind-env-tidy.reclaim_trigger.interval_hours`（兜底 6h），[必须] ≤ `idle_days` 判定粒度；[禁止] 过线即收（阈值语义不变）。增量轮 [必须] 只取 `sessions` 面（`inventory_scope=sessions`）、只做会话归档与 C 行推进，不跑代码对象审计 / 清理 / 集群对账；每轮 [必须] 复验实时闲置、同一会话一轮只归档一次；宿主拒绝记 `blocked-host`、触发不可用（会话被占 / 定时任务未注册）记因保留、不阻断下一轮。触发 [禁止] 扩删除权（过保删除仍归 `aind-feature-discard` 经授权执行）。
 
-[必须] 「先固化后回收」前提仅适用于回收会删除代码载体（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
+[必须] 「先固化后回收」前提仅适用于回收会删除代码对象（worktree/分支）的场景；纯会话回收（仅删除会话记录，不删除任何 worktree/分支，如 master 非当前会话与游离会话）无代码损失，[必须] 豁免该前提。
 
 [必须] master worktree 上的非当前会话与游离会话（`location.directory` 为空或不属于任何 git worktree）[必须] 纳入会话闲置驱动治理：闲置超阈值 → 归档并出候选批清单交接 `aind-feature-discard`（opencode 回收会话记录；dsh 归档 + 交接），活跃 → 保留。master worktree 对象保持自保护。执行治理的当前会话 [必须] 无条件保留（会话 id 级保护）。
 
@@ -153,6 +153,6 @@
 | report-only | 只盘点、只出报告，不动手 |
 
 两档都 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md`）。
-**最后更新**：2026-12-06
-**版本**：3.0
+**最后更新**：2026-12-09
+**版本**：3.1
 **相关文件**：../SKILL.md（执行步骤）、../_shared/references/classify-contract.md（双信号模型机制）、../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（部署接口 / 对象归属）、./norms/core/AGENTS-docs.md（§1.8 四层分层）

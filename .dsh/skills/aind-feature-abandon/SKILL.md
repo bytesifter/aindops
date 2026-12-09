@@ -1,7 +1,7 @@
 ---
 name: aind-feature-abandon
-version: 0.1.0
-description: "在途迭代的主动废弃（执行入口=master worktree，意图驱动，逐对象授权）：对确已无价值的在途迭代（change / worktree / 分支 / 会话）执行受控放弃——人指定对象 → 丢件清单 + dry_run 预览 → 逐对象授权 → 删除 change 目录 / 回收本地与远端载体 / 归档会话 → 出废弃报告并交出「承接行处置单」。当用户要求放弃一个在途迭代、撤销承接、中止不再继续的 change 并清理其载体时使用。反触发：已合并载体的 git 回收与派生残留（走 aind-feature-discard 乙 / 丙档）、feature 侧准出与固化（走 aind-feature-qualify）、master 准入合并与归档（走 aind-feature-admit）、环境看管与候选清单（走 aind-env-tidy）、台账关闭（走 aind-workitem-close）、普通 git 操作。"
+version: 0.1.1
+description: "在途迭代的主动废弃（执行入口=master worktree，意图驱动，逐对象授权）：对确已无价值的在途迭代（change / worktree / 分支 / 会话）执行受控放弃——人指定对象 → 丢件清单 + dry_run 预览 → 逐对象授权 → 删除 change 目录 / 回收本地与远端迭代载体 / 归档会话 → 出废弃报告并交出「承接行处置单」。当用户要求放弃一个在途迭代、撤销承接、中止不再继续的 change 并清理其迭代载体时使用。反触发：已合并迭代载体的 git 回收与派生残留（走 aind-feature-discard 乙 / 丙档）、feature 侧准出与固化（走 aind-feature-qualify）、master 准入合并与归档（走 aind-feature-admit）、环境看管与候选清单（走 aind-env-tidy）、台账关闭（走 aind-workitem-close）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, openspec]
@@ -13,14 +13,14 @@ metadata:
 
 它是 `aind-feature-discard` 的**意图驱动对照面**：discard 是候选驱动（候选 [必须] 来自治理报告 / 分支台账，硬顺序在 `aind-env-tidy` 之后）；abandon 不需要先跑盘点，但**授权与丢件清单纪律更严**（逐对象、禁批量）。生命周期动作 `abandon`、阶段 owner 与放弃边见 `../_shared/references/lifecycle-object-contract.md` §三 / §五 / §六.9。
 
-**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 人指定的**未合并且在途**对象（change / 本地 worktree / 本地与远端 feature 分支），`git -C <目录>` 定向。**关联会话不在本 skill 操作面**（归档归 `aind-env-tidy`、实删归 `aind-feature-discard`），只作为交接项入报告。已合并载体与派生残留不在本 skill 范围。
+**执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 人指定的**未合并且在途**对象（change / 本地 worktree / 本地与远端 feature 分支），`git -C <目录>` 定向。**关联会话不在本 skill 操作面**（归档归 `aind-env-tidy`、实删归 `aind-feature-discard`），只作为交接项入报告。已合并迭代载体与派生残留不在本 skill 范围。
 
 **标准权威源**：`references/abandon-standards.md`（skill 内部唯一权威）。
 **共享引擎**：`../_shared/`（gate / merge_check / inventory，均只读判定）。
 
 ## 目标（终态，AI 判定）
 
-人指定的在途迭代已在**丢件清单预览 + 逐对象授权**下受控废弃：change 目录删除、载体回收、会话归档、废弃报告落盘、「承接行处置单」交出；**master 与已合并载体零触碰**，台账由治理线单写者关闭。
+人指定的在途迭代已在**丢件清单预览 + 逐对象授权**下受控废弃：change 目录删除、迭代载体回收、会话归档、废弃报告落盘、「承接行处置单」交出；**master 与已合并迭代载体零触碰**，台账由治理线单写者关闭。
 
 ## 执行入口
 
@@ -49,7 +49,7 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；[禁止] 合并、归档、准出（归 `aind-feature-admit` / `aind-feature-qualify`）。
-- **只碰未合并且在途**：已合并载体归 `aind-feature-admit` 主回收、`aind-feature-discard` 乙 / 丙档；[禁止] 以 abandon 绕过合并门禁或删除已入主干的提交。
+- **只碰未合并且在途**：已合并迭代载体归 `aind-feature-admit` 主回收、`aind-feature-discard` 乙 / 丙档；[禁止] 以 abandon 绕过合并门禁或删除已入主干的提交。
 - **丢件清单先于删除 + 逐对象授权**：[禁止] 批量授权、[禁止] 未展示丢失内容即删除、[禁止] `rm -rf` 一把梭（change 目录删除 [必须] 先落丢件清单）。
 - **[禁止] 写台账**：承接行关闭归 `aind-workitem-close`（治理线单写者），本 skill 只交处置单。
 - **[禁止] 碰会话**：归档归 `aind-env-tidy`、实删归 `aind-feature-discard`；本 skill 只把关联会话列为交接项。
@@ -79,7 +79,7 @@ metadata:
 
 ## 反触发
 
-- 已合并载体的 git 回收 / 派生残留（ns / 镜像 tag）→ `aind-feature-discard`（乙 / 丙档），不在本 skill 范围。
+- 已合并迭代载体的 git 回收 / 派生残留（ns / 镜像 tag）→ `aind-feature-discard`（乙 / 丙档），不在本 skill 范围。
 - feature 侧准出、固化、推送 → `aind-feature-qualify`；master 准入、合并、归档 → `aind-feature-admit`。
 - 环境看管、游离态固化、会话闲置回收 → `aind-env-tidy`。
 - 台账登记 / 定级 / 关闭 → `aind-workitem-*`（本 skill 只出处置单）。

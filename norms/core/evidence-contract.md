@@ -70,10 +70,10 @@ evidence = summary.json（机器读） + report.md（人读）
 
 ## 六、边界
 
-- 本契约不做门禁判定；门禁只看 `summary.json` + 指纹 + carrier。
+- 本契约不做门禁判定；门禁只看 `summary.json` + 指纹 + carrier（执行载体）。
 - 本契约不定义层义务；层义务归 `AGENTS-test.md`。
 - 本契约不定义报告正文；报告正文归 `report-contract.md`。
 
-**最后更新**：2026-11-22
-**版本**：2.2
+**最后更新**：2026-12-09
+**版本**：2.4
 **相关文件**：`../../norms/core/AGENTS-test.md`（§1.1）、`../../norms/flow/AGENTS-test-flow.md`（§1.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`

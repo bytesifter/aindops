@@ -67,9 +67,9 @@
 | Job / pod / 一次性域 | **入口** | 持有期由 `ttlSecondsAfterFinished` 兜底，`test --collect` 收证即清；域随 ns 连带 GC |
 | 远端 `feature` 分支 | 本 skill | 合并后 [必须] 删除**本次**的远端分支，尖端 SHA 记入报告（远端删除不可回滚，SHA 是唯一还原线索）；存量远端分支走 `aind-feature-discard` 授权回收 |
 | 会话（`host` 对象） | 本 skill | `archive_session` 直驱（传 `wait_cleanup_ms` 有界等待）→ 复核 `archivedSessionIds` → 结果入报告；`cleanup` 只陈述状态，**不当作工作树已删的证据**。宿主拒绝记「宿主拒绝」；无该工具记「通道不可用」并回退宿主 UI 交人（保留 `blocked-host`），[禁止] 交给只读的 `aind-env-tidy` |
-| 本地工作树 / 本地分支 | 本 skill | 先按 `../../_shared/references/safety-redlines.md` §三 判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；删除**载体无关**（`git worktree remove` 或宿主受控入口，选定一个后 [禁止] 混用）；本地分支删除前 [必须] 摘除 upstream 误拒（`--unset-upstream` → `branch -d`，`-d` 仍把关，全程 [禁止] `-D` / `--force`） |
+| 本地工作树 / 本地分支 | 本 skill | 先按 `../../_shared/references/safety-redlines.md` §三 判据证明内容可由 git 还原（不满足 → 保留 + 记原因）；删除**与承载对象无关**（`git worktree remove` 或宿主受控入口，选定一个后 [禁止] 混用）；本地分支删除前 [必须] 摘除 upstream 误拒（`--unset-upstream` → `branch -d`，`-d` 仍把关，全程 [禁止] `-D` / `--force`） |
 
-[必须] **会话前置（工作树删除前）**：删除工作树前 [必须] 同时满足——① 盘点 `data_plane.attribution` 为 `ok`（`partial` / `degraded` 即停删）；② DSH 宿主另要求 `ghost_sessions_source` 为 `observed`（`partial` / `unobserved:project-*` 即停删；`unobserved:not-dsh-host` 按 OpenCode 既有 `session_source` 口径判）；③ 该工作树的归属会话已归档（`archivedSessionIds` 命中 / `sessions[].archived=true`），或归属面确无活跃会话（`worktree_to_session` 无该工作树行且 `ghost_sessions` 无该工作树行、宿主投影无该工作树关联）；④ 报告并列工作树路径 / 宿主会话 id / 归属记因。归属面或幽灵面降级 → 保留载体，C 行记 `blocked-host` 并交 `aind-feature-discard`；[禁止] 以 `~/.dsh/sessions` 无目录或 `worktree_to_session` 空表自证「会话不存在」——[禁止] 以无目录 / 无映射自证不存在。
+[必须] **会话前置（工作树删除前）**：删除工作树前 [必须] 同时满足——① 盘点 `data_plane.attribution` 为 `ok`（`partial` / `degraded` 即停删）；② DSH 宿主另要求 `ghost_sessions_source` 为 `observed`（`partial` / `unobserved:project-*` 即停删；`unobserved:not-dsh-host` 按 OpenCode 既有 `session_source` 口径判）；③ 该工作树的归属会话已归档（`archivedSessionIds` 命中 / `sessions[].archived=true`），或归属面确无活跃会话（`worktree_to_session` 无该工作树行且 `ghost_sessions` 无该工作树行、宿主投影无该工作树关联）；④ 报告并列工作树路径 / 宿主会话 id / 归属记因。归属面或幽灵面降级 → 保留承载对象，C 行记 `blocked-host` 并交 `aind-feature-discard`；[禁止] 以 `~/.dsh/sessions` 无目录或 `worktree_to_session` 空表自证「会话不存在」——[禁止] 以无目录 / 无映射自证不存在。
 
 ### 五.1 目标机基线对齐（目标机侧回收前置）
 
@@ -84,9 +84,9 @@
 - **授权单元（F-87）**：回收对象按**单元**立目——「工作树（如有）+ 其 checkout 的分支 ref」为一个单元，一次授权覆盖单元全部成员（ref [禁止] 另起一轮授权）；执行先树后 ref，逐成员记四态。上表各行为单元成员，不各自独立成批。
 - **会话前置**：本地工作树所属会话已归档或不存在才可删——归档在删工作树之前执行。未归档时按两支记因：
   - `不应删（会话未归档）`：可归档而未归档 → 保留 + 写交接项，下一轮可收敛；
-  - `不应删（会话为执行入口）`：工作树创建会话 = 本轮 admit 的 `entry_fingerprint.session`（宿主无自归档通道）→ **预期态**：保留载体、C 行记 `blocked-host`、交接 `aind-feature-discard`，[禁止] 计入「异常」或记缺陷。报告 [必须] 并列三值（工作树路径 / 创建会话 id / 本轮入口会话 id），使「预期」可复核而非自证。
+  - `不应删（会话为执行入口）`：工作树创建会话 = 本轮 admit 的 `entry_fingerprint.session`（宿主无自归档通道）→ **预期态**：保留承载对象、C 行记 `blocked-host`、交接 `aind-feature-discard`，[禁止] 计入「异常」或记缺陷。报告 [必须] 并列三值（工作树路径 / 创建会话 id / 本轮入口会话 id），使「预期」可复核而非自证。
 - **会话编排口径**：每迭代 [推荐] 两会话（`aind-feature-qualify` 会话在树内 → `aind-feature-admit` 会话在 master），使树归属会话可在合并后归档、删除前置可满足；单会话模式（同一会话切 cwd 走完两段）在收口报告记「单会话降级」，并接受一个 `不应删（会话为执行入口）` 的预期残留。
-- 删除结果（目标机工作树 / ns / 镜像 tag / 宿主记录是否消失 / 目录 / 分支 / Job 与 pod 是否已清）记入收口报告；未收敛项记原因并入「异常」，[必须] 交 `aind-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `aind-env-tidy`（只读）。对象归属与术语见 `../../../norms/flow/AGENTS-deploy.md` §五 / §八。**已合并载体带不可还原未跟踪 / 忽略件**（判据① 未全满足）→ [必须] 记 `blocked-human` + 在 `## 已合并载体残留（无主）` 的「未收敛项」栏标注「不可还原（N 件）」，交 discard **逐对象授权**；[禁止] 以「已合并」假定乙档无损。
+- 删除结果（目标机工作树 / ns / 镜像 tag / 宿主记录是否消失 / 目录 / 分支 / Job 与 pod 是否已清）记入收口报告；未收敛项记原因并入「异常」，[必须] 交 `aind-feature-discard` **兜底**（乙档 / 丙档）——[禁止] 交 `aind-env-tidy`（只读）。对象归属与术语见 `../../../norms/flow/AGENTS-deploy.md` §五 / §八。**已合并迭代载体带不可还原未跟踪 / 忽略件**（判据① 未全满足）→ [必须] 记 `blocked-human` + 在 `## 已合并载体残留（无主）` 的「未收敛项」栏标注「不可还原（N 件）」，交 discard **逐对象授权**；[禁止] 以「已合并」假定乙档无损。
 
 ## 六、变更归档（编排）
 

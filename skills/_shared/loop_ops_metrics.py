@@ -5,7 +5,7 @@
   - `skill_hits`：DSH 会话日志里的 skill 命中（只计顶层会话、按最后一条
     `session/end-seed` 去重；全部解码经 `dsh_session_log`，[禁止] 本脚本内直接导入
     zstd 后端或实现第二套解码）；
-  - `carriers`：迭代载体——dispatch 最早时点锚的新开序列 + 当前在途快照
+  - `iterations`：迭代载体——dispatch 最早时点锚的新开序列 + 当前在途快照
     （复用 `worktree_inventory.py --json` 全量，不消费摘要层）；
   - `changes`：openspec change 的 `created` 新开、归档目录名归档日、created→archived 周期；
   - `ledger`：台账日序列 / lead time / grade / 迁移批次（复用
@@ -972,7 +972,7 @@ def build_metrics(repo, home=None, since=None, until=None, today=None,
 
     reasons: list[str] = []
     reasons.extend(f"changes:{reason}" for reason in changes_section.get("reasons") or [])
-    reasons.extend(f"carriers:{reason}" for reason in carriers.get("reasons") or [])
+    reasons.extend(f"iterations:{reason}" for reason in carriers.get("reasons") or [])
     reasons.extend(f"ledger:{reason}" for reason in ledger_section.get("reasons") or [])
     reasons.extend(f"skill_hits:{reason}" for reason in skill_hits.get("reasons") or [])
     decoder = skill_hits.get("decoder")
@@ -994,7 +994,7 @@ def build_metrics(repo, home=None, since=None, until=None, today=None,
         },
         "sources": {
             "changes": "openspec/changes (.openspec.yaml created + archive dir date)",
-            "carriers": carriers.get("source"),
+            "iterations": carriers.get("source"),
             "ledger": "dev-notes/ledger/events (ledger.ledger_timeseries)",
             "skill_hits": f"{skill_hits.get('status')}:dsh_session_log",
         },
@@ -1012,7 +1012,7 @@ def build_metrics(repo, home=None, since=None, until=None, today=None,
     return {
         "meta": meta,
         "skill_hits": skill_hits,
-        "carriers": carriers,
+        "iterations": carriers,
         "changes": changes_section,
         "ledger": ledger_section,
     }
@@ -1026,7 +1026,7 @@ def build_metrics(repo, home=None, since=None, until=None, today=None,
 def _summary(result) -> str:
     meta = result["meta"]
     skill = result["skill_hits"]
-    carriers = result["carriers"]
+    carriers = result["iterations"]
     changes = result["changes"]
     ledger = result["ledger"]
     lines = [
@@ -1042,7 +1042,7 @@ def _summary(result) -> str:
                 if skill["session_coverage"] else "不可用"
             ),
         ),
-        "carriers：在途 %s（anchored=%s / unanchored=%s，snapshot=%s）"
+        "迭代载体：在途 %s（anchored=%s / unanchored=%s，snapshot=%s）"
         % (
             carriers["in_flight"]["total"],
             carriers["in_flight"]["anchored"],

@@ -1,6 +1,6 @@
 ---
 name: aind-feature-qualify
-version: 0.5.6
+version: 0.5.7
 description: "feature 侧开发后准出（执行入口=当前会话 worktree，单 skill，AI 自主执行）：在非 master 的当前 worktree 内，把一轮开发收口为【可合并分支】——固化为提交、合入 master（同步主干）、解决冲突（机械自动 / 语义交人）、经标准部署入口部署到目标测试环境验证、分层测试、产出测试证据、推送分支。当开发者完成一轮开发、需要把工作收口为可准入分支时使用。反触发：master 侧准入收口/合并/归档（走 aind-feature-admit）、环境看管与其他/无会话游离态固化（走 aind-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -57,7 +57,7 @@ metadata:
 
 ## 需要做的事（义务）
 
-- **[对象资格]** 入口资格判定（引擎 `eligibility`，判据 `../_shared/references/gate-rubric.md` §一）：`evidence-refresh` -> 轻路径（同树重取证，不重走全层）；`no-closeout-object` -> 停在原地并交接载体（[禁止] 自行删除）；台账写产物经 feature 分支承载 -> 冲突即停。
+- **[对象资格]** 入口资格判定（引擎 `eligibility`，判据 `../_shared/references/gate-rubric.md` §一）：`evidence-refresh` -> 轻路径（同树重取证，不重走全层）；`no-closeout-object` -> 停在原地并交接承载对象（[禁止] 自行删除）；台账写产物经 feature 分支承载 -> 冲突即停。
 - **[门禁]** 门禁三件套（执行入口 / 改动门槛 / 迭代↔change 双向一致 / 三件套齐备与对齐）按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 的入口值见「执行入口」章，改动门槛含文档 / 配置（非仅代码），未达门槛即停、不空跑。
 - **[义务]** 当前 worktree 携带的 change 的完成度已判（口径：命名 ∪ diff ∪ **工作树未提交 / 未跟踪**，由 `_shared/worktree_branch_changes.py` 取；三态 `complete` / `incomplete` / `undecidable` 由 `_shared/worktree_merge_check.py --completeness-only` 判；`incomplete` 与 `undecidable` 均列出并交人判、留痕）。
 - **[门禁]** 迭代 ↔ change 双向一致按 `../_shared/references/closeout-orchestration.md` §一 第 3 项执行（一条分支可承载多个 change，无基数限制）；携带 change 集的取数口径见上一条。

@@ -1,6 +1,6 @@
 ---
 name: aind-localenv-migrate
-version: 0.7.3
+version: 0.7.4
 description: "本机缓存与工作目录迁移（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 migrate——预检 → 搬运 / 改道（config-redirect / move-link / official-relocate）→ 对账，失败回滚并记账；系统目录禁迁移，deny-list 是硬地板，必须显式指定目标。一次运行只执行 migrate。当用户要求把缓存或工作目录迁到其他卷、建立重定向时使用。反触发：清理 / 删除（走 aind-localenv-clean）、远程测试机治理（走 aind-machine-provision / aind-machine-repair）、项目环境 / worktree 收敛（走 aind-env-tidy）、分区调整 / 卷管理 / 磁盘扩容 / 硬件故障。"
 metadata:
   distribute: false
@@ -14,7 +14,7 @@ metadata:
 
 **执行入口 vs 操作对象**：执行入口 = **本地执行主机**（agent 独跑）；操作对象 = 本机由声明圈定的可搬移对象（用户缓存 / 包管理器缓存 / 系统缓存 / OS 专有对象）。
 **标准权威源**：`references/migration-standards.md`（skill 内部唯一权威）。
-**执行载体**：`../_shared/localenv/scripts/host-govern.ps1 -Action migrate`。
+**引擎**：`../_shared/localenv/scripts/host-govern.ps1 -Action migrate`。
 **catalog**：`../_shared/localenv/locations/win.migrate.tsv`（十一列：域 / 源 / 机制 / 参数 / 目标 / 校验 / 回滚 / 风险档 / 影响范围 / 提权 / 备注）。
 
 ## 执行入口
@@ -63,7 +63,7 @@ metadata:
 - **无提权降级**：需提权条目在无管理员权限时 [必须] 降级为只报告。
 - **deny-list 是硬地板**；[禁止] 因目标在 catalog 内而绕过。
 - **机制闭集**（migrate）：`config-redirect` / `move-link` / `official-relocate`；闭集外 [必须] 拒收并记账，[禁止] 跨族混用。
-- 本 skill 只治理**本机文件**；[禁止] 操作 git 载体、项目环境活对象、远程机器或容器。
+- 本 skill 只治理**本机文件**；[禁止] 操作 git 对象、项目环境活对象、远程机器或容器。
 - 共享块见 `../_shared/references/safety-redlines.md`。
 
 ## 需要做的事（义务）
@@ -94,6 +94,6 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 共享安全地板与运行时基础定义见 `../_shared/references/`；执行载体与 catalog 在 `../_shared/localenv/`。
+- 共享安全地板与运行时基础定义见 `../_shared/references/`；引擎与 catalog 在 `../_shared/localenv/`。
 - 判断（机制闭集命中、预检与对账、风险档与提权门）由本 skill 依 `references/migration-standards.md` 完成。
-- 只写本机产物目录；[禁止] 写项目代码、git 载体或其他 skill 的产物目录。
+- 只写本机产物目录；[禁止] 写项目代码、git 对象或其他 skill 的产物目录。

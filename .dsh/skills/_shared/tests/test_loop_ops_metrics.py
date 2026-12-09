@@ -508,14 +508,14 @@ def test_build_metrics_degrades_sections_independently(tmp_path, monkeypatch):
         repo, home=tmp_path / "no-session-root", inventory_loader=_loader(_inventory([], [])),
         since="2026-11-21", until="2026-12-05",
     )
-    assert sorted(result) == ["carriers", "changes", "ledger", "meta", "skill_hits"]
+    assert sorted(result) == ["changes", "iterations", "ledger", "meta", "skill_hits"]
     assert result["skill_hits"]["status"] == "skipped"
     assert result["skill_hits"]["counted"] is None
     assert result["ledger"]["status"] == "ok"
     assert result["changes"]["status"] == "ok"  # 归档目录存在（空集即 0 归档，非缺失）
-    assert result["carriers"]["in_flight"]["total"] is None
+    assert result["iterations"]["in_flight"]["total"] is None
     assert any("skill_hits:zstd-unavailable" in reason for reason in result["meta"]["reasons"])
-    assert any("carriers:inventory-degraded" in reason for reason in result["meta"]["reasons"])
+    assert any("iterations:inventory-degraded" in reason for reason in result["meta"]["reasons"])
 
 
 def test_build_metrics_is_deterministic(tmp_path):
@@ -541,11 +541,11 @@ def test_cli_temp_repo_returns_four_sections_and_reasons(tmp_path, capsys):
     ])
     assert rc == 0
     data = json.loads(capsys.readouterr().out)
-    assert sorted(data) == ["carriers", "changes", "ledger", "meta", "skill_hits"]
+    assert sorted(data) == ["changes", "iterations", "ledger", "meta", "skill_hits"]
     assert data["meta"]["reasons"]
     assert data["skill_hits"]["status"] == "skipped"
     assert data["ledger"]["status"] == "unavailable"
-    assert data["carriers"]["in_flight"]["total"] is None
+    assert data["iterations"]["in_flight"]["total"] is None
 
 
 def test_cli_fatal_repo_returns_two(tmp_path, capsys):

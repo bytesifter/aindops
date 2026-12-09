@@ -1,6 +1,6 @@
 ---
 name: aind-feature-admit
-version: 0.6.8
+version: 0.6.9
 description: "master 侧准入收口（执行入口=master worktree，唯一合并 / 归档 / 收口主干结构的 skill）：对已准出、已推送的 feature 分支执行准入闭环——合并门禁判定（消费迭代三件套（技术方案阶段产出）与迭代分层证据（aind-feature-qualify 产出），计划表态 + G3）、feature→master 合并（--no-ff）、变更归档、master 收口提交与发布（仅本次产物）、master 集成验证（部署 master + 完整测试）。当需要把已准出分支并入主干并归档 change 时使用。反触发：feature 侧准出（走 aind-feature-qualify）、环境看管与游离态固化 + 会话回收（走 aind-env-tidy）、普通 git 操作。"
 metadata:
   requires:
@@ -57,7 +57,7 @@ master 已含该 feature；其 change 已归档（spec 并入主 spec）；已�
 
 - **[义务]** 表行插入 [禁止] 带前导 / 尾随空行、[禁止] 以「表尾 + 空行 + 标题」为插入锚；台账关闭归口动作写入后 [必须] 跑 `check_issue_ledger` / `check_demand_backlog` 复核。
 
-- **[对象资格]** 合并对象须过入口资格判定（引擎 `eligibility`，判据 `../_shared/references/gate-rubric.md` §一、编排 `../_shared/references/closeout-orchestration.md` §一）：`no-closeout-object` -> 停（[禁止] 空跑；载体交 `aind-env-tidy`）；`evidence-refresh` -> 轻路径（同树重取证，T2 不重跑）；台账写产物经 feature 分支承载 -> 冲突即停，[禁止] 打包进合并。
+- **[对象资格]** 合并对象须过入口资格判定（引擎 `eligibility`，判据 `../_shared/references/gate-rubric.md` §一、编排 `../_shared/references/closeout-orchestration.md` §一）：`no-closeout-object` -> 停（[禁止] 空跑；承载对象交 `aind-env-tidy`）；`evidence-refresh` -> 轻路径（同树重取证，T2 不重跑）；台账写产物经 feature 分支承载 -> 冲突即停，[禁止] 打包进合并。
 - **[门禁]** 门禁三件套（执行入口 / 迭代↔change 双向一致 / 三件套齐备与对齐）按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 的入口值见「执行入口」章，合并门禁的计划表态 + G3 判据见 `references/integration-standards.md`。未过 → 记「未合并（原因）」，不合并。
 - **[门禁]** 迭代 ↔ change 双向一致按 `../_shared/references/closeout-orchestration.md` §一 第 3 项执行（一条分支可承载多个 change，无基数限制）；携带 change 集的取数口径见 `_shared/worktree_branch_changes.py`。不一致即记「未合并（原因）」，不合并。
 - **[门禁]** 三件套与语义面在**准入时刻重判**并留痕（结论写入集成收口报告）——防准出后删文档的窗口；机械面与豁免口径见 `../_shared/references/closeout-orchestration.md` §一，不齐备即记「未合并（原因）」。

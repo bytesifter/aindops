@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/verification-pipeline.md @ 613fda097bd9 -->
+<!-- andops:snapshot from norms/core/verification-pipeline.md @ 42b8d7489daa -->
 # 验证执行流水线契约（收口 / 准入共享）
 > 类型：**契约**
 
@@ -20,7 +20,7 @@
 
 | 步 | 身份 | 说明 |
 |----|------|------|
-| `unit` | 单元测试 | 目标机 ns 内 Job、先于 build；经入口 `test --layer unit`（载体随项目 topology） |
+| `unit` | 单元测试 | 目标机 ns 内 Job、先于 build；经入口 `test --layer unit`（执行载体随项目 topology） |
 | `build` | 构建生产镜像 | 目标机构建；经入口 `build` |
 | `up` | 部署 / 升级 | 目标机入口 `up` |
 | `systest` | 系统内测试 | 目标环境、构建产物上；经入口 `test --layer systest` |
@@ -54,9 +54,9 @@
 
 [必须] 证据只由 `unit` / `systest` / `e2e` 三个测试步产出；每步按 `./norms/flow/AGENTS-test-flow.md` §1.2 产出机器读面 + 人读面，落点与字段以该节为准。
 
-- `unit`：按 `./norms/core/AGENTS-test.md` §1.1 的被测单位口径（声明面 `test_units`）产出；执行环境按声明面 `test_units` 的 `carrier` 声明装配（`./norms/flow/AGENTS-deploy.md` §10.1），证据携带该 `carrier`；收集方（入口侧）派生。
-- `systest`：按同一被测单位口径产出；构建产物上产出，执行环境同按声明面 `carrier` 装配并随证据携带。
-- `e2e`：按 `./norms/core/AGENTS-test.md` §1.1 的项目口径产出；目标环境产出（无 `carrier` 声明，证据不携带该字段）。
+- `unit`：按 `./norms/core/AGENTS-test.md` §1.1 的被测单位口径（声明面 `test_units`）产出；执行环境按声明面 `test_units` 的 `carrier`（执行载体）声明装配（`./norms/flow/AGENTS-deploy.md` §10.1），证据携带该 `carrier`；收集方（入口侧）派生。
+- `systest`：按同一被测单位口径产出；构建产物上产出，执行环境同按声明面 `carrier`（执行载体）装配并随证据携带。
+- `e2e`：按 `./norms/core/AGENTS-test.md` §1.1 的项目口径产出；目标环境产出（无 `carrier` 声明，即无执行载体，证据不携带该字段）。
 
 [禁止] 把 `build` / `up` / 入口 `smoke` 的输出当作测试证据（`smoke` 的定位见 `./norms/flow/AGENTS-deploy.md` §三）。[禁止] 手写证据；收集方判定规则见 `./norms/flow/AGENTS-test-flow.md` §1.2。
 
@@ -66,6 +66,6 @@
 - **预热钩子**：`warm` 是 `build` 前的可选钩子，不计入步骤身份；入口暴露时的驱动义务与归属见 `./norms/flow/AGENTS-deploy.md` §二 与各 skill 标准，未暴露记「不适用」，[禁止] 臆断方式。
 - **档位**：`delivery` / `unit-only` / `layers` 等档位名由各 skill 持有；本契约只认五个步骤身份，不认档位名。档位到步骤状态的映射见 `../aind-feature-qualify/references/verify-standards.md` 与 `../aind-feature-admit/references/integration-standards.md`。
 
-**最后更新**：2026-11-01
-**版本**：1.2
+**最后更新**：2026-12-09
+**版本**：1.4
 **相关文件**：`./base-definition.md`（运行时基础定义）、`./safety-redlines.md`（安全地板）、`../../aind-feature-qualify/references/verify-standards.md`、`../../aind-feature-admit/references/integration-standards.md`

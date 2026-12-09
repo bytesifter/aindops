@@ -9,7 +9,7 @@
 
 ### 1.1 测试计划（Test Plan）
 
-测试计划是测试方案的文档载体，属于测试主题的文档类型。
+测试计划是测试方案的文档落点，属于测试主题的文档类型。
 
 - **文档类型遵循 IEEE 829（测试文档标准）与 ISO/IEC 29119（测试标准）**：引用权威源（https://standards.ieee.org/standard/829-2008.html · https://www.iso.org/standard/79428.html），不复述官方章节
 - **落点**：`dev-notes/feature/<YYYY.MM.DD>-<迭代>/test-plan.md`——迭代目录内的固定文件名，结构以 `./skills/_shared/templates/dev-notes/test-plan.md` 为**唯一权威**（含 `test-stances` 机器读表态段）；**按迭代分目录**（迭代身份见 `./norms/core/AGENTS-docs.md` §1.8 声明制），准出与合并门禁按分支解析出的迭代目录读取
@@ -116,6 +116,6 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 [必须] 测试用例在共享环境（目标机 / 集群）物化的派生对象（如测试自造的一次性假分支名经入口物化的命名空间）在用例退出前经入口回收，或在用例内声明该对象由既有机制收管（如测试 Job 的 `ttlSecondsAfterFinished`）并写明该机制覆盖的对象面。[禁止] 将此类对象的清理寄托于分支生命周期终点——假分支名物化的对象没有可到达的生命周期终点，生命周期回收事件（`./norms/flow/AGENTS-deploy.md` §八）对其永不触发。用例遗漏的残留由兜底归属回收（`./norms/flow/AGENTS-deploy.md` §八），不构成对用例义务的豁免。回收动词与判据的机制权威见 `./norms/flow/AGENTS-deploy.md` §三 与 §3.2（本条义务已本地完整表述，引用为机制导航，不随彼处加载与否改变）。
 
-**最后更新**：2026-11-27
-**版本**：1.1
+**最后更新**：2026-12-09
+**版本**：1.2
 **相关文件**：`../core/AGENTS-test.md`（测试对象 / 分层 / 目录）、`../defaults/agents-defaults.yaml`（`layout.test` 默认）

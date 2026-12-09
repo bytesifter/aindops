@@ -70,7 +70,7 @@
 
 ### 1.4 基础设施依赖
 
-- 单元测试 [必须] 零依赖基础组件：协作者通过替身（内存实现 / fakeredis 等）替换，被测代码不得触达真实中间件，[禁止] 以执行载体回填层定义（见 §1.2）；执行载体由声明面 `test_units` 的 `carrier` 字段声明（见 `./norms/flow/AGENTS-deploy.md` §10.1）
+- 单元测试 [必须] 零依赖基础组件：协作者通过替身（内存实现 / fakeredis 等）替换，被测代码不得触达真实中间件，[禁止] 以执行载体回填层定义（见 §1.2）；**执行载体**由声明面 `test_units` 的 `carrier` 字段声明（见 `./norms/flow/AGENTS-deploy.md` §10.1）——本体系 `carrier` 只指这一义，其余四义另有其名（承载形态 / 承接态 / 行为面 / 迭代载体），消歧纪律见 `./norms/core/AGENTS-glossary.md` §四
 - 系统内与端到端测试依赖的基础设施 [推荐] 以声明式配置提供（如 docker-compose.test.yml）
 - 基础设施缺失时测试 [必须] 显式跳过或快速失败，[禁止] 无限等待 / 挂死（如连接重试无超时）；跳过的 [必须] 写理由（见 `./norms/flow/AGENTS-test-flow.md` §1.2）
 
@@ -106,11 +106,11 @@
 
 **证据适配**这一列回答「junit XML 从哪来」——层证据由 junit 归并成 `summary.json` 的 `counts`，没有 junit 就没有计数。值域三值：`native` = 运行器自带 junit 输出；`converter:<仓内相对路径>` = 需由仓内转换器把运行器原始输出转成 junit；`project-config` = 需项目侧构建配置开启 junit 报告（镜像管不着）。**这一格留空**等于把「证据从哪来」留给落地时现猜——第一个该语言的项目会拿到一份无法归并的证据。
 
-**载体语言**：系统内 / 端到端测试的语言由项目**执行载体声明**（声明面 `test_units` 的 `carrier` 字段，见 `./norms/flow/AGENTS-deploy.md` §10.1）决定（如共享 runner 镜像栈即 `shared-runner`），与被测应用语言解耦；载体即应用自身运行时（如上表 Spring Test 在应用 JVM 内）则自然一致。[禁止] 以「应用是某语言」回填载体选择——测试侧语言不约束应用技术栈，反之亦然；载体选型的决策理由留技术方案文档（细化链见 `./norms/core/AGENTS-project.md` §6.3），声明面只落结论。
+**执行载体语言**：系统内 / 端到端测试的语言由项目**执行载体声明**（声明面 `test_units` 的 `carrier` 字段，见 `./norms/flow/AGENTS-deploy.md` §10.1）决定（如共享 runner 镜像栈即 `shared-runner`），与被测应用语言解耦；执行载体即应用自身运行时（如上表 Spring Test 在应用 JVM 内）则自然一致。[禁止] 以「应用是某语言」回填执行载体选择——测试侧语言不约束应用技术栈，反之亦然；执行载体选型的决策理由留技术方案文档（细化链见 `./norms/core/AGENTS-project.md` §6.3），声明面只落结论。
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-11-29
-**版本**：2.17
+**最后更新**：2026-12-09
+**版本**：2.19
 **相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-project.md（细化链 / 临时文件）、./norms/team/AGENTS-code.md（代码规范）、./norms/core/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

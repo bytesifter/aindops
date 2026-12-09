@@ -1,6 +1,6 @@
 ---
 name: aind-localenv-clean
-version: 0.7.3
+version: 0.7.4
 description: "本机磁盘与应用状态清理（仅本仓 · agent 独跑）：按「当前 OS catalog ∪ 机器声明」的边界做 clean——年龄门 / 逐文件扫描 / 官方命令 / 提权门 / 应用状态回收（项目档案 / worktree 注册表 / 孤儿会话 / 数据库备份，经 app-reclaim 适配器执行并产出回滚脚本）；deny-list 是硬地板，删除前复验，未知目录与孤儿只进建议箱。一次运行只执行 clean。当用户要求清理本机磁盘垃圾、释放 C 盘空间、清理临时目录 / 包管理器缓存 / 系统更新缓存 / 回收站、清理 agent 应用历史状态时使用。反触发：迁移 / 搬运 / 改道（走 aind-localenv-migrate）、远程测试机治理（走 aind-machine-provision / aind-machine-repair）、项目环境 / worktree / 会话收敛（走 aind-env-tidy）、分区调整 / 卷管理 / 硬件故障。"
 metadata:
   distribute: false
@@ -14,7 +14,7 @@ metadata:
 
 **执行入口 vs 操作对象**：执行入口 = **本地执行主机**（agent 独跑，单次运行内全自动）；操作对象 = 本机由声明圈定的垃圾对象与 agent 应用的持久状态。
 **标准权威源**：`references/cleanup-standards.md`（skill 内部唯一权威）。
-**执行载体**：`../_shared/localenv/scripts/host-govern.ps1 -Action clean`；应用状态由 `../_shared/localenv/scripts/app/<tool>.ps1` 适配器实现，sqlite 访问器按能力探测（`sqlite3` → `node:sqlite` → `bun:sqlite`）。
+**引擎**：`../_shared/localenv/scripts/host-govern.ps1 -Action clean`；应用状态由 `../_shared/localenv/scripts/app/<tool>.ps1` 适配器实现，sqlite 访问器按能力探测（`sqlite3` → `node:sqlite` → `bun:sqlite`）。
 **catalog**：`../_shared/localenv/locations/win.clean.tsv`（八列：域 / 对象 / 机制 / 参数 / 风险档 / 影响范围 / 提权 / 备注）。
 
 ## 执行入口
@@ -91,7 +91,7 @@ metadata:
 - **机制闭集**（clean）：`age-sweep` / `file-sweep` / `official-cmd` / `admin-gated` / `special` / `app-reclaim`；闭集外 [必须] 拒收并记账。
 - **app 行不吃路径门**：跳过边界 / deny-list / 系统域裸删三道路径门；补偿 = catalog 强制 `elevated=no`、风险档门与逐候选复核。
 - **应用动作回滚强制**：可逆应用动作 [必须] 产出回滚脚本（`dev-notes/host/<hostname>/rollback/`）；不可逆动作 [必须] 标注且 [禁止] 伪造回滚脚本；`project` 类行 [禁止] 硬删，只能置 `time_archived`。
-- 本 skill 只治理**本机文件与应用持久状态**；[禁止] 操作 git 载体、项目环境活对象、远程机器或容器。
+- 本 skill 只治理**本机文件与应用持久状态**；[禁止] 操作 git 对象、项目环境活对象、远程机器或容器。
 - 共享块见 `../_shared/references/safety-redlines.md`。
 
 ## 需要做的事（义务）
@@ -126,6 +126,6 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 共享安全地板与运行时基础定义见 `../_shared/references/`；执行载体与 catalog 在 `../_shared/localenv/`。
+- 共享安全地板与运行时基础定义见 `../_shared/references/`；引擎与 catalog 在 `../_shared/localenv/`。
 - 判断（机制闭集命中、年龄门、风险档与提权门、建议置信度）由本 skill 依 `references/cleanup-standards.md` 完成；[禁止] 外包给建议箱或历史报告。
-- 只写本机产物目录；[禁止] 写项目代码、git 载体或其他 skill 的产物目录。
+- 只写本机产物目录；[禁止] 写项目代码、git 对象或其他 skill 的产物目录。

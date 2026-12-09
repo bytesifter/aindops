@@ -118,7 +118,7 @@ def test_derive_in_flight_four_states(tmp_path):
     # 新口径（change fix-inflight-carrier-closure D2）：ids = 有效在途（live ∪ dangling）；
     # stale / legacy 进 carriers 交出口分流，不再占取数名额。
     assert result["ids"] == {"F-01", "F-02"}
-    states = {carrier["id"]: carrier["carrier_state"] for carrier in result["carriers"]}
+    states = {carrier["id"]: carrier["assignment_state"] for carrier in result["carriers"]}
     assert states == {"F-01": "live", "F-02": "live", "F-03": "legacy", "F-04": "stale"}
     joined = " ".join(result["anomalies"])
     assert "占位值" in joined
@@ -919,8 +919,8 @@ def test_classify_carrier_four_states(tmp_path):
     assert legacy["state"] == "legacy"
 
 
-def test_derive_in_flight_entries_agree_on_carrier_state(tmp_path):
-    """md 兜底入口与事件源入口对同一现场产同构 carrier_state（design D6）。"""
+def test_derive_in_flight_entries_agree_on_assignment_state(tmp_path):
+    """md 兜底入口与事件源入口对同一现场产同构 assignment_state（design D6）。"""
     issues = GOOD_ISSUES.replace(
         "| F-98 | skill | 测试样例行 | e | i | 30 [2,1,0,1,5] | P2 | 已派发(c1) | 承接: it-x/w-x/feature/c1 |",
         "| F-91 | skill | 活行 | e | i | 30 [2,1,0,1,5] | P2 | 已派发(c1) | 承接: it/live-tree/feature/live-tree |\n"
@@ -930,7 +930,7 @@ def test_derive_in_flight_entries_agree_on_carrier_state(tmp_path):
     (md_root / ".agents" / "worktrees" / "live-tree").mkdir(parents=True)
     md_text = (md_root / "dev-notes" / "issues.md").read_text(encoding="utf-8")
     md_derived = ledger.derive_in_flight([md_text], root=md_root)
-    md_states = {c["id"]: c["carrier_state"] for c in md_derived["carriers"]}
+    md_states = {c["id"]: c["assignment_state"] for c in md_derived["carriers"]}
     assert md_states == {"F-91": "live", "F-92": "stale"}
     assert md_derived["ids"] == {"F-91"}
     assert any("载体已回收" in a for a in md_derived["anomalies"])
@@ -950,7 +950,7 @@ def test_derive_in_flight_entries_agree_on_carrier_state(tmp_path):
                                          "去向": "承接: it/dead-tree/feature/dead-tree", "change": "c2"}},
     ])
     ev_derived = ledger.derive_in_flight_from_events(ev_repo)
-    ev_states = {c["id"]: c["carrier_state"] for c in ev_derived["carriers"]}
+    ev_states = {c["id"]: c["assignment_state"] for c in ev_derived["carriers"]}
     assert ev_states == md_states
     assert ev_derived["ids"] == {"F-91"}
 
