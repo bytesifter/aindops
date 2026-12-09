@@ -46,3 +46,24 @@ static_checks:
   - name: shell-syntax
     unit: aindops
     cmd: bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh
+  # 规范体系六检查器（F-167）：把 apply 期人工跑的判据搬进声明驱动证据面——
+  # 证据落 latest/checks/<name>.json（rc + code_fingerprint），声明即硬门禁（AGENTS-test-flow.md §2.4）。
+  # cmd 工作目录恒为整棵源码树；check_norms 的规范根是位置参数（无参 rc=2）。
+  - name: check-norms
+    unit: aindops
+    cmd: python3 skills/_shared/tests/check_norms.py .
+  - name: check-norm-map
+    unit: aindops
+    cmd: python3 skills/_shared/tests/check_norm_map.py
+  - name: check-core-snapshot
+    unit: aindops
+    cmd: python3 skills/_shared/tests/check_core_snapshot.py
+  - name: check-skill-contracts
+    unit: aindops
+    cmd: python3 skills/_shared/tests/check_skill_contracts.py
+  - name: check-docs
+    unit: aindops
+    cmd: python3 skills/_shared/tests/check_docs.py
+  - name: check-skill-copy-sync
+    unit: aindops
+    cmd: python3 skills/_shared/tests/check_skill_copy_sync.py

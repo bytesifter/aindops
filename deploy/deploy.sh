@@ -582,6 +582,7 @@ counts_json = argv[9] if len(argv) > 9 else ""
 extra_dir = argv[10] if len(argv) > 10 else ""
 timing_json = argv[12] if len(argv) > 12 else ""      # 阶段计量（design D6）：submit/terminal/collected 三点 + elapsed，可选字段
 parallelism_json = argv[13] if len(argv) > 13 else ""  # 并行度留痕（design D7）：本轮 worker 数 + 控制律输入摘要，可选字段
+steps_json = argv[15] if len(argv) > 15 else ""       # e2e 逐动词 rc（F-168）：步骤事实进机器读面，可选字段（历史证据无字段合法）
 counts = {"cases": None, "passed": None, "failed": None, "errors": None, "skipped": None, "not_executed": None}
 src = pathlib.Path(junit) if junit and pathlib.Path(junit).exists() else None
 if src:
@@ -611,6 +612,11 @@ if timing_json:       # 可选字段：存量证据（无字段）合法，门�
 if parallelism_json:  # 可选字段：本轮 worker 数 + 控制律输入摘要（可审计可回滚）
     try:
         summary["parallelism"] = json.loads(parallelism_json)
+    except ValueError:
+        pass
+if steps_json:        # 可选字段：e2e 逐动词 rc（步骤事实；历史证据无字段合法）
+    try:
+        summary["steps"] = json.loads(steps_json)
     except ValueError:
         pass
 path = pathlib.Path(latest) / "summary.json"
@@ -1638,11 +1644,25 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
             [ "${any_fail}" -eq 0 ] || rc=1   # 聚合判定：任一单位 fail 即整体失败（not_executed 仅记账不阻断，由 G3 门禁裁决）
             ;;
         e2e)
-            local drc=0 reason="" e2e_env
+            local drc=0 reason="" e2e_env submit_ts terminal_ts e2e_steps="" e2e_recycle_seen=0
             e2e_env="$(resolve_env "${envname}")" || die "test --layer e2e：缺 --env（未解析到唯一活跃环境，见上方 deploy/envs/ 说明）"
             [ -f "${ANDOPS_ENVS_DIR:-${REPO_ROOT}/deploy/envs}/${e2e_env}.env" ] || die "test --layer e2e：环境声明不存在 deploy/envs/${e2e_env}.env"
-            e2e_step() { log "e2e step: $*"; bash "${ENTRY_PATH}" "$@" >/dev/null 2>&1; }
+            # F-168：e2e 证据可复算——逐动词 rc 落 summary.steps（机器读面），阶段计量落 timing。
+            e2e_step() { # $1=动词（二次 recycle 记 recycle_reentry）；其余参数原样透传
+                local verb="$1" step_rc=0
+                shift
+                log "e2e step: ${verb} $*"
+                bash "${ENTRY_PATH}" "${verb}" "$@" >/dev/null 2>&1 || step_rc=$?
+                if [ "${verb}" = "recycle" ] && [ "${e2e_recycle_seen}" = "1" ]; then
+                    e2e_steps="${e2e_steps}\"recycle_reentry\":${step_rc},"
+                else
+                    [ "${verb}" = "recycle" ] && e2e_recycle_seen=1
+                    e2e_steps="${e2e_steps}\"${verb}\":${step_rc},"
+                fi
+                return "${step_rc}"
+            }
             log "e2e：部署域全动词演练（build → up → check → smoke → recycle ×2，自闭环）"
+            submit_ts="$(date +%s)"
             e2e_step build || { drc=1; reason="演练步失败：build"; }
             [ "${drc}" -eq 0 ] && { e2e_step up --env "${e2e_env}" --branch "${BRANCH}" || { drc=1; reason="演练步失败：up"; }; }
             [ "${drc}" -eq 0 ] && { e2e_step check --json || { drc=1; reason="演练步失败：check"; }; }
@@ -1654,9 +1674,17 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
                 log "e2e step: entry-contract（宿主侧入口契约校验）"
                 # F-46：契约步不继承本轮证据面（调用方显式 EV_ROOT/EV_LATEST 会让用例按默认落点断言而必 fail）；
                 # 其余演练步保持本轮证据面不变。
-                env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1 \
-                    || { drc=1; reason="演练步失败：entry-contract"; }
+                if env -u EV_ROOT -u EV_LATEST bash "${REPO_ROOT}/deploy/tests/entry-contract.test.sh" >/dev/null 2>&1; then
+                    e2e_steps="${e2e_steps}\"entry-contract\":0,"
+                else
+                    e2e_steps="${e2e_steps}\"entry-contract\":1,"
+                    drc=1; reason="演练步失败：entry-contract"
+                fi
             fi
+            terminal_ts="$(date +%s)"
+            EVIDENCE_TIMING_JSON="$(printf '{"submit_at":%s,"terminal_at":%s,"collected_at":%s,"terminal_elapsed":%s}' \
+                "${submit_ts}" "${terminal_ts}" "$(date +%s)" "$((terminal_ts - submit_ts))")"
+            EVIDENCE_PARALLELISM_JSON=""
             [ "${drc}" -eq 0 ] && status="pass" || status="fail"
             # e2e 计数口径（norms/flow/AGENTS-test-flow.md §1.2）：演练整包计 1 例——整项目一份，
             # 任一步失败即整包 fail；[禁止] 留 counts 全 null（那会让「通过了几步」不可复核）。
@@ -1665,8 +1693,9 @@ $(suite_env_yaml "${CL_WORKERS}" "${SUITE_TIMEOUT}")"
             else
                 local e2e_counts='{"cases":1,"passed":0,"failed":1,"errors":0,"skipped":0,"not_executed":0}'
             fi
+            local e2e_steps_json; e2e_steps_json="{${e2e_steps%,}}"
             evidence_emit "e2e" "${status}" "${reason}" "" \
-                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e" "${e2e_counts}"
+                "${EV_ROOT}/runs/$(date +%Y%m%d-%H%M%S)-$(fingerprint | cut -c1-7)/e2e" "${e2e_counts}" "" "" "" "${e2e_steps_json}"
             [ "${status}" = "pass" ] || rc=1
             ;;
         static)

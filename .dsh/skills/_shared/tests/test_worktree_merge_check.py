@@ -1375,6 +1375,47 @@ def test_static_check_rc_nonzero_blocks(tmp_path):
     assert any("shell-syntax" in reason and "rc=2" in reason for reason in r["reasons"])
 
 
+def test_static_checks_batch_missing_one_blocks(tmp_path):
+    """六检查器批量声明（F-167）：任一缺证据 -> 该项 not_executed 且阻断，其余仍判 pass。"""
+    specs = [
+        ("check-norms", "python3 skills/_shared/tests/check_norms.py .", "svc-a"),
+        ("check-norm-map", "python3 skills/_shared/tests/check_norm_map.py", "svc-a"),
+        ("check-core-snapshot", "python3 skills/_shared/tests/check_core_snapshot.py", "svc-a"),
+        ("check-skill-contracts", "python3 skills/_shared/tests/check_skill_contracts.py", "svc-a"),
+        ("check-docs", "python3 skills/_shared/tests/check_docs.py", "svc-a"),
+        ("check-skill-copy-sync", "python3 skills/_shared/tests/check_skill_copy_sync.py", "svc-a"),
+    ]
+    _declare_checks(tmp_path, *specs)
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    for name, _cmd, _unit in specs[:-1]:
+        _check_evidence(tmp_path, name)
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_check"]["check-skill-copy-sync"] == "not_executed"
+    assert all(r["per_check"][name] == "pass" for name, _c, _u in specs[:-1])
+    assert any("check-skill-copy-sync" in reason for reason in r["reasons"])
+
+
+def test_static_checks_batch_rc_nonzero_blocks(tmp_path):
+    """六检查器批量声明：单检查 rc≠0 -> 该项 fail 且阻断（其余 pass 不掩盖失败）。"""
+    specs = [
+        ("check-norms", "python3 skills/_shared/tests/check_norms.py .", "svc-a"),
+        ("check-norm-map", "python3 skills/_shared/tests/check_norm_map.py", "svc-a"),
+        ("check-core-snapshot", "python3 skills/_shared/tests/check_core_snapshot.py", "svc-a"),
+        ("check-skill-contracts", "python3 skills/_shared/tests/check_skill_contracts.py", "svc-a"),
+        ("check-docs", "python3 skills/_shared/tests/check_docs.py", "svc-a"),
+        ("check-skill-copy-sync", "python3 skills/_shared/tests/check_skill_copy_sync.py", "svc-a"),
+    ]
+    _declare_checks(tmp_path, *specs)
+    _write(tmp_path, PLAN, _plan(*_EXEMPT_PLAN))
+    for name, _cmd, _unit in specs:
+        _check_evidence(tmp_path, name, rc=(3 if name == "check-docs" else 0))
+    r = _judge(tmp_path)
+    assert r["allowed"] is False
+    assert r["per_check"]["check-docs"] == "fail"
+    assert any("check-docs" in reason and "rc=3" in reason for reason in r["reasons"])
+
+
 def test_static_check_stale_fingerprint_blocks(tmp_path):
     """证据指纹与当前代码不符 -> stale 且阻断（重跑即愈）。"""
     _declare_checks(tmp_path, ("shell-syntax", "bash -n a.sh", "svc-a"))
