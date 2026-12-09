@@ -3,7 +3,8 @@
 ## 要点（先看这里）
 
 - 本批 5 个 change、68 个文件改动已固化（`fbcbeb73`），主干已同步（合并 `6c99679`，0 冲突）。
-- **三层证据全 `pass`**，统一代码指纹 `e3abd72`：unit **920 pass / 0 fail**、systest **30 pass / 0 fail**、e2e **1 pass / 0 fail**。
+- **义务面 4 份证据全 `pass`**，统一代码指纹 `e3abd72`：unit/aindops **920 pass**、systest/aindops **30 pass**、unit/cli **pass**、e2e **1 pass**；另 `static/shell-syntax` **rc=0**。义务 = Σ 单位层标志 + 1 = 2 unit + 1 systest + 1 e2e = 4 份，已全数兑现。
+- 评估器 `aind-feature-assess` 复跑 → `recommended_disposition = allow`（仅余 5 条 `machine_pinning` **advisory warning**，非阻断）。
 - 验证在**目标机 115**（`HOST=10.126.126.1`，`.dsh/machines/active = 115`）执行：工作树 `~/.aindops/worktrees/andops/docs-norms-conformance`，`check --env test --json → {"overall":"pass"}`，`build`（零工作负载、零镜像）/ `up` 幂等成功，e2e 跑完 build→up→check→smoke→recycle×2→entry-contract 全动词。
 - 证据已随分支回传入库（目标机提交 `746a6c6e`，本地已 fast-forward 同步），`latest/` 三层 `summary.json` + `report.md` 与 `runs/` 三批原始件齐备。
 - **勘误（重要）**：先前一轮把「本机无 `kubectl`」误判为环境阻塞，实为**在本地跑入口**的错误用法——执行机按规范保持薄基线（无 kubectl 属正确形态），入口必须在目标机驱动。
@@ -17,12 +18,12 @@
 | 3 change 完整性 | 通过 | 携带 5 个 change，tasks 全 `[x]`（`iteration_binding.status=ok`） |
 | 4 迭代↔change 双向一致 | 通过 | `carried` 5 项 = 页脚清单 5 项；`orphans` / `undeclared` 空 |
 | 5 迭代三件套齐备 | 通过 | `docs_triad`：requirements / design / test-plan 三 `ok`，`cross_refs=ok`（已补 R 引用） |
-| 6 计划表态装配 | 三层全 `needed` | `test-stances` unit / systest / e2e 均 `needed`（人裁 2026-12-09），三层均已兑现证据 |
+| 6 计划表态装配 | 三层全 `needed` | `test-stances` unit / systest / e2e 均 `needed`（人裁 2026-12-09）；单位层义务 = `aindops`（unit+systest）+ `cli`（unit），加 e2e 共 **4 份**，已全数兑现 |
 | 7 本地镜像同步 | 通过 | `local_copy_sync.py` `mirrored=2` |
 | 8 机器取值自查 | 通过 | 机器声明面 `.dsh/machines/active = 115`；`machine_pinning.items` 无有效提示项 |
 | 9 C 表闭集 | 通过 | `check_lifecycle_object_list.py . --iteration …` → `OK（A=28 / B=27 / 1 实例）` |
 | 10 报告体例 | 通过 | `check_report_schema.py --type qualify --report` → `[report-schema] OK（1 类）` |
-| 11 收证集合相等 | 通过 | 目标机 `runs/` 三批（`20261209-225055-e3abd72` / `225213` / `225524`）与迭代内 `runs/` 同名件已回传，目标机工作树 `git status --porcelain -uall` 为空 |
+| 11 收证集合相等 | 通过 | 目标机 `runs/` 四批（`20261209-225055` / `225213` / `225524` / `225935`，统一 `e3abd72`）与迭代内 `runs/` 同名件已回传；目标机工作树 `git status --porcelain -uall` 为空 |
 | 12 C 实例存在 | 通过 | `lifecycle.json`（10 对象行） |
 | 13 副本同步结果 | 通过 | `check_skill_copy_sync.py` → `0 处不一致` |
 | 14 BOM 守卫 | 通过 | `check_bom_free.py` → `受管面 BOM 校验：0 处` |
@@ -37,9 +38,10 @@
 | 4 一致性核对 | 执行 | 5 change `openspec validate` 全 `rc=0`；**可复核 CRITICAL 数：0** |
 | 5 推送 | 执行 | `origin/feature/docs-norms-conformance`（先推后拉，使目标机可 fetch） |
 | 6 目标机检出 | 执行 | `10.126.126.1`：`git fetch` → `git worktree add ~/.aindops/worktrees/andops/docs-norms-conformance`，HEAD `aa4c2306` |
-| 7 单元测试 | 执行（pass） | `test --layer unit --app aindops` → **920 passed / 0 failed**，Job `andops-unit-aindops-1796827856` 收证后即清 |
+| 7 单元测试 | 执行（pass） | `test --layer unit --app aindops` → **920 passed / 0 failed**（Job `andops-unit-aindops-1796827856`）；`test --layer unit --app cli` → **pass**（Job `andops-unit-cli-1796828351`）；两个 Job 均收证后即清 |
 | 8 构建/部署 | 执行（pass） | `build`：生产镜像清单为空（零工作负载，幂等成功、零镜像）；`up`：幂等确保 ns `aindops-feature-docs-norms-conformance` |
 | 9 系统内/端到端 | 执行（pass） | `test --layer systest --app aindops` → **30 passed**；`test --layer e2e --env test` → **1 passed**（全动词序列跑通） |
+| 9b 静态检查 | 执行 | `test --layer static` → `static/shell-syntax` **rc=0**，证据 `latest/checks/shell-syntax.json` |
 | 10 证据 | 执行 | `latest/` 三层 + `runs/` 三批 + 一致性核对报告 |
 | 11 提交推送 | 执行 | 目标机提交 `746a6c6e` 并 push；本地 `pull --ff-only` 同步 |
 

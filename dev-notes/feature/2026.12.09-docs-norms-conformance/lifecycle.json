@@ -143,7 +143,7 @@
       "state": "active",
       "last_action": "collect",
       "next_action": null,
-      "evidence": "目标机 115（10.126.126.1）三层证据回传：unit 920 pass / systest 30 pass / e2e 1 pass，统一 code_fingerprint e3abd72；latest/ 与 runs/ 已随分支入库（提交 746a6c6e）",
+      "evidence": "目标机 115（10.126.126.1）义务面 4 份全 pass：unit/aindops 920、systest/aindops 30、unit/cli pass、e2e 1；static/shell-syntax rc=0；统一 code_fingerprint e3abd72；提交 746a6c6e / 3c3402a0 分两批回传",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
