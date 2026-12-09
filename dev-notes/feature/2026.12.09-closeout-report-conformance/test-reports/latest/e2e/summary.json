@@ -2,9 +2,9 @@
   "layer": "e2e",
   "unit": null,
   "status": "pass",
-  "code_fingerprint": "1003020ff1ad4b4d3d1b6aa04a0e89ab817a69cf180ceccb1871bb652bb831a7",
+  "code_fingerprint": "2fbd8a8c80ac54d611c5a8b8e7ba33b091d6fad05a4507b14d20fec1feb13bcc",
   "fingerprint_scheme": "aeba16f6acd1",
-  "timestamp": "2026-12-09T22:21:02+08:00",
+  "timestamp": "2026-12-09T22:58:43+08:00",
   "counts": {
     "cases": 1,
     "passed": 1,
@@ -14,10 +14,10 @@
     "not_executed": 0
   },
   "timing": {
-    "submit_at": 1796825870,
-    "terminal_at": 1796826061,
-    "collected_at": 1796826061,
-    "terminal_elapsed": 191
+    "submit_at": 1796828136,
+    "terminal_at": 1796828323,
+    "collected_at": 1796828323,
+    "terminal_elapsed": 187
   },
   "steps": {
     "build": 0,
