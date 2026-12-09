@@ -99,6 +99,54 @@
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
+    },
+    {
+      "object_id": "remote-ref-1",
+      "object_type": "remote-ref",
+      "identity_value": "origin/feature/admission-trigger-signals",
+      "parent_object_id": null,
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "push",
+      "next_action": null,
+      "evidence": "git push -u origin feature/admission-trigger-signals 成功（[new branch]，远端 trace 6741e38c）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "target-worktree-1",
+      "object_type": "target-worktree",
+      "identity_value": "115:~/.aindops/worktrees/andops/feature/admission-trigger-signals",
+      "parent_object_id": null,
+      "lifetime": "ephemeral",
+      "owner": "machine",
+      "stage": "qualify",
+      "state": "active",
+      "last_action": "supply-worktree",
+      "next_action": null,
+      "evidence": "base clone fetch origin +refs/heads/feature/admission-trigger-signals 后 git worktree add；HEAD e531e95a；check --json overall=pass",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "test-evidence-1",
+      "object_type": "test-evidence",
+      "identity_value": "dev-notes/feature/2026.12.09-admission-trigger-signals/test-reports",
+      "parent_object_id": null,
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "collect",
+      "next_action": "promote",
+      "evidence": "latest/{unit/aindops 937/937 pass, unit/cli 126 pass+2 skip, systest/aindops 30/30 pass, e2e 1/1 pass, checks/shell-syntax rc=0} + runs/ 4 组；全族 code_fingerprint b77683197；目标机 21 件 ↔ 本地 21 件逐件回传；另出 qualify-report.md 与 consistency-report.md",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
     }
   ]
 }
