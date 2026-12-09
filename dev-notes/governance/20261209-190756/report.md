@@ -12,6 +12,7 @@
 - 本轮合并 1 个分支（refine-ledger-typology），无未合并；归档 1 个 change（validate 5 passed），T1 收口提交与发布进行中（本报告骨架随 T1 入库）。
 - 台账收口归口完成：D-50 关闭 + 存量 retype 首笔四笔（D-23→M-23、D-03→M-03、F-12→T-12、F-72→T-72）；收口发现两项本批之外既有缺口已登记（F-189 P0 / F-190 P2，带证据与去向）。
 - 需要你处理 / 异常：无停止点。台账写链两次事件键失配（close payload 键名、register 重号）均经 git revert + 事件侧修复闭环，判据见 F-189 与「异常」节尾说明。
+- T2 追记（2026-12-09 19:25）：master 集成验证四层全 pass 已填实（§master 集成验证结果）；目标机回收完成（feature 工作树 / feature ns / T2 树 / master ns 已回收，bare feature ref 按 unmerged 保留交 discard 兜底）；T2 证据随证据提交推送。
 
 ## 合并门禁与合并
 
@@ -47,6 +48,7 @@
 |------|----------------|------|------|
 | M | `integrate: refine-ledger-typology master 收口` | 成功 | T1 结构提交：归档产物随此提交入库 |
 | M | `docs(admit): 集成收口报告骨架 20261209-190756` | 成功 | T1 报告骨架提交：本报告 + C 实例（lifecycle.json，报告渲染源）随此提交入库，T2 只追加 |
+| M | `docs(admit): T2 集成验证证据入库 20261209-190756` | 成功 | T2 证据提交：`evidence/`（四层 summary + report + runs 21 件回传）+ 报告 T2 填空 + C 实例 T2 推进，随本提交推送 |
 
 - 收口判定：提交仅限**本次运行产物**（归档产物 + 报告骨架 + C 实例推进）；`.dsh/.aindops-manifest.json` 的一处既有改动（cliVersion 0.2.0→0.4.0，本轮开始前已存在）非本次产物，不纳入、如实记账。收口提交前复跑 `stray_files`：`[stray-files] OK（无散落未跟踪件）`。
 - 台账写链 10 笔独立提交（retype ×4、close ×2、revert ×5、update ×1——见「异常」节尾说明与 F-189）先于本表两笔提交落库（committer = ledger CLI，`--no-push` 显式关停记 `skipped_by_request`），随本次发布统一推送（发布与提交解耦）。
@@ -56,10 +58,13 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 隔离 detached 工作树 `115:~/.aindops/worktrees/andops/master-t2-20261209-190756` @ origin/master（T1 push 后建树） |
-| unit | 未执行(待 T2) | - |
-| integration（系统内） | 未执行(待 T2) | - |
-| e2e | 未执行(待 T2) | - |
+| 部署（`--branch`=master） | 已执行 | 隔离 detached 工作树 `115:~/.aindops/worktrees/andops/master-t2-20261209-190756` @ origin/master 04016dad；ensure-ready `check --env test --json` overall=pass；up 幂等建 ns `aindops-master`；环境隔离 `down` 未暴露于入口动词面 → 记「竞争环境」，**该轮耗时不可作基线**（§8.3） |
+| unit | 已执行 | unit/aindops 920/920 pass、unit/cli 126 passed / 2 skipped / 0 failed（同指纹 b029aaaa，carrier shared-runner）；证据 `evidence/unit/{aindops,cli}/` + runs 2 组回传 |
+| integration（系统内） | 已执行 | systest/aindops pass（shell 套件经共享 runner，suites.rc 全绿）；证据 `evidence/systest/aindops/` + runs 1 组回传 |
+| e2e | 已执行 | 部署域全动词演练 build → up → check → smoke → recycle ×2 自闭环 rc=0（含宿主侧入口契约校验）；证据 `evidence/e2e/` + runs 1 组回传；ns `aindops-master` 随链回收 |
+
+- 收证回传（verify-standards 同强度三项验收）：文件名集合相等 ✓、21 件 SHA256 双侧零差异 ✓（远端真值捕获后对本地现算复验 HASH_ALL_EQUAL）、目标机隔离树 `git status --porcelain -uall` = 0 ✓。runs 外置：`runs_evidence.py externalize --repo . --keep 3` → to_externalize=0（T2 run 目在窗口内保留，manifest 零新增行）。
+- warm：入口动词面未暴露 warm → 无预热义务（§8.3「入口暴露 warm 时先预热」条件不成立）；profile delivery 四层全跑，无 T2 跳层。
 
 - 集成验证在合并 / 归档 / 收口提交与发布之后执行（delivery 档全层：unit ×2 + systest + e2e；被测单位声明 deploy/project.yaml：aindops=[unit, systest]、cli=[unit]）；失败不阻断收口，仅出报告驱动新迭代。T1 骨架四行固定 `未执行(待 T2)`，T2 验证后填空。
 
@@ -77,9 +82,9 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | （T2 追加） | - |
-| `check_norms.py` | （T2 追加） | - |
-| `check_core_snapshot.py` | （T2 追加） | - |
+| `check_issue_ledger.py` | rc=0 | [issue-ledger] OK（2026-12-09 19:24 复跑，证据入库前） |
+| `check_norms.py` | rc=0 | errors=0 / warnings=11（F-178 既有基线同数）；仓库根传参（`.`，非 norms 子目录） |
+| `check_core_snapshot.py` | rc=0 | [core-snapshot] OK（权威对拍；快照 19 件） |
 
 ## 生命周期对象清单
 
@@ -92,12 +97,15 @@
 | commit-1 | commit | 25239e1db76cbd608367e5ca7a971dfcaa42259e | ephemeral | repo | admit | promoted | promote | null | 分支尖端并入 merge 433a679a | null | null | null |
 | feature-branch-1 | feature-branch | feature/refine-ledger-typology | ephemeral | repo | admit | reclaimed | reclaim | null | ancestor 判据成立，--unset-upstream 后 branch -d（was 25239e1d），未用 -D | null | null | null |
 | remote-ref-1 | remote-ref | origin/feature/refine-ledger-typology | ephemeral | repo | admit | reclaimed | reclaim | null | push origin --delete 回执 [deleted]；tip 25239e1d 已留痕本报告 | null | null | null |
-| target-worktree-1 | target-worktree | 115:~/.aindops/worktrees/andops/feature/refine-ledger-typology | ephemeral | machine | admit | pending-reclaim | supply-worktree | reclaim | 待 T1 push 后基线对齐回收（ssh 直驱，无 --force） | null | null | null |
-| feature-branch-2 | feature-branch | 115:~/.aindops/repos/andops.git refs/heads/feature/refine-ledger-typology | ephemeral | repo | admit | pending-reclaim | validate-identity | reclaim | 目标机 bare ref（无 upstream）；待基线对齐后 branch -d，拒绝按两态归因 | null | null | null |
+| target-worktree-1 | target-worktree | 115:~/.aindops/worktrees/andops/feature/refine-ledger-typology | ephemeral | machine | admit | reclaimed | reclaim | null | 基线对齐（bare master 90a636f6→04016dad）后白名单例外取证（__pycache__ 6 件）再 worktree remove，终态核查过（T2 推进） | null | null | null |
+| feature-branch-2 | feature-branch | 115:~/.aindops/repos/andops.git refs/heads/feature/refine-ledger-typology | ephemeral | repo | admit | kept | reclaim | null | branch -d 拒：8e2dc189 非 04016dad 祖先 → 归因 unmerged，[禁止] -D，保留交 discard 兜底；对 25239e1d 树差异仅 6 个证据文件旧版（T2 推进） | null | null | null |
 | test-evidence-1 | test-evidence | dev-notes/feature/2026.12.08-refine-ledger-typology/test-reports | durable | repo | admit | promoted | promote | null | 随合并入库（双单位 pass + shell-syntax rc=0 + runs 13 件回传零差异） | null | null | null |
 | active-change-1 | active-change | refine-ledger-typology | ephemeral | repo | admit | archived | archive | null | 归档资格合并后复判成立；archive/2026-12-09-refine-ledger-typology；validate 5 passed | null | null | null |
-| master-commit-1 | master-commit | 433a679a9bbd4b4e225e52e05f43c9cbe5091f98 | durable | repo | admit | created | merge | push-master | merge --no-ff 零冲突；形态复核 verdict=ok | null | null | null |
+| master-commit-1 | master-commit | 433a679a9bbd4b4e225e52e05f43c9cbe5091f98 | durable | repo | admit | created | push-master | null | merge --no-ff 零冲突；形态复核 verdict=ok；T1 push 34efa769..04016dad；T2 证据随证据提交推送（T2 推进） | null | null | null |
 | session-1 | session | session-d734619b-2260-40ba-bc57-5591824d65d6 | ephemeral | host | admit | archived | archive-session | null | archive_session 回执已归档；检出清理 unknown 如实记账；实删归 discard 经授权 | null | null | null |
+| k8s-ns-0 | k8s-ns | aindops-feature-refine-ledger-typology | ephemeral | machine | admit | reclaimed | reclaim | null | 入口 recycle 四态报告「删除并复核消失」（rc=0，summary reclaimed:1）（T2 追加行） | null | null | null |
+| k8s-ns-1 | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | reclaim | null | T2 up 幂等建 ns；e2e 演练链内 recycle 回收（rc=0 链自闭环）（T2 追加行） | null | null | null |
+| target-worktree-2 | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-20261209-190756 | ephemeral | machine | admit | reclaimed | reclaim | null | 证据回传清证后 porcelain=0（通道 1）→ worktree remove，DIR_GONE（T2 追加行） | null | null | null |
 
 - 未行对象口径：k8s-ns / image-tag——本仓零工作负载（build 幂等成功不产镜像，deploy/project.yaml 声明）；qualify unit 经 ns 内 Job + shared runner 执行，ns 派生对象随「T2 后回收」于 T2 追加行（入口 recycle 幂等，具体 ns 名以回执为准）。
 
@@ -115,7 +123,7 @@
 |------|--------|-----------|------|----------|
 | 2026.12.08-refine-ledger-typology | mixed | aind-norm-audit（norm 面 scoped：确定性 check_norms + 语义八维过本轮增量）；一致性核对 = openspec-verify-change 能力 | pass（可复核 CRITICAL 数 0；check_norms 0 error / 11 warnings = F-178 既有基线同数；语义八维过增量，norms→skills 指针属产物规则指针白名单形态） | dev-notes/feature/2026.12.08-refine-ledger-typology/test-reports/qualify-report.md §内容面审计；test-reports/consistency-report.md |
 
-- 准入时刻语义结论承继同日 qualify 审计（三件套指纹逐字节一致，准出后内容未变）；准入时刻确定性面复跑落「T2 证据门禁」表（F-44 义务，T2 追加）。
+- 准入时刻语义结论承继同日 qualify 审计（三件套指纹逐字节一致，准出后内容未变）；准入时刻确定性面复跑已落「T2 证据门禁」表（check_norms 0 error / 11 warnings，与 qualify 同数）。
 
 ## 异常
 
