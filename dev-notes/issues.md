@@ -15,7 +15,6 @@
 |---|---|---|---|---|---|---|---|---|
 | F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(align-closeout-testplan-prose) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立 |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 已派发(conform-qualify-report) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立；余项 = 报告体例校验器或明确的冻结豁免口径 |
-| F-09 | skill | 推送记录含混：`origin/feature/add-dsh-target` 已 = `f973215`，验证报告 §7 无结论 | `git branch -vv`；验证报告 §7 | 无法从记录判定真实状态 | 27 [2,1,0,0,5] | P2 | 已派发(closeout-chain-gaps) | 承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移，change 随 closeout-chain-gaps 迭代归档） |
 | F-13 | 环境 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 26 [2,1,0,1,3] | P2 | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
 | F-14 | skill | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article / norm / design；`norms/AGENTS-docs.md:138` 取值闭集无对应面；**复核（2026-11-16）**：refactor-closeout-standards 只把路由收敛到单一权威（`SKILL.md:64` / `:59` 指向 `closeout-orchestration.md` §三），路由闭集仍为 code / article / norm / design / mixed（`closeout-orchestration.md:35-42`），`gate-rubric.md:48` 明写 `code` 面口径由后续 change 承载 | 「不够智能」仅闭环一半：实现 / 上游两类内容仍无审计编排（误用先例风险见 F-42） | 43 [3,2,0,3,3] | P2 | 待修 | `complete-content-face-routing`（拟立；仍缺：两审计是否纳入取值闭集与路由的裁决） |
 | F-16 | 规范 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 14 [1,0,0,0,4] | P2 | 暂缓 | 复议触发点：下次改动 `carrier` 语义时 |
@@ -209,7 +208,8 @@
 | F-179 | check_stray_files / worktree_shell_clean 未接入收口套件 | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效，经人裁决 2026-12-09 放弃；其中 stray_files 半边已由 wire-temp-hygiene-into-closeout-gate 交付（归档 2026-11-28，merge d7ab04f2，本轮引擎实测 stray_files judged_by=check_stray_files），shellclean 接线余项随行放弃、重启另行登记 | 2026-12-09 |
 | F-181 | 登记 / 定级能力域边界判据落档缺口 | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效，经人裁决 2026-12-09 放弃；ledger-standards §三 / §四 现有分节已承载部分判据（本轮复核记因），如需完整落档另行登记 | 2026-12-09 |
 | F-182 | worktree_shell_clean.py 带 --repo 注册校验路径崩溃 | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效，经人裁决 2026-12-09 放弃；工具现无消费点（缺陷不暴露于主链），修复与接线（F-179 余项）如需重启一并另行登记 | 2026-12-09 |
+| F-09 | add-dsh-target 验证报告推送记录含混（origin/feature/add-dsh-target = f973215 无结论） | 拒绝理由：记录面为冻结报告不可回改；分支 add-dsh-target 早已并入 master，真实状态可由 git 直接复核，记录修复无收益；经人裁决 2026-12-09 放弃 | 2026-12-09 |
 
 
 **最后更新**：2026-12-09
-**版本**：e543
+**版本**：e544
