@@ -16,14 +16,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "共享套件 889 条覆盖台账引擎 / 门禁 / 度量 / 契约守卫 / 结构 checker，是本轮改键与改措辞的直接回归面（人确认 2026-12-09）"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "六检查器逐个 exit 0 是本迭代「文本一致性」的唯一机械判别；本迭代主风险正在文本面（人确认 2026-12-09）"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "人确认 2026-12-09：目标环境 115 全动词演练（build→up→check→smoke→recycle）验证部署链在本轮改动后仍可用"
 ```
 
 ## 通过标准
