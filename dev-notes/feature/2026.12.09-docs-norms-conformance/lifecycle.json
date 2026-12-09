@@ -140,13 +140,13 @@
       "lifetime": "durable",
       "owner": "repo",
       "stage": "qualify",
-      "state": "not_applicable",
-      "last_action": "test",
+      "state": "active",
+      "last_action": "collect",
       "next_action": null,
-      "evidence": "deploy/deploy.sh check --env test --json → overall=fail，reason=「kubectl 不可用（目标机集群未就绪）」；三层经入口拒不执行，按 AGENTS-deploy §七 ② 记 not_executed",
+      "evidence": "目标机 115（10.126.126.1）三层证据回传：unit 920 pass / systest 30 pass / e2e 1 pass，统一 code_fingerprint e3abd72；latest/ 与 runs/ 已随分支入库（提交 746a6c6e）",
       "blocked": null,
-      "skip_reason": "目标机集群未就绪：kubectl 不可用（命令缺失），且 machines/active 声明缺失",
-      "skip_authority": "norms/flow/AGENTS-deploy.md §七 ②；本 skill 停止纪律「未就绪 → not_executed 不阻断闭环」"
+      "skip_reason": null,
+      "skip_authority": null
     },
     {
       "object_id": "quarantine-generated-copy",
