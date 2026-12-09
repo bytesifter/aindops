@@ -18,14 +18,14 @@
 ```test-stances
 layer_stances:
   - layer: unit
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "程序面改动（根 AGENTS.md + norms/ + skills/）含两个新增 checker 与其 17 个单测；人判：三层全 needed 从严（同 relocate-workbench-norm 先例，程序面从严）；确认人：用户；2026-12-09"
   - layer: systest
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "同从严口径：本轮触及 skills/_shared 与规范体系，经标准入口在目标测试环境取证；确认人：用户；2026-12-09"
   - layer: e2e
-    stance: <needed / not_needed>
-    reason: "<理由；not_needed 必填>"
+    stance: needed
+    reason: "同从严口径；整项目一份 e2e 义务，接受该层证据成本；确认人：用户；2026-12-09"
 ```
 
 ## 通过标准
