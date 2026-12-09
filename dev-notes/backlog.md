@@ -73,5 +73,5 @@
 | D-47 | 已交付 | 目标机 AINDops 根收敛（新根 ~/.aindops 迁移 + 旧根别名兼容） | change unify-andops-home-root（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-unify-andops-home-root/） | 2026-12-08 |
 
 
-**最后更新**：2026-12-08
-**版本**：e518
+**最后更新**：2026-12-09
+**版本**：e519

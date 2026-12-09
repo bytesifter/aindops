@@ -210,5 +210,5 @@
 | F-186 | 台账投影头去 skill 名写死（doc_header 改由事件流派生） | change deembed-ledger-doc-header-names @ merge 9fde20983b2b406fed38d847691f18a5861e9992；归档 openspec/changes/archive/2026-12-08-deembed-ledger-doc-header-names/ | 2026-12-08 |
 
 
-**最后更新**：2026-12-08
-**版本**：e518
+**最后更新**：2026-12-09
+**版本**：e519
