@@ -13,7 +13,7 @@
 
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
-| F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(align-closeout-testplan-prose) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立 |
+| F-45 | 规范 | 2026.11.13-closeout-chain-gaps `test-plan.md` 散文表把 systest 写「否」，与同文件 `test-stances` 表态段 `needed` 双语义冲突（表态段为准、证据已 pass） | `dev-notes/feature/2026.11.13-closeout-chain-gaps/test-plan.md:25`（散文表）vs `:14-16`（表态段） | 读者按散文表会误判 systest 豁免；文档口径失真 | 40 [2,3,1,1,3] | P2 | 已派发(closeout-report-conformance) | 承接: 2026.12.09-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；复位重派（2026-12-09 人裁：原承接 2026.11.20-closeout-report-conformance 拟立未立失效，本轮重立同名批次——修复对象 = 2026.11.13-closeout-chain-gaps test-plan 散文表与表态段双语义） |
 | F-06 | skill | 验证报告体例脱模板：缺 `consistency-report.md`、两个 `## 5.`、缺「可复核 CRITICAL 数」与 `profile` | 验证报告 vs `templates/qualify-report.md` vs `verify-standards.md:141-145`；**复核（2026-11-16）**：refactor-closeout-standards 只核对模板字段无缺项（模板四要素 profile `:15` / 可复核 CRITICAL 数 + consistency-report 引用 `:45` 本已齐，版本记录 `:105`）；偏差报告仍为 `dev-notes/feature/2026.11.10-add-dsh-target/test-reports/qualify-report.md:47`、`:59`（两个 `## 5.`、无 profile 行）；全仓无真实报告体例校验器（`skills/_shared/tests` 仅模板断言） | 记录不可机械核对、结论字段缺失；缺**真实报告体例机械校验**（同类脱模板只能靠人发现；冻结报告不回改） | 28 [2,1,0,1,4] | P2 | 已派发(conform-qualify-report) | 承接: 2026.11.20-closeout-report-conformance/closeout-report-conformance/feature/closeout-report-conformance；落地计划（原拟立）：拟立；余项 = 报告体例校验器或明确的冻结豁免口径 |
 | F-13 | 环境 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | `.opencode/machines/active` → `machines/<名>.env`；`verify-standards.md §五` | 首次换机即可能踩空（取不到分支 / 无 kubectl） | 26 [2,1,0,1,3] | P2 | 暂缓 | 复议触发点：更换测试机（改 `machines/active`）时 |
 | F-14 | skill | 内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | `and-feature-qualify/SKILL.md:61`、`and-feature-admit/SKILL.md:56` 仅含 article / norm / design；`norms/AGENTS-docs.md:138` 取值闭集无对应面；**复核（2026-11-16）**：refactor-closeout-standards 只把路由收敛到单一权威（`SKILL.md:64` / `:59` 指向 `closeout-orchestration.md` §三），路由闭集仍为 code / article / norm / design / mixed（`closeout-orchestration.md:35-42`），`gate-rubric.md:48` 明写 `code` 面口径由后续 change 承载 | 「不够智能」仅闭环一半：实现 / 上游两类内容仍无审计编排（误用先例风险见 F-42） | 43 [3,2,0,3,3] | P2 | 待修 | `complete-content-face-routing`（拟立；仍缺：两审计是否纳入取值闭集与路由的裁决） |
@@ -212,4 +212,4 @@
 
 
 **最后更新**：2026-12-09
-**版本**：e545
+**版本**：e546
