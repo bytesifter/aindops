@@ -16,6 +16,7 @@
 - **团队增量**（规范价值，写全）：
   - 分层映射：按 §1.2 三层**逐层**表态（层粒度；单位维度的义务由声明面 `test_units` 承载，无需逐单位表态，见 §1.1）：[必须] 以 `./norms/core/AGENTS-test.md` §1.3 机器读表态段（` ```test-stances `）声明 `needed` / `not_needed`；声明 `not_needed` 的 [必须] 写理由；散文承载范围细节与决策依据，激活立场以表态段为准
   - **通过标准先于实现**：测试计划在技术方案阶段与实现方案互锁，验证标准先于实现（对齐愿景「方案互锁」）
+  - **通过标准以证据根可寻址判据陈述**：「通过标准」[必须] 写成可机械寻址的判据（层 × 被测单位 × 计数 / `checks/<name>` 的 rc / 明确阈值），[禁止] 只写叙述性演练描述；计划与实际执行偏离时 [必须] 走偏差记账（见 `../../skills/aind-feature-qualify/references/verify-standards.md` §七）并**追加更正注记**，[禁止] 回改正文（正文是「当时怎么计划的」的事实记录）
   - 覆盖取舍：按「验证成本 x 风险」决定各层范围
   - **无计划即阻断**：准出与合并门禁只认计划表态——无计划 = 未表态 = 未豁免（`./norms/core/AGENTS-test.md` §1.3 同向从严），[禁止] 以「本 change 不测」为由跳过计划；文档 / 规范型 change 的计划只需表态段三层 `not_needed`（各带非空理由），不要求测试设计正文。**唯一例外**：纯文档迭代（页脚声明 `**形态**：纯文档` 且门禁机械复核通过，判据见 `./norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」）G3 判 `not_applicable`——计划与三件套义务整体豁免，属一等结局，非「有计划无表态」
 - [禁止] 跨迭代混放：一个迭代的计划只描述该迭代的验证范围（准出与合并门禁按迭代目录读取）
@@ -40,6 +41,7 @@
 - **`runs/` 保留窗口与外置指针**（F-142）：每个证据根保留 `latest/` + 最近 3 个 run 目；更早轮次可经 `skills/_shared/scripts/runs_evidence.py externalize` 外置到 `~/.aindops/evidence/<namespace>/runs/`，同根 `runs/manifest.jsonl` 留指针；门 11 通过后、证据提交前执行；[禁止] 历史重写，[禁止] 与 `dev-notes/raw/manifest.jsonl` 混账。
 - **目标机运行期证据落点 = 一次性域**：测试执行**在目标机**产生原始件时，运行期 [必须] 落**一次性域**（落点与清理约定见 `./norms/flow/AGENTS-deploy.md` §五），[禁止] 直接落迭代分支工作树——工作树里长未跟踪证据会让 `git worktree remove` 在生命周期终点被拒（判据见 `skills/_shared/references/safety-redlines.md` §三）。交付时经**收证回传**入迭代 `test-reports/runs/`（义务见 `skills/aind-feature-qualify/references/verify-standards.md` §七 与 `skills/aind-feature-admit/references/integration-standards.md` §八）。
 - **「证据不入工作树」的可验判据**（取证后就地可查，容器见 `./norms/flow/AGENTS-deploy.md` §七）：目标机该分支工作树 `git status --porcelain -uall` 输出为空即合规；非空 → 修落点后重取，[禁止] 以「工作树里的副本」替代回传。
+- **e2e 步骤事实的落点**：e2e 证据的逐动词 rc 记入 `summary.json` 的 `steps`（机器读面；键 = 步骤名、值 = rc），阶段计量记 `timing`——「演进了几步、每步成不成」由此可复算；[禁止] 以「原始件完整性」为由把零消费者的日志类文件塞进 `runs/` 留档闭集（闭集见上）。
 
 - **寻址按指纹**：证据归属哪一棵代码树只由 `summary.json` 的 `code_fingerprint` 判定——合并门禁在**迭代内 `test-reports/latest/**`** 内逐「层 × 被测单位」定位指纹相等的证据（只扫 `latest/`，不扫 `runs/`；governance 档案袋证据是收口产物，不参与门禁寻址），[禁止] 以目录名与迭代名 / 分支名是否相符来判定证据有效性
 
@@ -116,6 +118,6 @@ tasks.md 的组织与 TDD 配对排列规则（功能点配对、三类任务归
 
 [必须] 测试用例在共享环境（目标机 / 集群）物化的派生对象（如测试自造的一次性假分支名经入口物化的命名空间）在用例退出前经入口回收，或在用例内声明该对象由既有机制收管（如测试 Job 的 `ttlSecondsAfterFinished`）并写明该机制覆盖的对象面。[禁止] 将此类对象的清理寄托于分支生命周期终点——假分支名物化的对象没有可到达的生命周期终点，生命周期回收事件（`./norms/flow/AGENTS-deploy.md` §八）对其永不触发。用例遗漏的残留由兜底归属回收（`./norms/flow/AGENTS-deploy.md` §八），不构成对用例义务的豁免。回收动词与判据的机制权威见 `./norms/flow/AGENTS-deploy.md` §三 与 §3.2（本条义务已本地完整表述，引用为机制导航，不随彼处加载与否改变）。
 
-**最后更新**：2026-11-27
-**版本**：1.1
+**最后更新**：2026-12-09
+**版本**：1.2
 **相关文件**：`../core/AGENTS-test.md`（测试对象 / 分层 / 目录）、`../defaults/agents-defaults.yaml`（`layout.test` 默认）
