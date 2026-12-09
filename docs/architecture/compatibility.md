@@ -102,7 +102,7 @@
 
 | 版本线 | 载体 | 语义 | 现行 |
 |---|---|---|---|
-| 产品 | git tag `v<主>.<次>.<补>` + `docs/**` 页脚 | 主 = 产品代际；次 = 代际内发布；补 = 修复（规则 `norms/core/AGENTS-project.md` §5.3） | `1.3.0`（发布事件待打） |
+| 产品 | git tag `<主>.<次>.<补>` + `docs/**` 页脚 | 主 = 产品代际；次 = 代际内发布；补 = 修复（规则 `norms/core/AGENTS-project.md` §5.3） | `1.3.0`（发布事件待打） |
 | 端口 | port 契约版本（`deploy/v1` / `host/v1` / `infra/v1`） | 契约兼容性：破坏 +1，新增能力走 minor | `v1` |
 | skill 契约 | `skills/<name>/SKILL.md` frontmatter `version` | 行为契约变更；分发副本一致性由守卫守 | 各 skill |
 | CLI | `cli/package.json` 的 `version` | 分发器自身 | `0.2.0` |

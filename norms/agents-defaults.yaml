@@ -165,6 +165,10 @@ layout:
     │           └── runs/              # 目标机执行留档回传：<时间戳>-<指纹前 7 位>/
     ├── host/                          # 主机治理运行证据（落点规则随 aind-localenv-clean / aind-localenv-migrate）
     │   └── <hostname>/
+    │       ├── runs/                  # 运行记录（<YYYYMMDD-HHMMSS>.md）
+    │       ├── rollback/              # 回滚脚本（<时间戳>-<动作>.sql）
+    │       ├── <主题>.md              # 治理复盘 / 主机专属文档
+    │       └── ledger.jsonl           # 台账副产物（另有 result.json / suggestions.json）
   notebook: |
     notebook/
     ├── <topic>/           # 按主题分类，一层子目录

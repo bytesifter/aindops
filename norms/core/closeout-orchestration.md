@@ -36,12 +36,16 @@
 | 取值 | 审计能力 |
 |------|----------|
 | `code` | 无独立审计面（按 `norms/team/AGENTS-code.md` 的既有纪律）；本轮机器判定按「不适用（无 audit 面）」记，口径以 `./gate-rubric.md` 为准 |
+| `implementation` | `aind-implementation-audit`（对照真实代码与设计声明的自洽性） |
+| `upstream` | `aind-upstream-audit`（change 对上游设计的细化链完整性） |
 | `article` | `aind-article-validate` |
 | `norm` | `aind-norm-audit` |
 | `design` | `aind-design-audit` |
 | `mixed` | 按命中面逐个调用 |
 
 [必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。取值闭集与路由义务的判据指针见 `../../../norms/core/AGENTS-docs.md` §1.8。
+
+**排除留痕**：上表任一取值若经评审决定**不纳入**路由，[必须] 在本节写明排除理由与可判定的复议触发点；[禁止] 以沉默（表中无该行）表达「不需要」——缺项与本轮尚未接线的状态无法区分，等于让审计义务落空。
 
 ## 四、标准驱动
 
