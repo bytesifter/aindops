@@ -24,6 +24,7 @@
 | 本地镜像同步 | 已同步 | `local_copy_sync` 镜像 14 件 + 修复轮 2 件；`check_skill_copy_sync` rc=0 |
 | 环境快照 | 115（解析自 `.dsh/machines/active`，2026-12-09 22:35） | 判据 `./norms/flow/AGENTS-deploy.md` §九 |
 | 机器名硬编码自查 | 豁免（指针主题） | `machine_pinning.items=[]`、`exempted_changes=[extend-machine-pin-scope]`（`via=name`）；advisory 非阻断 |
+| gate-changing bootstrap | 双指纹留痕 | 本轮触碰门禁引擎 `skills/_shared/worktree_merge_check.py`：分支口径 fp `3bfec0a5120866006b9241325f11ca8c0deedb1db95cd99b5a7603a0f674ec96` / master 口径 fp `0a19f46df832ae206586ce46b41e24712f6af03119a2b9c91dcc650b00f50ba4`；合并后由 master 侧复核（判据 `verify-standards` §七 bootstrap） |
 
 ## 验证闭环步骤
 
@@ -48,6 +49,7 @@
 | 步骤 7 unit 首轮 | 容器 Linux 下 `norm-path-existence` 把 `skills/...` / `deploy/...` 省略号占位当真实路径 → unit/aindops fail（1/936） | 守卫缺陷（Windows 路径规范化掩盖）；修复为「含 `..` 的 token 跳过」并补单测，重跑 pass；失败轮指纹 `3371e717` 与通过轮 `3bfec0a5` 留痕 |
 | 步骤 9 e2e | 未执行（计划表态 `not_needed`） | `verify-standards` §七「显式豁免的层不产生证据义务」；理由见 `test-plan.md` 分层表态段 |
 | 步骤 8 build | 零镜像产出 | 零工作负载项目（空镜像清单），判据 `deploy/project.yaml` |
+| 步骤 10 回传验收③ | 目标机工作树非空（21 件 `latest/`、`runs/` 证据未跟踪；证据正式载体 = 本仓入库副本） | `verify-standards` §7.1：① 集合相等（5 轮，两侧同名）与 ② 逐件 blob 相等（14 件 sha256 全等）已验；③ 记「回传失败（工作树洁净度）」，按 §八「记账 + 继续」不阻断 |
 
 ## 三件套语义对齐结论
 
