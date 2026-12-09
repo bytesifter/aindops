@@ -459,3 +459,36 @@ gate:
 hosts:
   dirs: [.opencode, .dsh]   # 候选宿主装配面根；含 marker 者为声明面根
   marker: "aindops.yaml"
+
+# ---- 触发面机械信号（change add-trigger-mechanical-signals）----
+# 触碰路径 -> 应加载的触发型规范清单。规则判据仍是根 AGENTS.md §2.2（唯一权威），
+# 本段只承载「路径 -> 文件」的取值数据，[禁止] 当作加载条件的第二份清单（§六.1）。
+# 消费方：skills/_shared/tests/check_trigger_load.py；项目可经声明面覆盖。
+# match 口径：仓库根相对；`dir/` 前缀表目录；`*` 单段通配、`**` 跨段通配。
+# 飞书链接等非路径类触发无触碰面，不入本段（按 §2.2 散文触发词执行）。
+triggers:
+  paths:
+    - match: "skills/**"
+      norms: ["norms/core/AGENTS-skill.md"]
+    - match: "openspec/**"
+      norms: ["norms/flow/AGENTS-workbench.md"]
+    - match: "deploy/**"
+      norms: ["norms/flow/AGENTS-deploy.md"]
+    - match: "dev-notes/issues.md"
+      norms: ["norms/flow/AGENTS-priority.md"]
+    - match: "dev-notes/backlog.md"
+      norms: ["norms/flow/AGENTS-priority.md"]
+    - match: "dev-notes/milestones.md"
+      norms: ["norms/flow/AGENTS-priority.md"]
+    - match: "dev-notes/feature/**"
+      norms: ["norms/flow/AGENTS-test-flow.md"]
+    - match: "articles/**"
+      norms: ["norms/team/AGENTS-article.md"]
+    - match: "docs/**"
+      norms: ["norms/flow/AGENTS-docs-flow.md"]
+    - match: "cli/**"
+      norms: ["norms/core/AGENTS-project.md"]
+    - match: "AGENTS.md"
+      norms: ["norms/core/AGENTS-norm-authoring.md"]
+    - match: "norms/**/AGENTS-*.md"
+      norms: ["norms/core/AGENTS-norm-authoring.md"]

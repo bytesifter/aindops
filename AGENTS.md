@@ -90,6 +90,8 @@
 | 流程层 | `./norms/flow/discard-standards.md` | 受控废弃与只读勘察标准 | 随 skill 分发、活读 |
 | 取值面（不属层） | `./norms/agents-defaults.yaml` | 可迭代取值：工具版本 / 目录布局 / 优先级权重 / 宿主候选 | 各层读取；项目经声明面覆盖 |
 
+> 触发条件的机械信号见 `./norms/agents-defaults.yaml` 的 `triggers:` 段与 `skills/_shared/tests/check_trigger_load.py`（本表仍是加载条件的唯一权威，§六.1；信号只出「应加载清单」，不阻断）。
+
 > `norms/team/README.md` 是团队层目录说明，不属层成员。收口、看管与废弃 skill 的私有执行标准同属流程层（见 §2.3）；集成收口标准见 `./skills/aind-feature-admit/references/integration-standards.md`、验证标准见 `./skills/aind-feature-qualify/references/verify-standards.md`（随 skill 分发；随包标准 [禁止] 复述 norms 规则正文，判据一律指针 / 活读引用，见 `./norms/core/AGENTS-skill.md` §四）。发布能力（未实现，见 `./docs/reference/skill-map.md` §4 占位）。
 
 ## 三、程序项目根 AGENTS.md 角色
