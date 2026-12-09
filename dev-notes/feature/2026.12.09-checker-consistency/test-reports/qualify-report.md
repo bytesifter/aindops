@@ -12,6 +12,7 @@
 - 本轮验证：门禁 `allowed=true`，11 步全走通，分层证据 3 份（unit 2 单位 + systest 1）全绿，无阻塞。
 - 证据：unit/aindops（937 例）、unit/cli（128 例）、systest/aindops（30 例）、static/shell-syntax（rc=0）。
 - 需要你处理 / 异常：无（首轮 unit 因守卫 omission 误红，已修复并重跑，留痕于偏差记账）。
+- 评估器（`aind-feature-assess`）：`recommended_disposition=allow`（引擎 `allowed=true`、`reasons=[]`、`substantive=0`；评估器不做 gate，`allowed` 由本 skill 计算并留痕）。
 
 ## 门禁判定
 
