@@ -3,7 +3,7 @@
   "unit": "aindops",
   "cmd": "python3 skills/_shared/tests/check_core_snapshot.py",
   "rc": 0,
-  "code_fingerprint": "2fbd8a8c80ac54d611c5a8b8e7ba33b091d6fad05a4507b14d20fec1feb13bcc",
+  "code_fingerprint": "6845bf46218c7c424479ddbf0704fa1b10b68357fa6d52f2f87ede1ed41484ca",
   "fingerprint_scheme": "aeba16f6acd1",
-  "ts": "2026-12-09T22:59:13+08:00"
+  "ts": "2026-12-09T23:09:05+08:00"
 }
