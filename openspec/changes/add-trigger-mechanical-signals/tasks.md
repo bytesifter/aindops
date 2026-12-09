@@ -3,7 +3,7 @@
 ## 1. 映射数据
 
 - [ ] 1.1 `norms/agents-defaults.yaml` 新增 `triggers:` 段：`paths` 列表每项含 `match`（仓库根相对 glob，`dir/` 前缀表目录、`*` 单段通配）与 `norms`（规范文件相对路径数组）；覆盖 §2.2 触发层 8 行 + 新增 D-34 的 `AGENTS-norm-authoring.md`（`match: "AGENTS.md"` 与 `"norms/**/AGENTS-*.md"`）；验证：`python -c "import yaml,pathlib;yaml.safe_load(pathlib.Path('norms/agents-defaults.yaml').read_text(encoding='utf-8'));print('ok')"` 输出 ok，且 `python skills/_shared/tests/check_no_loose_defaults.py` rc=0（本段不引入「散落默认值」新红）
-- [ ] 1.2 映射行逐条对照 §2.2 触发行：验证 `python - <<'PY'`（临时脚本）断言 `triggers.paths` 的 `norms` 集合覆盖 `skills/**`、`deploy/**`、`openspec/**`、`dev-notes/**`、`articles/**`、`cli/**`、`norms/**` 七类触碰面，且每项 `norms` 指向的文件真实存在（`os.path.exists`）
+- [ ] 1.2 映射行逐条对照 §2.2 触发行：验证 —— 写一次性脚本 `temp/verify_triggers.py`（提交前删除，判据 `AGENTS-project.md` §5.2 临时资源纪律），断言 `triggers.paths` 的 `norms` 集合覆盖 `skills/**`、`deploy/**`、`openspec/**`、`dev-notes/**`、`articles/**`、`cli/**`、`norms/**` 七类触碰面，且每项 `norms` 指向的文件真实存在；运行 `python temp/verify_triggers.py` 输出 `ok` 后删除该脚本
 
 ## 2. 守卫实现（TDD 配对）
 
