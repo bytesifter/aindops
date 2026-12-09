@@ -13,7 +13,7 @@
 
 | 编号 | 任务 | 关联 | 证据（短指针） | 状态 | 去向 |
 |---|---|---|---|---|---|
-| T-01 | 探讨：运行物交付形态——固定基础镜像（每栈一个，预热一次）+ 启动段拉运行物（锚定 commit + 校验），省去 buildkit 与逐分支镜像 tag。待裁缺口：① 运行物锚定与校验（证据代码指纹链不破）② 运行物仓储与寻址（本仓无通用制品库）③ 拉取失败的早失败语义。测试半已是此形态（runner Job 现编先例），本条实为生产半是否拉齐的裁决；若立项按 M2 改换形态判 M，拟并入 M-23 同场裁决（推翻 D-28「镜像编译保持不变」前提） | D-23, D-28 | deploy/README.md:42（runner Job 现编先例 = 测试半拉取形态）；skills/_shared/references/verification-pipeline.md:22（build = 构建生产镜像现状语义）；norms/flow/AGENTS-deploy.md §十（镜像清单与回收面）；用户口径（2026-12-09 会话）：「基础镜像固定，镜像启动区拉运行物，这样就不需要镜像编译工具了」；受理记因：accept 机械建议合并 D-08（同引 deploy/README.md:42），人否决——对象不同源（D-08 词表收敛 vs 本条交付形态探讨） | 待办 |  |
+| T-01 | 探讨：运行物交付形态——固定基础镜像（每栈一个，预热一次）+ 启动段拉运行物（锚定 commit + 校验），省去 buildkit 与逐分支镜像 tag。待裁缺口：① 运行物锚定与校验（证据代码指纹链不破）② 运行物仓储与寻址（本仓无通用制品库）③ 拉取失败的早失败语义。测试半已是此形态（runner Job 现编先例），本条实为生产半是否拉齐的裁决；若立项按 M2 改换形态判 M，拟并入 M-23 同场裁决（推翻 D-28「镜像编译保持不变」前提） | M-23, D-28 | deploy/README.md:42（runner Job 现编先例 = 测试半拉取形态）；skills/_shared/references/verification-pipeline.md:22（build = 构建生产镜像现状语义）；norms/flow/AGENTS-deploy.md §十（镜像清单与回收面）；用户口径（2026-12-09 会话）：「基础镜像固定，镜像启动区拉运行物，这样就不需要镜像编译工具了」；受理记因：accept 机械建议合并 D-08（同引 deploy/README.md:42），人否决——对象不同源（D-08 词表收敛 vs 本条交付形态探讨） | 待办 |  |
 | T-12 | 跨缝执行手拼 `ssh` 引号脆弱（`find`/`for` 被上层 shell 先解析）（复议触发点：跨缝执行通道技术方案立项时） |  | 上一轮会话 23:19 实测 `syntax error near unexpected token` | 待办 |  |
 | T-72 | 无主 feature 态脏工作含未入库 change 定义长期悬空：`dsh-bf4c3105-6c56` 4 件 = change `fix-contract-test-ns-leak` 全套未入库；`dsh-c51d59cd-9b35` 13 件 = 1 份分析报告 + 5 个 change 目录未入库；两者均无会话、分支已合并、checkout 归属混乱，而 feature 态固化归 `aind-feature-qualify`（环境看管无法固化）（复议触发点：固化归口仍未落地，下一触发点 = aind-feature-qualify 接入 feature 态固化流程时） |  | `git -C D:\code\andops\.agents\worktrees\dsh-bf4c3105-6c56 status --porcelain -uall`（4 件）；`git -C D:\code\andops\.agents\worktrees\dsh-c51d59cd-9b35 status --porcelain -uall`（13 件）；`dev-notes/governance/20261116-211500/report.md:65-67`（W3 / W4 行）；盘点 JSON：两棵 `merged_to_master=true`、无会话归属；查重：F-65（归档 change 的未完成门槛项）对象不同，台账无同族行；**2026-11-19 复议实测（`dev-notes/governance/20261119-124353/report.md`）**：W3 `34f9061c` 4 件逐件 `blob-reachable`（判据① 满足，可乙档）；W4 `1e4e5328` 13 件逐件 `unreachable`（不可还原，降逐对象授权，丢失清单已落报告） | 待办 |  |
 
@@ -26,4 +26,4 @@
 
 
 **最后更新**：2026-12-09
-**版本**：e524
+**版本**：e525
