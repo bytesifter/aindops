@@ -25,6 +25,7 @@
 | F-189 | skill | close / reject 事件 payload 键名与各册 closed_header 不符：ledger-standards §十 给的通用映射（编号 / 一句话 / 关闭依据 / 关闭日）只对 F 册成立，引擎按册取键（D / M / T = 结果 / 一句话 / 依据（change / 理由）/ 日期），按标准表落 D 册 close 即渲染失配 | `skills/_shared/scripts/ledger/ledger.py:1830-1841`（close/reject 按册 closed_header 取 payload 键）；`skills/aind-workitem-register/references/ledger-standards.md` §十（close payload 通用映射）；本轮实测：D-50 close 首落红（precommit 3 findings：结果 / 一句话 / 依据 / 日期 空）、revert `2eaaefde` 后按 D 册键重落 `094e52b8` 过 | 按 §十 键名落 D / M / T 册 close → 投影索引行空列 + precommit 红；红树禁止入库（F-44）挡收口链 | 69 [4,4,3,3,2] | P0 | 待修 |  |
 | F-190 | skill | retype 重放只落目标行、不改写他册行内交叉引用（悬空引用 checker 红），且 update 变更列白名单（状态 / 去向 / 评分 / 优先级）不含 关联——引用重写无合法事件通道，只能以 no-op 变更列附带 关联 变更绕行 | `skills/_shared/scripts/ledger/ledger.py:1810-1812`（retype 重放只处理目标行）；`:1845-1848`（update 按 open_header 全量套用 payload 键）；append 校验「payload 无变更列（状态 / 去向 / 评分 / 优先级）」；本轮实测：T-01 关联悬空 D-23 红，以 no-op 状态列附带 关联 变更通过（`a5690a64`） | retype 后他册行内引用悬空（checker 红）；关联 列修复无合法通道，收口轮每遇带引用的 retype 都要绕行一次 | 49 [3,2,3,1,3] | P2 | 待修 |  |
 | F-191 | skill | check_lifecycle_object_list.py 对冻结 C 实例不豁免：冻结快照按 §4.3 [禁止] 回改，但 checker 无参全查时对历史文件报红（2026.11.30-rename-aindops-surface 的 last_action=recycle 是 B 表 reclaim 收敛前旧词），红无法通过回改消解 | `skills/_shared/tests/check_lifecycle_object_list.py`（无参全查输出：2026.11.30 文件 objects[3] last_action 未在 B 表声明：recycle）；`skills/_shared/references/lifecycle-object-contract.md` §4.3（归档后的 C 实例是冻结快照 [禁止] 回改）；本轮 admit 实测（2026-12-09） | 全查面恒红：冻结文件不可回改 vs checker 不豁免冻结面，收口套件若接入该 checker 将永久无法绿 | 40 [2,1,3,1,4] | P2 | 待修 |  |
+| F-192 | 规范 | naming 迭代引入 2 处术语对撞与词表 §四 新词准入自违约，design 面术语收敛亦未闭合（I-1：`通道` 在安全红线同节双义、机器键 `CARRIER` 被标「执行载体」、词表 §四 五个限定词未登记；I-2：`system-model.md` §7「承载形态」与 §3 同词异义、§2 等处旧名未同步）。 | `norms/core/safety-redlines.md:68`（「选定一个通道后 [禁止] 混用」）、`:71-74`（三条删除通道）；`norms/flow/readiness-standards.md:69`（`CARRIER` 标「执行载体」）；`norms/core/AGENTS-glossary.md:77-80`（一术语一概念 + 同词多义限定 + 新词准入，五个限定词未在表中登记）；`docs/architecture/system-model.md:104`（§7「承载形态」）、`:48`（§3 承载形态列）、`:56`（「载体」术语）、`:13`（§2 载体）；来源 `dev-notes/governance/20261210-094842/report.md:220-221`（I-1 / I-2）。 | 同一词在安全红线与词表纪律内双义、词表首日样本即违自设纪律，作者无法判定该用哪一名；docs 架构篇「承载形态」与「载体」双名并行，术语收敛不可复核。 | 40 [2,3,1,1,3] | P2 | 待修 | `converge-glossary-term-admission`（拟立；范围 = 消解「通道」/ `CARRIER`/「承载形态 vs 载体」三类对撞，补登五个限定词并同步 docs 架构篇命名）。 |
 
 
 
@@ -212,4 +213,4 @@
 
 
 **最后更新**：2026-12-10
-**版本**：e604
+**版本**：e605
