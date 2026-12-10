@@ -138,6 +138,14 @@
 
 - T2 证据入库前复跑结论：本批收口产物（归档 + 报告 + C 更新 + 副本再生）全部落在绿树上，无红树证据入库。
 
+### T2 执行记录（2026-12-10 09:57 追加）
+
+- **更正**：上表「T2 前复跑」行的时刻记 `10:05` 为误写（未实测）；三册台账 / 规范 / 快照复跑实际发生在**本报告落盘前**（约 09:55–09:58，随 T1 提交 `fa453479` 入库）。结论（全 rc=0）与判定不变，仅时刻字样更正。
+- **就绪门尝试记录**（出口 `ssh -o BatchMode=yes -o ConnectTimeout=10..15 root@10.126.126.1`）：09:03（`omen` 回环探测**成功**，随后即断）→ 09:11 / 09:23 / 09:24 / 09:47 / 09:57 全部 `Connection timed out`。目标机全程不可预期可达，T2 无法开始。
+- **T2 隔离工作树**：`~/.aindops/worktrees/andops/master-t2-20261210-094842` **未创建**（目标机不可达；不得在不可达机器上留半成品）。
+- **T2 证据**：无 `runs/` 原始件、无 `evidence/` 层证据入库；不存在「已收集未回传」件。
+- **结论**：T2 记 `not_executed`（就绪门未过），非豁免、非不适用；不阻断收口（`integration-standards.md` §八 / `AGENTS-deploy.md` §七）。**下一轮恢复目标机后必须重跑**：`delivery` 三层全跑（`unit` → `build` / `up` → `systest` / `e2e`），证据落下一代同时刻档案袋并回传。
+
 ## 生命周期对象清单
 
 > 权威 = `skills/_shared/references/lifecycle-object-contract.md` §四；本轮实例行 = `dev-notes/governance/20261210-094842/lifecycle.json`（31 行）与 5 份迭代 `lifecycle.json` 的更新版；state 用 §4.2 闭集，action 用 §三 B 表。
