@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/gate-contract.md @ b2e2e46dade5 -->
+<!-- andops:snapshot from norms/core/gate-contract.md @ b05939a250f2 -->
 # 门禁模块契约（worktree_gate.py）
 > 类型：**契约**
 

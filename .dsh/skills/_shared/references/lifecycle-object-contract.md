@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ 49472dbed02e -->
+<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ 812ce6895149 -->
 # 生命周期对象契约（lifecycle-object-contract）
 > 类型：**契约**
 
