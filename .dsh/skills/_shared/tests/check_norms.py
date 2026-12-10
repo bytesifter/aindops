@@ -34,6 +34,7 @@ CHECKS = [
     ("norm-shall-must", "⑦ 散文无 SHALL/MUST", "根 AGENTS.md §六.3 模态标记统一"),
     ("norm-en-emphasis", "⑦ 无中英夹杂强调词", "语言政策 §四 禁止中英文夹杂"),
     ("norm-platform-hint", "⑤ 环境示例平台提示（advisory）", "根 AGENTS.md §六.6 规范事实纪律"),
+    ("norm-path-existence", "⑫ 规范事实断言（仓内路径存在性）", "根 AGENTS.md §六.6 规范事实纪律 + §六.4 引用格式"),
     ("norm-ref-direction", "⑪ 跨层承载引用清单（v1 半机械，advisory）", "根 AGENTS.md §六.4 引用格式（引用方向条件）"),
     ("skill-discipline-header", "⑧ skill 标准文件纪律头完整性", "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"),
     ("skill-restatement", "⑨ skill 复述回潮（关键词行须同现指针句）", "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"),
@@ -112,7 +113,18 @@ RE_POINTER_SENT = re.compile(r"AGENTS-[a-z]+\.md|AGENTS\.md|norms/|§")
 RE_SKILL_NORM_REF = re.compile(r"(?:\./norms/|\.\./norms/)?(AGENTS-[a-z]+\.md)")
 RE_SKILL_ROOT_REF = re.compile(r"(?:\.\./|\'|\")?AGENTS\.md")
 # skill 计数声明（mode-matrix.md 导语形态：「N 个 `aind-*` skill」）
+SKILL_COUNT_DECLARATION = "docs/reference/mode-matrix.md"
 RE_SKILL_COUNT = re.compile(r"([0-9]+)\s*个\s*`aind-\*`\s*skill")
+# 规范正文的仓内路径断言（§六.6 规范事实纪律）：只认明确仓内前缀，外置层 / 示例 / 退役层另档
+_PATH_PREFIXES = ("norms/", "skills/", "docs/", "cli/", "deploy/", "dev-notes/", "openspec/")
+_PATH_EXTERNAL_LAYERS = ("norms/project/",)                      # 落点在项目仓，不在本仓
+_PATH_DOWNSTREAM_LAYOUTS = ("docs/api-reference/",)              # 下游项目文档类型落点（非本仓产物）
+_PATH_LEGACY_NAMES = ("deploy/.env",)                            # 已删除的第二配置源别名（历史说明）
+_PATH_LEGACY_LAYERS = ("norms/business/", "norms/defaults/")     # 退役层名（只允许迁移记录）
+_RE_PATH_EXAMPLE = re.compile(r"示例|示范|例如|如\s|如`")
+_RE_PATH_TOKEN = re.compile(r"`([^`\n]{3,140})`")
+_RE_PATH_LINE_SUFFIX = re.compile(r":[0-9-]+$")
+NORM_PATH_SEVERITY = "error"  # 首版 warning 已收敛（白名单外 0 条），见 guard-norm-fact-claims 4.3
 # 复述回潮的标题豁免：标题行是主题命名，非判据正文（复用上方 RE_MD_HEADING 定义）
 
 
@@ -618,16 +630,16 @@ def check_skill_count_consistency(norm_root: Path, skills_dir: Path, findings):
     判据：`norms/core/AGENTS-skill.md` §7.2（`docs/reference/mode-matrix.md` 是唯一投影，
     [禁止] 在规范文件维护第二份清单或计数）。声明位取 mode-matrix 导语的「N 个 `aind-*` skill」。
     """
-    mm = norm_root / "docs" / "reference" / "mode-matrix.md"
+    mm = norm_root / SKILL_COUNT_DECLARATION
     if not mm.is_file():
         add(findings, "skill-count-consistency", mm, norm_root, 1,
-            "mode-matrix.md 缺失（skill 计数声明的唯一投影不存在）", "error")
+            "skill 计数声明位缺失（降级为 note：本仓之外的规范体系可不带该声明）", "note")
         return
     m = RE_SKILL_COUNT.search(read_text(mm))
     if not m:
         add(findings, "skill-count-consistency", mm, norm_root, 1,
-            "mode-matrix.md 导语未声明 skill 计数（无法核对；声明形态 = 「N 个 `aind-*` skill」）",
-            "error")
+            "声明位存在但未声明 skill 计数（降级为 note；声明形态 = 「N 个 `aind-*` skill」）",
+            "note")
         return
     declared = int(m.group(1))
     actual = 0
@@ -639,6 +651,53 @@ def check_skill_count_consistency(norm_root: Path, skills_dir: Path, findings):
 
 
 _MAPPED = {c[0] for c in CHECKS}
+
+
+def _norm_path_bases(root: Path):
+    return [root, root / "norms", root / "norms" / "core", root / "norms" / "flow",
+            root / "norms" / "team", root / "skills" / "_shared"]
+
+
+def _norm_path_exists(root: Path, rel: str) -> bool:
+    return any((base / rel).exists() for base in _norm_path_bases(root))
+
+
+def check_norm_path_existence(root: Path, files, findings):
+    """规范正文列出的仓内产物路径 [必须] 存在（判据 §六.6 规范事实纪律）。
+
+    只断言明确仓内前缀（norms / skills / docs / cli / deploy / dev-notes / openspec）
+    的反引号 token；外置层（`norms/project/`）跳过；退役层名（`norms/business/`、
+    `norms/defaults/`）只记 note（迁移记录合法）；行内含「示例 / 示范 / 例如 / 如」
+    按示例豁免。解析基址：仓根 / norms / 各层 / skills/_shared。
+    """
+    for path in files:
+        for no, line, infence in iter_lines(read_text(path)):
+            if infence or _RE_PATH_EXAMPLE.search(line):
+                continue
+            for token in _RE_PATH_TOKEN.findall(line):
+                raw = token.strip()
+                if "#" in raw:
+                    raw = raw.split("#")[0]
+                raw = _RE_PATH_LINE_SUFFIX.sub("", raw).strip()
+                if not raw.startswith(_PATH_PREFIXES):
+                    continue
+                if ".." in raw:
+                    continue  # 省略号 / 路径穿越形态（`skills/...` 之类占位），非可断言路径
+                if any(ch in raw for ch in ("<", ">", "*", "…", "{", "}", "$")) or " " in raw:
+                    continue
+                rel = raw.lstrip("./")
+                if rel.startswith(_PATH_LEGACY_LAYERS):
+                    add(findings, "norm-path-existence", path, root, no,
+                        f"退役层名仍在引用（仅允许作迁移记录）：{raw}", "note")
+                    continue
+                if rel.startswith(_PATH_EXTERNAL_LAYERS) or rel.startswith(_PATH_DOWNSTREAM_LAYOUTS):
+                    continue
+                if rel in _PATH_LEGACY_NAMES:
+                    continue
+                if _norm_path_exists(root, rel):
+                    continue
+                add(findings, "norm-path-existence", path, root, no,
+                    f"规范正文引用的仓内路径不存在：{raw}", NORM_PATH_SEVERITY)
 
 
 def add(findings, check_id, path: Path, root: Path, line: int, issue: str, severity: str):
@@ -722,6 +781,7 @@ def main() -> int:
     check_en_emphasis(root, files, findings)
     check_platform_hint(root, files, findings)
     check_ref_direction(root, files, findings)
+    check_norm_path_existence(root, files, findings)
 
     if not args.skip_skill_checks:
         skills_dir = Path(args.skills_dir).resolve() if args.skills_dir else root / "skills"

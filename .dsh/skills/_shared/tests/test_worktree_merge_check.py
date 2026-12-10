@@ -2929,3 +2929,39 @@ def test_fingerprint_excludes_resolve_from_mirror_root(tmp_path):
     assert tuple(mod.FINGERPRINT_EXCLUDES) == ("zzz-mirror",)
     assert mod.fingerprint_scheme() == worktree_merge_check.fingerprint_scheme(
         excludes=("zzz-mirror",))
+
+def test_machine_pinning_scans_specs(tmp_path):
+    """specs 持久条目纳入扫描面（source=spec），本仓无 specs 时不产生信号。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git)
+    _write(tmp_path, "openspec/specs/target-binding/spec.md",
+           "# 目标绑定\n\n- 目标机 = 115\n- 另有一条纯机制表述：目标机取声明面 active\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "spec")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    items = r["machine_pinning"]["items"]
+    assert [(i["source"], i["change"], i["line"]) for i in items] == [("spec", "", 3)]
+
+
+def test_machine_pinning_declaration_exempts(tmp_path):
+    """`.openspec.yaml` 的 machine_scope: pointer 声明优先于名字正则豁免。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git, tasks_text="- [ ] 1.1 目标机 = 115\n")
+    _write(tmp_path, "openspec/changes/close-qualify-gaps/.openspec.yaml",
+           "schema: spec-driven\ncreated: 2026-12-09\nskip_specs: true\nmachine_scope: pointer\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "declare")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    mp = r["machine_pinning"]
+    assert mp["items"] == []
+    assert mp["exempted_changes"] == ["close-qualify-gaps"]
+    assert mp["exempted_via"] == {"close-qualify-gaps": "declaration"}
+
+
+def test_machine_pinning_name_fallback_records_via(tmp_path):
+    """名字兜底豁免记 via=name，供 assess 复核。"""
+    git = _git_repo(tmp_path)
+    _pin_change(tmp_path, git, name="rebind-machine-115",
+                tasks_text="- [ ] 1.1 目标机指针翻至 115\n")
+    r = worktree_merge_check.judge(tmp_path, expected_fingerprint=FP)
+    assert r["machine_pinning"]["exempted_via"] == {"rebind-machine-115": "name"}

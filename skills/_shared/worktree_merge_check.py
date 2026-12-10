@@ -115,16 +115,18 @@
     [禁止] 把块当豁免依据：不参与判定、不是豁免通道——阻断判定唯一权威仍是
     allowed / reasons；非测试拦点（如分支绑定违规）单独存在时块照常填充但**不是
     修复指引**（修复动作唯一权威仍是 reasons）。
-    machine_pinning 为机器取值声明面化信号（advisory，change add-machine-pinning-guard，
-    design D2/D3）：机械只出**原始信号**——扫描携带 change 的工件（proposal / design /
-    tasks）逐行命中「机器式数字（词边界的三位 1xx / 2xx）∧ 机器关键词（目标机 /
-    部署机 / 机器 / host）」记条目 {change, file, line, text, dated}；行内含日期锚
-    （YYYY-MM-DD）则 dated=true（历史事实形态，语义层从宽）。白名单豁免：change 名含
-    machine / rebind / repoint（指针主题，机器名即其主题）与 dev-notes/ 路径
-    （exempted_changes 列出）。**条目不等于违规**：「将来时指令 vs 过去时事实」的
-    合规判定交 aind-feature-assess（gate-rubric；判据权威 `./norms/flow/AGENTS-deploy.md`
-    §九 三态口径）。本字段 fail-open：独立 advisory 字段，不进 reasons / notes、
-    不影响 allowed，调用方 [必须] 随报告透出。
+    machine_pinning 为机器取值声明面化信号（advisory，change add-machine-pinning-guard /
+    extend-machine-pin-scope）：机械只出**原始信号**——扫描携带 change 的工件
+    （proposal / design / tasks，按 change 目录枚举）与 `openspec/specs/**` 持久条目
+    （`source` 标 `change` / `spec`）逐行命中「机器式数字（词边界的三位 1xx / 2xx）∧
+    机器关键词（目标机 / 部署机 / 机器 / host）」记条目 {change, file, source, line,
+    text, dated}；行内含日期锚（YYYY-MM-DD）则 dated=true（历史事实形态，语义层从宽）。
+    豁免顺序：①`.openspec.yaml` 的 `machine_scope: pointer` 声明（`exempted_via` 记
+    `declaration`）②change 名含 machine / rebind / repoint（记 `name`，兜底可复核）；
+    豁免名单见 `exempted_changes` / `exempted_via`。**条目不等于违规**：「将来时指令 vs
+    过去时事实」的合规判定交 aind-feature-assess（gate-rubric；判据权威
+    `./norms/flow/AGENTS-deploy.md` §九 三态口径）。本字段 fail-open：独立 advisory
+    字段，不进 reasons / notes、不影响 allowed，调用方 [必须] 随报告透出。
 """
 
 import argparse
@@ -1905,43 +1907,100 @@ _RE_MACHINE_KEYWORD = re.compile(r"目标机|部署机|机器|host", re.IGNORECA
 _RE_DATE_ANCHOR = re.compile(r"\d{4}-\d{2}-\d{2}")
 _RE_POINTER_THEME = re.compile(r"machine|rebind|repoint", re.IGNORECASE)
 _PIN_ARTIFACTS = ("proposal.md", "design.md", "tasks.md")
+_RE_MACHINE_SCOPE = re.compile(r"^\s*machine_scope\s*:\s*([A-Za-z0-9_-]+)\s*$", re.M)
+_SPECS_DIR = "openspec/specs"
+
+
+def _list_at(dirpath, rel_dir, ref="HEAD"):
+    """列出 `rel_dir` 下文件（仓库根相对路径）；ref 非工作树 HEAD 时用 ls-tree。"""
+    if ref not in (None, "", "HEAD"):
+        out = _git_ok(dirpath, ["ls-tree", "-r", "--name-only", str(ref), rel_dir]) or ""
+        return [line.strip().replace("\\", "/") for line in out.splitlines() if line.strip()]
+    root = Path(dirpath) / rel_dir
+    if not root.is_dir():
+        return []
+    return [
+        str(path.relative_to(dirpath)).replace("\\", "/")
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    ]
+
+
+def _machine_scope_at(dirpath, change, ref="HEAD"):
+    """读 change `.openspec.yaml` 的 `machine_scope` 声明值（缺省 None）。"""
+    text = _read_at(dirpath, f"openspec/changes/{change}/.openspec.yaml", ref)
+    if not text:
+        return None
+    match = _RE_MACHINE_SCOPE.search(text)
+    return match.group(1).lower() if match else None
+
+
+def _machine_pin_scan(text):
+    """逐行扫机器取值信号：行内机器式数字 ∧ 机器关键词 -> 条目。"""
+    hits = []
+    for no, line in enumerate(text.splitlines(), start=1):
+        if _RE_MACHINE_NUMBER.search(line) and _RE_MACHINE_KEYWORD.search(line):
+            hits.append({
+                "line": no,
+                "text": line.strip(),
+                "dated": bool(_RE_DATE_ANCHOR.search(line)),
+            })
+    return hits
 
 
 def machine_pinning_findings(dirpath, carried, ref="HEAD"):
-    """扫携带 change 工件的机器取值疑似硬编码**信号**（advisory，非判定）。
+    """扫携带 change 工件与 `openspec/specs/**` 的机器取值疑似硬编码**信号**（advisory，非判定）。
 
-    对每个携带 change（指针主题豁免）逐行扫 `openspec/changes/<name>/` 下
-    proposal / design / tasks：行内机器式数字 ∧ 机器关键词 -> 条目；日期锚标注
-    `dated`（历史事实形态）。返回 `{"items": [...], "exempted_changes": [...]}`；
-    文件读不到 / 解析异常逐项跳过（fail-open）。**条目不等于违规**——合规判定
-    （将来时指令 / 过去时事实）由 aind-feature-assess 按规范口径语义判定。
+    豁免顺序（change add-machine-pinning-guard / extend-machine-pin-scope）：
+    ① `.openspec.yaml` 显式声明 `machine_scope: pointer`（`exempted_via` 记 `declaration`）
+    ② change 名匹配指针主题正则（记 `name`，兜底、可复核）。
+    工件清单由 change 目录枚举（限 proposal / design / tasks 命名）；specs 目录存在时
+    扫描其 `*.md` 持久条目（`source: spec`）。行内机器式数字 ∧ 机器关键词 -> 条目，
+    日期锚标注 `dated`（历史事实形态）。文件读不到 / 解析异常逐项跳过（fail-open）。
+    返回 `{"items": [...], "exempted_changes": [...], "exempted_via": {...}}`。
+    **条目不等于违规**——合规判定（将来时指令 / 过去时事实）由 aind-feature-assess 按规范口径语义判定。
     """
     items = []
     exempted = []
+    exempted_via = {}
     for name in carried:
+        scope = _machine_scope_at(dirpath, name, ref)
+        if scope == "pointer":
+            exempted.append(name)
+            exempted_via[name] = "declaration"
+            continue
         if _RE_POINTER_THEME.search(name):
             exempted.append(name)
+            exempted_via[name] = "name"
             continue
-        for artifact in _PIN_ARTIFACTS:
-            rel = f"openspec/changes/{name}/{artifact}"
-            if "dev-notes/" in rel:  # 白名单路径（防御性：当前扫域不涉 dev-notes）
-                continue
+        listed = [
+            rel for rel in _list_at(dirpath, f"openspec/changes/{name}", ref)
+            if Path(rel).name in _PIN_ARTIFACTS
+        ]
+        candidates = listed or [
+            f"openspec/changes/{name}/{artifact}" for artifact in _PIN_ARTIFACTS
+        ]
+        for rel in candidates:
             try:
                 text = _read_at(dirpath, rel, ref)
             except Exception:
                 continue  # fail-open：单个工件读不出不拖垮信号面
             if not text:
                 continue
-            for no, line in enumerate(text.splitlines(), start=1):
-                if _RE_MACHINE_NUMBER.search(line) and _RE_MACHINE_KEYWORD.search(line):
-                    items.append({
-                        "change": name,
-                        "file": rel,
-                        "line": no,
-                        "text": line.strip(),
-                        "dated": bool(_RE_DATE_ANCHOR.search(line)),
-                    })
-    return {"items": items, "exempted_changes": exempted}
+            for hit in _machine_pin_scan(text):
+                items.append({"change": name, "file": rel, "source": "change", **hit})
+    for rel in _list_at(dirpath, _SPECS_DIR, ref):
+        if not rel.endswith(".md"):
+            continue
+        try:
+            text = _read_at(dirpath, rel, ref)
+        except Exception:
+            continue
+        if not text:
+            continue
+        for hit in _machine_pin_scan(text):
+            items.append({"change": "", "file": rel, "source": "spec", **hit})
+    return {"items": items, "exempted_changes": exempted, "exempted_via": exempted_via}
 
 
 def _master_ahead_commits(dirpath):

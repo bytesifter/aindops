@@ -224,3 +224,29 @@ def test_evidence_grammar_violation_is_red():
     findings = _body(text)
     assert any("证据行语法不符" in f for f in findings), findings
 
+
+GOVERNANCE_HEADINGS = ("要点", "总览", "候选对象（未合并）", "派生残留（无主）",
+                       "已合并载体残留（无主）", "结果")
+
+
+def _write_governance_report(path, headings):
+    lines = ["# 治理报告", ""]
+    for head in headings:
+        lines += [f"## {head}", "", "内容", ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def test_governance_report_mode_green(tmp_path):
+    schema = crs.parse_schema(crs.SCHEMA_DIR / "governance.md")
+    report = tmp_path / "report.md"
+    _write_governance_report(report, GOVERNANCE_HEADINGS)
+    findings = crs.check(schema, crs.parse_markdown(report), require_all=False, require_nonempty=True)
+    assert not findings
+
+
+def test_governance_report_mode_red_without_result(tmp_path):
+    schema = crs.parse_schema(crs.SCHEMA_DIR / "governance.md")
+    report = tmp_path / "report.md"
+    _write_governance_report(report, GOVERNANCE_HEADINGS[:-1])
+    findings = crs.check(schema, crs.parse_markdown(report), require_all=False, require_nonempty=True)
+    assert any("缺必填小节：结果" in f for f in findings)

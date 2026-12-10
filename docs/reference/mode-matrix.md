@@ -1,4 +1,4 @@
-# mode 矩阵
+﻿# mode 矩阵
 
 ## 1. 定位与读者
 
@@ -47,7 +47,7 @@
 - 基础设施线已标 `环境.基础设施`，不把「机器」当整个基础设施。
 - 入口 `deploy.sh` 不是 skill，不在此表。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-12-06
 **版本**：1.3.0
 **相关文件**：[../technical/mode-system/README.md](../technical/mode-system/README.md)、[../architecture/system-model.md](../architecture/system-model.md)、[loops.md](loops.md)
 

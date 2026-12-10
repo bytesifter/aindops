@@ -220,6 +220,12 @@
 - 本地执行侧：树根 / 源码树下的**未跟踪散落件**（不在 `temp/` 与受管面）按 `norms/core/AGENTS-project.md` §5.2 判「违规落点」，同样入本表只读清单；本 skill [禁止] 删除。
 - 验收：下一轮报告该条状态 [必须] 前进（`已处置` 或 `保留（人判）`），[禁止] 连续两轮同值且无原因。
 
+## 结果
+
+- **本轮结论**：<一句话结论（固化 / 清理 / 回收 的落定状态）>
+- **处置计数**：固化 <N> / 清理 <N> / 回收 <N> / 保留 <N> / 卡死 <N>
+- **遗留项**：<下轮处理 / 需人工介入 / 无>
+
 ## 图例
 
 - 短把手：M = <master worktree 完整路径>；W1 = <完整路径>；W2 = <完整路径> …
@@ -238,6 +244,7 @@
 - **幽灵会话（工作树已不在磁盘）**：**契约小节**——数据面 = 盘点 JSON 的 `ghost_sessions`；`ghost_sessions_source ∈ observed / partial:<原因> / unobserved:<原因>`，未观测记「**未观测（原因）**」、[禁止] 记「空集」；归档前置 = `session_dir_present=true`，否则记 `blocked-host` 交 `aind-feature-discard`；空集也 [必须] 落行。
 - **stash 残留**：**契约小节**——数据面 = 盘点 JSON 的 `stashes`；「可还原」判据指针 `../../_shared/references/safety-redlines.md` §三，不可还原 [必须] 附因；空集也 [必须] 落行。
 - **动作结果**：各小节按动作逐对象填写（证据）；`git branch -d` 失败 → 记「异常」。
+- **结果**：动手后补落；结论一句 + 处置计数 + 遗留项。结果节非空是完成前置（判据 `../../references/report-contract.md` §五），写完 [必须] 以 `check_report_schema.py --type governance --report <本报告>` 复核。
 - **会话面增量轮**：`inventory_scope=sessions` 时，非会话小节逐节记「不适用（会话面增量：本轮未扫描 / 未观测）」，[禁止] 留空或写全量结论；`## 会话回收` 与 C 表照常填。
 - **应用制品 / 缓存占用**：机器岗占用画像（线下）与本 skill 分支台账合并分析、给出建议；[必须] 人工确认后才经入口 `prune` 清理，本 skill 不自动删。
 - **短把手**：`M` = master；`W1/W2…` = 迭代 worktree；完整路径**只在「图例」出现一次**；图例**随每份报告自带**（快照自洽），不复用跨报告编号。
@@ -245,6 +252,8 @@
 - **报告 [必须] 独立于被删除的会话存在**；**总览节在动手（含删会话）前先落盘**，结果节动手后补落。
 
 ## 版本记录
+
+- 2026-12-09：新增 `## 结果` 节（动作结果之后、图例之前）；schema 重写为交接契约（必填 6 节 + 可选长尾节 + 三表对齐本骨架）（change align-governance-report-shape）。
 
 - 2026-12-06：新增「幽灵会话（工作树已不在磁盘）」契约小节（位置在「已归档会话（可删候选）」之后、「目标机游离工作树」之前；数据面 `ghost_sessions` / `ghost_sessions_source`；change fix-worktree-session-attribution）。
 
