@@ -52,7 +52,7 @@
 
 ### D3 契约补注「冻结面按别名解析」
 
-在 `lifecycle-object-contract.md` §4.3「归档后的 C 实例是冻结快照」条下补一句：冻结实例的 `last_action` / `next_action` 可含 B 表历史名，按检查器别名表归一后视为合法；别名表只收有历史实例证据的映射，[禁止] 用于新写实例。理由：让「契约禁止回改」与「checker 要求闭集」不再两说并存，避免下一轮重复裁决。
+在核心层权威 `norms/core/lifecycle-object-contract.md` §4.3「归档后的 C 实例是冻结快照」条下补一句：冻结实例的 `last_action` / `next_action` 可含 B 表历史名，按检查器别名表归一后视为合法；别名表只收有历史实例证据的映射，[禁止] 用于新写实例。`skills/_shared/references/` 同名文件是生成快照（[禁止] 手改），经 `sync_core_snapshot.py` 再生；`.dsh/` 镜像经 `local_copy_sync.py` 同步。理由：让「契约禁止回改」与「checker 要求闭集」不再两说并存，避免下一轮重复裁决。
 
 ## Risks / Trade-offs
 

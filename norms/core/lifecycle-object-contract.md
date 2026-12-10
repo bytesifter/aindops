@@ -201,6 +201,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 同一行只推进 `state` 与 `last_action`；`blocked` 原因 [必须] 保留在 `blocked` 字段，[禁止] 改写历史语义。
 - 归档后的 C 实例是**冻结快照**：[禁止] 回改；推进只发生在**归档前**的活跃实例上。
+- **冻结实例的历史动作名按别名解析**（F-191）：终态行（`reclaimed` / `deleted` / `archived` / `kept` / `not_applicable`）的 `last_action` / `next_action` 可含 B 表历史名（首例 `recycle` → `reclaim`），检查器按别名表归一后视为合法；别名表只收有历史实例证据的映射，[禁止] 用于新写实例或非终态行。
 - 推进动作 [禁止] 新增第五类 owner：仍只经 `audit` / `delete` 两个既有动作。
 
 ### 4.2 状态闭集
