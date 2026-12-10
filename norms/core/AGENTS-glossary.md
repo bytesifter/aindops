@@ -1,7 +1,7 @@
 ﻿# AGENTS-glossary.md 体系名词索引
 
 > 本文件是**体系名词的唯一索引**（**指针式**）：每条只写「术语 + 概念类型 + 一句话辨识 + 权威指针（文件 + §锚）」，**不复述定义正文**（§六.7 主题单一权威）。定义正文一律在各自权威文件内维护。
-> 归属：**核心层**；加载条件：无条件（横切，见 `../AGENTS.md` §二）。
+> 归属：**核心层**；加载条件：无条件（横切，见 `./AGENTS.md` §二）。
 > 类型：**规范正文**
 
 ## 一、概念类型
@@ -19,7 +19,7 @@
 | 阶段 | 轴（流程·粗） | 全流程的 4 个大段 | `./docs/charter.md` §三 |
 | 环节 | 轴（流程·细） | 阶段内的 7 个执行步骤 | `./docs/charter.md` §三 |
 | 回边 | 轴（流程·机制） | 反馈 / 演进，闭合环路 | `./docs/charter.md` §三 |
-| 分层 | 轴（结构·放置） | 东西放在哪一类（加载 / 文档 / 测试 / 文章） | `./norms/core/AGENTS-docs.md` §1.8、`../AGENTS.md` §二、`./norms/core/AGENTS-test.md` §一 |
+| 分层 | 轴（结构·放置） | 东西放在哪一类（加载 / 文档 / 测试 / 文章） | `./norms/core/AGENTS-docs.md` §1.8、`./AGENTS.md` §二、`./norms/core/AGENTS-test.md` §一 |
 | 细化链 | 轴（产物·顺序） | 愿景→架构→技术方案→change→代码 | `./norms/core/AGENTS-project.md` §6.3 |
 | 人工测试 | 概念 | 验证环节的非自动子层 | `./docs/charter.md` §三 |
 | 技能 | 概念 | 可承载的工程能力颗粒 | `./docs/charter.md` §四 |
@@ -67,7 +67,7 @@
 
 **分层**回答"放在哪一类"（结构 / 放置），**细化链**回答"从抽象到具体的顺序"（产物 · 顺序）——两者是**不同坐标**，不可互称：
 
-- **分层权威**：`./norms/core/AGENTS-docs.md` §1.8（文档分层）、`../AGENTS.md` §二（加载分层）。
+- **分层权威**：`./norms/core/AGENTS-docs.md` §1.8（文档分层）、`./AGENTS.md` §二（加载分层）。
 - **细化链权威**：`./norms/core/AGENTS-project.md` §6.3（愿景→架构→技术方案→change→代码）。
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
@@ -92,5 +92,5 @@
 | 迭代载体 | 限定词 | 迭代的分支 / 工作树 / git 对象；回收对象，[禁止] 指 skill / entry / CLI | 见 `./norms/flow/AGENTS-deploy.md` §五、§八（术语辨识句已本地完整表述） |
 
 **最后更新**：2026-12-10
-**版本**：1.10
-**相关文件**：../AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-project.md
+**版本**：1.11
+**相关文件**：./AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-project.md

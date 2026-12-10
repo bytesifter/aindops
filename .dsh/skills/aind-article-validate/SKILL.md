@@ -1,6 +1,6 @@
----
+﻿---
 name: aind-article-validate
-version: 0.4.3
+version: 0.4.4
 description: "技术文章校验（多源独立评审）：默认依项目本地规范校验（运行时经项目根 AGENTS.md 抽取规则集），可选按配置注册的外部平台标准（CSDN 等网页）独立评审打分。每源独立报告、不混合分数。当用户要检查/校验/审查一篇技术文章（markdown）质量、发布前自检、或按指定平台标准做发布评审时使用。反触发：非 markdown 文档、纯代码文件、配置文件不校验。"
 metadata:
   requires:
@@ -28,7 +28,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `validate` | 能力 | 知识 | observe→assess | — | — | report |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -61,7 +61,7 @@ metadata:
 - **[门禁] 源选择**：读本目录 `sources.yaml` 确定所选源（用户显式 `--sources`；默认 `norm`；`all` = norm + 全部 url 源）；**本地源**读项目根 `AGENTS.md`（唯一入口）定位规范体系、判定项目类型、按路由表确定适用规范集，不假设任何具体规范文件名；**URL 源**逐个 `webfetch` 抓取源文本，失败或解析不到正文 → 该源报告标注「抓取/抽取失败」，不阻塞其他源；本地源规范缺位 → 声明缺位即停（见停止）；待校验文章路径未指定时，仅当当前项目确实存在 `articles/` 或 `docs/` 时作可选兜底扫描，两者皆无则提示用户提供路径。
 - **[义务] 规则集抽取 + 缓存（每源一份）**：本地源以适用规范文件为抽取输入；URL 源把抓取文本写入缓存根临时文件（`<缓存根>/fetched-<源名>.txt`）；先查缓存再按需抽取（`cache.py get/put`，命中打印路径 exit 0，未命中打印 MISS exit 1）；规则集 schema（schema_version 2）每条规则**必引「规范依据（文件 + 节）」**——`mode=machine` 须映射到原语目录中的 `primitive` + `params`，`mode=llm` 为语义判定清单项；无法映射到任何原语的规则回落 `mode=llm` 并追加 `coverage_gaps`（`{id, reason, norm}`），报告显式列出，[禁止] 静默丢弃；`dimension` 取值随源，不强制映射固定四维；缓存 key = sha256(抽取输入 + `SKILL.md` 哈希 + `engine.py` 的 `ISA_VERSION`)，缓存根 `~/.cache/opencode/skill-cache/aind-article-validate/`（`$XDG_CACHE_HOME` 优先），不写 skill 目录；**规则集溯源（F-57）**：缓存条目按 `sha256(ruleset)` 版本化保留（`<source-key>-<ruleset-hash>.json` + latest 指针），`source_hash` 记抽取输入 key、`ruleset_hash` 记规则集内容哈希；同源两次抽取结果不同时保留两份条目、报告写明所用哈希，[禁止] 以覆盖写使差异不可见；复跑指定哈希时 `cache.py get --ruleset-hash <hash>` 命中对应副本。
 - **[义务] L1 格式合规（确定性）**：运行 `engine.py`（绝对路径）传规则集，只执行 `mode=machine` 机械规则；解析输出 `findings`（含 `dimension/rule/severity/issue/line/norm/fixable`）与 `coverage_gaps`。
-- **[义务] L2 内部质量（AI 判断）**：依据规则集中内部质量类规则（`mode=llm` 项 + 抽取到的结构/事实纪律要求）逐项评估，子维度与判定来源随抽取结果不预设固定映射；每项输出 `子维度 / 判断(达标/部分/缺失) / 依据(引用文章具体位置)`，给依据而非纯打分，允许人工覆核。密度 / 节奏类判定（coverage_gaps 记回落者）[必须] 附指纹计数（如每千字密度、同款开场段数），跨篇引用类判定 [必须] 附被引定位（篇 + 节 + 原句）——结论引用可复核事实，不悬空（判据见 ../../norms/team/AGENTS-article.md §3.5）。
+- **[义务] L2 内部质量（AI 判断）**：依据规则集中内部质量类规则（`mode=llm` 项 + 抽取到的结构/事实纪律要求）逐项评估，子维度与判定来源随抽取结果不预设固定映射；每项输出 `子维度 / 判断(达标/部分/缺失) / 依据(引用文章具体位置)`，给依据而非纯打分，允许人工覆核。密度 / 节奏类判定（coverage_gaps 记回落者）[必须] 附指纹计数（如每千字密度、同款开场段数），跨篇引用类判定 [必须] 附被引定位（篇 + 节 + 原句）——结论引用可复核事实，不悬空（判据见 ./norms/team/AGENTS-article.md §3.5）。
 - **[义务] L3 事实核查（AI + webfetch）**：从文章抽取可验证技术断言，对照权威外部源核对——库/版本 → PyPI / GitHub releases，仓库/链接 → GitHub 仓库页，模块/签名 → 官方文档或源码；主观类比归 L2 可读性不核查；每条输出 `断言 / 核对源(URL+抓取时间) / 结论(正确/错误/未验证) / 依据`。
 - **[义务] 独立报告（每源一份）**：报告体例（findings 按维度分组 / 红线 hard-fail / 评分 / 覆盖缺口）见 `references/red-lines.md` 与源自身定义；默认 norm 源规则集无 `scoring` → 报告不含评分段；多源运行逐源输出，不混合分数。报告头 [必须] 记 `source_hash` / `ruleset_hash`（来自 `engine.py` 输出的同名字段；L2/L3 无 engine 时记规则集文件哈希），供跨机复跑对拍。
 
@@ -84,7 +84,7 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 本 skill 不依赖 `../_shared/` 运行时模块；`engine.py` / `cache.py` 为 skill 私有确定性脚本（机械层），L2/L3 推理层留 AI 指令。
+- 本 skill 不依赖 `./skills/_shared/` 运行时模块；`engine.py` / `cache.py` 为 skill 私有确定性脚本（机械层），L2/L3 推理层留 AI 指令。
 
 ## 源模型（权威源：本目录 sources.yaml）
 

@@ -1,6 +1,6 @@
 ﻿# AGENTS-docs.md 项目文档编写规范
 
-> 归属：**核心层**（文档类型与落点，无偏离；三件套与报告路径等流程规则见 `./flow/`）；加载条件：程序项目（见 `../AGENTS.md` §二）。文风见团队层 `../team/AGENTS-docs-style.md`。
+> 归属：**核心层**（文档类型与落点，无偏离；三件套与报告路径等流程规则见 `./flow/`）；加载条件：程序项目（见 `./AGENTS.md` §二）。文风见团队层 `./norms/team/AGENTS-docs-style.md`。
 > 类型：**规范正文**
 >
 > **团队层约定**：README / 文档文风见 `./norms/team/AGENTS-docs-style.md`（团队整份改、项目可声明特例）；本文件是核心层结构契约。
@@ -146,7 +146,7 @@
   - **模板双根**（[禁止] 第三处模板实体）：skill 产物模板唯一根 = `./skills/_shared/templates/`（AI 照抄 + 门禁机械读取，随 skill 契约演进）；分发模板唯一根 = `./cli/templates/`（渲染进用户项目，随 CLI 发版）。规范内嵌骨架定位为「骨架即规则正文」，不属模板实体、不迁出
   - **下游承接项**（[必须]）：三件套记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - **产出义务**（[必须]）：进入实施的迭代 [必须] 随迭代建立上述目录与三件套；义务随迭代建立、向前生效，存量不追溯
-  - **非迭代产物**（每类一个目录，每次动作一个子目录，实例 [禁止] 平铺）：`dev-notes/governance/<YYYYmmdd-HHMMSS>/`（环境治理 / 集成收口 / 受控废弃报告，报告文件 `report.md`；三类混居，靠报告头部标识区分；master 集成验证证据落其 `evidence/` 子目录，见 `./norms/flow/AGENTS-test-flow.md` §1.2）、`dev-notes/analysis/<YYYYMMDD>-<主题>/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点，报告文件 `report.md`）、`dev-notes/host/<hostname>/`（主机治理运行证据，按主机一目录；**内部结构**四类落点以 `../agents-defaults.yaml` 的 `layout.dev_notes.host` 段为单一权威，本节不复述；`runs/` 与 `rollback/` 内按文件名时间戳区分实例，属本层对「每次动作一个子目录」的显式豁免）
+  - **非迭代产物**（每类一个目录，每次动作一个子目录，实例 [禁止] 平铺）：`dev-notes/governance/<YYYYmmdd-HHMMSS>/`（环境治理 / 集成收口 / 受控废弃报告，报告文件 `report.md`；三类混居，靠报告头部标识区分；master 集成验证证据落其 `evidence/` 子目录，见 `./norms/flow/AGENTS-test-flow.md` §1.2）、`dev-notes/analysis/<YYYYMMDD>-<主题>/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点，报告文件 `report.md`）、`dev-notes/host/<hostname>/`（主机治理运行证据，按主机一目录；**内部结构**四类落点以 `./norms/agents-defaults.yaml` 的 `layout.dev_notes.host` 段为单一权威，本节不复述；`runs/` 与 `rollback/` 内按文件名时间戳区分实例，属本层对「每次动作一个子目录」的显式豁免）
   - **迭代三件套齐备与对齐**（判据唯一权威）：每个进入实施的迭代，其三件套在准出与准入时刻 [必须] 齐备且上下对齐；产出时机不限定（何时写由人自主，门禁只认时刻快照）。**例外**：纯文档迭代（下方豁免条款命中且复核通过）判 `exempt`，三件套与测试计划义务整体豁免，G3 判 `not_applicable`：
     - **齐备（机械判据，供确定性校验）**：三文件存在；各文件二级标题集合 ⊇ 模板骨架的二级标题集合；每个骨架小节去掉 `<占位>` 行后非空；互引可检——requirements [必须] 带 `R-<n>` 序号标识，test-plan [必须] **逐项**引用其覆盖的需求项（每个覆盖项以 `R-<n>` 单独出现；`R-1…R-8` 这类区间只作说明、不替代逐项，可按 `R-1 / R-2 / R-5` 列）；`not_needed` 表态的确认人 [必须] 非空（优先姓名，无姓名登记写「会话用户」+ 日期）。判据读**执行引擎旁**的模板（模板变更须先入 master，判据不随被判 worktree 变化）。本判据对**存量迭代不追溯**（`产出义务` 条已声明义务随迭代建立、向前生效），存量偏差记口径不改历史文档
     - **对齐（语义判据，AI 判定 + 留痕）**：R 项 -> 技术决策 -> needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
@@ -159,6 +159,6 @@
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 
 **最后更新**：2026-12-10
-**版本**：3.16
+**版本**：3.17
 **适用范围**：程序项目文档编写和维护
-**参考规范**：../AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）
+**参考规范**：./AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）

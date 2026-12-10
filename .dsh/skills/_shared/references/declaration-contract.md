@@ -1,8 +1,8 @@
-<!-- andops:snapshot from norms/core/declaration-contract.md @ daa15b5408a4 -->
-# 声明契约（Declaration Contract）
+<!-- andops:snapshot from norms/core/declaration-contract.md @ 09ed192744cf -->
+﻿# 声明契约（Declaration Contract）
 > 类型：**契约**
 
-本文件是 AINDops 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `../../norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `../../application.md` §3 / §4；本文件只做跨 skill 的声明契约。
+本文件是 AINDops 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `./norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `./docs/architecture/deployment.md` §3 / §4；本文件只做跨 skill 的声明契约。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
@@ -39,16 +39,16 @@
 
 | 检查 | 权威 |
 |---|---|
-| 声明键 / 跨面一致 | `../tests/check_declaration_keys.py` |
+| 声明键 / 跨面一致 | `./skills/_shared/tests/check_declaration_keys.py` |
 | 声明面根 / 分裂 | `./declaration_root.py` / `./declaration_root.sh` |
 | 入口就绪读面 | `check --json`（`AGENTS-deploy.md` §三） |
 
 ## 五、边界
 
-- 本契约不定义部署拓扑；拓扑归 `../../../docs/architecture/deployment.md`。
+- 本契约不定义部署拓扑；拓扑归 `./docs/architecture/deployment.md`。
 - 本契约不定义 skill 参数；参数默认来源归各 skill 的入参段。
 - 本契约不承载业务规范；规范归属归 `./norm-ownership-contract.md`。
 
-**最后更新**：2026-11-13
-**版本**：2.0
-**相关文件**：`../../norms/flow/AGENTS-deploy.md` §九 / §十、`../../application.md` §3 / §4、`./declaration_root.py`、`../tests/check_declaration_keys.py`
+**最后更新**：2026-12-10
+**版本**：2.1
+**相关文件**：`./norms/flow/AGENTS-deploy.md` §九 / §十、`./docs/architecture/deployment.md` §3 / §4、`./declaration_root.py`、`./skills/_shared/tests/check_declaration_keys.py`

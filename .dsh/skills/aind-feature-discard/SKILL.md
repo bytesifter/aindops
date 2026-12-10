@@ -14,7 +14,7 @@ metadata:
 **执行入口 vs 操作对象**：执行入口 = **master worktree**；操作对象 = 候选清单中经人挑选的**未合并**对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生（形态判据 `./norms/flow/AGENTS-deploy.md` §四），`git -C <目录>` 定向）与**已合并派生残留**（ns / 镜像 tag，仅经标准入口 `recycle --ns --branch` 回收，`git -C` 不适用）。
 
 **标准权威源**：`references/discard-standards.md`（skill 内部唯一权威，随 skill 分发）。
-**共享引擎**：`../_shared/`（inventory / gate / classify，均只读判定）。
+**共享引擎**：`./skills/_shared/`（inventory / gate / classify，均只读判定）。
 
 ## 目标（终态，AI 判定）
 
@@ -30,7 +30,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `apply` | 流程 | 环境 | gate→destroy | 授权对象已删 | 人工/复验 | reclaim, safety |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -54,16 +54,16 @@ metadata:
 - [必须] **人工授权**（对象 + 理由）：未合并对象逐对象授权；已归档会话（前置已归档 + 代码工作已入 git）批清单 + 一次授权；删除前展示**丢失清单**。
 - [必须] **远端**删除单独确认（本地先行、远端后置）。
 - 强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**；[禁止] 删除**当前会话**所在的 worktree。
-- 共享安全地板（不可逆动作 / 删除判据 / 破坏性红线）见 `../_shared/references/safety-redlines.md`（正文唯一权威，本文件不复述）；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享安全地板（不可逆动作 / 删除判据 / 破坏性红线）见 `./skills/_shared/references/safety-redlines.md`（正文唯一权威，本文件不复述）；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 需要做的事（义务）
 
-- **[门禁]** 执行入口按 `../_shared/references/closeout-orchestration.md` §一 执行；本 skill 另有输入门槛：[必须] 存在本轮输入之一——`aind-env-tidy` 治理报告 / `aind-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `aind-env-tidy` 或出分支台账）。
+- **[门禁]** 执行入口按 `./skills/_shared/references/closeout-orchestration.md` §一 执行；本 skill 另有输入门槛：[必须] 存在本轮输入之一——`aind-env-tidy` 治理报告 / `aind-feature-admit` 收口报告的未收敛项 / 分支台账（三者皆无 → 停、提示先跑 `aind-env-tidy` 或出分支台账）。
 - **[义务]** 读报告候选（六稳定小节的取法与优先级以 `references/discard-standards.md` §二 / §三 为唯一权威；报告 = 菜单，非通行证）。
 - **[义务]** 逐个归纳：**主要内容** + **删除会丢什么**（丢失清单）+ 是否已被 master 取代。
 - **[义务]** 交人**逐对象挑选**（授权对象 + 理由）。
 - **[义务]** 删前**逐对象复验实时状态**；与报告不符 → 停、重报。
-- **[义务]** 受控删除：乙档的已合并迭代载体 [必须] 按 `../_shared/references/safety-redlines.md` §三 判通道——**通道 1** 已干净直删、**通道 2** 逐件取证（`path | blob | proof`）后白名单 `git clean -fd --` / `git restore --` 再删、**通道 3** 含不可还原件方进甲档逐对象授权；[禁止] 以「有未跟踪件」为由一律判「不应删」（该旧口径已在 change `closeout-reclaim-channel` 废止）。步骤与归属见 `references/discard-standards.md` §四 / §五。
+- **[义务]** 受控删除：乙档的已合并迭代载体 [必须] 按 `./skills/_shared/references/safety-redlines.md` §三 判通道——**通道 1** 已干净直删、**通道 2** 逐件取证（`path | blob | proof`）后白名单 `git clean -fd --` / `git restore --` 再删、**通道 3** 含不可还原件方进甲档逐对象授权；[禁止] 以「有未跟踪件」为由一律判「不应删」（该旧口径已在 change `closeout-reclaim-channel` 废止）。步骤与归属见 `references/discard-standards.md` §四 / §五。
 - **[义务]** 报告落盘（总览先落、结果补落）。
 - **[义务]** 运行末提交并推送本轮废弃报告（见 `references/discard-standards.md` §六）。
 
@@ -76,8 +76,8 @@ metadata:
 - 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 - 本 skill 专属（候选来源与报告定位、报告=菜单口径、逐对象复验规则、对象清单与删除序列、远端单独确认、当前会话排除、报告要求）[必须] 运行时引用 `references/discard-standards.md`（skill 内部唯一权威）。
-- 文档层分工见 `../_shared/references/closeout-orchestration.md` §四。
-- 生命周期契约 [必须] 运行时引用 `../_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `discard` 阶段 `delete` 动作——经人授权的孤儿 / 未合并 `ephemeral` 对象；[禁止] 碰 `durable` / `released`；只读 C 实例表。
+- 文档层分工见 `./skills/_shared/references/closeout-orchestration.md` §四。
+- 生命周期契约 [必须] 运行时引用 `./skills/_shared/references/lifecycle-object-contract.md`（A/B/C 唯一权威）：本 skill 只承担 `discard` 阶段 `delete` 动作——经人授权的孤儿 / 未合并 `ephemeral` 对象；[禁止] 碰 `durable` / `released`；只读 C 实例表。
 
 ## 反触发
 
@@ -89,5 +89,5 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 与共享模块的分工矩阵见 `../_shared/references/closeout-orchestration.md` §五；盘点经 `../_shared/`（只读），本 skill 负责编排、归纳、人交互、写操作执行与报告。
-- 契约文档：`../_shared/references/`（inventory / gate / classify）。
+- 与共享模块的分工矩阵见 `./skills/_shared/references/closeout-orchestration.md` §五；盘点经 `./skills/_shared/`（只读），本 skill 负责编排、归纳、人交互、写操作执行与报告。
+- 契约文档：`./skills/_shared/references/`（inventory / gate / classify）。

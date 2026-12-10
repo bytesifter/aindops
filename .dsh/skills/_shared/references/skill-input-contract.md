@@ -1,11 +1,11 @@
-<!-- andops:snapshot from norms/core/skill-input-contract.md @ 220e2ff84b34 -->
-# skill 入参契约（skill-input-contract）
+<!-- andops:snapshot from norms/core/skill-input-contract.md @ db0a8e928c45 -->
+﻿# skill 入参契约（skill-input-contract）
 > 类型：**契约**
 
 本文件是 `SKILL.md`「入参」章的**操作面**（示例 / 陷阱 / 迁移维护）。**形态判据的规则正文**在 `norms/core/AGENTS-skill.md` §三「入参表」；本文件不复述判据，只给可直接照抄的样例与结构说明。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
-> 守护：`../tests/check_skill_contracts.py` 的 I6a / I6b / I6c / I6d。
+> 守护：`./skills/_shared/tests/check_skill_contracts.py` 的 I6a / I6b / I6c / I6d。
 
 ## 一、为什么要有表
 
@@ -36,7 +36,7 @@
 | `skills/_shared/worktree_inventory.py --only` | [通过] | 脚本存在且 `--only` 命中参数解析段 |
 | `skills/_shared/scripts/ledger/ledger.py --item --ledger` | [通过] | 每个 `--x` 均须命中 |
 | `deploy/deploy.sh test --async` | [通过] | 动词族：非 `--` token（`test`）命中 `verb_test()` 声明，`--async` 按参数解析段判定 |
-| `../_shared/worktree_inventory.py --only` | [失败] | `../` 会越出仓库根（守卫按 `ROOT / <首 token>` 拼接），被判「脚本不存在」 |
+| `./skills/_shared/worktree_inventory.py --only` | [失败] | `../` 会越出仓库根（守卫按 `ROOT / <首 token>` 拼接），被判「脚本不存在」 |
 | `skills/_shared/worktree_inventory.py`（无参数串） | [失败] | 有真实绑定参数却留空，属漏声明 |
 | `不适用（无引擎消费面）` | [通过] | 仅当确无引擎消费面；[禁止] 用此措辞掩盖真实参数 |
 
@@ -60,8 +60,8 @@
 - 改**判据**（列、取值闭集、绑定形态、解析段口径）→ 同轮改 `norms/core/AGENTS-skill.md` §三与 I6a / I6b / I6c / I6d 断言，再回来更新本节示例；
 - 新增 / 修改本文件样例 → 只影响操作面，不改变判据；
 - 引擎新增参数 → 该 skill 的绑定列同步更新（[禁止] 先写文档后补参数）；
-- 每次改 `SKILL.md` 行为正文 [必须] 提升 frontmatter `version`，并跑 `../local_copy_sync.py` 同步副本。
+- 每次改 `SKILL.md` 行为正文 [必须] 提升 frontmatter `version`，并跑 `./skills/_shared/local_copy_sync.py` 同步副本。
 
-**最后更新**：2026-11-22
-**版本**：0.2
-**相关文件**：`norms/core/AGENTS-skill.md` §三（形态判据规则正文）、`../tests/check_skill_contracts.py`（守护）、`./inventory-contract.md`（盘点引擎过滤参数契约，绑定示例来源）
+**最后更新**：2026-12-10
+**版本**：0.3
+**相关文件**：`norms/core/AGENTS-skill.md` §三（形态判据规则正文）、`./skills/_shared/tests/check_skill_contracts.py`（守护）、`./inventory-contract.md`（盘点引擎过滤参数契约，绑定示例来源）

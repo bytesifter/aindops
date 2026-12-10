@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ b347e1fb6717 -->
-# 生命周期对象契约（lifecycle-object-contract）
+<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ cf1d67228183 -->
+﻿# 生命周期对象契约（lifecycle-object-contract）
 > 类型：**契约**
 
 本文件是 **A 对象生命周期表 / B 动作表 / C 运行实例表** 的唯一权威：定义对象的寿命与归属两轴、动作的依赖与跳过、运行实例的落点。消费方（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）以指针引用本文件，[禁止] 在 skill 标准内复述正文或维护第二份对象矩阵。
@@ -269,6 +269,6 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-12-06：子会话收敛通道裁决——父行缺席仅当 `blocked = blocked-host` 时合法（§4.1 / §4.5 例外 + 记因要求）；§三 `cascade` 注记补「子会话 [禁止] 单独调用归档工具，`archived` 随父继承」（change `tidy-child-session-channel` / F-138）。
 
-**最后更新**：2026-12-09
-**版本**：0.11
-**相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`
+**最后更新**：2026-12-10
+**版本**：0.12
+**相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`./skills/aind-feature-qualify/SKILL.md`、`./skills/aind-feature-admit/SKILL.md`、`./skills/aind-env-tidy/SKILL.md`、`./skills/aind-feature-discard/SKILL.md`

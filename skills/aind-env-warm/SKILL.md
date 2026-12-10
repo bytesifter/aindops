@@ -25,7 +25,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `warm` | 能力 | 环境.项目 | execute | — | — | declaration, readiness |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -44,11 +44,11 @@ metadata:
 - 红项 [必须] 经**入口**驱动（`warm` / `check`），[禁止] 自行推镜像 / 直接操作 registry。
 - [禁止] **机器写**动作（供给 / 修复 / 回收 → 机器域 skill）；[禁止] 改 `deploy/*` 实现。
 - 生成声明仅限白名单：`<声明面根>/machines/active`、`deploy/project.yaml`；[禁止] 覆盖已有值。
-- 共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享块见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 需要做的事（义务）
 
-- **[义务] 取红项**：跑 `../_shared/scripts/env-ready/check.sh`（或消费 `aind-env-diagnose` 当轮报告），取整备类红项（制品缺口 / 入口 warm / 缺失声明）。
+- **[义务] 取红项**：跑 `./skills/_shared/scripts/env-ready/check.sh`（或消费 `aind-env-diagnose` 当轮报告），取整备类红项（制品缺口 / 入口 warm / 缺失声明）。
 - **[义务] 经入口整备**：入口暴露 `warm` 时先驱动预热，再跑 `check` 复看；入口未暴露 → 记原因、引导项目自身，[禁止] 自建替代实现。
 - **[义务] 生成缺失声明**：`machines/active`（指向现存机器声明）、`deploy/project.yaml`（namespace 用 `derive-namespace.sh` 派生，[禁止] 用工作目录名）。
 - **[义务] 报告**：记「整备了什么 / 入口动词 / 复检结果 / 未收敛项去向」（未收敛：项目自身 / 机器域 / 人工）。
@@ -60,15 +60,15 @@ metadata:
 ## 标准驱动
 
 - 整备路径（经入口 / 生成声明）与边界 [必须] 运行时引用 `references/readiness-standards.md`（skill 内部唯一权威）。
-- 机器域边界指针引用 `../aind-machine-provision/references/machine-standards.md`（复述即违规）。
+- 机器域边界指针引用 `./skills/aind-machine-provision/references/machine-standards.md`（复述即违规）。
 - 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/env-ready/check.sh` | **只读**取红项 / 整备后复检 |
-| `../_shared/scripts/env-ready/derive-namespace.sh` | **只读**：从 git remote 派生镜像命名空间（生成 `deploy/project.yaml` 用） |
+| `./skills/_shared/scripts/env-ready/check.sh` | **只读**取红项 / 整备后复检 |
+| `./skills/_shared/scripts/env-ready/derive-namespace.sh` | **只读**：从 git remote 派生镜像命名空间（生成 `deploy/project.yaml` 用） |
 
 ## 反触发
 
@@ -81,5 +81,5 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 取红项与复检经 `../_shared/scripts/env-ready/check.sh`（只读）；整备一律经**入口**动词，[禁止] 自建替代实现。
-- 生成声明与边界正文见 `references/readiness-standards.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 取红项与复检经 `./skills/_shared/scripts/env-ready/check.sh`（只读）；整备一律经**入口**动词，[禁止] 自建替代实现。
+- 生成声明与边界正文见 `references/readiness-standards.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。

@@ -1,7 +1,7 @@
-# 报告契约（Report Contract）
+﻿# 报告契约（Report Contract）
 > 类型：**契约**
 
-本文件是 AINDops 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `../templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `../../norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
+本文件是 AINDops 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `./skills/_shared/templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `./norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
@@ -17,7 +17,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 - **Envelope**：时间 / 应用 / 入口 / 档位 / 标准版本 / 受众三面 / 状态；本契约统一。
 - **Schema**：小节 / 表格列 / 必填字段 / 状态闭集；按报告类型（缝）定义。
 - **Content**：事实、判定、理由、取舍；归流程 / 能力，不归报告契约。
-- **Renderer/Validator**：`../report.py` 只做机械渲染与结构校验，不做判断。
+- **Renderer/Validator**：`./skills/_shared/report.py` 只做机械渲染与结构校验，不做判断。
 - **Lifecycle**：单次 / T1 骨架 → T2 追加；提交推送；归档冻结；失败即证据。
 
 ## 二、报告族（按缝）
@@ -34,7 +34,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | readiness | 环境 ↔ 项目 | `aind-env-diagnose` | 人 | 单次 | `reports/readiness.md` |
 
 - 一类报告一个 schema；[禁止] 一个流程自造第二套 envelope。
-- 既有完整模板（`../templates/qualify-report.md` 等）是该类 schema 的**正文骨架**；`reports/<type>.md` 只声明 envelope / 必填节 / 路径 / 生命周期，不复制正文。
+- 既有完整模板（`./skills/_shared/templates/qualify-report.md` 等）是该类 schema 的**正文骨架**；`reports/<type>.md` 只声明 envelope / 必填节 / 路径 / 生命周期，不复制正文。
 
 ## 三、Envelope（必填）
 
@@ -96,7 +96,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 ## 七、Validation
 
-`../report.py` 的 validator [必须] 检查：
+`./skills/_shared/report.py` 的 validator [必须] 检查：
 
 1. Envelope 必填字段齐全且取值合法。
 2. Schema 必填小节存在，顺序符合 schema（可选节可缺）。
@@ -108,14 +108,14 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 
 **不检查**：判断是否正确、分数是否合理、叙述是否优美——这些归流程 / 审计，不归 validator。
 
-**执行点（change closeout-evidence-chain）**：`../report.py validate` 是 **JSON 报告**校验器；**markdown 正文骨架**（`../templates/<type>-report.md`）的一致性由 `../tests/check_report_schema.py --type <type>` 校验——比对「schema 声明（`../templates/reports/<type>.md`）的必填节 / 节序 / 表列」与骨架实际形态。该检查已挂准出前置（`../../../skills/aind-feature-qualify/references/verify-standards.md` §三 第 10 门），只对**本轮产出**报告执行；历史冻结报告不回改。
+**执行点（change closeout-evidence-chain）**：`./skills/_shared/report.py validate` 是 **JSON 报告**校验器；**markdown 正文骨架**（`./skills/_shared/templates/<type>-report.md`）的一致性由 `./skills/_shared/tests/check_report_schema.py --type <type>` 校验——比对「schema 声明（`./skills/_shared/templates/reports/<type>.md`）的必填节 / 节序 / 表列」与骨架实际形态。该检查已挂准出前置（`./skills/aind-feature-qualify/references/verify-standards.md` §三 第 10 门），只对**本轮产出**报告执行；历史冻结报告不回改。
 
 ## 八、边界
 
-- 本契约**不建生成 skill**：渲染 / 校验是机械层，归 `../report.py`；正文判断归流程。
+- 本契约**不建生成 skill**：渲染 / 校验是机械层，归 `./skills/_shared/report.py`；正文判断归流程。
 - 本契约**不复述**受众三面、产物必达、路径总账；只引用。
 - 报告 schema 属于**缝**，不属于某个 skill；流程只消费 schema，不私造格式。
 
-**最后更新**：2026-11-22
-**版本**：2.1
-**相关文件**：`../report.py`（renderer / validator）、`../templates/reports/`（8 类 schema）、`./base-definition.md`（产物必达）、`../../norms/core/AGENTS-writing.md` §11.1（受众三面）
+**最后更新**：2026-12-10
+**版本**：2.2
+**相关文件**：`./skills/_shared/report.py`（renderer / validator）、`./skills/_shared/templates/reports/`（8 类 schema）、`./base-definition.md`（产物必达）、`./norms/core/AGENTS-writing.md` §11.1（受众三面）

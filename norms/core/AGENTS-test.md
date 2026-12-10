@@ -1,6 +1,6 @@
-# AGENTS-test.md 测试规范
+﻿# AGENTS-test.md 测试规范
 
-> 归属：**核心层**（测试对象 / 分层 / 目录定义，无偏离；计划 / 过程 / 报告流程见 `./flow/`）；加载条件：程序项目（见 `../AGENTS.md` §二）。本文件是测试主题的唯一权威源（`../AGENTS.md` §六.7）；栈约定见团队层 `../team/AGENTS-test-conventions.md`。
+> 归属：**核心层**（测试对象 / 分层 / 目录定义，无偏离；计划 / 过程 / 报告流程见 `./flow/`）；加载条件：程序项目（见 `./AGENTS.md` §二）。本文件是测试主题的唯一权威源（`./AGENTS.md` §六.7）；栈约定见团队层 `./norms/team/AGENTS-test-conventions.md`。
 > 类型：**规范正文**
 >
 > **团队层约定**：测试框架 / 命名 / 覆盖率等栈约定见 `./norms/team/AGENTS-test-conventions.md`（团队整份改、项目可声明特例）；本文件是核心层契约。
@@ -110,7 +110,7 @@
 
 > 测试分层默认见 `./norms/agents-defaults.yaml` 的 `layout.test`；包结构默认见各语言 layout（如 `layout.python`）。项目以自身声明为准。
 
-**最后更新**：2026-12-09
-**版本**：2.19
-**相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-project.md（细化链 / 临时文件）、./norms/team/AGENTS-code.md（代码规范）、./norms/core/AGENTS-docs.md（文档类型 / 四层分层）
+**最后更新**：2026-12-10
+**版本**：2.20
+**相关文件**：./AGENTS.md（主索引）、./norms/core/AGENTS-project.md（细化链 / 临时文件）、./norms/team/AGENTS-code.md（代码规范）、./norms/core/AGENTS-docs.md（文档类型 / 四层分层）
 **参考规范**：IEEE 829、ISO/IEC 29119、TypeScript 官方、Vue Style Guide、Google Java Style Guide、Spring 官方、PEP 8、Go 官方 + Effective Go

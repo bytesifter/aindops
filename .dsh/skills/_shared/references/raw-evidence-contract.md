@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ da4e66e1a1a0 -->
-# raw 证据外置契约（raw-evidence-contract）
+<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ 275b5d58acb9 -->
+﻿# raw 证据外置契约（raw-evidence-contract）
 > 类型：**契约**
 
 本文档是 raw 原始件**外置形态的跨能力契约**（change repo-volume-budget，D-26 裁决 B1）：raw 原始件不入仓，仓内只留可校验指针。消费方：`aind-feature-qualify`（收证外置）、`aind-env-tidy`（审计与预算测量）、`aind-localenv-clean`（外置根保护）、`aind-feature-discard`（回收对账）。
@@ -12,7 +12,7 @@
 |---|---|---|
 | 外置原件 | `~/.aindops/evidence/<项目>/` | zip 压缩包，按采集轮次命名 |
 | manifest | `dev-notes/raw/manifest.jsonl` | 仓内唯一指针面，append-only JSONL |
-| 外置工具 | `../scripts/raw_evidence.py` | 外置 + 守恒校验的唯一入口 |
+| 外置工具 | `./skills/_shared/scripts/raw_evidence.py` | 外置 + 守恒校验的唯一入口 |
 
 ## 二、manifest 行 schema
 
@@ -35,9 +35,9 @@
 ## 五、与 `test-reports/runs` 的边界
 
 - `runs` 留档件不是 raw 原始件：本契约的 raw 外置通道 [禁止] 用于 `runs`，[禁止] 把 `runs` 混入 `dev-notes/raw/manifest.jsonl`。
-- `runs` 的体积治理 = 仓内留存窗口 + 归档压缩 + 台账登记；预算线不因超线上调（见 `../../norms/agents-defaults.yaml` 的 `volume` 段）。
+- `runs` 的体积治理 = 仓内留存窗口 + 归档压缩 + 台账登记；预算线不因超线上调（见 `./norms/agents-defaults.yaml` 的 `volume` 段）。
 - 把 `runs` 原件外置到外置根属 `relocate-runs-volume` 的独立通道（`skills/_shared/scripts/runs_evidence.py` + 同根 `runs/manifest.jsonl`），本契约不为其授权；该通道的 manifest 与守恒判据另立，[禁止] 借用本契约的 manifest schema。
 
-**最后更新**：2026-12-06
-**版本**：1.1
-**相关文件**：`../scripts/raw_evidence.py`、`../../../dev-notes/raw/manifest.jsonl`、`../../norms/agents-defaults.yaml`（volume 预算段）
+**最后更新**：2026-12-10
+**版本**：1.2
+**相关文件**：`./skills/_shared/scripts/raw_evidence.py`、`./dev-notes/raw/manifest.jsonl`、`./norms/agents-defaults.yaml`（volume 预算段）

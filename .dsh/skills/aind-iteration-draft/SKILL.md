@@ -24,7 +24,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `draft` | 能力 | 知识 | observe→assess→prepare | — | — | report |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -46,7 +46,7 @@ metadata:
 - **不覆盖**：三件套已存在时只出「建议增补 / 冲突」报告，[禁止] 静默重写。
 - **不代人选表态**：`test-stances` 的 `needed` / `not_needed` 与理由 [禁止] 预填，只列「需要人确认的三行」。
 - **不生成证据**：不跑测试、不写 `test-reports/`；证据由 `aind-feature-qualify` 产出。
-- 共享安全地板见 `../_shared/references/safety-redlines.md`。
+- 共享安全地板见 `./skills/_shared/references/safety-redlines.md`。
 
 ## 需要做的事（义务）
 

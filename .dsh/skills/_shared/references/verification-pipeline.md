@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/verification-pipeline.md @ 2556d550ffa0 -->
-# 验证执行流水线契约（收口 / 准入共享）
+<!-- andops:snapshot from norms/core/verification-pipeline.md @ 4610d9d606f7 -->
+﻿# 验证执行流水线契约（收口 / 准入共享）
 > 类型：**契约**
 
 本文件是 AINDops 收口与准入 skill 的**验证执行顺序约束**唯一权威：`aind-feature-qualify` 与 `aind-feature-admit` 以指针引用本文件。本文件只定义**步骤身份、偏序、前置闭包、失败即停与证据产出点**，并划清门 / 可选钩子与步骤身份的边界；层定义、义务范围、证据形状、入口动词 / 退出码、就绪三态（`./norms/flow/AGENTS-deploy.md` §七）、安全红线全部由下列权威持有，**本文件不复述**：
@@ -64,8 +64,8 @@
 
 - **就绪门（G0）**：`unit` / `up` / `systest` / `e2e` 前 [必须] 探目标机与 runner 就绪（经入口就绪读面 `check --json`；目标机不可达 → 该步记 `not_executed` 并写原因，[禁止] 回退执行机本地执行——执行机薄基线见 `./norms/flow/AGENTS-deploy.md` §六.2）；三态处置见 `./norms/flow/AGENTS-deploy.md` §七。G0 是门，不是步骤，不改变 §一 的偏序。
 - **预热钩子**：`warm` 是 `build` 前的可选钩子，不计入步骤身份；入口暴露时的驱动义务与归属见 `./norms/flow/AGENTS-deploy.md` §二 与各 skill 标准，未暴露记「不适用」，[禁止] 臆断方式。
-- **档位**：`delivery` / `unit-only` / `layers` 等档位名由各 skill 持有；本契约只认五个步骤身份，不认档位名。档位到步骤状态的映射见 `../aind-feature-qualify/references/verify-standards.md` 与 `../aind-feature-admit/references/integration-standards.md`。
+- **档位**：`delivery` / `unit-only` / `layers` 等档位名由各 skill 持有；本契约只认五个步骤身份，不认档位名。档位到步骤状态的映射见 `./skills/aind-feature-qualify/references/verify-standards.md` 与 `./skills/aind-feature-admit/references/integration-standards.md`。
 
-**最后更新**：2026-12-09
-**版本**：1.4
-**相关文件**：`./base-definition.md`（运行时基础定义）、`./safety-redlines.md`（安全地板）、`../../aind-feature-qualify/references/verify-standards.md`、`../../aind-feature-admit/references/integration-standards.md`
+**最后更新**：2026-12-10
+**版本**：1.5
+**相关文件**：`./base-definition.md`（运行时基础定义）、`./safety-redlines.md`（安全地板）、`./skills/aind-feature-qualify/references/verify-standards.md`、`./skills/aind-feature-admit/references/integration-standards.md`

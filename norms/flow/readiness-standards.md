@@ -138,5 +138,5 @@
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
 **最后更新**：2026-12-10
-**版本**：1.7
-**相关文件**：`../SKILL.md`、`./norms/flow/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../aind-machine-provision/references/machine-standards.md`（机器域边界）
+**版本**：1.8
+**相关文件**：消费方 `SKILL.md`、`./norms/flow/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`./skills/aind-machine-provision/references/machine-standards.md`（机器域边界）

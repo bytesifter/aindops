@@ -25,7 +25,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `fix` | 能力 | 环境.项目 | observe→prepare | — | — | declaration, readiness |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -44,11 +44,11 @@ metadata:
 - **修复白名单**（唯一可写面）：`<声明面根>/aindops.yaml`、`<声明面根>/machines/<machine>.env`、`<声明面根>/machines/active`、`<声明面根>/exec-env.local.env`、`deploy/project.yaml`、`deploy/envs/<env>.env`；[禁止] 写白名单外任何文件、[禁止] 覆盖项目已有值。
 - 修复 [必须] **经确认 · 幂等 · 复检为绿**；仍红 → 停下交人，[禁止] 假装完成。
 - [禁止] **修能力问题**（`deploy/*` 实现 / 运行态缺陷）；[禁止] **机器写**动作（→ 机器域 skill）；[禁止] 重复机械安装（→ `aind` CLI）。
-- 共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享块见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 需要做的事（义务）
 
-- **[义务] 先诊断**：跑 `../_shared/scripts/env-ready/check.sh`（或消费 `aind-env-diagnose` 的当轮报告），取配置面红项；非配置类红项只报告 + 引导。
+- **[义务] 先诊断**：跑 `./skills/_shared/scripts/env-ready/check.sh`（或消费 `aind-env-diagnose` 的当轮报告），取配置面红项；非配置类红项只报告 + 引导。
 - **[义务] 生成 / 修正声明**：AI 读项目与机器 schema → 在白名单内补齐缺键 / 修正错值 / 对齐自洽（`machines/active` ↔ `machines/<active>.env`）；生成 `deploy/project.yaml` 的 namespace 用 `derive-namespace.sh` 派生，[禁止] 用工作目录名。
 - **[义务] 复检**：修复后重跑 `check.sh`；配置面全绿才算完成，仍红 → 停、报告并交人。
 - **[义务] 报告**：记「修了什么 / 依据 / 复检结果 / 未修项去向」（未修项：`aind-env-warm` / 机器域 / 项目自身 / 人工）。
@@ -60,15 +60,15 @@ metadata:
 ## 标准驱动
 
 - 修复白名单、事实来源、幂等与复检纪律 [必须] 运行时引用 `references/readiness-standards.md`（skill 内部唯一权威）。
-- 机器域边界指针引用 `../aind-machine-provision/references/machine-standards.md`（复述即违规）。
+- 机器域边界指针引用 `./skills/aind-machine-provision/references/machine-standards.md`（复述即违规）。
 - 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/env-ready/check.sh` | **只读**诊断取红项 / 修复后复检 |
-| `../_shared/scripts/env-ready/derive-namespace.sh` | **只读**：从 git remote 派生镜像命名空间（生成 `deploy/project.yaml` 用） |
+| `./skills/_shared/scripts/env-ready/check.sh` | **只读**诊断取红项 / 修复后复检 |
+| `./skills/_shared/scripts/env-ready/derive-namespace.sh` | **只读**：从 git remote 派生镜像命名空间（生成 `deploy/project.yaml` 用） |
 
 （**智能修复是 AI 行为**，见 `references/readiness-standards.md` §五；本 skill 无写脚本。）
 
@@ -84,5 +84,5 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 诊断取红项与复检经 `../_shared/scripts/env-ready/check.sh`（只读）；机器面只读转述机器域 skill 的 `check` 结论，[禁止] 直连机器。
-- 白名单与幂等纪律正文见 `references/readiness-standards.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 诊断取红项与复检经 `./skills/_shared/scripts/env-ready/check.sh`（只读）；机器面只读转述机器域 skill 的 `check` 结论，[禁止] 直连机器。
+- 白名单与幂等纪律正文见 `references/readiness-standards.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。

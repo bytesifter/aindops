@@ -17,7 +17,7 @@ metadata:
 ## 执行入口
 
 - [必须] 在 **master worktree**（checkout 在 master 的执行入口）执行；[禁止] 在 feature worktree 或游离态执行，入口不符即停。
-- 输入为**项目**：以入口目录的 canonical 由盘点引擎按**宿主源链**解析完整 projectID（opencode 经 `project` 表匹配 `project.worktree`；dsh 经会话首帧 `identity.cwd` 反向命中 mangled 目录），[禁止] 路径目录名前缀；源链失败逐级降级，仍失败跳过宿主侧对象并记 `project_id_source` 原因（契约见 `../_shared/references/inventory-contract.md`）。
+- 输入为**项目**：以入口目录的 canonical 由盘点引擎按**宿主源链**解析完整 projectID（opencode 经 `project` 表匹配 `project.worktree`；dsh 经会话首帧 `identity.cwd` 反向命中 mangled 目录），[禁止] 路径目录名前缀；源链失败逐级降级，仍失败跳过宿主侧对象并记 `project_id_source` 原因（契约见 `./skills/_shared/references/inventory-contract.md`）。
 - 输出为面向人的盘点报告（简体中文正文；路径、命令、JSON 字段名保留英文），对话内呈现 + 依 `references/audit-standards.md` §七 / §八 的现行口径落盘。
 
 **模式**（`profile` / `action` 选择）：
@@ -26,7 +26,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `inventory` | 能力 | 环境 | observe→assess | — | — | report |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -56,7 +56,7 @@ metadata:
 ## 安全红线（永久 · 不随分类放宽）
 
 - **只读不自动修**：对**被盘对象**（被审计的现场）[禁止] commit / merge / 删对象 / 切换 worktree / 写目标机 / 修改任何现场状态（替代守护：无动作路径可卡 → 显式禁止 + 报告留痕供人工覆核）；本 skill 自身报告的落盘与提交是产物必达（`references/audit-standards.md` §八），不属现场状态变更。
-- **元数据取数走宿主源链只读口径**：会话与 worktree 元数据 [必须] 经 `../_shared/worktree_inventory.py` 按宿主源链只读取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：`session.v4.jsonl.zstd` 首帧 + 投影 JSON + `workspace.json`），失败按互斥源逐级降级并记因；[禁止] 以 sqlite3、直接文件读取或任何方式绕过引擎打开 / 读写宿主库；[禁止] 执行非只读语句（写 / DDL）。
+- **元数据取数走宿主源链只读口径**：会话与 worktree 元数据 [必须] 经 `./skills/_shared/worktree_inventory.py` 按宿主源链只读取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：`session.v4.jsonl.zstd` 首帧 + 投影 JSON + `workspace.json`），失败按互斥源逐级降级并记因；[禁止] 以 sqlite3、直接文件读取或任何方式绕过引擎打开 / 读写宿主库；[禁止] 执行非只读语句（写 / DDL）。
 - **git 锁定**：全部 git 命令 [必须] 显式 `git -C <目录>` 锁定，[禁止] 依赖进程当前工作目录。
 - **证据留痕**：每条判定 [必须] 附证据指针（文件路径 / 提交号 / 取数字段 / 脚本 JSON 字段）；[禁止] 无证据的判定。
 
@@ -83,9 +83,9 @@ metadata:
 ## 标准驱动
 
 - 在途与双轴判据 / E 清单 / 合成口径（活跃取源映射 + L2.5 分类）/ 报告口径 / 提交义务 [必须] 运行时引用 `references/audit-standards.md`（skill 内部唯一权威），本文件不复述其正文。
-- 运行时未被写死处的裁决依据：`../_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）；安全地板见 `../_shared/references/safety-redlines.md`。
-- E3 对账处置语义 [必须] 指针引用 `../aind-env-tidy/references/governance-standards.md`，[禁止] 复述其正文。
-- **宿主能力判据**（sessions / worktrees / app-state × opencode / dsh）[必须] 指针引用 `../_shared/references/inventory-contract.md` 的能力登记表；能力缺失记 `N/A（<宿主> 不支持 <能力>）` 并引导人工，读取失败 fail-closed（红）。
+- 运行时未被写死处的裁决依据：`./skills/_shared/references/base-definition.md`（价值序 / 不变量 / 委托边界）；安全地板见 `./skills/_shared/references/safety-redlines.md`。
+- E3 对账处置语义 [必须] 指针引用 `./skills/aind-env-tidy/references/governance-standards.md`，[禁止] 复述其正文。
+- **宿主能力判据**（sessions / worktrees / app-state × opencode / dsh）[必须] 指针引用 `./skills/_shared/references/inventory-contract.md` 的能力登记表；能力缺失记 `N/A（<宿主> 不支持 <能力>）` 并引导人工，读取失败 fail-closed（红）。
 
 ## 反触发
 
@@ -99,13 +99,13 @@ metadata:
 
 | 模块 | 用途 | 边界 |
 |------|------|------|
-| `../_shared/worktree_inventory.py` | L0 采集（四类对象 + 关联 + 扩展字段：领先面 / 在途活跃感知 / 逐站与分支侧 change 进度） | 唯一数据面；[禁止] 绕开它另写采集 |
-| `../_shared/worktree_archive_reconcile.py` | L2 master 归档核销（三态） | 机械结论，AI 不覆盖 |
-| `../_shared/worktree_mirror_check.py` | L2 滞后镜像判定（四态） | 机械结论，AI 不覆盖 |
-| `../_shared/worktree_branch_changes.py` | 经 inventory 间接复用（逐 worktree openspec shim 兼容调用） | 不直接编排 |
-| `../_shared/worktree_classify.py` / `worktree_ops_gate.py` | 不依赖 | tidy / gate 的处置与门禁语义不进本 skill |
+| `./skills/_shared/worktree_inventory.py` | L0 采集（四类对象 + 关联 + 扩展字段：领先面 / 在途活跃感知 / 逐站与分支侧 change 进度） | 唯一数据面；[禁止] 绕开它另写采集 |
+| `./skills/_shared/worktree_archive_reconcile.py` | L2 master 归档核销（三态） | 机械结论，AI 不覆盖 |
+| `./skills/_shared/worktree_mirror_check.py` | L2 滞后镜像判定（四态） | 机械结论，AI 不覆盖 |
+| `./skills/_shared/worktree_branch_changes.py` | 经 inventory 间接复用（逐 worktree openspec shim 兼容调用） | 不直接编排 |
+| `./skills/_shared/worktree_classify.py` / `worktree_ops_gate.py` | 不依赖 | tidy / gate 的处置与门禁语义不进本 skill |
 
-- 本 skill 与 aind-env-tidy **共享采集引擎但动作语义分离**：tidy 的处置判定（solidify / cleanup / recycle / keep）不进本 skill 的分类体系，反之亦然（口径差异见 `../_shared/references/classify-contract.md`）。
+- 本 skill 与 aind-env-tidy **共享采集引擎但动作语义分离**：tidy 的处置判定（solidify / cleanup / recycle / keep）不进本 skill 的分类体系，反之亦然（口径差异见 `./skills/_shared/references/classify-contract.md`）。
 
 ## 执行流程
 
@@ -127,6 +127,6 @@ metadata:
 - 2026-11-07：0.4.0——身份与数据面换代对齐 audit-standards 0.6：安全红线改宿主 SELECT 只读口径（[禁止] sqlite3 / 文件直开 / 非 SELECT），元数据取数明确各级互斥源逐级回退并记因；L0 义务补「引擎一审 + 回退记因」与新增字段（会话标题 / `time_idle` / E3 双向表差集 / `source_reasons` / `db_probe`）；Step 0 记宿主 CLI 版本、Step 1 口径同步、Step 5 改双层看板（主表现场行 + B/C 附表）；执行入口与入参的 projectID 解析改 `project` 表 + `project.worktree`；frontmatter description 提及双层看板与会话标题人话索引；判据正文仍只持 §三 / §5.1 / §5.2 指针，[禁止] 复述 §七 正文
 - 2026-11-08：0.4.1——两面措辞正典化为受众三面（`norms/core/AGENTS-writing.md` §11.1）：description 与标准权威源 / 义务·报告句同步；报告结构唯一权威迁 `_shared/templates/worktree-audit-report.md`（编排层指针同步）；触发语义词与反触发句不动
 - 2026-12-05：0.6.0——在途价值看板收敛为单产品：结论页三块（头条 / 只读声明 / 动词要点），删除残留清单；E1-E4 / ns / 镜像只入附录对账清单（`R#` 与 `#` 编号分立）；「环境盘点扩面（2.x）」改写为「残留对账面（只入附录）」（change converge-audit-value-board / D-10）
-- 2026-11-21：0.5.1——L0 采集补红线「[禁止] 传过滤参数」（扫描型须全量发现，收窄只属处置型；口径见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）
+- 2026-11-21：0.5.1——L0 采集补红线「[禁止] 传过滤参数」（扫描型须全量发现，收窄只属处置型；口径见 `./skills/_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）
 
-**相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../aind-env-tidy/references/governance-standards.md`（E3 对账判据指针）
+**相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`./skills/_shared/references/inventory-contract.md`（采集契约）、`./skills/_shared/references/base-definition.md`（运行时裁决基础）、`./skills/aind-env-tidy/references/governance-standards.md`（E3 对账判据指针）

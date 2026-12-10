@@ -11,8 +11,8 @@ metadata:
 
 本 skill 是 **准入 / 准出判定的唯一能力**：把「分支 / 迭代 / 证据 / 审计」的机械事实与语义判据合成 `findings + recommended_disposition`。它**不做 gate**：放行 / 阻断仍归 `aind-feature-qualify` / `aind-feature-admit` 的流程。
 
-**标准权威源**：`references/assessment-standards.md`（skill 内部唯一权威）；判据正文 `../_shared/references/gate-rubric.md`。
-**共享引擎**：`../_shared/worktree_merge_check.py`。
+**标准权威源**：`references/assessment-standards.md`（skill 内部唯一权威）；判据正文 `./skills/_shared/references/gate-rubric.md`。
+**共享引擎**：`./skills/_shared/worktree_merge_check.py`。
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 目标（终态，AI 判定）
@@ -29,7 +29,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `assess` | 能力 | 交付 | observe→assess | — | — | evidence, verification |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -74,7 +74,7 @@ metadata:
 
 ## 标准驱动
 
-- 机械映射、语义判据、findings schema、disposition、边界 [必须] 运行时引用 `references/assessment-standards.md` 与 `../_shared/references/gate-rubric.md`。
+- 机械映射、语义判据、findings schema、disposition、边界 [必须] 运行时引用 `references/assessment-standards.md` 与 `./skills/_shared/references/gate-rubric.md`。
 - 测试证据判据遵循 `./norms/flow/AGENTS-test-flow.md` §1.2；迭代三件套判据遵循 `./norms/core/AGENTS-docs.md` §1.8。
 
 ## 反触发
@@ -86,6 +86,6 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 机械判定经 `../_shared/worktree_merge_check.py`（只读）。
+- 机械判定经 `./skills/_shared/worktree_merge_check.py`（只读）。
 - 本 skill 负责评估与报告片段；不负责放行、合并、归档、清理。
 

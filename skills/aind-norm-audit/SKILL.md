@@ -28,7 +28,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `audit` | 能力 | 知识 | observe→assess | — | — | report |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参
@@ -77,7 +77,7 @@ metadata:
 ## 与共享模块的协作边界
 
 - 本 skill 运行时调用 `skills/_shared/tests/check_norms.py`（规范一致性检查器）——路径经根 `AGENTS.md` 的「规范一致性检查器」声明获取，用**绝对路径**运行；这是唯一共享依赖。
-- 其余 `../_shared/` 运行时模块不依赖；守卫与收口套件非本 skill 编排对象。
+- 其余 `./skills/_shared/` 运行时模块不依赖；守卫与收口套件非本 skill 编排对象。
 
 ## 八维度（权威源：references/audit-standards.md）
 

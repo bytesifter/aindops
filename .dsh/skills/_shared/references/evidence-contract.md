@@ -1,8 +1,8 @@
-<!-- andops:snapshot from norms/core/evidence-contract.md @ 03ba66b80474 -->
-# 证据契约（Evidence Contract）
+<!-- andops:snapshot from norms/core/evidence-contract.md @ b3569f745ad0 -->
+﻿# 证据契约（Evidence Contract）
 > 类型：**契约**
 
-本文件是 AINDops 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `../../norms/core/AGENTS-test.md` §1.1；证据形状见 `../../norms/flow/AGENTS-test-flow.md` §1.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
+本文件是 AINDops 2.x **证据制品的跨 skill 契约**：定义证据单元、字段、状态、路径与消费关系。层定义 / 义务 / 证据形状的规则正文归 `./norms/core/AGENTS-test.md` §1.1；证据形状见 `./norms/flow/AGENTS-test-flow.md` §1.2；执行顺序归 `./verification-pipeline.md`；本文件只做跨 skill 的制品契约，不复述上述正文。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
@@ -32,7 +32,7 @@ evidence = summary.json（机器读） + report.md（人读）
 | `unit` | 被测单位 / 检查名 |
 
 - `status=fail` 含 `invalid_skips>0`；`status=not_executed` 仍 [必须] 有证据文件（失败与未执行都是证据）。
-- **指纹比较三态**（口径维度，机械判据唯一实现 = `../worktree_merge_check.py` 的 `compare_evidence_fingerprint`）：
+- **指纹比较三态**（口径维度，机械判据唯一实现 = `./skills/_shared/worktree_merge_check.py` 的 `compare_evidence_fingerprint`）：
   - `comparable`：口径与指纹都一致 → 按 `status` 判定；
   - `incomparable`：口径不同 → 阻断，理由 [必须] 打印双方 `scheme` 与指纹前 7 位；[禁止] 记「未执行」；
   - `missing`：证据无 `fingerprint_scheme` 或 `code_fingerprint`（旧件）→ 阻断，视同未取证（重跑即愈）；
@@ -56,16 +56,16 @@ evidence = summary.json（机器读） + report.md（人读）
 | 非迭代执行单元 | 显式 `EV_ROOT` 指定的临时面（不入库、不常驻、轮次即弃） |
 | 原始留档 | 证据根下 `runs/<ts>-<指纹前 7 位>/` |
 
-- 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `../../norms/flow/AGENTS-test-flow.md` §1.2）。
+- 目录名只是组织标签；门禁按 `code_fingerprint` 寻址（见 `./norms/flow/AGENTS-test-flow.md` §1.2）。
 - [禁止] 第三处证据根；[禁止] 只留目标机不回传。
 
 [必须] **显式 `EV_ROOT` 的合法性判据**（判据权威在本节）：① 必须是绝对路径（`/` 或 `X:/` 起头）；② [禁止] 含全角冒号 `：` 与反斜杠 `\`（前者是「整段路径被当目录名」的典型指纹）；③ 落点必须在**仓库根**、`~/.aindops` 或**执行机临时根**（`/tmp` / `$TMPDIR` / `/var/tmp`）内。任一不满足 → 入口 [必须] 拒跑并回显原值，[禁止] 以相对路径或损坏路径落出目录；`EV_LATEST` 只允许 `.` 或单段目录名。
 
-- **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `../../norms/flow/AGENTS-test-flow.md` §1.2（本文件只留指针，不复述落点规则与判据命令）。
+- **目标机运行期落点与「证据不入工作树」判据**：正文唯一权威 = `./norms/flow/AGENTS-test-flow.md` §1.2（本文件只留指针，不复述落点规则与判据命令）。
 
 ## 五、校验
 
-- 结构 / 字段：`./report-contract.md` + `../templates/reports/test.md`。
+- 结构 / 字段：`./report-contract.md` + `./skills/_shared/templates/reports/test.md`。
 - 台账 / 证据齐备：`check_issue_ledger.py` 不负责；证据齐备由 `worktree_merge_check.py` 的 G3 判定。
 - `summary.json` 不得手写：由入口 collect 派生，审计可复核。
 
@@ -75,6 +75,6 @@ evidence = summary.json（机器读） + report.md（人读）
 - 本契约不定义层义务；层义务归 `AGENTS-test.md`。
 - 本契约不定义报告正文；报告正文归 `report-contract.md`。
 
-**最后更新**：2026-12-09
-**版本**：2.4
-**相关文件**：`../../norms/core/AGENTS-test.md`（§1.1）、`../../norms/flow/AGENTS-test-flow.md`（§1.2）、`./verification-pipeline.md`、`./report-contract.md`、`../templates/reports/test.md`
+**最后更新**：2026-12-10
+**版本**：2.5
+**相关文件**：`./norms/core/AGENTS-test.md`（§1.1）、`./norms/flow/AGENTS-test-flow.md`（§1.2）、`./verification-pipeline.md`、`./report-contract.md`、`./skills/_shared/templates/reports/test.md`

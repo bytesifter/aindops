@@ -14,8 +14,8 @@ metadata:
 
 **执行入口 vs 操作对象**：执行入口 = **本地执行主机**（agent 独跑，单次运行内全自动）；操作对象 = 本机由声明圈定的垃圾对象与 agent 应用的持久状态。
 **标准权威源**：`references/cleanup-standards.md`（skill 内部唯一权威）。
-**引擎**：`../_shared/localenv/scripts/host-govern.ps1 -Action clean`；应用状态由 `../_shared/localenv/scripts/app/<tool>.ps1` 适配器实现，sqlite 访问器按能力探测（`sqlite3` → `node:sqlite` → `bun:sqlite`）。
-**catalog**：`../_shared/localenv/locations/win.clean.tsv`（八列：域 / 对象 / 机制 / 参数 / 风险档 / 影响范围 / 提权 / 备注）。
+**引擎**：`./skills/_shared/localenv/scripts/host-govern.ps1 -Action clean`；应用状态由 `./skills/_shared/localenv/scripts/app/<tool>.ps1` 适配器实现，sqlite 访问器按能力探测（`sqlite3` → `node:sqlite` → `bun:sqlite`）。
+**catalog**：`./skills/_shared/localenv/locations/win.clean.tsv`（八列：域 / 对象 / 机制 / 参数 / 风险档 / 影响范围 / 提权 / 备注）。
 
 ## 执行入口
 
@@ -27,7 +27,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `clean` | 流程 | 环境.本地 | gate→execute→destroy | 已清理 | 风险档/提权 | safety |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -92,7 +92,7 @@ metadata:
 - **app 行不吃路径门**：跳过边界 / deny-list / 系统域裸删三道路径门；补偿 = catalog 强制 `elevated=no`、风险档门与逐候选复核。
 - **应用动作回滚强制**：可逆应用动作 [必须] 产出回滚脚本（`dev-notes/host/<hostname>/rollback/`）；不可逆动作 [必须] 标注且 [禁止] 伪造回滚脚本；`project` 类行 [禁止] 硬删，只能置 `time_archived`。
 - 本 skill 只治理**本机文件与应用持久状态**；[禁止] 操作 git 对象、项目环境活对象、远程机器或容器。
-- 共享块见 `../_shared/references/safety-redlines.md`。
+- 共享块见 `./skills/_shared/references/safety-redlines.md`。
 
 ## 需要做的事（义务）
 
@@ -126,6 +126,6 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 共享安全地板与运行时基础定义见 `../_shared/references/`；引擎与 catalog 在 `../_shared/localenv/`。
+- 共享安全地板与运行时基础定义见 `./skills/_shared/references/`；引擎与 catalog 在 `./skills/_shared/localenv/`。
 - 判断（机制闭集命中、年龄门、风险档与提权门、建议置信度）由本 skill 依 `references/cleanup-standards.md` 完成；[禁止] 外包给建议箱或历史报告。
 - 只写本机产物目录；[禁止] 写项目代码、git 对象或其他 skill 的产物目录。

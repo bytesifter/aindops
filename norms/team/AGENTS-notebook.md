@@ -1,6 +1,6 @@
-# AGENTS-notebook.md 文档项目结构规范
+﻿# AGENTS-notebook.md 文档项目结构规范
 
-> 归属：**团队层**（团队约定，团队可整份改，项目可声明特例）；加载条件：文档项目（`.pd-notebook` 标志，见 `../AGENTS.md` §二）。本规范只定义主题目录 / `temp/` / 目录布局等结构规则，不承载文章内容质量（后者见 `./AGENTS-article.md`）。
+> 归属：**团队层**（团队约定，团队可整份改，项目可声明特例）；加载条件：文档项目（`.pd-notebook` 标志，见 `./AGENTS.md` §二）。本规范只定义主题目录 / `temp/` / 目录布局等结构规则，不承载文章内容质量（后者见 `./AGENTS-article.md`）。
 > 类型：**规范正文**
 
 ## 一、概述
@@ -57,12 +57,12 @@ temp/
 
 ## 四、加载规范
 
-文档项目按 `../AGENTS.md` §二 加载：核心层横切文件 + 文档项目条件文件 + 触发加载项（存在 `articles/` 类文章时加载 `./AGENTS-article.md`）。
+文档项目按 `./AGENTS.md` §二 加载：核心层横切文件 + 文档项目条件文件 + 触发加载项（存在 `articles/` 类文章时加载 `./AGENTS-article.md`）。
 
 **不加载的规范：**
-- 程序项目条件文件（层成员见 `../AGENTS.md` §二）
+- 程序项目条件文件（层成员见 `./AGENTS.md` §二）
 
-**最后更新**：2026-09-12
-**版本**：3.1
-**相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-project.md（项目类型判定）
+**最后更新**：2026-12-10
+**版本**：3.2
+**相关文件**：./AGENTS.md（路由表）、./norms/core/AGENTS-project.md（项目类型判定）
 **参考规范**：./norms/team/AGENTS-article.md（文章内容质量）、./norms/core/AGENTS-docs.md（职责区分）、./norms/flow/AGENTS-workbench.md（流程规范）

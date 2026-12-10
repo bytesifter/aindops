@@ -1,6 +1,6 @@
 ﻿# AGENTS-workbench.md 变更工作台规范
 
-> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作，见 `../AGENTS.md` §二）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作，见 `./AGENTS.md` §二）。
 > 类型：**规范正文**
 
 ## 一、变更工作台与引擎的边界
@@ -9,15 +9,15 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 - **定位**：openspec 是变更加工的**执行引擎**；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 调用纪律）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）。本规范（及整个 AGENTS-*.md）的修改同样走 openspec 加工——修宪走修宪程序。
 - **适用场景**：openspec change 承载**迭代交付类工作**——有实现物、有验证物的工作单元（能力 / 规范 / 文档 / 工具的演进皆属之，即业务实现与业务测试）；[禁止] 承载流程编排（收口 / 归档 / 推送指派，判据见 §二）与纯探索（探索走会话探索模式，结论落 design.md 或另立 change）
-- **准入负向面**：下列改动不构成迭代交付类工作，[禁止] 为此开 change——纯措辞修订（错别字 / 标点 / 排版）、单文件文档事实性小修（无结构变化）、配置值调整（`../agents-defaults.yaml` 取值面）、代码注释与格式。上述改动**不论规模**（即使文件数 / 行数超过下条阈值）均免 change。
-- **规模阈值**：**其余**改动同时满足三线时属小改——① 触碰路径 ⊆ 轻量白名单；② 文件数 ≤ `admission.lightweight.max_files`；③ 改动行数 ≤ `admission.lightweight.max_changed_lines`。白名单、排除面与阈值取值见 `../agents-defaults.yaml` 的 `admission.lightweight` 段（§六.5），本节不复述取值。任一线超出即按迭代交付类工作开 change。
-- **免开通道（轻量通道）**：上述小改 [推荐] 走轻量通道——免 worktree、免 change，直接在 `master` 提交，但 [必须] 三件齐备：① commit trailer 写 `Lightweight-Channel: <理由>`（理由非空）；② 提交前跑 `python ../../skills/_shared/scripts/ledger/ledger.py precommit` + `check_norms.py` + `check_bom_free.py`（通道只豁免 change 工件，不豁免门禁）；③ 机械守卫 `../../skills/_shared/tests/check_lightweight_channel.py` 四项全过（trailer / 白名单 / 阈值 / 无行为契约变更），任一不符即回到 change 流程。
-- 轻量通道的判据正文在本节；`../core/AGENTS-project.md` §5.3 的「开发工作」定义与本条互指——行为契约 / 部署面 / 规范正文的改动一律不适用通道。
+- **准入负向面**：下列改动不构成迭代交付类工作，[禁止] 为此开 change——纯措辞修订（错别字 / 标点 / 排版）、单文件文档事实性小修（无结构变化）、配置值调整（`./norms/agents-defaults.yaml` 取值面）、代码注释与格式。上述改动**不论规模**（即使文件数 / 行数超过下条阈值）均免 change。
+- **规模阈值**：**其余**改动同时满足三线时属小改——① 触碰路径 ⊆ 轻量白名单；② 文件数 ≤ `admission.lightweight.max_files`；③ 改动行数 ≤ `admission.lightweight.max_changed_lines`。白名单、排除面与阈值取值见 `./norms/agents-defaults.yaml` 的 `admission.lightweight` 段（§六.5），本节不复述取值。任一线超出即按迭代交付类工作开 change。
+- **免开通道（轻量通道）**：上述小改 [推荐] 走轻量通道——免 worktree、免 change，直接在 `master` 提交，但 [必须] 三件齐备：① commit trailer 写 `Lightweight-Channel: <理由>`（理由非空）；② 提交前跑 `python ./skills/_shared/scripts/ledger/ledger.py precommit` + `check_norms.py` + `check_bom_free.py`（通道只豁免 change 工件，不豁免门禁）；③ 机械守卫 `./skills/_shared/tests/check_lightweight_channel.py` 四项全过（trailer / 白名单 / 阈值 / 无行为契约变更），任一不符即回到 change 流程。
+- 轻量通道的判据正文在本节；`./norms/core/AGENTS-project.md` §5.3 的「开发工作」定义与本条互指——行为契约 / 部署面 / 规范正文的改动一律不适用通道。
 - **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / design / tasks）是加工过程，非成果物
-- **规范内容变更 [必须] 走 skip_specs**（不建 spec delta；`openspec/` 不承载 specs，边界见 `../AGENTS.md` §六.9）
-- **change 主题边界 [必须] 单主题**：一个 change 只承载**同一主题**（同一目标 / 同一能力面），出现跨主题内容时 [必须] 拆分为多个 change；本条是 **change** 主题判据的唯一权威（与 `../AGENTS.md` §六.7「主题单一权威」对象不同——后者针对**规范文件**主题，本条针对 change 主题）
+- **规范内容变更 [必须] 走 skip_specs**（不建 spec delta；`openspec/` 不承载 specs，边界见 `./AGENTS.md` §六.9）
+- **change 主题边界 [必须] 单主题**：一个 change 只承载**同一主题**（同一目标 / 同一能力面），出现跨主题内容时 [必须] 拆分为多个 change；本条是 **change** 主题判据的唯一权威（与 `./AGENTS.md` §六.7「主题单一权威」对象不同——后者针对**规范文件**主题，本条针对 change 主题）
 - **关系继承**：其他项目通过 `AGENTS.md` 指针继承本边界；项目内 openspec 加工项目代码，同样遵守指针指向的 AGENTS-*.md
-- **下游本地 spec 去重（关系继承的落地判据）**：「openspec/ 不承载 specs」（`../AGENTS.md` §六.9）经关系继承对下游项目同等适用——①规范已覆盖的条文，下游 [禁止] 复制为本地 spec requirement，只可指针引用（双事实源在漂移时无从判定何者为准）；②本地 spec 只收本地增量（规范未覆盖的契约），每条增量 [必须] 标注所补缺口；③规范补齐某缺口后，下游对应的复制条文 [必须] 删除，真增量按 `../AGENTS.md` §六.8 Q1 判定归属（项目私有的转该项目 `openspec/config.yaml` 的 context）
+- **下游本地 spec 去重（关系继承的落地判据）**：「openspec/ 不承载 specs」（`./AGENTS.md` §六.9）经关系继承对下游项目同等适用——①规范已覆盖的条文，下游 [禁止] 复制为本地 spec requirement，只可指针引用（双事实源在漂移时无从判定何者为准）；②本地 spec 只收本地增量（规范未覆盖的契约），每条增量 [必须] 标注所补缺口；③规范补齐某缺口后，下游对应的复制条文 [必须] 删除，真增量按 `./AGENTS.md` §六.8 Q1 判定归属（项目私有的转该项目 `openspec/config.yaml` 的 context）
 - **回收钩子**：规范侧补齐缺口的变更，[必须] 在 proposal 的下游承接项中声明随之失效的下游条文（哪些下游 spec 条目因本次立法失去存在依据），使下游删除有据可依；「本仓只立法不清偿」不豁免本声明义务
 
 ## 二、tasks.md 组织规则
@@ -180,8 +180,8 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 - §三 的钩子表定义每个阶段开始前 [必须] 执行的检查；本节定义阶段内的注入节奏。
 - 本节 [禁止] 复制钩子表行；钩子表的增删改只在 §三 维护。
 
-> 实测口径与复算方式见 `../../dev-notes/analysis/20261130-token-cost-anatomy/README.md`；面向使用者的说明见 `../../articles/skill-invocation-discipline.md`。
+> 实测口径与复算方式见 `./dev-notes/analysis/20261130-token-cost-anatomy/README.md`；面向使用者的说明见 `./articles/skill-invocation-discipline.md`。
 
 **最后更新**：2026-12-10
-**版本**：2.24
-**相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-test.md（TDD、质量门禁）、./norms/core/AGENTS-docs.md（变更-文档映射）
+**版本**：2.25
+**相关文件**：./AGENTS.md（主索引）、./norms/core/AGENTS-test.md（TDD、质量门禁）、./norms/core/AGENTS-docs.md（变更-文档映射）
