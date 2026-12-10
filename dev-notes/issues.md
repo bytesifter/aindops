@@ -13,7 +13,6 @@
 
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
-| F-16 | 规范 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | `norms/` 检索该论据 0 命中；结论由 `carrier: local` 正名隐含给出 | 后人无法复述该结论的依据，改动载体语义时易反复 | 14 [1,0,0,0,4] | P2 | 已派发(record-local-test-rationale) | 承接: 2026.12.10-clear-open-workitems/clear-open-workitems/feature/clear-open-workitems |
 | F-37 | 规范 | `AGENTS-priority.md` §七纪律四「无机械校验阶段」与 §十「机械一致性由 checker 断言」存在字面张力（登记时点无即时校验 vs 收口套件有断言，两种读法并存） | `norms/flow/AGENTS-priority.md` §七 纪律四 vs §十（机械一致性由 checker 断言）；本轮 admit 内容面审计（and-norm-audit ⑤ 维度语义·存疑） | 读者对「登记动作的复核义务边界」产生两种读法；纪律四的适用时点依赖延伸解释 | 30 [2,1,1,1,3] | P2 | 已派发(clarify-priority-checker-window) | 承接: 2026.12.10-clear-open-workitems/clear-open-workitems/feature/clear-open-workitems |
 | F-57 | skill | 规则集不可复现：cache key 只含规范内容 + `SKILL.md` 哈希 + ISA_VERSION，不含抽出的规则集本身；报告无 ruleset 溯源，跨机 / 缓存未命中时同一规范两次抽取可得不同规则与结论 | `skills/aind-article-validate/cache.py:70-81`（`compute_key` 输入面）、`skills/aind-article-validate/engine.py:12`（`source_hash` 字段未校验）、`skills/aind-article-validate/SKILL.md:68` | 校验结论不可复算；跨机复查可能与首轮 findings 不一致 | 45 [4,2,1,1,2] | P2 | 已派发(make-ruleset-reproducible) | 承接: 2026.12.10-clear-open-workitems/clear-open-workitems/feature/clear-open-workitems |
 | F-178 | 规范 | 规范正文相对链接基址不统一：flow 文件内写 ./norms/core/...（仓根基址）与部分文件的 ../core/...（层内基址）并存，约 200 条链接仅在 skill 副本落点可解析；check_norms 的 11 条 norm-ref-direction advisory 与 master 基线同数（本轮插入行使行号平移，未新增） | dev-notes/feature/2026.11.25-evidence-reclaim-chain/test-reports/norm-audit.md 待人工确认区②（基址统一性为既有仓级问题，Q3）；check_norms.py norm-ref-direction advisory 11 条实录；查重：F-169（norms_resolver docstring 旧层名，已登记）为同族另一对象；本条对象 = 链接基址书写口径 | 同一链接在仓根源与副本落点解析结果不一：读者按正文相对路径跳转失败率随层交错增长；advisory 长期同数滞留，四层改版的链接面债务无收敛通道 | 46 [2,4,1,2,2] | P2 | 已派发(unify-norm-link-base) | 承接: 2026.12.10-clear-open-workitems/clear-open-workitems/feature/clear-open-workitems |
@@ -222,7 +221,8 @@
 | F-147 | 文章校验 skill 规范引用路径形态与基准声明并存：`skills/and-article-validate/SKILL.md:64` 以 skill 目录相 | change=unify-norm-link-base；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-unify-norm-link-base | 2026-12-10 |
 | F-148 | 文档卫生（可复核的示例 / 时点失真）：`norms/AGENTS-skill.md:101` 的「[禁止] 维护第二份清单或 14 / 16 / 17 计数」 | change=refresh-norm-examples-and-footers；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-refresh-norm-examples-and-footers | 2026-12-10 |
 | F-156 | CLI 自举安装器运行时基线声明允许已 EOL 的 Node：`engines: ">=18"` 而 Node 18 已于 2025-04 EOL（2026-1 | change=raise-cli-node-baseline；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-raise-cli-node-baseline | 2026-12-10 |
+| F-16 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | change=record-local-test-rationale；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-record-local-test-rationale | 2026-12-10 |
 
 
 **最后更新**：2026-12-10
-**版本**：e662
+**版本**：e663
