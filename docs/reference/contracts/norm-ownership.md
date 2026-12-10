@@ -42,6 +42,6 @@ project：项目内 norms/project/（aind update 不写）
 - 本契约不定义层成员；成员归根 `AGENTS.md` §二。
 - 本契约不定义 skill 行为；行为归 `skills/`。
 
-**最后更新**：2026-11-26
-**版本**：1.4.0
+**最后更新**：2026-11-30
+**版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../../../AGENTS.md](../../../AGENTS.md) §二

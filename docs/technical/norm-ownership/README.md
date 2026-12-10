@@ -42,6 +42,6 @@
 - 团队约定 [禁止] 重定义 core 主题；[禁止] 把 core / flow / team 复制进项目（会漂移）。
 - 项目根 `AGENTS.md` 是组合根（core / flow / team 指针 + project 指针 + 声明面）。
 
-**最后更新**：2026-11-26
-**版本**：2.0.0
+**最后更新**：2026-12-09
+**版本**：1.3.0
 **相关文件**：[../../reference/contracts/norm-ownership.md](../../reference/contracts/norm-ownership.md)、[../../../cli/README.md](../../../cli/README.md)
