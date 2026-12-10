@@ -1,0 +1,9 @@
+{
+  "name": "check-skill-copy-sync",
+  "unit": "aindops",
+  "cmd": "python3 skills/_shared/tests/check_skill_copy_sync.py",
+  "rc": 0,
+  "code_fingerprint": "b5b5437ae6c7955a4f5e638acfc22a1d2e0a89b6b98636df165d07e6f91735d7",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "ts": "2026-12-10T13:25:04+08:00"
+}
