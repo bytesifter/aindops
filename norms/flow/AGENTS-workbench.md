@@ -1,4 +1,4 @@
-# AGENTS-workbench.md 变更工作台规范
+﻿# AGENTS-workbench.md 变更工作台规范
 
 > 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作，见 `../AGENTS.md` §二）。
 > 类型：**规范正文**
@@ -9,8 +9,8 @@ openspec 与 AGENTS-*.md 是「引擎与规则层」的关系，本小节是边�
 
 - **定位**：openspec 是变更加工的**执行引擎**；AGENTS-*.md 是**规则层**，定义引擎的团队约定（worktree 门禁 / 钩子检查 / tasks 组织 / 调用纪律）；openspec 工具原生强制的部分（schema 校验 / artifact 结构）不写进规范（§六.10 引用化原则）。本规范（及整个 AGENTS-*.md）的修改同样走 openspec 加工——修宪走修宪程序。
 - **适用场景**：openspec change 承载**迭代交付类工作**——有实现物、有验证物的工作单元（能力 / 规范 / 文档 / 工具的演进皆属之，即业务实现与业务测试）；[禁止] 承载流程编排（收口 / 归档 / 推送指派，判据见 §二）与纯探索（探索走会话探索模式，结论落 design.md 或另立 change）
-- **准入负向面**：下列改动不构成迭代交付类工作，[禁止] 为此开 change——纯措辞修订（错别字 / 标点 / 排版）、单文件文档事实性小修（无结构变化）、配置值调整（`../agents-defaults.yaml` 取值面）、代码注释与格式。
-- **规模阈值**：改动同时满足三线时属小改——① 触碰路径 ⊆ 轻量白名单（`docs/` · `articles/` · `dev-notes/`；台账四册与 `dev-notes/ledger/` 除外）；② `files ≤ 3`；③ `changed lines ≤ 60`。任一线超出即按迭代交付类工作开 change。阈值取值见 `../agents-defaults.yaml` 的 `admission:` 段（可迭代，§六.5）。
+- **准入负向面**：下列改动不构成迭代交付类工作，[禁止] 为此开 change——纯措辞修订（错别字 / 标点 / 排版）、单文件文档事实性小修（无结构变化）、配置值调整（`../agents-defaults.yaml` 取值面）、代码注释与格式。上述改动**不论规模**（即使文件数 / 行数超过下条阈值）均免 change。
+- **规模阈值**：**其余**改动同时满足三线时属小改——① 触碰路径 ⊆ 轻量白名单；② 文件数 ≤ `admission.lightweight.max_files`；③ 改动行数 ≤ `admission.lightweight.max_changed_lines`。白名单、排除面与阈值取值见 `../agents-defaults.yaml` 的 `admission.lightweight` 段（§六.5），本节不复述取值。任一线超出即按迭代交付类工作开 change。
 - **免开通道（轻量通道）**：上述小改 [推荐] 走轻量通道——免 worktree、免 change，直接在 `master` 提交，但 [必须] 三件齐备：① commit trailer 写 `Lightweight-Channel: <理由>`（理由非空）；② 提交前跑 `python ../../skills/_shared/scripts/ledger/ledger.py precommit` + `check_norms.py` + `check_bom_free.py`（通道只豁免 change 工件，不豁免门禁）；③ 机械守卫 `../../skills/_shared/tests/check_lightweight_channel.py` 四项全过（trailer / 白名单 / 阈值 / 无行为契约变更），任一不符即回到 change 流程。
 - 轻量通道的判据正文在本节；`../core/AGENTS-project.md` §5.3 的「开发工作」定义与本条互指——行为契约 / 部署面 / 规范正文的改动一律不适用通道。
 - **成果物 vs 加工工具**：规范正文（AGENTS-*.md）与完整文档（`docs/`、`dev-notes/`）是成果物；`openspec/changes/<x>/` 下的产物（proposal / design / tasks）是加工过程，非成果物
@@ -182,6 +182,6 @@ OpenSpec 工具用法与 skill 清单以 openspec **自带 skills** 与 `openspe
 
 > 实测口径与复算方式见 `../../dev-notes/analysis/20261130-token-cost-anatomy/README.md`；面向使用者的说明见 `../../articles/skill-invocation-discipline.md`。
 
-**最后更新**：2026-12-09
-**版本**：2.23
+**最后更新**：2026-12-10
+**版本**：2.24
 **相关文件**：../AGENTS.md（主索引）、./norms/core/AGENTS-test.md（TDD、质量门禁）、./norms/core/AGENTS-docs.md（变更-文档映射）

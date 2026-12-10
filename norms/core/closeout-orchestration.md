@@ -1,4 +1,4 @@
-# 收口链编排事实（closeout-orchestration）
+﻿# 收口链编排事实（closeout-orchestration）
 > 类型：**契约**
 
 本文件承载**四个收口 skill**（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。
@@ -43,7 +43,7 @@
 | `design` | `aind-design-audit` |
 | `mixed` | 按命中面逐个调用 |
 
-[必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。取值闭集与路由义务的判据指针见 `../../../norms/core/AGENTS-docs.md` §1.8。
+[必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。**本表是 `**内容面**` 取值闭集与审计路由的唯一权威**；迭代页脚的声明义务与审计编排前置见 `../../../norms/core/AGENTS-docs.md` §1.8（该处只声明「要写」与调用时机，不复述本表取值）。
 
 **排除留痕**：上表任一取值若经评审决定**不纳入**路由，[必须] 在本节写明排除理由与可判定的复议触发点；[禁止] 以沉默（表中无该行）表达「不需要」——缺项与本轮尚未接线的状态无法区分，等于让审计义务落空。
 
@@ -86,6 +86,6 @@
 
 同一对象同一时刻只有一个 owner；上游 skill 未收口的对象记「未收口（原因）」，[禁止] 接管。
 
-**最后更新**：2026-12-09
-**版本**：0.2
+**最后更新**：2026-12-10
+**版本**：0.3
 **相关文件**：`./safety-redlines.md`（安全地板，唯一正文）、`./base-definition.md`（运行时裁决基础）、`./lifecycle-object-contract.md`（对象 / 动作 / 阶段 owner）、`./verification-pipeline.md`（测试执行偏序）、`./inventory-contract.md`（盘点契约）

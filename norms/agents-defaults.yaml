@@ -470,6 +470,9 @@ hosts:
 # 消费方：skills/_shared/tests/check_trigger_load.py；项目可经声明面覆盖。
 # match 口径：仓库根相对；`dir/` 前缀表目录；`*` 单段通配、`**` 跨段通配。
 # 飞书链接等非路径类触发无触碰面，不入本段（按 §2.2 散文触发词执行）。
+# ---- 触发层机械信号（投影面，不构成第二权威）----
+# 加载条件的唯一权威 = 根 AGENTS.md §二（§六.1 层归属单一权威）；本段只是其机械投影，
+# 供 check_trigger_load.py 出「应加载清单」，不阻断、不改判据。变更须与 §二 同步。
 triggers:
   paths:
     - match: "skills/**"
