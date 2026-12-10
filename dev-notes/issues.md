@@ -35,6 +35,7 @@
 | F-199 | 规范 | naming 迭代 `test-plan.md` 的通过标准未逐项引用 R-5..R-7（以区间 R-1…R-8 与独立验收件承载），三件套引用完整性口径存在瑕疵（I-10）。 | `dev-notes/feature/2026.12.09-naming-term-convergence/test-plan.md:31-32`（unit「R-1…R-8」、systest「R-1…R-4、R-8」区间承载，R-5..R-7 无单项引用）；`dev-notes/feature/2026.12.09-naming-term-convergence/requirements.md:12-14`（R-5..R-7 定义与判据）；来源 `dev-notes/governance/20261210-094842/report.md:229`（I-10）。 | 覆盖链在 R-5..R-7 上不可逐项复核，机械判据「以 `R-<n>` 标识引用覆盖项」的读法不统一，后续迭代口径各写各的。 | 32 [2,1,1,1,4] | P2 | 待修 | `align-triad-reference-completeness`（拟立；范围 = 统一三件套「逐项引用」口径，naming `test-plan` 补 R-5..R-7 或明确区间引用合规并复核同族迭代）。 |
 | F-200 | 规范 | checker 迭代计划表态 `e2e not_needed` 的确认人未具名（仅写「人确认：2026-12-09，建议理由采纳」），豁免留痕不完整（I-11）。 | `dev-notes/feature/2026.12.09-checker-consistency/test-plan.md:28`（`not_needed` 理由未写确认人姓名）；`skills/_shared/templates/dev-notes/test-plan.md:15`（[必须] 写「人判」+ 依据 + 确认人 + 时间）；来源 `dev-notes/governance/20261210-094842/report.md:230`（I-11）。 | 计划豁免无法追溯到确认人，豁免留痕不完整，下一轮复核无法确认谁批准了跳层。 | 32 [2,1,1,1,4] | P2 | 待修 | `align-triad-reference-completeness`（拟立；范围 = 补记 `e2e not_needed` 确认人，并复核同族豁免留痕是否含姓名）。 |
 | F-201 | 环境 | master 存量 5 个 complete change 未归档（`rebuild-article-latest-data` / `reframe-article-misuse` / `rewrite-article-readability` / `add-benchmark-minimal-rerun` / `add-injection-policy-benchmark`，创建于 2026-12-01 至 02、任务全勾、无关联分支）（I-12）。 | `openspec/changes/rebuild-article-latest-data/tasks.md`、`openspec/changes/reframe-article-misuse/tasks.md`、`openspec/changes/rewrite-article-readability/tasks.md`、`openspec/changes/add-benchmark-minimal-rerun/tasks.md`、`openspec/changes/add-injection-policy-benchmark/tasks.md`（2026-12-10 实测任务全勾、无未完成项、无关联分支）；`dev-notes/governance/20261210-094842/report.md:231`、`:246`（存量未归档）。 | 工作台把 5 个已完成 change 当在途，每轮盘点 / 准入须人工排除，归档债长期挂账。 | 37 [2,2,1,1,4] | P2 | 待修 | `archive-stale-complete-changes`（拟立；范围 = 下一轮 `aind-feature-admit` 按归档资格复判并归档 5 个 complete change）。 |
+| F-202 | 回收 | 3 个已合并空载体分支（`converge-inventory-engine` / `converge-ledger-delivery-chain` / `converge-session-lifecycle`）的本地工作树 / 分支 / 会话残留未回收（I-14）。 | `.agents/worktrees/converge-inventory-engine`、`.agents/worktrees/converge-ledger-delivery-chain`、`.agents/worktrees/converge-session-lifecycle`（2026-12-10 实测均注册为 `feature/converge-*`、工作区 `git status --porcelain -uall` 为空、已并入 master）；`dev-notes/governance/20261210-094842/report.md:233`（载体交接记录）。 | 3 棵空载体工作树与分支常驻，每轮治理需重复识别、分类与排除；会话残留占宿主面。 | 59 [3,4,3,1,3] | P1 | 待修 | `reclaim-merged-empty-carriers`（拟立；范围 = 经 `aind-env-tidy` 交接、`aind-feature-discard` 乙档批量授权回收 3 棵空载体）。 |
 
 
 
@@ -222,4 +223,4 @@
 
 
 **最后更新**：2026-12-10
-**版本**：e614
+**版本**：e615
