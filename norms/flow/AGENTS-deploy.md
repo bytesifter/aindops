@@ -70,7 +70,7 @@
 
 [必须] **术语消歧**：**本地工作树** = 会话工作树（消费方侧）；**目标机工作树** = 目标机上按分支检出的 git worktree（skill 检出）。凡用"工作树"必带限定语。
 
-[必须] **本地工作树**由**宿主运行器**创建与管理，创建 / 删除统一经宿主自己的载体（opencode 宿主经其 API，删除 `DELETE /api/worktree {projectID, directory, force}`，[必须] 在 worktree 仍可用时执行；dsh 宿主为 git 原生，删除走 `git worktree remove`）。[禁止] 在 opencode 宿主上用 `git worktree remove` 删除本地工作树（git 先删会使宿主记录成为不可删的孤儿）。**目标机工作树**（分支派生）的建 / 删仍归 skill（`git worktree add/remove`，见 §二）。
+[必须] **本地工作树**由**宿主运行器**创建与管理，创建 / 删除统一经宿主自有通道（opencode 宿主经其 API，删除 `DELETE /api/worktree {projectID, directory, force}`，[必须] 在 worktree 仍可用时执行；dsh 宿主为 git 原生，删除走 `git worktree remove`）。[禁止] 在 opencode 宿主上用 `git worktree remove` 删除本地工作树（git 先删会使宿主记录成为不可删的孤儿）。**目标机工作树**（分支派生）的建 / 删仍归 skill（`git worktree add/remove`，见 §二）。
 
 [必须] **跨域只读**：机器域与项目域之间[禁止] 传递写指令；机器域可输出**只读观测**（如 registry 占用画像），其交付经**线下报告 + 人**，[禁止] 机器域直接操作应用对象。
 
@@ -86,11 +86,11 @@
 - `up`：部署 / 升级集群与应用；[必须] 在部署动作前完成环境数据态重置（语义与判据见 §3.4）。
 - `check --json`：**就绪读面**——退出 0 = 就绪、非 0 = 未就绪；[必须] 含**凭据缺失** reason，并 [必须] 可判**镜像就绪**（本地 registry ⊇ 镜像清单全集）；[必须] 暴露该环境的**外部入口 host**（启用外部入口时），使消费方与人可读「这个环境叫什么、怎么访问」。镜像清单 [禁止] 含测试镜像（见下）。
 - `test --layer <unit|systest|e2e> [--app <被测单位>]`：**测试证据动词**——执行指定层的测试并落证据（`summary.json` + `report.md`，路径与判定见 `./norms/flow/AGENTS-test-flow.md` §1.2）；退出 0 = 所请求层全部证据 `pass`，非 0 = 存在 `fail` / `not_executed`。`--layer e2e` 不接 `--app`（整项目一份）；`--app` 取值 [必须] 为 `test_units` 声明且负有该层义务的被测单位（§10.1）；`--layer unit` [禁止] 依赖被测应用与外部中间件的运行态（无需应用已部署、无需真实 DB / Redis 可达），执行载体按 `test_units` 的 `carrier` 声明装配（§10.1）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/aindops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；快照身份随一次性域留痕。单份证据的判定只取**本 Job** 事实；同轮其他 Job 失败不改变其状态（失败聚合仅影响动词退出码）。`--iteration <迭代目录名>`：**显式证据根形态**——[必须] 只钉证据根，[禁止] 参与 `ns` 派生（`ns` 恒由 `--branch` 派生）；解析按名**精确**进行（单段 `<YYYY.MM.DD>-<feat_dir>` 形态 + `dev-notes/feature/` 下存在性 + 页脚声明分支与当前分支冲突即 fail-closed），[禁止] 模糊匹配、[禁止] 发明目录；优先级 = 显式 `--iteration` > 双段显式 `EV_ROOT` / `EV_LATEST` > 分支派生，与双段环境值同时给时 [必须] 向 stderr 明示被忽略的环境值（[禁止] 静默取其一）。
-- `test --layer static`：**静态检查动词**——按 `static_checks` 声明的每项检查（`name` / `cmd` / `unit`，§10.1）在绑定单位的载体上执行，证据落 `latest/checks/<name>.json`；**不属测试层**，不产出 `summary.json`（判定口径见 `./norms/flow/AGENTS-test-flow.md` §2.4）。未声明或写 `static_checks: []` 时无事可做、退出 0。
+- `test --layer static`：**静态检查动词**——按 `static_checks` 声明的每项检查（`name` / `cmd` / `unit`，§10.1）在绑定单位的执行载体上执行，证据落 `latest/checks/<name>.json`；**不属测试层**，不产出 `summary.json`（判定口径见 `./norms/flow/AGENTS-test-flow.md` §2.4）。未声明或写 `static_checks: []` 时无事可做、退出 0。
 - `test --async --layer <unit|systest|static> [--app <被测单位>]`：**异步提交形态**——装配并提交测试 Job 后**立即返回**，stdout 输出**确定性句柄** `aindops-<layer>-<unit>-<fp8>`（`fp8` = 被测代码树指纹前 8 位，并发安全件；static 层身份段 = **检查名**，句柄 `aindops-static-<检查名>-<fp8>`，与证据寻址 `checks/<name>.json` 同名同源）。shared-runner Job [必须] 以**提交时 HEAD 树快照**为执行源（`tmp/aindops/<ns>/_tree/<fp8>/`，按 (ns, HEAD 指针) 共享，同键只物化一份），[禁止] 直接挂实时工作树；指纹排除面之外的未提交 / 未跟踪改动 [必须] 拒提交（先固化再取）。提交 [必须] 覆盖层内**全部**义务对象（unit / systest 的被测单位、static 的声明检查；`--app` 过滤断言除外）后一次返回，[禁止] 只提交首个或部分义务对象。ns 内重名提交 [必须] 显式报错失败，[禁止] 同名替换（替换会使在途等待者的判定来自替换后 Job——错误证据进门禁）；提交即返 [禁止] 附带任何等待段。`/out` 一次性域嵌套 ns：`tmp/aindops/<ns>/<job>`（消歧继承 §四 ns 派生）；提交成功后[必须]向认领锚追加本句柄认领行（孤儿清扫判定面，集合语义；unit / systest 锚位于 `latest/<layer>/<unit>/.handle`，static 锚位于 `latest/checks/.handle`）；提交前[推荐]清扫同 ns 内「终态且无认领行」的孤儿句柄域（预算内、幂等）。e2e 层无异步形态（整项目一份，保持同步）。
 - `wait --job <句柄> [--branch <分支>] [--max-wait N] [--timeout S] [--json]`：**burst 式等待动词**——单次调用轮询至多 `--max-wait` 秒（默认值见 `./norms/agents-defaults.yaml` 的 `deploy.burst_wait`），执行期向 stderr 输出事件脉搏与心跳（义务形态见 §3.1；空闲心跳间隔默认值见 `./norms/agents-defaults.yaml` 的 `deploy.pulse_interval`）；判定权威 = 被等 Job 的真实终态条件（纪律见 §3.3）。退出码词汇：`0` = complete 且（域内 `runner_rc` 缺失或为 0）；`1` = failed 或 Job Complete 但域内 `runner_rc≠0`（[必须] 含失败对象与首要原因）；`2` = `--timeout` 用尽（超时兜底出口）；`3` = burst 到期仍在跑（**节拍非错误**——消费方转述脉搏后驱动下一轮 burst）。查询失败分两类：**观测中断**（连接 / 权限类失败——线索缺失而非对象事实，[禁止] 据此提前失败返回（§3.3 线索缺失禁令），以中断心跳续报至 `--timeout` 认负）与**对象 NotFound**（查无此 Job——句柄与派生 ns 不符或句柄非法：首轮 [必须] 显式拒绝并报因，等待期中途 NotFound 视为对象已消失 [必须] 提前非零退出（等不出终态），[禁止] 烧满超时）。`--json` 时 stdout 输出单对象 JSON（终态与就绪度），`[必须]` 含 `runner_rc`（域内 `rc.txt` 的 runner 事实，缺失为 `null`）；进度与脉搏[禁止]进 stdout。`wait` 的 rc 只是**生命周期词汇**，[禁止] 作测试判定——判定唯一输入 = collect 后 `summary.json`。`--branch` 缺省当前分支：句柄不含 ns 段，ns 归属经 `--branch` 派生校验，[必须] 拒绝句柄与派生 ns 不符的等待。
 - `test --collect --job <句柄> [--branch <分支>]`：**收证形态**——确认句柄 Job 真实终态后**派生**证据至 `latest/<layer>/<unit>/`（static 句柄 `aindops-static-<检查名>-<fp8>` 同形支持：身份段 = 检查名、认领锚 `latest/checks/.handle`、证据派生 `latest/checks/<name>.json`，判定与同步路径同源）（证据形状见 `./norms/flow/AGENTS-test-flow.md` §1.2；判定与同步路径同源，collect 不另立第二套判定），并把域内 junit / rc.txt / suites.* 归档至 `runs/`；[必须] **三合一**校验——句柄 `fp8` = 快照身份记录 `tree.meta` = 当前树指纹，并复算快照完整性；任一不符即拒绝收证（文案点名两侧指纹与快照 `sha`，[禁止] 证据与执行树不一致）；无 `tree.meta` 的旧形态 Job [禁止] 收证（无兼容窗口，处置见 `./norms/flow/AGENTS-deploy.md` §八）；[必须] 移除认领锚 `.handle` 中本句柄认领行（防重收由一次性域已清承担），随后[必须]清除该句柄的一次性域目录（用后即清，§五）并在无其他认领行引用该 `fp8` 时清理共享快照；[必须] 拒绝非法格式与 ns 归属不符的句柄。
-- `smoke`：载体感知的**快速档读面**——只回答「环境与主链路活着吗」，供消费方快速确认；[禁止] 作为测试证据使用（证据一律经 `test` 产出并入 `summary.json`）。
+- `smoke`：在途活跃感知的**快速档读面**——只回答「环境与主链路活着吗」，供消费方快速确认；[禁止] 作为测试证据使用（证据一律经 `test` 产出并入 `summary.json`）。
 - `recycle --env <活跃环境> --branch <分支>`：回收该分支的 **命名空间 `ns` + 镜像 tag**（**幂等**，主回收后兜底可安全重入）。目标机 worktree 不由入口回收（见 §八）。回收的判据、单位与四态报告见 §3.2；`ns` 确认删除后 [必须] 连带清除该 ns 的一次性域目录 `tmp/aindops/<ns>/`（同生共死，§五）；`ns` 未确认删除时 [禁止] 清除一次性域。
 - `recycle --env <活跃环境> --ns <ns> --branch <分支>`（**显式指认形态**，`[必须]` 提供）：`ns` 为回收目标，`分支` 为归属断言来源（不参与派生）；**幂等语义与回收范围与派生形态完全一致**。定位**存量 / 迁移回收**——派生规则变更后旧规则物化的对象、主回收被跳过的对象（存量迁移义务见 §四，兜底路径见 §八）。判据、单位与四态报告同 §3.2。
 - `warm`（**可选**）：**镜像预热**抓手；入口暴露时 [必须] 覆盖**镜像清单全集**（构建基础镜像 + 运行期镜像），供消费方（收口 / 准入 skill）于构建前驱动，未暴露按「不适用」处理。
@@ -171,11 +171,11 @@
 
 ### 3.3 等待语义（早失败义务）
 
-[必须] **等待类动作**指入口内一切以「等待某对象到达终态」为语义的执行段（部署就绪等待、测试载体等待、镜像校验后等待等；机制与清单不在约束内，§二）。凡等待类动作出现**可判定的失败**（失败事实可由被等对象的事后可观测终态确定，无需等待超时），入口[必须]提前终止该等待并使所在动词非零退出，[禁止]以等待超时作为唯一失败出口；提前失败时[必须]指明失败对象与首要原因。
+[必须] **等待类动作**指入口内一切以「等待某对象到达终态」为语义的执行段（部署就绪等待、测试执行载体等待、镜像校验后等待等；机制与清单不在约束内，§二）。凡等待类动作出现**可判定的失败**（失败事实可由被等对象的事后可观测终态确定，无需等待超时），入口[必须]提前终止该等待并使所在动词非零退出，[禁止]以等待超时作为唯一失败出口；提前失败时[必须]指明失败对象与首要原因。
 
 [必须] **判定权威**：等待的判定[必须]出自被等对象的真实终态；事件、日志等线索[禁止]单独构成就绪或失败的最终判定；线索缺失、延迟或不可读[禁止]改变判定结果与超时兜底。
 
-[必须] **非目标**：本节[禁止]解读为要求事件驱动 / watch 等特定观测机制，不设数值时长阈值；「可判定失败」的具体判据（如载体状态码枚举）属实现侧，不在约束内（§二）。本节不改变 `./norms/flow/AGENTS-test-flow.md` §1.2 的证据判定口径（何时记 fail / reason 义务）——主题边界：本节管等待过程何时终止，测试规范管证据怎么判。
+[必须] **非目标**：本节[禁止]解读为要求事件驱动 / watch 等特定观测机制，不设数值时长阈值；「可判定失败」的具体判据（如对象状态码枚举）属实现侧，不在约束内（§二）。本节不改变 `./norms/flow/AGENTS-test-flow.md` §1.2 的证据判定口径（何时记 fail / reason 义务）——主题边界：本节管等待过程何时终止，测试规范管证据怎么判。
 
 ### 3.4 数据态语义（部署周期模型）
 
@@ -353,14 +353,14 @@
 
 - **位置 / 名 / 格式**：`deploy/project.yaml`，YAML。
 - **键**：**首键 = 镜像命名空间**（项目应用制品的本地命名前缀，默认自 git remote 派生、可显式覆盖）。
-- **键 `test_units`**：**被测单位**声明列表（测试义务的计量单位，定义见 `./norms/core/AGENTS-test.md` §1.1）。[必须] 为平铺列表，每项含 `name`、`layers`（取值 `unit` / `systest` 的列表，声明该单位负有的层义务）与 `carrier`（取值 `local` / `in-image` / `shared-runner` 三者之一，声明该单位测试的**执行载体**——执行环境原型：`local` = 入口所在目标机本机直接执行（无容器隔离）、`in-image` = 被测应用镜像内执行、`shared-runner` = 共享 runner 镜像栈执行）；`carrier` 只管**执行环境**，被测形态（测源码还是构建产物）归 `./norms/flow/AGENTS-test-flow.md` §2.3，声明面不重复管；[推荐] `local` 仅用于**环境无关层**（纯函数 / 脚本 / 静态检查），环境相关层（`systest` / `e2e`）[必须] `shared-runner` 或 `in-image`——`local` 指「入口所在机器（目标机）本机执行」，[禁止] 解读为「开发机跑测试」；无论哪种 carrier，证据一律经入口单通道产出（流水线契约见 `skills/_shared/references/verification-pipeline.md`）。端到端恒为项目一份，[禁止] 写入清单（e2e 无 `carrier` 声明）。形状 [禁止] 使用锚点 / 流式 / 多行折叠等 YAML 展开语法——合并门禁以**受限解析器**读取本键（合法输入域 = 两空格缩进的平铺列表 / 键值对 + `#` 注释，含 `carrier` 取值），解析失败按声明不可处理（fail-closed）。**消费者**：入口按清单派生各层测试对象并按 `carrier` 装配执行、证据携带 `carrier`；合并门禁按清单对账证据份数与 `carrier` 一致性；shell 消费方经**入口**取值（[禁止] 各自解析 YAML）。
-- **键 `static_checks`**：**静态检查**声明列表（判定口径与证据形态见 `./norms/flow/AGENTS-test-flow.md` §2.4）。[必须] 为平铺列表，每项含 `name`（检查名，短横标识，决定证据文件名 `checks/<name>.json`）、`cmd`（容器内以 `bash -c` 执行，工作目录恒为 `/work` 即整棵源码树，仅凭退出码判定，[禁止] 解析 stdout）、`unit`（执行载体所属被测单位的 `name`，[必须] 存在于 `test_units`；引用不存在的单位属声明面自相矛盾，fail-closed）。`unit` 只决定**用哪个载体跑**，不决定检查哪个目录。形状与 `test_units` 同一受限解析器（两空格缩进平铺 / 键值对 + `#` 注释），[禁止] 锚点 / 流式 / 多行折叠，未知键 fail-closed。**三态语义**：键**缺失** = 未表态（只记备注、不阻断）；`static_checks: []` = 显式声明无检查（放行）；声明之后证据缺失 → `not_executed` 阻断、`rc ≠ 0` → `fail` 阻断。**消费者**：入口按声明在绑定单位的载体上执行、产物落 `/out/checks/<name>.json`；合并门禁按声明与证据对账。
+- **键 `test_units`**：**被测单位**声明列表（测试义务的计量单位，定义见 `./norms/core/AGENTS-test.md` §1.1）。**本体系 `carrier` 只指此义（执行载体），本键是其唯一落点；其余义另有其名，消歧纪律见 `./norms/core/AGENTS-glossary.md` §四**。[必须] 为平铺列表，每项含 `name`、`layers`（取值 `unit` / `systest` 的列表，声明该单位负有的层义务）与 `carrier`（取值 `local` / `in-image` / `shared-runner` 三者之一，声明该单位测试的**执行载体**——执行环境原型：`local` = 入口所在目标机本机直接执行（无容器隔离）、`in-image` = 被测应用镜像内执行、`shared-runner` = 共享 runner 镜像栈执行）；`carrier` 只管**执行环境**，被测形态（测源码还是构建产物）归 `./norms/flow/AGENTS-test-flow.md` §2.3，声明面不重复管；[推荐] `local` 仅用于**环境无关层**（纯函数 / 脚本 / 静态检查），环境相关层（`systest` / `e2e`）[必须] `shared-runner` 或 `in-image`——`local` 指「入口所在机器（目标机）本机执行」，[禁止] 解读为「开发机跑测试」；无论哪种 carrier，证据一律经入口单通道产出（流水线契约见 `skills/_shared/references/verification-pipeline.md`）。端到端恒为项目一份，[禁止] 写入清单（e2e 无 `carrier` 声明）。形状 [禁止] 使用锚点 / 流式 / 多行折叠等 YAML 展开语法——合并门禁以**受限解析器**读取本键（合法输入域 = 两空格缩进的平铺列表 / 键值对 + `#` 注释，含 `carrier` 取值），解析失败按声明不可处理（fail-closed）。**消费者**：入口按清单派生各层测试对象并按 `carrier` 装配执行、证据携带 `carrier`；合并门禁按清单对账证据份数与 `carrier` 一致性；shell 消费方经**入口**取值（[禁止] 各自解析 YAML）。
+- **键 `static_checks`**：**静态检查**声明列表（判定口径与证据形态见 `./norms/flow/AGENTS-test-flow.md` §2.4）。[必须] 为平铺列表，每项含 `name`（检查名，短横标识，决定证据文件名 `checks/<name>.json`）、`cmd`（容器内以 `bash -c` 执行，工作目录恒为 `/work` 即整棵源码树，仅凭退出码判定，[禁止] 解析 stdout）、`unit`（执行载体所属被测单位的 `name`，[必须] 存在于 `test_units`；引用不存在的单位属声明面自相矛盾，fail-closed）。`unit` 只决定**用哪个执行载体跑**，不决定检查哪个目录。形状与 `test_units` 同一受限解析器（两空格缩进平铺 / 键值对 + `#` 注释），[禁止] 锚点 / 流式 / 多行折叠，未知键 fail-closed。**三态语义**：键**缺失** = 未表态（只记备注、不阻断）；`static_checks: []` = 显式声明无检查（放行）；声明之后证据缺失 → `not_executed` 阻断、`rc ≠ 0` → `fail` 阻断。**消费者**：入口按声明在绑定单位的执行载体上执行、产物落 `/out/checks/<name>.json`；合并门禁按声明与证据对账。
 - **消费者**：入口与 skill 读其值判**项目制品归属**；shell 消费方经**入口**取值（[禁止] 各自解析 YAML）。
 
 [必须] **归属指针**：本文件承载的键属「env 无关的项目级、非密常量」，其**归属**由 §九 的配置归属判据定义；本节只定义**文件形态**（位置 / 名 / 格式 / 键），[禁止] 在本节另立归属规则。
 
 [必须] 本文件与被删除的 `deploy/.env` **不同 scope**：后者是 env 默认别名（第二配置源），本文件 env 无关、与 `deploy/envs/<env>.env` 正交，[禁止] 视其为第二配置源。
 
-**最后更新**：2026-12-07
-**版本**：5.1
+**最后更新**：2026-12-09
+**版本**：5.3
 **相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-skill.md（skill 产物落点）、./norms/flow/AGENTS-workbench.md（规范与 spec 边界）

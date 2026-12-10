@@ -151,14 +151,14 @@
     - **齐备（机械判据，供确定性校验）**：三文件存在；各文件二级标题集合 ⊇ 模板骨架的二级标题集合；每个骨架小节去掉 `<占位>` 行后非空；互引可检——requirements [必须] 带 `R-<n>` 序号标识，test-plan [必须] 以该标识引用其覆盖的需求项。判据读**执行引擎旁**的模板（模板变更须先入 master，判据不随被判 worktree 变化）
     - **对齐（语义判据，AI 判定 + 留痕）**：R 项 -> 技术决策 -> needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
     - **不齐备即不通过**（fail-closed）：机械判据任一不满足即门禁不通过，无过渡期；补齐后重判——判据是存在性的，补一篇薄文档成本低，被拦即是提醒
-  - **纯文档迭代豁免**（声明制 + 机械复核，未声明从严）：仅触及 `docs/`、`articles/`、`dev-notes/` 三类路径（无代码改动）的迭代，可在迭代 `README.md` 页脚声明 `**形态**：纯文档` 豁免三件套与测试计划。判定链：**未声明** -> 从严，三件套照旧（与 test-stances「未表态 = 未豁免」同构）；**已声明** -> 门禁机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/` 路径前缀），声明与实际不符即阻断并列出违例路径；复核通过 -> `docs_triad` 判 `exempt`、G3 判 `not_applicable`（一等结局，非 missing），准出/准入 AI 层留痕声明与复核结果。[禁止] 把「norms/」「skills/」等行为载体视作纯文档——它们是产品本体，改它们照常走全三件套。
+  - **纯文档迭代豁免**（声明制 + 机械复核，未声明从严）：仅触及 `docs/`、`articles/`、`dev-notes/` 三类路径（无代码改动）的迭代，可在迭代 `README.md` 页脚声明 `**形态**：纯文档` 豁免三件套与测试计划。判定链：**未声明** -> 从严，三件套照旧（与 test-stances「未表态 = 未豁免」同构）；**已声明** -> 门禁机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/` 路径前缀），声明与实际不符即阻断并列出违例路径；复核通过 -> `docs_triad` 判 `exempt`、G3 判 `not_applicable`（一等结局，非 missing），准出/准入 AI 层留痕声明与复核结果。[禁止] 把「norms/」「skills/」等行为面视作纯文档——它们是产品本体，改它们照常走全三件套。
   - **无主文档处置**：优先考古归位，真无主（对不上任何 change 与迭代）开 change 定去处——不开常设收容目录（总账见 `dev-notes/README.md` 第四节）。
   - **权威边界**：`dev-notes/` 与 `docs/` 承载完整文档（权威）；openspec 落地层（`openspec/changes/<x>/` 的 proposal / design）是加工/引用层，引用迭代层与规划层文档而非替代
 - **落地层**：openspec 变更契约，独立目录不动，见 `./norms/flow/AGENTS-workbench.md`
 
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 
-**最后更新**：2026-11-29
-**版本**：3.13
+**最后更新**：2026-12-09
+**版本**：3.14
 **适用范围**：程序项目文档编写和维护
 **参考规范**：../AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）

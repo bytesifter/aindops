@@ -96,7 +96,7 @@ CARRIER_MARK = "承接:"
 CARRIER_PLACEHOLDERS = {"待建迭代", "待定", "-", ""}
 LEGACY_CARRIER_PREFIX = "历史"
 CARRIER_IN_FLIGHT_PREFIX = ("已派发", "已立项")
-# 承接载体四态（change fix-inflight-carrier-closure D1）：legacy / live / dangling / stale
+# 承接态四态（change fix-inflight-carrier-closure D1）：legacy / live / dangling / stale
 CARRIER_STATES = ("legacy", "live", "dangling", "stale", "unknown")
 STALE_CANDIDATE_REASON = "承接失效（载体已回收）→ 可重派"
 
@@ -750,7 +750,7 @@ def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None
             if master is None:
                 ids.add(row["id"])
                 carriers.append(
-                    {"id": row["id"], "去向": row["disposition"], **info, "carrier_state": "unknown"}
+                    {"id": row["id"], "去向": row["disposition"], **info, "assignment_state": "unknown"}
                 )
                 continue
             state = _classify_carrier(master, info, branches=branches)
@@ -761,7 +761,7 @@ def derive_in_flight(ledger_texts: list[str] | None, *, root: Path | None = None
                     "status": row["status"],
                     "去向": row["disposition"],
                     **info,
-                    "carrier_state": state["state"],
+                    "assignment_state": state["state"],
                 }
             )
             if state["state"] in ("live", "dangling"):
@@ -847,7 +847,7 @@ def derive_in_flight_from_events(root: Path) -> dict:
                 "status": info["status"],
                 "去向": carrier_raw,
                 **parsed,
-                "carrier_state": classified["state"],
+                "assignment_state": classified["state"],
             }
         )
         anomalies.extend(f"{item}: {p}" for p in parsed["problems"])
@@ -877,7 +877,7 @@ def plan_dispatch(
     priority: {"p0_min", "p1_min"}；pick_n: 推荐批次数（**仅提示，不做截断**）。
 
     候选 = 可派发状态（`待修` / `待立项`）∪ `stale` 在途行，按总分降序（全量出表，批次条数
-    由人挑）；`stale` 候选必带 `carrier_state: "stale"` 与理由、保留原状态，[禁止] 静默混入
+    由人挑）；`stale` 候选必带 `assignment_state: "stale"` 与理由、保留原状态，[禁止] 静默混入
     普通候选。rejected 只收两类：暂缓未触发复议点 / 有效在途。`legacy` 行两者都不进（只出现在
     `stale_in_flight_report` 的 legacy 段）。
     """
@@ -894,7 +894,7 @@ def plan_dispatch(
             candidates.append({**row, "reason": ""})
         elif row["id"] in stale:
             candidates.append(
-                {**row, "carrier_state": "stale", "reason": STALE_CANDIDATE_REASON}
+                {**row, "assignment_state": "stale", "reason": STALE_CANDIDATE_REASON}
             )
     candidates.sort(key=lambda r: r["total"], reverse=True)
     for row in rows:
@@ -942,7 +942,7 @@ def stale_in_flight_report(root: Path, carriers: list[dict]) -> dict:
     for carrier in carriers:
         item = str(carrier.get("id") or "")
         change = str(carrier.get("change") or "")
-        state = str(carrier.get("carrier_state") or "")
+        state = str(carrier.get("assignment_state") or "")
         if state not in ("stale", "legacy"):
             continue
         if not change:
@@ -1072,7 +1072,7 @@ def parallel_snapshot(
     for carrier in carriers:
         item = str(carrier.get("id") or "")
         feat_dir = str(carrier.get("worktree") or carrier.get("iteration") or "?")
-        state = str(carrier.get("carrier_state") or "")
+        state = str(carrier.get("assignment_state") or "")
         if carrier.get("legacy") or state == "legacy":
             continue  # 存量「承接: 历史…」不是活批次
         if state == "stale":
@@ -2236,7 +2236,7 @@ def main(argv: list[str] | None = None) -> int:
         stale_carriers = {
             str(carrier.get("id")): carrier
             for carrier in carriers
-            if str(carrier.get("carrier_state") or "") == "stale"
+            if str(carrier.get("assignment_state") or "") == "stale"
         }
         result = plan_dispatch(
             rows,

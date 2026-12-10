@@ -55,8 +55,8 @@
 [必须] 判定声明面是否**自洽**：
 
 - `active` 与 `machines/<active>.env` [必须]**对应**（有 `active` 必有同名 env，别填目录名 / 别错位）。
-- 机器键 [必须]**自洽**（如 `HOST` 与 `REGISTRY` / `BUILD_HOST` 指向同一载体）。
-  - 同一载体内**地址可以不同**：`HOST` 是**外部入口地址**（派生基域名与机器寻址清单；亦作机器域 ssh 目标），`REGISTRY` / `BUILD_HOST` 是**服务地址**；地址不同**不构成**不自洽（先例：change `rebind-machine-115-entry-address` 的最小切）。
+- 机器键 [必须]**自洽**（如 `HOST` 与 `REGISTRY` / `BUILD_HOST` 指向同一机器）。
+  - 同一机器内**地址可以不同**：`HOST` 是**外部入口地址**（派生基域名与机器寻址清单；亦作机器域 ssh 目标），`REGISTRY` / `BUILD_HOST` 是**服务地址**；地址不同**不构成**不自洽（先例：change `rebind-machine-115-entry-address` 的最小切）。
 - 机器面 [禁止] 混入**项目派生项**（判据：换一台机器变 / 换一个项目也变；如应用镜像前缀、项目仓路径、业务配置）——对齐 `machine-standards.md` §三。
 
 ### C 机器键 schema（机器面字段契约）
@@ -66,7 +66,7 @@
 - **必填**：`HOST`。
 - **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR`。
 - **已退役（出现即红）**：`BASE_DOMAIN` —— 由 `HOST` 派生（`<HOST>.nip.io`）；机器面出现该键判**已退役键**（红）。机器寻址清单由机器域供给发布（默认 `/etc/aindops/addressing.json`），消费方只核对清单，不读 `BASE_DOMAIN`。
-- **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（载体属应用 runtime）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
+- **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（执行载体属应用 runtime）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
 
 > `REGISTRY_REPO` **已退役**（镜像命名空间改由 `deploy/project.yaml` 的 `namespace` 承载），[禁止] 列为机器面键。schema 权威**在本文件**（随 skill 分发）；[禁止] 依赖项目侧的 `machines/README.md`（该文件已取消）。
 
@@ -137,6 +137,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `aind-feature-qualify`）纳入迭代内 `dev-notes/feature/<迭代>/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-11-28
-**版本**：1.5
+**最后更新**：2026-12-09
+**版本**：1.6
 **相关文件**：`../SKILL.md`、`./norms/flow/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../aind-machine-provision/references/machine-standards.md`（机器域边界）

@@ -1,7 +1,7 @@
 ---
 name: aind-feature-discard
-version: 0.4.2
-description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 aind-env-tidy 之后）：以最近一份 aind-env-tidy 治理报告为候选清单（稳定小节「候选对象（未合并）」+「派生残留（无主）」），逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生）与回收【已合并对象的派生残留】（ns / 镜像 tag，仅经标准入口 recycle --ns --branch，git 载体不碰）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端、回收无主派生残留时使用。反触发：已合并对象的 git 载体删除（走 aind-env-tidy / aind-feature-admit）、迭代退出主干（走 aind-feature-qualify / aind-feature-admit）、扫描盘点与环境看管（走 aind-env-tidy）、普通 git 操作。"
+version: 0.4.3
+description: "环境收敛的受控废弃（执行入口=master worktree，硬顺序在 aind-env-tidy 之后）：以最近一份 aind-env-tidy 治理报告为候选清单（稳定小节「候选对象（未合并）」+「派生残留（无主）」），逐个归纳主要内容与删除代价，交人挑选，逐对象复验实时状态后受控删除【未合并】的迭代对象（本地 worktree / 本地分支 / 远端分支 / 会话 / 目标机 分支派生）与回收【已合并对象的派生残留】（ns / 镜像 tag，仅经标准入口 recycle --ns --branch，git 对象不碰）。当需要废弃一个已判无价值且未合并的迭代、清理其分支与远端、回收无主派生残留时使用。反触发：已合并对象的 git 对象删除（走 aind-env-tidy / aind-feature-admit）、迭代退出主干（走 aind-feature-qualify / aind-feature-admit）、扫描盘点与环境看管（走 aind-env-tidy）、普通 git 操作。"
 metadata:
   requires:
     bins: [git, python, opencode, openspec]
@@ -18,7 +18,7 @@ metadata:
 
 ## 目标（终态，AI 判定）
 
-候选清单中**经人授权**的未合并对象已受控删除（本地 + 远端 + 分支派生的按归属处置，归属判据 `./norms/flow/AGENTS-deploy.md` §四/§八）；**已合并派生残留**中经人授权的 ns / 镜像 tag 已受控回收（仅经入口）；已合并对象的 **git 载体**未被动过；产出废弃报告。
+候选清单中**经人授权**的未合并对象已受控删除（本地 + 远端 + 分支派生的按归属处置，归属判据 `./norms/flow/AGENTS-deploy.md` §四/§八）；**已合并派生残留**中经人授权的 ns / 镜像 tag 已受控回收（仅经入口）；已合并对象的 **git 对象**未被动过；产出废弃报告。
 
 ## 执行入口
 
@@ -50,7 +50,7 @@ metadata:
 ## 安全红线（永久 · 不随档位放宽）
 
 - 执行入口为 **master worktree**；[禁止] 自主发现并删除——候选 [必须] 来自治理报告或分支台账（三源见下）。
-- **已合并载体 [禁止] 逐对象废弃**（甲档）；已归档会话按 §三「乙档形态」（批清单 + 一次授权）；载体 / 残留二分与三档授权见 `references/discard-standards.md` §五。
+- **已合并迭代载体 [禁止] 逐对象废弃**（甲档）；已归档会话按 §三「乙档形态」（批清单 + 一次授权）；迭代载体 / 残留二分与三档授权见 `references/discard-standards.md` §五。
 - [必须] **人工授权**（对象 + 理由）：未合并对象逐对象授权；已归档会话（前置已归档 + 代码工作已入 git）批清单 + 一次授权；删除前展示**丢失清单**。
 - [必须] **远端**删除单独确认（本地先行、远端后置）。
 - 强制删除（`-D` / `--force` / `push --delete`）[必须] 仅用于**经授权的未合并对象**；[禁止] 删除**当前会话**所在的 worktree。
@@ -63,7 +63,7 @@ metadata:
 - **[义务]** 逐个归纳：**主要内容** + **删除会丢什么**（丢失清单）+ 是否已被 master 取代。
 - **[义务]** 交人**逐对象挑选**（授权对象 + 理由）。
 - **[义务]** 删前**逐对象复验实时状态**；与报告不符 → 停、重报。
-- **[义务]** 受控删除：乙档的已合并载体 [必须] 按 `../_shared/references/safety-redlines.md` §三 判通道——**通道 1** 已干净直删、**通道 2** 逐件取证（`path | blob | proof`）后白名单 `git clean -fd --` / `git restore --` 再删、**通道 3** 含不可还原件方进甲档逐对象授权；[禁止] 以「有未跟踪件」为由一律判「不应删」（该旧口径已在 change `closeout-reclaim-channel` 废止）。步骤与归属见 `references/discard-standards.md` §四 / §五。
+- **[义务]** 受控删除：乙档的已合并迭代载体 [必须] 按 `../_shared/references/safety-redlines.md` §三 判通道——**通道 1** 已干净直删、**通道 2** 逐件取证（`path | blob | proof`）后白名单 `git clean -fd --` / `git restore --` 再删、**通道 3** 含不可还原件方进甲档逐对象授权；[禁止] 以「有未跟踪件」为由一律判「不应删」（该旧口径已在 change `closeout-reclaim-channel` 废止）。步骤与归属见 `references/discard-standards.md` §四 / §五。
 - **[义务]** 报告落盘（总览先落、结果补落）。
 - **[义务]** 运行末提交并推送本轮废弃报告（见 `references/discard-standards.md` §六）。
 
@@ -81,7 +81,7 @@ metadata:
 
 ## 反触发
 
-- 已合并对象的 **git 载体**删除（分支 / worktree）/ 环境看管 / 扫描盘点 / 会话闲置回收 → `aind-env-tidy`（合并后的分支删除归 `aind-feature-admit`），不在本 skill 范围。
+- 已合并对象的 **git 对象**删除（分支 / worktree）/ 环境看管 / 扫描盘点 / 会话闲置回收 → `aind-env-tidy`（合并后的分支删除归 `aind-feature-admit`），不在本 skill 范围。
 - 迭代退出主干（做完并入）→ `aind-feature-qualify` / `aind-feature-admit`，不在本 skill 范围。
 - 在途迭代主动放弃（人指名、未合并且在途）→ `aind-feature-abandon`；本 skill 只接候选驱动的孤儿 / 残留，[禁止] 接点名单。
 - 普通 git 操作（改文件、rebase 等）不涉及废弃 → 不触发本 skill。

@@ -151,11 +151,11 @@ def test_plan_dispatch_stale_rows_become_candidates():
     result = ledger.plan_dispatch(
         rows,
         in_flight={"F-01"},
-        stale={"F-02": {"id": "F-02", "change": "c2", "carrier_state": "stale"}},
+        stale={"F-02": {"id": "F-02", "change": "c2", "assignment_state": "stale"}},
     )
     candidates = {row["id"]: row for row in result["candidates"]}
     assert set(candidates) == {"F-02", "F-03"}
-    assert candidates["F-02"]["carrier_state"] == "stale"
+    assert candidates["F-02"]["assignment_state"] == "stale"
     assert candidates["F-02"]["reason"] == "承接失效（载体已回收）→ 可重派"
     assert candidates["F-02"]["status"] == "已派发(c2)"
     assert [row["id"] for row in result["candidates"]] == ["F-02", "F-03"]
@@ -168,13 +168,13 @@ def test_stale_in_flight_recommendations(tmp_path):
     (archive / "2026-11-13-closeout-chain-gaps").mkdir(parents=True)
     (archive / "2026-11-28-add-entry-prune-verb").mkdir(parents=True)
     carriers = [
-        {"id": "F-08", "change": "closeout-chain-gaps", "carrier_state": "legacy",
+        {"id": "F-08", "change": "closeout-chain-gaps", "assignment_state": "legacy",
          "去向": "承接: 历史（原去向：closeout-chain-gaps）"},
-        {"id": "F-09", "carrier_state": "legacy",
+        {"id": "F-09", "assignment_state": "legacy",
          "去向": "承接: 历史（原去向：`closeout-chain-gaps` 记录修；2026-11-18 格式迁移）"},
-        {"id": "F-95", "change": "fix-worktree-session-attribution", "carrier_state": "stale",
+        {"id": "F-95", "change": "fix-worktree-session-attribution", "assignment_state": "stale",
          "去向": "承接: 2026.11.23-x/session-lifecycle-boundary/feature/session-lifecycle-boundary"},
-        {"id": "F-53", "change": "add-entry-prune-verb", "carrier_state": "stale",
+        {"id": "F-53", "change": "add-entry-prune-verb", "assignment_state": "stale",
          "去向": "承接: 2026.11.28-y/deploy-entry-family/feature/deploy-entry-family"},
     ]
     report = ledger.stale_in_flight_report(tmp_path, carriers)
@@ -198,21 +198,21 @@ def test_legacy_rows_only_in_legacy_section(tmp_path):
     result = ledger.plan_dispatch(rows, in_flight=set(), stale={})
     assert result["candidates"] == []
     assert result["rejected"] == []
-    carriers = [{"id": "F-08", "change": "closeout-chain-gaps", "carrier_state": "legacy",
+    carriers = [{"id": "F-08", "change": "closeout-chain-gaps", "assignment_state": "legacy",
                  "去向": "承接: 历史（原去向：closeout-chain-gaps）"}]
     report = ledger.stale_in_flight_report(tmp_path, carriers)
     assert [row["id"] for row in report["legacy"]] == ["F-08"]
     assert report["stale"] == []
 
 
-def test_parallel_batches_by_carrier_state(tmp_path):
+def test_parallel_batches_by_assignment_state(tmp_path):
     """批批次集合 = live ∪ dangling；stale / legacy 不计；dangling 标 tree_missing（design D5）。"""
     (tmp_path / ".agents" / "worktrees" / "live-batch").mkdir(parents=True)
     carriers = [
-        dict(_carrier("F-01", "live-batch"), carrier_state="live"),
-        dict(_carrier("F-02", "dangle-batch"), carrier_state="dangling"),
-        dict(_carrier("F-03", "stale-batch"), carrier_state="stale"),
-        dict(_carrier("F-08", "old"), legacy=True, carrier_state="legacy"),
+        dict(_carrier("F-01", "live-batch"), assignment_state="live"),
+        dict(_carrier("F-02", "dangle-batch"), assignment_state="dangling"),
+        dict(_carrier("F-03", "stale-batch"), assignment_state="stale"),
+        dict(_carrier("F-08", "old"), legacy=True, assignment_state="legacy"),
     ]
     lookup = [
         _dispatch_row("F-01", "已派发(c1)", text="批次行 `deploy/y.sh`"),

@@ -78,7 +78,7 @@
 
 - **对象**：源仓、CLI、装配面、manifest、command、installs。
 - **状态链**：未装 → 安装 → 更新 → 漂移 / 退役。
-- **owner**：`aind` CLI（carrier）。
+- **owner**：`aind` CLI（承载形态）。
 - **门**：dirty source / `--force-agents`；命名空间边界（`--force-norms` 已退役，接受但空操作）。
 - **证据**：manifest、installs.json、sync check。
 - **终态**：安装、更新、退役；linked worktree 不是安装目标。
@@ -97,6 +97,6 @@
 
 对象生命周期的 A / B / C 三表与 `lifetime` / `owner` 的唯一权威是 [`../../norms/core/lifecycle-object-contract.md`](../../norms/core/lifecycle-object-contract.md)；本文只做登记与投影。
 
-**最后更新**：2026-11-29
+**最后更新**：2026-12-09
 **版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[loops.md](loops.md)（五环详情）、[../reference/contracts/lifecycle-object.md](../reference/contracts/lifecycle-object.md)（对象生命周期契约）

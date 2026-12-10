@@ -32,7 +32,7 @@
 | change | 实体 | openspec 变更单元（**feature 之内的单元**） | `./norms/flow/AGENTS-workbench.md` §一 |
 | feature | 实体 | 一轮迭代的**交付单元**（一分支 = 一 feature）；**feature ⊃ change**（一个 feature 分支可携带多个 change）；技能命名的"作用对象"词 | `./norms/core/AGENTS-skill.md` §二 |
 | 迭代 | 实体 | 一次开发到准出的交付周期；**迭代 ⊃ change**（一轮迭代可承载多个 change）；与 worktree / 分支**无绑定**（多对多）；落点 `dev-notes/feature/<YYYY.MM.DD>-<feat_dir>/`，身份权威是迭代 `README.md` 页脚（声明制） | `./norms/core/AGENTS-docs.md` §1.8 |
-| 文档版本 / 发布版本 | 概念 | **文档版本** = `docs/` 文档页脚 `**版本**`，即该文档生效的产品版本（最后一次内容变更所属的发布）；规范 / 标准 / skill 文件的页脚版本是该文件自身的修订号，与产品版本无关；**发布版本** = 产品 tag 声明的版本；两者同源于产品版本，载体不同 | `./norms/core/AGENTS-docs.md` §1.4、`./norms/core/AGENTS-project.md` §5.3 |
+| 文档版本 / 发布版本 | 概念 | **文档版本** = `docs/` 文档页脚 `**版本**`，即该文档生效的产品版本（最后一次内容变更所属的发布）；规范 / 标准 / skill 文件的页脚版本是该文件自身的修订号，与产品版本无关；**发布版本** = 产品 tag 声明的版本；两者同源于产品版本，承载对象不同 | `./norms/core/AGENTS-docs.md` §1.4、`./norms/core/AGENTS-project.md` §5.3 |
 | worktree / 分支 / 会话 | 实体 | 开发机本地对象 | `./norms/flow/governance-standards.md` §八、§三、`./skills/aind-feature-qualify/SKILL.md` 的「安全红线」段 |
 | 部署域规范 | 概念 | 开发/测试机部署域的规则正文（对象模型 / 写权 / 接口 / 边界） | `./norms/flow/AGENTS-deploy.md` §一、§二、§三 |
 | 实体层级（D1） | 轴（结构） | 部署域的五层实体：主机 / 平台服务 / 项目 / 环境 / 应用 | `./norms/flow/AGENTS-deploy.md` §2.1 |
@@ -43,7 +43,7 @@
 | 目标机工作树 | 实体 | 目标机上按分支检出的 git worktree（由 skill 检出；≠ 本地 worktree） | `./norms/flow/AGENTS-deploy.md` §四、§五 |
 | 分支派生三对象 | 概念 | 目标机工作树（skill）/ 命名空间 / 镜像 tag（入口） | `./norms/flow/AGENTS-deploy.md` §四、§八 |
 | 执行读面 | 概念 | 长动作（`build` / `up` / `warm`）执行期的存活与进度输出面（stderr 流 + 消费方采样转述）；≠ 观测面（D3，诊断入口的五个面） | `./norms/flow/AGENTS-deploy.md` §3.1 |
-| 等待类动作 | 概念 | 入口内以「等待某对象到达终态」为语义的执行段（部署就绪 / 测试载体 / 镜像校验后等待；机制与清单不约束） | `./norms/flow/AGENTS-deploy.md` §3.3 |
+| 等待类动作 | 概念 | 入口内以「等待某对象到达终态」为语义的执行段（部署就绪 / 测试执行载体 / 镜像校验后等待；机制与清单不约束） | `./norms/flow/AGENTS-deploy.md` §3.3 |
 | 早失败义务 | 概念 | 等待类动作遇可判定失败必须提前非零退出、禁止以超时作唯一失败出口 | `./norms/flow/AGENTS-deploy.md` §3.3 |
 | 部署周期 | 概念 | 同一环境两次 `up` 之间的生命周期段（自一次 `up` 起，至下一次 `up` 或 `recycle` 止）；数据寿命的计量单位 | `./norms/flow/AGENTS-deploy.md` §3.4 |
 | 数据态 | 概念 | 环境中由应用运行期产生的数据内容（会话 / 业务数据 / 运行期凭据）；≠ 声明物（声明面每次 `up` 重新物化的配置与凭据） | `./norms/flow/AGENTS-deploy.md` §3.4 |
@@ -55,7 +55,7 @@
 | 需求方 / 交付方 / AI / 系统 | 角色 | 环路参与者 | `./docs/charter.md` §八 |
 | 平台件 | 概念 | 平台服务层中**非服务类**的资产（如测试执行载体镜像）；随机器生命周期存续、不进任何项目镜像清单 | `./norms/flow/AGENTS-deploy.md` §十、`./skills/aind-machine-provision/references/machine-standards.md` §4.14 |
 | 应用基础镜像 | 概念 | **应用半**的构建基座（应用 Dockerfile 的 `FROM`）；由入口预热、随分支 / 环境回收、进镜像清单，与「平台件」相对 | `./norms/flow/AGENTS-deploy.md` §十 |
-| 测试执行载体（runner） | 概念 | 测试 Job 的执行环境原型所对应的镜像（`carrier` 取 `shared-runner` 时的执行载体）；归属与规则同「平台件」 | `./norms/flow/AGENTS-deploy.md` §10.1、§十 |
+| 测试执行载体（runner） | 概念 | 测试 Job 的执行环境原型所对应的镜像（`carrier` 取 `shared-runner` 时的执行载体）；归属与规则同「平台件」；**本体系 `carrier` 只指此义** | `./norms/flow/AGENTS-deploy.md` §10.1、§十 |
 | 机器读面 | 概念 | 产物受众三面之一：供程序解析的面（json 文件 / 文档内嵌 fence 块 / jsonl 账本 / `--json` 出口） | `./norms/core/AGENTS-writing.md` §11.1 |
 | 交接面 | 概念 | 产物受众三面之一：供下游 AI 交接复判的面（契约小节或固定列 + 取值词表） | `./norms/core/AGENTS-writing.md` §11.1 |
 | 人读面 | 概念 | 产物受众三面之一：供人扫读的面（要点 / 结论区），密度由示范句驱动 | `./norms/core/AGENTS-writing.md` §11.1 |
@@ -72,6 +72,15 @@
 
 例：技术方案的**分层**是"顶层规划层"，**细化链位置**是"第 3 级"——同一产物、两个坐标。
 
+## 四、同名词消歧纪律
+
+**[必须] 一术语一概念。** 同一词不得在同一体系内指两个概念——本仓已实证：`carrier` 曾同时指五义（承载形态 / 测试执行载体 / 承接态 / 行为面 / 迭代载体）。
+
+- **同词多义**：承载对象不同的同族概念 [必须] 以**承载对象限定**区分（如「执行载体」「承载形态」「承接态」「行为面」「迭代载体」），[禁止] 裸用同词。
+- **新词准入**：新增同义自造词 [禁止]；确需新术语时 [必须] 先在本表登记（术语 + 类型 + 一句话辨识 + 权威指针），再在权威文件定义正文。
+- **落点**：术语索引权威 = 本表；定义正文归各权威文件（主题单一权威，见根 `AGENTS.md` §六.7）。
+- **不设检查器**：散文限定无法可靠机械判定，硬上 checker 只会产生假红与逐轮人工豁免；本纪律靠评审与本表复核兜住。
+
 **最后更新**：2026-12-09
-**版本**：1.7
+**版本**：1.9
 **相关文件**：../AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-project.md

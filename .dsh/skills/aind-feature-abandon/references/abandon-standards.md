@@ -4,7 +4,7 @@
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
-**边界**：本 skill 只做**在途迭代的主动废弃**（人指名、未合并且未进主干）。已合并载体回收归 `aind-feature-admit`（主回收）/ `aind-feature-discard`（乙 / 丙档）；候选驱动废弃归 `aind-feature-discard`；环境看管与扫描盘点归 `aind-env-tidy`。[禁止] 在本文件定义合并、归档或环境看管规则。
+**边界**：本 skill 只做**在途迭代的主动废弃**（人指名、未合并且未进主干）。已合并迭代载体回收归 `aind-feature-admit`（主回收）/ `aind-feature-discard`（乙 / 丙档）；候选驱动废弃归 `aind-feature-discard`；环境看管与扫描盘点归 `aind-env-tidy`。[禁止] 在本文件定义合并、归档或环境看管规则。
 
 ## 一、对象面与终态
 

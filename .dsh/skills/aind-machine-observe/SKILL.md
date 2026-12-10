@@ -1,6 +1,6 @@
 ---
 name: aind-machine-observe
-version: 0.8.3
+version: 0.8.4
 description: "测试机机器域只读观测（仅 aindops）：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制 + 可逆性，输出候选清单（机器域候选 + 非机器域只读清单，带 owner 标签）；无写动作。当用户要求观测测试机现状、判定某对象归属与机制、列出可治理候选时使用。反触发：写动作（供给走 aind-machine-provision、修复走 aind-machine-repair、退役走 aind-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）。"
 metadata:
   requires:
@@ -13,7 +13,7 @@ metadata:
 本 skill 是**机器域只读观测**的唯一入口：以写地点全集为锚采关系图证据，判定域 / owner / 建议机制与可逆性，产出候选清单。它**不写**。
 
 **仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
-**执行载体**：`../aind-machine-provision/scripts/machine.sh`（机器域共用引擎）。
+**引擎**：`../aind-machine-provision/scripts/machine.sh`（机器域共用引擎）。
 **标准权威源**：`../aind-machine-provision/references/machine-standards.md`。
 
 ## 执行入口

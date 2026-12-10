@@ -101,7 +101,7 @@ Z 层（抽象层级）                  权限（能做什么）
 
 **关键区分**：判定（A）与放行（G）是两件事。能力可以出 `findings + 建议处置`；放行 / 阻断动作只能由流程或入口执行。
 
-## 7. mode / contract / carrier
+## 7. mode / contract / 承载形态
 
 ```text
 环（跨线活动组合）
@@ -112,14 +112,14 @@ Z 层（抽象层级）                  权限（能做什么）
   |
   +-- Skill（一组 mode 的包）
         |
-        +-- Carrier（SKILL.md / entry / CLI）
+        +-- 承载形态（SKILL.md / entry / CLI）
 ```
 
 - **mode**：一个格子（能力）或一条路径（流程）。`profile` / `action` 是 mode 选择器。
 - **skill**：mode 的包；一个 skill 可有多个 mode。
 - **环**：跨线活动组合，不是 mode 类型；由流程编排 skill 串联。一个 mode 声明自己服务哪个环。
 - **contract**：声明 / 证据 / 缝的规则正文；报告、证据、声明、台账、回收、规范归属、环、对象生命周期都是契约族。
-- **carrier**：skill（AI 编排）、entry（`deploy/deploy.sh` 动词）、CLI（分发）；carrier 只承载，不定义判定。
+- **承载形态**：skill（AI 编排）、entry（`deploy/deploy.sh` 动词）、CLI（分发）；承载形态只承载，不定义判定。
 
 **流程 vs 能力**：
 
@@ -157,6 +157,6 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归�
 
 版本线如何形成产品理念，见 [`../concepts/product-philosophy/README.md`](../concepts/product-philosophy/README.md)。
 
-**最后更新**：2026-11-24
+**最后更新**：2026-12-09
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（架构导航）、[compatibility.md](compatibility.md)（扩展与兼容）、[../reference/loops.md](../reference/loops.md)（五环详情）、[../reference/objects.md](../reference/objects.md)（对象登记）

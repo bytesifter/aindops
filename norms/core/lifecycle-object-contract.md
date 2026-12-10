@@ -209,7 +209,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 `blocked` 取值（`blocked` 字段）：`blocked-host` / `blocked-env` / `blocked-human` / `blocked-policy` / `blocked-shell`。
 
-原因语义与区分判据：`blocked-host` = 宿主通道缺失（工具不可用 / 无该能力）；`blocked-env` = 环境不可用（机器 / 集群 / 依赖不可达，需换环境或修环境）；`blocked-shell` = **载体被进程占用**（如空壳目录仍被进程持有）——可**退避重试**，下一步是重试而非换环境；`blocked-human` = 待人工裁决；`blocked-policy` = 被策略禁止。
+原因语义与区分判据：`blocked-host` = 宿主通道缺失（工具不可用 / 无该能力）；`blocked-env` = 环境不可用（机器 / 集群 / 依赖不可达，需换环境或修环境）；`blocked-shell` = **目录被进程占用**（如空壳目录仍被进程持有）——可**退避重试**，下一步是重试而非换环境；`blocked-human` = 待人工裁决；`blocked-policy` = 被策略禁止。
 
 ### 4.4 编写纪律（实例编写方）
 
@@ -231,7 +231,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 | admit | master（aind-feature-admit） | validate-identity / gate / merge / archive / promote / reclaim / handoff / archive-session / push-master / report | 当轮对象端到端；[禁止] 把本轮 feature 会话的收口推给 tidy |
 | tidy | master（aind-env-tidy） | audit / archive-session / report | 只读代码对象与历史 / 孤儿；闲置会话可归档（可恢复动作），并出候选批清单**显式交接** `aind-feature-discard`；**不执行实删**（`delete-session` 归 discard）；当轮未收口记「admit 未收口」，[禁止] 接管。`audit` 发现 `blocked` 行对象已消失 → 按 §4.3 回写 `reclaimed` |
 | discard | master（aind-feature-discard） | delete / delete-session / report | 只删经授权孤儿 / 未合并；会话删除须已归档 + 代码工作已入 git + 闲置 ≥ `idle_days`（删除时刻复验实时值）；[禁止] 碰 durable / released。`delete` 完成后按 §4.3 回写 `deleted` |
-| abandon | master（aind-feature-abandon） | abandon / report | 只废弃经人指定的**未合并且在途**迭代；丢件清单 + 逐对象授权；[禁止] 碰已合并载体 / `durable` / `released`；关联会话只列交接项（归档归 tidy、实删归 discard）；台账关闭不越权（承接行处置单交 `aind-workitem-close`） |
+| abandon | master（aind-feature-abandon） | abandon / report | 只废弃经人指定的**未合并且在途**迭代；丢件清单 + 逐对象授权；[禁止] 碰已合并迭代载体 / `durable` / `released`；关联会话只列交接项（归档归 tidy、实删归 discard）；台账关闭不越权（承接行处置单交 `aind-workitem-close`） |
 | release | master（发布能力，未实现） | release / report | 只消费 durable，产生 released；admit 后旁路 |
 
 ## 六、不变量
@@ -244,7 +244,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 6. **release 不参与主链**：admit 的终态是「可发布」，不是「已发布」。
 7. **同一对象同一时刻一个 owner**：tidy / discard 只接管「无主」对象。
 8. **一行一对象**：host 对象 `identity_value` 单值、`object_id` 在文件内唯一；[禁止] 以 `×N` / 多 id 分隔把多个对象写进一行。
-9. **abandon 只碰未合并且在途**：已合并载体仍归 `aind-feature-admit` 主回收 / `aind-feature-discard` 乙丙档；[禁止] 以 `abandon` 绕过合并门禁或删除已入主干的载体。
+9. **abandon 只碰未合并且在途**：已合并迭代载体仍归 `aind-feature-admit` 主回收 / `aind-feature-discard` 乙丙档；[禁止] 以 `abandon` 绕过合并门禁或删除已入主干的迭代载体。
 
 ## 变更记录
 
@@ -257,7 +257,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-11-27：**归属回退**——`delete-session` phase / executor 由 `discard / tidy` 回退为 `discard` / `aind-feature-discard` 单 owner（原 F-94 扩权 tidy 被重裁）；requires 增「闲置 ≥ `idle_days`（删除时刻复验实时值）」；A 表 session `close_disposition` 明写「**discard 实删唯一**」为该归属的唯一声明位；tidy 阶段 owner 改「归档 + 出清单 + 交接」（change `restore-session-delete-ownership` / F-172）。
 
-- 2026-11-27：`blocked` 闭集增 `blocked-shell`（载体被进程占用 / 可退避重试，与 `blocked-env` 区分）；§4.4 增编写纪律（`next_action` 空值写 `null` 禁占位符、`owner` / `lifetime` 与 A 表同值、禁以表征归一改语义字段）（change `fix-legacy-lifecycle-instances` / F-159）。
+- 2026-11-27：`blocked` 闭集增 `blocked-shell`（目录被进程占用 / 可退避重试，与 `blocked-env` 区分）；§4.4 增编写纪律（`next_action` 空值写 `null` 禁占位符、`owner` / `lifetime` 与 A 表同值、禁以表征归一改语义字段）（change `fix-legacy-lifecycle-instances` / F-159）。
 
 - 2026-12-06：子会话建模——A 表增 `child-session`（`ephemeral` / `host` / `cascade` 随父级联）；B 表增 `cascade` 动作、`handoff` / `archive-session` / `delete-session` 的 `consumes` 扩 `child-session`；C 表增 `parent_object_id` 与实例级 `scope`，明确「一行一对象」；治理轮 C 持久化落 `dev-notes/governance/<时间戳>/lifecycle.json`（change `model-child-session-lifecycle` / F-151）。
 
@@ -267,6 +267,6 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-12-06：子会话收敛通道裁决——父行缺席仅当 `blocked = blocked-host` 时合法（§4.1 / §4.5 例外 + 记因要求）；§三 `cascade` 注记补「子会话 [禁止] 单独调用归档工具，`archived` 随父继承」（change `tidy-child-session-channel` / F-138）。
 
-**最后更新**：2026-12-06
-**版本**：0.10
+**最后更新**：2026-12-09
+**版本**：0.11
 **相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`

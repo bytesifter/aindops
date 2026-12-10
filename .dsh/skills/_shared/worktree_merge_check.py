@@ -649,7 +649,7 @@ _GATE_PATHS_FALLBACK = {
 
 # 行为载体：程序面目录内的 markdown 改动由 AI 复核语义影响（纯措辞级 / 行为变更），
 # 引擎不自行判断，只标 `ambiguous`（缺省照旧全跑）。
-BEHAVIOR_CARRIER_SUFFIX = ".md"
+BEHAVIOR_SURFACE_SUFFIX = ".md"
 
 
 def load_gate_paths(root):
@@ -732,12 +732,12 @@ def gate_paths_for(dirpath, root=None):
 
 
 def _classify_path(path, program, non_program):
-    """单路径归类：`non_program` / `carrier`（程序面内 markdown）/ `program`（含未登记，fail-closed）。"""
+    """单路径归类：`non_program` / `behavior_surface`（程序面内 markdown）/ `program`（含未登记，fail-closed）。"""
     p = str(path).replace("\\", "/")
     if any(p.startswith(prefix) for prefix in non_program):
         return "non_program"
     if any(p.startswith(prefix) for prefix in program):
-        return "carrier" if p.endswith(BEHAVIOR_CARRIER_SUFFIX) else "program"
+        return "behavior_surface" if p.endswith(BEHAVIOR_SURFACE_SUFFIX) else "program"
     return "program"
 
 
@@ -880,11 +880,11 @@ def program_surface_state(dirpath, review_base="master", root=None):
     - `ambiguous`    仅行为载体（程序面内 `.md`）改动 -> 交 AI 复核语义影响，缺省照旧全跑
     - `undetermined` 声明面矛盾 / git 不可复核 -> 照旧全跑（fail-closed）
 
-    返回 dict：`{state, paths, carriers, judged_by, reason}`；`judged_by` ∈ `declaration` / `fallback`。
+    返回 dict：`{state, paths, behavior_surfaces, judged_by, reason}`；`judged_by` ∈ `declaration` / `fallback`。
     """
     dirpath = Path(dirpath)
     program, non_program, judged_by, problem = gate_paths_for(dirpath, root)
-    out = {"state": "undetermined", "paths": [], "carriers": [],
+    out = {"state": "undetermined", "paths": [], "behavior_surfaces": [],
            "judged_by": judged_by, "reason": ""}
     if problem:
         out["reason"] = problem
@@ -915,10 +915,10 @@ def program_surface_state(dirpath, review_base="master", root=None):
     if "program" in kinds:
         out["state"] = "program"
         out["reason"] = "命中程序面（含未登记路径，fail-closed）"
-    elif "carrier" in kinds:
+    elif "behavior_surface" in kinds:
         out["state"] = "ambiguous"
-        out["carriers"] = sorted(
-            p for p in paths if _classify_path(p, program, non_program) == "carrier"
+        out["behavior_surfaces"] = sorted(
+            p for p in paths if _classify_path(p, program, non_program) == "behavior_surface"
         )
         out["reason"] = "仅行为载体（程序面内 .md）改动：需 AI 复核语义影响，缺省照旧全跑"
     else:
@@ -2496,7 +2496,7 @@ def judge(dirpath, iteration=None, branch=None, change_dir=None, expected_finger
         program_surface = program_surface_state(dirpath, review_base)
     else:
         program_surface = {
-            "state": None, "paths": [], "carriers": [], "judged_by": "skipped",
+            "state": None, "paths": [], "behavior_surfaces": [], "judged_by": "skipped",
             "reason": f"资格判定为 {eligibility['state']}，不改动性质判定",
         }
     bootstrap = bootstrap_state(dirpath, review_base)

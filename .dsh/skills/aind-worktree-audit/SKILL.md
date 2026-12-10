@@ -9,7 +9,7 @@ metadata:
 
 # aind-worktree-audit 项目工作现场只读在途盘点
 
-本 skill 对项目**全部工作现场**（全部 worktree，含 master 执行入口；全部关联会话）做一次**只读在途盘点**：以**双层看板**直接回答「什么还在途」（主表行键 = 现场、现场会话标题作人话索引；载体三分 A 现场承载 / B 分支承载无现场 / C master 登记未开工——B/C 无现场在途入附表；值得？/ 可以？双轴与建议下一步），非在途残留进对账清单（E1-E4 + L2.5 证据预消化）。本 skill 只盘点，[禁止] 执行任何收敛 / 回收 / 废弃动作。
+本 skill 对项目**全部工作现场**（全部 worktree，含 master 执行入口；全部关联会话）做一次**只读在途盘点**：以**双层看板**直接回答「什么还在途」（主表行键 = 现场、现场会话标题作人话索引；在途形态三分 A 现场承载 / B 分支承载无现场 / C master 登记未开工——B/C 无现场在途入附表；值得？/ 可以？双轴与建议下一步），非在途残留进对账清单（E1-E4 + L2.5 证据预消化）。本 skill 只盘点，[禁止] 执行任何收敛 / 回收 / 废弃动作。
 
 **执行入口 vs 操作对象**：执行入口 = **master worktree**（与 aind-env-tidy 口径一致）；操作对象 = 同项目全部 worktree 与会话（含其他现场，只读触碰）。
 **标准权威源**：`references/audit-standards.md`（在途定义、双层看板与双轴判据、E1-E4 清单判据、合成口径（活跃取源映射 + L2.5 预消化分类）、报告口径（结论页 = 人读面 + 证据附录 = 交接面，结构唯一权威 = `_shared/templates/worktree-audit-report.md`）——skill 内部唯一权威，随 skill 分发）。
@@ -63,11 +63,11 @@ metadata:
 ## 义务
 
 - **[义务] 五层流水线**（顺序关乎安全 / 正确，[禁止] 跳层或倒置）：
-  1. **L0 采集**（脚本）：`python skills/_shared/worktree_inventory.py --project <id> --master-dir <入口目录> --json`，[禁止] 传过滤参数（扫描型须全量发现能力，收窄只属处置型），元数据由引擎按**宿主源链**取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：首帧 + 投影 + workspace），失败按互斥源逐级降级并记因（`*_source` / `source_reasons` / `db_probe` 原值）；取四类对象、关联与扩展字段（领先提交主题 / ahead-behind / 逐 worktree change 任务完成度 / 载体感知活跃 `last_activity` + `stale_days` / `changes_registry` 含 `branch_tasks` 分支侧进度 / 会话标题与 `time_idle` / E3 双向表差集 `orphan_records` 与 `unregistered_worktrees`）。
+  1. **L0 采集**（脚本）：`python skills/_shared/worktree_inventory.py --project <id> --master-dir <入口目录> --json`，[禁止] 传过滤参数（扫描型须全量发现能力，收窄只属处置型），元数据由引擎按**宿主源链**取数（opencode：`project` / `session_v2` / `worktree` 三表 SELECT；dsh：首帧 + 投影 + workspace），失败按互斥源逐级降级并记因（`*_source` / `source_reasons` / `db_probe` 原值）；取四类对象、关联与扩展字段（领先提交主题 / ahead-behind / 逐 worktree change 任务完成度 / 在途活跃感知 `last_activity` + `stale_days` / `changes_registry` 含 `branch_tasks` 分支侧进度 / 会话标题与 `time_idle` / E3 双向表差集 `orphan_records` 与 `unregistered_worktrees`）。
   2. **L1 状态排除**（机械）：按 `references/audit-standards.md` §四 E1-E3 判据排除已并入干净 / detached 旧 master / 幽灵记录与孤儿，产出对账清单。
   3. **L2 核销与镜像判定**（脚本）：对携带 change 的现场跑 `worktree_archive_reconcile.py`（master 归档双判据核销）；对 dirty 现场跑 `worktree_mirror_check.py`（滞后镜像四态）；两脚本结论 [禁止] 被 AI 语义覆盖，存疑入待人工确认区。
   4. **L2.5 证据预消化**（只读机械层）：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类（冲突标记 / 过期副本 / 死路径残影 / 真未知），仅「真未知」进待人工确认区，残影 / 过期副本类附定谳证据留对账节；分类 [禁止] 触发任何处置动作。
-  5. **L3 双层看板与价值判定**（AI 推理）：按 `references/audit-standards.md` §三组装**双层看板**——主表按现场立目（会话标题作人话索引）、无现场在途（B/C）入附表，行内带载体三分 + 生命周期分组 + 值得/可以双轴；主要内容按 §5.1 三层分工合成（领先提交主题 + change proposal Why/What 为主；会话标题为**索引信号**，[禁止] 单独充当主要内容）。
+  5. **L3 双层看板与价值判定**（AI 推理）：按 `references/audit-standards.md` §三组装**双层看板**——主表按现场立目（会话标题作人话索引）、无现场在途（B/C）入附表，行内带在途形态三分 + 生命周期分组 + 值得/可以双轴；主要内容按 §5.1 三层分工合成（领先提交主题 + change proposal Why/What 为主；会话标题为**索引信号**，[禁止] 单独充当主要内容）。
 - **[义务] 存疑纪律**：任一判据拿不准 [必须] 入报告「待人工确认区」，[禁止] 静默归类、[禁止] 双结论并立（base-definition 价值序：安全 > 可追溯 > 效率 > 便捷，默认保守）。
 - **[义务] 报告**：按 `references/audit-standards.md` §七报告口径产出——先机械转录证据附录（在途证据 / 对账清单 / 待人工确认 / 口径与记因），后撰写结论页（头条计数 / 只读声明 / 动词要点）逐条 `#` 编号回指；对账清单 `R#` 只入附录，[禁止] 结论页出现残留计数 / 残留动作词 / 对账表；[禁止] 引入严重度 / 优先级排序（象限与动作词表是处置分类）、[禁止] 词表外动词。
 - **[义务] 时效记因**：报告头部 [必须] 记录盘点时刻与 master tip 指纹（`git -C <入口> rev-parse master`）；消费前核对 tip 是否已移动（并发收口会话在飞时结果即刻过期）。
@@ -99,7 +99,7 @@ metadata:
 
 | 模块 | 用途 | 边界 |
 |------|------|------|
-| `../_shared/worktree_inventory.py` | L0 采集（四类对象 + 关联 + 扩展字段：领先面 / 载体感知活跃 / 逐站与分支侧 change 进度） | 唯一数据面；[禁止] 绕开它另写采集 |
+| `../_shared/worktree_inventory.py` | L0 采集（四类对象 + 关联 + 扩展字段：领先面 / 在途活跃感知 / 逐站与分支侧 change 进度） | 唯一数据面；[禁止] 绕开它另写采集 |
 | `../_shared/worktree_archive_reconcile.py` | L2 master 归档核销（三态） | 机械结论，AI 不覆盖 |
 | `../_shared/worktree_mirror_check.py` | L2 滞后镜像判定（四态） | 机械结论，AI 不覆盖 |
 | `../_shared/worktree_branch_changes.py` | 经 inventory 间接复用（逐 worktree openspec shim 兼容调用） | 不直接编排 |
@@ -110,11 +110,11 @@ metadata:
 ## 执行流程
 
 1. **Step 0 前置检查**：确认执行入口 checkout 在 master；确认依赖可用（python3 / git / openspec，及宿主 CLI：opencode 或 dsh）；记录入口目录与开始时刻，并记下宿主版本（报告头部「口径与指纹」行取用；宿主 CLI 版本不可得记 `N/A`）。
-2. **Step 1 L0 采集**：运行 `worktree_inventory.py`（命令见义务节），元数据由引擎按宿主源链取数、失败逐级降级记因；拿到四类对象 + 关联 + 扩展字段（含载体感知活跃、`changes_registry`、会话标题与 `time_idle`、E3 双向表差集）；`*_source` / `source_reasons` / `db_probe` 记因字段原样带入报告。
+2. **Step 1 L0 采集**：运行 `worktree_inventory.py`（命令见义务节），元数据由引擎按宿主源链取数、失败逐级降级记因；拿到四类对象 + 关联 + 扩展字段（含在途活跃感知、`changes_registry`、会话标题与 `time_idle`、E3 双向表差集）；`*_source` / `source_reasons` / `db_probe` 记因字段原样带入报告。
 3. **Step 2 L1 排除**：按 E1-E3 机械判据分流（`references/audit-standards.md` §四）；产出对账清单与剩余待判现场集。
 4. **Step 3 L2 核销与镜像**：对携带 change 的现场跑 `worktree_archive_reconcile.py --master-dir <入口> --change <name>...`；对 dirty 现场跑 `worktree_mirror_check.py --dir <wt> --master-dir <入口>`；reconciled / mirror 记 E4 候选，undecidable 入待人工确认区。
 5. **Step 4 L2.5 证据预消化**：对 L1/L2 产出的 mismatch 清单按 `references/audit-standards.md` §5.3 四分类；仅「真未知」入待人工确认区，残影 / 过期副本类附定谳证据留对账节。
-6. **Step 5 L3 双层看板与判定**：按 §三组装双层看板（主表现场行 + B/C 附表 / 载体三分 / 生命周期分组 / 值得/可以双轴）并合成主要内容（会话标题只作行标识）；每行附证据指针。
+6. **Step 5 L3 双层看板与判定**：按 §三组装双层看板（主表现场行 + B/C 附表 / 在途形态三分 / 生命周期分组 / 值得/可以双轴）并合成主要内容（会话标题只作行标识）；每行附证据指针。
 7. **Step 6 证据附录转录**（机械层）：按 L0-L2.5 脚本 JSON 逐对象转录判据字段投影与复跑命令、落「口径与记因」节，AI [禁止] 改写字段值（组装顺序见 §七）。
 8. **Step 7 结论页与落盘**：据附录 `#` 编号撰写结论页（头条计数 / 只读声明 / 动词要点），对账清单留在附录；记录 master tip 指纹；落盘与提交按 §八现行口径执行；交接建议（值得且可以 → qualify / admit；可以不值得 → 人工裁决 or discard；疑似弃坑与 E 类 → tidy / discard）写明对应 skill，[禁止] 代为执行。
 
@@ -129,5 +129,5 @@ metadata:
 - 2026-12-05：0.6.0——在途价值看板收敛为单产品：结论页三块（头条 / 只读声明 / 动词要点），删除残留清单；E1-E4 / ns / 镜像只入附录对账清单（`R#` 与 `#` 编号分立）；「环境盘点扩面（2.x）」改写为「残留对账面（只入附录）」（change converge-audit-value-board / D-10）
 - 2026-11-21：0.5.1——L0 采集补红线「[禁止] 传过滤参数」（扫描型须全量发现，收窄只属处置型；口径见 `../_shared/references/inventory-contract.md`「范围过滤与分片输出」§消费侧分工）
 
-**最后更新**：2026-11-07
+**最后更新**：2026-12-09
 **相关文件**：`references/audit-standards.md`（判定标准唯一权威）、`../_shared/references/inventory-contract.md`（采集契约）、`../_shared/references/base-definition.md`（运行时裁决基础）、`../aind-env-tidy/references/governance-standards.md`（E3 对账判据指针）

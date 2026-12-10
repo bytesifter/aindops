@@ -1,6 +1,6 @@
 ---
 name: aind-machine-retire
-version: 0.8.3
+version: 0.8.4
 description: "测试机退役 / 软拆（仅 aindops · 环境级破坏）：经机主闸门两段式（确认单 + 回执）放行后，按档位重置集群与控制面下电，回收机器域对象并留痕；破坏性动作显式确认。当用户要求退役测试机、重置集群、软拆机器时使用。反触发：供给 / 初始化（走 aind-machine-provision）、修复（走 aind-machine-repair）、只读观测（走 aind-machine-observe）、项目对象回收（走 aind-env-tidy / aind-feature-discard）、生产部署（不在范围）。"
 metadata:
   requires:
@@ -13,7 +13,7 @@ metadata:
 本 skill 是**机器域退役**的唯一入口：环境级破坏动作，[必须] 经机主闸门（G7）两段式放行后执行；留痕并产出机器可读结果。
 
 **仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
-**执行载体**：`../aind-machine-provision/scripts/machine.sh`（机器域共用引擎；本 skill 走 `reclaim`，须显式 `--tier`）。
+**引擎**：`../aind-machine-provision/scripts/machine.sh`（机器域共用引擎；本 skill 走 `reclaim`，须显式 `--tier`）。
 **标准权威源**：`../aind-machine-provision/references/machine-standards.md`（G7 语义见 §五.2）。
 
 ## 执行入口

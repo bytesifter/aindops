@@ -1,6 +1,6 @@
 ---
 name: aind-machine-provision
-version: 0.9.0
+version: 0.9.1
 description: "测试机基线供给（仅 aindops · 用户输入驱动）：按带前置条件（pre）与幂等语义的能力单元集，由 AI 拓扑排序收敛到机器基线（runtime / registry → k8s → 集群验证 → 监控 → buildkit → age），末段只读就绪判定；环境级破坏单元经机主闸门（G7 确认单 + 回执两段式）。含专用样本机的有界样本窗口（sample open/close/status：G7 + 租户证据 + 定时回退）。当用户要求供给 / 初始化测试机、把机器收敛到基线、或在机主声明的专用样本机上构造真机 stale 样本时使用。反触发：修复既有偏差（走 aind-machine-repair）、只读观测（走 aind-machine-observe）、退役回收（走 aind-machine-retire）、项目侧部署（走项目 deploy/deploy.sh）、目标机 git / worktree（走收口 / 看管三件套）、生产部署（不在范围）。"
 metadata:
   requires:
@@ -13,7 +13,7 @@ metadata:
 本 skill 是**机器域供给**的唯一入口：能力单元集 + `pre` 拓扑排序 → 基线收敛；判断交 AI（base-definition + safety-redlines）。
 
 **仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用，不随 CLI 分发。
-**执行载体**：`scripts/machine.sh`（4 个机器域 skill 共用；本 skill 为承载者）。
+**引擎**：`scripts/machine.sh`（4 个机器域 skill 共用；本 skill 为承载者）。
 **标准权威源**：`references/machine-standards.md`（机器域唯一权威；repair / observe / retire 亦引用它）。
 
 ## 执行入口

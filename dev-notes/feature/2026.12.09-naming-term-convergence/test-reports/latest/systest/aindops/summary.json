@@ -1,0 +1,29 @@
+{
+  "layer": "systest",
+  "unit": "aindops",
+  "status": "pass",
+  "code_fingerprint": "e9b8e8c5f18497d6228ed27dd767ebdb769125dc53552671827ac4c089fe4ac9",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "timestamp": "2026-12-09T22:52:23+08:00",
+  "counts": {
+    "cases": 30,
+    "passed": 30,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "carrier": "shared-runner",
+  "timing": {
+    "submit_at": 1796827919,
+    "terminal_at": 1796827942,
+    "collected_at": 1796827942,
+    "terminal_elapsed": 23
+  },
+  "parallelism": {
+    "workers": 1,
+    "suite_max_elapsed": 3,
+    "target_seconds": 240,
+    "law": "v1"
+  }
+}
