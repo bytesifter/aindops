@@ -425,6 +425,7 @@ volume:
   # 超线只在治理报告标 over，不阻断；处置 = 仓内留存窗口 + runs/archive.zip + 台账登记，
   # [禁止] 因超线上调预算线，[禁止] 以历史重写冒充瘦身。
   runs_max_bytes: 12582912      # 12MB——runs 闭集留仓面（预算线不随超线上调）
+  runs_retention_days: 30       # runs 留存窗口（天）；窗口外且每个 (层/单位) 已有更新一次的可清理
   raw_manifest_max_bytes: 1048576   # 1MB——manifest 指针面（raw 原件已外置）
   events_max_bytes: 2097152     # 2MB——台账事件面（按月分片可归档）
   archive_max_bytes: 8388608    # 8MB——changes/archive（不动只监控）
