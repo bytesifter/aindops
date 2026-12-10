@@ -13,7 +13,6 @@
 
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
-| F-201 | 环境 | master 存量 5 个 complete change 未归档（`rebuild-article-latest-data` / `reframe-article-misuse` / `rewrite-article-readability` / `add-benchmark-minimal-rerun` / `add-injection-policy-benchmark`，创建于 2026-12-01 至 02、任务全勾、无关联分支）（I-12）。 | `openspec/changes/rebuild-article-latest-data/tasks.md`、`openspec/changes/reframe-article-misuse/tasks.md`、`openspec/changes/rewrite-article-readability/tasks.md`、`openspec/changes/add-benchmark-minimal-rerun/tasks.md`、`openspec/changes/add-injection-policy-benchmark/tasks.md`（2026-12-10 实测任务全勾、无未完成项、无关联分支）；`dev-notes/governance/20261210-094842/report.md:231`、`:246`（存量未归档）。 | 工作台把 5 个已完成 change 当在途，每轮盘点 / 准入须人工排除，归档债长期挂账。 | 37 [2,2,1,1,4] | P2 | 待修 | `archive-stale-complete-changes`（拟立；范围 = 下一轮 `aind-feature-admit` 按归档资格复判并归档 5 个 complete change）。 |
 | F-202 | 回收 | 3 个已合并空载体分支（`converge-inventory-engine` / `converge-ledger-delivery-chain` / `converge-session-lifecycle`）的本地工作树 / 分支 / 会话残留未回收（I-14）。 | `.agents/worktrees/converge-inventory-engine`、`.agents/worktrees/converge-ledger-delivery-chain`、`.agents/worktrees/converge-session-lifecycle`（2026-12-10 实测均注册为 `feature/converge-*`、工作区 `git status --porcelain -uall` 为空、已并入 master）；`dev-notes/governance/20261210-094842/report.md:233`（载体交接记录）。 | 3 棵空载体工作树与分支常驻，每轮治理需重复识别、分类与排除；会话残留占宿主面。 | 59 [3,4,3,1,3] | P1 | 待修 | `reclaim-merged-empty-carriers`（拟立；范围 = 经 `aind-env-tidy` 交接、`aind-feature-discard` 乙档批量授权回收 3 棵空载体）。 |
 | F-203 | 环境 | 目标机 `10.126.126.1` 在本轮 admit 时全程不可达（09:03 曾短暂可达），T2 / target-worktree / ns 回收未执行（I-15）；2026-12-10 11:45 本机实测 22 端口已恢复可达，待重跑。 | `dev-notes/governance/20261210-094842/report.md:244`（T2 未执行：`10.126.126.1` SSH 不可达）、`:245`（target-worktree 3 / k8s-ns 5 / 镜像 tag 0 未收敛）；2026-12-10 11:45 本机 `Test-NetConnection 10.126.126.1:22` → `True`（已恢复可达，待重跑 T2 与回收）。 | 报告时点缺 T2 证据、目标机派生对象无法收敛；现可达但尚未重跑，集成验证结论仍为空。 | 42 [3,3,1,1,1] | P2 | 待修 | `restore-target-host-reachability`（拟立；范围 = 经 `aind-machine-observe` 复核可达面，重跑 admit T2 与 target-worktree / ns 回收）。 |
 
@@ -222,7 +221,8 @@
 | F-204 | 报告体例检查器未按报告类型分派：`check_report_schema.py --type integration --report <报告>` 套用了 qu | change=harden-closeout-checkers；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-harden-closeout-checkers | 2026-12-10 |
 | F-37 | `AGENTS-priority.md` §七纪律四「无机械校验阶段」与 §十「机械一致性由 checker 断言」存在字面张力（登记时点无即时校验 vs 收口 | change=clarify-priority-checker-window；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-clarify-priority-checker-window | 2026-12-10 |
 | F-57 | 规则集不可复现：cache key 只含规范内容 + `SKILL.md` 哈希 + ISA_VERSION，不含抽出的规则集本身；报告无 ruleset 溯源 | change=make-ruleset-reproducible；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-make-ruleset-reproducible | 2026-12-10 |
+| F-201 | 5 个 complete change 未归档：已按归档资格复判并归档 | admit bef11ac6；归档 add-benchmark-minimal-rerun / add-injection-policy-benchmark / rebuild-article-latest-data / reframe-article-misuse / rewrite-article-readability 至 openspec/changes/archive/ | 2026-12-10 |
 
 
 **最后更新**：2026-12-10
-**版本**：e680
+**版本**：e681
