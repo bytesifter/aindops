@@ -57,7 +57,7 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 5. `路径` 非空。
 6. `线` ∈ 5 线（`交付` / `环境` / `知识` / `治理` / `分发`，可带子域，如 `环境.机器`）。
 7. `路径` token ⊆ 6 权限（`observe` / `assess` / `prepare` / `execute` / `gate` / `destroy`）；capability 路径不含 `gate`。
-8. `契约` ∈ 契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership`）或 `—`。
+8. `契约` ∈ 契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership` / `readiness`）或 `—`。
 9. [禁止] skill 级「流程类 / 能力类 / 入口层」标签出现在 `SKILL.md` 正文或 description。
 
 ## 五、边界

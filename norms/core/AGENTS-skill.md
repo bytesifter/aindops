@@ -9,7 +9,7 @@
 
 - 一个 skill = 一个**文件夹**，内含 `SKILL.md`；`SKILL.md` [必须] 以 YAML frontmatter 起。
 - **渐进披露**：agent 启动只加载每个 skill 的 `name` 与 `description`（L1）；命中后读 `SKILL.md` 正文（L2）；正文引用的 `references/` 与脚本按需加载（L3）。
-- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://skill.md/>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-aind-tools/agent-skills/best-practices>。本规范不复述。
+- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://skill.md/>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>。本规范不复述。
 
 ## 二、目录与命名（团队增量）
 

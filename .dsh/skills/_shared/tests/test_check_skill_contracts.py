@@ -107,8 +107,35 @@ def test_clean(monkeypatch, tmp_path):
     ledger = guard.load_ledger()
     assert guard.four_surface_issues() == []
     assert guard.old_name_hits(ledger) == []
+    assert guard.retired_ledger_structure_issues() == []
     assert guard.modality_issues() == []
     assert guard.mode_issues() == []
+
+
+def test_retired_ledger_duplicate_keys_flagged(tmp_path):
+    """F-197：retired 项重复 new 键必须报结构损伤，不能静默取末值。"""
+    path = tmp_path / "retired-names.yaml"
+    path.write_text(
+        "retired:\n"
+        "  - old: legacy-skill\n"
+        "    new: legacy-target\n"
+        "    new: legacy-other\n"
+        "    since: 2026-10-17\n"
+        "allow: []\n",
+        encoding="utf-8",
+    )
+    issues = guard.retired_ledger_structure_issues(path)
+    assert any("重复键" in issue and "new" in issue for issue in issues), issues
+
+
+def test_retired_ledger_missing_new_flagged(tmp_path):
+    path = tmp_path / "retired-names.yaml"
+    path.write_text(
+        "retired:\n  - old: legacy-orphan\n    since: 2026-10-17\nallow: []\n",
+        encoding="utf-8",
+    )
+    issues = guard.retired_ledger_structure_issues(path)
+    assert any("缺 `new` 键" in issue for issue in issues), issues
 
 
 def test_missing_mode_table_flagged(monkeypatch, tmp_path):

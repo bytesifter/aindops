@@ -138,6 +138,44 @@ def load_ledger(path: Path | None = None) -> dict:
     }
 
 
+def retired_ledger_structure_issues(path: Path | None = None) -> list[str]:
+    """I2b 旧名台账结构守卫（F-197）：重复键 / retired 项缺必填键。
+
+    `yaml.safe_load` 对重复键静默取末值，会把「and-tidy → and-env-tidy」错读成
+    末个 `new`；本函数用 `yaml.compose` 走原始节点树，先于语义消费发现结构损伤。
+    """
+    path = path or LEDGER
+    try:
+        node = yaml.compose(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"{path.name}：YAML 解析失败（{exc}）"]
+    issues: list[str] = []
+
+    def walk(current, where: str) -> None:
+        if isinstance(current, yaml.MappingNode):
+            seen: set[str] = set()
+            values: dict[str, yaml.Node] = {}
+            for key_node, value_node in current.value:
+                key = key_node.value if isinstance(key_node, yaml.ScalarNode) else "?"
+                if key in seen:
+                    issues.append(f"{where} 重复键 `{key}`（解析会静默丢失前值）")
+                seen.add(key)
+                values[key] = value_node
+                walk(value_node, f"{where}/{key}")
+            if "old" in values:
+                old_node = values["old"]
+                old = old_node.value if isinstance(old_node, yaml.ScalarNode) else "?"
+                for need in ("new", "since"):
+                    if need not in values:
+                        issues.append(f"{where} retired 项 {old} 缺 `{need}` 键")
+        elif isinstance(current, yaml.SequenceNode):
+            for item in current.value:
+                walk(item, where)
+
+    walk(node, path.name)
+    return issues
+
+
 def skill_dirs() -> list[Path]:
     base = ROOT / "skills"
     if not base.is_dir():
@@ -762,7 +800,7 @@ def main() -> int:
         return 1 if allow_problems else 0
 
     surfaces = four_surface_issues()
-    names = old_name_hits(ledger)
+    names = old_name_hits(ledger) + retired_ledger_structure_issues()
     modal = modality_issues()
     chapters = chapter_issues()
     bindings = binding_issues()
