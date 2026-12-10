@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """check_skill_budget 单测（D-45）：棘轮增长 / 新 skill 上限 / 总量。"""
 import sys
 from pathlib import Path

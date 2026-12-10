@@ -1,4 +1,4 @@
-﻿# 门禁模块契约（worktree_gate.py）
+# 门禁模块契约（worktree_gate.py）
 > 类型：**契约**
 
 本文件是 `worktree_gate.py` 的门禁规则契约，供 AI 引用核对。

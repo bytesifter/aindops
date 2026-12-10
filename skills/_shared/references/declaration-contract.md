@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/declaration-contract.md @ 09ed192744cf -->
-﻿# 声明契约（Declaration Contract）
+<!-- andops:snapshot from norms/core/declaration-contract.md @ e1e3c32fe7b3 -->
+# 声明契约（Declaration Contract）
 > 类型：**契约**
 
 本文件是 AINDops 2.x **声明面的跨 skill 契约**：定义声明面有哪些、谁拥有、优先级与缺省语义。规则正文归 `./norms/flow/AGENTS-deploy.md` §九 / §十；装配动作归 `./docs/architecture/deployment.md` §3 / §4；本文件只做跨 skill 的声明契约。

@@ -1,4 +1,4 @@
-﻿# AGENTS-test-flow.md 测试流程规范（流程层）
+# AGENTS-test-flow.md 测试流程规范（流程层）
 
 > 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；测试对象 / 分层 / 目录定义见 `./norms/core/AGENTS-test.md`；加载条件：迭代准出、测试计划与证据环节（见 `./AGENTS.md` §二）。
 > 类型：**规范正文**

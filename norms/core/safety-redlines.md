@@ -1,4 +1,4 @@
-﻿# 安全地板（收口、看管与废弃共享权威）
+# 安全地板（收口、看管与废弃共享权威）
 > 类型：**契约**
 
 本文件是 AINDops skill **基础定义（`./base-definition.md`）的安全地板**，也是收口、看管与废弃 skill（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）的**安全红线单一权威**：以下约束**永久生效，[禁止] 随档位（`profile`）放宽**。各 skill 以指针引用本文件，不复述正文。

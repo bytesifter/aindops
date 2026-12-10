@@ -1,4 +1,4 @@
-﻿---
+---
 name: aind-requirement-harvest
 version: 0.1.2
 description: "aind-requirement-harvest 需求采集（capability，只读）：从 docs / norms / code / 台账 / change 五轮采集，产出候选（含**建议**类型）+ 变更覆盖矩阵 + 证据，报告落 dev-notes/analysis/。只采候选、不改 docs、不写台账、不消费他轮审计报告。反触发：设计文档审计（走 aind-design-audit）、规范审计（走 aind-norm-audit）、实现审计（走 aind-implementation-audit）、change 上游审计（走 aind-upstream-audit）、台账登记 / 判型 / 定级（走 aind-workitem-register / aind-workitem-grade）、准出 / 准入（走 aind-feature-qualify / aind-feature-admit）。"

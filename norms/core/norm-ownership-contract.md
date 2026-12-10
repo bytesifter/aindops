@@ -1,4 +1,4 @@
-﻿# 规范归属契约（Norm Ownership Contract）
+# 规范归属契约（Norm Ownership Contract）
 > 类型：**契约**
 
 本文件是 AINDops 2.x **规范归属 / 分发 / 基址**的跨体系契约。**层归属与成员只在根 `./AGENTS.md` §二 维护**（§六.1）；分发动作归 `./cli/README.md`（§六.9 工具契约）；本文件只定义基址、送达与校验语义，不复述层清单与规范正文。

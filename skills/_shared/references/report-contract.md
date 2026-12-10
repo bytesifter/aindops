@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/report-contract.md @ 3466943a5b44 -->
-﻿# 报告契约（Report Contract）
+<!-- andops:snapshot from norms/core/report-contract.md @ 5d62e5754158 -->
+# 报告契约（Report Contract）
 > 类型：**契约**
 
 本文件是 AINDops 2.x **报告 envelope / 生命周期 / 校验**的唯一权威。报告类型 schema 在 `./skills/_shared/templates/reports/<type>.md`；报告正文的事实与判断归各流程；受众三面定义引用 `./norms/core/AGENTS-writing.md` §11.1，产物必达引用 `./base-definition.md` §二。本文件不复述上述正文。

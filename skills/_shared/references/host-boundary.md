@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/host-boundary.md @ 9395a2885a83 -->
-﻿# 宿主边界表（host-boundary）
+<!-- andops:snapshot from norms/core/host-boundary.md @ 5f373c2c7dc9 -->
+# 宿主边界表（host-boundary）
 > 类型：**契约**
 
 > **定位与三权威分工**：本表是环境环治理语义与宿主原生能力的**归属边界唯一权威**——只裁「谁管什么」（对象 × 动作 × 机械执行归属）。

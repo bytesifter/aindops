@@ -1,4 +1,4 @@
-﻿# raw 证据外置契约（raw-evidence-contract）
+# raw 证据外置契约（raw-evidence-contract）
 > 类型：**契约**
 
 本文档是 raw 原始件**外置形态的跨能力契约**（change repo-volume-budget，D-26 裁决 B1）：raw 原始件不入仓，仓内只留可校验指针。消费方：`aind-feature-qualify`（收证外置）、`aind-env-tidy`（审计与预算测量）、`aind-localenv-clean`（外置根保护）、`aind-feature-discard`（回收对账）。

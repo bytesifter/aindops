@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/skill-input-contract.md @ db0a8e928c45 -->
-﻿# skill 入参契约（skill-input-contract）
+<!-- andops:snapshot from norms/core/skill-input-contract.md @ 91fc0e823a5b -->
+# skill 入参契约（skill-input-contract）
 > 类型：**契约**
 
 本文件是 `SKILL.md`「入参」章的**操作面**（示例 / 陷阱 / 迁移维护）。**形态判据的规则正文**在 `norms/core/AGENTS-skill.md` §三「入参表」；本文件不复述判据，只给可直接照抄的样例与结构说明。

@@ -1,4 +1,4 @@
-﻿# AGENTS-writing.md 语言与文风规范
+# AGENTS-writing.md 语言与文风规范
 
 > 归属：**核心层**（AINDops 核心原则能力，无偏离）；加载条件：无条件（横切，见 `./AGENTS.md` §二）。语言政策与词汇语气纪律见本文件；文风偏好见团队层 `./norms/team/AGENTS-writing-style.md`。
 > 类型：**规范正文**

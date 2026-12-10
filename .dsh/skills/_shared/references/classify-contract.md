@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/classify-contract.md @ 9a95d79f9607 -->
-﻿# 处置判定引擎契约（worktree_classify.py）
+<!-- andops:snapshot from norms/core/classify-contract.md @ ed1656cc2cb4 -->
+# 处置判定引擎契约（worktree_classify.py）
 > 类型：**契约**
 
 本文件是 `worktree_classify.py` 的处置判定口径契约，供 AI 引用核对，不内嵌默认常量。

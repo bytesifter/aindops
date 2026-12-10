@@ -1,4 +1,4 @@
-﻿# AGENTS-docs-flow.md 文档流程规范（流程层）
+# AGENTS-docs-flow.md 文档流程规范（流程层）
 
 > 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；文档类型 / 目录结构 / 落点见 `./norms/core/AGENTS-docs.md`；加载条件：文档编写 / 变更映射判定（见 `./AGENTS.md` §二）。
 > 类型：**规范正文**

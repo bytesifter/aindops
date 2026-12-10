@@ -1,4 +1,4 @@
-﻿# AGENTS-skill.md Skill 产物规范
+# AGENTS-skill.md Skill 产物规范
 
 > 归属：**核心层**（无偏离）；加载条件：开发 / 修改 `skills/` 下 skill（见 `./AGENTS.md` §二）。本文件是 skill 产物形态规则正文的唯一权威（`./AGENTS.md` §六.7）。
 > 类型：**规范正文**

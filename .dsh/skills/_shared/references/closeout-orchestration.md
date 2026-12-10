@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/closeout-orchestration.md @ e6b8290bb1c3 -->
-﻿# 收口链编排事实（closeout-orchestration）
+<!-- andops:snapshot from norms/core/closeout-orchestration.md @ 4758bd993477 -->
+# 收口链编排事实（closeout-orchestration）
 > 类型：**契约**
 
 本文件承载**四个收口 skill**（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）共用的**编排事实**：它们检查什么、按什么顺序驱动、把结论写到哪。各 `SKILL.md` 只留一行钩子 + §锚指向本文件对应段，[禁止] 复制本文正文。

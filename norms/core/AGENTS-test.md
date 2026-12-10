@@ -1,4 +1,4 @@
-﻿# AGENTS-test.md 测试规范
+# AGENTS-test.md 测试规范
 
 > 归属：**核心层**（测试对象 / 分层 / 目录定义，无偏离；计划 / 过程 / 报告流程见 `./flow/`）；加载条件：程序项目（见 `./AGENTS.md` §二）。本文件是测试主题的唯一权威源（`./AGENTS.md` §六.7）；栈约定见团队层 `./norms/team/AGENTS-test-conventions.md`。
 > 类型：**规范正文**

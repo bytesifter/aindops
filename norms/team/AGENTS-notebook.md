@@ -1,4 +1,4 @@
-﻿# AGENTS-notebook.md 文档项目结构规范
+# AGENTS-notebook.md 文档项目结构规范
 
 > 归属：**团队层**（团队约定，团队可整份改，项目可声明特例）；加载条件：文档项目（`.pd-notebook` 标志，见 `./AGENTS.md` §二）。本规范只定义主题目录 / `temp/` / 目录布局等结构规则，不承载文章内容质量（后者见 `./AGENTS-article.md`）。
 > 类型：**规范正文**

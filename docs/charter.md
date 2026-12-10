@@ -1,4 +1,4 @@
-﻿# AINDops 产品章程
+# AINDops 产品章程
 
 ## 一、定位
 

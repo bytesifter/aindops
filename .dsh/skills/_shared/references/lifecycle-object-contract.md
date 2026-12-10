@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ cf1d67228183 -->
-﻿# 生命周期对象契约（lifecycle-object-contract）
+<!-- andops:snapshot from norms/core/lifecycle-object-contract.md @ 49472dbed02e -->
+# 生命周期对象契约（lifecycle-object-contract）
 > 类型：**契约**
 
 本文件是 **A 对象生命周期表 / B 动作表 / C 运行实例表** 的唯一权威：定义对象的寿命与归属两轴、动作的依赖与跳过、运行实例的落点。消费方（`aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`）以指针引用本文件，[禁止] 在 skill 标准内复述正文或维护第二份对象矩阵。

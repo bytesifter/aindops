@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/verification-pipeline.md @ 4610d9d606f7 -->
-﻿# 验证执行流水线契约（收口 / 准入共享）
+<!-- andops:snapshot from norms/core/verification-pipeline.md @ 353d668fa0bb -->
+# 验证执行流水线契约（收口 / 准入共享）
 > 类型：**契约**
 
 本文件是 AINDops 收口与准入 skill 的**验证执行顺序约束**唯一权威：`aind-feature-qualify` 与 `aind-feature-admit` 以指针引用本文件。本文件只定义**步骤身份、偏序、前置闭包、失败即停与证据产出点**，并划清门 / 可选钩子与步骤身份的边界；层定义、义务范围、证据形状、入口动词 / 退出码、就绪三态（`./norms/flow/AGENTS-deploy.md` §七）、安全红线全部由下列权威持有，**本文件不复述**：

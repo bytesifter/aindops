@@ -1,5 +1,5 @@
-<!-- andops:snapshot from norms/core/base-definition.md @ 827611233bd7 -->
-﻿# AINDops skill 基础定义（所有 skill 共享的运行时裁决依据）
+<!-- andops:snapshot from norms/core/base-definition.md @ 31723e13a3f3 -->
+# AINDops skill 基础定义（所有 skill 共享的运行时裁决依据）
 > 类型：**契约**
 
 本文件是 AINDops skill 的**共享基础定义唯一权威**：所有 skill 运行时遵守本定义，用以裁决**未被写死**的「手段」选择（写死与交 AI 的边界见 `./norms/core/AGENTS-skill.md` §四）。安全底线由 `./safety-redlines.md` 单列（见 §四），本文件不复述其正文。各 skill 以指针引用本文件。

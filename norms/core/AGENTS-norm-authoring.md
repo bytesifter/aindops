@@ -1,4 +1,4 @@
-﻿# AGENTS-norm-authoring.md 规范写作判据
+# AGENTS-norm-authoring.md 规范写作判据
 
 > 归属：**核心层**（AINDops 核心原则能力，无偏离）；加载条件：新增 / 修改任一 `AGENTS-*.md` 规范正文，或裁决规范准入三问时（见 `./AGENTS.md` §二）。
 > 类型：**规范正文**

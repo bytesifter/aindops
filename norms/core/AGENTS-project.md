@@ -1,4 +1,4 @@
-﻿# AGENTS-project.md 项目类型规范
+# AGENTS-project.md 项目类型规范
 
 > 归属：**核心层**（无偏离）；加载条件：无条件（横切，见 `./AGENTS.md` §二）。
 > 类型：**规范正文**

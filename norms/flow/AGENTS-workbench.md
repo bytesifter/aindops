@@ -1,4 +1,4 @@
-﻿# AGENTS-workbench.md 变更工作台规范
+# AGENTS-workbench.md 变更工作台规范
 
 > 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作，见 `./AGENTS.md` §二）。
 > 类型：**规范正文**

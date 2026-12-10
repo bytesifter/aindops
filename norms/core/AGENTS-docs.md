@@ -1,4 +1,4 @@
-﻿# AGENTS-docs.md 项目文档编写规范
+# AGENTS-docs.md 项目文档编写规范
 
 > 归属：**核心层**（文档类型与落点，无偏离；三件套与报告路径等流程规则见 `./flow/`）；加载条件：程序项目（见 `./AGENTS.md` §二）。文风见团队层 `./norms/team/AGENTS-docs-style.md`。
 > 类型：**规范正文**

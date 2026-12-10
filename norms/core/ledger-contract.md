@@ -1,4 +1,4 @@
-﻿# 台账契约（Ledger Contract）
+# 台账契约（Ledger Contract）
 > 类型：**契约**
 
 本文件是 AINDops 2.x **问题台账 / 需求台账的跨 skill 契约**：定义登记、定级、派发、关闭的交接面。台账 schema / 状态闭集 / 生命周期写在各自文件头（`./dev-notes/issues.md` / `./dev-notes/backlog.md`）；定级记法归 `./norms/flow/AGENTS-priority.md` §七；本文件只做跨 skill 契约，不复述上述正文。
