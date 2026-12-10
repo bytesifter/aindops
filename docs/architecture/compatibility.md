@@ -45,7 +45,7 @@
 | 能力声明 | 是否有命令面、是否支持 skill 副本、是否支持更新与漂移检测 |
 | 失败态 | 已有入口、源仓脏、副本冲突、宿主不支持命令面 |
 
-当前 adapter：`.opencode`（命令面 + 技能副本）/ `.dsh`（仅技能副本，无命令面）。下一候选：Claude Code / Codex / 其他宿主。
+当前 adapter：`.opencode`（命令面 + 技能副本）/ `.dsh`（仅技能副本，无命令面）。**原生加载宿主**（Claude Code / Codex / 其他实现 Agent Skills 标准的宿主）不需要 adapter——原生加载 `SKILL.md` 即得能力；`aind init` 对这类宿主只装规范指针 + 声明面，不复制 skill、不建命令面。adapter 只为「需要命令面 / 副本」的宿主存在。
 
 ### 3.3 infra 端口
 
@@ -67,7 +67,7 @@
 | 维度 | 当前实现 | 稳定契约（Port） | 下一个候选 | 现在做？ |
 |---|---|---|---|---|
 | 部署 / 运行时 | `deploy.sh` | 入口动词 + 就绪状态 + 证据 | Compose / Helm / Terraform / 云 CI | **抽象** |
-| 宿主 | `.opencode` / `.dsh` | skill / command manifest + 安装 / 更新 / 调用 | Claude Code / Codex / 其他 | **抽象** |
+| 宿主 | `.opencode` / `.dsh` | skill / command manifest + 安装 / 更新 / 调用 | 原生加载 `SKILL.md`（Claude Code / Codex）；其他 adapter | **抽象**（已裁定：原生宿主不造 adapter） |
 | 基础设施 | k8s + runtime | 能力单元 + 前置条件 + 证据 | 裸机 / VM / 云 | **抽象** |
 | SCM / CI | git | worktree / branch / merge / push + 证据 | GitHub / GitLab / Gitea | 观察 |
 | 测试 | pytest / node | 分层 + `summary.json` + 指纹 | Playwright / k6 | 观察 |
@@ -140,6 +140,6 @@
 | `artifact` | 发布环 | 候选 → 发布（观察项） |
 | `model` / `tool` | 宿主所有 | AINDops 不拥有 |
 
-**最后更新**：2026-11-24
+**最后更新**：2026-12-10
 **版本**：1.3.0
 **相关文件**：[system-model.md](system-model.md)（系统模型）、[deployment.md](deployment.md)（物理拓扑与参考 adapter）、[../reference/loops.md](../reference/loops.md)（五环详情）

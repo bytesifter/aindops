@@ -25,7 +25,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `diagnose` | 能力 | 环境.项目 | observe→assess | — | — | declaration, readiness |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 作用对象（五面 · 诊断宽）
@@ -55,7 +55,7 @@ metadata:
 - [禁止] **机器写**动作（供给 / 修复 / 回收 → `aind-machine-provision`）。
 - [禁止] **改实现**（`deploy/*` 脚本语义 → 项目自身）；[禁止] 重复机械安装动作（→ `aind` CLI）。
 - [禁止] 直连集群 / 机器执行**写**动作；[禁止] 判运行态（归 ops 三件套 / `aind-machine-provision`）。
-- 共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享块见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 需要做的事（义务）
 
@@ -72,16 +72,16 @@ metadata:
 ## 标准驱动
 
 - 五面诊断阶梯、语义判据（适用性 / 自洽 / 机器键 schema）、源可达性两级口径 [必须] 运行时引用 `references/readiness-standards.md`（skill 内部唯一权威）。
-- 机器域边界指针引用 `../aind-machine-provision/references/machine-standards.md`（复述即违规）。
+- 机器域边界指针引用 `./skills/aind-machine-provision/references/machine-standards.md`（复述即违规）。
 - 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/env-ready/check.sh` | **只读**五面判定（配置 / skill / 机器 / 项目实现 / 制品 + `--json`） |
+| `./skills/_shared/scripts/env-ready/check.sh` | **只读**五面判定（配置 / skill / 机器 / 项目实现 / 制品 + `--json`） |
 
-用法：`bash ../_shared/scripts/env-ready/check.sh [--repo <路径>] [--json]`
+用法：`bash ./skills/_shared/scripts/env-ready/check.sh [--repo <路径>] [--json]`
 
 ## 反触发
 
@@ -98,4 +98,4 @@ metadata:
 
 - **机器面**：经**入口读面**（`check --json`）与机器域 skill（只读转述其 `check` 结论）协作，[禁止] 直连集群 / 机器执行写动作。
 - **机械动作**（装文件 / 删退役 / 刷指针）归 `aind` CLI；**机器写动作**归机器域 skill。
-- 共享块见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享块见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。

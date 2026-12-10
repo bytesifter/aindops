@@ -14,8 +14,8 @@ metadata:
 
 **执行入口 vs 操作对象**：执行入口 = **本地执行主机**（agent 独跑）；操作对象 = 本机由声明圈定的可搬移对象（用户缓存 / 包管理器缓存 / 系统缓存 / OS 专有对象）。
 **标准权威源**：`references/migration-standards.md`（skill 内部唯一权威）。
-**引擎**：`../_shared/localenv/scripts/host-govern.ps1 -Action migrate`。
-**catalog**：`../_shared/localenv/locations/win.migrate.tsv`（十一列：域 / 源 / 机制 / 参数 / 目标 / 校验 / 回滚 / 风险档 / 影响范围 / 提权 / 备注）。
+**引擎**：`./skills/_shared/localenv/scripts/host-govern.ps1 -Action migrate`。
+**catalog**：`./skills/_shared/localenv/locations/win.migrate.tsv`（十一列：域 / 源 / 机制 / 参数 / 目标 / 校验 / 回滚 / 风险档 / 影响范围 / 提权 / 备注）。
 
 ## 执行入口
 
@@ -27,7 +27,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `migrate` | 流程 | 环境.本地 | gate→execute→destroy | 已迁移 | 风险档/提权 | safety |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -64,7 +64,7 @@ metadata:
 - **deny-list 是硬地板**；[禁止] 因目标在 catalog 内而绕过。
 - **机制闭集**（migrate）：`config-redirect` / `move-link` / `official-relocate`；闭集外 [必须] 拒收并记账，[禁止] 跨族混用。
 - 本 skill 只治理**本机文件**；[禁止] 操作 git 对象、项目环境活对象、远程机器或容器。
-- 共享块见 `../_shared/references/safety-redlines.md`。
+- 共享块见 `./skills/_shared/references/safety-redlines.md`。
 
 ## 需要做的事（义务）
 
@@ -94,6 +94,6 @@ metadata:
 
 ## 与共享模块的协作边界
 
-- 共享安全地板与运行时基础定义见 `../_shared/references/`；引擎与 catalog 在 `../_shared/localenv/`。
+- 共享安全地板与运行时基础定义见 `./skills/_shared/references/`；引擎与 catalog 在 `./skills/_shared/localenv/`。
 - 判断（机制闭集命中、预检与对账、风险档与提权门）由本 skill 依 `references/migration-standards.md` 完成。
 - 只写本机产物目录；[禁止] 写项目代码、git 对象或其他 skill 的产物目录。

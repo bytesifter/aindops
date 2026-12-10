@@ -905,6 +905,154 @@ def plan_dispatch(
     return {"candidates": candidates, "rejected": rejected, "recommended_batch": pick_n}
 
 
+def _evidence_tokens(text: str) -> list[str]:
+    """证据列反引号 token（去 URL / 标点）；形态判据见 ledger-standards §三。"""
+    tokens: list[str] = []
+    for token in EVIDENCE_TOKEN_RE.findall(text or ""):
+        token = token.strip().strip("，。；、")
+        if not token or token.startswith(EVIDENCE_URL_PREFIX) or token in ("-", "—"):
+            continue
+        tokens.append(token)
+    return tokens
+
+
+def _pointer_path(token: str) -> tuple[str | None, int | None, int | None]:
+    """token -> (路径, 起始行, 结束行)；非仓根路径锚（命令 / 相对上级 / 项目私有）返回 None。
+
+    证据列路径 [必须] 以仓库根为基址（`ledger-standards.md` §三）；`../X`、`.local/`、
+    含空白的命令行都不算路径锚。
+    """
+    if any(ch.isspace() for ch in token):
+        return None, None, None
+    if token.startswith(("./", "../", ".local/")):
+        return None, None, None
+    if re.match(r"^[A-Za-z]:[\\/]", token):
+        return token, None, None
+    if "/" not in token and "\\" not in token:
+        return None, None, None
+    match = re.match(r"^(.+?):(\d+)(?:-(\d+))?$", token)
+    if match and not match.group(1).startswith(EVIDENCE_URL_PREFIX):
+        return match.group(1), int(match.group(2)), int(match.group(3)) if match.group(3) else None
+    return token, None, None
+
+
+def _resolve_pointer(root: Path, token: str) -> bool | None:
+    """路径指针可达性；非路径锚返回 None。行号 / 行区间给出时一并校验不越界。"""
+    rel, start, end = _pointer_path(token)
+    if rel is None:
+        return None
+    target = Path(rel) if re.match(r"^[A-Za-z]:[\\/]", rel) else Path(root) / rel.replace("\\", "/")
+    if not target.exists():
+        return False
+    if start is not None and target.is_file():
+        try:
+            text = target.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return False
+        line_count = len(text.splitlines())
+        if start < 1 or start > line_count:
+            return False
+        if end is not None and (end < start or end > line_count):
+            return False
+    return True
+
+
+def evidence_pointer_ok(text: str) -> bool:
+    """证据列是否含至少一个可定位锚（路径或 7-40 位 commit）（D-51）。"""
+    for token in _evidence_tokens(text):
+        if _pointer_path(token)[0] is not None or EVIDENCE_SHA_RE.match(token):
+            return True
+    return False
+
+
+def evidence_anchor_status(text: str, root: Path) -> dict:
+    """证据新鲜度四态（D-51）：fresh / partial / broken / unverifiable + 建议。"""
+    tokens = _evidence_tokens(text)
+    paths = [t for t in tokens if _pointer_path(t)[0] is not None]
+    resolved = [t for t in paths if _resolve_pointer(root, t) is True]
+    broken = [t for t in paths if _resolve_pointer(root, t) is False]
+    has_sha = any(EVIDENCE_SHA_RE.match(t) for t in tokens if _pointer_path(t)[0] is None)
+    if paths and not broken:
+        state, suggestion = "fresh", "dispatch"
+    elif paths and resolved:
+        state, suggestion = "partial", "redispatch_after_fix"
+    elif paths:
+        state, suggestion = "broken", "close_review"
+    else:
+        state, suggestion = "unverifiable", "manual_review"
+    return {
+        "state": state,
+        "suggestion": suggestion,
+        "pointers": len(paths),
+        "resolved": len(resolved),
+        "broken": broken,
+        "has_sha_anchor": has_sha,
+    }
+
+
+def evidence_enforcement_ids(root: Path, ledger_key: str) -> set[str]:
+    """注册日 >= EVIDENCE_ENFORCED_SINCE 的行编号集（checker 只对这些行断言形态）。"""
+    ids: set[str] = set()
+    for _path, _lineno, event in _iter_event_lines(root):
+        if not event or event.get("type") != "register":
+            continue
+        if str(event.get("ledger") or "") != ledger_key:
+            continue
+        if str(event.get("ts") or "")[:10] >= EVIDENCE_ENFORCED_SINCE:
+            ids.add(str(event.get("id") or ""))
+    return ids
+
+
+def evidence_audit(root: Path) -> dict:
+    """开放集证据列审计（D-51 盘活面）：逐册统计四态，不写台账。"""
+    report: dict[str, dict] = {}
+    for key, spec in LEDGER_SPECS.items():
+        path = Path(root) / spec["file"]
+        if not path.is_file():
+            continue
+        template = LEDGER_TEMPLATES[key]
+        text = path.read_text(encoding="utf-8")
+        section = text.split(template["open_title"], 1)[-1]
+        section = section.split(template["closed_title"], 1)[0]
+        rows = parse_open_rows(section)
+        ev_index = EVIDENCE_INDEX_BY_LEDGER[key]
+        states = {"fresh": 0, "partial": 0, "broken": 0, "unverifiable": 0}
+        detail: list[dict] = []
+        for row in rows:
+            cells = row["cells"]
+            evidence = cells[ev_index] if len(cells) > ev_index else ""
+            status = evidence_anchor_status(evidence, Path(root))
+            states[status["state"]] += 1
+            detail.append({"id": row["id"], **status})
+        report[key] = {"rows": len(rows), "states": states, "detail": detail}
+    return {"schema": "ledger-evidence-audit/v1", "root": str(root), "ledgers": report}
+
+
+def _closed_cell(template: dict, payload: dict, cell: str, etype: str) -> str:
+    """close / reject payload 键名归一（F-189）：各册 closed_header 与标准通用键双向兼容。"""
+    value = str(payload.get(cell) or "").strip()
+    if value:
+        return value
+    if cell.startswith("关闭依据"):
+        return str(payload.get("关闭依据") or payload.get("依据") or "").strip()
+    if cell.startswith("依据（"):
+        return str(payload.get("依据") or payload.get("关闭依据") or "").strip()
+    if cell == "日期":
+        return str(payload.get("日期") or payload.get("关闭日") or "").strip()
+    if cell == "结果":
+        return str(payload.get("结果") or ("已拒绝" if etype == "reject" else "")).strip()
+    return ""
+
+
+def _rewrite_reference_ids(value: str, aliases: dict[str, str]) -> str:
+    """结构化引用列（M 子项 / T 关联）的 retype 改写（F-190）：只换编号 token。"""
+
+    def repl(match: re.Match) -> str:
+        return aliases.get(match.group(1), match.group(1))
+
+    return re.sub(r"(?<![A-Za-z0-9-])([FMDT]-\d{2,})(?![A-Za-z0-9-])", repl, value)
+
+
 def _change_from_status(status: str) -> str:
     """从状态列括号名取 change（迁移事件 payload 无 `change` 键时的回退）。"""
     match = re.match(r"^(?:已派发|已立项)\(([^)]+)\)$", status or "")
@@ -1311,7 +1459,15 @@ ISSUE_OPEN_KEYS = ("编号", "领域", "问题", "证据（短指针）", "影�
 DEMAND_OPEN_KEYS = ("编号", "需求", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
 MILESTONE_OPEN_KEYS = ("编号", "里程碑项", "阶段", "子项", "证据（短指针）", "影响", "评分", "优先级", "状态", "去向")
 TASK_OPEN_KEYS = ("编号", "任务", "关联", "证据（短指针）", "状态", "去向")
-EVENT_CHANGE_KEYS = ("状态", "去向", "评分", "优先级")
+EVENT_CHANGE_KEYS = ("状态", "去向", "评分", "优先级", "关联", "子项", "证据（短指针）")
+# 结构化引用列（retype 重放跨册改写面，F-190）：只改这两列，不改自由文本
+STRUCTURED_REF_COLUMNS = {"M": ("子项",), "T": ("关联",)}
+# 证据列形态约束（D-51）：注册日 >= 该日期的行由 checker 断言；存量行只进审计面
+EVIDENCE_ENFORCED_SINCE = "2026-12-10"
+EVIDENCE_INDEX_BY_LEDGER = {"F": 3, "D": 2, "M": 4, "T": 3}
+EVIDENCE_TOKEN_RE = re.compile(r"`([^`]+)`")
+EVIDENCE_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
+EVIDENCE_URL_PREFIX = ("http://", "https://")
 EVENT_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 LEDGER_EVENTS_DIR = Path("dev-notes") / "ledger" / "events"
 
@@ -1780,6 +1936,7 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
     closed_rows: list[dict] = []
     findings: list[str] = []
     seen: dict[str, dict] = {}
+    retype_aliases: dict[str, str] = {}
     for path, lineno, event in _iter_event_lines(root):
         if event is None:
             findings.append(f"{path.name}:{lineno}: 事件行不可解析（非 JSON）")
@@ -1792,6 +1949,8 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
             source_ledger = str(event.get("ledger") or "")
             target_ledger = str(payload.get("to_ledger") or "")
             to_id = str(payload.get("to_id") or "")
+            if item and to_id and EVENT_ID_RE.match(to_id):
+                retype_aliases[item] = to_id
             if ledger_key == source_ledger:
                 row = seen.pop(item, None)
                 if row is None:
@@ -1831,12 +1990,8 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
             row = seen.pop(item, None)
             if row is not None:
                 open_rows.remove(row)
-            cells = [payload.get(cell, "") for cell in template["closed_header"]]
+            cells = [_closed_cell(template, payload, cell, etype) for cell in template["closed_header"]]
             cells[0] = item
-            if template["closed_result_field"]:
-                cells[1] = cells[1] or payload.get("结果", "")
-                if etype == "reject":
-                    cells[1] = cells[1] or "已拒绝"
             # 存量索引行（从未开放即已关闭）合法：不在 seen 也产出 closed 行
             closed_rows.append({"id": item, "cells": cells})
         elif item not in seen:
@@ -1846,6 +2001,12 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
             for key in template["open_header"]:
                 if key in payload:
                     seen[item][key] = payload[key]
+    ref_cols = STRUCTURED_REF_COLUMNS.get(ledger_key, ())
+    if retype_aliases and ref_cols:
+        for row in open_rows:
+            for col in ref_cols:
+                if row.get(col):
+                    row[col] = _rewrite_reference_ids(str(row[col]), retype_aliases)
     return {"open_rows": open_rows, "closed_rows": closed_rows, "findings": findings}
 
 
@@ -2167,6 +2328,9 @@ def main(argv: list[str] | None = None) -> int:
     p_st.add_argument("--since", default=None, help="日序列窗口起（含，YYYY-MM-DD；仅 --daily）")
     p_st.add_argument("--until", default=None, help="日序列窗口止（含，YYYY-MM-DD；仅 --daily）")
 
+    p_ev = sub.add_parser("evidence-audit", help="证据列形态与新鲜度审计（D-51）：四态 + 建议，不写台账")
+    p_ev.add_argument("--root", default=".", help="仓库根")
+
     p_ac = sub.add_parser("accept", help="受理判定（D-15，assess 非 gate）：四问 -> 四态 finding")
     p_ac.add_argument("--root", default=".", help="仓库根")
     p_ac.add_argument("--candidate", required=True, help="候选 JSON（文件路径；`-` 读 stdin）：{title, evidence, ...}")
@@ -2208,7 +2372,7 @@ def main(argv: list[str] | None = None) -> int:
             if key == "T":
                 continue  # T 册不参与派发取数（无评分 / 不承诺节奏，design D2）
             try:
-                texts.append(Path(path).read_text(encoding="utf-8"))
+                texts.append((key, Path(path).read_text(encoding="utf-8")))
             except OSError as error:
                 print(f"[ledger] 读取失败：{path}：{error}", file=sys.stderr)
                 return 2
@@ -2222,7 +2386,7 @@ def main(argv: list[str] | None = None) -> int:
                 in_flight = {x.strip() for x in args.in_flight.split(",") if x.strip()}
                 in_flight_source = "param"
             else:
-                derived = derive_in_flight(texts, root=Path(args.root))
+                derived = derive_in_flight([text for _key, text in texts], root=Path(args.root))
                 in_flight = derived["ids"]
                 anomalies = derived["anomalies"]
                 carriers = derived.get("carriers") or []
@@ -2231,8 +2395,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[ledger] 读取失败：{error}", file=sys.stderr)
             return 2
         rows: list[dict] = []
-        for text in texts:
-            rows.extend(parse_open_rows(text))
+        for key, text in texts:
+            for row in parse_open_rows(text):
+                row["ledger"] = key
+                rows.append(row)
         stale_carriers = {
             str(carrier.get("id")): carrier
             for carrier in carriers
@@ -2245,6 +2411,12 @@ def main(argv: list[str] | None = None) -> int:
             priority={"p0_min": args.p0_min, "p1_min": args.p1_min},
             pick_n=args.pick_n,
         )
+        for candidate in result["candidates"]:
+            key = str(candidate.get("ledger") or "")
+            idx = EVIDENCE_INDEX_BY_LEDGER.get(key)
+            cells = candidate.get("cells") or []
+            evidence = cells[idx] if idx is not None and len(cells) > idx else ""
+            candidate["freshness"] = evidence_anchor_status(evidence, Path(args.root))
         carrier_report = stale_in_flight_report(Path(args.root), carriers)
         result.update(
             in_flight=sorted(in_flight),
@@ -2255,6 +2427,10 @@ def main(argv: list[str] | None = None) -> int:
             parallel=parallel_snapshot(Path(args.root), result["candidates"], carriers, lookup_rows=rows),
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "evidence-audit":
+        print(json.dumps(evidence_audit(Path(args.root).resolve()), ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "dispatch-verify":

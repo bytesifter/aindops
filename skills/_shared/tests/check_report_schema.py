@@ -246,8 +246,13 @@ def _compare_evidence_token(token: str, evidence_root: Path) -> list[str]:
 
 
 def check_report_body(text: str, doc: dict, schema: dict, report_path: Path | None = None,
-                      evidence_root: Path | None = None) -> list[str]:
-    """真实报告体例断言（仅 `--report` 模式；历史冻结报告不回改，见 report-contract §五/§七）。"""
+                      evidence_root: Path | None = None,
+                      report_type: str = "qualify") -> list[str]:
+    """真实报告体例断言（仅 `--report` 模式；历史冻结报告不回改，见 report-contract §五/§七）。
+
+    类型分派（F-204）：通用断言对所有类型生效；「验证闭环步骤」表断言由 schema 是否声明
+    该节驱动，要点区 `- 证据：` 行断言仅对 qualify 生效。
+    """
     findings: list[str] = []
     required = [_norm(s) for s in schema["required"]]
     headings = [_norm(h) for h in doc["headings"]]
@@ -269,41 +274,45 @@ def check_report_body(text: str, doc: dict, schema: dict, report_path: Path | No
             findings.append(f"必填节重复：{title}（出现 {count} 次，证据表按节取数不可判定）")
 
     # D4/D5 步骤表：11 行 + 结局三态 + 步骤 4 可复核 CRITICAL 数
-    steps_body = _section_body(doc, STEPS_TITLE)
-    rows = _table_data_rows(steps_body)
-    if len(rows) != 11:
-        findings.append(f"步骤表行数不符：期望 11 行，实际 {len(rows)} 行（[禁止] 删行）")
-    for idx, row in enumerate(rows, 1):
-        if not row or not row[0].startswith(f"{idx}."):
-            findings.append(f"步骤表第 {idx} 行序号不符：{row[0] if row else '<空>'}")
-        verdict = row[1] if len(row) > 1 else ""
-        if verdict not in STEP_VERDICTS:
-            findings.append(f"步骤 {idx} 结局非法：{verdict!r}（允许 执行 / 不适用 / 阻塞）")
-    if rows:
-        step4 = rows[3] if len(rows) > 3 else []
-        step4_text = " | ".join(step4)
-        if not _CRITICAL_N_RE.search(step4_text):
-            findings.append("步骤 4 行缺「可复核 CRITICAL 数：<数字>」")
-        if len(step4) > 1 and step4[1] == "执行" and report_path is not None:
-            if not (Path(report_path).parent / "consistency-report.md").is_file():
-                findings.append("步骤 4 为「执行」但同目录缺 consistency-report.md")
+    # 仅 schema 声明「验证闭环步骤」的类型（当前 = qualify）套用本组断言。
+    if _norm(STEPS_TITLE) in required:
+        steps_body = _section_body(doc, STEPS_TITLE)
+        rows = _table_data_rows(steps_body)
+        if len(rows) != 11:
+            findings.append(f"步骤表行数不符：期望 11 行，实际 {len(rows)} 行（[禁止] 删行）")
+        for idx, row in enumerate(rows, 1):
+            if not row or not row[0].startswith(f"{idx}."):
+                findings.append(f"步骤表第 {idx} 行序号不符：{row[0] if row else '<空>'}")
+            verdict = row[1] if len(row) > 1 else ""
+            if verdict not in STEP_VERDICTS:
+                findings.append(f"步骤 {idx} 结局非法：{verdict!r}（允许 执行 / 不适用 / 阻塞）")
+        if rows:
+            step4 = rows[3] if len(rows) > 3 else []
+            step4_text = " | ".join(step4)
+            if not _CRITICAL_N_RE.search(step4_text):
+                findings.append("步骤 4 行缺「可复核 CRITICAL 数：<数字>」")
+            if len(step4) > 1 and step4[1] == "执行" and report_path is not None:
+                if not (Path(report_path).parent / "consistency-report.md").is_file():
+                    findings.append("步骤 4 为「执行」但同目录缺 consistency-report.md")
 
     # D6/D7 要点证据行：固定语法（C 形态）+ `--evidence-root` 对拍
-    evidence_body = _section_body(doc, "要点")
-    evidence_line = next((ln for ln in evidence_body.splitlines() if ln.strip().startswith("- 证据：")), None)
-    if evidence_line is None:
-        findings.append("要点区缺「- 证据：」行")
-    else:
-        raw = evidence_line.split("：", 1)[1].strip()
-        tokens = [t.strip() for t in re.split(r"[、,]", raw) if t.strip()]
-        if not tokens:
-            findings.append("要点证据行为空")
-        for token in tokens:
-            if not any(r.match(token) for r in (_LAYER_TOKEN_RE, _E2E_TOKEN_RE,
-                                                _CHECK_TOKEN_RE, _EXEMPT_TOKEN_RE)):
-                findings.append(f"证据行语法不符：{token!r}（固定语法 = {_EVIDENCE_GRAMMAR}）")
-            elif evidence_root is not None:
-                findings.extend(_compare_evidence_token(token, Path(evidence_root)))
+    # qualify 专有产物语法；其他报告类型没有对应证据面（F-204）。
+    if report_type == "qualify":
+        evidence_body = _section_body(doc, "要点")
+        evidence_line = next((ln for ln in evidence_body.splitlines() if ln.strip().startswith("- 证据：")), None)
+        if evidence_line is None:
+            findings.append("要点区缺「- 证据：」行")
+        else:
+            raw = evidence_line.split("：", 1)[1].strip()
+            tokens = [t.strip() for t in re.split(r"[、,]", raw) if t.strip()]
+            if not tokens:
+                findings.append("要点证据行为空")
+            for token in tokens:
+                if not any(r.match(token) for r in (_LAYER_TOKEN_RE, _E2E_TOKEN_RE,
+                                                    _CHECK_TOKEN_RE, _EXEMPT_TOKEN_RE)):
+                    findings.append(f"证据行语法不符：{token!r}（固定语法 = {_EVIDENCE_GRAMMAR}）")
+                elif evidence_root is not None:
+                    findings.extend(_compare_evidence_token(token, Path(evidence_root)))
     return findings
 
 
@@ -334,7 +343,8 @@ def main(argv: list[str] | None = None) -> int:
             body_findings = check(schema, doc, require_all=False, require_nonempty=True)
             body_findings += check_report_body(
                 text, doc, schema, doc_path,
-                Path(a.evidence_root) if a.evidence_root else None)
+                Path(a.evidence_root) if a.evidence_root else None,
+                type_name)
             findings.extend(f"{type_name}: {f}" for f in body_findings)
         else:
             tpl = TEMPLATE_DIR / f"{type_name}-report.md"

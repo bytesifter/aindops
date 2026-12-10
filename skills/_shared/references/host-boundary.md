@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/host-boundary.md @ f530810e56d8 -->
+<!-- andops:snapshot from norms/core/host-boundary.md @ 46c861ad20eb -->
 # 宿主边界表（host-boundary）
 > 类型：**契约**
 
@@ -98,6 +98,6 @@
 
 - 2026-12-06：`stash` 对象行落地（供给 `N/A（git 原生）` / 观测 `AINDops面` / 固化 `N/A` / 归档回收 `AINDops面` / 时机 `N/A（随盘点）` / 授权 `AINDops面`）；回收 = `git stash drop`（逐对象授权、丢件清单），可还原判据指针 `./safety-redlines.md` §三；行集严格闭集随 A 表扩到 28（change `add-stash-lifecycle-object` / F-70）。
 
-**最后更新**：2026-12-06
-**版本**：0.4
-**相关文件**：`./lifecycle-object-contract.md`（对象语义权威）、`./inventory-contract.md`（能力槽位权威）、`../../../docs/architecture/compatibility.md` §4（人读入口）、`../tests/check_host_boundary_rows.py`（行集守卫）
+**最后更新**：2026-12-10
+**版本**：0.5
+**相关文件**：`./lifecycle-object-contract.md`（对象语义权威）、`./inventory-contract.md`（能力槽位权威）、`./docs/architecture/compatibility.md` §4（人读入口）、`./skills/_shared/tests/check_host_boundary_rows.py`（行集守卫）

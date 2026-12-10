@@ -1,8 +1,8 @@
-<!-- andops:snapshot from norms/core/mode-schema.md @ fccaa04d2fac -->
+<!-- andops:snapshot from norms/core/mode-schema.md @ d5543c98abb1 -->
 # mode 声明 schema（mode 类型契约）
 > 类型：**契约**
 
-本文件是 AINDops 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。一个 skill = 一组 mode 的包。系统模型见 `../../../docs/architecture/system-model.md`。
+本文件是 AINDops 2.x **skill mode 声明**的唯一权威：定义 mode 字段、flow / capability 判据、SKILL.md 声明格式与 checker 规则。一个 skill = 一组 mode 的包。系统模型见 `./docs/architecture/system-model.md`。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
@@ -49,7 +49,7 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 
 ## 四、checker 规则
 
-`../tests/check_skill_contracts.py` 的 `mode_issues()` 断言：
+`./skills/_shared/tests/check_skill_contracts.py` 的 `mode_issues()` 断言：
 
 1. 每个 `aind-*` skill（占位除外）含 `**模式**` 表。
 2. 至少一行 mode；`id` 非空且同 skill 内唯一。
@@ -58,7 +58,7 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 5. `路径` 非空。
 6. `线` ∈ 5 线（`交付` / `环境` / `知识` / `治理` / `分发`，可带子域，如 `环境.机器`）。
 7. `路径` token ⊆ 6 权限（`observe` / `assess` / `prepare` / `execute` / `gate` / `destroy`）；capability 路径不含 `gate`。
-8. `契约` ∈ 契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership`）或 `—`。
+8. `契约` ∈ 契约族（`report` / `evidence` / `declaration` / `ledger` / `reclaim` / `safety` / `verification` / `norm-ownership` / `readiness`）或 `—`。
 9. [禁止] skill 级「流程类 / 能力类 / 入口层」标签出现在 `SKILL.md` 正文或 description。
 
 ## 五、边界
@@ -68,6 +68,6 @@ capability = 单格，无 gate 动作；只读或受控写自身产物；可被�
 - 入口层（`deploy.sh`）不是 skill，不写 mode 表。
 - `description` 只说做什么 / 输入 / 输出 / 反触发；类型只进 mode 表，[禁止] 用「流程类 / 能力类 / 入口层」贴 skill 标签。
 
-**最后更新**：2026-11-18
-**版本**：2.1
-**相关文件**：`../../../docs/architecture/system-model.md`、`../tests/check_skill_contracts.py`、`../../../docs/technical/mode-system.md`
+**最后更新**：2026-12-10
+**版本**：2.2
+**相关文件**：`./docs/architecture/system-model.md`、`./skills/_shared/tests/check_skill_contracts.py`、`./docs/technical/mode-system/README.md`

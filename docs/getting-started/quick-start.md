@@ -6,7 +6,7 @@
 
 ```bash
 cd <你的项目>
-aind init --repo D:/code/andops
+aind init --repo <AINDops 仓库路径>
 
 # 之后反复更新（AINDops 侧能力演进后同步到本项目）
 aind update --yes

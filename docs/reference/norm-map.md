@@ -99,5 +99,5 @@ project            ── <项目>/norms/project/ ── 随项目走（aind upd
 - 本文只做索引：不复述规则正文，不复制 §二 的成员全表（成员以 §二 为准）。
 
 **最后更新**：2026-12-09
-**版本**：1.0.0
+**版本**：1.3.0
 **相关文件**：[`../../AGENTS.md`](../../AGENTS.md) §二、[`../reference/contracts/README.md`](contracts/README.md)（契约族导航）、[`../../cli/README.md`](../../cli/README.md)

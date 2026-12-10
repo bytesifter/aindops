@@ -1,44 +1,44 @@
 # AGENTS-norm-authoring.md 规范写作判据
 
-> 归属：**核心层**（AINDops 核心原则能力，无偏离）；加载条件：新增 / 修改任一 `AGENTS-*.md` 规范正文，或裁决规范准入三问时（见 `../AGENTS.md` §二）。
+> 归属：**核心层**（AINDops 核心原则能力，无偏离）；加载条件：新增 / 修改任一 `AGENTS-*.md` 规范正文，或裁决规范准入三问时（见 `./AGENTS.md` §二）。
 > 类型：**规范正文**
-> 定位：本文件是根 `../AGENTS.md` §六 的**细则面（承接）**，不是第二份规则源——§六 各条保留判据句，写作细则住本文件。§六.1–§六.10 的编号、标题与家族归属冻结，[禁止] 因本文件而重排（审计「一条一依据」与既有 `§六.8 Q1` 引用依赖该编号）。
+> 定位：本文件是根 `./AGENTS.md` §六 的**细则面（承接）**，不是第二份规则源——§六 各条保留判据句，写作细则住本文件。§六.1–§六.10 的编号、标题与家族归属冻结，[禁止] 因本文件而重排（审计「一条一依据」与既有 `§六.8 Q1` 引用依赖该编号）。
 
 ## 一、准入三问细则
 
-> 承接 `../AGENTS.md` §六.8 的 Q1 / Q2 / Q3。三问给方向与示例，具体裁决由人定。
+> 承接 `./AGENTS.md` §六.8 的 Q1 / Q2 / Q3。三问给方向与示例，具体裁决由人定。
 
 ### 1.1 Q1 归属
 
-> 承接 §六.8 Q1（判据句在 `../AGENTS.md`）。
+> 承接 §六.8 Q1（判据句在 `./AGENTS.md`）。
 
 - 跨项目通用的规则收进 `norms/`。
 - 项目特有信息（目录 / 技术栈 / 放置规则 / 禁止区）写进该项目 `openspec/config.yaml` 的 `context`。
-- 能力行为归 `skills/` 随包文件（`SKILL.md` + `references/`）；工具契约归 `./../cli/README.md`；项目放置规则归该项目 `context`。
+- 能力行为归 `skills/` 随包文件（`SKILL.md` + `references/`）；工具契约归 `./cli/README.md`；项目放置规则归该项目 `context`。
 - **产物规则按作者集判定**：跨能力 / 跨项目产出的规则收进 `norms/`（例：测试报告规则 → `./AGENTS-test.md`）；单一能力产出的规则随该能力 `references/`（例：治理报告规则 → `aind-env-tidy` 内部标准）。
 
 ### 1.2 Q2 注入档位
 
-> 承接 §六.8 Q2（判据句在 `../AGENTS.md`）。
+> 承接 §六.8 Q2（判据句在 `./AGENTS.md`）。
 
 | 档位 | 判据 | 落点 |
 |---|---|---|
-| 代价高 | 违反代价高、需硬保证 | 根 `../AGENTS.md` 摘要常驻 |
+| 代价高 | 违反代价高、需硬保证 | 根 `./AGENTS.md` 摘要常驻 |
 | 代价中 | 写规范时才用得上、有偏离风险 | 触发型规范文件 |
-| 代价低 | 可事后发现、不改变行为 | 路由表指向（`../AGENTS.md` §二） |
+| 代价低 | 可事后发现、不改变行为 | 路由表指向（`./AGENTS.md` §二） |
 
-**中间档落点裁决**：元规则的中间档不落 openspec 钩子表。钩子表的触发时机是 openspec 阶段（propose / apply / update / archive，见 `../flow/AGENTS-workbench.md` §三），元规则的违反时机是写 / 改 `AGENTS-*.md`，两者不相交，挂到钩子表等于永不触发。中间档落**触发型规范文件**（加载条件声明在 `../AGENTS.md` §2.2）；其机械信号由 `norms/agents-defaults.yaml` 的 `triggers:` 段与 `check_trigger_load.py` 承接（change `add-trigger-mechanical-signals`）。
+**中间档落点裁决**：元规则的中间档不落 openspec 钩子表。钩子表的触发时机是 openspec 阶段（propose / apply / update / archive，见 `./norms/flow/AGENTS-workbench.md` §三），元规则的违反时机是写 / 改 `AGENTS-*.md`，两者不相交，挂到钩子表等于永不触发。中间档落**触发型规范文件**（加载条件声明在 `./AGENTS.md` §2.2）；其机械信号由 `norms/agents-defaults.yaml` 的 `triggers:` 段与 `check_trigger_load.py` 承接（change `add-trigger-mechanical-signals`）。
 
 ### 1.3 Q3 引用形态
 
-> 承接 §六.8 Q3（判据句在 `../AGENTS.md`）。
+> 承接 §六.8 Q3（判据句在 `./AGENTS.md`）。
 
-- 官方 / 开源标准正文：一行引用 + 链接，不复述（`../AGENTS.md` §六.10）。
+- 官方 / 开源标准正文：一行引用 + 链接，不复述（`./AGENTS.md` §六.10）。
 - 团队增量：写全。
 
 ## 二、事实纪律细则
 
-> 承接 §六.6（判据句在 `../AGENTS.md`）。
+> 承接 §六.6（判据句在 `./AGENTS.md`）。
 
 - 未核实的事实性判断只能作示例，并标「未验证」；[禁止] 作为规则。
 - 环境相关示例 [必须] 标平台（Unix / PowerShell / Windows）。
@@ -47,7 +47,7 @@
 
 ## 三、引用方向条件细则
 
-> 承接 §六.4 的引用方向条件（判据句在 `../AGENTS.md`）。
+> 承接 §六.4 的引用方向条件（判据句在 `./AGENTS.md`）。
 
 - 文件 A 以承载义务 / 判据方式引用文件 B 时，「A 加载 ⇒ B 加载」[必须] 成立。
 - 不成立时，该义务 [必须] 在 A 内本地完整表述，可附「权威在彼处、产物分工」的导航注记（先例：出处闸门，见 `./AGENTS-docs.md` §1.3）。
@@ -56,25 +56,24 @@
 
 ## 四、元数据与文件尾细则
 
-> 承接 `../AGENTS.md` §六.2 的非版本部分；版本格式分派仍以 §六.2 原文为准。
+> 承接 `./AGENTS.md` §六.2 的非版本部分；版本格式分派仍以 §六.2 原文为准。
 
-- **规范正文 / 标准** 与 `docs/` 文档 [必须] 结尾带「最后更新」（YYYY-MM-DD）与「版本」；[禁止] 重复行。
-- `skills/**/SKILL.md` [禁止] 结尾版本 / 更新字段——该面版本唯一锚 = frontmatter `version`（`../AGENTS.md` §六.2）。
-- 可选：归属层、相关文件、参考规范。
-- 版本格式按产物类型分派见 `../AGENTS.md` §六.2；`docs/` 文档的版本语义见 `./AGENTS-docs.md` §1.4。
+- 「最后更新」/「版本」的必填义务、字段语义与格式分派按 `./AGENTS.md` §六.2（本文件不复述）；本节只补文件尾细则。
+- [禁止] 重复行；可选：归属层、相关文件、参考规范。
+- 版本格式按产物类型分派见 `./AGENTS.md` §六.2；`docs/` 文档的版本语义见 `./AGENTS-docs.md` §1.4。
 
 ## 五、元规则增删流程
 
-> 承接 `../AGENTS.md` §六 的四家族表与归族规则。
+> 承接 `./AGENTS.md` §六 的四家族表与归族规则。
 
 新增 / 删除 / 修改一条元规则的动作序列：
 
 1. **归族**：先定归属家族——单一权威 / 内容纪律 / 表述规范 / 流程边界；[禁止] 新增孤立条目。
 2. **过准入三问**：按 §一 判 Q1 归属、Q2 注入档位、Q3 引用形态。
 3. **检查器映射**：有机器可判定部分时，在 `skills/_shared/tests/check_norms.py` 的 `CHECKS` 表登记「检查项 ↔ 规范依据」。
-4. **三处登记**：`../AGENTS.md` §二（层与加载条件）、`norms/` 目录、`docs/reference/norm-map.md` 主题清单，同轮改。
+4. **三处登记**：`./AGENTS.md` §二（层与加载条件）、`norms/` 目录、`docs/reference/norm-map.md` 主题清单，同轮改。
 5. **跑守卫**：`check_norms.py` / `check_norm_map.py` / `check_bom_free.py` 全绿后提交。
 
-**最后更新**：2026-12-09
-**版本**：1.0
-**相关文件**：`../AGENTS.md` §六、`./AGENTS-docs.md` §1.3、`../flow/AGENTS-workbench.md` §三
+**最后更新**：2026-12-10
+**版本**：1.2
+**相关文件**：`./AGENTS.md` §六、`./AGENTS-docs.md` §1.3、`./norms/flow/AGENTS-workbench.md` §三

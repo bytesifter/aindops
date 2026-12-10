@@ -17,7 +17,7 @@
 
 ## 二、候选来源与报告定位（硬顺序）
 
-[必须] 候选**主来源**为分支台账（`../_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`aind-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）。执行入口门禁（三源任一即可）：**`aind-env-tidy` 治理报告** / **`aind-feature-admit` 收口报告的「未收敛项」** / **分支台账**；三者皆无 → 停、提示「先出分支台账或执行 aind-env-tidy / aind-feature-admit」。
+[必须] 候选**主来源**为分支台账（`./skills/_shared/worktree_branch_changes.py` 的 `branch_ledger`）的 **C 类孤儿**（未合并 / 无 worktree / 无迭代现场），台账 [必须] 逐条带尖端 SHA；`aind-env-tidy` 治理报告降为**现场补充**（worktree / 会话维度）。执行入口门禁（三源任一即可）：**`aind-env-tidy` 治理报告** / **`aind-feature-admit` 收口报告的「未收敛项」** / **分支台账**；三者皆无 → 停、提示「先出分支台账或执行 aind-env-tidy / aind-feature-admit」。
 
 [必须] 报告定位：在项目根 `dev-notes/governance/` 取**目录名时间戳最新**的 `<YYYYmmdd-HHMMSS>/` 子目录，其 `report.md` 头部标识为 `aind-env-tidy` 产（标题「worktree 环境治理报告」/ 「环境看管规范版本」行）。该目录混有 `aind-feature-admit` / `aind-feature-discard` 报告，[禁止] 误用。[禁止] 依赖文件 mtime 判「最新」——以目录名排序为准。若当前上下文已有 `aind-env-tidy` 贴出的报告链接，[推荐] 用它精确定位。
 
@@ -31,7 +31,7 @@
 [必须] **第四至第六候选来源**：治理报告三个新增稳定小节，各自独立成候选面、缺失即该类候选为空且**不阻断**既有三类流程——
 - `## 目标机分支残留（无主）` → **乙档**（目标机 bare 仓里无工作树承载的分支 ref：已合并孤儿走批量授权，未合并孤儿走甲档逐对象）。
 - `## 已归档会话（可删候选）` → **乙档形态**（批量清单 + 一次授权；`archivedSessionIds` 命中且目录仍在；含未入 git 内容者降甲档；「可删候选」[禁止] 读作授权）。
-- `## stash 残留` → **甲档**（`git stash` 堆栈；可还原判定指针 `../../_shared/references/safety-redlines.md` §三）。
+- `## stash 残留` → **甲档**（`git stash` 堆栈；可还原判定指针 `./skills/_shared/references/safety-redlines.md` §三）。
 
 [必须] **会话 / stash 候选 ≠ 授权**：上述两类候选仅指明「值得看」，删除 [必须] 仍按 §四 授权 + 删前复验执行——会话（已归档 + 代码工作已入 git）走批清单 + 一次授权，含未入 git 内容者降逐对象；stash 照旧逐对象；`dry_run` 预览后显式执行。会话删除结果 [必须] 逐条落：会话 id / 代码工作已入 git 判定 / 授权标记 / `dry_run` 预览结果 / 四态；`blocked-host` 记原因并标注「已复查 N 轮」。
 
@@ -72,7 +72,7 @@
 ```
 1. 本地 worktree（如有）：**与承载对象无关**——`git worktree remove <路径>` 或宿主受控入口（如 `DELETE /api/worktree {projectID, directory, force:false}`）；选定一个后 [禁止] 混用，[禁止] `--force`
     —— 删除后空壳目录节点删不掉（注册已移除 + 目录空 + 宿主锁）→ 用 `python skills/_shared/worktree_shell_clean.py <目录> [--repo <主仓>]` 退避重试并记 `blocked-shell`；判据指 `./norms/core/reclaim-contract.md` §三（本步只写调用面，不复述判据）。
-     —— opencode 宿主：本地工作树归其注册表管理（projectID 为完整 id，见 ../_shared/references/inventory-contract.md）
+     —— opencode 宿主：本地工作树归其注册表管理（projectID 为完整 id，见 ./skills/_shared/references/inventory-contract.md）
      —— [禁止] 用 git worktree remove 删 OpenCode 工作树（会制造不可删孤儿）
      —— dsh 宿主：无工作树注册表，`git worktree remove` 即完整处置（无孤儿记录可留）
      —— 脏 / 未跟踪导致拒绝时，经授权方可 force:true
@@ -98,27 +98,27 @@
 
 ## 五、对象清单与归属
 
-[必须] 对象归属矩阵、可删性判据与四态账的唯一权威见 `../../_shared/references/reclaim-contract.md`；本文件只写**本 skill 的执行细则**（甲 / 乙 / 丙档的授权形态与删除序列），[禁止] 复述其正文。
+[必须] 对象归属矩阵、可删性判据与四态账的唯一权威见 `./skills/_shared/references/reclaim-contract.md`；本文件只写**本 skill 的执行细则**（甲 / 乙 / 丙档的授权形态与删除序列），[禁止] 复述其正文。
 
 | 对象 | 归属 | 说明 |
 |------|------|------|
-| 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **与承载对象无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `../../_shared/references/safety-redlines.md` §三；[禁止] `--force` |
+| 本地 worktree | **本 skill**（甲档未合并 / 乙档已合并残留） | **与承载对象无关**：`git worktree remove` 或宿主受控入口皆可；判据见 `./skills/_shared/references/safety-redlines.md` §三；[禁止] `--force` |
 | 本地分支 | **本 skill**（甲档 / 乙档） | 未合并经甲档（经授权 `-D`）；已合并经乙档 `-d`（先去 upstream 误拒，[禁止] `-D`） |
 | 远端分支 | **本 skill**（甲档 / 乙档） | 甲档单独确认后 `push --delete`；乙档批量清单 + 一次授权 + SHA 留痕 |
-| 会话 | **本 skill**（实删唯一入口；乙档形态：批清单 + 一次授权；含未入 git 内容降甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档 + 代码工作已入 git + **闲置 ≥ `idle_days`（删除时刻复验实时值）**；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；tidy 只归档与出清单、显式交接本 skill，不执行实删；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `../../_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
+| 会话 | **本 skill**（实删唯一入口；乙档形态：批清单 + 一次授权；含未入 git 内容降甲档） | opencode：`opencode session delete`（经授权，不再要求「先固化」）；dsh：经宿主工具 `delete_session`（前置已归档 + 代码工作已入 git + **闲置 ≥ `idle_days`（删除时刻复验实时值）**；先 `dry_run:true` 预览再显式执行），只清宿主记录、不删工作树与分支；tidy 只归档与出清单、显式交接本 skill，不执行实删；工具不可用记 `N/A（通道不可用）` 引导人工（能力表见 `./skills/_shared/references/inventory-contract.md`，[禁止] 直接删 `~/.dsh/sessions` 文件） |
 | 目标机 worktree（分支派生） | **本 skill**（乙档已合并 / 甲档未合并） | ssh 直驱目标机 git `worktree remove`（[禁止] `--force`；派生判据 `./norms/flow/AGENTS-deploy.md` §四） |
 | ns + 镜像 tag（分支派生） | **标准入口**（丙档） | `recycle --env <active> --ns <ns> --branch <分支>`（显式指认形态；[禁止] 本 skill 直连集群；判据 `./norms/flow/AGENTS-deploy.md` §三 / §八） |
-| 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | 判据 = `../../_shared/references/reclaim-contract.md` §二（对**本地** master 的 ancestor 成立）；删除前**先探 `%(upstream)`**：有 upstream 且 upstream 已合并 → git 按 upstream 判、与基线无关，直接 `-d`；**无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧即假拒 → 先基线对齐（经基准工作树 `--ff-only`，前后 SHA 留痕）再 `-d`。拒绝归因两态——`baseline-stale` 重试对齐、`unmerged` 保留记因（[禁止] 就地 `-D`）；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.aindops/worktrees/aindops/master` |
-| stash | **本 skill**（甲档） | `git stash drop <ref>`（逐对象授权；可还原判定指针 `../../_shared/references/safety-redlines.md` §三；不可还原 [必须] 展示丢失清单） |
+| 目标机 bare 仓分支 ref（无工作树承载） | **本 skill**（乙档已合并孤儿 / 甲档未合并孤儿） | 判据 = `./skills/_shared/references/reclaim-contract.md` §二（对**本地** master 的 ancestor 成立）；删除前**先探 `%(upstream)`**：有 upstream 且 upstream 已合并 → git 按 upstream 判、与基线无关，直接 `-d`；**无 upstream** → 判据回退为 HEAD（bare `master`），基线陈旧即假拒 → 先基线对齐（经基准工作树 `--ff-only`，前后 SHA 留痕）再 `-d`。拒绝归因两态——`baseline-stale` 重试对齐、`unmerged` 保留记因（[禁止] 就地 `-D`）；未合并孤儿经甲档授权 `-D`；[禁止] 触碰部署基准 `master` 与 `~/.aindops/worktrees/aindops/master` |
+| stash | **本 skill**（甲档） | `git stash drop <ref>`（逐对象授权；可还原判定指针 `./skills/_shared/references/safety-redlines.md` §三；不可还原 [必须] 展示丢失清单） |
 
-[必须] **授权单元（F-87，本 skill 的执行口径）**：一个回收对象 = 「工作树（如有）+ 其 checkout 的分支 ref（本地 / 目标机 bare 侧）」。候选清单 [必须] 按**单元**立目，成员列名（含尖端 SHA、合并判定、`orphan-after-removal` 标记——即该 ref 将随树删除而失去承载）；**一次授权覆盖单元内全部成员**，ref [禁止] 另起一轮授权。执行顺序 = 先删工作树（释放 checkout）、再删 ref；逐成员独立记四态，任一失败不连坐其余成员。可删性判据仍按 `../../_shared/references/reclaim-contract.md` §二，本单元只解决**授权与候选面**，不放宽任何门槛。
+[必须] **授权单元（F-87，本 skill 的执行口径）**：一个回收对象 = 「工作树（如有）+ 其 checkout 的分支 ref（本地 / 目标机 bare 侧）」。候选清单 [必须] 按**单元**立目，成员列名（含尖端 SHA、合并判定、`orphan-after-removal` 标记——即该 ref 将随树删除而失去承载）；**一次授权覆盖单元内全部成员**，ref [禁止] 另起一轮授权。执行顺序 = 先删工作树（释放 checkout）、再删 ref；逐成员独立记四态，任一失败不连坐其余成员。可删性判据仍按 `./skills/_shared/references/reclaim-contract.md` §二，本单元只解决**授权与候选面**，不放宽任何门槛。
 
 [必须] **「迭代载体 / 残留」二分与三档授权**：已合并对象的 **git 对象** [禁止] **逐对象废弃**（甲档）；仅可经**乙档批量兜底**回收（批量清单 + 一次授权 + 全量尖端 SHA）。其**派生残留**（`ns` / 镜像 tag）[必须] 仅经上表显式指认形态回收（丙档）。承载理由：无损对象不需要逐对象仪式，但远端删除不可回滚，授权形态变、门槛不降。对象归属与术语见 `./norms/flow/AGENTS-deploy.md` §五、§八。
 
 [必须] **乙档删除序列（已合并迭代载体，无损）**（步骤 1 / 2 / 4–7 按**授权单元**成对执行：树与其实 ref 同批授权、先树后 ref）：
-1. **本地工作树**：按 `../../_shared/references/safety-redlines.md` §三 判通道——**通道 1**（无未跟踪 / 无忽略 / 无修改件）直删；**通道 2**（有件但逐件带 `same-path-equal` / `blob-reachable` 证据，**忽略件并入判定**）先取证（`git status --porcelain --ignored=matching -uall` 展开到文件粒度，`!! <目录>/` 条目再递归展开；清单 `path | blob | proof` 落报告）→ `git clean -fd -- <白名单路径…>` / `git restore -- <白名单路径…>` → `git worktree remove <路径>`；**含不可还原件** → 通道 3（甲档逐对象，保留 + 丢失清单）。与承载对象无关（`git worktree remove` 或宿主受控入口皆可），[禁止] `--force`、`[禁止]` `git clean -x`、`[禁止]` 手写通配白名单。
+1. **本地工作树**：按 `./skills/_shared/references/safety-redlines.md` §三 判通道——**通道 1**（无未跟踪 / 无忽略 / 无修改件）直删；**通道 2**（有件但逐件带 `same-path-equal` / `blob-reachable` 证据，**忽略件并入判定**）先取证（`git status --porcelain --ignored=matching -uall` 展开到文件粒度，`!! <目录>/` 条目再递归展开；清单 `path | blob | proof` 落报告）→ `git clean -fd -- <白名单路径…>` / `git restore -- <白名单路径…>` → `git worktree remove <路径>`；**含不可还原件** → 通道 3（甲档逐对象，保留 + 丢失清单）。与承载对象无关（`git worktree remove` 或宿主受控入口皆可），[禁止] `--force`、`[禁止]` `git clean -x`、`[禁止]` 手写通配白名单。
 2. **本地分支**（已合并）：先摘除过期 upstream 误拒（探 `%(upstream)` → 有则 `git branch --unset-upstream <分支>`）→ `git branch -d <分支>`（`-d` 仍把关；全程 [禁止] `-D`）。该序列 [禁止] 视为「绕过 git 拒绝」。
-3. **目标机基线对齐**：读 bare `master` 与 `origin/master` 尖端，落后即经基准工作树快进（`fetch origin master` → `merge --ff-only FETCH_HEAD`，只快进不改写）；前后 SHA 双留痕。判据与归因正文见 `../../_shared/references/reclaim-contract.md` §二，本序列不复述。
+3. **目标机基线对齐**：读 bare `master` 与 `origin/master` 尖端，落后即经基准工作树快进（`fetch origin master` → `merge --ff-only FETCH_HEAD`，只快进不改写）；前后 SHA 双留痕。判据与归因正文见 `./skills/_shared/references/reclaim-contract.md` §二，本序列不复述。
 4. **目标机工作树**：ssh 直驱 `git worktree list` 求差 → `git worktree remove`（[禁止] `--force`，拒绝即该对象停）。
 5. **目标机 bare 仓分支 ref**：先探 `%(upstream)`——有 upstream 且已合并即 `-d` 直接可过（git 按 upstream 判，与基线无关）；无 upstream 则判据回退为 HEAD，先做步骤 3 再 `git -C <bare> branch -d <分支>`。被拒按两态归因——`baseline-stale`（本地 ancestor 判据通过）重试步骤 3 后重删；`unmerged` 保留 + 记因，[禁止] 就地 `-D`。未合并孤儿仍经甲档逐对象授权。
 6. **远端分支**：`git push <remote> --delete <分支>`，[必须] 删除后复核远端 ref 消失；SHA 已在报告留痕。
@@ -128,11 +128,11 @@
 
 [必须] 每次受控废弃产出**废弃报告**并落盘至项目根 `dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（时间戳子目录 + 固定文件名，判据 `./norms/core/AGENTS-docs.md` §1.8）。[必须] 分两次写同一文件：**总览节**（候选 + 逐个归纳 + 丢失清单）先落盘 → 删除 → **结果节**（授权 / 删除结果 / 保留 / 停）补落。
 
-[必须] 报告结构以 `../../_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节；候选呈现复用治理报告模板的**稳定小节**口径 `## 候选对象（未合并）`。报告作为证据留存，[必须] 独立于被删除的会话存在。
+[必须] 报告结构以 `./skills/_shared/templates/governance-report.md` 为基础，含「废弃候选（逐个归纳 + 丢失清单）」「授权与丢弃结果」「保留 / 停」节；候选呈现复用治理报告模板的**稳定小节**口径 `## 候选对象（未合并）`。报告作为证据留存，[必须] 独立于被删除的会话存在。
 
 [必须] **执行中发现的缺陷登记**：废弃执行中发现的需入台账事项 [必须] 委托 `aind-workitem-register` 登记 / `aind-workitem-grade` 定级（master 侧单写者）；本文件不复述评分 / 状态逻辑。台账为只读投影：写入一律经 `ledger.py append`（register / grade 内部承接），[禁止] 直接编辑 `issues.md` / `backlog.md`（判据 `./skills/aind-workitem-register/references/ledger-standards.md` §九）。
 
-[必须] **产物必达**（`../../_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的废弃报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断流程。
+[必须] **产物必达**（`./skills/_shared/references/base-definition.md` §二）：运行末以**显式路径**提交本轮自己产出的废弃报告并推送（`git -C <master worktree> add <报告路径>` → commit → HEAD 领先 `origin/master` 时 `push`）；[禁止] `git add -A`。提交 / 推送失败 → 记账（报告已在盘上），不阻断流程。
 
 ## 七、停止纪律
 
@@ -142,10 +142,10 @@
 
 ## 九、通道分流演练（判据）
 
-[必须] 演练用于证明三条通道（判定）可执行，**不改变授权门槛**；**真实删除归准入后的本 skill**（feature 侧不持删除权，`../../_shared/references/safety-redlines.md` §一 / §五）：
+[必须] 演练用于证明三条通道（判定）可执行，**不改变授权门槛**；**真实删除归准入后的本 skill**（feature 侧不持删除权，`./skills/_shared/references/safety-redlines.md` §一 / §五）：
 
 - **对象选择**：取自最近一份环境治理报告的稳定小节（`## 已合并载体残留（无主）` / `## 目标机分支残留（无主）`），通道 1 / 2 / 3 **各 ≥1**；每对象 [必须] 经人**逐对象**授权。
-- **逐条记载**：四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）+ `path`（`clean` / `whitelist` / `authorized`）+ `proof`（`same-path-equal` / `blob-reachable` / `null`）+ 目录 / 尖端 SHA；取值闭集与 `../../_shared/references/reclaim-contract.md` §三 一致（[禁止] 自造第五态或新 proof 值）。
+- **逐条记载**：四态（`已回收` / `已不存在` / `不应删（附因）` / `失败`）+ `path`（`clean` / `whitelist` / `authorized`）+ `proof`（`same-path-equal` / `blob-reachable` / `null`）+ 目录 / 尖端 SHA；取值闭集与 `./skills/_shared/references/reclaim-contract.md` §三 一致（[禁止] 自造第五态或新 proof 值）。
 - **失败纪律**：git 拒绝即该对象停、记原因、继续其他对象；[禁止] `--force` / `-D` / `clean -x` 兜底。
 - **证据落点**：`dev-notes/governance/<YYYYmmdd-HHMMSS>/report.md`（与「结果节」同文件），作为 F-65 门槛项 9.2 的执行证据；演练结论 [必须] 回写台账（F-65 / F-38；master 侧单写者）。
 
@@ -155,8 +155,8 @@
 - 报告保鲜期：**不设**（由 §四 逐对象复验兜底）
 - `profile`：`apply`（默认，盘点 + 人挑选 + 删除）/ `report-only`（只盘点、只归纳、不动手）
 
-两档 [禁止] 放宽安全红线（共享块见 `../../_shared/references/safety-redlines.md` §四）。
+两档 [禁止] 放宽安全红线（共享块见 `./skills/_shared/references/safety-redlines.md` §四）。
 
-**最后更新**：2026-12-09
-**版本**：2.1
-**相关文件**：../SKILL.md（执行步骤）、../../aind-env-tidy/references/governance-standards.md（候选来源）、../../_shared/references/safety-redlines.md（破坏性红线）、../../_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（对象归属 / 分支派生）
+**最后更新**：2026-12-10
+**版本**：2.2
+**相关文件**：../SKILL.md（执行步骤）、./skills/aind-env-tidy/references/governance-standards.md（候选来源）、./skills/_shared/references/safety-redlines.md（破坏性红线）、./skills/_shared/references/base-definition.md（运行时基础定义）、./norms/flow/AGENTS-deploy.md（对象归属 / 分支派生）

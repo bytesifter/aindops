@@ -77,6 +77,63 @@ def test_valid_session_row(ctx):
     assert issues == []
 
 
+def test_frozen_terminal_row_accepts_historical_action_alias(ctx):
+    """F-191：冻结终态行可用 B 表历史动作名 recycle（别名归一为 reclaim）。"""
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(
+        obj(
+            object_type="k8s-ns",
+            identity_value="ns-x",
+            lifetime="ephemeral",
+            owner="machine",
+            state="reclaimed",
+            last_action="recycle",
+            next_action=None,
+        ),
+        0, objects, actions, "t", issues,
+    )
+    assert issues == [], issues
+
+
+def test_non_terminal_row_rejects_historical_action_alias(ctx):
+    """别名只对终态行生效：非终态写 recycle 仍判红。"""
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(
+        obj(
+            object_type="k8s-ns",
+            identity_value="ns-x",
+            lifetime="ephemeral",
+            owner="machine",
+            state="active",
+            last_action="recycle",
+            next_action=None,
+        ),
+        0, objects, actions, "t", issues,
+    )
+    assert any("未在 B 表声明" in f and "recycle" in f for f in issues), issues
+
+
+def test_terminal_row_rejects_unknown_action(ctx):
+    """别名表之外的未知动作在终态行仍判红。"""
+    objects, actions = ctx
+    issues: list[str] = []
+    validate_instance(
+        obj(
+            object_type="k8s-ns",
+            identity_value="ns-x",
+            lifetime="ephemeral",
+            owner="machine",
+            state="reclaimed",
+            last_action="purge",
+            next_action=None,
+        ),
+        0, objects, actions, "t", issues,
+    )
+    assert any("未在 B 表声明" in f and "purge" in f for f in issues), issues
+
+
 def test_iter_json_files_iteration_filter(tmp_path: Path):
     """`--iteration` 只校当前迭代；缺省全仓（change scope-iteration-gates D2）。
 

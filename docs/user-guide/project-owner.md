@@ -77,5 +77,5 @@ deploy/deploy.sh check --json
 **保留面（不随更名迁移）**：命令 `aind`；协议 token `<!-- andops:pointer -->` 与 `<!-- andops:snapshot`（本 change 暂不改）；目标机机制品（`/var/lib/andops`、`andops_buildkit_*` 指标、`andops-` Job 句柄、Grafana `andops-*`）。
 
 **最后更新**：2026-11-30
-**版本**：2.2.0
+**版本**：1.3.0
 **相关文件**：[operator.md](operator.md)、[../technical/norm-ownership/README.md](../technical/norm-ownership/README.md)、[../reference/loops.md](../reference/loops.md)

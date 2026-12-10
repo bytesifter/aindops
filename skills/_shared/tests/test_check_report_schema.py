@@ -161,6 +161,35 @@ def test_valid_report_is_green():
     assert findings == [], findings
 
 
+INTEGRATION_SCHEMA = crs.parse_schema(crs.SCHEMA_DIR / "integration.md")
+
+
+def _integration_text():
+    """构造一份 compliance 的 integration 报告：9 节 + 档位，无步骤表 / 无证据行。"""
+    lines = ["# 集成收口报告", "", "- 档位（profile）：delivery", ""]
+    for name in INTEGRATION_SCHEMA["required"]:
+        lines += [f"## {name}", "", "- 本轮无异常", ""]
+    return "\n".join(lines)
+
+
+def test_integration_report_not_subject_to_qualify_rules():
+    """F-204：qualify 专有体例（11 行步骤表 / 要点证据行）不得套用到 integration。"""
+    text = _integration_text()
+    p = _write_tmp(text, name="integration-report.md")
+    doc = crs.parse_markdown(p)
+    findings = crs.check_report_body(
+        text, doc, INTEGRATION_SCHEMA, p, None, "integration")
+    assert findings == [], findings
+
+
+def test_qualify_rules_still_enforced_after_type_dispatch():
+    """类型分派后 qualify 的步骤表 / 证据行断言强度不降。"""
+    findings = _body(_report_text(steps=[f"{i}. 步{i}" for i in range(1, 10)]))
+    assert any("11" in f and "步骤" in f for f in findings), findings
+    findings = _body(_report_text(evidence=""))
+    assert any("证据行" in f or "证据" in f for f in findings), findings
+
+
 # ---------------- 计数对拍（F-166，design D6/D7） ----------------
 
 import json  # noqa: E402

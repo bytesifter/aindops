@@ -32,6 +32,6 @@
 - 契约族之间不互相复制；同一主题只有一个权威（单一权威原则）。
 - 契约变更随 change 走；行为正文变更 [必须] 提升版本。
 
-**最后更新**：2026-11-26
-**版本**：2.0.0
+**最后更新**：2026-11-30
+**版本**：1.3.0
 **相关文件**：[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../../architecture/compatibility.md](../../architecture/compatibility.md)（扩展与兼容）、[../../README.md](../../README.md)（文档地图）

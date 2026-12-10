@@ -66,7 +66,7 @@
 - **必填**：`HOST`。
 - **可选（机器作用域）**：`SSH_USER` / `REGISTRY` / `BUILD_HOST` / `K8S_VERSION` / `HELM_VERSION` / `DNS_SERVERS` / `PROXY_ENABLE` / `PROXY` / `CACHE_DIR` / `REGISTRY_DATA_DIR` / `MONITOR`。
 - **已退役（出现即红）**：`BASE_DOMAIN` —— 由 `HOST` 派生（`<HOST>.nip.io`）；机器面出现该键判**已退役键**（红）。机器寻址清单由机器域供给发布（默认 `/etc/aindops/addressing.json`），消费方只核对清单，不读 `BASE_DOMAIN`。
-- **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（执行载体属应用 runtime）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
+- **禁填（应用 / 项目键，须移出机器面）**：`CARRIER`（应用运行物载体，属应用 runtime；[禁止] 与测试「执行载体」混用）、`REPO_DIR_ON_TARGET`、以及 `APP_IMAGE_PREFIX` / `IMAGE_PREFIX` / `PROJECT_NAME` 等项目派生项。
 
 > `REGISTRY_REPO` **已退役**（镜像命名空间改由 `deploy/project.yaml` 的 `namespace` 承载），[禁止] 列为机器面键。schema 权威**在本文件**（随 skill 分发）；[禁止] 依赖项目侧的 `machines/README.md`（该文件已取消）。
 
@@ -137,6 +137,6 @@
 - 默认**读面**（不强制落盘）；需持久证据的场景由消费方（如 `aind-feature-qualify`）纳入迭代内 `dev-notes/feature/<迭代>/test-reports/`。
 - `--json` [必须] 合法且含逐面状态与整体结论。
 
-**最后更新**：2026-12-09
-**版本**：1.6
-**相关文件**：`../SKILL.md`、`./norms/flow/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`../aind-machine-provision/references/machine-standards.md`（机器域边界）
+**最后更新**：2026-12-10
+**版本**：1.8
+**相关文件**：消费方 `SKILL.md`、`./norms/flow/AGENTS-deploy.md`（部署契约 / 就绪三态 / 项目级声明）、`./skills/aind-machine-provision/references/machine-standards.md`（机器域边界）

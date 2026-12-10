@@ -1,4 +1,4 @@
-﻿---
+---
 name: aind-requirement-harvest
 version: 0.1.2
 description: "aind-requirement-harvest 需求采集（capability，只读）：从 docs / norms / code / 台账 / change 五轮采集，产出候选（含**建议**类型）+ 变更覆盖矩阵 + 证据，报告落 dev-notes/analysis/。只采候选、不改 docs、不写台账、不消费他轮审计报告。反触发：设计文档审计（走 aind-design-audit）、规范审计（走 aind-norm-audit）、实现审计（走 aind-implementation-audit）、change 上游审计（走 aind-upstream-audit）、台账登记 / 判型 / 定级（走 aind-workitem-register / aind-workitem-grade）、准出 / 准入（走 aind-feature-qualify / aind-feature-admit）。"
@@ -23,7 +23,7 @@ metadata:
 
 **标准权威源**：`references/harvest-standards.md`（skill 内部唯一权威，随 skill 分发）。
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `object`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
 ## 入参

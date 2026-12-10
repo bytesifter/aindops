@@ -11,7 +11,7 @@
 |---|---|---|
 | 外置原件 | `~/.aindops/evidence/<项目>/` | zip 压缩包，按采集轮次命名 |
 | manifest | `dev-notes/raw/manifest.jsonl` | 仓内唯一指针面，append-only JSONL |
-| 外置工具 | `../scripts/raw_evidence.py` | 外置 + 守恒校验的唯一入口 |
+| 外置工具 | `./skills/_shared/scripts/raw_evidence.py` | 外置 + 守恒校验的唯一入口 |
 
 ## 二、manifest 行 schema
 
@@ -34,9 +34,9 @@
 ## 五、与 `test-reports/runs` 的边界
 
 - `runs` 留档件不是 raw 原始件：本契约的 raw 外置通道 [禁止] 用于 `runs`，[禁止] 把 `runs` 混入 `dev-notes/raw/manifest.jsonl`。
-- `runs` 的体积治理 = 仓内留存窗口 + 归档压缩 + 台账登记；预算线不因超线上调（见 `../../norms/agents-defaults.yaml` 的 `volume` 段）。
+- `runs` 的体积治理 = **仓内留存窗口**（默认 `./norms/agents-defaults.yaml` 的 `volume.runs_retention_days` 天，且每个 `(层 / 被测单位)` 至少保留最新 1 次）+ 归档压缩 + 台账登记；预算线不因超线上调（见 `./norms/agents-defaults.yaml` 的 `volume` 段）。窗口外且已有更新一次的可清理，清理前 [必须] 复测预算并留台账（不删仍在窗口内的留档）。
 - 把 `runs` 原件外置到外置根属 `relocate-runs-volume` 的独立通道（`skills/_shared/scripts/runs_evidence.py` + 同根 `runs/manifest.jsonl`），本契约不为其授权；该通道的 manifest 与守恒判据另立，[禁止] 借用本契约的 manifest schema。
 
-**最后更新**：2026-12-06
-**版本**：1.1
-**相关文件**：`../scripts/raw_evidence.py`、`../../../dev-notes/raw/manifest.jsonl`、`../../norms/agents-defaults.yaml`（volume 预算段）
+**最后更新**：2026-12-10
+**版本**：1.3
+**相关文件**：`./skills/_shared/scripts/raw_evidence.py`、`./dev-notes/raw/manifest.jsonl`、`./norms/agents-defaults.yaml`（volume 预算段）

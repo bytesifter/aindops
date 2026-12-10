@@ -6,6 +6,8 @@ AINDops 的安装器：把团队规范入口（AGENTS.md 指针）、aind-* skil
 
 ## 安装
 
+环境要求：Node.js ≥ 22（由 `package.json` 的 `engines` 声明）。
+
 ```bash
 # 开发模式（本地源码，全局可用 "and" 命令）
 cd <AINDops 仓库>/cli

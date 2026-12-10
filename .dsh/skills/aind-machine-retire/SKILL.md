@@ -13,8 +13,8 @@ metadata:
 本 skill 是**机器域退役**的唯一入口：环境级破坏动作，[必须] 经机主闸门（G7）两段式放行后执行；留痕并产出机器可读结果。
 
 **仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
-**引擎**：`../aind-machine-provision/scripts/machine.sh`（机器域共用引擎；本 skill 走 `reclaim`，须显式 `--tier`）。
-**标准权威源**：`../aind-machine-provision/references/machine-standards.md`（G7 语义见 §五.2）。
+**引擎**：`./skills/aind-machine-provision/scripts/machine.sh`（机器域共用引擎；本 skill 走 `reclaim`，须显式 `--tier`）。
+**标准权威源**：`./skills/aind-machine-provision/references/machine-standards.md`（G7 语义见 §五.2）。
 
 ## 执行入口
 
@@ -27,7 +27,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `retire` | 流程 | 环境.机器 | gate→destroy | 已退役 | G7 | declaration, safety |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -56,7 +56,7 @@ metadata:
 - **显式驱动**：[禁止] 自动触发；[必须] 显式 `--machine` 与 `--tier`。
 - **环境级破坏** [必须] 经**机主闸门**：先出确认单（含租户证据）再凭回执两段式放行；[禁止] 未出示确认单前计算或猜测回执码。
 - **破坏性动作** [必须] 显式确认（`--yes`）。
-- 共享安全地板见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享安全地板见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 义务
 
@@ -71,14 +71,14 @@ metadata:
 
 ## 标准驱动
 
-- 回收档位、G7 语义、不变量地板 [必须] 运行时引用 `../aind-machine-provision/references/machine-standards.md`。
+- 回收档位、G7 语义、不变量地板 [必须] 运行时引用 `./skills/aind-machine-provision/references/machine-standards.md`。
 - 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 
 | 位置 | 作用 |
 |------|------|
-| `../aind-machine-provision/scripts/machine.sh` | 机器域唯一入口（本 skill 用 `reclaim`，经 `scripts/reclaim/retire.sh`） |
+| `./skills/aind-machine-provision/scripts/machine.sh` | 机器域唯一入口（本 skill 用 `reclaim`，经 `scripts/reclaim/retire.sh`） |
 
 ## 反触发
 

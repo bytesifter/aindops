@@ -83,6 +83,29 @@ class StoreTest(CacheTestCase):
         self.assertTrue(path.is_file())
         self.assertEqual(skill_cache.get("aind-article-validate", key), data)
 
+    def test_put_preserves_versioned_copy(self):
+        """F-57：同一输入 key 的不同规则集各留一份版本化副本，不互相覆盖。"""
+        d = self.make_skill()
+        key = skill_cache.compute_key(d, self.make_norms())
+        data1 = json.dumps({"rules": [], "tag": 1}).encode("utf-8")
+        data2 = json.dumps({"rules": [], "tag": 2}).encode("utf-8")
+        skill_cache.put("aind-article-validate", key, data1)
+        skill_cache.put("aind-article-validate", key, data2)
+        h1 = skill_cache.ruleset_hash(data1)
+        h2 = skill_cache.ruleset_hash(data2)
+        self.assertTrue(skill_cache.versioned_entry_path("aind-article-validate", key, h1).is_file())
+        self.assertTrue(skill_cache.versioned_entry_path("aind-article-validate", key, h2).is_file())
+        self.assertEqual(skill_cache.get("aind-article-validate", key, h1), data1)
+        self.assertEqual(skill_cache.get("aind-article-validate", key, h2), data2)
+
+    def test_get_with_expected_hash_rejects_mismatch(self):
+        d = self.make_skill()
+        key = skill_cache.compute_key(d, self.make_norms())
+        data = json.dumps({"rules": []}).encode("utf-8")
+        skill_cache.put("aind-article-validate", key, data)
+        wrong = "0" * 64
+        self.assertIsNone(skill_cache.get("aind-article-validate", key, wrong))
+
     def test_miss_when_absent(self):
         self.assertIsNone(skill_cache.get("aind-article-validate", "deadbeef"))
 

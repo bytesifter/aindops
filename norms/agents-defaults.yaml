@@ -180,6 +180,15 @@ layout:
     ├── temp/              # 临时文件（草稿、摘录、待整理）
     ├── README.md          # 目录索引
     └── openspec/          # 变更记录
+  local_private: |
+    # 私有学习面（不入库，兜底默认；项目可经声明面覆盖或声明「无此面」）
+    # 唯一计划源 = .local/learning-plan.md：每项目至多一份，[禁止] 新建独立计划文件（含入库路径变体）；
+    # 新专题只以模块追加进计划末尾；消费方找不到即该项目无计划，不强制。
+    .local/
+    ├── learning-plan.md   # 学习计划唯一源（每项目至多一份）
+    ├── notes/             # 学习笔记 / 调研（如 scheduling-survey-<日期>.md）
+    ├── cards/             # 卡片
+    └── cache/             # 临时缓存（可删）
   monorepo: |
     monorepo-root/
     ├── services/          # Java 微服务
@@ -416,6 +425,7 @@ volume:
   # 超线只在治理报告标 over，不阻断；处置 = 仓内留存窗口 + runs/archive.zip + 台账登记，
   # [禁止] 因超线上调预算线，[禁止] 以历史重写冒充瘦身。
   runs_max_bytes: 12582912      # 12MB——runs 闭集留仓面（预算线不随超线上调）
+  runs_retention_days: 30       # runs 留存窗口（天）；窗口外且每个 (层/单位) 已有更新一次的可清理
   raw_manifest_max_bytes: 1048576   # 1MB——manifest 指针面（raw 原件已外置）
   events_max_bytes: 2097152     # 2MB——台账事件面（按月分片可归档）
   archive_max_bytes: 8388608    # 8MB——changes/archive（不动只监控）
@@ -470,6 +480,9 @@ hosts:
 # 消费方：skills/_shared/tests/check_trigger_load.py；项目可经声明面覆盖。
 # match 口径：仓库根相对；`dir/` 前缀表目录；`*` 单段通配、`**` 跨段通配。
 # 飞书链接等非路径类触发无触碰面，不入本段（按 §2.2 散文触发词执行）。
+# ---- 触发层机械信号（投影面，不构成第二权威）----
+# 加载条件的唯一权威 = 根 AGENTS.md §二（§六.1 层归属单一权威）；本段只是其机械投影，
+# 供 check_trigger_load.py 出「应加载清单」，不阻断、不改判据。变更须与 §二 同步。
 triggers:
   paths:
     - match: "skills/**"

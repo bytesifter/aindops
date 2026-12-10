@@ -1,6 +1,6 @@
 # AGENTS-docs.md 项目文档编写规范
 
-> 归属：**核心层**（文档类型与落点，无偏离；三件套与报告路径等流程规则见 `./flow/`）；加载条件：程序项目（见 `../AGENTS.md` §二）。文风见团队层 `../team/AGENTS-docs-style.md`。
+> 归属：**核心层**（文档类型与落点，无偏离；三件套与报告路径等流程规则见 `./flow/`）；加载条件：程序项目（见 `./AGENTS.md` §二）。文风见团队层 `./norms/team/AGENTS-docs-style.md`。
 > 类型：**规范正文**
 >
 > **团队层约定**：README / 文档文风见 `./norms/team/AGENTS-docs-style.md`（团队整份改、项目可声明特例）；本文件是核心层结构契约。
@@ -143,12 +143,12 @@
   - **常驻台账页（动作分类学例外，白名单四处）**：`dev-notes/` 下允许四个单文件常驻台账页——`dev-notes/issues.md`（问题台账）、`dev-notes/backlog.md`（需求台账）、`dev-notes/milestones.md`（里程碑台账）与 `dev-notes/tasks.md`（任务台账）；均为非动作目录、非动作实例；可在 master 侧由 `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard` / 台账四 skill（register / grade / close / dispatch）直接更新，各本台账均 [禁止] 在 feature worktree 修改（单写者细则见文件自身）；台账事实面 = `dev-notes/ledger/events/` 事件流，各本 md 为 `ledger.py render` 产出的**只读投影**（[禁止] 直接编辑投影文件——checker 以投影对拍守卫）；台账写动作经台账 skill 的 `ledger.py append` 落事件即提交（事件文件 + 各投影一次 add + commit，committer = ledger CLI，失败自动回退事件行；schema / payload 键 / 提交序列判据见 `./skills/aind-workitem-register/references/ledger-standards.md` §九-§十）；不参与准出 / 准入门禁——准出 / 准入不因台账缺失阻断，台账中存在承接指向本迭代的行时 [必须] 更新（qualify 写这些行的进展；关闭归口 admit——归档阶段按承接反查批量关闭，单件补关走 `aind-workitem-close`，关闭细则见 `./skills/aind-workitem-register/references/ledger-standards.md` §五）。各自列语义、状态 / 优先级闭集与生命周期写在文件自身（单一权威）；本处只给位置与类型规则，[禁止] 复述台账 schema。
   - **迭代身份权威（声明制）**：迭代 `README.md` 页脚 [必须] 含 `**批次**：<YYYY.MM.DD>` + `**change 清单**：<逗号分隔的 change 名>`；声明纯文档豁免的迭代另加一行 `**形态**：纯文档`（判据见「纯文档迭代豁免」）；[推荐] 另声明 `**内容面**`（取值闭集与对应审计能力见 `./norms/core/closeout-orchestration.md` §三，本节不维护第二份列表；收口时据其强制调用对应审计 skill——内容面管**审计编排**，`**形态**` 管**豁免**，两者正交）。迭代身份由**声明**确定，与 worktree / 分支**无绑定**：`**分支**：<全 ref>` 已删除，不再作为身份锚或判定依据（存量迭代的旧 `**分支**` 行读入忽略、不回改）。迭代与 worktree / 分支是**多对多**：一个迭代可分多个 worktree 做，一个 worktree 可先后承载多个迭代。清单缺失（旧格式）按降级处理并记「清单缺失（旧格式）」，不静默通过。
   - **三件套结构**：`requirements.md` / `design.md` / `test-plan.md` 的结构以 `./skills/_shared/templates/dev-notes/` 的三份模板为**唯一权威**（三段契约：fence 外说明 / `markdown` fence 骨架 / `<占位>` 表示未填）；本节只声明义务与判据口径，[禁止] 复述小节清单。三件套模板 [必须] 在 fence 外声明受众三面落点（`./norms/core/AGENTS-writing.md` §11.1），声明不进骨架、不参与判据
-  - **模板双根**（[禁止] 第三处模板实体）：skill 产物模板唯一根 = `./skills/_shared/templates/`（AI 照抄 + 门禁机械读取，随 skill 契约演进）；分发模板唯一根 = `./cli/templates/`（渲染进用户项目，随 CLI 发版）。规范内嵌骨架定位为「骨架即规则正文」，不属模板实体、不迁出
+  - **模板双根**（[禁止] 第三处模板实体）：skill 产物模板唯一根 = `./skills/_shared/templates/`（AI 照抄 + 门禁机械读取，随 skill 契约演进）；分发模板唯一根 = `./cli/templates/`（渲染进用户项目，随 CLI 发版）。规范内嵌骨架定位为「**骨架即结构契约**」，不属模板实体、不迁出；**模板内 [禁止] 新增判据正文**（判据归 `./norms/` 或消费 skill 的 `references/`），存量模态句随该模板下一次修订迁移，不单独回改历史模板
   - **下游承接项**（[必须]）：三件套记录本次迭代对**下游项目**产生的契约义务——对象项目 / 要改什么 / 是否 BREAKING / 归属哪个下游 change；无下游影响时显式写「无」。承接项是**记录**不是 change：change 限单项目，下游 change 由下游项目自建
   - **产出义务**（[必须]）：进入实施的迭代 [必须] 随迭代建立上述目录与三件套；义务随迭代建立、向前生效，存量不追溯
-  - **非迭代产物**（每类一个目录，每次动作一个子目录，实例 [禁止] 平铺）：`dev-notes/governance/<YYYYmmdd-HHMMSS>/`（环境治理 / 集成收口 / 受控废弃报告，报告文件 `report.md`；三类混居，靠报告头部标识区分；master 集成验证证据落其 `evidence/` 子目录，见 `./norms/flow/AGENTS-test-flow.md` §1.2）、`dev-notes/analysis/<YYYYMMDD>-<主题>/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点，报告文件 `report.md`）、`dev-notes/host/<hostname>/`（主机治理运行证据，按主机一目录；**内部结构**四类落点：`runs/<YYYYMMDD-HHMMSS>.md` 运行记录、`rollback/<时间戳>-<动作>.sql` 回滚脚本、`<主题>.md` 治理复盘与主机专属文档、`ledger.jsonl` / `result.json` / `suggestions.json` 台账副产物；`runs/` 与 `rollback/` 内按文件名时间戳区分实例，属本层对「每次动作一个子目录」的显式豁免）
+  - **非迭代产物**（每类一个目录，每次动作一个子目录，实例 [禁止] 平铺）：`dev-notes/governance/<YYYYmmdd-HHMMSS>/`（环境治理 / 集成收口 / 受控废弃报告，报告文件 `report.md`；三类混居，靠报告头部标识区分；master 集成验证证据落其 `evidence/` 子目录，见 `./norms/flow/AGENTS-test-flow.md` §1.2）、`dev-notes/analysis/<YYYYMMDD>-<主题>/`（分析报告，基调为「假设 -> 数据 -> 判决」，判决须含被证伪项与残留疑点，报告文件 `report.md`）、`dev-notes/host/<hostname>/`（主机治理运行证据，按主机一目录；**内部结构**四类落点以 `./norms/agents-defaults.yaml` 的 `layout.dev_notes.host` 段为单一权威，本节不复述；`runs/` 与 `rollback/` 内按文件名时间戳区分实例，属本层对「每次动作一个子目录」的显式豁免）
   - **迭代三件套齐备与对齐**（判据唯一权威）：每个进入实施的迭代，其三件套在准出与准入时刻 [必须] 齐备且上下对齐；产出时机不限定（何时写由人自主，门禁只认时刻快照）。**例外**：纯文档迭代（下方豁免条款命中且复核通过）判 `exempt`，三件套与测试计划义务整体豁免，G3 判 `not_applicable`：
-    - **齐备（机械判据，供确定性校验）**：三文件存在；各文件二级标题集合 ⊇ 模板骨架的二级标题集合；每个骨架小节去掉 `<占位>` 行后非空；互引可检——requirements [必须] 带 `R-<n>` 序号标识，test-plan [必须] 以该标识引用其覆盖的需求项。判据读**执行引擎旁**的模板（模板变更须先入 master，判据不随被判 worktree 变化）
+    - **齐备（机械判据，供确定性校验）**：三文件存在；各文件二级标题集合 ⊇ 模板骨架的二级标题集合；每个骨架小节去掉 `<占位>` 行后非空；互引可检——requirements [必须] 带 `R-<n>` 序号标识，test-plan [必须] **逐项**引用其覆盖的需求项（每个覆盖项以 `R-<n>` 单独出现；`R-1…R-8` 这类区间只作说明、不替代逐项，可按 `R-1 / R-2 / R-5` 列）；`not_needed` 表态的确认人 [必须] 非空（优先姓名，无姓名登记写「会话用户」+ 日期）。判据读**执行引擎旁**的模板（模板变更须先入 master，判据不随被判 worktree 变化）。本判据对**存量迭代不追溯**（`产出义务` 条已声明义务随迭代建立、向前生效），存量偏差记口径不改历史文档
     - **对齐（语义判据，AI 判定 + 留痕）**：R 项 -> 技术决策 -> needed 测试层通过标准的链覆盖，由准出/准入环节 AI 判定，结论留痕（写入测试报告 / 收口报告）；机械校验不判语义
     - **不齐备即不通过**（fail-closed）：机械判据任一不满足即门禁不通过，无过渡期；补齐后重判——判据是存在性的，补一篇薄文档成本低，被拦即是提醒
   - **纯文档迭代豁免**（声明制 + 机械复核，未声明从严）：仅触及 `docs/`、`articles/`、`dev-notes/` 三类路径（无代码改动）的迭代，可在迭代 `README.md` 页脚声明 `**形态**：纯文档` 豁免三件套与测试计划。判定链：**未声明** -> 从严，三件套照旧（与 test-stances「未表态 = 未豁免」同构）；**已声明** -> 门禁机械复核本轮 diff ⊆ 白名单（`docs/` `articles/` `dev-notes/` 路径前缀），声明与实际不符即阻断并列出违例路径；复核通过 -> `docs_triad` 判 `exempt`、G3 判 `not_applicable`（一等结局，非 missing），准出/准入 AI 层留痕声明与复核结果。[禁止] 把「norms/」「skills/」等行为面视作纯文档——它们是产品本体，改它们照常走全三件套。
@@ -158,7 +158,7 @@
 
 完整目录布局见 `./norms/agents-defaults.yaml` 的 `layout.docs` 与 `layout.dev_notes`；三件套结构见 `./skills/_shared/templates/dev-notes/` 的三份模板（唯一权威）。
 
-**最后更新**：2026-12-09
-**版本**：3.14
+**最后更新**：2026-12-10
+**版本**：3.17
 **适用范围**：程序项目文档编写和维护
-**参考规范**：../AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）
+**参考规范**：./AGENTS.md（总规范）、./norms/core/AGENTS-project.md（通用开发规范）、./norms/core/AGENTS-test.md（测试规范）

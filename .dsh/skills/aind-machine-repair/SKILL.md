@@ -13,8 +13,8 @@ metadata:
 本 skill 是**机器域修复**的唯一入口：对既有偏差，按与供给同一套能力单元与 `pre` 拓扑序重新规划并收敛（幂等）。
 
 **仅本仓**：`metadata.distribute: false`——仅 aindops 安装 / 使用。
-**引擎**：`../aind-machine-provision/scripts/machine.sh`（机器域共用引擎，承载者为 `aind-machine-provision`）。
-**标准权威源**：`../aind-machine-provision/references/machine-standards.md`（机器域唯一权威）。
+**引擎**：`./skills/aind-machine-provision/scripts/machine.sh`（机器域共用引擎，承载者为 `aind-machine-provision`）。
+**标准权威源**：`./skills/aind-machine-provision/references/machine-standards.md`（机器域唯一权威）。
 
 ## 执行入口
 
@@ -27,7 +27,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `repair` | 流程 | 环境.机器 | prepare→execute→assess | 基线恢复 | 确认 | declaration, safety |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -55,13 +55,13 @@ metadata:
 - **显式驱动**：[禁止] 自动触发；破坏性动作 [必须] 显式确认（`--yes`）。
 - **本仓闭环**：只读本仓 `machines/`；[禁止] 读其他项目仓。
 - **环境级破坏** [必须] 经机主闸门（G7 确认单 + 回执两段式）；[禁止] 自算回执码。
-- 共享安全地板见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享安全地板见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 义务
 
 - **同集重规划**：按同一能力单元集与 `pre` 拓扑序收敛（幂等）；[禁止] 另造修复专用流程或跳单元。
 - **末段只读判定**：收敛后跑只读判定，确认「基线恢复」并产出机器可读结果。
-- **四闭合 / prepare↔configure**：与供给同口径（规则见 `../aind-machine-provision/references/machine-standards.md` §四.7 / §四.8）。
+- **四闭合 / prepare↔configure**：与供给同口径（规则见 `./skills/aind-machine-provision/references/machine-standards.md` §四.7 / §四.8）。
 - **留痕**：每个写动作 [必须] 留痕（G6）。
 
 ## 停止（目标塌）
@@ -70,14 +70,14 @@ metadata:
 
 ## 标准驱动
 
-- 修复判据、能力面、四闭合、prepare↔configure、G7 [必须] 运行时引用 `../aind-machine-provision/references/machine-standards.md`。
+- 修复判据、能力面、四闭合、prepare↔configure、G7 [必须] 运行时引用 `./skills/aind-machine-provision/references/machine-standards.md`。
 - 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
 ## 脚本（实现体）
 
 | 位置 | 作用 |
 |------|------|
-| `../aind-machine-provision/scripts/machine.sh` | 机器域唯一入口（本 skill 用 `repair`） |
+| `./skills/aind-machine-provision/scripts/machine.sh` | 机器域唯一入口（本 skill 用 `repair`） |
 
 ## 反触发
 

@@ -37,6 +37,9 @@ STATES = {
     "archived", "pending-reclaim", "reclaimed", "deleted",
     "not_applicable", "skipped(waived)", "blocked", "failed", "kept",
 }
+# 冻结实例历史动作别名（F-191）：只对终态行生效；新增别名 [必须] 附历史实例证据。
+ACTION_ALIASES = {"recycle": "reclaim"}
+FROZEN_STATES = {"reclaimed", "deleted", "archived", "kept", "not_applicable"}
 
 
 def _split_row(line: str) -> list[str]:
@@ -182,6 +185,10 @@ def validate_instance(
         if act in (None, ""):
             continue
         if act not in actions:
+            aliased = ACTION_ALIASES.get(str(act))
+            if aliased and aliased in actions and str(state) in FROZEN_STATES:
+                # 冻结实例的历史动作名：按别名归一后视为合法（契约 §4.3 注记）。
+                continue
             issues.append(f"{where} {key} 未在 B 表声明：{act}")
         elif state == "skipped(waived)":
             reason = obj.get("skip_reason")

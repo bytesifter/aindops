@@ -13,7 +13,7 @@ metadata:
 
 **执行入口**：**master worktree**（单写者）；[禁止] 在 feature worktree 修改台账。
 **标准权威源**：`references/ledger-standards.md`（台账操作唯一权威；grade / close / dispatch 亦引用它）。
-**共享引擎**：`../_shared/scripts/ledger/ledger.py`（台账 skill 共用；机械计算、校验与**台账唯一写入口 `append`**——事件落盘即提交，两本 md 是 render 的只读投影）。
+**共享引擎**：`./skills/_shared/scripts/ledger/ledger.py`（台账 skill 共用；机械计算、校验与**台账唯一写入口 `append`**——事件落盘即提交，两本 md 是 render 的只读投影）。
 
 ## 执行入口
 
@@ -25,7 +25,7 @@ metadata:
 |------|------|----|------|------|----|------|
 | `register` | 能力 | 治理 | prepare | — | — | ledger, report |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `governance`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **Step 0（入口自查）**：确认执行入口 = master worktree（`git branch --show-current` 输出 `master`，PWD 与 `git rev-parse --show-toplevel` 一致）；不符即停。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -50,7 +50,7 @@ metadata:
 - [禁止] `P0 + 暂缓`；`暂缓` [必须] 写可判定复议触发点。
 - 本 skill 不做 gate、不修代码、不合并。
 - **并发写**（F-68 判据，事件面口径）：引擎 append 前做 mtime + 字节哈希 check-aind-set，冲突即停交人；[禁止] 自动重试，[禁止] 整文件重写投影。
-- 共享安全地板见 `../_shared/references/safety-redlines.md`。
+- 共享安全地板见 `./skills/_shared/references/safety-redlines.md`。
 
 ## 义务
 
@@ -77,7 +77,7 @@ metadata:
 
 | 位置 | 作用 |
 |------|------|
-| `../_shared/scripts/ledger/ledger.py` | `append`（唯一写入口：schema + 幂等 + CAS + 提交）/ `plan`（按证据查重生成登记计划）/ `precommit`（落库前置校验，含投影对拍） |
+| `./skills/_shared/scripts/ledger/ledger.py` | `append`（唯一写入口：schema + 幂等 + CAS + 提交）/ `plan`（按证据查重生成登记计划）/ `precommit`（落库前置校验，含投影对拍） |
 
 ## 反触发
 

@@ -11,10 +11,10 @@
 
 ```bash
 # 1. 获取 AINDops 仓库（已有 checkout 可跳过）
-git clone <团队 AINDops 仓库地址> D:/code/andops
+git clone <团队 AINDops 仓库地址> <AINDops 仓库路径>
 
 # 2. 开发模式安装（本地源码，全局可用 and 命令）
-cd D:/code/andops/cli
+cd <AINDops 仓库路径>/cli
 npm link
 
 # 3. 验证
@@ -33,4 +33,4 @@ aind --version
 已装旧版的项目：先安装新 CLI（得到 `aind`），再执行 `aind upgrade --all --dry-run` 预览、`aind upgrade --all --yes` 迁移——声明 `andops.yaml`、清单 `.andops-manifest.json`、技能 `and-*`、命令 `and-*.md`、退役台账 `.andops-norms.json`、主目录 `~/.andops` 一次收口；旧面备份到 `~/.aindops/backup/`，迁移后删除（备份保留）。`aind update` 仍保一版声明 / 环境变量 / 主目录读兼容。保留面：命令 `aind`、`aind-*` 前缀、协议 token `<!-- andops:pointer -->` / `<!-- andops:snapshot`、目标机机制品。自查清单见[项目接入指南](../user-guide/project-owner.md) §6。
 
 **最后更新**：2026-11-30
-**版本**：1.1.0
+**版本**：1.3.0

@@ -26,7 +26,7 @@
 
 ## 4. 代价
 
-- 撤下 AI-native 身份叙事，旧标签在 CLI 等载体残留；本 change 清理文案（① / ②）。
+- 撤下 AI-native 身份叙事；旧标签已随 2026-12-01 `rename-aindops-surface` 迁移清零（CLI 包 `@aindops/cli`、命令 `aind`、声明面 `aindops.yaml`、主目录 `~/.aindops`、skill 前缀 `aind-*`）。**命名口径**：`AINDops` 是专名，[禁止] 展开为 `AI native for DevOps`；不再以 AI-native 取词（`../../charter.md` §二 身份条已裁）。
 - 对象线从第一轴降为第二轴，1.2 的 `lines/` 文档不并存，只由 tag `1.2.0` 保留（①）。
 - 1.2 换轴时 business / data 架构文档被 system-model / lines 取代，未承接，形成 F-41③ 的存量缺口（①）。
 - 发布环与运营环模板已定义、AINDops 实例未建，当前闭环不完整（①，[`../../charter.md`](../../charter.md) §七）。
@@ -54,5 +54,5 @@
 - **衰减率条款**：本页事实以 as-of 2026-11-22 为准；失效顺序为**符号 > 行号 > 取值**——tag 名与文件符号优先，行号只作辅助定位，取值随版本升级会变。
 - 相邻文档：[`../../charter.md`](../../charter.md)（身份断言）、[`../../architecture/system-model.md`](../../architecture/system-model.md) §3 / §10（三部分与版本线）、[`../../architecture/compatibility.md`](../../architecture/compatibility.md) §7（版本策略）、[`../../README.md`](../../README.md)（文档地图）。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-12-10
 **版本**：1.3.0

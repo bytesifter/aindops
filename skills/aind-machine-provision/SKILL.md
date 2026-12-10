@@ -28,7 +28,7 @@ metadata:
 | `provision` | 流程 | 环境.机器 | prepare→execute→assess | 基线就绪 | 确认/G7 | declaration, safety |
 | `sample` | 流程 | 环境.机器 | prepare→execute | 样本窗口有界关闭 | 入口 G7（机主确认单 + 回执） | safety, declaration |
 
-- 执行入口判定权威表：`../_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
+- 执行入口判定权威表：`./skills/_shared/references/safety-redlines.md` §一（锚点域 `host`）；本 skill 只保留下列入口细节，[禁止] 复述表内判据。
 - **host 域口径（B 档）**：入口事实 [必须] 可指认（本机执行 / 仅 aindops 仓库），不强制固定 master；执行指纹随报告落 `entry_fingerprint`（裁决见 change `align-skill-entry-anchors` design D4，按 B 档落地）。
 - [必须] 报告落 `entry_fingerprint`（`branch` / `worktree` / `host` / `session`；缺映射能力记 `N/A（宿主不支持会话映射）`，判据 `./base-definition.md` §七）。
 
@@ -68,7 +68,7 @@ metadata:
 - **破坏性动作** [必须] 显式确认（`--yes`）。
 - **环境级破坏** [必须] 经**机主闸门**：先出确认单（含租户证据）再凭回执两段式放行；[禁止] 未出示确认单前计算或猜测回执码（语义见 `references/machine-standards.md` §五.2）。
 - **样本窗口**：仅 `SAMPLE_MACHINE=on` 的**专用样本机**；[禁止] 共享测试机 / 生产机；[禁止] 缺省取 `machines/active`；停 kubelet 仍过入口级 G7（确认单 + 回执），`--yes` 一段式不构成放行；[禁止] 申请红线豁免或新增机制闭集；无 `systemd-run` 定时回退时 [禁止] 开窗。
-- 共享安全地板见 `../_shared/references/safety-redlines.md`；运行时基础定义见 `../_shared/references/base-definition.md`。
+- 共享安全地板见 `./skills/_shared/references/safety-redlines.md`；运行时基础定义见 `./skills/_shared/references/base-definition.md`。
 
 ## 义务
 

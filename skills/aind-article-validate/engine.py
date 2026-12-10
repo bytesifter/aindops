@@ -20,6 +20,7 @@ coverage_gaps 并回落为待判项。本文件**不内嵌任何规范内容**�
 import sys
 import json
 import re
+import hashlib
 import argparse
 from pathlib import Path
 
@@ -357,7 +358,8 @@ def main():
         print(json.dumps({"error": f"文件不存在: {args.file}"}, ensure_ascii=False))
         sys.exit(2)
 
-    ruleset = json.loads(Path(args.ruleset).read_text(encoding="utf-8-sig"))
+    ruleset_bytes = Path(args.ruleset).read_bytes()
+    ruleset = json.loads(ruleset_bytes.decode("utf-8-sig"))
     raw = path.read_bytes()
     text = decode_text(raw)
 
@@ -376,6 +378,8 @@ def main():
     result = {
         "file": str(path),
         "schema_version": ruleset.get("schema_version"),
+        "source_hash": ruleset.get("source_hash"),
+        "ruleset_hash": hashlib.sha256(ruleset_bytes).hexdigest(),
         "findings": findings,
         "llm_rules": llm_rules,
         "coverage_gaps": gaps,

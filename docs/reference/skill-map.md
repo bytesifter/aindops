@@ -1,4 +1,4 @@
-﻿# 环资源清单（目标态）
+# 环资源清单（目标态）
 
 ## 1. 定位与读者
 
@@ -201,5 +201,5 @@
 | 治理 | [`AGENTS-priority`](../../norms/flow/AGENTS-priority.md) §七 | [`ledger-contract`](../../norms/core/ledger-contract.md) |
 | 发布 / 运营 | 未建 | 未建 |
 
-**最后更新**：2026-12-06
+**最后更新**：2026-12-09
 **版本**：1.3.0

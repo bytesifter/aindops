@@ -127,7 +127,7 @@
 - 2026-10-07：master 收口动作移出引擎（`master_commit` → `owner="aind-feature-admit"`；动作归 aind-feature-admit；见 change harden-skill-contract-boundaries）
 - 2026-11-16：数据面三态与拒判（`data_plane` 依赖矩阵；对象增 `undecidable`；原因码 `changes_undecidable:<status>`；见 change fix-governance-dataplane-failopen）
 
-**相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./gate-contract.md`（门禁规则）、`./inventory-contract.md`（盘点数据源）、../worktree_classify.py（实现）
+**相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./gate-contract.md`（门禁规则）、`./inventory-contract.md`（盘点数据源）、./skills/_shared/worktree_classify.py（实现）
 
-**最后更新**：2026-11-26
-**版本**：1.0
+**最后更新**：2026-12-10
+**版本**：1.1

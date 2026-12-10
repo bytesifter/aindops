@@ -1,6 +1,6 @@
 # AGENTS-deploy.md 开发/测试机部署域规范
 
-> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill（见 `../AGENTS.md` §二）。本文件是部署域规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 归属：**流程层**（AINDops 内置流程，可调整与扩充，机制另立）；加载条件：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill（见 `./AGENTS.md` §二）。本文件是部署域规则正文的唯一权威（`./AGENTS.md` §六.7）。
 > 类型：**规范正文**
 > **读者**：实现 `deploy/` 的项目方，与驱动 `deploy/` 的消费方（收口 / 看管 / 废弃 skill）。
 > **范围**：仅**开发 / 测试机器**的部署；生产部署不在本规范范围（见 §一）。
@@ -30,7 +30,7 @@
 
 ## 二、分工（git 归 skill · runtime 归入口 · 机器供给归 aind-machine-provision）
 
-> 本节 §2.2 写权域是目标机三域分工的**唯一正文**（各域动作清单 / 接口 / 动词 / 就绪判定）；安全地板的不可放宽红线见 `../skills/_shared/references/safety-redlines.md` §二，两处互指、[禁止] 复述对方正文。
+> 本节 §2.2 写权域是目标机三域分工的**唯一正文**（各域动作清单 / 接口 / 动词 / 就绪判定）；安全地板的不可放宽红线见 `./skills/_shared/references/safety-redlines.md` §二，两处互指、[禁止] 复述对方正文。
 
 ### 2.1 实体层级（D1）
 
@@ -151,7 +151,7 @@
 
 [必须] **`recycle` 的运行态防护与 stale 越权**：目标 `ns` 内含 `phase=Running` 的 pod 时 [必须] 拒收回（防共享 runner 镜像被目标 ns 自撑排除后误删，见 §八）；唯一例外 = **全部** Running pod 都属 Job 且 `now > startTime + activeDeadlineSeconds + deploy.reclaim_stale_grace_seconds`（「stale」判定），且调用方显式给 `--reclaim-stale`。越权时 [必须] 逐 pod 输出 `name / startTime / deadline / overdue-seconds`；任一项不满足、或未给开关，一律拒收；[禁止] 自动放行、[禁止] 以 `--force` 代替该判据。
 
-[必须] **真机 stale 样本的构造边界**：stale 判据本身不随本节改动——`--reclaim-stale` 的放行条件、`reclaim_stale_grace_seconds` 取值面与 fail-closed 缺省 [禁止] 变更。真机触达 stale 放行分支 [必须] 经机器域**样本窗口**：窗口 [必须] 开在机主声明的专用样本机（`SAMPLE_MACHINE=on`）、显式 `--machine`、过机主闸门（确认单 + 回执）；[禁止] 在共享测试机 / 生产机开窗，[禁止] 以改系统时间构造 stale。窗口规则唯一权威 = `../skills/aind-machine-provision/references/machine-standards.md` §4.17；本节只定**消费方边界**：夹具与 `recycle` 由消费方在自己的分支派生 `ns` 内按「测试验证类受控变更动作」（`./norms/core/safety-redlines.md` §二）执行，机器域只停 / 启 kubelet，[禁止] 向项目域传递写指令；`ns` 删除在 kubelet 停止期间等待，由窗口 TTL 自动回退后完成。
+[必须] **真机 stale 样本的构造边界**：stale 判据本身不随本节改动——`--reclaim-stale` 的放行条件、`reclaim_stale_grace_seconds` 取值面与 fail-closed 缺省 [禁止] 变更。真机触达 stale 放行分支 [必须] 经机器域**样本窗口**：窗口 [必须] 开在机主声明的专用样本机（`SAMPLE_MACHINE=on`）、显式 `--machine`、过机主闸门（确认单 + 回执）；[禁止] 在共享测试机 / 生产机开窗，[禁止] 以改系统时间构造 stale。窗口规则唯一权威 = `./skills/aind-machine-provision/references/machine-standards.md` §4.17；本节只定**消费方边界**：夹具与 `recycle` 由消费方在自己的分支派生 `ns` 内按「测试验证类受控变更动作」（`./norms/core/safety-redlines.md` §二）执行，机器域只停 / 启 kubelet，[禁止] 向项目域传递写指令；`ns` 删除在 kubelet 停止期间等待，由窗口 TTL 自动回退后完成。
 
 [必须] **边界**：引用判据以**本机集群**为界；成立前提是 registry 的全部消费者均在本机集群内。跨机共享 registry 时该前提不成立，属**已命名缺口**（§四），[禁止] 以「未发现引用」断言「无引用」。
 
@@ -243,6 +243,7 @@
 - [必须] 目标机 [必须]**可被 git 驱动**（缝）：具备 `git`、可达 origin 的凭据、专用代码目录。
 - [必须] **前置（缝）**：① origin 有该仓且可克隆；② 目标机凭据可达 origin（放入 `~/.ssh` 密钥）。其余（base clone / 迭代分支 worktree / 构建 / 部署 / 回收 / 审计）自动；**"装 git / 放密钥"的 how（机制）归 aindops `aind-machine-provision`**（机器供给），不在入口职责内，本规范不复述。
 - [必须] base clone 缺失时由 **skill** 幂等创建，存在则 `fetch`；[禁止] 依赖人工把源码快照放上目标机。
+- [必须] **换测试机前置（两条隐含前提显式化）**：改 `machines/active` 后、驱动任何入口前 [必须] 逐条验：① **分支可达目标机**——目标分支已推送，目标机 base clone 可 `fetch` 到该 ref（或可经绝对 ref 检出），不可达即停；② **目标机可跑入口**——目标机内 `deploy/deploy.sh` 存在且 `check --json` 可执行（`git` 与项目工具链按 §6.2 只要求存在于目标机），入口不可执行记「未就绪」按 §七 处置。两条均属换机检查，[禁止] 以执行机本地可跑替代目标机事实。
 
 ### 6.2 执行机基线
 
@@ -277,9 +278,9 @@
 - [禁止] 目标机 git 破坏性动作使用 `--force` / `-D`；git 拒绝即该对象停、记原因继续，[禁止] 强行绕过。
 - [必须] 无标准入口或未声明**当前机器**（`<声明面根>/machines/active`）时：提示并记为「不适用 / 未执行」或停下报告；[禁止] 臆断部署方式，[禁止] 以直接操作集群替代。
 - [必须] **应用制品（基础镜像 / 应用镜像）的清理归入口**：由看管 skill 经**入口**（人工确认后）**驱动**；**机器域[禁止] 选择性删除应用镜像**。
-- [必须] **平台件（runner 镜像等）不属应用制品清理口径**：其清理**归机器域**、不随分支 / 环境回收，规则正文见 `../skills/aind-machine-provision/references/machine-standards.md` §4.14。
+- [必须] **平台件（runner 镜像等）不属应用制品清理口径**：其清理**归机器域**、不随分支 / 环境回收，规则正文见 `./skills/aind-machine-provision/references/machine-standards.md` §4.14。
 - [必须] 回收 / 清理的**结论** [必须] 事后可观测（谁仍引用、是否真删，判据见 §3.2）；[禁止] 以「已驱动入口」作为回收完成的证据。
-- [必须] **仓库体积治理红线**：瘦身只作用于增长面（raw 外置 / 归档 / 清理）与工作区；[禁止] 以历史重写（filter-repo 等）改写 git 历史——历史是审计面。体积预算软监控判据与测量器指针：`../norms/flow/governance-standards.md` §四（正文唯一权威，本节只立红线，[禁止] 复述测量口径）。
+- [必须] **仓库体积治理红线**：瘦身只作用于增长面（raw 外置 / 归档 / 清理）与工作区；[禁止] 以历史重写（filter-repo 等）改写 git 历史——历史是审计面。体积预算软监控判据与测量器指针：`./norms/flow/governance-standards.md` §四（正文唯一权威，本节只立红线，[禁止] 复述测量口径）。
 
 ## 九、声明面与配置归属
 
@@ -289,7 +290,7 @@
 - **环境**：由**项目层** `deploy/envs/` 声明；入口以 `--env <部署环境>` 取值。机器与环境是**不同输入**，不要求同名或同数。
 - **适用性**：`<声明面根>/aindops.yaml` 的 `env`（`auto` | `skip`）仅表**环境层适用性**，非环境名、非机器名。
 
-[必须] **样本机声明口径**：`SAMPLE_MACHINE=on` 与 `SAMPLE_WINDOW_TTL_SECONDS` 是**机器事实**，[必须] 落 `<声明面根>/machines/<machine>.env`；[禁止] 写进项目声明面（`deploy/project.yaml` / `deploy/envs/`）。样本窗口 [必须] 显式 `--machine`，[禁止] 缺省取 `machines/active`；窗口状态文件与定时回退属**机器域临时状态**，[禁止] 当作项目声明或环境声明。机主指定的临时样本窗口在 `close` 后 [必须] 撤销 `SAMPLE_MACHINE=on`（回到非样本机缺省）。规则正文见 `../skills/aind-machine-provision/references/machine-standards.md` §4.17。
+[必须] **样本机声明口径**：`SAMPLE_MACHINE=on` 与 `SAMPLE_WINDOW_TTL_SECONDS` 是**机器事实**，[必须] 落 `<声明面根>/machines/<machine>.env`；[禁止] 写进项目声明面（`deploy/project.yaml` / `deploy/envs/`）。样本窗口 [必须] 显式 `--machine`，[禁止] 缺省取 `machines/active`；窗口状态文件与定时回退属**机器域临时状态**，[禁止] 当作项目声明或环境声明。机主指定的临时样本窗口在 `close` 后 [必须] 撤销 `SAMPLE_MACHINE=on`（回到非样本机缺省）。规则正文见 `./skills/aind-machine-provision/references/machine-standards.md` §4.17。
 
 [必须] **change 工件与持久条目的机器取值口径（三态）**：机器是**运行时输入**（真值见上条指针），change 工件（proposal / design / tasks 及同类计划工件）与 `openspec/specs/**` 持久条目中——
 
@@ -354,7 +355,7 @@
 
 - **位置 / 名 / 格式**：`deploy/project.yaml`，YAML。
 - **键**：**首键 = 镜像命名空间**（项目应用制品的本地命名前缀，默认自 git remote 派生、可显式覆盖）。
-- **键 `test_units`**：**被测单位**声明列表（测试义务的计量单位，定义见 `./norms/core/AGENTS-test.md` §1.1）。**本体系 `carrier` 只指此义（执行载体），本键是其唯一落点；其余义另有其名，消歧纪律见 `./norms/core/AGENTS-glossary.md` §四**。[必须] 为平铺列表，每项含 `name`、`layers`（取值 `unit` / `systest` 的列表，声明该单位负有的层义务）与 `carrier`（取值 `local` / `in-image` / `shared-runner` 三者之一，声明该单位测试的**执行载体**——执行环境原型：`local` = 入口所在目标机本机直接执行（无容器隔离）、`in-image` = 被测应用镜像内执行、`shared-runner` = 共享 runner 镜像栈执行）；`carrier` 只管**执行环境**，被测形态（测源码还是构建产物）归 `./norms/flow/AGENTS-test-flow.md` §2.3，声明面不重复管；[推荐] `local` 仅用于**环境无关层**（纯函数 / 脚本 / 静态检查），环境相关层（`systest` / `e2e`）[必须] `shared-runner` 或 `in-image`——`local` 指「入口所在机器（目标机）本机执行」，[禁止] 解读为「开发机跑测试」；无论哪种 carrier，证据一律经入口单通道产出（流水线契约见 `skills/_shared/references/verification-pipeline.md`）。端到端恒为项目一份，[禁止] 写入清单（e2e 无 `carrier` 声明）。形状 [禁止] 使用锚点 / 流式 / 多行折叠等 YAML 展开语法——合并门禁以**受限解析器**读取本键（合法输入域 = 两空格缩进的平铺列表 / 键值对 + `#` 注释，含 `carrier` 取值），解析失败按声明不可处理（fail-closed）。**消费者**：入口按清单派生各层测试对象并按 `carrier` 装配执行、证据携带 `carrier`；合并门禁按清单对账证据份数与 `carrier` 一致性；shell 消费方经**入口**取值（[禁止] 各自解析 YAML）。
+- **键 `test_units`**：**被测单位**声明列表（测试义务的计量单位，定义见 `./norms/core/AGENTS-test.md` §1.1）。**本体系 `carrier` 只指此义（执行载体），本键是其唯一落点；其余义另有其名，消歧纪律见 `./norms/core/AGENTS-glossary.md` §四**。[必须] 为平铺列表，每项含 `name`、`layers`（取值 `unit` / `systest` 的列表，声明该单位负有的层义务）与 `carrier`（取值 `local` / `in-image` / `shared-runner` 三者之一，声明该单位测试的**执行载体**——执行环境原型：`local` = 入口所在目标机本机直接执行（无容器隔离）、`in-image` = 被测应用镜像内执行、`shared-runner` = 共享 runner 镜像栈执行）；`carrier` 只管**执行环境**，被测形态（测源码还是构建产物）归 `./norms/flow/AGENTS-test-flow.md` §2.3，声明面不重复管；[推荐] `local` 仅用于**环境无关层**（纯函数 / 脚本 / 静态检查），环境相关层（`systest` / `e2e`）[必须] `shared-runner` 或 `in-image`——`local` 指「入口所在机器（目标机）本机执行」，[禁止] 解读为「开发机跑测试」；**`local` 合规的理由**（F-16）：执行机是薄基线（§6.2，项目工具链只在目标机），`local` 明指目标机本机执行，故不构成「开发机跑测试」；若未来允许执行机本地执行测试，本前提失效，须重裁本条并更新本句。无论哪种 carrier，证据一律经入口单通道产出（流水线契约见 `skills/_shared/references/verification-pipeline.md`）。端到端恒为项目一份，[禁止] 写入清单（e2e 无 `carrier` 声明）。形状 [禁止] 使用锚点 / 流式 / 多行折叠等 YAML 展开语法——合并门禁以**受限解析器**读取本键（合法输入域 = 两空格缩进的平铺列表 / 键值对 + `#` 注释，含 `carrier` 取值），解析失败按声明不可处理（fail-closed）。**消费者**：入口按清单派生各层测试对象并按 `carrier` 装配执行、证据携带 `carrier`；合并门禁按清单对账证据份数与 `carrier` 一致性；shell 消费方经**入口**取值（[禁止] 各自解析 YAML）。
 - **键 `static_checks`**：**静态检查**声明列表（判定口径与证据形态见 `./norms/flow/AGENTS-test-flow.md` §2.4）。[必须] 为平铺列表，每项含 `name`（检查名，短横标识，决定证据文件名 `checks/<name>.json`）、`cmd`（容器内以 `bash -c` 执行，工作目录恒为 `/work` 即整棵源码树，仅凭退出码判定，[禁止] 解析 stdout）、`unit`（执行载体所属被测单位的 `name`，[必须] 存在于 `test_units`；引用不存在的单位属声明面自相矛盾，fail-closed）。`unit` 只决定**用哪个执行载体跑**，不决定检查哪个目录。形状与 `test_units` 同一受限解析器（两空格缩进平铺 / 键值对 + `#` 注释），[禁止] 锚点 / 流式 / 多行折叠，未知键 fail-closed。**三态语义**：键**缺失** = 未表态（只记备注、不阻断）；`static_checks: []` = 显式声明无检查（放行）；声明之后证据缺失 → `not_executed` 阻断、`rc ≠ 0` → `fail` 阻断。**消费者**：入口按声明在绑定单位的执行载体上执行、产物落 `/out/checks/<name>.json`；合并门禁按声明与证据对账。
 - **消费者**：入口与 skill 读其值判**项目制品归属**；shell 消费方经**入口**取值（[禁止] 各自解析 YAML）。
 
@@ -362,6 +363,6 @@
 
 [必须] 本文件与被删除的 `deploy/.env` **不同 scope**：后者是 env 默认别名（第二配置源），本文件 env 无关、与 `deploy/envs/<env>.env` 正交，[禁止] 视其为第二配置源。
 
-**最后更新**：2026-12-09
-**版本**：5.3
-**相关文件**：../AGENTS.md（路由表）、./norms/core/AGENTS-skill.md（skill 产物落点）、./norms/flow/AGENTS-workbench.md（规范与 spec 边界）
+**最后更新**：2026-12-10
+**版本**：5.6
+**相关文件**：./AGENTS.md（路由表）、./norms/core/AGENTS-skill.md（skill 产物落点）、./norms/flow/AGENTS-workbench.md（规范与 spec 边界）

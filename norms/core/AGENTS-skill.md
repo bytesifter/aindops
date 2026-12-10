@@ -1,15 +1,16 @@
 # AGENTS-skill.md Skill 产物规范
 
-> 归属：**核心层**（无偏离）；加载条件：开发 / 修改 `skills/` 下 skill（见 `../AGENTS.md` §二）。本文件是 skill 产物形态规则正文的唯一权威（`../AGENTS.md` §六.7）。
+> 归属：**核心层**（无偏离）；加载条件：开发 / 修改 `skills/` 下 skill（见 `./AGENTS.md` §二）。本文件是 skill 产物形态规则正文的唯一权威（`./AGENTS.md` §六.7）。
 > 类型：**规范正文**
-> 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2025-12-18 起为跨平台开放标准）；只收 AINDops 团队增量，标准正文不复述（§六.10）。
-> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/user-guide/maintainer.md`。
+> 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2026-10-22 捐入 Linux Foundation 旗下 Agentic AI Foundation（AAIF），成跨宿主事实标准）；只收 AINDops 团队增量，标准正文不复述（§六.10）。
+> **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `./docs/user-guide/maintainer.md`。
 
 ## 一、产物形态（引用标准）
 
 - 一个 skill = 一个**文件夹**，内含 `SKILL.md`；`SKILL.md` [必须] 以 YAML frontmatter 起。
 - **渐进披露**：agent 启动只加载每个 skill 的 `name` 与 `description`（L1）；命中后读 `SKILL.md` 正文（L2）；正文引用的 `references/` 与脚本按需加载（L3）。
-- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://skill.md/>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-aind-tools/agent-skills/best-practices>。本规范不复述。
+- **frontmatter 兼容（D-30 裁决）**：AAIF 规范字段集 = `name` / `description` / `license` / `compatibility` / `metadata`，不含 `version`；本仓顶层 `version` 是**扩展字段**（跨宿主容忍度未逐家验证），保留为行为契约版本唯一锚；若出现宿主拒收未知字段，迁入 `metadata.version` 并同步 `check_skill_contracts`（复议触发点 = 新接入宿主报拒收）。
+- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://agentskills.io/specification>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>。本规范不复述。
 
 ## 二、目录与命名（团队增量）
 
@@ -19,7 +20,7 @@
   - **两段 [必须] 都在**，**段序固定**（对象在前、动作在后）；禁止段序倒置、禁止缺段。
   - 对象词取该 skill **真正作用的对象 / 域**（不硬求全仓一词）；动作词取该 skill 的**施动动作**（多动作能力取其伞动词），[必须] 为**动词**，[禁止] 用名词 / 形容词（`ledger` / `report` 这类名词不作动作段）。
   - **对象段 [必须] 为单个词**：[禁止] 对象段内连字符复合出多词对象（如 design-system）；对象概念多层时取最贴切上位词，细节由 description 承载。
-  - **复合对象判据**：[必须] 仅在「限定词 + 对象」构成**稳定术语**、且无单字上位词时才用复合对象；形态为**无连字符两段连写**（如 `localenv` = `local` + `env`），[禁止] 三段以上，[禁止] 以复合对象规避分层设计——分层归属由 `../AGENTS.md` §二 与入口矩阵判定，不靠命名拼接解决。
+  - **复合对象判据**：[必须] 仅在「限定词 + 对象」构成**稳定术语**、且无单字上位词时才用复合对象；形态为**无连字符两段连写**（如 `localenv` = `local` + `env`），[禁止] 三段以上，[禁止] 以复合对象规避分层设计——分层归属由 `./AGENTS.md` §二 与入口矩阵判定，不靠命名拼接解决。
   - 例：`aind-norm-audit`（对象 `norm` + 动作 `audit`）、`aind-feature-qualify`（对象 `feature` + 动作 `qualify`）、`aind-machine-provision`（对象 `machine` + 动作 `provision`）。
 - **分发**：`aind-*` skill 由 AINDops CLI 部署为**副本**到目标项目 `<宿主装配面>/skills/`。**例外**：frontmatter 标记 `metadata.distribute: false`（「仅本仓」的正式标记）的 skill **不分发**、**仅 aindops 安装 / 使用**（公共层能力，如机器域 `aind-machine-provision`）。
 - **改名 / 移动纪律**（改名或移动 `skills/<name>/` 时 [必须] 遵守）：
@@ -33,7 +34,7 @@
 - **`description`** [必须] 为**面向搜索的摘要**：说清做什么 / 输入 / 输出，并含**反触发**（「不要用于 X / 走其它 skill」）。
 - **description 不写类型标签**：只说做什么 / 输入 / 输出 / 反触发；类型只进 mode 表；[禁止] 用「流程类 / 能力类 / 入口层」给 skill 贴标签。
 - **正文** [必须] 含章：执行入口、入参、安全红线、义务、停止纪律、标准驱动（指针引用 `references/`）、反触发、与共享模块协作边界。
-- **入参表**：`SKILL.md` 的「入参」章 [必须] 为结构化入参表。形态判据本地完整如下；操作面示例与迁移维护见 `../skills/_shared/references/skill-input-contract.md`（该文件不承载判据）：
+- **入参表**：`SKILL.md` 的「入参」章 [必须] 为结构化入参表。形态判据本地完整如下；操作面示例与迁移维护见 `./skills/_shared/references/skill-input-contract.md`（该文件不承载判据）：
   - **六列，顺序固定**：参数 / 必填 / 默认 / 类型 / 引擎绑定 / 缺席行为。表是该章第一张 Markdown 表；[禁止] 把说明混进单元格。
   - **入参说明行**：入参表**上方**的最近非空行 [必须] 是一行说明，且含「加载面零参数」（守卫 I6d）；其余散文说明放表之后。
   - **必填列闭集**：`必填` / `可选`（[禁止] `必须` / `required` / `Y`）。
@@ -47,7 +48,7 @@
 
 ## 四、`references/` 与脚本（团队增量）
 
-- `references/` 承载**操作面与 skill 私有标准**（怎么执行 + 作者集判定随包的规则正文，归属判据见 `../AGENTS.md` §六.8 Q1）+ **规范指针**；norms 规则正文 [禁止] 复述进 skill 产物，判据 [必须] 一律指针 / 活读引用（引用 [推荐] 一层深）。
+- `references/` 承载**操作面与 skill 私有标准**（怎么执行 + 作者集判定随包的规则正文，归属判据见 `./AGENTS.md` §六.8 Q1）+ **规范指针**；norms 规则正文 [禁止] 复述进 skill 产物，判据 [必须] 一律指针 / 活读引用（引用 [推荐] 一层深）。
 - **脚本 vs LLM 边界**：机械层（取数 / 格式化 / 校验）交脚本；推理层（判断 / 边缘情况）留 LLM 指令。
 - **不变量 / 流程 / 手段三分**（[必须]）——skill 每处规定按此归类：
   - **不变量**：永远成立、AI 无裁量权 → 写为 `[必须]` / `[禁止]`，并配**确定性校验**（脚本 / 显式命令）。
@@ -94,15 +95,20 @@
 | `flow` | 改变对象状态 + 推进顺序 + 停止纪律 | 必须有终态 + 门 | 可有 |
 | `capability` | 输出判断 / 报告 / 受控写自身产物；无状态机 | 无 / 无 | **可有方法**（不算 flow） |
 
-- [必须] 每个 `aind-*` skill 在 `SKILL.md` 执行入口段写 mode 表（格式见 `../skills/_shared/references/mode-schema.md`）；类型只进 mode 表，不进 description。
+- [必须] 每个 `aind-*` skill 在 `SKILL.md` 执行入口段写 mode 表（格式见 `./skills/_shared/references/mode-schema.md`）；类型只进 mode 表，不进 description。
 - [禁止] 用 skill 级「流程类 / 能力类 / 入口层」替代 mode 表；[禁止] 以「串联步骤」判 flow——flow 判据是状态推进 + 终态 + 门。
 - [必须] 一个 skill 只声明**一个 mode**；mode 的 `id` = 动作段（同一动作不重复起名）。
 - 同一对象的多动作 [必须] 按动作拆成多个 skill（如台账的 register / grade / close / dispatch）；跨对象 / 域另立 skill；[禁止] 把不同动作塞进一个包。
 - `mode` 层长期保留：`type / 环 / 线 / path / 终态 / 门 / 契约` 仍由 mode 声明；「skill 两类型」是唯一 mode 类型的派生属性，[禁止] 在 frontmatter 或正文给 skill 贴类型标签。
-- 内部方法（`references/` 中的步骤 / 检查表）不是 mode，不因「有步骤」另立 mode 或 skill（`../docs/technical/mode-system.md` §4）。
-- 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或计数。
+- 内部方法（`references/` 中的步骤 / 检查表）不是 mode，不因「有步骤」另立 mode 或 skill（`./docs/technical/mode-system/README.md` §4）。
+- 本仓 skill × mode 清单见 `./docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或计数。
 
-**最后更新**：2026-12-09
-**版本**：3.4
-**相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/flow/AGENTS-workbench.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
+## 八、加载面预算（团队增量）
+
+- [必须] `SKILL.md` 字节数与 frontmatter `description` 字数由 `./skills/_shared/tests/check_skill_budget.py` 以**基线棘轮**守卫（引用基准：仓库根）：存量 skill 不得增长（基线 `skills/_shared/tests/skill_surface_budget.json`），新增 skill 上限 `3072` 字节 / `200` 字；有意增改须 `--update` 并在 change 中说明理由。
+- 长期目标（`SKILL.md` ≤3KB、`description` ≤200 字）对存量分批收敛，本条不要求一次到位；预算守卫不替代「一 mode 一 skill」与 `references/` 按需加载纪律（§三 / §四）。
+
+**最后更新**：2026-12-10
+**版本**：3.7
+**相关文件**：./AGENTS.md（路由表 + 元规则）、./docs/user-guide/maintainer.md（维护者手册）、./norms/flow/AGENTS-workbench.md（openspec 边界）、./skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-aind-tools/agent-skills/best-practices）

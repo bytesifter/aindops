@@ -26,7 +26,7 @@
 
 | 对象 | 判据（机器可判定） | 判据权威 |
 |---|---|---|
-| feature 分支（本地 / 远端） | `merge-base --is-ancestor <尖端> master` 成立（A 类） | `../worktree_branch_changes.py` 的 `branch_ledger` |
+| feature 分支（本地 / 远端） | `merge-base --is-ancestor <尖端> master` 成立（A 类） | `./skills/_shared/worktree_branch_changes.py` 的 `branch_ledger` |
 | 本地工作树 / 目标机工作树 | **无不可还原内容**（逐件带 `same-path-equal` / `blob-reachable` 两档证据，**忽略文件并入判定**）+ 删除终态四项核查；通道判定（干净 / 白名单 / 甲档）见 `./safety-redlines.md` §三 | `./safety-redlines.md` §三 |
 | `ns` + 镜像 tag | `recycle` 四步（运行态目标 + 引用快照 + digest 判据 + 四态） | `./norms/flow/AGENTS-deploy.md` §3.2 |
 | Job / pod | 终态（Complete / Failed）+ 无认领行 | 入口 `job_poll` / 认领锚 `.handle` |
@@ -89,7 +89,7 @@
 - 2026-11-16：会话归档接入宿主工具通道（admit / tidy 直驱，缺失回退宿主 UI）；新增 discard 经授权的 `delete-session`（终态 `deleted`），删除仍不走四态账。
 - 2026-11-16：乙档加「可还原」前置（含不可还原件降逐对象授权、`path=authorized`）；判据树③ 补授权出口（change close-target-worktree-reclaim / F-38）。
 
-**相关文件**：`./norms/flow/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`../worktree_branch_changes.py`（分支台账）、`../../aind-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
+**相关文件**：`./norms/flow/AGENTS-deploy.md`（§八 归属 / §3.2 回收判据）、`./safety-redlines.md`（§三 删除判据与终态、§四 破坏性红线）、`./inventory-contract.md`（盘点输出）、`./skills/_shared/worktree_branch_changes.py`（分支台账）、`./skills/aind-feature-discard/references/discard-standards.md`（甲 / 乙 / 丙档执行细则）
 
-**最后更新**：2026-12-09
-**版本**：0.5
+**最后更新**：2026-12-10
+**版本**：0.6

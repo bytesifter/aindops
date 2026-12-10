@@ -201,6 +201,7 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 同一行只推进 `state` 与 `last_action`；`blocked` 原因 [必须] 保留在 `blocked` 字段，[禁止] 改写历史语义。
 - 归档后的 C 实例是**冻结快照**：[禁止] 回改；推进只发生在**归档前**的活跃实例上。
+- **冻结实例的历史动作名按别名解析**（F-191）：终态行（`reclaimed` / `deleted` / `archived` / `kept` / `not_applicable`）的 `last_action` / `next_action` 可含 B 表历史名（首例 `recycle` → `reclaim`），检查器按别名表归一后视为合法；别名表只收有历史实例证据的映射，[禁止] 用于新写实例或非终态行。
 - 推进动作 [禁止] 新增第五类 owner：仍只经 `audit` / `delete` 两个既有动作。
 
 ### 4.2 状态闭集
@@ -267,6 +268,6 @@ C 是**唯一**运行时清单：`dev-notes/feature/<iteration>/lifecycle.json`�
 
 - 2026-12-06：子会话收敛通道裁决——父行缺席仅当 `blocked = blocked-host` 时合法（§4.1 / §4.5 例外 + 记因要求）；§三 `cascade` 注记补「子会话 [禁止] 单独调用归档工具，`archived` 随父继承」（change `tidy-child-session-channel` / F-138）。
 
-**最后更新**：2026-12-09
-**版本**：0.11
-**相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`../../aind-feature-qualify/SKILL.md`、`../../aind-feature-admit/SKILL.md`、`../../aind-env-tidy/SKILL.md`、`../../aind-feature-discard/SKILL.md`
+**最后更新**：2026-12-10
+**版本**：0.12
+**相关文件**：`./safety-redlines.md`（§三 删除判据）、`./inventory-contract.md`（宿主能力）、`./reclaim-contract.md`（四态投影）、`./skills/aind-feature-qualify/SKILL.md`、`./skills/aind-feature-admit/SKILL.md`、`./skills/aind-env-tidy/SKILL.md`、`./skills/aind-feature-discard/SKILL.md`

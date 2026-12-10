@@ -76,6 +76,8 @@
 4. 算总分 + 保底，写「评分」列 `总分 [D1,D2,D3,D4,D5]`；「优先级」列按分带。
 5. 写状态 / 去向：`待修` / `待立项` / `已派发(<change>)` / `暂缓(<复议触发点>)`。
 6. 调用方报告写登记结果（编号 / 评分 / 档位 / 去向）。
+7. **证据列形态**（D-51）：至少一个**仓根相对**可定位锚——`` `path` `` / `` `path:line` `` / `` `path:start-end` ``，或 7–40 位 commit；`../X`、`.local/`、命令行、纯文字结论都不算证据。注册日 ≥ 2026-12-10 的行由 `check_issue_ledger` / `check_demand_backlog` 断言；存量行由 `ledger.py evidence-audit` 出四态清单（不阻断）。
+8. **合并判据（收紧）**：只有「同一证据指针 + 同一影响面」才可并条；跨文件 / 跨条款的发现 [必须] 分行，不得合为一条。部分修复后条目半真半假、派发时拆不动的，按本判据拒绝合条。
 
 ## 四、定级（grade）
 
@@ -108,7 +110,7 @@
 
 ### 8.1 六步序列
 
-1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`）。承接按**承接态四态**判定（`assignment_state`，判据 change `fix-inflight-carrier-closure`）：`live`（worktree 在）/ `dangling`（树不在但 `feature/<feat_dir>` 分支在）/ `stale`（树与分支均不在）/ `legacy`（`承接: 历史…`）；[禁止] 只看状态列、[禁止] 静默当在途——`dangling` 与 `stale` 都记 `anomalies`。**候选 = 可派发状态 ∪ `stale` 行**：`stale` 候选带 `assignment_state: "stale"` 与理由「承接失效（载体已回收）→ 可重派」，并保留原状态；`dangling` 仍算在途（工作未丢，[禁止] 双派）；弃选理由仍只有「暂缓未触发复议点」「在途」两类。输出另含 **`stale_in_flight`** 与 **`legacy_in_flight`** 两段：前者逐条 `{id, change, archived, recommendation, archive_path}`——承接 change 已归档 → `recommendation=close`（交 `aind-workitem-close`），未归档 → `redispatch`（本 skill 重派）；后者列存量 legacy（[禁止] 新增，见 §十）。引擎只出建议，[禁止] 自动改台账（单写者 + 人门）。M 行按「阶段」派发：一批承载该阶段的一个 change。输出另含 **`parallel` 段**（并行维度）：`in_flight`（活批次的触碰路径集，来源 `declared` / `payload` / `derived`；活批次 = `assignment_state` 为 `live` / `dangling` 者，`dangling` 批次带 `tree_missing: true`，`stale` / `legacy` 不计）、`candidates`、`conflicts`（候选 × 在途批次）、`batch_conflicts`（在途批次互查）、`suggestion`（`parallel_ok` / `conflict_hint` / `undeclared`）。路径集来源优先 change 工件的「触碰路径」小节，其次 dispatch 事件 payload 的 `触碰路径集`，否则从台账行证据列派生；排除面 = `dev-notes/` 与 `openspec/changes/`（`dev-notes/feature/` 保留）。判定只提示、不阻断，冲突时由人决定合批 / 拆批。
+1. **取数（机械）**：`scripts/ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md --ledger dev-notes/milestones.md`——可派发项**全量**按总分降序出表；在途集从台账 `已派发` / `已立项` 行的 `承接:` **自动派生**（`in_flight_source=ledger`）。承接按**承接态四态**判定（`assignment_state`，判据 change `fix-inflight-carrier-closure`）：`live`（worktree 在）/ `dangling`（树不在但 `feature/<feat_dir>` 分支在）/ `stale`（树与分支均不在）/ `legacy`（`承接: 历史…`）；[禁止] 只看状态列、[禁止] 静默当在途——`dangling` 与 `stale` 都记 `anomalies`。**候选 = 可派发状态 ∪ `stale` 行**：`stale` 候选带 `assignment_state: "stale"` 与理由「承接失效（载体已回收）→ 可重派」，并保留原状态；`dangling` 仍算在途（工作未丢，[禁止] 双派）；弃选理由仍只有「暂缓未触发复议点」「在途」两类。输出另含 **`stale_in_flight`** 与 **`legacy_in_flight`** 两段：前者逐条 `{id, change, archived, recommendation, archive_path}`——承接 change 已归档 → `recommendation=close`（交 `aind-workitem-close`），未归档 → `redispatch`（本 skill 重派）；后者列存量 legacy（[禁止] 新增，见 §十）。引擎只出建议，[禁止] 自动改台账（单写者 + 人门）。每个候选另带 **`freshness`**（D-51 四态）：`fresh`（路径锚全部可达）→ `dispatch`；`partial`（部分可达）→ `redispatch_after_fix`；`broken`（全不可达）→ `close_review`；`unverifiable`（无可定位锚）→ `manual_review`；人门 [必须] 参考该状态，`broken` 先复核是否已过时再派。M 行按「阶段」派发：一批承载该阶段的一个 change。输出另含 **`parallel` 段**（并行维度）：`in_flight`（活批次的触碰路径集，来源 `declared` / `payload` / `derived`；活批次 = `assignment_state` 为 `live` / `dangling` 者，`dangling` 批次带 `tree_missing: true`，`stale` / `legacy` 不计）、`candidates`、`conflicts`（候选 × 在途批次）、`batch_conflicts`（在途批次互查）、`suggestion`（`parallel_ok` / `conflict_hint` / `undeclared`）。路径集来源优先 change 工件的「触碰路径」小节，其次 dispatch 事件 payload 的 `触碰路径集`，否则从台账行证据列派生；排除面 = `dev-notes/` 与 `openspec/changes/`（`dev-notes/feature/` 保留）。判定只提示、不阻断，冲突时由人决定合批 / 拆批。
 2. **候选呈现 → 人确认**（门）：呈现候选与理由；人挑任意 N 条或全拒。全拒 = 结束，无台账写入。
 3. **写台账（锁定）**：逐条经 `ledger.py append` 落 `dispatch` 事件（type 映射 §十）——payload 记 `状态=已派发(<change_i>)`（需求侧 `已立项(<change_i>)`）与「去向」三段承接 `承接: <批次>-<feat_dir>/<feat_dir>/feature/<feat_dir>`——迭代名在派发时按「批次日期 + `feat_dir`」派生，[禁止] 写占位值；同一批次全部同值。`change_i` 取该行原「去向」的拟立名，无拟立名者不入批。
 4. **落库（锁定成功判据）**：append 即自动提交（`docs(ledger): dispatch <id> -> <change_i>`，committer = ledger CLI）→ `precommit` 复核（投影对拍 + 结构断言）→ 领先 `origin/master` 即 push。失败即停（引擎已回退事件行），[禁止] 手工补救提交。
@@ -149,19 +151,23 @@ register / grade / close / dispatch 的写动作结束 [必须] 已落库：事�
 |---|---|---|---|
 | 登记（§三） | `register` | `pre-dispatch` | 全行字段（列名与 checker `OPEN_HEADER` 一致） |
 | 定级（§四） | `grade` | `pre-dispatch` | 变更列（评分 / 优先级） |
-| 更新状态 / 去向（§三.5 / 复议） | `update` | `pre-dispatch` | 变更列 |
+| 更新状态 / 去向（§三.5 / 复议） | `update` | `pre-dispatch` | 变更列（状态 / 去向 / 评分 / 优先级 / 关联 / 子项 / 证据（短指针）） |
 | 派发锁定（§八） | `dispatch` | `dispatch` | `编号` / `状态` / `去向`（三段承接）/ `change` |
-| 关闭（§五） | `close` | `post-merge` | `编号` / 一句话 / 关闭依据 / 关闭日 |
-| 拒绝（问题侧，D-15 落点） | `reject` | `governance` | `编号` / 一句话 / 理由 |
+| 关闭（§五） | `close` | `post-merge` | 按册取值：F = `编号` / `一句话` / `关闭依据` / `关闭日`；D / M / T = `编号` / `结果` / `一句话` / `依据` / `日期` |
+| 拒绝（问题侧，D-15 落点） | `reject` | `governance` | 按册取值：F = `编号` / `一句话` / `关闭依据` / `关闭日`；D / M / T = `编号` / `一句话` / `理由`（`结果` 缺省写 `已拒绝`） |
 | 重定类型（§二 判型变更） | `retype` | `pre-dispatch` | `编号`（源编号）/ `to_id`（新编号）/ `to_ledger`（目标册）/ `row`（目标册开放行内容）/ `理由` |
 
 - **payload 必含 `编号` 键**（值 = `id` 同值；引擎 `validate_event` 必填校验——`ledger.py` 事件 schema 校验函数，缺键即拒）。历史事件为迁移前形态（无编号键），以现状校验为准，[禁止] 改写事件流。
 
 - **`dispatch` 事件 [禁止] 写 `承接: 历史…`**：引擎 `validate_event` 对该形态拒收（`invalid`）。`历史` 只对迁移前存量成立（只读语义不改），存量 legacy 行由 `dispatch-plan` 的 `legacy_in_flight` 段一次性处置——原去向点名的 change 已归档 → `close`，否则 `redispatch`。
 
+- **close / reject 键名兼容（F-189）**：各册 `closed_header` 不同，引擎按册取键；标准表给出的是**通用键**，引擎另接受 `关闭依据` / `关闭日` / `依据` 的同义写法并映射到目标册列（例：D 册 `依据（change / 理由）` ← `依据` 或 `关闭依据`；`日期` ← `关闭日`）。写事件时仍 [推荐] 按目标册列名落键，避免跨册误读。
+
+- **retype 结构化引用改写（F-190）**：`retype` 重放时，M 册 `子项` 与 T 册 `关联` 两列中的编号 token 按 `旧编号 → 新编号` 自动改写（只改这两列，不改 `问题` / `证据` / `影响` 等自由文本）；`update` 事件可写 `关联` / `子项` 以补齐手工修复。自由文本里的旧编号悬空仍由 checker 报红，须用 `update` 或新登记修正。
+
 - `ts` = 写入时刻 ISO 形态；`actor` = 当前 skill 名；`id` = 台账编号；`lineage`（复发：`first` / `count`）为预留字段，语义归 `ledger-query-dispatch`。
 - 迁移前的事件流为空（`ledger.py migrate` 一次性生成初始流，[禁止] 二次迁移）。
 
-**最后更新**：2026-12-09
-**版本**：0.9.0
+**最后更新**：2026-12-10
+**版本**：0.10.0
 **相关文件**：`../../../dev-notes/issues.md`、`../../../dev-notes/backlog.md`、`../../../norms/flow/AGENTS-priority.md`、`scripts/ledger.py`

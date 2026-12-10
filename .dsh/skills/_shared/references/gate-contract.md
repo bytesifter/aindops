@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/gate-contract.md @ 1593fd47eb69 -->
+<!-- andops:snapshot from norms/core/gate-contract.md @ b05939a250f2 -->
 # 门禁模块契约（worktree_gate.py）
 > 类型：**契约**
 
@@ -51,7 +51,7 @@
 - 2026-09-28：项目锚点改造（G3 扩展 in-progress change 门控、盘点完整透传、排除集作元数据）
 - 2026-09-29：纯会话治理（G3 排除集改为仅活跃会话目录，按 `--idle-days` 判定）
 
-**相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./classify-contract.md`（处置判定）、`./inventory-contract.md`（盘点数据源）、../worktree_gate.py（实现）
+**相关文件**：`./base-definition.md`（价值序 / 不变量 / 委托边界）、`./classify-contract.md`（处置判定）、`./inventory-contract.md`（盘点数据源）、./skills/_shared/worktree_gate.py（实现）
 
-**最后更新**：2026-11-26
-**版本**：1.0
+**最后更新**：2026-12-10
+**版本**：1.1
