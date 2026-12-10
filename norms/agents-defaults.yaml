@@ -180,6 +180,15 @@ layout:
     ├── temp/              # 临时文件（草稿、摘录、待整理）
     ├── README.md          # 目录索引
     └── openspec/          # 变更记录
+  local_private: |
+    # 私有学习面（不入库，兜底默认；项目可经声明面覆盖或声明「无此面」）
+    # 唯一计划源 = .local/learning-plan.md：每项目至多一份，[禁止] 新建独立计划文件（含入库路径变体）；
+    # 新专题只以模块追加进计划末尾；消费方找不到即该项目无计划，不强制。
+    .local/
+    ├── learning-plan.md   # 学习计划唯一源（每项目至多一份）
+    ├── notes/             # 学习笔记 / 调研（如 scheduling-survey-<日期>.md）
+    ├── cards/             # 卡片
+    └── cache/             # 临时缓存（可删）
   monorepo: |
     monorepo-root/
     ├── services/          # Java 微服务
