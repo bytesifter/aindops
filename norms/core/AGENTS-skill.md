@@ -102,7 +102,12 @@
 - 内部方法（`references/` 中的步骤 / 检查表）不是 mode，不因「有步骤」另立 mode 或 skill（`../docs/technical/mode-system.md` §4）。
 - 本仓 skill × mode 清单见 `../docs/reference/mode-matrix.md`（唯一投影）；[禁止] 在本文件维护第二份清单或计数。
 
-**最后更新**：2026-12-09
-**版本**：3.4
+## 八、加载面预算（团队增量）
+
+- [必须] `SKILL.md` 字节数与 frontmatter `description` 字数由 `./skills/_shared/tests/check_skill_budget.py` 以**基线棘轮**守卫（引用基准：仓库根）：存量 skill 不得增长（基线 `skills/_shared/tests/skill_surface_budget.json`），新增 skill 上限 `3072` 字节 / `200` 字；有意增改须 `--update` 并在 change 中说明理由。
+- 长期目标（`SKILL.md` ≤3KB、`description` ≤200 字）对存量分批收敛，本条不要求一次到位；预算守卫不替代「一 mode 一 skill」与 `references/` 按需加载纪律（§三 / §四）。
+
+**最后更新**：2026-12-10
+**版本**：3.5
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/flow/AGENTS-workbench.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-aind-tools/agent-skills/best-practices）
