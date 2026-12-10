@@ -1,15 +1,16 @@
-# AGENTS-skill.md Skill 产物规范
+﻿# AGENTS-skill.md Skill 产物规范
 
 > 归属：**核心层**（无偏离）；加载条件：开发 / 修改 `skills/` 下 skill（见 `../AGENTS.md` §二）。本文件是 skill 产物形态规则正文的唯一权威（`../AGENTS.md` §六.7）。
 > 类型：**规范正文**
-> 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2025-12-18 起为跨平台开放标准）；只收 AINDops 团队增量，标准正文不复述（§六.10）。
+> 主体遵循 **Agent Skills 标准**（Anthropic 2025-10 发布；2026-10-22 捐入 Linux Foundation 旗下 Agentic AI Foundation（AAIF），成跨宿主事实标准）；只收 AINDops 团队增量，标准正文不复述（§六.10）。
 > **读者**：skill 作者。运行者视角（怎么用 / 何时用 / 交接什么）见 `../docs/user-guide/maintainer.md`。
 
 ## 一、产物形态（引用标准）
 
 - 一个 skill = 一个**文件夹**，内含 `SKILL.md`；`SKILL.md` [必须] 以 YAML frontmatter 起。
 - **渐进披露**：agent 启动只加载每个 skill 的 `name` 与 `description`（L1）；命中后读 `SKILL.md` 正文（L2）；正文引用的 `references/` 与脚本按需加载（L3）。
-- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://skill.md/>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>。本规范不复述。
+- **frontmatter 兼容（D-30 裁决）**：AAIF 规范字段集 = `name` / `description` / `license` / `compatibility` / `metadata`，不含 `version`；本仓顶层 `version` 是**扩展字段**（跨宿主容忍度未逐家验证），保留为行为契约版本唯一锚；若出现宿主拒收未知字段，迁入 `metadata.version` 并同步 `check_skill_contracts`（复议触发点 = 新接入宿主报拒收）。
+- 标准正文（`SKILL.md` 规范 / 渐进披露 / 脚本与推理边界）见 **Agent Skills 官方规范**：<https://agentskills.io/specification>；**最佳实践**（`SKILL.md` 正文 ≤500 行等）见 <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>。本规范不复述。
 
 ## 二、目录与命名（团队增量）
 
@@ -108,6 +109,6 @@
 - 长期目标（`SKILL.md` ≤3KB、`description` ≤200 字）对存量分批收敛，本条不要求一次到位；预算守卫不替代「一 mode 一 skill」与 `references/` 按需加载纪律（§三 / §四）。
 
 **最后更新**：2026-12-10
-**版本**：3.5
+**版本**：3.6
 **相关文件**：../AGENTS.md（路由表 + 元规则）、../docs/user-guide/maintainer.md（维护者手册）、../norms/flow/AGENTS-workbench.md（openspec 边界）、../skills/_shared/references/base-definition.md（运行时基础定义 / 委托边界）
 **参考规范**：Agent Skills（Anthropic；官方规范 https://skill.md/ · 最佳实践 platform.claude.com/docs/en/agents-aind-tools/agent-skills/best-practices）
