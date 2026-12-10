@@ -1,5 +1,7 @@
 # 集成收口报告 20261210-133103
 
+- 档位（profile）：delivery
+
 ## 要点
 
 - 合并对象：`feature/clear-open-workitems`（20 个 change，28 条台账项）→ master（`--no-ff`，merge `bef11ac6`）。
