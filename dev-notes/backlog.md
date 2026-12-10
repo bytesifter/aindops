@@ -14,7 +14,6 @@
 
 | 编号 | 需求 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|
-| D-51 | 台账条目前置复效与颗粒度约束——三面收束：① 「证据（短指针）」列无形态约束、登记 checker 无断言，台账结论不可机械复核（实测 233 条开放行中 194 条不含任何路径形态证据）；② `dispatch-plan` 只判承接载体四态（live / dangling / stale / legacy），无条目新鲜度判据，陈旧与半真条目混入派发批次（本批即遇 F-129 三子项两已修未回溯关闭、F-111 对象已迁出无检）；③ 登记「同证据 / 同影响面合并」判据过宽，把不同文件与条款合成一条（F-129 即 3 合 1），部分修复后条目半真半假且派发时拆不动。产出 = 证据列形态约束（可解析 `path:line`，checker 断言）+ `dispatch-plan` 增 freshness 四态（与 `carrier_state` 对称）并给 close / redispatch 建议 + 合并判据收紧 | `dev-notes/ledger/events/events-2026-12.jsonl`（事件流事实面）；`skills/_shared/scripts/ledger/ledger.py:979-1069`（`dispatch-plan` 只判承接载体四态、无证据可达性校验）；`skills/aind-workitem-register/references/ledger-standards.md:113`（证据列无形态要求）；实测 2026-12-09：233 条开放行中 194 条（83%）证据不含任何路径；含路径的 111 个指针中 48 个不解析（约半为写法问题，真断裂样本 `docs/technical/mode-system/README.md`（原 docs/technical/mode-system.md 已迁）、`dev-notes/governance/20261126-142045/report.md` 留存（原 runs 已按证据策略回收））；F-129 三子项中 2 项已由 `8ae130a3 docs(restructure)` 修复而台账从未回溯关闭；`ledger.py accept` → 受理（Q1 / Q3 / Q4 通过，Q2 人判：无理念冲突——台账工序改进，不触 charter §二 产品身份） | 陈旧与半真条目每批混入派发；登记 / 派发 / 关闭三处复效只能靠人读台账，每批一次人工成本（本批实测已遇两例）；证据结论不可机械复核，审计与取证无法按指认跳转 | 69 [4,4,3,3,2] | P0 | 已立项(harden-ledger-entry-freshness) | 承接: 2026.12.10-clear-open-workitems/clear-open-workitems/feature/clear-open-workitems |
 
 
 
@@ -66,7 +65,8 @@
 | D-43 | 已交付 | 产品命名重裁：`AndOps` 与展开式「AI native for DevOps」的取词关系观感差，且该取词会把 1.3 已撤下的 AI-native 身份叙 | change=reanchor-product-name；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-reanchor-product-name | 2026-12-10 |
 | D-45 | 已交付 | AndOps 自有 28 个 skill 加加载面预算与 checker——SKILL.md ≤3KB、description ≤200 字、reference | change=budget-own-skill-surface；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-budget-own-skill-surface | 2026-12-10 |
 | D-49 | 已交付 | `norms/agents-defaults.yaml` layout 段补 `local_private` 条目——`.local/` 私有学习面兜底默认 + | change=add-local-private-layout-default；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-add-local-private-layout-default | 2026-12-10 |
+| D-51 | 已交付 | 台账条目前置复效与颗粒度约束——三面收束：① 「证据（短指针）」列无形态约束、登记 checker 无断言，台账结论不可机械复核（实测 233 条开放行中 19 | change=harden-ledger-entry-freshness；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-harden-ledger-entry-freshness | 2026-12-10 |
 
 
 **最后更新**：2026-12-10
-**版本**：e657
+**版本**：e658
