@@ -1,4 +1,4 @@
-# AGENTS-glossary.md 体系名词索引
+﻿# AGENTS-glossary.md 体系名词索引
 
 > 本文件是**体系名词的唯一索引**（**指针式**）：每条只写「术语 + 概念类型 + 一句话辨识 + 权威指针（文件 + §锚）」，**不复述定义正文**（§六.7 主题单一权威）。定义正文一律在各自权威文件内维护。
 > 归属：**核心层**；加载条件：无条件（横切，见 `../AGENTS.md` §二）。
@@ -81,6 +81,16 @@
 - **落点**：术语索引权威 = 本表；定义正文归各权威文件（主题单一权威，见根 `AGENTS.md` §六.7）。
 - **不设检查器**：散文限定无法可靠机械判定，硬上 checker 只会产生假红与逐轮人工豁免；本纪律靠评审与本表复核兜住。
 
-**最后更新**：2026-12-09
-**版本**：1.9
+**限定词表**（五义登记面；**纯导航引用，不承载义务**——术语辨识已在本表本地完整给出，定义正文归权威文件）：
+
+| 术语 | 类型 | 一句话辨识 | 权威 |
+|---|---|---|---|
+| 执行载体 | 限定词 | 测试 Job 执行环境原型所对应的镜像（`carrier` 取 `shared-runner`）；[禁止] 指 skill / entry / CLI | 见 `./norms/flow/AGENTS-deploy.md` §10.1、§十（术语辨识句已本地完整表述） |
+| 承载形态 | 限定词 | skill / entry / CLI 三类落点；只承载、不定义判定 | `./docs/architecture/system-model.md` §7 |
+| 承接态 | 限定词 | 台账 `承接:` 指向载体的四态（live / dangling / stale / legacy） | `./skills/aind-workitem-register/references/ledger-standards.md` §八 |
+| 行为面 | 限定词 | 程序面目录内的 `.md` 改动面；只作 gate 的 `ambiguous` 输入，不指产品本体 | `./norms/core/gate-rubric.md`（`ambiguous` 判定） |
+| 迭代载体 | 限定词 | 迭代的分支 / 工作树 / git 对象；回收对象，[禁止] 指 skill / entry / CLI | 见 `./norms/flow/AGENTS-deploy.md` §五、§八（术语辨识句已本地完整表述） |
+
+**最后更新**：2026-12-10
+**版本**：1.10
 **相关文件**：../AGENTS.md（路由表）、./docs/charter.md（立项材料 / 环路模型）、./dev-notes/backlog.md（需求台账）、./norms/core/AGENTS-docs.md、./norms/core/AGENTS-project.md
