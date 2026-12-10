@@ -68,5 +68,5 @@
 | D-39 | 已拒绝 | 独立切树 skill（未实施，放弃；aind-worktree-switch 未落地） | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效（merge e302ecee 仅含证据件，change 工件从未 propose；skills/aind-worktree-switch 不存在）；经人裁决 2026-12-09 放弃，如需重启另行登记 | 2026-12-09 |
 
 
-**最后更新**：2026-12-09
-**版本**：e578
+**最后更新**：2026-12-10
+**版本**：e579
