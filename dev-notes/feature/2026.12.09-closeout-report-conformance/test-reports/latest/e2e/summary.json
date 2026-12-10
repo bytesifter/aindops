@@ -1,0 +1,31 @@
+{
+  "layer": "e2e",
+  "unit": null,
+  "status": "pass",
+  "code_fingerprint": "019148a13629121e7e056a6ecad1ee5eb1ee1de55756e6fa709288fb14f177f3",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "timestamp": "2026-12-09T23:15:23+08:00",
+  "counts": {
+    "cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_executed": 0
+  },
+  "timing": {
+    "submit_at": 1796829133,
+    "terminal_at": 1796829323,
+    "collected_at": 1796829323,
+    "terminal_elapsed": 190
+  },
+  "steps": {
+    "build": 0,
+    "up": 0,
+    "check": 0,
+    "smoke": 0,
+    "recycle": 0,
+    "recycle_reentry": 0,
+    "entry-contract": 0
+  }
+}

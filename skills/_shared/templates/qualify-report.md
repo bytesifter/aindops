@@ -21,10 +21,10 @@
 ## 要点（先看这里）
 
 - 本轮验证：<结论一句话>
-- 证据：<N> 层产出（unit / systest / e2e 明细或豁免通道）
+- 证据：<layer>/<unit> <n> pass、e2e <n> case pass、checks/<name> rc=<n>、<layer> exempt（按实际产出填写；多 token 以「、」分隔）
 - 需要你处理 / 异常：<无 / 摘要>
 
-<示例：「本轮验证：全链绿，11 步全执行、无阻塞；证据：3 层产出（unit 2 单位、systest 1、e2e 1）；无异常」>
+<示例：「本轮验证：全链绿，11 步全执行、无阻塞；证据：unit/aindops 723 pass、unit/cli 117 pass、systest/andops 29 pass、e2e 1 case pass、checks/shell-syntax rc=0；无异常」>
 
 ## 门禁判定
 
@@ -111,7 +111,7 @@
 
 ## 填写规则
 
-- **要点**：结论先行，3 条以内；汇总验证结论 / 证据产出 / 待处理异常；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。
+- **要点**：结论先行，3 条以内；汇总验证结论 / 证据产出 / 待处理异常；短句一句一断言（密度对齐骨架内示例句，[禁止] 照抄示例内容）。**证据行 [必须] 按固定语法写**（`<layer>/<unit> <n> pass` / `e2e <n> case pass` / `checks/<name> rc=<n>` / `<layer> exempt`，多 token 以「、」分隔）——准出前据此与 `latest/` 证据面逐项对拍（判据 `./skills/_shared/tests/check_report_schema.py` 的 `--evidence-root`）。
 - **门禁判定**：四项前置判定 [必须] 在进入闭环前逐行留痕。迭代解析状态与三件套 `docs_triad` 机械值照抄引擎输出（取值 `ok` / `missing` / `unfilled` / `structure` / `template-broken` / `broken` / `exempt`（纯文档豁免成立，判据 `./norms/core/AGENTS-docs.md` §1.8「纯文档迭代豁免」），判据 `./norms/core/AGENTS-docs.md` §1.8），语义结论由 AI 留痕；形态声明 / 复核结果行照抄引擎输出 `pure_doc`（`declared` = 页脚 `**形态**` 声明值；`review` ∈ `not_declared` / `passed` / `failed` / `unknown_value`；`failed` 时 [必须] 附 `violations` 越界路径摘要）；change 完整性三态判定与理由按 `skills/aind-feature-qualify/references/verify-standards.md` §二（未完成任务 [必须] 交人判）；本地镜像同步按 §二 执行并留痕。**环境快照**行 [必须] 记当轮机器声明面解析值与解析时间（判据 `./norms/flow/AGENTS-deploy.md` §九 机器指针格式）；**机器名硬编码自查**行转录引擎 `machine_pinning` 字段（条目 ≠ 违规，合规判定交 aind-feature-assess；advisory 非阻断，`skills/aind-feature-qualify/references/verify-standards.md` §二 末段）。
 - **步骤表**：11 步逐行填三态结局（执行 / 不适用 / 阻塞，定义见 verify-standards §三），[禁止] 删行；「不适用」写无内容原因，「阻塞」即停下并在要点区提示。步骤 4 行记核对退出判定，finding 明细落 `consistency-report.md`（verify-standards §六）。
 - **偏差记账**：所有「记账 + 继续」类失败逐条落此（verify-standards §七），写明判定依据（三态处置条款或档位条款），使事后可判「为何没停下」。

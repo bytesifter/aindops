@@ -1056,6 +1056,12 @@ t "(12-a) 无 --env 但环境唯一 → rc=0（不再空值吞参数）" "0" "${
 t "(12-a) env 解析为 test（步骤串完整）" "1" "$(grep -q 'e2e step: up --env test --branch' "${E2E_ERR}" && echo 1 || echo 0)"
 t "(12-a) 无「未知参数」失败" "1" "$(grep -q '未知参数' "${E2E_ERR}" && echo 0 || echo 1)"
 t "(12-a) e2e 证据 status=pass" "pass" "$(jqf "${SANDBOX}/latest/e2e/summary.json" status)"
+# e2e 证据可复算（F-168）：timing 阶段计量 + steps 逐动词 rc（判据 summary.json 字段契约）
+E2E_SUM="${SANDBOX}/latest/e2e/summary.json"
+t "(12-a) e2e 证据含 timing.terminal_elapsed" "1" "$("${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));print(1 if 'terminal_elapsed' in (d.get('timing') or {}) else 0)" "${E2E_SUM}" 2>/dev/null || echo 0)"
+t "(12-a) e2e steps 覆盖六个核心演练动词（契约守卫模式下 entry-contract 步截断）" "6" "$("${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));s=d.get('steps') or {};print(len([k for k in ('build','up','check','smoke','recycle','recycle_reentry') if k in s]))" "${E2E_SUM}" 2>/dev/null || echo 0)"
+t "(12-a) e2e steps 逐动词 rc 全为 0" "1" "$("${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));s=d.get('steps') or {};print(1 if s and all(v==0 for v in s.values()) else 0)" "${E2E_SUM}" 2>/dev/null || echo 0)"
+t "(12-a) 契约守卫模式下 entry-contract 步不重复执行" "0" "$("${PY}" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));print(1 if 'entry-contract' in (d.get('steps') or {}) else 0)" "${E2E_SUM}" 2>/dev/null || echo 0)"
 # ---- (12-b) 多环境且无 --env → 快速失败并列出可选环境 ----
 ENVS_MULTI="${WORK}/envs-multi"; mkdir -p "${ENVS_MULTI}"
 printf '# 多环境桩 a\n' >"${ENVS_MULTI}/alpha.env"
@@ -1139,7 +1145,9 @@ t "(13-b) 防重收：域已清后二次 collect 非零退出" "1" "$([ "${rc}" 
 # ---- (13-i) 同步 static 收证即删 Job（F-83）：job_run 全链出证 + delete job（防御 + 收证 = 2 笔）；删除失败只记账 ----
 # [注意] 桩档位一律命令域前缀赋值（不 export，防泄漏后续 wait/collect 场景——同 (7-e) 教训）。
 static_sync_files="${WORK}/static.sync.files"
-printf '%s 0 -\n' "andops-static-shell-syntax-" >"${static_sync_files}"
+# F-167：声明面含七项检查（shell-syntax + 六检查器），桩映射按声明逐项生成 rc=0 行
+AINDOPS_HOME="${WORK}/home" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; static_checks_for" 2>/dev/null \
+    | awk -F'\t' 'NF>=1 {printf "andops-static-%s- 0 -\n", $1}' >"${static_sync_files}"
 reset_lib
 rc=0; RC_JOB_COND_MODE="complete" RC_JOB_FILE_MAP="${static_sync_files}" \
     PATH="${STUB}:${PATH}" AINDOPS_HOME="${WORK}/home" \
@@ -1919,6 +1927,22 @@ t "(27-g) collect 后置证据落盘断言（空证据 fail-closed）" "1" "$(gr
 t "(27-h) 删 Job 前采集容器终态原因（OOM 可采）" "1" "$(grep -qF -- 'last_terminated_reason' "${ENTRY}" && echo 1 || echo 0)"
 t "(27-i) assertCode 导出（断言失败默认带 stderr）" "1" "$(grep -qF -- 'export function assertCode' "${REPO_ROOT}/cli/test/helpers.mjs" && echo 1 || echo 0)"
 t "(27-j) 22 处裸断言已改造（无消息形态残留为 0）" "0" "$(grep -cE 'assert\.equal\(\s*[A-Za-z_]+\.code,\s*[^,()]+\)' "${REPO_ROOT}"/cli/test/*.mjs 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')"
+
+# ================================================================
+# (28) 静态检查声明契约（F-167；离线，AM_LIB_ONLY 直测 static_checks_for）
+#      判据 norms/flow/AGENTS-test-flow.md §2.4 与 §10.1：声明项形状可解析（name/unit/cmd
+#      三字段齐备）、unit 均为已声明被测单位、命令非空，且 check-norms 带规范根位置参数
+#      （check_norms.py 无参 rc=2，缺位置参数会被门禁判 fail 而非「未配置」）。
+# ================================================================
+D28_OUT="${WORK}/d28-checks.txt"; D28_ERR="${WORK}/d28-err.txt"
+rc=0; AINDOPS_HOME="${WORK}/home" bash -c "export AM_LIB_ONLY=1; cd '${REPO_ROOT}'; source '${ENTRY}'; static_checks_for" >"${D28_OUT}" 2>"${D28_ERR}" || rc=$?
+t "(28-a) 声明可解析（static_checks_for rc=0）" "0" "${rc}"
+t "(28-b) 声明项数 = 7（shell-syntax + 六检查器）" "7" "$(grep -c . "${D28_OUT}" 2>/dev/null || echo 0)"
+t "(28-c) 每项三字段（name/unit/cmd）齐备" "0" "$(awk -F'\t' 'NF!=3' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
+t "(28-d) 六个检查名在册" "6" "$(awk -F'\t' '$1 ~ /^check-(norms|norm-map|core-snapshot|skill-contracts|docs|skill-copy-sync)$/' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
+t "(28-e) unit 均为 aindops（已声明被测单位）" "0" "$(awk -F'\t' '$2!="aindops"' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
+t "(28-f) 命令非空" "0" "$(awk -F'\t' '$3==""' "${D28_OUT}" 2>/dev/null | grep -c . || true)"
+t "(28-g) check-norms 带规范根位置参数" "1" "$(awk -F'\t' '$1=="check-norms" && $3 ~ /check_norms\.py \.$/ {found=1} END {print found+0}' "${D28_OUT}" 2>/dev/null)"
 
 echo
 printf 'entry-contract.test: pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"

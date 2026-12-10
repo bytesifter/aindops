@@ -48,7 +48,7 @@
 
 - 判型错误或演进致类型变化：走 `retype` 事件（§十：编号保留、前缀改），[禁止] 删行、[禁止] 重排编号。
 - **存量欠账清账**：判型标准合入后，由**收口轮**（admit 归档阶段或 master 侧治理动作）顺手执行存量 retype（首笔 = 2026-12 `refine-ledger-typology` 合入后的 D-23→M-23、D-03→M-03、F-12→T、F-72→T）；retype 对象闭集 = **未关闭行**，已关闭行以关闭时点状态为准、不追溯。
-- 记因：`add-workitem-roadmap-model` design 遗留「父 = D-27（待重定类型）」已随 D-27 关闭清账，无存量交叉；M 册行对象名 = **里程碑**，「里程表 / roadmap」为退役历史词（add-workitem-roadmap-model 因退役名约束改名，见 `AGENTS-glossary.md` 条目）。
+- 记因：`add-workitem-roadmap-model` design 遗留「父 = D-27（待重定类型）」已随 D-27 关闭清账，无存量交叉；M 册行对象名 = **里程碑**，「里程表」为退役历史词（英文旧名记入 `norms/core/retired-names.yaml`；add-workitem-roadmap-model 因退役名约束改名，见 `AGENTS-glossary.md` 条目）。
 
 - 同证据 / 同影响面 → 合并，不新增行。
 - 证据指针 [必须] 可指认；无证据的待登记项 [禁止] 登记。

@@ -33,7 +33,7 @@
 | 7 | 本地镜像同步 | 本轮改动命中 `skills/` → 运行 `python skills/_shared/local_copy_sync.py` 并留痕；未命中记「不适用（本轮未改 skills/）」 | 本 skill 私有编排列；同步脚本 `../../_shared/local_copy_sync.py` |
 | 8 | 机器取值自查 | 取引擎 `machine_pinning` 字段（advisory，非阻断）；`dated` 条目与 `exempted_changes` 不提示；同刻落 `machines/active` 环境快照 | `../../../norms/flow/AGENTS-deploy.md` §九 |
 | 9 | C 表闭集 | **只校本轮迭代**：`python skills/_shared/tests/check_lifecycle_object_list.py <仓库根> --iteration <迭代>`（参数 = 仓库根 + 当前迭代名；缺省全仓形态仅供审计 / 治理面），红即停（[禁止] 以「admit 会手改」放行）。历史实例不合规由审计 / 治理面**统一记录与修复**，[禁止] 拖入本轮门禁 | `../../_shared/references/lifecycle-object-contract.md` §四；检查器 `../../_shared/tests/check_lifecycle_object_list.py` |
-| 10 | 报告体例 | `python skills/_shared/tests/check_report_schema.py --type qualify <报告路径>`，红即停（只对**本轮产出**报告；历史冻结报告不回改） | `../../_shared/references/report-contract.md` §四 / §七；检查器 `../../_shared/tests/check_report_schema.py` |
+| 10 | 报告体例 | `python skills/_shared/tests/check_report_schema.py --type qualify --report <报告路径> --evidence-root <test-reports>/latest`，红即停（只对**本轮产出**报告；历史冻结报告不回改）。`--evidence-root` 不设隐式默认——不传则只校证据行语法、不做计数对拍 | `../../_shared/references/report-contract.md` §四 / §七；检查器 `../../_shared/tests/check_report_schema.py` |
 | 11 | 收证集合相等 | 迭代 `test-reports/runs/` 与目标机本轮 `runs/` 文件名集合相等（逐件 blob 比对）→ 不等记「回传失败（项名）」；无法比对记 `not_executed` + 原因，[禁止] 伪造绿 | 本文件 §7.1；`../../../norms/flow/AGENTS-test-flow.md` §1.2 |
 | 12 | C 实例存在 | 本轮迭代 `dev-notes/feature/<迭代>/lifecycle.json` [必须] 存在且含 `iteration` / `branch` / `objects[]`（引擎 `worktree_merge_check.py` 的 `lifecycle_instance` 判定，按 `iteration_binding` 迭代集定位）；缺件 / 解析失败 / 结构非法红即停，[禁止] 以「admit 会补」放行（修复路径 = F-161；审计面「无实例=通过」语义不变，见 `../../_shared/tests/check_lifecycle_object_list.py`） | `../../_shared/references/lifecycle-object-contract.md` §四；引擎 `../../_shared/worktree_merge_check.py` |
 | 13 | 副本同步结果 | 本轮改动触及 `skills/` → 末次内容提交后跑 `python skills/_shared/tests/check_skill_copy_sync.py`（源面执行），红即停；未触及记「不适用（本轮未改 skills/）」 | 本文件 §二「本地镜像同步」；脚本 `../../_shared/tests/check_skill_copy_sync.py` |
@@ -228,6 +228,6 @@
 | 报告结构 | `../../_shared/templates/qualify-report.md`、`../../_shared/templates/test-report.md` |
 | 台账 schema / 记法 | `../../../dev-notes/issues.md`、`../../_shared/references/ledger-contract.md` |
 
-**最后更新**：2026-11-26
-**版本**：2.11
+**最后更新**：2026-12-09
+**版本**：2.12
 **相关文件**：../SKILL.md（执行步骤）、`../../_shared/references/closeout-orchestration.md`（编排事实）、`../../_shared/references/verification-pipeline.md`（执行偏序）、`../../../norms/flow/AGENTS-deploy.md`（部署接口）、`../../../norms/core/AGENTS-test.md`（§三 计划 / 证据）、`../../../norms/core/AGENTS-docs.md`（§1.8 分层）

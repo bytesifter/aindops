@@ -1,0 +1,9 @@
+{
+  "name": "check-core-snapshot",
+  "unit": "aindops",
+  "cmd": "python3 skills/_shared/tests/check_core_snapshot.py",
+  "rc": 0,
+  "code_fingerprint": "019148a13629121e7e056a6ecad1ee5eb1ee1de55756e6fa709288fb14f177f3",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "ts": "2026-12-09T23:15:56+08:00"
+}

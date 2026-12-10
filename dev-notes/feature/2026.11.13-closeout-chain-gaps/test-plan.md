@@ -22,8 +22,10 @@ layer_stances:
 | 层 | 是否 needed | 理由 | 覆盖 |
 |---|---|---|---|
 | unit | 是 | 本次验证对象就是 unit 层经 `carrier: local` 的执行与证据形态 | R-1 R-2 |
-| systest | 否 | 本迭代无系统内新行为；`local` 载体只影响 unit/static 派发 | — |
+| systest | 是 | 复跑同一树上的 systest 以确认载体切换不影响系统内套件与指纹一致（对齐表态段 `needed` 理由） | R-2 |
 | e2e | 否 | 无入口动词新增；e2e 演练已在上一迭代通过 | — |
+
+> 更正（2026-12-09）：本表 systest 列原记「否」，与同文件表态段 `needed`（`test-stances`）矛盾；按人裁（F-45 复位重派修）就地修正为「是」，证据见本迭代验证报告 `test-reports/qualify-report.md` 的 systest/andops pass（同树同指纹）。
 
 ## 通过标准
 
