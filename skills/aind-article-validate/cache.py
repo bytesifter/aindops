@@ -81,27 +81,49 @@ def compute_key(skill_dir, norm_paths) -> str:
     return h.hexdigest()
 
 
-def get(skill: str, key: str):
-    """命中返回条目字节；未命中或损坏返回 None（损坏视为未命中）。"""
-    p = entry_path(skill, key)
-    if not p.is_file():
-        return None
-    try:
-        data = p.read_bytes()
-        json.loads(data.decode("utf-8-sig"))
+def ruleset_hash(data: bytes) -> str:
+    """规则集内容哈希（sha256）：报告溯源锚，版本化缓存条目的身份段。"""
+    return hashlib.sha256(data).hexdigest()
+
+
+def versioned_entry_path(skill: str, key: str, rhash: str) -> Path:
+    """按规则集哈希保留的版本化条目（同源不同抽取不互相覆盖）。"""
+    return cache_dir(skill) / f"{key}-{rhash}.json"
+
+
+def get(skill: str, key: str, expected_hash: str | None = None):
+    """命中返回条目字节；未命中、损坏或哈希不符返回 None（损坏视为未命中）。
+
+    给定 expected_hash 时先读版本化副本（同源不同抽取可分别取回），再回退 latest。
+    """
+    candidates = []
+    if expected_hash:
+        candidates.append(versioned_entry_path(skill, key, expected_hash))
+    candidates.append(entry_path(skill, key))
+    for p in candidates:
+        if not p.is_file():
+            continue
+        try:
+            data = p.read_bytes()
+            json.loads(data.decode("utf-8-sig"))
+        except Exception:
+            continue
+        if expected_hash and ruleset_hash(data) != expected_hash:
+            continue
         return data
-    except Exception:
-        return None
+    return None
 
 
 def put(skill: str, key: str, data: bytes) -> Path:
-    """原子写入缓存条目，返回最终路径。"""
+    """原子写入缓存条目（latest 指针 + 版本化副本），返回 latest 路径。"""
     d = cache_dir(skill)
     d.mkdir(parents=True, exist_ok=True)
     final = d / f"{key}.json"
-    tmp = d / f"{key}.json.tmp"
-    tmp.write_bytes(data)
-    os.replace(tmp, final)
+    versioned = versioned_entry_path(skill, key, ruleset_hash(data))
+    for target in (versioned, final):
+        tmp = target.with_suffix(".json.tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, target)
     return final
 
 
@@ -110,6 +132,7 @@ def main():
     ap.add_argument("command", choices=["key", "get", "put"])
     ap.add_argument("args", nargs="+", help="规范文件...（put 时最后一个是 ruleset.json）")
     ap.add_argument("--skill", help="skill 名（缺省取本文件所在目录名）")
+    ap.add_argument("--ruleset-hash", help="get 时要求的规则集哈希（sha256）；不符按未命中")
     a = ap.parse_args()
 
     module_file = Path(__file__).resolve()
@@ -143,7 +166,7 @@ def main():
         return
 
     # get
-    data = get(skill, key)
+    data = get(skill, key, a.ruleset_hash)
     if data is None:
         print("MISS")
         sys.exit(1)
