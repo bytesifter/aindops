@@ -36,6 +36,7 @@
 | F-200 | 规范 | checker 迭代计划表态 `e2e not_needed` 的确认人未具名（仅写「人确认：2026-12-09，建议理由采纳」），豁免留痕不完整（I-11）。 | `dev-notes/feature/2026.12.09-checker-consistency/test-plan.md:28`（`not_needed` 理由未写确认人姓名）；`skills/_shared/templates/dev-notes/test-plan.md:15`（[必须] 写「人判」+ 依据 + 确认人 + 时间）；来源 `dev-notes/governance/20261210-094842/report.md:230`（I-11）。 | 计划豁免无法追溯到确认人，豁免留痕不完整，下一轮复核无法确认谁批准了跳层。 | 32 [2,1,1,1,4] | P2 | 待修 | `align-triad-reference-completeness`（拟立；范围 = 补记 `e2e not_needed` 确认人，并复核同族豁免留痕是否含姓名）。 |
 | F-201 | 环境 | master 存量 5 个 complete change 未归档（`rebuild-article-latest-data` / `reframe-article-misuse` / `rewrite-article-readability` / `add-benchmark-minimal-rerun` / `add-injection-policy-benchmark`，创建于 2026-12-01 至 02、任务全勾、无关联分支）（I-12）。 | `openspec/changes/rebuild-article-latest-data/tasks.md`、`openspec/changes/reframe-article-misuse/tasks.md`、`openspec/changes/rewrite-article-readability/tasks.md`、`openspec/changes/add-benchmark-minimal-rerun/tasks.md`、`openspec/changes/add-injection-policy-benchmark/tasks.md`（2026-12-10 实测任务全勾、无未完成项、无关联分支）；`dev-notes/governance/20261210-094842/report.md:231`、`:246`（存量未归档）。 | 工作台把 5 个已完成 change 当在途，每轮盘点 / 准入须人工排除，归档债长期挂账。 | 37 [2,2,1,1,4] | P2 | 待修 | `archive-stale-complete-changes`（拟立；范围 = 下一轮 `aind-feature-admit` 按归档资格复判并归档 5 个 complete change）。 |
 | F-202 | 回收 | 3 个已合并空载体分支（`converge-inventory-engine` / `converge-ledger-delivery-chain` / `converge-session-lifecycle`）的本地工作树 / 分支 / 会话残留未回收（I-14）。 | `.agents/worktrees/converge-inventory-engine`、`.agents/worktrees/converge-ledger-delivery-chain`、`.agents/worktrees/converge-session-lifecycle`（2026-12-10 实测均注册为 `feature/converge-*`、工作区 `git status --porcelain -uall` 为空、已并入 master）；`dev-notes/governance/20261210-094842/report.md:233`（载体交接记录）。 | 3 棵空载体工作树与分支常驻，每轮治理需重复识别、分类与排除；会话残留占宿主面。 | 59 [3,4,3,1,3] | P1 | 待修 | `reclaim-merged-empty-carriers`（拟立；范围 = 经 `aind-env-tidy` 交接、`aind-feature-discard` 乙档批量授权回收 3 棵空载体）。 |
+| F-203 | 环境 | 目标机 `10.126.126.1` 在本轮 admit 时全程不可达（09:03 曾短暂可达），T2 / target-worktree / ns 回收未执行（I-15）；2026-12-10 11:45 本机实测 22 端口已恢复可达，待重跑。 | `dev-notes/governance/20261210-094842/report.md:244`（T2 未执行：`10.126.126.1` SSH 不可达）、`:245`（target-worktree 3 / k8s-ns 5 / 镜像 tag 0 未收敛）；2026-12-10 11:45 本机 `Test-NetConnection 10.126.126.1:22` → `True`（已恢复可达，待重跑 T2 与回收）。 | 报告时点缺 T2 证据、目标机派生对象无法收敛；现可达但尚未重跑，集成验证结论仍为空。 | 42 [3,3,1,1,1] | P2 | 待修 | `restore-target-host-reachability`（拟立；范围 = 经 `aind-machine-observe` 复核可达面，重跑 admit T2 与 target-worktree / ns 回收）。 |
 
 
 
@@ -223,4 +224,4 @@
 
 
 **最后更新**：2026-12-10
-**版本**：e615
+**版本**：e616
