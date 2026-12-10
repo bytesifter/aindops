@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/reclaim-contract.md @ e9a2ccede7b0 -->
+<!-- andops:snapshot from norms/core/reclaim-contract.md @ 11aba0102519 -->
 # 残留物回收契约（跨对象类）
 > 类型：**契约**
 

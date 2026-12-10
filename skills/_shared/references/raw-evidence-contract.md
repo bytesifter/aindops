@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ 72341e48d597 -->
+<!-- andops:snapshot from norms/core/raw-evidence-contract.md @ 4d1a06b97e9e -->
 # raw 证据外置契约（raw-evidence-contract）
 > 类型：**契约**
 

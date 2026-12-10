@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/verification-pipeline.md @ 353d668fa0bb -->
+<!-- andops:snapshot from norms/core/verification-pipeline.md @ d9016f72bf43 -->
 # 验证执行流水线契约（收口 / 准入共享）
 > 类型：**契约**
 

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/norm-ownership-contract.md @ 621fed1d53e6 -->
+<!-- andops:snapshot from norms/core/norm-ownership-contract.md @ c916cb10ae81 -->
 # 规范归属契约（Norm Ownership Contract）
 > 类型：**契约**
 
