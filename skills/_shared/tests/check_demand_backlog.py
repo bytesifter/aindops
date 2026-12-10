@@ -130,6 +130,8 @@ def check(path: Path):
     text = path.read_text(encoding="utf-8")
     if "## 开放需求" not in text or "## 已交付 / 已拒绝（索引）" not in text:
         return ["台账缺「## 开放需求」或「## 已交付 / 已拒绝（索引）」节"], 2
+    root = path.parent.parent
+    evidence_enforced = _ledger_engine.evidence_enforcement_ids(root, "D")
     open_sec, index_sec = text.split("## 开放需求", 1)[1].split("## 已交付 / 已拒绝（索引）", 1)
     for label, section in (("开放需求", open_sec), ("已交付 / 已拒绝（索引）", index_sec)):
         for line_no in _broken_table(section):
@@ -168,6 +170,8 @@ def check(path: Path):
             findings.append(f"{iid} 暂缓但去向缺复议触发点")
         if not demand or not evidence or not impact:
             findings.append(f"{iid} 需求 / 证据 / 影响 [禁止] 为空")
+        if iid in evidence_enforced and not _ledger_engine.evidence_pointer_ok(evidence):
+            findings.append(f"{iid} 证据列缺可定位锚（至少一个 `path:line` / commit）")
 
     for cells in index_rows:
         if len(cells) != len(INDEX_HEADER):
