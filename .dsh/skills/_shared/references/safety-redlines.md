@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/safety-redlines.md @ 6c447537f5a7 -->
+<!-- andops:snapshot from norms/core/safety-redlines.md @ 171f26a61b82 -->
 # 安全地板（收口、看管与废弃共享权威）
 > 类型：**契约**
 

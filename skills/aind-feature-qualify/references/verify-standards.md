@@ -196,6 +196,8 @@
 
 [必须] **实施发现必带去向；台账参与按「存在即必更」**：发现的既有缺口 [必须] 在验证报告写「实施发现 + 去向」，每条至少给去向（承接 change 名，或 `暂缓(<可判定复议触发点>)`），[禁止] 仅写「实施中发现」而不给去向。台账参与口径（不参与准出 / 准入门禁、承接行更新义务、关闭归口）唯一权威 = `../../../norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述；本 skill 执行面 = 存在承接指向本迭代的行时在报告里写这些行的进展（完成 / 未完成 / 结转），不存在则记「无台账承接项」。台账**单写者**：qualify 在 feature 分支 [禁止] 改 `../../../dev-notes/issues.md` / `backlog.md`；登记与关闭由 master 侧（`aind-workitem-register` / `aind-feature-admit`）执行（台账 schema / 状态闭集 / 优先级记法见 `../../_shared/references/ledger-contract.md`）。实施发现行 [禁止] 自行定档。
 
+[必须] **触发面加载清单留痕**：验证报告 [必须] 记一行「触发面加载清单（`../../_shared/tests/check_trigger_load.py`）：expected N / declared M / missing K（列出缺项路径）」，值取 checker 实跑输出；missing 非空时 [禁止] 阻断收口，但 [必须] 如实列出缺项并给理由。判据 = 根 `AGENTS.md` §2.2 的加载条件，机械信号取值见 `../../../norms/agents-defaults.yaml` 的 `triggers:` 段。
+
 ## 十、档位（profile）
 
 | 检查项 | delivery（默认） | smoke | removal（受控废弃） |
