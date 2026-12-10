@@ -1,5 +1,6 @@
 """check_issue_ledger 单测：正例 + 造坏样例。"""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -131,4 +132,5 @@ def test_carrier_placeholder_iteration_rejected(tmp_path):
 def test_carrier_legacy_history_exempt(tmp_path):
     text = VALID.replace("承接: it-x/w-x/feature/change-x", "承接: 历史（原去向：`x`）")
     assert run(tmp_path, text).returncode == 0
+
 
