@@ -35,5 +35,15 @@
 - **D-49**：`learning/`、`openspec/specs/...` 是**外部项目（myllm-example）路径**，不是本仓路径；保留为文字引用，不改写成仓根路径。
 - 存量行不做「全表刷证据」：按 `EVIDENCE_ENFORCED_SINCE` 只对新行硬断言，避免为过 checker 制造虚假锚。
 
+## 四、回填结果（master 侧 `update`，2026-12-10）
+
+- 已发 7 条 `update` 事件（事件流 + 投影同笔提交并推送）：F-13 / F-37 / F-57 / F-156 / D-30 / D-43 / D-51。
+- 回填后复核（新 checker 对 master 根）：
+  - F 册 25 行：**19 fresh / 4 partial / 0 broken / 2 unverifiable**（回填前 15 / 5 / 3 / 2）。
+  - D 册 6 行：**3 fresh / 2 partial / 0 broken / 1 unverifiable**（回填前 0 / 5 / 0 / 1）。
+  - `precommit` 双绿。
+- 剩余 `partial` 行均为**保留项**（F-147 / F-148 / F-197 / F-202 / D-45 / D-49）：旧名 / 通配符 / 外部项目路径是证据对象本身或其说明，不构成真实断裂；每行至少一个有效锚。
+- 证据面唯一未闭合项：`unverifiable` 3 行（F 册 2 行 / D 册 1 行，纯文字证据无可定位锚），按切断面口径不阻断，后续新行由 checker 拦住。
+
 **最后更新**：2026-12-10
 **版本**：0.1

@@ -24,9 +24,9 @@
 ## 5. 存量盘活（D-51 盘活面）
 
 - [x] 5.1 实现：`evidence-audit` 审计结果落 `dev-notes/feature/2026.12.10-clear-open-workitems/test-reports/ledger-evidence-audit.md`
-- [ ] 5.2 实现：master 侧用 `update` 事件修正开放 F / D 行的过期证据指针（旧 `and-*` → `aind-*`、`norms/*` 归层路径、已迁文档路径）；无法定位的旧指针降为文字说明
+- [x] 5.2 实现：master 侧用 `update` 事件修正开放 F / D 行的过期证据指针（旧 `and-*` → `aind-*`、`norms/*` 归层路径、已迁文档路径）；无法定位的旧指针降为文字说明
 
 ## 6. 回归与文档影响
 
-- [ ] 6.1 回归：`ledger.py precommit` 双绿 + `pytest` 台账相关套件全绿（存量盘活后复跑）
+- [x] 6.1 回归：`ledger.py precommit` 双绿 + `pytest` 台账相关套件全绿（存量盘活后复跑，101 项通过）
 - [x] 6.2 文档影响分析：改动在 `skills/_shared/` 与 `skills/aind-workitem-register/references/`，`docs/` 无对应文档；无下游迁移
