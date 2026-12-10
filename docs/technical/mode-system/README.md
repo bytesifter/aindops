@@ -6,6 +6,16 @@
 - **读者**：skill 作者、维护者。
 - **不覆盖**：系统模型见 [`../architecture/system-model.md`](../../architecture/system-model.md)；mode schema 正文见 [`../../skills/_shared/references/mode-schema.md`](../../../skills/_shared/references/mode-schema.md)。
 
+## 决策摘要
+
+- **mode 层长期保留**：类型表不再按 skill 打标签，每个 mode 声明自己的 `type / 环 / 线 / path / terminal / gate / contracts` —— 类型属于 mode 而非 skill；被否替代：按 skill 单一标签（会迫使同一 skill 的多用途被强行压成一个类型，§2）。
+- **环不是 mode 类型**：环是归属字段，一个环由多个流程 / 能力组成 —— 把环扩成第三类会让「类型」与「归属」两类判据纠缠；被否替代：`流程 / 能力 / 环` 三类并列（§4）。
+- **判定与放行分离**：能力最高到 `assess`，`gate` / `destroy` 是流程专属 —— 能力持有放行权等于让判据自我放行；被否替代：能力也可带 `gate`（§3）。
+- **档位不改变类型**：`delivery` / `unit-only` / `smoke` / `apply` / `report-only` 是 mode 内部参数 —— 档位是同一 mode 的执行深度；被否替代：一档一 mode（命令面与契约会膨胀，§4）。
+- **一 skill 一 mode 为当前形态**：包内回摆仅在同一对象、同一门、同一终态、动作不可分时发生 —— 否则拆包优于合包；被否替代：默认多 mode 复用（§2）。
+
+上游锚：`../../architecture/system-model.md` §6「6 档权限」、§7「mode / contract / carrier」、§3「五个活动环」。
+
 ## 2. skill 与 mode（包与格子）
 
 一个 skill = 一组 mode 的包；`profile` / `action` 是 mode 选择器：

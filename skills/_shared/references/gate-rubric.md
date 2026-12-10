@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/gate-rubric.md @ ff22f8fd6357 -->
+<!-- andops:snapshot from norms/core/gate-rubric.md @ 96da9222906a -->
 # 准入准出判定 rubric（gate-rubric）
 > 类型：**契约**
 
@@ -14,7 +14,7 @@
 | 分支 / ref / base | git | 待判对象；`--ref` 缺省 `HEAD` |
 | 证据根 | 迭代内 `test-reports/latest/**` | G3 寻址面 |
 | 审计报告 | 内容面路由产出 | article / norm / design / mixed |
-| 内容面 | 迭代 README 页脚 | `code` / `article` / `norm` / `design` / `mixed` |
+| 内容面 | 迭代 README 页脚 | 闭集与审计能力路由见 `norms/core/closeout-orchestration.md` §三 |
 | profile | 调用方 | `delivery` / `unit-only` / `smoke` |
 | profile 作用面 | 覆盖强度 | 只改**覆盖层数**（T2 按 profile 走），不改语义判据与 findings 口径 |
 

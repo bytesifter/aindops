@@ -12,7 +12,7 @@
 - 产出：每个工作项一行**可复算的分数 + 标签**，写入产物本身；档位只是分数的分带，供阅读。
 - [禁止] 用于审计发现分级：`aind-design-audit` / `aind-norm-audit` / `aind-implementation-audit` 的「禁止引入严重度 / 优先级分级」约束不因本文件而放宽。
 - [禁止] 参与准出 / 准入门禁：分数只用于排序与取数，不作放行判据。
-- 数值（权重、分带切线、取数上限）的唯一落点是 `agents-defaults.yaml` 的 `priority` 段（`../AGENTS.md` §六.5）；本文件只引用，不写死。
+- 数值（权重、分带切线、取数提示位）的唯一落点是 `agents-defaults.yaml` 的 `priority` 段（`../AGENTS.md` §六.5）；本文件只引用，不写死。
 
 ## 二、判据总览（照抄四步）
 

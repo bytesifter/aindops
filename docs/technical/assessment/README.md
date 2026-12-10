@@ -7,6 +7,15 @@
 - **环位置**：实现环内部；判定器只服务实现环的准出 / 准入，不构成独立环。
 - **不覆盖**：判据正文见 [`../../skills/_shared/references/gate-rubric.md`](../../../skills/_shared/references/gate-rubric.md)；skill 行为见 [`../../skills/aind-feature-assess/SKILL.md`](../../../skills/aind-feature-assess/SKILL.md)。
 
+## 决策摘要
+
+- **评估器与流程分离**：`assess` 只读出结论（`findings` + `recommended_disposition`），放行 / 阻断归流程 —— 判定与放行混在一处会让准出与准入各判一遍；被否替代：把 `allowed` 放进评估器（会让能力持有 gate 权限，§5）。
+- **单一 rubric 单点**：qualify 与 admit 共用同一 rubric 与 findings 结构 —— 机械面已在 `worktree_merge_check.py`、语义面不应重复；被否替代：两边各自维护判据（先例即漂移，§2）。
+- **不承担动作**：评估器 [禁止] 写主干 / 合并 / 归档 / 阻断 —— 能力无 `gate` 档；被否替代：评估器顺带收口（越权且不可复核，§5）。
+- **消费面口径单源**：`content_face` / `waiver` / `profile` 以 `gate-rubric.md` 为唯一权威 —— 三者在 gate 与 assess 两侧都会被读，维护两份必然分叉（§5）。
+
+上游锚：`../../architecture/system-model.md` §3「五个活动环」（评估器在实现环内、不构成独立环）、§4「环间接口」。
+
 ## 2. 为什么提取
 
 - qualify 与 admit 原先各自做一遍 gate 语义判定，容易漂移；

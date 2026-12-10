@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ledger.py —— 工作项台账评分 / 登记计划 / 派发取数 / 事件写入（纯标准库）
 
-评分判据：`norms/flow/AGENTS-priority.md` §四-§六；记法：§七。取数上限与保底数值取
+评分判据：`norms/flow/AGENTS-priority.md` §四-§六；记法：§七。取数提示位与保底数值取
 `agents-defaults.yaml` 的 `priority` 段（缺省用内置兜底）。机械计算、查重与目标
 校验之外，本脚本自 ledger-event-store 起承载台账**唯一写入口**：`append` 事件
 追加（CAS 互斥 + 幂等查重），两本 md 是 render 的只读投影——[禁止] 直接编辑投影。
