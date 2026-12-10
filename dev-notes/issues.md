@@ -13,7 +13,6 @@
 
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
-| F-203 | 环境 | 目标机 `10.126.126.1` 在本轮 admit 时全程不可达（09:03 曾短暂可达），T2 / target-worktree / ns 回收未执行（I-15）；2026-12-10 11:45 本机实测 22 端口已恢复可达，待重跑。 | `dev-notes/governance/20261210-094842/report.md:244`（T2 未执行：`10.126.126.1` SSH 不可达）、`:245`（target-worktree 3 / k8s-ns 5 / 镜像 tag 0 未收敛）；2026-12-10 11:45 本机 `Test-NetConnection 10.126.126.1:22` → `True`（已恢复可达，待重跑 T2 与回收）。 | 报告时点缺 T2 证据、目标机派生对象无法收敛；现可达但尚未重跑，集成验证结论仍为空。 | 42 [3,3,1,1,1] | P2 | 待修 | `restore-target-host-reachability`（拟立；范围 = 经 `aind-machine-observe` 复核可达面，重跑 admit T2 与 target-worktree / ns 回收）。 |
 
 
 
@@ -222,7 +221,8 @@
 | F-57 | 规则集不可复现：cache key 只含规范内容 + `SKILL.md` 哈希 + ISA_VERSION，不含抽出的规则集本身；报告无 ruleset 溯源 | change=make-ruleset-reproducible；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-make-ruleset-reproducible | 2026-12-10 |
 | F-201 | 5 个 complete change 未归档：已按归档资格复判并归档 | admit bef11ac6；归档 add-benchmark-minimal-rerun / add-injection-policy-benchmark / rebuild-article-latest-data / reframe-article-misuse / rewrite-article-readability 至 openspec/changes/archive/ | 2026-12-10 |
 | F-202 | 3 个已合并空载体（converge-inventory-engine / converge-ledger-delivery-chain / converge-session-lifecycle）已回收 | admit：git worktree remove + git branch -d；尖端 SHA 51ebd442 / e302ecee / 098d09ce；2026-12-10 | 2026-12-10 |
+| F-203 | 目标机 10.126.126.1 恢复可达；admit T2 重跑 unit/systest/static 全 pass | admit bef11ac6；T2 证据 dev-notes/governance/20261210-133103/evidence/；2026-12-10 | 2026-12-10 |
 
 
 **最后更新**：2026-12-10
-**版本**：e682
+**版本**：e683
