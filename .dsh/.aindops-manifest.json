@@ -17,6 +17,7 @@
         "aind-env-inspect",
         "aind-env-tidy",
         "aind-env-warm",
+        "aind-feature-abandon",
         "aind-feature-admit",
         "aind-feature-assess",
         "aind-feature-discard",
