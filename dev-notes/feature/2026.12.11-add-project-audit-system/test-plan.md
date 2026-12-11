@@ -34,5 +34,15 @@ layer_stances:
 - **systest / e2e**：表态段显式豁免（`not_needed` + 理由），无证据义务；master T2 照旧全跑
 - **审计冒烟**：循环对账表五态齐全（`dev-notes/analysis/2026.12.11-project-audit-smoke/README.md`）
 
+## 计划 → 需求映射（R-<n> 引用）
+
+| 计划项 | 覆盖需求 | 判据出处 |
+|---|---|---|
+| unit andops 单位（新增单测 7 + 守卫面） | R-1 / R-2 / R-3 / R-5 | requirements「判据摘要」R-1 / R-2 / R-3 / R-5 |
+| C1 回归锚（footer_freshness.py） | R-4 | requirements「判据摘要」R-4 |
+| unit cli 单位 | R-2（退役不触 cli 面，回归不红） | requirements「判据摘要」R-2 |
+| 审计冒烟（五态对账） | R-3 | requirements「判据摘要」R-3 |
+| 台账联动核对（F-205 / F-206 待修保持） | R-5 | requirements「判据摘要」R-5 |
+
 **最后更新**：2026-12-11
 **版本**：1.3.0
