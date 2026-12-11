@@ -1,0 +1,6 @@
+{
+    "check":  "check-core-snapshot",
+    "rc":  0,
+    "date":  "2026-12-11",
+    "output":  "[core-snapshot] OK（权威对拍；快照 19 件）"
+}

@@ -1,0 +1,6 @@
+{
+    "check":  "check-skill-copy-sync",
+    "rc":  0,
+    "date":  "2026-12-11",
+    "output":  "[4.4] 副本同步：0 处不一致（1 个宿主镜像）"
+}
