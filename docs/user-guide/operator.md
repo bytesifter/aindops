@@ -44,7 +44,7 @@
 ## 5. 定义环
 
 - 需求采集走 `aind-requirement-harvest`：只读产出 D/F 候选 + 变更覆盖矩阵；登记交 `aind-workitem-register`、定级交 `aind-workitem-grade`。
-- 需求 / 方案 / 能力升级由人拍板；5 审计作为传感器，只出 findings。
+- 需求 / 方案 / 能力升级由人拍板；项目审计（`aind-project-audit`）作为传感器，只出 findings。
 - 实现环收口时发现的实施问题，经 `aind-feature-qualify` / `aind-feature-admit` 回写需求 / 问题；定义环本身暂无独立生产者 skill。
 
 ## 6. 发布环 / 运营环

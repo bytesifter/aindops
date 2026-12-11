@@ -1,121 +1,109 @@
 {
   "schema": "skill-surface-budget/v1",
-  "total_skill_md_bytes": 240549,
+  "total_skill_md_bytes": 217908,
   "skills": {
     "aind-article-validate": {
-      "skill_md_bytes": 11116,
+      "skill_md_bytes": 11124,
       "description_chars": 182
     },
-    "aind-design-audit": {
-      "skill_md_bytes": 7547,
-      "description_chars": 386
-    },
     "aind-env-diagnose": {
-      "skill_md_bytes": 7670,
+      "skill_md_bytes": 7715,
       "description_chars": 432
     },
     "aind-env-fix": {
-      "skill_md_bytes": 5900,
+      "skill_md_bytes": 5954,
       "description_chars": 308
     },
     "aind-env-inspect": {
-      "skill_md_bytes": 8786,
+      "skill_md_bytes": 8870,
       "description_chars": 327
     },
     "aind-env-tidy": {
-      "skill_md_bytes": 16402,
+      "skill_md_bytes": 16558,
       "description_chars": 785
     },
     "aind-env-warm": {
-      "skill_md_bytes": 5306,
+      "skill_md_bytes": 5360,
       "description_chars": 346
     },
     "aind-feature-abandon": {
-      "skill_md_bytes": 9344,
+      "skill_md_bytes": 9428,
       "description_chars": 423
     },
     "aind-feature-admit": {
-      "skill_md_bytes": 11289,
+      "skill_md_bytes": 11439,
       "description_chars": 354
     },
     "aind-feature-assess": {
-      "skill_md_bytes": 5519,
-      "description_chars": 338
+      "skill_md_bytes": 5560,
+      "description_chars": 348
     },
     "aind-feature-discard": {
-      "skill_md_bytes": 9301,
+      "skill_md_bytes": 9367,
       "description_chars": 453
     },
     "aind-feature-inspect": {
-      "skill_md_bytes": 6179,
+      "skill_md_bytes": 6233,
       "description_chars": 291
     },
     "aind-feature-qualify": {
-      "skill_md_bytes": 12070,
+      "skill_md_bytes": 12190,
       "description_chars": 286
     },
-    "aind-implementation-audit": {
-      "skill_md_bytes": 7551,
-      "description_chars": 347
-    },
     "aind-iteration-draft": {
-      "skill_md_bytes": 5089,
-      "description_chars": 326
+      "skill_md_bytes": 5107,
+      "description_chars": 336
     },
     "aind-localenv-clean": {
-      "skill_md_bytes": 11698,
+      "skill_md_bytes": 11740,
       "description_chars": 437
     },
     "aind-localenv-migrate": {
-      "skill_md_bytes": 7641,
+      "skill_md_bytes": 7677,
       "description_chars": 367
     },
     "aind-machine-observe": {
-      "skill_md_bytes": 4850,
+      "skill_md_bytes": 4892,
       "description_chars": 282
     },
     "aind-machine-provision": {
-      "skill_md_bytes": 9810,
+      "skill_md_bytes": 9828,
       "description_chars": 436
     },
     "aind-machine-repair": {
-      "skill_md_bytes": 5578,
+      "skill_md_bytes": 5626,
       "description_chars": 279
     },
     "aind-machine-retire": {
-      "skill_md_bytes": 5675,
+      "skill_md_bytes": 5717,
       "description_chars": 263
     },
-    "aind-norm-audit": {
-      "skill_md_bytes": 7623,
-      "description_chars": 262
+    "aind-project-audit": {
+      "skill_md_bytes": 6531,
+      "description_chars": 442
     },
     "aind-requirement-harvest": {
-      "skill_md_bytes": 6052,
-      "description_chars": 408
-    },
-    "aind-upstream-audit": {
-      "skill_md_bytes": 7863,
-      "description_chars": 374
+      "skill_md_bytes": 6039,
+      "description_chars": 404
     },
     "aind-workitem-close": {
-      "skill_md_bytes": 5778,
+      "skill_md_bytes": 5820,
       "description_chars": 396
     },
     "aind-workitem-dispatch": {
-      "skill_md_bytes": 8223,
+      "skill_md_bytes": 8277,
       "description_chars": 365
     },
     "aind-workitem-grade": {
-      "skill_md_bytes": 5358,
+      "skill_md_bytes": 5400,
       "description_chars": 358
     },
     "aind-workitem-register": {
-      "skill_md_bytes": 6810,
+      "skill_md_bytes": 6834,
       "description_chars": 407
     },
     "aind-worktree-audit": {
-      "skill_md_bytes": 18521,
+      "skill_md_bytes": 18622,
       "description_chars": 495
     }
   }

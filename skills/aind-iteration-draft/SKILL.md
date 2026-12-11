@@ -1,7 +1,7 @@
 ---
 name: aind-iteration-draft
 version: 0.2.2
-description: "迭代三件套起草（能力 · 只读输出草案）：从 change 工件（proposal / design / tasks）+ 本轮 diff + 迭代页脚派生 requirements / design / test-plan 草案（按 _shared 模板三段契约），分层表态留空待人确认；不覆盖已有文件、不代人选表态、不生成测试证据。当用户要求为本迭代起稿或补齐三件套时使用。反触发：准出 / 准入（走 aind-feature-qualify / aind-feature-admit）、需求采集（走 aind-requirement-harvest）、台账登记（走 aind-workitem-register）、审计（走 5 审计 skill）。"
+description: "迭代三件套起草（能力 · 只读输出草案）：从 change 工件（proposal / design / tasks）+ 本轮 diff + 迭代页脚派生 requirements / design / test-plan 草案（按 _shared 模板三段契约），分层表态留空待人确认；不覆盖已有文件、不代人选表态、不生成测试证据。当用户要求为本迭代起稿或补齐三件套时使用。反触发：准出 / 准入（走 aind-feature-qualify / aind-feature-admit）、需求采集（走 aind-requirement-harvest）、台账登记（走 aind-workitem-register）、项目审计（走 aind-project-audit）。"
 metadata:
   requires:
     bins: [python]
@@ -70,7 +70,7 @@ metadata:
 
 - 准出 / 准入 → `aind-feature-qualify` / `aind-feature-admit`。
 - 需求采集 → `aind-requirement-harvest`；台账登记 / 定级 → `aind-workitem-*`。
-- 审计 → `aind-design-audit` / `aind-norm-audit` / `aind-implementation-audit` / `aind-upstream-audit`。
+- 审计 → `aind-project-audit` / `aind-project-audit` / `aind-project-audit` / `aind-project-audit`。
 
 ## 与共享模块的协作边界
 

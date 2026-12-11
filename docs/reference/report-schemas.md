@@ -15,7 +15,7 @@
 | test | 实现 | 实现 ↔ 环境 | 入口 `test` | 每次运行 | 已建 |
 | governance | 环境 | 环境内部 | `aind-env-tidy` | 总览 → 结果 | 已建 |
 | discard | 环境 | 环境内部 | `aind-feature-discard` | 总览 → 结果 | 已建 |
-| audit | 全环 | 传感器 | 5 审计 | 单次 | 已建 |
+| audit | 全环 | 传感器 | 项目审计（`aind-project-audit`） | 单次 | 已建 |
 | machine | 环境 / 基础设施 | 基础设施内部 | `aind-machine-provision` | 单次 | 已建 |
 | readiness | 环境 / 项目环境 | 项目环境就绪 | `aind-env-diagnose` | 单次 | 已建 |
 | definition | 定义 | 定义内部 | 待定 | 单次 / 台账 | **待 schema** |

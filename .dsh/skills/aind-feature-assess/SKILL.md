@@ -1,7 +1,7 @@
 ---
 name: aind-feature-assess
 version: 0.1.3
-description: "准入准出判定器（能力，只读出结论）：消费迭代 / 分支 / 证据 / 审计报告，调用 worktree_merge_check.py 取机械事实，按 gate-rubric 做语义判据，输出 findings + recommended_disposition；[禁止] 放行 / 阻断 / 合并 / 归档。供 aind-feature-qualify 与 aind-feature-admit 共用，消除两份重复的准入准出语义判断。当需要「这个分支现在能不能过门禁」的可复核判定时使用。反触发：feature 准出编排（走 aind-feature-qualify）、master 准入合并归档（走 aind-feature-admit）、审计（走 5 审计 skill）。"
+description: "准入准出判定器（能力，只读出结论）：消费迭代 / 分支 / 证据 / 审计报告，调用 worktree_merge_check.py 取机械事实，按 gate-rubric 做语义判据，输出 findings + recommended_disposition；[禁止] 放行 / 阻断 / 合并 / 归档。供 aind-feature-qualify 与 aind-feature-admit 共用，消除两份重复的准入准出语义判断。当需要「这个分支现在能不能过门禁」的可复核判定时使用。反触发：feature 准出编排（走 aind-feature-qualify）、master 准入合并归档（走 aind-feature-admit）、项目审计（走 aind-project-audit）。"
 metadata:
   requires:
     bins: [git, python]
@@ -81,7 +81,7 @@ metadata:
 
 - feature 准出编排 / 固化 / 推送 → `aind-feature-qualify`，不在本 skill。
 - master 准入 / 合并 / 归档 / 收口 → `aind-feature-admit`，不在本 skill。
-- 内容面审计 → 5 审计 skill；本 skill 只消费审计报告，不替代审计。
+- 内容面审计 → aind-project-audit；本 skill 只消费审计报告，不替代审计。
 - 普通 git 操作不触发。
 
 ## 与共享模块的协作边界

@@ -39,7 +39,7 @@ TECH_UPSTREAM_RE = re.compile(r"system-model\.md[^\n]*?§\s*\d")
 def check_technical_docs(root: Path) -> tuple[list[str], str]:
     """`docs/technical/<topic>/README.md` 的写作义务（目录不存在即 skipped，不报错）。
 
-    只校验组成与锚形态，不判决策内容质量（语义面归 `aind-design-audit`）。
+    只校验组成与锚形态，不判决策内容质量（语义面归 `aind-project-audit` 文档面组）。
     依据：F-146 教训——把声明位写死会让不含该目录的目标项目每轮假红。
     """
     tech = root / "docs" / "technical"

@@ -1,7 +1,7 @@
 ---
 name: aind-requirement-harvest
 version: 0.1.2
-description: "aind-requirement-harvest 需求采集（capability，只读）：从 docs / norms / code / 台账 / change 五轮采集，产出候选（含**建议**类型）+ 变更覆盖矩阵 + 证据，报告落 dev-notes/analysis/。只采候选、不改 docs、不写台账、不消费他轮审计报告。反触发：设计文档审计（走 aind-design-audit）、规范审计（走 aind-norm-audit）、实现审计（走 aind-implementation-audit）、change 上游审计（走 aind-upstream-audit）、台账登记 / 判型 / 定级（走 aind-workitem-register / aind-workitem-grade）、准出 / 准入（走 aind-feature-qualify / aind-feature-admit）。"
+description: "aind-requirement-harvest 需求采集（capability，只读）：从 docs / norms / code / 台账 / change 五轮采集，产出候选（含**建议**类型）+ 变更覆盖矩阵 + 证据，报告落 dev-notes/analysis/。只采候选、不改 docs、不写台账、不消费他轮审计报告。反触发：设计文档审计（走 aind-project-audit）、规范审计（走 aind-project-audit）、实现审计（走 aind-project-audit）、change 上游审计（走 aind-project-audit）、台账登记 / 判型 / 定级（走 aind-workitem-register / aind-workitem-grade）、准出 / 准入（走 aind-feature-qualify / aind-feature-admit）。"
 metadata:
   requires:
     bins: [python]
@@ -44,7 +44,7 @@ metadata:
 ## 安全红线
 
 - **只读**：不改 docs / skills / `norms/` / `issues.md` / `backlog.md`；只写自己的 analysis 报告。
-- **不替代审计**：不调用 `aind-design-audit` / `aind-norm-audit` / `aind-implementation-audit` / `aind-upstream-audit`；[禁止] 读取其报告与 finding（证据自采）。
+- **不替代审计**：不调用 `aind-project-audit` / `aind-project-audit` / `aind-project-audit` / `aind-project-audit`；[禁止] 读取其报告与 finding（证据自采）。
 - **不承担 gate**：不做准出 / 准入 / 合并 / 归档判定。
 - **不评分 / 不登记**：候选与建议类型交 `aind-workitem-register`（最终判型 + 查重由它完成）、评分交 `aind-workitem-grade`。
 - **不发明需求**：docs 没声明、code 没实现、台账没登记的事项只能作为 F 或待确认项。
@@ -81,16 +81,16 @@ metadata:
 
 ## 反触发
 
-- **设计文档体系**位置 / 结构 / 内容审计 → `aind-design-audit`。
-- **规范体系**八维度审计 → `aind-norm-audit`。
-- **代码 vs 设计声明**审计 → `aind-implementation-audit`。
-- **change 上游引用**审计 → `aind-upstream-audit`。
+- **设计文档体系**位置 / 结构 / 内容审计 → `aind-project-audit`。
+- **规范体系**八维度审计 → `aind-project-audit`。
+- **代码 vs 设计声明**审计 → `aind-project-audit`。
+- **change 上游引用**审计 → `aind-project-audit`。
 - **D/F 台账登记 / 定级** → `aind-workitem-register`。
 - **准出 / 准入 / 合并 / 归档** → `aind-feature-qualify` / `aind-feature-admit`。
 
 ## 与共享模块的协作边界
 
-- [禁止] 消费 `aind-design-audit` / `aind-norm-audit` / `aind-implementation-audit` / `aind-upstream-audit` 的报告；证据全部自采。
+- [禁止] 消费 `aind-project-audit` / `aind-project-audit` / `aind-project-audit` / `aind-project-audit` 的报告；证据全部自采。
 - 不运行准出 / 准入 / 台账写操作；不承担 gate。
 - 与 `aind-workitem-register` 分工：本 skill 采证据，ledger 定级 / 登记 / 关闭。
 

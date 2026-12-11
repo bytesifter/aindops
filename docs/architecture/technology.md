@@ -45,7 +45,7 @@
 | `check_no_action_verbs.py` · `check_no_loose_defaults.py` · `check_ns_normalization.py` · `check_skill_residue.py` · `check_skill_self_ref.py` | 职责见各脚本内注释与规范引用，未逐一并入本文 |
 | `test_*.py` | 引擎与检查器单元测试（pytest 运行） |
 
-落点统一在 `../../skills/_shared/tests/`；收口套件与 `aind-norm-audit` 按绝对路径调用（`../../AGENTS.md` §六）。
+落点统一在 `../../skills/_shared/tests/`；收口套件与 `aind-project-audit` 按绝对路径调用（`../../AGENTS.md` §六）。
 
 1.3 目标增量（待后续 change 实现，不在本 change 改 checker）：
 

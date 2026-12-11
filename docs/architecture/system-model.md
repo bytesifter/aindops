@@ -33,7 +33,7 @@ Z 层（抽象层级）                  权限（能做什么）
 
 | 环 | 目的 | 触发 | 主要对象 | 负责 | 门 | 终态 | 现状 |
 |---|---|---|---|---|---|---|---|
-| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人；`aind-requirement-harvest` / `aind-workitem-register`；5 审计为传感器；`qualify` / `admit` 收口时回写 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建 |
+| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人；`aind-requirement-harvest` / `aind-workitem-register`；项目审计（`aind-project-audit`）为传感器；`qualify` / `admit` 收口时回写 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建 |
 | **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
 | **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施对象 + 项目环境对象 | `aind-machine-provision`（基础设施）/ `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建 |
 | **发布** | 把候选制品变成 AINDops 的已发布版本（发布能力未来可被其他产品借用发自己的版本） | 实现环产出候选制品，准备发版 | 制品 / 版本 / 发布审批 / 发布部署 / 回滚 | 发布能力（未实现，见 `docs/reference/skill-map.md` 占位）；`deploy/deploy.sh` 为参考 adapter | 发布审批；发布验证 | 已发布，或已回滚 | 未建 |
@@ -71,7 +71,7 @@ Z 层（抽象层级）                  权限（能做什么）
 
 | 对象类 | 对象 | 状态链 | 主 owner | 门 | 证据 |
 |---|---|---|---|---|---|
-| **知识** | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
+| **知识** | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 项目审计（`aind-project-audit`） + openspec | upstream / design / norm | change 工件、审计报告 |
 | **交付** | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `aind-feature-qualify` / `aind-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
 | **环境** | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `aind-machine-provision` / `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
 | **治理** | 问题 F / 需求 D / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `aind-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / 报告 |
@@ -93,7 +93,7 @@ Z 层（抽象层级）                  权限（能做什么）
 | 权限 | 含义 | 典型 | 是否可 gate |
 |---|---|---|---|
 | **O observe** | 只读取数，不改状态 | inventory / audit 读取 / readiness read | 否 |
-| **A assess** | 只读出结论（findings / verdict） | 5 审计 / `aind-feature-assess` / 台账定级 | 否（可出建议） |
+| **A assess** | 只读出结论（findings / verdict） | 项目审计（`aind-project-audit`） / `aind-feature-assess` / 台账定级 | 否（可出建议） |
 | **P prepare** | 受控写自身产物，幂等 | env-ready 配置修复 / ledger 登记 / report render | 否 |
 | **X execute** | 在自身 scope 内推进状态 | qualify 提交推送 / tidy 固化 / machine provision | 否 |
 | **G gate** | 对另一对象的迁移放行 / 阻断 | merge gate / readiness gate / human selection | 是（流程专属） |
@@ -141,7 +141,7 @@ Z 层（抽象层级）                  权限（能做什么）
 
 | 环 | skill | 角色 |
 |---|---|---|
-| 定义 | `aind-requirement-harvest` / `aind-workitem-register` / 5 审计 | 采集 / 台账 / 审计传感器 |
+| 定义 | `aind-requirement-harvest` / `aind-workitem-register` / 项目审计（`aind-project-audit`） | 采集 / 台账 / 审计传感器 |
 | 实现 | `aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit` | 准出 / 判定 / 准入 |
 | 环境 | `aind-machine-provision` / `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | 基础设施 / 项目环境 / 回收 |
 | 发布 | 发布能力（未实现，见 `docs/reference/skill-map.md` 占位）/ `deploy/deploy.sh`（参考 adapter） | 发布 / 部署载体 |

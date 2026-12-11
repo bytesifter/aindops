@@ -29,7 +29,7 @@ Report = Envelope（共享） + Schema（按缝） + Content（流程）
 | test | 交付 ↔ 环境 | 入口 `test` | admit 门禁 | 每次运行 | `reports/test.md` |
 | governance | 环境内部 | `aind-env-tidy` | `aind-feature-discard` | 总览先落 → 结果补落 | `reports/governance.md` |
 | discard | 环境内部 | `aind-feature-discard` | 人 | 总览 + 结果 | `reports/discard.md` |
-| audit | 知识线 | 5 审计 | 人 / 流程 | 单次 | `reports/audit.md` |
+| audit | 知识线 | 项目审计（`aind-project-audit`） | 人 / 流程 | 单次 | `reports/audit.md` |
 | machine | 环境 ↔ 机器 | `aind-machine-provision` | `aind-env-diagnose` / 人 | 单次 | `reports/machine.md` |
 | readiness | 环境 ↔ 项目 | `aind-env-diagnose` | 人 | 单次 | `reports/readiness.md` |
 

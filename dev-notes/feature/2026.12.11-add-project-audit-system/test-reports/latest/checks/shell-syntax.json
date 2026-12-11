@@ -1,0 +1,10 @@
+{
+  "check": "shell-syntax",
+  "rc": 0,
+  "fingerprint_scheme": "aeba16f6acd1",
+  "code_fingerprint": "c40641990da6c44d09d1cd6a535f607200c3aad262b04ac80d26bbbbfb2a6f83",
+  "date": "2026-12-11",
+  "carrier": "10.126.126.1 (omen, machines/active=115)",
+  "cmd": "bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh",
+  "output": "(无输出，bash -n 语法检查通过)"
+}

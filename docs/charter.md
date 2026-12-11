@@ -27,7 +27,7 @@
 
 | 环 | 目的 | 触发 | 主要对象 | 负责 | 门 | 终态 | 现状 |
 |---|---|---|---|---|---|---|---|
-| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `aind-requirement-harvest` / `aind-workitem-register`；5 审计为传感器；`aind-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
+| **定义** | 把需求、问题、能力升级意图变成可执行的定义 | 需求提出、问题暴露、运营反馈、能力升级意图、技术债 | 需求 / 问题、方案、规范、skill、验收标准 | 人 + `aind-requirement-harvest` / `aind-workitem-register`；项目审计（`aind-project-audit`）为传感器；`aind-feature-qualify` / `admit` 在收口时回写需求 / 问题 | upstream / design / norm audit；人拍板 | 需求 / 方案被接受，或规范 / skill 固化 | 半建：结构与门已有，生产者 skill 缺 |
 | **实现** | 把已接受的定义变成可合并、可验证、可归档的变更 | 定义被接受，进入迭代 | change / 迭代 / 分支 / 证据 / master | `aind-feature-qualify` / `aind-feature-assess` / `aind-feature-admit`；入口提供测试 | 入口 / 三件套 / 证据；merge gate | master 已集成，临时对象已回收 | 已建 |
 | **环境** | 保持执行底座就绪，并回收残留 | 项目接入、机器变化、对象空闲、残留暴露 | 基础设施：机器 / runtime / registry / cluster / network / storage；项目环境：项目 / worktree / 分支 / 会话 / ns / 镜像 / Job / runtime | `aind-machine-provision`（基础设施，历史名“机器域”，仅 AINDops 自用）/ `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | 就绪门；人工确认 / 授权 | 就绪，或已回收 | 已建（基础设施 skill 仅 AINDops） |
 | **发布** | 把候选制品变成 AINDops 的已发布版本（发布能力未来可被其他产品借用发自己的版本） | 实现环产出候选制品，准备发版 | 制品 / 版本 / 发布审批 / 发布部署 / 回滚 | 发布能力（未实现）；`deploy/deploy.sh` 为参考 adapter | 发布审批；发布验证 | 已发布，或已回滚 | 未建 |
@@ -77,7 +77,7 @@
 | 运维 / 运营 | 运营环 | 监控、事故、运营反馈；反馈回定义环 |
 | 治理（F / D / 优先级） | 跨环台账 | 台账记录问题与需求，是传感器与账本，不是环 |
 | 分发（CLI / 规范 / skill） | 定义环产物 + 载体 | 规范 / skill 是定义环固化产物，CLI 是分发载体，不是环 |
-| 审计 | 传感器 | 5 审计只出结论，不构成环 |
+| 审计 | 传感器 | 项目审计（`aind-project-audit`）只出结论，不构成环 |
 | 测试 | 实现环证据 | 测试是实现环的门证据 |
 | 评测 | 定义环传感器 | 能力是否值得继续投入，由定义环消费评测结论 |
 
@@ -85,7 +85,7 @@
 
 **定义环（半建）**
 
-- 已建：需求 / 设计文档的结构与门禁；变更工作台；5 审计；需求采集与台账；迭代三件套起草（`aind-iteration-draft`，D-01 / D-02 / D-13 已交付）。
+- 已建：需求 / 设计文档的结构与门禁；变更工作台；项目审计（`aind-project-audit`）；需求采集与台账；迭代三件套起草（`aind-iteration-draft`，D-01 / D-02 / D-13 已交付）。
 - 缺：已派发需求的撤承接；能力升级意图的统一入口；评测闭环。
 - 注：需求与问题可以在实现环的 worktree 里被发现，经 `aind-feature-qualify` / `aind-feature-admit` 收口时回写定义环；迭代层的需求 / 方案文档由 `aind-iteration-draft` 起草。
 
@@ -107,7 +107,7 @@
 
 **运营环（模板已定义；未建）**
 
-- 使用运营未建：观测 AINDops 在所有安装处的使用行为（安装实例 / 使用行为 / 使用成本 / 使用事故 / 使用反馈）。碎片已存在：分发对象（installs / manifest / drift）、台账、5 审计、tidy、体积预算；宿主产品自身的线上运营不在范围。
+- 使用运营未建：观测 AINDops 在所有安装处的使用行为（安装实例 / 使用行为 / 使用成本 / 使用事故 / 使用反馈）。碎片已存在：分发对象（installs / manifest / drift）、台账、项目审计（`aind-project-audit`）、tidy、体积预算；宿主产品自身的线上运营不在范围。
 
 ## 八、范围
 

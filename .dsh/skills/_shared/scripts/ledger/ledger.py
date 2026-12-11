@@ -597,7 +597,7 @@ def accept(root: Path, candidate: dict) -> dict:
         checks["q1"] = f"证据指向 {pointer_target.split('/')[0]}/ 面——疑入规范 / 文档审计而非台账"
         return {
             "disposition": "暂缓",
-            "rationale": "Q1 范围归属：证据在规范 / 文档面，走 aind-norm-audit / aind-design-audit 复议（复议触发点 = 归属裁决）",
+            "rationale": "Q1 范围归属：证据在规范 / 文档面，走 aind-project-audit / aind-project-audit 复议（复议触发点 = 归属裁决）",
             "checks": checks, "lineage": None, "human_fields": ["范围归属裁决"],
         }
     checks["q1"] = "通过（证据在台账受理面）"

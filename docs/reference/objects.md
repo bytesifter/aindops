@@ -14,7 +14,7 @@
 
 | 对象类 | 对象 | 状态链 | 主 owner | 门 | 证据 |
 |---|---|---|---|---|---|
-| 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 5 审计 + openspec | upstream / design / norm | change 工件、审计报告 |
+| 知识 | 章程 / 架构 / 设计 / change / 迭代文档 / 文章 | 愿景 → 立项 → 变更 → 设计 → 归档 | 项目审计（`aind-project-audit`） + openspec | upstream / design / norm | change 工件、审计报告 |
 | 交付 | change / 迭代 / 分支 / 证据 / master / release | 开发 → 提交 → 验证 → 推送 → 门禁 → 合并 → 归档 → 集成 | `aind-feature-qualify` / `aind-feature-admit` | merge gate | `summary.json`、集成报告、指纹 |
 | 环境 | 基础设施对象 + 项目环境对象 | 裸机 → 就绪 → 装配 → 部署 → 运行 → 空闲 → 残留 → 回收 | `aind-machine-provision` / `aind-env-diagnose` / `aind-worktree-audit` / `aind-env-tidy` / `aind-feature-discard` / `aind-localenv-clean` | readiness / 授权 | 机器结果、就绪报告、治理报告、回收四态 |
 | 治理 | 问题 F / 需求 D / 里程 M / 任务 T / 优先级 | 发现 / 提出 → 查重 → 定级 → 派发 / 暂缓 → 关闭 | `aind-workitem-register` | 无（不是门禁） | `issues.md` / `backlog.md` / `milestones.md` / `tasks.md` / 报告 |
@@ -24,7 +24,7 @@
 
 - **对象**：章程、架构、设计、change、迭代文档、文章。
 - **状态链**：愿景 → 立项 → 变更 → 设计 → 归档。
-- **owner**：5 审计（只读传感器）+ openspec（外部工作台）；需求 / 问题文档回写由定义环负责。
+- **owner**：项目审计（`aind-project-audit`）（只读传感器）+ openspec（外部工作台）；需求 / 问题文档回写由定义环负责。
 - **门**：upstream / design / norm audit；doc triad；人拍板。
 - **证据**：change 工件、审计报告、文档状态、归档记录。
 - **终态**：归档或固化；不删除活文档，废弃走归档 / 旧代保留。

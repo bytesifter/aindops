@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """规范体系确定性一致性检查器（规范体系自带）
 
-归属：本脚本是「规范体系自带的一致性校验脚本」，供 aind-norm-audit Step 1 与收口套件
+归属：本脚本是「规范体系自带的一致性校验脚本」，供 aind-project-audit Step 1 与收口套件
       按绝对路径调用。其位置由根 AGENTS.md §六 的一行声明**唯一指定**（单一权威）。
       物理落点 `skills/_shared/tests/` 与既有守卫 `check_*.py` 同类（独立脚本、收口可跑）。
 
@@ -27,7 +27,7 @@ CHECKS = [
     ("norm-layer-membership", "① 层归属双向一致", "根 AGENTS.md §六.1 层归属单一权威"),
     ("norm-ref-exists", "② 规范引用目标存在", "根 AGENTS.md §六.4 引用格式"),
     ("norm-anchor-resolves", "② 章节锚可解析", "根 AGENTS.md §六.4 引用格式"),
-    ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 aind-norm-audit references/audit-standards.md）"),
+    ("norm-chapter-number", "④ 章号连续性", "④ 内部一致性（审计通用项口径，见 aind-project-audit references/norm-face.md）"),
     ("norm-metadata", "⑥ 元数据齐全且不重复", "根 AGENTS.md §六.2 元数据标准"),
     ("norm-type-metadata", "⑥ 类型元数据齐备（v3.0 类型面）", "根 AGENTS.md §六.2 元数据标准"),
     ("norm-bold-modal", "⑦ 无加粗承担模态", "根 AGENTS.md §六.3 模态标记统一"),
@@ -78,7 +78,7 @@ SHALL_MUST_EXEMPT_FILES = {"AGENTS-writing.md"}
 # 治理约束：清单显式维护（自动发现会误伤纯契约文档）；每条变更随 L1 任务同步。
 SKILL_STANDARDS = [
     ("aind-article-validate/references/red-lines.md", "lite"),
-    ("aind-design-audit/references/audit-standards.md", "lite"),
+    ("aind-project-audit/references/docs-face.md", "lite"),
     ("aind-env-diagnose/references/readiness-standards.md", "full"),
     ("aind-env-fix/references/readiness-standards.md", "full"),
     ("aind-env-warm/references/readiness-standards.md", "full"),
@@ -87,12 +87,12 @@ SKILL_STANDARDS = [
     ("aind-feature-abandon/references/abandon-standards.md", "full"),
     ("aind-feature-discard/references/discard-standards.md", "full"),
     ("aind-feature-qualify/references/verify-standards.md", "full"),
-    ("aind-implementation-audit/references/audit-standards.md", "lite"),
+    ("aind-project-audit/references/change-face.md", "lite"),
     ("aind-localenv-clean/references/cleanup-standards.md", "full"),
     ("aind-localenv-migrate/references/migration-standards.md", "full"),
     ("aind-machine-provision/references/machine-standards.md", "full"),
-    ("aind-norm-audit/references/audit-standards.md", "full"),
-    ("aind-upstream-audit/references/audit-standards.md", "lite"),
+    ("aind-project-audit/references/code-face.md", "full"),
+    ("aind-project-audit/references/norm-face.md", "lite"),
     # _shared 契约文档（align-skill-norm-pointer 任务 3.3 纳管）
     ("_shared/references/base-definition.md", "lite"),
     ("_shared/references/safety-redlines.md", "lite"),

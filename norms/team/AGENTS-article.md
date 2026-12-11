@@ -4,7 +4,7 @@
 > 类型：**规范正文**
 
 > **与 AGENTS-docs.md 的分工（按产物划分）**：宣传文章的骨架与内容质量权威在本文件（连贯正文结构、标题内容化、类型骨架）。
-> 类型骨架见本文 §3.2；程序项目 `docs/concepts/` 概念文档的类型身体权威在 `./norms/core/AGENTS-docs.md` §1.3；文档编写格式（markdown well-formed、目录结构）权威在 `./norms/core/AGENTS-docs.md`；两者按产物分工、互不替代，语义一致性由 aind-norm-audit 边界与重复维度复核。
+> 类型骨架见本文 §3.2；程序项目 `docs/concepts/` 概念文档的类型身体权威在 `./norms/core/AGENTS-docs.md` §1.3；文档编写格式（markdown well-formed、目录结构）权威在 `./norms/core/AGENTS-docs.md`；两者按产物分工、互不替代，语义一致性由 aind-project-audit 边界与重复维度复核。
 
 ## 一、三层模型
 
