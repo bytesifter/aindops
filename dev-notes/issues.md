@@ -14,6 +14,7 @@
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
 | F-205 | 规范 | docs 页脚「最后更新」落后于最后实质内容修订：fbcbeb73（2026-12-09）向三篇技术文档各新增「决策摘要」9-10 行，页脚仍 2026-11-22（差 17 天）；eb5dec1f（2026-12-10）改 quick-start 示例路径 1 行，页脚仍 2026-11-20（差 20 天） | `fbcbeb73`；`docs/technical/mode-system/README.md:110`；`docs/technical/assessment/README.md:55`；`docs/technical/report-renderer/README.md:44`；`docs/getting-started/quick-start.md:44`；`eb5dec1f` | 按页脚判断文档新旧得出错误结论（记录与事实不符）；check_docs.py 绿不覆盖时效面——属未检查面；同类内容变更持续发生，矛盾持续累积 | 44 [2,3,1,1,5] | P2 | 待修 | refresh-doc-footer-freshness（拟立；刷 4 篇页脚 + 在元数据权威处钉死「最后更新 = 最后实质修订」语义；源 = 审计检查 C1 首跑） |
+| F-206 | 规范 | 台账决策反转记录在关闭压缩时丢失：D-20 登记行曾明记「D-06 已拒绝，2026-11-18 成本侧裁决，本轮改判」，关闭提交 dbe51bbc 压缩依据列时删除该引用；现状 backlog.md:27（D-06 已拒绝）与 :31（D-20 已交付）零关联互相矛盾，D-06 理由句「3.x 以 mode 级声明 + checker 消解命令面问题」已被交付事实证伪仍留行内；ledger-contract 状态闭集无「改判」语义，close 压缩无保全台账交叉引用约束 | `dbe51bbc`；`dev-notes/backlog.md:27`；`dev-notes/backlog.md:31`；`dev-notes/feature/2026.11.19-skill-independence/README.md:16`；`dev-notes/feature/2026.11.19-skill-independence/design.md:23`；`norms/core/ledger-contract.md:13` | 权威源（台账）自相矛盾且无解决指针：只读台账者无法裁定「单 mode 化」决策现状，须翻 git 重建时间线；被证伪的成本论证仍以现行姿态可被未来决定引用；同类反转每次复发重复丢失 | 53 [4,2,3,1,2] | P1 | 待修 | ledger-reversal-linkage（拟立；三件 = 改判语义入 ledger-contract + close 压缩保全台账交叉引用 + D-06 行补改判注记；源 = 审计检查 C2 首跑） |
 
 
 
@@ -226,4 +227,4 @@
 
 
 **最后更新**：2026-12-11
-**版本**：e684
+**版本**：e685
