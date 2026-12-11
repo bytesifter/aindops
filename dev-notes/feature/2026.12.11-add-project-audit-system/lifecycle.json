@@ -1,0 +1,52 @@
+{
+  "iteration": "2026.12.11-add-project-audit-system",
+  "branch": "feature/add-project-audit-system",
+  "run_id": "20261211-qualify",
+  "objects": [
+    {
+      "object_id": "feat-commit",
+      "object_type": "commit",
+      "identity_value": "33325dff",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "commit",
+      "next_action": "test",
+      "evidence": "feat(audit): 项目审计家族合并——AGENTS-audit 矩阵 + aind-project-audit 单入口（13/13 任务）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "audit-loop-run-2026.12.11-project-audit-smoke",
+      "object_type": "report",
+      "identity_value": "dev-notes/analysis/2026.12.11-project-audit-smoke/README.md",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "collect",
+      "next_action": "report",
+      "evidence": "C1 25 候选（F-205 回归一致）；C6 46 候选；五态对账齐全",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "remote-ref",
+      "object_type": "remote-ref",
+      "identity_value": "origin/feature/add-project-audit-system",
+      "lifetime": "ephemeral",
+      "owner": "host",
+      "stage": "qualify",
+      "state": "pending",
+      "last_action": null,
+      "next_action": "push",
+      "evidence": "待分层表态确认后推送",
+      "blocked": "分层表态待人确认",
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
