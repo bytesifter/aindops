@@ -51,8 +51,8 @@
 
 | 目录 | commit message | 推送 | 备注 |
 |------|----------------|------|------|
-| M | `integrate: add-project-audit-system master 收口（合并 + 归档）` | 待填 | T1 结构提交：合并 + 归档产物随此提交入库 |
-| M | `docs(admit): 集成收口报告骨架 20261211-213711` | 待填 | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
+| M | `integrate: add-project-audit-system master 收口（合并 + 归档）` | 成功（ad7792c9） | T1 结构提交：合并 + 归档产物随此提交入库 |
+| M | `docs(admit): 集成收口报告骨架 20261211-213711` | 成功（f6faca1a，3a0e9c4f..f6faca1a 快进推送） | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
 
 - 发布判定：HEAD 领先 `origin/master` → `push origin master`；与提交解耦。
 - 提交范围校验：工作区改动 = 归档产物（openspec/changes 移入 archive/）+ 本报告目录，无超范围非证据类改动；[禁止] `git add -A`。
@@ -61,12 +61,14 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | 入口 `check --json` pass；`up` 幂等确保 ns `aindops-master`（零工作负载）；`down` 未暴露（入口 `--help` 实证）→ 记「竞争环境」，该轮耗时不可作基线；e2e recycle 自闭环回收 ns，验证后环境净态 |
+| unit | 已执行 | aindops 990/990 pass（0 失败 0 错误）；cli 129 pass + 2 skipped（0 失败 0 错误）；carrier=shared-runner；指纹 bd01868a |
+| integration（系统内） | 已执行 | systest/aindops 30/30 pass；carrier=shared-runner；指纹 bd01868a |
+| e2e | 已执行 | pass（build → up → check → smoke → recycle ×2 全动词演练 + 宿主侧入口契约校验，7 步 rc=0，187s）；指纹 bd01868a |
 
-- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，profile=delivery 三层全跑（integration-standards §八 / §十一）。目标机 = 115（`.dsh/machines/active`），隔离树 `~/.aindops/worktrees/andops/master-t2-<ts>` @ `origin/master`（本轮已推送 master），`env: auto`。
+- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，profile=delivery 三层全跑。T2 事实：目标机基线快进 3a0e9c4f → f6faca1a 后建隔离树（detached @ origin/master，工作区干净）；`check --json` pass；全部入口调用经同一显式 `EV_ROOT=<T2树>/dev-notes/governance/20261211-213711/evidence` / `EV_LATEST=.` 驱动；长动作三件顺序（`--async` → `wait --job` → `--collect --job`，判定只读 `summary.json`）；e2e 恒同步。
+- 收证回传验收（§8.2 三项）：① 闭集结构成立；② 21 件逐件 blob 相等（双端 sha256 清单 diff=0）；③ 目标机树 `git status --porcelain -uall` 证据外零漂移。
+- 覆盖强度：delivery 全层实跑；计划 systest/e2e `not_needed` 不继承（§3.1），T2 豁免表未落行。
 
 ### T2 豁免（独立人工确认）
 
@@ -79,6 +81,12 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`（2026-12-11 21:57 前后复跑） |
+| `check_norms.py .` | rc=0 | 参数 = 仓库根（integration-standards §8.4） |
+| `check_core_snapshot.py` | rc=0 | `[core-snapshot] OK（权威对拍；快照 19 件）` |
+| `check_skill_contracts.py` | rc=0 | 内容面审计 F7 的 merge 后旧名终检并入本复跑：四面 0 / 旧名 0 / 模态 0 / 章结构 0 命中 |
+
+- runs 外置先行：`runs_evidence.py externalize --repo . --keep 3` → to_externalize 1 / zips 1 / manifest_rows 3 / duplicates 0，exit 0。任一 checker 无红后才提交本证据（[禁止] 红树证据入库）。
 
 ## 生命周期对象清单
 
@@ -96,6 +104,12 @@
 | merge-commit | master-commit | 91d5c2dc（合并提交） | durable | repo | admit | kept | promote | null | `git log` 两父 3a0e9c4f + ec7b9490；worktree_merge_form postmerge verdict=ok | null | null | null |
 | archived-change | archived-change | archive/2026-12-11-add-project-audit-system | durable | repo | admit | archived | archive | null | `openspec archive --yes` Task status ✓ Complete；validate rc0 | null | null | null |
 | feature-evidence | test-evidence | dev-notes/feature/2026.12.11-add-project-audit-system/test-reports/latest/（13 件） | durable | repo | admit | kept | collect | null | 随 feature 分支合并入库（unit ×2 + checks ×7 + handle/report）；代码指纹 c4064199 | null | null | null |
+| t2-tree | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-20261211-213711 | ephemeral | machine | admit | pending-reclaim | test | reclaim | @f6faca1a detached；T2 四层证据收齐回传（21 件 blob 相等，见「master 集成验证结果」节尾） | null | null | null |
+| ns-master-t2 | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | reclaim | null | e2e recycle 自闭环回执；unit/systest Job 亦在此 ns 执行并收证即清 | null | null | null |
+| job-unit-aindops | job | andops-unit-aindops-bd01868a | ephemeral | machine | admit | reclaimed | collect | null | 收证回执（test --collect 完成，一次性域用后即清） | null | null | null |
+| job-unit-cli | job | andops-unit-cli-bd01868a | ephemeral | machine | admit | reclaimed | collect | null | 同上 | null | null | null |
+| job-systest-aindops | job | andops-systest-aindops-bd01868a | ephemeral | machine | admit | reclaimed | collect | null | 同上 | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261211-213711/evidence/（21 件） | durable | repo | admit | kept | collect | null | summary.json ×4 + runs/ 原始件 ×4 目，21 件 blob 相等回传；随 T2 证据提交入库 | null | null | null |
 
 - 单会话降级声明：本轮 admit 在 master 会话（lead）端到端执行；feature worktree 归属会话（qualify 侧，session-ff9db493）由本 skill 端到端归档（B 表 `archive-session`，executor=admit）后删除承载对象——非 §五.1「单会话模式」情形（两会话分属两树）。
 
