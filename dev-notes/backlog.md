@@ -68,5 +68,5 @@
 | D-51 | 已交付 | 台账条目前置复效与颗粒度约束——三面收束：① 「证据（短指针）」列无形态约束、登记 checker 无断言，台账结论不可机械复核（实测 233 条开放行中 19 | change=harden-ledger-entry-freshness；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-harden-ledger-entry-freshness | 2026-12-10 |
 
 
-**最后更新**：2026-12-10
-**版本**：e683
+**最后更新**：2026-12-11
+**版本**：e684

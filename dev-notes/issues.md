@@ -13,6 +13,7 @@
 
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
+| F-205 | 规范 | docs 页脚「最后更新」落后于最后实质内容修订：fbcbeb73（2026-12-09）向三篇技术文档各新增「决策摘要」9-10 行，页脚仍 2026-11-22（差 17 天）；eb5dec1f（2026-12-10）改 quick-start 示例路径 1 行，页脚仍 2026-11-20（差 20 天） | `fbcbeb73`；`docs/technical/mode-system/README.md:110`；`docs/technical/assessment/README.md:55`；`docs/technical/report-renderer/README.md:44`；`docs/getting-started/quick-start.md:44`；`eb5dec1f` | 按页脚判断文档新旧得出错误结论（记录与事实不符）；check_docs.py 绿不覆盖时效面——属未检查面；同类内容变更持续发生，矛盾持续累积 | 44 [2,3,1,1,5] | P2 | 待修 | refresh-doc-footer-freshness（拟立；刷 4 篇页脚 + 在元数据权威处钉死「最后更新 = 最后实质修订」语义；源 = 审计检查 C1 首跑） |
 
 
 
@@ -224,5 +225,5 @@
 | F-203 | 目标机 10.126.126.1 恢复可达；admit T2 重跑 unit/systest/static 全 pass | admit bef11ac6；T2 证据 dev-notes/governance/20261210-133103/evidence/；2026-12-10 | 2026-12-10 |
 
 
-**最后更新**：2026-12-10
-**版本**：e683
+**最后更新**：2026-12-11
+**版本**：e684
