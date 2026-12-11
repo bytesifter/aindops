@@ -1,20 +1,35 @@
-# Requirements（草案 · 待人确认分层表态）
+# 迭代需求：add-project-audit-system
 
-> 派生自 change `add-project-audit-system` proposal；分层表态 [必须] 由人确认（draft：aind-iteration-draft 口径）。
+- 分支：feature/add-project-audit-system
+- 批次：2026.12.11
+- change：`add-project-audit-system`（上游 = `openspec/changes/add-project-audit-system/proposal.md`）
 
-- **R-1（P0）** 审计规范唯一权威：`norms/core/AGENTS-audit.md` 承载对象模型（A/B/C + 双重身份 + HEAD 取数）、四谓词、全量检查矩阵（五组 29 格）、循环语义、域外排除、产出边界；checker 守卫（`check_norms` rc=0 已验）
-- **R-2（P0）** 审计面收敛：四家合规审计（norm / design / implementation / upstream）保真翻译为格子组并退役；审计面入口闭集 = `aind-project-audit` + `aind-article-validate`；retired-names 登记 + 活跃面 0 命中（`check_skill_contracts` rc=0 已验）
-- **R-3（P1）** 执行器 `aind-project-audit`：抽矩阵 → 选格（blocked 停跑入未检查面）→ 机械格跑脚本 / 语义格 AI 判 → 循环对账表五态 + 待登记清单；只读、[禁止] 写台账（SKILL.md 契约章齐备，`check_skill_contracts` 已验）
-- **R-4（P1）** 首批机械格可运行：C1 `footer_freshness.py`（F-205 回归一致）、C6 `tag_closeout.py`（46 候选，主干同步免核口径）+ 单测 7 通过
-- **R-5（P2）** 台账联动与预算：F-205 / F-206 保持待修；skill 面预算棘轮按合并理由 `--update`（`check_skill_budget` rc=0 已验）
+## 需求清单
 
-## 分层表态（待人确认）
+- **R-1（P0）审计规范唯一权威**：`norms/core/AGENTS-audit.md`（对象模型 A/B/C + 双重身份 + HEAD 取数、四谓词、全量矩阵五组 29 格、循环语义、域外排除、产出边界）
+- **R-2（P0）审计面收敛**：四家合规审计保真翻译为格子组并退役（norm→N、design→D、implementation→I、upstream→U）；审计面入口闭集 = `aind-project-audit` + `aind-article-validate`
+- **R-3（P1）执行器**：`aind-project-audit`（能力 · 只读发现）——抽矩阵 / 选格 / 机械格脚本 / 语义格 AI 判 / 循环对账表五态 / 待登记清单；只读不写台账
+- **R-4（P1）首批机械格**：C1 `footer_freshness.py`（F-205 回归锚）+ C6 `tag_closeout.py`（主干同步免核口径）+ 单测
+- **R-5（P2）联动与预算**：F-205 / F-206 保持待修；skill 面预算棘轮按合并理由 `--update`
 
-| 层 | 表态 | 说明 |
-|---|---|---|
-| 需求层 | 待确认 | R-1/R-2 为本迭代必达；R-3/R-4 为交付主体；R-5 为联动义务 |
-| 设计层 | 待确认 | 按 change design.md D1–D12 执行，无偏离 |
-| 实现层 | 待确认 | 13/13 任务完成（`openspec status`），全套 checker 绿 |
+## 优先级
+
+R-1 = R-2 = P0（本迭代存在理由）；R-3 = R-4 = P1（交付主体）；R-5 = P2（联动义务）。
+
+## 判据摘要
+
+- R-1：`check_norms.py .` rc=0；模态三档合规
+- R-2：`check_skill_contracts.py` rc=0（retired-names 活跃面 0 命中）；`check_core_snapshot` / `check_skill_copy_sync` rc=0
+- R-3：`check_skill_contracts` 章结构 / mode / 入口锚点 0 命中
+- R-4：单测 7 通过；C1 实跑与 F-205 四篇逐条一致（回归锚）
+- R-5：`check_skill_budget.py` rc=0（--update，理由见 change design.md Migration Plan）；台账 F-205 / F-206 保持待修
+
+技术决策与取舍见 [design.md](design.md)「决策摘要」；测试义务见 [test-plan.md](test-plan.md)「分层表态」。
+
+## 下游承接项
+
+- F-205 / F-206 修复：按台账「去向」列另行派发（`refresh-doc-footer-freshness` / `ledger-reversal-linkage`，均拟立）
+- 矩阵复议点：C5 / C11 与 N1 盘点、C7 白名单、BC1 立废、C6 tag 口径（首轮循环后复评）
 
 **最后更新**：2026-12-11
 **版本**：1.3.0
