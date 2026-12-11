@@ -13,6 +13,7 @@
 - 本轮合并：0 个分支（唯一候选 `feature/add-project-audit-system` 未过合并门禁：三件套仍是草案结构 + 测试计划无表态段 + 零证据，与分支尖端提交「分层表态待人确认」自洽）；未合并：1 个
 - 归档：0 个 change（零合并，无归档对象）；收口提交 / 发布：T1 报告骨架已提交并推送；T2 证据待集成验证后提交
 - 需要你处理 / 异常：无停止级异常；`add-project-audit-system` 交回 `aind-feature-qualify` 补准出功课（见「未合并（原因）」的 reverify 交接基座）；分支未推送属 git 状态类，由 qualify 固化链自愈，不计未合并原因
+- T2 追加：master 集成验证四层全绿（unit aindops 990/990 + cli 129+2skip、systest 30/30、e2e 全动词演练 pass，指纹 d9d4181，目标机 115 隔离树 @ 1b56734c）；证据 21 件回传验收（逐件 blob 相等）入库
 
 ## 合并门禁与合并
 
@@ -49,7 +50,7 @@
 
 | 目录 | commit message | 推送 | 备注 |
 |------|----------------|------|------|
-| M | `docs(admit): 集成收口报告骨架 20261211-203005` | 待填（T1 提交后回填结果） | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
+| M | `docs(admit): 集成收口报告骨架 20261211-203005` | 成功（1b56734c，7504a1b0..1b56734c） | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
 
 - 本轮无结构提交（零合并零归档，无主干结构变更）；发布 = 推送（`rev-list --count origin/master..master` > 0 时 `push origin master`，与提交解耦）。
 - 提交范围校验：工作区改动仅限本报告目录（`dev-notes/governance/20261211-203005/`），[禁止] `git add -A`。
@@ -58,12 +59,15 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | 入口 `check --json` pass（`{"overall":"pass"}`）；`up` 幂等确保 ns `aindops-master`（零工作负载）；`down` / `warm` 未暴露（入口 `--help` 实证）→ 分别记「竞争环境」/「不适用」；e2e recycle 自闭环回收 ns，验证后环境净态（探针复核 ns 无 `aindops-master`、全集群无 andops Job） |
+| unit | 已执行 | aindops 990/990 pass（0 失败 0 错误）；cli 129 pass + 2 skipped（0 失败 0 错误）；carrier=shared-runner；指纹 d9d4181 |
+| integration（系统内） | 已执行 | systest/aindops 30/30 pass；carrier=shared-runner；指纹 d9d4181 |
+| e2e | 已执行 | pass（build → up → check → smoke → recycle ×2 全动词演练 + 宿主侧入口契约校验，7 步 rc=0，188s）；指纹 d9d4181 |
 
-- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，profile=delivery 三层全跑（integration-standards §八 / §十一）；零合并不豁免 T2（先例 20261106-135234 同口径）。目标机 = 115（`.dsh/machines/active`），在隔离树 `~/.aindops/worktrees/andops/master-t2-<ts>` @ `origin/master` 执行，`env: auto`（`.dsh/aindops.yaml`）。
+- 集成验证在合并 / 归档 / 收口提交与发布**之后**执行，profile=delivery 三层全跑（integration-standards §八 / §十一）；零合并不豁免 T2（先例 20261106-135234 同口径）。目标机 = 115（`.dsh/machines/active`），在隔离树 `~/.aindops/worktrees/andops/master-t2-20261211-203005` @ `origin/master`（1b56734c）执行，`env: auto`（`.dsh/aindops.yaml`）。
+- T2 事实：目标机基线快进 ebaa4898 → 1b56734c 后建树（detached、工作区干净）；全部入口调用经同一显式 `EV_ROOT=<T2树>/dev-notes/governance/20261211-203005/evidence` / `EV_LATEST=.` 驱动（一轮一个证据目录）；长动作按三件顺序（`--async` 取句柄 → `wait --job` → `test --collect --job` 收证，判定只读 `summary.json`）；e2e 入口恒同步（`[禁止] --async`，整项目一份语义）。
+- 竞争环境注记：`down` 未暴露 → 环境隔离段缺位，**该轮耗时不可作基线**；`warm` 未暴露 → 记「不适用」。
+- 收证回传验收（§8.2 三项）：① 闭集结构 `evidence/<层>/<被测单位>/` + `evidence/e2e/` 成立；② 21 件逐件 blob 相等（双端 sha256 清单 diff=0）；③ 目标机隔离树 `git status --porcelain -uall` 在证据目录外零漂移。
 
 ### T2 豁免（独立人工确认）
 
@@ -80,6 +84,11 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
+| `check_issue_ledger.py` | rc=0 | `[issue-ledger] OK`（2026-12-11 20:40 前后复跑） |
+| `check_norms.py .` | rc=0 | 参数 = 仓库根（integration-standards §8.4） |
+| `check_core_snapshot.py` | rc=0 | `[core-snapshot] OK（权威对拍；快照 19 件）` |
+
+- runs 外置先行执行：`python skills/_shared/scripts/runs_evidence.py externalize --repo . --keep 3` → to_externalize 5 / existing_archives 98 / zips 3 / manifest_rows 18 / duplicates 0，exit 0。任一 checker 无红后才提交本证据（[禁止] 红树证据入库）。
 
 ## 生命周期对象清单
 
@@ -89,8 +98,15 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | feat-branch | feature-branch | feature/add-project-audit-system | ephemeral | repo | admit | active | gate | gate | 本报告「合并门禁与合并」表 + `worktree_merge_check.py` 输出（allowed=false） | null | null | null |
 | feat-worktree | local-worktree | .agents/worktrees/add-project-audit-system | ephemeral | repo | admit | active | gate | gate | `git worktree list`（分支检出中，工作区干净） | null | null | null |
+| t2-tree | target-worktree | ~/.aindops/worktrees/andops/master-t2-20261211-203005 | ephemeral | machine | admit | pending-reclaim | test | reclaim | @1b56734c detached；T2 全层证据收齐回传（见「master 集成验证结果」节尾） | null | null | null |
+| ns-master | k8s-ns | aindops-master | ephemeral | machine | admit | reclaimed | reclaim | null | e2e recycle 自闭环回执 + 探针（ns 清单无 aindops-master） | null | null | null |
+| job-unit-aindops | job | andops-unit-aindops-d9d4181d | ephemeral | machine | admit | reclaimed | collect | null | 收证回执（Job 清理：收证后即清）+ 全集群无 andops Job 探针 | null | null | null |
+| job-unit-cli | job | andops-unit-cli-d9d4181d | ephemeral | machine | admit | reclaimed | collect | null | 同上 | null | null | null |
+| job-systest-aindops | job | andops-systest-aindops-d9d4181d | ephemeral | machine | admit | reclaimed | collect | null | 同上 | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261211-203005/evidence/ | durable | repo | admit | kept | collect | null | summary.json ×4（unit×2 / systest / e2e）+ runs/ 原始件 ×2 目，21 件 blob 相等回传 | null | null | null |
 
 - 零合并轮：`gate` 未过 → 对象停该对象（closeout-orchestration §一失败处置），merge / archive / reclaim / handoff 前置全不满足，无终态动作可执行；两行 `active` = 在途迭代（feature-branch A 表 close_disposition「abandon（经授权，未合并且在途）」的未合并在途态），交回 `aind-feature-qualify` 重验后重新 `gate`。本轮无 host 对象纳入（执行入口会话 = 本会话，自不归档；feature worktree 归属会话未纳入本轮处置面）。
+- T2 行（t2-tree / ns-master / job×3 / t2-evidence）：T2 期间创建与消费的对象。ns 与 Job 经入口动词终态（`recycle` / 收证即清）；t2-tree 待证据 blob 入 master 后按 safety-redlines §三**通道 2**（blob-reachable 取证落报告 → 白名单 `git clean -fd` → `worktree remove`，全程无 `--force`）移除，终态见本节追加行；t2-evidence 随本笔 T2 证据提交入 durable master（`kept`）。残留 `aindops-feature-*` ns ×4 属其他在途迭代派生物，非本轮对象（不处理）。
 
 ## 未合并（原因）
 
