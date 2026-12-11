@@ -92,7 +92,7 @@ metadata:
 - `deploy/*` 实现缺陷 → 项目自身；本 skill 只读诊断形态。
 - 制品清理 → `aind-env-tidy`（经入口 `prune` · 人工确认）。
 - 收口 / 集成 / 看管 / 废弃 → `aind-feature-qualify` / `aind-feature-admit` / `aind-env-tidy` / `aind-feature-discard`。
-- 文档体系 / 实现自洽审计 → `aind-norm-audit` / `aind-implementation-audit` / `aind-design-audit`。
+- 文档体系 / 实现自洽审计 → `aind-project-audit` / `aind-project-audit` / `aind-project-audit`。
 
 ## 与共享模块的协作边界
 

@@ -68,7 +68,7 @@
 
 ## 五、边界：不消费他轮报告
 
-- [禁止] 读取 `aind-design-audit` / `aind-norm-audit` / `aind-implementation-audit` / `aind-upstream-audit` 的报告，[禁止] 调用这些 skill。
+- [禁止] 读取 `aind-project-audit` / `aind-project-audit` / `aind-project-audit` / `aind-project-audit` 的报告，[禁止] 调用这些 skill。
 - 证据全部**自采**；审计结论若需要，由调用方另行获取，本 skill 不引用、不复述。
 - 独立性优先于省事：无法自采证据时，记「证据不可得（原因）」，[禁止] 用他轮结论替代。
 

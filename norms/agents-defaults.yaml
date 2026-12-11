@@ -509,6 +509,10 @@ triggers:
       norms: ["norms/core/AGENTS-norm-authoring.md"]
     - match: "norms/**/AGENTS-*.md"
       norms: ["norms/core/AGENTS-norm-authoring.md"]
+    - match: "skills/aind-project-audit/**"
+      norms: ["norms/core/AGENTS-audit.md"]
+    - match: "dev-notes/analysis/**"
+      norms: ["norms/core/AGENTS-audit.md"]
 
 # ---- 准入轻量通道（change define-openspec-admission-criteria）----
 # 判据正文：norms/flow/AGENTS-workbench.md §一（唯一权威，§六.7）；本段只承载可迭代取值，

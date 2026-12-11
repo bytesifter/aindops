@@ -10,7 +10,7 @@
 
 - 「未收口」而非「未完成」：已完成未合并的现场（任务全勾、证据齐全）往往是最该先跑的——校准集锚点 `add-runner-go-image`（陷阱 1），对应看板分组「已完成待落地」。
 - 「未被 master 取代」：未合并不等于在途，被取代的留档不是在途工作——锚点 `feature/rebind-aindops-115-draft`（陷阱 2），对应双轴「值得？」的否决臂。
-- 象限与标注是**处置分类**，[禁止] 引入严重度 / 优先级分级（对齐 `../aind-norm-audit/` 纪律）。
+- 象限与标注是**处置分类**，[禁止] 引入严重度 / 优先级分级（对齐 `../aind-project-audit/` 纪律）。
 
 ## 二、判定流水线
 
@@ -219,7 +219,7 @@ E 清单只进证据附录「对账清单（E1-E4 / ns / 镜像）」，[禁止]
 （2026-11-06 定稿；家族惯例核对结论与裁决依据如下。）
 
 - **家族惯例对照**：
-  - 纯审计 skill（`../aind-norm-audit/` / `../aind-implementation-audit/`）：报告仅对话内输出，无落盘与提交义务——结论由人即时消费。
+  - 纯审计 skill（`../aind-project-audit/` / `../aind-project-audit/`）：报告仅对话内输出，无落盘与提交义务——结论由人即时消费。
   - 治理 / 废弃 skill（`../aind-env-tidy/references/governance-standards.md` §八 / `../aind-feature-discard/references/discard-standards.md` §六）：报告 [必须] 落盘并显式路径提交推送——其报告是对账基线与后续动作的输入，[必须] 可追溯。
   - 本 skill 介于两者之间：盘点只读，但报告是破坏性处置（tidy / discard）的**判定上游**，证据指针（提交号 / verdict / E 命中）[必须] 可追溯 → 按治理家族口径承担提交义务。
 - **落盘**：报告 [必须] 落盘至执行入口侧 `dev-notes/analysis/<YYYYMMDD>-worktree-audit-<主题>/report.md`（§七 报告口径；每次盘点一个日期主题子目录 + 固定文件名 `report.md`，判据 `./norms/core/AGENTS-docs.md` §1.8）。

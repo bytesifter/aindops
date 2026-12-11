@@ -36,11 +36,11 @@
 | 取值 | 审计能力 |
 |------|----------|
 | `code` | 无独立审计面（按 `norms/team/AGENTS-code.md` 的既有纪律）；本轮机器判定按「不适用（无 audit 面）」记，口径以 `./gate-rubric.md` 为准 |
-| `implementation` | `aind-implementation-audit`（对照真实代码与设计声明的自洽性） |
-| `upstream` | `aind-upstream-audit`（change 对上游设计的细化链完整性） |
+| `implementation` | `aind-project-audit`（对照真实代码与设计声明的自洽性） |
+| `upstream` | `aind-project-audit`（change 对上游设计的细化链完整性） |
 | `article` | `aind-article-validate` |
-| `norm` | `aind-norm-audit` |
-| `design` | `aind-design-audit` |
+| `norm` | `aind-project-audit` |
+| `design` | `aind-project-audit` |
 | `mixed` | 按命中面逐个调用 |
 
 [必须] 结论（findings / 判定板摘要 + 报告路径）写入本轮报告「内容面审计」小节，[禁止] 调而不记。**本表是 `**内容面**` 取值闭集与审计路由的唯一权威**；迭代页脚的声明义务与审计编排前置见 `./norms/core/AGENTS-docs.md` §1.8（该处只声明「要写」与调用时机，不复述本表取值）。

@@ -29,11 +29,8 @@
 | `aind-env-warm` | object | 当前项目（可分发） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
 | `aind-iteration-draft` | object | 当前项目（迭代目录须可解析，不唯一即停） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
 | `aind-article-validate` | object | 用户手动触发（当前项目内只读） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
-| `aind-design-audit` | object | 用户手动触发（当前项目根 / 指定文档） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
-| `aind-implementation-audit` | object | 用户手动触发（当前项目根） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
-| `aind-norm-audit` | object | 用户手动触发（规范体系所在项目根） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
+| `aind-project-audit` | object | 用户点名触发（项目根，只读） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
 | `aind-requirement-harvest` | object | 项目根（只读） | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
-| `aind-upstream-audit` | object | change 所在项目内 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
 | `aind-localenv-clean` | host | 本地执行主机（当前机器），agent 独跑 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
 | `aind-localenv-migrate` | host | 本地执行主机；[必须] 显式指定迁移目标 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |
 | `aind-machine-observe` | host | 仅 aindops 仓库内；对象 = `machines/` 声明机器 | 无（仅指认 + 指纹） | 报告 `entry_fingerprint` |

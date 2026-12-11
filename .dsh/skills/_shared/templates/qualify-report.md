@@ -67,7 +67,7 @@
 
 ## 内容面审计
 
-> 按迭代页脚 `**内容面**` 路由（判据 = `../../_shared/references/closeout-orchestration.md` §三）：`article` → `aind-article-validate` / `norm` → `aind-norm-audit` / `design` → `aind-design-audit` / `mixed` 逐个；`code` 面记「不适用（无 audit 面）」。结论 [必须] 落本节，[禁止] 调而不记。
+> 按迭代页脚 `**内容面**` 路由（判据 = `../../_shared/references/closeout-orchestration.md` §三）：`article` → `aind-article-validate` / `norm` → `aind-project-audit` / `design` → `aind-project-audit` / `mixed` 逐个；`code` 面记「不适用（无 audit 面）」。结论 [必须] 落本节，[禁止] 调而不记。
 
 | 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
 |----|----------|------|--------------------------|------|

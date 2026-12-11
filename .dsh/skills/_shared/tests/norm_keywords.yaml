@@ -4,7 +4,7 @@
 # 匹配语义：关键词出现行不含指针句（AGENTS-x.md 引用 / norms/ 路径 / §锚）→ 判复述回潮。
 # 收录口径（change `align-skill-norm-pointer` design D2）：规范判据专有名词优先；
 # 通用操作词（如「分支」「部署」「测试」）不收；运营期按误报个案调整本清单（配置迭代，
-# 不改守卫逻辑）。可判定代理的已知边界：漏杀由指针链健康检查与 aind-norm-audit 语义审计兜底。
+# 不改守卫逻辑）。可判定代理的已知边界：漏杀由指针链健康检查与 aind-project-audit 语义审计兜底。
 keywords:
   # ---- AGENTS-test.md（测试判据）----
   - { keyword: 替身边界, source: AGENTS-test.md, anchor: "§1.2" }

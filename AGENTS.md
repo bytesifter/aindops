@@ -45,6 +45,7 @@
 | 核心层 | `./norms/core/AGENTS-docs.md` | 文档类型与落点 + 变更-文档映射；三件套与报告路径见 `./norms/flow/` | 程序项目 |
 | 核心层 | `./norms/core/AGENTS-skill.md` | Skill 产物规范（分层边界 / 声明面 / 准入 / 校验 / 落地纪律） | 触发：开发 / 修改 `skills/` 下 skill |
 | 核心层 | `./norms/core/AGENTS-norm-authoring.md` | 规范写作判据（准入三问 / 事实纪律 / 引用方向 / 元数据 / 元规则增删流程的细则面） | 触发：新增 / 修改任一 `AGENTS-*.md` 规范正文，或裁决规范准入三问 |
+| 核心层 | `./norms/core/AGENTS-audit.md` | 项目审计规范（对象模型 / 谓词 / 检查矩阵 / 循环语义 / 产出边界） | 触发：审计作业（点名审计、审计 skill 开发、审计报告产出） |
 | 流程层 | `./norms/flow/AGENTS-workbench.md` | 变更工作台规范（工作树 / tasks 政策 / 阶段钩子 / 调用纪律） | 触发：变更工作台作业（propose / apply / 准出 / 准入 / 归档 / worktree 操作） |
 | 流程层 | `./norms/flow/AGENTS-deploy.md` | 开发/测试机部署域规范（入口目标机本地执行 · 分支派生 / 目录约定 / 就绪三态） | 触发：开发 / 修改项目 `deploy/`，或运行收口 / 看管 / 废弃 skill |
 | 流程层 | `./norms/flow/AGENTS-priority.md` | 工作项优先级打分判据（五维标签制 + 总分 / 保底 / 分带 + 记法与取数协议） | 触发：登记问题、定级需求、排批次 |
@@ -102,7 +103,7 @@
 - [禁止] 复制权威源内容：不得复制规范体系或 config.yaml context 已有内容（目录结构、放置规则、约定、禁止模式等）
 - **保持精简**：仅含权威源指向与权威源未覆盖的项目特有信息
 
-对根 `AGENTS.md` 的合规校验由 `aind-design-audit` skill 按本条款执行。
+对根 `AGENTS.md` 的合规校验由 `aind-project-audit` 文档面组（D1–D3，见 `./norms/core/AGENTS-audit.md` §三）按本条款执行。
 
 ## 四、使用方式
 
@@ -162,5 +163,5 @@
 9. **规范与变更工作台边界**：`openspec/` 仅作变更工作台，不设 specs；内容落点见 `./norms/core/AGENTS-norm-authoring.md` §一。
 10. **引用化原则**：[禁止]复述开源 / 官方标准正文，须引用权威源（附链接）+ 只收团队增量；工具已强制的规则不写进规范。
 
-**最后更新**：2026-12-09
-**版本**：4.18
+**最后更新**：2026-12-11
+**版本**：4.19

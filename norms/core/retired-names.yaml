@@ -205,6 +205,18 @@ retired:
   - old: and-worktree-audit
     new: aind-worktree-audit
     since: 2026-11-30
+  - old: aind-norm-audit
+    new: aind-project-audit
+    since: 2026-12-11
+  - old: aind-design-audit
+    new: aind-project-audit
+    since: 2026-12-11
+  - old: aind-implementation-audit
+    new: aind-project-audit
+    since: 2026-12-11
+  - old: aind-upstream-audit
+    new: aind-project-audit
+    since: 2026-12-11
 
 allow:
   - path: cli/src/opencode.ts
@@ -244,3 +256,11 @@ allow:
     reason: 台账自身，包含全部旧名
   - path: norms/core/AGENTS-writing.md
     reason: §11.3 旧词映射表需提及旧词本身（收敛权威）
+  - path: skills/aind-project-audit/references/norm-face.md
+    reason: 历史溯源（迁移来源记录，审计家族合并 change）
+  - path: skills/aind-project-audit/references/docs-face.md
+    reason: 历史溯源（迁移来源记录，审计家族合并 change）
+  - path: skills/aind-project-audit/references/code-face.md
+    reason: 历史溯源（迁移来源记录，审计家族合并 change）
+  - path: skills/aind-project-audit/references/change-face.md
+    reason: 历史溯源（迁移来源记录，审计家族合并 change）

@@ -109,7 +109,7 @@
 
 | 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
 |------|--------|-----------|------|----------|
-| <迭代目录名> | article / norm / design / mixed | aind-article-validate / aind-norm-audit / aind-design-audit | <findings 数 / 判定板摘要 / 豁免理由> | <路径> |
+| <迭代目录名> | article / norm / design / mixed | aind-article-validate / aind-project-audit / aind-project-audit | <findings 数 / 判定板摘要 / 豁免理由> | <路径> |
 
 ## 异常
 

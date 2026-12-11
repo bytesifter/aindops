@@ -93,7 +93,7 @@ metadata:
 - 受控废弃（对未合并现场执行删除）→ `aind-feature-discard`。
 - feature 侧开发后准出 / 合入 master → `aind-feature-qualify`。
 - master 侧准入收口 / 归档 → `aind-feature-admit`。
-- 机器域供给 / 修复 / 观测 → `aind-machine-provision`；openspec change 上游审计 → `aind-upstream-audit`；规范体系审计 → `aind-norm-audit`。
+- 机器域供给 / 修复 / 观测 → `aind-machine-provision`；openspec change 上游审计 → `aind-project-audit`；规范体系审计 → `aind-project-audit`。
 
 ## 与共享模块的协作边界
 

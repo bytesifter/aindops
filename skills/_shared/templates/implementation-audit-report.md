@@ -1,6 +1,6 @@
-# 实现侧审计报告模板（aind-implementation-audit）
+# 实现侧审计报告模板（aind-project-audit）
 
-本模板是**实现侧审计报告结构的唯一权威**（`aind-implementation-audit` 的 `references/audit-standards.md` 报告口径只定义规则，结构以本文件为准）。报告分两种形态：**审计报告**（声明抽取门禁通过时）与**声明中断报告**（门禁命中时，只输出声明问题清单、不审计代码）。
+本模板是**实现侧审计报告结构的唯一权威**（`aind-project-audit` 的 `references/audit-standards.md` 报告口径只定义规则，结构以本文件为准）。报告分两种形态：**审计报告**（声明抽取门禁通过时）与**声明中断报告**（门禁命中时，只输出声明问题清单、不审计代码）。
 
 **受众面**（三面定义见 `norms/core/AGENTS-writing.md` §11.1）：**人读面** = 各区标题；**交接面** = 两种报告形态的固定列语义（判定态取值与声明位置格式见 standards，[禁止] 改名）；机器读面 = 无。
 
@@ -22,9 +22,9 @@
 
 ## 填写规则
 
-- 按声明源分组；判定态取值语义、修改方向语气、分级禁令以 `aind-implementation-audit/references/audit-standards.md` 报告口径为唯一权威，[禁止] 在本模板复述。
+- 按声明源分组；判定态取值语义、修改方向语气、分级禁令以 `aind-project-audit/references/audit-standards.md` 报告口径为唯一权威，[禁止] 在本模板复述。
 - 每条 finding [必须] 引声明源位置（文件+位置）而非纯判定，允许人工覆核。
 
 ## 版本记录
 
-- 2026-11-08：初版（从 `aind-implementation-audit/references/audit-standards.md` 报告口径抽出两种形态的分区与列语义）
+- 2026-11-08：初版（从 `aind-project-audit/references/audit-standards.md` 报告口径抽出两种形态的分区与列语义）

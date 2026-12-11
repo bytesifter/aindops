@@ -23,12 +23,13 @@ project            ── <项目>/norms/project/ ── 随项目走（aind upd
 | 主题 | 权威文件 | 层 | 加载条件 | 主要消费方 |
 |---|---|---|---|---|
 | 语言政策 | `./norms/core/AGENTS-writing.md` | core | 无条件（横切） | 全部产物；`check_norms` 语言检查 |
-| 项目类型判定 | `./norms/core/AGENTS-project.md` | core | 无条件（横切） | 进入项目第一步；aind-design-audit |
+| 项目类型判定 | `./norms/core/AGENTS-project.md` | core | 无条件（横切） | 进入项目第一步；aind-project-audit |
 | 名词索引 | `./norms/core/AGENTS-glossary.md` | core | 无条件（横切） | 术语查表 |
 | 测试对象与分层 | `./norms/core/AGENTS-test.md` | core | 程序项目 | aind-feature-qualify / admit（证据）；aind-feature-assess |
-| 文档类型与落点 | `./norms/core/AGENTS-docs.md` | core | 程序项目 | aind-design-audit；aind-feature-qualify（三件套） |
-| skill 产物形态 | `./norms/core/AGENTS-skill.md` | core | 触发：开发 / 修改 `skills/` | aind-norm-audit；check_skill_contracts |
-| 规范写作判据 | `./norms/core/AGENTS-norm-authoring.md` | core | 触发：写 / 改 `AGENTS-*.md`，或裁决规范准入 | 规范作者；aind-norm-audit |
+| 文档类型与落点 | `./norms/core/AGENTS-docs.md` | core | 程序项目 | aind-project-audit；aind-feature-qualify（三件套） |
+| skill 产物形态 | `./norms/core/AGENTS-skill.md` | core | 触发：开发 / 修改 `skills/` | aind-project-audit；check_skill_contracts |
+| 规范写作判据 | `./norms/core/AGENTS-norm-authoring.md` | core | 触发：写 / 改 `AGENTS-*.md`，或裁决规范准入 | 规范作者；aind-project-audit |
+| 项目审计（对象 / 谓词 / 矩阵 / 循环） | `./norms/core/AGENTS-audit.md` | core | 触发：审计作业（点名审计、审计 skill 开发、审计报告产出） | aind-project-audit |
 | 工作台流程 | `./norms/flow/AGENTS-workbench.md` | flow | 触发：openspec 操作 | 全部 change 操作 |
 | 部署域 | `./norms/flow/AGENTS-deploy.md` | flow | 触发：修改 `deploy/` / 收口链 | aind-feature-qualify / admit / tidy / discard；aind-machine-* |
 | 工作项定级 | `./norms/flow/AGENTS-priority.md` | flow | 触发：登记 / 定级 / 排批次 | aind-workitem-register / grade / dispatch / close |
@@ -98,6 +99,6 @@ project            ── <项目>/norms/project/ ── 随项目走（aind upd
 - 新增 / 删除 / 改名规范文件时，同批改：根 `AGENTS.md` §二、`norms/` 目录、本文；漏改由 `check_norm_map.py` 报红。
 - 本文只做索引：不复述规则正文，不复制 §二 的成员全表（成员以 §二 为准）。
 
-**最后更新**：2026-12-09
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[`../../AGENTS.md`](../../AGENTS.md) §二、[`../reference/contracts/README.md`](contracts/README.md)（契约族导航）、[`../../cli/README.md`](../../cli/README.md)

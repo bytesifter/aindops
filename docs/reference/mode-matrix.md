@@ -2,7 +2,7 @@
 
 ## 1. 定位与读者
 
-- **本文**：29 个 `aind-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
+- **本文**：26 个 `aind-*` skill 的 **skill × mode × 环** 查表，也是本仓唯一的 skill × mode 清单；mode schema 见 [`../technical/mode-system/README.md`](../technical/mode-system/README.md)。
 - **读者**：操作者、维护者。
 - **不覆盖**：各 mode 行为见 `SKILL.md`。
 
@@ -28,10 +28,7 @@
 | aind-feature-inspect | inspect | 能力 | 环境 | 环境 | — |
 | aind-localenv-clean | clean | 流程 | 环境 | 环境.本地 | 已清理 / 风险+提权 |
 | aind-localenv-migrate | migrate | 流程 | 环境 | 环境.本地 | 已迁移 / 风险+提权 |
-| aind-norm-audit | audit | 能力 | 全环 | 知识 | — |
-| aind-design-audit | audit | 能力 | 全环 | 知识 | — |
-| aind-implementation-audit | audit | 能力 | 全环 | 知识 | — |
-| aind-upstream-audit | audit | 能力 | 全环 | 知识 | — |
+| aind-project-audit | audit | 能力 | 全环 | 知识 | — |
 | aind-article-validate | validate | 能力 | 全环 | 知识 | — |
 | aind-workitem-register | register | 能力 | 全环 | 治理 | — |
 | aind-workitem-grade | grade | 能力 | 全环 | 治理 | — |
