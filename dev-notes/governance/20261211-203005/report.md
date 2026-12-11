@@ -104,6 +104,7 @@
 | job-unit-cli | job | andops-unit-cli-d9d4181d | ephemeral | machine | admit | reclaimed | collect | null | 同上 | null | null | null |
 | job-systest-aindops | job | andops-systest-aindops-d9d4181d | ephemeral | machine | admit | reclaimed | collect | null | 同上 | null | null | null |
 | t2-evidence | test-evidence | dev-notes/governance/20261211-203005/evidence/ | durable | repo | admit | kept | collect | null | summary.json ×4（unit×2 / systest / e2e）+ runs/ 原始件 ×2 目，21 件 blob 相等回传 | null | null | null |
+| t2-tree | target-worktree | ~/.aindops/worktrees/andops/master-t2-20261211-203005 | ephemeral | machine | admit | reclaimed | reclaim | null | t2-tree 行终态推进（§4.3，T2 追加）：safety-redlines §三通道 2——22 件取证全 blob-reachable（见下方取证清单）→ 白名单 `git clean -fd -- dev-notes/governance/20261211-203005` → `git worktree remove` rc=0（无 `--force`）→ 终态核查（worktree 注册 grep=0 / 目录 grep=0） | null | null | null |
 
 - 零合并轮：`gate` 未过 → 对象停该对象（closeout-orchestration §一失败处置），merge / archive / reclaim / handoff 前置全不满足，无终态动作可执行；两行 `active` = 在途迭代（feature-branch A 表 close_disposition「abandon（经授权，未合并且在途）」的未合并在途态），交回 `aind-feature-qualify` 重验后重新 `gate`。本轮无 host 对象纳入（执行入口会话 = 本会话，自不归档；feature worktree 归属会话未纳入本轮处置面）。
 - T2 行（t2-tree / ns-master / job×3 / t2-evidence）：T2 期间创建与消费的对象。ns 与 Job 经入口动词终态（`recycle` / 收证即清）；t2-tree 待证据 blob 入 master 后按 safety-redlines §三**通道 2**（blob-reachable 取证落报告 → 白名单 `git clean -fd` → `worktree remove`，全程无 `--force`）移除，终态见本节追加行；t2-evidence 随本笔 T2 证据提交入 durable master（`kept`）。残留 `aindops-feature-*` ns ×4 属其他在途迭代派生物，非本轮对象（不处理）。
@@ -149,3 +150,32 @@
 ## 图例
 
 - 短把手：M = D:\code\andops（master worktree 完整路径只在图例出现一次）。
+
+### 附录：T2 树回收取证清单（safety-redlines §三通道 2，path | blob | proof）
+
+> 取证时刻：2026-12-11 20:5x（目标机 fetch 至 origin/master=f0d1b1e3 后）；22 件 = 21 件未跟踪证据件 + 1 件跟踪文件（report.md，T1 骨架随 1b56734c 已入库）；proof 全部 `blob-reachable`（blob 在 `git rev-list --objects --all` 可达集内）。
+
+```text
+dev-notes/governance/20261211-203005/report.md | e141c1defff6c5cb3fd9f0cb1f34c9a06615ee68 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/systest/aindops/report.md | 99535dc549de02d27a4a3f9ff8e112e7a87340d8 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/systest/aindops/summary.json | 57ea63c78a5a7a462a561d15cf19f1f5d5f5d14b | blob-reachable
+dev-notes/governance/20261211-203005/evidence/systest/aindops/.handle | e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/unit/aindops/report.md | e7b786f06607d6e18c5efe411bd7c6200b15c25a | blob-reachable
+dev-notes/governance/20261211-203005/evidence/unit/aindops/summary.json | ef7f832fd577a99aca03db028b42e2562782265e | blob-reachable
+dev-notes/governance/20261211-203005/evidence/unit/aindops/.handle | e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/unit/cli/report.md | 5badae35928454d50651ab5e32d41e8aedde9426 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/unit/cli/summary.json | 47fcf5f7ea8a843cdac9e1e644d758eb03188e79 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/unit/cli/.handle | e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203322-d9d4181/unit/aindops/junit.xml | e2e01dd9b924b93e9356d68176495253eddb94f8 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203322-d9d4181/unit/aindops/rc.txt | 178421975c6f5cf5a63972cb8b02f02f7e1d1c57 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203322-d9d4181/unit/aindops/summary.json | ef7f832fd577a99aca03db028b42e2562782265e | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203328-d9d4181/unit/cli/junit.xml | 61d1822b32005a6636d5acaf1e43cabc18141245 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203328-d9d4181/unit/cli/rc.txt | 178421975c6f5cf5a63972cb8b02f02f7e1d1c57 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203328-d9d4181/unit/cli/summary.json | 47fcf5f7ea8a843cdac9e1e644d758eb03188e79 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203404-d9d4181/systest/aindops/rc.txt | 178421975c6f5cf5a63972cb8b02f02f7e1d1c57 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203404-d9d4181/systest/aindops/suites.rc | ca05ade03c99fb006de92ca658b0682cac21e493 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203404-d9d4181/systest/aindops/summary.json | 57ea63c78a5a7a462a561d15cf19f1f5d5f5d14b | blob-reachable
+dev-notes/governance/20261211-203005/evidence/runs/20261211-203723-d9d4181/e2e/summary.json | 6e5553280b320eb137c6cac09f469a0d8657bf6a | blob-reachable
+dev-notes/governance/20261211-203005/evidence/e2e/report.md | 680708fe863d8f5cc95dc298953c24efd3e662e8 | blob-reachable
+dev-notes/governance/20261211-203005/evidence/e2e/summary.json | 6e5553280b320eb137c6cac09f469a0d8657bf6a | blob-reachable
+```
