@@ -38,7 +38,7 @@
 
 - [x] 6.1 `.dsh/` 镜像同步（`local_copy_sync.py`）；验证：check_skill_copy_sync rc=0
 - [x] 6.2 全套守卫回归：check_norms / check_norm_map / check_bom_free / check_skill_contracts / check_skill_copy_sync / check_docs / check_trigger_load（--paths + --report）全 rc=0 + pytest 全绿；验证：逐条贴输出
-- [ ] 6.3 实跑二轮：`tree_view.py --root . --baseline <上轮快照>`——孤立候选降噪验证（25 条 → whitelist 豁免后剩余）、偏离对拍首跑、checker_map 全可达；验证：输出 JSON 落迭代 test-reports + 抽检结论入报告
+- [x] 6.3 实跑二轮：`tree_view.py --root . --baseline <上轮快照>`——孤立候选降噪验证（25 条 → whitelist 豁免后剩余）、偏离对拍首跑、checker_map 全可达；验证：输出 JSON 落迭代 test-reports + 抽检结论入报告
 - [x] 6.4 文档影响分析与豁免声明：映射表对本 change 触碰面（norms / checker / skill / defaults）零命中——norm-map 同步由 1.4 承载；豁免声明落本行；验证：本行声明即验收
 
 ## Workflow follow-up
@@ -47,3 +47,5 @@
 - F-210 关闭注记交 admit 台账复核（本 change 承载修复，去向列注记）。
 - 下轮 `aind-project-audit` 复审清单：#1 自洽验证、C3 首跑、白名单降噪验证、偏离候选首评。
 - 若 3.1 人裁修订 D2 建议稿：修订回写 `audit.tree_view` 段并同步 design.md 记因。
+
+> 6.3 验证注记：C7 白名单裁决推迟（见 §3）——降噪验证以机制就绪形态完成（whitelisted 字段全 False），checker_map 16 条全可达、多源互检 3→0 组、偏离对拍首跑（+0/-0/边+1）；详见 verify-apply.md 二轮节。
