@@ -1,0 +1,83 @@
+{
+  "scope": "iteration",
+  "iteration": "2026.12.12-iterate-audit-capability",
+  "branch": "feature/iterate-audit-capability",
+  "run_id": "20261212-qualify",
+  "objects": [
+    {
+      "object_id": "feat-commit-engine",
+      "object_type": "commit",
+      "identity_value": "ac648b63",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "commit",
+      "next_action": "test",
+      "evidence": "树视图引擎二轮 + checker_map 主题解析全可达 + C5 三源同值（tree_view 18 用例）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "iteration-docs",
+      "object_type": "iteration-docs",
+      "identity_value": "dev-notes/feature/2026.12.12-iterate-audit-capability/",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": null,
+      "next_action": "gate",
+      "evidence": "README 身份锚（change 清单两项）+ 三件套（requirements 9 需求 / design D1-D8 / test-plan 三层表态）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "audit-report-r1",
+      "object_type": "report",
+      "identity_value": "dev-notes/analysis/2026.12.11-project-audit/README.md",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "collect",
+      "next_action": "report",
+      "evidence": "全量 25 格判定 + 五态对账 + 待登记清单（F-210/F-211/D-53 供弹，F-205 扩面并入）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "test-evidence-latest",
+      "object_type": "test-evidence",
+      "identity_value": "dev-notes/feature/2026.12.12-iterate-audit-capability/test-reports/latest/",
+      "lifetime": "durable",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "collect",
+      "next_action": "report",
+      "evidence": "checks 七守卫 rc=0 + tree-view/r2 偏离对拍首跑 + verify-apply.md（checker_map 16 全可达 / 互检 0 diff）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "remote-ref",
+      "object_type": "remote-ref",
+      "identity_value": "origin/feature/iterate-audit-capability",
+      "lifetime": "ephemeral",
+      "owner": "host",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": null,
+      "next_action": "push",
+      "evidence": "待分层证据提交后推送",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
