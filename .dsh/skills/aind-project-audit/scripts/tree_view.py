@@ -16,6 +16,7 @@
 
 import argparse
 import collections
+import fnmatch
 import json
 import re
 import sys
@@ -29,6 +30,7 @@ INDEX_SOURCES = ("docs/reference/norm-map.md",)
 RE_SKILL_COUNT = re.compile(r"([0-9]+)\s*个\s*`aind-\*`\s*skill")
 RE_PLACEHOLDER = re.compile(r"未实现|占位|未建")
 RE_CHAR = re.compile(r"[^\w\u4e00-\u9fff]+")
+RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
 
 ROOT_EXEMPT = ("AGENTS.md", "README.md", "docs/charter.md", "docs/README.md")
 ROOT_EXEMPT_PREFIX = ("docs/architecture/",)
@@ -37,6 +39,7 @@ DEFAULT_CONFIG = {
     "shingle_similarity": 0.35,
     "shingle_ngram": 3,
     "candidate_pool_cap": 60,
+    "whitelist_patterns": [],
     "scan_scope": ["norms/", "docs/", "skills/", "cli/", "deploy/",
                    "AGENTS.md", "README.md"],
     "exclude": ["dev-notes/", "openspec/", "articles/", ".dsh/"],
@@ -83,6 +86,12 @@ def load_config(root: Path):
         m = re.match(r"\s*-\s*\"?([^\"#]+?)\"?\s*(?:#.*)?$", l)
         if m and cur_list:
             cfg[cur_list].append(m.group(1).strip())
+    mw = re.search(r"(?ms)^    whitelist:\s*$(.*?)(?=^    \S|\Z)", text)
+    if mw:
+        cfg["whitelist_patterns"] = re.findall(r'pattern:\s*"([^"]+)"', mw.group(1))
+    mb = re.search(r'(?ms)^    baseline:\s*$.*?date:\s*"?([\d-]+)"?', text)
+    if mb:
+        cfg["baseline_date"] = mb.group(1)
     return cfg, "defaults"
 
 
@@ -171,11 +180,13 @@ def mapping_edges(root: Path, node_set: set):
             continue
         row = cells[0]
         cell = cells[-1]
+        if "<" in cell:
+            continue  # 占位模式行（如 <YYYY.MM.DD>-<迭代>），非具体路径，不作断层判定
         toks = re.findall(r"[\w.\-/]+\.(?:md|py|yaml|yml|json|ps1|sh|mjs)", cell)
         rem = cell
         for tok in toks:
             rem = rem.replace(tok, " ")
-        toks.extend(re.findall(r"[\w.\-]+/", rem))
+        toks.extend(re.findall(r"(?:[\w.\-]+/)+", rem))
         for t in toks:
             if t.endswith("/"):
                 if not (root / t).is_dir():
@@ -201,8 +212,11 @@ def config_decl_diff(root: Path, cfg: dict):
             "existing_undeclared": sorted(existing - declared)}
 
 
-def orphan_scan(nodes: list, in_degree: dict, root: Path) -> list:
+def orphan_scan(nodes: list, in_degree: dict, root: Path,
+                whitelist_patterns: tuple = ()) -> list:
     retired = _read(root / "norms" / "core" / "retired-names.yaml") or ""
+    old_keys = {x.strip().strip('"')
+                for x in re.findall(r"(?m)^\s*- old:\s*(.+)$", retired)}
     out = []
     for n in nodes:
         if n in ROOT_EXEMPT or n.startswith(ROOT_EXEMPT_PREFIX):
@@ -211,9 +225,13 @@ def orphan_scan(nodes: list, in_degree: dict, root: Path) -> list:
         if deg:
             continue
         text = _read(root / n) or ""
-        placeholder = bool(RE_PLACEHOLDER.search(text)) or (n in retired)
+        m = re.match(r"skills/([^/]+)/", n)
+        base = m.group(1) if m else Path(n).stem
+        placeholder = bool(RE_PLACEHOLDER.search(text)) or (base in old_keys)
+        whitelisted = any(fnmatch.fnmatch(n, pat) for pat in whitelist_patterns)
         out.append({"node": n, "in_degree": 0, "placeholder": placeholder,
-                    "finding": not placeholder})
+                    "whitelisted": whitelisted,
+                    "finding": not placeholder and not whitelisted})
     return out
 
 
@@ -225,9 +243,16 @@ def multi_source(root: Path):
         s1 = set()
     else:
         s1 = set(RE_NORM_REF.findall(agents))
+        # 路由表 <lang> 泛型行展开（枚举 → 具体路径，缺文件者入 diff = 真阳性）
+        for m in re.finditer(
+                r"`(?:\./)?(norms/team/AGENTS-code-<lang>\.md)`（([^）]*)）", agents):
+            for lang in (x.strip() for x in m.group(2).split("/") if x.strip()):
+                s1.add(f"norms/team/AGENTS-code-{lang}.md")
+        s1 = {p for p in s1 if "<lang>" not in p}
     norms_dir = root / "norms"
     if norms_dir.is_dir():
-        s2 = {p.relative_to(root).as_posix() for p in norms_dir.rglob("*.md")}
+        s2 = {p.relative_to(root).as_posix() for p in norms_dir.rglob("*.md")
+              if p.name != "README.md"}  # 目录级 README = 说明页，不属层成员
     else:
         degraded.append("norms/ 目录缺失")
         s2 = set()
@@ -246,11 +271,25 @@ def multi_source(root: Path):
             diffs.append({"pair": [an, bn], "only_in_a": only_a,
                           "only_in_b": only_b,
                           "detail": f"{an} 独有 {only_a}；{bn} 独有 {only_b}"})
-    mm = _read(root / "docs" / "reference" / "mode-matrix.md")
     sm = root / "skills"
-    actual = (len([d for d in sm.iterdir()
-                   if d.is_dir() and d.name.startswith("aind-")])
-              if sm.is_dir() else 0)
+    entries = ([d for d in sm.iterdir() if d.is_dir() and d.name.startswith("aind-")]
+               if sm.is_dir() else [])
+    actual = len(entries)
+    dirs = sorted(d.name for d in entries)
+    smap = _read(root / "docs" / "reference" / "skill-map.md")
+    sm_declared = set()
+    if smap is not None:
+        sec = re.search(r"(?ms)^## 3\..*?(?=^## |\Z)", smap)
+        if sec:
+            sm_declared = set(re.findall(r"aind-[\w-]+", sec.group(0)))
+        only_a, only_b = sorted(sm_declared - set(dirs)), sorted(set(dirs) - sm_declared)
+        if only_a or only_b:
+            diffs.append({"pair": ["skill-map §3", "skills/ 目录"],
+                          "only_in_a": only_a, "only_in_b": only_b,
+                          "detail": f"skill-map §3 独有 {only_a}；skills/ 目录独有 {only_b}"})
+    else:
+        degraded.append("docs/reference/skill-map.md 缺失")
+    mm = _read(root / "docs" / "reference" / "mode-matrix.md")
     m = RE_SKILL_COUNT.search(mm) if mm else None
     if mm is None or not m:
         degraded.append("mode-matrix 计数声明缺失")
@@ -260,7 +299,9 @@ def multi_source(root: Path):
         skill_count = {"declared": declared, "actual": actual,
                        "match": declared == actual}
     return {"sources_ok": not degraded, "degraded": degraded,
-            "diffs": diffs, "skill_count": skill_count}
+            "diffs": diffs, "skill_count": skill_count,
+            "skill_map": {"declared": sorted(sm_declared), "actual": dirs,
+                          "match": sm_declared == set(dirs)}}
 
 
 def _shingles(text: str, n: int) -> set:
@@ -326,7 +367,66 @@ def leaf_presence(root: Path):
     return res
 
 
-def collect(root: Path, cfg: dict = None) -> dict:
+def _norm_num(raw: str) -> str:
+    CN = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
+          "六": "6", "七": "7", "八": "8", "九": "9", "十": "10"}
+    parts = raw.split(".")
+    head = CN.get(parts[0], parts[0])
+    return ".".join([head] + parts[1:])
+
+
+def _heading_keys(path: Path) -> set:
+    keys = set()
+    for line in (_read(path) or "").splitlines():
+        m = re.match(r"^#{2,4}\s*([一二三四五六七八九十]+)(?:\.(\d+))?", line)
+        if m:
+            cn = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
+                  "六": "6", "七": "7", "八": "8", "九": "9", "十": "10"}
+            head = cn.get(m.group(1), m.group(1))
+            keys.add(head if not m.group(2) else f"{head}.{m.group(2)}")
+            continue
+        m = re.match(r"^#{2,4}\s*(\d+(?:\.\d+)*)", line)
+        if m:
+            keys.add(m.group(1))
+    return keys
+
+
+def checker_map(root: Path):
+    """C3 前向对拍：check_norms CHECKS 表每条依据锚可达且条款在场。"""
+    p = root / "skills" / "_shared" / "tests" / "check_norms.py"
+    text = _read(p)
+    if text is None:
+        return {"degraded": "check_norms.py 缺失", "entries": [],
+                "unresolvable": [], "no_anchor": 0}
+    m = re.search(r"CHECKS\s*=\s*\[(.*?)\n\]", text, re.S)
+    block = m.group(1) if m else ""
+    entries = [{"id": cid, "label": label, "basis": basis}
+               for cid, label, basis in re.findall(
+                   r'\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\)', block)]
+    unresolvable, no_anchor = [], 0
+    for e in entries:
+        anchors = RE_ANCHOR.findall(e["basis"])
+        if not anchors:
+            no_anchor += 1
+            continue
+        targets = []
+        for t in re.findall(r"[\w.\-/]+\.md", e["basis"]):
+            for cand in (root / t, root / "norms" / "core" / t):
+                if cand.is_file():
+                    targets.append(cand)
+                    break
+        if re.search(r"根\s*AGENTS\.md", e["basis"]) or not targets:
+            targets.append(root / "AGENTS.md")
+        targets = list(dict.fromkeys(targets))
+        for a in anchors:
+            key = _norm_num(a)
+            if not any(t.is_file() and key in _heading_keys(t) for t in targets):
+                unresolvable.append({"id": e["id"], "anchor": a})
+                break
+    return {"entries": entries, "unresolvable": unresolvable, "no_anchor": no_anchor}
+
+
+def collect(root: Path, cfg: dict = None, baseline: dict = None) -> dict:
     root = Path(root).resolve()
     if cfg is None:
         cfg, source = load_config(root)
@@ -349,14 +449,26 @@ def collect(root: Path, cfg: dict = None) -> dict:
         "mapping_degraded": m_degraded,
         "config_decl": config_decl_diff(root, cfg),
         "multi_source": multi_source(root),
-        "orphans": orphan_scan(nodes, in_deg, root),
+        "orphans": orphan_scan(nodes, in_deg, root,
+                               tuple(cfg.get("whitelist_patterns", []))),
         "leaves": leaf_presence(root),
         "candidates": candidate_pool(nodes, root, cfg),
+        "checker_map": checker_map(root),
         "snapshot": {"nodes_count": len(nodes),
                      "edges_count": len(pairs) + len(m_edges),
                      "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                      "nodes": nodes},
     }
+    if baseline is not None:
+        prev = set(baseline.get("snapshot", {}).get("nodes", []))
+        cur = set(nodes)
+        view["deviation"] = {
+            "added_nodes": sorted(cur - prev),
+            "removed_nodes": sorted(prev - cur),
+            "edges_delta": view["edges_count"]
+            - baseline.get("snapshot", {}).get("edges_count", 0),
+            "note": "偏离候选，不判定（语义格）",
+        }
     return view
 
 
@@ -364,12 +476,18 @@ def main():
     ap = argparse.ArgumentParser(description="审计树视图 + 四类结构缺陷扫描（审计，非门禁）")
     ap.add_argument("--root", default=".", help="仓库根（默认当前目录）")
     ap.add_argument("--format", choices=["json", "text"], default="text")
+    ap.add_argument("--baseline", default=None,
+                    help="上轮树视图 JSON（偏离对拍基线）")
     ap.add_argument("--fail-on-findings", action="store_true",
                     help="存在结构性 finding 时退出码 1（沉淀为 checker 后的门禁用法）")
     args = ap.parse_args()
 
     root = Path(args.root).resolve()
-    view = collect(root)
+    baseline = None
+    if args.baseline:
+        btext = _read(Path(args.baseline))
+        baseline = json.loads(btext) if btext else None
+    view = collect(root, baseline=baseline)
     orphans = [o for o in view["orphans"] if o["finding"]]
     n_find = len(orphans) + len(view["mapping_gaps"]) + len(view["leaves"]["missing"])
 
@@ -401,6 +519,14 @@ def main():
               f"（cap_hit={cd['cap_hit']}）——只出候选，语义格判定")
         for p in cd["pairs"][:10]:
             print(f"  [候选] {p['a']} ↔ {p['b']} sim={p['similarity']}")
+        cm = view.get("checker_map", {})
+        print(f"checker_map（C3）：{len(cm.get('entries', []))} 条，"
+              f"不可达 {len(cm.get('unresolvable', []))}，无锚 {cm.get('no_anchor', 0)}")
+        dev = view.get("deviation")
+        if dev:
+            print(f"偏离对拍（V1 候选）：+{len(dev['added_nodes'])} / "
+                  f"-{len(dev['removed_nodes'])} 节点，边 {dev['edges_delta']:+d}"
+                  "——不判定，语义格复核")
 
     findings = bool(orphans or view["mapping_gaps"] or view["leaves"]["missing"])
     sys.exit(1 if (args.fail_on_findings and findings) else 0)

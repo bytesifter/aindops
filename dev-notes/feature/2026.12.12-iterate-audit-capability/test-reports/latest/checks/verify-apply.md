@@ -37,3 +37,12 @@
 ## 四、文档影响豁免声明（任务 4.4）
 
 变更-文档映射表（`AGENTS-docs-flow.md` §二）十行对本 change 触碰面（norms / skills / defaults / norm-map）零命中：norms 修订不在映射对象面；`docs/reference/norm-map.md` 同步已由任务 1.4 承载并过 `check_norm_map`。映射表无「规范修订」与「skill 增删」行属 D-53 登记的覆盖缺口，本 change 不顺手扩（主题边界）。
+
+## 五、harden-audit-capability 二轮实跑（tree-view r2，机器读面同目录 tree-view-r2.json）
+
+- checker_map（C3）：entries 16 / unresolvable 0 / no_anchor 2（语言政策 §四 经 norm-map 主题解析器可达）
+- 多源互检（C5）：diff 3 组 → 0 组（<lang> 枚举展开 + 目录 README 排除 + 取值面 yaml 成员化）；skill-map §3 五源 26=26
+- 孤立候选（C4）：25 条维持（C7 白名单裁决推迟，whitelisted 字段就绪全 False）——机制就绪待后议
+- 偏离对拍（V1 首跑）：vs 上轮基线 added 0 / removed 0 / edges +1（AGENTS-audit/AGENTS-docs 修订提及边）
+- 单测：tree_view 18 用例 + footer_freshness 3 + anchor 4 = 25 passed；时间炸弹测试修复（footer_freshness TODAY 硬编码 → 动态当天）
+- 文档影响豁免：映射表对本 change 触碰面零命中（同 4.4 口径）

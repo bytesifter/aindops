@@ -36,10 +36,10 @@
 
 ## 6. 集成回归与实跑验证
 
-- [ ] 6.1 `.dsh/` 镜像同步（`local_copy_sync.py`）；验证：check_skill_copy_sync rc=0
-- [ ] 6.2 全套守卫回归：check_norms / check_norm_map / check_bom_free / check_skill_contracts / check_skill_copy_sync / check_docs / check_trigger_load（--paths + --report）全 rc=0 + pytest 全绿；验证：逐条贴输出
+- [x] 6.1 `.dsh/` 镜像同步（`local_copy_sync.py`）；验证：check_skill_copy_sync rc=0
+- [x] 6.2 全套守卫回归：check_norms / check_norm_map / check_bom_free / check_skill_contracts / check_skill_copy_sync / check_docs / check_trigger_load（--paths + --report）全 rc=0 + pytest 全绿；验证：逐条贴输出
 - [ ] 6.3 实跑二轮：`tree_view.py --root . --baseline <上轮快照>`——孤立候选降噪验证（25 条 → whitelist 豁免后剩余）、偏离对拍首跑、checker_map 全可达；验证：输出 JSON 落迭代 test-reports + 抽检结论入报告
-- [ ] 6.4 文档影响分析与豁免声明：映射表对本 change 触碰面（norms / checker / skill / defaults）零命中——norm-map 同步由 1.4 承载；豁免声明落本行；验证：本行声明即验收
+- [x] 6.4 文档影响分析与豁免声明：映射表对本 change 触碰面（norms / checker / skill / defaults）零命中——norm-map 同步由 1.4 承载；豁免声明落本行；验证：本行声明即验收
 
 ## Workflow follow-up
 
