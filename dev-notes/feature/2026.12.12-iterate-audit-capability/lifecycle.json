@@ -69,7 +69,7 @@
       "object_type": "remote-ref",
       "identity_value": "origin/feature/iterate-audit-capability",
       "lifetime": "ephemeral",
-      "owner": "host",
+      "owner": "repo",
       "stage": "qualify",
       "state": "created",
       "last_action": null,
