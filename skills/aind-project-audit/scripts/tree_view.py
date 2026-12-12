@@ -171,11 +171,13 @@ def mapping_edges(root: Path, node_set: set):
             continue
         row = cells[0]
         cell = cells[-1]
+        if "<" in cell:
+            continue  # 占位模式行（如 <YYYY.MM.DD>-<迭代>），非具体路径，不作断层判定
         toks = re.findall(r"[\w.\-/]+\.(?:md|py|yaml|yml|json|ps1|sh|mjs)", cell)
         rem = cell
         for tok in toks:
             rem = rem.replace(tok, " ")
-        toks.extend(re.findall(r"[\w.\-]+/", rem))
+        toks.extend(re.findall(r"(?:[\w.\-]+/)+", rem))
         for t in toks:
             if t.endswith("/"):
                 if not (root / t).is_dir():

@@ -20,10 +20,10 @@
 
 ## 4. 集成回归与实跑验证
 
-- [ ] 4.1 `.dsh/` 镜像同步（`local_copy_sync.py`）；验证：`check_skill_copy_sync.py` rc=0
-- [ ] 4.2 全套守卫回归：`check_norms` / `check_norm_map` / `check_bom_free` / `check_skill_contracts` / `check_skill_copy_sync` / `check_docs` / `check_trigger_load` 全 rc=0；验证：逐条贴输出
-- [ ] 4.3 本仓实跑首份树视图：四段输出在场、mode-matrix 计数 26=26 不误报、抽检 3 节点人工核对（1 孤立候选 + 1 边 + 1 叶在位）；验证：输出 JSON + 抽检结论记入迭代验证报告
-- [ ] 4.4 文档影响分析与豁免声明：变更-文档映射表（`AGENTS-docs-flow.md` §二）十行对本 change 触碰面（norms / skills / defaults / norm-map）零命中——norms 修订不在映射对象面，norm-map 同步已由 1.4 承载；映射表无「规范修订」与「skill 增删」行属 D-53 登记的覆盖缺口，本 change 不顺手扩（主题边界）；验证：本行声明即验收
+- [x] 4.1 `.dsh/` 镜像同步（`local_copy_sync.py`）；验证：`check_skill_copy_sync.py` rc=0
+- [x] 4.2 全套守卫回归：`check_norms` / `check_norm_map` / `check_bom_free` / `check_skill_contracts` / `check_skill_copy_sync` / `check_docs` / `check_trigger_load` 全 rc=0；验证：逐条贴输出
+- [x] 4.3 本仓实跑首份树视图：四段输出在场、mode-matrix 计数 26=26 不误报、抽检 3 节点人工核对（1 孤立候选 + 1 边 + 1 叶在位）；验证：输出 JSON + 抽检结论记入迭代验证报告
+- [x] 4.4 文档影响分析与豁免声明：变更-文档映射表（`AGENTS-docs-flow.md` §二）十行对本 change 触碰面（norms / skills / defaults / norm-map）零命中——norms 修订不在映射对象面，norm-map 同步已由 1.4 承载；映射表无「规范修订」与「skill 增删」行属 D-53 登记的覆盖缺口，本 change 不顺手扩（主题边界）；验证：本行声明即验收
 
 ## Workflow follow-up
 
