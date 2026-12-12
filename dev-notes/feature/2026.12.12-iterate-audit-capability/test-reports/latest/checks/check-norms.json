@@ -2,7 +2,7 @@
   "check": "check-norms",
   "rc": 0,
   "fingerprint_scheme": "aeba16f6acd1",
-  "code_fingerprint": "189a834578e69b612d7f97953823b0f3c450bef6f1dbf5b07873208c4e629b86",
+  "code_fingerprint": "bebc3356ed36764971da987635b3ae7a5394a77db15114ba70f953f29a35d212",
   "date": "2026-12-12",
-  "output": "norms/business/\",\n      \"severity\": \"note\"\n    },\n    {\n      \"rule\": \"norm-path-existence\",\n      \"dim\": \"⑫ 规范事实断言（仓内路径存在性）\",\n      \"clause\": \"根 AGENTS.md §六.6 规范事实纪律 + §六.4 引用格式\",\n      \"file\": \"norms/core/norm-ownership-contract.md\",\n      \"line\": 49,\n      \"issue\": \"退役层名仍在引用（仅允许作迁移记录）：norms/defaults/\",\n      \"severity\": \"note\"\n    }\n  ],\n  \"summary\": {\n    \"errors\": 0,\n    \"warnings\": 12\n  }\n}"
+  "output": "dim\": \"⑫ 规范事实断言（仓内路径存在性）\",\n      \"clause\": \"根 AGENTS.md §六.6 规范事实纪律 + §六.4 引用格式\",\n      \"file\": \"norms/core/norm-ownership-contract.md\",\n      \"line\": 49,\n      \"issue\": \"退役层名仍在引用（仅允许作迁移记录）：norms/defaults/\",\n      \"severity\": \"note\"\n    }\n  ],\n  \"summary\": {\n    \"errors\": 0,\n    \"warnings\": 12\n  }\n}"
 }
