@@ -12,7 +12,7 @@
 
 - 本轮合并 1 个分支（feature/iterate-audit-capability，承载双 change iterate-audit-capability + harden-audit-capability）；未合并 0
 - 归档 2 个 change；收口提交与发布：已提交、已推送（merge `9063ad0f`）；台账无本迭代承接行 → 关闭归口不执行（不阻断）
-- 需要你处理 / 异常：无；上一轮（20261212-225116）的「证据过期」拦截已由 qualify 证据刷新重收（`e0115fc2`）解除
+- 需要你处理 / 异常：无；上一轮（20261212-225116）的「证据过期」拦截已由 qualify 证据刷新重收（`e0115fc2`）解除；T2 四层全绿 @ `33c7122`、reclaim 主链全部落账（无待处理项）
 
 ## 合并门禁与合并
 
@@ -61,12 +61,14 @@
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | <T2 填空：环境层声明 `env: "auto"`；零工作负载入口；隔离 detached 树供给位> |
-| unit | 未执行(待 T2) | <T2 填空：按 profile delivery，aindops + cli 双单位> |
-| integration（系统内） | 未执行(待 T2) | <T2 填空：systest/aindops> |
-| e2e | 未执行(待 T2) | <T2 填空：部署域全动词演练> |
+| 部署（`--branch`=master） | 已执行 | T2 隔离 detached 树 `master-t2-20261212-234919`（目标机 115 bare `andops.git` 供给）@ `8ca955ab`（=T1 推送后 `origin/master`）；`build --env test` + `up --env test --branch master` 零工作负载幂等（无镜像产出）；ns `aindops-master` 随 e2e 自闭环 recycle 回收（复核 NotFound） |
+| unit | 已执行 | aindops 994/994 pass + cli 131 用例 129 pass / 2 skip / 0 fail（shared-runner；指纹 `33c7122`；runs `20261212-235533` / `20261212-235534`） |
+| integration（系统内） | 已执行 | systest/aindops 30/30 pass（runs `20261212-235613`） |
+| e2e | 已执行 | 全动词演练 rc=0（同步执行 181s；steps 七项全 0；runs `20261212-235926`） |
 
 - 集成验证置于收口末步（T1 推送后），在目标机 115 独立 detached 工作树 `master-t2-20261212-234919` @ `origin/master` 执行；`EV_ROOT` = 本轮档案袋 `dev-notes/governance/20261212-234919/evidence/`；覆盖强度按 profile delivery，不继承 feature 计划 `not_needed`。
+- 序列实况（§8.3）：`check --json` 就绪 pass → `down` 未暴露（记「竞争环境」：该轮耗时不可作基线）→ unit 双单位异步 Job（先于构建，入口自建 ns）→ `warm` 未暴露（跳过预热）→ build + up → systest 异步 → e2e（入口约束同步执行）；全程同一 `EV_ROOT`（隔离树内同路径）+ `EV_LATEST=.`。
+- 收证回传（§8.2）：runs 原始件 18 件回传 `evidence/runs/`（排除 3 件入口 `.handle` 认领锚），逐件 blob 相等 18/18；隔离树残留仅忽略件（F-64 白名单形态）随树移除（注册 0、目录消失）。runs 外置 rc=0：陈旧四批（`189a834`）压入仓外 raw zip，manifest 12 行（提交 `602cfecf`）。
 
 ### T2 豁免（独立人工确认）
 
@@ -81,6 +83,10 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
+| `check_issue_ledger.py` | rc=0 | 源面副本 `skills/_shared/tests`；OK（2026-12-13 00:19） |
+| `check_norms.py` | rc=0 | 参数=仓库根（2026-12-13 00:19） |
+| `check_core_snapshot.py` | rc=0 | 权威对拍；快照 19 件（2026-12-13 00:19）。首跑误用 `.dsh` 镜像副本报「孤儿快照」2 件系副本陈旧假红，按 §8.4 改源面复跑通过 |
+| `check_stray_files.py` | rc=0 | 证据 add 后复跑 rc=0（§8.3 散落件复跑；add 前报 19 件均为本轮待入库证据，属预期违规） |
 
 ## 生命周期对象清单
 
@@ -96,14 +102,17 @@
 | rr-1 | remote-ref | origin/feature/iterate-audit-capability | ephemeral | repo | admit | reclaimed | reclaim | - | `push origin --delete` rc=0；尖端 `e0115fc2` 留痕 | null | null | null |
 | ch-1 | archived-change | openspec/changes/archive/2026-12-12-iterate-audit-capability | durable | repo | admit | archived | archive | - | `openspec archive` rc=0（skip_specs） | null | null | null |
 | ch-2 | archived-change | openspec/changes/archive/2026-12-12-harden-audit-capability | durable | repo | admit | archived | archive | - | `openspec archive` rc=0（skip_specs） | null | null | null |
-| fb-1 | feature-branch | feature/iterate-audit-capability | ephemeral | repo | admit | pending-reclaim | merge | reclaim | 已并入 master（`branch --merged` 命中）；本地删除前置 = 会话归档 | null | null | null |
-| wt-1 | local-worktree | .agents/worktrees/iterate-audit-capability | ephemeral | repo | admit | pending-reclaim | merge | reclaim | 删除前置 = `ses-1` 归档（§五 会话前置） | null | null | null |
-| ses-1 | session | session-d8fda88a-7994-4e76-84a0-14d570059a7f | ephemeral | host | admit | pending-archive | handoff | archive-session | feature 承载会话（本轮点名；两会话模式，无单会话降级） | null | null | null |
-| tw-1 | target-worktree | 115:~/.aindops/worktrees/andops/<分支树> | ephemeral | machine | admit | pending-reclaim | merge | reclaim | 待 T1 发布后基线对齐（§五.1）执行 | null | null | null |
-| ns-1 | k8s-ns | aindops-iterate-audit-capability（派生） | ephemeral | machine | admit | pending-reclaim | merge | reclaim | 入口 `recycle --env test --branch` 待 T1 发布后执行 | null | null | null |
-| img-1 | image-tag | 分支归一同源（零工作负载：预期空集） | ephemeral | machine | admit | pending-reclaim | merge | reclaim | 同上 | null | null | null |
+| fb-1 | feature-branch | feature/iterate-audit-capability | ephemeral | repo | admit | reclaimed | reclaim | null | 已并入 master（`branch --merged` 命中）；先摘 upstream 后 `branch -d` 把关通过 rc=0（尖端 `e0115fc2` 留痕） | null | null | null |
+| wt-1 | local-worktree | .agents/worktrees/iterate-audit-capability | ephemeral | repo | admit | reclaimed | reclaim | null | 通道 2：5 忽略目录均 F-64 白名单形态（22 件工具生成缓存三条件取证）；`worktree remove` 后注册 0、目录消失（前置 `ses-1` 已归档） | null | null | null |
+| ses-1 | session | session-d8fda88a-7994-4e76-84a0-14d570059a7f | ephemeral | host | admit | archived | archive-session | null | `archive_session` 直驱（wait_cleanup_ms=30000 有界等待）；`archivedSessionIds` 命中；宿主检出清理=retained（陈述态，不当作树已删证据） | null | null | null |
+| tw-1 | target-worktree | 115:~/.aindops/worktrees/andops/feature/iterate-audit-capability | ephemeral | machine | admit | reclaimed | reclaim | null | bare 分支 ref 配 upstream 且已合并 → 免基线对齐（§五.1）；20 件删除件 blob@HEAD 取证 + `__pycache__` 白名单清理；`worktree remove` 后注册 0、目录消失；bare `branch -d` rc=0 | null | null | null |
+| ns-1 | k8s-ns | aindops-feature-iterate-audit-capability | ephemeral | machine | admit | reclaimed | reclaim | null | 基准树 fetch 后入口 `recycle --env test --branch feature/iterate-audit-capability --json` rc=0（回收=1、删除并复核消失）；kubectl 复核 NotFound、Job 0 | null | null | null |
+| img-1 | image-tag | `<REGISTRY>/aindops/*`（分支归一同源） | ephemeral | machine | admit | not_applicable | reclaim | null | 零工作负载：入口 recycle 确认镜像 tag 候选空集（无对象可回收） | null | null | null |
+| t2-tree | target-worktree | 115:~/.aindops/worktrees/andops/master-t2-20261212-234919 | ephemeral | machine | admit | reclaimed | reclaim | null | T2 隔离 detached 树 @ `8ca955ab`；收证回传（18/18 blob 相等）后通道 2 清理并移除（注册 0、目录消失） | null | null | null |
+| t2-evidence | test-evidence | dev-notes/governance/20261212-234919/evidence/ | durable | repo | admit | promoted | push-master | null | 四层 summary+report + runs 四批次 18 件随 T2 证据提交入库推送（与本报告同提交） | null | null | null |
 
 - 节尾说明：本轮 admit 已执行 gate / merge / archive / promote / handoff（`ses-1` 待 `archive-session`）；reclaim 主链待 T1 发布后按 §五 分属执行（目标机树与 bare ref → 入口 recycle → 会话归档 → 本地树与分支），结果随 T2 追加。目标机基线对齐前置 = `origin/master` 已含本轮 merge（T1 发布完成）。
+- T2 追加（2026-12-13）：reclaim 主链执行完毕——序 = 目标机树与 bare ref（upstream 已合并免对齐 → 通道 2 取证后移除与 `-d`）→ 入口 recycle（ns 回收、镜像候选空集）→ 会话归档（`archive_session` 直驱）→ 本地树与分支（通道 2 + `-d`）；上表六行推进至终态，未收敛项：无。ns 实际派生名 `aindops-feature-iterate-audit-capability`（骨架行「`aindops-iterate-audit-capability`（派生）」为占位推定，T2 按实收修正 identity）；`ses-1` 归档在本地树删除之前满足前置（两会话模式成立）。
 
 ## 未合并（原因）
 
