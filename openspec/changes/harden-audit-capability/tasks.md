@@ -2,15 +2,15 @@
 
 ## 1. 规范自洽与判据（先行——checker / 引擎 / 编排消费）
 
-- [ ] 1.1 `norms/core/AGENTS-audit.md` §3.1 组织补树词族坐标句（「结构完整性缺陷另依 §2.1 词族判定，格子断言可引词族」）+ §3.2 格子字段闭集「谓词」列允许取值补词族；验证：check_norms rc=0
-- [ ] 1.2 `norms/core/AGENTS-audit.md` §2.1 判据细化：断层行补「映射行条件目标缺失为候选，语义格按『权威面声称存在而缺失』收紧」；孤立行补「白名单豁免形态见取值面 whitelist（§六.5）」；验证：check_norms rc=0
-- [ ] 1.3 §3.3 C3 状态改写解阻：断言改「CHECKS 表依据锚可达且依据条款在场（前向）；反向覆盖矩阵语义格复核」，引擎改 `scripts/tree_view.py`（checker_map），状态改「就绪」；验证：check_norms rc=0
-- [ ] 1.4 AGENTS-audit.md 元数据 bump + `docs/reference/norm-map.md` 主题行核对；验证：check_norm_map rc=0 + check_bom_free rc=0
+- [x] 1.1 `norms/core/AGENTS-audit.md` §3.1 组织补树词族坐标句（「结构完整性缺陷另依 §2.1 词族判定，格子断言可引词族」）+ §3.2 格子字段闭集「谓词」列允许取值补词族；验证：check_norms rc=0
+- [x] 1.2 `norms/core/AGENTS-audit.md` §2.1 判据细化：断层行补「映射行条件目标缺失为候选，语义格按『权威面声称存在而缺失』收紧」；孤立行补「白名单豁免形态见取值面 whitelist（§六.5）」；验证：check_norms rc=0
+- [x] 1.3 §3.3 C3 状态改写解阻：断言改「CHECKS 表依据锚可达且依据条款在场（前向）；反向覆盖矩阵语义格复核」，引擎改 `scripts/tree_view.py`（checker_map），状态改「就绪」；验证：check_norms rc=0
+- [x] 1.4 AGENTS-audit.md 元数据 bump + `docs/reference/norm-map.md` 主题行核对；验证：check_norm_map rc=0 + check_bom_free rc=0
 
 ## 2. checker 修复（锚归属 + F-210 消费）
 
-- [ ] 2.1 `skills/_shared/tests/check_norms.py` `check_anchor_resolves` 双候选兜底（同句最近 .md + 本文件 + 根 AGENTS.md，报错信息列全部候选）；验证：新增锚形态单测 3 例（同句 .md 命中 / 裸自指本文件命中 / 双候选皆失报错含两目标）全绿 + 全仓扫描 errors=0
-- [ ] 2.2 `norms/core/AGENTS-docs.md:101` 死锚文本一行修（指引改指 `./norms/flow/AGENTS-docs-flow.md` §二，消费台账行 F-210，关闭注记交 admit）；验证：check_norms rc=0 且人工确认 §1.6 指引与 flow §二 权威一致
+- [x] 2.1 `skills/_shared/tests/check_norms.py` `check_anchor_resolves` 双候选兜底（同句最近 .md + 本文件 + 根 AGENTS.md，报错信息列全部候选）；验证：新增锚形态单测 3 例（同句 .md 命中 / 裸自指本文件命中 / 双候选皆失报错含两目标）全绿 + 全仓扫描 errors=0
+- [x] 2.2 `norms/core/AGENTS-docs.md:101` 死锚文本一行修（指引改指 `./norms/flow/AGENTS-docs-flow.md` §二，消费台账行 F-210，关闭注记交 admit）；验证：check_norms rc=0 且人工确认 §1.6 指引与 flow §二 权威一致。注：死锚机械面不显形——根 AGENTS.md §三 兜底巧合遮蔽（锚归属修复价值 = 误报目标修正 + 裸自指支持；死锚发现靠语义格 N2）
 
 ## 3. C7 白名单（人机协作）
 
