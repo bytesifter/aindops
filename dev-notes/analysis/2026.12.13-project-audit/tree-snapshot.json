@@ -1,0 +1,2638 @@
+{
+  "root": "D:\\code\\andops",
+  "generated_at": "2026-12-12T16:28:36+00:00",
+  "config_source": "defaults",
+  "nodes_count": 193,
+  "in_degree": [
+    {
+      "target": "AGENTS.md",
+      "in_degree": 46
+    },
+    {
+      "target": "README.md",
+      "in_degree": 14
+    },
+    {
+      "target": "cli/README.md",
+      "in_degree": 10
+    },
+    {
+      "target": "cli/node_modules/@types/node/README.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/node_modules/typescript/README.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/node_modules/typescript/SECURITY.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/node_modules/undici-types/README.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/README.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/command.md",
+      "in_degree": 1
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-code-go.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-code-java.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-code-python.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-code-spring-cloud.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-code-ts.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-code-vue.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-docs-style.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-test-conventions.md",
+      "in_degree": 0
+    },
+    {
+      "target": "cli/templates/norms/team/AGENTS-writing-style.md",
+      "in_degree": 0
+    },
+    {
+      "target": "deploy/README.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/README.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/architecture/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/architecture/compatibility.md",
+      "in_degree": 8
+    },
+    {
+      "target": "docs/architecture/data-model.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/architecture/deployment.md",
+      "in_degree": 8
+    },
+    {
+      "target": "docs/architecture/system-model.md",
+      "in_degree": 18
+    },
+    {
+      "target": "docs/architecture/technology.md",
+      "in_degree": 4
+    },
+    {
+      "target": "docs/charter.md",
+      "in_degree": 8
+    },
+    {
+      "target": "docs/concepts/product-philosophy/README.md",
+      "in_degree": 3
+    },
+    {
+      "target": "docs/getting-started/installation.md",
+      "in_degree": 3
+    },
+    {
+      "target": "docs/getting-started/quick-start.md",
+      "in_degree": 3
+    },
+    {
+      "target": "docs/reference/contracts/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/reference/contracts/declaration.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/reference/contracts/evidence.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/reference/contracts/ledger.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/reference/contracts/lifecycle-object.md",
+      "in_degree": 3
+    },
+    {
+      "target": "docs/reference/contracts/loop.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/reference/contracts/norm-ownership.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/reference/contracts/reclaim.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/reference/contracts/report.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/reference/loops.md",
+      "in_degree": 7
+    },
+    {
+      "target": "docs/reference/mode-matrix.md",
+      "in_degree": 2
+    },
+    {
+      "target": "docs/reference/norm-map.md",
+      "in_degree": 6
+    },
+    {
+      "target": "docs/reference/objects.md",
+      "in_degree": 4
+    },
+    {
+      "target": "docs/reference/report-schemas.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/reference/skill-map.md",
+      "in_degree": 6
+    },
+    {
+      "target": "docs/technical/assessment/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/technical/mode-system/README.md",
+      "in_degree": 4
+    },
+    {
+      "target": "docs/technical/norm-ownership/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/technical/report-renderer/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/technical/shared-engine/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "docs/user-guide/maintainer.md",
+      "in_degree": 3
+    },
+    {
+      "target": "docs/user-guide/operator.md",
+      "in_degree": 3
+    },
+    {
+      "target": "docs/user-guide/project-owner.md",
+      "in_degree": 5
+    },
+    {
+      "target": "norms/core/AGENTS-audit.md",
+      "in_degree": 3
+    },
+    {
+      "target": "norms/core/AGENTS-docs.md",
+      "in_degree": 35
+    },
+    {
+      "target": "norms/core/AGENTS-glossary.md",
+      "in_degree": 5
+    },
+    {
+      "target": "norms/core/AGENTS-norm-authoring.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/core/AGENTS-project.md",
+      "in_degree": 15
+    },
+    {
+      "target": "norms/core/AGENTS-skill.md",
+      "in_degree": 8
+    },
+    {
+      "target": "norms/core/AGENTS-test.md",
+      "in_degree": 24
+    },
+    {
+      "target": "norms/core/AGENTS-writing.md",
+      "in_degree": 36
+    },
+    {
+      "target": "norms/core/base-definition.md",
+      "in_degree": 9
+    },
+    {
+      "target": "norms/core/classify-contract.md",
+      "in_degree": 3
+    },
+    {
+      "target": "norms/core/closeout-orchestration.md",
+      "in_degree": 4
+    },
+    {
+      "target": "norms/core/declaration-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/core/evidence-contract.md",
+      "in_degree": 3
+    },
+    {
+      "target": "norms/core/gate-contract.md",
+      "in_degree": 3
+    },
+    {
+      "target": "norms/core/gate-rubric.md",
+      "in_degree": 4
+    },
+    {
+      "target": "norms/core/host-boundary.md",
+      "in_degree": 3
+    },
+    {
+      "target": "norms/core/inventory-contract.md",
+      "in_degree": 8
+    },
+    {
+      "target": "norms/core/ledger-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/core/lifecycle-object-contract.md",
+      "in_degree": 5
+    },
+    {
+      "target": "norms/core/mode-schema.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/core/norm-ownership-contract.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/core/raw-evidence-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/core/reclaim-contract.md",
+      "in_degree": 4
+    },
+    {
+      "target": "norms/core/report-contract.md",
+      "in_degree": 4
+    },
+    {
+      "target": "norms/core/safety-redlines.md",
+      "in_degree": 10
+    },
+    {
+      "target": "norms/core/skill-input-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/core/verification-pipeline.md",
+      "in_degree": 4
+    },
+    {
+      "target": "norms/flow/AGENTS-deploy.md",
+      "in_degree": 40
+    },
+    {
+      "target": "norms/flow/AGENTS-docs-flow.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/flow/AGENTS-priority.md",
+      "in_degree": 7
+    },
+    {
+      "target": "norms/flow/AGENTS-test-flow.md",
+      "in_degree": 23
+    },
+    {
+      "target": "norms/flow/AGENTS-workbench.md",
+      "in_degree": 13
+    },
+    {
+      "target": "norms/flow/discard-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/flow/governance-standards.md",
+      "in_degree": 8
+    },
+    {
+      "target": "norms/flow/readiness-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/team/AGENTS-article.md",
+      "in_degree": 4
+    },
+    {
+      "target": "norms/team/AGENTS-code-go.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/team/AGENTS-code-java.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/team/AGENTS-code-python.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/team/AGENTS-code-spring-cloud.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/team/AGENTS-code-ts.md",
+      "in_degree": 3
+    },
+    {
+      "target": "norms/team/AGENTS-code-vue.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/team/AGENTS-code.md",
+      "in_degree": 19
+    },
+    {
+      "target": "norms/team/AGENTS-docs-style.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/team/AGENTS-feishu.md",
+      "in_degree": 1
+    },
+    {
+      "target": "norms/team/AGENTS-notebook.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/team/AGENTS-test-conventions.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/team/AGENTS-writing-style.md",
+      "in_degree": 2
+    },
+    {
+      "target": "norms/team/README.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/references/base-definition.md",
+      "in_degree": 25
+    },
+    {
+      "target": "skills/_shared/references/classify-contract.md",
+      "in_degree": 5
+    },
+    {
+      "target": "skills/_shared/references/closeout-orchestration.md",
+      "in_degree": 8
+    },
+    {
+      "target": "skills/_shared/references/declaration-contract.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/references/evidence-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/references/gate-contract.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/_shared/references/gate-rubric.md",
+      "in_degree": 4
+    },
+    {
+      "target": "skills/_shared/references/host-boundary.md",
+      "in_degree": 3
+    },
+    {
+      "target": "skills/_shared/references/inventory-contract.md",
+      "in_degree": 13
+    },
+    {
+      "target": "skills/_shared/references/ledger-contract.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/references/lifecycle-object-contract.md",
+      "in_degree": 15
+    },
+    {
+      "target": "skills/_shared/references/mode-schema.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/references/norm-ownership-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/references/raw-evidence-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/references/reclaim-contract.md",
+      "in_degree": 8
+    },
+    {
+      "target": "skills/_shared/references/report-contract.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/_shared/references/safety-redlines.md",
+      "in_degree": 42
+    },
+    {
+      "target": "skills/_shared/references/skill-input-contract.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/references/verification-pipeline.md",
+      "in_degree": 7
+    },
+    {
+      "target": "skills/_shared/templates/README.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/design-audit-report.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/dev-notes/design.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/templates/dev-notes/requirements.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/templates/dev-notes/test-plan.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/templates/governance-report.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/_shared/templates/implementation-audit-report.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/integration-report.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/norm-audit-report.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/qualify-report.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/_shared/templates/reports/audit.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/discard.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/governance.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/integration.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/machine.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/qualify.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/readiness.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/reports/test.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/_shared/templates/test-report.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/_shared/templates/upstream-audit-report.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/_shared/templates/worktree-audit-report.md",
+      "in_degree": 0
+    },
+    {
+      "target": "skills/aind-article-validate/SKILL.md",
+      "in_degree": 15
+    },
+    {
+      "target": "skills/aind-article-validate/references/red-lines.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-env-diagnose/SKILL.md",
+      "in_degree": 31
+    },
+    {
+      "target": "skills/aind-env-diagnose/references/readiness-standards.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/aind-env-fix/SKILL.md",
+      "in_degree": 7
+    },
+    {
+      "target": "skills/aind-env-fix/references/readiness-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-env-inspect/SKILL.md",
+      "in_degree": 9
+    },
+    {
+      "target": "skills/aind-env-inspect/references/inspection-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-env-tidy/SKILL.md",
+      "in_degree": 67
+    },
+    {
+      "target": "skills/aind-env-tidy/references/governance-standards.md",
+      "in_degree": 4
+    },
+    {
+      "target": "skills/aind-env-warm/SKILL.md",
+      "in_degree": 7
+    },
+    {
+      "target": "skills/aind-env-warm/references/readiness-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-feature-abandon/SKILL.md",
+      "in_degree": 10
+    },
+    {
+      "target": "skills/aind-feature-abandon/references/abandon-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-feature-admit/SKILL.md",
+      "in_degree": 69
+    },
+    {
+      "target": "skills/aind-feature-admit/references/integration-standards.md",
+      "in_degree": 11
+    },
+    {
+      "target": "skills/aind-feature-assess/SKILL.md",
+      "in_degree": 26
+    },
+    {
+      "target": "skills/aind-feature-assess/references/assessment-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-feature-discard/SKILL.md",
+      "in_degree": 52
+    },
+    {
+      "target": "skills/aind-feature-discard/references/discard-standards.md",
+      "in_degree": 9
+    },
+    {
+      "target": "skills/aind-feature-inspect/SKILL.md",
+      "in_degree": 4
+    },
+    {
+      "target": "skills/aind-feature-inspect/references/inspection-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-feature-qualify/SKILL.md",
+      "in_degree": 65
+    },
+    {
+      "target": "skills/aind-feature-qualify/references/verify-standards.md",
+      "in_degree": 11
+    },
+    {
+      "target": "skills/aind-iteration-draft/SKILL.md",
+      "in_degree": 9
+    },
+    {
+      "target": "skills/aind-iteration-draft/references/draft-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-localenv-clean/SKILL.md",
+      "in_degree": 13
+    },
+    {
+      "target": "skills/aind-localenv-clean/references/cleanup-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-localenv-migrate/SKILL.md",
+      "in_degree": 5
+    },
+    {
+      "target": "skills/aind-localenv-migrate/references/migration-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-machine-observe/SKILL.md",
+      "in_degree": 10
+    },
+    {
+      "target": "skills/aind-machine-provision/SKILL.md",
+      "in_degree": 36
+    },
+    {
+      "target": "skills/aind-machine-provision/references/machine-standards.md",
+      "in_degree": 10
+    },
+    {
+      "target": "skills/aind-machine-repair/SKILL.md",
+      "in_degree": 12
+    },
+    {
+      "target": "skills/aind-machine-retire/SKILL.md",
+      "in_degree": 12
+    },
+    {
+      "target": "skills/aind-project-audit/SKILL.md",
+      "in_degree": 39
+    },
+    {
+      "target": "skills/aind-project-audit/references/audit-run-standards.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/aind-project-audit/references/change-face.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-project-audit/references/code-face.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-project-audit/references/docs-face.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-project-audit/references/norm-face.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-requirement-harvest/SKILL.md",
+      "in_degree": 13
+    },
+    {
+      "target": "skills/aind-requirement-harvest/references/harvest-report.md",
+      "in_degree": 2
+    },
+    {
+      "target": "skills/aind-requirement-harvest/references/harvest-standards.md",
+      "in_degree": 1
+    },
+    {
+      "target": "skills/aind-workitem-close/SKILL.md",
+      "in_degree": 16
+    },
+    {
+      "target": "skills/aind-workitem-dispatch/SKILL.md",
+      "in_degree": 11
+    },
+    {
+      "target": "skills/aind-workitem-grade/SKILL.md",
+      "in_degree": 15
+    },
+    {
+      "target": "skills/aind-workitem-register/SKILL.md",
+      "in_degree": 35
+    },
+    {
+      "target": "skills/aind-workitem-register/references/ledger-standards.md",
+      "in_degree": 12
+    },
+    {
+      "target": "skills/aind-worktree-audit/SKILL.md",
+      "in_degree": 22
+    },
+    {
+      "target": "skills/aind-worktree-audit/references/audit-standards.md",
+      "in_degree": 1
+    }
+  ],
+  "edges_count": 1416,
+  "mapping_gaps": [
+    {
+      "row": "新增/修改 API 端点",
+      "target": "docs/api-reference/"
+    },
+    {
+      "row": "破坏性变更",
+      "target": "CHANGELOG.md"
+    }
+  ],
+  "mapping_degraded": null,
+  "config_decl": {
+    "declared_missing": [
+      "articles/",
+      "dev-notes/",
+      "openspec/",
+      "scripts/"
+    ],
+    "existing_undeclared": [
+      "temp/"
+    ]
+  },
+  "multi_source": {
+    "sources_ok": true,
+    "degraded": [],
+    "diffs": [],
+    "skill_count": {
+      "declared": 26,
+      "actual": 26,
+      "match": true
+    },
+    "skill_map": {
+      "declared": [
+        "aind-article-validate",
+        "aind-env-diagnose",
+        "aind-env-fix",
+        "aind-env-inspect",
+        "aind-env-tidy",
+        "aind-env-warm",
+        "aind-feature-abandon",
+        "aind-feature-admit",
+        "aind-feature-assess",
+        "aind-feature-discard",
+        "aind-feature-inspect",
+        "aind-feature-qualify",
+        "aind-iteration-draft",
+        "aind-localenv-clean",
+        "aind-localenv-migrate",
+        "aind-machine-observe",
+        "aind-machine-provision",
+        "aind-machine-repair",
+        "aind-machine-retire",
+        "aind-project-audit",
+        "aind-requirement-harvest",
+        "aind-workitem-close",
+        "aind-workitem-dispatch",
+        "aind-workitem-grade",
+        "aind-workitem-register",
+        "aind-worktree-audit"
+      ],
+      "actual": [
+        "aind-article-validate",
+        "aind-env-diagnose",
+        "aind-env-fix",
+        "aind-env-inspect",
+        "aind-env-tidy",
+        "aind-env-warm",
+        "aind-feature-abandon",
+        "aind-feature-admit",
+        "aind-feature-assess",
+        "aind-feature-discard",
+        "aind-feature-inspect",
+        "aind-feature-qualify",
+        "aind-iteration-draft",
+        "aind-localenv-clean",
+        "aind-localenv-migrate",
+        "aind-machine-observe",
+        "aind-machine-provision",
+        "aind-machine-repair",
+        "aind-machine-retire",
+        "aind-project-audit",
+        "aind-requirement-harvest",
+        "aind-workitem-close",
+        "aind-workitem-dispatch",
+        "aind-workitem-grade",
+        "aind-workitem-register",
+        "aind-worktree-audit"
+      ],
+      "match": true
+    }
+  },
+  "orphans": [
+    {
+      "node": "cli/node_modules/@types/node/README.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/node_modules/typescript/README.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/node_modules/typescript/SECURITY.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/node_modules/undici-types/README.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/README.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-code-go.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-code-java.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-code-python.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-code-spring-cloud.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-code-ts.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-code-vue.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-docs-style.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-test-conventions.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "cli/templates/norms/team/AGENTS-writing-style.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/references/declaration-contract.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/references/ledger-contract.md",
+      "in_degree": 0,
+      "placeholder": true,
+      "whitelisted": false,
+      "finding": false
+    },
+    {
+      "node": "skills/_shared/templates/README.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/design-audit-report.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/implementation-audit-report.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/integration-report.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/norm-audit-report.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/audit.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/discard.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/governance.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/integration.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/machine.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/qualify.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/reports/readiness.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/upstream-audit-report.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    },
+    {
+      "node": "skills/_shared/templates/worktree-audit-report.md",
+      "in_degree": 0,
+      "placeholder": false,
+      "whitelisted": false,
+      "finding": true
+    }
+  ],
+  "leaves": {
+    "checked_dirs": 452,
+    "missing": [
+      "openspec/specs/writing-norms/spec.md",
+      "skills/validate-article/SKILL.md",
+      "myagent/articles/01-agent-cognition.md",
+      "openspec/project.md",
+      ".githooks/test-check-spec-consistency.sh",
+      ".githooks/check-spec-consistency.sh",
+      "openspec/specs/validate-article/spec.md",
+      "bash /home/xin-cheng/code/myagents.md/skills/validate-article/sync.sh",
+      "~/.config/opencode/skills/validate-article/SKILL.md",
+      "./AGENTS-writing.md",
+      "./AGENTS-article.md",
+      "skills/audit-design-system/SKILL.md",
+      "skills/audit-design-system/references/audit-criteria.md",
+      "skills/audit-design-system/sync.sh",
+      "openspec/specs/doc-lifecycle-flow/spec.md",
+      "docs/*-architecture.md",
+      "references/audit-criteria.md",
+      "skills/audit-implementation/SKILL.md",
+      "skills/audit-implementation/references/audit-criteria.md",
+      "skills/audit-implementation/sync.sh",
+      "references/article-types.md",
+      "skills/audit-norms/SKILL.md",
+      "skills/audit-norms/references/audit-dimensions.md",
+      "skills/audit-norms/sync.sh",
+      "audit-design-system/sync.sh",
+      "./agents-defaults.yaml",
+      "./AGENTS-project.md",
+      "./AGENTS-docs.md",
+      "./AGENTS-comments.md",
+      "./AGENTS-language.md",
+      "./AGENTS-code.md",
+      "skills/validate-article/references/red-lines.md",
+      "bash skills/audit-norms/sync.sh",
+      "bash .githooks/check-spec-consistency.sh",
+      "bash .githooks/test-check-spec-consistency.sh",
+      "skills/worktree-manage/references/branch-naming.md",
+      "openspec/specs/worktree-manage/spec.md",
+      "cd 空项目 && and install --repo D:/code/myagents.md",
+      "openspec/specs/andops-cli/spec.md",
+      "<target>/AGENTS.md",
+      "norms/AGENTS-project.md",
+      "skills/and-worktree-manage/references/branch-naming.md",
+      "docs/process-vision.md",
+      "skills/and-norm-audit/references/audit-dimensions.md",
+      "openspec/specs/and-norm-audit/spec.md",
+      "skills/audit-openspec/SKILL.md",
+      "docs/roadmap.md",
+      "skills/audit-openspec/lint.py",
+      "rg 'openspec/changes/' skills/audit-openspec/lint.py",
+      "skills/audit-openspec/references/audit-criteria.md",
+      "rg 'AGENTS-(openspec|docs)\\.md|docs/(architecture|technical)' skills/audit-implementation/SKILL.md",
+      "openspec/specs/implementation-audit/spec.md",
+      "rg '\\.githooks/' skills/audit-norms/SKILL.md",
+      "skills/and-norm-audit/SKILL.md",
+      "norms/AGENTS-x.md",
+      "./AGENTS-x.md",
+      "openspec/specs/norm-audit/spec.md",
+      "skills/and-worktree-manage/SKILL.md",
+      "norms/AGENTS-code.md",
+      "norms/AGENTS-docs.md",
+      "norms/AGENTS-openspec.md",
+      "skills/validate-article/tests/test_cache.py",
+      "skills/validate-article/sync.sh",
+      "cp skills/_shared/skill_cache.py",
+      "$DEST/cache.py",
+      "~/.config/opencode/skills/validate-article/cache.py",
+      "specs/norm-audit/spec.md",
+      "references/audit-dimensions.md",
+      "rg '报告口径' skills/audit-norms/SKILL.md",
+      "skills/validate-article/tests/test_engine.py",
+      "skills/validate-article/engine.py",
+      "skills/validate-article/lint.py",
+      "references/red-lines.md",
+      "references/scoring-rubric.md",
+      "openspec/specs/and-worktree-manage/spec.md",
+      "D:/code/myagents.md",
+      "skills/and-design-system-audit/SKILL.md",
+      "skills/and-implementation-audit/SKILL.md",
+      "skills/and-openspec-upstream-audit/SKILL.md",
+      "skills/and-validate-article/SKILL.md",
+      "skills/validate-article/cache.py",
+      "_shared/skill_cache.py",
+      "tests/test_cache.py",
+      "python3 tests/test_cache.py",
+      "skills/worktree-manage/SKILL.md",
+      "skills/audit-openspec/sync.sh",
+      "~/.config/opencode/opencode.json",
+      "skills/validate-article/references/scoring-rubric.md",
+      "norms/AGENTS-test.md",
+      "./norms/AGENTS-project.md",
+      "./norms/AGENTS-test.md",
+      "openspec/specs/and-stale-cleanup/spec.md",
+      "_shared/worktree_classify.py",
+      "skills/and-worktree-governance/SKILL.md",
+      "norms/AGENTS-worktree-governance.md",
+      "skills/and-worktree-governance/references/report-template.md",
+      "./norms/AGENTS-x.md",
+      "./AGENTS-y.md",
+      "./norms/AGENTS-y.md",
+      ".opencode/commands/and-*.md",
+      "./norms/AGENTS-language.md",
+      "./norms/AGENTS-openspec.md",
+      "openspec/specs/and-worktree-governance/spec.md",
+      ".and-governance/reports/<YYYYmmdd-HHMMSS>.md",
+      "dev-notes/governance/<YYYYmmdd-HHMMSS>.md",
+      ".and-governance/reports/*.md",
+      "pytest skills/_shared/tests/test_worktree_ops_gate.py",
+      "../_shared/worktree_ops_gate.py",
+      ".opencode/skills/and-worktree-governance/SKILL.md",
+      ".opencode/skills/and-worktree-governance/references/norm-extraction.md",
+      "git checkout --ours -- openspec/specs/and-worktree-governance/spec.md",
+      ".opencode/skills/and-worktree-governance/references/report-template.md",
+      ".opencode/skills/and-norm-audit/references/audit-dimensions.md",
+      ".opencode/skills/_shared/worktree_gate.py",
+      ".opencode/skills/and-worktree-governance/references/governance-standards.md",
+      "pytest skills/_shared/tests/test_worktree_merge_check.py",
+      "skills/and-worktree-governance/references/governance-standards.md",
+      "skills/and-worktree-governance/references/norm-extraction.md",
+      "./norms/AGENTS-worktree-governance.md",
+      "references/governance-standards.md",
+      "norms/AGENTS-glossary.md",
+      "./norms/AGENTS-glossary.md",
+      "skills/and-verify/SKILL.md",
+      "skills/and-verify/references/verify-standards.md",
+      "skills/and-integrate/SKILL.md",
+      "skills/and-integrate/references/integration-standards.md",
+      "skills/and-local-governance/SKILL.md",
+      "skills/and-local-governance/references/governance-standards.md",
+      ".opencode/commands/and-worktree-{analyze,cleanup,solidify}.md",
+      ".opencode/skills/_shared/tests/test_worktree_ops_gate.py",
+      "and install --repo D:/code/myagents.md",
+      "skills/_shared/references/deploy-contract.md",
+      "references/report-template.md",
+      "skills/and-release/SKILL.md",
+      "skills/and-integrate/references/report-template.md",
+      "_shared/references/{gate,classify}-contract.md",
+      "_shared/worktree_gate.py",
+      ".opencode/commands/and-release.md",
+      "python -m pytest skills/_shared/tests/test_worktree_classify.py",
+      "../_shared/references/deploy-contract.md",
+      "../../_shared/references/deploy-contract.md",
+      "dev-notes/requirements/harden-ops-skill-flow/README.md",
+      "dev-notes/requirements/restructure-ops-skills/README.md",
+      "docs/ops-skills-manual.md",
+      "skills/and-local-governance/references/report-template.md",
+      "../../_shared/templates/integration-report.md",
+      "../../_shared/templates/governance-report.md",
+      "skills/and-local-governance/references/norm-extraction.md",
+      "specs/andops-cli/spec.md",
+      "skills/and-dev-governance/SKILL.md",
+      "skills/and-dev-governance/references/governance-standards.md",
+      "specs/and-local-governance/spec.md",
+      "specs/and-dev-governance/spec.md",
+      "dev-notes/governance/*.md",
+      "references/verify-standards.md",
+      "tests/test_worktree_classify.py",
+      "grep -n '§六.1\\|§六.7' norms/AGENTS-test.md",
+      "grep -n '^### 4\\.' norms/AGENTS-test.md",
+      "grep -n '默认' norms/AGENTS-test.md",
+      "norms/AGENTS-skill.md",
+      ".opencode/skills/_shared/references/deploy-contract.md",
+      "git diff --no-index skills/_shared/references/deploy-contract.md .opencode/skills/_shared/references/deploy-contract.md",
+      "skills/and-qualify/SKILL.md",
+      "skills/and-qualify/references/verify-standards.md",
+      "skills/and-admit/SKILL.md",
+      "skills/and-admit/references/integration-standards.md",
+      "skills/and-tidy/SKILL.md",
+      "skills/and-tidy/references/governance-standards.md",
+      ".opencode/andops.yaml",
+      "norms/AGENTS-deploy.md",
+      "norms/AGENTS-*.md",
+      "grep -nE \"and-admit|and-tidy|and-qualify\" norms/AGENTS-deploy.md",
+      "_shared/references/deploy-contract.md",
+      "python .opencode/skills/_shared/tests/check_skill_copy_sync.py",
+      ".opencode/skills/_shared/tests/check_no_action_verbs.py",
+      "grep -rn \"worktree\" skills/ norms/AGENTS-deploy.md",
+      "dev-notes/requirements/<新迭代>/README.md",
+      "grep deploy-contract .opencode/andops.yaml",
+      "skills/and-x/SKILL.md",
+      "grep -n \"add -A\" skills/_shared/references/classify-contract.md",
+      "python skills/_shared/tests/test_worktree_classify.py",
+      "specs/and-admit/spec.md",
+      "grep -n \"add -A\" skills/and-admit/SKILL.md",
+      ".opencode/.andops-manifest.json",
+      "skills/_shared/references/*.md",
+      "grep -n '§六' norms/AGENTS-test.md",
+      "grep -n '守卫\\|适应度\\|### 1\\.2' norms/AGENTS-test.md",
+      "grep -n '### 1\\.1' norms/AGENTS-test.md",
+      "python skills/_shared/tests/check_skill_copy_sync.py",
+      "references/*-standards.md",
+      "skills/_shared/references/{gate-contract,classify-contract}.md",
+      ".opencode/commands/and-verify|and-integrate|and-dev-governance.md",
+      "skills/_shared/worktree_*.py",
+      "dev-notes/requirements/add-discard-skill/README.md",
+      "python skills/_shared/tests/check_no_action_verbs.py",
+      "skills/and-discard/SKILL.md",
+      "openspec/specs/and-discard/spec.md",
+      "specs/and-discard/spec.md",
+      ".opencode/commands/and-discard.md",
+      "python skills/_shared/tests/check_norms.py",
+      "skills/and-machine/SKILL.md",
+      "skills/and-machine/references/machine-standards.md",
+      "grep -nE \"and-admit|and-qualify|and-tidy|and-release\" norms/AGENTS-openspec.md",
+      "and-qualify/SKILL.md",
+      "and-admit/SKILL.md",
+      "and-tidy/SKILL.md",
+      "dev-notes/requirements/deploy-target-local-git-supply/README.md",
+      "python .opencode/skills/_shared/tests/check_no_action_verbs.py",
+      "skills/and-doctor/SKILL.md",
+      ".opencode/commands/and-doctor.md",
+      "skills/and-doctor/references/doctor-standards.md",
+      "skills/and-doctor/scripts/checks/check.sh",
+      "scripts/checks/check.sh",
+      "scripts/lib/common.sh",
+      ".opencode/machines/README.md",
+      "references/machine-standards.md",
+      "scripts/lib/netprep.lib.sh",
+      "scripts/provision/repair.sh",
+      "machines/README.md",
+      "skills/and-qualify|and-admit|and-tidy/SKILL.md",
+      "scripts/provision/configure-helm.sh",
+      "scripts/provision/configure-buildkit.sh",
+      "scripts/provision/configure-monitor.sh",
+      "scripts/provision/prepare-helm.sh",
+      "scripts/provision/prepare-buildkit.sh",
+      "scripts/provision/prepare-monitor.sh",
+      "./norms/AGENTS-docs.md",
+      "./_shared/references/base-definition.md",
+      "grep -l \"base-definition\" skills/and-*/SKILL.md",
+      "grep \"base-definition\" norms/AGENTS-skill.md",
+      "skills/and-discard/references/discard-standards.md",
+      ".opencode/commands/and-admit.md",
+      "dev-notes/requirements/relocate-app-artifacts-out-of-machine/README.md",
+      "skills/and-machine/scripts/provision/prepare-base-images.sh",
+      "provision/provision.sh",
+      "skills/and-machine/scripts/provision/configure-runtime.sh",
+      "skills/and-machine/scripts/reclaim/purge.sh",
+      "scripts/reclaim/orphans.sh",
+      "scripts/machine.sh",
+      ".opencode/commands/and-machine.md",
+      "references/integration-standards.md",
+      "./norms/AGENTS-deploy.md",
+      "skills/and-machine/scripts/lib/common.sh",
+      "skills/and-machine/scripts/lib/ssh.sh",
+      "and-admit/references/integration-standards.md",
+      "and-tidy/references/governance-standards.md",
+      ".opencode/skills/_shared/templates/governance-report.md",
+      "skills/and-machine/scripts/machine.sh",
+      "reclaim/*.sh",
+      "provision/*.sh",
+      "skills/and-machine/scripts/reclaim/hygiene.sh",
+      "skills/and-machine/scripts/reclaim/buildcache.sh",
+      "reclaim/{hygiene,buildcache}.sh",
+      "scripts/provision/configure-runtime.sh",
+      "scripts/provision/configure-k8s.sh",
+      "lib/common.sh",
+      "skills/and-readiness/SKILL.md",
+      "skills/and-readiness/references/readiness-standards.md",
+      ".opencode/commands/and-readiness.md",
+      "grep -n '交付' docs/roadmap.md",
+      "Test-Path docs/process-vision.md",
+      "./docs/process-vision.md",
+      "./docs/roadmap.md",
+      "../AGENTS.md",
+      "git diff --stat norms/agents-defaults.yaml",
+      "dev-notes/requirements/<feature>/README.md",
+      "python -m pytest skills/_shared/tests/test_readiness_m0.py",
+      "skills/and-readiness/scripts/checks/check.sh",
+      "references/readiness-standards.md",
+      "specs/and-readiness/spec.md",
+      "tests/image-name-align.test.sh",
+      "dev-notes/requirements/align-skill-naming/README.md",
+      "skills/_shared/references/{base-definition,safety-redlines}.md",
+      "git diff docs/ops-skills-manual.md",
+      "python3 skills/_shared/tests/check_skill_copy_sync.py",
+      "python skills/_shared/tests/test_worktree_inventory.py",
+      "skills/and-feature-admit/references/integration-standards.md",
+      "skills/and-env-tidy/references/governance-standards.md",
+      "skills/and-feature-discard/references/discard-standards.md",
+      "skills/and-feature-admit/SKILL.md",
+      "skills/and-env-tidy/SKILL.md",
+      "skills/_shared/tests/*.py",
+      "skills/and-env-ready/references/readiness-standards.md",
+      "skills/and-feature-qualify/references/verify-standards.md",
+      "dev-notes/test-reports/harden-skill-rename-residue/retire-check.md",
+      "skills/<id>/SKILL.md",
+      "python -m pytest skills/_shared/tests/test_check_skill_residue.py",
+      "skills/and-foo/SKILL.md",
+      "commands/and-*.md",
+      "and-feature-qualify/SKILL.md",
+      "_shared/worktree_branch_changes.py",
+      "_shared/worktree_merge_check.py",
+      "_shared/tests/test_worktree_branch_changes.py",
+      "_shared/tests/test_worktree_merge_check.py",
+      "and-feature-qualify/references/verify-standards.md",
+      "skills/and-machine-manage/references/machine-standards.md",
+      "checks/check.sh",
+      "act/act.sh",
+      "observe/observe.sh",
+      "skills/and-machine-manage/tests/floor.test.sh",
+      "scripts/lib/floor.lib.sh",
+      "scripts/lib/floor-set.sh",
+      "python3 skills/_shared/tests/check_declaration_keys.py",
+      "tests/*.test.sh",
+      "$SH -n skills/and-machine-manage/scripts/lib/floor.lib.sh",
+      "$SH skills/and-machine-manage/tests/floor.test.sh",
+      "$SH skills/and-machine-manage/tests/invariants.test.sh",
+      "scripts/observe/observe.sh",
+      "$SH skills/and-machine-manage/tests/observe-readonly.test.sh",
+      "references/intents.md",
+      "skills/and-*/tests/*.test.sh",
+      "skills/and-machine-manage/SKILL.md",
+      "python skills/_shared/tests/check_skill_residue.py",
+      "and-machine-manage/SKILL.md",
+      "skills/and-machine-manage/tests/prepare-configure-contract.test.sh",
+      "skills/and-machine-manage/tests/registry-ui-surface.test.sh",
+      "skills/and-machine-manage/references/intents.md",
+      "tests/registry-ui-surface.test.sh",
+      "scripts/provision/configure-registry-ui.sh",
+      "tests/provision-dag.test.sh",
+      "skills/and-machine-manage/scripts/lib/addressing.lib.sh",
+      "bash skills/and-machine-manage/tests/addressing.test.sh",
+      "skills/and-machine-manage/scripts/checks/check.sh",
+      "skills/and-machine-manage/tests/addressing.test.sh",
+      "skills/and-env-ready/scripts/checks/check.sh",
+      "skills/and-env-ready/tests/read-face-contract.test.sh",
+      "bash skills/and-env-ready/tests/read-face-contract.test.sh",
+      "openspec/specs/and-machine-manage/spec.md",
+      "dev-notes/requirements/define-machine-addressing-and-transient-workspace/README.md",
+      "$SH skills/and-machine-manage/tests/provision-dag.test.sh",
+      "$SH -n skills/and-machine-manage/scripts/provision/configure-runtime.sh",
+      "dev-notes/test-reports/extend-machine-observability-and-cpu-cap/unit-report.md",
+      "promtool check config /etc/prometheus/prometheus.yml",
+      "$SH -n skills/and-machine-manage/scripts/provision/configure-buildkit.sh",
+      "$SH skills/and-machine-manage/tests/cpu-quota-default.test.sh",
+      "python skills/_shared/tests/check_no_loose_defaults.py",
+      "dev-notes/requirements/switch-base-domain-to-host-ip-nip-io/README.md",
+      "python skills/_shared/tests/check_skill_self_ref.py",
+      "norms/retired-names.yaml",
+      "norms/AGENTS-article.md",
+      "skills/and-design-system-audit/references/audit-criteria.md",
+      "skills/and-implementation-audit/references/audit-criteria.md",
+      "skills/and-openspec-upstream-audit/references/audit-criteria.md",
+      "git grep -n '三层上游' -- openspec/specs/and-openspec-upstream-audit/spec.md",
+      "git grep -n 'and-doctor' -- openspec/specs/and-env-ready/spec.md",
+      "python skills/_shared/tests/check_skill_contracts.py",
+      "scripts/lib/addressing.lib.sh",
+      "tests/addressing.test.sh",
+      "/etc/andops/addressing.json",
+      "scripts/provision/configure-addressing.sh",
+      "dev-notes/requirements/derive-base-domain-from-host/README.md",
+      "python skills/_shared/tests/check_verification_pipeline.py",
+      "python skills/_shared/tests/check_base_definition.py",
+      "skills/and-feature-qualify/SKILL.md",
+      "~/.andops/installs.json",
+      "pytest skills/_shared/tests/test_worktree_branch_changes.py",
+      "specs/and-qualify/spec.md",
+      "skills/and-machine/scripts/lib/floor.lib.sh",
+      "analyze/analyze.sh",
+      "/root/dns-101.sh",
+      "git grep -n \"报告骨架\" skills/and-feature-admit/references/integration-standards.md",
+      "git grep -n \"改写\\|更正\\|时间戳\" skills/and-feature-admit/references/integration-standards.md",
+      "git grep -n \"两段提交\" docs/ops-skills-manual.md",
+      "git grep -n \"skip-worktrees\" -- cli/README.md docs/ops-skills-manual.md",
+      "skills/_shared/tests/check_*.py",
+      "_shared/references/safety-redlines.md",
+      "grep -n \"\\-D\\b\\|--force\" skills/and-feature-discard/references/discard-standards.md",
+      "pytest skills/_shared/tests/test_local_copy_sync.py",
+      "openspec/specs/and-feature-qualify/spec.md",
+      "_shared/references/gate-contract.md",
+      "and-norm-audit/references/audit-dimensions.md",
+      "skills/**/*.md",
+      "skills/**/*.py",
+      "openspec/specs/and-*/spec.md",
+      "pytest skills/_shared/tests/test_check_skill_contracts.py",
+      "references/audit-standards.md",
+      "skills/and-article-validate/SKILL.md",
+      "skills/and-env-ready/SKILL.md",
+      "docs/architecture/business.md",
+      "./architecture/README.md",
+      "./architecture/business.md",
+      "docs/user-guide/ops-skills-manual.md",
+      "./norms/AGENTS-skill.md",
+      "docs/technical/skill-system/README.md",
+      "skills/_shared/*.py",
+      "bash skills/and-machine-manage/tests/machine-env-prefix.test.sh",
+      "AM_TEST_OBSERVE_BEHAVIOR=1 bash skills/and-machine-manage/tests/observe-readonly.test.sh",
+      ".opencode/commands/<old>.md",
+      "dev-notes/test-reports/upgrade-buildkit-and-realign-gc-policy/judgment-report.md",
+      "docs/metrics.md",
+      "python skills/_shared/local_copy_sync.py",
+      "dev-notes/test-reports/clean-101-orphan-pvc-host-dirs/cleanup-report.md",
+      "latest/e2e/andops/summary.json",
+      "latest/e2e/summary.json",
+      "bash -n deploy/deploy.sh",
+      "node --test --test-reporter=junit --test-reporter-destination=/out/junit.xml --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs",
+      "bash -n deploy/tests/entry-contract.test.sh",
+      "/plan.json",
+      "norms/y.md",
+      "docs/x.md",
+      "dev-notes/test-reports/.../summary.json",
+      "skills/_shared/x.py",
+      "grep -n \"LAYER_KEYWORDS\\|关键词命中\" skills/_shared/worktree_merge_check.py",
+      "dev-notes/test-plans/<feature>/README.md",
+      "./norms/AGENTS-code.md",
+      "dev-notes/analysis/norm-echo-row-audit.md",
+      "dev-notes/test-reports/sweep-norm-topic-authority-residue/consistency-report.md",
+      "skills/and-host-govern/tests/*.test.ps1",
+      "powershell -NoProfile -ExecutionPolicy Bypass -File skills/and-host-govern/tests/scan.test.ps1",
+      "references/cleanup-standards.md",
+      "powershell -NoProfile -ExecutionPolicy Bypass -File skills/and-host-govern/tests/docs-consistency.test.ps1",
+      "powershell -NoProfile -ExecutionPolicy Bypass -File skills/and-host-govern/tests/catalog.test.ps1",
+      "tests/*.test.ps1",
+      ".opencode/commands/and-host-govern.md",
+      "skills/and-host-govern/SKILL.md",
+      ".opencode/skills/and-host-govern/SKILL.md",
+      "skills/and-host-govern/tests/lib/entry.ps1",
+      "tests/catalog.test.ps1",
+      "tests/config.test.ps1",
+      "specs/and-host-govern/spec.md",
+      "tests/scan.test.ps1",
+      "tests/clean.test.ps1",
+      "tests/migrate.test.ps1",
+      "scripts/lib/migrate.ps1",
+      "references/migration-standards.md",
+      "tests/artifacts.test.ps1",
+      "tests/docs-consistency.test.ps1",
+      "skill-system/README.md",
+      "docs/technical/skill-system/entry-matrix.md",
+      "tests/integration.test.ps1",
+      "dev-notes/test-reports/add-host-clean-skill/consistency-report.md",
+      "scripts/host-govern.ps1",
+      "dev-notes/test-reports/*/latest/<layer>[/<unit>]/summary.json",
+      "grep -n 'has_code_tasks\\|\"tier\"' skills/_shared/worktree_merge_check.py",
+      "dev-notes/test-plans/rekey-test-evidence-and-retire-tier/README.md",
+      "dev-notes/test-plans/retire-gate-tier-residue/README.md",
+      ".opencode/skills/_shared/worktree_merge_check.py",
+      "docs/technical/skill-system/governance-loop.md",
+      ".opencode/commands/and-feature-admit.md",
+      "git diff skills/and-host-govern/SKILL.md",
+      "scripts/lib/clean.ps1",
+      "scripts/lib/catalog.ps1",
+      "scripts/lib/app.ps1",
+      "scripts/app/<target>.ps1",
+      "tests/app.test.ps1",
+      "scripts/lib/report.ps1",
+      "scripts/app/opencode.ps1",
+      ".opencode/commands/*.md",
+      "dev-notes/test-plans/declare-test-activation-and-carrier/README.md",
+      "scripts/lib/config.ps1",
+      ".opencode/commands/and-localenv-govern.md",
+      "tests/_testlib.ps1",
+      "openspec/specs/and-host-govern/spec.md",
+      "skills/and-localenv-govern/references/cleanup-standards.md",
+      "dev-notes/test-plans/align-language-norm-mechanisms/README.md",
+      "grep -n \"单位内\" norms/agents-defaults.yaml",
+      "tests/\" norms/AGENTS-test.md",
+      "grep -n \"tests/unit/user-auth.test.ts\" norms/AGENTS-openspec.md",
+      "grep -n \"包管理器统一 Bun\" norms/AGENTS-code.md",
+      "grep -n \"bun test\" norms/AGENTS-test.md",
+      "grep -c \"toolchain\\.\" norms/AGENTS-code.md",
+      "checks/<name>.json",
+      "grep -n \"CI 兜底\" norms/AGENTS-test.md",
+      "grep -n \"§4.4\" norms/AGENTS-test.md",
+      "cmd: bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh",
+      "scripts/*.sh",
+      "/out/checks/<name>.json",
+      "/out/checks/shell-syntax.json",
+      "/out/checks/*.json",
+      "dev-notes/test-reports/<feature>/latest/checks/<name>.json",
+      "latest/checks/shell-syntax.json",
+      "grep -n \"tests/unit/\" norms/*.md",
+      "scripts/lib/probe.ps1",
+      "tests/probe.test.ps1",
+      "~/.teamai/state.json",
+      "scripts/lib/scan.ps1",
+      "git mv norms/AGENTS-language.md norms/AGENTS-writing.md",
+      "git log --follow --oneline -- norms/AGENTS-writing.md",
+      "./norms/AGENTS-article.md",
+      "python skills/_shared/tests/test_check_norms.py",
+      ".opencode/skills/_shared/tests/check_norms.py",
+      "dev-notes/requirements/add-reclaim-reference-and-evidence/README.md",
+      "dev-notes/requirements/align-recycle-entry-contract/README.md",
+      "add-reclaim-reference-and-evidence/README.md",
+      "dev-notes/proposals/align-recycle-entry-contract/README.md",
+      "dev-notes/test-plans/align-recycle-entry-contract/README.md",
+      "and-feature-admit/SKILL.md",
+      "dev-notes/test-plans/wire-test-plan-gate/README.md",
+      "dev-notes/test-reports/wire-test-plan-gate/consistency-report.md",
+      "dev-notes/test-plans/add-host-liveness-probe/README.md",
+      "python -m pytest skills/_shared/tests/test_worktree_merge_check.py",
+      "dev-notes/test-plans/<change>/README.md",
+      "docs/architecture/application.md",
+      "skills/and-machine-manage/tests/capability-selection.test.sh",
+      "scripts/provision/provision.sh",
+      "tests/runner-images.test.sh",
+      "scripts/provision/prepare-runner-images.sh",
+      "skills/and-worktree-audit/references/audit-standards.md",
+      "skills/and-worktree-audit/SKILL.md",
+      "dev-notes/test-plans/add-worktree-audit-skill/README.md",
+      "../skills/and-machine-manage/references/machine-standards.md",
+      "dev-notes/requirements/audit-qualify-admit-materials/README.md",
+      "dev-notes/proposals/audit-qualify-admit-materials/README.md",
+      "dev-notes/test-plans/audit-qualify-admit-materials/README.md",
+      "./norms/AGENTS-writing.md",
+      "dev-notes/requirements/add-capability-unit-selection/README.md",
+      "dev-notes/proposals/add-capability-unit-selection/README.md",
+      "dev-notes/test-plans/add-capability-unit-selection/README.md",
+      "dev-notes/requirements/align-runner-image-ownership/README.md",
+      "dev-notes/proposals/align-runner-image-ownership/README.md",
+      "dev-notes/test-plans/align-runner-image-ownership/README.md",
+      "dev-notes/requirements/unify-base-image-naming/README.md",
+      "dev-notes/proposals/unify-base-image-naming/README.md",
+      "dev-notes/test-plans/unify-base-image-naming/README.md",
+      "dev-notes/requirements/complete-stacked-change-triads/README.md",
+      "dev-notes/proposals/complete-stacked-change-triads/README.md",
+      "dev-notes/test-plans/complete-stacked-change-triads/README.md",
+      "dev-notes/requirements/fix-anchor-line-pairing/README.md",
+      "dev-notes/proposals/fix-anchor-line-pairing/README.md",
+      "dev-notes/test-plans/fix-anchor-line-pairing/README.md",
+      "docs/architecture/data.md",
+      "dev-notes/analysis/20261106-machine-check-115.md",
+      "dev-notes/test-reports/<feature>/qualify-report.md",
+      "dev-notes/governance/20261105-195827.md",
+      "skills/and-machine-manage/tests/*.test.sh",
+      "tests/host-baseline-manifest.test.sh",
+      "skills/and-machine-manage/scripts/lib/version-compare.lib.sh",
+      "tests/version-compare.test.sh",
+      "tests/machine-env-prefix.test.sh",
+      "tests/version-defaults.test.sh",
+      "tests/host-baseline-gate.test.sh",
+      "provision/configure-runtime.sh",
+      "tests/apparmor-unification.test.sh",
+      "tests/ingress-config-declared.test.sh",
+      "tests/capability-selection.test.sh",
+      "scripts/provision/configure-host-watch.sh",
+      "tests/host-watch.test.sh",
+      "tests/check-host-baseline.test.sh",
+      "tests/check-ingress-probe.test.sh",
+      "git show <branch>:openspec/changes/<name>/tasks.md",
+      "references/inventory-contract.md",
+      "dev-notes/test-plans/recast-worktree-audit-into-inflight-discovery/README.md",
+      "dev-notes/analysis/20261106-worktree-audit-full-run.md",
+      "git diff skills/and-worktree-audit/references/audit-standards.md",
+      "dev-notes/analysis/20261107-worktree-audit-twoface-run.md",
+      "dev-notes/2026.11.07-add-async-test-verbs/README.md",
+      "skills/and-machine-manage/tests/machine-env-prefix.test.sh",
+      "skills/and-machine-manage/scripts/lib/monitor-dashboards.lib.sh",
+      "tests/dashboard-catalog.test.sh",
+      "dev-notes/test-reports/upgrade-buildkit-and-realign-gc-policy/upgrade-report.md",
+      "scripts/lib/monitor-dashboards.lib.sh",
+      ".opencode/skills/_shared/references/safety-redlines.md",
+      ".opencode/skills/and-feature-qualify/references/verify-standards.md",
+      "pytest skills/_shared/tests/test_check_norms.py skills/_shared/tests/test_check_skill_contracts.py skills/_shared/tests/test_check_verification_pipeline.py",
+      "bash deploy/tests/entry-contract.test.sh",
+      "<子目录>/report.md",
+      "test-reports/verify-legacy-paths.md",
+      "dev-notes/governance/<ts>.md",
+      "dev-notes/requirements/add-deploy-wait-semantics/README.md",
+      "architecture/data.md",
+      "dev-notes/analysis/20261106-rebind-115-hardcode-sweep.md",
+      "dev-notes/governance/20261106-093222.md",
+      "pytest skills/_shared/tests/test_worktree_activity_fields.py skills/_shared/tests/test_worktree_inventory.py",
+      "D:/code/myagent/.opencode/skills/and-worktree-audit/SKILL.md",
+      "skills/and-machine-manage/tests/dashboard-idle-semantics.test.sh",
+      "bash tests/dashboard-idle-semantics.test.sh",
+      "/usr/local/lib/andops/buildkit-exec-cpu-quota.sh",
+      "/var/lib/grafana/dashboards/andops-buildkit.json",
+      "dev-notes/<迭代>/test-plan.md",
+      "docs/user-guide/windows-nginx-frontdoor.md",
+      "& \"D:\\Program Files\\Git\\bin\\bash.exe\" deploy/tests/entry-contract.test.sh",
+      "dev-notes/feature/<本期迭代>/test-reports/verify-strata-migration.md",
+      "norms/AGENTS-writing.md",
+      "python skills/_shared/tests/test_integration_report_template.py",
+      "dev-notes/{requirements,design,test-plan}.md",
+      "skills/_shared/templates/{norm,worktree,upstream,design,implementation}-audit-report.md",
+      "../../_shared/templates/<x>-report.md",
+      "grep -rn \"双面结构\\|两面口径\\|两件套\" norms/ skills/ docs/ AGENTS.md",
+      "skills/_shared/templates/**/*.md",
+      "python skills/_shared/worktree_merge_check.py",
+      "git mv .opencode/andops.yaml .dsh/andops.yaml",
+      ".dsh/.andops-manifest.json",
+      "git rm -r .opencode/commands .opencode/skills .opencode/.andops-manifest.json",
+      "node --test cli/test/args.test.mjs",
+      ".dsh/andops.yaml",
+      "node --test cli/test/*.test.mjs",
+      "<声明面根>/.andops-manifest.json",
+      "cli/test/*.mjs",
+      "node --test cli/test/targets.test.mjs",
+      "npm run build && node --test cli/test/dsh.test.mjs",
+      "and-env-ready/scripts/checks/check.sh",
+      "and-machine-manage/scripts/lib/common.sh",
+      "bash skills/and-machine-manage/tests/check-host-baseline.test.sh",
+      "npm run build && node --test cli/test/manifest.test.mjs",
+      "npm run build && node --test cli/test/update-targets.test.mjs",
+      "latest/<层>/<单位>/summary.json",
+      "and-feature-admit/references/integration-standards.md",
+      "and-env-tidy/references/governance-standards.md",
+      "and-feature-discard/references/discard-standards.md",
+      "norms/AGENTS-priority.md",
+      "./norms/AGENTS-priority.md",
+      "bash skills/and-machine-manage/tests/registry-ui-surface.test.sh",
+      "rg '\\.opencode/machines' skills/and-machine-manage/tests/registry-ui-surface.test.sh",
+      "bash skills/and-machine-manage/tests/owner-gate.test.sh",
+      "rg '\\.opencode/machines' skills/and-machine-manage/tests/observe-readonly.test.sh",
+      "grep -n 'issues.md' norms/AGENTS-docs.md norms/agents-defaults.yaml dev-notes/README.md",
+      "python skills/_shared/tests/check_demand_backlog.py",
+      "git mv docs/roadmap.md docs/charter.md",
+      "Test-Path docs/roadmap.md",
+      "skills/and-upstream-audit/lint.py",
+      "python skills/_shared/tests/test_check_demand_backlog.py",
+      "skills/and-machine-manage/tests/proxy-no-proxy-invariant.test.sh",
+      "skills/*/tests/*.test.sh",
+      "_shared/references/report-contract.md",
+      "_shared/report.py",
+      "docs/architecture/contracts/README.md",
+      "_shared/references/mode-schema.md",
+      "docs/technical/mode-system.md",
+      "_shared/references/gate-rubric.md",
+      "skills/and-feature-assess/SKILL.md",
+      "references/assessment-standards.md",
+      "docs/architecture/lines/delivery.md",
+      "docs/technical/assessment.md",
+      "docs/architecture/lines/environment.md",
+      "docs/architecture/lines/governance.md",
+      "docs/technical/report-renderer.md",
+      "docs/technical/shared-engine.md",
+      "docs/technical/norm-ownership.md",
+      "norms/business/.andops-norms.json",
+      "bash -n deploy/deploy.sh deploy/tests/*.test.sh skills/*/tests/*.test.sh",
+      "node --test test/update-targets.test.mjs",
+      "pytest skills/_shared/tests/test_check_issue_ledger.py",
+      "tests/test_assess.py",
+      "skills/and-requirement-harvest/SKILL.md",
+      "skills/and-requirement-harvest/references/harvest-standards.md",
+      "skills/and-requirement-harvest/references/harvest-report.md",
+      "git diff -- norms/AGENTS-skill.md",
+      "git diff --name-only -- dev-notes/backlog.md",
+      "checks/shell-syntax.json",
+      "grep -c \"流程类\\|能力类\\|入口层\" skills/**/SKILL.md",
+      "git diff -- dev-notes/issues.md",
+      "dev-notes/feature/<iteration>/lifecycle.json",
+      "docs/architecture/contracts/reclaim.md",
+      "docs/architecture/contracts/evidence.md",
+      "grep -n 'entry-contract.test.sh' deploy/deploy.sh",
+      "python skills/_shared/tests/test_report_contract.py",
+      "skills/and-feature-discard/SKILL.md",
+      "python skills/_shared/tests/check_lifecycle_object_list.py",
+      "python skills/_shared/tests/check_docs.py",
+      "python skills/_shared/tests/check_issue_ledger.py",
+      "python skills/_shared/tests/check_contracts.py",
+      "grep -n \"target_branches\" skills/_shared/references/inventory-contract.md",
+      "grep -n \"archived_sessions\" skills/_shared/references/inventory-contract.md",
+      "grep -n \"stashes\" skills/_shared/references/inventory-contract.md",
+      "grep -c \"目标机分支残留\" skills/_shared/templates/governance-report.md",
+      "grep -n \"目标机分支残留\\|已归档会话\\|stash 残留\" skills/and-env-tidy/references/governance-standards.md",
+      "dev-notes/governance/<ts>/report.md",
+      "architecture/compatibility.md",
+      "reference/loops.md",
+      "reference/objects.md",
+      "architecture/contracts/loop.md",
+      "contracts/safety.md",
+      "grep -nE \"AI 原生|AI 驱动|L[234]|自动驾驶|全链路|骨架不变\" docs/charter.md",
+      "docs/architecture/contracts/loop.md",
+      "docs/architecture/contracts/lifecycle-object.md",
+      "docs/architecture/contracts/report.md",
+      "docs/architecture/contracts/ledger.md",
+      "docs/architecture/contracts/declaration.md",
+      "contracts/report.md",
+      "contracts/loop.md",
+      "grep -rnE \"AI 原生|AI 驱动|L[234]|自动驾驶|全链路|ops-skills-manual|architecture/lines|architecture/loops\" docs README.md",
+      "norms/*.md",
+      "skills/*/SKILL.md",
+      "references/draft-standards.md",
+      "references/ledger-standards.md",
+      "scripts/ledger.py",
+      "references/harvest-standards.md",
+      "references/harvest-report.md",
+      "and-workitem-dispatch/SKILL.md",
+      "and-workitem-register/references/ledger-standards.md",
+      "and-workitem-close/SKILL.md",
+      "test-reports/qualify-report.md",
+      "tests/test_engine.py",
+      "../agents-defaults.yaml",
+      "skills/and-env-diagnose/SKILL.md",
+      "python -m pytest skills/_shared/tests/test_worktree_inventory.py",
+      "objects/<type>/<anchor>.json",
+      "skills/and-feature-inspect/references/inspection-standards.md",
+      "skills/and-env-inspect/references/inspection-standards.md",
+      "../concepts/product-philosophy/README.md",
+      "../charter.md",
+      "../architecture/system-model.md",
+      "../../norms/AGENTS-skill.md",
+      "../_shared/worktree_inventory.py",
+      "templates/qualify-report.md",
+      "<topic>/README.md",
+      "user-guide/windows-nginx-frontdoor.md",
+      "technical/<name>.md",
+      "contracts/README.md",
+      "../system-model.md",
+      "../deployment.md",
+      "../compatibility.md",
+      "../../reference/{loops,objects,report-schemas}.md",
+      "../{loops,objects,report-schemas}.md",
+      "../reference/contracts/README.md",
+      "docs/technical/<name>/README.md",
+      "technical/[a-z-]+\\.md",
+      "dev-notes/host/windows-frontdoor/frontdoor-nginx.md",
+      "../../../norms/AGENTS-deploy.md",
+      "python skills/_shared/tests/test_worktree_merge_check.py",
+      "skills/and-workitem-register/references/ledger-standards.md",
+      "../skills/and-workitem-register/references/ledger-standards.md",
+      "dev-notes/feature/x/README.md",
+      "ledger.py dispatch-plan --ledger dev-notes/issues.md --ledger dev-notes/backlog.md",
+      "skills/and-workitem-dispatch/SKILL.md",
+      "test-reports/parallel-sample.md",
+      "LEDGER_FILES[\"T\"] = dev-notes/tasks.md",
+      "git diff dev-notes/issues.md dev-notes/backlog.md dev-notes/milestones.md",
+      "skills/and-workitem-{register,grade,close,dispatch}/SKILL.md",
+      "ledger.py dispatch-plan --ledger dev-notes/{issues,backlog,milestones,tasks}.md",
+      "../../openspec/changes/add-workitem-roadmap-model/design.md",
+      "git grep -n '\"F\", \"D\"' skills/_shared/scripts/ledger/ledger.py",
+      "LEDGER_FILES[\"M\"] = dev-notes/milestones.md",
+      "git diff dev-notes/issues.md dev-notes/backlog.md",
+      "git grep -n 'EVENT_LEDGERS' skills/_shared/scripts/ledger/ledger.py",
+      "norms/defaults/agents-defaults.yaml",
+      "python skills/_shared/tests/check_core_snapshot.py",
+      "norms/core/AGENTS-code.md",
+      "norms/defaults/code-ts.md",
+      "norms/AGENTS-<x>.md",
+      "notes/norm-section-map.md",
+      "test-reports/residue-unit-reclaim.md",
+      "grep -n 'HEAD 短 SHA' deploy/README.md",
+      "grep -n 'detached-' deploy/README.md",
+      "grep -n '分发层' deploy/README.md",
+      "grep -n '缺 --branch' deploy/README.md",
+      "tail -3 deploy/README.md",
+      "sed -n '26,34p' deploy/deploy.sh",
+      "grep -n 'wait --job' deploy/deploy.sh",
+      "grep -c '不在预期 ns' deploy/deploy.sh",
+      "grep -n 'detached_branch_hint' deploy/deploy.sh",
+      "bash -n deploy/deploy.sh deploy/tests/*.test.sh",
+      "test-reports/target-worktree-inventory.md",
+      "grep -nE '^\\s+unset EV_ROOT EV_LATEST' deploy/tests/entry-contract.test.sh",
+      "grep -c '^t \"(17-' deploy/tests/entry-contract.test.sh",
+      "grep -c '17-f' deploy/tests/entry-contract.test.sh",
+      "sed -n '/^job_run() {/,/^}/p' deploy/deploy.sh",
+      "sed -n '1283,1295p' deploy/tests/entry-contract.test.sh",
+      "test-reports/target-baseline-alignment.md",
+      "grep -n 'tmp/andops' deploy/deploy.sh",
+      "grep -n 'path: ${REPO_ROOT}' deploy/deploy.sh",
+      "grep -n \"执行树\" ./norms/AGENTS-deploy.md",
+      "./skills/and-feature-qualify/references/verify-standards.md",
+      "./skills/and-feature-admit/references/integration-standards.md",
+      "grep -nE '\\(17-[f-h]\\)' deploy/tests/entry-contract.test.sh",
+      "grep -c 'env -u EV_ROOT -u EV_LATEST' deploy/tests/entry-contract.test.sh",
+      "sed -n '1283,1330p' deploy/tests/entry-contract.test.sh",
+      "grep -n '组 (17)' deploy/README.md",
+      "git diff deploy/README.md",
+      "grep -c \"build / up / check / smoke / recycle\" docs/architecture/system-model.md",
+      "git diff --stat docs/architecture/system-model.md",
+      "git diff docs/architecture/compatibility.md",
+      "git diff docs/reference/skill-map.md",
+      "grep -n prune deploy/README.md",
+      "grep -n \"prune\" docs/architecture/system-model.md",
+      "git status --short deploy/deploy.sh",
+      "deploy/**/*.md",
+      "deploy/**/*.sh",
+      "norms/business/README.md",
+      "norms/defaults/README.md",
+      "norms/**/*.md",
+      "templates/reports/*.md",
+      "python skills/_shared/sync_core_snapshot.py",
+      "python -m pytest skills/_shared/tests/test_worktree_shell_clean.py",
+      "python skills/_shared/tests/test_dev_notes_templates.py",
+      "skills/x.py",
+      "norms/x.md",
+      "python skills/_shared/tests/check_host_boundary_rows.py",
+      "node --test --test-concurrency=1 … test/*.test.mjs",
+      "cli/test/*.test.mjs",
+      "latest/unit/{andops,cli}/summary.json",
+      "skills/and-iteration-draft/references/draft-standards.md",
+      "dev-notes/analysis/<YYYYMMDD>-iteration-draft-<feat_dir>/report.md",
+      "skills/and-iteration-draft/SKILL.md",
+      "docs/reference/{loops,mode-matrix,norm-map,skill-map}.md",
+      "test-reports/consistency-report.md",
+      "skills/*/references/readiness-standards.md",
+      "bash skills/_shared/tests/env-ready-read-face.test.sh",
+      "bash -n skills/_shared/tests/env-ready-read-face.test.sh",
+      "git check-attr text eol -- skills/_shared/data_plane.py",
+      "Test-Path docs/user-guide/windows-nginx-frontdoor.md",
+      "architecture/data-model.md",
+      "git diff --stat -- norms/core/classify-contract.md norms/core/gate-contract.md norms/core/reclaim-contract.md norms/core/host-boundary.md",
+      "norms/flow/AGENTS-openspec.md",
+      "test-reports/ledger-closeout-draft.md",
+      "test-reports/threshold-carry-plan.md",
+      "skills/and-*/SKILL.md",
+      "git mv norms/flow/AGENTS-openspec.md norms/flow/AGENTS-workbench.md",
+      "references/abandon-standards.md",
+      "skills/_shared/localenv/*.md",
+      "powershell -NoProfile -ExecutionPolicy Bypass -File skills/_shared/localenv/tests/config.test.ps1",
+      ".opencode/aindops.yaml",
+      "powershell -NoProfile -ExecutionPolicy Bypass -File skills/_shared/localenv/tests/docs-consistency.test.ps1",
+      "authority=./inventory-contract.md",
+      "dev-notes/governance/<YYYYmmdd-HHMMSS>/lifecycle.json",
+      "dev-notes/governance/*/lifecycle.json",
+      "norms/core/*.md",
+      "git status --short -- skills/aind-worktree-audit skills/_shared/templates/worktree-audit-report.md .dsh/skills/aind-worktree-audit .dsh/skills/_shared/templates/worktree-audit-report.md",
+      "git log --oneline -1 -- docs/architecture/lines/environment.md",
+      "grep -n \"aind-feature-qualify\\|aind-workitem-grade\" skills/_shared/scripts/ledger/ledger.py",
+      "grep -n \"doc_header.*禁止.*skill\" skills/_shared/scripts/ledger/ledger.py",
+      "git -C ../../../ diff --stat dev-notes/issues.md dev-notes/backlog.md dev-notes/milestones.md dev-notes/tasks.md",
+      "dev-notes/*.md",
+      "python skills/_shared/context_cost_ledger.py --repo . --until <实现日 T 时刻+08:00> --strict --out dev-notes/analysis/20261205-context-cost-ledger/ledger.json",
+      "python skills/_shared/context_cost_ledger.py --verify dev-notes/analysis/20261205-context-cost-ledger/ledger.json",
+      "skills/_shared/{dsh_session_log,context_cost_ledger}.py",
+      "grep -n \"import zstandard\" skills/_shared/loop_ops_metrics.py",
+      "python skills/_shared/loop_ops_metrics.py --repo . --json > $env:TEMP\\loop-ops.json",
+      "grep -n \"source\" skills/_shared/references/inventory-contract.md",
+      "python -m pytest skills/_shared/tests/test_worktree_inventory.py skills/_shared/tests/test_env_inventory_contract.py",
+      "python skills/_shared/tests/check_contracts.py && python skills/_shared/tests/check_norms.py && python skills/_shared/tests/check_skill_copy_sync.py && python skills/_shared/tests/check_host_boundary_rows.py",
+      "~/.dsh/storages/session_projcache/sessions/*.json",
+      "grep -n \"runs_evidence\\|保留窗口\\|manifest.jsonl\" norms/flow/AGENTS-test-flow.md",
+      "grep -n \"runs_evidence\\|runs/manifest\" norms/core/raw-evidence-contract.md",
+      "grep -rn \"raw_evidence\" skills/_shared/scripts/runs_evidence.py",
+      "reclaim/retire.sh",
+      "grep -n 'SAMPLE_MACHINE\\|stale-sample-window' skills/aind-machine-provision/references/machine-standards.md",
+      "grep -n 'sample' skills/aind-machine-provision/SKILL.md",
+      "grep -n 'SAMPLE_MACHINE' norms/flow/AGENTS-deploy.md",
+      "bash -n skills/aind-machine-provision/scripts/machine.sh",
+      "bash -n skills/aind-machine-provision/scripts/sample/sample.sh",
+      "tests/sample-window.test.sh",
+      "grep -n 'sample-window\\|样本窗口' skills/aind-machine-provision/scripts/lib/common.sh",
+      "bash skills/aind-machine-provision/tests/sample-window.test.sh",
+      "bash skills/aind-machine-provision/tests/provision-dag.test.sh",
+      "bash skills/aind-machine-provision/tests/capability-selection.test.sh",
+      "_shared/loop_ops_metrics.py",
+      "grep -n \"默认摘要\\|--full\\|--out\" norms/core/inventory-contract.md",
+      "grep -c 'AINDOPS_HOME' deploy/tests/entry-contract.test.sh",
+      "grep -c 'ANDOPS_HOME' deploy/tests/entry-contract.test.sh",
+      "grep -n 'AINDOPS_HOME' norms/flow/AGENTS-deploy.md",
+      "grep -c '~/.andops' skills/_shared/worktree_inventory.py",
+      "bash -n deploy/deploy.sh deploy/tests/entry-contract.test.sh",
+      "python skills/_shared/tests/check_norms.py . && python skills/_shared/tests/check_skill_copy_sync.py && python skills/_shared/tests/test_product_name_residue.py",
+      "data/v2-min/compare.md",
+      "harness/*.local.yml",
+      "src/taskq/{__init__,cli,store}.py",
+      "tests/test_cli.py",
+      "openspec/specs/task-management/spec.md",
+      "fixture/taskq/README.md",
+      "harness/prompts.json",
+      "harness/driver.py",
+      "harness/analyze.py",
+      "harness/replay.py",
+      "harness/headless.patch.example.yml",
+      "harness/README.md",
+      "data/preflight.md",
+      "../dev-notes/analysis/20261201-skill-injection-benchmark/report.md",
+      "harness/self_test.py",
+      ".local/learning-plan.md",
+      "temp/verify_triggers.py",
+      "python temp/verify_triggers.py",
+      "python skills/_shared/tests/check_trigger_load.py --paths AGENTS.md",
+      "aind-env-tidy/references/governance-standards.md",
+      "grep -c '承接 §六\\.8' norms/core/AGENTS-norm-authoring.md",
+      "grep -c '一次性迁移记录' norms/core/AGENTS-norm-authoring.md",
+      "grep -c '承接 §六\\.4' norms/core/AGENTS-norm-authoring.md",
+      "grep -c '四家族\\|归族' norms/core/AGENTS-norm-authoring.md",
+      "checks/*.json",
+      "docs/technical/<topic>/README.md",
+      "skills/aind-design-audit/references/audit-standards.md",
+      "skills/aind-design-audit/SKILL.md",
+      "openspec/specs/**/*.md",
+      "skills/**/SKILL.md",
+      "grep -n \"14 / 16 / 17\" norms/core/AGENTS-skill.md",
+      "SKILL_COUNT_DECLARATION = docs/reference/mode-matrix.md",
+      "grep -n \"defaults\" skills/_shared/norms_resolver.py",
+      "pytest skills/_shared/tests/test_check_report_schema.py skills/_shared/tests/test_check_lifecycle_object_list.py",
+      "check_report_schema.py --type integration --report dev-notes/governance/20261210-094842/report.md",
+      "pytest skills/aind-article-validate/tests/test_cache.py test_engine.py",
+      "../worktree_*.py",
+      "mode-system/README.md",
+      "../SKILL.md",
+      "skills/aind-*/SKILL.md",
+      "scripts/footer_freshness.py",
+      "docs/technical/{mode-system,assessment,report-renderer}/README.md",
+      "scripts/tag_closeout.py",
+      "scripts/tree_view.py",
+      "tests/test_tree_view.py",
+      "references/audit-run-standards.md",
+      "pytest skills/aind-project-audit/tests/test_tree_view.py"
+    ],
+    "present": [
+      "openspec/config.yaml",
+      "./AGENTS.md",
+      "cli/README.md",
+      "cli/templates/command.md",
+      "skills/_shared/skill_cache.py",
+      "articles/ai-native-software-engineering-shape.md",
+      "articles/ai-native-software-engineering-shape-v2.md",
+      "norms/agents-defaults.yaml",
+      "skills/_shared/worktree_classify.py",
+      "skills/_shared/references/classify-contract.md",
+      "./norms/agents-defaults.yaml",
+      "skills/_shared/tests/test_worktree_ops_gate.py",
+      "skills/_shared/worktree_ops_gate.py",
+      "skills/_shared/references/inventory-contract.md",
+      "skills/_shared/references/gate-contract.md",
+      "skills/_shared/tests/test_worktree_merge_check.py",
+      "skills/_shared/worktree_merge_check.py",
+      "skills/_shared/tests/test_worktree_classify.py",
+      "skills/_shared/worktree_inventory.py",
+      "skills/_shared/worktree_branch_changes.py",
+      "skills/_shared/tests/test_worktree_branch_changes.py",
+      "skills/_shared/templates/integration-report.md",
+      "skills/_shared/templates/governance-report.md",
+      "articles/ai-native-skill-development-survey.md",
+      "deploy/deploy.sh",
+      "skills/_shared/references/safety-redlines.md",
+      "skills/_shared/tests/check_norms.py",
+      "skills/_shared/tests/test_check_norms.py",
+      "skills/_shared/references/base-definition.md",
+      "skills/_shared/templates/test-report.md",
+      "skills/_shared/tests/check_skill_copy_sync.py",
+      "dev-notes/analysis/iteration-efficiency/README.md",
+      "deploy/project.yaml",
+      "docs/architecture/README.md",
+      "skills/_shared/tests/test_readiness_m0.py",
+      "skills/_shared/tests/test_worktree_inventory.py",
+      "skills/_shared/tests/check_skill_residue.py",
+      "skills/_shared/tests/test_check_skill_residue.py",
+      "cli/package.json",
+      "cli/test/helpers.mjs",
+      "deploy/README.md",
+      "skills/_shared/tests/check_skill_self_ref.py",
+      "skills/_shared/tests/check_skill_contracts.py",
+      "skills/_shared/tests/test_check_skill_contracts.py",
+      "skills/_shared/references/verification-pipeline.md",
+      "skills/_shared/tests/check_verification_pipeline.py",
+      "skills/_shared/tests/check_no_action_verbs.py",
+      "cli/test/installs.test.mjs",
+      "skills/_shared/tests/test_integration_report_template.py",
+      "cli/test/cli.test.mjs",
+      "cli/test/args.test.mjs",
+      "skills/_shared/local_copy_sync.py",
+      "skills/_shared/tests/test_local_copy_sync.py",
+      "docs/getting-started/installation.md",
+      "docs/getting-started/quick-start.md",
+      "dev-notes/analysis/ai-native-practice/README.md",
+      "deploy/tests/entry-contract.test.sh",
+      "articles/testing-lead-map.md",
+      "articles/testing-lead-test-design.md",
+      "articles/testing-lead-test-layers.md",
+      "articles/testing-lead-management.md",
+      "skills/_shared/norms_resolver.py",
+      "skills/_shared/tests/test_norms_resolver.py",
+      "skills/_shared/tests/norm_keywords.yaml",
+      "dev-notes/analysis/gate-material-alignment/README.md",
+      "skills/_shared/templates/qualify-report.md",
+      "dev-notes/analysis/add-async-test-verbs/pulse-selector-spike.md",
+      "skills/_shared/tests/test_dev_notes_templates.py",
+      "dev-notes/README.md",
+      "skills/_shared/dev_notes_layout.py",
+      "dev-notes/analysis/20261108-temp-rebind-machine-101.md",
+      "skills/_shared/templates/dev-notes/requirements.md",
+      "skills/_shared/templates/dev-notes/design.md",
+      "skills/_shared/templates/dev-notes/test-plan.md",
+      "skills/_shared/templates/README.md",
+      "cli/templates/README.md",
+      "dev-notes/feature/2026.11.11-record-known-issues/README.md",
+      "skills/_shared/tests/check_declaration_keys.py",
+      "cli/test/opencode.test.mjs",
+      "skills/_shared/declaration_root.py",
+      "skills/_shared/references/reclaim-contract.md",
+      "dev-notes/issues.md",
+      "skills/_shared/tests/test_worktree_merge_form.py",
+      "skills/_shared/worktree_merge_form.py",
+      "skills/_shared/declaration_root.sh",
+      "skills/_shared/tests/check_issue_ledger.py",
+      "docs/charter.md",
+      "dev-notes/backlog.md",
+      "skills/_shared/tests/test_check_demand_backlog.py",
+      "skills/_shared/tests/check_demand_backlog.py",
+      "dev-notes/feature/2026.11.12-add-test-parallelism-and-stage-metering/audit-suite-concurrency.md",
+      "docs/README.md",
+      "docs/architecture/system-model.md",
+      "docs/user-guide/project-owner.md",
+      "docs/reference/mode-matrix.md",
+      ".dsh/skills/_shared/tests/check_issue_ledger.py",
+      "skills/_shared/dsh_source.py",
+      "docs/user-guide/operator.md",
+      "dev-notes/feature/2026.11.15-add-requirement-harvest/README.md",
+      "dev-notes/feature/2026.11.14-define-skill-classification/README.md",
+      "skills/_shared/references/mode-schema.md",
+      "skills/_shared/references/lifecycle-object-contract.md",
+      "skills/_shared/tests/check_lifecycle_object_list.py",
+      "dev-notes/analysis/20261115-lifecycle-audit/report.md",
+      "skills/_shared/references/evidence-contract.md",
+      "skills/_shared/report.py",
+      "skills/_shared/dsh_sessions.py",
+      "skills/_shared/tests/test_governance_report_template.py",
+      "skills/_shared/references/closeout-orchestration.md",
+      "skills/_shared/references/gate-rubric.md",
+      "skills/_shared/tests/test_closeout_gate_rubric.py",
+      "skills/_shared/tests/test_closeout_standards.py",
+      "skills/_shared/tests/test_t2_standards.py",
+      "skills/_shared/tests/test_session_ops_wiring.py",
+      "dev-notes/feature/2026.11.16-governance-trust/requirements.md",
+      "dev-notes/feature/2026.11.16-governance-trust/design.md",
+      "dev-notes/feature/2026.11.16-governance-trust/test-plan.md",
+      "dev-notes/feature/2026.11.16-governance-trust/README.md",
+      "dev-notes/governance/20261116-211500/report.md",
+      "docs/architecture/compatibility.md",
+      "docs/reference/loops.md",
+      "docs/reference/objects.md",
+      "docs/reference/report-schemas.md",
+      "docs/architecture/deployment.md",
+      "docs/architecture/technology.md",
+      "docs/user-guide/maintainer.md",
+      "docs/reference/skill-map.md",
+      "skills/_shared/references/ledger-contract.md",
+      "skills/_shared/references/report-contract.md",
+      "dev-notes/governance/20261120-181126/report.md",
+      "dev-notes/governance/20261120-092713/report.md",
+      "dev-notes/feature/2026.11.20-reclaim-and-fingerprint-scope/drill-reclaim.md",
+      "skills/_shared/tests/check_declaration_uniqueness.py",
+      "skills/_shared/scripts/ledger/ledger.py",
+      "dev-notes/feature/2026.11.20-ledger-systemization/README.md",
+      "skills/_shared/references/skill-input-contract.md",
+      "dev-notes/feature/2026.11.20-skill-input-hardening/input-gap-list.md",
+      "skills/_shared/read_inventory_slice.py",
+      "docs/concepts/product-philosophy/README.md",
+      "dev-notes/analysis/20261122-ring-three-parts-audit/report.md",
+      "skills/_shared/tests/test_check_lifecycle_object_list.py",
+      "docs/reference/contracts/reclaim.md",
+      "docs/reference/contracts/evidence.md",
+      "docs/reference/contracts/report.md",
+      "skills/_shared/references/host-boundary.md",
+      "dev-notes/feature/2026.11.22-docs-restructure/lifecycle.json",
+      "dev-notes/feature/2026.11.23-converge-fingerprint-exclude-face/README.md",
+      "dev-notes/tasks.md",
+      "skills/_shared/tests/check_task_ledger.py",
+      "dev-notes/milestones.md",
+      "skills/_shared/tests/check_milestone_ledger.py",
+      "skills/_shared/sync_core_snapshot.py",
+      "skills/_shared/tests/check_core_snapshot.py",
+      "norms/core/AGENTS-test.md",
+      "norms/core/AGENTS-docs.md",
+      "norms/flow/readiness-standards.md",
+      "norms/flow/governance-standards.md",
+      "norms/flow/discard-standards.md",
+      "norms/flow/AGENTS-deploy.md",
+      "scripts/../skills/_shared/tests/check_lifecycle_object_list.py",
+      "dev-notes/feature/2026.11.24-reclaim-chain-closure/lifecycle.json",
+      "skills/_shared/tests/test_dsh_sessions.py",
+      "norms/core/AGENTS-skill.md",
+      "norms/core/retired-names.yaml",
+      "norms/core/norm-ownership-contract.md",
+      "norms/team/README.md",
+      "docs/reference/contracts/norm-ownership.md",
+      "docs/technical/norm-ownership/README.md",
+      "docs/reference/contracts/README.md",
+      "docs/reference/norm-map.md",
+      "skills/_shared/tests/check_norm_map.py",
+      "skills/_shared/tests/check_report_schema.py",
+      "dev-notes/feature/2026.11.24-workitem-object-model/test-reports/qualify-report.md",
+      "norms/core/report-contract.md",
+      "./norms/core/report-contract.md",
+      "dev-notes/governance/20261116-214000/report.md",
+      "skills/_shared/tests/check_stray_files.py",
+      "skills/_shared/tests/test_check_stray_files.py",
+      "norms/core/AGENTS-project.md",
+      "norms/core/safety-redlines.md",
+      "./norms/flow/governance-standards.md",
+      "dev-notes/governance/20261118-093255/report.md",
+      "skills/_shared/templates/reports/governance.md",
+      "norms/core/reclaim-contract.md",
+      "skills/_shared/worktree_shell_clean.py",
+      "skills/_shared/tests/test_worktree_shell_clean.py",
+      "./norms/core/reclaim-contract.md",
+      "norms/core/evidence-contract.md",
+      "skills/_shared/tests/test_dev_notes_layout.py",
+      "dev-notes/feature/2026.11.27-deploy-entry-family/README.md",
+      "dev-notes/analysis/20261127-iteration-draft/report.md",
+      "dev-notes/feature/2026.11.25-evidence-reclaim-chain/lifecycle.json",
+      "dev-notes/feature/2026.11.25-closeout-gate-consistency/lifecycle.json",
+      "skills/_shared/tests/check_bom_free.py",
+      "skills/_shared/tests/env-ready-read-face.test.sh",
+      "norms/team/AGENTS-article.md",
+      "docs/architecture/data-model.md",
+      "skills/_shared/tests/test_repo_root.py",
+      "skills/_shared/repo_root.py",
+      "skills/_shared/tests/test_declaration_root.py",
+      "./norms/team/AGENTS-code.md",
+      "./norms/flow/AGENTS-deploy.md",
+      "./norms/flow/AGENTS-docs-flow.md",
+      "./norms/flow/discard-standards.md",
+      "skills/_shared/tests/test_workitem_ledger.py",
+      "skills/_shared/tests/test_dispatch_parallel.py",
+      "articles/README.md",
+      "skills/_shared/tests/test_ledger_push.py",
+      "articles/skill-invocation-discipline.md",
+      ".dsh/aindops.yaml",
+      "cli/package-lock.json",
+      "norms/flow/AGENTS-workbench.md",
+      "norms/core/lifecycle-object-contract.md",
+      "skills/aind-feature-abandon/SKILL.md",
+      "skills/aind-feature-abandon/references/abandon-standards.md",
+      "skills/aind-feature-qualify/SKILL.md",
+      "skills/aind-feature-admit/SKILL.md",
+      "skills/aind-feature-discard/SKILL.md",
+      "skills/aind-env-tidy/SKILL.md",
+      "norms/core/host-boundary.md",
+      "skills/aind-localenv-clean/SKILL.md",
+      "skills/aind-localenv-migrate/SKILL.md",
+      "skills/_shared/localenv/scripts/lib/config.ps1",
+      "skills/_shared/localenv/tests/docs-consistency.test.ps1",
+      "skills/_shared/tests/check_host_boundary_rows.py",
+      "skills/_shared/tests/test_check_host_boundary_rows.py",
+      "norms/core/inventory-contract.md",
+      "skills/aind-env-tidy/references/governance-standards.md",
+      ".dsh/skills/aind-worktree-audit/SKILL.md",
+      ".dsh/skills/aind-worktree-audit/references/audit-standards.md",
+      ".dsh/skills/_shared/templates/worktree-audit-report.md",
+      "skills/_shared/tests/test_ledger_doc_header.py",
+      ".dsh/skills/_shared/scripts/ledger/ledger.py",
+      ".dsh/.aindops-manifest.json",
+      ".dsh/skills/_shared/tests/test_ledger_doc_header.py",
+      "skills/_shared/tests/_session_fixtures.py",
+      "skills/_shared/dsh_session_log.py",
+      "skills/_shared/tests/test_context_cost_ledger.py",
+      "dev-notes/analysis/20261205-context-cost-ledger/report.md",
+      "dev-notes/analysis/20261130-token-cost-anatomy/README.md",
+      "skills/_shared/context_cost_ledger.py",
+      "skills/_shared/tests/test_ledger_timeseries.py",
+      "skills/_shared/loop_ops_metrics.py",
+      "dev-notes/analysis/20261205-loop-ops-metrics-v0/baseline-20261205.json",
+      ".dsh/skills/_shared/worktree_inventory.py",
+      "dev-notes/governance/20261128-223600/report.md",
+      "skills/aind-feature-admit/references/integration-standards.md",
+      "skills/_shared/scripts/runs_evidence.py",
+      "norms/flow/AGENTS-test-flow.md",
+      "skills/aind-feature-qualify/references/verify-standards.md",
+      "norms/core/raw-evidence-contract.md",
+      "skills/_shared/references/raw-evidence-contract.md",
+      "skills/aind-machine-provision/references/machine-standards.md",
+      "skills/aind-machine-provision/SKILL.md",
+      "skills/aind-machine-provision/scripts/machine.sh",
+      "skills/aind-machine-provision/scripts/sample/sample.sh",
+      "skills/aind-machine-provision/scripts/lib/common.sh",
+      "skills/aind-machine-provision/tests/sample-window.test.sh",
+      "dev-notes/governance/20261206-202300/report.md",
+      "skills/_shared/scripts/volume_report.py",
+      "skills/_shared/tests/test_volume_report.py",
+      ".dsh/skills/_shared/references/raw-evidence-contract.md",
+      "skills/aind-workitem-register/SKILL.md",
+      "norms/core/AGENTS-glossary.md",
+      "skills/_shared/tests/test_check_trigger_load.py",
+      "skills/_shared/tests/check_trigger_load.py",
+      "norms/core/AGENTS-norm-authoring.md",
+      "dev-notes/host/LAPTOP-54A5IK37/windows-frontdoor.md",
+      "norms/flow/AGENTS-priority.md",
+      "docs/technical/shared-engine/README.md",
+      "./norms/core/AGENTS-norm-authoring.md",
+      ".dsh/skills/aind-workitem-register/references/ledger-standards.md",
+      "dev-notes/feature/2026.11.26-align-norm-four-layers/test-plan.md",
+      ".dsh/skills/_shared/templates/qualify-report.md",
+      "skills/_shared/tests/test_check_report_schema.py",
+      ".dsh/skills/_shared/tests/check_report_schema.py",
+      ".dsh/skills/aind-feature-qualify/references/verify-standards.md",
+      "norms/core/closeout-orchestration.md",
+      "skills/_shared/tests/check_docs.py",
+      "skills/_shared/tests/test_check_lightweight_channel.py",
+      "skills/_shared/tests/check_lightweight_channel.py",
+      "norms/core/mode-schema.md",
+      "dev-notes/feature/2026.12.10-clear-open-workitems/test-reports/ledger-evidence-audit.md",
+      "skills/aind-article-validate/cache.py",
+      "cli/test/baseline.test.mjs",
+      "cli/tsconfig.json",
+      "skills/aind-article-validate/SKILL.md",
+      "norms/core/AGENTS-audit.md",
+      "skills/aind-project-audit/SKILL.md",
+      "dev-notes/feature/2026.12.12-iterate-audit-capability/test-reports/latest/checks/tree-view/tree-view.json",
+      "./norms/core/AGENTS-docs.md"
+    ]
+  },
+  "candidates": {
+    "pairs": [
+      {
+        "a": "skills/_shared/templates/design-audit-report.md",
+        "b": "skills/_shared/templates/implementation-audit-report.md",
+        "similarity": 0.552,
+        "shared_parent": "skills\\_shared\\templates"
+      },
+      {
+        "a": "norms/team/AGENTS-docs-style.md",
+        "b": "norms/team/AGENTS-test-conventions.md",
+        "similarity": 0.4569,
+        "shared_parent": "norms\\team"
+      },
+      {
+        "a": "skills/_shared/templates/dev-notes/design.md",
+        "b": "skills/_shared/templates/dev-notes/requirements.md",
+        "similarity": 0.4488,
+        "shared_parent": "skills\\_shared\\templates\\dev-notes"
+      },
+      {
+        "a": "norms/team/AGENTS-docs-style.md",
+        "b": "norms/team/AGENTS-writing-style.md",
+        "similarity": 0.4093,
+        "shared_parent": "norms\\team"
+      },
+      {
+        "a": "skills/_shared/templates/reports/machine.md",
+        "b": "skills/_shared/templates/reports/readiness.md",
+        "similarity": 0.4083,
+        "shared_parent": "skills\\_shared\\templates\\reports"
+      },
+      {
+        "a": "cli/templates/norms/team/AGENTS-code-ts.md",
+        "b": "cli/templates/norms/team/AGENTS-code-vue.md",
+        "similarity": 0.3798,
+        "shared_parent": "cli\\templates\\norms\\team"
+      },
+      {
+        "a": "norms/team/AGENTS-test-conventions.md",
+        "b": "norms/team/AGENTS-writing-style.md",
+        "similarity": 0.3768,
+        "shared_parent": "norms\\team"
+      },
+      {
+        "a": "cli/templates/norms/team/AGENTS-docs-style.md",
+        "b": "cli/templates/norms/team/AGENTS-test-conventions.md",
+        "similarity": 0.3734,
+        "shared_parent": "cli\\templates\\norms\\team"
+      },
+      {
+        "a": "norms/team/AGENTS-code-ts.md",
+        "b": "norms/team/AGENTS-code-vue.md",
+        "similarity": 0.373,
+        "shared_parent": "norms\\team"
+      },
+      {
+        "a": "cli/templates/norms/team/AGENTS-docs-style.md",
+        "b": "cli/templates/norms/team/AGENTS-writing-style.md",
+        "similarity": 0.3661,
+        "shared_parent": "cli\\templates\\norms\\team"
+      },
+      {
+        "a": "skills/_shared/templates/reports/qualify.md",
+        "b": "skills/_shared/templates/reports/test.md",
+        "similarity": 0.3577,
+        "shared_parent": "skills\\_shared\\templates\\reports"
+      },
+      {
+        "a": "skills/_shared/templates/reports/audit.md",
+        "b": "skills/_shared/templates/reports/readiness.md",
+        "similarity": 0.3565,
+        "shared_parent": "skills\\_shared\\templates\\reports"
+      }
+    ],
+    "pool_size": 12,
+    "pre_cap": 12,
+    "cap_hit": false
+  },
+  "checker_map": {
+    "entries": [
+      {
+        "id": "norm-layer-membership",
+        "label": "① 层归属双向一致",
+        "basis": "根 AGENTS.md §六.1 层归属单一权威"
+      },
+      {
+        "id": "norm-ref-exists",
+        "label": "② 规范引用目标存在",
+        "basis": "根 AGENTS.md §六.4 引用格式"
+      },
+      {
+        "id": "norm-anchor-resolves",
+        "label": "② 章节锚可解析",
+        "basis": "根 AGENTS.md §六.4 引用格式"
+      },
+      {
+        "id": "norm-chapter-number",
+        "label": "④ 章号连续性",
+        "basis": "④ 内部一致性（审计通用项口径，见 aind-project-audit references/norm-face.md）"
+      },
+      {
+        "id": "norm-metadata",
+        "label": "⑥ 元数据齐全且不重复",
+        "basis": "根 AGENTS.md §六.2 元数据标准"
+      },
+      {
+        "id": "norm-type-metadata",
+        "label": "⑥ 类型元数据齐备（v3.0 类型面）",
+        "basis": "根 AGENTS.md §六.2 元数据标准"
+      },
+      {
+        "id": "norm-bold-modal",
+        "label": "⑦ 无加粗承担模态",
+        "basis": "根 AGENTS.md §六.3 模态标记统一"
+      },
+      {
+        "id": "norm-shall-must",
+        "label": "⑦ 散文无 SHALL/MUST",
+        "basis": "根 AGENTS.md §六.3 模态标记统一"
+      },
+      {
+        "id": "norm-en-emphasis",
+        "label": "⑦ 无中英夹杂强调词",
+        "basis": "语言政策 §四 禁止中英文夹杂"
+      },
+      {
+        "id": "norm-platform-hint",
+        "label": "⑤ 环境示例平台提示（advisory）",
+        "basis": "根 AGENTS.md §六.6 规范事实纪律"
+      },
+      {
+        "id": "norm-path-existence",
+        "label": "⑫ 规范事实断言（仓内路径存在性）",
+        "basis": "根 AGENTS.md §六.6 规范事实纪律 + §六.4 引用格式"
+      },
+      {
+        "id": "norm-ref-direction",
+        "label": "⑪ 跨层承载引用清单（v1 半机械，advisory）",
+        "basis": "根 AGENTS.md §六.4 引用格式（引用方向条件）"
+      },
+      {
+        "id": "skill-discipline-header",
+        "label": "⑧ skill 标准文件纪律头完整性",
+        "basis": "AGENTS-skill.md §四 references/ 定位（操作面 + 私有标准随包 + 指针/活读引用）"
+      },
+      {
+        "id": "skill-restatement",
+        "label": "⑨ skill 复述回潮（关键词行须同现指针句）",
+        "basis": "项目 openspec/config.yaml context 跨体系引用白名单（skills → norms 指针消费，禁止复述规范正文）"
+      },
+      {
+        "id": "skill-pointer-health",
+        "label": "⑩ skill 规范指针链健康（文件与锚可达）",
+        "basis": "根 AGENTS.md §六.4 引用格式 + config.yaml context 引用白名单"
+      },
+      {
+        "id": "skill-count-consistency",
+        "label": "④ 文档声明计数与目录数一致",
+        "basis": "norms/core/AGENTS-skill.md §7.2（mode-matrix 为唯一投影，[禁止] 维护第二份计数）"
+      }
+    ],
+    "unresolvable": [],
+    "no_anchor": 2
+  },
+  "snapshot": {
+    "nodes_count": 193,
+    "edges_count": 1416,
+    "generated_at": "2026-12-12T16:28:37+00:00",
+    "nodes": [
+      "AGENTS.md",
+      "README.md",
+      "cli/README.md",
+      "cli/node_modules/@types/node/README.md",
+      "cli/node_modules/typescript/README.md",
+      "cli/node_modules/typescript/SECURITY.md",
+      "cli/node_modules/undici-types/README.md",
+      "cli/templates/README.md",
+      "cli/templates/command.md",
+      "cli/templates/norms/team/AGENTS-code-go.md",
+      "cli/templates/norms/team/AGENTS-code-java.md",
+      "cli/templates/norms/team/AGENTS-code-python.md",
+      "cli/templates/norms/team/AGENTS-code-spring-cloud.md",
+      "cli/templates/norms/team/AGENTS-code-ts.md",
+      "cli/templates/norms/team/AGENTS-code-vue.md",
+      "cli/templates/norms/team/AGENTS-docs-style.md",
+      "cli/templates/norms/team/AGENTS-test-conventions.md",
+      "cli/templates/norms/team/AGENTS-writing-style.md",
+      "deploy/README.md",
+      "docs/README.md",
+      "docs/architecture/README.md",
+      "docs/architecture/compatibility.md",
+      "docs/architecture/data-model.md",
+      "docs/architecture/deployment.md",
+      "docs/architecture/system-model.md",
+      "docs/architecture/technology.md",
+      "docs/charter.md",
+      "docs/concepts/product-philosophy/README.md",
+      "docs/getting-started/installation.md",
+      "docs/getting-started/quick-start.md",
+      "docs/reference/contracts/README.md",
+      "docs/reference/contracts/declaration.md",
+      "docs/reference/contracts/evidence.md",
+      "docs/reference/contracts/ledger.md",
+      "docs/reference/contracts/lifecycle-object.md",
+      "docs/reference/contracts/loop.md",
+      "docs/reference/contracts/norm-ownership.md",
+      "docs/reference/contracts/reclaim.md",
+      "docs/reference/contracts/report.md",
+      "docs/reference/loops.md",
+      "docs/reference/mode-matrix.md",
+      "docs/reference/norm-map.md",
+      "docs/reference/objects.md",
+      "docs/reference/report-schemas.md",
+      "docs/reference/skill-map.md",
+      "docs/technical/assessment/README.md",
+      "docs/technical/mode-system/README.md",
+      "docs/technical/norm-ownership/README.md",
+      "docs/technical/report-renderer/README.md",
+      "docs/technical/shared-engine/README.md",
+      "docs/user-guide/maintainer.md",
+      "docs/user-guide/operator.md",
+      "docs/user-guide/project-owner.md",
+      "norms/core/AGENTS-audit.md",
+      "norms/core/AGENTS-docs.md",
+      "norms/core/AGENTS-glossary.md",
+      "norms/core/AGENTS-norm-authoring.md",
+      "norms/core/AGENTS-project.md",
+      "norms/core/AGENTS-skill.md",
+      "norms/core/AGENTS-test.md",
+      "norms/core/AGENTS-writing.md",
+      "norms/core/base-definition.md",
+      "norms/core/classify-contract.md",
+      "norms/core/closeout-orchestration.md",
+      "norms/core/declaration-contract.md",
+      "norms/core/evidence-contract.md",
+      "norms/core/gate-contract.md",
+      "norms/core/gate-rubric.md",
+      "norms/core/host-boundary.md",
+      "norms/core/inventory-contract.md",
+      "norms/core/ledger-contract.md",
+      "norms/core/lifecycle-object-contract.md",
+      "norms/core/mode-schema.md",
+      "norms/core/norm-ownership-contract.md",
+      "norms/core/raw-evidence-contract.md",
+      "norms/core/reclaim-contract.md",
+      "norms/core/report-contract.md",
+      "norms/core/safety-redlines.md",
+      "norms/core/skill-input-contract.md",
+      "norms/core/verification-pipeline.md",
+      "norms/flow/AGENTS-deploy.md",
+      "norms/flow/AGENTS-docs-flow.md",
+      "norms/flow/AGENTS-priority.md",
+      "norms/flow/AGENTS-test-flow.md",
+      "norms/flow/AGENTS-workbench.md",
+      "norms/flow/discard-standards.md",
+      "norms/flow/governance-standards.md",
+      "norms/flow/readiness-standards.md",
+      "norms/team/AGENTS-article.md",
+      "norms/team/AGENTS-code-go.md",
+      "norms/team/AGENTS-code-java.md",
+      "norms/team/AGENTS-code-python.md",
+      "norms/team/AGENTS-code-spring-cloud.md",
+      "norms/team/AGENTS-code-ts.md",
+      "norms/team/AGENTS-code-vue.md",
+      "norms/team/AGENTS-code.md",
+      "norms/team/AGENTS-docs-style.md",
+      "norms/team/AGENTS-feishu.md",
+      "norms/team/AGENTS-notebook.md",
+      "norms/team/AGENTS-test-conventions.md",
+      "norms/team/AGENTS-writing-style.md",
+      "norms/team/README.md",
+      "skills/_shared/references/base-definition.md",
+      "skills/_shared/references/classify-contract.md",
+      "skills/_shared/references/closeout-orchestration.md",
+      "skills/_shared/references/declaration-contract.md",
+      "skills/_shared/references/evidence-contract.md",
+      "skills/_shared/references/gate-contract.md",
+      "skills/_shared/references/gate-rubric.md",
+      "skills/_shared/references/host-boundary.md",
+      "skills/_shared/references/inventory-contract.md",
+      "skills/_shared/references/ledger-contract.md",
+      "skills/_shared/references/lifecycle-object-contract.md",
+      "skills/_shared/references/mode-schema.md",
+      "skills/_shared/references/norm-ownership-contract.md",
+      "skills/_shared/references/raw-evidence-contract.md",
+      "skills/_shared/references/reclaim-contract.md",
+      "skills/_shared/references/report-contract.md",
+      "skills/_shared/references/safety-redlines.md",
+      "skills/_shared/references/skill-input-contract.md",
+      "skills/_shared/references/verification-pipeline.md",
+      "skills/_shared/templates/README.md",
+      "skills/_shared/templates/design-audit-report.md",
+      "skills/_shared/templates/dev-notes/design.md",
+      "skills/_shared/templates/dev-notes/requirements.md",
+      "skills/_shared/templates/dev-notes/test-plan.md",
+      "skills/_shared/templates/governance-report.md",
+      "skills/_shared/templates/implementation-audit-report.md",
+      "skills/_shared/templates/integration-report.md",
+      "skills/_shared/templates/norm-audit-report.md",
+      "skills/_shared/templates/qualify-report.md",
+      "skills/_shared/templates/reports/audit.md",
+      "skills/_shared/templates/reports/discard.md",
+      "skills/_shared/templates/reports/governance.md",
+      "skills/_shared/templates/reports/integration.md",
+      "skills/_shared/templates/reports/machine.md",
+      "skills/_shared/templates/reports/qualify.md",
+      "skills/_shared/templates/reports/readiness.md",
+      "skills/_shared/templates/reports/test.md",
+      "skills/_shared/templates/test-report.md",
+      "skills/_shared/templates/upstream-audit-report.md",
+      "skills/_shared/templates/worktree-audit-report.md",
+      "skills/aind-article-validate/SKILL.md",
+      "skills/aind-article-validate/references/red-lines.md",
+      "skills/aind-env-diagnose/SKILL.md",
+      "skills/aind-env-diagnose/references/readiness-standards.md",
+      "skills/aind-env-fix/SKILL.md",
+      "skills/aind-env-fix/references/readiness-standards.md",
+      "skills/aind-env-inspect/SKILL.md",
+      "skills/aind-env-inspect/references/inspection-standards.md",
+      "skills/aind-env-tidy/SKILL.md",
+      "skills/aind-env-tidy/references/governance-standards.md",
+      "skills/aind-env-warm/SKILL.md",
+      "skills/aind-env-warm/references/readiness-standards.md",
+      "skills/aind-feature-abandon/SKILL.md",
+      "skills/aind-feature-abandon/references/abandon-standards.md",
+      "skills/aind-feature-admit/SKILL.md",
+      "skills/aind-feature-admit/references/integration-standards.md",
+      "skills/aind-feature-assess/SKILL.md",
+      "skills/aind-feature-assess/references/assessment-standards.md",
+      "skills/aind-feature-discard/SKILL.md",
+      "skills/aind-feature-discard/references/discard-standards.md",
+      "skills/aind-feature-inspect/SKILL.md",
+      "skills/aind-feature-inspect/references/inspection-standards.md",
+      "skills/aind-feature-qualify/SKILL.md",
+      "skills/aind-feature-qualify/references/verify-standards.md",
+      "skills/aind-iteration-draft/SKILL.md",
+      "skills/aind-iteration-draft/references/draft-standards.md",
+      "skills/aind-localenv-clean/SKILL.md",
+      "skills/aind-localenv-clean/references/cleanup-standards.md",
+      "skills/aind-localenv-migrate/SKILL.md",
+      "skills/aind-localenv-migrate/references/migration-standards.md",
+      "skills/aind-machine-observe/SKILL.md",
+      "skills/aind-machine-provision/SKILL.md",
+      "skills/aind-machine-provision/references/machine-standards.md",
+      "skills/aind-machine-repair/SKILL.md",
+      "skills/aind-machine-retire/SKILL.md",
+      "skills/aind-project-audit/SKILL.md",
+      "skills/aind-project-audit/references/audit-run-standards.md",
+      "skills/aind-project-audit/references/change-face.md",
+      "skills/aind-project-audit/references/code-face.md",
+      "skills/aind-project-audit/references/docs-face.md",
+      "skills/aind-project-audit/references/norm-face.md",
+      "skills/aind-requirement-harvest/SKILL.md",
+      "skills/aind-requirement-harvest/references/harvest-report.md",
+      "skills/aind-requirement-harvest/references/harvest-standards.md",
+      "skills/aind-workitem-close/SKILL.md",
+      "skills/aind-workitem-dispatch/SKILL.md",
+      "skills/aind-workitem-grade/SKILL.md",
+      "skills/aind-workitem-register/SKILL.md",
+      "skills/aind-workitem-register/references/ledger-standards.md",
+      "skills/aind-worktree-audit/SKILL.md",
+      "skills/aind-worktree-audit/references/audit-standards.md"
+    ]
+  }
+}
