@@ -26,6 +26,7 @@ layer_stances:
 
 ## 通过标准
 
+- 需求覆盖（逐项引用）：R-1 / R-2 / R-3 / R-4 / R-5 / R-6 / R-7 / R-8 / R-9——unit 层证据逐项兑现：R-1 / R-2 / R-3 由 `check_norms.py .` errors=0 承载（词族与坐标在场、五格状态改写、沉淀标记）；R-4 / R-5 / R-6 / R-7 / R-9 由 `pytest skills/aind-project-audit/tests skills/_shared/tests/test_check_norms_anchor.py` 29 用例承载（引擎判定 / 锚归属 / 主题解析 / 偏离对拍 / 时间炸弹）；R-8 由 `check_docs.py` rc=0 承载（编排条目在场）
 - unit：`python -m pytest skills/aind-project-audit/tests skills/_shared/tests/test_check_norms_anchor.py -q` 全绿（29 passed 基线）；`check_norms.py .` errors=0
 - systest：七守卫（check-norms / check-norm-map / check-bom-free / check-skill-contracts / check-skill-copy-sync / check-docs / check-trigger-load --paths+--report）各自 rc=0（先例口径，随 checks 证据落盘）
 - e2e：不适用（not_needed 显式豁免）；master 侧 T2 按 profile 承载
