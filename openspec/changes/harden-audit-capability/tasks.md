@@ -12,28 +12,27 @@
 - [x] 2.1 `skills/_shared/tests/check_norms.py` `check_anchor_resolves` 双候选兜底（同句最近 .md + 本文件 + 根 AGENTS.md，报错信息列全部候选）；验证：新增锚形态单测 3 例（同句 .md 命中 / 裸自指本文件命中 / 双候选皆失报错含两目标）全绿 + 全仓扫描 errors=0
 - [x] 2.2 `norms/core/AGENTS-docs.md:101` 死锚文本一行修（指引改指 `./norms/flow/AGENTS-docs-flow.md` §二，消费台账行 F-210，关闭注记交 admit）；验证：check_norms rc=0 且人工确认 §1.6 指引与 flow §二 权威一致。注：死锚机械面不显形——根 AGENTS.md §三 兜底巧合遮蔽（锚归属修复价值 = 误报目标修正 + 裸自指支持；死锚发现靠语义格 N2）
 
-## 3. C7 白名单（人机协作）
+## 3. C7 白名单（裁决推迟——用户 2026-12-12 裁定：候选为引擎标定数据非缺陷，留待后议）
 
-- [ ] 3.1 人裁会：呈现三类孤立候选（cli/templates 分发源 / skills 模板唯一根 / 契约快照）+ 候选对池 12 对 + 映射真候选 2 条 + design D2 建议稿，人逐类裁决合法形态与 baseline 分界日期；验证：裁决记录落本任务勾选说明（每类一行结论）
-- [ ] 3.2 裁决落库：`norms/agents-defaults.yaml` `audit.tree_view` 增 `whitelist.orphan_categories` 与 `baseline.date` 段（含 reason 与 [禁止] 第二份正文注记）；验证：yaml 解析 rc=0 + 4.1 引擎测试断言消费
+（本节无 tracked 任务。）C7 白名单裁决推迟：候选材料永久在案 = `dev-notes/feature/2026.12.12-iterate-audit-capability/test-reports/latest/checks/tree-view/tree-view.json`（孤立三类 25 条 / 候选对 12 对 / 映射真候选 2 条）；后议触发 = 任一轮审计视噪音税再议。裁决时落库路径照 design D2 建议稿：`audit.tree_view.whitelist` + `baseline.date`。
 
 ## 4. 引擎二轮（`tree_view.py`，TDD 配对）
 
-- [ ] 4.1 编写 `tests/test_tree_view.py` 增补用例：白名单豁免孤立、`<lang>` 通配展开、目录 README 排除、skill-map §3 源互检、retired `old` 键解析豁免、checker_map 段、`--baseline` 对拍；验证：pytest 收集成功（先红）
-- [ ] 4.2 实现白名单消费（孤立扫描跳过 whitelist 命中节点，报告带 `whitelisted: true` 标注）；验证：4.1 白名单用例绿
-- [ ] 4.3 实现 C5 降噪：路由表 `<lang>` 泛型行按枚举展开（解析「（go / java / …）」枚举）+ 目录级 README 排除（读取norms 层 README「不属层成员」明文形态，扫描层跳过）；验证：4.1 对应用例绿 + 本仓实跑 diff 3 组 → 1 组以内
-- [ ] 4.4 实现 skill-map §3 表格 `aind-*` 名提取源（第五源）互检；验证：4.1 用例绿
-- [ ] 4.5 实现占位闭集③细化（retired-names `old` 键集合解析，节点基名 ∈ old 集才豁免）；验证：4.1 用例绿
-- [ ] 4.6 实现 checker_map 段（提取 check_norms `CHECKS` 表 id ↔ 依据，锚可达对拍）；验证：4.1 用例绿 + 本仓实跑 checker_map 全可达
-- [ ] 4.7 实现 `--baseline <json>` 偏离对拍（节点增删 / 入度漂移 / 候选池变化 → deviation 候选段，不判定）；验证：4.1 对拍用例绿
+- [x] 4.1 编写 `tests/test_tree_view.py` 增补用例：白名单豁免孤立、`<lang>` 通配展开、目录 README 排除、skill-map §3 源互检、retired `old` 键解析豁免、checker_map 段、`--baseline` 对拍；验证：pytest 收集成功（先红）
+- [x] 4.2 实现白名单消费（孤立扫描跳过 whitelist 命中节点，报告带 `whitelisted: true` 标注；**段缺省 = 无豁免现状行为**——裁决推迟，机制就绪）；验证：4.1 白名单用例绿
+- [x] 4.3 实现 C5 降噪：路由表 `<lang>` 泛型行按枚举展开（解析「（go / java / …）」枚举）+ 目录级 README 排除（读取norms 层 README「不属层成员」明文形态，扫描层跳过）；验证：4.1 对应用例绿 + 本仓实跑 diff 3 组 → 1 组以内
+- [x] 4.4 实现 skill-map §3 表格 `aind-*` 名提取源（第五源）互检；验证：4.1 用例绿
+- [x] 4.5 实现占位闭集③细化（retired-names `old` 键集合解析，节点基名 ∈ old 集才豁免）；验证：4.1 用例绿
+- [x] 4.6 实现 checker_map 段（提取 check_norms `CHECKS` 表 id ↔ 依据，锚可达对拍）；验证：4.1 用例绿 + 本仓实跑 checker_map 全可达
+- [x] 4.7 实现 `--baseline <json>` 偏离对拍（节点增删 / 入度漂移 / 候选池变化 → deviation 候选段，不判定）；验证：4.1 对拍用例绿
 
 ## 5. 编排与流程（SKILL.md + run-standards）
 
-- [ ] 5.1 `references/audit-run-standards.md` §四 rollup 细化：候选格首跑未跑 = `未验证`；半沉淀格 = `已沉淀`（语义面复审保留）；验证：check_docs rc=0 + 与 AGENTS-audit.md §四/§五 语义互检
-- [ ] 5.2 悬空提醒：run-standards §五 报告段 + SKILL.md 义务增「报告产出 [必须] 比对上轮待登记清单 ↔ 台账登记行，悬空项写入『上轮清单悬空』小节」；验证：check_docs rc=0
-- [ ] 5.3 复审机械预检：run-standards 复审规则段增「复审 [必须] 先机械预检（关闭依据 commit 可达 / 归档目录在场），后方入语义核对」；验证：check_docs rc=0
-- [ ] 5.4 增量选格档：run-standards §一 增「增量档 = 台账挂账行所属格子 ∪ 窗口 diff 触碰面格子」；验证：check_docs rc=0
-- [ ] 5.5 `SKILL.md` 编排同步（义务段挂 5.2/5.3，标准驱动章挂 run-standards 修订）；验证：check_skill_contracts rc=0
+- [x] 5.1 `references/audit-run-standards.md` §四 rollup 细化：候选格首跑未跑 = `未验证`；半沉淀格 = `已沉淀`（语义面复审保留）；验证：check_docs rc=0 + 与 AGENTS-audit.md §四/§五 语义互检
+- [x] 5.2 悬空提醒：run-standards §五 报告段 + SKILL.md 义务增「报告产出 [必须] 比对上轮待登记清单 ↔ 台账登记行，悬空项写入『上轮清单悬空』小节」；验证：check_docs rc=0
+- [x] 5.3 复审机械预检：run-standards 复审规则段增「复审 [必须] 先机械预检（关闭依据 commit 可达 / 归档目录在场），后方入语义核对」；验证：check_docs rc=0
+- [x] 5.4 增量选格档：run-standards §一 增「增量档 = 台账挂账行所属格子 ∪ 窗口 diff 触碰面格子」；验证：check_docs rc=0
+- [x] 5.5 `SKILL.md` 编排同步（义务段挂 5.2/5.3，标准驱动章挂 run-standards 修订）；验证：check_skill_contracts rc=0
 
 ## 6. 集成回归与实跑验证
 

@@ -48,7 +48,8 @@ metadata:
 - **[义务] 抽矩阵**：读 `norms/core/AGENTS-audit.md` §三 取格子清单（编号 / 组 / 断言 / 引擎 / 状态 / blocked_by），不假设格子集合。
 - **[义务] 选格与停跑**：按点名组或全量选非 blocked 格；blocked 格计入「未检查面」并注明阻塞条件。
 - **[义务] 跑格**：机械格执行 `scripts/` 对应脚本；语义格按分域 references（norm-face / docs-face / code-face / change-face）判定细则执行，每条判定 [必须] 落证据指针。
-- **[义务] 循环对账**：按 `references/audit-run-standards.md` 汇五态对账表（新发现 / 在途 / 待复审 / 已沉淀 / 未检查面）；关闭行所属格子下轮 [必须] 复跑。
+- **[义务] 循环对账**：按 `references/audit-run-standards.md` 汇五态对账表（新发现 / 在途 / 待复审 / 已沉淀 / 未检查面）；关闭行所属格子下轮 [必须] 复跑（先机械预检：关闭依据 commit 可达 / 归档目录在场）。
+- **[义务] 悬空提醒**：报告产出时比对上轮待登记清单与台账登记行，悬空项写入「上轮清单悬空」小节。
 - **[义务] 报告**：双口径（结论页 + 证据附录）落 `dev-notes/analysis/<日期>-project-audit/`；[禁止] 含修复动作。
 
 ## 停止（目标塌）

@@ -56,11 +56,14 @@ def fixture_repo(tmp_path):
     (r / "deploy").mkdir()
     (r / "openspec" / "changes" / "archive" / "2026-01-01-add-leaf").mkdir(parents=True)
 
-    # 边形态 1：markdown 链接（AGENTS.md → norms/core/writing.md）
+    # 边形态 1：markdown 链接（AGENTS.md → norms/core/writing.md）+ <lang> 泛型行（枚举 java 缺文件）
+    # + §六.4 标题（checker_map 标定用）
     (r / "AGENTS.md").write_text(
         "# 路由\n\n- [写作](norms/core/writing.md)\n"
         "- 取值 `norms/core/placeholder.md`\n"
-        "- 技能 `aind-alpha`\n",
+        "- 技能 `aind-alpha`\n"
+        "- 语言默认见 `norms/team/AGENTS-code-<lang>.md`（go / java / ts）\n\n"
+        "## 六、体系元规则\n\n### 六.4 引用格式\n",
         encoding="utf-8")
     # 边形态 2：backtick 路径提及（norms 文件提及 docs 文件，跨目录入边）
     (r / "norms" / "core" / "writing.md").write_text(
@@ -76,6 +79,10 @@ def fixture_repo(tmp_path):
     # 占位声明形态②：charter §七 式占位桩（根 exempt，双重豁免）
     (r / "docs" / "charter.md").write_text("# 章程\n\n## 七、发布环（未建）\n\n占位桩。\n",
                                            encoding="utf-8")
+    # 占位声明形态③：retired old 键（and-old-skill 已退役即有归属）
+    (r / "norms" / "core" / "retired-names.yaml").write_text(
+        "retired:\n  - old: and-old-skill\n    new: aind-alpha\n    since: 2026-12-01\n",
+        encoding="utf-8")
     # 边形态 4：根 exempt（架构文档为根，无入边不判孤立）
     (r / "docs" / "architecture" / "sys.md").write_text("# 架构\n\n系统概览。\n",
                                                         encoding="utf-8")
@@ -107,10 +114,40 @@ def fixture_repo(tmp_path):
         "# mode 矩阵\n\n- 1 个 `aind-*` skill 的查表。\n", encoding="utf-8")
     (r / "skills" / "aind-alpha" / "SKILL.md").write_text("---\nname: alpha\n---\n\n正文\n",
                                                           encoding="utf-8")
-    # 多源互检：AGENTS.md 提 writing+placeholder；norm-map 提 writing+orphan（两源 diff）
+    # 占位闭集③：retired old 键豁免节点（and-old-skill ∈ retired old 集）
+    (r / "skills" / "and-old-skill").mkdir(parents=True)
+    (r / "skills" / "and-old-skill" / "SKILL.md").write_text(
+        "---\nname: old\n---\n\n旧 skill\n", encoding="utf-8")
+    # C7 推迟：白名单机制测试节点（豁免与否由测试 cfg 决定）
+    (r / "norms" / "core" / "keep-me.md").write_text("# 保留候选\n", encoding="utf-8")
+    # 团队层语言默认 + 目录 README（互检排除形态）
+    (r / "norms" / "team").mkdir(parents=True)
+    (r / "norms" / "team" / "AGENTS-code-go.md").write_text("# Go\n", encoding="utf-8")
+    (r / "norms" / "team" / "AGENTS-code-ts.md").write_text("# TS\n", encoding="utf-8")
+    (r / "norms" / "team" / "README.md").write_text("# 团队层目录说明\n", encoding="utf-8")
+    (r / "norms" / "core" / "AGENTS-writing.md").write_text(
+        "# 写作\n\n## 四、语言检查\n", encoding="utf-8")
+    # 边形态 5 扩展：skill-map §3 源（第五源；§4 占位不计）
+    (r / "docs" / "reference" / "skill-map.md").write_text(
+        "# skill-map\n\n## 3. skill 清单\n\n| 定义环 | `aind-alpha` |\n\n"
+        "## 4. 远期占位\n\n| 占位 | `aind-beta` 未实现 |\n", encoding="utf-8")
+    # checker_map fixture：mini check_norms.py CHECKS 表
+    ck = r / "skills" / "_shared" / "tests"
+    ck.mkdir(parents=True)
+    (ck / "check_norms.py").write_text(
+        "CHECKS = [\n"
+        "    (\"t-good-root\", \"锚可达\", \"根 AGENTS.md §六.4 引用格式\"),\n"
+        "    (\"t-good-norm\", \"锚可达\", \"norms/core/AGENTS-writing.md §四 引用\"),\n"
+        "    (\"t-noanchor\", \"无锚\", \"纯文字依据\"),\n"
+        "    (\"t-bad\", \"锚不可达\", \"根 AGENTS.md §六.99 不可达\"),\n"
+        "]\n", encoding="utf-8")
+    # 多源互检：AGENTS.md 提 writing+placeholder；norm-map 提 writing+orphan+三语言（两源 diff）
     (r / "docs" / "reference" / "norm-map.md").write_text(
         "# 规范地图\n\n| 写作 | `norms/core/writing.md` | core | - | - |\n"
-        "| 孤儿 | `norms/core/orphan.md` | core | - | - |\n", encoding="utf-8")
+        "| 孤儿 | `norms/core/orphan.md` | core | - | - |\n"
+        "| Go | `norms/team/AGENTS-code-go.md` | team | - | - |\n"
+        "| TS | `norms/team/AGENTS-code-ts.md` | team | - | - |\n"
+        "| Java | `norms/team/AGENTS-code-java.md` | team | - | - |\n", encoding="utf-8")
     # 叶在位：归档 change 声称产物一存在一缺失
     (r / "openspec" / "changes" / "archive" / "2026-01-01-add-leaf" / "tasks.md").write_text(
         "# Tasks\n\n- [x] 1.1 写 `docs/technical/tech.md`\n"
@@ -210,6 +247,73 @@ def test_candidate_pool_and_cap(fixture_repo):
     view2 = tree_view.collect(fixture_repo, cfg2)
     assert view2["candidates"]["pool_size"] == 1
     assert view2["candidates"]["cap_hit"] is True
+
+
+def test_lang_enum_expansion_and_missing_flagged(fixture_repo):
+    view = tree_view.collect(fixture_repo)
+    ms = view["multi_source"]
+    flat = " ".join(d["detail"] for d in ms["diffs"])
+    # 枚举展开：go / ts 实存 → 不入 diff；枚举声明 java 缺文件 → 真阳性入 diff
+    assert "AGENTS-code-go.md" not in flat and "AGENTS-code-ts.md" not in flat
+    assert "AGENTS-code-java.md" in flat
+    assert "<lang>" not in flat
+
+
+def test_dir_readme_excluded_from_members(fixture_repo):
+    view = tree_view.collect(fixture_repo)
+    flat = " ".join(d["detail"] for d in view["multi_source"]["diffs"])
+    assert "norms/team/README.md" not in flat
+
+
+def test_skill_map_source(fixture_repo):
+    view = tree_view.collect(fixture_repo)
+    sm = view["multi_source"]["skill_map"]
+    assert sm["declared"] == ["aind-alpha"] and sm["match"] is True
+    p = fixture_repo / "docs" / "reference" / "skill-map.md"
+    p.write_text(
+        "# skill-map\n\n## 3. skill 清单\n\n| x | `aind-alpha` `aind-ghost` |\n",
+        encoding="utf-8")
+    view2 = tree_view.collect(fixture_repo)
+    assert view2["multi_source"]["skill_map"]["match"] is False
+
+
+def test_retired_old_key_escape(fixture_repo):
+    view = tree_view.collect(fixture_repo)
+    row = next(o for o in view["orphans"] if o["node"] == "skills/and-old-skill/SKILL.md")
+    assert row["finding"] is False and row["placeholder"] is True
+
+
+def test_whitelist_escape_when_provided(fixture_repo):
+    cfg, _ = tree_view.load_config(fixture_repo)
+    cfg2 = dict(cfg, whitelist_patterns=["norms/core/keep-*"])
+    view = tree_view.collect(fixture_repo, cfg2)
+    row = next(o for o in view["orphans"] if o["node"] == "norms/core/keep-me.md")
+    assert row["whitelisted"] is True and row["finding"] is False
+    # 缺省（无 whitelist_patterns）→ 现状行为：keep-me 为候选
+    view3 = tree_view.collect(fixture_repo)
+    row3 = next(o for o in view3["orphans"] if o["node"] == "norms/core/keep-me.md")
+    assert row3["finding"] is True
+
+
+def test_checker_map(fixture_repo):
+    view = tree_view.collect(fixture_repo)
+    cm = view["checker_map"]
+    ids = {e["id"] for e in cm["entries"]}
+    assert {"t-good-root", "t-good-norm", "t-noanchor", "t-bad"} <= ids
+    bad = {u["id"] for u in cm["unresolvable"]}
+    assert "t-bad" in bad
+    assert "t-good-root" not in bad and "t-good-norm" not in bad
+    assert cm["no_anchor"] == 1
+
+
+def test_baseline_deviation(fixture_repo):
+    base = {"snapshot": {"nodes": ["norms/core/a-gone.md", "AGENTS.md"],
+                         "edges_count": 10}}
+    view = tree_view.collect(fixture_repo, baseline=base)
+    dev = view["deviation"]
+    assert "norms/core/a-gone.md" in dev["removed_nodes"]
+    assert "AGENTS.md" not in dev["removed_nodes"]
+    assert dev["added_nodes"]
 
 
 def test_cli_json_schema(fixture_repo):
