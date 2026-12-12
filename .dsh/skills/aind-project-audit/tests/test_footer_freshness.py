@@ -3,6 +3,7 @@
 
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,8 @@ sys.path.insert(0, str(SCRIPTS))
 
 from footer_freshness import collect  # noqa: E402
 
-TODAY = "2026-12-11"
+# 动态当天：页脚 = 提交日 → 差值 0；硬编码日期会在日期翻越时误报（时间炸弹）
+TODAY = date.today().isoformat()
 
 
 def _git(root: Path, *args):

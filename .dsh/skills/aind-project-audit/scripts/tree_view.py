@@ -31,6 +31,15 @@ RE_SKILL_COUNT = re.compile(r"([0-9]+)\s*个\s*`aind-\*`\s*skill")
 RE_PLACEHOLDER = re.compile(r"未实现|占位|未建")
 RE_CHAR = re.compile(r"[^\w\u4e00-\u9fff]+")
 RE_ANCHOR = re.compile(r"§\s*([0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+(?:\.[0-9]+)*)")
+RE_MEMBER = re.compile(r"`(?:\./)?(norms/[^`\s]+?\.(?:md|yaml))`")
+
+
+def _members(text: str) -> set:
+    """成员集：norms 下 .md/.yaml 提及；README = 说明页，任何源中皆非层成员。"""
+    if text is None:
+        return set()
+    members = set(RE_MEMBER.findall(text))
+    return {p for p in members if Path(p).name != "README.md"}
 
 ROOT_EXEMPT = ("AGENTS.md", "README.md", "docs/charter.md", "docs/README.md")
 ROOT_EXEMPT_PREFIX = ("docs/architecture/",)
@@ -242,7 +251,7 @@ def multi_source(root: Path):
         degraded.append("根 AGENTS.md 缺失，路由源降级")
         s1 = set()
     else:
-        s1 = set(RE_NORM_REF.findall(agents))
+        s1 = _members(agents)
         # 路由表 <lang> 泛型行展开（枚举 → 具体路径，缺文件者入 diff = 真阳性）
         for m in re.finditer(
                 r"`(?:\./)?(norms/team/AGENTS-code-<lang>\.md)`（([^）]*)）", agents):
@@ -253,6 +262,8 @@ def multi_source(root: Path):
     if norms_dir.is_dir():
         s2 = {p.relative_to(root).as_posix() for p in norms_dir.rglob("*.md")
               if p.name != "README.md"}  # 目录级 README = 说明页，不属层成员
+        s2 |= {p.relative_to(root).as_posix()
+               for p in norms_dir.rglob("*.yaml")}  # 取值面（agents-defaults）亦为成员
     else:
         degraded.append("norms/ 目录缺失")
         s2 = set()
@@ -261,7 +272,7 @@ def multi_source(root: Path):
         degraded.append("docs/reference/norm-map.md 缺失")
         s3 = set()
     else:
-        s3 = set(RE_NORM_REF.findall(nm))
+        s3 = _members(nm)
     diffs = []
     for an, a, bn, b in (("AGENTS.md 路由", s1, "norms/ 目录", s2),
                          ("AGENTS.md 路由", s1, "norm-map", s3),
@@ -377,7 +388,8 @@ def _norm_num(raw: str) -> str:
 
 def _heading_keys(path: Path) -> set:
     keys = set()
-    for line in (_read(path) or "").splitlines():
+    text = _read(path) or ""
+    for line in text.splitlines():
         m = re.match(r"^#{2,4}\s*([一二三四五六七八九十]+)(?:\.(\d+))?", line)
         if m:
             cn = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
@@ -388,6 +400,10 @@ def _heading_keys(path: Path) -> set:
         m = re.match(r"^#{2,4}\s*(\d+(?:\.\d+)*)", line)
         if m:
             keys.add(m.group(1))
+    # 根 AGENTS.md §六 编号列表（元规则为加粗列表项非标题，check_norms 同款口径）
+    if path.name == "AGENTS.md" and "## 六、" in text:
+        for num in re.findall(r"(?m)^(\d+)\.\s+\*\*", text):
+            keys.add(f"6.{num}")
     return keys
 
 
@@ -400,6 +416,13 @@ def checker_map(root: Path):
                 "unresolvable": [], "no_anchor": 0}
     m = re.search(r"CHECKS\s*=\s*\[(.*?)\n\]", text, re.S)
     block = m.group(1) if m else ""
+    # 主题词解析器：basis 无 .md token 时经 norm-map 主题清单（主题 → 权威文件）解析
+    theme_map = {}
+    nm = _read(root / "docs" / "reference" / "norm-map.md")
+    if nm:
+        for theme, path in re.findall(
+                r"(?m)^\|\s*([^|]+?)\s*\|\s*`\./?(norms/[\w./-]+\.md)`", nm):
+            theme_map[theme.strip()] = path
     entries = [{"id": cid, "label": label, "basis": basis}
                for cid, label, basis in re.findall(
                    r'\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\)', block)]
@@ -415,6 +438,10 @@ def checker_map(root: Path):
                 if cand.is_file():
                     targets.append(cand)
                     break
+        if not targets:
+            for theme, path in theme_map.items():
+                if theme in e["basis"]:
+                    targets.append(root / path)
         if re.search(r"根\s*AGENTS\.md", e["basis"]) or not targets:
             targets.append(root / "AGENTS.md")
         targets = list(dict.fromkeys(targets))

@@ -59,7 +59,7 @@
       "state": "created",
       "last_action": "collect",
       "next_action": "report",
-      "evidence": "checks 七守卫 rc=0 + tree-view/r2 偏离对拍首跑 + verify-apply.md（checker_map 16 全可达 / 互检 0 diff）",
+      "evidence": "checks 十件 rc=0（七守卫+trigger/lifecycle/bom）+ unit/{aindops,cli} pass（目标机 shared-runner）+ tree-view r2 偏离对拍；runs 批次 222829 回传 blob 相等",
       "blocked": null,
       "skip_reason": null,
       "skip_authority": null
@@ -71,13 +71,13 @@
       "lifetime": "ephemeral",
       "owner": "repo",
       "stage": "qualify",
-      "state": "created",
-      "last_action": null,
-      "next_action": "push",
-      "evidence": "待分层证据提交后推送",
-      "blocked": null,
+      "state": "active",
+      "last_action": "push",
+      "next_action": "merge",
+      "evidence": "已推送 origin/feature/iterate-audit-capability（push rc=0）",
       "skip_reason": null,
-      "skip_authority": null
+      "skip_authority": null,
+      "blocked": null
     }
   ]
 }

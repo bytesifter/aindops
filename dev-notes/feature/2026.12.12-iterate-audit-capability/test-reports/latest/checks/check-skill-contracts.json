@@ -1,0 +1,8 @@
+{
+  "check": "check-skill-contracts",
+  "rc": 0,
+  "fingerprint_scheme": "aeba16f6acd1",
+  "code_fingerprint": "189a834578e69b612d7f97953823b0f3c450bef6f1dbf5b07873208c4e629b86",
+  "date": "2026-12-12",
+  "output": "[skill-contracts] 契约守卫：0 处命中（四面 0 / 旧名 0 / 模态 0 / 章结构 0 / 引擎绑定 0 / 入口锚点 0 / frontmatter 0 / 模板声明 0 / 模式 0 / 收口链 0）"
+}
