@@ -2,10 +2,10 @@
 
 ## 1. 规范修订（判定标准入文，先行——引擎与审计消费断言）
 
-- [ ] 1.1 `norms/core/AGENTS-audit.md` §二 后新增树结构缺陷判定词族（孤立 / 重叠 / 断层 / 偏离）与「无父必声明，声明必可指认」核心判据（含占位声明闭集：charter §七 占位桩 / 规范显式未实现条款 / retired-names.yaml；重叠语义判据锚 `./norms/core/AGENTS-docs.md` §1.3）；I4 括注口语词「跑偏」删除（正词「偏离」）；验证：`python skills/_shared/tests/check_norms.py . --format text` rc=0 且模态标记仅 [必须]/[禁止]/[推荐]
-- [ ] 1.2 §三 全量格表断言改写：C4 对象域扩全仓活跃面（孤儿 = 入度零且无占位声明）、C5/C11 改多源互检口径（互检同值，无基准索引）、C11 补「映射恰一 = 边表父唯一」、BC1 候选格转正（叶在位核对，blocked_by 清空）、N3 扩域（全树同题唯一，判据锚 §1.3）；验证：check_norms rc=0 + 按 §3.1 逐格自查无同题双格
-- [ ] 1.3 §3.3 状态字段沉淀标记：N1/N2/N7 = `已沉淀（机械面→check_norms；语义面保留）`、N6 = `已沉淀（→check_norms）`；验证：check_norms rc=0 + 报告对账「已沉淀」态取数口径在 §四/§五 语义自洽
-- [ ] 1.4 AGENTS-audit.md 元数据（「最后更新」+ 版本 x.y bump）+ `docs/reference/norm-map.md` AGENTS-audit.md 主题行同步核对；验证：`check_norm_map.py` rc=0 + `check_bom_free.py` rc=0
+- [x] 1.1 `norms/core/AGENTS-audit.md` §二 后新增树结构缺陷判定词族（孤立 / 重叠 / 断层 / 偏离）与「无父必声明，声明必可指认」核心判据（含占位声明闭集：charter §七 占位桩 / 规范显式未实现条款 / retired-names.yaml；重叠语义判据锚 `./norms/core/AGENTS-docs.md` §1.3）；I4 括注口语词「跑偏」删除（正词「偏离」；同批统一 code-face.md 与 implementation-audit-report.md 模板用词，词级旧名入 retired-names.yaml 守卫）；验证：`python skills/_shared/tests/check_norms.py . --format text` rc=0 且模态标记仅 [必须]/[禁止]/[推荐]
+- [x] 1.2 §三 全量格表断言改写：C4 对象域扩全仓活跃面（孤儿 = 入度零且无占位声明）、C5/C11 改多源互检口径（互检同值，无基准索引）、C11 补「映射恰一 = 边表父唯一」、BC1 候选格转正（叶在位核对，blocked_by 清空）、N3 扩域（全树同题唯一，判据锚 §1.3）；验证：check_norms rc=0 + 按 §3.1 逐格自查无同题双格
+- [x] 1.3 §3.3 状态字段沉淀标记：N1/N2/N7 = `已沉淀（机械面→check_norms；语义面保留）`、N6 = `已沉淀（→check_norms）`；验证：check_norms rc=0 + 报告对账「已沉淀」态取数口径在 §四/§五 语义自洽
+- [x] 1.4 AGENTS-audit.md 元数据（「最后更新」+ 版本 x.y bump）+ `docs/reference/norm-map.md` AGENTS-audit.md 主题行同步核对；验证：`check_norm_map.py` rc=0 + `check_bom_free.py` rc=0
 
 ## 2. 取值面
 

@@ -106,6 +106,10 @@ retired:
   - old: 两件套
     new: 机器读面 + 人读面（双文件实现）
     since: 2026-11-08
+  # 判定态词级旧名（审计判定词统一，norms/core/AGENTS-audit.md §2.1；I4 正词为「偏离」）
+  - old: 跑偏
+    new: 偏离
+    since: 2026-12-12
   # 一 mode 一 skill 拆分（2026-11-19）：旧包名退役，一行对应多个新 name
   - old: and-env-ready
     new: and-env-diagnose / and-env-fix / and-env-warm
