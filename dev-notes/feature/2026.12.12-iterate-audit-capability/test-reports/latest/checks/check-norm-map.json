@@ -1,0 +1,8 @@
+{
+  "check": "check-norm-map",
+  "rc": 0,
+  "fingerprint_scheme": "aeba16f6acd1",
+  "code_fingerprint": "bebc3356ed36764971da987635b3ae7a5394a77db15114ba70f953f29a35d212",
+  "date": "2026-12-12",
+  "output": "[norm-map] OK（成员 50 件；地图 50 行）"
+}

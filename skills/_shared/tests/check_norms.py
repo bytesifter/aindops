@@ -293,19 +293,21 @@ def check_anchor_resolves(root: Path, files, findings):
                 sent_start = line.rfind("。", 0, m.start()) + 1
                 head = line[sent_start:m.start()]
                 refs = RE_MD_REF.findall(head)
-                # 候选目标：同句最近 .md 引用（无则本文件）+ 根 AGENTS.md（§六 家族兜底）。
-                # 锚点为「目标存在」判定，任一候选含该章节号即通过。
+                # 候选目标：同句最近 .md 引用 + 本文件（裸自指兜底）+ 根 AGENTS.md
+                # （§六 家族兜底）。锚点为「目标存在」判定，任一候选含该章节号即通过。
+                # 报错列全部候选——同句恰有其他 .md 引用时不得误导排查（F-210 线）。
                 cands = []
                 if refs:
                     cands.extend(_candidates(root, f, refs[-1]))
-                else:
-                    cands.append(f)
+                cands.append(f)
                 cands.append(root / "AGENTS.md")
+                seen = set()
+                cands = [c for c in cands if not (str(c) in seen or seen.add(str(c)))]
                 if any(c.is_file() and key in keys_for(c) for c in cands):
                     continue
-                loc = cands[0]
+                locs = "、".join(rel(root, c) for c in cands)
                 add(findings, "norm-anchor-resolves", f, root, n,
-                    f"章节锚 §{m.group(1)} 在 {rel(root, loc)} 中不存在", "error")
+                    f"章节锚 §{m.group(1)} 在 {locs} 中均不存在", "error")
 
 
 def check_chapter_number(root: Path, files, findings):

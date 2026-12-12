@@ -1,0 +1,8 @@
+{
+  "check": "check-core-snapshot",
+  "rc": 0,
+  "fingerprint_scheme": "aeba16f6acd1",
+  "code_fingerprint": "bebc3356ed36764971da987635b3ae7a5394a77db15114ba70f953f29a35d212",
+  "date": "2026-12-12",
+  "output": "[core-snapshot] OK（权威对拍；快照 19 件）"
+}
