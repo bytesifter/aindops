@@ -532,3 +532,25 @@ admission:
     max_files: 3
     max_changed_lines: 60
     trailer: "Lightweight-Channel"
+
+# ---- 项目审计树视图（change iterate-audit-capability）----
+# 判据正文：norms/core/AGENTS-audit.md §2.1（唯一权威，§六.7）；本段只承载可迭代取值，
+# [禁止] 当作判据的第二份正文。消费方：skills/aind-project-audit/scripts/tree_view.py。
+audit:
+  tree_view:
+    shingle_similarity: 0.35     # 同域候选对预筛阈值（shingle Jaccard 相似度，首版宽进）
+    shingle_ngram: 3             # shingle n-gram 粒度（词）
+    candidate_pool_cap: 60       # 语义判定候选对池上限（超出按相似度降序截断并记 cap_hit）
+    scan_scope:                  # 活跃面（仓库根相对；`dir/` 前缀表目录）
+      - "norms/"
+      - "docs/"
+      - "skills/"
+      - "cli/"
+      - "deploy/"
+      - "AGENTS.md"
+      - "README.md"
+    exclude:                     # 扫描排除面（判据见 AGENTS-audit.md §2.1）
+      - "dev-notes/"
+      - "openspec/"
+      - "articles/"
+      - ".dsh/"

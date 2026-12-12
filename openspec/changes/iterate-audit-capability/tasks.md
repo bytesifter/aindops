@@ -9,14 +9,14 @@
 
 ## 2. 取值面
 
-- [ ] 2.1 `norms/agents-defaults.yaml` 增 `audit.tree_view:` 段（shingle 相似阈值 / n-gram / 扫描范围 / 排除面 / 候选池上限，注释注明 [禁止] 当作判据第二份正文）；验证：python yaml 解析 rc=0 + 2.3 引擎测试断言读取该段
+- [x] 2.1 `norms/agents-defaults.yaml` 增 `audit.tree_view:` 段（shingle 相似阈值 / n-gram / 扫描范围 / 排除面 / 候选池上限，注释注明 [禁止] 当作判据第二份正文）；验证：python yaml 解析 rc=0 + 2.3 引擎测试断言读取该段
 
 ## 3. 树视图引擎（`skills/aind-project-audit/`，TDD 配对）
 
-- [ ] 3.1 编写 `tests/test_tree_view.py`：fixture 迷你仓覆盖六种边形态各一正反例、占位声明三形态、孤立 / 断层 / 叶缺 / 候选对四判定用例；验证：`pytest skills/aind-project-audit/tests/test_tree_view.py` 收集成功（先红）
-- [ ] 3.2 实现 `scripts/tree_view.py` 边识别层（六形态）+ 树视图构建；验证：3.1 边识别与视图构建用例全绿
-- [ ] 3.3 实现四判定：入度+占位（孤立）、多源互检（源闭集任一缺失降级记因）、叶在位（页脚 change 清单 ↔ 归档实存）、同域候选对池（shingle 预筛，读 `audit.tree_view` 段）；验证：3.1 判定用例全绿
-- [ ] 3.4 `--json` 机读面（孤立 / 多源互检 / 叶在位 / 候选对四段 + 候选池大小字段）；验证：单测断言输出 schema + `python skills/aind-project-audit/scripts/tree_view.py --root .` 结构可解析
+- [x] 3.1 编写 `tests/test_tree_view.py`：fixture 迷你仓覆盖六种边形态各一正反例、占位声明三形态、孤立 / 断层 / 叶缺 / 候选对四判定用例；验证：`pytest skills/aind-project-audit/tests/test_tree_view.py` 收集成功（先红）
+- [x] 3.2 实现 `scripts/tree_view.py` 边识别层（六形态）+ 树视图构建；验证：3.1 边识别与视图构建用例全绿
+- [x] 3.3 实现四判定：入度+占位（孤立）、多源互检（源闭集任一缺失降级记因）、叶在位（页脚 change 清单 ↔ 归档实存）、同域候选对池（shingle 预筛，读 `audit.tree_view` 段）；验证：3.1 判定用例全绿
+- [x] 3.4 `--json` 机读面（孤立 / 多源互检 / 叶在位 / 候选对四段 + 候选池大小字段）；验证：单测断言输出 schema + `python skills/aind-project-audit/scripts/tree_view.py --root .` 结构可解析
 
 ## 4. 集成回归与实跑验证
 
