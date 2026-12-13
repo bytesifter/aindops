@@ -30,7 +30,7 @@
 | D-01 | 已交付 | 需求环节生产者：迭代 `requirements.md` 的 AI 直产落地（`and-iteration-draft` 从 change 工件派生三件套草案，人只确认分层表态） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337；任务 3.1 记「已立项」，同轮归档按 ledger-contract §三 关闭复核） | 2026-11-19 |
 | D-02 | 已交付 | 方案环节生产者：迭代 `design.md` 缺生产者补齐（同 `and-iteration-draft` 三件套派生） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337；关闭复核同 D-01） | 2026-11-19 |
 | D-13 | 已交付 | 三件套起草能力：change 工件 + diff 派生 requirements / design / test-plan 草案，分层表态为唯一人确认点（植入点取 C） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337） | 2026-11-19 |
-| D-20 | 已交付 | skill 粒度：一 mode 一 skill 拆包落地（17 → 28，含对偶 `inspect` 拆分、`act` 下沉、占位桩删除） | split-skills-single-mode（归档 2026-11-19-split-skills-single-mode，合并 8c60c337） | 2026-11-19 |
+| D-20 | 已交付 | skill 粒度：一 mode 一 skill 拆包落地（17 → 28，含对偶 `inspect` 拆分、`act` 下沉、占位桩删除） | split-skills-single-mode（归档 2026-11-19-split-skills-single-mode，合并 8c60c337）；改判来源：D-06（2026-11-18 成本侧拒绝，被本行交付证伪）——反转链经 change ledger-reversal-linkage 终态注记通道补写（2026-12-13） | 2026-11-19 |
 | D-21 | 已交付 | `norms/AGENTS-article.md` 增「人读面声音」条款（三类负向指纹正反判据 + 修辞豁免边界）+ §4.2 清单一项；存量 42 篇基线校验作 follow-up | add-article-human-voice-clause（归档 `openspec/changes/archive/2026-11-21-add-article-human-voice-clause`，merge 83e850a4） | 2026-11-21 |
 | D-24 | 已交付 | `worktree_inventory.py` 增 `--only` / `--item` / `--since` 范围过滤 + 索引落盘 / 摘要 stdout / 按对象读的分片输出，既有参数与全量 stdout 形态兼容 | scope-and-shard-inventory-output（归档 `openspec/changes/archive/2026-11-21-scope-and-shard-inventory-output`，merge 768d7283） | 2026-11-21 |
 | D-11 | 已交付 | 查询 / 派发吞吐动词面落地：`query`（台账 / 状态 / 领域 / 优先级 / 评分过滤，JSON 输出）+ `stats`（开放数 / 净增 / 在途 / 派发链）+ 派发面改由 dispatch 事件派生在途集 | ledger-query-dispatch（归档 `openspec/changes/archive/2026-11-21-ledger-query-dispatch`，merge 61bbff10） | 2026-11-21 |
@@ -71,4 +71,4 @@
 
 
 **最后更新**：2026-12-13
-**版本**：e713
+**版本**：e714
