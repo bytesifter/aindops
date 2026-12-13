@@ -3,7 +3,7 @@
   "unit": "aindops",
   "cmd": "python3 skills/_shared/tests/check_docs.py",
   "rc": 0,
-  "code_fingerprint": "d4cb1869860548ce91ea6cec06acbd4c0e497c163606c43b8a231630c43ed6ee",
+  "code_fingerprint": "861938a951c8b065a901e670a819612d282e267bcafc4039a2eb0455db782297",
   "fingerprint_scheme": "aeba16f6acd1",
-  "ts": "2026-12-13T18:33:38+08:00"
+  "ts": "2026-12-13T19:16:48+08:00"
 }
