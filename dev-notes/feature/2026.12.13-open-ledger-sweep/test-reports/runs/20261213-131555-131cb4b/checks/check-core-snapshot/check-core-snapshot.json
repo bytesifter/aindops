@@ -1,0 +1,1 @@
+{"name":"check-core-snapshot","unit":"aindops","cmd":"python3 skills/_shared/tests/check_core_snapshot.py","rc":0,"ts":"2026-12-13T05:14:44+00:00"}
