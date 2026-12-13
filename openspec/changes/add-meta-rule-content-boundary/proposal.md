@@ -12,6 +12,7 @@ AGENTS-audit.md 三维度重构（前置 change `add-audit-conformance-dimension
 - **AGENTS-skill.md §四 加从属声明**：本节为 §六.11 的 skill 侧细则。
 - **守卫测试扩展**（test_audit_conformance_cells.py）：登记簿列闭集断言（防列膨胀回潮）、报告纪律单权威断言（`dev-notes/analysis` 在 AGENTS-audit.md 零命中）、§六.11 立法在场断言；既有三断言照跑。
 - **动态补全入规范**：登记簿加「扫漏条款」——执行时按维度抽取出未登记的同族义务 → 并入本轮判定 + 交加行裁决（登记簿是稳定簿记锚，完整性靠扫漏，不靠穷举）。
+- **§六.11 贯彻到底（追加）**：三对象落点去项目耦合（语义定义 + 落点两形态：自查投影 / 指针按被审项目声明解析）；§3.3 行表 36 行按 §六.11 迁出 norm → `skills/aind-project-audit/references/cells.md`（单能力簿记进 skill），norm 只留维度模型与行生命周期，版本 2.2。
 
 ## Capabilities
 

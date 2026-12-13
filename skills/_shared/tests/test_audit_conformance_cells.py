@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""审计矩阵三维度守卫（change add-audit-conformance-dimension）。
+"""审计矩阵三维度守卫（change add-audit-conformance-dimension + add-meta-rule-content-boundary）。
 
-判据（AGENTS-audit.md §3.1 / §3.3，v2.0 三维度立法）：
+判据（AGENTS-audit.md §三 v2.2 维度模型 + §六.11 登记簿迁出）：
 ① 迁移完整性——既有 29 格编号（N1–N8 / D1–D3 / I1–I4 / U1–U3 / C1–C11 无 C8 / BC1）
-   与新增 X1–X7 在三维度行表中恰出现一次，且各归其维（无遗漏 / 无重号 / 无跨维漂移）；
+   与新增 X1–X7 在登记簿（references/cells.md）三维度段中恰出现一次，且各归其维；
+   norm 侧无行表残留、登记簿指针在场；
 ② 口径一致——§3.1 维度闭集（树模型 / 符合性 / 规范体系自洽）与 SKILL.md 点名清单一致；
-③ 引擎存在——维度行表引擎列引用的 .py 脚本在仓内存在（checkers / audit scripts）。
+③ 引擎存在——登记簿引擎列引用的 .py 脚本在仓内存在；
+④ 列闭集——登记簿行表列头恰为「编号 / 锚 / 引擎 / 状态」；
+⑤ 报告纪律单权威——`dev-notes/analysis` 在 AGENTS-audit.md 零命中；
+⑥ §六.11 立法在场——AGENTS.md 含「11. 规范与能力的内容边界」且单一权威家族行含 §六.11。
 """
 import re
 import sys
@@ -17,6 +21,7 @@ import repo_root  # noqa: E402
 REPO = repo_root.resolve(Path(__file__).resolve().parents[1])
 NORM = REPO / "norms" / "core" / "AGENTS-audit.md"
 SKILL = REPO / "skills" / "aind-project-audit" / "SKILL.md"
+CELLS = REPO / "skills" / "aind-project-audit" / "references" / "cells.md"
 CONSTITUTION = REPO / "AGENTS.md"
 
 EXISTING_IDS = (
@@ -29,23 +34,23 @@ EXISTING_IDS = (
 NEW_IDS = {f"X{i}" for i in range(1, 8)}
 REQUIRED = EXISTING_IDS | NEW_IDS
 
-DIM1_MARK = "#### 3.3.1"
-DIM2_MARK = "#### 3.3.2"
-DIM3_MARK = "#### 3.3.3"
+DIM1_MARK = "## 维度①"
+DIM2_MARK = "## 维度②"
+DIM3_MARK = "## 维度③"
 DIM_NAMES = ["树模型", "符合性", "规范体系自洽"]
 ROW_ID = re.compile(r"^\|\s*((?:N|D|I|U|C|X)\d+|BC1)\s*\|", re.MULTILINE)
 PY_TOKEN = re.compile(r"([A-Za-z_\-]+\.py)")
 ENGINE_ROOTS = ("skills/_shared/tests", "skills/aind-project-audit/scripts")
+COL_HEADER = "| 编号 | 锚 | 引擎 | 状态 |"
 
 
-def _sections(text: str):
-    """按 3.3.x 小节切三段；缺任一小节即断言失败（未立法 = 红）。维度③段截至 §3.4。"""
+def _cells_sections(text: str):
+    """按登记簿维度小节切三段；缺任一小节即断言失败（登记簿未建 = 红）。"""
     marks = [text.find(m) for m in (DIM1_MARK, DIM2_MARK, DIM3_MARK)]
     assert all(m >= 0 for m in marks), (
-        "AGENTS-audit.md 缺三维度行表小节（#### 3.3.1/3.3.2/3.3.3）——三维度未立法"
+        "cells.md 缺三维度小节（## 维度①/②/③）——登记簿未迁出"
     )
-    end3 = text.find("### 3.4", marks[2])
-    return text[marks[0]:marks[1]], text[marks[1]:marks[2]], text[marks[2]:end3]
+    return text[marks[0]:marks[1]], text[marks[1]:marks[2]], text[marks[2]:]
 
 
 def _ids(block: str) -> set:
@@ -57,14 +62,19 @@ def _norm_text() -> str:
     return NORM.read_text(encoding="utf-8")
 
 
+def _cells_text() -> str:
+    assert CELLS.is_file(), f"登记簿缺失：{CELLS}"
+    return CELLS.read_text(encoding="utf-8")
+
+
 def test_migration_complete_and_dimension_membership():
-    """① 既有 29 格 + X1–X7 恰出现一次，且各归其维。"""
-    text = _norm_text()
-    d1, d2, d3 = _sections(text)
+    """① 29 格 + X1–X7 在登记簿恰出现一次且各归其维；norm 无行表残留、指针在场。"""
+    cells = _cells_text()
+    d1, d2, d3 = _cells_sections(cells)
     all_ids = _ids(d1) | _ids(d2) | _ids(d3)
     assert REQUIRED <= all_ids, f"缺格：{sorted(REQUIRED - all_ids)}"
     counts = {}
-    for m in ROW_ID.finditer(text):
+    for m in ROW_ID.finditer(cells):
         counts[m.group(1)] = counts.get(m.group(1), 0) + 1
     over = {k: v for k, v in counts.items() if v > 1}
     assert not over, f"重号格（应恰出现一次）：{over}"
@@ -84,6 +94,11 @@ def test_migration_complete_and_dimension_membership():
     )
     missing2 = need2 - _ids(d2)
     assert not missing2, f"维度②缺行：{sorted(missing2)}"
+    # norm 侧：行表迁出（零残留）+ 登记簿指针在场
+    norm = _norm_text()
+    residue = ROW_ID.findall(norm)
+    assert not residue, f"AGENTS-audit.md 仍有行表残留：{sorted(set(residue))}"
+    assert "references/cells.md" in norm, "AGENTS-audit.md 缺登记簿指针（§3.2）"
 
 
 def test_dimension_closed_set_matches_skill():
@@ -99,9 +114,9 @@ def test_dimension_closed_set_matches_skill():
 
 
 def test_engine_scripts_exist():
-    """③ 维度行表引擎列引用的 .py 脚本在仓内存在。"""
-    text = _norm_text()
-    d1, d2, d3 = _sections(text)
+    """③ 登记簿引擎列引用的 .py 脚本在仓内存在。"""
+    cells = _cells_text()
+    d1, d2, d3 = _cells_sections(cells)
     missing = []
     for name in PY_TOKEN.findall(d1 + d2 + d3):
         if not any((REPO / root / name).is_file() for root in ENGINE_ROOTS):
@@ -109,13 +124,10 @@ def test_engine_scripts_exist():
     assert not missing, f"引擎脚本不存在：{missing}"
 
 
-COL_HEADER = "| 编号 | 锚 | 引擎 | 状态 |"
-
-
 def test_registry_columns_slim():
-    """④ 三维度行表列头恰为登记簿四列（防列膨胀回潮，design D11）。"""
-    text = _norm_text()
-    d1, d2, d3 = _sections(text)
+    """④ 登记簿行表列头恰为四列（防列膨胀回潮，design D11）。"""
+    cells = _cells_text()
+    d1, d2, d3 = _cells_sections(cells)
     for name, block in (("维度①", d1), ("维度②", d2), ("维度③", d3)):
         headers = [ln.strip() for ln in block.splitlines() if ln.lstrip().startswith("| 编号")]
         assert headers, f"{name} 无行表列头"

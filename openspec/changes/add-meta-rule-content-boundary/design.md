@@ -58,7 +58,14 @@
 
 ### D15 承载方式（同分支双 change）
 
-本 change 与前置 change 同分支同 worktree 承载：瘦身的基座 = v2.0 已实施态（本 change 的 tasks 直接编辑 v2.0 产物），分支合并时两 change 一并入 master；迭代页脚 change 清单随三件套起草补本 change（ ain d-iteration-draft 从分支携带集派生）。备选「独立新分支」被否：基座依赖会造成无意义 rebase 序。
+本 change 与前置 change 同分支同 worktree 承载：瘦身的基座 = v2.0 已实施态（本 change 的 tasks 直接编辑 v2.0 产物），分支合并时两 change 一并入 master；迭代页脚 change 清单随三件套起草补本 change（aind-iteration-draft 从分支携带集派生）。备选「独立新分支」被否：基座依赖会造成无意义 rebase 序。
+
+### D16 对象模型去项目化 + 登记簿迁出（§六.11 贯彻到底）
+
+- **对象模型**：三对象只保留语义定义（说要什么 / 做过什么 / 实际是什么——「换项目仍成立」）+ 取数原则；**落点两形态**：自查形态 = andops 布局（标注为本仓投影）；指针形态 = 从被审项目自己的声明解析（根 `AGENTS.md` §三 权威源指向 / `openspec/config.yaml` context 目录结构）。v2.1 把自查投影写成了定义，指针形态下游对不上——用户裁决落点耦合是缺陷。
+- **登记簿迁出**：AGENTS-audit.md §3.3 全量行表（36 行簿记 + 引擎绑定 + 状态）迁 `skills/aind-project-audit/references/cells.md`（与 faces 同居 references/，随 check_norms 锚可达与镜像守卫）；norm §三 只留维度模型（维度闭集 / 判定词汇 / 维度级适用形态 / 扫漏条款 / 行生命周期）+ 登记簿指针；§3.2 行 schema 随迁。§六.11 判据检验：登记簿「换 skill 不成立」→ 单能力簿记，不得占 norm；v2.1 只删列未消除静态枚举结构（用户复检发现）。
+- **守卫改读**：断言①（迁移完整性）③（引擎存在）④（列闭集）改读 cells.md（新标记 `## 维度①/②/③`）；norm 侧加「无行表残留 + 登记簿指针在场」断言；②⑤⑥不变。
+- **版本**：AGENTS-audit.md 2.1 → 2.2（2.1 未发布，演进记录保留在变更注记）。
 
 ## Risks / Trade-offs
 

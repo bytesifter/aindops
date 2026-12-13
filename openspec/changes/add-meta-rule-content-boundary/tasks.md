@@ -19,6 +19,14 @@
 
 - [x] 4.1 全量回归：`python -m pytest skills/_shared/tests -q` 全绿（6 守卫断言 + 既有 969）；`check_norms.py .` / `check_skill_contracts.py` / `check_docs.py` rc=0。验证：各命令退出码 0
 
+## 5. §六.11 贯彻（对象模型去项目化 + 登记簿迁出，design D16）
+
+- [x] 5.1 编写测试调整：守卫断言①③④改读 `skills/aind-project-audit/references/cells.md`（新标记 `## 维度①/②/③`）；AGENTS-audit.md 侧加「无行表残留（ROW_ID 零命中）+ 登记簿指针在场」断言。验证：pytest 红（cells.md 未建）
+- [x] 5.2 实现代码：AGENTS-audit.md v2.2——§1.1 三对象语义定义 + 落点两形态（自查投影标注 / 指针按被审项目声明解析）；§3 重构（§3.1 维度模型 + 扫漏 + 变更注记；§3.2 行登记簿指针与状态字段语义；§3.3 三维度声明块，行表移除）；版本 2.1 → 2.2。验证：`check_norms.py .` rc=0；norm 无行表残留断言绿
+- [x] 5.3 实现代码：新建 `skills/aind-project-audit/references/cells.md`——三维度登记簿（36 行四列迁入 + 行 schema + 对象域子点名口径）。验证：断言①③④绿
+- [x] 5.4 实现代码：`audit-run-standards.md` 权威源行更新（矩阵判定权威源 = norm §三 维度模型 + cells.md 行登记簿）。验证：`check_norms.py .` rc=0
+- [x] 5.5 镜像同步与全量回归：`local_copy_sync.py` → `check_skill_copy_sync.py` / `check_core_snapshot.py` rc=0；`pytest skills/_shared/tests -q` 全绿；`check_norms.py .` / `check_skill_contracts.py` / `check_docs.py` rc=0。验证：各命令退出码 0
+
 ## Workflow follow-up
 
 - 迭代页脚 change 清单随三件套起草补本 change（与前置 change 同分支承载）；按收口链走准出 / 准入，本 tasks 不承载收口指派。

@@ -1,17 +1,19 @@
 # AGENTS-audit.md 项目审计规范
 
 > 类型：**规范正文**（core 层）
-> 定位：项目审计的对象模型、判定词汇、三维度检查矩阵与循环语义的唯一权威；执行器为 `skills/aind-project-audit/`（运行时抽取本规范矩阵，[禁止] 复述正文）。
+> 定位：项目审计的对象模型、判定词汇、三维度检查矩阵与循环语义的唯一权威；执行器为 `skills/aind-project-audit/`（运行时抽取本规范维度模型与行登记簿，[禁止] 复述正文）。
 
 ## 一、对象模型
 
 ### 1.1 三类对象
 
-| 类 | 是什么 | 落点 |
+三对象按**语义**定义（判据 `AGENTS.md` §六.11：换项目仍成立）；**落点两形态**——自查形态 = 下表本仓布局（投影标注），指针形态 = 从被审项目自己的声明解析（根 `AGENTS.md` §三 权威源指向 / `openspec/config.yaml` context 目录结构）。
+
+| 类 | 是什么 | 自查形态落点（本仓投影） |
 |---|---|---|
-| A 架构 | 说要什么：charter、架构/技术文档、规范条款、契约 | `docs/charter.md`、`docs/architecture/`、`docs/technical/`、`norms/`、`docs/reference/contracts/` |
-| B 迭代 | 做过什么：归档 change 全集、台账事件流、迭代三件套、git 历史 | `openspec/changes/`、`dev-notes/ledger/`、`dev-notes/feature/`、git 历史 |
-| C 代码 | 实际是什么：skill 本体、checker、脚本、CLI | `skills/`、`cli/`、`scripts/` |
+| A 架构 | 说要什么：charter、架构/技术文档、规范条款、契约 | `docs/`、`norms/`、`docs/reference/contracts/` |
+| B 迭代 | 做过什么：归档 change 全集、台账事件流、迭代三件套、git 历史 | `openspec/changes/`、`dev-notes/`、git 历史 |
+| C 代码 | 实际是什么：程序实现、checker、脚本、CLI | `skills/`、`cli/`、`scripts/` |
 
 - **规范双重身份**：规范文件在 A 侧按「条款内容」读入、在 C 侧按「交付物文件」查结构与元数据；取数时按当前谓词决定读哪一面。
 - **取数原则**：三类对象一律解析到 HEAD 累积态；对象被多次迭代触碰时，以最新版本状态参与对拍，[禁止] 审冻结快照。
@@ -70,100 +72,34 @@
 
 - 矩阵按**三维度**组织，每维回答一个互不重叠的问题：结构健全吗（维度①）／实现满足义务吗（维度②）／规范体系自身一致吗（维度③）。
 - 维度闭集：树模型 / 符合性 / 规范体系自洽
-- **变更注记**：v2.0 起组闭集（规范面 / 文档面 / 代码面 / change面 / 发现面）退役——对象类口径降为维度②的对象域子点名（§3.3.2 小节），点名口径从组名改为维度名；v2.1 起行表瘦为登记簿四列（`AGENTS.md` §六.11 宿主内容边界：断言正文由条款锚与 face 细则承载，[禁止] 在登记簿复述）。
-- 点名口径：维度名（§3.3.1–3.3.3）／维度②对象域子点名（文档面 / 代码面 / change面 / 历史 / 跨对象）／全量（三维度全部非 blocked 行）。
+- **变更注记**：v2.0 起组闭集（规范面 / 文档面 / 代码面 / change面 / 发现面）退役，点名口径从组名改为维度名；v2.1 行表瘦为登记簿四列；v2.2 起**行登记簿迁出本规范**（`AGENTS.md` §六.11 宿主内容边界：单能力簿记进 skill），本规范只承载维度模型与行生命周期，[禁止] 在本规范复述登记簿行。
+- 点名口径：维度名（§3.3.1–3.3.3）／维度②对象域子点名（文档面 / 代码面 / change面 / 历史 / 跨对象，小节口径见登记簿）／全量（三维度全部非 blocked 行）。
 - 行 = 格子；**编号全仓稳定**（台账承接 / 复审规则 / 报告引用零破坏）；格子唯一归属：同一检查面 [禁止] 双格；新增行前 [必须] 对既有行查重，重叠行按沉淀归宿归并（P4 自指）。
 - 各维度判定词汇：维度① = §2.1 树词族；维度② = §2.2 符合性三态；维度③ = §二 P1–P4 谓词。
-- **扫漏条款**：登记簿是稳定簿记锚（编号不变），[禁止] 视为穷举清单——执行时按维度抽取出登记簿未覆盖的同族义务 → 当轮并入判定（带证据指针）并交「加行裁决」（对既有行查重后加行）。
+- **扫漏条款**：登记簿是稳定簿记锚（编号不变），[禁止] 视为穷举清单——执行时按维度抽取出登记簿未覆盖的同族义务 → 当轮并入判定（带证据指针）并交「加行裁决」（对既有行查重后加行，加行落登记簿）。
 
-### 3.2 行字段闭集
+### 3.2 行登记簿
 
-登记簿列 = `编号 / 锚 / 引擎 / 状态`（四列，[禁止] 增列）。
+- **登记簿唯一权威** = `skills/aind-project-audit/references/cells.md`（三维度行表，四列 schema `编号 / 锚 / 引擎 / 状态` 与对象域子点名口径随簿；与 faces 同守卫：锚可达 / 引擎存在 / 列闭集 / 迁移完整性）。
+- 状态字段语义：`blocked_by=<对象>` = 行被阻塞及其条件（执行 [禁止] 并计入「未检查面」）；`已沉淀（机械面→<引擎名>；语义面保留）` = 机械面毕业进引擎池、语义面复审义务不豁免。
+- 行生命周期：加行前 [必须] 对既有行查重（P4 自指）；引擎列 = 审计对该引擎的**消费声明**（引擎实现的唯一权威在脚本本体）。
 
-- 锚 = 义务条款指针（`文件 §锚`）或判定细则文件指针，[禁止] 复述义务正文；矩阵自立法的行记 `—`。
-- 断言 / 检查项 / 判定映射由锚指向的规则正文与 face 细则承载；T级 / 节奏·触发时机 / 检查项 / 判定映射在 face 细则自治理；blocked_by / 沉淀归宿在状态字段承载（如 `blocked_by=F-206` / `已沉淀（机械面→<引擎名>；语义面保留）`）。
-- 适用形态 = **维度级**声明（§3.3 各维度小节首行），[禁止] 降为行级列。
-
-### 3.3 全量行表
+### 3.3 维度声明
 
 #### 3.3.1 维度①：树模型审计
 
-适用形态：两形态（§1.3）；判定词汇 = §2.1 树词族；对象 = §1.1 三对象主干树（扫描范围与豁免按 §2.1，[禁止] 复述）。
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| C4 | §2.1 | `scripts/tree_view.py`（孤立扫描） | 就绪 |
-| BC1 | — | `scripts/tree_view.py`（叶在位） | 就绪（2026-12-12 转正；2026-12-11 两轮抽查盘点通过） |
+- 适用形态：**两形态**（§1.3）；判定词汇 = §2.1 树词族；对象 = §1.1 三对象主干树（扫描范围与豁免按 §2.1，[禁止] 复述）。
+- 行表 = 登记簿（§3.2）维度①段；行：C4、BC1。
 
 #### 3.3.2 维度②：符合 norms 定义
 
-适用形态：两形态（§1.3）；判定词汇 = §2.2 符合性三态；对象域子表即子点名口径（§3.1）。
-
-**文档面**
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| D1 | `AGENTS-docs.md` §1.2；细则 `references/docs-face.md` | 运行时抽取 + 机械扫 | 迁移自 design-audit 位置关 |
-| D2 | `AGENTS-docs.md` §1.7；细则 `references/docs-face.md` | 机械 + AI | 迁移自结构关 |
-| D3 | `./norms/flow/AGENTS-docs-flow.md` §二；细则 `references/docs-face.md` | AI | 迁移自内容关 |
-
-**代码面**
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| I1 | 细则 `references/code-face.md` | AI | 迁移自 implementation-audit |
-| I2 | 细则 `references/code-face.md` | 机械扫 + AI | 迁移自 |
-| I3 | 细则 `references/code-face.md` | AI | 迁移自 |
-| I4 | 细则 `references/code-face.md` | AI | 迁移自 |
-
-**change面**
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| U1 | 细则 `references/change-face.md` | 机械脚本 | 迁移自 upstream-audit L1 |
-| U2 | 细则 `references/change-face.md` | AI | 迁移自 L2 |
-| U3 | 细则 `references/change-face.md` | AI | 迁移自 L3 |
-
-**历史**
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| C1 | `AGENTS.md` §六.2；`AGENTS-docs.md` §1.4 | `scripts/footer_freshness.py` | 已验证（issues F-205） |
-| C2 | `ledger-contract.md`（改判与反转链条款） | `git log -S` + `git show` 命令面 | 已验证（issues F-206） |
-| C6 | 判据形态见引擎 | `scripts/tag_closeout.py` | 就绪 |
-| C9 | `ledger-contract.md` | 台账事件流重放 | blocked_by=F-206 |
-| C10 | — | 统计 + 对拍 | 就绪 |
-
-**跨对象**
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| X1 | `AGENTS.md` §六.9；`./norms/flow/AGENTS-workbench.md` §4.1；细则 `references/conformance-face.md` | AI | 就绪 |
-| X2 | `AGENTS-docs.md` §1.8；`ledger-contract.md` | `check_issue_ledger.py` + `check_demand_backlog.py` | 就绪 |
-| X3 | `AGENTS-test.md` §1.1；`./norms/flow/AGENTS-deploy.md` §10.1；`./norms/flow/AGENTS-test-flow.md` §1.2；细则 `references/conformance-face.md` | AI | 就绪 |
-| X4 | `AGENTS.md` §2.2；`agents-defaults.yaml` triggers 段 | `check_trigger_load.py` | 就绪 |
-| X5 | `declaration-contract.md`；`./norms/flow/AGENTS-deploy.md` §10.1 | `check_declaration_keys.py` + `check_declaration_uniqueness.py` | 就绪 |
-| X6 | `AGENTS.md` §三；细则 `references/conformance-face.md` | AI | 就绪 |
-| X7 | `AGENTS-project.md` §1.1；细则 `references/conformance-face.md` | AI | 就绪 |
+- 适用形态：**两形态**（§1.3）；判定词汇 = §2.2 符合性三态；对象域子表即子点名口径（文档面 / 代码面 / change面 / 历史 / 跨对象，见登记簿维度②段）。
+- 行表 = 登记簿（§3.2）维度②段；行：D1–D3、I1–I4、U1–U3、C1 / C2 / C6 / C9 / C10、X1–X7。
 
 #### 3.3.3 维度③：规范体系自洽（andops 特殊）
 
-适用形态：**自查**（§1.3 基址判定；指针形态整维记「不适用（andops 特殊）」）；判定词汇 = §二 P1–P4 谓词；语义判定细则 = `references/norm-face.md`。
-
-| 编号 | 锚 | 引擎 | 状态 |
-|---|---|---|---|
-| N1 | `AGENTS.md` §六.1 + §二 | 机械扫 + AI | 已沉淀（机械面→check_norms；语义面保留） |
-| N2 | `AGENTS.md` §六.4 | 机械 link scan | 已沉淀（机械面→check_norms；语义面保留） |
-| N3 | `AGENTS.md` §六.7 + §六.10 | AI 语义（候选对由 `scripts/tree_view.py` 供给） | 迁移自维3 |
-| N4 | 细则 `references/norm-face.md` | AI 语义 | 迁移自维4 |
-| N5 | `AGENTS.md` §六.6 | AI | 迁移自维5 |
-| N6 | `AGENTS.md` §六.2 | 机械 | 已沉淀（→check_norms） |
-| N7 | `AGENTS-writing.md` | 机械 + AI | 已沉淀（机械面→check_norms；语义面保留） |
-| N8 | `AGENTS.md` §六.4 | 机械 + AI | 迁移自维8 |
-| C3 | `AGENTS.md` §六（检查器声明） | `scripts/tree_view.py`（checker_map） | 就绪 |
-| C5 | `AGENTS.md` §2.2 | `scripts/tree_view.py`（多源互检） | 就绪 |
-| C7 | — | shingle 指纹 | blocked_by=白名单；沉淀归宿=N3 机械层 |
-| C11 | — | `scripts/tree_view.py`（覆盖扫描） | 就绪 |
+- 适用形态：**自查**（§1.3 基址判定；指针形态整维记「不适用（andops 特殊）」）；判定词汇 = §二 P1–P4 谓词；语义判定细则 = `references/norm-face.md`。
+- 行表 = 登记簿（§3.2）维度③段；行：N1–N8、C3、C5、C7、C11。
 
 ### 3.4 域外排除
 
@@ -179,7 +115,7 @@
 ## 五、定性边界
 
 - **只发现不修**：审计产出 [禁止] 含修复动作；处置一律走台账，登记由 `skills/aind-workitem-register/`（单写者）承担，[禁止] 审计直接写台账。执行纪律（选格 / 证据 / 判定态 / 报告）的唯一权威 = `skills/aind-project-audit/references/audit-run-standards.md`，本规范 [禁止] 复述。
-- **沉淀规则与引擎池**：格子处置完毕且规则钉死后可毕业——机械部分进 `skills/_shared/tests/`（全局 checker）或本维度机械层，状态字段标记 `已沉淀（机械面→<引擎名>；语义面保留）`；半沉淀格的语义面复审义务不豁免。**已沉淀 checker 是审计机械层的常态引擎池**：维度行按指针消费（§3.2 引擎列），沉淀是把检查搬进审计的引擎池而非搬出审计，[禁止] 因沉淀放弃审计时点复核义务。
+- **沉淀规则与引擎池**：格子处置完毕且规则钉死后可毕业——机械部分进 `skills/_shared/tests/`（全局 checker）或本维度机械层，状态字段标记 `已沉淀（机械面→<引擎名>；语义面保留）`；半沉淀格的语义面复审义务不豁免。**已沉淀 checker 是审计机械层的常态引擎池**：维度行按指针消费（§3.2 登记簿引擎列），沉淀是把检查搬进审计的引擎池而非搬出审计，[禁止] 因沉淀放弃审计时点复核义务。
 
 **最后更新**：2026-12-13
-**版本**：2.1
+**版本**：2.2
