@@ -73,17 +73,20 @@
 
 - 收口判定：提交范围限本次运行产物（归档移动 + 报告 + 台账事件由 ledger CLI 独立提交 ×9）；[禁止] `git add -A` 已遵守——`.dsh/.aindops-manifest.json` 历史滞留改动未纳入（见异常）。
 - 台账 close ×9 提交（committer = ledger CLI，`docs(ledger): close <编号>`）随各 append 即时推送，先于本表两行提交入库。
+- T2 证据提交：`docs(admit): T2 集成验证证据 20261213-141241`——范围 = 本报告 T2 填空 + `evidence/` 21 件 + sweep 迭代 runs 外置（18 件删除 + `runs/manifest.jsonl`，sha256 外部库指针）；本文件随该提交入库并推送（hash 由 git log 提供）。
 
 ## master 集成验证结果
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | 骨架占位，T2 填空 |
-| unit | 未执行(待 T2) | 骨架占位，T2 填空 |
-| integration（系统内） | 未执行(待 T2) | 骨架占位，T2 填空 |
-| e2e | 未执行(待 T2) | 骨架占位，T2 填空 |
+| 部署（`--branch`=master） | 已执行 | T2 隔离树 master-t2-20261213-141241 @ d0a82d7e（origin/master）；`build` 幂等成功零镜像（零工作负载项目）；`up --env test --branch master` 幂等建 ns aindops-master |
+| unit | 已执行 | unit/aindops **1002/1002 pass**（31s，workers=4）；unit/cli 153 cases（151 passed / 2 skipped 带真实理由 / 0 failed）；指纹 `607ee6344854…` 一致（scheme aeba16f6acd1） |
+| integration（系统内） | 已执行 | systest/aindops **30/30 pass**（23s，workers=1）；同指纹 |
+| e2e | 已执行 | **1/1 case pass**（rc=0）：up → check → smoke → recycle×2 → entry-contract 全步通过；同指纹 |
 
-- 集成验证置于收口末步（integration-standards.md §八）；delivery 档三层全跑，不继承计划表态。
+- 环境隔离：入口未暴露 `down` 动词 → 记「竞争环境」，**该轮耗时不可作基线**（integration-standards.md §8.3）；`warm` 未暴露 → 预热不适用。unit 先于构建执行（§8.3 偏序）。
+- 证据回传验收（§8.2）：`evidence/` 21 件 scp 回传，逐件 SHA256 相等 21/21、mismatch=0；runs 副本唯一（duplicates=0）；目标机隔离树 `git status --porcelain -uall` 回传后 = 0 行，副本已清，树随后移除。
+- 收证后清理：三个 Job 均收证即清（一次性域用后即清 §五）；T2 隔离树已按安全地板 §三 判据移除（先 scoped `git clean` 清证据副本 → status 0 行 → `git worktree remove`，无 --force）。
 
 ### T2 豁免（独立人工确认）
 
@@ -99,7 +102,11 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| （待 T2） | — | — |
+| `check_issue_ledger.py` | rc=0 | OK（台账 close ×9 后复跑仍绿） |
+| `check_norms.py .` | rc=0 | OK（参数 = 仓库根） |
+| `check_core_snapshot.py` | rc=0 | OK（权威对拍；快照 19 件） |
+
+- 复跑时刻：2026-12-13T14:31+08:00（T2 证据提交前，integration-standards.md §8.4）；任一非零即停——本轮三件全绿，红树未入库。
 
 ## 生命周期对象清单
 
@@ -114,6 +121,9 @@
 | session-sweep | session | session-b78033aa-f861-48d4-bf34-4e637f9ba7a9 | ephemeral | host | admit | archived | archive | - | `archive_session` 归档确认；检出清理 unknown（分支始终保留，只陈述状态不作工作树证据） | null | null | null |
 | wt-local-sweep | worktree | D:\code\andops\.agents\worktrees\open-ledger-sweep | ephemeral | repo | admit | reclaimed | delete | - | 会话已归档前置满足 → `git worktree remove` rc=0（树净可 git 还原） | null | null | null |
 | branch-local-sweep | branch | feature/open-ledger-sweep @ 31f7a092 | ephemeral | repo | admit | reclaimed | delete | - | `--unset-upstream` → `branch -d` rc=0（was 31f7a092，已被 0aef5f7c 合并） | null | null | null |
+| wt-master-t2 | worktree | 115:~/.aindops/worktrees/andops/master-t2-20261213-141241 @ d0a82d7e(detached) | ephemeral | machine | admit | reclaimed | delete | - | 证据回传 21/21 后 scoped `git clean`（status 0 行）→ `git worktree remove` rc=0（无 --force） | null | null | null |
+
+- 存量残留观察（非本轮对象，交 `aind-env-tidy` / `aind-feature-discard` 候选面）：目标机遗留 master-t2-20261210-133105（2026-12-10 轮 T2 树）与多棵已合并 feature 工作树（admission-trigger-signals / checker-consistency / clear-open-workitems / closeout-report-conformance / naming-term-convergence / docs-norms-conformance / 2026.12.11-add-project-audit-system），本轮不越权处置。
 
 - 盘点降级留痕：引擎 `data_plane.attribution=degraded:not-found`（DSH 会话查询 not-found）——会话身份改由**本次输入**（用户点名 session-b78033aa）承载，归档动作经宿主直驱成功；`ghost_sessions_source=unobserved:project-not-found` 同因。删除前置 ① 的引擎 degraded 以直接宿主证据替代（会话归档确认 + 树净核对），逐对象证据已列本表。
 
