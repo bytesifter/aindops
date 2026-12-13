@@ -1,7 +1,7 @@
 ---
 name: aind-project-audit
 version: 0.1.0
-description: "项目审计（能力 · 只读发现）：按 norms/core/AGENTS-audit.md 三维度检查矩阵对项目三对象（A 架构 / B 迭代 / C 代码）跑格子——机械行跑 scripts、语义行 AI 判定，产出循环对账表（新发现 / 在途 / 待复审 / 已沉淀 / 未检查面）与待登记清单，登记由人触发 aind-workitem-register。当用户要审计 / 体检项目、查规范冲突 / 历史遗留 / 目标偏离 / 重复 / 边界模糊、按维度点名审计（树模型 / 符合性 / 规范体系自洽）时使用。反触发：技术文章走 aind-article-validate；环境五面诊断走 aind-env-diagnose、环境巡检走 aind-env-inspect、在途看板走 aind-worktree-audit、准入判定走 aind-feature-assess（四者为流程内嵌判定 / 盘点件，非审计面）；修复问题走台账派发流程，不回本 skill。"
+description: "项目审计（能力 · 只读发现）：按 norms/core/AGENTS-audit.md 三维度模型与行登记簿对项目三对象（A 架构 / B 迭代 / C 代码）跑行——机械行跑 scripts、语义行 AI 判定，产出循环对账表（新发现 / 在途 / 待复审 / 已沉淀 / 未检查面）与待登记清单，登记由人触发 aind-workitem-register。当用户要审计 / 体检项目、查规范冲突 / 历史遗留 / 目标偏离 / 重复 / 边界模糊、按维度点名审计（树模型 / 符合性 / 规范体系自洽）时使用。反触发：技术文章走 aind-article-validate；环境五面诊断走 aind-env-diagnose、环境巡检走 aind-env-inspect、在途看板走 aind-worktree-audit、准入判定走 aind-feature-assess（四者为流程内嵌判定 / 盘点件，非审计面）；修复问题走台账派发流程，不回本 skill。"
 metadata:
   requires:
     bins: [python3, git]
@@ -9,7 +9,7 @@ metadata:
 
 # aind-project-audit 项目审计
 
-本 skill 是**审计面项目域唯一入口**（能力 · 只读发现）：按检查矩阵对项目三对象（A 架构 / B 迭代 / C 代码）执行格子审计，产出循环对账表与待登记清单。**只发现不修**，处置一律走台账。
+本 skill 是**审计面项目域唯一入口**（能力 · 只读发现）：按维度模型与行登记簿对项目三对象（A 架构 / B 迭代 / C 代码）执行行审计，产出循环对账表与待登记清单。**只发现不修**，处置一律走台账。
 
 ## 目标（终态，AI 判定）
 

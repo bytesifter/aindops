@@ -1,6 +1,6 @@
 # audit-run-standards.md 项目审计执行纪律
 
-本文件是 `aind-project-audit` 的执行纪律权威源（选格 / 对账 / 证据 / 报告落点），亦是 `AGENTS.md` §六.11 宿主内容边界在本能力的消费面：执行纪律（选格 / 证据 / 判定态 / 报告与待登记清单）唯一权威在本文件，`norms/core/AGENTS-audit.md` §五 只承载治理定性（只发现不修 / 沉淀引擎池）、[禁止] 复述本文件。检查矩阵的判定权威源 = `norms/core/AGENTS-audit.md`（§三 维度模型 + §四 循环语义）+ `references/cells.md`（行登记簿唯一权威），本文件 [禁止] 复述格子定义。
+本文件是 `aind-project-audit` 的执行纪律权威源（选格 / 对账 / 证据 / 报告落点），亦是 `AGENTS.md` §六.11 宿主内容边界在本能力的消费面：执行纪律（选格 / 证据 / 判定态 / 报告与待登记清单）唯一权威在本文件，`norms/core/AGENTS-audit.md` §五 只承载治理定性（只发现不修 / 沉淀引擎池）、[禁止] 复述本文件。维度模型与行登记簿的判定权威源 = `norms/core/AGENTS-audit.md`（§三 维度模型 + §四 循环语义）+ `references/cells.md`（行登记簿唯一权威），本文件 [禁止] 复述行定义。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
