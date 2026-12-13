@@ -14,7 +14,6 @@
 
 | 编号 | 需求 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|
-| D-53 | 变更-文档映射表（AGENTS-docs-flow §二）补「skill 增删」行：skill 新增 / 退役 / 重命名的文档映射落点（`docs/reference/skill-map.md` 与 `docs/reference/mode-matrix.md` 投影 + `norms/core/retired-names.yaml` 登记）；立项裁决 = 行内容与判断关键词、映射目标、与纯内部豁免声明及既有投影权威条款（AGENTS-skill.md:104 唯一投影）的分工衔接 | `norms/flow/AGENTS-docs-flow.md:57-68`（映射表十行无 skill 面）；`docs/reference/skill-map.md`、`docs/reference/mode-matrix.md`（实际承载投影的两文件）；实例 = 迭代 add-project-audit-system（审计 skill 9→2：skill-map / mode-matrix 更新靠 tasks 显式列项、映射表零触发）；报告 `dev-notes/analysis/2026.12.11-project-audit/README.md`（Q-1）；查重：D-41（已交付）对象为模板权威落点，本条对象为变更映射覆盖面，不同源 | skill 增删类迭代的文档同步靠 tasks 人工列项，映射表兜底为零；漏列时 propose / archive 两阶段的映射校验均不命中，投影漂移只能靠下一轮审计发现 | 35 [2,2,1,1,3] | P2 | 已立项(add-skill-lifecycle-doc-mapping) | 承接: 2026.12.13-open-ledger-sweep/open-ledger-sweep/feature/open-ledger-sweep；落地计划（原拟立）：`add-skill-lifecycle-doc-mapping`（拟立；映射表补 skill 增删行 + 豁免口径裁决；源 = 审计检查 D3 二轮；accept 2026-12-11 机械建议暂缓（Q1 证据在 norms/ 面），否决改受理：先例同 F-207 口径（规范 / 文档面缺陷的修复落点在 norms/，台账受理面含规范域）；Q2 人判：无理念冲突） |
 
 
 
@@ -68,7 +67,8 @@
 | D-49 | 已交付 | `norms/agents-defaults.yaml` layout 段补 `local_private` 条目——`.local/` 私有学习面兜底默认 + | change=add-local-private-layout-default；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-add-local-private-layout-default | 2026-12-10 |
 | D-51 | 已交付 | 台账条目前置复效与颗粒度约束——三面收束：① 「证据（短指针）」列无形态约束、登记 checker 无断言，台账结论不可机械复核（实测 233 条开放行中 19 | change=harden-ledger-entry-freshness；merge=bef11ac6；归档=openspec\changes\archive\2026-12-10-harden-ledger-entry-freshness | 2026-12-10 |
 | D-52 | 已交付 | `aind update` 固化机制：升级前固化目标项目安装面未提交现场 + 升级后固化升级产物（可选自动提交档，范围限安装面 `.opencode` / `.dsh` / `AGENTS.md`，固定提交前缀如 `chore(aindops):`，默认 commit 不 push）；立项裁决四件 = ① 固化时机（升级前 / 升级后 / 组合档）、② 固化范围边界（仅安装面 / 全部未提交内容）、③ 目标检出分支非 master 时提交纪律（只警告 / 照提交）、④ push 档位（默认不 push / 显式 --push） | change add-update-solidify-option（merge 0aef5f7c78cdac1de37c62c7950ada0b5e341314；归档 openspec/changes/archive/2026-12-13-add-update-solidify-option；`aind update` 固化机制交付：升级前/后固化 + 固化范围边界 + 非 master 提交纪律 + --all 批量（CLI solidify 19 用例 + 150/150 全绿））；2026-12-13 | 2026-12-13 |
+| D-53 | 已交付 | 变更-文档映射表（AGENTS-docs-flow §二）补「skill 增删」行：skill 新增 / 退役 / 重命名的文档映射落点（`docs/reference/skill-map.md` 与 `docs/reference/mode-matrix.md` 投影 + `norms/core/retired-names.yaml` 登记）；立项裁决 = 行内容与判断关键词、映射目标、与纯内部豁免声明及既有投影权威条款（AGENTS-skill.md:104 唯一投影）的分工衔接 | change add-skill-lifecycle-doc-mapping（merge 0aef5f7c78cdac1de37c62c7950ada0b5e341314；归档 openspec/changes/archive/2026-12-13-add-skill-lifecycle-doc-mapping；AGENTS-docs-flow §二映射表补 skill 增删行 + 与 AGENTS-skill.md:104 唯一投影的豁免口径裁决）；2026-12-13 | 2026-12-13 |
 
 
 **最后更新**：2026-12-13
-**版本**：e722
+**版本**：e723
