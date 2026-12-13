@@ -1,0 +1,67 @@
+{
+  "iteration": "2026.12.13-add-audit-conformance-dimension",
+  "branch": "feature/add-audit-conformance-dimension",
+  "run_id": "20261213-qualify",
+  "objects": [
+    {
+      "object_id": "local-worktree-1",
+      "object_type": "local-worktree",
+      "identity_value": "D:/code/andops/.agents/worktrees/add-audit-conformance-dimension",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "supply-worktree",
+      "next_action": "merge",
+      "evidence": "会话工作树 @ 62aba359 建树（create_worktree + switch -c），承载两 change 全部实施与三件套；非 master 入口合规",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "feature-branch-1",
+      "object_type": "feature-branch",
+      "identity_value": "feature/add-audit-conformance-dimension",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "commit",
+      "next_action": "merge",
+      "evidence": "分支提交链：propose 两笔（两 change 工件）+ 实施两笔（三维度立法 d93235bf 前身 7edc9303 前后 + §六.11 修宪 cfa57e9f + 登记簿迁出 40812af7）+ 三件套 7edc9303；HEAD 带三件套与表态落录",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "commit-1",
+      "object_type": "commit",
+      "identity_value": "40812af71850595b6ba5c2c6c917388c37040cb4",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "commit",
+      "next_action": "merge",
+      "evidence": "实施终态：§六.11 贯彻（对象模型去项目化 + 登记簿迁出 cells.md，AGENTS-audit 2.2）+ 三件套第二轮增补 7edc9303；树净后验证",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    },
+    {
+      "object_id": "change-set-1",
+      "object_type": "change-set",
+      "identity_value": "add-audit-conformance-dimension + add-meta-rule-content-boundary",
+      "lifetime": "ephemeral",
+      "owner": "repo",
+      "stage": "qualify",
+      "state": "created",
+      "last_action": "commit",
+      "next_action": "gate",
+      "evidence": "两 change 任务全 complete（7/7 + 12/12，merge_check --completeness-only 判定）；台账零承接行、零台账写产物（ eligibility ledger_conflict 空）",
+      "blocked": null,
+      "skip_reason": null,
+      "skip_authority": null
+    }
+  ]
+}
