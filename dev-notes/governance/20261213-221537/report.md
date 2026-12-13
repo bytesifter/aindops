@@ -1,0 +1,172 @@
+﻿# 集成收口报告 20261213-221537
+
+- 时间：2026-12-13 22:15:37
+- 应用：andops
+- 执行入口：M = D:\code\andops（master worktree）
+- 受众面：人读面 = 要点+动作小节+节尾说明段；交接面 = 各表格固定列语义；机器读面 = 无
+- 档位（profile）：delivery
+- 集成标准版本：3.3
+
+## 要点（先看这里）
+
+- 本轮合并 1 个分支（feature/add-audit-conformance-dimension @ 379f00f1，承载 2 change：审计三维度重构 + §六.11 内容边界修宪）；未合并 0
+- 归档 2 个 change（移入 `openspec/changes/archive/2026-12-13-*`）；台账承接反查零命中（本步跳过）；收口提交 / 发布：T1 结构提交已推送
+- 需要你处理 / 异常：`.dsh/.aindops-manifest.json` 历史滞留改动（宿主侧退役旧名清理，非本轮产物）未纳入收口提交；qualify 报告 2 条待登记候选已带去向（交 master 侧 `aind-workitem-register`）
+
+## 合并门禁与合并
+
+| 分支 | 迭代 | change | 计划表态 | 三件套（`docs_triad`） | 门禁结果 | 合并结果 | 推送 |
+|------|------|--------|---------|----------------------|---------|---------|------|
+| feature/add-audit-conformance-dimension | 2026.12.13-add-audit-conformance-dimension | add-audit-conformance-dimension, add-meta-rule-content-boundary | unit/systest needed；e2e not_needed | 迭代=ok / R=ok / D=ok / T=ok / 互引=ok | 过（allowed=true，reasons=[]） | 已合并(--no-ff, 09ff73cf，形态 ok) | 成功（62aba359..14dbca75） |
+
+- 门禁判据：`worktree_merge_check.py --dir .agents/worktrees/add-audit-conformance-dimension --branch feature/add-audit-conformance-dimension --change add-audit-conformance-dimension`（读面按 integration-standards.md §三 显式指向待判 feature worktree；AGENTS-test.md §1.3 计划表态；AGENTS-docs.md §1.8 三件套；AGENTS-workbench.md §六 迭代↔change 绑定）。机械结论：`iteration_binding` ok（携带 2 = 声明 2，orphans=[] / undeclared=[]）；`eligibility.state=eligible`（台账写产物零承载冲突）；`stray_files.state=ok`；`program_surface.state=program`（判据 `norms/agents-defaults.yaml` gate.paths，含 norms / skills / 守卫测试面）。
+- G3 逐层：`per_layer.unit=pass`（unit/aindops 1008、unit/cli 153）、`per_layer.systest=pass`（30）、`per_layer.e2e=skipped`（计划表态 not_needed）；`per_check` 七项（shell-syntax / check-norms / check-norm-map / check-core-snapshot / check-skill-contracts / check-docs / check-skill-copy-sync）全 pass。
+- 任务完整性报数（只报数）：add-audit-conformance-dimension 7/7、add-meta-rule-content-boundary 12/12——incomplete=0，无交人判面。
+- `machine_pinning` advisory：0 条 / 0 dated / 0 豁免（本批 change 工件无机器取值形态）。
+- 证据寻址：`evidence_source` unit/aindops、unit/cli、systest/aindops 三层锚 2026.12.13-add-audit-conformance-dimension；代码指纹 `84c204b`（scheme `aeba16f6acd1`）全层一致。
+- `triad_fingerprint.state=no-baseline`（准出报告未留痕完整指纹，无法承继）——引擎 note 级；qualify 报告「三件套内容指纹」表已留三件 sha256，可按指认复核。
+- 语义面（aind-feature-assess）：准入时刻复跑 `assess.py --dir .agents/worktrees/add-audit-conformance-dimension --ref HEAD --profile delivery` → `findings=[]`、`recommended_disposition=allow`；门禁 `allowed` = 引擎机械通过 + 语义 allow + 安全红线核查（入口 = master worktree、形态判定器 pending→ok、无语义冲突、远端删除留痕尖端 SHA）。
+- `t2_short_circuit=none`（本轮合并对象数 = 2，仅单分支轮可短路）→ T2 按 profile delivery 全层跑。
+
+## 三件套语义对齐（AI 判定）
+
+| 迭代 | 链覆盖（R 项 → 技术决策 → needed 层通过标准） | 结论 | 理由 |
+|------|----------------------------------------------|------|------|
+| 2026.12.13-add-audit-conformance-dimension | 全覆盖：R-1..R-11 → D1–D14（三维度模型 / 义务注册表 X1–X7 / §六.11 修宪 / 登记簿瘦列与迁出 / 落点去项目化）→ unit + systest 两层 needed 通过标准逐 R 兑现（e2e 显式豁免） | 对齐 | 机械齐备（`docs_triad` 全 ok）+ test-plan「通过标准」逐条锚 R-1..R-11 + assess `triad_chain=pass`；准入时刻 feature 尖端 = origin 尖端（379f00f1）未漂移，准出后删文档窗口不存在 |
+
+## 变更归档
+
+| change | 合并门禁(计划表态) | 归档结果 | spec 合并 | 随 master 提交入库 |
+|--------|------------------|----------|-----------|--------------------|
+| add-audit-conformance-dimension | 过(needed×2 / e2e not_needed) | 已归档 → 2026-12-13-add-audit-conformance-dimension | 不适用（本仓不设 specs，`openspec/` 仅工作台，AGENTS.md §六.9） | 是 |
+| add-meta-rule-content-boundary | 过(needed×2 / e2e not_needed) | 已归档 → 2026-12-13-add-meta-rule-content-boundary | 同上 | 是 |
+
+- 归档资格合并后复判：关联分支已合并（09ff73cf 两父核对）+ 两 change 任务全 complete（7/7、12/12）→ 逐个 `openspec archive --yes` rc=0（原生命令自带 validate 第二道防线）。归档后活跃 change 区清零。归档前以 feature 尖端 SHA 跑 `worktree_merge_form.py`：`already_merged`（merge_sha 09ff73cf），允许归档。
+
+## 台账关闭归口（承接反查）
+
+| 编号 | 册 | 承接 change | 关闭动作 | 结果 |
+|------|----|------------|---------|------|
+| （无） | — | — | — | 零命中，本步不执行 |
+
+- 承接反查：`dev-notes/issues.md` / `backlog.md` / `milestones.md` 对 `add-audit-conformance-dimension` / `add-meta-rule-content-boundary` 零命中（迭代 lifecycle 亦记「台账零承接行、零台账写产物」）→ 按 SKILL 义务条「无承接行即跳过」处理，不阻断收口。
+
+## master 收口提交与发布
+
+| 目录 | commit message | 推送 | 备注 |
+|------|----------------|------|------|
+| M | `integrate: add-audit-conformance-dimension 批次 2 change master 收口` | 成功 | T1 结构提交：归档产物 10 路径随此提交入库（62aba359..14dbca75） |
+| M | `docs(admit): 集成收口报告骨架 20261213-221537` | 成功 | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
+
+- 收口判定：提交范围限本次运行产物（归档移动 + 报告 + T2 证据）；[禁止] `git add -A` 已遵守——`.dsh/.aindops-manifest.json` 历史滞留改动未纳入（见异常）。发布与提交解耦：HEAD 领先 origin/master 即 push。
+
+## 合并后回收结果（§五）
+
+| 对象 | 归属 | 结果（四态） | path | 证据 |
+|------|------|--------------|------|------|
+| 目标机工作树 115:`/root/.aindops/worktrees/andops/feature/add-audit-conformance-dimension`（detached 5018d266） | 本 skill | 已回收 | whitelist | 逐件取证：`skills/_shared/__pycache__/` 目录级 check-ignore 命中（`.gitignore:12`）、受跟踪 0 件、6 文件（工具生成，不承载人工改动）→ `git clean -fdX -- skills/_shared/__pycache__` → status 0 行 → `worktree remove` rc=0（无 --force）；注册 0 命中 / 目录不存在 |
+| 目标机 bare 仓分支 ref `refs/heads/feature/add-audit-conformance-dimension` | 本 skill | 已不存在 | null | `for-each-ref` 零命中（qualify 为 detached fetch 检出，未建分支）→ 无可删对象 |
+| ns `aindops-feature-add-audit-conformance-dimension` + 镜像 tag | 标准入口 | 已回收 | null | 入口 `recycle --env test --branch feature/add-audit-conformance-dimension`：已回收=1 已不存在=0 不应删=0 删除失败=0（零工作负载，无候选镜像；ns 删除并复核消失） |
+| Job / pod（一次性域） | 入口 | 已不存在 | null | ns 内 `get pods,jobs` 零资源（qualify 收证即清）；T2 轮 Job 另记本报告 T2 节 |
+| 远端分支 `origin/feature/add-audit-conformance-dimension` @ 379f00f1 | 本 skill | 已回收 | null | `git push origin --delete` rc=0（远程删除不可回滚，尖端 SHA 379f00f1 为唯一还原线索） |
+| 会话 `session-1f888de4-9e49-47fd-be3d-2a852b47793f` | 本 skill（宿主工具） | 已归档 | null | `archive_session` 归档确认；检出清理 unknown（只陈述状态，不作工作树已删证据） |
+| 本地工作树 `D:\code\andops\.agents\worktrees\add-audit-conformance-dimension` | 本 skill | 已回收 | whitelist | 6 白名单目录（`.pytest_cache` 5 件 / `__pycache__` 120 件 = 125 件；目录级 check-ignore 全命中、受跟踪 0）→ `git clean -fdX` → status 0 行 → `worktree remove` rc=0（无 --force） |
+| 本地分支 `feature/add-audit-conformance-dimension` @ 379f00f1 | 本 skill | 已回收 | null | `--unset-upstream`（远端已删）→ `branch -d` rc=0（was 379f00f1，已被 09ff73cf 合并；全程无 -D） |
+
+- 会话前置：盘点 `data_plane.attribution=ok`、`ghost_sessions_source=observed`、`session_source=dsh`（三态均 ok）；归属会话已归档后才删工作树。归属面 `worktree_to_session` 无该工作树行，但宿主投影 `sessions[].working_directory` 关联该树 → 按「宿主投影有关联」从严先归档（不判「会话不存在」）。
+- 单会话降级：本轮 admit 会话与 qualify 会话分离（qualify 会话 = session-1f888de4，已在树内完成准出 → 合并后归档成功），无「会话为执行入口」预期残留。
+
+## master 集成验证结果
+
+| 项 | 状态 | 结果 |
+|----|------|------|
+| 部署（`--branch`=master） | 未执行(待 T2) | — |
+| unit | 未执行(待 T2) | — |
+| integration（系统内） | 未执行(待 T2) | — |
+| e2e | 未执行(待 T2) | — |
+
+- T1 骨架四行固定 `未执行(待 T2)`；T2 在隔离树 `~/.aindops/worktrees/andops/master-t2-20261213-221537` 内按 verification-pipeline.md 偏序执行（`delivery` 全层，不继承 feature 计划的 not_needed）。
+
+### T2 豁免（独立人工确认）
+
+| 层 | 理由 | 确认人 | 时间 |
+|----|------|--------|------|
+| （无） | — | — | — |
+
+- 无豁免行 = 未豁免、按 profile 全跑。
+
+### T2 证据门禁
+
+| checker | 结果 | 备注 |
+|---------|------|------|
+| `check_issue_ledger.py` | 待 T2 | — |
+| `check_norms.py .` | 待 T2 | — |
+| `check_core_snapshot.py` | 待 T2 | — |
+
+## 生命周期对象清单
+
+> C 表（唯一运行清单；权威 = lifecycle-object-contract.md §四）；本轮全部对象实例行，替代旧「合并后回收」/「待归档会话」分表。`object_type` / `last_action` / `next_action` 引用契约 A / B 表；`state` 用 §4.2 闭集；T1 建行、T2 只追加（T2 隔离树行在 T2 追加）。
+
+| object_id | object_type | identity_value | lifetime | owner | stage | state | last_action | next_action | evidence | blocked | skip_reason | skip_authority |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| branch-remote-audit | remote-ref | origin/feature/add-audit-conformance-dimension @ 379f00f1 | ephemeral | repo | admit | reclaimed | reclaim | null | `git push origin --delete` rc=0；尖端 379f00f1（唯一还原线索） | null | null | null |
+| wt-machine-audit | target-worktree | 115:/root/.aindops/worktrees/andops/feature/add-audit-conformance-dimension @ 5018d266(detached) | ephemeral | machine | admit | reclaimed | reclaim | null | 白名单取证（__pycache__ 6 件）→ clean → `worktree remove` rc=0；注册/目录双消失 | null | null | null |
+| ref-bare-audit | branch | 115:~/.aindops/repos/andops.git refs/heads/feature/add-audit-conformance-dimension | ephemeral | machine | admit | not_applicable | reclaim | null | `for-each-ref` 零命中（对象不存在） | null | 对象不存在 | gate |
+| ns-audit | k8s-ns | aindops-feature-add-audit-conformance-dimension | ephemeral | machine | admit | reclaimed | reclaim | null | 入口 `recycle` 已回收=1；删除并复核消失 | null | null | null |
+| image-tag-audit | image-tag | （零工作负载，无镜像产出） | ephemeral | machine | admit | not_applicable | build | null | `build` 幂等零镜像（镜像清单为空） | null | 无候选镜像 | gate |
+| job-unit-aindops | job | aindops-unit-aindops-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | 1008/1008 pass；收证即清（qualify 轮，ns 内零资源复核） | null | null | null |
+| job-unit-cli | job | aindops-unit-cli-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | 153 cases（151 pass / 2 skipped）；收证即清 | null | null | null |
+| job-systest-aindops | job | aindops-systest-aindops-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | 30/30 pass；收证即清 | null | null | null |
+| job-static-shell-syntax | job | aindops-static-shell-syntax-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；逐 Job 收证即清 | null | null | null |
+| job-static-check-norms | job | aindops-static-check-norms-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；收证即清 | null | null | null |
+| job-static-check-norm-map | job | aindops-static-check-norm-map-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；收证即清 | null | null | null |
+| job-static-check-core-snapshot | job | aindops-static-check-core-snapshot-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；收证即清 | null | null | null |
+| job-static-check-skill-contracts | job | aindops-static-check-skill-contracts-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；收证即清 | null | null | null |
+| job-static-check-docs | job | aindops-static-check-docs-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；收证即清 | null | null | null |
+| job-static-check-skill-copy-sync | job | aindops-static-check-skill-copy-sync-84c204b | ephemeral | machine | admit | reclaimed | reclaim | null | rc=0；收证即清 | null | null | null |
+| session-qualify-audit | session | session-1f888de4-9e49-47fd-be3d-2a852b47793f | ephemeral | host | admit | archived | archive-session | null | `archive_session` 归档确认；检出清理 unknown | null | null | null |
+| wt-local-audit | local-worktree | D:\code\andops\.agents\worktrees\add-audit-conformance-dimension | ephemeral | repo | admit | reclaimed | reclaim | null | 6 白名单目录 125 件取证 → clean → `worktree remove` rc=0；会话已归档前置 | null | null | null |
+| branch-local-audit | feature-branch | feature/add-audit-conformance-dimension @ 379f00f1 | ephemeral | repo | admit | reclaimed | reclaim | null | `--unset-upstream` → `branch -d` rc=0（无 -D） | null | null | null |
+| commit-feature-audit | commit | 379f00f1（feature 尖端） | ephemeral | repo | admit | promoted | merge | null | 09ff73cf 第二父；已并入 master | null | null | null |
+| master-commit-audit | master-commit | 09ff73cf | durable | repo | admit | kept | merge | null | `worktree_merge_form` postmerge=ok（first_parent=62aba359 / second_parent=379f00f1） | null | null | null |
+| change-audit-main | archived-change | 2026-12-13-add-audit-conformance-dimension | durable | repo | admit | kept | archive | null | `openspec archive --yes` rc=0；归档目录在场 | null | null | null |
+| change-audit-meta | archived-change | 2026-12-13-add-meta-rule-content-boundary | durable | repo | admit | kept | archive | null | `openspec archive --yes` rc=0；归档目录在场 | null | null | null |
+| evidence-qualify-audit | test-evidence | dev-notes/feature/2026.12.13-add-audit-conformance-dimension/test-reports/（latest + runs） | durable | repo | admit | kept | collect | null | 指纹 84c204b 全层一致；runs 69 件回传逐件哈希 0 差异 | null | null | null |
+| iteration-docs-audit | iteration-docs | dev-notes/feature/2026.12.13-add-audit-conformance-dimension/ | durable | repo | admit | kept | commit | null | 三件套 + 验证报告已入库（随合并提交） | null | null | null |
+| report-admit-audit | report | dev-notes/governance/20261213-221537/report.md | durable | repo | admit | kept | report | null | 本报告 T1 骨架随 T1 提交入库 | null | null | null |
+
+## 未合并（原因）
+
+| 分支 | 迭代 | change | 计划表态 | 未合并原因 |
+|------|------|--------|----------|-----------|
+| （无） | — | — | — | — |
+
+## 内容面审计
+
+> 按迭代页脚 `**内容面**：mixed` 路由（closeout-orchestration.md §三）；准入时刻复核 qualify 排除留痕与复议触发点。
+
+| 迭代 | 内容面 | 审计 skill | 结论 | 报告路径 |
+|------|--------|-----------|------|----------|
+| 2026.12.13-add-audit-conformance-dimension | code | 不适用 | pass（无 audit 面，按 norms/team/AGENTS-code.md 既有纪律） | — |
+| 2026.12.13-add-audit-conformance-dimension | norm / design | aind-project-audit（排除留痕，准入时刻复核成立） | 排除：本批即审计规范自身重构 + 宪法立法，审计职能由前置承担（逐 change 一致性核对 CRITICAL 0 + 守卫 6 断言 + 九守卫全绿 + 三轮用户复检裁决内嵌 design）；复议触发点仍在 = 下轮维度②符合性审计（新能力 dogfooding）覆盖本批 norms 改动面 | dev-notes/feature/2026.12.13-add-audit-conformance-dimension/test-reports/consistency-report.md |
+| 2026.12.13-add-audit-conformance-dimension | article | 不适用 | 不适用（本批无 articles/ 产物） | — |
+
+## 实施发现 + 去向 / 待登记清单
+
+| 编号 | 类型(D/F) | 一句话 | 去向 / 建议承接 |
+|------|-----------|--------|----------------|
+| （待登记） | F | 显式 `EV_ROOT` 时误置 `EV_LATEST=.` 导致目标机证据平铺布局（qualify 场景与 admit T2 场景 EV_LATEST 语义不同，入口可考虑拒收或文档钉死） | 交 master 侧 `aind-workitem-register` 登记（拟立 `fix-ev-latest-qualify-layout`；本轮重排后证据无损 40/40 对账） |
+| （待登记） | F | AGENTS-audit.md §3.3 维度声明块行清单与 `references/cells.md` 行表弱耦合（行增删两处同步） | 交维度②审计复核；登记来源本轮 consistency-report WARNING-1（守卫断言①已锁一致性） |
+
+## 异常
+
+| 停止点 | 原因 |
+|--------|------|
+| 收口提交（范围校验） | `.dsh/.aindops-manifest.json` 存在非本次产物的历史滞留改动（宿主侧清理退役旧名 aind-design-audit / aind-implementation-audit / aind-norm-audit / aind-upstream-audit → aind-project-audit；HEAD 仍留旧名）：按 integration-standards.md §七 不擅自纳入、不回退，留待人裁决——单独提交或登记台账候选。本轮收口提交范围校验通过（仅归档移动 + 报告入库），未阻断 |
+| 存量残留观察（非本轮对象） | 目标机遗留 `master-t2-20261210-133105` 与多棵已合并 feature 工作树（admission-trigger-signals / checker-consistency / clear-open-workitems / closeout-report-conformance / naming-term-convergence / docs-norms-conformance / 2026.12.11-add-project-audit-system）与未注册目录 `~/.aindops/worktrees/andops/feature`——本轮不越权处置，交 `aind-env-tidy` / `aind-feature-discard` 候选面 |
+
+## 图例
+
+- 短把手：M = D:\code\andops（master worktree，完整路径只在图例出现一次）。
+- 机器：115 = 目标测试机 10.126.126.1（deploy/envs/test.env，root）。
+- 触发面加载清单（check_trigger_load.py）：expected 5 / declared 5 / missing 0——declared = norms/core/AGENTS-audit.md、norms/core/AGENTS-norm-authoring.md、norms/core/AGENTS-skill.md、norms/flow/AGENTS-test-flow.md、norms/flow/AGENTS-workbench.md（触碰集 = 本批 127 路径：规范正文 / 审计 skill 面 / 守卫测试 / 三件套与验证工件；本迭代实际消费：AGENTS-audit.md 为改动对象、AGENTS-norm-authoring.md 为修宪细则判据、AGENTS-skill.md 为 §四 从属声明对象、AGENTS-test-flow.md 为计划表态与证据体例、AGENTS-workbench.md 为迭代↔change 绑定与归档钩子）
