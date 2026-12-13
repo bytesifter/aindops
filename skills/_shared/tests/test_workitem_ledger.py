@@ -967,3 +967,142 @@ def test_validate_event_rejects_new_legacy_carrier():
     assert any("历史" in f for f in findings)
     info = ledger.parse_carrier("承接: 历史（原去向：closeout-chain-gaps）")
     assert info["legacy"] is True and info["problems"] == []
+
+
+# --- change ledger-reversal-linkage：决策反转可追溯（F-206）三处机制 ---
+# 用例形态跟随 :847-860 validate_event 用例与 _seed_events 事件流沙箱（test_ledger_retype.py:34-40 同构）。
+
+
+def _d_register(item, evidence="e"):
+    return {
+        "ts": f"2026-11-20T09:00:00+08:00", "actor": "t", "type": "register", "ledger": "D",
+        "id": item, "stage": "pre-dispatch",
+        "payload": {"编号": item, "需求": "样例需求", "证据（短指针）": evidence, "影响": "i",
+                    "评分": "30 [2,1,0,1,5]", "优先级": "P2", "状态": "待立项", "去向": "-"},
+    }
+
+
+def _d_close(item, evidence_key="依据", evidence="成本侧裁决"):
+    return {
+        "ts": "2026-11-20T10:00:00+08:00", "actor": "t", "type": "close", "ledger": "D",
+        "id": item, "stage": "post-merge",
+        "payload": {"编号": item, "结果": "已交付", "一句话": "已交付",
+                    evidence_key: evidence, "日期": "2026-11-20"},
+    }
+
+
+def test_validate_event_close_reject_requires_evidence():
+    """① close / reject payload 依据键（经 _closed_cell 归一）为空 -> finding（append 层拒收）。"""
+    close = _d_close("D-06", evidence_key="__无依据键__", evidence="")
+    del close["payload"]["__无依据键__"]
+    assert any("缺依据" in f for f in ledger.validate_event(close))
+    reject = _d_close("D-06", evidence_key="__无依据键__", evidence="")
+    del reject["payload"]["__无依据键__"]
+    reject.update({"type": "reject", "payload": {k: v for k, v in reject["payload"].items() if k != "结果"}})
+    assert any("缺依据" in f for f in ledger.validate_event(reject))
+    ok_cell_key = _d_close("D-06", evidence_key="依据（change / 理由）")
+    assert not any("缺依据" in f for f in ledger.validate_event(ok_cell_key))
+    ok_generic_key = _d_close("D-06", evidence_key="依据")
+    assert not any("缺依据" in f for f in ledger.validate_event(ok_generic_key))
+
+
+def test_replay_close_appends_linked_ledgers(tmp_path):
+    """② close / reject payload 带「关联台账」键 -> 索引行依据列追加「；关联台账：<ids>」。"""
+    reg = _d_register("D-11")
+    rej = {
+        "ts": "2026-11-20T10:00:00+08:00", "actor": "t", "type": "reject", "ledger": "D",
+        "id": "D-11", "stage": "post-merge",
+        "payload": {"编号": "D-11", "一句话": "已拒绝", "依据": "成本侧裁决",
+                    "日期": "2026-11-20", "关联台账": "D-06, D-20"},
+    }
+    _seed_events(tmp_path, [reg, rej])
+    replayed = ledger.replay_ledger(tmp_path, "D")
+    assert replayed["findings"] == []
+    cells = {row["id"]: row["cells"] for row in replayed["closed_rows"]}["D-11"]
+    # D 册 closed_header[3] = 依据（change / 理由）；顿号连接、去空格
+    assert cells[3] == "成本侧裁决；关联台账：D-06、D-20"
+
+
+def test_validate_event_rejects_bad_linked_ids():
+    """② 「关联台账」键内非法编号 -> finding；键缺席不校验。"""
+    event = _d_close("D-06")
+    assert ledger.validate_event(event) == []
+    event["payload"]["关联台账"] = "D-06, xx, D-20"
+    findings = ledger.validate_event(event)
+    assert any("关联台账" in f and "xx" in f for f in findings), findings
+    ok = _d_close("D-07")
+    ok["payload"]["关联台账"] = "D-06,D-20"
+    assert not any("关联台账" in f for f in ledger.validate_event(ok))
+
+
+def test_replay_close_without_key_unchanged(tmp_path):
+    """② 无「关联台账」键不动作——存量索引行（无 register）与存量投影零变化。"""
+    rej = {
+        "ts": "2026-11-20T10:00:00+08:00", "actor": "t", "type": "reject", "ledger": "D",
+        "id": "D-06", "stage": "post-merge",
+        "payload": {"编号": "D-06", "一句话": "已拒绝", "依据": "成本侧裁决",
+                    "日期": "2026-11-20"},
+    }
+    _seed_events(tmp_path, [rej])
+    replayed = ledger.replay_ledger(tmp_path, "D")
+    cells = {row["id"]: row["cells"] for row in replayed["closed_rows"]}["D-06"]
+    assert cells[3] == "成本侧裁决"
+
+
+def test_update_note_on_closed_row_lands_in_projection(tmp_path):
+    """③ 终态注记通道：update 仅依据键作用于已关闭行 -> append 放行且落投影。"""
+    _seed_events(tmp_path, [_d_register("D-11"), _d_close("D-11")])
+    note = {
+        "ts": "2026-11-20T11:00:00+08:00", "actor": "t", "type": "update", "ledger": "D",
+        "id": "D-11", "stage": "governance",
+        "payload": {"编号": "D-11",
+                    "依据": "成本侧裁决；改判：D-20 + split-skills-single-mode（交付证伪拒绝理由）"},
+    }
+    result = ledger.append_event(tmp_path, note)
+    assert result["ok"] is True and result["status"] == "appended", result
+    rendered = ledger.render_ledger(tmp_path, "D")
+    assert "改判：D-20 + split-skills-single-mode" in rendered
+    assert "成本侧裁决" in rendered  # 同一单元格保留原依据
+
+
+def test_append_rejects_note_keys_on_open_row(tmp_path):
+    """③ 注记键 [禁止] 作用于开放行（防静默忽略漂移）-> append 拒。"""
+    _seed_events(tmp_path, [_d_register("D-11")])
+    note = {
+        "ts": "2026-11-20T11:00:00+08:00", "actor": "t", "type": "update", "ledger": "D",
+        "id": "D-11", "stage": "pre-dispatch",
+        "payload": {"编号": "D-11", "依据": "xxx"},
+    }
+    result = ledger.append_event(tmp_path, note)
+    assert result["ok"] is False and result["status"] == "invalid"
+    assert any("开放行" in f for f in result["findings"])
+
+
+def test_append_rejects_change_keys_on_closed_row(tmp_path):
+    """③ update 作用于已关闭行越键（状态等开放行键）-> append 拒、不入流。"""
+    _seed_events(tmp_path, [_d_register("D-11"), _d_close("D-11")])
+    bad = {
+        "ts": "2026-11-20T11:00:00+08:00", "actor": "t", "type": "update", "ledger": "D",
+        "id": "D-11", "stage": "governance",
+        "payload": {"编号": "D-11", "状态": "待立项"},
+    }
+    result = ledger.append_event(tmp_path, bad)
+    assert result["ok"] is False and result["status"] == "invalid"
+    assert any("越键" in f for f in result["findings"])
+    assert _event_file(tmp_path).read_text(encoding="utf-8").count("\n") == 2
+
+
+def test_grade_on_closed_row_still_ignored(tmp_path):
+    """③ grade 对已关闭行维持拒（replay 记未登记 finding，已关闭行不被改动）。"""
+    _seed_events(tmp_path, [_d_register("D-11"), _d_close("D-11")])
+    grade = {
+        "ts": "2026-11-20T11:00:00+08:00", "actor": "t", "type": "grade", "ledger": "D",
+        "id": "D-11", "stage": "pre-dispatch",
+        "payload": {"编号": "D-11", "评分": "55 [3,3,1,2,3]", "优先级": "P1"},
+    }
+    result = ledger.append_event(tmp_path, grade)
+    assert result["ok"] is True  # append 层维持现行为（grade 无目标行校验）
+    replayed = ledger.replay_ledger(tmp_path, "D")
+    assert any("未登记即 grade" in f for f in replayed["findings"])
+    cells = {row["id"]: row["cells"] for row in replayed["closed_rows"]}["D-11"]
+    assert cells[3] == "成本侧裁决"  # 依据列未被 grade 改动

@@ -1,4 +1,4 @@
-<!-- andops:snapshot from norms/core/ledger-contract.md @ de3e99d66edb -->
+<!-- andops:snapshot from norms/core/ledger-contract.md @ 28ee52bf8226 -->
 # 台账契约（Ledger Contract）
 > 类型：**契约**
 
@@ -40,6 +40,7 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 - `暂缓` [必须] 写可判定复议触发点；`P0 + 暂缓` 非法（F-34 裁决）。
 - **派发**（`已派发(<change>)` / `已立项(<change>)`）：「去向」[必须] 记三段承接 `承接: <迭代>/<worktree>/<branch>`，三段均为**真实值**（迭代名在派发时按批次派生，[禁止] 占位值）；一次派发可锁**一批**（N 条同一迭代 / 同一工作树），锁定（提交已推送）先于建树，判据 `./skills/aind-workitem-register/references/ledger-standards.md` §八。格式判据由两本台账 checker 断言，本文件不复述。
 - 关闭 **归口** 到 `aind-feature-admit`（口径唯一权威 = `./norms/core/AGENTS-docs.md` §1.8「常驻台账页」条，本文件不复述）；本 skill 执行面 = 归档该 change 时按承接反查关闭其派发的台账项（幂等）。
+- **决策反转可追溯**：已拒绝行被后续交付改判时，双方依据列 [必须] 双向注记——拒绝行注记「改判：<编号> + <change>」、交付行注记「改判来源：<编号>」。注记由两个通道承载：① close / reject payload 带「关联台账」键（逗号分隔的台账编号），关闭时在索引行依据列留下正向关联；② 终态注记通道——update 事件作用于已关闭行，变更键限「依据（change / 理由）」/「关闭依据（change / commit）」，关闭后补写改判指向。压缩与投影重建 [必须] 保全两通道产出；注记写入口仍为 `ledger.py append`（[禁止] 直改投影，同上）；机制细则不复述（单源 = `./skills/_shared/scripts/ledger/ledger.py`）。
 
 ## 四、交接缝（S2 治理 ↔ 交付）
 
@@ -73,6 +74,6 @@ master 侧（admit / tidy / discard / workitem-ledger） → 统一登记、定�
 - 本契约不定义列 schema；schema 在台账文件头。
 - 跨台账分数不可比；只在同一台账 / 同一迭代内排序。
 
-**最后更新**：2026-12-10
-**版本**：2.4
+**最后更新**：2026-12-13
+**版本**：2.5
 **相关文件**：`./dev-notes/issues.md`、`./dev-notes/backlog.md`、`./norms/flow/AGENTS-priority.md` §七、`./skills/_shared/tests/check_issue_ledger.py`、`./skills/_shared/tests/check_demand_backlog.py`、`./skills/_shared/scripts/ledger/ledger.py`

@@ -67,6 +67,9 @@ aind update --all
 | `--json` | update / list / forget | stdout 只输出一个 JSON 文档；进度与警告走 stderr |
 | `--dry-run` | update | 只生成计划，零写入（不确认） |
 | `--allow-dirty-source` | update | 源仓库 `skills/` 有未提交改动时仍允许 apply |
+| `--solidify` | update | 固化档（默认开启，显式给出仅用于覆盖 `--no-solidify`）：主干检出上把升级前现场与升级产物固化为 `chore(aindops)` 提交（各一提交，可 revert） |
+| `--no-solidify` | update | 关闭固化档：回到仅警告、不提交（目标项目未提交内容由用户自行处理） |
+| `--push` | update | 固化提交后推送当前分支至其 upstream（默认不推；非主干检出即使给了也不推） |
 | `--prune-targets` | update | 把部署清单 `targets` 收敛为现存声明面（去掉已卸载宿主；幂等；[禁止] 与 `--all` 连用） |
 | `--all` | update | 更新安装登记表中的全部项目 |
 | `--include-worktrees` | update --all | 把 linked worktree 纳入部署（默认跳过并移出登记表） |
@@ -99,6 +102,15 @@ aind update --all
 - 已登记 → 更新并刷新 `lastUpdatedAt` / `cliVersion`；保留 `registeredAt`
 - 默认先出计划，再一次确认；`--yes` 跳过确认
 - 单项失败不自动回滚已写入内容；登记失败退出 1
+- **固化（solidify，默认开启）**：主干检出（`master` / `main`，闭集见 `cli/src/git.ts` 的 `MAIN_BRANCHES`）上的 update 自动固化目标项目 git 现场——
+  1. 升级前有未提交内容（检查面 = `AGENTS.md` + 现存宿主装配面，`.opencode` / `.dsh` 动态探测）→ 先提交 `chore(aindops): pre-update <源短SHA>`（源 SHA 取不到以 `unknown` 占位并记警告）
+  2. 升级后 apply 实际产生写入（updated / partial）→ 再提交 `chore(aindops): update <CLI版本>`
+  3. 无现场则只提交后件；两个 commit 各自可 revert
+- **固化范围 = 检出上全部未提交内容**（`git add -A` 语义：staged + unstaged + untracked，`.gitignore` 忽略件排除）：主干检出上的固化提交会包含该检出上全部未提交内容（含用户在途改动）——计划预告与警告文案明示此语义
+- **非主干检出（含 detached HEAD）只警告不提交**：跳过两段固化，警告给手工提交指引；apply 照常，`--all` 汇总逐项报告「固化：跳过（非主干检出）」
+- **默认不 push**；`--push` 显式开启：仅在主干检出且 post-commit 成功后推当前分支至其 upstream（无 upstream 记警告不推；push 失败记警告，不改 update status，不重试不回滚）
+- **降级矩阵**：非 git 工作树 / git 不可用 → 警告并继续 apply；pre-commit 失败（hook 拒绝 / 身份未配 / 冲突）→ 该项目 blocked（不 apply），错误带手工提交指引，`--all` 单项隔离继续；post-commit 失败 → 警告（apply 已完成，产物在工作区）；`--no-solidify` → 全矩阵回退现状（仅警告、不提交）
+- `--json` 输出逐项 `solidify` 字段（`mode` / `preMessage` / `postMessage` / `preCommitSha` / `postCommitSha` / `push`）；dry-run 中为预告形态（两个 SHA 为 null）
 
 批量 `aind update --all`：
 
@@ -223,10 +235,10 @@ worktree：不能作为安装目标——`.opencode/` 由 git 检出提供，部
 
 - **脏源默认阻止**：`aind update` 检测源仓库 `skills/` 是否有未提交改动（`git status --porcelain -- skills`）；有则 blocked，`--allow-dirty-source` 放行
 - **源仓库自身豁免**：目标就是源仓库时不做脏源阻止（避免无法更新自己）
-- **git 不可用 / 非 git 工作树**：警告并继续
-- **目标项目脏**：仅警告，不阻止；CLI 不执行 `git commit` / `git push`
+- **git 不可用 / 非 git 工作树**：警告并继续（固化与 push 全部跳过）
+- **目标项目脏**：主干检出（`master` / `main`）上固化为 `chore(aindops)` 提交（见 update 固化档，各一提交可 revert）；非主干检出仅警告不阻止，给手工提交指引；`--no-solidify` 全档回退为仅警告、不提交。**push 默认不执行**，仅显式 `--push` 且固化 post-commit 成功后推当前分支至 upstream
 - **linked worktree 不是安装目标**：`aind init` / `aind update` 在 linked worktree 内直接报错退出 1、零写入；`aind update --all` 默认跳过并在确认后移出登记表（检测 `.git` 文件 → `gitdir:` → `commondir`）；仅 `--include-worktrees` 显式纳入
-- **不触碰** `openspec-*` / `opsx-*`；不提交、不推送任何项目改动
+- **不触碰** `openspec-*` / `opsx-*`；固化 commit 仅经 update 固化档（`chore(aindops):` 前缀、可逐个 revert），默认不 push，`--push` 为命令行显式人授权、失败即停（不重试、不提供 `--force` 变体）
 - **`aind-` 命名空间保留**：CLI 只管理 `.opencode/commands/aind-*.md` 与 `.opencode/skills/aind-*` / `_shared/`，其余内容不清理
 
 ## AGENTS.md 归属
@@ -274,7 +286,7 @@ AGENTS.md 指针由 `cli/templates/AGENTS.md.template` 渲染，占位符：
 
 ## 迁移存量项目（`D:\code` 示例）
 
-迁移只操作项目侧 `.opencode/` 与用户级登记表；**不执行 git commit/push**，产生的项目改动由用户自行提交。
+迁移只操作项目侧 `.opencode/` 与用户级登记表；master/main 检出上 update 会把现场与升级产物固化为 `chore(aindops)` 提交（`--no-solidify` 可关），push 仅经显式 `--push`。
 
 1. **构建当前 CLI**：在 AINDops 主 checkout 的 `cli/` 执行 `npm run build`（`bin/and.js` 加载 `dist/index.js`）
 2. **核对清单**：

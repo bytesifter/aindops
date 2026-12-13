@@ -52,6 +52,6 @@ admit：合并前 -> assess -> 流程决定是否合并
 - 不替代审计；只消费审计报告。
 - 不另造报告；findings 作为流程报告片段。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-12-09
 **版本**：1.3.0
 **相关文件**：[../../architecture/system-model.md](../../architecture/system-model.md)、[../../reference/loops.md](../../reference/loops.md)

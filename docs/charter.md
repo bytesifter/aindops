@@ -121,6 +121,6 @@
 - 闭环红线：一个环以“八项判据 + 证据落点 + 终态处置”三件为准（唯一判据见 §五，三部分载体不另立判据）；只有规范 + skill + 证据、没有终态处置的，不算闭环。
 - 自举纪律：规范 / skill 变更走“旧基线 + 新规则双跑 → 独立审计 → 版本冻结”，不以新规则自证。
 
-**最后更新**：2026-12-10
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[reference/loops.md](reference/loops.md)（五环详情）、[reference/objects.md](reference/objects.md)（对象登记）

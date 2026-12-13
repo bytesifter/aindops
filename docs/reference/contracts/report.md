@@ -45,6 +45,6 @@
 - 不复制受众三面与产物必达；只引用 `norms/core/AGENTS-writing.md` §11.1 与 `skills/_shared/references/base-definition.md` §二。
 - 报告类型与环的映射是唯一的一份；其他页只指针引用本表。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../report-schemas.md](../report-schemas.md)（报告 schema 索引）

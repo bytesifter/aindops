@@ -1,0 +1,279 @@
+{
+  "root": "D:\\code\\andops\\.agents\\worktrees\\open-ledger-sweep",
+  "scanned": 34,
+  "findings": 6,
+  "rows": [
+    {
+      "file": "docs/reference/contracts/norm-ownership.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-12-10",
+      "delta_days": 10,
+      "finding": true,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/README.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-12-10",
+      "delta_days": 10,
+      "finding": true,
+      "issue": ""
+    },
+    {
+      "file": "docs/user-guide/project-owner.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-12-10",
+      "delta_days": 10,
+      "finding": true,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/lifecycle-object.md",
+      "footer_date": "2026-11-22",
+      "last_commit": "2026-11-26",
+      "delta_days": 4,
+      "finding": true,
+      "issue": ""
+    },
+    {
+      "file": "docs/technical/norm-ownership/README.md",
+      "footer_date": "2026-12-09",
+      "last_commit": "2026-12-10",
+      "delta_days": 1,
+      "finding": true,
+      "issue": ""
+    },
+    {
+      "file": "docs/technical/shared-engine/README.md",
+      "footer_date": "2026-12-09",
+      "last_commit": "2026-12-10",
+      "delta_days": 1,
+      "finding": true,
+      "issue": ""
+    },
+    {
+      "file": "docs/architecture/compatibility.md",
+      "footer_date": "2026-12-10",
+      "last_commit": "2026-12-10",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/architecture/data-model.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/architecture/deployment.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/architecture/README.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/architecture/system-model.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/architecture/technology.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/charter.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/concepts/product-philosophy/README.md",
+      "footer_date": "2026-12-10",
+      "last_commit": "2026-12-10",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/getting-started/installation.md",
+      "footer_date": "2026-12-10",
+      "last_commit": "2026-12-10",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/getting-started/quick-start.md",
+      "footer_date": "2026-12-10",
+      "last_commit": "2026-12-10",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/README.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/declaration.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/evidence.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/ledger.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/loop.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/reclaim.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/contracts/report.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/loops.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/mode-matrix.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/norm-map.md",
+      "footer_date": "2026-12-12",
+      "last_commit": "2026-12-12",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/objects.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/report-schemas.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/reference/skill-map.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/technical/assessment/README.md",
+      "footer_date": "2026-12-09",
+      "last_commit": "2026-12-09",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/technical/mode-system/README.md",
+      "footer_date": "2026-12-09",
+      "last_commit": "2026-12-09",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/technical/report-renderer/README.md",
+      "footer_date": "2026-12-09",
+      "last_commit": "2026-12-09",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/user-guide/maintainer.md",
+      "footer_date": "2026-11-30",
+      "last_commit": "2026-11-30",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    },
+    {
+      "file": "docs/user-guide/operator.md",
+      "footer_date": "2026-12-11",
+      "last_commit": "2026-12-11",
+      "delta_days": 0,
+      "finding": false,
+      "issue": ""
+    }
+  ]
+}

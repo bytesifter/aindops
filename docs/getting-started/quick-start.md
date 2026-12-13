@@ -41,6 +41,6 @@ aind list
 - 运营环：使用运营未建——观测 AINDops 在所有安装处的使用行为；使用事故 / 反馈先进台账，再进定义环。
 - 当前只做到开发 / 测试环境部署，不等于发布。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-12-10
 **版本**：1.3.0
 **相关文件**：[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../user-guide/operator.md](../user-guide/operator.md)

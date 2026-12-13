@@ -1,0 +1,1445 @@
+[
+ {
+  "commit": "1490c3d9",
+  "full": "1490c3d9de2ff1508257f767986b064dddfcae5b",
+  "range": "1.0.0..1.1.0",
+  "subject": "Merge branch 'feature/add-host-clean-skill' into HEAD",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "1a653ed2",
+  "full": "1a653ed2af3ed6a2e3ec357041de67275d8f3d6f",
+  "range": "1.0.0..1.1.0",
+  "subject": "Merge branch 'feature/fix-residue-and-merge-form'",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "3de5e46b",
+  "full": "3de5e46b0a41b9d800311868f33d5e20727aa03f",
+  "range": "1.0.0..1.1.0",
+  "subject": "Merge branch 'feature/issue-ledger-redesign'",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "c99aba2a",
+  "full": "c99aba2a63ccc0b9dd775b3fa2c0096817ded957",
+  "range": "1.0.0..1.1.0",
+  "subject": "Merge branch 'feature/fix-recycle-snapshot'（close-reclaim-chain：recycle 判据解耦 + Job 持有期 + 回收链拉回设计 + P4 存量归零）",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [
+   "2026-11-12-close-reclaim-chain"
+  ],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "合并主题注记 change=close-reclaim-chain，归档 2026-11-12-close-reclaim-chain 在场；issues:39-40 F-15/F-21 行关闭依据引该 change（行未引 sha，关联经主题注记）"
+ },
+ {
+  "commit": "5fe81de6",
+  "full": "5fe81de6197a775422a50d237b91c2bea0ca51c7",
+  "range": "1.1.0..1.2.0",
+  "subject": "Merge branch 'feature/closeout-chain-hardening'",
+  "sha_hits": [
+   "issues:51",
+   "issues:52",
+   "issues:53",
+   "issues:54",
+   "issues:55",
+   "issues:56",
+   "issues:57",
+   "issues:58",
+   "issues:59",
+   "issues:60"
+  ],
+  "hit_lines": [
+   "| F-07 | qualify 报告模板补「内容面审计」节，与 SKILL 要求一致 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`templates/qualify-report.md:77` 节 + 版本记录 `:105`） | 2026-11-16 |",
+   "| F-30 | 准入豁免语义分离：T1 只豁免证据义务、T2 不继承计划 `not_needed`、T2 跳层须独立人工确认记录 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §3.1 + `integration-report.md`「",
+   "| F-31 | 门禁读面写死 `--dir <feature worktree>`，禁止以 master 读未合并分支的计划与证据 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §三「门禁读面」） | 2026-11-16 |",
+   "| F-36 | recycle 两条防护：含 Running pod 的 ns 拒收回 + `*/runner-*` 平台件保留集 | closeout-reclaim-channel（merge 5fe81de6 / bd52e66c；`deploy/deploy.sh:1564-1568` / `:1636-1638`）；无 deadline / 健康",
+   "| F-43 | T2 每轮独立 detached 工作树 `master-t2-<时间戳>` @ `origin/master`，不复用共享 master worktree | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §8.1） | 2",
+   "| F-44 | T2 证据提交前复跑台账 / 规范检查器，非零先修正再入库 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §8.3「证据入库前复跑门禁」）；同节 `check_norms` 示例参数错与章号重号另立 F-63 | 2026",
+   "| F-46 | e2e 契约步以 `env -u EV_ROOT -u EV_LATEST` 隔离调用方证据面 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`deploy/deploy.sh:1299` + `deploy/tests/entry-contract.test.sh` (1",
+   "| F-50 | qualify 收证的 `runs/` 原始件回传入库（三项验收），admit 侧同强度 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`verify-standards.md` §7.1 + `integration-standards.md` §8.2；本轮实测三项验收",
+   "| F-51 | C 表 `blocked` 行终态推进（owner / 触发器 / 回写）落地 | closeout-reclaim-channel（merge 5fe81de6 / bd52e66c；`lifecycle-object-contract.md` §4.3 推进表 + §五 阶段 owner 回写） | 2026-11-16 |",
+   "| F-54 | 落点外游离物审计升级为物主三分动作 + 验收 + 下轮复核 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`governance-standards.md:64-71` + `governance-report.md:179` 新节） | 2026-11-16 |"
+  ],
+  "cited_dirs": [
+   "2026-11-16-closeout-evidence-prevention",
+   "2026-11-16-closeout-reclaim-channel",
+   "2026-11-16-refactor-closeout-standards"
+  ],
+  "cited_missing": [],
+  "n_rows": 10,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:51: | F-07 | qualify 报告模板补「内容面审计」节，与 SKILL 要求一致 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`templates/qualify-report.md:77` 节 + 版本记录 `:105`） ",
+   "issues:52: | F-30 | 准入豁免语义分离：T1 只豁免证据义务、T2 不继承计划 `not_needed`、T2 跳层须独立人工确认记录 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §",
+   "issues:53: | F-31 | 门禁读面写死 `--dir <feature worktree>`，禁止以 master 读未合并分支的计划与证据 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` ",
+   "issues:54: | F-36 | recycle 两条防护：含 Running pod 的 ns 拒收回 + `*/runner-*` 平台件保留集 | closeout-reclaim-channel（merge 5fe81de6 / bd52e66c；`deploy/deploy.sh:1564-1568` /",
+   "issues:55: | F-43 | T2 每轮独立 detached 工作树 `master-t2-<时间戳>` @ `origin/master`，不复用共享 master worktree | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integ",
+   "issues:56: | F-44 | T2 证据提交前复跑台账 / 规范检查器，非零先修正再入库 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §8.3「证据入库前复跑门禁」）；同节 `check_n",
+   "issues:57: | F-46 | e2e 契约步以 `env -u EV_ROOT -u EV_LATEST` 隔离调用方证据面 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`deploy/deploy.sh:1299` + `deploy/te",
+   "issues:58: | F-50 | qualify 收证的 `runs/` 原始件回传入库（三项验收），admit 侧同强度 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`verify-standards.md` §7.1 + `integrati",
+   "issues:59: | F-51 | C 表 `blocked` 行终态推进（owner / 触发器 / 回写）落地 | closeout-reclaim-channel（merge 5fe81de6 / bd52e66c；`lifecycle-object-contract.md` §4.3 推进表 + §五 阶段 ",
+   "issues:60: | F-54 | 落点外游离物审计升级为物主三分动作 + 验收 + 下轮复核 | closeout-evidence-prevention（merge 5fe81de6 / 95831520；`governance-standards.md:64-71` + `governance-report.m"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:51: | F-07 | qualify 报告模板补「内容面审计」节，与 SKILL 要求一致 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`templates/qualify-report.md:77` 节 + 版本记录 `:105`） ; issues:52: | F-30 | 准入豁免语义分离：T1 只豁免证据义务、T2 不继承计划 `not_needed`、T2 跳层须独立人工确认记录 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` §; issues:53: | F-31 | 门禁读面写死 `--dir <feature worktree>`，禁止以 master 读未合并分支的计划与证据 | refactor-closeout-standards（merge 5fe81de6 / 4aa3ff20；`integration-standards.md` "
+ },
+ {
+  "commit": "874c6c0c",
+  "full": "874c6c0cdeb27690f22b787366be12ef4b072c84",
+  "range": "1.1.0..1.2.0",
+  "subject": "merge: fix-contract-test-ns-leak（契约测试 ns 泄漏根因修复 + 测试现场恢复义务 §4.5）",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "8a83d0bc",
+  "full": "8a83d0bced808c11c68f177ee0bdca3f1c03e559",
+  "range": "1.1.0..1.2.0",
+  "subject": "merge: fix-ev-root-clobber-in-verb-test（F-27 最后一半：verb_test 裸 local 清空环境值修复 + 契约链路/形态双层守卫）",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [
+   "2026-11-13-fix-ev-root-clobber-in-verb-test"
+  ],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [
+   "issues:46: | F-27 | master 集成证据不闭合（排除面 + 一轮一目录） | fix-integration-evidence-integrity（排除面扩 docs/articles，ce82e525）+ fix-ev-root-clobber-in-verb-test（verb_test 裸 l"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "归档 2026-11-13-fix-ev-root-clobber-in-verb-test 在场；issues:46 F-27 行内引短 sha 8a83d0bc"
+ },
+ {
+  "commit": "92455a00",
+  "full": "92455a002e0cd2d71eab920fc3ba42da399161ac",
+  "range": "1.1.0..1.2.0",
+  "subject": "merge: fix-integration-evidence-integrity（F-27 集成证据闭合：指纹排除面扩 docs/articles + 一轮 T2 显式 EV_ROOT 钉档案袋目录）",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [
+   "2026-11-13-fix-integration-evidence-integrity"
+  ],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "归档 2026-11-13-fix-integration-evidence-integrity 在场；issues:46 F-27 行按 change 名关闭（行引内部 sha ce82e525）"
+ },
+ {
+  "commit": "a1f60565",
+  "full": "a1f60565e9ee426bda9ab2fafdbcc81d8e36969b",
+  "range": "1.1.0..1.2.0",
+  "subject": "merge: 收敛远端旧历史（bcd1c8d 侧 scp 污染件以本地 master 版为准）",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "009dd2d0",
+  "full": "009dd2d053379829131f1f437e8d19fb64142928",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/inflight-ledger-closeout'",
+  "sha_hits": [
+   "issues:159",
+   "issues:160",
+   "issues:161"
+  ],
+  "hit_lines": [
+   "| F-65 | 已交付：归档门槛 13 条余项逐条定界并落承接清单；运行级项按目标机门槛留痕，不记作已执行（carry-closeout-threshold-tasks） | carry-closeout-threshold-tasks（归档 openspec/changes/archive/2026-11-29-carry-closeout-thresh",
+   "| F-176 | 已交付：台账写链 append 后自担推送，结果五档可判（pushed / deferred / skipped_*）（wire-ledger-push-after-append） | wire-ledger-push-after-append（归档 openspec/changes/archive/2026-11-29-wire-led",
+   "| F-184 | 已交付：承接载体四态判定 + stale 出口建议 + legacy 只减不增，两派生入口共用单一实现（fix-inflight-carrier-closure） | fix-inflight-carrier-closure（归档 openspec/changes/archive/2026-11-29-fix-inflight-carri"
+  ],
+  "cited_dirs": [
+   "2026-11-29-carry-closeout-threshold-tasks",
+   "2026-11-29-fix-inflight-carrier-closure",
+   "2026-11-29-wire-ledger-push-after-append"
+  ],
+  "cited_missing": [],
+  "n_rows": 3,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:159: | F-65 | 已交付：归档门槛 13 条余项逐条定界并落承接清单；运行级项按目标机门槛留痕，不记作已执行（carry-closeout-threshold-tasks） | carry-closeout-threshold-tasks（归档 openspec/changes/archive/20",
+   "issues:160: | F-176 | 已交付：台账写链 append 后自担推送，结果五档可判（pushed / deferred / skipped_*）（wire-ledger-push-after-append） | wire-ledger-push-after-append（归档 openspec/chang",
+   "issues:161: | F-184 | 已交付：承接载体四态判定 + stale 出口建议 + legacy 只减不增，两派生入口共用单一实现（fix-inflight-carrier-closure） | fix-inflight-carrier-closure（归档 openspec/changes/archive"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:159: | F-65 | 已交付：归档门槛 13 条余项逐条定界并落承接清单；运行级项按目标机门槛留痕，不记作已执行（carry-closeout-threshold-tasks） | carry-closeout-threshold-tasks（归档 openspec/changes/archive/20; issues:160: | F-176 | 已交付：台账写链 append 后自担推送，结果五档可判（pushed / deferred / skipped_*）（wire-ledger-push-after-append） | wire-ledger-push-after-append（归档 openspec/chang; issues:161: | F-184 | 已交付：承接载体四态判定 + stale 出口建议 + legacy 只减不增，两派生入口共用单一实现（fix-inflight-carrier-closure） | fix-inflight-carrier-closure（归档 openspec/changes/archive"
+ },
+ {
+  "commit": "0186900d",
+  "full": "0186900d274a9815bdcaae94192e39d47f562e84",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/evidence-reclaim-chain'",
+  "sha_hits": [
+   "issues:127",
+   "issues:128",
+   "issues:129",
+   "issues:130",
+   "issues:131",
+   "issues:132",
+   "issues:133",
+   "issues:134"
+  ],
+  "hit_lines": [
+   "| F-86 | 治理报告候选口径修正：部署基准 master 工作树退出「已合并载体残留」候选（governance-standards is_master 排除 + 模板口径同步），discard 红线不再与报告冲突 | exclude-deploy-baseline-from-residue（归档 openspec/changes/archive/20",
+   "| F-80 | 回收判据①「gitignore 覆盖」两档探针可机械复核（目录级 / 文件级），仓库 .gitignore 补缓存白名单目录，.pytest_cache 例外不再依赖 pytest 自写嵌套文件 | clarify-ignored-exemption-coverage（归档 openspec/changes/archive/2026-11-",
+   "| F-75 | 本地执行侧散落件审计落地：check_stray_files.py 机械判树根 / 源码树未跟踪违规落点，准出提交按白名单路径执行防 git add -A 夹带 | audit-workspace-strays（归档 openspec/changes/archive/2026-11-26-audit-workspace-strays，mer",
+   "| F-74 | 废弃 / 治理报告结果节非空可机械判定：check_report_schema 结果节校验（空 rc=1）+ 收尾命令强制，动作已做、记录为空的失真面闭合 | anchor-discard-result（归档 openspec/changes/archive/2026-11-26-anchor-discard-result，merge 01",
+   "| F-84 | 空壳目录删除失败可记失败(blocked-shell)：worktree_shell_clean.py 退避重试 + 锁诊断，删除终态四态记账不再悬空 | retry-empty-worktree-dir（归档 openspec/changes/archive/2026-11-26-retry-empty-worktree-dir，merg",
+   "| F-71 | 证据落点 EV_ROOT 三判据（绝对路径 / 可建目录 / 越界拒跑并回显原值）落 deploy.sh + 契约测试组(19)，损坏路径整段落盘面闭合 | trace-garbled-evidence-path（归档 openspec/changes/archive/2026-11-26-trace-garbled-evidence-pa",
+   "| F-100 | 目标机一次性域年龄门回收：prune --scope tmp 枚举 + dry-run 列路径 / 字节 / mtime + --yes 四态出账（存量 23 项删除授权未获，任务 5.2 记窗口内闭环待人工确认执行） | extend-once-domain-reclaim（归档 openspec/changes/archive/202",
+   "| F-61 | recycle 增 pod 健康度感知：全部 Running 超 deadline + 显式 --reclaim-stale 才放行，健康 Running 与缺 deadline fail-closed 拒收（真机 stale 样本不可构造，4.1/4.2/5.1 记 cross-domain not_executed + 离线代偿证据） "
+  ],
+  "cited_dirs": [
+   "2026-11-26-anchor-discard-result",
+   "2026-11-26-audit-workspace-strays",
+   "2026-11-26-clarify-ignored-exemption-coverage",
+   "2026-11-26-exclude-deploy-baseline-from-residue",
+   "2026-11-26-extend-once-domain-reclaim",
+   "2026-11-26-recycle-pod-health-aware",
+   "2026-11-26-retry-empty-worktree-dir",
+   "2026-11-26-trace-garbled-evidence-path"
+  ],
+  "cited_missing": [],
+  "n_rows": 8,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:127: | F-86 | 治理报告候选口径修正：部署基准 master 工作树退出「已合并载体残留」候选（governance-standards is_master 排除 + 模板口径同步），discard 红线不再与报告冲突 | exclude-deploy-baseline-from-residue（",
+   "issues:128: | F-80 | 回收判据①「gitignore 覆盖」两档探针可机械复核（目录级 / 文件级），仓库 .gitignore 补缓存白名单目录，.pytest_cache 例外不再依赖 pytest 自写嵌套文件 | clarify-ignored-exemption-coverage（归档 ope",
+   "issues:129: | F-75 | 本地执行侧散落件审计落地：check_stray_files.py 机械判树根 / 源码树未跟踪违规落点，准出提交按白名单路径执行防 git add -A 夹带 | audit-workspace-strays（归档 openspec/changes/archive/2026-11",
+   "issues:130: | F-74 | 废弃 / 治理报告结果节非空可机械判定：check_report_schema 结果节校验（空 rc=1）+ 收尾命令强制，动作已做、记录为空的失真面闭合 | anchor-discard-result（归档 openspec/changes/archive/2026-11-26-",
+   "issues:131: | F-84 | 空壳目录删除失败可记失败(blocked-shell)：worktree_shell_clean.py 退避重试 + 锁诊断，删除终态四态记账不再悬空 | retry-empty-worktree-dir（归档 openspec/changes/archive/2026-11-26",
+   "issues:132: | F-71 | 证据落点 EV_ROOT 三判据（绝对路径 / 可建目录 / 越界拒跑并回显原值）落 deploy.sh + 契约测试组(19)，损坏路径整段落盘面闭合 | trace-garbled-evidence-path（归档 openspec/changes/archive/2026-1",
+   "issues:133: | F-100 | 目标机一次性域年龄门回收：prune --scope tmp 枚举 + dry-run 列路径 / 字节 / mtime + --yes 四态出账（存量 23 项删除授权未获，任务 5.2 记窗口内闭环待人工确认执行） | extend-once-domain-reclaim（归",
+   "issues:134: | F-61 | recycle 增 pod 健康度感知：全部 Running 超 deadline + 显式 --reclaim-stale 才放行，健康 Running 与缺 deadline fail-closed 拒收（真机 stale 样本不可构造，4.1/4.2/5.1 记 cross-"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:127: | F-86 | 治理报告候选口径修正：部署基准 master 工作树退出「已合并载体残留」候选（governance-standards is_master 排除 + 模板口径同步），discard 红线不再与报告冲突 | exclude-deploy-baseline-from-residue（; issues:128: | F-80 | 回收判据①「gitignore 覆盖」两档探针可机械复核（目录级 / 文件级），仓库 .gitignore 补缓存白名单目录，.pytest_cache 例外不再依赖 pytest 自写嵌套文件 | clarify-ignored-exemption-coverage（归档 ope; issues:129: | F-75 | 本地执行侧散落件审计落地：check_stray_files.py 机械判树根 / 源码树未跟踪违规落点，准出提交按白名单路径执行防 git add -A 夹带 | audit-workspace-strays（归档 openspec/changes/archive/2026-11"
+ },
+ {
+  "commit": "07dce31e",
+  "full": "07dce31e1938074d286f85a35e8c5be10441a723",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/converge-inventory-engine'",
+  "sha_hits": [
+   "issues:170",
+   "issues:171",
+   "issues:172",
+   "issues:173",
+   "issues:174",
+   "issues:175",
+   "issues:178",
+   "backlog:54",
+   "backlog:55",
+   "backlog:56",
+   "backlog:57"
+  ],
+  "hit_lines": [
+   "| F-95 | worktree↔会话归属判定对拍宿主会话事实（F-52 同族复发修复） | change fix-worktree-session-attribution @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-fix-",
+   "| F-137 | runs 体积预算裁剪通道（外置 / 归档压缩，预算线 12 MiB 不变） | change volume-runs-budget-trim @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-volume-run",
+   "| F-142 | runs 外置通道（externalize --keep 3）落地并接入 qualify / admit 收证链 | change relocate-runs-volume @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-1",
+   "| F-180 | 样本机有界样本窗口能力（sample open/close/status + G7 闸门） | change stale-sample-machine-capability @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-1",
+   "| F-185 | 盘点引擎全量 JSON 输出信封化收敛 | change summarize-engine-output @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-summarize-engine-output/ | 20",
+   "| F-187 | 盘点引擎目标机取数路径错位修复（repo 目录名按仓实际） | change fix-target-face-probe-path @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-fix-target-face-",
+   "| F-118 | skill 执行 token 计量与可见性缺口 | change derive-context-cost-ledger（D-44 交付 V0 上下文成本账 + 口径；归档 openspec/changes/archive/2026-12-08-derive-context-cost-ledger，merge 07dce31e）+ chan",
+   "| D-10 | 已交付 | worktree-audit 收敛为在途价值看板单产品 | change converge-audit-value-board（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-converge-audit-",
+   "| D-44 | 已交付 | DSH 会话日志派生上下文成本账（V0 基线 + 口径） | change derive-context-cost-ledger（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-derive-context",
+   "| D-46 | 已交付 | 活动闭环运营度量观测面（V0 基线 + 口径） | change derive-loop-ops-metrics（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-derive-loop-ops-metric",
+   "| D-47 | 已交付 | 目标机 AINDops 根收敛（新根 ~/.aindops 迁移 + 旧根别名兼容） | change unify-andops-home-root（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08-unif"
+  ],
+  "cited_dirs": [
+   "2026-12-08-converge-audit-value-board",
+   "2026-12-08-derive-context-cost-ledger",
+   "2026-12-08-derive-loop-ops-metrics",
+   "2026-12-08-fix-target-face-probe-path",
+   "2026-12-08-fix-worktree-session-attribution",
+   "2026-12-08-relocate-runs-volume",
+   "2026-12-08-stale-sample-machine-capability",
+   "2026-12-08-summarize-engine-output",
+   "2026-12-08-unify-andops-home-root",
+   "2026-12-08-volume-runs-budget-trim"
+  ],
+  "cited_missing": [],
+  "n_rows": 11,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:170: | F-95 | worktree↔会话归属判定对拍宿主会话事实（F-52 同族复发修复） | change fix-worktree-session-attribution @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/c",
+   "issues:171: | F-137 | runs 体积预算裁剪通道（外置 / 归档压缩，预算线 12 MiB 不变） | change volume-runs-budget-trim @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes",
+   "issues:172: | F-142 | runs 外置通道（externalize --keep 3）落地并接入 qualify / admit 收证链 | change relocate-runs-volume @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 o",
+   "issues:173: | F-180 | 样本机有界样本窗口能力（sample open/close/status + G7 闸门） | change stale-sample-machine-capability @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 o",
+   "issues:174: | F-185 | 盘点引擎全量 JSON 输出信封化收敛 | change summarize-engine-output @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/2026-12-08",
+   "issues:175: | F-187 | 盘点引擎目标机取数路径错位修复（repo 目录名按仓实际） | change fix-target-face-probe-path @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archi",
+   "issues:178: | F-118 | skill 执行 token 计量与可见性缺口 | change derive-context-cost-ledger（D-44 交付 V0 上下文成本账 + 口径；归档 openspec/changes/archive/2026-12-08-derive-context-cos",
+   "backlog:54: | D-10 | 已交付 | worktree-audit 收敛为在途价值看板单产品 | change converge-audit-value-board（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/arch",
+   "backlog:55: | D-44 | 已交付 | DSH 会话日志派生上下文成本账（V0 基线 + 口径） | change derive-context-cost-ledger（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/arc",
+   "backlog:56: | D-46 | 已交付 | 活动闭环运营度量观测面（V0 基线 + 口径） | change derive-loop-ops-metrics（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes/archive/202",
+   "backlog:57: | D-47 | 已交付 | 目标机 AINDops 根收敛（新根 ~/.aindops 迁移 + 旧根别名兼容） | change unify-andops-home-root（merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/c"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:170: | F-95 | worktree↔会话归属判定对拍宿主会话事实（F-52 同族复发修复） | change fix-worktree-session-attribution @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/c; issues:171: | F-137 | runs 体积预算裁剪通道（外置 / 归档压缩，预算线 12 MiB 不变） | change volume-runs-budget-trim @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 openspec/changes; issues:172: | F-142 | runs 外置通道（externalize --keep 3）落地并接入 qualify / admit 收证链 | change relocate-runs-volume @ merge 07dce31e1938074d286f85a35e8c5be10441a723；归档 o"
+ },
+ {
+  "commit": "085180f7",
+  "full": "085180f7c758c26d311a4a6bdd36ea86c35fa2de",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/norm-gate-hygiene'",
+  "sha_hits": [
+   "issues:162",
+   "issues:163",
+   "issues:164",
+   "issues:165"
+  ],
+  "hit_lines": [
+   "| F-26 | 已交付：仓库行尾策略声明 .gitattributes（* text=auto eol=lf + binary 宏）（add-eol-policy） | add-eol-policy（归档 openspec/changes/archive/2026-11-29-add-eol-policy，merge 085180f7c758c26d311",
+   "| F-108 | 已交付：norms「一次性迁移记录」判据落条（根 AGENTS.md §六.6）并清点改写命中项（audit-migration-logic-in-norms） | audit-migration-logic-in-norms（归档 openspec/changes/archive/2026-11-29-audit-migration-l",
+   "| F-123 | 已交付：两树 56 份 SKILL.md frontmatter version 复位 x.y.z + 形态断言与双向用例（normalize-skill-version-anchor） | normalize-skill-version-anchor（归档 openspec/changes/archive/2026-11-29-norm",
+   "| F-173 | 已交付：指纹口径取根收敛为 repo_root.resolve 单原语，源面与 .dsh 副本 scheme 相等且假告警消失（align-fingerprint-scheme-replica-root） | align-fingerprint-scheme-replica-root（归档 openspec/changes/archive"
+  ],
+  "cited_dirs": [
+   "2026-11-29-add-eol-policy",
+   "2026-11-29-align-fingerprint-scheme-replica-root",
+   "2026-11-29-audit-migration-logic-in-norms",
+   "2026-11-29-normalize-skill-version-anchor"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:162: | F-26 | 已交付：仓库行尾策略声明 .gitattributes（* text=auto eol=lf + binary 宏）（add-eol-policy） | add-eol-policy（归档 openspec/changes/archive/2026-11-29-add-eol-po",
+   "issues:163: | F-108 | 已交付：norms「一次性迁移记录」判据落条（根 AGENTS.md §六.6）并清点改写命中项（audit-migration-logic-in-norms） | audit-migration-logic-in-norms（归档 openspec/changes/archiv",
+   "issues:164: | F-123 | 已交付：两树 56 份 SKILL.md frontmatter version 复位 x.y.z + 形态断言与双向用例（normalize-skill-version-anchor） | normalize-skill-version-anchor（归档 openspec/c",
+   "issues:165: | F-173 | 已交付：指纹口径取根收敛为 repo_root.resolve 单原语，源面与 .dsh 副本 scheme 相等且假告警消失（align-fingerprint-scheme-replica-root） | align-fingerprint-scheme-replica-ro"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:162: | F-26 | 已交付：仓库行尾策略声明 .gitattributes（* text=auto eol=lf + binary 宏）（add-eol-policy） | add-eol-policy（归档 openspec/changes/archive/2026-11-29-add-eol-po; issues:163: | F-108 | 已交付：norms「一次性迁移记录」判据落条（根 AGENTS.md §六.6）并清点改写命中项（audit-migration-logic-in-norms） | audit-migration-logic-in-norms（归档 openspec/changes/archiv; issues:164: | F-123 | 已交付：两树 56 份 SKILL.md frontmatter version 复位 x.y.z + 形态断言与双向用例（normalize-skill-version-anchor） | normalize-skill-version-anchor（归档 openspec/c"
+ },
+ {
+  "commit": "0a872c4e",
+  "full": "0a872c4e887a110a94b9a510cffbf85d017ec321",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/converge-article-docs'",
+  "sha_hits": [
+   "issues:158",
+   "backlog:49",
+   "backlog:50"
+  ],
+  "hit_lines": [
+   "| F-41 | 已交付：架构「数据」类文档补齐（data-model.md）与 docs 三处引用 / 对象枚举归属收敛（align-docs-audit-residue） | align-docs-audit-residue（归档 openspec/changes/archive/2026-11-29-align-docs-audit-residue，m",
+   "| D-40 | 已交付 | 已交付：§3.10 代码引用可定位两形态（地址式 / 嵌入式）+ 机械候选 / llm 分层判据（add-article-code-ref-addressability） | add-article-code-ref-addressability（归档 openspec/changes/archive/2026-11-29-ad",
+   "| D-42 | 已交付 | 已交付：articles 产物形态 / 系列索引义务 / 存量豁免闭集与命名纪律（unify-articles-product-shape） | unify-articles-product-shape（归档 openspec/changes/archive/2026-11-29-unify-articles-product-s"
+  ],
+  "cited_dirs": [
+   "2026-11-29-add-article-code-ref-addressability",
+   "2026-11-29-align-docs-audit-residue",
+   "2026-11-29-unify-articles-product-shape"
+  ],
+  "cited_missing": [],
+  "n_rows": 3,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:158: | F-41 | 已交付：架构「数据」类文档补齐（data-model.md）与 docs 三处引用 / 对象枚举归属收敛（align-docs-audit-residue） | align-docs-audit-residue（归档 openspec/changes/archive/2026-11",
+   "backlog:49: | D-40 | 已交付 | 已交付：§3.10 代码引用可定位两形态（地址式 / 嵌入式）+ 机械候选 / llm 分层判据（add-article-code-ref-addressability） | add-article-code-ref-addressability（归档 openspec",
+   "backlog:50: | D-42 | 已交付 | 已交付：articles 产物形态 / 系列索引义务 / 存量豁免闭集与命名纪律（unify-articles-product-shape） | unify-articles-product-shape（归档 openspec/changes/archive/2026-"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:158: | F-41 | 已交付：架构「数据」类文档补齐（data-model.md）与 docs 三处引用 / 对象枚举归属收敛（align-docs-audit-residue） | align-docs-audit-residue（归档 openspec/changes/archive/2026-11; backlog:49: | D-40 | 已交付 | 已交付：§3.10 代码引用可定位两形态（地址式 / 嵌入式）+ 机械候选 / llm 分层判据（add-article-code-ref-addressability） | add-article-code-ref-addressability（归档 openspec; backlog:50: | D-42 | 已交付 | 已交付：articles 产物形态 / 系列索引义务 / 存量豁免闭集与命名纪律（unify-articles-product-shape） | unify-articles-product-shape（归档 openspec/changes/archive/2026-"
+ },
+ {
+  "commit": "0b675ddb",
+  "full": "0b675ddb4ec66d642c4b596f5bf9e25b316c6d22",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/session-lifecycle-boundary'",
+  "sha_hits": [
+   "backlog:41"
+  ],
+  "hit_lines": [
+   "| D-31 | 已交付 | 环境环治理语义与宿主原生能力的边界显式重划落地：宿主边界表 host-boundary.md 交付「谁管什么」归属判据（动作级划线 + 三件套表头法默认值 + 触达区 6 行与非触达区 23 行零例外 + 能力槽位消费映射） | demarcate-host-native-boundary（归档 openspec/changes"
+  ],
+  "cited_dirs": [
+   "2026-11-23-demarcate-host-native-boundary"
+  ],
+  "cited_missing": [],
+  "n_rows": 1,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "backlog:41: | D-31 | 已交付 | 环境环治理语义与宿主原生能力的边界显式重划落地：宿主边界表 host-boundary.md 交付「谁管什么」归属判据（动作级划线 + 三件套表头法默认值 + 触达区 6 行与非触达区 23 行零例外 + 能力槽位消费映射） | demarcate-host-nativ"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "backlog:41: | D-31 | 已交付 | 环境环治理语义与宿主原生能力的边界显式重划落地：宿主边界表 host-boundary.md 交付「谁管什么」归属判据（动作级划线 + 三件套表头法默认值 + 触达区 6 行与非触达区 23 行零例外 + 能力槽位消费映射） | demarcate-host-nativ"
+ },
+ {
+  "commit": "2f1fdc71",
+  "full": "2f1fdc71363b65b882d214410f946dd9065eb4b4",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/converge-session-lifecycle'",
+  "sha_hits": [
+   "issues:166",
+   "issues:167",
+   "issues:168",
+   "issues:169",
+   "backlog:52",
+   "backlog:53"
+  ],
+  "hit_lines": [
+   "| F-70 | stash 入生命周期（A 表 stash + B 表 drop-stash + C 投影 + 边界表行） | change add-stash-lifecycle-object @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-stash-lifecycle-objec",
+   "| F-151 | 子会话建模（child-session / cascade / parent_object_id / 治理轮 C 持久化） | change model-child-session-lifecycle @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-model-child-s",
+   "| F-138 | 子会话收敛通道裁决（随父级联 + 父行缺席例外 + 三态投影） | change tidy-child-session-channel @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-tidy-child-session-channel/ | 2026-12-07 |",
+   "| F-103 | localenv 声明键统一（唯一键 + 退役闭集 + D5 fail-closed） | change align-localenv-declaration-key @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-align-localenv-declaration-key",
+   "| D-19 | 已交付 | 会话回收触发面（宿主定时 + 会话面增量轮 + reclaim_trigger 声明） | change add-session-reclaim-trigger @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-session-reclaim-trigger/",
+   "| D-22 | 已交付 | 在途迭代主动废弃（aind-feature-abandon + phase abandon） | change add-iteration-abandon-skill @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-add-iteration-abandon-ski"
+  ],
+  "cited_dirs": [
+   "2026-12-06-add-iteration-abandon-skill",
+   "2026-12-06-add-session-reclaim-trigger",
+   "2026-12-06-add-stash-lifecycle-object",
+   "2026-12-06-align-localenv-declaration-key",
+   "2026-12-06-model-child-session-lifecycle",
+   "2026-12-06-tidy-child-session-channel"
+  ],
+  "cited_missing": [],
+  "n_rows": 6,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:166: | F-70 | stash 入生命周期（A 表 stash + B 表 drop-stash + C 投影 + 边界表行） | change add-stash-lifecycle-object @ merge 2f1fdc71；归档 openspec/changes/archive/2026-1",
+   "issues:167: | F-151 | 子会话建模（child-session / cascade / parent_object_id / 治理轮 C 持久化） | change model-child-session-lifecycle @ merge 2f1fdc71；归档 openspec/changes/ar",
+   "issues:168: | F-138 | 子会话收敛通道裁决（随父级联 + 父行缺席例外 + 三态投影） | change tidy-child-session-channel @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-tidy-child-sessi",
+   "issues:169: | F-103 | localenv 声明键统一（唯一键 + 退役闭集 + D5 fail-closed） | change align-localenv-declaration-key @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-",
+   "backlog:52: | D-19 | 已交付 | 会话回收触发面（宿主定时 + 会话面增量轮 + reclaim_trigger 声明） | change add-session-reclaim-trigger @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-0",
+   "backlog:53: | D-22 | 已交付 | 在途迭代主动废弃（aind-feature-abandon + phase abandon） | change add-iteration-abandon-skill @ merge 2f1fdc71；归档 openspec/changes/archive/2026-1"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:166: | F-70 | stash 入生命周期（A 表 stash + B 表 drop-stash + C 投影 + 边界表行） | change add-stash-lifecycle-object @ merge 2f1fdc71；归档 openspec/changes/archive/2026-1; issues:167: | F-151 | 子会话建模（child-session / cascade / parent_object_id / 治理轮 C 持久化） | change model-child-session-lifecycle @ merge 2f1fdc71；归档 openspec/changes/ar; issues:168: | F-138 | 子会话收敛通道裁决（随父级联 + 父行缺席例外 + 三态投影） | change tidy-child-session-channel @ merge 2f1fdc71；归档 openspec/changes/archive/2026-12-06-tidy-child-sessi"
+ },
+ {
+  "commit": "536455bf",
+  "full": "536455bff1686130ecef69a3edc8ec45d5f73a65",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/closeout-gate-consistency'",
+  "sha_hits": [
+   "issues:135",
+   "issues:136",
+   "issues:137",
+   "issues:138",
+   "issues:139",
+   "issues:140",
+   "issues:143"
+  ],
+  "hit_lines": [
+   "| F-63 | T2 复跑门禁命令口径修正：integration-standards §8.4 改为 check_norms.py 加仓库根参数（参数为仓库根、非 norms 子目录），checker 增根前置断言（错参报 rc=2 用法错误、不再产出误导 findings） | fix-norms-root-arg（归档 openspec/change",
+   "| F-163 | F-44 字面命令参数错（check_norms.py 传 norms 子目录必误红）与 F-63 为同一行缺陷，随 fix-norms-root-arg 一并修正并关闭 | fix-norms-root-arg（归档 openspec/changes/archive/2026-11-27-fix-norms-root-arg，merge",
+   "| F-77 | 三件套生产者接线：wire-triad-producer 把三件套产出接入准出链（缺件 reason 增起草指引 + 准出第 5 门义务），「有门禁、无生产者」缺口闭合 | wire-triad-producer（归档 openspec/changes/archive/2026-11-27-wire-triad-producer，merge",
+   "| F-102 | 单会话双入口收口口径明文化：define-session-handoff 把会话前置拆两支（跨入口单会话口径 + 单/双会话区分），blocked-host 两来源判据落地 | define-session-handoff（归档 openspec/changes/archive/2026-11-27-define-session-hand",
+   "| F-149 | test-plan 表态理由与声明面核对：check-stance-declaration 要求表态理由与声明面（deploy/project.yaml test_units）核对，准出侧增断言 | check-stance-declaration（归档 openspec/changes/archive/2026-11-27-check-",
+   "| F-150 | change 清单分隔符容错回归化：unify-change-list-separator 统一两消费方切分集合并补回归用例，顿号等合法分隔不再假阻断 | unify-change-list-separator（归档 openspec/changes/archive/2026-11-27-unify-change-list-separat",
+   "| F-175 | 绑定扫描面收窄到当前迭代 + 页脚锚退出判定（scope-iteration-gates 随本合并落地，C 表过滤 + 旧页脚行读入忽略）；本行非本迭代承接行，实质修复随合并落地故一并关闭；与 F-02 / F-153 同族——F-02 的页脚匹配键对象亦随本合并移出判定路径 | scope-iteration-gates（归档 open"
+  ],
+  "cited_dirs": [
+   "2026-11-27-check-stance-declaration",
+   "2026-11-27-define-session-handoff",
+   "2026-11-27-fix-norms-root-arg",
+   "2026-11-27-scope-iteration-gates",
+   "2026-11-27-unify-change-list-separator",
+   "2026-11-27-wire-triad-producer"
+  ],
+  "cited_missing": [],
+  "n_rows": 7,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:135: | F-63 | T2 复跑门禁命令口径修正：integration-standards §8.4 改为 check_norms.py 加仓库根参数（参数为仓库根、非 norms 子目录），checker 增根前置断言（错参报 rc=2 用法错误、不再产出误导 findings） | fix-nor",
+   "issues:136: | F-163 | F-44 字面命令参数错（check_norms.py 传 norms 子目录必误红）与 F-63 为同一行缺陷，随 fix-norms-root-arg 一并修正并关闭 | fix-norms-root-arg（归档 openspec/changes/archive/2026-",
+   "issues:137: | F-77 | 三件套生产者接线：wire-triad-producer 把三件套产出接入准出链（缺件 reason 增起草指引 + 准出第 5 门义务），「有门禁、无生产者」缺口闭合 | wire-triad-producer（归档 openspec/changes/archive/2026-1",
+   "issues:138: | F-102 | 单会话双入口收口口径明文化：define-session-handoff 把会话前置拆两支（跨入口单会话口径 + 单/双会话区分），blocked-host 两来源判据落地 | define-session-handoff（归档 openspec/changes/archive/",
+   "issues:139: | F-149 | test-plan 表态理由与声明面核对：check-stance-declaration 要求表态理由与声明面（deploy/project.yaml test_units）核对，准出侧增断言 | check-stance-declaration（归档 openspec/cha",
+   "issues:140: | F-150 | change 清单分隔符容错回归化：unify-change-list-separator 统一两消费方切分集合并补回归用例，顿号等合法分隔不再假阻断 | unify-change-list-separator（归档 openspec/changes/archive/2026-1",
+   "issues:143: | F-175 | 绑定扫描面收窄到当前迭代 + 页脚锚退出判定（scope-iteration-gates 随本合并落地，C 表过滤 + 旧页脚行读入忽略）；本行非本迭代承接行，实质修复随合并落地故一并关闭；与 F-02 / F-153 同族——F-02 的页脚匹配键对象亦随本合并移出判定路径 |"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:135: | F-63 | T2 复跑门禁命令口径修正：integration-standards §8.4 改为 check_norms.py 加仓库根参数（参数为仓库根、非 norms 子目录），checker 增根前置断言（错参报 rc=2 用法错误、不再产出误导 findings） | fix-nor; issues:136: | F-163 | F-44 字面命令参数错（check_norms.py 传 norms 子目录必误红）与 F-63 为同一行缺陷，随 fix-norms-root-arg 一并修正并关闭 | fix-norms-root-arg（归档 openspec/changes/archive/2026-; issues:137: | F-77 | 三件套生产者接线：wire-triad-producer 把三件套产出接入准出链（缺件 reason 增起草指引 + 准出第 5 门义务），「有门禁、无生产者」缺口闭合 | wire-triad-producer（归档 openspec/changes/archive/2026-1"
+ },
+ {
+  "commit": "5c21d1f6",
+  "full": "5c21d1f697a3802e8619d1ae1d3c1c5f87e4e820",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/naming-term-convergence'",
+  "sha_hits": [
+   "issues:205",
+   "issues:206",
+   "backlog:61",
+   "backlog:62"
+  ],
+  "hit_lines": [
+   "| F-88 | 已修复：「carrier」同名两义：3.x mode-system 定义 carrier = skill 承载形态（skill / entry / CLI，只承载不定义判定），AGENTS-test 定义 carrier = 测试执行载体（local / in-image / shared-runner）——3.x 引 | change `",
+   "| F-188 | 已修复：「题眼」措辞与项目层机制演进残留耦合：myagent 仓 change simplify-memory-article-series 已在项目层删除题眼机制（题眼唯一 / 章节锚句 / 头部块 / 散布标注四条均系 myagent 项目层发明，工件已过 validate），团队规范 AGENTS-article | change ",
+   "| D-08 | 已交付 | 已交付：规范词表收敛：区分「程序构建 / 镜像构建 / 测试前置」三语义 | change `disambiguate-carrier-term`（归档 `openspec/changes/archive/2026-12-10-disambiguate-carrier-term`；merge `5c21d1f697a3802e8",
+   "| D-48 | 已交付 | 已交付：AGENTS-article.md §3.10 增「全文级仓库定位声明」条款：文章可设一处全文级声明（文首或文末，列出全文行号引用所涉仓库的地址与版本 as-of，并声明覆盖范围） | change `add-repo-pin-declaration-clause`（归档 `openspec/changes/archiv"
+  ],
+  "cited_dirs": [
+   "2026-12-10-add-repo-pin-declaration-clause",
+   "2026-12-10-decouple-article-thesis-wording",
+   "2026-12-10-disambiguate-carrier-term"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:205: | F-88 | 已修复：「carrier」同名两义：3.x mode-system 定义 carrier = skill 承载形态（skill / entry / CLI，只承载不定义判定），AGENTS-test 定义 carrier = 测试执行载体（local / in-image / sh",
+   "issues:206: | F-188 | 已修复：「题眼」措辞与项目层机制演进残留耦合：myagent 仓 change simplify-memory-article-series 已在项目层删除题眼机制（题眼唯一 / 章节锚句 / 头部块 / 散布标注四条均系 myagent 项目层发明，工件已过 validate）",
+   "backlog:61: | D-08 | 已交付 | 已交付：规范词表收敛：区分「程序构建 / 镜像构建 / 测试前置」三语义 | change `disambiguate-carrier-term`（归档 `openspec/changes/archive/2026-12-10-disambiguate-carrier-",
+   "backlog:62: | D-48 | 已交付 | 已交付：AGENTS-article.md §3.10 增「全文级仓库定位声明」条款：文章可设一处全文级声明（文首或文末，列出全文行号引用所涉仓库的地址与版本 as-of，并声明覆盖范围） | change `add-repo-pin-declaration-claus"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:205: | F-88 | 已修复：「carrier」同名两义：3.x mode-system 定义 carrier = skill 承载形态（skill / entry / CLI，只承载不定义判定），AGENTS-test 定义 carrier = 测试执行载体（local / in-image / sh; issues:206: | F-188 | 已修复：「题眼」措辞与项目层机制演进残留耦合：myagent 仓 change simplify-memory-article-series 已在项目层删除题眼机制（题眼唯一 / 章节锚句 / 头部块 / 散布标注四条均系 myagent 项目层发明，工件已过 validate）; backlog:61: | D-08 | 已交付 | 已交付：规范词表收敛：区分「程序构建 / 镜像构建 / 测试前置」三语义 | change `disambiguate-carrier-term`（归档 `openspec/changes/archive/2026-12-10-disambiguate-carrier-"
+ },
+ {
+  "commit": "5ec76155",
+  "full": "5ec761554d3601e18e1bf86d8407805bc6482f26",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/skill-evidence-engine'",
+  "sha_hits": [
+   "issues:82",
+   "issues:83",
+   "issues:84",
+   "issues:85",
+   "issues:86",
+   "issues:87",
+   "issues:88",
+   "issues:89",
+   "issues:90",
+   "issues:91",
+   "issues:92",
+   "issues:93"
+  ],
+  "hit_lines": [
+   "| F-66 | 报告骨架与 schema 三处漂移清零：`templates/qualify-report.md` 补第 7 必选节（实施发现 + 去向 / 待登记清单）、「阶段耗时与目标」「图例」标 optional、内容面审计表对齐 5 列，准出前置接 `report-contract.md` §七 validator | skill-evidence",
+   "| F-67 | 门禁判定器身份与 HEAD 绑定：`judge` 入口自校验 `worktree_merge_check.py` 与 HEAD blob 一致，未提交改动判定器即 `allowed=false` 且 reason 含「判定器与 HEAD 不一致」 | skill-evidence-engine（merge 5ec76155）；make-fi",
+   "| F-81 | 准出第 3 项 change 完整性增「窗口内任务 / 跨域交接」类：tasks 行尾 `<!-- window -->` / `<!-- cross-domain -->` 标注派生 windowed / cross-domain 两态，不再一律交人临场裁定 | skill-evidence-engine（merge 5ec76155）；",
+   "| F-92 | 副本同步在 git 侧可见：`local_copy_sync.py` 写入改 `copyfile` + `os.utime(now)`（不继承源 mtime），准出前置 §三 增第 12 门复跑 `check_skill_copy_sync.py` | skill-evidence-engine（merge 5ec76155）；make-c",
+   "| F-98 | 迭代 C 表闭集接准出前置：`verify-standards.md` §三 前置门禁增「C 表闭集」fail-closed 项（调 `check_lifecycle_object_list.py`），模板 C 表示例值改闭集词 | skill-evidence-engine（merge 5ec76155）；closeout-evidenc",
+   "| F-101 | T2 unit 段环境隔离：`integration-standards.md` §8.3 序列在 unit 前插 `down`（只拆服务、不删 ns），`down` 不可用记「竞争环境」不阻断；同文件重号 §8.3 改 §8.4 | skill-evidence-engine（merge 5ec76155）；closeout-evide",
+   "| F-105 | static 批次收证闭环：`verify-standards.md` §7.1 增 static / checks 批次回传义务，准出前置增「runs 集合相等」断言（文件名集合 + 逐件 blob，无法比对如实记 not_executed） | skill-evidence-engine（merge 5ec76155）；closeou",
+   "| F-109 | 迭代形态读取 ref 化：新增 `read_iter_form_at(dirpath, iteration, ref)`，`read_iter_form` 降为 `ref=HEAD` 包装，`--ref` 与工作树直读同一口径 | skill-evidence-engine（merge 5ec76155）；make-fingerprint",
+   "| F-120 | 表行插入模板 + 断表断言落地：两个台账 checker 增「表体行间无空行」断言，register / close / dispatch / admit 四 skill 写入义务固化为三句 | skill-evidence-engine（merge 5ec76155）；ledger-write-chain（openspec/change",
+   "| F-133 | 台账写链闭环：`commit_event` 在 add 前调 `render_to_files`（append 即渲染）+ 增 `render` 子命令；`validate_event` 按 type 校 payload 必填键（`编号` 恒需） | skill-evidence-engine（merge 5ec76155）；ledger",
+   "| F-139 | 指纹口径可观测：新增 `fingerprint_scheme(excludes, algo)`，证据指纹比较三态（comparable / incomparable / missing）接入四处判定，`summary.json` 记 `fingerprint_scheme`，gate-changing change 走 bootstrap",
+   "| F-143 | `dispatch-verify` 复核入口双侧可达：`verify_dispatch_targets` 经 `_master_root` 解析主树并按位置分支校验，master 侧与目标树内均可跑，SKILL 第 6 步改「任一侧均可复核」 | skill-evidence-engine（merge 5ec76155）；ledger-w"
+  ],
+  "cited_dirs": [
+   "2026-11-22-closeout-evidence-chain",
+   "2026-11-22-ledger-write-chain",
+   "2026-11-22-make-copy-sync-visible",
+   "2026-11-22-make-fingerprint-scheme-comparable"
+  ],
+  "cited_missing": [
+   "skill-evidence-engine"
+  ],
+  "n_rows": 12,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:82: | F-66 | 报告骨架与 schema 三处漂移清零：`templates/qualify-report.md` 补第 7 必选节（实施发现 + 去向 / 待登记清单）、「阶段耗时与目标」「图例」标 optional、内容面审计表对齐 5 列，准出前置接 `report-contract.md`",
+   "issues:83: | F-67 | 门禁判定器身份与 HEAD 绑定：`judge` 入口自校验 `worktree_merge_check.py` 与 HEAD blob 一致，未提交改动判定器即 `allowed=false` 且 reason 含「判定器与 HEAD 不一致」 | skill-evidence-",
+   "issues:84: | F-81 | 准出第 3 项 change 完整性增「窗口内任务 / 跨域交接」类：tasks 行尾 `<!-- window -->` / `<!-- cross-domain -->` 标注派生 windowed / cross-domain 两态，不再一律交人临场裁定 | skill-ev",
+   "issues:85: | F-92 | 副本同步在 git 侧可见：`local_copy_sync.py` 写入改 `copyfile` + `os.utime(now)`（不继承源 mtime），准出前置 §三 增第 12 门复跑 `check_skill_copy_sync.py` | skill-evidence",
+   "issues:86: | F-98 | 迭代 C 表闭集接准出前置：`verify-standards.md` §三 前置门禁增「C 表闭集」fail-closed 项（调 `check_lifecycle_object_list.py`），模板 C 表示例值改闭集词 | skill-evidence-engine（me",
+   "issues:87: | F-101 | T2 unit 段环境隔离：`integration-standards.md` §8.3 序列在 unit 前插 `down`（只拆服务、不删 ns），`down` 不可用记「竞争环境」不阻断；同文件重号 §8.3 改 §8.4 | skill-evidence-engine（",
+   "issues:88: | F-105 | static 批次收证闭环：`verify-standards.md` §7.1 增 static / checks 批次回传义务，准出前置增「runs 集合相等」断言（文件名集合 + 逐件 blob，无法比对如实记 not_executed） | skill-evidence-",
+   "issues:89: | F-109 | 迭代形态读取 ref 化：新增 `read_iter_form_at(dirpath, iteration, ref)`，`read_iter_form` 降为 `ref=HEAD` 包装，`--ref` 与工作树直读同一口径 | skill-evidence-engine（me",
+   "issues:90: | F-120 | 表行插入模板 + 断表断言落地：两个台账 checker 增「表体行间无空行」断言，register / close / dispatch / admit 四 skill 写入义务固化为三句 | skill-evidence-engine（merge 5ec76155）；ledg",
+   "issues:91: | F-133 | 台账写链闭环：`commit_event` 在 add 前调 `render_to_files`（append 即渲染）+ 增 `render` 子命令；`validate_event` 按 type 校 payload 必填键（`编号` 恒需） | skill-evidence",
+   "issues:92: | F-139 | 指纹口径可观测：新增 `fingerprint_scheme(excludes, algo)`，证据指纹比较三态（comparable / incomparable / missing）接入四处判定，`summary.json` 记 `fingerprint_scheme`，ga",
+   "issues:93: | F-143 | `dispatch-verify` 复核入口双侧可达：`verify_dispatch_targets` 经 `_master_root` 解析主树并按位置分支校验，master 侧与目标树内均可跑，SKILL 第 6 步改「任一侧均可复核」 | skill-evidence-e"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:82: | F-66 | 报告骨架与 schema 三处漂移清零：`templates/qualify-report.md` 补第 7 必选节（实施发现 + 去向 / 待登记清单）、「阶段耗时与目标」「图例」标 optional、内容面审计表对齐 5 列，准出前置接 `report-contract.md`; issues:83: | F-67 | 门禁判定器身份与 HEAD 绑定：`judge` 入口自校验 `worktree_merge_check.py` 与 HEAD blob 一致，未提交改动判定器即 `allowed=false` 且 reason 含「判定器与 HEAD 不一致」 | skill-evidence-; issues:84: | F-81 | 准出第 3 项 change 完整性增「窗口内任务 / 跨域交接」类：tasks 行尾 `<!-- window -->` / `<!-- cross-domain -->` 标注派生 windowed / cross-domain 两态，不再一律交人临场裁定 | skill-ev"
+ },
+ {
+  "commit": "5f158cbf",
+  "full": "5f158cbf31892ba9fc295b66e6b7a500c74cffca",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/workitem-ledger-closure'",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "61bbff10",
+  "full": "61bbff102c31a5e65eb5b439bccd2c45e822b2db",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/ledger-systemization'",
+  "sha_hits": [
+   "issues:76",
+   "issues:77",
+   "issues:78",
+   "issues:79",
+   "backlog:36",
+   "backlog:37",
+   "backlog:38",
+   "backlog:39",
+   "backlog:40"
+  ],
+  "hit_lines": [
+   "| F-68 | 台账写入口收敛为唯一 `append`：事件文件 mtime / 哈希 check-and-set（撞车即停交人）+ 追加后读回复核，并发整文件重写的坏行与重号路径消除 | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-ledger-event-store`，merge",
+   "| F-73 | 台账事件 schema 带 `stage` 阶段锚（pre-dispatch / dispatch / in-iteration / post-merge / governance）并增 `update` 事件类型，登记与状态推进时点可机械表达 | ledger-event-store（归档 `openspec/changes/archiv",
+   "| F-76 | committer = ledger CLI：append 成功即自动提交（事件文件 + 两本投影），提交失败引擎回退本次事件行，「写后不落库」缺口闭合 | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-ledger-event-store`，merge 61bbff1",
+   "| F-119 | 两本 checker 增「投影 ≡ render(events)」全量对拍，断表类结构损伤由投影生成器在源头消除（回归用例 5a8b5c58 / ba0b5e98 / issues.md:87 保留） | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-ledger-e",
+   "| D-11 | 已交付 | 查询 / 派发吞吐动词面落地：`query`（台账 / 状态 / 领域 / 优先级 / 评分过滤，JSON 输出）+ `stats`（开放数 / 净增 / 在途 / 派发链）+ 派发面改由 dispatch 事件派生在途集 | ledger-query-dispatch（归档 `openspec/changes/archive/",
+   "| D-12 | 已交付 | 台账写动作一律经 `append` 即提交（committer = ledger CLI），提交失败自动回退事件行；单独调用不再留未提交改动 | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-ledger-event-store`，merge 61bbff1",
+   "| D-15 | 已交付 | 受理判定 `accept` 产出受理 / 合并 / 拒绝 / 暂缓四态 finding，`lineage` 承载复发计数（close 带 resolution、reopen 计数 +1），问题侧「已拒绝」落点与索引段落地 | ledger-query-dispatch（归档 `openspec/changes/archive/2",
+   "| D-26 | 已交付 | raw 证据外置 `~/.andops/evidence/` + 仓内 `dev-notes/raw/manifest.jsonl` 记 sha256 / 原路径 / 字节量 + 四分项体积预算软线（治理报告机械测量，超线记台账不阻断）；tasks 11/13，4.4 基线句与 5.2 下一治理轮实测经人判按 archive 结",
+   "| D-27 | 已交付 | 台账系统化落地：仓内 append-only JSONL 事件源 + 生成式 md 只读投影 + 查询 / 派发 / 受理动词面 + 体积预算软监控；三 change 同批归档（ledger-event-store 主体，ledger-query-dispatch / repo-volume-budget 拆分交付） | led"
+  ],
+  "cited_dirs": [
+   "2026-11-21-ledger-event-store",
+   "2026-11-21-ledger-query-dispatch",
+   "2026-11-21-repo-volume-budget"
+  ],
+  "cited_missing": [],
+  "n_rows": 9,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:76: | F-68 | 台账写入口收敛为唯一 `append`：事件文件 mtime / 哈希 check-and-set（撞车即停交人）+ 追加后读回复核，并发整文件重写的坏行与重号路径消除 | ledger-event-store（归档 `openspec/changes/archive/2026-1",
+   "issues:77: | F-73 | 台账事件 schema 带 `stage` 阶段锚（pre-dispatch / dispatch / in-iteration / post-merge / governance）并增 `update` 事件类型，登记与状态推进时点可机械表达 | ledger-event-sto",
+   "issues:78: | F-76 | committer = ledger CLI：append 成功即自动提交（事件文件 + 两本投影），提交失败引擎回退本次事件行，「写后不落库」缺口闭合 | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-led",
+   "issues:79: | F-119 | 两本 checker 增「投影 ≡ render(events)」全量对拍，断表类结构损伤由投影生成器在源头消除（回归用例 5a8b5c58 / ba0b5e98 / issues.md:87 保留） | ledger-event-store（归档 `openspec/chang",
+   "backlog:36: | D-11 | 已交付 | 查询 / 派发吞吐动词面落地：`query`（台账 / 状态 / 领域 / 优先级 / 评分过滤，JSON 输出）+ `stats`（开放数 / 净增 / 在途 / 派发链）+ 派发面改由 dispatch 事件派生在途集 | ledger-query-dispatch",
+   "backlog:37: | D-12 | 已交付 | 台账写动作一律经 `append` 即提交（committer = ledger CLI），提交失败自动回退事件行；单独调用不再留未提交改动 | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-led",
+   "backlog:38: | D-15 | 已交付 | 受理判定 `accept` 产出受理 / 合并 / 拒绝 / 暂缓四态 finding，`lineage` 承载复发计数（close 带 resolution、reopen 计数 +1），问题侧「已拒绝」落点与索引段落地 | ledger-query-dispatch（",
+   "backlog:39: | D-26 | 已交付 | raw 证据外置 `~/.andops/evidence/` + 仓内 `dev-notes/raw/manifest.jsonl` 记 sha256 / 原路径 / 字节量 + 四分项体积预算软线（治理报告机械测量，超线记台账不阻断）；tasks 11/13，4.4 ",
+   "backlog:40: | D-27 | 已交付 | 台账系统化落地：仓内 append-only JSONL 事件源 + 生成式 md 只读投影 + 查询 / 派发 / 受理动词面 + 体积预算软监控；三 change 同批归档（ledger-event-store 主体，ledger-query-dispatch / "
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:76: | F-68 | 台账写入口收敛为唯一 `append`：事件文件 mtime / 哈希 check-and-set（撞车即停交人）+ 追加后读回复核，并发整文件重写的坏行与重号路径消除 | ledger-event-store（归档 `openspec/changes/archive/2026-1; issues:77: | F-73 | 台账事件 schema 带 `stage` 阶段锚（pre-dispatch / dispatch / in-iteration / post-merge / governance）并增 `update` 事件类型，登记与状态推进时点可机械表达 | ledger-event-sto; issues:78: | F-76 | committer = ledger CLI：append 成功即自动提交（事件文件 + 两本投影），提交失败引擎回退本次事件行，「写后不落库」缺口闭合 | ledger-event-store（归档 `openspec/changes/archive/2026-11-21-led"
+ },
+ {
+  "commit": "768d7283",
+  "full": "768d72832d70a78159faa79e164810957f8cdaa9",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/skill-input-hardening'",
+  "sha_hits": [
+   "issues:68",
+   "issues:71",
+   "issues:73",
+   "issues:74",
+   "issues:75",
+   "backlog:35"
+  ],
+  "hit_lines": [
+   "| F-39 | 声明面候选清单收敛为 `agents-defaults.yaml` `hosts` 段单一权威（`declaration_root.py` / `.sh` 活读该段、内联副本删除 + 清单一致性 / 写点白名单守卫），双面 fail-closed 改给可执行处置三要素，F-18 复发路径结构性收敛 | harden-declaration-",
+   "| F-60 | `test --async` 提交前探测同名 Job 终态，非终态报「不可复用（原因）」，静默返回旧句柄的路径消除 | refuse-duplicate-job-handle（归档 `openspec/changes/archive/2026-11-21-refuse-duplicate-job-handle`，merge 768d7283",
+   "| F-91 | `verb_check` 的 `--json` 改全参数扫描：标准形态 `check --env <env> --json` 可取就绪读面，另增 (16) 组离线契约断言防回潮 | fix-check-json-arg-position（归档 `openspec/changes/archive/2026-11-21-fix-check-js",
+   "| F-107 | `safety-redlines.md` §一 扩为执行入口权威表（28 个 `and-*` skill + 锚点闭集 governance / object / host）+ 执行指纹 `entry_fingerprint` 入报告契约，2 处悬空指针改指新权威 | align-skill-entry-anchors（归档 `opens",
+   "| F-117 | `SKILL.md` 入参章升级为结构化六列表；契约守卫 I6 由「章存在」扩为 I6a / I6b / I6c（章表存在 / 取值闭集 / 引擎绑定可解析） | make-skill-inputs-executable（归档 `openspec/changes/archive/2026-11-21-make-skill-inputs-e",
+   "| D-24 | 已交付 | `worktree_inventory.py` 增 `--only` / `--item` / `--since` 范围过滤 + 索引落盘 / 摘要 stdout / 按对象读的分片输出，既有参数与全量 stdout 形态兼容 | scope-and-shard-inventory-output（归档 `openspec/cha"
+  ],
+  "cited_dirs": [
+   "2026-11-21-align-skill-entry-anchors",
+   "2026-11-21-fix-check-json-arg-position",
+   "2026-11-21-harden-declaration-face-uniqueness",
+   "2026-11-21-make-skill-inputs-executable",
+   "2026-11-21-refuse-duplicate-job-handle",
+   "2026-11-21-scope-and-shard-inventory-output"
+  ],
+  "cited_missing": [],
+  "n_rows": 6,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:68: | F-39 | 声明面候选清单收敛为 `agents-defaults.yaml` `hosts` 段单一权威（`declaration_root.py` / `.sh` 活读该段、内联副本删除 + 清单一致性 / 写点白名单守卫），双面 fail-closed 改给可执行处置三要素，F-18 复",
+   "issues:71: | F-60 | `test --async` 提交前探测同名 Job 终态，非终态报「不可复用（原因）」，静默返回旧句柄的路径消除 | refuse-duplicate-job-handle（归档 `openspec/changes/archive/2026-11-21-refuse-duplic",
+   "issues:73: | F-91 | `verb_check` 的 `--json` 改全参数扫描：标准形态 `check --env <env> --json` 可取就绪读面，另增 (16) 组离线契约断言防回潮 | fix-check-json-arg-position（归档 `openspec/changes/a",
+   "issues:74: | F-107 | `safety-redlines.md` §一 扩为执行入口权威表（28 个 `and-*` skill + 锚点闭集 governance / object / host）+ 执行指纹 `entry_fingerprint` 入报告契约，2 处悬空指针改指新权威 | align",
+   "issues:75: | F-117 | `SKILL.md` 入参章升级为结构化六列表；契约守卫 I6 由「章存在」扩为 I6a / I6b / I6c（章表存在 / 取值闭集 / 引擎绑定可解析） | make-skill-inputs-executable（归档 `openspec/changes/archive/",
+   "backlog:35: | D-24 | 已交付 | `worktree_inventory.py` 增 `--only` / `--item` / `--since` 范围过滤 + 索引落盘 / 摘要 stdout / 按对象读的分片输出，既有参数与全量 stdout 形态兼容 | scope-and-shard-inv"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:68: | F-39 | 声明面候选清单收敛为 `agents-defaults.yaml` `hosts` 段单一权威（`declaration_root.py` / `.sh` 活读该段、内联副本删除 + 清单一致性 / 写点白名单守卫），双面 fail-closed 改给可执行处置三要素，F-18 复; issues:71: | F-60 | `test --async` 提交前探测同名 Job 终态，非终态报「不可复用（原因）」，静默返回旧句柄的路径消除 | refuse-duplicate-job-handle（归档 `openspec/changes/archive/2026-11-21-refuse-duplic; issues:73: | F-91 | `verb_check` 的 `--json` 改全参数扫描：标准形态 `check --env <env> --json` 可取就绪读面，另增 (16) 组离线契约断言防回潮 | fix-check-json-arg-position（归档 `openspec/changes/a"
+ },
+ {
+  "commit": "83e850a4",
+  "full": "83e850a4c9aeb65d519213ac1b250b7646e68787",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/article-quality-overhaul'",
+  "sha_hits": [
+   "issues:69",
+   "issues:70",
+   "issues:72",
+   "backlog:34"
+  ],
+  "hit_lines": [
+   "| F-55 | `regex_line_scan` 行首锚定语义写入 `SKILL.md` 原语表，抽取期未自锚定的 `pattern` 记 `coverage_gaps`（不再静默 0 命中，`match` 执行语义不变） | fix-engine-silent-pass（归档 `openspec/changes/archive/2026-11-21-f",
+   "| F-56 | 被检文件解码改 `utf-8-sig`：BOM 不再使标题类规则与 front matter 判等失配，`bytes_fact` 的 bom / encoding 事实不受影响 | fix-engine-silent-pass（归档 `openspec/changes/archive/2026-11-21-fix-engine-silent",
+   "| F-90 | `norms/AGENTS-article.md` 增 §3.9「系列文章跨篇引用」条款（记法闭集 / 引用完整性 / 可寻址三段）+ §4.2 清单一项；机器规则瞄准系列内形态、外部文献节号放行 | add-cross-article-ref-clause（归档 `openspec/changes/archive/2026-11-21-a",
+   "| D-21 | 已交付 | `norms/AGENTS-article.md` 增「人读面声音」条款（三类负向指纹正反判据 + 修辞豁免边界）+ §4.2 清单一项；存量 42 篇基线校验作 follow-up | add-article-human-voice-clause（归档 `openspec/changes/archive/2026-11-21-"
+  ],
+  "cited_dirs": [
+   "2026-11-21-add-article-human-voice-clause",
+   "2026-11-21-add-cross-article-ref-clause",
+   "2026-11-21-fix-engine-silent-pass"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:69: | F-55 | `regex_line_scan` 行首锚定语义写入 `SKILL.md` 原语表，抽取期未自锚定的 `pattern` 记 `coverage_gaps`（不再静默 0 命中，`match` 执行语义不变） | fix-engine-silent-pass（归档 `openspe",
+   "issues:70: | F-56 | 被检文件解码改 `utf-8-sig`：BOM 不再使标题类规则与 front matter 判等失配，`bytes_fact` 的 bom / encoding 事实不受影响 | fix-engine-silent-pass（归档 `openspec/changes/archiv",
+   "issues:72: | F-90 | `norms/AGENTS-article.md` 增 §3.9「系列文章跨篇引用」条款（记法闭集 / 引用完整性 / 可寻址三段）+ §4.2 清单一项；机器规则瞄准系列内形态、外部文献节号放行 | add-cross-article-ref-clause（归档 `openspe",
+   "backlog:34: | D-21 | 已交付 | `norms/AGENTS-article.md` 增「人读面声音」条款（三类负向指纹正反判据 + 修辞豁免边界）+ §4.2 清单一项；存量 42 篇基线校验作 follow-up | add-article-human-voice-clause（归档 `opensp"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:69: | F-55 | `regex_line_scan` 行首锚定语义写入 `SKILL.md` 原语表，抽取期未自锚定的 `pattern` 记 `coverage_gaps`（不再静默 0 命中，`match` 执行语义不变） | fix-engine-silent-pass（归档 `openspe; issues:70: | F-56 | 被检文件解码改 `utf-8-sig`：BOM 不再使标题类规则与 front matter 判等失配，`bytes_fact` 的 bom / encoding 事实不受影响 | fix-engine-silent-pass（归档 `openspec/changes/archiv; issues:72: | F-90 | `norms/AGENTS-article.md` 增 §3.9「系列文章跨篇引用」条款（记法闭集 / 引用完整性 / 可寻址三段）+ §4.2 清单一项；机器规则瞄准系列内形态、外部文献节号放行 | add-cross-article-ref-clause（归档 `openspe"
+ },
+ {
+  "commit": "8af72cba",
+  "full": "8af72cba84ac2736491e93a88fff6fdd8d371c30",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/align-declaration-surface'",
+  "sha_hits": [
+   "issues:150",
+   "issues:151",
+   "issues:152",
+   "issues:153"
+  ],
+  "hit_lines": [
+   "| F-97 | 已交付：BOM 守卫与规范文件 BOM 清理（normalize-utf8-bom-guard） | normalize-utf8-bom-guard（归档 openspec/changes/archive/2026-11-28-normalize-utf8-bom-guard，merge 8af72cba84ac2736491e93a88",
+   "| F-128 | 已交付：docs/reference 类型与 layout.docs 挂靠（align-docs-layout-declaration；F-128 残余由本 change 吸收） | align-docs-layout-declaration（归档 openspec/changes/archive/2026-11-28-align-doc",
+   "| F-152 | 已交付：layout.docs / config context 与 docs 层枚举对齐（align-docs-layout-declaration） | align-docs-layout-declaration（归档 openspec/changes/archive/2026-11-28-align-docs-layout-decl",
+   "| F-153 | 已交付：迭代身份旧恒等式清除（purge-legacy-iteration-identity） | purge-legacy-iteration-identity（归档 openspec/changes/archive/2026-11-28-purge-legacy-iteration-identity，merge 8af72cba84a"
+  ],
+  "cited_dirs": [
+   "2026-11-28-align-docs-layout-declaration",
+   "2026-11-28-normalize-utf8-bom-guard",
+   "2026-11-28-purge-legacy-iteration-identity"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:150: | F-97 | 已交付：BOM 守卫与规范文件 BOM 清理（normalize-utf8-bom-guard） | normalize-utf8-bom-guard（归档 openspec/changes/archive/2026-11-28-normalize-utf8-bom-guard，m",
+   "issues:151: | F-128 | 已交付：docs/reference 类型与 layout.docs 挂靠（align-docs-layout-declaration；F-128 残余由本 change 吸收） | align-docs-layout-declaration（归档 openspec/change",
+   "issues:152: | F-152 | 已交付：layout.docs / config context 与 docs 层枚举对齐（align-docs-layout-declaration） | align-docs-layout-declaration（归档 openspec/changes/archive/202",
+   "issues:153: | F-153 | 已交付：迭代身份旧恒等式清除（purge-legacy-iteration-identity） | purge-legacy-iteration-identity（归档 openspec/changes/archive/2026-11-28-purge-legacy-iterat"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:150: | F-97 | 已交付：BOM 守卫与规范文件 BOM 清理（normalize-utf8-bom-guard） | normalize-utf8-bom-guard（归档 openspec/changes/archive/2026-11-28-normalize-utf8-bom-guard，m; issues:151: | F-128 | 已交付：docs/reference 类型与 layout.docs 挂靠（align-docs-layout-declaration；F-128 残余由本 change 吸收） | align-docs-layout-declaration（归档 openspec/change; issues:152: | F-152 | 已交付：layout.docs / config context 与 docs 层枚举对齐（align-docs-layout-declaration） | align-docs-layout-declaration（归档 openspec/changes/archive/202"
+ },
+ {
+  "commit": "9d759de0",
+  "full": "9d759de0e49a445b29ba9a6d8d4348a95da8cb8e",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/session-domain-closeout'",
+  "sha_hits": [
+   "issues:154",
+   "issues:155",
+   "issues:156",
+   "issues:157"
+  ],
+  "hit_lines": [
+   "| F-159 | 已交付：存量 lifecycle 实例归一与 checker 收紧（fix-legacy-lifecycle-instances） | fix-legacy-lifecycle-instances（归档 openspec/changes/archive/2026-11-28-fix-legacy-lifecycle-instances，m",
+   "| F-160 | 已交付：宿主能力槽位登记表收编（declare-host-capability-slots） | declare-host-capability-slots（归档 openspec/changes/archive/2026-11-28-declare-host-capability-slots，merge 9d759de0e49a445b",
+   "| F-172 | 已交付：会话实删 owner 收回 discard + 闲置复核门（restore-session-delete-ownership） | restore-session-delete-ownership（归档 openspec/changes/archive/2026-11-28-restore-session-delete-owner",
+   "| F-165 | 已交付：iteration-draft 报告落点按迭代隔离（fix-iteration-draft-report-scope） | fix-iteration-draft-report-scope（归档 openspec/changes/archive/2026-11-28-fix-iteration-draft-report-scope"
+  ],
+  "cited_dirs": [
+   "2026-11-28-declare-host-capability-slots",
+   "2026-11-28-fix-iteration-draft-report-scope",
+   "2026-11-28-fix-legacy-lifecycle-instances",
+   "2026-11-28-restore-session-delete-ownership"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:154: | F-159 | 已交付：存量 lifecycle 实例归一与 checker 收紧（fix-legacy-lifecycle-instances） | fix-legacy-lifecycle-instances（归档 openspec/changes/archive/2026-11-28-fi",
+   "issues:155: | F-160 | 已交付：宿主能力槽位登记表收编（declare-host-capability-slots） | declare-host-capability-slots（归档 openspec/changes/archive/2026-11-28-declare-host-capabilit",
+   "issues:156: | F-172 | 已交付：会话实删 owner 收回 discard + 闲置复核门（restore-session-delete-ownership） | restore-session-delete-ownership（归档 openspec/changes/archive/2026-11-2",
+   "issues:157: | F-165 | 已交付：iteration-draft 报告落点按迭代隔离（fix-iteration-draft-report-scope） | fix-iteration-draft-report-scope（归档 openspec/changes/archive/2026-11-28-fi"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:154: | F-159 | 已交付：存量 lifecycle 实例归一与 checker 收紧（fix-legacy-lifecycle-instances） | fix-legacy-lifecycle-instances（归档 openspec/changes/archive/2026-11-28-fi; issues:155: | F-160 | 已交付：宿主能力槽位登记表收编（declare-host-capability-slots） | declare-host-capability-slots（归档 openspec/changes/archive/2026-11-28-declare-host-capabilit; issues:156: | F-172 | 已交付：会话实删 owner 收回 discard + 闲置复核门（restore-session-delete-ownership） | restore-session-delete-ownership（归档 openspec/changes/archive/2026-11-2"
+ },
+ {
+  "commit": "9fde2098",
+  "full": "9fde20983b2b406fed38d847691f18a5861e9992",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/converge-ledger-delivery-chain'",
+  "sha_hits": [
+   "issues:176"
+  ],
+  "hit_lines": [
+   "| F-186 | 台账投影头去 skill 名写死（doc_header 改由事件流派生） | change deembed-ledger-doc-header-names @ merge 9fde20983b2b406fed38d847691f18a5861e9992；归档 openspec/changes/archive/2026-12-08-deem"
+  ],
+  "cited_dirs": [
+   "2026-12-08-deembed-ledger-doc-header-names"
+  ],
+  "cited_missing": [],
+  "n_rows": 1,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:176: | F-186 | 台账投影头去 skill 名写死（doc_header 改由事件流派生） | change deembed-ledger-doc-header-names @ merge 9fde20983b2b406fed38d847691f18a5861e9992；归档 openspec/c"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:176: | F-186 | 台账投影头去 skill 名写死（doc_header 改由事件流派生） | change deembed-ledger-doc-header-names @ merge 9fde20983b2b406fed38d847691f18a5861e9992；归档 openspec/c"
+ },
+ {
+  "commit": "a05121a8",
+  "full": "a05121a847b6de787520c03bcfc36ddb0b74bc1c",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/admission-trigger-signals'",
+  "sha_hits": [
+   "issues:207",
+   "backlog:63",
+   "backlog:64"
+  ],
+  "hit_lines": [
+   "| F-164 | 已修复：openspec 准入判据只有正向面、无「何时不用」：§一 只给「迭代交付类工作（有实现物 + 有验证物）」与两类禁入（流程编排 / 纯探索），未定义「验证物」（纯文档 / 措辞级修改是否有验证物）、无规模阈值、无免开通道 | change `define-openspec-admission-criteria`（归档 `open",
+   "| D-34 | 已交付 | 已交付：根 AGENTS.md §六 元规则按自身 Q2 注入阶梯下沉：逐条审计十条元规则 + 家族表 + 准入三问的注入档位——违反代价高（需硬保证）保留摘要常驻 | change `audit-norm-meta-injection`（归档 `openspec/changes/archive/2026-12-10-audit",
+   "| D-35 | 已交付 | 已交付：触发层条件加载补机械信号：§二 触发层 6 文件的加载条件（articles/ 产物、飞书链接、openspec 操作、skills/ 修改、deploy/ 修改、登记定级动作）现仅靠 AI 自觉读路由表执行，Q2 阶梯「代价中等 → 钩子表检查」只覆盖 openspec 流程内检查点 | change `add-tri"
+  ],
+  "cited_dirs": [
+   "2026-12-10-add-trigger-mechanical-signals",
+   "2026-12-10-audit-norm-meta-injection",
+   "2026-12-10-define-openspec-admission-criteria"
+  ],
+  "cited_missing": [],
+  "n_rows": 3,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:207: | F-164 | 已修复：openspec 准入判据只有正向面、无「何时不用」：§一 只给「迭代交付类工作（有实现物 + 有验证物）」与两类禁入（流程编排 / 纯探索），未定义「验证物」（纯文档 / 措辞级修改是否有验证物）、无规模阈值、无免开通道 | change `define-openspe",
+   "backlog:63: | D-34 | 已交付 | 已交付：根 AGENTS.md §六 元规则按自身 Q2 注入阶梯下沉：逐条审计十条元规则 + 家族表 + 准入三问的注入档位——违反代价高（需硬保证）保留摘要常驻 | change `audit-norm-meta-injection`（归档 `openspec/ch",
+   "backlog:64: | D-35 | 已交付 | 已交付：触发层条件加载补机械信号：§二 触发层 6 文件的加载条件（articles/ 产物、飞书链接、openspec 操作、skills/ 修改、deploy/ 修改、登记定级动作）现仅靠 AI 自觉读路由表执行，Q2 阶梯「代价中等 → 钩子表检查」只覆盖 ope"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:207: | F-164 | 已修复：openspec 准入判据只有正向面、无「何时不用」：§一 只给「迭代交付类工作（有实现物 + 有验证物）」与两类禁入（流程编排 / 纯探索），未定义「验证物」（纯文档 / 措辞级修改是否有验证物）、无规模阈值、无免开通道 | change `define-openspe; backlog:63: | D-34 | 已交付 | 已交付：根 AGENTS.md §六 元规则按自身 Q2 注入阶梯下沉：逐条审计十条元规则 + 家族表 + 准入三问的注入档位——违反代价高（需硬保证）保留摘要常驻 | change `audit-norm-meta-injection`（归档 `openspec/ch; backlog:64: | D-35 | 已交付 | 已交付：触发层条件加载补机械信号：§二 触发层 6 文件的加载条件（articles/ 产物、飞书链接、openspec 操作、skills/ 修改、deploy/ 修改、登记定级动作）现仅靠 AI 自觉读路由表执行，Q2 阶梯「代价中等 → 钩子表检查」只覆盖 ope"
+ },
+ {
+  "commit": "a1c1e8af",
+  "full": "a1c1e8af8c0662679862809c0904b15a4211c633",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/recycle-chain-convergence'",
+  "sha_hits": [
+   "issues:65",
+   "issues:66"
+  ],
+  "hit_lines": [
+   "| F-82 | 入口 `recycle` 的 ns 判据 fail-open：无 kubectl 上下文侧退化为 `absent`，漏回收且留假终态 | fail-closed-recycle-execution-side（归档 2026-11-18-fail-closed-recycle-execution-side，merge a1c1e8af；`ns",
+   "| F-83 | 同步 `test --layer static` / unit 收证后只删一次性域、不删 Job，Complete Job 常驻 ns | cleanup-static-job（归档 2026-11-18-cleanup-static-job，merge a1c1e8af；同步与异步 `test --collect` 同款收证即删 Job（"
+  ],
+  "cited_dirs": [
+   "2026-11-18-cleanup-static-job",
+   "2026-11-18-fail-closed-recycle-execution-side"
+  ],
+  "cited_missing": [],
+  "n_rows": 2,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:65: | F-82 | 入口 `recycle` 的 ns 判据 fail-open：无 kubectl 上下文侧退化为 `absent`，漏回收且留假终态 | fail-closed-recycle-execution-side（归档 2026-11-18-fail-closed-recycle-exe",
+   "issues:66: | F-83 | 同步 `test --layer static` / unit 收证后只删一次性域、不删 Job，Complete Job 常驻 ns | cleanup-static-job（归档 2026-11-18-cleanup-static-job，merge a1c1e8af；同步与异"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:65: | F-82 | 入口 `recycle` 的 ns 判据 fail-open：无 kubectl 上下文侧退化为 `absent`，漏回收且留假终态 | fail-closed-recycle-execution-side（归档 2026-11-18-fail-closed-recycle-exe; issues:66: | F-83 | 同步 `test --layer static` / unit 收证后只删一次性域、不删 Job，Complete Job 常驻 ns | cleanup-static-job（归档 2026-11-18-cleanup-static-job，merge a1c1e8af；同步与异"
+ },
+ {
+  "commit": "ae384296",
+  "full": "ae384296903dc76706a41a615b516a32caee36fd",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/workitem-object-model'",
+  "sha_hits": [
+   "issues:117",
+   "backlog:42",
+   "backlog:43",
+   "backlog:44"
+  ],
+  "hit_lines": [
+   "| F-115 | openspec 分支规则与批次派发一树多 change 口径对齐 | sync-batch-dispatch-with-openspec-branch-rule；merge ae384296；归档 openspec/changes/archive/2026-11-25-sync-batch-dispatch-with-openspec-",
+   "| D-29 | 已交付 | M/D/F 对象模型与里程碑册交付（M 重定 6 条交接待办） | add-workitem-roadmap-model；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-workitem-roadmap-model；M 重定 6 条（D-03/04/05/23/",
+   "| D-32 | 已交付 | 批次派发并行判据交付（触碰面冲突矩阵 + dispatch 并行元数据） | add-dispatch-parallel-criteria；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-dispatch-parallel-criteria；关闭日 2026-1",
+   "| D-37 | 已交付 | T 任务册与 retype 事件类型交付（T 重定 3 条交接待办） | add-task-workitem-type；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-task-workitem-type；T 重定 3 条（D-34/35/36）交接待办未执行，"
+  ],
+  "cited_dirs": [
+   "2026-11-25-add-dispatch-parallel-criteria",
+   "2026-11-25-add-task-workitem-type",
+   "2026-11-25-add-workitem-roadmap-model",
+   "2026-11-25-sync-batch-dispatch-with-openspec-branch-rule"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:117: | F-115 | openspec 分支规则与批次派发一树多 change 口径对齐 | sync-batch-dispatch-with-openspec-branch-rule；merge ae384296；归档 openspec/changes/archive/2026-11-25-sync",
+   "backlog:42: | D-29 | 已交付 | M/D/F 对象模型与里程碑册交付（M 重定 6 条交接待办） | add-workitem-roadmap-model；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-workitem-roadmap",
+   "backlog:43: | D-32 | 已交付 | 批次派发并行判据交付（触碰面冲突矩阵 + dispatch 并行元数据） | add-dispatch-parallel-criteria；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-dispatc",
+   "backlog:44: | D-37 | 已交付 | T 任务册与 retype 事件类型交付（T 重定 3 条交接待办） | add-task-workitem-type；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-task-workitem-typ"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:117: | F-115 | openspec 分支规则与批次派发一树多 change 口径对齐 | sync-batch-dispatch-with-openspec-branch-rule；merge ae384296；归档 openspec/changes/archive/2026-11-25-sync; backlog:42: | D-29 | 已交付 | M/D/F 对象模型与里程碑册交付（M 重定 6 条交接待办） | add-workitem-roadmap-model；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-workitem-roadmap; backlog:43: | D-32 | 已交付 | 批次派发并行判据交付（触碰面冲突矩阵 + dispatch 并行元数据） | add-dispatch-parallel-criteria；merge ae384296；归档 openspec/changes/archive/2026-11-25-add-dispatc"
+ },
+ {
+  "commit": "bd1bc6f3",
+  "full": "bd1bc6f3ef30a71a5c67837f3bb591c3493b8332",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/norm-tier-and-authority'",
+  "sha_hits": [
+   "issues:118",
+   "issues:119",
+   "issues:120",
+   "issues:121",
+   "issues:122",
+   "issues:123",
+   "issues:124",
+   "issues:125",
+   "issues:126",
+   "backlog:45"
+  ],
+  "hit_lines": [
+   "| F-40 | 规范体系四层归属模型成文，business 层归入默认值层（根 §二 不再缺层） | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-align-norm-tiers；关闭日 2026",
+   "| F-47 | align-norm-tiers 计划按当前 master 重写并落地，未重复 W7 已修项 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-align-norm-tiers；关闭",
+   "| F-48 | norms/ 根语义矛盾随四层布局消解（规范正文按层归位，根只留路由表） | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-align-norm-tiers；关闭日 2026-11-",
+   "| F-49 | 默认值分发基线 .andops-norms.json 口径成文并入默认值链路 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-align-norm-tiers；关闭日 2026-1",
+   "| F-62 | 目标机写操作三域分工收敛为单一正文，另一侧只留红线与指针 | align-target-write-domains-authority；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-align-target-writ",
+   "| F-104 | 旧名扫描面扩至 .dsh/andops.yaml / machines / deploy / cli，活跃面旧名清零 | widen-retired-name-scan；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25",
+   "| F-125 | agents-defaults.yaml 三读者断言改为真实读者，CLI 侧声明装配面权威并互指 | align-defaults-hosts-readers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-alig",
+   "| F-130 | skill-map §6.3 废弃缺口行补齐 D-22 台账锚 | record-env-abandon-gap-anchor；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-record-env-abandon-g",
+   "| F-144 | 入参说明义务升格为规范正文，skill-input-contract 降为指针 | relocate-input-note-rule；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-relocate-input-no",
+   "| D-33 | 已交付 | 规范类四层归属模型成文（内核 / 流程 / 默认值 / 项目扩展），作为通用性分层前置锚 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25-align-norm-tier"
+  ],
+  "cited_dirs": [
+   "2026-11-25-align-defaults-hosts-readers",
+   "2026-11-25-align-norm-tiers",
+   "2026-11-25-align-target-write-domains-authority",
+   "2026-11-25-record-env-abandon-gap-anchor",
+   "2026-11-25-relocate-input-note-rule",
+   "2026-11-25-widen-retired-name-scan"
+  ],
+  "cited_missing": [],
+  "n_rows": 10,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:118: | F-40 | 规范体系四层归属模型成文，business 层归入默认值层（根 §二 不再缺层） | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-1",
+   "issues:119: | F-47 | align-norm-tiers 计划按当前 master 重写并落地，未重复 W7 已修项 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/",
+   "issues:120: | F-48 | norms/ 根语义矛盾随四层布局消解（规范正文按层归位，根只留路由表） | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25",
+   "issues:121: | F-49 | 默认值分发基线 .andops-norms.json 口径成文并入默认值链路 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-",
+   "issues:122: | F-62 | 目标机写操作三域分工收敛为单一正文，另一侧只留红线与指针 | align-target-write-domains-authority；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archiv",
+   "issues:123: | F-104 | 旧名扫描面扩至 .dsh/andops.yaml / machines / deploy / cli，活跃面旧名清零 | widen-retired-name-scan；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 opens",
+   "issues:124: | F-125 | agents-defaults.yaml 三读者断言改为真实读者，CLI 侧声明装配面权威并互指 | align-defaults-hosts-readers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/c",
+   "issues:125: | F-130 | skill-map §6.3 废弃缺口行补齐 D-22 台账锚 | record-env-abandon-gap-anchor；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2",
+   "issues:126: | F-144 | 入参说明义务升格为规范正文，skill-input-contract 降为指针 | relocate-input-note-rule；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archiv",
+   "backlog:45: | D-33 | 已交付 | 规范类四层归属模型成文（内核 / 流程 / 默认值 / 项目扩展），作为通用性分层前置锚 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/arch"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:118: | F-40 | 规范体系四层归属模型成文，business 层归入默认值层（根 §二 不再缺层） | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-1; issues:119: | F-47 | align-norm-tiers 计划按当前 master 重写并落地，未重复 W7 已修项 | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/; issues:120: | F-48 | norms/ 根语义矛盾随四层布局消解（规范正文按层归位，根只留路由表） | align-norm-tiers；merge bd1bc6f3ef30a71a5c67837f3bb591c3493b8332；归档 openspec/changes/archive/2026-11-25"
+ },
+ {
+  "commit": "bef11ac6",
+  "full": "bef11ac6fc657a1dfc889ddfbf2839bd48ceb292",
+  "range": "1.2.0..HEAD",
+  "subject": "integrate: 20 change 迭代 clear-open-workitems 收口",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [
+   "2026-12-10-add-local-private-layout-default",
+   "2026-12-10-align-norm-authority-surface",
+   "2026-12-10-align-technical-upstream-anchors",
+   "2026-12-10-align-triad-reference-completeness",
+   "2026-12-10-budget-own-skill-surface",
+   "2026-12-10-clarify-priority-checker-window",
+   "2026-12-10-converge-glossary-term-admission",
+   "2026-12-10-fix-retired-ledger-and-schema",
+   "2026-12-10-harden-closeout-checkers",
+   "2026-12-10-harden-ledger-entry-freshness",
+   "2026-12-10-make-ruleset-reproducible",
+   "2026-12-10-raise-cli-node-baseline",
+   "2026-12-10-reanchor-product-name",
+   "2026-12-10-reassess-host-port-aaif",
+   "2026-12-10-record-local-test-rationale",
+   "2026-12-10-record-machine-preconditions",
+   "2026-12-10-refresh-norm-examples-and-footers",
+   "2026-12-10-separate-templates-from-norms",
+   "2026-12-10-trim-runs-volume-budget",
+   "2026-12-10-unify-norm-link-base"
+  ],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:208: | F-13 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | change=record-machine-preconditions；merge=bef11ac6；归档=openspec\\changes\\archive\\2026-12-10-record-machine-p",
+   "issues:209: | F-147 | 文章校验 skill 规范引用路径形态与基准声明并存：`skills/and-article-validate/SKILL.md:64` 以 skill 目录相 | change=unify-norm-link-base；merge=bef11ac6；归档=openspec\\ch",
+   "issues:210: | F-148 | 文档卫生（可复核的示例 / 时点失真）：`norms/AGENTS-skill.md:101` 的「[禁止] 维护第二份清单或 14 / 16 / 17 计数」 | change=refresh-norm-examples-and-footers；merge=bef11ac6；归",
+   "issues:211: | F-156 | CLI 自举安装器运行时基线声明允许已 EOL 的 Node：`engines: \">=18\"` 而 Node 18 已于 2025-04 EOL（2026-1 | change=raise-cli-node-baseline；merge=bef11ac6；归档=openspec",
+   "issues:212: | F-16 | 「本地跑测试是否合规」的论证未留痕（原论据「本地只有 agent 运行时」已从规范消失） | change=record-local-test-rationale；merge=bef11ac6；归档=openspec\\changes\\archive\\2026-12-10-recor",
+   "issues:213: | F-178 | 规范正文相对链接基址不统一：flow 文件内写 ./norms/core/...（仓根基址）与部分文件的 ../core/...（层内基址）并存，约 200 条 | change=unify-norm-link-base；merge=bef11ac6；归档=openspec\\ch",
+   "issues:214: | F-183 | 证据档案 runs/ 体积超预算：19,186,097 字节 / 2,496 件 > 12,582,912 字节（30 天净增 0 行） | change=trim-runs-volume-budget；merge=bef11ac6；归档=openspec\\changes\\arc",
+   "issues:215: | F-189 | close / reject 事件 payload 键名与各册 closed_header 不符：ledger-standards §十 给的通用映射（编号 / | change=harden-ledger-entry-freshness；merge=bef11ac6；归档=op",
+   "issues:216: | F-190 | retype 重放只落目标行、不改写他册行内交叉引用（悬空引用 checker 红），且 update 变更列白名单（状态 / 去向 / 评分 / 优先级）不含 | change=harden-ledger-entry-freshness；merge=bef11ac6；归档=op",
+   "issues:217: | F-191 | check_lifecycle_object_list.py 对冻结 C 实例不豁免：冻结快照按 §4.3 [禁止] 回改，但 checker 无参全查时对历史 | change=harden-closeout-checkers；merge=bef11ac6；归档=openspe",
+   "issues:218: | F-192 | naming 迭代引入 2 处术语对撞与词表 §四 新词准入自违约，design 面术语收敛亦未闭合（I-1：`通道` 在安全红线同节双义、机器键 `CARRI | change=converge-glossary-term-admission；merge=bef11ac6；归档",
+   "issues:219: | F-193 | docs-norms 本轮引入 2 条规范面确证（I-3：① 内容面取值闭集在 `AGENTS-docs.md` §1.8 与 `closeout-orches | change=align-norm-authority-surface；merge=bef11ac6；归档=ope",
+   "issues:220: | F-194 | docs-norms design 面两处上游锚失准（I-4：① `shared-engine` 上游锚称「引擎是 carrier 之一」并引 §7 旧标题，与 | change=align-technical-upstream-anchors；merge=bef11ac6；归档",
+   "issues:221: | F-195 | admission 本轮引入 2 条规范面确证（I-5：① 轻量白名单与阈值在 `AGENTS-workbench.md` §一 正文与 `agents-def | change=align-norm-authority-surface；merge=bef11ac6；归档=ope",
+   "issues:222: | F-196 | admission 两条归属 / 复述边界待裁（I-6：① `triggers:` 机械信号与根 `AGENTS.md` §六.1「触发条件仅 §二 维护」存在 | change=align-norm-authority-surface；merge=bef11ac6；归档=ope",
+   "issues:223: | F-197 | 存量三处规范面缺陷（I-7：① `retired-names.yaml` 的 `and-tidy` 项重复 `new` 键致解析错位、两条旧名（`and-env | change=fix-retired-ledger-and-schema；merge=bef11ac6；归档=op",
+   "issues:224: | F-198 | docs 文档卫生存量（I-9：6 处页脚 `版本` 非产品版本、3 处示例含个人绝对路径）。 | change=refresh-norm-examples-and-footers；merge=bef11ac6；归档=openspec\\changes\\archive\\2026-1",
+   "issues:225: | F-199 | naming 迭代 `test-plan.md` 的通过标准未逐项引用 R-5..R-7（以区间 R-1…R-8 与独立验收件承载），三件套引用完整性口径存在瑕 | change=align-triad-reference-completeness；merge=bef11ac6；",
+   "issues:226: | F-200 | checker 迭代计划表态 `e2e not_needed` 的确认人未具名（仅写「人确认：2026-12-09，建议理由采纳」），豁免留痕不完整（I-11） | change=align-triad-reference-completeness；merge=bef11ac6；",
+   "issues:227: | F-204 | 报告体例检查器未按报告类型分派：`check_report_schema.py --type integration --report <报告>` 套用了 qu | change=harden-closeout-checkers；merge=bef11ac6；归档=openspe",
+   "issues:228: | F-37 | `AGENTS-priority.md` §七纪律四「无机械校验阶段」与 §十「机械一致性由 checker 断言」存在字面张力（登记时点无即时校验 vs 收口 | change=clarify-priority-checker-window；merge=bef11ac6；归档=o",
+   "issues:229: | F-57 | 规则集不可复现：cache key 只含规范内容 + `SKILL.md` 哈希 + ISA_VERSION，不含抽出的规则集本身；报告无 ruleset 溯源 | change=make-ruleset-reproducible；merge=bef11ac6；归档=openspe",
+   "issues:230: | F-201 | 5 个 complete change 未归档：已按归档资格复判并归档 | admit bef11ac6；归档 add-benchmark-minimal-rerun / add-injection-policy-benchmark / rebuild-article-lates",
+   "issues:232: | F-203 | 目标机 10.126.126.1 恢复可达；admit T2 重跑 unit/systest/static 全 pass | admit bef11ac6；T2 证据 dev-notes/governance/20261210-133103/evidence/；2026-12-1",
+   "backlog:65: | D-30 | 已交付 | host 端口对照 AAIF 标准化重估：Agent Skills（SKILL.md 标准）已于 2026-10-22 由 Anthropic 捐入 Linux | change=reassess-host-port-aaif；merge=bef11ac6；归档=ope",
+   "backlog:66: | D-41 | 已交付 | 模版与规范分离——模版回归纯填空骨架（AI 照抄生成实例 + 门禁机械读取），结构权威 / 契约小节 / 判据收敛到规范侧单源；范围含 skill 报告模版（g | change=separate-templates-from-norms；merge=bef11ac6；",
+   "backlog:67: | D-43 | 已交付 | 产品命名重裁：`AndOps` 与展开式「AI native for DevOps」的取词关系观感差，且该取词会把 1.3 已撤下的 AI-native 身份叙 | change=reanchor-product-name；merge=bef11ac6；归档=opens",
+   "backlog:68: | D-45 | 已交付 | AndOps 自有 28 个 skill 加加载面预算与 checker——SKILL.md ≤3KB、description ≤200 字、reference | change=budget-own-skill-surface；merge=bef11ac6；归档=op",
+   "backlog:69: | D-49 | 已交付 | `norms/agents-defaults.yaml` layout 段补 `local_private` 条目——`.local/` 私有学习面兜底默认 + | change=add-local-private-layout-default；merge=bef11a",
+   "backlog:70: | D-51 | 已交付 | 台账条目前置复效与颗粒度约束——三面收束：① 「证据（短指针）」列无形态约束、登记 checker 无断言，台账结论不可机械复核（实测 233 条开放行中 19 | change=harden-ledger-entry-freshness；merge=bef11ac6；"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:208: | F-13 | 换测试机时「分支可达目标机」「目标机可跑入口」两条隐含前提未登记 | change=record-machine-preconditions；merge=bef11ac6；归档=openspec\\changes\\archive\\2026-12-10-record-machine-p; issues:209: | F-147 | 文章校验 skill 规范引用路径形态与基准声明并存：`skills/and-article-validate/SKILL.md:64` 以 skill 目录相 | change=unify-norm-link-base；merge=bef11ac6；归档=openspec\\ch; issues:210: | F-148 | 文档卫生（可复核的示例 / 时点失真）：`norms/AGENTS-skill.md:101` 的「[禁止] 维护第二份清单或 14 / 16 / 17 计数」 | change=refresh-norm-examples-and-footers；merge=bef11ac6；归"
+ },
+ {
+  "commit": "d7ab04f2",
+  "full": "d7ab04f2e716ca704640ded8d065d697851262f6",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/closeout-gate-shortcut'",
+  "sha_hits": [
+   "issues:144",
+   "issues:149",
+   "issues:181",
+   "backlog:46",
+   "backlog:47",
+   "backlog:48"
+  ],
+  "hit_lines": [
+   "| F-171 | 已交付：收口链接入临时资源零入库检测（check_stray_files 接线 + 引擎 stray_files + rubric fail-closed） | wire-temp-hygiene-into-closeout-gate（归档 openspec/changes/archive/2026-11-28-wire-temp-hyg",
+   "| F-132 | 已交付：收口链入口资格与增量实质判据（add-closeout-entry-eligibility） | add-closeout-entry-eligibility（归档 openspec/changes/archive/2026-11-28-add-closeout-entry-eligibility，merge d7ab04f2e7",
+   "| F-179 | check_stray_files / worktree_shell_clean 未接入收口套件 | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效，经人裁决 2026-12-09 放弃；其中 stray_files 半边已由 wire-temp-hygiene-into-cl",
+   "| D-16 | 已交付 | 已交付：非程序改动短路测试与环境链（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca7046",
+   "| D-17 | 已交付 | 已交付：admit T2 同树短路 / 覆盖口径（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e71",
+   "| D-18 | 已交付 | 已交付：准入三件套语义复判指纹承继（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-program，merge d7ab04f2e716ca7046"
+  ],
+  "cited_dirs": [
+   "2026-11-28-add-closeout-entry-eligibility",
+   "2026-11-28-skip-tests-for-non-program",
+   "2026-11-28-wire-temp-hygiene-into-closeout-gate"
+  ],
+  "cited_missing": [],
+  "n_rows": 6,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:144: | F-171 | 已交付：收口链接入临时资源零入库检测（check_stray_files 接线 + 引擎 stray_files + rubric fail-closed） | wire-temp-hygiene-into-closeout-gate（归档 openspec/changes/ar",
+   "issues:149: | F-132 | 已交付：收口链入口资格与增量实质判据（add-closeout-entry-eligibility） | add-closeout-entry-eligibility（归档 openspec/changes/archive/2026-11-28-add-closeout-entr",
+   "issues:181: | F-179 | check_stray_files / worktree_shell_clean 未接入收口套件 | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效，经人裁决 2026-12-09 放弃；其中 stray_files ",
+   "backlog:46: | D-16 | 已交付 | 已交付：非程序改动短路测试与环境链（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-pr",
+   "backlog:47: | D-17 | 已交付 | 已交付：admit T2 同树短路 / 覆盖口径（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for",
+   "backlog:48: | D-18 | 已交付 | 已交付：准入三件套语义复判指纹承继（skip-tests-for-non-program） | skip-tests-for-non-program（归档 openspec/changes/archive/2026-11-28-skip-tests-for-non-pr"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:144: | F-171 | 已交付：收口链接入临时资源零入库检测（check_stray_files 接线 + 引擎 stray_files + rubric fail-closed） | wire-temp-hygiene-into-closeout-gate（归档 openspec/changes/ar; issues:149: | F-132 | 已交付：收口链入口资格与增量实质判据（add-closeout-entry-eligibility） | add-closeout-entry-eligibility（归档 openspec/changes/archive/2026-11-28-add-closeout-entr; issues:181: | F-179 | check_stray_files / worktree_shell_clean 未接入收口套件 | 拒绝理由：承接批次 2026.12.05-converge-ledger-delivery-chain 失效，经人裁决 2026-12-09 放弃；其中 stray_files "
+ },
+ {
+  "commit": "dbb8890d",
+  "full": "dbb8890db3110cf6744accdf92f6ee12679c3684",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/entry-contract-convergence'",
+  "sha_hits": [
+   "issues:107",
+   "issues:108",
+   "issues:109",
+   "issues:110",
+   "issues:111"
+  ],
+  "hit_lines": [
+   "| F-59 | 目标机 Job 执行树快照与脏树拒提交落地，入口契约套件目标机 fail=0 | guard-job-worktree-snapshot；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-guard-job-worktree-snapshot；关闭日 2026-11-25 | 202",
+   "| F-89 | deploy port 稳定契约与入口实况对齐（7 必备 + 2 可选 / 暴露 8） | sync-deploy-port-verbs；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-sync-deploy-port-verbs；证据指针 docs/architecture/sy",
+   "| F-99 | wait / test --collect 帮助面与 --branch 派生口径补齐（detached 树提示） | document-async-verbs-and-ns-derivation；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-document-async-verb",
+   "| F-131 | 组 (17) 沙箱钉入与拒跑假绿守卫落地，目标机套件 pass=294 fail=0 | pin-contract-test17-evidence-sandbox；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-pin-contract-test17-evidence-sandb",
+   "| F-162 | 入口契约 17 系断言与实现对拍完成，目标机套件 pass=294 fail=0 | fix-entry-contract-dup-assertions；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-fix-entry-contract-dup-assertions；关闭日 2"
+  ],
+  "cited_dirs": [
+   "2026-11-25-document-async-verbs-and-ns-derivation",
+   "2026-11-25-fix-entry-contract-dup-assertions",
+   "2026-11-25-guard-job-worktree-snapshot",
+   "2026-11-25-pin-contract-test17-evidence-sandbox",
+   "2026-11-25-sync-deploy-port-verbs"
+  ],
+  "cited_missing": [],
+  "n_rows": 5,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:107: | F-59 | 目标机 Job 执行树快照与脏树拒提交落地，入口契约套件目标机 fail=0 | guard-job-worktree-snapshot；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-guard-job-worktree",
+   "issues:108: | F-89 | deploy port 稳定契约与入口实况对齐（7 必备 + 2 可选 / 暴露 8） | sync-deploy-port-verbs；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-sync-deploy-port-v",
+   "issues:109: | F-99 | wait / test --collect 帮助面与 --branch 派生口径补齐（detached 树提示） | document-async-verbs-and-ns-derivation；merge dbb8890d；归档 openspec/changes/archive/",
+   "issues:110: | F-131 | 组 (17) 沙箱钉入与拒跑假绿守卫落地，目标机套件 pass=294 fail=0 | pin-contract-test17-evidence-sandbox；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-pin-",
+   "issues:111: | F-162 | 入口契约 17 系断言与实现对拍完成，目标机套件 pass=294 fail=0 | fix-entry-contract-dup-assertions；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-fix-entry"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:107: | F-59 | 目标机 Job 执行树快照与脏树拒提交落地，入口契约套件目标机 fail=0 | guard-job-worktree-snapshot；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-guard-job-worktree; issues:108: | F-89 | deploy port 稳定契约与入口实况对齐（7 必备 + 2 可选 / 暴露 8） | sync-deploy-port-verbs；merge dbb8890d；归档 openspec/changes/archive/2026-11-25-sync-deploy-port-v; issues:109: | F-99 | wait / test --collect 帮助面与 --branch 派生口径补齐（detached 树提示） | document-async-verbs-and-ns-derivation；merge dbb8890d；归档 openspec/changes/archive/"
+ },
+ {
+  "commit": "dcaacc73",
+  "full": "dcaacc7303bab2e48885f863d74c9357ce75cd1b",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/skill-contract-alignment'",
+  "sha_hits": [
+   "issues:102",
+   "issues:103",
+   "issues:104",
+   "issues:105",
+   "issues:106"
+  ],
+  "hit_lines": [
+   "| F-122 | SKILL.md 复述 norms 正文的义务句已删并补指针，and-article-validate 判定权威回归 AGENTS-article.md（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/20",
+   "| F-124 | 入参绑定路径基准两说已消：仓库根基准单权威承载于 AGENTS-skill.md §三，契约侧 ../ 示例改反例（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/2026-11-24-dedupe-inp",
+   "| F-126 | 入参表产物形态规则已上移 AGENTS-skill.md §三、契约侧降指针，规则权威回归规范层（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/2026-11-24-dedupe-input-contra",
+   "| F-127 | 「入参表上方一行说明」缓解条款守卫 I6d 已落地，不变量配齐确定性校验（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/2026-11-24-dedupe-input-contract-judgments",
+   "| F-145 | skill-input-contract.md 解析段判据复述降为 AGENTS-skill.md §三 指针，示例表「判定」列改「预期判定（由 norms §三 派生）」 | dedupe-input-contract-judgments（归档 openspec/changes/archive/2026-11-24-dedupe-inp"
+  ],
+  "cited_dirs": [
+   "2026-11-24-dedupe-input-contract-judgments"
+  ],
+  "cited_missing": [],
+  "n_rows": 5,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:102: | F-122 | SKILL.md 复述 norms 正文的义务句已删并补指针，and-article-validate 判定权威回归 AGENTS-article.md（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（",
+   "issues:103: | F-124 | 入参绑定路径基准两说已消：仓库根基准单权威承载于 AGENTS-skill.md §三，契约侧 ../ 示例改反例（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes",
+   "issues:104: | F-126 | 入参表产物形态规则已上移 AGENTS-skill.md §三、契约侧降指针，规则权威回归规范层（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/",
+   "issues:105: | F-127 | 「入参表上方一行说明」缓解条款守卫 I6d 已落地，不变量配齐确定性校验（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/2026-11-24-d",
+   "issues:106: | F-145 | skill-input-contract.md 解析段判据复述降为 AGENTS-skill.md §三 指针，示例表「判定」列改「预期判定（由 norms §三 派生）」 | dedupe-input-contract-judgments（归档 openspec/changes"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:102: | F-122 | SKILL.md 复述 norms 正文的义务句已删并补指针，and-article-validate 判定权威回归 AGENTS-article.md（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（; issues:103: | F-124 | 入参绑定路径基准两说已消：仓库根基准单权威承载于 AGENTS-skill.md §三，契约侧 ../ 示例改反例（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes; issues:104: | F-126 | 入参表产物形态规则已上移 AGENTS-skill.md §三、契约侧降指针，规则权威回归规范层（e9b825a6 实施 + 本 change 验证闭环） | dedupe-input-contract-judgments（归档 openspec/changes/archive/"
+ },
+ {
+  "commit": "e165e12f",
+  "full": "e165e12fe9e3fd54caa58ef1bbb193a5be2a732b",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/checker-consistency'",
+  "sha_hits": [
+   "issues:198",
+   "issues:199",
+   "issues:200",
+   "issues:201",
+   "issues:202",
+   "issues:203",
+   "issues:204"
+  ],
+  "hit_lines": [
+   "| F-112 | 已修复：根 `AGENTS.md` §六.2 新增分派「规范 / 标准 / skill 文件为文件修订号（x.y）+ 结尾必备」与 `skills/**/SKILL.md` 实况冲突：28/28 用 frontmatter `version: x.y.z`，结尾「最后更新」仅 3/28（其中 2 份另写 `**版本** | change ",
+   "| F-146 | 已修复：计数一致性检查硬编码路径与措辞耦合：本轮新增的计数断言（`RE_SKILL_COUNT` `skills/_shared/tests/check_norms.py:107`、`check_skill_count_consistency` `:570-596`）写死声明文件 `docs/reference/mod | change ",
+   "| F-169 | 已修复：norms_resolver.py docstring 旧层名滞后：_find_norm 的 docstring（:68-70）仍写层目录「core / flow / defaults」，实际逻辑已迁移四层口径（:76 搜索序为 core / flow / team）——注释滞后于实现，低代价修正 | change `guard-",
+   "| F-177 | 已修复：check_report_schema.py 的 governance 模板模式（--type governance）存在 11 条既有 schema↔模板表头漂移：治理 / 废弃报告的结果节校验会连带受影响 | change `align-governance-report-shape`（归档 `openspec/changes",
+   "| F-42 | 已修复：准出侧内容面 `design-audit.md` 将「docs 为参照系」判 N/A 并误用 F-14 先例（F-14 实为内容面路由缺两审计） | change `define-audit-face-applicability`（归档 `openspec/changes/archive/2026-12-10-define-audi",
+   "| F-58 | 已修复：机器取值口径只覆盖 change 工件、未覆盖 spec：`AGENTS-deploy.md` §九 标题即「change 工件的机器取值口径」，机械信号只扫 proposal / design / tasks | change `extend-machine-pin-scope`（归档 `openspec/changes/arch",
+   "| F-106 | 已修未动：改名后正文残留旧事实（本轮内容面审计发现）：`AGENTS-skill.md:22` 示例把 `and-machine-provision` 的动作段写作 `manage`（应为 `provision`） | 已修未动：迭代 2026.12.09-checker-consistency 交接单明示本项不纳入（规范计数与示例已随前"
+  ],
+  "cited_dirs": [
+   "2026-12-10-align-governance-report-shape",
+   "2026-12-10-define-audit-face-applicability",
+   "2026-12-10-extend-machine-pin-scope",
+   "2026-12-10-guard-norm-fact-claims"
+  ],
+  "cited_missing": [],
+  "n_rows": 7,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:198: | F-112 | 已修复：根 `AGENTS.md` §六.2 新增分派「规范 / 标准 / skill 文件为文件修订号（x.y）+ 结尾必备」与 `skills/**/SKILL.md` 实况冲突：28/28 用 frontmatter `version: x.y.z`，结尾「最后更新」仅 3",
+   "issues:199: | F-146 | 已修复：计数一致性检查硬编码路径与措辞耦合：本轮新增的计数断言（`RE_SKILL_COUNT` `skills/_shared/tests/check_norms.py:107`、`check_skill_count_consistency` `:570-596`）写死声明文件",
+   "issues:200: | F-169 | 已修复：norms_resolver.py docstring 旧层名滞后：_find_norm 的 docstring（:68-70）仍写层目录「core / flow / defaults」，实际逻辑已迁移四层口径（:76 搜索序为 core / flow / team）——",
+   "issues:201: | F-177 | 已修复：check_report_schema.py 的 governance 模板模式（--type governance）存在 11 条既有 schema↔模板表头漂移：治理 / 废弃报告的结果节校验会连带受影响 | change `align-governance-repo",
+   "issues:202: | F-42 | 已修复：准出侧内容面 `design-audit.md` 将「docs 为参照系」判 N/A 并误用 F-14 先例（F-14 实为内容面路由缺两审计） | change `define-audit-face-applicability`（归档 `openspec/changes/",
+   "issues:203: | F-58 | 已修复：机器取值口径只覆盖 change 工件、未覆盖 spec：`AGENTS-deploy.md` §九 标题即「change 工件的机器取值口径」，机械信号只扫 proposal / design / tasks | change `extend-machine-pin-sc",
+   "issues:204: | F-106 | 已修未动：改名后正文残留旧事实（本轮内容面审计发现）：`AGENTS-skill.md:22` 示例把 `and-machine-provision` 的动作段写作 `manage`（应为 `provision`） | 已修未动：迭代 2026.12.09-checker-con"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:198: | F-112 | 已修复：根 `AGENTS.md` §六.2 新增分派「规范 / 标准 / skill 文件为文件修订号（x.y）+ 结尾必备」与 `skills/**/SKILL.md` 实况冲突：28/28 用 frontmatter `version: x.y.z`，结尾「最后更新」仅 3; issues:199: | F-146 | 已修复：计数一致性检查硬编码路径与措辞耦合：本轮新增的计数断言（`RE_SKILL_COUNT` `skills/_shared/tests/check_norms.py:107`、`check_skill_count_consistency` `:570-596`）写死声明文件; issues:200: | F-169 | 已修复：norms_resolver.py docstring 旧层名滞后：_find_norm 的 docstring（:68-70）仍写层目录「core / flow / defaults」，实际逻辑已迁移四层口径（:76 搜索序为 core / flow / team）——"
+ },
+ {
+  "commit": "e407c563",
+  "full": "e407c563aba5bbea69b1b52403bfe747fb28ebf8",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/deploy-entry-family'",
+  "sha_hits": [
+   "issues:145",
+   "issues:146",
+   "issues:147",
+   "issues:148"
+  ],
+  "hit_lines": [
+   "| F-02 | 已交付：入口迭代解析支持声明制迭代入参（align-entry-iteration-parse） | align-entry-iteration-parse（归档 openspec/changes/archive/2026-11-28-align-entry-iteration-parse，merge e407c563aba5bbea69b",
+   "| F-33 | 已交付：入口 prune 覆盖契约测试 ns 泄漏（prune-contract-ns） | prune-contract-ns（归档 openspec/changes/archive/2026-11-28-prune-contract-ns，merge e407c563aba5bbea69b1b52403bfe747fb28ebf8） |",
+   "| F-10 | 已交付：dev-notes/README 总账改写为声明制口径（refresh-dev-notes-ledger） | refresh-dev-notes-ledger（归档 openspec/changes/archive/2026-11-28-refresh-dev-notes-ledger，merge e407c563aba5bbea",
+   "| F-53 | 已交付：入口暴露 prune 动词与候选判据（add-entry-prune-verb） | add-entry-prune-verb（归档 openspec/changes/archive/2026-11-28-add-entry-prune-verb，merge e407c563aba5bbea69b1b52403bfe747fb28e"
+  ],
+  "cited_dirs": [
+   "2026-11-28-add-entry-prune-verb",
+   "2026-11-28-align-entry-iteration-parse",
+   "2026-11-28-prune-contract-ns",
+   "2026-11-28-refresh-dev-notes-ledger"
+  ],
+  "cited_missing": [],
+  "n_rows": 4,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:145: | F-02 | 已交付：入口迭代解析支持声明制迭代入参（align-entry-iteration-parse） | align-entry-iteration-parse（归档 openspec/changes/archive/2026-11-28-align-entry-iteration-p",
+   "issues:146: | F-33 | 已交付：入口 prune 覆盖契约测试 ns 泄漏（prune-contract-ns） | prune-contract-ns（归档 openspec/changes/archive/2026-11-28-prune-contract-ns，merge e407c563aba5b",
+   "issues:147: | F-10 | 已交付：dev-notes/README 总账改写为声明制口径（refresh-dev-notes-ledger） | refresh-dev-notes-ledger（归档 openspec/changes/archive/2026-11-28-refresh-dev-notes",
+   "issues:148: | F-53 | 已交付：入口暴露 prune 动词与候选判据（add-entry-prune-verb） | add-entry-prune-verb（归档 openspec/changes/archive/2026-11-28-add-entry-prune-verb，merge e407c56"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:145: | F-02 | 已交付：入口迭代解析支持声明制迭代入参（align-entry-iteration-parse） | align-entry-iteration-parse（归档 openspec/changes/archive/2026-11-28-align-entry-iteration-p; issues:146: | F-33 | 已交付：入口 prune 覆盖契约测试 ns 泄漏（prune-contract-ns） | prune-contract-ns（归档 openspec/changes/archive/2026-11-28-prune-contract-ns，merge e407c563aba5b; issues:147: | F-10 | 已交付：dev-notes/README 总账改写为声明制口径（refresh-dev-notes-ledger） | refresh-dev-notes-ledger（归档 openspec/changes/archive/2026-11-28-refresh-dev-notes"
+ },
+ {
+  "commit": "ecf0a8fb",
+  "full": "ecf0a8fb60f61f2a20cb2cd3d654d25cd065d155",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/docs-restructure'",
+  "sha_hits": [],
+  "hit_lines": [],
+  "cited_dirs": [],
+  "cited_missing": [],
+  "n_rows": 0,
+  "verdict": "无台账引用",
+  "all_hits": [],
+  "cited_unresolved": [],
+  "final": "人工核",
+  "final_evidence": ""
+ },
+ {
+  "commit": "f6f0e668",
+  "full": "f6f0e668afb3324ec5eea74d88ef260d5357aafa",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/reclaim-and-fingerprint-scope'",
+  "sha_hits": [
+   "issues:80",
+   "issues:81"
+  ],
+  "hit_lines": [
+   "| F-38 | 目标机/本机已合并载体带不可还原件时的合法清理通道缺口清零：9.2 活锁断开演练在真实对象上完成（本地 git worktree list 只剩当前会话树 + master、目标机只剩 master + 授权保留集），真实删除逐对象授权执行（实测对象数 4：2 本地树 + 2 目标机 ref，全部可回收，逐条 path/proof/尖端 S",
+   "| F-94 | DSH 会话「只归档不删除」红线前提更新落地：tidy 可经宿主 delete_session 删已归档会话（前置已归档 + 代码工作已入 git + dry_run 预览 + 批清单一次授权）；已归档会话删除改批量清单 + 一次授权 + 逐条复验；session-live/blocked-host 重试口径可判定（记因 + 下一轮自动复查"
+  ],
+  "cited_dirs": [
+   "2026-11-21-converge-unclean-target-worktree-reclaim",
+   "2026-11-21-upgrade-session-delete-channel"
+  ],
+  "cited_missing": [],
+  "n_rows": 2,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:80: | F-38 | 目标机/本机已合并载体带不可还原件时的合法清理通道缺口清零：9.2 活锁断开演练在真实对象上完成（本地 git worktree list 只剩当前会话树 + master、目标机只剩 master + 授权保留集），真实删除逐对象授权执行（实测对象数 4：2 本地树 + 2 目标",
+   "issues:81: | F-94 | DSH 会话「只归档不删除」红线前提更新落地：tidy 可经宿主 delete_session 删已归档会话（前置已归档 + 代码工作已入 git + dry_run 预览 + 批清单一次授权）；已归档会话删除改批量清单 + 一次授权 + 逐条复验；session-live/blo"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:80: | F-38 | 目标机/本机已合并载体带不可还原件时的合法清理通道缺口清零：9.2 活锁断开演练在真实对象上完成（本地 git worktree list 只剩当前会话树 + master、目标机只剩 master + 授权保留集），真实删除逐对象授权执行（实测对象数 4：2 本地树 + 2 目标; issues:81: | F-94 | DSH 会话「只归档不删除」红线前提更新落地：tidy 可经宿主 delete_session 删已归档会话（前置已归档 + 代码工作已入 git + dry_run 预览 + 批清单一次授权）；已归档会话删除改批量清单 + 一次授权 + 逐条复验；session-live/blo"
+ },
+ {
+  "commit": "f7eadd5c",
+  "full": "f7eadd5c6461106030e0f38bc13ad805f447dbe1",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/ledger-reliability-norm-surface'",
+  "sha_hits": [
+   "issues:96",
+   "issues:97",
+   "issues:98",
+   "issues:99",
+   "issues:100",
+   "issues:101"
+  ],
+  "hit_lines": [
+   "| F-114 | AGENTS-docs.md §1.8 关闭归口语义点收敛：写动作枚举补「关闭归口 admit（归档阶段批量 + and-workitem-close 单件通道）」，与四 skill 枚举的主体冲突消除 | converge-ledger-close-owner-wording（归档 openspec/changes/archive/20",
+   "| F-116 | 三份随包标准复述的台账参与口径降为 AGENTS-docs.md §1.8 指针（integration-standards / verify-standards / ledger-contract 三处），四处副本漂移面消除 | dedupe-ledger-participation-restatement（归档 openspec/ch",
+   "| F-134 | AGENTS-docs.md §1.8 回写台账投影口径（事实面 = events 事件流、两本 md 只读投影、committer = ledger CLI），layout.dev_notes 补 ledger/ 与 raw/ 落点 | align-norm-surface-with-ledger-projection（归档 opens",
+   "| F-135 | governance-standards.md 瘦身红线复述句降为 AGENTS-deploy.md §八 指针，该段只留治理轮执行面 | align-norm-surface-with-ledger-projection（归档 openspec/changes/archive/2026-11-24-align-norm-surface-",
+   "| F-136 | AGENTS-priority.md 模态 [可] 改 [推荐]，回归 [必须] / [禁止] / [推荐] 三档闭集 | align-norm-surface-with-ledger-projection（归档 openspec/changes/archive/2026-11-24-align-norm-surface-with-led",
+   "| F-140 | append 即渲染主体缺陷已由 ledger-write-chain 覆盖（本迭代 6 条 append 后 precommit 全绿实证），本 change 补 ledger-standards.md §十 payload 必含「编号」键注记，验证性关闭 | fix-ledger-append-render（归档 openspec/c"
+  ],
+  "cited_dirs": [
+   "2026-11-24-align-norm-surface-with-ledger-projection",
+   "2026-11-24-converge-ledger-close-owner-wording",
+   "2026-11-24-dedupe-ledger-participation-restatement",
+   "2026-11-24-fix-ledger-append-render"
+  ],
+  "cited_missing": [],
+  "n_rows": 6,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:96: | F-114 | AGENTS-docs.md §1.8 关闭归口语义点收敛：写动作枚举补「关闭归口 admit（归档阶段批量 + and-workitem-close 单件通道）」，与四 skill 枚举的主体冲突消除 | converge-ledger-close-owner-wording（",
+   "issues:97: | F-116 | 三份随包标准复述的台账参与口径降为 AGENTS-docs.md §1.8 指针（integration-standards / verify-standards / ledger-contract 三处），四处副本漂移面消除 | dedupe-ledger-participat",
+   "issues:98: | F-134 | AGENTS-docs.md §1.8 回写台账投影口径（事实面 = events 事件流、两本 md 只读投影、committer = ledger CLI），layout.dev_notes 补 ledger/ 与 raw/ 落点 | align-norm-surface-w",
+   "issues:99: | F-135 | governance-standards.md 瘦身红线复述句降为 AGENTS-deploy.md §八 指针，该段只留治理轮执行面 | align-norm-surface-with-ledger-projection（归档 openspec/changes/archive/",
+   "issues:100: | F-136 | AGENTS-priority.md 模态 [可] 改 [推荐]，回归 [必须] / [禁止] / [推荐] 三档闭集 | align-norm-surface-with-ledger-projection（归档 openspec/changes/archive/2026-11-",
+   "issues:101: | F-140 | append 即渲染主体缺陷已由 ledger-write-chain 覆盖（本迭代 6 条 append 后 precommit 全绿实证），本 change 补 ledger-standards.md §十 payload 必含「编号」键注记，验证性关闭 | fix-ledg"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:96: | F-114 | AGENTS-docs.md §1.8 关闭归口语义点收敛：写动作枚举补「关闭归口 admit（归档阶段批量 + and-workitem-close 单件通道）」，与四 skill 枚举的主体冲突消除 | converge-ledger-close-owner-wording（; issues:97: | F-116 | 三份随包标准复述的台账参与口径降为 AGENTS-docs.md §1.8 指针（integration-standards / verify-standards / ledger-contract 三处），四处副本漂移面消除 | dedupe-ledger-participat; issues:98: | F-134 | AGENTS-docs.md §1.8 回写台账投影口径（事实面 = events 事件流、两本 md 只读投影、committer = ledger CLI），layout.dev_notes 补 ledger/ 与 raw/ 落点 | align-norm-surface-w"
+ },
+ {
+  "commit": "fa2a2984",
+  "full": "fa2a2984f885db74edc2ed8641b6513461ac59e7",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/reclaim-chain-closure'",
+  "sha_hits": [
+   "issues:112",
+   "issues:113",
+   "issues:114",
+   "issues:115",
+   "issues:116"
+  ],
+  "hit_lines": [
+   "| F-85 | 目标机盘点覆盖 detached 工作树与非注册目录（未观测记因） | enumerate-target-detached-worktrees；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-enumerate-target-detached-worktrees；关闭日 2026-",
+   "| F-87 | 回收授权单元 = 工作树 + 其 checkout 分支 ref，一次授权、先树后 ref | close-residue-ref-loop；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-close-residue-ref-loop；关闭日 2026-11-25 | 2026-1",
+   "| F-141 | 目标机基线对齐入回收前置，-d 假拒拆 baseline-stale / unmerged 两态 | fix-target-reclaim-baseline；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-fix-target-reclaim-baseline；目标机真实未合并对",
+   "| F-157 | DSH 会话扫描补孤儿目录并逐类记因，消除静默缺行 | fix-dsh-scan-miss-reason；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-fix-dsh-scan-miss-reason；关闭日 2026-11-25 | 2026-11-25 |",
+   "| F-158 | 目标机 bare 仓 stash 双源盘点与 restorable 判据（排除 refs/stash） | scan-target-stash-inventory；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-scan-target-stash-inventory；关闭日 20"
+  ],
+  "cited_dirs": [
+   "2026-11-25-close-residue-ref-loop",
+   "2026-11-25-enumerate-target-detached-worktrees",
+   "2026-11-25-fix-dsh-scan-miss-reason",
+   "2026-11-25-fix-target-reclaim-baseline",
+   "2026-11-25-scan-target-stash-inventory"
+  ],
+  "cited_missing": [],
+  "n_rows": 5,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:112: | F-85 | 目标机盘点覆盖 detached 工作树与非注册目录（未观测记因） | enumerate-target-detached-worktrees；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-enumerate-targe",
+   "issues:113: | F-87 | 回收授权单元 = 工作树 + 其 checkout 分支 ref，一次授权、先树后 ref | close-residue-ref-loop；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-close-residue-re",
+   "issues:114: | F-141 | 目标机基线对齐入回收前置，-d 假拒拆 baseline-stale / unmerged 两态 | fix-target-reclaim-baseline；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-fix-tar",
+   "issues:115: | F-157 | DSH 会话扫描补孤儿目录并逐类记因，消除静默缺行 | fix-dsh-scan-miss-reason；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-fix-dsh-scan-miss-reason；关闭日 2026",
+   "issues:116: | F-158 | 目标机 bare 仓 stash 双源盘点与 restorable 判据（排除 refs/stash） | scan-target-stash-inventory；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-scan"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:112: | F-85 | 目标机盘点覆盖 detached 工作树与非注册目录（未观测记因） | enumerate-target-detached-worktrees；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-enumerate-targe; issues:113: | F-87 | 回收授权单元 = 工作树 + 其 checkout 分支 ref，一次授权、先树后 ref | close-residue-ref-loop；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-close-residue-re; issues:114: | F-141 | 目标机基线对齐入回收前置，-d 假拒拆 baseline-stale / unmerged 两态 | fix-target-reclaim-baseline；merge fa2a2984；归档 openspec/changes/archive/2026-11-25-fix-tar"
+ },
+ {
+  "commit": "ff1a2df8",
+  "full": "ff1a2df8aede972938a45ef89af68ea3660e318e",
+  "range": "1.2.0..HEAD",
+  "subject": "Merge branch 'feature/docs-norms-conformance'",
+  "sha_hits": [
+   "issues:192",
+   "issues:193",
+   "issues:194",
+   "issues:195",
+   "issues:196",
+   "issues:197"
+  ],
+  "hit_lines": [
+   "| F-14 | 已修复：内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | change `complete-content-face-routing`（归档 `openspec/changes/archive/2026-12-10-complete-conten",
+   "| F-154 | 已修复：技术方案五篇（本轮由平铺迁入 `docs/technical/<topic>/`）未满足 `norms/AGENTS-docs.md` §1.7 两项写作义务：① 缺「决策摘要」组成——5 篇 README 均无该组成，`docs/technical` 全域检索「决策」零命中，关键决策散布正文（如 mode-s | change ",
+   "| F-155 | 已修复：host 落点目录名不合规：本轮由 `docs/user-guide/windows-nginx-frontdoor.md` 迁入的 `dev-notes/host/windows-frontdoor/` 目录名为主题标签而非 `<hostname>` 形态，文件头自标「host 标签 `windows-fro | change ",
+   "| F-113 | 已修复：`AGENTS-priority.md` §一 仍写「数值（权重、分带切线、取数上限）」，与同文件 §六「全量展示、`pick_n` 只作推荐批次提示位、无硬上限」及 `agents-defaults.yaml` 注释（`pick_n` 非过滤）冲突——同一 `pick_n` 两说 | change `align-priority",
+   "| F-110 | 已修复：产品 tag 命名与规范文本不符：规范要求 `v<主>.<次>.<补>`，实际 tag 为无前缀 `1.0.0` / `1.1.0` / `1.2.0`（annotated），且 `compatibility.md` §7 同表「载体列 `v<…>`」与「历史映射现行名 `1.0.0…`」自相矛盾（报告引用作兼 | change ",
+   "| F-111 | 已修复：`docs/user-guide/windows-nginx-frontdoor.md` 页脚版本错标 `1.2.0`：按 `AGENTS-docs.md` §1.4「版本 = 该文档最后一次内容变更所属的发布」，该篇最后正文变更在 `2e8435b9`（2026-11-07，属 1.1.0），`00a0753 | change "
+  ],
+  "cited_dirs": [
+   "2026-12-10-align-host-doc-placement",
+   "2026-12-10-align-priority-pick-n-wording",
+   "2026-12-10-align-product-tag-naming",
+   "2026-12-10-complete-content-face-routing",
+   "2026-12-10-conform-technical-doc-obligations"
+  ],
+  "cited_missing": [],
+  "n_rows": 6,
+  "verdict": "闭环候选",
+  "all_hits": [
+   "issues:192: | F-14 | 已修复：内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | change `complete-content-face-routing`（归档 `openspec/changes/arch",
+   "issues:193: | F-154 | 已修复：技术方案五篇（本轮由平铺迁入 `docs/technical/<topic>/`）未满足 `norms/AGENTS-docs.md` §1.7 两项写作义务：① 缺「决策摘要」组成——5 篇 README 均无该组成，`docs/technical` 全域检索「决策」零",
+   "issues:194: | F-155 | 已修复：host 落点目录名不合规：本轮由 `docs/user-guide/windows-nginx-frontdoor.md` 迁入的 `dev-notes/host/windows-frontdoor/` 目录名为主题标签而非 `<hostname>` 形态，文件头自标「",
+   "issues:195: | F-113 | 已修复：`AGENTS-priority.md` §一 仍写「数值（权重、分带切线、取数上限）」，与同文件 §六「全量展示、`pick_n` 只作推荐批次提示位、无硬上限」及 `agents-defaults.yaml` 注释（`pick_n` 非过滤）冲突——同一 `pick_",
+   "issues:196: | F-110 | 已修复：产品 tag 命名与规范文本不符：规范要求 `v<主>.<次>.<补>`，实际 tag 为无前缀 `1.0.0` / `1.1.0` / `1.2.0`（annotated），且 `compatibility.md` §7 同表「载体列 `v<…>`」与「历史映射现行名 ",
+   "issues:197: | F-111 | 已修复：`docs/user-guide/windows-nginx-frontdoor.md` 页脚版本错标 `1.2.0`：按 `AGENTS-docs.md` §1.4「版本 = 该文档最后一次内容变更所属的发布」，该篇最后正文变更在 `2e8435b9`（2026-11-"
+  ],
+  "cited_unresolved": [],
+  "final": "闭环",
+  "final_evidence": "issues:192: | F-14 | 已修复：内容面路由缺 `and-implementation-audit` / `and-upstream-audit`，且未记录是有意排除还是漏接 | change `complete-content-face-routing`（归档 `openspec/changes/arch; issues:193: | F-154 | 已修复：技术方案五篇（本轮由平铺迁入 `docs/technical/<topic>/`）未满足 `norms/AGENTS-docs.md` §1.7 两项写作义务：① 缺「决策摘要」组成——5 篇 README 均无该组成，`docs/technical` 全域检索「决策」零; issues:194: | F-155 | 已修复：host 落点目录名不合规：本轮由 `docs/user-guide/windows-nginx-frontdoor.md` 迁入的 `dev-notes/host/windows-frontdoor/` 目录名为主题标签而非 `<hostname>` 形态，文件头自标「"
+ }
+]

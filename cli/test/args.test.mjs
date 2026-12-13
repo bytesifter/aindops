@@ -20,6 +20,29 @@ test("init 拒绝批量 / dry-run / json / force-agents 参数", () => {
   }
 });
 
+test("init 拒绝固化档参数（--solidify / --no-solidify / --push 仅限 update）", () => {
+  for (const flag of ["--solidify", "--no-solidify", "--push"]) {
+    assert.throws(() => parses(["init", flag]), UsageError, flag);
+  }
+});
+
+test("update 固化档参数：默认 solidify=true / push=false，--no-solidify 关闭，--push 显式开", () => {
+  const defaults = parses(["update"]);
+  assert.equal(defaults.solidify, true);
+  assert.equal(defaults.push, false);
+  const noSolidify = parses(["update", "--no-solidify"]);
+  assert.equal(noSolidify.solidify, false);
+  const solidify = parses(["update", "--solidify"]);
+  assert.equal(solidify.solidify, true);
+  const push = parses(["update", "--push"]);
+  assert.equal(push.push, true);
+  const both = parses(["update", "--all", "--no-solidify", "--push"]);
+  assert.equal(both.solidify, false);
+  assert.equal(both.push, true);
+  // 布尔档不接受 = 值
+  assert.throws(() => parses(["update", "--push=true"]), /不接受 = 值/);
+});
+
 test("--include-worktrees 无 --all 报错", () => {
   assert.throws(() => parses(["update", "--include-worktrees"]), /只能与 --all/);
 });

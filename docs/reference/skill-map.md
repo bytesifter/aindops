@@ -198,5 +198,5 @@
 | 治理 | [`AGENTS-priority`](../../norms/flow/AGENTS-priority.md) §七 | [`ledger-contract`](../../norms/core/ledger-contract.md) |
 | 发布 / 运营 | 未建 | 未建 |
 
-**最后更新**：2026-12-09
+**最后更新**：2026-12-11
 **版本**：1.3.0

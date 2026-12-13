@@ -59,6 +59,6 @@
 - 环境 dry-run 受宿主限制时记 `not_executed`，不静默当空集。
 - 发布 / 生产变更 → 人拍板；AI 不替人放行。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[project-owner.md](project-owner.md)、[maintainer.md](maintainer.md)、[../reference/loops.md](../reference/loops.md)

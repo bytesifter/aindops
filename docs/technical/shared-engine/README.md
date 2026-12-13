@@ -42,6 +42,6 @@
 - 引擎不是 skill，不分发为能力；随 skill 副本分发。
 - 引擎不改业务规范；规范归 `norms/`。
 
-**最后更新**：2026-12-10
+**最后更新**：2026-12-09
 **版本**：1.3.0
 **相关文件**：[../../../skills/_shared/](../../../skills/_shared/)、[../../architecture/system-model.md](../../architecture/system-model.md)

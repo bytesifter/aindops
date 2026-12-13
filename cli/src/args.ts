@@ -19,6 +19,10 @@ export interface ParsedArgs {
   dryRun: boolean;
   json: boolean;
   allowDirtySource: boolean;
+  /** update 固化档：默认开启——主干检出上把升级前现场与升级产物固化为 chore(aindops) 提交 */
+  solidify: boolean;
+  /** update 显式推送档：默认不推；非主干检出即使给了也不推（固化闸门） */
+  push: boolean;
   /** --prune-targets：把 manifest.targets 收敛为现存声明面（update 专用） */
   pruneTargets: boolean;
   /** forget 的目标路径 */
@@ -52,6 +56,9 @@ const BOOL_FLAGS = new Map<string, string>([
   ["--dry-run", "--dry-run"],
   ["--json", "--json"],
   ["--allow-dirty-source", "--allow-dirty-source"],
+  ["--solidify", "--solidify"],
+  ["--no-solidify", "--no-solidify"],
+  ["--push", "--push"],
   ["--prune-targets", "--prune-targets"],
   ["--home", "--home"],
   ["--help", "--help"],
@@ -75,6 +82,9 @@ const ALLOWED: Record<CommandName, Set<string>> = {
     "--dry-run",
     "--json",
     "--allow-dirty-source",
+    "--solidify",
+    "--no-solidify",
+    "--push",
     "--prune-targets",
   ]),
   upgrade: new Set(["--repo", "--yes", "--all", "--dry-run", "--json", "--project", "--home"]),
@@ -111,6 +121,8 @@ export function parseArgs(argv: string[]): ParsedArgs {
     dryRun: false,
     json: false,
     allowDirtySource: false,
+    solidify: true,
+    push: false,
     pruneTargets: false,
     projects: [],
     home: false,
@@ -199,6 +211,15 @@ export function parseArgs(argv: string[]): ParsedArgs {
           case "--allow-dirty-source":
             args.allowDirtySource = true;
             break;
+          case "--solidify":
+            args.solidify = true;
+            break;
+          case "--no-solidify":
+            args.solidify = false;
+            break;
+          case "--push":
+            args.push = true;
+            break;
           case "--prune-targets":
             args.pruneTargets = true;
             break;
@@ -286,10 +307,12 @@ export function usage(): string {
       在【当前目录】首次安装：生成 AGENTS.md 指针、部署 aind-* command（仅 opencode）与 skills 副本
   aind update [--target opencode|dsh] [--repo <path>] [--yes] [--no-register]
              [--force-agents] [--strict] [--json] [--dry-run] [--allow-dirty-source]
-             [--prune-targets]
+             [--prune-targets] [--solidify|--no-solidify] [--push]
       更新当前已安装项目到仓库最新状态（必须先 aind init；只更新已存在的宿主面，安装宿主只走 init）
+      固化默认开启：主干检出（master/main）上有未提交内容时先提交现场、升级后再提交产物（--no-solidify 关闭）
   aind update --all [--repo <path>] [--yes] [--include-worktrees] [--force-agents]
              [--strict] [--json] [--dry-run] [--allow-dirty-source] [--no-register]
+             [--solidify|--no-solidify] [--push]
       遍历用户级安装登记表，先计划全部再一次确认后逐个更新，并清理失效登记项
       （linked worktree 默认跳过并移出登记表；仅在主工作树更新）
   aind list [--json]
@@ -313,6 +336,10 @@ export function usage(): string {
   --json                   stdout 输出单一 JSON 文档（update 非 dry-run 需同时 --yes）
   --dry-run                只生成计划，零写入（不确认）
   --allow-dirty-source     源仓库 skills/ 有未提交改动时仍允许 apply
+  --solidify               update 固化档（默认开启，显式给出仅用于覆盖 --no-solidify）：
+                           主干检出上把升级前现场与升级产物固化为 chore(aindops) 提交（各一提交，可 revert）
+  --no-solidify            关闭固化档：回到仅警告、不提交（目标项目未提交内容由用户自行处理）
+  --push                   固化提交后推送当前分支至其 upstream（默认不推；非主干检出即使给了也不推）
   --prune-targets          把部署清单 targets 收敛为现存声明面（去掉已卸载宿主；仅 update）
   --project <path>         upgrade 的项目路径（可重复；与 --all / --home 互斥）
   --home                   upgrade 迁移用户主目录 ~/.andops -> ~/.aindops

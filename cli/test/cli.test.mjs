@@ -846,6 +846,24 @@ test("update all 不是正式写法；init 拒绝批量参数", async () => {
   await cleanup(root);
 });
 
+test("固化档参数面：init --push 报 usage 错；update 固化档参数合法", async () => {
+  const { root, repo, project, home } = await fixture();
+  const initPush = await runCli(["init", "--repo", repo, "--target", "opencode", "--yes", "--push"], {
+    cwd: project,
+    home,
+  });
+  assertCode(initPush, 1);
+  assert.match(initPush.stderr, /--push 不适用于 aind init/);
+  // init 正常装入后再验证 update 面的固化档参数合法
+  await initProject(repo, project, home);
+  const updatePush = await runCli(["update", "--repo", repo, "--dry-run", "--no-solidify", "--push"], {
+    cwd: project,
+    home,
+  });
+  assert.equal(updatePush.code, 0, updatePush.stderr);
+  await cleanup(root);
+});
+
 test("门禁：init 空源且源为 linked worktree 时报错，不部署不登记", async () => {
   const { root, project, home } = await fixture();
   const worktree = await makeWorktreeSource(root, "repo-worktree");

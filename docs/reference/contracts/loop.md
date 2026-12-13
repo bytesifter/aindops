@@ -51,6 +51,6 @@
 | 发布 | 未建 | 发布能力未实现；生产部署 / 回滚未建 |
 | 运营 | 未建 | 监控 / 事故 / 反馈未建 |
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../loops.md](../loops.md)（五环详情）、[lifecycle-object.md](lifecycle-object.md)（对象生命周期）

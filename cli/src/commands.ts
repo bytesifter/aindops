@@ -7,7 +7,15 @@ import {
   detectLinkedWorktree,
   validateRepoRoot,
 } from "./project.js";
-import { checkSourceDirty, checkTargetDirty } from "./git.js";
+import {
+  branchCurrent,
+  checkSourceDirty,
+  checkTargetDirty,
+  headShortSha,
+  MAIN_BRANCHES,
+  pushCurrent,
+  solidifyCommit,
+} from "./git.js";
 import { normalizePath, inspectPath, pathKey, samePath } from "./paths.js";
 import { SUPPORTED_TARGETS, HOST_PROFILES } from "./hosts.js";
 import { CLI_VERSION } from "./version.js";
@@ -45,6 +53,8 @@ interface ProjectResult {
   actions: Array<Record<string, unknown>>;
   warnings: string[];
   error: string | null;
+  /** update 固化档结果面（预告 / 执行结果；仅 update 命令流携带） */
+  solidify?: SolidifyOutcome;
 }
 
 class Reporter {
@@ -352,6 +362,150 @@ async function planSourceWrite(options: {
 
 // ---- init 的宿主选择（design D7/D8）----
 const HOST_DIRS_INIT = Object.values(HOST_PROFILES).map((p) => p.hostDir);   // 清单单一权威：norms/agents-defaults.yaml `hosts` 段
+// ---- update 固化档（design D1-D5/D8；文案常量与主干闭集集中于此，复议改一行） ----
+
+type SolidifyMode = "on" | "off" | "non-main" | "unavailable";
+
+/** 固化决策（预检期确定；commit 短 SHA 与 push 结果在执行期回填 outcome） */
+interface SolidifyDecision {
+  mode: SolidifyMode;
+  /** 检查面（AGENTS.md + 现存宿主装配面）有未提交内容 */
+  dirty: boolean;
+  /** pre-commit 提交信息（主干检出 + 有现场时；源 SHA 取不到以 unknown 占位） */
+  preMessage: string | null;
+  /** post-commit 提交信息（主干检出时；仅 apply 实际产生写入才执行） */
+  postMessage: string | null;
+}
+
+/** JSON / stdout 汇总的固化结果面（dry-run 时两个 SHA 为 null 的预告形态） */
+interface SolidifyOutcome {
+  mode: SolidifyMode;
+  preMessage: string | null;
+  postMessage: string | null;
+  preCommitSha: string | null;
+  postCommitSha: string | null;
+  push: "not-requested" | "requested" | "pushed" | "push-failed" | "no-upstream" | "skipped-non-main";
+  pushMessage: string | null;
+}
+
+/** --no-solidify 回退现状文案（design D8 末行） */
+const SOLIDIFY_OFF_WARNING = "目标项目有未提交改动；CLI 不会执行 git commit / push";
+/** 主干检出预告文案（design D1/D2：预检警告改「将固化」，明示组合语义） */
+const SOLIDIFY_PREVIEW_WARNING =
+  "目标项目有未提交改动；固化为默认开启，将提交检出上全部未提交内容（含在途改动）为 chore(aindops) 提交";
+/** 非主干检出警告（design D3：手工提交指引） */
+const SOLIDIFY_NON_MAIN_WARNING =
+  "目标项目有未提交改动；非主干检出跳过固化，请先手工提交未提交内容，或使用 --no-solidify 后自行处理";
+/** 非 main 检出、apply 有写入时的产物提示 */
+const SOLIDIFY_NON_MAIN_APPLY_WARNING = "非主干检出跳过固化，升级产物未提交，请手工提交";
+/** pre-commit 失败的手工指引（design D8） */
+const SOLIDIFY_PRE_COMMIT_HINT = "请手工提交未提交内容，或使用 --no-solidify 跳过固化后重试";
+/** post-commit 失败警告前缀（design D8：apply 已完成，不回滚） */
+const SOLIDIFY_POST_COMMIT_FAIL_PREFIX = "固化 post-commit 失败（升级产物未提交，请手工提交）";
+
+function decisionToOutcome(decision: SolidifyDecision, args: ParsedArgs): SolidifyOutcome {
+  return {
+    mode: decision.mode,
+    preMessage: decision.preMessage,
+    postMessage: decision.postMessage,
+    preCommitSha: null,
+    postCommitSha: null,
+    push:
+      args.push && decision.mode === "on"
+        ? "requested"
+        : args.push && decision.mode === "non-main"
+          ? "skipped-non-main"
+          : "not-requested",
+    pushMessage: null,
+  };
+}/**
+ * 固化决策与预检警告（design D1-D4/D8）：
+ * - off（--no-solidify）：回退现状仅警告；
+ * - unavailable（非 git 工作树 / git 不可用）：降级警告继续 apply（脏检查层已报时不再重复分支警告）；
+ * - non-main（detached HEAD 或非主干名）：跳过两段固化，警告手工指引；
+ * - on（主干检出）：预告组合语义；有现场时产出 pre 提交信息（源短 SHA 取不到以 unknown 占位并记警告）。
+ */
+async function planSolidify(
+  targetDir: string,
+  sourceRepoRoot: string | null,
+  args: ParsedArgs,
+  dirty: boolean,
+  dirtyUnavailable: boolean,
+  warnings: string[],
+): Promise<SolidifyDecision> {
+  if (!args.solidify) {
+    if (args.push) warnings.push("--no-solidify 下 --push 不生效（无固化提交可推）");
+    if (dirty) warnings.push(SOLIDIFY_OFF_WARNING);
+    return { mode: "off", dirty, preMessage: null, postMessage: null };
+  }
+  const branch = await branchCurrent(targetDir);
+  if (branch.unavailable) {
+    if (args.push) warnings.push("git 不可用，--push 未执行");
+    if (!dirtyUnavailable && branch.warning) warnings.push(branch.warning);
+    return { mode: "unavailable", dirty, preMessage: null, postMessage: null };
+  }
+  const isMain = branch.branch !== null && MAIN_BRANCHES.includes(branch.branch);
+  if (!isMain) {
+    if (dirty) warnings.push(SOLIDIFY_NON_MAIN_WARNING);
+    if (args.push) warnings.push("--push 在非主干检出不生效（固化闸门），请手工推送");
+    return { mode: "non-main", dirty, preMessage: null, postMessage: null };
+  }
+  let preMessage: string | null = null;
+  if (dirty) {
+    warnings.push(SOLIDIFY_PREVIEW_WARNING);
+    const sha = sourceRepoRoot ? await headShortSha(sourceRepoRoot) : null;
+    if (!sha) warnings.push("无法取源仓库 HEAD 短 SHA，pre-update 提交信息以 unknown 占位");
+    preMessage = `chore(aindops): pre-update ${sha ?? "unknown"}`;
+  }
+  return { mode: "on", dirty, preMessage, postMessage: `chore(aindops): update ${CLI_VERSION}` };
+}
+
+/** 执行固化 pre-commit（design D1：确认后、apply 前）；失败返回错误文案（blocked，D8） */
+async function runPreCommit(
+  targetDir: string,
+  decision: SolidifyDecision | undefined,
+): Promise<{ sha: string | null; error: string | null }> {
+  if (!decision || decision.mode !== "on" || !decision.preMessage) return { sha: null, error: null };
+  const pre = await solidifyCommit(targetDir, decision.preMessage);
+  if (!pre.ok) {
+    return {
+      sha: null,
+      error: `固化 pre-commit 失败，未执行 apply：${pre.message}（${SOLIDIFY_PRE_COMMIT_HINT}）`,
+    };
+  }
+  return { sha: pre.commitSha, error: null };
+}
+
+/** 执行固化 post-commit 与可选 push（design D1/D4）；失败返回追加警告 */
+async function runPostCommitAndPush(
+  targetDir: string,
+  decision: SolidifyDecision | undefined,
+  outcome: SolidifyOutcome,
+  appliedStatus: string,
+  warnings: string[],
+): Promise<void> {
+  if (!decision || decision.mode !== "on") return;
+  if (appliedStatus !== "updated" && appliedStatus !== "partial") return;
+  if (!decision.postMessage) return;
+  const post = await solidifyCommit(targetDir, decision.postMessage);
+  if (post.ok && post.commitSha) {
+    outcome.postCommitSha = post.commitSha;
+  } else if (!post.ok) {
+    warnings.push(`${SOLIDIFY_POST_COMMIT_FAIL_PREFIX}：${post.message}`);
+  }
+  // push（design D4）：仅主干检出且 post-commit 成功后执行；失败记警告，不改 status，不重试不回滚
+  if (outcome.push === "requested" && outcome.postCommitSha) {
+    const push = await pushCurrent(targetDir);
+    if (push.ok) {
+      outcome.push = "pushed";
+    } else {
+      outcome.push = push.noUpstream ? "no-upstream" : "push-failed";
+      outcome.pushMessage = push.message ?? null;
+      warnings.push(`固化提交未推送（提交保留，可人工重放）：${push.message}`);
+    }
+  }
+}
+
 const HOST_DIR_TO_TARGET: Record<string, string> = { ".opencode": "opencode", ".dsh": "dsh" };
 
 async function fileExists(p: string): Promise<boolean> {
@@ -608,10 +762,21 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       }
     }
 
-    const targetDirty = await checkTargetDirty(targetDir);
-    if (targetDirty.dirty) {
-      warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
-    }
+    // 检查面扩齐（design D5）：AGENTS.md + 现存宿主装配面（machines/ 与部署清单在宿主目录内随之覆盖）
+    const targetDirty = await checkTargetDirty(targetDir, [
+      "AGENTS.md",
+      ...(await declaredHostFaces(targetDir)),
+    ]);
+    if (targetDirty.unavailable && targetDirty.warning) warnings.push(targetDirty.warning);
+    // 固化决策（design D1-D4/D8）：档位 + 预检预告文案（进计划展示）
+    const solidify = await planSolidify(
+      targetDir,
+      source.repoRoot,
+      args,
+      targetDirty.dirty,
+      targetDirty.unavailable,
+      warnings,
+    );
 
     if (args.pruneTargets) {
       const faces = await declaredHostFaces(targetDir);
@@ -686,6 +851,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       actions: allPlans.flatMap((p) => actionsOfPlan(p)),
       warnings: dedupeWarnings(plan.warnings),
       error: null,
+      solidify: decisionToOutcome(solidify, args),
     };
 
     if (args.dryRun) {
@@ -738,6 +904,32 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       }
     }
 
+    // design D1 时序：确认后 pre-commit → applyUpdate → post-commit（pre 失败 → blocked 不 apply，D8）
+    const outcome = project.solidify ?? decisionToOutcome(solidify, args);
+    const pre = await runPreCommit(targetDir, solidify);
+    if (pre.error) {
+      reporter.warn(pre.error);
+      reporter.info("结果：blocked");
+      const blockedProject: ProjectResult = {
+        ...project,
+        status: "blocked",
+        error: pre.error,
+        solidify: outcome,
+      };
+      if (args.json) {
+        reporter.jsonOut({
+          command: "update",
+          dryRun: false,
+          registry: installs.registryPath(),
+          source: { repoRoot: registry.source.repoRoot },
+          projects: [blockedProject],
+          summary: summarize([blockedProject]),
+        });
+      }
+      return args.strict ? 1 : 0;
+    }
+    outcome.preCommitSha = pre.sha;
+
     const appliedResults = [];
     for (const p of allPlans) {
       appliedResults.push(
@@ -751,6 +943,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
       agentsSha: appliedResults[0]?.agentsSha ?? null,
       agentsBlocked: appliedResults.every((r) => r.agentsBlocked),
     };
+    await runPostCommitAndPush(targetDir, solidify, outcome, result.status, result.warnings);
 
     if (!args.noRegister && result.status !== "blocked") {
       try {
@@ -785,6 +978,17 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
     }
 
     for (const action of result.actions) reporter.info(`  ✓ ${action}`);
+    // 固化汇总行（design D1/D3/D4：已固化 SHA / 跳过（非主干）/ push 已推送；失败类走上方警告）
+    if (outcome.preCommitSha || outcome.postCommitSha) {
+      const parts = [
+        outcome.preCommitSha ? `pre ${outcome.preCommitSha}` : null,
+        outcome.postCommitSha ? `post ${outcome.postCommitSha}` : null,
+      ].filter(Boolean);
+      reporter.info(`  固化：${parts.join(" / ")}`);
+    } else if (outcome.mode === "non-main") {
+      reporter.info("  固化：跳过（非主干检出）");
+    }
+    if (outcome.push === "pushed") reporter.info("  push：已推送");
     for (const warning of result.warnings.filter((warning) => !plan.warnings.includes(warning))) {
       reporter.warn(warning);
     }
@@ -796,6 +1000,7 @@ async function runUpdateOne(args: ParsedArgs): Promise<number> {
         status: result.status,
         actions: actionsOfPlan(plan),
         warnings: dedupeWarnings(result.warnings),
+        solidify: outcome,
       };
       reporter.jsonOut({
         command: "update",
@@ -832,6 +1037,8 @@ interface BatchItem extends ProjectResult {
   writable: boolean;
   /** 目标为 linked worktree：默认跳过并移出登记表 */
   worktree: boolean;
+  /** 固化决策（预检期确定） */
+  solidifyDecision?: SolidifyDecision;
 }
 
 interface SourceState {
@@ -866,6 +1073,45 @@ async function getSourceState(repoRoot: string, cache: Map<string, SourceState>)
 
 async function runUpdateAll(args: ParsedArgs): Promise<number> {
   const reporter = new Reporter(args.json, "update");
+
+  /** 批量 JSON 项映射（dry-run / 取消 / 最终共用；solidify 为预告或执行结果） */
+  const batchProjectJson = (item: BatchItem) => ({
+    path: item.path,
+    repoRoot: item.repoRoot,
+    status: item.status,
+    actions: item.actions,
+    warnings: dedupeWarnings(item.warnings),
+    error: item.error,
+    solidify: item.solidify,
+  });
+
+  /** 批量逐项预览行：状态 + 固化预告（design D2：计划预览行明示组合语义） */
+  const reportBatchItemLine = (item: BatchItem): void => {
+    reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+    if (item.worktree) reporter.info(`               ${LINKED_WORKTREE_SKIP_REASON}`);
+    if (item.solidify?.mode === "on" && item.solidify.preMessage) {
+      reporter.info("               固化：将提交检出上全部未提交内容（含在途改动）为 chore 提交");
+    } else if (item.solidify?.mode === "non-main") {
+      reporter.info("               固化：跳过（非主干检出，apply 照常）");
+    }
+  };
+
+  /** 批量逐项固化结果行（执行后：SHA / 跳过；push 失败类走警告） */
+  const reportBatchSolidifyResult = (item: BatchItem): void => {
+    const s = item.solidify;
+    if (!s) return;
+    if (s.preCommitSha || s.postCommitSha) {
+      const parts = [
+        s.preCommitSha ? `pre ${s.preCommitSha}` : null,
+        s.postCommitSha ? `post ${s.postCommitSha}` : null,
+      ].filter(Boolean);
+      reporter.info(`               固化：${parts.join(" / ")}`);
+    } else if (s.mode === "non-main") {
+      reporter.info("               固化：跳过（非主干检出）");
+    }
+    if (s.push === "pushed") reporter.info("               push：已推送");
+  };
+
   try {
     if (args.targetExplicit) assertTarget(args.target);
     if (args.json && !args.dryRun && !args.yes) {
@@ -967,7 +1213,23 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         }
       }
 
-      const targetDirty = await checkTargetDirty(record.path);
+      // 检查面扩齐（design D5）：AGENTS.md + 现存宿主装配面
+      const targetDirty = await checkTargetDirty(record.path, [
+        "AGENTS.md",
+        ...(await declaredHostFaces(record.path)),
+      ]);
+      if (targetDirty.unavailable && targetDirty.warning) item.warnings.push(targetDirty.warning);
+      // 固化决策（design D1-D4/D8）：逐项档位 + 预检预告文案
+      const decision = await planSolidify(
+        record.path,
+        source.repoRoot,
+        args,
+        targetDirty.dirty,
+        targetDirty.unavailable,
+        item.warnings,
+      );
+      item.solidifyDecision = decision;
+      item.solidify = decisionToOutcome(decision, args);
       if (targetDirty.dirty) {
         item.warnings.push("目标项目有未提交改动；CLI 不会执行 git commit / push");
       }
@@ -1020,14 +1282,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
           source: { repoRoot: source.repoRoot },
           pruneCandidates: prunePaths,
           pruned: [],
-          projects: items.map((item) => ({
-            path: item.path,
-            repoRoot: item.repoRoot,
-            status: item.status,
-            actions: item.actions,
-            warnings: dedupeWarnings(item.warnings),
-            error: item.error,
-          })),
+          projects: items.map(batchProjectJson),
           summary: summarize(items),
         });
       } else {
@@ -1036,10 +1291,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
             prunable.length > 0 ? `，${prunable.length} 项将清理` : ""
           }`,
         );
-        for (const item of items) {
-          reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
-          if (item.worktree) reporter.info(`               ${LINKED_WORKTREE_SKIP_REASON}`);
-        }
+        for (const item of items) reportBatchItemLine(item);
         if (prunable.length > 0) reporter.info(`将清理：${prunePaths.join("、")}`);
         reporter.info(`汇总：${formatSummary(summarize(items))}`);
       }
@@ -1053,10 +1305,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
           prunable.length > 0 ? `，${prunable.length} 项将清理` : ""
         }`,
       );
-      for (const item of items) {
-        reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
-        if (item.worktree) reporter.info(`               ${LINKED_WORKTREE_SKIP_REASON}`);
-      }
+      for (const item of items) reportBatchItemLine(item);
       if (prunable.length > 0) reporter.info(`将清理：${prunePaths.join("、")}`);
       const prompt =
         writable.length > 0
@@ -1073,14 +1322,7 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
             dryRun: false,
             canceled: true,
             registry: installs.registryPath(),
-            projects: items.map((item) => ({
-              path: item.path,
-              repoRoot: item.repoRoot,
-              status: item.status,
-              actions: item.actions,
-              warnings: dedupeWarnings(item.warnings),
-              error: item.error,
-            })),
+            projects: items.map(batchProjectJson),
             summary: summarize(items),
           });
         }
@@ -1120,7 +1362,21 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
       if (!item.plan) continue;
 
       if (item.writable) {
+        const decision = item.solidifyDecision;
+        const outcome = item.solidify ?? decisionToOutcome(
+          decision ?? { mode: "off", dirty: false, preMessage: null, postMessage: null },
+          args,
+        );
         try {
+          // 固化 pre（design D1：确认后、apply 前；失败 → 该项目 blocked，隔离继续，D8）
+          const pre = await runPreCommit(item.record.path, decision);
+          if (pre.error) {
+            item.status = "blocked";
+            item.error = pre.error;
+            item.solidify = outcome;
+            continue;
+          }
+          outcome.preCommitSha = pre.sha;
           const appliedResults = [];
           for (const p of item.plans ?? (item.plan ? [item.plan] : [])) {
             appliedResults.push(
@@ -1140,11 +1396,21 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
           item.status = result.status;
           item.warnings.push(...result.warnings);
           item.error = null;
+          // 固化 post + 可选 push（design D1/D4；失败记警告，不改 status，不回滚 apply）
+          await runPostCommitAndPush(item.record.path, decision, outcome, result.status, item.warnings);
+          // 非主干检出：apply 有写入 → 升级产物需手工提交（design D3）
+          if (
+            decision?.mode === "non-main" &&
+            (result.status === "updated" || result.status === "partial")
+          ) {
+            item.warnings.push(SOLIDIFY_NON_MAIN_APPLY_WARNING);
+          }
         } catch (err) {
           item.status = "failed";
           item.error = `apply 失败：${(err as Error).message}`;
           continue;
         }
+        item.solidify = outcome;
       }
 
       if (!args.noRegister && item.status !== "blocked" && item.status !== "failed") {
@@ -1168,20 +1434,14 @@ async function runUpdateAll(args: ParsedArgs): Promise<number> {
         source: { repoRoot: source.repoRoot },
         pruneCandidates: prunePaths,
         pruned: prunable.map((item) => item.path),
-        projects: items.map((item) => ({
-          path: item.path,
-          repoRoot: item.repoRoot,
-          status: item.status,
-          actions: item.actions,
-          warnings: dedupeWarnings(item.warnings),
-          error: item.error,
-        })),
+        projects: items.map(batchProjectJson),
         summary: summarize(items),
       });
     } else {
       reporter.info(`AINDops update --all：${items.length} 项登记`);
       for (const item of items) {
         reporter.info(`  ${item.status.padEnd(12)} ${item.path}`);
+        reportBatchSolidifyResult(item);
         if (item.error) reporter.warn(`${item.path}：${item.error}`);
         for (const warning of dedupeWarnings(item.warnings)) reporter.warn(`${item.path}：${warning}`);
       }

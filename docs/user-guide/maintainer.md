@@ -40,6 +40,6 @@
 - 身份句不用标签化词（如“原生 / 驱动 / 覆盖一切”）；抽象名词必须可指认；闭环必须八字段；事实与判断分离。
 - 跑 `check_docs.py`。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)、[../reference/loops.md](../reference/loops.md)、[../reference/objects.md](../reference/objects.md)、[../reference/contracts/loop.md](../reference/contracts/loop.md)

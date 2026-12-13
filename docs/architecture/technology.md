@@ -59,6 +59,6 @@
 - **CLI 获取通道**：npm registry（`npm install -g @aindops/cli`）或 `npm link` 开发模式（见 `../../cli/README.md`）。
 - **用户级状态仅一处**：`~/.aindops/installs.json`（安装登记表），损坏报错不自动重建（见 `../../cli/README.md`）。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：system-model.md（系统模型）、contracts/evidence.md（数据形态）、deployment.md（运行时依赖）、../../skills/_shared/tests/（检查器与单测）

@@ -40,6 +40,6 @@
 - 不承载业务规范；归规范归属契约。
 - 环声明不替代 `system-model.md` 的五环权威。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/deployment.md](../../architecture/deployment.md)（部署拓扑）

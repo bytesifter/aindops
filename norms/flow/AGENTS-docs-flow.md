@@ -66,6 +66,7 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 | 契约 / 破坏性变更影响下游项目 | "契约""接口""BREAKING""下游""外仓" | `dev-notes/feature/<YYYY.MM.DD>-<迭代>/requirements.md`（下游承接项） |
 | 技术方案/设计决策变更 | "技术方案""设计决策""技术文档""docs/technical" | `docs/technical/<topic>/` 对应文件 |
 | 上游事实变更影响概念文档正文事实 | "上游数值""版本""接口符号""概念文档" | `docs/concepts/<topic>/` 对应文件（仅声明 `真值锚：精确端` 的篇目随改；`真值锚：不朽端` 零义务） |
+| skill 新增/退役/重命名 | "skill""新增""退役""重命名""SKILL.md" | `docs/reference/skill-map.md`（§3 加删行 + §5 计数）+ `docs/reference/mode-matrix.md`（§2 对应行）；退役/重命名另登记 `norms/core/retired-names.yaml`（old→new，一行多新名允许） |
 
 **规则说明：**
 
@@ -74,9 +75,12 @@ LLM 进入程序项目后，声明应用 AGENTS-docs.md 规范：
 - 纯内部变更（对外接口、行为、配置无变化）允许豁免声明：`> 本文档变更无需更新：[原因]`
 - 「契约 / 破坏性变更影响下游项目」面向下游项目的承接记录（见 `./norms/core/AGENTS-docs.md` §1.8），与本项目对外文档的「破坏性变更」行（`CHANGELOG.md`）并行、互不替代
 - 概念文档行的同步触发只命中声明 `真值锚：精确端` 的篇目；声明 `真值锚：不朽端` 的篇目零同步义务，其台账过时不触发文档任务（端别判据见 §1.3）
+- skill 行的 mode 清单投影以 `./norms/core/AGENTS-skill.md:104` 唯一投影条款为准（mode 行只进 mode-matrix，不进 skill-map）
+- 不改 skill 集合的纯内部调整（mode 行修正、references 小改）按本节「纯内部变更」豁免声明条款处理，映射行不新设豁免通道
+- 退役 / 重命名的 `norms/core/retired-names.yaml` 登记为硬义务、不在豁免范围
 
 **参考链接**：[Standard Readme](https://github.com/RichardLitt/standard-readme) · [Keep a Changelog](https://keepachangelog.com/) · [Contributor Covenant](https://www.contributor-covenant.org/)
 
-**最后更新**：2026-12-10
-**版本**：1.1
+**最后更新**：2026-12-13
+**版本**：1.2
 **相关文件**：`./norms/core/AGENTS-docs.md`（文档类型与落点）、`./norms/core/AGENTS-project.md`（细化链）

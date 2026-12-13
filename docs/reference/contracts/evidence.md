@@ -46,6 +46,6 @@ evidence = summary.json（机器读） + report.md（人读）
 - 不定义层义务；归 `AGENTS-test.md`。
 - 不定义报告正文；归报告契约。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../loops.md](../loops.md)（五环详情）

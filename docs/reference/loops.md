@@ -74,6 +74,6 @@
 - **接口**：从发布环接收已发布版本与安装验证；向定义环交付事故 / 反馈 / 使用证据；向环境环回传运行环境异常（只读，对象回收仍归环境环）。
 - **现状**：未建。使用运营未组织成环；碎片能力分散在分发、台账、审计与看管中。
 
-**最后更新**：2026-11-30
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[../architecture/system-model.md](../architecture/system-model.md)（系统模型）、[objects.md](objects.md)（对象登记）、[../architecture/compatibility.md](../architecture/compatibility.md)（扩展与兼容）
