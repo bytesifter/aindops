@@ -1,0 +1,1962 @@
+{
+ "root": "D:\\code\\andops\\.agents\\worktrees\\open-ledger-sweep",
+ "tags": [
+  "1.0.0",
+  "1.1.0",
+  "1.2.0"
+ ],
+ "scanned": 195,
+ "findings": 46,
+ "rows": [
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "1490c3d9",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'feature/add-host-clean-skill' into HEAD",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "1a653ed2",
+   "date": "2026-11-12",
+   "subject": "Merge branch 'feature/fix-residue-and-merge-form'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "3de5e46b",
+   "date": "2026-11-12",
+   "subject": "Merge branch 'feature/issue-ledger-redesign'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "a9b2952b",
+   "date": "2026-11-09",
+   "subject": "merge(strata): 合入 master 305ec66（rebind admit 收口）+ D2 冲突解析",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "bf06dbf9",
+   "date": "2026-11-13",
+   "subject": "merge: master 融合（AGENTS-priority 三语义∪F-34裁决∪评分列化 v0.3；issues 元数据取 master）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "c99aba2a",
+   "date": "2026-11-12",
+   "subject": "Merge branch 'feature/fix-recycle-snapshot'（close-reclaim-chain：recycle 判据解耦 + Job 持有期 + 回收链拉回设计 + P4 存量归零）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "f1fd57f5",
+   "date": "2026-11-08",
+   "subject": "merge master（机械合成 9 处冲突：动作分类学 × 受众三面）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "5fe81de6",
+   "date": "2026-11-16",
+   "subject": "Merge branch 'feature/closeout-chain-hardening'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "874c6c0c",
+   "date": "2026-11-13",
+   "subject": "merge: fix-contract-test-ns-leak（契约测试 ns 泄漏根因修复 + 测试现场恢复义务 §4.5）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "8a83d0bc",
+   "date": "2026-11-13",
+   "subject": "merge: fix-ev-root-clobber-in-verb-test（F-27 最后一半：verb_test 裸 local 清空环境值修复 + 契约链路/形态双层守卫）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "92455a00",
+   "date": "2026-11-13",
+   "subject": "merge: fix-integration-evidence-integrity（F-27 集成证据闭合：指纹排除面扩 docs/articles + 一轮 T2 显式 EV_ROOT 钉档案袋目录）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "a1f60565",
+   "date": "2026-11-13",
+   "subject": "merge: 收敛远端旧历史（bcd1c8d 侧 scp 污染件以本地 master 版为准）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "009dd2d0",
+   "date": "2026-11-29",
+   "subject": "Merge branch 'feature/inflight-ledger-closeout'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "0186900d",
+   "date": "2026-11-26",
+   "subject": "Merge branch 'feature/evidence-reclaim-chain'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "07dce31e",
+   "date": "2026-12-08",
+   "subject": "Merge branch 'feature/converge-inventory-engine'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "085180f7",
+   "date": "2026-11-29",
+   "subject": "Merge branch 'feature/norm-gate-hygiene'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "0a872c4e",
+   "date": "2026-11-29",
+   "subject": "Merge branch 'feature/converge-article-docs'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "0b675ddb",
+   "date": "2026-11-23",
+   "subject": "Merge branch 'feature/session-lifecycle-boundary'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "2f1fdc71",
+   "date": "2026-12-06",
+   "subject": "Merge branch 'feature/converge-session-lifecycle'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "536455bf",
+   "date": "2026-11-27",
+   "subject": "Merge branch 'feature/closeout-gate-consistency'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "5c21d1f6",
+   "date": "2026-12-10",
+   "subject": "Merge branch 'feature/naming-term-convergence'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "5ec76155",
+   "date": "2026-11-22",
+   "subject": "Merge branch 'feature/skill-evidence-engine'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "5f158cbf",
+   "date": "2026-11-19",
+   "subject": "Merge branch 'feature/workitem-ledger-closure'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "61bbff10",
+   "date": "2026-11-21",
+   "subject": "Merge branch 'feature/ledger-systemization'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "7405cca3",
+   "date": "2026-11-21",
+   "subject": "Merge origin/master into feature/reclaim-and-fingerprint-scope（冲突仅元数据 3 处：tidy 0.13.0 / discard 0.3.0 / inventory 0.4）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "768d7283",
+   "date": "2026-11-21",
+   "subject": "Merge branch 'feature/skill-input-hardening'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "83e850a4",
+   "date": "2026-11-21",
+   "subject": "Merge branch 'feature/article-quality-overhaul'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "8af72cba",
+   "date": "2026-11-28",
+   "subject": "Merge branch 'feature/align-declaration-surface'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "9d759de0",
+   "date": "2026-11-28",
+   "subject": "Merge branch 'feature/session-domain-closeout'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "9fde2098",
+   "date": "2026-12-08",
+   "subject": "Merge branch 'feature/converge-ledger-delivery-chain'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "a05121a8",
+   "date": "2026-12-10",
+   "subject": "Merge branch 'feature/admission-trigger-signals'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "a1c1e8af",
+   "date": "2026-11-18",
+   "subject": "Merge branch 'feature/recycle-chain-convergence'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "ae384296",
+   "date": "2026-11-25",
+   "subject": "Merge branch 'feature/workitem-object-model'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "bd1bc6f3",
+   "date": "2026-11-25",
+   "subject": "Merge branch 'feature/norm-tier-and-authority'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "bef11ac6",
+   "date": "2026-12-10",
+   "subject": "integrate: 20 change 迭代 clear-open-workitems 收口",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "d7ab04f2",
+   "date": "2026-11-28",
+   "subject": "Merge branch 'feature/closeout-gate-shortcut'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "dbb8890d",
+   "date": "2026-11-25",
+   "subject": "Merge branch 'feature/entry-contract-convergence'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "dcaacc73",
+   "date": "2026-11-24",
+   "subject": "Merge branch 'feature/skill-contract-alignment'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e0faea5b",
+   "date": "2026-11-28",
+   "subject": "merge: 同步 master 至 1659f9c0（解 iteration-draft 报告 add/add：canonical 保 master 侧，我方落 -session-domain-closeout）",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e165e12f",
+   "date": "2026-12-10",
+   "subject": "Merge branch 'feature/checker-consistency'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e407c563",
+   "date": "2026-11-28",
+   "subject": "Merge branch 'feature/deploy-entry-family'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "ecf0a8fb",
+   "date": "2026-11-22",
+   "subject": "Merge branch 'feature/docs-restructure'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "f6f0e668",
+   "date": "2026-11-21",
+   "subject": "Merge branch 'feature/reclaim-and-fingerprint-scope'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "f7eadd5c",
+   "date": "2026-11-24",
+   "subject": "Merge branch 'feature/ledger-reliability-norm-surface'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "fa2a2984",
+   "date": "2026-11-25",
+   "subject": "Merge branch 'feature/reclaim-chain-closure'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "ff1a2df8",
+   "date": "2026-12-10",
+   "subject": "Merge branch 'feature/docs-norms-conformance'",
+   "kind": "准入合并",
+   "archive_match": null,
+   "finding": true,
+   "closeout": "未核（缺归档候选，人工 / AI 复核）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "079f4dc7",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'feature/add-test-parallelism-and-stage-metering'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-13-add-test-parallelism-and-stage-metering",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "07b6aaa0",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/restore-executor-quota-and-dash-idle-semantics'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-restore-executor-quota-and-dash-idle-semantics",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "08c05f69",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/add-worktree-audit-skill",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "09c5c66c",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/add-deploy-wait-semantics'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-add-deploy-wait-semantics",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "12adff85",
+   "date": "2026-11-04",
+   "subject": "merge: 同步主干 master（align-language-norm-mechanisms 收口）——测试清单冲突机械解（两侧条目并存）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "18e25fc9",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/add-capability-unit-selection'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-add-capability-unit-selection",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "1a731e3c",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/add-runner-go-image'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-add-runner-go-image",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "1ac89a4f",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/wire-plan-stance-assembly'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-wire-plan-stance-assembly",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "1c585257",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/add-capability-unit-selection",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "319ff333",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/fix-anchor-line-pairing'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-fix-anchor-line-pairing",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "3bb93177",
+   "date": "2026-11-02",
+   "subject": "Merge branch 'feature/retire-gate-tier-residue'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-02-retire-gate-tier-residue",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "3d5ccd75",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/add-async-test-verbs'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-add-async-test-verbs",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "40d92f14",
+   "date": "2026-11-10",
+   "subject": "Merge branch 'master' into feature/fill-concept-doc-norm-gaps",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "42668371",
+   "date": "2026-11-12",
+   "subject": "Merge branch 'feature/close-async-evidence'（roadmap 冲突：分支 F-21/F-22 重编号为 F-30/F-31；F-01/F-03/F-05/F-19/F-20 状态收口）",
+   "kind": "准入合并",
+   "archive_match": "2026-11-12-close-async-evidence",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "431cc2ac",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'master' into feature/converge-dev-notes-action-taxonomy",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "465e505d",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/converge-dev-notes-action-taxonomy'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-converge-dev-notes-action-taxonomy",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "4c939ede",
+   "date": "2026-11-07",
+   "subject": "Merge branch 'feature/recast-worktree-audit-report-for-human-reading'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-07-recast-worktree-audit-report-for-human-reading",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "4eed2abf",
+   "date": "2026-11-05",
+   "subject": "Merge branch 'feature/wire-test-plan-gate' (宽松模式经用户指令并入)",
+   "kind": "准入合并",
+   "archive_match": "2026-11-05-wire-test-plan-gate",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "4f913fa2",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/add-runner-go-image",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "53a99a0e",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/align-machine-dashboard-catalog'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-align-machine-dashboard-catalog",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "53a9efbc",
+   "date": "2026-11-09",
+   "subject": "Merge branch 'master' into feature/fill-concept-doc-norm-gaps",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "5ac89ab7",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/fix-anchor-line-pairing",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "5f5c3320",
+   "date": "2026-11-05",
+   "subject": "Merge branch 'feature/add-prose-style-norm'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-05-add-prose-style-norm",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "6070a331",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/rebind-andops-machine-101-temp'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-rebind-andops-machine-101-temp",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "625389d8",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/add-runner-go-image",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "65a9e52d",
+   "date": "2026-11-03",
+   "subject": "Merge branch 'feature/add-localenv-app-reclaim'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-03-add-localenv-app-reclaim",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "665ed8b8",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'feature/sweep-norm-topic-authority-residue'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-01-sweep-norm-topic-authority-residue",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "67123096",
+   "date": "2026-11-09",
+   "subject": "Merge branch 'feature/enforce-branch-change-binding'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-09-enforce-branch-change-binding",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "674224f6",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/rebind-andops-machine-115",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "71238877",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/allow-verification-mutations'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-allow-verification-mutations",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "7881ba3f",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'master' into feature/sweep-norm-topic-authority-residue",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "79792d38",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'master' into feature/converge-dev-notes-strata",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "7be1c658",
+   "date": "2026-11-07",
+   "subject": "Merge branch 'master' into feature/recast-worktree-audit-report-for-human-reading",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "895c7ad2",
+   "date": "2026-11-12",
+   "subject": "merge: master 同步（qualify 前置：同步主干）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "8b4a9397",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'master' into feature/retire-gate-tier-residue",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "8dbef895",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'feature/anchor-tier-to-change-delta'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-01-anchor-tier-to-change-delta",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "8e76cd5e",
+   "date": "2026-11-05",
+   "subject": "merge: master 同步主干(align-language-norm-mechanisms 收口并入)",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "97e6f592",
+   "date": "2026-11-12",
+   "subject": "Merge branch 'master' into feature/issue-ledger-redesign（roadmap 冲突：保留指针；F 状态与 F-29..31 迁入 issues.md）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9c0d7d7e",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'feature/add-demand-backlog'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-13-add-demand-backlog",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9d525e7f",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'feature/declare-test-activation-and-carrier'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-01-declare-test-activation-and-carrier",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9d5b6072",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'master' into feature/restore-executor-quota-and-dash-idle-semantics",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9dc2d3ad",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/rebind-andops-machine-115'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-rebind-andops-machine-115",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9f16731a",
+   "date": "2026-11-04",
+   "subject": "Merge branch 'feature/align-language-norm-mechanisms'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-04-align-language-norm-mechanisms",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9f1e7934",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/audit-qualify-admit-materials'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-audit-qualify-admit-materials",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "9fcff481",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/add-runner-go-image",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "a07af17a",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'master' into feature/define-audience-faces-converge-templates",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "a44d864d",
+   "date": "2026-11-11",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/close-async-evidence",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "a725fc60",
+   "date": "2026-11-05",
+   "subject": "Merge branch 'feature/add-concept-docs-norm'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-05-add-concept-docs-norm",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "ac02f331",
+   "date": "2026-11-10",
+   "subject": "Merge branch 'master' into feature/add-g3-reverify-guidance",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "b054b113",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'master' into feature/add-host-clean-skill",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "b39f603c",
+   "date": "2026-11-03",
+   "subject": "Merge branch 'feature/fix-test-contract-audit-findings'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-03-fix-test-contract-audit-findings",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "b4465f91",
+   "date": "2026-11-11",
+   "subject": "Merge branch 'feature/record-known-issues'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-11-record-known-issues",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "b5c20e29",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'feature/add-worktree-audit-skill'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-06-add-worktree-audit-skill",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "b698d76d",
+   "date": "2026-11-10",
+   "subject": "Merge branch 'feature/add-g3-reverify-guidance'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-10-add-g3-reverify-guidance",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "b9f4bb98",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'master' into feature/rebind-andops-machine-101-temp",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "c37b49cc",
+   "date": "2026-11-01",
+   "subject": "Merge branch 'master' into feature/add-host-clean-skill",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "c8fdeaef",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'feature/wire-priority-contract-consumers'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-13-wire-priority-contract-consumers",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "c9fd75ac",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/fix-deploy-wait-predicate'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-fix-deploy-wait-predicate",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "cfec9756",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'master' into feature/add-test-parallelism-and-stage-metering",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "d15efcc6",
+   "date": "2026-11-05",
+   "subject": "Merge branch 'feature/add-reclaim-reference-and-evidence'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-05-add-reclaim-reference-and-evidence",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "d5a99839",
+   "date": "2026-11-06",
+   "subject": "Merge branch 'master' into feature/audit-qualify-admit-materials",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "d62199aa",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/align-deploy-data-lifecycle'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-align-deploy-data-lifecycle",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "d6f05276",
+   "date": "2026-11-12",
+   "subject": "Merge branch 'feature/declare-priority-rules'（declare-priority-rules：优先级判定判据 AGENTS-priority.md + defaults 权重 + 路由与台账指针）",
+   "kind": "准入合并",
+   "archive_match": "2026-11-12-declare-priority-rules",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "d73e59f5",
+   "date": "2026-11-09",
+   "subject": "Merge branch 'feature/converge-dev-notes-strata'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-09-converge-dev-notes-strata",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "dc254a9b",
+   "date": "2026-11-02",
+   "subject": "Merge branch 'master' into feature/fix-test-contract-audit-findings",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "e6d2b24e",
+   "date": "2026-11-08",
+   "subject": "Merge branch 'feature/windows-nginx-frontdoor'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-08-windows-nginx-frontdoor",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "e9ef6c12",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'master' into feature/add-test-parallelism-and-stage-metering",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "eb2937a9",
+   "date": "2026-10-28",
+   "subject": "Merge branch 'feature/auto-worktree-migration-on-opsx'",
+   "kind": "准入合并",
+   "archive_match": "2026-10-28-auto-worktree-migration-on-opsx",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "ec15692f",
+   "date": "2026-11-09",
+   "subject": "Merge branch 'feature/define-audience-faces-converge-templates'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-09-define-audience-faces-converge-templates",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.0.0..1.1.0",
+   "commit": "efb0912e",
+   "date": "2026-11-10",
+   "subject": "Merge branch 'feature/fill-concept-doc-norm-gaps'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-10-fill-concept-doc-norm-gaps",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "03d0b8dd",
+   "date": "2026-11-15",
+   "subject": "Merge branch 'feature/define-skill-classification'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-15-define-skill-classification",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "05bec40a",
+   "date": "2026-11-13",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/retire-fallback-evidence-face",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "1b2a5dae",
+   "date": "2026-11-13",
+   "subject": "Merge remote-tracking branch 'origin/master' into closeout-chain-gaps",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "24fd709a",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'master' into feature/add-ghcr-mirror-acceleration",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "3219630c",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'feature/add-ghcr-mirror-acceleration'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-13-add-ghcr-mirror-acceleration",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "332d06a0",
+   "date": "2026-11-14",
+   "subject": "Merge branch 'feature/retire-fallback-evidence-face'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-14-retire-fallback-evidence-face",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "3f06664b",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'feature/define-andops-2x'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-13-define-andops-2x",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "3f25f5f5",
+   "date": "2026-11-15",
+   "subject": "Merge branch 'feature/unify-lifecycle-object-list'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-15-unify-lifecycle-object-list",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "44321a63",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'master' into feature/fix-contract-test-ns-leak",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "49594804",
+   "date": "2026-11-14",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/retire-fallback-evidence-face",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "575714f8",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'master' into closeout-chain-gaps",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "63519835",
+   "date": "2026-11-14",
+   "subject": "Merge branch 'master' into feature/machine-pinning-guard",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "6ac3b12e",
+   "date": "2026-11-16",
+   "subject": "Merge branch 'feature/wire-session-ops'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-16-wire-session-ops",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "9cfae8a6",
+   "date": "2026-11-13",
+   "subject": "Merge branch 'closeout-chain-gaps'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-13-closeout-chain-gaps",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "9deff090",
+   "date": "2026-11-15",
+   "subject": "Merge branch 'feature/add-requirement-harvest'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-15-add-requirement-harvest",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "a0221c61",
+   "date": "2026-11-14",
+   "subject": "Merge branch 'feature/add-dsh-state-reader'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-14-add-dsh-state-reader",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "b491d7f6",
+   "date": "2026-11-16",
+   "subject": "Merge branch 'master' into feature/governance-trust",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "ce952aaa",
+   "date": "2026-11-14",
+   "subject": "Merge branch 'master' into feature/retire-fallback-evidence-face",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "ec036190",
+   "date": "2026-11-17",
+   "subject": "Merge branch 'feature/governance-trust'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-17-add-governance-trust-triad",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.1.0..1.2.0",
+   "commit": "fc618ab5",
+   "date": "2026-11-14",
+   "subject": "Merge branch 'feature/machine-pinning-guard'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-14-add-machine-pinning-guard",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "02a01a16",
+   "date": "2026-11-18",
+   "subject": "Merge branch 'master' into feature/workitem-ledger-closure",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "0b3a6b04",
+   "date": "2026-11-24",
+   "subject": "Merge branch 'master' into feature/skill-contract-alignment",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "12c595a1",
+   "date": "2026-11-24",
+   "subject": "merge master into feature/reclaim-chain-closure（准出同步主干）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "1617db18",
+   "date": "2026-11-28",
+   "subject": "merge: 同步主干（准出前置，F-165 冲突已在改名后消解）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "1a6c4538",
+   "date": "2026-11-21",
+   "subject": "Merge branch 'master' into feature/article-quality-overhaul",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "25141232",
+   "date": "2026-11-19",
+   "subject": "merge: master -> feature/split-skills-single-mode（同步主干）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "27f11f54",
+   "date": "2026-11-27",
+   "subject": "Merge branch 'master' into feature/session-domain-closeout",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "2c937b6e",
+   "date": "2026-12-01",
+   "subject": "Merge branch 'feature/add-skill-invocation-discipline'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-01-add-skill-invocation-discipline",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "30db0cc6",
+   "date": "2026-11-29",
+   "subject": "Merge branch 'master' into feature/converge-article-docs",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "34783155",
+   "date": "2026-11-24",
+   "subject": "Merge branch 'feature/converge-fingerprint-exclude-face'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-24-converge-fingerprint-exclude-face",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "38eb800d",
+   "date": "2026-11-22",
+   "subject": "Merge branch 'master' into feature/align-skill-capability-surface",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "3ac15651",
+   "date": "2026-11-25",
+   "subject": "merge: master 同步（D-38 / D-39 台账登记）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "3b86432d",
+   "date": "2026-11-30",
+   "subject": "Merge branch 'master' into dsh-b04e8bb3-1166",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "3d27392c",
+   "date": "2026-11-24",
+   "subject": "Merge branch 'master' into feature/ledger-reliability-norm-surface",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "433a679a",
+   "date": "2026-12-09",
+   "subject": "Merge branch 'feature/refine-ledger-typology'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-09-refine-ledger-typology",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "446cc533",
+   "date": "2026-11-27",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/deploy-entry-family",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "4e67ab75",
+   "date": "2026-11-22",
+   "subject": "Merge branch 'feature/align-skill-capability-surface'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-22-align-skill-capability-surface",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "4fa95320",
+   "date": "2026-12-06",
+   "subject": "Merge branch 'master' into feature/converge-session-lifecycle",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "59f78f21",
+   "date": "2026-11-20",
+   "subject": "Merge branch 'feature/align-release-version-line'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-20-align-release-version-line",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "61fa0204",
+   "date": "2026-12-09",
+   "subject": "Merge branch 'master' into feature/checker-consistency",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "65d095c2",
+   "date": "2026-11-26",
+   "subject": "Merge branch 'feature/align-norm-four-layers'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-26-align-norm-four-layers",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "67be6990",
+   "date": "2026-11-27",
+   "subject": "merge: 同步主干（准出前置）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "68ab6156",
+   "date": "2026-11-26",
+   "subject": "Merge branch 'master' into feature/closeout-gate-consistency",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "6c996792",
+   "date": "2026-12-09",
+   "subject": "Merge branch 'master' into feature/docs-norms-conformance",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "7428e7b0",
+   "date": "2026-12-10",
+   "subject": "Merge branch 'feature/closeout-report-conformance'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-10-closeout-report-conformance",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "748e768a",
+   "date": "2026-11-22",
+   "subject": "Merge branch 'master' into feature/docs-restructure",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "7627a04c",
+   "date": "2026-11-19",
+   "subject": "Merge branch 'master' into feature/workitem-ledger-closure",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "7bc00bd0",
+   "date": "2026-12-01",
+   "subject": "Merge branch 'feature/relocate-workbench-norm'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-01-relocate-workbench-norm",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "7c25c7e2",
+   "date": "2026-12-09",
+   "subject": "Merge branch 'master' into feature/closeout-report-conformance",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "838bdfc6",
+   "date": "2026-12-01",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/rename-aindops-surface",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "8baa4d03",
+   "date": "2026-12-01",
+   "subject": "Merge branch 'master' into feature/add-skill-invocation-discipline",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "8c60c337",
+   "date": "2026-11-19",
+   "subject": "Merge branch 'feature/split-skills-single-mode'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-19-split-skills-single-mode",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "9063ad0f",
+   "date": "2026-12-12",
+   "subject": "Merge branch 'feature/iterate-audit-capability'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-12-iterate-audit-capability",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "91d5c2dc",
+   "date": "2026-12-11",
+   "subject": "Merge branch 'feature/add-project-audit-system'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-11-add-project-audit-system",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "92316e2c",
+   "date": "2026-12-01",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/rename-aindops-surface",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "97d2598d",
+   "date": "2026-11-24",
+   "subject": "Merge branch 'master' into feature/converge-fingerprint-exclude-face",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "9fa9db72",
+   "date": "2026-11-26",
+   "subject": "Merge branch 'master' into feature/evidence-reclaim-chain",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "a2c60288",
+   "date": "2026-11-29",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/norm-gate-hygiene",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "a8daa71c",
+   "date": "2026-11-20",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/align-release-version-line",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "a95cbf21",
+   "date": "2026-11-22",
+   "subject": "Merge branch 'master' into feature/skill-evidence-engine",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "ac2ef51c",
+   "date": "2026-11-17",
+   "subject": "Merge branch 'feature/redefine-product-theme'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-17-redefine-product-theme",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "b0b74929",
+   "date": "2026-11-20",
+   "subject": "Merge branch 'feature/batch-dispatch-and-ledger-close'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-20-batch-dispatch-and-ledger-close",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "b5f24dc3",
+   "date": "2026-11-26",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/closeout-gate-consistency",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "b8dd25ac",
+   "date": "2026-11-18",
+   "subject": "Merge branch 'feature/retire-skill-type-doctrine'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-18-retire-skill-type-doctrine",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "bc0e082b",
+   "date": "2026-11-20",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/reclaim-and-fingerprint-scope",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "be2d1ca8",
+   "date": "2026-12-09",
+   "subject": "merge origin/master：同步主干（台账派发与关闭批次）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "c07091d0",
+   "date": "2026-11-18",
+   "subject": "Merge branch 'master' into feature/recycle-chain-convergence",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "d7c7ad4e",
+   "date": "2026-12-01",
+   "subject": "Merge branch 'feature/rename-aindops-surface'",
+   "kind": "准入合并",
+   "archive_match": "2026-12-01-rename-aindops-surface",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "dae5887f",
+   "date": "2026-11-25",
+   "subject": "Merge branch 'master' into feature/entry-contract-convergence",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "dea46a6e",
+   "date": "2026-11-21",
+   "subject": "merge: master 同步（backlog 版本行机械解：投影语义取 e147；台账行差异事件化补录随后）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e2007d09",
+   "date": "2026-11-21",
+   "subject": "merge: master 同步（38 提交；defaults volume+hosts 双段并存；台账取事件流投影基线，master 直编变化事件化补录随后）",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e531e95a",
+   "date": "2026-12-09",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/admission-trigger-signals",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e65413b8",
+   "date": "2026-12-09",
+   "subject": "Merge branch 'master' into feature/refine-ledger-typology",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e773b5e6",
+   "date": "2026-11-27",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/closeout-gate-shortcut",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "e834e30c",
+   "date": "2026-11-21",
+   "subject": "Merge branch 'feature/split-ring-planning-two-parts'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-21-split-ring-planning-two-parts",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "f034ae34",
+   "date": "2026-11-28",
+   "subject": "Merge branch 'feature/rebind-machine-115-entry-address'",
+   "kind": "准入合并",
+   "archive_match": "2026-11-28-rebind-machine-115-entry-address",
+   "finding": false,
+   "closeout": "随归档行核对"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "f5fccd6b",
+   "date": "2026-11-23",
+   "subject": "Merge branch 'master' into feature/converge-fingerprint-exclude-face",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "f94e3437",
+   "date": "2026-11-20",
+   "subject": "Merge branch 'master' into feature/batch-dispatch-and-ledger-close",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  },
+  {
+   "range": "1.2.0..HEAD",
+   "commit": "f9a351bf",
+   "date": "2026-12-08",
+   "subject": "Merge remote-tracking branch 'origin/master' into feature/converge-inventory-engine",
+   "kind": "主干同步",
+   "archive_match": null,
+   "finding": false,
+   "closeout": "免核（主干同步合并，非准入）"
+  }
+ ]
+}

@@ -157,6 +157,6 @@ mode 的逐条声明见各 `SKILL.md` 的 `**模式**` 表；本表只给环归�
 
 版本线如何形成产品理念，见 [`../concepts/product-philosophy/README.md`](../concepts/product-philosophy/README.md)。
 
-**最后更新**：2026-12-10
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（架构导航）、[compatibility.md](compatibility.md)（扩展与兼容）、[../reference/loops.md](../reference/loops.md)（五环详情）、[../reference/objects.md](../reference/objects.md)（对象登记）

@@ -124,6 +124,6 @@ docs/
 - **元数据**：每份文档 [必须] 含 `定位 / 读者 / 不覆盖`；[推荐] 含 `类型 / 权威 / 版本`；结尾 [必须] 含 `最后更新` 与 `版本`。
 - **链接可达**：`docs/README.md` 的链接 [必须] 指向存在文件；待建文档标「待建」且不加链接。
 
-**最后更新**：2026-11-29
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[architecture/system-model.md](architecture/system-model.md)（系统模型）、[architecture/data-model.md](architecture/data-model.md)（数据面）、[architecture/compatibility.md](architecture/compatibility.md)（扩展与兼容）、[architecture/README.md](architecture/README.md)（架构导航）

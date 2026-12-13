@@ -36,6 +36,6 @@ feature 侧只写「实施发现 + 待登记清单」；master 侧（admit / tid
 
 qualify 报告待登记清单 → master 侧登记；下游逐条核对已登记 / 合并 / 暂缓，[禁止] 静默丢。定义环的审计 / 评测 / 运营反馈也走同一台账，不另造第二本账。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[README.md](README.md)（契约族导航）、[../../architecture/system-model.md](../../architecture/system-model.md)（系统模型）、[../loops.md](../loops.md)（五环详情）

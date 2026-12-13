@@ -102,13 +102,13 @@
 |---|---|---|---|---|
 | C1 | 页脚「最后更新」≥ 最后实质修订日 | `scripts/footer_freshness.py` | T4 | 已验证（issues F-205） |
 | C2 | 已拒绝决策被交付须留可追溯反转链接 | `git log -S` + `git show` 命令面 | T4/T1 | 已验证（issues F-206） |
-| C6 | 每个已发布 tag 区间的合并有归档与台账闭环 | `scripts/tag_closeout.py` | T4 | 就绪 |
+| C6 | 每个已发布 tag 区间的合并有归档与台账闭环（免核 = 拓扑判定：合并第二父 ∈ HEAD 主干一阶父链，词面降级兜底；见 `scripts/tag_closeout.py`） | `scripts/tag_closeout.py` | T4 | 就绪 |
 | C10 | 行动面分布可由声明面判据解释（产出 = 草案） | 统计 + 对拍 | T3 陈述 | 就绪 |
 | C9 | 拒绝→改判→交付链完整、状态迁移单调 | 台账事件流重放 | T4/T1 | blocked_by=F-206 |
 | C3 | check_norms `CHECKS` 表每条依据锚可达且依据条款在场（前向）；反向覆盖矩阵由语义格按清单复核 | `scripts/tree_view.py`（checker_map） | T4 | 就绪 |
-| C4 | 全仓活跃面无孤儿节点（入度零且无占位声明，占位闭集见 §2.1） | `scripts/tree_view.py`（孤立扫描） | T4 | 就绪 |
+| C4 | 全仓活跃面无孤儿节点（入度零且无占位声明，占位闭集见 §2.1） | `scripts/tree_view.py`（孤立扫描） | T4 | 就绪（白名单豁免已就位，2026-12-13 实跑孤立候选归零） |
 | C5 | 成员多源互检同值（路由表 / norm-map / norms 目录 / mode-matrix / skill-map 两两一致即通过，无基准索引） | `scripts/tree_view.py`（多源互检） | T4 | 就绪 |
-| C7 | 条款无高相似双写（白名单外） | shingle 指纹 | T4 | blocked_by=白名单；沉淀归宿=N3 机械层 |
+| C7 | 条款无高相似双写（白名单外） | shingle 指纹 | T4 | 就绪（白名单已就位，2026-12-13）；沉淀归宿=N3 机械层 |
 | C11 | 映射表每格恰一权威答案（恰一 = 边表父唯一） | `scripts/tree_view.py`（覆盖扫描） | T4 | 就绪 |
 | BC1 | 归档 change 声称的产物在 HEAD 仍在（叶在位核对） | `scripts/tree_view.py`（叶在位） | T4 | 就绪（2026-12-12 转正；2026-12-11 两轮抽查盘点通过） |
 
@@ -132,5 +132,5 @@
 - **报告**：双口径（结论页 + 证据附录），落 `dev-notes/analysis/<日期>-project-audit/`。
 - **语义格纪律**：AI 判定 [必须] 落证据指针（`file:line` / commit），[禁止] 无指针结论。
 
-**最后更新**：2026-12-12
-**版本**：1.2
+**最后更新**：2026-12-13
+**版本**：1.4

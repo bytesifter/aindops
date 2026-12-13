@@ -33,6 +33,6 @@
 - `definition` / `release` / `operations` 为目标类型；未建类型 [禁止] 伪造成已产出。
 - 类型与环的映射以本表与 [`../reference/contracts/report.md`](../reference/contracts/report.md) 为准，两处必须一致。
 
-**最后更新**：2026-11-22
+**最后更新**：2026-12-11
 **版本**：1.3.0
 **相关文件**：[../reference/contracts/report.md](../reference/contracts/report.md)、[../architecture/system-model.md](../architecture/system-model.md)、[../../skills/_shared/references/report-contract.md](../../skills/_shared/references/report-contract.md)

@@ -13,7 +13,7 @@
 **Goals**
 
 - 反转链在台账内可追溯、可机械复核：双向注记格式进契约，投影重建保全。
-- 未来 close / reject 压缩不再丢台账交叉引用（读侧保全）。
+- 未来 close / reject 压缩不再丢台账交叉引用（写侧显式「关联台账」键 + 读侧确定性追加）。
 - 存量 D-06 / D-20 行注记落位且此后每次重放自动保全。
 
 **Non-Goals**
@@ -28,7 +28,7 @@
 **D1 三处机制与落位（ledger.py）**
 
 - **(a) validate_event 空依据校验**：close / reject payload 经 `_closed_cell` 归一（兼容「依据」/「关闭依据」/各册列名精确键，:1036-1039）后依据值为空 → finding「close / reject payload 缺依据」。落位在 `validate_event`（:1563）schema 分支；`validate_event` 只在 append（与 doctor 面）调用，`replay_ledger`（:1927-2010，已核实无 validate_event 调用）不校验 → 存量事件流不受影响，不回溯红。
-- **(b) 读侧保全**：close / reject 分支 pop 出的开放行非 `None` 时，从其「证据（短指针）/去向」列按结构化编号 token 正则（复用 `_rewrite_reference_ids` 的 `(?<![A-Za-z0-9-])([FMDT]-\d{2,})(?![A-Za-z0-9-])`，:1047-1053）抽取台账编号，去重、排除本行编号与 retype 别名自指，追加进索引行依据列，段格式「；关联台账：<token 顿号列表>」。pop 为 `None`（存量索引行）不动作——不凭空造注记。
+- **(b) close / reject 显式关联键**：close / reject payload 增可选键「关联台账」（逗号分隔，每项须合 `EVENT_ID_RE` 形态）；replay 构建 close / reject 索引行时，payload 带该键 → 依据列追加「；关联台账：<ids>」（顿号连接，原依据为空时省略分隔符）；无键不动作 → 存量投影零变化。**2026-12-13 lead 裁决修正（方向 A 收窄为显式键承载）**：原设计为「从开放行证据 / 去向列启发式抽 token 追加」，实施探针（events-2026-11/12.jsonl 全量复演）证伪——202 条带 register 的存量关闭行中 115 条证据 / 去向列含台账编号 token（证据列 95、去向列 64、双列 44），多为「查重：F-xx 同族」类叙述噪音；启发式合入 → 115 行存量索引行依据列变化 → render 输出变 → 两本 checker 投影对拍必红（`_render_mismatch` 逐行比对），而恢复对拍绿须重渲染投影，违 `norms/core/ledger-contract.md` :23（[禁止] feature 侧改台账）且涉改面从 proposal Impact 声明的两行扩大到约 115 行。显式键承载机械完备：写侧校验（validate_event 逐项 EVENT_ID_RE）、读侧确定性追加、无键零动作。
 - **(c) 终态注记通道**：update 事件允许作用于已关闭行。三段落位：
   - `validate_event`（:1594-1596）：update 变更列判定扩为 `EVENT_CHANGE_KEYS ∪ {依据, 关闭依据}`（payload 用通用键，落位时经 `_closed_cell` 归一到各册实际列「依据（change / 理由）」/「关闭依据（change / commit）」）；
   - `append_event`：新增目标行状态校验（replay 目标册一次）——行开放 → 维持现规则（必须含 `EVENT_CHANGE_KEYS` 至少一列），注记键 [禁止] 用于开放行（防静默忽略漂移）；行已关闭（含存量索引行）→ payload 变更键 [必须] ⊆ {依据, 关闭依据}（+编号），越键报 finding；行不存在 → 维持现行为；
@@ -50,11 +50,11 @@
 
 **D5 测试落位与形态**
 
-`skills/_shared/tests/test_workitem_ledger.py` 增补三组用例（形态跟随该文件 :847-860 的 validate_event 用例与 `test_ledger_retype.py:34-40` 的事件流沙箱 `_seed(tmp_path)`）：① validate_event close / reject 依据空 → finding（append 层拒收）；② replay 保全——register 证据列带 `D-xx` token + close payload 依据无 token → 重放后索引行依据列含「关联台账：D-xx」，存量无 register 行不动作；③ update 作用于已关闭行——仅注记键通过且落投影、含状态 / 去向等开放行键 append 拒。
+`skills/_shared/tests/test_workitem_ledger.py` 增补三组用例（形态跟随该文件 :847-860 的 validate_event 用例与 `test_ledger_retype.py:34-40` 的事件流沙箱 `_seed(tmp_path)`）：① validate_event close / reject 依据空 → finding（append 层拒收）；② replay 显式关联键——close / reject payload 带「关联台账」键 → 重放后索引行依据列含「关联台账：」段，键内非法 id → validate finding，无键 → 依据列不变（存量索引行不动作）；③ update 作用于已关闭行——仅注记键通过且落投影、含状态 / 去向等开放行键 append 拒。
 
 ## Risks / Trade-offs
 
-- [开放行证据列的查询类引用（如「查重：D-06」）被读侧保全当作链路带走] → 注记段用显式「关联台账：」前缀，语义为关联非改判；「改判」语义只经终态注记通道（D2 双向注记格式），两通道文本可机械区分。
+- [关联台账键被滥用为随意关联] → 写侧 validate_event 逐项 EVENT_ID_RE 校验，非法编号 append 即拒；replay 只做确定性追加，无键零动作（存量投影零变化，2026-12-13 lead 裁决修正后启发式抽取已移除，查询类引用不会被带走）。
 - [update 已关闭行被滥用为改一句话 / 结果列] → append 状态校验键闭集 [必须] ⊆ {依据, 关闭依据}，replay 同闭集落位，越键在 append 即拒，不入流。
 - [注记事件与 checker 对拍时序] → 注记经 append 落流（事件落盘即自动提交，契约 :55），render 后两 checker rc=0 才算收口（tasks 5.2 判据）。
 - [依据列单元格拉长] → D 册依据列已有长文本先例（`dev-notes/backlog.md:29`）；注记句式固定短前缀，投影仍为单行表格单元格，checker 无列宽断言。

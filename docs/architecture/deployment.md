@@ -80,6 +80,6 @@ flowchart LR
 - `aindops.yaml` 缺项：skill 按「未声明」处理，不臆断（声明面缝，见 `system-model.md` §4）。
 - 维护者的扩展点与各面修改入口见 `../user-guide/maintainer.md`。
 
-**最后更新**：2026-11-20
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：system-model.md（系统模型）、../user-guide/maintainer.md（扩展点）、../../norms/flow/AGENTS-deploy.md（部署域规则正文）、../../cli/README.md（安装器权威正文）

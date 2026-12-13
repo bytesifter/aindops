@@ -52,6 +52,6 @@
 - **不变量**：台账单写者、只走 `append`；[禁止] 手改投影；事件流 / 历史证据不重写；数据不依赖 DB / broker。
 - **失效顺序**：投影可从事件重建；证据不可由投影重建；声明可由项目重声明。
 
-**最后更新**：2026-11-29
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[system-model.md](system-model.md)（系统模型）、[../reference/objects.md](../reference/objects.md)（对象登记）、[../reference/contracts/evidence.md](../reference/contracts/evidence.md)（证据契约）、[../../skills/_shared/references/raw-evidence-contract.md](../../skills/_shared/references/raw-evidence-contract.md)（raw 外置）

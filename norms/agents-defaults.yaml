@@ -549,8 +549,17 @@ audit:
       - "deploy/"
       - "AGENTS.md"
       - "README.md"
-    exclude:                     # 扫描排除面（判据见 AGENTS-audit.md §2.1）
+    # 扫描排除面（判据见 AGENTS-audit.md §2.1；键行 [必须] 无行内注释——通用解析器键行正则
+    # 锚定 ^\s*([\w_]+):\s*$，行内注释会致本段列表静默回落内置默认）
+    exclude:
       - "dev-notes/"
       - "openspec/"
       - "articles/"
       - ".dsh/"
+      - "cli/node_modules/"      # gitignored 依赖件，非仓内容（F-212 裁决案1）
+    # 孤立豁免面（判据见 AGENTS-audit.md §2.1；fnmatch 对节点相对路径匹配；键行 [必须] 无行内注释——
+    # 消费方正则锚定 ^    whitelist:\s*$，行内注释会致解析静默空表）
+    whitelist:
+      pattern: "cli/templates/**"
+      pattern: "skills/_shared/templates/**"
+      pattern: "skills/_shared/references/declaration-contract.md"

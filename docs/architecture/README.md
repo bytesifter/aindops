@@ -43,6 +43,6 @@ architecture/
 
 契约族已迁 `../reference/contracts/`（参考层，不属架构类型）。
 
-**最后更新**：2026-11-29
+**最后更新**：2026-11-30
 **版本**：1.3.0
 **相关文件**：[../README.md](../README.md)（文档地图）、[system-model.md](system-model.md)（系统模型）、[compatibility.md](compatibility.md)（扩展与兼容）

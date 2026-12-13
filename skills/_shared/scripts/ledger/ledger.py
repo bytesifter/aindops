@@ -1044,6 +1044,14 @@ def _closed_cell(template: dict, payload: dict, cell: str, etype: str) -> str:
     return ""
 
 
+def _closed_evidence_index(template: dict) -> int | None:
+    """closed_header 中依据列（「关闭依据」/「依据（」前缀）的位置；无 -> None。"""
+    for index, cell in enumerate(template["closed_header"]):
+        if cell.startswith("关闭依据") or cell.startswith("依据（"):
+            return index
+    return None
+
+
 def _rewrite_reference_ids(value: str, aliases: dict[str, str]) -> str:
     """结构化引用列（M 子项 / T 关联）的 retype 改写（F-190）：只换编号 token。"""
 
@@ -1591,8 +1599,29 @@ def validate_event(event: dict) -> list[str]:
             for key in required:
                 if key not in payload:
                     findings.append(f"payload 缺必填键：{key}")
+        elif event["type"] in ("close", "reject"):
+            # 决策反转可追溯（F-206）：close / reject payload 依据 [必须] 在场（经 _closed_cell 归一），
+            # 只在 append 层校验（replay 不调用本函数，存量事件流不受影响）；
+            # 「关联台账」键为可选显式关联（design D1-b 2026-12-13 裁决修正：显式键承载），
+            # 带键时逐项校验编号形态，键缺席不校验。
+            if event["ledger"] in LEDGER_SPECS:
+                template = LEDGER_TEMPLATES[event["ledger"]]
+                if not any(
+                    _closed_cell(template, payload, cell, event["type"])
+                    for cell in template["closed_header"]
+                    if cell.startswith("关闭依据") or cell.startswith("依据（")
+                ):
+                    findings.append("close / reject payload 缺依据")
+            for token in (t.strip() for t in re.split(r"[,，]", str(payload.get("关联台账") or ""))):
+                if token and not EVENT_ID_RE.match(token):
+                    findings.append(f"关联台账编号形态非法：{token}")
         elif event["type"] in ("update", "grade", "dispatch"):
-            if not any(key in payload for key in EVENT_CHANGE_KEYS):
+            change_keys = (
+                EVENT_CHANGE_KEYS + ("依据", "关闭依据")
+                if event["type"] == "update"
+                else EVENT_CHANGE_KEYS
+            )
+            if not any(key in payload for key in change_keys):
                 findings.append("payload 无变更列（状态 / 去向 / 评分 / 优先级）")
             if event["type"] == "dispatch":
                 destination = str(payload.get("去向") or "")
@@ -1653,6 +1682,35 @@ def append_event(root: Path, event: dict, *, expect: dict | None = None) -> dict
                     ],
                     "event_file": "", "state": None,
                 }
+    if event.get("type") == "update":
+        # 终态注记通道（F-206）：update 的合法性取决于目标行状态（replay 目标册一次）。
+        payload = event.get("payload") or {}
+        note_keys = [key for key in ("依据", "关闭依据") if key in payload]
+        item = str(event["id"])
+        replayed = replay_ledger(root, str(event["ledger"]))
+        open_ids = {str(r.get("id")) for r in replayed["open_rows"]}
+        closed_ids = {str(r.get("id")) for r in replayed["closed_rows"]}
+        if item in open_ids and note_keys:
+            return {
+                "ok": False, "status": "invalid",
+                "findings": [
+                    f"update 注记键（依据 / 关闭依据）[禁止] 作用于开放行 {item}"
+                    "（开放行改内容走状态 / 去向等变更列，注记键会被 replay 静默忽略）"
+                ],
+                "event_file": "", "state": None,
+            }
+        if item in closed_ids:
+            extra = [key for key in payload if key not in ("编号", "依据", "关闭依据")]
+            if extra:
+                return {
+                    "ok": False, "status": "invalid",
+                    "findings": [
+                        f"update 作用于已关闭行 {item}：变更键 [必须] ⊆ {{依据, 关闭依据}}，"
+                        f"越键：{'、'.join(extra)}"
+                    ],
+                    "event_file": "", "state": None,
+                }
+        # 行不存在（不在开放也不在已关闭）-> 维持现行为（replay 记「未登记即 update」）
     duplicate = find_event(root, ts=str(event["ts"]), item=str(event["id"]), type_=str(event["type"]))
     if duplicate is not None:
         return {
@@ -1936,6 +1994,7 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
     closed_rows: list[dict] = []
     findings: list[str] = []
     seen: dict[str, dict] = {}
+    closed_by_id: dict[str, dict] = {}
     retype_aliases: dict[str, str] = {}
     for path, lineno, event in _iter_event_lines(root):
         if event is None:
@@ -1992,9 +2051,33 @@ def replay_ledger(root: Path, ledger_key: str) -> dict:
                 open_rows.remove(row)
             cells = [_closed_cell(template, payload, cell, etype) for cell in template["closed_header"]]
             cells[0] = item
+            # 决策反转可追溯（F-206，design D1-b 2026-12-13 裁决修正）：payload 带「关联台账」键
+            # （写侧 validate_event 已逐项校验 EVENT_ID_RE）-> 依据列追加显式关联段；无键不动作。
+            linked = [t.strip() for t in re.split(r"[,，]", str(payload.get("关联台账") or "")) if t.strip()]
+            evidence_index = _closed_evidence_index(template)
+            if linked and evidence_index is not None:
+                segment = "；关联台账：" + "、".join(linked)
+                cells[evidence_index] = (
+                    cells[evidence_index] + segment if cells[evidence_index] else segment.lstrip("；")
+                )
             # 存量索引行（从未开放即已关闭）合法：不在 seen 也产出 closed 行
             closed_rows.append({"id": item, "cells": cells})
+            closed_by_id[item] = closed_rows[-1]
         elif item not in seen:
+            if etype == "update" and item in closed_by_id:
+                # 终态注记通道（F-206）：update 作用于已关闭行（含存量索引行），
+                # 注记键经 _closed_cell 归一覆写依据列；越键在 append 层已拒。
+                evidence_index = _closed_evidence_index(template)
+                if evidence_index is not None:
+                    for key in ("依据", "关闭依据"):
+                        if key in payload:
+                            value = _closed_cell(
+                                template, {key: payload[key]},
+                                template["closed_header"][evidence_index], etype,
+                            )
+                            if value:
+                                closed_by_id[item]["cells"][evidence_index] = value
+                continue
             findings.append(f"{path.name}:{lineno}: {item} 未登记即 {etype}，事件被忽略")
             continue
         elif etype in ("update", "grade", "dispatch"):

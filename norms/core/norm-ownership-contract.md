@@ -34,6 +34,7 @@ project：随项目走，住 <项目>/norms/project/；aind init 建目录，ain
   - 同层同主题出现两份正文 → 配置错误（`check_norms` 报红），[禁止] 静默降级；
   - 项目特例与团队约定冲突 → 以项目特例为准，但 [必须] 显式声明（写入 `norms/project/`，[禁止] 改写团队正文）；
   - 用户明确指令最高（根 `./AGENTS.md` §五）。
+- 项目未建 `norms/project/` 时，新增项目级约定的暂落点 = 项目根 `AGENTS.md` 的「项目约定」标注段或项目规划文档，[必须] 带「待迁入 `norms/project/`」标注；已建目录后 [必须] 迁入 `norms/project/`，暂落态不长期化。
 - 团队约定 [禁止] 重定义 core 主题；core 未覆盖处团队约定生效。
 
 ## 四、项目根 AGENTS.md = 规范组合根
@@ -41,11 +42,12 @@ project：随项目走，住 <项目>/norms/project/；aind init 建目录，ain
 ```text
 <项目>/AGENTS.md
   +-- core: {{AINDOPS_REPO}}/AGENTS.md       （core / flow / team 路由）
-  +-- project: ./norms/project/AGENTS-*.md  （项目特例；缺目录按「未声明」）
+  +-- project: ./norms/project/AGENTS-*.md  （项目特例；缺目录按「未声明」；有标注暂落点时按「待迁入（暂落 <位置>）」记账，不再静默未声明）
   +-- declarations: openspec/config.yaml context / <宿主>/aindops.yaml / machines / deploy/project.yaml
 ```
 
 - [禁止] 只写 core 指针而漏 project 指针；[禁止] 把团队层或项目层内容并进指针文件。
+- 暂落点张力消解：暂落内容以根 `AGENTS.md` 内显式「项目约定」标注段承载，属根 `./AGENTS.md` §2.2 项目根 `AGENTS.md` 行已有的「项目自己的约定与声明」席位，不构成把项目层正文并进指针文件的第二份清单；路由表位格不扩（标注段不进根 `./AGENTS.md` §二 成员表），暂落项目规划文档时根 `AGENTS.md` 保持指针式不动；建目录后迁 `norms/project/`，标注段撤除。
 - 旧版「纯指针」根 AGENTS.md 与旧 `norms/business/` + `norms/defaults/` 副本视为 3.x BREAKING，由 `aind update` 一次性迁移（已改副本转入 `norms/project/`，未改删除）。
 
 ## 五、校验
@@ -63,6 +65,6 @@ project：随项目走，住 <项目>/norms/project/；aind init 建目录，ain
 - 本契约不定义项目目录结构；项目事实归 `openspec/config.yaml` context。
 - 本契约不定义 skill 行为；行为归 `skills/`。
 
-**最后更新**：2026-12-10
-**版本**：3.1
+**最后更新**：2026-12-13
+**版本**：3.2
 **相关文件**：`./AGENTS.md` §二 / §六.8、`./cli/README.md`、`./cli/templates/AGENTS.md.template`、`./skills/_shared/tests/check_norms.py`、`./docs/reference/norm-map.md`

@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- **免核判据换主判据（裁决 C 案：拓扑主判据 + 词面降级兜底）**：免核 ⇔ 合并提交 M 的对方父 p2（`git log --format=%P` 第二父；单父提交不属合并）满足 `git merge-base --is-ancestor p2 <区间右端 tag>`——p2 在右端 tag 时刻已属主干历史，即主干同步 / 收敛合并，无独立准入 change 可核。
+- **免核判据换主判据（裁决 C 案修正：拓扑主判据 + 词面降级兜底；2026-12-13 lead 裁决修正形态）**：免核 ⇔ 合并提交 M 的对方父 p2（`git log --format=%P` 第二父；单父提交不属合并）∈ HEAD 主干一阶父链（`git rev-list --first-parent HEAD` 集合成员判定）——p2 在主干一阶父链上 ⇔ 未把侧支内容引入主干，即主干同步 / 收敛合并，无独立准入 change 可核；原「`merge-base --is-ancestor` 可达区间基准」形态经首跑对拍锚证伪否决（记因见 design.md D1）。
 - **词面降级兜底**：git 拓扑判定不可用时降级主题词表（RE_SYNC_HINT 保留并扩「合入 master / master 融合 / merge master」）。
 - **闭环判据收紧**：两判均不中 = 准入合并候选；复核条件 = 归档目录匹配（现有 match_archive）**且**对应归档 change 在台账有承接行（承接反查），两者齐备方可由「未核」转「闭环」。
 - **引擎改点**：`skills/aind-project-audit/scripts/tag_closeout.py`——`list_merges` 增 parent 采集、`classify` 换主判据（拓扑优先、词面兜底、异常降级路径）、`collect` 与输出列注记随行；脚本保持非门禁（退出码恒 0），不动共享 checker。
