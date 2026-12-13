@@ -1,10 +1,10 @@
 # unit 层测试报告 —— aindops
 
 - status: **pass**
-- code_fingerprint: `861938a951c8b065a901e670a819612d282e267bcafc4039a2eb0455db782297`
+- code_fingerprint: `84c204bcbccb648beec8a2fbbbac350f4d29325d188692a686d13787abc8953f`
 - fingerprint_scheme: `aeba16f6acd1`
 - carrier: shared-runner
-- 时间: 2026-12-13T19:15:34+08:00
+- 时间: 2026-12-13T21:53:09+08:00
 
 | 用例 | 通过 | 失败 | 错误 | 跳过 |
 |---|---|---|---|---|

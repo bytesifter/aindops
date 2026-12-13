@@ -5,12 +5,12 @@
 - 受众面：人读面 = 要点+各区小节；交接面 = 各表格固定列语义；机器读面 = 无
 - 档位（profile）：delivery
 - 验证标准版本：2.12
-- 代码指纹：861938a951c8b065a901e670a819612d282e267bcafc4039a2eb0455db782297
+- 代码指纹：84c204bcbccb648beec8a2fbbbac350f4d29325d188692a686d13787abc8953f
 
 ## 要点（先看这里）
 
 - 本轮验证：全链绿，11 步全执行、无阻塞；分层表态（unit needed / systest needed / e2e not_needed，人裁 2026-12-13）按承诺兑现
-- 证据：unit/aindops **1008 pass**、unit/cli 153 cases（151 pass / 2 skipped 带真实理由）、systest/aindops **30 pass**、e2e 按表态 `not_needed`（显式豁免，无证据义务）、checks 七门全 rc=0；指纹 861938a 全层一致
+- 证据：unit/aindops **1008 pass**、unit/cli 153 cases（151 pass / 2 skipped 带真实理由）、systest/aindops **30 pass**、e2e 按表态 `not_needed`（显式豁免，无证据义务）、checks 七门全 rc=0；指纹 84c204b 全层一致
 - 需要你处理 / 异常：无阻塞；admit 交接项见「实施发现 + 去向」（执行形态事实 1 条 + advisory 通用项 1 条）
 
 ## 门禁判定
@@ -34,10 +34,10 @@
 | 4. 一致性核对 | 执行 | 双 change 触面 × 实际 diff 机械交叉 + 语义抽查：CRITICAL 0、WARNING 2 条无位置证据记账（登记簿/声明块弱耦合、§六.11 advisory +1）；明细落 `test-reports/consistency-report.md` |
 | 5. 推送 | 执行 | `git push -u origin` rc=0 @ 1e2cd955（先推后拉，使目标机可 fetch） |
 | 6. 检出 | 执行 | skill 直驱目标机 git：bare fetch rc=0 + `git worktree add ~/.aindops/worktrees/andops/feature/add-audit-conformance-dimension` rc=0 @ 1e2cd955；ensure-ready `check --env test --json` overall=pass |
-| 7. 单元测试 | 执行 | `test --layer unit --app aindops`：**1008/1008 pass**（重取 @861938a）；`--app cli`：153 cases（151 pass / 2 skipped 带真实理由 / 0 failed）；unit 先于构建 |
+| 7. 单元测试 | 执行 | `test --layer unit --app aindops`：**1008/1008 pass**（重取 @84c204b，术语对齐后同树重取）；`--app cli`：153 cases（151 pass / 2 skipped 带真实理由 / 0 failed）；unit 先于构建 |
 | 8. 构建/部署 | 执行 | `build`：零清单幂等成功、零镜像产出（无 warm 动词 → 预热不适用）；`up --env test --branch`：幂等建 ns aindops-feature-add-audit-conformance-dimension |
 | 9. 系统内 / 端到端 | 执行 / 豁免 | `test --layer systest --app aindops`：**30/30 pass**；e2e 按表态 `not_needed`（deploy/ 与入口动词零触碰，人裁 2026-12-13）——显式豁免，无证据义务、不计 `not_executed` |
-| 10. 证据 | 执行 | latest/ 层落盘（unit ×2 / checks ×7 / systest）+ runs/ 19 目录 46 件回传；回传验收：第一轮 40/40 逐件 SHA256 相等；规范 2.3 修订后指纹变更（d4cb186→861938a）全套重取，第二轮 46 件经 scp 回传 + 本地指纹一致性核验（unit/systest/checks 全层 861938a）；目标机副本清理（第一轮 untracked scoped clean、第二轮 tracked 修改 git restore）后 status_lines=0；runs 外置 keep=3 |
+| 10. 证据 | 执行 | latest/ 层落盘（unit ×2 / checks ×7 / systest）+ runs 69 件回传（三周期全部原始件）；回传验收：第一轮 40/40 逐件 SHA256 相等；规范 2.3 修订后指纹变更（d4cb186→861938a）全套重取，第二轮 46 件经 scp 回传 + 本地指纹一致性核验（unit/systest/checks 全层 861938a）；目标机副本清理（第一轮 untracked scoped clean、第二轮 tracked 修改 git restore）后 status_lines=0；runs 外置 keep=3 |
 | 11. 提交并推送 | 执行 | 验证产物（latest / runs / consistency-report / qualify-report / lifecycle / runs 外置）随本提交推送 |
 
 ## 偏差记账
@@ -51,7 +51,7 @@
 
 | 迭代 | 链覆盖（R 项 → 技术决策 → needed 层通过标准） | 结论 | 理由 |
 |------|----------------------------------------------|------|------|
-| 2026.12.13-add-audit-conformance-dimension | 全覆盖：R-1..R-11 → D1–D14（三维度模型 / 义务注册表 / §六.11 立法 / 登记簿瘦列与迁出 / 扫漏条款）→ unit + systest 两层 needed 通过标准逐 R 兑现（判据摘要 R-1..R-11 逐条成立，e2e 显式豁免） | 对齐 | AI 判定：立法类改动的全部可观察判据由守卫 6 断言 + checker 面机器承载；指纹 861938a 全层一致 |
+| 2026.12.13-add-audit-conformance-dimension | 全覆盖：R-1..R-11 → D1–D14（三维度模型 / 义务注册表 / §六.11 立法 / 登记簿瘦列与迁出 / 扫漏条款）→ unit + systest 两层 needed 通过标准逐 R 兑现（判据摘要 R-1..R-11 逐条成立，e2e 显式豁免） | 对齐 | AI 判定：立法类改动的全部可观察判据由守卫 6 断言 + checker 面机器承载；指纹 84c204b 全层一致 |
 
 ## 内容面审计
 
@@ -94,7 +94,7 @@
 ## aind-feature-assess 结论（步骤 10 后、步骤 11 前）
 
 - 机械 findings（assess.py --dir . --ref HEAD --profile delivery）：**findings 空**（machine_pinning 0、无证据形状 / 任务完整性异常）
-- 语义判据（gate-rubric §三）：triad_chain=pass（三件套指纹留痕 + R→D→通过标准链对齐）；evidence_shape=pass（latest 体例 + 指纹 861938a 全层一致 + runs 23 件回传对账）；task_judgment=pass（7/7 + 12/12 complete）；content_face=pass（mixed 路由结论落「内容面审计」节）；waiver=pass（e2e not_needed 人裁带真实理由）
+- 语义判据（gate-rubric §三）：triad_chain=pass（三件套指纹留痕 + R→D→通过标准链对齐）；evidence_shape=pass（latest 体例 + 指纹 84c204b 全层一致 + runs 23 件回传对账）；task_judgment=pass（7/7 + 12/12 complete）；content_face=pass（mixed 路由结论落「内容面审计」节）；waiver=pass（e2e not_needed 人裁带真实理由）
 - **recommended_disposition：allow**（无 fail / 无 unknown / 无 needs_human）——qualify 据此继续步骤 11（本 skill 自行计算 allowed 并留痕；评估器不做 gate）
 
 ## 图例（optional）
