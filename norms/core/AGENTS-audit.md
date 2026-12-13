@@ -24,7 +24,7 @@
 
 ### 1.3 要求面与规范基址
 
-- **要求面**：norms 义务条款是维度②（§3.3.2）的判定来源，按指针消费（`文件 §锚`），[禁止] 在行表或判定细则复述义务正文（`AGENTS.md` §六.10）。
+- **要求面**：norms 义务条款是维度②（§3.3.2）的判定来源，按指针消费（`文件 §锚`），[禁止] 在登记簿或判定细则复述义务正文（`AGENTS.md` §六.10、§六.11）。
 - **基址两形态**：
   - **自查形态**：root 含 `norms/core/AGENTS-audit.md` → 规范基址 = 本仓 `norms/`；
   - **指针形态**：root 无规范源 → 经根 `AGENTS.md` 指针声明解析 AINDops 规范源（判据 `norms/core/norm-ownership-contract.md` 基址条款）。
@@ -61,7 +61,7 @@
 - **违反**（[必须] 未满足或 [禁止] 命中）→ 判定态 `不通过`，[必须] 带证据指针（`file:line` / commit）；
 - **不适用**（条款适用条件未命中 / 引擎前提不满足）→ 判定态 `不适用`，记因。
 
-- 义务来源 = 行表条款锚（指针），[禁止] 复述义务正文；语义判定细则按行表所引 face 文件执行。
+- 义务来源 = 登记簿条款锚（指针），[禁止] 复述义务正文；语义判定细则按登记簿所引 face 文件执行。
 - 判定态闭集与 rollup 规则的唯一权威 = `skills/aind-project-audit/references/audit-run-standards.md` §四，本节不复述词表。
 
 ## 三、检查矩阵
@@ -70,98 +70,100 @@
 
 - 矩阵按**三维度**组织，每维回答一个互不重叠的问题：结构健全吗（维度①）／实现满足义务吗（维度②）／规范体系自身一致吗（维度③）。
 - 维度闭集：树模型 / 符合性 / 规范体系自洽
-- **2.0 BREAKING 注记**：v1.2 组闭集（规范面 / 文档面 / 代码面 / change面 / 发现面）退役——对象类口径降为维度②的对象域子点名（§3.3.2 小节），点名口径从组名改为维度名；格子编号不变（台账承接 / 复审规则 / 报告引用零破坏）。
+- **变更注记**：v2.0 起组闭集（规范面 / 文档面 / 代码面 / change面 / 发现面）退役——对象类口径降为维度②的对象域子点名（§3.3.2 小节），点名口径从组名改为维度名；v2.1 起行表瘦为登记簿四列（`AGENTS.md` §六.11 宿主内容边界：断言正文由条款锚与 face 细则承载，[禁止] 在登记簿复述）。
 - 点名口径：维度名（§3.3.1–3.3.3）／维度②对象域子点名（文档面 / 代码面 / change面 / 历史 / 跨对象）／全量（三维度全部非 blocked 行）。
-- 行 = 格子；**编号全仓稳定**；格子唯一归属：同一检查面 [禁止] 双格；新增行前 [必须] 对既有行查重，重叠行按沉淀归宿归并（P4 自指）。
+- 行 = 格子；**编号全仓稳定**（台账承接 / 复审规则 / 报告引用零破坏）；格子唯一归属：同一检查面 [禁止] 双格；新增行前 [必须] 对既有行查重，重叠行按沉淀归宿归并（P4 自指）。
 - 各维度判定词汇：维度① = §2.1 树词族；维度② = §2.2 符合性三态；维度③ = §二 P1–P4 谓词。
+- **扫漏条款**：登记簿是稳定簿记锚（编号不变），[禁止] 视为穷举清单——执行时按维度抽取出登记簿未覆盖的同族义务 → 当轮并入判定（带证据指针）并交「加行裁决」（对既有行查重后加行）。
 
 ### 3.2 行字段闭集
 
-`编号 / 维度 / 断言 / 条款锚 / 引擎 / 适用形态 / 事实T级·判定T级 / 节奏·触发时机 / blocked_by / 沉淀归宿 / 状态`
+登记簿列 = `编号 / 锚 / 引擎 / 状态`（四列，[禁止] 增列）。
 
-- 条款锚 = 义务条款指针（`文件 §锚`）或判定细则文件指针，[禁止] 复述义务正文；矩阵自立法的行记 `—`。
-- 适用形态 = `自查` / `两形态`（自查 + 指针，§1.3）。
+- 锚 = 义务条款指针（`文件 §锚`）或判定细则文件指针，[禁止] 复述义务正文；矩阵自立法的行记 `—`。
+- 断言 / 检查项 / 判定映射由锚指向的规则正文与 face 细则承载；T级 / 节奏·触发时机 / 检查项 / 判定映射在 face 细则自治理；blocked_by / 沉淀归宿在状态字段承载（如 `blocked_by=F-206` / `已沉淀（机械面→<引擎名>；语义面保留）`）。
+- 适用形态 = **维度级**声明（§3.3 各维度小节首行），[禁止] 降为行级列。
 
 ### 3.3 全量行表
 
 #### 3.3.1 维度①：树模型审计
 
-| 编号 | 断言 | 条款锚 | 引擎 | 适用形态 | T级 | 状态 |
-|---|---|---|---|---|---|---|
-| C4 | 全仓活跃面无孤儿节点（入度零且无占位声明，占位闭集见 §2.1） | §2.1 | `scripts/tree_view.py`（孤立扫描） | 两形态 | T4 | 就绪 |
-| BC1 | 归档 change 声称的产物在 HEAD 仍在（叶在位核对） | — | `scripts/tree_view.py`（叶在位） | 两形态 | T4 | 就绪（2026-12-12 转正；2026-12-11 两轮抽查盘点通过） |
+适用形态：两形态（§1.3）；判定词汇 = §2.1 树词族；对象 = §1.1 三对象主干树（扫描范围与豁免按 §2.1，[禁止] 复述）。
 
-- 对象 = §1.1 三对象主干树；扫描范围与豁免形态按 §2.1 执行，[禁止] 复述。结构缺陷词族续增行走本表（查重后加行）。
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| C4 | §2.1 | `scripts/tree_view.py`（孤立扫描） | 就绪 |
+| BC1 | — | `scripts/tree_view.py`（叶在位） | 就绪（2026-12-12 转正；2026-12-11 两轮抽查盘点通过） |
 
 #### 3.3.2 维度②：符合 norms 定义
 
-对象域子表即子点名口径（§3.1）；判定词汇 = §2.2 符合性三态。
+适用形态：两形态（§1.3）；判定词汇 = §2.2 符合性三态；对象域子表即子点名口径（§3.1）。
 
 **文档面**
 
-| 编号 | 断言 | 条款锚 | 引擎 | 适用形态 | T级 | 状态 |
-|---|---|---|---|---|---|---|
-| D1 | 文档类型落点符合规范声明 doc model | `AGENTS-docs.md` §1.2；细则 `references/docs-face.md` | 运行时抽取 + 机械扫 | 两形态 | T4 | 迁移自 design-audit 位置关 |
-| D2 | 章节结构符合声明 | `AGENTS-docs.md` §1.7；细则 `references/docs-face.md` | 机械 + AI | 两形态 | T4/T1 | 迁移自结构关 |
-| D3 | 内容符合声明（变更-文档映射完整） | `./norms/flow/AGENTS-docs-flow.md` §二；细则 `references/docs-face.md` | AI | 两形态 | T1 | 迁移自内容关 |
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| D1 | `AGENTS-docs.md` §1.2；细则 `references/docs-face.md` | 运行时抽取 + 机械扫 | 迁移自 design-audit 位置关 |
+| D2 | `AGENTS-docs.md` §1.7；细则 `references/docs-face.md` | 机械 + AI | 迁移自结构关 |
+| D3 | `./norms/flow/AGENTS-docs-flow.md` §二；细则 `references/docs-face.md` | AI | 迁移自内容关 |
 
 **代码面**
 
-| 编号 | 断言 | 条款锚 | 引擎 | 适用形态 | T级 | 状态 |
-|---|---|---|---|---|---|---|
-| I1 | 声明内部自洽 | 细则 `references/code-face.md` | AI | 两形态 | T1 | 迁移自 implementation-audit |
-| I2 | 声明有、实现无（空头设计） | 细则 `references/code-face.md` | 机械扫 + AI | 两形态 | T4/T1 | 迁移自 |
-| I3 | 实现有、声明无（无依据） | 细则 `references/code-face.md` | AI | 两形态 | T1 | 迁移自 |
-| I4 | 实现方向偏离声明 | 细则 `references/code-face.md` | AI | 两形态 | T1 | 迁移自 |
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| I1 | 细则 `references/code-face.md` | AI | 迁移自 implementation-audit |
+| I2 | 细则 `references/code-face.md` | 机械扫 + AI | 迁移自 |
+| I3 | 细则 `references/code-face.md` | AI | 迁移自 |
+| I4 | 细则 `references/code-face.md` | AI | 迁移自 |
 
 **change面**
 
-| 编号 | 断言 | 条款锚 | 引擎 | 适用形态 | T级 | 状态 |
-|---|---|---|---|---|---|---|
-| U1 | 上游引用逐层完整 | 细则 `references/change-face.md` | 机械脚本 | 两形态 | T4 | 迁移自 upstream-audit L1 |
-| U2 | 工件存在 / 清晰 / 粒度合格 | 细则 `references/change-face.md` | AI | 两形态 | T1 | 迁移自 L2 |
-| U3 | 不偏离上游、不越既有边界 | 细则 `references/change-face.md` | AI | 两形态 | T1 | 迁移自 L3 |
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| U1 | 细则 `references/change-face.md` | 机械脚本 | 迁移自 upstream-audit L1 |
+| U2 | 细则 `references/change-face.md` | AI | 迁移自 L2 |
+| U3 | 细则 `references/change-face.md` | AI | 迁移自 L3 |
 
 **历史**
 
-| 编号 | 断言 | 条款锚 | 引擎 | 适用形态 | T级 | 状态 |
-|---|---|---|---|---|---|---|
-| C1 | 页脚「最后更新」≥ 最后实质修订日 | `AGENTS.md` §六.2；`AGENTS-docs.md` §1.4 | `scripts/footer_freshness.py` | 两形态 | T4 | 已验证（issues F-205） |
-| C2 | 已拒绝决策被交付须留可追溯反转链接 | `ledger-contract.md`（改判与反转链条款） | `git log -S` + `git show` 命令面 | 两形态 | T4/T1 | 已验证（issues F-206） |
-| C6 | 每个已发布 tag 区间的合并有归档与台账闭环 | 判据形态见引擎 | `scripts/tag_closeout.py` | 两形态 | T4 | 就绪 |
-| C9 | 拒绝→改判→交付链完整、状态迁移单调 | `ledger-contract.md` | 台账事件流重放 | 两形态 | T4/T1 | blocked_by=F-206 |
-| C10 | 行动面分布可由声明面判据解释（产出 = 草案） | — | 统计 + 对拍 | 两形态 | T3 陈述 | 就绪 |
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| C1 | `AGENTS.md` §六.2；`AGENTS-docs.md` §1.4 | `scripts/footer_freshness.py` | 已验证（issues F-205） |
+| C2 | `ledger-contract.md`（改判与反转链条款） | `git log -S` + `git show` 命令面 | 已验证（issues F-206） |
+| C6 | 判据形态见引擎 | `scripts/tag_closeout.py` | 就绪 |
+| C9 | `ledger-contract.md` | 台账事件流重放 | blocked_by=F-206 |
+| C10 | — | 统计 + 对拍 | 就绪 |
 
 **跨对象**
 
-| 编号 | 断言 | 条款锚 | 引擎 | 适用形态 | T级 | 状态 |
-|---|---|---|---|---|---|---|
-| X1 | `openspec/` 仅作工作台不设 specs；`openspec/config.yaml` [必须]含 context 且含目录结构描述 | `AGENTS.md` §六.9；`./norms/flow/AGENTS-workbench.md` §4.1 | AI（细则 `references/conformance-face.md`） | 两形态 | T1 | 就绪 |
-| X2 | 常驻台账页（issues / backlog）在位且各册 checker 绿 | `AGENTS-docs.md` §1.8；`ledger-contract.md` | `check_issue_ledger.py` + `check_demand_backlog.py` | 两形态 | T4 | 就绪 |
-| X3 | 被测单位声明在位且分层证据目录结构符合声明（未声明按退化规则取整项目一单位） | `AGENTS-test.md` §1.1；`./norms/flow/AGENTS-deploy.md` §10.1；`./norms/flow/AGENTS-test-flow.md` §1.2 | AI（细则 `references/conformance-face.md`） | 两形态 | T1 | 就绪 |
-| X4 | triggers 信号可判；declared / expected 无缺项 | `AGENTS.md` §2.2；`agents-defaults.yaml` triggers 段 | `check_trigger_load.py` | 两形态 | T4 | 就绪 |
-| X5 | 声明面（`aindops.yaml` / `machines/active` / `deploy/project.yaml`）可受限解析且相互一致 | `declaration-contract.md`；`./norms/flow/AGENTS-deploy.md` §10.1 | `check_declaration_keys.py` + `check_declaration_uniqueness.py`（root 判定由 `declaration_root.detect()` 承载） | 两形态 | T4 | 就绪 |
-| X6 | 根 `AGENTS.md` 指针式三条件（指向权威源 / 不复制权威源内容 / 保持精简） | `AGENTS.md` §三 | AI（细则 `references/conformance-face.md`） | 两形态 | T1 | 就绪 |
-| X7 | 项目类型判定与构建配置 / 标志文件一致 | `AGENTS-project.md` §1.1 | AI（细则 `references/conformance-face.md`） | 两形态 | T1 | 就绪 |
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| X1 | `AGENTS.md` §六.9；`./norms/flow/AGENTS-workbench.md` §4.1；细则 `references/conformance-face.md` | AI | 就绪 |
+| X2 | `AGENTS-docs.md` §1.8；`ledger-contract.md` | `check_issue_ledger.py` + `check_demand_backlog.py` | 就绪 |
+| X3 | `AGENTS-test.md` §1.1；`./norms/flow/AGENTS-deploy.md` §10.1；`./norms/flow/AGENTS-test-flow.md` §1.2；细则 `references/conformance-face.md` | AI | 就绪 |
+| X4 | `AGENTS.md` §2.2；`agents-defaults.yaml` triggers 段 | `check_trigger_load.py` | 就绪 |
+| X5 | `declaration-contract.md`；`./norms/flow/AGENTS-deploy.md` §10.1 | `check_declaration_keys.py` + `check_declaration_uniqueness.py` | 就绪 |
+| X6 | `AGENTS.md` §三；细则 `references/conformance-face.md` | AI | 就绪 |
+| X7 | `AGENTS-project.md` §1.1；细则 `references/conformance-face.md` | AI | 就绪 |
 
 #### 3.3.3 维度③：规范体系自洽（andops 特殊）
 
-适用形态全列 = **自查**（§1.3 基址判定；指针形态整维记「不适用（andops 特殊）」）。
+适用形态：**自查**（§1.3 基址判定；指针形态整维记「不适用（andops 特殊）」）；判定词汇 = §二 P1–P4 谓词；语义判定细则 = `references/norm-face.md`。
 
-| 编号 | 断言 | 条款锚 | 引擎 | T级 | 状态 |
-|---|---|---|---|---|---|
-| N1 | §二路由表与仓现实一致（成员存在、层归属对、触发可判） | 细则 `references/norm-face.md` | 机械扫 + AI | T4/T1 | 已沉淀（机械面→check_norms；语义面保留） |
-| N2 | 引用格式合规、无死链 | 细则 `references/norm-face.md` | 机械 link scan | T4 | 已沉淀（机械面→check_norms；语义面保留） |
-| N3 | 全树同题唯一权威（规则正文 + 产物文档；重叠语义判据锚 `AGENTS-docs.md` §1.3） | 细则 `references/norm-face.md` | AI 语义（候选对由 `scripts/tree_view.py` 供给） | T1 | 迁移自维3 |
-| N4 | 规范间无矛盾 | 细则 `references/norm-face.md` | AI 语义 | T1 | 迁移自维4 |
-| N5 | 条款可判定可执行 | 细则 `references/norm-face.md` | AI | T1 | 迁移自维5 |
-| N6 | 「最后更新/版本」存在且格式合规 | 细则 `references/norm-face.md` | 机械 | T4 | 已沉淀（→check_norms） |
-| N7 | 中文纪律、模态标记、禁用词 | 细则 `references/norm-face.md` | 机械 + AI | T4/T1 | 已沉淀（机械面→check_norms；语义面保留） |
-| N8 | 引用目标在、版本声明不过时 | 细则 `references/norm-face.md` | 机械 + AI | T4/T1 | 迁移自维8 |
-| C3 | check_norms `CHECKS` 表每条依据锚可达且依据条款在场（前向）；反向覆盖矩阵由语义格按清单复核 | `AGENTS.md` §六（检查器声明） | `scripts/tree_view.py`（checker_map） | T4 | 就绪 |
-| C5 | 成员多源互检同值（路由表 / norm-map / norms 目录 / mode-matrix / skill-map 两两一致即通过，无基准索引） | `AGENTS.md` §2.2 | `scripts/tree_view.py`（多源互检） | T4 | 就绪 |
-| C7 | 条款无高相似双写（白名单外） | — | shingle 指纹 | T4 | blocked_by=白名单；沉淀归宿=N3 机械层 |
-| C11 | 映射表每格恰一权威答案（恰一 = 边表父唯一） | — | `scripts/tree_view.py`（覆盖扫描） | T4 | 就绪 |
+| 编号 | 锚 | 引擎 | 状态 |
+|---|---|---|---|
+| N1 | `AGENTS.md` §六.1 + §二 | 机械扫 + AI | 已沉淀（机械面→check_norms；语义面保留） |
+| N2 | `AGENTS.md` §六.4 | 机械 link scan | 已沉淀（机械面→check_norms；语义面保留） |
+| N3 | `AGENTS.md` §六.7 + §六.10 | AI 语义（候选对由 `scripts/tree_view.py` 供给） | 迁移自维3 |
+| N4 | 细则 `references/norm-face.md` | AI 语义 | 迁移自维4 |
+| N5 | `AGENTS.md` §六.6 | AI | 迁移自维5 |
+| N6 | `AGENTS.md` §六.2 | 机械 | 已沉淀（→check_norms） |
+| N7 | `AGENTS-writing.md` | 机械 + AI | 已沉淀（机械面→check_norms；语义面保留） |
+| N8 | `AGENTS.md` §六.4 | 机械 + AI | 迁移自维8 |
+| C3 | `AGENTS.md` §六（检查器声明） | `scripts/tree_view.py`（checker_map） | 就绪 |
+| C5 | `AGENTS.md` §2.2 | `scripts/tree_view.py`（多源互检） | 就绪 |
+| C7 | — | shingle 指纹 | blocked_by=白名单；沉淀归宿=N3 机械层 |
+| C11 | — | `scripts/tree_view.py`（覆盖扫描） | 就绪 |
 
 ### 3.4 域外排除
 
@@ -174,14 +176,10 @@
 - **状态复用**：循环状态 = 台账开放行 + 上轮报告，[禁止] 新建循环账本。
 - **复审规则**：台账关闭行所属格子，下一轮审计 [必须] 复跑，验证关闭真实。
 
-## 五、产出与边界
+## 五、定性边界
 
-- **只发现不修**：审计产出 [禁止] 含修复动作；处置一律走台账，问题 / 需求登记由 `skills/aind-workitem-register/`（单写者）承担，[禁止] 审计直接写台账。
-- **待登记清单**：报告 [必须] 带「待登记清单」稳定小节（对齐 `skills/_shared/scripts/ledger/ledger.py accept` 输入的报告节格式），登记由人触发。
-- **finding 门槛**：无复现命令的意见不算 finding；T4 事实与 T1 判断 [必须] 分列。
-- **沉淀规则**：格子处置完毕且规则钉死后可毕业——机械部分进 `skills/_shared/tests/`（全局 checker）或本维度机械层，格子标记已沉淀并退役。沉淀标记语法 = 状态字段 `已沉淀（机械面→<引擎名>；语义面保留）`；半沉淀格的语义面复审义务不豁免。**已沉淀 checker 是审计机械层的常态引擎池**：维度行按指针消费之（§3.2 引擎列），沉淀是把检查搬进审计的引擎池而非搬出审计，[禁止] 因沉淀放弃该行的审计时点复核义务。
-- **报告**：双口径（结论页 + 证据附录），落 `dev-notes/analysis/<日期>-project-audit/`。
-- **语义格纪律**：AI 判定 [必须] 落证据指针（`file:line` / commit），[禁止] 无指针结论。
+- **只发现不修**：审计产出 [禁止] 含修复动作；处置一律走台账，登记由 `skills/aind-workitem-register/`（单写者）承担，[禁止] 审计直接写台账。执行纪律（选格 / 证据 / 判定态 / 报告）的唯一权威 = `skills/aind-project-audit/references/audit-run-standards.md`，本规范 [禁止] 复述。
+- **沉淀规则与引擎池**：格子处置完毕且规则钉死后可毕业——机械部分进 `skills/_shared/tests/`（全局 checker）或本维度机械层，状态字段标记 `已沉淀（机械面→<引擎名>；语义面保留）`；半沉淀格的语义面复审义务不豁免。**已沉淀 checker 是审计机械层的常态引擎池**：维度行按指针消费（§3.2 引擎列），沉淀是把检查搬进审计的引擎池而非搬出审计，[禁止] 因沉淀放弃审计时点复核义务。
 
 **最后更新**：2026-12-13
-**版本**：2.0
+**版本**：2.1

@@ -17,6 +17,7 @@ import repo_root  # noqa: E402
 REPO = repo_root.resolve(Path(__file__).resolve().parents[1])
 NORM = REPO / "norms" / "core" / "AGENTS-audit.md"
 SKILL = REPO / "skills" / "aind-project-audit" / "SKILL.md"
+CONSTITUTION = REPO / "AGENTS.md"
 
 EXISTING_IDS = (
     {f"N{i}" for i in range(1, 9)}
@@ -106,3 +107,32 @@ def test_engine_scripts_exist():
         if not any((REPO / root / name).is_file() for root in ENGINE_ROOTS):
             missing.append(name)
     assert not missing, f"引擎脚本不存在：{missing}"
+
+
+COL_HEADER = "| 编号 | 锚 | 引擎 | 状态 |"
+
+
+def test_registry_columns_slim():
+    """④ 三维度行表列头恰为登记簿四列（防列膨胀回潮，design D11）。"""
+    text = _norm_text()
+    d1, d2, d3 = _sections(text)
+    for name, block in (("维度①", d1), ("维度②", d2), ("维度③", d3)):
+        headers = [ln.strip() for ln in block.splitlines() if ln.lstrip().startswith("| 编号")]
+        assert headers, f"{name} 无行表列头"
+        bad = [h for h in headers if h != COL_HEADER]
+        assert not bad, f"{name} 列头偏离登记簿四列：{bad}"
+
+
+def test_report_discipline_single_authority():
+    """⑤ 报告落点唯一权威在 run-standards：AGENTS-audit.md 零命中（design D12）。"""
+    text = _norm_text()
+    assert "dev-notes/analysis" not in text, "报告落点仍留在 norm（唯一权威 = audit-run-standards §五）"
+
+
+def test_meta_rule_eleven_legislated():
+    """⑥ AGENTS.md §六.11 宿主内容边界已立法并归族（design D10）。"""
+    assert CONSTITUTION.is_file(), f"宪法缺失：{CONSTITUTION}"
+    text = CONSTITUTION.read_text(encoding="utf-8")
+    assert "11. **规范与能力的内容边界**" in text, "AGENTS.md §六.11 未立法"
+    family = [ln for ln in text.splitlines() if ln.startswith("| 单一权威")]
+    assert family and "§六.11" in family[0], "§六.11 未归族（单一权威家族行缺）"
