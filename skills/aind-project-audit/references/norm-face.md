@@ -1,6 +1,6 @@
 # norm-face.md 规范面判定细则（N1–N8）
 
-本文件是规范面组（N1–N8）的判定细则，**保真迁移自 `aind-norm-audit`（已退役）`references/audit-standards.md` 八维度**，判定口径不变。判定依据为规范体系既有元规则（根 `AGENTS.md` §六 与适用规范相应条款），[禁止] 发明规范外标准。
+本文件是维度③（规范体系自洽，`norms/core/AGENTS-audit.md` §3.3.3）N1–N8 的判定细则，**保真迁移自 `aind-norm-audit`（已退役）`references/audit-standards.md` 八维度**，判定口径不变。判定依据为规范体系既有元规则（根 `AGENTS.md` §六 与适用规范相应条款），[禁止] 发明规范外标准。本维度仅自查形态适用（基址判定见 `AGENTS-audit.md` §1.3；指针形态整维记「不适用（andops 特殊）」）。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 

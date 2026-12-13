@@ -1,0 +1,9 @@
+{
+  "name": "check-skill-contracts",
+  "unit": "aindops",
+  "cmd": "python3 skills/_shared/tests/check_skill_contracts.py",
+  "rc": 0,
+  "code_fingerprint": "84c204bcbccb648beec8a2fbbbac350f4d29325d188692a686d13787abc8953f",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "ts": "2026-12-13T21:53:20+08:00"
+}

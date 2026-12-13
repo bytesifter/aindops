@@ -1,6 +1,6 @@
 # change-face.md change面判定细则（U1–U3）
 
-本文件是 change面组（U1–U3）的判定细则，**保真迁移自 `aind-upstream-audit`（已退役）`references/audit-standards.md`**，细化链抽取、四维判定、红线框架、报告口径不变。判定标准全部在审计执行时经项目根 `AGENTS.md` 定位规范后抽取，本文件不含任何写死的层名、文档路径或关键字。
+本文件是维度②（符合 norms 定义，`norms/core/AGENTS-audit.md` §3.3.2）change面对象域（U1–U3）的判定细则，**保真迁移自 `aind-upstream-audit`（已退役）`references/audit-standards.md`**，细化链抽取、四维判定、红线框架、报告口径不变。判定标准全部在审计执行时经项目根 `AGENTS.md` 定位规范后抽取，本文件不含任何写死的层名、文档路径或关键字。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 

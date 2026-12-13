@@ -1,6 +1,6 @@
 # code-face.md 代码面判定细则（I1–I4）
 
-本文件是代码面组（I1–I4）的判定细则，**保真迁移自 `aind-implementation-audit`（已退役）`references/audit-standards.md`**，四类声明源抽取、门禁判定、双向对照四态框架、报告口径不变。判定标准全部在审计执行时从声明源文本抽取，本文件不含任何写死的声明类型或路径。
+本文件是维度②（符合 norms 定义，`norms/core/AGENTS-audit.md` §3.3.2）代码面对象域（I1–I4）的判定细则，**保真迁移自 `aind-implementation-audit`（已退役）`references/audit-standards.md`**，四类声明源抽取、门禁判定、双向对照四态框架、报告口径不变。判定标准全部在审计执行时从声明源文本抽取，本文件不含任何写死的声明类型或路径。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 >
