@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""审计矩阵三维度守卫（change add-audit-conformance-dimension）。
+
+判据（AGENTS-audit.md §3.1 / §3.3，v2.0 三维度立法）：
+① 迁移完整性——既有 29 格编号（N1–N8 / D1–D3 / I1–I4 / U1–U3 / C1–C11 无 C8 / BC1）
+   与新增 X1–X7 在三维度行表中恰出现一次，且各归其维（无遗漏 / 无重号 / 无跨维漂移）；
+② 口径一致——§3.1 维度闭集（树模型 / 符合性 / 规范体系自洽）与 SKILL.md 点名清单一致；
+③ 引擎存在——维度行表引擎列引用的 .py 脚本在仓内存在（checkers / audit scripts）。
+"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import repo_root  # noqa: E402
+
+REPO = repo_root.resolve(Path(__file__).resolve().parents[1])
+NORM = REPO / "norms" / "core" / "AGENTS-audit.md"
+SKILL = REPO / "skills" / "aind-project-audit" / "SKILL.md"
+
+EXISTING_IDS = (
+    {f"N{i}" for i in range(1, 9)}
+    | {f"D{i}" for i in range(1, 4)}
+    | {f"I{i}" for i in range(1, 5)}
+    | {f"U{i}" for i in range(1, 4)}
+    | {"C1", "C2", "C3", "C4", "C5", "C6", "C7", "C9", "C10", "C11", "BC1"}
+)
+NEW_IDS = {f"X{i}" for i in range(1, 8)}
+REQUIRED = EXISTING_IDS | NEW_IDS
+
+DIM1_MARK = "#### 3.3.1"
+DIM2_MARK = "#### 3.3.2"
+DIM3_MARK = "#### 3.3.3"
+DIM_NAMES = ["树模型", "符合性", "规范体系自洽"]
+ROW_ID = re.compile(r"^\|\s*((?:N|D|I|U|C|X)\d+|BC1)\s*\|", re.MULTILINE)
+PY_TOKEN = re.compile(r"([A-Za-z_\-]+\.py)")
+ENGINE_ROOTS = ("skills/_shared/tests", "skills/aind-project-audit/scripts")
+
+
+def _sections(text: str):
+    """按 3.3.x 小节切三段；缺任一小节即断言失败（未立法 = 红）。维度③段截至 §3.4。"""
+    marks = [text.find(m) for m in (DIM1_MARK, DIM2_MARK, DIM3_MARK)]
+    assert all(m >= 0 for m in marks), (
+        "AGENTS-audit.md 缺三维度行表小节（#### 3.3.1/3.3.2/3.3.3）——三维度未立法"
+    )
+    end3 = text.find("### 3.4", marks[2])
+    return text[marks[0]:marks[1]], text[marks[1]:marks[2]], text[marks[2]:end3]
+
+
+def _ids(block: str) -> set:
+    return set(ROW_ID.findall(block))
+
+
+def _norm_text() -> str:
+    assert NORM.is_file(), f"规范文件缺失：{NORM}"
+    return NORM.read_text(encoding="utf-8")
+
+
+def test_migration_complete_and_dimension_membership():
+    """① 既有 29 格 + X1–X7 恰出现一次，且各归其维。"""
+    text = _norm_text()
+    d1, d2, d3 = _sections(text)
+    all_ids = _ids(d1) | _ids(d2) | _ids(d3)
+    assert REQUIRED <= all_ids, f"缺格：{sorted(REQUIRED - all_ids)}"
+    counts = {}
+    for m in ROW_ID.finditer(text):
+        counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+    over = {k: v for k, v in counts.items() if v > 1}
+    assert not over, f"重号格（应恰出现一次）：{over}"
+    missing1 = {"C4", "BC1"} - _ids(d1)
+    assert not missing1, f"维度①缺行：{sorted(missing1)}"
+    stray_in_1 = _ids(d1) - {"C4", "BC1"}
+    assert not stray_in_1, f"维度①出现非本维行：{sorted(stray_in_1)}"
+    need3 = {f"N{i}" for i in range(1, 9)} | {"C3", "C5", "C7", "C11"}
+    missing3 = need3 - _ids(d3)
+    assert not missing3, f"维度③缺行：{sorted(missing3)}"
+    need2 = (
+        {f"D{i}" for i in range(1, 4)}
+        | {f"I{i}" for i in range(1, 5)}
+        | {f"U{i}" for i in range(1, 4)}
+        | {"C1", "C2", "C6", "C9", "C10"}
+        | NEW_IDS
+    )
+    missing2 = need2 - _ids(d2)
+    assert not missing2, f"维度②缺行：{sorted(missing2)}"
+
+
+def test_dimension_closed_set_matches_skill():
+    """② §3.1 维度闭集与 SKILL.md 点名清单一致。"""
+    text = _norm_text()
+    m = re.search(r"维度闭集[：:]\s*(.+)", text)
+    assert m, "AGENTS-audit.md 缺「维度闭集」声明行"
+    names = [n.strip() for n in re.split(r"[、/]", m.group(1)) if n.strip()]
+    assert names == DIM_NAMES, f"维度闭集异常：{names}"
+    skill = SKILL.read_text(encoding="utf-8") if SKILL.is_file() else ""
+    absent = [n for n in names if n not in skill]
+    assert not absent, f"SKILL.md 点名清单缺维度名：{absent}"
+
+
+def test_engine_scripts_exist():
+    """③ 维度行表引擎列引用的 .py 脚本在仓内存在。"""
+    text = _norm_text()
+    d1, d2, d3 = _sections(text)
+    missing = []
+    for name in PY_TOKEN.findall(d1 + d2 + d3):
+        if not any((REPO / root / name).is_file() for root in ENGINE_ROOTS):
+            missing.append(name)
+    assert not missing, f"引擎脚本不存在：{missing}"

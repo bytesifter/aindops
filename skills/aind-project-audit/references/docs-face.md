@@ -1,6 +1,6 @@
 # docs-face.md 文档面判定细则（D1–D3）
 
-本文件是文档面组（D1–D3）的判定细则，**保真迁移自 `aind-design-audit`（已退役）`references/audit-standards.md`**，抽取方法论、门禁判定、三关框架、报告口径不变。判定标准全部在审计执行时从规范文本抽取，本文件不含任何写死的文档类型或路径。
+本文件是维度②（符合 norms 定义，`norms/core/AGENTS-audit.md` §3.3.2）文档面对象域（D1–D3）的判定细则，**保真迁移自 `aind-design-audit`（已退役）`references/audit-standards.md`**，抽取方法论、门禁判定、三关框架、报告口径不变。判定标准全部在审计执行时从规范文本抽取，本文件不含任何写死的文档类型或路径。
 
 > 引用基准：AINDops 仓库根（`norms/...` 按仓库根解析）。
 
