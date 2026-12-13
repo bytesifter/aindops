@@ -26,11 +26,11 @@
 | D-07 | 已交付 | 会话归档改为宿主工具通道直驱：admit / tidy 经 `archive_session` 归档（带 `wait_cleanup_ms`、cleanup 四态如实入报告）、discard 经逐对象授权 `delete_session`；工具缺失回退宿主 UI 并记 `blocked-host`，工作树删除前置不再是无通道死锁 | wire-session-ops（归档 2026-11-16-wire-session-ops，merge 6ac3b12e；收口报告 20261116-130618） | 2026-11-16 |
 | D-09 | 已交付 | 循环拓扑单一权威：五环八项判据（`reference/loops.md`）+ 五类对象登记（`reference/objects.md`）交付「一处可引」的边界 / 终态 / 记录落点 | redefine-product-theme（归档 2026-11-17-redefine-product-theme；charter §六语义边界退役 5 线 / 8 缝 / 3 外环 / 9 单元旧词汇） | 2026-11-18 |
 | D-14 | 已拒绝 | 产品定义修订（AI-native 理念定义句）被 3.0 反向裁决；环 / 迭代多义已由语义边界表交付 | redefine-product-theme（charter 3.0 §二「AI 是环中的执行者，不是产品的组织原则」+ §六旧说法映射表）；理由：AI-native 不作产品组织原则，产品身份由「活动闭环」承载，原提案定义句被取代 | 2026-11-18 |
-| D-06 | 已拒绝 | 所有 skill 单 mode 化与 3.x 类型定案相反 | redefine-product-theme（`docs/technical/mode-system.md` §二「同一 skill 可同时有 flow 与 capability mode」）；理由（2026-11-18 修订：原引「类型属于 mode 不属于 skill」句已由 retire-skill-type-doctrine 撤除，拒绝理由改记**成本侧**）——全拆 27 skill 增益为负：命令面膨胀、契约重复、跨进程交接成本；3.x 以 mode 级声明 + checker 消解命令面问题（2.x D3 同向裁决不拆） | 2026-11-18 |
+| D-06 | 已拒绝 | 所有 skill 单 mode 化与 3.x 类型定案相反 | redefine-product-theme（`docs/technical/mode-system.md` §二「同一 skill 可同时有 flow 与 capability mode」）；理由（2026-11-18 修订：原引「类型属于 mode 不属于 skill」句已由 retire-skill-type-doctrine 撤除，拒绝理由改记**成本侧**）——全拆 27 skill 增益为负：命令面膨胀、契约重复、跨进程交接成本；3.x 以 mode 级声明 + checker 消解命令面问题（2.x D3 同向裁决不拆）；改判：D-20（split-skills-single-mode，2026-11-19 交付一 mode 一 skill 拆包 17→28），本行 2026-11-18 成本侧裁决被交付事实证伪——反转链经 change ledger-reversal-linkage 终态注记通道补写（2026-12-13） | 2026-11-18 |
 | D-01 | 已交付 | 需求环节生产者：迭代 `requirements.md` 的 AI 直产落地（`and-iteration-draft` 从 change 工件派生三件套草案，人只确认分层表态） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337；任务 3.1 记「已立项」，同轮归档按 ledger-contract §三 关闭复核） | 2026-11-19 |
 | D-02 | 已交付 | 方案环节生产者：迭代 `design.md` 缺生产者补齐（同 `and-iteration-draft` 三件套派生） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337；关闭复核同 D-01） | 2026-11-19 |
 | D-13 | 已交付 | 三件套起草能力：change 工件 + diff 派生 requirements / design / test-plan 草案，分层表态为唯一人确认点（植入点取 C） | add-iteration-draft（归档 2026-11-19-add-iteration-draft，合并 8c60c337） | 2026-11-19 |
-| D-20 | 已交付 | skill 粒度：一 mode 一 skill 拆包落地（17 → 28，含对偶 `inspect` 拆分、`act` 下沉、占位桩删除） | split-skills-single-mode（归档 2026-11-19-split-skills-single-mode，合并 8c60c337） | 2026-11-19 |
+| D-20 | 已交付 | skill 粒度：一 mode 一 skill 拆包落地（17 → 28，含对偶 `inspect` 拆分、`act` 下沉、占位桩删除） | split-skills-single-mode（归档 2026-11-19-split-skills-single-mode，合并 8c60c337）；改判来源：D-06（2026-11-18 成本侧拒绝，被本行交付证伪）——反转链经 change ledger-reversal-linkage 终态注记通道补写（2026-12-13） | 2026-11-19 |
 | D-21 | 已交付 | `norms/AGENTS-article.md` 增「人读面声音」条款（三类负向指纹正反判据 + 修辞豁免边界）+ §4.2 清单一项；存量 42 篇基线校验作 follow-up | add-article-human-voice-clause（归档 `openspec/changes/archive/2026-11-21-add-article-human-voice-clause`，merge 83e850a4） | 2026-11-21 |
 | D-24 | 已交付 | `worktree_inventory.py` 增 `--only` / `--item` / `--since` 范围过滤 + 索引落盘 / 摘要 stdout / 按对象读的分片输出，既有参数与全量 stdout 形态兼容 | scope-and-shard-inventory-output（归档 `openspec/changes/archive/2026-11-21-scope-and-shard-inventory-output`，merge 768d7283） | 2026-11-21 |
 | D-11 | 已交付 | 查询 / 派发吞吐动词面落地：`query`（台账 / 状态 / 领域 / 优先级 / 评分过滤，JSON 输出）+ `stats`（开放数 / 净增 / 在途 / 派发链）+ 派发面改由 dispatch 事件派生在途集 | ledger-query-dispatch（归档 `openspec/changes/archive/2026-11-21-ledger-query-dispatch`，merge 61bbff10） | 2026-11-21 |
@@ -71,4 +71,4 @@
 
 
 **最后更新**：2026-12-13
-**版本**：e710
+**版本**：e714
