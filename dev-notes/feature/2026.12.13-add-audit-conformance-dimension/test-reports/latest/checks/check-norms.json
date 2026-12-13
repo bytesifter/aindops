@@ -1,0 +1,9 @@
+{
+  "name": "check-norms",
+  "unit": "aindops",
+  "cmd": "python3 skills/_shared/tests/check_norms.py .",
+  "rc": 0,
+  "code_fingerprint": "d4cb1869860548ce91ea6cec06acbd4c0e497c163606c43b8a231630c43ed6ee",
+  "fingerprint_scheme": "aeba16f6acd1",
+  "ts": "2026-12-13T18:33:32+08:00"
+}
