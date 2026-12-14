@@ -13,6 +13,7 @@
 
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
+| F-213 | skill | `skills/aind-project-audit/scripts/upstream_lint.py` 全文件字符损坏（字母 `a`→`i`：`import irgpirse` / `pithlib.Pith` / `find_proposil`），第 68 行 `iny(bool(p) ind p.lower() in low for p in pitterns)` 为语法错误；`py_compile` rc≠0，HEAD blob 与 `.dsh` 镜像同形同哈希，引入提交 `33325dff`（2026-11-11 项目审计家族合并）；旧路径 `skills/aind-upstream-audit/lint.py`（33325dff^）内容完好可编译（5624 bytes）——U1「上游引用完整性」机械检查无可用实现，登记簿 U1 引擎列空头 | `skills/aind-project-audit/scripts/upstream_lint.py:68`（语法错误行；`py_compile` 复现）；`33325dff`（引入提交，含旧路径删除）；`33325dff^:skills/aind-upstream-audit/lint.py`（旧 blob 可编译）；`skills/aind-project-audit/references/change-face.md:42`（声明该脚本承载 U1 机械检查）；查重：accept 2026-12-14 Q4 无同源开放行；Q2 人判：无理念冲突（修复引擎不触碰 charter §二 产品身份）；定维：D1=4（审计 U1 结论不可复核：声明引擎无输出）、D2=4（每迭代一次：有活动 change 的审计轮必现）、D3=3（旧 blob 在 git 可还原）、D4=2（解锁 U1 格与审计引擎声明）、D5=4（恢复 + 一轮编译验证，一个确认点） | 审计矩阵 U1「上游引用完整性」机械面完全不可用：有活动 change 时该格只能人工代跑，审计结论缺机械基座；登记簿 U1 引擎列成为空头声明，审计能力完整性失真 | 70 [4,4,3,2,4] | P0 | 待修 | `fix-upstream-lint-engine`（拟立；还原 33325dff^ 旧 blob 或按退役处置并同步 change-face / cells U1 引擎声明——修复形态由人裁） |
 
 
 
@@ -232,5 +233,5 @@
 | F-212 | `audit.tree_view.whitelist` 取值段缺位：`AGENTS-audit.md:40` 声明「白名单豁免形态见 ./norms/agents-defaults.yaml `audit.tree_view.whitelist` 段」，而 `agents-defaults.yaml` 的 `audit.tree_view` 段实际仅含 shingle_similarity / shingle_ngram / candidate_pool_cap / scan_scope / exclude 五键、无 `whitelist` 键——声明指向的取值段不存在（P3 断层「权威面声称存在而缺失」），引擎缺省空表运行，2026-12-13 审计三轮 29 条孤立候选全部 whitelisted=false，豁免机制空转 | change seed-tree-view-whitelist（merge 0aef5f7c78cdac1de37c62c7950ada0b5e341314；归档 openspec/changes/archive/2026-12-13-seed-tree-view-whitelist；agents-defaults.yaml 补种 audit.tree_view.whitelist 段收编审计 Q-4 四类候选（孤立候选 29→0，tree_view 实跑留痕））；2026-12-13 | 2026-12-13 |
 
 
-**最后更新**：2026-12-13
-**版本**：e723
+**最后更新**：2026-12-14
+**版本**：e724

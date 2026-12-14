@@ -70,5 +70,5 @@
 | D-53 | 已交付 | 变更-文档映射表（AGENTS-docs-flow §二）补「skill 增删」行：skill 新增 / 退役 / 重命名的文档映射落点（`docs/reference/skill-map.md` 与 `docs/reference/mode-matrix.md` 投影 + `norms/core/retired-names.yaml` 登记）；立项裁决 = 行内容与判断关键词、映射目标、与纯内部豁免声明及既有投影权威条款（AGENTS-skill.md:104 唯一投影）的分工衔接 | change add-skill-lifecycle-doc-mapping（merge 0aef5f7c78cdac1de37c62c7950ada0b5e341314；归档 openspec/changes/archive/2026-12-13-add-skill-lifecycle-doc-mapping；AGENTS-docs-flow §二映射表补 skill 增删行 + 与 AGENTS-skill.md:104 唯一投影的豁免口径裁决）；2026-12-13 | 2026-12-13 |
 
 
-**最后更新**：2026-12-13
-**版本**：e723
+**最后更新**：2026-12-14
+**版本**：e724
