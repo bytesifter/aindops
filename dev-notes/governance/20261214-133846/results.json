@@ -1,0 +1,314 @@
+{
+  "authorizations": {
+    "all": {
+      "by": "会话用户（本次对话）",
+      "reason": "回答「全部回收」——一次性授权本轮全部候选（乙档 5 棵可还原载体 + 3 条已合并孤儿分支 + 21 条已归档会话；甲档 3 棵含不可还原件载体 + 1 条未合并孤儿分支；丙档 4 个派生 ns）",
+      "tier": "甲 / 乙 / 丙",
+      "objects": [
+        "乙档 5 棵载体",
+        "乙档 3 条已合并孤儿分支",
+        "甲档 3 棵含不可还原件载体",
+        "甲档 1 条未合并孤儿分支",
+        "乙档形态 21 条已归档会话",
+        "丙档 4 个派生 ns"
+      ]
+    }
+  },
+  "verify": {
+    "载体（8 棵）": {
+      "state": "一致（实时）",
+      "verdict": "可删",
+      "note": "git worktree list / HEAD / 分支 ref / merge-base --is-ancestor 逐条复验与报告一致；工作树脏面与通道判定一致"
+    },
+    "已合并孤儿分支（3 条）": {
+      "state": "一致（实时）",
+      "verdict": "可删",
+      "note": "for-each-ref 存在、尖端 SHA 未变、ancestor 成立、无 upstream"
+    },
+    "未合并孤儿分支（1 条）": {
+      "state": "一致（实时）",
+      "verdict": "可删（甲档授权）",
+      "note": "refine-ledger-typology NOT-ANCESTOR 复验一致；唯一未合并提交 8e2dc189"
+    },
+    "已归档会话（21 条）": {
+      "state": "一致（实时）",
+      "verdict": "可删",
+      "note": "archivedSessionIds 命中 + 目录在场 + 删除时刻 idle ≥ 2 天逐条复验通过；未过阈 3 条拒收"
+    },
+    "派生 ns（4 个）": {
+      "state": "一致（实时）",
+      "verdict": "可删（经入口）",
+      "note": "ns 仍在、andops-ns-owner 标注与报告归属分支一致、零运行态（pods/pvc/jobs/helm=0）"
+    }
+  },
+  "deletions": {
+    "/root/.aindops/worktrees/andops/2026.12.11-add-project-audit-system": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=authorized；12 件未跟踪（含 2 件不可还原）经授权清理后 worktree remove（无 --force）；分支 feature/add-project-audit-system 同批 -d 已回收"
+    },
+    "feature/add-project-audit-system": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；乙档 -d（无 upstream 误拒）；尖端 b858755a 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/docs-norms-conformance": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=whitelist（仅 __pycache__/ 6 件忽略件例外）；分支同批 -d 已回收"
+    },
+    "feature/docs-norms-conformance": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；-d；尖端 3c3402a0 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/feature/admission-trigger-signals": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=whitelist（21 件 blob-reachable + 忽略件例外）；分支同批 -d 已回收"
+    },
+    "feature/admission-trigger-signals": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；-d；尖端 e531e95a 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/feature/checker-consistency": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=whitelist（21 件 blob-reachable）；分支同批 -d 已回收"
+    },
+    "feature/checker-consistency": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；-d；尖端 0b399488 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/feature/clear-open-workitems": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=authorized（36 件含 9 件不可还原）；分支同批 -d 已回收"
+    },
+    "feature/clear-open-workitems": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；-d；尖端 1019dee8 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/feature/closeout-report-conformance": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=whitelist（仅忽略件例外）；分支同批 -d 已回收"
+    },
+    "feature/closeout-report-conformance": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；-d；尖端 aef10633 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/feature/naming-term-convergence": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=authorized（21 件含 4 件不可还原）；分支同批 -d 已回收"
+    },
+    "feature/naming-term-convergence": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；-d；尖端 be2d1ca8 已入 master"
+    },
+    "/root/.aindops/worktrees/andops/master-t2-20261210-133105": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；path=whitelist（36 件 blob-reachable）；detached 无分支成员"
+    },
+    "feature/converge-article-docs": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；乙档 -d；尖端 70d673a8 已入 master（SHA 留档）"
+    },
+    "feature/norm-gate-hygiene": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；乙档 -d；尖端 026d9fd2 已入 master"
+    },
+    "feature/relocate-workbench-norm": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；乙档 -d；尖端 92b1e5b4 已入 master"
+    },
+    "feature/refine-ledger-typology": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；甲档逐对象授权 → -D；尖端 8e2dc189（13 文件 / +271 行）为已授权丢失内容"
+    },
+    "aindops-feature-checker-consistency": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；入口 recycle 已回收=1；删除并复核消失"
+    },
+    "aindops-feature-clear-open-workitems": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；入口 recycle 已回收=1；删除并复核消失"
+    },
+    "aindops-feature-closeout-report-conformance": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；入口 recycle 已回收=1；删除并复核消失"
+    },
+    "aindops-feature-docs-norms-conformance": {
+      "verify": "一致",
+      "result": "已删",
+      "note": "四态=已回收；入口 recycle 已回收=1；删除并复核消失"
+    },
+    "session-00b0cf41-1219-43d0-8a8a-5b13008e0b67": {
+      "verify": "一致（idle 9.09d）",
+      "result": "已删",
+      "note": "delete_session 回执：directory/cache removed + workspace detached + archive unarchived；idle 复验 ≥ 2 天"
+    },
+    "session-185b31aa-0b5f-470f-a23f-4a4edee5655c": {
+      "verify": "一致（idle 7.81d）",
+      "result": "已删",
+      "note": "同上；idle 复验 ≥ 2 天"
+    },
+    "session-5164af6f-9ee9-42ac-96f0-4ac5f8ec42e3": {
+      "verify": "一致（idle 7.75d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-3430066f-0400-4cff-b26c-9016347586d7": {
+      "verify": "一致（idle 6.75d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-3afb36dc-daae-41a4-94c3-c6938923603c": {
+      "verify": "一致（idle 6.74d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-17378c7c-9cbc-4781-828a-d8425a491b96": {
+      "verify": "一致（idle 6.18d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-29da8618-04a1-4479-a8dd-bcbf9f0f012f": {
+      "verify": "一致（idle 5.94d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-33592190-84f3-44ac-aa68-f09f29764bf8": {
+      "verify": "一致（idle 5.84d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-29310615-d6f9-4099-9c7c-888cdcc4d262": {
+      "verify": "一致（idle 5.77d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-d734619b-2260-40ba-bc57-5591824d65d6": {
+      "verify": "一致（idle 4.86d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-90858394-9ada-4c52-979d-820b38fc5ded": {
+      "verify": "一致（idle 4.71d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-52a38f85-dca5-40fe-a9d5-468aa8cfe989": {
+      "verify": "一致（idle 4.61d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-2007a2a0-1371-4e47-9846-23866cc66d76": {
+      "verify": "一致（idle 4.61d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-f11b2b65-857d-470e-a736-eec0c6124583": {
+      "verify": "一致（idle 4.61d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-dad913a4-dbc1-428d-b49c-adb3dc20b5ba": {
+      "verify": "一致（idle 4.61d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-51819535-5ca7-4ab3-9204-433cccfe14d0": {
+      "verify": "一致（idle 4.19d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-61c5bdf7-a60f-4d36-9070-43bfec0594ab": {
+      "verify": "一致（idle 4.15d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-b57b9bdb-ab9c-462e-9576-cdae1904d7e5": {
+      "verify": "一致（idle 3.96d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-15a10362-48f3-4935-ac62-df50aa7bc6b7": {
+      "verify": "一致（idle 2.71d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-a69a4f58-6d11-4ce0-a16b-cec9cbbc2cb5": {
+      "verify": "一致（idle 2.65d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-ff9db493-ffe9-4cb6-812a-648a929426cd": {
+      "verify": "一致（idle 2.62d）",
+      "result": "已删",
+      "note": "delete_session 回执：session-directory/projection-cache removed + workspace-accounting detached + archive unarchived；删除时刻 idle 复验 ≥ 2 天"
+    },
+    "session-d8fda88a-7994-4e76-84a0-14d570059a7f": {
+      "verify": "不一致（idle 1.60d < 2）",
+      "result": "保留",
+      "note": "闲置复核门未过 → 拒收（blocked-human），保留交人判；不计异常"
+    },
+    "session-b78033aa-f861-48d4-bf34-4e637f9ba7a9": {
+      "verify": "不一致（idle 1.00d < 2）",
+      "result": "保留",
+      "note": "闲置复核门未过（idle < 2 天）→ 拒收（blocked-human），保留交人判；不计异常"
+    },
+    "session-1f888de4-9e49-47fd-be3d-2a852b47793f": {
+      "verify": "不一致（idle 0.65d < 2）",
+      "result": "保留",
+      "note": "闲置复核门未过（idle < 2 天）→ 拒收（blocked-human），保留交人判；不计异常"
+    },
+    "session-64ddc259-1712-483e-907b-68ae9d4cbda4": {
+      "verify": "不一致（会话目录缺失）",
+      "result": "保留",
+      "note": "幽灵会话：无删除通道（blocked-host），保留"
+    },
+    "session-7d6abda0-75f1-4143-8ffc-e30aca5d8a93": {
+      "verify": "不一致（会话目录缺失）",
+      "result": "保留",
+      "note": "幽灵会话：会话目录缺失（session_dir_present=false）→ 无删除通道（blocked-host），保留交人判"
+    },
+    "session-7ece9a84-f391-4f7a-a91f-304904c78ea6": {
+      "verify": "不一致（会话目录缺失）",
+      "result": "保留",
+      "note": "幽灵会话：会话目录缺失（session_dir_present=false）→ 无删除通道（blocked-host），保留交人判"
+    },
+    "/root/.aindops/worktrees/andops/master": {
+      "verify": "一致",
+      "result": "保留",
+      "note": "部署基准（master checkout），固定 keep；[禁止] 触碰"
+    },
+    "/root/.aindops/worktrees/andops/feature": {
+      "verify": "一致",
+      "result": "保留",
+      "note": "容器目录（非注册、非六小节候选面）；5 棵子工作树回收后已成为空目录，下轮 tidy 观测处置"
+    }
+  },
+  "summary": {
+    "headline": "45 个授权对象全部受控删除（8 棵目标机工作树 + 12 条目标机 bare 分支 + 4 个派生 ns + 21 条已归档会话）；8 个对象按规则保留（3 条未过阈会话 / 3 条幽灵会话 / 部署基准 / 容器目录）；失败 0。",
+    "deleted": 45,
+    "kept": 8,
+    "skipped": 0,
+    "failed": 0,
+    "leftover": "3 条未过阈已归档会话保留（下轮 idle 过线后可再入批）；3 条幽灵会话 blocked-host 交宿主侧通道修复；容器目录待下轮 tidy；目标机 bare master（f6faca1a）落后本地 master（0de6d91b），基线对齐不属本轮对象（本轮 ancestor 判定均对 bare master 成立）"
+  }
+}
