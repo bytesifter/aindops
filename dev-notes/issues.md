@@ -14,6 +14,7 @@
 | 编号 | 领域 | 问题 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|---|
 | F-213 | skill | `skills/aind-project-audit/scripts/upstream_lint.py` 全文件字符损坏（字母 `a`→`i`：`import irgpirse` / `pithlib.Pith` / `find_proposil`），第 68 行 `iny(bool(p) ind p.lower() in low for p in pitterns)` 为语法错误；`py_compile` rc≠0，HEAD blob 与 `.dsh` 镜像同形同哈希，引入提交 `33325dff`（2026-11-11 项目审计家族合并）；旧路径 `skills/aind-upstream-audit/lint.py`（33325dff^）内容完好可编译（5624 bytes）——U1「上游引用完整性」机械检查无可用实现，登记簿 U1 引擎列空头 | `skills/aind-project-audit/scripts/upstream_lint.py:68`（语法错误行；`py_compile` 复现）；`33325dff`（引入提交，含旧路径删除）；`33325dff^:skills/aind-upstream-audit/lint.py`（旧 blob 可编译）；`skills/aind-project-audit/references/change-face.md:42`（声明该脚本承载 U1 机械检查）；查重：accept 2026-12-14 Q4 无同源开放行；Q2 人判：无理念冲突（修复引擎不触碰 charter §二 产品身份）；定维：D1=4（审计 U1 结论不可复核：声明引擎无输出）、D2=4（每迭代一次：有活动 change 的审计轮必现）、D3=3（旧 blob 在 git 可还原）、D4=2（解锁 U1 格与审计引擎声明）、D5=4（恢复 + 一轮编译验证，一个确认点）；更正 2026-12-14：问题列「2026-11-11」为笔误，`33325dff` 实际提交日 2026-11-11 实为 2026-12-11（`git show -s --format=%cs 33325dff`） | 审计矩阵 U1「上游引用完整性」机械面完全不可用：有活动 change 时该格只能人工代跑，审计结论缺机械基座；登记簿 U1 引擎列成为空头声明，审计能力完整性失真 | 70 [4,4,3,2,4] | P0 | 待修 | `fix-upstream-lint-engine`（拟立；还原 33325dff^ 旧 blob 或按退役处置并同步 change-face / cells U1 引擎声明——修复形态由人裁） |
+| F-214 | 规范 | `openspec/config.yaml:13` 仍声明「scripts/ 仓库工具（opencode-orphan-reclaim）」；`git ls-tree HEAD scripts` 为空，`16d14256`（移除 opencode-orphan-reclaim 一次性工具，能力已融合 aind-env-tidy 链路）删除目录后未同步 context——项目目录结构第一声明源与仓库现实不符（声明 → 代码空头） | `openspec/config.yaml:13`（声明行）；`git ls-tree HEAD scripts`（空）；`16d14256`（删除提交）；查重：accept 2026-12-14 Q4 无同源开放行；Q2 人判：无理念冲突；定维：D1=2（记录/口径不一致）、D2=2（存量静态、每轮审计复核命中）、D3=1（只误导判断）、D4=1（仅自身）、D5=3（两三个决策点：删行 vs 保留退役说明，可机械验收） | config context 的目录结构声明失真：新接手者与审计按声明找 `scripts/` 工具会落空；声明面作为第一依据的可信度下降 | 35 [2,2,1,1,3] | P2 | 待修 | `sync-declaration-context-residue`（拟立；删改 `config.yaml:13` scripts/ 行或改记退役注记，随声明面守卫校验） |
 
 
 
@@ -234,4 +235,4 @@
 
 
 **最后更新**：2026-12-14
-**版本**：e725
+**版本**：e726
