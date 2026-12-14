@@ -1,0 +1,49 @@
+﻿{
+  "schema": "volume-report/v1",
+  "engine": "volume_report",
+  "as_of": "2026-12-14T12:27:56+08:00",
+  "root": "D:\\code\\andops",
+  "sections": {
+    "runs": {
+      "path": "dev-notes/**/runs/**",
+      "bytes": 11421765,
+      "files": 1734,
+      "budget_bytes": 12582912,
+      "over": false,
+      "growth_30d_lines": 3720,
+      "growth_30d_bytes": 2009094,
+      "basis": "git-head"
+    },
+    "raw_manifest": {
+      "path": "dev-notes/raw",
+      "bytes": 16105,
+      "files": 1,
+      "budget_bytes": 1048576,
+      "over": false,
+      "growth_30d_lines": 44,
+      "growth_30d_bytes": 16105,
+      "basis": "git-head"
+    },
+    "events": {
+      "path": "dev-notes/ledger/events",
+      "bytes": 728369,
+      "files": 2,
+      "budget_bytes": 2097152,
+      "over": false,
+      "growth_30d_lines": 734,
+      "growth_30d_bytes": 728369,
+      "basis": "git-head"
+    },
+    "archive": {
+      "path": "openspec/changes/archive",
+      "bytes": 7116173,
+      "files": 2050,
+      "budget_bytes": 8388608,
+      "over": false,
+      "growth_30d_lines": 30740,
+      "growth_30d_bytes": 2820643,
+      "basis": "git-head"
+    }
+  },
+  "any_over": false
+}
