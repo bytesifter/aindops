@@ -406,6 +406,7 @@
 - 会话闲置取源 = `session.v4.jsonl.zstd` 的**文件** mtime（`idle_source=file-mtime`）；子会话归档态按父态投影（本引擎不建模父子 → 由本 skill 按 `governance-standards.md` §五 处置）。
 - 集群观测：`ssh root@10.126.126.1` 只读 `kubectl get ns -o json` + 逐 ns `get pods/pvc/jobs` + `helm list` + Registry API `GET`；[禁止] 直连集群执行变更。
 - 四态账：本 skill 无删除动作 → 仅会话归档（`archive-session`，`archived`）；代码对象 / ns / 镜像 tag 的 `已回收 / 已不存在 / 不应删 / 失败` 四态由 `aind-feature-discard` 执行时记账。
+- **时效（补充）**：盘点时刻 master tip = `97d11da6`（12:21:58）；本轮运行期间并发台账写链把 tip 推到 `9884ad3d`（`docs(ledger): register / update F-220`，12:31–12:32），本报告提交于 `325b45a0`。盘点数据面与 C 表以 `97d11da6` 时刻为准；目标机祖先判定与本地对象存在性不受并发提交影响。台账现有行已含 F-220（并发轮登记），本报告「待登记清单」编号待 register 轮取 `max+1`。
 
 ## 图例
 
