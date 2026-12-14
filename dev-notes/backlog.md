@@ -14,6 +14,7 @@
 
 | 编号 | 需求 | 证据（短指针） | 影响 | 评分 | 优先级 | 状态 | 去向 |
 |---|---|---|---|---|---|---|---|
+| D-54 | 审计登记簿加「引擎可执行性」守卫行（加行裁决）：登记簿引擎列（tree_view / footer_freshness / tag_closeout / upstream_lint / 各 checker）补「可导入 + 可运行」断言，守卫 `test_audit_conformance_cells.py` 断言③由「文件存在」扩为 `py_compile` 全 scripts/ 引擎 + 必要时接线 static_checks；行先对既有 36 行查重再入簿 | `skills/_shared/tests/test_audit_conformance_cells.py:116`（断言③只验 `.py` 文件存在）；`skills/aind-project-audit/references/cells.md:41`（U1 引擎 = 机械脚本）；F-213 / F-219（同轮登记的引擎损坏实证）；查重：accept 2026-12-14 Q4 无同源开放行；Q2 人判：无理念冲突；定维：D1=3（每轮审计需人工补 compile 检查一次）、D2=4（每轮审计一次）、D3=1（只误导判断）、D4=2（解锁审计矩阵完整性）、D5=3（加行 + 守卫断言扩写，两三个决策点可机械验收） | 引擎声明只验存在不验可执行：损坏引擎（F-213）在 HEAD 停留 3 天未被守卫发现；审计矩阵的引擎面缺可执行性保证 | 54 [3,4,1,2,3] | P1 | 待立项 | `add-audit-engine-guard`（拟立；加引擎可执行性守卫行 + 断言③扩 `py_compile` + static_checks 接线） |
 
 
 
@@ -71,4 +72,4 @@
 
 
 **最后更新**：2026-12-14
-**版本**：e730
+**版本**：e731
