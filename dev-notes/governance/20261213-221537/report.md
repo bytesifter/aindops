@@ -1,4 +1,4 @@
-﻿# 集成收口报告 20261213-221537
+# 集成收口报告 20261213-221537
 
 - 时间：2026-12-13 22:15:37
 - 应用：andops
@@ -10,7 +10,8 @@
 ## 要点（先看这里）
 
 - 本轮合并 1 个分支（feature/add-audit-conformance-dimension @ 379f00f1，承载 2 change：审计三维度重构 + §六.11 内容边界修宪）；未合并 0
-- 归档 2 个 change（移入 `openspec/changes/archive/2026-12-13-*`）；台账承接反查零命中（本步跳过）；收口提交 / 发布：T1 结构提交已推送
+- 归档 2 个 change（移入 `openspec/changes/archive/2026-12-13-*`）；台账承接反查零命中（本步跳过）；收口提交 / 发布：T1 ×2 + T2 证据提交，均已推送（最终 master = 本报告 T2 提交）
+- 集成验证：T2 隔离树 @ c756ff63 全层绿（unit 1008 + 153、systest 30、e2e 1/1），指纹 `b470371d` 全层一致；证据 18 件逐件哈希相等回传
 - 需要你处理 / 异常：`.dsh/.aindops-manifest.json` 历史滞留改动（宿主侧退役旧名清理，非本轮产物）未纳入收口提交；qualify 报告 2 条待登记候选已带去向（交 master 侧 `aind-workitem-register`）
 
 ## 合并门禁与合并
@@ -57,35 +58,23 @@
 |------|----------------|------|------|
 | M | `integrate: add-audit-conformance-dimension 批次 2 change master 收口` | 成功 | T1 结构提交：归档产物 10 路径随此提交入库（62aba359..14dbca75） |
 | M | `docs(admit): 集成收口报告骨架 20261213-221537` | 成功 | T1 报告骨架提交：本报告随此提交入库，T2 只追加 |
+| M | `docs(admit): T2 集成验证证据 20261213-221537` | 成功 | T2 证据提交：本报告 T2 填空 + `evidence/` 18 件 + 迭代 C 实例终态 + runs 外置（26 目外置 / manifest 62 行） |
 
 - 收口判定：提交范围限本次运行产物（归档移动 + 报告 + T2 证据）；[禁止] `git add -A` 已遵守——`.dsh/.aindops-manifest.json` 历史滞留改动未纳入（见异常）。发布与提交解耦：HEAD 领先 origin/master 即 push。
-
-## 合并后回收结果（§五）
-
-| 对象 | 归属 | 结果（四态） | path | 证据 |
-|------|------|--------------|------|------|
-| 目标机工作树 115:`/root/.aindops/worktrees/andops/feature/add-audit-conformance-dimension`（detached 5018d266） | 本 skill | 已回收 | whitelist | 逐件取证：`skills/_shared/__pycache__/` 目录级 check-ignore 命中（`.gitignore:12`）、受跟踪 0 件、6 文件（工具生成，不承载人工改动）→ `git clean -fdX -- skills/_shared/__pycache__` → status 0 行 → `worktree remove` rc=0（无 --force）；注册 0 命中 / 目录不存在 |
-| 目标机 bare 仓分支 ref `refs/heads/feature/add-audit-conformance-dimension` | 本 skill | 已不存在 | null | `for-each-ref` 零命中（qualify 为 detached fetch 检出，未建分支）→ 无可删对象 |
-| ns `aindops-feature-add-audit-conformance-dimension` + 镜像 tag | 标准入口 | 已回收 | null | 入口 `recycle --env test --branch feature/add-audit-conformance-dimension`：已回收=1 已不存在=0 不应删=0 删除失败=0（零工作负载，无候选镜像；ns 删除并复核消失） |
-| Job / pod（一次性域） | 入口 | 已不存在 | null | ns 内 `get pods,jobs` 零资源（qualify 收证即清）；T2 轮 Job 另记本报告 T2 节 |
-| 远端分支 `origin/feature/add-audit-conformance-dimension` @ 379f00f1 | 本 skill | 已回收 | null | `git push origin --delete` rc=0（远程删除不可回滚，尖端 SHA 379f00f1 为唯一还原线索） |
-| 会话 `session-1f888de4-9e49-47fd-be3d-2a852b47793f` | 本 skill（宿主工具） | 已归档 | null | `archive_session` 归档确认；检出清理 unknown（只陈述状态，不作工作树已删证据） |
-| 本地工作树 `D:\code\andops\.agents\worktrees\add-audit-conformance-dimension` | 本 skill | 已回收 | whitelist | 6 白名单目录（`.pytest_cache` 5 件 / `__pycache__` 120 件 = 125 件；目录级 check-ignore 全命中、受跟踪 0）→ `git clean -fdX` → status 0 行 → `worktree remove` rc=0（无 --force） |
-| 本地分支 `feature/add-audit-conformance-dimension` @ 379f00f1 | 本 skill | 已回收 | null | `--unset-upstream`（远端已删）→ `branch -d` rc=0（was 379f00f1，已被 09ff73cf 合并；全程无 -D） |
-
-- 会话前置：盘点 `data_plane.attribution=ok`、`ghost_sessions_source=observed`、`session_source=dsh`（三态均 ok）；归属会话已归档后才删工作树。归属面 `worktree_to_session` 无该工作树行，但宿主投影 `sessions[].working_directory` 关联该树 → 按「宿主投影有关联」从严先归档（不判「会话不存在」）。
-- 单会话降级：本轮 admit 会话与 qualify 会话分离（qualify 会话 = session-1f888de4，已在树内完成准出 → 合并后归档成功），无「会话为执行入口」预期残留。
 
 ## master 集成验证结果
 
 | 项 | 状态 | 结果 |
 |----|------|------|
-| 部署（`--branch`=master） | 未执行(待 T2) | — |
-| unit | 未执行(待 T2) | — |
-| integration（系统内） | 未执行(待 T2) | — |
-| e2e | 未执行(待 T2) | — |
+| 部署（`--branch`=master） | 已执行 | T2 隔离树 `master-t2-20261213-221537` @ c756ff63（origin/master）；`build` 幂等成功零镜像（零工作负载项目）；`up --env test --branch master` 幂等建 ns `aindops-master`（e2e 末步 recycle ×2 已回收，ns 复核不存在） |
+| unit | 已执行 | unit/aindops **1008/1008 pass**（29s）；unit/cli 153 cases（151 passed / 2 skipped 带真实理由 / 0 failed）；指纹 `b470371d`（scheme `aeba16f6acd1`）全层一致 |
+| integration（系统内） | 已执行 | systest/aindops **30/30 pass**；同指纹 |
+| e2e | 已执行 | **1/1 case pass**（rc=0，193s）：build → up → check → smoke → recycle ×2（幂等重入）→ entry-contract 全步 rc=0；同指纹 |
 
-- T1 骨架四行固定 `未执行(待 T2)`；T2 在隔离树 `~/.aindops/worktrees/andops/master-t2-20261213-221537` 内按 verification-pipeline.md 偏序执行（`delivery` 全层，不继承 feature 计划的 not_needed）。
+- 环境隔离：入口未暴露 `down` 动词 → 记「竞争环境」，**该轮耗时不可作基线**（integration-standards.md §8.3）；`warm` 未暴露 → 预热不适用。unit 先于构建执行（§8.3 偏序）。
+- 证据回传验收（§8.2）：目标机隔离树 `evidence/` **18 件** scp 回传，逐件 SHA256 相等 **18/18**、mismatch=0；runs 副本唯一（duplicates=0）；目标机隔离树 `git status --porcelain -uall` 回传后清副本，`git worktree remove` 成功（git 在脏树下拒绝，成功即证净树），注册 0 命中 / 目录 GONE。
+- 收证后清理：T2 三个 Job 均同步收证后即删（一次性域用后即清 §五）；`aindops-master` ns 由 e2e 末步 recycle 回收。
+- `runs/` 外置（§8.2）：T2 证据提交前执行 `python skills/_shared/scripts/runs_evidence.py externalize --repo . --keep 3` → 1 zip / manifest **62 行** / 26 个 git 跟踪 run 目外置；当前 T2 run 目在窗口内保留，`archive.zip` 未触碰。
 
 ### T2 豁免（独立人工确认）
 
@@ -99,9 +88,11 @@
 
 | checker | 结果 | 备注 |
 |---------|------|------|
-| `check_issue_ledger.py` | 待 T2 | — |
-| `check_norms.py .` | 待 T2 | — |
-| `check_core_snapshot.py` | 待 T2 | — |
+| `check_issue_ledger.py` | rc=0 | OK |
+| `check_norms.py .` | rc=0 | OK（参数 = 仓库根；13 warnings 非红） |
+| `check_core_snapshot.py` | rc=0 | OK（权威对拍；快照 19 件） |
+
+- 复跑时刻：2026-12-14T09:49+08:00（T2 证据提交前，integration-standards.md §8.4）；三件全绿，红树未入库。复跑路径 = 仓库根 `skills/_shared/tests/`（**非** `.dsh/skills/...`——后者的 `parents[3]` 解析为 `.dsh`，会把权威目录误判缺失）。
 
 ## 生命周期对象清单
 
@@ -134,6 +125,15 @@
 | evidence-qualify-audit | test-evidence | dev-notes/feature/2026.12.13-add-audit-conformance-dimension/test-reports/（latest + runs） | durable | repo | admit | kept | collect | null | 指纹 84c204b 全层一致；runs 69 件回传逐件哈希 0 差异 | null | null | null |
 | iteration-docs-audit | iteration-docs | dev-notes/feature/2026.12.13-add-audit-conformance-dimension/ | durable | repo | admit | kept | commit | null | 三件套 + 验证报告已入库（随合并提交） | null | null | null |
 | report-admit-audit | report | dev-notes/governance/20261213-221537/report.md | durable | repo | admit | kept | report | null | 本报告 T1 骨架随 T1 提交入库 | null | null | null |
+| job-t2-unit-aindops | job | andops-unit-aindops-1797171613 | ephemeral | machine | admit | reclaimed | reclaim | null | 1008/1008 pass（指纹 b470371d）；同步收证后即清 | null | null | null |
+| job-t2-unit-cli | job | andops-unit-cli-1797171657 | ephemeral | machine | admit | reclaimed | reclaim | null | 153 cases（151 pass / 2 skipped / 0 failed）；收证即清 | null | null | null |
+| job-t2-systest-aindops | job | andops-systest-aindops-1797171725 | ephemeral | machine | admit | reclaimed | reclaim | null | 30/30 pass；收证即清 | null | null | null |
+| wt-master-t2 | target-worktree | 115:/root/.aindops/worktrees/andops/master-t2-20261213-221537 @ c756ff63(detached) | ephemeral | machine | admit | reclaimed | reclaim | null | 18 件证据回传逐件哈希相等 → `git clean -fd` 清副本 → `worktree remove` 成功（无 --force）；注册/目录双消失 | null | null | null |
+
+- C 实例同步：`dev-notes/feature/2026.12.13-add-audit-conformance-dimension/lifecycle.json` 已由 admit 更新为终态（`check_lifecycle_object_list.py --iteration` rc=0：A=28 对象类型 / B=27 动作 / 1 实例文件），随 T2 证据提交入库。
+- 会话前置：盘点 `data_plane.attribution=ok`、`ghost_sessions_source=observed`、`session_source=dsh`（三态均 ok）；归属会话先归档、后删本地工作树。归属面 `worktree_to_session` 无该工作树行，但宿主投影 `sessions[].working_directory` 关联该树 → 从严按「宿主投影有关联」先归档（不判「会话不存在」）。
+- 单会话降级：本轮 admit 会话与 qualify 会话分离（qualify 会话 = session-1f888de4，树内完成准出 → 合并后归档成功），无「会话为执行入口」预期残留。
+- 回收四态汇总：已回收 6（目标机工作树 / 本地工作树 / 本地分支 / 远端分支 / ns / T2 隔离树）+ Job 域 13（收证即清）；已不存在 2（bare ref / 无候选镜像，记 `not_applicable`）；已归档 1（会话）；不应删 0；失败 0。`path` = whitelist 2（两棵工作树的忽略件白名单清理）/ null 其余。
 
 ## 未合并（原因）
 
